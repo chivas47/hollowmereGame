@@ -23,7 +23,7 @@ import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
-const WATER = new Set(['O', 'ȶ']);   // v368: the Hollow's still cave water (data/hollow.js WATER)
+const WATER = new Set(['O', 'ȶ', 'ʗ']);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
 
 function end() { G.fishing = null; G.lock = false; }
 on('map:changed', () => { if (G.fishing && !!G.fishing.p2 === (mover() === 'p2')) end(); });   // v140: only the line of whoever left
@@ -114,6 +114,7 @@ function land(f) {
   end();
   emit('sfx', 'catch');
   emit('gather', { skill: 'fishing', item: f.fish, n, xp: 4 + fish.difficulty * 3 });
+  emit('fish:landed', { fish: f.fish, n, tx: f.tx, ty: f.ty, map: S.map });   // v379: where it came from (systems/floors.js: the sunken ladder)
   changed();
 }
 function landTrash(f) {

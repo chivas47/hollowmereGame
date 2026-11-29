@@ -16,7 +16,9 @@ import { PLACEABLES } from '../data/crafting.js';
 import { WEAPONS } from '../data/weapons.js';
 import { chestLoot } from '../data/guild.js';
 import { kindsFor, pickKind, MONSTER_COUNT, MONSTERS } from '../data/monsters.js';
-import { FLOORS, EXITS, KEY, CURSED, RUNE, MINER, CRACKING, drawExits } from '../data/floors.js';
+import { FLOORS, EXITS, KEY, CURSED, RUNE, MINER, CRACKING, POOL, TABLET, drawExits } from '../data/floors.js';
+import { CRACK, CRYPT, CRYSTAL, WATER, ICE, BANDS } from '../data/hollow.js';
+import { freeze } from './hollowGen.js';
 import { specialOf, bandOf } from '../data/hollow.js';
 import { rng, r } from '../render/pixel.js';
 import { distances } from './hollowGen.js';
@@ -28,7 +30,7 @@ import { drawPerson } from '../render/sprites.js';
 import { giveFind } from './gear.js';
 
 const run = { key: false, waves: 0, foes: [], cave: null, runes: [], found: false };   // this floor's progress (runtime: floors are rebuilt every visit)
-const fresh = () => Object.assign(run, { key: false, waves: 0, foes: [], cave: null, runes: [], found: false, on: null });   // at layout, which comes before mine:floor
+const fresh = () => Object.assign(run, { key: false, waves: 0, foes: [], cave: null, runes: [], found: false, on: null, song: null, braziers: 0 });   // at layout, which comes before mine:floor
 
 // Open floor tiles you can walk to, nearest the landing first, with their steps.
 function walkable(g) {
@@ -70,7 +72,11 @@ onLayout(({ g, type, roll }) => {
     const [lx, ly] = along(spots, 0.85, roll); if (g[ly][lx] === 'f') openExits(lx, ly, roll);
   } else MINE.cursed = null;
   MINE.miner = null;
-  if (type === 'collapse' && spots.length) layCave(g, spots, roll);
+  if ((type === 'collapse' || type === 'eruption') && spots.length) layCave(g, spots, roll);
+  if (type === 'seam' && spots.length) laySeam(g, spots, roll);
+  if (type === 'sunken') laySunken(g, roll);
+  if (type === 'icefield') layIcefield(g, roll);
+  if (type === 'song' && spots.length > 10) laySong(g, spots, roll);
   if (type === 'runes' && spots.length > 8) layRunes(g, spots, roll);
   if (type === 'miner' && spots.length) { const [x, y] = along(spots, 0.88, roll); g[y][x] = MINER; MINE.miner = { x, y }; }
   // ladders already standing (a landmark's, a fallback): mark them as exits too
@@ -161,6 +167,7 @@ addInteraction(74, ({ tile, mapId }) => {
   if (tile === KEY.hatch) { openHatch(); return true; }
   if (tile === CURSED) { openCursed(); return true; }
   if (tile === MINER) { talkToMiner(); return true; }   // v378
+  if (tile === TABLET) { readTablet(); return true; }   // v379
   return false;
 });
 addPrompt(74, ({ tx, ty, tile, mapId }) => {
@@ -168,6 +175,7 @@ addPrompt(74, ({ tx, ty, tile, mapId }) => {
   if (tile === KEY.hatch) return run.key ? 'Unlock the hatch' : 'A locked hatch';
   if (tile === CURSED) return run.waves ? null : 'Open the cursed chest';
   if (tile === MINER) return run.found ? 'Talk to the miner' : 'Help the lost miner';
+  if (tile === TABLET) return 'Read the tablet';
   if (tile === 'L') { const e = MINE.exits.find((x) => x.x === tx && x.y === ty); return e ? `Climb down: ${e.type ? FLOORS[e.type].name : bandOf(MINE.floor + 1)[e.special]?.name || 'down'}` : null; }
   return null;
 });
@@ -184,12 +192,12 @@ function layCave(g, spots, roll) {
     if (g[y][x] !== 'f' && g[y][x] !== 'L') { delete MINE.rocks[`${x},${y}`]; g[y][x] = 'f'; }
   }
   openExits(lx, ly, roll);
-  run.cave = { t: -FLOORS.collapse.start, steps: distances(g, 2, 1), end: distances(g, 2, 1)[ly][lx], fallen: 0, tick: 0 };
+  run.cave = { t: -FLOORS[MINE.type].start, steps: distances(g, 2, 1), end: distances(g, 2, 1)[ly][lx], fallen: 0, tick: 0 };
   rewardChest(lx, ly);
 }
 function caveTurn(dt) {
-  const c = run.cave, C = FLOORS.collapse;
-  if (!c || G.S.map !== 'mine') return;
+  const c = run.cave, C = FLOORS[MINE.type];
+  if (!c || !C?.fill || G.S.map !== 'mine') return;
   c.t += dt; c.tick -= dt;
   if (c.t < 0 || c.tick > 0) return;
   c.tick = 0.25;   // the roof comes down in steps, four a second
@@ -198,23 +206,23 @@ function caveTurn(dt) {
   let changedAny = false;
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
-    if (s < 0 || t === 'X' || t === 'U' || t === 'L' || t === '$' || s >= c.end - C.safe) return;
-    if (s < front) { row[x] = 'X'; delete MINE.rocks[`${x},${y}`]; changedAny = true; }
+    if (s < 0 || t === 'X' || t === C.fill || t === 'U' || t === 'L' || t === '$' || s >= c.end - C.safe) return;
+    if (s < front) { row[x] = C.fill; delete MINE.rocks[`${x},${y}`]; changedAny = true; }   // rubble, or lava (an eruption)
     else if (s < front + C.warn && t === 'f') { row[x] = CRACKING; changedAny = true; }   // cracking: the roof above it is next
   }));
   if (!changedAny) return;
-  if (!c.started) { c.started = true; emit('sfx', 'boom'); notify('The roof gives way behind you! Run!'); }
+  if (!c.started) { c.started = true; emit('sfx', 'boom'); notify(C.begin); }
   emit('world:changed', 'mine');
   const p = playerTile();
-  if (g[p.ty]?.[p.tx] === 'X') {   // caught: hurt, and scrambled ahead of the fall
+  if (g[p.ty]?.[p.tx] === C.fill) {   // caught: hurt, and scrambled ahead of the fall
     hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20);
     let best = null;
     g.forEach((row, y) => row.forEach((t, x) => { const s = c.steps[y][x]; if ((t === 'f' || t === CRACKING) && s >= front + 1 && (!best || s < best[2])) best = [x, y, s]; }));
     if (best) placePlayer('mine', best[0], best[1], G.S.dir);
-    notify('Rock crashes down on you! You stagger clear, bruised.');
+    notify(C.caught);
   }
 }
-addUpdater((dt) => { if (MINE.type === 'collapse') caveTurn(dt); });
+addUpdater((dt) => { if (MINE.type === 'collapse' || MINE.type === 'eruption') caveTurn(dt); });
 
 // ---- a rune floor: step on every rune while the first is still lit.
 function layRunes(g, spots, roll) {
@@ -274,13 +282,128 @@ function voice() {
 }
 addEntities(() => (G.S.map !== 'mine' || !MINE.miner ? [] : [{ y: MINE.miner.y * T + 12, draw: (c) => drawPerson(c, MINE.miner.x * T + 8, MINE.miner.y * T + 12, run.found ? 'down' : 'left', false, 0, FLOORS.miner.look) }]));
 
+// v379 (roadmap 121c) ---- one floor type for each band, built on its mechanic.
+// The ladders the floor below can be reached by, at given tiles (one before a landmark or a lair).
+function placeExits(cells, roll) {
+  const next = MINE.floor + 1, special = specialOf(next, G.S.hollow?.beaten || []), types = special ? [null] : drawExits(next, roll);
+  MINE.exits = cells.slice(0, types.length).map(([x, y], i) => { MAPS.mine.grid[y][x] = 'L'; return { x, y, type: types[i], special: types[i] ? undefined : special }; });
+}
+// A sealed seam (the Rootways): two ladders and a chest walled in by cracked rock, far from the landing.
+function laySeam(g, spots, roll) {
+  for (let tries = 0; tries < 30; tries++) {
+    const [x, y] = along(spots, 0.7, roll), cells = [[x, y]];
+    for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) if (cells.length < 3 && g[y + b]?.[x + a] === 'f') cells.push([x + a, y + b]);
+    if (cells.length < 3) continue;
+    const inside = new Set(cells.map(([a, b]) => `${a},${b}`));
+    for (const [cx, cy] of cells) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      const k = `${cx + a},${cy + b}`, t = g[cy + b]?.[cx + a];
+      if (inside.has(k) || !t || t === 'X' || t === 'U' || t === CRACK) continue;
+      g[cy + b][cx + a] = CRACK; MINE.cracks[k] = { hp: 3 }; delete MINE.rocks[k];
+    }
+    placeExits(cells, roll);
+    const [chx, chy] = cells[cells.length - 1];
+    if (!MINE.exits.some((e) => e.x === chx && e.y === chy) && !MINE.chest) { g[chy][chx] = '$'; MINE.chest = { x: chx, y: chy, find: null }; }
+    return;
+  }
+  const [x, y] = along(spots, 0.7, roll); openExits(x, y, roll);   // no room for a seam: a plain way down
+}
+// A sunken ladder (the Flooded Galleries): a bubbling pool beside land you can stand on; one catch there brings it up.
+function laySunken(g, roll) {
+  const d = distances(g, 2, 1), pools = [];
+  g.forEach((row, y) => row.forEach((t, x) => {
+    if (t !== WATER) return;
+    const shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => g[b]?.[a] === 'f' && d[b][a] > 8);
+    if (shore) pools.push([x, y, shore, d[shore[1]][shore[0]]]);
+  }));
+  if (!pools.length) { MINE.pool = null; return; }
+  pools.sort((p, q) => q[3] - p[3]);
+  const [x, y, shore] = pools[Math.floor(roll() * Math.min(5, pools.length))];
+  g[y][x] = POOL; MINE.pool = { x, y, shore };
+}
+on('fish:landed', ({ tx, ty, map }) => {
+  const p = MINE.pool;
+  if (map !== 'mine' || MINE.type !== 'sunken' || !p || tx !== p.x || ty !== p.y) return;
+  MAPS.mine.grid[p.y][p.x] = WATER; MINE.pool = null;
+  openExits(p.shore[0], p.shore[1]);
+  rewardChest(p.shore[0], p.shore[1]);
+  emit('sfx', 'levelup');
+  notify('Something heavy comes up with the fish: the old rope ladder, and a sodden chest tangled in it!');
+  changed();
+});
+// An ice field (the Frost Halls): most of the floor iced over, a chest far out on the ice; the ladder as ever.
+function layIcefield(g, roll) {
+  freeze(g, roll, FLOORS.icefield.freeze);
+  const d = distances(g, 2, 1), ice = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === ICE.tile && d[y][x] > 10) ice.push([x, y, d[y][x]]); }));
+  if (!ice.length || MINE.chest) return;
+  ice.sort((p, q) => q[2] - p[2]);
+  const [x, y] = ice[Math.floor(roll() * Math.min(6, ice.length))];
+  g[y][x] = '$'; MINE.chest = { x, y, find: null };
+}
+// A lightless floor (the Bone Crypts): enough braziers stand on it; lighting `need` of them shows the way down.
+function lightlessTurn() {
+  if (MINE.type !== 'lightless' || MINE.exits.length || G.S.map !== 'mine') return;
+  const g = MAPS.mine.grid, lit = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === CRYPT.lit) lit.push([x, y]); }));
+  if (lit.length < Math.min(FLOORS.lightless.need, run.braziers || FLOORS.lightless.need)) return;
+  const [bx, by] = lit[lit.length - 1], d = distances(g, bx, by), near = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && d[y][x] >= 1 && d[y][x] <= 4) near.push([x, y, d[y][x]]); }));
+  const spot = near.sort((p, q) => p[2] - q[2])[0];
+  if (!spot) return;
+  openExits(spot[0], spot[1]); rewardChest(spot[0], spot[1]);
+  emit('sfx', 'levelup');
+  notify('The braziers roar up together, and their light finds a ladder in the dark!');
+  changed();
+}
+addUpdater(() => lightlessTurn());
+on('mine:floor', ({ type }) => {
+  if (type !== 'lightless') return;
+  run.braziers = MAPS.mine.grid.flat().filter((t) => t === CRYPT.brazier).length;   // a floor with fewer asks for all it has
+  MINE.dark = MINE.dark || BANDS.find((b) => b.dark).dark;   // the crypts' own dark
+});
+// A great song (the Crystal Hollows): three singing crystals, struck in the order the tablet shows.
+function laySong(g, spots, roll) {
+  g.forEach((row) => row.forEach((t, x) => { if (CRYSTAL.song.includes(t)) row[x] = 'f'; }));   // the band's vault song gives way to this floor's (its seal opens with this song)
+  const solid = new Set([TABLET]), reach = () => { const d = distances(g, 2, 1, solid); let k = 0; d.forEach((row) => row.forEach((v) => { if (v >= 0) k++; })); return k; };
+  const stand = ([x, y], t) => { if (g[y][x] !== 'f') return false; const before = reach(); g[y][x] = t; if (reach() === before - 1) return true; g[y][x] = 'f'; return false; };
+  for (let i = 0; i < 20 && !stand(along(spots, 0.25, roll), TABLET); i++);
+  let placed = 0;
+  for (const share of [0.45, 0.7, 0.92]) for (let i = 0; i < 20; i++) if (stand(along(spots, share, roll), CRYSTAL.song[placed])) { placed++; break; }
+  const order = [0, 1, 2].sort(() => roll() - 0.5);
+  run.song = { order, at: 0 };
+  if (placed < 3) run.song = null;   // no room for the song: struck crystals do nothing, so open a plain way
+  if (!run.song) { const [x, y] = along(spots, 0.8, roll); if (g[y][x] === 'f') openExits(x, y, roll); }
+}
+const NOTE = ['the small, high crystal', 'the middle one', 'the large, deep one'];
+export function songStrike(i) {
+  const s = run.song;
+  if (!s || MINE.exits.length) return false;
+  if (s.order[s.at] !== i) { s.at = 0; emit('sfx', 'shellClang'); notify('A sour note. The song falls silent: begin again, as the tablet shows.'); return false; }
+  s.at++; emit('sfx', 'chime');
+  if (s.at < 3) { notify(`The crystal rings and holds its note (${s.at} of 3).`); return false; }
+  const g = MAPS.mine.grid;
+  g.forEach((row) => row.forEach((t, x) => { if (t === CRYSTAL.seal) row[x] = 'f'; }));   // a vault on the floor opens with the song too
+  let tab = null; g.forEach((row, y) => row.forEach((t, x) => { if (t === TABLET) tab = [x, y]; }));
+  const d = distances(g, ...(tab || [2, 1])), near = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && d[y][x] >= 1 && d[y][x] <= 5) near.push([x, y, d[y][x]]); }));
+  const spot = near.sort((p, q) => p[2] - q[2])[0] || [3, 3];
+  openExits(spot[0], spot[1]); rewardChest(spot[0], spot[1]);
+  emit('sfx', 'levelup');
+  notify('The three notes ring out together, and the floor by the tablet opens onto a ladder down!');
+  changed();
+  return true;
+}
+const readTablet = () => notify(run.song ? `Carved in the stone, three crystals one after another: ${run.song.order.map((i) => NOTE[i]).join(', then ')}.` : 'The carving is worn away.');
+
 // What this floor asks of you, for the HUD's goal line (ui/goal.js).
 export function floorGoal() {
   if (G.S.map !== 'mine' || MINE.zone !== 'hollow' || !MINE.type) return null;
-  if (MINE.exits.length && MINE.type !== 'ambush' && MINE.type !== 'collapse') return 'The way down is open: choose a ladder.';
+  if (MINE.exits.length && !['ambush', 'collapse', 'eruption', 'seam', 'icefield'].includes(MINE.type)) return 'The way down is open: choose a ladder.';
   if (MINE.type === 'clear') return `${FLOORS.clear.goal} (${slimes.length} left)`;
   if (MINE.type === 'key') return run.key ? 'You have the key: find the locked hatch.' : FLOORS.key.goal;
-  if (MINE.type === 'collapse') return run.cave?.t < 0 ? `${FLOORS.collapse.goal} The roof holds for ${Math.ceil(-run.cave.t)} s.` : FLOORS.collapse.goal;
+  if (MINE.type === 'collapse' || MINE.type === 'eruption') return run.cave?.t < 0 ? `${FLOORS[MINE.type].goal} It holds for ${Math.ceil(-run.cave.t)} s.` : FLOORS[MINE.type].goal;
+  if (MINE.type === 'lightless') return `${FLOORS.lightless.goal} (${MAPS.mine.grid.flat().filter((t) => t === CRYPT.lit).length} of ${Math.min(FLOORS.lightless.need, run.braziers || 3)} lit)`;
+  if (MINE.type === 'song' && run.song) return `${FLOORS.song.goal} (${run.song.at} of 3 struck)`;
   if (MINE.type === 'runes') { const lit = run.runes.filter((r) => r.lit > 0); return `${FLOORS.runes.goal} (${lit.length} of ${run.runes.length} lit${lit.length ? `, the first fades in ${Math.ceil(Math.min(...lit.map((r) => r.lit)))} s` : ''})`; }
   if (MINE.type === 'miner') return `${FLOORS.miner.goal} A voice calls ${voice()}.`;
   if (MINE.type === 'ambush') return run.waves > FLOORS.ambush.waves ? 'The curse is lifted. The ladder is in sight.' : run.waves ? `Survive! Wave ${run.waves} of ${FLOORS.ambush.waves} (${run.foes.filter((m) => slimes.includes(m)).length} left)` : FLOORS.ambush.goal;

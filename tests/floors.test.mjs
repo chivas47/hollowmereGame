@@ -27,7 +27,14 @@ test('exits: two different types, only those open at that depth, no busy floor o
   assert.deepEqual(offered(2), ['plain']);
   assert.ok(!offered(15).includes('clear') && offered(16).includes('clear'));
   const n = {}; for (let i = 0; i < 4000; i++) for (const k of drawExits(31, rng(i * 7 + 3))) n[k] = (n[k] || 0) + 1;
-  for (const k of Object.keys(FLOORS)) assert.ok(n[k] > 500, `${k} is offered (${n[k]})`);
+  for (const k of offered(31)) assert.ok(n[k] > 400, `${k} is offered (${n[k]})`);
+  // v379: a band's own type only for its floors
+  const own = { 5: 'seam', 25: 'sunken', 45: 'icefield', 65: 'lightless', 85: 'eruption', 105: 'song' };
+  for (const [f, k] of Object.entries(own)) {
+    assert.ok(offered(+f).includes(k), `${k} on floor ${f}`);
+    for (const [g, other] of Object.entries(own)) if (g !== f) assert.ok(!offered(+f).includes(other), `${other} not on floor ${f}`);
+  }
+  for (const k of Object.values(own)) assert.ok(!offered(130).includes(k), `${k} not in the Deep`);
 });
 
 test('the ladder rock opens two marked ladders; the one you take decides the next floor', () => {
@@ -115,7 +122,7 @@ test('a caving floor: the ladder in sight and reachable without mining; the roof
   assert.ok(MINE.exits.length >= 1, 'the ladder is in sight');
   const e = MINE.exits[0], rocksBlock = new Set(Object.keys(ROCKS));
   assert.ok(distances(grid(), 2, 1, rocksBlock)[e.y][e.x] >= 0, 'a clear way there with no rock to break');
-  assert.match(floorGoal(), /roof holds/);
+  assert.match(floorGoal(), /holds for/);
   G.S.hp = G.S.maxHp = 100; G.hurtT = 0; G.block = 0;
   placePlayer('mine', 2, 2, 'down');
   tick(FLOORS.collapse.start + 2);
@@ -156,4 +163,79 @@ test('a lost miner: their voice says which way; found, they show the way down an
   assert.notEqual(JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length, bag, 'a gift');
   use(mx, my);
   assert.equal(find('L').length, 1, 'no more ladders the second time');
+});
+
+// ---- roadmap 121c: one floor type per band
+import { POOL, TABLET } from '../src/data/floors.js';
+import { CRACK, CRYPT, CRYSTAL, ICE, LAVA } from '../src/data/hollow.js';
+import { emit, on } from '../src/core/events.js';
+import { lightBrazier } from '../src/systems/mine.js';
+import { strike } from '../src/systems/crystals.js';
+
+test('a sealed seam (the Rootways): two ladders and a chest walled in by cracked rock', () => {
+  go(); enterMine(4, 'hollow', 'seam');
+  assert.equal(find('L').length, 2);
+  const blocked = distances(grid(), 2, 1);   // cracked walls block
+  for (const e of MINE.exits) assert.ok(blocked[e.y][e.x] < 0, 'sealed in');
+  assert.ok(find(CRACK).length >= 4 && Object.keys(MINE.cracks).length >= 4);
+  const open = distances(grid(), 2, 1, null), withCracks = new Set();
+  const g = grid().map((row) => row.map((t) => (t === CRACK ? 'f' : t)));
+  for (const e of MINE.exits) assert.ok(distances(g, 2, 1)[e.y][e.x] >= 0, 'dig through and they are reachable');
+  assert.ok(find('$').length || MINE.chest, 'a chest in there too');
+});
+
+test('a sunken ladder (the Galleries): a catch from the bubbling pool fishes up the ladders and a chest', () => {
+  go(); enterMine(24, 'hollow', 'sunken');
+  const [[px, py]] = find(POOL);
+  assert.equal(MINE.exits.length, 0);
+  emit('fish:landed', { fish: 'blindfin', n: 1, tx: px + 1, ty: py, map: 'mine' });
+  assert.equal(MINE.exits.length, 0, 'a catch anywhere else does nothing');
+  emit('fish:landed', { fish: 'blindfin', n: 1, tx: px, ty: py, map: 'mine' });
+  assert.ok(MINE.exits.length >= 1, 'the ladder comes up');
+  assert.notEqual(grid()[py][px], POOL, 'the bubbling stops');
+});
+
+test('an ice field (the Frost Halls): most of the floor is ice, a chest far out on it, the ladder under a rock', () => {
+  go(); enterMine(44, 'hollow', 'icefield');
+  const open = grid().flat().filter((t) => t !== 'X'), ice = open.filter((t) => t === ICE.tile).length;
+  assert.ok(ice > 0.4 * open.length, `iced over (${ice} of ${open.length})`);
+  assert.ok(MINE.chest, 'a chest');
+  assert.ok(MINE.ladder, 'the ladder is under a rock as ever');
+});
+
+test('a lightless floor (the Crypts): no ladder rock; light the braziers and the way shows', () => {
+  go(); enterMine(64, 'hollow', 'lightless');
+  assert.equal(MINE.exits.length, 0); assert.equal(MINE.ladder, null); assert.ok(MINE.dark);
+  G.S.bag.coal = 20;
+  const braziers = find(CRYPT.brazier), need = Math.min(FLOORS.lightless.need, braziers.length);
+  for (const [x, y] of braziers.slice(0, need - 1)) lightBrazier(x, y);
+  tick(0.1); assert.equal(MINE.exits.length, 0, 'not yet');
+  lightBrazier(...braziers[need - 1]); tick(0.1);
+  assert.ok(MINE.exits.length >= 1, 'the way down shows');
+});
+
+test('an eruption (the Rifts): lava floods from the landing on; caught, you are burned and pushed ahead', () => {
+  go(); enterMine(84, 'hollow', 'eruption');
+  G.S.hp = G.S.maxHp = 100; G.hurtT = 0; G.block = 0;
+  placePlayer('mine', 2, 2, 'down');
+  tick(FLOORS.eruption.start + 2);
+  assert.ok(find(LAVA.tile).some(([x, y]) => x <= 4 && y <= 4), 'the landing is lava');
+  assert.ok(G.S.hp < 100);
+  const p = playerTile(); assert.notEqual(grid()[p.ty][p.tx], LAVA.tile);
+});
+
+test('a great song (the Crystal Hollows): the tablet tells the order; a sour note starts over; the right order opens the way', () => {
+  go(); enterMine(104, 'hollow', 'song');
+  assert.equal(find(TABLET).length, 1);
+  for (const t of CRYSTAL.song) assert.equal(find(t).length, 1);
+  assert.equal(MINE.exits.length, 0);
+  // learn the order from what the tablet says
+  let said = ''; on('toast', (m) => { if (/Carved/.test(m)) said = m; });
+  use(...find(TABLET)[0]);
+  const names = ['small', 'middle', 'large'], order = said.match(/small|middle|large/g).map((w) => names.indexOf(w));
+  assert.equal(order.length, 3);
+  const wrong = order[1];
+  strike(CRYSTAL.song[wrong]); assert.equal(MINE.exits.length, 0, 'a sour note');
+  for (const i of order) strike(CRYSTAL.song[i]);
+  assert.ok(MINE.exits.length >= 1, 'the way opens');
 });

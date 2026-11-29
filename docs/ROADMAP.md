@@ -489,8 +489,8 @@ Nuno (November 2026): the floors still feel repetitive; each needs something tha
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
 | 121a | Floor types and a choice at every exit | feature | done (chivas47/hollowmereGame#397) | data/floors.js; two marked ladders when the way down opens; the floor's goal on the HUD; types plain, clear (busy, now with a chest), key (a marked creature carries the key to a locked hatch) and ambush (a cursed chest: survive two waves for it). |
-| 121b | More floor types | feature | in progress (chivas47/hollowmereGame#399) | A collapsing floor (reach the ladder before it falls), a rune circuit, a lost miner. |
-| 121c | A floor type for each band | feature | planned | One type per band built on its mechanic. |
+| 121b | More floor types | feature | done (chivas47/hollowmereGame#399) | A collapsing floor (reach the ladder before it falls), a rune circuit, a lost miner. |
+| 121c | A floor type for each band | feature | in progress (chivas47/hollowmereGame#400) | One type per band built on its mechanic. |
 
 ## Done
 

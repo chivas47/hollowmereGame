@@ -18,6 +18,16 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v379: A kind of floor for each band
+Each band of the Hollow now has a kind of floor of its own, built on what makes the band different, offered on the marked ladders only within that band:
+- **A sealed seam** (the Rootways): both ladders and a chest are walled in by cracked rock somewhere far off. Dig through.
+- **A sunken ladder** (the Flooded Galleries): no ladder rock. The rope ladder lies under a bubbling pool; one catch from that pool brings it up, with a sodden chest tangled in it.
+- **An ice field** (the Frost Halls): most of the floor is iced over, and a chest lies far out on the ice. The ladder is under a rock as ever; the chest is the test of your footing.
+- **A lightless floor** (the Bone Crypts): no ladder rock. Light three braziers (a piece of coal each) and their light finds the way down by the last of them, with a chest.
+- **An eruption** (the Magma Rifts): like a caving floor, but lava floods in from the landing behind you, and it burns.
+- **A great song** (the Crystal Hollows): no ladder rock. A carved tablet tells the order to strike the three singing crystals; a sour note starts the song over. The right order opens the way down by the tablet, and any crystal vault on the floor too.
+- New save data: none.
+
 ## v378: Three more kinds of floor
 - **A caving floor** (from floor 15): the ladder is in sight at the far end, and a few seconds after you arrive the roof starts coming down from the landing outward, a little slower than you run. The ground cracks just ahead of the fall. Caught, you are bruised and stagger clear ahead of it. The shortest way to the ladder is always clear of rocks, so it can be won; a chest waits by the ladder.
 - **A rune floor** (from floor 12): four runes spread across the floor light as you step onto them and go dark again after 30 seconds. Get all four lit at once and the floor opens onto a ladder, with a chest.
