@@ -21,7 +21,7 @@ import { VENT } from '../data/forge.js';
 import { tier } from '../data/upgrades.js';
 import { PEAK } from '../data/nuts.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { bandOf, CRACK, specialOf, CAMPFIRE, CRYPT, deepFloor, BANDS } from '../data/hollow.js';
+import { bandOf, CRACK, specialOf, CAMPFIRE, CRYPT, deepFloor, BANDS, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
 import { SHAPES, freeze } from './hollowGen.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
@@ -78,6 +78,9 @@ export function genFloor(n, zone = 'hollow') {
       g[y][x] = rockFor(R());
     }
   }
+  // v374 (roadmap 120i): a rare floor modifier, from its own roll (dark floors: below, once the floor's dark is known)
+  const mod = band && zone === 'hollow' ? modifierOf(n, rng(n * 9973 + G.S.day * 3301 + 5), { special, dark: !!band.dark }) : null;
+  if (mod === 'rich') { const ore = richOre(n), M = rng(n * 131 + G.S.day * 17 + 3); g.forEach((row, y) => row.forEach((t, x) => { if (ROCKS[t] && t !== ore && !pocketKeys.has(`${x},${y}`) && M() < MODIFIERS.rich.share) row[x] = ore; })); }
   MINE.rocks = {};
   const keys = [];
   g.forEach((row, y) => row.forEach((t, x) => {
@@ -94,7 +97,8 @@ export function genFloor(n, zone = 'hollow') {
   MINE.special = special;
   if (n === CAVERN.doorFloor && band && !cav && !hot) g[CAVERN.door.y][CAVERN.door.x] = '^';   // v370: the Sunken Cavern's door, on whatever floor 80 is built as
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
-  if (deep?.overlay === 'dark') MINE.dark = BANDS.find((b) => b.dark).dark;   // v373: the Deep's overlays
+  if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = BANDS.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
+  MINE.modifier = mod;
   if (deep?.overlay === 'ice') freeze(g, R, home.freeze);
   G.mineWater = special === 'landmark' ? band.landmark.water || band.water : band?.water || null;   // v368: which fish bite here (systems/fishing.js)
 
@@ -108,6 +112,7 @@ export function genFloor(n, zone = 'hollow') {
   emit('world:changed', 'mine');
   emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null });
   if (MINE.busy) notify('A busy floor! The ladder shows once every creature here is down.');
+  if (mod) notify(MODIFIERS[mod].note);   // v374
   if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
   if (deep) notify(`Like ${deep.band.name.replace(/^The /, 'the ')}${deep.overlay === 'dark' ? ', and dark' : deep.overlay === 'ice' ? ', and iced over' : ''}.`);   // v373: what this Deep floor borrows
   if (special) notify(band[special].arrive);   // v367: a landmark or a lair says so

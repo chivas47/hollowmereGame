@@ -310,29 +310,65 @@ Ashgrove Wilds: off the beaten path, a little adventure. Driving but light: pluc
 #### The Hollow
 
 - File: `music/underground/hollow_upper_01.ogg` (id `hollow_upper_01`)
-- Plays: at the Hollow, floors 1 to 39
+- Plays: at the Hollow, floors 1 to 20
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: D phrygian, 72 bpm
 
-The Hollow, floors 1 to 39: earth, copper, crabs and moles. Mysterious, not yet threatening. Soft synth pads, low bass pulse, sparse percussion (drips, woodblocks), a simple modal melody on marimba or kalimba.
+The Rootways, Hollow floors 1 to 20: roots through the walls, copper, crabs and moles. Mysterious, not yet threatening. Soft synth pads, low bass pulse, sparse percussion (drips, woodblocks), a simple modal melody on marimba or kalimba.
 
 #### Lantern Dark
 
 - File: `music/underground/hollow_middle_01.ogg` (id `hollow_middle_01`)
-- Plays: at the Hollow, floors 40 to 79
+- Plays: at the Hollow, floors 41 to 60
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: C phrygian, 70 bpm
 
-The Hollow, floors 40 to 79: soot puffs, moss slimes, lantern wisps. Darker and colder than the upper floors: drones, glassy bell tones, slower and lower, a faint eerie lead.
+The Frost Halls, Hollow floors 41 to 60: long halls sheeted in ice, soot puffs and lantern wisps. Colder than the floors above: drones, glassy bell tones, slower and lower, a faint eerie lead.
 
 #### The Gold Seam
 
 - File: `music/underground/hollow_deep_01.ogg` (id `hollow_deep_01`)
-- Plays: at the Hollow, floors 80 and deeper
+- Plays: at the Hollow, floors 81 to 100
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: A# blues, 84 bpm
 
-The Hollow, floor 80 and deeper: gold, armoured creatures, the Cavern's door. Heavy and tense: deep bass ostinato, metallic percussion, dissonant pads. The most oppressive of the three.
+The Magma Rifts, Hollow floors 81 to 100: lava rivers, crumbling bridges, gold. Heavy and tense: deep bass ostinato, metallic percussion, dissonant pads. The most oppressive of the three.
+
+#### Still Water
+
+- File: `music/underground/hollow_flooded_01.ogg` (id `hollow_flooded_01`)
+- Plays: at the Hollow, floors 21 to 40
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: D dorian, 66 bpm
+
+The Flooded Galleries, Hollow floors 21 to 40: islands in black still water, plank bridges, blind pale fish. Calm and cool, with an undertow: slow plucked notes like drips, a soft low drone, wide space between phrases.
+
+#### Ossuary
+
+- File: `music/underground/hollow_crypts_01.ogg` (id `hollow_crypts_01`)
+- Plays: at the Hollow, floors 61 to 80
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: A phrygian, 60 bpm
+
+The Bone Crypts, Hollow floors 61 to 80: dark chambers, bones, cold braziers waiting for coal. Hushed and ominous: a low tolling figure, hollow percussion like knocking on stone, long silences.
+
+#### Glass Choir
+
+- File: `music/underground/hollow_crystal_01.ogg` (id `hollow_crystal_01`)
+- Plays: at the Hollow, floors 101 to 120
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: A lydian, 76 bpm
+
+The Crystal Hollows, Hollow floors 101 to 120: geode chambers, singing crystals, sealed vaults. Wondrous and strange after the lava: bright bell and glass tones in a lydian mode, shimmering, still a little uneasy.
+
+#### Below the Maps
+
+- File: `music/underground/hollow_abyss_01.ogg` (id `hollow_abyss_01`)
+- Plays: at the Hollow, floors 121 and deeper
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: G blues, 90 bpm
+
+The Deep, Hollow floor 121 and down: every place above at once, and no bottom. The most unsettled of the Hollow's music: pieces of the other bands' moods colliding, a restless bass, no resolution.
 
 #### Drip and Echo
 
