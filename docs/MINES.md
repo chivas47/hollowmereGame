@@ -8,10 +8,10 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Piece | File | What it holds |
 |---|---|---|
 | Zones | `src/data/zones.js` | One entry per zone: strength, seed salt, rocks, theme, doors, top room, deepest floor, and whether it has bands, floor types, busy floors, finds |
-| Bands | `src/data/hollow.js` | A zone's depth bands: look, floor shape, size, mechanic numbers, landmark and guardian rooms; the Deep; modifiers |
+| Bands | `src/data/hollow.js`, `src/data/sunken.js`, `src/data/bands.js` | A zone's depth bands (the Hollow's, the Sunken Cavern's): look, floor shape, size, creatures, mechanic numbers, landmark and guardian rooms; the Deep; modifiers. bands.js: the rules every band list shares |
 | Floor shapes | `src/systems/hollowGen.js` | Pure generators (tunnels, islands, halls, crypt, rifts, geodes), `distances`, `standOn`, `freeze` |
 | Mine tiles | `src/data/mineTiles.js` | How every mine tile stands for routes: floor, rock (clearable), object (reached, not passed), wall |
-| Floor types | `src/data/floors.js` | Each type's words and numbers (name on its ladder, goal, from, weight, reward, own way down, band) |
+| Floor types | `src/data/floors.js` | Each type's words and numbers (name on its ladder, goal, from each zone's floor, weight, reward, own way down, band) |
 | Floor type modules | `src/systems/floortypes/*.js` | One module per type, registered with `defineFloor` (`src/systems/floorTypes.js` lists what a type can define) |
 | Floor kit | `src/systems/floorKit.js` | What types build with: the floor's state, walkable spots, the marked ladders, reward chests, `finish()` |
 | Engine | `src/systems/floors.js` | Wires types to the game: layout, events, updates, Use and prompts, the way-down rule, the HUD goal, ladder signs |
@@ -42,11 +42,11 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 
 **A tile.** Its character (unused: check with a search), its art in `render/tiles.js` (`PROP_ART` and `PROP_GROUND`), `SOLID` in `data/maps.js` if it blocks bodies, and its kind in `data/mineTiles.js`. Never add a solid mine tile without its kind: reachability checks read the table.
 
-**A floor type.** Its row in `data/floors.js` (name, goal, from, weight, reward, `own`, `band` if it belongs to one); a module in `systems/floortypes/` calling `defineFloor(key, { layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon })`; a line in `systems/floortypes/index.js`; a test in `tests/floors.test.mjs`. `tests/mines-engine.test.mjs` fails until the type has words, a module and its own icon. Place solid pieces with `standOn` so nothing is cut off; end a goal with `finish(x, y, line)`.
+**A floor type.** Its row in `data/floors.js` (name, goal, `from: { zone: floor }` for each zone that offers it, weight, reward, `own`, `band` if it belongs to one); a module in `systems/floortypes/` calling `defineFloor(key, { layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon })`; a line in `systems/floortypes/index.js`; a test in `tests/floors.test.mjs`. `tests/mines-engine.test.mjs` fails until the type has words, a module and its own icon. Place solid pieces with `standOn` so nothing is cut off; end a goal with `finish(x, y, line)`.
 
 **A band.** An entry in the zone's band list (for the Hollow, `BANDS` in `data/hollow.js`): range, look (a cave theme in `render/tiles.js` CAVE_COLS and `tools/sprites/terrain.py`), shape (a generator in `systems/hollowGen.js` returning `{ grid, pockets, shortcuts }`), its numbers, landmark and guardian plans. Tests: every floor reachable, its landmark and guardian.
 
-**A zone's bands and floor types (the Sunken Cavern next).** In its `data/zones.js` entry: `bands: { list, of, special }` and `types: true`. Its band list can reuse the Hollow's shapes with its own numbers, or add shapes. The engine, ladders, signs, rewards and the way-down rule then work there unchanged.
+**A zone's bands and floor types (v382: the Sunken Cavern has them).** In its `data/zones.js` entry: `bands: { list, of, special }` (with `bandIn` and `specialAt` from data/bands.js), `types: true`, `lift` and `modifiers` if they apply, `beaten(S)` once it has guardians, and a `from[zone]` on each floor type it offers. Its band list can reuse shapes with its own numbers, or add shapes (the Cavern's Drifts: `dunes`). A band's `kinds` limits its creatures. The engine, ladders, signs, rewards and the way-down rule then work there unchanged. A door placed on a built floor never seals ground off (`sealCutOff`).
 
 **A floor modifier.** `MODIFIERS` and `modifierOf` in `data/hollow.js`, applied in `genFloor` stage 3.
 

@@ -8,9 +8,13 @@
 //   bounce  how much speed comes back off a wall (0 stops dead, 1 a full rebound)
 // New slippery ground (mud, oil, wet stone) is a new entry here, nothing more.
 import { ICE } from './hollow.js';
+import { SAND, SINKING } from './sunken.js';
 
 export const SURFACES = {
   ice: { tiles: [ICE.tile], accel: 1.4, drag: 0.35, max: 1.3, bounce: 0.25, name: 'ice' },
+  // v382 (roadmap 122a): the Drifts' sinking sand: you answer the keys almost at once, but never faster than 0.6 of
+  // walking pace (quick to gain, quick to lose: you stop in about a third of a second)
+  sand: { tiles: [SAND, SINKING], accel: 8, drag: 10, max: 0.6, bounce: 0, name: 'sand' },
 };
 // The surface a tile is part of, or null for ground.
 const BY_TILE = Object.fromEntries(Object.values(SURFACES).flatMap((s) => s.tiles.map((t) => [t, s])));

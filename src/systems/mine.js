@@ -22,9 +22,9 @@ import { VENT } from '../data/forge.js';
 import { tier } from '../data/upgrades.js';
 import { PEAK } from '../data/nuts.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { bandOf, CRACK, CAMPFIRE, CRYPT, ICE, deepFloor, BANDS, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
+import { bandOf, CRACK, CAMPFIRE, CRYPT, ICE, deepFloor, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
 import { zoneOf, specialIn } from '../data/zones.js';
-import { SHAPES, freeze, distances } from './hollowGen.js';
+import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
@@ -76,14 +76,16 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   const home = Z.bands ? Z.bands.of(n) : null, deep = home?.borrow ? deepFloor(n, floorRoll('deep', n)) : null;
   const band = deep ? { ...deep.band, landmark: null, guardian: null } : home, shape = band && SHAPES[band.shape];
   const pocketKeys = new Set();
+  let under = {};   // v382: the ground a rock sits on, where it is not plain floor ("x,y" -> tile): sand under a Drifts rock
   MINE.cracks = {}; MINE.chests = {};   // v380: every chest on the floor (systems/treasure.js placeChest)
-  const special = band ? specialIn(zone, n, G.S.hollow?.beaten || []) : null;
+  const special = band ? specialIn(zone, n, G.S) : null;
   if (special) g = band[special].plan.map((row) => [...row].map((t) => (t === ICE.peg && G.S.wardrobe?.[ICE.cleats] ? ICE.pegEmpty : t)));   // v369: the cleats' peg hangs empty once they are taken
   else if (shape) {
     const made = shape(R, band, rockFor);
     g = made.grid;
     for (const p of made.pockets) for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) pocketKeys.add(`${x},${y}`);
     for (const k of made.noLadder || []) pocketKeys.add(k);   // v369: rocks on ice never hide the ladder
+    under = made.under || {};
   } else {
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (g[y][x] !== 'f' || (x <= 4 && y <= 4) || R() > Z.rocks) continue;
@@ -91,8 +93,9 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
     }
   }
   if (special || shape) putDoor();   // v370: the Sunken Cavern's door, on whatever floor 80 is built as
+  if (shape && door) sealCutOff(g);   // v382: nothing left sealed behind the door (the Vent's, on a Drifts floor 10)
   // 3. a rare modifier (v374): a dark floor, or a rich seam
-  const mod = band && Z.types ? modifierOf(n, floorRoll('modifier', n), { special, dark: !!band.dark }) : null;
+  const mod = band && Z.modifiers ? modifierOf(n, floorRoll('modifier', n), { special, dark: !!band.dark }) : null;
   if (mod === 'rich') { const ore = richOre(n), M = floorRoll('rich', n); g.forEach((row, y) => row.forEach((t, x) => { if (ROCKS[t] && t !== ore && !pocketKeys.has(`${x},${y}`) && M() < MODIFIERS.rich.share) row[x] = ore; })); }
   // 4. rocks, cracked walls, and the rock the ladder hides under
   MINE.rocks = {};
@@ -100,20 +103,21 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   g.forEach((row, y) => row.forEach((t, x) => {
     if (t === CRACK) MINE.cracks[`${x},${y}`] = { hp: band?.cracks?.hp || 3 };
     if (!ROCKS[t]) return;
-    MINE.rocks[`${x},${y}`] = { hp: ROCKS[t].hp };
+    MINE.rocks[`${x},${y}`] = { hp: ROCKS[t].hp, ...(under[`${x},${y}`] ? { under: under[`${x},${y}`] } : {}) };   // v382: broken, it leaves its ground
     if (!pocketKeys.has(`${x},${y}`)) keys.push(`${x},${y}`);   // the ladder is never sealed in a pocket
   }));
   MINE.ladder = keys.length && !special ? keys[Math.floor(R() * keys.length)] : null;   // v367: a landmark's ladder is in sight, a lair's opens when its guardian falls
   // 5. the floor's type (v376, data/floors.js): the ladder you took decides it; by the lift or the entrance, plain or busy (v259)
-  const busyRoll = Z.busy && n >= BUSY.from && n % CHECKPOINT_EVERY !== 0 && R() < BUSY.chance;
-  const type = Z.types && !special ? (wanted && !(wanted === 'clear' && n % CHECKPOINT_EVERY === 0) ? wanted : busyRoll ? 'clear' : 'plain') : null;
+  const liftStop = Z.lift && n % CHECKPOINT_EVERY === 0;   // the lift's stops are never busy
+  const busyRoll = Z.busy && n >= BUSY.from && !liftStop && R() < BUSY.chance;
+  const type = Z.types && !special ? (wanted && !(wanted === 'clear' && liftStop) ? wanted : busyRoll ? 'clear' : 'plain') : null;
   MINE.busy = type ? type === 'clear' : busyRoll;
   if (MINE.busy || (type && FLOORS[type].own)) MINE.ladder = null;   // a busy floor's ladder waits for the last creature; some types have their own way down
   else if (!MINE.ladder && !special) { const m = middleOf(g); if (m) g[m[1]][m[0]] = 'L'; }   // no rock to hide it: a ladder in sight
   MINE.special = special; MINE.type = type; MINE.exits = [];
   // 6. light, ice and water
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
-  if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = BANDS.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
+  if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = Z.bands.list.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
   MINE.modifier = mod;
   if (deep?.overlay === 'ice') freeze(g, R, home.freeze);
   G.mineWater = special === 'landmark' ? band.landmark.water || band.water : band?.water || null;   // v368: which fish bite here (systems/fishing.js)
@@ -125,7 +129,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   Z.deepest(G.S, n);
   for (const fn of HOOKS.layout) fn({ g, n, zone, type, special, roll: floorRoll('layout', n) });   // v376: the floor type's pieces, and its ladders' marks
   emit('world:changed', 'mine');
-  emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null, type });
+  emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null, type, kinds: band?.kinds || null });   // v382: kinds, the band's creatures
   if (MINE.busy) notify('A busy floor! The ladder shows once every creature here is down.');
   if (mod) notify(MODIFIERS[mod].note);   // v374
   if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
@@ -237,10 +241,11 @@ export function checkpoints() {
 on('game:loaded', () => { if (G.S.map === 'mine') placePlayer(ENTRANCE.map, ENTRANCE.x, ENTRANCE.y, ENTRANCE.dir); });
 on('mine:faint', leaveMine);
 
-// v38: a shaft in the cavern drops you several floors and costs some health.
-export function fallDown() {
-  const S = G.S, [a, b] = CAVERN.shaftDrop, n = a + Math.floor(Math.random() * (b - a + 1));
-  S.hp = Math.max(1, S.hp - Math.round(S.maxHp * CAVERN.shaftHurt));
+// v38: a shaft in the cavern drops you several floors and costs some health. v382: drop, [fewest, most] floors, and
+// hurt, the share of your health it costs, for any hole (a Drifts sinkhole: data/sunken.js SINK).
+export function fallDown(drop = CAVERN.shaftDrop, hurt = CAVERN.shaftHurt) {
+  const S = G.S, [a, b] = drop, n = a + Math.floor(Math.random() * (b - a + 1));
+  S.hp = Math.max(1, S.hp - Math.round(S.maxHp * hurt));
   enterMine(MINE.floor + n, MINE.zone);
   notify(`You drop ${n} floors, to ${MAPS.mine.name}.`);
 }
@@ -273,6 +278,7 @@ export function breakRock(tx, ty, quiet = false) {
   if (gem) { G.S.bag[gem] = (G.S.bag[gem] || 0) + (has('geologist') && MINERALS[gem]?.gem && Math.random() < 0.5 ? 2 : 1); notify(`You found ${ITEMS[gem].name.toLowerCase()}!`); }
   // v37: geodes, twice as often for the excavator (Stardew's excavator doubles geode finds).
   if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); G.S.bag[k] = (G.S.bag[k] || 0) + 1; notify(`You found a ${ITEMS[k].name.toLowerCase()}!`); }
+  const ground = MINE.rocks[key].under || 'f';   // v382: what the rock sat on (sand in the Drifts)
   delete MINE.rocks[key];
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (key === MINE.ladder) {
@@ -281,7 +287,7 @@ export function breakRock(tx, ty, quiet = false) {
     notify(shaft ? 'You found a shaft! It drops several floors.' : 'You found a ladder down!');
     emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v67: the peak's nut floors
   }
-  else { MAPS.mine.grid[ty][tx] = 'f'; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }
+  else { MAPS.mine.grid[ty][tx] = ground; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }
   retile('mine', [[tx, ty]]);
   changed();
   return true;

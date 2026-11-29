@@ -13,28 +13,31 @@ import { slimes, hitMonster } from '../src/systems/monsters.js';
 import '../src/systems/treasure.js';
 import { floorGoal, hasKey } from '../src/systems/floors.js';
 import { freshFarm } from './setup.mjs';
+import { bandOf } from '../src/data/hollow.js';
 
 const grid = () => MAPS.mine.grid;
 const find = (t) => { const out = []; grid().forEach((row, y) => row.forEach((c, x) => { if (c === t) out.push([x, y]); })); return out; };
 const use = (x, y) => runInteractions({ tx: x, ty: y, tile: grid()[y][x], mapId: 'mine', item: 'hoe' });
 const go = () => { freshFarm(); G.S.day = 3; G.paused = false; G.dialog = { you: false, p2: false }; G.S.hp = G.S.maxHp = 1e6; };
 
+// v382: offered and drawExits take the zone, the floor's band and the lift; the Hollow's here.
+const H = (f) => ({ zone: 'hollow', band: bandOf(+f).id, lift: true });
 test('exits: two different types, only those open at that depth, no busy floor on a lift stop', () => {
   for (let i = 0; i < 500; i++) {
-    const [a, b] = drawExits(12, rng(i + 1));
-    assert.notEqual(a, b); assert.ok(offered(12).includes(a) && offered(12).includes(b));
+    const [a, b] = drawExits(12, rng(i + 1), undefined, H(12));
+    assert.notEqual(a, b); assert.ok(offered(12, H(12)).includes(a) && offered(12, H(12)).includes(b));
   }
-  assert.deepEqual(offered(2), ['plain']);
-  assert.ok(!offered(15).includes('clear') && offered(16).includes('clear'));
-  const n = {}; for (let i = 0; i < 4000; i++) for (const k of drawExits(31, rng(i * 7 + 3))) n[k] = (n[k] || 0) + 1;
-  for (const k of offered(31)) assert.ok(n[k] > 400, `${k} is offered (${n[k]})`);
+  assert.deepEqual(offered(2, H(2)), ['plain']);
+  assert.ok(!offered(15, H(15)).includes('clear') && offered(16, H(16)).includes('clear'));
+  const n = {}; for (let i = 0; i < 4000; i++) for (const k of drawExits(31, rng(i * 7 + 3), undefined, H(31))) n[k] = (n[k] || 0) + 1;
+  for (const k of offered(31, H(31))) assert.ok(n[k] > 400, `${k} is offered (${n[k]})`);
   // v379: a band's own type only for its floors
   const own = { 5: 'seam', 25: 'sunken', 45: 'icefield', 65: 'lightless', 85: 'eruption', 105: 'song' };
   for (const [f, k] of Object.entries(own)) {
-    assert.ok(offered(+f).includes(k), `${k} on floor ${f}`);
-    for (const [g, other] of Object.entries(own)) if (g !== f) assert.ok(!offered(+f).includes(other), `${other} not on floor ${f}`);
+    assert.ok(offered(+f, H(+f)).includes(k), `${k} on floor ${f}`);
+    for (const [g, other] of Object.entries(own)) if (g !== f) assert.ok(!offered(+f, H(+f)).includes(other), `${other} not on floor ${f}`);
   }
-  for (const k of Object.values(own)) assert.ok(!offered(130).includes(k), `${k} not in the Deep`);
+  for (const k of Object.values(own)) assert.ok(!offered(130, H(130)).includes(k), `${k} not in the Deep`);
 });
 
 test('the ladder rock opens two marked ladders; the one you take decides the next floor', () => {

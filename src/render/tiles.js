@@ -5,6 +5,7 @@ import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
+import { SAND, SINKING, SINKHOLE } from '../data/sunken.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -1034,6 +1035,34 @@ function shaft(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 2, Y + 3, 12, 11, '#050403'); r(g, X + 3, Y + 2, 10, 1, '#0e0b0a'); r(g, X + 3, Y + 14, 10, 1, '#0e0b0a');
 }
+// v382 (roadmap 122a): the Drifts' sinking sand, paler than the cave floor, in soft ripples; a sheet of it draws its
+// rim only round its outside (joins). Giving way, it caves toward a dark middle; opened, a sinkhole.
+const SAND_SHEET = new Set([SAND, SINKING]);
+function sinkSand(g, x, y, p) {
+  const X = x * T, Y = y * T, j = joins(p, x, y, SAND_SHEET);
+  r(g, X, Y, T, T, '#c9a66c');
+  // ripples that run on from tile to tile: three wavy lines a tile, their height from the map position, so a sheet of
+  // sand reads as one surface
+  for (let k = 0; k < 3; k++) for (let i = 0; i < T; i += 2) {
+    const wx = X + i, wy = Y + 3 + k * 5 + Math.round(Math.sin((wx + y * 7) / 3.2) * 1.2);
+    r(g, wx, wy, 2, 1, '#e2c58e'); r(g, wx, wy + 1, 2, 1, '#a9844e');
+  }
+  if (!j.up) { r(g, X, Y, T, 2, '#6e5030'); r(g, X, Y + 2, T, 1, '#a9844e'); }   // a sunken rim where it meets firm ground
+  if (!j.down) r(g, X, Y + 15, T, 1, '#e2c58e');
+  if (!j.left) r(g, X, Y, 1, T, '#6e5030'); if (!j.right) r(g, X + 15, Y, 1, T, '#8a6a40');
+}
+function sinkGiving(g, x, y, p) {
+  sinkSand(g, x, y, p);
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y + 3, 12, 10, '#9a7644'); r(g, X + 4, Y + 4, 8, 8, '#6e5030'); r(g, X + 6, Y + 6, 4, 4, '#3a2716'); r(g, X + 7, Y + 7, 2, 2, '#140d07');
+  [[1, 2], [13, 3], [1, 12], [13, 12], [7, 1], [7, 14]].forEach(([a, b]) => r(g, X + a, Y + b, 2, 1, '#4a331c'));   // cracks running in to the middle
+}
+function sinkhole(g, x, y, p) {
+  sinkSand(g, x, y, p);
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y + 3, 12, 10, '#6a4c2e'); r(g, X + 3, Y + 4, 10, 8, '#2e2014'); r(g, X + 4, Y + 5, 8, 6, '#0a0705');
+  r(g, X + 3, Y + 3, 10, 1, '#c09a63');   // sand pouring over the lip
+}
 function ladderDown(g, x, y) {
   const X = x * T, Y = y * T;
   r(g, X + 3, Y + 3, 10, 10, '#0e0b0a'); r(g, X + 5, Y + 3, 1, 9, '#94673d'); r(g, X + 10, Y + 3, 1, 9, '#94673d');
@@ -1384,6 +1413,7 @@ export const PROP_ART = {
   '¢': cartTile, '§': bookStall, '¤': prizeMachine,
   y: caveMouth, t: caveCrate, $: chest,
   U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʗ': bubblingPool, 'ʙ': songTablet, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
+  [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
@@ -1402,7 +1432,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

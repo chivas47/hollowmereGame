@@ -1,8 +1,9 @@
-// v366 (roadmap 120a): floor shapes for the Hollow's bands (data/hollow.js). Pure: each takes the floor's random
+// v366 (roadmap 120a): floor shapes for the mine's bands (the Hollow's: data/hollow.js; v382 the Sunken Cavern's: data/sunken.js). Pure: each takes the floor's random
 // numbers (R), its band and a rockFor(roll) that picks a rock tile for this floor, and returns the grid with its rocks,
 // cracked walls and pockets. systems/mine.js turns the grid into a floor (rocks, the ladder, the landing).
 import { CRACK, WATER, BRIDGE_H, BRIDGE_V, ICE, CRYPT, LAVA, CRYSTAL } from '../data/hollow.js';
 import { tileKind } from '../data/mineTiles.js';
+import { SAND } from '../data/sunken.js';
 
 const SPAWN = { x: 2, y: 1 };   // the ladder up sits just above, at (2, 0); the landing is x 1-4, y 1-4
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -403,4 +404,67 @@ export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }) {
   return g;
 }
 
-export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes };
+// v382 (roadmap 122a): the Sunken Cavern's Drifts: one open sand field broken by ridges of rock (random walks that
+// lean straight on), with patches of sinking sand grown over the open floor (data/sunken.js). A ridge that seals
+// ground off is broken through toward the landing, so nothing is ever cut off. Rocks stand on floor and sand alike; a
+// rock on sand leaves sand when it breaks (under).
+export function dunes(R, band, rockFor) {
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2, near = (x, y) => x <= 6 && y <= 5;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
+  g[0][SPAWN.x] = 'U';
+  const pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
+  for (let i = 0, n = pick(band.ridges.count); i < n; i++) {
+    let x = 3 + Math.floor(R() * (w - 6)), y = 3 + Math.floor(R() * (h - 6)), [dx, dy] = DIRS[Math.floor(R() * 4)];
+    for (let k = 0, len = pick(band.ridges.length); k < len; k++) {
+      if (inside(x, y) && !near(x, y)) {
+        g[y][x] = 'X';
+        if (R() < 0.3 && inside(x + dy, y + dx) && !near(x + dy, y + dx)) g[y + dx][x + dy] = 'X';   // a thicker stretch
+      }
+      if (R() < 0.3) [dx, dy] = R() < 0.5 ? [dy, dx] : [-dy, -dx];   // turns, but mostly runs on
+      x += dx; y += dy;
+    }
+  }
+  for (let guard = 0; guard < 40; guard++) {   // break through to any sealed ground, toward the landing
+    const d = distances(g, SPAWN.x, SPAWN.y);
+    let cut = null;
+    for (let y = 1; y < h - 1 && !cut; y++) for (let x = 1; x < w - 1; x++) if (g[y][x] === 'f' && d[y][x] < 0) { cut = [x, y]; break; }
+    if (!cut) break;
+    let [x, y] = cut;
+    while (d[y][x] < 0) {
+      if (x !== SPAWN.x && (R() < 0.5 || y === SPAWN.y)) x += Math.sign(SPAWN.x - x); else y += Math.sign(SPAWN.y - y);
+      if (inside(x, y) && g[y][x] === 'X') g[y][x] = 'f';
+    }
+  }
+  const open = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !near(x, y)) open.push([x, y]); }));
+  let budget = Math.floor(open.length * band.sand.most);
+  for (let i = 0, n = pick(band.sand.patches); i < n && budget > 0; i++) {   // the sinking sand, grown in patches
+    const front = [open[Math.floor(R() * open.length)]];
+    for (let k = 0, m = pick(band.sand.size); k < m && front.length && budget > 0; k++) {
+      const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
+      if (g[y][x] !== 'f' || near(x, y)) continue;
+      g[y][x] = SAND; budget--;
+      for (const [ex, ey] of DIRS) if (g[y + ey]?.[x + ex] === 'f') front.push([x + ex, y + ey]);
+    }
+  }
+  const under = {};
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const t = g[y][x];
+    if ((t !== 'f' && t !== SAND) || inLanding(x, y) || R() > band.rocks) continue;
+    if (t === SAND) under[`${x},${y}`] = SAND;
+    g[y][x] = rockFor(R(), false);
+  }
+  return { grid: g, pockets: [], shortcuts: [], under };
+}
+
+// v382: anything open that cannot be reached from the landing turns to wall (a door placed after the shape, a zone's
+// way on, may close off a pocket behind it). Returns how many tiles it sealed.
+export function sealCutOff(g) {
+  const d = distances(g, SPAWN.x, SPAWN.y);
+  let n = 0;
+  g.forEach((row, y) => row.forEach((t, x) => { if (isOpen(t) && d[y][x] < 0) { row[x] = 'X'; n++; } }));
+  return n;
+}
+
+export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes };
