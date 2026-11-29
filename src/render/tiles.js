@@ -982,6 +982,23 @@ function cursedChest(g, x, y) {
   r(g, X + 2, Y + 6, 12, 8, '#4a1e44'); r(g, X + 2, Y + 4, 12, 3, '#7a2a6a'); r(g, X + 2, Y + 4, 12, 1, '#b04aa0');
   r(g, X + 4, Y + 4, 1, 10, '#8a8a90'); r(g, X + 11, Y + 4, 1, 10, '#8a8a90'); r(g, X + 7, Y + 7, 2, 3, '#ffd98a');
 }
+// v378: a rune in the floor, dark and lit; ground cracking before the roof falls on it; the lost miner's dropped lamp.
+function rune(lit) {
+  return (g, x, y) => {
+    const X = x * T, Y = y * T, c = lit ? '#9fe8f0' : '#4a5a60', h = lit ? '#ffffff' : '#6a7a80';
+    r(g, X + 3, Y + 3, 10, 10, lit ? 'rgba(120,220,240,.25)' : 'rgba(0,0,0,.25)');
+    r(g, X + 7, Y + 3, 2, 10, c); r(g, X + 3, Y + 7, 10, 2, c); r(g, X + 5, Y + 5, 6, 6, c); r(g, X + 7, Y + 7, 2, 2, h);
+  };
+}
+function cracking(g, x, y) {
+  const X = x * T, Y = y * T, dark = '#0e0a07';
+  [[3, 2], [4, 3], [5, 4], [5, 5], [6, 6], [8, 7], [9, 8], [10, 9], [10, 10], [11, 12], [7, 9], [6, 11], [5, 12]].forEach(([a, b]) => r(g, X + a, Y + b, 1, 1, dark));
+  r(g, X + 2, Y + 13, 2, 1, '#8a7a66'); r(g, X + 12, Y + 4, 1, 1, '#8a7a66'); r(g, X + 9, Y + 2, 2, 1, '#8a7a66');
+}
+function minerSpot(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 11, Y + 10, 4, 4, '#3a3632'); r(g, X + 12, Y + 9, 2, 1, '#5a544c'); r(g, X + 12, Y + 11, 2, 2, '#2a2420');   // a lamp, gone out
+}
 function ladderUp(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 4, Y, 8, 16, '#2a2421'); r(g, X + 5, Y, 6, 2, '#e9c46a');
@@ -1347,7 +1364,7 @@ function bones(g, x, y) {   // a wall of stacked bones: rows of long bones, thei
 export const PROP_ART = {
   '¢': cartTile, '§': bookStall, '¤': prizeMachine,
   y: caveMouth, t: caveCrate, $: chest,
-  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
+  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
@@ -1366,7 +1383,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

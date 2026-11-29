@@ -18,6 +18,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v378: Three more kinds of floor
+- **A caving floor** (from floor 15): the ladder is in sight at the far end, and a few seconds after you arrive the roof starts coming down from the landing outward, a little slower than you run. The ground cracks just ahead of the fall. Caught, you are bruised and stagger clear ahead of it. The shortest way to the ladder is always clear of rocks, so it can be won; a chest waits by the ladder.
+- **A rune floor** (from floor 12): four runes spread across the floor light as you step onto them and go dark again after 30 seconds. Get all four lit at once and the floor opens onto a ladder, with a chest.
+- **A lost miner** (from floor 6): no ladder rock to find. A miner whose lamp went out is somewhere on the floor; the goal line says which way their voice comes from. Find them and they show you the way down they marked, and give you something for your trouble.
+- All three can be offered on the two ladders at every way down; the goal line updates live (seconds left, the voice's direction).
+- A floor type's reward chest now stands on the nearest open floor within a few steps, not only right beside the ladder.
+- New save data: none.
+
 ## v377: Cheat mode opens the way down instead of skipping floors
 - In cheat mode (type `nunomenezes`), one pickaxe hit still breaks any rock in the Hollow, the Sunken Cavern, the Ember Vent or the Smoke Peak, but the first rock you hit on a floor now opens the way down right there instead of taking you to the next floor. In the Hollow that is the two marked ladders, so you can test every floor type by choosing; elsewhere a ladder. Later hits just break rocks.
 - New save data: none.

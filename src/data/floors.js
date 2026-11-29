@@ -6,13 +6,28 @@
 export const FLOORS = {
   plain:  { name: 'a plain floor', goal: 'Find the ladder under one of the rocks.', from: 1, weight: 5, reward: false },
   clear:  { name: 'a busy floor', goal: 'Defeat every creature here: the ladder shows when the last falls.', from: 10, weight: 2, reward: true },
-  key:    { name: 'a locked floor', goal: 'The way down is locked. The creature with the key glow carries it.', from: 5, weight: 2, reward: true },
-  ambush: { name: 'a cursed chest', goal: 'The ladder is in sight. The cursed chest holds riches, if you survive opening it.', from: 8, weight: 2, reward: true,
+  key:    { name: 'a locked floor', goal: 'The way down is locked. The creature with the key glow carries it.', from: 5, weight: 2, reward: true, own: true },
+  ambush: { name: 'a cursed chest', goal: 'The ladder is in sight. The cursed chest holds riches, if you survive opening it.', from: 8, weight: 2, reward: true, own: true,
     waves: 2, wave: (count) => Math.max(3, Math.round(count * 0.8)) },
+  // v378 (roadmap 121b)
+  // collapse: the ladder in sight at the far end; after `start` seconds the roof falls from the landing outward at
+  // `speed` steps a second, the tiles cracking `warn` steps ahead; caught, you lose `hurt` of your health and scramble
+  // ahead of it. The shortest way to the ladder is kept clear of rocks, so it can always be won.
+  collapse: { name: 'a caving floor', goal: 'The roof is coming down behind you. Reach the ladder!', from: 15, weight: 2, reward: true, own: true,
+    start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2 },
+  // runes: `count` runes spread across the floor light when you step on them and fade after `lasts` seconds; all lit at
+  // once opens the way down.
+  runes: { name: 'a rune floor', goal: 'Light every rune at once: step on each before the first fades.', from: 12, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
+  // miner: no ladder rock; a lost miner somewhere far off knows the way down and gives you something for finding them.
+  miner: { name: 'a lost miner', goal: 'Someone is lost on this floor, and they know the way down.', from: 6, weight: 2, reward: true, own: true,
+    look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#4a4038', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
 };
 export const EXITS = 2;
 export const KEY = { hatch: 'ʓ', glow: '#ffd98a' };   // the locked hatch (solid until opened); the key's glow over its bearer
 export const CURSED = 'ʔ';                            // the cursed chest (solid; Use to open it)
+export const RUNE = { off: 'ɩ', on: 'ɪ' };            // v378: a rune in the floor, dark and lit (walked on)
+export const CRACKING = 'ɬ';                          // v378: ground about to fall on a caving floor (walkable)
+export const MINER = 'ɫ';                             // v378: where the lost miner stands (solid; Use to talk)
 
 // The types a ladder can lead to from floor `next` (the floor below), heaviest first is not needed: weights decide.
 export const offered = (next) => Object.entries(FLOORS).filter(([k, f]) => next >= f.from && !(k === 'clear' && next % 5 === 0)).map(([k]) => k);

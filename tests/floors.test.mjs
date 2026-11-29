@@ -100,3 +100,60 @@ test('a busy floor leaves a chest by its ladder', () => {
   assert.equal(MINE.exits.length, 2);
   assert.ok(MINE.chest || find('$').length);
 });
+
+// ---- roadmap 121b
+import { RUNE, MINER, CRACKING } from '../src/data/floors.js';
+import { runUpdaters } from '../src/core/registry.js';
+import { placePlayer, playerTile } from '../src/systems/world.js';
+import { distances } from '../src/systems/hollowGen.js';
+import { ROCKS } from '../src/data/minerals.js';
+const tick = (secs) => { for (let t = 0; t < secs; t += 0.05) runUpdaters(0.05); };
+
+test('a caving floor: the ladder in sight and reachable without mining; the roof falls from the landing on; caught, you are hurt and pushed ahead', () => {
+  go(); enterMine(18, 'hollow', 'collapse');
+  assert.equal(MINE.type, 'collapse');
+  assert.ok(MINE.exits.length >= 1, 'the ladder is in sight');
+  const e = MINE.exits[0], rocksBlock = new Set(Object.keys(ROCKS));
+  assert.ok(distances(grid(), 2, 1, rocksBlock)[e.y][e.x] >= 0, 'a clear way there with no rock to break');
+  assert.match(floorGoal(), /roof holds/);
+  G.S.hp = G.S.maxHp = 100; G.hurtT = 0; G.block = 0;
+  placePlayer('mine', 2, 2, 'down');
+  tick(FLOORS.collapse.start + 2);
+  assert.ok(find('X').some(([x, y]) => x <= 4 && y <= 4), 'the landing has fallen');
+  assert.ok(find(CRACKING).length > 0, 'the ground ahead cracks first');
+  assert.ok(G.S.hp < 100, 'caught: hurt');
+  const p = playerTile();
+  assert.notEqual(grid()[p.ty][p.tx], 'X', 'and pushed clear');
+  tick(60);
+  for (const x of MINE.exits) assert.equal(grid()[x.y][x.x], 'L', 'the ladder end holds');
+});
+
+test('a rune floor: step on every rune while the first is lit; one fading starts it over; all lit opens the way down', () => {
+  go(); enterMine(14, 'hollow', 'runes');
+  const runes = find(RUNE.off);
+  assert.equal(runes.length, FLOORS.runes.count);
+  assert.equal(MINE.exits.length, 0);
+  placePlayer('mine', ...runes[0], 'down'); tick(0.1);
+  assert.equal(grid()[runes[0][1]][runes[0][0]], RUNE.on, 'lit');
+  tick(FLOORS.runes.lasts + 1);
+  assert.equal(grid()[runes[0][1]][runes[0][0]], RUNE.off, 'and it fades');
+  slimes.length = 0;   // after half a minute the floor's creatures would be all over you
+  placePlayer('mine', 2, 2, 'down'); tick(0.1);   // step off: a rune lights as you step onto it
+  for (const [x, y] of runes) { placePlayer('mine', x, y, 'down'); tick(0.1); }
+  assert.ok(MINE.exits.length >= 1, 'all lit: the way down');
+  assert.ok(MINE.chest || find('$').length, 'and a chest');
+});
+
+test('a lost miner: their voice says which way; found, they show the way down and give you something', () => {
+  go(); enterMine(9, 'hollow', 'miner');
+  const [[mx, my]] = find(MINER);
+  assert.equal(MINE.exits.length, 0, 'no ladder to find');
+  placePlayer('mine', 2, 2, 'down');
+  assert.match(floorGoal(), /voice calls from the (north|south|east|west)/);
+  const bag = JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length;
+  use(mx, my);
+  assert.equal(MINE.exits.length, 1, 'the way down, beside them (floor 10 is the Root Camp: one ladder)');
+  assert.notEqual(JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length, bag, 'a gift');
+  use(mx, my);
+  assert.equal(find('L').length, 1, 'no more ladders the second time');
+});

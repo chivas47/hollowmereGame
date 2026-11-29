@@ -23,6 +23,7 @@ import { PEAK } from '../data/nuts.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { bandOf, CRACK, specialOf, CAMPFIRE, CRYPT, deepFloor, BANDS, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
 import { SHAPES, freeze } from './hollowGen.js';
+import { FLOORS } from '../data/floors.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -105,9 +106,9 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   // v376 (roadmap 121a): the floor's type (data/floors.js). Arriving by the lift or the entrance: plain, or busy as before.
   const type = zone === 'hollow' && !special ? (wanted && !(wanted === 'clear' && n % CHECKPOINT_EVERY === 0) ? wanted : MINE.busy ? 'clear' : 'plain') : null;
   MINE.busy = type ? type === 'clear' : MINE.busy;
-  if (type === 'key' || type === 'ambush') MINE.ladder = null;   // their way down is a hatch, or a ladder in sight
+  if (type && FLOORS[type].own) MINE.ladder = null;   // a type with its own way down (a hatch, a ladder in sight, a miner who knows)
   if (MINE.busy) MINE.ladder = null;
-  else if (!MINE.ladder && !special && type !== 'key' && type !== 'ambush') g[8][12] = 'L';
+  else if (!MINE.ladder && !special && !(type && FLOORS[type].own)) g[8][12] = 'L';
   MINE.special = special; MINE.type = type; MINE.exits = [];
   if (n === CAVERN.doorFloor && band && !cav && !hot) g[CAVERN.door.y][CAVERN.door.x] = '^';   // v370: the Sunken Cavern's door, on whatever floor 80 is built as
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)

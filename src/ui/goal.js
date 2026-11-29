@@ -22,4 +22,6 @@ function render() {
 }
 
 on('state:changed', render);
+// v378: in the Hollow the floor's goal has live parts (a voice's direction, a rune's seconds left): refresh it twice a second
+setInterval(() => { if (G.S?.map === 'mine') render(); }, 500);
 on('hud:prefs', render);
