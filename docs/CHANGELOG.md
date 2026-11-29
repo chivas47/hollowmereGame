@@ -18,6 +18,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v375: Ice you slide on, and seamless ice and water
+- **Ice now moves you by momentum, like real ice.** You keep control, but there is almost no friction: the keys only push, so you build speed slowly, glide on when you let go (losing about half your speed in two seconds), take a while to stop or turn round, and bounce softly off walls. You carry your walking speed onto the ice, and you keep gliding while you swing a tool. Before, stepping on ice slid you in a straight line until something stopped you, keys or not.
+- The same rules move farmer two and every creature on ice (creatures glide, so a charging ram on ice is hard to stop). The ice cleats still give you full grip.
+- A sheet of ice, and the Flooded Galleries' water, now draw as one piece: edges only round their outside, no line between each row of tiles.
+- For future slippery ground (mud, oil, wet stone): each surface is one entry in data/surfaces.js with its grip.
+- Known: farmer two has no wardrobe yet, so cannot wear the cleats.
+- New save data: none (speed on ice is never saved).
+
 ## v374: Floor modifiers and music by band
 - **Music for every band:** each of the Hollow's seven bands now has its own track, changing exactly where the band does. The Rootways keep "The Hollow", the Frost Halls take the cold "Lantern Dark", the Magma Rifts the heavy "Gold Seam", and four are new: "Still Water" (the Flooded Galleries), "Ossuary" (the Bone Crypts), "Glass Choir" (the Crystal Hollows) and "Below the Maps" (the Deep). Each has a composing brief for a musician to replace it. Before, the music only changed at floors 40 and 80.
 - **Rare floors, beside busy and treasure floors:** about one floor in twenty from floor 21 is **dark** (your light reaches only a few steps; the crypts' braziers are only in the crypts), and about one in sixteen has a **rich seam**: half its rocks are one ore, copper above floor 41, iron to 80, gold below. Never on a landmark or a guardian's floor; the arrival message says when.

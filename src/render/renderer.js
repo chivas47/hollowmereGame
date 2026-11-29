@@ -55,7 +55,7 @@ function renderBackground(mapId, season) {
   let crowns = null, k = null;
   const crownCtx = () => k || (crowns = Object.assign(document.createElement('canvas'), { width: MW * T, height: MH * T }), k = crowns.getContext('2d'));
   const trees = [];
-  const g = c.getContext('2d'), map = MAPS[mapId], p = { ...PAL[season], season, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub
+  const g = c.getContext('2d'), map = MAPS[mapId], p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
   const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH);

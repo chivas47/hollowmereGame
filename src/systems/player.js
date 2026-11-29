@@ -18,7 +18,8 @@ import { tinted } from './health.js';
 import { rng } from '../render/pixel.js';
 import { seated } from './seats.js';
 import { SEATS } from '../data/seats.js';
-import { slideTurn } from './ice.js';
+import { grips } from './ice.js';
+import { slide, surfaceUnder, walked } from './traction.js';
 
 const SPEED = 62; // pixels per second
 
@@ -32,14 +33,27 @@ const SIDE = { left: 'down', right: 'down', up: 'left', down: 'right' };   // th
 addUpdater((dt) => {
   rest(dt);
   if (G.cut) return;   // v240: a cutscene moves you (systems/cutscene.js)
-  if (G.lock || rooted() || seated()) { G.moving = false; M.ease = 0; return; }   // v74: tool wind-ups hold you in place; v305: so does a seat
+  if (G.lock || rooted() || seated()) {   // v74: tool wind-ups hold you in place; v305: so does a seat
+    const surf = !seated() && !grips() && surfaceUnder(G.S);   // v375: except on ice, where you glide on mid-swing
+    if (surf) slide(G.S, 0, 0, SPEED * speedMult(), dt, surf);
+    G.moving = false; M.ease = 0; return;
+  }
   const S = G.S, k = G.keys;
   const dx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
   const dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
-  if (slideTurn(dx, dy, dt, SPEED * speedMult())) { G.moving = false; M.ease = 0; return; }   // v369: on ice you slide (systems/ice.js)
+  // v375: slippery ground (data/surfaces.js) moves you by momentum: the keys push, you glide on (systems/traction.js)
+  const surf = grips() ? null : surfaceUnder(S);
+  if (surf) {
+    if (dx || dy) S.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    G.moving = !!(dx || dy); M.ease = 1;
+    slide(S, dx, dy, SPEED * (G.riding ? STABLE.speed : 1) * speedMult(), dt, surf);
+    if (G.moving) G.walkT += dt;
+    takeExit();
+    return;
+  }
   const was = G.moving;
   G.moving = !!(dx || dy);
-  if (!G.moving) { if (was) M.settle = MOTION.settle; M.ease = 0; return; }
+  if (!G.moving) { walked(S, 0, 0); if (was) M.settle = MOTION.settle; M.ease = 0; return; }
   if (!was) G.walkT = 0;   // every walk starts on the same foot
   const dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   if (dir === OPPOSITE[S.dir] && !G.riding) { M.via = SIDE[S.dir]; M.turn = MOTION.turn; M.ease = Math.min(M.ease, 0.4); }
@@ -47,9 +61,14 @@ addUpdater((dt) => {
   M.ease = Math.min(1, M.ease + dt / MOTION.accel);
   const step = SPEED * (G.riding ? STABLE.speed : 1) * speedMult() * dt * (dx && dy ? 0.7071 : 1) * M.ease;   // v35: speed buffs
   moveBox(S, dx * step, dy * step);
+  walked(S, dx * step / dt, dy * step / dt);   // v375: carried onto ice
   G.walkT += dt;
+  takeExit();
+});
 
-  const { tx, ty } = playerTile();
+// The map exit under your feet, if any, takes you through.
+function takeExit() {
+  const S = G.S, { tx, ty } = playerTile();
   const exit = currentMap().exits[`${tx},${ty}`];
   if (exit) {
     placePlayer(exit.to, exit.x, exit.y, exit.dir);
@@ -58,7 +77,7 @@ addUpdater((dt) => {
     notify(MAPS[exit.to].name);
     changed();
   }
-});
+}
 
 // v115: the timers behind the turn, the settle, idling and the lowered tool.
 function rest(dt) {

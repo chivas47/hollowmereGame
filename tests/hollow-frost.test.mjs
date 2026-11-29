@@ -13,19 +13,17 @@ import { rng } from '../src/render/pixel.js';
 import { runInteractions, runUpdaters } from '../src/core/registry.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { slimes, hitMonster, spawnAt } from '../src/systems/monsters.js';
-import { slideTurn } from '../src/systems/ice.js';
+import { velocity, setVelocity } from '../src/systems/traction.js';
+import { SURFACES } from '../src/data/surfaces.js';
+import '../src/systems/player.js';
 import { placePlayer, playerTile } from '../src/systems/world.js';
 import '../src/systems/treasure.js';
 import { freshFarm } from './setup.mjs';
 
 const F = BANDS.find((b) => b.id === 'frost');
 const grid = () => MAPS.mine.grid;
-const slideFrom = (x, y, dx, dy) => {
-  placePlayer('mine', x, y, 'right'); G.slide = null;
-  slideTurn(dx, dy, 0.02, 62);
-  for (let i = 0; i < 400 && G.slide; i++) slideTurn(0, 0, 0.02, 62);   // keys let go: it keeps sliding
-  return playerTile();
-};
+const run = (secs, keys = {}) => { G.keys = keys; for (let t = 0; t < secs; t += 1 / 60) runUpdaters(1 / 60); G.keys = {}; };
+const onLake = () => { freshFarm(); G.S.day = 2; enterMine(50); G.paused = false; G.lock = false; G.cut = null; G.dialog = { you: false, p2: false }; G.S.hp = G.S.maxHp = 1e6; slimes.length = 0; };
 
 test('Frost floors are long halls with ice across them, everything reachable', () => {
   freshFarm();
@@ -54,23 +52,50 @@ test('rocks standing on the ice stop slides and never hide the ladder', () => {
   for (let day = 1; day <= 10; day++) { G.S.day = day; enterMine(44); if (MINE.ladder) assert.ok(ROCKS[grid()[MINE.ladder.split(',')[1]][MINE.ladder.split(',')[0]]]); }
 });
 
-test('on ice you slide on with the keys let go, until the ice ends or something stops you; the cleats grip', () => {
-  freshFarm(); G.S.day = 2; enterMine(50);   // the Frozen Lake: ice x 4-18, y 4-11, pillars at (8,6), (14,9), (11,4), (11,11)
-  let at = slideFrom(4, 7, 1, 0);
-  assert.equal(at.ty, 7); assert.equal(at.tx, 19, 'slid across the lake and off its far side');
-  at = slideFrom(4, 6, 1, 0);
-  assert.equal(at.tx, 7, 'stopped by the pillar at (8, 6)');
-  assert.equal(grid()[at.ty][at.tx], ICE.tile, 'and stays on the ice beside it');
-  at = slideFrom(7, 6, 0, 1);
-  assert.equal(at.tx, 7); assert.equal(at.ty, 12, 'a new slide from there runs down off the ice');
-  placePlayer('mine', 4, 7, 'right'); G.slide = null; slideTurn(1, 0, 0.02, 62);
-  assert.ok(G.slide);
+test('on ice you move by momentum: you glide on when you let go, speed bleeds away slowly, and you can still steer', () => {
+  onLake();   // the Frozen Lake: ice x 4-18, y 4-11, pillars at (8,6), (14,9), (11,4), (11,11)
+  placePlayer('mine', 3, 7, 'right');
+  run(0.35, { right: true });   // walk onto the ice
+  assert.equal(grid()[playerTile().ty][playerTile().tx], ICE.tile, 'on the ice');
+  const x0 = G.S.x, v0 = velocity(G.S).x;
+  assert.ok(v0 > 30, `you carry your walking speed onto it (${v0.toFixed(0)} px/s)`);
+  run(0.5);
+  assert.ok(G.S.x > x0 + 10, 'you glide on with no key held');
+  const v1 = velocity(G.S).x;
+  assert.ok(v1 > 0.7 * v0 && v1 < v0, `and slow only a little (${v0.toFixed(0)} to ${v1.toFixed(0)})`);
+  run(0.4, { left: true });
+  assert.ok(velocity(G.S).x < v1, 'pressing the other way slows you');
+  assert.ok(velocity(G.S).x > 0, 'but not at once: it is hard to stop');
+  run(2, { left: true });
+  assert.ok(velocity(G.S).x < 0, 'given time, you turn round');
+});
+
+test('ice has a top speed, and walls bounce you back a little', () => {
+  onLake();
+  placePlayer('mine', 5, 8, 'right');
+  run(4, { right: true, down: false });
+  const top = Math.hypot(velocity(G.S).x, velocity(G.S).y);
+  assert.ok(top <= SURFACES.ice.max * 62 + 1, `capped (${top.toFixed(0)} px/s)`);
+  onLake();
+  placePlayer('mine', 7, 6, 'right'); setVelocity(G.S, 80, 0);   // gliding at the pillar at (8, 6)
+  run(0.3);
+  assert.ok(velocity(G.S).x < 0, 'it pushes you back');
+  assert.ok(Math.abs(velocity(G.S).x) <= 80 * SURFACES.ice.bounce + 1, 'softly');
+});
+
+test('a slide stops at the next floor; on dry ground and in cleats you walk as ever', () => {
+  onLake();
+  placePlayer('mine', 6, 7, 'right'); setVelocity(G.S, 60, 0);
   enterMine(51);
-  assert.equal(G.slide, null, 'a slide ends on the next floor');
-  enterMine(50);
+  assert.equal(velocity(G.S).x, 0, 'a new floor: no leftover glide');
+  onLake();
   G.S.wardrobe.icecleats = true; G.S.outfit.shoes = 'icecleats';
-  placePlayer('mine', 5, 7, 'right'); G.slide = null;
-  assert.equal(slideTurn(1, 0, 0.02, 62), false, 'in cleats you walk on ice');
+  placePlayer('mine', 6, 7, 'right');
+  const x0 = G.S.x;
+  run(0.3, { right: true }); const walkedTo = G.S.x;
+  run(0.3);
+  assert.ok(walkedTo > x0 + 5, 'cleats: you walk');
+  assert.equal(G.S.x, walkedTo, 'and stop when you let go');
 });
 
 test('the cleats hang on a peg by the Frozen Lake, once', () => {
@@ -90,9 +115,11 @@ test('creatures drift on ice; a charger\'s rush skids on', () => {
   freshFarm(); G.S.day = 2; enterMine(50); G.paused = false; G.dialog = { you: false, p2: false };
   placePlayer('mine', 2, 7, 'right'); G.S.hp = G.S.maxHp = 1e6;
   const [m] = spawnAt('mine', [{ kind: 'skeleton', x: 12, y: 7 }]);
-  Object.assign(m, { ix: 1, iy: 0, speed: 20, dmg: 0 });   // gliding right, away from you
-  runUpdaters(0.02);
-  assert.ok(m.ix > 0.8, `it keeps drifting the old way (${m.ix.toFixed(2)})`);
+  Object.assign(m, { speed: 20, dmg: 0 }); setVelocity(m, 30, 0);   // gliding right, away from you
+  const x0 = m.x;
+  runUpdaters(0.02); runUpdaters(0.02);
+  assert.ok(velocity(m).x > 25, `it keeps gliding the old way (${velocity(m).x.toFixed(1)} px/s)`);
+  assert.ok(m.x > x0, 'and moves with it, though it wants to come at you');
   const [c] = spawnAt('mine', [{ kind: 'ram', x: 12, y: 8 }]);
   Object.assign(c, { cs: 'charge', ct: 0.001, cn: 1, cdx: 1, cdy: 0, dmg: 0 });
   runUpdaters(0.02);
