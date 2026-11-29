@@ -66,7 +66,7 @@ test('floor 30, the Sunken Shrine: safe, the ladder in sight, a pool, floor 30\'
   assert.match(MAPS.mine.name, /^The Sunken Shrine, floor 30$/);
   assert.equal(slimes.length, 0);
   assert.ok(tiles().includes('L') && tiles().includes(WATER));
-  assert.equal(MINE.chest?.find, 'tunnelboots');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'tunnelboots');
 });
 
 test('floor 40, the Mossmother: alone, no ladder; she falls, the ladder opens, her hoard once; floor 40\'s find waits', () => {
@@ -74,7 +74,7 @@ test('floor 40, the Mossmother: alone, no ladder; she falls, the ladder opens, h
   enterMine(40);
   assert.equal(MINE.special, 'guardian');
   assert.ok(!tiles().includes('L'));
-  assert.equal(MINE.chest?.find, 'cutlass', 'the floor find (and the sewer key) still wait by the landing');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'cutlass', 'the floor find (and the sewer key) still wait by the landing');
   const boss = slimes.find((m) => m.boss);
   assert.ok(boss && boss.kind === 'mossmother' && slimes.length === 1);
   const bars = G.S.bag.ironbar;

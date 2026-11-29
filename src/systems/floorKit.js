@@ -1,0 +1,93 @@
+// v380 (roadmap 121d): what every floor type (systems/floortypes/) builds with: the floor's own state, where things
+// can go, the marked ladders, and rewards. Kept apart from the engine (systems/floors.js) and the registry
+// (systems/floorTypes.js), so a type module imports only this and the registry.
+import { G } from '../core/game.js';
+import { emit, changed, notify } from '../core/events.js';
+import { MAPS } from '../data/maps.js';
+import { ITEMS } from '../data/items.js';
+import { PLACEABLES } from '../data/crafting.js';
+import { WEAPONS } from '../data/weapons.js';
+import { chestLoot } from '../data/guild.js';
+import { EXITS, drawExits } from '../data/floors.js';
+import { specialIn } from '../data/zones.js';
+import { distances } from './hollowGen.js';
+import { MINE } from './mine.js';
+import { placeChest } from './treasure.js';
+import { giveFind } from './gear.js';
+
+// This floor's type and its own state (a fresh object each floor; floors are rebuilt every visit, nothing is saved).
+export const here = { type: null, state: {} };
+export const state = () => here.state;
+export const grid = () => MAPS.mine.grid;
+
+// Open floor tiles you can walk to from the landing (past its first four steps), nearest first: [x, y, steps].
+export function walkable(g) {
+  const d = distances(g, 2, 1), out = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && d[y][x] > 4) out.push([x, y, d[y][x]]); }));
+  return out.sort((a, b) => a[2] - b[2]);
+}
+// A tile some way along a walkable list: share 0 is the nearest to the landing, 1 the farthest (a little spread).
+export const along = (list, share, roll) => list[Math.min(list.length - 1, Math.floor(list.length * Math.min(0.98, share + roll() * 0.1)))];
+// The nearest open floor tile you can walk to from (x, y), `from` to `to` steps away (fits: a further test), or null.
+export function nearOpen(x, y, from = 1, to = 4, fits = null) {
+  const g = grid(), d = distances(g, x, y);
+  let best = null;
+  g.forEach((row, b) => row.forEach((t, a) => { if (t === 'f' && d[b][a] >= from && d[b][a] <= to && (!fits || fits(a, b)) && (!best || d[b][a] < best[2])) best = [a, b, d[b][a]]; }));
+  return best;
+}
+
+// The floor below (a landmark or a lair, or null) and the types its ladders can lead to.
+const below = (roll) => {
+  const next = MINE.floor + 1, special = specialIn(MINE.zone, next, G.S.hollow?.beaten || []);
+  return { special, types: special ? [null] : drawExits(next, roll) };
+};
+// The way down opens at (x, y): a ladder there, and (unless the floor below is a landmark or a lair) a second one two
+// to five steps away; each leads to a type of floor. fits(x, y): where the second may stand (a caving floor keeps it
+// out of the fall).
+export function openExits(x, y, roll = Math.random, fits = null) {
+  const g = grid(), { special, types } = below(roll), spots = [[x, y]];
+  g[y][x] = 'L';
+  if (!special && EXITS > 1) {
+    const d = distances(g, x, y), near = [];
+    g.forEach((row, b) => row.forEach((t, a) => { if (t === 'f' && d[b][a] >= 2 && d[b][a] <= 5 && (!fits || fits(a, b))) near.push([a, b]); }));
+    const pick = near[Math.floor(roll() * near.length)];
+    if (pick) { g[pick[1]][pick[0]] = 'L'; spots.push(pick); }
+  }
+  MINE.exits = [...MINE.exits.filter((e) => grid()[e.y]?.[e.x] === 'L' && !spots.some(([a, b]) => a === e.x && b === e.y)),
+    ...spots.map(([a, b], i) => ({ x: a, y: b, type: types[i] || null, special: types[i] ? undefined : special }))];
+  emit('world:changed', 'mine');
+  return MINE.exits;
+}
+// Ladders at chosen tiles (a sealed seam's), one before a landmark or a lair.
+export function placeExits(cells, roll) {
+  const { special, types } = below(roll);
+  MINE.exits = cells.slice(0, types.length).map(([x, y], i) => { grid()[y][x] = 'L'; return { x, y, type: types[i] || null, special: types[i] ? undefined : special }; });
+}
+
+// A chest of the floor's depth on the nearest open floor within four steps of (x, y); with nowhere to stand it, its
+// loot goes straight into the bag.
+export function rewardChest(x, y) {
+  const spot = nearOpen(x, y, 1, 4);
+  if (!spot) { giveLoot(); return; }
+  placeChest(spot[0], spot[1]);
+  emit('world:changed', 'mine');
+  notify('A chest stands nearby.');
+}
+// One roll of a treasure chest's loot (as systems/treasure.js openChest), straight into the bag.
+export function giveLoot() {
+  const S = G.S, loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && S.weapons.includes(k)));
+  const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = a + Math.floor(Math.random() * (b - a + 1));
+  if (WEAPONS[k]) { giveFind(k, 'Among the spoils you found'); return; }
+  if (PLACEABLES[k]) S.kit[k] = (S.kit[k] || 0) + n; else S.bag[k] = (S.bag[k] || 0) + n;
+  notify(`Among the spoils: ${n} ${PLACEABLES[k]?.name || ITEMS[k].name}.`);
+  changed();
+}
+// Opens the way down near a tile with a chest beside it, and says so (the common end of a type's goal).
+export function finish(x, y, line) {
+  const spot = nearOpen(x, y, 1, 5) || [x, y];
+  openExits(spot[0], spot[1]);
+  rewardChest(spot[0], spot[1]);
+  emit('sfx', 'levelup');
+  if (line) notify(line);
+  changed();
+}

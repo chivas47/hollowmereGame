@@ -35,7 +35,7 @@ export const BANDS = [
     ],
       arrive: 'An old miners\' camp, roots grown through its tent poles. Nothing here wants to hurt you.' },
     // v367: floor 20, the Rootgnawer's lair. The ladder down shows when it falls; the first time, its hoard too.
-    guardian: { kind: 'rootgnawer', at: { x: 14, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'rootgnawer', hoardLine: 'In the roots of its lair', at: { x: 14, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffXXXXXXXXXXXXXXXXXXX',
       'XfffffXXXXXXXXXXXXXXXXXX',
@@ -81,7 +81,7 @@ export const BANDS = [
     ],
       arrive: 'A shrine half sunk in a still pool. Something pale glints in the water. Nothing here wants to hurt you.' },
     // floor 40: the Mossmother's pool
-    guardian: { kind: 'mossmother', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'mossmother', hoardLine: 'In the moss of her pool', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
@@ -128,7 +128,7 @@ export const BANDS = [
     ],
       arrive: 'A lake frozen hard from wall to wall, and a peg with something hanging from it. Nothing here wants to hurt you.' },
     // floor 60: the Rimehorn's rink; its rushes skid on the ice, into the pillars if you are quick
-    guardian: { kind: 'rimehorn', at: { x: 12, y: 8 }, ladder: { x: 12, y: 13 }, plan: [
+    guardian: { kind: 'rimehorn', hoardLine: 'Frozen into the rink', at: { x: 12, y: 8 }, ladder: { x: 12, y: 13 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
@@ -175,7 +175,7 @@ export const BANDS = [
     ],
       arrive: 'A chapel built of bones, its braziers somehow still burning. Nothing here wants to hurt you.' },
     // floor 80: the Bone Abbot's crypt; the Sunken Cavern's door stays in its south wall
-    guardian: { kind: 'boneabbot', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'boneabbot', hoardLine: 'Among the bones of its crypt', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
@@ -221,7 +221,7 @@ export const BANDS = [
     ],
       arrive: 'An old forge by a lava channel, its smelter still warm. Nothing here wants to hurt you.' },
     // floor 100: the Ember Wyrm's rift; it flies over the lava pools that you have to go round
-    guardian: { kind: 'emberwyrm', at: { x: 12, y: 6 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'emberwyrm', hoardLine: 'In the cooling rock of its rift', at: { x: 12, y: 6 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
@@ -268,7 +268,7 @@ export const BANDS = [
     ],
       arrive: 'A geode the size of a church, its crystal anvil humming. Nothing here wants to hurt you.' },
     // floor 120: the Prism Golem, the bottom of the old maps' Hollow
-    guardian: { kind: 'prismgolem', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'prismgolem', hoardLine: 'Among the shards it leaves', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXfXXXXXXXXXXX',

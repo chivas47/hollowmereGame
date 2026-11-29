@@ -75,7 +75,7 @@ test('a key floor: the hatch is locked until the key bearer falls; then a ladder
   use(hx, hy);
   assert.equal(grid()[hy][hx], 'L', 'open: a ladder down');
   assert.equal(MINE.exits.length, 2);
-  assert.ok(MINE.chest || find('$').length, 'and a chest by it');
+  assert.ok(Object.keys(MINE.chests).length, 'and a chest by it');
 });
 
 test('an ambush floor: quiet, the ladder in sight; the cursed chest calls two waves, then pays', () => {
@@ -105,7 +105,7 @@ test('a busy floor leaves a chest by its ladder', () => {
   for (const m of [...slimes]) { Object.assign(m, { hidden: false, shell: false, bs: undefined, ph: undefined }); hitMonster(m, 1e6); }   // split pieces
   assert.equal(slimes.length, 0);
   assert.equal(MINE.exits.length, 2);
-  assert.ok(MINE.chest || find('$').length);
+  assert.ok(Object.keys(MINE.chests).length);
 });
 
 // ---- roadmap 121b
@@ -148,7 +148,7 @@ test('a rune floor: step on every rune while the first is lit; one fading starts
   placePlayer('mine', 2, 2, 'down'); tick(0.1);   // step off: a rune lights as you step onto it
   for (const [x, y] of runes) { placePlayer('mine', x, y, 'down'); tick(0.1); }
   assert.ok(MINE.exits.length >= 1, 'all lit: the way down');
-  assert.ok(MINE.chest || find('$').length, 'and a chest');
+  assert.ok(Object.keys(MINE.chests).length, 'and a chest');
 });
 
 test('a lost miner: their voice says which way; found, they show the way down and give you something', () => {
@@ -181,7 +181,7 @@ test('a sealed seam (the Rootways): two ladders and a chest walled in by cracked
   const open = distances(grid(), 2, 1, null), withCracks = new Set();
   const g = grid().map((row) => row.map((t) => (t === CRACK ? 'f' : t)));
   for (const e of MINE.exits) assert.ok(distances(g, 2, 1)[e.y][e.x] >= 0, 'dig through and they are reachable');
-  assert.ok(find('$').length || MINE.chest, 'a chest in there too');
+  assert.ok(Object.keys(MINE.chests).length, 'a chest in there too');
 });
 
 test('a sunken ladder (the Galleries): a catch from the bubbling pool fishes up the ladders and a chest', () => {
@@ -199,7 +199,7 @@ test('an ice field (the Frost Halls): most of the floor is ice, a chest far out 
   go(); enterMine(44, 'hollow', 'icefield');
   const open = grid().flat().filter((t) => t !== 'X'), ice = open.filter((t) => t === ICE.tile).length;
   assert.ok(ice > 0.4 * open.length, `iced over (${ice} of ${open.length})`);
-  assert.ok(MINE.chest, 'a chest');
+  assert.ok(Object.keys(MINE.chests).length, 'a chest');
   assert.ok(MINE.ladder, 'the ladder is under a rock as ever');
 });
 

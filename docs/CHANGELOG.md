@@ -18,6 +18,16 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v380: The mines' engine, ready for every zone
+- **Fixed: reward chests that could not be opened.** On a sealed seam, a caving floor and an eruption, the floor type's chest stood on the floor but nothing happened when you used it; on an ice field the chest out on the ice was the dead one. Every floor now keeps every chest on it, any number of them.
+- **Fixed: one sign for nine kinds of floor.** The sign over a marked ladder showed a star (the same as "a landmark below") for nine of the thirteen floor types. Each type now has its own mark: falling rock, a lava drop, a rune, a miner's hat, cracked rock, water and a rope, ice, a brazier, crystals.
+- Each guardian's hoard has its own words (they all said "in the roots of its lair").
+- A caving floor's second ladder now always stands in the end the roof never reaches.
+- A floor with no rock to hide its ladder puts it in reach near the middle, not at a fixed spot that could be a wall.
+- A floor type whose pieces cannot be placed now always opens a plain way down instead of leaving you stuck.
+- Under the hood, for the Sunken Cavern and beyond: the mine's zones, tiles and floor types are now data and one module each (docs/MINES.md), so the Cavern's bands and floor types are mostly data.
+- New save data: none.
+
 ## v379: A kind of floor for each band
 Each band of the Hollow now has a kind of floor of its own, built on what makes the band different, offered on the marked ladders only within that band:
 - **A sealed seam** (the Rootways): both ladders and a chest are walled in by cracked rock somewhere far off. Dig through.

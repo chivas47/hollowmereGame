@@ -751,7 +751,7 @@ function simulate(runSeed) {
     enterMine(Math.max(...checkpoints())); spend(TIME.travel * 2);
     let need = oreNeeds();
     while (Object.keys(need).length && s.energy >= 2 && !late()) {
-      if (MINE.chest) { openChest(); spend(TIME.chore); }   // v37: treasure chests
+      for (const c of Object.values(MINE.chests)) { openChest(c.x, c.y); spend(TIME.chore); }   // v37: treasure chests (v380: every one on the floor)
       if (MINE.busy || MINE.special === 'guardian') for (const m of [...slimes]) {   // roadmap 85h: a busy floor's ladder waits for its last creature; 120b: so does a guardian's lair
         if (m.bs || m.ph) { surface(m); spend(TIME.rock); }
         while (slimes.includes(m) && !late()) { hitMonster(m, damageOf()); spend(TIME.rock); }
@@ -770,7 +770,10 @@ function simulate(runSeed) {
         if (MINE.cracks[`${x},${y}`]) break;   // could not open it: stop for today
         continue;
       }
-      if (grid.flat().includes('L') && (!ore.length || (need.iron && MINE.floor < 6))) { enterMine(MINE.floor + 1); spend(TIME.travel); continue; }
+      // v380 (roadmap 121d): the bot picks a ladder as a player would: a busy floor when one is offered (it fights, and
+      // a chest waits at the end), else a plain one; the floor types it cannot play (keys, runes, races) it passes by
+      const pickExit = () => (MINE.exits || []).map((e) => e.type).sort((a, b) => ['clear', 'plain'].indexOf(b) - ['clear', 'plain'].indexOf(a)).find((t) => t === 'clear' || t === 'plain') || null;
+      if (grid.flat().includes('L') && (!ore.length || (need.iron && MINE.floor < 6))) { enterMine(MINE.floor + 1, MINE.zone, pickExit()); spend(TIME.travel); continue; }
       const pickFrom = ore.length ? ore : rocks;
       if (!pickFrom.length) break;
       const [x, y] = pickFrom[Math.floor(Math.random() * pickFrom.length)];

@@ -2,16 +2,16 @@
 // (data/surfaces.js, systems/traction.js: momentum, little friction); here the ice cleats that grip (found by the
 // Frozen Lake, Hollow floor 50) and the peg they hang on. Chargers skid past the end of a rush (systems/monsters.js).
 import { G } from '../core/game.js';
-import { T } from '../core/constants.js';
 import { changed, notify, emit } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
 import { ICE } from '../data/hollow.js';
 import { giveFind } from './gear.js';
+import { tileOf } from './world.js';
 
 // Whether the tile under a point on a map is ice.
-export const iceAt = (map, px, py) => MAPS[map]?.grid[Math.floor(py / T)]?.[Math.floor(px / T)] === ICE.tile;
+export const iceAt = (map, px, py) => { const { tx, ty } = tileOf(px, py); return MAPS[map]?.grid[ty]?.[tx] === ICE.tile; };   // v380: the tile under the feet, as everywhere else (world.js tileOf)
 // Whether your shoes grip (the ice cleats).
 export const grips = () => !!CLOTHES[G.S.outfit?.shoes]?.grip;
 

@@ -131,7 +131,7 @@ test('floor 60, the Rimehorn: alone on its rink; it falls, the ladder opens, its
   enterMine(60);
   assert.equal(MINE.special, 'guardian');
   assert.ok(!grid().flat().includes('L'));
-  assert.equal(MINE.chest?.find, 'emberboots', 'floor 60\'s find still waits');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'emberboots', 'floor 60\'s find still waits');
   const boss = slimes.find((m) => m.boss);
   assert.ok(boss?.kind === 'rimehorn' && slimes.length === 1);
   assert.equal(grid()[Math.floor(boss.y / T)][Math.floor(boss.x / T)], ICE.tile, 'it stands on the ice');

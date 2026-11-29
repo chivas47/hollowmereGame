@@ -10,7 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { CRYSTAL } from '../data/hollow.js';
 import { crackGeode, GEODES } from './treasure.js';
 import { MINE } from './mine.js';
-import { songStrike } from './floors.js';   // v379: a great song's floor
+import { songStrike } from './floortypes/song.js';   // v379: a great song's floor (v380: its own module)
 
 let song = 0;   // how many of the song's notes are struck in order
 on('mine:floor', () => { song = 0; });
