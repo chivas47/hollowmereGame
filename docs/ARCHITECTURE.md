@@ -232,7 +232,7 @@ src/
     clearing.js       debris and wild alders (G.S.debris), axe use, creeping debris, alder cones, gates, fences and paths
     quality.js        item quality: counts(), addItem(), valueOf(), takeBest(), quality rolls
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
-    cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit on a mine rock goes a floor down (interaction 67)
+    cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)
   render/
     pixel.js          r() rectangle primitive, rng(seed), blink()
     tiles.js          static art: grass, path, trees, water, rocks, buildings, cave tiles; v297: treeStamp(); v299: drawBed() (the farmhouse bed and every neighbour's), the wall phone; v375: joins(p, x, y, same) (which sides meet the same surface, from p.grid, which renderer.js passes), so a sheet of ice or water draws its edges only round its outside

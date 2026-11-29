@@ -51,19 +51,35 @@ test('in cheat mode the clock stands still and spending is refilled each frame',
   assert.equal(G.S.time, t + 10);
 });
 
-test('in cheat mode one pickaxe hit on any rock takes you a floor down', () => {
-  freshFarm(); G.S.slot = 3;   // the pickaxe
+test('in cheat mode one hit breaks any rock, and the first on a floor opens the way down there', async () => {
+  await import('../src/systems/floors.js');   // the Hollow's marked ladders
+  freshFarm(); G.S.slot = 3; G.S.day = 3;   // the pickaxe
   setCheat(true);
-  enterMine(1);
-  for (let f = 1; f <= 3; f++) {
-    const [x, y] = Object.keys(MINE.rocks)[0].split(',').map(Number);
-    const tile = tileAt(x, y);
-    assert.ok(ROCKS[tile]);
-    assert.equal(runInteractions({ tx: x, ty: y, tile, mapId: 'mine', item: 'pick' }), true);
-    assert.equal(MINE.floor, f + 1);
-  }
+  enterMine(12);
+  for (let d = 4; MINE.busy; d++) { G.S.day = d; enterMine(12); }
+  const ladders = () => MAPS.mine.grid.flat().filter((t) => t === 'L').length;
+  const rocks = Object.keys(MINE.rocks).filter((k) => k !== MINE.ladder).map((k) => k.split(',').map(Number));
+  const hit = ([x, y]) => runInteractions({ tx: x, ty: y, tile: tileAt(x, y), mapId: 'mine', item: 'pick' });
+  assert.equal(ladders(), 0);
+  assert.equal(hit(rocks[0]), true);
+  assert.equal(MINE.floor, 12, 'still on this floor');
+  assert.equal(tileAt(...rocks[0]), 'L', 'a ladder where the rock stood');
+  assert.equal(ladders(), 2, 'and a second, marked: you choose');
+  assert.equal(MINE.exits.length, 2);
+  assert.ok(ROCKS[tileAt(...rocks[1])]);
+  hit(rocks[1]);
+  assert.equal(tileAt(...rocks[1]), 'f', 'the next rock breaks in one hit');
+  assert.equal(ladders(), 2, 'with no more ladders');
+  const e = MINE.exits[1];
+  runInteractions({ tx: e.x, ty: e.y, tile: 'L', mapId: 'mine', item: 'pick' });
+  assert.equal(MINE.floor, 13, 'a ladder takes you down');
+  enterMine(3, 'cavern');
+  const [cx, cy] = Object.keys(MINE.rocks)[0].split(',').map(Number);
+  hit([cx, cy]);
+  assert.equal(tileAt(cx, cy), 'L', 'in the Sunken Cavern too, one ladder');
   setCheat(false);
   const [x, y] = Object.keys(MINE.rocks)[0].split(',').map(Number);
-  runInteractions({ tx: x, ty: y, tile: tileAt(x, y), mapId: 'mine', item: 'pick' });
-  assert.equal(MINE.floor, 4);   // off again: rocks take their usual hits
+  const before = tileAt(x, y), hp = MINE.rocks[`${x},${y}`].hp;
+  hit([x, y]);
+  if (hp > 1) assert.equal(tileAt(x, y), before, 'off again: rocks take their usual hits');
 });

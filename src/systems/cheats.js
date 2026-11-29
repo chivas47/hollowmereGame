@@ -1,13 +1,15 @@
 // v363: cheat mode for testing, toggled by typing the code word in the game (ui/input.js) or the debug panel's button.
-// While it is on: the clock stands still (systems/clock.js), one pickaxe hit on any rock in a mine takes you a floor
-// down, and every resource is kept topped up each frame (gold, energy, health, water, every item, seed and kit piece,
-// hay, feed and the side currencies), so no cost or requirement ever stops you. Runtime only, not saved; the topped-up
+// While it is on: the clock stands still (systems/clock.js), one pickaxe hit breaks any rock in a mine and the first
+// on a floor opens the way down there (v377; it used to take you straight down a floor), and every resource is kept
+// topped up each frame (gold, energy, health, water, every item, seed and kit piece, hay, feed and the side
+// currencies), so no cost or requirement ever stops you. Runtime only, not saved; the topped-up
 // amounts stay in the save. Not on itch.io (ui/debugPanel.js debugAllowed).
 import { G } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater } from '../core/registry.js';
 import { ROCKS } from '../data/minerals.js';
-import { MINE, breakRock, enterMine } from './mine.js';
+import { MAPS } from '../data/maps.js';
+import { MINE, breakRock, openWay } from './mine.js';
 import { swingAt } from './effects.js';
 
 export const CHEAT_CODE = 'nunomenezes';
@@ -43,17 +45,21 @@ export function setCheat(on) {
   G.cheat = !!on;
   if (G.cheat && G.S) topUp(G.S);
   changed();
-  return G.cheat ? 'Cheat mode on: time stands still, one hit on a rock takes you down a floor, and you have plenty of everything.' : 'Cheat mode off.';
+  return G.cheat ? 'Cheat mode on: time stands still, one hit on a rock opens the way down there, and you have plenty of everything.' : 'Cheat mode off.';
 }
 export const toggleCheat = () => setCheat(!G.cheat);
 
 addUpdater(() => { if (G.cheat && G.S) topUp(G.S); });
 
-// One pickaxe hit on any rock in a mine: its loot, then the next floor (above systems/mine.js's pickaxe at 66).
+// v377: one pickaxe hit breaks any rock in a mine (with its loot), and the first one on a floor opens the way down
+// where it stood: in the Hollow the two marked ladders (systems/floors.js), elsewhere a ladder; you still choose which
+// to take (above systems/mine.js's pickaxe at 66).
+const wayOpen = () => MAPS.mine.grid.some((row) => row.includes('L') || row.includes('!'));
 addInteraction(67, ({ tx, ty, tile, item, mapId }) => {
   if (!G.cheat || mapId !== 'mine' || item !== 'pick' || !ROCKS[tile] || !MINE.rocks[`${tx},${ty}`]) return false;
   swingAt(tx, ty, 'pick');
   breakRock(tx, ty, true);
-  enterMine(MINE.floor + 1, MINE.zone);
+  if (!wayOpen() && MAPS.mine.grid[ty][tx] === 'f') { openWay(tx, ty); notify('Cheat: the way down opens here.'); }
+  changed();
   return true;
 });
