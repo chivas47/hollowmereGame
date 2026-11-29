@@ -310,10 +310,9 @@ export function specialOf(floor, beaten = []) {
 export const CAMPFIRE = { tile: 'ȵ', minutes: 30 };
 // v368: still cave water (solid; the rod fishes it) and plank bridges over it, east-west and north-south.
 export const WATER = 'ȶ', BRIDGE_H = 'ɕ', BRIDGE_V = 'ɟ';
-// v369: ice (walkable, slippery). slide: your speed on it, times walking; grip: how much of a creature's wanted
-// heading it takes up each step on ice (low: it drifts); drift: its speed on ice, times; skid: seconds a charger's
-// rush runs on past its end on ice. cleats: the shoes that stop you sliding (data/clothing.js grip), on their peg.
-export const ICE = { tile: 'ɠ', slide: 2.2, grip: 0.06, drift: 1.2, skid: 0.5, cleats: 'icecleats', peg: 'ʄ', pegEmpty: 'ɦ' };
+// v369: ice (walkable, slippery; v375: its traction is in data/surfaces.js). skid: seconds a charger's rush runs on past
+// its end on ice. cleats: the shoes that grip (data/clothing.js grip), on their peg by the Frozen Lake.
+export const ICE = { tile: 'ɠ', skid: 0.5, cleats: 'icecleats', peg: 'ʄ', pegEmpty: 'ɦ' };
 // v370: the Bone Crypts' braziers (the catacombs' own tiles, data/catacombs.js), bones, and the chapel's altar: the
 // dead's ward, +3 defense until the day ends, once a day (Stardew's defense food buffs: +3).
 // v371: the Magma Rifts. lava: the tile (solid, as the Ember Vent's); crumble: a bridge that falls `delay` seconds

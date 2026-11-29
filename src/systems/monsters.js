@@ -7,6 +7,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addInteraction, addEntities, addLayer } from '../core/registry.js';
 import { iceAt } from './ice.js';
 import { ICE } from '../data/hollow.js';
+import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice move by momentum too
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { SLIME } from '../data/minerals.js';
 import { RARE_DROP, DROP_POOL, SPECIALS } from '../data/weapons.js';
@@ -127,16 +128,16 @@ export function spawnAt(map, list) {
 // v364: how much of a creature's way must be sideways before it turns (no flicker on straight up or down).
 export const FACE_TURN = 0.2;
 
+let stepDt = 0;   // v375: this frame's seconds, for creatures' momentum on ice (set by the movement updater)
 function step(m, vx, vy, dist) {
   // v257: phasers and the storm wing pass over walls, as flyers do.
   const D = MONSTERS[m.kind || 'slime'], fly = D.move === 'fly' || D.move === 'phase' || D.fly, s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
-  if (!fly && iceAt(slimeMap, m.x, m.y)) {   // v369: on ice it drifts: its heading turns slowly toward the way it wants
-    m.ix = (m.ix ?? vx) + (vx - (m.ix ?? vx)) * ICE.grip; m.iy = (m.iy ?? vy) + (vy - (m.iy ?? vy)) * ICE.grip;
-    const hit = moveBox(m, m.ix * dist * ICE.drift, m.iy * dist * ICE.drift, BOX);
-    if (hit.x) { m.ix = 0; m.tx = m.x; } if (hit.y) { m.iy = 0; m.ty = m.y; }
+  const surf = !fly && surfaceUnder(m, slimeMap);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
+  if (surf && stepDt > 0) {
+    const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, BOX);
+    if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y;
     return;
   }
-  m.ix = vx; m.iy = vy;
   if (!fly) { const hit = moveBox(m, vx * dist, vy * dist, BOX); if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y; return; }
   const nx = m.x + vx * dist; if (inside(nx, m.y)) m.x = nx; else m.tx = m.x;
   const ny = m.y + vy * dist; if (inside(m.x, ny)) m.y = ny; else m.ty = m.y;
@@ -311,6 +312,7 @@ export function surface(m) { if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; } if (m.
 // v140: monsters chase the nearer farmer on their map. v143: and hurt either of you.
 const here = () => [G.S, G.P2].filter((f) => f && (f.map ?? G.S.map) === slimeMap);
 addUpdater((dt) => {
+  stepDt = dt;
   const farmers = here();
   if (!farmers.length || !slimes.length) return;
   for (const m of [...slimes]) {

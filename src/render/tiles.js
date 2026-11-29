@@ -903,24 +903,34 @@ function campfire(g, x, y) {
   r(g, X + 5, Y + 5, 6, 4, '#e9862a'); r(g, X + 6, Y + 3, 4, 3, '#f2b04a'); r(g, X + 7, Y + 2, 2, 2, '#ffe08a'); r(g, X + 7, Y + 6, 2, 2, '#fff3c4');
 }
 // v368: the Flooded Galleries' still water, dark and clear with pale glints; plank bridges over it, each way.
-function caveWater(g, x, y) {
-  const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5);
-  r(g, X, Y, T, T, '#1d3438'); r(g, X, Y, T, 1, '#16282b');
+// v375: which sides of a tile meet more of the same surface (a set of tiles), so a sheet of water or ice draws its
+// edges only round its outside, never a line between two of its own tiles. p.grid is the map's (render/renderer.js).
+export function joins(p, x, y, same) {
+  const at = (a, b) => same.has(p?.grid?.[b]?.[a]);
+  return { up: at(x, y - 1), down: at(x, y + 1), left: at(x - 1, y), right: at(x + 1, y) };
+}
+const WATER_SHEET = new Set(['ȶ', 'ɕ', 'ɟ']), ICE_SHEET = new Set(['ɠ']);
+function caveWater(g, x, y, p) {
+  const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5), j = joins(p, x, y, WATER_SHEET);
+  r(g, X, Y, T, T, '#1d3438');
+  if (!j.up) { r(g, X, Y, T, 2, '#16282b'); r(g, X, Y + 2, T, 1, '#24424a'); }   // the bank's shadow on the water, only at its edge
   for (let i = 0; i < 3; i++) { const gx = X + 1 + Math.floor(R() * 12), gy = Y + 2 + Math.floor(R() * 12); r(g, gx, gy, 3, 1, '#2f5258'); }
   if (R() < 0.35) r(g, X + 3 + Math.floor(R() * 9), Y + 3 + Math.floor(R() * 9), 1, 1, '#9fc8cc');
 }
 function bridge(across) {
-  return (g, x, y) => {
-    caveWater(g, x, y);
+  return (g, x, y, p) => {
+    caveWater(g, x, y, p);
     const X = x * T, Y = y * T, wood = ['#7a5a38', '#8f6a42', '#5f4428'];
     if (across) for (let i = 0; i < 4; i++) { r(g, X + i * 4, Y + 3, 3, 10, wood[i % 2]); r(g, X + i * 4, Y + 12, 3, 1, wood[2]); }
     else for (let i = 0; i < 4; i++) { r(g, X + 3, Y + i * 4, 10, 3, wood[i % 2]); r(g, X + 3, Y + i * 4 + 2, 10, 1, wood[2]); }
   };
 }
 // v369: the Frost Halls' ice, pale and glassy with scratches and a glint; the cleats' peg by the Frozen Lake.
-function ice(g, x, y) {
-  const X = x * T, Y = y * T, R = rng(x * 211 + y * 389 + 9);
-  r(g, X, Y, T, T, '#a8c8d8'); r(g, X, Y, T, 1, '#c8e0ea'); r(g, X, Y + 15, T, 1, '#8aaabb');
+function ice(g, x, y, p) {
+  const X = x * T, Y = y * T, R = rng(x * 211 + y * 389 + 9), j = joins(p, x, y, ICE_SHEET);
+  r(g, X, Y, T, T, '#a8c8d8');
+  if (!j.up) r(g, X, Y, T, 1, '#c8e0ea'); if (!j.down) r(g, X, Y + 15, T, 1, '#8aaabb');   // lit and shaded only at the sheet's edges
+  if (!j.left) r(g, X, Y, 1, T, '#c0d8e4'); if (!j.right) r(g, X + 15, Y, 1, T, '#94b4c4');
   for (let i = 0; i < 2; i++) { const sx = X + 1 + Math.floor(R() * 10), sy = Y + 2 + Math.floor(R() * 11); r(g, sx, sy, 4, 1, '#d8ecf2'); r(g, sx + 4, sy + 1, 2, 1, '#d8ecf2'); }
   if (R() < 0.4) r(g, X + 2 + Math.floor(R() * 11), Y + 2 + Math.floor(R() * 11), 1, 1, '#ffffff');
 }

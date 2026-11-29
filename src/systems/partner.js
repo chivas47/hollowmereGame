@@ -35,6 +35,8 @@ import { drawHeldPose } from '../render/holding.js';
 import { HURT } from '../data/animation.js';
 import { tinted } from './health.js';   // v281: used only while drawing (health.js imports this file)
 import { moveBox, blocked, playerTile, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
+import { slide, surfaceUnder, walked } from './traction.js';
+import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too
 import { sleep } from './days.js';
 import { MAPS } from '../data/maps.js';
 import { promptFor } from '../core/registry.js';
@@ -200,10 +202,13 @@ addUpdater((dt) => {
   const k = p.keys, dx = (k.right ? 1 : 0) - (k.left ? 1 : 0), dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
   if (!p.moving && (dx || dy)) p.walkT = 0;
   p.moving = !!(dx || dy);
-  if (!p.moving) return;
+  const surf = surfaceUnder(p, p.map);   // v375: slippery ground: momentum (systems/traction.js); farmer two has no wardrobe, so no cleats
+  if (surf) { if (p.moving) p.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); slide(p, dx, dy, PARTNER.speed * (p.riding ? STABLE.speed : 1), dt, surf); if (p.moving) p.walkT += dt; return; }
+  if (!p.moving) { walked(p, 0, 0); return; }
   p.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   const step = PARTNER.speed * (p.riding ? STABLE.speed : 1) * dt * (dx && dy ? 0.7071 : 1);
   moveBox(p, dx * step, dy * step);
+  walked(p, dx * step / dt, dy * step / dt);
   p.walkT += dt;
   if (PARTNER.tethered) return;   // map exits were yours: they followed you instead of leading
   const exit = MAPS[p.map].exits?.[`${Math.floor(p.x / T)},${Math.floor((p.y - 2) / T)}`];
