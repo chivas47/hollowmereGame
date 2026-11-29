@@ -3,6 +3,8 @@
 // often it is offered (weight), whether finishing it gives a chest (reward), and its own numbers.
 // When the way down opens, EXITS ladders appear, each leading to a type drawn here (two different ones when it can);
 // arriving by the lift or the entrance gives a plain floor, or a busy one as before (data/monsters.js BUSY).
+// v379 (roadmap 121c): band: a type only offered for floors of that band (data/hollow.js), built on its mechanic.
+import { bandOf } from './hollow.js';
 export const FLOORS = {
   plain:  { name: 'a plain floor', goal: 'Find the ladder under one of the rocks.', from: 1, weight: 5, reward: false },
   clear:  { name: 'a busy floor', goal: 'Defeat every creature here: the ladder shows when the last falls.', from: 10, weight: 2, reward: true },
@@ -14,13 +16,29 @@ export const FLOORS = {
   // `speed` steps a second, the tiles cracking `warn` steps ahead; caught, you lose `hurt` of your health and scramble
   // ahead of it. The shortest way to the ladder is kept clear of rocks, so it can always be won.
   collapse: { name: 'a caving floor', goal: 'The roof is coming down behind you. Reach the ladder!', from: 15, weight: 2, reward: true, own: true,
-    start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2 },
+    start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2, fill: 'X', begin: 'The roof gives way behind you! Run!', caught: 'Rock crashes down on you! You stagger clear, bruised.' },
   // runes: `count` runes spread across the floor light when you step on them and fade after `lasts` seconds; all lit at
   // once opens the way down.
   runes: { name: 'a rune floor', goal: 'Light every rune at once: step on each before the first fades.', from: 12, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
   // miner: no ladder rock; a lost miner somewhere far off knows the way down and gives you something for finding them.
   miner: { name: 'a lost miner', goal: 'Someone is lost on this floor, and they know the way down.', from: 6, weight: 2, reward: true, own: true,
     look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#4a4038', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
+  // v379 (roadmap 121c): one for each band, built on its mechanic
+  // seam (the Rootways' cracked walls): the ladders and a chest sealed in behind cracked rock; dig through
+  seam: { band: 'rootways', name: 'a sealed seam', goal: 'The ladders lie sealed behind cracked rock. Dig through to them.', from: 3, weight: 3, reward: true, own: true },
+  // sunken (the Flooded Galleries' fishing): the rope ladder lies under the bubbling pool; one catch there fishes it up
+  sunken: { band: 'flooded', name: 'a sunken ladder', goal: 'The rope ladder lies at the bottom of the bubbling pool. Fish it up.', from: 22, weight: 3, reward: true, own: true },
+  // icefield (the Frost Halls' ice): most of the floor iced over (freeze: patches, size), a chest far out on it; the
+  // ladder under a rock as ever
+  icefield: { band: 'frost', name: 'an ice field', goal: 'The floor is one sheet of ice, and a chest lies far out on it.', from: 42, weight: 3, reward: true,
+    freeze: { patches: [8, 10], size: [30, 60] } },
+  // lightless (the Bone Crypts' braziers): no ladder rock; light `need` braziers and the way down shows by the last
+  lightless: { band: 'crypts', name: 'a lightless floor', goal: 'Light braziers to find the way: it shows by the last of them.', from: 62, weight: 3, reward: true, own: true, need: 3 },
+  // eruption (the Magma Rifts' lava): as a caving floor, but lava floods from the landing on
+  eruption: { band: 'magma', name: 'an eruption', goal: 'Lava is flooding in behind you. Reach the ladder!', from: 82, weight: 3, reward: true, own: true,
+    start: 3, speed: 1.9, warn: 2, hurt: 0.2, safe: 2, fill: '~', begin: 'The ground splits behind you and lava pours through! Run!', caught: 'Lava licks at your boots! You leap clear, burned.' },
+  // song (the Crystal Hollows' singing crystals): no ladder rock; strike the three crystals in the order the tablet shows
+  song: { band: 'crystal', name: 'a great song', goal: 'Strike the singing crystals in the order the carved tablet shows.', from: 102, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
 export const KEY = { hatch: 'ʓ', glow: '#ffd98a' };   // the locked hatch (solid until opened); the key's glow over its bearer
@@ -28,9 +46,11 @@ export const CURSED = 'ʔ';                            // the cursed chest (soli
 export const RUNE = { off: 'ɩ', on: 'ɪ' };            // v378: a rune in the floor, dark and lit (walked on)
 export const CRACKING = 'ɬ';                          // v378: ground about to fall on a caving floor (walkable)
 export const MINER = 'ɫ';                             // v378: where the lost miner stands (solid; Use to talk)
+export const POOL = 'ʗ';                              // v379: the bubbling pool over the sunken ladder (water: the rod fishes it)
+export const TABLET = 'ʙ';                            // v379: the carved tablet that shows a great song's order (solid; Use to read)
 
 // The types a ladder can lead to from floor `next` (the floor below), heaviest first is not needed: weights decide.
-export const offered = (next) => Object.entries(FLOORS).filter(([k, f]) => next >= f.from && !(k === 'clear' && next % 5 === 0)).map(([k]) => k);
+export const offered = (next) => Object.entries(FLOORS).filter(([k, f]) => next >= f.from && !(k === 'clear' && next % 5 === 0) && (!f.band || bandOf(next).id === f.band)).map(([k]) => k);
 // Draws `n` different types for the floor below (repeats only when fewer exist). roll: a random number source.
 export function drawExits(next, roll, n = EXITS) {
   const pool = offered(next), out = [];

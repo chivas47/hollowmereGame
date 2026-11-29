@@ -909,7 +909,7 @@ export function joins(p, x, y, same) {
   const at = (a, b) => same.has(p?.grid?.[b]?.[a]);
   return { up: at(x, y - 1), down: at(x, y + 1), left: at(x - 1, y), right: at(x + 1, y) };
 }
-const WATER_SHEET = new Set(['ȶ', 'ɕ', 'ɟ']), ICE_SHEET = new Set(['ɠ']);
+const WATER_SHEET = new Set(['ȶ', 'ɕ', 'ɟ', 'ʗ']), ICE_SHEET = new Set(['ɠ']);
 function caveWater(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5), j = joins(p, x, y, WATER_SHEET);
   r(g, X, Y, T, T, '#1d3438');
@@ -998,6 +998,18 @@ function cracking(g, x, y) {
 function minerSpot(g, x, y) {
   const X = x * T, Y = y * T;
   r(g, X + 11, Y + 10, 4, 4, '#3a3632'); r(g, X + 12, Y + 9, 2, 1, '#5a544c'); r(g, X + 12, Y + 11, 2, 2, '#2a2420');   // a lamp, gone out
+}
+// v379: a sunken ladder's bubbling pool (water, with rising bubbles and a rope end); a great song's carved tablet.
+function bubblingPool(g, x, y, p) {
+  caveWater(g, x, y, p);
+  const X = x * T, Y = y * T;
+  for (const [a, b, s] of [[4, 9, 2], [9, 5, 3], [11, 11, 2], [6, 3, 1]]) { r(g, X + a, Y + b, s, s, '#7ab8c0'); r(g, X + a, Y + b, 1, 1, '#d8f0f2'); }
+  r(g, X + 1, Y + 1, 1, 4, '#8a6a42'); r(g, X + 2, Y + 4, 1, 1, '#8a6a42');
+}
+function songTablet(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.35)'); r(g, X + 3, Y + 2, 10, 12, '#5a5470'); r(g, X + 3, Y + 2, 10, 1, '#8a84a0');
+  [[5, 9, 2], [8, 7, 3], [11, 5, 4]].forEach(([a, b, h]) => r(g, X + a - 1, Y + 12 - h, 2, h, '#c8b8f0'));   // three crystals carved, small to large (the order is told when read)
 }
 function ladderUp(g, x, y, p) {
   const X = x * T, Y = y * T;
@@ -1364,7 +1376,7 @@ function bones(g, x, y) {   // a wall of stacked bones: rows of long bones, thei
 export const PROP_ART = {
   '¢': cartTile, '§': bookStall, '¤': prizeMachine,
   y: caveMouth, t: caveCrate, $: chest,
-  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
+  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʗ': bubblingPool, 'ʙ': songTablet, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
@@ -1383,7 +1395,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

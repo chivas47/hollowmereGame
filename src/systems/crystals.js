@@ -9,6 +9,8 @@ import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { CRYSTAL } from '../data/hollow.js';
 import { crackGeode, GEODES } from './treasure.js';
+import { MINE } from './mine.js';
+import { songStrike } from './floors.js';   // v379: a great song's floor
 
 let song = 0;   // how many of the song's notes are struck in order
 on('mine:floor', () => { song = 0; });
@@ -18,6 +20,7 @@ export const songSoFar = () => song;
 export function strike(tile) {
   const i = CRYSTAL.song.indexOf(tile);
   if (i < 0) return false;
+  if (MINE.type === 'song') return songStrike(i);   // v379: on a great song's floor, the tablet's order
   const g = MAPS.mine.grid;
   if (!g.some((row) => row.includes(CRYSTAL.seal))) { notify(`The crystal rings ${CRYSTAL.notes[i]}. Nothing answers it now.`); return false; }
   if (i !== song) { song = 0; emit('sfx', 'shellClang'); notify(`The crystal gives ${CRYSTAL.notes[i]}, and the others fall silent. Start again: highest note first.`); return false; }
