@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { on } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
+import { BANDS } from '../src/data/hollow.js';
 import { TRACKS, LAYERS, REGIONS, MINE_ZONES, CAVERN_DEPTHS, VENT_DEPTHS, PEAK_DEPTHS, placeOf, regionOf, timeOf } from '../src/data/musicTracks.js';
 import { MAPS } from '../src/data/maps.js';
 import { pickTrack, fits, categoriesOf, musicContext, updateMusic, musicDebug, dueToRotate } from '../src/systems/musicDirector.js';
@@ -149,12 +150,14 @@ test('rotation is by time played, so a short sketch and a long piece hand over a
 
 test('the Hollow by depth: a track for each band, at the floors its creatures and ore change', () => {
   const at = (floor, o = {}) => id({ place: 'hollow', region: 'mines', map: 'mine', floor, ...o });
-  assert.equal(at(1), 'hollow_upper_01'); assert.equal(at(39), 'hollow_upper_01');
-  assert.equal(at(40), 'hollow_middle_01'); assert.equal(at(79), 'hollow_middle_01');
-  assert.equal(at(80), 'hollow_deep_01'); assert.equal(at(140), 'hollow_deep_01', 'the last band has no floor');
+  // v374 (roadmap 120i): the bands of data/hollow.js, one track each
+  const bands = [[1, 20, 'hollow_upper_01'], [21, 40, 'hollow_flooded_01'], [41, 60, 'hollow_middle_01'], [61, 80, 'hollow_crypts_01'],
+    [81, 100, 'hollow_deep_01'], [101, 120, 'hollow_crystal_01'], [121, 300, 'hollow_abyss_01']];
+  for (const [a, b, t] of bands) { assert.equal(at(a), t, `floor ${a}`); assert.equal(at(b), t, `floor ${b}`); }
+  for (const b of BANDS) assert.equal(at(b.from), bands.find(([a]) => a === b.from)[2], `${b.id} starts a track`);
   assert.equal(at(45, {}), 'hollow_middle_01');
   assert.match(id({ place: 'hollow', region: 'mines', map: 'mine', floor: 45, combat: true }), /^combat_0[12]$/, 'a fight still overrides');
-  assert.equal(pick({ place: 'hollow', region: 'mines', map: 'mine', floor: 45 }, { current: 'hollow_upper_01' }).track.id, 'hollow_middle_01', 'going down past 40 changes the music');
+  assert.equal(pick({ place: 'hollow', region: 'mines', map: 'mine', floor: 45 }, { current: 'hollow_upper_01' }).track.id, 'hollow_middle_01', 'going down past 40 changes the music');   // 41-60: the Frost Halls
   assert.equal(pick({ place: 'hollow', region: 'mines', map: 'mine', floor: 41 }, { current: 'hollow_middle_01' }).reason.includes('still fits'), true, 'within a band: no restart from floor to floor');
   for (let f = 1; f <= 150; f++) assert.ok(id({ place: 'hollow', region: 'mines', map: 'mine', floor: f }).startsWith('hollow_'), `floor ${f} has Hollow music`);
 });

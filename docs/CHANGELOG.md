@@ -18,6 +18,11 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v374: Floor modifiers and music by band
+- **Music for every band:** each of the Hollow's seven bands now has its own track, changing exactly where the band does. The Rootways keep "The Hollow", the Frost Halls take the cold "Lantern Dark", the Magma Rifts the heavy "Gold Seam", and four are new: "Still Water" (the Flooded Galleries), "Ossuary" (the Bone Crypts), "Glass Choir" (the Crystal Hollows) and "Below the Maps" (the Deep). Each has a composing brief for a musician to replace it. Before, the music only changed at floors 40 and 80.
+- **Rare floors, beside busy and treasure floors:** about one floor in twenty from floor 21 is **dark** (your light reaches only a few steps; the crypts' braziers are only in the crypts), and about one in sixteen has a **rich seam**: half its rocks are one ore, copper above floor 41, iron to 80, gold below. Never on a landmark or a guardian's floor; the arrival message says when.
+- New save data: none.
+
 ## v373: The Deep
 - Below floor 120 is **the Deep**, and it has no bottom. Every floor borrows one of the six bands above, its shape, its look and its mechanic: Rootways tunnels with cracked walls, flooded islands you can fish from, frozen halls, dark crypts with braziers, lava rifts with crumbling bridges, or crystal chambers with a sealed vault. Which one changes by floor and by day.
 - **From floor 141, two at once:** each floor adds darkness or ice on top of the band it borrows (never the one it already has): a flooded floor in the dark, rifts iced over in patches, crystal chambers you light one brazier at a time.

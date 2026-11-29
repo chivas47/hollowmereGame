@@ -327,6 +327,23 @@ export const CRYSTAL = { pillar: 'ʉ', song: ['ʏ', 'ʐ', 'ʒ'], seal: 'ʑ', anv
   notes: ['a high, thin note', 'a clear middle note', 'a deep, low note'] };
 export const CRYPT = { brazier: 'ʳ', lit: 'ʴ', bones: 'ʷ', altar: 'ʵ', ward: { defense: 3 }, coal: 1 };
 
+// v374 (roadmap 120i): rare floor modifiers beside busy and treasure floors (Stardew's dark and treasure floors by role),
+// never on a landmark or a lair. dark: no light past a few steps, from floor `from`, where the floor is not already
+// dark; rich: a seam, `share` of the floor's rocks turned to one ore, by depth (ore: [below floor, rock tile]).
+export const MODIFIERS = {
+  dark: { chance: 0.05, from: 21, note: 'A dark floor. Your light reaches only a few steps here.' },
+  rich: { chance: 0.06, from: 1, share: 0.5, ore: [[41, 'c'], [81, 'i'], [Infinity, '%']], note: 'A rich seam runs through this floor!' },
+};
+// The modifier a floor has, from its own roll (so a floor's shape and rocks are the same either way): 'dark', 'rich' or null.
+export function modifierOf(floor, roll, { special = null, dark = false } = {}) {
+  if (special) return null;
+  const r = roll();
+  if (floor >= MODIFIERS.dark.from && !dark && r < MODIFIERS.dark.chance) return 'dark';
+  if (floor >= MODIFIERS.rich.from && r >= MODIFIERS.dark.chance && r < MODIFIERS.dark.chance + MODIFIERS.rich.chance) return 'rich';
+  return null;
+}
+export const richOre = (floor) => MODIFIERS.rich.ore.find(([below]) => floor < below)[1];
+
 // v373: the band a Deep floor borrows, and from doubleFrom the overlay it adds: { band, overlay }. pick(): a roll
 // for this floor and day, so the floor's own shape rolls stay the same.
 export function deepFloor(floor, roll) {
