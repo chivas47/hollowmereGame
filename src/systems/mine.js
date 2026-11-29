@@ -45,7 +45,7 @@ export const onLayout = (fn) => { HOOKS.layout.push(fn); };
 export const onWayDown = (fn) => { HOOKS.wayDown = fn; };
 export function openWay(x, y) {
   if (HOOKS.wayDown && zoneOf(MINE.zone).types) HOOKS.wayDown(x, y);   // v380: zones with floor types (data/zones.js)
-  else { MAPS.mine.grid[y][x] = 'L'; retile('mine', [[x, y]]); }   // v380: either way, the ladders' tiles are repainted
+  else { MAPS.mine.grid[y][x] = 'L'; retile('mine', [[x, y]]); }   // v381: either way, the ladders' tiles are repainted
 }
 
 // v380 (roadmap 121d): every random number a floor uses comes from its own seed, by purpose, so changing one stage

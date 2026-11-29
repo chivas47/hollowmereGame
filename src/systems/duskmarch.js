@@ -29,7 +29,7 @@ function apply() {
     // forage never sits under a clump that grew back
     if (S?.areaForage?.[id]) S.areaForage[id] = S.areaForage[id].filter((f) => g[f.y][f.x] !== WEED);
   }
-  emit('world:changed', DUSK_MAPS);   // v380: only the woods (it threw away every map's picture)
+  emit('world:changed', DUSK_MAPS);   // v381: only the woods (it threw away every map's picture)
 }
 export function regrow() { const S = G.S; if (!S) return; S.cutWeeds = {}; S.cutDay = S.day; apply(); }
 on('game:loaded', () => { const S = G.S; if (S.cutDay !== S.day || !S.cutWeeds || typeof S.cutWeeds !== 'object') regrow(); else apply(); });
@@ -59,7 +59,7 @@ on('swing', ({ map, x, y, reach }) => {
   for (let ty = Math.floor((y - r) / T); ty <= Math.floor((y + r) / T); ty++) for (let tx = Math.floor((x - r) / T); tx <= Math.floor((x + r) / T); tx++) {
     if (g[ty]?.[tx] === WEED && Math.hypot(tx * T + 8 - x, ty * T + 8 - y) <= r && cutWeed(map, tx, ty)) cut.push([tx, ty]);
   }
-  if (cut.length) { emit('sfx', 'rustle'); retile(map, cut); changed(); }   // v380: repaints the cut clumps only
+  if (cut.length) { emit('sfx', 'rustle'); retile(map, cut); changed(); }   // v381: repaints the cut clumps only
 });
 
 // Facing a clump without a weapon in hand: say how to get through. Sits with farm debris (62), above the sword (58),

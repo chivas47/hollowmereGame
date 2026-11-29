@@ -83,7 +83,7 @@ export function hitQuarryRock(x, y) {
   if (Math.random() < QUARRY.geode * (has('excavator') ? 2 : 1)) { geode = Math.random() < 0.7 ? 'geode' : 'frostgeode'; S.bag[geode] = (S.bag[geode] || 0) + 1; }
   delete S.quarryRocks[k];
   MAPS[MAP].grid[y][x] = 'q';
-  retile(MAP, [[x, y]]);   // v380
+  retile(MAP, [[x, y]]);   // v381
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, a ${ITEMS[geode].name.toLowerCase()}` : ''}`);
   changed();

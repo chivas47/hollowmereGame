@@ -36,13 +36,13 @@ test('a mine floor and a broken rock redraw only the mine', async () => {
     const patched = [];
     on('tiles:changed', (e) => patched.push(e));
     G.S.energy = 270; for (let i = 0; i < 20 && g[y][x] !== 'f' && g[y][x] !== 'L' && g[y][x] !== '!'; i++) breakRock(x, y, true);
-    // v380: a broken rock repaints its own tile, not the whole map
+    // v381: a broken rock repaints its own tile, not the whole map
     assert.ok(patched.some((e) => e.map === 'mine' && e.tiles.some(([a, b]) => a === x && b === y)), JSON.stringify(patched));
     assert.ok(seen.every((ids) => ids === 'mine'), JSON.stringify(seen));
   }
 });
 
-// v380: tiles changed in place repaint only those tiles (tiles:changed); a whole redraw costs up to 100 ms on a slow
+// v381: tiles changed in place repaint only those tiles (tiles:changed); a whole redraw costs up to 100 ms on a slow
 // phone (the farm), so the common changes must never fall back to world:changed.
 test('cutting weeds repaints the cut clumps only, never every map', async () => {
   const { G } = await import('../src/core/game.js');

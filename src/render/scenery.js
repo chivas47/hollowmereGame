@@ -146,7 +146,7 @@ const COVER_ART = {
   },
 };
 
-// The cover on every tile of a map, drawn into its background (v380: only: the tiles to draw, [x, y], for a patch).
+// The cover on every tile of a map, drawn into its background (v381: only: the tiles to draw, [x, y], for a patch).
 export function drawCover(g, mapId, p, season, only = null) {
   if (!COVER[mapId]) return;
   const grid = MAPS[mapId].grid, one = (x, y) => {

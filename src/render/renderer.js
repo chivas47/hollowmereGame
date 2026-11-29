@@ -66,7 +66,7 @@ function renderBackground(mapId, season) {
   return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))], trees: new Set(trees.map(([x, y]) => `${x},${y}`)) };
 }
 
-// v380: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
+// v381: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
 // painted again, under a clip) and area.more (those and the tiles round them, whose art may reach over their edges).
 // In order: the ground, cover, every tile's art, the buildings. Returns the tree tiles drawn (their crowns go to
 // crownCtx(), when given).
@@ -120,7 +120,7 @@ function paintGround(g, mapId, season, only) {
   }
   return { p, sheetGround };
 }
-// v380: tiles changed in place (tiles:changed { map, tiles: [[x, y], ...] }: a rock broken, weeds cut, a caving floor's
+// v381: tiles changed in place (tiles:changed { map, tiles: [[x, y], ...] }: a rock broken, weeds cut, a caving floor's
 // rubble): only they and the tiles round them (their art joins their neighbours) are painted again on the cached
 // background, in every season it is cached for, pixel for pixel as a whole redraw would. A broken rock costs a
 // fraction of a millisecond instead of the whole map (8 ms in the mine, about 35 ms on a slow phone). A tree grown
@@ -172,7 +172,7 @@ function backgroundOf(mapId, season) {
   return e;
 }
 const cached = () => backgroundOf(G.S.map, today().season);
-// v380: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
+// v381: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
 export const backgroundCanvas = (mapId) => backgroundOf(mapId, today().season).bg;
 
 // v297: the maps one step from where the farmer stands are drawn while the browser is idle, so walking through a

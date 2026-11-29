@@ -15,7 +15,7 @@ import { outfitPal } from './clothing.js';
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 let tufts = { key: null, list: [] };
 on('world:changed', () => { tufts.key = null; });
-on('tiles:changed', () => { tufts.key = null; });   // v380: a clump cut to grass grows a tuft
+on('tiles:changed', () => { tufts.key = null; });   // v381: a clump cut to grass grows a tuft
 function tuftsHere() {
   const key = G.S.map;
   if (tufts.key === key) return tufts.list;

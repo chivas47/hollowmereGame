@@ -111,7 +111,7 @@ export function drawFlowers(g, x, y, p, salt) {
 // tile's terrain. base fills every tile; each other terrain in S.over is laid on the corners between tiles, the tile
 // for each corner chosen by which of its four neighbours have that terrain. Full tiles pick a variant by position.
 // decorate(x, y), if given, then runs on every tile (the flowers on grass).
-// v380: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
+// v381: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
 export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null) {
   const s = S.size, at = (x, y) => kind(Math.min(w - 1, Math.max(0, x)), Math.min(h - 1, Math.max(0, y)));
   const tile = (b, i, X, Y) => g.drawImage(img, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, s, s, X, Y, s, s);

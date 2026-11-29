@@ -18,6 +18,10 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v381: Only the tiles that change are painted again
+- **Smoother on slow devices.** A change to a few tiles now repaints only those tiles, not the whole map: breaking a rock in the mines or the quarry, a caving floor's falling roof, ladders, chests, runes, seals, and cutting weeds in the Duskmarch. A broken rock: 0.2 ms instead of 8; a caving step on a slow phone: 8 ms instead of 25 to 35 (two lost frames, four times a second); a weed swing on a slow phone: about 1 ms instead of 70, and it no longer throws away every other map's picture (walking into town after cutting weeds drew the town again from scratch).
+- New save data: none.
+
 ## v380: The mines' engine, ready for every zone
 - **Fixed: reward chests that could not be opened.** On a sealed seam, a caving floor and an eruption, the floor type's chest stood on the floor but nothing happened when you used it; on an ice field the chest out on the ice was the dead one. Every floor now keeps every chest on it, any number of them.
 - **Fixed: one sign for nine kinds of floor.** The sign over a marked ladder showed a star (the same as "a landmark below") for nine of the thirteen floor types. Each type now has its own mark: falling rock, a lava drop, a rune, a miner's hat, cracked rock, water and a rope, ice, a brazier, crystals.
@@ -25,7 +29,6 @@ Newest first. Version numbers match published versions of the playable page.
 - A caving floor's second ladder now always stands in the end the roof never reaches.
 - A floor with no rock to hide its ladder puts it in reach near the middle, not at a fixed spot that could be a wall.
 - A floor type whose pieces cannot be placed now always opens a plain way down instead of leaving you stuck.
-- **Smoother on slow devices.** A change to a few tiles now repaints only those tiles, not the whole map: breaking a rock in the mines or the quarry, a caving floor's falling roof, ladders, chests, runes, seals, and cutting weeds in the Duskmarch. A broken rock: 0.2 ms instead of 8; a caving step on a slow phone: 8 ms instead of 25 to 35 (two lost frames, four times a second); a weed swing on a slow phone: about 1 ms instead of 70, and it no longer throws away every other map's picture (walking into town after cutting weeds drew the town again from scratch).
 - Under the hood, for the Sunken Cavern and beyond: the mine's zones, tiles and floor types are now data and one module each (docs/MINES.md), so the Cavern's bands and floor types are mostly data.
 - New save data: none.
 

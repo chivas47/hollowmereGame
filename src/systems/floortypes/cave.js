@@ -44,7 +44,7 @@ function update(dt) {
   }));
   if (!moved.length) return;
   if (!c.started) { c.started = true; emit('sfx', 'boom'); notify(C.begin); }
-  retile('mine', moved);   // v380: only the tiles that fell or cracked are painted again
+  retile('mine', moved);   // v381: only the tiles that fell or cracked are painted again
   const p = playerTile();
   if (g[p.ty]?.[p.tx] !== C.fill) return;
   hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20);   // caught: hurt, and scrambled ahead of it
