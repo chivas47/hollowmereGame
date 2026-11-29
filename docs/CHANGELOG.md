@@ -18,6 +18,17 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v382: The Sunken Cavern's first band: the Drifts
+- **The Cavern now has depth bands.** It has four bands of 10 floors, then the Abyss from floor 41 (docs/sketches/122-cavern-by-depth.md). The Cavern is the harder descent, so its bands are short and every band's mechanic trades speed for greed. The Drifts (floors 1 to 10) come first; the bands below keep the old floors until their turn.
+- **The Drifts:** wide dune fields, larger than the screen (30 x 20), broken by ridges of rock.
+- **Sinking sand:** pale, rippled patches cover up to 40% of the ground. Sand slows everyone who walks on it to 0.6 of walking pace (flyers pass over).
+- **Sinkholes:** stand still on one patch of sand for 1.5 seconds and it starts to give way. You have 1.2 seconds to step off. Caught, you fall 2 to 4 floors and lose a tenth of your health, as in a shaft. Stepped off in time, the hole stays: Use drops you through it on purpose. Mining a rock while standing on sand is the gamble.
+- A rock standing on sand leaves sand when it breaks.
+- Only dust devils, dune scuttlers and cave bats live in the Drifts.
+- **Floor types and marked ladders in the Cavern:** plain, busy, locked, cursed chest and lost miner, all from floor 2. The Cavern has no lift, so there are no safe fifth floors. Its ladder rock is still a shaft a quarter of the time.
+- Fixed: a door placed on a built floor could seal a pocket of ground behind it. Anything sealed off now becomes wall.
+- New save data: none.
+
 ## v381: Only the tiles that change are painted again
 - **Smoother on slow devices.** A change to a few tiles now repaints only those tiles, not the whole map: breaking a rock in the mines or the quarry, a caving floor's falling roof, ladders, chests, runes, seals, and cutting weeds in the Duskmarch. A broken rock: 0.2 ms instead of 8; a caving step on a slow phone: 8 ms instead of 25 to 35 (two lost frames, four times a second); a weed swing on a slow phone: about 1 ms instead of 70, and it no longer throws away every other map's picture (walking into town after cutting weeds drew the town again from scratch).
 - New save data: none.

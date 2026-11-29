@@ -8,6 +8,8 @@
 // rocks: the share of open floor that holds a rock. cracks: cracked walls (the Rootways' mechanic): shortcuts, how
 // many cracked walls may join two tunnels at least `far` steps apart; pockets, how many sealed ore pockets a floor may
 // hide (chance each), their rocks and `hp`, the pickaxe hits a cracked wall takes.
+import { LANDMARK_AT, bandIn, specialAt } from './bands.js';
+export { LANDMARK_AT };
 export const BAND_SIZE = 20;
 
 export const BANDS = [
@@ -297,14 +299,9 @@ export const BANDS = [
 ];
 
 // v367 (roadmap 120b): a band's landmark is its 10th floor; its guardian waits on its last floor until beaten.
-export const LANDMARK_AT = 10;
 // What a Hollow floor is: 'landmark', 'guardian' (only while that band's guardian is unbeaten) or null (a plain floor).
-export function specialOf(floor, beaten = []) {
-  const b = bandOf(floor);
-  if (b.landmark && floor === b.from + LANDMARK_AT - 1) return 'landmark';
-  if (b.guardian && floor === b.to && !beaten.includes(b.id)) return 'guardian';
-  return null;
-}
+// v382: the rule every zone's bands share (data/bands.js).
+export const specialOf = (floor, beaten = []) => specialAt(BANDS, floor, beaten);
 // v367: the campfire at a band's camp: health back to full once a day, for half an hour (the hot spring's role,
 // Stardew's spa: data/hidden.js SPRING).
 export const CAMPFIRE = { tile: 'ȵ', minutes: 30 };
@@ -353,6 +350,6 @@ export function deepFloor(floor, roll) {
 }
 
 // The band a Hollow floor belongs to.
-export const bandOf = (floor) => BANDS.find((b) => floor >= b.from && floor <= b.to) || BANDS[BANDS.length - 1];
+export const bandOf = (floor) => bandIn(BANDS, floor);
 // The cracked wall tile (solid; the pickaxe breaks it).
 export const CRACK = 'ǩ';

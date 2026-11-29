@@ -8,7 +8,7 @@ import { MAPS } from '../src/data/maps.js';
 import { ZONES, zoneOf } from '../src/data/zones.js';
 import { MINE_TILES, tileKind } from '../src/data/mineTiles.js';
 import { FLOORS, offered } from '../src/data/floors.js';
-import { BANDS } from '../src/data/hollow.js';
+import { BANDS, bandOf } from '../src/data/hollow.js';
 import { distances, standOn } from '../src/systems/hollowGen.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { openChest } from '../src/systems/treasure.js';
@@ -34,7 +34,7 @@ test('every floor type has its words and its module, with an icon; every band ty
   for (const k of Object.keys(T)) assert.ok(FLOORS[k], `${k} has words in data/floors.js`);
   const icons = new Set(Object.values(T).map((t) => t.icon));
   assert.equal(icons.size, Object.keys(T).length, 'each type its own icon');
-  for (const [k, f] of Object.entries(FLOORS)) if (f.band) assert.ok(BANDS.some((b) => b.id === f.band), `${k}: band ${f.band}`);
+  for (const [k, f] of Object.entries(FLOORS)) if (f.band) assert.ok(Object.values(ZONES).some((z) => z.bands?.list.some((b) => b.id === f.band)), `${k}: band ${f.band}`);
 });
 
 test('the tile table: objects are reached but not walked through; walls block; rocks and chests can be cleared', () => {
@@ -63,12 +63,12 @@ test('chests a floor type places while laying out its floor can be opened (v379\
 });
 
 test('a type with its own way down always has one: if its pieces will not fit, a plain way down opens', () => {
-  FLOORS.cramped = { name: 'a test floor', goal: 'none', from: 1, weight: 0, reward: false, own: true };
+  FLOORS.cramped = { name: 'a test floor', goal: 'none', from: { hollow: 1 }, weight: 0, reward: false, own: true };
   defineFloor('cramped', { layout() {}, ready: () => false, icon: () => {} });
   try { go(); enterMine(7, 'hollow', 'cramped'); assert.ok(MINE.exits.length >= 1, 'a way down anyway'); }
   finally { delete FLOORS.cramped; delete floorTypes().cramped; }
   // and across real floors, every type with its own way down ends up with one
-  for (let day = 1; day <= 4; day++) for (const f of [6, 13, 24, 37, 44, 58, 66, 79, 84, 99, 104, 119, 133]) for (const t of offered(f)) {
+  for (let day = 1; day <= 4; day++) for (const f of [6, 13, 24, 37, 44, 58, 66, 79, 84, 99, 104, 119, 133]) for (const t of offered(f, { zone: 'hollow', band: bandOf(f).id, lift: true })) {
     if (!FLOORS[t].own) continue;
     G.S.day = day; enterMine(f, 'hollow', t);
     assert.ok(MINE.exits.length || floorTypes()[t].ready?.(), `${t} on floor ${f}, day ${day}`);

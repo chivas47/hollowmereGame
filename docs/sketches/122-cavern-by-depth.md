@@ -61,7 +61,7 @@ The Hollow's answer (20-floor bands, a guardian at each band's end) would hurt t
 | 30 | **The Veinheart** (camp) | | a cave of glowing umbrite: rest, a rich seam that refills daily | rest | none | |
 | 31-39 | **The Drowned Necropolis** | wet sandstone, black water | causeways over dark water between tomb islands | **Rising water**: the floor floods slowly from its lowest ground; flooded ground slows you and hides rocks. The faster you find the ladder, the drier it is | scorch rex, tomb shades, serpents | |
 | 40 | **The Sunken Throne** (guardian) | | a throne room over water | the second guardian; beaten once, **floor 41 becomes a start** | | |
-| 41+ | **The Abyss** | the band each floor borrows | any band's shape | any band's mechanic, two at once from 61 (the Hollow's Deep, data/hollow.js deepFloor) | the whole cavern list, stronger | the Skull Cavern's endless depths |
+| 41+ | **The Abyss** | the band each floor borrows | any band's shape | any band's mechanic, two at once from 41 (as the Hollow's Deep, data/hollow.js deepFloor) | the whole cavern list, stronger | the Skull Cavern's endless depths |
 
 A **start** (the Spelunky shortcut) is offered at the Cavern's door once earned: floor 1, 21 or 41. Starting deeper
 skips the floors above, their ore and their chances, so it is a choice and not a free skip.
@@ -102,6 +102,18 @@ under a minute to cross. Camp and guardian floors are one screen, as in the Holl
 4. **Rising water and tremors** are the two mechanics most likely to annoy on a daily crossing. Both are warned before
    they hurt and both are tuned in their own item, with a balance check on how long a floor takes to cross.
 
+## Nuno's answers (November 2026)
+
+"These caverns are supposed to be challenging compared with the normal Hollow; the decisions should follow that idea."
+
+1. **Starts at 21 and 41: kept.** Repeating floors you have mastered is tedium, not challenge. A deeper start is a
+   harder run (stronger floors at once, none of the ore above), and it is earned by beating a guardian.
+2. **Bands of 10: kept.** A new mechanic every 10 floors raises the difficulty faster than the Hollow's 20.
+3. **Shafts: both.** The marked shaft ladder is a choice; the ladder rock keeps its hidden 25% shaft.
+4. **Rising water and tremors: both kept**, tuned to punish more than the Hollow's hazards. Also, toward the same
+   end: camps give back half your health (the Hollow's camp gives all of it), and the Abyss stacks two mechanics from
+   floor 41 instead of 61.
+
 ## Delivery
 
 One band per roadmap item and pull request, top to bottom, each with its look, shape, mechanic, art, tests and a
@@ -114,6 +126,6 @@ playtest, as in 120. Built on the engine: the Cavern's bands are its data/zones.
 | 122c | The Buried Streets: lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings and its guardian; starts at the Cavern's door |
 | 122d | The Umbrite Veins: tremors and falling rock, the quake type; the Veinheart camp |
 | 122e | The Drowned Necropolis: rising water, the flood type; the Sunken Throne and its guardian |
-| 122f | The Abyss (41+): borrowed bands, two mechanics from 61; music by band (CAVERN_DEPTHS follows the new bands) |
+| 122f | The Abyss (41+): borrowed bands, two mechanics from 41; music by band (CAVERN_DEPTHS follows the new bands) |
 
 After 122f, a playtest of the whole Cavern; then the Ember Vent and the Smoke Peak get the same treatment.

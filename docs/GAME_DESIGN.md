@@ -1688,6 +1688,27 @@ Stardew's Skull Cavern by role, reached from the Hollow instead of a desert (the
 | Umbrite bar (5 ore, 1 coal) | 1,000g | iridium bar 1,000g |
 
 - Gold rocks also appear on Hollow floors 80 and deeper (8% of rocks; Stardew's gold from floor 80).
+
+#### By depth (v382, roadmap 122; docs/sketches/122-cavern-by-depth.md)
+
+The Cavern is the harder descent (Nuno: it should be a challenge next to the Hollow). It has bands of 10 floors, each ending in a camp or a guardian, and then the Abyss. Every band's mechanic trades speed for greed. It has floor types and marked ladders: plain, busy, locked, cursed chest and lost miner, all offered from floor 2. With no lift, no fifth floor is safe from busy floors. The ladder rock is still a shaft 25% of the time. The bands below the Drifts keep the old one-room floors until their own items.
+
+| Floors | Band | Built | Shape | Mechanic | Creatures |
+|---|---|---|---|---|---|
+| 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
+| 11-20 | The Buried Streets | 122c | | sealed tombs | |
+| 21-30 | The Umbrite Veins | 122d | | tremors | |
+| 31-40 | The Drowned Necropolis | 122e | | rising water | |
+| 41+ | The Abyss | 122f | borrowed | two mechanics at once | |
+
+| Sinking sand (data/sunken.js) | Value | Counterpart |
+|---|---|---|
+| Cover | 5 to 8 patches of 14 to 34 tiles, at most 40% of the open floor; never on the landing | ours |
+| Walking on it | 0.6 of walking pace, quick to answer (data/surfaces.js sand); flyers pass over | ours (no Stardew sand) |
+| Gives way | after 1.5 s on one tile; opens 1.2 s later | ours |
+| Caught in a sinkhole | falls 2 to 4 floors, 10% of max health | Stardew's shafts by role (3 to 15 floors, a fall's damage); our shaft's 10% |
+| Sinkhole left open | Use drops you through it on purpose, the same fall | as a shaft |
+| A rock on sand | leaves sand when it breaks | |
 - Watering can: Gold can 85 water, 10,000g and 5 gold bars; Umbrite can 100 water, 25,000g and 5 umbrite bars (Stardew's gold and iridium cans).
 - Lodge goals: 100 sand wraiths (Desert veil hat; Stardew 100 mummies), 50 scorch rex (Crested helm; Stardew 50 pepper rex).
 - v230 lodge goals for the chargers, one a zone, each counting all its chargers: 150 in the Hollow (burrow beetles, tusk boars, stone rams, gloom hounds) for the savage ring (after each defeat you move faster for 3 s: 2 speed-buff points, +30%; Stardew's savage ring, from its 150 void spirits); 60 in the Sunken Cavern (dune scuttlers, sand bulls) for the horned helm (a hat; Stardew's hard hat from 30 duggies); 60 in the Ember Vent (cinder hounds, magma rams) for the brace ring (the sword's block lasts twice as long, 1.2 s; ours).
@@ -1849,7 +1870,7 @@ Balance warnings from tools/balance.mjs are information only since v11: values f
 - Coop and barn upgrades do not change the buildings' size or art.
 - Grazing animals stay in their yards (Stardew's roam the farm). The silo does not cap the hay loft.
 - Mine floors have no boss or monster-infested floors yet.
-- The balance bot never goes deeper than about floor 8, so the cavern, gold and umbrite and the two new can tiers never appear in the simulator.
+- The balance bot never goes deeper than about floor 8, so the cavern, gold and umbrite and the two new can tiers never appear in the simulator (v382: nor the Cavern's bands, sinking sand or sinkholes).
 - Trinkets need no combat mastery (Stardew's do); mastery perks arrived in v40 without that gate. The forge does not combine rings or reroll trinkets.
 - The lodge has no opening hours; shop hours come with item 22.
 - Lodge prices for the dirk, shortsword and boots are fitted by role; the wiki was out of reach when they were set.

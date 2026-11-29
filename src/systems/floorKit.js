@@ -9,7 +9,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { WEAPONS } from '../data/weapons.js';
 import { chestLoot } from '../data/guild.js';
 import { EXITS, drawExits } from '../data/floors.js';
-import { specialIn } from '../data/zones.js';
+import { specialIn, zoneOf } from '../data/zones.js';
 import { distances } from './hollowGen.js';
 import { MINE } from './mine.js';
 import { placeChest } from './treasure.js';
@@ -38,8 +38,8 @@ export function nearOpen(x, y, from = 1, to = 4, fits = null) {
 
 // The floor below (a landmark or a lair, or null) and the types its ladders can lead to.
 const below = (roll) => {
-  const next = MINE.floor + 1, special = specialIn(MINE.zone, next, G.S.hollow?.beaten || []);
-  return { special, types: special ? [null] : drawExits(next, roll) };
+  const next = MINE.floor + 1, Z = zoneOf(MINE.zone), special = specialIn(MINE.zone, next, G.S);
+  return { special, types: special ? [null] : drawExits(next, roll, undefined, { zone: MINE.zone, band: Z.bands?.of(next).id || null, lift: !!Z.lift }) };
 };
 // The way down opens at (x, y): a ladder there, and (unless the floor below is a landmark or a lair) a second one two
 // to five steps away; each leads to a type of floor. fits(x, y): where the second may stand (a caving floor keeps it

@@ -1,7 +1,7 @@
 // v380 (roadmap 121d): how every mine tile stands for walking and reaching, in one place. Floor generators, floor
 // types and tests ask this table (systems/hollowGen.js distances, standOn), so a new piece is added here once and
 // every reachability check knows it (before, a hand-kept list was missed twice: v372's pillars, v379's tablet).
-//   floor   you walk on it (floor, bridges, ice, runes, cracking ground)
+//   floor   you walk on it (floor, bridges, ice, runes, cracking ground, sinking sand)
 //   rock    in the way, but you can clear it, so a way through it counts (ore and stone rocks you mine, chests you open)
 //   object  you stand beside it and use it; it blocks walking (ladders, hatches, braziers, the miner, crystals)
 //   wall    nothing passes (rock walls, water, lava, cracked walls until broken, crystal pillars and seals)
@@ -9,11 +9,12 @@
 import { ROCKS } from './minerals.js';
 import { CRACK, CAMPFIRE, WATER, ICE, LAVA, CRYSTAL, CRYPT } from './hollow.js';
 import { KEY, CURSED, MINER, POOL, TABLET } from './floors.js';
+import { SINKHOLE } from './sunken.js';
 
 const KINDS = {
   wall: ['X', CRACK, WATER, POOL, LAVA.tile, CRYSTAL.pillar, CRYSTAL.seal],
   object: ['L', 'U', '!', '^', '>', '=', '<', CAMPFIRE.tile, LAVA.smelter, ICE.peg, ICE.pegEmpty, CRYSTAL.anvil, ...CRYSTAL.song,
-    CRYPT.brazier, CRYPT.lit, CRYPT.bones, CRYPT.altar, KEY.hatch, CURSED, MINER, TABLET],
+    CRYPT.brazier, CRYPT.lit, CRYPT.bones, CRYPT.altar, KEY.hatch, CURSED, MINER, TABLET, SINKHOLE],   // v382: a sinkhole, like a shaft
   rock: [...Object.keys(ROCKS), '$'],
 };
 export const MINE_TILES = Object.fromEntries(Object.entries(KINDS).flatMap(([kind, tiles]) => tiles.map((t) => [t, kind])));
