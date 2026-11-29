@@ -480,7 +480,17 @@ Nuno (November 2026): the Hollow and the other caves feel repetitive. Restructur
 | 120g | The Crystal Hollows (101-120) | feature | done (chivas47/hollowmereGame#385) | Crystal pillars and geode chambers; strike three crystals in order to open a vault; landmark and guardian. |
 | 120h | The Deep (121+) | feature | done (chivas47/hollowmereGame#386) | Each floor borrows a band's shape and mechanic; two mechanics at once from 141. |
 | 120i | Floor modifiers and music by band | feature | done (chivas47/hollowmereGame#395) |
-| 120j | Ice by momentum, seamless ice and water | polish | in progress (chivas47/hollowmereGame#396) | Nuno (November 2026), after playing: ice should be real sliding (you can still move, with almost no friction, always hard to control), not slide-until-stopped; ice and water tiles should not show a line between rows. A surface traction table (data/surfaces.js) and one momentum model (systems/traction.js) for the farmer, farmer two and creatures; tile art sees its neighbours (render/tiles.js joins). | Dark floors and rich seams as rare per-band modifiers beside busy and treasure floors; music bands follow the new bands. Then a playtest of the whole Hollow before the Cavern, Vent and Peak. |
+| 120j | Ice by momentum, seamless ice and water | polish | done (chivas47/hollowmereGame#396) | Nuno (November 2026), after playing: ice should be real sliding (you can still move, with almost no friction, always hard to control), not slide-until-stopped; ice and water tiles should not show a line between rows. A surface traction table (data/surfaces.js) and one momentum model (systems/traction.js) for the farmer, farmer two and creatures; tile art sees its neighbours (render/tiles.js joins). | Dark floors and rich seams as rare per-band modifiers beside busy and treasure floors; music bands follow the new bands. Then a playtest of the whole Hollow before the Cavern, Vent and Peak. |
+
+## Floors that ask different things (November 2026)
+
+Nuno (November 2026): the floors still feel repetitive; each needs something that makes the gameplay loop itself distinct. Plan and comparison: docs/sketches/121-floor-objectives.md. Every Hollow floor gets a type (a goal, how the way down opens, a reward); every exit offers two marked ladders to choose the next floor, as Hades marks its doors.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 121a | Floor types and a choice at every exit | feature | in progress (chivas47/hollowmereGame#397) | data/floors.js; two marked ladders when the way down opens; the floor's goal on the HUD; types plain, clear (busy, now with a chest), key (a marked creature carries the key to a locked hatch) and ambush (a cursed chest: survive two waves for it). |
+| 121b | More floor types | feature | planned | A collapsing floor (reach the ladder before it falls), a rune circuit, a lost miner. |
+| 121c | A floor type for each band | feature | planned | One type per band built on its mechanic. |
 
 ## Done
 

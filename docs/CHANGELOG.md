@@ -18,6 +18,16 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v376: Floors that ask different things
+- **A choice at every way down:** when you find the ladder in the Hollow, a second one appears near it. Each has a sign showing what kind of floor it leads to, and a gold mark when that floor ends in a chest. Pick the safe floor or the rich one. The ladder before a landmark or a guardian's floor is one, as before.
+- **Floor types**, each its own goal, shown on the HUD's goal line:
+  - **Plain:** find the ladder under a rock, as always.
+  - **Busy** (from floor 10): every creature must fall before the ladder shows; now a chest waits by it.
+  - **Locked** (from floor 5): no ladder to find. One creature carries the key (a key floats over it, bright even in the dark); its fall gives the key, which opens a locked hatch onto the ladder, with a chest beside it.
+  - **Cursed chest** (from floor 8): a quiet floor, the ladder in sight, and a purple chest bound in chains. Leave it, or open it and survive two waves of the floor's creatures for a chest of riches and more besides.
+- Arriving by the lift or the entrance still gives a plain floor (or a busy one, as before), so the choices are about pushing deeper.
+- New save data: none (floors are rebuilt every visit).
+
 ## v375: Ice you slide on, and seamless ice and water
 - **Ice now moves you by momentum, like real ice.** You keep control, but there is almost no friction: the keys only push, so you build speed slowly, glide on when you let go (losing about half your speed in two seconds), take a while to stop or turn round, and bounce softly off walls. You carry your walking speed onto the ice, and you keep gliding while you swing a tool. Before, stepping on ice slid you in a straight line until something stopped you, keys or not.
 - The same rules move farmer two and every creature on ice (creatures glide, so a charging ram on ice is hard to stop). The ice cleats still give you full grip.

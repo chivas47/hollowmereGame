@@ -969,6 +969,19 @@ function crystalAnvil(g, x, y) {
   r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.35)');
   r(g, X + 4, Y + 9, 8, 5, '#4a4060'); r(g, X + 2, Y + 6, 12, 3, '#8a7ad0'); r(g, X + 2, Y + 6, 12, 1, '#c8b8f0'); r(g, X + 6, Y + 3, 4, 3, '#a88af0');
 }
+// v376: the floor types' pieces: a locked iron hatch in the floor; the cursed chest, purple and bound in chains.
+function hatch(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y + 3, 12, 11, '#3a3632'); r(g, X + 3, Y + 4, 10, 9, '#5a544c'); r(g, X + 3, Y + 4, 10, 1, '#7a7268');
+  for (const k of [5, 10]) r(g, X + 3, Y + k, 10, 1, '#3a3632');
+  r(g, X + 7, Y + 7, 3, 3, '#e9c46a'); r(g, X + 8, Y + 8, 1, 1, '#2b211a');
+}
+function cursedChest(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.35)');
+  r(g, X + 2, Y + 6, 12, 8, '#4a1e44'); r(g, X + 2, Y + 4, 12, 3, '#7a2a6a'); r(g, X + 2, Y + 4, 12, 1, '#b04aa0');
+  r(g, X + 4, Y + 4, 1, 10, '#8a8a90'); r(g, X + 11, Y + 4, 1, 10, '#8a8a90'); r(g, X + 7, Y + 7, 2, 3, '#ffd98a');
+}
 function ladderUp(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 4, Y, 8, 16, '#2a2421'); r(g, X + 5, Y, 6, 2, '#e9c46a');
@@ -1334,7 +1347,7 @@ function bones(g, x, y) {   // a wall of stacked bones: rows of long bones, thei
 export const PROP_ART = {
   '¢': cartTile, '§': bookStall, '¤': prizeMachine,
   y: caveMouth, t: caveCrate, $: chest,
-  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
+  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
@@ -1353,7 +1366,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

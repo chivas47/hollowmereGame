@@ -35,7 +35,17 @@ export const MINE = { floor: 0, rocks: {}, ladder: null, zone: 'hollow', eff: 0 
 const solidGrid = () => Array.from({ length: H }, () => Array(W).fill('X'));
 MAPS.mine = { name: 'The Hollow', salt: 0, base: 'cave', grid: solidGrid(), objects: [], exits: {} };
 
-export function genFloor(n, zone = 'hollow') {
+// v376 (roadmap 121a): plug-in points for the floor types (systems/floors.js). layout(ctx) runs once a floor's grid is
+// built, before its creatures come; wayDown(x, y) opens the way down there (by default a ladder at that tile).
+const HOOKS = { layout: [], wayDown: null };
+export const onLayout = (fn) => { HOOKS.layout.push(fn); };
+export const onWayDown = (fn) => { HOOKS.wayDown = fn; };
+export function openWay(x, y) {
+  if (HOOKS.wayDown && MINE.zone === 'hollow') HOOKS.wayDown(x, y);
+  else MAPS.mine.grid[y][x] = 'L';
+}
+
+export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted, the floor type the ladder you took leads to
   const cav = zone === 'cavern', vent = zone === 'vent', peak = zone === 'peak', eff = peak ? PEAK.eff(n) : vent ? VENT.eff(n) : cav ? CAVERN.eff(n) : n;
   const R = rng(n * 7919 + G.S.day * 104729 + (peak ? 55555 : vent ? 77777 : cav ? 31337 : 13)), hot = vent || peak;
   let g = solidGrid();
@@ -92,9 +102,13 @@ export function genFloor(n, zone = 'hollow') {
   MINE.ladder = keys.length && !special ? keys[Math.floor(R() * keys.length)] : null;   // v367: a landmark's ladder is in sight, a lair's opens when its guardian falls
   // v259 (85h): a busy floor keeps its ladder until every creature on it is down (systems/monsters.js mine:cleared).
   MINE.busy = !cav && !hot && n >= BUSY.from && n % CHECKPOINT_EVERY !== 0 && R() < BUSY.chance;
+  // v376 (roadmap 121a): the floor's type (data/floors.js). Arriving by the lift or the entrance: plain, or busy as before.
+  const type = zone === 'hollow' && !special ? (wanted && !(wanted === 'clear' && n % CHECKPOINT_EVERY === 0) ? wanted : MINE.busy ? 'clear' : 'plain') : null;
+  MINE.busy = type ? type === 'clear' : MINE.busy;
+  if (type === 'key' || type === 'ambush') MINE.ladder = null;   // their way down is a hatch, or a ladder in sight
   if (MINE.busy) MINE.ladder = null;
-  else if (!MINE.ladder && !special) g[8][12] = 'L';
-  MINE.special = special;
+  else if (!MINE.ladder && !special && type !== 'key' && type !== 'ambush') g[8][12] = 'L';
+  MINE.special = special; MINE.type = type; MINE.exits = [];
   if (n === CAVERN.doorFloor && band && !cav && !hot) g[CAVERN.door.y][CAVERN.door.x] = '^';   // v370: the Sunken Cavern's door, on whatever floor 80 is built as
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
   if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = BANDS.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
@@ -109,8 +123,9 @@ export function genFloor(n, zone = 'hollow') {
   else if (vent) G.S.ventDeepest = Math.max(G.S.ventDeepest || 0, n);
   else if (cav) G.S.cavernDeepest = Math.max(G.S.cavernDeepest || 0, n);
   else G.S.mineDeepest = Math.max(G.S.mineDeepest, n);
+  for (const fn of HOOKS.layout) fn({ g, n, zone, type, special, roll: rng(n * 313 + G.S.day * 911 + 7) });   // v376: the floor type's pieces, and its ladders' marks
   emit('world:changed', 'mine');
-  emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null });
+  emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null, type });
   if (MINE.busy) notify('A busy floor! The ladder shows once every creature here is down.');
   if (mod) notify(MODIFIERS[mod].note);   // v374
   if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
@@ -126,8 +141,8 @@ on('monster:slain', ({ kind, map }) => {
   if (!gd || kind !== gd.kind) return;
   const H0 = G.S.hollow, first = !H0.beaten.includes(band.id);
   if (first) H0.beaten.push(band.id);
-  MAPS.mine.grid[gd.ladder.y][gd.ladder.x] = 'L';
   MINE.special = null;
+  openWay(gd.ladder.x, gd.ladder.y);   // v376
   if (first) {
     const got = Object.entries(gd.hoard).map(([k, n]) => {
       if (PLACEABLES[k]) G.S.kit[k] = (G.S.kit[k] || 0) + n; else G.S.bag[k] = (G.S.bag[k] || 0) + n;
@@ -162,7 +177,7 @@ on('mine:cleared', () => {
   for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) if (g[y][x] === 'f' && (x > 4 || y > 4)) open.push([x, y]);
   if (!open.length) return;
   const [x, y] = open.sort((a, b) => Math.hypot(a[0] - gw / 2, a[1] - gh / 2) - Math.hypot(b[0] - gw / 2, b[1] - gh / 2))[0];
-  g[y][x] = 'L';
+  openWay(x, y);   // v376: the marked ladders (systems/floors.js)
   notify('Every creature is down. A ladder opens up!');
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
   emit('world:changed', 'mine');
@@ -195,8 +210,8 @@ function summitRoom(n, eff, g) {
   emit('mine:floor', { floor: n, rng: () => 1, zone: 'peak', eff });
 }
 
-export function enterMine(n, zone = 'hollow') {
-  genFloor(n, zone);
+export function enterMine(n, zone = 'hollow', type = null) {
+  genFloor(n, zone, type);
   placePlayer('mine', SPAWN.x, SPAWN.y, 'down');
   G.swing = null;
   emit('map:changed', 'mine');
@@ -232,12 +247,12 @@ export function fallDown() {
   notify(`You drop ${n} floors, to ${MAPS.mine.name}.`);
 }
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(72, ({ tx, ty, tile, mapId }) => {
   if (tile === 'M') { emit('ui:mineEntrance'); return true; }
   if (mapId !== 'mine') return false;
   if (tile === CAMPFIRE.tile) { restAtFire(); return true; }   // v367
   if (tile === 'U') { leaveMine(); return true; }
-  if (tile === 'L') { enterMine(MINE.floor + 1, MINE.zone); return true; }
+  if (tile === 'L') { enterMine(MINE.floor + 1, MINE.zone, MINE.exits?.find((e) => e.x === tx && e.y === ty)?.type || null); return true; }   // v376: the floor type that ladder leads to
   if (tile === '^') { G.S.cavernOpen = true; enterMine(1, 'cavern'); return true; }   // v38
   if (tile === '>') { G.S.ventOpen = true; enterMine(1, 'vent'); return true; }       // v39
   if (tile === '=') { emit('ui:forge'); return true; }
@@ -264,7 +279,8 @@ export function breakRock(tx, ty, quiet = false) {
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (key === MINE.ladder) {
     const shaft = MINE.zone === 'cavern' && Math.random() < CAVERN.shaft;   // v38
-    MAPS.mine.grid[ty][tx] = shaft ? '!' : 'L'; notify(shaft ? 'You found a shaft! It drops several floors.' : 'You found a ladder down!');
+    if (shaft) MAPS.mine.grid[ty][tx] = '!'; else openWay(tx, ty);   // v376: in the Hollow, the marked ladders
+    notify(shaft ? 'You found a shaft! It drops several floors.' : 'You found a ladder down!');
     emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v67: the peak's nut floors
   }
   else { MAPS.mine.grid[ty][tx] = 'f'; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }

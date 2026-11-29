@@ -50,8 +50,9 @@ function make(kind, floor, px, py, R) {
 }
 
 let busyFloor = false;   // v259: this floor's ladder waits for the last creature
-on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian }) => {
+on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian, type }) => {
   slimes.length = 0; slimeMap = 'mine'; busyFloor = !!busy;
+  if (type === 'ambush') return;   // v376: an ambush floor is quiet, until the cursed chest is opened (systems/floors.js)
   if (special) { if (guardian) spawnBoss('mine', guardian.kind, guardian.at.x, guardian.at.y); return; }   // v367: a camp is safe; a lair holds its guardian alone
   // v38: in the Sunken Cavern only its own monsters and those marked cavern, at the cavern's strength.
   const cav = zone === 'cavern', peak = zone === 'peak', vent = zone === 'vent' || peak, g = MAPS.mine.grid, D = MONSTERS;   // v67: the peak has the vent's monsters
@@ -287,6 +288,14 @@ function splash(s) { if (G.S.map === slimeMap) burst(s.x, s.y + 4, [s.color, '#f
 
 // v260 (roadmap 85i): while the challenge brazier burns, every dungeon monster is tougher and one in ELITE.chance is
 // an elite. Uses Math.random (not the floor's rng) so the same floor is not always the same.
+// v376 (roadmap 121a): one creature of a kind at tile (tx, ty) on the mine, at a floor's strength (an ambush's waves).
+export function spawnFloor(kind, tx, ty, floor, zone = 'hollow') {
+  if (slimeMap !== 'mine') { slimes.length = 0; slimeMap = 'mine'; }
+  const m = challenge({ ...make(kind, floor, tx * T + 8, ty * T + 12, Math.random), zone });
+  delete m.hidden; if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; }   // an ambush comes at you: no mimics asleep, nothing under the floor
+  slimes.push(m);
+  return m;
+}
 export function challenge(m) {
   if (!G.S.brazier) return m;
   m.hp *= ELITE.tougher; m.dmg *= ELITE.tougher;
@@ -393,7 +402,7 @@ function defeat(m) {
   if (weaponEnchant() === 'vampiric') G.S.hp = Math.min(G.S.maxHp, G.S.hp + 3);   // v39
   if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; G.S.bag[k] = (G.S.bag[k] || 0) + 1; }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
-  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, drops: got, elite: !!m.elite, color: m.color });
+  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush });   // v376: the key bearer, an ambush's wave
   if (slimeMap === G.S.map) shake(STRUCK.defeatShake, 0.12);   // v280: a defeat lands with a thump
   if (busyFloor && slimeMap === 'mine' && !slimes.length) { busyFloor = false; emit('mine:cleared'); }   // v259: the ladder opens   // 85c: drops for the Bestiary   // v37: the lodge's goals, the blast ring
   changed();
