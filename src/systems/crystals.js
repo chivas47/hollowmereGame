@@ -3,7 +3,7 @@
 // vault's crystal seal shatters. A wrong note and the song starts again. The Geode Cathedral's anvil cracks up to
 // CRYSTAL.crack of your geodes a day for nothing.
 import { G } from '../core/game.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -28,8 +28,9 @@ export function strike(tile) {
   emit('sfx', 'chime');
   if (song < CRYSTAL.song.length) { notify(`The crystal rings ${CRYSTAL.notes[i]}, and keeps ringing.`); return false; }
   song = 0;
-  g.forEach((row) => row.forEach((t, x) => { if (t === CRYSTAL.seal) row[x] = 'f'; }));
-  emit('sfx', 'levelup'); emit('world:changed', 'mine');
+  const seals = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === CRYSTAL.seal) { row[x] = 'f'; seals.push([x, y]); } }));
+  emit('sfx', 'levelup'); retile('mine', seals);
   notify('The three notes ring together, and somewhere a crystal seal shatters!');
   changed();
   return true;

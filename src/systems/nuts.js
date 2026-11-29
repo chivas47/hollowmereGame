@@ -4,7 +4,7 @@
 // the hidden puzzles (puzzles: [keys], chime: shells struck in order so far, stones: watered basins, stonesDay).
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { placePlayer, useEnergy } from './world.js';
 import { enterMine } from './mine.js';
@@ -119,7 +119,7 @@ on('mine:ladder', ({ floor, zone }) => {
 addInteraction(72, ({ tile, mapId }) => {
   if (tile === '7' && mapId === 'island') { if (N().peak) enterMine(1, 'peak'); else emit('ui:peak'); return true; }
   if (tile === '<' && mapId === 'mine') {
-    N().summit = true; MAPS.mine.grid[6][12] = 'f'; emit('world:changed', 'mine');
+    N().summit = true; MAPS.mine.grid[6][12] = 'f'; retile('mine', [[12, 6]]);
     giveNuts(PEAK.summitNuts, 'The cache at the summit is full of old nuts.');
     return true;
   }

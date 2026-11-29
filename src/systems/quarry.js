@@ -3,7 +3,7 @@
 // with geodes now and then. v238: gold ore left the quarry (it comes from the Hollow's deep floors), and the quarry
 // waits behind a broken bridge on the mountain path until the old wing's workroom is restored (data/bridge.js).
 import { G } from '../core/game.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -83,7 +83,7 @@ export function hitQuarryRock(x, y) {
   if (Math.random() < QUARRY.geode * (has('excavator') ? 2 : 1)) { geode = Math.random() < 0.7 ? 'geode' : 'frostgeode'; S.bag[geode] = (S.bag[geode] || 0) + 1; }
   delete S.quarryRocks[k];
   MAPS[MAP].grid[y][x] = 'q';
-  emit('world:changed', MAP);
+  retile(MAP, [[x, y]]);   // v380
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, a ${ITEMS[geode].name.toLowerCase()}` : ''}`);
   changed();

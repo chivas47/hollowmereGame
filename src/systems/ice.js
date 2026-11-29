@@ -2,7 +2,7 @@
 // (data/surfaces.js, systems/traction.js: momentum, little friction); here the ice cleats that grip (found by the
 // Frozen Lake, Hollow floor 50) and the peg they hang on. Chargers skid past the end of a rush (systems/monsters.js).
 import { G } from '../core/game.js';
-import { changed, notify, emit } from '../core/events.js';
+import { changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
@@ -20,8 +20,9 @@ addInteraction(73, ({ tile, mapId }) => {
   if (mapId !== 'mine' || (tile !== ICE.peg && tile !== ICE.pegEmpty)) return false;
   if (tile === ICE.pegEmpty || G.S.wardrobe[ICE.cleats]) { notify('The peg is empty. The cleats are yours now.'); return true; }
   giveFind(ICE.cleats, 'On the old miners\' peg you found');
-  MAPS.mine.grid.forEach((row) => row.forEach((t, x) => { if (t === ICE.peg) row[x] = ICE.pegEmpty; }));
-  emit('world:changed', 'mine');
+  const pegs = [];
+  MAPS.mine.grid.forEach((row, y) => row.forEach((t, x) => { if (t === ICE.peg) { row[x] = ICE.pegEmpty; pegs.push([x, y]); } }));
+  retile('mine', pegs);
   notify('Spiked soles: in these you keep your footing on ice. They guard your feet less than good boots.');
   changed();
   return true;

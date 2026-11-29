@@ -14,6 +14,7 @@ import { lean } from './wind.js';
 const outdoors = () => !!MAPS[G.S.map] && !MAPS[G.S.map].base;
 let bits = [], src = { key: null, trees: [], grass: [] };
 on('world:changed', () => { src.key = null; });
+on('tiles:changed', () => { src.key = null; });   // v380
 
 // Where things come from on this map: under tree crowns, or open grass for the summer fluff.
 function sources() {

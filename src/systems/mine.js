@@ -45,7 +45,7 @@ export const onLayout = (fn) => { HOOKS.layout.push(fn); };
 export const onWayDown = (fn) => { HOOKS.wayDown = fn; };
 export function openWay(x, y) {
   if (HOOKS.wayDown && zoneOf(MINE.zone).types) HOOKS.wayDown(x, y);   // v380: zones with floor types (data/zones.js)
-  else MAPS.mine.grid[y][x] = 'L';
+  else { MAPS.mine.grid[y][x] = 'L'; retile('mine', [[x, y]]); }   // v380: either way, the ladders' tiles are repainted
 }
 
 // v380 (roadmap 121d): every random number a floor uses comes from its own seed, by purpose, so changing one stage
@@ -152,7 +152,6 @@ on('monster:slain', ({ kind, map }) => {
   } else notify(`${MONSTERS[kind].name} falls again. A ladder leads down.`);
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
   emit('hollow:guardian', { band: band.id, first });
-  emit('world:changed', 'mine');
   changed();
 });
 
@@ -180,7 +179,6 @@ on('mine:cleared', () => {
   openWay(x, y);   // v376: the marked ladders (systems/floors.js)
   notify('Every creature is down. A ladder opens up!');
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
-  emit('world:changed', 'mine');
   changed();
 });
 
