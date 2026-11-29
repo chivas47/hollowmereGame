@@ -18,6 +18,10 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v377: Cheat mode opens the way down instead of skipping floors
+- In cheat mode (type `nunomenezes`), one pickaxe hit still breaks any rock in the Hollow, the Sunken Cavern, the Ember Vent or the Smoke Peak, but the first rock you hit on a floor now opens the way down right there instead of taking you to the next floor. In the Hollow that is the two marked ladders, so you can test every floor type by choosing; elsewhere a ladder. Later hits just break rocks.
+- New save data: none.
+
 ## v376: Floors that ask different things
 - **A choice at every way down:** when you find the ladder in the Hollow, a second one appears near it. Each has a sign showing what kind of floor it leads to, and a gold mark when that floor ends in a chest. Pick the safe floor or the rich one. The ladder before a landmark or a guardian's floor is one, as before.
 - **Floor types**, each its own goal, shown on the HUD's goal line:
