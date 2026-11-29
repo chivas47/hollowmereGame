@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- Farmers and neighbours now grip carried props and tools at a shared, directional hand point. Swinging grips rotate with the tool, actions no longer show the walk-cycle arms, and back-facing tools draw behind the body with the grip and effects in front while following the facing instead of swinging sideways.
 - Wildlife seeding now uses the current map's salt, preventing the world from failing to initialize.
 - The cast now draws its fishing line and bobber only once instead of duplicating them on the pole.
 - Flowers no longer block access to the prize machine in town.
