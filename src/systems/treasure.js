@@ -11,11 +11,11 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { FLOOR_FINDS, WEAPONS } from '../data/weapons.js';
-import { CAVERN } from '../data/cavern.js';
 import { GATES } from '../data/hidden.js';
-import { BOMBS, FUSE, BLAST_RING, CHEST_CHANCE, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
+import { BOMBS, FUSE, BLAST_RING, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
 import { drawBomb, drawBlast } from '../render/sprites.js';
 import { MINE, breakRock, breakCrack } from './mine.js';
+import { zoneOf } from '../data/zones.js';
 import { slimes, hitMonster, monstersOn } from './monsters.js';
 import { hurtPlayer } from './health.js';
 import { giveFind, wearing } from './gear.js';
@@ -89,26 +89,30 @@ addEntities(() => (G.S.map !== 'mine' ? [] : bombs.map((b) => ({ y: b.y * T + 14
 addLayer(60, (c) => { if (G.S.map === 'mine') blasts.forEach((k) => drawBlast(c, k.x, k.y, k.radius, 1 - k.t / 0.4)); });
 
 // ---- Treasure chests ----
-// MINE.chest: { x, y, find } for the chest on this floor (find: a FLOOR_FINDS key), or null.
+// v380 (roadmap 121d): every chest on a floor, by its tile: MINE.chests { "x,y": { x, y, find } } (find: a FLOOR_FINDS
+// key, or null for a chest of loot by depth). Cleared when a floor is built (systems/mine.js genFloor), so a chest a floor
+// type places while laying out its floor (systems/floors.js) is kept; any number of chests can stand on one floor.
+export function placeChest(x, y, find = null) {
+  MINE.chests[`${x},${y}`] = { x, y, find };
+  MAPS.mine.grid[y][x] = '$';
+}
 on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
-  MINE.chest = null;
-  const cav = zone === 'cavern' || zone === 'peak', g = MAPS.mine.grid, find = cav ? null : FLOOR_FINDS[floor];   // v38: the cavern has loot chests only, more often; v67: so does the peak
-  if (find && !G.S.finds.includes(floor)) MINE.chest = { ...CHEST_SPOT, find };
-  else if (!special && eff >= 10 && R() < (cav ? CAVERN.chest : CHEST_CHANCE)) {   // v367: no random chest in a camp or lair
-    for (let guard = 0; guard < 200 && !MINE.chest; guard++) {
+  const Z = zoneOf(zone), g = MAPS.mine.grid, find = Z.finds === false ? null : FLOOR_FINDS[floor];   // v38: the cavern has loot chests only, more often; v67: so does the peak (v380: data/zones.js finds, chest)
+  if (find && !G.S.finds.includes(floor)) placeChest(CHEST_SPOT.x, CHEST_SPOT.y, find);
+  else if (!special && eff >= 10 && R() < Z.chest) {   // v367: no random chest in a camp or lair
+    for (let guard = 0; guard < 200; guard++) {
       const x = 1 + Math.floor(R() * (g[0].length - 2)), y = 1 + Math.floor(R() * (g.length - 2));   // v366: the floor's own size
-      if (g[y][x] === 'f' && !(x <= 4 && y <= 4)) MINE.chest = { x, y, find: null };
+      if (g[y][x] === 'f' && !(x <= 4 && y <= 4)) { placeChest(x, y); break; }
     }
   }
-  if (MINE.chest) g[MINE.chest.y][MINE.chest.x] = '$';
 });
 
-// Opens the chest on this floor; returns what was in it as text.
-export function openChest() {
-  const S = G.S, c = MINE.chest;
+// Opens the chest at a tile (v380; with no tile, the first on the floor); returns what was in it as text.
+export function openChest(tx, ty) {
+  const S = G.S, key = tx === undefined ? Object.keys(MINE.chests)[0] : `${tx},${ty}`, c = MINE.chests[key];
   if (!c) return null;
   MAPS.mine.grid[c.y][c.x] = 'f';
-  MINE.chest = null;
+  delete MINE.chests[key];
   emit('sfx', 'pickup');
   emit('world:changed', 'mine');
   let got;
@@ -129,9 +133,9 @@ export function openChest() {
   return got;
 }
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(72, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'mine' || tile !== '$') return false;
-  openChest();
+  openChest(tx, ty);
   return true;
 });
 

@@ -41,7 +41,7 @@ test('floor 10 is the Root Camp: no creatures, the ladder in sight, a fire', () 
   assert.ok(has('L') && has(CAMPFIRE.tile));
   assert.equal(MAPS.mine.theme, 'root');
   assert.ok(Object.keys(MINE.rocks).length >= 3, 'the miners\' seam');
-  assert.equal(MINE.chest?.find, 'shortsword', 'floor 10\'s find still waits by the landing');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'shortsword', 'floor 10\'s find still waits by the landing');
 });
 
 test('the campfire heals to full once a day, for half an hour', () => {

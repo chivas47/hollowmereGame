@@ -1,0 +1,58 @@
+# The mines: how floors are built, progressed and extended
+
+Read this before changing anything under a mine floor (the Hollow, the Sunken Cavern, the Ember Vent, the Smoke Peak).
+Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sketches/121-floor-objectives.md.
+
+## The pieces
+
+| Piece | File | What it holds |
+|---|---|---|
+| Zones | `src/data/zones.js` | One entry per zone: strength, seed salt, rocks, theme, doors, top room, deepest floor, and whether it has bands, floor types, busy floors, finds |
+| Bands | `src/data/hollow.js` | A zone's depth bands: look, floor shape, size, mechanic numbers, landmark and guardian rooms; the Deep; modifiers |
+| Floor shapes | `src/systems/hollowGen.js` | Pure generators (tunnels, islands, halls, crypt, rifts, geodes), `distances`, `standOn`, `freeze` |
+| Mine tiles | `src/data/mineTiles.js` | How every mine tile stands for routes: floor, rock (clearable), object (reached, not passed), wall |
+| Floor types | `src/data/floors.js` | Each type's words and numbers (name on its ladder, goal, from, weight, reward, own way down, band) |
+| Floor type modules | `src/systems/floortypes/*.js` | One module per type, registered with `defineFloor` (`src/systems/floorTypes.js` lists what a type can define) |
+| Floor kit | `src/systems/floorKit.js` | What types build with: the floor's state, walkable spots, the marked ladders, reward chests, `finish()` |
+| Engine | `src/systems/floors.js` | Wires types to the game: layout, events, updates, Use and prompts, the way-down rule, the HUD goal, ladder signs |
+| Floor builder | `src/systems/mine.js` | `genFloor` in stages, `openWay`, the layout and way-down hooks, rocks, cracks, ladders, guardians, darkness |
+| Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
+| Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
+
+## How a floor is built (`genFloor`, in order)
+
+1. The zone's one-room floor (its walls, lava, the landing, the ladder up, its door).
+2. The band: a landmark or an unbeaten guardian's hand-built room, else the band's shape; the Deep borrows a band.
+3. A rare modifier (dark, rich seam).
+4. Rocks, cracked walls, and the rock the ladder hides under (never one in a sealed pocket).
+5. The floor's type: the ladder you took decides it; by the lift or the entrance, plain or busy.
+6. Light, ice and water.
+7. Name and theme, the deepest floor, then the layout hook (the type's pieces), then `mine:floor` (creatures, chests, the type's setup).
+
+Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`), so changing one stage never shifts another, and every saved day keeps its floors.
+
+## How floors are progressed
+
+- The entrance and the lift give a plain floor (or a busy one). The lift stops every five floors, or at every floor once the mine lift is funded.
+- Every way down (the ladder rock, a cleared busy floor, a fallen guardian, a type's own goal) goes through `openWay`. In a zone with floor types, it opens **two marked ladders**, each with a type drawn for the floor below (one unmarked ladder before a landmark or a lair).
+- Taking a ladder: `enterMine(n + 1, zone, thatType)`.
+- **The rule:** a type with its own way down (`own`) always has one. If its pieces could not be placed, the engine opens a plain way down.
+
+## Adding things
+
+**A tile.** Its character (unused: check with a search), its art in `render/tiles.js` (`PROP_ART` and `PROP_GROUND`), `SOLID` in `data/maps.js` if it blocks bodies, and its kind in `data/mineTiles.js`. Never add a solid mine tile without its kind: reachability checks read the table.
+
+**A floor type.** Its row in `data/floors.js` (name, goal, from, weight, reward, `own`, `band` if it belongs to one); a module in `systems/floortypes/` calling `defineFloor(key, { layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon })`; a line in `systems/floortypes/index.js`; a test in `tests/floors.test.mjs`. `tests/mines-engine.test.mjs` fails until the type has words, a module and its own icon. Place solid pieces with `standOn` so nothing is cut off; end a goal with `finish(x, y, line)`.
+
+**A band.** An entry in the zone's band list (for the Hollow, `BANDS` in `data/hollow.js`): range, look (a cave theme in `render/tiles.js` CAVE_COLS and `tools/sprites/terrain.py`), shape (a generator in `systems/hollowGen.js` returning `{ grid, pockets, shortcuts }`), its numbers, landmark and guardian plans. Tests: every floor reachable, its landmark and guardian.
+
+**A zone's bands and floor types (the Sunken Cavern next).** In its `data/zones.js` entry: `bands: { list, of, special }` and `types: true`. Its band list can reuse the Hollow's shapes with its own numbers, or add shapes. The engine, ladders, signs, rewards and the way-down rule then work there unchanged.
+
+**A floor modifier.** `MODIFIERS` and `modifierOf` in `data/hollow.js`, applied in `genFloor` stage 3.
+
+## Rules
+
+- Floors are rebuilt every visit: nothing about a floor is saved except what the player keeps (`G.S.hollow`: guardians beaten, the camp's fire, the ward, the smelter, the anvil).
+- A type keeps its state in `state()` (floorKit), fresh each floor, never on `MINE` or in module variables.
+- Art goes in `src/render/`; systems call it.
+- `node --test 'tests/*.test.mjs'` and `node tools/balance.mjs` before a pull request (CLAUDE.md).

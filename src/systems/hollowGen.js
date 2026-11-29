@@ -2,26 +2,44 @@
 // numbers (R), its band and a rockFor(roll) that picks a rock tile for this floor, and returns the grid with its rocks,
 // cracked walls and pockets. systems/mine.js turns the grid into a floor (rocks, the ladder, the landing).
 import { CRACK, WATER, BRIDGE_H, BRIDGE_V, ICE, CRYPT, LAVA, CRYSTAL } from '../data/hollow.js';
+import { tileKind } from '../data/mineTiles.js';
 
 const SPAWN = { x: 2, y: 1 };   // the ladder up sits just above, at (2, 0); the landing is x 1-4, y 1-4
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const inLanding = (x, y) => x <= 4 && y <= 4;
-const WALLS = new Set(['X', CRACK, WATER, LAVA.tile, CRYSTAL.pillar, CRYSTAL.seal, ...CRYSTAL.song]);   // v368: water; v371: lava; v372: crystal
-export const isOpen = (t) => !WALLS.has(t);
+// v380 (roadmap 121d): what passes is the mine tile table's (data/mineTiles.js): floor and rock are walked (rock
+// can be mined through), an object is reached (you stand beside it) but not walked through, a wall blocks.
+export const isOpen = (t) => { const k = tileKind(t); return k === 'floor' || k === 'rock'; };
 
-// Steps from (sx, sy) to every open tile (cracked walls and walls block), as a w x h array (-1: cannot reach).
-export function distances(g, sx, sy, blocked = null) {   // v371: blocked, more tiles to treat as walls
+// Steps from (sx, sy) to every tile you can reach, as a h x w array (-1: cannot reach). Objects get a step count (you
+// can get to them) but routes do not go through them; the start always counts. blocked: more tiles to treat as walls.
+export function distances(g, sx, sy, blocked = null) {
   const h = g.length, w = g[0].length, d = Array.from({ length: h }, () => Array(w).fill(-1)), q = [[sx, sy]];
   d[sy][sx] = 0;
   for (let i = 0; i < q.length; i++) {
     const [x, y] = q[i];
+    if (i > 0 && !isOpen(g[y][x])) continue;   // an object: reached, not passed through
     for (const [dx, dy] of DIRS) {
       const nx = x + dx, ny = y + dy;
-      if (ny < 0 || nx < 0 || ny >= h || nx >= w || d[ny][nx] >= 0 || !isOpen(g[ny][nx]) || blocked?.has(g[ny][nx])) continue;
+      if (ny < 0 || nx < 0 || ny >= h || nx >= w || d[ny][nx] >= 0 || blocked?.has(g[ny][nx])) continue;
+      const k = tileKind(g[ny][nx]);
+      if (k === 'wall') continue;
       d[ny][nx] = d[y][x] + 1; q.push([nx, ny]);
     }
   }
   return d;
+}
+// How many walkable tiles (floor and rock) can be reached from the landing.
+const reachable = (g) => { const d = distances(g, SPAWN.x, SPAWN.y); let k = 0; g.forEach((row, y) => row.forEach((t, x) => { if (d[y][x] >= 0 && isOpen(t)) k++; })); return k; };
+// Stands a solid piece (an object or a wall) on an open floor tile only if it cuts nothing off from the landing;
+// returns whether it did. Every placement that must not strand anything goes through here.
+export function standOn(g, x, y, t) {
+  if (g[y]?.[x] !== 'f' || inLanding(x, y)) return false;
+  const before = reachable(g);
+  g[y][x] = t;
+  if (reachable(g) === before - 1) return true;
+  g[y][x] = 'f';
+  return false;
 }
 
 // The Rootways: winding tunnels dug by wandering diggers that branch from tunnels already dug (so every tunnel joins
@@ -321,9 +339,7 @@ export function geodes(R, band, rockFor) {
     for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) { dig(b.x, y); dig(b.x + 1, y); }
     joined.push(j); left.splice(left.indexOf(j), 1);
   }
-  const reachable = () => { const d = distances(g, SPAWN.x, SPAWN.y); let k = 0; d.forEach((row) => row.forEach((v) => { if (v >= 0) k++; })); return k; };
-  // stand a solid thing on an open tile only if it cuts nothing else off
-  const stand = (x, y, t) => { if (g[y][x] !== 'f' || inLanding(x, y)) return false; const before = reachable(); g[y][x] = t; if (reachable() === before - 1) return true; g[y][x] = 'f'; return false; };
+  const stand = (x, y, t) => standOn(g, x, y, t);   // v380: the shared check (it cuts nothing off)
   const [pa, pb] = band.pillars;
   for (const c of chambers.slice(1)) for (let i = 0, m = pa + Math.floor(R() * (pb - pa + 1)); i < m; i++)
     stand(Math.round(c.x + (R() - 0.5) * c.r * 1.6), Math.round(c.y + (R() - 0.5) * c.r * 1.2), CRYSTAL.pillar);

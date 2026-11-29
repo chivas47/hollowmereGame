@@ -3,6 +3,8 @@ import { T } from '../core/constants.js';
 import { G } from '../core/game.js';
 import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
+import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
+import { POOL } from '../data/floors.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -909,7 +911,7 @@ export function joins(p, x, y, same) {
   const at = (a, b) => same.has(p?.grid?.[b]?.[a]);
   return { up: at(x, y - 1), down: at(x, y + 1), left: at(x - 1, y), right: at(x + 1, y) };
 }
-const WATER_SHEET = new Set(['ȶ', 'ɕ', 'ɟ', 'ʗ']), ICE_SHEET = new Set(['ɠ']);
+const WATER_SHEET = new Set([WATER, BRIDGE_H, BRIDGE_V, POOL]), ICE_SHEET = new Set([ICE.tile]);   // v380: from the data, not typed in
 function caveWater(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5), j = joins(p, x, y, WATER_SHEET);
   r(g, X, Y, T, T, '#1d3438');

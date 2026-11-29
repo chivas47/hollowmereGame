@@ -56,7 +56,7 @@ test('floor 70, the Ossuary Chapel: lit and safe; its altar gives the dead\'s wa
   assert.equal(MINE.dark, null, 'the chapel is lit');
   assert.equal(slimes.length, 0);
   assert.ok(find('L') && find(CRYPT.altar));
-  assert.equal(MINE.chest?.find, 'greatsword');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'greatsword');
   const before = buff('defense');
   assert.equal(prayAtAltar(), true);
   assert.equal(buff('defense'), before + CRYPT.ward.defense);
@@ -73,7 +73,7 @@ test('floor 80, the Bone Abbot: alone, the Sunken Cavern\'s door in the wall; it
   const door = () => grid()[CAVERN.door.y][CAVERN.door.x];
   assert.equal(door(), '^', 'the cavern door');
   assert.ok(distances(grid(), 2, 1)[CAVERN.door.y - 1][CAVERN.door.x] >= 0, 'and you can reach it');
-  assert.equal(MINE.chest?.find, 'deepboots');
+  assert.equal(Object.values(MINE.chests).find((c) => c.find)?.find, 'deepboots');
   const boss = slimes.find((m) => m.boss);
   assert.ok(boss?.kind === 'boneabbot' && slimes.length === 1);
   const bars = G.S.bag.goldbar;
