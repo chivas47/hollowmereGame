@@ -4,7 +4,7 @@
 // furnace's recipe (data/crafting.js MACHINES.furnace: 5 ore and 1 coal a bar).
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -31,7 +31,7 @@ export function crumbleTurn(dt) {
     falling.delete(k);
     const [x, y] = k.split(',').map(Number);
     g[y][x] = LAVA.tile;
-    emit('world:changed', 'mine');
+    retile('mine', [[x, y]]);
     const p = playerTile();
     if (p.tx === x && p.ty === y) {
       hurtPlayer(Math.round(S.maxHp * LAVA.burn), S.x, S.y + 8);

@@ -5,7 +5,7 @@
 // one with materials, geodes, bombs or a gem. Geodes come from rocks (systems/mine.js) and Bram cracks them for 25g.
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addLayer } from '../core/registry.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -114,7 +114,7 @@ export function openChest(tx, ty) {
   MAPS.mine.grid[c.y][c.x] = 'f';
   delete MINE.chests[key];
   emit('sfx', 'pickup');
-  emit('world:changed', 'mine');
+  retile('mine', [[c.x, c.y]]);
   let got;
   if (c.find) {
     S.finds.push(MINE.floor);

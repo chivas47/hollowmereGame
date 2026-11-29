@@ -7,6 +7,8 @@
 //   game:reset           the player started a new farm
 //   map:changed (id)     player moved to another map
 //   world:changed (ids?) map tiles changed, redraw the cached background (v298: of those map ids only, if given)
+//   tiles:changed ({map, tiles})  v380: tiles of a map changed in place ([[x, y], ...]; its size and layout kept): only
+//                        those are painted again (render/renderer.js); see retile()
 //   day:end (report)     before the date advances (growth, payouts, eggs)
 //   season:changed ({from, to, report})
 //   day:start (report)   after the date advances (spawns, resets, buildings)
@@ -39,3 +41,6 @@ export function holdChanges(fn) {
   }
 }
 export const notify = (msg) => emit('toast', msg);
+// v380: tiles of a map changed in place (a rock broken, a ladder opened): cheaper than world:changed, which draws the
+// whole map again. Use world:changed when a map is rebuilt or changes shape.
+export const retile = (map, tiles) => { if (tiles.length) emit('tiles:changed', { map, tiles }); };

@@ -33,7 +33,11 @@ test('a mine floor and a broken rock redraw only the mine', async () => {
   {
     seen.length = 0;
     const [x, y] = rocks[0].split(',').map(Number);
+    const patched = [];
+    on('tiles:changed', (e) => patched.push(e));
     G.S.energy = 270; for (let i = 0; i < 20 && g[y][x] !== 'f' && g[y][x] !== 'L' && g[y][x] !== '!'; i++) breakRock(x, y, true);
-    assert.ok(seen.includes('mine') && seen.every((ids) => ids === 'mine'), JSON.stringify(seen));
+    // v380: a broken rock repaints its own tile, not the whole map
+    assert.ok(patched.some((e) => e.map === 'mine' && e.tiles.some(([a, b]) => a === x && b === y)), JSON.stringify(patched));
+    assert.ok(seen.every((ids) => ids === 'mine'), JSON.stringify(seen));
   }
 });

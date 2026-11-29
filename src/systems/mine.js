@@ -4,7 +4,7 @@ import { G } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { drawDarkness } from '../render/mineArt.js';
 import { T, W, H, END } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -284,7 +284,7 @@ export function breakRock(tx, ty, quiet = false) {
     emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v67: the peak's nut floors
   }
   else { MAPS.mine.grid[ty][tx] = 'f'; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }
-  emit('world:changed', 'mine');
+  retile('mine', [[tx, ty]]);
   changed();
   return true;
 }
@@ -310,7 +310,7 @@ export function breakCrack(tx, ty) {
   delete MINE.cracks[key];
   MAPS.mine.grid[ty][tx] = 'f';
   emit('gather', { skill: 'mining', item: 'stone', xp: 3 });
-  emit('world:changed', 'mine');
+  retile('mine', [[tx, ty]]);
   changed();
   return true;
 }
@@ -332,7 +332,7 @@ export function lightBrazier(tx, ty) {
   if ((S.bag.coal || 0) < CRYPT.coal) { notify('The brazier is cold. A piece of coal would light it.'); return false; }
   S.bag.coal -= CRYPT.coal;
   MAPS.mine.grid[ty][tx] = CRYPT.lit;
-  emit('sfx', 'chime'); emit('world:changed', 'mine');
+  emit('sfx', 'chime'); retile('mine', [[tx, ty]]);
   notify('The coal catches. Light spills across the chamber.');
   changed();
   return true;

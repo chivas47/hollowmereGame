@@ -55,21 +55,14 @@ function renderBackground(mapId, season) {
   let crowns = null, k = null;
   const crownCtx = () => k || (crowns = Object.assign(document.createElement('canvas'), { width: MW * T, height: MH * T }), k = crowns.getContext('2d'));
   const trees = [];
-  const g = c.getContext('2d'), map = MAPS[mapId], p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
-  const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
-  const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
-  if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH);
-  else if (sheetGround) {
-    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundOf(map, map.grid[y][x]), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
-      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); });
-  }
+  const g = c.getContext('2d'), map = MAPS[mapId];
+  const { p, sheetGround } = paintGround(g, mapId, season, null);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = map.grid[y][x];
     if (map.plan) { drawHomeTile(g, x, y, map); continue; }   // v97: a cottage's own rooms (v98: or a building's)
     if (map.base === 'house') { drawHouseTile(g, x, y, t, map.grid[y + 1]?.[x], WALLPAPERS, FLOORS, map.decor); continue; }
     if (sheetGround) continue;
-    if (map.base === 'cave') drawCaveFloor(g, x, y, p);
-    else if (map.base === 'greenhouse' && t !== 'E') drawGreenhouseFloor(g, x, y, t);
+    if (patchBase(map)) paintFloor(g, map, x, y, p);
     else if (t === 'P' || t === 'E' || t === 'F') drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
     else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
     else if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
@@ -78,6 +71,7 @@ function renderBackground(mapId, season) {
   if (!map.base && !map.plan) drawCover(g, mapId, p, season);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   const under = new Set((map.objects || []).flatMap(coveredTiles));   // v226: no tree crowns over a building's picture
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (patchBase(map)) { paintArt(g, map, x, y, p, sheetGround); continue; }   // v380: a cave's or a greenhouse's tile, as a patch paints it
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
@@ -101,6 +95,66 @@ function renderBackground(mapId, season) {
   return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))] };
 }
 
+// The palette a map draws with, and its ground from a tile set where it has one; only: the tiles to draw (a patch,
+// below), else all of them.
+function paintGround(g, mapId, season, only) {
+  const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
+  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
+  const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
+  const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
+  if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
+  else if (sheetGround) {
+    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundOf(map, map.grid[y][x]), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
+  }
+  return { p, sheetGround };
+}
+// A cave's or a greenhouse's tile (the maps a patch can paint): its floor where no tile set drew it, and its art
+// (all the floors are painted before any art, so art reaching over its edge stays on top).
+const patchBase = (map) => (map.base === 'cave' || map.base === 'greenhouse') && !map.plan;
+function paintFloor(g, map, x, y, p) {
+  const t = map.grid[y][x];
+  if (map.base === 'cave') drawCaveFloor(g, x, y, p); else if (t !== 'E') drawGreenhouseFloor(g, x, y, t);
+}
+function paintArt(g, map, x, y, p, sheetGround) {
+  const t = map.grid[y][x], art = TILE_ART[t];
+  if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);
+  else if (art && !(sheetGround && map.base === 'cave' && t === 'X')) art(g, x, y, p);
+}
+
+// v380: tiles changed in place (tiles:changed { map, tiles: [[x, y], ...] }: a rock broken, a caving floor's rubble):
+// only they and the tiles round them (their art joins their neighbours) are painted again on the cached background,
+// in every season it is cached for. A cave rebuilt this way costs a few tiles instead of the whole map (8 ms, about
+// 35 ms on a slow phone: two lost frames each time). Maps with buildings, trees, rooms or scattered cover are drawn
+// again whole, as before.
+const patchable = (map, e) => patchBase(map) && !(map.objects || []).length && !e.bands.length;
+function patch(e, mapId, season, cells) {
+  const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
+  const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
+  for (const [x, y] of cells) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) add(ring, x + a, y + b);
+  for (const [x, y] of ring.values()) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) add(more, x + a, y + b);   // art that reaches over its edge
+  const g = e.bg.getContext('2d');
+  g.save(); g.beginPath();
+  for (const [x, y] of ring.values()) g.rect(x * T, y * T, T, T);
+  g.clip();
+  const { missing } = missingWhile(() => {
+    const { p, sheetGround } = paintGround(g, mapId, season, [...ring.values()]);
+    const order = (list) => [...list.values()].sort((A, B) => A[1] - B[1] || A[0] - B[0]);
+    if (!sheetGround) order(ring).forEach(([x, y]) => paintFloor(g, map, x, y, p));
+    order(more).forEach(([x, y]) => paintArt(g, map, x, y, p, sheetGround));
+  });
+  g.restore();
+  missing.forEach((n) => e.missing.add(n));
+}
+on('tiles:changed', ({ map: mapId, tiles }) => {
+  const map = MAPS[mapId];
+  for (const [key, e] of cache) {
+    if (e.map !== mapId) continue;
+    if (map && key === keyOf(mapId, e.season) && patchable(map, e)) patch(e, mapId, e.season, tiles);
+    else forget(key);   // another look of the map (a floor of another band), or one a patch cannot paint
+  }
+});
+
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
   if (t === 'P' || t === 'E' || t === 'F') return 'path';   // v229: the village fountain stands on the plaza's path
@@ -116,12 +170,14 @@ function backgroundOf(mapId, season) {
   let e = cache.get(key);
   if (e) { cache.delete(key); cache.set(key, e); return e; }   // most recently used
   const { value, missing } = missingWhile(() => renderBackground(mapId, season));
-  e = { ...value, map: mapId, missing, px: value.bg.width * value.bg.height * (1 + value.bands.length) };
+  e = { ...value, map: mapId, season, missing, px: value.bg.width * value.bg.height * (1 + value.bands.length) };
   cache.set(key, e); used += e.px;
   while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return e;
 }
 const cached = () => backgroundOf(G.S.map, today().season);
+// v380: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
+export const backgroundCanvas = (mapId) => backgroundOf(mapId, today().season).bg;
 
 // v297: the maps one step from where the farmer stands are drawn while the browser is idle, so walking through a
 // door or off an edge finds its background ready instead of drawing it in that frame. Neighbours: where this map's
