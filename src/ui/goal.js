@@ -6,10 +6,13 @@ import { on } from '../core/events.js';
 import { tracked } from '../systems/journal.js';
 import { guideOn } from '../systems/guide.js';
 import { hud } from './hudPrefs.js';
+import { floorGoal } from '../systems/floors.js';
 import { $, esc } from './dom.js';
 
 function render() {
-  const el = $('#goal'), list = hud.goal && !guideOn() ? tracked() : [];   // v308: the guide's line stands in for it
+  const el = $('#goal'), floor = hud.goal ? floorGoal() : null;   // v376: in the Hollow, the floor's own goal comes first
+  if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html; return; }
+  const list = hud.goal && !guideOn() ? tracked() : [];   // v308: the guide's line stands in for it
   G.goalArrow = hud.goal;   // v312: the first week's arrow follows the Objective setting (systems/firstweek.js)
   el.hidden = !list.length;
   if (!list.length) return;

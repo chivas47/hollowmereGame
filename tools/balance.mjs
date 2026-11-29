@@ -151,7 +151,8 @@ const { BUNDLES, stillNeeds, bundleDone, donate, payVault } = await load('system
 const { HALL } = await load('data/family.js');
 const { festivalToday, festivalOpen, contestItems, enterContest, nextFestival, grangeItems, grangeKind, judgeGrange } = await load('systems/festivals.js');
 const { MINE, enterMine, leaveMine, checkpoints } = await load('systems/mine.js');
-const { distances } = await load('systems/hollowGen.js');   // v366 (roadmap 120a): what is reachable on a floor
+const { distances } = await load('systems/hollowGen.js');
+await load('systems/floors.js');   // v376 (roadmap 121a): the marked ladders and the floor types' chests, as a player sees them   // v366 (roadmap 120a): what is reachable on a floor
 const { slimes, hitMonster, damageOf, surface } = await load('systems/monsters.js');   // roadmap 83c: gel for a pond ask; 85d1: surface
 const { skillLevel } = await load('systems/skills.js');
 const { bombs, throwBomb, openChest, crackGeode, GEODES } = await load('systems/treasure.js');
