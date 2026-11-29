@@ -30,7 +30,8 @@ import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
 import { drawPerson, drawHorse } from '../render/sprites.js';
 import { STABLE } from '../data/upgrades.js';
-import { drawHeld, drawRod, handPoint, swingAngle, drawTinted } from '../render/animation.js';
+import { drawHeld, drawRod, handPoint, heldAngle, drawTinted } from '../render/animation.js';
+import { drawHeldPose } from '../render/holding.js';
 import { HURT } from '../data/animation.js';
 import { tinted } from './health.js';   // v281: used only while drawing (health.js imports this file)
 import { moveBox, blocked, playerTile, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
@@ -251,11 +252,20 @@ function drawPartnerBody(c) {
   const p = G.P2, a = p.anim, held = a && SWUNG.has(a.kind), dir = a ? a.dir : p.dir;
   if (p.riding) { drawHorse(c, p.x, p.y, p.dir, p.moving); drawPerson(c, p.x, p.y - 7, p.dir, false, 0, G.S.partner.look, lean(p.x)); return; }   // as you ride (systems/player.js)
   const rod = G.fishing?.p2 && a?.kind !== 'rod';   // their line is out: the rod held out over the water
-  if (held && dir === 'up') drawHeld(c, a, p.x, p.y);   // behind them when facing away
-  if (rod && dir === 'up') p.rodTip = drawRod(c, p.x, p.y, dir, rodBend());
-  drawPerson(c, p.x, p.y, dir, p.moving, p.walkT, G.S.partner.look, lean(p.x));
-  if (held && dir !== 'up') drawHeld(c, a, p.x, p.y);
-  if (rod && dir !== 'up') p.rodTip = drawRod(c, p.x, p.y, dir, rodBend());
-  if (a?.kind === 'rod') p.rodTip = handPoint(p.x, p.y, a.dir, swingAngle(a, Math.min(1, a.t / a.dur)), 13);
+  const behind = held && dir === 'up';
+  if (behind) drawHeld(c, a, p.x, p.y, null, { drawEffects: false });
+  if (rod && dir === 'up') drawRod(c, p.x, p.y, dir, rodBend());
+  drawPerson(c, p.x, p.y, dir, p.moving && !a, p.walkT, G.S.partner.look, lean(p.x));
+  if (held) drawPartnerCarried(c, a, p.x, p.y, !behind);
+  if (rod) p.rodTip = drawPartnerRod(c, p.x, p.y, dir, dir !== 'up');
+  if (a?.kind === 'rod') p.rodTip = handPoint(p.x, p.y, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
+}
+function drawPartnerCarried(c, a, x, y, drawItem = true) {
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem }));
+}
+function drawPartnerRod(c, x, y, dir, drawPole = true) {
+  let tip;
+  drawHeldPose(c, { px: x, py: y, dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => { tip = drawRod(c, x, y, dir, rodBend(), grip, drawPole); });
+  return tip;
 }
 addEntities(() => (G.P2?.map === G.S.map ? [{ y: G.P2.y, draw: drawPartner }] : []));   // v138: only on the map on screen

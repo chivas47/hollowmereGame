@@ -4,6 +4,7 @@
 // v191: redrawn as small sprites (rows of palette letters) with three-tone shading and a darker outline of their
 // own colour, held where the hand is (4, -5 from the feet) or set on the ground with a soft shadow.
 import { r } from './pixel.js';
+import { drawHeldPose } from './holding.js';
 
 // One palette for every prop, so the set reads as one hand. '.' is nothing.
 const PAL = {
@@ -287,10 +288,13 @@ const ART = {
   basket: { hand: false, f: (R) => { R.spr(4, -11, BASKET); } },
 };
 export const DOING_KINDS = Object.keys(ART);
+export const HELD_DOING_KINDS = DOING_KINDS.filter((kind) => ART[kind].hand);
 
 // look: the neighbour's colours, for the hand that holds it.
 export function drawDoing(c, px, py, dir, kind, t = performance.now() / 1000, look = null) {
   const a = ART[kind];
   if (!a || (a.hand && dir === 'up')) return;
-  a.f(at(c, Math.round(px), Math.round(py), dir === 'left' ? -1 : 1, look?.skin || '#e8b88f'), t);
+  const draw = () => a.f(at(c, Math.round(px), Math.round(py), dir === 'left' ? -1 : 1, look?.skin || '#e8b88f'), t);
+  if (a.hand) drawHeldPose(c, { px, py, dir, look, pose: a.pose || 'oneHanded' }, draw);
+  else draw();
 }
