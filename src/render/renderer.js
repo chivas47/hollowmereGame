@@ -54,42 +54,7 @@ function renderBackground(mapId, season) {
   // v297: the crowns canvas only for a map with trees (no room indoors needs one)
   let crowns = null, k = null;
   const crownCtx = () => k || (crowns = Object.assign(document.createElement('canvas'), { width: MW * T, height: MH * T }), k = crowns.getContext('2d'));
-  const trees = [];
-  const g = c.getContext('2d'), map = MAPS[mapId], p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
-  const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
-  const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
-  if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH);
-  else if (sheetGround) {
-    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundOf(map, map.grid[y][x]), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
-      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); });
-  }
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const t = map.grid[y][x];
-    if (map.plan) { drawHomeTile(g, x, y, map); continue; }   // v97: a cottage's own rooms (v98: or a building's)
-    if (map.base === 'house') { drawHouseTile(g, x, y, t, map.grid[y + 1]?.[x], WALLPAPERS, FLOORS, map.decor); continue; }
-    if (sheetGround) continue;
-    if (map.base === 'cave') drawCaveFloor(g, x, y, p);
-    else if (map.base === 'greenhouse' && t !== 'E') drawGreenhouseFloor(g, x, y, t);
-    else if (t === 'P' || t === 'E' || t === 'F') drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
-    else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
-    else if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
-    else drawGrass(g, x, y, p, map.salt);
-  }
-  if (!map.base && !map.plan) drawCover(g, mapId, p, season);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
-  const under = new Set((map.objects || []).flatMap(coveredTiles));   // v226: no tree crowns over a building's picture
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
-    const t = map.grid[y][x], art = TILE_ART[t];
-    if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
-    else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
-    else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
-      art(crownCtx(), x, y, p);    // being drawn stalled it, 258 times in town, polish 76d); v297: it is the lower rows of
-      g.drawImage(treeStamp(x, y, p), 0, CROWN, T, T - CROWN, x * T, y * T + CROWN, T, T - CROWN);   // the tree's stamp
-      trees.push([x, y]);
-    }
-    else if (art && !(sheetGround && (map.base === 'cave' ? t === 'X' : t === 'O'))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
-  }
-  map.objects.forEach((o) => drawBuilding(g, p, o));   // v88: from the building sheets
+  const trees = paint(c.getContext('2d'), mapId, season, null, crownCtx);
   // One canvas per wind band (data/atmosphere.js WIND.tree) holding that band of every crown, so a column of
   // trees leans with one copy per band.
   const bands = !trees.length ? [] : WIND.tree.map(([a, b]) => {   // v297: none for a map without trees
@@ -98,8 +63,93 @@ function renderBackground(mapId, season) {
     for (const [x, y] of trees) bg.drawImage(crowns, x * T, y * T + y0, T, y1 - y0, x * T, y * T + y0, T, y1 - y0);
     return bc;
   });
-  return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))] };
+  return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))], trees: new Set(trees.map(([x, y]) => `${x},${y}`)) };
 }
+
+// v381: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
+// painted again, under a clip) and area.more (those and the tiles round them, whose art may reach over their edges).
+// In order: the ground, cover, every tile's art, the buildings. Returns the tree tiles drawn (their crowns go to
+// crownCtx(), when given).
+function paint(g, mapId, season, area, crownCtx) {
+  const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
+  let tiles = area?.more;
+  if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
+  const { p, sheetGround } = paintGround(g, mapId, season, area ? tiles : null);
+  for (const [x, y] of tiles) {
+    const t = map.grid[y][x];
+    if (map.plan) { drawHomeTile(g, x, y, map); continue; }   // v97: a cottage's own rooms (v98: or a building's)
+    if (map.base === 'house') { drawHouseTile(g, x, y, t, map.grid[y + 1]?.[x], WALLPAPERS, FLOORS, map.decor); continue; }
+    if (sheetGround) continue;
+    if (map.base === 'cave') drawCaveFloor(g, x, y, p);
+    else if (map.base === 'greenhouse') { if (t !== 'E') drawGreenhouseFloor(g, x, y, t); }
+    else if (t === 'P' || t === 'E' || t === 'F') drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
+    else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
+    else if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
+    else drawGrass(g, x, y, p, map.salt);
+  }
+  if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
+  const under = underBuildings(map), trees = [];
+  for (const [x, y] of tiles) {
+    if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
+    const t = map.grid[y][x], art = TILE_ART[t];
+    if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
+    else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
+    else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
+      if (crownCtx) art(crownCtx(), x, y, p);   // being drawn stalled it, 258 times in town, polish 76d); v297: it is the
+      g.drawImage(treeStamp(x, y, p), 0, CROWN, T, T - CROWN, x * T, y * T + CROWN, T, T - CROWN);   // lower rows of the tree's stamp
+      trees.push([x, y]);
+    }
+    else if (art && !(sheetGround && (map.base === 'cave' ? t === 'X' : t === 'O'))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
+  }
+  (map.objects || []).forEach((o) => drawBuilding(g, p, o));   // v88: from the building sheets (a patch's clip keeps the rest)
+  return trees;
+}
+const underBuildings = (map) => new Set((map.objects || []).flatMap(coveredTiles));   // v226: no tree crowns over a building's picture
+
+// The palette a map draws with, and its ground from a tile set where it has one; only: the tiles to draw (a patch,
+// below), else all of them.
+function paintGround(g, mapId, season, only) {
+  const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
+  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
+  const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
+  const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
+  if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
+  else if (sheetGround) {
+    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundOf(map, map.grid[y][x]), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
+  }
+  return { p, sheetGround };
+}
+// v381: tiles changed in place (tiles:changed { map, tiles: [[x, y], ...] }: a rock broken, weeds cut, a caving floor's
+// rubble): only they and the tiles round them (their art joins their neighbours) are painted again on the cached
+// background, in every season it is cached for, pixel for pixel as a whole redraw would. A broken rock costs a
+// fraction of a millisecond instead of the whole map (8 ms in the mine, about 35 ms on a slow phone). A tree grown
+// or felled moves the swaying crowns too, so that map is drawn again whole.
+function patch(e, mapId, season, cells) {
+  const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
+  const under = underBuildings(map);
+  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`)) !== e.trees.has(`${x},${y}`))) return false;
+  const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
+  const J = map.plan ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall: two tiles down)
+  for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);
+  for (const [x, y] of ring.values()) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) add(more, x + a, y + b);   // art that reaches over its edge
+  const g = e.bg.getContext('2d');
+  g.save(); g.beginPath();
+  for (const [x, y] of ring.values()) g.rect(x * T, y * T, T, T);
+  g.clip();
+  const order = [...more.values()].sort((A, B) => A[1] - B[1] || A[0] - B[0]);   // the whole map's order: row by row
+  const { missing } = missingWhile(() => paint(g, mapId, season, { more: order }, null));
+  g.restore();
+  missing.forEach((n) => e.missing.add(n));
+  return true;
+}
+on('tiles:changed', ({ map: mapId, tiles }) => {
+  const map = MAPS[mapId];
+  for (const [key, e] of cache) {
+    if (e.map !== mapId) continue;
+    if (!(map && key === keyOf(mapId, e.season) && patch(e, mapId, e.season, tiles))) forget(key);   // another look of the map (a floor of another band), or a tree grown or felled
+  }
+});
 
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
@@ -116,12 +166,14 @@ function backgroundOf(mapId, season) {
   let e = cache.get(key);
   if (e) { cache.delete(key); cache.set(key, e); return e; }   // most recently used
   const { value, missing } = missingWhile(() => renderBackground(mapId, season));
-  e = { ...value, map: mapId, missing, px: value.bg.width * value.bg.height * (1 + value.bands.length) };
+  e = { ...value, map: mapId, season, missing, px: value.bg.width * value.bg.height * (1 + value.bands.length) };
   cache.set(key, e); used += e.px;
   while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return e;
 }
 const cached = () => backgroundOf(G.S.map, today().season);
+// v381: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
+export const backgroundCanvas = (mapId) => backgroundOf(mapId, today().season).bg;
 
 // v297: the maps one step from where the farmer stands are drawn while the browser is idle, so walking through a
 // door or off an edge finds its background ready instead of drawing it in that frame. Neighbours: where this map's

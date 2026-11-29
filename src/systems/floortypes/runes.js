@@ -1,7 +1,7 @@
 // v380 (roadmap 121d; v378): a rune floor. `count` runes spread across the floor light as you step onto them (not
 // while you stand there) and fade after `lasts` seconds; all lit at once opens the way down by the last, with a chest.
 import { G } from '../../core/game.js';
-import { emit, changed, notify } from '../../core/events.js';
+import { emit, changed, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, RUNE } from '../../data/floors.js';
 import { playerTile } from '../world.js';
@@ -28,10 +28,10 @@ defineFloor('runes', {
     if (!runes?.length || st.done || G.S.map !== 'mine') return;
     const g = grid(), p = playerTile(), at = `${p.tx},${p.ty}`, stepped = at !== st.on;
     st.on = at;
-    let redraw = false;
+    const redraw = [];
     for (const u of runes) {
-      if (u.lit > 0 && (u.lit -= dt) <= 0) { u.lit = 0; g[u.y][u.x] = RUNE.off; redraw = true; notify('A rune fades and goes dark.'); }
-      if (stepped && p.tx === u.x && p.ty === u.y && !u.lit) { u.lit = U.lasts; g[u.y][u.x] = RUNE.on; redraw = true; emit('sfx', 'chime'); }
+      if (u.lit > 0 && (u.lit -= dt) <= 0) { u.lit = 0; g[u.y][u.x] = RUNE.off; redraw.push([u.x, u.y]); notify('A rune fades and goes dark.'); }
+      if (stepped && p.tx === u.x && p.ty === u.y && !u.lit) { u.lit = U.lasts; g[u.y][u.x] = RUNE.on; redraw.push([u.x, u.y]); emit('sfx', 'chime'); }
     }
     if (runes.every((u) => u.lit > 0)) {
       st.done = true;
@@ -39,7 +39,7 @@ defineFloor('runes', {
       finish(last.x, last.y, 'Every rune blazes at once. The floor opens onto a ladder down!');
       return;
     }
-    if (redraw) { emit('world:changed', 'mine'); changed(); }
+    if (redraw.length) { retile('mine', redraw); changed(); }
   },
   ready: () => (state().runes?.length || 0) >= U.count,
   goal: () => { const runes = state().runes || [], lit = runes.filter((u) => u.lit > 0); return `${U.goal} (${lit.length} of ${runes.length} lit${lit.length ? `, the first fades in ${Math.ceil(Math.min(...lit.map((u) => u.lit)))} s` : ''})`; },

@@ -1,7 +1,7 @@
 // v380 (roadmap 121d; v376): a cursed chest. Quiet, the ladder in sight; opening the chest calls FLOORS.ambush.waves
 // waves of the floor's creatures round it, and when the last falls it is a chest of riches, with more besides.
 import { G } from '../../core/game.js';
-import { emit, changed, notify } from '../../core/events.js';
+import { emit, changed, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CURSED } from '../../data/floors.js';
 import { kindsFor, pickKind, MONSTER_COUNT, MONSTERS } from '../../data/monsters.js';
@@ -31,7 +31,7 @@ function turn() {
   const c = st.cursed;
   grid()[c.y][c.x] = 'f'; placeChest(c.x, c.y);
   giveLoot();
-  emit('sfx', 'levelup'); emit('world:changed', 'mine');
+  emit('sfx', 'levelup'); retile('mine', [[c.x, c.y]]);
   notify('The last of them falls, and the curse lifts. The chest is yours.');
   changed();
 }

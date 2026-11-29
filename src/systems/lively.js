@@ -134,6 +134,7 @@ addLayer(21, (c) => {
 const shores = {};
 // v320: worked out again when a map changes (a farm of another layout or size: water and sand move).
 on('world:changed', (ids) => { for (const id of ids ? [].concat(ids) : Object.keys(shores)) delete shores[id]; });
+on('tiles:changed', ({ map }) => { delete shores[map]; });   // v381
 function shoreOf(id) {
   if (shores[id]) return shores[id];
   const m = MAPS[id], g = m.grid, out = [];

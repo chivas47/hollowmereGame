@@ -146,14 +146,15 @@ const COVER_ART = {
   },
 };
 
-// The cover on every tile of a map, drawn into its background.
-export function drawCover(g, mapId, p, season) {
+// The cover on every tile of a map, drawn into its background (v381: only: the tiles to draw, [x, y], for a patch).
+export function drawCover(g, mapId, p, season, only = null) {
   if (!COVER[mapId]) return;
-  const grid = MAPS[mapId].grid;
-  for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) {
+  const grid = MAPS[mapId].grid, one = (x, y) => {
     const k = coverKind(mapId, x, y, season);
     if (k) COVER_ART[k](g, x * T, y * T, rng(x * 7919 + y * 104729 + MAPS[mapId].salt), season, p);
-  }
+  };
+  if (only) { for (const [x, y] of only) one(x, y); return; }
+  for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) one(x, y);
 }
 
 // ---- Props, solid, one tile each ----

@@ -4,7 +4,7 @@ import { G } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { drawDarkness } from '../render/mineArt.js';
 import { T, W, H, END } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -45,7 +45,7 @@ export const onLayout = (fn) => { HOOKS.layout.push(fn); };
 export const onWayDown = (fn) => { HOOKS.wayDown = fn; };
 export function openWay(x, y) {
   if (HOOKS.wayDown && zoneOf(MINE.zone).types) HOOKS.wayDown(x, y);   // v380: zones with floor types (data/zones.js)
-  else MAPS.mine.grid[y][x] = 'L';
+  else { MAPS.mine.grid[y][x] = 'L'; retile('mine', [[x, y]]); }   // v381: either way, the ladders' tiles are repainted
 }
 
 // v380 (roadmap 121d): every random number a floor uses comes from its own seed, by purpose, so changing one stage
@@ -152,7 +152,6 @@ on('monster:slain', ({ kind, map }) => {
   } else notify(`${MONSTERS[kind].name} falls again. A ladder leads down.`);
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
   emit('hollow:guardian', { band: band.id, first });
-  emit('world:changed', 'mine');
   changed();
 });
 
@@ -180,7 +179,6 @@ on('mine:cleared', () => {
   openWay(x, y);   // v376: the marked ladders (systems/floors.js)
   notify('Every creature is down. A ladder opens up!');
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
-  emit('world:changed', 'mine');
   changed();
 });
 
@@ -284,7 +282,7 @@ export function breakRock(tx, ty, quiet = false) {
     emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v67: the peak's nut floors
   }
   else { MAPS.mine.grid[ty][tx] = 'f'; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }
-  emit('world:changed', 'mine');
+  retile('mine', [[tx, ty]]);
   changed();
   return true;
 }
@@ -310,7 +308,7 @@ export function breakCrack(tx, ty) {
   delete MINE.cracks[key];
   MAPS.mine.grid[ty][tx] = 'f';
   emit('gather', { skill: 'mining', item: 'stone', xp: 3 });
-  emit('world:changed', 'mine');
+  retile('mine', [[tx, ty]]);
   changed();
   return true;
 }
@@ -332,7 +330,7 @@ export function lightBrazier(tx, ty) {
   if ((S.bag.coal || 0) < CRYPT.coal) { notify('The brazier is cold. A piece of coal would light it.'); return false; }
   S.bag.coal -= CRYPT.coal;
   MAPS.mine.grid[ty][tx] = CRYPT.lit;
-  emit('sfx', 'chime'); emit('world:changed', 'mine');
+  emit('sfx', 'chime'); retile('mine', [[tx, ty]]);
   notify('The coal catches. Light spills across the chamber.');
   changed();
   return true;

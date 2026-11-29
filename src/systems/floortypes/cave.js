@@ -3,7 +3,7 @@
 // `warn` steps ahead; caught, you lose `hurt` of your health and scramble ahead of it. The shortest way to the ladder
 // is kept clear of rocks and the second ladder stands in the safe end, so the race can always be won.
 import { G } from '../../core/game.js';
-import { emit, notify } from '../../core/events.js';
+import { emit, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CRACKING } from '../../data/floors.js';
 import { MINE } from '../mine.js';
@@ -35,16 +35,16 @@ function update(dt) {
   c.tick = 0.25;   // it comes in steps, four a second
   const front = c.t * C.speed, g = grid();
   if (front > c.end - C.safe) return;   // the ladder's end holds
-  let moved = false;
+  const moved = [];
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
     if (s < 0 || t === 'X' || t === C.fill || t === 'U' || t === 'L' || t === '$' || s >= c.end - C.safe) return;
-    if (s < front) { row[x] = C.fill; delete MINE.rocks[`${x},${y}`]; moved = true; }
-    else if (s < front + C.warn && t === 'f') { row[x] = CRACKING; moved = true; }
+    if (s < front) { row[x] = C.fill; delete MINE.rocks[`${x},${y}`]; moved.push([x, y]); }
+    else if (s < front + C.warn && t === 'f') { row[x] = CRACKING; moved.push([x, y]); }
   }));
-  if (!moved) return;
+  if (!moved.length) return;
   if (!c.started) { c.started = true; emit('sfx', 'boom'); notify(C.begin); }
-  emit('world:changed', 'mine');
+  retile('mine', moved);   // v381: only the tiles that fell or cracked are painted again
   const p = playerTile();
   if (g[p.ty]?.[p.tx] !== C.fill) return;
   hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20);   // caught: hurt, and scrambled ahead of it

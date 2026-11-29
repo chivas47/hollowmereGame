@@ -55,4 +55,5 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 - Floors are rebuilt every visit: nothing about a floor is saved except what the player keeps (`G.S.hollow`: guardians beaten, the camp's fire, the ward, the smelter, the anvil).
 - A type keeps its state in `state()` (floorKit), fresh each floor, never on `MINE` or in module variables.
 - Art goes in `src/render/`; systems call it.
+- A tile changed in place (a rock broken, a ladder opened, rubble falling) is announced with `retile('mine', [[x, y], ...])`, which repaints only those tiles; `world:changed` redraws the whole floor (8 ms, about 35 ms on a slow phone) and is for a floor built or reshaped.
 - `node --test 'tests/*.test.mjs'` and `node tools/balance.mjs` before a pull request (CLAUDE.md).

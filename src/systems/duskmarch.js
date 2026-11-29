@@ -6,7 +6,7 @@
 //   a few as you arrive and more every NIGHT.every game minutes up to NIGHT.max. Morning clears them all.
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addUpdater, addInteraction, addLayer } from '../core/registry.js';
 import { motion } from '../core/motion.js';
 import { drawMood } from '../render/dusk.js';
@@ -29,7 +29,7 @@ function apply() {
     // forage never sits under a clump that grew back
     if (S?.areaForage?.[id]) S.areaForage[id] = S.areaForage[id].filter((f) => g[f.y][f.x] !== WEED);
   }
-  emit('world:changed');
+  emit('world:changed', DUSK_MAPS);   // v381: only the woods (it threw away every map's picture)
 }
 export function regrow() { const S = G.S; if (!S) return; S.cutWeeds = {}; S.cutDay = S.day; apply(); }
 on('game:loaded', () => { const S = G.S; if (S.cutDay !== S.day || !S.cutWeeds || typeof S.cutWeeds !== 'object') regrow(); else apply(); });
@@ -55,11 +55,11 @@ export function cutWeed(id, x, y) {
 on('swing', ({ map, x, y, reach }) => {
   if (!SOWN[map]?.length) return;
   const g = MAPS[map].grid, r = reach + 6;
-  let n = 0;
+  const cut = [];
   for (let ty = Math.floor((y - r) / T); ty <= Math.floor((y + r) / T); ty++) for (let tx = Math.floor((x - r) / T); tx <= Math.floor((x + r) / T); tx++) {
-    if (g[ty]?.[tx] === WEED && Math.hypot(tx * T + 8 - x, ty * T + 8 - y) <= r && cutWeed(map, tx, ty)) n++;
+    if (g[ty]?.[tx] === WEED && Math.hypot(tx * T + 8 - x, ty * T + 8 - y) <= r && cutWeed(map, tx, ty)) cut.push([tx, ty]);
   }
-  if (n) { emit('sfx', 'rustle'); emit('world:changed'); changed(); }
+  if (cut.length) { emit('sfx', 'rustle'); retile(map, cut); changed(); }   // v381: repaints the cut clumps only
 });
 
 // Facing a clump without a weapon in hand: say how to get through. Sits with farm debris (62), above the sword (58),

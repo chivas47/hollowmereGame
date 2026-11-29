@@ -2,7 +2,7 @@
 // can go, the marked ladders, and rewards. Kept apart from the engine (systems/floors.js) and the registry
 // (systems/floorTypes.js), so a type module imports only this and the registry.
 import { G } from '../core/game.js';
-import { emit, changed, notify } from '../core/events.js';
+import { emit, changed, notify, retile } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
@@ -55,7 +55,7 @@ export function openExits(x, y, roll = Math.random, fits = null) {
   }
   MINE.exits = [...MINE.exits.filter((e) => grid()[e.y]?.[e.x] === 'L' && !spots.some(([a, b]) => a === e.x && b === e.y)),
     ...spots.map(([a, b], i) => ({ x: a, y: b, type: types[i] || null, special: types[i] ? undefined : special }))];
-  emit('world:changed', 'mine');
+  retile('mine', spots);
   return MINE.exits;
 }
 // Ladders at chosen tiles (a sealed seam's), one before a landmark or a lair.
@@ -70,7 +70,7 @@ export function rewardChest(x, y) {
   const spot = nearOpen(x, y, 1, 4);
   if (!spot) { giveLoot(); return; }
   placeChest(spot[0], spot[1]);
-  emit('world:changed', 'mine');
+  retile('mine', [[spot[0], spot[1]]]);
   notify('A chest stands nearby.');
 }
 // One roll of a treasure chest's loot (as systems/treasure.js openChest), straight into the bag.
