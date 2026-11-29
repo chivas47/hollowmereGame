@@ -36,11 +36,13 @@ import { MERE } from './mere.js';
 import { PROPS, PROP_TILES } from './scenery.js';
 import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid, mournfieldGrid } from './duskmarch.js';   // v303
 import { CATA_SOLID, CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
+import { NIGHT_LIGHTS } from './atmosphere.js';
 
 // v156 (roadmap 75g): a map's size in tiles, read from its grid, so a map can be larger than the screen (W x H).
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
-export const SOLID = new Set([...Object.values(PROP_TILES), ...DUSK_TILES, ...CATA_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
+export const LAMP_POST = 'Ɩ';
+export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, ...DUSK_TILES, ...CATA_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
 
 // v158: w and h for a map larger than the screen (roadmap 75i); the camera follows you across it.
 function emptyGrid(w = W, h = H) {
@@ -228,7 +230,6 @@ export const CLINIC_BED = { map: 'inside_clinic', x: 14, y: 12, dir: 'up' };   /
 export const TOWN_SIZE = { w: 40, h: 24 };
 function townGrid() {
   const { w, h } = TOWN_SIZE, m = emptyGrid(w, h);
-  for (const s of Object.values(SHOP_SPOTS)) fill(m, s.x, s.y, s.x + 2, s.y + 1, s.tile);   // v98: keepers work inside now
   fill(m, 2, 8, w - 2, 8, 'P');
   for (const s of Object.values(SHOP_SPOTS)) if (s.y < 8) m[7][s.x + 1] = 'P';
   fill(m, 10, 9, 10, h - 1, 'P'); m[h - 1][10] = 'E';
@@ -236,14 +237,16 @@ function townGrid() {
   put(m, [[3, 2], [7, 3], [24, 3], [7, 14], [2, 14], [30, 15], [36, 19]], 'T');
   put(m, [[11, 6], [13, 6]], 'ƀ');   // benches on the green where the Anvil stood (v356: side by side facing the lane, not one behind the other)
   fill(m, 13, 1, 15, 2, 'V'); fill(m, 14, 3, 14, 7, 'P');   // v49: Lio's cottage on the north edge
-  fill(m, 4, 1, 6, 2, 'V'); fill(m, 5, 3, 5, 7, 'P');        // v50: Pell's cottage
+  fill(m, 4, 1, 6, 2, 'V'); put(m, [[5, 3], [5, 4], [5, 7]], 'P'); fill(m, 6, 4, 6, 7, 'P');   // v50: Pell's cottage, path around Fenn's Provisions
   fill(m, 18, 1, 20, 2, 'V'); fill(m, 19, 3, 20, 3, 'P'); fill(m, 20, 4, 20, 7, 'P');   // v50: Juno's cottage
   fill(m, 9, 1, 11, 2, '-'); fill(m, 8, 3, 10, 3, 'P'); fill(m, 8, 4, 8, 7, 'P');      // v53: the town hall
   m[7][35] = '0';   // v64: the coach stop at the east end of the lane (v159: the new east end; v275: one tile west, so its two
   // tiles (35 and 36) sit on the grass between the lane's two paths and neither path is blocked)
   m[MACHINE.at.y][MACHINE.at.x] = '¤';   // v69: the prize machine by the town hall
+  m[MACHINE.at.y + 1][MACHINE.at.x] = 'P';   // keep the machine's approach clear
   m[4][w - 1] = 'E'; m[4][w - 2] = 'Ŧ'; fill(m, w - 3, 4, w - 3, 7, 'P');   // v106: the ridge path east to the mountain, behind a fallen trunk
   fill(m, 14, 14, 16, 15, 'V'); fill(m, 11, 16, 15, 16, 'P');   // v166 (roadmap 75j): Aurel, Bryn and Pip's cottage
+  for (const s of Object.values(SHOP_SPOTS)) fill(m, s.x, s.y, s.x + 2, s.y + 1, s.tile);   // shop footprints stay solid over paths
   return m;
 }
 
@@ -550,6 +553,9 @@ for (const [id, list] of Object.entries(DUSK_WAYS_IN)) {
   Object.assign(MAPS[id].exits, duskExits(id, list));
   for (const e of list) { const [x, y] = e.at; MAPS[id].grid[y][x] = 'E'; if (MAPS[id].grid[y][x + 1] === 'g') MAPS[id].grid[y][x + 1] = 'P'; }
 }
+
+// Lamp locations drive their lighting, drawing and collision on every configured map.
+for (const [id, lamps] of Object.entries(NIGHT_LIGHTS.lamps)) for (const [x, y] of lamps) MAPS[id].grid[y][x] = LAMP_POST;
 
 // v195: scenery props (data/scenery.js), each on open ground of its map.
 for (const [id, list] of Object.entries(PROPS)) for (const [kind, x, y] of list) {

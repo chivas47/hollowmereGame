@@ -13,10 +13,10 @@ import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
 import { PICKUP, TRAILS } from '../data/animation.js';
 import { WEAPON_TIERS } from '../data/guild.js';
+import { HAND_ANCHORS, HOLDING_POSES } from '../data/holding.js';
 
 const RAD = Math.PI / 180;
 const FACE = { right: 0, down: 90, left: 0, up: -90 };   // left is drawn mirrored
-const HAND = { right: [4, -6], left: [-4, -6], down: [4, -5], up: [-4, -7] };   // from the feet
 
 // Extra weapon shapes beside the hotbar sword. Handle at the bottom left, head at the top right, like the icons.
 export const EXTRA = {
@@ -44,37 +44,48 @@ export function swingAngle(a, p) {
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
 function handFrame(c, px, py, dir) {
-  const [hx, hy] = HAND[dir];
+  const [hx, hy] = HAND_ANCHORS[dir];
   c.translate(Math.round(px) + hx, Math.round(py) + hy);
   if (dir === 'left') c.scale(-1, 1);
   c.rotate(FACE[dir] * RAD);
 }
 // World position of a point at distance d along relative angle ang from the hand.
 export function handPoint(px, py, dir, ang, d) {
-  const [hx, hy] = HAND[dir], t = (FACE[dir] + ang) * RAD;
+  const [hx, hy] = HAND_ANCHORS[dir], t = (FACE[dir] + ang) * RAD;
   return { x: px + hx + Math.cos(t) * d * (dir === 'left' ? -1 : 1), y: py + hy + Math.sin(t) * d };
 }
 
 // The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail}.
-export function drawHeld(c, a, px, py) {
-  const p = Math.min(1, a.t / a.dur), ang = swingAngle(a, p);
+export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true } = {}) {
+  const p = Math.min(1, a.t / a.dur);
+  const offset = holdingOffset(a), ang = swingAngle(a, p) + offset;
   c.save();
   handFrame(c, px, py, a.dir);
   if (a.thrust) c.translate(Math.sin(p * Math.PI) * a.thrust, 0);
-  if (a.trail && p > a.strike) drawTrail(c, a, p, ang);   // the slash arc behind a weapon
-  if (a.thrust && a.weapon === 'dagger' && p > 0.15 && p < 0.8) drawThrust(c, a, p);
-  if (UPRIGHT.has(a.kind)) { c.rotate(ang * RAD); c.drawImage(sprite(a.kind), -3, -10); c.restore(); return; }   // held level and tilted
+  if (drawEffects && a.trail && p > a.strike) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
+  if (drawEffects && a.thrust && a.weapon === 'dagger' && p > 0.15 && p < 0.8) drawThrust(c, a, p);
+  if (UPRIGHT.has(a.kind)) {
+    c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind), -3, -10); drawGrip?.();
+    c.restore(); return;
+  }   // held level and tilted
   c.rotate((ang + 45) * RAD);
-  c.drawImage(sprite(a.weapon || a.kind, a.key), -4, -12);
+  if (drawItem) c.drawImage(sprite(a.weapon || a.kind, a.key), -4, -12);
+  drawGrip?.();
   c.restore();
 }
 const UPRIGHT = new Set(['can', 'pan']);
+export function heldAngle(a, p) {
+  return swingAngle(a, p) + holdingOffset(a);
+}
+function holdingOffset(a) {
+  return UPRIGHT.has(a.kind) ? 0 : HOLDING_POSES[a.pose || 'oneHanded']?.swingOffset?.[a.dir] || 0;
+}
 
 // v280 (roadmap 93a): trails by weapon kind (data/animation.js TRAILS). The tool used as a sickle (no weapon) keeps
 // the sword's. A finisher's trail is gold; layers go from a soft wide glow in to a bright core, fading as it ends.
-function drawTrail(c, a, p, ang) {
-  const tr = TRAILS[a.weapon] || TRAILS.sword, dn = Math.sign(a.to - a.from) || 1;
-  const tail = dn > 0 ? Math.max(a.from, ang - tr.tail) : Math.min(a.from, ang + tr.tail);
+function drawTrail(c, a, p, ang, offset = 0) {
+  const tr = TRAILS[a.weapon] || TRAILS.sword, from = a.from + offset, to = a.to + offset, dn = Math.sign(to - from) || 1;
+  const tail = dn > 0 ? Math.max(from, ang - tr.tail) : Math.min(from, ang + tr.tail);
   if (Math.abs(ang - tail) <= 4) return;
   const fade = 1 - p, rad = a.reach || 12, lo = Math.min(tail, ang) * RAD, hi = Math.max(tail, ang) * RAD, fin = a.fin || a.spin;
   c.save(); c.lineCap = 'round';
@@ -116,9 +127,9 @@ export function drawTinted(c, x, y, col, a, fn) {
 }
 
 // The rod held out while a line is in the water; returns the tip for the line.
-export function drawRod(c, px, py, dir, bend) {
+export function drawRod(c, px, py, dir, bend, drawGrip, drawPole = true) {
   const ang = -35 + bend;
-  c.save(); handFrame(c, px, py, dir); c.rotate((ang + 45) * RAD); c.drawImage(sprite('rod'), -4, -12); c.restore();
+  c.save(); handFrame(c, px, py, dir); c.rotate((ang + 45) * RAD); if (drawPole) c.drawImage(sprite('rodPole'), -4, -12); drawGrip?.(); c.restore();
   return handPoint(px, py, dir, ang, 13);
 }
 

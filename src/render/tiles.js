@@ -1,9 +1,11 @@
 // Static world art: tiles and buildings. Drawn once per map and season into a cached canvas.
 import { T } from '../core/constants.js';
+import { G } from '../core/game.js';
+import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
-import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET } from '../data/sprites.js';
+import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { BUILDINGS } from '../data/buildings.js';
@@ -151,10 +153,8 @@ const TREE_CROWNS = [
     if (v) g.push([x, y, v]);
   }
   const on = new Set(g.map(([x, y]) => x + ',' + y)), edge = [];
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
-    if (on.has(x + ',' + y)) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => on.has((x + i) + ',' + (y + j)))) edge.push([x, y]);
-  }
+  for (const [x, y] of g)
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !on.has((x + i) + ',' + (y + j)))) edge.push([x, y]);
   return { g, edge };
 });
 // v297: a tree is one of three crowns, flipped or not, in the palette's colours: six pictures a palette, each drawn
@@ -178,8 +178,8 @@ function paintTree(g, X, Y, crown, flip, p) {
   r(g, X + 2, Y + 13, 12, 2, 'rgba(0,0,0,.18)'); r(g, X + 4, Y + 14, 8, 1, 'rgba(0,0,0,.12)');
   r(g, X + 6, Y + 9, 4, 6, '#3f2a18'); r(g, X + 7, Y + 9, 2, 6, '#6b4a2b'); r(g, X + 7, Y + 9, 1, 6, '#8a6440');
   r(g, X + 5, Y + 14, 6, 1, '#3f2a18'); r(g, X + 6, Y + 14, 4, 1, '#6b4a2b'); r(g, X + 8, Y + 12, 1, 1, '#4e3420');
-  for (const [cx, cy] of crown.edge) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, line);
   for (const [cx, cy, v] of crown.g) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, col[v]);
+  for (const [cx, cy] of crown.edge) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, line);
   r(g, X + 3, Y + 11, 10, 1, 'rgba(0,0,0,.18)');
   if (p.snow) for (const [cx, cy, v] of crown.g) if (v === 'L' && cy < 8) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, cy < 3 || (cx + cy) % 3 ? SNOW : '#d6e2ea');
 }
@@ -1038,29 +1038,75 @@ function gardenBed(g, x, y) {
 }
 function bench(g, x, y) {
   const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 6, 14, 3, '#8a5a32'); r(g, X + 1, Y + 6, 14, 1, '#b0804a'); r(g, X + 1, Y + 3, 14, 2, '#6e4626');
-  r(g, X + 2, Y + 9, 2, 5, '#4a3020'); r(g, X + 12, Y + 9, 2, 5, '#4a3020');
+  r(g, X + 1, Y + 14, 14, 1, 'rgba(0,0,0,.2)');
+  r(g, X + 2, Y + 4, 2, 10, '#4a3020'); r(g, X + 12, Y + 4, 2, 10, '#4a3020');
+  r(g, X + 3, Y + 5, 1, 8, '#b0804a'); r(g, X + 12, Y + 5, 1, 8, '#b0804a');
+  r(g, X + 1, Y + 2, 14, 4, '#4a3020');
+  r(g, X + 2, Y + 3, 12, 2, '#a66f3b'); r(g, X + 2, Y + 3, 12, 1, '#d0a05e');
+  r(g, X + 3, Y + 4, 10, 1, '#bd8247'); r(g, X + 7, Y + 4, 1, 1, '#8a5a32');
+  r(g, X + 1, Y + 7, 14, 3, '#4a3020');
+  r(g, X + 2, Y + 7, 12, 1, '#d0a05e'); r(g, X + 2, Y + 8, 12, 1, '#a66f3b');
+  r(g, X + 4, Y + 8, 2, 1, '#bd8247'); r(g, X + 10, Y + 8, 2, 1, '#8a5a32');
+  r(g, X + 2, Y + 10, 2, 4, '#6e4626'); r(g, X + 12, Y + 10, 2, 4, '#6e4626');
 }
-// v356: a bench seen side on, for benches that face each other across the village square. right: it faces right,
-// its back on the left.
+// Side-on bench for the paired village-square seats. Draw one profile and mirror it so both directions share the
+// same joinery and proportions.
 function sideBench(g, x, y, right) {
-  const X = x * T, Y = y * T, back = right ? X + 1 : X + 13;
+  const X = x * T, Y = y * T;
+  g.save();
+  if (!right) { g.translate(2 * X + T, 0); g.scale(-1, 1); }
   r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.2)');
-  r(g, X + 3, Y + 8, 10, 3, '#8a5a32'); r(g, X + 3, Y + 8, 10, 1, '#b0804a');
-  r(g, back, Y + 2, 2, 12, '#6e4626'); r(g, back + (right ? 1 : 0), Y + 2, 1, 12, '#8a5a32');
-  r(g, X + 4, Y + 11, 2, 3, '#4a3020'); r(g, X + 10, Y + 11, 2, 3, '#4a3020');
+  r(g, X + 3, Y + 9, 2, 5, '#4a3020'); r(g, X + 4, Y + 10, 1, 4, '#8a5a32');
+  r(g, X + 12, Y + 9, 2, 5, '#4a3020'); r(g, X + 12, Y + 10, 1, 4, '#8a5a32');
+  r(g, X + 5, Y + 12, 7, 1, '#4a3020'); r(g, X + 5, Y + 12, 7, 1, '#6e4626');
+  r(g, X + 2, Y + 1, 4, 9, '#4a3020'); r(g, X + 3, Y + 2, 2, 7, '#a66f3b');
+  r(g, X + 3, Y + 2, 2, 1, '#d0a05e'); r(g, X + 3, Y + 5, 2, 1, '#6e4626');
+  r(g, X + 3, Y + 7, 12, 4, '#4a3020');
+  r(g, X + 4, Y + 7, 10, 1, '#d0a05e'); r(g, X + 4, Y + 8, 10, 1, '#a66f3b');
+  r(g, X + 4, Y + 9, 10, 1, '#8a5a32'); r(g, X + 7, Y + 7, 1, 1, '#e0b875');
+  g.restore();
 }
 // v166: Tamsin's pens: fence rails round the box, grazed grass (data/maps.js RANCH_PEN); v276: her animals are
 // entities now (systems/pen.js, render/wildlife.js).
 function pen(g, x, y, p) {
   const X = x * T, Y = y * T, [x0, y0, x1, y1] = RANCH_PEN.box, rail = '#8a5a32', post = '#5c371e';
   r(g, X, Y, T, T, p?.snow ? '#e6e2d6' : '#7a9a52');
+  let piece = '';
+  if (y === y0) piece = x === x0 ? 'top-left' : x === x1 ? 'top-right' : x % 2 ? 'top-a' : 'top-b';
+  else if (y === y1) piece = x === x0 ? 'bottom-left' : x === x1 ? 'bottom-right' : x % 2 ? 'bottom-a' : 'bottom-b';
+  else if (x === x0) piece = 'left';
+  else if (x === x1) piece = 'right';
+  const F = RANCH_FENCE_SHEET, frame = F.order.indexOf(piece);
+  if (frame >= 0 && ready(F.sheet)) {
+    g.drawImage(sheet(F.sheet).img, frame * F.size, 0, F.size, F.size, X, Y, F.size, F.size);
+    return;
+  }
   if (y === y0) { r(g, X, Y + 2, T, 1, rail); r(g, X, Y + 5, T, 1, rail); }
   if (y === y1) { r(g, X, Y + 11, T, 1, rail); r(g, X, Y + 14, T, 1, rail); }
   if (x === x0) { r(g, X + 1, Y, 1, T, rail); r(g, X + 1, Y, 2, 4, post); }
   if (x === x1) { r(g, X + 14, Y, 1, T, rail); r(g, X + 13, Y, 2, 4, post); }
   // v276: the animals are no longer painted into the ground; they live and move (systems/pen.js).
 }
+function penFront(g, x, y) {
+  const [x0, , x1, y1] = RANCH_PEN.box;
+  if (y !== y1) return;
+  const X = x * T, Y = y * T;
+  const piece = x === x0 ? 'bottom-left' : x === x1 ? 'bottom-right' : x % 2 ? 'bottom-a' : 'bottom-b';
+  const F = RANCH_FENCE_SHEET, frame = F.order.indexOf(piece);
+  if (frame >= 0 && ready(F.sheet)) {
+    g.drawImage(sheet(F.sheet).img, frame * F.size, 0, F.size, F.size, X, Y, F.size, F.size);
+    return;
+  }
+  r(g, X, Y + 11, T, 1, '#8a5a32'); r(g, X, Y + 14, T, 1, '#8a5a32');
+}
+addEntities(() => {
+  if (G.S.map !== 'village') return [];
+  const [x0, , x1, y1] = RANCH_PEN.box;
+  return [{
+    y: y1 * T + 14,
+    draw: (g) => { for (let x = x0; x <= x1; x++) penFront(g, x, y1); },
+  }];
+});
 // v165: a market stall on the town green: a striped awning over a plank counter.
 function stall(g, x, y) {
   const X = x * T, Y = y * T;

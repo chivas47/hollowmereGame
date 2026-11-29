@@ -1,6 +1,6 @@
 # Sprite sheets
 
-PNG pixel art loaded by `src/render/sheets.js`, laid out as described in `src/data/sprites.js`. Every sheet has a code-drawn fallback, so the game still draws if a sheet is missing.
+PNG pixel art loaded by `src/render/sheets.js`, laid out as described in `src/data/sprites.js`. These files are definitive: code-drawn art is only a fallback when a sheet is missing or invalid.
 
 Rules (PROJECT_INSTRUCTIONS rule 3): original art or a permissive licence (CC0, CC-BY), credited below. Never Stardew Valley sprites or edits of them, not even as placeholders.
 
@@ -8,7 +8,7 @@ Rules (PROJECT_INSTRUCTIONS rule 3): original art or a permissive licence (CC0, 
 
 Built by `tools/sprites/person.py`, which also writes the layout to `src/data/personSheet.js`. Frames are 16 x 20, the person's feet at the bottom centre (x 8, y 20); the top 4 rows are room for hats.
 
-- **Columns (16):** down, up, left, right, each as stand, step a, pass, step b (left is right mirrored). A walk plays a, pass, b, pass (`PERSON.walk`). On every walking frame the head and body sit a pixel lower (`PERSON.bobs`), so the head stays level through a stride; the pass frame has the legs together. Parts drawn with three steps reuse their standing art for the pass frame.
+- **Columns (20):** down, up, left, right, each as stand, step a, pass, step b (left is right mirrored), then one seated frame per direction (`PERSON.seated`). A walk plays a, pass, b, pass (`PERSON.walk`). On every walking frame the head and body sit a pixel lower (`PERSON.bobs`), so the head stays level through a stride; the pass frame has the legs together. Parts drawn with three steps reuse their standing art for the pass frame.
 - **Rows:** one 20 px band per part and colour layer, named `<part>|<layer>` in the order of `PERSON.layers`. Parts: `body` (head, hands, shirt, trousers, shoes), `body:child` (v223: the same head two rows lower on a short body; the head's parts are drawn lower over it, `PERSON.bodies`), `outfit:<k>`, `gear:<k>` (v224: carried over the body, not on a child), `hair:<k>` (and `hair:<k>@hat`, trimmed to sit under a hat), `beard:<k>`, `extra:<k>`, `hat:<k>`. Layers: skin, shoes, pants, shirt, acc, scarf, bag, hair, beard (tinted to the hair), hat, band, ink.
 - **Tinted bands** are greyscale: white becomes the palette colour, greys its shades (multiply): 255 the colour, 205 its shade, 160 its deep shade, 105 the outline. **ink** is drawn as is: eyes, cheeks, shines, buttons, the shadow.
 - `src/data/people.js` decides which bands a look draws (`personLayers`). To add a style, draw it in person.py's tables, run it, and label it in people.js; `tools/sprites/people_lineup.mjs` draws every neighbour to check.
@@ -35,7 +35,7 @@ Built by `tools/sprites/person.py`, which also writes the layout to `src/data/pe
 
 ## birds.png
 
-128 x 320 (v276; v277 five shapes). Frames are 16 x 16, facing right (mirrored in code), the bird's feet at (8, 15). Built by `tools/sprites/wildlife.py`.
+128 x 320 (v276; v277 five shapes). Frames are 16 x 16, facing right (mirrored in code), the bird's feet at (8, 15). The fallback generator is `tools/sprites/wildlife.py`; it preserves this PNG unless `--rebuild-birds` is passed.
 
 - **Columns (8):** stand, look up, peck (head down), hop (crouched), take off, wings up, wings level, wings down.
 - **Rows (v277):** a block of four bands per shape (`BIRDS_SHEET.shapes`: song, crow, gull, parrot, quail): body, wing and accent, tinted to the species' colours (`BIRD_SPECIES` in `src/data/atmosphere.js`); ink (beak, eye, legs, outline) drawn as is.
@@ -95,7 +95,7 @@ Built by `tools/sprites/person.py`, which also writes the layout to `src/data/pe
 
 ## furniture.png
 
-752 x 96. Furniture by shape. Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then (v209) the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
+784 x 96. Furniture by shape. Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`, `rocker.side`, `rocker.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
 
 - **Rows (3 bands):** main (tinted to the piece's first colour), second (its second colour), ink (fixed colours and see-through white shine; drawn as is).
 
@@ -177,6 +177,12 @@ The placeholder sheets are built by the scripts in `tools/sprites/`.
 - **Rows (2 bands):** main (greyscale, tinted to the fence's colour: wood, stone, hardwood), ink (see-through white light, drawn as is).
 - Rails and posts reach the frame's edges without an outline there, so they join the next fence.
 
+## ranch-fence.png
+
+160 x 16. Ten full-colour, transparent 16 x 16 tiles for the village ranch pen's top, sides and bottom. The two middle
+rail tiles vary their wood grain to avoid a repeated pair; corner pieces join the horizontal rails to the side posts.
+Frame order is `RANCH_FENCE_SHEET.order` in `src/data/sprites.js`. Built by `tools/sprites/ranch_fence.py`; original art.
+
 ## fixtures.png
 
 96 x 16. 16 x 16 over the tile, colours drawn in, one row in the order of `FIXTURES_SHEET.order`: the gate across (closed, open), the gate along (closed, open), the wood path, the stone path. The paths repeat edge to edge.
@@ -218,6 +224,7 @@ Lit bombs use the bomb frames of placed.png.
 | File | Author | Licence |
 | --- | --- | --- |
 | person.png | Hollowmere Farm (original, v77; rebuilt part by part v222) | same as the game |
+| ranch-fence.png | Hollowmere Farm (original) | same as the game |
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
 | birds.png, penstock.png | Hollowmere Farm (original, v276) | same as the game |

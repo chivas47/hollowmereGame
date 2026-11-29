@@ -4,8 +4,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
+import { T } from '../src/core/constants.js';
+import { collectEntities } from '../src/core/registry.js';
 import { emit } from '../src/core/events.js';
 import { BIRDS_SHEET, PENSTOCK } from '../src/data/sprites.js';
+import { MAPS } from '../src/data/maps.js';
+import { drawLakeDuck } from '../src/render/wildlife.js';
+import '../src/render/tiles.js';
+import { WILDLIFE } from '../src/data/atmosphere.js';
 import { RANCH_PEN } from '../src/data/ranch.js';
 import { penHerd, penBounds, stepPen, penFrame } from '../src/systems/pen.js';
 import { birdFrame } from '../src/systems/atmosphere.js';
@@ -17,6 +23,31 @@ const size = (name) => { const b = readFileSync(new URL(`../assets/sprites/${nam
 test('the sheets have the frames and bands the code draws', () => {
   assert.deepEqual(size('birds'), [BIRDS_SHEET.size * 8, BIRDS_SHEET.size * BIRDS_SHEET.layers.length]);
   assert.deepEqual(size('penstock'), [PENSTOCK.size * 8, PENSTOCK.size * PENSTOCK.rows.length]);
+});
+
+test('lake ducks have distinct mallard drake, hen and young palettes', () => {
+  const draws = (female, young, left = false) => {
+    const seen = [], c = { fillStyle: '', fillRect(x, y, w, h) { seen.push([this.fillStyle, x, y, w, h]); } };
+    drawLakeDuck(c, 20, 20, left, young, female);
+    return seen;
+  };
+  const colors = (draws) => new Set(draws.map(([color]) => color));
+  const drakeDraws = draws(false, false), henDraws = draws(true, false), ducklingDraws = draws(false, true);
+  const drake = colors(drakeDraws), hen = colors(henDraws), duckling = colors(ducklingDraws);
+  assert.ok(drake.has('#24764b') && drake.has('#884b32') && drake.has('#286b9b'));
+  assert.ok(hen.has('#725138') && hen.has('#39739a'));
+  assert.ok(duckling.has('#b58b55'));
+  for (const duck of [drakeDraws, henDraws, ducklingDraws]) {
+    assert.ok(duck.some(([color]) => color === 'rgba(50,101,119,.62)') && duck.some(([color]) => color === 'rgba(112,160,169,.48)'), 'the waterline shades across the lower hull');
+    assert.ok(duck.some(([color]) => color === 'rgba(24,66,79,.20)'), 'a soft submerged shadow anchors the duck in the lake');
+  }
+  for (const duck of [drakeDraws, henDraws, ducklingDraws]) assert.ok(duck.some(([color]) => color === '#493b2d'), 'the eye sits back from the bill');
+  assert.ok(henDraws.some(([color, x, y]) => color === '#51402f' && x === 23 && y === 18), 'the dark feather pixel touches the hen body');
+  assert.equal(WILDLIFE.ducks.speed, 1);
+  assert.ok(!drakeDraws.some(([color, , , w, h]) => color === '#f4ead2' && w > 1 && h > 1), 'the drake has no blocky white neck patch');
+  assert.ok(!drakeDraws.some(([color, , , w]) => color.startsWith('rgba(255,255,255') && w > 2), 'the wake is broken into short ripples');
+  const mirrored = draws(false, false, true).map(([color, x, y, w, h]) => [color, 40 - x - w, y, w, h]);
+  assert.deepEqual(mirrored, drakeDraws);
 });
 
 test('the pen animals stay inside the rails for a long afternoon, and graze, walk and call', () => {
@@ -35,6 +66,15 @@ test('the pen animals stay inside the rails for a long afternoon, and graze, wal
   for (const s of ['graze', 'walk', 'stand', 'call']) assert.ok(seen.has(s), `they ${s}`);
   for (const f of frames) assert.ok(f >= 0 && f < 8);
   assert.ok(frames.has(1) && frames.has(4) && frames.has(5) && frames.has(6), 'walk beats and grazing both show');
+});
+
+test('the pen front fence sorts in front of animals inside and behind people outside', () => {
+  freshFarm();
+  G.S.map = 'village';
+  const y = (RANCH_PEN.box[3] * T) + 14;
+  assert.ok(collectEntities().some((entity) => entity.y === y), 'the fence front has a y-sort position at its ground line');
+  G.S.map = 'farm';
+  assert.ok(!collectEntities().some((entity) => entity.y === y), 'the village fence is not drawn on other maps');
 });
 
 test('a bird pecks, looks and hops on the ground, and flaps through its wing frames when it flies off', () => {
@@ -99,6 +139,33 @@ test('birds land on bare ground or low cover, never in a fern or tall grass', as
     }
   }
   assert.ok(seen > 30, `${seen} birds checked`);
+});
+test('a ground bird turns back instead of hopping onto lake water', async () => {
+  const { faunaNow } = await import('../src/systems/atmosphere.js');
+  const { runUpdaters } = await import('../src/core/registry.js');
+  freshFarm();
+  Object.assign(G.S, { map: 'mere', day: 31, weather: 'sun', time: 600, x: -999, y: -999 });
+  runUpdaters(0.01);
+  const grid = MAPS.mere.grid;
+  let shore;
+  for (let y = 0; y < grid.length && !shore; y++) for (let x = 0; x < grid[y].length && !shore; x++) {
+    if (!['g', 'z'].includes(grid[y][x])) continue;
+    const water = [[1, 0], [-1, 0]].find(([dx, dy]) => grid[y + dy]?.[x + dx] === 'O');
+    if (water) shore = { x, y, water };
+  }
+  assert.ok(shore, 'mere has dry shoreline ground beside lake water');
+  const bird = faunaNow().birds[0];
+  assert.ok(bird, 'a bird spawned');
+  bird.x = shore.x * 16 + 8;
+  bird.y = shore.y * 16 + 10;
+  bird.mode = 'hop';
+  bird.t = 10;
+  bird.left = shore.water[0] < 0;
+  for (let i = 0; i < 30; i++) {
+    runUpdaters(0.1);
+    const tile = grid[Math.floor((bird.y - 10) / 16)]?.[Math.floor(bird.x / 16)];
+    assert.notEqual(tile, 'O', 'bird stays on dry ground');
+  }
 });
 
 // Roadmap 92d (Nuno: "birds just completely vanish in thin air when it gets dark"): wildlife comes and goes

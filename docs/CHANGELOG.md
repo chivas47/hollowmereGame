@@ -2,6 +2,22 @@
 
 Newest first. Version numbers match published versions of the playable page.
 
+## Unreleased
+- Farmers and neighbours now grip carried props and tools at a shared, directional hand point. Swinging grips rotate with the tool, actions no longer show the walk-cycle arms, and back-facing tools draw behind the body with the grip and effects in front while following the facing instead of swinging sideways.
+- Wildlife seeding now uses the current map's salt, preventing the world from failing to initialize.
+- The cast now draws its fishing line and bobber only once instead of duplicating them on the pole.
+- Flowers no longer block access to the prize machine in town.
+- Skipping the first-day guide now also hides the first-week pointer that could remain over the field.
+- Fenn's Provisions now blocks the whole building footprint, and Pell's path skirts around it instead of crossing the shop.
+- Lake ducks now sit lower in the water and paddle more slowly.
+- Lake mallards now have cleaner silhouettes and broken wakes, with drakes, hens and ducklings distinct from the farm's duck.
+- Tamsin's ranch pen now uses detailed, original pixel-art fence tiles instead of thin code-drawn rails.
+- The ranch's front fence now sorts with characters, so it hides animals inside the pen without drawing over people outside it.
+- Sitting now uses a dedicated bent-leg pose for each facing, including a matching code-art fallback, instead of slicing and shifting the standing sprite.
+- Bird PNG art is definitive: the wildlife generator now preserves an existing `birds.png` unless `--rebuild-birds` is explicitly passed. Invalid-sized bird sheets fall back to code art.
+- Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
+- The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
+
 ## v374: Floor modifiers and music by band
 - **Music for every band:** each of the Hollow's seven bands now has its own track, changing exactly where the band does. The Rootways keep "The Hollow", the Frost Halls take the cold "Lantern Dark", the Magma Rifts the heavy "Gold Seam", and four are new: "Still Water" (the Flooded Galleries), "Ossuary" (the Bone Crypts), "Glass Choir" (the Crystal Hollows) and "Below the Maps" (the Deep). Each has a composing brief for a musician to replace it. Before, the music only changed at floors 40 and 80.
 - **Rare floors, beside busy and treasure floors:** about one floor in twenty from floor 21 is **dark** (your light reaches only a few steps; the crypts' braziers are only in the crypts), and about one in sixteen has a **rich seam**: half its rocks are one ore, copper above floor 41, iron to 80, gold below. Never on a landmark or a guardian's floor; the arrival message says when.

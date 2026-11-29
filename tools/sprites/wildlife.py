@@ -1,5 +1,7 @@
-# Builds assets/sprites/birds.png and assets/sprites/penstock.png (v276, roadmap 92a):
+# Can build a fallback assets/sprites/birds.png (v276, roadmap 92a):
 #   python3 tools/sprites/wildlife.py assets/sprites [preview.png]
+# Existing birds.png art is preserved unless --rebuild-birds is passed. The hand-tuned penstock.png is likewise
+# preserved unless --rebuild-penstock is passed.
 #
 # birds.png: 16x16 frames, 8 columns, facing right (code mirrors them), feet at (8, 15). v277 (92b): a block of four
 # bands per shape (song, crow, gull, parrot, quail; BIRDS_SHEET.shapes): body, wing and accent (tinted to the
@@ -12,11 +14,12 @@
 # Drawn as letters like tools/sprites/monsters.py: B b c the body lit, mid, deep; V v the wing; W a shine; anything
 # else an ink colour. Outlines are worked out (the body's and wing's in the ink band, darker than the colour they edge).
 import sys
+from pathlib import Path
 from PIL import Image
 
 INK = {'K': '#2b211a', 'O': '#e0a030', 'o': '#b07020', 'L': '#a06a3a', 'E': '#f4ead2', 'P': '#e2a0a0', 'p': '#c07878',
        'G': '#6aa444', 'g': '#4f8a34', 'H': '#d9c9a0', 'R': '#c8505a', 'F': '#3b3430', 'f': '#5a4e46',
-       'S': '#3a3028', 's': '#5a4a3e', 'D': '#4a4a52', 'e': '#9a9aa2'}
+         'S': '#3a3028', 's': '#5a4a3e', 'D': '#4a4a52', 'e': '#514d54'}
 BIRD_TONE = {'B': ('body', 255), 'b': ('body', 200), 'c': ('body', 150), 'V': ('wing', 255), 'v': ('wing', 185), 'W': ('body', 255),
              'A': ('accent', 255), 'a': ('accent', 190)}
 BIRD_BANDS = ['body', 'wing', 'accent', 'ink']
@@ -59,10 +62,10 @@ BIRDS = {
     ['....BBBBBB...', 'VVbBAABBBeDD.', '..vvvbbbbb...', '..VVvv.......', '..VVV........', '.............'],
   ],
   'gull': [   # white with long grey wings and a yellow beak (the accent); pink legs
-    ['........BBB..', '.......BBBBAA', '.......BKBB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......P.P...'],
-    ['........BBBA.', '.......BBBBA.', '.......BKBB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......P.P...'],
+    ['........BBB..', '.......BBBBAA', '.......BBKB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......P.P...'],
+    ['........BBBA.', '.......BBBBA.', '.......BBKB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......P.P...'],
     ['.VVV.........', 'VVvvvBBBBb...', '.vvvvBBBBBBB.', '.....bbbBBKBB', '......P.P.BAA'],
-    ['........BBB..', '.......BBBBAA', '.......BKBB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......PP....', '.............'],
+    ['........BBB..', '.......BBBBAA', '.......BBKB..', '...VVVVBBBb..', '.VVVvvvBBBBb.', 'VVvvvvvbbbbc.', '.......bbb...', '.......PP....', '.............'],
     ['.VV..........', 'VVvV.........', '.vvvvBBBB....', '...BBBBBKAA..', '...bbbbbb....', '....P.P......'],
     ['VV...........', 'VVV..........', '.VvV.........', '..vvvBBBBB...', '...bBBBBBKAA.', '....bbbbb....'],
     ['VVVVVVvvBBBBB...', '.VVVVvvvBBBBKAA.', '.....bbbbbb.....', '................'],
@@ -148,7 +151,7 @@ def animal(body, heads, LEGS, f):
 def outline_cells(cells):
     """The outline: every empty neighbour of a drawn cell, keyed to the colour it edges."""
     edge = {}
-    for (i, j) in cells:
+    for i, j in cells:
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
             if q not in cells and q not in edge: edge[q] = (i, j)
     return edge
@@ -167,7 +170,7 @@ def bird_sheet():
             x0 = max(0, (S - len(rows[0])) // 2 - 1)
             cells = {(x0 + i, y0 + j): ch for j, r in enumerate(rows) for i, ch in enumerate(r) if ch != '.'}
             ink = (base + BIRD_BANDS.index('ink')) * S
-            for (x, y), (i, j) in outline_cells(cells).items():
+            for (x, y), _ in outline_cells(cells).items():
                 if 0 <= x < S and 0 <= y < S: img.putpixel((f * S + x, ink + y), (40, 30, 26, 255))
             for (x, y), ch in cells.items():
                 if not (0 <= x < S and 0 <= y < S): continue
@@ -189,12 +192,21 @@ def pen_sheet():
                 if 0 <= x < S and 0 <= y < S: img.putpixel((f * S + x, row * S + y), darker(col(cells[src])) + (255,))
             for (x, y), ch in cells.items():
                 if 0 <= x < S and 0 <= y < S: img.putpixel((f * S + x, row * S + y), col(ch) + (255,))
+            for (x, y), ch in cells.items():
+                if not (0 <= x < S and 0 <= y < S) or (x, y + 1) in cells:
+                    continue
+                img.putpixel((f * S + x, row * S + y), darker(col(ch)) + (255,))
     return img
 
-def build(out_dir, preview=None):
-    birds, pen = bird_sheet(), pen_sheet()
-    birds.save(f'{out_dir}/birds.png', optimize=True)
-    pen.save(f'{out_dir}/penstock.png', optimize=True)
+def build(out_dir, preview=None, rebuild_penstock=False, rebuild_birds=False):
+    birds = bird_sheet()
+    birds_path = Path(out_dir) / 'birds.png'
+    if rebuild_birds or not birds_path.exists():
+        birds.save(birds_path, optimize=True)
+    else:
+        print(f'Preserving existing {birds_path}; pass --rebuild-birds to replace it.')
+    if rebuild_penstock:
+        pen_sheet().save(f'{out_dir}/penstock.png', optimize=True)
     if preview:
         sample = {'song': ('#8a6a48', '#5a3e28', '#d8582a'), 'crow': ('#2e2a34', '#24212a', '#5a5a8a'), 'gull': ('#f4f4f0', '#9aa4ac', '#f0c040'),
                   'parrot': ('#4aa84a', '#d8402a', '#3a7ad8'), 'quail': ('#b89868', '#7a5a3a', '#2a2420')}
@@ -214,4 +226,7 @@ def build(out_dir, preview=None):
         p.resize((p.width * 8, p.height * 8), Image.NEAREST).save(preview)
 
 if __name__ == '__main__':
-    build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites', sys.argv[2] if len(sys.argv) > 2 else None)
+    flags = {'--rebuild-penstock', '--rebuild-birds'}
+    args = [arg for arg in sys.argv[1:] if arg not in flags]
+    build(args[0] if args else 'assets/sprites', args[1] if len(args) > 1 else None,
+          '--rebuild-penstock' in sys.argv[1:], '--rebuild-birds' in sys.argv[1:])
