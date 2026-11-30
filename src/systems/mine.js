@@ -77,8 +77,9 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   const home = Z.bands ? Z.bands.of(n) : null, deep = home?.borrow ? deepFloor(n, floorRoll('deep', n)) : null;
   const band = deep ? { ...deep.band, landmark: null, guardian: null } : home, shape = band && SHAPES[band.shape];
   const pocketKeys = new Set();
+  let features = {};   // v386: what a shape tells its band's systems (the Buried Streets' tombs): MINE.features
   let under = {};   // v382: the ground a rock sits on, where it is not plain floor ("x,y" -> tile): sand under a Drifts rock
-  MINE.cracks = {}; MINE.chests = {};   // v380: every chest on the floor (systems/treasure.js placeChest)
+  MINE.cracks = {}; MINE.chests = {}; MINE.features = {};   // v380: every chest on the floor (systems/treasure.js placeChest)
   const special = band ? specialIn(zone, n, G.S) : null;
   if (special) g = band[special].plan.map((row) => [...row].map((t) => (t === ICE.peg && G.S.wardrobe?.[ICE.cleats] ? ICE.pegEmpty : t)));   // v369: the cleats' peg hangs empty once they are taken
   else if (shape) {
@@ -87,6 +88,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
     for (const p of made.pockets) for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) pocketKeys.add(`${x},${y}`);
     for (const k of made.noLadder || []) pocketKeys.add(k);   // v369: rocks on ice never hide the ladder
     under = made.under || {};
+    features = made.features || {};
   } else {
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (g[y][x] !== 'f' || (x <= 4 && y <= 4) || R() > Z.rocks) continue;
@@ -117,7 +119,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   MINE.busy = type ? type === 'clear' : busyRoll;
   if (MINE.busy || (type && FLOORS[type].own)) MINE.ladder = null;   // a busy floor's ladder waits for the last creature; some types have their own way down
   else if (!MINE.ladder && !special) { const m = middleOf(g); if (m) g[m[1]][m[0]] = 'L'; }   // no rock to hide it: a ladder in sight
-  MINE.special = special; MINE.type = type; MINE.exits = [];
+  MINE.special = special; MINE.type = type; MINE.exits = []; MINE.features = features;
   // 6. light, ice and water
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
   if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = Z.bands.list.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
@@ -144,9 +146,9 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
 // hoard is yours. From then on its floor is a plain floor of the band.
 on('monster:slain', ({ kind, map }) => {
   if (map !== 'mine' || MINE.special !== 'guardian') return;
-  const band = bandOf(MINE.floor), gd = band.guardian;
+  const Z = zoneOf(MINE.zone), band = Z.bands.of(MINE.floor), gd = band.guardian;   // v386: any zone's guardian (data/zones.js record)
   if (!gd || kind !== gd.kind) return;
-  const H0 = G.S.hollow, first = !H0.beaten.includes(band.id);
+  const H0 = Z.record(G.S), first = !H0.beaten.includes(band.id);
   if (first) H0.beaten.push(band.id);
   MINE.special = null;
   openWay(gd.ladder.x, gd.ladder.y);   // v376
@@ -166,7 +168,7 @@ addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === CAMPFIRE.tile ?
 // v367: the campfire at a band's camp: health back to full once a day, for half an hour. v383: each zone keeps its own
 // day (data/zones.js camp), and a camp gives back its landmark's heal of your health (the Cavern's: half).
 export function restAtFire() {
-  const S = G.S, Z = zoneOf(MINE.zone), log = Z.camp(S), heal = Z.bands.of(MINE.floor).landmark?.heal ?? 1;
+  const S = G.S, Z = zoneOf(MINE.zone), log = Z.record(S), heal = Z.bands.of(MINE.floor).landmark?.heal ?? 1;
   if (log.rested === S.day) { notify('The fire has burned low. It will be built up again tomorrow.'); return false; }
   if (S.hp >= S.maxHp) { notify('You warm your hands at the fire. You feel fine already.'); return false; }
   S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * heal)); log.rested = S.day; S.time += CAMPFIRE.minutes;

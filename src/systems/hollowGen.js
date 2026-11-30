@@ -3,7 +3,7 @@
 // cracked walls and pockets. systems/mine.js turns the grid into a floor (rocks, the ladder, the landing).
 import { CRACK, WATER, BRIDGE_H, BRIDGE_V, ICE, CRYPT, LAVA, CRYSTAL } from '../data/hollow.js';
 import { tileKind } from '../data/mineTiles.js';
-import { SAND } from '../data/sunken.js';
+import { SAND, TOMB } from '../data/sunken.js';
 
 const SPAWN = { x: 2, y: 1 };   // the ladder up sits just above, at (2, 0); the landing is x 1-4, y 1-4
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -467,4 +467,76 @@ export function sealCutOff(g) {
   return n;
 }
 
-export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes };
+// v386 (roadmap 122f): the Sunken Cavern's Buried Streets: two-wide lanes in a grid (a few tiles apart, each a little
+// different), and between them the town's blocks: houses (walls, a doorway onto a lane, a wall knocked through now and
+// then), open courtyards, rubble, and sealed tombs. A tomb keeps its walls whole and a slab on a lane (TOMB.seal); inside,
+// an umbrite seam and a spot for its chest; its lever is set in a wall of another block, on a lane, at least `far`
+// steps away. Tombs are pockets (the ladder never hides in one). Blocks by the landing stay open.
+export function streets(R, band, rockFor) {
+  const { w, h } = band.size, T2 = band.tombs, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
+  const lanes = (size) => { const at = [1]; for (;;) { const next = at[at.length - 1] + 2 + 5 + Math.floor(R() * 2); if (next + 2 > size - 2) break; at.push(next); } return at; };
+  const cols = lanes(w), rows = lanes(h);
+  for (const x of cols) for (let y = 1; y < h - 1; y++) { g[y][x] = 'f'; g[y][x + 1] = 'f'; }
+  for (const y of rows) for (let x = 1; x < w - 1; x++) { g[y][x] = 'f'; g[y + 1][x] = 'f'; }
+  g[0][SPAWN.x] = 'U';
+  const blocks = [];
+  for (let i = 0; i < cols.length; i++) for (let j = 0; j < rows.length; j++) {
+    const x0 = cols[i] + 2, y0 = rows[j] + 2, x1 = (cols[i + 1] ?? w - 1) - 1, y1 = (rows[j + 1] ?? h - 1) - 1;
+    if (x1 >= x0 && y1 >= y0) blocks.push({ x0, y0, x1, y1 });
+  }
+  const open = (b) => { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = 'f'; };
+  const ring = (b) => { const out = []; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (x === b.x0 || x === b.x1 || y === b.y0 || y === b.y1) out.push([x, y]); return out; };
+  const within = (bl, x, y) => x >= bl.x0 && x <= bl.x1 && y >= bl.y0 && y <= bl.y1;
+  const onLane = (x, y, bl) => DIRS.some(([a, b]) => inside(x + a, y + b) && !within(bl, x + a, y + b) && g[y + b][x + a] === 'f');   // a lane just outside the block
+  const sides = (b) => ring(b).filter(([x, y]) => !((x === b.x0 || x === b.x1) && (y === b.y0 || y === b.y1)));   // no corners
+  const big = (b) => b.x1 - b.x0 >= 4 && b.y1 - b.y0 >= 3;
+  const tombs = [], pockets = [], [ta, tb] = T2.count, want = ta + Math.floor(R() * (tb - ta + 1));
+  const order = blocks.map((b) => [b, R()]).sort((A, B) => A[1] - B[1]).map(([b]) => b);
+  for (const b of order) {
+    if (b.x0 <= 5 && b.y0 <= 5) { open(b); b.kind = 'yard'; continue; }   // by the landing: open
+    if (big(b) && tombs.length < want) {
+      open(b); for (const [x, y] of ring(b)) g[y][x] = 'X';
+      const doors = sides(b).filter(([x, y]) => onLane(x, y, b));
+      if (!doors.length) { b.kind = 'rubble'; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = 'X'; continue; }
+      const [sx, sy] = doors[Math.floor(R() * doors.length)];
+      g[sy][sx] = TOMB.seal;
+      const cells = []; for (let y = b.y0 + 1; y < b.y1; y++) for (let x = b.x0 + 1; x < b.x1; x++) cells.push([x, y]);
+      const chest = cells.sort((A, B) => Math.hypot(B[0] - sx, B[1] - sy) - Math.hypot(A[0] - sx, A[1] - sy))[0];
+      for (const [x, y] of cells) if ((x !== chest[0] || y !== chest[1]) && Math.hypot(x - sx, y - sy) > 1.5 && R() < T2.seam) g[y][x] = T2.ore;
+      pockets.push({ x: b.x0 + 1, y: b.y0 + 1, w: b.x1 - b.x0 - 1, h: b.y1 - b.y0 - 1 });
+      tombs.push({ seal: { x: sx, y: sy }, chest: { x: chest[0], y: chest[1] }, block: b, cells });
+      b.kind = 'tomb';
+      continue;
+    }
+    const roll = R();
+    if (big(b) && roll < 0.65) {   // a house: walls, a doorway onto a lane, now and then a wall knocked through
+      open(b); for (const [x, y] of ring(b)) g[y][x] = 'X';
+      const doors = sides(b).filter(([x, y]) => onLane(x, y, b));
+      for (let k = 0, n = 1 + (R() < 0.35 ? 1 : 0); k < n && doors.length; k++) { const [x, y] = doors.splice(Math.floor(R() * doors.length), 1)[0]; g[y][x] = 'f'; }
+      b.kind = 'house';
+    } else if (roll < 0.85) { open(b); b.kind = 'yard'; }
+    else b.kind = 'rubble';
+  }
+  // each tomb's lever: in a wall of another block, facing a lane, far from its own slab
+  for (const t of tombs) {
+    const spots = [];
+    for (const b of blocks) {
+      if (b === t.block || b.kind === 'yard' || b.kind === 'tomb') continue;
+      for (const [x, y] of sides(b)) if (g[y][x] === 'X' && onLane(x, y, b) && Math.abs(x - t.seal.x) + Math.abs(y - t.seal.y) >= T2.far && !(x <= 4 && y <= 4)) spots.push([x, y]);
+    }
+    if (!spots.length) { g[t.seal.y][t.seal.x] = TOMB.open; t.lever = null; continue; }   // nowhere for a lever: the tomb stands open
+    const [lx, ly] = spots[Math.floor(R() * spots.length)];
+    g[ly][lx] = TOMB.lever; t.lever = { x: lx, y: ly };
+  }
+  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = 'f';
+  // rocks on the lanes, in the houses and the yards (never inside a tomb: its seam is its own)
+  const inTomb = (x, y) => tombs.some((t) => x > t.block.x0 && x < t.block.x1 && y > t.block.y0 && y < t.block.y1);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (g[y][x] !== 'f' || inLanding(x, y) || inTomb(x, y) || R() > band.rocks) continue;
+    g[y][x] = rockFor(R(), false);
+  }
+  return { grid: g, pockets, shortcuts: [], features: { tombs: tombs.map(({ seal, chest, lever, cells }) => ({ seal, chest, lever, cells })) } };
+}
+
+export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets };

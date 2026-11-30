@@ -45,11 +45,11 @@ test('every Drifts floor is a 30 x 20 dune field with sinking sand, and nothing 
   assert.equal(MAPS.mine.name, 'The Drifts, floor 9');
 });
 
-test('below the Drifts, bands not built yet keep the Cavern\'s old one-room floor', () => {
-  go(); enterMine(14, 'cavern');
-  assert.equal(MINE.band, 'streets');
+test('bands not built yet keep the Cavern\'s old one-room floor', () => {
+  go(); enterMine(24, 'cavern');
+  assert.equal(MINE.band, 'veins');
   assert.equal(MAPS.mine.grid[0].length, 24);
-  assert.equal(MAPS.mine.name, 'The Sunken Cavern, floor 14');
+  assert.equal(MAPS.mine.name, 'The Sunken Cavern, floor 24');
 });
 
 test('only the Drifts\' own creatures live in the Drifts', () => {
@@ -158,7 +158,7 @@ test('the Ember Gate\'s fire gives back half your health once a day, apart from 
   assert.equal(G.S.hollow.rested, 0, 'the Hollow\'s camp is still fresh today');
   G.S.hp = 100; assert.ok(!restAtFire(), 'once a day');
   G.S.hp = 100; enterMine(10, 'hollow'); assert.ok(restAtFire()); assert.equal(G.S.hp, 1000, 'the Hollow\'s camp: all of it');
-  assert.deepEqual(merge({}).sunken, { rested: 0 }, 'a save from before has a fresh camp');
+  assert.deepEqual(merge({}).sunken, { rested: 0, beaten: [] }, 'a save from before has a fresh camp');
   assert.equal(merge({ sunken: { rested: 'x' } }).sunken.rested, 0);
 });
 

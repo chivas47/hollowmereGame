@@ -25,7 +25,7 @@ import { ROCKS } from '../src/data/minerals.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { FLOORS, KEY, MINER } from '../src/data/floors.js';
 import { CAMPFIRE } from '../src/data/hollow.js';
-import { SAND, SINKHOLE, SINK } from '../src/data/sunken.js';
+import { SAND, SINKHOLE, SINK, TOMB } from '../src/data/sunken.js';
 import { zoneOf } from '../src/data/zones.js';
 import { MINE, enterMine, breakRock, fallDown } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
@@ -34,6 +34,7 @@ import { here, walkable, along, openExits } from '../src/systems/floorKit.js';
 import '../src/systems/floors.js';
 import { openChest } from '../src/systems/treasure.js';
 import '../src/systems/sinkholes.js';
+import '../src/systems/tombs.js';
 
 // ---- What is assumed about the player (game seconds; the clock runs 10 minutes a 5 real seconds: core/constants TICK) ----
 export const MODEL = {
@@ -67,7 +68,7 @@ export const POLICIES = {
   // one chest: a busy floor is a fighter's choice
   greedy: { prefer: ['hoard', 'plain', 'ambush', 'miner', 'key', 'clear', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
 };
-const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft']);
+const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb']);
 // v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
 const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
@@ -153,6 +154,18 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     const d = steps(MAPS.mine.grid, pos[0], pos[1]);
     return Object.keys(MINE.rocks).map((k) => k.split(',').map(Number)).filter(([x, y]) => DIRS.some(([a, b]) => d[y + b]?.[x + a] >= 0)).sort((A, B) => Math.hypot(A[0] - pos[0], A[1] - pos[1]) - Math.hypot(B[0] - pos[0], B[1] - pos[1]));
   };
+  // v386: the Buried Streets' tombs: pull each sealed tomb's lever (walking to it), nearest first; until(): stop once true
+  function openTombs(until = () => false) {
+    const tried = new Set();   // a lever that would not move is not tried again (never loops)
+    for (;;) {
+      if (until() || ended()) return;
+      const d = steps(MAPS.mine.grid, pos[0], pos[1]);
+      const next = (MINE.features?.tombs || []).filter((t) => t.lever && !tried.has(t) && MAPS.mine.grid[t.lever.y][t.lever.x] === TOMB.lever && DIRS.some(([a, b]) => d[t.lever.y + b]?.[t.lever.x + a] >= 0))
+        .sort((A, B) => Math.hypot(A.lever.x - pos[0], A.lever.y - pos[1]) - Math.hypot(B.lever.x - pos[0], B.lever.y - pos[1]))[0];
+      if (!next) return;
+      tried.add(next); use(next.lever.x, next.lever.y);
+    }
+  }
   function openChests() {
     const d = steps(MAPS.mine.grid, pos[0], pos[1]);
     for (const c of Object.values(MINE.chests)) if (DIRS.some(([a, b]) => d[c.y + b]?.[c.x + a] >= 0)) { const s = standBy(c.x, c.y); if (s) { walk(s[2]); pos = [s[0], s[1]]; } openChest(c.x, c.y); clock(MODEL.climb); }
@@ -176,6 +189,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
       else if (type === 'hoard') { const k = slimes.find((m) => m.keeper); if (k) { fight(k); if (gone()) return; slain(k, { keeper: true }); } }
       else if (type === 'key') { const k = slimes.find((m) => m.key); if (k) { fight(k); if (gone()) return; slain(k, { key: true }); } const h = find(KEY.hatch)[0]; if (h) use(h[0], h[1]); }
       else if (type === 'miner') { const m = find(MINER)[0]; if (m) use(m[0], m[1]); }
+      else if (type === 'tomb') openTombs(() => { const d = steps(MAPS.mine.grid, pos[0], pos[1]); return MINE.exits.some((e) => DIRS.some(([a, b]) => d[e.y + b]?.[e.x + a] >= 0)); });
       else if (type && !PLAYED.has(type) && !MINE.exits.length) {   // solved in MODEL.puzzle seconds, its way opening as the engine's fallback opens it
         run.unplayed++; clock(MODEL.puzzle);
         const spots = walkable(MAPS.mine.grid); if (spots.length) openExits(...along(spots, 0.8, Math.random).slice(0, 2));
@@ -194,6 +208,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
         if (!got) skip.add(`${r[0]},${r[1]}`);
       }
       const worth = ([x, y]) => (ITEMS[ROCKS[MAPS.mine.grid[y][x]]?.item]?.sell || 0);
+      if (POL.ore) { openTombs(); openChests(); }   // greed opens every tomb for its chest and seam
       if (POL.ore) for (const [x, y] of reachableRocks().filter((r) => ROCKS[MAPS.mine.grid[r[1]][r[0]]]?.item !== 'stone' && worth(r) >= (POL.worth || 0)).sort((a, b) => worth(b) - worth(a)).slice(0, POL.ore)) {
         if (ended() || mineRock(x, y) === 'fell' || run.end) return;
       }

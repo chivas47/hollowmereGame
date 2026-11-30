@@ -1701,7 +1701,8 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 |---|---|---|---|---|---|
 | 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
 | 10 | The Ember Gate (camp, v383) | | hand-built, one screen: the Vent's door, a fire, a gold seam, marked ladders in sight | the fire gives back half your health, once a day (S.sunken.rested; the Hollow's camp: all of it) | none |
-| 11-20 | The Buried Streets | 122f | | sealed tombs | |
+| 11-20 | The Buried Streets | v386 | streets, 30 x 20: two-wide lanes in a grid (blocks 5 to 6 tiles), houses (a doorway or two onto a lane), courtyards, rubble; rocks 22% of the open ground | sealed tombs: 2 or 3 a floor, each a chest and an umbrite seam (35% of its floor) behind a slab; its lever in another block's wall on a lane, at least 8 steps away; pulling it opens the slab and names the direction | sand wraiths, tomb shades, bone walkers |
+| 20 | The Street of Kings (guardian, v386) | | hand-built, one screen: a hall of pillars | the Tomb King: 900 health, 26 damage, 240 XP, drawn twice as big (the sand wraith's shape, a gold rim); calls 2 sand wraiths at 66% and 33%, faster below 33%; loot umbrite 4-8, gold 6-10, bone shards 4-8 half the time; the first time its hoard: 3 umbrite bars, 4 gold bars, 3 magma geodes, 2 heartstones; beaten once, floor 21 is a start (S.sunken.beaten) | |
 | 21-30 | The Umbrite Veins | 122g | | tremors | |
 | 31-40 | The Drowned Necropolis | 122h | | rising water | |
 | 41+ | The Abyss | 122i | borrowed | two mechanics at once | |
@@ -1722,6 +1723,7 @@ The Cavern's own floor types (v383; also plain, busy, locked, cursed chest and l
 | shaft | 3 | a marked ladder that is a shaft: 3 to 8 floors down, 10% of max health, onto a plain floor | the Skull Cavern's shafts, chosen in sight |
 | hoard | 4 | umbrite rocks 4 times as common and gold twice (v385; at most 80% of the rocks; was both twice); no ladder rock; the toughest creature (twice its health, a crown) opens the way down where it falls, beside a chest (v385) | Stardew's treasure floors |
 | sinkhole | 3 (the Drifts only) | no ladder; 4 to 6 open sinkholes out across the sand (more than 8 steps from the landing); drop through one | the band's sinkholes as a whole floor |
+| tomb | 12 (the Streets only) | no ladder rock; the ladders stand sealed in the floor's tomb farthest from the landing; pull levers until its slab rolls aside (every tomb keeps its chest) | the band's tombs as a whole floor |
 - Watering can: Gold can 85 water, 10,000g and 5 gold bars; Umbrite can 100 water, 25,000g and 5 umbrite bars (Stardew's gold and iridium cans).
 - Lodge goals: 100 sand wraiths (Desert veil hat; Stardew 100 mummies), 50 scorch rex (Crested helm; Stardew 50 pepper rex).
 - v230 lodge goals for the chargers, one a zone, each counting all its chargers: 150 in the Hollow (burrow beetles, tusk boars, stone rams, gloom hounds) for the savage ring (after each defeat you move faster for 3 s: 2 speed-buff points, +30%; Stardew's savage ring, from its 150 void spirits); 60 in the Sunken Cavern (dune scuttlers, sand bulls) for the horned helm (a hat; Stardew's hard hat from 30 duggies); 60 in the Ember Vent (cinder hounds, magma rams) for the brace ring (the sword's block lasts twice as long, 1.2 s; ours).

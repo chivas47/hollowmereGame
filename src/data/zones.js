@@ -17,7 +17,9 @@
 //   lift      whether it has the lift (its stops, every fifth floor, are never busy)
 //   modifiers whether its floors roll the rare modifiers (data/hollow.js MODIFIERS: a dark floor, a rich seam)
 //   beaten(S) the ids of its bands whose guardians have fallen, from the save
-//   camp(S)   where the save keeps the day its camps' fire was last rested at ({ rested }); a camp's heal: its landmark's
+//   record(S) the zone's own record in the save: { rested (the day its camps' fire was last used), beaten (the ids of its
+//             bands whose guardian has fallen) }; a camp's heal: its landmark's
+//   starts    v386: a zone with no lift: the floors a visit may start from, 1 and the floor below each fallen guardian
 //   busy      whether busy floors (data/monsters.js BUSY) roll here
 //   chest     a random chest's chance on a floor (strength 10 and up)
 import { CAVERN, HOLLOW_GOLD } from './cavern.js';
@@ -41,7 +43,7 @@ export const ZONES = {
     },
     doors: { [CAVERN.doorFloor]: { ...CAVERN.door, tile: '^' } },
     deepest: (S, n) => { S.mineDeepest = Math.max(S.mineDeepest, n); },
-    bands: { list: BANDS, of: bandOf, special: specialOf }, types: true, lift: true, modifiers: true, beaten: (S) => S.hollow?.beaten || [], camp: (S) => S.hollow,
+    bands: { list: BANDS, of: bandOf, special: specialOf }, types: true, lift: true, modifiers: true, record: (S) => S.hollow, beaten: (S) => S.hollow?.beaten || [],
     busy: true, chest: CHEST_CHANCE,
   },
   cavern: {
@@ -50,7 +52,8 @@ export const ZONES = {
     doors: { [VENT.doorFloor]: { ...CAVERN.door, tile: '>' } },
     deepest: (S, n) => { S.cavernDeepest = Math.max(S.cavernDeepest || 0, n); },
     // v382 (roadmap 122a): bands of 10 (data/sunken.js) and floor types; no lift, no modifiers yet (their numbers are the Hollow's)
-    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten) }, types: true, camp: (S) => S.sunken,
+    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten) }, types: true,
+    record: (S) => S.sunken, beaten: (S) => S.sunken?.beaten || [], starts: true,
     busy: false, chest: CAVERN.chest, finds: false,
   },
   vent: {
@@ -69,6 +72,12 @@ export const ZONES = {
   },
 };
 export const zoneOf = (id) => ZONES[id] || ZONES.hollow;
+// v386 (roadmap 122f): where a visit to a zone without a lift may start: floor 1, and the floor below each band whose
+// guardian has fallen (Spelunky's shortcuts by role: earned once, used every run).
+export function startsIn(zone, S) {
+  const Z = zoneOf(zone), beaten = Z.beaten?.(S) || [];
+  return [1, ...(Z.bands?.list || []).filter((b) => b.guardian && beaten.includes(b.id) && Number.isFinite(b.to)).map((b) => b.to + 1)];
+}
 // The landmark or lair floor n is in a zone with bands ('landmark', 'guardian' or null).
 // v382: beaten from the save (each zone's own guardians: its beaten(S)).
 export const specialIn = (zone, n, S) => { const Z = zoneOf(zone); return Z.bands?.special(n, Z.beaten?.(S) || []) || null; };

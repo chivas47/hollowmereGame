@@ -14,3 +14,4 @@ import './song.js';
 import './shaft.js';
 import './hoard.js';
 import './sinkhole.js';
+import './tomb.js';
