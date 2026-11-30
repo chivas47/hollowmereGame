@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+// Roadmap 122c: the delve simulator. How hard is a mine, band by band? tools/balance.mjs is the economy bot (it farms a
+// year and mines only for the ore it needs, never hurt); this tool plays one-day descents instead, to tune difficulty:
+// how deep a run gets before the day, health or energy runs out, how long a floor takes, what it costs in health and
+// what it earns in ore.
+//
+// The floors are the game's own: every floor is built by systems/mine.js, its creatures by systems/monsters.js with
+// their real health and damage, its ladders, shafts, floor types, sinkholes and camps by the game's systems, and the
+// way down opens by the game's own rules (breaking the ladder rock, the keeper or the key bearer falling, using a
+// hatch, finding the miner, a guardian's fall). What is modelled is the player: how long each action takes and how
+// often a creature lands a hit. Those assumptions are MODEL and GEAR below, in game time, and every report prints them.
+//
+//   node tools/delve.mjs                         the Sunken Cavern from floor 1: 40 runs each of the fast and the greedy player
+//   node tools/delve.mjs --zone hollow --from 41 --runs 20 --policy greedy --gear late
+//   node tools/delve.mjs --out delve.md --json delve.json
+import { writeFileSync } from 'node:fs';
+import { G } from '../src/core/game.js';
+import { newState } from '../src/core/state.js';
+import { END } from '../src/core/constants.js';
+import { runInteractions } from '../src/core/registry.js';
+import { emit } from '../src/core/events.js';
+import { MAPS } from '../src/data/maps.js';
+import { ITEMS } from '../src/data/items.js';
+import { ROCKS } from '../src/data/minerals.js';
+import { WEAPONS } from '../src/data/weapons.js';
+import { FLOORS, KEY, MINER } from '../src/data/floors.js';
+import { CAMPFIRE } from '../src/data/hollow.js';
+import { SAND, SINKHOLE, SINK } from '../src/data/sunken.js';
+import { zoneOf } from '../src/data/zones.js';
+import { MINE, enterMine, breakRock, fallDown } from '../src/systems/mine.js';
+import { slimes } from '../src/systems/monsters.js';
+import { tileKind } from '../src/data/mineTiles.js';
+import { here, walkable, along, openExits } from '../src/systems/floorKit.js';
+import '../src/systems/floors.js';
+import '../src/systems/treasure.js';
+import '../src/systems/sinkholes.js';
+
+// ---- What is assumed about the player (game seconds; the clock runs 10 minutes a 5 real seconds: core/constants TICK) ----
+export const MODEL = {
+  walk: 0.36,          // s a tile: 62 px a second (systems/player.js), times 1.4 for the turns a real route takes
+  sandSlow: 1 / 0.6,   // sinking sand's pace (data/surfaces.js sand)
+  hit: 0.45,           // s a pick swing and the step between (data/animation.js pick: 0.34 s)
+  swingDps: 3.33,      // sword damage a second per point of weapon damage, combos included (data/animation.js COMBO)
+  aim: 0.75,           // share of swings that land
+  exposure: 0.35,      // hits a creature lands per second of fighting it (at most 1: systems/health.js INVULNERABLE)
+  passBy: 0.25,        // chance a creature you do not fight lands one hit as you pass it
+  fight: { fast: 0.35, greedy: 0.7 },   // share of a floor's creatures each player ends up fighting
+  eatBelow: 0.35,      // eats when health or energy falls below this share
+  foodEnergy: 1 / 0.45, // energy a dish gives per point of health (Stardew: health is 0.45 of a dish's energy)
+  restBelow: 0.6,      // rests at a camp's fire below this share
+  climb: 2,            // s to take a ladder
+  puzzle: 90,          // s a floor type it does not play takes to solve (the Hollow's runes, races, songs, seams): then its way opens
+};
+// What each player carries (Stardew's gear by role at that point of the game).
+export const GEAR = {
+  early: { weapon: 'cutlass', pick: 3, def: 2, combat: 6, food: 4, foodHeal: 60, energy: 270 },      // just through the Cavern's door
+  mid:   { weapon: 'greatsword', pick: 4, def: 4, combat: 8, food: 6, foodHeal: 80, energy: 270 },
+  late:  { weapon: 'duneblade', pick: 6, def: 5, combat: 10, food: 8, foodHeal: 100, energy: 270 },
+};
+// Which ladder each player takes, first choice first (types not listed: last).
+const PREFER = {
+  fast: ['shaft', 'sinkhole', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'],
+  greedy: ['hoard', 'clear', 'ambush', 'plain', 'miner', 'key', 'sinkhole', 'shaft'],
+};
+const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft']);
+const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ROCKS_ITEMS.has(k) || k === 'coal' || ITEMS[k]?.gem ? (ITEMS[k]?.sell || 0) * n : 0), 0);
+const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
+const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+// Steps on foot from (sx, sy) over ground you can walk on (rocks, objects and walls stop you; you reach a rock by
+// standing beside it): -1 where you cannot walk.
+function steps(g, sx, sy) {
+  const d = g.map((row) => row.map(() => -1)), q = [[sx, sy]];
+  d[sy][sx] = 0;
+  for (let i = 0; i < q.length; i++) {
+    const [x, y] = q[i];
+    for (const [a, b] of DIRS) { const nx = x + a, ny = y + b; if (d[ny]?.[nx] === -1 && tileKind(g[ny][nx]) === 'floor') { d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); } }
+  }
+  return d;
+}
+
+// ---- One descent ----
+export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid', day = 3, start = 9 * 60, cap = 150 } = {}) {
+  const P = GEAR[gear], S = (G.S = newState());
+  Object.assign(S, { day, time: start, energy: P.energy, cavernOpen: true });
+  S.cutscenes.hollow = S.cutscenes.cavern = 1;
+  S.maxHp = S.hp = 100 + 5 * P.combat;
+  G.paused = false; G.cut = null; G.dialog = { you: false, p2: false };
+  const run = { zone, policy, gear, from, deepest: from, end: null, food: P.food, bands: {}, unplayed: 0, caught: 0, shafts: 0 };
+  const bag0 = { ...S.bag };
+  let pos = [2, 1], floorStart, fell = false;   // fell: the sand took you mid-floor
+  const clock = (secs) => { S.time += (secs / 5) * 10; };   // secs of play: the clock's 10 minutes every 5 seconds
+  const ended = () => {
+    if (S.hp <= 0) run.end = 'health';
+    else if (S.time >= END) run.end = 'day';
+    else if (MINE.floor - from >= cap) run.end = 'cap';
+    return !!run.end;
+  };
+  const eat = () => {   // a dish gives health and energy (Stardew's food by role)
+    while ((S.hp < S.maxHp * MODEL.eatBelow || S.energy < P.energy * MODEL.eatBelow) && run.food > 0) {
+      S.hp = Math.min(S.maxHp, S.hp + P.foodHeal); S.energy = Math.min(P.energy, S.energy + Math.round(P.foodHeal * MODEL.foodEnergy)); run.food--;
+    }
+  };
+  const hurt = (n) => { S.hp -= n; eat(); };
+  const dps = WEAPONS[P.weapon].damage * MODEL.swingDps * MODEL.aim;
+  // A fight where it stands: on sinking sand as often as the floor is sand; a fight that holds you there past the sand's
+  // warning (SINK.still and SINK.warn) drops you through, as the game's sand would (systems/sinkholes.js).
+  function fight(m) {
+    const secs = m.hp / dps, hits = Math.floor(secs * MODEL.exposure + Math.random());
+    clock(secs);
+    for (let i = 0; i < hits && S.hp > 0; i++) hurt(Math.max(1, Math.round(m.dmg) - P.def));
+    const i = slimes.indexOf(m); if (i >= 0) slimes.splice(i, 1);
+    if (S.hp > 0 && secs >= SINK.still + SINK.warn && Math.random() < sandShare()) { run.caught++; fell = true; fallDown(SINK.drop, SINK.hurt); eat(); }
+    return m;
+  }
+  const sandShare = () => { const g = MAPS.mine.grid, all = g.flat(); return all.filter((t) => t === SAND).length / Math.max(1, all.filter((t) => t !== 'X').length); };
+  const walk = (steps) => clock(Math.max(0, steps) * MODEL.walk * (1 + sandShare() * (MODEL.sandSlow - 1)));
+  // the nearest tile to stand on beside (x, y), from where you are: [x, y, steps]; firm ground before sand
+  function standBy(x, y) {
+    const g = MAPS.mine.grid, d = steps(g, pos[0], pos[1]);
+    const spots = DIRS.map(([a, b]) => [x + a, y + b]).filter(([a, b]) => d[b]?.[a] >= 0);
+    spots.sort((A, B) => (g[A[1]][A[0]] === SAND) - (g[B[1]][B[0]] === SAND) || d[A[1]][A[0]] - d[B[1]][B[0]]);
+    return spots[0] ? [...spots[0], d[spots[0][1]][spots[0][0]]] : null;
+  }
+  function use(x, y) { const s = standBy(x, y) || [x, y, steps(MAPS.mine.grid, pos[0], pos[1])[y]?.[x] ?? 0]; walk(s[2]); pos = [s[0], s[1]]; return runInteractions({ tx: x, ty: y, tile: MAPS.mine.grid[y][x], mapId: 'mine', item: 'hoe' }); }
+  // breaks the rock at (x, y) as the game does; standing on sinking sand long enough, the sand takes you
+  function mineRock(x, y) {
+    const t = MAPS.mine.grid[y][x], s = standBy(x, y);
+    if (!s || !ROCKS[t]) return false;
+    walk(s[2]); pos = [s[0], s[1]];
+    const hits = Math.ceil(ROCKS[t].hp / P.pick), secs = hits * MODEL.hit;
+    eat();
+    if (S.energy < 2 * hits) { run.end = 'energy'; return false; }
+    S.energy -= 2 * hits; clock(secs);
+    if (MAPS.mine.grid[s[1]][s[0]] === SAND && secs >= SINK.still) {   // the sand gives, and you are still on it
+      MAPS.mine.grid[s[1]][s[0]] = SINKHOLE; run.caught++;
+      runInteractions({ tx: s[0], ty: s[1], tile: SINKHOLE, mapId: 'mine', item: 'hoe' });
+      return 'fell';
+    }
+    for (let i = 0; i < 20 && MINE.rocks[`${x},${y}`]; i++) breakRock(x, y, true);
+    return true;
+  }
+  const reachableRocks = () => {
+    const d = steps(MAPS.mine.grid, pos[0], pos[1]);
+    return Object.keys(MINE.rocks).map((k) => k.split(',').map(Number)).filter(([x, y]) => DIRS.some(([a, b]) => d[y + b]?.[x + a] >= 0)).sort((A, B) => Math.hypot(A[0] - pos[0], A[1] - pos[1]) - Math.hypot(B[0] - pos[0], B[1] - pos[1]));
+  };
+  const wayOpen = () => MINE.exits.length > 0 || MAPS.mine.grid.flat().some((t) => t === '!' || t === SINKHOLE);
+  const find = (t) => { const out = []; MAPS.mine.grid.forEach((row, y) => row.forEach((c, x) => { if (c === t) out.push([x, y]); })); return out; };
+  const slain = (m, extra = {}) => emit('monster:slain', { kind: m.kind, x: m.x, y: m.y, map: 'mine', ...extra });
+
+  function playFloor() {
+    fell = false;
+    const type = here.type, gone = () => fell || S.hp <= 0;
+    if (MINE.special === 'landmark') {
+      const fire = find(CAMPFIRE.tile)[0];
+      if (fire && S.hp < S.maxHp * MODEL.restBelow) use(fire[0], fire[1]);
+    } else if (MINE.special === 'guardian') {
+      const boss = slimes.find((m) => m.boss); if (boss) { fight(boss); if (gone()) return; slain(boss); }
+      for (const m of [...slimes]) { fight(m); if (gone()) return; }
+    } else {
+      const others = [...slimes];
+      if (type === 'clear') { for (const m of others) { fight(m); if (gone()) return; } emit('mine:cleared'); }
+      else if (type === 'hoard') { const k = slimes.find((m) => m.keeper); if (k) { fight(k); if (gone()) return; slain(k, { keeper: true }); } }
+      else if (type === 'key') { const k = slimes.find((m) => m.key); if (k) { fight(k); if (gone()) return; slain(k, { key: true }); } const h = find(KEY.hatch)[0]; if (h) use(h[0], h[1]); }
+      else if (type === 'miner') { const m = find(MINER)[0]; if (m) use(m[0], m[1]); }
+      else if (type && !PLAYED.has(type) && !MINE.exits.length) {   // solved in MODEL.puzzle seconds, its way opening as the engine's fallback opens it
+        run.unplayed++; clock(MODEL.puzzle);
+        const spots = walkable(MAPS.mine.grid); if (spots.length) openExits(...along(spots, 0.8, Math.random).slice(0, 2));
+      }
+      // the rest of the floor's creatures: some fought on the way, the others pass by
+      const left = [...slimes], fought = Math.round(left.length * MODEL.fight[policy]);
+      for (const [i, m] of left.sort(() => Math.random() - 0.5).entries()) { if (i < fought) fight(m); else if (Math.random() < MODEL.passBy) hurt(Math.max(1, Math.round(m.dmg) - P.def)); if (gone()) return; }
+      // rocks until the way down shows (the greedy player also takes every ore rock in reach)
+      const skip = new Set();   // a rock it could not work at (never loops on one)
+      while (!ended() && !wayOpen()) {
+        const r = reachableRocks().find(([x, y]) => !skip.has(`${x},${y}`));
+        if (!r) { run.end = run.end || 'stuck'; break; }
+        const got = mineRock(r[0], r[1]);
+        if (got === 'fell' || run.end) return;
+        if (!got) skip.add(`${r[0]},${r[1]}`);
+      }
+      if (policy === 'greedy') for (const [x, y] of reachableRocks().filter(([x, y]) => ROCKS[MAPS.mine.grid[y][x]]?.item !== 'stone').slice(0, 25)) {
+        if (ended() || mineRock(x, y) === 'fell' || run.end) return;
+      }
+    }
+    if (ended()) return;
+    // the way on: a shaft or a sinkhole if that is all there is, else the marked ladder this player prefers
+    const shaft = find('!')[0], hole = find(SINKHOLE)[0];
+    if (!MINE.exits.length && (shaft || hole)) { const [x, y] = shaft || hole; if (shaft) run.shafts++; use(x, y); clock(MODEL.climb); return; }
+    const pick = [...MINE.exits].sort((a, b) => rank(a.type) - rank(b.type))[0];
+    if (!pick) { run.end = 'stuck'; return; }
+    if (FLOORS[pick.type]?.drop) run.shafts++;
+    use(pick.x, pick.y); clock(MODEL.climb);
+  }
+  const rank = (t) => { const i = PREFER[policy].indexOf(t); return i < 0 ? 99 : i; };
+  const band = () => (run.bands[MINE.band || '-'] ||= { floors: 0, minutes: 0, damage: 0, gold: 0 });
+
+  enterMine(from, zone);
+  while (!ended()) {
+    const b = band(), f0 = MINE.floor, gold0 = ORE_VALUE(S.bag);
+    floorStart = { time: S.time, hp: S.hp };
+    playFloor();
+    b.floors++; b.minutes += S.time - floorStart.time; b.damage += Math.max(0, floorStart.hp - S.hp); b.gold += ORE_VALUE(S.bag) - gold0;
+    if (MINE.floor === f0 && !run.end) run.end = 'stuck';
+    run.deepest = Math.max(run.deepest, MINE.floor);
+    pos = [2, 1];
+  }
+  run.gold = ORE_VALUE(S.bag) - ORE_VALUE(bag0);
+  run.maxHp = S.maxHp;
+  return run;
+}
+
+// ---- Many runs, and the report ----
+const pct = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+export function summarise(runs) {
+  const deep = runs.map((r) => r.deepest), ends = {}, bands = {};
+  for (const r of runs) {
+    ends[r.end] = (ends[r.end] || 0) + 1;
+    for (const [id, b] of Object.entries(r.bands)) { const t = (bands[id] ||= { floors: 0, minutes: 0, damage: 0, gold: 0 }); for (const k of Object.keys(t)) t[k] += b[k]; }
+  }
+  return { runs: runs.length, median: pct(deep, 0.5), p25: pct(deep, 0.25), p75: pct(deep, 0.75), best: Math.max(...deep), ends, bands,
+    gold: Math.round(runs.reduce((s, r) => s + r.gold, 0) / runs.length), caught: runs.reduce((s, r) => s + r.caught, 0) / runs.length,
+    shafts: runs.reduce((s, r) => s + r.shafts, 0) / runs.length, unplayed: runs.reduce((s, r) => s + r.unplayed, 0), maxHp: runs[0]?.maxHp };
+}
+export function report(results, { zone, from, gear }) {
+  const L = [`# Delve report: ${zoneOf(zone).name} from floor ${from}`, '',
+    `Gear **${gear}** (${JSON.stringify(GEAR[gear])}). One descent a day from 9 am; each run ends when the day, health (food eaten below ${MODEL.eatBelow * 100}%) or energy runs out. Floors, creatures, ladders and their rules are the game's; the player is modelled: ${JSON.stringify(MODEL)}.`, ''];
+  for (const [policy, s] of Object.entries(results)) {
+    L.push(`## The ${policy} player (${s.runs} runs)`, '',
+      `Deepest floor: median **${s.median}** (middle half ${s.p25} to ${s.p75}, best ${s.best}). Runs ended by: ${Object.entries(s.ends).map(([k, v]) => `${k} ${v}`).join(', ')}. Ore and gems a run: ${s.gold}g. Shafts taken a run: ${s.shafts.toFixed(1)}; caught by sinking sand: ${s.caught.toFixed(2)}.${s.unplayed ? ` Floors of types it does not play (solved in ${MODEL.puzzle} s each): ${s.unplayed}.` : ''}`, '',
+      '| Band | Floors played | Minutes a floor | Health lost a floor | Ore a floor |', '|---|---|---|---|---|');
+    for (const [id, b] of Object.entries(s.bands)) L.push(`| ${id} | ${b.floors} | ${(b.minutes / b.floors).toFixed(1)} | ${(b.damage / b.floors).toFixed(1)} (${((b.damage / b.floors / s.maxHp) * 100).toFixed(0)}%) | ${Math.round(b.gold / b.floors)}g |`);
+    L.push('');
+  }
+  return L.join('\n');
+}
+
+const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
+if (isMain) {
+  const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : argv[i + 1]; };
+  const zone = opt('zone', 'cavern'), from = +opt('from', 1), runs = +opt('runs', 40), gear = opt('gear', 'mid'), start = +opt('start', 540);
+  const policies = opt('policy', 'both') === 'both' ? ['fast', 'greedy'] : [opt('policy')];
+  const results = {};
+  for (const policy of policies) results[policy] = summarise(Array.from({ length: runs }, (_, i) => delve({ zone, from, policy, gear, start, day: 1 + (i % 28) })));
+  const md = report(results, { zone, from, gear });
+  if (opt('out')) writeFileSync(opt('out'), md); else console.log(md);
+  if (opt('json')) writeFileSync(opt('json'), JSON.stringify(results, null, 1));
+}

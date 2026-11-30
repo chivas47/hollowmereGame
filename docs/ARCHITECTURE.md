@@ -311,6 +311,7 @@ src/
 tools/
   bundle.py           CODEBASE.md for a Claude Project
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
+  delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   release.mjs         v233: dist/hollowmere-itch.zip for itch.io: only the game's files, index.html at the root, itch's limits checked
   render_audio.mjs    v317: records the generated sounds into assets/audio/ (v342: a pool's first file only)
   audio_list.mjs      v342: every sound slot and its files (ok, missing, not listed); --readme writes assets/audio/README.md's tables

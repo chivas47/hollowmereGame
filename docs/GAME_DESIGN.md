@@ -1697,10 +1697,10 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 |---|---|---|---|---|---|
 | 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
 | 10 | The Ember Gate (camp, v383) | | hand-built, one screen: the Vent's door, a fire, a gold seam, marked ladders in sight | the fire gives back half your health, once a day (S.sunken.rested; the Hollow's camp: all of it) | none |
-| 11-20 | The Buried Streets | 122c | | sealed tombs | |
-| 21-30 | The Umbrite Veins | 122d | | tremors | |
-| 31-40 | The Drowned Necropolis | 122e | | rising water | |
-| 41+ | The Abyss | 122f | borrowed | two mechanics at once | |
+| 11-20 | The Buried Streets | 122d | | sealed tombs | |
+| 21-30 | The Umbrite Veins | 122e | | tremors | |
+| 31-40 | The Drowned Necropolis | 122f | | rising water | |
+| 41+ | The Abyss | 122g | borrowed | two mechanics at once | |
 
 | Sinking sand (data/sunken.js) | Value | Counterpart |
 |---|---|---|
@@ -1879,7 +1879,7 @@ Balance warnings from tools/balance.mjs are information only since v11: values f
 - Coop and barn upgrades do not change the buildings' size or art.
 - Grazing animals stay in their yards (Stardew's roam the farm). The silo does not cap the hay loft.
 - Mine floors have no boss or monster-infested floors yet.
-- The balance bot never goes deeper than about floor 8, so the cavern, gold and umbrite and the two new can tiers never appear in the simulator (v382: nor the Cavern's bands, sinking sand or sinkholes).
+- The balance bot never goes deeper than about floor 8, so the cavern, gold and umbrite and the two new can tiers never appear in the simulator (v382: nor the Cavern's bands, sinking sand or sinkholes; 122c: tools/delve.mjs measures the mines' difficulty instead).
 - Trinkets need no combat mastery (Stardew's do); mastery perks arrived in v40 without that gate. The forge does not combine rings or reroll trinkets.
 - The lodge has no opening hours; shop hours come with item 22.
 - Lodge prices for the dirk, shortsword and boots are fitted by role; the wiki was out of reach when they were set.
