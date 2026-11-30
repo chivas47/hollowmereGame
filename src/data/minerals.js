@@ -36,6 +36,11 @@ export const GEM_DROPS = [['mossegg', 0.001], ['bigegg', 0.003], ['violet', 0.00
 export const COAL_FROM_STONE = 0.06;
 
 // Rock tiles in the mine: tile code -> what it drops and how many pickaxe hits it takes.
+// v384 (roadmap 122d): Stardew's ladder rule. Each rock broken on a floor whose ladder still hides shows it with this
+// chance: base, plus luck times the day's luck (-0.1 to 0.1: data/cooking.js LUCK), plus cleared once the floor's
+// creatures are all down. With the rock the ladder hides under (one chance in the rocks left: Stardew's 1/stones-left
+// term) the ladder always turns up, and on a big floor much sooner than half its rocks.
+export const LADDER_CHANCE = { base: 0.02, luck: 0.2, cleared: 0.04 };
 export const ROCKS = {
   r: { item: 'stone',  hp: 1, amount: [1, 2], ore: null },
   c: { item: 'copper', hp: 2, amount: [1, 2], ore: '#d0874a' },

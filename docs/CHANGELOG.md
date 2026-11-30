@@ -21,6 +21,13 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v384: Ladders turn up sooner; sinking sand bites
+- **Every rock can show the ladder,** as in Stardew: each rock it could hide under has a 2% chance (a little more on a lucky day, and 4% more once every creature on the floor is down), besides the rock it hides beneath. A big floor's ladder now turns up long before you have broken half its rocks. Measured with the delve simulator: a first-day Hollow floor takes 12 rocks to find its ladder instead of 28, and the worst tenth of floors 35 instead of 62. A Drifts floor takes 18 instead of 47, and half the time.
+- **The Rootways hold fewer rocks** (15% of their open ground instead of 22%). Your first days no longer end on floor 2 with no energy: with the starting pickaxe a day now reaches about floor 9 instead of 5, for the same ore.
+- **Sinking sand gives way after 0.8 seconds on one tile** (it was 1.5, longer than mining a rock takes, so it never caught anyone mining). Mining from the sand is now the gamble it was meant to be; walking across it is still safe.
+- Fixed: a lost miner standing among rocks could open no way down, leaving the floor with none. The way down now opens on the nearest open ground, however far, and asking the miner again opens it if it is missing. (Found by the delve simulator.)
+- New save data: none.
+
 ## v383: The Ember Gate, and floors only the Cavern has
 - **The Ember Gate (Cavern floor 10):** a camp by the Ember Vent's door. It's safe, with marked ladders on in sight and a small gold seam. Its fire gives back **half** your health, once a day (the Hollow's camp gives it all: the Cavern is the harder descent). Each zone keeps its own day: resting in one camp doesn't spend the other's.
 - **Shaft ladders:** a marked ladder can now be a shaft. It drops 3 to 8 floors at a tenth of your health, now chosen in sight. The hidden shaft under the ladder rock stays, a quarter of the time.

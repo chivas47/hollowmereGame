@@ -549,7 +549,7 @@ Five fish per season. Bite odds are weighted toward easy fish (weight 6 minus di
 
   | Floors | Band | Shape | Mechanic | Built |
   |---|---|---|---|---|
-  | 1-20 | The Rootways | winding tunnels, 36 x 24 (diggers branching from dug tunnels, rounded; 42% open, rocks on 22% of it) | cracked walls (3 pickaxe hits, 2 energy each; bombs break them): up to 3 shortcuts between tunnels 18+ steps apart on foot, up to 2 sealed pockets (60% each) of 3 to 5 copper or iron rocks (iron 35% from floor 6) | v366 |
+  | 1-20 | The Rootways | winding tunnels, 36 x 24 (diggers branching from dug tunnels, rounded; 42% open, rocks on 22% of it; v384: 15%) | cracked walls (3 pickaxe hits, 2 energy each; bombs break them): up to 3 shortcuts between tunnels 18+ steps apart on foot, up to 2 sealed pockets (60% each) of 3 to 5 copper or iron rocks (iron 35% from floor 6) | v366 |
   | 21-40 | The Flooded Galleries | islands over still water, 36 x 24: 8 to 11 round islands besides the landing, joined by L-shaped plank bridges along a spanning tree; rocks on 25% of the land | fishing anywhere in the water: blindfin 45g (difficulty 2) and stonescale 300g (difficulty 4), all year (Stardew's ghostfish and stonefish) | v368 |
   | 41-60 | The Frost Halls | 10 to 13 long halls 2 to 3 wide, each crossing an earlier one (crossings lean to its far end, so they spread), 2 to 4 side rooms; ice across 30% of each hall's length on average; rocks on 20% of dry floor, 5% of ice tiles hold a rock that stops slides (never the ladder) | ice (v375: data/surfaces.js traction, systems/traction.js momentum): the keys push at 1.4 times walking speed a second, speed bleeds away at 0.35 a second (about half in two seconds), top speed 1.3 times walking, a wall gives back a quarter; you carry walking speed onto it and glide on mid-swing; farmer two and creatures the same; a charger's rush skids 0.5 s on; the ice cleats (shoes, defense 1, grip) give full control | v369, v375 |
   | 61-80 | The Bone Crypts | a 4 x 3 grid of chambers 7 x 6, walls of one, two-wide doorways along a random depth-first tree plus 2 to 3 more for loops; pillars (2 x 2 rows) in half the chambers, bones in 40%, a cold brazier in half; rocks on 20% of the floor | darkness (data/hollow.js dark: your light 10 to 64 px, 1.4 times with the glow ring); a brazier takes 1 coal and lights 92 px round it for the visit | v370 |
@@ -1689,6 +1689,10 @@ Stardew's Skull Cavern by role, reached from the Hollow instead of a desert (the
 
 - Gold rocks also appear on Hollow floors 80 and deeper (8% of rocks; Stardew's gold from floor 80).
 
+#### The ladder in every mine (v384, roadmap 122d)
+
+Stardew's ladder rule (data/minerals.js LADDER_CHANCE), in the Hollow, the Cavern, the Vent and the Peak: each rock the ladder could hide under shows it with a chance of 2% + the day's luck / 5 (luck -0.1 to 0.1) + 4% once every creature on the floor is down, besides the rock it hides beneath (Stardew's 1 / stones-left term). The roll is seeded by floor and day. Rocks it may never hide under (in sealed pockets, on ice) never show it. Measured with tools/delve.mjs (starting gear, 40 days): a Rootways floor takes 13 rocks to find the ladder (worst tenth 35) instead of 25 (54), and a first day reaches floor 9 instead of 5, for the same ore. Mid gear in the Drifts: 15 rocks (worst tenth 36) instead of 42 (117), and 45 minutes a floor instead of 114.
+
 #### By depth (v382, roadmap 122; docs/sketches/122-cavern-by-depth.md)
 
 The Cavern is the harder descent (Nuno: it should be a challenge next to the Hollow). It has bands of 10 floors, each ending in a camp or a guardian, and then the Abyss. Every band's mechanic trades speed for greed. It has floor types and marked ladders: plain, busy, locked, cursed chest and lost miner, all offered from floor 2. With no lift, no fifth floor is safe from busy floors. The ladder rock is still a shaft 25% of the time. The bands below the Drifts keep the old one-room floors until their own items.
@@ -1697,16 +1701,16 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 |---|---|---|---|---|---|
 | 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
 | 10 | The Ember Gate (camp, v383) | | hand-built, one screen: the Vent's door, a fire, a gold seam, marked ladders in sight | the fire gives back half your health, once a day (S.sunken.rested; the Hollow's camp: all of it) | none |
-| 11-20 | The Buried Streets | 122d | | sealed tombs | |
-| 21-30 | The Umbrite Veins | 122e | | tremors | |
-| 31-40 | The Drowned Necropolis | 122f | | rising water | |
-| 41+ | The Abyss | 122g | borrowed | two mechanics at once | |
+| 11-20 | The Buried Streets | 122e | | sealed tombs | |
+| 21-30 | The Umbrite Veins | 122f | | tremors | |
+| 31-40 | The Drowned Necropolis | 122g | | rising water | |
+| 41+ | The Abyss | 122h | borrowed | two mechanics at once | |
 
 | Sinking sand (data/sunken.js) | Value | Counterpart |
 |---|---|---|
 | Cover | 5 to 8 patches of 14 to 34 tiles, at most 40% of the open floor; never on the landing | ours |
 | Walking on it | 0.6 of walking pace, quick to answer (data/surfaces.js sand); flyers pass over | ours (no Stardew sand) |
-| Gives way | after 1.5 s on one tile; opens 1.2 s later | ours |
+| Gives way | after 0.8 s on one tile (v384; was 1.5, longer than mining a rock); opens 1.2 s later | ours |
 | Caught in a sinkhole | falls 2 to 4 floors, 10% of max health | Stardew's shafts by role (3 to 15 floors, a fall's damage); our shaft's 10% |
 | Sinkhole left open | Use drops you through it on purpose, the same fall | as a shaft |
 | A rock on sand | leaves sand when it breaks | |

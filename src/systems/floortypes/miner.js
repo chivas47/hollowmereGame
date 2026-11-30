@@ -8,6 +8,7 @@ import { drawPerson } from '../../render/sprites.js';
 import { here } from '../floorKit.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, MINER } from '../../data/floors.js';
+import { MINE } from '../mine.js';
 import { playerTile } from '../world.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, along, openExits, nearOpen, giveLoot } from '../floorKit.js';
@@ -26,11 +27,13 @@ defineFloor('miner', {
     [MINER]: {
       use() {
         const st = state(), m = st.miner;
-        if (st.found) { notify('"Go on ahead. I\'ll follow the rope marks back up, now I know where I am."'); return; }
+        // v384: the way down opens on the nearest open floor, however far (it was only within 2 steps: among rocks there
+        // could be none, and the floor had no way on: found by tools/delve.mjs); asked again with no way open, it opens
+        const way = () => { const spot = nearOpen(m.x, m.y, 1, 2) || nearOpen(m.x, m.y, 1, 99); if (spot) openExits(spot[0], spot[1]); };
+        if (st.found) { if (!MINE.exits.length) way(); notify('"Go on ahead. I\'ll follow the rope marks back up, now I know where I am."'); return; }
         st.found = true;
         notify('"Oh, thank the stones! My lamp went out hours ago. The way down is right here, I marked it. And take this, for finding me."');
-        const spot = nearOpen(m.x, m.y, 1, 2);
-        if (spot) openExits(spot[0], spot[1]);
+        way();
         giveLoot(); emit('sfx', 'chime'); changed();
       },
       prompt: () => (state().found ? 'Talk to the miner' : 'Help the lost miner'),

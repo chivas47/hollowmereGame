@@ -8,7 +8,7 @@ import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
-import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS } from '../data/minerals.js';
+import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
 import { rng } from '../render/pixel.js';
 import { placePlayer, useEnergy } from './world.js';
 import { swingAt } from './effects.js';
@@ -18,6 +18,7 @@ import { GEODE_CHANCE, geodeFor } from '../data/guild.js';
 import { CAVERN } from '../data/cavern.js';
 import { RINGS } from '../data/weapons.js';
 import { BUSY, MONSTERS } from '../data/monsters.js';
+import { slimes, monstersOn } from './monsters.js';
 import { VENT } from '../data/forge.js';
 import { tier } from '../data/upgrades.js';
 import { PEAK } from '../data/nuts.js';
@@ -51,7 +52,7 @@ export function openWay(x, y) {
 // v380 (roadmap 121d): every random number a floor uses comes from its own seed, by purpose, so changing one stage
 // never shifts another's rolls (and every saved day keeps its floors). floor: the shape and rocks; the others each
 // their own decision.
-const SEEDS = { floor: [7919, 104729, 0], deep: [4243, 7121, 99], modifier: [9973, 3301, 5], rich: [131, 17, 3], layout: [313, 911, 7] };
+const SEEDS = { floor: [7919, 104729, 0], deep: [4243, 7121, 99], modifier: [9973, 3301, 5], rich: [131, 17, 3], layout: [313, 911, 7], ladder: [6007, 2087, 13] };   // v384: ladder, the rocks' chance to show it
 export const floorRoll = (purpose, n, salt = 0) => { const [a, b, c] = SEEDS[purpose]; return rng(n * a + G.S.day * b + c + salt); };
 // The reachable open tile nearest the middle of a floor (a ladder's place when no rock can hide it).
 function middleOf(g) {
@@ -107,6 +108,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
     if (!pocketKeys.has(`${x},${y}`)) keys.push(`${x},${y}`);   // the ladder is never sealed in a pocket
   }));
   MINE.ladder = keys.length && !special ? keys[Math.floor(R() * keys.length)] : null;   // v367: a landmark's ladder is in sight, a lair's opens when its guardian falls
+  MINE.ladderable = new Set(keys); MINE.ladderRoll = floorRoll('ladder', n, Z.salt);   // v384: any of these rocks may show it (Stardew's rule: data/minerals.js LADDER_CHANCE)
   // 5. the floor's type (v376, data/floors.js): the ladder you took decides it; by the lift or the entrance, plain or busy (v259)
   const liftStop = Z.lift && n % CHECKPOINT_EVERY === 0;   // the lift's stops are never busy
   const busyRoll = Z.busy && n >= BUSY.from && !liftStop && R() < BUSY.chance;
@@ -287,7 +289,11 @@ export function breakRock(tx, ty, quiet = false) {
   const ground = MINE.rocks[key].under || 'f';   // v382: what the rock sat on (sand in the Drifts)
   delete MINE.rocks[key];
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
-  if (key === MINE.ladder) {
+  // v384: the ladder shows under the rock it hides beneath, or by Stardew's chance under any rock it could hide under
+  const L = LADDER_CHANCE, found = key === MINE.ladder || (!!MINE.ladder && MINE.ladderable?.has(key)
+    && MINE.ladderRoll() < L.base + L.luck * luck() + (monstersOn() === 'mine' && slimes.length ? 0 : L.cleared));
+  if (found) {
+    MINE.ladder = null;   // one way down a floor
     const shaft = MINE.zone === 'cavern' && Math.random() < CAVERN.shaft;   // v38
     if (shaft) MAPS.mine.grid[ty][tx] = '!'; else openWay(tx, ty);   // v376: in the Hollow, the marked ladders
     notify(shaft ? 'You found a shaft! It drops several floors.' : 'You found a ladder down!');
