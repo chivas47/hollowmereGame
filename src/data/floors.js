@@ -6,6 +6,9 @@
 // When the way down opens, EXITS ladders appear, each leading to a type drawn here (two different ones when it can);
 // arriving by the lift or the entrance gives a plain floor, or a busy one as before (data/monsters.js BUSY).
 // v379 (roadmap 121c): band: a type only offered for floors of that band (a zone's bands: data/zones.js), built on its mechanic.
+// v383 (roadmap 122b): drop: the ladder to it is a shaft, falling `floors` [fewest, most] at `hurt` of your health onto a
+// plain floor (systems/mine.js fallDown); such a type is never a floor itself.
+import { CAVERN } from './cavern.js';
 export const FLOORS = {
   plain:  { name: 'a plain floor', goal: 'Find the ladder under a rock.', from: { hollow: 1, cavern: 1 }, weight: 5, reward: false },
   clear:  { name: 'a busy floor', goal: 'Defeat every creature.', from: { hollow: 10, cavern: 2 }, weight: 2, reward: true },
@@ -39,6 +42,18 @@ export const FLOORS = {
   eruption: { band: 'magma', name: 'an eruption', goal: 'Lava flooding! Reach the ladder!', soon: 'Lava in {s} s! Reach the ladder!', from: { hollow: 82 }, weight: 3, reward: true, own: true,
     start: 3, speed: 1.9, warn: 2, hurt: 0.2, safe: 2, fill: '~', begin: 'The ground splits behind you and lava pours through! Run!', caught: 'Lava licks at your boots! You leap clear, burned.' },
   // song (the Crystal Hollows' singing crystals): no ladder rock; strike the three crystals in the order the tablet shows
+  // v383 (roadmap 122b): the Sunken Cavern's own, about speed against greed (docs/sketches/122-cavern-by-depth.md)
+  // shaft: a marked ladder that is a shaft: the Cavern's usual drop and cost, now chosen in sight (the hidden one under
+  // the ladder rock stays, CAVERN.shaft)
+  shaft: { name: `a shaft, ${CAVERN.shaftDrop[0]} to ${CAVERN.shaftDrop[1]} floors down`, goal: '', from: { cavern: 3 }, weight: 2, reward: false,
+    drop: { floors: CAVERN.shaftDrop, hurt: CAVERN.shaftHurt } },
+  // hoard: `rich` times the floor's gold and umbrite rocks (Stardew's treasure floors by role, paid in ore); no ladder
+  // rock: the hoard's keeper (its toughest creature, `tough` times its health) opens the way down when it falls
+  hoard: { name: 'a hoard floor', goal: 'Gold and umbrite all over, and no way down until the hoard\'s keeper falls.', from: { cavern: 4 }, weight: 2, reward: false, own: true,
+    rich: 2, tough: 2 },
+  // sinkhole (the Drifts' sinking sand): no ladder; `holes` sinkholes already open in the sand. Drop through one.
+  sinkhole: { band: 'drifts', name: 'a sinkhole floor', goal: 'No ladder here: the sand has given way all over. Drop through a sinkhole.', from: { cavern: 3 }, weight: 3, reward: false, own: true,
+    holes: [4, 6] },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;

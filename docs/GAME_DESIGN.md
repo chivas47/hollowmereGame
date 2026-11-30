@@ -1696,6 +1696,7 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 | Floors | Band | Built | Shape | Mechanic | Creatures |
 |---|---|---|---|---|---|
 | 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
+| 10 | The Ember Gate (camp, v383) | | hand-built, one screen: the Vent's door, a fire, a gold seam, marked ladders in sight | the fire gives back half your health, once a day (S.sunken.rested; the Hollow's camp: all of it) | none |
 | 11-20 | The Buried Streets | 122c | | sealed tombs | |
 | 21-30 | The Umbrite Veins | 122d | | tremors | |
 | 31-40 | The Drowned Necropolis | 122e | | rising water | |
@@ -1709,6 +1710,14 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 | Caught in a sinkhole | falls 2 to 4 floors, 10% of max health | Stardew's shafts by role (3 to 15 floors, a fall's damage); our shaft's 10% |
 | Sinkhole left open | Use drops you through it on purpose, the same fall | as a shaft |
 | A rock on sand | leaves sand when it breaks | |
+
+The Cavern's own floor types (v383; also plain, busy, locked, cursed chest and lost miner, from floor 2):
+
+| Type | From | What it is | Counterpart |
+|---|---|---|---|
+| shaft | 3 | a marked ladder that is a shaft: 3 to 8 floors down, 10% of max health, onto a plain floor | the Skull Cavern's shafts, chosen in sight |
+| hoard | 4 | gold and umbrite rocks twice as common; no ladder rock; the toughest creature (twice its health, a crown) opens the way down where it falls | Stardew's treasure floors, paid in ore |
+| sinkhole | 3 (the Drifts only) | no ladder; 4 to 6 open sinkholes out across the sand (more than 8 steps from the landing); drop through one | the band's sinkholes as a whole floor |
 - Watering can: Gold can 85 water, 10,000g and 5 gold bars; Umbrite can 100 water, 25,000g and 5 umbrite bars (Stardew's gold and iridium cans).
 - Lodge goals: 100 sand wraiths (Desert veil hat; Stardew 100 mummies), 50 scorch rex (Crested helm; Stardew 50 pepper rex).
 - v230 lodge goals for the chargers, one a zone, each counting all its chargers: 150 in the Hollow (burrow beetles, tusk boars, stone rams, gloom hounds) for the savage ring (after each defeat you move faster for 3 s: 2 speed-buff points, +30%; Stardew's savage ring, from its 150 void spirits); 60 in the Sunken Cavern (dune scuttlers, sand bulls) for the horned helm (a hat; Stardew's hard hat from 30 duggies); 60 in the Ember Vent (cinder hounds, magma rams) for the brace ring (the sword's block lasts twice as long, 1.2 s; ours).
