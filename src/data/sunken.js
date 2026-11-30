@@ -11,7 +11,7 @@
 // starts to give (SINKING) and opens `warn` seconds later into a sinkhole: drop through, on purpose or caught in it,
 // `drop` floors at a cost of `hurt` of your health (a shaft's role, CAVERN.shaftHurt), or step off in time.
 export const SAND = 'ȷ', SINKING = 'ȹ', SINKHOLE = 'ȼ';
-export const SINK = { still: 1.5, warn: 1.2, drop: [2, 4], hurt: 0.1 };
+export const SINK = { still: 0.8, warn: 1.2, drop: [2, 4], hurt: 0.1 };   // v384 (roadmap 122d): still was 1.5 s, longer than mining a rock takes, so the sand never caught anyone mining (tools/delve.mjs)
 
 export const CAVERN_BANDS = [
   { id: 'drifts', name: 'The Drifts', from: 1, to: 10, look: 'sand', shape: 'dunes', size: { w: 30, h: 20 }, rocks: 0.32,

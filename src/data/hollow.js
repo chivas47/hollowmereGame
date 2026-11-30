@@ -13,7 +13,9 @@ export { LANDMARK_AT };
 export const BAND_SIZE = 20;
 
 export const BANDS = [
-  { id: 'rootways', name: 'The Rootways', from: 1, to: 20, look: 'root', shape: 'tunnels', size: { w: 36, h: 24 }, rocks: 0.22,
+  { id: 'rootways', name: 'The Rootways', from: 1, to: 20, look: 'root', shape: 'tunnels', size: { w: 36, h: 24 }, rocks: 0.15,
+    // v384 (roadmap 122d): rocks 0.22 to 0.15, with Stardew's ladder rule (data/minerals.js LADDER_CHANCE): a first-day floor
+    // no longer eats most of a day's energy (worst tenth of floors: 62 rocks to find the ladder, now about 35: tools/delve.mjs)
     open: 0.42, cracks: { hp: 3, shortcuts: 3, far: 18, pockets: 2, pocketChance: 0.6, pocketRocks: [3, 5] },
     arrive: 'Roots thread the walls here. Cracked rock gives way to a pickaxe.',
     // v367 (roadmap 120b): floor 10, a camp the old miners left: no creatures, the ladder in sight, a campfire, a seam.
