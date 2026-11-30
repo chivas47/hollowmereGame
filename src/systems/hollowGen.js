@@ -4,6 +4,7 @@
 import { CRACK, WATER, BRIDGE_H, BRIDGE_V, ICE, CRYPT, LAVA, CRYSTAL } from '../data/hollow.js';
 import { tileKind } from '../data/mineTiles.js';
 import { SAND, TOMB } from '../data/sunken.js';
+import { LEDGE } from '../data/climbs.js';
 
 const SPAWN = { x: 2, y: 1 };   // the ladder up sits just above, at (2, 0); the landing is x 1-4, y 1-4
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -632,4 +633,37 @@ export function slag(R, band, rockFor) {
   return { grid: g, pockets: [], shortcuts: [], noLadder };
 }
 
-export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets, veins, slag };
+// v392 (roadmap 123c): the Smoke Peak's Ash Slopes: terraces stepping down the mountain, the landing's on top. Each
+// terrace ends in a ledge (LEDGE: open, a drop back a floor) broken by ramps, two tiles wide, that switch from side to
+// side down the slope; outcrops of rock stand on the terraces. Ledges stop routes (data/mineTiles.js), so every
+// terrace joins the landing by its ramps.
+export function slopes(R, band, rockFor) {
+  const { w, h } = band.size, Tr = band.terraces, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
+  g[0][SPAWN.x] = 'U';
+  const pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
+  let y = 5, side = R() < 0.5 ? 0 : 1;   // the first ledge under the landing's terrace (rows 1 to 4)
+  const clear = new Set();   // the ramps and the tiles just above and below them: never a rock
+  while (y < h - 3) {
+    for (let x = 1; x < w - 1; x++) g[y][x] = LEDGE;
+    for (let k = 0, n = pick(Tr.ramps); k < n; k++, side = 1 - side) {   // ramps, switching sides
+      const half = Math.floor((w - 2) / 2), x0 = 1 + side * half + Math.floor(R() * (half - 2));
+      g[y][x0] = 'f'; g[y][x0 + 1] = 'f';
+      for (const a of [x0, x0 + 1]) for (const b of [y - 1, y, y + 1]) clear.add(`${a},${b}`);
+    }
+    y += 1 + pick(Tr.height);
+  }
+  for (let i = 0, n = 4 + Math.floor(R() * 4); i < n; i++) {   // outcrops on the terraces
+    const x = 3 + Math.floor(R() * (w - 6)), yy = 2 + Math.floor(R() * (h - 4));
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1]]) if (g[yy + b]?.[x + a] === 'f' && !inLanding(x + a, yy + b) && g[yy + b + 1]?.[x + a] !== LEDGE && g[yy + b - 1]?.[x + a] !== LEDGE) g[yy + b][x + a] = 'X';
+  }
+  sealCutOff(g);   // an outcrop that closed off a corner
+  for (let yy = 1; yy < h - 1; yy++) for (let x = 1; x < w - 1; x++) {
+    if (g[yy][x] !== 'f' || inLanding(x, yy) || R() > band.rocks) continue;
+    if (clear.has(`${x},${yy}`)) continue;   // a ramp, and its mouths, stay clear
+    g[yy][x] = rockFor(R(), false);
+  }
+  return { grid: g, pockets: [], shortcuts: [] };
+}
+
+export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets, veins, slag, slopes };

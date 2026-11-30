@@ -21,6 +21,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v392: The Ash Slopes
+- **The Ash Slopes, Smoke Peak floors 1 to 4:** terraces of grey ash in the open air, stepping down the mountain, each above a ledge with a ramp or two through it, switching sides. Stormwings, ash swarms and scorch rex live here.
+- **Ledges:** nothing stops you at the edge. Step onto one and you drop back a floor, losing 5% of your health; off floor 1, you tumble all the way to the mountain's foot.
+- **Gusts:** every 8 to 12 seconds the wind rises. Ash streams across the floor the way it will blow, then for two seconds it pushes you and every creature, mostly downhill toward the ledge below. Lean into it, and stay off the edges.
+- **Gales** (the Ash Slopes only): the wind barely lets up, harder and longer, always blowing from where the ladders stand across the slopes. A chest waits by them.
+- **The Lookout on floor 5:** a camp open to the sky, the island far below. Its fire gives back half your health once a day.
+- New save data: none (the Lookout's day goes in `climbs.peak.rested`).
+
 ## v391: The Bellows
 - **The Bellows, Ember Vent floors 6 to 9:** long brass-red halls crossed by lines of fire vents. Each line keeps its own beat: it glows, blasts fire for a moment, then rests. Standing in a blast costs 12% of your health and throws you clear. Watch the glow; cross between blasts. Ember golems, magma rams and cinder hounds live here.
 - **The Bellows Rest on floor 5:** a still camp off the furnace. Its fire gives back half your health once a day, and its pool refills your watering can. (Still mine water now refills the can anywhere.)

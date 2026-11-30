@@ -15,6 +15,8 @@ export const COOLED = 'ɉ';   // quenched lava, cooled to black slag (walkable)
 export const QUENCH = { water: 1, energy: 2 };
 // v391 (roadmap 123b): a fire vent's grate in the Bellows (walkable; it blasts on its line's beat).
 export const VENT_GRATE = 'Ɋ';
+// v392 (roadmap 123c): the edge of an Ash Slopes terrace: open (nothing stops you), and a drop back a floor.
+export const LEDGE = 'ɋ';
 
 export const VENT_BANDS = [
   { id: 'slag', name: 'The Slag Galleries', from: 1, to: 4, look: 'slag', shape: 'slag', size: { w: 30, h: 20 }, rocks: 0.28,
@@ -52,6 +54,36 @@ export const VENT_BANDS = [
       arrive: 'A still room off the furnace, a pool of clear water and an old fire. Fill your can here.' } },
 ];
 export const PEAK_BANDS = [
-  { id: 'ash', name: 'The Ash Slopes', from: 1, to: 4, look: null, shape: 'room', kinds: ['stormwing', 'ashswarm', 'rex'] },
-  { id: 'crown', name: 'The Smoke Crown', from: 5, to: 9, look: null, shape: 'room', kinds: ['cragspitter', 'cragshell', 'serpent'] },
+  // v392 (roadmap 123c): the Ash Slopes: terraces in the open air (shape 'slopes': terraces, how tall; ramps, how many
+  // gaps each ledge leaves), each above a ledge (LEDGE): step onto one and you drop back a floor (off floor 1, out of
+  // the Peak), losing `ledge.hurt` of your health (Nuno: keep the ledges). gust: every `every` seconds the wind rises:
+  // ash streams first for `warn` seconds, then it blows for `blow` seconds, pushing everyone at `push` times walking
+  // pace (creatures too), mostly downhill toward the ledge below (dirs: weights for down, left, right). Lean into it.
+  { id: 'ash', name: 'The Ash Slopes', from: 1, to: 4, look: 'ash', shape: 'slopes', size: { w: 30, h: 20 }, rocks: 0.55,   // terraces and ledges leave less room: 0.55 keeps a run's ore (tools/delve.mjs)
+   
+    terraces: { height: [3, 4], ramps: [1, 2] }, ledge: { hurt: 0.05 }, kinds: ['stormwing', 'ashswarm', 'rex'],
+    gust: { every: [8, 12], warn: 1.5, blow: 2, push: 0.6, dirs: { down: 3, left: 1, right: 1 } },
+    arrive: 'Terraces of ash in the open air, and the drop below each one. The wind gusts here: watch the ash, and lean into it.' },
+  // v392: floor 5, the Lookout (the Smoke Crown's first floor): a camp open to the sky, the island far below; safe, its
+  // fire gives back half your health once a day (as the other climbs' camps). The Smoke Crown's own floors: roadmap 123d.
+  { id: 'crown', name: 'The Smoke Crown', from: 5, to: 9, look: null, shape: 'room', kinds: ['cragspitter', 'cragshell', 'serpent'],
+    landmarkAt: 1, landmark: { name: 'The Lookout', heal: 0.5, plan: [
+      'XXUXXXXXXXXXXXXXXXXXXXXX',
+      'XffffffXXXXXXXXXXXXXXXXX',
+      'XffffffffXXXXXXXXXXXXXXX',
+      'XfffffffffffffXXXXXXXXXX',
+      'XXffffffffffffffffXXXXXX',
+      'XXXfffffffffȵffffff#XXXX',
+      'XXXffffffffffffffffffXXX',
+      'XXXXfffffffffffffffffXXX',
+      'XXXXXffffffffffffLfffXXX',
+      'XXXXXXfffffffffffffffXXX',
+      'XXXXXXXfffffffffffffXXXX',
+      'XXXXXXXXXffffffffffXXXXX',
+      'XXXXXXXXXXXXffffXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+    ],
+      arrive: 'A ledge open to the sky, the whole island far below. Climbers kept a fire here, out of the wind.' } },
 ];

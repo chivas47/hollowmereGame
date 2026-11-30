@@ -10,9 +10,10 @@ import { ROCKS } from './minerals.js';
 import { CRACK, CAMPFIRE, WATER, ICE, LAVA, CRYSTAL, CRYPT } from './hollow.js';
 import { KEY, CURSED, MINER, POOL, TABLET } from './floors.js';
 import { SINKHOLE, TOMB } from './sunken.js';
+import { LEDGE } from './climbs.js';
 
 const KINDS = {
-  wall: ['X', CRACK, WATER, POOL, LAVA.tile, CRYSTAL.pillar, CRYSTAL.seal, TOMB.seal],   // v386: a tomb's slab, until its lever is pulled
+  wall: ['X', CRACK, WATER, POOL, LAVA.tile, CRYSTAL.pillar, CRYSTAL.seal, TOMB.seal, LEDGE],   // v392: a ledge: open, but no route crosses it (a drop back a floor)   // v386: a tomb's slab, until its lever is pulled
   object: ['L', 'U', '!', '^', '>', '=', '<', CAMPFIRE.tile, LAVA.smelter, ICE.peg, ICE.pegEmpty, CRYSTAL.anvil, ...CRYSTAL.song,
     CRYPT.brazier, CRYPT.lit, CRYPT.bones, CRYPT.altar, KEY.hatch, CURSED, MINER, TABLET, SINKHOLE, TOMB.lever, TOMB.pulled],   // v382: a sinkhole, like a shaft; v386: a tomb's lever
   rock: [...Object.keys(ROCKS), '$'],
