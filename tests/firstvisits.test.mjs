@@ -64,7 +64,7 @@ test('the first faint plays in the ward with the bill instead of the note; the n
   assert.ok(!G.S.cutscenes.clinic && !G.cut.id.includes('clinic'), 'waking in the ward is not walking in');
   skipAll();
   assert.ok(seen('faint'));
-  G.S.map = 'farm'; G.S.hp = 5; G.hurtT = 0;
+  G.S.map = 'farm'; G.S.hp = 5; G.hurtT = 0; G.graceT = 0;   // past the grace after the scene
   hurtPlayer(50); update(0);
   assert.equal(G.cut, null);
   assert.equal(messages.length, 1);

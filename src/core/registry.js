@@ -28,9 +28,19 @@ export function addEntities(fn) { entityProviders.push(fn); }
 export function collectEntities() { return entityProviders.flatMap((fn) => fn()); }
 
 // Updaters: called every frame while the game is not paused.
-const updaters = [];
-export function addUpdater(fn) { updaters.push(fn); }
-export function runUpdaters(dt) { updaters.forEach((fn) => fn(dt)); }
+// The hostile world (monsters and their shots, timed hazards, bombs, night spawns) registers with addWorldUpdater:
+// those stand still while the world is held. A hold is a reason the farmer cannot act (addHold: a cutscene,
+// systems/cutscene.js), so nothing moves on, hurts or traps them meanwhile; health.js also refuses harm while held.
+// Everything else (the scene itself, the HUD, animation) keeps running. Order of registration is kept.
+const updaters = [], holds = [];
+export function addUpdater(fn) { updaters.push({ fn, world: false }); }
+export function addWorldUpdater(fn) { updaters.push({ fn, world: true }); }
+export function addHold(fn) { holds.push(fn); }
+export const worldHeld = () => holds.some((h) => h());
+export function runUpdaters(dt) {
+  const held = worldHeld();
+  for (const u of updaters) if (!(u.world && held)) u.fn(dt);
+}
 
 // v112: prompts, what Use would do on the faced tile, for the HUD. Mirrors addInteraction's priorities:
 // fn(ctx) returns a short verb phrase ("Talk to Mara") or null. Nothing runs; it only describes.

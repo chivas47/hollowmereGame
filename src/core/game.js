@@ -6,6 +6,7 @@ export const G = {
   lock: false,      // true while a minigame holds the player in place (fishing)
   fishing: null,    // current fishing attempt, see systems/fishing.js
   hurtT: 0,         // seconds of invulnerability left after being hit
+  graceT: 0,        // seconds of grace after a cutscene: no harm to either farmer, no blink (systems/health.js)
   talking: null,    // id of the NPC in conversation
   swing: null,      // current tool effect {tx, ty, kind, t}
   anim: null,       // v74: the player's current action pose (systems/animation.js)

@@ -6,7 +6,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addUpdater, addEntities, addLayer } from '../core/registry.js';
+import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
@@ -60,7 +60,7 @@ export function explode(px, py, radius, damage, safe = false) {
   if (broke > 1) notify(`The blast broke ${broke} rocks.`);
 }
 
-addUpdater((dt) => {
+addWorldUpdater((dt) => {   // a lit fuse waits out a cutscene
   for (const b of [...bombs]) {
     b.t -= dt;
     if (b.t > 0) continue;

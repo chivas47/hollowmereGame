@@ -6,7 +6,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addUpdater, addInteraction, addLayer } from '../core/registry.js';
+import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { venueMap } from '../data/venues.js';
@@ -276,7 +276,7 @@ function startBoss() {
   emit('sfx', 'hurt');
   notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
 }
-addUpdater((dt) => {
+addWorldUpdater((dt) => {
   const S = G.S;
   if (!S?.dusk) return;
   run.t += dt;

@@ -4,7 +4,7 @@
 import { G } from '../core/game.js';
 import { has } from './professions.js';
 import { on, emit, changed } from '../core/events.js';
-import { addUpdater } from '../core/registry.js';
+import { addUpdater, worldHeld } from '../core/registry.js';
 import { CLINIC_BED, MAPS } from '../data/maps.js';
 import { SHOPS, CLINIC } from '../data/town.js';
 import { moveBox, placePlayer } from './world.js';
@@ -19,8 +19,11 @@ const INVULNERABLE = 1, KNOCKBACK = 10;
 export const lowHealth = (hp = G.S.hp, max = G.S.maxHp) => hp > 0 && hp < max * HURT.low;
 export const tinted = (hurtT) => hurtT > INVULNERABLE - HURT.tint;
 
+// No harm while the farmer cannot act: a dialog open (v141), the world held for a cutscene, or the grace after one.
+const sheltered = () => G.paused || worldHeld() || G.graceT > 0;
+
 export function hurtPlayer(dmg, fromX, fromY) {
-  if (G.hurtT > 0 || G.paused || G.dialog.you) return;   // v141: no harm while your dialog is open
+  if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
   const S = G.S, n = taken(dmg);
   S.hp = Math.max(0, S.hp - n);
@@ -39,7 +42,7 @@ const taken = (dmg) => Math.max(1, Math.round(dmg * (has('acrobat') ? 0.75 : 1))
 // v143: a monster reaches farmer two.
 export function hurtPartner(dmg, fromX, fromY) {
   const p = G.P2, P = G.S.partner;
-  if (!p || p.hurtT > 0 || G.paused || G.dialog.p2) return;
+  if (!p || p.hurtT > 0 || sheltered() || G.dialog.p2) return;
   if (p.block > 0) { p.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY, who: 'p2' }); return; }   // v231: their block
   const n = asPartnerStats(() => taken(dmg));   // v332: their own professions (the acrobat)
   P.hp = Math.max(0, P.hp - n);
@@ -90,5 +93,6 @@ function faint() {
   changed();
 }
 
-addUpdater((dt) => { if (G.hurtT > 0) G.hurtT -= dt; if (G.P2?.hurtT > 0) G.P2.hurtT -= dt; });
+addUpdater((dt) => { if (G.hurtT > 0) G.hurtT -= dt; if (G.P2?.hurtT > 0) G.P2.hurtT -= dt; if (G.graceT > 0 && !worldHeld()) G.graceT = Math.max(0, G.graceT - dt); });
+on('cutscene:end', () => { G.graceT = HURT.grace; });
 on('day:start', () => { G.S.hp = G.S.maxHp; });   // v332: farmer two's to their own top (systems/partner.js)

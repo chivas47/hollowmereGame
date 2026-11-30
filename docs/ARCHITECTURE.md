@@ -24,7 +24,7 @@ src/
     controls.js       v119: key bindings per browser: actionOf(code), keyName(action) for messages, bind(), resetControls()
     motion.js         v125: motion settings per browser: particles, shake, hit-stop, cosmetic speed; setMotion()
     pad.js            v126: the controller's pure parts: stickDirs(), nextInDirection() (menu focus); tested
-    registry.js       addInteraction, addLayer, addEntities, addUpdater (+ run/draw/collect)
+    registry.js       addInteraction, addLayer, addEntities, addUpdater, addWorldUpdater, addHold, worldHeld (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
   data/               content only, no logic
@@ -334,6 +334,8 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames, the ossuary's dark and the Gravewarden's bar.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. |
+| `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
+| `addHold(fn)` | A reason the farmer cannot act; `fn()` returns true while it lasts. systems/cutscene.js holds while `G.cut`. | While any hold is on, world updaters stand still and health.js refuses harm; for `HURT.grace` s after a cutscene ends, harm is still refused (`G.graceT`). |
 | `addPrompt(priority, fn)` | The HUD's Use prompt (v112). `fn({tx, ty, tile, mapId, item})` returns a short phrase ("Talk to Ines") or null; it must not change anything. v306: systems/reach.js also uses prompts to pick which nearby tile Use acts on, so anything Use can do on a tile should have a prompt, or it is only reached when it is in front. | Use the same priority as the matching `addInteraction`, so the prompt names what Use would actually do. |
 
 ### Interaction priorities in use

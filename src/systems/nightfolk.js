@@ -3,14 +3,14 @@
 // join its slimes (systems/farmPerks.js) rather than replacing them.
 import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
-import { addUpdater } from '../core/registry.js';
+import { addWorldUpdater } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MONSTERS, NIGHTFOLK, kindsIn } from '../data/monsters.js';
 import { spawnSlimes } from './monsters.js';
 
 export const nightKind = (season = today().season) => kindsIn('night').find((k) => MONSTERS[k].season === season);
 const nights = {};   // map -> the day its creatures last came out
-addUpdater(() => {
+addWorldUpdater(() => {
   const S = G.S, map = S?.map;
   if (!S || (map !== 'farm' && map !== 'wilds') || S.time < NIGHTFOLK.from || nights[map] === S.day) return;
   const kind = nightKind();

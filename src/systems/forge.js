@@ -2,7 +2,7 @@
 // Trinkets (one worn, G.S.trinket) act while you are underground: see the updater below.
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addUpdater } from '../core/registry.js';
+import { addWorldUpdater } from '../core/registry.js';
 import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS } from '../data/forge.js';
 import { WEAPONS } from '../data/weapons.js';
 import { gemCount } from './gear.js';
@@ -51,7 +51,7 @@ export function enchantTool(tool) {
 
 // ---- Trinkets ----
 let tick = 0;
-addUpdater((dt) => {
+addWorldUpdater((dt) => {
   const S = G.S;
   if (!S.trinket || S.map !== 'mine') return;
   tick += dt;

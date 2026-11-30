@@ -8,7 +8,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed } from '../core/events.js';
-import { addInteraction, addPrompt, addLayer, addUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addLayer, addWorldUpdater } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { FLOORS } from '../data/floors.js';
 import { zoneOf } from '../data/zones.js';
@@ -46,7 +46,7 @@ on('mine:floor', (ev) => {
 on('monster:slain', (ev) => { if (ev.map === 'mine') current()?.onSlain?.(ev); });
 on('fish:landed', (ev) => { if (ev.map === 'mine') current()?.onFish?.(ev); });
 on('mine:cleared', () => current()?.onCleared?.());
-addUpdater((dt) => current()?.update?.(dt));
+addWorldUpdater((dt) => current()?.update?.(dt));   // a floor's clock (the fall, rune fades, waves) holds in a cutscene
 
 addInteraction(74, (ctx) => {
   if (ctx.mapId !== 'mine') return false;

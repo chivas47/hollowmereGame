@@ -6,7 +6,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed } from '../core/events.js';
-import { addUpdater, addEntities } from '../core/registry.js';
+import { addUpdater, addEntities, addHold } from '../core/registry.js';
 import { CUTSCENE, CUTSCENES } from '../data/cutscenes.js';
 import { VENT } from '../data/forge.js';
 import { PEAK } from '../data/nuts.js';
@@ -49,6 +49,9 @@ function begin({ id, then, cast, vars, script, choose }) {
   emit('cutscene:start', id); changed();   // the HUD's place name follows you to the scene
   if (G.cut) next();   // a listener may have ended it already (the balance bot skips every scene)
 }
+
+// Drops the scene playing and any waiting, without their endings (a fresh game in the tests starts with none).
+export function dropCutscenes() { queue.length = 0; G.cut = null; G.graceT = 0; }
 
 export function finish() {
   const c = G.cut;
@@ -207,6 +210,7 @@ export function update(dt) {
   emit('cutscene:frame');
 }
 addUpdater(update);
+addHold(() => !!G.cut);   // the world holds still while a scene plays: you cannot move, so nothing may come at you
 
 // The neighbours in the scene, drawn like the real ones (their looks for the season).
 addEntities(() => (G.cut ? Object.values(G.cut.actors).map((a) => {
