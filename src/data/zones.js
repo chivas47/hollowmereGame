@@ -11,7 +11,8 @@
 //   doors     floor -> { x, y, tile }: a door kept on that floor however it is built (the Hollow's to the Cavern, ...)
 //   top       the floor where the zone ends in a quiet room ('forge', 'summit'), from that floor on
 //   deepest(S, n)  records the deepest floor reached
-//   bands     the zone's depth bands (data/hollow.js BANDS for the Hollow): shapes, looks, landmarks, guardians
+//   bands     the zone's depth bands (data/hollow.js BANDS for the Hollow): shapes, looks, landmarks, guardians; deep(n,
+//             roll): what a floor of its deepest band borrows (data/bands.js deepIn)
 //   types     whether its floors have types and marked ladders (data/floors.js, systems/floors.js; which types, and from
 //             which floor: each type's from[zone])
 //   lift      whether it has the lift (its stops, every fifth floor, are never busy)
@@ -26,9 +27,9 @@ import { CAVERN, HOLLOW_GOLD } from './cavern.js';
 import { VENT } from './forge.js';
 import { PEAK } from './nuts.js';
 import { CHEST_CHANCE } from './guild.js';
-import { BANDS, bandOf, specialOf } from './hollow.js';
+import { BANDS, bandOf, specialOf, deepFloor } from './hollow.js';
 import { CAVERN_BANDS } from './sunken.js';
-import { bandIn, specialAt } from './bands.js';
+import { bandIn, specialAt, deepIn } from './bands.js';
 
 // The rock a share of rolls gives, from a list of [tile, share] tried in order, else plain stone.
 const pick = (roll, list) => { let acc = 0; for (const [t, p] of list) { acc += p; if (roll < acc) return t; } return 'r'; };
@@ -43,7 +44,7 @@ export const ZONES = {
     },
     doors: { [CAVERN.doorFloor]: { ...CAVERN.door, tile: '^' } },
     deepest: (S, n) => { S.mineDeepest = Math.max(S.mineDeepest, n); },
-    bands: { list: BANDS, of: bandOf, special: specialOf }, types: true, lift: true, modifiers: true, record: (S) => S.hollow, beaten: (S) => S.hollow?.beaten || [],
+    bands: { list: BANDS, of: bandOf, special: specialOf, deep: deepFloor }, types: true, lift: true, modifiers: true, record: (S) => S.hollow, beaten: (S) => S.hollow?.beaten || [],
     busy: true, chest: CHEST_CHANCE,
   },
   cavern: {
@@ -52,7 +53,7 @@ export const ZONES = {
     doors: { [VENT.doorFloor]: { ...CAVERN.door, tile: '>' } },
     deepest: (S, n) => { S.cavernDeepest = Math.max(S.cavernDeepest || 0, n); },
     // v382 (roadmap 122a): bands of 10 (data/sunken.js) and floor types; no lift, no modifiers yet (their numbers are the Hollow's)
-    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten) }, types: true,
+    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten), deep: (n, roll) => deepIn(CAVERN_BANDS, n, roll) }, types: true,
     record: (S) => S.sunken, beaten: (S) => S.sunken?.beaten || [], starts: true,
     busy: false, chest: CAVERN.chest, finds: false,
   },

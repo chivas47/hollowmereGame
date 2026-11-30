@@ -163,12 +163,14 @@ test('the Hollow by depth: a track for each band, at the floors its creatures an
 });
 
 test('the Sunken Cavern by depth: above the Ember Vent\'s door, to where umbrite is richest, and below', () => {
-  assert.deepEqual(CAVERN_DEPTHS, { upper: [1, 9], middle: [10, 24], deep: [25] }, 'from data/forge.js VENT.doorFloor and cavern.js umbrite');
+  assert.deepEqual(CAVERN_DEPTHS, { drifts: [1, 10], streets: [11, 20], veins: [21, 30], necropolis: [31, 40], abyss: [41] }, 'v389: from data/sunken.js CAVERN_BANDS');
   const at = (floor) => id({ place: 'cavern', region: 'mines', map: 'mine', floor });
-  assert.equal(at(1), 'cavern_upper_01'); assert.equal(at(9), 'cavern_upper_01');
-  assert.equal(at(10), 'cavern_middle_01'); assert.equal(at(24), 'cavern_middle_01');
-  assert.equal(at(25), 'cavern_deep_01'); assert.equal(at(200), 'cavern_deep_01');
-  assert.equal(pick({ place: 'cavern', region: 'mines', map: 'mine', floor: 31 }, { current: 'cavern_middle_01' }).track.id, 'cavern_deep_01', 'a shaft past 25 changes it');
+  assert.equal(at(1), 'cavern_upper_01'); assert.equal(at(10), 'cavern_upper_01');
+  assert.equal(at(11), 'cavern_middle_01'); assert.equal(at(20), 'cavern_middle_01');
+  assert.equal(at(21), 'cavern_deep_01'); assert.equal(at(30), 'cavern_deep_01');
+  assert.equal(at(31), 'cavern_necropolis_01'); assert.equal(at(40), 'cavern_necropolis_01');
+  assert.equal(at(41), 'cavern_abyss_01'); assert.equal(at(200), 'cavern_abyss_01');
+  assert.equal(pick({ place: 'cavern', region: 'mines', map: 'mine', floor: 31 }, { current: 'cavern_middle_01' }).track.id, 'cavern_necropolis_01', 'a shaft past a band changes it');
   for (let f = 1; f <= 150; f++) assert.ok(at(f).startsWith('cavern_'), `floor ${f}`);
 });
 

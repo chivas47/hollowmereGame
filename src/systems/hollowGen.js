@@ -389,7 +389,7 @@ export function geodes(R, band, rockFor) {
 
 // v373 (roadmap 120h): ice patches laid over any floor (the Deep's overlay): blobs grown from open floor tiles, never
 // the landing. Ice can be walked, so nothing is cut off.
-export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }) {
+export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }, tile = ICE.tile) {   // v389: tile, what the patches are (ice, or the Abyss' sinking sand)
   const open = [];
   g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !inLanding(x, y)) open.push([x, y]); }));
   for (let i = 0, n = pa + Math.floor(R() * (pb - pa + 1)); i < n && open.length; i++) {
@@ -397,7 +397,7 @@ export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }) {
     for (let k = 0, m = sa + Math.floor(R() * (sb - sa + 1)); k < m && front.length; k++) {
       const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
       if (g[y][x] !== 'f' || inLanding(x, y)) continue;
-      g[y][x] = ICE.tile;
+      g[y][x] = tile;
       for (const [dx, dy] of DIRS) if (g[y + dy]?.[x + dx] === 'f') front.push([x + dx, y + dy]);
     }
   }

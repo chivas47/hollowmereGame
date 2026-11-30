@@ -150,4 +150,4 @@ playtest, as in 120. Built on the engine: the Cavern's bands are its data/zones.
 | 122h | The Drowned Necropolis: rising water, the flood type; the Sunken Throne and its guardian |
 | 122i | The Abyss (41+): borrowed bands, two mechanics from 41; music by band (CAVERN_DEPTHS follows the new bands) |
 
-After 122i, a playtest of the whole Cavern; then the Ember Vent and the Smoke Peak get the same treatment.
+After 122i, a playtest of the whole Cavern; then the Ember Vent and the Smoke Peak get the same treatment. (v389: every band is built; delivery ran 122a to 122i, the delve simulator and two tuning items joining the bands.)
