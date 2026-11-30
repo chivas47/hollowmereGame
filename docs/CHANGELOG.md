@@ -21,6 +21,13 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v388: The Drowned Necropolis
+- **The Sunken Cavern's fourth band, floors 31 to 40:** tomb islands in black water, joined by old causeways, on wet mossy stone. Scorch rex, tomb shades and hollow serpents live here. You can fish the black water (cave fish).
+- **The water rises:** six seconds after you arrive, the shore floods, then one step further every eight seconds, up to six steps. Floodwater is shallow (lighter than the deep water) and slows anyone wading it; rocks it reaches stand in it. The landing never floods. The quicker you find the ladder, the drier the floor.
+- **Flooding floors** (the Necropolis only): the water pours in every two and a half seconds and it's cold: wading costs 2% of your health a second. The ladders stand on the highest ground, the way there clear, a chest by them. Race the water.
+- **The Drowned Regent on floor 40:** the Cavern's second guardian, a huge shrouded shade in a throne room of black pools; it calls tomb shades at two-thirds and one-third health. Beaten once, its hoard is yours (4 umbrite bars, 5 gold bars, 4 magma geodes, 3 heartstones) and **floor 41 becomes a starting point** at the Cavern's door.
+- New save data: none (beaten guardians go in `sunken.beaten`).
+
 ## v387: The Umbrite Veins
 - **The Sunken Cavern's third band, floors 21 to 30:** wide chambers joined by narrow winding seams, in dark rock with violet light in its cracks. Sand bulls, sand spitters and hollow serpents live here. Umbrite runs in veins: a quarter of the rocks here are umbrite on top of the floor's own share.
 - **Tremors:** every 10 to 16 seconds the cavern shakes and 3 to 5 stones fall near you, one of them where you stand. A pale ring closes in on each spot for a second and a half first: step out from under it. A stone that lands on you costs 12% of your health and throws you clear. Every stone becomes a rock, new ore to mine, so the floor fills up as you stay.

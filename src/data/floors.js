@@ -63,6 +63,11 @@ export const FLOORS = {
   // a chest by them. A race, the danger falling from above.
   quake: { band: 'veins', name: 'a quaking floor', goal: 'The cavern is shaking itself apart. Reach the ladders before the roof does!', from: { cavern: 22 }, weight: 3, reward: true, own: true,
     tremor: { every: [3, 5], rocks: [4, 7] } },
+  // v388 (roadmap 122h) flood (the Drowned Necropolis' rising water): the water pours in fast (flood, over the band's)
+  // and is cold: wading costs chill of your health a second; the ladders on the highest ground, far from the water, the
+  // way there clear of rocks, a chest by them. A race against the water.
+  flood: { band: 'necropolis', name: 'a flooding floor', goal: 'Black water is pouring in. Reach the ladders on the high ground before it does!', from: { cavern: 32 }, weight: 3, reward: true, own: true,
+    flood: { start: 3, every: 2.5, most: 14, chill: 0.02 } },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
