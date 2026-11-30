@@ -22,6 +22,6 @@ defineFloor('lightless', {
     finish(...on[on.length - 1], 'The braziers roar up together, and their light finds a ladder in the dark!');
   },
   ready: () => state().braziers > 0,
-  goal: () => `${FLOORS.lightless.goal} (${lit().length} of ${need()} lit)`,
+  goal: () => `Light the braziers: ${lit().length} of ${need()} lit.`,
   icon: (c, x, y) => { r(c, x - 2, y + 1, 4, 2, '#5a544c'); r(c, x - 1, y - 2, 2, 3, '#e9862a'); r(c, x, y - 3, 1, 1, '#ffd98a'); },   // a brazier
 });

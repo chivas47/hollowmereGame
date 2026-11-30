@@ -42,6 +42,6 @@ defineFloor('runes', {
     if (redraw.length) { retile('mine', redraw); changed(); }
   },
   ready: () => (state().runes?.length || 0) >= U.count,
-  goal: () => { const runes = state().runes || [], lit = runes.filter((u) => u.lit > 0); return `${U.goal} (${lit.length} of ${runes.length} lit${lit.length ? `, the first fades in ${Math.ceil(Math.min(...lit.map((u) => u.lit)))} s` : ''})`; },
+  goal: () => { const runes = state().runes || [], lit = runes.filter((u) => u.lit > 0); return lit.length ? `${lit.length} of ${runes.length} lit. First fades in ${Math.ceil(Math.min(...lit.map((u) => u.lit)))} s.` : `Light every rune: 0 of ${runes.length} lit.`; },
   icon: (c, x, y) => { r(c, x, y - 3, 1, 6, '#9fe8f0'); r(c, x - 3, y, 7, 1, '#9fe8f0'); r(c, x - 1, y - 1, 3, 3, '#9fe8f0'); },   // a rune
 });

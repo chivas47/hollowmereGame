@@ -4,7 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 - Caving and eruption floors no longer trap you: before, a dead end as far from the landing as the ladder never fell, so once rubble filled the way back you could be walled in with no way out. Now only the stretch that joins up with the ladder holds, everything else falls, and being caught always pushes you on towards the ladder.
-- A mine floor's goal now wraps onto up to three lines instead of being cut off with an ellipsis.
+- Every mine floor's goal is now short enough to fit the HUD line in full, live counts and timers included, instead of being cut off with an ellipsis.
 - Farmers and neighbours now grip carried props and tools at a shared, directional hand point. Swinging grips rotate with the tool, actions no longer show the walk-cycle arms, and back-facing tools draw behind the body with the grip and effects in front while following the facing instead of swinging sideways.
 - Wildlife seeding now uses the current map's salt, preventing the world from failing to initialize.
 - The cast now draws its fishing line and bobber only once instead of duplicating them on the pole.

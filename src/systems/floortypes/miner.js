@@ -18,7 +18,7 @@ function voice() {
   const dx = m.x - p.tx, dy = m.y - p.ty;
   if (Math.abs(dx) + Math.abs(dy) < 5) return 'close by';
   const ns = dy < -2 ? 'north' : dy > 2 ? 'south' : '', ew = dx < -2 ? 'west' : dx > 2 ? 'east' : '';
-  return `from the ${ns}${ns && ew ? '-' : ''}${ew}`;
+  return `to the ${ns}${ns && ew ? '-' : ''}${ew}`;
 }
 defineFloor('miner', {
   layout({ g, spots, roll }) { if (!spots.length) return; const [x, y] = along(spots, 0.88, roll); g[y][x] = MINER; state().miner = { x, y }; },
@@ -37,7 +37,7 @@ defineFloor('miner', {
     },
   },
   ready: () => !!state().miner,
-  goal: () => `${FLOORS.miner.goal} A voice calls ${voice()}.`,
+  goal: () => (state().miner ? `A voice calls ${voice()}.` : FLOORS.miner.goal),
   icon: (c, x, y) => { r(c, x - 3, y - 1, 7, 2, '#c8a040'); r(c, x - 2, y - 3, 5, 2, '#c8a040'); r(c, x, y - 4, 1, 1, '#fff3c4'); },   // a miner's hat
 });
 // The miner, drawn among the floor's people and creatures.

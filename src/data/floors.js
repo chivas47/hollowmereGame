@@ -1,3 +1,4 @@
+// Goals fit one HUD line (about 33 characters, so a phone fits it too, live counts included).
 // v376 (roadmap 121a): what a mine floor asks of you (docs/sketches/121-floor-objectives.md). Each type: its name on
 // the ladder that leads to it, the goal the HUD shows while you are on it, the floor it is first offered from in each
 // zone that has it (from: { zone: floor }; v382, roadmap 122a: the Sunken Cavern's from floor 2, it being the harder
@@ -6,39 +7,39 @@
 // arriving by the lift or the entrance gives a plain floor, or a busy one as before (data/monsters.js BUSY).
 // v379 (roadmap 121c): band: a type only offered for floors of that band (a zone's bands: data/zones.js), built on its mechanic.
 export const FLOORS = {
-  plain:  { name: 'a plain floor', goal: 'Find the ladder under one of the rocks.', from: { hollow: 1, cavern: 1 }, weight: 5, reward: false },
-  clear:  { name: 'a busy floor', goal: 'Defeat every creature here: the ladder shows when the last falls.', from: { hollow: 10, cavern: 2 }, weight: 2, reward: true },
-  key:    { name: 'a locked floor', goal: 'The way down is locked. The creature with the key glow carries it.', from: { hollow: 5, cavern: 2 }, weight: 2, reward: true, own: true },
-  ambush: { name: 'a cursed chest', goal: 'The ladder is in sight. The cursed chest holds riches, if you survive opening it.', from: { hollow: 8, cavern: 2 }, weight: 2, reward: true, own: true,
+  plain:  { name: 'a plain floor', goal: 'Find the ladder under a rock.', from: { hollow: 1, cavern: 1 }, weight: 5, reward: false },
+  clear:  { name: 'a busy floor', goal: 'Defeat every creature.', from: { hollow: 10, cavern: 2 }, weight: 2, reward: true },
+  key:    { name: 'a locked floor', goal: 'Locked. A glowing foe has the key.', from: { hollow: 5, cavern: 2 }, weight: 2, reward: true, own: true },
+  ambush: { name: 'a cursed chest', goal: 'Riches in the cursed chest. Dare?', from: { hollow: 8, cavern: 2 }, weight: 2, reward: true, own: true,
     waves: 2, wave: (count) => Math.max(3, Math.round(count * 0.8)) },
   // v378 (roadmap 121b)
   // collapse: the ladder in sight at the far end; after `start` seconds the roof falls from the landing outward at
   // `speed` steps a second, the tiles cracking `warn` steps ahead; caught, you lose `hurt` of your health and scramble
   // ahead of it. The shortest way to the ladder is kept clear of rocks, so it can always be won.
-  collapse: { name: 'a caving floor', goal: 'The roof is coming down behind you. Reach the ladder!', from: { hollow: 15 }, weight: 2, reward: true, own: true,
+  collapse: { name: 'a caving floor', goal: 'Roof falling! Reach the ladder!', soon: 'Cave-in in {s} s! Reach the ladder!', from: { hollow: 15 }, weight: 2, reward: true, own: true,
     start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2, fill: 'X', begin: 'The roof gives way behind you! Run!', caught: 'Rock crashes down on you! You stagger clear, bruised.' },
   // runes: `count` runes spread across the floor light when you step on them and fade after `lasts` seconds; all lit at
   // once opens the way down.
-  runes: { name: 'a rune floor', goal: 'Light every rune at once: step on each before the first fades.', from: { hollow: 12 }, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
+  runes: { name: 'a rune floor', goal: 'Light every rune at once.', from: { hollow: 12 }, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
   // miner: no ladder rock; a lost miner somewhere far off knows the way down and gives you something for finding them.
-  miner: { name: 'a lost miner', goal: 'Someone is lost on this floor, and they know the way down.', from: { hollow: 6, cavern: 2 }, weight: 2, reward: true, own: true,
+  miner: { name: 'a lost miner', goal: 'Someone is lost on this floor.', from: { hollow: 6, cavern: 2 }, weight: 2, reward: true, own: true,
     look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#4a4038', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
   // v379 (roadmap 121c): one for each band, built on its mechanic
   // seam (the Rootways' cracked walls): the ladders and a chest sealed in behind cracked rock; dig through
-  seam: { band: 'rootways', name: 'a sealed seam', goal: 'The ladders lie sealed behind cracked rock. Dig through to them.', from: { hollow: 3 }, weight: 3, reward: true, own: true },
+  seam: { band: 'rootways', name: 'a sealed seam', goal: 'Dig through the cracked rock.', from: { hollow: 3 }, weight: 3, reward: true, own: true },
   // sunken (the Flooded Galleries' fishing): the rope ladder lies under the bubbling pool; one catch there fishes it up
-  sunken: { band: 'flooded', name: 'a sunken ladder', goal: 'The rope ladder lies at the bottom of the bubbling pool. Fish it up.', from: { hollow: 22 }, weight: 3, reward: true, own: true },
+  sunken: { band: 'flooded', name: 'a sunken ladder', goal: 'Fish the ladder up from the pool.', from: { hollow: 22 }, weight: 3, reward: true, own: true },
   // icefield (the Frost Halls' ice): most of the floor iced over (freeze: patches, size), a chest far out on it; the
   // ladder under a rock as ever
-  icefield: { band: 'frost', name: 'an ice field', goal: 'The floor is one sheet of ice, and a chest lies far out on it.', from: { hollow: 42 }, weight: 3, reward: true,
+  icefield: { band: 'frost', name: 'an ice field', goal: 'A chest lies far out on the ice.', from: { hollow: 42 }, weight: 3, reward: true,
     freeze: { patches: [8, 10], size: [30, 60] } },
   // lightless (the Bone Crypts' braziers): no ladder rock; light `need` braziers and the way down shows by the last
-  lightless: { band: 'crypts', name: 'a lightless floor', goal: 'Light braziers to find the way: it shows by the last of them.', from: { hollow: 62 }, weight: 3, reward: true, own: true, need: 3 },
+  lightless: { band: 'crypts', name: 'a lightless floor', goal: 'Light the braziers.', from: { hollow: 62 }, weight: 3, reward: true, own: true, need: 3 },
   // eruption (the Magma Rifts' lava): as a caving floor, but lava floods from the landing on
-  eruption: { band: 'magma', name: 'an eruption', goal: 'Lava is flooding in behind you. Reach the ladder!', from: { hollow: 82 }, weight: 3, reward: true, own: true,
+  eruption: { band: 'magma', name: 'an eruption', goal: 'Lava flooding! Reach the ladder!', soon: 'Lava in {s} s! Reach the ladder!', from: { hollow: 82 }, weight: 3, reward: true, own: true,
     start: 3, speed: 1.9, warn: 2, hurt: 0.2, safe: 2, fill: '~', begin: 'The ground splits behind you and lava pours through! Run!', caught: 'Lava licks at your boots! You leap clear, burned.' },
   // song (the Crystal Hollows' singing crystals): no ladder rock; strike the three crystals in the order the tablet shows
-  song: { band: 'crystal', name: 'a great song', goal: 'Strike the singing crystals in the order the carved tablet shows.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
+  song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
 export const KEY = { hatch: 'ʓ', glow: '#ffd98a' };   // the locked hatch (solid until opened); the key's glow over its bearer

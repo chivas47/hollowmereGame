@@ -34,7 +34,7 @@ defineFloor('key', {
     },
   },
   ready: () => !!state().hatch && (state().key || slimes.some((m) => m.key)) && grid()[state().hatch.y]?.[state().hatch.x] === KEY.hatch,
-  goal: () => (state().key ? 'You have the key: find the locked hatch.' : FLOORS.key.goal),
+  goal: () => (state().key ? 'You have the key: find the hatch.' : FLOORS.key.goal),
   icon: keyIcon,
 });
 // The key floating over its bearer, bright even in the dark (over the darkness, 95).

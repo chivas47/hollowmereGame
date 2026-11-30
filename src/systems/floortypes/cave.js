@@ -68,7 +68,7 @@ function update(dt) {
   if (best) placePlayer('mine', best[0], best[1], G.S.dir);
   notify(C.caught);
 }
-const goal = () => { const c = state().cave; return c?.t < 0 ? `${FLOORS[MINE.type].goal} It holds for ${Math.ceil(-c.t)} s.` : FLOORS[MINE.type].goal; };
+const goal = () => { const c = state().cave; const F = FLOORS[MINE.type]; return c?.t < 0 ? F.soon.replace('{s}', Math.ceil(-c.t)) : F.goal; };
 defineFloor('collapse', { layout, update, goal, openGoal: true,
   icon: (c, x, y) => { r(c, x - 3, y, 3, 2, '#8a8580'); r(c, x, y - 1, 3, 3, '#a8a29a'); r(c, x - 1, y - 3, 2, 2, '#8a8580'); } });   // falling rock
 defineFloor('eruption', { layout, update, goal, openGoal: true,

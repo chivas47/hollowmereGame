@@ -70,7 +70,7 @@ test('a key floor: the hatch is locked until the key bearer falls; then a ladder
   const [[hx, hy]] = find(KEY.hatch);
   const bearer = slimes.find((m) => m.key);
   assert.ok(bearer, 'one creature carries the key');
-  assert.match(floorGoal(), /locked/);
+  assert.match(floorGoal(), /locked/i);
   use(hx, hy);
   assert.equal(grid()[hy][hx], KEY.hatch, 'locked');
   hitMonster(bearer, 1e6);
@@ -125,7 +125,7 @@ test('a caving floor: the ladder in sight and reachable without mining; the roof
   assert.ok(MINE.exits.length >= 1, 'the ladder is in sight');
   const e = MINE.exits[0], rocksBlock = new Set(Object.keys(ROCKS));
   assert.ok(distances(grid(), 2, 1, rocksBlock)[e.y][e.x] >= 0, 'a clear way there with no rock to break');
-  assert.match(floorGoal(), /holds for/);
+  assert.match(floorGoal(), /Cave-in in \d+ s/);
   G.S.hp = G.S.maxHp = 100; G.hurtT = 0; G.block = 0;
   placePlayer('mine', 2, 2, 'down');
   tick(FLOORS.collapse.start + 2);
@@ -178,7 +178,7 @@ test('a lost miner: their voice says which way; found, they show the way down an
   const [[mx, my]] = find(MINER);
   assert.equal(MINE.exits.length, 0, 'no ladder to find');
   placePlayer('mine', 2, 2, 'down');
-  assert.match(floorGoal(), /voice calls from the (north|south|east|west)/);
+  assert.match(floorGoal(), /calls to the (north|south|east|west)/);
   const bag = JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length;
   use(mx, my);
   assert.equal(MINE.exits.length, 1, 'the way down, beside them (floor 10 is the Root Camp: one ladder)');

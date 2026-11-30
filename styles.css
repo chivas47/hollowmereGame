@@ -86,7 +86,6 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @keyframes hurtflash{0%{opacity:1}100%{opacity:0}}
 @keyframes hurtpulse{0%,100%{opacity:.25}30%{opacity:.7}}
 .goal{position:absolute;z-index:8;left:8px;top:8px;max-width:min(60%,420px);background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:3px 8px;font-size:calc(16px * var(--hud,1));line-height:1.3;color:var(--cream);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.goal.wrap{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}   /* a floor's goal is read in full, on up to three lines */
 .goal b{color:var(--harvest);font-weight:600;margin-right:4px}
 .fieldnotes{display:none}   /* v287 (95a): only upright phones use it */
 .goal,.toasts{transition:opacity .2s}

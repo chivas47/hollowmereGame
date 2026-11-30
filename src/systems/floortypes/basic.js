@@ -12,6 +12,6 @@ defineFloor('plain', {
 });
 defineFloor('clear', {
   onCleared: () => { if (MINE.exits[0]) rewardChest(MINE.exits[0].x, MINE.exits[0].y); },
-  goal: () => `${FLOORS.clear.goal} (${slimes.length} left)`,
+  goal: () => `Defeat every creature: ${slimes.length} left.`,
   icon: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#e8e0d0'); r(c, x - 1, y - 2, 1, 1, '#2b211a'); r(c, x + 1, y - 2, 1, 1, '#2b211a'); r(c, x - 1, y, 3, 1, '#e8e0d0'); },   // a skull
 });

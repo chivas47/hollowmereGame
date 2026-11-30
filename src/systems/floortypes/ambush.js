@@ -50,6 +50,6 @@ defineFloor('ambush', {
     },
   },
   openGoal: true,
-  goal: () => { const st = state(); return st.waves > A.waves ? 'The curse is lifted. The ladder is in sight.' : st.waves ? `Survive! Wave ${st.waves} of ${A.waves} (${st.foes.filter((m) => slimes.includes(m)).length} left)` : A.goal; },
+  goal: () => { const st = state(); return st.waves > A.waves ? 'Curse lifted. Take the ladder.' : st.waves ? `Survive! Wave ${st.waves} of ${A.waves}, ${st.foes.filter((m) => slimes.includes(m)).length} left` : A.goal; },
   icon: (c, x, y) => { r(c, x - 3, y - 2, 6, 4, '#7a2a6a'); r(c, x - 3, y - 2, 6, 1, '#b04aa0'); r(c, x, y - 1, 1, 1, '#ffd98a'); },   // the cursed chest
 });
