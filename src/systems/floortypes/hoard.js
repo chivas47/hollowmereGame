@@ -1,4 +1,4 @@
-// v383 (roadmap 122b): a hoard floor in the Sunken Cavern: rich in gold and umbrite (data/floors.js hoard rich), no
+// v383 (roadmap 122b): a hoard floor in the Sunken Cavern: rich in gold and umbrite (data/floors.js hoard), no
 // ladder rock; its toughest creature keeps the hoard (a crown over it) and the way down opens where it falls. Greed
 // costs time: every ore rock is a reason to stay, and the keeper has to be beaten either way.
 import { G } from '../../core/game.js';
@@ -13,24 +13,28 @@ import { MONSTERS } from '../../data/monsters.js';
 import { MINE } from '../mine.js';
 import { slimes } from '../monsters.js';
 import { defineFloor } from '../floorTypes.js';
-import { state, grid, nearOpen, openExits } from '../floorKit.js';
+import { state, grid, nearOpen, openExits, rewardChest } from '../floorKit.js';
 
 const crown = (c, x, y) => { r(c, x - 3, y - 1, 7, 3, '#e9c46a'); r(c, x - 3, y - 3, 1, 2, '#e9c46a'); r(c, x, y - 3, 1, 2, '#e9c46a'); r(c, x + 3, y - 3, 1, 2, '#e9c46a'); r(c, x - 1, y, 1, 1, '#c8352f'); };
 const GOLD = '%', UMBRITE = '*';
 
 defineFloor('hoard', {
-  // rich times the floor's gold and umbrite: each other rock turns to one of them at the chance that doubles their share
+  // v385: the hoard leans to umbrite: each rock not already umbrite turns to it at the chance that brings umbrite to
+  // umbrite times its usual share, then each rock left turns to gold toward gold times its share (a player who takes the
+  // best rocks in reach finds them worth more here, not only more of them: tools/delve.mjs)
   layout({ g, roll }) {
-    const H = FLOORS.hoard, gold = CAVERN.gold, um = CAVERN.umbrite(MINE.floor), share = gold + um;
-    const extra = Math.min(1, (share * (H.rich - 1)) / Math.max(0.01, 1 - share)), changedTiles = [];
+    const H = FLOORS.hoard, gold = CAVERN.gold, um = CAVERN.umbrite(MINE.floor);
+    const wantU = Math.min(H.most, um * H.umbrite), wantG = Math.min(H.most - wantU, gold * H.gold);
+    const toU = Math.max(0, (wantU - um) / Math.max(0.01, 1 - um)), toG = Math.max(0, (wantG - gold) / Math.max(0.01, 1 - wantU - gold));
+    let n = 0;
     for (const [k, rock] of Object.entries(MINE.rocks)) {
       const [x, y] = k.split(',').map(Number), t = g[y][x];
-      if (t === GOLD || t === UMBRITE || !ROCKS[t] || roll() >= extra) continue;
-      g[y][x] = roll() < gold / share ? GOLD : UMBRITE;
-      rock.hp = ROCKS[g[y][x]].hp;
-      changedTiles.push([x, y]);
+      if (!ROCKS[t] || t === UMBRITE) continue;
+      const to = roll() < toU ? UMBRITE : t !== GOLD && roll() < toG ? GOLD : null;
+      if (!to) continue;
+      g[y][x] = to; rock.hp = ROCKS[to].hp; n++;
     }
-    state().rich = changedTiles.length;
+    state().rich = n;
   },
   onFloor() {   // the keeper: the toughest creature that is not a pack, asleep as a rock or under the floor
     const fit = slimes.filter((m) => !m.hidden && !m.bs && !MONSTERS[m.kind]?.pack), m = fit.sort((a, b) => b.hp - a.hp)[0];
@@ -42,8 +46,8 @@ defineFloor('hoard', {
     if (!keeper) return;
     state().keeper = false;
     const spot = nearOpen(Math.floor(x / 16), Math.floor((y - 2) / 16), 0, 5) || nearOpen(2, 1, 1, 99);
-    if (spot) openExits(spot[0], spot[1]);
-    emit('sfx', 'levelup'); notify('The hoard\'s keeper falls, and a way down opens where it stood.');
+    if (spot) { openExits(spot[0], spot[1]); rewardChest(spot[0], spot[1]); }   // v385: and the hoard's chest
+    emit('sfx', 'levelup'); notify('The hoard\'s keeper falls. Its chest is yours, and a way down opens where it stood.');
     changed();
   },
   ready: () => !!state().keeper && slimes.some((m) => m.keeper),

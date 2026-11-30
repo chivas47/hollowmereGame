@@ -44,7 +44,6 @@ export const MODEL = {
   aim: 0.75,           // share of swings that land
   exposure: 0.35,      // hits a creature lands per second of fighting it (at most 1: systems/health.js INVULNERABLE)
   passBy: 0.25,        // chance a creature you do not fight lands one hit as you pass it
-  fight: { fast: 0.35, greedy: 0.7 },   // share of a floor's creatures each player ends up fighting
   eatBelow: 0.35,      // eats when health or energy falls below this share
   foodEnergy: 1 / 0.45, // energy a dish gives per point of health (Stardew: health is 0.45 of a dish's energy)
   restBelow: 0.6,      // rests at a camp's fire below this share
@@ -59,13 +58,18 @@ export const GEAR = {
   mid:   { weapon: 'greatsword', pick: 4, def: 4, combat: 8, food: 6, foodHeal: 80, energy: 270 },
   late:  { weapon: 'duneblade', pick: 6, def: 5, combat: 10, food: 8, foodHeal: 100, energy: 270 },
 };
-// Which ladder each player takes, first choice first (types not listed: last).
-const PREFER = {
-  fast: ['shaft', 'sinkhole', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'],
-  greedy: ['hoard', 'clear', 'ambush', 'plain', 'miner', 'key', 'sinkhole', 'shaft'],
+// How each player plays: which ladder it takes, first choice first (types not listed: last); the share of a floor's
+// creatures it ends up fighting; and how many ore rocks in reach it takes on a floor once the way down shows, the most
+// valuable first (ore: 0, it leaves at once), only those whose ore sells for at least `worth`.
+export const POLICIES = {
+  fast: { prefer: ['shaft', 'sinkhole', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
+  // v385: greed is ore and rich floors (a hoard first, then floors with loot or a chest), not fighting every creature for
+  // one chest: a busy floor is a fighter's choice
+  greedy: { prefer: ['hoard', 'plain', 'ambush', 'miner', 'key', 'clear', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
 };
 const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft']);
-const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ROCKS_ITEMS.has(k) || k === 'coal' || ITEMS[k]?.gem ? (ITEMS[k]?.sell || 0) * n : 0), 0);
+// v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
+const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
 const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 // Steps on foot from (sx, sy) over ground you can walk on (rocks, objects and walls stop you; you reach a rock by
@@ -82,7 +86,7 @@ function steps(g, sx, sy) {
 
 // ---- One descent ----
 export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid', day = 3, start = 9 * 60, cap = 150 } = {}) {
-  const P = GEAR[gear], S = (G.S = newState());
+  const P = GEAR[gear], POL = POLICIES[policy], S = (G.S = newState());
   Object.assign(S, { day, time: start, energy: P.energy, cavernOpen: true });
   S.cutscenes.hollow = S.cutscenes.cavern = 1;
   S.maxHp = S.hp = 100 + 5 * P.combat;
@@ -177,7 +181,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
         const spots = walkable(MAPS.mine.grid); if (spots.length) openExits(...along(spots, 0.8, Math.random).slice(0, 2));
       }
       // the rest of the floor's creatures: some fought on the way, the others pass by
-      const left = [...slimes], fought = Math.round(left.length * MODEL.fight[policy]);
+      const left = [...slimes], fought = Math.round(left.length * POL.fight);
       for (const [i, m] of left.sort(() => Math.random() - 0.5).entries()) { if (i < fought) fight(m); else if (Math.random() < MODEL.passBy) hurt(Math.max(1, Math.round(m.dmg) - P.def)); if (gone()) return; }
       // rocks until the way down shows (the greedy player also takes every ore rock in reach)
       const skip = new Set();   // a rock it could not work at (never loops on one)
@@ -189,7 +193,8 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
         if (got === 'fell' || run.end) return;
         if (!got) skip.add(`${r[0]},${r[1]}`);
       }
-      if (policy === 'greedy') for (const [x, y] of reachableRocks().filter(([x, y]) => ROCKS[MAPS.mine.grid[y][x]]?.item !== 'stone').slice(0, 25)) {
+      const worth = ([x, y]) => (ITEMS[ROCKS[MAPS.mine.grid[y][x]]?.item]?.sell || 0);
+      if (POL.ore) for (const [x, y] of reachableRocks().filter((r) => ROCKS[MAPS.mine.grid[r[1]][r[0]]]?.item !== 'stone' && worth(r) >= (POL.worth || 0)).sort((a, b) => worth(b) - worth(a)).slice(0, POL.ore)) {
         if (ended() || mineRock(x, y) === 'fell' || run.end) return;
       }
     }
@@ -204,7 +209,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
   }
   // a run that cannot go on says where and why (a model gap or a floor with no way on: either is worth a look)
   const stuck = (why) => { if (run.end) return; run.end = 'stuck'; run.stuckAt = { why, floor: MINE.floor, type: here.type, special: MINE.special, exits: MINE.exits.map((e) => e.type), ladder: MINE.ladder, grid: MAPS.mine.grid.map((r) => r.join('')) }; };
-  const rank = (t) => { const i = PREFER[policy].indexOf(t); return i < 0 ? 99 : i; };
+  const rank = (t) => { const i = POL.prefer.indexOf(t); return i < 0 ? 99 : i; };
   const band = () => (run.bands[MINE.band || '-'] ||= { floors: 0, minutes: 0, damage: 0, gold: 0, rocks: 0, rockList: [] });
 
   enterMine(from, zone);
@@ -241,7 +246,7 @@ export function report(results, { zone, from, gear }) {
     `Gear **${gear}** (${JSON.stringify(GEAR[gear])}). One descent a day from 9 am; each run ends when the day, health (food eaten below ${MODEL.eatBelow * 100}%) or energy runs out. Floors, creatures, ladders and their rules are the game's; the player is modelled: ${JSON.stringify(MODEL)}.`, ''];
   for (const [policy, s] of Object.entries(results)) {
     L.push(`## The ${policy} player (${s.runs} runs)`, '',
-      `Deepest floor: median **${s.median}** (middle half ${s.p25} to ${s.p75}, best ${s.best}). Runs ended by: ${Object.entries(s.ends).map(([k, v]) => `${k} ${v}`).join(', ')}. Ore and gems a run: ${s.gold}g. Shafts taken a run: ${s.shafts.toFixed(1)}; caught by sinking sand: ${s.caught.toFixed(2)}.${s.unplayed ? ` Floors of types it does not play (solved in ${MODEL.puzzle} s each): ${s.unplayed}.` : ''}`, '',
+      `Deepest floor: median **${s.median}** (middle half ${s.p25} to ${s.p75}, best ${s.best}). Runs ended by: ${Object.entries(s.ends).map(([k, v]) => `${k} ${v}`).join(', ')}. Ore, gems and chest loot a run: ${s.gold}g. Shafts taken a run: ${s.shafts.toFixed(1)}; caught by sinking sand: ${s.caught.toFixed(2)}.${s.unplayed ? ` Floors of types it does not play (solved in ${MODEL.puzzle} s each): ${s.unplayed}.` : ''}`, '',
       '| Band | Floors played | Minutes a floor | Rocks broken a floor (worst tenth) | Health lost a floor | Ore a floor |', '|---|---|---|---|---|---|');
     for (const [id, b] of Object.entries(s.bands)) L.push(`| ${id} | ${b.floors} | ${(b.minutes / b.floors).toFixed(1)} | ${(b.rocks / b.floors).toFixed(0)} (${pct(b.rockList, 0.9)}) | ${(b.damage / b.floors).toFixed(1)} (${((b.damage / b.floors / s.maxHp) * 100).toFixed(0)}%) | ${Math.round(b.gold / b.floors)}g |`);
     L.push('');
