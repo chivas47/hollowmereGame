@@ -509,7 +509,7 @@ Nuno (November 2026): with the Hollow done and tested, the Sunken Cavern next, a
 | 122f | The Buried Streets (11-20), its guardian, starts at 21 | feature | done (chivas47/hollowmereGame#411) | Lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings' guardian; beaten once, floor 21 is offered as a start (no ore from the floors above it). |
 | 122g | The Umbrite Veins (21-30) and the Veinheart camp | feature | done (chivas47/hollowmereGame#412) | Tremors and falling rock, warned by shadows; the quake type; camp on 30 (half health back). |
 | 122h | The Drowned Necropolis (31-40), its guardian, starts at 41 | feature | done (chivas47/hollowmereGame#413) | Rising water; the flood type; the Sunken Throne's guardian. |
-| 122i | The Abyss (41+), music by band | feature | in progress | Borrowed bands, two mechanics at once from floor 41 (the Hollow's Deep waits until 141); CAVERN_DEPTHS follows the bands. |
+| 122i | The Abyss (41+), music by band | feature | in progress (chivas47/hollowmereGame#414) | Borrowed bands, two mechanics at once from floor 41 (the Hollow's Deep waits until 141); CAVERN_DEPTHS follows the bands. |
 
 ## Done
 
