@@ -1676,7 +1676,7 @@ Stardew's Skull Cavern by role, reached from the Hollow instead of a desert (the
 |---|---|---|
 | Strength | cavern floor n fights like Hollow floor 100 + 2n | Skull Cavern is harder than the mines' bottom |
 | Monsters | 6 a floor, up to 14; sand wraith (walks, 30+ health, 25 XP), scorch rex (flies, 30 XP), plus bats, bone walkers, serpents | mummies, pepper rex, serpents, bats |
-| Rocks | 40% of floor tiles; 18% gold, iron 15%, umbrite 2% rising to 12% by floor 25 | iridium grows with depth |
+| Rocks | 40% of floor tiles; 18% gold, iron 15%, umbrite 2% rising to 12% by floor 25 (v385: gold 30%, umbrite 2% + 0.8% a floor up to 22% by floor 25) | iridium grows with depth |
 | Shafts | the ladder rock is a shaft 25% of the time: drops 3 to 8 floors, costs 10% health | shafts drop 3 to 15 floors |
 | Chests | 6% of floors: geodes, gold or umbrite bars, coal, bombs, a gem or the Dune blade | treasure floors |
 
@@ -1701,10 +1701,10 @@ The Cavern is the harder descent (Nuno: it should be a challenge next to the Hol
 |---|---|---|---|---|---|
 | 1-10 | The Drifts | v382 | dunes, 30 x 20: open sand fields, ridges of rock broken through so nothing is cut off | sinking sand and sinkholes (below) | dust devils, dune scuttlers, cave bats |
 | 10 | The Ember Gate (camp, v383) | | hand-built, one screen: the Vent's door, a fire, a gold seam, marked ladders in sight | the fire gives back half your health, once a day (S.sunken.rested; the Hollow's camp: all of it) | none |
-| 11-20 | The Buried Streets | 122e | | sealed tombs | |
-| 21-30 | The Umbrite Veins | 122f | | tremors | |
-| 31-40 | The Drowned Necropolis | 122g | | rising water | |
-| 41+ | The Abyss | 122h | borrowed | two mechanics at once | |
+| 11-20 | The Buried Streets | 122f | | sealed tombs | |
+| 21-30 | The Umbrite Veins | 122g | | tremors | |
+| 31-40 | The Drowned Necropolis | 122h | | rising water | |
+| 41+ | The Abyss | 122i | borrowed | two mechanics at once | |
 
 | Sinking sand (data/sunken.js) | Value | Counterpart |
 |---|---|---|
@@ -1720,7 +1720,7 @@ The Cavern's own floor types (v383; also plain, busy, locked, cursed chest and l
 | Type | From | What it is | Counterpart |
 |---|---|---|---|
 | shaft | 3 | a marked ladder that is a shaft: 3 to 8 floors down, 10% of max health, onto a plain floor | the Skull Cavern's shafts, chosen in sight |
-| hoard | 4 | gold and umbrite rocks twice as common; no ladder rock; the toughest creature (twice its health, a crown) opens the way down where it falls | Stardew's treasure floors, paid in ore |
+| hoard | 4 | umbrite rocks 4 times as common and gold twice (v385; at most 80% of the rocks; was both twice); no ladder rock; the toughest creature (twice its health, a crown) opens the way down where it falls, beside a chest (v385) | Stardew's treasure floors |
 | sinkhole | 3 (the Drifts only) | no ladder; 4 to 6 open sinkholes out across the sand (more than 8 steps from the landing); drop through one | the band's sinkholes as a whole floor |
 - Watering can: Gold can 85 water, 10,000g and 5 gold bars; Umbrite can 100 water, 25,000g and 5 umbrite bars (Stardew's gold and iridium cans).
 - Lodge goals: 100 sand wraiths (Desert veil hat; Stardew 100 mummies), 50 scorch rex (Crested helm; Stardew 50 pepper rex).

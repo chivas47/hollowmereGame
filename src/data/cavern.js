@@ -6,8 +6,8 @@ export const CAVERN = {
   doorFloor: 80,               // the Hollow floor with the sealed door
   door: { x: 21, y: 14 },      // where the door stands on that floor
   eff: (n) => 100 + 2 * n,     // the Hollow-floor strength of cavern floor n (monsters, geodes, chest loot)
-  gold: 0.18,                  // share of rocks that are gold
-  umbrite: (n) => Math.min(0.12, 0.02 + n * 0.004),   // umbrite grows rarer-to-common with depth (Stardew: iridium)
+  gold: 0.30,                  // share of rocks that are gold (v385: 0.18; with umbrite below, a run carries out what it did before v384's faster ladders: tools/delve.mjs)
+  umbrite: (n) => Math.min(0.22, 0.02 + n * 0.008),   // umbrite grows rarer-to-common with depth (Stardew: iridium); v385: twice as fast, to 22% (was 12%), still richest from floor 25
   iron: 0.15,
   shaft: 0.25,                 // chance the ladder rock opens a shaft instead
   shaftDrop: [3, 8],           // floors a shaft drops you (Stardew: 3 to 15 on much bigger floors)

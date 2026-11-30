@@ -47,10 +47,11 @@ export const FLOORS = {
   // the ladder rock stays, CAVERN.shaft)
   shaft: { name: `a shaft, ${CAVERN.shaftDrop[0]} to ${CAVERN.shaftDrop[1]} floors down`, goal: '', from: { cavern: 3 }, weight: 2, reward: false,
     drop: { floors: CAVERN.shaftDrop, hurt: CAVERN.shaftHurt } },
-  // hoard: `rich` times the floor's gold and umbrite rocks (Stardew's treasure floors by role, paid in ore); no ladder
+  // hoard: umbrite rocks `umbrite` times as common and gold `gold` times, together at most `most` of the rocks (Stardew's
+  // treasure floors by role, paid in ore; v385: leaning to umbrite, so the best rocks in reach are worth more); no ladder
   // rock: the hoard's keeper (its toughest creature, `tough` times its health) opens the way down when it falls
-  hoard: { name: 'a hoard floor', goal: 'Gold and umbrite all over, and no way down until the hoard\'s keeper falls.', from: { cavern: 4 }, weight: 2, reward: false, own: true,
-    rich: 2, tough: 2 },
+  hoard: { name: 'a hoard floor', goal: 'Gold and umbrite all over, and no way down until the hoard\'s keeper falls.', from: { cavern: 4 }, weight: 2, reward: true, own: true,
+    umbrite: 4, gold: 2, most: 0.8, tough: 2 },   // v385: reward: the keeper guards a chest (a treasure floor's)
   // sinkhole (the Drifts' sinking sand): no ladder; `holes` sinkholes already open in the sand. Drop through one.
   sinkhole: { band: 'drifts', name: 'a sinkhole floor', goal: 'No ladder here: the sand has given way all over. Drop through a sinkhole.', from: { cavern: 3 }, weight: 3, reward: false, own: true,
     holes: [4, 6] },

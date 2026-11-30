@@ -21,6 +21,12 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v385: The Cavern's gold kept, and greed that pays
+- **Richer Cavern rocks:** gold in 30% of them (was 18%), and umbrite rising twice as fast with depth, to 22% from floor 25 (was 12%). v384's faster ladders meant a run broke fewer rocks; a Cavern run now carries out what it did before (measured: about 10,100g a run for a player who heads straight down, against 10,500g before).
+- **Greed pays:** stopping for the gold and umbrite in reach now earns about a quarter more a run than heading straight down, for about half the depth. Up to about ten good rocks a floor is worth it; past that, the time costs more than the ore.
+- **Hoard floors** lean to umbrite (four times as common, gold twice), and the keeper now guards a chest that's yours when it falls (the ladder's sign shows the chest).
+- New save data: none.
+
 ## v384: Ladders turn up sooner; sinking sand bites
 - **Every rock can show the ladder,** as in Stardew: each rock it could hide under has a 2% chance (a little more on a lucky day, and 4% more once every creature on the floor is down), besides the rock it hides beneath. A big floor's ladder now turns up long before you have broken half its rocks. Measured with the delve simulator: a first-day Hollow floor takes 12 rocks to find its ladder instead of 28, and the worst tenth of floors 35 instead of 62. A Drifts floor takes 18 instead of 47, and half the time.
 - **The Rootways hold fewer rocks** (15% of their open ground instead of 22%). Your first days no longer end on floor 2 with no energy: with the starting pickaxe a day now reaches about floor 9 instead of 5, for the same ore.

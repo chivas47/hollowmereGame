@@ -172,23 +172,26 @@ test('a shaft ladder drops you 3 to 8 floors at a shaft\'s cost, onto a plain fl
   assert.notEqual(MINE.type, 'shaft');
 });
 
-test('a hoard floor has more gold and umbrite, and its keeper opens the way down', () => {
-  const ore = (t) => (t === '%' || t === '*');
-  let plainOre = 0, hoardOre = 0, plainAll = 0, hoardAll = 0;
+test('a hoard floor leans to umbrite, and its keeper opens the way down beside a chest', () => {
+  const share = (t) => { const ks = Object.keys(MINE.rocks); return ks.filter((k) => { const [x, y] = k.split(',').map(Number); return MAPS.mine.grid[y][x] === t; }).length / ks.length; };
+  let plainU = 0, hoardU = 0, plainG = 0, hoardG = 0;
   for (let day = 1; day <= 12; day++) {
     go(); G.S.day = day;
-    enterMine(6, 'cavern', 'plain'); for (const k of Object.keys(MINE.rocks)) { const [x, y] = k.split(',').map(Number); plainAll++; if (ore(MAPS.mine.grid[y][x])) plainOre++; }
-    enterMine(6, 'cavern', 'hoard'); for (const k of Object.keys(MINE.rocks)) { const [x, y] = k.split(',').map(Number); hoardAll++; if (ore(MAPS.mine.grid[y][x])) hoardOre++; }
+    enterMine(6, 'cavern', 'plain'); plainU += share('*'); plainG += share('%');
+    enterMine(6, 'cavern', 'hoard'); hoardU += share('*'); hoardG += share('%');
     assert.equal(MINE.ladder, null, 'no ladder rock');
     const keeper = slimes.find((m) => m.keeper);
     assert.ok(keeper, `day ${day}: a keeper`);
     assert.equal(MINE.exits.length, 0);
-    const i = slimes.indexOf(keeper); slimes.splice(i, 1);
+    slimes.splice(slimes.indexOf(keeper), 1);
+    const chests = Object.keys(MINE.chests).length;
     emit('monster:slain', { kind: keeper.kind, x: keeper.x, y: keeper.y, map: 'mine', keeper: true });
     assert.ok(MINE.exits.length >= 1, `day ${day}: the way down opens`);
+    assert.equal(Object.keys(MINE.chests).length, chests + 1, `day ${day}: the hoard's chest`);
   }
-  const ratio = (hoardOre / hoardAll) / (plainOre / plainAll);
-  assert.ok(ratio > 1.6 && ratio < 2.4, `gold and umbrite about twice as common (${ratio.toFixed(2)})`);
+  const u = hoardU / plainU, g = hoardG / plainG;
+  assert.ok(u > 3 && u < 5, `umbrite about ${F2.hoard.umbrite} times as common (${u.toFixed(2)})`);
+  assert.ok(g > 1.3 && g < 2.6, `gold more common too (${g.toFixed(2)})`);
 });
 
 test('a sinkhole floor has no ladder, only sinkholes out across the sand', () => {
