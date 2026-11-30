@@ -114,6 +114,28 @@ under a minute to cross. Camp and guardian floors are one screen, as in the Holl
    end: camps give back half your health (the Hollow's camp gives all of it), and the Abyss stacks two mechanics from
    floor 41 instead of 61.
 
+## What the delve simulator found (122c, tools/delve.mjs)
+
+Mid gear (greatsword, gold pickaxe, 140 health, 6 dishes), 40 one-day runs from floor 1, after 122b:
+
+| | The fast player | The greedy player |
+|---|---|---|
+| Deepest floor (median, middle half) | 27 (21 to 29) | 6 (4 to 9) |
+| Runs ended by | health 17, day 22, energy 1 | day 40 |
+| Ore and gems a run | 9,135g | 5,616g |
+| Drifts: game minutes a floor | 120 | 227 |
+| Old one-room floors below (11 to 40): minutes a floor | 63 to 87 | 95 |
+| Health lost a floor: Drifts, then 11-20, 21-30, 31-40 | 10%, 14%, 19%, 32% | |
+| Caught by sinking sand a run | 0.00 | 0.03 |
+
+What it means for the bands still to build:
+
+1. **The Drifts cost the most time a floor**, against the plan (early bands cheap to cross). The cause is the ladder search: half of about 130 rocks on a 30 x 20 floor. Options for 122d: Stardew's rule (each rock broken raises the ladder's chance as fewer remain), fewer rocks on big floors, or more shafts and sinkholes in the Drifts.
+2. **Sinking sand is toothless while mining:** a pick strike (under a second) never reaches the sand's 1.5 s. It catches only long fights. Options: a shorter `still`, or counting the time mining several rocks from one tile.
+3. **Greed does not pay:** the greedy player earns 40% less a run than the fast one, because time spent on ore costs the deeper, richer floors. The hoard floor and ore values may need to reward stopping more.
+
+These are measurements for Nuno to choose from, not changes: each lands in its own item.
+
 ## Delivery
 
 One band per roadmap item and pull request, top to bottom, each with its look, shape, mechanic, art, tests and a
@@ -123,9 +145,9 @@ playtest, as in 120. Built on the engine: the Cavern's bands are its data/zones.
 |---|---|
 | 122a | Bands in the Cavern (zones.js `bands`, sizes 30 x 20, `types: true` with the shared types) + the Drifts: dunes, sinking sand, sinkholes |
 | 122b | The Ember Gate camp (floor 10) and the Cavern's own floor types: shaft, hoard, sinkhole |
-| 122c | The Buried Streets: lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings and its guardian; starts at the Cavern's door |
-| 122d | The Umbrite Veins: tremors and falling rock, the quake type; the Veinheart camp |
-| 122e | The Drowned Necropolis: rising water, the flood type; the Sunken Throne and its guardian |
-| 122f | The Abyss (41+): borrowed bands, two mechanics from 41; music by band (CAVERN_DEPTHS follows the new bands) |
+| 122d | The Buried Streets: lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings and its guardian; starts at the Cavern's door |
+| 122e | The Umbrite Veins: tremors and falling rock, the quake type; the Veinheart camp |
+| 122f | The Drowned Necropolis: rising water, the flood type; the Sunken Throne and its guardian |
+| 122g | The Abyss (41+): borrowed bands, two mechanics from 41; music by band (CAVERN_DEPTHS follows the new bands) |
 
-After 122f, a playtest of the whole Cavern; then the Ember Vent and the Smoke Peak get the same treatment.
+After 122g, a playtest of the whole Cavern; then the Ember Vent and the Smoke Peak get the same treatment.
