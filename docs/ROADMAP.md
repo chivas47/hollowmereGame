@@ -508,7 +508,7 @@ Nuno (November 2026): with the Hollow done and tested, the Sunken Cavern next, a
 | 122e | The Cavern's gold kept, and greed that pays | polish | done (chivas47/hollowmereGame#410) | Nuno (November 2026): keep the Cavern's gold (v384's faster ladders broke fewer rocks a run) and make greed pay. Gold rocks 18% to 30%, umbrite 2% + 0.8% a floor up to 22% (still richest from floor 25); hoard floors lean to umbrite (4x, gold 2x) and the keeper guards a chest. Delve, 160 runs, mid gear: the fast player carries out 10,066g against 10,548g before v384; the greedy player (ten gold-or-better rocks a floor, hoards first) 26% more, at about half the depth. Found: more than about ten ore rocks a floor costs more time than it is worth. |
 | 122f | The Buried Streets (11-20), its guardian, starts at 21 | feature | done (chivas47/hollowmereGame#411) | Lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings' guardian; beaten once, floor 21 is offered as a start (no ore from the floors above it). |
 | 122g | The Umbrite Veins (21-30) and the Veinheart camp | feature | done (chivas47/hollowmereGame#412) | Tremors and falling rock, warned by shadows; the quake type; camp on 30 (half health back). |
-| 122h | The Drowned Necropolis (31-40), its guardian, starts at 41 | feature | in progress | Rising water; the flood type; the Sunken Throne's guardian. |
+| 122h | The Drowned Necropolis (31-40), its guardian, starts at 41 | feature | in progress (chivas47/hollowmereGame#413) | Rising water; the flood type; the Sunken Throne's guardian. |
 | 122i | The Abyss (41+), music by band | feature | planned | Borrowed bands, two mechanics at once from floor 41 (the Hollow's Deep waits until 141); CAVERN_DEPTHS follows the bands. |
 
 ## Done
