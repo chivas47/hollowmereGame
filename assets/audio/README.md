@@ -382,29 +382,47 @@ The farm cave and the sewer: small, damp, echoing places. Sparse and atmospheric
 #### The Sunken Cavern
 
 - File: `music/underground/cavern_upper_01.ogg` (id `cavern_upper_01`)
-- Plays: at the Sunken Cavern, floors 1 to 9
+- Plays: at the Sunken Cavern, floors 1 to 10
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: C# phrygian, 78 bpm
 
-The Sunken Cavern, floors 1 to 9: an ancient buried place of sand and ruins. Middle-eastern tinged modes (phrygian), low drones, hand drums, a reed or ney-like lead.
+The Drifts, Sunken Cavern floors 1 to 10: dunes of sinking sand in a buried place of ruins. Middle-eastern tinged modes (phrygian), low drones, hand drums, a reed or ney-like lead.
 
 #### Past the Ember Door
 
 - File: `music/underground/cavern_middle_01.ogg` (id `cavern_middle_01`)
-- Plays: at the Sunken Cavern, floors 10 to 24
+- Plays: at the Sunken Cavern, floors 11 to 20
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: B phrygian, 84 bpm
 
-The Sunken Cavern, floors 10 to 24, past the Ember Vent's door: heat rising, more urgent. Faster hand drums, darker drones, a rhythmic plucked figure.
+The Buried Streets, Sunken Cavern floors 11 to 20, past the Ember Vent's door: the lanes of a buried town, sealed tombs. Heat rising, more urgent. Faster hand drums, darker drones, a rhythmic plucked figure.
 
 #### Umbrite Veins
 
 - File: `music/underground/cavern_deep_01.ogg` (id `cavern_deep_01`)
-- Plays: at the Sunken Cavern, floors 25 and deeper
+- Plays: at the Sunken Cavern, floors 21 to 30
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: A blues, 90 bpm
 
-The Sunken Cavern, floor 25 and deeper, where umbrite is richest: the hardest everyday place in the game. Driving and dangerous: pounding low percussion, distorted drones, a strained high lead.
+The Umbrite Veins, Sunken Cavern floors 21 to 30, where umbrite is richest and stone falls from the roof. Driving and dangerous: pounding low percussion, distorted drones, a strained high lead.
+
+#### Black Water
+
+- File: `music/underground/cavern_necropolis_01.ogg` (id `cavern_necropolis_01`)
+- Plays: at the Sunken Cavern, floors 31 to 40
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: G# phrygian, 64 bpm
+
+The Drowned Necropolis, Sunken Cavern floors 31 to 40: tomb islands in black water that keeps rising. Cold and heavy: slow tolling low notes, a seeping drone, water-like plucks, a sense of something drowned watching.
+
+#### The Abyss
+
+- File: `music/underground/cavern_abyss_01.ogg` (id `cavern_abyss_01`)
+- Plays: at the Sunken Cavern, floors 41 and deeper
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: F# blues, 96 bpm
+
+The Abyss, Sunken Cavern floor 41 and down: every place of the Cavern at once, worse, and no bottom. The hardest music in the game: the Cavern's phrygian colours broken up and colliding, a relentless low pulse, no resolution.
 
 #### The Ember Vent
 

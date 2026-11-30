@@ -21,6 +21,12 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v389: The Abyss, and the Cavern's music by band
+- **The Abyss, Sunken Cavern floor 41 and below:** each floor is like one of the four bands above (the Drifts, the Streets, the Veins or the Necropolis: its shape, look and mechanic, without its camp or guardian), and from the very first floor it adds a second danger the band doesn't already have: tremors, or drifts of sinking sand. Every creature of the Cavern lives down here. (The Hollow's Deep waits until floor 141 for its second danger; the Cavern is the harder descent.) A notice says what each floor is like.
+- **The Cavern's music follows its bands:** the Drifts, the Buried Streets, the Umbrite Veins, and two new tracks, *Black Water* for the Drowned Necropolis and *The Abyss*.
+- The Hollow's Deep borrows by the same shared rule as the Abyss; its floors are unchanged.
+- New save data: none.
+
 ## v388: The Drowned Necropolis
 - **The Sunken Cavern's fourth band, floors 31 to 40:** tomb islands in black water, joined by old causeways, on wet mossy stone. Scorch rex, tomb shades and hollow serpents live here. You can fish the black water (cave fish).
 - **The water rises:** six seconds after you arrive, the shore floods, then one step further every eight seconds, up to six steps. Floodwater is shallow (lighter than the deep water) and slows anyone wading it; rocks it reaches stand in it. The landing never floods. The quicker you find the ladder, the drier the floor.

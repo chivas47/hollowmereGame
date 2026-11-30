@@ -3,6 +3,16 @@
 // one goes on for ever (to: Infinity). A band may have a landmark (a hand-built floor, its landmarkAt'th floor) and a
 // guardian (its last floor, until beaten). docs/MINES.md.
 export const LANDMARK_AT = 10;
+// v389 (roadmap 122i): a zone's deepest band (the last: the Hollow's Deep, the Cavern's Abyss) borrows a band above for
+// each floor (borrow: their ids), picked by floor and day, and from doubleFrom adds one of its overlays (a mechanic that
+// suits any shape) the borrowed band does not already have (a band "has" an overlay when it carries that key: dark,
+// ice, tremor, sand). roll(): a roll for this floor and day. Returns { band, overlay }.
+export function deepIn(list, floor, roll) {
+  const D = list[list.length - 1], id = D.borrow[Math.floor(roll() * D.borrow.length)], from = list.find((b) => b.id === id);   // one roll, not one per band
+  if (floor < D.doubleFrom) return { band: from, overlay: null };
+  const choices = D.overlays.filter((o) => !from[o]);
+  return { band: from, overlay: choices[Math.floor(roll() * choices.length)] || null };
+}
 // The band floor n is in.
 export const bandIn = (list, floor) => list.find((b) => floor >= b.from && floor <= b.to) || list[list.length - 1];
 // What floor n is: 'landmark', 'guardian' (only while that band's guardian is unbeaten: beaten, the ids of bands whose

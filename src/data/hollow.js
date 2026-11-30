@@ -8,7 +8,7 @@
 // rocks: the share of open floor that holds a rock. cracks: cracked walls (the Rootways' mechanic): shortcuts, how
 // many cracked walls may join two tunnels at least `far` steps apart; pockets, how many sealed ore pockets a floor may
 // hide (chance each), their rocks and `hp`, the pickaxe hits a cracked wall takes.
-import { LANDMARK_AT, bandIn, specialAt } from './bands.js';
+import { LANDMARK_AT, bandIn, specialAt, deepIn } from './bands.js';
 export { LANDMARK_AT };
 export const BAND_SIZE = 20;
 
@@ -296,7 +296,7 @@ export const BANDS = [
   // mechanic, picked by floor and day; from doubleFrom it adds darkness or ice on top (overlays, the two that suit any
   // shape: freeze, how many ice patches and their size). No landmarks or guardians (Stardew's Skull Cavern by role).
   { id: 'deep', name: 'The Deep', from: 121, to: Infinity, look: null, shape: 'room', borrow: ['rootways', 'flooded', 'frost', 'crypts', 'magma', 'crystal'],
-    doubleFrom: 141, overlays: ['dark', 'ice'], freeze: { patches: [4, 7], size: [6, 16] },
+    doubleFrom: 141, overlays: ['dark', 'ice'], freeze: { patches: [4, 7], size: [6, 16] }, overlayNote: { dark: 'and dark', ice: 'and iced over' },
     arrive: 'Below the bottom of the old maps. Every floor down here is like one of the places above, and none of them is safe.' },
 ];
 
@@ -342,15 +342,10 @@ export function modifierOf(floor, roll, { special = null, dark = false } = {}) {
 }
 export const richOre = (floor) => MODIFIERS.rich.ore.find(([below]) => floor < below)[1];
 
-// v373: the band a Deep floor borrows, and from doubleFrom the overlay it adds: { band, overlay }. pick(): a roll
-// for this floor and day, so the floor's own shape rolls stay the same.
-export function deepFloor(floor, roll) {
-  const D = BANDS[BANDS.length - 1], id = D.borrow[Math.floor(roll() * D.borrow.length)], from = BANDS.find((b) => b.id === id);   // one roll, not one per band
-  if (floor < D.doubleFrom) return { band: from, overlay: null };
-  const choices = D.overlays.filter((o) => !(o === 'dark' && from.dark) && !(o === 'ice' && from.shape === 'halls'));
-  return { band: from, overlay: choices[Math.floor(roll() * choices.length)] };
-}
-
+// v373: the band a Deep floor borrows, and from doubleFrom the overlay it adds: { band, overlay }. v389: the rule every
+// zone's deepest band shares (data/bands.js deepIn): the Frost Halls carry ice and the Bone Crypts dark, so neither
+// gets its own again.
+export const deepFloor = (floor, roll) => deepIn(BANDS, floor, roll);
 // The band a Hollow floor belongs to.
 export const bandOf = (floor) => bandIn(BANDS, floor);
 // The cracked wall tile (solid; the pickaxe breaks it).

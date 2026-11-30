@@ -23,7 +23,8 @@ import { VENT } from '../data/forge.js';
 import { tier } from '../data/upgrades.js';
 import { PEAK } from '../data/nuts.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { bandOf, CRACK, CAMPFIRE, CRYPT, ICE, deepFloor, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
+import { bandOf, CRACK, CAMPFIRE, CRYPT, ICE, MODIFIERS, modifierOf, richOre } from '../data/hollow.js';
+import { SAND } from '../data/sunken.js';
 import { zoneOf, specialIn } from '../data/zones.js';
 import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
@@ -74,8 +75,9 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (Z.top && n >= Z.top.from) return (Z.top.room === 'forge' ? forgeRoom : summitRoom)(n, eff, g);
   const rockFor = (roll, ore = false) => Z.rock(roll, n, ore);
   // 2. the band: its hand-built room (a landmark, an unbeaten guardian's lair) or its shape (v366); the Deep borrows one (v373)
-  const home = Z.bands ? Z.bands.of(n) : null, deep = home?.borrow ? deepFloor(n, floorRoll('deep', n)) : null;
-  const band = deep ? { ...deep.band, landmark: null, guardian: null } : home, shape = band && SHAPES[band.shape];
+  const home = Z.bands ? Z.bands.of(n) : null, deep = home?.borrow ? Z.bands.deep(n, floorRoll('deep', n)) : null;   // v389: any zone's deepest band
+  // the deep's own creatures (the Abyss: the whole Cavern's), not the borrowed band's
+  const band = deep ? { ...deep.band, landmark: null, guardian: null, kinds: home.kinds || null } : home, shape = band && SHAPES[band.shape];
   const pocketKeys = new Set();
   let features = {};   // v386: what a shape tells its band's systems (the Buried Streets' tombs): MINE.features
   let under = {};   // v382: the ground a rock sits on, where it is not plain floor ("x,y" -> tile): sand under a Drifts rock
@@ -127,6 +129,8 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = Z.bands.list.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
   MINE.modifier = mod;
   if (deep?.overlay === 'ice') freeze(g, R, home.freeze);
+  if (deep?.overlay === 'sand') freeze(g, R, home.sandOverlay, SAND);   // v389: the Abyss' overlays: patches of sinking sand,
+  if (deep?.overlay === 'tremor') MINE.tremor = { ...home.tremorOverlay };   // or tremors
   G.mineWater = special === 'landmark' ? band.landmark.water || band.water : band?.water || null;   // v368: which fish bite here (systems/fishing.js)
   // 7. the floor itself, and what comes with it
   const name = special === 'landmark' ? band.landmark.name : deep ? home.name : band?.look ? band.name : Z.name;
@@ -140,7 +144,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (MINE.busy) notify('A busy floor! The ladder shows once every creature here is down.');
   if (mod) notify(MODIFIERS[mod].note);   // v374
   if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
-  if (deep) notify(`Like ${deep.band.name.replace(/^The /, 'the ')}${deep.overlay === 'dark' ? ', and dark' : deep.overlay === 'ice' ? ', and iced over' : ''}.`);   // v373: what this Deep floor borrows
+  if (deep) notify(`Like ${deep.band.name.replace(/^The /, 'the ')}${deep.overlay ? `, ${home.overlayNote[deep.overlay]}` : ''}.`);   // v373: what this Deep floor borrows (v389: its overlay's words from the band)
   if (special) notify(band[special].arrive);   // v367: a landmark or a lair says so
 }
 

@@ -36,7 +36,7 @@
 // season (Mournfield's own track beats anything of the Duskmarch's; in the rain the rainy village track beats the
 // spring village track, which beats the plain village track), so a missing variant falls back to the plainer one.
 import { MOODS } from './music.js';
-import { CAVERN } from './cavern.js';
+import { CAVERN_BANDS } from './sunken.js';
 import { VENT } from './forge.js';
 import { PEAK } from './nuts.js';
 
@@ -46,10 +46,9 @@ const g = (root, scale, bpm, lead, seed) => ({ root, scale, bpm, lead, seed });
 // v343: the Hollow's depth bands (floors, inclusive; one number: that floor and every one below).
 // v374 (roadmap 120i): the Hollow's music follows its bands (data/hollow.js BANDS), one track each.
 export const HOLLOW_DEPTHS = { rootways: [1, 20], flooded: [21, 40], frost: [41, 60], crypts: [61, 80], magma: [81, 100], crystal: [101, 120], deep: [121] };
-// The Sunken Cavern's, from its own data so they move with it: above the Ember Vent's door, from the door down to
-// where umbrite is richest, and below. (Its creatures do not change with depth; only their strength and the ore.)
-const UMBRITE_RICHEST = (() => { let n = 1; while (CAVERN.umbrite(n) < CAVERN.umbrite(1000) && n < 1000) n++; return n; })();
-export const CAVERN_DEPTHS = { upper: [1, VENT.doorFloor - 1], middle: [VENT.doorFloor, UMBRITE_RICHEST - 1], deep: [UMBRITE_RICHEST] };
+// v389 (roadmap 122i): the Sunken Cavern's music follows its bands (data/sunken.js CAVERN_BANDS), one track each, from
+// the data so it moves with them: the Drifts, the Buried Streets, the Umbrite Veins, the Drowned Necropolis, the Abyss.
+export const CAVERN_DEPTHS = Object.fromEntries(CAVERN_BANDS.map((b) => [b.id, Number.isFinite(b.to) ? [b.from, b.to] : [b.from]]));
 // The Ember Vent and the Smoke Peak are short climbs (ten floors) with a quiet room at the top, no rocks and no
 // monsters: the forge, the summit cache. The climb is one band, the top room the other.
 export const VENT_DEPTHS = { climb: [1, VENT.floors - 1], forge: [VENT.floors] };
@@ -95,9 +94,11 @@ export const TRACKS = [
   { id: 'museum_01', name: 'Quiet Halls', brief: 'Hollowmere Museum: quiet halls of artifacts and donations. Calm and thoughtful: solo piano or harp, soft strings, a gentle sense of wonder. Very quiet dynamics.', file: 'music/indoors/museum_01.ogg', gain: 0.116, category: 'location', region: 'shops', place: 'inside_museum', gen: g(64, LYD, 72, 'sine', 421) },
   { id: 'theatre_01', name: 'House Lights', brief: 'The Starlight Picture House: a small old cinema. Nostalgic and charming: an old-time piano or small band (clarinet, upright bass, brushes), like the warm-up music before a film.', file: 'music/indoors/theatre_01.ogg', gain: 0.121, category: 'location', region: 'shops', place: 'inside_theatre', gen: g(62, HEX, 96, 'triangle', 431) },
   // v343: the Hollow's deeper zones, each its own (the mine map is one map; the zone you are in is the place).
-  { id: 'cavern_upper_01', name: 'The Sunken Cavern', brief: 'The Sunken Cavern, floors 1 to 9: an ancient buried place of sand and ruins. Middle-eastern tinged modes (phrygian), low drones, hand drums, a reed or ney-like lead.', file: 'music/underground/cavern_upper_01.ogg', gain: 0.126, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.upper, gen: g(49, PHR, 78, 'sine', 337) },
-  { id: 'cavern_middle_01', name: 'Past the Ember Door', brief: 'The Sunken Cavern, floors 10 to 24, past the Ember Vent\'s door: heat rising, more urgent. Faster hand drums, darker drones, a rhythmic plucked figure.', file: 'music/underground/cavern_middle_01.ogg', gain: 0.118, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.middle, gen: g(47, PHR, 84, 'triangle', 359) },
-  { id: 'cavern_deep_01', name: 'Umbrite Veins', brief: 'The Sunken Cavern, floor 25 and deeper, where umbrite is richest: the hardest everyday place in the game. Driving and dangerous: pounding low percussion, distorted drones, a strained high lead.', file: 'music/underground/cavern_deep_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.deep, gen: g(45, BLU, 90, 'square', 367) },
+  { id: 'cavern_upper_01', name: 'The Sunken Cavern', brief: 'The Drifts, Sunken Cavern floors 1 to 10: dunes of sinking sand in a buried place of ruins. Middle-eastern tinged modes (phrygian), low drones, hand drums, a reed or ney-like lead.', file: 'music/underground/cavern_upper_01.ogg', gain: 0.126, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.drifts, gen: g(49, PHR, 78, 'sine', 337) },
+  { id: 'cavern_middle_01', name: 'Past the Ember Door', brief: 'The Buried Streets, Sunken Cavern floors 11 to 20, past the Ember Vent\'s door: the lanes of a buried town, sealed tombs. Heat rising, more urgent. Faster hand drums, darker drones, a rhythmic plucked figure.', file: 'music/underground/cavern_middle_01.ogg', gain: 0.118, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.streets, gen: g(47, PHR, 84, 'triangle', 359) },
+  { id: 'cavern_deep_01', name: 'Umbrite Veins', brief: 'The Umbrite Veins, Sunken Cavern floors 21 to 30, where umbrite is richest and stone falls from the roof. Driving and dangerous: pounding low percussion, distorted drones, a strained high lead.', file: 'music/underground/cavern_deep_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.veins, gen: g(45, BLU, 90, 'square', 367) },
+  { id: 'cavern_necropolis_01', name: 'Black Water', brief: 'The Drowned Necropolis, Sunken Cavern floors 31 to 40: tomb islands in black water that keeps rising. Cold and heavy: slow tolling low notes, a seeping drone, water-like plucks, a sense of something drowned watching.', file: 'music/underground/cavern_necropolis_01.ogg', gain: 0.11, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.necropolis, gen: g(44, PHR, 64, 'sine', 389) },   // v389
+  { id: 'cavern_abyss_01', name: 'The Abyss', brief: 'The Abyss, Sunken Cavern floor 41 and down: every place of the Cavern at once, worse, and no bottom. The hardest music in the game: the Cavern\'s phrygian colours broken up and colliding, a relentless low pulse, no resolution.', file: 'music/underground/cavern_abyss_01.ogg', gain: 0.121, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.abyss, gen: g(42, BLU, 96, 'square', 397) },   // v389
   { id: 'vent_climb_01', name: 'The Ember Vent', brief: 'The Ember Vent, floors 1 to 9: lava, cinder and fire. Hot and relentless: low brass or synth bass, anvil-like metallic hits, a fast pulse.', file: 'music/underground/vent_climb_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.climb, gen: g(51, BLU, 92, 'square', 347) },
   { id: 'vent_forge_01', name: 'The Forge', brief: 'The Ember Vent\'s forge room on floor 10: no monsters, a safe hearth after the climb. Warm and steady: low strings, a slow anvil rhythm, a calm melody. Relief.', file: 'music/underground/vent_forge_01.ogg', gain: 0.125, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.forge, gen: g(55, DOR, 72, 'triangle', 373) },
   // v343: the Duskmarch, the wild country west of the village: each map its own, Mournfield darker after dark.

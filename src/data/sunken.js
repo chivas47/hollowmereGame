@@ -135,5 +135,13 @@ export const CAVERN_BANDS = [
     ],
       hoard: { umbritebar: 4, goldbar: 5, magmageode: 4, heartstone: 3 },
       arrive: 'A throne room, black water pooled between its flagstones. Something drifts up out of a pool, shrouded and dripping, and turns to face you.' } },
-  { id: 'abyss', name: 'The Abyss', from: 41, to: Infinity, look: null, shape: 'room' },
+  // v389 (roadmap 122i): the Abyss, below the last guardian: each floor borrows one of the four bands above (its shape,
+  // look, creatures' place and mechanic, not its camp or guardian), picked by floor and day, and from its first floor
+  // adds a second mechanic that suits any shape (the Hollow's Deep waits until 141; the Cavern is the harder descent):
+  // tremors (tremor) or patches of sinking sand (sand), never the one the band already has. Its creatures: the whole
+  // Cavern's. data/bands.js deepIn.
+  { id: 'abyss', name: 'The Abyss', from: 41, to: Infinity, look: null, shape: 'room', borrow: ['drifts', 'streets', 'veins', 'necropolis'],
+    doubleFrom: 41, overlays: ['tremor', 'sand'], overlayNote: { tremor: 'and shaking', sand: 'and drifted with sinking sand' },
+    tremorOverlay: { every: [10, 16], rocks: [3, 5], near: 6, warn: 1.5, hurt: 0.12 }, sandOverlay: { patches: [3, 5], size: [10, 24] },
+    arrive: 'The Abyss: below the last of the old tombs, every floor is like one of the places above, and worse.' },
 ];
