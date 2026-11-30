@@ -222,6 +222,14 @@ export const MONSTERS = {
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLine: 'The Rootgnawer shrieks, and beetles burrow up through the floor!' },
     loot: [['chitin', 1, 3, 5], ['copper', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
+  // v386 (roadmap 122f): the Tomb King, guardian of the Buried Streets (Sunken Cavern floor 20, strength 140: between the
+  // Ember Wyrm's 100 and the Prism Golem's 120 in the Hollow and past both, so a little tougher than either). A crowned
+  // sand wraith; it calls two sand wraiths at each health mark. Beaten once, the Cavern offers floor 21 as a start.
+  tombking: { name: 'The Tomb King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 220, lives: 'Guards the end of the Buried Streets, Sunken Cavern floor 20, until it falls.',
+    move: 'walk', hp: 900, dmg: 26, speed: 18, xp: 240, color: '#e8c870',
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLine: 'The Tomb King raises its sceptre, and the dead of its court climb out of the sand!' },
+    loot: [['umbrite', 1, 4, 8], ['gold', 1, 6, 10], ['boneshard', 0.5, 4, 8]] },
+
   // v372 (roadmap 120g): the Prism Golem, guardian of the Crystal Hollows (Hollow floor 120, the bottom of the old
   // maps' Hollow). A golem of crystal, light moving inside it. Stardew by role: a named guardian, about ten of its
   // band's creatures in one, hitting a little harder; it calls two shellbacks at each health mark.

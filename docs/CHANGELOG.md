@@ -21,6 +21,13 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v386: The Buried Streets
+- **The Sunken Cavern's second band, floors 11 to 20:** the lanes of a town the sand took. Two-wide streets in a grid, houses with doorways, open courtyards and rubble, on old sandstone paving of their own look. Sand wraiths, tomb shades and bone walkers live here.
+- **Sealed tombs:** two or three a floor, each holding a chest and a seam of umbrite behind a carved slab. Its lever is set in a wall elsewhere in the town; pull it and the slab rolls aside, and a notice says which way the tomb lies. Opening them is the band's greed: rich, but it costs the day's time.
+- **Tomb floors** (the Streets only): no ladder rock; the ladders lie sealed in one of the tombs. Pull levers until the right slab moves (every tomb still has its chest).
+- **The Tomb King on floor 20:** the Cavern's first guardian, robed in sand with a gold circlet, in a long hall of pillars. It calls the dead of its court at two-thirds and one-third health. Beaten once, its hoard is yours (3 umbrite bars, 4 gold bars, 3 magma geodes, 2 heartstones) and **floor 21 becomes a starting point** at the Cavern's door, from then on.
+- New save data: `sunken.beaten`, the Cavern bands whose guardian has fallen (old saves start with none).
+
 ## v385: The Cavern's gold kept, and greed that pays
 - **Richer Cavern rocks:** gold in 30% of them (was 18%), and umbrite rising twice as fast with depth, to 22% from floor 25 (was 12%). v384's faster ladders meant a run broke fewer rocks; a Cavern run now carries out what it did before (measured: about 10,100g a run for a player who heads straight down, against 10,500g before).
 - **Greed pays:** stopping for the gold and umbrite in reach now earns about a quarter more a run than heading straight down, for about half the depth. Up to about ten good rocks a floor is worth it; past that, the time costs more than the ore.

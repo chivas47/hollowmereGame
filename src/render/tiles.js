@@ -5,7 +5,7 @@ import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
-import { SAND, SINKING, SINKHOLE } from '../data/sunken.js';
+import { SAND, SINKING, SINKHOLE, TOMB } from '../data/sunken.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -852,6 +852,7 @@ const CAVE_COLS = {
   ember: { floor: ['#3a2422', '#4a2c26', '#2e1c1a'], wall: ['#1a0f0e', '#2a1612', '#3a1a14'] },
   sewer: { floor: ['#3a4038', '#454c42', '#30362e'], wall: ['#1c221e', '#262e28', '#2e3830'] },   // v45
   peak:  { floor: ['#4a3a34', '#56443c', '#3e302a'], wall: ['#221816', '#30201c', '#3c2620'] },   // v67: the Smoke Peak
+  tomb:  { floor: ['#6e5e44', '#7e6c50', '#5e5038'], wall: ['#2a2218', '#3a2e20', '#4a3c2a'] },   // v386: the Buried Streets (data/sunken.js): old sandstone paving
   crystal: { floor: ['#2e2a3a', '#3a3448', '#242030'], wall: ['#141220', '#1e1a2c', '#2a2440'] },   // v372: the Crystal Hollows
   magma: { floor: ['#2e2422', '#3a2c28', '#241c1a'], wall: ['#140e0d', '#201614', '#2c1c18'] },   // v371: the Magma Rifts
   crypt: { floor: ['#3a3634', '#46413e', '#2e2a28'], wall: ['#181514', '#24201e', '#302a27'] },   // v370: the Bone Crypts
@@ -1062,6 +1063,25 @@ function sinkhole(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 2, Y + 3, 12, 10, '#6a4c2e'); r(g, X + 3, Y + 4, 10, 8, '#2e2014'); r(g, X + 4, Y + 5, 8, 6, '#0a0705');
   r(g, X + 3, Y + 3, 10, 1, '#c09a63');   // sand pouring over the lip
+}
+// v386 (roadmap 122f): the Buried Streets' tombs: a carved sandstone slab in the tomb's wall, the doorway once it has
+// rolled aside (the slab leaning by it), and the lever set in a wall, up and pulled down.
+function tombSeal(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 1, Y + 1, 14, 15, '#8a7650'); r(g, X + 1, Y + 1, 14, 1, '#a8946a'); r(g, X + 1, Y + 1, 1, 15, '#9c8860'); r(g, X + 14, Y + 1, 1, 15, '#6a5a3c');
+  r(g, X + 3, Y + 3, 10, 11, '#7a6846'); r(g, X + 7, Y + 4, 2, 8, '#4e4028'); r(g, X + 5, Y + 6, 6, 2, '#4e4028');   // a carved ankh-like mark
+  r(g, X + 6, Y + 11, 4, 1, '#4e4028'); r(g, X + 1, Y + 15, 14, 1, 'rgba(0,0,0,.4)');
+}
+function tombOpen(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 2, Y, 12, 14, '#14100a'); r(g, X + 2, Y, 12, 2, '#2a2014');   // the dark doorway
+  r(g, X + 11, Y + 2, 4, 13, '#8a7650'); r(g, X + 11, Y + 2, 4, 1, '#a8946a'); r(g, X + 11, Y + 14, 4, 1, 'rgba(0,0,0,.4)');   // the slab, rolled aside
+}
+function tombLever(g, x, y, p, down = false) {
+  const X = x * T, Y = y * T;
+  r(g, X + 3, Y + 6, 10, 9, '#8a7650'); r(g, X + 3, Y + 6, 10, 1, '#a8946a'); r(g, X + 5, Y + 8, 6, 5, '#4e4028'); r(g, X + 7, Y + 10, 2, 2, '#2a2014');
+  if (down) { r(g, X + 7, Y + 11, 2, 5, '#c9a66c'); r(g, X + 6, Y + 14, 4, 2, '#e9c46a'); }
+  else { r(g, X + 7, Y + 3, 2, 8, '#c9a66c'); r(g, X + 6, Y + 2, 4, 2, '#e9c46a'); }
 }
 function ladderDown(g, x, y) {
   const X = x * T, Y = y * T;
@@ -1414,6 +1434,7 @@ export const PROP_ART = {
   y: caveMouth, t: caveCrate, $: chest,
   U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʗ': bubblingPool, 'ʙ': songTablet, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
+  [TOMB.seal]: tombSeal, [TOMB.open]: tombOpen, [TOMB.lever]: tombLever, [TOMB.pulled]: (g, x, y, p) => tombLever(g, x, y, p, true),   // v386
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
@@ -1432,7 +1453,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

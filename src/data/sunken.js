@@ -11,6 +11,9 @@
 // starts to give (SINKING) and opens `warn` seconds later into a sinkhole: drop through, on purpose or caught in it,
 // `drop` floors at a cost of `hurt` of your health (a shaft's role, CAVERN.shaftHurt), or step off in time.
 export const SAND = 'ȷ', SINKING = 'ȹ', SINKHOLE = 'ȼ';
+// v386 (roadmap 122f): the Buried Streets' tombs. seal: a tomb's slab (solid); open: the slab rolled aside (walkable);
+// lever: set in a wall, and pulled (both solid; Use pulls it). systems/tombs.js.
+export const TOMB = { seal: 'Ʉ', open: 'Ʌ', lever: 'ȿ', pulled: 'ɀ' };
 export const SINK = { still: 0.8, warn: 1.2, drop: [2, 4], hurt: 0.1 };   // v384 (roadmap 122d): still was 1.5 s, longer than mining a rock takes, so the sand never caught anyone mining (tools/delve.mjs)
 
 export const CAVERN_BANDS = [
@@ -40,7 +43,35 @@ export const CAVERN_BANDS = [
       'XXXXXXXXXXXXXXXXXXXXXXXX',
     ],
       arrive: 'Warm air breathes from a sealed door in the rock. Someone kept a fire here once, out of the sand. Nothing here wants to hurt you.' } },
-  { id: 'streets', name: 'The Buried Streets', from: 11, to: 20, look: null, shape: 'room' },
+  // v386 (roadmap 122f): the Buried Streets: the lanes of a town the sand took (shape 'streets', systems/hollowGen.js):
+  // a grid of two-wide lanes, houses with a doorway onto a lane, open courtyards, rubble, and sealed tombs (tombs:
+  // how many a floor seals, the share of a tomb's floor that is umbrite: TOMB below). Each tomb's lever is set in a wall
+  // somewhere else in the town; pulling it rolls the tomb's slab aside: a chest and an umbrite seam inside. Time for loot.
+  { id: 'streets', name: 'The Buried Streets', from: 11, to: 20, look: 'tomb', shape: 'streets', size: { w: 30, h: 20 }, rocks: 0.22,
+    tombs: { count: [2, 3], seam: 0.35, ore: '*', far: 8 }, kinds: ['wraith', 'shade', 'skeleton'],
+    arrive: 'Lanes and doorways under the sand: a buried town. Some of its tombs are still sealed, and their levers are set in the walls nearby.',
+    // floor 20, the Street of Kings: a long hall of pillars where the Tomb King waits. Beaten once, the Cavern's door
+    // offers floor 21 as a start (data/zones.js startsIn).
+    guardian: { kind: 'tombking', hoardLine: 'In the treasury of its tomb', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+      'XXUXXXXXXXXXXXXXXXXXXXXX',
+      'XffffXXXXXXXXXXXXXXXXXXX',
+      'XffffXXXXXXXXXXXXXXXXXXX',
+      'XffffffffffffffffffffXXX',
+      'XXffffffffffffffffffffXX',
+      'XXfXfffXfffXfffXfffXffXX',
+      'XXffffffffffffffffffffXX',
+      'XXffffffffffffffffffffXX',
+      'XXfXfffXfffXfffXfffXffXX',
+      'XXffffffffffffffffffffXX',
+      'XXffffffffffffffffffffXX',
+      'XXfXfffXfffXfffXfffXffXX',
+      'XXffffffffffffffffffffXX',
+      'XXXfffffffffffffffffffXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+    ],
+      hoard: { umbritebar: 3, goldbar: 4, magmageode: 3, heartstone: 2 },
+      arrive: 'A long hall of pillars. At its heart something robed in sand rises from the floor, a gold circlet on its brow.' } },
   { id: 'veins', name: 'The Umbrite Veins', from: 21, to: 30, look: null, shape: 'room' },
   { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: null, shape: 'room' },
   { id: 'abyss', name: 'The Abyss', from: 41, to: Infinity, look: null, shape: 'room' },

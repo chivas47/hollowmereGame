@@ -55,6 +55,9 @@ export const FLOORS = {
   // sinkhole (the Drifts' sinking sand): no ladder; `holes` sinkholes already open in the sand. Drop through one.
   sinkhole: { band: 'drifts', name: 'a sinkhole floor', goal: 'No ladder here: the sand has given way all over. Drop through a sinkhole.', from: { cavern: 3 }, weight: 3, reward: false, own: true,
     holes: [4, 6] },
+  // v386 (roadmap 122f) tomb (the Buried Streets' tombs): no ladder rock; the ladders lie sealed in one of the floor's
+  // tombs, `tombs` of them at least; pull levers until the right slab rolls aside (each tomb still holds its chest)
+  tomb: { band: 'streets', name: 'a tomb floor', goal: 'The ladders lie sealed in one of these tombs. Find the levers that open them.', from: { cavern: 12 }, weight: 3, reward: true, own: true },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
