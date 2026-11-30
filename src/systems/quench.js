@@ -1,0 +1,36 @@
+// v390 (roadmap 123a): quenching lava in the Ember Vent's Slag Galleries (data/climbs.js quench, QUENCH, COOLED).
+// The watering can on a lava tile cools it to slag you can walk on, for the visit (floors are rebuilt every visit):
+// one charge of water and a watering's energy a tile. Only where the band allows it, so the Hollow's Magma Rifts and
+// their crumbling bridges stay as they are. A bigger can makes a longer bridge; an empty one makes none.
+import { G } from '../core/game.js';
+import { emit, notify, retile, changed } from '../core/events.js';
+import { addInteraction, addPrompt } from '../core/registry.js';
+import { MAPS } from '../data/maps.js';
+import { LAVA } from '../data/hollow.js';
+import { COOLED, QUENCH } from '../data/climbs.js';
+import { zoneOf } from '../data/zones.js';
+import { MINE } from './mine.js';
+import { useEnergy } from './world.js';
+import { swingAt } from './effects.js';
+
+export const canQuench = () => G.S?.map === 'mine' && !!zoneOf(MINE.zone).bands?.list.find((b) => b.id === (MINE.borrowed || MINE.band))?.quench;
+// Cools the lava at (x, y); returns whether it did.
+export function quench(x, y) {
+  const S = G.S, g = MAPS.mine.grid;
+  if (!canQuench() || g[y]?.[x] !== LAVA.tile) return false;
+  if (S.water < QUENCH.water) { notify('The can is empty. There is nothing to cool the lava with.'); return false; }
+  if (!useEnergy(QUENCH.energy)) return false;
+  if (S.toolEnch?.can !== 'bottomless') S.water -= QUENCH.water;
+  g[y][x] = COOLED;
+  retile('mine', [[x, y]]);
+  swingAt(x, y, 'can');
+  emit('sfx', 'shellCrack');
+  changed();
+  return true;
+}
+addPrompt(51, ({ tx, ty, tile, mapId, item }) => (mapId === 'mine' && item === 'can' && tile === LAVA.tile && canQuench() ? 'Cool the lava' : null));
+addInteraction(51, ({ tx, ty, tile, mapId, item }) => {   // above the farm's watering (50)
+  if (mapId !== 'mine' || item !== 'can' || tile !== LAVA.tile || !canQuench()) return false;
+  quench(tx, ty);
+  return true;
+});

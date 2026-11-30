@@ -83,6 +83,12 @@ The tide nuts stay on floors 2, 4, 6 and 8, now on their bands' floors.
 4. **A ledge that drops you back a floor** (the Peak's gusts): a real setback on a ten-floor climb. Keep it, or only
    push you about?
 
+## Nuno's answers (November 2026)
+
+All four agreed: the two identities; quenching with the watering can; the six-and-six creature split; and ledges that
+drop you back a floor stay. One change in building (123a): the lava lurker goes to the Vent and the ash swarm to the Peak
+(the sketch had them the other way round; their names belong where they now live).
+
 ## Delivery
 
 | Item | What |

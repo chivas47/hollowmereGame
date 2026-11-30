@@ -103,6 +103,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     if (S.hp <= 0) run.end = 'health';
     else if (S.time >= END) run.end = 'day';
     else if (MINE.floor - from >= cap) run.end = 'cap';
+    else if (zoneOf(zone).top && MINE.floor >= zoneOf(zone).top.from) run.end = 'top';   // v390: a climb's top room (the forge, the summit): the climb is done
     return !!run.end;
   };
   const eat = () => {   // a dish gives health and energy (Stardew's food by role)
@@ -227,7 +228,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     // the way on: a shaft or a sinkhole if that is all there is, else the marked ladder this player prefers
     const shaft = find('!')[0], hole = find(SINKHOLE)[0];
     if (!MINE.exits.length && (shaft || hole)) { const [x, y] = shaft || hole; if (shaft) run.shafts++; use(x, y); clock(MODEL.climb); return; }
-    const pick = [...MINE.exits].sort((a, b) => rank(a.type) - rank(b.type))[0];
+    const pick = [...MINE.exits].sort((a, b) => rank(a.type) - rank(b.type))[0] || (find('L')[0] && { x: find('L')[0][0], y: find('L')[0][1] });   // v390: an unmarked ladder (a zone without floor types)
     if (!pick) { stuck('no ladder to take'); return; }
     if (FLOORS[pick.type]?.drop) run.shafts++;
     use(pick.x, pick.y); clock(MODEL.climb);

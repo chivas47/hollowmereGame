@@ -104,12 +104,12 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (mod === 'rich') { const ore = richOre(n), M = floorRoll('rich', n); g.forEach((row, y) => row.forEach((t, x) => { if (ROCKS[t] && t !== ore && !pocketKeys.has(`${x},${y}`) && M() < MODIFIERS.rich.share) row[x] = ore; })); }
   // 4. rocks, cracked walls, and the rock the ladder hides under
   MINE.rocks = {};
-  const keys = [];
+  const keys = [], reach = distances(g, 2, 1);   // v390: a rock walled in by lava or rock can never hide the ladder
   g.forEach((row, y) => row.forEach((t, x) => {
     if (t === CRACK) MINE.cracks[`${x},${y}`] = { hp: band?.cracks?.hp || 3 };
     if (!ROCKS[t]) return;
     MINE.rocks[`${x},${y}`] = { hp: ROCKS[t].hp, ...(under[`${x},${y}`] ? { under: under[`${x},${y}`] } : {}) };   // v382: broken, it leaves its ground
-    if (!pocketKeys.has(`${x},${y}`)) keys.push(`${x},${y}`);   // the ladder is never sealed in a pocket
+    if (!pocketKeys.has(`${x},${y}`) && reach[y][x] >= 0) keys.push(`${x},${y}`);   // the ladder is never sealed in a pocket, nor walled in (found by tools/delve.mjs)
   }));
   MINE.ladder = keys.length && !special ? keys[Math.floor(R() * keys.length)] : null;   // v367: a landmark's ladder is in sight, a lair's opens when its guardian falls
   MINE.ladderable = new Set(keys); MINE.ladderRoll = floorRoll('ladder', n, Z.salt);   // v384: any of these rocks may show it (Stardew's rule: data/minerals.js LADDER_CHANCE)

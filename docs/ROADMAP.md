@@ -517,7 +517,11 @@ Nuno (November 2026): with the Cavern done, the Vent and the Peak get the same t
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 123 | The Vent and the Peak: the plan | design | in progress | Two bands of four, a camp on 5, the top room on 10, for each: the Vent's Slag Galleries (quenching lava with the watering can) and Bellows (vents on a rhythm); the Peak's Ash Slopes (gusts, ledges) and Smoke Crown (drifting smoke); the twelve shared creatures split six and six. Items 123a to 123d wait for Nuno's answers. |
+| 123 | The Vent and the Peak: the plan | design | done (chivas47/hollowmereGame#415) | Two bands of four, a camp on 5, the top room on 10, for each: the Vent's Slag Galleries (quenching lava with the watering can) and Bellows (vents on a rhythm); the Peak's Ash Slopes (gusts, ledges) and Smoke Crown (drifting smoke); the twelve shared creatures split six and six. Items 123a to 123d wait for Nuno's answers. |
+| 123a | Bands for both climbs, the creature split, the Slag Galleries | feature | in progress | Nuno agreed to all four answers and kept the ledges. data/climbs.js (VENT_BANDS, PEAK_BANDS), creatures split six and six (the Peak its own zone: lodge goals unchanged), floor types in both, lava lakes and islands (shape slag), quenching with the watering can (systems/quench.js); fixes the ladder rock walled in by lava (every zone). |
+| 123b | The Bellows Rest camp, the Bellows: vents on a rhythm; quench and bellows types | feature | planned | |
+| 123c | The Ash Slopes: gusts and ledges; the Lookout camp | feature | planned | Ledges drop you back a floor (Nuno: keep them). |
+| 123d | The Smoke Crown: drifting smoke; gale and smoke types; music by band for both | feature | planned | |
 
 ## Done
 

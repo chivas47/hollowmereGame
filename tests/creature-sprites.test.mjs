@@ -41,7 +41,7 @@ test('the Hollow\'s dark kinds have an outline lighter than the floor and than t
 });
 
 // Roadmap 87c2: the deep dungeons' kinds each have a shape of their own (polish find 41), and the dark ones a rim.
-const deep = Object.keys(MONSTERS).filter((k) => !livesIn(k, 'hollow') && (livesIn(k, 'cavern') || livesIn(k, 'vent')));
+const deep = Object.keys(MONSTERS).filter((k) => !livesIn(k, 'hollow') && (livesIn(k, 'cavern') || livesIn(k, 'vent') || livesIn(k, 'peak')));
 test('no deep kind borrows another kind\'s shape', () => {
   assert.equal(deep.length, 17);
   const shapes = deep.map((k) => SHEET.kinds[k].shape || k);

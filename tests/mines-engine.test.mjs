@@ -83,3 +83,14 @@ test('a caving floor\'s second ladder stands in the safe end, where the fall nev
     assert.ok(Math.abs(steps[b.y][b.x] - steps[a.y][a.x]) <= FLOORS.collapse.safe + 1 || steps[b.y][b.x] >= steps[a.y][a.x] - FLOORS.collapse.safe, `day ${day}`);
   }
 });
+
+// v390 (roadmap 123a): found by tools/delve.mjs: on the Ember Vent's and the Smoke Peak's one-room floors the rock
+// hiding the ladder could be walled in by lava, and the floor had no way down. In every zone it can now be reached.
+test('the rock hiding the ladder can always be reached, in every zone', () => {
+  for (const zone of Object.keys(ZONES)) for (let day = 1; day <= 12; day++) for (const f of [1, 3, 5, 7, 9]) {
+    go(); G.S.day = day; enterMine(f, zone, 'plain');
+    if (!MINE.ladder) continue;
+    const [x, y] = MINE.ladder.split(',').map(Number), d = distances(MAPS.mine.grid, 2, 1);
+    assert.ok(d[y][x] >= 0, `${zone} floor ${f} day ${day}: the ladder rock (${x}, ${y}) is reached`);
+  }
+});

@@ -55,7 +55,7 @@ on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian,
   if (type === 'ambush') return;   // v376: an ambush floor is quiet, until the cursed chest is opened (systems/floors.js)
   if (special) { if (guardian) spawnBoss('mine', guardian.kind, guardian.at.x, guardian.at.y); return; }   // v367: a camp is safe; a lair holds its guardian alone
   // v38: in the Sunken Cavern only its own monsters and those marked cavern, at the cavern's strength.
-  const cav = zone === 'cavern', peak = zone === 'peak', vent = zone === 'vent' || peak, g = MAPS.mine.grid, D = MONSTERS;   // v67: the peak has the vent's monsters
+  const cav = zone === 'cavern', peak = zone === 'peak', vent = zone === 'vent' || peak, g = MAPS.mine.grid, D = MONSTERS;   // v67: the peak's count follows the vent's rule (v390: its own kinds, data/monsters.js zone peak)
   const kinds = kindsFor(zone, floor).filter((k) => !only || only.includes(k));   // v345: by each kind's zones (data/monsters.js); v382: a band's own kinds
   let count = peak ? (n >= PEAK.floors ? 0 : PEAK.monsters(n)) : vent ? (n >= VENT.floors ? 0 : VENT.monsters(n)) : cav ? CAVERN.monsters(n) : MONSTER_COUNT(floor);   // v39: the forge room is safe
   const depth = n, theme = busy ? pickKind(kinds, zone, R, depth) : null;   // v353: depth, the zone's floor, for weights in bands   // v259: a busy floor is all one kind, more of them

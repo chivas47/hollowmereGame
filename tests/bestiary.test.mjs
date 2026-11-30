@@ -21,9 +21,10 @@ test('every kind has a card: a way of fighting and a place in the order', () => 
 test('where a kind lives follows the spawn rules', () => {
   assert.equal(whereLives('slime'), 'Lives in the Hollow and the wild farm after dark.');
   assert.equal(whereLives('bat'), 'Lives in the Hollow from floor 12 and the Sunken Cavern.');
-  assert.equal(whereLives('serpent'), 'Lives in the Hollow from floor 50, the Sunken Cavern, the Ember Vent and Smoke Peak.');
+  assert.equal(whereLives('serpent'), 'Lives in the Hollow from floor 50, the Sunken Cavern and the Smoke Peak.');
   assert.equal(whereLives('wraith'), 'Lives in the Sunken Cavern.');
-  assert.equal(whereLives('golem'), 'Lives in the Ember Vent and Smoke Peak.');
+  assert.equal(whereLives('golem'), 'Lives in the Ember Vent.');
+  assert.equal(whereLives('stormwing'), 'Lives in the Smoke Peak.');   // v390
 });
 
 test('a monster on your map is met; a defeat records its drops', () => {
