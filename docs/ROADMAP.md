@@ -509,7 +509,15 @@ Nuno (November 2026): with the Hollow done and tested, the Sunken Cavern next, a
 | 122f | The Buried Streets (11-20), its guardian, starts at 21 | feature | done (chivas47/hollowmereGame#411) | Lanes and house-rooms, sealed tombs and levers, the tomb type; the Street of Kings' guardian; beaten once, floor 21 is offered as a start (no ore from the floors above it). |
 | 122g | The Umbrite Veins (21-30) and the Veinheart camp | feature | done (chivas47/hollowmereGame#412) | Tremors and falling rock, warned by shadows; the quake type; camp on 30 (half health back). |
 | 122h | The Drowned Necropolis (31-40), its guardian, starts at 41 | feature | done (chivas47/hollowmereGame#413) | Rising water; the flood type; the Sunken Throne's guardian. |
-| 122i | The Abyss (41+), music by band | feature | in progress (chivas47/hollowmereGame#414) | Borrowed bands, two mechanics at once from floor 41 (the Hollow's Deep waits until 141); CAVERN_DEPTHS follows the bands. |
+| 122i | The Abyss (41+), music by band | feature | done (chivas47/hollowmereGame#414) | Borrowed bands, two mechanics at once from floor 41 (the Hollow's Deep waits until 141); CAVERN_DEPTHS follows the bands. |
+
+## The Ember Vent and the Smoke Peak (November 2026)
+
+Nuno (November 2026): with the Cavern done, the Vent and the Peak get the same treatment. Both play Stardew's volcano role today, with the same creatures, so the plan gives each its own identity first: the Vent as heat and the forge, the Peak as open air and weather. Plan, comparison and questions: docs/sketches/123-vent-and-peak.md. Nuno's call on 122's gold gaps: leave them (the Veins about -7%, the Abyss about -15% a run: the harder bands pay a little less).
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 123 | The Vent and the Peak: the plan | design | in progress | Two bands of four, a camp on 5, the top room on 10, for each: the Vent's Slag Galleries (quenching lava with the watering can) and Bellows (vents on a rhythm); the Peak's Ash Slopes (gusts, ledges) and Smoke Crown (drifting smoke); the twelve shared creatures split six and six. Items 123a to 123d wait for Nuno's answers. |
 
 ## Done
 
