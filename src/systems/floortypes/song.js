@@ -23,7 +23,7 @@ defineFloor('song', {
   },
   tiles: { [TABLET]: { use: () => { const s = state().song; notify(s ? `Carved in the stone, three crystals one after another: ${s.order.map((i) => NOTE[i]).join(', then ')}.` : 'The carving is worn away.'); }, prompt: () => 'Read the tablet' } },
   ready: () => !!state().song,
-  goal: () => { const s = state().song; return s ? `Strike the singing crystals in the order the carved tablet shows. (${s.at} of 3 struck)` : null; },
+  goal: () => { const s = state().song; return s ? `Tablet order: ${s.at} of 3 struck.` : null; },
   icon: (c, x, y) => { r(c, x - 1, y - 3, 2, 6, '#c8b8f0'); r(c, x - 3, y, 1, 3, '#a88af0'); r(c, x + 2, y - 1, 1, 4, '#a88af0'); },   // crystals
 });
 // A singing crystal struck on this floor (index 0 small to 2 large); true when the song is complete.

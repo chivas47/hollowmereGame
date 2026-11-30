@@ -70,7 +70,7 @@ test('a key floor: the hatch is locked until the key bearer falls; then a ladder
   const [[hx, hy]] = find(KEY.hatch);
   const bearer = slimes.find((m) => m.key);
   assert.ok(bearer, 'one creature carries the key');
-  assert.match(floorGoal(), /locked/);
+  assert.match(floorGoal(), /locked/i);
   use(hx, hy);
   assert.equal(grid()[hy][hx], KEY.hatch, 'locked');
   hitMonster(bearer, 1e6);
@@ -125,7 +125,7 @@ test('a caving floor: the ladder in sight and reachable without mining; the roof
   assert.ok(MINE.exits.length >= 1, 'the ladder is in sight');
   const e = MINE.exits[0], rocksBlock = new Set(Object.keys(ROCKS));
   assert.ok(distances(grid(), 2, 1, rocksBlock)[e.y][e.x] >= 0, 'a clear way there with no rock to break');
-  assert.match(floorGoal(), /holds for/);
+  assert.match(floorGoal(), /Cave-in in \d+ s/);
   G.S.hp = G.S.maxHp = 100; G.hurtT = 0; G.block = 0;
   placePlayer('mine', 2, 2, 'down');
   tick(FLOORS.collapse.start + 2);
@@ -136,6 +136,25 @@ test('a caving floor: the ladder in sight and reachable without mining; the roof
   assert.notEqual(grid()[p.ty][p.tx], 'X', 'and pushed clear');
   tick(60);
   for (const x of MINE.exits) assert.equal(grid()[x.y][x.x], 'L', 'the ladder end holds');
+});
+
+// Fix (caving pockets): before, any tile as far from the landing as the safe end held, so a dead end out there was
+// walled in by rubble once its way back fell (216 of 380 caving floors here), trapping a farmer who ran into it.
+test('a caving floor leaves no pocket: once it has fallen, every standing tile still leads to a ladder', () => {
+  let checked = 0;
+  for (let floor = 15; floor < 45; floor++) for (const day of [3, 11]) {
+    go(); G.S.day = day; enterMine(floor, 'hollow', 'collapse');
+    if (MINE.type !== 'collapse' || !MINE.exits.length) continue;   // a landmark or a lair floor
+    const from = distances(grid(), 2, 1);   // what could be walked to before the fall
+    slimes.length = 0;   // the farmer waits on the landing, unbothered, and is scrambled along by the fall
+    tick(FLOORS.collapse.start + 90);
+    if (G.S.map !== 'mine') continue;
+    checked++;
+    const reach = MINE.exits.map((e) => distances(grid(), e.x, e.y));
+    const pockets = [...find('f'), ...find(CRACKING)].filter(([x, y]) => from[y][x] >= 0 && reach.every((d) => d[y][x] < 0));
+    assert.deepEqual(pockets, [], `floor ${floor}, day ${day}: no standing tile walled off from the ladders`);
+  }
+  assert.ok(checked > 30, `enough caving floors checked (${checked})`);
 });
 
 test('a rune floor: step on every rune while the first is lit; one fading starts it over; all lit opens the way down', () => {
@@ -159,7 +178,7 @@ test('a lost miner: their voice says which way; found, they show the way down an
   const [[mx, my]] = find(MINER);
   assert.equal(MINE.exits.length, 0, 'no ladder to find');
   placePlayer('mine', 2, 2, 'down');
-  assert.match(floorGoal(), /voice calls from the (north|south|east|west)/);
+  assert.match(floorGoal(), /calls to the (north|south|east|west)/);
   const bag = JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length;
   use(mx, my);
   assert.equal(MINE.exits.length, 1, 'the way down, beside them (floor 10 is the Root Camp: one ladder)');

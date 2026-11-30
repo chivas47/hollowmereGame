@@ -2,6 +2,9 @@
 // seconds the floor fills from the landing outward with `fill` (rubble, or lava) at `speed` steps a second, cracking
 // `warn` steps ahead; caught, you lose `hurt` of your health and scramble ahead of it. The shortest way to the ladder
 // is kept clear of rocks and the second ladder stands in the safe end, so the race can always be won.
+// Fix (caving pockets): the safe end is the tiles at least `end - safe` steps from the landing that join up with the
+// ladder (`hold`); before, any such tile held, so a far dead-end pocket never fell and a farmer who ran into it was
+// walled in by rubble. Now everything else falls, so being caught always scrambles you towards the ladder.
 import { G } from '../../core/game.js';
 import { emit, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
@@ -22,9 +25,16 @@ function layout({ g, spots, roll }) {
     [x, y] = next;
     if (g[y][x] !== 'f' && g[y][x] !== 'L') { delete MINE.rocks[`${x},${y}`]; g[y][x] = 'f'; }
   }
-  const steps = distances(g, 2, 1), end = steps[ly][lx];
-  state().cave = { t: -C.start, steps, end, tick: 0 };
-  openExits(lx, ly, roll, (a, b) => steps[b][a] >= end - C.safe);   // the second ladder in the safe end
+  const steps = distances(g, 2, 1), end = steps[ly][lx], hold = new Set([`${lx},${ly}`]), q = [[lx, ly]];
+  for (let i = 0; i < q.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = q[i][0] + a, y = q[i][1] + b;
+    if (steps[y]?.[x] >= end - C.safe && !hold.has(`${x},${y}`)) { hold.add(`${x},${y}`); q.push([x, y]); }
+  }
+  const safe = (x, y) => hold.has(`${x},${y}`);
+  let last = 0;   // the farthest step that falls: past it, the floor holds
+  steps.forEach((row, y) => row.forEach((s, x) => { if (s >= 0 && !safe(x, y)) last = Math.max(last, s); }));
+  state().cave = { t: -C.start, steps, hold, last, end, tick: 0 };
+  openExits(lx, ly, roll, safe);   // the second ladder in the safe end
   rewardChest(lx, ly);
 }
 function update(dt) {
@@ -34,11 +44,12 @@ function update(dt) {
   if (c.t < 0 || c.tick > 0) return;
   c.tick = 0.25;   // it comes in steps, four a second
   const front = c.t * C.speed, g = grid();
-  if (front > c.end - C.safe) return;   // the ladder's end holds
+  const safe = (x, y) => c.hold.has(`${x},${y}`);
+  if (front > c.last + C.warn + 1) return;   // all but the ladder's end has fallen
   const moved = [];
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
-    if (s < 0 || t === 'X' || t === C.fill || t === 'U' || t === 'L' || t === '$' || s >= c.end - C.safe) return;
+    if (s < 0 || t === 'X' || t === C.fill || t === 'U' || t === 'L' || t === '$' || safe(x, y)) return;
     if (s < front) { row[x] = C.fill; delete MINE.rocks[`${x},${y}`]; moved.push([x, y]); }
     else if (s < front + C.warn && t === 'f') { row[x] = CRACKING; moved.push([x, y]); }
   }));
@@ -48,12 +59,16 @@ function update(dt) {
   const p = playerTile();
   if (g[p.ty]?.[p.tx] !== C.fill) return;
   hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20);   // caught: hurt, and scrambled ahead of it
-  let best = null;
-  g.forEach((row, y) => row.forEach((t, x) => { const s = c.steps[y][x]; if ((t === 'f' || t === CRACKING) && s >= front + 1 && (!best || s < best[2])) best = [x, y, s]; }));
+  let best = null;   // the nearest standing tile ahead of the fall that leads on to the ladder, else the safe end
+  g.forEach((row, y) => row.forEach((t, x) => {
+    const s = c.steps[y][x];
+    if ((t !== 'f' && t !== CRACKING) || s < 0 || (!safe(x, y) && s < front + 1)) return;
+    if (!best || s < best[2]) best = [x, y, s];
+  }));
   if (best) placePlayer('mine', best[0], best[1], G.S.dir);
   notify(C.caught);
 }
-const goal = () => { const c = state().cave; return c?.t < 0 ? `${FLOORS[MINE.type].goal} It holds for ${Math.ceil(-c.t)} s.` : FLOORS[MINE.type].goal; };
+const goal = () => { const c = state().cave; const F = FLOORS[MINE.type]; return c?.t < 0 ? F.soon.replace('{s}', Math.ceil(-c.t)) : F.goal; };
 defineFloor('collapse', { layout, update, goal, openGoal: true,
   icon: (c, x, y) => { r(c, x - 3, y, 3, 2, '#8a8580'); r(c, x, y - 1, 3, 3, '#a8a29a'); r(c, x - 1, y - 3, 2, 2, '#8a8580'); } });   // falling rock
 defineFloor('eruption', { layout, update, goal, openGoal: true,
