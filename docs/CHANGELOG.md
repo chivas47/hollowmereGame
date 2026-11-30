@@ -21,6 +21,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v387: The Umbrite Veins
+- **The Sunken Cavern's third band, floors 21 to 30:** wide chambers joined by narrow winding seams, in dark rock with violet light in its cracks. Sand bulls, sand spitters and hollow serpents live here. Umbrite runs in veins: a quarter of the rocks here are umbrite on top of the floor's own share.
+- **Tremors:** every 10 to 16 seconds the cavern shakes and 3 to 5 stones fall near you, one of them where you stand. A pale ring closes in on each spot for a second and a half first: step out from under it. A stone that lands on you costs 12% of your health and throws you clear. Every stone becomes a rock, new ore to mine, so the floor fills up as you stay.
+- **Quaking floors** (the Veins only): the cavern shakes itself apart, with tremors every 3 to 5 seconds and 4 to 7 stones each. The ladders stand across the floor in sight, the way there clear of rocks, a chest by them. Run.
+- **The Veinheart on floor 30:** a still cave of glowing umbrite with a camp. Its fire gives back half your health once a day, and a small umbrite seam rings it.
+- A cleared way to a race's ladder now leaves sand or ice where its rocks stood (it used to leave bare floor).
+- New save data: none.
+
 ## v386: The Buried Streets
 - **The Sunken Cavern's second band, floors 11 to 20:** the lanes of a town the sand took. Two-wide streets in a grid, houses with doorways, open courtyards and rubble, on old sandstone paving of their own look. Sand wraiths, tomb shades and bone walkers live here.
 - **Sealed tombs:** two or three a floor, each holding a chest and a seam of umbrite behind a carved slab. Its lever is set in a wall elsewhere in the town; pull it and the slab rolls aside, and a notice says which way the tomb lies. Opening them is the band's greed: rich, but it costs the day's time.

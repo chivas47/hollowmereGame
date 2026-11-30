@@ -539,4 +539,48 @@ export function streets(R, band, rockFor) {
   return { grid: g, pockets, shortcuts: [], features: { tombs: tombs.map(({ seal, chest, lever, cells }) => ({ seal, chest, lever, cells })) } };
 }
 
-export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets };
+// v387 (roadmap 122g): the Sunken Cavern's Umbrite Veins: wide chambers (ellipses, a little ragged) joined by narrow
+// seams, one tile wide, that wind from chamber to chamber along a spanning tree (nearest first), so every chamber joins
+// the landing. Rocks in the chambers and, more thinly, in the seams.
+export function veins(R, band, rockFor) {
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
+  const dig = (x, y) => { if (inside(x, y)) g[y][x] = 'f'; };
+  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) dig(x, y);
+  g[0][SPAWN.x] = 'U';
+  const [ca, cb] = band.chambers.count, [ra, rb] = band.chambers.radius, n = ca + Math.floor(R() * (cb - ca + 1)), centres = [[3, 3]];
+  for (let tries = 0; centres.length <= n && tries < 500; tries++) {
+    const rad = ra + R() * (rb - ra), cx = 3 + Math.floor(R() * (w - 6)), cy = 3 + Math.floor(R() * (h - 6));
+    if (centres.some(([x, y]) => Math.hypot(x - cx, y - cy) < rad + 4)) continue;   // apart: rock between
+    for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) for (let x = Math.floor(cx - rad * 1.4 - 1); x <= cx + rad * 1.4 + 1; x++) {
+      if (Math.hypot((x - cx) / 1.4, y - cy) <= rad + (R() - 0.5) * 0.9) dig(x, y);
+    }
+    centres.push([cx, cy]);
+  }
+  // seams: from each chamber to its nearest joined one, a winding one-wide way (leaning toward the target, wandering a little)
+  const joined = [0], left = centres.map((_, i) => i).slice(1);
+  while (left.length) {
+    let best = null;
+    for (const i of joined) for (const j of left) { const d = Math.hypot(centres[i][0] - centres[j][0], centres[i][1] - centres[j][1]); if (!best || d < best[2]) best = [i, j, d]; }
+    const [i, j] = best;
+    let [x, y] = centres[j];
+    const [tx, ty] = centres[i];
+    for (let guard = 0; guard < 400 && (x !== tx || y !== ty); guard++) {
+      const sx = Math.sign(tx - x), sy = Math.sign(ty - y), wander = R() < 0.25;
+      if (wander) { if (R() < 0.5) y += R() < 0.5 ? 1 : -1; else x += R() < 0.5 ? 1 : -1; }
+      else if (sx && (!sy || R() < Math.abs(tx - x) / (Math.abs(tx - x) + Math.abs(ty - y)))) x += sx; else y += sy;
+      x = Math.max(1, Math.min(w - 2, x)); y = Math.max(1, Math.min(h - 2, y));
+      dig(x, y);
+    }
+    joined.push(j); left.splice(left.indexOf(j), 1);
+  }
+  sealCutOff(g);   // a ragged chamber edge cut off from the rest
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (g[y][x] !== 'f' || inLanding(x, y)) continue;
+    const seam = DIRS.filter(([a, b]) => g[y + b]?.[x + a] === 'f').length <= 2;   // a seam tile: open on two sides at most
+    if (R() < band.rocks * (seam ? 0.4 : 1)) g[y][x] = R() < (band.vein?.share || 0) ? band.vein.ore : rockFor(R(), false);   // a vein: umbrite
+  }
+  return { grid: g, pockets: [], shortcuts: [] };
+}
+
+export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets, veins };

@@ -15,3 +15,4 @@ import './shaft.js';
 import './hoard.js';
 import './sinkhole.js';
 import './tomb.js';
+import './quake.js';
