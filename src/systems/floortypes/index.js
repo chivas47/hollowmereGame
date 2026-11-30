@@ -19,3 +19,4 @@ import './quake.js';
 import './flood.js';
 import './quench.js';
 import './bellows.js';
+import './gale.js';

@@ -1764,7 +1764,8 @@ The two climbs played one role with the same creatures; each now has its own ide
 | Ember Vent | 1-4 | The Slag Galleries | v390 | slag, 30 x 20: 3 to 5 lava lakes of 30 to 70 tiles (at most 40% of the floor); ground they cut off is joined back on dry ground, but for the 2 biggest pieces of 6 tiles or more, islands with ore (45% of their ground; the ladder never there) | quenching: the watering can on lava cools it to slag (walkable) for the visit, 1 water and 2 energy a tile | ember slimes, magma sprites, lava lurkers |
 | Ember Vent | 5 | The Bellows Rest (camp, v391) | | hand-built, one screen: a fire, a pool, a cinder seam, marked ladders | the fire gives back half your health once a day (S.climbs.vent.rested); the pool refills the watering can | none |
 | Ember Vent | 6-9 | The Bellows | v391 | halls (the Frost Halls' shape, no ice), 30 x 20: 7 to 10 halls 2 to 3 wide, 1 to 3 side rooms; rocks 60% of their open ground (they hold few tiles) | vents: 3 to 5 lines of 2 to 5 grates across narrow parts of the halls (never over the ladder's rock), each on its own beat of 2.6 to 3.6 s: a 0.8 s glow, a 0.6 s blast (12% of max health, thrown clear), then rest | ember golems, magma rams, cinder hounds |
-| Smoke Peak | 1-4 | The Ash Slopes | 123c | | gusts; a ledge drops you back a floor | stormwings, ash swarms, scorch rex |
+| Smoke Peak | 1-4 | The Ash Slopes | v392 | slopes, 30 x 20: terraces 3 to 4 tall stepping down from the landing, each above a ledge with 1 or 2 two-wide ramps switching sides; outcrops; rocks 55% of the open ground (none in the ramps) | ledges: step on one and drop back a floor (5% of max health; off floor 1, out of the Peak); gusts every 8 to 12 s: ash streams 1.5 s the way it will blow, then 2 s of wind pushing everyone at 0.6 of walking pace, down 3 times in 5, else left or right | stormwings, ash swarms, scorch rex |
+| Smoke Peak | 5 | The Lookout (camp, v392) | | hand-built, one screen, open to the sky | the fire gives back half your health once a day (S.climbs.peak.rested); no wind | none |
 | Smoke Peak | 5-9 | The Smoke Crown | 123d | | drifting smoke | crag spitters, crag shells, hollow serpents |
 
 The Vent's own floor types (v391; the shared ones too):
@@ -1773,6 +1774,7 @@ The Vent's own floor types (v391; the shared ones too):
 |---|---|---|
 | quench (a slag lake; the Slag Galleries only) | 2 | a chest on one tile of ground deep in a lava lake (lava all round), reached by quenching; the ladder under a rock as ever, so an empty can only costs the chest |
 | bellows (a roaring floor; the Bellows only) | 6 | the ladders 95% of the way across, the way clear, a chest by them; vents on a 1.8 to 2.4 s beat, as many lines as the halls hold (6 to 8 wanted) |
+| gale (the Ash Slopes only, the Peak) | 2 | the ladders 95% of the way across, the way clear, a chest by them; gusts every 3 to 5 s, 3 s long, at 0.7 of walking pace, always blowing from the ladders' side toward the landing |
 
 ### Books and mastery (v40)
 

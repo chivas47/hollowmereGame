@@ -75,6 +75,10 @@ export const FLOORS = {
   quench: { band: 'slag', name: 'a slag lake', goal: 'A chest waits out in the lava. Cool a way to it with your watering can, or leave it.', from: { vent: 2 }, weight: 3, reward: true },
   bellows: { band: 'bellows', name: 'a roaring floor', goal: 'The vents roar on a quick beat. Cross between blasts to the ladders at the far end.', from: { vent: 6 }, weight: 3, reward: true, own: true,
     vents: { lines: [6, 8], period: [1.8, 2.4] } },
+  // v392 (roadmap 123c) gale (the Ash Slopes' gusts): the wind never lets up for long (gust, over the band's), always
+  // blowing from where the ladders stand, far across the slopes; the way there clear of rocks, a chest by them. Lean in.
+  gale: { band: 'ash', name: 'a gale', goal: 'The wind blows hard off the ladders. Lean into it, and keep off the edges.', from: { peak: 2 }, weight: 3, reward: true, own: true,
+    gust: { every: [3, 5], blow: 3, push: 0.7 } },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
