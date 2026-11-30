@@ -79,6 +79,10 @@ export const FLOORS = {
   // blowing from where the ladders stand, far across the slopes; the way there clear of rocks, a chest by them. Lean in.
   gale: { band: 'ash', name: 'a gale', goal: 'The wind blows hard off the ladders. Lean into it, and keep off the edges.', from: { peak: 2 }, weight: 3, reward: true, own: true,
     gust: { every: [3, 5], blow: 3, push: 0.7 } },
+  // v393 (roadmap 123d) smoke (the Smoke Crown's smoke): the floor lost in smoke (smoke, over the band's: more banks,
+  // bigger); the ladders far across, the way clear, a chest by them; their sign glows through.
+  smoke: { band: 'crown', name: 'a smoke-lost floor', goal: 'Smoke fills the floor. Follow the ladders\' glow across it.', from: { peak: 6 }, weight: 3, reward: true, own: true,
+    smoke: { banks: [7, 9], radius: [4, 6] } },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;

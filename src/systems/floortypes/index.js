@@ -20,3 +20,4 @@ import './flood.js';
 import './quench.js';
 import './bellows.js';
 import './gale.js';
+import './smoke.js';

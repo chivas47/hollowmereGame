@@ -17,12 +17,12 @@ export function drawBig(c, x, y, icon) { c.save(); c.translate(x, y); c.scale(1.
 export const STAR = (c, x, y) => { r(c, x - 1, y - 3, 2, 6, '#ffe08a'); r(c, x - 3, y - 1, 6, 2, '#ffe08a'); };
 
 // A dark floor: nearly black over the view, with a soft hole of light round each light: [{ x, y, inner, outer }]
-// in world pixels. shade: a canvas kept between frames; view: { x, y, w, h }.
-export function drawDarkness(c, shade, view, lights) {
+// in world pixels. shade: a canvas kept between frames; view: { x, y, w, h }. v393: fill, the veil's colour (smoke's grey).
+export function drawDarkness(c, shade, view, lights, fill = 'rgba(4,3,8,.96)') {
   const x = shade.getContext('2d');
   if (shade.width !== Math.ceil(view.w) || shade.height !== Math.ceil(view.h)) { shade.width = Math.ceil(view.w); shade.height = Math.ceil(view.h); }
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, shade.width, shade.height);
-  x.fillStyle = 'rgba(4,3,8,.96)'; x.fillRect(0, 0, shade.width, shade.height);
+  x.fillStyle = fill; x.fillRect(0, 0, shade.width, shade.height);
   x.globalCompositeOperation = 'destination-out';
   for (const l of lights) {
     const px = l.x - view.x, py = l.y - view.y, gr = x.createRadialGradient(px, py, l.inner, px, py, l.outer);

@@ -175,8 +175,8 @@ test('the Sunken Cavern by depth: above the Ember Vent\'s door, to where umbrite
 });
 
 test('the Ember Vent and the Smoke Peak: the climb, then the quiet room at the top', () => {
-  assert.deepEqual(VENT_DEPTHS, { climb: [1, 9], forge: [10] }); assert.deepEqual(PEAK_DEPTHS, { climb: [1, 9], summit: [10] });
+  assert.deepEqual(VENT_DEPTHS, { slag: [1, 4], bellows: [5, 9], forge: [10] }); assert.deepEqual(PEAK_DEPTHS, { ash: [1, 4], crown: [5, 9], summit: [10] });   // v393: by band
   const at = (place, floor) => id({ place, region: regionOf(place), map: 'mine', floor });
-  assert.equal(at('vent', 1), 'vent_climb_01'); assert.equal(at('vent', 9), 'vent_climb_01'); assert.equal(at('vent', 10), 'vent_forge_01');
-  assert.equal(at('peak', 1), 'peak_climb_01'); assert.equal(at('peak', 9), 'peak_climb_01'); assert.equal(at('peak', 10), 'peak_summit_01');
+  assert.equal(at('vent', 1), 'vent_climb_01'); assert.equal(at('vent', 4), 'vent_climb_01'); assert.equal(at('vent', 5), 'vent_bellows_01'); assert.equal(at('vent', 9), 'vent_bellows_01'); assert.equal(at('vent', 10), 'vent_forge_01');
+  assert.equal(at('peak', 1), 'peak_climb_01'); assert.equal(at('peak', 4), 'peak_climb_01'); assert.equal(at('peak', 5), 'peak_crown_01'); assert.equal(at('peak', 9), 'peak_crown_01'); assert.equal(at('peak', 10), 'peak_summit_01');
 });

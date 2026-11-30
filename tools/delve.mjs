@@ -53,6 +53,7 @@ export const MODEL = {
   restBelow: 0.6,      // rests at a camp's fire below this share
   climb: 2,            // s to take a ladder
   stepOff: 0.6,        // chance a player sees the sand give (SINK.warn to react) and steps off before it opens
+  smokeSlow: 1.25,     // v393: how much longer a way takes through the Smoke Crown's smoke (you see little, and feel your way)
   nearEdge: 0.3,       // v392: share of the Ash Slopes' standing time spent near enough a ledge for a gust to push you over
   ventWait: 1.2,       // v391: seconds a player waits at a line of vents for the gap between blasts (it crosses about half the floor's lines)
   dodge: 0.75,         // v387: chance a player busy mining or fighting sees a tremor's shadow (its warn) and steps out from under it
@@ -69,12 +70,12 @@ export const GEAR = {
 // creatures it ends up fighting; and how many ore rocks in reach it takes on a floor once the way down shows, the most
 // valuable first (ore: 0, it leaves at once), only those whose ore sells for at least `worth`.
 export const POLICIES = {
-  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'bellows', 'gale', 'plain', 'quench', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
+  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'bellows', 'gale', 'smoke', 'plain', 'quench', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
   // v385: greed is ore and rich floors (a hoard first, then floors with loot or a chest), not fighting every creature for
   // one chest: a busy floor is a fighter's choice
-  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'bellows', 'gale', 'quench', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
+  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'bellows', 'gale', 'smoke', 'quench', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
 };
-const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood', 'quench', 'bellows', 'gale']);
+const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood', 'quench', 'bellows', 'gale', 'smoke']);
 // v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
 const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
@@ -131,7 +132,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
   // (a flooding floor's chill) costs health for the share of the way that is wading
   const slow = () => { const g = MAPS.mine.grid, open = g.flat().filter((t) => t !== 'X' && t !== WATER); let k = 0, wet = 0; for (const t of open) { const sf = surfaceOf(t); if (sf && sf.max < 1) k += 1 / sf.max - 1; if (t === FLOOD) wet++; } return { k: k / Math.max(1, open.length), wet: wet / Math.max(1, open.length) }; };
   const walk = (steps) => {
-    const { k, wet } = slow(), secs = Math.max(0, steps) * MODEL.walk * (1 + k);
+    const { k, wet } = slow(), secs = Math.max(0, steps) * MODEL.walk * (1 + k) * (MINE.smoke ? MODEL.smokeSlow : 1);
     clock(secs);
     if (MINE.flood?.chill && wet) hurt(Math.round(secs * wet * MINE.flood.chill * S.maxHp));
   };

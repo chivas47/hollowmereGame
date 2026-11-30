@@ -427,11 +427,20 @@ The Abyss, Sunken Cavern floor 41 and down: every place of the Cavern at once, w
 #### The Ember Vent
 
 - File: `music/underground/vent_climb_01.ogg` (id `vent_climb_01`)
-- Plays: at the Ember Vent, floors 1 to 9
+- Plays: at the Ember Vent, floors 1 to 4
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: D# blues, 92 bpm
 
-The Ember Vent, floors 1 to 9: lava, cinder and fire. Hot and relentless: low brass or synth bass, anvil-like metallic hits, a fast pulse.
+The Slag Galleries, Ember Vent floors 1 to 4: lava lakes, slag shores, the hiss of a can on lava. Hot and relentless: low brass or synth bass, anvil-like metallic hits, a fast pulse.
+
+#### The Bellows
+
+- File: `music/underground/vent_bellows_01.ogg` (id `vent_bellows_01`)
+- Plays: at the Ember Vent, floors 5 to 9
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: C phrygian, 104 bpm
+
+The Bellows, Ember Vent floors 5 to 9: brass-red halls where fire vents breathe on a beat. Mechanical and tense: a pounding ostinato locked to a steady beat, metallic hits on the off-beats like vents firing, a hard edge.
 
 #### The Forge
 
@@ -441,6 +450,15 @@ The Ember Vent, floors 1 to 9: lava, cinder and fire. Hot and relentless: low br
 - Placeholder: G dorian, 72 bpm
 
 The Ember Vent's forge room on floor 10: no monsters, a safe hearth after the climb. Warm and steady: low strings, a slow anvil rhythm, a calm melody. Relief.
+
+#### The Smoke Crown
+
+- File: `music/underground/peak_crown_01.ogg` (id `peak_crown_01`)
+- Plays: at the Smoke Peak, floors 5 to 9
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: B phrygian, 70 bpm
+
+The Smoke Crown, Smoke Peak floors 5 to 9: broken black rock round smoking vents, banks of smoke you cannot see through. Muffled and uneasy: hazy pads, a slow heartbeat drum, a lead that drifts in and out of the haze.
 
 ### Indoors (`music/indoors/`)
 
@@ -561,11 +579,11 @@ The island's dig site: bones and old secrets in the sand. Curious and adventurou
 #### The Smoke Peak
 
 - File: `music/island/peak_climb_01.ogg` (id `peak_climb_01`)
-- Plays: at the Smoke Peak, floors 1 to 9
+- Plays: at the Smoke Peak, floors 1 to 4
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: E blues, 100 bpm
 
-The Smoke Peak, floors 1 to 9: the island's volcano dungeon. Tropical heat turned dangerous: tribal-style drums, low brass or synth, smoky drones.
+The Ash Slopes, Smoke Peak floors 1 to 4: terraces in the open air, gusts and the drop below each ledge. Tropical heat turned dangerous: tribal-style drums, low brass or synth, smoky drones.
 
 #### Above the Smoke
 
