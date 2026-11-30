@@ -2,7 +2,7 @@
 // v376 (roadmap 121a): what a mine floor asks of you (docs/sketches/121-floor-objectives.md). Each type: its name on
 // the ladder that leads to it, the goal the HUD shows while you are on it, the floor it is first offered from in each
 // zone that has it (from: { zone: floor }; v382, roadmap 122a: the Sunken Cavern's from floor 2, it being the harder
-// descent), how often it is offered (weight), whether finishing it gives a chest (reward), and its own numbers.
+// descent; v390, 123a: the Vent's and the Peak's likewise, ten-floor climbs), how often it is offered (weight), whether finishing it gives a chest (reward), and its own numbers.
 // When the way down opens, EXITS ladders appear, each leading to a type drawn here (two different ones when it can);
 // arriving by the lift or the entrance gives a plain floor, or a busy one as before (data/monsters.js BUSY).
 // v379 (roadmap 121c): band: a type only offered for floors of that band (a zone's bands: data/zones.js), built on its mechanic.
@@ -10,10 +10,10 @@
 // plain floor (systems/mine.js fallDown); such a type is never a floor itself.
 import { CAVERN } from './cavern.js';
 export const FLOORS = {
-  plain:  { name: 'a plain floor', goal: 'Find the ladder under a rock.', from: { hollow: 1, cavern: 1 }, weight: 5, reward: false },
-  clear:  { name: 'a busy floor', goal: 'Defeat every creature.', from: { hollow: 10, cavern: 2 }, weight: 2, reward: true },
-  key:    { name: 'a locked floor', goal: 'Locked. A glowing foe has the key.', from: { hollow: 5, cavern: 2 }, weight: 2, reward: true, own: true },
-  ambush: { name: 'a cursed chest', goal: 'Riches in the cursed chest. Dare?', from: { hollow: 8, cavern: 2 }, weight: 2, reward: true, own: true,
+  plain:  { name: 'a plain floor', goal: 'Find the ladder under a rock.', from: { hollow: 1, cavern: 1, vent: 1, peak: 1 }, weight: 5, reward: false },
+  clear:  { name: 'a busy floor', goal: 'Defeat every creature.', from: { hollow: 10, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true },
+  key:    { name: 'a locked floor', goal: 'Locked. A glowing foe has the key.', from: { hollow: 5, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true, own: true },
+  ambush: { name: 'a cursed chest', goal: 'Riches in the cursed chest. Dare?', from: { hollow: 8, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true, own: true,
     waves: 2, wave: (count) => Math.max(3, Math.round(count * 0.8)) },
   // v378 (roadmap 121b)
   // collapse: the ladder in sight at the far end; after `start` seconds the roof falls from the landing outward at
@@ -25,7 +25,7 @@ export const FLOORS = {
   // once opens the way down.
   runes: { name: 'a rune floor', goal: 'Light every rune at once.', from: { hollow: 12 }, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
   // miner: no ladder rock; a lost miner somewhere far off knows the way down and gives you something for finding them.
-  miner: { name: 'a lost miner', goal: 'Someone is lost on this floor.', from: { hollow: 6, cavern: 2 }, weight: 2, reward: true, own: true,
+  miner: { name: 'a lost miner', goal: 'Someone is lost on this floor.', from: { hollow: 6, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true, own: true,
     look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#4a4038', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
   // v379 (roadmap 121c): one for each band, built on its mechanic
   // seam (the Rootways' cracked walls): the ladders and a chest sealed in behind cracked rock; dig through

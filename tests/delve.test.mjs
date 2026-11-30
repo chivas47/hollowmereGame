@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { delve, summarise, report, MODEL, GEAR } from '../tools/delve.mjs';
 
-const ENDS = ['day', 'health', 'energy', 'cap', 'stuck'];
+const ENDS = ['day', 'health', 'energy', 'cap', 'stuck', 'top'];
 
 test('a descent of the Sunken Cavern ends for a reason, deeper than it began, band by band', () => {
   for (const policy of ['fast', 'greedy']) for (let day = 1; day <= 4; day++) {

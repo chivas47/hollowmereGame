@@ -1755,6 +1755,17 @@ Stardew's volcano dungeon and its dwarf forge, by role. A door on Sunken Cavern 
 - Trinkets (Stardew 1.6's fairy box, parrot egg, ice rod, frog egg), one worn, fixed strength, sell 1,000g: lantern moth (1 health every 3 s underground), magpie charm (2 to 12g a defeat), frost rod (freezes the nearest monster 2 s, every 6 s), toad charm (eats a monster with 25 health or less within 3 tiles, every 10 s). From chests at strength 100 and up; the magpie charm also for 150 magma sprites.
 - Pickaxe at Bram's (Stardew's pickaxe upgrades, 5 bars each): copper 2,000g (2 hits a swing), steel 5,000g (3), gold 10,000g (4), umbrite 25,000g (6).
 
+#### The Vent and the Peak by band (v390, roadmap 123; docs/sketches/123-vent-and-peak.md)
+
+The two climbs played one role with the same creatures; each now has its own identity and six of the twelve kinds (data/monsters.js zones vent and peak; lodge goals count as before). Each has two bands of four floors, a camp on the 5th (123b, 123c) and its top room on the 10th, and floor types: plain, busy, locked, cursed chest and lost miner, from floor 2.
+
+| Climb | Floors | Band | Built | Shape | Mechanic | Creatures |
+|---|---|---|---|---|---|---|
+| Ember Vent | 1-4 | The Slag Galleries | v390 | slag, 30 x 20: 3 to 5 lava lakes of 30 to 70 tiles (at most 40% of the floor); ground they cut off is joined back on dry ground, but for the 2 biggest pieces of 6 tiles or more, islands with ore (45% of their ground; the ladder never there) | quenching: the watering can on lava cools it to slag (walkable) for the visit, 1 water and 2 energy a tile | ember slimes, magma sprites, lava lurkers |
+| Ember Vent | 5-9 | The Bellows | 123b | | vents on a rhythm | ember golems, magma rams, cinder hounds |
+| Smoke Peak | 1-4 | The Ash Slopes | 123c | | gusts; a ledge drops you back a floor | stormwings, ash swarms, scorch rex |
+| Smoke Peak | 5-9 | The Smoke Crown | 123d | | drifting smoke | crag spitters, crag shells, hollow serpents |
+
 ### Books and mastery (v40)
 
 Stardew 1.6 by role, original titles. Books are bag items you read; the bookseller (item 29) will sell them later.

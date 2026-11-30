@@ -117,15 +117,16 @@ test('the deep dungeons get a burrower and two swarms of their own', () => {
   assert.equal(MONSTERS.dustdevil.move, 'swarm');
   assert.ok(isOnly('dustdevil', 'cavern'));
   assert.equal(MONSTERS.ashswarm.move, 'swarm');
-  assert.ok(isOnly('ashswarm', 'vent'));
+  assert.ok(isOnly('ashswarm', 'peak'));   // v390 (roadmap 123a): the Smoke Peak's own
   assert.ok(SHEET.layers.includes('lurker.body') && SHEET.kinds.lurker);
   for (const k of ['dustdevil', 'ashswarm']) assert.ok(SHEET.layers.includes(`${k}.body`), `${k} has a shape of its own (v268)`);
   freshFarm();
   // v352: floors are seeded by floor and day, and swarms are rarer now (weight 0.4): visit each floor on three days.
   const kinds = (zone) => { const out = new Set(); for (let day = 1; day <= 3; day++) { G.S.day = day; for (let i = 1; i <= 9; i++) { enterMine(i, zone); slimes.forEach((m) => out.add(m.kind)); } } return out; };
-  const cavern = kinds('cavern'), vent = kinds('vent');
+  const cavern = kinds('cavern'), vent = kinds('vent'), peak = kinds('peak');
   assert.ok(cavern.has('dustdevil') && !cavern.has('lurker') && !cavern.has('ashswarm'));
-  assert.ok(vent.has('lurker') && vent.has('ashswarm') && !vent.has('dustdevil'));
+  assert.ok(vent.has('lurker') && !vent.has('ashswarm') && !vent.has('dustdevil'));
+  assert.ok(peak.has('ashswarm') && !peak.has('lurker'), 'v390: the Peak and the Vent each their own');
   const hollow = kinds('hollow');
   for (const k of ['lurker', 'dustdevil', 'ashswarm']) assert.ok(!hollow.has(k), `no ${k} in the Hollow`);
   leaveMine();
@@ -145,7 +146,7 @@ test('three spitters, one in each dungeon, each with its own shape', () => {
   assert.equal(MONSTERS.spitter.move, 'shoot');
   assert.ok(MONSTERS.spitter.from >= 70 && !livesIn('spitter', 'cavern') && !livesIn('spitter', 'vent'));
   assert.ok(isOnly('sandspitter', 'cavern'));
-  assert.ok(isOnly('cragspitter', 'vent'));
+  assert.ok(isOnly('cragspitter', 'peak'));
   for (const k of ['spitter', 'sandspitter', 'cragspitter']) {
     assert.ok(SHEET.layers.includes(`${SHEET.kinds[k].shape || k}.glow`), `${k}: a shape with a mouth (v268: its own in the deep dungeons)`);
     assert.equal(SHEET.kinds[k].glow, MONSTERS[k].glow, `${k}'s mouth is the colour of its globs`);
@@ -237,8 +238,8 @@ test('five new kinds: two phasers, two shellbacks and a flying swarm, each in it
   assert.ok(MONSTERS.wisp.from >= 50 && MONSTERS.wisp.to <= 80);
   assert.ok(isOnly('shade', 'cavern') && MONSTERS.shade.move === 'phase');
   assert.ok(MONSTERS.shellback.armored && MONSTERS.shellback.from >= 85);
-  assert.ok(MONSTERS.cragshell.armored && isOnly('cragshell', 'vent'));
-  assert.ok(MONSTERS.stormwing.fly && MONSTERS.stormwing.move === 'swarm' && isOnly('stormwing', 'vent'));
+  assert.ok(MONSTERS.cragshell.armored && isOnly('cragshell', 'peak'));
+  assert.ok(MONSTERS.stormwing.fly && MONSTERS.stormwing.move === 'swarm' && isOnly('stormwing', 'peak'));
   for (const [k, shape] of [['wisp', 'wisp'], ['shade', 'shade'], ['shellback', 'shell'], ['cragshell', 'cragshell'], ['stormwing', 'stormwing']]) assert.equal(SHEET.kinds[k].shape || k, shape);   // v268: the deep ones their own
 });
 

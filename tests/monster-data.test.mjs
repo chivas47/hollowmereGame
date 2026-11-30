@@ -54,11 +54,12 @@ test('statAt reads every stat format', () => {
 });
 
 test('spawn lists come from zones and floors', () => {
-  assert.deepEqual(kindsFor('peak', 3), kindsFor('vent', 3), 'the Smoke Peak has the Vent\'s creatures');
+  const v = kindsFor('vent', 3), p = kindsFor('peak', 3);   // v390 (roadmap 123a): each climb its own six
+  assert.equal(v.length, 6); assert.equal(p.length, 6); assert.ok(!v.some((k) => p.includes(k)), 'the Smoke Peak and the Vent share no creature');
   assert.ok(kindsFor('hollow', 40).includes('crab') && !kindsFor('hollow', 41).includes('crab'), 'to is the last floor');
   assert.ok(!kindsFor('hollow', 2).includes('mite') && kindsFor('hollow', 3).includes('mite'), 'from is the first');
-  for (const z of ['hollow', 'cavern', 'vent']) for (const k of kindsFor(z, 200)) assert.ok(livesIn(k, z), `${k} in ${z}`);
-  for (const k of [...kindsIn('night'), ...kindsIn('duskmarch')]) for (const z of ['hollow', 'cavern', 'vent']) assert.ok(!kindsFor(z, 100).includes(k), `${k} never in a dungeon`);
+  for (const z of ['hollow', 'cavern', 'vent', 'peak']) for (const k of kindsFor(z, 200)) assert.ok(livesIn(k, z), `${k} in ${z}`);
+  for (const k of [...kindsIn('night'), ...kindsIn('duskmarch')]) for (const z of ['hollow', 'cavern', 'vent', 'peak']) assert.ok(!kindsFor(z, 100).includes(k), `${k} never in a dungeon`);
   assert.equal(kindsIn('night').length, 4, 'one night creature a season');
 });
 
@@ -136,7 +137,7 @@ test('tuning by depth: early kinds fade deeper, late kinds ramp in', async () =>
   const { weightIn } = await import('../src/data/monsters.js');
   for (const k of ['slime', 'mite', 'beetle', 'boar']) assert.ok(weightIn(k, 'hollow', 100) < weightIn(k, 'hollow', MONSTERS[k].from), `${k} is rarer deep than where it starts`);
   for (const k of ['skeleton', 'serpent', 'gloomhound', 'spitter', 'shellback']) assert.ok(weightIn(k, 'hollow', MONSTERS[k].from) < weightIn(k, 'hollow', MONSTERS[k].from + 20), `${k} arrives rare and grows commoner`);
-  assert.equal(weightIn('serpent', 'vent', 5), 0.5, 'its Vent weight is untouched');
+  assert.equal(weightIn('serpent', 'peak', 5), 0.5, 'its weight in the Smoke Peak (the Vent\'s, before v390) is untouched');
 });
 
 // v365: damage follows Stardew by role and stops growing (Nuno: floor 50 nearly one-hit you). A starting farmer

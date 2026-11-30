@@ -78,7 +78,7 @@ export const ARMOR = 0.25;
 // Wilds, one a season (systems/nightfolk.js). duskmarch: Gloamwood, the Tangle and Mournfield (data/duskmarch.js
 // DUSK_CREATURES and NIGHT); `lives` is its Bestiary line.
 // v347: lair: a boss's own room, where its place sets it (never drawn by a floor's spawns); `lives` is its line.
-export const ZONES = ['hollow', 'cavern', 'vent', 'wildfarm', 'night', 'duskmarch', 'lair'];
+export const ZONES = ['hollow', 'cavern', 'vent', 'peak', 'wildfarm', 'night', 'duskmarch', 'lair'];   // v390 (roadmap 123a): the Smoke Peak has its own creatures
 const WOODS_LINE = 'Lives in Gloamwood and the Tangle, west of the village, by day and night.';
 const GRAVE_LINE = 'Rises from the graves of Mournfield, west of the town, after dark.';
 
@@ -117,14 +117,14 @@ export const MONSTERS = {
   // v38: the Sunken Cavern's own (Stardew's mummies and pepper rex). v39: the Ember Vent's (magma sprites and golems).
   wraith:   { name: 'Sand wraith', zones: ['cavern'], tags: ['undead'], voice: 'bone', knockback: 0.7, move: 'walk', hp: [30, 3], dmg: [0, 5, 30], speed: 18, xp: 25, color: '#d9c39a',
     loot: [['boneshard', 0.4, 1, 1], ['cloth', 0.1, 1, 1], ['wispsilk', 0.05, 1, 1]] },
-  rex:      { name: 'Scorch rex', zones: ['cavern', 'vent'], tags: [], voice: 'beast', weight: 0.7, notice: 160, move: 'fly', hp: [22, 4], dmg: [0, 7, 24], speed: 40, xp: 30, color: '#c8352f',
+  rex:      { name: 'Scorch rex', zones: ['cavern', 'peak'], tags: [], voice: 'beast', weight: 0.7, notice: 160, move: 'fly', hp: [22, 4], dmg: [0, 7, 24], speed: 40, xp: 30, color: '#c8352f',
     loot: [['sunmote', 0.25, 1, 1], ['coal', 0.4, 1, 1]] },
   sprite:   { name: 'Magma sprite', zones: ['vent'], tags: [], voice: 'ember', notice: 160, move: 'fly', hp: [30, 4], dmg: [0, 8, 22], speed: 46, xp: 35, color: '#e9862a',
     loot: [['cinder', 0.5, 1, 1], ['sunmote', 0.1, 1, 1]] },
   golem:    { name: 'Ember golem', zones: ['vent'], tags: [], voice: 'ember', knockback: 0.3, weight: 0.6, notice: 80, move: 'walk', hp: [60, 2], dmg: [0, 7, 26], speed: 14, xp: 45, color: '#5a3a30',
     loot: [['cinder', 0.8, 1, 2], ['gold', 0.1, 1, 1]] },
   // v251: sunmote too, so the Hollow has one (Stardew: solar essence from its mines' ghosts).
-  serpent:  { name: 'Hollow serpent', zones: ['hollow', 'cavern', 'vent'], tags: [], voice: 'beast', weight: { hollow: [[50, 0.4], [70, 0.7]], cavern: 0.6, vent: 0.5 }, notice: 160, from: 50, move: 'fly', hp: [20, 2], dmg: [12, 12, 12], speed: 44, xp: 20, color: '#5f8a4a',
+  serpent:  { name: 'Hollow serpent', zones: ['hollow', 'cavern', 'peak'], tags: [], voice: 'beast', weight: { hollow: [[50, 0.4], [70, 0.7]], cavern: 0.6, peak: 0.5 }, notice: 160, from: 50, move: 'fly', hp: [20, 2], dmg: [12, 12, 12], speed: 44, xp: 20, color: '#5f8a4a',
     loot: [['gloommote', 0.1, 1, 1], ['sunmote', 0.1, 1, 1], ['violet', 0.05, 1, 1]] },
 
   // v228: chargers, their stats beside the walkers of the same floors.
@@ -157,7 +157,7 @@ export const MONSTERS = {
     loot: [['cinder', 0.5, 1, 1], ['sunmote', 0.15, 1, 1]] },
   dustdevil: { name: 'Dust devils', zones: ['cavern'], tags: [], voice: 'ghost', knockback: 1.3, weight: 0.4, move: 'swarm', pack: [4, 5], hp: [8, 10], dmg: [0, 10, 16], speed: 46, xp: 8, color: '#c9a36a',
     loot: [['stone', 0.3, 1, 2], ['copper', 0.1, 1, 1]] },
-  ashswarm:  { name: 'Ash swarm', zones: ['vent'], tags: [], voice: 'ember', knockback: 1.3, weight: 0.4, move: 'swarm', pack: [4, 5], hp: [12, 10], dmg: [0, 9, 18], speed: 46, xp: 10, color: '#6a5a58',
+  ashswarm:  { name: 'Ash swarm', zones: ['peak'], tags: [], voice: 'ember', knockback: 1.3, weight: 0.4, move: 'swarm', pack: [4, 5], hp: [12, 10], dmg: [0, 9, 18], speed: 46, xp: 10, color: '#6a5a58',
     loot: [['cinder', 0.2, 1, 1], ['sunmote', 0.03, 1, 1]] },
 
   // v255 (85e1): shooters (Stardew's shooting mages and squid kids).
@@ -165,7 +165,7 @@ export const MONSTERS = {
     loot: [['sunmote', 0.2, 1, 1], ['gold', 0.1, 1, 1]] },
   sandspitter: { name: 'Sand spitter', zones: ['cavern'], tags: [], voice: 'bug', weight: 0.6, notice: 140, move: 'shoot', hp: [26, 4], dmg: [0, 6, 24], speed: 22, xp: 26, color: '#b08a5a', glow: '#e9c46a',
     loot: [['sunmote', 0.25, 1, 1], ['gold', 0.15, 1, 1]] },
-  cragspitter: { name: 'Crag spitter', zones: ['vent'], tags: [], voice: 'ember', weight: 0.6, notice: 140, move: 'shoot', hp: [32, 4], dmg: [0, 6, 26], speed: 22, xp: 32, color: '#4a3a36', glow: '#e9862a',
+  cragspitter: { name: 'Crag spitter', zones: ['peak'], tags: [], voice: 'ember', weight: 0.6, notice: 140, move: 'shoot', hp: [32, 4], dmg: [0, 6, 26], speed: 22, xp: 32, color: '#4a3a36', glow: '#e9862a',
     loot: [['sunmote', 0.3, 1, 1], ['gloommote', 0.15, 1, 1]] },
 
   // v256 (85e2): splitters (Stardew's big slimes).
@@ -181,9 +181,9 @@ export const MONSTERS = {
     loot: [['gloommote', 0.25, 1, 1], ['boneshard', 0.3, 1, 1]] },
   shellback: { name: 'Shellback', zones: ['hollow'], tags: ['bug'], voice: 'bug', knockback: 0.5, weight: [[85, 0.3], [100, 0.5]], notice: 80, from: 85, move: 'armored', armored: true, hp: [30, 3], dmg: [12, 15, 6], speed: 14, xp: 24, color: '#7a8a6a',
     loot: [['chitin', 0.6, 2, 3], ['umbrite', 0.05, 1, 1]] },
-  cragshell: { name: 'Crag shellback', zones: ['vent'], tags: ['bug'], voice: 'bug', knockback: 0.4, weight: 0.5, notice: 80, move: 'armored', armored: true, hp: [70, 3], dmg: [0, 6, 28], speed: 14, xp: 45, color: '#5a4a44',
+  cragshell: { name: 'Crag shellback', zones: ['peak'], tags: ['bug'], voice: 'bug', knockback: 0.4, weight: 0.5, notice: 80, move: 'armored', armored: true, hp: [70, 3], dmg: [0, 6, 28], speed: 14, xp: 45, color: '#5a4a44',
     loot: [['chitin', 0.6, 2, 3], ['umbrite', 0.08, 1, 1]] },
-  stormwing: { name: 'Storm wing', zones: ['vent'], tags: [], voice: 'beast', knockback: 1.3, weight: 0.4, notice: 160, move: 'swarm', fly: true, pack: [3, 4], hp: [14, 10], dmg: [0, 8, 20], speed: 50, xp: 12, color: '#3a4a6a',
+  stormwing: { name: 'Storm wing', zones: ['peak'], tags: [], voice: 'beast', knockback: 1.3, weight: 0.4, notice: 160, move: 'swarm', fly: true, pack: [3, 4], hp: [14, 10], dmg: [0, 8, 20], speed: 50, xp: 12, color: '#3a4a6a',
     loot: [['leatherwing', 0.5, 1, 1], ['gloommote', 0.1, 1, 1]] },
 
   // v261 (85j): the seasonal night creatures, one a season. Stats beside the Hollow's first floors; Stardew has no
@@ -300,7 +300,7 @@ export const statsAt = (kind, floor) => ({ hp: statAt(kind, 'hp', floor), dmg: s
 
 export const livesIn = (kind, zone) => MONSTERS[kind].zones.includes(zone);
 // The Smoke Peak shares the Ember Vent's creatures.
-const zoneOf = (zone) => (zone === 'peak' ? 'vent' : zone);
+const zoneOf = (zone) => zone;   // v390: the Smoke Peak has its own kinds (it shared the Vent's until roadmap 123a)
 // Each zone's kinds, worked out once (the table does not change while the game runs).
 const BY_ZONE = Object.fromEntries(ZONES.map((z) => [z, Object.keys(MONSTERS).filter((k) => livesIn(k, z))]));
 // The kinds that can spawn on a dungeon floor: the Hollow's by floor band, the other dungeons' all at once.
@@ -316,7 +316,7 @@ export const noticeOf = (kind) => MONSTERS[kind]?.notice ?? NOTICE;
 // v350: how far a blow pushes a kind, times the usual (knockback above).
 export const knockbackOf = (kind) => MONSTERS[kind]?.knockback ?? 1;
 // v350: the dungeons, for a query that means "in the Hollow, the Sunken Cavern or the Ember Vent".
-export const DUNGEONS = ['hollow', 'cavern', 'vent'];
+export const DUNGEONS = ['hollow', 'cavern', 'vent', 'peak'];   // v390: the Smoke Peak's own kinds count toward the lodge's goals as they did
 // v350: the kinds a query picks, in MONSTERS order: { kind } one kind; or any of { move, zones (lives in any of
 // them), tag } together. A Guild goal is a query (data/guild.js), so a new kind that fits counts with no list to edit.
 export function kindsWhere(q) {

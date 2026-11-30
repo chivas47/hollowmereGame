@@ -27,7 +27,8 @@ export const HOW = {
 const PLACES = {
   hollow: (d) => (d.to ? `the Hollow, floors ${d.from} to ${d.to}` : d.from > 1 ? `the Hollow from floor ${d.from}` : 'the Hollow'),
   cavern: () => 'the Sunken Cavern',
-  vent: () => ['the Ember Vent', 'Smoke Peak'],
+  vent: () => 'the Ember Vent',
+  peak: () => 'the Smoke Peak',   // v390 (roadmap 123a): its own creatures
   wildfarm: () => 'the wild farm after dark',
 };
 export function whereLives(kind) {
@@ -40,7 +41,7 @@ export function whereLives(kind) {
 
 // The Bestiary's order: by home zone (the first of ZONES a kind lives in: the Hollow's, then the Cavern's, the Vent's,
 // the night creatures, the Duskmarch's, v347 the bosses), the Hollow's by the floor they start on.
-const RANK = { hollow: 0, cavern: 1, vent: 2, wildfarm: 0, night: 3, duskmarch: 4, lair: 5 };   // v347: the bosses last
+const RANK = { hollow: 0, cavern: 1, vent: 2, peak: 2, wildfarm: 0, night: 3, duskmarch: 4, lair: 5 };   // v347: the bosses last
 const rank = (k) => Math.min(...MONSTERS[k].zones.map((z) => RANK[z]));
 export const BESTIARY_ORDER = Object.keys(MONSTERS).sort((a, b) => rank(a) - rank(b) || (MONSTERS[a].from ?? 0) - (MONSTERS[b].from ?? 0));
 
@@ -52,7 +53,8 @@ export function strengthRange(kind) {
   const d = MONSTERS[kind], spans = [];
   if (d.zones.includes('hollow')) spans.push([d.from, d.to ?? null]);
   if (d.zones.includes('cavern')) spans.push([CAVERN.eff(1), null]);
-  if (d.zones.includes('vent')) spans.push([Math.min(VENT.eff(1), PEAK.eff(1)), Math.max(VENT.eff(VENT.floors - 1), PEAK.eff(PEAK.floors - 1))]);
+  if (d.zones.includes('vent')) spans.push([VENT.eff(1), VENT.eff(VENT.floors - 1)]);
+  if (d.zones.includes('peak')) spans.push([PEAK.eff(1), PEAK.eff(PEAK.floors - 1)]);   // v390
   if (!spans.length) return [1, 1];
   return [Math.min(...spans.map((s) => s[0])), spans.some((s) => s[1] === null) ? null : Math.max(...spans.map((s) => s[1]))];
 }

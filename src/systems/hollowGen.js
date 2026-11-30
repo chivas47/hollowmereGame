@@ -583,4 +583,53 @@ export function veins(R, band, rockFor) {
   return { grid: g, pockets: [], shortcuts: [] };
 }
 
-export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets, veins };
+// v390 (roadmap 123a): the Ember Vent's Slag Galleries: one wide floor cut by lava lakes (blobs grown over the open
+// floor, never on the landing). Ground the lakes cut off becomes either an island out in the lava (the biggest few: ore
+// on them, the ladder never there; reached by quenching the lava, systems/quench.js) or is joined back by a winding way
+// on dry ground broken through the lava toward the landing, so the floor always has a walk round.
+export function slag(R, band, rockFor) {
+  const { w, h } = band.size, L = band.lakes, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
+  g[0][SPAWN.x] = 'U';
+  const near = (x, y) => x <= 6 && y <= 5, pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
+  const open = []; g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !near(x, y)) open.push([x, y]); }));
+  let budget = Math.floor(open.length * L.most);
+  for (let i = 0, n = pick(L.count); i < n && budget > 0; i++) {   // the lakes
+    const front = [open[Math.floor(R() * open.length)]];
+    for (let k = 0, m = pick(L.size); k < m && front.length && budget > 0; k++) {
+      const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
+      if (g[y][x] !== 'f' || near(x, y)) continue;
+      g[y][x] = LAVA.tile; budget--;
+      for (const [a, b] of DIRS) if (g[y + b]?.[x + a] === 'f') front.push([x + a, y + b]);
+    }
+  }
+  // the ground the lava cut off: the biggest few pieces are islands; the rest are joined back on dry ground
+  const regions = [], seen = g.map((row) => row.map(() => false));
+  g.forEach((row, y) => row.forEach((t, x) => {
+    if (t !== 'f' || seen[y][x]) return;
+    const cells = [[x, y]]; seen[y][x] = true;
+    for (let i = 0; i < cells.length; i++) for (const [a, b] of DIRS) { const nx = cells[i][0] + a, ny = cells[i][1] + b; if (g[ny]?.[nx] === 'f' && !seen[ny][nx]) { seen[ny][nx] = true; cells.push([nx, ny]); } }
+    regions.push(cells);
+  }));
+  const main = regions.find((c) => c.some(([x, y]) => x === SPAWN.x && y === SPAWN.y));
+  const others = regions.filter((c) => c !== main).sort((A, B) => B.length - A.length);
+  const islands = others.filter((c) => c.length >= 6).slice(0, L.islands), noLadder = [];
+  for (const c of others) {
+    if (islands.includes(c)) continue;
+    let [x, y] = c[0];   // break through to the main ground, toward the landing
+    const reach = distances(g, SPAWN.x, SPAWN.y);
+    for (let guard = 0; guard < 200 && !(reach[y]?.[x] >= 0 && g[y][x] === 'f'); guard++) {
+      if (x !== SPAWN.x && (R() < 0.5 || y === SPAWN.y)) x += Math.sign(SPAWN.x - x); else y += Math.sign(SPAWN.y - y);
+      if (g[y][x] === LAVA.tile) g[y][x] = 'f';
+    }
+  }
+  for (const c of islands) for (const [x, y] of c) { noLadder.push(`${x},${y}`); if (R() < 0.45) g[y][x] = rockFor(R(), true); }   // ore out on the islands
+  const reach = distances(g, SPAWN.x, SPAWN.y);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (g[y][x] !== 'f' || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
+    g[y][x] = rockFor(R(), false);
+  }
+  return { grid: g, pockets: [], shortcuts: [], noLadder };
+}
+
+export const SHAPES = { tunnels, islands, halls, crypt, rifts, geodes, dunes, streets, veins, slag };

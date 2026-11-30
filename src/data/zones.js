@@ -29,6 +29,7 @@ import { PEAK } from './nuts.js';
 import { CHEST_CHANCE } from './guild.js';
 import { BANDS, bandOf, specialOf, deepFloor } from './hollow.js';
 import { CAVERN_BANDS } from './sunken.js';
+import { VENT_BANDS, PEAK_BANDS } from './climbs.js';
 import { bandIn, specialAt, deepIn } from './bands.js';
 
 // The rock a share of rolls gives, from a list of [tile, share] tried in order, else plain stone.
@@ -59,17 +60,18 @@ export const ZONES = {
   },
   vent: {
     name: VENT.name, eff: VENT.eff, salt: 77777, walls: 0.08, lava: VENT.lava, rocks: 0.3, theme: 'ember',
-    rock: (roll) => pick(roll, [['#', VENT.cinder], ['*', VENT.umbrite], ['%', VENT.gold]]),
+    rock: (roll, n, ore) => { const list = [['#', VENT.cinder], ['*', VENT.umbrite], ['%', VENT.gold]]; return pick(ore ? roll * list.reduce((t, [, p]) => t + p, 0) : roll, list); },   // v390: ore, never plain stone (the Slag Galleries' islands)
     doors: {}, top: { from: VENT.floors, room: 'forge' },
     deepest: (S, n) => { S.ventDeepest = Math.max(S.ventDeepest || 0, n); },
-    bands: null, types: false, busy: false, chest: CHEST_CHANCE,
+    // v390 (roadmap 123a): bands of four (data/climbs.js) and floor types
+    bands: { list: VENT_BANDS, of: (n) => bandIn(VENT_BANDS, n), special: (n, beaten) => specialAt(VENT_BANDS, n, beaten) }, types: true, busy: false, chest: CHEST_CHANCE,
   },
   peak: {
     name: PEAK.name, eff: PEAK.eff, salt: 55555, walls: 0.08, lava: PEAK.lava, rocks: 0.3, theme: 'peak',
     rock: (roll) => pick(roll, [['#', PEAK.cinder], ['*', PEAK.umbrite], ['%', PEAK.gold]]),
     doors: {}, top: { from: PEAK.floors, room: 'summit' },
     deepest: (S, n) => { S.nuts.peakDeepest = Math.max(S.nuts.peakDeepest, n); },
-    bands: null, types: false, busy: false, chest: CAVERN.chest, finds: false,
+    bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest, finds: false,   // v390
   },
 };
 export const zoneOf = (id) => ZONES[id] || ZONES.hollow;

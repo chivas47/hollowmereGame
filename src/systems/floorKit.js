@@ -58,7 +58,7 @@ const below = (roll) => {
 // to five steps away; each leads to a type of floor. fits(x, y): where the second may stand (a caving floor keeps it
 // out of the fall).
 export function openExits(x, y, roll = Math.random, fits = null) {
-  const g = grid(), { special, types } = below(roll), spots = [[x, y]];
+  const g = grid(), { special, types } = below(roll), spots = [[x, y]], first = !MINE.exits.length;
   g[y][x] = 'L';
   if (!special && EXITS > 1) {
     const d = distances(g, x, y), near = [];
@@ -69,6 +69,7 @@ export function openExits(x, y, roll = Math.random, fits = null) {
   MINE.exits = [...MINE.exits.filter((e) => grid()[e.y]?.[e.x] === 'L' && !spots.some(([a, b]) => a === e.x && b === e.y)),
     ...spots.map(([a, b], i) => ({ x: a, y: b, type: types[i] || null, special: types[i] ? undefined : special }))];
   retile('mine', spots);
+  if (first) emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v390: any floor's first way down (the Smoke Peak's tide nuts follow it)
   return MINE.exits;
 }
 // Ladders at chosen tiles (a sealed seam's), one before a landmark or a lair.

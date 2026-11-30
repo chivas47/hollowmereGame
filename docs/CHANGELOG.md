@@ -21,6 +21,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v390: The Ember Vent and the Smoke Peak part ways; the Slag Galleries
+- **Each climb has its own creatures now.** The Ember Vent (heat and the forge) keeps ember slimes, magma sprites, lava lurkers, ember golems, magma rams and cinder hounds; the Smoke Peak (open air and weather) has stormwings, ash swarms, scorch rex, crag spitters, crag shells and hollow serpents. Lodge goals count exactly as before.
+- **Floor types and marked ladders in the Vent and the Peak:** plain, busy, locked, cursed chest and lost miner, from floor 2. The Peak's tide nuts come with the first way down of floors 2, 4, 6 and 8, whatever kind of floor it is.
+- **The Slag Galleries, Vent floors 1 to 4:** wide floors cut by lakes of lava, on black slag. There's always a way round on dry ground, and out in the lava stand islands of cinder, gold and umbrite.
+- **Quenching:** use the watering can on lava to cool it to slag you can walk on, for the visit: a charge of water and a watering's energy a tile. Make your own bridge, cut a corner, or reach the islands. (Only in the Slag Galleries: the Hollow's Magma Rifts keep their lava.)
+- **Fixed: a floor with no way down.** On the Vent's and the Peak's floors the rock hiding the ladder could be walled in by lava; it can now always be reached, in every mine. (Found by the delve simulator.)
+- New save data: none.
+
 ## v389: The Abyss, and the Cavern's music by band
 - **The Abyss, Sunken Cavern floor 41 and below:** each floor is like one of the four bands above (the Drifts, the Streets, the Veins or the Necropolis: its shape, look and mechanic, without its camp or guardian), and from the very first floor it adds a second danger the band doesn't already have: tremors, or drifts of sinking sand. Every creature of the Cavern lives down here. (The Hollow's Deep waits until floor 141 for its second danger; the Cavern is the harder descent.) A notice says what each floor is like.
 - **The Cavern's music follows its bands:** the Drifts, the Buried Streets, the Umbrite Veins, and two new tracks, *Black Water* for the Drowned Necropolis and *The Abyss*.
