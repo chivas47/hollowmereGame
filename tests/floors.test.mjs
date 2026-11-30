@@ -138,6 +138,25 @@ test('a caving floor: the ladder in sight and reachable without mining; the roof
   for (const x of MINE.exits) assert.equal(grid()[x.y][x.x], 'L', 'the ladder end holds');
 });
 
+// Fix (caving pockets): before, any tile as far from the landing as the safe end held, so a dead end out there was
+// walled in by rubble once its way back fell (216 of 380 caving floors here), trapping a farmer who ran into it.
+test('a caving floor leaves no pocket: once it has fallen, every standing tile still leads to a ladder', () => {
+  let checked = 0;
+  for (let floor = 15; floor < 45; floor++) for (const day of [3, 11]) {
+    go(); G.S.day = day; enterMine(floor, 'hollow', 'collapse');
+    if (MINE.type !== 'collapse' || !MINE.exits.length) continue;   // a landmark or a lair floor
+    const from = distances(grid(), 2, 1);   // what could be walked to before the fall
+    slimes.length = 0;   // the farmer waits on the landing, unbothered, and is scrambled along by the fall
+    tick(FLOORS.collapse.start + 90);
+    if (G.S.map !== 'mine') continue;
+    checked++;
+    const reach = MINE.exits.map((e) => distances(grid(), e.x, e.y));
+    const pockets = [...find('f'), ...find(CRACKING)].filter(([x, y]) => from[y][x] >= 0 && reach.every((d) => d[y][x] < 0));
+    assert.deepEqual(pockets, [], `floor ${floor}, day ${day}: no standing tile walled off from the ladders`);
+  }
+  assert.ok(checked > 30, `enough caving floors checked (${checked})`);
+});
+
 test('a rune floor: step on every rune while the first is lit; one fading starts it over; all lit opens the way down', () => {
   go(); enterMine(14, 'hollow', 'runes');
   const runes = find(RUNE.off);

@@ -11,7 +11,8 @@ import { $, esc } from './dom.js';
 
 function render() {
   const el = $('#goal'), floor = hud.goal ? floorGoal() : null;   // v376: in the Hollow, the floor's own goal comes first
-  if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html; return; }
+  if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; el.classList.add('wrap'); if (el.innerHTML !== html) el.innerHTML = html; return; }
+  el.classList.remove('wrap');
   const list = hud.goal && !guideOn() ? tracked() : [];   // v308: the guide's line stands in for it
   G.goalArrow = hud.goal;   // v312: the first week's arrow follows the Objective setting (systems/firstweek.js)
   el.hidden = !list.length;
