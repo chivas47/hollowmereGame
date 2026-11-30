@@ -5,7 +5,7 @@ export { PERSON } from './personSheet.js';
 
 // v297: every PNG in assets/sprites/, preloaded at boot (render/sheets.js preloadSheets) so no sheet arrives mid-play and
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', 'person', 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'dusk'];   // 97b: dusk
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', 'person', 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'dusk'];   // 97b: dusk
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -197,6 +197,7 @@ export const MONSTERS = {
     bristle: { code: 'charger', shadow: [-8, 16, 0.35] }, wasp: { code: 'puff', shadow: [-2, 4, 0.25], bob: 7 },
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },   // v368: the Mossmother wears the moss slime's bands, drawn 2.5 times as big
+    drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },   // v388: the Drowned Regent wears the tomb shade's shape, drawn twice as big
     tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], sway: 2, rim: '#ffe08a' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big, its rim gold
     prismgolem: { code: 'golem', shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff', rim: '#e0d8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },   // v371: the Ember Wyrm wears the serpent's shape, drawn twice as big

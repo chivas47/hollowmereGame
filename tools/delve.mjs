@@ -24,8 +24,10 @@ import { ITEMS } from '../src/data/items.js';
 import { ROCKS } from '../src/data/minerals.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { FLOORS, KEY, MINER } from '../src/data/floors.js';
-import { CAMPFIRE } from '../src/data/hollow.js';
-import { SAND, SINKHOLE, SINK, TOMB } from '../src/data/sunken.js';
+import { CAMPFIRE, WATER } from '../src/data/hollow.js';
+import { SAND, SINKHOLE, SINK, TOMB, FLOOD } from '../src/data/sunken.js';
+import { surfaceOf } from '../src/data/surfaces.js';
+import { floodTurn } from '../src/systems/floods.js';
 import { zoneOf } from '../src/data/zones.js';
 import { MINE, enterMine, breakRock, fallDown } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
@@ -64,12 +66,12 @@ export const GEAR = {
 // creatures it ends up fighting; and how many ore rocks in reach it takes on a floor once the way down shows, the most
 // valuable first (ore: 0, it leaves at once), only those whose ore sells for at least `worth`.
 export const POLICIES = {
-  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
+  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
   // v385: greed is ore and rich floors (a hoard first, then floors with loot or a chest), not fighting every creature for
   // one chest: a busy floor is a fighter's choice
-  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
+  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
 };
-const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake']);
+const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood']);
 // v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
 const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
@@ -96,7 +98,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
   const run = { stones: 0, rocksHere: 0, zone, policy, gear, from, deepest: from, end: null, food: P.food, bands: {}, unplayed: 0, caught: 0, shafts: 0 };
   const bag0 = { ...S.bag };
   let pos = [2, 1], floorStart, fell = false, stood = 0, busy = 0;   // busy: seconds this floor spent mining or fighting (standing still)   // stood: seconds on this tile so far (the game's sand counts them across rocks)   // fell: the sand took you mid-floor
-  const clock = (secs) => { S.time += (secs / 5) * 10; };   // secs of play: the clock's 10 minutes every 5 seconds
+  const clock = (secs) => { S.time += (secs / 5) * 10; floodTurn(secs, { chill: false }); };   // secs of play: the clock's 10 minutes every 5 seconds; v388: the water rises meanwhile (the game's own flood)
   const ended = () => {
     if (S.hp <= 0) run.end = 'health';
     else if (S.time >= END) run.end = 'day';
@@ -121,7 +123,14 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     return m;
   }
   const sandShare = () => { const g = MAPS.mine.grid, all = g.flat(); return all.filter((t) => t === SAND).length / Math.max(1, all.filter((t) => t !== 'X').length); };
-  const walk = (steps) => clock(Math.max(0, steps) * MODEL.walk * (1 + sandShare() * (MODEL.sandSlow - 1)));
+  // v388: slow ground by its own pace (data/surfaces.js: sand, floodwater), as a share of the floor; cold floodwater
+  // (a flooding floor's chill) costs health for the share of the way that is wading
+  const slow = () => { const g = MAPS.mine.grid, open = g.flat().filter((t) => t !== 'X' && t !== WATER); let k = 0, wet = 0; for (const t of open) { const sf = surfaceOf(t); if (sf && sf.max < 1) k += 1 / sf.max - 1; if (t === FLOOD) wet++; } return { k: k / Math.max(1, open.length), wet: wet / Math.max(1, open.length) }; };
+  const walk = (steps) => {
+    const { k, wet } = slow(), secs = Math.max(0, steps) * MODEL.walk * (1 + k);
+    clock(secs);
+    if (MINE.flood?.chill && wet) hurt(Math.round(secs * wet * MINE.flood.chill * S.maxHp));
+  };
   // the nearest tile to stand on beside (x, y), from where you are: [x, y, steps]; firm ground before sand
   function standBy(x, y) {
     const g = MAPS.mine.grid, d = steps(g, pos[0], pos[1]);

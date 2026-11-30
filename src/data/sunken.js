@@ -1,4 +1,4 @@
-// v382 (roadmap 122a), v383 (122b: the Ember Gate camp), v386 (122f: the Buried Streets), v387 (122g: the Umbrite Veins): the Sunken Cavern by depth (docs/sketches/122-cavern-by-depth.md). The Cavern is the daily
+// v382 (roadmap 122a), v383 (122b: the Ember Gate camp), v386 (122f: the Buried Streets), v387 (122g: the Umbrite Veins), v388 (122h: the Drowned Necropolis): the Sunken Cavern by depth (docs/sketches/122-cavern-by-depth.md). The Cavern is the daily
 // descent (Stardew's Skull Cavern by role: no lift, every visit from floor 1, harder than the Hollow's bottom), so its
 // bands are 10 floors, each with a camp or a guardian on its 10th, and every mechanic trades speed for greed. A band
 // with no shape yet keeps the one-room floor the Cavern had (shape 'room', no look: the Cavern's own name and sand).
@@ -14,6 +14,8 @@ export const SAND = 'ȷ', SINKING = 'ȹ', SINKHOLE = 'ȼ';
 // v386 (roadmap 122f): the Buried Streets' tombs. seal: a tomb's slab (solid); open: the slab rolled aside (walkable);
 // lever: set in a wall, and pulled (both solid; Use pulls it). systems/tombs.js.
 export const TOMB = { seal: 'Ʉ', open: 'Ʌ', lever: 'ȿ', pulled: 'ɀ' };
+// v388 (roadmap 122h): the Drowned Necropolis' floodwater: shallow, walkable, slow (data/surfaces.js wade).
+export const FLOOD = 'Ɂ';
 export const SINK = { still: 0.8, warn: 1.2, drop: [2, 4], hurt: 0.1 };   // v384 (roadmap 122d): still was 1.5 s, longer than mining a rock takes, so the sand never caught anyone mining (tools/delve.mjs)
 
 export const CAVERN_BANDS = [
@@ -102,6 +104,36 @@ export const CAVERN_BANDS = [
       'XXXXXXXXXXXXXXXXXXXXXXXX',
     ],
       arrive: 'A cave of glowing umbrite, still and quiet; the trembling stops here. Someone kept a fire by the veins.' } },
-  { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: null, shape: 'room' },
+  // v388 (roadmap 122h): the Drowned Necropolis: tomb islands in black water, joined by causeways (the Flooded Galleries'
+  // shape 'islands', with its own numbers and look). flood: the water rises: from `start` seconds after you arrive, one
+  // step of ground further from the water floods every `every` seconds, up to `most` steps; floodwater (FLOOD) slows
+  // everyone who wades it (data/surfaces.js wade), and with chill (a flooding floor's) it costs that share of your
+  // health a second. The landing never floods. The faster you find the ladder, the drier it is (systems/floods.js).
+  { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: 'necropolis', shape: 'islands', size: { w: 30, h: 20 }, rocks: 0.3,
+    islands: [6, 8], radius: [2, 3.5], water: 'cave', kinds: ['rex', 'shade', 'serpent'],
+    flood: { start: 6, every: 8, most: 6, chill: 0 },
+    arrive: 'Tombs stand on islands in black water, joined by old causeways. The water is rising.',
+    // floor 40, the Sunken Throne: a pillared hall half under water, where the Drowned Regent waits. Beaten once, the
+    // Cavern's door offers floor 41 as a start.
+    guardian: { kind: 'drownedregent', hoardLine: 'Under the waters of its throne room', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+      'XXUXXXXXXXXXXXXXXXXXXXXX',
+      'XffffXXXXXXXXXXXXXXXXXXX',
+      'XffffXXXXXXXXXXXXXXXXXXX',
+      'XffffffffffffffffffffXXX',
+      'XXffȶȶffffffffffffȶȶffXX',
+      'XXffȶȶffffffffffffȶȶffXX',
+      'XXffffffffffffffffffffXX',
+      'XXffffffffffffffffffffXX',
+      'XXffȶȶffffffffffffȶȶffXX',
+      'XXffȶȶffffffffffffȶȶffXX',
+      'XXffffffffffffffffffffXX',
+      'XXffffffffffffffffffffXX',
+      'XXXffȶȶffffffffffȶȶffXXX',
+      'XXXXffffffffffffffffXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+    ],
+      hoard: { umbritebar: 4, goldbar: 5, magmageode: 4, heartstone: 3 },
+      arrive: 'A throne room, black water pooled between its flagstones. Something drifts up out of a pool, shrouded and dripping, and turns to face you.' } },
   { id: 'abyss', name: 'The Abyss', from: 41, to: Infinity, look: null, shape: 'room' },
 ];

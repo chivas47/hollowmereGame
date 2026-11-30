@@ -171,7 +171,8 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
     'crypt': (None, None),
     'magma': ('glow', '#c8501e'),
     'tomb': ('ripple', '#8c7a58'),
-    'veins': ('glow', '#8a5ad8'),   # v387: the Umbrite Veins: violet light in the cracks   # v386: the Buried Streets: sand drifted over old paving
+    'veins': ('glow', '#8a5ad8'),
+    'necropolis': ('moss', '#2f4a44'),   # v388: the Drowned Necropolis: damp moss on wet stone   # v387: the Umbrite Veins: violet light in the cracks   # v386: the Buried Streets: sand drifted over old paving
     'crystal': ('glow', '#9a7ae0'),   # v372: the Crystal Hollows: violet light in the cracks   # v371: the Magma Rifts: cracks glowing   # v370: the Bone Crypts: bare old stone   # v369: the Frost Halls: rime streaks   # v368: the Flooded Galleries: damp moss   # v366: the Rootways: fine roots across the floor
 }
 def cave_floor(theme, cols, seed):

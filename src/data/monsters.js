@@ -222,6 +222,14 @@ export const MONSTERS = {
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLine: 'The Rootgnawer shrieks, and beetles burrow up through the floor!' },
     loot: [['chitin', 1, 3, 5], ['copper', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
+  // v388 (roadmap 122h): the Drowned Regent, guardian of the Drowned Necropolis (Sunken Cavern floor 40, strength 180:
+  // past the Tomb King's 140, so tougher again). A tomb shade grown huge and dripping; it calls two tomb shades at each
+  // health mark. Beaten once, the Cavern offers floor 41 as a start.
+  drownedregent: { name: 'The Drowned Regent', zones: ['lair'], tags: ['undead'], voice: 'ghost', knockback: 0.1, notice: 220, lives: 'Guards the end of the Drowned Necropolis, Sunken Cavern floor 40, until it falls.',
+    move: 'walk', hp: 1100, dmg: 30, speed: 20, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 30, callLine: 'The Drowned Regent sinks into the water, and shades rise where it was!' },
+    loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['magmageode', 0.5, 1, 2]] },
+
   // v386 (roadmap 122f): the Tomb King, guardian of the Buried Streets (Sunken Cavern floor 20, strength 140: between the
   // Ember Wyrm's 100 and the Prism Golem's 120 in the Hollow and past both, so a little tougher than either). A crowned
   // sand wraith; it calls two sand wraiths at each health mark. Beaten once, the Cavern offers floor 21 as a start.

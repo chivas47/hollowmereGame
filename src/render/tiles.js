@@ -5,7 +5,7 @@ import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
-import { SAND, SINKING, SINKHOLE, TOMB } from '../data/sunken.js';
+import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -852,6 +852,7 @@ const CAVE_COLS = {
   ember: { floor: ['#3a2422', '#4a2c26', '#2e1c1a'], wall: ['#1a0f0e', '#2a1612', '#3a1a14'] },
   sewer: { floor: ['#3a4038', '#454c42', '#30362e'], wall: ['#1c221e', '#262e28', '#2e3830'] },   // v45
   peak:  { floor: ['#4a3a34', '#56443c', '#3e302a'], wall: ['#221816', '#30201c', '#3c2620'] },   // v67: the Smoke Peak
+  necropolis: { floor: ['#3e403a', '#4a4c44', '#343630'], wall: ['#181a18', '#242622', '#30322c'] },   // v388: the Drowned Necropolis: wet old stone
   veins: { floor: ['#2a2630', '#34303c', '#221e28'], wall: ['#121016', '#1c1824', '#282234'] },   // v387: the Umbrite Veins: dark rock, violet light in the cracks
   tomb:  { floor: ['#6e5e44', '#7e6c50', '#5e5038'], wall: ['#2a2218', '#3a2e20', '#4a3c2a'] },   // v386: the Buried Streets (data/sunken.js): old sandstone paving
   crystal: { floor: ['#2e2a3a', '#3a3448', '#242030'], wall: ['#141220', '#1e1a2c', '#2a2440'] },   // v372: the Crystal Hollows
@@ -919,13 +920,23 @@ export function joins(p, x, y, same) {
   const at = (a, b) => same.has(p?.grid?.[b]?.[a]);
   return { up: at(x, y - 1), down: at(x, y + 1), left: at(x - 1, y), right: at(x + 1, y) };
 }
-const WATER_SHEET = new Set([WATER, BRIDGE_H, BRIDGE_V, POOL]), ICE_SHEET = new Set([ICE.tile]);   // v380: from the data, not typed in
+const WATER_SHEET = new Set([WATER, BRIDGE_H, BRIDGE_V, POOL, FLOOD]), ICE_SHEET = new Set([ICE.tile]);   // v380: from the data, not typed in
 function caveWater(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5), j = joins(p, x, y, WATER_SHEET);
   r(g, X, Y, T, T, '#1d3438');
   if (!j.up) { r(g, X, Y, T, 2, '#16282b'); r(g, X, Y + 2, T, 1, '#24424a'); }   // the bank's shadow on the water, only at its edge
   for (let i = 0; i < 3; i++) { const gx = X + 1 + Math.floor(R() * 12), gy = Y + 2 + Math.floor(R() * 12); r(g, gx, gy, 3, 1, '#2f5258'); }
   if (R() < 0.35) r(g, X + 3 + Math.floor(R() * 9), Y + 3 + Math.floor(R() * 9), 1, 1, '#9fc8cc');
+}
+// v388 (roadmap 122h): the Drowned Necropolis' floodwater: shallow black water over the floor, lighter than the deep
+// water it joins (one sheet with it, no seams), with soft ripples.
+function floodwater(g, x, y, p) {
+  const X = x * T, Y = y * T, R = rng(x * 457 + y * 233 + 3), j = joins(p, x, y, WATER_SHEET);
+  r(g, X, Y, T, T, '#3e5e58');   // shallow: clearly lighter than the deep water you cannot wade
+  r(g, X + ((x * 5) % 8), Y + ((y * 3) % 8), 6, 4, '#4a6a62'); r(g, X + ((x * 3 + 7) % 10), Y + ((y * 7 + 9) % 10), 5, 3, '#36544e');   // paving under the water
+  if (!j.up) { r(g, X, Y, T, 1, '#2a403c'); r(g, X, Y + 1, T, 1, '#5a7a72'); }
+  for (let i = 0; i < 2; i++) { const gx = X + 1 + Math.floor(R() * 11), gy = Y + 2 + Math.floor(R() * 12); r(g, gx, gy, 4, 1, '#6a8c84'); }
+  if (R() < 0.3) r(g, X + 3 + Math.floor(R() * 9), Y + 3 + Math.floor(R() * 9), 1, 1, '#c8e8e0');
 }
 function bridge(across) {
   return (g, x, y, p) => {
@@ -1435,6 +1446,7 @@ export const PROP_ART = {
   y: caveMouth, t: caveCrate, $: chest,
   U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʗ': bubblingPool, 'ʙ': songTablet, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
+  [FLOOD]: floodwater,   // v388
   [TOMB.seal]: tombSeal, [TOMB.open]: tombOpen, [TOMB.lever]: tombLever, [TOMB.pulled]: (g, x, y, p) => tombLever(g, x, y, p, true),   // v386
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
@@ -1454,7 +1466,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

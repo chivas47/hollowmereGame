@@ -123,6 +123,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   // 6. light, ice and water
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
   MINE.tremor = band?.tremor && !special ? { ...band.tremor } : null;   // v387: the Umbrite Veins' tremors (systems/tremors.js; camps and lairs are still)
+  MINE.flood = band?.flood && !special ? { ...band.flood } : null;   // v388: the Drowned Necropolis' rising water (systems/floods.js)
   if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = Z.bands.list.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
   MINE.modifier = mod;
   if (deep?.overlay === 'ice') freeze(g, R, home.freeze);
