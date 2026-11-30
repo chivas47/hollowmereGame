@@ -7,7 +7,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addUpdater, addInteraction, addLayer } from '../core/registry.js';
+import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
 import { motion } from '../core/motion.js';
 import { drawMood } from '../render/dusk.js';
 import { MAPS, sizeOf } from '../data/maps.js';
@@ -87,7 +87,7 @@ on('map:changed', (id) => {
   if (id === NIGHT.map && (monstersOn() !== id || !slimes.length)) night.day = -1;   // the night starts over for a new visit
 });
 
-addUpdater(() => {
+addWorldUpdater(() => {
   const S = G.S;
   if (!S || S.map !== NIGHT.map) return;
   if (S.time < NIGHT.from) return;

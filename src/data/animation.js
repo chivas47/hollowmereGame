@@ -62,7 +62,9 @@ export const TRAILS = {
 // v281 (roadmap 93b): getting hit. low: the share of top health under which the screen's edges pulse red and, in a
 // fight, a heartbeat sounds every `beat` s; flash: seconds the red edge flash lasts; tint: seconds the farmer is drawn
 // red at the start of their safe time (the blink follows); tintAlpha: how red.
-export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a' };
+// grace: seconds no harm reaches either farmer after a cutscene ends, to get your bearings before the world moves on
+// (Stardew gives a similar beat of invincibility after an event in the mines).
+export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a', grace: 1.5 };
 // v282 (roadmap 93c): a tempered weapon's trail glows in its tier's colour (data/guild.js WEAPON_TIERS glow).
 export const SLASH = { len: 14, life: 0.16, col: '#ffffff', critCol: '#ffe08a' };
 // v125: the Particles setting (core/motion.js): share of each burst drawn and the most on screen at once.

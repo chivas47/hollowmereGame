@@ -147,7 +147,7 @@ test('a caving floor leaves no pocket: once it has fallen, every standing tile s
     if (MINE.type !== 'collapse' || !MINE.exits.length) continue;   // a landmark or a lair floor
     const from = distances(grid(), 2, 1);   // what could be walked to before the fall
     slimes.length = 0;   // the farmer waits on the landing, unbothered, and is scrambled along by the fall
-    tick(FLOORS.collapse.start + 90);
+    for (let t = 0; t < FLOORS.collapse.start + 90; t++) { G.S.hp = G.S.maxHp; tick(1); }   // caught again and again, never fainting
     if (G.S.map !== 'mine') continue;
     checked++;
     const reach = MINE.exits.map((e) => distances(grid(), e.x, e.y));

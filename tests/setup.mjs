@@ -2,8 +2,10 @@
 // do for tools/balance.mjs, so tests run the real code with no browser and no mocks.
 import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
+import { dropCutscenes } from '../src/systems/cutscene.js';
 
 export function freshFarm(fields = {}) {
+  dropCutscenes();   // no scene left playing from the last test: one holds the world still (core/registry.js)
   G.S = Object.assign(newState(), fields);
   return G.S;
 }

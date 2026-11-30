@@ -5,7 +5,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { MACHINES } from '../data/crafting.js';
@@ -42,7 +42,7 @@ export function crumbleTurn(dt) {
     changed();
   }
 }
-addUpdater((dt) => { if (!G.paused) crumbleTurn(dt); });
+addWorldUpdater((dt) => { if (!G.paused) crumbleTurn(dt); });
 
 // The smelter: as many bars as your ore and coal make, best ore first, up to LAVA.smelt a day.
 export function smelt() {

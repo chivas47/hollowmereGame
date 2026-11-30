@@ -4,7 +4,7 @@
 import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addUpdater, addInteraction, addEntities, addLayer } from '../core/registry.js';
+import { addUpdater, addWorldUpdater, addInteraction, addEntities, addLayer } from '../core/registry.js';
 import { iceAt } from './ice.js';
 import { ICE } from '../data/hollow.js';
 import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice move by momentum too
@@ -110,7 +110,7 @@ function bossTurn(m) {
   }
   if (m.hp / m.maxHp <= b.rage) m.speed = b.rageSpeed;
 }
-addUpdater(() => { for (const m of slimes) if (m.boss && m.hp > 0) bossTurn(m); });
+addWorldUpdater(() => { for (const m of slimes) if (m.boss && m.hp > 0) bossTurn(m); });
 addLayer(986, (c) => { if (G.S.map === slimeMap) for (const m of slimes) if (m.boss) drawBossBar(c, m); });   // over the catacombs' dark (985)
 
 export function spawnAt(map, list) {
@@ -261,7 +261,7 @@ function shootTurn(m, d, dx, dy, dt, f) {
   return [0, 0];
 }
 // Globs fly straight, stop at walls and rocks, hurt the farmer they reach, or go back the way they came off a block.
-addUpdater((dt) => {
+addWorldUpdater((dt) => {
   if (!shots.length) return;
   const g = MAPS[slimeMap]?.grid, farmers = here();
   for (const s of [...shots]) {
@@ -320,7 +320,7 @@ export function surface(m) { if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; } if (m.
 
 // v140: monsters chase the nearer farmer on their map. v143: and hurt either of you.
 const here = () => [G.S, G.P2].filter((f) => f && (f.map ?? G.S.map) === slimeMap);
-addUpdater((dt) => {
+addWorldUpdater((dt) => {
   stepDt = dt;
   const farmers = here();
   if (!farmers.length || !slimes.length) return;

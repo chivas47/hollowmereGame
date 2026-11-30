@@ -5,7 +5,7 @@
 // It follows the tiles, not the band, so any floor with sinking sand works this way.
 import { G } from '../core/game.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
-import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { SAND, SINKING, SINKHOLE, SINK } from '../data/sunken.js';
 import { playerTile } from './world.js';
@@ -44,7 +44,7 @@ export function sandTurn(dt) {
   emit('sfx', 'shellCrack');
   notify('The sand starts to give under your feet. Move!');
 }
-addUpdater((dt) => { if (!G.paused) sandTurn(dt); });
+addWorldUpdater((dt) => { if (!G.paused) sandTurn(dt); });
 
 addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === SINKHOLE ? `Drop through the sinkhole (${SINK.drop[0]} to ${SINK.drop[1]} floors)` : null));
 addInteraction(72, ({ tile, mapId }) => {
