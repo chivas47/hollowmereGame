@@ -36,6 +36,19 @@ export function nearOpen(x, y, from = 1, to = 4, fits = null) {
   return best;
 }
 
+// v387: clears of rocks the shortest way on foot from the landing to (x, y), so a race can always be run (the caving
+// floor's and the quake's).
+export function clearWay(g, x, y) {
+  const d = distances(g, x, y);
+  for (let [a, b] = [2, 1], guard = 0; guard < 400 && d[b][a] > 0; guard++) {
+    const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [a + i, b + j]).find(([i, j]) => d[j]?.[i] >= 0 && d[j][i] === d[b][a] - 1);
+    if (!next) break;
+    [a, b] = next;
+    const k = `${a},${b}`, rock = MINE.rocks[k];
+    if (rock) { g[b][a] = rock.under || 'f'; delete MINE.rocks[k]; }   // a rock leaves its ground (sand, ice)
+  }
+}
+
 // The floor below (a landmark or a lair, or null) and the types its ladders can lead to.
 const below = (roll) => {
   const next = MINE.floor + 1, Z = zoneOf(MINE.zone), special = specialIn(MINE.zone, next, G.S);

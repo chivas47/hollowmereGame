@@ -14,17 +14,12 @@ import { distances } from '../hollowGen.js';
 import { playerTile, placePlayer } from '../world.js';
 import { hurtPlayer } from '../health.js';
 import { defineFloor } from '../floorTypes.js';
-import { state, grid, along, openExits, rewardChest } from '../floorKit.js';
+import { state, grid, along, openExits, rewardChest, clearWay } from '../floorKit.js';
 
 function layout({ g, spots, roll }) {
   if (!spots.length) return;
-  const C = FLOORS[MINE.type], [lx, ly] = along(spots, 0.95, roll), d = distances(g, lx, ly);
-  for (let [x, y] = [2, 1], guard = 0; guard < 400 && d[y][x] > 0; guard++) {   // clear the shortest way of rocks
-    const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => d[b]?.[a] >= 0 && d[b][a] === d[y][x] - 1);
-    if (!next) break;
-    [x, y] = next;
-    if (g[y][x] !== 'f' && g[y][x] !== 'L') { delete MINE.rocks[`${x},${y}`]; g[y][x] = 'f'; }
-  }
+  const C = FLOORS[MINE.type], [lx, ly] = along(spots, 0.95, roll);
+  clearWay(g, lx, ly);   // the shortest way, clear of rocks
   const steps = distances(g, 2, 1), end = steps[ly][lx], hold = new Set([`${lx},${ly}`]), q = [[lx, ly]];
   for (let i = 0; i < q.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const x = q[i][0] + a, y = q[i][1] + b;

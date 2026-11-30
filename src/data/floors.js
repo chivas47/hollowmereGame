@@ -58,6 +58,11 @@ export const FLOORS = {
   // v386 (roadmap 122f) tomb (the Buried Streets' tombs): no ladder rock; the ladders lie sealed in one of the floor's
   // tombs, `tombs` of them at least; pull levers until the right slab rolls aside (each tomb still holds its chest)
   tomb: { band: 'streets', name: 'a tomb floor', goal: 'The ladders lie sealed in one of these tombs. Find the levers that open them.', from: { cavern: 12 }, weight: 3, reward: true, own: true },
+  // v387 (roadmap 122g) quake (the Umbrite Veins' tremors): the cavern shakes itself apart: tremors every few seconds,
+  // more stones each (tremor, over the band's); the ladders in sight across the floor, the way there clear of rocks,
+  // a chest by them. A race, the danger falling from above.
+  quake: { band: 'veins', name: 'a quaking floor', goal: 'The cavern is shaking itself apart. Reach the ladders before the roof does!', from: { cavern: 22 }, weight: 3, reward: true, own: true,
+    tremor: { every: [3, 5], rocks: [4, 7] } },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;

@@ -46,10 +46,10 @@ test('every Drifts floor is a 30 x 20 dune field with sinking sand, and nothing 
 });
 
 test('bands not built yet keep the Cavern\'s old one-room floor', () => {
-  go(); enterMine(24, 'cavern');
-  assert.equal(MINE.band, 'veins');
+  go(); enterMine(34, 'cavern');
+  assert.equal(MINE.band, 'necropolis');
   assert.equal(MAPS.mine.grid[0].length, 24);
-  assert.equal(MAPS.mine.name, 'The Sunken Cavern, floor 24');
+  assert.equal(MAPS.mine.name, 'The Sunken Cavern, floor 34');
 });
 
 test('only the Drifts\' own creatures live in the Drifts', () => {

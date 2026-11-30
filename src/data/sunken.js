@@ -1,4 +1,4 @@
-// v382 (roadmap 122a), v383 (122b: the Ember Gate camp): the Sunken Cavern by depth (docs/sketches/122-cavern-by-depth.md). The Cavern is the daily
+// v382 (roadmap 122a), v383 (122b: the Ember Gate camp), v386 (122f: the Buried Streets), v387 (122g: the Umbrite Veins): the Sunken Cavern by depth (docs/sketches/122-cavern-by-depth.md). The Cavern is the daily
 // descent (Stardew's Skull Cavern by role: no lift, every visit from floor 1, harder than the Hollow's bottom), so its
 // bands are 10 floors, each with a camp or a guardian on its 10th, and every mechanic trades speed for greed. A band
 // with no shape yet keeps the one-room floor the Cavern had (shape 'room', no look: the Cavern's own name and sand).
@@ -72,7 +72,36 @@ export const CAVERN_BANDS = [
     ],
       hoard: { umbritebar: 3, goldbar: 4, magmageode: 3, heartstone: 2 },
       arrive: 'A long hall of pillars. At its heart something robed in sand rises from the floor, a gold circlet on its brow.' } },
-  { id: 'veins', name: 'The Umbrite Veins', from: 21, to: 30, look: null, shape: 'room' },
+  // v387 (roadmap 122g): the Umbrite Veins: wide chambers joined by narrow seams (shape 'veins': chambers, how many and
+  // how wide; seams wind between them). Umbrite is richest here. tremor: every `every` seconds the cavern shakes;
+  // `rocks` stones fall near you (within `near` tiles), one of them where you stand; a shadow marks each `warn` seconds
+  // before it lands; a stone that lands on you costs `hurt` of your health. A fallen stone is a rock, new ore to mine
+  // (systems/tremors.js). Warned, so moving is the answer: standing still to mine is the gamble.
+  { id: 'veins', name: 'The Umbrite Veins', from: 21, to: 30, look: 'veins', shape: 'veins', size: { w: 30, h: 20 }, rocks: 0.35,
+    chambers: { count: [5, 7], radius: [2.5, 4.5] }, kinds: ['bull', 'sandspitter', 'serpent'], vein: { share: 0.25, ore: '*' },   // vein: of the rocks, this share umbrite besides the floor's own
+    tremor: { every: [10, 16], rocks: [3, 5], near: 6, warn: 1.5, hurt: 0.12 },
+    arrive: 'Violet veins run through the rock, and the whole cavern trembles now and then. Watch for shadows: stone falls here.',
+    // floor 30, the Veinheart: a camp in a cave of glowing umbrite, safe; its fire gives back half your health once a day
+    // (as the Ember Gate's), and a small seam of umbrite rings it.
+    landmark: { name: 'The Veinheart', heal: 0.5, plan: [
+      'XXUXXXXXXXXXXXXXXXXXXXXX',
+      'XffffXXXXXXXXXXXXXXXXXXX',
+      'XfffffXXXXXXXXX**XXXXXXX',
+      'XffffffXXXXXXX*ff*XXXXXX',
+      'XXffffffffffffffff*XXXXX',
+      'XXXffffffffffffffffXXXXX',
+      'XXXfffffffffffffffffXXXX',
+      'XXffffffffȵffffffffffXXX',
+      'XXffffffffffffffffffffXX',
+      'XXXffffffffffffffffffXXX',
+      'XXXXfffffffffffffffLfXXX',
+      'XXXXXffffffffffffffffXXX',
+      'XXXXXXfffffffffffffXXXXX',
+      'XXXXXXXXffffffff*XXXXXXX',
+      'XXXXXXXXXX**XXXXXXXXXXXX',
+      'XXXXXXXXXXXXXXXXXXXXXXXX',
+    ],
+      arrive: 'A cave of glowing umbrite, still and quiet; the trembling stops here. Someone kept a fire by the veins.' } },
   { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: null, shape: 'room' },
   { id: 'abyss', name: 'The Abyss', from: 41, to: Infinity, look: null, shape: 'room' },
 ];
