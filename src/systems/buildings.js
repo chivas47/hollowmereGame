@@ -1,5 +1,6 @@
 // Things you interact with by facing a tile: stall, bin, well and pond. The door and bed are in systems/house.js.
 import { G } from '../core/game.js';
+import { WATER } from '../data/hollow.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { PLACEABLES } from '../data/crafting.js';
@@ -21,7 +22,7 @@ addInteraction(73, ({ tx, ty, mapId, item }) => {
 });
 
 addInteraction(60, ({ tile, item }) => {
-  if (tile !== 'W' && tile !== 'O') return false;
+  if (tile !== 'W' && tile !== 'O' && tile !== WATER) return false;   // v391: and the mines' still water (the Bellows Rest's pool)
   if (item !== 'can') { notify('Select the watering can to refill it here.'); return true; }
   G.S.water = G.S.maxw; notify('Watering can refilled.'); changed();
   return true;
@@ -30,4 +31,4 @@ addInteraction(60, ({ tile, item }) => {
 // v112: the HUD's prompts for the bin, mini bins and water.
 addPrompt(73, ({ tx, ty, mapId }) => (PLACEABLES[G.S.placed[placeKey(mapId, tx, ty)]?.kind]?.kind === 'bin' ? 'Open the shipping bin' : null));
 addPrompt(70, ({ tile }) => (tile === 'B' ? 'Open the shipping bin' : null));
-addPrompt(60, ({ tile, item }) => ((tile === 'W' || tile === 'O') && item === 'can' && G.S.water < G.S.maxw ? 'Refill the can' : null));
+addPrompt(60, ({ tile, item }) => ((tile === 'W' || tile === 'O' || tile === WATER) && item === 'can' && G.S.water < G.S.maxw ? 'Refill the can' : null));

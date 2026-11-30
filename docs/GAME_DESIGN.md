@@ -1762,9 +1762,17 @@ The two climbs played one role with the same creatures; each now has its own ide
 | Climb | Floors | Band | Built | Shape | Mechanic | Creatures |
 |---|---|---|---|---|---|---|
 | Ember Vent | 1-4 | The Slag Galleries | v390 | slag, 30 x 20: 3 to 5 lava lakes of 30 to 70 tiles (at most 40% of the floor); ground they cut off is joined back on dry ground, but for the 2 biggest pieces of 6 tiles or more, islands with ore (45% of their ground; the ladder never there) | quenching: the watering can on lava cools it to slag (walkable) for the visit, 1 water and 2 energy a tile | ember slimes, magma sprites, lava lurkers |
-| Ember Vent | 5-9 | The Bellows | 123b | | vents on a rhythm | ember golems, magma rams, cinder hounds |
+| Ember Vent | 5 | The Bellows Rest (camp, v391) | | hand-built, one screen: a fire, a pool, a cinder seam, marked ladders | the fire gives back half your health once a day (S.climbs.vent.rested); the pool refills the watering can | none |
+| Ember Vent | 6-9 | The Bellows | v391 | halls (the Frost Halls' shape, no ice), 30 x 20: 7 to 10 halls 2 to 3 wide, 1 to 3 side rooms; rocks 60% of their open ground (they hold few tiles) | vents: 3 to 5 lines of 2 to 5 grates across narrow parts of the halls (never over the ladder's rock), each on its own beat of 2.6 to 3.6 s: a 0.8 s glow, a 0.6 s blast (12% of max health, thrown clear), then rest | ember golems, magma rams, cinder hounds |
 | Smoke Peak | 1-4 | The Ash Slopes | 123c | | gusts; a ledge drops you back a floor | stormwings, ash swarms, scorch rex |
 | Smoke Peak | 5-9 | The Smoke Crown | 123d | | drifting smoke | crag spitters, crag shells, hollow serpents |
+
+The Vent's own floor types (v391; the shared ones too):
+
+| Type | From | What it is |
+|---|---|---|
+| quench (a slag lake; the Slag Galleries only) | 2 | a chest on one tile of ground deep in a lava lake (lava all round), reached by quenching; the ladder under a rock as ever, so an empty can only costs the chest |
+| bellows (a roaring floor; the Bellows only) | 6 | the ladders 95% of the way across, the way clear, a chest by them; vents on a 1.8 to 2.4 s beat, as many lines as the halls hold (6 to 8 wanted) |
 
 ### Books and mastery (v40)
 

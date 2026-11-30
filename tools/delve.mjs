@@ -28,6 +28,7 @@ import { CAMPFIRE, WATER } from '../src/data/hollow.js';
 import { SAND, SINKHOLE, SINK, TOMB, FLOOD } from '../src/data/sunken.js';
 import { surfaceOf } from '../src/data/surfaces.js';
 import { floodTurn } from '../src/systems/floods.js';
+import { lines as ventLines } from '../src/systems/vents.js';
 import { zoneOf } from '../src/data/zones.js';
 import { MINE, enterMine, breakRock, fallDown } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
@@ -52,6 +53,7 @@ export const MODEL = {
   restBelow: 0.6,      // rests at a camp's fire below this share
   climb: 2,            // s to take a ladder
   stepOff: 0.6,        // chance a player sees the sand give (SINK.warn to react) and steps off before it opens
+  ventWait: 1.2,       // v391: seconds a player waits at a line of vents for the gap between blasts (it crosses about half the floor's lines)
   dodge: 0.75,         // v387: chance a player busy mining or fighting sees a tremor's shadow (its warn) and steps out from under it
   puzzle: 90,          // s a floor type it does not play takes to solve (the Hollow's runes, races, songs, seams): then its way opens
 };
@@ -66,12 +68,12 @@ export const GEAR = {
 // creatures it ends up fighting; and how many ore rocks in reach it takes on a floor once the way down shows, the most
 // valuable first (ore: 0, it leaves at once), only those whose ore sells for at least `worth`.
 export const POLICIES = {
-  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'plain', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
+  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'bellows', 'plain', 'quench', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
   // v385: greed is ore and rich floors (a hoard first, then floors with loot or a chest), not fighting every creature for
   // one chest: a busy floor is a fighter's choice
-  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
+  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'bellows', 'quench', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
 };
-const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood']);
+const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood', 'quench', 'bellows']);
 // v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
 const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
@@ -244,6 +246,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     floorStart = { time: S.time, hp: S.hp };
     stood = 0; busy = 0; run.rocksHere = 0;
     const shaking = MINE.tremor && { ...MINE.tremor };   // v387: this floor's tremors (the floor may change in playFloor)
+    clock(ventLines().length * 0.5 * MODEL.ventWait);   // v391: waiting out the vents on the way
     playFloor();
     if (shaking && !run.end) {   // one stone of each tremor falls where you stand: it hits if you are standing still then and miss its shadow
       const secs = (S.time - floorStart.time) / 2, every = (shaking.every[0] + shaking.every[1]) / 2, standing = Math.min(1, busy / Math.max(1, secs));

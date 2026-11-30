@@ -83,6 +83,7 @@ export function newState() {
     projects: {},                                       // village projects funded: key -> true
     hp: 100, maxHp: 100,                                // health, only lost in the mine
     mineDeepest: 0,                                     // deepest mine floor reached
+    climbs: { vent: { rested: 0 }, peak: { rested: 0 } },   // v391 (roadmap 123b): the Ember Vent's and the Smoke Peak's camps: the day each fire was last rested at
     sunken: { rested: 0, beaten: [] },   // v383 (roadmap 122b): the Sunken Cavern's bands: the day its camp's fire was last rested at; v386 (122f): bands whose guardian has fallen
     hollow: { beaten: [], rested: 0, prayed: 0, ward: null, smeltDay: 0, smelted: 0, crackDay: 0, cracked: 0 },                  // v367 (roadmap 120b): Hollow bands whose guardian is beaten (data/hollow.js), the day the camp's fire was last rested at
     kit: Object.fromEntries(Object.keys(PLACEABLES).map((k) => [k, 0])),   // crafted objects not yet placed
@@ -158,6 +159,8 @@ export function merge(saved) {
     prayed: Number.isFinite(ho?.prayed) ? ho.prayed : 0, ward: ho?.ward && Number.isFinite(ho.ward.until) && Number.isFinite(ho.ward.defense) ? { id: 'ward', until: ho.ward.until, defense: ho.ward.defense } : null,   // v370
     smeltDay: Number.isFinite(ho?.smeltDay) ? ho.smeltDay : 0, smelted: Number.isFinite(ho?.smelted) ? ho.smelted : 0,   // v371
     crackDay: Number.isFinite(ho?.crackDay) ? ho.crackDay : 0, cracked: Number.isFinite(ho?.cracked) ? ho.cracked : 0 };   // v372
+  const cl = saved.climbs;   // v391
+  s.climbs = Object.fromEntries(['vent', 'peak'].map((k) => [k, { rested: Number.isFinite(cl?.[k]?.rested) ? cl[k].rested : 0 }]));
   const su = saved.sunken;   // v383
   s.sunken = { rested: Number.isFinite(su?.rested) ? su.rested : 0, beaten: Array.isArray(su?.beaten) ? su.beaten.filter((b) => typeof b === 'string') : [] };
   const bl = saved.binLast;   // v236

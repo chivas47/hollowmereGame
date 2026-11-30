@@ -65,6 +65,7 @@ export const ZONES = {
     deepest: (S, n) => { S.ventDeepest = Math.max(S.ventDeepest || 0, n); },
     // v390 (roadmap 123a): bands of four (data/climbs.js) and floor types
     bands: { list: VENT_BANDS, of: (n) => bandIn(VENT_BANDS, n), special: (n, beaten) => specialAt(VENT_BANDS, n, beaten) }, types: true, busy: false, chest: CHEST_CHANCE,
+    record: (S) => S.climbs.vent,   // v391: its camp's day
   },
   peak: {
     name: PEAK.name, eff: PEAK.eff, salt: 55555, walls: 0.08, lava: PEAK.lava, rocks: 0.3, theme: 'peak',
@@ -72,6 +73,7 @@ export const ZONES = {
     doors: {}, top: { from: PEAK.floors, room: 'summit' },
     deepest: (S, n) => { S.nuts.peakDeepest = Math.max(S.nuts.peakDeepest, n); },
     bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest, finds: false,   // v390
+    record: (S) => S.climbs.peak,   // v391: its camp's day (roadmap 123c)
   },
 };
 export const zoneOf = (id) => ZONES[id] || ZONES.hollow;

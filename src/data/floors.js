@@ -68,6 +68,13 @@ export const FLOORS = {
   // way there clear of rocks, a chest by them. A race against the water.
   flood: { band: 'necropolis', name: 'a flooding floor', goal: 'Black water is pouring in. Reach the ladders on the high ground before it does!', from: { cavern: 32 }, weight: 3, reward: true, own: true,
     flood: { start: 3, every: 2.5, most: 14, chill: 0.02 } },
+  // v391 (roadmap 123b): the Ember Vent's own. quench (the Slag Galleries' lava): a chest stands on a scrap of ground out
+  // in a lava lake: cool your way out to it with the watering can; the ladder under a rock as ever (no can, no chest,
+  // but never stuck). bellows (the Bellows' vents): a long run of halls under fast vents (vents, over the band's), the
+  // ladders at the far end, the way there clear of rocks, a chest by them.
+  quench: { band: 'slag', name: 'a slag lake', goal: 'A chest waits out in the lava. Cool a way to it with your watering can, or leave it.', from: { vent: 2 }, weight: 3, reward: true },
+  bellows: { band: 'bellows', name: 'a roaring floor', goal: 'The vents roar on a quick beat. Cross between blasts to the ladders at the far end.', from: { vent: 6 }, weight: 3, reward: true, own: true,
+    vents: { lines: [6, 8], period: [1.8, 2.4] } },
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;

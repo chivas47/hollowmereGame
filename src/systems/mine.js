@@ -65,6 +65,7 @@ function middleOf(g) {
 
 export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted, the floor type the ladder you took leads to
   const Z = zoneOf(zone), eff = Z.eff(n), R = floorRoll('floor', n, Z.salt);
+  Object.assign(MINE, { tremor: null, flood: null, vents: null, dark: null });   // v391: no floor's mechanics carry to the next (a top room returns early)
   // 1. the one-room floor every zone starts from (the bands replace it below)
   let g = solidGrid();
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) g[y][x] = R() < Z.walls ? 'X' : Z.lava && R() < Z.lava ? '~' : 'f';
@@ -126,6 +127,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
   MINE.tremor = band?.tremor && !special ? { ...band.tremor } : null;   // v387: the Umbrite Veins' tremors (systems/tremors.js; camps and lairs are still)
   MINE.flood = band?.flood && !special ? { ...band.flood } : null;   // v388: the Drowned Necropolis' rising water (systems/floods.js)
+  MINE.vents = band?.vents && !special ? { ...band.vents } : null;   // v391: the Bellows' fire vents (systems/vents.js)
   if (deep?.overlay === 'dark' || (mod === 'dark' && !MINE.dark)) MINE.dark = Z.bands.list.find((b) => b.dark).dark;   // v373: the Deep's overlays; v374: a dark floor
   MINE.modifier = mod;
   if (deep?.overlay === 'ice') freeze(g, R, home.freeze);
