@@ -6,7 +6,7 @@ import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
 import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
-import { COOLED } from '../data/climbs.js';
+import { COOLED, VENT_GRATE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -853,6 +853,7 @@ const CAVE_COLS = {
   ember: { floor: ['#3a2422', '#4a2c26', '#2e1c1a'], wall: ['#1a0f0e', '#2a1612', '#3a1a14'] },
   sewer: { floor: ['#3a4038', '#454c42', '#30362e'], wall: ['#1c221e', '#262e28', '#2e3830'] },   // v45
   peak:  { floor: ['#4a3a34', '#56443c', '#3e302a'], wall: ['#221816', '#30201c', '#3c2620'] },   // v67: the Smoke Peak
+  bellows: { floor: ['#3e2622', '#4a2e28', '#34201c'], wall: ['#1a0e0c', '#2a1612', '#3a1e18'] },   // v391: the Bellows: brass-red stone
   slag:  { floor: ['#2e2622', '#3a302a', '#26201c'], wall: ['#140e0c', '#201612', '#2c1c16'] },   // v390: the Slag Galleries (data/climbs.js): black slag
   necropolis: { floor: ['#3e403a', '#4a4c44', '#343630'], wall: ['#181a18', '#242622', '#30322c'] },   // v388: the Drowned Necropolis: wet old stone
   veins: { floor: ['#2a2630', '#34303c', '#221e28'], wall: ['#121016', '#1c1824', '#282234'] },   // v387: the Umbrite Veins: dark rock, violet light in the cracks
@@ -946,6 +947,13 @@ function cooledSlag(g, x, y) {
   r(g, X, Y, T, T, '#2a221e'); r(g, X + 1, Y + 1, T - 2, T - 2, '#342a24');
   for (let i = 0; i < 3; i++) { const cx = X + 2 + Math.floor(R() * 10), cy = Y + 2 + Math.floor(R() * 11); r(g, cx, cy, 3, 1, '#c8501e'); r(g, cx + 1, cy + 1, 1, 1, '#e9862a'); }
   r(g, X + 1, Y + 1, T - 2, 1, '#4a3c32');
+}
+// v391 (roadmap 123b): a fire vent's grate in the Bellows: iron bars over a dim red glow (systems/vents.js draws its fire).
+function ventGrate(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X, Y, T, T, '#3a1a12'); r(g, X + 2, Y + 2, T - 4, T - 4, '#6a2416');
+  for (let i = 0; i < 4; i++) { r(g, X + 2 + i * 4, Y + 1, 2, T - 2, '#4a4048'); r(g, X + 2 + i * 4, Y + 1, 1, T - 2, '#6a6070'); }
+  r(g, X + 1, Y + 1, T - 2, 1, '#5a5058'); r(g, X + 1, Y + 14, T - 2, 1, '#2a2228');
 }
 function bridge(across) {
   return (g, x, y, p) => {
@@ -1457,6 +1465,7 @@ export const PROP_ART = {
   [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
   [FLOOD]: floodwater,   // v388
   [COOLED]: cooledSlag,   // v390
+  [VENT_GRATE]: ventGrate,   // v391
   [TOMB.seal]: tombSeal, [TOMB.open]: tombOpen, [TOMB.lever]: tombLever, [TOMB.pulled]: (g, x, y, p) => tombLever(g, x, y, p, true),   // v386
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
@@ -1476,7 +1485,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [COOLED]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [COOLED]: 'floor', [VENT_GRATE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',

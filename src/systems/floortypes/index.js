@@ -17,3 +17,5 @@ import './sinkhole.js';
 import './tomb.js';
 import './quake.js';
 import './flood.js';
+import './quench.js';
+import './bellows.js';

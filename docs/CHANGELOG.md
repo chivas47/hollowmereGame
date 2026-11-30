@@ -21,6 +21,14 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v391: The Bellows
+- **The Bellows, Ember Vent floors 6 to 9:** long brass-red halls crossed by lines of fire vents. Each line keeps its own beat: it glows, blasts fire for a moment, then rests. Standing in a blast costs 12% of your health and throws you clear. Watch the glow; cross between blasts. Ember golems, magma rams and cinder hounds live here.
+- **The Bellows Rest on floor 5:** a still camp off the furnace. Its fire gives back half your health once a day, and its pool refills your watering can. (Still mine water now refills the can anywhere.)
+- **Slag lakes** (the Slag Galleries only): a chest waits on a scrap of ground out in a lava lake. Cool your way out to it with the watering can, or leave it: the ladder hides under a rock as ever.
+- **Roaring floors** (the Bellows only): more lines of vents on a quicker beat; the ladders at the far end with a chest, the way clear.
+- Fixed: a floor's tremors, water, vents or darkness could carry into the top room of a climb.
+- New save data: `climbs.vent.rested` and `climbs.peak.rested`, the day each climb's camp fire was last used (old saves start fresh).
+
 ## v390: The Ember Vent and the Smoke Peak part ways; the Slag Galleries
 - **Each climb has its own creatures now.** The Ember Vent (heat and the forge) keeps ember slimes, magma sprites, lava lurkers, ember golems, magma rams and cinder hounds; the Smoke Peak (open air and weather) has stormwings, ash swarms, scorch rex, crag spitters, crag shells and hollow serpents. Lodge goals count exactly as before.
 - **Floor types and marked ladders in the Vent and the Peak:** plain, busy, locked, cursed chest and lost miner, from floor 2. The Peak's tide nuts come with the first way down of floors 2, 4, 6 and 8, whatever kind of floor it is.

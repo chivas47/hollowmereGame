@@ -215,7 +215,7 @@ export function halls(R, band, rockFor) {
     carve(x, y, x + rw - 1, y + rh - 1);
   }
   // ice: a frozen stretch across the whole width of each hall, away from the landing
-  for (const hl of list) {
+  for (const hl of band.ice ? list : []) {   // v391: a band of halls without ice (the Ember Vent's Bellows) lays none
     const len = (hl.across ? hl.x1 - hl.x0 : hl.y1 - hl.y0) + 1, run = Math.max(4, Math.round(len * band.ice * (0.6 + R() * 0.8)));
     const from = (hl.across ? hl.x0 : hl.y0) + Math.floor(R() * Math.max(1, len - run));
     for (let k = from; k < from + run; k++) for (let j = hl.across ? hl.y0 : hl.x0; j <= (hl.across ? hl.y1 : hl.x1); j++) {
