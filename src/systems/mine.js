@@ -110,6 +110,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   // 5. the floor's type (v376, data/floors.js): the ladder you took decides it; by the lift or the entrance, plain or busy (v259)
   const liftStop = Z.lift && n % CHECKPOINT_EVERY === 0;   // the lift's stops are never busy
   const busyRoll = Z.busy && n >= BUSY.from && !liftStop && R() < BUSY.chance;
+  if (FLOORS[wanted]?.drop) wanted = null;   // v383: a shaft leads to no floor of its own
   const type = Z.types && !special ? (wanted && !(wanted === 'clear' && liftStop) ? wanted : busyRoll ? 'clear' : 'plain') : null;
   MINE.busy = type ? type === 'clear' : busyRoll;
   if (MINE.busy || (type && FLOORS[type].own)) MINE.ladder = null;   // a busy floor's ladder waits for the last creature; some types have their own way down
@@ -160,13 +161,14 @@ on('monster:slain', ({ kind, map }) => {
 });
 
 addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === CAMPFIRE.tile ? 'Rest by the fire' : null));   // v367
-// v367: the campfire at a band's camp: health back to full once a day, for half an hour.
+// v367: the campfire at a band's camp: health back to full once a day, for half an hour. v383: each zone keeps its own
+// day (data/zones.js camp), and a camp gives back its landmark's heal of your health (the Cavern's: half).
 export function restAtFire() {
-  const S = G.S;
-  if (S.hollow.rested === S.day) { notify('The fire has burned low. It will be built up again tomorrow.'); return false; }
+  const S = G.S, Z = zoneOf(MINE.zone), log = Z.camp(S), heal = Z.bands.of(MINE.floor).landmark?.heal ?? 1;
+  if (log.rested === S.day) { notify('The fire has burned low. It will be built up again tomorrow.'); return false; }
   if (S.hp >= S.maxHp) { notify('You warm your hands at the fire. You feel fine already.'); return false; }
-  S.hp = S.maxHp; S.hollow.rested = S.day; S.time += CAMPFIRE.minutes;
-  notify('You rest by the miners\' fire for half an hour. Your wounds stop aching.');
+  S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * heal)); log.rested = S.day; S.time += CAMPFIRE.minutes;
+  notify(heal >= 1 ? 'You rest by the miners\' fire for half an hour. Your wounds stop aching.' : 'You rest by the fire for half an hour. The worst of the aching eases.');
   changed();
   return true;
 }
@@ -255,7 +257,11 @@ addInteraction(72, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'mine') return false;
   if (tile === CAMPFIRE.tile) { restAtFire(); return true; }   // v367
   if (tile === 'U') { leaveMine(); return true; }
-  if (tile === 'L') { enterMine(MINE.floor + 1, MINE.zone, MINE.exits?.find((e) => e.x === tx && e.y === ty)?.type || null); return true; }   // v376: the floor type that ladder leads to
+  if (tile === 'L') {   // v376: the floor type that ladder leads to; v383: a shaft's ladder drops you (data/floors.js drop)
+    const type = MINE.exits?.find((e) => e.x === tx && e.y === ty)?.type || null, drop = type && FLOORS[type]?.drop;
+    if (drop) fallDown(drop.floors, drop.hurt); else enterMine(MINE.floor + 1, MINE.zone, type);
+    return true;
+  }
   if (tile === '^') { G.S.cavernOpen = true; enterMine(1, 'cavern'); return true; }   // v38
   if (tile === '>') { G.S.ventOpen = true; enterMine(1, 'vent'); return true; }       // v39
   if (tile === '=') { emit('ui:forge'); return true; }

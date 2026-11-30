@@ -11,3 +11,6 @@ import './sunken.js';
 import './icefield.js';
 import './lightless.js';
 import './song.js';
+import './shaft.js';
+import './hoard.js';
+import './sinkhole.js';

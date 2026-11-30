@@ -17,6 +17,7 @@
 //   lift      whether it has the lift (its stops, every fifth floor, are never busy)
 //   modifiers whether its floors roll the rare modifiers (data/hollow.js MODIFIERS: a dark floor, a rich seam)
 //   beaten(S) the ids of its bands whose guardians have fallen, from the save
+//   camp(S)   where the save keeps the day its camps' fire was last rested at ({ rested }); a camp's heal: its landmark's
 //   busy      whether busy floors (data/monsters.js BUSY) roll here
 //   chest     a random chest's chance on a floor (strength 10 and up)
 import { CAVERN, HOLLOW_GOLD } from './cavern.js';
@@ -40,7 +41,7 @@ export const ZONES = {
     },
     doors: { [CAVERN.doorFloor]: { ...CAVERN.door, tile: '^' } },
     deepest: (S, n) => { S.mineDeepest = Math.max(S.mineDeepest, n); },
-    bands: { list: BANDS, of: bandOf, special: specialOf }, types: true, lift: true, modifiers: true, beaten: (S) => S.hollow?.beaten || [],
+    bands: { list: BANDS, of: bandOf, special: specialOf }, types: true, lift: true, modifiers: true, beaten: (S) => S.hollow?.beaten || [], camp: (S) => S.hollow,
     busy: true, chest: CHEST_CHANCE,
   },
   cavern: {
@@ -49,7 +50,7 @@ export const ZONES = {
     doors: { [VENT.doorFloor]: { ...CAVERN.door, tile: '>' } },
     deepest: (S, n) => { S.cavernDeepest = Math.max(S.cavernDeepest || 0, n); },
     // v382 (roadmap 122a): bands of 10 (data/sunken.js) and floor types; no lift, no modifiers yet (their numbers are the Hollow's)
-    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten) }, types: true,
+    bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten) }, types: true, camp: (S) => S.sunken,
     busy: false, chest: CAVERN.chest, finds: false,
   },
   vent: {

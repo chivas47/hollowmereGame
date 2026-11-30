@@ -21,6 +21,13 @@ Newest first. Version numbers match published versions of the playable page.
 - Chair side views now show a shaped seat and separated legs; armchairs have a visible arm, and rocking chairs show curved runners. The rocker also has proper side and back views when turned.
 - The village-square benches now have a joined side profile with a slatted back, supported seat and stretcher; both directions share one mirrored design.
 
+## v383: The Ember Gate, and floors only the Cavern has
+- **The Ember Gate (Cavern floor 10):** a camp by the Ember Vent's door. It's safe, with marked ladders on in sight and a small gold seam. Its fire gives back **half** your health, once a day (the Hollow's camp gives it all: the Cavern is the harder descent). Each zone keeps its own day: resting in one camp doesn't spend the other's.
+- **Shaft ladders:** a marked ladder can now be a shaft. It drops 3 to 8 floors at a tenth of your health, now chosen in sight. The hidden shaft under the ladder rock stays, a quarter of the time.
+- **Hoard floors:** gold and umbrite twice as common, and no ladder rock. The hoard's toughest creature keeps it (a gold crown over it, twice its health), and the way down opens where it falls. Every ore rock is a reason to stay.
+- **Sinkhole floors** (the Drifts only): no ladder at all. Four to six sinkholes have already opened out across the sand: drop through one.
+- New save data: `sunken.rested`, the day the Cavern's camp fire was last used (old saves start fresh).
+
 ## v382: The Sunken Cavern's first band: the Drifts
 - **The Cavern now has depth bands.** It has four bands of 10 floors, then the Abyss from floor 41 (docs/sketches/122-cavern-by-depth.md). The Cavern is the harder descent, so its bands are short and every band's mechanic trades speed for greed. The Drifts (floors 1 to 10) come first; the bands below keep the old floors until their turn.
 - **The Drifts:** wide dune fields, larger than the screen (30 x 20), broken by ridges of rock.

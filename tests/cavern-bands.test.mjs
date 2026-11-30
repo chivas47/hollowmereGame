@@ -16,6 +16,7 @@ import { placePlayer } from '../src/systems/world.js';
 import { slimes } from '../src/systems/monsters.js';
 import { sinking } from '../src/systems/sinkholes.js';
 import '../src/systems/floors.js';
+import { emit } from '../src/core/events.js';
 import { freshFarm } from './setup.mjs';
 
 const go = () => { freshFarm(); G.S.day = 3; G.paused = false; G.S.cutscenes.cavern = 1; G.S.hp = G.S.maxHp = 1000; };
@@ -33,16 +34,15 @@ test('the Cavern is bands of 10 from floor 1, the last going on for ever', () =>
 
 test('every Drifts floor is a 30 x 20 dune field with sinking sand, and nothing on it is cut off', () => {
   go();
-  for (let day = 1; day <= 25; day++) for (let f = 1; f <= 10; f++) {
+  for (let day = 1; day <= 25; day++) for (let f = 1; f <= 9; f++) {
     G.S.day = day; enterMine(f, 'cavern');
     const g = MAPS.mine.grid, d = distances(g, 2, 1);
     assert.equal(MINE.band, 'drifts');
     assert.equal(g[0].length, 30); assert.equal(g.length, 20);
     assert.ok(find(SAND).length >= 20, `sand on floor ${f}, day ${day}`);
     g.forEach((row, y) => row.forEach((t, x) => assert.ok(!isOpen(t) || d[y][x] >= 0, `floor ${f} day ${day}: (${x}, ${y}) cut off`)));
-    if (f === 10) assert.ok([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([a, b]) => d[14 + b]?.[21 + a] >= 0), `day ${day}: the Vent's door is reached`);
   }
-  assert.equal(MAPS.mine.name, 'The Drifts, floor 10');
+  assert.equal(MAPS.mine.name, 'The Drifts, floor 9');
 });
 
 test('below the Drifts, bands not built yet keep the Cavern\'s old one-room floor', () => {
@@ -132,4 +132,78 @@ test('the Cavern\'s ladder rock opens marked ladders (or, as ever, sometimes a s
     for (const e of MINE.exits) assert.ok(FLOORS[e.type].from.cavern != null, e.type);
   }
   assert.ok(ladders > 10 && shafts > 0 && CAVERN.shaft > 0, `${ladders} ladders, ${shafts} shafts`);
+});
+
+// ---- Roadmap 122b: the Ember Gate camp and the Cavern's own floor types ----
+import { FLOORS as F2 } from '../src/data/floors.js';
+import { restAtFire } from '../src/systems/mine.js';
+import { merge } from '../src/core/state.js';
+
+test('floor 10 is the Ember Gate: a safe camp, the Vent\'s door in reach, marked ladders in sight', () => {
+  go(); enterMine(10, 'cavern');
+  assert.equal(MINE.special, 'landmark');
+  assert.equal(MAPS.mine.name, 'The Ember Gate, floor 10');
+  assert.equal(slimes.length, 0);
+  const g = MAPS.mine.grid, d = distances(g, 2, 1);
+  assert.equal(g[CAVERN.door.y][CAVERN.door.x], '>');
+  assert.ok(d[CAVERN.door.y - 1][CAVERN.door.x] >= 0, 'the door is reached');
+  assert.equal(MINE.exits.length, 2, 'two marked ladders on to floor 11');
+});
+
+test('the Ember Gate\'s fire gives back half your health once a day, apart from the Hollow\'s camp', () => {
+  go(); G.S.hp = 100; G.S.time = 600; enterMine(10, 'cavern');
+  assert.ok(restAtFire());
+  assert.equal(G.S.hp, 600);
+  assert.equal(G.S.sunken.rested, G.S.day);
+  assert.equal(G.S.hollow.rested, 0, 'the Hollow\'s camp is still fresh today');
+  G.S.hp = 100; assert.ok(!restAtFire(), 'once a day');
+  G.S.hp = 100; enterMine(10, 'hollow'); assert.ok(restAtFire()); assert.equal(G.S.hp, 1000, 'the Hollow\'s camp: all of it');
+  assert.deepEqual(merge({}).sunken, { rested: 0 }, 'a save from before has a fresh camp');
+  assert.equal(merge({ sunken: { rested: 'x' } }).sunken.rested, 0);
+});
+
+test('a shaft ladder drops you 3 to 8 floors at a shaft\'s cost, onto a plain floor', () => {
+  go(); enterMine(4, 'cavern');
+  const [x, y] = [5, 5]; MAPS.mine.grid[y][x] = 'L'; MINE.exits = [{ x, y, type: 'shaft' }];
+  const hp = G.S.hp;
+  assert.ok(runInteractions({ tx: x, ty: y, tile: 'L', mapId: 'mine', item: 'hoe' }));
+  assert.ok(MINE.floor >= 4 + F2.shaft.drop.floors[0] && MINE.floor <= 4 + F2.shaft.drop.floors[1], `floor ${MINE.floor}`);
+  assert.equal(G.S.hp, hp - Math.round(G.S.maxHp * F2.shaft.drop.hurt));
+  assert.notEqual(MINE.type, 'shaft');
+});
+
+test('a hoard floor has more gold and umbrite, and its keeper opens the way down', () => {
+  const ore = (t) => (t === '%' || t === '*');
+  let plainOre = 0, hoardOre = 0, plainAll = 0, hoardAll = 0;
+  for (let day = 1; day <= 12; day++) {
+    go(); G.S.day = day;
+    enterMine(6, 'cavern', 'plain'); for (const k of Object.keys(MINE.rocks)) { const [x, y] = k.split(',').map(Number); plainAll++; if (ore(MAPS.mine.grid[y][x])) plainOre++; }
+    enterMine(6, 'cavern', 'hoard'); for (const k of Object.keys(MINE.rocks)) { const [x, y] = k.split(',').map(Number); hoardAll++; if (ore(MAPS.mine.grid[y][x])) hoardOre++; }
+    assert.equal(MINE.ladder, null, 'no ladder rock');
+    const keeper = slimes.find((m) => m.keeper);
+    assert.ok(keeper, `day ${day}: a keeper`);
+    assert.equal(MINE.exits.length, 0);
+    const i = slimes.indexOf(keeper); slimes.splice(i, 1);
+    emit('monster:slain', { kind: keeper.kind, x: keeper.x, y: keeper.y, map: 'mine', keeper: true });
+    assert.ok(MINE.exits.length >= 1, `day ${day}: the way down opens`);
+  }
+  const ratio = (hoardOre / hoardAll) / (plainOre / plainAll);
+  assert.ok(ratio > 1.6 && ratio < 2.4, `gold and umbrite about twice as common (${ratio.toFixed(2)})`);
+});
+
+test('a sinkhole floor has no ladder, only sinkholes out across the sand', () => {
+  for (let day = 1; day <= 10; day++) {
+    go(); G.S.day = day; enterMine(5, 'cavern', 'sinkhole');
+    const holes = find(SINKHOLE), d = distances(MAPS.mine.grid, 2, 1);
+    assert.ok(holes.length >= F2.sinkhole.holes[0], `day ${day}: ${holes.length} holes`);
+    for (const [x, y] of holes) assert.ok(d[y][x] > 8, 'away from the landing, and reached');
+    assert.equal(MINE.ladder, null); assert.equal(MINE.exits.length, 0);
+  }
+});
+
+test('the Cavern offers shafts and hoards; sinkhole floors only in the Drifts', () => {
+  const where = (f) => ({ zone: 'cavern', band: zoneOf('cavern').bands.of(f).id, lift: false });
+  assert.ok(offered(5, where(5)).includes('shaft') && offered(5, where(5)).includes('hoard') && offered(5, where(5)).includes('sinkhole'));
+  assert.ok(!offered(15, where(15)).includes('sinkhole'));
+  for (const k of ['shaft', 'hoard', 'sinkhole']) assert.ok(!offered(50, { zone: 'hollow', band: 'frost', lift: true }).includes(k), `${k} not in the Hollow`);
 });
