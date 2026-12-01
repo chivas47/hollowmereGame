@@ -102,7 +102,23 @@ async function openPage(browser, viewport, stopName, save, device = {}) {
     await btn.click();
     await page.waitForTimeout(250);
   }
+  await skipCutscenes(page);
   return { page, ctx, ref };
+}
+
+// Holds Esc while a cutscene plays, as a player skips one. Since the opening cutscene (and a place's first-visit
+// scenes) every stop was otherwise photographed behind it: 131 of 307 shots were the same black page.
+async function skipCutscenes(page) {
+  const playing = () => page.evaluate(async () => !!(await import('/src/core/game.js')).G.cut).catch(() => false);
+  for (let i = 0; i < 20 && await playing(); i++) {
+    await page.keyboard.down('Escape'); await page.waitForTimeout(1500); await page.keyboard.up('Escape'); await page.waitForTimeout(300);
+  }
+  if (await playing()) await page.evaluate(async () => { (await import('/src/core/game.js')).G.cut = null; });   // never photograph one
+  for (let i = 0; i < 6; i++) {   // what a scene may leave open: a closing page
+    const b = page.getByRole('button', { name: /^(Start farming|Next|Continue|OK|Close)$/ }).first();
+    if (!(await b.isVisible().catch(() => false))) break;
+    await b.click(); await page.waitForTimeout(250);
+  }
 }
 
 // What a player would see as broken layout: text or boxes running off the screen (unless a parent clips them on
@@ -203,6 +219,7 @@ try {
       (await import('/src/core/events.js')).changed();   // the HUD redraws on state:changed
     }, { s, at, T });
     await page.waitForTimeout(500);
+    await skipCutscenes(page);
     let f = await frameStats(page);
     if (f.avg > 20) f = await frameStats(page);   // measure again: one stalled frame on a busy machine is not the game
     if (f.avg > 20) note(s.name, 'slow', `average frame ${f.avg.toFixed(1)} ms (worst ${f.worst.toFixed(0)} ms), twice in a row`);
@@ -210,16 +227,18 @@ try {
     rows.push({ stop: s.name, avg: f.avg, worst: f.worst });
   }
 
-  // The Hollow and the zones below it: one floor each, deep enough to have its own rocks and monsters.
-  if (!QUICK && !ONLY.length) for (const [n, zone] of [[1, 'hollow'], [45, 'hollow'], [5, 'cavern'], [5, 'vent'], [5, 'peak']]) {
+  // The Hollow and the zones below it: a floor in each band (v394: the Cavern's, the Vent's and the Peak's bands; floor 5
+  // of the two climbs is now a camp), deep enough to have its own rocks, mechanics and monsters.
+  if (!QUICK && !ONLY.length) for (const [n, zone] of [[1, 'hollow'], [45, 'hollow'], [5, 'cavern'], [15, 'cavern'], [25, 'cavern'], [35, 'cavern'], [2, 'vent'], [7, 'vent'], [2, 'peak'], [7, 'peak']]) {
     const name = `mine-${zone}-${n}`;
     ref.stop = name;
     await page.evaluate(async ({ n, zone }) => {
       const { G } = await import('/src/core/game.js'); (await import('/src/ui/modal.js')).closeModal();
-      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp }); G.paused = false; G.hurtT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find
+      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp }); G.S.cutscenes.peak = 1; G.S.nuts.peak = true; G.paused = false; G.hurtT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find
       (await import('/src/systems/mine.js')).enterMine(n, zone);
     }, { n, zone }).catch((e) => note(name, 'page error', e.message));
     await page.waitForTimeout(600);
+    await skipCutscenes(page);
     let f = await frameStats(page);
     if (f.avg > 20) f = await frameStats(page);
     if (f.avg > 20) note(name, 'slow', `average frame ${f.avg.toFixed(1)} ms (worst ${f.worst.toFixed(0)} ms), twice in a row`);
