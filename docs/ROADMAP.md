@@ -529,7 +529,7 @@ From the sweep after 123d (docs/POLISH.md finds 55 and 56). The sweep had photog
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 124a | Polish: the Smoke Peak under the sky | polish | in progress | Nuno: next. Built: zones.js `sky` on the Peak; the mine map's `sky` set each floor; no weather on the Peak yet (underSky stays false for the mine map). | Find 56. A zone (or band) `sky` flag: no cave ring on the Peak's floors, its camp or the summit; the smoke banks and a dark modifier still apply. Night on the Peak would follow the open-air maps' night shade. |
+| 124a | Polish: the Smoke Peak under the sky | polish | in progress (chivas47/hollowmereGame#421) | Nuno: next. Built: zones.js `sky` on the Peak; the mine map's `sky` set each floor; no weather on the Peak yet (underSky stays false for the mine map). | Find 56. A zone (or band) `sky` flag: no cave ring on the Peak's floors, its camp or the summit; the smoke banks and a dark modifier still apply. Night on the Peak would follow the open-air maps' night shade. |
 
 ## Done
 
