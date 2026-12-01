@@ -76,6 +76,7 @@ export const ZONES = {
     deepest: (S, n) => { S.nuts.peakDeepest = Math.max(S.nuts.peakDeepest, n); },
     bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest,   // v390
     record: (S) => S.climbs.peak,   // v391: its camp's day (roadmap 123c)
+    sky: true,   // v394 (roadmap 124a): up the outside of the mountain: the hour's light, as outdoors, not the cave's ring
   },
 };
 export const zoneOf = (id) => ZONES[id] || ZONES.hollow;

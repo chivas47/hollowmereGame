@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- The Smoke Peak is open air at last: its floors, the Lookout and the summit are lit by the hour like the island outside (bright by day, the night's blue after dark), instead of the dark ring of a cave. The Smoke Crown's smoke still blinds you inside a bank.
 - The Ember Vent no longer holds the Hollow's floor finds: its camp on floor 5 had the Hollow's floor 5 chest (the knife), and opening it there spent the Hollow's. Floor finds now belong to the Hollow alone (data/zones.js `finds`, opt-in), as they already did for the Cavern and the Peak.
 - The Smoke Peak's Smoke Crown (floors 6 to 9, roadmap 123d): broken black rock round 3 to 5 smoking fumaroles. Banks of smoke rise from them and drift with the floor's wind; inside one you see only a little way round you, though the ladders' signs glow through. A new floor type, a smoke-lost floor, fills a Crown floor with more and bigger banks, the ladders far across with a chest by them. Its own music, and the Ember Vent's Bellows have theirs too: both climbs now play a track for each band.
 - Cutscenes no longer leave you defenceless: while one plays, the world holds still (creatures, their shots, a floor's cave-in or rune timer, bombs and traps all wait) and nothing can hurt you; for a second and a half after it ends you are still safe, to get your bearings.

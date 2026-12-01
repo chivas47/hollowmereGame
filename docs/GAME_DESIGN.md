@@ -1757,7 +1757,7 @@ Stardew's volcano dungeon and its dwarf forge, by role. A door on Sunken Cavern 
 
 #### The Vent and the Peak by band (v390, roadmap 123; docs/sketches/123-vent-and-peak.md)
 
-The two climbs played one role with the same creatures; each now has its own identity and six of the twelve kinds (data/monsters.js zones vent and peak; lodge goals count as before). Each has two bands of four floors, a camp on the 5th (123b, 123c) and its top room on the 10th, and floor types: plain, busy, locked, cursed chest and lost miner, from floor 2.
+The two climbs played one role with the same creatures; each now has its own identity and six of the twelve kinds (data/monsters.js zones vent and peak; lodge goals count as before). Each has two bands of four floors, a camp on the 5th (123b, 123c) and its top room on the 10th, and floor types: plain, busy, locked, cursed chest and lost miner, from floor 2. The Vent is a cave; the Peak is open air (v394, roadmap 124a): every floor, the Lookout and the summit take the hour's light as the island does, with no cave ring round you (no weather there yet).
 
 | Climb | Floors | Band | Built | Shape | Mechanic | Creatures |
 |---|---|---|---|---|---|---|
