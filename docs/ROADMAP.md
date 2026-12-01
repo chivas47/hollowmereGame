@@ -558,7 +558,7 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 128 | Gear with stats: the plan | design | in progress | Nuno's first answers: four rarities (0 to 3 affixes), magic items without magic (staff, tome, catalyst), armor for stats and the wardrobe for looks, gear from drops and chests; boots speed and defense, forge gems kept on top, a 36-slot gear bag (sell or salvage extras), order a, c, b, d, e. |
+| 128 | Gear with stats: the plan | design | in progress (chivas47/hollowmereGame#426) | Nuno's first answers: four rarities (0 to 3 affixes), magic items without magic (staff, tome, catalyst), armor for stats and the wardrobe for looks, gear from drops and chests; boots speed and defense, forge gems kept on top, a 36-slot gear bag (sell or salvage extras), order a, c, b, d, e. |
 | 128a | Gear as items, ten slots, stats through the calculator; today's gear moved over | feature | next | |
 | 128c | The equipment screen | feature | queued | |
 | 128b | Rarity, affixes, drops by depth | feature | queued | |
