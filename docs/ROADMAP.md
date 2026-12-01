@@ -521,7 +521,7 @@ Nuno (November 2026): with the Cavern done, the Vent and the Peak get the same t
 | 123a | Bands for both climbs, the creature split, the Slag Galleries | feature | done (chivas47/hollowmereGame#416) | Nuno agreed to all four answers and kept the ledges. data/climbs.js (VENT_BANDS, PEAK_BANDS), creatures split six and six (the Peak its own zone: lodge goals unchanged), floor types in both, lava lakes and islands (shape slag), quenching with the watering can (systems/quench.js); fixes the ladder rock walled in by lava (every zone). |
 | 123b | The Bellows Rest camp, the Bellows: vents on a rhythm; quench and bellows types | feature | done (chivas47/hollowmereGame#417) | The Bellows on the Frost Halls' shape without ice; vent lines across narrow parts (systems/vents.js); camp heal half and a pool for the can (climbs save field); slag lake: a chest out in the lava, never the ladder; roaring floor. |
 | 123c | The Ash Slopes: gusts and ledges; the Lookout camp | feature | done (chivas47/hollowmereGame#418) | Ledges drop you back a floor (Nuno: keep them). |
-| 123d | The Smoke Crown: drifting smoke; gale and smoke types; music by band for both | feature | in progress (chivas47/hollowmereGame#419) | The gale type shipped with 123c. |
+| 123d | The Smoke Crown: drifting smoke; gale and smoke types; music by band for both | feature | done (chivas47/hollowmereGame#419) | The gale type shipped with 123c. |
 
 ## Done
 
