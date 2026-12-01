@@ -76,3 +76,9 @@ screenshots of every changed dialog.
    improve a weapon), or fold them into reforging?
 3. **The bag:** gear drops add up. A gear tab with a limit (say 36), selling extras to Bram, or no limit?
 4. **Order:** 128a to 128e as listed, or the equipment screen (128c) right after 128a so you can see it early?
+
+## Nuno's answers to the four questions (December 2026)
+
+All as recommended: boots give speed and defense (no dodge); the forge's gems and enchantments stay on top of
+affixes, and forged weapons keep everything; a gear bag of 36 slots, extras sold to Bram or salvaged into cinder
+shards, a full bag leaving drops on the floor; the order 128a, 128c (the screen early), 128b, 128d, 128e.
