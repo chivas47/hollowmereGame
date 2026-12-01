@@ -549,7 +549,7 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 126 | A status effect system | feature | in progress | Nuno (December 2026): a modular, data-driven status system. Built: docs/STATUS.md. The game's seven timed effects (food, drink, blessing, ward, savage ring, frost rod freeze, club stun) moved onto it with the same numbers; the HUD shows the player's. Shields, reflection, lifesteal, damage over time, drain, reactions and resistances work and are tested but no content uses them yet: which creature does what is a later item for Nuno, scaled from Stardew's debuffs. |
+| 126 | A status effect system | feature | in progress (chivas47/hollowmereGame#424) | Nuno (December 2026): a modular, data-driven status system. Built: docs/STATUS.md. The game's seven timed effects (food, drink, blessing, ward, savage ring, frost rod freeze, club stun) moved onto it with the same numbers; the HUD shows the player's. Shields, reflection, lifesteal, damage over time, drain, reactions and resistances work and are tested but no content uses them yet: which creature does what is a later item for Nuno, scaled from Stardew's debuffs. |
 
 ## Done
 
