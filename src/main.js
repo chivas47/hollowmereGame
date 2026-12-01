@@ -1,6 +1,6 @@
 // Entry point. Importing a system registers it; remove an import to switch a feature off.
 import { G } from './core/game.js';
-import { emit, changed } from './core/events.js';
+import { emit, changed, onAny } from './core/events.js';
 import { runUpdaters } from './core/registry.js';
 import { load, merge } from './core/state.js';
 import { draw } from './render/renderer.js';
@@ -208,14 +208,19 @@ import { preloadSheets } from './render/sheets.js';
 import { SHEET_FILES } from './data/sprites.js';
 
 const canvas = $('#game'), ctx = canvas.getContext('2d');
-let last = 0;
+let last = 0, stale = true;
+// v400: under a dialog or the menu the world holds still, so it is drawn again only when something happens (any
+// event: a change of state, tiles, the map, a setting) or the window changes size, not sixty times a second behind
+// the dialog. A dialog with work to show (the equipment screen) no longer competes with the world for each frame.
+onAny(() => { stale = true; });
+addEventListener('resize', () => { stale = true; });
 
 function frame(t) {
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
   last = t;
   if (!G.paused) runUpdaters(dt);
   else G.shake = null;   // v296: the shake's timer runs in an updater, so under a dialog it would never end
-  draw(ctx);
+  if (!G.paused || stale) { stale = false; draw(ctx); }
   requestAnimationFrame(frame);
 }
 

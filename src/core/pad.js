@@ -6,15 +6,23 @@ export function stickDirs(x, y, dead) {
   return { left: x < -dead, right: x > dead, up: y < -dead, down: y > dead };
 }
 
-// From the centre `from`, the index in `list` (centres {x, y}) to move to going `dir`, or -1. Prefers what lies
-// straight ahead: distance along the way plus twice the distance off it.
+// From `from`, the index in `list` to move to going `dir`, or -1. Each is a centre {x, y}, or (v400) a box
+// {x, y, w, h} with x, y its centre. v400: measured as the CSS Spatial Navigation spec does: the gap between the two
+// boxes' edges along the way you move, plus the gap across it (none when they overlap: in the beam) times a weight,
+// 30 going left or right (rows line up in a menu) and 2 going up or down. So a slot straight across in the next
+// column beats a tab only up and to the side, and a slot just up and across beats a far tab in line. A centre is a
+// box of no size (the menus before v400, and the tests).
 export function nextInDirection(from, list, dir) {
-  const [ax, ay] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+  const horiz = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1;
+  const edges = (p) => ({ x0: p.x - (p.w || 0) / 2, x1: p.x + (p.w || 0) / 2, y0: p.y - (p.h || 0) / 2, y1: p.y + (p.h || 0) / 2 });
+  const f = edges(from);
   let best = -1, score = Infinity;
   list.forEach((p, i) => {
-    const dx = p.x - from.x, dy = p.y - from.y, along = dx * ax + dy * ay, off = Math.abs(dx * ay) + Math.abs(dy * ax);
-    if (along <= 2) return;   // not that way
-    const s = along + off * 2;
+    if (((horiz ? p.x - from.x : p.y - from.y) * sign) <= 2) return;   // not that way
+    const e = edges(p);
+    const along = Math.max(0, horiz ? (sign > 0 ? e.x0 - f.x1 : f.x0 - e.x1) : (sign > 0 ? e.y0 - f.y1 : f.y0 - e.y1));
+    const across = horiz ? Math.max(0, e.y0 - f.y1, f.y0 - e.y1) : Math.max(0, e.x0 - f.x1, f.x0 - e.x1);
+    const s = along + across * (horiz ? 30 : 2);
     if (s < score) { score = s; best = i; }
   });
   return best;

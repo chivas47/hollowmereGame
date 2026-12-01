@@ -19,11 +19,11 @@ src/
     state.js          newState(), merge(saved), load(), save({ night }) (localStorage), restoreMorning(), exportSave(), importSave(text); v127: currentSlot(), slotInfo(n), useSlot(n)
     migrations.js     v118: MIGRATIONS (ordered save upgrades), SAVE_VERSION, migrate(s, saved); merge() runs it
     stage.js          v319: farmStage(s) ('new', 'learning', 'settled'), LEARNING_DAYS, catchUp(seen, catalogue, fromGen, stage): how old farms meet teaching added later
-    events.js         on(event, fn), emit(event, data), changed(), notify(msg); v332: holdChanges(fn) sends one state:changed when fn ends
+    events.js         on(event, fn), emit(event, data), changed(), notify(msg); v332: holdChanges(fn) sends one state:changed when fn ends; v400 onAny(fn) after every event (main.js redraws a paused world only when something happened)
     host.js           v233: isItchHost(hostname, referrer), onItch (false in Node)
     controls.js       v119: key bindings per browser: actionOf(code), keyName(action) for messages, bind(), resetControls()
     motion.js         v125: motion settings per browser: particles, shake, hit-stop, cosmetic speed; setMotion()
-    pad.js            v126: the controller's pure parts: stickDirs(), nextInDirection() (menu focus); tested
+    pad.js            v126: the controller's pure parts: stickDirs(), nextInDirection() (menu focus; v400: boxes measured edge to edge with the CSS Spatial Navigation spec's weights, 30 across a row, 2 up or down); tested
     registry.js       addInteraction, addLayer, addEntities, addUpdater, addWorldUpdater, addHold, worldHeld (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
@@ -300,7 +300,7 @@ src/
     cutscene.js       v240: a cutscene's bars, fade, title card, spoken line and skip hint over the field; a tap goes on, a finger held skips
     storage.js        chest, sign, farm computer and lost and found dialogs (ui:chest, ui:sign, ui:computer, ui:lostfound); journal tabs calendar and animals via addJournalTab() in ui/museum.js (v71; quests and map moved to ui/journal.js in v114); the chest as two icon grids, click or drag to move (v113)
     shipbin.js        the shipping bin's picker (ui:bin): a count per stack, Ship selected, Ship all, Take back (v236)
-    equipment.js      v399 (roadmap 128c): the equipment screen in the bag's Gear tab: equipmentHTML() (the doll, the card of the piece picked with its comparison, the stats, the gear bag grid), pickGear, pickSlotOf; render/gearArt.js draws its pictures
+    equipment.js      v399 (roadmap 128c): the equipment screen in the bag's Gear tab: equipmentHTML() then mountEquipment(root) (v400: a mounted view updating in place: select() changes two buttons and the card, refresh() only the slots, bag cells (keyed by uid) and numbers that differ; hover or focus shows a piece, pressing it wears it, a worn slot leads to Take off, focus keeps its place); render/gearArt.js draws and caches its pictures
     inventory.js      the Bag (I, ui:inventory): tabs Items, Gear, Skills, Wardrobe, Tools and seeds, Fish log; the Items grid or list, search, kinds, sort, pins, detail, compare (v113)
     drag.js           v113: drag and drop inside the dialog: data-drag items onto data-drop zones, onDrop(fn) set by the open dialog; touch drags after a short hold
     theatre.js        the picture house dialog: guest, snack, the showing (ui:theatre) (v70)

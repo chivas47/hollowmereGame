@@ -35,14 +35,22 @@ export const slotOutline = (kind) => (cache[`o:${kind}`] ||= paint(SHAPES[kind] 
 export function pieceIconURL(uid) {
   const b = baseOf(uid);
   if (!b) return null;
-  if (b.weapon) return weaponIconURL(b.weapon, tierOf(uid)) || slotOutline('weapon');
+  if (b.weapon) {   // v400: drawn once per weapon and tier (not kept until the weapon sheet has loaded)
+    const k = `w:${b.weapon}:${tierOf(uid)}`;
+    return cache[k] || (cache[k] = weaponIconURL(b.weapon, tierOf(uid))) || slotOutline('weapon');
+  }
   if (b.kind === 'boots') return (cache[`b:${b.look}`] ||= paint(SHAPES.boots, CLOTHES[b.look]?.color || '#6b5a48', '#1c1712'));
   const key = b.ring || b.trinket;
   return key ? iconURL(key, ITEM_KIND[key]) : slotOutline(b.kind);
 }
 // The farmer in their outfit, facing you, for the middle of the screen (CSS scales it, pixelated).
+// v400: drawn once per look (the farmer's profile and outfit), so the browser keeps one decoded image.
+let portrait = { key: null, url: null };
 export function portraitURL() {
+  const pal = outfitPal(G.S.profile, G.S.outfit), key = JSON.stringify(pal);
+  if (portrait.key === key) return portrait.url;
   const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
-  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, outfitPal(G.S.profile, G.S.outfit));
-  return cv.toDataURL();
+  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  portrait = { key, url: cv.toDataURL() };
+  return portrait.url;
 }

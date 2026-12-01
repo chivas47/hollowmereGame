@@ -29,3 +29,13 @@ test('every pad button is a game action or one of the pad\'s own', () => {
   const ids = new Set([...CONTROLS.map((c) => c.id), 'back', 'menu', 'prev', 'next']);
   for (const a of Object.values(PAD_BUTTONS)) assert.ok(ids.has(a), a);
 });
+
+// v400: boxes: what lines up across the way you move comes first (the equipment screen's columns, a tab row above).
+test('with boxes, a button in the beam beats a nearer one only up and to the side', () => {
+  const chest = { x: 40, y: 200, w: 64, h: 64 }, ring = { x: 440, y: 200, w: 64, h: 64 }, tab = { x: 120, y: 20, w: 80, h: 40 };
+  assert.equal(nextInDirection(chest, [tab, ring], 'right'), 1, 'the ring across, not the tab');
+  assert.equal(nextInDirection(chest, [tab], 'right'), 0, 'with nothing in the beam, the nearest that way');
+  assert.equal(nextInDirection({ x: 40, y: 270, w: 64, h: 64 }, [chest, tab], 'up'), 0, 'up a column: the slot above');
+  const cell = { x: 130, y: 420, w: 44, h: 44 }, hand = { x: 40, y: 330, w: 64, h: 64 }, farTab = { x: 140, y: 20, w: 80, h: 40 };
+  assert.equal(nextInDirection(cell, [farTab, hand], 'up'), 1, 'just up and across beats a far tab in line');
+});

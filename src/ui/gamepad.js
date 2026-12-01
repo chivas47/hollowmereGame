@@ -26,7 +26,7 @@ addEventListener('keydown', () => { padUsed = false; }, true);
 // v141: the dialog belongs to whoever opened it; the menu is yours.
 const panel = (who = 'you') => (dialogOf(who) ? document.getElementById(who === 'p2' ? 'modal2' : 'modal') : who === 'you' && menuOpen() ? $('#menu')
   : who === 'you' && titleOpen() ? $('#title') : null);   // v271: the title screen's buttons
-const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };   // v400: with its size, for the beam (core/pad.js)
 const focusables = (box) => [...box.querySelectorAll('button, input, select, [tabindex]')].filter((el) => !el.disabled && el.offsetParent);
 
 // In a dialog or the menu: moves focus the pressed way (a slider takes left and right itself).
@@ -42,10 +42,26 @@ function navigate(box, dir) {
   if (i >= 0) { others[i].focus(); others[i].scrollIntoView({ block: 'nearest' }); }
 }
 
+// v400: LB and RB step through a dialog's tabs (any row marked role="tablist": the Bag's, the Journal's), wrapping
+// round. The tab shown is the one pressed (aria-pressed) or, in the Journal, the one disabled.
+function stepTab(box, dir) {
+  const row = box.querySelector('[role="tablist"]');
+  if (!row) return false;
+  const tabs = [...row.querySelectorAll('button')], at = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true' || b.disabled);
+  const next = tabs[((at < 0 ? 0 : at) + dir + tabs.length) % tabs.length];
+  next?.click();
+  return true;
+}
+// v400: the controller's last press marks the page (html.pad), so the focused button always shows its ring: a
+// browser shows focus moved by script only sometimes. A mouse or a finger takes the mark away.
+const markPad = (on) => document.documentElement.classList.toggle('pad', on);
+addEventListener('pointerdown', () => markPad(false), true);
+
 function press(name, box) {
   if (box) {
     if (name === 'use') { const at = document.activeElement; if (box.contains(at) && at.click) at.click(); else focusables(box)[0]?.focus(); }
     else if (name === 'back' || name === 'menu') escape();
+    else if (name === 'prev' || name === 'next') stepTab(box, name === 'next' ? 1 : -1);
     return;
   }
   if (name === 'use') { act(); return; }
@@ -73,6 +89,7 @@ function partner(pad, box) {
     for (const d of DIRS) if (press(d)) navigate(box, d);
     if (press('use')) { const at = document.activeElement; if (box.contains(at) && at.click) at.click(); else focusables(box)[0]?.focus(); }
     if (press('back')) asThem(closeModal);
+    if (press('prev') || press('next')) stepTab(box, press('next') ? 1 : -1);   // v400
     partnerKeys({}); was2 = down; return;
   }
   if (press('use')) { if (G.P2) partnerUse(); else join(); }
@@ -91,7 +108,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const box = panel(), down = read(pad);
   partner(pads[1], panel('p2'));
-  if (Object.keys(down).length) padUsed = true;
+  if (Object.keys(down).length) { padUsed = true; markPad(true); }
 
   for (const d of DIRS) {
     if (box) {   // menus: a step on press, then repeats while held

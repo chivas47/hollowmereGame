@@ -43,7 +43,9 @@ export function openModal(html, actions, { wide = false } = {}) {
   else { G.paused = true; G.keys = {}; }
   m.querySelector('.card').scrollTop = 0;   // long dialogs start at the top, not at the focused button
   if (who === 'p2' && G.dialog.you) return;   // v144: your focus stays in your dialog; their pad finds theirs
-  (bar.querySelector('.primary') || bar.querySelector('button'))?.focus({ preventScroll: true });
+  // v400: a dialog may name where focus starts (data-autofocus: the Bag's tab, the gear screen's main hand), so a
+  // controller starts inside it; otherwise its main button.
+  (m.querySelector('#mbody [data-autofocus]') || bar.querySelector('.primary') || bar.querySelector('button'))?.focus({ preventScroll: true });
 }
 
 // Closes the dialog of whoever is acting (farmer two's B and buttons act as them).

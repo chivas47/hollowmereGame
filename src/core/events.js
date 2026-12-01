@@ -26,7 +26,11 @@ export function on(event, fn) {
 
 export function emit(event, data) {
   (handlers[event] || []).forEach((fn) => fn(data));
+  for (let i = 0; i < any.length; i++) any[i](event, data);
 }
+// v400: fn(event, data) after every event (main.js redraws a paused world only when something happened).
+const any = [];
+export function onAny(fn) { any.push(fn); }
 
 // v332: while changes are held (holdChanges), changed() only notes one is due; it is sent once when the hold ends.
 // systems/partner.js holds them while farmer two's stats are swapped into G.S, so the HUD and everything else
