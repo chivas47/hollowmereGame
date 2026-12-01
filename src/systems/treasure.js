@@ -3,6 +3,7 @@
 // radius breaks (as if mined, without energy), monsters inside take damage and so do you, at half.
 // Chests: a floor in FLOOR_FINDS holds a chest with its find until opened; from floor 10 other floors sometimes hold
 // one with materials, geodes, bombs or a gem. Geodes come from rocks (systems/mine.js) and Bram cracks them for 25g.
+import { HP_SCALE } from '../data/monsters.js';
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
@@ -54,7 +55,7 @@ export function explode(px, py, radius, damage, safe = false) {
   }
   if (monstersOn() === 'mine') for (const m of [...slimes]) {
     const d = Math.hypot(m.x - px, m.y - py);
-    if (d <= reach + 6) hitMonster(m, damage, ((m.x - px) / (d || 1)) * 200, ((m.y - py) / (d || 1)) * 200);
+    if (d <= reach + 6) hitMonster(m, damage * HP_SCALE, ((m.x - px) / (d || 1)) * 200, ((m.y - py) / (d || 1)) * 200);   // v404: on creatures' health scale; you still take the plain half below
   }
   if (!safe && Math.hypot(G.S.x - px, G.S.y - py) <= reach + 6) hurtPlayer(damage / 2 * (G.S.read.includes('pw_blaster') ? 0.25 : 1), px, py, { type: 'fire' });   // v40: Blaster's Handbook
   blasts.push({ x: px, y: py, radius: reach + 8, t: 0.4 });

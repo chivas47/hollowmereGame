@@ -564,7 +564,13 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 | 129 | The gear screen's speed; controllers in every menu | polish | done (chivas47/hollowmereGame#429) | Nuno (December 2026): "a lot of lag on the gear screen", "navigating the gear and menus should be easy with a controller". Built: the equipment screen updates in place (ui/equipment.js), cached pictures, CSS containment; a paused world drawn only on change (main.js, events.js onAny); LB/RB tabs, data-autofocus, the spec's spatial navigation (core/pad.js), html.pad focus ring. |
 | 128b | Rarity, affixes, drops by depth | feature | done (chivas47/hollowmereGame#430) | Built: data/affixes.js, systems/gearRolls.js; salvage; the lost and found holds gear when the bag is full (Nuno's "leave drops on the floor": floors are rebuilt each visit and nothing lies on the ground, so it waits in town instead). Selling to Bram comes with 128e at the blacksmith. |
 | 128d | Helmets, chest armor, gloves, amulets, off hands, two-handers | feature | done (chivas47/hollowmereGame#431) | Built: data/gear.js ARMOR (27 bases), the staff kind (data/weapons.js, sheet art in tools/sprites/weapons.py, combo, trail, the sweep special), blockChance and xpMult, catalysts through the damage pipeline. |
-| 128e | Reforging at the blacksmith | feature | in progress (chivas47/hollowmereGame#432) | Built: systems/reforge.js, ui/reforge.js (Corvin's bench from the smithy); selling carried gear there. Common pieces carry no affixes, so they have nothing to reforge; raising a piece's rarity would be a feature of its own (Nuno to decide). |
+| 128e | Reforging at the blacksmith | feature | done (chivas47/hollowmereGame#432) | Built: systems/reforge.js, ui/reforge.js (Corvin's bench from the smithy); selling carried gear there. Common pieces carry no affixes, so they have nothing to reforge; raising a piece's rarity would be a feature of its own (Nuno to decide). |
+
+## Combat balance (December 2026)
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 130 | Creature health on Stardew's scale | polish | in progress | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). |
 
 ## Done
 

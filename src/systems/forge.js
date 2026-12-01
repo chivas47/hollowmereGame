@@ -4,7 +4,7 @@ import { apply as applyStatus } from './status/index.js';
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
-import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS } from '../data/forge.js';
+import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS, TRINKETS } from '../data/forge.js';
 import { WEAPONS } from '../data/weapons.js';
 import { gemCount, piece, trinketWorn } from './gear.js';
 import { slimes, hitMonster } from './monsters.js';
@@ -62,7 +62,7 @@ addWorldUpdater((dt) => {
   if (worn === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) applyStatus(m, 'frozen', { source: 'frostrod' }); }   // v396: a status, its 2 s in data/statuses.js
   if (worn === 'toad' && tick >= 10) {
     tick = 0;
-    const m = near(48).find((x) => x.hp <= 25);
+    const m = near(48).find((x) => x.hp <= TRINKETS.toad.eats);   // v404: data/forge.js
     if (m) { hitMonster(m, 9999); notify('The toad gulps it down.'); }
   }
 });

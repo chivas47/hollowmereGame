@@ -11,7 +11,7 @@ import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { SLIME } from '../data/minerals.js';
 import { RARE_DROP, DROP_POOL, SPECIALS } from '../data/weapons.js';
-import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf } from '../data/monsters.js';
+import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf, HP_SCALE } from '../data/monsters.js';
 import { heard, MONSTER_SOUNDS } from '../data/audio.js';
 import { CAVERN } from '../data/cavern.js';
 import { VENT } from '../data/forge.js';
@@ -272,7 +272,7 @@ addWorldUpdater((dt) => {
     if (s.t <= 0 || !tile || SOLID.has(tile)) { splash(s); shots.splice(shots.indexOf(s), 1); continue; }
     if (s.back) {
       const m = slimes.find((o) => Math.hypot(o.x - s.x, o.y - 6 - s.y) < SHOOT.hit + 2 && !untouchable(o));
-      if (m) { splash(s); shots.splice(shots.indexOf(s), 1); hitMonster(m, s.dmg * SHOOT.back, Math.sign(s.vx) * 60, Math.sign(s.vy) * 60); }
+      if (m) { splash(s); shots.splice(shots.indexOf(s), 1); hitMonster(m, s.dmg * SHOOT.back * HP_SCALE, Math.sign(s.vx) * 60, Math.sign(s.vy) * 60); }   // v404: a creature's blow turned on a creature, on their health scale
       continue;
     }
     const f = farmers.find((o) => Math.hypot(o.x - s.x, o.y - 6 - s.y) < SHOOT.hit);

@@ -832,6 +832,8 @@ Each swing costs 2 energy, the copper axe does twice the damage. Alder cones go 
 
 ### Weapons, monsters and rings (v36)
 
+v404: creature health on Stardew's scale (data/monsters.js HP_SCALE, HP_GROWTH). Weapons, creatures' blows and the farmer's 100 health were Stardew's, creature health about an eighth of it (a floor-1 slime: 3 health, the old blade: 3 damage, one blow). Now a kind's own health is x7 and its growth with depth x2: a floor-1 slime 21 (Stardew's green slime 24, about 7 blows with the starter blade), a bat 28 (24), at floor 100 a bat 78 (lava bat 80) and a bone walker 150 (skeleton 140). Bombs, the blast ring and a deflected shot hurt creatures x7 (you, by bombs, as before); the toad charm eats creatures of 175 health or less.
+
 Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew's average for the weapon, scaled so the old blade (Stardew's rusty sword) does 3.
 
 | Weapon | Kind | Damage | Where | Stardew role |

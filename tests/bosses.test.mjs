@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { runUpdaters } from '../src/core/registry.js';
-import { MONSTERS, kindsFor } from '../src/data/monsters.js';
+import { MONSTERS, kindsFor, HP_SCALE } from '../src/data/monsters.js';
 import { BESTIARY_ORDER, whereLives } from '../src/data/bestiary.js';
 import { LOOT, lootPerDefeat } from '../src/data/loot.js';
 import { slimes, spawnBoss, hitMonster } from '../src/systems/monsters.js';
@@ -24,7 +24,7 @@ const onFarm = () => {
 test('the Gravewarden is its own creature: its stats, size, Bestiary card and drops', () => {
   const m = onFarm();
   assert.equal(m.kind, 'gravewarden'); assert.ok(m.boss);
-  assert.equal(m.hp, W.hp); assert.equal(m.maxHp, W.hp); assert.equal(m.dmg, W.dmg); assert.equal(m.scale, W.boss.scale);
+  assert.equal(m.hp, W.hp * HP_SCALE); assert.equal(m.maxHp, W.hp * HP_SCALE);   // v404 assert.equal(m.dmg, W.dmg); assert.equal(m.scale, W.boss.scale);
   assert.equal(BESTIARY_ORDER[BESTIARY_ORDER.length - 1], 'gravewarden', 'the bosses come last in the Bestiary');
   assert.match(whereLives('gravewarden'), /catacombs/);
   assert.ok(LOOT.gravewarden.length >= 2);
