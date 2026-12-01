@@ -53,7 +53,7 @@ function update(dt) {
   retile('mine', moved);   // v381: only the tiles that fell or cracked are painted again
   const p = playerTile();
   if (g[p.ty]?.[p.tx] !== C.fill) return;
-  hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20);   // caught: hurt, and scrambled ahead of it
+  hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20, { type: 'environmental' });   // caught: hurt, and scrambled ahead of it
   let best = null;   // the nearest standing tile ahead of the fall that leads on to the ladder, else the safe end
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];

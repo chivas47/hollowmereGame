@@ -1125,6 +1125,8 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 
 ### Cooking and buffs (v35)
 
+v396 (roadmap 126): every buff is a status effect (docs/STATUS.md): one food and one drink at a time, the wishing stone's blessing and the Ossuary Chapel's ward, each until its time or bed; the savage ring's burst; on creatures, the frost rod's freeze (2 s) and the club's stun. The HUD shows the player's under the meters, with a tooltip of each one's bonuses and when it ends. Numbers as before (BUFF: speed +15% a level, attack +10%, luck +0.02).
+
 Cooking needs the kitchen (the first farmhouse upgrade): face the stove. A kitchen counter is the fridge; cooking takes from the bag first, then the fridge. Eat dishes from the bag (I): energy as listed, health 45% of it (Stardew). A food buff and a drink buff can run together; a new one of the same kind replaces the old, and all end at bedtime. Values follow Stardew's dishes by role (sell, energy, buffs).
 
 | Source | Recipes |

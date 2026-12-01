@@ -4,13 +4,14 @@ import { haveIngredient, takeIngredient } from './ingredients.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
+import { buff } from './buffs.js';   // v396
 
 // Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
 export function recalcStats() {
   const S = G.S;
   S.maxw = tier(S, 'can').cap + S.waterBonus;
   S.water = Math.min(S.water, S.maxw);
-  const fed = [S.buff, S.drink].reduce((n, b) => n + (b && S.time < b.until ? b.maxEnergy || 0 : 0), 0);   // v35: food buffs
+  const fed = buff('maxEnergy');   // v35: food buffs (v396: through the modifier calculator)
   S.maxEnergy = tier(S, 'house').energy + (S.energyBonus || 0) + (S.wishfruits || 0) * 34 + fed;   // v35: each wishfruit +34
   S.energy = Math.min(S.energy, S.maxEnergy);
 }

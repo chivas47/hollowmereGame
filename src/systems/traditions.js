@@ -1,8 +1,9 @@
 // Local traditions (v110, data/traditions.js): the village's customs outside the festival calendar.
-// The wishing stone east of the square gives one blessing a day (G.S.blessing, read by buffs.js until bed;
+// The wishing stone east of the square gives one blessing a day (the blessing status, v396, until bed;
 // G.S.traditions.blessed is the day it was last touched). The Lantern Float: on Summer 28 from 10 pm the village
 // gathers on the beach (npcs.js walks them there) and sets lanterns on the sea; face the water and press Use to set
 // your own, once a year (G.S.traditions.floated, the years). floatLights() lights them for nightlights.js.
+import { apply as applyStatus } from './status/index.js';
 import { G } from '../core/game.js';
 import { T, END } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -28,7 +29,7 @@ export function bless() {
   if (blessedToday()) return null;
   const b = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
   S.traditions.blessed = S.day;
-  if (b.buff) S.blessing = { id: b.id, until: END, ...b.buff };
+  if (b.buff) applyStatus('player', 'blessing', { until: END, params: { levels: b.buff }, source: b.id });   // v396
   if (b.energy) S.energy = Math.min(S.maxEnergy, S.energy + b.energy);
   emit('sfx', 'chime');
   changed();
@@ -36,7 +37,6 @@ export function bless() {
 }
 
 on('day:start', (report) => {
-  G.S.blessing = null;
   const f = floatOn(today());
   if (f) report.tradition = f;
 });

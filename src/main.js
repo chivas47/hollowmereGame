@@ -47,6 +47,7 @@ import './systems/smoke.js';   // v393 (roadmap 123d): the Smoke Crown's smoke
 import './systems/crystals.js';
 import './systems/floors.js';   // v376: floor types, the marked ladders, the key and the cursed chest   // v372: the Crystal Hollows' singing crystals and the Geode Cathedral's anvil   // v371: the Magma Rifts' crumbling bridges and the Forge Ruin's smelter   // v369: ice in the Frost Halls (sliding, the cleats' peg)
 import './systems/cheats.js';   // v363: cheat mode for testing (the code word, ui/input.js)
+import './systems/status/index.js';   // v396 (roadmap 126): status effects
 import './systems/health.js';
 import './systems/gear.js';
 import './systems/monsters.js';
@@ -142,6 +143,7 @@ import './ui/toast.js';
 import './ui/fieldnotes.js';   // v287: the goal and notices clear of the field on phones
 import './ui/hudPrefs.js';   // v112: HUD size and visibility
 import './ui/hud.js';
+import './ui/statusBar.js';   // v396 (roadmap 126): status icons
 import './ui/hurt.js';   // v281: the red edge and heartbeat when hurt
 import './ui/goal.js';   // v112: the objective reminder
 import './ui/prompt.js';   // v112: what Use will do

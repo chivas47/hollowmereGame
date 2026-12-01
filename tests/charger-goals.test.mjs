@@ -45,7 +45,6 @@ test('a goal counts every kind it lists, and pays once', () => {
 
 test('the savage ring makes you faster for a few seconds after each defeat', () => {
   freshFarm({ rings: ['savagering'] });
-  G.savageT = 0;
   const base = speedMult();
   placePlayer('farm', 8, 8, 'right'); spawnSlimes('farm', 1);
   hitMonster(slimes[0], 9999);

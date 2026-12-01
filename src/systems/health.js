@@ -13,6 +13,7 @@ import { asThem, asPartnerStats } from './partner.js';
 import { fmtGold } from '../core/format.js';
 import { HURT } from '../data/animation.js';
 import { playCutscene, seen } from './cutscene.js';
+import { resolveHit, addDamageSink, addResource } from './status/index.js';
 
 const INVULNERABLE = 1, KNOCKBACK = 10;
 // v281 (roadmap 93b): health low enough for the red pulse and the heartbeat; whether a farmer is in the red tint.
@@ -22,10 +23,14 @@ export const tinted = (hurtT) => hurtT > INVULNERABLE - HURT.tint;
 // No harm while the farmer cannot act: a dialog open (v141), the world held for a cutscene, or the grace after one.
 const sheltered = () => G.paused || worldHeld() || G.graceT > 0;
 
-export function hurtPlayer(dmg, fromX, fromY) {
+// v396 (roadmap 126): opts { source (the creature, or null), type (data/damage.js) }: after armour (taken), the hit
+// goes through the status system (systems/status/combat.js) for resistances, immunity and shields. A hit brought to
+// nothing is turned aside like a block.
+export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical' } = {}) {
   if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
-  const S = G.S, n = taken(dmg);
+  const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source }).amount);
+  if (n <= 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }
   S.hp = Math.max(0, S.hp - n);
   G.hurtT = INVULNERABLE;
   emit('sfx', 'hurt');
@@ -96,3 +101,16 @@ function faint() {
 addUpdater((dt) => { if (G.hurtT > 0) G.hurtT -= dt; if (G.P2?.hurtT > 0) G.P2.hurtT -= dt; if (G.graceT > 0 && !worldHeld()) G.graceT = Math.max(0, G.graceT - dt); });
 on('cutscene:end', () => { G.graceT = HURT.grace; });
 on('day:start', () => { G.S.hp = G.S.maxHp; });   // v332: farmer two's to their own top (systems/partner.js)
+
+// v396 (roadmap 126): the player in the status system: damage from a status (over time, reflected back) takes
+// health without knockback or the moment of safety a blow gives; health and energy for healing and draining effects.
+addDamageSink((o) => o === 'player', (o, hit) => {
+  if (sheltered()) return;
+  const S = G.S;
+  S.hp = Math.max(0, S.hp - Math.max(1, Math.round(hit.amount)));
+  emit('player:hurt', { who: 'you', n: Math.round(hit.amount), x: S.x, y: S.y, map: S.map });
+  changed();
+  if (S.hp <= 0) faint();
+});
+addResource('health', (o) => o === 'player', () => G.S.hp, (o, n) => { G.S.hp = Math.max(0, Math.min(G.S.maxHp, G.S.hp + n)); changed(); });
+addResource('energy', (o) => o === 'player', () => G.S.energy, (o, n) => { G.S.energy = Math.max(0, Math.min(G.S.maxEnergy, G.S.energy + n)); changed(); });

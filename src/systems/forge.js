@@ -1,5 +1,6 @@
 // The forge (v39), on the Ember Vent's top floor: forge gems into a weapon (up to 3), enchant a weapon or a tool.
 // Trinkets (one worn, G.S.trinket) act while you are underground: see the updater below.
+import { apply as applyStatus } from './status/index.js';
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
@@ -57,7 +58,7 @@ addWorldUpdater((dt) => {
   tick += dt;
   if (S.trinket === 'lanternmoth' && tick >= 3) { tick = 0; if (S.hp < S.maxHp) { S.hp++; changed(); } }
   const near = (r) => slimes.map((m) => [m, Math.hypot(m.x - S.x, m.y - S.y)]).filter(([, d]) => d <= r).sort((a, b) => a[1] - b[1]).map(([m]) => m);
-  if (S.trinket === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) m.frozen = 2; }
+  if (S.trinket === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) applyStatus(m, 'frozen', { source: 'frostrod' }); }   // v396: a status, its 2 s in data/statuses.js
   if (S.trinket === 'toad' && tick >= 10) {
     tick = 0;
     const m = near(48).find((x) => x.hp <= 25);

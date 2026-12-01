@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- Your active effects are on screen at last: an icon under the meters for each food and drink buff, the wishing stone's blessing, the bone ward and the savage ring's burst, with a tooltip saying what it does and when it ends. Behind them, one status effect system now runs every timed effect in the game (docs/STATUS.md); the numbers are unchanged, and buffs in an old save carry on.
 - Scrollbars match the menus: a wooden bar in a dark groove instead of the browser's grey one with arrows, in every dialog, the Bag's detail panel, the saves list and the Journal's tabs. Dialogs no longer show a sideways scrollbar when their page is long.
 - The Smoke Peak is open air at last: its floors, the Lookout and the summit are lit by the hour like the island outside (bright by day, the night's blue after dark), instead of the dark ring of a cave. The Smoke Crown's smoke still blinds you inside a bank.
 - The Ember Vent no longer holds the Hollow's floor finds: its camp on floor 5 had the Hollow's floor 5 chest (the knife), and opening it there spent the Hollow's. Floor finds now belong to the Hollow alone (data/zones.js `finds`, opt-in), as they already did for the Cavern and the Peak.

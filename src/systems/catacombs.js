@@ -264,7 +264,7 @@ function fall() {
   placePlayer('crypt', b.x, b.y, 'down');
   emit('sfx', 'hurt');
   notify('The floor gives way! You climb out of the pit, back where the gallery began.');
-  hurtPlayer(CATA.gallery.dmg, S.x, S.y - 8);
+  hurtPlayer(CATA.gallery.dmg, S.x, S.y - 8, { type: 'environmental' });
 }
 function startWave() {
   run.foes = raise('crypt', CATA.waves[run.wave]);
@@ -296,7 +296,7 @@ addWorldUpdater((dt) => {
     if (dead.length) raise('crypt', dead);
   }
   // 4: the spikes
-  if (S.map === 'crypt' && MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y);
+  if (S.map === 'crypt' && MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y, { type: 'environmental' });
   if (G.S.map !== 'crypt') return;   // fainting took you home
   // 5: the gallery's cracked floor
   if (!c.gallery) {
