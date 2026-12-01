@@ -12,7 +12,7 @@ import { join } from '../src/systems/partner.js';
 import { slimes, spawnSlimes } from '../src/systems/monsters.js';
 import { hurtPartner } from '../src/systems/health.js';
 import { special, specialWait, resetSpecials } from '../src/systems/specials.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, wield } from './setup.mjs';
 
 const SWORD = HOTBAR.indexOf('sword');
 const tick = (s, dt = 0.02) => { for (let t = 0; t < s; t += dt) runUpdaters(dt); };
@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 test('their special needs their weapon in hand, not yours, and has its own cooldown', () => {
-  G.S.weapon = 'oldblade';
+  wield('oldblade');
   assert.equal(special('you'), false, 'you hold the hoe');
   assert.equal(special('p2'), true, 'they hold the weapon');
   assert.ok(specialWait('p2') > 0);
@@ -36,7 +36,7 @@ test('their special needs their weapon in hand, not yours, and has its own coold
 });
 
 test('their block guards them, not you', () => {
-  G.S.weapon = 'oldblade';
+  wield('oldblade');
   special('p2');
   assert.ok(G.P2.block > 0 && !(G.block > 0));
   const theirs = G.S.partner.hp = G.S.maxHp;
@@ -45,7 +45,7 @@ test('their block guards them, not you', () => {
 });
 
 test('their quick stab lands in front of them, not of you', () => {
-  G.S.weapon = 'dirk';
+  wield('dirk');
   spawnSlimes('farm', 2);
   const [near, far] = slimes;
   Object.assign(near, { x: G.P2.x + 12, y: G.P2.y, hp: 1000, speed: 0, kx: 0, ky: 0, frozen: 0 });
@@ -62,7 +62,7 @@ test('their quick stab lands in front of them, not of you', () => {
 test('a cooldown bar shows under them while their special cools down', async () => {
   const { collectEntities } = await import('../src/core/registry.js');
   const bars = () => collectEntities().filter((e) => e.y === G.P2.y + 0.5).length;
-  G.S.weapon = 'oldblade';
+  wield('oldblade');
   assert.equal(bars(), 0, 'none while ready');
   special('p2');
   assert.equal(bars(), 1);

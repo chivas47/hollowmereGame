@@ -16,6 +16,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 const WARDEN = MONSTERS.gravewarden;   // v347: the boss is its own creature entry
 import { run, openChest, tryStone, takeBier, openBarrowChest, useCryptDoor, useBarrowDoor, lightSconce, pullLever, useBrazier, openSarcophagus } from '../src/systems/catacombs.js';
 import { placePlayer } from '../src/systems/world.js';
+import { owns } from '../src/systems/gear.js';
 import { freshFarm } from './setup.mjs';
 
 const start = (fields = {}) => {
@@ -193,7 +194,7 @@ test('the Gravewarden: shuts you in, calls the dead as it weakens, and once fall
   start({ dusk: { key: true, door: true, cata: { gallery: true, waves: true } } });
   go('crypt', 30, 30); kill();
   openSarcophagus();
-  assert.ok(!G.S.weapons.includes('gravewarden'), 'not while the warden walks');
+  assert.ok(!owns('gravewarden'), 'not while the warden walks');
   at(25, 31); tick();
   assert.equal(run.fight, 'boss'); assert.equal(tile('crypt', GATES.sealedOut[0]), GATE);
   const boss = slimes.find((m) => m.boss);
@@ -207,7 +208,7 @@ test('the Gravewarden: shuts you in, calls the dead as it weakens, and once fall
   slimes.splice(slimes.indexOf(boss), 1); tick();
   assert.ok(G.S.dusk.cata.boss); assert.equal(tile('crypt', GATES.back[0]), GATE_OPEN); assert.equal(tile('crypt', GATES.sealedOut[0]), GATE_OPEN);
   openSarcophagus(); openSarcophagus();
-  assert.equal(G.S.weapons.filter((w) => w === 'gravewarden').length, 1);
+  assert.equal(Object.values(G.S.gear.items).filter((p) => p.base === 'gravewarden').length, 1);
   assert.ok(G.S.dusk.blade);
 });
 

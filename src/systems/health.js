@@ -1,6 +1,7 @@
 // Player health. Monsters call hurtPlayer; at zero you faint and are carried out.
 // v143 (item 73h): farmer two has their own (G.S.partner.hp, the same top as yours): hurtPartner, and at zero
 // they faint to the clinic with the same bill. Their gear, rings and professions are yours (shared, v130).
+import { hasRing, mainUid } from './gear.js';   // v398
 import { G } from '../core/game.js';
 import { has } from './professions.js';
 import { on, emit, changed } from '../core/events.js';
@@ -42,7 +43,7 @@ export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical'
 }
 
 // The hit after shoes (defense), the stone ring, amber forged into the weapon (v39) and the acrobat (v34).
-const taken = (dmg) => Math.max(1, Math.round(dmg * (has('acrobat') ? 0.75 : 1)) - defense() - (G.S.rings?.includes('stonering') ? 1 : 0) - (G.S.rings?.includes('shellring') ? 3 : 0) - (G.S.forged?.[G.S.weapon]?.ambergem || 0));
+const taken = (dmg) => Math.max(1, Math.round(dmg * (has('acrobat') ? 0.75 : 1)) - defense() - (hasRing('stonering') ? 1 : 0) - (hasRing('shellring') ? 3 : 0) - (G.S.forged?.[mainUid()]?.ambergem || 0));
 
 // v143: a monster reaches farmer two.
 export function hurtPartner(dmg, fromX, fromY) {

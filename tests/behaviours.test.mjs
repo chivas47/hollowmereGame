@@ -15,7 +15,7 @@ import '../src/systems/bestiary.js';
 import '../src/systems/guild.js';
 import { enterMine, leaveMine } from '../src/systems/mine.js';
 import { placePlayer } from '../src/systems/world.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, wield } from './setup.mjs';
 
 const tick = (s, dt = 0.02) => { for (let t = 0; t < s; t += dt) runUpdaters(dt); };
 function one(kind, gap) {
@@ -264,12 +264,11 @@ test('a lantern wisp fades in and out; faded, nothing touches it either way', ()
 test('a shellback takes a quarter from a sword, all of it from a club or a bomb', () => {
   const m = one('shellback', 10);
   m.hp = 1e6;
-  G.S.weapons = ['oldblade', 'club'];
-  G.S.weapon = 'oldblade';
+  wield('club'); wield('oldblade');
   strikeArea(m.x, m.y - 4, 30, 1);
   const sword = 1e6 - m.hp;
   assert.ok(Math.abs(sword - damageOf() * ARMOR) < 1e-6, 'a quarter of the sword');
-  m.hp = 1e6; G.S.weapon = 'club';
+  m.hp = 1e6; wield('club');
   strikeArea(m.x, m.y - 4, 30, 1);
   assert.ok(Math.abs(1e6 - m.hp - damageOf()) < 1e-6, 'all of the club');
   m.hp = 1e6;

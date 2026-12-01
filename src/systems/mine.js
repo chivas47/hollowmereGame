@@ -1,5 +1,6 @@
 // The Hollow: procedurally generated mine floors, rock breaking, ladders and lighting.
 // Floors are rebuilt every visit (seeded by floor and day); only the deepest floor is saved.
+import { wearing } from './gear.js';   // v398
 import { G } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { drawDarkness } from '../render/mineArt.js';
@@ -392,7 +393,7 @@ addLayer(95, (c) => {
   if (MINE.dark && shade) return darkness(c);   // v370
   if (MAPS.mine.sky) return;   // v394: under the sky: no ring of cave dark (the renderer tints by the hour)
   const px = (G.view || G.S).x, py = (G.view || G.S).y - 6;   // v139: around the farmer this view follows
-  const glow = G.S.rings?.some((r) => r === 'glowring' || RINGS[r]?.counts?.includes('glowring')) ? 1.4 : 1;   // v36: the glow ring (v251: or the umbrite band)
+  const glow = wearing('glowring') ? 1.4 : 1;   // v36: the glow ring (v251: or the umbrite band)
   const lit = MINE.special === 'landmark' ? 2.6 : MINE.special === 'guardian' ? 2 : 1;   // v367: a camp is lit by its fire, a lair so you can see what you fight
   const sight = glow * lit * Math.max(0.3, statusValue('vision'));   // v397: sandblind
   const grad = c.createRadialGradient(px, py, 18 * sight, px, py, 120 * sight);
@@ -405,7 +406,7 @@ addLayer(95, (c) => {
 // render/mineArt.js drawDarkness).
 function darkness(c) {
   const v = visible(), D = MINE.dark, p = G.view || G.S;
-  const glow = G.S.rings?.some((r) => r === 'glowring' || RINGS[r]?.counts?.includes('glowring')) ? 1.4 : 1;
+  const glow = wearing('glowring') ? 1.4 : 1;
   const see = glow * Math.max(0.3, statusValue('vision'));   // v397: sandblind
   const lights = [{ x: p.x, y: p.y - 6, inner: D.inner * see, outer: D.outer * see }];
   MAPS.mine.grid.forEach((row, ty) => row.forEach((t, tx) => {

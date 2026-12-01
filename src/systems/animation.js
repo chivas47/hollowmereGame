@@ -4,6 +4,7 @@
 // v333 (roadmap 116b): every effect knows the map it happened on (map), and a pickup whose it is (who), so each half
 // of split screen draws its own map's effects and farmer two's gains fly to them. An effect takes G.S.map when made
 // (farmer two's map during their Use, systems/partner.js), or the map given to onMap() for one made outside a Use.
+import { heldWeapon, tierOf } from './gear.js';   // v398
 import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
@@ -24,7 +25,7 @@ const rand = rng(0x5eed);
 export function playAnim(kind, opts = {}) {
   const base = SWINGS[kind] || {};
   G.anim = { kind, t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, root: 0, ...base, ...opts, dir: G.S.dir, hold: 0, hit: false };
-  if (kind === 'sword') G.anim.key = weaponArt(G.S.weapon, G.S.weaponTier?.[G.S.weapon] || 0);   // the weapon in use at its tier, drawn in the hand
+  if (kind === 'sword') G.anim.key = weaponArt(heldWeapon(), tierOf());   // the weapon in use at its tier, drawn in the hand
   return G.anim;
 }
 // v75: a tool swing is under way; Use waits for it (systems/interact.js).

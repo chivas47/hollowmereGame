@@ -1,12 +1,12 @@
 // The forge (v39), on the Ember Vent's top floor: forge gems into a weapon (up to 3), enchant a weapon or a tool.
-// Trinkets (one worn, G.S.trinket) act while you are underground: see the updater below.
+// Trinkets (one worn, in the trinket slot: systems/gear.js) act while you are underground: see the updater below.
 import { apply as applyStatus } from './status/index.js';
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
 import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS } from '../data/forge.js';
 import { WEAPONS } from '../data/weapons.js';
-import { gemCount } from './gear.js';
+import { gemCount, piece, trinketWorn } from './gear.js';
 import { slimes, hitMonster } from './monsters.js';
 
 const pay = (cost) => { Object.entries(cost).forEach(([k, n]) => { G.S.bag[k] -= n; }); };
@@ -16,7 +16,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export const gemCost = (weapon, gem) => ({ [gem]: 1, cinder: forgeCost(gemCount(weapon)) });
 export function forgeGem(weapon, gem) {
   const S = G.S;
-  if (!S.weapons.includes(weapon) || !FORGE_GEMS[gem] || gemCount(weapon) >= FORGE_MAX || !canPay(gemCost(weapon, gem))) return false;
+  if (!piece(weapon) || !FORGE_GEMS[gem] || gemCount(weapon) >= FORGE_MAX || !canPay(gemCost(weapon, gem))) return false;
   pay(gemCost(weapon, gem));
   const f = (S.forged[weapon] ||= {});
   f[gem] = (f[gem] || 0) + 1;
@@ -29,7 +29,7 @@ export function forgeGem(weapon, gem) {
 // A random enchantment different from the current one. Returns its key, or null.
 export function enchantWeapon(weapon) {
   const S = G.S;
-  if (!S.weapons.includes(weapon) || !canPay(ENCHANT_COST)) return null;
+  if (!piece(weapon) || !canPay(ENCHANT_COST)) return null;
   pay(ENCHANT_COST);
   const e = pick(Object.keys(WEAPON_ENCHANTS).filter((k) => k !== S.weaponEnch[weapon]));
   S.weaponEnch[weapon] = e;
@@ -54,12 +54,13 @@ export function enchantTool(tool) {
 let tick = 0;
 addWorldUpdater((dt) => {
   const S = G.S;
-  if (!S.trinket || S.map !== 'mine') return;
+  const worn = trinketWorn();
+  if (!worn || S.map !== 'mine') return;
   tick += dt;
-  if (S.trinket === 'lanternmoth' && tick >= 3) { tick = 0; if (S.hp < S.maxHp) { S.hp++; changed(); } }
+  if (worn === 'lanternmoth' && tick >= 3) { tick = 0; if (S.hp < S.maxHp) { S.hp++; changed(); } }
   const near = (r) => slimes.map((m) => [m, Math.hypot(m.x - S.x, m.y - S.y)]).filter(([, d]) => d <= r).sort((a, b) => a[1] - b[1]).map(([m]) => m);
-  if (S.trinket === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) applyStatus(m, 'frozen', { source: 'frostrod' }); }   // v396: a status, its 2 s in data/statuses.js
-  if (S.trinket === 'toad' && tick >= 10) {
+  if (worn === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) applyStatus(m, 'frozen', { source: 'frostrod' }); }   // v396: a status, its 2 s in data/statuses.js
+  if (worn === 'toad' && tick >= 10) {
     tick = 0;
     const m = near(48).find((x) => x.hp <= 25);
     if (m) { hitMonster(m, 9999); notify('The toad gulps it down.'); }
@@ -67,7 +68,7 @@ addWorldUpdater((dt) => {
 });
 on('map:changed', () => { tick = 0; });
 on('monster:slain', () => {
-  if (G.S.trinket !== 'magpie') return;
+  if (trinketWorn() !== 'magpie') return;
   G.S.gold += 2 + Math.floor(Math.random() * 11);
   changed();
 });

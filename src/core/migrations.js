@@ -8,6 +8,7 @@ import { T, W, H } from './constants.js';
 import { farmStage } from './stage.js';
 import { FURNITURE } from '../data/furniture.js';
 import { LAYOUTS } from '../data/layouts.js';
+import { GEAR_BASES } from '../data/gear.js';
 
 export const MIGRATIONS = [
   // v1 (v118): everything from before saves had a version. Each check still looks at what the save
@@ -154,6 +155,28 @@ export const MIGRATIONS = [
       s.status.player.push({ id, seq: ++seq, stacks: 1, left: null, until: b.until, params: { levels }, src: typeof b.id === 'string' ? b.id : null, ticks: [null], data: {} });
     }
     delete s.buff; delete s.drink; delete s.blessing; if (s.hollow) delete s.hollow.ward;
+  } },
+  // v398 (roadmap 128a): weapons, rings, the trinket and boots with defense became gear pieces (s.gear). Each kept
+  // piece's uid is its old key (a second ring of a kind: key#2), so the forge's gems, enchantments, tiers and kills,
+  // keyed by weapon, carry on. Worn things stay worn; rings and trinkets in the bag move to the gear bag; every pair
+  // of boots with defense in the wardrobe becomes a piece too (the wardrobe keeps its look).
+  { v: 18, run(s, saved) {
+    const items = {}, worn = { mainHand: null, offHand: null, helmet: null, chest: null, gloves: null, boots: null, amulet: null, ring1: null, ring2: null, trinket: null };
+    const add = (base) => { let uid = base; for (let n = 2; items[uid]; n++) uid = `${base}#${n}`; items[uid] = { base, rarity: 'common', level: 1, affixes: [] }; return uid; };
+    const weapons = Array.isArray(saved.weapons) && saved.weapons.length ? saved.weapons : ['oldblade'];
+    for (const k of new Set(weapons)) if (GEAR_BASES[k]?.kind === 'weapon') add(k);
+    if (items[saved.weapon]) worn.mainHand = saved.weapon;
+    (Array.isArray(saved.rings) ? saved.rings : []).forEach((k, i) => { if (GEAR_BASES[k]?.kind === 'ring') worn[i ? 'ring2' : 'ring1'] = add(k); });
+    if (GEAR_BASES[saved.trinket]?.kind === 'trinket') worn.trinket = add(saved.trinket);
+    for (const [k, n] of Object.entries(s.bag || {})) {
+      const kind = GEAR_BASES[k]?.kind;
+      if (kind !== 'ring' && kind !== 'trinket') continue;
+      for (let i = 0; i < n; i++) add(k);
+      s.bag[k] = 0; if (s.qbag) delete s.qbag[k];   // 0, as a new farm's bag lists every item
+    }
+    for (const k of Object.keys(s.wardrobe || {})) if (s.wardrobe[k] && GEAR_BASES[k]?.kind === 'boots') { const u = add(k); if (s.outfit?.shoes === k) worn.boots = u; }
+    s.gear = { items, worn };
+    delete s.weapons; delete s.weapon; delete s.rings; delete s.trinket;
   } },
 ];
 

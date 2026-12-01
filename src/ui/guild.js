@@ -6,7 +6,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES } from '../data/clothing.js';
 import { stock, owns, itemName, buyGear, slain, goalDone, claimGoal, setBrazier, nextWeaponTier, temperBlocks, temper, tierNeeds } from '../systems/guild.js';
-import { tierOf, tierDamage, weaponLabel } from '../systems/gear.js';
+import { tierOf, tierDamage, weaponLabel, weaponPieces, weaponKey } from '../systems/gear.js';
 import { openModal, closeModal } from './modal.js';
 import { weaponIconURL } from '../render/icons.js';
 import { $ } from './dom.js';
@@ -40,9 +40,9 @@ function lodge() {
 // marked once met, with plural names ("5 bone shards").
 function tiers() {
   const S = G.S;
-  return S.weapons.map((k) => {
-    const t = nextWeaponTier(k), tier = tierOf(k), base = WEAPONS[k].damage;
-    const look = (n) => { const u = weaponIconURL(k, n); return u ? `<img class="wlook" src="${u}" alt="">` : ''; };   // its look now, and after the next tier
+  return weaponPieces().map((k) => {
+    const t = nextWeaponTier(k), tier = tierOf(k), base = WEAPONS[weaponKey(k)].damage;   // v398: k is a piece's uid
+    const look = (n) => { const u = weaponIconURL(weaponKey(k), n); return u ? `<img class="wlook" src="${u}" alt="">` : ''; };   // its look now, and after the next tier
     const head = `<b>${look(tier)}${t ? `<span class="wnext">to</span>${look(tier + 1)}` : ''}${weaponLabel(k)}</b><span>Tier ${tier} of ${WEAPON_TIERS.length}, ${tierDamage(k)} damage</span>`;
     if (!t) return `<div class="shoprow"><div>${head}<span>Top tier.</span></div><div class="btns"><span class="role">Done</span></div></div>`;
     const next = Math.round(base * (1 + t.damage) * 10) / 10;

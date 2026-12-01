@@ -179,10 +179,10 @@ test('a lost miner: their voice says which way; found, they show the way down an
   assert.equal(MINE.exits.length, 0, 'no ladder to find');
   placePlayer('mine', 2, 2, 'down');
   assert.match(floorGoal(), /calls to the (north|south|east|west)/);
-  const bag = JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length;
+  const bag = JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + Object.keys(G.S.gear.items).length;
   use(mx, my);
   assert.equal(MINE.exits.length, 1, 'the way down, beside them (floor 10 is the Root Camp: one ladder)');
-  assert.notEqual(JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + G.S.weapons.length, bag, 'a gift');
+  assert.notEqual(JSON.stringify(G.S.bag) + JSON.stringify(G.S.kit) + Object.keys(G.S.gear.items).length, bag, 'a gift');
   use(mx, my);
   assert.equal(find('L').length, 1, 'no more ladders the second time');
 });

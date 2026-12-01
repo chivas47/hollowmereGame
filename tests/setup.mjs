@@ -3,10 +3,26 @@
 import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
 import { dropCutscenes } from '../src/systems/cutscene.js';
+import { giveGear, equip, unequip, firstOf } from '../src/systems/gear.js';
 
+// v398 (roadmap 128a): tests may still describe a farmer the plain way, { weapons, weapon, rings, trinket }: the
+// pieces are made as gear and worn (systems/gear.js), as a player would.
 export function freshFarm(fields = {}) {
   dropCutscenes();   // no scene left playing from the last test: one holds the world still (core/registry.js)
-  G.S = Object.assign(newState(), fields);
+  const { weapons = [], weapon = null, rings = [], trinket = null, ...rest } = fields;
+  G.S = Object.assign(newState(), rest);
+  for (const k of new Set([...weapons, ...(weapon ? [weapon] : [])])) if (!firstOf(k)) giveGear(k);
+  if (weapon) wield(weapon);
+  wearRings(...rings.filter(Boolean));
+  if (trinket) equip(giveGear(trinket), 'trinket');
+  return G.S;
+}
+// Holds this weapon in the main hand (made if the farmer has none).
+export function wield(key) { equip(firstOf(key) || giveGear(key), 'mainHand'); return G.S; }
+// Wears these rings (made as needed), and only these.
+export function wearRings(...keys) {
+  unequip('ring1'); unequip('ring2');
+  keys.forEach((k, i) => equip(firstOf(k, true) || giveGear(k), i ? 'ring2' : 'ring1'));
   return G.S;
 }
 

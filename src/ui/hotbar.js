@@ -1,3 +1,4 @@
+import { heldWeapon, tierOf } from '../systems/gear.js';   // v398
 import { G } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
@@ -19,7 +20,7 @@ import { $ } from './dom.js';
 
 let drawnSeed = null, drawnKit = null, drawnWeapon = null;   // what the seed, kit and weapon slot icons show
 
-const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel : null) : kind === 'sword' ? weaponArt(G.S.weapon, G.S.weaponTier?.[G.S.weapon] || 0) : G.S.seedSel);
+const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel : null) : kind === 'sword' ? weaponArt(heldWeapon(), tierOf()) : G.S.seedSel);
 
 // Picking the seed or kit slot again switches to the next type.
 export function selectSlot(i) {

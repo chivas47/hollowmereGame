@@ -18,7 +18,7 @@ import { MINE, breakRock, breakCrack } from './mine.js';
 import { zoneOf } from '../data/zones.js';
 import { slimes, hitMonster, monstersOn } from './monsters.js';
 import { hurtPlayer } from './health.js';
-import { giveFind, wearing } from './gear.js';
+import { giveFind, wearing, owns } from './gear.js';
 import { giveKey } from './hidden.js';
 
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
@@ -122,7 +122,7 @@ export function openChest(tx, ty) {
     got = ITEMS[c.find]?.name || c.find;
     if (MINE.floor === GATES.keyFloor) giveKey();   // v45: the sewer key lies with floor 40's find
   } else {
-    const loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && S.weapons.includes(k)));   // v38: a weapon only once
+    const loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));   // v38: a weapon only once
     const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = roll(a, b);
     if (WEAPONS[k]) { giveFind(k, 'In the chest you found'); changed(); return WEAPONS[k].name; }
     if (PLACEABLES[k]) S.kit[k] += n; else S.bag[k] = (S.bag[k] || 0) + n;

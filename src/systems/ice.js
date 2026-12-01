@@ -13,7 +13,7 @@ import { tileOf } from './world.js';
 // Whether the tile under a point on a map is ice.
 export const iceAt = (map, px, py) => { const { tx, ty } = tileOf(px, py); return MAPS[map]?.grid[ty]?.[tx] === ICE.tile; };   // v380: the tile under the feet, as everywhere else (world.js tileOf)
 // Whether your shoes grip (the ice cleats).
-export const grips = () => !!CLOTHES[G.S.outfit?.shoes]?.grip;
+export { grips } from './gear.js';   // v398: the boots worn as gear (systems/gear.js)
 
 // The cleats' peg by the Frozen Lake: take them once; after that it hangs empty.
 addInteraction(73, ({ tile, mapId }) => {

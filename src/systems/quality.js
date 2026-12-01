@@ -5,6 +5,8 @@ import { G } from '../core/game.js';
 import { ITEMS } from '../data/items.js';
 import { QUALITY } from '../data/quality.js';
 import { priceMult } from './professions.js';
+import { GEAR_BASES } from '../data/gear.js';
+import { giveGear } from './gear.js';
 
 // [plain, fine, prime, heirloom], reconciled with the bag total.
 export function counts(k) {
@@ -15,6 +17,7 @@ export function counts(k) {
 }
 
 export function addItem(k, n = 1, tier = 0) {
+  if (GEAR_BASES[k]?.kind === 'ring' || GEAR_BASES[k]?.kind === 'trinket') { for (let i = 0; i < n; i++) giveGear(k); return; }   // v398: rings and trinkets are gear (systems/gear.js)
   G.S.bag[k] = (G.S.bag[k] || 0) + n;
   if (tier > 0) { const q = (G.S.qbag[k] ||= [0, 0, 0]); q[tier - 1] += n; }
 }
