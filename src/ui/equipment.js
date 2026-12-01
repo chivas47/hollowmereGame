@@ -12,7 +12,7 @@
 //   the same place in the grid, so the stick never loses its place.
 import { esc } from './dom.js';
 import { GEAR_SLOTS, SLOT_NAMES, SLOT_KIND, GEAR_BAG } from '../data/gear.js';
-import { wornIn, carried, piece, isWorn, describePiece, compareWith, critChance, critPower, equip, unequip } from '../systems/gear.js';
+import { wornIn, carried, piece, isWorn, describePiece, compareWith, critChance, critPower, equip, unequip, salvage } from '../systems/gear.js';
 import { damageOf } from '../systems/monsters.js';
 import { armor } from '../systems/health.js';
 import { value } from '../systems/status/index.js';
@@ -21,6 +21,7 @@ import { slotOutline, pieceIconURL, portraitURL } from '../render/gearArt.js';
 
 let sel = 'slot:mainHand';   // what the card shows: slot:<slot> or piece:<uid>
 let view = null;             // the mounted screen's parts
+let armed = null;            // v401: the piece whose Salvage was pressed once (a second press breaks it)
 export const pickSlotOf = (slot) => { if (slot) sel = `slot:${slot}`; };
 
 // v400: Diablo IV's order: each column ends in a hand, so up and down run straight along a column and left and right
@@ -49,11 +50,12 @@ function cardHTML() {
   }
   const d = describePiece(uid), cmp = compareWith(uid), slotNow = GEAR_SLOTS.find((s) => wornIn(s) === uid);
   const lines = d.lines.map((l) => `<li class="g${l.kind}">${esc(l.text)}</li>`).join('');
-  const compare = cmp ? `<div class="gcompare"><span class="role">Against your ${esc(cmp.against.toLowerCase())}:</span>${cmp.changes.length ? cmp.changes.map((c) => `<span class="${c.better ? 'up' : 'down'}">${c.delta > 0 ? '+' : ''}${c.delta} ${c.label}</span>`).join('') : '<span class="role">no change in numbers</span>'}</div>` : '';
+  const compare = cmp ? `<div class="gcompare"><span class="role">Against your ${esc(cmp.against.toLowerCase())}:</span>${cmp.changes.length ? cmp.changes.map((c) => `<span class="${c.better ? 'up' : 'down'}">${c.delta > 0 ? '+' : '−'}${c.pct ? `${Math.round(Math.abs(c.delta) * 100)}%` : Math.abs(c.delta)} ${c.label}</span>`).join('') : '<span class="role">no change in numbers</span>'}</div>` : '';
   const act = isWorn(uid)
     ? (slotNow === 'mainHand' ? '<span class="role">In your main hand (slot 5). Wield another to change it.</span>' : `<button data-unequip="${slotNow}">Take off</button>`)
-    : `<button class="primary" data-equip="${esc(uid)}">${d.slot === 'mainHand' ? 'Wield' : 'Wear'}</button>`;
-  return `<div class="gcard r-${d.rarity}"><b class="gcardname">${esc(d.name)}</b><span class="gtype">${d.rarityName} ${esc(d.type.toLowerCase())}</span>
+    : `<button class="primary" data-equip="${esc(uid)}">${d.slot === 'mainHand' ? 'Wield' : 'Wear'}</button>`
+      + `<button data-salvage="${esc(uid)}">${armed === uid ? `Salvage it? +${d.salvage} cinder` : 'Salvage'}</button>`;   // v401: two presses, as breaking it cannot be undone
+  return `<div class="gcard r-${d.rarity}"><b class="gcardname">${esc(d.name)}</b><span class="gtype">${d.rarityName} ${esc(d.type.toLowerCase())}${d.level > 1 ? `, item level ${d.level}` : ''}</span>
     <ul class="glines">${lines}</ul>${compare}<div class="btns">${act}</div></div>`;
 }
 
@@ -87,6 +89,7 @@ const focusOn = (el) => { if (el && document.activeElement !== el) el.focus({ pr
 const pickEl = (key) => view?.root.querySelector(`[data-gpick="${CSS.escape(key)}"]`);
 function select(key) {
   if (key === sel) return;
+  armed = null;
   for (const el of [pickEl(sel), pickEl(key)]) if (el) { const on = el.dataset.gpick === key; el.classList.toggle('sel', on); el.setAttribute('aria-pressed', String(on)); }
   sel = key;
   view.card.innerHTML = cardHTML();
@@ -119,6 +122,20 @@ function refresh() {
 }
 
 function onClick(e) {
+  const sv = e.target.closest('[data-salvage]');
+  if (sv) {   // v401: the first press asks, the second breaks it into cinder shards; focus goes to the cell now in its place
+    e.stopPropagation();
+    const uid = sv.dataset.salvage;
+    if (armed !== uid) { armed = uid; view.card.innerHTML = cardHTML(); focusOn(view.card.querySelector('[data-salvage]')); return; }
+    const at = [...view.bag.querySelectorAll('[data-gpick]')].findIndex((c) => c.dataset.gpick === `piece:${uid}`);
+    armed = null;
+    if (!salvage(uid)) return;
+    const now = () => [...view.bag.querySelectorAll('[data-gpick]')];
+    refresh();
+    const next = now()[at] || now()[now().length - 1];
+    if (next) { select(next.dataset.gpick); focusOn(next); } else { select('slot:mainHand'); focusOn(pickEl('slot:mainHand')); }
+    return;
+  }
   const act = e.target.closest('[data-equip], [data-unequip]');
   if (act) {
     e.stopPropagation();

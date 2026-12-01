@@ -16,6 +16,7 @@ import { has } from './professions.js';
 import { TRINKETS } from '../data/forge.js';
 import { ATTRIBUTES } from '../data/attributes.js';
 import { SLOT_NAMES, RARITY_NAMES } from '../data/gear.js';
+import { SALVAGE } from '../data/affixes.js';
 
 // ---- Pieces and slots ----
 const gear = () => G.S.gear;
@@ -29,10 +30,17 @@ export const carried = () => Object.keys(pieces()).filter((u) => !isWorn(u));
 export const owns = (base) => Object.values(pieces()).some((p) => p.base === base);
 export const firstOf = (base, free = false) => Object.keys(pieces()).find((u) => pieces()[u].base === base && (!free || !isWorn(u))) || null;
 
-// A new piece of `base`: its uid is the base's key, or key#2, key#3 for a second one. Null if the gear bag is full.
+// A new piece of `base`: its uid is the base's key, or key#2, key#3 for a second one. v401: with the gear bag full
+// (Nuno: never lose a piece) it waits at the lost and found in the town hall (G.S.gear.lost) and LOST is returned.
+export const LOST = 'lost';
 export function giveGear(base, { rarity = 'common', level = 1, affixes = [] } = {}) {
   if (!isGear(base)) return null;
-  if (carried().length >= GEAR_BAG) { notify(`Your gear bag is full (${GEAR_BAG}). Make room to carry the ${GEAR_BASES[base].name.toLowerCase()}.`); return null; }
+  if (carried().length >= GEAR_BAG) {
+    gear().lost.push({ base, rarity, level, affixes: affixes.map((a) => ({ ...a })) });
+    notify(`Your gear bag is full (${GEAR_BAG}): the ${GEAR_BASES[base].name.toLowerCase()} waits for you at the lost and found in the town hall.`);
+    changed();
+    return LOST;
+  }
   let uid = base;
   for (let n = 2; pieces()[uid]; n++) uid = `${base}#${n}`;
   pieces()[uid] = { base, rarity, level, affixes: affixes.map((a) => ({ ...a })) };
@@ -119,7 +127,9 @@ export function giveFind(key, how = 'You found') {
   const b = GEAR_BASES[key];
   if (b?.kind === 'weapon' || b?.kind === 'ring' || b?.kind === 'trinket') {
     if (b.kind === 'weapon' && owns(key)) return false;
-    if (!giveGear(key)) return false;
+    const got = giveGear(key);
+    if (!got) return false;
+    if (got === LOST) return true;   // the lost and found has it, and said so
     notify(`${how} a ${b.name.toLowerCase()}! ${b.kind === 'weapon' ? 'Choose your weapon' : 'Wear it'} in the bag (${keyName('bag')}).`);
   } else if (CLOTHES[key]) {
     if (!gainClothes(key)) return false;
@@ -147,14 +157,36 @@ export const forgeBonus = () => ({
 });
 export { SLOT_KIND };
 
+// ---- v401 (roadmap 128b): salvaging, and gear waiting at the lost and found ----
+// A carried piece broken down into cinder shards (data/affixes.js SALVAGE, by rarity). Returns how many, or 0.
+export function salvage(uid) {
+  const p = piece(uid);
+  if (!p || isWorn(uid)) return 0;
+  const n = SALVAGE[p.rarity] || 1, S = G.S;
+  delete gear().items[uid];
+  for (const k of ['forged', 'weaponEnch', 'weaponTier', 'weaponKills']) if (S[k]) delete S[k][uid];   // nothing kept for a piece gone
+  S.bag.cinder = (S.bag.cinder || 0) + n;
+  changed();
+  return n;
+}
+export const lostGear = () => gear().lost;
+// Takes the i-th piece waiting at the lost and found back into the gear bag, if there is room.
+export function claimLostGear(i) {
+  const p = gear().lost[i];
+  if (!p || carried().length >= GEAR_BAG) return false;
+  gear().lost.splice(i, 1);
+  return !!giveGear(p.base, p);
+}
+
 // ---- v399 (roadmap 128c): critical hits, and what a piece says about itself (the equipment screen) ----
 export const critChance = () => (has('scout') ? 0.1 : 0) + (wearing('tidering') ? 0.1 : 0) + forgeBonus().crit + value('critChance');
 export const critPower = () => (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * forgeBonus().critPower * value('critPower');
 
 const KIND_WORDS = { sword: 'Sword', dagger: 'Dagger', club: 'Hammer' };
+const signed = (n) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;   // v401: an affix may lower (less energy cost)
 const statText = ([attr, op, v]) => {
   const n = ATTRIBUTES[attr]?.name || attr;
-  return op === 'flat' ? (ATTRIBUTES[attr]?.kind === 'chance' ? `+${Math.round(v * 100)}% ${n}` : `+${v} ${n}`) : `+${Math.round(v * 100)}% ${n}`;
+  return op === 'flat' && ATTRIBUTES[attr]?.kind !== 'chance' ? `${signed(v)} ${n}` : `${signed(Math.round(v * 100))}% ${n}`;
 };
 // { uid, name, rarity, rarityName, type, slot, lines: [{ text, kind: 'base' | 'affix' | 'special' }] }
 export function describePiece(uid) {
@@ -177,10 +209,10 @@ export function describePiece(uid) {
   for (const a of p.affixes) lines.push({ text: statText([a.attr, a.op || 'flat', a.value]), kind: 'affix' });
   if (b.ring) lines.push({ text: RINGS[b.ring].desc, kind: 'special' });
   if (b.trinket) lines.push({ text: TRINKETS[b.trinket].desc, kind: 'special' });
-  return { uid, name: b.kind === 'weapon' ? weaponLabel(uid) : b.name, rarity: p.rarity, rarityName: RARITY_NAMES[p.rarity] || p.rarity, type, slot: slotsFor(b.kind)[0], lines };
+  return { uid, name: b.kind === 'weapon' ? weaponLabel(uid) : b.name, rarity: p.rarity, rarityName: RARITY_NAMES[p.rarity] || p.rarity, level: p.level, type, slot: slotsFor(b.kind)[0], lines, salvage: SALVAGE[p.rarity] || 1 };
 }
 // What wearing uid would change against what is worn in its slot (for a ring, the ring it would replace):
-// [{ label, delta, better }], or null when the slot is empty or it is the piece worn.
+// [{ label, delta, better, pct }] (pct: a share, shown as a percentage), or null when the slot is empty or it is the piece worn.
 export function compareWith(uid) {
   const b = baseOf(uid);
   if (!b) return null;
@@ -188,9 +220,9 @@ export function compareWith(uid) {
   const other = slot ? wornIn(slot) : null;
   if (!other || other === uid || isWorn(uid)) return null;
   const out = [], ob = baseOf(other);
-  if (b.kind === 'weapon') { const d = Math.round((tierDamage(uid) - tierDamage(other)) * 10) / 10; if (d) out.push({ label: 'damage', delta: d, better: d > 0 }); }
+  if (b.kind === 'weapon') { const d = Math.round((tierDamage(uid) - tierDamage(other)) * 10) / 10; if (d) out.push({ label: 'damage', delta: d, better: d > 0, pct: false }); }
   const sum = (u, attr) => [...baseOf(u).stats.filter(([a]) => a === attr).map(([, , v]) => v), ...piece(u).affixes.filter((a) => a.attr === attr).map((a) => a.value)].reduce((x, y) => x + y, 0);
   const attrs = new Set([...b.stats.map(([a]) => a), ...ob.stats.map(([a]) => a), ...piece(uid).affixes.map((a) => a.attr), ...piece(other).affixes.map((a) => a.attr)]);
-  for (const a of attrs) { const d = Math.round((sum(uid, a) - sum(other, a)) * 100) / 100; if (d) out.push({ label: (ATTRIBUTES[a]?.name || a).toLowerCase(), delta: d, better: d > 0 }); }
+  for (const a of attrs) { const d = Math.round((sum(uid, a) - sum(other, a)) * 100) / 100; if (d) out.push({ label: (ATTRIBUTES[a]?.name || a).toLowerCase(), delta: d, better: a === 'energyCost' ? d < 0 : d > 0, pct: ATTRIBUTES[a]?.kind !== 'level' }); }   // less energy cost is better
   return { against: describePiece(other).name, changes: out };
 }

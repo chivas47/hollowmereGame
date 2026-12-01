@@ -8,7 +8,7 @@ import { GEAR_SLOTS, GEAR_BASES, GEAR_BAG } from '../src/data/gear.js';
 import { WEAPONS, RINGS } from '../src/data/weapons.js';
 import { CLOTHES } from '../src/data/clothing.js';
 import { TRINKETS } from '../src/data/forge.js';
-import { giveGear, equip, unequip, wornIn, carried, weapon, mainUid, wearing, hasRing, trinketWorn, grips, giveFind, owns, gemsOn, tierOf, weaponLabel } from '../src/systems/gear.js';
+import { LOST, giveGear, equip, unequip, wornIn, carried, weapon, mainUid, wearing, hasRing, trinketWorn, grips, giveFind, owns, gemsOn, tierOf, weaponLabel } from '../src/systems/gear.js';
 import { defense } from '../src/systems/clothing.js';
 import { addItem } from '../src/systems/quality.js';
 import { apply } from '../src/systems/status/index.js';
@@ -64,7 +64,8 @@ test('rings and trinkets reaching the bag become gear; a found weapon only once;
   assert.ok(giveFind('cutlass')); assert.ok(!giveFind('cutlass'), 'a weapon once'); assert.ok(owns('cutlass'));
   freshFarm();
   for (let i = 0; carried().length < GEAR_BAG; i++) giveGear('stonering');
-  assert.equal(giveGear('stonering'), null, 'full');
+  assert.equal(giveGear('stonering'), LOST, 'full: v401, to the lost and found, never lost');
+  assert.equal(G.S.gear.lost.length, 1);
   assert.ok(!unequip('mainHand'));
 });
 

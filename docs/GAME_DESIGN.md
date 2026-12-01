@@ -1127,6 +1127,19 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 
 Ten slots: main hand, off hand, helmet, chest armor, gloves, boots, amulet, ring, ring, trinket. Every piece is an item of its own (G.S.gear), made from a base type (data/gear.js), worn from the bag's Gear tab; a gear bag holds 36 (worn pieces do not count). Worn gear's stats go through the status system's calculator. The main hand always holds a weapon; hammers (the clubs) and the greatsword are two-handed. The wardrobe keeps deciding looks; boots with defense are also gear (their stats). v399 (128c): the equipment screen in the bag's Gear tab: the farmer between the slots (armor left; amulet, rings, trinket right; hands beneath), a card for the piece picked (rarity colour, stats, specials, the change against what is worn), damage, critical hits, armor, speed and attack speed, and the gear bag as a grid. Rarity and affixes (128b), helmets, chest armor, gloves, amulets and off hands (128d) and reforging (128e) follow.
 
+#### Rarity, affixes and drops (v401, roadmap 128b)
+
+Item level: the strength of the depth where a piece dropped (Hollow floor n: n; the Cavern 100 + 2n; the Peak 100 + 3n; the Vent 130 + 3n; outside the mines 10). What drops: weapons whose damage x 4 is at most level + 12, rings whose Stardew price is at most 300 + 7 x level, boots whose defense x 20 is at most level + 20, trinkets from level 60 (never the old blade, the Gravewarden blade, the umbrite band or the ice cleats); kinds weigh weapon 35, ring 35, boots 20, trinket 10.
+
+| Rarity | Affixes | Weight at level 1 | At level 150 | Salvage |
+|---|---|---|---|---|
+| Common | 0 | 64 | 64 | 1 cinder |
+| Uncommon | 1 | 24 | 33 | 2 |
+| Rare | 2 | 9 | 18 | 4 |
+| Epic | 3 | 1 | 4.75 | 8 |
+
+An elite draws twice and keeps the better; a boss never drops less than rare. Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
+
 ### Creatures' debuffs (v397, roadmap 127)
 
 A creature's blow that lands may give you its debuff (data/debuffs.js): ordinary creatures on the share shown, bosses on every blow. Each lasts seconds, shows on the HUD, and is never saved. Nuno's table, fitted to the game: mana is energy; stamina regeneration (none in the game) is a gentle energy drain, about 1 every 4 s; dodge parts are dropped; accuracy is a miss chance.

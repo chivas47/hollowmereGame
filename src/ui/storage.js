@@ -1,5 +1,7 @@
 // v71: management tools. Chest, sign and farm computer dialogs, the lost and found (from the town hall),
 // and two journal tabs: calendar and the animals (systems/storage.js). v114: quests and the map moved to ui/journal.js.
+import { carried, lostGear, claimLostGear } from '../systems/gear.js';
+import { GEAR_BAG, GEAR_BASES, RARITY_NAMES } from '../data/gear.js';
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
@@ -73,7 +75,12 @@ function computer() {
 
 function lostFound() {
   const list = Object.entries(G.S.lostFound);
+  // v401 (roadmap 128b): gear that found your gear bag full waits here, each piece with its rarity and affixes
+  const full = carried().length >= GEAR_BAG;
+  const gear = lostGear().map((p, i) => row(esc(GEAR_BASES[p.base].name), `${RARITY_NAMES[p.rarity]}${p.affixes.length ? `, ${p.affixes.length} affix${p.affixes.length > 1 ? 'es' : ''}` : ''}${p.level > 1 ? `, item level ${p.level}` : ''}`,
+    `<button data-lostgear="${i}" ${full ? `disabled title="Your gear bag is full (${GEAR_BAG})"` : ''}>Take</button>`)).join('');
   openModal(`<h2>Lost and found</h2><p class="role">A crate behind the clerk's desk. "Things turn up. We keep them for whoever comes asking."</p>
+    ${gear ? `<h3>Gear <span class="role">${full ? 'make room in your gear bag to take it' : `${carried().length} of ${GEAR_BAG} in your gear bag`}</span></h3>${gear}<h3>Items</h3>` : ''}
     ${list.map(([k, q]) => row(`${ITEMS[k].name} × ${sum(q)}`, qualText(q) || 'Plain', `<button data-lost="${k}">Take</button>`)).join('') || '<p>The crate is empty. Anything left in a chest when you take it up ends up here.</p>'}`,
   [['Leave', closeModal, true]]);
 }
@@ -85,7 +92,8 @@ on('ui:lostfound', lostFound);
 $('#mbody').addEventListener('click', (e) => {
   const put = e.target.closest('[data-cput]'); if (put && at) { store(at.x, at.y, put.dataset.cput); chest(); return; }
   const tk = e.target.closest('[data-ctake]'); if (tk && at) { take(at.x, at.y, tk.dataset.ctake); chest(); return; }
-  const l = e.target.closest('[data-lost]'); if (l) { claimLost(l.dataset.lost); lostFound(); }
+  const l = e.target.closest('[data-lost]'); if (l) { claimLost(l.dataset.lost); lostFound(); return; }
+  const lg = e.target.closest('[data-lostgear]'); if (lg && !lg.disabled) { claimLostGear(+lg.dataset.lostgear); lostFound(); }   // v401
 });
 
 // ---- Journal tabs ----
