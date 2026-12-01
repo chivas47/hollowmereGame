@@ -37,6 +37,7 @@
 // spring village track, which beats the plain village track), so a missing variant falls back to the plainer one.
 import { MOODS } from './music.js';
 import { CAVERN_BANDS } from './sunken.js';
+import { VENT_BANDS, PEAK_BANDS } from './climbs.js';
 import { VENT } from './forge.js';
 import { PEAK } from './nuts.js';
 
@@ -51,8 +52,10 @@ export const HOLLOW_DEPTHS = { rootways: [1, 20], flooded: [21, 40], frost: [41,
 export const CAVERN_DEPTHS = Object.fromEntries(CAVERN_BANDS.map((b) => [b.id, Number.isFinite(b.to) ? [b.from, b.to] : [b.from]]));
 // The Ember Vent and the Smoke Peak are short climbs (ten floors) with a quiet room at the top, no rocks and no
 // monsters: the forge, the summit cache. The climb is one band, the top room the other.
-export const VENT_DEPTHS = { climb: [1, VENT.floors - 1], forge: [VENT.floors] };
-export const PEAK_DEPTHS = { climb: [1, PEAK.floors - 1], summit: [PEAK.floors] };
+// v393 (roadmap 123d): the climbs' music follows their bands (data/climbs.js), one track each, then the top room.
+const climb = (bands, top, room) => ({ ...Object.fromEntries(bands.map((b) => [b.id, [b.from, Math.min(b.to, top - 1)]])), [room]: [top] });
+export const VENT_DEPTHS = climb(VENT_BANDS, VENT.floors, 'forge');
+export const PEAK_DEPTHS = climb(PEAK_BANDS, PEAK.floors, 'summit');
 
 export const TRACKS = [
   // The farm: the four original season themes, a second spring tune, a night and a rain variant.
@@ -99,7 +102,8 @@ export const TRACKS = [
   { id: 'cavern_deep_01', name: 'Umbrite Veins', brief: 'The Umbrite Veins, Sunken Cavern floors 21 to 30, where umbrite is richest and stone falls from the roof. Driving and dangerous: pounding low percussion, distorted drones, a strained high lead.', file: 'music/underground/cavern_deep_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.veins, gen: g(45, BLU, 90, 'square', 367) },
   { id: 'cavern_necropolis_01', name: 'Black Water', brief: 'The Drowned Necropolis, Sunken Cavern floors 31 to 40: tomb islands in black water that keeps rising. Cold and heavy: slow tolling low notes, a seeping drone, water-like plucks, a sense of something drowned watching.', file: 'music/underground/cavern_necropolis_01.ogg', gain: 0.11, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.necropolis, gen: g(44, PHR, 64, 'sine', 389) },   // v389
   { id: 'cavern_abyss_01', name: 'The Abyss', brief: 'The Abyss, Sunken Cavern floor 41 and down: every place of the Cavern at once, worse, and no bottom. The hardest music in the game: the Cavern\'s phrygian colours broken up and colliding, a relentless low pulse, no resolution.', file: 'music/underground/cavern_abyss_01.ogg', gain: 0.121, category: 'location', region: 'mines', place: 'cavern', floors: CAVERN_DEPTHS.abyss, gen: g(42, BLU, 96, 'square', 397) },   // v389
-  { id: 'vent_climb_01', name: 'The Ember Vent', brief: 'The Ember Vent, floors 1 to 9: lava, cinder and fire. Hot and relentless: low brass or synth bass, anvil-like metallic hits, a fast pulse.', file: 'music/underground/vent_climb_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.climb, gen: g(51, BLU, 92, 'square', 347) },
+  { id: 'vent_climb_01', name: 'The Ember Vent', brief: 'The Slag Galleries, Ember Vent floors 1 to 4: lava lakes, slag shores, the hiss of a can on lava. Hot and relentless: low brass or synth bass, anvil-like metallic hits, a fast pulse.', file: 'music/underground/vent_climb_01.ogg', gain: 0.12, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.slag, gen: g(51, BLU, 92, 'square', 347) },
+  { id: 'vent_bellows_01', name: 'The Bellows', brief: 'The Bellows, Ember Vent floors 5 to 9: brass-red halls where fire vents breathe on a beat. Mechanical and tense: a pounding ostinato locked to a steady beat, metallic hits on the off-beats like vents firing, a hard edge.', file: 'music/underground/vent_bellows_01.ogg', gain: 0.121, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.bellows, gen: g(48, PHR, 104, 'square', 353) },   // v393
   { id: 'vent_forge_01', name: 'The Forge', brief: 'The Ember Vent\'s forge room on floor 10: no monsters, a safe hearth after the climb. Warm and steady: low strings, a slow anvil rhythm, a calm melody. Relief.', file: 'music/underground/vent_forge_01.ogg', gain: 0.125, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.forge, gen: g(55, DOR, 72, 'triangle', 373) },
   // v343: the Duskmarch, the wild country west of the village: each map its own, Mournfield darker after dark.
   { id: 'gloamwood_01', name: 'Gloamwood', brief: 'Gloamwood, the old woods west of the village: winding paths, easy to get lost, watched from the trees. Low flute, plucked strings, wooden percussion; dorian, a little uneasy but not scary.', file: 'music/duskmarch/gloamwood_01.ogg', gain: 0.116, category: 'location', region: 'duskmarch', place: 'gloamwood', gen: g(57, DOR, 86, 'triangle', 521) },
@@ -111,7 +115,8 @@ export const TRACKS = [
   // v343: across the sea (Rook's boat): the island, the dig site and the Smoke Peak.
   { id: 'island_01', name: 'Warm Water', brief: 'The island across the sea (Rook\'s boat): sunny, far from home, a holiday. Marimba, steel drum, nylon guitar, light shakers; lydian brightness.', file: 'music/island/island_01.ogg', gain: 0.122, category: 'location', region: 'island', gen: g(65, LYD, 104, 'triangle', 557) },
   { id: 'digsite_01', name: 'Bones in the Sand', brief: 'The island\'s dig site: bones and old secrets in the sand. Curious and adventurous: plucked strings, hand drums, a playful woodwind; a touch of mystery.', file: 'music/island/digsite_01.ogg', gain: 0.121, category: 'location', region: 'island', place: 'digsite', gen: g(62, DOR, 94, 'triangle', 563) },
-  { id: 'peak_climb_01', name: 'The Smoke Peak', brief: 'The Smoke Peak, floors 1 to 9: the island\'s volcano dungeon. Tropical heat turned dangerous: tribal-style drums, low brass or synth, smoky drones.', file: 'music/island/peak_climb_01.ogg', gain: 0.117, category: 'location', region: 'island', place: 'peak', floors: PEAK_DEPTHS.climb, gen: g(52, BLU, 100, 'square', 569) },
+  { id: 'peak_climb_01', name: 'The Smoke Peak', brief: 'The Ash Slopes, Smoke Peak floors 1 to 4: terraces in the open air, gusts and the drop below each ledge. Tropical heat turned dangerous: tribal-style drums, low brass or synth, smoky drones.', file: 'music/island/peak_climb_01.ogg', gain: 0.117, category: 'location', region: 'island', place: 'peak', floors: PEAK_DEPTHS.ash, gen: g(52, BLU, 100, 'square', 569) },
+  { id: 'peak_crown_01', name: 'The Smoke Crown', brief: 'The Smoke Crown, Smoke Peak floors 5 to 9: broken black rock round smoking vents, banks of smoke you cannot see through. Muffled and uneasy: hazy pads, a slow heartbeat drum, a lead that drifts in and out of the haze.', file: 'music/underground/peak_crown_01.ogg', gain: 0.121, category: 'location', region: 'island', place: 'peak', floors: PEAK_DEPTHS.crown, gen: g(47, PHR, 70, 'sine', 587) },   // v393
   { id: 'peak_summit_01', name: 'Above the Smoke', brief: 'The Smoke Peak\'s summit on floor 10: the climb is over, the cache is found, the view opens. Open, triumphant but calm: strings and marimba, a soaring melody.', file: 'music/island/peak_summit_01.ogg', gain: 0.125, category: 'location', region: 'island', place: 'peak', floors: PEAK_DEPTHS.summit, gen: g(64, LYD, 80, 'sine', 577) },
   // The Dunes, and its two rooms: the casino and the Oasis shop (each its own).
   { id: 'desert_01', name: 'Heat Shimmer', brief: 'The Dunes: heat haze, wind, endless sand. Hand drums, drones, a reed instrument (duduk-like) or bowed lead; slow, hypnotic.', file: 'music/desert/desert_01.ogg', gain: 0.115, category: 'location', region: 'desert', gen: g(62, PHR, 96, 'triangle', 509) },

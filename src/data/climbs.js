@@ -17,6 +17,8 @@ export const QUENCH = { water: 1, energy: 2 };
 export const VENT_GRATE = 'Ɋ';
 // v392 (roadmap 123c): the edge of an Ash Slopes terrace: open (nothing stops you), and a drop back a floor.
 export const LEDGE = 'ɋ';
+// v393 (roadmap 123d): a fumarole in the Smoke Crown: a vent in the rock breathing smoke (solid).
+export const FUMAROLE = 'Ɍ';
 
 export const VENT_BANDS = [
   { id: 'slag', name: 'The Slag Galleries', from: 1, to: 4, look: 'slag', shape: 'slag', size: { w: 30, h: 20 }, rocks: 0.28,
@@ -66,7 +68,14 @@ export const PEAK_BANDS = [
     arrive: 'Terraces of ash in the open air, and the drop below each one. The wind gusts here: watch the ash, and lean into it.' },
   // v392: floor 5, the Lookout (the Smoke Crown's first floor): a camp open to the sky, the island far below; safe, its
   // fire gives back half your health once a day (as the other climbs' camps). The Smoke Crown's own floors: roadmap 123d.
-  { id: 'crown', name: 'The Smoke Crown', from: 5, to: 9, look: null, shape: 'room', kinds: ['cragspitter', 'cragshell', 'serpent'],
+  // v393 (roadmap 123d): the Smoke Crown: broken ground round fumaroles (the Drifts' open-field shape 'dunes', its ridges
+  // for fissures, no sand). smoke: `fumaroles` vents (FUMAROLE, solid) breathe banks of smoke (`banks` at once, each
+  // `radius` tiles) that drift with the floor's wind at `drift` px a second; inside one you see only `vision` px around
+  // you, but the ladders' signs glow through (systems/smoke.js).
+  { id: 'crown', name: 'The Smoke Crown', from: 5, to: 9, look: 'crown', shape: 'dunes', size: { w: 30, h: 20 }, rocks: 0.45,
+    sand: { patches: [0, 0], size: [0, 0], most: 0 }, ridges: { count: [4, 6], length: [5, 12] }, kinds: ['cragspitter', 'cragshell', 'serpent'],
+    smoke: { fumaroles: [3, 5], banks: [3, 5], radius: [2.5, 4], drift: 9, vision: 34 },
+    arrive: 'Broken black rock round smoking vents near the summit. Banks of smoke roll across: inside one you can barely see.',
     landmarkAt: 1, landmark: { name: 'The Lookout', heal: 0.5, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',

@@ -405,7 +405,8 @@ export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }, tile = ICE.t
   return g;
 }
 
-// v382 (roadmap 122a): the Sunken Cavern's Drifts: one open sand field broken by ridges of rock (random walks that
+// v382 (roadmap 122a): the Sunken Cavern's Drifts (v393: and, with no sand, the Smoke Peak's Smoke Crown, its ridges the
+// fissures round the fumaroles): one open sand field broken by ridges of rock (random walks that
 // lean straight on), with patches of sinking sand grown over the open floor (data/sunken.js). A ridge that seals
 // ground off is broken through toward the landing, so nothing is ever cut off. Rocks stand on floor and sand alike; a
 // rock on sand leaves sand when it breaks (under).

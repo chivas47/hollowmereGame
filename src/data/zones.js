@@ -27,6 +27,7 @@ import { CAVERN, HOLLOW_GOLD } from './cavern.js';
 import { VENT } from './forge.js';
 import { PEAK } from './nuts.js';
 import { CHEST_CHANCE } from './guild.js';
+import { FLOOR_FINDS } from './weapons.js';
 import { BANDS, bandOf, specialOf, deepFloor } from './hollow.js';
 import { CAVERN_BANDS } from './sunken.js';
 import { VENT_BANDS, PEAK_BANDS } from './climbs.js';
@@ -47,6 +48,7 @@ export const ZONES = {
     deepest: (S, n) => { S.mineDeepest = Math.max(S.mineDeepest, n); },
     bands: { list: BANDS, of: bandOf, special: specialOf, deep: deepFloor }, types: true, lift: true, modifiers: true, record: (S) => S.hollow, beaten: (S) => S.hollow?.beaten || [],
     busy: true, chest: CHEST_CHANCE,
+    finds: FLOOR_FINDS,   // v394: a zone's own finds by floor, opt-in (G.S.finds holds the Hollow's floors; was every zone without finds: false, so the Vent's camp held the Hollow's floor 5 knife and taking it spent the Hollow's)
   },
   cavern: {
     name: CAVERN.name, eff: CAVERN.eff, salt: 31337, walls: 0.08, lava: 0, rocks: 0.4, theme: 'sand',
@@ -56,7 +58,7 @@ export const ZONES = {
     // v382 (roadmap 122a): bands of 10 (data/sunken.js) and floor types; no lift, no modifiers yet (their numbers are the Hollow's)
     bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten), deep: (n, roll) => deepIn(CAVERN_BANDS, n, roll) }, types: true,
     record: (S) => S.sunken, beaten: (S) => S.sunken?.beaten || [], starts: true,
-    busy: false, chest: CAVERN.chest, finds: false,
+    busy: false, chest: CAVERN.chest,
   },
   vent: {
     name: VENT.name, eff: VENT.eff, salt: 77777, walls: 0.08, lava: VENT.lava, rocks: 0.3, theme: 'ember',
@@ -72,7 +74,7 @@ export const ZONES = {
     rock: (roll) => pick(roll, [['#', PEAK.cinder], ['*', PEAK.umbrite], ['%', PEAK.gold]]),
     doors: {}, top: { from: PEAK.floors, room: 'summit' },
     deepest: (S, n) => { S.nuts.peakDeepest = Math.max(S.nuts.peakDeepest, n); },
-    bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest, finds: false,   // v390
+    bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest,   // v390
     record: (S) => S.climbs.peak,   // v391: its camp's day (roadmap 123c)
   },
 };

@@ -6,7 +6,7 @@ import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
 import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
-import { COOLED, VENT_GRATE, LEDGE } from '../data/climbs.js';
+import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
@@ -853,6 +853,7 @@ const CAVE_COLS = {
   ember: { floor: ['#3a2422', '#4a2c26', '#2e1c1a'], wall: ['#1a0f0e', '#2a1612', '#3a1a14'] },
   sewer: { floor: ['#3a4038', '#454c42', '#30362e'], wall: ['#1c221e', '#262e28', '#2e3830'] },   // v45
   peak:  { floor: ['#4a3a34', '#56443c', '#3e302a'], wall: ['#221816', '#30201c', '#3c2620'] },   // v67: the Smoke Peak
+  crown: { floor: ['#2a2624', '#34302c', '#221e1c'], wall: ['#100c0a', '#1a1614', '#26201c'] },   // v393: the Smoke Crown: dark basalt
   ash:   { floor: ['#5e5a54', '#6e6a62', '#524e48'], wall: ['#24221e', '#33302b', '#423e38'] },   // v392: the Ash Slopes: grey ash on rock
   bellows: { floor: ['#3e2622', '#4a2e28', '#34201c'], wall: ['#1a0e0c', '#2a1612', '#3a1e18'] },   // v391: the Bellows: brass-red stone
   slag:  { floor: ['#2e2622', '#3a302a', '#26201c'], wall: ['#140e0c', '#201612', '#2c1c16'] },   // v390: the Slag Galleries (data/climbs.js): black slag
@@ -962,6 +963,14 @@ function ledgeEdge(g, x, y) {
   r(g, X, Y, T, 5, '#8a8680'); r(g, X, Y, T, 1, '#b8b4ac'); r(g, X, Y + 5, T, 2, '#4a4640');
   r(g, X, Y + 7, T, 9, '#1c1a18'); r(g, X + ((x * 5) % 11), Y + 9, 3, 1, '#2e2b28');
   r(g, X + ((x * 3 + 2) % 12), Y + 3, 2, 1, '#6e6a64');
+}
+// v393 (roadmap 123d): a fumarole in the Smoke Crown: a ring of black rock round a hot, smoking mouth.
+function fumarole(g, x, y) {
+  const X = x * T, Y = y * T;
+  r(g, X + 1, Y + 13, 14, 2, 'rgba(0,0,0,.35)');
+  r(g, X + 2, Y + 5, 12, 9, '#2a2624'); r(g, X + 3, Y + 4, 10, 2, '#3a3532'); r(g, X + 4, Y + 7, 8, 5, '#120e0c');
+  r(g, X + 6, Y + 8, 4, 3, '#a8401a'); r(g, X + 7, Y + 9, 2, 1, '#e9862a');
+  r(g, X + 5, Y + 1, 2, 2, 'rgba(160,156,150,.6)'); r(g, X + 9, Y, 2, 2, 'rgba(160,156,150,.45)');
 }
 function bridge(across) {
   return (g, x, y, p) => {
@@ -1475,6 +1484,7 @@ export const PROP_ART = {
   [COOLED]: cooledSlag,   // v390
   [VENT_GRATE]: ventGrate,   // v391
   [LEDGE]: ledgeEdge,   // v392
+  [FUMAROLE]: fumarole,   // v393
   [TOMB.seal]: tombSeal, [TOMB.open]: tombOpen, [TOMB.lever]: tombLever, [TOMB.pulled]: (g, x, y, p) => tombLever(g, x, y, p, true),   // v386
   r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
@@ -1494,7 +1504,7 @@ export const PROP_ART = {
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [COOLED]: 'floor', [VENT_GRATE]: 'floor', [LEDGE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
+  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [COOLED]: 'floor', [VENT_GRATE]: 'floor', [LEDGE]: 'floor', [FUMAROLE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
   '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
   '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
   'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',
