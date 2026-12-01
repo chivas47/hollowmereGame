@@ -15,8 +15,8 @@ import { skillProgress } from '../systems/skills.js';
 import { PROFESSIONS } from '../data/professions.js';
 import { pending } from '../systems/professions.js';
 import { edible, eat, energyOf } from '../systems/cooking.js';
-import { weapon, equip, unequip } from '../systems/gear.js';
-import { equipmentHTML, pickGear, pickSlotOf } from './equipment.js';
+import { weapon } from '../systems/gear.js';
+import { equipmentHTML, mountEquipment } from './equipment.js';
 import { BOOKS } from '../data/books.js';
 import { BAIT, TACKLE, BOBBERS, BOBBER_EVERY } from '../data/angling.js';
 import { baitOk, tackleOk, bobberStyles, fixTackle } from '../systems/fishing.js';
@@ -203,13 +203,16 @@ function placeSide() {
 function bag() {
   const pr = G.S.profile;
   const who = pr ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>` : '';
-  const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? 'class="primary" aria-pressed="true"' : 'aria-pressed="false"'}>${n}</button>`).join('');
-  const sc = $('#modal .card').scrollTop, same = bagOpen(), keys = same && focusKey();
-  openModal(`<h2>Bag</h2>${who}<div class="btns bagtabs">${tabs}</div>${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { wide: 'xl' });
+  const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${n}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
+  const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
+  openModal(`<h2>Bag</h2>${who}<div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { wide: 'xl' });
   if (same) { $('#modal .card').scrollTop = sc; refocus(keys); }   // re-drawing after a click keeps your place
   placeSide();
   onDrop(bagDrop);
+  mountEquipment($('#mbody .armory'));   // v400: the Gear tab's screen updates itself in place from here (ui/equipment.js)
+  drawnTab = V.tab;
 }
+let drawnTab = null;   // v400: the tab last drawn (a change of tab drops the old focus)
 function bagDrop(id, from, to) {
   if (/^hot\d$/.test(to)) { if (ITEMS[id]) assignItem(+to.slice(3), id); bag(); return; }   // v300: onto an item slot
   if (to === 'pins' && !pinned(id)) togglePin(id);
@@ -259,9 +262,6 @@ addEventListener('keydown', (e) => {
 // v34: a profession choice that waits opens from the bag.
 document.querySelector('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-profs]')) { closeModal(); emit('ui:profession'); }
-  const gp = e.target.closest('[data-gpick]'); if (gp) { pickGear(gp.dataset.gpick); bag(); return; }   // v399: the equipment screen's card
-  const eq = e.target.closest('[data-equip]'); if (eq) { const to = equip(eq.dataset.equip); if (to) { pickSlotOf(to); emit('ui:inventory'); } return; }   // v398
-  const uq = e.target.closest('[data-unequip]'); if (uq) { const slot = uq.dataset.unequip; if (unequip(slot)) { pickSlotOf(slot); emit('ui:inventory'); } return; }
   const bt = e.target.closest('[data-bait]'); if (bt && !bt.disabled) { G.S.bait = bt.dataset.bait; emit('ui:inventory'); return; }   // v41
   const tk = e.target.closest('[data-tackle]'); if (tk && !tk.disabled) { fixTackle(tk.dataset.tackle); emit('ui:inventory'); return; }
   const bb = e.target.closest('[data-bobber]'); if (bb) { G.S.bobber = +bb.dataset.bobber; emit('ui:inventory'); return; }
