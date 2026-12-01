@@ -291,10 +291,19 @@ export const MONSTERS = {
 // ---- reading the table ----
 
 // One stat of a kind on a floor (the formats at the top).
+// v404: creature health on Stardew's scale. The table above was written at about an eighth of it (a floor-1 slime had
+// 3 health and the old blade hits for 3: one blow), while weapons, creatures' own blows and the farmer's 100 health are
+// Stardew's. A kind's own health (its base, or a fixed number) is multiplied by HP_SCALE; its growth with depth only by
+// HP_GROWTH, since Stardew's creatures differ by kind and barely grow with depth. Anchors: a floor-1 slime 21
+// (Stardew's green slime 24) and a bat 28 (24), so the starter blade needs about seven hits, as the rusty sword does; at
+// floor 100 a bat 78 (lava bat 80) and a bone walker 150 (skeleton 140). Anything that hurts creatures by a fixed
+// amount (bombs, the blast ring, a deflected shot) is sized against this too; the toad charm's limit is data/forge.js.
+export const HP_SCALE = 7, HP_GROWTH = 2;
 export function statAt(kind, stat, floor) {
   const d = MONSTERS[kind], s = d[stat];
-  const v = typeof s === 'number' ? s : s[0] + Math.min(s[2] ?? Infinity, Math.floor(floor / s[1]));
-  return stat === 'hp' && d.tough ? v * d.tough : v;
+  const base = typeof s === 'number' ? s : s[0], grown = typeof s === 'number' ? 0 : Math.min(s[2] ?? Infinity, Math.floor(floor / s[1]));
+  if (stat !== 'hp') return base + grown;
+  return (base * HP_SCALE + grown * HP_GROWTH) * (d.tough || 1);
 }
 export const statsAt = (kind, floor) => ({ hp: statAt(kind, 'hp', floor), dmg: statAt(kind, 'dmg', floor), speed: statAt(kind, 'speed', floor) });
 

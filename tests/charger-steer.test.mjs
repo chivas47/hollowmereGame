@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { runUpdaters } from '../src/core/registry.js';
 import { HOTBAR } from '../src/data/hotbar.js';
-import { MONSTERS, CHARGE, BURROW, statAt } from '../src/data/monsters.js';
+import { MONSTERS, CHARGE, BURROW, statAt, HP_SCALE, HP_GROWTH } from '../src/data/monsters.js';
 import { slimes, spawnSlimes, hitMonster, untouchable } from '../src/systems/monsters.js';
 import { resetSpecials } from '../src/systems/specials.js';
 import { placePlayer } from '../src/systems/world.js';
@@ -40,9 +40,9 @@ test('a rush bends toward you, but no faster than the turn rate', () => {
 
 test('chargers have twice the health they had', () => {
   assert.equal(CHARGE.tough, 2);
-  const before = { beetle: (f) => 4 + Math.floor(f / 4), boar: (f) => 8 + Math.floor(f / 3), magmaram: (f) => 70 + Math.floor(f / 2) };
+  const before = { beetle: (f) => 4 * HP_SCALE + Math.floor(f / 4) * HP_GROWTH, boar: (f) => 8 * HP_SCALE + Math.floor(f / 3) * HP_GROWTH, magmaram: (f) => 70 * HP_SCALE + Math.floor(f / 2) * HP_GROWTH };   // v404: on Stardew's scale
   for (const [k, hp] of Object.entries(before)) for (const f of [6, 40, 120]) assert.equal(statAt(k, 'hp', f), 2 * hp(f), `${k} on floor ${f}`);
-  for (const k of CHARGERS) assert.ok(statAt(k, 'hp', 50) >= 2 * 4, k);
+  for (const k of CHARGERS) assert.ok(statAt(k, 'hp', 50) >= 2 * 4 * HP_SCALE, k);
 });
 
 test('the burrow beetle starts under the floor, slides after you untouchable, rises and charges at once', () => {

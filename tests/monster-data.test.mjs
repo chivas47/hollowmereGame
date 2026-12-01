@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MONSTERS, ZONES, statAt, statsAt, livesIn, kindsFor, kindsIn, UNDEAD, CHARGE } from '../src/data/monsters.js';
+import { MONSTERS, ZONES, statAt, statsAt, livesIn, kindsFor, kindsIn, UNDEAD, CHARGE, HP_SCALE, HP_GROWTH } from '../src/data/monsters.js';
 import { HOW } from '../src/data/bestiary.js';
 import { LOOT } from '../src/data/loot.js';
 import { fixture } from '../tools/monster_stats.mjs';
@@ -44,13 +44,13 @@ test('every kind is well formed', () => {
 });
 
 test('statAt reads every stat format', () => {
-  assert.equal(statAt('rattler', 'hp', 99), 18, 'a plain number is the same on every floor');
-  assert.equal(statAt('skeleton', 'hp', 30), 12 + 10, '[base, every]');
+  assert.equal(statAt('rattler', 'hp', 99), 18 * HP_SCALE, 'a plain number is the same on every floor');
+  assert.equal(statAt('skeleton', 'hp', 30), 12 * HP_SCALE + 10 * HP_GROWTH, '[base, every]: the base on Stardew\'s scale, the growth less (v404)');
   assert.equal(statAt('slime', 'speed', 5), 18 + 10, 'every 0.5 is +2 a floor');
   assert.equal(statAt('slime', 'speed', 50), 18 + 20, 'the cap stops the growth');
-  assert.equal(statAt('boar', 'hp', 30), CHARGE.tough * (8 + 10), "a charger's health is times its tough");
-  assert.equal(statAt('bristle', 'hp', 1), CHARGE.tough * 7);
-  assert.deepEqual(statsAt('mite', 10), { hp: 4, dmg: 4, speed: 14 });   // v365: damage [4, 12, 6]
+  assert.equal(statAt('boar', 'hp', 30), CHARGE.tough * (8 * HP_SCALE + 10 * HP_GROWTH), "a charger's health is times its tough");
+  assert.equal(statAt('bristle', 'hp', 1), CHARGE.tough * 7 * HP_SCALE);
+  assert.deepEqual(statsAt('mite', 10), { hp: 2 * HP_SCALE + 2 * HP_GROWTH, dmg: 4, speed: 14 });   // v365: damage [4, 12, 6]; v404: health on Stardew's scale
 });
 
 test('spawn lists come from zones and floors', () => {
@@ -147,4 +147,14 @@ test('damage stays on the Stardew scale at every depth', () => {
   for (const k of kindsFor('hollow', 50)) assert.ok(statAt(k, 'dmg', 50) <= 25, `${k} hits for ${statAt(k, 'dmg', 50)} on floor 50`);
   for (const k of KINDS) for (const f of [120, 190, 400]) assert.ok(statAt(k, 'dmg', f) <= 32, `${k} hits for ${statAt(k, 'dmg', f)} at strength ${f}`);
   assert.equal(statAt('slime', 'dmg', 1), 5);   // Stardew's green slime
+});
+
+// v404: creature health on Stardew's scale, so a starter blade no longer kills in one blow.
+test('the old blade needs about seven blows for a floor-1 slime; bats and bone walkers sit near Stardew\'s at both ends', async () => {
+  const { WEAPONS } = await import('../src/data/weapons.js');
+  const hits = Math.ceil(statAt('slime', 'hp', 1) / WEAPONS.oldblade.damage);
+  assert.ok(hits >= 6 && hits <= 8, `${hits} blows (Stardew's rusty sword on a green slime: about 7)`);
+  assert.ok(Math.abs(statAt('bat', 'hp', 1) - 24) <= 6, 'a cave bat near Stardew\'s bat (24)');
+  assert.ok(Math.abs(statAt('bat', 'hp', 100) - 80) <= 10, 'at floor 100 near the lava bat (80)');
+  assert.ok(Math.abs(statAt('skeleton', 'hp', 100) - 140) <= 15, 'a bone walker at floor 100 near Stardew\'s skeleton (140)');
 });

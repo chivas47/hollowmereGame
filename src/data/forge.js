@@ -49,6 +49,6 @@ export const TRINKETS = {
   lanternmoth: { name: 'Lantern moth', sell: 1000, desc: 'A moth that heals you 1 health every 3 seconds underground.' },
   magpie:      { name: 'Magpie charm', sell: 1000, desc: 'Each defeat gives 2 to 12 gold.' },
   frostrod:    { name: 'Frost rod',    sell: 1000, desc: 'Every 6 seconds it freezes the nearest monster for 2 seconds.' },
-  toad:        { name: 'Toad charm',   sell: 1000, desc: 'Every 10 seconds a toad eats a nearby monster with 25 health or less.' },
+  toad:        { name: 'Toad charm',   sell: 1000, eats: 175, desc: 'Every 10 seconds a toad eats a nearby monster with 175 health or less.' },   // v404: creatures' health on Stardew's scale (was 25)
 };
 export const TRINKET_ITEMS = Object.fromEntries(Object.entries(TRINKETS).map(([k, t]) => [k, { name: t.name, sell: t.sell, material: true, trinket: true }]));
