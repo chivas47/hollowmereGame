@@ -18,6 +18,7 @@ import { SURFACES } from '../src/data/surfaces.js';
 import '../src/systems/player.js';
 import { placePlayer, playerTile } from '../src/systems/world.js';
 import '../src/systems/treasure.js';
+import { equip, giveGear } from '../src/systems/gear.js';
 import { freshFarm } from './setup.mjs';
 
 const F = BANDS.find((b) => b.id === 'frost');
@@ -89,7 +90,7 @@ test('a slide stops at the next floor; on dry ground and in cleats you walk as e
   enterMine(51);
   assert.equal(velocity(G.S).x, 0, 'a new floor: no leftover glide');
   onLake();
-  G.S.wardrobe.icecleats = true; G.S.outfit.shoes = 'icecleats';
+  G.S.wardrobe.icecleats = true; G.S.outfit.shoes = 'icecleats'; equip(giveGear('icecleats'), 'boots');   // v398: grip comes from the boots worn as gear
   placePlayer('mine', 6, 7, 'right');
   const x0 = G.S.x;
   run(0.3, { right: true }); const walkedTo = G.S.x;

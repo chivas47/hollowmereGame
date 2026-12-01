@@ -16,6 +16,7 @@ import { speedMult } from '../src/systems/buffs.js';
 import { special, resetSpecials } from '../src/systems/specials.js';
 import { slimes, spawnSlimes, hitMonster } from '../src/systems/monsters.js';
 import { placePlayer } from '../src/systems/world.js';
+import { owns } from '../src/systems/gear.js';
 import { freshFarm } from './setup.mjs';
 
 const CHARGERS = Object.keys(MONSTERS).filter((k) => MONSTERS[k].move === 'charge' && !livesIn(k, 'duskmarch') && !livesIn(k, 'lair'));   // v367: guardians (lair) are not counted   // v303: the dungeons' chargers (the Duskmarch's bristle hog has no Guild goal yet)
@@ -38,7 +39,7 @@ test('a goal counts every kind it lists, and pays once', () => {
   kill('ram');
   assert.ok(goalDone('hollowchargers'));
   assert.ok(claimGoal('hollowchargers'));
-  assert.ok(G.S.bag.savagering > 0);
+  assert.ok(owns('savagering'), 'the ring, in the gear bag (v398)');
   assert.ok(!claimGoal('hollowchargers'), 'only once');
   assert.equal(slain('slime'), 0, 'single-kind goals count as before');
 });

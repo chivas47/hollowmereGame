@@ -5,7 +5,7 @@ import { ITEMS } from '../data/items.js';
 import { WEAPONS } from '../data/weapons.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { FORGE_GEMS, FORGE_MAX, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS } from '../data/forge.js';
-import { gemsOn, gemCount, weaponLabel } from '../systems/gear.js';
+import { gemsOn, gemCount, weaponLabel, weaponPieces, mainUid } from '../systems/gear.js';
 import { forgeGem, enchantWeapon, enchantTool, gemCost, canPay } from '../systems/forge.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
@@ -15,9 +15,9 @@ const costText = (c) => Object.entries(c).map(([k, n]) => `${n} ${ITEMS[k].name}
 
 function forge() {
   const S = G.S;
-  if (!S.weapons.includes(sel)) sel = S.weapon;
+  if (!weaponPieces().includes(sel)) sel = mainUid();
   const gems = gemsOn(sel), n = gemCount(sel);
-  const picker = S.weapons.map((k) => `<button data-fw="${k}" ${k === sel ? 'class="primary"' : ''}>${weaponLabel(k)}</button>`).join('');
+  const picker = weaponPieces().map((k) => `<button data-fw="${k}" ${k === sel ? 'class="primary"' : ''}>${weaponLabel(k)}</button>`).join('');
   const has = Object.entries(gems).map(([k, c]) => `${c} ${FORGE_GEMS[k].name}`).join(', ') || 'no gems';
   const gemRows = Object.entries(FORGE_GEMS).map(([k, g]) => `<div class="shoprow"><div><b>${g.name}</b><span>${g.desc}. You have ${S.bag[k] || 0}.</span></div>
     <div class="btns"><button data-fg="${k}" ${n < FORGE_MAX && canPay(gemCost(sel, k)) ? '' : 'disabled'}>Forge</button></div></div>`).join('');
@@ -34,7 +34,7 @@ function forge() {
   [['Leave', closeModal, true]]);
 }
 
-on('ui:forge', () => { sel = G.S.weapon; forge(); });
+on('ui:forge', () => { sel = mainUid(); forge(); });
 
 $('#mbody').addEventListener('click', (e) => {
   const w = e.target.closest('[data-fw]'); if (w) { sel = w.dataset.fw; forge(); return; }

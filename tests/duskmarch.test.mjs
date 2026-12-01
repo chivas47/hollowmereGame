@@ -15,7 +15,7 @@ import { slimes } from '../src/systems/monsters.js';
 import { weedsOn, cutWeed, regrow } from '../src/systems/duskmarch.js';
 import { enterMine, leaveMine } from '../src/systems/mine.js';
 import { placePlayer } from '../src/systems/world.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, wield } from './setup.mjs';
 
 const WILD = Object.keys(MONSTERS).filter((k) => livesIn(k, 'duskmarch'));
 const enter = (map, x, y, time = 10 * 60) => {
@@ -129,6 +129,6 @@ test('the gravewarden blade hits the dead half again as hard, and nothing else h
   freshFarm({ weapons: ['oldblade', 'gravewarden'], weapon: 'gravewarden' });
   for (const k of ['rattler', 'shambler', 'haunt', 'skeleton']) assert.equal(versus(k), 1.5, k);
   for (const k of ['slime', 'bristle', 'wasp']) assert.equal(versus(k), 1, k);
-  G.S.weapon = 'oldblade';
+  wield('oldblade');
   assert.equal(versus('rattler'), 1);
 });

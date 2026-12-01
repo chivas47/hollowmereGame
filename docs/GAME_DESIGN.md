@@ -1123,6 +1123,10 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 | Every tree fruit | 38 | Every Stardew tree fruit |
 | Fish: up to 40g / 60g / 100g / more | 13 / 25 / 38 / 50 | Sardine to catfish |
 
+### Gear (v398, roadmap 128; docs/sketches/128-gear.md)
+
+Ten slots: main hand, off hand, helmet, chest armor, gloves, boots, amulet, ring, ring, trinket. Every piece is an item of its own (G.S.gear), made from a base type (data/gear.js), worn from the bag's Gear tab; a gear bag holds 36 (worn pieces do not count). Worn gear's stats go through the status system's calculator. The main hand always holds a weapon; hammers (the clubs) and the greatsword are two-handed. The wardrobe keeps deciding looks; boots with defense are also gear (their stats). Rarity and affixes (128b), the equipment screen (128c), helmets, chest armor, gloves, amulets and off hands (128d) and reforging (128e) follow.
+
 ### Creatures' debuffs (v397, roadmap 127)
 
 A creature's blow that lands may give you its debuff (data/debuffs.js): ordinary creatures on the share shown, bosses on every blow. Each lasts seconds, shows on the HUD, and is never saved. Nuno's table, fitted to the game: mana is energy; stamina regeneration (none in the game) is a gentle energy drain, about 1 every 4 s; dodge parts are dropped; accuracy is a miss chance.

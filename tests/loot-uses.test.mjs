@@ -14,7 +14,7 @@ import { CLOTHES } from '../src/data/clothing.js';
 import { craft, learnt } from '../src/systems/crafting.js';
 import { knows } from '../src/systems/cooking.js';
 import { wearing } from '../src/systems/gear.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, wearRings } from './setup.mjs';
 
 test('every recipe and dish needs real items', () => {
   for (const [k, rc] of Object.entries(RECIPES)) for (const it of Object.keys(rc.needs)) assert.ok(ITEMS[it], `${k} needs ${it}`);
@@ -56,7 +56,7 @@ test('the umbrite band is learnt at combat 9 and counts as the ember and glow ri
   assert.equal(craft('umbriteband'), 1);
   assert.equal(G.S.bag.umbriteband, 1);
   assert.ok(ITEMS.umbriteband.ring);
-  G.S.rings = ['umbriteband'];
+  wearRings('umbriteband');
   assert.ok(wearing('umbriteband') && wearing('emberring') && wearing('glowring'));
   assert.ok(!wearing('tidering'));
 });

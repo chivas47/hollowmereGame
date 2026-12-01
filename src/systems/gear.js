@@ -1,72 +1,137 @@
-// Weapons, rings and mine finds (v36). G.S.weapons: owned weapon keys; G.S.weapon: the one hotbar slot 5 swings.
-// Rings are items in the bag (data/weapons.js RINGS); G.S.rings: the two worn. Floors in FLOOR_FINDS give their find
-// in a treasure chest (systems/treasure.js); monsters rarely drop something from DROP_POOL.
+// Weapons, rings, boots, trinkets and mine finds (v36). v398 (roadmap 128a): all of them are gear: item instances in
+// G.S.gear.items { uid: { base, rarity, level, affixes } }, worn by slot in G.S.gear.worn (data/gear.js GEAR_SLOTS).
+// A piece's uid keys everything kept about it (the forge's gems, enchantments, tiers and kills); pieces from before
+// v398 kept their old key as their uid, so those records carry on. Worn gear feeds the status system's calculator
+// (each worn piece's base stats and affixes are modifiers), so defense, speed and the rest add up in one place.
+// Floors in FLOOR_FINDS give their find in a treasure chest (systems/treasure.js); monsters rarely drop from DROP_POOL.
 import { G } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { WEAPONS, WEAPON_KINDS, RINGS } from '../data/weapons.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { CLOTHES } from '../data/clothing.js';
-import { ITEMS } from '../data/items.js';
+import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND, GEAR_BAG, slotsFor, isGear } from '../data/gear.js';
 import { keyName } from '../core/controls.js';
+import { addModifierSource } from './status/index.js';
 
-export const weapon = () => WEAPONS[G.S.weapon] || WEAPONS.oldblade;
+// ---- Pieces and slots ----
+const gear = () => G.S.gear;
+export const pieces = () => gear().items;
+export const piece = (uid) => gear().items[uid] || null;
+export const baseOf = (uid) => GEAR_BASES[piece(uid)?.base] || null;
+export const wornIn = (slot) => gear().worn[slot] || null;
+export const wornBase = (slot) => piece(wornIn(slot))?.base || null;
+export const isWorn = (uid) => GEAR_SLOTS.some((s) => gear().worn[s] === uid);
+export const carried = () => Object.keys(pieces()).filter((u) => !isWorn(u));
+export const owns = (base) => Object.values(pieces()).some((p) => p.base === base);
+export const firstOf = (base, free = false) => Object.keys(pieces()).find((u) => pieces()[u].base === base && (!free || !isWorn(u))) || null;
+
+// A new piece of `base`: its uid is the base's key, or key#2, key#3 for a second one. Null if the gear bag is full.
+export function giveGear(base, { rarity = 'common', level = 1, affixes = [] } = {}) {
+  if (!isGear(base)) return null;
+  if (carried().length >= GEAR_BAG) { notify(`Your gear bag is full (${GEAR_BAG}). Make room to carry the ${GEAR_BASES[base].name.toLowerCase()}.`); return null; }
+  let uid = base;
+  for (let n = 2; pieces()[uid]; n++) uid = `${base}#${n}`;
+  pieces()[uid] = { base, rarity, level, affixes: affixes.map((a) => ({ ...a })) };
+  if (GEAR_BASES[base].look) G.S.wardrobe[GEAR_BASES[base].look] = true;   // boots: their look in the wardrobe too
+  changed();
+  return uid;
+}
+
+// Wears a piece in its slot (a ring: the first free ring slot, else the second). A two-handed main hand takes the off
+// hand back to the bag; an off hand cannot go on while a two-handed weapon is held. Returns the slot, or null.
+export function equip(uid, slot = null) {
+  const p = piece(uid), b = baseOf(uid);
+  if (!p || !b) return null;
+  const fits = slotsFor(b.kind === 'weapon' ? 'weapon' : b.kind);
+  if (slot && !fits.includes(slot)) return null;
+  const was = GEAR_SLOTS.find((s) => gear().worn[s] === uid);
+  if (was && (!slot || slot === was)) return was;
+  const to = slot || fits.find((s) => !gear().worn[s]) || fits[fits.length - 1];
+  if (to === 'offHand' && baseOf(wornIn('mainHand'))?.hands === 2) { notify('Your weapon takes both hands.'); return null; }
+  if (was) gear().worn[was] = null;
+  gear().worn[to] = uid;
+  if (to === 'mainHand' && b.hands === 2) gear().worn.offHand = null;
+  changed();
+  return to;
+}
+// Takes a piece off (back to the bag). The main hand always holds a weapon: change it, never empty it.
+export function unequip(slot) {
+  if (!gear().worn[slot] || slot === 'mainHand') return false;
+  if (carried().length >= GEAR_BAG) { notify(`Your gear bag is full (${GEAR_BAG}).`); return false; }
+  gear().worn[slot] = null; changed();
+  return true;
+}
+
+// Every worn piece's base stats and affixes, as modifiers (systems/status/modifiers.js).
+addModifierSource((owner, attr, push) => {
+  if (owner !== 'player' || !G.S.gear) return;
+  for (const slot of GEAR_SLOTS) {
+    const p = piece(gear().worn[slot]);
+    if (!p) continue;
+    for (const [a, op, v] of GEAR_BASES[p.base]?.stats || []) if (a === attr) push(op, v);
+    for (const af of p.affixes || []) if (af.attr === attr) push(af.op || 'flat', af.value);
+  }
+});
+
+// ---- The weapon in hand (hotbar slot 5) ----
+export const weaponKey = (uid) => baseOf(uid)?.weapon || null;   // a weapon piece's key in data/weapons.js
+export const mainUid = () => wornIn('mainHand') || 'oldblade';
+export const heldWeapon = () => weaponKey(mainUid()) || 'oldblade';   // the weapon's key in data/weapons.js (its art, its kind)
+export const weapon = () => WEAPONS[heldWeapon()] || WEAPONS.oldblade;
+export const weaponPieces = () => Object.keys(pieces()).filter((u) => baseOf(u)?.kind === 'weapon');
 // v282 (roadmap 93c): a weapon's tier (0 to 3), its damage multiplier, and its name with the tier ("Honed old blade").
-export const tierOf = (key = G.S.weapon) => Math.max(0, Math.min(WEAPON_TIERS.length, G.S.weaponTier?.[key] || 0));
-export const tierMult = (key = G.S.weapon) => 1 + (WEAPON_TIERS[tierOf(key) - 1]?.damage || 0);
-export const tierDamage = (key = G.S.weapon) => Math.round((WEAPONS[key]?.damage || 0) * tierMult(key) * 10) / 10;   // its listed damage at its tier
-export const weaponLabel = (key = G.S.weapon) => { const t = tierOf(key), n = WEAPONS[key]?.name || key; return t ? `${WEAPON_TIERS[t - 1].name} ${n.toLowerCase()}` : n; };
+export const tierOf = (uid = mainUid()) => Math.max(0, Math.min(WEAPON_TIERS.length, G.S.weaponTier?.[uid] || 0));
+export const tierMult = (uid = mainUid()) => 1 + (WEAPON_TIERS[tierOf(uid) - 1]?.damage || 0);
+export const tierDamage = (uid = mainUid()) => Math.round((WEAPONS[weaponKey(uid)]?.damage || 0) * tierMult(uid) * 10) / 10;
+export const weaponLabel = (uid = mainUid()) => { const t = tierOf(uid), n = baseOf(uid)?.name || uid; return t ? `${WEAPON_TIERS[t - 1].name} ${n.toLowerCase()}` : n; };
 export const weaponKind = () => WEAPON_KINDS[weapon().kind];
-// v251: a ring with counts (the umbrite band) is worn as each ring it stands for too.
-export const wearing = (id) => G.S.rings.some((r) => r === id || RINGS[r]?.counts?.includes(id));
+export function chooseWeapon(uid) { return equip(uid, 'mainHand') === 'mainHand'; }
 
-// Gives a weapon, ring or pair of boots; says what it was. Returns false if it was a weapon or boots you have.
-export function giveFind(key, how = 'You found') {
+// ---- Rings, boots, the trinket ----
+export const ringsWorn = () => [wornBase('ring1'), wornBase('ring2')];
+// v251: a ring with counts (the umbrite band) is worn as each ring it stands for too.
+export const wearing = (id) => ringsWorn().some((r) => r === id || RINGS[r]?.counts?.includes(id));
+export const hasRing = (id) => ringsWorn().includes(id);   // that very ring, not one counting as it
+export const trinketWorn = () => baseOf(wornIn('trinket'))?.trinket || null;
+export const grips = () => !!baseOf(wornIn('boots'))?.grip;   // v369: the ice cleats
+// Wears the first carried piece of a ring or trinket by its base key; takes ring slot 0 or 1 off.
+export const wearRing = (key) => { const u = firstOf(key, true); return !!(u && RINGS[key] && equip(u)); };
+export const removeRing = (i) => unequip(i ? 'ring2' : 'ring1');
+export const wearTrinket = (key) => { const u = firstOf(key, true); return !!(u && baseOf(u)?.kind === 'trinket' && equip(u, 'trinket')); };
+export const removeTrinket = () => unequip('trinket');
+
+// Clothes gained (sewn, bought, found): their look in the wardrobe, and boots also as gear. False if already owned.
+export function gainClothes(key) {
   const S = G.S;
-  if (WEAPONS[key]) {
-    if (S.weapons.includes(key)) return false;
-    S.weapons.push(key);
-    notify(`${how} a ${WEAPONS[key].name.toLowerCase()}! Choose your weapon in the bag (${keyName('bag')}).`);
-  } else if (RINGS[key]) {
-    S.bag[key] = (S.bag[key] || 0) + 1;
-    notify(`${how} a ${RINGS[key].name.toLowerCase()}! Wear it from the bag (${keyName('bag')}).`);
+  if (S.wardrobe[key] && (!isGear(key) || owns(key))) return false;
+  S.wardrobe[key] = true;
+  if (isGear(key) && !owns(key)) giveGear(key);
+  changed();
+  return true;
+}
+
+// Gives a weapon, ring, trinket or clothes; says what it was. Returns false for a weapon or clothes you already have.
+export function giveFind(key, how = 'You found') {
+  const b = GEAR_BASES[key];
+  if (b?.kind === 'weapon' || b?.kind === 'ring' || b?.kind === 'trinket') {
+    if (b.kind === 'weapon' && owns(key)) return false;
+    if (!giveGear(key)) return false;
+    notify(`${how} a ${b.name.toLowerCase()}! ${b.kind === 'weapon' ? 'Choose your weapon' : 'Wear it'} in the bag (${keyName('bag')}).`);
   } else if (CLOTHES[key]) {
-    if (S.wardrobe[key]) return false;
-    S.wardrobe[key] = true;
+    if (!gainClothes(key)) return false;
     notify(`${how} ${CLOTHES[key].name.toLowerCase()}! Wear them from the bag (${keyName('bag')}).`);
   } else return false;
   changed();
   return true;
 }
-
-export function chooseWeapon(key) {
-  if (!G.S.weapons.includes(key)) return false;
-  G.S.weapon = key; changed();
-  return true;
-}
-
-// Wears a ring from the bag in the first free hand (or replaces the second one); takes one off.
-export function wearRing(key) {
-  const S = G.S;
-  if (!RINGS[key] || !(S.bag[key] > 0) || S.rings.includes(key)) return false;
-  const slot = S.rings[0] ? 1 : 0;
-  if (S.rings[slot]) S.bag[S.rings[slot]] = (S.bag[S.rings[slot]] || 0) + 1;
-  S.bag[key]--; S.rings[slot] = key;
-  changed(); return true;
-}
-export function removeRing(slot) {
-  const S = G.S, k = S.rings[slot];
-  if (!k) return false;
-  S.bag[k] = (S.bag[k] || 0) + 1; S.rings[slot] = null;
-  changed(); return true;
-}
 // v37: floor finds now wait in a treasure chest on their floor (systems/treasure.js).
 
-// ---- v39: the forge's gems and enchantments, and trinkets ----
-// G.S.forged[weapon] = { gem: n }; G.S.weaponEnch[weapon] = enchant; G.S.toolEnch[tool] = enchant; G.S.trinket = key.
-export const gemsOn = (key = G.S.weapon) => G.S.forged[key] || {};
-export const gemCount = (key = G.S.weapon) => Object.values(gemsOn(key)).reduce((a, n) => a + n, 0);
+// ---- v39: the forge's gems and enchantments (kept on top of affixes: Nuno, 128) ----
+// G.S.forged[uid] = { gem: n }; G.S.weaponEnch[uid] = enchant; G.S.toolEnch[tool] = enchant.
+export const gemsOn = (uid = mainUid()) => G.S.forged[uid] || {};
+export const gemCount = (uid = mainUid()) => Object.values(gemsOn(uid)).reduce((a, n) => a + n, 0);
 const g = (gem) => gemsOn()[gem] || 0;
-export const weaponEnchant = () => G.S.weaponEnch[G.S.weapon] || null;
+export const weaponEnchant = () => G.S.weaponEnch[mainUid()] || null;
 // Multipliers and additions the forge puts on the weapon in use.
 export const forgeBonus = () => ({
   damage: 1 + 0.1 * g('heartstone'),
@@ -76,17 +141,4 @@ export const forgeBonus = () => ({
   knock: 1 + 0.25 * g('violet'),
   defense: g('ambergem'),
 });
-
-export function wearTrinket(key) {
-  const S = G.S;
-  if (!ITEMS[key]?.trinket || !(S.bag[key] > 0)) return false;
-  if (S.trinket) S.bag[S.trinket] = (S.bag[S.trinket] || 0) + 1;
-  S.bag[key]--; S.trinket = key;
-  changed(); return true;
-}
-export function removeTrinket() {
-  const S = G.S;
-  if (!S.trinket) return false;
-  S.bag[S.trinket] = (S.bag[S.trinket] || 0) + 1; S.trinket = null;
-  changed(); return true;
-}
+export { SLOT_KIND };

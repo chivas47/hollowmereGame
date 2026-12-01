@@ -8,11 +8,12 @@ import { CLOTHES } from '../data/clothing.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { fmtGold } from '../core/format.js';
-import { giveFind, tierOf, weaponLabel } from './gear.js';
+import { giveFind, tierOf, weaponLabel, owns as ownsGear, giveGear, gainClothes, mainUid, piece } from './gear.js';
+import { isGear } from '../data/gear.js';
 import { keyName } from '../core/controls.js';
 
 export const lodgeOpen = () => G.S.mineDeepest >= LODGE.opensAt;
-export const owns = (key) => (WEAPONS[key] ? G.S.weapons.includes(key) : !!G.S.wardrobe[key]);
+export const owns = (key) => (isGear(key) ? ownsGear(key) : !!G.S.wardrobe[key]);   // v398: weapons and boots are gear
 export const itemName = (key) => WEAPONS[key]?.name || CLOTHES[key]?.name || key;
 
 // What Hale offers now: the shop rows you have gone deep enough for.
@@ -22,7 +23,7 @@ export function buyGear(key) {
   const S = G.S, o = stock().find((x) => x.key === key);
   if (!o || owns(key) || S.gold < o.cost) return false;
   S.gold -= o.cost;
-  if (WEAPONS[key]) S.weapons.push(key); else S.wardrobe[key] = true;
+  if (WEAPONS[key]) giveGear(key); else gainClothes(key);   // v398
   emit('sfx', 'coin');
   notify(`You bought the ${itemName(key).toLowerCase()}. ${WEAPONS[key] ? 'Choose your weapon in' : 'Wear them from'} the bag (${keyName('bag')}).`);
   changed();
@@ -45,9 +46,9 @@ export function claimGoal(kind) {
 on('monster:slain', ({ kind }) => {
   const S = G.S;
   S.slain[kind] = (S.slain[kind] || 0) + 1;
-  S.weaponKills[S.weapon] = (S.weaponKills[S.weapon] || 0) + 1;   // v282: toward its next tier
+  const u = mainUid(); S.weaponKills[u] = (S.weaponKills[u] || 0) + 1;   // v282: toward its next tier (v398: by piece)
   const t = WEAPON_TIERS[tierOf()];
-  if (t && S.weaponKills[S.weapon] === t.kills) notify(`Your ${weaponLabel().toLowerCase()} has seen ${t.kills} defeats. ${LODGE.keeper} can temper it at the lodge.`);
+  if (t && S.weaponKills[u] === t.kills) notify(`Your ${weaponLabel().toLowerCase()} has seen ${t.kills} defeats. ${LODGE.keeper} can temper it at the lodge.`);
   for (const [k, g] of Object.entries(GOALS)) {   // v230: a goal may count several kinds
     if ((g.kinds || [k]).includes(kind) && slain(k) === g.n) notify(`You have defeated ${g.n} ${g.label}! ${LODGE.keeper} has a reward for you at the lodge.`);
   }
@@ -75,7 +76,7 @@ export function setBrazier(lit) {
 export const nextWeaponTier = (key) => WEAPON_TIERS[tierOf(key)] || null;
 export function temperBlocks(key) {
   const S = G.S, t = nextWeaponTier(key);
-  if (!t || !S.weapons.includes(key)) return ['top'];
+  if (!t || !piece(key)) return ['top'];
   const out = [];
   if ((S.weaponKills[key] || 0) < t.kills) out.push('kills');
   if (S.gold < t.gold) out.push('gold');

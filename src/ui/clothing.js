@@ -18,7 +18,7 @@ function sewing() {
   const S = G.S, cloth = S.bag.cloth || 0;
   const rows = Object.entries(CLOTHES).filter(([, c]) => c.from).map(([k, c]) => {
     const have = c.from === 'cloth' ? cloth >= 2 : S.bag[c.from] > 0, owned = S.wardrobe[k];
-    return `<div class="shoprow"><div class="furnrow">${chip(c.color)}<div><b>${c.name}</b><span>${SLOTS[c.slot]}${c.def ? `, defense ${c.def}` : ''}. Cloth + ${ITEMS[c.from].name}${owned ? '. You have it.' : ''}</span></div></div>
+    return `<div class="shoprow"><div class="furnrow">${chip(c.color)}<div><b>${c.name}</b><span>${SLOTS[c.slot]}${c.def ? `, the look only (as gear, in the bag: defense ${c.def})` : ''}. Cloth + ${ITEMS[c.from].name}${owned ? '. You have it.' : ''}</span></div></div>
       <div class="btns"><button data-sew="${c.from}" ${owned || !cloth || !have ? 'disabled' : ''}>Sew</button></div></div>`;
   }).join('');
   openModal(`<h2>Sewing machine</h2><p class="role">Cloth: <b>${cloth}</b>. Fiber: <b>${S.bag.fiber}</b>. One cloth plus an item makes the piece that item belongs to.</p>

@@ -10,7 +10,7 @@ import { SFX_FILES, HEARING, heard, MONSTER_SOUNDS } from '../src/data/audio.js'
 import { HOTBAR } from '../src/data/hotbar.js';
 import { slimes, spawnSlimes, versus, cry, hitMonster } from '../src/systems/monsters.js';
 import { placePlayer } from '../src/systems/world.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, wearRings } from './setup.mjs';
 
 const KINDS = Object.keys(MONSTERS);
 const sounds = [];
@@ -43,11 +43,11 @@ test('the families: every slime, the insects, the dead', () => {
 
 test('the slime ward keeps every slime off you, not only the plain one', () => {
   for (const kind of ['slime', 'mossslime', 'emberslime']) {
-    near(kind, 4); G.S.rings = ['slimeward'];
+    near(kind, 4); wearRings('slimeward');
     runUpdaters(0.05);
     assert.equal(G.S.hp, 1000, `${kind} cannot hurt you`);
   }
-  near('mite', 4); G.S.rings = ['slimeward'];
+  near('mite', 4); wearRings('slimeward');
   runUpdaters(0.05);
   assert.ok(G.S.hp < 1000, 'other creatures still can');
 });

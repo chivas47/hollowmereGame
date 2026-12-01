@@ -10,6 +10,32 @@ import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { loadRecords } from '../systems/status/persist.js';
+import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND } from '../data/gear.js';
+
+// v398 (roadmap 128a): a new farm's gear: the old blade in the main hand.
+const piece0 = (base) => ({ base, rarity: 'common', level: 1, affixes: [] });
+export function freshGear() {
+  return { items: { oldblade: piece0('oldblade') }, worn: { ...Object.fromEntries(GEAR_SLOTS.map((s) => [s, null])), mainHand: 'oldblade' } };
+}
+// A saved gear record made sound: unknown bases and broken pieces dropped, each slot holding a piece that fits it,
+// one piece per slot, never an off hand beside a two-handed weapon, and always a weapon in the main hand.
+export function checkGear(g) {
+  const items = {};
+  for (const [uid, p] of Object.entries(g?.items || {})) {
+    if (!p || !GEAR_BASES[p.base]) continue;
+    items[uid] = { base: p.base, rarity: typeof p.rarity === 'string' ? p.rarity : 'common', level: Number.isFinite(p.level) ? p.level : 1,
+      affixes: Array.isArray(p.affixes) ? p.affixes.filter((a) => a && typeof a.attr === 'string' && Number.isFinite(a.value)).map((a) => ({ ...a })) : [] };
+  }
+  const worn = {}, used = new Set();
+  for (const s of GEAR_SLOTS) {
+    const u = g?.worn?.[s], b = GEAR_BASES[items[u]?.base];
+    worn[s] = b && b.kind === SLOT_KIND[s] && !used.has(u) ? u : null;
+    if (worn[s]) used.add(u);
+  }
+  if (!worn.mainHand) { if (!items.oldblade) items.oldblade = piece0('oldblade'); worn.mainHand = Object.keys(items).find((u) => GEAR_BASES[items[u].base].kind === 'weapon' && !used.has(u)) || 'oldblade'; }
+  if (GEAR_BASES[items[worn.mainHand].base].hands === 2) worn.offHand = null;
+  return { items, worn };
+}
 import { HOTBAR, SLOT_COUNT, ITEM_SLOTS } from '../data/hotbar.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { SKILLS } from '../data/skills.js';
@@ -112,10 +138,10 @@ export function newState() {
     hay: 0,                                             // hay in the barn loft
     barnGoods: { cowmilk: 0, goatmilk: 0 },             // milk waiting in the barn
     skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])),    // XP per skill
-    weapons: ['oldblade'], weapon: 'oldblade', rings: [null, null], finds: [],   // v36: weapons owned and in use, rings worn, mine floors whose find is taken
+    gear: freshGear(), finds: [],   // v398 (roadmap 128a): gear pieces and what is worn (systems/gear.js); v36: mine floors whose find is taken
     cavernOpen: false, cavernDeepest: 0,                // v38: the Sunken Cavern's door opened, its deepest floor
     ventOpen: false, ventDeepest: 0,                    // v39: the Ember Vent; floor 10 is the forge
-    forged: {}, weaponEnch: {}, toolEnch: {}, trinket: null,   // v39: weapon -> gem counts, weapon -> enchant, tool -> enchant, worn trinket
+    forged: {}, weaponEnch: {}, toolEnch: {},   // v39: weapon piece -> gem counts, weapon piece -> enchant, tool -> enchant (v398: the trinket is gear)
     weaponTier: {}, weaponKills: {},                   // v282: weapon -> tier (0 to 3), weapon -> defeats while it was yours
     quarryRocks: null,                                 // v44: today's rocks in the quarry (systems/quarry.js)
     spouse: null, wedding: null, roommate: false,      // v52: your spouse's villager id, a wedding { id, day } to come; v53: a roommate
@@ -215,9 +241,6 @@ export function merge(saved) {
   s.skills = Object.assign(newState().skills, saved.skills || {});
   if (!s.professions || typeof s.professions !== 'object') s.professions = {};
   if (!Array.isArray(s.recipes)) s.recipes = ['friedegg'];
-  if (!Array.isArray(s.weapons) || !s.weapons.length) s.weapons = ['oldblade'];
-  if (!s.weapons.includes(s.weapon)) s.weapon = 'oldblade';
-  if (!Array.isArray(s.rings) || s.rings.length !== 2) s.rings = [null, null];
   if (!Array.isArray(s.finds)) s.finds = [];
   if (!s.slain || typeof s.slain !== 'object') s.slain = {};
   const sb = saved.bestiary || {};   // v252 (85c)
@@ -274,6 +297,7 @@ export function merge(saved) {
   if (!PLACEABLES[s.kitSel]) s.kitSel = 'sprinkler';
   migrate(s, saved);   // old saves' upgrades (core/migrations.js), then the checks below
   s.status.player = loadRecords(s.status.player);   // v396: each status record checked (systems/status/persist.js)
+  s.gear = checkGear(s.gear);   // v398: every gear piece and slot checked (after migration 18 made them from old saves)
   // v319 (roadmap 111): tips added since this farm was saved are marked seen once it is past its first week (core/stage.js).
   // A save with a tip list but no generation is from v311 to v318 (generation 1); one with neither, from before the tips.
   const tipsFrom = Number.isInteger(saved.tipsGen) ? saved.tipsGen : Array.isArray(saved.tips) ? 1 : 0;
