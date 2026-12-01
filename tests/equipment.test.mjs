@@ -22,13 +22,13 @@ test('a weapon card: its tiered name, one- or two-handed, damage; a ring and boo
 test('the comparison: against the worn piece of that slot; none for an empty slot or the piece worn', () => {
   freshFarm();
   const saber = giveGear('saber');
-  assert.deepEqual(compareWith(saber), { against: WEAPONS.oldblade.name, changes: [{ label: 'damage', delta: WEAPONS.saber.damage - WEAPONS.oldblade.damage, better: true }] });
+  assert.deepEqual(compareWith(saber), { against: WEAPONS.oldblade.name, changes: [{ label: 'damage', delta: WEAPONS.saber.damage - WEAPONS.oldblade.damage, better: true, pct: false }] });
   assert.equal(compareWith('oldblade'), null, 'the piece worn');
   const boots = giveGear('fieldboots');
   assert.equal(compareWith(boots), null, 'nothing worn there yet');
   equip(boots);
   const c = compareWith(giveGear('sandals'));
-  assert.deepEqual(c.changes, [{ label: 'defense', delta: CLOTHES.sandals.def - CLOTHES.fieldboots.def, better: false }]);
+  assert.deepEqual(c.changes, [{ label: 'defense', delta: CLOTHES.sandals.def - CLOTHES.fieldboots.def, better: false, pct: false }]);
 });
 
 test('critical hits and armor: the screen and the fight read the same numbers', () => {

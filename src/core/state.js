@@ -11,21 +11,26 @@ import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { loadRecords } from '../systems/status/persist.js';
 import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND } from '../data/gear.js';
+import { RARITY_AFFIXES } from '../data/affixes.js';
+import { ATTRIBUTES } from '../data/attributes.js';
 
 // v398 (roadmap 128a): a new farm's gear: the old blade in the main hand.
 const piece0 = (base) => ({ base, rarity: 'common', level: 1, affixes: [] });
 export function freshGear() {
-  return { items: { oldblade: piece0('oldblade') }, worn: { ...Object.fromEntries(GEAR_SLOTS.map((s) => [s, null])), mainHand: 'oldblade' } };
+  return { items: { oldblade: piece0('oldblade') }, worn: { ...Object.fromEntries(GEAR_SLOTS.map((s) => [s, null])), mainHand: 'oldblade' }, lost: [] };   // v401: lost, pieces waiting at the lost and found
 }
 // A saved gear record made sound: unknown bases and broken pieces dropped, each slot holding a piece that fits it,
 // one piece per slot, never an off hand beside a two-handed weapon, and always a weapon in the main hand.
 export function checkGear(g) {
   const items = {};
+  // v401: a rarity it knows, affixes on attributes and ops that exist with a number
+  const sound = (p) => ({ base: p.base, rarity: RARITY_AFFIXES[p.rarity] !== undefined ? p.rarity : 'common', level: Number.isFinite(p.level) ? p.level : 1,
+    affixes: Array.isArray(p.affixes) ? p.affixes.filter((a) => a && ATTRIBUTES[a.attr] && (a.op === undefined || ['flat', 'addPct', 'mulPct'].includes(a.op)) && Number.isFinite(a.value)).map((a) => ({ ...a })) : [] });
   for (const [uid, p] of Object.entries(g?.items || {})) {
     if (!p || !GEAR_BASES[p.base]) continue;
-    items[uid] = { base: p.base, rarity: typeof p.rarity === 'string' ? p.rarity : 'common', level: Number.isFinite(p.level) ? p.level : 1,
-      affixes: Array.isArray(p.affixes) ? p.affixes.filter((a) => a && typeof a.attr === 'string' && Number.isFinite(a.value)).map((a) => ({ ...a })) : [] };
+    items[uid] = sound(p);
   }
+  const lost = (Array.isArray(g?.lost) ? g.lost : []).filter((p) => p && GEAR_BASES[p.base]).map(sound);
   const worn = {}, used = new Set();
   for (const s of GEAR_SLOTS) {
     const u = g?.worn?.[s], b = GEAR_BASES[items[u]?.base];
@@ -34,7 +39,7 @@ export function checkGear(g) {
   }
   if (!worn.mainHand) { if (!items.oldblade) items.oldblade = piece0('oldblade'); worn.mainHand = Object.keys(items).find((u) => GEAR_BASES[items[u].base].kind === 'weapon' && !used.has(u)) || 'oldblade'; }
   if (GEAR_BASES[items[worn.mainHand].base].hands === 2) worn.offHand = null;
-  return { items, worn };
+  return { items, worn, lost };
 }
 import { HOTBAR, SLOT_COUNT, ITEM_SLOTS } from '../data/hotbar.js';
 import { PLACEABLES } from '../data/crafting.js';

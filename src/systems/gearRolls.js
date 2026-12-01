@@ -1,0 +1,82 @@
+// v401 (roadmap 128b): gear that drops: which base, its rarity and its affixes, by the item level where it fell
+// (data/affixes.js). Creatures drop a piece now and then (an elite more often, a boss always, at rare or better);
+// chests sometimes hold one. Every random draw takes a roll function (Math.random unless a test passes its own).
+import { G } from '../core/game.js';
+import { on, notify } from '../core/events.js';
+import { WEAPONS, RINGS } from '../data/weapons.js';
+import { CLOTHES } from '../data/clothing.js';
+import { GEAR_BASES } from '../data/gear.js';
+import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP } from '../data/affixes.js';
+import { ATTRIBUTES } from '../data/attributes.js';
+import { zoneOf } from '../data/zones.js';
+import { giveGear, describePiece, LOST } from './gear.js';
+
+const pick = (weights, roll) => {
+  const list = Object.entries(weights).filter(([, w]) => w > 0), total = list.reduce((t, [, w]) => t + w, 0);
+  let r = roll() * total;
+  for (const [k, w] of list) if ((r -= w) < 0) return k;
+  return list[list.length - 1][0];
+};
+
+// What may drop at an item level, with weights: weapons whose damage suits the depth, rings by their price, boots by
+// their defense, trinkets from level 60. Kinds weigh weapon 35, ring 35, boots 20, trinket 10, split among their bases.
+export function droppable(level) {
+  const fits = {
+    weapon: (b) => WEAPONS[b.weapon].damage * 4 <= level + 12,
+    ring: (b) => RINGS[b.ring].sell <= 300 + level * 7,
+    boots: (b) => (CLOTHES[b.look].def || 0) * 20 <= level + 20,
+    trinket: () => level >= 60,
+  };
+  const KIND_WEIGHT = { weapon: 35, ring: 35, boots: 20, trinket: 10 }, by = {};
+  for (const [k, b] of Object.entries(GEAR_BASES)) if (!NO_DROP.includes(k) && fits[b.kind]?.(b)) (by[b.kind] ||= []).push(k);
+  const out = {};
+  for (const [kind, keys] of Object.entries(by)) for (const k of keys) out[k] = KIND_WEIGHT[kind] / keys.length;
+  return out;
+}
+
+export function rollRarity(level, { elite = false, boss = false } = {}, roll = Math.random) {
+  const w = rarityWeights(level);
+  if (boss) { w.common = 0; w.uncommon = 0; }
+  let r = pick(w, roll);
+  if (elite) { const again = pick(w, roll); if (RARITY_AFFIXES[again] > RARITY_AFFIXES[r]) r = again; }   // the better of two draws
+  return r;
+}
+
+const tierOf = (level) => TIER_FROM.reduce((t, from, i) => (level >= from ? i : t), 0);
+// A value within the tier's range, rounded as the attribute reads: whole points for levels, hundredths otherwise.
+function affixValue(a, level, roll) {
+  const [lo, hi] = a.tiers[tierOf(level)], v = lo + roll() * (hi - lo);
+  return ATTRIBUTES[a.attr].kind === 'level' ? Math.round(v) : Math.round(v * 100) / 100;
+}
+// Distinct affixes that may roll on this base kind, as many as the rarity gives.
+export function rollAffixes(kind, rarity, level, roll = Math.random) {
+  const pool = Object.entries(AFFIXES).filter(([, a]) => a.kinds.includes(kind)), out = [];
+  for (let i = 0; i < RARITY_AFFIXES[rarity] && pool.length; i++) {
+    const [id, a] = pool.splice(Math.floor(roll() * pool.length), 1)[0];
+    out.push({ id, attr: a.attr, op: a.op, value: affixValue(a, level, roll) });
+  }
+  return out;
+}
+
+// A whole piece: { base, rarity, level, affixes }. base may be given (a chest's weapon); otherwise drawn by level.
+export function rollPiece({ level = 1, elite = false, boss = false, base = null } = {}, roll = Math.random) {
+  const lv = Math.max(1, Math.round(level)), b = base || pick(droppable(lv), roll), rarity = rollRarity(lv, { elite, boss }, roll);
+  return { base: b, rarity, level: lv, affixes: rollAffixes(GEAR_BASES[b].kind, rarity, lv, roll) };
+}
+// Rolls a piece and gives it (to the gear bag, or the lost and found if it is full); says so. Returns its uid.
+export function dropGear(opts, how, roll = Math.random) {
+  const p = rollPiece(opts, roll), uid = giveGear(p.base, p);
+  if (uid && uid !== LOST) {
+    const d = describePiece(uid), a = /^[aeiou]/i.test(d.rarityName) ? 'an' : 'a', pair = GEAR_BASES[p.base].kind === 'boots' ? ' pair of' : '';
+    notify(`${how} ${a} ${d.rarityName.toLowerCase()}${pair} ${d.name.toLowerCase()}!`);
+  }
+  return uid;
+}
+
+// A creature's defeat: its depth's item level (outside the mines, a low one), its chance (elites thrice, bosses always).
+on('monster:slain', ({ kind, map, floor, zone, elite, boss }) => {
+  if (!G.S?.gear) return;
+  const level = map === 'mine' && floor ? zoneOf(zone || 'hollow').eff(floor) : 10;
+  const chance = boss ? GEAR_DROPS.boss : GEAR_DROPS.creature * (elite ? GEAR_DROPS.elite : 1);
+  if (Math.random() < chance) dropGear({ level, elite, boss }, `The ${(kind || 'creature').replace(/^the /i, '')} dropped`);
+});
