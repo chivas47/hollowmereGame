@@ -1127,6 +1127,20 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 
 Ten slots: main hand, off hand, helmet, chest armor, gloves, boots, amulet, ring, ring, trinket. Every piece is an item of its own (G.S.gear), made from a base type (data/gear.js), worn from the bag's Gear tab; a gear bag holds 36 (worn pieces do not count). Worn gear's stats go through the status system's calculator. The main hand always holds a weapon; hammers (the clubs) and the greatsword are two-handed. The wardrobe keeps deciding looks; boots with defense are also gear (their stats). v399 (128c): the equipment screen in the bag's Gear tab: the farmer between the slots (armor left; amulet, rings, trinket right; hands beneath), a card for the piece picked (rarity colour, stats, specials, the change against what is worn), damage, critical hits, armor, speed and attack speed, and the gear bag as a grid. Rarity and affixes (128b), helmets, chest armor, gloves, amulets and off hands (128d) and reforging (128e) follow.
 
+#### The new kinds (v402, roadmap 128d)
+
+| Kind | Pieces (drop level: stats) |
+|---|---|
+| Helmet | Leather cap (0: defense 1), Iron helm (35: 2), Deepstone helm (90: 3, physical effects 10% shorter) |
+| Chest armor | Padded jerkin (0: defense 1), Leather vest (15: 2), Chain shirt (40: 3), Iron cuirass (75: 4), Umbrite cuirass (120: 6) |
+| Gloves | Work gloves (0: energy cost -3%), Leather grips (15: attack speed +3%), Iron gauntlets (50: attack +5%), Deft gloves (90: critical chance +3%) |
+| Amulet | Shell charm (0: luck +0.01), Amber tooth (20: max energy +20), Serpent fang (30: poison resistance 15%), Ember locket (60: fire resistance 15%), Moon pendant (90: healing +10%) |
+| Shield (off hand) | Wooden buckler (0: defense 1, block 5%), Iron shield (40: 2, 8%), Tower shield (90: 3, 12%, speed -5%); a block turns a creature's blow aside, never lava or a falling stone |
+| Tome (off hand) | Field guide (10: skill XP +5%), Scholar's tome (60: +8%, critical chance +2%) |
+| Catalyst (off hand) | Venom gland (30: +15% of each hit as poison), Ember core (50: fire), Frost shard (50: frost), Storm glass (90: +20% as lightning) |
+| Off-hand dagger | Parrying dirk (20: attack speed +5%, critical chance +2%) |
+| Staff (two-handed) | Ash staff (damage 7), Thorn staff (14), Crystal staff (24); reach 24 (the club's 18), cooldown 0.45 s, blunt (full damage on shells); Sweep: 5 s, everything within 30 px takes 0.8 of a blow and is thrown back |
+
 #### Rarity, affixes and drops (v401, roadmap 128b)
 
 Item level: the strength of the depth where a piece dropped (Hollow floor n: n; the Cavern 100 + 2n; the Peak 100 + 3n; the Vent 130 + 3n; outside the mines 10). What drops: weapons whose damage x 4 is at most level + 12, rings whose Stardew price is at most 300 + 7 x level, boots whose defense x 20 is at most level + 20, trinkets from level 60 (never the old blade, the Gravewarden blade, the umbrite band or the ice cleats); kinds weigh weapon 35, ring 35, boots 20, trinket 10.

@@ -39,6 +39,10 @@ export const COMBO = {
     { arc: [-110, 50], mult: 1, lunge: 2 },
     { arc: [-160, 40], mult: 1.5, lunge: 4, slam: true, knock: 1.6, recover: 0.3, shake: 3 },   // overhead slam: a shockwave
   ],
+  staff: [   // v402: two wide sweeps, the second turning right round
+    { arc: [-120, 70], mult: 1, lunge: 1 },
+    { arc: [-90, 270], mult: 1.3, lunge: 1, spin: true, knock: 1.5, recover: 0.2, shake: 1.5 },
+  ],
 };
 export const SLAM_RADIUS = 26;   // the club slam's shockwave reaches this far from the impact point
 export const HIT_STOP = 0.06;    // seconds a struck monster and the swing hold still on contact (v125: can be turned off)
@@ -56,6 +60,7 @@ export const TRAILS = {
   sword:  { tail: 90, layers: [[6, 0.22, '#c9d6ff'], [3, 0.55, '#f4f6ff'], [1, 0.9, '#ffffff']], fin: '#ffe08a', spark: true },
   dagger: { tail: 60, streaks: 3, layers: [[1, 0.7, '#f4f6ff']], fin: '#ffe08a', spark: true },
   club:   { tail: 110, layers: [[8, 0.18, '#e8dcc0'], [4, 0.4, '#fff8e8']], fin: '#ffd36a', spark: false },
+  staff:  { tail: 130, layers: [[5, 0.2, '#d8f0ff'], [2, 0.5, '#f4fbff']], fin: '#9fe8f0', spark: false },   // v402
 };
 // v280: the mark a blade leaves where it lands: a bright line `len` px across the creature for `life` s; a
 // critical hit leaves two, crossed, in `critCol`.

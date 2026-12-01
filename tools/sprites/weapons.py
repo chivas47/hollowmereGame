@@ -168,6 +168,38 @@ ART = {
     '..............Ssssszz',
     '..............SIssRz.',
     '..............zzzzzz.']),
+  # v402 (roadmap 128d): staffs, two-handed and long: an ash pole with a knob, a thorn staff with studs and a binding,
+  # a crystal staff with a gem head (J j: the gem, violet at Wardsteel). Wood letters as the clubs.
+  'ashstaff': dict(wood=True, art=[
+    '.....................',
+    '.....................',
+    '.....................',
+    '..................KK.',
+    '.qkkAaAakkkkkkkkkkKKk',
+    '..................qq.',
+    '.....................',
+    '.....................',
+    '.....................']),
+  'thornstaff': dict(wood=True, art=[
+    '.....................',
+    '.....................',
+    '.................k.k.',
+    '..........I.....KKKk.',
+    '.qkkAaAakkkkkLkkkKKKk',
+    '.......I......I..qqq.',
+    '.................q.q.',
+    '.....................',
+    '.....................']),
+  'crystalstaff': dict(wood=True, gem='blue', art=[
+    '.....................',
+    '..................jJ.',
+    '.................jJJJ',
+    '................LJJJJ',
+    '.qkkAaAakkkkkkkkLJJJj',
+    '................LJJJJ',
+    '.................JJJ.',
+    '..................J..',
+    '.....................']),
   # v303: the gravewarden's blade from Mournfield's crypt: a long pale blade with a notched back, a bone guard
   'gravewarden': dict(blade=BONEBLADE, guard='bone', grip=('#3a3a4a', '#24242e'), gem='green', art=[
     '.......h.............',
@@ -193,6 +225,9 @@ def palette(name, tier):
              'L': hexc('#8a5a32') if tier < 2 else hexc(DARKIRON[0]), 'I': w[1] if tier < 2 else hexc('#c9ccd6'),
              'R': (s[1] if name == 'mallet' else w[1]) if tier < 3 else hexc(RUNE)}
         if tier >= 3: p['I'] = hexc(RUNE_LIGHT)
+        if d.get('gem'):   # v402: a staff's head
+            gem = GEMS['violet'] if tier >= 3 else GEMS[d['gem']]
+            p['J'], p['j'] = hexc(gem[0]), hexc(gem[1])
         return p
     b = [rgb(c) for c in d['blade']]
     if tier >= 1: b = [mix(c, '#ffffff', 0.15 if i else 0) for i, c in enumerate(b)]

@@ -23,10 +23,10 @@ import { MONSTERS as SHEET } from '../data/sprites.js';
 import { moveBox, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
-import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue } from './status/index.js';
+import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
-import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower } from './gear.js';
+import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst } from './animation.js';
@@ -460,7 +460,8 @@ function strike() {
   if (hits) holdSwing(stopFor(last));
 }
 // v280 (roadmap 93a): the swing's sound by weapon kind (audio/sfx.js), and how long a blow that landed holds.
-const SWING_SFX = { sword: 'sword', dagger: 'swingDagger', club: 'swingClub' };
+const BLUNT = new Set(['club', 'staff']);
+const SWING_SFX = { sword: 'sword', dagger: 'swingDagger', club: 'swingClub', staff: 'swingClub' };
 export const stopFor = (finisher = false, s = lastStrike) => Math.max(HIT_STOP, finisher ? HIT_STOPS.finisher : 0, s.crit ? HIT_STOPS.crit : 0, s.defeats ? HIT_STOPS.defeat : 0);
 
 // v227: every monster within reach of (cx, cy) takes a hit of the weapon's damage times mult, with crits, rings,
@@ -499,10 +500,13 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
     if (motion.hitstop) m.frozen = Math.max(m.frozen || 0, HIT_STOP);   // v125: hit-stop can be turned off
     if (stun) applyStatus(m, 'stunned', { duration: stun, source: 'player' });   // v396
-    const armor = MONSTERS[m.kind || 'slime'].armored && weapon().kind !== 'club' ? ARMOR : 1;   // v257: blades glance off a shell
+    const armor = MONSTERS[m.kind || 'slime'].armored && !BLUNT.has(weapon().kind) ? ARMOR : 1;   // v257: blades glance off a shell (v402: a staff is blunt too)
     if (armor < 1 && !untouchable(m)) emit('monster:clang', { x: m.x, y: m.y });
     blading = true;
-    hitMonster(m, damageOf() * crit * versus(m.kind) * mult * armor, ux * kn * armor, uy * kn * armor, crit > 1);
+    const dealt = damageOf() * crit * versus(m.kind) * mult * armor;
+    hitMonster(m, dealt, ux * kn * armor, uy * kn * armor, crit > 1);
+    const adds = elementalHit();   // v402: a catalyst adds its share of the blow as its element (through resistances)
+    if (adds && slimes.includes(m)) dealDamage(m, dealt * adds.share, { type: adds.type, source: 'player' });
     blading = false;
     if (crit > 1) lastStrike.crit = true;
     if (!slimes.includes(m)) lastStrike.defeats++;

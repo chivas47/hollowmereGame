@@ -30,6 +30,7 @@ const sheltered = () => G.paused || worldHeld() || G.graceT > 0;
 export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical', heavy = false } = {}) {
   if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
+  if (source && Math.random() < value('blockChance')) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v402: a shield turns a creature's blow (never lava or a falling stone)
   const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source, heavy }).amount);
   if (n <= 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }
   S.hp = Math.max(0, S.hp - n);

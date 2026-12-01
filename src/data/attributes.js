@@ -20,7 +20,9 @@ export const ATTRIBUTES = Object.freeze({
   // v397 (roadmap 127): what the creatures' debuffs change (systems/afflictions.js lists who reads each).
   critChance: own({ base: 0, kind: 'chance', name: 'Critical chance' }),       // v399 (128c): on top of rings, the scout and the forge
   critPower: own({ base: 1, kind: 'mult', name: 'Critical damage' }),
-  attackSpeed: own({ base: 1, kind: 'mult', name: 'Attack speed' }),          // the weapon's cooldown is divided by it
+  attackSpeed: own({ base: 1, kind: 'mult', name: 'Attack speed' }),
+  blockChance: own({ base: 0, kind: 'chance', name: 'Block chance' }),        // v402 (128d): a shield turns a creature's blow aside
+  xpMult: own({ base: 1, kind: 'mult', name: 'Skill XP' }),                   // v402: a tome; every skill's XP          // the weapon's cooldown is divided by it
   missChance: own({ base: 0, kind: 'chance', name: 'Miss chance' }),          // a swing misses a creature
   healReceived: own({ base: 1, kind: 'mult', name: 'Healing received' }),     // food and healing effects
   maxHpMult: own({ base: 1, kind: 'mult', name: 'Max health' }),              // health is held under max x this

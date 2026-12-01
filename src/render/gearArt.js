@@ -21,11 +21,17 @@ const SHAPES = {
   amulet: pad(['', '..k........k', '...k......k', '....k....k', '.....k..k', '......kk', '.....kMMk', '....kMMMMk', '....kMMMMk', '.....kMMk', '......kk']),
   ring: pad(['', '', '', '.......kk', '......kMMk', '....kkkkkkkk', '...kMk....kMk', '..kMk......kMk', '..kMk......kMk', '..kMk......kMk', '...kMk....kMk', '....kkkkkkkk']),
   trinket: pad(['', '', '.......kk', '......kMMk', '.....kMMMMk', '....kMMMMMMk', '...kMMMMMMMMk', '....kMMMMMMk', '.....kMMMMk', '......kMMk', '.......kk']),
+  // v402 (roadmap 128d): the off hands that are not shields
+  tome: pad(['', '..kkkkkkkkkkk', '..kMMMMMMMMMMk', '..kMkkkkkkkMMk', '..kMMMMMMMMMMk', '..kMkkkkkkMMMk', '..kMMMMMMMMMMk', '..kMMMMMMMMMMk', '..kMMMMMMMMMMk', '..kkkkkkkkkkkk', '..kWWWWWWWWWWk', '..kkkkkkkkkkkk']),
+  orb: pad(['', '', '......kkkk', '.....kMMMMk', '....kMWMMMMk', '....kMMMMMMk', '....kMMMMMMk', '.....kMMMMk', '......kkkk', '.....kkkkkk', '....kkkkkkkk']),
+  dagger: pad(['', '.............k', '............kMk', '...........kMk', '..........kMk', '.........kMk', '........kMk', '...k...kMk', '....k.kMk', '.....kkk', '....kk.k', '...kk', '..kk']),
 };
-function paint(rows, main, edge) {
+// v402: the shape a base kind's icon takes (off hands by what they are).
+const SHAPE_OF = (b) => (b.sub === 'tome' ? 'tome' : b.sub === 'catalyst' ? 'orb' : b.sub === 'dagger' ? 'dagger' : b.kind);
+function paint(rows, main, edge, light = 'rgba(255,255,255,.75)') {   // W: a glint or a page edge
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
   const g = cv.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = ch === 'M' ? main : ch === 'k' ? edge : null; if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } }));
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = ch === 'M' ? main : ch === 'k' ? edge : ch === 'W' ? light : null; if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } }));
   return cv.toDataURL();
 }
 const cache = {};
@@ -41,7 +47,9 @@ export function pieceIconURL(uid) {
   }
   if (b.kind === 'boots') return (cache[`b:${b.look}`] ||= paint(SHAPES.boots, CLOTHES[b.look]?.color || '#6b5a48', '#1c1712'));
   const key = b.ring || b.trinket;
-  return key ? iconURL(key, ITEM_KIND[key]) : slotOutline(b.kind);
+  if (key) return iconURL(key, ITEM_KIND[key]);
+  const shape = SHAPE_OF(b);   // v402: helmets, chest armor, gloves, amulets and off hands in their own colour
+  return (cache[`s:${shape}:${b.color}`] ||= paint(SHAPES[shape] || SHAPES.trinket, b.color || '#8a5a32', '#1c1712'));
 }
 // The farmer in their outfit, facing you, for the middle of the screen (CSS scales it, pixelated).
 // v400: drawn once per look (the farmer's profile and outfit), so the browser keeps one decoded image.

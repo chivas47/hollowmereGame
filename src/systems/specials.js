@@ -44,7 +44,11 @@ export function special(who = 'you') {
     st.cooldown = sp.cooldown; ok = true;
     G.S.specialUsed = true;   // v286 (94c): its tip has done its job (G.S is shared; inside run('p2') too)
     if (kind === 'dagger') { st.stabs = sp.stabs; st.stabT = 0; }
-    else if (kind === 'club') {
+    else if (kind === 'staff') {   // v402: the sweep: everything round you takes a blow and is thrown back
+      playAnim('sword', { gate: false, dur: 0.35, from: -90, to: 270, strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true });
+      strikeArea(G.S.x, G.S.y - 4, sp.radius, sp.mult, sp.knock);
+      ring(G.S.x, G.S.y - 6, 'rgba(216,240,255,.85)', sp.radius, 0.3);
+    } else if (kind === 'club') {
       st.slamT = sp.windup;
       playAnim('sword', { gate: false, dur: sp.windup + 0.15, from: -1.6, to: 0.4, strike: 0.9, root: sp.windup, weapon: 'club', trail: false, reach: 12 });
     } else {
