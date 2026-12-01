@@ -69,3 +69,8 @@ None: no prices, energy or loot change, so no Stardew counterpart and no balance
 2. **Neighbours' faces:** drawn from their walking sprites (no new art, ready now), or new portrait art (a big art
    item of its own)? I'd start with their sprites; portraits can come later without changing the kit.
 3. **Order:** 125a to 125e as listed (the Bag first, since you named it), or another?
+
+## Nuno's answers (December 2026)
+
+All three as recommended: missing entries as dark silhouettes; neighbours' faces from their walking sprites (portraits
+can replace them later); the order 125a to 125e as listed, the Bag first.

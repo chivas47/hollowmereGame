@@ -537,12 +537,12 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 125 | Menus by picture: the plan | design | in progress (chivas47/hollowmereGame#422) | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Three questions for Nuno. |
-| 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | needs decision | |
-| 125b | Shops and trades by picture | polish | needs decision | |
-| 125c | Crafting and cooking as recipe cards | polish | needs decision | |
-| 125d | The Journal's collections as grids; faces for People and Friends | polish | needs decision | |
-| 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | needs decision | |
+| 125 | Menus by picture: the plan | design | in progress (chivas47/hollowmereGame#422) | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Nuno: silhouettes for missing entries, faces from the walking sprites, 125a to 125e in order. |
+| 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | next | |
+| 125b | Shops and trades by picture | polish | queued | |
+| 125c | Crafting and cooking as recipe cards | polish | queued | |
+| 125d | The Journal's collections as grids; faces for People and Friends | polish | queued | |
+| 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | queued | |
 
 ## Done
 
