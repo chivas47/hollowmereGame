@@ -66,6 +66,7 @@ function middleOf(g) {
 export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted, the floor type the ladder you took leads to
   const Z = zoneOf(zone), eff = Z.eff(n), R = floorRoll('floor', n, Z.salt);
   Object.assign(MINE, { tremor: null, flood: null, vents: null, gust: null, smoke: null, dark: null });   // v391: no floor's mechanics carry to the next (a top room returns early)
+  MAPS.mine.sky = !!Z.sky;   // v394: an open-air zone (the Peak) is lit by the hour (render/renderer.js), its top room too
   // 1. the one-room floor every zone starts from (the bands replace it below)
   let g = solidGrid();
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) g[y][x] = R() < Z.walls ? 'X' : Z.lava && R() < Z.lava ? '~' : 'f';
@@ -389,6 +390,7 @@ const shade = typeof document !== 'undefined' ? document.createElement('canvas')
 addLayer(95, (c) => {
   if (G.S.map !== 'mine') return;
   if (MINE.dark && shade) return darkness(c);   // v370
+  if (MAPS.mine.sky) return;   // v394: under the sky: no ring of cave dark (the renderer tints by the hour)
   const px = (G.view || G.S).x, py = (G.view || G.S).y - 6;   // v139: around the farmer this view follows
   const glow = G.S.rings?.some((r) => r === 'glowring' || RINGS[r]?.counts?.includes('glowring')) ? 1.4 : 1;   // v36: the glow ring (v251: or the umbrite band)
   const lit = MINE.special === 'landmark' ? 2.6 : MINE.special === 'guardian' ? 2 : 1;   // v367: a camp is lit by its fire, a lair so you can see what you fight

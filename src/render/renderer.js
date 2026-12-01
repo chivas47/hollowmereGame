@@ -255,7 +255,8 @@ function drawWorld(c) {
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
   collectEntities().sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
   drawLayers(c, 50, 999);
-  if (MAPS[G.S.map].base !== 'cave' && MAPS[G.S.map].base !== 'house') tint(c);
+  const here = MAPS[G.S.map];
+  if (here.sky || (here.base !== 'cave' && here.base !== 'house')) tint(c);   // v394: a cave map under the sky (the Peak's floors) takes the hour's light
   drawLayers(c, 1000, 1999);   // v72: above the tint (fireflies)
   c.restore();
 }
