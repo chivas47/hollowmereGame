@@ -48,7 +48,7 @@ function land(f) {
   g[f.y][f.x] = t; MINE.rocks[`${f.x},${f.y}`] = { hp: ROCKS[t].hp };
   retile('mine', [[f.x, f.y]]);
   if (f.x === tx && f.y === ty) {
-    hurtPlayer(Math.round(G.S.maxHp * MINE.tremor.hurt), f.x * T + 8, f.y * T - 8);
+    hurtPlayer(Math.round(G.S.maxHp * MINE.tremor.hurt), f.x * T + 8, f.y * T - 8, { type: 'environmental' });
     const clear = spots(tx, ty, 2).sort((A, B) => Math.hypot(A[0] - tx, A[1] - ty) - Math.hypot(B[0] - tx, B[1] - ty))[0];
     if (clear) placePlayer('mine', clear[0], clear[1], G.S.dir);
     notify('A stone crashes down on you!');

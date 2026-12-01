@@ -9,6 +9,7 @@ import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
+import { loadRecords } from '../systems/status/persist.js';
 import { HOTBAR, SLOT_COUNT, ITEM_SLOTS } from '../data/hotbar.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { SKILLS } from '../data/skills.js';
@@ -46,7 +47,7 @@ export function newState() {
       skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100 },   // v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
     traditions: { blessed: 0, floated: [] },   // v110: the day the wishing stone was last touched, the years a lantern was floated
-    blessing: null,     // v110: today's blessing { id, until, ...effects } (systems/traditions.js, read by buffs.js)
+    status: { player: [] },   // v396 (roadmap 126): the player's active statuses, plain records (systems/status)
     shortcuts: {},      // v106: shortcuts cut open, by id (systems/shortcuts.js)
     qbag: {},           // item -> [fine, prime, heirloom] counts within bag (see systems/quality.js)
     soil: {},           // farm: "x,y" -> { w: watered, crop: { type, age, dead } | null }
@@ -85,7 +86,7 @@ export function newState() {
     mineDeepest: 0,                                     // deepest mine floor reached
     climbs: { vent: { rested: 0 }, peak: { rested: 0 } },   // v391 (roadmap 123b): the Ember Vent's and the Smoke Peak's camps: the day each fire was last rested at
     sunken: { rested: 0, beaten: [] },   // v383 (roadmap 122b): the Sunken Cavern's bands: the day its camp's fire was last rested at; v386 (122f): bands whose guardian has fallen
-    hollow: { beaten: [], rested: 0, prayed: 0, ward: null, smeltDay: 0, smelted: 0, crackDay: 0, cracked: 0 },                  // v367 (roadmap 120b): Hollow bands whose guardian is beaten (data/hollow.js), the day the camp's fire was last rested at
+    hollow: { beaten: [], rested: 0, prayed: 0, smeltDay: 0, smelted: 0, crackDay: 0, cracked: 0 },                  // v367 (roadmap 120b): Hollow bands whose guardian is beaten (data/hollow.js), the day the camp's fire was last rested at
     kit: Object.fromEntries(Object.keys(PLACEABLES).map((k) => [k, 0])),   // crafted objects not yet placed
     bagFav: [], bagView: { view: 'grid', sort: 'kind' },   // v113: pinned bag items (ids, see systems/bag.js) and how the Bag shows them
     kitSel: 'sprinkler',                                // object the kit slot places (see systems/placeables.js)
@@ -138,7 +139,7 @@ export function newState() {
     specialUsed: false,                                 // v286 (94c): the weapon special has been used once, so its tip stays quiet
     brazier: false,                                     // v260 (85i): the challenge brazier at the lodge burns                  // v252 (85c): kinds met and what each has dropped (systems/bestiary.js)
     recipes: ['friedegg'], fridge: {},                 // v35: dishes you can cook; what the kitchen fridge holds
-    buff: null, drink: null, luck: 0,                   // v35: food and drink buffs, today's luck (systems/buffs.js)
+    luck: 0,                                           // v35: today's luck (systems/buffs.js); v396: food and drink buffs are statuses
     wish: {}, wishfruits: 0,                            // v35: wishfruit sources found, wishfruit eaten
     professions: {},                                    // v34: skill -> [level-5 pick, level-10 pick] (systems/professions.js)
     energyBonus: 0,                                     // derived from skill milestones, see systems/skills.js
@@ -156,10 +157,11 @@ export function merge(saved) {
   s.bag = Object.assign(newState().bag, saved.bag || {});
   const ho = saved.hollow;   // v367
   s.hollow = { beaten: Array.isArray(ho?.beaten) ? ho.beaten.filter((b) => typeof b === 'string') : [], rested: Number.isFinite(ho?.rested) ? ho.rested : 0,
-    prayed: Number.isFinite(ho?.prayed) ? ho.prayed : 0, ward: ho?.ward && Number.isFinite(ho.ward.until) && Number.isFinite(ho.ward.defense) ? { id: 'ward', until: ho.ward.until, defense: ho.ward.defense } : null,   // v370
+    prayed: Number.isFinite(ho?.prayed) ? ho.prayed : 0,   // v370 (v396: the ward is a status)
     smeltDay: Number.isFinite(ho?.smeltDay) ? ho.smeltDay : 0, smelted: Number.isFinite(ho?.smelted) ? ho.smelted : 0,   // v371
     crackDay: Number.isFinite(ho?.crackDay) ? ho.crackDay : 0, cracked: Number.isFinite(ho?.cracked) ? ho.cracked : 0 };   // v372
   const cl = saved.climbs;   // v391
+  s.status = { player: Array.isArray(saved.status?.player) ? saved.status.player : [] };   // v396: checked after the migrations, below
   s.climbs = Object.fromEntries(['vent', 'peak'].map((k) => [k, { rested: Number.isFinite(cl?.[k]?.rested) ? cl[k].rested : 0 }]));
   const su = saved.sunken;   // v383
   s.sunken = { rested: Number.isFinite(su?.rested) ? su.rested : 0, beaten: Array.isArray(su?.beaten) ? su.beaten.filter((b) => typeof b === 'string') : [] };
@@ -271,6 +273,7 @@ export function merge(saved) {
   if (!Array.isArray(s.quests)) s.quests = [];
   if (!PLACEABLES[s.kitSel]) s.kitSel = 'sprinkler';
   migrate(s, saved);   // old saves' upgrades (core/migrations.js), then the checks below
+  s.status.player = loadRecords(s.status.player);   // v396: each status record checked (systems/status/persist.js)
   // v319 (roadmap 111): tips added since this farm was saved are marked seen once it is past its first week (core/stage.js).
   // A save with a tip list but no generation is from v311 to v318 (generation 1); one with neither, from before the tips.
   const tipsFrom = Number.isInteger(saved.tipsGen) ? saved.tipsGen : Array.isArray(saved.tips) ? 1 : 0;

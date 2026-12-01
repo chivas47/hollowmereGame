@@ -13,6 +13,7 @@ import { rng } from '../render/pixel.js';
 import { placePlayer, useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { has } from './professions.js';
+import { apply as applyStatus } from './status/index.js';
 import { luck } from './buffs.js';
 import { GEODE_CHANCE, geodeFor } from '../data/guild.js';
 import { CAVERN } from '../data/cavern.js';
@@ -366,11 +367,10 @@ export function lightBrazier(tx, ty) {
   changed();
   return true;
 }
-on('day:start', () => { if (G.S.hollow) G.S.hollow.ward = null; });   // the ward lasts until the day ends
 export function prayAtAltar() {
   const H0 = G.S.hollow;
   if (H0.prayed === G.S.day) { notify('The bones are quiet. Come back tomorrow.'); return false; }
-  H0.prayed = G.S.day; H0.ward = { id: 'ward', until: END, ...CRYPT.ward };
+  H0.prayed = G.S.day; applyStatus('player', 'ward', { until: END, params: { levels: CRYPT.ward }, source: 'altar' });   // v396: a status, until the day ends
   emit('sfx', 'chime');
   notify(`You kneel at the bone altar. A cold calm settles over you: defense +${CRYPT.ward.defense} until the day ends.`);
   changed();

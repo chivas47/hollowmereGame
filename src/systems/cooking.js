@@ -1,7 +1,7 @@
 // Cooking, buffs, daily luck and the wishfruit (v35).
 // Recipes known: G.S.recipes (keys of DISHES). Cook at the farmhouse stove (the kitchen, from the first house
 // upgrade) with what is in the bag and the fridge (G.S.fridge, a kitchen counter). Eating a dish restores energy and
-// health and may give a buff: G.S.buff (food) and G.S.drink, each { id, until, ...effects }, gone at bedtime.
+// health and may give a buff: the food or drink status (v396, systems/status), its bonuses as levels, gone at bedtime.
 // Daily luck: G.S.luck, rolled each morning; luck buffs add to it (luck()). Recipes come from the cooking show on the
 // TV (furniture), from neighbours at 3 and 7 hearts and from the seed stall.
 // Wishfruit: five in the valley (G.S.wish: source -> true), each eaten one +34 max energy (G.S.wishfruits).
@@ -18,6 +18,7 @@ import { recalcStats } from './upgrades.js';
 import { addItem } from './quality.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { hearts } from './npcs.js';
+import { apply as applyStatus } from './status/index.js';
 import { buff } from './buffs.js';
 import { skillLevel } from './skills.js';
 import { SKILLS } from '../data/skills.js';
@@ -63,7 +64,7 @@ export function eat(k) {
   S.energy = Math.min(S.maxEnergy, S.energy + d.energy);
   S.hp = Math.min(S.maxHp, S.hp + Math.round(d.energy * HEALTH_PER_ENERGY));
   if (d.buff) {
-    S[d.drink ? 'drink' : 'buff'] = { id: k, until: S.time + (d.mins || 600), ...d.buff };
+    applyStatus('player', d.drink ? 'drink' : 'food', { until: S.time + (d.mins || 600), params: { levels: d.buff }, source: k });   // v396
     recalcStats();
   }
   notify(`You eat the ${d.name.toLowerCase()}. +${d.energy} energy.${d.buff ? ` ${buffText(d.buff)}.` : ''}`);
@@ -77,7 +78,7 @@ export const buffText = (b) => Object.entries(b).map(([k, v]) => (k === 'maxEner
 const WEEK = 7;
 on('day:start', (report) => {
   const S = G.S;
-  S.buff = null; S.drink = null; recalcStats();
+  recalcStats();   // v396: the food and drink statuses end with the day (systems/status/scheduler.js)
   S.luck = Math.round((LUCK.min + Math.random() * (LUCK.max - LUCK.min)) * 1000) / 1000;
   report.luck = S.luck;
   for (const [k, d] of Object.entries(DISHES)) {   // neighbours' recipes

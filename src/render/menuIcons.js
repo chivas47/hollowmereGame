@@ -40,9 +40,11 @@ export const MENU_ICONS = {
 };
 
 // Draws icon `name` into a 16x16 canvas.
-export function drawMenuIcon(cv, name) {
-  const g = cv.getContext('2d'), rows = MENU_ICONS[name];
+export function drawMenuIcon(cv, name) { paintLetters(cv, MENU_ICONS[name]); }
+// v396: any letter-art icon in this palette (render/statusIcons.js uses it too).
+export function paintLetters(cv, rows) {
   if (!rows) return;
+  const g = cv.getContext('2d');
   g.clearRect(0, 0, 16, 16);
   rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); } }));
 }

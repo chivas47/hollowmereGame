@@ -13,6 +13,7 @@ import { special, specialWait, resetSpecials } from '../src/systems/specials.js'
 import { hurtPlayer } from '../src/systems/health.js';
 import { placePlayer } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
+import { flag as statusFlag, statuses } from '../src/systems/status/index.js';
 
 const WEAPON_SLOT = HOTBAR.indexOf('sword');
 function arena(weapon, n = 1) {
@@ -84,5 +85,5 @@ test('the club slams everything around you after its leap, and dazes it', () => 
   tick(SPECIALS.club.windup + 0.05);
   assert.ok(a.hp < 1000 && b.hp < 1000, 'both sides hit');
   assert.equal(far.hp, 1000, 'out of reach');
-  assert.ok(a.frozen > 0.5, 'dazed');
+  assert.ok(statusFlag(a, 'immobile') && statuses(a).find((r) => r.id === 'stunned').left > 0.5, 'dazed (v396: the stunned status)');
 });

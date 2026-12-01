@@ -34,7 +34,7 @@ export function crumbleTurn(dt) {
     retile('mine', [[x, y]]);
     const p = playerTile();
     if (p.tx === x && p.ty === y) {
-      hurtPlayer(Math.round(S.maxHp * LAVA.burn), S.x, S.y + 8);
+      hurtPlayer(Math.round(S.maxHp * LAVA.burn), S.x, S.y + 8, { type: 'fire' });
       const [sx, sy] = safe || [2, 1];
       placePlayer('mine', sx, sy, S.dir);
       notify('The bridge gives way! You scramble back out of the lava, burned.');

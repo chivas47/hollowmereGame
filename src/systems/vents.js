@@ -64,7 +64,7 @@ export function ventTurn(dt) {
   const { tx, ty } = playerTile();
   LINES.forEach((l, i) => { if (before[i] !== 'blast' && phaseOf(l) === 'blast' && l.cells.some(([x, y]) => Math.abs(x - tx) + Math.abs(y - ty) <= 6)) emit('sfx', 'emberAlert'); });   // only the lines near you
   const hot = LINES.find((l) => phaseOf(l) === 'blast' && l.cells.some(([x, y]) => x === tx && y === ty));
-  if (hot && !burnt) { burnt = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * MINE.vents.hurt)), G.S.x, G.S.y + T); }
+  if (hot && !burnt) { burnt = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * MINE.vents.hurt)), G.S.x, G.S.y + T, { type: 'fire' }); }
 }
 addWorldUpdater((dt) => { if (!G.paused) ventTurn(dt); });
 

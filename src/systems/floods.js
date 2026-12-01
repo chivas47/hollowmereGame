@@ -57,6 +57,6 @@ export function floodTurn(dt, { chill = true } = {}) {
   if (!chill || !F.chill) return;
   const { tx, ty } = playerTile();
   if (MAPS.mine.grid[ty]?.[tx] !== FLOOD) { cold = 0; return; }
-  if ((cold += dt) >= 1) { cold -= 1; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * F.chill)), G.S.x, G.S.y + T); }
+  if ((cold += dt) >= 1) { cold -= 1; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * F.chill)), G.S.x, G.S.y + T, { type: 'frost' }); }
 }
 addWorldUpdater((dt) => { if (!G.paused) floodTurn(dt); });

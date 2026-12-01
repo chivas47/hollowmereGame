@@ -143,6 +143,18 @@ export const MIGRATIONS = [
     if (d > 0) s.cutscenes.peak ||= s.day;
     if (d >= 10) s.cutscenes.summit ||= s.day;
   } },
+  // v396 (roadmap 126): the food and drink buffs, the blessing and the Hollow's ward became statuses
+  // (G.S.status.player). One still running in the save carries on, with its bonuses and its time.
+  { v: 17, run(s, saved) {
+    const old = [['food', saved.buff], ['drink', saved.drink], ['blessing', saved.blessing], ['ward', saved.hollow?.ward]];
+    let seq = Math.max(0, ...s.status.player.map((r) => r.seq));
+    for (const [id, b] of old) {
+      if (!b || typeof b !== 'object' || !Number.isFinite(b.until) || b.until <= (s.time || 0)) continue;
+      const levels = Object.fromEntries(Object.entries(b).filter(([k, v]) => k !== 'id' && k !== 'until' && Number.isFinite(v)));
+      s.status.player.push({ id, seq: ++seq, stacks: 1, left: null, until: b.until, params: { levels }, src: typeof b.id === 'string' ? b.id : null, ticks: [null], data: {} });
+    }
+    delete s.buff; delete s.drink; delete s.blessing; if (s.hollow) delete s.hollow.ward;
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;

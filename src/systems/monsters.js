@@ -13,7 +13,6 @@ import { SLIME } from '../data/minerals.js';
 import { RARE_DROP, DROP_POOL, SPECIALS } from '../data/weapons.js';
 import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf } from '../data/monsters.js';
 import { heard, MONSTER_SOUNDS } from '../data/audio.js';
-import { SAVAGE } from '../data/guild.js';
 import { CAVERN } from '../data/cavern.js';
 import { VENT } from '../data/forge.js';
 import { PEAK } from '../data/nuts.js';
@@ -24,6 +23,7 @@ import { MONSTERS as SHEET } from '../data/sprites.js';
 import { moveBox, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
+import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource } from './status/index.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf } from './gear.js';
 import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
@@ -279,7 +279,7 @@ addWorldUpdater((dt) => {
     if ((f === G.S ? G.block : f.block) > 0) {   // the sword's block sends it back
       s.vx = -s.vx; s.vy = -s.vy; s.back = true; s.t = SHOOT.life;
       emit('player:blocked', { x: s.x, y: s.y, who: f === G.S ? 'you' : 'p2' });
-    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(s.dmg, s.x, s.y); }
+    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(s.dmg, s.x, s.y, { type: s.type || 'physical' }); }
   }
 });
 for (const ev of ['mine:floor', 'map:changed', 'day:start']) on(ev, () => { shots.length = 0; });
@@ -326,7 +326,8 @@ addWorldUpdater((dt) => {
   if (!farmers.length || !slimes.length) return;
   for (const m of [...slimes]) {
     if (m.hurt > 0) m.hurt -= dt;
-    if (m.frozen > 0) { m.frozen -= dt; continue; }   // v39: the frost rod
+    if (m.frozen > 0) { m.frozen -= dt; continue; }   // v125: hit-stop
+    if (statusFlag(m, 'immobile')) continue;   // v396: frozen by the frost rod, stunned by a slam (systems/status)
     m.hop += dt;
     const active = m.hop % HOP < HOP_ACTIVE;
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
@@ -363,7 +364,7 @@ addWorldUpdater((dt) => {
     }
     if (untouchable(m)) { if (G.S.map !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
     if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
-    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1), m.x, m.y);   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
+    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1), m.x, m.y, { source: m, type: MONSTERS[m.kind || 'slime'].dmgType || 'physical' });   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
     if (G.S.map !== slimeMap) return;   // fainting moved us out
   }
 });
@@ -374,7 +375,6 @@ addWorldUpdater((dt) => {
 // swing is buffered. The last step is the finisher: a spin (sword), a lunging stab (dagger) or a slam (club).
 let cooldown = 0, since = 99, combo = 0, buffered = false;
 addUpdater((dt) => {
-  if (G.savageT > 0) G.savageT = Math.max(0, G.savageT - dt);   // v230: the savage ring's burst wears off
   if (cooldown > 0) {
     cooldown -= dt;
     if (cooldown <= 0 && buffered) { buffered = false; if (!G.paused && slotKind(G.S) === 'sword') strike(); }
@@ -398,7 +398,7 @@ function defeat(m) {
   const pool = DROP_POOL(m.floor || 1, m.zone);
   if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `The ${d.name.toLowerCase()} dropped`);
   if (wearing('leechring')) G.S.hp = Math.min(G.S.maxHp, G.S.hp + 2);
-  if (wearing('savagering')) G.savageT = SAVAGE.time;   // v230
+  if (wearing('savagering')) applyStatus('player', 'savage');   // v230 (v396: a status)
   if (weaponEnchant() === 'vampiric') G.S.hp = Math.min(G.S.maxHp, G.S.hp + 3);   // v39
   if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; G.S.bag[k] = (G.S.bag[k] || 0) + 1; }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
@@ -409,13 +409,15 @@ function defeat(m) {
 }
 // v37: hurts a monster (bombs and the blast ring use it too); knock: [kx, ky] push. v74: crit marks a critical hit
 // for the damage number (systems/animation.js listens to monster:hit).
-export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false) {
+// v396: resolved, the hit has been through systems/status/combat.js already (damage over time, reflection).
+export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = false) {
   if (!slimes.includes(m) || untouchable(m)) return;   // v253: a burrower under the floor
   if (m.hidden || m.shell) {   // v253: the first hit only cracks a mimic's shell
     wake(m); m.shell = false; m.hurt = 0.25;
     emit('monster:crack', { x: m.x, y: m.y });
     return;
   }
+  if (!resolved) dmg = resolveHit({ amount: dmg, type: 'physical', target: m, source: blading ? 'player' : null, crit }).amount;   // v396: resistances, shields
   const kb = knockbackOf(m.kind);   // v350: heavy kinds are pushed less
   m.hp -= dmg; m.hurt = 0.25; m.kx = kx * kb; m.ky = ky * kb;
   emit('monster:hit', { x: m.x, y: m.y, dmg, crit, kx, ky, kind: m.kind || 'slime', color: m.color, blade: blading });   // v264: kind and colour for the chips; v280: blade, a weapon's blow (a slash mark)
@@ -495,7 +497,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0)
     const crit = Math.random() < critChance ? (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * fb.critPower : 1;   // v34 scout, desperado; v36 rings; v39 forge
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
     if (motion.hitstop) m.frozen = Math.max(m.frozen || 0, HIT_STOP);   // v125: hit-stop can be turned off
-    if (stun) m.frozen = Math.max(m.frozen || 0, stun);
+    if (stun) applyStatus(m, 'stunned', { duration: stun, source: 'player' });   // v396
     const armor = MONSTERS[m.kind || 'slime'].armored && weapon().kind !== 'club' ? ARMOR : 1;   // v257: blades glance off a shell
     if (armor < 1 && !untouchable(m)) emit('monster:clang', { x: m.x, y: m.y });
     blading = true;
@@ -624,3 +626,13 @@ export function cry(id, x, y) {
 }
 for (const [ev, id] of Object.entries(MONSTER_SOUNDS)) on(ev, ({ x, y }) => cry(id, x, y));
 on('monster:slain', ({ kind, x, y }) => cry(`${MONSTERS[kind].voice}Death`, x, y));
+
+// v396 (roadmap 126): creatures in the status system: which still exist (their statuses go with them), damage from
+// a status (over time, reflected) taken as a hit, and their health for lifesteal and healing effects.
+const isCreature = (o) => o !== 'player' && typeof o === 'object' && o !== null && 'hp' in o;
+addLifeCheck(isCreature, (m) => slimes.includes(m));
+addDamageSink(isCreature, (m, hit) => hitMonster(m, hit.amount, 0, 0, hit.crit, true));
+// A creature heals no higher than it stood when its first status took hold (most kinds keep no top of their own).
+const tops = new WeakMap();
+on('status:applied', ({ owner }) => { if (isCreature(owner) && !tops.has(owner)) tops.set(owner, owner.maxHp ?? owner.hp); });
+addResource('health', isCreature, (m) => m.hp, (m, n) => { m.hp = Math.min(tops.get(m) ?? m.hp, m.hp + n); });
