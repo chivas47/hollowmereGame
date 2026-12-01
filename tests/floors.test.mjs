@@ -162,11 +162,11 @@ test('a rune floor: step on every rune while the first is lit; one fading starts
   const runes = find(RUNE.off);
   assert.equal(runes.length, FLOORS.runes.count);
   assert.equal(MINE.exits.length, 0);
+  slimes.length = 0;   // a creature's knock moving you off a rune and back on would light it again (the test flaked)
   placePlayer('mine', ...runes[0], 'down'); tick(0.1);
   assert.equal(grid()[runes[0][1]][runes[0][0]], RUNE.on, 'lit');
   tick(FLOORS.runes.lasts + 1);
   assert.equal(grid()[runes[0][1]][runes[0][0]], RUNE.off, 'and it fades');
-  slimes.length = 0;   // after half a minute the floor's creatures would be all over you
   placePlayer('mine', 2, 2, 'down'); tick(0.1);   // step off: a rune lights as you step onto it
   for (const [x, y] of runes) { placePlayer('mine', x, y, 'down'); tick(0.1); }
   assert.ok(MINE.exits.length >= 1, 'all lit: the way down');
