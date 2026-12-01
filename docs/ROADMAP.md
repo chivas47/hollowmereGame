@@ -531,6 +531,19 @@ From the sweep after 123d (docs/POLISH.md finds 55 and 56). The sweep had photog
 |---|---|---|---|---|
 | 124a | Polish: the Smoke Peak under the sky | polish | needs decision | Find 56. A zone (or band) `sky` flag: no cave ring on the Peak's floors, its camp or the summit; the smoke banks and a dark modifier still apply. Night on the Peak would follow the open-air maps' night shade. |
 
+## Menus you read by picture (December 2026)
+
+Nuno (December 2026): menus easy to identify by looking, not reading; every item with its icon. Plan: docs/sketches/125-menus-by-picture.md.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 125 | Menus by picture: the plan | design | in progress | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Three questions for Nuno. |
+| 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | needs decision | |
+| 125b | Shops and trades by picture | polish | needs decision | |
+| 125c | Crafting and cooking as recipe cards | polish | needs decision | |
+| 125d | The Journal's collections as grids; faces for People and Friends | polish | needs decision | |
+| 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | needs decision | |
+
 ## Done
 
 | Item | PR |
