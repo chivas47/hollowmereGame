@@ -11,7 +11,11 @@ import { WEAPON_TIERS } from '../data/guild.js';
 import { CLOTHES } from '../data/clothing.js';
 import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND, GEAR_BAG, slotsFor, isGear } from '../data/gear.js';
 import { keyName } from '../core/controls.js';
-import { addModifierSource } from './status/index.js';
+import { addModifierSource, value } from './status/index.js';
+import { has } from './professions.js';
+import { TRINKETS } from '../data/forge.js';
+import { ATTRIBUTES } from '../data/attributes.js';
+import { SLOT_NAMES, RARITY_NAMES } from '../data/gear.js';
 
 // ---- Pieces and slots ----
 const gear = () => G.S.gear;
@@ -142,3 +146,51 @@ export const forgeBonus = () => ({
   defense: g('ambergem'),
 });
 export { SLOT_KIND };
+
+// ---- v399 (roadmap 128c): critical hits, and what a piece says about itself (the equipment screen) ----
+export const critChance = () => (has('scout') ? 0.1 : 0) + (wearing('tidering') ? 0.1 : 0) + forgeBonus().crit + value('critChance');
+export const critPower = () => (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * forgeBonus().critPower * value('critPower');
+
+const KIND_WORDS = { sword: 'Sword', dagger: 'Dagger', club: 'Hammer' };
+const statText = ([attr, op, v]) => {
+  const n = ATTRIBUTES[attr]?.name || attr;
+  return op === 'flat' ? (ATTRIBUTES[attr]?.kind === 'chance' ? `+${Math.round(v * 100)}% ${n}` : `+${v} ${n}`) : `+${Math.round(v * 100)}% ${n}`;
+};
+// { uid, name, rarity, rarityName, type, slot, lines: [{ text, kind: 'base' | 'affix' | 'special' }] }
+export function describePiece(uid) {
+  const p = piece(uid), b = baseOf(uid);
+  if (!p || !b) return null;
+  const lines = [];
+  let type = SLOT_NAMES[slotsFor(b.kind)[0]];
+  if (b.kind === 'weapon') {
+    const w = WEAPONS[b.weapon];
+    type = `${b.hands === 2 ? 'Two-handed' : 'One-handed'} ${(KIND_WORDS[w.kind] || w.kind).toLowerCase()}`;
+    lines.push({ text: `${tierDamage(uid)} damage`, kind: 'base' });
+    if (w.slow) lines.push({ text: 'Slow', kind: 'base' });
+    if (w.undead) lines.push({ text: `Hits the dead ${Math.round((w.undead - 1) * 100)}% harder`, kind: 'special' });
+    const gems = Object.entries(gemsOn(uid)).filter(([, n]) => n);
+    if (gems.length) lines.push({ text: `Forged: ${gems.map(([k, n]) => `${n} ${k}`).join(', ')}`, kind: 'special' });
+    if (G.S.weaponEnch[uid]) lines.push({ text: `Enchanted: ${G.S.weaponEnch[uid]}`, kind: 'special' });
+  }
+  for (const st of b.stats) lines.push({ text: statText(st), kind: 'base' });
+  if (b.grip) lines.push({ text: 'No sliding on ice', kind: 'special' });
+  for (const a of p.affixes) lines.push({ text: statText([a.attr, a.op || 'flat', a.value]), kind: 'affix' });
+  if (b.ring) lines.push({ text: RINGS[b.ring].desc, kind: 'special' });
+  if (b.trinket) lines.push({ text: TRINKETS[b.trinket].desc, kind: 'special' });
+  return { uid, name: b.kind === 'weapon' ? weaponLabel(uid) : b.name, rarity: p.rarity, rarityName: RARITY_NAMES[p.rarity] || p.rarity, type, slot: slotsFor(b.kind)[0], lines };
+}
+// What wearing uid would change against what is worn in its slot (for a ring, the ring it would replace):
+// [{ label, delta, better }], or null when the slot is empty or it is the piece worn.
+export function compareWith(uid) {
+  const b = baseOf(uid);
+  if (!b) return null;
+  const fits = slotsFor(b.kind), slot = fits.find((s) => !wornIn(s)) ? null : fits[fits.length - 1];
+  const other = slot ? wornIn(slot) : null;
+  if (!other || other === uid || isWorn(uid)) return null;
+  const out = [], ob = baseOf(other);
+  if (b.kind === 'weapon') { const d = Math.round((tierDamage(uid) - tierDamage(other)) * 10) / 10; if (d) out.push({ label: 'damage', delta: d, better: d > 0 }); }
+  const sum = (u, attr) => [...baseOf(u).stats.filter(([a]) => a === attr).map(([, , v]) => v), ...piece(u).affixes.filter((a) => a.attr === attr).map((a) => a.value)].reduce((x, y) => x + y, 0);
+  const attrs = new Set([...b.stats.map(([a]) => a), ...ob.stats.map(([a]) => a), ...piece(uid).affixes.map((a) => a.attr), ...piece(other).affixes.map((a) => a.attr)]);
+  for (const a of attrs) { const d = Math.round((sum(uid, a) - sum(other, a)) * 100) / 100; if (d) out.push({ label: (ATTRIBUTES[a]?.name || a).toLowerCase(), delta: d, better: d > 0 }); }
+  return { against: describePiece(other).name, changes: out };
+}
