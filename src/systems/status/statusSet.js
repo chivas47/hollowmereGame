@@ -6,6 +6,7 @@
 // Events (core/events.js), for the HUD, sound, effects and anything else that shows a status:
 //   status:applied, status:refreshed / stacked / extended (the policy's word), status:removed { reason },
 //   status:resisted, status:reacted, status:loop (a reaction chain cut short). Payload { owner, id, rec, ... }.
+// A behavior's onApply and onRefresh get ctx.chain, to pass on to any status it applies (the loop guard).
 import { G } from '../../core/game.js';
 import { emit } from '../../core/events.js';
 import { statusDef, behavior, policy } from './registry.js';
@@ -87,7 +88,12 @@ export class StatusSet {
     const inc = this.record(def, opts, scale), cur = def.stack.policy === 'independent' ? null : this.get(id);
     const did = cur ? policy(def.stack.policy)(cur, inc, def) : 'add';
     if (did === 'ignored') return null;
-    if (did !== 'add' && did !== 'replace') { this.changed(); emit(`status:${did}`, { owner: this.owner, id, rec: cur }); return cur; }
+    if (did !== 'add' && did !== 'replace') {
+      this.changed();
+      emit(`status:${did}`, { owner: this.owner, id, rec: cur });
+      this.forEachBehavior((ctx) => { if (ctx.rec === cur && ctx.b.onRefresh) ctx.b.onRefresh({ ...ctx, chain: [...chain, id] }); });   // v397: a stack reaching its threshold
+      return cur;
+    }
     if (did === 'replace') this.remove(cur, 'replaced');
     if (def.group) for (const r of [...this.list]) if (r.id !== id && statusDef(r.id).group === def.group) this.remove(r, 'replaced');
     if (def.stack.policy === 'independent') {
@@ -96,7 +102,7 @@ export class StatusSet {
     }
     this.list.push(inc);
     this.changed();
-    this.forEachBehavior((ctx) => { if (ctx.rec === inc && ctx.b.onApply) ctx.b.onApply(ctx); });
+    this.forEachBehavior((ctx) => { if (ctx.rec === inc && ctx.b.onApply) ctx.b.onApply({ ...ctx, chain: [...chain, id] }); });
     emit('status:applied', { owner: this.owner, id, rec: inc });
     return inc;
   }

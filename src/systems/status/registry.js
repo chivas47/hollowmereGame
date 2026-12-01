@@ -2,6 +2,7 @@
 // the core: status definitions (data, frozen deep on registration), behaviors (what a status does) and stacking
 // policies (what applying it again does). Every lookup is by string key, so saves and data never hold functions.
 import { STATUSES } from '../../data/statuses.js';
+import { DEBUFFS } from '../../data/debuffs.js';
 import { CATEGORIES } from '../../data/damage.js';
 
 const DEFS = new Map(), BEHAVIORS = new Map(), POLICIES = new Map();
@@ -41,10 +42,19 @@ export function definePolicy(name, fn) {
   if (POLICIES.has(name)) throw new Error(`stacking policy ${name} is already defined`);
   POLICIES.set(name, fn);
 }
+// A condition a periodic behavior may wait on (cfg.when): fn(owner) -> true while it holds ('moving').
+const CONDITIONS = new Map();
+export function defineCondition(name, fn) { CONDITIONS.set(name, fn); }
+export function condition(name) {
+  const c = CONDITIONS.get(name);
+  if (!c) throw new Error(`unknown status condition ${name}`);
+  return c;
+}
+
 export function policy(name) {
   const p = POLICIES.get(name);
   if (!p) throw new Error(`unknown stacking policy ${name}`);
   return p;
 }
 
-for (const [id, def] of Object.entries(STATUSES)) defineStatus(id, def);
+for (const [id, def] of Object.entries({ ...STATUSES, ...DEBUFFS })) defineStatus(id, def);   // v397: the creatures' debuffs

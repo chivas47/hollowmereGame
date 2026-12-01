@@ -1,5 +1,6 @@
 // Player movement, map exits and drawing.
 import { G } from '../core/game.js';
+import { flag as statusFlag } from './status/index.js';
 import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -33,7 +34,7 @@ const SIDE = { left: 'down', right: 'down', up: 'left', down: 'right' };   // th
 addUpdater((dt) => {
   rest(dt);
   if (G.cut) return;   // v240: a cutscene moves you (systems/cutscene.js)
-  if (G.lock || rooted() || seated()) {   // v74: tool wind-ups hold you in place; v305: so does a seat
+  if (G.lock || rooted() || seated() || statusFlag('player', 'immobile')) {   // v74: tool wind-ups hold you in place; v305: so does a seat; v397: rooted, frozen solid
     const surf = !seated() && !grips() && surfaceUnder(G.S);   // v375: except on ice, where you glide on mid-swing
     if (surf) slide(G.S, 0, 0, SPEED * speedMult(), dt, surf);
     G.moving = false; M.ease = 0; return;

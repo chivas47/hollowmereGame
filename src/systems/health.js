@@ -13,7 +13,7 @@ import { asThem, asPartnerStats } from './partner.js';
 import { fmtGold } from '../core/format.js';
 import { HURT } from '../data/animation.js';
 import { playCutscene, seen } from './cutscene.js';
-import { resolveHit, addDamageSink, addResource } from './status/index.js';
+import { resolveHit, addDamageSink, addResource, value } from './status/index.js';
 
 const INVULNERABLE = 1, KNOCKBACK = 10;
 // v281 (roadmap 93b): health low enough for the red pulse and the heartbeat; whether a farmer is in the red tint.
@@ -26,15 +26,15 @@ const sheltered = () => G.paused || worldHeld() || G.graceT > 0;
 // v396 (roadmap 126): opts { source (the creature, or null), type (data/damage.js) }: after armour (taken), the hit
 // goes through the status system (systems/status/combat.js) for resistances, immunity and shields. A hit brought to
 // nothing is turned aside like a block.
-export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical' } = {}) {
+export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical', heavy = false } = {}) {
   if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
-  const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source }).amount);
+  const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source, heavy }).amount);
   if (n <= 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }
   S.hp = Math.max(0, S.hp - n);
   G.hurtT = INVULNERABLE;
   emit('sfx', 'hurt');
-  emit('player:hurt', { who: 'you', n, x: S.x, y: S.y, map: S.map });   // v281 (93b): the red number and edge flash
+  emit('player:hurt', { who: 'you', n, x: S.x, y: S.y, map: S.map, source, heavy, type });   // v281 (93b): the red number and edge flash; v397: who, for their affliction
   const dx = S.x - fromX, dy = S.y - fromY, d = Math.hypot(dx, dy) || 1;
   moveBox(S, (dx / d) * KNOCKBACK, (dy / d) * KNOCKBACK);   // v73: slides along walls, stops flush
   changed();
@@ -112,5 +112,5 @@ addDamageSink((o) => o === 'player', (o, hit) => {
   changed();
   if (S.hp <= 0) faint();
 });
-addResource('health', (o) => o === 'player', () => G.S.hp, (o, n) => { G.S.hp = Math.max(0, Math.min(G.S.maxHp, G.S.hp + n)); changed(); });
+addResource('health', (o) => o === 'player', () => G.S.hp, (o, n) => { G.S.hp = Math.max(0, Math.min(Math.round(G.S.maxHp * value('maxHpMult')), G.S.hp + (n > 0 ? n * value('healReceived') : n))); changed(); });   // v397: curses cap it, lessen healing
 addResource('energy', (o) => o === 'player', () => G.S.energy, (o, n) => { G.S.energy = Math.max(0, Math.min(G.S.maxEnergy, G.S.energy + n)); changed(); });

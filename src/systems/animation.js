@@ -144,6 +144,8 @@ on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade }) => {
   }
   if (crit) shake(2, 0.15);
 });
+// v397 (roadmap 127): a swing that missed (a debuff's miss chance).
+on('combat:miss', ({ x, y }) => floatText(x, y - 14, 'Miss', '#c9b68e', { life: 0.6, rise: 10 }));
 // v281 (roadmap 93b): the hurt you took, as a red number over whoever took it (on your map).
 // v333: over whoever took it, on their map; only your own hurt shakes the screen.
 on('player:hurt', ({ who, n, x, y, map }) => {

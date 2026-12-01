@@ -2,7 +2,7 @@
 // it does, when it ends). It only listens: status events and the clock; gameplay never calls it.
 import { on } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
-import { statuses } from '../systems/status/index.js';
+import { statuses, statusDef } from '../systems/status/index.js';
 import { describeStatus } from '../systems/status/describe.js';
 import { drawStatusIcon } from '../render/statusIcons.js';
 
@@ -10,7 +10,7 @@ let shownKey = '', timed = false, since = 0;
 function render() {
   const box = document.getElementById('statuses');   // the HUD's, never a dialog's (dom.js $ is scoped to dialogs)
   if (!box) return;
-  const list = statuses('player').map((r) => describeStatus('player', r));
+  const list = statuses('player').filter((r) => !statusDef(r.id).hidden).map((r) => describeStatus('player', r));   // v397: helpers (a brief interruption) stay off
   timed = list.some((d) => d.ends.endsWith(' s'));
   const key = list.map((d) => `${d.id}:${d.stacks}:${d.ends}:${d.effects.join()}`).join('|');
   if (key === shownKey) return;

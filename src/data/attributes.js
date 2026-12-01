@@ -17,9 +17,18 @@ export const ATTRIBUTES = Object.freeze({
   mining: own({ base: 0, kind: 'level', name: 'Mining' }),
   ranching: own({ base: 0, kind: 'level', name: 'Ranching' }),
   combat: own({ base: 0, kind: 'level', name: 'Combat' }),
+  // v397 (roadmap 127): what the creatures' debuffs change (systems/afflictions.js lists who reads each).
+  attackSpeed: own({ base: 1, kind: 'mult', name: 'Attack speed' }),          // the weapon's cooldown is divided by it
+  missChance: own({ base: 0, kind: 'chance', name: 'Miss chance' }),          // a swing misses a creature
+  healReceived: own({ base: 1, kind: 'mult', name: 'Healing received' }),     // food and healing effects
+  maxHpMult: own({ base: 1, kind: 'mult', name: 'Max health' }),              // health is held under max x this
+  energyCost: own({ base: 1, kind: 'mult', name: 'Energy cost' }),            // every tool use
+  vision: own({ base: 1, kind: 'mult', name: 'Vision' }),                     // the light round you underground
+  damageTaken: own({ base: 1, kind: 'mult', name: 'Damage taken' }),          // every hit
+  heavyDamageTaken: own({ base: 1, kind: 'mult', name: 'Damage from heavy blows' }),   // charges
   // resist_<type>: the share of that damage ignored (1 or more: immune; below 0: a weakness).
-  ...Object.fromEntries(Object.keys(DAMAGE_TYPES).map((t) => [`resist_${t}`, own({ base: 0, kind: 'chance', name: `${DAMAGE_TYPES[t].name} resistance` })])),
+  ...Object.fromEntries(Object.keys(DAMAGE_TYPES).map((t) => [`resist_${t}`, own({ base: 0, kind: 'chance', name: `${DAMAGE_TYPES[t].name[0].toUpperCase()}${DAMAGE_TYPES[t].name.slice(1)} resistance` })])),
   // statusResist_<category>: how much shorter harmful effects of that category last (1 or more: they cannot take hold).
-  ...Object.fromEntries(CATEGORIES.map((c) => [`statusResist_${c}`, own({ base: 0, kind: 'chance', name: `${c} effect resistance` })])),
+  ...Object.fromEntries(CATEGORIES.map((c) => [`statusResist_${c}`, own({ base: 0, kind: 'chance', name: `${c[0].toUpperCase()}${c.slice(1)} effect resistance` })])),
 });
 export const isAttribute = (a) => Object.prototype.hasOwnProperty.call(ATTRIBUTES, a);

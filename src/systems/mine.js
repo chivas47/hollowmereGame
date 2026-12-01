@@ -13,7 +13,7 @@ import { rng } from '../render/pixel.js';
 import { placePlayer, useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { has } from './professions.js';
-import { apply as applyStatus } from './status/index.js';
+import { apply as applyStatus, value as statusValue } from './status/index.js';
 import { luck } from './buffs.js';
 import { GEODE_CHANCE, geodeFor } from '../data/guild.js';
 import { CAVERN } from '../data/cavern.js';
@@ -394,7 +394,8 @@ addLayer(95, (c) => {
   const px = (G.view || G.S).x, py = (G.view || G.S).y - 6;   // v139: around the farmer this view follows
   const glow = G.S.rings?.some((r) => r === 'glowring' || RINGS[r]?.counts?.includes('glowring')) ? 1.4 : 1;   // v36: the glow ring (v251: or the umbrite band)
   const lit = MINE.special === 'landmark' ? 2.6 : MINE.special === 'guardian' ? 2 : 1;   // v367: a camp is lit by its fire, a lair so you can see what you fight
-  const grad = c.createRadialGradient(px, py, 18 * glow * lit, px, py, 120 * glow * lit);
+  const sight = glow * lit * Math.max(0.3, statusValue('vision'));   // v397: sandblind
+  const grad = c.createRadialGradient(px, py, 18 * sight, px, py, 120 * sight);
   grad.addColorStop(0, 'rgba(6,5,10,0)');
   grad.addColorStop(1, 'rgba(6,5,10,.88)');
   c.fillStyle = grad;
@@ -405,7 +406,8 @@ addLayer(95, (c) => {
 function darkness(c) {
   const v = visible(), D = MINE.dark, p = G.view || G.S;
   const glow = G.S.rings?.some((r) => r === 'glowring' || RINGS[r]?.counts?.includes('glowring')) ? 1.4 : 1;
-  const lights = [{ x: p.x, y: p.y - 6, inner: D.inner * glow, outer: D.outer * glow }];
+  const see = glow * Math.max(0.3, statusValue('vision'));   // v397: sandblind
+  const lights = [{ x: p.x, y: p.y - 6, inner: D.inner * see, outer: D.outer * see }];
   MAPS.mine.grid.forEach((row, ty) => row.forEach((t, tx) => {
     const bx = tx * T + 8, by = ty * T + 8;
     if (t === CRYPT.lit && bx > v.x - D.brazier && bx < v.x + v.w + D.brazier && by > v.y - D.brazier && by < v.y + v.h + D.brazier) lights.push({ x: bx, y: by, inner: 16, outer: D.brazier });

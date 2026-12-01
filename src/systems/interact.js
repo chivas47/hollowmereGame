@@ -8,6 +8,9 @@ import { TOOL_BUFFER } from '../data/animation.js';
 import { on, emit } from '../core/events.js';
 import { advance } from './cutscene.js';
 import { useTarget } from './reach.js';
+import { flag as statusFlag } from './status/index.js';
+
+const HANDS = new Set(['hoe', 'can', 'rod', 'pick', 'sword', 'axe', 'pan']);   // what a knockdown stops (not seeds, talking or doors)
 
 // v75: one action per tool swing. A press during a swing is dropped, or kept if the swing is nearly over
 // (data/animation.js TOOL_BUFFER) and run as it ends, so spamming Use is never faster than steady presses.
@@ -20,6 +23,7 @@ export function act(at = null) {
   const { tx, ty } = at || useTarget();
   G.lastUse = { tx, ty };
   const ctx = { tx, ty, tile: tileAt(tx, ty), mapId: G.S.map, item: slotKind(G.S) };
+  if (HANDS.has(ctx.item) && statusFlag('player', 'noAttack')) return;   // v397: knocked down, dazed: no swing, no tool
   emit('use', ctx);   // v101: systems/hints.js listens for presses that give no feedback at all
   runInteractions(ctx);
   emit('used', ctx);

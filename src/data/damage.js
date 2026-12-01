@@ -10,6 +10,7 @@ export const DAMAGE_TYPES = freezeAll({
   fire:          { name: 'fire', category: 'elemental' },           // lava, the Bellows' vents, bombs
   frost:         { name: 'frost', category: 'elemental' },          // the Necropolis' cold water
   poison:        { name: 'poison', category: 'elemental' },
+  shock:         { name: 'lightning', category: 'elemental' },     // v397: the storm wing
   arcane:        { name: 'arcane', category: 'magical' },
   environmental: { name: 'environmental', category: 'environmental' },   // tremors, cave-ins, spikes
   psychic:       { name: 'psychic', category: 'psychological' },

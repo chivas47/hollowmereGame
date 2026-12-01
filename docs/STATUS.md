@@ -12,7 +12,7 @@ timer or adds to a stat by hand.
 | Attributes | `src/data/attributes.js` | Everything a modifier may change, with its base (defense, attackMult, moveSpeed, luck, skills, resist_<type>, statusResist_<category>) |
 | Damage types | `src/data/damage.js` | Damage types and their categories (physical, elemental, magical, environmental, psychological) |
 | Registry | `src/systems/status/registry.js` | `defineStatus`, `defineBehavior`, `definePolicy`, looked up by name |
-| Behaviors | `src/systems/status/behaviors.js` | modify, periodic (damage over time, healing, drain), control (immobile, rooted, ...), shield, reflect, lifesteal |
+| Behaviors | `src/systems/status/behaviors.js` | modify, periodic (damage over time, healing, drain; `apply` a status each tick; `when` a condition), control (immobile, noAttack), shield, reflect, lifesteal, chain (puts other statuses on), threshold (stacks become another status), pick (one of several modifier sets, rolled) |
 | Stacking | `src/systems/status/policies.js` | replace, refresh, stack, extend, independent, ignore |
 | One owner's statuses | `src/systems/status/statusSet.js` | Apply (resistance, blocking, reactions, stacking, groups), remove, flags, the modifiers for the calculator, time passing |
 | Calculator | `src/systems/status/modifiers.js` | `value(attr, owner, base)`: the only place an attribute is worked out |
@@ -20,6 +20,7 @@ timer or adds to a stat by hand.
 | Scheduler | `src/systems/status/scheduler.js` | One world updater for every status in the game; day end |
 | Saves | `src/systems/status/persist.js` | Checking saved records on load |
 | Words | `src/systems/status/describe.js` | What a status tells the player (name, effects, when it ends) |
+| Creatures' debuffs | `src/data/debuffs.js`, `src/systems/afflictions.js` | v397 (roadmap 127): every creature's and boss's debuff, the share of blows that give it; the player's caps (max energy, health) kept in step |
 | HUD | `src/ui/statusBar.js`, `src/render/statusIcons.js` | The icons under the meters, with tooltips; they only listen to events |
 | Public face | `src/systems/status/index.js` | Everything other systems import |
 
@@ -43,13 +44,14 @@ timer or adds to a stat by hand.
 
 ## Adding things
 
-**A status** with existing behaviors: an entry in `data/statuses.js`. That is all; no code. Apply it with
+**A status** with existing behaviors: an entry in `data/statuses.js` (a creature's debuff: `data/debuffs.js`, and its row in AFFLICTIONS). That is all; no code. Apply it with
 `apply(owner, id, { duration | until, params, source, stacks })`. Give it an icon in `render/statusIcons.js` if the
 player will carry it.
 
 **A behavior:** `defineBehavior(type, { mods?, flags?, init?, onApply?, onRemove?, every?, onTick?, onHitTaken?,
 onHitDealt?, describe? })` in a module of its own, imported by `index.js`. Settings marked `perStack` should scale
-with stacks. Never name a setting `type` (it is the behavior's own key).
+with stacks. Never name a setting `type` (it is the behavior's own key). A behavior that applies statuses passes
+`ctx.chain` on (the loop guard). A condition for `when`: `defineCondition(name, (owner) => ...)`.
 
 **A stacking policy:** `definePolicy(name, (current, incoming, def) => ...)` returning `'add'`, `'replace'`,
 `'ignored'` or the word for what it did to `current`, which becomes the event.
@@ -76,9 +78,15 @@ One updater for everything; a creature with no statuses costs nothing. Reading a
 and each record's modifiers are worked out once per change of its settings or stacks. The budget test
 (tests/status.test.mjs) keeps 400 creatures with three statuses each under 8 ms a frame in Node.
 
+## Who reads which attribute (v397)
+
+moveSpeed: player.js (and the delve's walking). attackSpeed, missChance, attackMult: monsters.js (swings).
+noAttack: interact.js (tools and swings, not doors or talk), specials.js. immobile: player.js. energyCost:
+world.js useEnergy (a free action stays free). healReceived, maxHpMult: cooking.js, health.js, afflictions.js
+hpCap. maxEnergy: upgrades.js recalcStats, on every status change. vision: mine.js (the light round you, a dark
+floor's pool). damageTaken, heavyDamageTaken: status/combat.js. resist_<type>: status/combat.js.
+
 ## Built but not yet used by content
 
-Shields, reflection, lifesteal, damage over time, energy drain, reactions, category resistances and damage-type
-resistances all work and are tested, but no creature, item or food uses them yet: which creature poisons, what
-resists fire and what a cure costs are design choices for the roadmap, each scaled from Stardew's debuffs
-(slimed, weakness, darkness, burnt, frozen).
+Shields, reflection, lifesteal, reactions and category resistances work and are tested, but no creature, item or
+food uses them yet (a cure, a fire-resistant ring): design choices for the roadmap.
