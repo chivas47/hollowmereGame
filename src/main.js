@@ -48,6 +48,7 @@ import './systems/crystals.js';
 import './systems/floors.js';   // v376: floor types, the marked ladders, the key and the cursed chest   // v372: the Crystal Hollows' singing crystals and the Geode Cathedral's anvil   // v371: the Magma Rifts' crumbling bridges and the Forge Ruin's smelter   // v369: ice in the Frost Halls (sliding, the cleats' peg)
 import './systems/cheats.js';   // v363: cheat mode for testing (the code word, ui/input.js)
 import './systems/status/index.js';   // v396 (roadmap 126): status effects
+import './systems/afflictions.js';   // v397 (roadmap 127): creatures' debuffs
 import './systems/health.js';
 import './systems/gear.js';
 import './systems/monsters.js';

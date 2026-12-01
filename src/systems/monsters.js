@@ -23,7 +23,8 @@ import { MONSTERS as SHEET } from '../data/sprites.js';
 import { moveBox, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
-import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource } from './status/index.js';
+import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue } from './status/index.js';
+import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf } from './gear.js';
 import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
@@ -249,7 +250,7 @@ function shootTurn(m, d, dx, dy, dt, f) {
     if (Math.random() < dt * 10 && G.S.map === slimeMap) ring(m.x, m.y - 8, MONSTERS[m.kind].glow || '#e9862a', 7, 0.18);   // v264: the glow gathers at its mouth
     if (m.st <= 0) {
       const ox = f.x - m.x, oy = f.y - 6 - (m.y - 8), od = Math.hypot(ox, oy) || 1;
-      shots.push({ x: m.x, y: m.y - 8, vx: (ox / od) * SHOOT.speed, vy: (oy / od) * SHOOT.speed, t: SHOOT.life, dmg: m.dmg, color: MONSTERS[m.kind].glow || '#e9862a', back: false });
+      shots.push({ x: m.x, y: m.y - 8, vx: (ox / od) * SHOOT.speed, vy: (oy / od) * SHOOT.speed, t: SHOOT.life, dmg: m.dmg, color: MONSTERS[m.kind].glow || '#e9862a', back: false, owner: m });   // v397: who shot it
       m.aim = false; m.st = SHOOT.every;
       emit('monster:spit', { x: m.x, y: m.y });
     }
@@ -279,7 +280,7 @@ addWorldUpdater((dt) => {
     if ((f === G.S ? G.block : f.block) > 0) {   // the sword's block sends it back
       s.vx = -s.vx; s.vy = -s.vy; s.back = true; s.t = SHOOT.life;
       emit('player:blocked', { x: s.x, y: s.y, who: f === G.S ? 'you' : 'p2' });
-    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(s.dmg, s.x, s.y, { type: s.type || 'physical' }); }
+    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(s.dmg, s.x, s.y, { source: s.owner || null, type: blowType(s.owner?.kind) }); }
   }
 });
 for (const ev of ['mine:floor', 'map:changed', 'day:start']) on(ev, () => { shots.length = 0; });
@@ -364,7 +365,7 @@ addWorldUpdater((dt) => {
     }
     if (untouchable(m)) { if (G.S.map !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
     if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
-    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1), m.x, m.y, { source: m, type: MONSTERS[m.kind || 'slime'].dmgType || 'physical' });   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
+    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
     if (G.S.map !== slimeMap) return;   // fainting moved us out
   }
 });
@@ -442,7 +443,7 @@ function strike() {
   if (since > COMBO.window || combo >= steps.length) combo = 0;
   const st = steps[combo], last = combo === steps.length - 1;
   combo = last ? 0 : combo + 1; since = 0;
-  const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed;   // v39: ember quartz
+  const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed / Math.max(0.25, statusValue('attackSpeed'));   // v39: ember quartz; v397: off balance, mossbound
   cooldown = base + (st.recover || 0);
   const [dx, dy] = DIRS[G.S.dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
@@ -493,6 +494,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0)
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
     if (d > reach || !inSight(m)) continue;   // v263: not through a rock
+    if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const critChance = (has('scout') ? 0.1 : 0) + (wearing('tidering') ? 0.1 : 0) + fb.crit;
     const crit = Math.random() < critChance ? (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * fb.critPower : 1;   // v34 scout, desperado; v36 rings; v39 forge
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward

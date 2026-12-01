@@ -8,7 +8,7 @@ import './behaviors.js';
 import './scheduler.js';
 import { setOf, peekSet } from './statusSet.js';
 
-export { defineStatus, defineBehavior, definePolicy, statusDef, statusIds } from './registry.js';
+export { defineStatus, defineBehavior, definePolicy, defineCondition, statusDef, statusIds } from './registry.js';
 export { value, compute, addModifierSource, OPS } from './modifiers.js';
 export { resolveHit, dealDamage, addDamageSink, addResource } from './combat.js';
 export { addLifeCheck, tick } from './scheduler.js';

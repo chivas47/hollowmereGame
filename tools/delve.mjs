@@ -18,7 +18,11 @@ import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
 import { END } from '../src/core/constants.js';
 import { runInteractions } from '../src/core/registry.js';
-import { emit } from '../src/core/events.js';
+import { emit, on } from '../src/core/events.js';
+import { apply as applyStatus, tick as statusTick, value as statusValue, resolveHit } from '../src/systems/status/index.js';
+import { AFFLICTIONS } from '../src/data/debuffs.js';
+import { blowType, hpCap } from '../src/systems/afflictions.js';
+import { speedMult } from '../src/systems/buffs.js';
 import { MAPS } from '../src/data/maps.js';
 import { ITEMS } from '../src/data/items.js';
 import { ROCKS } from '../src/data/minerals.js';
@@ -93,18 +97,22 @@ function steps(g, sx, sy) {
 }
 
 // ---- One descent ----
+// v397: the run being played, for the faint a debuff can cause (health.js emits player:fainted).
+let current = null;
+on('player:fainted', () => { if (current) current.fainted = true; });
 export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid', day = 3, start = 9 * 60, cap = 150 } = {}) {
   const P = GEAR[gear], POL = POLICIES[policy], S = (G.S = newState());
   Object.assign(S, { day, time: start, energy: P.energy, cavernOpen: true });
   S.cutscenes.hollow = S.cutscenes.cavern = 1;
   S.maxHp = S.hp = 100 + 5 * P.combat;
   G.paused = false; G.cut = null; G.dialog = { you: false, p2: false };
-  const run = { falls: 0, stones: 0, rocksHere: 0, zone, policy, gear, from, deepest: from, end: null, food: P.food, bands: {}, unplayed: 0, caught: 0, shafts: 0 };
+  const run = { falls: 0, stones: 0, rocksHere: 0, zone, policy, gear, from, deepest: from, end: null, food: P.food, bands: {}, unplayed: 0, caught: 0, shafts: 0, afflicted: 0, fainted: false };
+  current = run;
   const bag0 = { ...S.bag };
   let pos = [2, 1], floorStart, fell = false, stood = 0, busy = 0;   // busy: seconds this floor spent mining or fighting (standing still)   // stood: seconds on this tile so far (the game's sand counts them across rocks)   // fell: the sand took you mid-floor
-  const clock = (secs) => { S.time += (secs / 5) * 10; floodTurn(secs, { chill: false }); };   // secs of play: the clock's 10 minutes every 5 seconds; v388: the water rises meanwhile (the game's own flood)
+  const clock = (secs) => { S.time += (secs / 5) * 10; floodTurn(secs, { chill: false }); statusTick(secs); if (S.hp < S.maxHp * MODEL.eatBelow) eat(); };   // v397: debuffs run with the clock (bleeding, burns, drains)   // secs of play: the clock's 10 minutes every 5 seconds; v388: the water rises meanwhile (the game's own flood)
   const ended = () => {
-    if (S.hp <= 0) run.end = 'health';
+    if (S.hp <= 0 || run.fainted) run.end = 'health';   // v397: a debuff's damage over time can make you faint (the game's own faint)
     else if (S.time >= END) run.end = 'day';
     else if (MINE.floor - from >= cap) run.end = 'cap';
     else if (zoneOf(zone).top && MINE.floor >= zoneOf(zone).top.from) run.end = 'top';   // v390: a climb's top room (the forge, the summit): the climb is done
@@ -112,17 +120,27 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
   };
   const eat = () => {   // a dish gives health and energy (Stardew's food by role)
     while ((S.hp < S.maxHp * MODEL.eatBelow || S.energy < P.energy * MODEL.eatBelow) && run.food > 0) {
-      S.hp = Math.min(S.maxHp, S.hp + P.foodHeal); S.energy = Math.min(P.energy, S.energy + Math.round(P.foodHeal * MODEL.foodEnergy)); run.food--;
+      S.hp = Math.min(hpCap(), S.hp + Math.round(P.foodHeal * statusValue('healReceived')));   // v397: haunted, rot, curses
+      S.energy = Math.min(P.energy, S.energy + Math.round(P.foodHeal * MODEL.foodEnergy)); run.food--;
     }
   };
   const hurt = (n) => { S.hp -= n; eat(); };
-  const dps = WEAPONS[P.weapon].damage * MODEL.swingDps * MODEL.aim;
+  const dps0 = WEAPONS[P.weapon].damage * MODEL.swingDps * MODEL.aim;
+  // v397 (roadmap 127): slower hands, misses and fright cut damage a second; a landed blow goes through the damage
+  // pipeline (defense down, death mark) and may give the creature's debuff, as systems/afflictions.js does.
+  const dpsNow = () => dps0 * statusValue('attackSpeed') * (1 - Math.min(0.95, statusValue('missChance'))) * statusValue('attackMult');
+  const blow = (m) => {
+    const raw = Math.max(1, Math.round(m.dmg) - P.def - (statusValue('defense', 'player', 0)));
+    hurt(Math.max(1, Math.round(resolveHit({ amount: raw, type: blowType(m.kind || 'slime'), target: 'player' }).amount)));
+    const a = AFFLICTIONS[m.kind || 'slime'];
+    if (a && !a.charge && Math.random() < a.chance) { applyStatus('player', a.status, { source: m.kind }); run.afflicted++; }
+  };
   // A fight where it stands: on sinking sand as often as the floor is sand; a fight that holds you there past the sand's
   // warning (SINK.still and SINK.warn) drops you through, as the game's sand would (systems/sinkholes.js).
   function fight(m) {
-    const secs = m.hp / dps, hits = Math.floor(secs * MODEL.exposure + Math.random());
+    const secs = m.hp / dpsNow(), hits = Math.floor(secs * MODEL.exposure + Math.random());
     clock(secs); busy += secs;
-    for (let i = 0; i < hits && S.hp > 0; i++) hurt(Math.max(1, Math.round(m.dmg) - P.def));
+    for (let i = 0; i < hits && S.hp > 0; i++) blow(m);
     const i = slimes.indexOf(m); if (i >= 0) slimes.splice(i, 1);
     if (S.hp > 0 && secs >= SINK.still + SINK.warn && Math.random() < sandShare()) { run.caught++; fell = true; fallDown(SINK.drop, SINK.hurt); eat(); }
     return m;
@@ -132,7 +150,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
   // (a flooding floor's chill) costs health for the share of the way that is wading
   const slow = () => { const g = MAPS.mine.grid, open = g.flat().filter((t) => t !== 'X' && t !== WATER); let k = 0, wet = 0; for (const t of open) { const sf = surfaceOf(t); if (sf && sf.max < 1) k += 1 / sf.max - 1; if (t === FLOOD) wet++; } return { k: k / Math.max(1, open.length), wet: wet / Math.max(1, open.length) }; };
   const walk = (steps) => {
-    const { k, wet } = slow(), secs = Math.max(0, steps) * MODEL.walk * (1 + k) * (MINE.smoke ? MODEL.smokeSlow : 1);
+    const { k, wet } = slow(), secs = Math.max(0, steps) * MODEL.walk * (1 + k) * (MINE.smoke ? MODEL.smokeSlow : 1) / Math.max(0.2, speedMult());   // v397: slowed by debuffs
     clock(secs);
     if (MINE.flood?.chill && wet) hurt(Math.round(secs * wet * MINE.flood.chill * S.maxHp));
   };
@@ -282,14 +300,14 @@ export function summarise(runs) {
   }
   return { runs: runs.length, median: pct(deep, 0.5), p25: pct(deep, 0.25), p75: pct(deep, 0.75), best: Math.max(...deep), ends, bands,
     gold: Math.round(runs.reduce((s, r) => s + r.gold, 0) / runs.length), caught: runs.reduce((s, r) => s + r.caught, 0) / runs.length,
-    shafts: runs.reduce((s, r) => s + r.shafts, 0) / runs.length, stones: runs.reduce((s, r) => s + (r.stones || 0), 0) / runs.length, falls: runs.reduce((s, r) => s + (r.falls || 0), 0) / runs.length, unplayed: runs.reduce((s, r) => s + r.unplayed, 0), maxHp: runs[0]?.maxHp };
+    shafts: runs.reduce((s, r) => s + r.shafts, 0) / runs.length, afflicted: runs.reduce((s, r) => s + (r.afflicted || 0), 0) / runs.length, stones: runs.reduce((s, r) => s + (r.stones || 0), 0) / runs.length, falls: runs.reduce((s, r) => s + (r.falls || 0), 0) / runs.length, unplayed: runs.reduce((s, r) => s + r.unplayed, 0), maxHp: runs[0]?.maxHp };
 }
 export function report(results, { zone, from, gear }) {
   const L = [`# Delve report: ${zoneOf(zone).name} from floor ${from}`, '',
     `Gear **${gear}** (${JSON.stringify(GEAR[gear])}). One descent a day from 9 am; each run ends when the day, health (food eaten below ${MODEL.eatBelow * 100}%) or energy runs out. Floors, creatures, ladders and their rules are the game's; the player is modelled: ${JSON.stringify(MODEL)}.`, ''];
   for (const [policy, s] of Object.entries(results)) {
     L.push(`## The ${policy} player (${s.runs} runs)`, '',
-      `Deepest floor: median **${s.median}** (middle half ${s.p25} to ${s.p75}, best ${s.best}). Runs ended by: ${Object.entries(s.ends).map(([k, v]) => `${k} ${v}`).join(', ')}. Ore, gems and chest loot a run: ${s.gold}g. Shafts taken a run: ${s.shafts.toFixed(1)}; caught by sinking sand: ${s.caught.toFixed(2)}; hit by tremor stones: ${(s.stones || 0).toFixed(2)}; blown off a ledge: ${(s.falls || 0).toFixed(2)}.${s.unplayed ? ` Floors of types it does not play (solved in ${MODEL.puzzle} s each): ${s.unplayed}.` : ''}`, '',
+      `Deepest floor: median **${s.median}** (middle half ${s.p25} to ${s.p75}, best ${s.best}). Runs ended by: ${Object.entries(s.ends).map(([k, v]) => `${k} ${v}`).join(', ')}. Ore, gems and chest loot a run: ${s.gold}g. Shafts taken a run: ${s.shafts.toFixed(1)}; debuffs taken: ${(s.afflicted || 0).toFixed(1)}; caught by sinking sand: ${s.caught.toFixed(2)}; hit by tremor stones: ${(s.stones || 0).toFixed(2)}; blown off a ledge: ${(s.falls || 0).toFixed(2)}.${s.unplayed ? ` Floors of types it does not play (solved in ${MODEL.puzzle} s each): ${s.unplayed}.` : ''}`, '',
       '| Band | Floors played | Minutes a floor | Rocks broken a floor (worst tenth) | Health lost a floor | Ore a floor |', '|---|---|---|---|---|---|');
     for (const [id, b] of Object.entries(s.bands)) L.push(`| ${id} | ${b.floors} | ${(b.minutes / b.floors).toFixed(1)} | ${(b.rocks / b.floors).toFixed(0)} (${pct(b.rockList, 0.9)}) | ${(b.damage / b.floors).toFixed(1)} (${((b.damage / b.floors / s.maxHp) * 100).toFixed(0)}%) | ${Math.round(b.gold / b.floors)}g |`);
     L.push('');

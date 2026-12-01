@@ -1123,6 +1123,52 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 | Every tree fruit | 38 | Every Stardew tree fruit |
 | Fish: up to 40g / 60g / 100g / more | 13 / 25 / 38 / 50 | Sardine to catfish |
 
+### Creatures' debuffs (v397, roadmap 127)
+
+A creature's blow that lands may give you its debuff (data/debuffs.js): ordinary creatures on the share shown, bosses on every blow. Each lasts seconds, shows on the HUD, and is never saved. Nuno's table, fitted to the game: mana is energy; stamina regeneration (none in the game) is a gentle energy drain, about 1 every 4 s; dodge parts are dropped; accuracy is a miss chance.
+
+| Debuff | Creatures (chance) | Effect | Lasts |
+|---|---|---|---|
+| Slimed | slime 30% | speed -30% | 3 s |
+| Wounded | hollow mite 15% | 1 health a second | 3 s |
+| Disoriented | cave bat 30% | swings miss 25% | 4 s |
+| Bone fracture | bone walker, grave rattler 30% | defense -2 | 6 s |
+| Off balance | burrow beetle, on its charge | attack speed -30% | 3 s |
+| Knocked down | tusk boar, bristle hog 25% | no swings or tools | 1 s |
+| Crushed | stone ram, magma ram, crag shellback 30% | speed -20%, defense -2 | 5 s |
+| Ripped | gloom hound 50% | 1 health a second a stack, up to 3 | 4 s |
+| Bruised | pebble crab, shellback 30% | defense -1 | 5 s |
+| Dazed | burrow mole 30% | no swings or tools | 0.6 s |
+| Choked | soot puffs, ash swarm 30% | 1 energy every 4 s | 8 s |
+| Mossbound | moss slime 30% | speed and attack speed -20% | 4 s |
+| Venom | hollow serpent, thorn wasps 35% | 1 poison damage a second | 5 s |
+| Corroded | hollow spitter 30% | defense -50% | 6 s |
+| Soul drained | lantern wisp, mourning haunt 25% | max energy -20 | 20 s |
+| Sandblind | sand wraith, dust devils 30% | swings miss 25%, light underground -35% | 5 s |
+| Scorched, Burning | scorch rex, magma sprite, ember slime 35% | 2 fire damage a second | 4 s, 3 s |
+| Lacerated | dune scuttler 30% | 2 health a second | 3 s |
+| Trampled | sand bull 30% | speed -20%, 1 energy every 4 s | 6 s |
+| Brittle | sand spitter, crag spitter 30% | charges hit 50% harder | 8 s |
+| Haunted, Rot | tomb shade, barrow shambler 30% | healing -50% | 15 s |
+| Overheated | ember golem 30% | tools cost 50% more energy | 10 s |
+| Ignited | cinder hound 35% | 2 fire damage a second, healing -50% | 4 s |
+| Molten wound | lava lurker 35% | 2 fire damage a second, defense -30% | 4 s |
+| Electrified | storm wing 35% (lightning blows) | 1 energy every 2 s, interrupted every 2 s | 4 s |
+| Thorned | bramble sprites 30% | 1 health a second while you move | 5 s |
+| Dazzled | firefly moth 30% | swings miss 30% | 3 s |
+| Frightened | gourd lurker 30% | attack -25% | 5 s |
+| Frostbite | frost wisp 30% | speed and attack speed -25% | 4 s |
+| Rootbound | stump lurker 30% | speed -60% | 3 s |
+| Root infection | the Rootgnawer | 1 energy every 3 s, 1 health every 2 s | 10 s |
+| Overgrown | the Mossmother | rooted 1.5 s, attack speed -30% | 5 s |
+| Drowning | the Drowned Regent | 1 energy every 3 s, interrupted every 3 s | 9 s |
+| Ancient curse | the Tomb King | healing -50%, max health -25% | 15 s |
+| Death mark | the Gravewarden | damage taken +30% | 8 s |
+| Soul shackled | the Bone Abbot | 1 energy every 3 s, arcane resistance -25% | 10 s |
+| Deep freeze | the Rimehorn | speed -15% a stack; at 4 stacks frozen solid for 2 s | 6 s |
+| Prismatic fracture | the Prism Golem | weak (-50%) to one of fire, frost, poison, lightning | 10 s |
+| Infernal burn | the Ember Wyrm | 4 fire damage a second, healing -50% | 5 s |
+
 ### Cooking and buffs (v35)
 
 v396 (roadmap 126): every buff is a status effect (docs/STATUS.md): one food and one drink at a time, the wishing stone's blessing and the Ossuary Chapel's ward, each until its time or bed; the savage ring's burst; on creatures, the frost rod's freeze (2 s) and the club's stun. The HUD shows the player's under the meters, with a tooltip of each one's bonuses and when it ends. Numbers as before (BUFF: speed +15% a level, attack +10%, luck +0.02).

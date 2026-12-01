@@ -1,4 +1,5 @@
 // Map queries and player placement. Pure helpers, no registration.
+import { value } from './status/index.js';
 import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { notify } from '../core/events.js';
@@ -97,6 +98,7 @@ export function parsePlaceKey(k) {
 
 export function useEnergy(n) {
   if (G.S.toolEnch?.[slotKind(G.S)] === 'efficient') return true;   // v39: an efficient tool uses no energy
+  if (n > 0) n = Math.max(1, Math.round(n * value('energyCost')));   // v397: overheated (a free action stays free)
   if (G.S.energy < n) { notify('You are too tired. Head to bed.'); return false; }
   G.S.energy -= n;
   return true;

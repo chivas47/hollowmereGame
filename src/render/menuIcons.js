@@ -3,6 +3,7 @@
 const PAL = {
   k: '#3a2a1a', w: '#f4ead2', y: '#e9b44c', Y: '#ffe08a', o: '#e9862a', r: '#c8352f', R: '#8a2a22', g: '#5a9a38', G: '#8cc65a',
   b: '#4a7ab0', l: '#9fd3f2', n: '#8a5a32', d: '#5c371e', s: '#9aa3ab', S: '#6a737b', p: '#e2707a', c: '#f2e2bc',
+  v: '#5a3a8a', V: '#a07ad0',   // v397: purple, for curses
 };
 export const MENU_ICONS = {
   sound: [

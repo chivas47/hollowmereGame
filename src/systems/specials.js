@@ -6,6 +6,7 @@
 // v231 (roadmap 80d): farmer two has their own (their controller's X), with their own cooldown. Their moves run as
 // them (systems/partner.js asThem), so stabs and slams come from where they stand. A block is G.block for you and
 // G.P2.block for them (seconds left): health.js and monsters.js read it, so this module needs neither.
+import { flag as statusFlag } from './status/index.js';
 import { G } from '../core/game.js';
 import { DIRS } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
@@ -35,6 +36,7 @@ export function special(who = 'you') {
   const st = state[who];
   if (who === 'p2' && (!G.P2 || G.dialog.p2)) return false;
   if (G.paused || st.cooldown > 0 || st.stabs || st.slamT > 0) return false;
+  if (who === 'you' && statusFlag('player', 'noAttack')) return false;   // v397: knocked down
   let ok = false;
   run(who, () => {
     if (slotKind(G.S) !== 'sword') return;   // G.S is them inside run('p2'): their slot

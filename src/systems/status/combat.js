@@ -18,12 +18,13 @@ const RESOURCES = [];
 export function addResource(name, test, get, add) { RESOURCES.push({ name, test, get, add }); }
 export function resource(name, owner) { return RESOURCES.find((r) => r.name === name && r.test(owner)) || null; }
 
-export function resolveHit({ amount, type = 'physical', target, source = null, crit = false, reflected = false }) {
+// v397: heavy, a charge's blow (heavyDamageTaken); every hit is scaled by the target's damageTaken (a death mark).
+export function resolveHit({ amount, type = 'physical', target, source = null, crit = false, reflected = false, heavy = false }) {
   if (!DAMAGE_TYPES[type]) throw new Error(`unknown damage type ${type}`);
-  const hit = { amount: Math.max(0, amount), type, target, source, crit, reflected, immune: false, absorbed: 0, reflect: 0 };
+  const hit = { amount: Math.max(0, amount), type, target, source, crit, reflected, heavy, immune: false, absorbed: 0, reflect: 0 };
   const r = value(`resist_${type}`, target);
   if (r >= 1) { hit.immune = true; hit.amount = 0; return hit; }
-  hit.amount *= 1 - r;   // below 0, a weakness: more damage
+  hit.amount *= (1 - r) * Math.max(0, value('damageTaken', target)) * (heavy ? Math.max(0, value('heavyDamageTaken', target)) : 1);   // r below 0: a weakness
   peekSet(target)?.forEachBehavior((ctx) => { if (ctx.b.onHitTaken && hit.amount > 0) ctx.b.onHitTaken(ctx, hit); });
   if (source && hit.amount > 0) peekSet(source)?.forEachBehavior((ctx) => { if (ctx.b.onHitDealt) ctx.b.onHitDealt(ctx, hit); });
   if (hit.reflect > 0 && source && !reflected) dealDamage(source, hit.reflect, { type, source: target, reflected: true });

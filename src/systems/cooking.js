@@ -18,7 +18,8 @@ import { recalcStats } from './upgrades.js';
 import { addItem } from './quality.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { hearts } from './npcs.js';
-import { apply as applyStatus } from './status/index.js';
+import { apply as applyStatus, value as statusValue } from './status/index.js';
+import { hpCap } from './afflictions.js';
 import { buff } from './buffs.js';
 import { skillLevel } from './skills.js';
 import { SKILLS } from '../data/skills.js';
@@ -62,7 +63,7 @@ export function eat(k) {
   }
   const d = DISHES[k] || { name: ITEMS[k].name, energy: RAW_FOOD[k] };   // v300: raw food has no buff
   S.energy = Math.min(S.maxEnergy, S.energy + d.energy);
-  S.hp = Math.min(S.maxHp, S.hp + Math.round(d.energy * HEALTH_PER_ENERGY));
+  S.hp = Math.min(hpCap(), S.hp + Math.round(d.energy * HEALTH_PER_ENERGY * statusValue('healReceived')));   // v397: haunted, rot, curses
   if (d.buff) {
     applyStatus('player', d.drink ? 'drink' : 'food', { until: S.time + (d.mins || 600), params: { levels: d.buff }, source: k });   // v396
     recalcStats();
