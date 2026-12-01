@@ -151,6 +151,7 @@ import './ui/prompt.js';   // v112: what Use will do
 import './ui/dialogs.js';
 import './ui/inventory.js';
 import './ui/workshop.js';
+import './ui/reforge.js';   // v403 (roadmap 128e): Corvin's bench
 import './ui/mine.js';
 import './ui/crafting.js';
 import './ui/barn.js';

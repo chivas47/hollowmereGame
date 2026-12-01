@@ -50,12 +50,14 @@ function affixValue(a, level, roll) {
   const [lo, hi] = a.tiers[tierOf(level)], v = lo + roll() * (hi - lo);
   return ATTRIBUTES[a.attr].kind === 'level' ? Math.round(v) : Math.round(v * 100) / 100;
 }
+// One affix by its id, its value drawn in the tier of the item level (Corvin's reforging uses it too).
+export const affixFor = (id, level, roll = Math.random) => ({ id, attr: AFFIXES[id].attr, op: AFFIXES[id].op, value: affixValue(AFFIXES[id], level, roll) });
 // Distinct affixes that may roll on this base kind, as many as the rarity gives.
 export function rollAffixes(kind, rarity, level, roll = Math.random) {
   const pool = Object.entries(AFFIXES).filter(([, a]) => a.kinds.includes(kind)), out = [];
   for (let i = 0; i < RARITY_AFFIXES[rarity] && pool.length; i++) {
-    const [id, a] = pool.splice(Math.floor(roll() * pool.length), 1)[0];
-    out.push({ id, attr: a.attr, op: a.op, value: affixValue(a, level, roll) });
+    const [id] = pool.splice(Math.floor(roll() * pool.length), 1)[0];
+    out.push(affixFor(id, level, roll));
   }
   return out;
 }

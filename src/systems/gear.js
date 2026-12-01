@@ -165,11 +165,16 @@ export function salvage(uid) {
   const p = piece(uid);
   if (!p || isWorn(uid)) return 0;
   const n = SALVAGE[p.rarity] || 1, S = G.S;
-  delete gear().items[uid];
-  for (const k of ['forged', 'weaponEnch', 'weaponTier', 'weaponKills']) if (S[k]) delete S[k][uid];   // nothing kept for a piece gone
+  removePiece(uid);
   S.bag.cinder = (S.bag.cinder || 0) + n;
   changed();
   return n;
+}
+// v403: a carried piece leaves for good (salvaged or sold): it and everything kept about it.
+export function removePiece(uid) {
+  delete gear().items[uid];
+  for (const k of ['forged', 'weaponEnch', 'weaponTier', 'weaponKills']) if (G.S[k]) delete G.S[k][uid];
+  changed();
 }
 export const lostGear = () => gear().lost;
 // Takes the i-th piece waiting at the lost and found back into the gear bag, if there is room.
