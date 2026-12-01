@@ -43,7 +43,9 @@ export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical'
 }
 
 // The hit after shoes (defense), the stone ring, amber forged into the weapon (v39) and the acrobat (v34).
-const taken = (dmg) => Math.max(1, Math.round(dmg * (has('acrobat') ? 0.75 : 1)) - defense() - (hasRing('stonering') ? 1 : 0) - (hasRing('shellring') ? 3 : 0) - (G.S.forged?.[mainUid()]?.ambergem || 0));
+// v399: everything that takes points off a hit (the equipment screen shows it as Armor).
+export const armor = () => defense() + (hasRing('stonering') ? 1 : 0) + (hasRing('shellring') ? 3 : 0) + (G.S.forged?.[mainUid()]?.ambergem || 0);
+const taken = (dmg) => Math.max(1, Math.round(dmg * (has('acrobat') ? 0.75 : 1)) - armor());
 
 // v143: a monster reaches farmer two.
 export function hurtPartner(dmg, fromX, fromY) {

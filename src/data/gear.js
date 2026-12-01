@@ -17,6 +17,9 @@ export const SLOT_KIND = Object.freeze({ mainHand: 'weapon', offHand: 'offhand',
 export const slotsFor = (kind) => GEAR_SLOTS.filter((s) => SLOT_KIND[s] === kind);
 export const GEAR_BAG = 36;   // Nuno: 36 pieces carried (worn ones do not count); extras sell or salvage (128b)
 export const RARITIES = Object.freeze(['common']);   // 128b: uncommon, rare, epic
+// v399 (roadmap 128c): rarity names and colours, Diablo's order (white, blue, yellow, purple) in Hollowmere's palette.
+export const RARITY_NAMES = Object.freeze({ common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' });
+export const RARITY_COLOURS = Object.freeze({ common: '#e8dcc0', uncommon: '#6fa8dc', rare: '#e9b44c', epic: '#b07ae0' });
 
 // Two-handed: hammers (the clubs) and the greatsword take both hands (Nuno: "two-handed weapons occupy both").
 const TWO_HANDS = new Set(['greatsword']);

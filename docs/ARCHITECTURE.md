@@ -141,7 +141,7 @@ src/
     hotbarItems.js    v300: the item slots: assignItem(n, k), clearItem(n), slotOf(k); Use with food held eats it (priority 44) and its prompt
     cooking.js        recipes, cooking at the stove, the fridge, eating (v300: edible() and energyOf() take raw food too), buffs on G.S.buff and G.S.drink, daily luck, the TV show, wishfruit sources
     buffs.js          buff() and luck() for the systems that read them (kept import-free of cooking.js)
-    gear.js           weapons owned and in use, rings worn, giveFind(), forge bonuses (forgeBonus), trinkets worn
+    gear.js           v398 (roadmap 128a): gear pieces and slots (G.S.gear): giveGear, equip (rings, two hands), unequip, wornIn, carried, owns, mainUid, heldWeapon, wearing, hasRing, trinketWorn, grips, gainClothes, giveFind; worn gear as a modifier source; the forge's gems and enchantments by piece; v399 critChance, critPower, describePiece, compareWith (the equipment screen)
     areas.js          the beach, the forest and the mountain: their daily forage (G.S.areaForage)
     quarry.js         the quarry's daily rocks (G.S.quarryRocks) and breaking them; v238: its bridge (G.S.quarryBridge)
     hidden.js         the grove, railway and sewer gates (G.S.gates), grove stumps (G.S.groveStumps), the hot spring, the sewer trader (G.S.trader)
@@ -300,6 +300,7 @@ src/
     cutscene.js       v240: a cutscene's bars, fade, title card, spoken line and skip hint over the field; a tap goes on, a finger held skips
     storage.js        chest, sign, farm computer and lost and found dialogs (ui:chest, ui:sign, ui:computer, ui:lostfound); journal tabs calendar and animals via addJournalTab() in ui/museum.js (v71; quests and map moved to ui/journal.js in v114); the chest as two icon grids, click or drag to move (v113)
     shipbin.js        the shipping bin's picker (ui:bin): a count per stack, Ship selected, Ship all, Take back (v236)
+    equipment.js      v399 (roadmap 128c): the equipment screen in the bag's Gear tab: equipmentHTML() (the doll, the card of the piece picked with its comparison, the stats, the gear bag grid), pickGear, pickSlotOf; render/gearArt.js draws its pictures
     inventory.js      the Bag (I, ui:inventory): tabs Items, Gear, Skills, Wardrobe, Tools and seeds, Fish log; the Items grid or list, search, kinds, sort, pins, detail, compare (v113)
     drag.js           v113: drag and drop inside the dialog: data-drag items onto data-drop zones, onDrop(fn) set by the open dialog; touch drags after a short hold
     theatre.js        the picture house dialog: guest, snack, the showing (ui:theatre) (v70)

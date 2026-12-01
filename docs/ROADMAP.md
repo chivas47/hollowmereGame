@@ -559,8 +559,8 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
 | 128 | Gear with stats: the plan | design | done (chivas47/hollowmereGame#426) | Nuno's first answers: four rarities (0 to 3 affixes), magic items without magic (staff, tome, catalyst), armor for stats and the wardrobe for looks, gear from drops and chests; boots speed and defense, forge gems kept on top, a 36-slot gear bag (sell or salvage extras), order a, c, b, d, e. |
-| 128a | Gear as items, ten slots, stats through the calculator; today's gear moved over | feature | in progress (chivas47/hollowmereGame#427) | Built: data/gear.js (slots, base types), systems/gear.js (pieces, equip rules, the calculator source), migration 18. Off-hand rules wait for off-hand kinds (128d). |
-| 128c | The equipment screen | feature | queued | |
+| 128a | Gear as items, ten slots, stats through the calculator; today's gear moved over | feature | done (chivas47/hollowmereGame#427) | Built: data/gear.js (slots, base types), systems/gear.js (pieces, equip rules, the calculator source), migration 18. Off-hand rules wait for off-hand kinds (128d). |
+| 128c | The equipment screen | feature | in progress (chivas47/hollowmereGame#428) | Built: ui/equipment.js (doll, card, stats, gear bag grid), render/gearArt.js (slot outlines, boots, portrait), systems/gear.js describePiece, compareWith, critChance, critPower; health.js armor(). |
 | 128b | Rarity, affixes, drops by depth | feature | queued | |
 | 128d | Helmets, chest armor, gloves, amulets, off hands, two-handers | feature | queued | |
 | 128e | Reforging at the blacksmith | feature | queued | |

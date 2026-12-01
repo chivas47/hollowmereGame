@@ -1125,7 +1125,7 @@ Crops, tree fruit, forage, fish and animal products can be eaten straight from t
 
 ### Gear (v398, roadmap 128; docs/sketches/128-gear.md)
 
-Ten slots: main hand, off hand, helmet, chest armor, gloves, boots, amulet, ring, ring, trinket. Every piece is an item of its own (G.S.gear), made from a base type (data/gear.js), worn from the bag's Gear tab; a gear bag holds 36 (worn pieces do not count). Worn gear's stats go through the status system's calculator. The main hand always holds a weapon; hammers (the clubs) and the greatsword are two-handed. The wardrobe keeps deciding looks; boots with defense are also gear (their stats). Rarity and affixes (128b), the equipment screen (128c), helmets, chest armor, gloves, amulets and off hands (128d) and reforging (128e) follow.
+Ten slots: main hand, off hand, helmet, chest armor, gloves, boots, amulet, ring, ring, trinket. Every piece is an item of its own (G.S.gear), made from a base type (data/gear.js), worn from the bag's Gear tab; a gear bag holds 36 (worn pieces do not count). Worn gear's stats go through the status system's calculator. The main hand always holds a weapon; hammers (the clubs) and the greatsword are two-handed. The wardrobe keeps deciding looks; boots with defense are also gear (their stats). v399 (128c): the equipment screen in the bag's Gear tab: the farmer between the slots (armor left; amulet, rings, trinket right; hands beneath), a card for the piece picked (rarity colour, stats, specials, the change against what is worn), damage, critical hits, armor, speed and attack speed, and the gear bag as a grid. Rarity and affixes (128b), helmets, chest armor, gloves, amulets and off hands (128d) and reforging (128e) follow.
 
 ### Creatures' debuffs (v397, roadmap 127)
 

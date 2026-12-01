@@ -18,6 +18,8 @@ export const ATTRIBUTES = Object.freeze({
   ranching: own({ base: 0, kind: 'level', name: 'Ranching' }),
   combat: own({ base: 0, kind: 'level', name: 'Combat' }),
   // v397 (roadmap 127): what the creatures' debuffs change (systems/afflictions.js lists who reads each).
+  critChance: own({ base: 0, kind: 'chance', name: 'Critical chance' }),       // v399 (128c): on top of rings, the scout and the forge
+  critPower: own({ base: 1, kind: 'mult', name: 'Critical damage' }),
   attackSpeed: own({ base: 1, kind: 'mult', name: 'Attack speed' }),          // the weapon's cooldown is divided by it
   missChance: own({ base: 0, kind: 'chance', name: 'Miss chance' }),          // a swing misses a creature
   healReceived: own({ base: 1, kind: 'mult', name: 'Healing received' }),     // food and healing effects

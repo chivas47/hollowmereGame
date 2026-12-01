@@ -15,10 +15,8 @@ import { skillProgress } from '../systems/skills.js';
 import { PROFESSIONS } from '../data/professions.js';
 import { pending } from '../systems/professions.js';
 import { edible, eat, energyOf } from '../systems/cooking.js';
-import { WEAPONS, RINGS } from '../data/weapons.js';
-import { weapon, weaponLabel, tierDamage, wornIn, carried, baseOf, equip, unequip, piece } from '../systems/gear.js';
-import { GEAR_SLOTS, SLOT_NAMES, GEAR_BAG } from '../data/gear.js';
-import { TRINKETS } from '../data/forge.js';
+import { weapon, equip, unequip } from '../systems/gear.js';
+import { equipmentHTML, pickGear, pickSlotOf } from './equipment.js';
 import { BOOKS } from '../data/books.js';
 import { BAIT, TACKLE, BOBBERS, BOBBER_EVERY } from '../data/angling.js';
 import { baitOk, tackleOk, bobberStyles, fixTackle } from '../systems/fishing.js';
@@ -41,16 +39,6 @@ import { fmtGold } from '../core/format.js';
 
 const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left}</span><span>${right}</span></div>`;
 
-// v398: a gear piece's name and what it does, for the Gear tab.
-const pieceLabel = (u) => (baseOf(u)?.kind === 'weapon' ? weaponLabel(u) : baseOf(u)?.name || u);
-function pieceText(u) {
-  const b = baseOf(u);
-  if (!b) return '';
-  if (b.kind === 'weapon') return `${WEAPONS[b.weapon].kind}${b.hands === 2 ? ', two-handed' : ''}, damage ${tierDamage(u)}`;
-  if (b.kind === 'ring') return RINGS[b.ring].desc;
-  if (b.kind === 'trinket') return TRINKETS[b.trinket].desc;
-  return [...b.stats.map(([a, , v]) => `${a === 'defense' ? 'Defense' : a} +${v}`), b.grip ? 'no sliding on ice' : ''].filter(Boolean).join(', ');
-}
 function otherTab(tab) {
   const S = G.S, season = today().season;
 
@@ -74,10 +62,6 @@ function otherTab(tab) {
     return row(`${sk.name} <span class="role">level ${p.lv}${profs ? `, ${profs}` : ''}</span>`, p.next ? `${p.xp} / ${p.next} XP` : 'Mastered');
   }).join('') + (pending() ? '<div class="btns"><button data-profs>Choose a profession</button></div>' : '')
     + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
-  // v398 (roadmap 128a): gear: the ten slots and the pieces carried (systems/gear.js). The full equipment screen is 128c.
-  const pieceRow = (uid, act) => row(`${pieceLabel(uid)} <span class="role">${pieceText(uid)}</span>`, act);
-  const worn = GEAR_SLOTS.map((slot) => { const u = wornIn(slot); return u ? pieceRow(u, slot === 'mainHand' ? 'Main hand (slot 5)' : `<span class="role">${SLOT_NAMES[slot]}</span> <button data-unequip="${slot}">Take off</button>`) : ''; }).join('');
-  const bagged = carried().map((u) => pieceRow(u, `<button data-equip="${u}">${baseOf(u).kind === 'weapon' ? 'Use' : 'Wear'}</button>`)).join('');
   // v41: the rod's bait, tackle and bobber
   const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => row(`${b.name} × ${S.bag[k]} <span class="role">${b.desc}</span>`, S.bait === k ? 'On the rod' : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>`)).join('');
   const tackles = (S.tackle ? row(`${TACKLE[S.tackle].name} <span class="role">${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.</span>`, 'On the rod') : '')
@@ -94,8 +78,7 @@ function otherTab(tab) {
     ? row(f.name, `${S.fishLog[k]} caught`)
     : row('???', f.legendary ? `Legendary: ${f.seasons[0]}${f.ice ? ', ice hole' : ''}${f.rain ? ', in rain' : ''}, fishing level ${f.level}` : f.spot === 'pot' ? 'Crab pot' : f.spot === 'ice' ? 'Winter, ice hole' : f.seasons.length === 4 ? 'All year' : f.seasons.join(', '), 'muted')).join('');
 
-  if (tab === 'gear') return `<h3>Worn <span class="role">ten slots; slot 5 swings the main hand</span></h3>${worn}
-    ${bagged ? `<h3>Gear bag <span class="role">${carried().length} of ${GEAR_BAG}</span></h3>${bagged}` : ''}
+  if (tab === 'gear') return `${equipmentHTML()}
     ${books ? `<h3>Books</h3>${books}` : ''}
     <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${rod}
     <h3>Kit <span class="role">slot 7 places these</span></h3>${kit}`;
@@ -276,8 +259,9 @@ addEventListener('keydown', (e) => {
 // v34: a profession choice that waits opens from the bag.
 document.querySelector('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-profs]')) { closeModal(); emit('ui:profession'); }
-  const eq = e.target.closest('[data-equip]'); if (eq && equip(eq.dataset.equip)) { emit('ui:inventory'); return; }   // v398
-  const uq = e.target.closest('[data-unequip]'); if (uq && unequip(uq.dataset.unequip)) { emit('ui:inventory'); return; }
+  const gp = e.target.closest('[data-gpick]'); if (gp) { pickGear(gp.dataset.gpick); bag(); return; }   // v399: the equipment screen's card
+  const eq = e.target.closest('[data-equip]'); if (eq) { const to = equip(eq.dataset.equip); if (to) { pickSlotOf(to); emit('ui:inventory'); } return; }   // v398
+  const uq = e.target.closest('[data-unequip]'); if (uq) { const slot = uq.dataset.unequip; if (unequip(slot)) { pickSlotOf(slot); emit('ui:inventory'); } return; }
   const bt = e.target.closest('[data-bait]'); if (bt && !bt.disabled) { G.S.bait = bt.dataset.bait; emit('ui:inventory'); return; }   // v41
   const tk = e.target.closest('[data-tackle]'); if (tk && !tk.disabled) { fixTackle(tk.dataset.tackle); emit('ui:inventory'); return; }
   const bb = e.target.closest('[data-bobber]'); if (bb) { G.S.bobber = +bb.dataset.bobber; emit('ui:inventory'); return; }

@@ -26,7 +26,7 @@ import { has } from './professions.js';
 import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue } from './status/index.js';
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
-import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf } from './gear.js';
+import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower } from './gear.js';
 import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst } from './animation.js';
@@ -495,8 +495,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0)
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
     if (d > reach || !inSight(m)) continue;   // v263: not through a rock
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
-    const critChance = (has('scout') ? 0.1 : 0) + (wearing('tidering') ? 0.1 : 0) + fb.crit;
-    const crit = Math.random() < critChance ? (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * fb.critPower : 1;   // v34 scout, desperado; v36 rings; v39 forge
+    const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
     if (motion.hitstop) m.frozen = Math.max(m.frozen || 0, HIT_STOP);   // v125: hit-stop can be turned off
     if (stun) applyStatus(m, 'stunned', { duration: stun, source: 'player' });   // v396
