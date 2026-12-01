@@ -45,3 +45,12 @@ export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3,
 export const SALVAGE = Object.freeze({ common: 1, uncommon: 2, rare: 4, epic: 8 });
 // Bases that never drop at random: the old blade, a boss's own blade, the crafted band, the cleats on their peg.
 export const NO_DROP = Object.freeze(['oldblade', 'gravewarden', 'umbriteband', 'icecleats']);
+
+// v403 (roadmap 128e): Corvin's bench at the smithy (The Anvil). Reforging draws one affix anew (or all of them, at
+// twice the price) from the piece's own pool, in the tier of its item level; cinder shards (Stardew's forge currency:
+// its forge asks 10 to 20 for a gem) and gold. Selling: a carried piece's price by kind, item level and rarity
+// (Stardew's mine boots and rings sell for 50 to 500g; ours a little under, so selling never beats the mines' ore).
+export const REFORGE = Object.freeze({ uncommon: Object.freeze({ cinder: 5, gold: 250 }), rare: Object.freeze({ cinder: 10, gold: 500 }), epic: Object.freeze({ cinder: 20, gold: 1000 }) });
+export const REFORGE_ALL = 2;   // reforging every affix at once costs this many single reforges
+export const SELL_BASE = Object.freeze({ weapon: 60, ring: 0, boots: 60, trinket: 400, helmet: 50, chest: 60, gloves: 50, amulet: 70, offhand: 60 });   // a ring: half its Stardew price
+export const SELL_RARITY = Object.freeze({ common: 1, uncommon: 1.5, rare: 2.5, epic: 4 });
