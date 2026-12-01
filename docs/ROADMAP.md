@@ -523,6 +523,14 @@ Nuno (November 2026): with the Cavern done, the Vent and the Peak get the same t
 | 123c | The Ash Slopes: gusts and ledges; the Lookout camp | feature | done (chivas47/hollowmereGame#418) | Ledges drop you back a floor (Nuno: keep them). |
 | 123d | The Smoke Crown: drifting smoke; gale and smoke types; music by band for both | feature | done (chivas47/hollowmereGame#419) | The gale type shipped with 123c. |
 
+## Polish after the climbs (December 2026)
+
+From the sweep after 123d (docs/POLISH.md finds 55 and 56). The sweep had photographed the opening cutscene at every map stop since it was added; fixed (find 55) and rerun: 313 stops, no errors.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 124a | Polish: the Smoke Peak under the sky | polish | needs decision | Find 56. A zone (or band) `sky` flag: no cave ring on the Peak's floors, its camp or the summit; the smoke banks and a dark modifier still apply. Night on the Peak would follow the open-air maps' night shade. |
+
 ## Done
 
 | Item | PR |
