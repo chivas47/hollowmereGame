@@ -10,7 +10,7 @@ import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } fr
 import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { FLOOR_FINDS, WEAPONS } from '../data/weapons.js';
+import { WEAPONS } from '../data/weapons.js';
 import { GATES } from '../data/hidden.js';
 import { BOMBS, FUSE, BLAST_RING, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
 import { drawBomb, drawBlast } from '../render/sprites.js';
@@ -97,7 +97,7 @@ export function placeChest(x, y, find = null) {
   MAPS.mine.grid[y][x] = '$';
 }
 on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
-  const Z = zoneOf(zone), g = MAPS.mine.grid, find = Z.finds === false ? null : FLOOR_FINDS[floor];   // v38: the cavern has loot chests only, more often; v67: so does the peak (v380: data/zones.js finds, chest)
+  const Z = zoneOf(zone), g = MAPS.mine.grid, find = Z.finds?.[floor];   // v38: the cavern has loot chests only, more often; v67: so does the peak (v380: data/zones.js finds, chest; v394: only the Hollow has finds)
   if (find && !G.S.finds.includes(floor)) placeChest(CHEST_SPOT.x, CHEST_SPOT.y, find);
   else if (!special && eff >= 10 && R() < Z.chest) {   // v367: no random chest in a camp or lair
     for (let guard = 0; guard < 200; guard++) {

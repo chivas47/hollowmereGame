@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- The Ember Vent no longer holds the Hollow's floor finds: its camp on floor 5 had the Hollow's floor 5 chest (the knife), and opening it there spent the Hollow's. Floor finds now belong to the Hollow alone (data/zones.js `finds`, opt-in), as they already did for the Cavern and the Peak.
 - The Smoke Peak's Smoke Crown (floors 6 to 9, roadmap 123d): broken black rock round 3 to 5 smoking fumaroles. Banks of smoke rise from them and drift with the floor's wind; inside one you see only a little way round you, though the ladders' signs glow through. A new floor type, a smoke-lost floor, fills a Crown floor with more and bigger banks, the ladders far across with a chest by them. Its own music, and the Ember Vent's Bellows have theirs too: both climbs now play a track for each band.
 - Cutscenes no longer leave you defenceless: while one plays, the world holds still (creatures, their shots, a floor's cave-in or rune timer, bombs and traps all wait) and nothing can hurt you; for a second and a half after it ends you are still safe, to get your bearings.
 - Caving and eruption floors no longer trap you: before, a dead end as far from the landing as the ladder never fell, so once rubble filled the way back you could be walled in with no way out. Now only the stretch that joins up with the ladder holds, everything else falls, and being caught always pushes you on towards the ladder.
