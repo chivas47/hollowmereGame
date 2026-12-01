@@ -570,7 +570,7 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 130 | Creature health on Stardew's scale | polish | in progress | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). |
+| 130 | Creature health on Stardew's scale | polish | in progress (chivas47/hollowmereGame#433) | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). |
 
 ## Done
 
