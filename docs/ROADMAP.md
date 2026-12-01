@@ -550,7 +550,20 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
 | 126 | A status effect system | feature | done (chivas47/hollowmereGame#424) | Nuno (December 2026): a modular, data-driven status system. Built: docs/STATUS.md. The game's seven timed effects (food, drink, blessing, ward, savage ring, frost rod freeze, club stun) moved onto it with the same numbers; the HUD shows the player's. Shields, reflection, lifesteal, damage over time, drain, reactions and resistances work and are tested but no content uses them yet: which creature does what is a later item for Nuno, scaled from Stardew's debuffs. |
-| 127 | Creatures' debuffs | feature | in progress (chivas47/hollowmereGame#425) | Nuno (December 2026): a debuff for every creature and boss (his table). Fitted: no mana (energy), no stamina regeneration (a gentle drain, Nuno), no dodge (dropped), a new miss chance (Nuno); ordinary creatures on a share of hits, bosses every hit (Nuno). The delve now plays them. |
+| 127 | Creatures' debuffs | feature | done (chivas47/hollowmereGame#425) | Nuno (December 2026): a debuff for every creature and boss (his table). Fitted: no mana (energy), no stamina regeneration (a gentle drain, Nuno), no dodge (dropped), a new miss chance (Nuno); ordinary creatures on a share of hits, bosses every hit (Nuno). The delve now plays them. |
+
+## Gear with stats (December 2026)
+
+Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV-style screen in Hollowmere's look, reforging at the blacksmith. Plan: docs/sketches/128-gear.md.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 128 | Gear with stats: the plan | design | in progress (chivas47/hollowmereGame#426) | Nuno's first answers: four rarities (0 to 3 affixes), magic items without magic (staff, tome, catalyst), armor for stats and the wardrobe for looks, gear from drops and chests; boots speed and defense, forge gems kept on top, a 36-slot gear bag (sell or salvage extras), order a, c, b, d, e. |
+| 128a | Gear as items, ten slots, stats through the calculator; today's gear moved over | feature | next | |
+| 128c | The equipment screen | feature | queued | |
+| 128b | Rarity, affixes, drops by depth | feature | queued | |
+| 128d | Helmets, chest armor, gloves, amulets, off hands, two-handers | feature | queued | |
+| 128e | Reforging at the blacksmith | feature | queued | |
 
 ## Done
 
