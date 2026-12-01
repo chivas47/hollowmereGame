@@ -1,5 +1,6 @@
 // Skills: gathering systems emit 'gather' ({ skill, xp, item?, n? }) and this file does the rest.
 // Each level gives a 5% chance per item of a bonus item; levels 5 and 10 add max energy.
+import { value } from './status/index.js';   // v402
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -12,7 +13,7 @@ export const skillLevel = (key) => levelFor(G.S.skills[key] || 0) + buff(key);
 
 // Progress toward the next level, for the bag screen.
 export function skillProgress(key) {
-  const xp = G.S.skills[key] || 0, lv = levelFor(xp);
+  const xp = Math.floor(G.S.skills[key] || 0), lv = levelFor(xp);   // v402: whole points shown (a tome leaves fractions)
   if (lv >= LEVEL_XP.length) return { lv, xp, next: null };
   return { lv, xp, next: LEVEL_XP[lv] };
 }
@@ -37,7 +38,7 @@ on('gather', ({ skill, xp = 0, item, n = 1 }) => {
     if (extra) { S.bag[item] += extra; notify(`${SKILLS[skill].name} bonus: +${extra} ${ITEMS[item].name}`); }
   }
 
-  S.skills[skill] = (S.skills[skill] || 0) + xp;
+  S.skills[skill] = (S.skills[skill] || 0) + xp * value('xpMult');   // v402: a tome in the off hand
   const after = skillLevel(skill);
   if (after > before) {
     const gain = MILESTONES.includes(after) ? ` Max energy +${ENERGY_PER_MILESTONE}.` : '';

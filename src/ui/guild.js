@@ -12,7 +12,7 @@ import { weaponIconURL } from '../render/icons.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
-const KIND = { sword: 'sword', dagger: 'dagger, quick', club: 'club, slow and heavy' };
+const KIND = { sword: 'sword', dagger: 'dagger, quick', club: 'club, slow and heavy', staff: 'staff, two-handed, long reach' };
 const detail = (key) => (WEAPONS[key] ? `${KIND[WEAPONS[key].kind]}, ${WEAPONS[key].damage} damage${WEAPONS[key].slow ? ', slow' : ''}` : `boots, ${CLOTHES[key].def} defense`);
 
 function lodge() {

@@ -17,6 +17,7 @@ import { TRINKETS } from '../data/forge.js';
 import { ATTRIBUTES } from '../data/attributes.js';
 import { SLOT_NAMES, RARITY_NAMES } from '../data/gear.js';
 import { SALVAGE } from '../data/affixes.js';
+import { DAMAGE_TYPES } from '../data/damage.js';
 
 // ---- Pieces and slots ----
 const gear = () => G.S.gear;
@@ -106,6 +107,7 @@ export const wearing = (id) => ringsWorn().some((r) => r === id || RINGS[r]?.cou
 export const hasRing = (id) => ringsWorn().includes(id);   // that very ring, not one counting as it
 export const trinketWorn = () => baseOf(wornIn('trinket'))?.trinket || null;
 export const grips = () => !!baseOf(wornIn('boots'))?.grip;   // v369: the ice cleats
+export const elementalHit = () => baseOf(wornIn('offHand'))?.adds || null;   // v402: a catalyst's { type, share }
 // Wears the first carried piece of a ring or trinket by its base key; takes ring slot 0 or 1 off.
 export const wearRing = (key) => { const u = firstOf(key, true); return !!(u && RINGS[key] && equip(u)); };
 export const removeRing = (i) => unequip(i ? 'ring2' : 'ring1');
@@ -182,7 +184,8 @@ export function claimLostGear(i) {
 export const critChance = () => (has('scout') ? 0.1 : 0) + (wearing('tidering') ? 0.1 : 0) + forgeBonus().crit + value('critChance');
 export const critPower = () => (has('desperado') ? 3 : 2) * (wearing('mossring') ? 1.5 : 1) * forgeBonus().critPower * value('critPower');
 
-const KIND_WORDS = { sword: 'Sword', dagger: 'Dagger', club: 'Hammer' };
+const OFFHAND_WORDS = { shield: 'Shield', tome: 'Tome', catalyst: 'Catalyst', dagger: 'Off-hand dagger' };
+const KIND_WORDS = { sword: 'Sword', dagger: 'Dagger', club: 'Hammer', staff: 'Staff' };
 const signed = (n) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;   // v401: an affix may lower (less energy cost)
 const statText = ([attr, op, v]) => {
   const n = ATTRIBUTES[attr]?.name || attr;
@@ -193,7 +196,7 @@ export function describePiece(uid) {
   const p = piece(uid), b = baseOf(uid);
   if (!p || !b) return null;
   const lines = [];
-  let type = SLOT_NAMES[slotsFor(b.kind)[0]];
+  let type = b.sub ? OFFHAND_WORDS[b.sub] : SLOT_NAMES[slotsFor(b.kind)[0]];   // v402: an off hand by what it is
   if (b.kind === 'weapon') {
     const w = WEAPONS[b.weapon];
     type = `${b.hands === 2 ? 'Two-handed' : 'One-handed'} ${(KIND_WORDS[w.kind] || w.kind).toLowerCase()}`;
@@ -206,6 +209,7 @@ export function describePiece(uid) {
   }
   for (const st of b.stats) lines.push({ text: statText(st), kind: 'base' });
   if (b.grip) lines.push({ text: 'No sliding on ice', kind: 'special' });
+  if (b.adds) lines.push({ text: `+${Math.round(b.adds.share * 100)}% of each hit as ${DAMAGE_TYPES[b.adds.type].name} damage`, kind: 'special' });   // v402
   for (const a of p.affixes) lines.push({ text: statText([a.attr, a.op || 'flat', a.value]), kind: 'affix' });
   if (b.ring) lines.push({ text: RINGS[b.ring].desc, kind: 'special' });
   if (b.trinket) lines.push({ text: TRINKETS[b.trinket].desc, kind: 'special' });
@@ -223,6 +227,12 @@ export function compareWith(uid) {
   if (b.kind === 'weapon') { const d = Math.round((tierDamage(uid) - tierDamage(other)) * 10) / 10; if (d) out.push({ label: 'damage', delta: d, better: d > 0, pct: false }); }
   const sum = (u, attr) => [...baseOf(u).stats.filter(([a]) => a === attr).map(([, , v]) => v), ...piece(u).affixes.filter((a) => a.attr === attr).map((a) => a.value)].reduce((x, y) => x + y, 0);
   const attrs = new Set([...b.stats.map(([a]) => a), ...ob.stats.map(([a]) => a), ...piece(uid).affixes.map((a) => a.attr), ...piece(other).affixes.map((a) => a.attr)]);
+  // v402: a catalyst's share of each blow as its element (gained, lost, or a different element)
+  const share = (bb, type) => (bb.adds?.type === type ? bb.adds.share : 0);
+  for (const type of new Set([b.adds?.type, ob.adds?.type].filter(Boolean))) {
+    const d = Math.round((share(b, type) - share(ob, type)) * 100) / 100;
+    if (d) out.push({ label: `of each hit as ${DAMAGE_TYPES[type].name}`, delta: d, better: d > 0, pct: true });
+  }
   for (const a of attrs) { const d = Math.round((sum(uid, a) - sum(other, a)) * 100) / 100; if (d) out.push({ label: (ATTRIBUTES[a]?.name || a).toLowerCase(), delta: d, better: a === 'energyCost' ? d < 0 : d > 0, pct: ATTRIBUTES[a]?.kind !== 'level' }); }   // less energy cost is better
   return { against: describePiece(other).name, changes: out };
 }

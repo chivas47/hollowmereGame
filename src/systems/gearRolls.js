@@ -19,7 +19,8 @@ const pick = (weights, roll) => {
 };
 
 // What may drop at an item level, with weights: weapons whose damage suits the depth, rings by their price, boots by
-// their defense, trinkets from level 60. Kinds weigh weapon 35, ring 35, boots 20, trinket 10, split among their bases.
+// their defense, trinkets from level 60; v402: helmets, chest armor, gloves, amulets and off hands from their own level.
+// Kinds weigh (KIND_WEIGHT) weapon 24, ring 20, boots 12, chest 10, helmet 9, gloves 7, amulet, off hand and trinket 6, split among their bases.
 export function droppable(level) {
   const fits = {
     weapon: (b) => WEAPONS[b.weapon].damage * 4 <= level + 12,
@@ -27,7 +28,8 @@ export function droppable(level) {
     boots: (b) => (CLOTHES[b.look].def || 0) * 20 <= level + 20,
     trinket: () => level >= 60,
   };
-  const KIND_WEIGHT = { weapon: 35, ring: 35, boots: 20, trinket: 10 }, by = {};
+  for (const kind of ['helmet', 'chest', 'gloves', 'amulet', 'offhand']) fits[kind] = (b) => b.level <= level;   // v402: from their own level
+  const KIND_WEIGHT = { weapon: 24, ring: 20, boots: 12, trinket: 6, helmet: 9, chest: 10, gloves: 7, amulet: 6, offhand: 6 }, by = {};
   for (const [k, b] of Object.entries(GEAR_BASES)) if (!NO_DROP.includes(k) && fits[b.kind]?.(b)) (by[b.kind] ||= []).push(k);
   const out = {};
   for (const [kind, keys] of Object.entries(by)) for (const k of keys) out[k] = KIND_WEIGHT[kind] / keys.length;
