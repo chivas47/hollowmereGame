@@ -236,11 +236,15 @@ ART['mite'] = (4, 23, walk([
     '..bccBBBcBBBBBb.',
     '...cccxccccccc..',
   ], [
-    ['...K...K...K....', '..K...K...K.....'],
-    ['...K...K...K....', '...K...K...K....'],
-    ['...K...K...K....', '....K...K...K...'],
-    ['...K...K...K....', '...K...K...K....'],
-  ], drop=(0, 0, 0, 0)))
+    # v406: a tripod walk you can see (it read as sliding: only one row of single-pixel feet moved a pixel). Three legs
+    # on this side, hip, knee and foot (three rows), swinging in two sets: front and back together, the middle against
+    # them, each foot two pixels back or forward; a leg passing under the body is lifted (no foot on the ground), and
+    # the body dips a row as they pass.
+    ['..K....K....K...', '.K......K..K....', 'K........KK.....'],   # front and back reach back, the middle forward
+    ['..K....K....K...', '..K....K....K...', '.......K........'],   # front and back lifted, passing; the middle planted
+    ['..K....K....K...', '...K..K......K..', '....KK........K.'],   # front and back reach forward, the middle back
+    ['..K....K....K...', '..K....K....K...', '..K.........K...'],   # the middle lifted, passing; front and back planted
+  ], drop=(0, 1, 0, 1)))
 
 # Pebble crab: a speckled pebble shell, eyes on stalks, claws snapping (open, shut), legs shuffling.
 CRAB_BODY = [
