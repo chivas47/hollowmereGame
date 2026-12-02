@@ -571,7 +571,8 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
 | 130 | Creature health on Stardew's scale | polish | done (chivas47/hollowmereGame#433) | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). Nuno: keep it, playtest the deep zones with the new gear before any tuning. |
-| 131 | Hollow mites walk | polish | in progress (chivas47/hollowmereGame#435) | Nuno: "the mites seem to just drag, no movement of legs". Their walk frames moved one row of single-pixel feet a pixel; redrawn (tools/sprites/monsters.py) as a tripod gait with three-row legs, lifted while passing, the body dipping. |
+| 131 | Hollow mites walk | polish | done (chivas47/hollowmereGame#435) | Nuno: "the mites seem to just drag, no movement of legs". Their walk frames moved one row of single-pixel feet a pixel; redrawn (tools/sprites/monsters.py) as a tripod gait with three-row legs, lifted while passing, the body dipping. |
+| 132 | Crawlers walk on visible legs | polish | in progress (chivas47/hollowmereGame#436) | Nuno: "the body needs to lift up at least 1px, to see the legs". `walk()` in tools/sprites/monsters.py takes `lift`, repeating each frame's hip row so the body rides higher: 1px for mite, beetle, scuttler, boar, ram, bull; 2px for the shell; the crab gets a hip row. Boar, ram and bull passing frames split their bunched legs. |
 
 ## Done
 
