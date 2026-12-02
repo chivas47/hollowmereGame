@@ -539,7 +539,7 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
 | 125 | Menus by picture: the plan | design | in progress (chivas47/hollowmereGame#422) | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Nuno: silhouettes for missing entries, faces from the walking sprites, 125a to 125e in order. |
-| 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | queued | Set back from next (December 2026) while 128 runs: 128c's equipment screen replaces the Bag's Gear tab, so 125a should leave that tab to it. |
+| 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | in progress (chivas47/hollowmereGame#434) | Built: ui/picture.js (rows, cells, chips, bars, icons of items, seeds, kit, tools, skills, clothes on your farmer, fish and their silhouettes), render/glyphs.js (18 tab pictures), render/itemIcons.js dark; the Bag's Tools and seeds, Skills, Wardrobe, Fish log and the Gear tab's books, rod and kit; the Journal's tabs. The Gear tab itself is the equipment screen (128c). |
 | 125b | Shops and trades by picture | polish | queued | |
 | 125c | Crafting and cooking as recipe cards | polish | queued | |
 | 125d | The Journal's collections as grids; faces for People and Friends | polish | queued | |
@@ -570,7 +570,7 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 130 | Creature health on Stardew's scale | polish | in progress (chivas47/hollowmereGame#433) | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). Nuno: keep it, playtest the deep zones with the new gear before any tuning. |
+| 130 | Creature health on Stardew's scale | polish | done (chivas47/hollowmereGame#433) | Nuno: "weapon damage is overall too high: I shouldn't one-shot slimes with my starter weapon". Weapons were Stardew's; creature health was about an eighth. Health x7 for each kind, its depth growth x2 (data/monsters.js). Delve: Hollow 22 to 21, Cavern 25 to 18, Vent 8 to 6 (median depth, presets without the 128 gear). Nuno: keep it, playtest the deep zones with the new gear before any tuning. |
 
 ## Done
 

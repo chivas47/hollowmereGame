@@ -1,5 +1,6 @@
 // v68: the museum's donation dialog (ui:museum) and the journal (J, ui:journal): collections, secret notes,
 // achievements and completion (systems/museum.js).
+import { tabLabel } from './picture.js';
 import { G } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -20,6 +21,8 @@ function museum() {
   [...(list.length > 1 ? [['Donate all', () => { list.forEach(donate); museum(); }]] : []), ['Leave', closeModal, true]]);
 }
 
+// v405: each tab's picture (render/glyphs.js), by its key; three keys differ from their picture's name
+const GLYPH_OF = { ach: 'achievements', done: 'completion', cal: 'calendar' };
 const TABS = [['museum', 'Museum'], ['fish', 'Fish'], ['notes', 'Notes'], ['ach', 'Achievements'], ['done', 'Completion']];
 const EXTRA = {};   // v71: tabs added by other ui modules (ui/storage.js: calendar, quests, map, animals)
 // v114: `front` tabs go before the museum's (ui/journal.js: Quests, Story, Map, People); the journal opens on the first.
@@ -50,7 +53,7 @@ function journal(tab = TABS[0][0]) {
     const c = completion();
     body = `<p>Your farm is <b>${c.total}% complete</b>.</p>${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}`;
   }
-  const tabs = TABS.map(([k, l], i) => `<button data-jtab="${k}" ${k === tab ? 'disabled' : ''}${i === (TABS[0][0] === tab ? 1 : 0) ? ' data-autofocus' : ''}>${l}</button>`).join('');   // v400: focus starts in the tab row
+  const tabs = TABS.map(([k, l], i) => `<button data-jtab="${k}" ${k === tab ? 'disabled' : ''}${i === (TABS[0][0] === tab ? 1 : 0) ? ' data-autofocus' : ''}>${tabLabel(GLYPH_OF[k] || k, l)}</button>`).join('');   // v400: focus starts in the tab row
   openModal(`<h2>Journal</h2><div class="btns jtabs" role="tablist" aria-label="Journal tabs">${tabs}</div>${body}`, [['Close', closeModal, true]], { wide: true });   // v114: wide, for the map
   $('.jtabs [disabled]')?.scrollIntoView({ block: 'nearest', inline: 'center' });   // v184: on a narrow dialog the tabs are one scrolling row
 }

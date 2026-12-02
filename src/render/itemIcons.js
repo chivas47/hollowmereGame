@@ -226,10 +226,21 @@ function ownArt(g, id, key, kind) {
 
 const cache = {};
 // id: an item key, "seed:<crop>" or "kit:<placeable>". kind from bagEntries().
-export function iconURL(id, kind) {
-  if (cache[id]) return cache[id];
+// v405 (roadmap 125a): dark: the item's shape only, filled dark (a fish not caught yet, a museum piece not found),
+// drawn from the same drawing on its own canvas, so it never shows the item before it is known.
+export function iconURL(id, kind, { dark = false } = {}) {
+  const key = dark ? `${id}|dark` : id;
+  if (cache[key]) return cache[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
-  const g = cv.getContext('2d'), key = id.replace(/^(seed|kit):/, ''), it = ITEMS[key] || CROPS[key];
+  const own = drawItem(cv.getContext('2d'), id, kind);
+  if (dark) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, 16, 16); }
+  const url = cv.toDataURL();
+  if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
+  return url;
+}
+// Draws an item's icon into a 16x16 context; returns what ownArt returned (null: its sheet has not loaded yet).
+function drawItem(g, id, kind) {
+  const key = id.replace(/^(seed|kit):/, ''), it = ITEMS[key] || CROPS[key];
   const own = ownArt(g, id, key, kind);
   if (!own) {
     g.clearRect(0, 0, 16, 16);
@@ -237,7 +248,6 @@ export function iconURL(id, kind) {
     draw(g, colourOf(key, kind), it);
     outline(g);
   }
-  const url = cv.toDataURL();
-  if (own !== null) cache[id] = url;   // drawn before its sheet loaded: draw it again next time
-  return url;
+  return own;
 }
+
