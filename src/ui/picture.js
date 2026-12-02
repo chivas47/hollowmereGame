@@ -1,0 +1,62 @@
+// v405 (roadmap 125a): the picture kit (docs/sketches/125-menus-by-picture.md): every menu builds its rows, cells,
+// chips and bars here, so a thing reads by its picture first and its words second. Pieces return HTML strings; the
+// icons are data URLs drawn once and cached by the render/ modules they come from.
+import { G } from '../core/game.js';
+import { esc } from './dom.js';
+import { ITEMS } from '../data/items.js';
+import { ITEM_KIND } from '../data/bag.js';
+import { TOOLS_SHEET } from '../data/sprites.js';
+import { iconURL } from '../render/itemIcons.js';
+import { drawIcon } from '../render/icons.js';
+import { ready } from '../render/sheets.js';
+import { drawPerson } from '../render/sprites.js';
+import { glyphURL } from '../render/glyphs.js';
+import { outfitPal } from '../systems/clothing.js';
+
+// ---- Icons (data URLs) ----
+export const itemIcon = (k) => iconURL(k, ITEM_KIND[k]);
+export const seedIcon = (crop) => iconURL(`seed:${crop}`, 'seed');
+export const kitIcon = (k) => iconURL(`kit:${k}`, 'kit');
+export const fishIcon = (k, known = true) => iconURL(k, ITEM_KIND[k], { dark: !known });   // not caught: its silhouette (Nuno)
+const tools = {};
+// A tool from the tool sheet (kept once the sheet has loaded).
+export function toolIcon(kind) {
+  if (tools[kind]) return tools[kind];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  drawIcon(cv.getContext('2d'), kind);
+  const url = cv.toDataURL();
+  if (ready(TOOLS_SHEET.sheet)) tools[kind] = url;
+  return url;
+}
+// Each skill by the thing it works with.
+const SKILL_ART = { farming: () => toolIcon('hoe'), fishing: () => toolIcon('rod'), mining: () => toolIcon('pick'), combat: () => toolIcon('sword'), foraging: () => itemIcon('leek'), ranching: () => itemIcon('egg') };
+export const skillIcon = (k) => (SKILL_ART[k] || (() => glyphURL('skills')))();
+// A piece of clothing shown on your own farmer (your outfit with that piece in its slot): you see the look you would get.
+const looks = new Map();
+export function clothesIcon(slot, k) {
+  const pal = outfitPal(G.S.profile, { ...G.S.outfit, [slot]: k || null }), key = JSON.stringify(pal);
+  if (looks.has(key)) return looks.get(key);
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
+  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  const url = cv.toDataURL();
+  looks.set(key, url);
+  return url;
+}
+export const glyph = (name) => glyphURL(name);
+
+// ---- Pieces (HTML) ----
+const pic = (url, cls = 'pic') => (url ? `<img class="${cls}" src="${url}" alt="" draggable="false">` : '');
+// A row: picture, a title with a line under it, and what sits at its right (a value, chips, buttons).
+export const pictureRow = ({ icon, title, sub = '', right = '', cls = '' }) =>
+  `<div class="prow ${cls}">${pic(icon)}<div class="ptext"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right ? `<div class="pright">${right}</div>` : ''}</div>`;
+// A cell of a grid: a button with a picture, a count badge, its name for hover and screen readers.
+export const pictureCell = ({ icon, label, count = null, attrs = '', cls = '', tall = false }) =>
+  `<button class="pcell ${cls}${tall ? ' tall' : ''}" ${attrs} title="${esc(label)}" aria-label="${esc(label)}${count !== null ? `, ${count}` : ''}">${pic(icon)}${count !== null ? `<b>${count}</b>` : ''}</button>`;
+export const pictureGrid = (cells) => `<div class="pgrid">${cells.join('')}</div>`;
+// A short tag: tone '' (plain), 'good', 'warn', 'muted'.
+export const chip = (text, tone = '') => `<span class="chip ${tone}">${text}</span>`;
+// Progress as a bar with its numbers on it.
+export const bar = (value, max, label) => `<span class="pbar" role="meter" aria-valuenow="${value}" aria-valuemax="${max}" aria-label="${esc(label)}"><i style="width:${Math.min(100, (value / Math.max(1, max)) * 100)}%"></i><em>${label}</em></span>`;
+// A tab's label with its picture before the word.
+export const tabLabel = (name, word) => `${pic(glyph(name), 'tabpic')}${word}`;
+export const nameOf = (k) => ITEMS[k]?.name || k;

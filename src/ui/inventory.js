@@ -17,6 +17,10 @@ import { pending } from '../systems/professions.js';
 import { edible, eat, energyOf } from '../systems/cooking.js';
 import { weapon } from '../systems/gear.js';
 import { equipmentHTML, mountEquipment } from './equipment.js';
+import { pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel, itemIcon, seedIcon, kitIcon, fishIcon, toolIcon, skillIcon, glyph } from './picture.js';
+import { pieceIconURL } from '../render/gearArt.js';
+import { wardrobeGrid } from './clothing.js';
+import { mainUid } from '../systems/gear.js';
 import { BOOKS } from '../data/books.js';
 import { BAIT, TACKLE, BOBBERS, BOBBER_EVERY } from '../data/angling.js';
 import { baitOk, tackleOk, bobberStyles, fixTackle } from '../systems/fishing.js';
@@ -25,7 +29,6 @@ import { masteryText } from './books.js';
 import { openBox } from '../systems/market.js';
 import { openModal, closeModal } from './modal.js';
 import { esc } from './dom.js';
-import { wardrobeHtml } from './clothing.js';
 import { PETS } from '../data/profile.js';
 import { BAG_KINDS, BAG_SORTS, BAG_VIEWS } from '../data/bag.js';
 import { bagList, bagEntries, pinned, togglePin, describe, usedIn, needsOf, shippable, prices, facedChest, stash } from '../systems/bag.js';
@@ -39,57 +42,62 @@ import { fmtGold } from '../core/format.js';
 
 const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left}</span><span>${right}</span></div>`;
 
+// v405 (roadmap 125a): every tab but Items in pictures (ui/picture.js): a thing reads by its picture first.
 function otherTab(tab) {
   const S = G.S, season = today().season;
-
-  const mats = Object.keys(ITEMS).filter((k) => ITEMS[k].material);
-  const eatBtn = (k) => (edible(k) && S.bag[k] > 0 ? ` <button data-eat="${k}">Eat</button>` : '');   // v35
-  const materials = mats.map((k) => row(ITEMS[k].name, `× ${S.bag[k]}${eatBtn(k)}`)).join('');
-
-  const seeds = Object.entries(CROPS).map(([k, c]) =>
-    row(`${c.name} seeds × ${S.seeds[k]}`, c.seasons.includes(season) ? 'In season' : c.seasons.join(', '), c.seasons.includes(season) ? '' : 'muted')).join('');
-
-  const tools = row(tier(S, 'hoe').label, tier(S, 'hoe').reach > 1 ? 'Tills 3 in a row' : 'Tills grass')
-    + row(tier(S, 'can').label, `Holds ${S.maxw}`)
-    + row(tier(S, 'rod').label, tier(S, 'rod').zone ? 'Wider reel zone' : 'Cast at the pond')
-    + row(tier(S, 'pan').label, `Slot 9: pan shimmering water, ${tier(S, 'pan').rolls} find${tier(S, 'pan').rolls > 1 ? 's' : ''} a time`)
-    + row(tier(S, 'pick').label, `Breaks mine rocks, ${tier(S, 'pick').power} hit${tier(S, 'pick').power > 1 ? 's' : ''} a swing`) + row(weapon().name, `Slot 5: ${weapon().kind}, damage ${weapon().damage}`)
-    + row(tier(S, 'house').label, `Max energy ${S.maxEnergy}`);
-
-  const skills = Object.entries(SKILLS).map(([k, sk]) => {
-    const p = skillProgress(k);
-    const profs = (S.professions[k] || []).map((id) => PROFESSIONS[id].name).join(', ');
-    return row(`${sk.name} <span class="role">level ${p.lv}${profs ? `, ${profs}` : ''}</span>`, p.next ? `${p.xp} / ${p.next} XP` : 'Mastered');
-  }).join('') + (pending() ? '<div class="btns"><button data-profs>Choose a profession</button></div>' : '')
-    + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
-  // v41: the rod's bait, tackle and bobber
-  const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => row(`${b.name} × ${S.bag[k]} <span class="role">${b.desc}</span>`, S.bait === k ? 'On the rod' : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>`)).join('');
-  const tackles = (S.tackle ? row(`${TACKLE[S.tackle].name} <span class="role">${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.</span>`, 'On the rod') : '')
-    + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => row(`${t.name} × ${S.bag[k]} <span class="role">${t.desc}</span>`, `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>`)).join('');
+  const fishing = (k) => (S.fishLog[k] ? 'caught' : 'not yet');
+  if (tab === 'tools') {
+    const t = (k) => tier(S, k);
+    const toolRows = [
+      ['hoe', t('hoe').label, t('hoe').reach > 1 ? 'Tills 3 in a row' : 'Tills grass'],
+      ['can', t('can').label, `Holds ${S.maxw}`],
+      ['rod', t('rod').label, t('rod').zone ? 'Wider reel zone' : 'Cast at the pond'],
+      ['pan', t('pan').label, `Slot 9: pans shimmering water, ${t('pan').rolls} find${t('pan').rolls > 1 ? 's' : ''} a time`],
+      ['pick', t('pick').label, `Breaks mine rocks, ${t('pick').power} hit${t('pick').power > 1 ? 's' : ''} a swing`],
+    ].map(([k, title, sub]) => pictureRow({ icon: toolIcon(k), title, sub })).join('')
+      + pictureRow({ icon: pieceIconURL(mainUid()), title: weapon().name, sub: `Slot 5: ${weapon().kind}, damage ${weapon().damage}. Change it on the Gear tab.` })
+      + pictureRow({ icon: glyph('items'), title: t('house').label, sub: `Max energy ${S.maxEnergy}` });
+    const seeds = Object.entries(CROPS).map(([k, c]) => {
+      const now = c.seasons.includes(season);
+      return pictureCell({ icon: seedIcon(k), label: `${c.name} seeds: ${now ? 'in season' : c.seasons.join(', ')}`, count: S.seeds[k] || 0, cls: `${now ? '' : 'muted'}${S.seeds[k] ? '' : ' none'}` });
+    });
+    const mats = Object.keys(ITEMS).filter((k) => ITEMS[k].material).map((k) => pictureCell({ icon: itemIcon(k), label: `${ITEMS[k].name}${edible(k) && S.bag[k] > 0 ? ' (press to eat)' : ''}`, count: S.bag[k] || 0, cls: S.bag[k] ? '' : 'none', attrs: edible(k) && S.bag[k] > 0 ? `data-eat="${k}"` : '' }));
+    return `<h3>Tools</h3>${toolRows}<h3>Seeds <span class="role">dim: out of season</span></h3>${pictureGrid(seeds)}<h3>Materials <span class="role">kept for upgrades</span></h3>${pictureGrid(mats)}`;
+  }
+  if (tab === 'skills') {
+    const rows = Object.entries(SKILLS).map(([k, sk]) => {
+      const p = skillProgress(k), profs = (S.professions[k] || []).map((id) => chip(PROFESSIONS[id].name, 'good')).join('');
+      return pictureRow({ icon: skillIcon(k), title: `${sk.name} <span class="role">level ${p.lv}</span>`, sub: profs, right: p.next ? bar(p.xp, p.next, `${p.xp} / ${p.next} XP`) : chip('Mastered', 'good') });
+    }).join('');
+    return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3>${rows}`
+      + (pending() ? '<div class="btns"><button data-profs>Choose a profession</button></div>' : '')
+      + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
+  }
+  if (tab === 'wardrobe') return `<h3>Wardrobe <span class="role">sew clothes at a sewing machine</span></h3>${G.partnerActing && G.P2 ? '<div class="btns"><button data-p2look>Name and look</button></div>' : ''}${wardrobeGrid()}`;   // v334: farmer two renames
+  if (tab === 'fish') {
+    const known = Object.keys(FISH).filter((k) => S.fishLog[k]).length;
+    const hint = (f) => (f.legendary ? `legendary: ${f.seasons[0]}${f.ice ? ', ice hole' : ''}${f.rain ? ', in rain' : ''}, fishing level ${f.level}` : f.spot === 'pot' ? 'a crab pot' : f.spot === 'ice' ? 'winter, ice hole' : f.seasons.length === 4 ? 'all year' : f.seasons.join(', '));
+    const cells = Object.entries(FISH).map(([k, f]) => (S.fishLog[k]
+      ? pictureCell({ icon: fishIcon(k), label: `${f.name}: ${S.fishLog[k]} caught`, count: S.fishLog[k] })
+      : pictureCell({ icon: fishIcon(k, false), label: `Not caught yet: ${hint(f)}`, cls: 'unknown' })));
+    return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}; dark ones are still to catch (hover for where)</span></h3>${pictureGrid(cells)}`;
+  }
+  // the Gear tab: the equipment screen, then books, the rod's bait, tackle and bobber (v41), and the kit
+  const books = Object.entries(BOOKS).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.skill ? `${SKILLS[b.skill].name} XP` : b.all ? 'XP in every skill' : hasRead(k) ? 'already read' : b.power, right: b.power && hasRead(k) ? chip('Read', 'muted') : `<button data-read="${k}">Read</button>` })).join('');   // v40: a power book counts once
+  const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.desc, right: S.bait === k ? chip('On the rod', 'good') : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>` })).join('');
+  const tackles = (S.tackle ? pictureRow({ icon: itemIcon(S.tackle), title: TACKLE[S.tackle].name, sub: `${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.`, right: chip('On the rod', 'good') }) : '')
+    + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => pictureRow({ icon: itemIcon(k), title: `${t.name} × ${S.bag[k]}`, sub: t.desc, right: `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>` })).join('');
   const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" ${(S.bobber || 0) === i ? 'class="primary"' : ''}>${b.name}</button>`).join('');
-  const rod = `${baits}${tackles}<div class="btns">${bobbers}</div><p class="role">A new bobber every ${BOBBER_EVERY} fish.${S.bait ? ` Bait on the rod: ${BAIT[S.bait].name}.` : ''}</p>`;
-  // v40: books to read
-  const books = Object.entries(BOOKS).filter(([k]) => S.bag[k] > 0).map(([k, b]) => row(`${b.name} × ${S.bag[k]} <span class="role">${b.skill ? `${SKILLS[b.skill].name} XP` : b.all ? 'XP in every skill' : hasRead(k) ? 'already read' : b.power}</span>`, b.power && hasRead(k) ? '' : `<button data-read="${k}">Read</button>`)).join('');
   const kitKeys = Object.keys(PLACEABLES).filter((k) => S.kit[k] > 0);
-  const kit = kitKeys.length ? kitKeys.map((k) => row(PLACEABLES[k].name, `× ${S.kit[k]}`)).join('') : `<p class="role">Nothing crafted. Press ${keyName('craft')} to craft.</p>`;
-
-  const known = Object.keys(FISH).filter((k) => S.fishLog[k]).length;
-  const fish = Object.entries(FISH).map(([k, f]) => S.fishLog[k]
-    ? row(f.name, `${S.fishLog[k]} caught`)
-    : row('???', f.legendary ? `Legendary: ${f.seasons[0]}${f.ice ? ', ice hole' : ''}${f.rain ? ', in rain' : ''}, fishing level ${f.level}` : f.spot === 'pot' ? 'Crab pot' : f.spot === 'ice' ? 'Winter, ice hole' : f.seasons.length === 4 ? 'All year' : f.seasons.join(', '), 'muted')).join('');
-
-  if (tab === 'gear') return `${equipmentHTML()}
+  const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. Press ${keyName('craft')} to craft.</p>`;
+  return `${equipmentHTML()}
     ${books ? `<h3>Books</h3>${books}` : ''}
-    <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${rod}
+    <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${baits}${tackles}<div class="btns">${bobbers}</div><p class="role">A new bobber every ${BOBBER_EVERY} fish.${S.bait ? ` Bait on the rod: ${BAIT[S.bait].name}.` : ''}</p>
     <h3>Kit <span class="role">slot 7 places these</span></h3>${kit}`;
-  if (tab === 'skills') return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3>${skills}`;
-  if (tab === 'wardrobe') return `<h3>Wardrobe <span class="role">sew clothes at a sewing machine</span></h3>${G.partnerActing && G.P2 ? '<div class="btns"><button data-p2look>Name and look</button></div>' : ''}${wardrobeHtml()}`;   // v334: farmer two renames and restyles here
-  if (tab === 'tools') return `<h3>Tools</h3>${tools}<h3>Seeds</h3>${seeds}<h3>Materials <span class="role">kept for upgrades</span></h3>${materials}`;
-  return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}</span></h3>${fish}`;
 }
 
 // ---- v113: the Items tab ----
-const TABS = { items: 'Items', gear: 'Gear', skills: 'Skills', wardrobe: 'Wardrobe', tools: 'Tools and seeds', fish: 'Fish log' };
+const TABS = { items: 'Items', gear: 'Gear', skills: 'Skills', wardrobe: 'Wardrobe', tools: 'Tools and seeds', fish: 'Fish log' };   // v405: each with its picture (render/glyphs.js)
 const V = { tab: 'items', sel: null, cmp: null, q: '', cat: 'all' };   // what the Bag shows; the view and sort are saved (G.S.bagView)
 const pct = (t) => `<span class="qual q${t}" style="color:${QUALITY[t].color}">${QUALITY[t].name}</span>`;
 const icon = (e) => `<img src="${iconURL(e.id, e.kind)}" alt="" width="32" height="32" draggable="false">`;
@@ -203,7 +211,7 @@ function placeSide() {
 function bag() {
   const pr = G.S.profile;
   const who = pr ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>` : '';
-  const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${n}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
+  const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2>${who}<div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { wide: 'xl' });
   if (same) { $('#modal .card').scrollTop = sc; refocus(keys); }   // re-drawing after a click keeps your place

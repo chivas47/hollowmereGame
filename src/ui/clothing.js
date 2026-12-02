@@ -1,4 +1,5 @@
 // Dialogs for the sewing machine, the dye pots and mannequins, and the wardrobe in the bag.
+import { pictureCell, pictureGrid, clothesIcon } from './picture.js';
 import { G } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -51,13 +52,16 @@ on('ui:dye', (p) => { at = p; dyeing = null; dyePots(); });
 on('ui:mannequin', (p) => { at = p; mannequin(); });
 
 // The wardrobe section of the bag (ui/inventory.js asks for it).
-export function wardrobeHtml() {
+// v405 (roadmap 125a): the wardrobe in pictures: for each slot, your farmer wearing each piece you own (and without
+// one), the worn one marked; picking one wears it (the same data-outfit as before).
+export function wardrobeGrid() {
   const S = G.S;
   return Object.entries(SLOTS).map(([slot, label]) => {
-    const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot];
-    const btns = own.map((k) => `<button data-outfit="${slot}:${k}" ${cur === k ? 'aria-pressed="true"' : ''}>${CLOTHES[k].name}</button>`).join('');
-    const off = `<button data-outfit="${slot}:" ${!cur ? 'aria-pressed="true"' : ''}>${slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' ? 'None' : 'Your own'}</button>`;
-    return `<div class="pick"><span>${label}</span>${btns}${own.length ? off : '<i class="role">None yet</i>'}</div>`;
+    const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot] || null;
+    if (!own.length) return `<h4 class="wslot">${label}</h4><p class="role">None yet.</p>`;
+    const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' ? 'None' : 'Your own';
+    const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
+    return `<h4 class="wslot">${label}</h4>${pictureGrid(cells)}`;
   }).join('');
 }
 
