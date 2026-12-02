@@ -38,9 +38,11 @@ def over(rows, patch, x, y):
             out[y + j][x + i] = ch
     return [''.join(r) for r in out]
 
-def walk(body, legs, drop=(0, 1, 0, 1)):
-    """Four frames: the legs' rows under the body, the body dropping a row (over the legs' top) on passing frames."""
+def walk(body, legs, drop=(0, 1, 0, 1), lift=0):
+    """Four frames: the legs' rows under the body, the body dropping a row (over the legs' top) on passing frames.
+    lift repeats each frame's hip row so the body rides that many pixels higher and the legs read while walking."""
     frames = []
+    legs = [[L[0]] * lift + list(L) for L in legs]
     for L, d in zip(legs, drop):
         rows = over(['.' * len(body[0])] * (len(body) + len(L)), L, 0, len(body))
         frames.append(over(rows, body, 0, d))
@@ -244,7 +246,7 @@ ART['mite'] = (4, 23, walk([
     ['..K....K....K...', '..K....K....K...', '.......K........'],   # front and back lifted, passing; the middle planted
     ['..K....K....K...', '...K..K......K..', '....KK........K.'],   # front and back reach forward, the middle back
     ['..K....K....K...', '..K....K....K...', '..K.........K...'],   # the middle lifted, passing; front and back planted
-  ], drop=(0, 1, 0, 1)))
+  ], drop=(0, 1, 0, 1), lift=1))
 
 # Pebble crab: a speckled pebble shell, eyes on stalks, claws snapping (open, shut), legs shuffling.
 CRAB_BODY = [
@@ -260,11 +262,12 @@ CRAB_BODY = [
 ]
 CLAW_OPEN = [['.bb.', 'bBBb', 'bB.b', 'bBBb', '.bBb'], ['.bb.', 'bBBb', 'b.Bb', 'bBBb', 'bBb.']]
 CLAW_SHUT = [['.bb.', 'bBBb', 'bBBb', '.bBb', '..bB'], ['.bb.', 'bBBb', 'bBBb', 'bBb.', 'Bb..']]
+CRAB_HIPS = '....K.K.K..K.K.K....'
 CRAB_LEGS = ['...K.K.K....K.K.K...', '....K.K.K..K.K.K....', '..K.K.K......K.K.K..', '....K.K.K..K.K.K....']
 def crab(f):
     L, R = (CLAW_OPEN if f % 2 == 0 else CLAW_SHUT)
     rows = over(over(CRAB_BODY, L, 1, 1 + (f == 3)), R, 15, 1 + (f == 1))
-    return over(rows, [CRAB_LEGS[f]], 0, 9)
+    return over(rows, [CRAB_HIPS, CRAB_LEGS[f]], 0, 9)  # a hip row lifts the shell so the legs show
 ART['crab'] = (2, 23, [crab(f) for f in range(F)])
 
 # The pebble crab asleep: a plain rock with a crack (the gourd lurker's disguise until 87c3).
@@ -296,7 +299,7 @@ ART['beetle'] = (2, 23, walk([
     ['....K....K....K.....', '....K....K....K.....'],
     ['....K....K....K.....', '.....K....K....K....'],
     ['....K....K....K.....', '....K....K....K.....'],
-  ], drop=(0, 0, 0, 0)))
+  ], drop=(0, 0, 0, 0), lift=1))
 
 # Burrow mole up in its hole: it sniffs left, paws, sniffs right.
 MOLE = [
@@ -371,8 +374,8 @@ ART['boar'] = (1, 23, walk([
     ['..cc...cc...cc...cc.', '.kk.....kk.kk.....kk'],
     ['...cc.cc.....cc.cc..', '...kk.kk.....kk.kk..'],
     ['..cc...cc...cc...cc.', '..kk...kk...kk...kk.'],
-    ['....cccc.....cccc...', '....kkkk.....kkkk...'],
-  ]))
+    ['...cc.cc.....cc.cc..', '...kk.kk.....kk.kk..'],
+  ], lift=1))
 
 # Bone walker: a skull with an ember in each socket, ribs and spine, arms swinging, a step on each side.
 BONES = [
@@ -421,10 +424,10 @@ ART['ram'] = (2, 23, walk([
     '..ccccbbbbbbcccc....',
   ], [
     ['..cc...cc...cc..cc..', '.kk.....kk.kk....kk.'],
-    ['...cc.cc.....cccc...', '...kk.kk.....kkkk...'],
+    ['...cc.cc.....cc.cc..', '...kk.kk.....kk.kk..'],
     ['..cc...cc...cc..cc..', '..kk...kk...kk..kk..'],
-    ['....cccc....cc.cc...', '....kkkk....kk.kk...'],
-  ]))
+    ['...cc.cc....cc.cc...', '...kk.kk....kk.kk...'],
+  ], lift=1))
 
 # Soot puffs: a ball of soot with bright eyes, its wisps curling round.
 PUFF_BODY = [
@@ -512,7 +515,7 @@ ART['shell'] = (1, 23, walk([
     ['...cc...cc....cc.....', '...kk...kk....kk.....'],
     ['.cc...cc....cc.......', '.kk...kk....kk........'],
     ['...cc...cc....cc.....', '...kk...kk....kk.....'],
-  ]))
+  ], lift=2))
 
 def serpent(f):
     """A chain of round segments along a wave (the head last, so it sits on top), lit from the top left, banded
@@ -670,7 +673,7 @@ ART['scuttler'] = (2, 23, walk([
     ['.....K..K..K..K.....', '.....K..K..K..K.....'],
     ['.....K..K..K..K.....', '......K..K..K..K....'],
     ['.....K..K..K..K.....', '.....K..K..K..K.....'],
-  ], drop=(0, 0, 0, 0)))
+  ], drop=(0, 0, 0, 0), lift=1))
 
 # Sand bull: heavier than a boar, a hump, horns swept forward, a ring in its nose, a tufted tail.
 ART['bull'] = (1, 23, walk([
@@ -688,8 +691,8 @@ ART['bull'] = (1, 23, walk([
     ['..cc...cc...cc...cc.', '.kk.....kk.kk.....kk'],
     ['...cc.cc.....cc.cc..', '...kk.kk.....kk.kk..'],
     ['..cc...cc...cc...cc.', '..kk...kk...kk...kk.'],
-    ['....cccc.....cccc...', '....kkkk.....kkkk...'],
-  ]))
+    ['...cc.cc.....cc.cc..', '...kk.kk.....kk.kk..'],
+  ], lift=1))
 
 # Dust devils: a little whirlwind with two bright eyes, its bands turning, its tip swaying.
 DEVIL_W = [10, 12, 10, 8, 8, 6, 6, 4, 4, 2]
