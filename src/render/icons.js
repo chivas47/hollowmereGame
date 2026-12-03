@@ -43,13 +43,13 @@ const TOOL_ICONS = {
   },
 };
 
-// sel: the crop for the 'seeds' slot, the placeable for the 'kit' slot, or the weapon (data/weapons.js) for the weapon slot.
+// sel: the crop for the 'seeds' slot, the placeable for the 'kit' slot, the weapon (data/weapons.js) for the weapon slot, or a tool's tier.
 export function drawIcon(g, kind, sel) {
   g.clearRect(0, 0, 16, 16);
   const [wk, wt] = String(sel).split(':'), wi = WEAPONS_SHEET.order.indexOf(wk);   // each weapon its own picture, at its tier (weaponArt)
   if (wi >= 0 && ready(WEAPONS_SHEET.sheet)) return g.drawImage(sheet(WEAPONS_SHEET.sheet).img, wi * 16, Math.min(WEAPONS_SHEET.tiers - 1, +wt || 0) * 16, 16, 16, 0, 0, 16, 16);
   const ti = TOOLS_SHEET.order.indexOf(kind);   // v90: tools from the tool sheet once it has loaded
-  if (ti >= 0 && ready(TOOLS_SHEET.sheet)) return g.drawImage(sheet(TOOLS_SHEET.sheet).img, ti * 16, 0, 16, 16, 0, 0, 16, 16);
+  if (ti >= 0 && ready(TOOLS_SHEET.sheet)) return g.drawImage(sheet(TOOLS_SHEET.sheet).img, ti * 16, Math.min(TOOLS_SHEET.tiers - 1, +sel || 0) * 16, 16, 16, 0, 0, 16, 16);   // v411: sel is a tool's tier (toolTier)
   if (TOOL_ICONS[kind]) return TOOL_ICONS[kind](g);
   if (kind === 'kit') {
     const d = PLACEABLES[sel];
