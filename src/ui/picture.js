@@ -5,7 +5,7 @@ import { G } from '../core/game.js';
 import { esc } from './dom.js';
 import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
-import { TOOLS_SHEET } from '../data/sprites.js';
+import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
 import { iconURL } from '../render/itemIcons.js';
 import { drawIcon } from '../render/icons.js';
 import { ready } from '../render/sheets.js';
@@ -19,13 +19,14 @@ export const seedIcon = (crop) => iconURL(`seed:${crop}`, 'seed');
 export const kitIcon = (k) => iconURL(`kit:${k}`, 'kit');
 export const fishIcon = (k, known = true) => iconURL(k, ITEM_KIND[k], { dark: !known });   // not caught: its silhouette (Nuno)
 const tools = {};
-// A tool from the tool sheet (kept once the sheet has loaded).
-export function toolIcon(kind) {
-  if (tools[kind]) return tools[kind];
+// A tool from the tool sheet at the tier you own (kept once the sheet has loaded).
+export function toolIcon(kind, tier = toolTier(G.S, kind)) {
+  const key = `${kind}:${tier}`;
+  if (tools[key]) return tools[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
-  drawIcon(cv.getContext('2d'), kind);
+  drawIcon(cv.getContext('2d'), kind, tier);
   const url = cv.toDataURL();
-  if (ready(TOOLS_SHEET.sheet)) tools[kind] = url;
+  if (ready(TOOLS_SHEET.sheet)) tools[key] = url;
   return url;
 }
 // Each skill by the thing it works with.

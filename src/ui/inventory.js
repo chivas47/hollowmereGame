@@ -51,6 +51,7 @@ function otherTab(tab) {
     const toolRows = [
       ['hoe', t('hoe').label, t('hoe').reach > 1 ? 'Tills 3 in a row' : 'Tills grass'],
       ['can', t('can').label, `Holds ${S.maxw}`],
+      ['axe', t('axe').label, t('axe').power > 1 ? 'Chops twice as fast; splits large stumps' : 'Chops trees and small stumps'],
       ['rod', t('rod').label, t('rod').zone ? 'Wider reel zone' : 'Cast at the pond'],
       ['pan', t('pan').label, `Slot 9: pans shimmering water, ${t('pan').rolls} find${t('pan').rolls > 1 ? 's' : ''} a time`],
       ['pick', t('pick').label, `Breaks mine rocks, ${t('pick').power} hit${t('pick').power > 1 ? 's' : ''} a swing`],

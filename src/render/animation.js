@@ -65,7 +65,7 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
   if (drawEffects && a.trail && p > a.strike) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
   if (drawEffects && a.thrust && a.weapon === 'dagger' && p > 0.15 && p < 0.8) drawThrust(c, a, p);
   if (UPRIGHT.has(a.kind)) {
-    c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind), -3, -10); drawGrip?.();
+    c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); drawGrip?.();
     c.restore(); return;
   }   // held level and tilted
   c.rotate((ang + 45) * RAD);

@@ -8,7 +8,7 @@ import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { weaponArt } from '../data/sprites.js';
+import { weaponArt, toolTier } from '../data/sprites.js';
 import { drawIcon } from '../render/icons.js';
 import { onSheet } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
@@ -18,9 +18,9 @@ import { addUpdater } from '../core/registry.js';
 import { specialWait, specialOf } from '../systems/specials.js';
 import { $ } from './dom.js';
 
-let drawnSeed = null, drawnKit = null, drawnWeapon = null;   // what the seed, kit and weapon slot icons show
+let drawnSeed = null, drawnKit = null, drawnWeapon = null; const drawnTiers = [];   // what the seed, kit and weapon slot icons show, and the tools' tiers
 
-const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel : null) : kind === 'sword' ? weaponArt(heldWeapon(), tierOf()) : G.S.seedSel);
+const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel : null) : kind === 'sword' ? weaponArt(heldWeapon(), tierOf()) : kind === 'seeds' ? G.S.seedSel : toolTier(G.S, kind));
 
 // Picking the seed or kit slot again switches to the next type.
 export function selectSlot(i) {
@@ -118,6 +118,7 @@ on('state:changed', () => {
   if (G.S.seedSel !== drawnSeed) { redrawIcon(SEED_SLOT, 'seeds'); drawnSeed = G.S.seedSel; }
   if (selFor('sword') !== drawnWeapon && HOTBAR.includes('sword')) { redrawIcon(HOTBAR.indexOf('sword'), 'sword'); drawnWeapon = selFor('sword'); }   // a new weapon or tier
   if (selFor('kit') !== drawnKit) { redrawIcon(KIT_SLOT, 'kit'); drawnKit = selFor('kit'); }
+  HOTBAR.forEach((k, i) => { const t = toolTier(G.S, k); if (t !== drawnTiers[i]) { redrawIcon(i, k); drawnTiers[i] = t; } });   // v411: an upgraded tool shows its new metal
   HOTBAR.forEach((kind, i) => {
     const b = $(`#slot${i}`); if (!b) return;
     const text = label(kind);
