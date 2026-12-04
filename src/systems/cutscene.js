@@ -14,6 +14,7 @@ import { NPCS } from '../data/npcs.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { drawPerson, drawEmote } from '../render/sprites.js';
+import { waveAct } from '../render/bodyLanguage.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { lookOf } from './npcs.js';
 import { placePlayer } from './world.js';
@@ -218,7 +219,8 @@ addEntities(() => (G.cut ? Object.values(G.cut.actors).map((a) => {
   return { y: a.y, draw: (c) => {
     if (!def) return;
     const look = lookOf(def, null), e = emoteOf(a.id), g = gestureOffset(e);
-    drawPerson(c, a.x + g.x, a.y + g.y, a.dir, a.moving, a.walkT, look);
+    const waving = e?.kind === 'wave' && !a.moving;   // 134f: the sheet's wave pose, facing you or away
+    drawPerson(c, a.x + g.x, a.y + g.y, waving && (a.dir === 'left' || a.dir === 'right') ? 'down' : a.dir, a.moving, a.walkT, look, 0, { act: waving ? waveAct(e.k) : null });
     if (e) drawEmote(c, a.x + g.x, a.y + g.y, e.kind, e.k, look);
   } };
 }) : []));

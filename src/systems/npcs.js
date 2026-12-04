@@ -24,7 +24,7 @@ import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
 import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
-import { drawUmbrella, drawBreath, drawHatHold } from '../render/weatherwear.js';
+import { drawUmbrella, drawBreath } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
 import { rng } from '../render/pixel.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
@@ -34,7 +34,7 @@ import { lean } from './wind.js';
 import { tileOf, playerTile } from './world.js';
 import { tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
 import { STEP_ASIDE } from '../data/bodyLanguage.js';
-import { idlePose, drawIdle } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, waveAct } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
@@ -444,18 +444,21 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       drawSeatedPerson(c, x, y, n.dir, look, wind, blinks(n, i));
       if (breathes(G.S.day, outside(n))) drawBreath(c, x, y + 2, n.dir, look, t, i);
     } else {
-      // 134f: turned to a farmer close by, or an idle (render/bodyLanguage.js); not while at a doing
+      // 134f: turned to a farmer close by, or an idle (render/bodyLanguage.js); not while at a doing. A wave turns them
+      // to face you or away (the sheet's wave pose has no side view). What the arms do, first that applies: an umbrella,
+      // a hand on the hat in the wind, a wave, an idle's pose (render/sprites.js draws the sheet's pose frame).
       const me = playerTile(), here = tileOf(n.x, n.y), turn = !doing && !n.moving && G.talking !== n.id && nearToTurn(here, me) ? faceToward(here, me) : null;
-      const idle = !doing && !e ? idleOf(n.id) : null, pose = idle && !(turn && idle.kind === 'look') ? idlePose(idle.kind, idle.k, turn || n.dir) : { dir: turn || n.dir, dx: 0 };
-      const dir = pose.dir, px = x + pose.dx, held = holdsHat(look, wind, busy);
+      const idle = !doing && !e ? idleOf(n.id) : null, pose = idle && !(turn && idle.kind === 'look') ? idlePose(idle.kind, idle.k, turn || n.dir) : { dir: turn || n.dir, dx: 0, act: null };
+      const held = holdsHat(look, wind, busy), waving = e?.kind === 'wave' && !n.moving && !busy;
+      const dir = waving && (pose.dir === 'left' || pose.dir === 'right') ? 'down' : pose.dir, px = x + pose.dx;
+      const act = look.umbrella ? 'umbrella' : held ? 'hathold' : waving ? waveAct(e.k) : pose.act;
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
-      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind);
+      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act });
       if (blinks(n, i)) drawBlink(c, px, y, dir, look);
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
-      if (idle && !held && !look.umbrella) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
-      if (held) drawHatHold(c, px, y, dir, look, n);   // 134d: the weather on them
-      if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);
-      if (look.umbrella) drawUmbrella(c, px, y, dir, look, { moving: n.moving, walkT: n.walkT, wind, t, seed: i });
+      if (idle && act === pose.act) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
+      if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);   // 134d: the weather on them
+      if (look.umbrella) drawUmbrella(c, px, y, dir, look, { wind, t, seed: i });
     }
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
     else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);

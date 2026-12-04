@@ -190,13 +190,21 @@ function childArt(c, x, y, stage, i) {
 // v77: from the person sheet (assets/sprites/person.png) tinted to p once it has loaded, else drawn in code below.
 // v222: part by part (data/people.js personParts): body, outfit, hair, beard, extras and hat, each band tinted.
 // v223: the head's parts drawn on their own, lower on a child's body (and without the walking bob there).
-function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false) {
+// 134f: poses held while walking (an umbrella, a hand on the hat): the pose above WALK_SPLIT, the walking legs below.
+const WALK_ACTS = ['umbrella', 'hathold'], WALK_SPLIT = 17;
+function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null) {
   const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : 0;   // a, pass, b, pass
-  const f = seated ? P.seated[dir] : (P.dirs[dir] ?? 0) * P.steps + step, X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
-  const draw = (layers, dy) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, P.h, X, Y + dy, P.w, P.h);
+  const pf = !seated && act ? P.poses?.[act]?.[dir] : undefined, walking = moving && WALK_ACTS.includes(act) && pf !== undefined;
+  const legs = (P.dirs[dir] ?? 0) * P.steps + step, f = seated ? P.seated[dir] : pf !== undefined && (!moving || walking) ? pf : legs;
+  const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
+  const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
+  const draw = (layers, dy) => {
+    if (!walking) return strip(layers, dy, f, 0, P.h);
+    strip(layers, dy, f, 0, WALK_SPLIT); strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT);
+  };
   if (!parts.dy) return draw([...parts.body, ...parts.head], 0);
   draw(parts.body, 0);
-  draw(parts.head, seated ? 0 : parts.dy - (P.bobs[step] && !parts.bob ? 1 : 0));
+  draw(parts.head, seated ? 0 : parts.dy - (P.bobs[step] && !parts.bob && !walking ? 1 : 0));
 }
 
 // v123: wind in the hair and clothes. wind is the lean where they stand (systems/wind.js, about 0 to 1, + is
@@ -212,14 +220,14 @@ function flutter(c, px, py, p, wind) {
 }
 
 export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}) {
-  const { seated = false, blinkNow = false } = pose;
+  const { seated = false, blinkNow = false, act = null } = pose;
   if (p.small && !ready(PERSON.sheet)) {   // v166: a child (Pip), three quarters size, until the sheet (v223: with its child's body) loads
     c.save(); c.translate(px, py); c.scale(0.75, 0.75); c.translate(-px, -py);
     drawPerson(c, px, py, dir, moving, walkT, { ...p, small: false }, wind, pose); c.restore(); return;
   }
   const x = Math.round(px) - 5, y = Math.round(py) - 15, headY = y + (seated ? 2 : 0), st = moving ? Math.floor(walkT * 8) % 2 : 0, eye = '#2b211a';
   if (ready(PERSON.sheet)) {
-    sheetPerson(c, px, py, dir, moving, walkT, p, seated);   // v222: hats are on the sheet too
+    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act);   // v222: hats are on the sheet too
     flutter(c, px, py + (seated ? 2 : 0), p, wind);
     if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
     return;
@@ -291,7 +299,7 @@ const EMOTE_ART = {
 };
 export function drawEmote(c, px, py, kind, k, p) {
   const x = Math.round(px), y = Math.round(py);
-  if (kind === 'wave') { r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }
+  if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
   if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + 3, y - 11 - up, 2, 1, a); r(c, x + 4, y - 12 - up, 2, 1, a); return; }
   const bx = x - 4, by = y - 27 + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
   r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');

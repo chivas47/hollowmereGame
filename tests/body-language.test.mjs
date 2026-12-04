@@ -6,7 +6,8 @@ import { MAPS, SOLID } from '../src/data/maps.js';
 import { NPCS } from '../src/data/npcs.js';
 import { IDLE, IDLE_PEOPLE } from '../src/data/bodyLanguage.js';
 import { idlesFor, pickIdle, tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
-import { idlePose } from '../src/render/bodyLanguage.js';
+import { idlePose, waveAct } from '../src/render/bodyLanguage.js';
+import { PERSON } from '../src/data/personSheet.js';
 
 const kinds = (id, h) => idlesFor(id, h).map(([k]) => k);
 
@@ -14,7 +15,7 @@ test('stretches in the morning, yawns at night, looks round any time', () => {
   assert.ok(kinds('bram', 7).includes('stretch') && !kinds('bram', 7).includes('yawn'));
   assert.ok(kinds('bram', 23).includes('yawn') && !kinds('bram', 23).includes('stretch'));
   assert.ok(kinds('bram', 25).includes('yawn'), 'past midnight too');
-  assert.deepEqual(kinds('bram', 14).sort(), ['look', 'shift']);
+  assert.deepEqual(kinds('bram', 14).sort(), ['look']);
 });
 
 test('only some carry a watch, and the clockmaker checks his most', () => {
@@ -33,10 +34,21 @@ test('an idle plays for its length while they stand still, and stops when they m
   assert.equal(idleOf('hob'), null);
 });
 
-test('a look glances one way then the other; a shift moves a pixel and back', () => {
+test('a look glances one way then the other; a stretch and a watch are sheet poses, the feet never slide', () => {
   assert.deepEqual([idlePose('look', 0.2, 'down').dir, idlePose('look', 0.8, 'down').dir], ['left', 'right']);
-  assert.equal(idlePose('shift', 0.3, 'left').dx, 1);
-  assert.equal(idlePose('shift', 0.95, 'left').dx, 0);
+  assert.equal(idlePose('stretch', 0.5, 'right').dir, 'down', 'they turn to you to stretch');
+  assert.equal(idlePose('stretch', 0.5, 'down').act, 'stretch');
+  assert.equal(idlePose('stretch', 0.02, 'down').act, null, 'a beat before the arms go up');
+  assert.equal(idlePose('watch', 0.5, 'left').act, 'watch');
+  for (const k of Object.keys(IDLE.kinds)) for (const t of [0.1, 0.5, 0.9]) assert.equal(idlePose(k, t, 'down').dx, 0, k);
+  for (const k of ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella']) for (const d of ['down', 'up', 'left', 'right']) assert.ok(Number.isInteger(PERSON.poses[k][d]), `${k} ${d}`);
+});
+
+test('a raised arm is no longer than a hanging one (the sheet\'s poses move the arm, they do not add one)', () => {
+  const [hx, hy] = PERSON.hands.adult.down[0][1];   // the hand hanging, two rows below the shoulder
+  const [ux, uy] = PERSON.poseHands.umbrella.down;
+  assert.ok(Math.abs(ux - hx) + Math.abs(uy - hy) <= 4, 'the umbrella hand is a bent arm away');
+  assert.equal(waveAct(0.05), 'wave'); assert.equal(waveAct(0.15), 'wave2');
 });
 
 test('they turn to face you when you are close', () => {
