@@ -1,9 +1,9 @@
 // Web Audio plumbing: one context, a master and one bus per volume group (music, ambience, sfx, ui; audio/mixer.js
 // sets their levels), and the primitives every sound is made of (tone, noise, bed, playBuffer).
 // The context starts on the first key press or tap (browsers block audio before that).
-import { attach, settings, setSetting, setVolume } from './mixer.js';
+import { attach, settings, setSetting, setVolume, setVoices } from './mixer.js';
 import { VOLUME_GROUPS } from '../data/audio.js';
-export { settings, setSetting, setVolume };   // v342: the mixer owns the settings; kept here for old imports
+export { settings, setSetting, setVolume, setVoices };   // v342: the mixer owns the settings; kept here for old imports
 let ctx = null, buses = null;
 
 export const stats = { sfx: 0, notes: 0 };   // counters for tests

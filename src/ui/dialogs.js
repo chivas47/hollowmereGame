@@ -36,7 +36,8 @@ const WEATHER_LINES = {
   snow: 'Snow is falling.',
   mist: 'Silvermist: a pale, warm mist over everything. The farm is watered, and mist lilies have opened in the Wilds.',
 };
-import { hearts, heartStr, giftOptions, giveGift, chooseScene } from '../systems/npcs.js';
+import { hearts, heartStr, giftOptions, giveGift, chooseScene, lookOf as todaysLook } from '../systems/npcs.js';
+import { drawPortrait, portraitSize, typeOut } from './talkbox.js';
 import { TIER_NAMES } from '../data/gifts.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
@@ -156,11 +157,14 @@ function giftPicker(npc) {
   $$('[data-gift]').forEach((b) => b.addEventListener('click', () => giveGift(npc, b.dataset.gift)));
 }
 
-on('ui:talk', ({ npc, text, extra }) => {
-  talking = { npc, text, extra };
+// 134b: a portrait from their own look, and their words typed out in their voice (ui/talkbox.js).
+on('ui:talk', ({ npc, text, extra, mood = null }) => {
+  talking = { npc, text, extra, mood };
   const st = G.S.npcs[npc.id], d = npc.def, gifts = giftOptions(npc);
-  const pr = G.S.profile, said = esc(text).replace(/\{name\}/g, esc(pr?.name || 'friend')).replace(/\{fav\}/g, esc(pr?.favourite || 'a good harvest'));
-  let html = `<h2>${d.name}</h2><p class="role">${d.role}</p><p>“${said}”</p>`;
+  const pr = G.S.profile, said = text.replace(/\{name\}/g, pr?.name || 'friend').replace(/\{fav\}/g, pr?.favourite || 'a good harvest');
+  const [pw, ph] = portraitSize();
+  let html = `<div class="talkhead"><canvas class="portrait" width="${pw}" height="${ph}" aria-hidden="true"></canvas><div><h2>${d.name}</h2><p class="role">${d.role}</p></div></div>`
+    + `<p class="said" aria-label="${esc(said)}">“<span class="words"></span><span class="unsaid" aria-hidden="true"></span>”</p>`;
   if (extra) html += `<p class="gift">${extra}</p>`;
   html += `<p class="hearts" aria-label="${hearts(st)} of ${st.married ? 14 : 10} hearts">${heartStr(st)}</p>`;
   if (st.gifted === G.S.day) html += `<p class="role">You already gave ${d.name} a gift today.</p>`;
@@ -168,6 +172,8 @@ on('ui:talk', ({ npc, text, extra }) => {
   const actions = gifts.length ? [['Give a gift', () => giftPicker(npc)]] : [];
   actions.push(['Goodbye', closeModal, true]);
   openModal(html, actions);
+  drawPortrait($('#mbody .portrait'), todaysLook(d));
+  typeOut($('#mbody .said .words'), said, d.id, mood);
 });
 
 // A heart scene: a short scene with a choice, then the neighbour's reply.

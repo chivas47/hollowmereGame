@@ -371,7 +371,8 @@ export function giveGift(n, item) {
   changed();
   const name = ITEMS[item].name.toLowerCase(), an = /^[aeiou]/.test(name);
   const said = d.react[kind].replace(/\b([Aa]) \{item\}/g, (_, a) => `${an ? `${a}n` : a} ${name}`).replace('{item}', name);   // v48: a/an
-  emit('ui:talk', { npc: n, text: bday && GIFT_POINTS[kind] > 0 ? `${d.react.birthday} ${said}` : said, extra });
+  const mood = GIFT_POINTS[kind] > 0 ? 'happy' : GIFT_POINTS[kind] < 0 ? 'glum' : null;   // 134b: heard in their voice
+  emit('ui:talk', { npc: n, text: bday && GIFT_POINTS[kind] > 0 ? `${d.react.birthday} ${said}` : said, extra, mood });
 }
 
 // v50: today's outfit, the season's over the base look.

@@ -21,10 +21,17 @@ function cover(m, who) {
   Object.assign(m.style, { left: `${r.left + (who === 'p2' ? w : 0)}px`, top: `${r.top}px`, width: `${w}px`, height: `${r.height}px` });
 }
 
+// 134b: called whenever a dialog's content goes away (another opens in its place, or it closes): a neighbour's
+// voice and typing stop with their words.
+const ends = [];
+export const onDialogEnd = (fn) => ends.push(fn);
+const ended = () => { for (const fn of ends) fn(); };
+
 // actions: [[label, onClick, isPrimary], ...]; wide: the wider card (v113: the Bag and chests); 'xl' the widest
 // (v235: the Bag, so its detail fits beside the grid)
 export function openModal(html, actions, { wide = false } = {}) {
   const who = acting(), m = box(who);
+  ended();
   m.querySelector('.card').classList.toggle('wide', !!wide);
   m.querySelector('.card').classList.toggle('xl', wide === 'xl');
   m.querySelector('.card').style.scrollPaddingBottom = '';   // the Bag sets it for its detail (ui/inventory.js)
@@ -51,6 +58,7 @@ export function openModal(html, actions, { wide = false } = {}) {
 // Closes the dialog of whoever is acting (farmer two's B and buttons act as them).
 export function closeModal() {
   const who = acting();
+  ended();
   box(who).hidden = true;
   G.dialog[who] = false;
   G.paused = !$('#menu').hidden; G.talking = null;
