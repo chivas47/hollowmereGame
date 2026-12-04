@@ -50,6 +50,8 @@ As built (134d): the umbrella is drawn in code over the sprite (`render/weatherw
 ### 134e Moving like people in weather
 Pace changes with the weather and the person: hurrying in rain, careful in snow, strolling on a fine evening, slower for the old, a run for the children. Caught out in a downpour, they shelter under the nearest awning or tree until it eases. In storms they dash between doors. Children splash puddles and throw snowballs at each other. On hot days they sit in the shade. The morning after a storm someone sweeps their step. Rain and snow blocks in `data/schedules.js` gain these as moments; the tests keep everyone off solid tiles and out of doorways.
 
+As built (134e): the weather is set for the whole day, so nobody is caught out by a change: on a wet day a stop on a round is spent under a tree instead. Trees stand in for awnings (there are no awning tiles). A storm needs no separate dash between doors: storm pace is ×1.5. Elders are ×0.85, not slower, so they keep their day in snow, and anyone late for a place walks at least at normal pace. Pip now goes out on rain days (to splash). The sweeping hour is the only new block, and only after a storm that was followed by a dry day. Saved: yesterday's weather, G.S.lastWeather.
+
 ### 134f Body language
 Idle poses for everyone when they stand still: looking around, shifting weight, a stretch in the morning, a yawn late at night, a glance at a pocket watch (per person, data-driven). They turn their head toward you as you pass close, and wave the first time they see you that day. They sit on benches on their breaks (`data/seats.js`), face whoever they talk to, and step aside when you block their way instead of waiting on the tile.
 

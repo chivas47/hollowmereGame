@@ -185,7 +185,7 @@ const RAIN = {
   tamsin: 'home',                    // v166: the counter, or the kitchen on her days off
   aurel: [venueMap('smithy'), [7, 7]],   // by Corvin's forge, complaining
   bryn: 'home',
-  pip: 'home',
+  pip: 'out',                        // 134e: out splashing in the puddles
   hester: 'home',                    // v175: the almanac
   wilmot: 'home',
   thorne: 'home', sabine: 'home', emmet: 'home',   // v178

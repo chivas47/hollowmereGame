@@ -50,6 +50,7 @@ on('day:end', (report) => {
     }
     report.lightning = { caught, struck };
   }
+  S.lastWeather = S.weather;   // 134e: yesterday's, for the sweeping after a storm
   S.weather = S.forecast || 'sun';
   S.forecast = roll(S.day + 2);
   report.weather = S.weather; report.forecast = S.forecast;

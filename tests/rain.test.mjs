@@ -9,10 +9,10 @@ import { MAPS, SOLID } from '../src/data/maps.js';
 const OUT = new Set(['farm', 'village', 'town', 'beach', 'forest', 'wilds', 'mere', 'mountain', 'railway']);   // v161: the mere too   // v178: and the mountain and railway
 const week = [1, 2, 3, 4, 5, 6, 7];
 
-test('in the rain nobody but Juno, Kit and Ferran has a block outdoors', () => {   // v161: Ferran's eels like the rain
+test('in the rain nobody but Juno, Kit, Ferran and Pip has a block outdoors', () => {   // v161: Ferran's eels like the rain; 134e: Pip's puddles
   for (const def of NPCS) for (const d of week) {
     const wet = rainDay(def.id, scheduleFor(def, d));
-    if (['juno', 'kit', 'ferran'].includes(def.id)) { assert.deepEqual(wet, scheduleFor(def, d)); continue; }
+    if (['juno', 'kit', 'ferran', 'pip'].includes(def.id)) { assert.deepEqual(wet, scheduleFor(def, d)); continue; }
     for (const b of wet) assert.ok(!OUT.has(b.map), `${def.id} out in the rain on ${b.map}, day ${d}`);
   }
 });
