@@ -1,10 +1,15 @@
 // v147: the things neighbours do where they stop (data/doings.js): a prop in the hand or on the ground beside
-// them, moving a little. Drawn after the person, from their feet (px, py); props in the hand are hidden when they
-// face away. Mirrored when they face left.
+// them, moving a little. Mirrored when they face left.
 // v191: redrawn as small sprites (rows of palette letters) with three-tone shading and a darker outline of their
-// own colour, held where the hand is (4, -5 from the feet) or set on the ground with a soft shadow.
+// own colour, held in the hand or set on the ground with a soft shadow.
+// 134a: held for real. A prop's art marks the pixels a hand grips (grip(x, y)); the prop is moved to where the
+// sprite's hand really is in this facing and step (PERSON.hands, from tools/sprites/person.py), and a hand closes
+// over each grip, a short sleeve reaching to it from the sprite's hand when the grip is a pixel or more away. Facing
+// away, a held prop is drawn behind the body (drawDoing's 'behind' layer, before the person), never simply hidden.
+// Front views are drawn for the hands at (4, -5) and (-5, -5), side views (`side`, else the front art) for the near
+// hand at (1, -5): an adult standing. Nothing held passes in front of the head. Juno's satchel is worn (her look's bag).
 import { r } from './pixel.js';
-import { drawHeldPose } from './holding.js';
+import { handsOf } from './holding.js';
 
 // One palette for every prop, so the set reads as one hand. '.' is nothing.
 const PAL = {
@@ -41,13 +46,21 @@ function runs(rows) {
   RUNS.set(rows, out);
   return out;
 }
-// A rect relative to the feet, mirrored for a left-facing person. R.spr(ox, oy, rows) draws a sprite; S is the
-// hand, in the neighbour's skin.
-const at = (c, px, py, m, skin) => {
-  const R = (dx, dy, w, h, col) => r(c, m < 0 ? px - dx - w : px + dx, py + dy, w, h, col);
-  R.spr = (ox, oy, rows) => { for (const [x, y, w, ch] of runs(rows)) R(ox + x, oy + y, w, 1, ch === 'S' ? skin : PAL[ch]); };
+// R(dx, dy, w, h, colour) records a rect from the feet, facing right (moved by sx, sy); R.spr(ox, oy, rows) a sprite.
+const record = (sx = 0, sy = 0) => {
+  const out = [];
+  const R = (dx, dy, w, h, col) => { out.push([dx + sx, dy + sy, w, h, col]); };
+  R.spr = (ox, oy, rows) => { for (const [x, y, w, ch] of runs(rows)) R(ox + x, oy + y, w, 1, PAL[ch]); };
+  R.out = out;
   return R;
 };
+// A straight run of pixels from (x0, y0) to (x1, y1), both ends included.
+function line(R, x0, y0, x1, y1, col) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 0; i <= n; i++) R(Math.round(x0 + (x1 - x0) * i / (n || 1)), Math.round(y0 + (y1 - y0) * i / (n || 1)), 1, 1, col);
+}
+// Every Nth column of a sprite: a flat thing (a book, a map) seen at an angle from the side.
+const squeeze = (rows) => rows.map((row) => [...row].filter((_, i) => i % 2 === 0).join(''));
 const step = (t, rate, n) => Math.floor(t * rate) % n;
 // A round, stepped pool of light (rows of one rect each), centred on (cx, cy).
 const disc = (R, cx, cy, rad, col) => {
@@ -111,14 +124,7 @@ const SAWHORSE = [
   '.d...d...d...d..',
   'ssssssssssssssss',
 ];
-const SAW = ['ijjjjjiwW', 'IIIIIIIwS', 'jijijij..'];
-const SATCHEL = [
-  'ccccc',
-  'cccYc',
-  'eeeze',
-  'eeeee',
-  '.kkk.',
-];
+const SAW = ['dwIIIIIIj', 'dwiiiiiij', '..jijijij'];   // the handle on the left, in the hand
 const FIDDLE = [
   '.VVv.....',
   'VVuvuuuuu',
@@ -168,7 +174,7 @@ const DOC_BAG = [
   'kkkkkkk',
   'sssssss',
 ];
-const WRENCH = [['j..j', 'iIIi', '.Ij.', '.Ij.', '.Ij.', '.Sj.'], ['..j.j', '.iIIi', '.Ij..', 'Ij...', 'Sj...']];
+const WRENCH = ['..j.j', '.iIIi', '.Ij..', 'Ij...', 'jj...'];   // held at the bottom left, the jaws up and away
 const LANTERN = ['.jjj.', 'jYYYj', 'jYPYj', 'jYYYj', '.jjj.'];
 const BOWL = ['PyYyyP', 'pPPPPq', '.pPPq.', '..qq..'];
 const BASKET = [
@@ -180,121 +186,253 @@ const BASKET = [
   '.wWwW.',
 ];
 
-// hand: true when the prop is held (hidden facing up). f(R, t): R draws, t is seconds.
+// ground(R, t): on the ground beside them, from the feet. held: { f(R, t, grip), side?(R, t, grip), two?, fixed? }:
+// f draws for the front hands (4, -5) and (-5, -5), side for the near hand (1, -5); grip(x, y) marks where a hand
+// holds it. two: in both hands (moved with the middle of the hands, not the right one). fixed: tied to something on the
+// ground (the easel), so it stays put and the arm reaches. worn: a part of the look instead (data/people.js gear).
+const HAMMER = (R, t, grip) => {
+  const s = step(t, 3, 3);
+  grip(4, -5);
+  if (s === 0) { line(R, 5, -6, 8, -9, PAL.w); R.spr(6, -11, HAMMER_HEAD); }   // raised, up and away from the face
+  else if (s === 1) { R(5, -6, 5, 1, PAL.w); R.spr(10, -8, ['ij', 'Ij', 'Ij', 'ij']); }
+  else {
+    line(R, 5, -5, 7, -3, PAL.w); R.spr(6, -2, HAMMER_HEAD);
+    R(11, -4, 1, 1, PAL.Y); R(12, -6, 1, 1, PAL.y); R(5, -2, 1, 1, PAL.Y); R(10, -1, 1, 1, PAL.y);   // sparks
+  }
+};
+const WRENCHING = (R, t, grip) => { const k = step(t, 1.5, 2); R.spr(4, -9 - k, WRENCH); grip(4, -5 - k); };
+// The front art moved by (dx, dy), its grips with it.
+const moved = (f, dx, dy = 0) => (R, t, grip) => {
+  const M = (x, y, w, h, col) => R(x + dx, y + dy, w, h, col);
+  M.spr = (ox, oy, rows) => R.spr(ox + dx, oy + dy, rows);
+  f(M, t, (x, y) => grip(x + dx, y + dy));
+};
 const ART = {
-  rod: { hand: true, f: (R, t) => {
-    R(4, -6, 1, 2, PAL.y); R(5, -7, 1, 1, PAL.z);                      // the cork grip
-    for (let i = 0; i < 9; i++) R(5 + i, -8 - i, 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
-    const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
-    R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                           // the line, sagging
-    R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
-    if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                       // a ripple when it dips
+  rod: { held: {
+    f: (R, t, grip) => {
+      grip(4, -5);
+      R(4, -6, 1, 2, PAL.y); R(5, -7, 1, 1, PAL.z);                                      // the cork grip
+      for (let i = 0; i < 9; i++) R(5 + i, -8 - i, 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
+      R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                           // the line, sagging
+      R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
+      if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                       // a ripple when it dips
+    },
+    side: (R, t, grip) => {                                                            // lower, out in front, under the chin
+      grip(1, -5);
+      R(1, -6, 1, 2, PAL.y);
+      for (let i = 0; i < 12; i++) R(2 + i, -7 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
+      R(14, -12, 1, 8 + bob, PAL.L);
+      R(13, -3 + bob, 3, 1, PAL.R); R(13, -2 + bob, 3, 1, PAL.P); R(14, -4 + bob, 1, 1, PAL.r);
+      if (bob) { R(11, 0, 2, 1, PAL.L); R(16, 0, 2, 1, PAL.L); }
+    },
   } },
-  nets: { hand: true, f: (R, t) => {
-    R.spr(-5, -6, NET.slice(0, 1));
-    R.spr(-5 + step(t, 2, 2), -5, NET.slice(1));                                    // the mesh sways
-    R(-6, -6, 1, 1, PAL.o); R(5, -6, 1, 1, PAL.o);
+  nets: { held: {
+    two: true,
+    f: (R, t, grip) => {                                                               // a pole across both hands, the mesh hanging
+      R.spr(-6, -5, NET.slice(0, 1));
+      R.spr(-6 + step(t, 2, 2), -4, NET.slice(1));                                    // the mesh sways
+      grip(-5, -5); grip(4, -5);
+    },
+    side: (R, t, grip) => {
+      R(1, -5, 7, 1, PAL.d); R(4, -5, 1, 1, PAL.Y); R(8, -5, 1, 1, PAL.o);
+      R.spr(2 + step(t, 2, 2), -4, NET.slice(1).map((row) => row.slice(0, 6)));
+      grip(1, -5);
+    },
   } },
-  easel: { hand: false, f: (R, t) => {
-    R.spr(6, -11, EASEL_LEGS); R.spr(6, -18, EASEL);
-    if (step(t, 1, 3) === 1) R(10, -15, 1, 1, PAL.R);                               // a new dab of colour
-    const k = step(t, 3, 2);
-    R(4, -7, 1, 1, PAL.d); R(4, -8, 1, 1, PAL.w); R(5, -9 - k, 1, 1, PAL.w); R(5, -10 - k, 1, 1, PAL.k);
-    R(6, -12 - k, 1, 2, PAL.b);                                                      // the brush, dabbing
+  easel: {
+    ground: (R) => { R.spr(6, -11, EASEL_LEGS); R.spr(6, -18, EASEL); },
+    held: { fixed: true, f: (R, t, grip) => {
+      if (step(t, 1, 3) === 1) R(10, -15, 1, 1, PAL.R);                               // a new dab of colour
+      const k = step(t, 3, 2);
+      grip(6, -8);
+      R(6, -9, 1, 1, PAL.d); R(7, -10, 1, 1, PAL.w); R(7, -11 - k, 1, 1, PAL.k); R(8, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
+    } },
+  },
+  sketch: { held: {
+    f: (R, t, grip) => {                                                               // the book in one hand, the pencil in the other
+      R.spr(-4, -7, SKETCHBOOK); grip(-5, -5);
+      const k = step(t, 4, 4);
+      R(-3 + k, -4, 1, 1, PAL.o); R(-2 + k, -5, 1, 1, PAL.y); R(-1 + k, -6, 1, 1, PAL.y);
+      grip(k, -6);
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -7, squeeze(SKETCHBOOK)); grip(1, -5);
+      const k = step(t, 4, 2);
+      R(3 + k, -8, 1, 1, PAL.y); R(3 + k, -7, 1, 1, PAL.o);
+    },
   } },
-  sketch: { hand: true, f: (R, t) => {
-    R.spr(-3, -8, SKETCHBOOK);
-    const k = step(t, 4, 4);
-    R(-1 + k, -10, 1, 2, PAL.y); R(-1 + k, -8, 1, 1, PAL.o);                         // the pencil
+  trowel: {
+    ground: (R, t) => {
+      R.spr(6, -5, TRUG); R(3, -1, 3, 1, PAL.x);
+      if (step(t, 2, 2)) { R(2, -2, 1, 1, PAL.x); R(6, -3, 1, 1, PAL.x); }            // soil flicked up
+    },
+    held: { f: (R, t, grip) => {
+      const k = step(t, 2, 2);
+      grip(4, -5 + k); R(4, -6 + k, 1, 2, PAL.w); R(4, -4 + k, 1, 2, PAL.I); R(5, -3 + k, 1, 1, PAL.i);
+    } },
+  },
+  hammer: { held: { f: HAMMER, side: moved(HAMMER, -1) } },
+  saw: {
+    ground: (R, t) => { R.spr(5, -6, SAWHORSE); R(14, -4 + step(t, 6, 4), 1, 1, PAL.W); R(13, -1, 3, 1, PAL.p); },   // sawdust falling, a little heap
+    held: { f: (R, t, grip) => { const k = step(t, 6, 3); R.spr(4 + k, -8, SAW); grip(4 + k, -7); } },
+  },
+  satchel: { worn: 'bag' },
+  fiddle: { held: {
+    f: (R, t, grip) => {                                                               // under the chin, the neck to their left
+      R.spr(-1, -8, FIDDLE); R(8, -8, 1, 1, PAL.u); grip(6, -6);
+      const k = step(t, 4, 2);
+      line(R, -7 + k, -4, 2 + k, -7, PAL.P); R(-7 + k, -4, 1, 1, PAL.d);              // the bow, across the strings
+      grip(-5 + k, -5);
+    },
+    side: (R, t, grip) => {
+      R.spr(0, -8, FIDDLE); R(9, -8, 1, 1, PAL.u);
+      const k = step(t, 4, 2);
+      line(R, k, -3, 4 + k, -8, PAL.P); R(k, -3, 1, 1, PAL.d);
+      grip(1 + k, -4);
+    },
   } },
-  trowel: { hand: false, f: (R, t) => {
-    R.spr(6, -5, TRUG);
-    const k = step(t, 2, 2);
-    R(4, -6 + k, 1, 2, PAL.w); R(4, -4 + k, 1, 2, PAL.I); R(5, -3 + k, 1, 1, PAL.i);  // the trowel
-    R(3, -1, 3, 1, PAL.x);
-    if (k) { R(2, -2, 1, 1, PAL.x); R(6, -3, 1, 1, PAL.x); }                          // soil flicked up
+  book: { held: {
+    two: true,
+    f: (R, t, grip) => {
+      R.spr(-4, -7, BOOK); grip(-5, -5); grip(4, -5);
+      if (step(t, 0.5, 4) === 0) R.spr(-3, -7, PAGE);                                // a page turning
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -7, squeeze(BOOK)); grip(1, -5);
+      if (step(t, 0.5, 4) === 0) R(3, -7, 2, 1, PAL.P);
+    },
   } },
-  hammer: { hand: true, f: (R, t) => {
-    const s = step(t, 3, 3);
-    if (s === 0) { R(4, -11, 1, 6, PAL.w); R(4, -11, 1, 2, PAL.W); R.spr(2, -13, HAMMER_HEAD); }
-    else if (s === 1) { R(5, -6, 5, 1, PAL.w); R.spr(10, -8, ['ij', 'Ij', 'Ij', 'ij']); }
-    else {
-      R(5, -5, 1, 1, PAL.w); R(6, -4, 1, 1, PAL.w); R(7, -3, 1, 1, PAL.w); R.spr(6, -2, HAMMER_HEAD);
-      R(11, -4, 1, 1, PAL.Y); R(12, -6, 1, 1, PAL.y); R(5, -3, 1, 1, PAL.Y); R(10, -1, 1, 1, PAL.y);   // sparks
-    }
+  map: { held: {
+    two: true,
+    f: (R, t, grip) => {
+      R.spr(-5, -7, MAP); grip(-5, -5); grip(4, -5);
+      R(-5, -8, 1, 1, PAL.p); R(5, -8, 1, 1, PAL.p); R(-5, -1, 1, 1, PAL.q); R(5, -1, 1, 1, PAL.q);   // the rolled ends
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -7, squeeze(MAP)); grip(1, -5);
+      R(2, -8, 1, 1, PAL.p); R(7, -8, 1, 1, PAL.p); R(2, -1, 1, 1, PAL.q); R(7, -1, 1, 1, PAL.q);
+    },
   } },
-  saw: { hand: true, f: (R, t) => {
-    R.spr(2, -6, SAWHORSE);
-    const k = step(t, 6, 3);
-    R.spr(4 + k, -9, SAW);
-    R(13, -4 + step(t, 6, 4), 1, 1, PAL.W); R(12, -1, 3, 1, PAL.p);                   // sawdust falling, a little heap
-  } },
-  satchel: { hand: false, f: (R) => {
-    R(-4, -9, 1, 1, PAL.k); R(-3, -8, 2, 1, PAL.k);                                  // the strap, over the shoulder
-    R.spr(-8, -8, SATCHEL);
-  } },
-  fiddle: { hand: true, f: (R, t) => {
-    R.spr(-1, -9, FIDDLE); R(8, -10, 1, 1, PAL.u);                                 // body under the chin, the scroll
-    const k = step(t, 4, 2);
-    for (let i = 0; i < 7; i++) R(3 + (i >> 1) + k, -12 + i, 1, 1, i === 6 ? PAL.d : PAL.P);   // the bow, across the strings
-  } },
-  book: { hand: true, f: (R, t) => {
-    R.spr(-4, -8, BOOK);
-    if (step(t, 0.5, 4) === 0) R.spr(-3, -10, PAGE);                                 // a page turning
-  } },
-  map: { hand: true, f: (R) => {
-    R.spr(-5, -9, MAP);
-    R(-5, -10, 1, 1, PAL.p); R(5, -10, 1, 1, PAL.p); R(-5, -3, 1, 1, PAL.q); R(5, -3, 1, 1, PAL.q);   // the rolled ends
-  } },
-  bees: { hand: false, f: (R, t) => {
+  bees: { ground: (R, t) => {
     for (let i = 0; i < 4; i++) {
       const x = Math.round(Math.sin(t * 2.6 + i * 1.7) * 8), y = -17 + Math.round(Math.cos(t * 3.3 + i * 2.1) * 4);
       R(x, y, 1, 1, PAL.y); R(x + 1, y, 1, 1, PAL.o);
-      if (step(t + i * 0.13, 10, 2)) R(x, y - 1, 1, 1, PAL.L);                       // wings, a blur
+      if (step(t + i * 0.13, 10, 2)) R(x, y - 1, 1, 1, PAL.L);                         // wings, a blur
     }
   } },
-  brush: { hand: false, f: (R, t) => {
-    R.spr(6, -6, POT);
-    const k = step(t, 3, 2);
-    R(4, -8 + k, 1, 3, PAL.w); R(4, -5 + k, 1, 1, PAL.k); R(4, -4 + k, 1, 1, PAL.y); // handle, ferrule, wet bristles
-    R(2, -1, 4, 1, PAL.z); R(3, -1, 2, 1, PAL.y);                                    // the fresh stroke
+  brush: {
+    ground: (R) => { R.spr(6, -6, POT); R(2, -1, 4, 1, PAL.z); R(3, -1, 2, 1, PAL.y); },   // the pot, the fresh stroke
+    held: { f: (R, t, grip) => {
+      const k = step(t, 3, 2);
+      R(4, -8 + k, 1, 3, PAL.w); R(4, -5 + k, 1, 1, PAL.k); R(4, -4 + k, 1, 1, PAL.y);   // handle, ferrule, wet bristles
+      grip(4, -6 + k);
+    } },
+  },
+  ledger: { held: {
+    f: (R, t, grip) => {                                                               // the ledger in one hand, the quill in the other
+      R.spr(-4, -7, LEDGER); grip(-5, -5);
+      const k = step(t, 3, 3);
+      R(-2 + k, -4, 1, 1, PAL.o); R(-1 + k, -5, 1, 1, PAL.p); R(k, -6, 1, 1, PAL.P); R(1 + k, -7, 1, 1, PAL.P); R(1 + k, -8, 1, 1, PAL.P);
+      grip(k, -6);
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -7, squeeze(LEDGER)); grip(1, -5);
+      const k = step(t, 3, 2);
+      R(3 + k, -8, 1, 1, PAL.P); R(3 + k, -7, 1, 1, PAL.o);
+    },
   } },
-  ledger: { hand: true, f: (R, t) => {
-    R.spr(-3, -8, LEDGER);
-    const k = step(t, 3, 3);
-    R(1 + k, -11, 1, 1, PAL.P); R(2 + k, -12, 1, 1, PAL.P); R(1 + k, -10, 1, 1, PAL.p); R(k, -9, 1, 1, PAL.o);   // the quill
+  cloth: { held: {
+    f: (R, t, grip) => {                                                               // the mug in one hand, the rag going round it
+      R.spr(-3, -7, MUG); grip(-4, -5);
+      const o = [[0, 0], [1, 0], [1, 1], [0, 1]][step(t, 3, 4)];
+      R.spr(1 + o[0], -8 + o[1], RAG); grip(2 + o[0], -6 + o[1]);
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -7, MUG); grip(1, -5);
+      const o = [[0, 0], [1, 0], [1, 1], [0, 1]][step(t, 3, 4)];
+      R.spr(4 + o[0], -8 + o[1], RAG);
+    },
   } },
-  cloth: { hand: true, f: (R, t) => {
-    R.spr(4, -10, MUG);
-    const k = step(t, 3, 4), o = [[0, 0], [1, 0], [1, 1], [0, 1]][k];
-    R.spr(3 + o[0], -9 + o[1], RAG);                                                // round and round
-  } },
-  bag: { hand: false, f: (R) => { R.spr(6, -6, DOC_BAG); } },
-  wrench: { hand: true, f: (R, t) => { const k = step(t, 1.5, 2); R.spr(3, -11 + k, WRENCH[k]); } },
-  lantern: { hand: true, f: (R, t) => {
+  bag: { ground: (R) => { R.spr(6, -6, DOC_BAG); } },
+  wrench: { held: { f: WRENCHING, side: moved(WRENCHING, 0) } },
+  lantern: { held: { f: (R, t, grip) => {                                             // hanging from the hand
     const on = step(t, 5, 3);
-    disc(R, 6, -4, on ? 7 : 6, 'rgba(255,210,120,.12)'); disc(R, 6, -4, 4, 'rgba(255,225,150,.16)');
-    R(5, -8, 1, 1, PAL.j); R.spr(4, -7, LANTERN);
-    R(6, -5, 1, 1, on ? PAL.P : PAL.Y);                                              // the flame
-  } },
+    disc(R, 4, -2, on ? 7 : 6, 'rgba(255,210,120,.12)'); disc(R, 4, -2, 4, 'rgba(255,225,150,.16)');
+    R.spr(2, -4, LANTERN); grip(4, -5);
+    R(4, -2, 1, 1, on ? PAL.P : PAL.Y);                                               // the flame
+  } } },
   // v148: lunch, a bowl with steam; shopping, a basket on the arm
-  meal: { hand: true, f: (R, t) => {
-    R.spr(-3, -7, BOWL); R(3, -9, 1, 1, PAL.i); R(2, -8, 1, 1, PAL.I);              // and a spoon
-    for (let i = 0; i < 3; i++) {
-      const y = (t * 3 + i * 1.3) % 4;
-      R(-1 + i + Math.round(Math.sin(t * 2 + i + y) * 0.8), -9 - Math.floor(y), 1, 1, `rgba(255,255,255,${(0.55 - y * 0.12).toFixed(2)})`);
-    }
+  meal: { held: {
+    f: (R, t, grip) => {                                                               // the bowl in one hand, the spoon in the other
+      R.spr(-3, -6, BOWL); grip(-4, -4);
+      R(2, -7, 1, 1, PAL.i); R(3, -8, 1, 1, PAL.I); grip(3, -7);
+      steam(R, t, -1, -8);
+    },
+    side: (R, t, grip) => {
+      R.spr(2, -6, BOWL); grip(1, -5);
+      R(6, -7, 1, 1, PAL.i); R(7, -8, 1, 1, PAL.I);
+      steam(R, t, 3, -8);
+    },
   } },
-  basket: { hand: false, f: (R) => { R.spr(4, -11, BASKET); } },
+  basket: { held: { f: (R, t, grip) => { R.spr(2, -5, BASKET); grip(4, -5); } } },   // hanging from the hand by its handle
 };
+function steam(R, t, x, y) {
+  for (let i = 0; i < 3; i++) {
+    const k = (t * 3 + i * 1.3) % 4;
+    R(x + i + Math.round(Math.sin(t * 2 + i + k) * 0.8), y - Math.floor(k), 1, 1, `rgba(255,255,255,${(0.55 - k * 0.12).toFixed(2)})`);
+  }
+}
 export const DOING_KINDS = Object.keys(ART);
-export const HELD_DOING_KINDS = DOING_KINDS.filter((kind) => ART[kind].hand);
+export const HELD_DOING_KINDS = DOING_KINDS.filter((kind) => ART[kind].held);
+export const WORN_DOINGS = Object.fromEntries(DOING_KINDS.filter((kind) => ART[kind].worn).map((kind) => [kind, ART[kind].worn]));
 
-// look: the neighbour's colours, for the hand that holds it.
-export function drawDoing(c, px, py, dir, kind, t = performance.now() / 1000, look = null) {
+const FRONT = [4, -5], SIDE = [1, -5];
+const viewOf = (dir) => (dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side');
+const sleeveOf = (look) => (look?.outfit === 'cardigan' ? look.acc : look?.shirt) || '#7a6a58';
+
+// What a doing draws for one person in one frame, facing right (mirror for left): rects [dx, dy, w, h, colour] from
+// the feet, the grips, the hands they close from and the arms that reach. behind: drawn before the person.
+export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } = {}) {
+  const a = ART[kind]?.held;
+  if (!a) return null;
+  const view = viewOf(dir), m = dir === 'left' ? -1 : 1;
+  const hands = handsOf(look, dir, moving, walkT).map(([x, y]) => [m < 0 ? -x - 1 : x, y]).sort((p, q) => p[0] - q[0]);
+  const near = view === 'side' ? hands[0] : hands[hands.length - 1];
+  const sided = view === 'side' && a.side, f = sided ? a.side : a.f, base = sided ? SIDE : FRONT;
+  let sx = near[0] - base[0], sy = near[1] - base[1];
+  if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
+  if (a.fixed) sx = sy = 0;
+  const R = record(sx, sy), grips = [];
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]));
+  const arms = [];
+  if (view !== 'back') {
+    const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);
+    for (const g of grips) {
+      const h = hands.reduce((best, p) => (reach(p, g) < reach(best, g) ? p : best), hands[0]);
+      if (reach(h, g) > 1) {   // a sleeve from the sprite's hand to the grip
+        const n = reach(h, g);
+        for (let i = 0; i < n; i++) arms.push([Math.round(h[0] + (g[0] - h[0]) * i / n), Math.round(h[1] + (g[1] - h[1]) * i / n), 1, 1, sleeve]);
+      }
+      arms.push([g[0], g[1], 1, 1, skin]);
+    }
+  }
+  return { behind: view === 'back', rects: R.out, grips, hands, arms };
+}
+export const reach = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]));
+
+function paint(c, px, py, m, rects) {
+  for (const [dx, dy, w, h, col] of rects) r(c, m < 0 ? px - dx - w : px + dx, py + dy, w, h, col);
+}
+
+// look: the neighbour's colours (their skin closes over the grip, their sleeve reaches). layer: 'front', after the
+// person (the ground props, and held ones unless they face away), or 'behind', before the person (held, facing away).
+export function drawDoing(c, px, py, dir, kind, t = performance.now() / 1000, look = null, { layer = 'front', moving = false, walkT = 0 } = {}) {
   const a = ART[kind];
-  if (!a || (a.hand && dir === 'up')) return;
-  const draw = () => a.f(at(c, Math.round(px), Math.round(py), dir === 'left' ? -1 : 1, look?.skin || '#e8b88f'), t);
-  if (a.hand) drawHeldPose(c, { px, py, dir, look, pose: a.pose || 'oneHanded' }, draw);
-  else draw();
+  if (!a || a.worn) return;
+  const x = Math.round(px), y = Math.round(py), m = dir === 'left' ? -1 : 1;
+  if (a.ground && layer === 'front') { const R = record(); a.ground(R, t); paint(c, x, y, m, R.out); }
+  const held = heldParts(kind, dir, look, { t, moving, walkT });
+  if (held && held.behind === (layer === 'behind')) { paint(c, x, y, m, held.rects); paint(c, x, y, m, held.arms); }
 }
