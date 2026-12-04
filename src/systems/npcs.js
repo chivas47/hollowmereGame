@@ -24,7 +24,7 @@ import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
 import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
-import { drawUmbrella, drawBreath } from '../render/weatherwear.js';
+import { drawUmbrella, drawBreath, drawSplash } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
 import { rng } from '../render/pixel.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
@@ -34,6 +34,8 @@ import { lean } from './wind.js';
 import { tileOf, playerTile } from './world.js';
 import { tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
 import { STEP_ASIDE } from '../data/bodyLanguage.js';
+import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
+import { KIDS, SPLASH } from '../data/weatherMoves.js';
 import { idlePose, drawIdle, waveAct } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
@@ -97,14 +99,16 @@ function blocksOf(n) {
   if (f) return n.def.noFestival ? [] : crowdOf(f)[n.id] || [];   // v53: the Lamplighter stays below
   const wet = rainy(), day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day)) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
   const seat = dinnerSeat(G.S, today(), n.id);   // v174: your birthday dinner comes first that evening
-  const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : day;
+  const sweep = !wet && sweepBlock(n.id, G.S.lastWeather);   // 134e: the morning after a storm, sweeping the step
+  const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : sweep ? [sweep, ...day] : day;
   return fl && fl.spots[n.id] ? [...festivalDay(fl.spots[n.id], fl.hours, fl.map), ...out] : out;
 }
 const active = (blocks, t) => blocks.find((b) => t >= b.from && t < b.to) || null;
 const keyOf = (b) => (b ? `${b.map}@${b.from}` : 'home');   // blocks are built fresh, so compare by key
 // The block they are in, or the next one when it is on another map and starts within LEAD minutes (null: home).
-function goalOf(blocks, t) {
-  const now = active(blocks, t), soon = active(blocks, t + LEAD);
+// 134e: lead, more for a slow walker (they set off earlier, LEAD / pace).
+function goalOf(blocks, t, lead = LEAD) {
+  const now = active(blocks, t), soon = active(blocks, t + lead);
   return keyOf(soon) !== keyOf(now) && (soon?.map || 'home') !== (now?.map || 'home') ? soon : now;
 }
 
@@ -112,7 +116,7 @@ const place = (n, map, [x, y]) => Object.assign(n, { map, x: x * T + 8, y: y * T
 
 function settle(n, b) {
   const h = homeOf(n), house = houseOf(n);
-  n.snap = false; n.goal = keyOf(b); n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.visible = true; n.dir = b?.face || 'down';
+  n.snap = false; n.goal = keyOf(b); n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.resting = false; n.visible = true; n.dir = b?.face || 'down';
   if (b) { place(n, b.map, b.stay ? b.path[b.path.length - 1] : b.path[0]); n.wi = b.stay ? b.path.length : 1; return; }
   n.wi = 1;   // home and settled
   if (house) place(n, house, h.spot); else { place(n, h.map, h.door); n.inside = true; n.visible = false; }
@@ -204,31 +208,35 @@ function follow(n, b, step, dt) {
 }
 
 addUpdater((dt) => {
-  const t = G.S.time, step = SPEED * dt;
+  const t = G.S.time, hour = t / 60;
   for (const n of NPCRT) {
+    let pace = paceOf(n.id, G.S.weather, hour);   // 134e: hurrying in rain, strolling of an evening
     if (G.talking === n.id) { n.moving = false; continue; }
     const blocks = blocksOf(n);
-    let b = goalOf(blocks, t);
+    let b = goalOf(blocks, t, LEAD / Math.min(1, pace));
+    if (b?.stay && t > b.from && n.wi <= b.path.length - 1) pace = Math.max(pace, 1);   // late for it: no dawdling
+    const step = SPEED * dt * pace;
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
     n.block = b;   // v145: for systems/chatter.js (a festival place's mood)
     if (n.snap) settle(n, t <= START ? null : b);
-    if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null }); }
+    if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null, resting: false }); }
     if (n.bench && onBench(n, dt, step)) continue;   // 134f: a break on a bench
+    if (n.wait > 0 && standingOn(n)) n.wait = 0;   // 134e: pausing on a round where someone has come to stand: move on
     if (n.wait > 0) { n.wait -= dt; n.moving = false; continue; }
     const h = homeOf(n), house = houseOf(n);
     if (!b) {   // home: indoors where there is an inside, else in at the door and out of sight
       if (n.wi > 0) { n.moving = false; continue; }
-      if (travel(n, house || h.map, house ? h.spot : h.door, step, dt)) {
+      if (travel(n, house || h.map, house ? h.spot : h.door, step, dt * pace)) {
         n.wi = 1; n.dir = 'down';
         if (!house) Object.assign(n, { inside: true, visible: false });
       }
       continue;
     }
     if (n.inside) Object.assign(n, { inside: false, visible: true });   // stepping out of the shop or lodge
-    if (b.with) { follow(n, b, step, dt); continue; }   // v149: out with a friend
+    if (b.with) { follow(n, b, step, dt * pace); continue; }   // v149: out with a friend
     const last = b.path.length - 1;
     if (b.stay && n.wi > last) { n.moving = false; continue; }   // standing at their place
-    if (travel(n, b.map, b.path[Math.min(n.wi, last)], step, dt)) {
+    if (travel(n, b.map, b.path[Math.min(n.wi, last)], step, dt * pace)) {   // the legs keep time with the pace
       if (b.stay) { n.wi++; if (n.wi > last) n.dir = b.face || 'down'; }
       else {   // v154: someone already stands here: walk on (v262: still moving, passing through, not stopped on them)
         n.wi = (n.wi + 1) % b.path.length;
@@ -246,22 +254,29 @@ addUpdater((dt) => {
 // farmer or another neighbour holds.
 const benchesHeld = () => new Set([...NPCRT.filter((m) => m.bench).map((m) => `${m.bench.tx},${m.bench.ty}`), ...(seated() ? [`${seated().tx},${seated().ty}`] : [])]);
 function takeBreak(n, b) {
-  if (b.with || rainy() || G.S.weather === 'snow' || !benchesOn(n.map).length) return;
+  if (b.with) return;
   n.stops = (n.stops || 0) + 1;
-  const stop = `${b.from}:${n.stops}`;
+  const stop = `${b.from}:${n.stops}`, t = tileOf(n.x, n.y);
+  // 134e: out of the rain, or out of the summer sun, under the nearest tree
+  const why = MAPS[n.map]?.base ? null : coverReason(G.S.weather, dateParts(G.S.day).season, G.S.time / 60);
+  if (why && coverOn(n.map).length && coverHere(n.id, G.S.day, stop, why)) {
+    const c = coverNear(n.map, [t.tx, t.ty], benchesHeld());
+    if (c) { n.bench = { cover: true, at: c, tx: c[0], ty: c[1], dir: 'down', sit: coverFor(n.id, G.S.day, stop) }; n.wait = 0; return; }
+  }
+  if (rainy() || G.S.weather === 'snow' || !benchesOn(n.map).length) return;
   if (!breakHere(n.id, G.S.day, stop)) return;
-  const t = tileOf(n.x, n.y), bench = benchNear(n.map, [t.tx, t.ty], benchesHeld());
+  const bench = benchNear(n.map, [t.tx, t.ty], benchesHeld());
   if (bench) { n.bench = { ...bench, sit: sitFor(n.id, G.S.day, stop) }; n.wait = 0; }
 }
 function onBench(n, dt, step) {
   const bn = n.bench, s = seated();
   if (s && s.map === n.map && s.tx === bn.tx && s.ty === bn.ty) { standUp(n); n.bench = null; return false; }   // you sat there first
-  if (n.sitting) {
+  if (n.sitting || n.resting) {
     n.moving = false;
-    if ((bn.sit -= dt) <= 0) { standUp(n); n.bench = null; }
+    if ((bn.sit -= dt) <= 0) { standUp(n); n.bench = null; n.resting = false; }
     return true;
   }
-  if (travel(n, n.map, bn.at, step, dt)) Object.assign(n, { sitting: true, x: bn.x, y: bn.y, dir: bn.dir, moving: false });
+  if (travel(n, n.map, bn.at, step, dt)) Object.assign(n, bn.cover ? { resting: true, dir: bn.dir, moving: false } : { sitting: true, x: bn.x, y: bn.y, dir: bn.dir, moving: false });   // 134e: under a tree they stand
   return true;
 }
 function standUp(n) {
@@ -458,6 +473,7 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
       if (idle && act === pose.act) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);   // 134d: the weather on them
+      if (n.moving && KIDS.includes(n.id) && rainy() && outside(n)) { const k = (t + i * 0.37) % SPLASH.every; if (k < SPLASH.for) drawSplash(c, px, y, k / SPLASH.for); }   // 134e: puddles
       if (look.umbrella) drawUmbrella(c, px, y, dir, look, { wind, t, seed: i });
     }
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124

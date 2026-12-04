@@ -53,3 +53,10 @@ export function drawBreath(c, px, py, dir, look, t, seed = 0) {
   r(c, x - 1, y, 3, 1, a); r(c, x, y - 1, 2, 1, a);
   if (k > 0.6) r(c, x - 1, y - 2, 2, 1, a);
 }
+
+// 134e: a splash at the feet, k from 0 to 1: a ring of water out to the sides and drops thrown up, falling back.
+export function drawSplash(c, px, py, k) {
+  const X = Math.round(px), Y = Math.round(py), out = Math.round(k * 3), up = Math.round(Math.sin(k * Math.PI) * 3);
+  r(c, X - 2 - out, Y, 2, 1, DROP); r(c, X + 1 + out, Y, 2, 1, DROP);
+  r(c, X - 3 - out, Y - up, 1, 1, DROP); r(c, X + 3 + out, Y - up - 1, 1, 1, DROP);
+}
