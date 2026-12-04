@@ -1124,6 +1124,14 @@ A plant creature defeated, under the defeat chime. A woody snap and a scatter of
 
 Cutting thick weeds with a weapon. A quick leafy swish and snap, 0.15 to 0.3 s. Heard in bursts while clearing, so keep it light; Record 3 variants.
 
+#### Walking through grass on the farm
+
+- Files (a pool of 3): `sfx/farming/grass_walk_brush_01.wav`, `sfx/farming/grass_walk_brush_02.wav`, `sfx/farming/grass_walk_brush_03.wav` (id `brush`)
+- Form: one-shot
+- Volume: Effects
+
+Brushing through a tuft of long grass on foot. A soft, airy swish of blades, 0.15 to 0.25 s, much quieter than cutting weeds: it plays at every tuft you walk into. Record 3 variants.
+
 #### A seed planted
 
 - File: `sfx/farming/seed_plant_01.wav` (id `seed`)

@@ -6,6 +6,7 @@ import { playFile } from './files.js';
 
 export const SFX = {   // v317: exported for tools/render_audio.mjs, which records each into assets/audio/sfx
   rustle:  () => { noise({ dur: 0.16, vol: 0.14, filter: 'highpass', freq: 1800, sweep: 600 }); noise({ dur: 0.08, vol: 0.08, filter: 'bandpass', freq: 700, at: 0.04 }); },   // v303: weeds cut
+  brush:   () => { const v = 0.85 + Math.random() * 0.3; noise({ dur: 0.22, vol: 0.05, filter: 'highpass', freq: 2400 * v, sweep: 1100 * v }); noise({ dur: 0.12, vol: 0.025, filter: 'bandpass', freq: 900 * v, at: 0.05 }); },   // walking through farm grass
   hoe:     () => noise({ dur: 0.14, vol: 0.22, freq: 500, sweep: 150 }),
   can:     () => { noise({ dur: 0.28, vol: 0.12, filter: 'highpass', freq: 2500, sweep: 1200 }); noise({ dur: 0.2, vol: 0.06, filter: 'bandpass', freq: 900, at: 0.05 }); },
   seed:    () => tone({ freq: 1200, dur: 0.05, type: 'triangle', vol: 0.08 }),
