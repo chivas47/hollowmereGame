@@ -1,6 +1,7 @@
 // v122: the arrival and the first week (systems/firstweek.js, ui/arrival.js). Stardew's opening and its
 // first-week quests by role: a short scene on reaching the farm, then one goal a day for seven days, each
-// a step of the core loop. Goals guide only and pay nothing, like the journal's story.
+// a step of the core loop. roadmap 136b: each goal pays FIRST_WEEK_PAY, as Stardew's introductory quests
+// pay about 100g each (theirs total about 950g over the first weeks; ours 700g over seven days, against 500g to start).
 
 // The scene shown once, after the new game screen. {name} and {farm} come from the farmer profile.
 // v241: the arrival pages became the opening cutscene (data/cutscenes.js opening).
@@ -10,6 +11,8 @@
 // can be met anywhere, not only in the village).
 // One goal a day: goal n opens on day n and stays until done. done(S) reads the save, so a farm already
 // under way gets credit for what it has done.
+export const FIRST_WEEK_PAY = 100;   // gold per goal, paid once it is done and its day has come
+
 export const FIRST_WEEK = [
   { id: 'plant', aim: 'till', name: 'Break ground', map: 'farm', how: 'Till the grass below the path with the hoe and plant turnip seeds from the seed slot.',
     done: (S) => Object.values(S.soil).some((t) => t.crop) },
