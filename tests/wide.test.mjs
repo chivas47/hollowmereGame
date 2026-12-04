@@ -28,7 +28,7 @@ test('a new farm on Wide acres starts with six times the clutter, an open field 
   const scattered = (layout) => {
     G.S = newState(); G.S.layout = layout; G.S.debris = undefined;
     emit('game:loaded');
-    return Object.values(G.S.debris).filter((d) => d.kind !== 'grass').length;
+    return Object.values(G.S.debris).filter((d) => d.kind !== 'grass' && d.kind !== 'boulder').length;   // the layout's own boulders are not clutter
   };
   const base = Object.entries(START_CLUTTER.new).filter(([k]) => k !== 'grass').reduce((n, [, v]) => n + v, 0);
   assert.equal(scattered('open'), base);

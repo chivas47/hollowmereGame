@@ -370,6 +370,7 @@ function simulate(runSeed) {
     for (let guard = 0; s.debris[k] && guard < 20; guard++) {
       const d = s.debris[k], def = DEBRIS[d.kind], young = d.kind === 'alder' && d.stage < 4;
       if (def.axe && s.upgrades.axe < def.axe) return false;
+      if (def.pick && s.upgrades.pick < def.pick) return false;   // a boulder waits for the steel pickaxe
       const tool = young ? 'axe' : def.tools.includes('sword') ? 'sword' : def.tools[0];
       if (tool !== 'sword' && s.energy < 2) return false;
       use(map, x, y, tool); spend(TIME.tile);
@@ -650,7 +651,8 @@ function simulate(runSeed) {
     for (const [k, p] of Object.entries(s.placed)) if (p.kind === 'stoneowl' || p.kind === 'oddfigure') { const { map, x, y } = parsePlaceKey(k); pickUp(x, y, map, true); }
     for (const f of [...(s.farmForage || [])]) { use('farm', f.x, f.y, 'hoe'); spend(TIME.forage); }
     for (const [k, d] of Object.entries(s.debris || {})) {
-      if (!['copperrock', 'ironrock', 'crate', 'meteorite'].includes(d.kind)) continue;   // quarry ore and beach crates; v218: a meteorite
+      if (!['copperrock', 'ironrock', 'crate', 'meteorite', 'boulder'].includes(d.kind)) continue;   // quarry ore and beach crates; v218: a meteorite; the layouts' boulders (steel pickaxe)
+      if (d.kind === 'boulder' && s.upgrades.pick < DEBRIS.boulder.pick) continue;
       if (s.energy < 30 || late()) return;
       clear('farm', ...k.split(',').map(Number));
     }

@@ -808,11 +808,12 @@ A new farm starts cluttered: 8 grown alder trees, 3 large stumps, 25 weeds, 15 s
 | Stone | Pickaxe | 1 | 1 to 2 stone | Small stone |
 | Twig | Axe | 1 | 1 to 2 wood | Twig |
 | Large stump | Copper axe only | 5 (10 hp, power 2) | 2 hardwood | Large stump |
+| Boulder (the layouts' rocks) | Steel pickaxe only | 3 (8 hp, power 3) | 15 stone, 15 mining XP | Farm boulder (steel pickaxe, 15 stone) |
 | Alder (grown) | Axe | 10 | 10 to 14 wood, half the time an alder cone; leaves a stump | Oak tree |
 | Alder stump | Axe | 5 | 2 to 4 wood | Tree stump |
 | Young alder | Axe, hoe or pickaxe | 1 | nothing | Sapling |
 
-Each swing costs 2 energy, the copper axe does twice the damage. Alder cones go to the kit (slot 7) and are planted on open farm grass. A young alder grows a stage with 20% chance a night (4 stages, about 20 days), not in winter. Grown alders seed a free tile within 2 with 5% chance a night, up to 20 trees. Wood, hardwood and fiber are materials: kept for crafting, never shipped. Chopping gives foraging XP (12 a tree, 25 a large stump), stones give mining XP.
+Each swing costs 2 energy, the copper axe does twice the damage; each pickaxe upgrade hits harder on the farm too (copper 2, steel 3, gold 4, umbrite 6). The rocks a farm layout puts on its land are boulders: solid until the steel pickaxe breaks them, and a broken one never comes back. Alder cones go to the kit (slot 7) and are planted on open farm grass. A young alder grows a stage with 20% chance a night (4 stages, about 20 days), not in winter. Grown alders seed a free tile within 2 with 5% chance a night, up to 20 trees. Wood, hardwood and fiber are materials: kept for crafting, never shipped. Chopping gives foraging XP (12 a tree, 25 a large stump), stones give mining XP.
 
 ### Skills
 
@@ -1247,7 +1248,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 | Surprise | Chance a night | What happens | Stardew |
 |---|---|---|---|
 | Crop fairy | 1% | Every growing crop in a 3 x 3 patch of the farm ripens at once (not in winter) | Crop fairy, 1% |
-| Meteorite | 1% | A meteorite lands on free farm ground: 12 pickaxe swings for 6 umbrite, 6 stone, 2 geodes, 25 mining XP | Meteorite (6 iridium ore, 6 stone, 2 geodes), 1% |
+| Meteorite | 1% | A meteorite lands on free farm ground: 12 hits (12 swings of the basic pickaxe, 3 of the gold) for 6 umbrite, 6 stone, 2 geodes, 25 mining XP | Meteorite (6 iridium ore, 6 stone, 2 geodes), 1% |
 | Stone owl | 0.5% | A stone owl sits in front of the farmhouse, a decoration to keep or move | Stone owl, about 0.5% |
 | Odd stone figure | 0.8% | An odd stone figure stands somewhere on the farm, a decoration to keep or move | Strange capsule, about 0.8% |
 

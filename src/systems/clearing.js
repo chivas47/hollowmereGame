@@ -11,13 +11,14 @@ import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { COOP, BARN, GREENHOUSE, tier } from '../data/upgrades.js';
+import { COOP, BARN, GREENHOUSE, UPGRADES, tier } from '../data/upgrades.js';
 import { DEBRIS, ALDER, CREEP, START_CLUTTER, SWING, GRASS } from '../data/clearing.js';
 
 const TAP = { item: 'syrup', every: 8 };   // Stardew: a tapper on a maple fills in 9 days
 const tapNights = () => (has('tapper') ? 6 : TAP.every);   // v34: tapper
 import { farmPlan } from '../data/layouts.js';
 import { drawDebris, drawAlder, drawFence, drawGate, drawFloor, drawTap } from '../render/sprites.js';
+import { drawRock } from '../render/tiles.js';
 import { useEnergy, placeKey, parsePlaceKey } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
@@ -93,11 +94,27 @@ function unmark() {
   written.clear();
 }
 on('game:reset', unmark);
+// Fix (boulders that never broke): the layouts' boulders ('R') were scenery no tool could break. Each becomes boulder
+// debris the first time a farm loads with it; S.boulders keeps every tile ever turned, so a broken one never comes back
+// and land a farm grows into gets its own. The tile under one is its ground: quarry floor or sand beside it, else grass.
+function settleBoulders(S) {
+  const g = grid();
+  g.forEach((row, y) => row.forEach((t, x) => {
+    if (t !== 'R') return;
+    const k = `${x},${y}`, near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => g[y + b]?.[x + a]);
+    row[x] = near.includes('q') ? 'q' : near.includes('z') ? 'z' : 'g';
+    if (S.boulders.includes(k)) return;
+    S.boulders.push(k);
+    if (!S.debris[k] && !S.soil[k] && !S.placed[k]) S.debris[k] = { kind: 'boulder' };
+  }));
+}
+
 on('game:loaded', () => {
   unmark();
-  const S = G.S;
-  if (!S.debris) {   // a new farm, or a save from before v19
-    S.debris = {};
+  const S = G.S, unset = !S.debris;
+  if (unset) { S.debris = {}; S.boulders = []; }   // a new farm, or a save from before v19 (boulders go with the debris)
+  settleBoulders(S);
+  if (unset) {
     const fresh = S.day === 1 && !Object.keys(S.soil).length, extra = fresh ? farmPlan(S.layout, S.bigFarm).perks.alders || 0 : 0;
     const { grass = 0, ...rest } = fresh ? { ...START_CLUTTER.new, alder: START_CLUTTER.new.alder + extra } : START_CLUTTER.old;
     const times = fresh ? farmPlan(S.layout, S.bigFarm).perks.clutter || 1 : 1;   // v321 (roadmap 112b): a bigger farm starts with more
@@ -170,7 +187,7 @@ function drop(drops) {
   return got;
 }
 const XP = { weeds: ['foraging', 1], stone: ['mining', 1], twig: ['foraging', 1], stump: ['foraging', 25], alder: ['foraging', 12], alderstump: ['foraging', 2],
-  copperrock: ['mining', 5], ironrock: ['mining', 10], crate: ['foraging', 2], grass: ['foraging', 0], meteorite: ['mining', 25] };   // v218
+  copperrock: ['mining', 5], ironrock: ['mining', 10], crate: ['foraging', 2], grass: ['foraging', 0], meteorite: ['mining', 25], boulder: ['mining', 15] };   // v218
 
 // Priority 62: above the sword (58) and the well (60), so any tool aimed at debris reaches it.
 addInteraction(62, ({ tx, ty, mapId, item }) => {
@@ -194,8 +211,10 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   const def = DEBRIS[d.kind], tools = young ? ['axe', 'hoe', 'pick'] : def.tools;
   if (item === 'item') return false;   // v300: food in an item slot is eaten (systems/hotbarItems.js) rather than told about tools
   if (!tools.includes(item)) { notify(`${young ? 'A young alder' : def.name}: clear it with the ${listOr(tools.map(toolName))}.`); return true; }
-  const power = item === 'axe' ? tier(G.S, 'axe').power + (G.S.toolEnch.axe === 'powerful' ? 1 : 0) : item === 'pick' ? (G.S.toolEnch.pick === 'powerful' ? 2 : 1) : 1;   // v39: powerful
+  // v39: powerful. Fix: the pickaxe's upgrades count on the farm too (each tier hits harder, as the axe's do).
+  const power = ['axe', 'pick'].includes(item) ? tier(G.S, item).power + (G.S.toolEnch[item] === 'powerful' ? 1 : 0) : 1;
   if (def.axe && (item !== 'axe' || G.S.upgrades.axe < def.axe)) { notify(`This ${def.name.toLowerCase()} is too tough for a basic axe. The smithy in town can upgrade it.`); return true; }
+  if (def.pick && (item !== 'pick' || G.S.upgrades.pick < def.pick)) { notify(`This ${def.name.toLowerCase()} is too tough for your pickaxe: it takes a ${UPGRADES.pick.tiers[def.pick].label.toLowerCase()}. The smithy in town can upgrade it.`); return true; }
   if (item !== 'sword' && !useEnergy(SWING)) return true;
   swingAt(tx, ty, item);
   if (young) { remove(k); notify('Cleared the young alder.'); changed(); return true; }
@@ -299,7 +318,9 @@ addEntities(() => {
     if (walkable(d)) continue;
     const [x, y] = k.split(',').map(Number);
     const wash = washOf(d.kind);
-    out.push({ y: (y + 1) * T - 2, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); } : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
+    out.push({ y: (y + 1) * T - 2, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
+      : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
+        : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
   }
   return out;
 });
