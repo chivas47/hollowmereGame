@@ -1,9 +1,10 @@
 // v122: the first week's goals (data/firstweek.js). G.S.firstWeek = { arrived: the arrival scene was seen,
-// done: {goal id: day done}, over: every goal done }. Goal n opens on day n; the journal shows the first open
+// done: {goal id: day done}, paid: {goal id: day paid} (roadmap 136b), over: every goal done }. Goal n opens on day n; the journal shows the first open
 // one as the main objective, ahead of the story, until the week is over.
 import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
-import { FIRST_WEEK } from '../data/firstweek.js';
+import { FIRST_WEEK, FIRST_WEEK_PAY } from '../data/firstweek.js';
+import { fmtGold } from '../core/format.js';
 import { T } from '../core/constants.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { drawPointer } from '../render/guide.js';
@@ -21,14 +22,21 @@ export function weekGoal() {
 }
 
 // Marks goals done; quiet on load, so a farm under way gets its credit without messages.
+// roadmap 136b: a goal pays once it is done and its day has come. One done early (hello on day one) pays
+// on the morning its day opens, with its message then; never twice (paid). On load (quiet) it pays without one. Gold, not earned: pay is not a sale.
 export function checkWeek(quiet) {
   if (W().over) return;
   FIRST_WEEK.forEach((g, i) => {
     if (W().done[g.id] || !g.done(G.S)) return;
-    W().done[g.id] = G.S.day;
-    if (!quiet && i < G.S.day) notify(`First week: ${g.name} done.`);   // a goal done before its day opens counts quietly
+    W().done[g.id] = G.S.day;   // a goal done before its day opens counts quietly; its message comes with its pay
   });
-  if (FIRST_WEEK.every((g) => W().done[g.id])) {
+  FIRST_WEEK.forEach((g, i) => {
+    if (!W().done[g.id] || W().paid[g.id] || i >= G.S.day) return;
+    W().paid[g.id] = G.S.day;
+    G.S.gold += FIRST_WEEK_PAY;
+    if (!quiet) notify(`First week: ${g.name} done, ${fmtGold(FIRST_WEEK_PAY)}.`);
+  });
+  if (FIRST_WEEK.every((g) => W().done[g.id] && W().paid[g.id])) {
     W().over = true;
     if (!quiet) notify('Your first week is done. The journal\'s story goes on from here.');
   }

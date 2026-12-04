@@ -178,6 +178,11 @@ export const MIGRATIONS = [
     s.gear = { items, worn };
     delete s.weapons; delete s.weapon; delete s.rings; delete s.trinket;
   } },
+  // roadmap 136b: first-week goals pay. Goals a save had already done were done unpaid; they stay unpaid
+  // (counted as paid), so loading an older farm mid-week drops no surprise gold on it.
+  { v: 19, run(s) {
+    s.firstWeek.paid = { ...s.firstWeek.done };
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;
