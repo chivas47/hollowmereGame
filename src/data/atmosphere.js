@@ -143,7 +143,7 @@ export const WIND = {
 
 // Walking through the farm's grass (Stardew's long grass shakes as you pass): the blades are pushed away from your
 // step and spring back, a little past upright, over `time` s; bands as in WIND, in pixels at full push.
-export const RUSTLE = { time: 0.7, wobbles: 1.5, bands: [[0, 0.4, 3], [0.4, 0.75, 1], [0.75, 1, 0]] };
+export const RUSTLE = { time: 0.7, wobbles: 1.5, bands: [[0, 0.4, 3], [0.4, 0.75, 1], [0.75, 1, 0]], tuft: 2 };   // tuft: the push in pixels on the small tufts off the farm (systems/sway.js)
 
 // v103: clotheslines, drawn only: two posts at x and x + w on row y, the washing between. On the farm the line
 // shows the player's own shirt and trousers, and only while both posts stand on open grass.

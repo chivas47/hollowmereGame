@@ -247,12 +247,13 @@ src/
     lively.js         v302: the world in motion over the cached background: chimney smoke, the fountain, mill sails, the clock tower's hands, pond rings, sprinklers at work, surf, flickering lamps (layers 7, 21, 24, 30, 62, 1001)
     nightlights.js    outdoorLights(): lit windows (v151: a cottage only while homeNow(owner), ownerOf()), lamp posts and lanterns after dusk (renderer.js cuts them out of the dark); lit glass and lamp posts (v105, drawn only)
     falling.js        seasonal motion: petals, fluff, leaves, snow clumps from tree crowns, drifting with wind.js (v104, drawn only)
-    sway.js           grass tufts off the farm and clotheslines, bending with wind.js (v103, drawn only)
+    sway.js           grass tufts off the farm (tuftsOn) and clotheslines, bending with wind.js (v103, drawn only); tufts rustle
+    rustle.js         grass you walk through rustles: addRustle (what counts as grass, by its owner), stepInto, rustleOf (data/atmosphere.js RUSTLE)
     water.js          moving water: ripples, sunny glints, rain rings, reflections of entities at the bank (v102, drawn only)
     atmosphere.js     waterfalls, rain splashes, storm bolts and thunder, birds, butterflies, fireflies (v72, drawn only); v276: birds peck, look, hop and take off (birdFrame)
     pen.js            v276: the village pen's sheep and cows graze, walk, chew and call inside the rails (scenery)
     indoors.js        indoor dark and light pools, the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
-    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), grass rustling as you walk into it (stepInto, rustleOf), axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
+    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), the farm's grass registered with rustle.js, axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
     quality.js        item quality: counts(), addItem(), valueOf(), takeBest(), quality rolls
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)

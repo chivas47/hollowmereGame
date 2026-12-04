@@ -7,32 +7,38 @@ import { addLayer, addEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { PAL } from '../data/seasons.js';
-import { WIND, CLOTHESLINES } from '../data/atmosphere.js';
+import { WIND, CLOTHESLINES, RUSTLE } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { lean, shiftOf } from './wind.js';
 import { outfitPal } from './clothing.js';
+import { addRustle, rustleOf } from './rustle.js';
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
-let tufts = { key: null, list: [] };
-on('world:changed', () => { tufts.key = null; });
-on('tiles:changed', () => { tufts.key = null; });   // v381: a clump cut to grass grows a tuft
-function tuftsHere() {
-  const key = G.S.map;
-  if (tufts.key === key) return tufts.list;
-  const map = MAPS[key], R = rng(map.salt * 13 + 5), list = [];
+// Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.
+const tufts = new Map();
+on('world:changed', () => tufts.clear());
+on('tiles:changed', () => tufts.clear());   // v381: a clump cut to grass grows a tuft
+export function tuftsOn(key) {
+  if (tufts.has(key)) return tufts.get(key);
+  const map = MAPS[key], R = rng(map ? map.salt * 13 + 5 : 0), list = [];
   // v181: none on sand or stone ground (the desert, dig site, beach and quarry)
-  if (key !== 'farm' && !map.base && !map.ground) map.grid.forEach((row, y) => [...row].forEach((t, x) => {
+  if (map && key !== 'farm' && !map.base && !map.ground) map.grid.forEach((row, y) => [...row].forEach((t, x) => {
     const below = map.grid[y + 1]?.[x];
     if (t === 'g' && (!SOLID.has(below) || below === 'T') && R() < WIND.tufts / 100) list.push({ x, y, ox: 2 + ((R() * 9) | 0), oy: 6 + ((R() * 7) | 0) });
   }));
-  return (tufts = { key, list }).list;
+  const out = { list, at: new Set(list.map((f) => `${f.x},${f.y}`)) };
+  tufts.set(key, out);
+  return out;
 }
+// Walking into a tuft rustles it (systems/rustle.js); none stand in winter.
+addRustle((mapId, x, y) => today().season !== 'Winter' && tuftsOn(mapId).at.has(`${x},${y}`));
 addLayer(5, (c) => {
-  const list = tuftsHere(), season = today().season;
+  const { list } = tuftsOn(G.S.map), season = today().season;
   if (!list.length || season === 'Winter') return;
   const p = PAL[season];
   for (const f of list) {
-    const X = f.x * T + f.ox, Y = f.y * T + f.oy, s = shiftOf(lean(X), 1);
+    const X = f.x * T + f.ox, Y = f.y * T + f.oy, push = rustleOf(G.S.map, f.x, f.y);
+    const s = push ? shiftOf(push.lean, RUSTLE.tuft) * push.dir : shiftOf(lean(X), 1);   // stepped into: pushed aside, else the wind
     for (const [dx, hgt] of [[0, 4], [2, 5], [4, 4]]) {
       r(c, X + dx, Y - 2, 1, 2, p.gd); r(c, X + dx + s, Y - hgt, 1, hgt - 2, p.gl);
     }

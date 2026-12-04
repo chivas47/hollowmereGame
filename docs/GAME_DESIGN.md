@@ -1500,7 +1500,7 @@ Nothing here is saved or touches the economy.
 | Reflections (v102) | water within 3 tiles below anything drawn by its feet (player, neighbours, animals, pet, horse, trees) | always; 32% strength, 22% on the frozen pond, sway 1 px |
 | Wind (v103) | every map without a roof, the Dunes too | strength by weather (sun 0.55, rain 0.75, storms 1, snow 0.5, mist 0.15) times a daily breeziness of 0.6 to 1.3; storms move faster |
 | Swaying trees (v103) | the map's trees, alders, fruit trees | crowns lean up to 2 px at the top, 1 px lower down; trunks stay |
-| Swaying grass (v103) | the farm's grass patches; tufts on about 8 in 100 open grass tiles elsewhere | tufts not in winter |
+| Swaying grass (v103) | the farm's grass patches; tufts on about 8 in 100 open grass tiles elsewhere | tufts not in winter. Both rustle as you walk into them: pushed aside (3 px at the tips of the farm's grass, 2 px on a tuft), springing back over 0.7 s, with a soft brush (systems/rustle.js) |
 | Clotheslines (v103) | village (2), town (1), beside the farmhouse (your shirt and trousers) | hems flap up to 2 px |
 | Seasonal motion (v104) | open-air maps, from the map's tree tiles (fluff from open grass) | spring petals 2.5 a second, summer fluff 0.6, autumn leaves 4, winter snow clumps 0.5 (none on snow days); halved in rain, storms and mist; up to 40 at once; they rest 1.5 to 4 s on the ground |
 | Lit windows (v105) | farmhouse, cottages, shops, guild lodge (glass on the building art) | from 6:30 pm; homes dark at midnight less up to 90 min (per building and day), shops 9:30 pm, hall 8 pm, picture house 11 pm, tavern 2 am, all less up to 90 min |
