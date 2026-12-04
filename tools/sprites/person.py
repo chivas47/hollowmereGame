@@ -517,6 +517,21 @@ def parts():
     ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'hat:{k}' for k in HAT]
     return ps
 
+def hands():
+    """134a: where each body's hands are, per view and step, from the feet: the lit skin pixels of the
+    hands (the rows from y -5 down, below the neck), in x order. Front and back views have two, a side view the near one.
+    render/doings.js closes these over a held prop, so a prop is drawn where the hand really is."""
+    out = {}
+    for name, part in (('adult', 'body'), ('child', 'body:child')):
+        out[name] = {}
+        for view in VIEWS:
+            per = []
+            for step in range(STEPS):
+                sk = frame(part, view, step, {}).get('skin', {})
+                per.append(sorted([x - 8, y - H] for (x, y), v in sk.items() if v[0] == 255 and y - H >= -5))
+            out[name][view] = per
+    return out
+
 def build(path, js, preview=None):
     frames = {}
     for v, view in enumerate(VIEWS):
@@ -550,6 +565,8 @@ def build(path, js, preview=None):
             'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'styles': styles,
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}},
+            # 134a: hands[body][view] = per step, the hand points from the feet
+            'hands': hands(),
             'layers': bands}, indent=None) + ';\n')
     print(len(bands), 'bands,', img.width, 'x', img.height)
     if preview: make_preview(img, bands, preview)

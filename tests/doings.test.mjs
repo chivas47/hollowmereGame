@@ -3,8 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DOINGS, doingFor } from '../src/data/doings.js';
-import { DOING_KINDS, HELD_DOING_KINDS } from '../src/render/doings.js';
-import { HOLDING_POSES } from '../src/data/holding.js';
+import { DOING_KINDS, HELD_DOING_KINDS, heldParts } from '../src/render/doings.js';
 import { scheduleFor } from '../src/data/schedules.js';
 import { NPCS } from '../src/data/npcs.js';
 import { venueMap } from '../src/data/venues.js';
@@ -32,7 +31,7 @@ test('nothing at home; Juno carries the satchel all day', () => {
 test('every kind has its art, and most neighbours do something on a working day', () => {
   for (const list of Object.values(DOINGS)) for (const d of list) {
     assert.ok(DOING_KINDS.includes(d.does), d.does);
-    if (HELD_DOING_KINDS.includes(d.does)) assert.ok(HOLDING_POSES.oneHanded, `${d.does} has a holding pose`);
+    if (HELD_DOING_KINDS.includes(d.does)) assert.ok(heldParts(d.does, 'down', {}).grips.length, `${d.does} has a hand on it`);
   }
   const busy = NPCS.filter((def) => scheduleFor(def, 1).some((b) => doingFor(def.id, b))).length;
   assert.ok(busy >= 14, `only ${busy} of ${NPCS.length} do anything on a Monday`);

@@ -384,10 +384,12 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
   y: n.y,
   draw: (c) => {
     const look = lookOf(n.def), e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y;
+    const does = doingFor(n.id, n.block);   // v147: what they are doing here (data/doings.js), while they stop
+    const doing = does && (does.carry || !n.moving) ? { moving: n.moving, walkT: n.walkT } : null;
+    if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
     drawPerson(c, x, y, n.dir, n.moving, n.walkT, look, lean(n.x));
     if (blinks(n, NPCRT.indexOf(n))) drawBlink(c, x, y, n.dir, look);
-    const does = doingFor(n.id, n.block);   // v147: what they are doing here (data/doings.js), while they stop
-    if (does && (does.carry || !n.moving)) drawDoing(c, x, y, n.dir, does.does, undefined, look);
+    if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, doing);
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
     else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);
   },

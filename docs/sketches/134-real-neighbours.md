@@ -32,9 +32,9 @@ Order recommended below; Nuno sets `next`.
 ### 134a Props held for real (fix)
 Every doing prop audited in all four facings: a hand on it (grip pixels from `data/holding.js`, one-handed and two-handed poses), drawn in front of the body or behind it by facing (never through the head, never simply hidden), long props angled. Worn things become worn: a satchel on a strap (the look's `bag` part), a basket on the forearm. Carried props (Juno's satchel, Tavi's map) swing with the walk. Test: every prop's grip point sits inside the hand box for each facing.
 
-### 134b Talking out loud: the speech box and their voices
-Talk opens a speech box at the foot of the screen (the genre's dialogue box), with the name, the text typed out letter by letter (any key shows it all), and a **babble voice**: a soft blip for each syllable, voiced in their own pitch, speed and timbre, rising at a question mark, pausing at commas, brighter when happy and lower when glum. Each of the 30 neighbours gets a voice in `data/voices.js` (pitch, speed, wave, a little vibrato for the old, high and quick for the children). Every sound is our own, generated and recorded with `tools/render_audio.mjs`, never samples from another game (PROJECT_INSTRUCTIONS rule 1). A setting: voices full, soft or off. Gifts and heart scenes keep their own buttons under the box.
-Counterpart: the babble mechanic of the island-village games; the typed-out box from Stardew.
+### 134b Talking out loud: a portrait, typed text and their voices
+Talk keeps today's box (Nuno's decision), and it gains the neighbour's **portrait** beside the name, the text typed out letter by letter (any key shows it all), and a **babble voice**: a soft blip for each syllable, voiced in their own pitch, speed and timbre, rising at a question mark, pausing at commas, brighter when happy and lower when glum. Each of the 30 neighbours gets a voice in `data/voices.js` (pitch, speed, wave, a little vibrato for the old, high and quick for the children). Every sound is our own, generated and recorded with `tools/render_audio.mjs`, never samples from another game (PROJECT_INSTRUCTIONS rule 1). A setting: voices full, soft or off. Gifts and heart scenes keep their own buttons under the box.
+Counterpart: the babble mechanic of the island-village games; the portrait and typed-out text from Stardew.
 
 ### 134c A wardrobe through the year
 Each neighbour gets clothes for each season, written from who they are: short sleeves and a sun hat in summer, a knit cardigan in autumn, a winter coat, scarf and woolly hat in winter. Rest days look different from work days (Corvin without his apron on Sunday), and the festivals have their best clothes. The sprite sheet (`tools/sprites/person.py`) gets the new parts: short sleeves, a heavy coat, a knit hat, a sun hat, mittens. Data in `data/wardrobe.js`: for each neighbour and season, a look that overrides the base one. A neighbour with no entry keeps their base look, so this can land a few neighbours at a time.
@@ -68,14 +68,15 @@ The village itself reacts: washing goes out on sunny days and comes in when it r
 ## Recommended order
 
 1. **134a Props held for real.** Small, a visible fix, and the grips are needed by 134d's umbrella.
-2. **134b Talking out loud.** The biggest change to how they feel, for the least art.
+2. **134b Talking out loud.** The biggest change to how they feel; the portraits are its art.
 3. **134c, 134d The wardrobe, then the weather clothes.** They share the sprite sheet work.
 4. **134f Body language**, then **134e Moving in weather**: stillness first, weather moments on top.
 5. **134g Neighbours talk to each other**, then **134h Conversations**: each other first, then you.
 6. **134i Moods**, **134j The village in weather**, **134k the week test** to close.
 
-## Decisions for Nuno
+## Decisions (Nuno, December 2026)
 
-1. **The talk box (134b).** Recommended: replace the modal with a speech box at the foot of the screen (typed text and voice), keeping Give a gift as a button under it. The other option keeps today's modal and only adds typing and voice.
-2. **Replies and hearts (134h).** Recommended: small heart changes for some answers, as in Stardew (a kind answer +, a rude one −), never a trap. The other option is answers that are only remembered and never scored.
-3. **The voices' default (134b).** Recommended: on, at "soft". The genre's games default to full; ours plays at every talk, so soft keeps it from tiring.
+1. **The talk box (134b): keep the modal.** Today's talk box stays, and gains the neighbour's **portrait**, the text typed out letter by letter, and the babble voice. No speech box at the foot of the screen. The portrait is new art: a face for each of the 30 neighbours, drawn from their look.
+2. **Replies and hearts (134h): small heart changes**, as in Stardew: a kind answer a little up, a rude one a little down, never a trap.
+3. **The voices' default (134b): soft.** Full and off are in the settings.
+4. **First: 134a**, props held for real.
