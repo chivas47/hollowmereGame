@@ -138,6 +138,7 @@ export function newState() {
     wardrobe: { straw: true }, outfit: { shirt: null, pants: null, hat: 'straw', shoes: null }, dyes: {},   // clothing (systems/clothing.js)
     profile: null,                                      // farmer profile from the new game screen (data/profile.js); null until chosen
     weather: 'sun', forecast: null,                     // today's and tomorrow's weather (systems/weather.js); forecast rolled on load
+    lastWeather: 'sun',                                 // 134e: yesterday's (systems/weatherMoves.js: sweeping the morning after a storm)
     mist: null,                                         // this year's Silvermist day: { year, d }
     debris: null,                                       // weeds, stones, stumps, alders: "x,y" -> { kind, hp?, stage? }; null until systems/clearing.js scatters the start clutter                                         // giant crops: top-left "x,y" on the farm -> crop type
     animals: [],                                        // barn: { kind, name, pet: day last petted, love, days }
