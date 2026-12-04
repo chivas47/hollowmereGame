@@ -67,6 +67,7 @@ kbd{font:inherit;font-size:16px;line-height:1;padding:2px 5px;border-radius:4px;
 .meter::after{content:attr(data-v);position:absolute;inset:0;text-align:center;font-size:16px;line-height:18px;color:var(--cream);text-shadow:0 1px 0 #000,0 0 3px #000}
 #water i{background:linear-gradient(180deg,#9fd0f0,var(--water))}
 #health i{background:linear-gradient(180deg,#f2a0a8,var(--heart))}
+#sanity i{background:linear-gradient(180deg,#c9b8f0,#7a62b8)}   /* roadmap 138a */
 .meter.low i{background:repeating-linear-gradient(135deg,var(--tired) 0 6px,#a8432f 6px 12px)}   /* v120: stripes, not only red */
 .meter.low{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{border-color:var(--tired)}}

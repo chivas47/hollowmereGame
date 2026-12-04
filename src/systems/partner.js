@@ -22,6 +22,7 @@
 // outside it: the morning, loading, a monster's hit, their fishing line. Every system that reads G.S.skills or
 // G.S.professions (bonus items, tool energy, the catch bar, prices) so works for them unchanged. Gold, the bag,
 // tools, books and mastery stay shared (73a).
+import { SANITY } from '../data/sanity.js';
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
@@ -239,7 +240,8 @@ on('game:reset', () => { G.P2 = null; });
 on('day:start', () => { G.bed = { you: false, p2: false }; });
 on('day:start', (report) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top
   recalcStats(); syncHealth();
-  G.S.energy = report.passedOut ? Math.round(G.S.maxEnergy * 0.6) : G.S.maxEnergy;
+  if (report.awake) return;   // roadmap 138a: up all night, only sleep restores
+  G.S.energy = report.passedOut ? Math.round(G.S.maxEnergy * SANITY.collapse.energy) : G.S.maxEnergy;
   G.S.hp = G.S.maxHp;
 }));
 // v332: a profession they left for later is offered again each morning they play, in their own half.

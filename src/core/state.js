@@ -57,6 +57,7 @@ export function newState() {
   return {
     v: SAVE_VERSION,   // v118: which upgrades in core/migrations.js this save has had
     day: 1, time: START, gold: 500, energy: 270,
+    sanity: { v: 100, sleepless: false, shown: false },   // roadmap 138a (systems/sanity.js)
     water: MAXW, maxw: MAXW,
     map: 'farm', x: sp.x * T + 8, y: sp.y * T + 12, dir: sp.dir, slot: 0,
     seedSel: 'turnip',  // crop the seed slot plants (see systems/seeds.js)
@@ -234,6 +235,8 @@ export function merge(saved) {
   const gd = fw.guide;   // v308
   s.firstWeek = { arrived: !!fw.arrived, done: { ...(fw.done || {}) }, paid: { ...(fw.paid || {}) }, over: !!fw.over, guide: gd ? { step: gd.v === GUIDE_VERSION ? +gd.step || 0 : 0, off: !!gd.off, skipped: !!gd.skipped, v: GUIDE_VERSION } : { step: 0, off: false, skipped: false, v: GUIDE_VERSION } };   // v310: steps saved under older numbers start again (done ones pass at once); v319: a farm from before the guide is decided by migration 8
   s.reckoning = { ...newState().reckoning, ...(saved.reckoning || {}) };   // v128
+  const snty = saved.sanity || {};   // roadmap 138a
+  s.sanity = { v: Number.isFinite(snty.v) ? Math.max(0, Math.min(100, snty.v)) : 100, sleepless: !!snty.sleepless, shown: !!snty.shown };
   const sm = saved.music || {};   // v318
   s.music = { history: Array.isArray(sm.history) ? sm.history.filter((x) => typeof x === 'string').slice(0, 8) : [], lastFor: sm.lastFor && typeof sm.lastFor === 'object' ? { ...sm.lastFor } : {} };
   s.tips = Array.isArray(saved.tips) ? saved.tips.filter((id) => typeof id === 'string') : [];   // v311; v319: tips added since are settled after migrate() below

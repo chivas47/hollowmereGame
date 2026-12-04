@@ -18,6 +18,23 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## Sanity and the night (roadmap 138a)
+
+Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138-sanity.md). **A normal day never touches it**: nothing drains before 2 am unless you are badly hurt, and the meter is hidden until the first night you stay up past 2 am, when the Lamplighter explains it (cutscene *The long night*).
+
+| Rule | Value (data/sanity.js) |
+|---|---|
+| Drain after 2 am | 15 an hour in the dark; 10 in light (houses, the greenhouse, the village and town with the street lamps) |
+| Drain while hurt | 5 an hour at any hour, health under half |
+| Sleep before 2 am | back to 100 |
+| Sleep after 2 am | at least 70 |
+| Still up at 6 am | the new day starts around you (crops grow, the bin pays); you stay where you are (home if in a cave, the mine or a run); no energy or health back; Sleepless |
+| Sleepless | the night drain doubles; nothing but sleep raises sanity past 50. So a second night always ends in a collapse before dawn (zero by 3:40 am in the dark, 4:30 am in light) |
+| Collapse at zero | home, 50% energy, sanity 60, no gold lost (first time: cutscene *The dark closes in*) |
+| Stages | Steady 60+, Uneasy 35+, Shaken 15+, Breaking under 15 (what they show: 138b, 138c) |
+
+The 2 am faint is gone. The balance bot always goes to bed, so its run is unchanged.
+
 ## The menu (v273, roadmap 90b)
 
 Esc or the Menu button opens a wooden board of picture tiles (pixel icons in render/menuIcons.js), each opening a parchment page with a ribbon title (ui/menu.js). Nuno's choices: a hub of tiles, each a small page; wood and parchment.
@@ -220,7 +237,8 @@ Short scenes played on the map for important moments (Stardew plays its events t
 | The summit | The peak's floor 10, the first time (v362) | Where you stand: the quiet room at the top and what was left there |
 | Into the Hollow | Your first time on the Hollow's floor 1 (v358) | Where you stand; the narrator: ladders under rocks, richer and harder deeper, every fifth floor a checkpoint |
 | You blacked out | The first faint (v358), in place of the note | The clinic's ward; Maren: why you fell, eat or turn back, the bill |
-| Out on your feet | The first time you are still up at 2 am (v358) | Where you stand, then the night ends as usual |
+| The dark closes in | The first time sanity runs out (roadmap 138a; it was Out on your feet, the 2 am faint, v358) | Where you stand, then the night ends |
+| The long night | The first time you are still up at 2 am (roadmap 138a) | On the farm: a shadow watches, the Lamplighter explains sanity; the meter appears. You are back where you stood |
 
 ## Controls
 
@@ -1280,7 +1298,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 | Project | Gold | Materials | Effect |
 |---|---|---|---|
 | Mine lift | 20000 | 8 iron bars | Start on any mine floor reached, not just every fifth |
-| Street lamps | 12000 | 60 stone | The day ends at 3 am instead of 2 am |
+| Street lamps | 12000 | 60 stone | The village and town count as lit at night: sanity drains 10 an hour there, not 15 (roadmap 138a; it moved the faint from 2 am to 3 am) |
 | Saturday stalls (v165) | 25000 | 100 wood | Two stalls on the town green, Saturdays 9:00 to 14:00; Nell, Ysolde and Ferran take turns by week, selling three goods each at twice their sell price |
 
 ### Festivals (village square, 9:00 to 22:00)

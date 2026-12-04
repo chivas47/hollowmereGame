@@ -36,7 +36,7 @@ export const TIPS = [
   { id: 'artifact', since: 1, title: 'An old find', when: (S, f) => f.gotAny((k) => ITEMS[k]?.artifact),
     text: () => 'The museum in town takes finds like this, and rewards you as the collection grows.' },
   { id: 'late', since: 1, title: 'Getting late', when: (S) => S.time >= 22 * 60,
-    text: () => 'Get to a bed before 2 am. Stay up later and you pass out, and wake with only part of your energy.' },
+    text: () => 'Get to a bed before 2 am. After that the night wears at your sanity, and if it runs out you collapse.' },   // roadmap 138a
   { id: 'hurt', since: 1, title: 'Health', when: (S) => S.hp < S.maxHp * 0.5,
     text: () => `Monsters hurt you. Food heals as well as giving energy (${keyName('bag')}). At zero you wake up at the clinic.` },
   { id: 'rain', since: 1, title: 'Rain', when: (S) => S.weather === 'rain' || S.weather === 'storm',

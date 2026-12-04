@@ -55,7 +55,7 @@ import { fmtGold } from '../core/format.js';
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 on('ui:sleep', () => {
-  const late = G.S.time >= 22 * 60;   // the day ends at 2 am, or 3 am with street lamps
+  const late = G.S.time >= 22 * 60;   // roadmap 138a: after 2 am sanity drains (systems/sanity.js)
   if (askingTonight()) {   // v53: your spouse asks about a child at bedtime
     const who = NPCS.find((n) => n.id === G.S.spouse)?.name || 'Your spouse';
     openModal(`<h2>Before you sleep</h2><p>${esc(who)} sits on the edge of the bed. "Have you ever thought about having a child?"</p>`,
@@ -190,7 +190,7 @@ on('ui:scene', ({ npc, at, scene, extra }) => {
 on('day:report', (r) => {
   const d = today();
   const who = G.S.profile ? `, ${esc(G.S.profile.name)}` : '';
-  let html = `<h2>${r.passedOut ? 'You passed out' : `Good morning${who}`}</h2><p>${d.season} ${d.d}, Year ${d.year}.</p>`;
+  let html = `<h2>${r.passedOut ? 'Your mind gave out' : r.awake ? 'Dawn, and no sleep' : `Good morning${who}`}</h2><p>${d.season} ${d.d}, Year ${d.year}.</p>`;
   if (r.newSeason) {
     html += `<p class="gift">${r.newSeason} has arrived.`;
     if (r.withered) html += ` ${plural(r.withered, 'crop')} withered with the change of season.`;
@@ -229,7 +229,7 @@ on('day:report', (r) => {
   if (r.questsPosted) html += '<p class="role">A new request is up on the village quest board.</p>';
   if (r.forecast) html += `<p class="role">Forecast for tomorrow: ${WEATHER[r.forecast].name.toLowerCase()}.</p>`;
   if (hintsOn()) { const [tip] = hintsNow(1); if (tip && tip.id !== 'idle') html += `<p class="role">Tip: ${tip.text}</p>`; }   // v101
-  html += `<p>${r.passedOut ? 'You woke up at home with only part of your energy back. ' : ''}`;
+  html += `<p>${r.passedOut ? 'You woke up at home, shaken, with half your energy. ' : r.awake ? 'The night went by without sleep. Only sleep will bring your energy back, and tonight the dark will come for you faster. ' : ''}`;
   html += `${r.payout ? `The shipping bin paid out ${fmtGold(r.payout)}.` : 'Nothing was shipped yesterday.'} ${plural(r.grown, 'crop')} grew overnight.</p>`;
   openModal(html, [['Start the day', () => { closeModal(); emit('report:closed'); }, true]]);   // v128: ui/reckoning.js waits for it
 });

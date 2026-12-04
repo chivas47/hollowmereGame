@@ -39,6 +39,7 @@ src/
     clearing.js       WOODS (materials), DEBRIS, ALDER, CREEP, START_CLUTTER
     layouts.js        LAYOUTS (grid edits and perks per farm type; v320: size { w, h } for a farm larger than 24 x 16), farmSize(id), CRATE contents; v340: BIG, each layout's `big` { apply, perks }, farmPlan(id, big) (size, land and perks)
     clothing.js       CLOTHES (slot, colour, tailoring item, defense), cloth
+    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS
     furniture.js      FURNITURE (v331: set, stock 'week'), SETS, WEEKLY, WALLPAPERS, FLOORS, RENOVATIONS, catalogue prices
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
@@ -133,8 +134,9 @@ src/
     stable.js         stable building, horse riding, following between maps, whistle; v136: either farmer rides, one at a time (rider())
     world.js          tile queries, collision (v138: on a given map; moveBox uses pos.map), farmerMaps()/occupied(map)/mover() (v138: a map per farmer), facing(), placePlayer(), useEnergy(), soilOf(map), placeKey()/parsePlaceKey()
     player.js         movement, map exits, player sprite (respects G.lock)
-    clock.js          advances time, pass out at END
-    days.js           sleep(): day:end -> date++ -> season:changed -> day:start -> day:report
+    clock.js          advances time; roadmap 138a: drainTick (sanity.js) every 10 minutes, the new day around you at 6 am if still up
+    sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick(), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
+    days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())
     effects.js        tool swing feedback (swingAt: the water and seed overlay, starts the player's swing)
     animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn

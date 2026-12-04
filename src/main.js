@@ -10,6 +10,7 @@ import './systems/layouts.js';   // first: rebuilds the farm grid before other s
 import './systems/sites.js';     // second: moves building footprints and writes building tiles
 import './systems/player.js';
 import './systems/clock.js';
+import './systems/sanity.js';   // roadmap 138a
 import './systems/effects.js';
 import './systems/animation.js';   // v74: action poses, combos, pickups, particles, screen shake
 import './systems/farming.js';

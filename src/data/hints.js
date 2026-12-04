@@ -5,7 +5,7 @@
 import { keyName } from '../core/controls.js';
 
 export const HINTS = [
-  { id: 'late', when: (S) => S.time >= 24 * 60, text: 'It is past midnight. Get to a bed before 2 am, or you pass out and wake with only part of your energy.' },
+  { id: 'late', when: (S) => S.time >= 24 * 60, text: 'It is past midnight. Get to a bed before 2 am to wake rested. After 2 am the dark wears at your mind.' },   // roadmap 138a
   { id: 'tired', when: (S, f) => S.energy < S.maxEnergy * 0.15 && !f.underground, get text() { return `You are nearly out of energy. Eat something from the bag (${keyName('bag')}), or go to bed: sleep fills it again.`; } },
   { id: 'hurt', when: (S, f) => f.underground && S.hp < S.maxHp * 0.3, get text() { return `Your health is low. Eat something from the bag (${keyName('bag')}) or take the ladder back up.`; } },
   { id: 'can', when: (S, f) => S.water === 0 && f.dry > 0, text: 'Your watering can is empty. Face the pond, a river or any water with the can (2) and press Use to fill it.' },
