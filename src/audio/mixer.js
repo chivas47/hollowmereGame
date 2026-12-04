@@ -3,6 +3,7 @@
 // and interface; Music) and the Steps switch. Settings are a per-browser convenience in localStorage, not the save.
 // Changes glide over a few hundredths of a second (no clicks while dragging a slider).
 import { VOLUME_GROUPS } from '../data/audio.js';
+import { VOICE_LEVELS, VOICE_DEFAULT } from '../data/babble.js';
 
 const KEY = 'hollowmere-audio';
 const clamp = (v, d = 1) => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : d);
@@ -12,7 +13,8 @@ export function readSettings(raw = {}) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const volume = Object.fromEntries(['master', ...VOLUME_GROUPS].map((g) => [g, clamp(r.volume?.[g])]));
   if (r.volume?.ambience == null && r.ambient != null) volume.ambience = clamp(r.ambient);
-  return { sfx: r.sfx !== false, music: r.music !== false, steps: r.steps !== false, volume };
+  const voices = r.voices in VOICE_LEVELS ? r.voices : VOICE_DEFAULT;   // 134b: the neighbours' babble
+  return { sfx: r.sfx !== false, music: r.music !== false, steps: r.steps !== false, voices, volume };
 }
 
 let stored = {};
@@ -41,5 +43,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } c
 
 // A mute or switch: 'sfx' (Sound), 'music', 'steps'.
 export function setSetting(key, on) { settings[key] = !!on; save(); apply(); }
+// 134b: the Voices setting, 'full', 'soft' or 'off' (data/babble.js VOICE_LEVELS).
+export function setVoices(level) { if (!(level in VOICE_LEVELS)) return; settings.voices = level; save(); }
 // A group's volume, 0 to 1: 'master', 'music', 'ambience', 'sfx', 'ui'.
 export function setVolume(group, v) { if (!(group in settings.volume)) return; settings.volume[group] = clamp(v); save(); apply(); }
