@@ -91,6 +91,7 @@ export function newState() {
       // v65: the island farm's soil; Rook's boat repaired
     forage: [], forageDay: 0,
     wildWeeds: [],      // v33: weeds in the Wilds, cut for fiber (systems/forage.js)
+    boulders: [],       // farm tiles whose layout boulder has become breakable debris, broken or not (systems/clearing.js)
     cutWeeds: {}, cutDay: 0,
     dusk: { key: false, door: false, blade: false, pieces: [], barrowChest: false,   // 97a: the crypt key whole, its door unlocked, the blade taken; 97c: its pieces found, the north tomb's chest
       cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false } },   // 97c: each step of the catacombs solved (systems/catacombs.js)   // v303: the Duskmarch's weeds cut today, by map (systems/duskmarch.js)
@@ -205,6 +206,7 @@ export function merge(saved) {
   s.built = Object.assign(newState().built, saved.built || {});
   if (!Array.isArray(s.forage)) s.forage = [];
   if (!Array.isArray(s.wildWeeds)) s.wildWeeds = [];
+  if (!Array.isArray(s.boulders)) s.boulders = [];
   { const d = saved.dusk || {}, c = d.cata || {};   // 97a; 97c: the pieces and the catacombs' steps, junk dropped
     s.dusk = { key: !!d.key, door: !!d.door, blade: !!d.blade, barrowChest: !!d.barrowChest,
       pieces: [...new Set((Array.isArray(d.pieces) ? d.pieces : []).filter((p) => PIECE_KEYS.includes(p)))],

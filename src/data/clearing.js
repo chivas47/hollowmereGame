@@ -10,7 +10,7 @@ export const WOODS = {
 export const SWING = 2;   // energy per swing of the axe, pickaxe or hoe
 
 // Debris on the farm. tools: what clears it (the sword cuts weeds for free, like a scythe).
-// hp: swings at axe power 1. axe: the axe upgrade tier needed (1 = copper). drops: item -> [min, max].
+// hp: swings at axe or pickaxe power 1. axe, pick: the upgrade tier needed (1 = copper, 2 = steel). drops: item -> [min, max].
 export const DEBRIS = {
   weeds: { name: 'Weeds',       tools: ['sword', 'hoe', 'axe', 'pick'], hp: 1, drops: { fiber: [1, 1] } },
   stone: { name: 'Stone',       tools: ['pick'], hp: 1, drops: { stone: [1, 2] } },
@@ -28,6 +28,8 @@ export const DEBRIS = {
   // v218: a meteorite from an overnight surprise (Stardew's: 6 iridium ore, 6 stone and 2 geodes, gold pickaxe;
   // umbrite is our top ore, and many swings stand in for the pickaxe tier).
   meteorite:  { name: 'Meteorite', tools: ['pick'], hp: 12, drops: { umbrite: [6, 6], stone: [6, 6], geode: [2, 2] } },
+  // Fix (boulders that never broke): the farm layouts' boulders. Stardew's farm boulder: the steel pickaxe, 15 stone.
+  boulder:    { name: 'Boulder', tools: ['pick'], hp: 8, pick: 2, drops: { stone: [15, 15] } },
 };
 
 // Stardew: grass spreads to free neighbours, cutting it gives hay half the time with a silo; animals eat it outside.
