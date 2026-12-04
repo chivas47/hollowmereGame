@@ -1,0 +1,89 @@
+// 134f: body language. Idles fit the hour and the person, they turn to you and wave once a day, and the benches they
+// take breaks on are real benches with open ground to sit down from.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MAPS, SOLID } from '../src/data/maps.js';
+import { NPCS } from '../src/data/npcs.js';
+import { IDLE, IDLE_PEOPLE } from '../src/data/bodyLanguage.js';
+import { idlesFor, pickIdle, tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
+import { idlePose, waveAct } from '../src/render/bodyLanguage.js';
+import { PERSON } from '../src/data/personSheet.js';
+
+const kinds = (id, h) => idlesFor(id, h).map(([k]) => k);
+
+test('stretches in the morning, yawns at night, looks round any time', () => {
+  assert.ok(kinds('bram', 7).includes('stretch') && !kinds('bram', 7).includes('yawn'));
+  assert.ok(kinds('bram', 23).includes('yawn') && !kinds('bram', 23).includes('stretch'));
+  assert.ok(kinds('bram', 25).includes('yawn'), 'past midnight too');
+  assert.deepEqual(kinds('bram', 14).sort(), ['look']);
+});
+
+test('only some carry a watch, and the clockmaker checks his most', () => {
+  assert.ok(!kinds('bram', 14).includes('watch'));
+  assert.ok(kinds('wilmot', 14).includes('watch'));
+  const n = 4000, count = (id) => { let w = 0; for (let i = 0; i < n; i++) if (pickIdle(id, 14, i / n) === 'watch') w++; return w; };
+  assert.ok(count('wilmot') > count('juno'));
+  for (const id of Object.keys(IDLE_PEOPLE)) assert.ok(NPCS.some((d) => d.id === id), id);
+});
+
+test('an idle plays for its length while they stand still, and stops when they move', () => {
+  for (let i = 0; i < 400 && !idleOf('hob'); i++) tickIdle('hob', true, 0.1, 14);
+  const on = idleOf('hob');
+  assert.ok(on && IDLE.kinds[on.kind], 'one starts within the gap');
+  tickIdle('hob', false, 0.1, 14);
+  assert.equal(idleOf('hob'), null);
+});
+
+test('a look glances one way then the other; a stretch and a watch are sheet poses, the feet never slide', () => {
+  assert.deepEqual([idlePose('look', 0.2, 'down').dir, idlePose('look', 0.8, 'down').dir], ['left', 'right']);
+  assert.equal(idlePose('stretch', 0.5, 'right').dir, 'down', 'they turn to you to stretch');
+  assert.equal(idlePose('stretch', 0.5, 'down').act, 'stretch');
+  assert.equal(idlePose('stretch', 0.02, 'down').act, null, 'a beat before the arms go up');
+  assert.equal(idlePose('watch', 0.5, 'left').act, 'watch');
+  for (const k of Object.keys(IDLE.kinds)) for (const t of [0.1, 0.5, 0.9]) assert.equal(idlePose(k, t, 'down').dx, 0, k);
+  for (const k of ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella']) for (const d of ['down', 'up', 'left', 'right']) assert.ok(Number.isInteger(PERSON.poses[k][d]), `${k} ${d}`);
+});
+
+test('a raised arm is no longer than a hanging one (the sheet\'s poses move the arm, they do not add one)', () => {
+  const [hx, hy] = PERSON.hands.adult.down[0][1];   // the hand hanging, two rows below the shoulder
+  const [ux, uy] = PERSON.poseHands.umbrella.down;
+  assert.ok(Math.abs(ux - hx) + Math.abs(uy - hy) <= 4, 'the umbrella hand is a bent arm away');
+  assert.equal(waveAct(0.05), 'wave'); assert.equal(waveAct(0.15), 'wave2');
+});
+
+test('they turn to face you when you are close', () => {
+  assert.equal(faceToward({ tx: 5, ty: 5 }, { tx: 6, ty: 5 }), 'right');
+  assert.equal(faceToward({ tx: 5, ty: 5 }, { tx: 5, ty: 3 }), 'up');
+  assert.ok(nearToTurn({ tx: 5, ty: 5 }, { tx: 7, ty: 6 }));
+  assert.ok(!nearToTurn({ tx: 5, ty: 5 }, { tx: 8, ty: 5 }));
+});
+
+test('a wave once a day, only from someone you have met and not yet talked to', () => {
+  const near = nearToWave({ tx: 0, ty: 0 }, { tx: 3, ty: 2 });
+  assert.ok(near);
+  assert.ok(!shouldWave('w1', 10, false, near, false), 'a stranger does not wave');
+  assert.ok(!shouldWave('w2', 10, true, near, true), 'already talked today');
+  assert.ok(!shouldWave('w3', 10, true, false, false), 'too far');
+  assert.ok(shouldWave('w4', 10, true, near, false));
+  assert.ok(!shouldWave('w4', 10, true, near, false), 'once');
+  assert.ok(shouldWave('w4', 11, true, near, false), 'again tomorrow');
+});
+
+test('benches are the map\'s bench tiles, each with open ground to sit down from', () => {
+  assert.equal(benchesOn('village').length, 4);
+  assert.equal(benchesOn('town').length, 2);
+  for (const id of ['village', 'town']) for (const b of benchesOn(id)) {
+    assert.ok(!SOLID.has(MAPS[id].grid[b.at[1]][b.at[0]]), `${id} ${b.tx},${b.ty}`);
+    assert.equal(Math.abs(b.at[0] - b.tx) + Math.abs(b.at[1] - b.ty), 1);
+  }
+  const b = benchesOn('village')[0], taken = new Set([`${b.tx},${b.ty}`]);
+  assert.notEqual(benchNear('village', b.at, taken), b, 'a held bench is not offered');
+  assert.equal(benchNear('village', [0, 40], new Set()), null, 'out of reach');
+});
+
+test('breaks are seeded: the same stop gives the same answer after a reload, and some stops are breaks', () => {
+  assert.equal(breakHere('wren', 3, '600:2'), breakHere('wren', 3, '600:2'));
+  assert.equal(sitFor('wren', 3, '600:2'), sitFor('wren', 3, '600:2'));
+  let yes = 0; for (let i = 0; i < 200; i++) if (breakHere('wren', 3, `600:${i}`)) yes++;
+  assert.ok(yes > 30 && yes < 120, `${yes} of 200`);
+});

@@ -30,7 +30,7 @@ test('a week of neighbours: on open ground, never on top of each other, and alwa
 
 function week() {
   freshFarm(); emit('game:loaded');
-  const solid = [], stacked = new Map(), missed = [];
+  const solid = [], stacked = new Map(), missed = [], sat = new Set();
   for (const [day, weather] of DAYS) {
     Object.assign(G.S, { day, weather, time: 6 * 60 }); NPCRT.forEach((n) => { n.snap = true; });
     const blocks = new Map(), got = new Set();
@@ -45,8 +45,9 @@ function week() {
           if (n.map === b.map && (!b.stay || (t.tx === end[0] && t.ty === end[1]))) got.add(k);
         }
         if (!n.visible) continue;
-        const ch = MAPS[n.map]?.grid[t.ty]?.[t.tx];
-        if (SOLID.has(ch)) solid.push(`day ${day}: ${n.id} on '${ch}' at ${n.map} ${t.tx},${t.ty}`);
+        const ch = MAPS[n.map]?.grid[t.ty]?.[t.tx], onBench = n.sitting && n.bench?.tx === t.tx && n.bench?.ty === t.ty;   // 134f: sat on a bench
+        if (onBench) sat.add(n.id);
+        if (SOLID.has(ch) && !onBench) solid.push(`day ${day}: ${n.id} on '${ch}' at ${n.map} ${t.tx},${t.ty}`);
         if (n.moving) continue;
         const k = `${n.map} ${t.tx},${t.ty}`;
         if (!here.has(k)) { here.set(k, n.id); continue; }
@@ -59,4 +60,5 @@ function week() {
   assert.deepEqual(solid.slice(0, 5), [], 'on something solid');
   assert.deepEqual([...stacked].filter(([, m]) => m > MOMENT).map(([k, m]) => `${k} for ${m} min`), [], 'standing on top of each other');
   assert.deepEqual(missed, [], 'never got there');
+  assert.ok(sat.size >= 2, `somebody takes a break on a bench (${[...sat]})`);   // 134f
 }

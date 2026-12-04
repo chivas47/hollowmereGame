@@ -61,7 +61,7 @@ test('sitting puts you on the seat without moving your saved spot; a step stands
 test('seated poses use dedicated frames for every facing', async () => {
   const { PERSON } = await import('../src/data/personSheet.js');
   assert.deepEqual(PERSON.seated, { down: 16, up: 17, left: 18, right: 19 });
-  assert.equal(PERSON.columns, 20);
+  assert.equal(PERSON.columns, 20 + Object.keys(PERSON.poses).length * 4);   // 134f: then the idle poses
   assert.equal(SEATS.fold, undefined);
 });
 

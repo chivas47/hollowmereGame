@@ -442,6 +442,95 @@ HAT = {
   },
 }
 
+# ---------------- 134f: idle poses (frames after the seated ones) ----------------
+# A pose is the standing frame with an arm moved, in every band, so the sleeve keeps its own colour (a coat's, a
+# cardigan's, short sleeves' skin, a mitten). Ops, in frame pixels before mirroring (left is right mirrored):
+#   ('erase', [q...])           take these pixels out
+#   ('fill', q, src)            q takes the pixel at src (a gap in the torso where the arm was)
+#   ('move', src, [(x, y, tone)...])  the pixel at src copied to each place (tone None: its own), outlined
+#   ('line', q, src)            an outline pixel at q in src's layer
+#   ('gold', q)                 a watch (ink)
+# The arms hang two pixels below the shoulder; a raised arm is no longer than a hanging one.
+POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella']
+def _arm_off(a, o):   # an adult's arm, facing you or away, at column a (o: outward), taken off
+    return [('erase', [(a, 14), (a, 15), (a + o, 14), (a + o, 15)]), ('line', (a, 14), (a - o, 14)), ('line', (a, 15), (a - o, 15))]
+def _stretch(a, o):   # both arms up beside the head, hands at the temples
+    return _arm_off(a, o) + [('move', (a, 14), [(a + o, 12, None), (a + o, 11, None)]), ('move', (a, 15), [(a + o, 10, None)])]
+def _bent(a):         # seen from behind, the forearm forward out of sight: the hand gone, the sleeve shorter
+    return [('erase', [(a, 15), (a + 1, 15)]), ('line', (a, 15), (a, 14))]
+def _one_up(a, o, hand, sleeves):   # one arm raised beside the head
+    return _arm_off(a, o) + [('move', (a, 14), [(x, y, None) for x, y in sleeves]), ('move', (a, 15), [(hand[0], hand[1], None)])]
+_SIDE_OFF = [('fill', (9, 15), (8, 15)), ('fill', (8, 14), (7, 14))]   # the near arm off a side view, the torso filled in
+def _kid_one(a, o, hand, sleeve):
+    return [('fill', (a, 16), (a - o, 16)), ('move', (a, 15), [(sleeve[0], sleeve[1], None)]), ('move', (a, 16), [(hand[0], hand[1], None)])]
+def _kid_stretch(a, o):
+    return [('fill', (a, 16), (a - o, 16)), ('move', (a, 15), [(a + o, 14, None)]), ('move', (a, 16), [(a + o, 13, None)])]
+POSE_OPS = {
+  'adult': {
+    'stretch': {'down': _stretch(3, -1) + _stretch(12, 1), 'up': _stretch(3, -1) + _stretch(12, 1), 'right': []},
+    'watch': {
+      'down': _arm_off(12, 1) + [('move', (12, 14), [(11, 14, 160)]), ('move', (12, 15), [(10, 14, None)]), ('gold', (9, 14))],
+      'up': _bent(12),
+      'right': _SIDE_OFF + [('move', (8, 14), [(9, 14, 160), (10, 14, None)]), ('move', (9, 15), [(11, 14, None)]), ('gold', (11, 13))],
+    },
+    # a hand up at the hat's brim against the wind; from the side, the near arm up the back of the head
+    'hathold': {'down': _one_up(12, 1, (13, 9), [(13, 12), (13, 11), (13, 10)]), 'up': _one_up(3, -1, (2, 9), [(2, 12), (2, 11), (2, 10)]),
+                'right': _SIDE_OFF + [('move', (8, 14), [(4, 12, None), (3, 11, None), (3, 10, None)]), ('move', (9, 15), [(3, 9, None)])]},
+    # a wave, the hand back and forth between two frames (only facing you or away: they turn to wave)
+    'wave': {'down': _one_up(12, 1, (13, 10), [(13, 12), (13, 11)]), 'up': _one_up(3, -1, (2, 10), [(2, 12), (2, 11)]), 'right': []},
+    'wave2': {'down': _one_up(12, 1, (14, 10), [(13, 12), (13, 11)]), 'up': _one_up(3, -1, (1, 10), [(2, 12), (2, 11)]), 'right': []},
+    # an umbrella's handle at shoulder height, the elbow bent (render/weatherwear.js puts the shaft in PERSON.poseHands)
+    'umbrella': {'down': _one_up(12, 1, (13, 12), [(13, 13)]), 'up': _one_up(3, -1, (2, 12), [(2, 13)]),
+                 'right': _SIDE_OFF + [('move', (8, 14), [(4, 13, None)]), ('move', (9, 15), [(3, 12, None)])]},   # held behind, clear of the face
+  },
+  'child': {
+    'stretch': {'down': _kid_stretch(4, -1) + _kid_stretch(11, 1), 'up': _kid_stretch(4, -1) + _kid_stretch(11, 1), 'right': []},
+    'watch': {'down': [], 'up': [], 'right': []},   # no child carries a watch
+    'hathold': {'down': _kid_one(11, 1, (12, 13), (12, 14)), 'up': _kid_one(4, -1, (3, 13), (3, 14)),
+                'right': [('fill', (8, 16), (7, 16)), ('move', (9, 15), [(4, 14, None)]), ('move', (8, 16), [(4, 13, None)])]},
+    'wave': {'down': _kid_one(11, 1, (12, 13), (12, 14)), 'up': _kid_one(4, -1, (3, 13), (3, 14)), 'right': []},
+    'wave2': {'down': _kid_one(11, 1, (13, 13), (12, 14)), 'up': _kid_one(4, -1, (2, 13), (3, 14)), 'right': []},
+    'umbrella': {'down': [], 'up': [], 'right': []},   # a child wears a hood
+  },
+}
+GOLD_INK = (224, 184, 74, 255)
+
+def pose_frame(part, view, pose, base_solid):
+    """One part's frame in a pose: the standing frame with POSE_OPS applied (adult ops on every adult band)."""
+    v = 'right' if view == 'left' else view
+    f = frame(part, v, 0, {} if part in ('body', 'body:child') else base_solid.get(v, set()))
+    ops = POSE_OPS['child' if part == 'body:child' else 'adult'][pose][v]
+    if part.startswith(('hair', 'beard', 'extra', 'hat')): ops = []
+    snap = {L: dict(px) for L, px in f.items()}
+    at = lambda q: next(((L, px[q]) for L, px in snap.items() if q in px and L != 'ink'), None)
+    added = []
+    for op in ops:
+        if op[0] == 'erase':
+            for q in op[1]:
+                for px in f.values(): px.pop(q, None)
+        elif op[0] == 'fill':
+            got = at(op[2])
+            for px in f.values(): px.pop(op[1], None)
+            if got: f.setdefault(got[0], {})[op[1]] = got[1]
+        elif op[0] == 'line':
+            got = at(op[2])
+            if got and not any(op[1] in px for L, px in f.items() if L != 'ink'): f.setdefault(got[0], {})[op[1]] = (105, 105, 105, 255)
+        elif op[0] == 'move':
+            got = at(op[1])
+            if not got: continue
+            for (x, y, tone) in op[2]:
+                for px in f.values(): px.pop((x, y), None)
+                t = got[1] if tone is None else (tone, tone, tone, 255)
+                f.setdefault(got[0], {})[(x, y)] = t; added.append(((x, y), got[0]))
+        elif op[0] == 'gold' and part in ('body', 'body:child'):
+            f.setdefault('ink', {})[op[1]] = GOLD_INK
+    solid = {q for L, px in f.items() if L != 'ink' for q in px} | base_solid.get(v, set())
+    for (x, y), L in added:   # outline what moved
+        for q in ((x + 1, y), (x - 1, y), (x, y - 1), (x, y + 1)):
+            if q not in solid and 0 <= q[0] < W and 0 <= q[1] < H: f.setdefault(L, {})[q] = (105, 105, 105, 255); solid.add(q)
+    if view == 'left': f = {L: mirror(px) for L, px in f.items()}
+    return f
+
 # ---------------- building frames ----------------
 VIEWS = ['down', 'up', 'left', 'right']
 
@@ -568,8 +657,16 @@ def build(path, js, preview=None):
         for part in parts():
             f = base if part == 'body' else frame(part, view, 0, {} if part == 'body:child' else solid, seated=True)
             for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[(len(VIEWS) * STEPS + v)] = px
+    first = len(VIEWS) * (STEPS + 1)   # 134f: then each pose, one frame per direction
+    for k, pose in enumerate(POSES):
+        posed = {v: pose_frame('body', v, pose, {}) for v in ('down', 'up', 'right')}
+        solid = {v: {q for L, px in f.items() if L != 'ink' for q in px} for v, f in posed.items()}
+        for v, view in enumerate(VIEWS):
+            for part in parts():
+                f = pose_frame(part, view, pose, solid)
+                for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[first + k * len(VIEWS) + v] = px
     bands = sorted(frames, key=lambda b: (parts().index(b.split('|')[0]), LAYER_ORDER.index(b.split('|')[1])))
-    columns = len(VIEWS) * (STEPS + 1)
+    columns = first + len(POSES) * len(VIEWS)
     img = Image.new('RGBA', (W * columns, H * len(bands)), (0, 0, 0, 0))
     for n, band in enumerate(bands):
         for f, px in frames[band].items():
@@ -579,11 +676,15 @@ def build(path, js, preview=None):
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('hat', HAT))}
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
-        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, then one seated frame per direction.\n')
+        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
         f.write('// "<part>|<layer>" in `layers` order; styles: what each part can be (labels in data/people.js).\n')
         f.write('export const PERSON = ' + json.dumps({
             'sheet': 'person', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-8, -H], 'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3},
             'seated': {'down': len(VIEWS) * STEPS, 'up': len(VIEWS) * STEPS + 1, 'left': len(VIEWS) * STEPS + 2, 'right': len(VIEWS) * STEPS + 3},
+            # 134f: poses[pose][dir], idle poses with an arm moved (systems/bodyLanguage.js)
+            'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
+            # where the umbrella pose's hand is, from the feet (render/weatherwear.js)
+            'poseHands': {'umbrella': {'down': [5, -8], 'up': [-6, -8], 'right': [-5, -8], 'left': [4, -8]}},
             'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'styles': styles,
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}},
