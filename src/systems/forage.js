@@ -5,7 +5,10 @@ import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { FORAGE, FORAGE_PER_DAY, WILD_WEEDS } from '../data/forage.js';
 import { MIST } from '../data/weather.js';
-import { MAPS } from '../data/maps.js';
+import { MAPS, SOLID } from '../data/maps.js';
+import { PROP_TILES } from '../data/scenery.js';
+import { NPCS } from '../data/npcs.js';
+import { scheduleFor } from '../data/schedules.js';
 import { drawForage, drawDebris } from '../render/sprites.js';
 import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
@@ -29,10 +32,60 @@ export function spawnForage() {
   const weeds = [];
   for (let guard = 0; weeds.length < WILD_WEEDS.perDay && guard < 600; guard++) {
     const x = 1 + (Math.random() * (grid[0].length - 2) | 0), y = 1 + (Math.random() * (grid.length - 2) | 0);
-    if (grid[y][x] !== 'g' || out.some((f) => f.x === x && f.y === y) || weeds.some((w) => w.x === x && w.y === y)) continue;
+    if (out.some((f) => f.x === x && f.y === y) || !weedMayGrow(x, y, weeds)) continue;
     weeds.push({ x, y });
   }
   G.S.wildWeeds = weeds;
+  markWeeds();
+}
+
+// ---- Wild weeds are solid ----
+// Fix (weeds walked through): the Wilds' weeds were only drawn, so you walked through them, unlike the farm's
+// (systems/clearing.js). Each standing weed now writes a solid 'Y' into the Wilds grid, as the grove's stumps do,
+// and gives the tile back when cut or when the next day's weeds grow.
+const marked = new Set();
+function unmarkWeeds() {
+  const g = MAPS[AREA].grid;
+  marked.forEach((k) => { const [x, y] = k.split(',').map(Number); if (g[y]?.[x] === 'Y') g[y][x] = 'g'; });
+  marked.clear();
+}
+function markWeeds() {
+  unmarkWeeds();
+  const g = MAPS[AREA].grid;
+  for (const w of G.S.wildWeeds || []) if (g[w.y]?.[w.x] === 'g') { g[w.y][w.x] = 'Y'; marked.add(`${w.x},${w.y}`); }
+  emit('world:changed', AREA);
+}
+
+// A solid weed may not grow where it would get in anyone's way: not on a neighbour's spot, not beside anything but
+// open grass and scenery (so never beside a path, an exit, a door, a building or something you placed, like the two
+// tiles either side of the Hollow's mouth path), and never where it would cut any open ground off from the exits.
+const BESIDE_OK = new Set(['g', 'T', 'R', 'O', ...Object.values(PROP_TILES)]);
+let spots = null;   // neighbours' spots in the Wilds over a year of schedules, worked out once
+function npcSpots() {
+  if (spots) return spots;
+  spots = new Set();
+  for (const def of NPCS) for (let day = 1; day <= 112; day++) for (const b of scheduleFor(def, day)) if (b.map === AREA) for (const [x, y] of b.path) spots.add(`${x},${y}`);
+  return spots;
+}
+// Open tiles reachable from the Wilds' exits with these weeds standing (the grid with no weeds marked).
+function reachable(g, weeds) {
+  const stop = new Set(weeds.map((w) => `${w.x},${w.y}`)), seen = new Set(), q = [];
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'E') { seen.add(`${x},${y}`); q.push([x, y]); } }));
+  for (let i = 0; i < q.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = q[i][0] + a, y = q[i][1] + b, k = `${x},${y}`, t = g[y]?.[x];
+    if (t === undefined || seen.has(k) || stop.has(k) || (SOLID.has(t) && !marked.has(k))) continue;
+    seen.add(k); q.push([x, y]);
+  }
+  return seen.size;
+}
+export function weedMayGrow(x, y, weeds = []) {
+  const g = MAPS[AREA].grid, k = `${x},${y}`;
+  if ((g[y]?.[x] !== 'g' && !marked.has(k)) || weeds.some((w) => w.x === x && w.y === y) || npcSpots().has(k)) return false;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const t = g[y + b]?.[x + a];
+    if (!BESIDE_OK.has(t) && !marked.has(`${x + a},${y + b}`)) return false;
+  }
+  return reachable(g, [...weeds, { x, y }]) === reachable(g, weeds) - 1;
 }
 
 // Cutting a weed in the Wilds: any tool, no energy (like the sword on farm weeds).
@@ -40,6 +93,7 @@ export function cutWildWeed(x, y) {
   const i = (G.S.wildWeeds || []).findIndex((w) => w.x === x && w.y === y);
   if (i < 0) return false;
   G.S.wildWeeds.splice(i, 1);
+  markWeeds();   // the tile opens again
   addItem('fiber', WILD_WEEDS.fiber);
   emit('gather', { skill: 'foraging', xp: 1 });
   changed();
@@ -47,7 +101,15 @@ export function cutWildWeed(x, y) {
 }
 
 on('day:start', spawnForage);
-on('game:loaded', () => { if (G.S.forageDay !== G.S.day) spawnForage(); });
+on('game:loaded', () => {
+  if (G.S.forageDay !== G.S.day) return spawnForage();
+  // Weeds saved before they were solid may stand where a weed may no longer grow (beside a path, sealing a gap): they go.
+  unmarkWeeds();
+  const kept = [];
+  for (const w of G.S.wildWeeds || []) if (weedMayGrow(w.x, w.y, kept)) kept.push(w);
+  G.S.wildWeeds = kept;
+  markWeeds();
+});
 
 addInteraction(45, ({ tx, ty, tile, mapId, item }) => {
   if (mapId !== AREA) return false;
