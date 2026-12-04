@@ -252,7 +252,7 @@ src/
     atmosphere.js     waterfalls, rain splashes, storm bolts and thunder, birds, butterflies, fireflies (v72, drawn only); v276: birds peck, look, hop and take off (birdFrame)
     pen.js            v276: the village pen's sheep and cows graze, walk, chew and call inside the rails (scenery)
     indoors.js        indoor dark and light pools, the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
-    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
+    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), grass rustling as you walk into it (stepInto, rustleOf), axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
     quality.js        item quality: counts(), addItem(), valueOf(), takeBest(), quality rolls
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)

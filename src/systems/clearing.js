@@ -6,7 +6,8 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addEntities } from '../core/registry.js';
+import { addInteraction, addLayer, addEntities, addUpdater } from '../core/registry.js';
+import { motion } from '../core/motion.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -24,7 +25,7 @@ import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { lean } from './wind.js';
 import { drawSwaying } from '../render/sway.js';
-import { WIND } from '../data/atmosphere.js';
+import { WIND, RUSTLE } from '../data/atmosphere.js';
 import { SEASON_WASH } from '../data/sprites.js';
 import { pickUp, tileFor } from './placeables.js';
 import { giantAt } from './giants.js';
@@ -291,10 +292,42 @@ const builtHere = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, kind: P
 
 const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the season's colour shift, if any
 
+// ---- Walking through grass ----
+// Grass stays walkable (animals graze it in their yards); stepping into a tuft rustles it: its blades lean away from
+// your step and spring back (data/atmosphere.js RUSTLE), with a soft brush. You and the second farmer, on the farm.
+const rustling = new Map();   // "x,y" -> { at, dir }: when it was stepped into (on clock) and which way it is pushed
+const lastTile = {};
+let clock = 0;
+export function stepInto(who, x, y, dir) {
+  const k = `${Math.floor(x / T)},${Math.floor(y / T)}`;
+  if (lastTile[who] === k) return false;
+  lastTile[who] = k;
+  if (G.S.debris?.[k]?.kind !== 'grass') return false;
+  rustling.set(k, { at: clock, dir: dir === 'left' ? -1 : dir === 'right' ? 1 : (x % T < T / 2 ? 1 : -1) });   // up or down: away from the side you brush past
+  emit('sfx', 'brush');
+  return true;
+}
+// The push on a tuft now: 0 when still, 1 at full push away from the step, a little negative as it springs back.
+export function rustleOf(k) {
+  const r = rustling.get(k), p = r ? (clock - r.at) / RUSTLE.time : 1;
+  if (!r || p >= 1) { rustling.delete(k); return null; }
+  return { lean: (1 - p) ** 1.5 * Math.cos(2 * Math.PI * RUSTLE.wobbles * p), dir: r.dir };
+}
+on('map:changed', () => { rustling.clear(); for (const k of Object.keys(lastTile)) delete lastTile[k]; });
+addUpdater((dt) => {
+  clock += dt * (motion.speed || 0);   // v125: cosmetic motion at the motion speed
+  for (const [who, f] of [['you', G.S], ['p2', G.P2]]) {
+    if (!f || (f.map || G.S.map) !== 'farm') { delete lastTile[who]; continue; }
+    stepInto(who, f.x, f.y, f.dir);
+  }
+});
+
 addLayer(9, (c) => {
   if (G.S.map === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
-    const [x, y] = k.split(',').map(Number), wash = washOf(d.kind);
-    if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, (g) => drawDebris(g, x * T, y * T, d.kind, wash));   // v103
+    const [x, y] = k.split(',').map(Number), wash = washOf(d.kind), r = d.kind === 'grass' && motion.speed && rustleOf(k);
+    const draw = (g) => drawDebris(g, x * T, y * T, d.kind, wash);
+    if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw);
+    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw);   // v103
     else drawDebris(c, x * T, y * T, d.kind, wash);
   }
   for (const e of builtHere()) if (e.kind === 'floor') drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);

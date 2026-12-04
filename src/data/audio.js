@@ -34,6 +34,16 @@ export const SFX_FILES = {
     brief: 'Cutting thick weeds with a weapon. A quick leafy swish and snap, 0.15 to 0.3 s. Heard in bursts while clearing, so keep it light; Record 3 variants.',
     gain: 0.213,
   },
+  brush: {
+    files: [
+      'sfx/farming/grass_walk_brush_01.wav',
+      'sfx/farming/grass_walk_brush_02.wav',
+      'sfx/farming/grass_walk_brush_03.wav',
+    ],
+    about: 'walking through grass on the farm',
+    brief: 'Brushing through a tuft of long grass on foot. A soft, airy swish of blades, 0.15 to 0.25 s, much quieter than cutting weeds: it plays at every tuft you walk into. Record 3 variants.',
+    gain: 0.0843,
+  },
   hoe: {
     files: [
       'sfx/tools/hoe_till_soil_01.wav',
