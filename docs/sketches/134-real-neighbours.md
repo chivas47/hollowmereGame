@@ -40,6 +40,7 @@ As built (134b): the voices are synthesized live from `data/babble.js` (`audio/b
 ### 134c A wardrobe through the year
 Each neighbour gets clothes for each season, written from who they are: short sleeves and a sun hat in summer, a knit cardigan in autumn, a winter coat, scarf and woolly hat in winter. Rest days look different from work days (Corvin without his apron on Sunday), and the festivals have their best clothes. The sprite sheet (`tools/sprites/person.py`) gets the new parts: short sleeves, a heavy coat, a knit hat, a sun hat, mittens. Data in `data/wardrobe.js`: for each neighbour and season, a look that overrides the base one. A neighbour with no entry keeps their base look, so this can land a few neighbours at a time.
 Counterpart: Stardew 1.6's seasonal outfits.
+As built (134c): most parts already existed (coat, cardigan, scarf, knit and straw hats); the new ones are short sleeves and mittens (`arms:<k>`, worked out from each frame's hands). Every neighbour is dressed for all four seasons, so nothing landed piecemeal. v50's seasonal colours moved into `data/wardrobe.js`.
 
 ### 134d Dressed for the weather
 In rain: a raincoat or hood, or an **umbrella** held overhead (a prop drawn above the head, with raindrops bouncing off it), chosen by who they are (Odile never bothers, Hester always has one). In snow: scarves and visible breath. In wind: a hand on the hat and hair blowing (the flutter already exists). Builds on 134c's sheet work, and on 134a's grips for the umbrella.
