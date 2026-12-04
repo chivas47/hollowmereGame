@@ -13,6 +13,9 @@ Nuno's answers to the first questions:
 - **Who:** everyone, gentle by default; a setting turns the shadows up or off.
 - **Teaching:** Bram hints at it in the opening; a full cutscene the first night you stay up past midnight.
 
+Second answers: keep "Sanity" (or a word close to it); 15 an hour; **a farmer can stay up through one night but
+never two in a row**; the collapse cost is right; the Lamplighter explains it.
+
 This is a plan. Nothing is built until Nuno agrees to it. Sanity has no Stardew counterpart, so **every number below
 is a proposal for Nuno**, not taken from the Stardew scale (CLAUDE.md: stop and ask).
 
@@ -44,8 +47,9 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 
 | Source | Drain | Note |
 |---|---|---|
-| Awake after midnight | 20 an hour, outdoors in the dark | From 100, about five hours: you would hit zero around 5 am |
-| Awake after midnight, in light | 10 an hour | At home, indoors with a lamp, under the town's street lamps (the lamps project now slows the drain instead of moving the faint) |
+| Awake after 2 am | 15 an hour, outdoors in the dark | From 100, 60 by 6 am: one sleepless night leaves you at about 40 |
+| Awake after 2 am, in light | 10 an hour | At home, indoors with a lamp, under the town's street lamps (the lamps project now slows the drain instead of moving the faint) |
+| A second night without sleep | double: 30 in the dark, 20 in light | Sleepless (below) |
 | The mines | 2 an hour from floor 40 down, 4 from floor 80 | Light (the lantern ring, a lit floor) halves it. A day's delve costs about 10 to 20 |
 | Mournfield and the Duskmarch at night | 4 an hour | Their lore is the night |
 | A shadow's hit, a `psychic` hit | its damage, as sanity | Status system, `psychological` category |
@@ -56,6 +60,7 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 |---|---|---|
 | Sleep in bed before 2 am | all of it | The usual night: you wake at 100 |
 | Sleep in bed after 2 am | to 70 | A late night leaves a mark the next day, nothing more |
+| Sleepless | food, friends and the pet stop at 50 | Only sleep clears it |
 | A cooked meal | 5 to 15, by the dish | Not raw food |
 | Talking to a neighbour at 4 hearts or more | 5, once a day each | |
 | Patting the pet | 5, once a day | |
@@ -64,12 +69,19 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 
 ## The night, past 2 am
 
-2 am no longer ends the day. The clock runs on to 6 am, the sky stays dark and the shops stay shut. You go to bed
-when you choose. Two things end the night for you:
+2 am no longer ends the day. The sky stays dark, the shops stay shut, and sanity starts to drain. You go to bed when
+you choose.
 
-- **Sanity reaches zero:** you collapse (below).
-- **6 am:** a backstop. If you are still up, the day turns over as if you had collapsed, so a day can never run on
-  past dawn.
+**One night without sleep, never two.**
+
+- **Dawn while awake.** If you are still up at 6 am, the new day starts around you: crops grow, the bin pays and the
+  morning report shows, as after sleep, but you stay where you are. Energy comes back to half (a second wind), not full.
+- **Sleepless.** Until you next sleep you carry a Sleepless status (status system): food, friends and the pet cannot
+  raise sanity above 50, and the night's drain is doubled.
+- **So a second night always ends in a collapse.** At most 50 at 2 am, draining 30 an hour (20 in light): zero by
+  3:40 am in the dark, 4:30 am under a lamp, always before dawn. Nothing can push it past 6 am, so a day never runs
+  on twice.
+- Sleeping in bed, at any hour, clears Sleepless.
 
 Economy (balance report): the extra hours are worth little, since nothing is open and crops grow only overnight.
 What a farmer gains is time for fishing, foraging and the mines, paid for with sanity. The balance bot keeps going
@@ -114,7 +126,7 @@ none appear, and the meter and collapse still work.
 
 ## Collapse
 
-At zero, or still up at 6 am: the screen goes dark and you wake at home the next morning. Gentle cost (proposed):
+At zero: the screen goes dark and you wake at home the next morning. Gentle cost (proposed):
 
 - energy 50% (today's pass-out gives 60%)
 - sanity starts the day at 60
@@ -127,7 +139,7 @@ In the mines a collapse works like a faint there: carried out, the same as today
 1. **The opening.** Bram's last line changes from "Get some sleep before two, or you'll drop where you stand" to
    something like "Get to bed at a decent hour. The nights out here are long, and they don't sit well with people
    who stay up in them." A hint and nothing more; no meter yet.
-2. **The first night past midnight.** A cutscene: the lamps gutter, the farm goes quiet, a Watcher at the edge of
+2. **The first night past 2 am** (when the drain starts). A cutscene: the lamps gutter, the farm goes quiet, a Watcher at the edge of
    the light. The Lamplighter walks out of the dark with his lantern: the shadows are drawn to tired minds; light,
    company, a hot meal and sleep keep them off. As he leaves, the moon appears on the HUD. If you never stay up
    that late, you never need the lesson.
@@ -145,7 +157,7 @@ In the mines a collapse works like a faint there: carried out, the same as today
 
 | Item | What |
 |---|---|
-| 138a | The meter: drains, restores, the night past 2 am, collapse, the HUD moon, Bram's opening line, the night cutscene with the Lamplighter. The bot learns the night. |
+| 138a | The meter: drains, restores, the night past 2 am, dawn while awake, Sleepless, collapse, the HUD moon, Bram's opening line, the night cutscene with the Lamplighter. The bot learns the night. |
 | 138b | Uneasy and Shaken: the vignette, whispers, hallucinations. |
 | 138c | Shadows: the three kinds, art, the Shadows setting. |
 | 138d | Sanity in the mines and the Duskmarch; meals, friends and the pet restore it. |
@@ -156,9 +168,9 @@ added.
 
 ## Questions for Nuno
 
-1. **The name on screen.** "Sanity" is plain but blunt for a cozy game, and it is the word the genre's best-known
-   survival game uses. Options: Nerve, Calm, Wits. Pick one, or keep Sanity.
-2. **The drain numbers** above, especially 20 an hour after midnight (zero at about 5 am from full).
-3. **The mines:** drain from floor 40 down, or not at all?
-4. **The collapse cost:** energy 50%, sanity 60, no gold. Too soft, or right?
-5. **The Lamplighter as the one who explains it,** or Bram, or someone new?
+Answered: the name (Sanity), 15 an hour, one sleepless night but not two, the collapse cost, the Lamplighter.
+
+Still open:
+
+1. **The mines:** drain from floor 40 down, or not at all?
+2. **Dawn while awake:** energy back to half, or nothing back (only sleep restores energy)?
