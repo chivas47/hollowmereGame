@@ -575,6 +575,25 @@ Nuno (December 2026): ten equipment slots, stats and rolled affixes, a Diablo IV
 | 132 | Crawlers walk on visible legs | polish | done (chivas47/hollowmereGame#436) | Nuno: "the body needs to lift up at least 1px, to see the legs". `walk()` in tools/sprites/monsters.py takes `lift`, repeating each frame's hip row so the body rides higher: 1px for mite, beetle, scuttler, boar, ram, bull; 2px for the shell; the crab gets a hip row. Boar, ram and bull passing frames split their bunched legs. |
 | 133 | Upgraded tools look their metal | polish | in progress (chivas47/hollowmereGame#437) | Nuno: "Upgraded tools dont change form, or icon. A copper axe should look copper". tools.png gets a row per upgrade tier (tools/sprites/tools.py TIERS recolours metal or wood); `toolTier` in data/sprites.js picks the row for the hotbar, the Bag and the hand (playAnim's key). Art only: no prices or saves change. |
 
+## Neighbours as real people (December 2026)
+
+Nuno: "the villagers are still too robotic, they are not near real people yet." What they do, how they meet the weather, a bigger dialogue system, a babble voice when they talk, props that look held, clothes by season and rain. The plan, what exists and what reads as robotic, with the recommended order: `docs/sketches/134-real-neighbours.md`. Each item goes through `docs/NPC_LIFE.md`.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 134 | The plan | design | in progress | `docs/sketches/134-real-neighbours.md`. Three decisions for Nuno: the speech box replacing the talk modal, replies that move hearts, the voices' default. |
+| 134a | Props held for real | fix | queued | Every doing prop in all four facings: a hand on it, in front of or behind the body by facing (not through the head, not hidden), long props angled; the satchel worn on a strap, the basket on the arm; carried props swing with the walk. Recommended first: small, visible, and 134d's umbrella needs the grips. |
+| 134b | Talking out loud | feature | queued | A speech box with typed-out text and a babble voice per neighbour (pitch, speed, timbre, inflection by punctuation and mood), our own generated sounds; a setting full / soft / off. Counterpart: the island-village games' babble, Stardew's dialogue box. |
+| 134c | A wardrobe through the year | feature | queued | Seasonal clothes per neighbour, rest-day and festival clothes; new sprite parts (short sleeves, heavy coat, knit hat, sun hat). `data/wardrobe.js`, base look as the fallback, so it can land a few neighbours at a time. Counterpart: Stardew 1.6's seasonal outfits. |
+| 134d | Dressed for the weather | feature | queued | Raincoats, hoods and umbrellas (held overhead, rain bouncing off), scarves and breath in snow, a hand on the hat in wind; chosen by who they are. After 134a and 134c. |
+| 134e | Moving like people in weather | feature | queued | Pace by weather and age; sheltering under awnings and trees when caught out; dashing between doors in storms; children splash puddles and throw snowballs; shade on hot days; sweeping the step after a storm. |
+| 134f | Body language | feature | queued | Idle poses per person (look round, shift weight, stretch, yawn, check a watch); heads turn as you pass; a wave the first time each day; benches at break; facing whoever they talk to; stepping aside when you block the way. |
+| 134g | Neighbours talk to each other | feature | queued | Friends stop and chat with topic picture bubbles, greetings in passing, partners share an umbrella, children play tag, and overheard lines you can read when you stand close (gossip from `G.S.news`). |
+| 134h | Conversations, not lines | feature | queued | Short exchanges: now and then a question with 2 or 3 replies, small heart changes as in Stardew, answers remembered and brought up days later; they notice what you hold or wear, that you are soaked or tired, the hour. `data/conversations.js`, a small saved record. Counterpart: Stardew's question dialogues. |
+| 134i | A mood for the day | feature | queued | A seeded daily mood from the weather and their life, colouring the greeting, pace, emotes and voice pitch; ill days in cold snaps with Maren's house calls; slow mornings after festivals. |
+| 134j | The village in the weather | feature | queued | Washing out in sun and in for rain, shutters and awnings in storms, chimney smoke on cold days when someone is home, puddles after rain, gardens watered on dry days, the Lantern busy on wet afternoons. |
+| 134k | A week watched, again | test | queued | `tests/week.test.mjs` grows: no winter coats in summer, rain gear or a reason outdoors in rain, every prop gripped, conversation memory survives a reload, voices distinct, moods seeded. |
+
 ## Done
 
 | Item | PR |
