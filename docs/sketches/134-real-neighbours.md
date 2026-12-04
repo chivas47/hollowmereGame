@@ -45,6 +45,8 @@ As built (134c): most parts already existed (coat, cardigan, scarf, knit and str
 ### 134d Dressed for the weather
 In rain: a raincoat or hood, or an **umbrella** held overhead (a prop drawn above the head, with raindrops bouncing off it), chosen by who they are (Odile never bothers, Hester always has one). In snow: scarves and visible breath. In wind: a hand on the hat and hair blowing (the flutter already exists). Builds on 134c's sheet work, and on 134a's grips for the umbrella.
 
+As built (134d): the umbrella is drawn in code over the sprite (`render/weatherwear.js`), held in the sheet's own hand (134a's `PERSON.hands`), its canopy centred between hand and head so the shaft never crosses the face; while a held doing has their hands, it becomes a hood. The one new sheet part is `hat:hood`; a raincoat is the long coat in oilskin with the hood up. Breath shows on every winter day outside, not only in snow. Hair already blows in wind (v123); the hand on the hat is added for hats the wind could take. Cutscenes keep normal clothes.
+
 ### 134e Moving like people in weather
 Pace changes with the weather and the person: hurrying in rain, careful in snow, strolling on a fine evening, slower for the old, a run for the children. Caught out in a downpour, they shelter under the nearest awning or tree until it eases. In storms they dash between doors. Children splash puddles and throw snowballs at each other. On hot days they sit in the shade. The morning after a storm someone sweeps their step. Rain and snow blocks in `data/schedules.js` gain these as moments; the tests keep everyone off solid tiles and out of doorways.
 

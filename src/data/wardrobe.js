@@ -55,3 +55,23 @@ export const WARDROBE = {
 export const COAT_ALL_YEAR = ['maren', 'lamp'];
 // What comes off on a festival day for anyone without a festival look: work clothes.
 export const FESTIVAL_OFF = ['apron', 'overalls'];
+
+// 134d: dressed for the weather, out under the sky (indoors they take it off). What each neighbour reaches for in rain,
+// from who they are:
+//   umbrella  '#canopy'  held overhead, rain bouncing off it (a hood instead while their hands are busy with a doing)
+//   raincoat  '#oilskin' a long coat with its hood up, in one colour
+//   hood      '#colour'  a hood up over their own clothes
+//   none                  never bothers (Odile has fished in worse; Corvin runs between the forge and the Lantern)
+const U = (c) => ({ umbrella: c }), COAT = (c) => ({ raincoat: c }), HOOD = (c) => ({ hood: c }), NONE = {};
+export const RAINWEAR = {
+  ines: HOOD('#8a6a3a'), bram: U('#3f3a36'), odile: NONE, tavi: COAT('#d9b23a'), wren: U('#a5432f'), corvin: NONE,
+  hob: U('#2b211a'), maren: U('#2b3f4a'), hale: COAT('#4f5a3a'), lio: HOOD('#4a2f5a'), pell: U('#3d6a8f'),
+  juno: COAT('#2b4352'), nell: HOOD('#5a6a3a'), rook: COAT('#d9b23a'), esme: U('#c9b0d9'), kit: HOOD('#3f4a5a'),
+  garrow: COAT('#4f5a3a'), ysolde: HOOD('#8a6a3a'), ferran: COAT('#4f5a3a'), tamsin: COAT('#6b4a2a'), aurel: HOOD('#5f5a52'),
+  bryn: U('#7a9aa8'), pip: HOOD('#e2b33a'), aldous: U('#2b211a'), hester: U('#a5435a'), wilmot: U('#3f3226'),
+  thorne: NONE, sabine: COAT('#2b3f4a'), emmet: COAT('#d9b23a'), lamp: HOOD('#3a3f46'),
+};
+// In snow, anyone without a scarf winds one on (in their trousers' colour unless they own one). Breath shows on
+// every Winter day out of doors. In wind, a hat that can blow off is held on (WIND_HATS) past WEATHERWEAR.holdHat of lean.
+export const WIND_HATS = ['straw', 'top', 'bucket', 'cap'];
+export const WEATHERWEAR = { holdHat: 0.8, breathEvery: 3.2, breathFor: 1.1, drops: 3 };
