@@ -50,8 +50,7 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 | Awake after 2 am | 15 an hour, outdoors in the dark | From 100, 60 by 6 am: one sleepless night leaves you at about 40 |
 | Awake after 2 am, in light | 10 an hour | At home, indoors with a lamp, under the town's street lamps (the lamps project now slows the drain instead of moving the faint) |
 | A second night without sleep | double: 30 in the dark, 20 in light | Sleepless (below) |
-| The mines | 2 an hour from floor 40 down, 4 from floor 80 | Light (the lantern ring, a lit floor) halves it. A day's delve costs about 10 to 20 |
-| Mournfield and the Duskmarch at night | 4 an hour | Their lore is the night |
+| Hurt: health under half | 5 an hour, at any hour | Nuno: sanity falls with time awake and with health. Depth in the mines drains nothing (Nuno: only the night) |
 | A shadow's hit, a `psychic` hit | its damage, as sanity | Status system, `psychological` category |
 
 ### What restores it (proposed)
@@ -65,7 +64,6 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 | Talking to a neighbour at 4 hearts or more | 5, once a day each | |
 | Patting the pet | 5, once a day | |
 | A festival | to 100 | |
-| Coming out into daylight from the mines | 10 | Relief |
 
 ## The night, past 2 am
 
@@ -75,7 +73,7 @@ you choose.
 **One night without sleep, never two.**
 
 - **Dawn while awake.** If you are still up at 6 am, the new day starts around you: crops grow, the bin pays and the
-  morning report shows, as after sleep, but you stay where you are. Energy comes back to half (a second wind), not full.
+  morning report shows, as after sleep, but you stay where you are. No energy comes back: only sleep restores it.
 - **Sleepless.** Until you next sleep you carry a Sleepless status (status system): food, friends and the pet cannot
   raise sanity above 50, and the night's drain is doubled.
 - **So a second night always ends in a collapse.** At most 50 at 2 am, draining 30 an hour (20 in light): zero by
@@ -160,7 +158,7 @@ In the mines a collapse works like a faint there: carried out, the same as today
 | 138a | The meter: drains, restores, the night past 2 am, dawn while awake, Sleepless, collapse, the HUD moon, Bram's opening line, the night cutscene with the Lamplighter. The bot learns the night. |
 | 138b | Uneasy and Shaken: the vignette, whispers, hallucinations. |
 | 138c | Shadows: the three kinds, art, the Shadows setting. |
-| 138d | Sanity in the mines and the Duskmarch; meals, friends and the pet restore it. |
+| 138d | Meals, friends and the pet restore it. |
 | 138e | The tip card, the journal page, two-player. |
 
 138a ships the whole loop with only time awake and sleep, so it can be played and judged before anything else is
@@ -168,9 +166,5 @@ added.
 
 ## Questions for Nuno
 
-Answered: the name (Sanity), 15 an hour, one sleepless night but not two, the collapse cost, the Lamplighter.
-
-Still open:
-
-1. **The mines:** drain from floor 40 down, or not at all?
-2. **Dawn while awake:** energy back to half, or nothing back (only sleep restores energy)?
+All answered: the name (Sanity), 15 an hour, one sleepless night but not two, the collapse cost, the Lamplighter, only
+the night and low health drain it (not depth), and only sleep restores energy.
