@@ -22,7 +22,7 @@ import { HOMES, homeMap, SPOUSE_HOME } from '../data/homes.js';
 import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
-import { drawPerson, drawBubble, drawBlink, drawEmote } from '../render/sprites.js';
+import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
 import { drawUmbrella, drawBreath, drawHatHold } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
@@ -31,7 +31,11 @@ import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { GIFT_EMOTE, SIGH } from '../data/emotes.js';
 import { MOTION } from '../data/animation.js';
 import { lean } from './wind.js';
-import { tileOf } from './world.js';
+import { tileOf, playerTile } from './world.js';
+import { tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
+import { STEP_ASIDE } from '../data/bodyLanguage.js';
+import { idlePose, drawIdle } from '../render/bodyLanguage.js';
+import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
 
@@ -108,7 +112,7 @@ const place = (n, map, [x, y]) => Object.assign(n, { map, x: x * T + 8, y: y * T
 
 function settle(n, b) {
   const h = homeOf(n), house = houseOf(n);
-  n.snap = false; n.goal = keyOf(b); n.wait = 0; n.inside = false; n.visible = true; n.dir = b?.face || 'down';
+  n.snap = false; n.goal = keyOf(b); n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.visible = true; n.dir = b?.face || 'down';
   if (b) { place(n, b.map, b.stay ? b.path[b.path.length - 1] : b.path[0]); n.wi = b.stay ? b.path.length : 1; return; }
   n.wi = 1;   // home and settled
   if (house) place(n, house, h.spot); else { place(n, h.map, h.door); n.inside = true; n.visible = false; }
@@ -136,6 +140,16 @@ function softSpots(map) {
 const SOFT_COST = 8;   // a weed or a crop row is worth a few tiles' detour, not a long way round
 const solidNow = (map, [x, y]) => { const t = MAPS[map].grid[y]?.[x]; return t === undefined || SOLID.has(t); };
 
+// Finds the path (avoid: a tile to go round if there is a way, 134f's stepping aside).
+function plan(n, tile, k, here, avoid) {
+  const soft = softSpots(n.map), w = MAPS[n.map].grid[0].length, cost = new Uint8Array(w * MAPS[n.map].grid.length);
+  for (const s of soft) { const [x, y] = s.split(',').map(Number); if (y * w + x < cost.length) cost[y * w + x] = SOFT_COST; }
+  if (avoid && avoid.ty * w + avoid.tx < cost.length) cost[avoid.ty * w + avoid.tx] = STEP_ASIDE.cost;
+  const goal = openNear(n.map, tile, (x, y) => soft.has(`${x},${y}`));
+  const here2 = [here.tx, here.ty], path = tilePath(n.map, here2, goal, { extra: cost, nearest: true }) || [];
+  n.route = [here2, ...path]; n.routeTo = k; n.routeEnd = path.at(-1) || here2; n.routeGoalSolid = solidNow(n.map, goal);
+}
+
 // Walks a found path toward a tile on their own map. Returns true on arrival.
 // v301: the path goes round what has become solid since it was found (debris, a building, something placed), round
 // soft spots where it can, to the nearest reachable tile when the place cannot be reached (never a straight line
@@ -145,13 +159,13 @@ function walkTo(n, tile, step, dt) {
   let stale = false;
   if (r && r.length) { for (let i = 1; i < r.length && !stale; i++) stale = solidNow(n.map, r[i]) && !(i === r.length - 1 && n.routeGoalSolid); }
   else if (r) { const e = n.routeEnd || tile; stale = here.tx !== e[0] || here.ty !== e[1]; }
-  if (n.routeTo !== k || !r || stale) {
-    const soft = softSpots(n.map), w = MAPS[n.map].grid[0].length, cost = new Uint8Array(w * MAPS[n.map].grid.length);
-    for (const s of soft) { const [x, y] = s.split(',').map(Number); if (y * w + x < cost.length) cost[y * w + x] = SOFT_COST; }
-    const goal = openNear(n.map, tile, (x, y) => soft.has(`${x},${y}`));
-    const here2 = [here.tx, here.ty], path = tilePath(n.map, here2, goal, { extra: cost, nearest: true }) || [];
-    n.route = [here2, ...path]; n.routeTo = k; n.routeEnd = path.at(-1) || here2; n.routeGoalSolid = solidNow(n.map, goal);
-  }
+  if (n.routeTo !== k || !r || stale) plan(n, tile, k, here, null);
+  // 134f: a farmer standing on the next tile: go round them, or with no way round wait a moment, then walk on
+  const f = G.S.map === n.map ? playerTile() : null, head = n.route[0], on = (q) => q && f && q[0] === f.tx && q[1] === f.ty;
+  if (on(head) && (here.tx !== f.tx || here.ty !== f.ty)) {
+    if (n.asideAt !== `${f.tx},${f.ty}`) { n.asideAt = `${f.tx},${f.ty}`; plan(n, tile, k, here, f); }
+    if (on(n.route[0]) && !standingOn(n) && (n.blockedT = (n.blockedT || 0) + dt) < STEP_ASIDE.wait) { n.moving = false; return false; }   // never queued on someone
+  } else n.blockedT = 0;
   while (n.route.length) {
     if (!walk(n, n.route[0], step, dt)) return false;
     n.route.shift();
@@ -198,7 +212,8 @@ addUpdater((dt) => {
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
     n.block = b;   // v145: for systems/chatter.js (a festival place's mood)
     if (n.snap) settle(n, t <= START ? null : b);
-    if (n.goal !== keyOf(b)) Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0 });
+    if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null }); }
+    if (n.bench && onBench(n, dt, step)) continue;   // 134f: a break on a bench
     if (n.wait > 0) { n.wait -= dt; n.moving = false; continue; }
     const h = homeOf(n), house = houseOf(n);
     if (!b) {   // home: indoors where there is an inside, else in at the door and out of sight
@@ -220,10 +235,40 @@ addUpdater((dt) => {
         const taken = standingOn(n);
         n.wait = taken ? 0 : 2 + Math.random() * 3;
         if (taken) n.moving = true;
+        else takeBreak(n, b);   // 134f: or sit a while on a bench nearby
       }
     }
   }
 });
+
+// 134f: benches. A stop on a round may be a break on the nearest free bench (seeded, the same after a reload); they
+// walk to the tile in front, sit for a while, and stand back on that tile. Not in rain or snow, nor on a bench a
+// farmer or another neighbour holds.
+const benchesHeld = () => new Set([...NPCRT.filter((m) => m.bench).map((m) => `${m.bench.tx},${m.bench.ty}`), ...(seated() ? [`${seated().tx},${seated().ty}`] : [])]);
+function takeBreak(n, b) {
+  if (b.with || rainy() || G.S.weather === 'snow' || !benchesOn(n.map).length) return;
+  n.stops = (n.stops || 0) + 1;
+  const stop = `${b.from}:${n.stops}`;
+  if (!breakHere(n.id, G.S.day, stop)) return;
+  const t = tileOf(n.x, n.y), bench = benchNear(n.map, [t.tx, t.ty], benchesHeld());
+  if (bench) { n.bench = { ...bench, sit: sitFor(n.id, G.S.day, stop) }; n.wait = 0; }
+}
+function onBench(n, dt, step) {
+  const bn = n.bench, s = seated();
+  if (s && s.map === n.map && s.tx === bn.tx && s.ty === bn.ty) { standUp(n); n.bench = null; return false; }   // you sat there first
+  if (n.sitting) {
+    n.moving = false;
+    if ((bn.sit -= dt) <= 0) { standUp(n); n.bench = null; }
+    return true;
+  }
+  if (travel(n, n.map, bn.at, step, dt)) Object.assign(n, { sitting: true, x: bn.x, y: bn.y, dir: bn.dir, moving: false });
+  return true;
+}
+function standUp(n) {
+  if (!n.sitting) return;
+  n.sitting = false;
+  place(n, n.map, n.bench.at);
+}
 
 export function npcAt(tx, ty) {
   return NPCRT.find((n) => { if (!n.visible || n.map !== G.S.map) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
@@ -257,7 +302,7 @@ const chats = {};   // v295: id -> { day, n }, talks so far today
 export function startTalk(n) {
   const st = G.S.npcs[n.id], d = n.def, fest = festival() || gathering();
   G.talking = n.id;
-  n.dir = OPPOSITE[G.S.dir];
+  if (!n.sitting) n.dir = OPPOSITE[G.S.dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   if (st.talked !== G.S.day) {
     emote(n.id, !st.talked && !st.pts ? 'surprise' : 'wave');   // v124: the day's first hello; surprise on first meeting
@@ -395,13 +440,23 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
     const does = doingFor(n.id, n.block);   // v147: what they are doing here (data/doings.js), while they stop
     const doing = does && (does.carry || !n.moving) ? { moving: n.moving, walkT: n.walkT } : null;
     const busy = !!doing && HELD_DOING_KINDS.includes(does.does), look = lookOf(n.def, n, busy), wind = lean(n.x), t = performance.now() / 1000;
-    if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
-    drawPerson(c, x, y, n.dir, n.moving, n.walkT, look, wind);
-    if (blinks(n, i)) drawBlink(c, x, y, n.dir, look);
-    if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, doing);
-    if (holdsHat(look, wind, busy)) drawHatHold(c, x, y, n.dir, look, n);   // 134d: the weather on them
-    if (breathes(G.S.day, outside(n))) drawBreath(c, x, y, n.dir, look, t, i);
-    if (look.umbrella) drawUmbrella(c, x, y, n.dir, look, { moving: n.moving, walkT: n.walkT, wind, t, seed: i });
+    if (n.sitting) {   // 134f: on a bench
+      drawSeatedPerson(c, x, y, n.dir, look, wind, blinks(n, i));
+      if (breathes(G.S.day, outside(n))) drawBreath(c, x, y + 2, n.dir, look, t, i);
+    } else {
+      // 134f: turned to a farmer close by, or an idle (render/bodyLanguage.js); not while at a doing
+      const me = playerTile(), here = tileOf(n.x, n.y), turn = !doing && !n.moving && G.talking !== n.id && nearToTurn(here, me) ? faceToward(here, me) : null;
+      const idle = !doing && !e ? idleOf(n.id) : null, pose = idle && !(turn && idle.kind === 'look') ? idlePose(idle.kind, idle.k, turn || n.dir) : { dir: turn || n.dir, dx: 0 };
+      const dir = pose.dir, px = x + pose.dx, held = holdsHat(look, wind, busy);
+      if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
+      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind);
+      if (blinks(n, i)) drawBlink(c, px, y, dir, look);
+      if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
+      if (idle && !held && !look.umbrella) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
+      if (held) drawHatHold(c, px, y, dir, look, n);   // 134d: the weather on them
+      if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);
+      if (look.umbrella) drawUmbrella(c, px, y, dir, look, { moving: n.moving, walkT: n.walkT, wind, t, seed: i });
+    }
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
     else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);
   },
@@ -414,6 +469,18 @@ addUpdater((dt) => {
   for (const n of NPCRT) {
     const m = MAPS[n.map];
     if (n.visible && !n.moving && n.map === G.S.map && m && !m.base && G.talking !== n.id && !emoteOf(n.id) && sighRoll() < dt / SIGH.every) emote(n.id, 'sigh');
+  }
+});
+
+// 134f: idles while standing still, and a wave the first time each day a neighbour you know sees you (systems/bodyLanguage.js).
+addUpdater((dt) => {
+  const hour = G.S.time / 60, me = playerTile();
+  for (const n of NPCRT) {
+    const here = n.visible && n.map === G.S.map && !G.cut;
+    tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingFor(n.id, n.block), dt, hour);
+    if (!here || G.talking === n.id || emoteOf(n.id)) continue;
+    const st = G.S.npcs[n.id];
+    if (shouldWave(n.id, G.S.day, st.pts > 0 || st.talked > 0, nearToWave(tileOf(n.x, n.y), me), st.talked === G.S.day)) emote(n.id, 'wave');
   }
 });
 

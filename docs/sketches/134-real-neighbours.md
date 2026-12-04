@@ -53,6 +53,8 @@ Pace changes with the weather and the person: hurrying in rain, careful in snow,
 ### 134f Body language
 Idle poses for everyone when they stand still: looking around, shifting weight, a stretch in the morning, a yawn late at night, a glance at a pocket watch (per person, data-driven). They turn their head toward you as you pass close, and wave the first time they see you that day. They sit on benches on their breaks (`data/seats.js`), face whoever they talk to, and step aside when you block their way instead of waiting on the tile.
 
+As built (134f): there is no separate head on the sprite, so turning to you turns the whole body, and not while they are at a doing (it would turn them away from an easel). Facing whoever they talk to already existed (v145's chat pairs, and the talk itself). Benches are the six outdoor seat tiles; a neighbour walks to an open tile beside one and sits as you do (`systems/seats.js` positions); you sitting there first sends them on. Waves are remembered in memory only, so a reload can bring a second wave that day.
+
 ### 134g Neighbours talk to each other
 Two friends who meet stop and chat, with picture bubbles for the topic (the weather, food, you, the festival), driven by `data/friends.js`. They greet each other in passing on the paths, and partners share an umbrella. Children play tag on the green. Stand close to a chat and you can read a line of it: an overheard bubble you can follow, with gossip about what you did (from `G.S.news`).
 
