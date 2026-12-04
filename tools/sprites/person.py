@@ -427,6 +427,14 @@ HAT = {
     'up': (['.....aAAAAa.....', '.....aAAAAa.....', '.....aAAAAa.....', '.....mNNNNm.....', '...aAAAAAAAAa...', '....nnnnnnnn....'], -3),
     'right': (['.....aAAAAa.....', '.....aAAGAa.....', '.....aAAGAa.....', '.....mNNNNm.....', '...aAAAAAAAAa...', '....nnnnnnnn....'], -3),
   },
+  'hood': {   # 134d: a rain hood round the face, a rim in the band colour, drawn over the hair
+    'down': (['.....aAAAAa.....', '....aAAGAAAa....', '...aAAAAAAAAa...', '...aANNNNNNAa...', '...aAN....NAa...',
+              '...aAN....NAa...', '...naN....Nan...', '....nNa..aNn....'], 1),
+    'up': (['.....aAAAAa.....', '....aAAAAAAa....', '...aAAAAAAAAa...', '...aAAAAAAAAa...', '...aAAAAAAAAa...',
+            '...aAAAAAAAAa...', '...aAAAAAAAAa...', '...naAAAAAAan...', '....nnnnnnnn....'], 1),
+    'right': (['.....aAAAAa.....', '....aAAAGAAa....', '...aAAAAAAANa...', '...aAAAAAANN....', '...aAAAAAN......',
+               '...aAAAAAN......', '...naAAAAN......', '....nnaN........'], 1),
+  },
   'bucket': {
     'down': (['.....aAAAAa.....', '....aAAGAAAa....', '....mNNNNNNm....', '...aAAAAAAAAa...', '...nnnnnnnnnn...'], 0),
     'up': (['.....aAAAAa.....', '....aAAAAAAa....', '....mNNNNNNm....', '...aAAAAAAAAa...', '...nnnnnnnnnn...'], 0),

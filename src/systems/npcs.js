@@ -8,7 +8,8 @@ import { today, dateParts } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
-import { dressFor } from './wardrobe.js';
+import { dressFor, breathes, holdsHat } from './wardrobe.js';
+import { underSky } from '../data/weather.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS } from '../data/schedules.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
@@ -22,7 +23,8 @@ import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
 import { drawPerson, drawBubble, drawBlink, drawEmote } from '../render/sprites.js';
-import { drawDoing } from '../render/doings.js';
+import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
+import { drawUmbrella, drawBreath, drawHatHold } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
 import { rng } from '../render/pixel.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
@@ -377,7 +379,11 @@ export function giveGift(n, item) {
 }
 
 // v50: today's outfit, the season's over the base look. 134c: the wardrobe (systems/wardrobe.js): seasons, days off, festivals.
-export const lookOf = (def) => dressFor(def, G.S.day);
+// 134d: and the weather, while they are out under the sky (n: where they are; found from def when not given).
+const outside = (n) => !!n && n.visible && underSky(n.map);
+export function lookOf(def, n = NPCRT.find((r) => r.id === def.id), busy = false) {
+  return dressFor(def, G.S.day, { weather: G.S.weather, outside: outside(n), busy });
+}
 
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
@@ -385,13 +391,17 @@ const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (M
 addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
   y: n.y,
   draw: (c) => {
-    const look = lookOf(n.def), e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y;
+    const e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y, i = NPCRT.indexOf(n);
     const does = doingFor(n.id, n.block);   // v147: what they are doing here (data/doings.js), while they stop
     const doing = does && (does.carry || !n.moving) ? { moving: n.moving, walkT: n.walkT } : null;
+    const busy = !!doing && HELD_DOING_KINDS.includes(does.does), look = lookOf(n.def, n, busy), wind = lean(n.x), t = performance.now() / 1000;
     if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
-    drawPerson(c, x, y, n.dir, n.moving, n.walkT, look, lean(n.x));
-    if (blinks(n, NPCRT.indexOf(n))) drawBlink(c, x, y, n.dir, look);
+    drawPerson(c, x, y, n.dir, n.moving, n.walkT, look, wind);
+    if (blinks(n, i)) drawBlink(c, x, y, n.dir, look);
     if (doing) drawDoing(c, x, y, n.dir, does.does, undefined, look, doing);
+    if (holdsHat(look, wind, busy)) drawHatHold(c, x, y, n.dir, look, n);   // 134d: the weather on them
+    if (breathes(G.S.day, outside(n))) drawBreath(c, x, y, n.dir, look, t, i);
+    if (look.umbrella) drawUmbrella(c, x, y, n.dir, look, { moving: n.moving, walkT: n.walkT, wind, t, seed: i });
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
     else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);
   },
