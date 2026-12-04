@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- Fixed: you walked through the weeds in the Ashgrove Wilds, even the clumps right in front of the Hollow's mouth. They block you now, like the farm's weeds, until any tool cuts them. They never grow where they would get in the way: not beside a path, an exit, a door or a building, not on a neighbour's spot, and never where they would cut any open ground off. Weeds in an older save that stand in such a place are gone when it loads.
 - Upgraded tools look their metal: the copper axe is copper, and so on through steel, gold and umbrite for the pickaxe, watering can and gold pan (the hoe and axe have their copper tier); the ashwood rod is pale and the ironwood rod dark with a gold reel. The hotbar, the Bag's Tools tab and the tool in your hand all show the one you own, and change the moment you pick up an upgrade. The Bag's Tools tab now lists the axe too.
 - Crawling creatures stand on their legs while they walk: mites, beetles, scuttlers, crabs, boars, rams and bulls ride a pixel higher (shellbacks and cragshells two), so their stepping legs show under the body instead of hiding behind it, and the four-legged ones no longer bunch their legs into one block as they pass.
 - Hollow mites walk now instead of sliding: their three legs on each side step in an insect's tripod gait (front and back together, the middle against them), lifting as they pass under the body, and the body dips with each step.

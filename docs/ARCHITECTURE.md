@@ -135,7 +135,7 @@ src/
     effects.js        tool swing feedback (swingAt: the water and seed overlay, starts the player's swing)
     animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn
     farming.js        till (wide hoe), water, plant, harvest, growth, withering
-    forage.js         daily forage spawns in the Wilds
+    forage.js         daily forage spawns in the Wilds; its weeds write a solid 'Y' into the Wilds grid while they stand (weedMayGrow: the spawn guard)
     fishing.js        cast, bite, the catch bar (v41: hold Use, G.useHeld), bait, tackle, treasure, trash, fish log; v134: G.fishing.p2 is the second farmer's line (their A, G.P2.useHeld)
     sites.js          where every farm building stands: moving and placing buildings, writing their tiles
     mill.js           the mill (wheat and beets overnight) and the shed door

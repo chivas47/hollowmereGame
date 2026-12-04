@@ -297,7 +297,7 @@ Profit per day = (sells - seed) / days, one harvest per seed.
 
 v335 (roadmap 117): more crops, by Stardew's crops by role, a season a release. Crops of 8 days or less keep Stardew's numbers; longer ones grow in about 0.6 of its days with its profit per day kept. Flowers (the flower shape) sell, gift and give a little energy but are never jarred or juiced (data/crops.js PRESERVABLE); bee boxes turn them into flower honey (v338, below). A crop may be sold in one place only: the Oasis (ruby stalk) or a festival's stall (strawberry, at the Egg Hunt in packs of 5, as Stardew's Egg Festival sells them).
 
-Fiber seeds (v33, Stardew's fiber seeds): crafted from 1 mixed seeds packet, 5 wood (for sap) and 1 stone (for clay). They grow outdoors in every season, need no water, and give 4 to 7 fiber after 7 days. Not sold at the stall. The Wilds grow 6 weeds a day; any tool cuts one for 1 fiber, free.
+Fiber seeds (v33, Stardew's fiber seeds): crafted from 1 mixed seeds packet, 5 wood (for sap) and 1 stone (for clay). They grow outdoors in every season, need no water, and give 4 to 7 fiber after 7 days. Not sold at the stall. The Wilds grow 6 weeds a day; any tool cuts one for 1 fiber, free. They are solid until cut (as on the farm) and grow only on open grass with nothing but grass and scenery beside them, off neighbours' spots, and never where they would cut open ground off from the exits.
 
 Regrowing crops (the plant stays; regrow = days to the next harvest):
 

@@ -121,11 +121,11 @@ function walk(n, [gx, gy], step, dt) {
   return false;
 }
 
-// v301: what a neighbour keeps off without it being solid: weeds and forage in the Wilds, forage elsewhere, your
-// crops and tilled soil. Walked around when there is another way, never stood on.
+// v301: what a neighbour keeps off without it being solid: forage in the Wilds and elsewhere, your crops and tilled
+// soil. Walked around when there is another way, never stood on. (The Wilds' weeds are solid now, systems/forage.js.)
 function softSpots(map) {
   const S = G.S, out = new Set(), add = (x, y) => out.add(`${x},${y}`);
-  if (map === 'wilds') { (S.wildWeeds || []).forEach((w) => add(w.x, w.y)); (S.forage || []).forEach((f) => add(f.x, f.y)); }
+  if (map === 'wilds') (S.forage || []).forEach((f) => add(f.x, f.y));
   if (map === 'farm') { Object.keys(S.soil || {}).forEach((k) => out.add(k)); (S.farmForage || []).forEach((f) => add(f.x, f.y)); }
   (S.areaForage?.[map] || []).forEach((f) => add(f.x, f.y));
   return out;
