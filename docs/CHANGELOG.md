@@ -3,6 +3,7 @@
 Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
+- The grass tufts in the Wilds rustle too when you walk into them, and so do the tufts on open grass in the village, the town, the forest and every other outdoor place (not in winter, when they are under the snow).
 - Walking through grass on the farm rustles it: the blades lean away from your step, spring back a little past upright and settle, with a soft brush of sound. Grass stays walkable (your animals graze it in their yards); weeds are the leafier clumps, and those you still cut.
 - The rocks a farm layout puts on your land are boulders you can break now. Before, nothing could move them. The steel pickaxe breaks one in three swings for 15 stone, as in the genre's classic; a weaker pickaxe is turned away, and a broken boulder never comes back. Your pickaxe upgrades now hit harder on the farm too (a meteorite takes 3 swings of the gold pickaxe instead of 12).
 - Fixed: you walked through the weeds in the Ashgrove Wilds, even the clumps right in front of the Hollow's mouth. They block you now, like the farm's weeds, until any tool cuts them. They never grow where they would get in the way: not beside a path, an exit, a door or a building, not on a neighbour's spot, and never where they would cut any open ground off. Weeds in an older save that stand in such a place are gone when it loads.

@@ -80,6 +80,7 @@ import './systems/hotbarItems.js';
 import './systems/lively.js';   // v302: chimney smoke, the fountain, mill sails, the clock, pond rings, sprinklers, surf, lamps   // v300: the item slots on the hotbar
 import './systems/trees.js';
 import './systems/giants.js';
+import './systems/rustle.js';   // grass you walk through rustles (the farm's grass, the tufts elsewhere)
 import './systems/clearing.js';
 import './systems/weather.js';
 import './systems/farmPerks.js';
