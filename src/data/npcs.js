@@ -384,25 +384,7 @@ export const NPCS = [
   },
 ];
 
-// v50: seasonal outfits (Stardew 1.6 dresses villagers for winter and some for summer): drawn over pal by season.
-export const OUTFITS = {
-  ines:   { Winter: { shirt: '#8a4a2a', hat: '#e8e0d0', band: '#c0443a' }, Summer: { shirt: '#f4e3a0' } },
-  bram:   { Winter: { shirt: '#4a3a2a', hat: '#6b5a48', band: '#3f3226' } },
-  odile:  { Winter: { shirt: '#2b4352', hat: '#c9c4bc', band: '#2b4352' }, Summer: { shirt: '#e8eef2' } },
-  tavi:   { Winter: { shirt: '#5d7a4a', hat: '#a5432f', band: '#f4ead2' }, Summer: { shirt: '#e2a33a' } },
-  wren:   { Winter: { shirt: '#7a2f2a', hat: '#f4ead2', band: '#c0443a' } },
-  corvin: { Winter: { shirt: '#3a3f46' } },
-  hob:    { Winter: { shirt: '#c9b68e', hat: '#5a3a22', band: '#3a2f28' } },
-  maren:  { Winter: { shirt: '#c9d4dc', hat: '#5a6a7a', band: '#3f4a5a' } },
-  hale:   { Winter: { shirt: '#3f5a2e', hat: '#5f5a52', band: '#3f3226' } },
-  lio:    { Winter: { shirt: '#4a2f5a', hat: '#c0443a', band: '#f4ead2' }, Summer: { shirt: '#e8862a', hat: null } },
-  pell:   { Winter: { shirt: '#3d6a8f', hat: '#e8e0d0', band: '#5f8fb5' }, Summer: { shirt: '#f4ead2' } },
-  juno:   { Winter: { shirt: '#2b4352', band: '#e8e0d0' } },
-  nell:   { Winter: { shirt: '#5a6a3a', hat: '#8a5a32', band: '#e8e0d0' } },
-  rook:   { Winter: { shirt: '#2b3f4a', hat: '#3f3a36', band: '#2b211a' }, Summer: { shirt: '#e8e0d0' } },
-  esme:   { Winter: { shirt: '#5a3a5a', hat: '#c98a3a', band: '#8a5a8a' }, Summer: { shirt: '#c9b0d9' } },
-  kit:    { Winter: { shirt: '#8a5a2a', hat: '#3f4a5a', band: '#c98a3a' } },
-};
+// v50's seasonal outfits moved to data/wardrobe.js (134c), with the rest of the year's clothes.
 
 // v146: what each neighbour says on a rain or storm day (instead of their usual line; a festival line still wins,
 // and partners and spouses keep their own words).

@@ -7,6 +7,8 @@
 //   bag        v224: a satchel's colour, or none (not on a child)
 //   hat, hatStyle  the hat's colour and its shape (data/clothing.js style); no hat colour, no hat
 //   glasses    true for spectacles
+//   sleeves    134c: 'short' for bare forearms (summer)
+//   mittens    134c: true for mittens, in the scarf's colour (a knitted set); short sleeves win if both
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in tools/sprites/person.py, run it, and label it here.
 import { PERSON } from './personSheet.js';
@@ -16,6 +18,7 @@ export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goa
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron' };
 export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
 export const GEAR = { bag: 'Satchel' };
+export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
 export const LONG_HAIR = ['long', 'ponytail'];   // styles with loose hair for the wind to catch (render/sprites.js flutter)
 
@@ -31,6 +34,7 @@ export function lookOf(p) {
     outfit: child ? null : known('outfit', p.outfit || ''),
     extras: [p.scarf && 'scarf', p.glasses && 'glasses'].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
+    arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
   };
 }
@@ -51,7 +55,7 @@ export function personParts(p) {
     return out;
   };
   return {
-    body: bands([L.body === 'child' ? 'body:child' : 'body', L.outfit && `outfit:${L.outfit}`, L.gear && `gear:${L.gear}`]),
+    body: bands([L.body === 'child' ? 'body:child' : 'body', L.outfit && `outfit:${L.outfit}`, L.gear && `gear:${L.gear}`, L.arms && `arms:${L.arms}`]),
     head: bands([`hair:${L.hair}${L.hat ? '@hat' : ''}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,
   };

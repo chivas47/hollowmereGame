@@ -7,7 +7,8 @@ import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/regi
 import { today, dateParts } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS, SOLID } from '../data/maps.js';
-import { NPCS, OUTFITS } from '../data/npcs.js';
+import { NPCS } from '../data/npcs.js';
+import { dressFor } from './wardrobe.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS } from '../data/schedules.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
@@ -375,8 +376,8 @@ export function giveGift(n, item) {
   emit('ui:talk', { npc: n, text: bday && GIFT_POINTS[kind] > 0 ? `${d.react.birthday} ${said}` : said, extra, mood });
 }
 
-// v50: today's outfit, the season's over the base look.
-export const lookOf = (def) => ({ ...def.pal, ...(OUTFITS[def.id]?.[today().season] || {}) });
+// v50: today's outfit, the season's over the base look. 134c: the wardrobe (systems/wardrobe.js): seasons, days off, festivals.
+export const lookOf = (def) => dressFor(def, G.S.day);
 
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
