@@ -1515,7 +1515,7 @@ Nothing here is saved or touches the economy.
 | Butterflies (4 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain, village | spring and summer, sunny, 8 am to 6 pm |
 | Fireflies (10 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain | summer, from 8 pm, not in rain |
 | Ambient sound | country, shore, town, cave, wind areas (data/atmosphere.js) | by time and weather |
-| Light | all but caves and houses | violet dawn, golden hour 5 to 6:30 pm, night from 8 pm, darkest at 2 am |
+| Light | all but caves and houses | violet dawn, golden hour 5 to 6:30 pm, night from 8 pm; roadmap 138b: darker from 2 am, darkest 3 to 5 am (0.76, never pitch black: your own pool stays near half), dawn greying in to 6 am |
 | Indoor light (v100) | farmhouse, shed, cottages, buildings | rooms dim with the hour (at least half dark after 8 pm) and on wet days; hearths, stoves, lamps, lanterns, candles and the television light the room around them, fires flicker |
 | Rain on windows (v100) | every window indoors, and two to four new ones on the farmhouse's north wall | while it rains outside that building's door (never in the Oasis or the casino); taps on the glass |
 | Hearth crackle (v100) | within 7 tiles of a hearth, stove or range, a neighbour's or one you placed | always |

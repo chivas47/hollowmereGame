@@ -3,10 +3,11 @@ import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { drawLayers, collectEntities } from '../core/registry.js';
-import { today, dayEnd } from '../core/time.js';
+import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES } from '../data/seasons.js';
 import { LIGHT, NIGHT_FROM } from '../data/atmosphere.js';
+import { SANITY } from '../data/sanity.js';
 import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawBuilding, drawProp, coveredTiles, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { facing, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
@@ -264,7 +265,7 @@ function drawWorld(c) {
 // v72: the light of the hour (data/atmosphere.js LIGHT); after dark it opens around the player.
 // v100: the blended keyframe of the hour, also for the indoor light (systems/indoors.js).
 export function lightAt(minute) {
-  const time = Math.min(minute, dayEnd()), k = LIGHT.findIndex((f) => f[0] > time);
+  const time = Math.min(minute, SANITY.dawn), k = LIGHT.findIndex((f) => f[0] > time);   // roadmap 138b: on to dawn (it stopped at the 2 am faint)
   const [a, b] = k <= 0 ? [LIGHT[LIGHT.length - 1], LIGHT[LIGHT.length - 1]] : [LIGHT[k - 1], LIGHT[k]];
   const f = b[0] === a[0] ? 0 : (time - a[0]) / (b[0] - a[0]), mix = (i) => Math.round(a[i] + (b[i] - a[i]) * f);
   return { time, rgb: `${mix(1)},${mix(2)},${mix(3)}`, alpha: a[4] + (b[4] - a[4]) * f };

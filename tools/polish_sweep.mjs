@@ -72,9 +72,9 @@ if (!QUICK) for (const id of ['farm', 'town'].filter((m) => maps.includes(m)))
 const WEATHER_DAYS = { rain: 5, storm: SEASON_LENGTH + 5, snow: 3 * SEASON_LENGTH + 5, mist: SEASON_LENGTH + 12 };
 if (!QUICK) for (const id of ['farm', 'town', 'wilds'].filter((m) => maps.includes(m)))
   for (const [w, day] of Object.entries(WEATHER_DAYS)) stops.push({ name: `${id}-${w}`, map: id, time: 11 * 60, day, weather: w });
-// Roadmap 138b: a falling mind at 2:30 am (the vignette by stage; when shaken, a phantom of each kind and a glimpse).
+// Roadmap 138b: a falling mind at 3:30 am, the darkest hour (the vignette by stage; when shaken, a phantom of each kind and a glimpse).
 for (const [id, v] of [['farm', 45], ['farm', 25], ['farm', 8], ['house', 25]].filter(([m]) => maps.includes(m)))
-  stops.push({ name: `${id}-sanity-${v}`, map: id, time: 26 * 60 + 30, sanity: v });
+  stops.push({ name: `${id}-sanity-${v}`, map: id, time: 27 * 60 + 30, sanity: v });
 
 const issues = [];   // { stop, kind, text }
 const note = (stop, kind, text) => issues.push({ stop, kind, text: String(text).slice(0, 400) });

@@ -10,7 +10,12 @@ export const LIGHT = [
   [18 * 60 + 30, 230, 120, 50, 0.14],
   [20 * 60, 50, 36, 90, 0.32],
   [22 * 60, 18, 22, 58, 0.5],
-  [28 * 60, 10, 14, 40, 0.62],
+  // Roadmap 138b: the small hours (you can stay up past 2 am now). Darker to 3 am, darkest 3 to 5 (never pitch: the
+  // player's own pool stays at about half this), then dawn greys in to 6 am, where the first keyframe takes over.
+  [26 * 60, 12, 15, 42, 0.64],
+  [27 * 60, 8, 10, 30, 0.76],
+  [29 * 60, 8, 10, 30, 0.76],
+  [30 * 60, 70, 50, 110, 0.2],
 ];
 export const NIGHT_FROM = 20 * 60;
 

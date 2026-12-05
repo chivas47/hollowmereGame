@@ -91,3 +91,12 @@ test('nothing is saved', () => {
   G.S.sanity.v = 10; spawnPhantom('figure');
   assert.ok(!JSON.stringify(G.S).includes('phantom'));
 });
+
+test('the small hours are darker, never pitch black, and dawn greys in before 6 am', async () => {
+  const { lightAt } = await import('../src/render/renderer.js');
+  const at = (h) => lightAt(h * 60).alpha;
+  assert.ok(at(27) > at(26) && at(26) > at(23), 'darker after 2 am than before');
+  for (const h of [2, 3, 4, 5]) assert.ok(at(h + 24) <= 0.8, `${h} am not pitch black`);
+  assert.ok(at(29.5) < at(28), 'dawn coming at 5:30');
+  assert.ok(Math.abs(lightAt(30 * 60).alpha - lightAt(6 * 60).alpha) < 0.01, '6 am matches the new morning');
+});
