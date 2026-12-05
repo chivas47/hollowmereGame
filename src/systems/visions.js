@@ -12,7 +12,7 @@ import { today } from '../core/time.js';
 import { stageOf, drainRate } from './sanity.js';
 import { blocked } from './world.js';
 import { visible } from '../render/views.js';
-import { drawVignette, drawFigure, drawPhantomForage } from '../render/visions.js';
+import { drawVignette, drawFade, drawFigure, drawPhantomForage } from '../render/visions.js';
 
 const V = VISIONS;
 export const seen = { phantoms: [], glimpse: null, whisperIn: null, phantomIn: null, glimpseIn: null, steps: [], wasMoving: false, t: 0 };
@@ -141,9 +141,14 @@ addLayer(55, (c) => {
 
 addLayer(999, (c) => {
   if (!active()) return;
+  const f = fadeOf(G.S.sanity.v);
+  if (f > 0.005) drawFade(c, visible(), f);
   const a = vignetteAlpha(stage(), drainRate(G.S) > 0, seen.t);
   if (a > 0.005) drawVignette(c, visible(), a, V.vignette.colour);
 });
+
+// How much colour has gone out of the world (0 to V.fade.most), from sanity 0 to 100.
+export const fadeOf = (v) => V.fade.most * (1 - Math.max(0, Math.min(100, v)) / 100);
 
 // How dark the edges are: the stage's darkness, breathing, plus a heartbeat pulse while sanity is falling.
 export function vignetteAlpha(st, draining, t) {

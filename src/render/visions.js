@@ -14,6 +14,12 @@ export function drawVignette(c, v, a, [cr, cg, cb]) {
   c.save(); c.fillStyle = g; c.fillRect(v.x, v.y, v.w, v.h); c.restore();
 }
 
+// The colour going out of the world: a grey laid over with the saturation blend, k (0 to 1) of the way to grey.
+export function drawFade(c, v, k) {
+  c.save(); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${k.toFixed(3)})`;
+  c.fillRect(v.x, v.y, v.w, v.h); c.restore();
+}
+
 // A figure of smoke standing with its feet at (x, y): about a person's height, no face. t moves its ragged edge.
 export function drawFigure(c, x, y, a, t) {
   if (a <= 0.01) return;
