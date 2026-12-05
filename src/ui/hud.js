@@ -10,6 +10,7 @@ import { monstersOn } from '../systems/monsters.js';
 import { slotKind } from '../data/hotbar.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { SANITY } from '../data/sanity.js';
 
 const EXTRA = [
   { maps: ['island', 'digsite'], name: 'Tide nuts', get: (S) => S.nuts.have },
@@ -39,6 +40,10 @@ function render() {
   $('#health2').parentElement.hidden = !G.P2 || (P.hp >= P.maxHp && monstersOn() !== G.P2.map);
   if (G.P2) { meter('#health2', P.hp, P.maxHp); $('#health2').classList.toggle('low', P.hp < P.maxHp * 0.25); }
   $('#water').parentElement.hidden = slotKind(S) !== 'can';
+  // roadmap 138a: sanity, once the nightfall scene has shown it, while it is below full or the night drain is on
+  const sn = S.sanity;
+  $('#sanity').parentElement.hidden = !sn.shown || (sn.v >= 100 && S.time < SANITY.from);
+  if (sn.shown) { meter('#sanity', sn.v, 100); $('#sanity').classList.toggle('low', sn.v < 35); }
   const extra = EXTRA.find((e) => e.maps.includes(S.map));   // a second currency, only where it is spent
   $('#extra').hidden = !extra;
   if (extra) $('#extra').innerHTML = `<span>${extra.name}</span><b>${extra.get(S)}</b>`;

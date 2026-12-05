@@ -1,28 +1,41 @@
 // The night transition. Other systems hook in through events and write into the report.
 import { G } from '../core/game.js';
-import { START } from '../core/constants.js';
+import { START, END } from '../core/constants.js';
+import { SANITY } from '../data/sanity.js';
+
+const STAY_BASES = ['-', 'house'];   // outdoors and indoors; caves, the mine and runs reset with the day
 import { emit, changed } from '../core/events.js';
 import { dateParts } from '../core/time.js';
 import { save } from '../core/state.js';
 import { MAPS } from '../data/maps.js';
 import { placePlayer } from './world.js';
 
-export function sleep(passedOut) {
+// Roadmap 138a: awake: still up at 6 am, the day turns over around you: no energy back (only sleep restores it),
+// and you stay where you are, unless you are somewhere a new day resets (then you are home, as before).
+// late: in bed after 2 am (systems/sanity.js gives back less).
+export function sleep(passedOut, { awake = false } = {}) {
   const S = G.S, before = dateParts(S.day).season;
-  const report = { passedOut, grown: 0, payout: 0, withered: 0, newSeason: null };
+  const report = { passedOut, awake, late: S.time >= END, grown: 0, payout: 0, withered: 0, newSeason: null };
+  const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';
+  const keep = { map: S.map, x: S.x, y: S.y, dir: S.dir, energy: S.energy, hp: S.hp };
 
   emit('day:end', report);
-  S.day++; S.time = START; S.energy = passedOut ? Math.round(S.maxEnergy * 0.6) : S.maxEnergy;
+  S.day++; S.time = START;
+  S.energy = awake ? keep.energy : passedOut ? Math.round(S.maxEnergy * SANITY.collapse.energy) : S.maxEnergy;
   G.clockAcc = 0; G.swing = null;
 
   const after = dateParts(S.day).season;
   if (after !== before) { report.newSeason = after; emit('season:changed', { from: before, to: after, report }); }
   emit('day:start', report);
+  if (awake) { S.energy = keep.energy; S.hp = Math.min(keep.hp, S.maxHp); }   // day:start listeners top these up after a sleep
 
-  const sp = MAPS.house.spawn;   // you wake by your bed
-  placePlayer('house', sp.x, sp.y, sp.dir);
-  save({ night: true });
-  emit('map:changed', 'house');
+  if (stay) save({ night: true });
+  else {
+    const sp = MAPS.house.spawn;   // you wake by your bed
+    placePlayer('house', sp.x, sp.y, sp.dir);
+    save({ night: true });
+    emit('map:changed', 'house');
+  }
   changed();
   emit('day:report', report);
 }

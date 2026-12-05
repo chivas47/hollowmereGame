@@ -68,7 +68,7 @@ export const CUTSCENES = {
       { do: 'say', who: 'bram', text: 'The soil\'s good under all that. Clear a patch below the path, get those turnips in and keep them watered. Anything you put in the bin, I collect at night, and the money\'s yours by morning.' },
       { do: 'say', who: 'bram', text: 'The village is west of the house, and folk there will want to meet you. The Wilds are east, if you\'ve a mind to forage.' },
       { do: 'walk', id: 'bram', path: [[7, 4]] },
-      { do: 'say', who: 'bram', text: 'Here, the key. Get some sleep before two, or you\'ll drop where you stand. Welcome to Hollowmere.' },
+      { do: 'say', who: 'bram', text: 'Here, the key. And get to bed at a decent hour. The nights out here are long, and they don\'t sit well with folk who stay up in them. Welcome to Hollowmere.' },
       { do: 'walk', id: 'bram', path: [[8, 4], [12, 4], [12, 6]], wait: false },
       { do: 'walk', id: 'you', path: [[3, 4]] },
       { do: 'face', id: 'you', dir: 'down' },
@@ -310,16 +310,45 @@ export const CUTSCENES = {
       { do: 'title', text: 'Hollowmere Clinic', sub: 'Fainting costs gold. Eat, or turn back', secs: 2.6 },
     ],
   },
-  // The first time you are still up at 2 am (systems/clock.js): you drop where you stand, then the night ends.
+  // Roadmap 138a: the first time sanity runs out (systems/sanity.js collapse): the shadows close in, then the night ends.
   passout: {
-    name: 'Out on your feet',
+    name: 'The dark closes in',
     steps: [
       { do: 'bars', on: true },
-      { do: 'say', who: null, text: 'Two in the morning. Your legs have been asking you to stop for hours.' },
-      { do: 'say', who: null, text: 'The world tilts. The ground is closer than it ought to be. Then it is very close.' },
+      { do: 'say', who: null, text: 'The shapes at the edge of the light are not at the edge any more.' },
+      { do: 'say', who: null, text: 'Your thoughts will not hold still. The ground tilts, the dark folds over you, and then there is nothing.' },
       { do: 'fade', to: 1, secs: 1.6 },
-      { do: 'say', who: null, text: 'Someone finds you and gets you home. You will wake tired, with only part of your energy back.' },
-      { do: 'title', text: 'Out on your feet', sub: 'Be in bed before 2 am', secs: 2.4 },
+      { do: 'say', who: null, text: 'Someone finds you and gets you home. You will wake shaken, with only half your energy.' },
+      { do: 'title', text: 'The dark closes in', sub: 'Sleep keeps your mind whole', secs: 2.4 },
+    ],
+  },
+  // Roadmap 138a: the first time you are still up at 2 am (systems/sanity.js nightfall). On the farm, by the bin: the
+  // lamps gutter, something watches from the dark, and the Lamplighter comes out of it with his lantern. The sanity
+  // meter appears when it ends. You are back where you stood afterwards.
+  nightfall: {
+    name: 'The long night',
+    at: { map: 'farm', x: 6, y: 4, dir: 'right' },
+    steps: [
+      { do: 'fade', to: 1, secs: 0 },
+      { do: 'bars', on: true },
+      { do: 'cam', x: 7, y: 5 },
+      { do: 'fade', to: 0, secs: 1.6 },
+      { do: 'say', who: null, text: 'Two in the morning. The village lamps gutter one by one, and the farm goes very quiet.' },
+      { do: 'pan', x: 11, y: 6, secs: 2 },
+      { do: 'say', who: null, text: 'Out past the field, something is standing where nothing stood a moment ago. It has no face. It is watching you.' },
+      { do: 'wait', secs: 0.6 },
+      { do: 'actor', id: 'lamp', x: 12, y: 6, dir: 'up' },
+      { do: 'walk', id: 'lamp', path: [[12, 4], [8, 4]] },
+      { do: 'pan', x: 7, y: 4, secs: 1 },
+      { do: 'face', id: 'lamp', dir: 'left' },
+      { do: 'say', who: 'lamp', text: 'Easy. Look at the lantern, not at it. There. Gone.' },
+      { do: 'say', who: 'lamp', text: 'They come for tired minds, the shadows. The longer you stay up past the small hours, the more of them you\'ll see, and the closer they\'ll come.' },
+      { do: 'say', who: 'lamp', text: 'Light slows them. A lit room, the street lamps. But only sleep sends them off. You can go one night without it, if you must. Never two.' },
+      { do: 'say', who: 'lamp', text: 'If your mind gives out, you\'ll drop where you stand, and someone will have to carry you home. Go to bed, farmer.' },
+      { do: 'walk', id: 'lamp', path: [[12, 4], [12, 6]], wait: false },
+      { do: 'fade', to: 1, secs: 1.2 },
+      { do: 'remove', id: 'lamp' },
+      { do: 'title', text: 'Sanity', sub: 'It falls after 2 am, and when you are badly hurt. Sleep restores it', secs: 3.2 },
     ],
   },
 

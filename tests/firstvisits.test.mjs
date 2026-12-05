@@ -70,18 +70,25 @@ test('the first faint plays in the ward with the bill instead of the note; the n
   assert.equal(messages.length, 1);
 });
 
-test('the first time up at 2 am you see yourself drop, then the night ends; after that it ends at once', async () => {
+// Roadmap 138a: 2 am no longer ends the day. The first time, the Lamplighter's scene; when sanity runs out, the
+// collapse scene the first time, then the night ends; after that a collapse ends it at once.
+test('the first time up at 2 am the Lamplighter explains; the first collapse has its scene, later ones end the night at once', async () => {
   const { runUpdaters } = await import('../src/core/registry.js');
   emit('game:reset');
   const S = freshFarm({ map: 'farm' });
   const day = S.day;
   S.time = 26 * 60 - 10; G.clockAcc = 0;
   for (let i = 0; i < 400 && !G.cut; i++) runUpdaters(0.05);
-  assert.equal(G.cut?.id, 'passout');
-  assert.equal(S.day, day, 'not slept yet');
+  assert.equal(G.cut?.id, 'nightfall');
   skipAll();
-  assert.equal(G.S.day, day + 1, 'slept once the scene ends');
-  G.S.time = 26 * 60 - 10; G.clockAcc = 0;
+  assert.equal(G.S.day, day, 'still the same night');
+  assert.equal(G.S.sanity.shown, true, 'the meter is on the HUD');
+  G.S.sanity.v = 1; G.clockAcc = 0;
+  for (let i = 0; i < 400 && !G.cut; i++) runUpdaters(0.05);
+  assert.equal(G.cut?.id, 'passout');
+  skipAll();
+  assert.equal(G.S.day, day + 1, 'collapsed once the scene ends');
+  G.S.time = 26 * 60 + 60; G.S.sanity.v = 1; G.clockAcc = 0;
   for (let i = 0; i < 400 && G.S.day === day + 1; i++) runUpdaters(0.05);
   assert.equal(G.S.day, day + 2);
   assert.equal(G.cut, null);
