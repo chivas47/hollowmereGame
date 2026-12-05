@@ -9,7 +9,7 @@ import { MAPS } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
 import { VISIONS } from '../data/sanity.js';
 import { today } from '../core/time.js';
-import { stageOf } from './sanity.js';
+import { stageOf, drainRate } from './sanity.js';
 import { blocked } from './world.js';
 import { visible } from '../render/views.js';
 import { drawVignette, drawFigure, drawPhantomForage } from '../render/visions.js';
@@ -141,8 +141,13 @@ addLayer(55, (c) => {
 
 addLayer(999, (c) => {
   if (!active()) return;
-  const st = stage(), k = V.vignette[st];
-  if (!k) return;
-  const breathe = 1 + Math.sin(seen.t * Math.PI * 2 / V.vignette.period) * V.vignette.breathe;
-  drawVignette(c, visible(), Math.min(0.8, k * breathe), V.vignette.colour);
+  const a = vignetteAlpha(stage(), drainRate(G.S) > 0, seen.t);
+  if (a > 0.005) drawVignette(c, visible(), a, V.vignette.colour);
 });
+
+// How dark the edges are: the stage's darkness, breathing, plus a heartbeat pulse while sanity is falling.
+export function vignetteAlpha(st, draining, t) {
+  const k = V.vignette[st] || 0, breathe = 1 + Math.sin(t * Math.PI * 2 / V.vignette.period) * V.vignette.breathe;
+  const pulse = draining ? V.draining.pulse * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / V.draining.period)) : 0;
+  return Math.min(0.8, k * breathe + pulse);
+}
