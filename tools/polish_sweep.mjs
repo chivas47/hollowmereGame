@@ -72,6 +72,9 @@ if (!QUICK) for (const id of ['farm', 'town'].filter((m) => maps.includes(m)))
 const WEATHER_DAYS = { rain: 5, storm: SEASON_LENGTH + 5, snow: 3 * SEASON_LENGTH + 5, mist: SEASON_LENGTH + 12 };
 if (!QUICK) for (const id of ['farm', 'town', 'wilds'].filter((m) => maps.includes(m)))
   for (const [w, day] of Object.entries(WEATHER_DAYS)) stops.push({ name: `${id}-${w}`, map: id, time: 11 * 60, day, weather: w });
+// Roadmap 138b: a falling mind at 3:30 am, the darkest hour (the vignette by stage; when shaken, a phantom of each kind and a glimpse).
+for (const [id, v] of [['farm', 45], ['farm', 25], ['farm', 8], ['house', 25]].filter(([m]) => maps.includes(m)))
+  stops.push({ name: `${id}-sanity-${v}`, map: id, time: 27 * 60 + 30, sanity: v });
 
 const issues = [];   // { stop, kind, text }
 const note = (stop, kind, text) => issues.push({ stop, kind, text: String(text).slice(0, 400) });
@@ -214,9 +217,16 @@ try {
     await page.evaluate(async ({ s, at, T }) => {
       const { G } = await import('/src/core/game.js');
       Object.assign(G.S, { map: s.map, x: at.x * T + 8, y: at.y * T + 12, dir: at.dir || 'down', time: s.time, weather: s.weather || 'sun' }, s.day ? { day: s.day } : {});
+      if (s.sanity != null) G.S.sanity = { v: s.sanity, sleepless: false, shown: true };
       (await import('/src/ui/modal.js')).closeModal();
       G.paused = false;
       (await import('/src/core/events.js')).changed();   // the HUD redraws on state:changed
+      if (s.sanity != null) {   // roadmap 138b: the visions come on a random wait; bring one of each now for the photograph
+        G.S.cutscenes.nightfall = G.S.day;
+        const v = await import('/src/systems/visions.js');
+        v.clear(); if (s.sanity < 35) { v.spawnPhantom('figure'); v.spawnPhantom('forage'); }
+        const at2 = v.spotNear(5, 8); if (at2) v.seen.glimpse = { ...at2, age: 1, fade: 0, gone: false, look: 0.3 };
+      }
     }, { s, at, T });
     await page.waitForTimeout(500);
     await skipCutscenes(page);

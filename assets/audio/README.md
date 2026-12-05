@@ -1066,6 +1066,22 @@ A skeleton, wraith or grave rattler noticing you. A dry rattle of bones with a h
 
 A skeleton or wraith defeated, under the defeat chime. Bones clattering to the floor, 0.3 to 0.45 s. No chime of its own.
 
+#### Whispers when your sanity is low (roadmap 138b)
+
+- File: `sfx/creatures/sanity_whisper_01.wav` (id `whisper`)
+- Form: one-shot
+- Volume: Effects
+
+Breathy whispered syllables with no words, close to the ear, 0.5 to 0.8 s. Unsettling, never loud.
+
+#### A footstep behind you that is not there (roadmap 138b)
+
+- File: `sfx/creatures/sanity_footstep_01.wav` (id `phantomStep`)
+- Form: one-shot
+- Volume: Effects
+
+One soft, muffled footstep on earth, 0.1 s.
+
 #### A ghost noticing you
 
 - File: `sfx/creatures/ghost_alert_01.wav` (id `ghostAlert`)

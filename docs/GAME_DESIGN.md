@@ -31,9 +31,12 @@ Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138
 | Still up at 6 am | the new day starts around you (crops grow, the bin pays); you stay where you are (home if in a cave, the mine or a run); no energy or health back; Sleepless |
 | Sleepless | the night drain doubles; nothing but sleep raises sanity past 50. So a second night always ends in a collapse before dawn (zero by 3:40 am in the dark, 4:30 am in light) |
 | Collapse at zero | home, 50% energy, sanity 60, no gold lost (first time: cutscene *The dark closes in*) |
-| Stages | Steady 60+, Uneasy 35+, Shaken 15+, Breaking under 15 (what they show: 138b, 138c) |
+| Stages | Steady 60+, Uneasy 35+, Shaken 15+, Breaking under 15 |
+| Uneasy (138b) | the screen's edges darken toward violet (35% at the corners, breathing slowly); a whisper every 16 to 30 s; a faceless figure at the edge of sight every 18 to 36 s, gone when you come within 72 px or after 4 s |
+| Shaken (138b) | edges 55%; whispers every 9 to 18 s; phantoms, at most one at once, a new one every 14 to 26 s: forage of the season (outdoors only) gone as you reach it, or a figure standing 4 to 9 tiles off, gone within 52 px; footsteps behind you when you stop (3 in 10 stops, 2 to 4 steps), that stop when you move |
+| Breaking (138b) | edges 72%; whispers every 5 to 11 s; at most two phantoms, every 8 to 16 s (the shadows that attack: 138c) |
 
-The 2 am faint is gone. The balance bot always goes to bed, so its run is unchanged.
+The 2 am faint is gone. The balance bot always goes to bed, so its run is unchanged. Visions (138b) are never saved and never touch the farm: a new map, a cutscene or recovering clears them.
 
 ## The menu (v273, roadmap 90b)
 
@@ -1512,7 +1515,7 @@ Nothing here is saved or touches the economy.
 | Butterflies (4 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain, village | spring and summer, sunny, 8 am to 6 pm |
 | Fireflies (10 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain | summer, from 8 pm, not in rain |
 | Ambient sound | country, shore, town, cave, wind areas (data/atmosphere.js) | by time and weather |
-| Light | all but caves and houses | violet dawn, golden hour 5 to 6:30 pm, night from 8 pm, darkest at 2 am |
+| Light | all but caves and houses | violet dawn, golden hour 5 to 6:30 pm, night from 8 pm; roadmap 138b: darker from 2 am, darkest 3 to 5 am (0.76, never pitch black: your own pool stays near half), dawn greying in to 6 am |
 | Indoor light (v100) | farmhouse, shed, cottages, buildings | rooms dim with the hour (at least half dark after 8 pm) and on wet days; hearths, stoves, lamps, lanterns, candles and the television light the room around them, fires flicker |
 | Rain on windows (v100) | every window indoors, and two to four new ones on the farmhouse's north wall | while it rains outside that building's door (never in the Oasis or the casino); taps on the glass |
 | Hearth crackle (v100) | within 7 tiles of a hearth, stove or range, a neighbour's or one you placed | always |

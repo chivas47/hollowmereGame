@@ -11,6 +11,7 @@ import './systems/sites.js';     // second: moves building footprints and writes
 import './systems/player.js';
 import './systems/clock.js';
 import './systems/sanity.js';   // roadmap 138a
+import './systems/visions.js';   // roadmap 138b
 import './systems/effects.js';
 import './systems/animation.js';   // v74: action poses, combos, pickups, particles, screen shake
 import './systems/farming.js';

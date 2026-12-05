@@ -64,6 +64,9 @@ export const SFX = {   // v317: exported for tools/render_audio.mjs, which recor
   emberAlert:   () => { noise({ dur: 0.25, vol: 0.12, filter: 'highpass', freq: 1500, sweep: 4000 }); [0.03, 0.09, 0.16].forEach((at) => noise({ dur: 0.015, vol: 0.12, filter: 'bandpass', freq: 3000, at })); },
   emberDeath:   () => { noise({ dur: 0.4, vol: 0.1, filter: 'highpass', freq: 3000, sweep: 800 }); noise({ dur: 0.15, vol: 0.1, freq: 300, at: 0.05 }); },
   plantAlert:   () => { tone({ freq: 140, dur: 0.2, type: 'sawtooth', vol: 0.04, slide: 110 }); noise({ dur: 0.2, vol: 0.08, filter: 'highpass', freq: 1800, sweep: 900, at: 0.05 }); },
+  // Roadmap 138b: a falling mind. Breathy syllables with no words in them; a step behind you, muffled, as on soft ground.
+  whisper:      () => { const n = 4 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) { const f = 1300 + Math.random() * 1500, at = i * (0.09 + Math.random() * 0.07); noise({ dur: 0.07 + Math.random() * 0.08, vol: 0.05, filter: 'bandpass', freq: f, sweep: f * (0.7 + Math.random() * 0.6), at }); } noise({ dur: 0.6, vol: 0.02, filter: 'highpass', freq: 3200, sweep: 2200 }); },
+  phantomStep:  () => { noise({ dur: 0.09, vol: 0.09, filter: 'lowpass', freq: 520, sweep: 260 }); noise({ dur: 0.05, vol: 0.03, filter: 'bandpass', freq: 1400, at: 0.02 }); },
   plantDeath:   () => { noise({ dur: 0.05, vol: 0.2, filter: 'bandpass', freq: 1400 }); noise({ dur: 0.3, vol: 0.08, filter: 'highpass', freq: 1800, sweep: 700, at: 0.04 }); },
 };
 

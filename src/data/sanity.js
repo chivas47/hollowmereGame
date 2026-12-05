@@ -28,3 +28,27 @@ export const STAGES = [
 // Lit places at night (the drain is SANITY.light there).
 export const LIT_BASES = ['house', 'greenhouse'];
 export const LAMP_MAPS = ['village', 'town'];   // with the street lamps project (data/projects.js lamps)
+
+// Roadmap 138b: what a falling mind shows (systems/visions.js, render/visions.js). Seconds are real seconds. None of
+// it is saved and none of it touches the farm: it is there to unsettle. Stages by id (STAGES above).
+export const VISIONS = {
+  // The edges of the screen darken, by stage, breathing slowly (still with reduced motion).
+  vignette: { uneasy: 0.35, shaken: 0.55, breaking: 0.72, breathe: 0.12, period: 6, colour: [18, 10, 32] },
+  // Uneasy and worse: a shape at the edge of sight, gone when you come near or after a few seconds.
+  glimpse: { every: [18, 36], lasts: 4, near: 72, fade: 0.6 },
+  // Whispers in the ambience, louder as it falls.
+  whisper: { every: { uneasy: [16, 30], shaken: [9, 18], breaking: [5, 11] }, vol: { uneasy: 0.45, shaken: 0.7, breaking: 1 } },
+  // Shaken and worse: things that are not there. At most `most` at once, a new one every `every` seconds.
+  phantoms: {
+    every: { shaken: [14, 26], breaking: [8, 16] },
+    most: { shaken: 1, breaking: 2 },
+    lasts: 40,                       // seconds before one fades on its own
+    from: 4, to: 9,                  // tiles from you, where one appears (on screen, never next to you)
+    kinds: {
+      forage: { near: 18, outdoors: true, weight: 2 },    // forage of the season, gone as you reach for it
+      figure: { near: 52, weight: 1 },                    // someone standing in the field, gone as you come close
+    },
+  },
+  // Shaken and worse: footsteps behind you when you stop, that stop too.
+  footsteps: { chance: 0.3, steps: [2, 4], gap: 0.32, after: 0.25 },
+};
