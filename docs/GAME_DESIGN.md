@@ -26,7 +26,8 @@ Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138
 |---|---|
 | Drain after 2 am | 15 an hour in the dark; 10 in light (houses, the greenhouse, the village and town with the street lamps) |
 | Drain while hurt | 2 an hour at any hour, health under half (Nuno: 5 was too harsh) |
-| Seen falling | while it drains (hurt, or up after 2 am), the screen's edges pulse darker every 2.4 s, up to 0.3, at any level and on top of the stage's darkening |
+| Seen falling | while it drains (hurt, or up after 2 am), the screen's edges pulse darker every 2.4 s, up to 0.5, at any level and on top of the stage's darkening |
+| Seen low | the colour goes out of the world as it falls: none at 100, a quarter of the way to grey at 70, three quarters at 0 (the HUD keeps its colour) |
 | Sleep before 2 am | back to 100 |
 | Sleep after 2 am | at least 70 |
 | Still up at 6 am | the new day starts around you (crops grow, the bin pays); you stay where you are (home if in a cave, the mine or a run); no energy or health back; Sleepless |

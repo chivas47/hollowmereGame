@@ -36,7 +36,10 @@ export const VISIONS = {
   vignette: { uneasy: 0.35, shaken: 0.55, breaking: 0.72, breathe: 0.12, period: 6, colour: [18, 10, 32] },
   // While sanity is falling (badly hurt, or up after 2 am), at any stage: the edges pulse, slow as a heartbeat, adding
   // up to `pulse` to the darkness, so you see it go and not only the meter.
-  draining: { pulse: 0.3, period: 2.4 },
+  draining: { pulse: 0.5, period: 2.4 },
+  // The colour goes out of the world as sanity falls: none at full, `most` (0 to 1, towards grey) at zero. Shows how
+  // low it is on the screen itself, not only on the meter.
+  fade: { most: 0.75 },
   // Uneasy and worse: a shape at the edge of sight, gone when you come near or after a few seconds.
   glimpse: { every: [18, 36], lasts: 4, near: 72, fade: 0.6 },
   // Whispers in the ambience, louder as it falls.

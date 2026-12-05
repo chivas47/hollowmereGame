@@ -39,7 +39,7 @@ src/
     clearing.js       WOODS (materials), DEBRIS, ALDER, CREEP, START_CLUTTER
     layouts.js        LAYOUTS (grid edits and perks per farm type; v320: size { w, h } for a farm larger than 24 x 16), farmSize(id), CRATE contents; v340: BIG, each layout's `big` { apply, perks }, farmPlan(id, big) (size, land and perks)
     clothing.js       CLOTHES (slot, colour, tailoring item, defense), cloth
-    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, glimpse, whispers, phantoms, footsteps)
+    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, fade, glimpse, whispers, phantoms, footsteps)
     furniture.js      FURNITURE (v331: set, stock 'week'), SETS, WEEKLY, WALLPAPERS, FLOORS, RENOVATIONS, catalogue prices
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
@@ -135,7 +135,7 @@ src/
     world.js          tile queries, collision (v138: on a given map; moveBox uses pos.map), farmerMaps()/occupied(map)/mover() (v138: a map per farmer), facing(), placePlayer(), useEnergy(), soilOf(map), placeKey()/parsePlaceKey()
     player.js         movement, map exits, player sprite (respects G.lock)
     clock.js          advances time; roadmap 138a: drainTick (sanity.js) every 10 minutes, the new day around you at 6 am if still up
-    visions.js        roadmap 138b: what a falling mind shows: seen (phantoms, glimpse, footsteps; never saved), step(dt), spawnPhantom(kind), spotNear(), stage(), clear(), vignetteAlpha(stage, draining, t); layers 55 (phantoms, the glimpse) and 999 (the vignette); sfx whisper, phantomStep; event vision:vanished
+    visions.js        roadmap 138b: what a falling mind shows: seen (phantoms, glimpse, footsteps; never saved), step(dt), spawnPhantom(kind), spotNear(), stage(), clear(), vignetteAlpha(stage, draining, t), fadeOf(v); layers 55 (phantoms, the glimpse) and 999 (the vignette); sfx whisper, phantomStep; event vision:vanished
     sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick(), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())

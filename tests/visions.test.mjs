@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { on, emit } from '../src/core/events.js';
 import { T } from '../src/core/constants.js';
 import { VISIONS } from '../src/data/sanity.js';
-import { seen, step, stage, spawnPhantom, clear, vignetteAlpha } from '../src/systems/visions.js';
+import { seen, step, stage, spawnPhantom, clear, vignetteAlpha, fadeOf } from '../src/systems/visions.js';
 import { freshFarm } from './setup.mjs';
 
 const sounds = [];
@@ -108,4 +108,12 @@ test('the edges pulse while sanity is falling, even when steady, and are clear w
   assert.equal(vignetteAlpha('steady', true, 0), 0, 'and it fades between beats');
   assert.ok(vignetteAlpha('uneasy', true, P / 2) > vignetteAlpha('uneasy', false, P / 2), 'on top of the stage');
   assert.ok(vignetteAlpha('breaking', true, P / 2) <= 0.8, 'never past 0.8');
+});
+
+test('the colour goes out of the world as sanity falls: none at full, more the lower it is', () => {
+  assert.equal(fadeOf(100), 0);
+  assert.ok(fadeOf(90) > 0, 'already a little at 90');
+  assert.ok(fadeOf(40) > fadeOf(70));
+  assert.equal(fadeOf(0), VISIONS.fade.most);
+  assert.ok(VISIONS.fade.most < 1, 'never fully grey');
 });
