@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { on, emit } from '../src/core/events.js';
 import { T } from '../src/core/constants.js';
 import { VISIONS } from '../src/data/sanity.js';
-import { seen, step, stage, spawnPhantom, clear } from '../src/systems/visions.js';
+import { seen, step, stage, spawnPhantom, clear, vignetteAlpha } from '../src/systems/visions.js';
 import { freshFarm } from './setup.mjs';
 
 const sounds = [];
@@ -99,4 +99,13 @@ test('the small hours are darker, never pitch black, and dawn greys in before 6 
   for (const h of [2, 3, 4, 5]) assert.ok(at(h + 24) <= 0.8, `${h} am not pitch black`);
   assert.ok(at(29.5) < at(28), 'dawn coming at 5:30');
   assert.ok(Math.abs(lightAt(30 * 60).alpha - lightAt(6 * 60).alpha) < 0.01, '6 am matches the new morning');
+});
+
+test('the edges pulse while sanity is falling, even when steady, and are clear when it is not', () => {
+  const P = VISIONS.draining.period;
+  assert.equal(vignetteAlpha('steady', false, P / 2), 0, 'steady and not falling: nothing');
+  assert.ok(Math.abs(vignetteAlpha('steady', true, P / 2) - VISIONS.draining.pulse) < 1e-9, 'falling: the pulse at its height');
+  assert.equal(vignetteAlpha('steady', true, 0), 0, 'and it fades between beats');
+  assert.ok(vignetteAlpha('uneasy', true, P / 2) > vignetteAlpha('uneasy', false, P / 2), 'on top of the stage');
+  assert.ok(vignetteAlpha('breaking', true, P / 2) <= 0.8, 'never past 0.8');
 });

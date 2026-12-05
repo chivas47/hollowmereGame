@@ -10,7 +10,7 @@ export const SANITY = {
   dark: 15,               // an hour, awake after 2 am in the dark (Nuno)
   light: 10,              // an hour, in light: indoors, or the village and town once the street lamps are up
   sleepless: 2,           // the night's drain is doubled on a second night without sleep
-  hurt: 5,                // an hour, at any hour, while health is under hurtBelow of its top
+  hurt: 2,                // an hour, at any hour, while health is under hurtBelow of its top (Nuno: was 5, too harsh)
   hurtBelow: 0.5,
   lateSleep: 70,          // asleep in bed after 2 am: you wake with at least this
   sleeplessCap: 50,       // while sleepless, nothing but sleep raises sanity past this
@@ -34,6 +34,9 @@ export const LAMP_MAPS = ['village', 'town'];   // with the street lamps project
 export const VISIONS = {
   // The edges of the screen darken, by stage, breathing slowly (still with reduced motion).
   vignette: { uneasy: 0.35, shaken: 0.55, breaking: 0.72, breathe: 0.12, period: 6, colour: [18, 10, 32] },
+  // While sanity is falling (badly hurt, or up after 2 am), at any stage: the edges pulse, slow as a heartbeat, adding
+  // up to `pulse` to the darkness, so you see it go and not only the meter.
+  draining: { pulse: 0.3, period: 2.4 },
   // Uneasy and worse: a shape at the edge of sight, gone when you come near or after a few seconds.
   glimpse: { every: [18, 36], lasts: 4, near: 72, fade: 0.6 },
   // Whispers in the ambience, louder as it falls.

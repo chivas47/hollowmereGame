@@ -38,6 +38,11 @@ test('badly hurt, it drains at any hour', () => {
   assert.equal(drainRate(), 0);
 });
 
+test('being hurt wears at it gently: a whole day under half health leaves you still steady', () => {
+  assert.ok(SANITY.hurt <= 2, 'at most 2 an hour');
+  assert.ok(SANITY.max - SANITY.hurt * 20 >= 60, '20 hours hurt: not past steady');
+});
+
 test('sleep before 2 am restores all of it; after 2 am at least 70', () => {
   G.S.sanity.v = 20; G.S.time = 23 * 60; sleep(false);
   assert.equal(G.S.sanity.v, 100);

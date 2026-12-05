@@ -50,7 +50,7 @@ rule: if a playtest shows players watching the meter in daylight, the drains are
 | Awake after 2 am | 15 an hour, outdoors in the dark | From 100, 60 by 6 am: one sleepless night leaves you at about 40 |
 | Awake after 2 am, in light | 10 an hour | At home, indoors with a lamp, under the town's street lamps (the lamps project now slows the drain instead of moving the faint) |
 | A second night without sleep | double: 30 in the dark, 20 in light | Sleepless (below) |
-| Hurt: health under half | 5 an hour, at any hour | Nuno: sanity falls with time awake and with health. Depth in the mines drains nothing (Nuno: only the night) |
+| Hurt: health under half | 2 an hour, at any hour (was 5; Nuno, December 2026: too harsh) | Nuno: sanity falls with time awake and with health. Depth in the mines drains nothing (Nuno: only the night) |
 | A shadow's hit, a `psychic` hit | its damage, as sanity | Status system, `psychological` category |
 
 ### What restores it (proposed)
