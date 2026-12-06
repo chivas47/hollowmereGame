@@ -15,6 +15,7 @@ import { fmtGold } from '../core/format.js';
 import { HURT } from '../data/animation.js';
 import { playCutscene, seen } from './cutscene.js';
 import { resolveHit, addDamageSink, addResource, value } from './status/index.js';
+import { creatureDamage } from './difficulty.js';
 
 const INVULNERABLE = 1, KNOCKBACK = 10;
 // v281 (roadmap 93b): health low enough for the red pulse and the heartbeat; whether a farmer is in the red tint.
@@ -110,9 +111,9 @@ on('day:start', () => { G.S.hp = G.S.maxHp; });   // v332: farmer two's to their
 // health without knockback or the moment of safety a blow gives; health and energy for healing and draining effects.
 addDamageSink((o) => o === 'player', (o, hit) => {
   if (sheltered()) return;
-  const S = G.S;
-  S.hp = Math.max(0, S.hp - Math.max(1, Math.round(hit.amount)));
-  emit('player:hurt', { who: 'you', n: Math.round(hit.amount), x: S.x, y: S.y, map: S.map });
+  const S = G.S, n = Math.round(typeof hit.source === 'object' && hit.source && 'hp' in hit.source ? creatureDamage(hit.amount) : hit.amount);   // a creature's poison follows the difficulty
+  S.hp = Math.max(0, S.hp - Math.max(1, n));
+  emit('player:hurt', { who: 'you', n, x: S.x, y: S.y, map: S.map });
   changed();
   if (S.hp <= 0) faint();
 });

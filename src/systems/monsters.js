@@ -31,6 +31,7 @@ import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst } from './animation.js';
 import { motion } from '../core/motion.js';
+import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
@@ -280,7 +281,7 @@ addWorldUpdater((dt) => {
     if ((f === G.S ? G.block : f.block) > 0) {   // the sword's block sends it back
       s.vx = -s.vx; s.vy = -s.vy; s.back = true; s.t = SHOOT.life;
       emit('player:blocked', { x: s.x, y: s.y, who: f === G.S ? 'you' : 'p2' });
-    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(s.dmg, s.x, s.y, { source: s.owner || null, type: blowType(s.owner?.kind) }); }
+    } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(s.dmg), s.x, s.y, { source: s.owner || null, type: blowType(s.owner?.kind) }); }
   }
 });
 for (const ev of ['mine:floor', 'map:changed', 'day:start']) on(ev, () => { shots.length = 0; });
@@ -365,7 +366,7 @@ addWorldUpdater((dt) => {
     }
     if (untouchable(m)) { if (G.S.map !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
     if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
-    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
+    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1)), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
     if (G.S.map !== slimeMap) return;   // fainting moved us out
   }
 });
@@ -419,6 +420,7 @@ export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = fals
     return;
   }
   if (!resolved) dmg = resolveHit({ amount: dmg, type: 'physical', target: m, source: blading ? 'player' : null, crit }).amount;   // v396: resistances, shields
+  dmg = creatureHit(dmg);   // the difficulty setting: more health, so each hit takes off less
   const kb = knockbackOf(m.kind);   // v350: heavy kinds are pushed less
   m.hp -= dmg; m.hurt = 0.25; m.kx = kx * kb; m.ky = ky * kb;
   emit('monster:hit', { x: m.x, y: m.y, dmg, crit, kx, ky, kind: m.kind || 'slime', color: m.color, blade: blading });   // v264: kind and colour for the chips; v280: blade, a weapon's blow (a slash mark)

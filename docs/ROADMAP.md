@@ -611,6 +611,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 138c | Shadows | feature | queued | Three kinds, own art, the Shadows setting (gentle, full, off). |
 | 138d | Farm life restores it | feature | queued | Meals, friends at 4 hearts, the pet, festivals. |
 | 138e | Teaching and two-player | feature | queued | The Shaken tip card, the journal page, farmer two's own sanity. |
+| 139 | Difficulty | feature | in progress | Nuno's ask (December 2026): Easy, Normal, Hard, picked on the new game screen and changed any time from the menu. Scales creatures' damage (x0.5, x1, x1.5) and health (x0.75, x1, x1.5) only. No Stardew counterpart. |
 
 ## Done
 

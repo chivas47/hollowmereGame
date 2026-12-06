@@ -6,6 +6,7 @@ import { save } from '../core/state.js';
 import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal } from '../data/profile.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 import { HAIR_STYLES, BEARDS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
@@ -13,7 +14,7 @@ import { startLayout } from '../systems/layouts.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
-let draft = null, farmKind = NEW_FARM_LAYOUT;
+let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
 
 function preview() {
   const c = $('#cPreview'); if (!c) return;
@@ -37,6 +38,8 @@ function pressed() {
   $$('[data-pet-look]').forEach((b, i) => { const [body] = PET_LOOKS[draft.pet][i]; b.style.background = body; b.setAttribute('aria-pressed', String(draft.petLook === i)); });
   $$('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', String(farmKind === b.dataset.layout)));
   const d = $('#cLayoutDesc'); if (d) d.textContent = LAYOUTS[farmKind].desc;
+  $$('[data-difficulty]').forEach((b) => b.setAttribute('aria-pressed', String(level === b.dataset.difficulty)));
+  const dd = $('#cDifficultyDesc'); if (dd) dd.textContent = `${DIFFICULTIES[level].desc} You can change it any time in the menu, under Farms.`;
   preview();
 }
 
@@ -55,6 +58,7 @@ function finish() {
   closeModal();
   // The farm was built as an open field when it loaded; lay out the chosen kind and start over on it.
   G.S.layout = farmKind;
+  G.S.difficulty = level;
   startLayout(G.S);
   G.S.debris = null;
   emit('game:reset'); emit('game:loaded');
@@ -63,7 +67,7 @@ function finish() {
 }
 
 export function openCreation() {
-  draft = { ...structuredClone(DEFAULT_PROFILE), petLook: 0 }; farmKind = NEW_FARM_LAYOUT;
+  draft = { ...structuredClone(DEFAULT_PROFILE), petLook: 0 }; farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY;
   openModal(`<h2>A new farm</h2>
     <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>
     <div class="create">
@@ -84,7 +88,9 @@ export function openCreation() {
       <label class="petname">Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label></div>
     <div class="pick"><span>Farm</span>${Object.entries(LAYOUTS).sort(   // v339 (roadmap 118a): the new farm's layout first
       ([a], [b]) => (b === NEW_FARM_LAYOUT) - (a === NEW_FARM_LAYOUT)).map(([k, l]) => `<button data-layout="${k}">${l.name}</button>`).join('')}</div>
-    <p class="role" id="cLayoutDesc"></p>`,
+    <p class="role" id="cLayoutDesc"></p>
+    <div class="pick"><span>Difficulty</span>${Object.entries(DIFFICULTIES).map(([k, d]) => `<button data-difficulty="${k}">${d.name}</button>`).join('')}</div>
+    <p class="role" id="cDifficultyDesc"></p>`,
   [['Start farming', finish, true]]);
   $('#cName')?.focus({ preventScroll: true });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
@@ -103,6 +109,7 @@ $('#mbody').addEventListener('click', (e) => {
   else if (pet) draft.pet = pet.dataset.pet;
   else if (e.target.closest('[data-pet-look]')) draft.petLook = +e.target.closest('[data-pet-look]').dataset.petLook;
   else if (lay) farmKind = lay.dataset.layout;
+  else if (e.target.closest('[data-difficulty]')) level = e.target.closest('[data-difficulty]').dataset.difficulty;
   else return;
   pressed();
 });
