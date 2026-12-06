@@ -11,7 +11,8 @@ import { NPCS } from '../data/npcs.js';
 import { dressFor, breathes, holdsHat } from './wardrobe.js';
 import { underSky } from '../data/weather.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
-import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS } from '../data/schedules.js';
+import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS, sharedWalks } from '../data/schedules.js';
+import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
 import { topicFor, ownLine, againLine, tierFor } from './topics.js';
 import { yesterday } from './news.js';
@@ -94,10 +95,19 @@ function crowdOf(f) {
   return crowd.plan;
 }
 const rainy = () => RAIN_WEATHERS.includes(G.S.weather);   // v146: rain days (data/schedules.js rainDay)
+// 134g: light rain's walks with a friend under one umbrella (data/schedules.js sharedWalks), worked out once a day.
+let walksMemo = { key: null, list: [] };
+function walksToday() {
+  if (G.S.weather !== 'rain') return [];
+  if (walksMemo.key !== G.S.day) walksMemo = { key: G.S.day, list: sharedWalks(NPCS, G.S.day) };
+  return walksMemo.list;
+}
+// Under a friend's umbrella now: walking with them (a `with` block) in light rain, and they carry one.
+export const sharing = (n) => !!n?.block?.with && G.S.weather === 'rain' && !!RAINWEAR[n.block.with]?.umbrella;
 function blocksOf(n) {
   const f = festival();
   if (f) return n.def.noFestival ? [] : crowdOf(f)[n.id] || [];   // v53: the Lamplighter stays below
-  const wet = rainy(), day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day)) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
+  const wet = rainy(), day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day), walksToday()) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
   const seat = dinnerSeat(G.S, today(), n.id);   // v174: your birthday dinner comes first that evening
   const sweep = !wet && sweepBlock(n.id, G.S.lastWeather);   // 134e: the morning after a storm, sweeping the step
   const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : sweep ? [sweep, ...day] : day;
@@ -203,6 +213,13 @@ function follow(n, b, step, dt) {
   const lead = NPCRT.find((m) => m.id === b.with);
   if (!lead?.visible || (!lead.block && !b.home)) { travel(n, b.map, b.path[0], step, dt); return; }   // v151: b.home: walking them home
   const here = tileOf(n.x, n.y), there = tileOf(lead.x, lead.y);
+  if (sharing(n) && n.map === lead.map) {   // 134g: under their umbrella: beside them, not behind
+    const side = [[there.tx + 1, there.ty], [there.tx - 1, there.ty]].filter((s) => !solidNow(lead.map, s)).sort((a, b) => Math.abs(a[0] - here.tx) - Math.abs(b[0] - here.tx))[0];
+    if (side && Math.abs(here.ty - there.ty) + Math.abs(here.tx - there.tx) <= 4) {
+      if (here.tx === side[0] && here.ty === side[1]) { n.moving = false; n.route = null; return; }
+      travel(n, lead.map, side, step, dt); return;
+    }
+  }
   if (n.map === lead.map && Math.abs(here.tx - there.tx) + Math.abs(here.ty - there.ty) <= 1) { n.moving = false; n.route = null; return; }
   travel(n, lead.map, [there.tx, there.ty], step, dt);
 }
@@ -221,6 +238,7 @@ addUpdater((dt) => {
     if (n.snap) settle(n, t <= START ? null : b);
     if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null, resting: false }); }
     if (n.bench && onBench(n, dt, step)) continue;   // 134f: a break on a bench
+    if (n.hold > 0) { n.hold -= dt; n.moving = false; if (n.holdDir) n.dir = n.holdDir; continue; }   // 134g: stopped to chat (systems/neighbourTalk.js)
     if (n.wait > 0 && standingOn(n)) n.wait = 0;   // 134e: pausing on a round where someone has come to stand: move on
     if (n.wait > 0) { n.wait -= dt; n.moving = false; continue; }
     const h = homeOf(n), house = houseOf(n);
@@ -442,7 +460,7 @@ export function giveGift(n, item) {
 // 134d: and the weather, while they are out under the sky (n: where they are; found from def when not given).
 const outside = (n) => !!n && n.visible && underSky(n.map);
 export function lookOf(def, n = NPCRT.find((r) => r.id === def.id), busy = false) {
-  return dressFor(def, G.S.day, { weather: G.S.weather, outside: outside(n), busy });
+  return dressFor(def, G.S.day, { weather: G.S.weather, outside: outside(n) && !sharing(n), busy });   // 134g: under a friend's umbrella
 }
 
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
@@ -474,7 +492,10 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       if (idle && act === pose.act) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);   // 134d: the weather on them
       if (n.moving && KIDS.includes(n.id) && rainy() && outside(n)) { const k = (t + i * 0.37) % SPLASH.every; if (k < SPLASH.for) drawSplash(c, px, y, k / SPLASH.for); }   // 134e: puddles
-      if (look.umbrella) drawUmbrella(c, px, y, dir, look, { wind, t, seed: i });
+      if (look.umbrella) {   // 134g: held over a friend walking with them too
+        const f = NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);
+        drawUmbrella(c, px, y, dir, look, { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null });
+      }
     }
     if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
     else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);
