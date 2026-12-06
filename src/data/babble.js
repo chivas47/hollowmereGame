@@ -53,6 +53,6 @@ export const BABBLE = {
   pause: { ',': 0.14, ';': 0.16, ':': 0.16, '.': 0.3, '!': 0.3, '?': 0.32, '…': 0.36 },   // extra seconds after these
   ask: [3, 6],        // semitones the last two syllables before a question mark rise
   exclaim: { up: 2, louder: 1.25 },
-  mood: { happy: { up: 2, speed: 1.08 }, glum: { up: -3, speed: 0.88 } },
+  mood: { happy: { up: 2, speed: 1.08 }, glum: { up: -3, speed: 0.88 }, tired: { up: -2, speed: 0.8 } },   // 134i: tired, a mood for the day
   most: 80,           // syllables voiced at most; a longer speech types on in silence
 };

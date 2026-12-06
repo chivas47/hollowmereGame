@@ -18,6 +18,8 @@ import { topicFor, ownLine, againLine, tierFor } from './topics.js';
 import { yesterday } from './news.js';
 import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './conversations.js';
 import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
+import { moodOf, illToday, houseCall, paceFor, voiceFor, helloFor, saysMood } from './moods.js';
+import { MOODS } from '../data/moods.js';
 import { crowdPlan } from './crowd.js';
 import { floatOn } from '../data/traditions.js';
 import { buff } from './buffs.js';
@@ -107,10 +109,22 @@ function walksToday() {
 }
 // Under a friend's umbrella now: walking with them (a `with` block) in light rain, and they carry one.
 export const sharing = (n) => !!n?.block?.with && G.S.weather === 'rain' && !!RAINWEAR[n.block.with]?.umbrella;
+// 134i: who is ill today (systems/moods.js), worked out once for the day's weather; and a neighbour's mood now.
+let illMemo = { key: null, id: null };
+export function illNow() {
+  const k = `${G.S.day}:${G.S.weather}:${G.S.lastWeather}:${spouse()}`;
+  if (illMemo.key !== k) illMemo = { key: k, id: illToday(G.S.day, G.S.weather, G.S.lastWeather, spouse()) };
+  return illMemo.id;
+}
+export const moodNow = (n) => moodOf(n.def, { day: G.S.day, weather: G.S.weather, last: G.S.lastWeather, hour: G.S.time / 60, ill: illNow() });
 function blocksOf(n) {
   const f = festival();
   if (f) return n.def.noFestival ? [] : crowdOf(f)[n.id] || [];   // v53: the Lamplighter stays below
-  const wet = rainy(), day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day), walksToday()) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
+  const ill = illNow();
+  if (ill === n.id) return [];   // 134i: ill at home all day
+  const wet = rainy();
+  let day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day), walksToday()) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
+  if (ill && n.id === 'maren') day = houseCall(day, ill);   // 134i: Maren calls on them
   const seat = dinnerSeat(G.S, today(), n.id);   // v174: your birthday dinner comes first that evening
   const sweep = !wet && sweepBlock(n.id, G.S.lastWeather);   // 134e: the morning after a storm, sweeping the step
   const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : sweep ? [sweep, ...day] : day;
@@ -230,7 +244,7 @@ function follow(n, b, step, dt) {
 addUpdater((dt) => {
   const t = G.S.time, hour = t / 60;
   for (const n of NPCRT) {
-    let pace = paceOf(n.id, G.S.weather, hour);   // 134e: hurrying in rain, strolling of an evening
+    let pace = paceOf(n.id, G.S.weather, hour) * paceFor(moodNow(n));   // 134e: hurrying in rain, strolling of an evening; 134i: their mood
     if (G.talking === n.id) { n.moving = false; continue; }
     const blocks = blocksOf(n);
     let b = goalOf(blocks, t, LEAD / Math.min(1, pace));
@@ -341,8 +355,9 @@ export function startTalk(n) {
   if (!n.sitting) n.dir = OPPOSITE[G.S.dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
+  const mood = moodNow(n), voice = voiceFor(mood);   // 134i
   if (st.talked !== G.S.day) {
-    emote(n.id, !st.talked && !st.pts ? 'surprise' : 'wave');   // v124: the day's first hello; surprise on first meeting
+    emote(n.id, !st.talked && !st.pts ? 'surprise' : helloFor(mood));   // v124: the day's first hello; surprise on first meeting
     st.talked = G.S.day; gain(n.id, TALK_POINTS * (fest || buff('talk') ? 2 : 1));   // festival talks count double (v110: and with the hearth's blessing)
     extra = applyReward(n); changed();
   }
@@ -360,12 +375,13 @@ export function startTalk(n) {
   // 134h: on the day's first talk, an answer they remember, or a question, and something they notice about you
   const you = !nth ? youNow(G.S, d.id) : null, asked = G.S.talks.asked;
   const later = you && !partner && !festLine && laterFor(d, asked, G.S.day, you);
-  if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: later.line, extra }); return; }
-  const seen = you && noticeFor(d, G.S.day, you), lead = seen ? `${seen.line} ` : '';
+  if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: later.line, extra, mood: voice }); return; }
+  const seen = you && noticeFor(d, G.S.day, you), felt = you && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
+  const lead = seen ? `${seen.line} ` : felt ? `${mood.line} ` : '';
   if (seen?.kind === 'dressed') G.S.talks.wore.seen.push(d.id);
   const q = you && met && !partner && !festLine && !topic && questionFor(d, asked, G.S.day);
-  if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) } }); return; }
-  emit('ui:talk', { npc: n, text: lead + (festLine || topic || own), extra });
+  if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) }, mood: voice }); return; }
+  emit('ui:talk', { npc: n, text: lead + (festLine || topic || own), extra, mood: voice });
 }
 
 // 134h: your reply to a neighbour's question (data/conversations.js): remembered, a little heart up or down by its
@@ -529,12 +545,15 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
 })));
 
 // v124: a neighbour standing out in the rain sighs now and then (its own rolls, so the game's are untouched).
-const sighRoll = rng(0x51a4);
+// 134i: and anyone on your map shows their mood now and then (data/moods.js MOODS emote, every).
+const sighRoll = rng(0x51a4), moodRoll = rng(0x3009);
 addUpdater((dt) => {
-  if (!SIGH.weathers.includes(G.S.weather)) return;
+  const wet = SIGH.weathers.includes(G.S.weather);
   for (const n of NPCRT) {
-    const m = MAPS[n.map];
-    if (n.visible && !n.moving && n.map === G.S.map && m && !m.base && G.talking !== n.id && !emoteOf(n.id) && sighRoll() < dt / SIGH.every) emote(n.id, 'sigh');
+    if (!n.visible || n.map !== G.S.map || G.talking === n.id || emoteOf(n.id) || G.cut) continue;
+    const m = MAPS[n.map], k = MOODS[moodNow(n).kind];
+    if (wet && !n.moving && m && !m.base && sighRoll() < dt / SIGH.every) emote(n.id, 'sigh');
+    else if (k.emote && !n.moving && moodRoll() < dt / k.every) emote(n.id, k.emote);
   }
 });
 

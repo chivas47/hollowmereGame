@@ -104,6 +104,13 @@ A neighbour feels real when:
   a line in `data/topics.js` NEWS, and a test. Old saves get a migration step that starts the count from what they
   already have.
 
+## Moods (134i)
+
+`data/moods.js` LIFE: what lifts or lowers a neighbour, by weather, with the line they say about it. A new neighbour with
+a trade the weather touches should get an entry. Moods are seeded by the date and never saved. Being ill keeps someone
+home all day (systems/npcs.js blocksOf), so ILL.who never holds anyone who keeps a counter or a job you need; the week
+test walks a cold snap with Bram ill and Maren calling.
+
 ## Conversations (134h)
 
 `data/conversations.js` QUESTIONS: a question is about you, so anyone can ask it, worded their own way where it matters
