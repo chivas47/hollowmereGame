@@ -107,7 +107,9 @@ A neighbour feels real when:
 ## Conversations (134h)
 
 `data/conversations.js` QUESTIONS: a question is about you, so anyone can ask it, worded their own way where it matters
-(`ask: { any, [id] }`), or only by the people it belongs to (`who`). Every reply goes somewhere: a tone (a kind one
+(`ask: { any, [id] }`), or only by the people it belongs to (`who`). Every neighbour has one question of their own
+(`own_<id>`, from their life: Ines's bees, Corvin's forge, Pip's sleeping fish); a new neighbour needs one too, and no
+sentence in them is shared. Every reply goes somewhere: a tone (a kind one
 always), their answer back and a `later` line for days after, with the moment it waits for (`when`). A new question
 keeps those, and `tests/conversations.test.mjs` checks them. Noticing you (NOTICES) is a sentence before their line,
 never a line of its own.

@@ -32,6 +32,13 @@ test('every question goes somewhere: 2 or 3 replies, each with a tone, an answer
   }
 });
 
+test('every neighbour has a question only they ask, and no two neighbours share a sentence of their own', () => {
+  for (const id of IDS) assert.ok(QUESTIONS[`own_${id}`]?.who?.length === 1 && QUESTIONS[`own_${id}`].who[0] === id, id);
+  const own = Object.keys(QUESTIONS).filter((k) => k.startsWith('own_')).flatMap((k) => { const q = QUESTIONS[k]; return [q.ask, ...q.replies.flatMap((r) => [r.reply, r.later.line])]; });
+  assert.equal(new Set(own).size, own.length, 'a sentence said by two neighbours');
+  assert.ok(Math.min(...IDS.map((id) => asksFor(id).length)) >= 7, 'at least 7 questions each');
+});
+
 test('replies are never a trap: every question has a kind answer, and none costs more than a little', () => {
   for (const [k, q] of Object.entries(QUESTIONS)) assert.ok(q.replies.some((r) => r.tone === 'kind'), k);
   assert.ok(TONE_POINTS.kind > 0 && TONE_POINTS.kind <= 25, 'up a little: less than a quarter heart');
