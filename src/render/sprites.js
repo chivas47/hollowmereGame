@@ -3,6 +3,7 @@ import { T } from '../core/constants.js';
 import { CROPS } from '../data/crops.js';
 import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
+import { BREATH } from '../data/bodyLanguage.js';
 import { r, blink } from './pixel.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
@@ -198,14 +199,19 @@ export function walkSink(moving, walkT, p) {
   if (!moving || !P.bobs || !P.bodies?.[lookOf(p).body]?.bob) return 0;
   return P.bobs[P.walk[Math.floor(walkT * 12) % P.walk.length]] || 0;
 }
-function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null) {
+function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null, upper = null) {
   const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : 0;   // a, pass, b, pass
   const pf = !seated && act ? P.poses?.[act]?.[dir] : undefined, walking = moving && WALK_ACTS.includes(act) && pf !== undefined;
   const legs = (P.dirs[dir] ?? 0) * P.steps + step, f = seated ? P.seated[dir] : pf !== undefined && (!moving || walking) ? pf : legs;
   const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
   const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
   const sink = walking ? walkSink(true, walkT, p) : 0;   // the pose's top bobs with the walking legs under it
+  const rows = BREATH.rows, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, a weight shift, a shiver
   const draw = (layers, dy) => {
+    if (up) {   // the head and shoulders move, the legs and feet stay where they stand
+      strip(layers, dy, f, rows, P.h - rows);
+      return c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, rows, X + up.x, Y + dy + up.y, P.w, rows);
+    }
     if (!walking) return strip(layers, dy, f, 0, P.h);
     strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
   };
@@ -227,14 +233,14 @@ function flutter(c, px, py, p, wind) {
 }
 
 export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}) {
-  const { seated = false, blinkNow = false, act = null } = pose;
+  const { seated = false, blinkNow = false, act = null, upper = null } = pose;   // upper: { x, y } the top rows' shift (systems/bodyLanguage.js)
   if (p.small && !ready(PERSON.sheet)) {   // v166: a child (Pip), three quarters size, until the sheet (v223: with its child's body) loads
     c.save(); c.translate(px, py); c.scale(0.75, 0.75); c.translate(-px, -py);
     drawPerson(c, px, py, dir, moving, walkT, { ...p, small: false }, wind, pose); c.restore(); return;
   }
   const x = Math.round(px) - 5, y = Math.round(py) - 15, headY = y + (seated ? 2 : 0), st = moving ? Math.floor(walkT * 8) % 2 : 0, eye = '#2b211a';
   if (ready(PERSON.sheet)) {
-    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act);   // v222: hats are on the sheet too
+    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act, upper);   // v222: hats are on the sheet too
     flutter(c, px, py + (seated ? 2 : 0), p, wind);
     if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
     return;

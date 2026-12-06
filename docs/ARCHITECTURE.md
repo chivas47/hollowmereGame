@@ -61,7 +61,7 @@ src/
     hud.js            v322: HUD_LAYOUTS (over the field, beside it), firstLayout(saved, hasFarm): a new player starts over the field, a browser with a farm keeps the side column
     partner.js        v129: PARTNER (the second farmer's name, speed, look, where they stand beside you); v130: what only you can do (yours)
     emotes.js         v124: EMOTES (each reaction's length and gesture), GIFT_EMOTE by taste tier, SIGH (rain)
-    bodyLanguage.js   134f: IDLE kinds and timing, IDLE_WEIGHTS and IDLE_PEOPLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE
+    bodyLanguage.js   134f: IDLE kinds and timing (when: cold, snow, hot), IDLE_WEIGHTS and IDLE_PEOPLE, BREATH, SHIFT, HOT, PLAYER_IDLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE
     weatherMoves.js   134e: PACE (weather, evening, people), COVER (rain and shade under trees), KIDS, SPLASH, SNOWBALL, SWEEP (who sweeps where the morning after a storm)
     conversations.js  134h: QUESTION (chance, gap), TONE_POINTS, LATER (days an answer is brought up), NOTICE, QUESTIONS (ask, who, replies: label, tone, reply, later { line, when }), NOTICES
     moods.js          134i: MOODS (pace, voice, hello, emote, every), BASE, WEATHER_PULL, LIFE (per neighbour: up, down, lines), FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL (chance, who, call), ILL_LINES, SAID_CHANCE, MOOD_LINES
@@ -179,7 +179,7 @@ src/
     topics.js         v152: topicFor(def, ctx), the line about what is going on today, or null; npcs.js startTalk uses it
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
     chatter.js        v145: pairs() of idle neighbours side by side; turns them to each other with chat emotes, and festival moods
-    bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it
+    bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf (ctx: the weather felt, tired), leanOf, breathOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it
     weatherMoves.js   134e: paceOf(id, weather, hour), coverReason, coverOn/coverNear (open tiles below a tree), coverHere/coverFor (seeded), sweepBlock(id, lastWeather); pure, npcs.js walks by them
     snowballs.js      134e: snowPair, arcAt; on a snow day the children throw snowballs (and Pip one at you), drawn as entities; looks only, nothing saved
     conversations.js  134h: questionFor, laterFor, noticeFor, youNow (what a neighbour sees of you), newPiece (new clothes), remember, cleanTalks (merge); G.S.talks { asked: { id: { question: { a, day, told } } }, wore }; npcs.js startTalk asks, answerQuestion answers
@@ -286,7 +286,7 @@ src/
     doings.js         v147: drawDoing(c, px, py, dir, kind, t, look, { layer, moving, walkT }), the props (v191: letter-row sprites over one shared PAL) neighbours hold or set down (DOING_KINDS). 134a: each held prop marks its grips; heldParts() moves it to the sprite's real hand, closes a hand over each grip with a sleeve reaching when needed, draws it behind the body facing away (layer 'behind', before the person); worn doings (the satchel) are the look's gear
     weatherwear.js    134d: drawUmbrella (shaft from the umbrella pose's hand, PERSON.poseHands, the fist closed over it and a hooked handle below; from the side the fist is in front of the chest and the shaft rises along the front of the face; walking it bobs with the body, walkSink; canopy between hand and head, drops bouncing off), drawBreath; 134e: drawSplash (a child's step in rain); 134g: drawUmbrella's toward (leaning and wider over a friend sharing it); drawn over the person by systems/npcs.js
     neighbourTalk.js  134g: drawSaying(c, x, bottom, text), a small speech card wrapped to the line's width
-    bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act } (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes), waveAct(k)
+    bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, dy, ux, act } (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes), waveAct(k)
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
     arcade.js         the arcade cabinets' screens (v70)

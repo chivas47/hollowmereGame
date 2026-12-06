@@ -4,18 +4,52 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { NPCS } from '../src/data/npcs.js';
-import { IDLE, IDLE_PEOPLE } from '../src/data/bodyLanguage.js';
-import { idlesFor, pickIdle, tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
+import { IDLE, IDLE_PEOPLE, IDLE_WEIGHTS, SHIFT } from '../src/data/bodyLanguage.js';
+import { idlesFor, pickIdle, tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
 import { idlePose, waveAct } from '../src/render/bodyLanguage.js';
 import { PERSON } from '../src/data/personSheet.js';
 
-const kinds = (id, h) => idlesFor(id, h).map(([k]) => k);
+const kinds = (id, h, ctx) => idlesFor(id, h, ctx).map(([k]) => k);
 
 test('stretches in the morning, yawns at night, looks round any time', () => {
   assert.ok(kinds('bram', 7).includes('stretch') && !kinds('bram', 7).includes('yawn'));
   assert.ok(kinds('bram', 23).includes('yawn') && !kinds('bram', 23).includes('stretch'));
   assert.ok(kinds('bram', 25).includes('yawn'), 'past midnight too');
-  assert.deepEqual(kinds('bram', 14).sort(), ['look']);
+  assert.deepEqual(kinds('bram', 14).sort(), ['look', 'rock', 'scratch'], 'a mild afternoon: no weather idles');
+});
+
+test('they feel the weather: a shiver in the cold, stamping in snow, fanning on a hot afternoon; a yawn any time when tired', () => {
+  assert.ok(kinds('bram', 14, { cold: true }).includes('shiver') && !kinds('bram', 14).includes('shiver'));
+  assert.ok(kinds('bram', 14, { snow: true }).includes('stamp') && !kinds('bram', 14, { cold: true }).includes('stamp'));
+  assert.ok(kinds('bram', 14, { hot: true }).includes('fan') && !kinds('bram', 14).includes('fan'));
+  assert.ok(kinds('bram', 14, { tired: true }).includes('yawn') && !kinds('bram', 14).includes('yawn'));
+  assert.ok(!kinds('bram', 7, { not: ['stretch'] }).includes('stretch'), 'left out when asked');
+  for (const k of Object.keys(IDLE.kinds)) assert.ok(IDLE_WEIGHTS[k] > 0 || Object.values(IDLE_PEOPLE).some((w) => w[k] > 0), `${k} comes up for someone`);
+});
+
+test('still, but alive: breathing out of step, the weight from foot to foot, the feet never move', () => {
+  for (const seed of [0, 1, 7]) {
+    const out = [...Array(200).keys()].map((i) => breathOf(seed, i * 0.05)).filter(Boolean).length;
+    assert.ok(out > 40 && out < 130, `breathes out part of the time (${out} of 200)`);
+  }
+  const at = (seed) => [...Array(40).keys()].map((i) => breathOf(seed, i * 0.2)).join('');
+  assert.notEqual(at(0), at(1), 'two neighbours do not breathe in step');
+  tickIdle('pell', false, 0.1, 14);
+  const leans = new Set();
+  for (let i = 0; i < 400; i++) { tickIdle('pell', true, 0.1, 14); leans.add(leanOf('pell')); }
+  assert.ok(leans.has(-1) && leans.has(1), 'over one foot, then the other');
+  for (let i = 0; i < 25; i++) tickIdle('wren', true, 0.1, 14);
+  assert.equal(leanOf('wren'), 0, `square for the first ${SHIFT.after} s`);
+  tickIdle('pell', false, 0.1, 14);
+  assert.equal(leanOf('pell'), 0, 'square again on moving');
+  for (const k of Object.keys(IDLE.kinds)) for (let t = 0; t <= 1; t += 0.05) {
+    const p = idlePose(k, t, 'down');
+    assert.ok(p.dx === 0 && Math.abs(p.dy) <= 1 && Math.abs(p.ux) <= 1, `${k} at ${t}`);
+  }
+  assert.ok([0.2, 0.3, 0.7].some((t) => idlePose('rock', t, 'down').dy === -1), 'up on the toes');
+  assert.ok([...Array(20).keys()].some((i) => idlePose('shiver', i / 20, 'down').ux), 'a shiver shakes');
+  assert.equal(idlePose('fan', 0.5, 'left').dir, 'down', 'they turn to you to fan');
+  assert.equal(idlePose('scratch', 0.5, 'right').act, 'hathold');
 });
 
 test('only some carry a watch, and the clockmaker checks his most', () => {
