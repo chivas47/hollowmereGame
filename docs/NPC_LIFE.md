@@ -104,6 +104,14 @@ A neighbour feels real when:
   a line in `data/topics.js` NEWS, and a test. Old saves get a migration step that starts the count from what they
   already have.
 
+## Conversations (134h)
+
+`data/conversations.js` QUESTIONS: a question is about you, so anyone can ask it, worded their own way where it matters
+(`ask: { any, [id] }`), or only by the people it belongs to (`who`). Every reply goes somewhere: a tone (a kind one
+always), their answer back and a `later` line for days after, with the moment it waits for (`when`). A new question
+keeps those, and `tests/conversations.test.mjs` checks them. Noticing you (NOTICES) is a sentence before their line,
+never a line of its own.
+
 ## Their own voices (v295)
 
 Every neighbour has a voice in `src/data/voices.js`, written from their life: 4 more lines a friendship tier on top

@@ -36,7 +36,7 @@ const WEATHER_LINES = {
   snow: 'Snow is falling.',
   mist: 'Silvermist: a pale, warm mist over everything. The farm is watered, and mist lilies have opened in the Wilds.',
 };
-import { hearts, heartStr, giftOptions, giveGift, chooseScene, lookOf as todaysLook } from '../systems/npcs.js';
+import { hearts, heartStr, giftOptions, giveGift, chooseScene, answerQuestion, lookOf as todaysLook } from '../systems/npcs.js';
 import { drawPortrait, portraitSize, typeOut } from './talkbox.js';
 import { TIER_NAMES } from '../data/gifts.js';
 import { ITEM_KIND } from '../data/bag.js';
@@ -158,8 +158,8 @@ function giftPicker(npc) {
 }
 
 // 134b: a portrait from their own look, and their words typed out in their voice (ui/talkbox.js).
-on('ui:talk', ({ npc, text, extra, mood = null }) => {
-  talking = { npc, text, extra, mood };
+on('ui:talk', ({ npc, text, extra, mood = null, question = null }) => {
+  talking = { npc, text, extra, mood, question };
   const st = G.S.npcs[npc.id], d = npc.def, gifts = giftOptions(npc);
   const pr = G.S.profile, said = text.replace(/\{name\}/g, pr?.name || 'friend').replace(/\{fav\}/g, pr?.favourite || 'a good harvest');
   const [pw, ph] = portraitSize();
@@ -167,10 +167,14 @@ on('ui:talk', ({ npc, text, extra, mood = null }) => {
     + `<p class="said" aria-label="${esc(said)}">“<span class="words"></span><span class="unsaid" aria-hidden="true"></span>”</p>`;
   if (extra) html += `<p class="gift">${extra}</p>`;
   html += `<p class="hearts" aria-label="${hearts(st)} of ${st.married ? 14 : 10} hearts">${heartStr(st)}</p>`;
-  if (st.gifted === G.S.day) html += `<p class="role">You already gave ${d.name} a gift today.</p>`;
-  else if (!gifts.length) html += `<p class="role">Harvest or forage something to bring ${d.name} a gift.</p>`;
-  const actions = gifts.length ? [['Give a gift', () => giftPicker(npc)]] : [];
-  actions.push(['Goodbye', closeModal, true]);
+  let actions;
+  if (question) actions = question.replies.map((label, i) => [label, () => answerQuestion(npc, question.id, i), i === 0]);   // 134h: they asked you something
+  else {
+    if (st.gifted === G.S.day) html += `<p class="role">You already gave ${d.name} a gift today.</p>`;
+    else if (!gifts.length) html += `<p class="role">Harvest or forage something to bring ${d.name} a gift.</p>`;
+    actions = gifts.length ? [['Give a gift', () => giftPicker(npc)]] : [];
+    actions.push(['Goodbye', closeModal, true]);
+  }
   openModal(html, actions);
   drawPortrait($('#mbody .portrait'), todaysLook(d));
   typeOut($('#mbody .said .words'), said, d.id, mood);

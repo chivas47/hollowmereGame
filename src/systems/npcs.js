@@ -16,6 +16,8 @@ import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
 import { topicFor, ownLine, againLine, tierFor } from './topics.js';
 import { yesterday } from './news.js';
+import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './conversations.js';
+import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
 import { crowdPlan } from './crowd.js';
 import { floatOn } from '../data/traditions.js';
 import { buff } from './buffs.js';
@@ -338,6 +340,7 @@ export function startTalk(n) {
   G.talking = n.id;
   if (!n.sitting) n.dir = OPPOSITE[G.S.dir];   // 134f: on a bench they stay facing its way
   let extra = '';
+  const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
   if (st.talked !== G.S.day) {
     emote(n.id, !st.talked && !st.pts ? 'surprise' : 'wave');   // v124: the day's first hello; surprise on first meeting
     st.talked = G.S.day; gain(n.id, TALK_POINTS * (fest || buff('talk') ? 2 : 1));   // festival talks count double (v110: and with the hearth's blessing)
@@ -353,7 +356,28 @@ export function startTalk(n) {
   const own = partner ? partner[(G.S.day + d.seed + nth) % partner.length]
     : nth >= 2 ? againLine(d, G.S.day, nth) || ownLine(d, tierFor(d, h), G.S.day, nth)
     : ownLine(d, tierFor(d, h), G.S.day, nth);   // v295: their own pool, dealt so nothing repeats for weeks
-  emit('ui:talk', { npc: n, text: (!nth && fest?.lines?.[d.id]) || topic || own, extra });
+  const festLine = !nth && fest?.lines?.[d.id];
+  // 134h: on the day's first talk, an answer they remember, or a question, and something they notice about you
+  const you = !nth ? youNow(G.S, d.id) : null, asked = G.S.talks.asked;
+  const later = you && !partner && !festLine && laterFor(d, asked, G.S.day, you);
+  if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: later.line, extra }); return; }
+  const seen = you && noticeFor(d, G.S.day, you), lead = seen ? `${seen.line} ` : '';
+  if (seen?.kind === 'dressed') G.S.talks.wore.seen.push(d.id);
+  const q = you && met && !partner && !festLine && !topic && questionFor(d, asked, G.S.day);
+  if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) } }); return; }
+  emit('ui:talk', { npc: n, text: lead + (festLine || topic || own), extra });
+}
+
+// 134h: your reply to a neighbour's question (data/conversations.js): remembered, a little heart up or down by its
+// tone, and their answer back.
+export function answerQuestion(n, q, i) {
+  const r = QUESTIONS[q]?.replies[i];
+  if (!r) return;
+  const pts = TONE_POINTS[r.tone] || 0;
+  remember(G.S, n.id, q, i);
+  if (pts) { gain(n.id, pts); emote(n.id, pts > 0 ? 'happy' : 'frown'); }
+  changed();
+  emit('ui:talk', { npc: n, text: r.reply, mood: pts > 0 ? 'happy' : pts < 0 ? 'glum' : null });
 }
 
 // The first heart scene reached and not yet seen, if any.

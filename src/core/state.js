@@ -10,6 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { loadRecords } from '../systems/status/persist.js';
+import { cleanTalks } from '../systems/conversations.js';
 import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND } from '../data/gear.js';
 import { RARITY_AFFIXES } from '../data/affixes.js';
 import { ATTRIBUTES } from '../data/attributes.js';
@@ -72,6 +73,7 @@ export function newState() {
     tipsGen: TIPS_GEN,   // v319 (roadmap 111): the newest tip generation this farm was offered (data/tips.js since, core/stage.js)
     music: { history: [], lastFor: {} },   // v318: recent tracks and each place's last one (systems/musicDirector.js)
     reckoning: { done: 0, points: 0, lamps: 0, pending: false, again: 0, lid: false },   // v128: Bram's reckoning (systems/reckoning.js)
+    talks: { asked: {}, wore: { outfit: null, piece: null, since: 0, seen: [] } },   // 134h: your answers and the last outfit seen (systems/conversations.js)
     news: { day: 0, yesterday: {}, today: { museumAt: 0, spouseAt: null, quests: [], skills: [] } },   // v153: what you did, for the neighbours to talk about (systems/news.js)
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
@@ -240,6 +242,7 @@ export function merge(saved) {
   const sm = saved.music || {};   // v318
   s.music = { history: Array.isArray(sm.history) ? sm.history.filter((x) => typeof x === 'string').slice(0, 8) : [], lastFor: sm.lastFor && typeof sm.lastFor === 'object' ? { ...sm.lastFor } : {} };
   s.tips = Array.isArray(saved.tips) ? saved.tips.filter((id) => typeof id === 'string') : [];   // v311; v319: tips added since are settled after migrate() below
+  s.talks = cleanTalks(saved.talks, NPCS.map((d) => d.id));   // 134h
   const sn = saved.news || {}, st = sn.today || {};   // v153
   s.news = { day: sn.day || 0, yesterday: { ...(sn.yesterday || {}) }, today: { museumAt: st.museumAt || 0, spouseAt: st.spouseAt || null, quests: [...(st.quests || [])], skills: [...(st.skills || [])] } };
   s.partner = { ...newState().partner, energy: s.maxEnergy, hp: s.maxHp, ...(saved.partner || {}) };   // v143: hp   // v130; v131: a farm with a bigger energy bar starts them at its top
