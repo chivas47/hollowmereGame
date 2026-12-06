@@ -12,6 +12,7 @@ import { r, rng } from '../render/pixel.js';
 import { lean, shiftOf } from './wind.js';
 import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
+import { washingOut } from './villageWeather.js';
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 // Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.
@@ -58,6 +59,7 @@ function drawLine(c, line) {
   for (const X of [X0, X1]) { r(c, X, Y - 6, 2, 20, '#6b4a2b'); r(c, X - 1, Y - 6, 4, 1, '#553a21'); }
   const span = X1 - X0, sag = (i) => Math.round(Math.sin((i / span) * Math.PI) * 2);
   for (let i = 2; i < span; i++) r(c, X0 + i, Y - 5 + sag(i), 1, 1, '#d8d0c0');
+  if (!washingOut(G.S.weather, G.S.time)) { for (let i = 4; i < span - 2; i += 6) r(c, X0 + i, Y - 5 + sag(i), 1, 2, '#c0a070'); return; }   // 134j: in for the rain and the night: pegs left on the line
   const wash = washOf(line), gap = Math.floor((span - 4) / wash.length);
   wash.forEach((col, i) => {
     const gx = X0 + 4 + i * gap, w = Math.min(gap - 2, 9), top = Y - 4 + sag(gx - X0), hgt = 6 + (i % 2) * 2, s = shiftOf(lean(gx), 2);

@@ -210,6 +210,15 @@ const moved = (f, dx, dy = 0) => (R, t, grip) => {
 // 134e: a broom (redrawn): as long as a broom is (chest high), held in the hand at the hip, its top at the chest and its foot
 // on the ground in front. Swept side to side about the hand, as a lever: the foot one way, the top the other. Dust
 // flies off the end of each stroke.
+const WATERING = (R, t, grip) => {   // held low at the hip by its handle, the spout tipped over the bed
+  const tip = step(t, 0.8, 2);
+  R(3, -3, 5, 3, PAL.i); R(3, -3, 5, 1, PAL.I); R(3, -1, 5, 1, PAL.j);   // the can
+  R(4, -5, 3, 1, PAL.j); R(3, -4, 1, 1, PAL.j); R(7, -4, 1, 1, PAL.j);   // its handle
+  line(R, 8, -2, 11, -4 + tip, PAL.j); R(11, -5 + tip, 2, 1, PAL.i);     // the spout and its rose
+  const k = step(t, 6, 2);
+  R(12, -3 + tip + k, 1, 1, PAL.B); R(11, -1 + k, 1, 1, PAL.b);           // drops
+  grip(5, -5);
+};
 const BROOM = (R, t, grip) => {
   const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, tx = 4 - Math.round((2 + k) * 2 / 3);
   line(R, 4, -5, tx, -7, PAL.w); R(tx, -8, 1, 1, PAL.d);                              // the handle up from the hand to the chest, its end
@@ -286,6 +295,8 @@ const ART = {
       grip(4, -5 + k); R(4, -6 + k, 1, 2, PAL.w); R(4, -4 + k, 1, 2, PAL.I); R(5, -3 + k, 1, 1, PAL.i);
     } },
   },
+  // 134j: watering the garden on a dry morning: a can by its handle, the spout tipped, drops falling.
+  watercan: { held: { f: WATERING, side: moved(WATERING, -2) } },
   hammer: { held: { f: HAMMER, side: moved(HAMMER, -1) } },
   saw: {
     ground: (R, t) => { R.spr(5, -6, SAWHORSE); R(14, -4 + step(t, 6, 4), 1, 1, PAL.W); R(13, -1, 3, 1, PAL.p); },   // sawdust falling, a little heap
