@@ -6,6 +6,7 @@
 import { VENUES, venueMap } from './venues.js';
 import { homeMap } from './homes.js';
 import { VISITS, visitSpot } from './friends.js';
+import { RAINWEAR } from './wardrobe.js';
 
 const H = 60;
 const go = (from, to, map, ...path) => ({ from: from * H, to: to * H, map, path });
@@ -154,7 +155,8 @@ const DAYS = {
     ? [go(9, 17, 'beach', [4, 6], [18, 6])]
     : wd === 6   // v149: Sundays Kit tags along on Tavi's round
       ? [at(8, 12, 'town', [12, 8]), along(13, 16, 'village', 'tavi', [12, 8]), at(16, 21, 'village', [29, 9])]
-      : [at(8, 12, 'town', [12, 8]), go(12, 17, 'village', ...SQUARE), at(17, 21, 'village', [20, 14])]),
+      : [at(8, 12, 'town', [12, 8]), go(12, 15, 'village', ...SQUARE), { ...along(15, 16, 'village', 'pip', GREEN[0]), tag: true },   // 134g: tag with Pip on the green
+        go(16, 17, 'village', ...SQUARE), at(17, 21, 'village', [20, 14])]),
   // The Lamplighter only comes out after dark.
   lamp: () => [at(18, 26, 'sewer', [20, 3])],
 };
@@ -190,10 +192,19 @@ const RAIN = {
   wilmot: 'home',
   thorne: 'home', sabine: 'home', emmet: 'home',   // v178
 };
-export function rainDay(id, blocks) {
+// 134g: walks: a light rain's walks with a friend (sharedWalks); those go ahead, both under one umbrella.
+export function rainDay(id, blocks, walks = []) {
   const shelter = RAIN[id] || 'home';
   if (shelter === 'out') return blocks;
-  return blocks.flatMap((b) => (!OUTDOORS.has(b.map) ? [b] : shelter === 'home' ? [] : [at(b.from / H, b.to / H, ...shelter)]));
+  const under = (b) => walks.some((w) => (w.who === id && b.with === w.lead && b.from === w.from) || (w.lead === id && b.map === w.map && b.from < w.to && b.to > w.from));
+  return blocks.flatMap((b) => (!OUTDOORS.has(b.map) || under(b) ? [b] : shelter === 'home' ? [] : [at(b.from / H, b.to / H, ...shelter)]));
+}
+// 134g: the day's walks with a friend outdoors where the one in front carries an umbrella: in light rain they go
+// ahead, the friend under it too. [{ lead, who, from, to, map }].
+export function sharedWalks(defs, day) {
+  const out = [];
+  for (const d of defs) for (const b of scheduleFor(d, day)) if (b.with && !b.home && OUTDOORS.has(b.map) && RAINWEAR[b.with]?.umbrella) out.push({ lead: b.with, who: d.id, from: b.from, to: b.to, map: b.map });
+  return out;
 }
 
 // Farm paths are each neighbour's route through the field (data/npcs.js path).

@@ -1,0 +1,135 @@
+// 134g: neighbours talk to each other (data/neighbourTalk.js). Friends who meet on their rounds stop and chat with
+// picture bubbles for the topic; anyone else says hello in passing; stand close and you overhear a line; Kit and Pip
+// play tag. systems/npcs.js holds a neighbour still while `n.hold` runs. Looks only, on the maps a farmer is on,
+// nothing saved, and its own rolls, so the game's are untouched.
+import { G } from '../core/game.js';
+import { addUpdater, addLayer } from '../core/registry.js';
+import { on } from '../core/events.js';
+import { today, dateParts } from '../core/time.js';
+import { MEET, GREET, OVERHEAR, TOPIC_WEIGHTS, TALK_LINES, SHIPPED_NEWS, TAG } from '../data/neighbourTalk.js';
+import { areFriends } from '../data/friends.js';
+import { festivalOn } from '../data/festivals.js';
+import { NPCS } from '../data/npcs.js';
+import { SKILLS } from '../data/skills.js';
+import { rng } from '../render/pixel.js';
+import { drawSaying } from '../render/neighbourTalk.js';
+import { NPCRT } from './npcs.js';
+import { emote, emoteOf } from './emotes.js';
+import { tileOf, farmerMaps, playerTile } from './world.js';
+import { yesterday } from './news.js';
+
+const roll = rng(0x7a1c);
+
+// The picture bubble (an emote kind, data/emotes.js) for each topic.
+export const BUBBLE = { sun: 'talk_sun', rain: 'talk_rain', storm: 'talk_rain', snow: 'talk_snow', mist: 'talk_mist', food: 'talk_food', you: 'talk_you', news: 'talk_you', fest: 'talk_fest' };
+
+// What there is to talk about now, each with its weight. ctx: { weather, fest (a festival today or tomorrow), news }.
+export function topicsFor({ weather = 'sun', fest = null, news = null }) {
+  const w = TOPIC_WEIGHTS, out = [[TALK_LINES[weather] ? weather : 'sun', w.weather], ['food', w.food], ['you', w.you]];
+  if (newsLine(news)) out.push(['news', w.news]);
+  if (fest) out.push(['fest', w.fest]);
+  return out;
+}
+export function pickTopic(list, r) {
+  let at = r * list.reduce((s, [, n]) => s + n, 0);
+  for (const [k, n] of list) if ((at -= n) < 0) return k;
+  return list.at(-1)[0];
+}
+
+// The line about what you did yesterday, or null (the first thing there is, most notable first).
+export function newsLine(news, farmer = 'the farmer', npcs = NPCS) {
+  if (!news) return null;
+  const L = TALK_LINES.news, name = (id) => npcs.find((n) => n.id === id)?.name || id;
+  const fill = (s, o = {}) => s.replace(/\{farmer\}/g, farmer).replace('{spouse}', o.spouse || '').replace('{who}', o.who || '').replace('{skill}', o.skill || '');
+  if (news.wed) return fill(L.wed, { spouse: name(news.wed) });
+  if (news.won) return fill(L.won);
+  if (news.donated > 0) return fill(L.donated);
+  if (news.helped?.length) return fill(L.helped, { who: name(news.helped[0]) });
+  if (news.shipped >= SHIPPED_NEWS) return fill(L.shipped);
+  if (news.skills?.length) return fill(L.skills, { skill: (SKILLS[news.skills[0]]?.name || news.skills[0]).toLowerCase() });
+  return null;
+}
+// A line on a topic (r: 0 to 1, which one).
+export function lineFor(topic, r, { farmer = 'the farmer', news = null } = {}) {
+  if (topic === 'news') return newsLine(news, farmer) || lineFor('you', r, { farmer });
+  const list = TALK_LINES[topic] || TALK_LINES.sun;
+  return list[Math.floor(r * list.length) % list.length].replace(/\{farmer\}/g, farmer);
+}
+
+// Whether two neighbours a tile or so apart, both walking, are close enough to meet (tiles, the larger distance).
+export const close = (a, b, reach) => a.map === b.map && Math.max(Math.abs(a.tx - b.tx), Math.abs(a.ty - b.ty)) <= reach && (a.tx !== b.tx || a.ty !== b.ty);
+const faceTo = (a, b) => { const dx = b.tx - a.tx, dy = b.ty - a.ty; return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
+export const pairKey = (x, y) => (x < y ? `${x}|${y}` : `${y}|${x}`);
+
+// The chats going on: key -> { a, b (ids), left (seconds), topic, line, speaker, next }.
+export const chats = new Map();
+const lastMet = new Map(), greeted = new Map();   // key -> seconds since the game started; key -> day
+let clock = 0;
+export const chatOf = (id) => [...chats.values()].find((c) => c.a === id || c.b === id) || null;
+export function clearTalk() { chats.clear(); lastMet.clear(); greeted.clear(); for (const n of NPCRT) n.hold = 0; }
+on('game:loaded', clearTalk);
+
+function context() {
+  const S = G.S;
+  return { weather: S.weather, fest: festivalOn(today()) || festivalOn(dateParts(S.day + 1)), news: yesterday(S), farmer: S.profile?.name || 'the farmer' };
+}
+function say(c, ctx) {
+  c.topic = pickTopic(topicsFor(ctx), roll());
+  c.line = lineFor(c.topic, roll(), ctx);
+  c.speaker = c.speaker === c.a ? c.b : c.a;
+  c.next = MEET.talk;
+  emote(c.speaker, BUBBLE[c.topic]);
+}
+
+// One frame. Exported for tests.
+export function tick(dt) {
+  clock += dt;
+  if (G.cut) return;
+  const on = farmerMaps(), ctx = context();
+  for (const [k, c] of chats) {   // chats under way
+    const A = NPCRT.find((n) => n.id === c.a), B = NPCRT.find((n) => n.id === c.b);
+    if ((c.left -= dt) <= 0 || !A?.visible || !B?.visible || A.map !== B.map || G.talking === c.a || G.talking === c.b) {
+      chats.delete(k); lastMet.set(k, clock); if (A) A.hold = 0; if (B) B.hold = 0; continue;
+    }
+    A.hold = B.hold = c.left;
+    if ((c.next -= dt) <= 0) say(c, ctx);
+  }
+  const walkers = NPCRT.filter((n) => n.visible && n.moving && on.has(n.map) && !n.hold && !n.block?.with && G.talking !== n.id).map((n) => ({ n, map: n.map, ...tileOf(n.x, n.y) }));
+  for (const a of walkers) for (const b of walkers) {
+    if (a.n.id >= b.n.id || a.n.hold || b.n.hold || !close(a, b, Math.max(MEET.reach, GREET.reach))) continue;
+    const k = pairKey(a.n.id, b.n.id);
+    if (areFriends(a.n.id, b.n.id) && close(a, b, MEET.reach)) {
+      if (clock - (lastMet.get(k) ?? -Infinity) < MEET.again) continue;
+      lastMet.set(k, clock);
+      if (roll() >= MEET.chance) continue;
+      const c = { a: a.n.id, b: b.n.id, left: MEET.stop[0] + roll() * (MEET.stop[1] - MEET.stop[0]), speaker: b.n.id, next: 0.4 };
+      chats.set(k, c);
+      Object.assign(a.n, { hold: c.left, holdDir: faceTo(a, b), moving: false });
+      Object.assign(b.n, { hold: c.left, holdDir: faceTo(b, a), moving: false });
+    } else if (greeted.get(k) !== G.S.day) {
+      greeted.set(k, G.S.day);
+      if (roll() < GREET.chance && !emoteOf(a.n.id)) emote(roll() < 0.5 && !emoteOf(b.n.id) ? b.n.id : a.n.id, 'hello');
+    }
+  }
+  // Tag: Kit after Pip on the green (a `with` block); a catch, a laugh from both.
+  const kit = NPCRT.find((n) => n.id === 'kit'), pip = NPCRT.find((n) => n.id === 'pip');
+  if (kit?.block?.tag && pip && on.has(kit.map) && kit.map === pip.map) {
+    const k = tileOf(kit.x, kit.y), p = tileOf(pip.x, pip.y);
+    if (Math.abs(k.tx - p.tx) + Math.abs(k.ty - p.ty) <= 1 && clock - (lastMet.get('tag') ?? -Infinity) >= TAG.every) {
+      lastMet.set('tag', clock); emote('kit', 'happy'); emote('pip', 'surprise');
+    }
+  }
+}
+addUpdater(tick);
+
+// Overheard: a line over whoever is speaking, when you stand close to a chat on your map.
+addLayer(1005, (c) => {
+  if (G.cut || !chats.size) return;
+  const me = playerTile();
+  for (const ch of chats.values()) {
+    const s = NPCRT.find((n) => n.id === ch.speaker);
+    if (!s || s.map !== G.S.map || !ch.line) continue;
+    const t = tileOf(s.x, s.y);
+    if (Math.max(Math.abs(t.tx - me.tx), Math.abs(t.ty - me.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30, ch.line);
+  }
+});

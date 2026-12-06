@@ -63,6 +63,7 @@ src/
     emotes.js         v124: EMOTES (each reaction's length and gesture), GIFT_EMOTE by taste tier, SIGH (rain)
     bodyLanguage.js   134f: IDLE kinds and timing, IDLE_WEIGHTS and IDLE_PEOPLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE
     weatherMoves.js   134e: PACE (weather, evening, people), COVER (rain and shade under trees), KIDS, SPLASH, SNOWBALL, SWEEP (who sweeps where the morning after a storm)
+    neighbourTalk.js  134g: MEET (friends stop to chat), GREET (hello in passing), OVERHEAR, TOPIC_WEIGHTS, TALK_LINES (per topic; news lines), SHIPPED_NEWS, TAG
     gamepad.js        v126: PAD_BUTTONS (standard layout to actions), PAD_LABELS, PAD (dead zone, menu repeat)
     bag.js            v113: BAG_KINDS (the Bag's category tabs and icon tints), ITEM_KIND (every item's kind), ICON_COLOURS, MADE_FROM and madeFrom() (wine_plum -> plum), BAG_SORTS, BAG_VIEWS
     theatre.js        THEATRE, FILMS, SNACKS, TASTES (guests' film and snack kinds), ARCADE (v70)
@@ -178,6 +179,7 @@ src/
     bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it
     weatherMoves.js   134e: paceOf(id, weather, hour), coverReason, coverOn/coverNear (open tiles below a tree), coverHere/coverFor (seeded), sweepBlock(id, lastWeather); pure, npcs.js walks by them
     snowballs.js      134e: snowPair, arcAt; on a snow day the children throw snowballs (and Pip one at you), drawn as entities; looks only, nothing saved
+    neighbourTalk.js  134g: friends meeting on their rounds stop (n.hold, npcs.js) and chat in topic bubbles (BUBBLE, topicsFor, pickTopic, lineFor, newsLine from G.S.news); hellos in passing; Kit and Pip's tag; tick(dt), chats, chatOf; farmer maps only, nothing saved
     upgrades.js       smithy and carpentry purchases, material costs, recalcStats()
     family.js         children (G.S.children, G.S.baby, G.S.childAsk), growing up, hugs; divorce at the town hall (v53)
     nuts.js           tide nuts (G.S.nuts): beach digs, first island harvests and catches, the dig site bridge (tile 6) and its daily dig spots, the island trader (tile 5) (v66); the Smoke Peak gate (tile 7), its nut floors and summit cache (tile < in the mine), the puzzles: shells 8, basins 9, altar <, lantern ` (v67)
@@ -276,7 +278,8 @@ src/
     sprites.js        per-frame art: soil, crops, forage, people, chickens, slimes, fruit trees, giant crops, effects; v349 CODE_ART, the creatures drawn in code by name (a kind's sheet entry names its own)
     holding.js        drawHeldPose(): paints the held object and its grip (the player's and partner's tools); animated objects draw the grip inside their transform. 134a: handsOf(look, dir, moving, walkT), where the sprite's hands are this frame (PERSON.hands)
     doings.js         v147: drawDoing(c, px, py, dir, kind, t, look, { layer, moving, walkT }), the props (v191: letter-row sprites over one shared PAL) neighbours hold or set down (DOING_KINDS). 134a: each held prop marks its grips; heldParts() moves it to the sprite's real hand, closes a hand over each grip with a sleeve reaching when needed, draws it behind the body facing away (layer 'behind', before the person); worn doings (the satchel) are the look's gear
-    weatherwear.js    134d: drawUmbrella (shaft from the umbrella pose's hand, PERSON.poseHands; canopy between hand and head, drops bouncing off), drawBreath; 134e: drawSplash (a child's step in rain); drawn over the person by systems/npcs.js
+    weatherwear.js    134d: drawUmbrella (shaft from the umbrella pose's hand, PERSON.poseHands; canopy between hand and head, drops bouncing off), drawBreath; 134e: drawSplash (a child's step in rain); 134g: drawUmbrella's toward (leaning and wider over a friend sharing it); drawn over the person by systems/npcs.js
+    neighbourTalk.js  134g: drawSaying(c, x, bottom, text), a small speech card wrapped to the line's width
     bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act } (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes), waveAct(k)
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
@@ -498,6 +501,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 1001 | guide.js | The guided first day's arrow on the spot to go to (v308) |
 | 1001 | tips.js | A first-time tip's arrow (the Anvil, the shipping bin) (v311) |
 | 1001 | firstweek.js | The first week's goal arrow (v312); all three arrows use render/guide.js drawPointer, a chevron at the view's edge when off screen |
+| 1005 | neighbourTalk.js | 134g: an overheard line over a neighbour chatting near you (render/neighbourTalk.js drawSaying) |
 
 The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after layers up to 999 (not in caves or houses); after 8 pm it opens around the player. Layers 1000 and up draw over it. Indoors, indoors.js draws its own dark at 990 from the same keyframes (`lightAt()` in renderer.js), with pools cut out around LIGHTS (v100).
 

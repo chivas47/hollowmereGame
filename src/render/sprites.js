@@ -295,6 +295,15 @@ const EMOTE_ART = {
   frown: (c, x, y) => { const d = '#2b211a'; r(c, x + 3, y + 2, 1, 1, d); r(c, x + 5, y + 2, 1, 1, d); r(c, x + 3, y + 4, 3, 1, d); r(c, x + 2, y + 5, 1, 1, d); r(c, x + 6, y + 5, 1, 1, d); },
   angry: (c, x, y) => { const a = '#c0392b'; r(c, x + 3, y + 1, 1, 6, a); r(c, x + 5, y + 1, 1, 6, a); r(c, x + 2, y + 2, 5, 1, a); r(c, x + 2, y + 5, 5, 1, a); },
   surprise: (c, x, y) => { const a = '#d94a5a'; r(c, x + 4, y + 1, 1, 4, a); r(c, x + 4, y + 6, 1, 1, a); },
+  // 134g: topics, 7x6 pictures inside the bubble (systems/neighbourTalk.js)
+  hello: (c, x, y) => { const s = '#e0b089', d = '#9a6a4a'; r(c, x + 3, y + 2, 1, 3, s); r(c, x + 4, y + 1, 1, 4, s); r(c, x + 5, y + 2, 1, 3, s); r(c, x + 6, y + 3, 1, 2, s); r(c, x + 3, y + 5, 4, 2, s); r(c, x + 2, y + 4, 1, 2, s); r(c, x + 3, y + 7, 4, 1, d); },
+  talk_sun: (c, x, y) => { const a = '#f0b429', b = '#e08a1e'; r(c, x + 3, y + 2, 3, 3, a); r(c, x + 4, y + 1, 1, 1, b); r(c, x + 4, y + 5, 1, 1, b); r(c, x + 2, y + 3, 1, 1, b); r(c, x + 6, y + 3, 1, 1, b); r(c, x + 2, y + 1, 1, 1, b); r(c, x + 6, y + 5, 1, 1, b); r(c, x + 2, y + 5, 1, 1, b); r(c, x + 6, y + 1, 1, 1, b); },
+  talk_rain: (c, x, y) => { const g = '#8a96a6', d = '#4a7ab8'; r(c, x + 2, y + 2, 5, 2, g); r(c, x + 3, y + 1, 2, 1, g); r(c, x + 1, y + 3, 1, 1, g); r(c, x + 7, y + 3, 1, 1, g); r(c, x + 2, y + 5, 1, 1, d); r(c, x + 4, y + 6, 1, 1, d); r(c, x + 6, y + 5, 1, 1, d); },
+  talk_snow: (c, x, y) => { const a = '#7ab0d8'; r(c, x + 4, y + 1, 1, 6, a); r(c, x + 1, y + 4, 7, 1, a); r(c, x + 2, y + 2, 1, 1, a); r(c, x + 6, y + 2, 1, 1, a); r(c, x + 2, y + 6, 1, 1, a); r(c, x + 6, y + 6, 1, 1, a); },
+  talk_mist: (c, x, y) => { const a = '#9aa4b0'; r(c, x + 1, y + 2, 5, 1, a); r(c, x + 3, y + 4, 5, 1, a); r(c, x + 1, y + 6, 6, 1, a); },
+  talk_food: (c, x, y) => { const a = '#c98a3a', b = '#e8b868', d = '#8a5a2a'; r(c, x + 2, y + 3, 5, 3, a); r(c, x + 3, y + 2, 3, 1, a); r(c, x + 3, y + 3, 1, 1, b); r(c, x + 5, y + 3, 1, 1, b); r(c, x + 2, y + 6, 5, 1, d); },
+  talk_you: (c, x, y) => { const h = '#e2c25a', d = '#a8862a', s = '#e0b089'; r(c, x + 1, y + 3, 7, 1, h); r(c, x + 3, y + 1, 3, 2, h); r(c, x + 3, y + 2, 3, 1, d); r(c, x + 3, y + 4, 3, 2, s); r(c, x + 4, y + 6, 1, 1, s); },
+  talk_fest: (c, x, y) => { const p = '#5a4a3a', a = '#d94a5a', b = '#f0b429', g = '#5aa05a'; r(c, x + 1, y + 1, 7, 1, p); r(c, x + 1, y + 2, 2, 2, a); r(c, x + 2, y + 4, 1, 1, a); r(c, x + 4, y + 2, 1, 2, b); r(c, x + 4, y + 4, 1, 1, b); r(c, x + 6, y + 2, 2, 2, g); r(c, x + 6, y + 4, 1, 1, g); },
   chat: (c, x, y, k) => { const d = '#2b211a', n = 1 + (Math.floor(k * 6) % 3); for (let i = 0; i < n; i++) r(c, x + 2 + i * 2, y + 4, 1, 1, d); },   // v145: dots, typed out
 };
 export function drawEmote(c, px, py, kind, k, p) {

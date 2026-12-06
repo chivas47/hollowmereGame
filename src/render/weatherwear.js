@@ -15,21 +15,24 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 // The canopy is centred between the hand and the head, so the shaft runs beside the face, never across it. The arm
 // is the sheet's umbrella pose (hand at shoulder height, PERSON.poseHands), drawn by the person; the shaft runs up from
 // the hand, with the crook of the handle just below it.
-export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true } = {}) {
+// 134g: toward: [dx, dy] to a friend sharing it; the canopy leans their way to cover them both.
+export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true, toward = null } = {}) {
   const X = Math.round(px), Y = Math.round(py), [dx, dy] = PERSON.poseHands?.umbrella?.[dir] || [4, -8], hx = X + dx, hy = Y + dy;
-  const cx = Math.round((hx + X) / 2), rim = Y - 20 + headDy(look), col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
+  const sx = toward ? Math.max(-6, Math.min(6, Math.round(toward[0] / 2))) : 0, sy = toward ? Math.max(-7, Math.min(0, Math.round(toward[1] / 2))) : 0;
+  const cx = Math.round((hx + X) / 2) + sx, rim = Y - 20 + headDy(look) + sy, col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
   const lean = Math.max(-1, Math.min(1, Math.round(wind)));
   r(c, hx, rim + 1, 1, hy - rim - 1, SHAFT);   // the shaft, down to the hand
   r(c, hx, hy + 1, 1, 1, SHAFT);               // the crook under it
-  const rows = [[7, 0], [7, -1], [6, -2], [5, -3], [3, -4]];
+  const g = toward ? 4 : 0;   // 134g: wider over two
+  const rows = [[7 + g, 0], [7 + g, -1], [6 + g, -2], [5 + g, -3], [3 + g, -4]];
   for (const [w, j] of rows) {
     const s = j <= -3 ? lean : 0;
     r(c, cx - w + s, rim + j, w * 2 + 1, 1, col);
     r(c, cx + w - 1 + s, rim + j, 2, 1, dark);   // shade on the right
     if (j < 0 && j > -4) r(c, cx - w + 1 + s, rim + j, 2, 1, lit);   // light from the top left
   }
-  r(c, cx - 7, rim, 15, 1, dark);   // the rim
-  for (let k = -6; k <= 6; k += 4) r(c, cx + k, rim + 1, 1, 1, dark);   // rib tips
+  r(c, cx - 7 - g, rim, 15 + g * 2, 1, dark);   // the rim
+  for (let k = -6 - g; k <= 6 + g; k += 4) r(c, cx + k, rim + 1, 1, 1, dark);   // rib tips
   r(c, cx + lean, rim - 5, 1, 1, SHAFT);   // the ferrule on top
   if (!raining) return;
   for (let i = 0; i < WEATHERWEAR.drops; i++) {   // drops land on the canopy and bounce off, outward
@@ -38,8 +41,8 @@ export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, 
     r(c, cx + off + Math.round(k * 2) * side, surf - Math.round(Math.sin(k * Math.PI) * 3), 1, 1, DROP);
   }
   const drip = (t * 1.3 + seed) % 1;   // and drip off the rim
-  r(c, cx - 7, rim + 1 + Math.round(drip * 5), 1, 1, DROP);
-  r(c, cx + 7, rim + 1 + Math.round(((drip + 0.5) % 1) * 5), 1, 1, DROP);
+  r(c, cx - 7 - g, rim + 1 + Math.round(drip * 5), 1, 1, DROP);
+  r(c, cx + 7 + g, rim + 1 + Math.round(((drip + 0.5) % 1) * 5), 1, 1, DROP);
 }
 
 // A puff of breath in front of the mouth, every few seconds, rising and fading (not seen from behind).
