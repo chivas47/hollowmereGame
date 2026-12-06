@@ -39,6 +39,14 @@ test('every neighbour has a question only they ask, and no two neighbours share 
   assert.ok(Math.min(...IDS.map((id) => asksFor(id).length)) >= 7, 'at least 7 questions each');
 });
 
+test('the questions everyone asks, each in their own words: no two neighbours ask the same sentence', () => {
+  for (const [k, q] of Object.entries(QUESTIONS)) {
+    if (q.who) continue;
+    const words = IDS.map((id) => askOf(q, id));
+    assert.equal(new Set(words).size, IDS.length, `${k}: two neighbours ask it the same way`);
+  }
+});
+
 test('replies are never a trap: every question has a kind answer, and none costs more than a little', () => {
   for (const [k, q] of Object.entries(QUESTIONS)) assert.ok(q.replies.some((r) => r.tone === 'kind'), k);
   assert.ok(TONE_POINTS.kind > 0 && TONE_POINTS.kind <= 25, 'up a little: less than a quarter heart');

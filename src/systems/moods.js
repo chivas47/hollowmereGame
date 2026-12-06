@@ -22,13 +22,13 @@ export function illToday(day, weather, last, not = null) {
 }
 
 // def's mood now: { kind, line }. ctx: { day, weather, last (yesterday's weather), hour, ill (today's ill id or null) }.
-// line: what they might say about it (null for fine).
+// line: what they might say about it (null for fine); first: a cold snap's ill or busy day, said before anything else.
 export function moodOf(def, { day, weather, last, hour, ill = null }) {
   const id = def.id;
-  if (ill === id) return { kind: 'ill', line: oneOf(ILL_LINES, pick(day, def.seed, 35)) };
+  if (ill === id) return { kind: 'ill', line: oneOf(ILL_LINES, pick(day, def.seed, 35)), first: true };
   if (afterFestival(day) && hour < AFTER_FESTIVAL.until) return { kind: 'tired', line: AFTER_FESTIVAL.line };
   if (FIRST_SNOW.who.includes(id) && freshSnow(weather, last)) return { kind: 'wild', line: FIRST_SNOW.line };
-  if (id === BUSY.who && coldSnap(day, weather, last)) return { kind: 'tired', line: BUSY.line };
+  if (id === BUSY.who && coldSnap(day, weather, last)) return { kind: 'tired', line: BUSY.line, first: true };
   const w = { ...BASE }, life = LIFE[id] || {};
   for (const [k, v] of Object.entries(WEATHER_PULL[weather] || {})) w[k] = (w[k] || 0) + v;
   const up = life.up?.includes(weather), down = life.down?.includes(weather);

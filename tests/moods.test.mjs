@@ -102,3 +102,16 @@ test('in the game: ill at home on a cold snap, saying so in a glum voice; a fest
   assert.ok(ILL_LINES.some((l) => said[0].text.startsWith(l)), said[0].text);
   assert.equal(said[0].mood, 'glum');
 });
+
+test('in a cold snap they say they are ill (or run off their feet) first, before anything they notice about you', () => {
+  // a cold-snap day with someone other than Bram ill (the talk above used Bram's day: today's talks are counted)
+  const day = [...Array(28).keys()].map((i) => 85 + i).find((d) => illToday(d, 'snow', 'snow') && illToday(d, 'snow', 'snow') !== 'bram');
+  for (const id of [illToday(day, 'snow', 'snow'), 'maren']) {
+    freshFarm({ profile: { name: 'Robin', farm: 'Elm' }, time: 12 * 60, day, weather: 'snow', lastWeather: 'snow', map: 'village', energy: 5 });
+    G.S.npcs[id].pts = 50; G.S.npcs[id].talked = day - 1; said = []; G.talking = null;
+    const n = NPCRT.find((x) => x.id === id), m = moodNow(n);
+    assert.ok(m.first, id);
+    startTalk(n);
+    assert.ok(said[0].text.startsWith(m.line), `${id}: ${said[0].text}`);
+  }
+});
