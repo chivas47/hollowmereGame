@@ -1,4 +1,4 @@
-// v154: a week watched. Every neighbour walked through eleven days at the game's own pace (sun, rain, storm, snow,
+// v154: a week watched. Every neighbour walked through twelve days (134i: a cold snap with someone ill) at the game's own pace (sun, rain, storm, snow,
 // two festivals and a Sunday), with the real updaters: nobody stands on anything solid, nobody stands on top of
 // someone else for more than a moment, and everyone gets to every place they mean to spend an hour or more.
 import { test } from 'node:test';
@@ -12,7 +12,7 @@ import { MAPS, SOLID } from '../src/data/maps.js';
 import { freshFarm } from './setup.mjs';
 
 const DT = 0.125, MINUTES = 0.25;   // a real eighth of a second is a quarter of a game minute (TICK: 5 s per 10 min)
-const DAYS = [[2, 'sun'], [3, 'sun'], [4, 'rain'], [5, 'sun'], [6, 'storm'], [7, 'sun'], [8, 'sun'], [9, 'sun'], [13, 'sun'], [24, 'sun'], [25, 'snow']];
+const DAYS = [[2, 'sun'], [3, 'sun'], [4, 'rain'], [5, 'sun'], [6, 'storm'], [7, 'sun'], [8, 'sun'], [9, 'sun'], [13, 'sun'], [24, 'sun'], [25, 'snow'], [105, 'snow', 'snow']];   // 134i: day 105, a cold snap: Bram ill at home, Maren calls
 const MOMENT = 1;   // game minutes two may share a tile standing (one passing through the other's spot)
 
 // v262 (roadmap 86): Math.random is seeded for the week, so the test checks the same week every run. Seed 14 (of the
@@ -31,8 +31,8 @@ test('a week of neighbours: on open ground, never on top of each other, and alwa
 function week() {
   freshFarm(); emit('game:loaded');
   const solid = [], stacked = new Map(), missed = [], sat = new Set();
-  for (const [day, weather] of DAYS) {
-    Object.assign(G.S, { day, weather, time: 6 * 60 }); NPCRT.forEach((n) => { n.snap = true; });
+  for (const [day, weather, lastWeather = 'sun'] of DAYS) {
+    Object.assign(G.S, { day, weather, lastWeather, time: 6 * 60 }); NPCRT.forEach((n) => { n.snap = true; });
     const blocks = new Map(), got = new Set();
     while (G.S.time < 26 * 60) {
       G.S.time += MINUTES; runUpdaters(DT);

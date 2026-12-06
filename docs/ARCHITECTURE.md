@@ -64,6 +64,7 @@ src/
     bodyLanguage.js   134f: IDLE kinds and timing, IDLE_WEIGHTS and IDLE_PEOPLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE
     weatherMoves.js   134e: PACE (weather, evening, people), COVER (rain and shade under trees), KIDS, SPLASH, SNOWBALL, SWEEP (who sweeps where the morning after a storm)
     conversations.js  134h: QUESTION (chance, gap), TONE_POINTS, LATER (days an answer is brought up), NOTICE, QUESTIONS (ask, who, replies: label, tone, reply, later { line, when }), NOTICES
+    moods.js          134i: MOODS (pace, voice, hello, emote, every), BASE, WEATHER_PULL, LIFE (per neighbour: up, down, lines), FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL (chance, who, call), ILL_LINES, SAID_CHANCE, MOOD_LINES
     neighbourTalk.js  134g: MEET (friends stop to chat), GREET (hello in passing), OVERHEAR, TOPIC_WEIGHTS, TALK_LINES (per topic; news lines), SHIPPED_NEWS, TAG
     gamepad.js        v126: PAD_BUTTONS (standard layout to actions), PAD_LABELS, PAD (dead zone, menu repeat)
     bag.js            v113: BAG_KINDS (the Bag's category tabs and icon tints), ITEM_KIND (every item's kind), ICON_COLOURS, MADE_FROM and madeFrom() (wine_plum -> plum), BAG_SORTS, BAG_VIEWS
@@ -181,6 +182,7 @@ src/
     weatherMoves.js   134e: paceOf(id, weather, hour), coverReason, coverOn/coverNear (open tiles below a tree), coverHere/coverFor (seeded), sweepBlock(id, lastWeather); pure, npcs.js walks by them
     snowballs.js      134e: snowPair, arcAt; on a snow day the children throw snowballs (and Pip one at you), drawn as entities; looks only, nothing saved
     conversations.js  134h: questionFor, laterFor, noticeFor, youNow (what a neighbour sees of you), newPiece (new clothes), remember, cleanTalks (merge); G.S.talks { asked: { id: { question: { a, day, told } } }, wore }; npcs.js startTalk asks, answerQuestion answers
+    moods.js          134i: moodOf(def, { day, weather, last, hour, ill }) -> { kind, line }, illToday, houseCall (Maren's hour at the door), paceFor, voiceFor, helloFor, saysMood; pure, nothing saved. npcs.js moodNow(n), illNow()
     neighbourTalk.js  134g: friends meeting on their rounds stop (n.hold, npcs.js) and chat in topic bubbles (BUBBLE, topicsFor, pickTopic, lineFor, newsLine from G.S.news); hellos in passing; Kit and Pip's tag; tick(dt), chats, chatOf; farmer maps only, nothing saved
     upgrades.js       smithy and carpentry purchases, material costs, recalcStats()
     family.js         children (G.S.children, G.S.baby, G.S.childAsk), growing up, hugs; divorce at the town hall (v53)
