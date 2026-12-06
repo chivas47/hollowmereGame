@@ -479,9 +479,11 @@ POSE_OPS = {
     # a wave, the hand back and forth between two frames (only facing you or away: they turn to wave)
     'wave': {'down': _one_up(12, 1, (13, 10), [(13, 12), (13, 11)]), 'up': _one_up(3, -1, (2, 10), [(2, 12), (2, 11)]), 'right': []},
     'wave2': {'down': _one_up(12, 1, (14, 10), [(13, 12), (13, 11)]), 'up': _one_up(3, -1, (1, 10), [(2, 12), (2, 11)]), 'right': []},
-    # an umbrella's handle at shoulder height, the elbow bent (render/weatherwear.js puts the shaft in PERSON.poseHands)
+    # an umbrella's handle at shoulder height, the elbow bent (render/weatherwear.js puts the shaft in PERSON.poseHands).
+    # From the side the elbow stays at the hip and the forearm comes forward across the chest to a fist just in front
+    # of it; the shaft rises from the fist along the front of the face, the nose past it.
     'umbrella': {'down': _one_up(12, 1, (13, 12), [(13, 13)]), 'up': _one_up(3, -1, (2, 12), [(2, 13)]),
-                 'right': _SIDE_OFF + [('move', (8, 14), [(4, 13, None)]), ('move', (9, 15), [(3, 12, None)])]},   # held behind, clear of the face
+                 'right': [('move', (8, 14), [(9, 15, None), (10, 14, None), (11, 14, None)]), ('move', (9, 15), [(12, 14, None)])]},
   },
   'child': {
     'stretch': {'down': _kid_stretch(4, -1) + _kid_stretch(11, 1), 'up': _kid_stretch(4, -1) + _kid_stretch(11, 1), 'right': []},
@@ -684,7 +686,7 @@ def build(path, js, preview=None):
             # 134f: poses[pose][dir], idle poses with an arm moved (systems/bodyLanguage.js)
             'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
             # where the umbrella pose's hand is, from the feet (render/weatherwear.js)
-            'poseHands': {'umbrella': {'down': [5, -8], 'up': [-6, -8], 'right': [-5, -8], 'left': [4, -8]}},
+            'poseHands': {'umbrella': {'down': [5, -8], 'up': [-6, -8], 'right': [4, -6], 'left': [-5, -6]}},
             'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'styles': styles,
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}},

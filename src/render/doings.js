@@ -207,12 +207,16 @@ const moved = (f, dx, dy = 0) => (R, t, grip) => {
   M.spr = (ox, oy, rows) => R.spr(ox + dx, oy + dy, rows);
   f(M, t, (x, y) => grip(x + dx, y + dy));
 };
-// 134e: a broom, the bristles swept side to side on the ground in front, a puff of dust on each stroke
+// 134e: a broom (redrawn): as long as a broom is (chest high), held in the hand at the hip, its top at the chest and its foot
+// on the ground in front. Swept side to side about the hand, as a lever: the foot one way, the top the other. Dust
+// flies off the end of each stroke.
 const BROOM = (R, t, grip) => {
-  const k = step(t, 2.5, 2);
-  R(4, -7, 1, 1, PAL.w); R(5, -4, 1, 2, PAL.w); R(6, -2, 1, 1, PAL.w);                // the handle, down from the hand
-  R(5 + k, -1, 3, 1, PAL.y); R(5 + k, 0, 3, 1, PAL.z);                                // the bristles
-  if (k) R(9, -1, 1, 1, PAL.L); else R(4, 0, 1, 1, PAL.L);                            // dust
+  const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, tx = 4 - Math.round((2 + k) * 2 / 3);
+  line(R, 4, -5, tx, -7, PAL.w); R(tx, -8, 1, 1, PAL.d);                              // the handle up from the hand to the chest, its end
+  line(R, 4, -5, fx, -2, PAL.w);                                                      // and down to the foot
+  R(fx - 1, -2, 3, 1, PAL.d);                                                         // the binding
+  R(fx - 2, -1, 5, 1, PAL.y); R(fx - 2, 0, 5, 1, PAL.z);                              // the bristles, splayed on the ground
+  if (k) R(fx + 3 * k, 0, 1, 1, PAL.L);                                               // dust at the end of a stroke
   grip(4, -5);
 };
 const ART = {

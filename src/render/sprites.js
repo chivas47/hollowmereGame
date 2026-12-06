@@ -192,15 +192,22 @@ function childArt(c, x, y, stage, i) {
 // v223: the head's parts drawn on their own, lower on a child's body (and without the walking bob there).
 // 134f: poses held while walking (an umbrella, a hand on the hat): the pose above WALK_SPLIT, the walking legs below.
 const WALK_ACTS = ['umbrella', 'hathold'], WALK_SPLIT = 17;
+// How far a walking adult's body is down a pixel this step (PERSON.bobs), for what is held to move with it.
+export function walkSink(moving, walkT, p) {
+  const P = PERSON;
+  if (!moving || !P.bobs || !P.bodies?.[lookOf(p).body]?.bob) return 0;
+  return P.bobs[P.walk[Math.floor(walkT * 12) % P.walk.length]] || 0;
+}
 function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null) {
   const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : 0;   // a, pass, b, pass
   const pf = !seated && act ? P.poses?.[act]?.[dir] : undefined, walking = moving && WALK_ACTS.includes(act) && pf !== undefined;
   const legs = (P.dirs[dir] ?? 0) * P.steps + step, f = seated ? P.seated[dir] : pf !== undefined && (!moving || walking) ? pf : legs;
   const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
   const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
+  const sink = walking ? walkSink(true, walkT, p) : 0;   // the pose's top bobs with the walking legs under it
   const draw = (layers, dy) => {
     if (!walking) return strip(layers, dy, f, 0, P.h);
-    strip(layers, dy, f, 0, WALK_SPLIT); strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT);
+    strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
   };
   if (!parts.dy) return draw([...parts.body, ...parts.head], 0);
   draw(parts.body, 0);
@@ -306,17 +313,18 @@ const EMOTE_ART = {
   talk_fest: (c, x, y) => { const p = '#5a4a3a', a = '#d94a5a', b = '#f0b429', g = '#5aa05a'; r(c, x + 1, y + 1, 7, 1, p); r(c, x + 1, y + 2, 2, 2, a); r(c, x + 2, y + 4, 1, 1, a); r(c, x + 4, y + 2, 1, 2, b); r(c, x + 4, y + 4, 1, 1, b); r(c, x + 6, y + 2, 2, 2, g); r(c, x + 6, y + 4, 1, 1, g); },
   chat: (c, x, y, k) => { const d = '#2b211a', n = 1 + (Math.floor(k * 6) % 3); for (let i = 0; i < n; i++) r(c, x + 2 + i * 2, y + 4, 1, 1, d); },   // v145: dots, typed out
 };
-export function drawEmote(c, px, py, kind, k, p) {
+// lift: pixels higher for the bubble (over an umbrella's canopy); the gestures on the body stay where they are.
+export function drawEmote(c, px, py, kind, k, p, lift = 0) {
   const x = Math.round(px), y = Math.round(py);
   if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
   if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + 3, y - 11 - up, 2, 1, a); r(c, x + 4, y - 12 - up, 2, 1, a); return; }
-  const bx = x - 4, by = y - 27 + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
+  const bx = x - 4, by = y - 27 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
   r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');
   EMOTE_ART[kind]?.(c, bx, by, k);
 }
 
-export function drawBubble(c, px, py) {
-  const x = Math.round(px) - 2, y = Math.round(py) - 25 - (Math.floor(performance.now() / 350) % 2);
+export function drawBubble(c, px, py, lift = 0) {
+  const x = Math.round(px) - 2, y = Math.round(py) - 25 - lift - (Math.floor(performance.now() / 350) % 2);
   r(c, x, y, 5, 6, '#fffbe8'); r(c, x + 1, y + 6, 2, 1, '#fffbe8'); r(c, x + 2, y + 1, 1, 3, '#2b211a'); r(c, x + 2, y + 5, 1, 1, '#2b211a');
 }
 
