@@ -4,6 +4,7 @@
 // setting off a little early when the next block is on another map, so a path is just the places that matter.
 // Rest days: (day - 1) % 7, 0 = Monday.
 import { VENUES, venueMap } from './venues.js';
+import { WET_AFTERNOON } from './villageWeather.js';
 import { homeMap } from './homes.js';
 import { VISITS, visitSpot } from './friends.js';
 import { RAINWEAR } from './wardrobe.js';
@@ -197,7 +198,11 @@ export function rainDay(id, blocks, walks = []) {
   const shelter = RAIN[id] || 'home';
   if (shelter === 'out') return blocks;
   const under = (b) => walks.some((w) => (w.who === id && b.with === w.lead && b.from === w.from) || (w.lead === id && b.map === w.map && b.from < w.to && b.to > w.from));
-  return blocks.flatMap((b) => (!OUTDOORS.has(b.map) || under(b) ? [b] : shelter === 'home' ? [] : [at(b.from / H, b.to / H, ...shelter)]));
+  const out = blocks.flatMap((b) => (!OUTDOORS.has(b.map) || under(b) ? [b] : shelter === 'home' ? [] : [at(b.from / H, b.to / H, ...shelter)]));
+  // 134j: a wet afternoon fills the Lantern: some of those who shelter at home come in when nothing else fills the hours
+  const spot = shelter === 'home' && WET_AFTERNOON.who[id], from = WET_AFTERNOON.from * H, to = WET_AFTERNOON.to * H;
+  if (!spot || out.some((b) => b.from < to && b.to > from)) return out;
+  return [...out, at(WET_AFTERNOON.from, WET_AFTERNOON.to, LANTERN, spot)].sort((a, b) => a.from - b.from);
 }
 // 134g: the day's walks with a friend outdoors where the one in front carries an umbrella: in light rain they go
 // ahead, the friend under it too. [{ lead, who, from, to, map }].

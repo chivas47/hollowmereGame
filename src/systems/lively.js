@@ -13,7 +13,10 @@ import { r, rng } from '../render/pixel.js';
 import { millSails } from '../render/tiles.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
-import { outdoorLights } from './nightlights.js';
+import { outdoorLights, ownerOf } from './nightlights.js';
+import { homeNow } from './npcs.js';
+import { cold } from './villageWeather.js';
+import { SMOKE } from '../data/villageWeather.js';
 import { lightAt } from '../render/renderer.js';
 
 const now = () => performance.now() / 1000;
@@ -36,11 +39,14 @@ addLayer(62, (c) => {
     const kind = o.art === 'storefront' ? (o.kind === 'smithy' ? 'smithy' : null) : o.art;
     const at = CHIMNEYS[kind];
     if (!at || !smoking(kind)) continue;
-    const X = o.x * T + at[0], Y = o.y * T + at[1], drift = lean(X), seed = (o.x * 7 + o.y * 13) % 10 / 10, n = kind === 'smithy' ? 6 : 4;
+    const owner = kind === 'cottage' && ownerOf(G.S.map, o);
+    if (owner && !homeNow(owner)) continue;   // 134j: no fire in a cottage whose owner is out
+    const chill = kind !== 'smithy' && cold(today().season, G.S.weather, G.S.time);   // 134j: banked up on a cold day
+    const X = o.x * T + at[0], Y = o.y * T + at[1], drift = lean(X), seed = (o.x * 7 + o.y * 13) % 10 / 10, n = kind === 'smithy' ? 6 : chill ? SMOKE.puffs : 4;
     for (let i = 0; i < n; i++) {
       const k = (t * (kind === 'smithy' ? 0.45 : 0.3) + seed + i / n) % 1;   // 0 at the chimney, 1 where it is gone
       const x = X + Math.round(Math.sin(t * 1.3 + i * 2) * 1.5 + k * (4 + drift * 10)), y = Y - Math.round(k * 24), s = 2 + Math.round(k * 4);
-      c.fillStyle = `rgba(${kind === 'smithy' ? '120,116,112' : '214,212,208'},${(0.55 * (1 - k) * (k < 0.08 ? k / 0.08 : 1)).toFixed(2)})`;
+      c.fillStyle = `rgba(${kind === 'smithy' ? '120,116,112' : chill ? SMOKE.cold : '214,212,208'},${(0.55 * (1 - k) * (k < 0.08 ? k / 0.08 : 1)).toFixed(2)})`;
       c.fillRect(x - (s >> 1), y - (s >> 1), s, s);
     }
   }

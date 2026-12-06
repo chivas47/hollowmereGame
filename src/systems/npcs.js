@@ -20,6 +20,7 @@ import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './con
 import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
 import { moodOf, illToday, houseCall, paceFor, voiceFor, helloFor, saysMood } from './moods.js';
 import { MOODS } from '../data/moods.js';
+import { wateringFor } from './villageWeather.js';
 import { crowdPlan } from './crowd.js';
 import { floatOn } from '../data/traditions.js';
 import { buff } from './buffs.js';
@@ -504,6 +505,8 @@ export function lookOf(def, n = NPCRT.find((r) => r.id === def.id), busy = false
   return dressFor(def, G.S.day, { weather: G.S.weather, outside: outside(n) && !sharing(n), busy });   // 134g: under a friend's umbrella
 }
 
+// 134j: what they do on their block now: the watering can on a dry morning (systems/villageWeather.js), else their own.
+const doingNow = (n) => wateringFor(n.id, n.block, { season: today().season, weather: G.S.weather, last: G.S.lastWeather, time: G.S.time }) || doingFor(n.id, n.block);
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
 
@@ -511,7 +514,7 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
   y: n.y,
   draw: (c) => {
     const e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y, i = NPCRT.indexOf(n);
-    const does = doingFor(n.id, n.block);   // v147: what they are doing here (data/doings.js), while they stop
+    const does = doingNow(n);   // v147: what they are doing here (data/doings.js), while they stop
     const doing = does && (does.carry || !n.moving) ? { moving: n.moving, walkT: n.walkT } : null;
     const busy = !!doing && HELD_DOING_KINDS.includes(does.does), look = lookOf(n.def, n, busy), wind = lean(n.x), t = performance.now() / 1000;
     if (n.sitting) {   // 134f: on a bench
@@ -562,7 +565,7 @@ addUpdater((dt) => {
   const hour = G.S.time / 60, me = playerTile();
   for (const n of NPCRT) {
     const here = n.visible && n.map === G.S.map && !G.cut;
-    tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingFor(n.id, n.block), dt, hour);
+    tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingNow(n), dt, hour);
     if (!here || G.talking === n.id || emoteOf(n.id)) continue;
     const st = G.S.npcs[n.id];
     if (shouldWave(n.id, G.S.day, st.pts > 0 || st.talked > 0, nearToWave(tileOf(n.x, n.y), me), st.talked === G.S.day)) emote(n.id, 'wave');
