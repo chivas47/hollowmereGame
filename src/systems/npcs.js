@@ -95,6 +95,7 @@ function crowdOf(f) {
   return crowd.plan;
 }
 const rainy = () => RAIN_WEATHERS.includes(G.S.weather);   // v146: rain days (data/schedules.js rainDay)
+const UMBRELLA_LIFT = 8;   // bubbles over an umbrella sit this much higher, clear of its canopy
 // 134g: light rain's walks with a friend under one umbrella (data/schedules.js sharedWalks), worked out once a day.
 let walksMemo = { key: null, list: [] };
 function walksToday() {
@@ -494,11 +495,12 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       if (n.moving && KIDS.includes(n.id) && rainy() && outside(n)) { const k = (t + i * 0.37) % SPLASH.every; if (k < SPLASH.for) drawSplash(c, px, y, k / SPLASH.for); }   // 134e: puddles
       if (look.umbrella) {   // 134g: held over a friend walking with them too
         const f = NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);
-        drawUmbrella(c, px, y, dir, look, { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null });
+        drawUmbrella(c, px, y, dir, look, { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null, moving: n.moving, walkT: n.walkT });
       }
     }
-    if (e) drawEmote(c, x, y, e.kind, e.k, look);   // v124
-    else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y);
+    const lift = look.umbrella && !n.sitting ? UMBRELLA_LIFT : 0;   // over the canopy, not inside it
+    if (e) drawEmote(c, x, y, e.kind, e.k, look, lift);   // v124
+    else if (G.S.npcs[n.id].talked !== G.S.day && G.talking !== n.id) drawBubble(c, n.x, n.y, lift);
   },
 })));
 

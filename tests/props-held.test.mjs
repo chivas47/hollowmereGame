@@ -98,3 +98,36 @@ test("Juno's satchel is worn, part of her look, and draws no second bag", () => 
   drawDoing({ fillRect() { out.push(1); } }, 50, 50, 'right', 'satchel', 0, NPCS.find((n) => n.id === 'juno').pal);
   assert.equal(out.length, 0);
 });
+
+// Held for real, the umbrella and the broom (redrawn after the 134 review).
+test('the umbrella is held in front: from the side the fist is ahead of the chest, below the face, the nose past the shaft', () => {
+  const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left;
+  assert.ok(x >= 3 && x <= 4, 'in front of the chest (its front at +3), not behind the head');
+  assert.ok(y >= -7 && y <= -5, 'at chest height, below the face');
+  assert.deepEqual([lx, ly], [-x - 1, y], 'facing left is the mirror');
+  const reachOut = Math.abs(x - 1) + Math.abs(y + 5);   // from the elbow at the hip (1, -5)
+  assert.ok(reachOut <= 4, 'a forearm, not a long reaching arm');
+});
+
+test('the broom is as long as a broom, chest high at most, its bristles on the ground, its handle in the hand', async () => {
+  const look = { skin: '#f0c8a0', shirt: '#3f5f6e' };
+  for (const dir of ['down', 'right', 'left']) for (const t of TIMES) {
+    const h = heldParts('broom', dir, look, { t }), px = pixels(h.rects);
+    const top = Math.min(...px.map(([, y]) => y)), bottom = Math.max(...px.map(([, y]) => y));
+    assert.ok(top >= -8, `${dir} ${t}: no higher than the chest (${top})`);
+    assert.ok(bottom === 0, `${dir} ${t}: on the ground`);
+    assert.ok(bottom - top >= 7, `${dir} ${t}: a broom, not a toy (${bottom - top + 1} px)`);
+    for (const [gx, gy] of h.grips) assert.ok(px.some(([qx, qy]) => Math.abs(qx - gx) <= 1 && Math.abs(qy - gy) <= 1), 'the hand is on the handle');
+    const rows = new Map(); for (const [qx, qy] of px) if (qy < -1) rows.set(qy, true);
+    for (let yy = top; yy < -1; yy++) assert.ok(rows.has(yy), `${dir} ${t}: the handle is unbroken (row ${yy})`);
+  }
+});
+
+test('walking with an umbrella, the body under it and the umbrella go down with each step together', async () => {
+  const { walkSink } = await import('../src/render/sprites.js');
+  const look = { skin: '#f0c8a0', shirt: '#3f5f6e' };
+  assert.equal(walkSink(false, 0.3, look), 0, 'standing: no step');
+  const sinks = [0, 0.09, 0.17, 0.26].map((w) => walkSink(true, w, look));
+  assert.deepEqual(sinks, PERSON.walk.map((s) => PERSON.bobs[s]), 'the walking frames\' own bob, step by step');
+  assert.equal(walkSink(true, 0.1, { ...look, small: true }), 0, 'a child\'s body does not bob');
+});

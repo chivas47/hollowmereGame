@@ -13,7 +13,7 @@ import { NPCS } from '../data/npcs.js';
 import { SKILLS } from '../data/skills.js';
 import { rng } from '../render/pixel.js';
 import { drawSaying } from '../render/neighbourTalk.js';
-import { NPCRT } from './npcs.js';
+import { NPCRT, lookOf } from './npcs.js';
 import { emote, emoteOf } from './emotes.js';
 import { tileOf, farmerMaps, playerTile } from './world.js';
 import { yesterday } from './news.js';
@@ -130,6 +130,6 @@ addLayer(1005, (c) => {
     const s = NPCRT.find((n) => n.id === ch.speaker);
     if (!s || s.map !== G.S.map || !ch.line) continue;
     const t = tileOf(s.x, s.y);
-    if (Math.max(Math.abs(t.tx - me.tx), Math.abs(t.ty - me.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30, ch.line);
+    if (Math.max(Math.abs(t.tx - me.tx), Math.abs(t.ty - me.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
   }
 });
