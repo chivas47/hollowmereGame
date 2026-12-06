@@ -185,6 +185,7 @@ import './ui/itchNotice.js';   // v233: on itch.io, saves live in this browser
 import './ui/arrival.js';   // v122: the arrival scene
 import './ui/cutscene.js';   // v240: cutscenes' bars, lines, titles and fades
 import './ui/motion.js';   // v125: motion settings
+import './ui/difficulty.js';   // the difficulty setting (Farms page)
 import './ui/gamepad.js';   // v126: controller support
 import './ui/slots.js';   // v127: save slots
 import './ui/reckoning.js';   // v128: Bram's reckoning

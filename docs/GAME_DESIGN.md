@@ -88,6 +88,18 @@ v319 (roadmap 111): farms past their first week (core/stage.js) never meet teach
 
 A new farm starts on a screen that asks for the farmer's name, the farm's name (shown as "<name> Farm"), a favourite thing, colours for skin, hair, shirt and trousers, a hair style (short, long, bun, ponytail, curly, cropped or balding; v222), a beard (none, full, moustache or goatee), glasses, and a starting pet: cat, dog or turtle. The pet is saved with the profile and moves in when pets arrive (roadmap item 8). Neighbours at 2 hearts or more have a line that uses the name and the favourite thing. Old saves get the default profile: Farmer of Hollowmere Farm, the original look.
 
+## Difficulty (roadmap 139)
+
+Picked on the new game screen (Easy, Normal or Hard; Normal by default) and changed any time from the menu's Farms page; saved per farm (G.S.difficulty), older saves load as Normal. It scales combat only, at the moment of each hit (systems/difficulty.js). A change in the menu counts from the next mine floor or area (Nuno's decision: no switching mid-fight); until then the menu says which level is still in force. Stardew has no counterpart; the steps sit either side of the challenge brazier's x1.25.
+
+| Difficulty | Creatures' blows on you (and their poison) | Creatures' health |
+|---|---|---|
+| Easy | x0.5 | x0.75 |
+| Normal | x1 | x1 |
+| Hard | x1.5 | x1.5 |
+
+Lava, vents, tremors, spikes and other hazards are not scaled. The balance bot plays Normal, so the balance report does not move.
+
 ## Farm layouts (v22)
 
 Chosen on the new game screen. The top of the farm (house, path, bin, well, workbench, stall, greenhouse plot) and the coop and barn plots with their yards are the same on every layout.

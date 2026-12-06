@@ -50,6 +50,7 @@ import { PARTNER } from '../data/partner.js';
 import { LAYOUTS } from '../data/layouts.js';
 import { SAVE_VERSION, migrate } from './migrations.js';
 import { PIECE_KEYS } from '../data/catacombs.js';   // 97c
+import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 
 const STARTING_SEEDS = { turnip: 6, radish: 3 };
 
@@ -173,6 +174,7 @@ export function newState() {
     slain: {}, goalsClaimed: [],                        // v37: monsters defeated by kind, slaying goals rewarded (systems/guild.js)
     bestiary: { seen: [], drops: {}, elites: [] },   // v260: elites: kinds met as an elite
     specialUsed: false,                                 // v286 (94c): the weapon special has been used once, so its tip stays quiet
+    difficulty: 'normal',                               // creatures' damage and health: easy, normal or hard (data/difficulty.js)
     brazier: false,                                     // v260 (85i): the challenge brazier at the lodge burns                  // v252 (85c): kinds met and what each has dropped (systems/bestiary.js)
     recipes: ['friedegg'], fridge: {},                 // v35: dishes you can cook; what the kitchen fridge holds
     luck: 0,                                           // v35: today's luck (systems/buffs.js); v396: food and drink buffs are statuses
@@ -260,6 +262,7 @@ export function merge(saved) {
   const sb = saved.bestiary || {};   // v252 (85c)
   s.bestiary = { seen: [...(sb.seen || [])], drops: Object.fromEntries(Object.entries(sb.drops || {}).map(([k, v]) => [k, [...v]])), elites: [...(sb.elites || [])] };
   s.brazier = saved.brazier === true;   // v260
+  if (!DIFFICULTIES[s.difficulty]) s.difficulty = DEFAULT_DIFFICULTY;   // older saves: normal
   s.specialUsed = saved.specialUsed === true;   // v286
   if (!Array.isArray(s.read)) s.read = [];
   if (!s.pots || typeof s.pots !== 'object') s.pots = {};

@@ -523,6 +523,7 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `hud:prefs` | none | ui/hudPrefs.js (v120: also text size and contrast) | ui/goal.js, ui/prompt.js (v112) |
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |
 | `motion:prefs` | none | core/motion.js (v125) | ui/motion.js (the buttons) |
+| `difficulty:changed` | {difficulty, applied} (applied: in force now, else chosen for the next floor or area) | systems/difficulty.js (roadmap 139) | ui/difficulty.js (the menu button) |
 | `controls:changed` | none | core/controls.js (v119) | ui/controls.js (labels, the list), ui/hotbar.js (slot keys) |
 | `game:loaded` | none | main.js (v271: once a farm is chosen on the title screen), reset | forage, upgrades (recalc), coop (place), mine (eject) |
 | `game:reset` | none | ui/dialogs.js | renderer cache, npcs, coop, fishing |
