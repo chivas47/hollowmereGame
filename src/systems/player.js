@@ -5,7 +5,7 @@ import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { drawPerson, drawHorse, drawBlink, drawSeatedPerson } from '../render/sprites.js';
+import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, headShift } from '../render/sprites.js';
 import { STABLE } from '../data/upgrades.js';
 import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
 import { outfitPal } from './clothing.js';
@@ -22,7 +22,7 @@ import { SEATS } from '../data/seats.js';
 import { grips } from './ice.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { tickIdle, idleOf, leanOf, breathOf } from './bodyLanguage.js';
-import { idlePose, drawIdle } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, standing } from '../render/bodyLanguage.js';
 import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
 import { underSky } from '../data/weather.js';
@@ -137,11 +137,11 @@ function drawBody(c, x, y, moving) {
   const tail = !a && M.tail, still = !a && !moving && !tail && !mine() && M.idle > 0.4;
   const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, G.S.dir) : null;
   const dir = a ? a.dir : tail ? tail.a.dir : pose ? pose.dir : shown();
-  const up = still ? { x: (pose?.ux || 0) + leanOf(ME), y: breathOf(MY_BREATH, performance.now() / 1000) } : { x: 0, y: 0 };
-  oy += pose?.dy || 0;
-  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, upper: up });   // v123: wind in the hair and clothes
-  if (!a && !moving && M.blink > 0) drawBlink(c, x + ox + up.x, y + oy + up.y, dir, pal);
-  if (idle) drawIdle(c, x + ox + up.x, y + oy + up.y, dir, pal, idle.kind, idle.k);
+  const body = still ? standing(pose || { rise: 0, step: 0, tilt: 0 }, leanOf(ME), breathOf(MY_BREATH, performance.now() / 1000)) : {};
+  const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
+  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
+  if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);
+  if (idle) drawIdle(c, hx, hy, dir, pal, idle.kind, idle.k);
   if (tail) lowered(c, tail, x, y);
   if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind);
   if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, G.S.dir, rodBend(), pal, G.S.dir !== 'up');

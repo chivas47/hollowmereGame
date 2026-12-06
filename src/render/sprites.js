@@ -199,17 +199,23 @@ export function walkSink(moving, walkT, p) {
   if (!moving || !P.bobs || !P.bodies?.[lookOf(p).body]?.bob) return 0;
   return P.bobs[P.walk[Math.floor(walkT * 12) % P.walk.length]] || 0;
 }
-function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null, upper = null) {
-  const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : 0;   // a, pass, b, pass
+function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null, upper = null, still = {}) {
+  const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : seated ? 0 : still.step || 0;   // a, pass, b, pass; standing, a stamp's step
   const pf = !seated && act ? P.poses?.[act]?.[dir] : undefined, walking = moving && WALK_ACTS.includes(act) && pf !== undefined;
   const legs = (P.dirs[dir] ?? 0) * P.steps + step, f = seated ? P.seated[dir] : pf !== undefined && (!moving || walking) ? pf : legs;
   const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
   const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
   const sink = walking ? walkSink(true, walkT, p) : 0;   // the pose's top bobs with the walking legs under it
-  const rows = BREATH.rows, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, a weight shift, a shiver
+  const rows = BREATH.rows, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, the weight shifted, a head tipped back
+  const rise = !moving && !seated && still.rise;
   const draw = (layers, dy) => {
+    if (rise) {   // up on the toes: the feet where they are, the rest a pixel higher, the bottom of the legs drawn twice
+      strip(layers, dy, f, P.h - 2, 2);
+      return c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, P.h - 1, X, Y + dy - 1, P.w, P.h - 1);
+    }
     if (up) {   // the head and shoulders move, the legs and feet stay where they stand
-      strip(layers, dy, f, rows, P.h - rows);
+      const from = rows + Math.min(0, up.y);   // tipped back: the neck's row drawn twice, no gap under the chin
+      strip(layers, dy, f, from, P.h - from);
       return c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, rows, X + up.x, Y + dy + up.y, P.w, rows);
     }
     if (!walking) return strip(layers, dy, f, 0, P.h);
@@ -232,15 +238,22 @@ function flutter(c, px, py, p, wind) {
   if (on) r(c, side + s, y - 6, 1, 1, p.shirt);
 }
 
+// Where a standing person's head is drawn, from where it would be (pose as drawPerson's): moved by the top rows'
+// shift, up on the toes, or down a pixel on a stamp's step (an adult's body bobs on a walking frame).
+export function headShift(p, pose = {}) {
+  const up = pose.upper || { x: 0, y: 0 }, bob = pose.step && PERSON.bobs[pose.step] && PERSON.bodies?.[lookOf(p).body]?.bob ? 1 : 0;
+  return { x: up.x || 0, y: (up.y || 0) - (pose.rise ? 1 : 0) + bob };
+}
+
 export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}) {
-  const { seated = false, blinkNow = false, act = null, upper = null } = pose;   // upper: { x, y } the top rows' shift (systems/bodyLanguage.js)
+  const { seated = false, blinkNow = false, act = null, upper = null, rise = 0, step = 0 } = pose;   // upper: { x, y } the top rows' shift; rise, step: render/bodyLanguage.js idlePose
   if (p.small && !ready(PERSON.sheet)) {   // v166: a child (Pip), three quarters size, until the sheet (v223: with its child's body) loads
     c.save(); c.translate(px, py); c.scale(0.75, 0.75); c.translate(-px, -py);
     drawPerson(c, px, py, dir, moving, walkT, { ...p, small: false }, wind, pose); c.restore(); return;
   }
   const x = Math.round(px) - 5, y = Math.round(py) - 15, headY = y + (seated ? 2 : 0), st = moving ? Math.floor(walkT * 8) % 2 : 0, eye = '#2b211a';
   if (ready(PERSON.sheet)) {
-    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act, upper);   // v222: hats are on the sheet too
+    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act, upper, { rise, step });   // v222: hats are on the sheet too
     flutter(c, px, py + (seated ? 2 : 0), p, wind);
     if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
     return;
@@ -292,12 +305,16 @@ export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
   drawPerson(c, px, py, dir, false, 0, p, wind, { seated: true, blinkNow: blink });
 }
 
-// v115: closed eyes, drawn in skin over a standing person's eyes (the sheet and the code art put them on the same row).
+// v115: closed eyes over a standing person's eyes (the sheet and the code art put them on the same row). On the sheet an
+// eye is two pixels tall: shut, the top goes to skin and the bottom to a lid line, so the face keeps its eyes (a blink
+// that painted both out read as a face with none).
+const LID = '#3b2a20';
 export function drawBlink(c, px, py, dir, p) {
   const sheet = ready(PERSON.sheet), x = Math.round(px), y = Math.round(py) - 11 + (sheet ? PERSON.bodies[lookOf(p).body].dy : 0);   // v223: a child's eyes are lower
-  if (dir === 'down') { if (sheet) { r(c, x - 2, y, 1, 2, p.skin); r(c, x + 1, y, 1, 2, p.skin); } else { r(c, x - 2, y, 1, 1, p.skin); r(c, x + 1, y, 1, 1, p.skin); } }
-  else if (dir === 'left') r(c, sheet ? x - 3 : x - 2, y, 1, sheet ? 2 : 1, p.skin);
-  else if (dir === 'right') r(c, sheet ? x + 2 : x + 1, y, 1, sheet ? 2 : 1, p.skin);
+  const eyes = dir === 'down' ? [x - 2, x + 1] : dir === 'left' ? [sheet ? x - 3 : x - 2] : dir === 'right' ? [sheet ? x + 2 : x + 1] : [];
+  for (const ex of eyes) {
+    if (sheet) { r(c, ex, y, 1, 1, p.skin); r(c, ex, y + 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
+  }
 }
 
 // v124: a neighbour's emote (data/emotes.js) over their head, k from 0 to 1 through it. Most are a bubble with a

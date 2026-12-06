@@ -451,7 +451,7 @@ HAT = {
 #   ('line', q, src)            an outline pixel at q in src's layer
 #   ('gold', q)                 a watch (ink)
 # The arms hang two pixels below the shoulder; a raised arm is no longer than a hanging one.
-POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella']
+POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
 def _arm_off(a, o):   # an adult's arm, facing you or away, at column a (o: outward), taken off
     return [('erase', [(a, 14), (a, 15), (a + o, 14), (a + o, 15)]), ('line', (a, 14), (a - o, 14)), ('line', (a, 15), (a - o, 15))]
 def _stretch(a, o):   # both arms up beside the head, hands at the temples
@@ -465,6 +465,52 @@ def _kid_one(a, o, hand, sleeve):
     return [('fill', (a, 16), (a - o, 16)), ('move', (a, 15), [(sleeve[0], sleeve[1], None)]), ('move', (a, 16), [(hand[0], hand[1], None)])]
 def _kid_stretch(a, o):
     return [('fill', (a, 16), (a - o, 16)), ('move', (a, 15), [(a + o, 14, None)]), ('move', (a, 16), [(a + o, 13, None)])]
+# Idles, still but alive (follow-up to 134f), each two frames the idle swaps between:
+#   scratch  the elbow out, the fingers at the side of the head (from the side, the back of it), up and down
+#   fan      a hand flapped at the cheek on a hot day: at the face, then flicked out
+#   hug      the arms wrapped round in the cold, the hands rubbing the upper arms (from behind, the forearms gone forward)
+def _scratch(a, o, sleeves, hand):
+    return _arm_off(a, o) + [('move', (a, 14), [(x, y, None) for x, y in sleeves]), ('move', (a, 15), [(hand[0], hand[1], None)])]
+def _hug(hands):    # both forearms across the chest (a shaded band), a hand on each upper arm
+    return _arm_off(3, -1) + _arm_off(12, 1) + [
+        ('move', (3, 14), [(4, 14, None), (5, 14, 160), (6, 14, 160), (7, 14, 160)]),
+        ('move', (12, 14), [(11, 14, None), (10, 14, 160), (9, 14, 160), (8, 14, 160)]),
+        ('move', (12, 15), [(hands[0], hands[1], None)]), ('move', (3, 15), [(15 - hands[0], hands[1], None)])]
+_HUG_BACK = [('erase', [(12, 15), (13, 15)]), ('line', (12, 15), (12, 14)), ('erase', [(3, 15), (2, 15)]), ('line', (3, 15), (3, 14))]
+def _side(sleeves, hand):   # the near arm off a side view and brought up in front
+    return _SIDE_OFF + [('move', (8, 14), [(x, y, t) for x, y, t in sleeves]), ('move', (9, 15), [(hand[0], hand[1], None)])]
+def _kid_hug(hands):
+    return [('fill', (4, 16), (5, 16)), ('fill', (11, 16), (10, 16)),
+            ('move', (4, 15), [(5, 16, 160), (6, 16, 160)]), ('move', (11, 15), [(10, 16, 160), (9, 16, 160)]),
+            ('move', (11, 16), [(hands[0], hands[1], None)]), ('move', (4, 16), [(15 - hands[0], hands[1], None)])]
+def _kid_side(sleeve, hand, tone=None):
+    return [('fill', (8, 16), (7, 16)), ('move', (9, 15), [(sleeve[0], sleeve[1], tone)]), ('move', (8, 16), [(hand[0], hand[1], None)])]
+_IDLE_OPS = {
+  'adult': {
+    'scratch': {'down': _scratch(12, 1, [(13, 13), (14, 12), (13, 11)], (12, 10)), 'up': _scratch(3, -1, [(2, 13), (1, 12), (2, 11)], (3, 10)),
+                'right': _side([(4, 12, None), (3, 11, None)], (3, 10))},
+    'scratch2': {'down': _scratch(12, 1, [(13, 13), (14, 12), (13, 11)], (12, 9)), 'up': _scratch(3, -1, [(2, 13), (1, 12), (2, 11)], (3, 9)),
+                 'right': _side([(4, 12, None), (3, 11, None)], (3, 9))},
+    'fan': {'down': _scratch(12, 1, [(13, 13), (13, 12)], (12, 11)), 'up': _scratch(3, -1, [(2, 13), (2, 12)], (3, 11)),
+            'right': _side([(10, 14, 160), (11, 13, None), (11, 12, None)], (12, 11))},
+    'fan2': {'down': _scratch(12, 1, [(13, 13), (13, 12)], (14, 11)), 'up': _scratch(3, -1, [(2, 13), (2, 12)], (1, 11)),
+             'right': _side([(10, 14, 160), (11, 13, None), (11, 12, None)], (12, 10))},
+    'hug': {'down': _hug((5, 13)), 'up': _HUG_BACK, 'right': _side([(9, 14, 160), (10, 14, 160)], (10, 13))},
+    'hug2': {'down': _hug((5, 14)), 'up': _HUG_BACK, 'right': _side([(9, 14, 160), (10, 14, 160)], (9, 13))},
+  },
+  'child': {
+    'scratch': {'down': _kid_one(11, 1, (13, 12), (12, 14)) + [('move', (11, 15), [(13, 13, None)])],
+                'up': _kid_one(4, -1, (2, 12), (3, 14)) + [('move', (4, 15), [(2, 13, None)])],
+                'right': _kid_side((4, 14), (4, 13))},
+    'scratch2': {'down': _kid_one(11, 1, (13, 11), (12, 14)) + [('move', (11, 15), [(13, 13, None), (13, 12, None)])],
+                 'up': _kid_one(4, -1, (2, 11), (3, 14)) + [('move', (4, 15), [(2, 13, None), (2, 12, None)])],
+                 'right': _kid_side((4, 14), (4, 12))},
+    'fan': {'down': _kid_one(11, 1, (12, 13), (12, 14)), 'up': _kid_one(4, -1, (3, 13), (3, 14)), 'right': _kid_side((10, 15), (12, 13))},
+    'fan2': {'down': _kid_one(11, 1, (13, 13), (12, 14)), 'up': _kid_one(4, -1, (2, 13), (3, 14)), 'right': _kid_side((10, 15), (12, 12))},
+    'hug': {'down': _kid_hug((5, 15)), 'up': [('fill', (4, 16), (5, 16)), ('fill', (11, 16), (10, 16))], 'right': _kid_side((9, 16), (10, 15), 160)},
+    'hug2': {'down': _kid_hug((6, 15)), 'up': [('fill', (4, 16), (5, 16)), ('fill', (11, 16), (10, 16))], 'right': _kid_side((9, 16), (9, 15), 160)},
+  },
+}
 POSE_OPS = {
   'adult': {
     'stretch': {'down': _stretch(3, -1) + _stretch(12, 1), 'up': _stretch(3, -1) + _stretch(12, 1), 'right': []},
@@ -495,6 +541,7 @@ POSE_OPS = {
     'umbrella': {'down': [], 'up': [], 'right': []},   # a child wears a hood
   },
 }
+for _b in ('adult', 'child'): POSE_OPS[_b].update(_IDLE_OPS[_b])
 GOLD_INK = (224, 184, 74, 255)
 
 def pose_frame(part, view, pose, base_solid):
