@@ -21,6 +21,12 @@ import { seated } from './seats.js';
 import { SEATS } from '../data/seats.js';
 import { grips } from './ice.js';
 import { slide, surfaceUnder, walked } from './traction.js';
+import { tickIdle, idleOf, leanOf, breathOf } from './bodyLanguage.js';
+import { idlePose, drawIdle } from '../render/bodyLanguage.js';
+import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
+import { cold } from './villageWeather.js';
+import { underSky } from '../data/weather.js';
+import { today } from '../core/time.js';
 
 const SPEED = 62; // pixels per second
 
@@ -87,14 +93,28 @@ function rest(dt) {
   if (!a && M.last && SWUNG.has(M.last.kind) && M.last.kind !== 'rod') M.tail = { a: { ...M.last, t: M.last.dur, trail: false }, t: MOTION.lower };
   if (a) M.tail = null; else if (M.tail && (M.tail.t -= dt) <= 0) M.tail = null;
   M.last = a;
-  if (G.moving || a || mine() || G.riding || G.lock) { M.idle = 0; M.glance = null; M.nextLook = MOTION.lookAfter; return; }
+  if (G.moving || a || mine() || G.riding || G.lock || G.cut || seated()) { M.idle = 0; M.glance = null; M.nextLook = MOTION.lookAfter; tickIdle(ME, false, dt, 0); return; }
   M.idle += dt;
+  tickIdle(ME, M.idle >= PLAYER_IDLE.after && !M.glance, dt, G.S.time / 60, felt());   // follow-up to 134f: you fidget too
   if ((M.nextBlink -= dt) <= 0) { M.blink = MOTION.blinkFor; M.nextBlink = between(MOTION.blink); }
   if (M.glance && (M.look -= dt) <= 0) M.glance = null;
-  if (!M.glance && M.idle >= M.nextLook) {
+  if (!M.glance && !idleOf(ME) && M.idle >= M.nextLook) {
     const ways = Object.keys(DIRS).filter((d) => d !== G.S.dir && d !== OPPOSITE[G.S.dir]);
     M.glance = ways[Math.floor(rand() * ways.length)]; M.look = MOTION.glance; M.nextLook = M.idle + MOTION.glance + between(MOTION.look);
   }
+}
+// Follow-up to 134f, still but alive: you breathe and shift your weight standing still, and after a while fidget like
+// the neighbours do (systems/bodyLanguage.js, data/bodyLanguage.js PLAYER_IDLE): the weather on you, tired at night or
+// worn out.
+const ME = 'player', MY_BREATH = 11;
+function felt() {
+  const S = G.S, out = underSky(S.map), season = today().season;
+  return {
+    every: PLAYER_IDLE.every, not: PLAYER_IDLE.not,
+    cold: out && cold(season, S.weather, S.time), snow: out && S.weather === 'snow',
+    hot: out && season === 'Summer' && S.weather === 'sun' && S.time >= HOT.from * 60 && S.time < HOT.to * 60,
+    tired: S.energy < 0.25 * S.maxEnergy,
+  };
 }
 // The way the body is drawn facing: mid-turn, glancing aside, or where the player faces.
 const shown = () => (M.turn > 0 && G.moving ? M.via : M.glance || G.S.dir);
@@ -114,9 +134,14 @@ function drawBody(c, x, y, moving) {
   const behind = held && a.dir === 'up';
   if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: false });
   if (mine() && a?.kind !== 'rod' && G.S.dir === 'up') drawRod(c, x, y, G.S.dir, rodBend());
-  const tail = !a && M.tail, dir = a ? a.dir : tail ? tail.a.dir : shown();
-  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x));   // v123: wind in the hair and clothes
-  if (!a && !moving && M.blink > 0) drawBlink(c, x + ox, y + oy, dir, pal);
+  const tail = !a && M.tail, still = !a && !moving && !tail && !mine() && M.idle > 0.4;
+  const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, G.S.dir) : null;
+  const dir = a ? a.dir : tail ? tail.a.dir : pose ? pose.dir : shown();
+  const up = still ? { x: (pose?.ux || 0) + leanOf(ME), y: breathOf(MY_BREATH, performance.now() / 1000) } : { x: 0, y: 0 };
+  oy += pose?.dy || 0;
+  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, upper: up });   // v123: wind in the hair and clothes
+  if (!a && !moving && M.blink > 0) drawBlink(c, x + ox + up.x, y + oy + up.y, dir, pal);
+  if (idle) drawIdle(c, x + ox + up.x, y + oy + up.y, dir, pal, idle.kind, idle.k);
   if (tail) lowered(c, tail, x, y);
   if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind);
   if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, G.S.dir, rodBend(), pal, G.S.dir !== 'up');

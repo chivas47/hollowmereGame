@@ -20,7 +20,7 @@ import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './con
 import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
 import { moodOf, illToday, houseCall, paceFor, voiceFor, helloFor, saysMood } from './moods.js';
 import { MOODS } from '../data/moods.js';
-import { wateringFor } from './villageWeather.js';
+import { wateringFor, cold } from './villageWeather.js';
 import { crowdPlan } from './crowd.js';
 import { floatOn } from '../data/traditions.js';
 import { buff } from './buffs.js';
@@ -38,8 +38,8 @@ import { GIFT_EMOTE, SIGH } from '../data/emotes.js';
 import { MOTION } from '../data/animation.js';
 import { lean } from './wind.js';
 import { tileOf, playerTile } from './world.js';
-import { tickIdle, idleOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
-import { STEP_ASIDE } from '../data/bodyLanguage.js';
+import { tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
+import { STEP_ASIDE, HOT } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
 import { KIDS, SPLASH } from '../data/weatherMoves.js';
 import { idlePose, drawIdle, waveAct } from '../render/bodyLanguage.js';
@@ -531,12 +531,15 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       const held = holdsHat(look, wind, busy), waving = e?.kind === 'wave' && !n.moving && !busy;
       const dir = waving && (pose.dir === 'left' || pose.dir === 'right') ? 'down' : pose.dir, px = x + pose.dx;
       const act = look.umbrella ? 'umbrella' : held ? 'hathold' : waving ? waveAct(e.k) : pose.act;
+      // still but alive (follow-up to 134f): breathing, and the weight from foot to foot, the head and shoulders only
+      const free = !n.moving && !doing && act === pose.act, up = free ? { x: (pose.ux || 0) + leanOf(n.id), y: breathOf(i, t) } : { x: 0, y: 0 };
+      const py = y + (pose.dy || 0), hx = px + up.x, hy = py + up.y;
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
-      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act });
-      if (blinks(n, i)) drawBlink(c, px, y, dir, look);
+      drawPerson(c, px, py, dir, n.moving, n.walkT, look, wind, { act, upper: up });
+      if (blinks(n, i)) drawBlink(c, hx, hy, dir, look);
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
-      if (idle && act === pose.act) drawIdle(c, px, y, dir, look, idle.kind, idle.k);
-      if (breathes(G.S.day, outside(n))) drawBreath(c, px, y, dir, look, t, i);   // 134d: the weather on them
+      if (idle && act === pose.act) drawIdle(c, hx, hy, dir, look, idle.kind, idle.k);
+      if (breathes(G.S.day, outside(n))) drawBreath(c, hx, hy, dir, look, t, i);   // 134d: the weather on them
       if (n.moving && KIDS.includes(n.id) && rainy() && outside(n)) { const k = (t + i * 0.37) % SPLASH.every; if (k < SPLASH.for) drawSplash(c, px, y, k / SPLASH.for); }   // 134e: puddles
       if (look.umbrella) {   // 134g: held over a friend walking with them too
         const f = NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);
@@ -562,12 +565,23 @@ addUpdater((dt) => {
   }
 });
 
+// What a neighbour standing here feels, for their idles (systems/bodyLanguage.js idlesFor): the cold or snow out of
+// doors, a hot summer afternoon, and tired (a yawn at any hour).
+function feltBy(n) {
+  const out = underSky(n.map), season = today().season, time = G.S.time, kind = moodNow(n).kind;
+  return {
+    cold: out && cold(season, G.S.weather, time), snow: out && G.S.weather === 'snow',
+    hot: out && season === 'Summer' && G.S.weather === 'sun' && time >= HOT.from * 60 && time < HOT.to * 60,
+    tired: kind === 'tired' || kind === 'ill',
+  };
+}
+
 // 134f: idles while standing still, and a wave the first time each day a neighbour you know sees you (systems/bodyLanguage.js).
 addUpdater((dt) => {
   const hour = G.S.time / 60, me = playerTile();
   for (const n of NPCRT) {
     const here = n.visible && n.map === G.S.map && !G.cut;
-    tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingNow(n), dt, hour);
+    tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingNow(n), dt, hour, here ? feltBy(n) : {});
     if (!here || G.talking === n.id || emoteOf(n.id)) continue;
     const st = G.S.npcs[n.id];
     if (shouldWave(n.id, G.S.day, st.pts > 0 || st.talked > 0, nearToWave(tileOf(n.x, n.y), me), st.talked === G.S.day)) emote(n.id, 'wave');
