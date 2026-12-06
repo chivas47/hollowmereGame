@@ -39,7 +39,7 @@ function pressed() {
   $$('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', String(farmKind === b.dataset.layout)));
   const d = $('#cLayoutDesc'); if (d) d.textContent = LAYOUTS[farmKind].desc;
   $$('[data-difficulty]').forEach((b) => b.setAttribute('aria-pressed', String(level === b.dataset.difficulty)));
-  const dd = $('#cDifficultyDesc'); if (dd) dd.textContent = `${DIFFICULTIES[level].desc} You can change it any time in the menu, under Farms.`;
+  const dd = $('#cDifficultyDesc'); if (dd) dd.textContent = `${DIFFICULTIES[level].desc} You can change it later in the menu, under Farms; a change counts from the next mine floor or area.`;
   preview();
 }
 

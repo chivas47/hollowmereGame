@@ -90,7 +90,7 @@ A new farm starts on a screen that asks for the farmer's name, the farm's name (
 
 ## Difficulty (roadmap 139)
 
-Picked on the new game screen (Easy, Normal or Hard; Normal by default) and changed any time from the menu's Farms page; saved per farm (G.S.difficulty), older saves load as Normal. It scales combat only, at the moment of each hit (systems/difficulty.js), so a change counts at once, on creatures already out. Stardew has no counterpart; the steps sit either side of the challenge brazier's x1.25.
+Picked on the new game screen (Easy, Normal or Hard; Normal by default) and changed any time from the menu's Farms page; saved per farm (G.S.difficulty), older saves load as Normal. It scales combat only, at the moment of each hit (systems/difficulty.js). A change in the menu counts from the next mine floor or area (Nuno's decision: no switching mid-fight); until then the menu says which level is still in force. Stardew has no counterpart; the steps sit either side of the challenge brazier's x1.25.
 
 | Difficulty | Creatures' blows on you (and their poison) | Creatures' health |
 |---|---|---|
