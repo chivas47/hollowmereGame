@@ -44,7 +44,8 @@ export const LIFT = 4;
 export const FIRST_SNOW = { who: ['pip', 'kit'], line: 'It is SNOWING!' };
 // The morning after a festival everyone is slow until `until` o'clock: tired, then their day's mood.
 export const AFTER_FESTIVAL = { until: 12, line: 'Late night. My feet are still dancing, the rest of me is not.' };
-// Maren in a cold snap (two snow days running): run off her feet all day.
+// Maren in a cold snap (two snow days running): run off her feet all day. Ill or run off their feet, they say so before
+// anything else, even before remarking on you (systems/npcs.js startTalk).
 export const BUSY = { who: 'maren', line: 'Half the valley has a chill. I have not sat down since six.' };
 
 // Ill in a cold snap: with this chance one of these neighbours (none who keeps a shop, a counter or a job you need) is

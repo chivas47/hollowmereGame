@@ -46,6 +46,7 @@ import { idlePose, drawIdle, waveAct } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
+const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own random numbers, so a pause never shifts the game's
 
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
@@ -249,7 +250,7 @@ addUpdater((dt) => {
     if (G.talking === n.id) { n.moving = false; continue; }
     const blocks = blocksOf(n);
     let b = goalOf(blocks, t, LEAD / Math.min(1, pace));
-    if (b?.stay && t > b.from && n.wi <= b.path.length - 1) pace = Math.max(pace, 1);   // late for it: no dawdling
+    if (b && t > b.from && (b.stay ? n.wi <= b.path.length - 1 : n.map !== b.map)) pace = Math.max(pace, 1);   // late for it: no dawdling (a round too, until they reach its map)
     const step = SPEED * dt * pace;
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
     n.block = b;   // v145: for systems/chatter.js (a festival place's mood)
@@ -277,7 +278,7 @@ addUpdater((dt) => {
       else {   // v154: someone already stands here: walk on (v262: still moving, passing through, not stopped on them)
         n.wi = (n.wi + 1) % b.path.length;
         const taken = standingOn(n);
-        n.wait = taken ? 0 : 2 + Math.random() * 3;
+        n.wait = taken ? 0 : 2 + pauseRoll() * 3;
         if (taken) n.moving = true;
         else takeBreak(n, b);   // 134f: or sit a while on a bench nearby
       }
@@ -376,9 +377,10 @@ export function startTalk(n) {
   // 134h: on the day's first talk, an answer they remember, or a question, and something they notice about you
   const you = !nth ? youNow(G.S, d.id) : null, asked = G.S.talks.asked;
   const later = you && !partner && !festLine && laterFor(d, asked, G.S.day, you);
-  if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: later.line, extra, mood: voice }); return; }
-  const seen = you && noticeFor(d, G.S.day, you), felt = you && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
-  const lead = seen ? `${seen.line} ` : felt ? `${mood.line} ` : '';
+  const first = you && mood.first ? `${mood.line} ` : '';   // 134i follow-up: ill or run off their feet in a cold snap, they say so first
+  if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: first + later.line, extra, mood: voice }); return; }
+  const seen = you && noticeFor(d, G.S.day, you), felt = you && !first && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
+  const lead = first + (seen ? `${seen.line} ` : felt ? `${mood.line} ` : '');
   if (seen?.kind === 'dressed') G.S.talks.wore.seen.push(d.id);
   const q = you && met && !partner && !festLine && !topic && questionFor(d, asked, G.S.day);
   if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) }, mood: voice }); return; }
