@@ -6,8 +6,8 @@
 
 // A question comes on the day's first talk with this `chance` (seeded by the day, so a reload asks the same), never
 // at a first meeting, never from a partner or spouse (they have their own words), and from each neighbour at most
-// once in `gap` days. Each question is asked by each neighbour once, ever: nothing repeats.
-export const QUESTION = { chance: 0.3, gap: 5 };
+// once in `gap` days (134h follow-up: a week, so the questions last). Each question is asked by each neighbour once, ever: nothing repeats.
+export const QUESTION = { chance: 0.2, gap: 7 };
 // Heart points for a reply's tone (a heart is 100, a day's first talk 20).
 export const TONE_POINTS = { kind: 10, plain: 0, curt: -5 };
 // They bring your answer up on a first talk between `from` and `to` days after you gave it, once, when its `when`
@@ -107,6 +107,132 @@ export const QUESTIONS = {
     ],
   },
 };
+
+// Each neighbour's own question, asked by nobody else (keyed own_<id> in QUESTIONS). r(): a reply, as above.
+const r = (label, tone, reply, line, when) => ({ label, tone, reply, later: when ? { line, when } : { line } });
+const OWN = {
+  ines: ['Would you keep bees, if I gave you a hive?', [
+    r('I would love to.', 'kind', 'Then I will save you a swarm in the spring. Be gentle with them.', 'I have my eye on a swarm for you. A calm one.'),
+    r('I am scared of stings.', 'plain', 'They only sting when you are frightened. So, yes, a problem.', 'Still scared of my bees? They asked after you. Well, they hummed.'),
+    r('Bees are pests.', 'curt', 'Pests? Who do you think waters your flowers? Well. Pollinates.', 'My bees forgive you. I am still thinking about it.')]],
+  bram: ['If I built you one thing for the farm, what would it be?', [
+    r('A porch to sit on.', 'kind', 'A porch. Now that is a farmer thinking straight.', 'Still thinking about that porch of yours. I have sketched it twice.'),
+    r('A bigger barn.', 'plain', 'Sensible. Dull, but sensible.', 'A bigger barn, you said. Bring me the timber and we will talk.'),
+    r('I can build my own.', 'curt', 'Can you, now. Mind your thumbs.', 'Built anything yet? Your thumbs all still on?')]],
+  odile: ['Do you know how to mend a net?', [
+    r('Will you show me?', 'kind', 'Sit with me one dawn. Over, under, pull. That is all it is.', 'Over, under, pull. Have you been practising?', 'early'),
+    r('I never learned.', 'plain', 'Few do now. Everything comes from the shop.', 'Bought another net from the shop? I can tell.'),
+    r('Why bother? Buy a new one.', 'curt', 'And throw the old one away. Yes. That is how it goes now.', 'I mended twelve nets this week. Nobody threw one away.')]],
+  tavi: ['Where in the valley do you walk to, when you have the time?', [
+    r('The forest paths.', 'kind', 'I am mapping those now. Tell me if you find a path I missed.', 'Found any forest paths I have missed? I am nearly done with that sheet.'),
+    r('Down to the mere.', 'kind', 'The mere shore changes every season. My maps never keep up.', 'The mere moved its shore again. My map is wrong already.'),
+    r('I never have the time.', 'plain', 'Then I will draw it for you, and you can walk it on paper.', 'I drew you a little map of the valley. In your head, anyway. I will finish it.')]],
+  wren: ['What should I get in that I do not stock?', [
+    r('Better coffee.', 'kind', 'You and Hob both. I will ask the carrier.', 'The carrier says coffee is coming. Do not tell Hob.'),
+    r('More seeds.', 'plain', 'More seeds. Always more seeds with you farmers.', 'More seeds in, like you asked. Do not say I never listen.'),
+    r('Your shop has everything.', 'kind', 'Ha! Flattery gets you nothing. Well. A smile.', 'Everything, you said. I put a sign up. Not really.')]],
+  corvin: ['Have you ever stood at a forge?', [
+    r('No, but I would like to.', 'kind', 'Come by when the fire is low. I will show you a weld.', 'The fire is low on Sundays, if you still want that weld.'),
+    r('Once. It was too hot.', 'plain', 'It is always too hot. That is the job.', 'Too hot for you? You get used to it. Or you do not.'),
+    r('I would rather buy tools.', 'curt', 'Buy them from who, I wonder.', 'You bought those tools from me, you know. You just did not forge them.')]],
+  hob: ['Would you come to a quiz night at the Lantern?', [
+    r('Count me in.', 'kind', 'Grand. You can be on Wilmot\'s team. He knows everything.', 'Quiz night is still on. Wilmot is already gloating.'),
+    r('Only if I can sit by the fire.', 'plain', 'The fire seat goes to the winners. Fair warning.', 'The fire seat is yours, if you ever win.'),
+    r('Quizzes are dull.', 'curt', 'Dull! You have not seen Hester lose.', 'Hester lost at the quiz. You missed it. Not dull at all.')]],
+  maren: ['Are you sleeping enough?', [
+    r('Most nights.', 'kind', 'Most is good. All would be better.', 'Most nights, you said. You look like this was not one of them.', 'tired'),
+    r('There is too much to do.', 'plain', 'There always is. The work will still be there after sleep.', 'Too much to do, still? Your eyes say so.', 'tired'),
+    r('I am fine. Stop fussing.', 'curt', 'Fussing is my job. I will stop when you look well.', 'Fine, you said. Doctor\'s orders: go to bed.', 'tired')]],
+  hale: ['Do you lock your door at night?', [
+    r('Always.', 'kind', 'Good. The Hollow is closer than people think.', 'Locked your door last night? The Hollow was restless.'),
+    r('I forget sometimes.', 'plain', 'Forget less. I mean that kindly.', 'Remember the door. I said it kindly, and I meant it.'),
+    r('Nothing ever happens here.', 'curt', 'Nothing happens because some of us lock doors.', 'Nothing happens here, you said. I walked the Hollow edge all night.')]],
+  lio: ['Is there a tune you would want me to learn?', [
+    r('Something slow, for evenings.', 'kind', 'Slow, for evenings. I can do that. I will play it at dusk.', 'I learned an evening tune. I played it for you at dusk, by the fountain.'),
+    r('Anything that makes people dance.', 'kind', 'Now you are talking! A jig, then.', 'I have the jig nearly down. Bring your dancing feet.'),
+    r('Something quieter than usual.', 'curt', 'Oh. Right. Quieter. I can try.', 'I have been practising quietly. Can you even hear me?')]],
+  pell: ['If you came to my class for a day, what would you teach the children?', [
+    r('How to grow things.', 'kind', 'Oh, they would love that. Pip would plant everything.', 'The children planted beans in jars. Pip named all of his.'),
+    r('How to fish.', 'kind', 'Patience and wet socks. A good lesson.', 'The children asked when the fishing lesson is. I said soon.'),
+    r('I would not know what to say.', 'plain', 'Nobody does, the first day. You just start.', 'You would know what to say. Trust me, they just want stories.')]],
+  juno: ['Do you write letters, back home?', [
+    r('Now and then.', 'kind', 'Then I will carry them like they are glass.', 'Got any letters for me? I handle them like glass, as promised.'),
+    r('I should, more.', 'plain', 'Everyone should, more. Paper is cheap.', 'Written that letter yet? Paper is cheap and I walk anyway.'),
+    r('Nobody to write to.', 'plain', 'Then write to me. I will even answer.', 'You could write to me, you know. I am a reliable reader.')]],
+  nell: ['What would you plant, if you had my little garden?', [
+    r('Herbs, by the door.', 'kind', 'Good. Herbs by the door for the cook, roses for the neighbours.', 'My sage has come up thick. You should take some for your door.'),
+    r('Vegetables. Every inch.', 'kind', 'A miner\'s answer. No waste.', 'Every inch, you said. I found two more inches. Planted them.'),
+    r('Nothing. Too small.', 'curt', 'Small things are still things.', 'My small garden fed me all week. Just saying.')]],
+  rook: ['Would you trust a boat I built?', [
+    r('With my life.', 'kind', 'Ha! I will hold you to that, on a calm day.', 'There is a calm day coming. Your life and my boat, as you said.'),
+    r('In shallow water.', 'plain', 'A cautious one. Good. The sea likes cautious ones.', 'Shallow water only, you said. I built a little skiff, just for that.'),
+    r('I cannot swim.', 'plain', 'Then I will build it twice as well.', 'I built the next one twice as well. For a friend who cannot swim.')]],
+  esme: ['Would you sit for a portrait one day?', [
+    r('I would be honoured.', 'kind', 'Then hold still in your head, and I will find a day.', 'I have your portrait half done. From memory. Do not ask to see it.'),
+    r('Only if I can see it first.', 'plain', 'Nobody sees it first. That is the rule.', 'You will see the portrait when it is finished. Not before.'),
+    r('I hate being looked at.', 'curt', 'Then I will paint your farm instead. It looks at nobody.', 'I painted your farm, from the ridge. You are not in it. As you wanted.')]],
+  kit: ['If I build a machine that waters crops by itself, will you test it?', [
+    r('Yes! I will be your first.', 'kind', 'Brilliant. It only floods a little.', 'The watering machine works. Mostly. It is ready when you are.'),
+    r('If it does not explode.', 'plain', 'It has not exploded in three days. Progress.', 'Four days now, no explosions. Want to test it?'),
+    r('I will stick to my can.', 'curt', 'Fine. Your arms, not mine.', 'Still carrying that can about? My machine misses you.', 'early')]],
+  garrow: ['Do you believe what they say about the old pike in the mere?', [
+    r('Every word.', 'kind', 'Good. He is out there. Biggest thing in the valley.', 'Saw the old pike\'s wake this morning. Told you.'),
+    r('I would have to see him.', 'plain', 'So would everyone. That is how he likes it.', 'Still need to see him? Bring a rod and some patience.', 'rod'),
+    r('It is a fish story.', 'curt', 'All fish stories are true. That is the trouble.', 'A fish story, you said. The pike took my net yesterday. A story.')]],
+  ysolde: ['What colour should my next mat be?', [
+    r('Green, like the reeds.', 'kind', 'Reed green. Of course. Why did I not think of it.', 'The reed green mat is finished. It looks like the shore in summer.'),
+    r('Red, for the door.', 'kind', 'A bold one. I will need berries.', 'The red mat took a whole basket of berries. Worth it.'),
+    r('Whatever sells.', 'plain', 'Spoken like my brother. Ugh.', 'Whatever sells, you said. Ferran agreed. I was outnumbered.')]],
+  ferran: ['Want to come out on the eel lines one dawn?', [
+    r('Wake me up.', 'kind', 'I will knock at five. Do not hit me.', 'Up early! You would make an eel man yet.', 'early'),
+    r('What time is dawn, exactly?', 'plain', 'Too early, that is the honest answer.', 'Up at dawn! You asked me what time that was. Now you know.', 'early'),
+    r('Eels are disgusting.', 'curt', 'Eels pay my rent. They are beautiful.', 'An eel sold for a good price today. Disgusting, you said. Ha.')]],
+  tamsin: ['Cows or chickens, if you could have only one?', [
+    r('Cows. Steady, gentle.', 'kind', 'A cattle person. I knew I liked you.', 'Old Bess had her calf. Steady and gentle, like you said cows are.'),
+    r('Chickens. Eggs every day.', 'plain', 'Eggs every day, noise every minute.', 'Your eggs every day. And their noise every minute. Still happy?'),
+    r('Neither. Too much work.', 'curt', 'Everything is work. Animals give it back.', 'Too much work, you said. My cattle disagree.')]],
+  aurel: ['Which old building in the valley would you save first?', [
+    r('The old wing.', 'kind', 'That is mine. I will not let it fall.', 'Laid three courses on the old wing this week. Your pick, too.'),
+    r('The bridges.', 'kind', 'Bridges hold the valley together. Good answer.', 'Mended the east bridge. For you, I suppose. You chose bridges.'),
+    r('Knock them down, build new.', 'curt', 'New stone has no stories.', 'Knock them down, you said. I found a carving from two hundred years ago today.')]],
+  bryn: ['Do you carry anything, in case you get hurt out there?', [
+    r('Always. Bandages and food.', 'kind', 'Bless you. You are my favourite patient. Rarely a patient.', 'Still carrying bandages? Good. I can tell when people do not.'),
+    r('Sometimes I forget.', 'plain', 'Forget once in the Hollow and you will not again.', 'Remembered something for the road today? Food, at least?', 'pick'),
+    r('I do not get hurt.', 'curt', 'Everyone says that until they are on my table.', 'You do not get hurt, you said. You look worn through.', 'tired')]],
+  pip: ['Do you think fish sleep?', [
+    r('With their eyes open.', 'kind', 'With their eyes OPEN? That is the best thing I ever heard.', 'I told everyone fish sleep with their eyes open. Miss Pell said that is true!'),
+    r('I do not know. Do they?', 'plain', 'I do not know either! We should find out.', 'I watched the pond for ages. One fish stopped. I think he was asleep.'),
+    r('Fish are boring.', 'curt', 'They are NOT.', 'Fish are not boring. I drew one. Look. Well, imagine it.')]],
+  aldous: ['What would you most like to see in the museum?', [
+    r('Something old from the Hollow.', 'kind', 'Splendid. The deeper the older, you know.', 'A sherd came in from the Hollow. I thought of you at once.'),
+    r('Something pretty.', 'plain', 'Pretty! History is not meant to be pretty. Well. Sometimes.', 'Something pretty, you said. I polished the geode case. Just for you.'),
+    r('I never go in.', 'curt', 'Never! Oh, my heart.', 'The museum misses you. I say that as its curator, and its heart.')]],
+  hester: ['Do you write down the weather, like I do?', [
+    r('I will start, if you show me.', 'kind', 'A pupil! Date, sky, wind, and one word for how it felt.', 'Have you kept your weather notes? Date, sky, wind, one word.'),
+    r('I just look out the window.', 'plain', 'And forget by the evening. Everyone does.', 'You just look out the window, you said. So what was it like last Tuesday?'),
+    r('What for?', 'curt', 'So that the valley remembers. Someone must.', 'I wrote today down. Someone must, as I told you.')]],
+  wilmot: ['Do you own a watch, out there?', [
+    r('No. I go by the sun.', 'kind', 'The oldest clock there is. And the most honest.', 'Going by the sun still? It was right on time today.'),
+    r('I would like one.', 'kind', 'I may have one in a drawer. Needs a spring.', 'Found that watch. It needs a spring and patience. I have both.'),
+    r('Time is for town folk.', 'curt', 'Time is for everyone. It just does not ask.', 'Time is for town folk, you said. Yet here you are, early.', 'early')]],
+  thorne: ['Do you ever climb up to the crags?', [
+    r('When I need the quiet.', 'kind', 'Then we want the same thing. Come up. Say nothing.', 'You came up for the quiet? Good. I will say nothing.'),
+    r('Not yet.', 'plain', 'The path is there when you are ready.', 'The crag path is dry today. If you are ready.'),
+    r('Too far for me.', 'curt', 'Far from what, I wonder.', 'Too far, you said. It is the same distance down.')]],
+  sabine: ['Where would you go, if you took the train tomorrow?', [
+    r('Nowhere. I like it here.', 'kind', 'That is the best answer anyone has given me at this halt.', 'Still nowhere? Good. I like seeing you on the platform anyway.'),
+    r('The coast.', 'plain', 'The coast line runs Tuesdays. I will save you a timetable.', 'I saved you a coast timetable. On the board, under the clock.'),
+    r('Somewhere with people in it.', 'curt', 'Oh. We are people too, you know.', 'Plenty of people came through the halt today. Some even stayed.')]],
+  emmet: ['Ever walked the line at night?', [
+    r('No. Would you take me?', 'kind', 'Bring a lamp and good boots. The rails sing at night.', 'The rails were singing last night. You should hear it.', 'late'),
+    r('It sounds dangerous.', 'plain', 'Only if you do not listen.', 'Listening is the whole trick. You would be all right.'),
+    r('Why would anyone do that?', 'curt', 'So the trains come through in the morning. You are welcome.', 'The morning train came through on time. You are welcome, again.')]],
+  lamp: ['Do you fear the dark, up there?', [
+    r('A little. I keep a lamp.', 'kind', 'Wise. I will tell the dark you are a friend.', 'I told the dark you are a friend. It listened, mostly.', 'late'),
+    r('Only what is in it.', 'plain', 'Then you understand it better than most.', 'What is in the dark sends its regards. Joking. I think.', 'late'),
+    r('No. Should I?', 'curt', 'Not yet.', 'Not yet, I said. Still true. Mostly.', 'late')]],
+};
+for (const [id, [ask, replies]] of Object.entries(OWN)) QUESTIONS[`own_${id}`] = { who: [id], ask, replies };
 
 // What they notice about you, as a first sentence before what they meant to say. {item}: what you hold.
 export const NOTICES = {

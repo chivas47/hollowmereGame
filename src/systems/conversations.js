@@ -29,6 +29,7 @@ export const WHEN = {
   rain: (y) => RAIN_WEATHERS.includes(y.weather),
   early: (y) => y.early,
   tired: (y) => y.tired,
+  late: (y) => y.late,
   rod: (y) => y.holding === 'rod',
   pick: (y) => y.holding === 'pick',
 };
