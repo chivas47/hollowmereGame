@@ -28,7 +28,7 @@ import { HOMES, homeMap, SPOUSE_HOME } from '../data/homes.js';
 import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
-import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson } from '../render/sprites.js';
+import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShift } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
 import { drawUmbrella, drawBreath, drawSplash } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
@@ -42,7 +42,7 @@ import { tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave,
 import { STEP_ASIDE, HOT } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
 import { KIDS, SPLASH } from '../data/weatherMoves.js';
-import { idlePose, drawIdle, waveAct } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, waveAct, standing } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
@@ -532,10 +532,10 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.
       const dir = waving && (pose.dir === 'left' || pose.dir === 'right') ? 'down' : pose.dir, px = x + pose.dx;
       const act = look.umbrella ? 'umbrella' : held ? 'hathold' : waving ? waveAct(e.k) : pose.act;
       // still but alive (follow-up to 134f): breathing, and the weight from foot to foot, the head and shoulders only
-      const free = !n.moving && !doing && act === pose.act, up = free ? { x: (pose.ux || 0) + leanOf(n.id), y: breathOf(i, t) } : { x: 0, y: 0 };
-      const py = y + (pose.dy || 0), hx = px + up.x, hy = py + up.y;
+      const free = !n.moving && !doing && act === pose.act, body = free ? standing(pose, leanOf(n.id), breathOf(i, t)) : {};
+      const head = headShift(look, body), hx = px + head.x, hy = y + head.y;
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
-      drawPerson(c, px, py, dir, n.moving, n.walkT, look, wind, { act, upper: up });
+      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act, ...body });
       if (blinks(n, i)) drawBlink(c, hx, hy, dir, look);
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
       if (idle && act === pose.act) drawIdle(c, hx, hy, dir, look, idle.kind, idle.k);

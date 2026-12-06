@@ -6,7 +6,7 @@ import { MAPS, SOLID } from '../src/data/maps.js';
 import { NPCS } from '../src/data/npcs.js';
 import { IDLE, IDLE_PEOPLE, IDLE_WEIGHTS, SHIFT } from '../src/data/bodyLanguage.js';
 import { idlesFor, pickIdle, tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
-import { idlePose, waveAct } from '../src/render/bodyLanguage.js';
+import { idlePose, waveAct, standing } from '../src/render/bodyLanguage.js';
 import { PERSON } from '../src/data/personSheet.js';
 
 const kinds = (id, h, ctx) => idlesFor(id, h, ctx).map(([k]) => k);
@@ -42,14 +42,27 @@ test('still, but alive: breathing out of step, the weight from foot to foot, the
   assert.equal(leanOf('wren'), 0, `square for the first ${SHIFT.after} s`);
   tickIdle('pell', false, 0.1, 14);
   assert.equal(leanOf('pell'), 0, 'square again on moving');
-  for (const k of Object.keys(IDLE.kinds)) for (let t = 0; t <= 1; t += 0.05) {
-    const p = idlePose(k, t, 'down');
-    assert.ok(p.dx === 0 && Math.abs(p.dy) <= 1 && Math.abs(p.ux) <= 1, `${k} at ${t}`);
+  for (const k of Object.keys(IDLE.kinds)) for (const d of ['down', 'up', 'left', 'right']) for (let t = 0; t <= 1; t += 0.05) {
+    const p = idlePose(k, t, d);
+    assert.ok(p.dx === 0 && [0, 1].includes(p.rise) && [0, 1, 3].includes(p.step) && [0, 1].includes(p.tilt), `${k} ${d} at ${t}: the feet stay put`);
+    if (p.act) assert.ok(Number.isInteger(PERSON.poses[p.act]?.[p.dir]), `${k}: ${p.act} ${p.dir} is on the sheet`);
+    if (p.step) assert.ok(p.dir === 'down' || p.dir === 'up', 'a stamp from the side is on the toes, not a stride');
   }
-  assert.ok([0.2, 0.3, 0.7].some((t) => idlePose('rock', t, 'down').dy === -1), 'up on the toes');
-  assert.ok([...Array(20).keys()].some((i) => idlePose('shiver', i / 20, 'down').ux), 'a shiver shakes');
-  assert.equal(idlePose('fan', 0.5, 'left').dir, 'down', 'they turn to you to fan');
-  assert.equal(idlePose('scratch', 0.5, 'right').act, 'hathold');
+  assert.ok([0.2, 0.3, 0.7].some((t) => idlePose('rock', t, 'down').rise), 'up on the toes');
+  assert.deepEqual(standing({ rise: 1 }, 1, 1), { rise: 1 }, 'on the toes nothing else moves');
+  assert.deepEqual(standing(idlePose('yawn', 0.5, 'down'), 0, 1).upper, { x: 0, y: -1 }, 'a yawn tips the head back');
+  const frames = (k) => new Set([...Array(40).keys()].map((i) => idlePose(k, 0.1 + i / 50, 'down').act));
+  assert.deepEqual([...frames('scratch')].sort(), ['scratch', 'scratch2'], 'scratching: the hand up and down');
+  assert.deepEqual([...frames('fan')].sort(), ['fan', 'fan2'], 'fanning: at the cheek and flicked out');
+  assert.deepEqual([...frames('shiver')].sort(), ['hug', 'hug2'], 'arms round, rubbing');
+  assert.equal(idlePose('fan', 0.5, 'left').dir, 'left', 'fanning has a side view');
+});
+
+test('the idle poses are real frames: an arm moved on the person sheet, for adults and children', () => {
+  for (const k of ['scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']) for (const d of ['down', 'up', 'left', 'right']) assert.ok(Number.isInteger(PERSON.poses[k][d]), `${k} ${d}`);
+  const all = Object.values(PERSON.poses).flatMap((p) => Object.values(p));
+  assert.equal(new Set(all).size, all.length, 'every pose frame its own column');
+  assert.ok(Math.max(...all) < PERSON.columns);
 });
 
 test('only some carry a watch, and the clockmaker checks his most', () => {
