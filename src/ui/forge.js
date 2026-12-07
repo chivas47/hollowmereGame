@@ -8,6 +8,7 @@ import { FORGE_GEMS, FORGE_MAX, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, EN
 import { gemsOn, gemCount, weaponLabel, weaponPieces, mainUid } from '../systems/gear.js';
 import { forgeGem, enchantWeapon, enchantTool, gemCost, canPay } from '../systems/forge.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, itemIcon } from './picture.js';
 import { $ } from './dom.js';
 
 let sel = null;   // the weapon being worked on
@@ -19,8 +20,8 @@ function forge() {
   const gems = gemsOn(sel), n = gemCount(sel);
   const picker = weaponPieces().map((k) => `<button data-fw="${k}" ${k === sel ? 'class="primary"' : ''}>${weaponLabel(k)}</button>`).join('');
   const has = Object.entries(gems).map(([k, c]) => `${c} ${FORGE_GEMS[k].name}`).join(', ') || 'no gems';
-  const gemRows = Object.entries(FORGE_GEMS).map(([k, g]) => `<div class="shoprow"><div><b>${g.name}</b><span>${g.desc}. You have ${S.bag[k] || 0}.</span></div>
-    <div class="btns"><button data-fg="${k}" ${n < FORGE_MAX && canPay(gemCost(sel, k)) ? '' : 'disabled'}>Forge</button></div></div>`).join('');
+  const gemRows = Object.entries(FORGE_GEMS).map(([k, g]) => shopRow({ icon: itemIcon(k), title: g.name, detail: `${g.desc}. You have ${S.bag[k] || 0}.`,   // 125b
+    btns: `<button data-fg="${k}" ${n < FORGE_MAX && canPay(gemCost(sel, k)) ? '' : 'disabled'}>Forge</button>` })).join('');
   const we = S.weaponEnch[sel];
   const toolRows = ENCHANT_TOOLS.map((t) => { const e = S.toolEnch[t]; return `<div class="shoprow"><div><b>${UPGRADES[t]?.name || 'Pickaxe'}</b><span>${e ? `${TOOL_ENCHANTS[e].name}: ${TOOL_ENCHANTS[e].desc}` : 'No enchantment.'}</span></div>
     <div class="btns"><button data-ft="${t}" ${canPay(ENCHANT_COST) ? '' : 'disabled'}>Enchant</button></div></div>`; }).join('');

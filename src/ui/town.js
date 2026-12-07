@@ -15,15 +15,16 @@ import { sableHere, challengeLeft, challengeItems, takeChallenge, handInChalleng
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { shopRow, itemIcon, offerIcon, glyph } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
-const row = (title, detail, button) => `<div class="shoprow"><div><b>${title}</b><span>${detail}</span></div><div class="btns">${button}</div></div>`;
+const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
 
 function tavern() {
   const S = G.S, sp = special();
-  const dish = (k) => row(DISHES[k].name, `+${DISHES[k].energy} energy. ${g(dishPrice(k))}`, `<button data-dish="${k}" ${S.gold < dishPrice(k) ? 'disabled' : ''}>Buy</button>`);
-  const recipes = Object.entries(DISHES).filter(([, d]) => d.from?.tavern).map(([k, d]) => row(`${d.name} recipe`, `${g(d.from.tavern)}.${knows(k) ? ' You know it.' : ''}`,
-    `<button data-recipe="${k}" ${knows(k) || S.gold < d.from.tavern ? 'disabled' : ''}>Buy</button>`)).join('');
+  const dish = (k) => row(DISHES[k].name, `+${DISHES[k].energy} energy.`, `<button data-dish="${k}" ${S.gold < dishPrice(k) ? 'disabled' : ''}>Buy</button>`, itemIcon(k), dishPrice(k));
+  const recipes = Object.entries(DISHES).filter(([, d]) => d.from?.tavern).map(([k, d]) => row(`${d.name} recipe`, knows(k) ? 'You know it.' : '',
+    `<button data-recipe="${k}" ${knows(k) || S.gold < d.from.tavern ? 'disabled' : ''}>Buy</button>`, glyph('notes'), knows(k) ? null : d.from.tavern)).join('');
   openModal(`<h2>${SHOPS.tavern.name}</h2><p class="role">${SHOPS.tavern.keeper} polishes a mug. "Sit, eat. Today's special is the ${DISHES[sp].name.toLowerCase()}." You have <b>${g(S.gold)}</b>.</p>
     <h3>Menu</h3>${TAVERN.menu.map(dish).join('')}<h3>Dish of the day</h3>${dish(sp)}<h3>Recipes</h3>${recipes}`, [...(sableHere() ? [['The stranger in the corner', sable]] : []), ['The arcade cabinets', () => emit('ui:arcade')], ['Leave', closeModal, true]]);   // v70: the cabinets
 }
@@ -39,14 +40,14 @@ function sable() {
       + (challengeItems(a.key).map((k) => row(ITEMS[k].name, `You have ${S.bag[k]}.`, `<button data-chand="${k}">Hand in ${Math.min(S.bag[k], challengeLeft())}</button>`)).join('') || '<p class="role">Nothing in your bag for this challenge.</p>');
   }
   html += c.offer.map((k) => { const ch = CHALLENGES[k]; return row(ch.name, `${what(ch)}. Pays ${ch.gems} moonstones.`, `<button data-chal="${k}" ${a ? 'disabled' : ''}>Accept</button>`); }).join('') || '<p class="role">"Come back next week."</p>';
-  html += '<h3>Moonstone shop</h3>' + MOON_SHOP.map((o) => { const owned = o.once && c.bought.includes(o.key); return row(o.label, owned ? 'You have it.' : `${o.gems} moonstones.`, `<button data-moon="${o.key}" ${owned || c.gems < o.gems ? 'disabled' : ''}>Buy</button>`); }).join('');
+  html += '<h3>Moonstone shop</h3>' + MOON_SHOP.map((o) => { const owned = o.once && c.bought.includes(o.key); return row(o.label, owned ? 'You have it.' : '', `<button data-moon="${o.key}" ${owned || c.gems < o.gems ? 'disabled' : ''}>Buy</button>`, offerIcon(o), null, owned ? '' : `${o.gems} moonstones`); }).join('');
   openModal(html, [['Back', tavern], ['Leave', closeModal, true]]);
 }
 
 function clinic() {
   const S = G.S;
-  const rows = CLINIC.stock.map((o) => row(ITEMS[o.key].name, `+${DISHES[o.key].energy} energy and most of your health. You have ${S.bag[o.key] || 0}. ${g(o.cost)}`,
-    `<button data-clinic="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`)).join('');
+  const rows = CLINIC.stock.map((o) => row(ITEMS[o.key].name, `+${DISHES[o.key].energy} energy and most of your health. You have ${S.bag[o.key] || 0}.`,
+    `<button data-clinic="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`, itemIcon(o.key), o.cost)).join('');
   openModal(`<h2>${SHOPS.clinic.name}</h2><p class="role">${SHOPS.clinic.keeper} looks up from a ledger. "Try not to end up in one of my beds." You have <b>${g(S.gold)}</b>.</p>${rows}`, [['Leave', closeModal, true]]);
 }
 

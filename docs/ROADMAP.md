@@ -540,7 +540,7 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 |---|---|---|---|---|
 | 125 | Menus by picture: the plan | design | in progress (chivas47/hollowmereGame#422) | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Nuno: silhouettes for missing entries, faces from the walking sprites, 125a to 125e in order. |
 | 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | in progress (chivas47/hollowmereGame#434) | Built: ui/picture.js (rows, cells, chips, bars, icons of items, seeds, kit, tools, skills, clothes on your farmer, fish and their silhouettes), render/glyphs.js (18 tab pictures), render/itemIcons.js dark; the Bag's Tools and seeds, Skills, Wardrobe, Fish log and the Gear tab's books, rod and kit; the Journal's tabs. The Gear tab itself is the equipment screen (128c). |
-| 125b | Shops and trades by picture | polish | queued | |
+| 125b | Shops and trades by picture | polish | in progress (chivas47/hollowmereGame#480) | Nuno (December 2026): go with Claude's pick. ui/picture.js shopRow everywhere a thing is sold; farm animals, ranch tools and pet hats use glyphs until 125e draws animals. |
 | 125c | Crafting and cooking as recipe cards | polish | queued | |
 | 125d | The Journal's collections as grids; faces for People and Friends | polish | queued | |
 | 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | queued | |
@@ -627,7 +627,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 140b | Polish: the journal and the Bag on every screen | polish | done (chivas47/hollowmereGame#466) | Finds 59, 60 and 62: map cells that never break a word in the shipped font, one "N still to meet" line on the Creatures tab (as 76f did for Museum and Fish), and the Bag's tabs as one scrolling row on a phone like the journal's. Layout and text only. |
 | 141 | A drawn world map | ui | done (chivas47/hollowmereGame#467) | Nuno (December 2026): the journal's Map tab as pixel art, not a table. Drawn in code (render/worldMap.js): each place's ground and picture, roads from the exits, the boat and coach dashed, fog over places not found. Names and markers are DOM over it, 16 px; the journal opens at the widest card on the Map tab. Below 600 px the names hide and the 140b list shows. No numbers or saves change. |
 | 142 | A recap of each day | ui | done (chivas47/hollowmereGame#468) | Nuno (December 2026): Stardew's end-of-day summary, at 6 am since you need not sleep. A Yesterday page before the morning news: what was shipped by kind and item (icon, count, quality, gold), then your day (skill levels, fish, creatures, neighbours talked with, gold morning to night). New save fields binItems and dayStart. No numbers change. |
-| 140d | Polish: the Farms button and the arrow to the village | polish | in progress (chivas47/hollowmereGame#479) | Finds 64 and 65 (Nuno, December 2026: go with Claude's pick). The Farms page's first button says Switch farm; the guide's arrow on an exit at the map's edge points out of the map, not down. |
+| 140d | Polish: the Farms button and the arrow to the village | polish | done (chivas47/hollowmereGame#479) | Finds 64 and 65 (Nuno, December 2026: go with Claude's pick). The Farms page's first button says Switch farm; the guide's arrow on an exit at the map's edge points out of the map, not down. |
 
 ## Done
 

@@ -14,6 +14,7 @@ import { CLOTHES } from '../data/clothing.js';
 import { ORDERS } from '../data/orders.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, offerIcon } from './picture.js';
 import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
@@ -114,7 +115,8 @@ function festival() {
       : `<p class="role">Find ${f.hunt.need} of the ${f.hunt.eggs} eggs in ${f.hunt.seconds} seconds: walk over them to pick them up. The first win earns the ${CLOTHES[f.hunt.prize].name.toLowerCase()}, later wins ${fmtGold(f.hunt.gold)}.</p><div class="btns"><button data-hunt>Start the hunt</button></div>`;
   }
   if (f.stall) {   // v335: any festival with a stall (the market's, the egg hunt's seeds)
-    html += `<p class="role">You have <b>${fmtGold(G.S.gold)}</b>.</p>` + f.stall.map((it) => `<div class="shoprow"><div><b>${it.label}</b><span>${it.desc} ${fmtGold(it.cost)}</span></div><div class="btns"><button data-stall="${it.key}" ${G.S.gold < it.cost || (it.once && G.S.wish[it.once]) ? 'disabled' : ''}>Buy</button></div></div>`).join('');
+    html += `<p class="role">You have <b>${fmtGold(G.S.gold)}</b>.</p>` + f.stall.map((it) => shopRow({ icon: offerIcon(it), title: it.label, detail: it.desc, price: it.cost,   // 125b
+      btns: `<button data-stall="${it.key}" ${G.S.gold < it.cost || (it.once && G.S.wish[it.once]) ? 'disabled' : ''}>Buy</button>` })).join('');
   }
   openModal(html, [['Leave', closeModal, true]]);
 }

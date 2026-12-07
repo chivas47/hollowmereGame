@@ -42,6 +42,7 @@ import { drawPortrait, portraitSize, typeOut } from './talkbox.js';
 import { TIER_NAMES } from '../data/gifts.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
+import { shopRow, coinsFit, itemIcon, seedIcon, kitIcon, glyph } from './picture.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 import { SHOPS } from '../data/town.js';
@@ -100,6 +101,7 @@ function refreshShop() {
   const g = $('#shopGold'); if (g) g.textContent = `${fmtGold(G.S.gold)}`;
   $$('[data-buy]').forEach((b) => { b.disabled = !canBuy(b.dataset.buy, +b.dataset.n); });
   $$('[data-supply]').forEach((b) => { b.disabled = !canBuySupply(b.dataset.supply, +b.dataset.n); });
+  coinsFit($('#mbody'));
 }
 
 const seedNote = (c) => (c.packet === 'wild' ? `grows a wild ${c.produce.map((k) => ITEMS[k].name.toLowerCase()).join(' or ')} in ${c.days} days`
@@ -111,22 +113,24 @@ const supplyText = (d) => (d.kind === 'grass' ? 'A tuft of grass for open farm g
 
 on('ui:shop', () => {
   const season = today().season;
-  const rows = Object.entries(CROPS).filter(([, c]) => !c.crafted && !c.shop).map(([k, c]) => `
-    <div class="shoprow"><div><b>${c.packet ? c.name : `${c.name} seeds`}</b><span>${inSeason(k) ? `${fmtGold(c.seed)} each, ${seedNote(c)}` : `Back in ${c.seasons.join(' and ')}`}</span></div>
-    <div class="btns"><button data-buy="${k}" data-n="1">Buy 1</button><button data-buy="${k}" data-n="5">Buy 5</button></div></div>`).join('');
+  const rows = Object.entries(CROPS).filter(([, c]) => !c.crafted && !c.shop).map(([k, c]) => shopRow({ icon: seedIcon(k), title: c.packet ? c.name : `${c.name} seeds`,
+    detail: inSeason(k) ? `Each, ${seedNote(c)}` : `Back in ${c.seasons.join(' and ')}`, price: inSeason(k) ? c.seed : null, cls: inSeason(k) ? '' : 'short',
+    btns: `<button data-buy="${k}" data-n="1">Buy 1</button><button data-buy="${k}" data-n="5">Buy 5</button>` })).join('');
   const note = season === 'Winter' ? '<p class="role">Winter stock is thin: frost kale, wild seeds and mixed seeds. The rest is back in spring.</p>' : '';
-  const supplies = Object.entries(SUPPLIES).filter(([k]) => !TREES[k]).map(([k, cost]) => `
-    <div class="shoprow"><div><b>${PLACEABLES[k].name}</b><span>${supplyText(PLACEABLES[k])} ${fmtGold(cost)}. Goes to slot 7; ${PLACEABLES[k].kind === 'grass' ? 'face open grass to plant it' : 'face tilled soil to spread it'}.</span></div>
-    <div class="btns"><button data-supply="${k}" data-n="1">Buy 1</button><button data-supply="${k}" data-n="10">Buy 10</button></div></div>`).join('');
-  const baitRow = `<div class="shoprow"><div><b>Bait</b><span>${fmtGold(BAIT_PRICE)} each. You have ${G.S.bag.bait || 0}. For the rod (ashwood or better) and crab pots.</span></div>
-    <div class="btns"><button data-bait-buy="10" ${G.S.gold < BAIT_PRICE * 10 ? 'disabled' : ''}>Buy 10</button></div></div>`;   // v42
-  const saplings = Object.entries(TREES).map(([k, t]) => `
-    <div class="shoprow"><div><b>${t.name}</b><span>${fmtGold(t.cost)}. Grows for ${TREE_DAYS} days, then a ${ITEMS[t.fruit].name.toLowerCase()} (${fmtGold(ITEMS[t.fruit].sell)}) every ${t.season} morning. Slot 7; plant on open grass with a free tile around it.</span></div>
-    <div class="btns"><button data-supply="${k}" data-n="1">Buy 1</button></div></div>`).join('');
-  const pet = G.S.pet, hats = pet ? Object.entries(PET_HATS).map(([k, h]) => `
-    <div class="shoprow"><div><b>${h.name}</b><span>${fmtGold(h.cost)}. For ${esc(pet.name)}.${pet.hats.includes(k) ? ' You have it.' : ''}</span></div>
-    <div class="btns"><button data-hat="${k}" ${pet.hats.includes(k) || G.S.gold < h.cost ? 'disabled' : ''}>Buy</button></div></div>`).join('') : '';
-  openModal(`<h2>${SHOPS.store.name}</h2><p>You have <b id="shopGold">${fmtGold(G.S.gold)}</b>.</p>${note}${rows}<h3>Farm supplies</h3>${supplies}<h3>Fishing</h3>${baitRow}<h3>Fruit saplings</h3>${saplings}${hats ? `<h3>Pet hats</h3>${hats}` : ''}${bouquetOnSale() ? `<h3>Flowers</h3><div class="shoprow"><div><b>Bouquet</b><span>${fmtGold(BOUQUET.cost)}. Give it to someone you love at ${BOUQUET.hearts} hearts or more to ask them out. You have ${G.S.bag.bouquet || 0}.</span></div><div class="btns"><button data-bouquet ${G.S.gold < BOUQUET.cost ? 'disabled' : ''}>Buy</button></div></div>` : ''}`, [['Leave', closeModal, true]]);
+  const supplies = Object.entries(SUPPLIES).filter(([k]) => !TREES[k]).map(([k, cost]) => shopRow({ icon: kitIcon(k), title: PLACEABLES[k].name, price: cost,
+    detail: `${supplyText(PLACEABLES[k])} Goes to slot 7; ${PLACEABLES[k].kind === 'grass' ? 'face open grass to plant it' : 'face tilled soil to spread it'}.`,
+    btns: `<button data-supply="${k}" data-n="1">Buy 1</button><button data-supply="${k}" data-n="10">Buy 10</button>` })).join('');
+  const baitRow = shopRow({ icon: itemIcon('bait'), title: 'Bait', price: BAIT_PRICE, detail: `Each. You have ${G.S.bag.bait || 0}. For the rod (ashwood or better) and crab pots.`,
+    btns: `<button data-bait-buy="10" ${G.S.gold < BAIT_PRICE * 10 ? 'disabled' : ''}>Buy 10</button>` });   // v42
+  const saplings = Object.entries(TREES).map(([k, t]) => shopRow({ icon: kitIcon(k), title: t.name, price: t.cost,
+    detail: `Grows for ${TREE_DAYS} days, then a ${ITEMS[t.fruit].name.toLowerCase()} (${fmtGold(ITEMS[t.fruit].sell)}) every ${t.season} morning. Slot 7; plant on open grass with a free tile around it.`,
+    btns: `<button data-supply="${k}" data-n="1">Buy 1</button>` })).join('');
+  const pet = G.S.pet, hats = pet ? Object.entries(PET_HATS).map(([k, h]) => shopRow({ icon: glyph('wardrobe'), title: h.name, price: pet.hats.includes(k) ? null : h.cost,
+    detail: `For ${esc(pet.name)}.${pet.hats.includes(k) ? ' You have it.' : ''}`,
+    btns: `<button data-hat="${k}" ${pet.hats.includes(k) || G.S.gold < h.cost ? 'disabled' : ''}>Buy</button>` })).join('') : '';
+  const bouquet = shopRow({ icon: itemIcon('bouquet'), title: 'Bouquet', price: BOUQUET.cost, detail: `Give it to someone you love at ${BOUQUET.hearts} hearts or more to ask them out. You have ${G.S.bag.bouquet || 0}.`,
+    btns: `<button data-bouquet ${G.S.gold < BOUQUET.cost ? 'disabled' : ''}>Buy</button>` });
+  openModal(`<h2>${SHOPS.store.name}</h2><p>You have <b id="shopGold">${fmtGold(G.S.gold)}</b>.</p>${note}${rows}<h3>Farm supplies</h3>${supplies}<h3>Fishing</h3>${baitRow}<h3>Fruit saplings</h3>${saplings}${hats ? `<h3>Pet hats</h3>${hats}` : ''}${bouquetOnSale() ? `<h3>Flowers</h3>${bouquet}` : ''}`, [['Leave', closeModal, true]]);
   refreshShop();
 });
 
