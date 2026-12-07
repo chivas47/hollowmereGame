@@ -38,12 +38,16 @@ export function penOf(home) {
   return pens.get(key);
 }
 function makePen(home, inside) {
-  if (!inside) { const y = HOMES[home].def.yard, tiles = []; for (let ty = y.y0; ty <= y.y1; ty++) for (let tx = y.x0; tx <= y.x1; tx++) tiles.push([tx, ty]); return { map: 'farm', tiles }; }
+  if (!inside) { const y = HOMES[home].def.yard, tiles = []; for (let ty = y.y0; ty <= y.y1; ty++) for (let tx = y.x0; tx <= y.x1; tx++) tiles.push([tx, ty]); return { map: 'farm', tiles, yard: y }; }
   const plan = VENUES[home].plan, door = plan.findIndex((row) => row.includes('E')), dx = plan[door].indexOf('E'), tiles = [];
   plan.forEach((row, ty) => [...row].forEach((ch, tx) => { if (ch === '.' && !(tx === dx && ty === door - 1)) tiles.push([tx, ty]); }));
   return { map: venueMap(home), tiles };
 }
-export const penPoint = (pen) => { const [tx, ty] = pen.tiles[Math.floor(Math.random() * pen.tiles.length)]; return { x: tx * T + 8, y: ty * T + 12 }; };
+// The yard keeps its old spread (anywhere between its corners); a floor picks one of its open tiles.
+export const penPoint = (pen) => {
+  if (pen.yard) return { x: (pen.yard.x0 + Math.random() * (pen.yard.x1 - pen.yard.x0)) * T + 8, y: (pen.yard.y0 + Math.random() * (pen.yard.y1 - pen.yard.y0)) * T + 12 };
+  const [tx, ty] = pen.tiles[Math.floor(Math.random() * pen.tiles.length)]; return { x: tx * T + 8, y: ty * T + 12 };
+};
 
 // The animal standing on a tile, one not yet petted today first: indoors they stand close, and an animal already
 // content must not hide the one beside it.

@@ -430,10 +430,12 @@ function simulate(runSeed) {
     }
     runUpdaters(0);   // places chickens and animals in their yards, or on their floors on a wet or winter day (137e)
     // Each is petted where it stands; when two share a tile, the game picks the one not yet petted (livestock.js pick).
+    const back = { map: S().map, x: S().x, y: S().y, dir: S().dir };
     for (const [group, home] of [[flock, 'coop'], [herd, 'barn']]) {
       const map = penOf(home).map;
       group.forEach((a) => { const t = tileOf(a.x, a.y); use(map, t.tx, t.ty, 'hoe'); spend(TIME.pet); });
     }
+    if (S().map !== back.map) { placePlayer(back.map, 0, 0, back.dir); Object.assign(S(), back); }   // out of the coop or barn again
   }
 
   // The pet: a pat and a full water bowl every morning (both free; a can of water each day).
