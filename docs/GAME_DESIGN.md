@@ -40,9 +40,19 @@ Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138
 | Stages | Steady 60+, Uneasy 35+, Shaken 15+, Breaking under 15 |
 | Uneasy (138b) | the screen's edges darken toward violet (35% at the corners, breathing slowly); a whisper every 16 to 30 s; a faceless figure at the edge of sight every 18 to 36 s, gone when you come within 72 px or after 4 s |
 | Shaken (138b) | edges 55%; whispers every 9 to 18 s; phantoms, at most one at once, a new one every 14 to 26 s: forage of the season (outdoors only) gone as you reach it, or a figure standing 4 to 9 tiles off, gone within 52 px; footsteps behind you when you stop (3 in 10 stops, 2 to 4 steps), that stop when you move |
-| Breaking (138b) | edges 72%; whispers every 5 to 11 s; at most two phantoms, every 8 to 16 s (the shadows that attack: 138c) |
+| Breaking (138b) | edges 72%; whispers every 5 to 11 s; at most two phantoms, every 8 to 16 s (and the shadows that attack, below) |
 
 The 2 am faint is gone. The balance bot always goes to bed, so its run is unchanged. Visions (138b) are never saved and never touch the farm: a new map, a cutscene or recovering clears them.
+
+**Shadows (138c).** They come only in the dark (never at home, in the greenhouse or under the street lamps), appear 6 to 9 tiles off, pass through walls (smoke) and fade in 0.6 s when you recover past their stage or reach light. They drop nothing. A sword blow in reach hits them; the weapon specials do not yet.
+
+| Kind | When | What it does (data/sanity.js SHADOWS) |
+|---|---|---|
+| Watcher | Shaken or worse; at most one, every 20 to 40 s | stands and stares; gone when you come within 44 px, swing at it, or after 30 s. Harmless |
+| Creeper | Breaking; up to two, every 10 to 20 s | drifts toward you at 14 px/s; a touch takes 8 HP and 5 sanity; 6 HP (two blows of the old blade) |
+| Lunger | Breaking under 8 sanity; 4 in 10 new ones | creeps in to 72 px, waits 2 to 3.5 s, its eyes open for 0.6 s (the tell), then springs at 150 px/s for 0.35 s; a hit takes 15 HP; 9 HP (three blows) |
+
+Striking a creeper or lunger down gives back 10 sanity. The Shadows setting on the menu's Farms page: Gentle (the default; Breaking shadows come half as often and every shadow's harm, HP and sanity, is halved), Full, or Off (none; the meter, visions and collapse still work). The difficulty setting scales their harm and toughness as it does other creatures'. Saved as `G.S.shadows`; old saves start on Gentle.
 
 ## The menu (v273, roadmap 90b)
 

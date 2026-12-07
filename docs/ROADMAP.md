@@ -618,7 +618,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 138 | One thing only Hollowmere has: sanity and the night | design | done | Nuno's idea (December 2026): sanity, falling with late nights and low health; hallucinations and shadows; the 2 am faint replaced; a cutscene to teach it. Plan: docs/sketches/138-sanity.md, with Nuno's answers. |
 | 138a | The meter and the long night | feature | done (chivas47/hollowmereGame#450) | Drains after 2 am and when badly hurt; one sleepless night, never two; collapse; the HUD meter; the Lamplighter's cutscene; Bram's warning. |
 | 138b | Uneasy and Shaken | feature | done (chivas47/hollowmereGame#451) | The darkening edges, whispers, hallucinations. |
-| 138c | Shadows | feature | queued | Three kinds, own art, the Shadows setting (gentle, full, off). |
+| 138c | Shadows | feature | in progress | Three kinds, own art, the Shadows setting (gentle, full, off). |
 | 138d | Farm life restores it | feature | queued | Meals, friends at 4 hearts, the pet, festivals. |
 | 138e | Teaching and two-player | feature | queued | The Shaken tip card, the journal page, farmer two's own sanity. |
 | 139 | Difficulty | feature | done (chivas47/hollowmereGame#463) | Nuno's ask (December 2026): Easy, Normal, Hard, picked on the new game screen and changed from the menu; a change counts from the next mine floor or area (Nuno). Scales creatures' damage (x0.5, x1, x1.5) and health (x0.75, x1, x1.5) only. No Stardew counterpart. |
