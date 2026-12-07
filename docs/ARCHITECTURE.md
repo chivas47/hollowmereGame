@@ -176,7 +176,7 @@ src/
     ponds.js          the fish pond (stock, breed, roe, requests) and the slime pen (trough, slime balls, addSlime)
     buildings.js      door (sleep), stall (shop), bin and mini bins (ship), well/pond refill
     economy.js        buy(), overnight payout; v236: the bin's stacks (shipStacks), shipItems, shipAll (not pinned items; ship() for the simulator), takeBack of the last stack (G.S.binLast); materials are never shipped
-    npcs.js           schedules across farm and village (v146: rain days; v149: follow() for `with` blocks; v151: homeNow(id), walking a friend home), talk (v146: RAIN_LINES from data/npcs.js), gifts, hearts, 3-heart rewards, heart scenes
+    npcs.js           134k: doingNow(n) exported (what they hold, as drawn; the week test reads it). schedules across farm and village (v146: rain days; v149: follow() for `with` blocks; v151: homeNow(id), walking a friend home), talk (v146: RAIN_LINES from data/npcs.js), gifts, hearts, 3-heart rewards, heart scenes
     crowd.js          v145: crowdPlan(kind, ids, day, hours), a festival's blocks for everyone (seeded by the day), stationsFor(), rolesFor(); npcs.js uses it
     news.js           v153: G.S.news (today: museumAt, spouseAt, quests, skills, 137a renos, sets, placed; yesterday: shipped, donated, won, wed, helped, skills, 137a renos, sets, placed), recordDay(), wonFestival(), yesterday(); listens to quest:done, skill:level, day:end
     recap.js          142: the day's recap (dayRecap(), hasRecap()): G.S.binItems (noteShipped(), from economy.js's shipItems and takeBack), G.S.dayStart (the morning's gold, fish, creatures, skills); on day:closing it writes report.recap

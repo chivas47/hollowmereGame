@@ -510,7 +510,8 @@ export function lookOf(def, n = NPCRT.find((r) => r.id === def.id), busy = false
 }
 
 // 134j: what they do on their block now: the watering can on a dry morning (systems/villageWeather.js), else their own.
-const doingNow = (n) => wateringFor(n.id, n.block, { season: today().season, weather: G.S.weather, last: G.S.lastWeather, time: G.S.time }) || doingFor(n.id, n.block);
+// 134k: exported, so the week test checks the prop each neighbour really holds.
+export const doingNow = (n) => wateringFor(n.id, n.block, { season: today().season, weather: G.S.weather, last: G.S.lastWeather, time: G.S.time }) || doingFor(n.id, n.block);
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
 
