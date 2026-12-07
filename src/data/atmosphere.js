@@ -118,6 +118,13 @@ export const LIGHTS = {
 };
 // The farmhouse's windows on its north wall, [x, y] (the nook moves its window up a row; the kitchen has its own).
 export const HOUSE_WINDOWS = { main: [[8, 2], [15, 2]], nook: [12, 1], kitchen: [20, 2] };
+// The farmhouse's windows for its current rooms (systems/indoors.js draws them; 137b: nothing hangs over one).
+export function houseWindowsFor(S) {
+  const out = [...HOUSE_WINDOWS.main];
+  if (S.house?.renos?.includes('nook')) out.push(HOUSE_WINDOWS.nook);
+  if ((S.upgrades?.house || 0) >= 1) out.push(HOUSE_WINDOWS.kitchen);
+  return out;
+}
 
 // v100: a hearth or stove crackles within this many tiles, loudest beside it.
 export const CRACKLE_RANGE = 7;

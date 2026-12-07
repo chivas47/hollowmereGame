@@ -11,6 +11,7 @@ import { addInteraction, addLayer } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
+import { houseWindowsFor } from '../data/atmosphere.js';
 import { drawPlaced, drawGlow } from '../render/sprites.js';
 import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
 import { keyName } from '../core/controls.js';
@@ -23,6 +24,15 @@ const ground = (map) => (INDOORS.has(map) ? 'h' : 'g');
 const canPlaceOn = (map) => INDOORS.has(map) || !!soilOf(map);
 export const tileFor = (p) => (PLACEABLES[p.kind].walk ? 'h' : PLACEABLES[p.kind].kind === 'floor' || p.open ? 'P' : TILE);
 const written = new Set();   // placeKey()s this module wrote into a grid
+// 137b: a piece that hangs (data/furniture.js wall) goes on a wall's lowest row, the one you face from the floor: a wall
+// tile with the room below it (not more wall, nothing, or what hangs on a wall already: the phone _, the attic ladder ʌ,
+// a farmhouse window).
+// It leaves the grid as it is (the wall stays solid).
+const WALLISH = new Set(['I', '.', '_', 'ʌ']);
+export const hangs = (kind) => !!PLACEABLES[kind]?.wall;
+const windowAt = (map, x, y) => map === 'house' && houseWindowsFor(G.S).some(([wx, wy]) => wx === x && wy === y);   // the farmhouse's windows
+export const onWall = (map, x, y) => { const g = MAPS[map]?.grid; return INDOORS.has(map) && g?.[y]?.[x] === 'I' && !!g[y + 1]?.[x] && !WALLISH.has(g[y + 1][x]) && !windowAt(map, x, y); };
+const fitsAt = (map, x, y, kind) => (hangs(kind) ? onWall(map, x, y) : MAPS[map]?.grid[y]?.[x] === ground(map));
 
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
 const reserved = (map, x, y) => map === 'farm' && (inRect(x, y, COOP.footprint) || inRect(x, y, BARN.footprint) || inRect(x, y, GREENHOUSE.footprint) || inRect(x, y, STABLE.footprint));
@@ -32,11 +42,23 @@ function syncGrid() {
   written.clear();
   for (const k of Object.keys(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k), grid = MAPS[map]?.grid;
-    if (!grid || grid[y][x] !== ground(map) || reserved(map, x, y)) { G.S.kit[G.S.placed[k].kind]++; emit('picked', G.S.placed[k]); delete G.S.placed[k]; continue; }
+    if (!grid || !fitsAt(map, x, y, G.S.placed[k].kind) || reserved(map, x, y)) { G.S.kit[G.S.placed[k].kind]++; emit('picked', G.S.placed[k]); delete G.S.placed[k]; continue; }
+    if (hangs(G.S.placed[k].kind)) continue;   // 137b: on a wall, the grid keeps its wall
     grid[y][x] = tileFor(G.S.placed[k]); written.add(k);
   }
 }
 on('game:loaded', syncGrid);
+// 137b: a renovation can open a wall where something hangs (the reading nook): it goes back to the kit.
+on('world:changed', (map) => {
+  if (!INDOORS.has(map)) return;
+  for (const [k, p] of Object.entries(G.S.placed)) {
+    const at = parsePlaceKey(k);
+    if (at.map !== map || !hangs(p.kind) || onWall(map, at.x, at.y)) continue;
+    G.S.kit[p.kind]++; delete G.S.placed[k];
+    notify(`The ${PLACEABLES[p.kind].name.toLowerCase()} came off the wall and is back in your kit.`);
+    changed();
+  }
+});
 
 // ---- Kit slot selection (mirrors the seed slot) ----
 const owned = (k) => G.S.kit[k] > 0;
@@ -81,13 +103,13 @@ export function pickUp(tx, ty, mapId = G.S.map, quiet = false) {
 export function putBack(mapId, tx, ty, p) {
   const S = G.S, key = placeKey(mapId, tx, ty), grid = MAPS[mapId].grid;
   if (!(S.kit[p.kind] > 0)) return 'It is no longer in your kit.';
-  if (S.placed[key] || grid[ty][tx] !== ground(mapId) || soilOf(mapId)?.[`${tx},${ty}`]) return 'Something else is on that tile now.';
+  if (S.placed[key] || !fitsAt(mapId, tx, ty, p.kind) || soilOf(mapId)?.[`${tx},${ty}`]) return 'Something else is on that tile now.';
   const me = playerTile();
   if (mapId === S.map && me.tx === tx && me.ty === ty) return 'Step off that tile first.';
   S.kit[p.kind]--;
   S.placed[key] = { ...p, item: null, nights: 0, store: p.store && {} };
   if (!S.placed[key].store) delete S.placed[key].store;
-  grid[ty][tx] = tileFor(S.placed[key]); written.add(key);
+  if (!hangs(p.kind)) { grid[ty][tx] = tileFor(S.placed[key]); written.add(key); }
   changed();
   return '';
 }
@@ -100,6 +122,17 @@ addInteraction(55, ({ tx, ty, tile, mapId, item }) => {
   if (item !== 'kit') return false;
   const S = G.S, key = placeKey(mapId, tx, ty), def = PLACEABLES[S.kitSel];
   if (INDOORS.has(mapId)) {   // furniture in the house; furniture, machines and decorations in the shed
+    if (hangs(S.kitSel) && owned(S.kitSel)) {   // 137b: on a wall
+      if (tile === 'h') { notify(`The ${def.name.toLowerCase()} hangs on a wall. Face the wall from the floor.`); return true; }
+      if (!onWall(mapId, tx, ty)) return false;
+      if (S.placed[key]) { notify('Something already hangs there.'); return true; }
+      S.kit[S.kitSel]--;
+      S.placed[key] = { kind: S.kitSel, item: null, nights: 0 };
+      emit('placed', { map: mapId, x: tx, y: ty, kind: S.kitSel });
+      notify(`Hung the ${def.name}.`);
+      changed();
+      return true;
+    }
     if (tile !== 'h') return false;
     if (!owned(S.kitSel)) { announceKit(); return true; }
     const fits = ['furniture', 'chest', 'sign', 'computer', 'planter'].includes(def.kind) || (mapId === 'shed' && ['machine', 'decor', 'bin'].includes(def.kind));   // v217: garden pots indoors too
@@ -147,7 +180,7 @@ addInteraction(55, ({ tx, ty, tile, mapId, item }) => {
 addInteraction(72, ({ tx, ty, tile, mapId }) => {
   if (!canPlaceOn(mapId)) return false;
   const p = placedAt(tx, ty);
-  if (!p || (tile !== TILE && !PLACEABLES[p.kind].walk)) return false;
+  if (!p || (tile !== TILE && !PLACEABLES[p.kind].walk && !hangs(p.kind))) return false;   // 137b: or on a wall
   emit('ui:placed', { x: tx, y: ty });
   return true;
 });

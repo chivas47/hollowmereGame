@@ -1127,6 +1127,15 @@ const FURN_ART = {
   piano: (c, X, Y, a, b) => { r(c, X + 1, Y + 2, 14, 13, a); r(c, X + 1, Y + 7, 14, 2, b); [2, 4, 7, 9, 11].forEach((p) => r(c, X + p, Y + 8, 1, 1, '#2b211a')); },
   fishbowl: (c, X, Y, a, b) => { r(c, X + 4, Y + 1, 8, 8, a); r(c, X + 6, Y + 4, 2, 2, b); r(c, X + 4, Y + 9, 8, 1, '#6e4626'); r(c, X + 5, Y + 10, 1, 5, '#6e4626'); r(c, X + 10, Y + 10, 1, 5, '#6e4626'); },
   lantern: (c, X, Y, a, b) => { r(c, X + 5, Y, 6, 7, a); r(c, X + 6, Y + 2, 4, 4, b); r(c, X + 7, Y + 7, 2, 6, a); r(c, X + 5, Y + 13, 6, 2, a); },
+  // 137b: pieces on a wall, drawn until the furniture sheet has loaded.
+  painting: (c, X, Y, a, b) => { r(c, X + 1, Y + 3, 14, 9, a); r(c, X + 2, Y + 4, 12, 7, b); r(c, X + 2, Y + 8, 12, 3, 'rgba(0,0,0,.2)'); },
+  portrait: (c, X, Y, a, b) => { r(c, X + 4, Y + 3, 8, 8, a); r(c, X + 5, Y + 4, 6, 6, b); r(c, X + 7, Y + 5, 2, 2, '#f4ead2'); r(c, X + 6, Y + 8, 4, 2, '#b5452f'); },
+  flowerframe: (c, X, Y, a) => { r(c, X + 4, Y + 3, 8, 8, a); r(c, X + 5, Y + 4, 6, 6, '#f4ead2'); r(c, X + 7, Y + 5, 2, 2, '#e2707a'); r(c, X + 7, Y + 7, 1, 3, '#5da34a'); },
+  wallclock: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 8, 8, a); r(c, X + 5, Y + 3, 6, 6, '#f4ead2'); r(c, X + 7, Y + 4, 1, 3, '#2b211a'); r(c, X + 7, Y + 6, 3, 1, '#2b211a'); r(c, X + 7, Y + 10, 2, 2, b); },
+  wallshelf: (c, X, Y, a, b) => { r(c, X + 2, Y + 6, 3, 3, b); r(c, X + 6, Y + 6, 3, 3, b); r(c, X + 10, Y + 6, 3, 3, b); r(c, X + 1, Y + 9, 14, 2, a); },
+  wallmap: (c, X, Y, a, b) => { r(c, X + 1, Y + 4, 14, 8, a); r(c, X + 3, Y + 5, 4, 3, b); r(c, X + 10, Y + 8, 3, 3, b); r(c, X + 8, Y + 5, 1, 6, '#5f8fb5'); },
+  herbs: (c, X, Y, a, b) => { r(c, X + 1, Y + 1, 14, 1, '#6e4626'); r(c, X + 2, Y + 3, 3, 4, a); r(c, X + 7, Y + 3, 3, 4, b); r(c, X + 12, Y + 3, 3, 4, a); },
+  wallmirror: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 8, 10, a); r(c, X + 5, Y + 3, 6, 8, b); r(c, X + 8, Y + 4, 1, 3, '#ffffff'); },
 };
 export const FURN_SHAPES = Object.keys(FURN_ART);   // for tools/sprites/dump_code_art.mjs
 

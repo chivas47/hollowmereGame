@@ -9,7 +9,7 @@ import { MAPS, sizeOf } from '../data/maps.js';
 import { underSky } from '../data/weather.js';
 import { PIECES, piecesOf } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
-import { LIGHTS, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, HOUSE_WINDOWS } from '../data/atmosphere.js';
+import { LIGHTS, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, houseWindowsFor } from '../data/atmosphere.js';
 import { drawPiece } from '../render/interiors.js';
 import { lightAt } from '../render/renderer.js';
 import { parsePlaceKey } from './world.js';
@@ -19,13 +19,7 @@ const indoors = () => MAPS[G.S.map]?.base === 'house';
 const outside = (id) => Object.values(MAPS[id]?.exits || {})[0]?.to;
 const shapeOf = (k) => PIECES[k]?.furn || PIECES[k]?.shape || k;
 
-// The farmhouse's windows for its current rooms.
-function houseWindows() {
-  const S = G.S, out = [...HOUSE_WINDOWS.main];
-  if (S.house?.renos?.includes('nook')) out.push(HOUSE_WINDOWS.nook);
-  if ((S.upgrades?.house || 0) >= 1) out.push(HOUSE_WINDOWS.kitchen);
-  return out;
-}
+const houseWindows = () => houseWindowsFor(G.S);   // the farmhouse's windows for its current rooms
 
 // Every light in the room: { x, y } in pixels at its glow's centre, and its LIGHTS entry.
 function lightsHere() {

@@ -729,13 +729,97 @@ ART = {
     '..MMM......MMM..',
     '.MMMMMMMMMMMMMM.',
   ],
+  # 137b: pieces that hang on a wall, drawn on the wall's lowest tile; no floor shadow (WALL below).
+  'painting': [
+    '.MMMMMMMMMMMMMm.',
+    '.MSSSSSSSSSSWSn.',
+    '.MSSSSSSSSSSSSn.',
+    '.MSSSSSsssSSSSn.',
+    '.MSSSsssssssSSn.',
+    '.Mssssssttssssn.',
+    '.Mssttttttttssn.',
+    '.Mttttttttttttn.',
+    '.mnnnnnnnnnnnnn.',
+  ],
+  'portrait': [
+    '....MMMMMMMm....',
+    '....MSSSSSSn....',
+    '....MSSKKSSn....',
+    '....MSKEEKSn....',
+    '....MSSEESSn....',
+    '....MSRRRRSn....',
+    '....MRRRRRRn....',
+    '....mnnnnnnn....',
+  ],
+  'flowerframe': [
+    '....MMMMMMMm....',
+    '....MEEEEEEn....',
+    '....MECEECEn....',
+    '....MEgCCgEn....',
+    '....MEEggEEn....',
+    '....MEEgEEEn....',
+    '....MEEEEEEn....',
+    '....mnnnnnnn....',
+  ],
+  'wallclock': [
+    '.....MMMMMm.....',
+    '....MEEEEEEn....',
+    '...MEEEZEEEEn...',
+    '...MEEEZEEEEn...',
+    '...MEEEZZZEEn...',
+    '...MEEEEEEEEn...',
+    '....MEEEEEEn....',
+    '.....mnnnnn.....',
+    '.......SS.......',
+    '.......St.......',
+  ],
+  'wallshelf': [
+    '.M............M.',
+    '.M.SSS.SSS.SSS.M',
+    '.M.SWS.SWS.SWS.M',
+    '.M.SSS.SSS.SSS.M',
+    '.MMMMMMMMMMMMMMn',
+    '.nnnnnnnnnnnnnn.',
+    '..n..........n..',
+  ],
+  'wallmap': [
+    '.mMMMMMMMMMMMMm.',
+    '.MMSSSMMMBBMMMM.',
+    '.MSSSSSMMBMMSSM.',
+    '.MMSSKKKKBKKSSM.',
+    '.MMMMMMMBBMMMMM.',
+    '.MSSMMMBBMMMSSM.',
+    '.MSSSMBBMMMSSSM.',
+    '.nmmmmmmmmmmmmn.',
+  ],
+  'herbs': [
+    '.TTTTTTTTTTTTTT.',
+    '...K....K....K..',
+    '..MMm..SSt..MMm.',
+    '..MMm..SSt..MMm.',
+    '...Mm...St...Mm.',
+    '...m.....t....m.',
+  ],
+  'wallmirror': [
+    '.....MMMMMm.....',
+    '....MSSSSWSn....',
+    '....MSSSWSSn....',
+    '....MSSWSSSn....',
+    '....MSSSSSSn....',
+    '....MSSSSSSn....',
+    '....MSSSSSSn....',
+    '....MsssssSn....',
+    '.....mnnnnn.....',
+  ],
 }
 ORDER = ['tv', 'chair', 'armchair', 'sofa', 'stool', 'table', 'roundtable', 'desk', 'endtable', 'tablelamp', 'floorlamp', 'plant',
          'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'hearth', 'globe', 'barrel', 'easel', 'sewing',
          'dyepots', 'mannequin', 'chest', 'chair.side', 'chair.back', 'armchair.side', 'armchair.back', 'sofa.side', 'sofa.back', 'rocker.side', 'rocker.back',
-         'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern']   # v331: appended, so the frames before keep their places
-FLAT = {'rug', 'roundrug'}
-BOTTOM = {'rug': 29, 'roundrug': 29}
+         'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern',   # v331: appended, so the frames before keep their places
+         'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe']   # 137b: on the walls, appended
+WALL = {'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe'}   # 137b
+FLAT = {'rug', 'roundrug'} | WALL
+BOTTOM = {'rug': 29, 'roundrug': 29, **{k: 27 for k in WALL}, 'wallclock': 28, 'herbs': 23}
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def darker(c): return tuple(int(v * 0.42 + w * 0.12) for v, w in zip(c, (60, 36, 24)))
