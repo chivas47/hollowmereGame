@@ -13,17 +13,24 @@ export function drawGuideArrow(c, x, y) {
 }
 
 // v312 (roadmap 104): the arrow at a tile's top-centre (x, y in world pixels), or, when that is off screen, a
-// chevron at the edge of the view pointing toward it, so a far exit or door is never lost.
+// chevron at the edge of the view pointing toward it, so a far exit or door is never lost. Polish 65: out, an angle,
+// for an exit on the map's edge: the chevron sits on the tile pointing out of the map (west for the village), as a
+// down arrow on the edge read as "go south".
 const EDGE = 14;   // how far in from the edge of the view the chevron sits
-export function drawPointer(c, x, y) {
+export function drawPointer(c, x, y, out = null) {
   const v = visible(), tx = x, ty = y + 8;   // aim at the tile's middle
-  if (tx >= v.x + 4 && tx <= v.x + v.w - 4 && ty >= v.y + 4 && ty <= v.y + v.h - 4) { drawGuideArrow(c, x, y); return; }
+  const seen = tx >= v.x + 4 && tx <= v.x + v.w - 4 && ty >= v.y + 4 && ty <= v.y + v.h - 4;
+  if (seen && out == null) { drawGuideArrow(c, x, y); return; }
+  if (seen) { chevron(c, Math.max(tx, v.x + EDGE), ty, out); return; }
   const cx = v.x + v.w / 2, cy = v.y + v.h / 2, dx = tx - cx, dy = ty - cy;
   const k = Math.min((v.w / 2 - EDGE) / Math.abs(dx || 1e-6), (v.h / 2 - EDGE) / Math.abs(dy || 1e-6));
-  const px = cx + dx * k, py = cy + dy * k, b = Math.sin(performance.now() / 180) * 2;
+  chevron(c, cx + dx * k, cy + dy * k, Math.atan2(dy, dx));
+}
+function chevron(c, px, py, angle) {
+  const b = Math.sin(performance.now() / 180) * 2;
   c.save(); c.translate(Math.round(px), Math.round(py));
   c.fillStyle = 'rgba(28,23,18,.72)'; c.beginPath(); c.arc(0, 0, 9, 0, Math.PI * 2); c.fill();   // a dark disc: it reads on roofs and grass alike
-  c.rotate(Math.atan2(dy, dx)); c.translate(b + 1, 0); c.scale(1.25, 1.25);
+  c.rotate(angle); c.translate(b + 1, 0); c.scale(1.25, 1.25);
   const ink = '#2b211a', fill = '#f2c14e';
   for (let i = 0; i < 7; i++) r(c, -4 + i, -6 + i, 2, 13 - 2 * i, ink);   // a fat chevron pointing along +x
   for (let i = 0; i < 6; i++) r(c, -3 + i, -5 + i, 1, 11 - 2 * i, fill);

@@ -14,6 +14,7 @@ import { TIPS, TIP_SHOW } from '../data/tips.js';
 import { energyOf, edible } from './cooking.js';
 import { guideOn } from './guide.js';
 import { drawPointer } from '../render/guide.js';
+import { outward } from './guide.js';
 import { dateParts } from '../core/time.js';
 
 let last = null;            // the bag a moment ago
@@ -83,4 +84,4 @@ addUpdater((dt) => {
 on('game:loaded', () => { last = G.S?.bag ? { ...G.S.bag } : null; queue.length = 0; dismissTip(); });
 
 // The tip's arrow, like the guide's, when you are on the map it points into.
-addLayer(1001, (c) => { const a = G.tip?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T); });
+addLayer(1001, (c) => { const a = G.tip?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });

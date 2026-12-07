@@ -49,6 +49,12 @@ function nearest(S, test) {
 const soilAt = (S, x, y) => S.soil[`${x},${y}`];
 const grass = (S, x, y, c) => c === 'g' && !soilAt(S, x, y) && !S.placed[`${x},${y}`];
 const byField = (S, x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => soilAt(S, x + a, y + b));
+// Polish 65: the way out of the map from an exit on its edge (an angle for render/guide.js), or null for any other tile.
+export function outward(map, tx, ty) {
+  if (!MAPS[map]?.exits?.[`${tx},${ty}`]) return null;
+  const g = MAPS[map].grid, w = g[0].length, h = g.length;
+  return tx === 0 ? Math.PI : tx === w - 1 ? 0 : ty === 0 ? -Math.PI / 2 : ty === h - 1 ? Math.PI / 2 : null;
+}
 const AIMS = {
   grass: (S) => nearest(S, (x, y, c) => grass(S, x, y, c)),
   // grass beside the field already dug, so the rows grow together; the nearest grass for the first
@@ -114,4 +120,4 @@ addUpdater((dt) => {
 on('game:loaded', () => { if (guideOn()) advance(G.S, true); G.guide = null; });
 
 // The arrow over the spot, above the evening tint so it shows at night too.
-addLayer(1001, (c) => { const a = G.guide?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T); });
+addLayer(1001, (c) => { const a = G.guide?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });
