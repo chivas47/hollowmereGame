@@ -113,6 +113,10 @@ function bossTurn(m) {
   if (m.hp / m.maxHp <= b.rage) m.speed = b.rageSpeed;
 }
 addWorldUpdater(() => { for (const m of slimes) if (m.boss && m.hp > 0) bossTurn(m); });
+// 137i: the statuses a kind is born with (data/monsters.js statuses), once per creature, split pieces too.
+const born = new WeakSet();
+export function innate(m) { if (born.has(m)) return; born.add(m); for (const id of MONSTERS[m.kind]?.statuses || []) applyStatus(m, id, { source: 'innate' }); }
+addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
 addLayer(986, (c) => { if (G.S.map === slimeMap) for (const m of slimes) if (m.boss) drawBossBar(c, m); });   // over the catacombs' dark (985)
 
 export function spawnAt(map, list) {
