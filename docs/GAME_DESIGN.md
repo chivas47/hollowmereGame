@@ -1631,7 +1631,7 @@ The journal (J) opens on Quests. Data in `data/journal.js`; logic in `systems/jo
 | Story so far | Read from the save: your farm, pet and horse, spouse or engagement, who you are seeing, children, close friends (6 hearts), old wing rooms and route, the Hollow and the cavern, the boat and the bridge, shortcuts, the museum, notes, the last four festival results | None |
 | Discoveries | Places found, recipes (named), fish kinds, secret notes | Collections tab |
 | People | Every neighbour: met or not, hearts, single, dating, engaged, married, roommate or friend, where they are now | Social tab |
-| Map | A two-column list of found places (140b) with quests (!), your pins and how many are about; the line above counts the rest. Pick a place for its landmarks, who is there, its quests and pins | The world map, which shows every place from the start |
+| Map | A drawn pixel-art map of the valley (141): each place found shows its ground and what stands there, joined by roads (the boat and coach dashed), with its name, quests (!) and pins; places not found lie under fog with a "?". Below 600 px the names hide and a two-column list of found places shows under the map (140b). Pick a place for its landmarks, who is there, its quests and pins | The world map, which shows every place from the start |
 | Places found | On first entering an outdoor place (rooms count as the place outside), with a message | None |
 | Quest markers | On or off in the Map tab (kept in the save); the tracked objective's place underlined | None |
 | Pins | Up to 12, each a note of up to 24 letters, on found places; removed one at a time | None |

@@ -8,7 +8,8 @@ import { DISHES } from '../data/cooking.js';
 import { NOTES } from '../data/museum.js';
 import { WORLD } from '../data/storage.js';
 import { STORY, LANDMARKS, PIN_MAX, PIN_LENGTH } from '../data/journal.js';
-import { objectives, storyDone, track, setMarkers, markers, addPin, removePin, recap, seen, worldKey } from '../systems/journal.js';
+import { objectives, storyDone, track, setMarkers, markers, addPin, removePin, recap, seen, worldKey, worldLinks } from '../systems/journal.js';
+import { drawWorldMap, MAP_W, MAP_H, CW, CH, MARGIN } from '../render/worldMap.js';
 import { NPCRT, hearts, heartStr, isCandidate } from '../systems/npcs.js';
 import { addJournalTab, redrawJournal } from './museum.js';
 import { $, esc } from './dom.js';
@@ -18,6 +19,19 @@ const row = (title, text, btn = '') => `<div class="shoprow"><div><b>${title}</b
 const when = (day) => { if (!day) return 'before this journal'; const p = dateParts(day); return `${p.season} ${p.d}, year ${p.year}`; };
 const place = (k) => MAPS[k].name.replace(/^(The|Hollowmere) /, '').replace(/^./, (ch) => ch.toUpperCase());
 let pick = null;   // the map cell picked for details and pinning
+
+// Roadmap 141: the drawn map as a data URL, drawn again only when the season or the places found change.
+let mapPic = { id: '', url: '' };
+function mapPicture() {
+  if (typeof document === 'undefined') return '';
+  const season = dateParts(G.S.day).season, id = `${season}|${G.S.journal.seen.join()}`;
+  if (mapPic.id === id) return mapPic.url;
+  const c = document.createElement('canvas'); c.width = MAP_W; c.height = MAP_H;
+  drawWorldMap(c.getContext('2d'), { season, found: new Set(G.S.journal.seen), links: worldLinks() });
+  mapPic = { id, url: c.toDataURL() };
+  return mapPic.url;
+}
+const pct = (v, of) => `${(v / of * 100).toFixed(3)}%`;
 
 function objRow(o) {
   const on = G.S.journal.track === o.id;
@@ -52,10 +66,23 @@ addJournalTab('story', 'Story', () => {
 addJournalTab('map', 'Map', () => {
   const S = G.S, J = S.journal, here = worldKey(S.map), who = {}, mk = markers(), track = J.track;
   for (const n of NPCRT) if (n.visible) (who[worldKey(n.map)] ||= []).push(n.def.name);
-  const cells = Object.keys(WORLD).filter(seen).map((k) => {   // 140b (polish 59): a list of the places found, not a grid
+  const found = Object.keys(WORLD).filter(seen), info1 = (k) => {
     const pins = J.pins.filter((p) => p.map === k).length, m = mk[k] || [], hot = m.some((o) => o.id === track);
+    return { pins, m, hot, cls: `${k === here ? ' here' : ''}${k === pick ? ' pick' : ''}` };
+  };
+  // 140b (polish 59): on a narrow dialog, a list of the places found (names do not fit on the drawn map there)
+  const cells = found.map((k) => {
+    const { pins, m, hot, cls } = info1(k);
     const tags = [m.length ? `<em class="mk${hot ? ' hot' : ''}">! ${m.length} quest${m.length > 1 ? 's' : ''}</em>` : '', pins ? `<em class="pin">◆ ${pins} pin${pins > 1 ? 's' : ''}</em>` : '', who[k] ? `<span>${who[k].length} here</span>` : ''].join('');
-    return `<button class="wm${k === here ? ' here' : ''}${k === pick ? ' pick' : ''}" data-jpick="${k}" aria-pressed="${k === pick}">${esc(place(k))}${tags}</button>`;
+    return `<button class="wm${cls}" data-jpick="${k}" aria-pressed="${k === pick}">${esc(place(k))}${tags}</button>`;
+  }).join('');
+  // Roadmap 141: the drawn map, each place found a button laid over its patch, with its name and markers
+  const spots = found.map((k) => {
+    const { pins, m, hot, cls } = info1(k), [x, y] = WORLD[k];
+    const label = [place(k), m.length ? `${m.length} quest${m.length > 1 ? 's' : ''}` : '', pins ? `${pins} pin${pins > 1 ? 's' : ''}` : '', who[k] ? `${who[k].length} here` : '', k === here ? 'you are here' : ''].filter(Boolean).join(', ');
+    const pos = `left:${pct(MARGIN + x * CW, MAP_W)};top:${pct(MARGIN + y * CH, MAP_H)};width:${pct(CW, MAP_W)};height:${pct(CH, MAP_H)}`;
+    const marks = `${m.length ? `<em class="mk${hot ? ' hot' : ''}">!</em>` : ''}${pins ? '<em class="pin">◆</em>' : ''}`;
+    return `<button class="wspot${cls}" style="${pos}" data-jpick="${k}" aria-pressed="${k === pick}" aria-label="${esc(label)}">${marks ? `<span class="wmarks">${marks}</span>` : ''}<span class="wname">${esc(place(k))}</span></button>`;
   }).join('');
   let info = '<p class="role">Pick a place for what stands there, who is about, its quests and your pins.</p>';
   if (pick && seen(pick)) {
@@ -68,6 +95,7 @@ addJournalTab('map', 'Map', () => {
   }
   return `<p>You are in <b>${esc(MAPS[S.map]?.name || 'the Hollow')}</b>. Found ${J.seen.length} of ${Object.keys(WORLD).length} places.
     <button data-jmarkers aria-pressed="${J.markers}">Quest markers: ${J.markers ? 'on' : 'off'}</button></p>
+    <div class="wmap" role="group" aria-label="World map" style="aspect-ratio:${MAP_W}/${MAP_H}"><img src="${mapPicture()}" alt="">${spots}</div>
     <div class="worldmap" role="group" aria-label="Places found">${cells}</div>${info}
     <p class="role">The coach runs from the town to the dunes; the boat from the beach to the island.</p>`;
 }, true);

@@ -417,8 +417,23 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .cal span{display:block;color:var(--cream)}
 .cal.past{opacity:.55}
 .cal.now{border-color:var(--harvest)}
-/* 140b (polish 59): the map is a two-column list of the places found on every screen; on a grid, names broke mid-word */
-.worldmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
+/* 141: the journal's map is drawn (render/worldMap.js); each place found is a button over its patch, its name in
+   16 px. Below 600 px the names would not fit, so the map keeps only its markers and the list of places shows (140b). */
+.wmap{position:relative;width:100%;margin:8px 0;border:3px solid #5c371e;border-radius:4px;background:#3a6a9a}
+.wmap img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#modal .wmap .wspot{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;margin:0;padding:2px;
+  background:transparent;border:2px solid transparent;border-radius:4px;box-shadow:none;cursor:pointer;overflow:visible}
+#modal .wmap .wspot:hover,#modal .wmap .wspot:focus-visible{border-color:var(--straw);background:rgba(255,248,224,.12)}
+#modal .wmap .wspot.here{border:2px dashed var(--harvest)}
+#modal .wmap .wspot.pick{border:3px solid var(--leaf);background:rgba(255,248,224,.18)}
+.wname{font-size:16px;line-height:1.05;text-align:center;color:#fff8e0;white-space:normal;overflow-wrap:normal;pointer-events:none;
+  text-shadow:-1px -1px 0 #2a1a10,1px -1px 0 #2a1a10,-1px 1px 0 #2a1a10,1px 1px 0 #2a1a10,0 2px 0 #2a1a10}
+.wmarks{position:absolute;top:2px;right:2px;display:flex;gap:2px;pointer-events:none}
+.wmarks em{font-style:normal;font-size:16px;line-height:1;padding:1px 4px;border-radius:3px;background:var(--soil);color:var(--harvest);border:1px solid var(--harvest)}
+.wmarks em.hot{background:var(--harvest);color:var(--soil)}
+.wmarks em.pin{color:var(--leaf);border-color:var(--leaf)}
+.worldmap{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
+@container (max-width:600px){.wname{display:none}.worldmap{display:grid}}
 .wm{padding:4px;border:2px solid var(--seam);border-radius:4px;font-size:16px;overflow-wrap:break-word;background:var(--bark);color:var(--straw)}
 .wm span{display:block;color:var(--leaf)}
 .wm.here{border-color:var(--harvest);background:var(--harvest);color:var(--soil)}

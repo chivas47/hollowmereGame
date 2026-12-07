@@ -16,7 +16,7 @@ import { ROOMS } from '../data/restoration.js';
 import { SHORTCUTS } from '../data/shortcuts.js';
 import { MUSEUM_ITEMS } from '../data/museum.js';
 import { WORLD, WORLD_PARENT } from '../data/storage.js';
-import { STORY, PIN_MAX, PIN_LENGTH, LOG_MAX } from '../data/journal.js';
+import { STORY, PIN_MAX, PIN_LENGTH, LOG_MAX, WORLD_TRIPS } from '../data/journal.js';
 import { orderLeft } from './orders.js';
 import { challengeLeft } from './challenges.js';
 import { hearts } from './npcs.js';
@@ -27,6 +27,18 @@ const J = () => G.S.journal;
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || 'Someone';
 export const worldKey = (map) => WORLD_PARENT[map] || map;
 export const seen = (k) => J().seen.includes(k);
+
+// Roadmap 141: the drawn map's roads, [a, b, kind] once a pair: every exit between two places on the map (a room's
+// exit counts as its place's), then the boat, the coach and the island path (WORLD_TRIPS).
+export function worldLinks() {
+  const out = new Map();
+  for (const k of Object.keys(WORLD)) for (const e of Object.values(MAPS[k]?.exits || {})) {
+    const t = worldKey(e.to);
+    if (WORLD[t] && t !== k) { const id = [k, t].sort().join(); if (!out.has(id)) out.set(id, [k, t, 'road']); }
+  }
+  for (const [a, b, kind] of WORLD_TRIPS) out.set([a, b].sort().join(), [a, b, kind]);
+  return [...out.values()];
+}
 
 const DONE = {
   ship: (S) => S.earned > 0,
