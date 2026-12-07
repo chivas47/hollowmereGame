@@ -321,6 +321,12 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 /* 125d: an achievement not won yet, a neighbour not met yet: greyed, its progress beside it */
 .prow.locked .pic{filter:grayscale(1);opacity:.45}
 .prow.locked .ptext b{opacity:.75}
+/* 125c: recipe cards: each ingredient's picture with have/need, green when enough and red when short */
+.shoprow.recipe span.needs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.shoprow.recipe span.need{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border-radius:10px;font-size:16px;border:1px solid}
+.shoprow.recipe span.need.ok{background:#d8ecc0;border-color:#7aa65a;color:#2f5a1a}
+.shoprow.recipe span.need.short{background:#f4d8c0;border-color:#c07a4a;color:#7a3010}
+.shoprow.recipe.locked>.pic{filter:grayscale(1);opacity:.45}
 .wlook{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* the weapon at its tier, and the next */
 .shoprow span.wnext{display:inline;font-size:16px;margin:0 4px 0 0;color:var(--straw)}
 .needs{list-style:none;margin:4px 0 0;padding:0;font-size:16px}   /* v285 (94a): a weapon tier's needs, one a line */

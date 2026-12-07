@@ -10,20 +10,23 @@ import { turnFurniture } from '../systems/house.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { recipeCard, need, itemIcon } from './picture.js';
 
-const needsText = (d) => Object.entries(d.needs).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()} (${(G.S.bag[k] || 0) + (G.S.fridge[k] || 0)})`).join(', ');
 
 function cookDialog() {
   if (!kitchen()) { openModal('<h2>Stove</h2><p>Cooking needs a kitchen: the first farmhouse upgrade.</p>', [['Close', closeModal, true]]); return; }
   const known = Object.keys(DISHES).filter(knows);
-  const rows = known.map((k) => { const d = DISHES[k]; return `<div class="shoprow"><div><b>${d.name}</b><span>${needsText(d)}. ${d.energy} energy${d.buff ? `; ${buffText(d.buff)}` : ''}. Sells for ${fmtGold(d.sell)}.</span></div><div class="btns"><button data-cook="${k}" ${canCook(k) ? '' : 'disabled'}>Cook</button></div></div>`; }).join('');
+  const rows = known.map((k) => { const d = DISHES[k]; return recipeCard({ icon: itemIcon(k), title: d.name,   // 125c: the dish and its ingredients by picture
+    detail: `${d.energy} energy${d.buff ? `; ${buffText(d.buff)}` : ''}. Sells for ${fmtGold(d.sell)}.`,
+    needs: Object.entries(d.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, (G.S.bag[i] || 0) + (G.S.fridge[i] || 0))),
+    btns: `<button data-cook="${k}" ${canCook(k) ? '' : 'disabled'}>Cook</button>` }); }).join('');
   openModal(`<h2>Stove</h2><p class="role">You know ${known.length} of ${Object.keys(DISHES).length} recipes. Ingredients come from your bag and the fridge.</p>${rows}`, [['Close', closeModal, true]]);
 }
 
 function fridgeDialog() {
   const S = G.S, used = new Set(Object.values(DISHES).flatMap((d) => Object.keys(d.needs)));
-  const bagRows = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && used.has(k)).map((k) => `<div class="inv-row"><span>${ITEMS[k].name} × ${S.bag[k]}</span><span><button data-fridge="in:${k}">Store</button></span></div>`).join('');
-  const inRows = Object.keys(S.fridge).filter((k) => S.fridge[k] > 0).map((k) => `<div class="inv-row"><span>${ITEMS[k].name} × ${S.fridge[k]}</span><span><button data-fridge="out:${k}">Take</button></span></div>`).join('');
+  const bagRows = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && used.has(k)).map((k) => `<div class="inv-row"><span><img class="inpic" src="${itemIcon(k)}" alt=""> ${ITEMS[k].name} × ${S.bag[k]}</span><span><button data-fridge="in:${k}">Store</button></span></div>`).join('');
+  const inRows = Object.keys(S.fridge).filter((k) => S.fridge[k] > 0).map((k) => `<div class="inv-row"><span><img class="inpic" src="${itemIcon(k)}" alt=""> ${ITEMS[k].name} × ${S.fridge[k]}</span><span><button data-fridge="out:${k}">Take</button></span></div>`).join('');
   openModal(`<h2>Fridge</h2><h3>In the fridge</h3>${inRows || '<p class="role">Empty.</p>'}<h3>Cooking ingredients in your bag</h3>${bagRows || '<p class="role">None.</p>'}`, [['Close', closeModal, true]]);
 }
 

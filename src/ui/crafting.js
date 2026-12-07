@@ -16,8 +16,8 @@ import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { keyName } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
+import { recipeCard, need, itemIcon, seedIcon, kitIcon } from './picture.js';
 
-const needsText = (needs) => Object.entries(needs).map(([k, n]) => `${n} ${ITEMS[k].name} (you have ${G.S.bag[k]})`).join(', ');
 
 // v101: Craft makes one batch; x5 and All (how many you can afford) appear once you can make more than one.
 function craftButtons(k, rc) {
@@ -31,9 +31,13 @@ function craftButtons(k, rc) {
 
 function craftMenu() {
   const S = G.S;
-  const rows = Object.entries(RECIPES).map(([k, rc]) => `
-    <div class="shoprow"><div><b>${rc.name || (rc.seed ? CROPS[k].name : rc.item ? ITEMS[k].name : PLACEABLES[k].name)}</b><span>${rc.desc}${rc.cost ? ` ${fmtGold(rc.cost)}` : ''}<br>Needs ${needsText(rc.needs)}${Object.entries(rc.seeds || {}).map(([s, n]) => `, ${n} ${CROPS[s].name.toLowerCase()} (you have ${S.seeds[s]})`).join('')}${rc.seed ? (S.seeds[k] ? `<br>Packets: ${S.seeds[k]}` : '') : rc.item ? (S.bag[k] ? `<br>In your bag: ${S.bag[k]}` : '') : S.kit[rc.out || k] ? `<br>In your kit: ${S.kit[rc.out || k]}` : ''}</span></div>
-    <div class="btns">${craftButtons(k, rc)}</div></div>`).join('');
+  const rows = Object.entries(RECIPES).map(([k, rc]) => recipeCard({   // 125c: the result and its ingredients by picture
+    icon: rc.seed ? seedIcon(k) : rc.item ? itemIcon(k) : kitIcon(rc.out || k),
+    title: rc.name || (rc.seed ? CROPS[k].name : rc.item ? ITEMS[k].name : PLACEABLES[k].name),
+    detail: `${rc.desc}${rc.seed ? (S.seeds[k] ? ` Packets: ${S.seeds[k]}.` : '') : rc.item ? (S.bag[k] ? ` In your bag: ${S.bag[k]}.` : '') : S.kit[rc.out || k] ? ` In your kit: ${S.kit[rc.out || k]}.` : ''}`,
+    needs: [...Object.entries(rc.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, S.bag[i] || 0)),
+      ...Object.entries(rc.seeds || {}).map(([sd, n]) => need(seedIcon(sd), `${CROPS[sd].name} seeds`, n, S.seeds[sd] || 0))],
+    price: rc.cost || null, cls: learnt(rc) ? '' : 'locked', btns: craftButtons(k, rc) })).join('');
   openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p>${rows}`,
     [['Close', closeModal, true]]);
 }
