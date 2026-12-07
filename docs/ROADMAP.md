@@ -592,7 +592,7 @@ Nuno: "the villagers are still too robotic, they are not near real people yet." 
 | 134h | Conversations, not lines | feature | done (chivas47/hollowmereGame#456) | Short exchanges: now and then a question with 2 or 3 replies, small heart changes as in Stardew, answers remembered and brought up days later; they notice what you hold or wear, that you are soaked or tired, the hour. `data/conversations.js`, a small saved record. Counterpart: Stardew's question dialogues. |
 | 134i | A mood for the day | feature | done (chivas47/hollowmereGame#458) | A seeded daily mood from the weather and their life, colouring the greeting, pace, emotes and voice pitch; ill days in cold snaps with Maren's house calls; slow mornings after festivals. |
 | 134j | The village in the weather | feature | done (chivas47/hollowmereGame#459) | Washing out in sun and in for rain, shutters and awnings in storms, chimney smoke on cold days when someone is home, puddles after rain, gardens watered on dry days, the Lantern busy on wet afternoons. |
-| 134k | A week watched, again | test | in progress (chivas47/hollowmereGame#487) |
+| 134k | A week watched, again | test | done (chivas47/hollowmereGame#487) |
 
 ## The first hour and dead ends (December 2026)
 
@@ -621,6 +621,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 138c | Shadows | feature | done (chivas47/hollowmereGame#484) | Three kinds, own art, the Shadows setting (gentle, full, off). |
 | 138d | Farm life restores it | feature | done (chivas47/hollowmereGame#485) | Meals, friends at 4 hearts, the pet, festivals. Nuno (December 2026): food only a very specific dish: the Lamplighter's broth, taught in his night scene. |
 | 138e | Teaching and two-player | feature | done (chivas47/hollowmereGame#486) | The Shaken tip card, the journal page, farmer two's own sanity. |
+| 138f | Milk at the general store | feature | in progress (chivas47/hollowmereGame#488) | Nuno (December 2026): the broth needs milk, so Fenn's sells it, and the broth can be made before you own a cow. |
 | 139 | Difficulty | feature | done (chivas47/hollowmereGame#463) | Nuno's ask (December 2026): Easy, Normal, Hard, picked on the new game screen and changed from the menu; a change counts from the next mine floor or area (Nuno). Scales creatures' damage (x0.5, x1, x1.5) and health (x0.75, x1, x1.5) only. No Stardew counterpart. |
 | 140c | Polish: the sweep shows what it names | polish | done (chivas47/hollowmereGame#464) | Nuno (December 2026): first, then 140a and 140b. Find 63, tools only: open each Menu page it photographs, open the profession dialog, reset sanity and clear tips and notices between stops. Then rerun the sweep, so the Farms page (the Difficulty button) and the mines are checked for real. |
 | 140a | Polish: dialogs that spill on small rows | polish | done (chivas47/hollowmereGame#465) | From the December 2026 sweep (docs/POLISH.md, finds 58 and 61): the tavern's footer buttons on one row (or the two side rooms as list rows) so none floats over the menu; animal rows in the coop and barn that keep name, hearts and "Wants a pet" tidy on a phone. Layout only. |
