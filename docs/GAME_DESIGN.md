@@ -793,7 +793,7 @@ Chickens: each eats 1 feed a night (50g, bought at the coop). A fed chicken pett
 
 ### Livestock (v28)
 
-Animals and products follow Stardew by role. Every animal eats 1 feed (coop) or 1 hay (barn) a night, or grazes a grass tuft in its yard instead outside winter and rain. A fed animal petted on the day its product is due gives it the next morning.
+Animals and products follow Stardew by role. Every animal eats 1 feed (coop) or 1 hay (barn) a night, or grazes a grass tuft in its yard instead outside winter and rain. A fed animal petted on the day its product is due gives it the next morning. 137e: on those same wet and winter days the animals stay in, wandering the coop or barn floor (its open floor, never the tile inside the door), where they are petted; Stardew keeps them in on rainy days and all winter. Facing one shows "Pet" and its name. The pet keeps to the porch under the eaves on a wet day (data/pets.js PET.porch; Stardew's pets go inside) and, the first time you are on the farm each day before 10 am, runs up to you and shows a heart (PET.greet).
 
 | Animal | Home, level | Cost | Product (every) | Notes |
 |---|---|---|---|---|
@@ -1991,7 +1991,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 - v127: A farm cannot be deleted from its slot (New farm starts over in the slot in play). Key, sound and display settings are shared by all three farms.
 - v126: Controller buttons cannot be rebound, and there is no rumble. The arcade cabinets and dragging items in the bag still need the keyboard, mouse or touch (fishing works: A casts and, held, lifts the bar). Button names are Xbox-style. Only the first controller is read.
 - v125: Motion speed does not reach water ripples, seasonal petals and leaves, or blinking. Changing it shifts the wind's wave once.
-- v124: Only neighbours react, not the pet or farm animals. The rain sigh does not happen indoors or in mist.
+- v124: Only neighbours react to the rain itself (137e moved the animals in and the pet to the porch, but neither sighs or shakes off). The rain sigh does not happen indoors or in mist.
 - v123: Only the watering can perks crops up (sprinklers and rain water them without it). Hats and the horse do not stir in the wind. Water and foliage already moved (v102, v103).
 - v122: A first-week goal left undone stays until it is done (v241 made the arrival a walked cutscene with Bram; 136b made the goals pay).
 - v237: On itch.io there are no debug tools (no Debug tools button in the menu, the ` key does nothing). Everywhere else they stay, for testing.

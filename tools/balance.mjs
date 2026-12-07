@@ -130,7 +130,7 @@ const { cook, eat, kitchen } = await load('systems/cooking.js');
 const { RAW_FOOD } = await load('data/food.js');   // v300: raw food gives energy
 // The bot's professions (v34): the selling and yield picks, Stardew's usual money route.
 const PICKS = { farming: ['tiller', 'artisan'], ranching: ['rancher', 'coopkeeper'], foraging: ['forester', 'lumberjack'], mining: ['miner', 'blacksmith'], fishing: ['fisher', 'angler'], combat: ['fighter', 'brute'] };
-const { HOMES, homeOf, level, noRoom, buyLivestock, orderLevel, buyTool } = await load('systems/livestock.js');
+const { HOMES, homeOf, level, noRoom, buyLivestock, orderLevel, buyTool, penOf } = await load('systems/livestock.js');
 const { craft, learnt } = await load('systems/crafting.js');
 const { isPot, potDaysLeft } = await load('systems/gardenpots.js');   // v217
 await load('systems/surprises.js');   // v218: overnight surprises (a fairy, a meteorite, an owl, a figure)
@@ -428,20 +428,12 @@ function simulate(runSeed) {
       if (!grassTile(x, y)) continue;
       s.kitSel = 'grassstarter'; use('farm', x, y, 'kit'); spend(TIME.tile);
     }
-    runUpdaters(0);   // places chickens and animals in their yards
-    // The bot never lets animals wander, so two can share a tile and hide one from petting. Spread them out first.
-    for (const [group, yard] of [[flock, COOP.yard], [herd, BARN.yard]]) {
-      const taken = new Set();
-      group.forEach((a, i) => {
-        let t = tileOf(a.x, a.y);
-        if (taken.has(`${t.tx},${t.ty}`)) {
-          const w = yard.x1 - yard.x0 + 1, spot = [...Array(w * (yard.y1 - yard.y0 + 1)).keys()].map((n) => [yard.x0 + (n % w), yard.y0 + Math.floor(n / w)]).find(([x, y]) => !taken.has(`${x},${y}`));
-          if (spot) { a.x = spot[0] * 16 + 8; a.y = spot[1] * 16 + 12; t = tileOf(a.x, a.y); }
-        }
-        taken.add(`${t.tx},${t.ty}`);
-      });
+    runUpdaters(0);   // places chickens and animals in their yards, or on their floors on a wet or winter day (137e)
+    // Each is petted where it stands; when two share a tile, the game picks the one not yet petted (livestock.js pick).
+    for (const [group, home] of [[flock, 'coop'], [herd, 'barn']]) {
+      const map = penOf(home).map;
+      group.forEach((a) => { const t = tileOf(a.x, a.y); use(map, t.tx, t.ty, 'hoe'); spend(TIME.pet); });
     }
-    [...flock, ...herd].forEach((a) => { const t = tileOf(a.x, a.y); use('farm', t.tx, t.ty, 'hoe'); spend(TIME.pet); });
   }
 
   // The pet: a pat and a full water bowl every morning (both free; a can of water each day).

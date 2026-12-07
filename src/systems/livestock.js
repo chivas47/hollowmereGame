@@ -7,6 +7,8 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
 import { COOP, BARN } from '../data/upgrades.js';
 import { WEATHER } from '../data/weather.js';
+import { VENUES, venueMap } from '../data/venues.js';
+import { T } from '../core/constants.js';
 import { ITEMS } from '../data/items.js';
 import { affordable } from './upgrades.js';
 import { addItem, rollSkillQuality } from './quality.js';
@@ -23,6 +25,32 @@ export const kindOf = (a) => a.kind || 'chicken';   // chickens from before v28 
 export const level = (home) => G.S.levels[home] || 0;
 export const room = (home) => HOMES[home].def.levels[level(home)].room;
 export const hearts = (a) => Math.floor((a.love || 0) / 200);   // 0 to 5, like Stardew's animal hearts
+
+// 137e: Stardew keeps animals in on rainy days and all winter. They wander their building's floor instead of the yard
+// (and are petted there); the night rules already treated those days as indoors (no grazing, no truffles).
+export const indoorsToday = () => today().season === 'Winter' || !!WEATHER[G.S.weather]?.waters;
+// Where a home's animals are today: the map, and the tiles they may stand on. Indoors: the floor plan's open floor,
+// not the tile inside the door, so nobody blocks the way out.
+const pens = new Map();   // worked out once per home, place and yard position: the updaters ask every frame
+export function penOf(home) {
+  const inside = indoorsToday(), y = HOMES[home].def.yard, key = `${home}:${inside}:${y.x0},${y.y0},${y.x1},${y.y1}`;
+  if (!pens.has(key)) pens.set(key, makePen(home, inside));
+  return pens.get(key);
+}
+function makePen(home, inside) {
+  if (!inside) { const y = HOMES[home].def.yard, tiles = []; for (let ty = y.y0; ty <= y.y1; ty++) for (let tx = y.x0; tx <= y.x1; tx++) tiles.push([tx, ty]); return { map: 'farm', tiles }; }
+  const plan = VENUES[home].plan, door = plan.findIndex((row) => row.includes('E')), dx = plan[door].indexOf('E'), tiles = [];
+  plan.forEach((row, ty) => [...row].forEach((ch, tx) => { if (ch === '.' && !(tx === dx && ty === door - 1)) tiles.push([tx, ty]); }));
+  return { map: venueMap(home), tiles };
+}
+export const penPoint = (pen) => { const [tx, ty] = pen.tiles[Math.floor(Math.random() * pen.tiles.length)]; return { x: tx * T + 8, y: ty * T + 12 }; };
+
+// The animal standing on a tile, one not yet petted today first: indoors they stand close, and an animal already
+// content must not hide the one beside it.
+export function pick(spots, list, tx, ty) {
+  const on = spots.map((a, i) => i).filter((i) => Math.floor(spots[i].x / T) === tx && Math.floor((spots[i].y - 2) / T) === ty);
+  return on.find((i) => list[i] && list[i].pet !== G.S.day) ?? on[0] ?? -1;
+}
 
 // Stardew: petting gives 15 friendship; a day without it loses 10 - friendship / 200.
 export const LOVE = { pet: 15, hungry: 20, max: 1000, deluxeFrom: 200 };
@@ -116,7 +144,7 @@ function store(goods, item, tier) {
 // One night for one building. Returns { made: { item: n }, hungry, grazed, noTool }.
 export function night(home) {
   const S = G.S, H = HOMES[home], out = { made: {}, hungry: 0, grazed: 0, noTool: null };
-  const season = today().season, wet = !!WEATHER[S.weather]?.waters, outside = season !== 'Winter' && !wet;
+  const outside = !indoorsToday();
   const grass = outside ? grassIn(H.def.yard) : [];
   for (const a of H.list()) {
     const def = animalDef(kindOf(a)), petted = a.pet === S.day;

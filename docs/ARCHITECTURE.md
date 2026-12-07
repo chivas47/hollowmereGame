@@ -398,8 +398,8 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 100 | npcs.js | Facing a neighbour |
 | 97 | stable.js | Facing the horse (get on) |
 | 96 | pets.js | Facing the pet (pat, then its dialog) |
-| 95 | coop.js | Facing a coop animal (pet) |
-| 94 | barn.js | Facing a barn animal (pet) |
+| 95 | coop.js | Facing a coop animal (pet), in the yard or, on a wet or winter day, on the coop floor (137e; with a prompt) |
+| 94 | barn.js | Facing a barn animal (pet), in the yard or on the barn floor (137e; with a prompt) |
 | 73 | clothing.js | Facing a sewing machine, dye pots or mannequin in the farmhouse |
 | 74 | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
 | 73 | trees.js | Facing a fruit tree (pick fruit) |
