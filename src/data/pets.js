@@ -1,7 +1,10 @@
 // The farm pet (chosen on the new game screen) and its hats. Friendship follows Stardew's pets:
 // +12 for a pat once a day, +6 for a night with a filled water bowl, up to 1000 (5 hearts of 200).
 // At 800 or more a pet sometimes leaves a gift in the morning.
-export const PET = { pat: 12, bowl: 6, max: 1000, heart: 200, giftFrom: 800, giftChance: 0.2, bowlAt: { x: 6, y: 5 }, roam: [2, 5, 10, 9] };
+export const PET = { pat: 12, bowl: 6, max: 1000, heart: 200, giftFrom: 800, giftChance: 0.2, bowlAt: { x: 6, y: 5 }, roam: [2, 5, 10, 9],
+  // 137e: on a wet day it keeps under the eaves by the door (Stardew's pets go indoors); the first time you are on
+  // the farm before `until` (minutes) it runs up to greet you at `speed` px a second and shows a heart for `show` s.
+  porch: [1, 4, 5, 4], greet: { until: 10 * 60, speed: 48, near: 18, show: 2.5 } };
 
 // Looks per kind: [body, accent].
 export const PET_LOOKS = {

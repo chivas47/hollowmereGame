@@ -1,29 +1,29 @@
-// Chicken coop: placed on the farm once built, coop animals wander the yard,
+// Chicken coop: placed on the farm once built, coop animals wander the yard (inside on wet and winter days, 137e),
 // a fed animal petted on the day its product is due gives it the next morning; products wait in the coop.
 // The shared rules (levels, friendship, grazing, quality) are in systems/livestock.js.
 import { G } from '../core/game.js';
-import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
+import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { COOP } from '../data/upgrades.js';
 import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
-import { tileOf } from './world.js';
+import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
-import { night, collect, buyLivestock, pet, kindOf } from './livestock.js';
+import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint } from './livestock.js';
 
-const yard = COOP.yard, SPEED = 14;   // yard moves with the coop (systems/sites.js)
+const SPEED = 14;
 
 const placeCoop = () => placeBuilding('coop');   // systems/sites.js writes the tiles wherever it stands
 
 const built = () => G.S.built.coop === true;
-const randomYardPoint = () => ({
-  x: (yard.x0 + Math.random() * (yard.x1 - yard.x0)) * T + 8,
-  y: (yard.y0 + Math.random() * (yard.y1 - yard.y0)) * T + 12,
-});
+let pen = null;   // 137e: the yard, or the coop's floor on a wet or winter day (systems/livestock.js penOf)
+const randomYardPoint = () => penPoint(pen);
 
 // Runtime positions, one per chicken in the save.
 export const flock = [];   // exported for tools/balance.mjs and tests
 function syncFlock() {
+  const now = penOf('coop');
+  if (pen?.map !== now.map) flock.length = 0;   // moved in or out: they start somewhere on the new ground
+  pen = now;
   while (flock.length < G.S.chickens.length) {
     const p = randomYardPoint();
     flock.push({ x: p.x, y: p.y, tx: p.x, ty: p.y, wait: Math.random() * 2, dir: 'right', moving: false });
@@ -50,7 +50,7 @@ addUpdater((dt) => {
   syncFlock();
   for (const c of flock) {
     c.moving = false;
-    const near = G.S.map === 'farm' && Math.hypot(G.S.x - c.x, G.S.y - c.y) < 22;
+    const near = G.S.map === pen.map && Math.hypot(G.S.x - c.x, G.S.y - c.y) < 22;
     if (near) continue;   // hold still so the player can pet
     if (c.wait > 0) { c.wait -= dt; continue; }
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
@@ -62,7 +62,7 @@ addUpdater((dt) => {
   }
 });
 
-addEntities(() => (G.S.map !== 'farm' || !built() ? [] : flock.map((c, i) => ({
+addEntities(() => (!built() || G.S.map !== pen?.map ? [] : flock.map((c, i) => ({
   y: c.y,
   draw: (ctx) => {
     const st = G.S.chickens[i], kind = st ? kindOf(st) : 'chicken';
@@ -73,8 +73,8 @@ addEntities(() => (G.S.map !== 'farm' || !built() ? [] : flock.map((c, i) => ({
 
 // Petting. Priority 95: below neighbours (100), above everything on the ground.
 addInteraction(95, ({ tx, ty, mapId }) => {
-  if (mapId !== 'farm' || !built()) return false;
-  const i = flock.findIndex((c) => { const t = tileOf(c.x, c.y); return t.tx === tx && t.ty === ty; });
+  if (!built() || mapId !== pen?.map) return false;
+  const i = pick(flock, G.S.chickens, tx, ty);
   if (i < 0) return false;
   const hen = G.S.chickens[i];
   if (hen.pet === G.S.day) { notify(`${hen.name} is already content today.`); return true; }
@@ -84,6 +84,13 @@ addInteraction(95, ({ tx, ty, mapId }) => {
   emit('sfx', 'pet');
   changed();
   return true;
+});
+
+// 137e: what Use does, so an animal beside a nest box or the trough is petted, not the box looked at (systems/reach.js).
+addPrompt(95, ({ tx, ty, mapId }) => {
+  if (!built() || mapId !== pen?.map) return null;
+  const hen = G.S.chickens[pick(flock, G.S.chickens, tx, ty)];
+  return hen && hen.pet !== G.S.day ? `Pet ${hen.name}` : null;
 });
 
 // v98: the coop's door takes you inside; the feed hopper there opens the coop dialog (systems/venues.js).

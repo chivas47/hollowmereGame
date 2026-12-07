@@ -10,15 +10,23 @@ import { MAPS } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
 import { ITEMS } from '../data/items.js';
 import { PET, PET_LOOKS, PET_NAMES, PET_HATS } from '../data/pets.js';
-import { drawPet } from '../render/sprites.js';
+import { drawPet, drawHeart } from '../render/sprites.js';
 import { r } from '../render/pixel.js';
 import { tileOf, solidAt } from './world.js';
 import { addItem } from './quality.js';
+import { WEATHER } from '../data/weather.js';
 
 export const hearts = (p) => Math.floor((p?.friend || 0) / PET.heart);
-const [rx0, ry0, rx1, ry1] = PET.roam;
-const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', moving: false };
-const roamPoint = () => ({ x: (rx0 + Math.random() * (rx1 - rx0)) * T + 8, y: (ry0 + Math.random() * (ry1 - ry0)) * T + 12 });
+export const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', moving: false };   // exported for tests
+// 137e: a wet day keeps it on the porch; otherwise it roams the yard by the house.
+export const sheltering = () => !!WEATHER[G.S.weather]?.waters;
+const roamPoint = () => {
+  const [x0, y0, x1, y1] = sheltering() ? PET.porch : PET.roam;
+  return { x: (x0 + Math.random() * (x1 - x0)) * T + 8, y: (y0 + Math.random() * (y1 - y0)) * T + 12 };
+};
+// The morning greeting: the day it last ran up to you, and how long its heart still shows.
+const greet = { day: 0, heart: 0 };
+export const greeting = () => G.S.map === 'farm' && greet.day !== G.S.day && G.S.time < PET.greet.until && !G.cut;
 
 // New farms get their pet from the profile; saves from before v23 get one from the default profile.
 on('game:loaded', () => {
@@ -29,7 +37,9 @@ on('game:loaded', () => {
   }
   delete S.soil[`${PET.bowlAt.x},${PET.bowlAt.y}`];   // the bowl's tile
   const p = roamPoint(); Object.assign(pos, p, { tx: p.x, ty: p.y });
+  greet.day = 0; greet.heart = 0;
 });
+on('day:start', () => { const p = roamPoint(); Object.assign(pos, p, { tx: p.x, ty: p.y, wait: 0 }); });   // the day's weather says where
 
 // Overnight: a filled bowl adds friendship; a close pet may leave a gift.
 on('day:end', () => { const p = G.S.pet; if (p && p.bowlDay === G.S.day) p.friend = Math.min(PET.max, p.friend + PET.bowl); });
@@ -45,6 +55,15 @@ on('day:start', (report) => {
 addUpdater((dt) => {
   if (!G.S.pet) return;
   pos.moving = false;
+  if (greet.heart > 0) greet.heart -= dt;
+  if (greeting()) {   // 137e: runs up to you, then a heart, then back to its day
+    const dx = G.S.x - pos.x, dy = G.S.y - pos.y, d = Math.hypot(dx, dy);
+    if (d <= PET.greet.near) { greet.day = G.S.day; greet.heart = PET.greet.show; pos.tx = pos.x; pos.ty = pos.y; pos.wait = PET.greet.show; return; }
+    const step = Math.min(d - PET.greet.near + 1, PET.greet.speed * dt);
+    pos.x += (dx / d) * step; pos.y += (dy / d) * step; pos.moving = true;
+    if (Math.abs(dx) > 0.5) pos.dir = dx < 0 ? 'left' : 'right';
+    return;
+  }
   if (G.S.map === 'farm' && Math.hypot(G.S.x - pos.x, G.S.y - pos.y) < 22) return;   // sits still to be patted
   if (pos.wait > 0) { pos.wait -= dt; return; }
   const dx = pos.tx - pos.x, dy = pos.ty - pos.y, d = Math.hypot(dx, dy);
@@ -110,5 +129,5 @@ addLayer(11, (c) => {
 addEntities(() => {
   const p = G.S.pet;
   if (!p || G.S.map !== 'farm') return [];
-  return [{ y: pos.y, draw: (c) => drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null) }];
+  return [{ y: pos.y, draw: (c) => { drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null); if (greet.heart > 0) drawHeart(c, pos.x, pos.y + 4); } }];
 });
