@@ -44,6 +44,10 @@ function render() {
   const sn = S.sanity;
   $('#sanity').parentElement.hidden = !sn.shown || (sn.v >= 100 && S.time < SANITY.from);
   if (sn.shown) { meter('#sanity', sn.v, 100); $('#sanity').classList.toggle('low', sn.v < 35); }
+  // 138e: farmer two's own, while they play, on the same terms as yours
+  const ps = S.partner.sanity;
+  $('#sanity2').parentElement.hidden = !G.P2 || !sn.shown || (ps.v >= 100 && S.time < SANITY.from);
+  if (G.P2 && sn.shown) { meter('#sanity2', ps.v, 100); $('#sanity2').classList.toggle('low', ps.v < 35); }
   const extra = EXTRA.find((e) => e.maps.includes(S.map));   // a second currency, only where it is spent
   $('#extra').hidden = !extra;
   if (extra) $('#extra').innerHTML = `<span>${extra.name}</span><b>${extra.get(S)}</b>`;

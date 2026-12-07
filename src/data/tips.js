@@ -37,6 +37,11 @@ export const TIPS = [
     text: () => 'The museum in town takes finds like this, and rewards you as the collection grows.' },
   { id: 'late', since: 1, title: 'Getting late', when: (S) => S.time >= 22 * 60,
     text: () => 'Get to a bed before 2 am. After that the night wears at your sanity, and if it runs out you collapse.' },   // roadmap 138a
+  // 138e: the first time you reach Shaken (sanity under 35), pointing home. since 1, as 'late' is: sanity is new to
+  // every farm, veterans too, so no farm should have it marked seen before it has happened.
+  { id: 'shaken', since: 1, title: 'Your mind is slipping', when: (S) => !!S.sanity?.shown && S.sanity.v < 35,
+    text: () => `Shadows come for a tired mind. Go home: light slows them, sleep sends them off. Lamplighter's broth, a friend or your pet steadies you. More: Journal, Hints (${keyName('journal')}).`,
+    aim: { map: 'farm', tile: 'D', route: true } },
   { id: 'hurt', since: 1, title: 'Health', when: (S) => S.hp < S.maxHp * 0.5,
     text: () => `Monsters hurt you. Food heals as well as giving energy (${keyName('bag')}). At zero you wake up at the clinic.` },
   { id: 'rain', since: 1, title: 'Rain', when: (S) => S.weather === 'rain' || S.weather === 'storm',
