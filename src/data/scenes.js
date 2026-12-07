@@ -3,7 +3,7 @@
 export const SCENE_HEARTS = [2, 4, 6, 8, 10, 14];
 // v245 (roadmap 84f): neighbours whose heart scenes play out on the map at their front door (systems/heartScenes.js);
 // the rest still open as a page (ui/dialogs.js). Grows a few neighbours a release.
-export const HEART_STAGED = ['ines', 'bram', 'odile', 'tavi', 'esme', 'rook', 'pell', 'juno', 'corvin'];   // v246: Esme, Rook, Pell; v247: Juno, Corvin (all of them)
+export const HEART_STAGED = ['ines', 'bram', 'odile', 'tavi', 'esme', 'rook', 'pell', 'juno', 'corvin', 'lamp'];   // 137f: the Lamplighter   // v246: Esme, Rook, Pell; v247: Juno, Corvin (all of them)
 // Where a scene plays when its words put it somewhere else than their door: the map, where they stand [x, y, facing],
 // where you walk from and to, and which way you face then. Without one: their front door (systems/heartScenes.js).
 export const HEART_STAGES = {
@@ -30,6 +30,9 @@ export const HEART_STAGES = {
     2: { map: 'forest', npc: [13, 4, 'left'], from: [10, 4], to: [12, 4], face: 'right' },     // a canvas in the forest
     6: { map: 'forest', npc: [5, 6, 'right'], from: [8, 6], to: [6, 6], face: 'left' },       // a stump in the clearing
     14: { map: 'farm', npc: [4, 4, 'right'], from: [7, 4], to: [5, 4], face: 'left' },        // the two of you on the porch
+  },
+  lamp: {
+    14: { map: 'farm', npc: [4, 4, 'right'], from: [7, 4], to: [5, 4], face: 'left' },        // 137f: by the farmhouse door
   },
   rook: {
     6: { map: 'beach', npc: [9, 9, 'down'], from: [9, 6], to: [9, 8], face: 'down' },         // the boat at the waterline
@@ -453,3 +456,11 @@ const spouse14 = {
     C('Give him the old one to keep', 80, 'He closes his hand around it. "I will keep it on the anvil," he says. "So I remember why I look up."')),
 };
 for (const [id, sc] of Object.entries(spouse14)) SCENES[id][14] = sc;
+
+// 137f: the roommate's 14-heart scene, as the spouses have (Stardew's Krobus has his own at 14 as a roommate). Friendly,
+// not romantic: married here means living in the farmhouse (systems/marriage.js).
+SCENES.lamp = {
+  14: M('A lamp above ground', ['A lantern hangs by the farmhouse door that was not there this morning. The Lamplighter stands beside it with a taper, not quite lighting it.', '"Every lamp I ever lit was below the town," he says. "This would be the first one up here. I wanted you to see it. In case it is too bright."'],
+    C('Light it together', 120, 'Two hands on one taper. The wick catches and the porch goes gold. He watches it a long time. "It is not too bright," he says at last. "It is just right. I did not know a lamp could be for me."'),
+    C('Tell him the house is his as much as yours', 80, 'He lights it slowly, so the flame does not flicker. "Then this is my lamp, by my door," he says, trying out the words. He sounds as if he likes them.')),
+};
