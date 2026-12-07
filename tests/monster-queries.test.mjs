@@ -16,6 +16,7 @@ const BEFORE = {
   mimics: ['crab'], burrowers: ['mole', 'lurker'], swarms: ['puff', 'dustdevil', 'ashswarm', 'stormwing'],
   shooters: ['spitter', 'sandspitter', 'cragspitter'], splitters: ['mossslime', 'emberslime'], phasers: ['wisp', 'shade'],
   armored: ['shellback', 'cragshell'], nightfolk: ['bramble', 'moth', 'gourd', 'frostwisp'],
+  duskmarch: ['bristle', 'wasp', 'stump', 'rattler', 'shambler', 'haunt'], golems: ['golem'],   // 137d
 };
 
 test('every goal counts exactly the creatures it did, picked by its query', () => {

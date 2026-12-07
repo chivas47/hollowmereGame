@@ -1094,6 +1094,13 @@ One goal for each way of fighting added in 85d to 85f, each counting every kind 
 | 100 lantern wisps and tomb shades | wisp, shade | Glow ring | ours |
 | 60 shellbacks | shellback, crag shellback | Shell ring (new: 3 more defense, 400g) | crabshell ring (+5 defense) |
 
+137d: the two families no goal counted. Every creature outside a boss's lair now counts toward some goal (tests/guild-goals.test.mjs keeps it so).
+
+| Goal | Counts | Reward | Stardew |
+|---|---|---|---|
+| 150 creatures of the Duskmarch | bristle hog, wasp, stump, rattler, shambler, haunt | Mourner's ring (new: +25% against the undead, 500g; stacks with crusader) | 150 void spirits, a late region's mixed family |
+| 30 ember golems | golem | Ember ring | 30 duggies, a tough kind |
+
 ### Busy floors (v259, roadmap 85h)
 
 Stardew's infested floors by role (data/monsters.js BUSY). From Hollow floor 10, any floor that is not a fifth (the lift's stops stay safe) is busy one time in 15. A busy floor holds 2.5 times the usual count, up to 18 creatures, all of one kind drawn from that floor's own (a pack still comes as a pack). No rock hides its ladder: when the last creature is down, a ladder opens on open floor near the middle. A notice says so on arrival. Only the Hollow has them for now; the Sunken Cavern, Ember Vent and Smoke Peak are unchanged.
@@ -1975,7 +1982,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 - v321: A farm cannot move to Wide acres (Nuno: new farms only, for now). The balance bot plays it with the open field's plan (its field and machines in the homestead corner, buildings from the far corner): energy limits it before land does, so its gold is close to the open field's.
 - v319: A farm in its second week when a tip generation ships counts that generation as seen (it is past its first week). A save with a farmer profile left empty past day 1 (only test saves made by the balance bot) opens the new game screen on load.
 
-- v303: The Duskmarch's creatures count toward no Guild goal yet, and the balance bot never goes there (its loot and weed fiber are not in the report). Mournfield's dead rise at the same night light as everywhere else.
+- v303: The balance bot never goes to the Duskmarch (137d gave its creatures a Guild goal; the bot claims no goals, which pay no gold) (its loot and weed fiber are not in the report). Mournfield's dead rise at the same night light as everywhere else.
 
 - v130: The second farmer's tool level and enchantments are yours (v332: their skills and professions are their own; v333: their pickups fly to them). Food buffs are shared. Neighbours' talk about what you did yesterday counts their level-ups as yours.
 - v144: With both dialogs open, the keyboard's focus follows whichever box was used last: a controller takes it back on its first press, and the keyboard player can click or Tab back into theirs.

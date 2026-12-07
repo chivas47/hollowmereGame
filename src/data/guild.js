@@ -56,6 +56,11 @@ export const GOALS = {
   armored:   { who: { move: 'armored', zones: DUNGEONS }, n: 60, reward: 'shellring', label: 'shellbacks' },
   // v261 (85j): the seasonal night creatures, all four seasons together.
   nightfolk: { who: { zones: ['night'] }, n: 50, reward: 'leechring', label: 'creatures of the night (any season)' },
+  // 137d: the two families no goal counted. The Duskmarch's six kinds together (Stardew: 150 void spirits, a mixed
+  // family of a late region), for a ring against its dead; the ember golem, tough like Stardew's duggies (30, hard hat),
+  // for the ember ring. Bosses stay out, as in Stardew.
+  duskmarch: { who: { zones: ['duskmarch'] }, n: 150, reward: 'mournring', label: 'creatures of the Duskmarch' },
+  golems:    { who: { kind: 'golem' }, n: 30, reward: 'emberring', label: 'ember golems' },
 };
 // v350: each goal's kinds, picked by its query (data/monsters.js kindsWhere), so a new kind that fits counts.
 for (const g of Object.values(GOALS)) g.kinds = kindsWhere(g.who);

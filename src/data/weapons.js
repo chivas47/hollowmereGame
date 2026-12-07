@@ -57,8 +57,10 @@ export const RINGS = {
   savagering: { name: 'Savage ring', sell: 1000, desc: 'After each monster you defeat, you move faster for 3 seconds.' },   // v230: Stardew's savage ring, the lodge's reward for 150 Hollow chargers
   bracering:  { name: 'Brace ring',  sell: 750,  desc: 'Your sword holds a block twice as long.' },   // v230: the lodge's reward for 60 vent chargers
   shellring:   { name: 'Shell ring',  sell: 400,  desc: '3 more defense.' },   // v258: Stardew's crabshell ring (+5; ours fitted to the stone ring's +1), the lodge's reward for 60 shellbacks
+  mournring:   { name: "Mourner's ring", sell: 500, desc: 'Your hits on the dead do a quarter more.' },   // 137d: the lodge's reward for 150 Duskmarch creatures; Stardew's crusader enchantment (half again on the undead) at half strength, as a ring
   umbriteband: { name: 'Umbrite band', sell: 1000, counts: ['emberring', 'glowring'], desc: 'Works as an ember ring and a glow ring at once.' },   // v251 (85b): Stardew's iridium band; counts: the rings it stands for
 };
+export const MOURN = 1.25;   // 137d: the mourner's ring on the dead
 export const RING_ITEMS = Object.fromEntries(Object.entries(RINGS).map(([k, r]) => [k, { name: r.name, sell: r.sell, material: true, ring: true }]));
 
 // The first time you reach these floors you find something (Stardew: treasure on every tenth floor).

@@ -10,7 +10,7 @@ import { ICE } from '../data/hollow.js';
 import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice move by momentum too
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { SLIME } from '../data/minerals.js';
-import { RARE_DROP, DROP_POOL, SPECIALS } from '../data/weapons.js';
+import { RARE_DROP, DROP_POOL, SPECIALS, MOURN } from '../data/weapons.js';
 import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf, HP_SCALE } from '../data/monsters.js';
 import { heard, MONSTER_SOUNDS } from '../data/audio.js';
 import { CAVERN } from '../data/cavern.js';
@@ -387,7 +387,7 @@ export function damageOf() {
   return weapon().damage * attackMult() * (has('fighter') ? 1.1 : 1) * (has('brute') ? 1.15 : 1) * (wearing('emberring') ? 1.1 : 1) * forgeBonus().damage * (G.S.mastery.claimed.includes('combat') ? 1.15 : 1) * tierMult();   // v39: heartstones; v40: combat mastery; v282: its tier
 }
 // v39: weapon enchantments that change damage against a kind.
-export const versus = (kind) => { const e = weaponEnchant(), u = weapon().undead && UNDEAD.includes(kind) ? weapon().undead : 1; return u * (e === 'crusader' && UNDEAD.includes(kind) ? 1.5 : e === 'bugkiller' && hasTag(kind, 'bug') ? 2 : 1); };   // 97a: the gravewarden blade
+export const versus = (kind) => { const e = weaponEnchant(), dead = UNDEAD.includes(kind), u = weapon().undead && dead ? weapon().undead : 1; return u * (dead && wearing('mournring') ? MOURN : 1) * (e === 'crusader' && dead ? 1.5 : e === 'bugkiller' && hasTag(kind, 'bug') ? 2 : 1); };   // 97a: the gravewarden blade; 137d: the mourner's ring
 const HAY = ['fiber', 'cloth', 'coal'];
 function defeat(m) {
   slimes.splice(slimes.indexOf(m), 1);
