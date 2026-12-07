@@ -39,7 +39,8 @@ on('game:loaded', () => {
   const p = roamPoint(); Object.assign(pos, p, { tx: p.x, ty: p.y });
   greet.day = 0; greet.heart = 0;
 });
-on('day:start', () => { const p = roamPoint(); Object.assign(pos, p, { tx: p.x, ty: p.y, wait: 0 }); });   // the day's weather says where
+// A wet morning starts it under the eaves (no dice rolled: the balance bot's seeded runs stay comparable).
+on('day:start', () => { if (!sheltering()) return; const [x0, y0, x1, y1] = PET.porch, x = ((x0 + x1) / 2) * T + 8, y = ((y0 + y1) / 2) * T + 12; Object.assign(pos, { x, y, tx: x, ty: y, wait: 0 }); });
 
 // Overnight: a filled bowl adds friendship; a close pet may leave a gift.
 on('day:end', () => { const p = G.S.pet; if (p && p.bowlDay === G.S.day) p.friend = Math.min(PET.max, p.friend + PET.bowl); });
