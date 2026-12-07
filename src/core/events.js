@@ -9,6 +9,7 @@
 //   world:changed (ids?) map tiles changed, redraw the cached background (v298: of those map ids only, if given)
 //   tiles:changed ({map, tiles})  v381: tiles of a map changed in place ([[x, y], ...]; its size and layout kept): only
 //                        those are painted again (render/renderer.js); see retile()
+//   day:closing (report) 142: the day as played, before day:end changes anything (systems/recap.js)
 //   day:end (report)     before the date advances (growth, payouts, eggs)
 //   season:changed ({from, to, report})
 //   day:start (report)   after the date advances (spawns, resets, buildings)

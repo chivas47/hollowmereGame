@@ -67,6 +67,8 @@ export function newState() {
     seeds: Object.fromEntries(Object.keys(CROPS).map((k) => [k, STARTING_SEEDS[k] || 0])),
     bag: Object.fromEntries(Object.keys(ITEMS).map((k) => [k, 0])),
     bin: 0,
+    binItems: {},    // 142: today's shipments, "key|tier" -> { k, t, n, value } (systems/recap.js)
+    dayStart: null,  // 142: the morning's counts for the day's recap, { day, gold, fish, slain, skills }
     binLast: null,   // v236: the last stack put in the bin today, { k, t, n, value }; it can come back out until night
     journal: { story: {}, log: [], seen: [], pins: [], track: null, markers: true },   // v114: story steps done, finished quests, places found, map pins, tracked objective (systems/journal.js)
     firstWeek: { arrived: false, done: {}, paid: {}, over: false, guide: { step: 0, off: false, skipped: false, v: GUIDE_VERSION } },   // v122: the arrival scene and the first week's goals (systems/firstweek.js); v308: the guided first day (systems/guide.js)
@@ -204,6 +206,11 @@ export function merge(saved) {
   const su = saved.sunken;   // v383
   s.sunken = { rested: Number.isFinite(su?.rested) ? su.rested : 0, beaten: Array.isArray(su?.beaten) ? su.beaten.filter((b) => typeof b === 'string') : [] };
   const bl = saved.binLast;   // v236
+  s.binItems = Object.fromEntries(Object.entries(saved.binItems && typeof saved.binItems === 'object' ? saved.binItems : {})   // 142
+    .filter(([, e]) => e && ITEMS[e.k] && e.n > 0 && e.t >= 0 && e.t <= 3 && Number.isFinite(e.value)));
+  const ds = saved.dayStart;
+  s.dayStart = ds && Number.isFinite(ds.day) && Number.isFinite(ds.gold) ? { day: ds.day, gold: ds.gold, fish: Number(ds.fish) || 0, slain: Number(ds.slain) || 0,
+    skills: Array.isArray(ds.skills) ? ds.skills.filter((x) => x && typeof x.skill === 'string') : [] } : null;
   s.binLast = bl && ITEMS[bl.k] && bl.n > 0 && bl.t >= 0 && bl.t <= 3 ? { k: bl.k, t: bl.t, n: bl.n, value: bl.value || 0 } : null;
   s.npcs = Object.assign(newState().npcs, saved.npcs || {});
   for (const st of Object.values(s.npcs)) if (!st.known || typeof st.known !== 'object') st.known = {};   // v48: gift tastes learned
