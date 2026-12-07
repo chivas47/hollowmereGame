@@ -3,6 +3,7 @@
 // G.S.traditions.blessed is the day it was last touched). The Lantern Float: on Summer 28 from 10 pm the village
 // gathers on the beach (npcs.js walks them there) and sets lanterns on the sea; face the water and press Use to set
 // your own, once a year (G.S.traditions.floated, the years). floatLights() lights them for nightlights.js.
+// 137c: setting it gives everyone on the beach a little friendship, and the first year Bram's paper lantern.
 import { apply as applyStatus } from './status/index.js';
 import { G } from '../core/game.js';
 import { T, END } from '../core/constants.js';
@@ -12,6 +13,7 @@ import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { STONE, STONE_TILE, BLESSINGS, STONE_LINES, FLOAT, floatOn } from '../data/traditions.js';
 import { r } from '../render/pixel.js';
+import { addPoints, illNow } from './npcs.js';   // 137c
 
 // ---- The wishing stone ----
 function apply() {
@@ -80,17 +82,22 @@ export function setLantern() {
   const S = G.S;
   S.traditions.floated.push(today().year);
   mine = { x: S.x, at: S.time };
+  const ill = illNow();   // someone ill stays home (134i)
+  for (const id of Object.keys(FLOAT.spots)) if (S.npcs[id] && id !== ill) addPoints(id, FLOAT.pts);   // 137c: they watch it go
+  const first = S.traditions.floated.length === 1;
+  if (first) S.kit[FLOAT.keepsake] = (S.kit[FLOAT.keepsake] || 0) + 1;   // Bram's frame, at your first float
   emit('sfx', 'splash');
   changed();
-  return true;
+  return first ? 'first' : true;
 }
 // Above casting (fishing.js, 65) only while the float is on and your lantern is still in hand.
 addInteraction(67, ({ tile, mapId }) => {
   if (mapId !== FLOAT.map || tile !== 'O' || !floatTonight()) return false;
   if (!floatOpen()) { if (G.S.time >= FLOAT.hours.from - 120 && G.S.time < FLOAT.hours.from) { notify(FLOAT.early); return true; } return false; }
   if (floatedThisYear()) return false;
-  setLantern();
-  notify(FLOAT.set);
+  const set = setLantern();
+  notify(`${FLOAT.set} ${FLOAT.watched}`);
+  if (set === 'first') notify(FLOAT.gift);
   return true;
 });
 
@@ -117,3 +124,5 @@ addLayer(12, (c) => { for (const l of lanterns()) drawLantern(c, l.x, l.y); });
 addLayer(1001, (c) => { for (const l of lanterns()) r(c, l.x - 1, l.y - 2, 2, 2, '#fff6d0'); });   // over the dark
 
 addPrompt(73, ({ tile, mapId }) => (tile === STONE_TILE && mapId === STONE.map ? 'Touch the wishing stone' : null));   // v112
+// 137c: facing the sea on the float night, over fishing's 'Cast your line' (as the interaction at 67 is over casting).
+addPrompt(67, ({ tile, mapId }) => (mapId === FLOAT.map && tile === 'O' && floatOpen() && !floatedThisYear() ? 'Set your lantern on the water' : null));

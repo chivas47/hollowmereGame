@@ -199,7 +199,7 @@ addLayer(97, (c) => {
   const a = Math.min(0.55, (G.S.time - 18 * 60) / (dayEnd() - 18 * 60) + 0.2);
   for (const [k, p] of Object.entries(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k);
-    if (p.kind !== 'lantern' || map !== G.S.map) continue;
+    if (!PLACEABLES[p.kind]?.glow || map !== G.S.map) continue;   // 137c: any lantern
     drawGlow(c, x * T, y * T, a);
   }
 });

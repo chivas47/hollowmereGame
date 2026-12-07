@@ -407,7 +407,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 73 | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
 | 73 | vignettes.js | Facing a small story outdoors Ѫ (reads it) (v111) |
 | 73 | traditions.js | Facing the wishing stone Ӂ in the village (today's blessing) (v110) |
-| 67 | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110) |
+| 67 | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110); 137c: its prompt, "Set your lantern on the water", over "Cast your line" |
 | 73 | storage.js | Facing a chest, sign or farm computer (its own dialog, ahead of placed objects at 72) (v71) |
 | 73 | buildings.js | Facing a mini shipping bin (opens the bin's picker, ui:bin; axe or pickaxe takes it up) |
 | 72 | pets.js | The water bowl b (the can fills it) |

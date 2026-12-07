@@ -16,7 +16,9 @@ export const PLACEABLES = {
   crock:      { name: 'Brine crock',      short: 'Crock',     kind: 'machine' },
   churn:      { name: 'Butter churn',     short: 'Churn',     kind: 'machine' },
   vat:        { name: 'Cheese vat',       short: 'Vat',       kind: 'machine' },
-  lantern:    { name: 'Frost lantern',    short: 'Lantern',   kind: 'decor', blurb: 'It glows softly once the sun goes down.' },
+  lantern:    { name: 'Frost lantern',    short: 'Lantern',   kind: 'decor', blurb: 'It glows softly once the sun goes down.', glow: true },
+  // 137c: Bram's gift at your first Lantern Float (data/traditions.js FLOAT.keepsake); not sold or crafted.
+  paperlantern: { name: 'Paper lantern',  short: 'Lantern',   kind: 'decor', blurb: 'A paper lantern on one of Bram\'s frames, like the ones the village sets on the sea. It glows after dark.', glow: true },
   // v218: left on the farm by overnight surprises (systems/surprises.js); not crafted, kept and moved like decor.
   stoneowl:   { name: 'Stone owl',        short: 'Owl',       kind: 'decor', blurb: 'An owl carved from grey stone, left by the house one night. Nobody knows who made it.' },
   oddfigure:  { name: 'Odd stone figure', short: 'Figure',    kind: 'decor', blurb: 'A small, smooth figure of a stone you cannot place. It is warm to the touch, even in winter.' },
