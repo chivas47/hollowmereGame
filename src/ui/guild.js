@@ -8,6 +8,7 @@ import { CLOTHES } from '../data/clothing.js';
 import { stock, owns, itemName, buyGear, slain, goalDone, claimGoal, setBrazier, nextWeaponTier, temperBlocks, temper, tierNeeds } from '../systems/guild.js';
 import { tierOf, tierDamage, weaponLabel, weaponPieces, weaponKey } from '../systems/gear.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, itemIcon } from './picture.js';
 import { weaponIconURL } from '../render/icons.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
@@ -17,8 +18,8 @@ const detail = (key) => (WEAPONS[key] ? `${KIND[WEAPONS[key].kind]}, ${WEAPONS[k
 
 function lodge() {
   const S = G.S, have = stock();
-  const shop = have.map((o) => `<div class="shoprow"><div><b>${itemName(o.key)}</b><span>${detail(o.key)}. ${fmtGold(o.cost)}</span></div>
-    <div class="btns">${owns(o.key) ? '<span class="role">Owned</span>' : `<button data-lodge="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`}</div></div>`).join('');
+  const shop = have.map((o) => shopRow({ icon: (WEAPONS[o.key] && weaponIconURL(o.key, 0)) || itemIcon(o.key), title: itemName(o.key), detail: `${detail(o.key)}.`, price: owns(o.key) ? null : o.cost,   // 125b
+    btns: owns(o.key) ? '<span class="role">Owned</span>' : `<button data-lodge="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>` })).join('');
   const next = LODGE_SHOP.find((o) => S.mineDeepest < o.floor);
   const goals = Object.entries(GOALS).map(([k, g]) => {
     const n = Math.min(slain(k), g.n), claimed = S.goalsClaimed.includes(k);

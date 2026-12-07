@@ -4,6 +4,7 @@ import { on } from '../core/events.js';
 import { NUT, BRIDGE, ISLAND_SHOP, PEAK } from '../data/nuts.js';
 import { fixBridge, buyIsland, openPeak } from '../systems/nuts.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, offerIcon } from './picture.js';
 import { $ } from './dom.js';
 
 const have = () => `You have <b>${G.S.nuts.have} ${G.S.nuts.have === 1 ? NUT.name : NUT.plural}</b>.`;
@@ -15,7 +16,8 @@ function bridge() {
 function shop() {
   const n = G.S.nuts;
   const rows = ISLAND_SHOP.map((o) => { const owned = o.once && n.bought.includes(o.key);
-    return `<div class="shoprow"><div><b>${o.label}</b><span>${owned ? 'You have it.' : `${o.nuts} ${o.nuts === 1 ? NUT.name : NUT.plural}.`}</span></div><div class="btns"><button data-nutbuy="${o.key}" ${owned || n.have < o.nuts ? 'disabled' : ''}>Buy</button></div></div>`; }).join('');
+    return shopRow({ icon: offerIcon(o), title: o.label, detail: owned ? 'You have it.' : '', tag: owned ? '' : `${o.nuts} ${o.nuts === 1 ? NUT.name : NUT.plural}`,   // 125b
+      btns: `<button data-nutbuy="${o.key}" ${owned || n.have < o.nuts ? 'disabled' : ''}>Buy</button>` }); }).join('');
   openModal(`<h2>The island trader</h2><p class="role">A trader with a sun-bleached hat. "Gold? No use here. Nuts, though. Nuts I like." ${have()}</p>${rows}`, [['Leave', closeModal, true]]);
 }
 // v67: the way up the Smoke Peak.

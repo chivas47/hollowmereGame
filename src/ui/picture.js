@@ -3,6 +3,7 @@
 // icons are data URLs drawn once and cached by the render/ modules they come from.
 import { G } from '../core/game.js';
 import { esc } from './dom.js';
+import { fmtGold } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
@@ -61,3 +62,29 @@ export const bar = (value, max, label) => `<span class="pbar" role="meter" aria-
 // A tab's label with its picture before the word.
 export const tabLabel = (name, word) => `${pic(glyph(name), 'tabpic')}${word}`;
 export const nameOf = (k) => ITEMS[k]?.name || k;
+
+// ---- Shops (125b) ----
+// A shop's row: the thing's picture, its name and a line, then its price as a coin chip and the buttons. price is
+// gold: short of it, the row greys and the chip turns red (coinsFit keeps that true after a purchase). tag: any
+// other price (moonstones, nuts, coins) as a plain chip. Keeps the shoprow class, so dialogs and the pad treat it
+// as before.
+export const coin = (n) => `<span class="chip coin" data-price="${n}">${fmtGold(n)}</span>`;
+export const shopRow = ({ icon = '', title, detail = '', price = null, tag = '', btns = '', cls = '' }) => {
+  const short = price != null && !!G.S && G.S.gold < price;
+  return `<div class="shoprow pshop${short ? ' short' : ''}${cls ? ` ${cls}` : ''}">${pic(icon)}<div><b>${title}</b>${detail ? `<span>${detail}</span>` : ''}</div>`
+    + `<div class="btns">${price != null ? coin(price) : ''}${tag ? chip(tag) : ''}${btns}</div></div>`;
+};
+export function coinsFit(root = document) {
+  root.querySelectorAll('.pshop [data-price]').forEach((c) => c.closest('.pshop').classList.toggle('short', G.S.gold < +c.dataset.price));
+}
+// What an offer gives, as a picture: a kit piece, seeds, a bag item, or the item its key names (shop data of every
+// shape: the island, casino and moonstone counters, festival stalls); a fallback picture when nothing matches.
+export function offerIcon(o, fallback = 'items') {
+  const first = (m) => (typeof m === 'string' ? m : Object.keys(m || {})[0]);
+  if (o.kit) return kitIcon(first(o.kit));
+  if (o.seeds) return seedIcon(first(o.seeds));
+  if (o.placeable) return kitIcon(o.key);
+  if (o.bag) return itemIcon(first(o.bag));
+  if (ITEMS[o.key]) return itemIcon(o.key);
+  return glyph(fallback);
+}

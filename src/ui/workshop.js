@@ -16,6 +16,7 @@ import { GEODES, crackGeode } from '../systems/treasure.js';
 import { CRACK_COST } from '../data/guild.js';
 import { SHOPS } from '../data/town.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, itemIcon } from './picture.js';
 import { $ } from './dom.js';
 import { keyName } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
@@ -69,12 +70,13 @@ function workbench(kind = shop) {
   const moveRow = movable.length ? `<div class="shoprow"><div><b>Move a building</b><span>Free. Choose the new spot on the farm; animals and the horse come along.</span></div><div class="btns">${movable.map(([k, s]) => `<button data-site="move:${k}">${s.name}</button>`).join('')}</div></div>` : '';
   const renos = Object.entries(RENOVATIONS).map(([k, r]) => (S.house.renos.includes(k) ? offer(r.name, 'Done')
     : offer(r.name, `${r.desc} ${fmtGold(r.cost)}`, `data-reno="${k}"`, r.cost))).join('');
-  const mats = Object.entries(MATERIAL_COST).map(([k, c]) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${fmtGold(c)} each. You have ${S.bag[k] || 0}.</span></div><div class="btns">${[10, 50].map((n) => `<button data-mat="${k}:${n}" ${S.gold < c * n ? 'disabled' : ''}>Buy ${n}</button>`).join('')}</div></div>`).join('');
+  const mats = Object.entries(MATERIAL_COST).map(([k, c]) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `Each. You have ${S.bag[k] || 0}.`, price: c,   // 125b
+    btns: [10, 50].map((n) => `<button data-mat="${k}:${n}" ${S.gold < c * n ? 'disabled' : ''}>Buy ${n}</button>`).join('') })).join('');
   // v37: Bram cracks geodes open.
   const held = GEODES.filter((k) => S.bag[k] > 0);
-  const geodes = `<h3>Geodes</h3>${held.length ? held.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>You have ${S.bag[k]}. ${SHOPS.smithy.keeper} cracks one for ${fmtGold(CRACK_COST)}.</span></div><div class="btns"><button data-crack="${k}" ${S.gold < CRACK_COST ? 'disabled' : ''}>Crack one</button></div></div>`).join('') : `<p class="role">Bring geodes from the Hollow and ${SHOPS.smithy.keeper} cracks them open for ${fmtGold(CRACK_COST)} each.</p>`}${cracked ? `<p>Inside: <b>${cracked}</b>.</p>` : ''}`;
+  const geodes = `<h3>Geodes</h3>${held.length ? held.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `You have ${S.bag[k]}. ${SHOPS.smithy.keeper} cracks one.`, price: CRACK_COST, btns: `<button data-crack="${k}" ${S.gold < CRACK_COST ? 'disabled' : ''}>Crack one</button>` })).join('') : `<p class="role">Bring geodes from the Hollow and ${SHOPS.smithy.keeper} cracks them open for ${fmtGold(CRACK_COST)} each.</p>`}${cracked ? `<p>Inside: <b>${cracked}</b>.</p>` : ''}`;
   cracked = '';
-  const coal = `<h3>Coal</h3><div class="shoprow"><div><b>Coal</b><span>${fmtGold(COAL_COST)} each. You have ${S.bag.coal || 0}. The furnace needs 1 per bar.</span></div><div class="btns"><button data-coal="1" ${S.gold < COAL_COST ? 'disabled' : ''}>Buy 1</button><button data-coal="5" ${S.gold < COAL_COST * 5 ? 'disabled' : ''}>Buy 5</button></div></div>`;
+  const coal = `<h3>Coal</h3>${shopRow({ icon: itemIcon('coal'), title: 'Coal', detail: `Each. You have ${S.bag.coal || 0}. The furnace needs 1 per bar.`, price: COAL_COST, btns: `<button data-coal="1" ${S.gold < COAL_COST ? 'disabled' : ''}>Buy 1</button><button data-coal="5" ${S.gold < COAL_COST * 5 ? 'disabled' : ''}>Buy 5</button>` })}`;
   const s = SHOPS[kind];
   // v403 (roadmap 128e): the way to Corvin's bench: reforge affixes, sell gear
   const bench = `<h3>Your gear</h3><div class="shoprow"><div><b>${SHOPS.smithy.keeper}'s bench</b><span>Reforge a piece's affixes for cinder shards and gold, or sell gear you do not wear.</span></div><div class="btns"><button data-bench>Open the bench</button></div></div>`;

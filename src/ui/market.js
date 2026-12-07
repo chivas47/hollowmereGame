@@ -13,22 +13,23 @@ import { buyHay } from '../systems/barn.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { shopRow, itemIcon, glyph } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
-const row = (title, detail, button) => `<div class="shoprow"><div><b>${title}</b><span>${detail}</span></div><div class="btns">${button}</div></div>`;
+const row = (title, detail, button, icon = '', price = null) => shopRow({ icon, title, detail, price, btns: button });   // 125b
 const buy = (attr, key, cost, label = 'Buy') => `<button data-${attr}="${key}" ${G.S.gold < cost ? 'disabled' : ''}>${label}</button>`;
 let shown = null;
 
 function cart() {
   shown = cart;
-  const rows = cartStock().map((o) => row(ITEMS[o.key].name, `${g(o.cost)}. ${cartLeft(o)} left.`, cartLeft(o) > 0 ? buy('cart', o.key, o.cost) : '<span class="role">Sold</span>')).join('');
+  const rows = cartStock().map((o) => row(ITEMS[o.key].name, `${cartLeft(o)} left.`, cartLeft(o) > 0 ? buy('cart', o.key, o.cost) : '<span class="role">Sold</span>', itemIcon(o.key), cartLeft(o) > 0 ? o.cost : null)).join('');
   openModal(`<h2>${CART.name}</h2><p class="role">${CART.keeper} leans on a painted wagon. "Here till eight. Odd things from far roads, and never the same twice." You have <b>${g(G.S.gold)}</b>.</p>${rows}`,
     [['Leave', closeModal, true]]);
 }
 
 function bookseller() {
   shown = bookseller;
-  const rows = bookStock().map((k) => row(BOOKS[k].name, `${g(bookPrice(k))}. ${BOOKS[k].power || (BOOKS[k].all ? 'XP in every skill.' : 'Skill XP.')}`, buy('book', k, bookPrice(k)))).join('');
+  const rows = bookStock().map((k) => row(BOOKS[k].name, BOOKS[k].power || (BOOKS[k].all ? 'XP in every skill.' : 'Skill XP.'), buy('book', k, bookPrice(k)), itemIcon(k), bookPrice(k))).join('');
   openModal(`<h2>${BOOKSELLER.name}</h2><p class="role">${BOOKSELLER.keeper} pushes up a pair of ink-stained cuffs. "Two days a season, then the road again." You have <b>${g(G.S.gold)}</b>.</p>${rows}`,
     [['Leave', closeModal, true]]);
 }
@@ -37,13 +38,13 @@ function ranch() {
   shown = ranch;
   const S = G.S, s = SHOPS.ranch;
   let html = `<h2>${s.name}</h2><p class="role">${s.keeper} brushes straw off an apron. "Feed, tools and stock. Build bigger and I'll have more to sell you." You have <b>${g(S.gold)}</b>.</p>`;
-  html += `<h3>Feed</h3>${row('Chicken feed', `${g(COOP.feedCost)} each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'))}`;
-  html += row('Hay', `${g(BARN.hayCost)} each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'));
-  html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : `${t.desc} ${g(t.cost)}.`, S.ranch[k] ? '' : buy('rtool', k, t.cost))).join('')}`;
+  html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('animals'), COOP.feedCost)}`;
+  html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('animals'), BARN.hayCost);
+  html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph('tools'), S.ranch[k] ? null : t.cost)).join('')}`;
   html += `<h3>Animals</h3>${ranchAnimals().map(([k, a]) => {
-    if (!ranchUnlocked(k)) return row(a.name, `${g(a.cost)}. In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>');
+    if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', glyph('animals'), a.cost);
     const why = noRoom(k);
-    return row(a.name, why || `${g(a.cost)}.`, why ? '' : buy('ranimal', k, a.cost));
+    return row(a.name, why || '', why ? '' : buy('ranimal', k, a.cost), glyph('animals'), a.cost);
   }).join('')}`;
   openModal(html, [['Leave', closeModal, true]]);
 }
@@ -52,7 +53,7 @@ function prizes() {
   shown = prizes;
   const S = G.S, p = nextPrize(), n = S.bag.prizeticket || 0;
   openModal(`<h2>The prize machine</h2><p class="role">A brass box with a crank and a little window. A sign: "One ticket a turn. Tickets for every job done off the board and every order."</p>`
-    + row(`Next prize: ${p.n > 1 ? `${p.n} × ` : ''}${ITEMS[p.key].name}`, `You have ${n} ticket${n === 1 ? '' : 's'}. The prizes go round in a set order of ${PRIZES.length}.`, `<button data-prize ${n > 0 ? '' : 'disabled'}>Turn the crank</button>`),
+    + row(`Next prize: ${p.n > 1 ? `${p.n} × ` : ''}${ITEMS[p.key].name}`, `You have ${n} ticket${n === 1 ? '' : 's'}. The prizes go round in a set order of ${PRIZES.length}.`, `<button data-prize ${n > 0 ? '' : 'disabled'}>Turn the crank</button>`, itemIcon(p.key)),
   [['Leave', closeModal, true]]);
 }
 

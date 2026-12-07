@@ -4,13 +4,14 @@ import { on } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { buyStall, sellerOf, stallPrice } from '../systems/stalls.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, itemIcon } from './picture.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
 function stall() {
   const S = G.S, s = sellerOf(S.day);
-  const rows = s.items.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${fmtGold(stallPrice(k))}</span></div>
-    <div class="btns"><button data-stall="${k}" ${S.gold < stallPrice(k) ? 'disabled' : ''}>Buy</button></div></div>`).join('');
+  const rows = s.items.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, price: stallPrice(k),   // 125b
+    btns: `<button data-stall="${k}" ${S.gold < stallPrice(k) ? 'disabled' : ''}>Buy</button>` })).join('');
   openModal(`<h2>${s.name}</h2><p class="role">Saturday on the green. You have <b>${fmtGold(S.gold)}</b>.</p>${rows}`, [['Leave', closeModal, true]]);
 }
 on('ui:stalls', stall);

@@ -7,9 +7,10 @@ import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '..
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { shopRow, itemIcon, glyph } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
-const row = (title, detail, button) => `<div class="shoprow"><div><b>${title}</b><span>${detail}</span></div><div class="btns">${button}</div></div>`;
+const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
 const name = (id) => NPCS.find((d) => d.id === id).name;
 let pick = { guest: null, snack: null };
 
@@ -19,12 +20,12 @@ function theatre() {
   if (watchedToday()) return openModal(`${html}<p>You have seen today's showing. Come back tomorrow.</p>`, [['Leave', closeModal, true]]);
   const list = guests();
   html += `<h3>Bring a neighbour <span class="role">a ticket each; each neighbour once a week</span></h3>`;
-  html += row('Go alone', g(THEATRE.ticket), `<button data-tguest="" ${pick.guest ? '' : 'disabled'}>${pick.guest ? 'Choose' : 'Chosen'}</button>`);
+  html += row('Go alone', 'One ticket.', `<button data-tguest="" ${pick.guest ? '' : 'disabled'}>${pick.guest ? 'Choose' : 'Chosen'}</button>`, glyph('people'), THEATRE.ticket);
   html += list.map((d) => row(d.name, seenThisWeek(d.id) ? 'Has been this week.' : `Two tickets, ${g(THEATRE.ticket * 2)}.`,
     seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${pick.guest === d.id ? 'disabled' : ''}>${pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
   if (pick.guest) {
     html += `<h3>A snack for ${name(pick.guest)} <span class="role">optional</span></h3>${row('No snack', '', `<button data-tsnack="" ${pick.snack ? '' : 'disabled'}>${pick.snack ? 'Choose' : 'Chosen'}</button>`)}`;
-    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, g(s.cost), `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`)).join('');
+    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`, itemIcon(k), s.cost)).join('');
   }
   const cost = showCost(pick.guest, pick.snack);
   html += `<p>Total: <b>${g(cost)}</b>.${S.gold < cost ? ' You need more gold.' : ''}</p>`;
