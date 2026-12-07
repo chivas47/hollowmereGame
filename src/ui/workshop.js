@@ -88,7 +88,7 @@ function workbench(kind = shop) {
 export function herdRows(home) {
   const S = G.S, H = HOMES[home], list = H.list();
   const rows = list.length
-    ? list.map((a) => { const def = H.def.animals[kindOf(a)]; return `<div class="inv-row"><span>${a.name} <span class="role">${def.name}, ${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span></span><span>${a.pet === S.day ? 'Petted today' : 'Wants a pet'}</span></div>`; }).join('')
+    ? list.map((a) => { const def = H.def.animals[kindOf(a)]; return `<div class="inv-row animal-row"><span>${a.name} <span class="role">${def.name}, ${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span></span><span>${a.pet === S.day ? 'Petted today' : 'Wants a pet'}</span></div>`; }).join('')
     : '<p class="role">No animals yet.</p>';
   const buy = Object.entries(H.def.animals).filter(([, d]) => !d.hatched).map(([k, d]) => {
     const why = noRoom(k);
