@@ -56,5 +56,10 @@ export const FLOAT = {
     emmet: 'One day I will follow them out. Not tonight.',
   },
   drift: 10,   // the village's lanterns on the water
+  // 137c: what setting yours brings. Everyone on the beach watches it go: pts friendship each (a festival talk's worth,
+  // TALK_POINTS; Stardew's jelly dance gives nothing, so it stays small). The first year Bram gives you a lantern to keep.
+  pts: 20, keepsake: 'paperlantern',
+  watched: 'Along the beach the neighbours watch it go.',
+  gift: 'Bram hands you one of his lantern frames with fresh paper on it. "For your porch. So you remember the way down here." A paper lantern is in your kit.',
 };
 export const floatOn = ({ season, d }) => (season === FLOAT.season && d === FLOAT.day ? FLOAT : null);

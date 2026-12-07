@@ -7,6 +7,7 @@ import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
+import { PLACEABLES } from '../data/crafting.js';
 import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { parsePlaceKey } from './world.js';
@@ -44,7 +45,7 @@ export function outdoorLights() {
   const out = litWindows().map((g) => ({ x: g.x + g.w / 2, y: g.y + g.h + 4, r: N.window.r * T, rgb: N.window.rgb }));
   for (const [x, y] of lampsHere()) out.push({ x: x * T + 8, y: y * T - 4, r: N.lamp.r * T, rgb: N.lamp.rgb });
   for (const [k, p] of Object.entries(G.S.placed)) {
-    if (p.kind !== 'lantern') continue;
+    if (!PLACEABLES[p.kind]?.glow) continue;   // 137c: the paper lantern too
     const at = parsePlaceKey(k);
     if (at.map === G.S.map) out.push({ x: at.x * T + 8, y: at.y * T + 6, r: N.lantern.r * T, rgb: N.lantern.rgb });
   }

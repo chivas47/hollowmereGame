@@ -617,6 +617,11 @@ const PLACED_ART = {
     r(c, X + 7, Y + 6, 2, 9, '#3f3226'); r(c, X + 5, Y + 14, 6, 1, '#3f3226');
     r(c, X + 5, Y + 1, 6, 6, '#3f3226'); r(c, X + 6, Y + 2, 4, 4, '#ffd98a'); r(c, X + 4, Y, 8, 1, '#3f3226');
   },
+  paperlantern: (c, X, Y) => {   // 137c: a paper lantern on a wooden frame and pole, red rims like the ones on the sea
+    r(c, X + 7, Y + 8, 2, 7, '#6e4626'); r(c, X + 4, Y + 14, 8, 1, '#6e4626');
+    r(c, X + 4, Y + 1, 8, 8, '#3f3226'); r(c, X + 5, Y + 2, 6, 6, '#f4e3a0'); r(c, X + 5, Y + 2, 6, 1, '#c0443a'); r(c, X + 5, Y + 7, 6, 1, '#c0443a');
+    r(c, X + 6, Y + 4, 4, 2, '#fff0c0'); r(c, X + 7, Y, 2, 1, '#6e4626');
+  },
 };
 
 export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tools/sprites/dump_code_art.mjs
