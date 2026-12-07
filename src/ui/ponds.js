@@ -6,6 +6,7 @@ import { ITEMS } from '../data/items.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
 import { stockPond, takeFish, collectRoe, giveAsk, canGive, askText, collectBalls } from '../systems/ponds.js';
 import { openModal, closeModal } from './modal.js';
+import { shopRow, pictureRow, fishIcon } from './picture.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
@@ -15,11 +16,11 @@ function pondDialog() {
   if (!P.fish) {
     const fish = Object.keys(FISH).filter((k) => S.bag[k] > 0);
     html += `<p class="role">${POND.desc}</p>`;
-    html += fish.length ? fish.map((k) => `<div class="shoprow"><div><b>${FISH[k].name} × ${S.bag[k]}</b><span>Roe sells for ${fmtGold(ITEMS[`roe_${k}`].sell)}. A new fish every ${POND.spawnEvery(FISH[k].sell)} nights.</span></div><div class="btns"><button data-pond="stock:${k}">Put one in</button></div></div>`).join('')
+    html += fish.length ? fish.map((k) => shopRow({ icon: fishIcon(k), title: `${FISH[k].name} × ${S.bag[k]}`, detail: `Roe sells for ${fmtGold(ITEMS[`roe_${k}`].sell)}. A new fish every ${POND.spawnEvery(FISH[k].sell)} nights.`, btns: `<button data-pond="stock:${k}">Put one in</button>` })).join('')
       : '<p class="role">Catch a fish and bring it here to start the pond.</p>';
   } else {
-    html += `<p>${FISH[P.fish].name}: <b>${P.n}</b> of ${P.cap}.${P.n < P.cap ? ` Next fish in ${P.timer} night${P.timer === 1 ? '' : 's'}.` : ''}</p>`;
-    html += `<p>${P.roe ? `${P.roe} roe waiting (${ITEMS[`roe_${P.fish}`].sell}g each).` : 'No roe yet.'}</p>`;
+    html += pictureRow({ icon: fishIcon(P.fish), title: `${FISH[P.fish].name}: ${P.n} of ${P.cap}`, sub: P.n < P.cap ? `Next fish in ${P.timer} night${P.timer === 1 ? '' : 's'}.` : 'Full.' });   // 125e
+    html += pictureRow({ icon: fishIcon(`roe_${P.fish}`), title: P.roe ? `${P.roe} roe waiting` : 'No roe yet', sub: `${fmtGold(ITEMS[`roe_${P.fish}`].sell)} each.` });
     if (P.ask) html += `<p class="gift">The pond asks for ${askText(P.ask)}. Bring it and it holds ${POND.caps[POND.caps.indexOf(P.cap) + 1]}.</p>`;
     html += `<div class="btns">${P.roe ? '<button data-pond="roe">Collect roe</button>' : ''}${P.ask ? `<button data-pond="give" ${canGive() ? '' : 'disabled'}>Give it</button>` : ''}<button data-pond="take">Take a fish out</button></div>`;
   }

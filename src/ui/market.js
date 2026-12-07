@@ -13,7 +13,7 @@ import { buyHay } from '../systems/barn.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
-import { shopRow, itemIcon, glyph } from './picture.js';
+import { shopRow, itemIcon, glyph, animalIcon } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null) => shopRow({ icon, title, detail, price, btns: button });   // 125b
@@ -42,9 +42,9 @@ function ranch() {
   html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('animals'), BARN.hayCost);
   html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph('tools'), S.ranch[k] ? null : t.cost)).join('')}`;
   html += `<h3>Animals</h3>${ranchAnimals().map(([k, a]) => {
-    if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', glyph('animals'), a.cost);
+    if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', animalIcon(k), a.cost);
     const why = noRoom(k);
-    return row(a.name, why || '', why ? '' : buy('ranimal', k, a.cost), glyph('animals'), a.cost);
+    return row(a.name, why || '', why ? '' : buy('ranimal', k, a.cost), animalIcon(k), a.cost);
   }).join('')}`;
   openModal(html, [['Leave', closeModal, true]]);
 }

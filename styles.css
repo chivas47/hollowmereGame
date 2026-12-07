@@ -312,6 +312,12 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .pshop.short>.pic{opacity:.45;filter:grayscale(.6)}
 .pshop.short>div:first-of-type{opacity:.7}
 .shoprow.pshop.short span.chip.coin{background:#f4d8c0;border-color:#c07a4a;color:#7a3010}
+/* 125e: small pictures inside a line (the thing a request wants, what the mill makes); faces on letters and birthdays */
+.inpic{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px}
+.mailface{width:36px;height:36px;image-rendering:pixelated;vertical-align:-8px;margin-right:8px}
+.calface{display:block;width:22px;height:22px;margin:2px auto 0;image-rendering:pixelated}
+.calist .calface{display:inline-block;margin:0 2px 0 0;vertical-align:-6px}
+.hearts{color:#d8484a;letter-spacing:1px}
 .wlook{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* the weapon at its tier, and the next */
 .shoprow span.wnext{display:inline;font-size:16px;margin:0 4px 0 0;color:var(--straw)}
 .needs{list-style:none;margin:4px 0 0;padding:0;font-size:16px}   /* v285 (94a): a weapon tier's needs, one a line */

@@ -8,6 +8,7 @@ import { hearts, heartStr, isBirthday, isCandidate } from '../systems/npcs.js';
 import { readLetter } from '../systems/mail.js';
 import { stageOf, ageOf } from '../systems/family.js';
 import { openModal, closeModal } from './modal.js';
+import { faceIcon, goodsGrid } from './picture.js';
 import { $, esc } from './dom.js';
 
 function social() {
@@ -27,9 +28,10 @@ function social() {
 
 function letter(l) {
   if (!l) return;
-  const attach = Object.entries(l.attach || {}).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(', ');
-  const more = G.S.mail.length;
-  openModal(`<h2>A letter from ${esc(l.from)}</h2><p>${esc(l.text).replace(/\{name\}/g, esc(G.S.profile?.name || 'friend'))}</p>${attach ? `<p class="role">Enclosed: <b>${attach}</b> (in your bag).</p>` : ''}`,
+  const more = G.S.mail.length, who = NPCS.find((d) => d.name === l.from);   // 125e: the sender's face, what is enclosed by picture
+  const face = who ? `<img class="mailface" src="${faceIcon(who.id)}" alt="">` : '';
+  const attach = goodsGrid(l.attach, 'Enclosed (in your bag)');
+  openModal(`<h2>${face}A letter from ${esc(l.from)}</h2><p>${esc(l.text).replace(/\{name\}/g, esc(G.S.profile?.name || 'friend'))}</p>${attach}`,
     more ? [[`Next letter (${more})`, () => letter(readLetter()), true], ['Close', closeModal]] : [['Close', closeModal, true]]);
 }
 

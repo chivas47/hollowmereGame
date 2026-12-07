@@ -22,6 +22,7 @@ import { counts } from '../systems/quality.js';
 import { iconURL } from '../render/itemIcons.js';
 import { onDrop } from './drag.js';
 import { openModal, closeModal } from './modal.js';
+import { faceIcon } from './picture.js';
 import { $, esc } from './dom.js';
 import { qualityMark } from './inventory.js';
 
@@ -104,11 +105,11 @@ addJournalTab('cal', 'Calendar', () => {
   const cells = Array.from({ length: SEASON_LENGTH }, (_, i) => {
     const d = i + 1, f = FESTIVALS.find((x) => x.season === t.season && x.day === d), b = NPCS.filter((n) => n.birthday?.season === t.season && n.birthday.d === d);
     const fl = floatOn({ season: t.season, d }), fest = [f?.name, fl?.name].filter(Boolean), born = b.map((n) => `${n.name}'s birthday`);
-    if (fest.length || born.length) events.push([d, fest, born]);
-    const what = [...fest, ...born].join(', '), marks = `${fest.length ? '<b>★</b>' : ''}${born.length ? '<i>●</i>' : ''}`;
+    if (fest.length || born.length) events.push([d, fest, born, b]);
+    const what = [...fest, ...born].join(', '), marks = `${fest.length ? '<b>★</b>' : ''}${b.map((n) => `<img class="calface" src="${faceIcon(n.id)}" alt="">`).join('')}`;   // 125e: a birthday as the face
     return `<div class="cal${d === t.d ? ' now' : ''}${d < t.d ? ' past' : ''}"${what ? ` title="${esc(what)}" aria-label="${d}: ${esc(what)}"` : ''}><span>${d}</span>${marks}</div>`;
   }).join('');
-  const list = events.map(([d, fest, born]) => `<li class="${d < t.d ? 'past' : ''}${d === t.d ? ' now' : ''}"><span>${d}</span>${[...fest.map((x) => `<b>★ ${esc(x)}</b>`), ...born.map((x) => `<i>●</i> ${esc(x)}`)].join('; ')}</li>`).join('');
+  const list = events.map(([d, fest, born, b]) => `<li class="${d < t.d ? 'past' : ''}${d === t.d ? ' now' : ''}"><span>${d}</span>${[...fest.map((x) => `<b>★ ${esc(x)}</b>`), ...born.map((x, i) => `<img class="calface" src="${faceIcon(b[i].id)}" alt=""> ${esc(x)}`)].join('; ')}</li>`).join('');
   return `<h3>${t.season}, year ${t.year}</h3><p>Today is ${t.wd} the ${t.d}.</p><div class="calgrid">${WEEKDAYS.map((w) => `<div class="calhead">${w}</div>`).join('')}${cells}</div>
     ${list ? `<h3>This season</h3><ul class="calist">${list}</ul>` : ''}`;
 });
