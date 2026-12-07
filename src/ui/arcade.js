@@ -1,7 +1,7 @@
 // v70: the arcade cabinets in the tavern. A canvas in the dialog, its own keys while a game runs.
 import { on, emit } from '../core/events.js';
 import { ARCADE } from '../data/theatre.js';
-import { SCREEN, newCrows, stepCrows, newRunner, stepRunner } from '../systems/arcade.js';
+import { SCREEN, newCrows, stepCrows, newRunner, stepRunner, padKeys } from '../systems/arcade.js';
 import { best, prized, arcadeScore } from '../systems/theatre.js';
 import { drawCrows, drawRunner } from '../render/arcade.js';
 import { openModal, closeModal, modalOpen } from './modal.js';
@@ -31,7 +31,7 @@ function play(key) {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', up);
   requestAnimationFrame(frame);
 }
-function restart() { run.s = GAMES[run.key].make(); run.done = false; run.keys = {}; }
+function restart() { run.s = GAMES[run.key].make(); run.done = false; run.keys = {}; lastPad = {}; }
 function stop() { run = null; }
 
 function frame(now) {
@@ -52,6 +52,20 @@ addEventListener('keydown', (e) => {
   run.keys[KEYS[e.code]] = true;
 }, true);
 addEventListener('keyup', (e) => { if (run && KEYS[e.code]) run.keys[KEYS[e.code]] = false; }, true);
+
+// 137h: a controller plays too. ui/gamepad.js asks first: while a game runs it hands over what the pad holds and the
+// buttons just pressed; A after a game over starts again, B leaves the cabinet (the dialog's way back).
+export const arcadeRunning = () => !!run && run.canvas.isConnected && modalOpen();
+export function arcadePad(down, pressed) {
+  if (!arcadeRunning()) return false;
+  if (pressed.back || pressed.menu) { cabinets(); return true; }
+  if (run.s.over) { if (pressed.use) restart(); return true; }
+  const now = padKeys(down);   // only what the pad changed, so the keyboard still works with a pad plugged in
+  for (const k of Object.keys(now)) if (now[k] !== !!lastPad[k]) run.keys[k] = now[k];
+  lastPad = now;
+  return true;
+}
+let lastPad = {};
 
 on('ui:arcade', cabinets);
 $('#mbody').addEventListener('click', (e) => { const b = e.target.closest('[data-arcade]'); if (b) play(b.dataset.arcade); });
