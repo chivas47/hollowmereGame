@@ -39,7 +39,7 @@ src/
     clearing.js       WOODS (materials), DEBRIS, ALDER, CREEP, START_CLUTTER
     layouts.js        LAYOUTS (grid edits and perks per farm type; v320: size { w, h } for a farm larger than 24 x 16), farmSize(id), CRATE contents; v340: BIG, each layout's `big` { apply, perks }, farmPlan(id, big) (size, land and perks)
     clothing.js       CLOTHES (slot, colour, tailoring item, defense), cloth
-    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, fade, glimpse, whispers, phantoms, footsteps)
+    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, fade, glimpse, whispers, phantoms, footsteps); 138c: SHADOWS (the three kinds, how often, how many, sanity back when faced, the settings gentle, full and off)
     furniture.js      FURNITURE (v331: set, stock 'week'), SETS, WEEKLY, WALLPAPERS, FLOORS, RENOVATIONS, catalogue prices
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
@@ -141,6 +141,7 @@ src/
     player.js         movement, map exits, player sprite (respects G.lock)
     clock.js          advances time; roadmap 138a: drainTick (sanity.js) every 10 minutes, the new day around you at 6 am if still up
     visions.js        roadmap 138b: what a falling mind shows: seen (phantoms, glimpse, footsteps; never saved), step(dt), spawnPhantom(kind), spotNear(), stage(), clear(), vignetteAlpha(stage, draining, t), fadeOf(v); layers 55 (phantoms, the glimpse) and 999 (the vignette); sfx whisper, phantomStep; event vision:vanished
+    shadows.js        roadmap 138c: shadows: shades (never saved), step(dt), spawnShadow(kind), struck(swing) (on the swing event; a creature struck down gives sanity back), setShadows(k), shadowSetting(), harm(n), allowed(), clearShadows(); entities (y-sorted); smoke, so they pass through walls; hits through hurtPlayer as psychic; events shadows:changed, shadow:faced
     sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick(), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())
@@ -280,6 +281,7 @@ src/
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)
   render/
+    shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
     mineArt.js        v380 (roadmap 121d): drawSign() (a marked ladder's board and icon), drawBig(), STAR, drawDarkness() (a dark floor's shade with light holes; v393 any fill: the Smoke Crown's grey veil)
@@ -312,6 +314,7 @@ src/
     babble.js         134b: talking out loud. timeline(text, voice, mood) (when each letter types) and babble() (a blip per syllable, rising at questions, by mood), pure; speak(id, text, mood) plays one live on the sfx bus at the Voices level, stoppable
     ambience.js       ambient sound: noise beds and calls (v72) at the levels systems/ambienceDirector.js sets (v342); on the ambience bus; v317 a bed's looping file takes over once it is heard and loaded
   ui/
+    shadows.js        roadmap 138c: the Shadows button on the menu's Farms page (Gentle, Full, Off) and its note
     sound.js          the Sound page (v342: a slider per volume group), footer toggles, M key, unlock on first input; 134b: the Voices button (full, soft, off)
     talkbox.js        134b: the talk box's portrait (drawPortrait: the person sprite's head, large, in today's clothes) and typeOut(): words typed in step with the babble voice; any key or a keyboard/pad press of a button shows the rest first
     saveFile.js       Export save / Import save buttons, file download and upload
@@ -529,6 +532,8 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |
 | `motion:prefs` | none | core/motion.js (v125) | ui/motion.js (the buttons) |
 | `difficulty:changed` | {difficulty, applied} (applied: in force now, else chosen for the next floor or area) | systems/difficulty.js (roadmap 139) | ui/difficulty.js (the menu button) |
+| `shadows:changed` | the setting: gentle, full or off | systems/shadows.js (roadmap 138c) | ui/shadows.js (the menu button) |
+| `shadow:faced` | the shadow struck down | systems/shadows.js (roadmap 138c) | none yet |
 | `controls:changed` | none | core/controls.js (v119) | ui/controls.js (labels, the list), ui/hotbar.js (slot keys) |
 | `game:loaded` | none | main.js (v271: once a farm is chosen on the title screen), reset | forage, upgrades (recalc), coop (place), mine (eject) |
 | `game:reset` | none | ui/dialogs.js | renderer cache, npcs, coop, fishing |

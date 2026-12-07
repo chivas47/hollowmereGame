@@ -58,3 +58,31 @@ export const VISIONS = {
   // Shaken and worse: footsteps behind you when you stop, that stop too.
   footsteps: { chance: 0.3, steps: [2, 4], gap: 0.32, after: 0.25 },
 };
+
+// Roadmap 138c: shadows (systems/shadows.js, render/shadows.js). The sketch's numbers (docs/sketches/138-sanity.md);
+// no Stardew counterpart. They come only where it is dark (not at home, in the greenhouse or under the street lamps),
+// only while Shaken or worse, and fade when you recover or reach light. Seconds are real seconds; speeds px a second.
+// HP is in sword blows of the old blade (3): a creeper takes two, a lunger three. They drop nothing.
+export const SHADOWS = {
+  kinds: {
+    // Shaken and worse: stands at the edge of sight and stares. Harmless; walk at it and it is gone.
+    watcher: { stage: 'shaken', near: 44, lasts: 30 },
+    // Breaking: slow, drifts toward you through anything (it is smoke); a touch takes 8 HP and 5 sanity.
+    creeper: { stage: 'breaking', hp: 6, speed: 14, dmg: 8, mind: 5, touch: 10 },
+    // Breaking, under 8 sanity: waits, shivers (the tell), then lunges; a hit takes 15 HP.
+    lunger: { stage: 'breaking', below: 8, hp: 9, speed: 10, dmg: 15, mind: 0, touch: 11, wait: [2, 3.5], tell: 0.6, lunge: 150, lungeFor: 0.35, range: 72 },
+  },
+  every: { shaken: [20, 40], breaking: [10, 20] },   // a new one every so many seconds
+  most: { shaken: 1, breaking: 2 },                  // at most this many at once
+  lunger: 0.4,                                        // under 8 sanity, the share of new ones that are lungers
+  from: 6, to: 9,                                     // tiles from you, where one appears (on screen)
+  faced: 10,                                          // sanity back for each one you strike down
+  fade: 0.6,                                          // seconds to fade out
+  // The Shadows setting (the menu's Farms page). Gentle is the default: Breaking shadows half as often, half the harm.
+  settings: {
+    gentle: { name: 'Gentle', often: 0.5, harm: 0.5, desc: 'Shadows come half as often and do half the harm.' },
+    full:   { name: 'Full',   often: 1,   harm: 1,   desc: 'Shadows as the night intends.' },
+    off:    { name: 'Off',    often: 0,   harm: 0,   desc: 'No shadows. Sanity, its visions and collapse still work.' },
+  },
+  setting: 'gentle',
+};

@@ -541,7 +541,7 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 | 125 | Menus by picture: the plan | design | in progress (chivas47/hollowmereGame#422) | Icon first, numbers as chips, collections as grids, tab glyphs; one kit (ui/picture.js). Nuno: silhouettes for missing entries, faces from the walking sprites, 125a to 125e in order. |
 | 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | in progress (chivas47/hollowmereGame#434) | Built: ui/picture.js (rows, cells, chips, bars, icons of items, seeds, kit, tools, skills, clothes on your farmer, fish and their silhouettes), render/glyphs.js (18 tab pictures), render/itemIcons.js dark; the Bag's Tools and seeds, Skills, Wardrobe, Fish log and the Gear tab's books, rod and kit; the Journal's tabs. The Gear tab itself is the equipment screen (128c). |
 | 125b | Shops and trades by picture | polish | done (chivas47/hollowmereGame#480) | Nuno (December 2026): go with Claude's pick. ui/picture.js shopRow everywhere a thing is sold; farm animals, ranch tools and pet hats use glyphs until 125e draws animals. |
-| 125c | Crafting and cooking as recipe cards | polish | in progress (chivas47/hollowmereGame#483) | Nuno (December 2026): go with Claude's pick. |
+| 125c | Crafting and cooking as recipe cards | polish | done (chivas47/hollowmereGame#483) | Nuno (December 2026): go with Claude's pick. |
 | 125d | The Journal's collections as grids; faces for People and Friends | polish | done (chivas47/hollowmereGame#482) | Nuno (December 2026): go with Claude's pick, ahead of 125c. |
 | 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | done (chivas47/hollowmereGame#481) | Nuno (December 2026): go with Claude's pick, ahead of 125c, so the ranch shows its animals. |
 
@@ -618,7 +618,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 138 | One thing only Hollowmere has: sanity and the night | design | done | Nuno's idea (December 2026): sanity, falling with late nights and low health; hallucinations and shadows; the 2 am faint replaced; a cutscene to teach it. Plan: docs/sketches/138-sanity.md, with Nuno's answers. |
 | 138a | The meter and the long night | feature | done (chivas47/hollowmereGame#450) | Drains after 2 am and when badly hurt; one sleepless night, never two; collapse; the HUD meter; the Lamplighter's cutscene; Bram's warning. |
 | 138b | Uneasy and Shaken | feature | done (chivas47/hollowmereGame#451) | The darkening edges, whispers, hallucinations. |
-| 138c | Shadows | feature | queued | Three kinds, own art, the Shadows setting (gentle, full, off). |
+| 138c | Shadows | feature | in progress (chivas47/hollowmereGame#484) | Three kinds, own art, the Shadows setting (gentle, full, off). |
 | 138d | Farm life restores it | feature | queued | Meals, friends at 4 hearts, the pet, festivals. |
 | 138e | Teaching and two-player | feature | queued | The Shaken tip card, the journal page, farmer two's own sanity. |
 | 139 | Difficulty | feature | done (chivas47/hollowmereGame#463) | Nuno's ask (December 2026): Easy, Normal, Hard, picked on the new game screen and changed from the menu; a change counts from the next mine floor or area (Nuno). Scales creatures' damage (x0.5, x1, x1.5) and health (x0.75, x1, x1.5) only. No Stardew counterpart. |
