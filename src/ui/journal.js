@@ -52,12 +52,10 @@ addJournalTab('story', 'Story', () => {
 addJournalTab('map', 'Map', () => {
   const S = G.S, J = S.journal, here = worldKey(S.map), who = {}, mk = markers(), track = J.track;
   for (const n of NPCRT) if (n.visible) (who[worldKey(n.map)] ||= []).push(n.def.name);
-  const cells = Object.entries(WORLD).map(([k, [x, y]]) => {
-    const pos = `grid-column:${x + 1};grid-row:${y + 1}`;
-    if (!seen(k)) return `<div class="wm unknown" style="${pos}" aria-label="Not yet found">?</div>`;
+  const cells = Object.keys(WORLD).filter(seen).map((k) => {   // 140b (polish 59): a list of the places found, not a grid
     const pins = J.pins.filter((p) => p.map === k).length, m = mk[k] || [], hot = m.some((o) => o.id === track);
     const tags = [m.length ? `<em class="mk${hot ? ' hot' : ''}">! ${m.length} quest${m.length > 1 ? 's' : ''}</em>` : '', pins ? `<em class="pin">◆ ${pins} pin${pins > 1 ? 's' : ''}</em>` : '', who[k] ? `<span>${who[k].length} here</span>` : ''].join('');
-    return `<button class="wm${k === here ? ' here' : ''}${k === pick ? ' pick' : ''}" style="${pos}" data-jpick="${k}" aria-pressed="${k === pick}">${esc(place(k))}${tags}</button>`;
+    return `<button class="wm${k === here ? ' here' : ''}${k === pick ? ' pick' : ''}" data-jpick="${k}" aria-pressed="${k === pick}">${esc(place(k))}${tags}</button>`;
   }).join('');
   let info = '<p class="role">Pick a place for what stands there, who is about, its quests and your pins.</p>';
   if (pick && seen(pick)) {
@@ -70,7 +68,7 @@ addJournalTab('map', 'Map', () => {
   }
   return `<p>You are in <b>${esc(MAPS[S.map]?.name || 'the Hollow')}</b>. Found ${J.seen.length} of ${Object.keys(WORLD).length} places.
     <button data-jmarkers aria-pressed="${J.markers}">Quest markers: ${J.markers ? 'on' : 'off'}</button></p>
-    <div class="worldmap" role="group" aria-label="World map">${cells}</div>${info}
+    <div class="worldmap" role="group" aria-label="Places found">${cells}</div>${info}
     <p class="role">The coach runs from the town to the dunes; the boat from the beach to the island.</p>`;
 }, true);
 

@@ -1,6 +1,6 @@
 // Roadmap 85c: the journal's Creatures tab. One card a kind: its picture, where it lives, how it fights, how many
-// you have defeated, its slaying goal and its drops (each shown once it has dropped for you). Kinds not yet met
-// show as "???" and count toward the "still to meet" line.
+// you have defeated, its slaying goal and its drops (each shown once it has dropped for you). Only kinds met are
+// listed (140b, polish 60); the rest count toward the "still to meet" line.
 import { G } from '../core/game.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SLIME } from '../data/minerals.js';
@@ -39,5 +39,5 @@ function card(kind) {
 
 addJournalTab('creatures', 'Creatures', () => {
   const met = BESTIARY_ORDER.filter((k) => G.S.bestiary.seen.includes(k)).length, left = BESTIARY_ORDER.length - met;
-  return `<p>Met ${met} of ${BESTIARY_ORDER.length} kinds of creature.${left ? ` <span class="role">${left} still to meet.</span>` : ''}</p>${BESTIARY_ORDER.map(card).join('')}`;
+  return `<p>Met ${met} of ${BESTIARY_ORDER.length} kinds of creature.${left ? ` <span class="role">${left} still to meet.</span>` : ''}</p>${met ? '' : '<p class="role">Each kind you meet in the mines and the wilds gets a card here.</p>'}${BESTIARY_ORDER.filter((k) => G.S.bestiary.seen.includes(k)).map(card).join('')}`;
 });

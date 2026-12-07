@@ -1102,7 +1102,7 @@ Effects only, no rule changes (polish finds 37 to 39). Each kind has a material 
 
 ### The Bestiary (v252, roadmap 85c)
 
-The journal's Creatures tab. A kind counts as met once it is on the map you are on, or falls. Each met kind has a card: its picture, where it lives, a line on how it fights (by the way it moves: hop, crawl, fly, walk, charge), how many you have defeated, its lodge goal's progress and reward, and its loot table, each item named once that kind has dropped it for you ("?" until then). Kinds not met show "???", and the tab's first line counts how many are left. Stardew has no bestiary; its monster eradication goals at the guild are the nearest thing, and the card shows those.
+The journal's Creatures tab. A kind counts as met once it is on the map you are on, or falls. Each met kind has a card: its picture, where it lives, a line on how it fights (by the way it moves: hop, crawl, fly, walk, charge), how many you have defeated, its lodge goal's progress and reward, and its loot table, each item named once that kind has dropped it for you ("?" until then). Only met kinds are listed (140b); the tab's first line counts how many are left. Stardew has no bestiary; its monster eradication goals at the guild are the nearest thing, and the card shows those.
 
 Old saves: every kind with a defeat counts as met. Their drops start unknown, since saves never kept them.
 
@@ -1631,7 +1631,7 @@ The journal (J) opens on Quests. Data in `data/journal.js`; logic in `systems/jo
 | Story so far | Read from the save: your farm, pet and horse, spouse or engagement, who you are seeing, children, close friends (6 hearts), old wing rooms and route, the Hollow and the cavern, the boat and the bridge, shortcuts, the museum, notes, the last four festival results | None |
 | Discoveries | Places found, recipes (named), fish kinds, secret notes | Collections tab |
 | People | Every neighbour: met or not, hearts, single, dating, engaged, married, roommate or friend, where they are now | Social tab |
-| Map | Found places by name with quests (!), your pins and how many are about; unfound ones show ?. Pick a place for its landmarks, who is there, its quests and pins | The world map, which shows every place from the start |
+| Map | A two-column list of found places (140b) with quests (!), your pins and how many are about; the line above counts the rest. Pick a place for its landmarks, who is there, its quests and pins | The world map, which shows every place from the start |
 | Places found | On first entering an outdoor place (rooms count as the place outside), with a message | None |
 | Quest markers | On or off in the Map tab (kept in the save); the tracked objective's place underlined | None |
 | Pins | Up to 12, each a note of up to 24 letters, on found places; removed one at a time | None |
