@@ -45,7 +45,7 @@ function catalogue() {
   }
   const full = free ? '<p class="gift">You own the full catalogue: everything here is free but the collector\'s pieces.</p>'
     : `<div class="shoprow"><div><b>Full catalogue</b><span>${fmtGold(CATALOGUE_COST)}. Every piece (but the collector\'s pieces), wallpaper and floor free from then on.</span></div><div class="btns"><button data-catalogue ${S.gold < CATALOGUE_COST ? 'disabled' : ''}>Buy</button></div></div>`;
-  openModal(`<h2>Catalogue</h2><p class="role">You have <b>${fmtGold(S.gold)}</b>. Collected <b>${owned} of ${total}</b> pieces. Furniture goes to the kit (slot 7): face the floor and press Use to place it, face it again to pick it up.</p>
+  openModal(`<h2>Catalogue</h2><p class="role">You have <b>${fmtGold(S.gold)}</b>. Collected <b>${owned} of ${total}</b> pieces. Furniture goes to the kit (slot 7): face the floor and press Use to place it, face it again to pick it up. Gallery pieces hang on a wall: face the wall from the floor.</p>
     <div class="pick">${tabs}</div>${body}${full}`, [['Close', closeModal, true]]);
   $$('[data-furn]').forEach((c) => { const g = c.getContext('2d'); drawFurniture(g, 0, 6, FURNITURE[c.dataset.furn]); });
 }

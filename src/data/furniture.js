@@ -85,6 +85,18 @@ export const FURNITURE = {
   tulipvase:     { name: 'Tulip vase',         shape: 'vase',      set: 'cottage',  cost: 450,  colors: ['#e9c46a', '#b5452f'], stock: 'week' },
   lanternpair:   { name: 'Red lantern',        shape: 'lantern',   set: 'cottage',  cost: 750,  colors: ['#b5452f', '#f0cc6a'], stock: 'week' },
   cosybench:     { name: 'Cushioned bench',    shape: 'bench',     set: 'cottage',  cost: 650,  colors: ['#b5452f', '#6e4626'], stock: 'week' },
+  // 137b: the gallery, pieces that hang on a wall (wall: true): faced from the floor, on the wall's lowest row
+  // (systems/placeables.js onWall). Stardew's wall decorations (paintings, wall clocks, shelves) by role: 300 to 1,000g.
+  meadowpaint:   { name: 'Meadow painting',    shape: 'painting',  set: 'gallery',  cost: 800,  colors: ['#8a5a32', '#86c86a'], wall: true },
+  harbourpaint:  { name: 'Harbour painting',   shape: 'painting',  set: 'gallery',  cost: 800,  colors: ['#3f3226', '#5f8fb5'], wall: true },
+  smallportrait: { name: 'Small portrait',     shape: 'portrait',  set: 'gallery',  cost: 500,  colors: ['#e9c46a', '#8a5aa8'], wall: true },
+  pressedflower: { name: 'Pressed flowers',    shape: 'flowerframe', set: 'gallery', cost: 400,  colors: ['#a5753f', '#e2707a'], wall: true },
+  wallclock:     { name: 'Wall clock',         shape: 'wallclock', set: 'gallery',  cost: 1000, colors: ['#6e4626', '#f4ead2'], wall: true },
+  platerack:     { name: 'Plate rack',         shape: 'wallshelf', set: 'gallery',  cost: 600,  colors: ['#a5753f', '#5f8fb5'], wall: true },
+  valleymap:     { name: 'Valley map',         shape: 'wallmap',   set: 'gallery',  cost: 900,  colors: ['#e3cf9a', '#5d8a4a'], wall: true },
+  herbbundle:    { name: 'Drying herbs',       shape: 'herbs',     set: 'gallery',  cost: 300,  colors: ['#5d8a4a', '#a5753f'], wall: true },
+  nightpaint:    { name: 'Night sky painting', shape: 'painting',  set: 'gallery',  cost: 1000, colors: ['#e9c46a', '#3d4a6a'], wall: true, stock: 'week' },
+  giltmirror:    { name: 'Gilded mirror',      shape: 'wallmirror', set: 'gallery', cost: 1000, colors: ['#e9c46a', '#bfe0f2'], wall: true, stock: 'week' },
 };
 
 // v331 (roadmap 114): the rooms the pieces belong with, in the order the catalogue shows them.
@@ -96,6 +108,7 @@ export const SETS = {
   seaside:  { name: 'Seaside' },
   woodland: { name: 'Woodland' },
   workroom: { name: 'Workroom' },
+  gallery:  { name: 'Gallery' },   // 137b: on the walls
 };
 // v331: the weekly stock: how many collector's pieces are on sale at once, and for how many days.
 export const WEEKLY = { pieces: 4, days: 7 };

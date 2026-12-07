@@ -80,7 +80,7 @@ export const PLACEABLES = {
   sign:       { name: 'Wood sign',        short: 'Sign',      kind: 'sign' },
   farmcomputer: { name: 'Farm computer',  short: 'Computer',  kind: 'computer' },
   // v24: furniture, placed inside the farmhouse (bought from the catalogue there).
-  ...Object.fromEntries(Object.entries(FURNITURE).map(([k, f]) => [k, { name: f.name, short: f.name.length > 10 ? f.name.split(' ').pop() : f.name, kind: 'furniture', walk: !!f.walk }])),
+  ...Object.fromEntries(Object.entries(FURNITURE).map(([k, f]) => [k, { name: f.name, short: f.name.length > 10 ? f.name.split(' ').pop() : f.name, kind: 'furniture', walk: !!f.walk, wall: !!f.wall }])),
 };
 
 // key -> what it makes (a PLACEABLES key). makes: how many one craft gives (default 1). Lanterns are only sold at the Frostlight Market.

@@ -95,8 +95,9 @@ Built by `tools/sprites/person.py`, which also writes the layout to `src/data/pe
 
 ## furniture.png
 
-784 x 96. Furniture by shape. Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`, `rocker.side`, `rocker.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
+896 x 96. Furniture by shape. Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`, `rocker.side`, `rocker.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
 
+- **137b, on the walls:** `painting`, `portrait`, `wallclock`, `wallshelf`, `wallmap`, `herbs`, `wallmirror`, `flowerframe`, appended after the rest; drawn on the wall's lowest tile, with no floor shadow. Original, built by `tools/sprites/furniture.py`.
 - **Rows (3 bands):** main (tinted to the piece's first colour), second (its second colour), ink (fixed colours and see-through white shine; drawn as is).
 
 ## terrain-spring.png, terrain-summer.png, terrain-autumn.png, terrain-winter.png

@@ -72,7 +72,8 @@ export const FURN_SHEET = {
     'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'hearth', 'globe', 'barrel', 'easel', 'sewing',
     'dyepots', 'mannequin', 'chest',
     'chair.side', 'chair.back', 'armchair.side', 'armchair.back', 'sofa.side', 'sofa.back', 'rocker.side', 'rocker.back',   // v209: seats turned (data/furniture.js TURNS)
-    'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern'],   // v331 (roadmap 114): the room sets' shapes, after the rest
+    'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern',   // v331 (roadmap 114): the room sets' shapes, after the rest
+    'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe'],   // 137b: on the walls
 };
 
 // v85 terrain-<season>.png: outdoor ground as Wang 2-corner ("dual grid") tile sets, full colour, one sheet per season.

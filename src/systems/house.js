@@ -120,8 +120,8 @@ addInteraction(70, ({ tile, mapId }) => {
 });
 
 const inHouse = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, ...parsePlaceKey(k) })).filter((e) => e.map === G.S.map && (e.map === 'house' || e.map === 'shed' || e.map === 'attic') && FURNITURE[e.p.kind]);   // v30: the shed takes furniture too
-addLayer(9, (c) => { for (const e of inHouse()) if (FURNITURE[e.p.kind].walk) drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot); });
-addEntities(() => inHouse().filter((e) => !FURNITURE[e.p.kind].walk).map((e) => ({ y: (e.y + 1) * T - 3, draw: (c) => drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot) })));
+addLayer(9, (c) => { for (const e of inHouse()) if (FURNITURE[e.p.kind].walk || FURNITURE[e.p.kind].wall) drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot); });   // 137b: and what hangs on the walls
+addEntities(() => inHouse().filter((e) => !FURNITURE[e.p.kind].walk && !FURNITURE[e.p.kind].wall).map((e) => ({ y: (e.y + 1) * T - 3, draw: (c) => drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot) })));
 
 // v99: turns a piece of furniture the player placed (p.rot, 0 when missing). Only G.S.placed: a neighbour's rooms never turn.
 export function turnFurniture(tx, ty, mapId = G.S.map, to = null) {

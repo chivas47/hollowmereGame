@@ -171,6 +171,19 @@ Neighbours notice your home (roadmap 137a, data/homeTalk.js, systems/homeTalk.js
 
 The house's tier: one point per piece of furniture standing in the farmhouse (not the shed or attic), 2 per renovation, 2 when the wallpaper or floor is not the starting one. Bare under 6, cosy from 6, fine from 20.
 
+The Gallery (roadmap 137b): pieces that hang on a wall (data/furniture.js `wall: true`), Stardew's wall decorations by role (paintings, wall clocks, shelves, 300 to 1,000g). Placed from the kit facing a wall from the floor, on a wall's lowest row (systems/placeables.js onWall): not over a farmhouse window, the phone or the attic ladder; in the farmhouse, shed and attic. The wall stays solid. A renovation that opens their wall returns them to the kit.
+
+| Piece | Price | Stock |
+|---|---|---|
+| Meadow painting, Harbour painting | 800g | always |
+| Valley map | 900g | always |
+| Wall clock | 1,000g | always |
+| Plate rack | 600g | always |
+| Small portrait | 500g | always |
+| Pressed flowers | 400g | always |
+| Drying herbs | 300g | always |
+| Night sky painting, Gilded mirror | 1,000g | collector's (weekly) |
+
 Renovations at Bram's Carpentry: open-plan living room (10,000g, removes the bed corner's wall), a reading nook (5,000g, a bay in the north wall) the corner room (v170, 20,000g, Stardew's corner room: a 4 by 3 room through the living room's west wall) and the south room (v171, 30,000g, Stardew's southern room: a 5 by 3 room through the south wall, east of the front door). The attic (v172, 60,000g, no Stardew room: priced between its southern room and dining room) adds a ladder on the bed corner's north wall up to a 16 by 7 loft for furniture and chests. The dining room (v173, 150,000g, Stardew's dining room) needs the kitchen: a 6 by 6 room through the kitchen's east wall with a table for eight. The farmhouse map is 31 by 19 since v173 (24 by 19 in v171); the camera follows you into the south room.
 
 Birthday dinner (v174, Nuno's design; Stardew has no player birthday): set your birthday in the Menu (any day but a festival). With the dining room, on that evening 18:00 to 21:00 your three closest friends at 4+ hearts sit at the table; being in the farmhouse during it gives each +100 friendship and their first liked gift, once a year.
@@ -1957,7 +1970,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 - 137a: Only the spouse, the roommate and the dinner guests comment on the rooms; other neighbours never come in, so they only hear news of renovations and finished sets. Moving furniture around or taking it out gives no remark; selling a set's piece does not undo the news.
 
-- v331: Furniture stands on the floor only: nothing hangs on walls. The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).
+- v331: The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).
 - v322: Over the field, the hotbar covers the field's bottom row and the clock its top right corner (they turn see-through while you are under them, but stay in the way of a click there). The polish sweep seeds a save before its dialog and panel stops, so those are photographed beside the field; its map stops (no farm) show the layout over it.
 - v321: A farm cannot move to Wide acres (Nuno: new farms only, for now). The balance bot plays it with the open field's plan (its field and machines in the homestead corner, buildings from the far corner): energy limits it before land does, so its gold is close to the open field's.
 - v319: A farm in its second week when a tip generation ships counts that generation as seen (it is past its first week). A save with a farmer profile left empty past day 1 (only test saves made by the balance bot) opens the new game screen on load.
