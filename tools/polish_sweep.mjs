@@ -75,6 +75,8 @@ if (!QUICK) for (const id of ['farm', 'town', 'wilds'].filter((m) => maps.includ
 // Roadmap 138b: a falling mind at 3:30 am, the darkest hour (the vignette by stage; when shaken, a phantom of each kind and a glimpse).
 for (const [id, v] of [['farm', 45], ['farm', 25], ['farm', 8], ['house', 25]].filter(([m]) => maps.includes(m)))
   stops.push({ name: `${id}-sanity-${v}`, map: id, time: 27 * 60 + 30, sanity: v });
+// 140c: tips no longer carry from one stop to the next (all are marked seen), so one stop shows a tip box on purpose.
+if (maps.includes('farm')) stops.push({ name: 'farm-tip', map: 'farm', time: 22 * 60, tip: 'late' });
 
 const issues = [];   // { stop, kind, text }
 const note = (stop, kind, text) => issues.push({ stop, kind, text: String(text).slice(0, 400) });
@@ -106,6 +108,15 @@ async function openPage(browser, viewport, stopName, save, device = {}) {
     await page.waitForTimeout(250);
   }
   await skipCutscenes(page);
+  // 140c: what one stop leaves on screen is not the next stop's: the tip being shown (every tip is marked seen, so
+  // none queues; the tip stop brings one back), the notices, the visions.
+  await page.evaluate(() => { window.fresh = async () => {
+    const { G } = await import('/src/core/game.js'), { TIPS } = await import('/src/data/tips.js');
+    G.S.tips = [...new Set([...(G.S.tips || []), ...TIPS.map((t) => t.id)])];
+    (await import('/src/systems/tips.js')).dismissTip();
+    for (const id of ['toast', 'toast2']) document.getElementById(id)?.replaceChildren();
+    (await import('/src/systems/visions.js')).clear();
+  }; }).catch(() => {});
   return { page, ctx, ref };
 }
 
@@ -156,6 +167,7 @@ async function dialogStops(page, prefix, ref) {
     ref.stop = stop;
     const open = await page.evaluate(async (ev) => {
       const { emit } = await import('/src/core/events.js'); (await import('/src/ui/modal.js')).closeModal();
+      (await import('/src/ui/menu.js')).closeMenu();   // 140c: the menu (also a .modal) stayed open behind every dialog
       try {
         if (ev === 'talk') {   // a neighbour, with a long line, to see how dialog text wraps
           const { NPCRT } = await import('/src/systems/npcs.js');
@@ -163,11 +175,11 @@ async function dialogStops(page, prefix, ref) {
         } else emit('ui:' + ev);
       } catch (e) { return false; }
       await new Promise((ok) => setTimeout(ok, 150));
-      return !!document.querySelector('.modal:not([hidden])');
+      return !!document.querySelector('#modal:not([hidden])');   // 140c: the dialog, not the menu, so one that stays shut is skipped
     }, ev).catch(() => false);
     if (!open) continue;
     shown++;
-    (await layoutIssues(page, '.modal:not([hidden])')).forEach((t) => note(stop, 'layout', t));
+    (await layoutIssues(page, '#modal:not([hidden])')).forEach((t) => note(stop, 'layout', t));
     await page.screenshot({ path: join(OUT, 'shots', `${stop}.png`) });
     rows.push({ stop, avg: NaN, worst: NaN });
   }
@@ -186,15 +198,19 @@ async function panelStops(page, prefix, ref) {
     await btn.click(); await page.waitForTimeout(300);
     const tabs = await page.evaluate(() => [...document.querySelectorAll('.modal:not([hidden]) button')]
       .map((b) => [...b.attributes].find((a) => /^data-\w*tab$/.test(a.name))).filter(Boolean).map((a) => `[${a.name}="${a.value}"]`));
-    for (const tab of [null, ...tabs.slice(1)]) {
+    const hub = id === 'menuBtn';   // 140c: the menu opens on its tiles, so its first tab is a page of its own too
+    for (const tab of [null, ...(hub ? tabs : tabs.slice(1))]) {
       const stop = `${prefix}-${id}${tab ? '-' + tab.replace(/.*="|"\]/g, '') : ''}`;
       ref.stop = stop;
+      if (tab && hub) await page.evaluate(async () => (await import('/src/ui/menu.js')).showPage(null));   // back to the tiles: a page hides them
       if (tab) { await page.locator(`.modal:not([hidden]) button${tab}`).first().click().catch(() => {}); await page.waitForTimeout(250); }
+      if (tab && hub && !(await page.locator(`#menu .mpage[data-page="${tab.replace(/.*="|"\]/g, '')}"]`).isVisible().catch(() => false))) { note(stop, 'layout', 'the menu page did not open'); continue; }
       (await layoutIssues(page, '.modal:not([hidden])')).forEach((t) => note(stop, 'layout', t));
       await page.screenshot({ path: join(OUT, 'shots', `${stop}.png`) });
       rows.push({ stop, avg: NaN, worst: NaN });
     }
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await page.evaluate(async () => (await import('/src/ui/menu.js')).closeMenu());   // 140c: Esc only steps back to the tiles
   }
 }
 
@@ -217,7 +233,9 @@ try {
     await page.evaluate(async ({ s, at, T }) => {
       const { G } = await import('/src/core/game.js');
       Object.assign(G.S, { map: s.map, x: at.x * T + 8, y: at.y * T + 12, dir: at.dir || 'down', time: s.time, weather: s.weather || 'sun' }, s.day ? { day: s.day } : {});
-      if (s.sanity != null) G.S.sanity = { v: s.sanity, sleepless: false, shown: true };
+      G.S.sanity = { v: s.sanity ?? 100, sleepless: false, shown: true };   // 140c: a sanity stop's low value no longer darkens the next stops
+      await fresh();
+      if (s.tip) G.S.tips = G.S.tips.filter((id) => id !== s.tip);   // the one stop that shows a tip, on purpose
       (await import('/src/ui/modal.js')).closeModal();
       G.paused = false;
       (await import('/src/core/events.js')).changed();   // the HUD redraws on state:changed
@@ -244,7 +262,7 @@ try {
     ref.stop = name;
     await page.evaluate(async ({ n, zone }) => {
       const { G } = await import('/src/core/game.js'); (await import('/src/ui/modal.js')).closeModal();
-      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp }); G.S.cutscenes.peak = 1; G.S.nuts.peak = true; G.paused = false; G.hurtT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find
+      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp, sanity: { v: 100, sleepless: false, shown: true } }); await fresh(); G.S.cutscenes.peak = 1; G.S.nuts.peak = true; G.paused = false; G.hurtT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find
       (await import('/src/systems/mine.js')).enterMine(n, zone);
     }, { n, zone }).catch((e) => note(name, 'page error', e.message));
     await page.waitForTimeout(600);
