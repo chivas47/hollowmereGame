@@ -88,5 +88,8 @@ floor's pool). damageTaken, heavyDamageTaken: status/combat.js. resist_<type>: s
 
 ## Built but not yet used by content
 
-Shields, reflection, lifesteal, reactions and category resistances work and are tested, but no creature, item or
-food uses them yet (a cure, a fire-resistant ring): design choices for the roadmap.
+Reactions and category resistances work and are tested, but no creature, item or food uses them yet (a cure, a
+fire-resistant ring): design choices for the roadmap. Shields, reflection and lifesteal are in play since roadmap 137i:
+the guardian ring's `guarded` (shield 20), the Prism Golem's `prismsheen` (reflects a quarter) and the Mourning
+haunt's `gravethirst` (heals by half). A monster's permanent statuses are listed in data/monsters.js `statuses` and
+put on by systems/monsters.js `innate()` the first frame it is alive.

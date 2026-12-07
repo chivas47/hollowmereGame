@@ -34,6 +34,7 @@
 // mound: what a burrower's mound looks like, 'earth' (the default) or 'lava'.
 // loot: rows of [item, chance, min, max], each rolled on its own at every defeat (data/loot.js rollLoot); Stardew by
 // role: each kind drops a material of its own and sometimes the ore of its floors.
+// statuses: what it is born with (data/statuses.js), put on when it appears (137i: the Prism Golem reflects, a haunt drains).
 // tags: the families rules read (TAGS below), so a ring or an enchantment covers every kind of a family, new ones too.
 // voice: the family of sounds it makes (VOICES below; its cries are the `<voice>Alert` and `<voice>Death` effects in
 // data/audio.js).
@@ -210,7 +211,7 @@ export const MONSTERS = {
     loot: [['boneshard', 0.6, 1, 2], ['iron', 0.1, 1, 1]] },
   shambler: { name: 'Barrow shambler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', knockback: 0.5, notice: 80, lives: GRAVE_LINE, move: 'walk', hp: 30, dmg: 15, speed: 12, xp: 14, color: '#7a9a6a',
     loot: [['boneshard', 0.3, 1, 1], ['cloth', 0.12, 1, 1], ['gloommote', 0.05, 1, 1]] },
-  haunt:    { name: 'Mourning haunt', zones: ['duskmarch'], tags: ['undead'], voice: 'ghost', notice: 140, lives: GRAVE_LINE, move: 'phase', hp: 16, dmg: 10, speed: 26, xp: 12, color: '#b8c8e0', glow: '#8ae0d0',
+  haunt:    { name: 'Mourning haunt', zones: ['duskmarch'], statuses: ['gravethirst'], tags: ['undead'], voice: 'ghost', notice: 140, lives: GRAVE_LINE, move: 'phase', hp: 16, dmg: 10, speed: 26, xp: 12, color: '#b8c8e0', glow: '#8ae0d0',
     loot: [['wispsilk', 0.08, 1, 1], ['gloommote', 0.1, 1, 1], ['sunmote', 0.04, 1, 1]] },
 
   // v367 (roadmap 120b): the Rootgnawer, guardian of the Rootways (Hollow floor 20, data/hollow.js). A burrow beetle
@@ -241,7 +242,7 @@ export const MONSTERS = {
   // v372 (roadmap 120g): the Prism Golem, guardian of the Crystal Hollows (Hollow floor 120, the bottom of the old
   // maps' Hollow). A golem of crystal, light moving inside it. Stardew by role: a named guardian, about ten of its
   // band's creatures in one, hitting a little harder; it calls two shellbacks at each health mark.
-  prismgolem: { name: 'The Prism Golem', zones: ['lair'], tags: [], voice: 'ember', knockback: 0.1, notice: 220, lives: 'Guards the bottom of the Crystal Hollows, Hollow floor 120, until it falls.',
+  prismgolem: { name: 'The Prism Golem', zones: ['lair'], statuses: ['prismsheen'], tags: [], voice: 'ember', knockback: 0.1, notice: 220, lives: 'Guards the bottom of the Crystal Hollows, Hollow floor 120, until it falls.',
     move: 'walk', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['shellback', 2], rage: 0.33, rageSpeed: 28, callLine: 'The Prism Golem flares, and shellbacks crawl out of the crystal!' },
     loot: [['gold', 1, 4, 8], ['magmageode', 1, 1, 2], ['heartstone', 0.3, 1, 1]] },

@@ -1,7 +1,7 @@
 // Player health. Monsters call hurtPlayer; at zero you faint and are carried out.
 // v143 (item 73h): farmer two has their own (G.S.partner.hp, the same top as yours): hurtPartner, and at zero
 // they faint to the clinic with the same bill. Their gear, rings and professions are yours (shared, v130).
-import { hasRing, mainUid } from './gear.js';   // v398
+import { hasRing, mainUid, wearing } from './gear.js';   // v398; 137i: wearing (the guardian ring)
 import { G } from '../core/game.js';
 import { has } from './professions.js';
 import { on, emit, changed } from '../core/events.js';
@@ -14,7 +14,8 @@ import { asThem, asPartnerStats } from './partner.js';
 import { fmtGold } from '../core/format.js';
 import { HURT } from '../data/animation.js';
 import { playCutscene, seen } from './cutscene.js';
-import { resolveHit, addDamageSink, addResource, value } from './status/index.js';
+import { resolveHit, addDamageSink, addResource, value, apply as applyStatus } from './status/index.js';
+import { GUARD } from '../data/weapons.js';
 import { creatureDamage } from './difficulty.js';
 
 const INVULNERABLE = 1, KNOCKBACK = 10;
@@ -35,6 +36,7 @@ export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical'
   const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source, heavy }).amount);
   if (n <= 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }
   S.hp = Math.max(0, S.hp - n);
+  if (wearing('guardring') && Math.random() < GUARD.chance) applyStatus('player', GUARD.status, { source: 'guardring' });   // 137i
   G.hurtT = INVULNERABLE;
   emit('sfx', 'hurt');
   emit('player:hurt', { who: 'you', n, x: S.x, y: S.y, map: S.map, source, heavy, type });   // v281 (93b): the red number and edge flash; v397: who, for their affliction

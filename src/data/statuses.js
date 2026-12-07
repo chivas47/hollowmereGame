@@ -37,4 +37,14 @@ export const STATUSES = {
     behaviors: [{ type: 'control', flags: { immobile: true } }] },
   stunned: { name: 'Stunned', icon: 'stunned', kind: 'debuff', category: 'physical', tags: ['hold'], duration: 1, stack: { policy: 'refresh' }, save: false,
     behaviors: [{ type: 'control', flags: { immobile: true } }] },
+  // 137i: the three effects nothing used. The guardian ring's guard (Stardew's Yoba ring shields you for a while): it
+  // soaks up 20 damage, or fades after 10 seconds.
+  guarded: { name: 'Guarded', icon: 'ward', kind: 'buff', category: 'magical', duration: 10, stack: { policy: 'refresh' }, save: false,
+    behaviors: [{ type: 'shield', amount: 20 }] },
+  // Born with it (data/monsters.js statuses): the Prism Golem's crystal sends a quarter of a blow back; a Mourning haunt
+  // drinks half of what it takes from you. Ours; Stardew has neither.
+  prismsheen: { name: 'Prism sheen', icon: 'P', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
+    behaviors: [{ type: 'reflect', fraction: 0.25 }] },
+  gravethirst: { name: 'Grave thirst', icon: 'D', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
+    behaviors: [{ type: 'lifesteal', fraction: 0.5 }] },
 };

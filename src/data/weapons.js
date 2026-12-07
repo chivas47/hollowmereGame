@@ -58,9 +58,11 @@ export const RINGS = {
   bracering:  { name: 'Brace ring',  sell: 750,  desc: 'Your sword holds a block twice as long.' },   // v230: the lodge's reward for 60 vent chargers
   shellring:   { name: 'Shell ring',  sell: 400,  desc: '3 more defense.' },   // v258: Stardew's crabshell ring (+5; ours fitted to the stone ring's +1), the lodge's reward for 60 shellbacks
   mournring:   { name: "Mourner's ring", sell: 500, desc: 'Your hits on the dead do a quarter more.' },   // 137d: the lodge's reward for 150 Duskmarch creatures; Stardew's crusader enchantment (half again on the undead) at half strength, as a ring
+  guardring:   { name: 'Guardian ring', sell: 750, desc: 'Now and then when you are hit, a guard settles round you and soaks up the next 20 damage.' },   // 137i: Stardew's Yoba ring (sometimes shields the wearer), a deep rare drop
   umbriteband: { name: 'Umbrite band', sell: 1000, counts: ['emberring', 'glowring'], desc: 'Works as an ember ring and a glow ring at once.' },   // v251 (85b): Stardew's iridium band; counts: the rings it stands for
 };
 export const MOURN = 1.25;   // 137d: the mourner's ring on the dead
+export const GUARD = { chance: 0.1, status: 'guarded' };   // 137i: the guardian ring: a hit's chance to raise its guard (data/statuses.js)
 export const RING_ITEMS = Object.fromEntries(Object.entries(RINGS).map(([k, r]) => [k, { name: r.name, sell: r.sell, material: true, ring: true }]));
 
 // The first time you reach these floors you find something (Stardew: treasure on every tenth floor).
@@ -69,6 +71,6 @@ export const FLOOR_FINDS = {
   40: 'cutlass', 45: 'glowring', 55: 'mallet', 60: 'emberboots', 65: 'tidering', 70: 'greatsword', 80: 'deepboots',
 };
 // Rare drops by depth.
-export const DROP_POOL = (f, zone) => (zone === 'cavern' || zone === 'vent' || zone === 'peak' ? ['duneblade', 'leechring', 'thiefring'] : [
-  ...(f >= 3 ? ['dirk'] : []), ...(f >= 12 ? ['slimeward', 'mossring'] : []), ...(f >= 30 ? ['leechring', 'thiefring'] : []), ...(f >= 50 ? ['shank'] : []),
+export const DROP_POOL = (f, zone) => (zone === 'cavern' || zone === 'vent' || zone === 'peak' ? ['duneblade', 'leechring', 'thiefring', 'guardring'] : [
+  ...(f >= 3 ? ['dirk'] : []), ...(f >= 12 ? ['slimeward', 'mossring'] : []), ...(f >= 30 ? ['leechring', 'thiefring'] : []), ...(f >= 50 ? ['shank', 'guardring'] : []),
 ]);
