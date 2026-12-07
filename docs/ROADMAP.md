@@ -592,7 +592,7 @@ Nuno: "the villagers are still too robotic, they are not near real people yet." 
 | 134h | Conversations, not lines | feature | done (chivas47/hollowmereGame#456) | Short exchanges: now and then a question with 2 or 3 replies, small heart changes as in Stardew, answers remembered and brought up days later; they notice what you hold or wear, that you are soaked or tired, the hour. `data/conversations.js`, a small saved record. Counterpart: Stardew's question dialogues. |
 | 134i | A mood for the day | feature | done (chivas47/hollowmereGame#458) | A seeded daily mood from the weather and their life, colouring the greeting, pace, emotes and voice pitch; ill days in cold snaps with Maren's house calls; slow mornings after festivals. |
 | 134j | The village in the weather | feature | done (chivas47/hollowmereGame#459) | Washing out in sun and in for rain, shutters and awnings in storms, chimney smoke on cold days when someone is home, puddles after rain, gardens watered on dry days, the Lantern busy on wet afternoons. |
-| 134k | A week watched, again | test | in progress (chivas47/hollowmereGame#487) |
+| 134k | A week watched, again | test | done (chivas47/hollowmereGame#487) |
 
 ## The first hour and dead ends (December 2026)
 
