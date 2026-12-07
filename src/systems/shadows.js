@@ -140,5 +140,6 @@ export function struck({ map, x, y, reach }) {
   return n;
 }
 on('swing', struck);
+on('special:blow', struck);   // 138d: the weapon specials (systems/specials.js)
 
 addEntities(() => (G.S ? shades.map((s) => ({ y: s.y, draw: (c) => drawShadow(c, s, Math.max(0, 1 - s.fade / SHADOWS.fade)) })) : []));

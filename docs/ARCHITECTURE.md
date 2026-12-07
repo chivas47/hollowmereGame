@@ -39,7 +39,7 @@ src/
     clearing.js       WOODS (materials), DEBRIS, ALDER, CREEP, START_CLUTTER
     layouts.js        LAYOUTS (grid edits and perks per farm type; v320: size { w, h } for a farm larger than 24 x 16), farmSize(id), CRATE contents; v340: BIG, each layout's `big` { apply, perks }, farmPlan(id, big) (size, land and perks)
     clothing.js       CLOTHES (slot, colour, tailoring item, defense), cloth
-    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, fade, glimpse, whispers, phantoms, footsteps); 138c: SHADOWS (the three kinds, how often, how many, sanity back when faced, the settings gentle, full and off)
+    sanity.js         roadmap 138a: SANITY (drains, caps, collapse), STAGES, LIT_BASES, LAMP_MAPS; 138b: VISIONS (vignette, draining pulse, fade, glimpse, whispers, phantoms, footsteps); 138d: RESTORE (the broth, friends, the pet, festivals); 138c: SHADOWS (the three kinds, how often, how many, sanity back when faced, the settings gentle, full and off)
     furniture.js      FURNITURE (v331: set, stock 'week'), SETS, WEEKLY, WALLPAPERS, FLOORS, RENOVATIONS, catalogue prices
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
@@ -141,6 +141,7 @@ src/
     player.js         movement, map exits, player sprite (respects G.lock)
     clock.js          advances time; roadmap 138a: drainTick (sanity.js) every 10 minutes, the new day around you at 6 am if still up
     visions.js        roadmap 138b: what a falling mind shows: seen (phantoms, glimpse, footsteps; never saved), step(dt), spawnPhantom(kind), spotNear(), stage(), clear(), vignetteAlpha(stage, draining, t), fadeOf(v); layers 55 (phantoms, the glimpse) and 999 (the vignette); sfx whisper, phantomStep; event vision:vanished
+    restore.js        roadmap 138d: farm life restores sanity (data/sanity.js RESTORE): listens to food:eaten (the broth only), npc:greeted (4 hearts), pet:patted, sanity:shown (teaches the broth); festivalCheck() (a world updater and map:changed)
     shadows.js        roadmap 138c: shadows: shades (never saved), step(dt), spawnShadow(kind), struck(swing) (on the swing event; a creature struck down gives sanity back), setShadows(k), shadowSetting(), harm(n), allowed(), clearShadows(); entities (y-sorted); smoke, so they pass through walls; hits through hurtPlayer as psychic; events shadows:changed, shadow:faced
     sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick(), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
@@ -534,6 +535,11 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `difficulty:changed` | {difficulty, applied} (applied: in force now, else chosen for the next floor or area) | systems/difficulty.js (roadmap 139) | ui/difficulty.js (the menu button) |
 | `shadows:changed` | the setting: gentle, full or off | systems/shadows.js (roadmap 138c) | ui/shadows.js (the menu button) |
 | `shadow:faced` | the shadow struck down | systems/shadows.js (roadmap 138c) | none yet |
+| `food:eaten` | {key} | systems/cooking.js eat() (roadmap 138d) | systems/restore.js |
+| `npc:greeted` | {id, hearts} the day's first hello | systems/npcs.js startTalk (roadmap 138d) | systems/restore.js |
+| `pet:patted` | the pet | systems/pets.js patPet (roadmap 138d) | systems/restore.js |
+| `sanity:shown` | none: the Lamplighter's scene ended, the meter appears | systems/sanity.js (roadmap 138d) | systems/restore.js (teaches the broth) |
+| `special:blow` | {map, x, y, reach} a weapon special's blow | systems/specials.js (roadmap 138d) | systems/shadows.js |
 | `controls:changed` | none | core/controls.js (v119) | ui/controls.js (labels, the list), ui/hotbar.js (slot keys) |
 | `game:loaded` | none | main.js (v271: once a farm is chosen on the title screen), reset | forage, upgrades (recalc), coop (place), mine (eject) |
 | `game:reset` | none | ui/dialogs.js | renderer cache, npcs, coop, fishing |

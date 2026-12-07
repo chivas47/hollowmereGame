@@ -619,7 +619,7 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 138a | The meter and the long night | feature | done (chivas47/hollowmereGame#450) | Drains after 2 am and when badly hurt; one sleepless night, never two; collapse; the HUD meter; the Lamplighter's cutscene; Bram's warning. |
 | 138b | Uneasy and Shaken | feature | done (chivas47/hollowmereGame#451) | The darkening edges, whispers, hallucinations. |
 | 138c | Shadows | feature | done (chivas47/hollowmereGame#484) | Three kinds, own art, the Shadows setting (gentle, full, off). |
-| 138d | Farm life restores it | feature | queued | Meals, friends at 4 hearts, the pet, festivals. |
+| 138d | Farm life restores it | feature | in progress | Meals, friends at 4 hearts, the pet, festivals. Nuno (December 2026): food only a very specific dish: the Lamplighter's broth, taught in his night scene. |
 | 138e | Teaching and two-player | feature | queued | The Shaken tip card, the journal page, farmer two's own sanity. |
 | 139 | Difficulty | feature | done (chivas47/hollowmereGame#463) | Nuno's ask (December 2026): Easy, Normal, Hard, picked on the new game screen and changed from the menu; a change counts from the next mine floor or area (Nuno). Scales creatures' damage (x0.5, x1, x1.5) and health (x0.75, x1, x1.5) only. No Stardew counterpart. |
 | 140c | Polish: the sweep shows what it names | polish | done (chivas47/hollowmereGame#464) | Nuno (December 2026): first, then 140a and 140b. Find 63, tools only: open each Menu page it photographs, open the profession dialog, reset sanity and clear tips and notices between stops. Then rerun the sweep, so the Farms page (the Difficulty button) and the mines are checked for real. |

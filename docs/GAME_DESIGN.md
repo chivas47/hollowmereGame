@@ -38,13 +38,14 @@ Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138
 | Sleepless | the night drain doubles; nothing but sleep raises sanity past 50. So a second night always ends in a collapse before dawn (zero by 3:40 am in the dark, 4:30 am in light) |
 | Collapse at zero | home, 50% energy, sanity 60, no gold lost (first time: cutscene *The dark closes in*) |
 | Stages | Steady 60+, Uneasy 35+, Shaken 15+, Breaking under 15 |
+| Restores (138d) | the Lamplighter's broth 15 a bowl (the only dish that does: Nuno, a very specific one); the day's first hello to a neighbour at 4 hearts or more 5, once a day each; patting the pet 5, once a day; being at a festival while it is open (the village or the maze) all of it, once a day. While sleepless none of these lift it past 50 |
 | Uneasy (138b) | the screen's edges darken toward violet (35% at the corners, breathing slowly); a whisper every 16 to 30 s; a faceless figure at the edge of sight every 18 to 36 s, gone when you come within 72 px or after 4 s |
 | Shaken (138b) | edges 55%; whispers every 9 to 18 s; phantoms, at most one at once, a new one every 14 to 26 s: forage of the season (outdoors only) gone as you reach it, or a figure standing 4 to 9 tiles off, gone within 52 px; footsteps behind you when you stop (3 in 10 stops, 2 to 4 steps), that stop when you move |
 | Breaking (138b) | edges 72%; whispers every 5 to 11 s; at most two phantoms, every 8 to 16 s (and the shadows that attack, below) |
 
 The 2 am faint is gone. The balance bot always goes to bed, so its run is unchanged. Visions (138b) are never saved and never touch the farm: a new map, a cutscene or recovering clears them.
 
-**Shadows (138c).** They come only in the dark (never at home, in the greenhouse or under the street lamps), appear 6 to 9 tiles off, pass through walls (smoke) and fade in 0.6 s when you recover past their stage or reach light. They drop nothing. A sword blow in reach hits them; the weapon specials do not yet.
+**Shadows (138c).** They come only in the dark (never at home, in the greenhouse or under the street lamps), appear 6 to 9 tiles off, pass through walls (smoke) and fade in 0.6 s when you recover past their stage or reach light. They drop nothing. A sword blow in reach hits them, and since 138d so do the weapon specials (the staff's sweep, the dagger's stabs, the club's slam).
 
 | Kind | When | What it does (data/sanity.js SHADOWS) |
 |---|---|---|
@@ -1312,6 +1313,7 @@ Cooking needs the kitchen (the first farmhouse upgrade): face the stove. A kitch
 |---|---|
 | Known from the start | Pan egg (egg; 35g, 50 energy) |
 | Combat level 1 (v251) | Crawler steak (10 chitin; 50g, 50 energy; Stardew's bug steak) |
+| The Lamplighter's night scene (138d) | Lamplighter's broth (wood ear and milk; 120g, 113 energy; Stardew's mushroom and milk soup): the one dish that restores sanity, 15 a bowl |
 | TV cooking show (every 7th day; a rerun 3 days later) | Farm omelette, Spring greens bowl, Crisp turnip cakes (farming +1), Griddle cakes (foraging +2), Hearth bread, Oven fish, Garden medley, Flatbread supper, Pumpkin pottage (defense +2, luck +2), Honeyed carrots, Sugar biscuit, Brook soup (fishing +1), Ember eel (luck +1, speed +1), Thyme tea (drink: speed +1), Cheesy broccoli, Harvest stuffing (defense +2), Fortune plate (luck +3) |
 | Neighbours (3 and 7 hearts) | Ines: Honey cake, Root cellar bake (foraging +2, defense +2). Bram: Field lunch (farming +3), Quarry snack (mining +3). Odile: Net mender stew (fishing +3), Wrapped fish (fishing +2). Tavi: Trail bun (foraging +3), Wanderer's feast (max energy +40, speed +1) |
 | The tavern (the seed stall before v47) | Corn flatcake 100g, Raw slices 150g, Skillet caps 250g (attack +2), Triple thyme brew 5,000g (drink: speed +1, longer) |

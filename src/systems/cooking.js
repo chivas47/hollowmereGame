@@ -69,6 +69,7 @@ export function eat(k) {
     recalcStats();
   }
   notify(`You eat the ${d.name.toLowerCase()}. +${d.energy} energy.${d.buff ? ` ${buffText(d.buff)}.` : ''}`);
+  emit('food:eaten', { key: k });   // 138d: the Lamplighter's broth steadies the mind (systems/restore.js)
   emit('sfx', 'pickup');
   changed();
   return true;

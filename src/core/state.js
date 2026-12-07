@@ -290,6 +290,7 @@ export function merge(saved) {
   const so = saved.orders || {};   // v61
   s.orders = { week: so.week ?? -1, offer: [...(so.offer || [])], active: so.active ? { ...so.active } : null, done: so.done || 0 };
   s.cutscenes = saved.cutscenes && typeof saved.cutscenes === 'object' ? { ...saved.cutscenes } : {};   // v240
+  if (s.cutscenes.nightfall && Array.isArray(s.recipes) && !s.recipes.includes('lampbroth')) s.recipes.push('lampbroth');   // 138d: the Lamplighter's scene seen before he taught the broth
   const rs = saved.restore || {};   // v60
   s.restore = { given: { ...(rs.given || {}) }, bundles: { ...(rs.bundles || {}) }, rooms: { ...(rs.rooms || {}) }, rival: !!rs.rival, done: !!rs.done };
   s.trader = { day: saved.trader?.day || 0, bought: { ...(saved.trader?.bought || {}) }, once: [...(saved.trader?.once || [])] };

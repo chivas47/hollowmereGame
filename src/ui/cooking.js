@@ -1,4 +1,5 @@
 // Dialogs for the stove, the fridge and the TV (v35).
+import { RESTORE } from '../data/sanity.js';
 import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { DISHES } from '../data/cooking.js';
@@ -17,7 +18,7 @@ function cookDialog() {
   if (!kitchen()) { openModal('<h2>Stove</h2><p>Cooking needs a kitchen: the first farmhouse upgrade.</p>', [['Close', closeModal, true]]); return; }
   const known = Object.keys(DISHES).filter(knows);
   const rows = known.map((k) => { const d = DISHES[k]; return recipeCard({ icon: itemIcon(k), title: d.name,   // 125c: the dish and its ingredients by picture
-    detail: `${d.energy} energy${d.buff ? `; ${buffText(d.buff)}` : ''}. Sells for ${fmtGold(d.sell)}.`,
+    detail: `${d.energy} energy${d.buff ? `; ${buffText(d.buff)}` : ''}. Sells for ${fmtGold(d.sell)}.${k === RESTORE.broth.dish ? ` Steadies the mind: +${RESTORE.broth.mind} sanity.` : ''}`,   // 138d
     needs: Object.entries(d.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, (G.S.bag[i] || 0) + (G.S.fridge[i] || 0))),
     btns: `<button data-cook="${k}" ${canCook(k) ? '' : 'disabled'}>Cook</button>` }); }).join('');
   openModal(`<h2>Stove</h2><p class="role">You know ${known.length} of ${Object.keys(DISHES).length} recipes. Ingredients come from your bag and the fridge.</p>${rows}`, [['Close', closeModal, true]]);

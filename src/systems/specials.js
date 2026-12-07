@@ -46,7 +46,7 @@ export function special(who = 'you') {
     if (kind === 'dagger') { st.stabs = sp.stabs; st.stabT = 0; }
     else if (kind === 'staff') {   // v402: the sweep: everything round you takes a blow and is thrown back
       playAnim('sword', { gate: false, dur: 0.35, from: -90, to: 270, strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true });
-      strikeArea(G.S.x, G.S.y - 4, sp.radius, sp.mult, sp.knock);
+      strikeArea(G.S.x, G.S.y - 4, sp.radius, sp.mult, sp.knock); blow(G.S.x, G.S.y - 4, sp.radius);
       ring(G.S.x, G.S.y - 6, 'rgba(216,240,255,.85)', sp.radius, 0.3);
     } else if (kind === 'club') {
       st.slamT = sp.windup;
@@ -61,10 +61,14 @@ export function special(who = 'you') {
   return ok;
 }
 
+// 138d: a special's blow reaches the shadows too (systems/shadows.js), as a swing does.
+const blow = (x, y, reach) => emit('special:blow', { map: G.S.map, x, y, reach });
+
 function stab(sp) {
   const [dx, dy] = DIRS[G.S.dir], px = G.S.x + dx * 12, py = G.S.y - 4 + dy * 12;
   playAnim('sword', { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: true, reach: 14 });
   if (strikeArea(px, py, sp.reach, sp.mult, 0.5, [dx, dy])) holdSwing(HIT_STOP / 2);
+  blow(px, py, sp.reach);
   emit('sfx', 'swingDagger');   // v280
 }
 
@@ -74,6 +78,7 @@ function slam(sp) {
   ring(x, y + 4, 'rgba(255,241,184,.9)', sp.radius, 0.4);
   burst(x, y + 4, IMPACT.stone, 16, { speed: 80, up: 50, size: 2, life: 0.5, shrink: true });
   if (strikeArea(x, y, sp.radius, sp.mult, 1.2, null, sp.stun)) holdSwing(stopFor(true));   // v280: holds as a finisher
+  blow(x, y, sp.radius);
   emit('sfx', 'slam');   // v280: the slam lands with a thud
 }
 
