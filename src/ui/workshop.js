@@ -16,8 +16,8 @@ import { GEODES, crackGeode } from '../systems/treasure.js';
 import { CRACK_COST } from '../data/guild.js';
 import { SHOPS } from '../data/town.js';
 import { openModal, closeModal } from './modal.js';
-import { shopRow, itemIcon } from './picture.js';
-import { $ } from './dom.js';
+import { shopRow, itemIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
+import { $, esc } from './dom.js';
 import { keyName } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
 
@@ -90,7 +90,9 @@ function workbench(kind = shop) {
 export function herdRows(home) {
   const S = G.S, H = HOMES[home], list = H.list();
   const rows = list.length
-    ? list.map((a) => { const def = H.def.animals[kindOf(a)]; return `<div class="inv-row animal-row"><span>${a.name} <span class="role">${def.name}, ${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span></span><span>${a.pet === S.day ? 'Petted today' : 'Wants a pet'}</span></div>`; }).join('')
+    ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row',   // 125e: each animal's picture
+      sub: `${def.name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
+      right: a.pet === S.day ? chip('Petted today', 'good') : chip('Wants a pet', 'warn') }); }).join('')
     : '<p class="role">No animals yet.</p>';
   const buy = Object.entries(H.def.animals).filter(([, d]) => !d.hatched).map(([k, d]) => {
     const why = noRoom(k);
@@ -107,7 +109,7 @@ function coopDialog() {
   let html = `<h2>${COOP.levels[level('coop')].label}</h2><p class="role">Each animal eats 1 feed a night, or grazes a tuft of grass in the yard outside winter and rain. Pet a fed animal on the day it is due and it gives its product the next morning; a loved animal gives better ones. You have <b>${fmtGold(S.gold)}</b>.</p>${herdRows('coop')}`;
   html += `<p style="margin-top:12px">Feed: <b>${S.feed}</b>${n ? ` (${nights} night${nights === 1 ? '' : 's'})` : ''}.</p>`;
   html += `<div class="btns"><button data-coop="feed1" ${S.gold < COOP.feedCost ? 'disabled' : ''}>Buy 1 feed (${fmtGold(COOP.feedCost)})</button><button data-coop="feed10" ${S.gold < COOP.feedCost * 10 ? 'disabled' : ''}>Buy 10 (${fmtGold(COOP.feedCost * 10)})</button></div>`;
-  html += `<p style="margin-top:12px">${waiting.length ? `Waiting: ${waiting.join(', ')}.` : 'Nothing waiting.'}</p>`;
+  html += goodsGrid(S.coopGoods, 'Waiting', 'Nothing waiting.');
   if (waiting.length) html += '<div class="btns"><button data-coop="collect">Collect</button></div>';
   openModal(html, [['Leave', closeModal, true]]);
 }

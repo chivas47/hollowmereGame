@@ -14,7 +14,7 @@ import { CLOTHES } from '../data/clothing.js';
 import { ORDERS } from '../data/orders.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
-import { shopRow, offerIcon } from './picture.js';
+import { shopRow, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
 import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
@@ -28,8 +28,9 @@ function board() {
   const notes = S.quests.length ? S.quests.map((q) => {
     const it = ITEMS[q.item], left = q.due - S.day;
     const text = (QUEST_NOTES[q.npc] || `${npcName(q.npc)}: Could someone bring {n} {item}?`).replace('{n}', q.n).replace('{item}', it.name.toLowerCase());
-    return `<div class="shoprow"><div><b>${text}</b><span>Pays ${fmtGold(q.reward)} and ${npcName(q.npc)}'s friendship. You have ${S.bag[q.item]}. ${left ? `${left + 1} days left` : 'Last day'}.</span></div>
-      <div class="btns"><button data-quest="${q.id}" ${canDeliver(q) ? '' : 'disabled'}>Deliver</button></div></div>`;
+    return shopRow({ icon: faceIcon(q.npc), title: text, cls: 'quest',   // 125e: who asks, and the thing they want
+      detail: `<img class="inpic" src="${itemIcon(q.item)}" alt=""> ${S.bag[q.item] || 0} of ${q.n}. Pays ${npcName(q.npc)}'s friendship too. ${left ? `${left + 1} days left` : 'Last day'}.`,
+      btns: `${chip(fmtGold(q.reward), 'good')}<button data-quest="${q.id}" ${canDeliver(q) ? '' : 'disabled'}>Deliver</button>` });
   }).join('') : '<p class="role">No requests today. A new one goes up most mornings.</p>';
   const n = nextFestival();
   const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>` : '';
