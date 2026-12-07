@@ -725,3 +725,15 @@ html.pad #modal .armory .gslot:focus,html.pad #modal2 .armory .gslot:focus,html.
 .tabpic{width:18px;height:18px;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
 h4.wslot{margin:10px 0 2px;color:var(--straw)}
 @media (max-width:520px){.pbar{width:110px}.prow{grid-template-columns:36px minmax(0,1fr)}.prow .pright{grid-column:2;justify-content:flex-start}}
+
+/* 137g: the credits roll (ui/credits.js) */
+#credits{position:fixed;inset:0;z-index:60;background:#120d0a;overflow:hidden;display:flex;justify-content:center;color:var(--cream,#f4ead2);text-align:center}
+#credits .creditsroll{position:absolute;top:100%;width:min(92vw,560px);animation-name:creditsup;animation-timing-function:linear;animation-fill-mode:forwards}
+#credits h2{font-size:clamp(28px,6vw,48px);color:var(--harvest);margin:0 0 48px;text-shadow:0 3px 0 #5a3a22}
+#credits h3{font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#c9b68e;margin:40px 0 10px}
+#credits p{margin:6px 0;font-size:18px;line-height:1.4}
+#credits .creditsfarm{margin-top:56px;color:var(--harvest)}
+#credits .creditsend{margin:72px 0 0;font-size:22px}
+#credits .creditsskip{position:absolute;right:16px;bottom:16px;font-size:13px}
+@keyframes creditsup{from{transform:translateY(0)}to{transform:translateY(calc(-100% - 100vh))}}
+@media (prefers-reduced-motion:reduce){#credits .creditsroll{top:0;bottom:0;overflow:auto;animation:none}}

@@ -777,7 +777,7 @@ The main menu: the game's identity. A gentle, memorable main theme others can qu
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: D major pentatonic, 84 bpm
 
-The end credits (not shown yet): a warm farewell. A fuller arrangement of the main theme; reflective and grateful.
+The credits roll (from the title screen, and after Bram's reckoning): a warm farewell. A fuller arrangement of the main theme; reflective and grateful.
 
 ### Stingers (short, played once over the music) (`music/stingers/`)
 

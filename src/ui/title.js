@@ -9,6 +9,7 @@ import { dateParts } from '../core/time.js';
 import { save, slotInfo, useSlot, currentSlot, newState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { openMenu, menuOpen } from './menu.js';
+import { rollCredits } from './credits.js';
 import { drawTitleScene } from '../render/title.js';
 import { fmtGold } from '../core/format.js';
 import { $, esc } from './dom.js';
@@ -35,7 +36,8 @@ function show(view = 'main') {
     box.innerHTML = `${here ? `<button class="primary" data-title="continue">Continue<small>${describe(here)}</small></button>` : ''}
       <button ${here ? '' : 'class="primary"'} data-title="new">New farm</button>
       <button data-title="farms">Farms</button>
-      <button data-title="settings">Settings and controls</button>`;
+      <button data-title="settings">Settings and controls</button>
+      <button data-title="credits">Credits</button>`;   // 137g
   } else if (view === 'farms' || view === 'replace') {
     const rows = Array.from({ length: SLOTS }, (_, i) => i + 1).map((n) => {
       const s = slotInfo(n);
@@ -74,6 +76,7 @@ $('#titleButtons').addEventListener('click', (e) => {
   } else if (what === 'farms') show('farms');
   else if (what === 'back') show('main');
   else if (what === 'settings') openMenu();
+  else if (what === 'credits') rollCredits(() => $('#titleButtons [data-title="credits"]')?.focus({ preventScroll: true }));
   else if (n && b.dataset.mode === 'replace') newFarm(n);
   else if (n) { if (slotInfo(n)) { G.S = useSlot(n); begin(); } else newFarm(n); }
 });
