@@ -9,7 +9,7 @@ import { T } from '../core/constants.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { drawPointer } from '../render/guide.js';
 import { exitToward, doorOf } from './wayfind.js';
-import { aimAt, guideOn } from './guide.js';
+import { aimAt, guideOn, outward } from './guide.js';
 import { NPCRT } from './npcs.js';
 import { tileOf } from './world.js';
 
@@ -92,4 +92,4 @@ addUpdater((dt) => {
   // v314: one arrow at a time: a tip pointing somewhere (systems/tips.js) has the stage while it is up
   G.weekAim = G.S?.firstWeek?.arrived && !guideOn() && !G.cut && G.goalArrow !== false && !G.tip?.aim ? weekAim() : null;
 });
-addLayer(1001, (c) => { const a = G.weekAim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T); });
+addLayer(1001, (c) => { const a = G.weekAim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });
