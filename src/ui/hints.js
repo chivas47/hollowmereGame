@@ -3,9 +3,10 @@ import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { hintsNow, hintsOn, setHints } from '../systems/hints.js';
 import { addJournalTab } from './museum.js';
+import { sanityPage } from './sanityPage.js';
 import { $ } from './dom.js';
 
-addJournalTab('hints', 'Hints', () => `<p class="role">What you could do next, most pressing first.</p>${hintsNow().map((h) => `<p>${h.text}</p>`).join('')}`);
+addJournalTab('hints', 'Hints', () => `<p class="role">What you could do next, most pressing first.</p>${hintsNow().map((h) => `<p>${h.text}</p>`).join('')}${sanityPage(G.S)}`);   // 138e: the Sanity page
 
 function label() {
   const b = $('#tipsToggle');

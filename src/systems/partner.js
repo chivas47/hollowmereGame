@@ -147,7 +147,7 @@ function asPartnerNow(fn, gains) {
 }
 
 // v332 (roadmap 116a): what is each farmer's own. Their values wait in G.S.partner while you play.
-export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp'];
+export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity'];   // 138e: sanity
 let statsSwapped = false;
 function swapStats() {
   const S = G.S, P = S.partner;
@@ -238,7 +238,7 @@ function afterPartner() {
 on('day:report', () => { if (G.P2) Object.assign(G.P2, { map: G.S.map }, besideYou(), { dir: G.S.dir, moving: false }); });   // they wake beside you
 on('game:reset', () => { G.P2 = null; });
 on('day:start', () => { G.bed = { you: false, p2: false }; });
-on('day:start', (report) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top
+on('day:start', (report = {}) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top (138e: report may be absent)
   recalcStats(); syncHealth();
   if (report.awake) return;   // roadmap 138a: up all night, only sleep restores
   G.S.energy = report.passedOut ? Math.round(G.S.maxEnergy * SANITY.collapse.energy) : G.S.maxEnergy;

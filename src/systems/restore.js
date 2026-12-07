@@ -9,9 +9,10 @@ import { RESTORE, SANITY } from '../data/sanity.js';
 import { mind } from './sanity.js';
 import { learn } from './cooking.js';
 import { festivalOpen } from './festivals.js';
+import { asFarmer } from './partner.js';
 
 const R = RESTORE;
-let festDay = null;   // the day a festival last restored it (not saved: at most a second top-up after a reload, same day)
+const festDay = { you: null, p2: null };   // the day a festival last restored each farmer (not saved: at most a second top-up after a reload, same day)
 
 on('sanity:shown', () => learn(R.broth.dish, 'The Lamplighter\'s words stay with you.'));
 
@@ -20,12 +21,14 @@ on('npc:greeted', ({ hearts }) => { if (hearts >= R.friend.hearts) mind(R.friend
 on('pet:patted', () => mind(R.pet, 'pet'));
 
 // At a festival while it is open: all of it, once a day. Checked on arriving and every frame (cheap: it stops early).
-export function festivalCheck() {
+export function festivalCheck(who = 'you') {
   const S = G.S;
-  if (!S?.sanity || festDay === S.day || !R.festival.maps.includes(S.map) || !festivalOpen()) return false;
-  festDay = S.day;
+  if (!S?.sanity || festDay[who] === S.day || !R.festival.maps.includes(S.map) || !festivalOpen()) return false;
+  festDay[who] = S.day;
   mind(SANITY.max, 'festival');
   return true;
 }
-on('map:changed', festivalCheck);
-addWorldUpdater(() => festivalCheck());   // a festival can open while you are already there
+// 138e: farmer two at a festival, where they stand (their own sanity: systems/partner.js OWN_STATS).
+const theirFestival = () => (G.P2 ? asFarmer('p2', () => festivalCheck('p2')) : false);
+on('map:changed', () => { festivalCheck(); theirFestival(); });
+addWorldUpdater(() => { festivalCheck(); theirFestival(); });   // a festival can open while you are already there

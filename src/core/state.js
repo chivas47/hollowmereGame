@@ -82,7 +82,7 @@ export function newState() {
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
-      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100 },   // v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
+      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false } },   // 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
     traditions: { blessed: 0, floated: [] },   // v110: the day the wishing stone was last touched, the years a lantern was floated
     status: { player: [] },   // v396 (roadmap 126): the player's active statuses, plain records (systems/status)
@@ -258,6 +258,8 @@ export function merge(saved) {
   s.news = { day: sn.day || 0, yesterday: { ...(sn.yesterday || {}) }, today: { museumAt: st.museumAt || 0, spouseAt: st.spouseAt || null, quests: [...(st.quests || [])], skills: [...(st.skills || [])], renos: [...(st.renos || [])], sets: [...(st.sets || [])], placed: [...(st.placed || [])] } };   // 137a: the house
   s.partner = { ...newState().partner, energy: s.maxEnergy, hp: s.maxHp, ...(saved.partner || {}) };   // v143: hp   // v130; v131: a farm with a bigger energy bar starts them at its top
   s.partner.look = { ...PARTNER.look, ...(saved.partner?.look || {}) };   // v142
+  const ps = saved.partner?.sanity || {};   // 138e: farmer two's; older saves start at 100
+  s.partner.sanity = { v: Number.isFinite(ps.v) ? Math.max(0, Math.min(100, ps.v)) : 100, sleepless: !!ps.sleepless, shown: !!ps.shown };
   s.partner.skills = { ...newState().partner.skills, ...(saved.partner?.skills || {}) };   // v332; a save from before is decided by migration 10
   s.partner.professions = Object.fromEntries(Object.entries(saved.partner?.professions || {}).map(([k, v]) => [k, Array.isArray(v) ? [...v] : []]));
   if (s.partner.at && !MAPS[s.partner.at.map]) s.partner.at = null;

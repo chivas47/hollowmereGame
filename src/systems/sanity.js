@@ -9,6 +9,7 @@ import { MAPS } from '../data/maps.js';
 import { SANITY, STAGES, LIT_BASES, LAMP_MAPS } from '../data/sanity.js';
 import { sleep } from './days.js';
 import { playCutscene, queued, seen } from './cutscene.js';
+import { asFarmer } from './partner.js';   // 138e: farmer two's own sanity
 
 const M = () => G.S.sanity;
 
@@ -54,13 +55,19 @@ export function drainTick(mins = 10) {
   if (S.time >= SANITY.from && !M().shown) nightfall();
   const r = drainRate(S);
   if (r) mind(-r * mins / 60, 'night');
-  if (M().v <= 0) collapse();
+  // 138e: farmer two has their own, drained where they are while they play. Either farmer at zero ends the night
+  // for both (the bed waits for both; the old 2 am faint took you both home too).
+  let theirs = false;
+  if (G.P2) asFarmer('p2', () => { const q = drainRate(G.S); if (q) mind(-q * mins / 60, 'night'); theirs = M().v <= 0; });
+  if (M().v <= 0 || theirs) collapse();
 }
 
-// The night's end: in bed (sleep), collapsed (passedOut) or still up at dawn (awake).
-on('day:start', (report = {}) => {
-  const s = M();
+// The night's end: in bed (sleep), collapsed (passedOut) or still up at dawn (awake). 138e: both farmers wake to it
+// (farmer two's waits in G.S.partner.sanity while you play; they share the night).
+export function wake(s, report = {}) {
+  if (!s) return;
   if (report.awake) { s.sleepless = true; return; }
   s.sleepless = false;
   s.v = report.passedOut ? SANITY.collapse.sanity : report.late ? Math.max(s.v, SANITY.lateSleep) : SANITY.max;
-});
+}
+on('day:start', (report) => { wake(G.S.sanity, report || {}); wake(G.S.partner?.sanity, report || {}); });

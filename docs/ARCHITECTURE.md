@@ -141,9 +141,9 @@ src/
     player.js         movement, map exits, player sprite (respects G.lock)
     clock.js          advances time; roadmap 138a: drainTick (sanity.js) every 10 minutes, the new day around you at 6 am if still up
     visions.js        roadmap 138b: what a falling mind shows: seen (phantoms, glimpse, footsteps; never saved), step(dt), spawnPhantom(kind), spotNear(), stage(), clear(), vignetteAlpha(stage, draining, t), fadeOf(v); layers 55 (phantoms, the glimpse) and 999 (the vignette); sfx whisper, phantomStep; event vision:vanished
-    restore.js        roadmap 138d: farm life restores sanity (data/sanity.js RESTORE): listens to food:eaten (the broth only), npc:greeted (4 hearts), pet:patted, sanity:shown (teaches the broth); festivalCheck() (a world updater and map:changed)
+    restore.js        roadmap 138d: farm life restores sanity (data/sanity.js RESTORE): listens to food:eaten (the broth only), npc:greeted (4 hearts), pet:patted, sanity:shown (teaches the broth); festivalCheck(who) (a world updater and map:changed; 138e: farmer two's too)
     shadows.js        roadmap 138c: shadows: shades (never saved), step(dt), spawnShadow(kind), struck(swing) (on the swing event; a creature struck down gives sanity back), setShadows(k), shadowSetting(), harm(n), allowed(), clearShadows(); entities (y-sorted); smoke, so they pass through walls; hits through hurtPlayer as psychic; events shadows:changed, shadow:faced
-    sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick(), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
+    sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick() (138e: farmer two's too, either at zero collapses the night), wake(s, report) (both farmers' morning), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())
     effects.js        tool swing feedback (swingAt: the water and seed overlay, starts the player's swing)
@@ -320,7 +320,8 @@ src/
     talkbox.js        134b: the talk box's portrait (drawPortrait: the person sprite's head, large, in today's clothes) and typeOut(): words typed in step with the babble voice; any key or a keyboard/pad press of a button shows the rest first
     saveFile.js       Export save / Import save buttons, file download and upload
     house.js          the catalogue dialog
-    hints.js          the journal's Hints tab and the menu's Tips button (v101)
+    hints.js          the journal's Hints tab and the menu's Tips button (v101); 138e: the Sanity page at its foot
+    sanityPage.js     roadmap 138e: sanityPage(S): the Hints tab's Sanity page (HTML from data/sanity.js, no DOM), once the meter is shown
     clothing.js       sewing machine, dye pots and mannequin dialogs; the wardrobe in the bag
     creation.js       the new game screen (opens when G.S.profile is null)
     letterpad.js      v334: letterPadHtml(id, value), wireLetterPad(root, id, get, set): a name typed on buttons a controller reaches (data/profile.js NAME_PAD, typeName, finishName)
