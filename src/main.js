@@ -190,6 +190,7 @@ import './ui/difficulty.js';   // the difficulty setting (Farms page)
 import './ui/gamepad.js';   // v126: controller support
 import './ui/slots.js';   // v127: save slots
 import './ui/reckoning.js';   // v128: Bram's reckoning
+import './ui/credits.js';     // 137g: the credits roll
 import './ui/family.js';
 import './ui/restoration.js';
 import './ui/desert.js';

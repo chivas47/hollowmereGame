@@ -24,7 +24,7 @@ export const usingPad = () => padUsed;
 addEventListener('keydown', () => { padUsed = false; }, true);
 
 // v141: the dialog belongs to whoever opened it; the menu is yours.
-const panel = (who = 'you') => (dialogOf(who) ? document.getElementById(who === 'p2' ? 'modal2' : 'modal') : who === 'you' && menuOpen() ? $('#menu')
+const panel = (who = 'you') => (who === 'you' && G.credits ? document.getElementById('credits') : dialogOf(who) ? document.getElementById(who === 'p2' ? 'modal2' : 'modal') : who === 'you' && menuOpen() ? $('#menu')
   : who === 'you' && titleOpen() ? $('#title') : null);   // v271: the title screen's buttons
 const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };   // v400: with its size, for the beam (core/pad.js)
 const focusables = (box) => [...box.querySelectorAll('button, input, select, [tabindex]')].filter((el) => !el.disabled && el.offsetParent);

@@ -45,6 +45,7 @@ const where = (map) => { const place = placeOf(map, MINE.zone); return { place, 
 
 // The moment, as the director sees it.
 export function musicContext(S = G.S, now = performance.now()) {
+  if (G.credits) return { menu: false, credits: true };   // 137g: the credits roll (ui/credits.js), over the title too
   if (G.title || !S) return { menu: true };
   const date = dateParts(S.day), f = festivalOn(date), h = f && hoursOf(f);
   const festival = f && S.time >= h.from && S.time < h.to && MUSIC.festivalMaps.includes(S.map) ? f.key : null;
@@ -97,7 +98,7 @@ export function pickTrack(c, mem = {}, rand = Math.random, tracks = TRACKS) {
   return null;
 }
 const byId = (id) => TRACKS.find((t) => t.id === id);
-const describe = (c) => (c.menu ? 'main menu' : [c.cutscene && `cutscene ${c.cutscene}`, c.festival && `festival ${c.festival}`, c.boss && 'boss', c.combat && 'combat', c.fishing && 'fishing', c.place && `${c.place}${c.floor != null ? ` floor ${c.floor}` : ''} (${c.region || 'no region'})`, !c.place && `no place (${c.map})`, c.season, c.weather, c.time].filter(Boolean).join(', '));
+const describe = (c) => (c.credits ? 'credits' : c.menu ? 'main menu' : [c.cutscene && `cutscene ${c.cutscene}`, c.festival && `festival ${c.festival}`, c.boss && 'boss', c.combat && 'combat', c.fishing && 'fishing', c.place && `${c.place}${c.floor != null ? ` floor ${c.floor}` : ''} (${c.region || 'no region'})`, !c.place && `no place (${c.map})`, c.season, c.weather, c.time].filter(Boolean).join(', '));
 
 // --- Runtime -------------------------------------------------------------------------------------------------------
 const state = { current: null, layer: null, reason: '', key: '', ctxKey: '', since: 0, rotate: false, candidates: [] };

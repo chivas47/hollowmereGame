@@ -142,7 +142,7 @@ export const TRACKS = [
   { id: 'fishing_01', name: 'Something on the Line', brief: 'Reeling in a fish (the minigame). Quick, bouncy, playful tension: pizzicato or banjo, a running bassline, light percussion. Short loop (30 to 60 s) since reels are brief.', file: 'music/fishing/fishing_01.ogg', gain: 0.113, category: 'fishing', gen: g(67, MAJ, 132, 'triangle', 919) },
   // Screens.
   { id: 'menu_01', name: 'Hollowmere Farm', brief: 'The main menu: the game\'s identity. A gentle, memorable main theme others can quote; guitar and piano, strings swelling a little. Loops while you choose a farm.', file: 'music/menu/menu_01.ogg', gain: 0.119, category: 'menu', gen: g(64, LYD, 88, 'triangle', 1001) },
-  { id: 'credits_01', name: 'Thank You for Playing', brief: 'The end credits (not shown yet): a warm farewell. A fuller arrangement of the main theme; reflective and grateful.', file: 'music/menu/credits_01.ogg', gain: 0.119, category: 'credits', gen: g(62, MAJ, 84, 'sine', 1009) },
+  { id: 'credits_01', name: 'Thank You for Playing', brief: 'The credits roll (from the title screen, and after Bram\'s reckoning): a warm farewell. A fuller arrangement of the main theme; reflective and grateful.', file: 'music/menu/credits_01.ogg', gain: 0.119, category: 'credits', gen: g(62, MAJ, 84, 'sine', 1009) },
   // Stingers: short, played once over a ducked background, then the background returns.
   { id: 'sting_gameover', name: 'Carried Home', brief: 'Played once when you faint and are carried home. 3 to 5 seconds, soft and sympathetic (not a harsh fail sound): a falling piano phrase ending on a quiet chord.', file: 'music/stingers/sting_gameover.ogg', gain: 0.124, category: 'sting:gameover', loop: false, gen: g(57, MIN, 70, 'sine', 1101), bars: 1 },
   { id: 'sting_victory', name: 'Victory', brief: 'Played once over the music when you defeat an elite. 2 to 4 seconds, bright and triumphant: brass or bells, ending on the home note.', file: 'music/stingers/sting_victory.ogg', gain: 0.124, category: 'sting:victory', loop: false, gen: g(67, MAJ, 120, 'square', 1109), bars: 1 },
@@ -153,6 +153,7 @@ export const TRACKS = [
 // combat, the place or its region, the season, the default). active(ctx): whether the layer applies now;
 // ignore: track fields this layer does not check.
 export const LAYERS = [
+  { id: 'credits',  category: 'credits',  active: (c) => c.credits },   // 137g: the credits roll
   { id: 'menu',     category: 'menu',     active: (c) => c.menu },
   { id: 'cutscene', category: 'cutscene', active: (c) => !!c.cutscene },
   { id: 'event',    category: 'event',    active: (c) => !!c.festival },

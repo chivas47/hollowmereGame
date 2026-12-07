@@ -45,6 +45,7 @@ export const runAction = (a) => PRESS[a]?.();
 
 // What Esc does: close a dialog, then the menu, stop placing a building, else open the menu (also the pad's B).
 export function escape() {
+  if (G.credits) { emit('credits:close'); return; }   // 137g: the credits roll closes first
   if (G.cut) return;   // v240: Esc held skips a cutscene (below); a tap does nothing
   if (dialogOf('you')) closeModal();   // v141: farmer two's dialog is theirs to close (B)
   else if (menuOpen()) { if (!menuBack()) closeMenu(); }   // v273: a menu page goes back to the tiles first
