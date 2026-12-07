@@ -318,6 +318,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .calface{display:block;width:22px;height:22px;margin:2px auto 0;image-rendering:pixelated}
 .calist .calface{display:inline-block;margin:0 2px 0 0;vertical-align:-6px}
 .hearts{color:#d8484a;letter-spacing:1px}
+/* 125d: an achievement not won yet, a neighbour not met yet: greyed, its progress beside it */
+.prow.locked .pic{filter:grayscale(1);opacity:.45}
+.prow.locked .ptext b{opacity:.75}
 .wlook{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* the weapon at its tier, and the next */
 .shoprow span.wnext{display:inline;font-size:16px;margin:0 4px 0 0;color:var(--straw)}
 .needs{list-style:none;margin:4px 0 0;padding:0;font-size:16px}   /* v285 (94a): a weapon tier's needs, one a line */

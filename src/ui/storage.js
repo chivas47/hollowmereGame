@@ -22,7 +22,7 @@ import { counts } from '../systems/quality.js';
 import { iconURL } from '../render/itemIcons.js';
 import { onDrop } from './drag.js';
 import { openModal, closeModal } from './modal.js';
-import { faceIcon } from './picture.js';
+import { faceIcon, pictureRow, animalIcon, chip } from './picture.js';
 import { $, esc } from './dom.js';
 import { qualityMark } from './inventory.js';
 
@@ -116,7 +116,8 @@ addJournalTab('cal', 'Calendar', () => {
 
 addJournalTab('animals', 'Animals', () => {
   const S = G.S, list = [...S.chickens, ...S.animals];
-  const rows = list.map((a) => row(`${esc(a.name)} the ${animalDef(kindOf(a)).name.toLowerCase()}`, `${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}. ${a.pet === S.day ? 'Petted today.' : 'Not petted today.'}`)).join('');
+  const rows = list.map((a) => pictureRow({ icon: animalIcon(kindOf(a)), title: esc(a.name), sub: `${animalDef(kindOf(a)).name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,   // 125d
+    right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
   const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';
   const horse = S.horse ? row(esc(S.horse.name), 'Your horse, in the stable.') : '';
   return `${pet}${horse}${rows || '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;

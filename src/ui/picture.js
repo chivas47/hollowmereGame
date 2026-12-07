@@ -23,6 +23,10 @@ export const itemIcon = (k) => iconURL(k, ITEM_KIND[k]);
 export const seedIcon = (crop) => iconURL(`seed:${crop}`, 'seed');
 export const kitIcon = (k) => iconURL(`kit:${k}`, 'kit');
 export const fishIcon = (k, known = true) => iconURL(k, ITEM_KIND[k], { dark: !known });   // not caught: its silhouette (Nuno)
+// 125d: any item as its dark silhouette until found (museum pieces), the same way.
+export const itemSilhouette = (k) => iconURL(k, ITEM_KIND[k], { dark: true });
+// A drawn canvas filled dark where it has pixels: what is not met yet keeps its shape (Nuno: silhouettes).
+export function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; return cv; }
 const tools = {};
 // A tool from the tool sheet at the tier you own (kept once the sheet has loaded).
 export function toolIcon(kind, tier = toolTier(G.S, kind)) {
@@ -110,13 +114,14 @@ export function animalIcon(kind) {
 // A neighbour's face (head and shoulders, as the talk box shows them) in today's clothes; Nuno: from their walking
 // sprites until portraits exist.
 const faces = {};
-export function faceIcon(id) {
+export function faceIcon(id, known = true) {
   const def = NPCS.find((d) => d.id === id);
   if (!def) return glyph('people');
-  const key = `${id}:${G.S?.day}`;
+  const key = `${id}:${G.S?.day}:${known}`;
   if (faces[key]) return faces[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 14;   // the talk box's crop (ui/talkbox.js PORTRAIT)
   drawPerson(cv.getContext('2d'), 7, 19, 'down', false, 0, npcLook(def));
+  if (!known) darken(cv);   // not met yet: their shape only
   const url = cv.toDataURL();
   if (ready(PERSON.sheet)) faces[key] = url;
   return url;
