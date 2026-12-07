@@ -2,16 +2,24 @@
 // G.S.news.today gathers what happened (quests done, skills gained) and where the museum and marriage stood in the
 // morning; at night it becomes G.S.news.yesterday: { shipped, donated, won, wed, helped, skills }, with news.day
 // the day it happened on.
+// 137a: and the house: renos (renovations and farmhouse tiers finished, by name), sets (furniture sets made whole) and
+// placed (furniture set out in the farmhouse, by kind), for the neighbours who notice your home (systems/homeTalk.js).
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { festivalOn } from '../data/festivals.js';
 import { entry } from './festivals.js';
+import { RENOVATIONS, SETS, FURNITURE } from '../data/furniture.js';
+import { UPGRADES } from '../data/upgrades.js';
 
-export const fresh = (S) => ({ museumAt: S.museum.donated.length, spouseAt: S.spouse || null, quests: [], skills: [] });
+export const fresh = (S) => ({ museumAt: S.museum.donated.length, spouseAt: S.spouse || null, quests: [], skills: [], renos: [], sets: [], placed: [] });
 
 on('quest:done', (q) => { if (q?.npc) G.S.news.today.quests.push(q.npc); });
 on('skill:level', ({ skill }) => G.S.news.today.skills.push(skill));
+on('renovated', (k) => { if (RENOVATIONS[k]) G.S.news.today.renos.push(RENOVATIONS[k].name); });   // 137a
+on('upgraded', (key) => { const t = key === 'house' && UPGRADES.house.tiers[G.S.upgrades.house]; if (t) G.S.news.today.renos.push(t.label); });
+on('set:done', (set) => { if (SETS[set]) G.S.news.today.sets.push(set); });
+on('placed', ({ map, kind }) => { if (map === 'house' && FURNITURE[kind]) G.S.news.today.placed.push(kind); });
 
 // Whether today's festival entry took the top prize.
 export function wonFestival(f, e) {
@@ -30,6 +38,7 @@ export function recordDay(S, bin) {
     wed: S.spouse && S.spouse !== t.spouseAt ? S.spouse : null,
     helped: [...new Set(t.quests)],
     skills: [...new Set(t.skills)],
+    renos: [...(t.renos || [])], sets: [...new Set(t.sets || [])], placed: [...new Set(t.placed || [])],   // 137a
   };
 }
 

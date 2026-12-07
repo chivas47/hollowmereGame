@@ -79,5 +79,17 @@ export const NEWS = {
   },
   helpedFriend: ['{name} told me you helped out yesterday. That was kind of you.', 'You helped {name} yesterday. They have not stopped saying so.', '{name} says you were a great help. Thank you, from me too.'],
   shipped: ['Juno says your shipping bin was full to the lid last night. Good harvest?', 'Heard the shipping cart groaned at your bin last night. Busy farm.', 'Your bin was overflowing, they say. Somebody is working hard.'],
+  // 137a: your house. Bram did the work, so he always says so; Juno carried the catalogue's parcels. Others heard it from them.
+  // {reno}: the renovation or the farmhouse's new tier; {set}: the furniture set made whole.
+  renovated: {
+    bram: 'Your {reno} came out well yesterday, if I say so myself. And I do.',
+    others: ['Bram says he finished your {reno} yesterday. He is very proud of it.', 'I hear your {reno} is done. Bram will not stop talking about it.',
+      'Bram was hammering at your place all day yesterday, I hear. Your {reno}, was it?'],
+  },
+  set: {
+    juno: 'That was the last parcel of your {set} set yesterday. My back is glad.',
+    others: ['Juno says she carried a whole {set} set to your door. You must have room for it.', 'Word from Juno is your {set} set is complete. Very grand.',
+      'Juno told me about all those parcels. A whole {set} set, she reckons.'],
+  },
   skill: ['Getting good at {skill}, I hear. It shows.', 'People say you are coming on at {skill}. Good for you.', 'Your {skill} is improving. Even I have heard.'],
 };

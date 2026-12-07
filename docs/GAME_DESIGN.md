@@ -159,6 +159,18 @@ The catalogue lectern sells 30 pieces of furniture, 12 wallpapers and 12 floorin
 
 v331 (roadmap 114): rooms that feel lived in. 74 pieces in seven room sets (cottage parlour, kitchen, bedroom, study, seaside, woodland, workroom), the catalogue showing one set at a time with how many of it you have. 40 are new, on thirteen new shapes: bed, wardrobe, stove, plate hutch, crates, bench, shelf, candles, vase, rocking chair, piano, fishbowl and lantern (Stardew's prices by kind: beds 2,000 to 2,500, wardrobes and hutches 1,200 to 1,800, decorations 350 to 900, pianos 2,500 and 3,000). 16 are collector's pieces: four at a time in the catalogue's This week tab, changing every 7 days and dealt in four-week rounds, so each comes round once a round; once you own one you can buy it again any time. The full catalogue does not make them free. The catalogue counts your collection (every piece ever bought) and says when a set is complete. Old farms start their collection with the furniture they already have (save step 9).
 
+Neighbours notice your home (roadmap 137a, data/homeTalk.js, systems/homeTalk.js; no Stardew counterpart, and no numbers: nothing pays or costs). Only people who have been inside talk about the rooms.
+
+| Who | When | What they say |
+|---|---|---|
+| Spouse or roommate | the day's first talk, the day after you place furniture in the farmhouse | the newest piece, by name |
+| Spouse or roommate | otherwise about one day in three (seeded by the day, the same all day) | their own line for the house's tier |
+| The dinner's closest friend | your birthday dinner (v174) | a line for the house's tier, in the dinner message |
+| Bram | the day after a renovation or a farmhouse upgrade | the work he did, by name; others mention it as news (half of them on a day, as other news) |
+| Juno | the day after a furniture set is complete | the last parcel; others mention it as news |
+
+The house's tier: one point per piece of furniture standing in the farmhouse (not the shed or attic), 2 per renovation, 2 when the wallpaper or floor is not the starting one. Bare under 6, cosy from 6, fine from 20.
+
 Renovations at Bram's Carpentry: open-plan living room (10,000g, removes the bed corner's wall), a reading nook (5,000g, a bay in the north wall) the corner room (v170, 20,000g, Stardew's corner room: a 4 by 3 room through the living room's west wall) and the south room (v171, 30,000g, Stardew's southern room: a 5 by 3 room through the south wall, east of the front door). The attic (v172, 60,000g, no Stardew room: priced between its southern room and dining room) adds a ladder on the bed corner's north wall up to a 16 by 7 loft for furniture and chests. The dining room (v173, 150,000g, Stardew's dining room) needs the kitchen: a 6 by 6 room through the kitchen's east wall with a table for eight. The farmhouse map is 31 by 19 since v173 (24 by 19 in v171); the camera follows you into the south room.
 
 Birthday dinner (v174, Nuno's design; Stardew has no player birthday): set your birthday in the Menu (any day but a festival). With the dining room, on that evening 18:00 to 21:00 your three closest friends at 4+ hearts sit at the table; being in the farmhouse during it gives each +100 friendship and their first liked gift, once a year.
@@ -1943,7 +1955,9 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
-- v331: Neighbours do not comment on your house yet (Nuno: later). Furniture stands on the floor only: nothing hangs on walls. The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).
+- 137a: Only the spouse, the roommate and the dinner guests comment on the rooms; other neighbours never come in, so they only hear news of renovations and finished sets. Moving furniture around or taking it out gives no remark; selling a set's piece does not undo the news.
+
+- v331: Furniture stands on the floor only: nothing hangs on walls. The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).
 - v322: Over the field, the hotbar covers the field's bottom row and the clock its top right corner (they turn see-through while you are under them, but stay in the way of a click there). The polish sweep seeds a save before its dialog and panel stops, so those are photographed beside the field; its map stops (no farm) show the layout over it.
 - v321: A farm cannot move to Wide acres (Nuno: new farms only, for now). The balance bot plays it with the open field's plan (its field and machines in the homestead corner, buildings from the far corner): energy limits it before land does, so its gold is close to the open field's.
 - v319: A farm in its second week when a tip generation ships counts that generation as seen (it is past its first week). A save with a farmer profile left empty past day 1 (only test saves made by the balance bot) opens the new game screen on load.

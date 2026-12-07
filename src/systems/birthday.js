@@ -1,6 +1,7 @@
 // v174 (roadmap 75r): the birthday dinner (data/birthday.js). The guests' evening is set in systems/npcs.js
 // (blocksOf); here, once you are in the farmhouse during the dinner, each guest gives +1 heart and a small gift
-// (the first of their liked gifts that is an item), once a year (G.S.dinnerYear).
+// (the first of their liked gifts that is an item), once a year (G.S.dinnerYear). 137a: the closest friend among them
+// says something about the house.
 import { G } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
@@ -10,6 +11,7 @@ import { ITEMS } from '../data/items.js';
 import { DINNER, dinnerGuests, validBirthday } from '../data/birthday.js';
 import { addPoints } from './npcs.js';
 import { addItem } from './quality.js';
+import { dinnerHomeLine } from './homeTalk.js';   // 137a
 
 export function setBirthday(season, d) {
   if (!validBirthday(season, d)) return false;
@@ -29,7 +31,7 @@ export function holdDinner() {
     if (gift) addItem(gift, 1);
   }
   const names = defs.map((n) => n.name);
-  notify(`${DINNER.arrive} ${DINNER.thanks(names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0])}`);
+  notify(`${DINNER.arrive} ${defs[0].name} looks round: "${dinnerHomeLine(defs[0], G.S)}" ${DINNER.thanks(names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0])}`);
   changed();
   return true;
 }

@@ -107,6 +107,7 @@ src/
     holding.js        shared hand anchors and data-driven directional grip poses for carried objects
     crowd.js          v145: the festival crowd (v151: EARLY, SETUP, CLOSE): STATIONS (places in the square, the way they face, festival kinds, a mood), ROLES (jobs by festival kind), CROWD (minutes per place), CHAT
     homes.js          where each neighbour lives: door, cottage, door hours (v76); homeEntry() inside the front door (v97); shares: a home of more than one, its owner's door and inside, a spot each from the plan's spots (v166)
+    homeTalk.js       137a: HOME (tier thresholds, how often a spouse talks of the house), SPOUSE_HOME (each spouse's and the roommate's line per tier), NEW_PIECE, DINNER_HOME
     ranch.js          Tamsin's pens on the village map and where her cows and sheep stand (v166)
     tips.js           v311: TIPS (id, when(S, f), title, text, aim: a map and a tile character), TIP_SHOW
     guide.js          v308: GUIDE, the guided first day's steps (say, slot or use, map, aim, from, done(facts), end), its closing line; v310 FARM (the field's actions), FIELD_GOAL, GUIDE_VERSION
@@ -175,7 +176,7 @@ src/
     economy.js        buy(), overnight payout; v236: the bin's stacks (shipStacks), shipItems, shipAll (not pinned items; ship() for the simulator), takeBack of the last stack (G.S.binLast); materials are never shipped
     npcs.js           schedules across farm and village (v146: rain days; v149: follow() for `with` blocks; v151: homeNow(id), walking a friend home), talk (v146: RAIN_LINES from data/npcs.js), gifts, hearts, 3-heart rewards, heart scenes
     crowd.js          v145: crowdPlan(kind, ids, day, hours), a festival's blocks for everyone (seeded by the day), stationsFor(), rolesFor(); npcs.js uses it
-    news.js           v153: G.S.news (today: museumAt, spouseAt, quests, skills; yesterday: shipped, donated, won, wed, helped, skills), recordDay(), wonFestival(), yesterday(); listens to quest:done, skill:level, day:end
+    news.js           v153: G.S.news (today: museumAt, spouseAt, quests, skills, 137a renos, sets, placed; yesterday: shipped, donated, won, wed, helped, skills, 137a renos, sets, placed), recordDay(), wonFestival(), yesterday(); listens to quest:done, skill:level, day:end
     recap.js          142: the day's recap (dayRecap(), hasRecap()): G.S.binItems (noteShipped(), from economy.js's shipItems and takeBack), G.S.dayStart (the morning's gold, fish, creatures, skills); on day:closing it writes report.recap
     topics.js         v152: topicFor(def, ctx), the line about what is going on today, or null; npcs.js startTalk uses it
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
@@ -241,6 +242,7 @@ src/
     festivals.js      festival day logic, contests, market stall, decorations
     village.js        fountain flavour text
     homes.js          v76: entering neighbours' cottages (door hours, 2 hearts after dark)
+    homeTalk.js       137a: spouseHomeLine(def, S, day, news) and dinnerHomeLine(def, S), what people who have been in the farmhouse say; homeTier(S) (bare, cosy, fine) from piecesIn(S), renovations and decor. Pure; npcs.js startTalk and birthday.js holdDinner call it
     wayfind.js        v312: exitToward(from, to) (the exit starting the fewest-maps way), doorOf(map, tile) (a building's door)
     tips.js           v311: first-time tips: tipFacts() (what just came into the bag, the season's end), dueTips(), the queue and G.tip, dismissTip(); its arrow at layer 1001
     guide.js          v308: the guided first day: advance() (steps done move on, never back), facts(), aimAt() (nearest grass, soil, dry seed, village exit, bed), skipGuide() (saved skip also hides first-week goal pointers); v310 farmAction() (the field's next action) and guideLine(); G.guide each frame for the HUD; arrow at layer 1001
@@ -563,10 +565,12 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `mine:faint` | none | health.js | mine.js (carry out) |
 | `gather` | {skill, xp, item?, n?} | farming, giants, clearing, forage, fishing, mine, monsters, coop, barn, books | skills.js (XP, bonus item), books.js (mastery XP, book finds) |
 | `skill:level` | {skill, level} | skills.js | professions (offer a choice, combat health) |
-| `upgraded` | key | upgrades.js | house.js (rebuild the farmhouse rooms) |
+| `upgraded` | key | upgrades.js | house.js (rebuild the farmhouse rooms), news.js (137a: a farmhouse tier is news) |
 | `site:moved` | building key | sites.js | coop, barn (animals back in the yard), stable (horse home) |
 | `picked` | the placed object | placeables.js (pick up, or knocked out of place on load) | storage.js (a chest's contents to the lost and found, v71) |
-| `placed` | {map, x, y, kind} | placeables.js | sprinklers.js (water now), audio/sfx.js, undo.js (v99) |
+| `placed` | {map, x, y, kind} | placeables.js | sprinklers.js (water now), audio/sfx.js, undo.js (v99), news.js (137a: furniture in the farmhouse) |
+| `renovated` | renovation key | house.js buyRenovation (137a) | news.js (Bram's news) |
+| `set:done` | set key | house.js buyFurniture, a furniture set made whole (137a) | news.js (Juno's news) |
 | `unplaced` | {map, x, y, p} | placeables.js (the player picked it up, not undo or load) | undo.js (v99) |
 | `turned` | {map, x, y, from} | house.js (the player turned furniture) | undo.js (v99) |
 | `use`, `used` | {tx, ty, tile, mapId, item} | interact.js (before and after each press of Use) | hints.js (v101: presses with no message, sound or swing) |
