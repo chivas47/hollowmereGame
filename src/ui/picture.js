@@ -134,3 +134,11 @@ export function goodsGrid(goods, head, none = '') {
   if (!got.length) return none ? `<p style="margin-top:12px">${none}</p>` : '';
   return `<p style="margin-top:12px">${head}:</p>${pictureGrid(got.map(([k, n]) => pictureCell({ icon: itemIcon(k), label: nameOf(k), count: n, attrs: 'tabindex="-1"' })))}`;
 }
+
+// ---- Recipe cards (125c) ----
+// One ingredient: its picture and have/need, green when you have enough and red when you do not.
+export const need = (icon, label, n, have) =>
+  `<span class="need ${have >= n ? 'ok' : 'short'}" title="${esc(label)}" aria-label="${esc(label)}: ${have} of ${n}"><img class="inpic" src="${icon}" alt="">${have}/${n}</span>`;
+// A recipe as a card: the result's picture, its name and line, what it needs as ingredient chips, then the buttons.
+export const recipeCard = ({ icon, title, detail = '', needs = [], price = null, btns = '', cls = '' }) =>
+  shopRow({ icon, title, detail: `${detail}${needs.length ? `<span class="needs">${needs.join('')}</span>` : ''}`, price, btns, cls: `recipe ${cls}`.trim() });
