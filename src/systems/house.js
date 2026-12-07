@@ -63,7 +63,7 @@ export function buyFurniture(k) {
   if (!S.house.owned.includes(k)) {   // v331: a new piece for the collection
     S.house.owned.push(k);
     const set = FURNITURE[k].set;
-    if (SETS[set] && setOwned(set) === setPieces(set).length) notify(`You have the whole ${SETS[set].name} set.`);
+    if (SETS[set] && setOwned(set) === setPieces(set).length) { notify(`You have the whole ${SETS[set].name} set.`); emit('set:done', set); }
     emit('furniture:collected', k);
   }
   changed();
@@ -98,6 +98,7 @@ export function buyRenovation(k) {
   S.gold -= r.cost; S.house.renos.push(k);
   rebuildHouse(true);
   notify(`Bram did the ${r.name.toLowerCase()} while you were out.`);
+  emit('renovated', k);   // 137a: news for the neighbours (systems/news.js)
   changed();
   return true;
 }

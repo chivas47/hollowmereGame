@@ -15,6 +15,7 @@ import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATH
 import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
 import { topicFor, ownLine, againLine, tierFor } from './topics.js';
+import { spouseHomeLine } from './homeTalk.js';
 import { yesterday } from './news.js';
 import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './conversations.js';
 import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
@@ -370,7 +371,7 @@ export function startTalk(n) {
   const partner = st.married ? SPOUSE_LINES[d.id] : st.dating && DATE_LINES[d.id] ? DATE_LINES[d.id] : null;   // v51: partners talk like partners; v52: and spouses like spouses
   // v146 the weather, v152 what is going on (systems/topics.js), on the day's first talk; partners and spouses keep their own words
   const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map });
-  const own = partner ? partner[(G.S.day + d.seed + nth) % partner.length]
+  const own = partner ? (st.married && !nth && spouseHomeLine(d, G.S, G.S.day, yesterday())) || partner[(G.S.day + d.seed + nth) % partner.length]   // 137a: the house you share
     : nth >= 2 ? againLine(d, G.S.day, nth) || ownLine(d, tierFor(d, h), G.S.day, nth)
     : ownLine(d, tierFor(d, h), G.S.day, nth);   // v295: their own pool, dealt so nothing repeats for weeks
   const festLine = !nth && fest?.lines?.[d.id];

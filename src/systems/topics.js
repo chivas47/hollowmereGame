@@ -7,6 +7,7 @@ import { SKILLS } from '../data/skills.js';
 import { RAIN_LINES } from '../data/npcs.js';
 import { areFriends } from '../data/friends.js';
 import { ITEMS } from '../data/items.js';
+import { SETS } from '../data/furniture.js';
 import { VOICES, SEASON_CHANCE, PLACE_CHANCE } from '../data/voices.js';
 
 // The same 0 to 1 for a neighbour on a day (which line, whether they mention a friend).
@@ -51,10 +52,15 @@ function newsLine(def, n, npcs, some) {
   if (n.wed && n.wed !== def.id) return said(NEWS.wed, def);
   if (n.won) return said(NEWS.won, def).replace('{festival}', FESTIVALS.find((f) => f.key === n.won)?.name || 'festival');
   if (n.helped?.includes(def.id)) return said(NEWS.helpedMe, def);
+  const reno = n.renos?.at(-1)?.toLowerCase(), set = n.sets?.[0] && SETS[n.sets[0]]?.name;   // 137a: the house
+  if (reno && def.id === 'bram') return NEWS.renovated.bram.replace('{reno}', reno);   // he did the work
+  if (set && def.id === 'juno') return NEWS.set.juno.replace('{set}', set);   // she carried the parcels
   if (!some) return null;
   if (n.donated > 0) return n.donated === 1 ? said(NEWS.donated.one, def) : said(NEWS.donated.many, def).replace('{n}', n.donated);
   const friend = n.helped?.find((id) => areFriends(def.id, id));
   if (friend) return said(NEWS.helpedFriend, def).replace('{name}', npcs.find((x) => x.id === friend)?.name || 'Someone');
+  if (reno) return said(NEWS.renovated.others, def).replace('{reno}', reno);
+  if (set) return said(NEWS.set.others, def).replace('{set}', set);
   if (n.shipped >= NEWS.bigShip) return said(NEWS.shipped, def);
   if (n.skills?.length) return said(NEWS.skill, def).replace('{skill}', (SKILLS[n.skills[0]]?.name || n.skills[0]).toLowerCase());
   return null;

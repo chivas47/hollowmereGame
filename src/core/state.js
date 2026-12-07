@@ -77,7 +77,7 @@ export function newState() {
     music: { history: [], lastFor: {} },   // v318: recent tracks and each place's last one (systems/musicDirector.js)
     reckoning: { done: 0, points: 0, lamps: 0, pending: false, again: 0, lid: false },   // v128: Bram's reckoning (systems/reckoning.js)
     talks: { asked: {}, wore: { outfit: null, piece: null, since: 0, seen: [] } },   // 134h: your answers and the last outfit seen (systems/conversations.js)
-    news: { day: 0, yesterday: {}, today: { museumAt: 0, spouseAt: null, quests: [], skills: [] } },   // v153: what you did, for the neighbours to talk about (systems/news.js)
+    news: { day: 0, yesterday: {}, today: { museumAt: 0, spouseAt: null, quests: [], skills: [], renos: [], sets: [], placed: [] } },   // v153: what you did, for the neighbours to talk about (systems/news.js)
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
@@ -253,7 +253,7 @@ export function merge(saved) {
   s.tips = Array.isArray(saved.tips) ? saved.tips.filter((id) => typeof id === 'string') : [];   // v311; v319: tips added since are settled after migrate() below
   s.talks = cleanTalks(saved.talks, NPCS.map((d) => d.id));   // 134h
   const sn = saved.news || {}, st = sn.today || {};   // v153
-  s.news = { day: sn.day || 0, yesterday: { ...(sn.yesterday || {}) }, today: { museumAt: st.museumAt || 0, spouseAt: st.spouseAt || null, quests: [...(st.quests || [])], skills: [...(st.skills || [])] } };
+  s.news = { day: sn.day || 0, yesterday: { ...(sn.yesterday || {}) }, today: { museumAt: st.museumAt || 0, spouseAt: st.spouseAt || null, quests: [...(st.quests || [])], skills: [...(st.skills || [])], renos: [...(st.renos || [])], sets: [...(st.sets || [])], placed: [...(st.placed || [])] } };   // 137a: the house
   s.partner = { ...newState().partner, energy: s.maxEnergy, hp: s.maxHp, ...(saved.partner || {}) };   // v143: hp   // v130; v131: a farm with a bigger energy bar starts them at its top
   s.partner.look = { ...PARTNER.look, ...(saved.partner?.look || {}) };   // v142
   s.partner.skills = { ...newState().partner.skills, ...(saved.partner?.skills || {}) };   // v332; a save from before is decided by migration 10
