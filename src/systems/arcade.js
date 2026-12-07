@@ -1,6 +1,9 @@
 // The two arcade cabinets in the tavern (v70): the rules of each game, stepped by ui/arcade.js and drawn by
 // render/arcade.js. Pure state in, state out; scores are kept by systems/theatre.js.
 export const SCREEN = { w: 256, h: 160 };
+// 137h: a controller's buttons as the cabinet's keys (ui/gamepad.js hands them over while a game runs): the stick or
+// d-pad moves, A throws seeds and jumps, up jumps too.
+export const padKeys = (down) => ({ left: !!down.left, right: !!down.right, fire: !!down.use, jump: !!(down.use || down.up) });
 
 // ---- Crow Patrol: a scarecrow at the bottom throws seeds up at crows diving on three rows of crops ----
 export function newCrows(seed = Math.random) {

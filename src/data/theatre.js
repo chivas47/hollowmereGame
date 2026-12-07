@@ -69,6 +69,6 @@ export const TASTES = {
 // The two arcade cabinets in the tavern (Stardew's two in the Saloon pay nothing but bragging rights). Ours give a
 // prize ticket the first time each target score is beaten.
 export const ARCADE = {
-  crows:  { name: 'Crow Patrol', target: 2000, text: 'Guard the rows: move the scarecrow and throw seeds at the crows before they reach the crops. Arrow keys or A and D to move, Space to throw. Tap or hold on a touch screen.' },
-  runner: { name: 'Lantern Run', target: 1500, text: 'Ride the mine cart: jump the gaps and rocks and catch the lanterns. Space, W or the up arrow to jump. Tap on a touch screen.' },
+  crows:  { name: 'Crow Patrol', target: 2000, text: 'Guard the rows: move the scarecrow and throw seeds at the crows before they reach the crops. Arrow keys or A and D to move, Space to throw. On a controller, the stick to move and the A button to throw. Tap or hold on a touch screen.' },
+  runner: { name: 'Lantern Run', target: 1500, text: 'Ride the mine cart: jump the gaps and rocks and catch the lanterns. Space, W or the up arrow to jump. On a controller, the A button or up. Tap on a touch screen.' },
 };

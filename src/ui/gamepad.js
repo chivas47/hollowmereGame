@@ -13,6 +13,7 @@ import { selectSlot, usableSlots } from './hotbar.js';
 import { closeModal, dialogOf } from './modal.js';
 import { menuOpen, openMenu } from './menu.js';
 import { titleOpen } from './title.js';
+import { arcadePad } from './arcade.js';
 import { join, leave, partnerKeys, partnerUse, partnerSlot, asThem } from '../systems/partner.js';
 import { $ } from './dom.js';
 
@@ -109,6 +110,8 @@ function frame(now) {
   const box = panel(), down = read(pad);
   partner(pads[1], panel('p2'));
   if (Object.keys(down).length) { padUsed = true; markPad(true); }
+  const pressed = Object.fromEntries(Object.keys(down).filter((k) => !was[k]).map((k) => [k, true]));
+  if (arcadePad(down, pressed)) { was = down; return; }   // 137h: a cabinet game takes the pad while it runs (ui/arcade.js)
 
   for (const d of DIRS) {
     if (box) {   // menus: a step on press, then repeats while held
