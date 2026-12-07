@@ -59,6 +59,16 @@ export const VISIONS = {
   footsteps: { chance: 0.3, steps: [2, 4], gap: 0.32, after: 0.25 },
 };
 
+// Roadmap 138d: farm life restores it (systems/restore.js). The sketch's numbers. Every gain goes through mind(), so
+// while sleepless none of these lift sanity past 50 (SANITY.sleeplessCap). Only one dish counts (Nuno, December 2026:
+// a very specific one): the Lamplighter's broth.
+export const RESTORE = {
+  broth: { dish: 'lampbroth', mind: 15 },   // each bowl eaten
+  friend: { hearts: 4, mind: 5 },           // the day's first hello to a neighbour at 4 hearts or more, once a day each
+  pet: 5,                                   // patting the pet, once a day
+  festival: { maps: ['village', 'maze'] },  // at a festival while it is open: all of it, once a day
+};
+
 // Roadmap 138c: shadows (systems/shadows.js, render/shadows.js). The sketch's numbers (docs/sketches/138-sanity.md);
 // no Stardew counterpart. They come only where it is dark (not at home, in the greenhouse or under the street lamps),
 // only while Shaken or worse, and fade when you recover or reach light. Seconds are real seconds; speeds px a second.

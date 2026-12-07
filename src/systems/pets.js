@@ -79,6 +79,7 @@ export function patPet() {
   const p = G.S.pet;
   if (!p || p.patDay === G.S.day) return false;
   p.patDay = G.S.day; p.friend = Math.min(PET.max, p.friend + PET.pat);
+  emit('pet:patted', p);   // 138d (systems/restore.js)
   emit('sfx', 'pet');
   notify(`You pat ${p.name}. ${p.kind === 'cat' ? 'Purring.' : p.kind === 'dog' ? 'Tail going like mad.' : 'A slow, content blink.'}`);
   changed();

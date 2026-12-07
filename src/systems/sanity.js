@@ -39,7 +39,7 @@ export function mind(n, why = '') {
 // The first time you are up past 2 am: the Lamplighter explains, and the meter appears.
 function nightfall() {
   if (seen('nightfall') || queued('nightfall')) return;
-  playCutscene('nightfall', { then: () => { M().shown = true; changed(); } });
+  playCutscene('nightfall', { then: () => { M().shown = true; emit('sanity:shown'); changed(); } });   // 138d: systems/restore.js teaches the broth
 }
 
 export function collapse() {

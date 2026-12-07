@@ -2,6 +2,7 @@
 // Our own names and our ingredients. from: 'start' (known from day 1), 'tv' (the cooking show, in this order),
 // 'npc:<id>:<hearts>' (a neighbour sends it), { tavern: price } (sold at the tavern; at the seed stall before v47),
 // or 'clinic' (bought ready-made at the clinic, never cooked); v251: 'skill:<skill>:<level>' (learnt the morning after reaching it).
+// 138d: 'lamp' (the Lamplighter teaches it after the night scene, systems/restore.js).
 // buff: { skill levels farming/fishing/mining/foraging, speed, defense, luck, attack, maxEnergy }, mins: how long.
 // drink: a drink buff, kept apart from the food buff (Stardew keeps one of each).
 export const DISHES = {
@@ -30,6 +31,10 @@ export const DISHES = {
   netstew:    { name: 'Net mender stew',    needs: { minnow: 2, hashbrown: 1 }, sell: 220, energy: 150, from: 'npc:odile:3', buff: { fishing: 3 }, mins: 470 },   // dish o' the sea
   // v251 (85b). Stardew's bug steak: 10 bug meat, learnt at combat 1, sells 50g, 50 energy. Ours from chitin.
   crawlersteak: { name: 'Crawler steak', needs: { chitin: 10 }, sell: 50, energy: 50, from: 'skill:combat:1' },
+  // Roadmap 138d: the one dish that steadies the mind (data/sanity.js RESTORE.broth). Taught by the Lamplighter at the
+  // end of his night scene. Numbers by role from Stardew's mushroom and milk soup (sell 120, energy 113); a wood ear
+  // (the grove, every season) so it can be made all year.
+  lampbroth:  { name: "Lamplighter's broth", needs: { woodear: 1, cowmilk: 1 }, sell: 120, energy: 113, from: 'lamp' },
   wrapfish:   { name: 'Wrapped fish',       needs: { rudd: 1, bread: 1, mayo: 1 }, sell: 500, energy: 165, from: 'npc:odile:7', buff: { fishing: 2 }, mins: 470 },   // fish taco
   trailbun:   { name: 'Trail bun',          needs: { bread: 1, carrot: 1, squash: 1 }, sell: 180, energy: 125, from: 'npc:tavi:3', buff: { foraging: 3 }, mins: 470 },   // survival burger
   feast:      { name: "Wanderer's feast",   needs: { frostkale: 1, lingon: 1, broccoli: 1 }, sell: 220, energy: 160, from: 'npc:tavi:7', buff: { maxEnergy: 40, speed: 1 }, mins: 180 },   // super meal

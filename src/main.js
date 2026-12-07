@@ -188,6 +188,7 @@ import './ui/cutscene.js';   // v240: cutscenes' bars, lines, titles and fades
 import './ui/motion.js';   // v125: motion settings
 import './ui/difficulty.js';   // the difficulty setting (Farms page)
 import './ui/shadows.js';   // roadmap 138c: shadows and the Shadows setting (Farms page)
+import './systems/restore.js';   // roadmap 138d: farm life restores sanity
 import './ui/gamepad.js';   // v126: controller support
 import './ui/slots.js';   // v127: save slots
 import './ui/reckoning.js';   // v128: Bram's reckoning

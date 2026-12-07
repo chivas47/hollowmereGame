@@ -363,6 +363,7 @@ export function startTalk(n) {
     emote(n.id, !st.talked && !st.pts ? 'surprise' : helloFor(mood));   // v124: the day's first hello; surprise on first meeting
     st.talked = G.S.day; gain(n.id, TALK_POINTS * (fest || buff('talk') ? 2 : 1));   // festival talks count double (v110: and with the hearth's blessing)
     extra = applyReward(n); changed();
+    emit('npc:greeted', { id: n.id, hearts: hearts(st) });   // 138d: the day's first hello (systems/restore.js)
   }
   const h = hearts(st), scene = pendingScene(n);
   if (scene) { emit(HEART_STAGED.includes(n.id) && HOMES[n.id]?.door ? 'heart:stage' : 'ui:scene', { npc: n, ...scene, extra }); return; }   // v245: staged at their door
