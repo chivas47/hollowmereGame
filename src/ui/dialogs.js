@@ -13,7 +13,7 @@ import { LOOKS, finishName } from '../data/profile.js';
 import { PARTNER } from '../data/partner.js';
 import { letterPadHtml, wireLetterPad } from './letterpad.js';
 import { HAIR_STYLES, BEARDS, lookOf } from '../data/people.js';
-import { buy, canBuy, inSeason, buySupply, canBuySupply } from '../systems/economy.js';
+import { buy, canBuy, inSeason, buySupply, canBuySupply, buyGrocery, canBuyGrocery } from '../systems/economy.js';
 import { SUPPLIES, PLACEABLES } from '../data/crafting.js';
 import { BAIT_PRICE } from '../data/angling.js';
 import { buyBait } from '../systems/fishing.js';
@@ -45,7 +45,7 @@ import { iconURL } from '../render/itemIcons.js';
 import { shopRow, coinsFit, itemIcon, seedIcon, kitIcon, glyph } from './picture.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
-import { SHOPS } from '../data/town.js';
+import { SHOPS, GROCERIES } from '../data/town.js';
 import { askingTonight, answerChild } from '../systems/family.js';
 import { NPCS } from '../data/npcs.js';
 import { BOUQUET } from '../data/romance.js';
@@ -101,6 +101,7 @@ function refreshShop() {
   const g = $('#shopGold'); if (g) g.textContent = `${fmtGold(G.S.gold)}`;
   $$('[data-buy]').forEach((b) => { b.disabled = !canBuy(b.dataset.buy, +b.dataset.n); });
   $$('[data-supply]').forEach((b) => { b.disabled = !canBuySupply(b.dataset.supply, +b.dataset.n); });
+  $$('[data-grocery]').forEach((b) => { b.disabled = !canBuyGrocery(b.dataset.grocery, +b.dataset.n); });   // 138f
   coinsFit($('#mbody'));
 }
 
@@ -120,6 +121,9 @@ on('ui:shop', () => {
   const supplies = Object.entries(SUPPLIES).filter(([k]) => !TREES[k]).map(([k, cost]) => shopRow({ icon: kitIcon(k), title: PLACEABLES[k].name, price: cost,
     detail: `${supplyText(PLACEABLES[k])} Goes to slot 7; ${PLACEABLES[k].kind === 'grass' ? 'face open grass to plant it' : 'face tilled soil to spread it'}.`,
     btns: `<button data-supply="${k}" data-n="1">Buy 1</button><button data-supply="${k}" data-n="10">Buy 10</button>` })).join('');
+  const kitchen = Object.entries(GROCERIES).map(([k, cost]) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, price: cost,   // 138f
+    detail: `Each. You have ${G.S.bag[k] || 0}. For cooking: the Lamplighter's broth, and more.`,
+    btns: `<button data-grocery="${k}" data-n="1">Buy 1</button><button data-grocery="${k}" data-n="5">Buy 5</button>` })).join('');
   const baitRow = shopRow({ icon: itemIcon('bait'), title: 'Bait', price: BAIT_PRICE, detail: `Each. You have ${G.S.bag.bait || 0}. For the rod (ashwood or better) and crab pots.`,
     btns: `<button data-bait-buy="10" ${G.S.gold < BAIT_PRICE * 10 ? 'disabled' : ''}>Buy 10</button>` });   // v42
   const saplings = Object.entries(TREES).map(([k, t]) => shopRow({ icon: kitIcon(k), title: t.name, price: t.cost,
@@ -130,7 +134,7 @@ on('ui:shop', () => {
     btns: `<button data-hat="${k}" ${pet.hats.includes(k) || G.S.gold < h.cost ? 'disabled' : ''}>Buy</button>` })).join('') : '';
   const bouquet = shopRow({ icon: itemIcon('bouquet'), title: 'Bouquet', price: BOUQUET.cost, detail: `Give it to someone you love at ${BOUQUET.hearts} hearts or more to ask them out. You have ${G.S.bag.bouquet || 0}.`,
     btns: `<button data-bouquet ${G.S.gold < BOUQUET.cost ? 'disabled' : ''}>Buy</button>` });
-  openModal(`<h2>${SHOPS.store.name}</h2><p>You have <b id="shopGold">${fmtGold(G.S.gold)}</b>.</p>${note}${rows}<h3>Farm supplies</h3>${supplies}<h3>Fishing</h3>${baitRow}<h3>Fruit saplings</h3>${saplings}${hats ? `<h3>Pet hats</h3>${hats}` : ''}${bouquetOnSale() ? `<h3>Flowers</h3>${bouquet}` : ''}`, [['Leave', closeModal, true]]);
+  openModal(`<h2>${SHOPS.store.name}</h2><p>You have <b id="shopGold">${fmtGold(G.S.gold)}</b>.</p>${note}${rows}<h3>Farm supplies</h3>${supplies}<h3>Kitchen</h3>${kitchen}<h3>Fishing</h3>${baitRow}<h3>Fruit saplings</h3>${saplings}${hats ? `<h3>Pet hats</h3>${hats}` : ''}${bouquetOnSale() ? `<h3>Flowers</h3>${bouquet}` : ''}`, [['Leave', closeModal, true]]);
   refreshShop();
 });
 
@@ -143,6 +147,8 @@ $('#mbody').addEventListener('click', (e) => {
   if (sp && !sp.disabled && buySupply(sp.dataset.supply, +sp.dataset.n)) refreshShop();
   const bq = e.target.closest('[data-bouquet]');   // v51
   if (bq && !bq.disabled && buyBouquet()) { emit('ui:shop'); return; }
+  const gr = e.target.closest('[data-grocery]');   // 138f
+  if (gr && !gr.disabled && buyGrocery(gr.dataset.grocery, +gr.dataset.n)) { emit('ui:shop'); return; }
   const bb = e.target.closest('[data-bait-buy]');   // v42
   if (bb && !bb.disabled && buyBait(+bb.dataset.baitBuy)) emit('ui:shop');
 });

@@ -5,6 +5,7 @@ import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { SUPPLIES, PLACEABLES } from '../data/crafting.js';
+import { GROCERIES } from '../data/town.js';
 import { counts, addItem, unitValue, valueOf } from './quality.js';
 import { noteShipped } from './recap.js';
 import { priceMult } from './professions.js';
@@ -18,6 +19,17 @@ export function buy(crop, n, from = 'store') {
   if (!canBuy(crop, n, from)) return false;
   G.S.gold -= CROPS[crop].seed * n;
   G.S.seeds[crop] += n;
+  emit('sfx', 'coin');
+  changed();
+  return true;
+}
+
+// 138f: kitchen staples from Fenn's go into the bag (data/town.js GROCERIES).
+export const canBuyGrocery = (k, n) => !!GROCERIES[k] && G.S.gold >= GROCERIES[k] * n;
+export function buyGrocery(k, n) {
+  if (!canBuyGrocery(k, n)) return false;
+  G.S.gold -= GROCERIES[k] * n;
+  addItem(k, n);
   emit('sfx', 'coin');
   changed();
   return true;

@@ -1315,7 +1315,7 @@ Cooking needs the kitchen (the first farmhouse upgrade): face the stove. A kitch
 |---|---|
 | Known from the start | Pan egg (egg; 35g, 50 energy) |
 | Combat level 1 (v251) | Crawler steak (10 chitin; 50g, 50 energy; Stardew's bug steak) |
-| The Lamplighter's night scene (138d) | Lamplighter's broth (wood ear and milk; 120g, 113 energy; Stardew's mushroom and milk soup): the one dish that restores sanity, 15 a bowl |
+| The Lamplighter's night scene (138d) | Lamplighter's broth (wood ear and milk; 120g, 113 energy; Stardew's mushroom and milk soup): the one dish that restores sanity, 15 a bowl. 138f: Fenn's sells milk at 250g (Stardew's general store prices cooking staples at twice their sell price), so it can be made before you own a cow |
 | TV cooking show (every 7th day; a rerun 3 days later) | Farm omelette, Spring greens bowl, Crisp turnip cakes (farming +1), Griddle cakes (foraging +2), Hearth bread, Oven fish, Garden medley, Flatbread supper, Pumpkin pottage (defense +2, luck +2), Honeyed carrots, Sugar biscuit, Brook soup (fishing +1), Ember eel (luck +1, speed +1), Thyme tea (drink: speed +1), Cheesy broccoli, Harvest stuffing (defense +2), Fortune plate (luck +3) |
 | Neighbours (3 and 7 hearts) | Ines: Honey cake, Root cellar bake (foraging +2, defense +2). Bram: Field lunch (farming +3), Quarry snack (mining +3). Odile: Net mender stew (fishing +3), Wrapped fish (fishing +2). Tavi: Trail bun (foraging +3), Wanderer's feast (max energy +40, speed +1) |
 | The tavern (the seed stall before v47) | Corn flatcake 100g, Raw slices 150g, Skillet caps 250g (attack +2), Triple thyme brew 5,000g (drink: speed +1, longer) |

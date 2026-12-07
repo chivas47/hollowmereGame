@@ -2,6 +2,11 @@
 // Hours and closing days follow Stardew's shops: Pierre's 9:00 to 17:00, shut Wednesdays; the blacksmith 9:00 to
 // 16:00; the carpenter 9:00 to 17:00, shut Tuesdays. Every shop shuts on a festival day.
 // ui: the dialog each door opens. keeper: the villager who runs it (v49: a neighbour in data/npcs.js).
+// 138f: kitchen staples at Fenn's (systems/economy.js buyGrocery). Stardew's general store sells cooking ingredients at
+// twice what they sell for (sugar and flour 100g, sell 50g; oil 200g, sell 100g), so milk (sells 125g) is 250g. So the
+// Lamplighter's broth can be made before you own a cow (Nuno, December 2026).
+export const GROCERIES = { cowmilk: 250 };
+
 export const SHOPS = {
   store: {
     name: "Fenn's Provisions", keeper: 'Wren Fenn', open: 9 * 60, close: 17 * 60, closed: ['Wed'], ui: 'ui:shop',
