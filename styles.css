@@ -417,8 +417,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .cal span{display:block;color:var(--cream)}
 .cal.past{opacity:.55}
 .cal.now{border-color:var(--harvest)}
-.worldmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
-.wm{padding:4px;border:2px solid var(--seam);border-radius:4px;font-size:16px;overflow-wrap:break-word;hyphens:auto;background:var(--bark);color:var(--straw)}   /* v184: a long name hyphenates, not breaks anywhere */
+/* 140b (polish 59): the map is a two-column list of the places found on every screen; on a grid, names broke mid-word */
+.worldmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
+.wm{padding:4px;border:2px solid var(--seam);border-radius:4px;font-size:16px;overflow-wrap:break-word;background:var(--bark);color:var(--straw)}
 .wm span{display:block;color:var(--leaf)}
 .wm.here{border-color:var(--harvest);background:var(--harvest);color:var(--soil)}
 .wm.here span{color:var(--soil)}
@@ -432,17 +433,13 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .hud-hidden .meters,.hud-hidden .clock,.hud-hidden .bottom,.hud-hidden .goal,.hud-hidden .prompt,.hud-hidden .menubar .pill:not(#menuBtn){display:none!important}
 /* v114: the journal's map: found places are buttons; quest markers and pins */
 button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4px 6px}   /* v184: not .card button's 12 px sides */
-/* v184 (polish 76e): in a narrow dialog (a phone, a split-screen half) the journal's map becomes a two-column list
-   of the places found, and its tabs one row that scrolls sideways. */
+/* v184 (polish 76e): in a narrow dialog (a phone, a split-screen half) the journal's and the Bag's tabs are one row
+   that scrolls sideways. */
 .card{container-type:inline-size}
 @container (max-width:520px){
-  .worldmap{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .worldmap .wm{grid-column:auto!important;grid-row:auto!important}
-  .worldmap .wm.unknown{display:none}
-  .jtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .jtabs button{flex:none}
+  .jtabs,.bagtabs,.bagcats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .jtabs button,.bagtabs button,.bagcats button{flex:none}   /* 140b (polish 62): the Bag's tabs and filters too */
 }
-.wm.unknown{text-align:center;color:var(--seam);background:transparent;border-style:dashed}
 .wm.pick{outline:3px solid var(--leaf);outline-offset:1px}
 .wm em{display:block;font-style:normal}
 .wm em.mk{color:var(--harvest)}
