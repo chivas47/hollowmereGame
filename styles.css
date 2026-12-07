@@ -369,6 +369,15 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .baghead b{font-size:20px}
 .qual{font-size:16px}
 .bagcmp{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:8px}
+/* 142: the day's recap */
+.recap{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:8px}
+.recap td,.recap th{padding:3px 6px;text-align:left;vertical-align:middle}
+.recap td:last-child,.recap th+td{text-align:right;white-space:nowrap}
+.recap td:first-child{width:28px}
+.recap img{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle}
+.recap .rkind th,.recap .rkind td{border-top:1px solid var(--seam);padding-top:8px}
+.recap .rtotal th,.recap .rtotal td{border-top:2px solid var(--seam);font-weight:600}
+.recapday{margin:4px 0 0;padding-left:20px}
 .bagcmp th,.bagcmp td{border-top:1px solid var(--seam);padding:4px 6px;text-align:left;vertical-align:middle}
 .bagcmp img{width:24px;height:24px;vertical-align:middle}
 .dragghost{position:fixed;left:0;top:0;width:40px;height:40px;pointer-events:none;z-index:20;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}

@@ -18,6 +18,10 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## The day's recap (roadmap 142)
+
+Stardew's end-of-day shipping summary by role, in our own words and layout. At 6 am, whether you slept, collapsed or stayed up, a **Yesterday** page comes before the morning summary: what went into the shipping bin, grouped by the Bag's kinds (crops and fruit, forage, fish, animal goods, artisan goods, food, minerals, materials, other), each stack with its icon, count, quality and gold, each kind's subtotal and the total paid overnight; then **Your day**: skill levels gained, fish caught, creatures defeated, neighbours talked with, and gold in the morning against the end of the day (before the shipping). A day with nothing shipped or done skips the page. A stack taken back out of the bin leaves the list. Saved as `binItems` (cleared each night) and `dayStart` (the morning's counts); a farm saved before 142 lists the gold already in its bin as one line. No prices or energy change.
+
 ## Sanity and the night (roadmap 138a)
 
 Hollowmere's own rule (no Stardew counterpart; Nuno's numbers, docs/sketches/138-sanity.md). **A normal day never touches it**: nothing drains before 2 am unless you are badly hurt, and the meter is hidden until the first night you stay up past 2 am, when the Lamplighter explains it (cutscene *The long night*).

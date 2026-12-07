@@ -176,6 +176,7 @@ src/
     npcs.js           schedules across farm and village (v146: rain days; v149: follow() for `with` blocks; v151: homeNow(id), walking a friend home), talk (v146: RAIN_LINES from data/npcs.js), gifts, hearts, 3-heart rewards, heart scenes
     crowd.js          v145: crowdPlan(kind, ids, day, hours), a festival's blocks for everyone (seeded by the day), stationsFor(), rolesFor(); npcs.js uses it
     news.js           v153: G.S.news (today: museumAt, spouseAt, quests, skills; yesterday: shipped, donated, won, wed, helped, skills), recordDay(), wonFestival(), yesterday(); listens to quest:done, skill:level, day:end
+    recap.js          142: the day's recap (dayRecap(), hasRecap()): G.S.binItems (noteShipped(), from economy.js's shipItems and takeBack), G.S.dayStart (the morning's gold, fish, creatures, skills); on day:closing it writes report.recap
     topics.js         v152: topicFor(def, ctx), the line about what is going on today, or null; npcs.js startTalk uses it
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
     chatter.js        v145: pairs() of idle neighbours side by side; turns them to each other with chat emotes, and festival moods
@@ -330,6 +331,7 @@ src/
     cutscene.js       v240: a cutscene's bars, fade, title card, spoken line and skip hint over the field; a tap goes on, a finger held skips
     storage.js        chest, sign, farm computer and lost and found dialogs (ui:chest, ui:sign, ui:computer, ui:lostfound); journal tabs calendar and animals via addJournalTab() in ui/museum.js (v71; quests and map moved to ui/journal.js in v114); the chest as two icon grids, click or drag to move (v113)
     shipbin.js        the shipping bin's picker (ui:bin): a count per stack, Ship selected, Ship all, Take back (v236)
+    recap.js          142: the "Yesterday" page before the morning summary: recapHTML(recap, day), what was shipped by kind with icons, then your day
     picture.js        v405 (roadmap 125a): the picture kit: pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel; icons itemIcon, seedIcon, kitIcon, fishIcon (dark: a silhouette), toolIcon, skillIcon, clothesIcon (your farmer wearing it), glyph. Menus build their rows and grids with it
     equipment.js      v399 (roadmap 128c): the equipment screen in the bag's Gear tab: equipmentHTML() then mountEquipment(root) (v400: a mounted view updating in place: select() changes two buttons and the card, refresh() only the slots, bag cells (keyed by uid) and numbers that differ; hover or focus shows a piece, pressing it wears it, a worn slot leads to Take off, focus keeps its place); render/gearArt.js draws and caches its pictures
     inventory.js      the Bag (I, ui:inventory): tabs Items, Gear, Skills, Wardrobe, Tools and seeds, Fish log; the Items grid or list, search, kinds, sort, pins, detail, compare (v113)
@@ -531,10 +533,11 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `map:changed` | map id (v138: `mover()` in world.js says whether you or the second farmer moved; v140: fishing, the horse, combat, effects and queued Use act only for the mover) | player.js, days.js, mine.js, partner.js (their exits) | fishing, monsters, partner, stable, animation, interact |
 | `world:changed` | v298: optional map id or list of ids | coop.js, mine.js | renderer (drop the background cache of those maps, or of every map when none is named) |
 | `tiles:changed` | v381: `{ map, tiles: [[x, y], ...] }`, sent by `retile(map, tiles)` (core/events.js) | mine.js, floorKit.js, treasure.js, rifts.js, crystals.js, ice.js, nuts.js, quarry.js, duskmarch.js, floortypes/ | renderer (paints those tiles and the tiles round them again on the cached background of any map, pixel for pixel as a whole redraw; a tree grown or felled draws the map again whole, its crowns sway on their own canvases); sway, falling, lively (forget what they worked out for that map) |
+| `day:closing` | report | days.js (142, before day:end) | systems/recap.js (report.recap: the day as played) |
 | `day:end` | report | days.js | weather (lightning, next forecast), farming (growth), economy (payout), coop (eggs) |
 | `season:changed` | {from, to, report} | days.js | farming (wither), trees (drop fruit), renderer |
 | `day:start` | report | days.js | forage, npcs, coop (build), health, fishing, monsters, trees (age, fruit), giants (merge), clearing (creep, alder growth), weather (rain waters soil) |
-| `day:report` | report | days.js | ui/dialogs.js morning summary |
+| `day:report` | report | days.js | ui/dialogs.js morning summary (142: after the Yesterday page, ui/recap.js, when report.recap has anything) |
 | `mine:floor` | {floor, rng, zone, eff, busy} (v259: busy) | mine.js | monsters (spawn), treasure (chest) |
 | `geode:cracked` | {kind} | treasure.js | museum.js (artifact chance, v68) |
 | `quest:done` | quest | quests.js | market.js (a prize ticket, v69), journal.js (the log, v114) |

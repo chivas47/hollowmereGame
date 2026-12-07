@@ -19,6 +19,7 @@ export function sleep(passedOut, { awake = false } = {}) {
   const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';
   const keep = { map: S.map, x: S.x, y: S.y, dir: S.dir, energy: S.energy, hp: S.hp };
 
+  emit('day:closing', report);   // 142: the day as played, before the night changes anything (systems/recap.js)
   emit('day:end', report);
   S.day++; S.time = START;
   S.energy = awake ? keep.energy : passedOut ? Math.round(S.maxEnergy * SANITY.collapse.energy) : S.maxEnergy;

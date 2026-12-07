@@ -6,6 +6,7 @@ import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { SUPPLIES, PLACEABLES } from '../data/crafting.js';
 import { counts, addItem, unitValue, valueOf } from './quality.js';
+import { noteShipped } from './recap.js';
 import { priceMult } from './professions.js';
 import { fmtGold } from '../core/format.js';
 
@@ -71,6 +72,7 @@ export function shipItems(picks, { quiet = false } = {}) {
     take(p.k, p.t, n);
     count += n; value += v;
     G.S.binLast = { k: p.k, t: p.t, n, value: v };
+    noteShipped(p.k, p.t, n, v);   // 142: the day's recap lists what went in
   }
   if (!count) return { count, value };
   G.S.bin += value;
@@ -90,6 +92,7 @@ export function takeBack() {
   if (!L || !ITEMS[L.k]) return false;
   addItem(L.k, L.n, L.t);
   G.S.bin = Math.max(0, G.S.bin - L.value);
+  noteShipped(L.k, L.t, -L.n, -L.value);
   G.S.binLast = null;
   changed();
   return true;

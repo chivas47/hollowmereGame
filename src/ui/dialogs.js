@@ -3,6 +3,7 @@ import { G } from '../core/game.js';
 import { START } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { today, fmtTime } from '../core/time.js';
+import { recapHTML } from './recap.js';
 import { hoursOf } from '../data/festivals.js';
 import { newState, save } from '../core/state.js';
 import { CROPS } from '../data/crops.js';
@@ -191,7 +192,13 @@ on('ui:scene', ({ npc, at, scene, extra }) => {
   }, i === 0]));
 });
 
+// 142: the day's recap first, when there is one (ui/recap.js), then the morning news
 on('day:report', (r) => {
+  const page = recapHTML(r.recap, G.S.day - 1);
+  if (page) openModal(page, [['Next', () => morning(r), true]], { wide: true }); else morning(r);
+});
+
+function morning(r) {
   const d = today();
   const who = G.S.profile ? `, ${esc(G.S.profile.name)}` : '';
   let html = `<h2>${r.passedOut ? 'Your mind gave out' : r.awake ? 'Dawn, and no sleep' : `Good morning${who}`}</h2><p>${d.season} ${d.d}, Year ${d.year}.</p>`;
@@ -236,7 +243,7 @@ on('day:report', (r) => {
   html += `<p>${r.passedOut ? 'You woke up at home, shaken, with half your energy. ' : r.awake ? 'The night went by without sleep. Only sleep will bring your energy back, and tonight the dark will come for you faster. ' : ''}`;
   html += `${r.payout ? `The shipping bin paid out ${fmtGold(r.payout)}.` : 'Nothing was shipped yesterday.'} ${plural(r.grown, 'crop')} grew overnight.</p>`;
   openModal(html, [['Start the day', () => { closeModal(); emit('report:closed'); }, true]]);   // v128: ui/reckoning.js waits for it
-});
+}
 
 on('ui:message', ({ title, text }) => openModal(`<h2>${title}</h2><p>${text}</p>`, [['OK', closeModal, true]]));
 
