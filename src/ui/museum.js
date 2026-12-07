@@ -1,6 +1,6 @@
 // v68: the museum's donation dialog (ui:museum) and the journal (J, ui:journal): collections, secret notes,
 // achievements and completion (systems/museum.js).
-import { tabLabel } from './picture.js';
+import { tabLabel, pictureRow, pictureCell, pictureGrid, itemIcon, itemSilhouette, fishIcon, glyph, bar, chip } from './picture.js';
 import { G } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -37,18 +37,24 @@ function journal(tab = TABS[0][0]) {
   if (EXTRA[tab]) body = EXTRA[tab]();
   else if (tab === 'museum') {
     // v185 (polish 76f): what you have, then one line for what is left, not a line per missing entry
-    const part = (keys, what) => { const have = keys.filter((k) => M.donated.includes(k)), left = keys.length - have.length;
-      return `<ul>${have.map((k) => `<li>${ITEMS[k].name}</li>`).join('')}</ul>${left ? `<p class="role">${left} ${what} still to find.</p>` : `<p class="role">All ${keys.length} donated.</p>`}`; };
+    // 125d: every piece as a picture, the ones still to find as dark silhouettes (Nuno)
+    const part = (keys, what) => { const left = keys.filter((k) => !M.donated.includes(k)).length;
+      return pictureGrid(keys.map((k) => (M.donated.includes(k) ? pictureCell({ icon: itemIcon(k), label: ITEMS[k].name, attrs: 'tabindex="-1"' })
+        : pictureCell({ icon: itemSilhouette(k), label: 'Not found yet', cls: 'none', attrs: 'tabindex="-1"' }))))
+        + (left ? `<p class="role">${left} ${what} still to find.</p>` : `<p class="role">All ${keys.length} donated.</p>`); };
     body = `<p>Donated ${M.donated.length} of ${MUSEUM_ITEMS.length}.</p><h3>Artifacts</h3>${part(Object.keys(ARTIFACTS), 'artifacts')}<h3>Minerals</h3>${part(MUSEUM_MINERALS, 'minerals')}`;
   } else if (tab === 'fish') {
     const kinds = Object.keys(FISH), left = kinds.length - st.fish;
-    body = `<p>Caught ${st.fish} of ${kinds.length} kinds.</p><ul>${kinds.filter((k) => S.fishLog[k] > 0).map((k) => `<li>${ITEMS[k].name} (${S.fishLog[k]})</li>`).join('')}</ul>${left ? `<p class="role">${left} kinds still to catch.</p>` : ''}`;
+    body = `<p>Caught ${st.fish} of ${kinds.length} kinds.</p>${pictureGrid(kinds.map((k) => (S.fishLog[k] > 0   // 125d: a grid; not caught: a silhouette
+      ? pictureCell({ icon: fishIcon(k), label: ITEMS[k].name, count: S.fishLog[k], attrs: 'tabindex="-1"' })
+      : pictureCell({ icon: fishIcon(k, false), label: 'Not caught yet', cls: 'none', attrs: 'tabindex="-1"' }))))}${left ? `<p class="role">${left} kinds still to catch.</p>` : ''}`;
   } else if (tab === 'notes') {
     const found = NOTES.filter((n) => M.notes.includes(n.id));
     body = `<p>Found ${found.length} of ${NOTES.length}. Notes turn up at artifact spots and while foraging.</p>${found.map((n) => `<p><b>Note #${n.id}.</b> ${n.text}${n.dig && M.dug.includes(n.id) ? ' <span class="role">(dug up)</span>' : ''}</p>`).join('')}`;
   } else if (tab === 'ach') {
-    body = ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a);
-      return row(`${got ? 'Done: ' : ''}${a.name}`, `${a.desc}${got ? '' : ` ${Math.min(st[a.stat], g).toLocaleString()} of ${g.toLocaleString()}.`}`); }).join('');
+    body = ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a), n = Math.min(st[a.stat], g);   // 125d: a medal, or locked with its progress
+      return pictureRow({ icon: glyph('achievements'), title: a.name, sub: a.desc, cls: got ? '' : 'locked',
+        right: got ? chip('Done', 'good') : bar(n, g, `${n.toLocaleString('en-US')} of ${g.toLocaleString('en-US')}`) }); }).join('');
   } else {
     const c = completion();
     body = `<p>Your farm is <b>${c.total}% complete</b>.</p>${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}`;

@@ -12,16 +12,19 @@ import { slain, itemName } from '../systems/guild.js';
 import { ready } from '../render/sheets.js';
 import { drawMonster, drawSlime } from '../render/sprites.js';
 import { addJournalTab } from './museum.js';
+import { pictureCell, pictureGrid, darken } from './picture.js';
 
 const pics = {};   // kind -> data URL, kept once drawn from the loaded sheet (a code-art fallback is redrawn next time)
-function picture(kind) {
-  if (pics[kind]) return pics[kind];
+function picture(kind, dark = false) {   // 125d: dark, a kind not met yet as its silhouette
+  const key = dark ? `${kind}|dark` : kind;
+  if (pics[key]) return pics[key];
   if (typeof document === 'undefined') return '';
   const c = document.createElement('canvas'); c.width = 24; c.height = 24;
   const x = c.getContext('2d'), col = MONSTERS[kind].color || SLIME.colors[0];
   if (kind === 'slime') drawSlime(x, 12, 22, col, false, 0); else drawMonster(x, 12, 24, kind, col, false, 0);
+  if (dark) darken(c);
   const url = c.toDataURL();
-  if (ready('monsters')) pics[kind] = url;
+  if (ready('monsters')) pics[key] = url;
   return url;
 }
 
@@ -39,5 +42,6 @@ function card(kind) {
 
 addJournalTab('creatures', 'Creatures', () => {
   const met = BESTIARY_ORDER.filter((k) => G.S.bestiary.seen.includes(k)).length, left = BESTIARY_ORDER.length - met;
-  return `<p>Met ${met} of ${BESTIARY_ORDER.length} kinds of creature.${left ? ` <span class="role">${left} still to meet.</span>` : ''}</p>${met ? '' : '<p class="role">Each kind you meet in the mines and the wilds gets a card here.</p>'}${BESTIARY_ORDER.filter((k) => G.S.bestiary.seen.includes(k)).map(card).join('')}`;
+  return `<p>Met ${met} of ${BESTIARY_ORDER.length} kinds of creature.${left ? ` <span class="role">${left} still to meet.</span>` : ''}</p>${pictureGrid(BESTIARY_ORDER.map((k) => (G.S.bestiary.seen.includes(k)   // 125d: every kind at a glance; not met: its silhouette
+    ? pictureCell({ icon: picture(k), label: MONSTERS[k].name, attrs: 'tabindex="-1"' }) : pictureCell({ icon: picture(k, true), label: 'Not met yet', cls: 'none', attrs: 'tabindex="-1"' }))))}${met ? '' : '<p class="role">Each kind you meet in the mines and the wilds gets a card here.</p>'}${BESTIARY_ORDER.filter((k) => G.S.bestiary.seen.includes(k)).map(card).join('')}`;
 });

@@ -542,8 +542,8 @@ Nuno (December 2026): menus easy to identify by looking, not reading; every item
 | 125a | The picture kit, tab glyphs, the Bag's other tabs | polish | in progress (chivas47/hollowmereGame#434) | Built: ui/picture.js (rows, cells, chips, bars, icons of items, seeds, kit, tools, skills, clothes on your farmer, fish and their silhouettes), render/glyphs.js (18 tab pictures), render/itemIcons.js dark; the Bag's Tools and seeds, Skills, Wardrobe, Fish log and the Gear tab's books, rod and kit; the Journal's tabs. The Gear tab itself is the equipment screen (128c). |
 | 125b | Shops and trades by picture | polish | done (chivas47/hollowmereGame#480) | Nuno (December 2026): go with Claude's pick. ui/picture.js shopRow everywhere a thing is sold; farm animals, ranch tools and pet hats use glyphs until 125e draws animals. |
 | 125c | Crafting and cooking as recipe cards | polish | queued | |
-| 125d | The Journal's collections as grids; faces for People and Friends | polish | queued | |
-| 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | in progress (chivas47/hollowmereGame#481) | Nuno (December 2026): go with Claude's pick, ahead of 125c, so the ranch shows its animals. |
+| 125d | The Journal's collections as grids; faces for People and Friends | polish | in progress (chivas47/hollowmereGame#482) | Nuno (December 2026): go with Claude's pick, ahead of 125c. |
+| 125e | Barns, the quest board, mail, mill, ponds, Calendar | polish | done (chivas47/hollowmereGame#481) | Nuno (December 2026): go with Claude's pick, ahead of 125c, so the ranch shows its animals. |
 
 ## Status effects (December 2026)
 

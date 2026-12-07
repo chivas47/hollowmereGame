@@ -1,5 +1,6 @@
 // v114: the journal's Quests, Story, Map and People tabs (systems/journal.js). They go first; the journal opens on Quests.
 import { G } from '../core/game.js';
+import { pictureRow, faceIcon } from './picture.js';
 import { dateParts } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
@@ -104,10 +105,10 @@ addJournalTab('people', 'People', () => {
   const S = G.S, at = Object.fromEntries(NPCRT.map((n) => [n.id, n]));
   return `<p class="role">Press ${keyName('friends')} for gifts and tastes.</p>${NPCS.map((d) => {
     const st = S.npcs[d.id], met = st.talked || st.pts > 0, n = at[d.id];
-    if (!met) return row(esc(d.name), 'Not met yet.');
+    if (!met) return pictureRow({ icon: faceIcon(d.id, false), title: esc(d.name), sub: 'Not met yet.', cls: 'locked' });   // 125d: their shape until met
     const status = d.id === S.spouse ? (S.roommate ? 'Roommate' : 'Married') : S.wedding?.id === d.id ? 'Engaged' : st.dating ? 'Dating' : isCandidate(d.id) ? 'Single' : 'Friend';
     const where = n?.visible ? ` Now: ${esc(MAPS[worldKey(n.map)]?.name || '')}.` : '';
-    return row(`${esc(d.name)} <span class="hearts" aria-label="${hearts(st)} hearts">${heartStr(st)}</span>`, `${status}. ${esc(d.role)}.${where}`);
+    return pictureRow({ icon: faceIcon(d.id), title: `${esc(d.name)} <span class="hearts" aria-label="${hearts(st)} hearts">${heartStr(st)}</span>`, sub: `${status}. ${esc(d.role)}.${where}` });   // 125d: their face
   }).join('')}`;
 }, true);
 
