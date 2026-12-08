@@ -129,8 +129,13 @@ Valley (PROJECT_INSTRUCTIONS rule 1).
 - **Add an ambience layer:** a file and an entry in `BED_FILES` or `CALL_FILES` (`src/data/audio.js`), a generator of
   the same id in `src/audio/ambience.js` (the fallback), and a rule in `src/data/ambience.js`.
 - **Add an effect:** a file and an entry in `SFX_FILES`, a generator in `src/audio/sfx.js`, and the game emitting it.
-- **Check everything:** `node tools/audio_list.mjs` lists every slot, missing files, and files no entry lists yet;
+- **Check everything:** `node tools/audio_list.mjs` lists every file with its status (*placeholder*: still the
+  generated one; *replaced*: finished work; *missing*), a count of each, and files no entry lists yet;
   `node tools/audio_list.mjs --readme` rewrites the tables below.
+- **Brief and track a sound designer:** `node tools/audio_list.mjs --csv sounds.csv` writes a spreadsheet, one row
+  per file to make: its status, folder and name, format, loop or one-shot, pool size, where it plays and its brief.
+  Filter it by status or folder to cut a job into batches, and run it again as files arrive to see what is left. A
+  delivered file only needs saving over the placeholder of the same name: it then counts as *replaced*.
 - **Why is this playing?** In the debug menu, "music" names the track, its layer and the reason, and logs every pick
   in the console (or set localStorage `hollowmere-music-debug` to `1`).
 
@@ -141,9 +146,11 @@ instead (and warns in the console), so a broken file never makes the game silent
 
 They are placeholders recorded from the game's own sound generators by `tools/render_audio.mjs` (mono 22,050 Hz;
 16-bit WAV, music through ffmpeg to Ogg Vorbis). Run it again after changing a generator: `node tools/render_audio.mjs
-hoe rain` re-records only those ids, and only the first file of a pool, so your own variants are never touched. With
-no ids it re-records everything, overwriting the first file of every slot, including ones you replaced. The other
-files of a pool are recorded only while they are missing (a fresh take each), never overwritten.
+hoe rain` re-records only those ids, and only the first file of a pool, so your own variants are never touched; a
+named id is re-recorded even if you replaced its file. With no ids it re-records every first file still a
+placeholder and keeps the ones you replaced. The other files of a pool are recorded only while they are missing (a
+fresh take each), never overwritten. Every file it writes is fingerprinted in `placeholders.json`, which is how
+`audio_list.mjs` tells a placeholder from finished work (a file not matching its fingerprint is finished).
 
 ### Credits
 

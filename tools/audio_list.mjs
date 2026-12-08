@@ -2,6 +2,10 @@
 //   node tools/audio_list.mjs           the slots and their files: ok, missing, or on disk but not listed (a new
 //                                       variant to add to its pool); exits 1 if a listed file is missing
 //   node tools/audio_list.mjs --readme  rewrites the tables in assets/audio/README.md from the data
+//   node tools/audio_list.mjs --csv [sounds.csv]   a spreadsheet of every file to make: one row each, with its brief,
+//                                       form, where it plays and its status, for briefing and tracking a sound designer
+// Status: placeholder (still the file tools/render_audio.mjs generated, fingerprinted in assets/audio/placeholders.json),
+// replaced (finished work: anything else), or missing.
 // Music comes from src/data/musicTracks.js, everything else from src/data/audio.js (with what each is for); the key
 // and tempo shown for a track are those of the generated placeholder, a starting point, not a rule.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -13,6 +17,8 @@ const { AUDIO_DIR, SFX_FILES, BED_FILES, CALL_FILES, STEP_FILES, filesOf } = awa
 const { TRACKS, REGIONS } = await import(join(ROOT, 'src/data/musicTracks.js'));
 const { MAPS } = await import(join(ROOT, 'src/data/maps.js'));
 const DIR = join(ROOT, AUDIO_DIR);
+const { statusOf, readManifest } = await import(join(ROOT, 'tools/audio_status.mjs'));
+const manifest = readManifest();
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MODES = { '0,2,4,7,9': 'major pentatonic', '0,3,5,7,10': 'minor pentatonic', '0,2,3,7,9': 'dorian', '0,1,5,7,8': 'phrygian', '0,2,4,6,7,9': 'lydian', '0,2,4,5,7,9': 'major hexatonic', '0,3,5,6,7,10': 'blues' };
@@ -30,7 +36,7 @@ const GROUPS = [
 
 function walk(d) { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); }
 const listed = new Set([...TRACKS.map((t) => t.file), ...GROUPS.flatMap((g) => Object.values(g.entries).flatMap(filesOf))]);
-const onDisk = walk(DIR).map((p) => relative(DIR, p).split('\\').join('/')).filter((f) => !f.endsWith('.md'));
+const onDisk = walk(DIR).map((p) => relative(DIR, p).split('\\').join('/')).filter((f) => !/\.(md|json)$/.test(f));
 const missing = [...listed].filter((f) => !existsSync(join(DIR, f)));
 const extra = onDisk.filter((f) => !listed.has(f));
 
@@ -90,8 +96,23 @@ if (process.argv.includes('--readme')) {
   if (a < 0 || b < 0) throw new Error('README.md has no slot markers');
   writeFileSync(path, `${src.slice(0, a + START.length)}\n\n${tables()}\n\n${src.slice(b)}`);
   console.log('assets/audio/README.md tables rewritten');
+} else if (process.argv.includes('--csv')) {
+  const at = process.argv.indexOf('--csv'), out = process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : 'sounds.csv';
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Status', 'Kind', 'Folder', 'File', 'Id', 'Name', 'Format', 'Form', 'Variants in its pool', 'Plays', 'Brief']];
+  const fmt = (f) => (f.endsWith('.ogg') ? 'Ogg Vorbis, stereo' : 'WAV 16-bit, mono');
+  for (const t of TRACKS) rows.push([statusOf(t.file, manifest), 'Music', t.file.split('/').slice(0, -1).join('/'), t.file, t.id, t.name, fmt(t.file),
+    t.loop === false ? 'plays once (stinger)' : 'loop', 1, when(t), t.brief]);
+  for (const g of GROUPS) for (const [id, e] of Object.entries(g.entries)) {
+    const files = filesOf(e);
+    for (const f of files) rows.push([statusOf(f, manifest), g.title, f.split('/').slice(0, -1).join('/'), f, id, e.about || id, fmt(f),
+      e.loop ? 'seamless loop' : 'one-shot', files.length, '', e.brief]);
+  }
+  writeFileSync(out, rows.map((r) => r.map(cell).join(',')).join('\n') + '\n');
+  console.log(`${out}: ${rows.length - 1} files`);
 } else {
-  const mark = (f) => (existsSync(join(DIR, f)) ? 'ok     ' : 'MISSING');
+  const counts = { placeholder: 0, replaced: 0, missing: 0 };
+  const mark = (f) => { const st = statusOf(f, manifest); counts[st]++; return st.padEnd(11); };
   console.log('Music');
   for (const t of TRACKS) console.log(`  ${mark(t.file)} ${t.file.padEnd(46)} ${t.name} (${where(t)}${t.gen ? `; ${feel(t)}` : ''})`);
   for (const g of GROUPS) {
@@ -99,6 +120,6 @@ if (process.argv.includes('--readme')) {
     for (const [id, e] of Object.entries(g.entries)) for (const f of filesOf(e)) console.log(`  ${mark(f)} ${f.padEnd(46)} ${id}: ${e.about || ''}`);
   }
   if (extra.length) { console.log('\nOn disk but not listed (add each to its entry\'s files, or a new track):'); for (const f of extra) console.log(`  ${f}`); }
-  console.log(`\n${listed.size} files listed, ${missing.length} missing, ${extra.length} not listed.`);
+  console.log(`\n${listed.size} files listed: ${counts.replaced} finished, ${counts.placeholder} still placeholders, ${counts.missing} missing; ${extra.length} on disk but not listed.`);
   if (missing.length) process.exitCode = 1;
 }
