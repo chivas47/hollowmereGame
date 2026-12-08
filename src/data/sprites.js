@@ -5,7 +5,7 @@ export { PERSON } from './personSheet.js';
 
 // v297: every PNG in assets/sprites/, preloaded at boot (render/sheets.js preloadSheets) so no sheet arrives mid-play and
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', 'person', 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'dusk', 'scenery'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', 'person', 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -108,6 +108,18 @@ export const PROPS_SHEET = {
 // scenery.png (tools/sprites/scenery.py): the scenery props of render/scenery.js, 16x16 over the grass with no ground,
 // a column per prop in this order and a row per season (rows: data/seasons.js names; winter is the snowy one).
 export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', 'ƫ', 'ǥ', 'ȟ', 'ȸ', 'ƥ', 'ǒ', 'ǚ'], rows: ['Spring', 'Summer', 'Autumn', 'Winter'] };
+// pieces.png (tools/sprites/pieces.py, from tools/sprites/dump_pieces.mjs): the rest of the props of render/tiles.js
+// PROP_ART, 16x16 over the tile, one row. A prop that never changes has one frame under its own tile character. The
+// surfaces that join and vary per tile are drawn from frames named here and picked in render/tiles.js PIECE_PICK: a
+// few variants of each, picked by place, with their edges laid over them where they meet other ground.
+const four = (k, end = '') => [0, 1, 2, 3].map((v) => `${k}${v}${end}`);
+export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
+  'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
+  'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
+  ...four('water'), ...four('water', 'e'), ...four('flood'), ...four('flood', 'e'), 'bridgeH', 'bridgeV', 'bubbles',
+  ...four('ice'), 'iceUp', 'iceDown', 'iceLeft', 'iceRight', ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
+  ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
+] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
 // winter. names: the columns in order. Weeds, headstones and dead trees have variants, picked per tile; crypt roofs
 // and fronts a piece by their place along the crypt (data/duskmarch.js cryptPart).
