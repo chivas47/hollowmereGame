@@ -18,6 +18,28 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## The valley remembers (roadmap 143)
+
+What you have done stays in the save (`G.S.valley.got`, milestone to day) and the neighbours talk of it: the morning after as news, first in line before yesterday's other news; from a week on as a memory, about one day in six on a day with nothing more pressing (data/valley.js VALLEY). No Stardew counterpart by number (it keeps event flags and letters); the money milestones are our achievements' thresholds (Stardew's money achievements). Titles in the Journal give nothing (137j).
+
+| Milestone | Reached when | Title |
+|---|---|---|
+| A guardian beaten (nine) | it has fallen once (G.S.slain) | Bane of the ... |
+| Landholder | 250,000g earned | Landholder |
+| Gold in the soil | 1,000,000g earned | Gold in the soil |
+| Friend of the museum | half the museum donated | Friend of the museum |
+| Keeper of the valley's past | all of it donated | Keeper of the valley's past |
+| Champion | 3 festival top prizes (counted from this version on) | Festival champion |
+| Married | a spouse (no news: the wedding already is; your spouse never gossips about it) | Married in the valley |
+| A family | a child | A family on the farm |
+| The old wing restored | every room, not by the company | Restorer of the old wing |
+| The old wing sold | the company did it (neighbours are sorry) | Sold the old wing |
+| A master | any skill at level 10 | Master of a craft |
+
+From year two (day 113) an old wing with no bundle done is noticed by Aurel, Bram, Hester, Wilmot and Pell, one day in four each.
+
+Aurel's statues: every guardian you beat is carved once, left in your kit the next morning (a decoration, never sold or crafted): a stone plinth and the guardian's figure with one touch of its colour (render/sprites.js STATUE_FIG).
+
 ## The day's recap (roadmap 142)
 
 Stardew's end-of-day shipping summary by role, in our own words and layout. At 6 am, whether you slept, collapsed or stayed up, a **Yesterday** page comes before the morning summary: what went into the shipping bin, grouped by the Bag's kinds (crops and fruit, forage, fish, animal goods, artisan goods, food, minerals, materials, other), each stack with its icon, count, quality and gold, each kind's subtotal and the total paid overnight; then **Your day**: skill levels gained, fish caught, creatures defeated, neighbours talked with, and gold in the morning against the end of the day (before the shipping). A day with nothing shipped or done skips the page. A stack taken back out of the bin leaves the list. Saved as `binItems` (cleared each night) and `dayStart` (the morning's counts); a farm saved before 142 lists the gold already in its bin as one line. No prices or energy change.
@@ -2002,6 +2024,8 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Ranching | animal products one quality higher |
 
 ## Known issues and open questions
+
+- 143: Festival top prizes are counted from this version on, so an older farm's past wins do not count toward Champion. Milestones an older farm had already reached are remembered from its first morning but never were news. The statues are drawn in code only (no sheet frame yet in placed.png).
 
 - 137a: Only the spouse, the roommate and the dinner guests comment on the rooms; other neighbours never come in, so they only hear news of renovations and finished sets. Moving furniture around or taking it out gives no remark; selling a set's piece does not undo the news.
 

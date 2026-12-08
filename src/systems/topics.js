@@ -9,15 +9,17 @@ import { areFriends } from '../data/friends.js';
 import { ITEMS } from '../data/items.js';
 import { SETS } from '../data/furniture.js';
 import { VOICES, SEASON_CHANCE, PLACE_CHANCE } from '../data/voices.js';
+import { MILESTONES, VALLEY, NEGLECT } from '../data/valley.js';   // 143
+import { MONSTERS } from '../data/monsters.js';
 
 // The same 0 to 1 for a neighbour on a day (which line, whether they mention a friend).
 export const pick = (day, seed, salt) => { let h = Math.imul(day * 31 + seed * 977 + salt, 2654435761) >>> 0; h ^= h >>> 15; return (Math.imul(h, 2246822507) >>> 0) / 4294967296; };
 
 // def: the speaker (data/npcs.js). ctx: { day, date: { season, d }, weather, tomorrow (a festival or null),
-// npcs (all of data/npcs.js), news (v153: systems/news.js yesterday(), or null), map (v323: where you meet them) }.
-// Returns a line, or null.
+// npcs (all of data/npcs.js), news (v153: systems/news.js yesterday(), or null), map (v323: where you meet them),
+// valley (143: systems/valley.js valleyTalk(), or null) }. Returns a line, or null.
 // v295: their own words where they have them (data/voices.js), the shared ones otherwise.
-export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null }) {
+export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null }) {
   const born = (n) => n.birthday?.season === date.season && n.birthday.d === date.d, v = VOICES[def.id] || {};
   if (born(def)) return v.birthday || BIRTHDAY.mine[Math.floor(pick(day, def.seed, 1) * BIRTHDAY.mine.length)];
   const bday = npcs.find((n) => n.id !== def.id && born(n));
@@ -25,6 +27,8 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
     const loved = areFriends(def.id, bday.id) && bday.loves?.[0] && ITEMS[bday.loves[0]];
     return (loved ? said(BIRTHDAY.friend, def) : v.bday || said(BIRTHDAY.other, def)).replace('{loved}', loved ? loved.name.toLowerCase() : '').replace(/\{name\}/g, bday.name);
   }
+  const met = news?.milestones?.length && milestoneLine(def, news.milestones, 'news', valley?.fill);   // 143: first, it is the bigger news
+  if (met) return met;
   const heard = news && newsLine(def, news, npcs, pick(day, def.seed, 4) < NEWS.chance);
   if (heard) return heard;
   if (tomorrow) return v.eve ? `${v.eve.replace('{festival}', tomorrow.name)} ${tomorrow.intro}` : EVE.replace('{name}', tomorrow.name).replace('{intro}', tomorrow.intro);
@@ -32,6 +36,11 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   if (date.d === 1) return season || SEASON_START[date.season];
   if (weather === 'rain' || weather === 'storm') { const r = oneOf(v.rain, day, def.seed, 9) || RAIN_LINES[def.id]; if (r) return r; }   // v323: their own rain lines
   if (weather === 'snow') return v.snow || SNOW[Math.floor(pick(day, def.seed, 2) * SNOW.length)];
+  if (valley?.neglected && NEGLECT[def.id] && pick(day, def.seed, 12) < VALLEY.neglectChance) return NEGLECT[def.id];   // 143: the old wing
+  if (valley?.memories?.length && pick(day, def.seed, 11) < VALLEY.memoryChance) {   // 143: something you did, remembered
+    const ids = valley.memories, start = Math.floor(pick(day, def.seed, 13) * ids.length);
+    for (let i = 0; i < ids.length; i++) { const l = milestoneLine(def, [ids[(start + i) % ids.length]], 'memory', valley.fill); if (l) return l; }
+  }
   const here = v.places?.[map];   // v323: one of their own places
   if (here?.length && pick(day, def.seed, 7) < PLACE_CHANCE) return oneOf(here, day, def.seed, 10);
   const about = ABOUT[def.id];
@@ -42,6 +51,22 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
 
 // v323: a single line as it is, or one of a list, the same all day.
 const oneOf = (lines, day, seed, salt) => (Array.isArray(lines) ? lines[Math.floor(pick(day, seed, salt) * lines.length)] : lines) || null;
+
+// 143: a neighbour's word on one of these milestones (data/valley.js): their own if they have one, else the shared
+// wording that is theirs. kind: 'news' or 'memory'. fill: { spouse, child, skill }. Null when none of them has words
+// for this speaker (no news lines, or the milestone is about them).
+export function milestoneLine(def, ids, kind, fill = {}) {
+  for (const id of ids) {
+    const m = MILESTONES.find((x) => x.id === id);
+    if (!m || (m.skip === 'spouse' && fill.spouseId === def.id)) continue;
+    const line = m.by?.[def.id]?.[kind] || (m[kind] && said(m[kind], def));
+    if (!line) continue;
+    const boss = m.boss ? MONSTERS[m.boss].name.replace(/^The /, 'the ') : '';   // capitalised again at a line's start
+    return line.replace(/\{boss\}/g, boss).replace(/^the /, 'The ').replace(/\{spouse\}/g, fill.spouse || 'your other half')
+      .replace(/\{child\}/g, fill.child || 'the little one').replace(/\{skill\}/g, fill.skill || 'your trade');
+  }
+  return null;
+}
 
 // v295: one of a shared line's wordings: always the same for a neighbour, different for the next one along.
 const said = (lines, def) => (Array.isArray(lines) ? lines[def.seed % lines.length] : lines);
