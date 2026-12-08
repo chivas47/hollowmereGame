@@ -35,6 +35,8 @@ export const CUTSCENE = {
   choiceGuard: 0.5, // v245: seconds a choice is up before Use picks (so tapping through lines never answers it)
 };
 
+import { SCENES as HISTORY_SCENES } from './history.js';   // 144: Aldous's era scenes
+
 export const CUTSCENES = {
   // v241 (roadmap 84b): the opening, after the new game screen (ui/arrival.js). You walk the village's east road to
   // the farm (v309: the words say only what the screen shows), and Bram meets you on the farm by the shipping bin he built. It ends with you
@@ -605,4 +607,5 @@ export const CUTSCENES = {
       { do: 'title', text: 'The summit', sub: 'The top of the Smoke Peak', secs: 2.6 },
     ],
   },
+  ...HISTORY_SCENES,   // 144
 };

@@ -18,6 +18,17 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## The history behind the artifacts (roadmap 144)
+
+Each museum artifact has a line of its story (data/history.js LORE), shown in the Journal's Museum tab once donated. The fifteen fall into four eras; the donation that completes one plays Aldous's scene at the museum and adds the era's page to the Journal. An era already complete on an older farm plays on the next museum visit, one a visit. No gold, items or energy, so no Stardew counterpart by number.
+
+| Era | Artifacts | What it tells |
+|---|---|---|
+| Before people | coil fossil, fern fossil, horned skull, elder egg | sea, swamp, marsh; water cut the Hollow, a cave older than people (Hale was right) |
+| The first people | flint point, clay sherd, bone whistle, straw doll | settlers on the mere's edge; the harvest dolls the village still makes |
+| The drowned harbour | sea glass, marsh coin, barnacled anchor, bronze bell | the mere was a harbour until a flood silted the river shut |
+| The sun shrine | tarnished spoon, rune tablet, sun mask | the first people dug the upper Hollow into a sun shrine (Aldous was right); Hale and Aldous make peace |
+
 ## The valley remembers (roadmap 143)
 
 What you have done stays in the save (`G.S.valley.got`, milestone to day) and the neighbours talk of it: the morning after as news, first in line before yesterday's other news; from a week on as a memory, about one day in six on a day with nothing more pressing (data/valley.js VALLEY). No Stardew counterpart by number (it keeps event flags and letters); the money milestones are our achievements' thresholds (Stardew's money achievements). Titles in the Journal give nothing (137j).
@@ -2024,6 +2035,8 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Ranching | animal products one quality higher |
 
 ## Known issues and open questions
+
+- 144: After the sun shrine scene Hale and Aldous still tease each other in their friend lines (data/topics.js ABOUT), as friends who argue do; nothing in their talk changes with the reveal yet.
 
 - 143: Festival top prizes are counted from this version on, so an older farm's past wins do not count toward Champion. Milestones an older farm had already reached are remembered from its first morning but never were news. The statues are drawn in code only (no sheet frame yet in placed.png).
 

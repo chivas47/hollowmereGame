@@ -116,6 +116,7 @@ export function donate(k) {
     notify(`${M().donated.length} donations! The curator hands you a reward: ${w.label.toLowerCase()}.`);
   }
   checkAchievements();
+  emit('donated', k);   // 144: systems/history.js plays an era's scene when this completes it
   emit('sfx', 'pickup');
   changed();
   return true;

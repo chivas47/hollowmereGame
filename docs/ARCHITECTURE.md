@@ -103,6 +103,7 @@ src/
     schedules.js      neighbour daily routines by weekday (go: walk a loop of spots, at: walk there and stay), spouse and festival days; v146: rainDay() (RAIN shelters), spouseRainDay(), RAIN_WEATHERS; v148: dailyLife() (LUNCH, errandOf(), SHOPPERS) inside scheduleFor(); v149: along() blocks (with: follow a friend), evening VISITS; v150: vary(id, day, blocks) (FAVOURITE detours, seeded by the date), applied before dailyLife()
     topics.js         v152: ABOUT (a line about a friend), SEASON_START, SNOW, BIRTHDAY, EVE (the festival tomorrow); v153: NEWS (lines about what you did)
     valley.js         143: VALLEY, MILESTONES (title, test, news, memory, by), BOSSES, STATUES (Aurel's guardian statues, decor), NEGLECT
+    history.js        144: LORE (a line per artifact), ERAS (items, scene, page), SCENES (Aldous's era scenes, spread into cutscenes.js CUTSCENES)
     friends.js        v149: FRIENDS (pairs and why), friendsOf(), areFriends(), VISITS (evening calls), visitSpot(host)
     doings.js         v147: DOINGS (what each neighbour does where: map, stay, does, carry), doingFor(id, block)
     holding.js        shared hand anchors and data-driven directional grip poses for carried objects
@@ -183,6 +184,7 @@ src/
     recap.js          142: the day's recap (dayRecap(), hasRecap()): G.S.binItems (noteShipped(), from economy.js's shipItems and takeBack), G.S.dayStart (the morning's gold, fish, creatures, skills); on day:closing it writes report.recap
     topics.js         v152: topicFor(def, ctx), the line about what is going on today, or null; npcs.js startTalk uses it
     valley.js         143: G.S.valley (got, carved, wins, seeded), checkValley() each morning (writes milestones, adds them to yesterday's news, carves statues), valleyTalk() for topics.js; listens to day:start, game:loaded
+    history.js        144: eraDone(), eraDue(); plays an era's scene on donated (the one that completes it) and on venue:entered museum (an era not yet seen)
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
     chatter.js        v145: pairs() of idle neighbours side by side; turns them to each other with chat emotes, and festival moods
     bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf (ctx: the weather felt, tired), leanOf, breathOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it
@@ -584,6 +586,7 @@ The light of the hour (data/atmosphere.js LIGHT) is drawn by renderer.js after l
 | `site:moved` | building key | sites.js | coop, barn (animals back in the yard), stable (horse home) |
 | `picked` | the placed object | placeables.js (pick up, or knocked out of place on load) | storage.js (a chest's contents to the lost and found, v71) |
 | `placed` | {map, x, y, kind} | placeables.js | sprinklers.js (water now), audio/sfx.js, undo.js (v99), news.js (137a: furniture in the farmhouse) |
+| `donated` | item key | museum.js donate (144) | history.js (an era complete plays Aldous's scene) |
 | `renovated` | renovation key | house.js buyRenovation (137a) | news.js (Bram's news) |
 | `set:done` | set key | house.js buyFurniture, a furniture set made whole (137a) | news.js (Juno's news) |
 | `unplaced` | {map, x, y, p} | placeables.js (the player picked it up, not undo or load) | undo.js (v99) |
