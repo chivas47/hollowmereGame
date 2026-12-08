@@ -984,10 +984,11 @@ function bridge(across) {
 function ice(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 211 + y * 389 + 9), j = joins(p, x, y, ICE_SHEET);
   r(g, X, Y, T, T, '#a8c8d8');
-  if (!j.up) r(g, X, Y, T, 1, '#c8e0ea'); if (!j.down) r(g, X, Y + 15, T, 1, '#8aaabb');   // lit and shaded only at the sheet's edges
-  if (!j.left) r(g, X, Y, 1, T, '#c0d8e4'); if (!j.right) r(g, X + 15, Y, 1, T, '#94b4c4');
   for (let i = 0; i < 2; i++) { const sx = X + 1 + Math.floor(R() * 10), sy = Y + 2 + Math.floor(R() * 11); r(g, sx, sy, 4, 1, '#d8ecf2'); r(g, sx + 4, sy + 1, 2, 1, '#d8ecf2'); }
   if (R() < 0.4) r(g, X + 2 + Math.floor(R() * 11), Y + 2 + Math.floor(R() * 11), 1, 1, '#ffffff');
+  // lit and shaded only at the sheet's edges; drawn last, as pieces.png lays its edge frames over the ice
+  if (!j.up) r(g, X, Y, T, 1, '#c8e0ea'); if (!j.down) r(g, X, Y + 15, T, 1, '#8aaabb');
+  if (!j.left) r(g, X, Y, 1, T, '#c0d8e4'); if (!j.right) r(g, X + 15, Y, 1, T, '#94b4c4');
 }
 function cleatPeg(g, x, y, p, taken = false) {
   const X = x * T, Y = y * T;

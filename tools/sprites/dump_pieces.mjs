@@ -39,7 +39,20 @@ const out = await page.evaluate(async () => {
     g.restore();
     return Array.from(g.getImageData(0, 0, 16, 16).data);
   };
-  const over = (top, under) => top.map((v, i) => { const k = i - (i % 4); const same = top[k] === under[k] && top[k + 1] === under[k + 1] && top[k + 2] === under[k + 2] && top[k + 3] === under[k + 3]; return same ? 0 : v; });
+  // An overlay: what a prop adds over another drawing. The runtime lays it over any of the variants, so it is worked
+  // out at four places: a pixel belongs to it if it differs from what is under it at any of them, and it must then be
+  // the same at all four, or the overlay would depend on the variant under it.
+  const SPOTS = [[5, 5], [8, 6], [11, 7], [14, 8]];
+  const over = (name, top, under) => {
+    const tops = SPOTS.map(([x, y]) => top(x, y)), unders = SPOTS.map(([x, y]) => under(x, y)), out = Array(1024).fill(0);
+    for (let k = 0; k < 1024; k += 4) {
+      const px = (a) => a.slice(k, k + 4).join(','), mine = tops.filter((t, s) => px(t) !== px(unders[s]));
+      if (!mine.length) continue;
+      if (mine.some((t) => px(t) !== px(mine[0]))) throw new Error(`${name}: pixel ${k / 4 % 16},${Math.floor(k / 64)} changes with the variant under it`);
+      for (let c = 0; c < 4; c++) out[k + c] = mine[0][k + c];
+    }
+    return out;
+  };
   const at = (v) => [2 + v * 3, 4 + v];   // four places far enough apart to differ
   const side = (n) => n.match(/(Up|Down|Left|Right)$/)[1].toLowerCase();
   const recipe = (n) => {
@@ -47,15 +60,15 @@ const out = await page.evaluate(async () => {
     if (PROP_ART[n]) return draw(n, 5, 5);
     if ((m = n.match(/^water(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(WATER, x, y, WATER, m[2] ? 'up' : null); }
     if ((m = n.match(/^flood(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(FLOOD, x, y, FLOOD, m[2] ? 'up' : null); }
-    if (n === 'bridgeH') return over(draw(BRIDGE_H, 5, 5, WATER), draw(WATER, 5, 5));
-    if (n === 'bridgeV') return over(draw(BRIDGE_V, 5, 5, WATER), draw(WATER, 5, 5));
-    if (n === 'bubbles') return over(draw(POOL, 5, 5, WATER), draw(WATER, 5, 5));
+    if (n === 'bridgeH') return over(n, (x, y) => draw(BRIDGE_H, x, y, WATER), (x, y) => draw(WATER, x, y));
+    if (n === 'bridgeV') return over(n, (x, y) => draw(BRIDGE_V, x, y, WATER), (x, y) => draw(WATER, x, y));
+    if (n === 'bubbles') return over(n, (x, y) => draw(POOL, x, y, WATER), (x, y) => draw(WATER, x, y));
     if ((m = n.match(/^ice(\d)$/))) { const [x, y] = at(+m[1]); return draw(ICE.tile, x, y); }
-    if (/^ice[A-Z]/.test(n)) return over(draw(ICE.tile, 5, 5, ICE.tile, side(n)), draw(ICE.tile, 5, 5));
+    if (/^ice[A-Z]/.test(n)) return over(n, (x, y) => draw(ICE.tile, x, y, ICE.tile, side(n)), (x, y) => draw(ICE.tile, x, y));
     if ((m = n.match(/^sand(\d)$/))) return draw(SAND, 5, 8 + +m[1]);
-    if (/^sand[A-Z]/.test(n)) return over(draw(SAND, 5, 8, SAND, side(n)), draw(SAND, 5, 8));
-    if (n === 'giving') return over(draw(SINKING, 5, 8, SAND), draw(SAND, 5, 8));
-    if (n === 'sinkhole') return over(draw(SINKHOLE, 5, 8, SAND), draw(SAND, 5, 8));
+    if (/^sand[A-Z]/.test(n)) return over(n, (x, y) => draw(SAND, x, y, SAND, side(n)), (x, y) => draw(SAND, x, y));
+    if (n === 'giving') return over(n, (x, y) => draw(SINKING, x, y, SAND), (x, y) => draw(SAND, x, y));
+    if (n === 'sinkhole') return over(n, (x, y) => draw(SINKHOLE, x, y, SAND), (x, y) => draw(SAND, x, y));
     if ((m = n.match(/^slag(\d)$/))) return draw(COOLED, ...at(+m[1]));
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
