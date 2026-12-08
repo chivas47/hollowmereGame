@@ -31,6 +31,8 @@ Each coop and barn animal has a temperament from its kind and name (data/tempera
 
 The Grange Fair's livestock class: one animal a year, scored 1 point per 10 friendship (up to 100), +10 if petted today, +5 friendly or -5 shy. 95+ Best in show 500g, 75+ Blue ribbon 250g, 50+ Red ribbon 100g, else 25g (half the display's prizes: one animal, not nine items). No Stardew counterpart (its fair has no livestock class). The balance bot shows its best animal after its display.
 
+147: the day after a showing, Tamsin talks of it at every rank; everyone else talks of a Best in show, and of a Blue ribbon on a quiet day (as a museum gift). On a day with nothing more pressing, Tamsin, Pip and Kit mention one of your coop or barn animals by name about one day in five, in a line for its temperament (data/temperament.js ANIMAL_TALK).
+
 ## Special orders that leave a mark (roadmap 145)
 
 The first completion of each special order (data/orders.js `mark`) leaves one lasting thing besides its gold, which stays on Stardew's scale (1,200g to 2,500g). A repeat pays only. Stardew's town special orders often unlock something lasting besides their gold; ours each leave one thing, at no cost.
@@ -2069,7 +2071,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 ## Known issues and open questions
 
 - Art files: every placed decoration and machine (placed.png) and every prop (props.png, scenery.png, pieces.png, dusk.png, variants.png; the ranch pen's fence from ranch-fence.png) has a sheet frame, kept so by tests/asset-coverage.test.mjs; the code art is only the fallback while sheets load. Item icons are code shapes by design, apart from crops and forage. Cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges repeat four variants, picked by place.
-- 146: A temperament follows the animal's name, so two animals of a kind with the same name (renamed) share one. Neighbours do not yet talk about your animals' temperaments or the livestock class, and a Best in show does not count toward the Festival champion title (143).
+- 146: A temperament follows the animal's name, so two animals of a kind with the same name (renamed) share one. A Best in show does not count toward the Festival champion title (143) yet (roadmap 148).
 
 - 145: Orders finished before this version leave no mark (the save never kept which ones were done); done again, they do. The dish of the day can be a dish an order has put on the menu, so it shows twice.
 
