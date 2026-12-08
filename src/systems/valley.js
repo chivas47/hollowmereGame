@@ -59,7 +59,8 @@ on('game:loaded', () => { if (!G.S.valley.seeded) checkValley(); });
 // them in), and whether the old wing is being neglected.
 export function valleyTalk(S = G.S) {
   const f = facts(S);
-  const memories = Object.entries(S.valley.got).filter(([, d]) => S.day - d >= VALLEY.memoryAfter).map(([id]) => id).filter((id) => MILESTONES.some((m) => m.id === id));
+  // Only what is still true: after a divorce the wedding is not brought up (systems/family.js divorce).
+  const memories = Object.entries(S.valley.got).filter(([, d]) => S.day - d >= VALLEY.memoryAfter).map(([id]) => id).filter((id) => MILESTONES.find((m) => m.id === id)?.test(f));
   const neglected = S.day >= VALLEY.neglectDay && !f.restored && !f.rival && !Object.keys(S.restore?.bundles || {}).length;
   return { memories, neglected, fill: fillFor(S, f) };
 }

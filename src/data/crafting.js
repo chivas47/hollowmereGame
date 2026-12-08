@@ -27,7 +27,7 @@ export const PLACEABLES = {
   // 145: keepsakes from special orders (data/orders.js mark); not sold or crafted.
   ...Object.fromEntries(Object.entries(MARK_DECOR).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb }])),
   // 143: Aurel's statues of the guardians you have beaten (data/valley.js); not sold or crafted.
-  ...Object.fromEntries(Object.entries(STATUES).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, boss: d.boss }])),
+  ...Object.fromEntries(Object.entries(STATUES).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, boss: d.boss, tall: 8 }])),
   // Fertilizers go on tilled soil (kind 'fertilizer'). quality: booster level, speed: share of growth
   // time saved, retain: chance the soil stays watered overnight. Boosters and tonics go on before planting.
   booster:    { name: 'Soil booster',        short: 'Booster',   kind: 'fertilizer', quality: 1 },
