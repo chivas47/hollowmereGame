@@ -148,3 +148,13 @@ export const BARN = {
   tools: { pail: { name: 'Milk pail', cost: 1000, desc: 'Cows and goats give milk only once you have one.' },
     shears: { name: 'Shears', cost: 1000, desc: 'Sheep give wool only once you have a pair.' } },
 };
+
+// Roadmap 149: the auto-petter, one for the coop and one for the barn, sold at the Ranch Supply (Stardew 1.6's
+// Auto-Petter, 50,000g). Every morning it pets each animal in its building that you have not, so they produce
+// without your rounds. It gives half of a pet's friendship (share); petting by hand that day still gives the rest, so
+// a farmer who keeps up their rounds loses nothing. Stardew's machine also gives less than a hand pet.
+export const AUTOPETTER = {
+  cost: 50000, share: 0.5,
+  coop: { key: 'autopetCoop', name: 'Coop auto-petter', desc: 'A brush on an arm. Every morning it pets each animal in the coop that you have not.' },
+  barn: { key: 'autopetBarn', name: 'Barn auto-petter', desc: 'A brush on an arm. Every morning it pets each animal in the barn that you have not.' },
+};

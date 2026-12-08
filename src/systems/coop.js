@@ -8,7 +8,7 @@ import { COOP } from '../data/upgrades.js';
 import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
 import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
-import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote } from './livestock.js';
+import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
 
 const SPEED = 14;
 
@@ -80,7 +80,7 @@ addInteraction(95, ({ tx, ty, mapId }) => {
   const i = pick(flock, G.S.chickens, tx, ty);
   if (i < 0) return false;
   const hen = G.S.chickens[i];
-  if (hen.pet === G.S.day) { notify(`${hen.name} is already content today.`); return true; }
+  if (handPetted(hen)) { notify(`${hen.name} is already content today.`); return true; }   // 149: the auto-petter's pet leaves room for yours
   pet(hen);
   notify(`You pet ${hen.name}. ${pettedNote(hen)}`);   // 146: as its temperament takes it
   emit('gather', { skill: 'ranching', xp: 2 });
@@ -93,7 +93,7 @@ addInteraction(95, ({ tx, ty, mapId }) => {
 addPrompt(95, ({ tx, ty, mapId }) => {
   if (!built() || mapId !== pen?.map) return null;
   const hen = G.S.chickens[pick(flock, G.S.chickens, tx, ty)];
-  return hen && hen.pet !== G.S.day ? `Pet ${hen.name}` : null;
+  return hen && !handPetted(hen) ? `Pet ${hen.name}` : null;
 });
 
 // v98: the coop's door takes you inside; the feed hopper there opens the coop dialog (systems/venues.js).

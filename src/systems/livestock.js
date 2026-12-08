@@ -5,7 +5,7 @@
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
-import { COOP, BARN } from '../data/upgrades.js';
+import { COOP, BARN, AUTOPETTER } from '../data/upgrades.js';
 import { WEATHER } from '../data/weather.js';
 import { VENUES, venueMap } from '../data/venues.js';
 import { T } from '../core/constants.js';
@@ -54,7 +54,7 @@ export const penPoint = (pen) => {
 // content must not hide the one beside it.
 export function pick(spots, list, tx, ty) {
   const on = spots.map((a, i) => i).filter((i) => Math.floor(spots[i].x / T) === tx && Math.floor((spots[i].y - 2) / T) === ty);
-  return on.find((i) => list[i] && list[i].pet !== G.S.day) ?? on[0] ?? -1;
+  return on.find((i) => list[i] && !handPetted(list[i])) ?? on[0] ?? -1;
 }
 
 // Stardew: petting gives 15 friendship; a day without it loses 10 - friendship / 200.
@@ -120,10 +120,37 @@ export function buyTool(k) {
   return true;
 }
 
+// What a pet by hand gives this animal (v34: twice with the coopkeeper or shepherd profession).
+const fullPet = (a) => Math.round(petGain(a) * ((homeOf(kindOf(a)) === 'coop' ? has('coopkeeper') : has('shepherd')) ? 2 : 1));
+const autoShare = (a) => Math.round(fullPet(a) * AUTOPETTER.share);
+// 149: whether you petted it yourself today (the auto-petter's morning pet does not count: you may still pet it).
+export const handPetted = (a) => a.pet === G.S.day && a.auto !== G.S.day;
 export function pet(a) {
-  a.pet = G.S.day;
-  const twice = homeOf(kindOf(a)) === 'coop' ? has('coopkeeper') : has('shepherd');   // v34
-  a.love = Math.min(LOVE.max, (a.love || 0) + Math.round(petGain(a) * (twice ? 2 : 1)));
+  const got = a.auto === G.S.day ? autoShare(a) : 0;   // 149: after the auto-petter, the rest of a pet
+  a.pet = G.S.day; a.auto = 0;
+  a.love = Math.min(LOVE.max, (a.love || 0) + fullPet(a) - got);
+}
+
+// 149: the auto-petters. Owned per building (G.S.ranch.autopetCoop, autopetBarn), each morning they pet every animal
+// inside that is not yet petted: it counts as petted for its product and gives half a pet's friendship.
+export const hasAutoPetter = (home, S = G.S) => !!S.ranch[AUTOPETTER[home].key];
+export function autoPet(home, S = G.S) {
+  let n = 0;
+  for (const a of HOMES[home].list()) {
+    if (a.pet === S.day) continue;
+    a.pet = S.day; a.auto = S.day; a.love = Math.min(LOVE.max, (a.love || 0) + autoShare(a)); n++;
+  }
+  return n;
+}
+on('day:start', () => { for (const home of Object.keys(HOMES)) if (G.S.built[home] === true && hasAutoPetter(home)) autoPet(home); });
+// Buys a building's auto-petter. The building must stand. Returns whether it was bought.
+export function buyAutoPetter(home) {
+  const S = G.S, d = AUTOPETTER[home];
+  if (!d || S.built[home] !== true || hasAutoPetter(home) || S.gold < AUTOPETTER.cost) return false;
+  S.gold -= AUTOPETTER.cost; S.ranch[d.key] = true;
+  emit('sfx', 'coin');
+  changed();
+  return true;
 }
 
 // 146: an animal's temperament (data/temperament.js), from its kind and name, the same every day and on every load.

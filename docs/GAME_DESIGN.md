@@ -902,6 +902,7 @@ Animals and products follow Stardew by role. Every animal eats 1 feed (coop) or 
 | Strider | Barn, hatched | none | Strider egg 600g (7) | Stardew role: the ostrich |
 
 - Milk pail and shears: 1,000g each at the barn, bought once. Barns built before v28 come with the pail.
+- Auto-petters (149, Stardew 1.6's Auto-Petter): 50,000g each at Tamsin's Ranch Supply, one for the coop and one for the barn, once the building stands. From the next morning on, every morning each animal inside that is not yet petted is petted by the machine: it counts as petted for its product and keeps its friendship from falling, and gives half a pet's friendship. Petting it by hand that day still gives the other half.
 - Friendship: petting gives 15 (of 1,000), a day without loses 10 minus friendship / 200, a hungry night loses 20. Five hearts at 1,000. Quality chance is Stardew's: friendship / 1000 minus (1 minus mood / 225), half of it prime; the ranching skill roll still applies, whichever is better. Mood: 200 fed and petted, 100 fed only, plus 40 for grazing.
 - Deluxe products (feather, paw) need friendship 200 or more; chance (friendship + mood) / 5000.
 - Grass: grass starter 100g at the seed stall (slot 7). A tuft spreads to a free neighbour 10% of nights (up to 40 on the farm), never in winter. It is walkable, and rustles as you walk into it (the blades lean away from your step and spring back over 0.7 s, with a soft brush; Stardew's long grass shakes the same way). A new farm starts with 10 tufts in the yards. Cutting a tuft with any clearing tool gives 1 hay half the time while a silo stands on the farm.
@@ -1784,7 +1785,7 @@ Stardew 1.6 by role, original names. Data in `data/market.js`, the ranch's hours
 |---|---|---|
 | Travelling cart | Odile's wagon, forest, Fri and Sun 6:00 to 20:00; 10 goods (crops, forage, fish, artisan goods, fruit, dishes), 1 to 5 of each, at the higher of 100 to 1,000g or 3 to 5 times sell | The travelling cart, same days, hours and price rule |
 | Bookseller | The Paper Lantern in town, days 5 and 19 of each season, 9:00 to 17:00; skill books 5,000g, the primer 15,000g, power books 20,000g (not once read) | The bookseller's visits and stock |
-| Ranch counter | Tamsin's Ranch Supply in town, 9:00 to 16:00, shut Mon and Tue; feed 50g, hay 50g, pail and shears 1,000g, animals at their coop and barn prices, new animals in stock with each upgrade | The animal shop |
+| Ranch counter | Tamsin's Ranch Supply in town, 9:00 to 16:00, shut Mon and Tue; feed 50g, hay 50g, pail and shears 1,000g, auto-petters 50,000g (149), animals at their coop and barn prices, new animals in stock with each upgrade | The animal shop |
 | Prize tickets | 1 per delivered board quest and per finished special order; a bag item, never shipped | Prize tickets from help-wanted quests and orders |
 | Prize machine | By the town hall; 1 ticket a turn; 10 prizes in a fixed order: mystery box, 5 copper bars, 3 frost geodes, 2 mystery boxes, 5 iron bars, energy tonic, 3 magma geodes, 3 mystery boxes, 3 gold bars, a starstone | The prize machine's set sequence |
 | Mystery boxes | 0.4% per gather, and from the machine; opened from the bag: coal, copper, iron, geodes, hardwood, cloth, heartstone, starstone or a skill book | Mystery boxes |

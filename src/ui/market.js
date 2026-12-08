@@ -3,11 +3,11 @@ import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { CART, BOOKSELLER, PRIZES } from '../data/market.js';
 import { SHOPS } from '../data/town.js';
-import { COOP, BARN } from '../data/upgrades.js';
+import { COOP, BARN, AUTOPETTER } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
 import { BOOKS } from '../data/books.js';
 import { cartStock, cartLeft, buyCart, bookStock, bookPrice, buyBook, ranchAnimals, ranchUnlocked, nextPrize, pullPrize } from '../systems/market.js';
-import { buyLivestock, buyTool, noRoom } from '../systems/livestock.js';
+import { buyLivestock, buyTool, noRoom, buyAutoPetter, hasAutoPetter } from '../systems/livestock.js';
 import { buyFeed } from '../systems/coop.js';
 import { buyHay } from '../systems/barn.js';
 import { openModal, closeModal } from './modal.js';
@@ -41,6 +41,10 @@ function ranch() {
   html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('animals'), COOP.feedCost)}`;
   html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('animals'), BARN.hayCost);
   html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph('tools'), S.ranch[k] ? null : t.cost)).join('')}`;
+  html += ['coop', 'barn'].map((home) => {   // 149: the auto-petters, once the building stands
+    const d = AUTOPETTER[home], have = hasAutoPetter(home), up = S.built[home] === true;
+    return row(d.name, have ? 'You have it. It pets them every morning.' : up ? d.desc : `In stock once you have a ${home}.`, have || !up ? '' : buy('rauto', home, AUTOPETTER.cost), glyph('tools'), have ? null : AUTOPETTER.cost);
+  }).join('');
   html += `<h3>Animals</h3>${ranchAnimals().map(([k, a]) => {
     if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', animalIcon(k), a.cost);
     const why = noRoom(k);
@@ -63,7 +67,7 @@ on('ui:ranch', ranch);
 on('ui:prizes', prizes);
 
 $('#mbody').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-cart],[data-book],[data-rfeed],[data-rhay],[data-rtool],[data-ranimal],[data-prize]');
+  const b = e.target.closest('[data-cart],[data-book],[data-rfeed],[data-rhay],[data-rtool],[data-rauto],[data-ranimal],[data-prize]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.cart) buyCart(d.cart);
@@ -71,6 +75,7 @@ $('#mbody').addEventListener('click', (e) => {
   else if (d.rfeed) buyFeed(+d.rfeed);
   else if (d.rhay) buyHay(+d.rhay);
   else if (d.rtool) buyTool(d.rtool);
+  else if (d.rauto) { if (buyAutoPetter(d.rauto)) notify(`Tamsin will fit the ${AUTOPETTER[d.rauto].name.toLowerCase()} tonight. It starts tomorrow morning.`); }   // 149
   else if (d.ranimal) { const name = buyLivestock(d.ranimal); if (name) notify(`${name} will be waiting at the ${COOP.animals[d.ranimal] ? 'coop' : 'barn'}.`); }
   else if ('prize' in d) { const p = pullPrize(); if (p) notify(`The machine rattles and drops ${p.n > 1 ? `${p.n} × ` : 'a '}${ITEMS[p.key].name}.`); }
   if (shown) shown();
