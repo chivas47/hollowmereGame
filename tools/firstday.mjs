@@ -153,6 +153,7 @@ function shop(out) {
   if (!openToday('store') || s.time < st.open || s.time >= st.close) return false;
   const door = doorOf('town', '(') || findTile('town', (c) => c === '(');
   if (!door || !reach(door.tx, door.ty)) return false;
+  emit(st.ui);   // the counter's dialog (the guide's shop step is done by it)
   spend(realToGame(8));   // browsing the counter
   const k = Object.keys(CROPS).filter((c) => (CROPS[c].shop || 'store') === 'store' && !CROPS[c].crafted && inSeason(c) && CROPS[c].days <= 6).sort((a, b) => CROPS[a].seed - CROPS[b].seed)[0];
   const n = k ? Math.min(15, Math.floor(s.gold / 2 / CROPS[k].seed)) : 0;
@@ -227,7 +228,7 @@ async function play(days, layout, strict) {
       guidedField(out);
       out.energyAfterField = S().energy;
       goTo('village'); hello(out);
-      if (!strict) {   // Stardew's new players find the shop on the first morning: the curious one goes
+      if (!strict || guideLine()?.id === 'shop') {   // the guide's step to Fenn's (the curious farmer would go anyway)
         toTown();
         out.inTown = S().time; out.inTownDay = 1;
         if (S().time < SHOPS.store.open) S().time = SHOPS.store.open;   // looks round town till Fenn's opens

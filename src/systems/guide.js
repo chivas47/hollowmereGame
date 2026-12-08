@@ -16,6 +16,12 @@ import { CROPS } from '../data/crops.js';
 import { dateParts } from '../core/time.js';
 import { drawPointer } from '../render/guide.js';
 import { tileOf } from './world.js';
+import { SHOPS } from '../data/town.js';
+import { VENUES, venueMap } from '../data/venues.js';
+import { piecesOf } from '../data/interiors.js';
+import { exitToward, doorOf } from './wayfind.js';
+import { openToday } from './town.js';
+import { fmtTime } from '../core/time.js';
 
 const state = (S = G.S) => S.firstWeek.guide;
 export const guideOn = (S = G.S) => !!S?.firstWeek?.arrived && !state(S).off;
@@ -29,6 +35,8 @@ export function facts(S = G.S) {
     seeds: growable(S).reduce((a, k) => a + S.seeds[k], 0), water: S.water ?? 0,
     sel: S.seeds?.[S.seedSel] > 0 && growable(S).includes(S.seedSel),   // the seed type in hand can go in the ground
     talked: Object.values(S.npcs || {}).filter((n) => n.talked > 0).length,
+    time: S.time, shopped: !!state(S).shopped,   // 136c: Fenn's counter seen (its dialog opened)
+    shopShut: !openToday('store') || S.time >= SHOPS.store.close,
   };
 }
 
@@ -64,6 +72,11 @@ const AIMS = {
   well: (S) => nearest(S, (x, y, c) => c === 'W' || c === 'O'),
   village: (S) => { const e = Object.entries(MAPS[S.map].exits || {}).find(([, x]) => x.to === 'village'); if (!e) return null; const [tx, ty] = e[0].split(',').map(Number); return { tx, ty }; },
   bed: (S) => nearest(S, (x, y, c) => (S.map === 'farm' ? c === 'D' : S.map === 'house' && c === 'Z')),
+  // 136c: Fenn's: inside, its counter; in town, its door; anywhere else, the exit that starts the way to town
+  fenn: (S) => {
+    if (S.map === venueMap('store')) { const p = piecesOf('store').find((q) => q.opens); return p ? { tx: p.x + Math.floor(p.w / 2), ty: p.y + p.h - 1 } : null; }
+    return S.map === VENUES.store.map ? doorOf(S.map, VENUES.store.tiles) : exitToward(S.map, VENUES.store.map);
+  },
 };
 export const aimAt = (kind, S = G.S) => (AIMS[kind] ? AIMS[kind](S) : null);
 
@@ -103,8 +116,17 @@ export function guideLine(S = G.S) {
   if (!s || (s.from && S.time < s.from)) return null;
   if (s.map && S.map !== s.map && !(s.aim === 'bed' && S.map === 'house')) return { id: s.id, say: GUIDE_BACK, aim: null };
   if (s.farm) { const l = farmLine(S, facts(S)); return l && { id: s.id, ...l }; }
-  return { id: s.id, say: s.say, slot: s.slot, use: s.use, aim: s.aim ? aimAt(s.aim, S) : null };
+  return { id: s.id, say: sayOf(s, S), slot: s.slot, use: s.use, aim: s.aim ? aimAt(s.aim, S) : null };
 }
+// 136c: the shop step's words follow where you are and the hour.
+function sayOf(s, S) {
+  if (s.id !== 'shop') return s.say;
+  if (S.map === venueMap('store')) return s.counter;
+  if (S.time < SHOPS.store.open) return s.early.replace('{open}', fmtTime(SHOPS.store.open));
+  return S.map === VENUES.store.map ? s.here : s.say;
+}
+// 136c: the counter's dialog opened: the shop step is done.
+on(SHOPS.store.ui, () => { if (G.S?.firstWeek?.guide) state().shopped = true; });
 
 let t = 0;
 addUpdater((dt) => {
