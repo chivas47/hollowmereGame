@@ -78,6 +78,13 @@ test('your spouse does not remember your wedding to you as gossip', () => {
   assert.match(milestoneLine(def('odile'), ['wed'], 'memory', fill), /Ines/);
 });
 
+test('after a divorce the wedding is no longer remembered', () => {
+  const S = freshFarm({ spouse: 'ines', day: 100 }); S.valley.got.wed = 50; S.valley.seeded = true;
+  assert.ok(valleyTalk(S).memories.includes('wed'));
+  S.spouse = null;
+  assert.ok(!valleyTalk(S).memories.includes('wed'));
+});
+
 test('the old wing left untouched is noticed in year two by those who care', () => {
   const S = freshFarm(); S.day = VALLEY.neglectDay - 1;
   assert.equal(valleyTalk(S).neglected, false);
