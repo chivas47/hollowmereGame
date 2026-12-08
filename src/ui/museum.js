@@ -8,6 +8,7 @@ import { FISH } from '../data/fish.js';
 import { SHOPS } from '../data/town.js';
 import { ARTIFACTS, MUSEUM_ITEMS, MUSEUM_MINERALS, NOTES, ACHIEVEMENTS } from '../data/museum.js';
 import { MILESTONES } from '../data/valley.js';   // 143
+import { ERAS, LORE } from '../data/history.js';   // 144
 import { dateParts } from '../core/time.js';
 import { donate, donatable, nextReward, stats, achievementGoal, completion } from '../systems/museum.js';
 import { openModal, closeModal } from './modal.js';
@@ -44,7 +45,10 @@ function journal(tab = TABS[0][0]) {
       return pictureGrid(keys.map((k) => (M.donated.includes(k) ? pictureCell({ icon: itemIcon(k), label: ITEMS[k].name, attrs: 'tabindex="-1"' })
         : pictureCell({ icon: itemSilhouette(k), label: 'Not found yet', cls: 'none', attrs: 'tabindex="-1"' }))))
         + (left ? `<p class="role">${left} ${what} still to find.</p>` : `<p class="role">All ${keys.length} donated.</p>`); };
-    body = `<p>Donated ${M.donated.length} of ${MUSEUM_ITEMS.length}.</p><h3>Artifacts</h3>${part(Object.keys(ARTIFACTS), 'artifacts')}<h3>Minerals</h3>${part(MUSEUM_MINERALS, 'minerals')}`;
+    // 144: the valley's history: each era with its finds' stories as they come in, and the era's page once complete
+    const eras = ERAS.map((e) => { const got = e.items.filter((k) => M.donated.includes(k));
+      return `<h4>${e.name} <span class="role">(${got.length} of ${e.items.length})</span></h4>${got.length === e.items.length ? `<p>${e.page}</p>` : ''}${got.map((k) => `<p class="role"><b>${ITEMS[k].name}.</b> ${LORE[k]}</p>`).join('')}`; }).join('');
+    body = `<p>Donated ${M.donated.length} of ${MUSEUM_ITEMS.length}.</p><h3>Artifacts</h3>${part(Object.keys(ARTIFACTS), 'artifacts')}<h3>The valley's history</h3>${eras}<h3>Minerals</h3>${part(MUSEUM_MINERALS, 'minerals')}`;
   } else if (tab === 'fish') {
     const kinds = Object.keys(FISH), left = kinds.length - st.fish;
     body = `<p>Caught ${st.fish} of ${kinds.length} kinds.</p>${pictureGrid(kinds.map((k) => (S.fishLog[k] > 0   // 125d: a grid; not caught: a silhouette
