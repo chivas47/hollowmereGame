@@ -25,9 +25,9 @@ export const PLACEABLES = {
   stoneowl:   { name: 'Stone owl',        short: 'Owl',       kind: 'decor', blurb: 'An owl carved from grey stone, left by the house one night. Nobody knows who made it.' },
   oddfigure:  { name: 'Odd stone figure', short: 'Figure',    kind: 'decor', blurb: 'A small, smooth figure of a stone you cannot place. It is warm to the touch, even in winter.' },
   // 145: keepsakes from special orders (data/orders.js mark); not sold or crafted.
-  ...Object.fromEntries(Object.entries(MARK_DECOR).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb }])),
+  ...Object.fromEntries(Object.entries(MARK_DECOR).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, ...(d.tall && { tall: d.tall }) }])),
   // 143: Aurel's statues of the guardians you have beaten (data/valley.js); not sold or crafted.
-  ...Object.fromEntries(Object.entries(STATUES).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, boss: d.boss }])),
+  ...Object.fromEntries(Object.entries(STATUES).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, boss: d.boss, tall: 8 }])),
   // Fertilizers go on tilled soil (kind 'fertilizer'). quality: booster level, speed: share of growth
   // time saved, retain: chance the soil stays watered overnight. Boosters and tonics go on before planting.
   booster:    { name: 'Soil booster',        short: 'Booster',   kind: 'fertilizer', quality: 1 },

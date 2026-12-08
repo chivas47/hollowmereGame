@@ -22,7 +22,7 @@ export const ORDERS = {
 export const MARK_DECOR = {
   skep:        { short: 'Skep', name: 'Straw bee skep',   blurb: 'One of Ines\'s old straw hives. Empty now, but a bee comes to look now and then.' },
   bench:       { short: 'Bench', name: 'Hardwood bench',   blurb: 'Bram\'s bench, from the last of the bridge hardwood. Solid as the bridge.' },
-  weathervane: { short: 'Vane', name: 'Iron weathervane', blurb: 'Corvin\'s weathervane, a heron in iron. It points where the wind comes from, mostly.' },
+  weathervane: { short: 'Vane', tall: 8, name: 'Iron weathervane', blurb: 'Corvin\'s weathervane, a heron in iron. It points where the wind comes from, mostly.' },
   surveymap:   { short: 'Map', name: 'Survey map',       blurb: 'Tavi\'s map of the Hollow\'s seams on a stand, with your gems marked in red.' },
   stilllife:   { short: 'Painting', name: 'Still life',       blurb: 'Esme\'s painting of the fruit you brought her, still on its easel. She did eat the fruit.' },
   modelboat:   { short: 'Boat', name: 'Model boat',       blurb: 'Rook\'s carving of the boat your gel sealed, on a little stand.' },

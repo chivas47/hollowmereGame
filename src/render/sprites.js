@@ -613,6 +613,11 @@ const PLACED_ART = {
     r(c, X + 7, Y + 1, 2, 12, '#b8733e'); r(c, X + 7, Y, 2, 1, '#e9c46a'); r(c, X + 6, Y + 4, 4, 1, '#d99a5e');
     r(c, X + 9, Y + 5, 1, 6, '#69aedb');
   },
+  recycler: (c, X, Y) => {   // v41's recycler, drawn as a crock until now: a grey grinder with a hopper, a green mark and a gear
+    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 1, 10, 2, '#8d939a'); r(c, X + 5, Y + 3, 6, 1, '#5f6870');
+    r(c, X + 2, Y + 4, 12, 10, '#b8bec6'); r(c, X + 2, Y + 4, 12, 1, '#5f6870'); r(c, X + 2, Y + 13, 12, 1, '#3f4850');
+    r(c, X + 4, Y + 6, 3, 3, '#7fcf6a'); r(c, X + 5, Y + 7, 1, 1, '#b0ec98'); r(c, X + 9, Y + 7, 4, 4, '#e9b44c'); r(c, X + 10, Y + 8, 2, 2, '#2b211a');
+  },
   lantern: (c, X, Y) => {
     r(c, X + 7, Y + 6, 2, 9, '#3f3226'); r(c, X + 5, Y + 14, 6, 1, '#3f3226');
     r(c, X + 5, Y + 1, 6, 6, '#3f3226'); r(c, X + 6, Y + 2, 4, 4, '#ffd98a'); r(c, X + 4, Y, 8, 1, '#3f3226');
@@ -684,6 +689,7 @@ export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tools/sprites/dump
 
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.
 const PLACED_LIVE = {
+  skep: (c, X, Y) => { if (blink(700)) r(c, X + 12, Y + 6, 1, 1, '#2b211a'); },   // 145: a bee comes to look
   beebox: (c, X, Y) => { if (blink(300)) r(c, X + 13, Y + 2, 1, 1, '#2b211a'); },
   smoker: (c, X, Y) => { if (blink(500)) r(c, X + 6, Y - 2, 2, 2, 'rgba(220,220,220,.6)'); },
   incubator: (c, X, Y, st) => {
