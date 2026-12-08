@@ -1,38 +1,36 @@
-# Builds assets/sprites/person.png and src/data/personSheet.js (v222), the farmer and every neighbour:
-#   python3 tools/sprites/person.py assets/sprites/person.png src/data/personSheet.js [preview.png]
+# Builds assets/sprites/person.png and src/data/personSheet.js, the farmer and every neighbour, from the editable art in
+# art/person/ (art/README.md, which is the guide for drawing it):
+#   python3 tools/sprites/person.py [assets/sprites/person.png] [src/data/personSheet.js] [preview.png]
 #
-# A person is built from PARTS, each drawn once here and each its own set of bands on the sheet:
-#   body         head, hands, the plain shirt, trousers and shoes (always drawn)
-#   body:child   a child's body (v223): the same head, CHILD_DY rows lower, on a short body; the head's parts (hair,
-#                glasses, hat) are the adult ones drawn CHILD_DY lower (PERSON.bodies), so every style fits a child
-#   outfit:<k>   drawn over the body: a dress, a coat, overalls, an apron, a cardigan (v224, in the acc colour)
-#   gear:<k>     carried over the body and outfit (v224): a satchel on a strap, in the bag colour
-#   arms:<k>     134c: the arms, worked out from the body's own hands: short sleeves (the forearm above each hand bare)
-#                and mittens (the hands in the scarf colour, a knitted set)
-#   hair:<k>     hair styles (hair:<k>@hat is the same style trimmed to sit under a hat)
-#   beard:<k>    beards, in the hair colour
-#   extra:<k>    small extras over the head and neck: glasses, a scarf (v224, in the scarf colour)
-#   hat:<k>      hats (data/clothing.js style), crown in the hat colour, band in the band colour
+# A person is built from parts, each drawn once in art/person/ and each its own set of bands on the sheet:
+#   body         head, hands, the plain shirt, trousers and shoes (always drawn)               body.png
+#   body:child   a child's body (v223): the same head CHILD_DY rows lower on a short body; the head's parts
+#                are the adult ones drawn CHILD_DY lower (PERSON.bodies), so every style fits a child   body-child.png
+#   outfit:<k>   over the body: a dress, a coat, overalls, an apron, a cardigan (in the acc colour)  outfit-<k>.png
+#   gear:<k>     carried over the body and outfit: a satchel on a strap, in the bag colour          gear-<k>.png
+#   arms:<k>     134c: worked out from the body's own hands (no art): short sleeves, mittens
+#   hair:<k>     hair styles; hair:<k>@hat is the same style trimmed to sit under a hat (worked out)  hair-<k>.png
+#   beard:<k>    beards, in the beard colour                                                   beard-<k>.png
+#   extra:<k>    small extras over the head and neck: glasses, a scarf                          extra-<k>.png
+#   hat:<k>      hats (data/clothing.js style), crown in the hat colour, band in the band colour    hat-<k>.png
 # A look (data/people.js lookOf) names one style per part; render/sprites.js draws the bands of those parts in this
-# order, each tinted to its colour. To add a style: draw it in the right PARTS table below, run this script, and give
-# it a label in src/data/people.js. Nothing else changes: the sheet's layout is written to src/data/personSheet.js.
+# order, each tinted to its colour. A new style is a new PNG plus its label in data/people.js (or a hat in
+# data/clothing.js); the sheet's layout is written to src/data/personSheet.js.
 #
-# Layout: frames 16 wide and 20 tall, columns down, up, left, right (stand, step a, pass, step b), then one seated
-# frame per direction. Left is right mirrored in both poses.
-# One 20 px band per part and colour layer, named "<part>|<layer>" (layers: skin, shoes, pants, shirt, hair, beard,
-# hat, band, acc, scarf, bag, ink). Tinted layers are grey: 255 the colour, 205 its shade, 160 its deep shade, 105 the outline;
-# ink is drawn as is. Fixed points the code relies on, from the feet at (8, 20): the down eyes at x 6 and 9 and the
-# side eye at x 10 (5 facing left) on rows 9 and 10 (drawBlink), the hand near (12, 15) facing right (doings.js).
+# Sheet layout: frames 16 wide and 20 tall, columns down, up, left, right (stand, step a, pass, step b), one seated
+# frame per direction, then each idle pose's four. Left is right mirrored.
+# One 20 px band per part and colour layer, named "<part>|<layer>" (layers: LAYER_ORDER). Tinted layers are grey: 255
+# the colour, 205 its shade, 160 its deep shade, 105 the outline; ink is drawn as is. Fixed points the code relies on,
+# from the feet at (8, 20): the down eyes at x 6 and 9 and the side eye at x 10 (5 facing left) on rows 9 and 10
+# (drawBlink), the hand near (12, 15) facing right (doings.js). Walking, the head and body bob down a pixel on the step
+# frames; outlines, mirroring, the @hat trim, seated parts and poses are worked out here, never drawn.
 #
-# Art is drawn in person space, 16x16 with the feet at (8, 16) as before; TOP rows of headroom above it hold hats.
-# Letters: upper case the colour, lower case its shade, the third letter its deep shade:
-#   S s z skin   F f shoes   P p q pants   C c k shirt   H h j hair (beard: B b)   A a n hat   N m hat band
-#   X x acc (aprons, cardigans)   V v w scarf   L l g bag   ink: E eye, R cheek, G shine, Y brass, O spectacle frame, W glint, U button, D a soft shadow
-# Walking, the head and body bob down a pixel on the step frames.
+# art/person.gpl names each colour by a letter (TONE: a tinted layer and its tone; INK: drawn as is, UNDER: an ink
+# pixel with skin under it). art/person-palette.png is redrawn from it on every build.
 import glob, hashlib, json, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from artsrc import ArtError, read_frames, read_gpl, run
+from artsrc import ArtError, read_frames, read_gpl, run, swatches
 
 W, TOP = 16, 4
 H = 16 + TOP
@@ -53,30 +51,24 @@ SHADOW = (0, 0, 0, 64)
 # <kind>-<style>.png (outfit, gear, hair, beard, extra, hat): rows down, up, right; one column (every step and seated
 # alike) or four (per step; seated takes the standing one). Frames 16x20 in frame space: the feet at (8, 20), TOP rows
 # of headroom for hats. Draw everything level: the walk bob, outlines, mirroring, the @hat trim and poses are worked out.
-ART = 'art/person'
+ART, GPL = 'art/person', 'art/person.gpl'
 V3 = ['down', 'up', 'right']
 _palette, _art = None, {}
 def load(name):
     """frames[view][col] = {(x, y): letter} of art/person/<name>.png."""
     global _palette
     if name not in _art:
-        _palette = _palette or read_gpl('art/person.gpl')
+        _palette = _palette or read_gpl(GPL, set(TONE) | set(INK))
         rows = read_frames(f'{ART}/{name}.png', W, H, _palette)
         if len(rows) != 3: raise ArtError(f'{ART}/{name}.png: {len(rows)} rows of frames, not 3 (down, up, right)')
         _art[name] = dict(zip(V3, rows))
     return _art[name]
 
-def styles(kind, order):
-    """A part's styles: `order` first (the sheet keeps its layout), then any other art/person/<kind>-*.png by name."""
-    found = sorted(os.path.basename(f)[len(kind) + 1:-4] for f in glob.glob(f'{ART}/{kind}-*.png'))
-    return [k for k in order if k in found] + [k for k in found if k not in order]
+def styles(kind):
+    """A part's styles: its art/person/<kind>-<style>.png files, by name (the game finds bands by name)."""
+    return sorted(os.path.basename(f)[len(kind) + 1:-4] for f in glob.glob(f'{ART}/{kind}-*.png'))
 
-OUTFIT = styles('outfit', ['dress', 'coat', 'overalls', 'cardigan', 'apron'])
-GEAR = styles('gear', ['bag'])   # v224: things carried over the body (not drawn on a child's body)
-HAIR = styles('hair', ['short', 'long', 'bun', 'ponytail', 'curly', 'crop', 'bald'])
-BEARD = styles('beard', ['full', 'moustache', 'goatee'])
-EXTRA = styles('extra', ['scarf', 'glasses'])
-HAT = styles('hat', ['straw', 'cap', 'beanie', 'garland', 'top', 'hood', 'bucket'])   # data/clothing.js style
+OUTFIT, GEAR, HAIR, BEARD, EXTRA, HAT = (styles(k) for k in ('outfit', 'gear', 'hair', 'beard', 'extra', 'hat'))
 
 # v223: a child (Pip): the adult head on a body of four rows, so the head is about two thirds of the height. It does
 # not bob, and nothing but the head's parts is drawn over it (no beards or outfits); those are drawn CHILD_DY lower.
@@ -323,7 +315,7 @@ def hands():
             out[name][view] = per
     return out
 
-def build(path, js, preview=None):
+def build(path, js, preview=None, swatch='art/person-palette.png'):
     frames = {}
     for v, view in enumerate(VIEWS):
         for step in range(STEPS):
@@ -371,6 +363,7 @@ def build(path, js, preview=None):
             # 134a: hands[body][view] = per step, the hand points from the feet
             'hands': hands(),
             'layers': bands}, indent=None) + ';\n')
+    if swatch: swatches(GPL, swatch)
     print(len(bands), 'bands,', img.width, 'x', img.height)
     if preview: make_preview(img, bands, preview)
 

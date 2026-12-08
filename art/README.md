@@ -66,4 +66,4 @@ One shape can serve several monsters, tinted differently (the beetle shape is al
 
 ## For whoever works on the scripts
 
-`tools/sprites/artsrc.py` reads the palettes and frames. `tools/sprites/person.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size.
+`tools/sprites/artsrc.py` reads the palettes and frames. `tools/sprites/person.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.

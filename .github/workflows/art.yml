@@ -1,0 +1,26 @@
+# The people and monster sheets match the editable art they are built from (art/README.md). Fails when art/ was
+# changed without rebuilding, or a sheet was edited directly (the next rebuild would undo that edit).
+name: Art
+
+on:
+  pull_request:
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person.png', 'assets/sprites/monsters.png',
+            'src/data/personSheet.js', 'src/data/monsterSheet.js', '.github/workflows/art.yml']
+  push:
+    branches: [main]
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person.png', 'assets/sprites/monsters.png',
+            'src/data/personSheet.js', 'src/data/monsterSheet.js', '.github/workflows/art.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  sheets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python3 tools/sprites/check_art.py

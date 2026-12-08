@@ -7,33 +7,39 @@
 import os
 from PIL import Image
 
-def read_gpl(path):
-    """{(r, g, b): letter} from a .gpl palette."""
-    out = {}
+class ArtError(Exception): pass
+
+def gpl_entries(path):
+    """[(letter, (r, g, b), label)] of a .gpl palette, in its order."""
+    out = []
     for line in open(path):
         line = line.strip()
         if not line or line.startswith(('GIMP', 'Name:', 'Columns:', '#')): continue
         r, g, b, rest = line.split(None, 3)
-        out[(int(r), int(g), int(b))] = rest.split()[0]
+        letter, _, label = rest.partition(' ')
+        out.append((letter, (int(r), int(g), int(b)), label.strip()))
     return out
 
-def write_gpl(path, name, entries):
-    """entries: [(letter, (r, g, b), label)]."""
-    with open(path, 'w') as f:
-        f.write(f'GIMP Palette\nName: {name}\nColumns: 4\n#\n')
-        for letter, (r, g, b), label in entries: f.write(f'{r:3d} {g:3d} {b:3d}\t{letter} {label}\n')
+def read_gpl(path, letters):
+    """{(r, g, b): letter} of a .gpl palette whose letters are all among `letters` (what the build script knows)."""
+    entries = gpl_entries(path)
+    unknown = sorted({L for L, _, _ in entries} - set(letters))
+    if unknown: raise ArtError(f'{path}: letters {unknown} mean nothing to the build (it knows {"".join(sorted(letters))})')
+    pal = {rgb: L for L, rgb, _ in entries}
+    if len(pal) != len(entries): raise ArtError(f'{path}: a colour is listed twice')
+    return pal
 
-def swatches(path, entries, cell=24):
-    """A PNG of the palette, one labelled square per colour, for editors without .gpl support."""
+def swatches(gpl, path, cell=24):
+    """A PNG of a .gpl palette, one labelled square per colour, for editors without .gpl support (rebuilt every build,
+    so it follows the palette)."""
     from PIL import ImageDraw
+    entries = gpl_entries(gpl)
     img = Image.new('RGBA', (cell * 10, cell * len(entries)), (40, 36, 32, 255))
     d = ImageDraw.Draw(img)
     for n, (letter, rgb, label) in enumerate(entries):
         d.rectangle([2, n * cell + 2, cell - 3, n * cell + cell - 3], fill=rgb + (255,))
         d.text((cell + 4, n * cell + 6), f'{letter}  {label}', fill=(240, 230, 210, 255))
     img.save(path)
-
-class ArtError(Exception): pass
 
 def read_frames(path, fw, fh, palette, other=None):
     """A PNG cut into fw x fh frames -> frames[row][col] = {(x, y): letter or other(rgba)}. Transparent pixels are
@@ -63,15 +69,6 @@ def read_frames(path, fw, fh, palette, other=None):
             row.append(cells)
         rows.append(row)
     return rows
-
-def write_frames(path, frames, fw, fh, colour):
-    """frames[row][col] = {(x, y): letter}; colour(letter) -> rgba."""
-    cols = max(len(r) for r in frames)
-    img = Image.new('RGBA', (fw * cols, fh * len(frames)), (0, 0, 0, 0))
-    for fy, row in enumerate(frames):
-        for fx, cells in enumerate(row):
-            for (x, y), ch in cells.items(): img.putpixel((fx * fw + x, fy * fh + y), colour(ch))
-    img.save(path, optimize=True)
 
 def run(main):
     """Runs a build, an art mistake printed as one line instead of a traceback."""
