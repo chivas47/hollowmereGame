@@ -2,6 +2,7 @@
 // person.png (v222): the farmer and every neighbour, part by part. Its layout is generated with the sheet by
 // tools/sprites/person.py into data/personSheet.js; data/people.js turns a look into the bands to draw.
 export { PERSON } from './personSheet.js';
+import { MONSTER_LAYERS } from './monsterSheet.js';
 
 // v297: every PNG in assets/sprites/, preloaded at boot (render/sheets.js preloadSheets) so no sheet arrives mid-play and
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
@@ -156,29 +157,7 @@ export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows:
 
 export const MONSTERS = {
   sheet: 'monsters', size: 24, origin: [-12, -24],
-  layers: ['mite.body', 'mite.line', 'mite.ink', 'bat.body', 'bat.line', 'bat.ink', 'skeleton.body', 'skeleton.line',
-    'skeleton.ink', 'wraith.body', 'wraith.line', 'wraith.ink', 'rex.body', 'rex.line', 'rex.ink', 'sprite.body',
-    'sprite.glow', 'sprite.line', 'sprite.ink', 'golem.body', 'golem.glow', 'golem.line', 'golem.ink',
-    'serpent.body', 'serpent.line', 'serpent.ink', 'slime.body', 'slime.line', 'slime.ink', 'beetle.body',
-    'beetle.line', 'beetle.ink', 'boar.body', 'boar.line', 'boar.ink', 'ram.body', 'ram.glow', 'ram.line', 'ram.ink',
-    'hound.body', 'hound.glow', 'hound.line', 'hound.ink', 'crab.body', 'crab.line', 'crab.ink', 'crabrock.body',
-    'crabrock.line', 'crabrock.ink', 'mole.body', 'mole.line', 'mole.ink', 'puff.body', 'puff.line', 'puff.ink',
-    'lurker.body', 'lurker.line', 'lurker.ink', 'spitter.body', 'spitter.glow', 'spitter.line', 'spitter.ink',
-    'wisp.body', 'wisp.glow', 'wisp.line', 'wisp.ink', 'shell.body', 'shell.line', 'shell.ink', 'mossslime.body',
-    'mossslime.line', 'mossslime.ink', 'scuttler.body', 'scuttler.line', 'scuttler.ink', 'bull.body', 'bull.line',
-    'bull.ink', 'dustdevil.body', 'dustdevil.line', 'dustdevil.ink', 'ashswarm.body', 'ashswarm.line',
-    'ashswarm.ink', 'sandspitter.body', 'sandspitter.glow', 'sandspitter.line', 'sandspitter.ink',
-    'cragspitter.body', 'cragspitter.glow', 'cragspitter.line', 'cragspitter.ink', 'shade.body', 'shade.glow',
-    'shade.line', 'shade.ink', 'emberslime.body', 'emberslime.glow', 'emberslime.line', 'emberslime.ink',
-    'cragshell.body', 'cragshell.line', 'cragshell.ink', 'stormwing.body', 'stormwing.glow', 'stormwing.line',
-    'stormwing.ink', 'cinder.body', 'cinder.glow', 'cinder.line', 'cinder.ink', 'magmaram.body', 'magmaram.glow',
-    'magmaram.line', 'magmaram.ink', 'bramble.body', 'bramble.line', 'bramble.ink', 'moth.body', 'moth.glow',
-    'moth.line', 'moth.ink', 'gourd.body', 'gourd.line', 'gourd.ink', 'gourdsleep.body', 'gourdsleep.line',
-    'gourdsleep.ink', 'frostwisp.body', 'frostwisp.glow', 'frostwisp.line', 'frostwisp.ink',
-    // v303: the Duskmarch's creatures
-    'bristle.body', 'bristle.line', 'bristle.ink', 'wasp.body', 'wasp.line', 'wasp.ink', 'stump.body', 'stump.line',
-    'stump.ink', 'stumpsleep.body', 'stumpsleep.line', 'stumpsleep.ink', 'rattler.body', 'rattler.line', 'rattler.ink',
-    'shambler.body', 'shambler.line', 'shambler.ink', 'haunt.body', 'haunt.glow', 'haunt.line', 'haunt.ink'],
+  layers: MONSTER_LAYERS,   // generated with the sheet by tools/sprites/monsters.py from art/monsters/
   // v349: code: the drawing in code (render/sprites.js CODE_ART) a kind shows until this sheet loads, or if it never
   // does: its own, or one it grew from (the sand bull a boar's). Every creature names one (tests/creature-sprites.test.mjs).
   kinds: {

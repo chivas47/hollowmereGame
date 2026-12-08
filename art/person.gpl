@@ -1,0 +1,41 @@
+GIMP Palette
+Name: Hollowmere people
+Columns: 4
+#
+240 192 152	S skin
+214 160 122	s skin, shade
+176 122  90	z skin, deep shade
+ 96  66  46	F shoes
+ 64  44  32	f shoes, shade
+ 84 110 160	P trousers
+ 64  86 130	p trousers, shade
+ 46  62  98	q trousers, deep shade
+200  72  64	C shirt
+160  52  48	c shirt, shade
+118  36  34	k shirt, deep shade
+226 176  74	H hair
+186 134  48	h hair, shade
+140  96  30	j hair, deep shade
+150  96  56	B beard
+112  70  40	b beard, shade
+130 170  90	A hat
+ 98 134  66	a hat, shade
+ 70  98  46	n hat, deep shade
+232 222 110	N hat band
+190 180  70	m hat band, shade
+236 226 200	X apron / cardigan (acc)
+200 188 160	x acc, shade
+120 200 200	V scarf / mittens
+ 84 160 160	v scarf, shade
+ 56 120 120	w scarf, deep shade
+170 120 190	L bag
+134  90 150	l bag, shade
+ 98  64 112	g bag, deep shade
+ 43  33  26	E eye (on skin)
+255 128 140	R cheek blush (on skin, see-through)
+200 230 255	G shine (see-through white)
+233 196 106	Y brass
+176 146  96	O spectacle frame
+255 255 255	W glint (see-through white)
+ 96  80  64	U button (see-through dark)
+ 20  20  20	D soft shadow
