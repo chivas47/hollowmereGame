@@ -64,7 +64,10 @@ export const PLACED_SHEET = {
   sheet: 'placed', w: 16, h: 32, origin: [0, -16],
   order: ['emberbomb', 'blastbomb', 'greatbomb', 'slimepress', 'chest', 'bigchest', 'sign', 'farmcomputer', 'minibin', 'sprinkler',
     'sprinkler2', 'sprinkler3', 'crock', 'churn', 'vat', 'brewbarrel', 'eggpress', 'loom', 'oilpress', 'beebox', 'gemcopier', 'dryer',
-    'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure'],
+    'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
+    'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',   // 137c, 145: the lantern and order keepsakes
+    'statue_rootgnawer', 'statue_drownedregent', 'statue_tombking', 'statue_prismgolem', 'statue_emberwyrm', 'statue_boneabbot',   // 143: Aurel's statues
+    'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'recycler'],   // the recycler had no art (drawn as a crock)
 };
 export const FURN_SHEET = {
   sheet: 'furniture', w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],

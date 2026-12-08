@@ -100,7 +100,7 @@ addInteraction(72, ({ tile, mapId, item }) => {
   if (key === 'slimepen' && item === 'can') {
     if (G.S.water <= 0) { notify('The can is empty.'); return true; }
     G.S.water--; G.S.slimes.trough = G.S.day;
-    notify('Filled the trough.'); emit('sfx', 'water'); changed();
+    notify('Filled the trough.'); emit('sfx', 'can'); changed();   // the watering can's sound ('water' never existed, so the trough was silent)
     return true;
   }
   emit(key === 'pond' ? 'ui:pond' : 'ui:slimepen');
