@@ -91,6 +91,18 @@ Esc or a controller's B opens the same settings. A live reload in a viewer that 
 
 Right after the opening a new farm gets a guide (data/guide.js): one step at a time, a few words at the top of the field with the key to press, an arrow on the spot and a pulse on the slot to pick. Steps: the field (v310: one looping step that names the next action each moment: till, plant, water, switch seeds when a type runs out, refill the can; the tool to take first, then the key; the arrow on a tile that fits; the first seed one tile at a time, then the tool in hand first; a count of seeds planted; ends when every seed that grows this season is in and watered, at most 9), walk west to the village, say hello, and from 6 pm go to bed. A finished field and the first hello each get a line and a chime. Each moves on as soon as it is done (a step already done is passed over); day two ends it. Off its map a step says to head back to the farm. Skip ends it; old farms load with it off. While it shows, the corner goal is hidden. Pays nothing.
 
+## The first day, measured (roadmap 136c)
+
+`node tools/firstday.mjs` plays new farms on the new-game layout as a new farmer: the guided first day's arrow, then the corner goal, plus the chores the game teaches (water the dry, harvest the ripe, ship before bed, more seeds when they run out). Every move is a real path over the tiles at walking speed (62 px a second), and every tool use takes its swing plus 1.4 seconds of a new player's pause, all on the real clock (5 seconds a 10 minutes). The pause comes from Stardew's first morning: a new player has 15 parsnips in by about 8:00, some 1.7 seconds an action. The curious farmer also walks on to town on the first morning, as Stardew's new players find the shop; the strict one goes only where the screen points. tests/firstday.test.mjs holds the targets, Stardew's first days scaled to ours:
+
+| Target (Stardew) | Curious | Strict |
+|---|---|---|
+| Field planted and watered by 8:00 (15 parsnips by about 8:00) | 07:37, latest 07:39 | the same |
+| A hello on the first morning | 07:55 | the same |
+| First thing bought on day one, before noon (the general store opens at 9:00; most new players shop that morning) | day one, 09:27 | day six (not held: see known issues) |
+| First crop shipped by day five, paid by the morning of day six (parsnips: 4 days) | shipped day four, paid day five | the same |
+| 40% to 85% of the energy left after day one (planting and clearing take some 60 to 100 of 270) | 180 of 270 | 234 (not held) |
+
 ## Arrows for the first week (v312, roadmap 104)
 
 After the guided first day, the first week's goal in the corner gets an arrow (data/firstweek.js aim): on the goal's map at the thing to do (the nearest dry seed, a neighbour who is out, forage, the bin, the cave mouth), elsewhere at the exit starting the shortest way there (systems/wayfind.js, by fewest map changes). Off screen, a chevron at the view's edge points toward it. Say hello (v313) keeps to one neighbour: the nearest out where you are (else one out in the village, then the town), followed to another map by the way there, chosen again only when they go indoors; it points at them on any map. Hidden with the Objective setting off.
@@ -1991,6 +2003,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 136c: A new farmer who goes only where the screen points first reaches town, and Fenn's seeds, on day six, when the Into town goal opens; their first day uses 36 of 270 energy. Stardew's new players find the shop on the first morning. Moving Into town earlier, or a guide step to Fenn's after the hello, is Nuno's call (tools/firstday.mjs shows both farmers).
 - 137a: Only the spouse, the roommate and the dinner guests comment on the rooms; other neighbours never come in, so they only hear news of renovations and finished sets. Moving furniture around or taking it out gives no remark; selling a set's piece does not undo the news.
 
 - v331: The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).
