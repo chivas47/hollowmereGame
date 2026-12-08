@@ -1,4 +1,4 @@
-# Builds assets/sprites/scenery.png (v-next): python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]
+# Builds assets/sprites/scenery.png: python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]
 # The scenery props of render/scenery.js (data/scenery.js): bushes, boulders, stumps, woodpiles, hay, barrels, planters,
 # pots and flower beds, 16x16 over the grass, a column per prop in the order of SCENERY_SHEET.order (src/data/sprites.js)
 # and a row per season: spring, summer, autumn, winter (with its snow). Letter grids from one palette, taken from the
