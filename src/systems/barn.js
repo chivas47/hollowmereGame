@@ -9,7 +9,7 @@ import { BARN } from '../data/upgrades.js';
 import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
-import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote } from './livestock.js';
+import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
 
 const SPEED = 10;
 
@@ -78,7 +78,7 @@ addInteraction(94, ({ tx, ty, mapId }) => {
   const i = pick(herd, G.S.animals, tx, ty);
   if (i < 0) return false;
   const st = G.S.animals[i];
-  if (st.pet === G.S.day) { notify(`${st.name} is already content today.`); return true; }
+  if (handPetted(st)) { notify(`${st.name} is already content today.`); return true; }   // 149: the auto-petter's pet leaves room for yours
   pet(st);
   const tool = animalDef(st.kind).tool;
   const note = tool && !G.S.ranch[tool] ? `It has nothing for you without ${tool === 'pail' ? 'a milk pail' : 'shears'} from the barn.`
@@ -94,7 +94,7 @@ addInteraction(94, ({ tx, ty, mapId }) => {
 addPrompt(94, ({ tx, ty, mapId }) => {
   if (!barnBuilt() || mapId !== pen?.map) return null;
   const st = G.S.animals[pick(herd, G.S.animals, tx, ty)];
-  return st && st.pet !== G.S.day ? `Pet ${st.name}` : null;
+  return st && !handPetted(st) ? `Pet ${st.name}` : null;
 });
 
 // v98: the barn's door takes you inside; the hay hopper there opens the barn dialog (systems/venues.js).

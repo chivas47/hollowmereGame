@@ -119,7 +119,7 @@ export function newState() {
     coopGoods: {},                                      // v28: item -> how many wait in the coop
     goodsTier: {},                                      // v28: item -> [plain, fine, prime, heirloom] of what waits in the coop and barn
     levels: { coop: 0, barn: 0 }, levelUp: { coop: false, barn: false },   // v28: big and deluxe coop and barn; levelUp: Bram builds it tonight
-    ranch: { pail: false, shears: false },              // v28: tools bought at the barn
+    ranch: { pail: false, shears: false, autopetCoop: false, autopetBarn: false },   // v28: tools bought at the barn; 149: auto-petters
     feed: 0,                                            // chicken feed at the coop
     projects: {},                                       // village projects funded: key -> true
     hp: 100, maxHp: 100,                                // health, only lost in the mine

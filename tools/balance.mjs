@@ -46,6 +46,7 @@ const STRATEGIES = {
     // v28: more livestock. The big coop comes in year one like a player's; the rest take hundreds of wood, so they come last.
     'bigbarn', 'cow', 'cow', 'goat', 'goat',
     'deluxecoop', 'rabbit', 'rabbit', 'deluxebarn', 'shears', 'sheep', 'sheep', 'pig', 'pig',
+    'autopet:coop', 'autopet:barn',   // 149: once the animals are many, the rounds are done by machine
     // v30: the mill needs cloth, so a loom comes first. v63: the shed comes right after the greenhouse, so machines go
     // inside it and the farm keeps room for buildings. The bot picks the first free spot from the bottom right.
     'lodge:saber', 'lodge:cutlass',   // v37: the lodge's weapons, skipped if the bot has not been deep enough
@@ -130,7 +131,8 @@ const { cook, eat, kitchen } = await load('systems/cooking.js');
 const { RAW_FOOD } = await load('data/food.js');   // v300: raw food gives energy
 // The bot's professions (v34): the selling and yield picks, Stardew's usual money route.
 const PICKS = { farming: ['tiller', 'artisan'], ranching: ['rancher', 'coopkeeper'], foraging: ['forester', 'lumberjack'], mining: ['miner', 'blacksmith'], fishing: ['fisher', 'angler'], combat: ['fighter', 'brute'] };
-const { HOMES, homeOf, level, noRoom, buyLivestock, orderLevel, buyTool, penOf } = await load('systems/livestock.js');
+const { HOMES, homeOf, level, noRoom, buyLivestock, orderLevel, buyTool, penOf, buyAutoPetter, hasAutoPetter } = await load('systems/livestock.js');
+const { AUTOPETTER } = await load('data/upgrades.js');
 const { craft, learnt } = await load('systems/crafting.js');
 const { isPot, potDaysLeft } = await load('systems/gardenpots.js');   // v217
 await load('systems/surprises.js');   // v218: overnight surprises (a fairy, a meteorite, an owl, a figure)
@@ -262,6 +264,7 @@ function simulate(runSeed) {
       ok: () => level(home) < lv, buy: () => track('buildings', () => orderLevel(home)) };
   }
   for (const k of Object.keys(BARN.tools)) GOAL[k] = { cost: () => BARN.tools[k].cost, needs: () => ({}), ok: () => !S().ranch[k], buy: () => track('upgrades', () => buyTool(k)) };
+  for (const home of ['coop', 'barn']) GOAL[`autopet:${home}`] = { cost: () => AUTOPETTER.cost, needs: () => ({}), ok: () => S().built[home] === true && !hasAutoPetter(home), buy: () => track('upgrades', () => buyAutoPetter(home)) };   // 149
   for (const [k, s] of Object.entries(SITES).filter(([, x]) => x.placed)) {
     GOAL[k] = { shop: 'carpenter', cost: () => s.def.cost, needs: () => s.def.needs, ok: () => !S().built[k],
       site: true, buy: () => track('buildings', () => { const at = botSite(k); GOAL[k].noSite = !at; return !!at && siteAt(k, 'new', at.x, at.y); }) };
@@ -434,6 +437,7 @@ function simulate(runSeed) {
     const back = { map: S().map, x: S().x, y: S().y, dir: S().dir };
     for (const [group, home] of [[flock, 'coop'], [herd, 'barn']]) {
       const map = penOf(home).map;
+      if (hasAutoPetter(home)) continue;   // 149: the machine did it this morning
       group.forEach((a) => { const t = tileOf(a.x, a.y); use(map, t.tx, t.ty, 'hoe'); spend(TIME.pet); });
     }
     if (S().map !== back.map) { placePlayer(back.map, 0, 0, back.dir); Object.assign(S(), back); }   // out of the coop or barn again
