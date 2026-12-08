@@ -14,6 +14,7 @@ import { affordable } from './upgrades.js';
 import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
+import { TEMPERAMENTS, TEMPER_KEYS, SHY_TRUSTS } from '../data/temperament.js';   // 146
 
 export const HOMES = {
   coop: { def: COOP, list: () => G.S.chickens, goods: () => G.S.coopGoods, food: 'feed', place: 'coop' },
@@ -122,8 +123,29 @@ export function buyTool(k) {
 export function pet(a) {
   a.pet = G.S.day;
   const twice = homeOf(kindOf(a)) === 'coop' ? has('coopkeeper') : has('shepherd');   // v34
-  a.love = Math.min(LOVE.max, (a.love || 0) + LOVE.pet * (twice ? 2 : 1));
+  a.love = Math.min(LOVE.max, (a.love || 0) + Math.round(petGain(a) * (twice ? 2 : 1)));
 }
+
+// 146: an animal's temperament (data/temperament.js), from its kind and name, the same every day and on every load.
+export function temperOf(a) {
+  let h = 2166136261; for (const ch of `${kindOf(a)}:${a.name}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return TEMPER_KEYS[(h >>> 0) % TEMPER_KEYS.length];
+}
+// What one pet gives this animal now: its temperament's share until it trusts you, then Stardew's 15.
+export const petGain = (a) => { const t = TEMPERAMENTS[temperOf(a)]; return (a.love || 0) < t.until ? LOVE.pet * t.pet : LOVE.pet; };
+// How it wanders: the pause scale, and whether it goes toward you (1), away (-1) or neither (0).
+export function wander(a) {
+  const t = TEMPERAMENTS[temperOf(a)];
+  return { wait: t.wait, near: t.near < 0 && (a.love || 0) >= SHY_TRUSTS ? 0 : t.near };
+}
+// A wander target for a pen: toward or away from the farmer when the temperament says so (the best of a few tries).
+export function wanderPoint(pen, near, px, py) {
+  if (!near) return penPoint(pen);
+  let best = null, bestD = 0;
+  for (let i = 0; i < 4; i++) { const p = penPoint(pen), d = Math.hypot(p.x - px, p.y - py) * -near; if (!best || d > bestD) { best = p; bestD = d; } }
+  return best;
+}
+export const pettedNote = (a) => `${a.name} ${TEMPERAMENTS[temperOf(a)].petted}`;
 
 // ---- Overnight ----
 const inYard = (x, y, yd) => x >= yd.x0 && x <= yd.x1 && y >= yd.y0 && y <= yd.y1;

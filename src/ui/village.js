@@ -12,6 +12,9 @@ import { affordable } from '../systems/upgrades.js';
 import { nextFestival, contestItems, enterContest, buyStall, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange } from '../systems/festivals.js';
 import { CLOTHES } from '../data/clothing.js';
 import { markLabel, ORDERS } from '../data/orders.js';
+import { SHOW, TEMPERAMENTS } from '../data/temperament.js';   // 146
+import { showEntry, showable, showOpen, enterShow } from '../systems/show.js';
+import { temperOf, hearts as livestockHearts } from '../systems/livestock.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
@@ -54,6 +57,16 @@ function board() {
   openModal(`<h2>Quest board</h2><p class="role">Requests from your neighbours. Requests completed: ${S.questsDone || 0}. You have <b>${fmtGold(S.gold)}</b>.</p>${notes}${orders}${fest}${projects}`, [['Close', closeModal, true]]);
 }
 
+// 146: the Grange Fair's livestock class: one animal, once a year (systems/show.js).
+function livestockClass() {
+  const done = showEntry(), list = showable();
+  let h = `<h3>Livestock class</h3>`;
+  if (done) return h + `<p class="gift">${done.name} took ${done.rank.toLowerCase()} (${done.score} points), ${fmtGold(done.gold)}.</p>`;
+  h += `<p class="role">Show one animal. The judges look at how much it trusts you, whether it was petted today and its manner. Prizes: ${SHOW.ranks.map((r) => `${r.label} ${fmtGold(r.gold)}`).join(', ')}.</p>`;
+  if (!list.length) return h + '<p class="role">You have no animals to show yet.</p>';
+  return h + list.map(({ home, i, a }) => `<div class="shoprow"><div><b>${a.name}</b><span>${TEMPERAMENTS[temperOf(a)].name}, ${livestockHearts(a)} of 5 hearts${a.pet === G.S.day ? ', petted today' : ''}</span></div><div class="btns"><button data-show="${home}:${i}" ${showOpen() ? '' : 'disabled'}>Show</button></div></div>`).join('');
+}
+
 function festival() {
   const f = festivalToday(); if (!f) { closeModal(); return; }
   let html = `<h2>${f.name}</h2><p>${f.intro}</p>`;
@@ -81,6 +94,7 @@ function festival() {
         + `<div class="btns"><button data-judge ${display.length ? '' : 'disabled'}>Call the judges</button></div><h3>Your bag</h3>`
         + (have.filter((k) => !display.includes(k)).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${grangeKind(k)}</span></div><div class="btns"><button data-gin="${k}" ${display.length >= g.slots ? 'disabled' : ''}>Add</button></div></div>`).join('') || '<p class="role">Nothing more to show: bring crops, fruit, forage, fish, animal products, artisan goods, dishes or gems.</p>');
     }
+    html += livestockClass();   // 146
   } else if (f.kind === 'dance') {   // v58
     const done = entry(f);
     if (done?.with) html += `<p class="gift">You danced with ${npcName(done.with)} around the ribbon pole. See you next spring.</p>`;
@@ -144,6 +158,12 @@ $('#mbody').addEventListener('click', (e) => {
   const gin = e.target.closest('[data-gin]'), gout = e.target.closest('[data-gout]');   // v59
   if (gin && !gin.disabled) { display.push(gin.dataset.gin); festival(); return; }
   if (gout) { display = display.filter((k) => k !== gout.dataset.gout); festival(); return; }
+  const sh = e.target.closest('[data-show]');   // 146
+  if (sh && !sh.disabled) {
+    const [home, i] = sh.dataset.show.split(':'), r = enterShow(home, +i);
+    if (r) emit('ui:message', { title: r.rank.label, text: `The judges walk round ${r.name}, check its coat and its manners, and make notes. ${r.score} points: ${r.rank.label.toLowerCase()}, and ${fmtGold(r.rank.gold)}.` });
+    return;
+  }
   if (e.target.closest('[data-judge]')) {
     const r = judgeGrange(display);
     if (r) { display = []; emit('ui:message', { title: r.rank.label, text: `The judges walk along your display, whispering and making notes. ${r.score} points: ${r.rank.label.toLowerCase()}, and ${fmtGold(r.rank.gold)}.` }); }

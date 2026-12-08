@@ -9,7 +9,7 @@ import { BARN } from '../data/upgrades.js';
 import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
-import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick } from './livestock.js';
+import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote } from './livestock.js';
 
 const SPEED = 10;
 
@@ -47,17 +47,20 @@ on('day:start', (report) => {
 addUpdater((dt) => {
   if (!barnBuilt()) return;
   syncHerd();
-  for (const a of herd) {
+  herd.forEach((a, i) => {
     a.moving = false;
-    if (G.S.map === pen.map && Math.hypot(G.S.x - a.x, G.S.y - a.y) < 24) continue;   // hold still to be petted
-    if (a.wait > 0) { a.wait -= dt; continue; }
+    if (G.S.map === pen.map && Math.hypot(G.S.x - a.x, G.S.y - a.y) < 24) return;   // hold still to be petted
+    if (a.wait > 0) { a.wait -= dt; return; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-    if (d < 1) { const p = randomYardPoint(); a.tx = p.x; a.ty = p.y; a.wait = 2 + Math.random() * 4; continue; }
+    if (d < 1) {   // 146: where next and how long first, by temperament
+      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, G.S.map === pen.map ? w.near : 0, G.S.x, G.S.y);
+      a.tx = p.x; a.ty = p.y; a.wait = (2 + Math.random() * 4) * w.wait; return;
+    }
     const step = Math.min(d, SPEED * dt);
     a.x += (dx / d) * step; a.y += (dy / d) * step;
     if (Math.abs(dx) > 0.5) a.dir = dx < 0 ? 'left' : 'right';
     a.moving = true;
-  }
+  });
 });
 
 addEntities(() => (!barnBuilt() || G.S.map !== pen?.map ? [] : herd.map((a, i) => ({
@@ -80,7 +83,7 @@ addInteraction(94, ({ tx, ty, mapId }) => {
   const tool = animalDef(st.kind).tool;
   const note = tool && !G.S.ranch[tool] ? `It has nothing for you without ${tool === 'pail' ? 'a milk pail' : 'shears'} from the barn.`
     : G.S.hay > 0 ? '' : 'The loft is out of hay: it needs hay or grass tonight.';
-  notify(`You pet ${st.name}. ${note}`.trim());
+  notify(`You pet ${st.name}. ${pettedNote(st)} ${note}`.trim());   // 146
   emit('gather', { skill: 'ranching', xp: 2 });
   emit('sfx', 'pet');
   changed();

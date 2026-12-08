@@ -8,7 +8,7 @@ import { COOP } from '../data/upgrades.js';
 import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
 import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
-import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint } from './livestock.js';
+import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote } from './livestock.js';
 
 const SPEED = 14;
 
@@ -48,18 +48,21 @@ on('day:start', (report) => {
 addUpdater((dt) => {
   if (!built()) return;
   syncFlock();
-  for (const c of flock) {
+  flock.forEach((c, i) => {
     c.moving = false;
     const near = G.S.map === pen.map && Math.hypot(G.S.x - c.x, G.S.y - c.y) < 22;
-    if (near) continue;   // hold still so the player can pet
-    if (c.wait > 0) { c.wait -= dt; continue; }
+    if (near) return;   // hold still so the player can pet
+    if (c.wait > 0) { c.wait -= dt; return; }
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
-    if (d < 1) { const p = randomYardPoint(); c.tx = p.x; c.ty = p.y; c.wait = 1 + Math.random() * 3; continue; }
+    if (d < 1) {   // 146: where next and how long first, by temperament
+      const w = G.S.chickens[i] ? wander(G.S.chickens[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, G.S.map === pen.map ? w.near : 0, G.S.x, G.S.y);
+      c.tx = p.x; c.ty = p.y; c.wait = (1 + Math.random() * 3) * w.wait; return;
+    }
     const step = Math.min(d, SPEED * dt);
     c.x += (dx / d) * step; c.y += (dy / d) * step;
     if (Math.abs(dx) > 0.5) c.dir = dx < 0 ? 'left' : 'right';
     c.moving = true;
-  }
+  });
 });
 
 addEntities(() => (!built() || G.S.map !== pen?.map ? [] : flock.map((c, i) => ({
@@ -79,7 +82,7 @@ addInteraction(95, ({ tx, ty, mapId }) => {
   const hen = G.S.chickens[i];
   if (hen.pet === G.S.day) { notify(`${hen.name} is already content today.`); return true; }
   pet(hen);
-  notify(`You pet ${hen.name}. ${kindOf(hen) === 'rabbit' ? 'Its nose twitches.' : 'It chirps happily.'}`);
+  notify(`You pet ${hen.name}. ${pettedNote(hen)}`);   // 146: as its temperament takes it
   emit('gather', { skill: 'ranching', xp: 2 });
   emit('sfx', 'pet');
   changed();
