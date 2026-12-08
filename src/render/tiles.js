@@ -9,7 +9,7 @@ import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
-import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
+import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, SCENERY_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { BUILDINGS } from '../data/buildings.js';
@@ -1545,6 +1545,8 @@ export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(D
 export function drawProp(g, t, x, y, p) {
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
+  const C = SCENERY_SHEET, m = C.order.indexOf(t), row = C.rows.indexOf(p.season);
+  if (m >= 0 && row >= 0 && !!p.snow === (C.rows[row] === 'Winter') && ready(C.sheet)) return g.drawImage(sheet(C.sheet).img, m * C.size, row * C.size, C.size, C.size, x * T, y * T, C.size, C.size);
   const P = PROPS_SHEET, i = P.order.indexOf(t);
   if (i >= 0 && ready(P.sheet)) return g.drawImage(sheet(P.sheet).img, i * P.size, 0, P.size, P.size, x * T, y * T, P.size, P.size);
   const V = VARIANTS_SHEET, j = PROP_VARIANT[t] ? V.order.indexOf(variantKey(t, x, y, p)) : -1;

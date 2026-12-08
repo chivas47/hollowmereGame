@@ -220,6 +220,10 @@ Lit bombs use the bomb frames of placed.png.
 
 432 x 32 (roadmap 97b). Built by `tools/sprites/dusk.py`. Frames are 16 x 16 over the tile with no ground, one column per piece in the order of `DUSK_SHEET.names` (`src/data/sprites.js`): three weed clumps, five headstones, the crypt roof and front as left end, middle, centre and right end, the crypt door shut and open, the railing, three dead trees, the Tangle's chest shut and open, a coffin, the great sarcophagus shut and open. Row 0 as drawn, row 1 winter (snow on the tops, the greens gone dull). `render/tiles.js` picks a variant per tile; every piece keeps its code-drawn fallback. Original art.
 
+## scenery.png
+
+144 x 64. Built by `tools/sprites/scenery.py`. Frames are 16 x 16 over the grass with no ground, one column per scenery prop in the order of `SCENERY_SHEET.order` (`src/data/sprites.js`): bush, boulder, stump, woodpile, hay, barrels and crate, planter, pots, flower bed. One row per season: spring, summer, autumn, winter (snowy). Taken from the code art in `render/scenery.js`, which stays as the fallback. Original art.
+
 ## Credits
 
 | File | Author | Licence |
@@ -243,6 +247,7 @@ Lit bombs use the bomb frames of placed.png.
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
 | buildings.png, buildings-winter.png | Hollowmere Farm (original, v88, from the game's code art; redrawn v201 to v203) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
+| scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |
 | tools.png | Hollowmere Farm (original, v90; redrawn v211) | same as the game |
 | weapons.png | Hollowmere Farm (original, v293) | same as the game |
