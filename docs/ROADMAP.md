@@ -632,6 +632,19 @@ Claude's proposal, all `needs decision`: the game has every system but no outsid
 | 142 | A recap of each day | ui | done (chivas47/hollowmereGame#468) | Nuno (December 2026): Stardew's end-of-day summary, at 6 am since you need not sleep. A Yesterday page before the morning news: what was shipped by kind and item (icon, count, quality, gold), then your day (skill levels, fish, creatures, neighbours talked with, gold morning to night). New save fields binItems and dayStart. No numbers change. |
 | 140d | Polish: the Farms button and the arrow to the village | polish | done (chivas47/hollowmereGame#479) | Finds 64 and 65 (Nuno, December 2026: go with Claude's pick). The Farms page's first button says Switch farm; the guide's arrow on an exit at the map's edge points out of the map, not down. |
 
+## A valley that remembers (December 2026)
+
+Claude's review (December 2026) of an outside list of suggestions ("Hollowmere: A Living Valley"): make the systems already in the game matter more, not add more of them. The list's own "gaps" were already done or in progress (137a to 137i). All rows `needs decision`. Suggested order: 135 (the playtest with strangers) first, then 143, 144, 145, 146. Use "what else does this touch?" as a check on every new roadmap row, not as a phase of its own.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 143 | The valley remembers | feature | needs decision | `G.S.news` keeps only yesterday. A permanent record of milestones (first boss beaten, museum totals reached, festival wins, wealth levels, marriage, children, restoration left undone for a long time) that neighbours bring up through systems/topics.js and talk, the way Stardew uses event flags and mail. No hidden reputation scores (nothing to scale them from, and nothing a player sees). Titles in the journal come from the same record (absorbs the suggestion of long-term goals). Decisions: which milestones, and whether titles give anything (137j: achievements give no reward). |
+| 144 | The history behind the artifacts | feature | needs decision | Every museum artifact gets a line of history; complete sets unlock a scene with Aldous and a page of the valley's history in the journal. Mostly writing; links digging, the museum and a neighbour. Decisions: how many sets, and what the last one reveals. |
+| 145 | Special orders that leave a mark | feature | needs decision | New rows in data/orders.js whose reward lasts beyond the gold: a dish added to the Lantern's menu, a decoration, a heart scene. Gold stays on Stardew's scale (1,000g to 3,000g). Not market prices that change with season or supply (that breaks fixed Stardew-scale prices and the balance bot). |
+| 146 | Animals with character, and a livestock show | feature | needs decision | Each animal gets a trait at birth or purchase (friendly, shy, greedy, lazy) that changes how fast it warms to you and how it acts around the pen; a livestock class at one festival, judged like the grange display. Not breeding or inherited traits (Stardew has none; a save change and new colour art). Decision: which festival, and whether a trait affects product quality. |
+
+Left out on purpose (Claude's picks, Nuno can override): soil health and crop rotation (no Stardew counterpart, a chore added to the main loop), market prices that rise and fall, breeding genetics, six hidden reputation scores, new pastime systems (bugs, birds, board games), children growing past toddler (Nuno: 137j).
+
 ## Done
 
 | Item | PR |
