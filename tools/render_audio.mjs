@@ -6,8 +6,9 @@
 // context in headless Chromium. Loops (music, ambient beds) are recorded a little longer and the ringing tail is
 // folded back over the start, so the file loops without a seam. Every file is normalized to a peak of 90% and mono
 // 16-bit WAV at 22,050 Hz; its gain in data/audio.js is set so it plays exactly as loud as the generator did.
-// Run it again after changing a generator. Files you replaced by hand are overwritten for the ids you name, so name
-// only the ones you mean to re-record.
+// Each file written is fingerprinted in assets/audio/placeholders.json, so tools/audio_list.mjs can tell it from a
+// finished recording. Run it again after changing a generator. With no ids, a file you replaced by hand is kept;
+// naming its id re-records it all the same, so name only the ones you mean to.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, normalize, extname } from 'node:path';
@@ -22,6 +23,11 @@ const RATE = 22050, PEAK = 0.9;
 const { chromium } = createRequire(import.meta.url)('playwright');
 const { ALL_AUDIO, AUDIO_DIR, filesOf } = await import(join(ROOT, 'src/data/audio.js'));
 const { TRACKS } = await import(join(ROOT, 'src/data/musicTracks.js'));   // v318: the music database
+const { hashOf, readManifest, writeManifest, statusOf } = await import(join(ROOT, 'tools/audio_status.mjs'));
+const placeholders = readManifest();   // every file written here is fingerprinted as a placeholder (audio_list.mjs)
+// Roadmap 151: a run naming no ids leaves finished recordings (not a placeholder any more) alone; name an id to
+// re-record it all the same.
+const keep = (file) => { if (ONLY.length || statusOf(file, placeholders) !== 'replaced') return false; console.log(`${file.padEnd(50)} kept: a finished recording`); return true; };
 
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.html': 'text/html', '.png': 'image/png' };
 const server = createServer((req, res) => {
@@ -91,7 +97,7 @@ const gains = {};
 // encoded to Ogg Vorbis with ffmpeg (a tenth of the WAV's size). The gain goes on the track's line in that file.
 const trackGains = {};
 for (const t of TRACKS) {
-  if (ONLY.length && !ONLY.includes(t.id)) continue;
+  if ((ONLY.length && !ONLY.includes(t.id)) || keep(t.file)) continue;
   const loop = t.loop !== false, s = shape('music', await record('music', t.id, loop ? 18 : 5, RATE, { recipe: t.gen, bars: t.bars || 4, loop }));
   const peak = s.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
   for (let i = 0; i < s.length; i++) s[i] *= PEAK / peak;
@@ -100,6 +106,7 @@ for (const t of TRACKS) {
   writeFileSync(tmp, wav(s));
   if (out.endsWith('.ogg')) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libvorbis', '-q:a', '4', out]);
   else writeFileSync(out, wav(s));
+  placeholders[t.file] = hashOf(out);
   trackGains[t.id] = +(peak / PEAK).toPrecision(3);
   console.log(`${t.file.padEnd(42)} ${(s.length / RATE).toFixed(2)} s  gain ${trackGains[t.id]}`);
 }
@@ -110,7 +117,7 @@ for (const [kind, group] of Object.entries(ALL_AUDIO)) {
     // v343: a pool's first file is always recorded (its peak sets the entry's gain); its other slots only while they
     // have no file yet, each a fresh take of the generator (footsteps and calls vary from take to take), so a
     // variant you recorded is never overwritten.
-    filesOf(entry).forEach((f, i) => { if (i === 0 || !existsSync(join(ROOT, AUDIO_DIR, f))) todo.push({ kind, id, file: f, first: i === 0 }); });
+    filesOf(entry).forEach((f, i) => { if ((i === 0 && !keep(f)) || !existsSync(join(ROOT, AUDIO_DIR, f))) todo.push({ kind, id, file: f, first: i === 0 }); });
   }
 }
 for (const { kind, id, file, first } of todo) {
@@ -121,11 +128,13 @@ for (const { kind, id, file, first } of todo) {
     const out = join(ROOT, AUDIO_DIR, file);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, wav(s));
+    placeholders[file] = hashOf(out);
     if (first) gains[file] = +(peak / PEAK).toPrecision(3);
     console.log(`${file.padEnd(50)} ${(s.length / RATE).toFixed(2)} s${first ? `  gain ${gains[file]}` : '  (variant)'}`);
   }
 }
 await browser.close(); server.close();
+writeManifest(placeholders);
 
 // The gains into data/audio.js, on the line of each file written.
 const dataPath = join(ROOT, 'src/data/audio.js');

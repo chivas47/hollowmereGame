@@ -49,7 +49,7 @@ test('files follow the naming rules, sit in their kind\'s folder, and nothing un
   for (const e of Object.values(STEP_FILES).flatMap(filesOf)) assert.match(e, /^sfx\/footsteps\//);
   assert.equal(new Set(entries.map((e) => e.file)).size, entries.length, 'no two sounds share a file');
   const listed = new Set(entries.map((e) => e.file));
-  for (const p of walk(DIR)) { const f = relative(DIR, p); if (!f.endsWith('.md')) assert.ok(listed.has(f), `${f} is not in data/audio.js or data/musicTracks.js`); }
+  for (const p of walk(DIR)) { const f = relative(DIR, p); if (!/\.(md|json)$/.test(f)) assert.ok(listed.has(f), `${f} is not in data/audio.js or data/musicTracks.js`); }
 });
 
 test('the README lists every file, written from the data (node tools/audio_list.mjs --readme)', () => {
@@ -68,4 +68,16 @@ test('pools: four takes of every footstep and of birdsong, three of the busiest 
     if (e.files.length < 2) continue;
     assert.equal(new Set(e.files.map((f) => readFileSync(join(DIR, f)).toString('base64'))).size, e.files.length, `${id}: the takes differ`);
   }
+});
+
+// Roadmap 151: which files are still generated placeholders (tools/audio_status.mjs), for briefing and tracking a sound
+// designer. The fingerprints may only name files the game lists, so a renamed or dropped sound leaves none behind.
+test('placeholder fingerprints name only listed files; a file differing from its fingerprint counts as finished', async () => {
+  const { readManifest, classify } = await import('../tools/audio_status.mjs');
+  const m = readManifest(), listed = new Set([...TRACKS.map((t) => t.file), ...Object.values(ALL_AUDIO).flatMap((g) => Object.values(g).flatMap(filesOf))]);
+  for (const [f, h] of Object.entries(m)) { assert.ok(listed.has(f), `${f} in placeholders.json is not a listed file`); assert.match(h, /^[0-9a-f]{40}$/, f); }
+  assert.equal(classify(false, null, 'a'), 'missing');
+  assert.equal(classify(true, 'a', 'a'), 'placeholder');
+  assert.equal(classify(true, 'b', 'a'), 'replaced');
+  assert.equal(classify(true, null, undefined), 'replaced');   // a file the recorder never wrote is someone's work
 });
