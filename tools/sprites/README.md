@@ -13,6 +13,7 @@ Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pil
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |
+| scenery.png | `python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]` (letter grids taken from `render/scenery.js`, a row per season; a new scenery prop needs its art here and its key in `SCENERY_SHEET.order`) |
 | tools.png | `python3 tools/sprites/tools.py assets/sprites/tools.png [preview.png]` (v211: letter grids; handles run through the grip at (4, 12)) |
 | furniture.png | `python3 tools/sprites/furniture.py assets/sprites/furniture.png [preview.png]` (v207: letter grids in the main, second and ink bands; a new shape needs its art here and its name in `FURN_SHEET.order`) |
 | placed.png | `python3 tools/sprites/placed.py assets/sprites/placed.png [preview.png]` (v206: letter grids from one palette; a new placed kind needs its art here and its name in `PLACED_SHEET.order`) |

@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PLACED_KINDS } from '../src/render/sprites.js';
-import { PLACED_SHEET } from '../src/data/sprites.js';
+import { PLACED_SHEET, SCENERY_SHEET, SHEET_FILES } from '../src/data/sprites.js';
+import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
 import { SFX } from '../src/audio/sfx.js';
 
@@ -17,6 +18,14 @@ test('every placed object has a frame in placed.png, and the sheet holds exactly
   const png = readFileSync(`${ROOT}assets/sprites/placed.png`);
   assert.equal(png.readUInt32BE(16), PLACED_SHEET.order.length * PLACED_SHEET.w, 'sheet width');
   assert.equal(png.readUInt32BE(20), PLACED_SHEET.h, 'sheet height');
+});
+
+test('every scenery prop has a frame for each season in scenery.png', () => {
+  assert.deepEqual(Object.keys(SCENERY_ART).filter((t) => !SCENERY_SHEET.order.includes(t)), [], 'drawn in code only');
+  assert.ok(SHEET_FILES.includes(SCENERY_SHEET.sheet), 'the sheet is loaded');
+  const png = readFileSync(`${ROOT}assets/sprites/scenery.png`);
+  assert.equal(png.readUInt32BE(16), SCENERY_SHEET.order.length * SCENERY_SHEET.size, 'sheet width');
+  assert.equal(png.readUInt32BE(20), SCENERY_SHEET.rows.length * SCENERY_SHEET.size, 'sheet height');
 });
 
 test('every sound played by name exists', () => {
