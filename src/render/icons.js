@@ -61,6 +61,10 @@ export function drawIcon(g, kind, sel) {
     if (d?.kind === 'grass') return drawDebris(g, 0, 0, 'grass');
     if (d?.kind === 'tap') return drawTap(g, -4, 0, false);
     if (d?.kind === 'furniture') return drawFurniture(g, 0, 2, FURNITURE[sel]);
+    if (d?.tall) {   // 143: a piece that rises above its tile (a statue) is drawn smaller, so its top shows in the icon
+      const k = 16 / (16 + d.tall);
+      g.save(); g.translate(8 - 8 * k, 0); g.scale(k, k); drawPlaced(g, 0, d.tall, sel, null); g.restore(); return;
+    }
     if (d) return drawPlaced(g, 0, 0, sel, null);
     r(g, 2, 6, 12, 8, '#8a5a32'); r(g, 2, 6, 12, 1, '#a5753f'); r(g, 2, 9, 12, 1, '#6e4626'); r(g, 7, 6, 2, 8, '#6e4626');   // empty crate
     return;
