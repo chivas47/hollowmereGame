@@ -2068,7 +2068,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
-- Art files: every placed decoration and machine has a sheet frame (tests/asset-coverage.test.mjs), and the nine scenery props have a sheet with a frame per season (scenery.png), but 58 town and mine props (hedges, pens, benches, tomb pieces, levers, braziers, flood water and the like) are still drawn only in code (render/tiles.js); several are joined or animated and need more than one frame. Item icons are code shapes by design, apart from crops and forage.
+- Art files: every placed decoration and machine (placed.png) and every prop (props.png, scenery.png, pieces.png, dusk.png, variants.png; the ranch pen's fence from ranch-fence.png) has a sheet frame, kept so by tests/asset-coverage.test.mjs; the code art is only the fallback while sheets load. Item icons are code shapes by design, apart from crops and forage. Cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges repeat four variants, picked by place.
 - 146: A temperament follows the animal's name, so two animals of a kind with the same name (renamed) share one. Neighbours do not yet talk about your animals' temperaments or the livestock class, and a Best in show does not count toward the Festival champion title (143).
 
 - 145: Orders finished before this version leave no mark (the save never kept which ones were done); done again, they do. The dish of the day can be a dish an order has put on the menu, so it shows twice.

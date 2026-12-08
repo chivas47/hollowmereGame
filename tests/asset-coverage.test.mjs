@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PLACED_KINDS } from '../src/render/sprites.js';
-import { PLACED_SHEET, SCENERY_SHEET, SHEET_FILES } from '../src/data/sprites.js';
+import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, SHEET_FILES } from '../src/data/sprites.js';
+import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/tiles.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
 import { SFX } from '../src/audio/sfx.js';
@@ -26,6 +27,23 @@ test('every scenery prop has a frame for each season in scenery.png', () => {
   const png = readFileSync(`${ROOT}assets/sprites/scenery.png`);
   assert.equal(png.readUInt32BE(16), SCENERY_SHEET.order.length * SCENERY_SHEET.size, 'sheet width');
   assert.equal(png.readUInt32BE(20), SCENERY_SHEET.rows.length * SCENERY_SHEET.size, 'sheet height');
+});
+
+test('every prop has its frames in a sheet; the code art is only the fallback', () => {
+  const drawnElsewhere = new Set(['ɲ']);   // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass
+  const code = Object.keys(PROP_ART).filter((t) => !PROPS_SHEET.order.includes(t) && !SCENERY_SHEET.order.includes(t) && !PROP_VARIANT[t]
+    && duskFrame(t, 0, 0) < 0 && !pieceFrames(t, 0, 0, { grid: [] }) && !drawnElsewhere.has(t));
+  assert.deepEqual(code, [], 'drawn in code only');
+  assert.ok(SHEET_FILES.includes(PIECES_SHEET.sheet));
+  const png = readFileSync(`${ROOT}assets/sprites/pieces.png`);
+  assert.equal(png.readUInt32BE(16), PIECES_SHEET.names.length * PIECES_SHEET.size, 'sheet width');
+  assert.equal(png.readUInt32BE(20), PIECES_SHEET.size, 'sheet height');
+  assert.equal(new Set(PIECES_SHEET.names).size, PIECES_SHEET.names.length, 'names are unique');
+});
+
+test('a joined surface always picks frames the sheet has, whatever its neighbours', () => {
+  const chars = Object.keys(PROP_ART), all = Array.from({ length: 12 }, (_, y) => Array.from({ length: 12 }, (_, x) => chars[(x * 7 + y * 13) % chars.length]));
+  for (const t of chars) for (let y = 1; y < 11; y++) for (let x = 1; x < 11; x++) for (const f of pieceFrames(t, x, y, { grid: all }) || []) assert.ok(PIECES_SHEET.names.includes(f), `${t} at ${x},${y}: ${f}`);
 });
 
 test('every sound played by name exists', () => {

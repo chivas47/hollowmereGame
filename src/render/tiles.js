@@ -9,7 +9,7 @@ import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
 import { CHIMES } from '../data/nuts.js';
-import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, SCENERY_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
+import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, SCENERY_SHEET, PIECES_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { BUILDINGS } from '../data/buildings.js';
@@ -1008,7 +1008,7 @@ function crystalShape(g, X, Y, w, h, col, lit) {
   for (let i = 0; i < h; i++) { const ww = Math.max(1, Math.round(w * Math.min(1, (h - i) / (h * 0.35)))); r(g, X + 8 - ww / 2, Y + 15 - i, ww, 1, i % 3 ? col : lit); }
   r(g, X + 8 - w / 4, Y + 15 - h + 2, 1, h - 4, lit);
 }
-const crystalPillar = (g, x, y) => { crystalShape(g, x * T, y * T, 10, 15, '#7a6ab0', '#c8b8f0'); crystalShape(g, x * T - 3, y * T + 2, 4, 9, '#6a5aa0', '#b8a8e8'); };
+const crystalPillar = (g, x, y) => { crystalShape(g, x * T, y * T, 10, 15, '#7a6ab0', '#c8b8f0'); crystalShape(g, x * T - 3, y * T, 4, 9, '#6a5aa0', '#b8a8e8'); };   // the small one sits inside its tile, so the sheet frame (pieces.png) holds all of it
 const singing = (size) => (g, x, y) => {   // brighter than the pillars, cyan to blue, with a sparkle: the ones that sing
   const [w, h] = [[6, 9], [8, 12], [10, 15]][size], X = x * T, Y = y * T;
   crystalShape(g, X, Y, w, h, ['#7ae8f0', '#6ac0f8', '#7aa0ff'][size], '#ffffff');
@@ -1088,10 +1088,10 @@ const SAND_SHEET = new Set([SAND, SINKING]);
 function sinkSand(g, x, y, p) {
   const X = x * T, Y = y * T, j = joins(p, x, y, SAND_SHEET);
   r(g, X, Y, T, T, '#c9a66c');
-  // ripples that run on from tile to tile: three wavy lines a tile, their height from the map position, so a sheet of
+  // ripples that run on from tile to tile: three wavy lines a tile, a wave a tile wide shifted by the row, so a sheet of
   // sand reads as one surface
   for (let k = 0; k < 3; k++) for (let i = 0; i < T; i += 2) {
-    const wx = X + i, wy = Y + 3 + k * 5 + Math.round(Math.sin((wx + y * 7) / 3.2) * 1.2);
+    const wx = X + i, wy = Y + 3 + k * 5 + Math.round(Math.sin((i + (y % 4) * 4) * Math.PI / 8) * 1.2);   // a wave a tile wide, so they meet at the joins (pieces.png: one frame per y % 4)
     r(g, wx, wy, 2, 1, '#e2c58e'); r(g, wx, wy + 1, 2, 1, '#a9844e');
   }
   if (!j.up) { r(g, X, Y, T, 2, '#6e5030'); r(g, X, Y + 2, T, 1, '#a9844e'); }   // a sunken rim where it meets firm ground
@@ -1440,7 +1440,7 @@ function spikePlate(g, x, y) {
 function crumble(g, x, y) {
   const X = x * T, Y = y * T, R = rng(x * 211 + y * 97);
   r(g, X, Y, T, T, '#5a544c'); r(g, X, Y, T, 1, '#6e675e');
-  for (let i = 0; i < 3; i++) { const a = R() * 12 | 0, b = R() * 12 | 0; r(g, X + 2 + a, Y + 2 + b, 3 + (R() * 4 | 0), 1, '#2a2620'); r(g, X + 2 + a, Y + 3 + b, 1, 2, '#2a2620'); }
+  for (let i = 0; i < 3; i++) { const a = R() * 12 | 0, b = R() * 12 | 0; r(g, X + 2 + a, Y + 2 + b, Math.min(3 + (R() * 4 | 0), 14 - a), 1, '#2a2620'); r(g, X + 2 + a, Y + 3 + b, 1, 2, '#2a2620'); }   // cracks stay in the tile
 }
 function pit(g, x, y) {
   const X = x * T, Y = y * T;
@@ -1541,10 +1541,26 @@ const DUSK_PICK = {
   'ʞ': () => 'door', 'ʡ': () => 'doorOpen', 'ɸ': () => 'railing', 'ʊ': () => 'chest', 'ʖ': () => 'chestOpen',
   'ʚ': () => 'coffin', 'ʛ': () => 'sarcophagus', 'ʜ': () => 'sarcophagusOpen',
 };
+// The frames of pieces.png a joined or varying surface is drawn from, bottom first (data/sprites.js PIECES_SHEET):
+// a variant picked by place, then its edges where it meets other ground (the same sides the code art draws).
+const edges = (k, j) => ['Up', 'Down', 'Left', 'Right'].filter((s) => !j[s.toLowerCase()]).map((s) => k + s);
+const water = (x, y, p) => `water${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`;
+const sand = (x, y, p) => [`sand${y % 4}`, ...edges('sand', joins(p, x, y, SAND_SHEET))];
+export const PIECE_PICK = {
+  [WATER]: (x, y, p) => [water(x, y, p)], [BRIDGE_H]: (x, y, p) => [water(x, y, p), 'bridgeH'], [BRIDGE_V]: (x, y, p) => [water(x, y, p), 'bridgeV'],
+  [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
+  [ICE.tile]: (x, y, p) => [`ice${pickOf(x, y, 4)}`, ...edges('ice', joins(p, x, y, ICE_SHEET))],
+  [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
+  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
+  [LEDGE]: (x) => [`ledge${x % 4}`], 'ʲ': (x, y) => [`pit${x % 3}${y % 2}`],
+};
+export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
 export function drawProp(g, t, x, y, p) {
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
+  const Q = PIECES_SHEET, fr = pieceFrames(t, x, y, p);
+  if (fr && ready(Q.sheet)) { for (const f of fr) g.drawImage(sheet(Q.sheet).img, Q.names.indexOf(f) * Q.size, 0, Q.size, Q.size, x * T, y * T, Q.size, Q.size); return; }
   const C = SCENERY_SHEET, m = C.order.indexOf(t), row = C.rows.indexOf(p.season);
   if (m >= 0 && row >= 0 && !!p.snow === (C.rows[row] === 'Winter') && ready(C.sheet)) return g.drawImage(sheet(C.sheet).img, m * C.size, row * C.size, C.size, C.size, x * T, y * T, C.size, C.size);
   const P = PROPS_SHEET, i = P.order.indexOf(t);
