@@ -71,6 +71,19 @@ test('festival top prizes are counted once a day, and three make a champion', ()
   assert.ok('champion' in S.valley.got);
 });
 
+test('a Best in show counts as a festival win, and the fair counts once however much it wins', () => {
+  const S = freshFarm(); S.day = 20; checkValley(S);
+  const morning = (y) => { S.news = { day: S.day - 1, yesterday: y, today: S.news.today }; checkValley(S); S.day += 30; };
+  morning({ show: { name: 'Pepper', kind: 'chicken', rank: 'best' } });
+  assert.equal(S.valley.wins, 1, 'Best in show is a win');
+  morning({ show: { name: 'Pepper', kind: 'chicken', rank: 'blue' } });
+  assert.equal(S.valley.wins, 1, 'a ribbon is not');
+  morning({ won: 'grangefair', show: { name: 'Pepper', kind: 'chicken', rank: 'best' } });
+  assert.equal(S.valley.wins, 2, 'the display and the class on one day: one win');
+  morning({ show: { name: 'Bess', kind: 'cow', rank: 'best' } });
+  assert.ok('champion' in S.valley.got, 'three wins make a champion');
+});
+
 test('your spouse does not remember your wedding to you as gossip', () => {
   const S = freshFarm({ spouse: 'ines' });
   const fill = valleyTalk(S).fill;
