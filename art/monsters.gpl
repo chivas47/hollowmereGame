@@ -1,0 +1,12 @@
+GIMP Palette
+Name: Hollowmere monsters
+Columns: 4
+#
+150 190 255	B body, lit (takes the monster colour)
+100 140 235	b body, mid
+ 70 100 200	c body, deep
+ 40  60 160	x body, deepest
+  0 255 128	G glow (takes the glow colour)
+ 30 190  70	g glow, deep
+200   0 200	L outline (a dark shade of the body, or the rim colour)
+255 255 255	W shine over the body

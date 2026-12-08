@@ -1,0 +1,69 @@
+# Editable art: people and monsters
+
+The people (the farmer, every neighbour, the child) and the monsters are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit `assets/sprites/person.png` or `monsters.png` directly: the next build overwrites them.
+
+## The loop
+
+1. Load the palette into your editor: `art/person.gpl` for people, `art/monsters.gpl` for monsters. Most editors import `.gpl` files; if yours does not, pick colours from `person-palette.png` or `monsters-palette.png`.
+2. Edit a PNG and save it as PNG, without changing its size. Zoom in a lot; one pixel is one game pixel.
+3. Rebuild the sheet and a preview, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
+
+```bash
+python3 tools/sprites/person.py assets/sprites/person.png src/data/personSheet.js preview-people.png
+```
+
+```bash
+python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.png
+```
+
+4. Open the preview to check it, then the game itself. If a colour is wrong the script stops and names the file, the pixel and the nearest palette colour.
+
+## People: `art/person/`
+
+A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:
+
+| File | What it is |
+| --- | --- |
+| `body.png` | head, hands, shirt, trousers and shoes |
+| `body-child.png` | the child's body: the same head on a short body |
+| `hair-<style>.png` | hair styles |
+| `beard-<style>.png` | beards |
+| `hat-<style>.png` | hats (they may stick up above the head, into the 4 rows of headroom) |
+| `outfit-<style>.png` | dresses, coats, overalls, aprons, cardigans |
+| `extra-<style>.png` | glasses, the scarf |
+| `gear-<style>.png` | things carried: the satchel |
+
+**Frames** are 16 wide and 20 tall, the feet at the bottom centre. Every file has three rows: facing **down**, **up** and **right**. Left is drawn for you, by mirroring right.
+
+- The bodies have five columns: standing, step a, passing (legs together), step b, and seated.
+- Other parts have one column (the same on every step) or four (stand, step a, pass, step b; seated uses the standing one).
+- Draw parts in place, as they sit on `body.png`. Many editors let you open `body.png` as a layer underneath to line things up; delete that layer before saving.
+
+**Colours** are the palette's, and only those: they say what each pixel *is*, not its final colour, because every neighbour wears their own colours. The skin key becomes each person's skin colour, the shirt key their shirt colour, and so on, each with a light colour, a shade and (for most) a deep shade. A few colours are drawn as they are: eyes, cheeks, shines, brass, spectacle frames, buttons.
+
+**Done for you:** the outline round every part, the one-pixel bob on walking frames, mirroring for left, hair trimmed to sit under a hat (`hair:<style>@hat`), the seated frames of hair and hats, and the idle poses (waving, stretching, holding a hat), which move the arms of the standing frame.
+
+**A new style:** save a new file, for example `hat-sunhat.png`, rebuild, and give it a label so the game can use it: `HAIR_STYLES`, `BEARDS` or `OUTFITS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: 'sunhat'`.
+
+## Monsters: `art/monsters/`
+
+One file per shape, `<shape>.png`: a strip of four 24 x 24 frames, the animation played left to right (walk cycles, wing beats, a slime's hop). Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
+
+Unlike people, monsters are drawn with their **outlines**, exactly as they look. The palette has keys for the parts the game colours:
+
+| Key | Becomes |
+| --- | --- |
+| the four blues (B, b, c, x) | the body, lit to deepest: tinted to each monster's colour, flashing white when hit |
+| the two greens (G, g) | the glow: tinted to the kind's glow colour |
+| magenta (L) | the outline: a dark shade of the body, or a lighter rim on dark kinds |
+| white (W) | a see-through shine over the body |
+
+**Any other colour is drawn exactly as you paint it:** eyes, teeth, claws, moss, sparks. The build warns you if a colour is only a shade off one of the keys, as that is usually a slip.
+
+One shape can serve several monsters, tinted differently (the beetle shape is also the scuttler). The colours, glow and rim of each monster are in `src/data/sprites.js` (`MONSTERS.kinds`).
+
+**A new monster:** save `art/monsters/<shape>.png`, rebuild, and give it an entry in `MONSTERS.kinds`, plus the monster's own data.
+
+## For whoever works on the scripts
+
+`tools/sprites/artsrc.py` reads the palettes and frames. `tools/sprites/person.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size.

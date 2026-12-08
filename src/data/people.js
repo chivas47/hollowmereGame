@@ -10,7 +10,7 @@
 //   sleeves    134c: 'short' for bare forearms (summer)
 //   mittens    134c: true for mittens, in the scarf's colour (a knitted set); short sleeves win if both
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
-// To add a style: draw it in tools/sprites/person.py, run it, and label it here.
+// To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
 import { PERSON } from './personSheet.js';
 
 export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding' };
