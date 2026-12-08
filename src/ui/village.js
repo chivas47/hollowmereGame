@@ -11,7 +11,7 @@ import { funded, fundProject } from '../systems/projects.js';
 import { affordable } from '../systems/upgrades.js';
 import { nextFestival, contestItems, enterContest, buyStall, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange } from '../systems/festivals.js';
 import { CLOTHES } from '../data/clothing.js';
-import { ORDERS } from '../data/orders.js';
+import { markLabel, ORDERS } from '../data/orders.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
@@ -48,7 +48,7 @@ function board() {
       orders += `<div class="shoprow"><div><b>${o.name}</b><span>${npcName(o.npc)}: "${o.text}" ${a.given} of ${o.n} handed in. ${left ? `${left + 1} days left` : 'Last day'}. Pays ${fmtGold(o.gold)}.</span></div></div>`
         + (orderItems(a.key).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>You have ${S.bag[k]}.</span></div><div class="btns"><button data-hand="${k}">Hand in ${Math.min(S.bag[k], orderLeft())}</button></div></div>`).join('') || '<p class="role">Nothing in your bag for this order yet.</p>');
     }
-    orders += S.orders.offer.length ? S.orders.offer.map((k) => { const o = ORDERS[k]; return `<div class="shoprow"><div><b>${o.name}</b><span>${npcName(o.npc)} wants ${what(o)} within ${o.days} days. Pays ${fmtGold(o.gold)} and their thanks.</span></div><div class="btns"><button data-order="${k}" ${a ? 'disabled' : ''}>Take</button></div></div>`; }).join('') + (a ? '<p class="role">Finish your order before taking another.</p>' : '')
+    orders += S.orders.offer.length ? S.orders.offer.map((k) => { const o = ORDERS[k]; return `<div class="shoprow"><div><b>${o.name}</b><span>${npcName(o.npc)} wants ${what(o)} within ${o.days} days. Pays ${fmtGold(o.gold)} and their thanks${o.mark && !S.orders.marks.includes(k) ? `, and the first time ${markLabel(o.mark)}` : ''}.</span></div><div class="btns"><button data-order="${k}" ${a ? 'disabled' : ''}>Take</button></div></div>`; }).join('') + (a ? '<p class="role">Finish your order before taking another.</p>' : '')
       : '<p class="role">New orders go up on Monday.</p>';
   }
   openModal(`<h2>Quest board</h2><p class="role">Requests from your neighbours. Requests completed: ${S.questsDone || 0}. You have <b>${fmtGold(S.gold)}</b>.</p>${notes}${orders}${fest}${projects}`, [['Close', closeModal, true]]);

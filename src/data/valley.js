@@ -13,7 +13,8 @@ import { MONSTERS } from './monsters.js';
 export const VALLEY = {
   memoryAfter: 7,      // days before a milestone becomes something people remember rather than news
   memoryChance: 1 / 6, // on a day with nothing more pressing, how often a neighbour brings one up
-  champion: 3,         // festival top prizes for the champion's title (counted from this version on)
+  champion: 3,
+  errands: 5,          // 145: special orders done for 'The valley's right hand'         // festival top prizes for the champion's title (counted from this version on)
   neglectDay: 113,     // the first day of year two: an untouched old wing starts to be noticed
   neglectChance: 1 / 4,
   neglectWho: ['aurel', 'bram', 'hester', 'wilmot', 'pell'],   // the ones who care most about the town hall
@@ -70,6 +71,11 @@ export const MILESTONES = [
     news: ['Another top prize! The judges may as well hand them to you at the gate.', 'That is three festivals you have won now. People are starting to keep count.'],
     memory: ['When you walk into a festival, the rest of us check our entries again.', 'Three prizes and counting. Leave something for the rest of us.'],
     by: { ferran: { news: 'Three wins. I want a rematch at every one of them.', memory: 'One of these years I will beat you at a festival. Not this year, probably.' } } },
+  // 145: special orders done (any, counted since v61). Five is a season's worth, taking one a week.
+  { id: 'errands', title: 'The valley\'s right hand', test: (f) => f.orders >= VALLEY.errands,
+    news: ['Five orders off the board, and every one done. The board will miss the paper.', 'That is five special orders now. People have started writing them with you in mind.'],
+    memory: ['If something needs doing in the valley, people say to put it on the board and wait for you.', 'Half the things in the Lantern came off the quest board through your hands.'],
+    by: { hob: { news: 'Five orders done. I have started writing mine bigger so you notice them first.', memory: 'I keep a pencil by the board now, for the orders I write with you in mind.' } } },
   { id: 'wed', title: 'Married in the valley', skip: 'spouse', test: (f) => !!f.spouse,
     news: null,   // the wedding itself is yesterday's news already (data/topics.js NEWS.wed)
     memory: ['You and {spouse} still look at each other like it was yesterday.', 'How is {spouse}? Silly question. Happy, I can tell from here.',

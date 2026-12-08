@@ -624,6 +624,40 @@ const PLACED_ART = {
   },
 };
 
+// 145: keepsakes from special orders (data/orders.js MARK_DECOR).
+Object.assign(PLACED_ART, {
+  skep: (c, X, Y) => {   // a domed straw hive on a flat stone, a bee at the door
+    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 12, 10, 2, '#8d8a84');
+    r(c, X + 4, Y + 5, 8, 7, '#d9b25c'); r(c, X + 5, Y + 3, 6, 2, '#d9b25c'); r(c, X + 6, Y + 2, 4, 1, '#c99a42');
+    [6, 8, 10].forEach((y) => r(c, X + 4, Y + y, 8, 1, '#b8873a')); r(c, X + 7, Y + 10, 2, 2, '#3f3226');
+    if (blink(700)) r(c, X + 11, Y + 8, 1, 1, '#2b211a');
+  },
+  bench: (c, X, Y) => {   // a hardwood bench, side on
+    r(c, X + 1, Y + 14, 14, 1, 'rgba(0,0,0,.25)'); r(c, X + 1, Y + 4, 14, 2, '#6e4626'); r(c, X + 1, Y + 4, 14, 1, '#8a5a32');
+    r(c, X + 1, Y + 9, 14, 2, '#7a4a2a'); r(c, X + 1, Y + 9, 14, 1, '#a5753f'); r(c, X + 2, Y + 6, 2, 3, '#5c371e'); r(c, X + 12, Y + 6, 2, 3, '#5c371e');
+    r(c, X + 2, Y + 11, 2, 3, '#5c371e'); r(c, X + 12, Y + 11, 2, 3, '#5c371e');
+  },
+  weathervane: (c, X, Y) => {   // an iron heron on a pole, with the four arms
+    r(c, X + 5, Y + 14, 6, 1, '#3f4850'); r(c, X + 7, Y - 2, 2, 16, '#4a5058'); r(c, X + 3, Y + 6, 10, 1, '#4a5058'); r(c, X + 2, Y + 5, 1, 3, '#4a5058'); r(c, X + 13, Y + 5, 1, 3, '#4a5058');
+    r(c, X + 5, Y - 5, 7, 2, '#5f6870'); r(c, X + 10, Y - 8, 2, 4, '#5f6870'); r(c, X + 11, Y - 8, 3, 1, '#5f6870'); r(c, X + 3, Y - 4, 3, 1, '#5f6870');
+  },
+  surveymap: (c, X, Y) => {   // a map on a stand: paper, seams in grey, finds in red
+    r(c, X + 4, Y + 10, 1, 5, '#6e4626'); r(c, X + 11, Y + 10, 1, 5, '#6e4626'); r(c, X + 2, Y + 1, 12, 10, '#6e4626');
+    r(c, X + 3, Y + 2, 10, 8, '#efe1bd'); r(c, X + 4, Y + 4, 6, 1, '#8d8a84'); r(c, X + 6, Y + 6, 6, 1, '#8d8a84'); r(c, X + 5, Y + 8, 4, 1, '#8d8a84');
+    r(c, X + 9, Y + 3, 1, 1, '#c0443a'); r(c, X + 5, Y + 6, 1, 1, '#c0443a'); r(c, X + 10, Y + 8, 1, 1, '#c0443a');
+  },
+  stilllife: (c, X, Y) => {   // a painting of a fruit bowl on an easel
+    r(c, X + 3, Y + 10, 1, 5, '#a5753f'); r(c, X + 12, Y + 10, 1, 5, '#a5753f'); r(c, X + 7, Y + 10, 2, 4, '#a5753f');
+    r(c, X + 2, Y + 1, 12, 10, '#8a5a32'); r(c, X + 3, Y + 2, 10, 8, '#f4ead2'); r(c, X + 3, Y + 2, 10, 4, '#c9d8e0');
+    r(c, X + 4, Y + 8, 8, 1, '#7a4a2a'); r(c, X + 5, Y + 6, 2, 2, '#c0443a'); r(c, X + 7, Y + 5, 2, 3, '#e9c46a'); r(c, X + 9, Y + 6, 2, 2, '#7a5aa8'); r(c, X + 8, Y + 4, 1, 1, '#5da34a');
+  },
+  modelboat: (c, X, Y) => {   // a little hull and sail on a stand
+    r(c, X + 3, Y + 14, 10, 1, 'rgba(0,0,0,.25)'); r(c, X + 4, Y + 12, 8, 2, '#6e4626'); r(c, X + 7, Y + 10, 2, 2, '#5c371e');
+    r(c, X + 2, Y + 8, 12, 2, '#3d6a8f'); r(c, X + 3, Y + 10, 10, 1, '#2a4a66'); r(c, X + 7, Y + 1, 1, 7, '#5c371e');
+    r(c, X + 8, Y + 2, 4, 5, '#f4ead2'); r(c, X + 4, Y + 3, 3, 4, '#efe1bd');
+  },
+});
+
 // 143: Aurel's statues of the guardians (data/valley.js STATUES): a stone plinth and the guardian's figure on it, carved
 // in grey stone with one touch of its own colour (eyes, a gem). The figure may rise above its tile, as the silo does.
 const STONE = { l: '#c9c4ba', m: '#9f9a90', d: '#6f6b64' };

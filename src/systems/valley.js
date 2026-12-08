@@ -22,7 +22,7 @@ export function facts(S) {
   return {
     slain: S.slain || {}, earned: S.earned || 0, donated: S.museum?.donated?.length || 0, museumAll: MUSEUM_ITEMS.length,
     wins: S.valley?.wins || 0, spouse: S.spouse || null, children: S.children?.length || 0,
-    restored: !!S.restore?.done, rival: !!S.restore?.rival, skills10: lv.length, skill: lv[0] || null,
+    orders: S.orders?.done || 0, restored: !!S.restore?.done, rival: !!S.restore?.rival, skills10: lv.length, skill: lv[0] || null,
   };
 }
 

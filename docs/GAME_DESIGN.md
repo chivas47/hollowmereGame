@@ -18,6 +18,25 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## Special orders that leave a mark (roadmap 145)
+
+The first completion of each special order (data/orders.js `mark`) leaves one lasting thing besides its gold, which stays on Stardew's scale (1,200g to 2,500g). A repeat pays only. Stardew's town special orders often unlock something lasting besides their gold; ours each leave one thing, at no cost.
+
+| Order | Asker | Leaves |
+|---|---|---|
+| Fish for the pier supper | Odile | Oven fish on the Lantern's menu (200g, twice its sell price) |
+| Eggs for the kitchen | Hob | Farm omelette on the Lantern's menu (250g) |
+| Herbs for the clinic | Maren | the brook soup recipe |
+| Vegetables for the school | Pell | the garden medley recipe |
+| Honey for the market | Ines | Straw bee skep (keepsake) |
+| Hardwood for the bridge | Bram | Hardwood bench (keepsake) |
+| Iron for the forge | Corvin | Iron weathervane (keepsake) |
+| Stones for the survey | Tavi | Survey map (keepsake) |
+| Fruit for a still life | Esme | Still life (keepsake) |
+| Gel for the hull | Rook | Model boat (keepsake) |
+
+Five orders done (any, counted since v61) is the milestone The valley's right hand (roadmap 143).
+
 ## The history behind the artifacts (roadmap 144)
 
 Each museum artifact has a line of its story (data/history.js LORE), shown in the Journal's Museum tab once donated. The fifteen fall into four eras; the donation that completes one plays Aldous's scene at the museum and adds the era's page to the Journal. An era already complete on an older farm plays on the next museum visit, one a visit. No gold, items or energy, so no Stardew counterpart by number.
@@ -2035,6 +2054,8 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Ranching | animal products one quality higher |
 
 ## Known issues and open questions
+
+- 145: Orders finished before this version leave no mark (the save never kept which ones were done); done again, they do. The dish of the day can be a dish an order has put on the menu, so it shows twice.
 
 - 144: After the sun shrine scene Hale and Aldous still tease each other in their friend lines (data/topics.js ABOUT), as friends who argue do; nothing in their talk changes with the reveal yet.
 

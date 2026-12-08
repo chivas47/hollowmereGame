@@ -184,6 +184,7 @@ src/
     recap.js          142: the day's recap (dayRecap(), hasRecap()): G.S.binItems (noteShipped(), from economy.js's shipItems and takeBack), G.S.dayStart (the morning's gold, fish, creatures, skills); on day:closing it writes report.recap
     topics.js         v152: topicFor(def, ctx), the line about what is going on today, or null; npcs.js startTalk uses it
     valley.js         143: G.S.valley (got, carved, wins, seeded), checkValley() each morning (writes milestones, adds them to yesterday's news, carves statues), valleyTalk() for topics.js; listens to day:start, game:loaded
+    (orders.js        145: leaveMark() on an order's first completion, orderDishes() for town.js tavernMenu(); G.S.orders.marks)
     history.js        144: eraDone(), eraDue(); plays an era's scene on donated (the one that completes it) and on venue:entered museum (an era not yet seen)
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
     chatter.js        v145: pairs() of idle neighbours side by side; turns them to each other with chat emotes, and festival moods
