@@ -1,5 +1,6 @@
 // v61: special orders on the quest board (data/orders.js).
-// G.S.orders = { week, offer: [keys], active: { key, due, given } | null, done: n }.
+// G.S.orders = { week, offer: [keys], active: { key, due, given } | null, done: n, marks: [keys] }.
+// 145: marks: orders whose lasting reward (data/orders.js mark) has been given, the first time each is done.
 import { G } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { ORDERS, ORDER_POINTS, ORDERS_FROM, ORDERS_OFFERED } from '../data/orders.js';
@@ -56,8 +57,23 @@ export function handIn(item) {
     addPoints(o.npc, ORDER_POINTS);
     O().active = null; O().done = (O().done || 0) + 1;
     notify(`Order complete: ${o.name}. +${fmtGold(o.gold)}, and ${nameOf(o.npc)} is delighted.`);
+    leaveMark(S, a.key);
     emit('order:done', a.key);   // v69: a prize ticket (systems/market.js)
   } else notify(`Handed in ${n}. ${orderLeft()} more to go.`);
   changed();
   return n;
 }
+
+// 145: what an order leaves behind the first time it is done: a dish on the Lantern's menu (systems/town.js tavernMenu
+// reads marks), a recipe, or a keepsake in the kit. Returns the mark given, or null.
+export function leaveMark(S, key) {
+  const m = ORDERS[key]?.mark;
+  if (!m || S.orders.marks.includes(key)) return null;
+  S.orders.marks.push(key);
+  if (m.recipe && !S.recipes.includes(m.recipe)) S.recipes.push(m.recipe);
+  if (m.kit) S.kit[m.kit] = (S.kit[m.kit] || 0) + 1;
+  notify(m.said);
+  return m;
+}
+// 145: the dishes orders have put on the Lantern's menu.
+export const orderDishes = (S = G.S) => S.orders.marks.map((k) => ORDERS[k]?.mark?.menu).filter(Boolean);

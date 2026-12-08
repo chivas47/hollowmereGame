@@ -6,7 +6,7 @@ import { SHOPS, TAVERN, CLINIC, DAY_NAMES } from '../data/town.js';
 import { DISHES } from '../data/cooking.js';
 import { ITEMS } from '../data/items.js';
 import { WEATHER } from '../data/weather.js';
-import { isOpen, openToday, special, dishPrice, buyDish, buyClinic } from '../systems/town.js';
+import { isOpen, openToday, special, dishPrice, buyDish, buyClinic, tavernMenu } from '../systems/town.js';
 import { knows, buyRecipe } from '../systems/cooking.js';
 import { PENDANT, BOATMAN } from '../data/romance.js';
 import { buyPendant } from '../systems/marriage.js';
@@ -26,7 +26,7 @@ function tavern() {
   const recipes = Object.entries(DISHES).filter(([, d]) => d.from?.tavern).map(([k, d]) => row(`${d.name} recipe`, knows(k) ? 'You know it.' : '',
     `<button data-recipe="${k}" ${knows(k) || S.gold < d.from.tavern ? 'disabled' : ''}>Buy</button>`, glyph('notes'), knows(k) ? null : d.from.tavern)).join('');
   openModal(`<h2>${SHOPS.tavern.name}</h2><p class="role">${SHOPS.tavern.keeper} polishes a mug. "Sit, eat. Today's special is the ${DISHES[sp].name.toLowerCase()}." You have <b>${g(S.gold)}</b>.</p>
-    <h3>Menu</h3>${TAVERN.menu.map(dish).join('')}<h3>Dish of the day</h3>${dish(sp)}<h3>Recipes</h3>${recipes}`, [...(sableHere() ? [['The stranger in the corner', sable]] : []), ['The arcade cabinets', () => emit('ui:arcade')], ['Leave', closeModal, true]]);   // v70: the cabinets
+    <h3>Menu</h3>${tavernMenu().map(dish).join('')}<h3>Dish of the day</h3>${dish(sp)}<h3>Recipes</h3>${recipes}`, [...(sableHere() ? [['The stranger in the corner', sable]] : []), ['The arcade cabinets', () => emit('ui:arcade')], ['Leave', closeModal, true]]);   // v70: the cabinets
 }
 
 // v62: Sable, his challenges and his moonstone shop.

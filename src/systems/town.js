@@ -12,6 +12,7 @@ import { hearts } from './npcs.js';
 import { CANDIDATES, BOUQUET } from '../data/romance.js';
 import { today, fmtTime } from '../core/time.js';
 import { festivalToday } from './festivals.js';
+import { orderDishes } from './orders.js';   // 145
 
 // Whether a shop opens at all today: not on its closing day or a festival day.
 export const openToday = (k) => !festivalToday() && !SHOPS[k].closed.includes(today().wd);
@@ -48,10 +49,12 @@ export function special(day = G.S.day) {
   const list = TV_RECIPES.filter((k) => !TAVERN.menu.includes(k));
   return list[(day * 7 + 3) % list.length];
 }
+// 145: the menu: the house dishes, then the ones special orders put on it for good (systems/orders.js).
+export const tavernMenu = () => [...TAVERN.menu, ...orderDishes().filter((k) => !TAVERN.menu.includes(k))];
 export const dishPrice = (k) => DISHES[k].sell * TAVERN.markup;
 export function buyDish(k) {
   const S = G.S;
-  if (!(TAVERN.menu.includes(k) || k === special()) || S.gold < dishPrice(k)) return false;
+  if (!(tavernMenu().includes(k) || k === special()) || S.gold < dishPrice(k)) return false;
   S.gold -= dishPrice(k);
   addItem(k, 1);
   emit('sfx', 'coin');

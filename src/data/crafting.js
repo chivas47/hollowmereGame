@@ -9,6 +9,7 @@ import { FISH } from './fish.js';
 import { MINERALS } from './minerals.js';
 import { RECYCLE } from './angling.js';
 import { STATUES } from './valley.js';   // 143
+import { MARK_DECOR } from './orders.js';   // 145
 
 export const PLACEABLES = {
   sprinkler:  { name: 'Copper sprinkler', short: 'Sprinkler', kind: 'sprinkler', reach: 1, square: false },
@@ -23,6 +24,8 @@ export const PLACEABLES = {
   // v218: left on the farm by overnight surprises (systems/surprises.js); not crafted, kept and moved like decor.
   stoneowl:   { name: 'Stone owl',        short: 'Owl',       kind: 'decor', blurb: 'An owl carved from grey stone, left by the house one night. Nobody knows who made it.' },
   oddfigure:  { name: 'Odd stone figure', short: 'Figure',    kind: 'decor', blurb: 'A small, smooth figure of a stone you cannot place. It is warm to the touch, even in winter.' },
+  // 145: keepsakes from special orders (data/orders.js mark); not sold or crafted.
+  ...Object.fromEntries(Object.entries(MARK_DECOR).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb }])),
   // 143: Aurel's statues of the guardians you have beaten (data/valley.js); not sold or crafted.
   ...Object.fromEntries(Object.entries(STATUES).map(([k, d]) => [k, { name: d.name, short: d.short, kind: 'decor', blurb: d.blurb, boss: d.boss }])),
   // Fertilizers go on tilled soil (kind 'fertilizer'). quality: booster level, speed: share of growth
