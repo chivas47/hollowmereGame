@@ -22,6 +22,16 @@ test('every placed object has a frame in placed.png, and the sheet holds exactly
 test('every sound played by name exists', () => {
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
   const bad = [];
-  for (const f of walk(`${ROOT}src`)) for (const m of readFileSync(f, 'utf8').matchAll(/emit\('sfx',\s*(?:\{\s*id:\s*)?'([A-Za-z0-9_]+)'/g)) if (!SFX[m[1]]) bad.push(`${f.replace(ROOT, '')}: ${m[1]}`);
+  for (const f of walk(`${ROOT}src`)) {
+    const src = readFileSync(f, 'utf8'), where = f.replace(ROOT, '');
+    // every quoted word in the call, so a choice (hp <= 0 ? 'slay' : 'hit') is checked whole
+    // ({ id: 'x', vol: ... } checks its id only: the rest are settings)
+    for (const m of src.matchAll(/emit\('sfx',([^;]*?)\);/g)) {
+      const arg = m[1].trim(), ids = arg.startsWith('{') ? [...arg.matchAll(/id:\s*'([A-Za-z0-9_]+)'/g)] : [...arg.matchAll(/'([A-Za-z0-9_]+)'/g)];
+      for (const [, id] of ids) if (!SFX[id]) bad.push(`${where}: ${id}`);
+    }
+    // systems/effects.js swingAt plays the swing's kind: every kind passed by name
+    for (const [, id] of src.matchAll(/swingAt\([^;]*?,\s*'([A-Za-z0-9_]+)'\)/g)) if (!SFX[id]) bad.push(`${where}: swing ${id}`);
+  }
   assert.deepEqual(bad, []);
 });
