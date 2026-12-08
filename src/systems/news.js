@@ -4,6 +4,7 @@
 // the day it happened on.
 // 137a: and the house: renos (renovations and farmhouse tiers finished, by name), sets (furniture sets made whole) and
 // placed (furniture set out in the farmhouse, by kind), for the neighbours who notice your home (systems/homeTalk.js).
+// 147: and show, the animal you showed at the Grange Fair: { name, kind, rank } (data/temperament.js SHOW ranks' keys).
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
@@ -20,6 +21,7 @@ on('renovated', (k) => { if (RENOVATIONS[k]) G.S.news.today.renos.push(RENOVATIO
 on('upgraded', (key) => { const t = key === 'house' && UPGRADES.house.tiers[G.S.upgrades.house]; if (t) G.S.news.today.renos.push(t.label); });
 on('set:done', (set) => { if (SETS[set]) G.S.news.today.sets.push(set); });
 on('placed', ({ map, kind }) => { if (map === 'house' && FURNITURE[kind]) G.S.news.today.placed.push(kind); });
+on('show:entered', (s) => { G.S.news.today.show = s; });   // 147: the livestock class, { name, kind, rank }
 
 // Whether today's festival entry took the top prize.
 export function wonFestival(f, e) {
@@ -39,6 +41,7 @@ export function recordDay(S, bin) {
     helped: [...new Set(t.quests)],
     skills: [...new Set(t.skills)],
     renos: [...(t.renos || [])], sets: [...new Set(t.sets || [])], placed: [...new Set(t.placed || [])],   // 137a
+    show: t.show || null,   // 147
   };
 }
 

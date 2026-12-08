@@ -11,15 +11,17 @@ import { SETS } from '../data/furniture.js';
 import { VOICES, SEASON_CHANCE, PLACE_CHANCE } from '../data/voices.js';
 import { MILESTONES, VALLEY, NEGLECT } from '../data/valley.js';   // 143
 import { MONSTERS } from '../data/monsters.js';
+import { ANIMAL_TALK, SHOW_NEWS } from '../data/temperament.js';   // 147
 
 // The same 0 to 1 for a neighbour on a day (which line, whether they mention a friend).
 export const pick = (day, seed, salt) => { let h = Math.imul(day * 31 + seed * 977 + salt, 2654435761) >>> 0; h ^= h >>> 15; return (Math.imul(h, 2246822507) >>> 0) / 4294967296; };
 
 // def: the speaker (data/npcs.js). ctx: { day, date: { season, d }, weather, tomorrow (a festival or null),
 // npcs (all of data/npcs.js), news (v153: systems/news.js yesterday(), or null), map (v323: where you meet them),
-// valley (143: systems/valley.js valleyTalk(), or null) }. Returns a line, or null.
+// valley (143: systems/valley.js valleyTalk(), or null), animals (147: your coop and barn animals, { name, kind, temper }) }.
+// Returns a line, or null.
 // v295: their own words where they have them (data/voices.js), the shared ones otherwise.
-export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null }) {
+export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null, animals = [] }) {
   const born = (n) => n.birthday?.season === date.season && n.birthday.d === date.d, v = VOICES[def.id] || {};
   if (born(def)) return v.birthday || BIRTHDAY.mine[Math.floor(pick(day, def.seed, 1) * BIRTHDAY.mine.length)];
   const bday = npcs.find((n) => n.id !== def.id && born(n));
@@ -40,6 +42,10 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   if (valley?.memories?.length && pick(day, def.seed, 11) < VALLEY.memoryChance) {   // 143: something you did, remembered
     const ids = valley.memories, start = Math.floor(pick(day, def.seed, 13) * ids.length);
     for (let i = 0; i < ids.length; i++) { const l = milestoneLine(def, [ids[(start + i) % ids.length]], 'memory', valley.fill); if (l) return l; }
+  }
+  if (animals.length && ANIMAL_TALK.who.includes(def.id) && pick(day, def.seed, 14) < ANIMAL_TALK.chance) {   // 147: one of your animals, by name
+    const a = animals[Math.floor(pick(day, def.seed, 15) * animals.length)], l = (ANIMAL_TALK[def.id] || ANIMAL_TALK.shared)[a.temper];
+    if (l) return fillAnimal(l, a);
   }
   const here = v.places?.[map];   // v323: one of their own places
   if (here?.length && pick(day, def.seed, 7) < PLACE_CHANCE) return oneOf(here, day, def.seed, 10);
@@ -68,6 +74,17 @@ export function milestoneLine(def, ids, kind, fill = {}) {
   return null;
 }
 
+// 147: an animal's name and kind in a line, capitalised again where the kind starts it.
+const fillAnimal = (line, a) => line.replace(/\{name\}/g, a.name).replace(/\{kind\}/g, a.kind || 'animal');
+// 147: a word on yesterday's livestock class: Tamsin's for every rank, the rest for a Best in show, or a Blue ribbon on
+// a quieter day (some).
+function showLine(def, s, some) {
+  const own = SHOW_NEWS[def.id]?.[s.rank];
+  if (own) return fillAnimal(own, s);
+  if (s.rank === 'best' || (s.rank === 'blue' && some)) return fillAnimal(said(SHOW_NEWS[s.rank], def), s);
+  return null;
+}
+
 // v295: one of a shared line's wordings: always the same for a neighbour, different for the next one along.
 const said = (lines, def) => (Array.isArray(lines) ? lines[def.seed % lines.length] : lines);
 
@@ -76,6 +93,8 @@ const said = (lines, def) => (Array.isArray(lines) ? lines[def.seed % lines.leng
 function newsLine(def, n, npcs, some) {
   if (n.wed && n.wed !== def.id) return said(NEWS.wed, def);
   if (n.won) return said(NEWS.won, def).replace('{festival}', FESTIVALS.find((f) => f.key === n.won)?.name || 'festival');
+  const shown = n.show && showLine(def, n.show, some);   // 147: the livestock class
+  if (shown) return shown;
   if (n.helped?.includes(def.id)) return said(NEWS.helpedMe, def);
   const reno = n.renos?.at(-1)?.toLowerCase(), set = n.sets?.[0] && SETS[n.sets[0]]?.name;   // 137a: the house
   if (reno && def.id === 'bram') return NEWS.renovated.bram.replace('{reno}', reno);   // he did the work
