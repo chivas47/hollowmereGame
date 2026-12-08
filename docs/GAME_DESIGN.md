@@ -89,7 +89,7 @@ Esc or a controller's B opens the same settings. A live reload in a viewer that 
 
 ## The guided first day (v308, roadmap 100)
 
-Right after the opening a new farm gets a guide (data/guide.js): one step at a time, a few words at the top of the field with the key to press, an arrow on the spot and a pulse on the slot to pick. Steps: the field (v310: one looping step that names the next action each moment: till, plant, water, switch seeds when a type runs out, refill the can; the tool to take first, then the key; the arrow on a tile that fits; the first seed one tile at a time, then the tool in hand first; a count of seeds planted; ends when every seed that grows this season is in and watered, at most 9), walk west to the village, say hello, and from 6 pm go to bed. A finished field and the first hello each get a line and a chime. Each moves on as soon as it is done (a step already done is passed over); day two ends it. Off its map a step says to head back to the farm. Skip ends it; old farms load with it off. While it shows, the corner goal is hidden. Pays nothing.
+Right after the opening a new farm gets a guide (data/guide.js): one step at a time, a few words at the top of the field with the key to press, an arrow on the spot and a pulse on the slot to pick. Steps: the field (v310: one looping step that names the next action each moment: till, plant, water, switch seeds when a type runs out, refill the can; the tool to take first, then the key; the arrow on a tile that fits; the first seed one tile at a time, then the tool in hand first; a count of seeds planted; ends when every seed that grows this season is in and watered, at most 9), walk west to the village, say hello, Fenn's (136d: the way to town, then its door, then its counter; before 9:00 the line says when it opens; done when the counter's dialog opens, passed over once Fenn's is shut for the day; Nuno, after 136c measured a farmer who follows only the arrows first reaching town on day six), and from 6 pm go to bed. A finished field and the first hello each get a line and a chime. Each moves on as soon as it is done (a step already done is passed over); day two ends it. Off its map a step says to head back to the farm. Skip ends it; old farms load with it off. While it shows, the corner goal is hidden. Pays nothing.
 
 ## The first day, measured (roadmap 136c)
 
@@ -99,9 +99,9 @@ Right after the opening a new farm gets a guide (data/guide.js): one step at a t
 |---|---|---|
 | Field planted and watered by 8:00 (15 parsnips by about 8:00) | 07:37, latest 07:39 | the same |
 | A hello on the first morning | 07:55 | the same |
-| First thing bought on day one, before noon (the general store opens at 9:00; most new players shop that morning) | day one, 09:27 | day six (not held: see known issues) |
+| First thing bought on day one, before noon (the general store opens at 9:00; most new players shop that morning) | day one, 09:27 | day one, 09:27 (136d: the guide's step to Fenn's; before it, day six) |
 | First crop shipped by day five, paid by the morning of day six (parsnips: 4 days) | shipped day four, paid day five | the same |
-| 40% to 85% of the energy left after day one (planting and clearing take some 60 to 100 of 270) | 180 of 270 | 234 (not held) |
+| 40% to 85% of the energy left after day one (planting and clearing take some 60 to 100 of 270) | 180 of 270 | 176 (before 136d: 234) |
 
 ## Arrows for the first week (v312, roadmap 104)
 
@@ -2003,7 +2003,6 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
-- 136c: A new farmer who goes only where the screen points first reaches town, and Fenn's seeds, on day six, when the Into town goal opens; their first day uses 36 of 270 energy. Stardew's new players find the shop on the first morning. Moving Into town earlier, or a guide step to Fenn's after the hello, is Nuno's call (tools/firstday.mjs shows both farmers).
 - 137a: Only the spouse, the roommate and the dinner guests comment on the rooms; other neighbours never come in, so they only hear news of renovations and finished sets. Moving furniture around or taking it out gives no remark; selling a set's piece does not undo the news.
 
 - v331: The balance bot buys furniture once it has 50,000g beyond its next goal but does not place it (the farmhouse is not in the simulation).

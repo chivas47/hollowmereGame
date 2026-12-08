@@ -10,6 +10,10 @@ import { MAPS } from '../src/data/maps.js';
 import { HOTBAR } from '../src/data/hotbar.js';
 import { GUIDE, FARM } from '../src/data/guide.js';
 import { advance, aimAt, guideOn, facts, farmAction, guideLine, skipGuide } from '../src/systems/guide.js';
+import { emit } from '../src/core/events.js';
+import { SHOPS } from '../src/data/town.js';
+import { venueMap } from '../src/data/venues.js';
+import { exitToward, doorOf } from '../src/systems/wayfind.js';
 
 function fresh() {
   const S = newState(); S.firstWeek.arrived = true; S.profile = { name: 'Test' };
@@ -101,13 +105,14 @@ test('an empty can sends you to the well', () => {
   const a = guideLine(S).aim; assert.ok(['W', 'O'].includes(MAPS.farm.grid[a.ty][a.tx]), 'the arrow is on the well or the pond');
 });
 
-test('the rest of the day: the village, a hello, then bed; the guide ends on day two', () => {
+test('the rest of the day: the village, a hello, Fenn\'s, then bed; the guide ends on day two', () => {
   const S = fresh();
   for (const k of Object.keys(S.seeds)) S.seeds[k] = 0;
   advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'village');
   assert.ok(aimAt('village', S), 'the arrow points at the way to the village');
   S.map = 'village'; advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'hello');
-  S.npcs[Object.keys(S.npcs)[0]].talked = 1; advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'bed');
+  S.npcs[Object.keys(S.npcs)[0]].talked = 1; advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'shop');
+  emit(SHOPS.store.ui); advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'bed');
   S.map = 'farm'; assert.ok(aimAt('bed', S), 'the farmhouse door');
   S.day = 2; assert.equal(advance(S, true), null); assert.equal(S.firstWeek.guide.off, true); assert.equal(guideOn(S), false);
 });
@@ -123,4 +128,31 @@ test('saves: before the guide it is off; mid-guide keeps its step; a v308 guide 
   assert.equal(merge(skipped).firstWeek.guide.skipped, true, 'the skip choice survives saving');
   const unseen = JSON.parse(JSON.stringify(newState())); unseen.v = 7; unseen.firstWeek = { arrived: false, done: {}, over: false };
   assert.equal(merge(unseen).firstWeek.guide.off, false, 'a farm that has not seen the opening yet still gets the guide');
+});
+
+// 136c: Stardew's new players find the shop on the first morning; the guide now takes ours to Fenn's after the hello.
+test('Fenn\'s step: the way to town, the door, the counter; when it opens; passed over when it is shut', () => {
+  const S = fresh();
+  for (const k of Object.keys(S.seeds)) S.seeds[k] = 0;
+  S.npcs[Object.keys(S.npcs)[0]].talked = 1; S.map = 'village'; S.time = 7 * 60;
+  advance(S, true); assert.equal(GUIDE[S.firstWeek.guide.step].id, 'shop');
+  let l = guideLine(S);
+  assert.match(l.say, /opens at 9:00 am/);
+  assert.deepEqual(l.aim, exitToward('village', 'town'), 'the arrow starts the way to town');
+  S.map = 'town'; S.time = 10 * 60; l = guideLine(S);
+  assert.match(l.say, /step inside/);
+  assert.deepEqual(l.aim, doorOf('town', '('), 'Fenn\'s door');
+  S.map = venueMap('store'); l = guideLine(S);
+  assert.match(l.say, /counter/); assert.ok(l.aim, 'the counter');
+  emit(SHOPS.store.ui); advance(S, true);
+  assert.equal(GUIDE[S.firstWeek.guide.step].id, 'bed');
+  assert.equal(merge(JSON.parse(JSON.stringify(S))).firstWeek.guide.shopped, true, 'kept on reload');
+
+  const late = fresh(); for (const k of Object.keys(late.seeds)) late.seeds[k] = 0;
+  late.npcs[Object.keys(late.npcs)[0]].talked = 1; late.map = 'village'; late.time = SHOPS.store.close;
+  advance(late, true); assert.equal(GUIDE[late.firstWeek.guide.step].id, 'bed', 'after closing it is passed over');
+  const wed = fresh(); for (const k of Object.keys(wed.seeds)) wed.seeds[k] = 0;
+  wed.npcs[Object.keys(wed.npcs)[0]].talked = 1; wed.map = 'village'; wed.time = 10 * 60;
+  const shut = SHOPS.store.closed; SHOPS.store.closed = ['Mon'];   // a farm whose first day falls on its closing day
+  try { advance(wed, true); assert.equal(GUIDE[wed.firstWeek.guide.step].id, 'bed', 'and on a day it is closed'); } finally { SHOPS.store.closed = shut; }
 });

@@ -12,6 +12,11 @@ export const GUIDE = [
   { id: 'farm',    farm: true, map: 'farm', done: (f) => (f.seeds === 0 && f.dry === 0) || f.wet >= FIELD_GOAL, end: 'Seeds in! Watered crops grow a stage each night.' },
   { id: 'village', say: 'Meet the neighbours: the village is west', map: 'farm', aim: 'village', done: (f) => f.map === 'village' || f.talked > 0 },
   { id: 'hello',   say: 'Say hello to someone', use: true, done: (f) => f.talked > 0, end: 'First hello! Talk to neighbours each day to make friends.' },
+  // 136c: Stardew's new players find the shop on the first morning; ours were first sent to town on day six
+  // (tools/firstday.mjs). Fenn's: the way to town, its door, then its counter. early: before it opens ({open}).
+  // Passed over when Fenn's is shut for the rest of the day.
+  { id: 'shop',    say: "Fenn's sells seeds: the town is north", early: "Fenn's opens at {open}: the town is north", here: "Fenn's sells seeds: step inside",
+    counter: 'See what Fenn\'s has at the counter', aim: 'fenn', done: (f) => f.shopped || f.shopShut, end: 'Seeds come from Fenn\'s. What you ship pays for more.' },
   { id: 'bed',     say: 'Go home to bed: it ends the day', from: 18 * 60, aim: 'bed', done: (f) => f.day >= 2 },
 ];
 export const FARM = {

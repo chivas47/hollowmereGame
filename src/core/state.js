@@ -246,7 +246,7 @@ export function merge(saved) {
   s.journal = { story: { ...(sj.story || {}) }, log: [...(sj.log || [])], seen: [...(sj.seen || [])], pins: [...(sj.pins || [])], track: sj.track || null, markers: sj.markers !== false };
   const fw = saved.firstWeek || {};   // v122
   const gd = fw.guide;   // v308
-  s.firstWeek = { arrived: !!fw.arrived, done: { ...(fw.done || {}) }, paid: { ...(fw.paid || {}) }, over: !!fw.over, guide: gd ? { step: gd.v === GUIDE_VERSION ? +gd.step || 0 : 0, off: !!gd.off, skipped: !!gd.skipped, v: GUIDE_VERSION } : { step: 0, off: false, skipped: false, v: GUIDE_VERSION } };   // v310: steps saved under older numbers start again (done ones pass at once); v319: a farm from before the guide is decided by migration 8
+  s.firstWeek = { arrived: !!fw.arrived, done: { ...(fw.done || {}) }, paid: { ...(fw.paid || {}) }, over: !!fw.over, guide: gd ? { step: gd.v === GUIDE_VERSION ? +gd.step || 0 : 0, off: !!gd.off, skipped: !!gd.skipped, v: GUIDE_VERSION, ...(gd.shopped ? { shopped: true } : {}) } : { step: 0, off: false, skipped: false, v: GUIDE_VERSION } };   // v310: steps saved under older numbers start again (done ones pass at once); 136c: shopped, Fenn's counter seen; v319: a farm from before the guide is decided by migration 8
   s.reckoning = { ...newState().reckoning, ...(saved.reckoning || {}) };   // v128
   const snty = saved.sanity || {};   // roadmap 138a
   s.sanity = { v: Number.isFinite(snty.v) ? Math.max(0, Math.min(100, snty.v)) : 100, sleepless: !!snty.sleepless, shown: !!snty.shown };
