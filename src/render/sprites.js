@@ -624,6 +624,28 @@ const PLACED_ART = {
   },
 };
 
+// 143: Aurel's statues of the guardians (data/valley.js STATUES): a stone plinth and the guardian's figure on it, carved
+// in grey stone with one touch of its own colour (eyes, a gem). The figure may rise above its tile, as the silo does.
+const STONE = { l: '#c9c4ba', m: '#9f9a90', d: '#6f6b64' };
+const STATUE_FIG = {
+  rootgnawer: (c, X, Y) => { r(c, X + 3, Y + 4, 10, 6, STONE.m); r(c, X + 4, Y + 3, 8, 2, STONE.l); r(c, X + 2, Y + 6, 2, 1, STONE.d); r(c, X + 12, Y + 6, 2, 1, STONE.d); r(c, X + 2, Y + 8, 2, 1, STONE.d); r(c, X + 12, Y + 8, 2, 1, STONE.d); r(c, X + 5, Y + 1, 2, 2, STONE.d); r(c, X + 9, Y + 1, 2, 2, STONE.d); r(c, X + 6, Y + 5, 1, 1, '#c0443a'); r(c, X + 9, Y + 5, 1, 1, '#c0443a'); },
+  drownedregent: (c, X, Y) => { r(c, X + 5, Y - 2, 6, 11, STONE.m); r(c, X + 4, Y + 4, 8, 6, STONE.m); r(c, X + 5, Y - 4, 6, 2, STONE.l); r(c, X + 5, Y - 5, 1, 1, STONE.l); r(c, X + 7, Y - 5, 2, 1, STONE.l); r(c, X + 10, Y - 5, 1, 1, STONE.l); r(c, X + 6, Y, 1, 1, '#69aedb'); r(c, X + 9, Y, 1, 1, '#69aedb'); r(c, X + 5, Y - 2, 1, 11, STONE.l); },
+  tombking: (c, X, Y) => { r(c, X + 5, Y - 1, 6, 10, STONE.m); r(c, X + 6, Y - 4, 4, 4, STONE.l); r(c, X + 5, Y - 6, 6, 2, '#d8b45a'); r(c, X + 6, Y - 7, 1, 1, '#d8b45a'); r(c, X + 9, Y - 7, 1, 1, '#d8b45a'); r(c, X + 7, Y - 3, 1, 1, STONE.d); r(c, X + 8, Y - 3, 1, 1, STONE.d); r(c, X + 12, Y - 4, 1, 13, STONE.d); r(c, X + 11, Y - 5, 3, 2, '#d8b45a'); },
+  prismgolem: (c, X, Y) => { r(c, X + 4, Y, 8, 9, STONE.m); r(c, X + 2, Y + 2, 3, 6, STONE.d); r(c, X + 11, Y + 2, 3, 6, STONE.d); r(c, X + 5, Y - 3, 6, 4, STONE.l); r(c, X + 7, Y + 3, 2, 3, '#b48ae0'); r(c, X + 6, Y - 2, 1, 1, '#b48ae0'); r(c, X + 9, Y - 2, 1, 1, '#b48ae0'); },
+  emberwyrm: (c, X, Y) => { r(c, X + 3, Y + 5, 10, 4, STONE.m); r(c, X + 9, Y - 1, 3, 7, STONE.m); r(c, X + 10, Y - 4, 4, 4, STONE.l); r(c, X + 3, Y + 3, 2, 3, STONE.d); r(c, X + 1, Y + 2, 3, 2, STONE.d); r(c, X + 12, Y - 3, 1, 1, '#e8862a'); r(c, X + 6, Y + 4, 2, 1, STONE.l); },
+  boneabbot: (c, X, Y) => { r(c, X + 4, Y + 1, 8, 8, STONE.m); r(c, X + 5, Y - 3, 6, 5, STONE.m); r(c, X + 6, Y - 2, 4, 3, STONE.l); r(c, X + 7, Y - 1, 1, 1, STONE.d); r(c, X + 9, Y - 1, 1, 1, STONE.d); r(c, X + 2, Y - 4, 1, 13, STONE.d); r(c, X + 1, Y - 5, 3, 2, STONE.l); r(c, X + 7, Y + 3, 2, 4, '#7fae5c'); },
+  rimehorn: (c, X, Y) => { r(c, X + 3, Y + 3, 10, 6, STONE.m); r(c, X + 5, Y - 1, 6, 5, STONE.l); r(c, X + 3, Y - 4, 2, 4, STONE.d); r(c, X + 11, Y - 4, 2, 4, STONE.d); r(c, X + 2, Y - 5, 2, 2, STONE.d); r(c, X + 12, Y - 5, 2, 2, STONE.d); r(c, X + 6, Y + 1, 1, 1, '#bfe0f2'); r(c, X + 9, Y + 1, 1, 1, '#bfe0f2'); },
+  mossmother: (c, X, Y) => { r(c, X + 2, Y + 3, 12, 6, STONE.m); r(c, X + 3, Y, 10, 4, STONE.m); r(c, X + 5, Y - 2, 6, 2, STONE.l); r(c, X + 4, Y + 1, 3, 2, STONE.l); r(c, X + 6, Y + 3, 1, 1, STONE.d); r(c, X + 9, Y + 3, 1, 1, STONE.d); r(c, X + 3, Y + 7, 3, 2, '#7fae5c'); r(c, X + 11, Y + 5, 2, 2, '#7fae5c'); },
+  gravewarden: (c, X, Y) => { r(c, X + 4, Y, 8, 9, STONE.m); r(c, X + 5, Y - 4, 6, 5, STONE.l); r(c, X + 4, Y - 5, 8, 2, STONE.d); r(c, X + 6, Y - 2, 1, 1, '#e9c46a'); r(c, X + 9, Y - 2, 1, 1, '#e9c46a'); r(c, X + 3, Y + 2, 10, 2, STONE.d); r(c, X + 12, Y - 3, 2, 12, STONE.d); },
+};
+function statueArt(c, X, Y, boss) {
+  r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)');
+  r(c, X + 2, Y + 11, 12, 4, '#8d8a84'); r(c, X + 2, Y + 11, 12, 1, '#b8b4ac'); r(c, X + 3, Y + 13, 10, 1, '#6b6862');
+  r(c, X + 4, Y + 9, 8, 2, '#a5a199');
+  (STATUE_FIG[boss] || STATUE_FIG.gravewarden)(c, X, Y);
+}
+for (const k of Object.keys(STATUE_FIG)) PLACED_ART[`statue_${k}`] = (c, X, Y) => statueArt(c, X, Y, k);
+
 export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tools/sprites/dump_code_art.mjs
 
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.

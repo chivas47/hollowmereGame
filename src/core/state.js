@@ -79,6 +79,7 @@ export function newState() {
     reckoning: { done: 0, points: 0, lamps: 0, pending: false, again: 0, lid: false },   // v128: Bram's reckoning (systems/reckoning.js)
     talks: { asked: {}, wore: { outfit: null, piece: null, since: 0, seen: [] } },   // 134h: your answers and the last outfit seen (systems/conversations.js)
     news: { day: 0, yesterday: {}, today: { museumAt: 0, spouseAt: null, quests: [], skills: [], renos: [], sets: [], placed: [] } },   // v153: what you did, for the neighbours to talk about (systems/news.js)
+    valley: { got: {}, carved: [], wins: 0, winDay: 0, seeded: false },   // 143: milestones reached (id -> day), guardians Aurel has carved, festival top prizes (systems/valley.js)
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
@@ -295,6 +296,10 @@ export function merge(saved) {
   if (s.cutscenes.nightfall && Array.isArray(s.recipes) && !s.recipes.includes('lampbroth')) s.recipes.push('lampbroth');   // 138d: the Lamplighter's scene seen before he taught the broth
   const rs = saved.restore || {};   // v60
   s.restore = { given: { ...(rs.given || {}) }, bundles: { ...(rs.bundles || {}) }, rooms: { ...(rs.rooms || {}) }, rival: !!rs.rival, done: !!rs.done };
+  const va = saved.valley || {};   // 143: a save from before starts unseeded, so its first check writes what it has reached quietly
+  s.valley = { got: Object.fromEntries(Object.entries(va.got || {}).filter(([k, d]) => typeof k === 'string' && Number.isFinite(d))),
+    carved: Array.isArray(va.carved) ? va.carved.filter((k) => typeof k === 'string') : [], wins: Number.isFinite(va.wins) ? va.wins : 0,
+    winDay: Number.isFinite(va.winDay) ? va.winDay : 0, seeded: !!va.seeded };
   s.trader = { day: saved.trader?.day || 0, bought: { ...(saved.trader?.bought || {}) }, once: [...(saved.trader?.once || [])] };
   if (!s.wish || typeof s.wish !== 'object') s.wish = {};   // v34: skills already at 5 or 10 offer their picks
   s.barnGoods = Object.assign(newState().barnGoods, saved.barnGoods || {});

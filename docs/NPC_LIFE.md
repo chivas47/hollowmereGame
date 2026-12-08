@@ -104,6 +104,13 @@ A neighbour feels real when:
   a line in `data/topics.js` NEWS, and a test. Old saves get a migration step that starts the count from what they
   already have.
 
+## What the valley remembers (143)
+
+`systems/valley.js` writes milestones into `G.S.valley.got` each morning; `data/valley.js` holds their lines. A new
+milestone needs a `test` on `facts()`, a title, shared `news` and `memory` wordings, and `by` lines for the neighbours it
+touches most. News of a milestone comes before yesterday's other news; memories come after places and weather, now and
+then. `tests/valley.test.mjs` checks every line fills in for every neighbour.
+
 ## Moods (134i)
 
 `data/moods.js` LIFE: what lifts or lowers a neighbour, by weather, with the line they say about it. A new neighbour with

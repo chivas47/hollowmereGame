@@ -7,6 +7,8 @@ import { ITEMS } from '../data/items.js';
 import { FISH } from '../data/fish.js';
 import { SHOPS } from '../data/town.js';
 import { ARTIFACTS, MUSEUM_ITEMS, MUSEUM_MINERALS, NOTES, ACHIEVEMENTS } from '../data/museum.js';
+import { MILESTONES } from '../data/valley.js';   // 143
+import { dateParts } from '../core/time.js';
 import { donate, donatable, nextReward, stats, achievementGoal, completion } from '../systems/museum.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
@@ -52,7 +54,10 @@ function journal(tab = TABS[0][0]) {
     const found = NOTES.filter((n) => M.notes.includes(n.id));
     body = `<p>Found ${found.length} of ${NOTES.length}. Notes turn up at artifact spots and while foraging.</p>${found.map((n) => `<p><b>Note #${n.id}.</b> ${n.text}${n.dig && M.dug.includes(n.id) ? ' <span class="role">(dug up)</span>' : ''}</p>`).join('')}`;
   } else if (tab === 'ach') {
-    body = ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a), n = Math.min(st[a.stat], g);   // 125d: a medal, or locked with its progress
+    // 143: what the valley knows you for (data/valley.js), each title with when it was noticed; nothing to claim.
+    const known = MILESTONES.filter((m) => m.id in (S.valley?.got || {})).map((m) => { const d = S.valley.got[m.id], p = d > 0 && dateParts(d);
+      return chip(p ? `${m.title}, ${p.season} ${p.d}, year ${p.year}` : m.title, 'good'); });
+    body = `<h3>Known in the valley as</h3><p>${known.length ? known.join(' ') : 'Nothing yet. The valley is watching.'}</p><h3>Achievements</h3>` + ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a), n = Math.min(st[a.stat], g);   // 125d: a medal, or locked with its progress
       return pictureRow({ icon: glyph('achievements'), title: a.name, sub: a.desc, cls: got ? '' : 'locked',
         right: got ? chip('Done', 'good') : bar(n, g, `${n.toLocaleString('en-US')} of ${g.toLocaleString('en-US')}`) }); }).join('');
   } else {
