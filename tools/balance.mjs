@@ -150,6 +150,7 @@ const { ORDERS } = await load('data/orders.js');
 const { BUNDLES, stillNeeds, bundleDone, donate, payVault } = await load('systems/restoration.js');
 const { HALL } = await load('data/family.js');
 const { festivalToday, festivalOpen, contestItems, enterContest, nextFestival, grangeItems, grangeKind, judgeGrange } = await load('systems/festivals.js');
+const { showable, showScore, enterShow } = await load('systems/show.js');   // 146: the livestock class
 const { MINE, enterMine, leaveMine, checkpoints } = await load('systems/mine.js');
 const { distances } = await load('systems/hollowGen.js');
 await load('systems/floors.js');   // v376 (roadmap 121a): the marked ladders and the floor types' chests, as a player sees them   // v366 (roadmap 120a): what is reachable on a floor
@@ -877,6 +878,8 @@ function simulate(runSeed) {
           for (const k of byValue) if (!seen.has(grangeKind(k))) { seen.add(grangeKind(k)); pick.push(k); }
           for (const k of byValue) if (!pick.includes(k)) pick.push(k);
           track('contests', () => judgeGrange(pick.slice(0, f.grange.slots)));
+          const best = showable().sort((a, b) => showScore(b.a) - showScore(a.a))[0];   // 146: and its best animal in the livestock class
+          if (best) track('contests', () => enterShow(best.home, best.i));
         } else {
           const best = contestItems(f).sort((a, b) => ITEMS[b].sell - ITEMS[a].sell)[0];
           track('contests', () => enterContest(best));

@@ -104,6 +104,7 @@ src/
     topics.js         v152: ABOUT (a line about a friend), SEASON_START, SNOW, BIRTHDAY, EVE (the festival tomorrow); v153: NEWS (lines about what you did)
     valley.js         143: VALLEY, MILESTONES (title, test, news, memory, by), BOSSES, STATUES (Aurel's guardian statues, decor), NEGLECT
     history.js        144: LORE (a line per artifact), ERAS (items, scene, page), SCENES (Aldous's era scenes, spread into cutscenes.js CUTSCENES)
+    temperament.js    146: TEMPERAMENTS (pet share until trust, wander pause, toward or away), SHOW (the livestock class scoring and ranks)
     friends.js        v149: FRIENDS (pairs and why), friendsOf(), areFriends(), VISITS (evening calls), visitSpot(host)
     doings.js         v147: DOINGS (what each neighbour does where: map, stay, does, carry), doingFor(id, block)
     holding.js        shared hand anchors and data-driven directional grip poses for carried objects
@@ -186,6 +187,7 @@ src/
     valley.js         143: G.S.valley (got, carved, wins, seeded), checkValley() each morning (writes milestones, adds them to yesterday's news, carves statues), valleyTalk() for topics.js; listens to day:start, game:loaded
     (orders.js        145: leaveMark() on an order's first completion, orderDishes() for town.js tavernMenu(); G.S.orders.marks)
     history.js        144: eraDone(), eraDue(); plays an era's scene on donated (the one that completes it) and on venue:entered museum (an era not yet seen)
+    show.js           146: the Grange Fair's livestock class: showable(), showScore(), enterShow() (kept in G.S.festivals); livestock.js temperOf(), petGain(), wander(), wanderPoint()
     wardrobe.js       134c: dressFor(def, day, sky), what a neighbour wears today (season, day off, festival; 134d: the weather when sky.outside), pure; npcs.js lookOf(def, n, busy) uses it. breathes(day, outside), holdsHat(look, wind, busy)
     chatter.js        v145: pairs() of idle neighbours side by side; turns them to each other with chat emotes, and festival moods
     bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf (ctx: the weather felt, tired), leanOf, breathOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it

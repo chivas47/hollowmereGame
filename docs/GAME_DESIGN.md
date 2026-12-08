@@ -18,6 +18,19 @@ You take over the overgrown Hollowmere plot. Farm through the seasons, fish and 
 - 28-day seasons: Spring, Summer, Autumn, Winter. Crops not in the new season wither.
 - Passing out at 2:00 (3:00 with street lamps): wake with 60% energy.
 
+## Animals with character and the livestock show (roadmap 146)
+
+Each coop and barn animal has a temperament from its kind and name (data/temperament.js; nothing saved). Behaviour only (Nuno): no effect on products, and friendship still caps at Stardew's 1,000, so quality and deluxe chances keep Stardew's scale. Stardew's animals have no temperament.
+
+| Temperament | Pet gives (Stardew 15) | Moves |
+|---|---|---|
+| Friendly | 20 until 2 hearts, then 15 | comes toward you on its ground |
+| Shy | 10 until 2 hearts, then 15 | keeps away from you until 2 hearts; pauses a little longer |
+| Greedy | 15 | half the usual pause, always on the move |
+| Lazy | 15 | two and a half times the usual pause |
+
+The Grange Fair's livestock class: one animal a year, scored 1 point per 10 friendship (up to 100), +10 if petted today, +5 friendly or -5 shy. 95+ Best in show 500g, 75+ Blue ribbon 250g, 50+ Red ribbon 100g, else 25g (half the display's prizes: one animal, not nine items). No Stardew counterpart (its fair has no livestock class). The balance bot shows its best animal after its display.
+
 ## Special orders that leave a mark (roadmap 145)
 
 The first completion of each special order (data/orders.js `mark`) leaves one lasting thing besides its gold, which stays on Stardew's scale (1,200g to 2,500g). A repeat pays only. Stardew's town special orders often unlock something lasting besides their gold; ours each leave one thing, at no cost.
@@ -2054,6 +2067,8 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Ranching | animal products one quality higher |
 
 ## Known issues and open questions
+
+- 146: A temperament follows the animal's name, so two animals of a kind with the same name (renamed) share one. Neighbours do not yet talk about your animals' temperaments or the livestock class, and a Best in show does not count toward the Festival champion title (143).
 
 - 145: Orders finished before this version leave no mark (the save never kept which ones were done); done again, they do. The dish of the day can be a dish an order has put on the menu, so it shows twice.
 

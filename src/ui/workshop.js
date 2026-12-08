@@ -9,7 +9,8 @@ import { buyRenovation } from '../systems/house.js';
 import { ITEMS } from '../data/items.js';
 import { nextTier, buyUpgrade, orderCoop, affordable, buyCoal, buyMaterial } from '../systems/upgrades.js';
 import { collectEggs, buyFeed } from '../systems/coop.js';
-import { HOMES, nextLevel, orderLevel, buyLivestock, noRoom, kindOf, hearts, room, level } from '../systems/livestock.js';
+import { HOMES, nextLevel, orderLevel, buyLivestock, noRoom, kindOf, hearts, room, level, temperOf } from '../systems/livestock.js';
+import { TEMPERAMENTS } from '../data/temperament.js';   // 146: each animal's temperament on its row
 import { orderBarn } from '../systems/barn.js';
 import { orderGreenhouse } from '../systems/greenhouse.js';
 import { GEODES, crackGeode } from '../systems/treasure.js';
@@ -91,7 +92,7 @@ export function herdRows(home) {
   const S = G.S, H = HOMES[home], list = H.list();
   const rows = list.length
     ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row',   // 125e: each animal's picture
-      sub: `${def.name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
+      sub: `${def.name}, ${TEMPERAMENTS[temperOf(a)].name.toLowerCase()} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
       right: a.pet === S.day ? chip('Petted today', 'good') : chip('Wants a pet', 'warn') }); }).join('')
     : '<p class="role">No animals yet.</p>';
   const buy = Object.entries(H.def.animals).filter(([, d]) => !d.hatched).map(([k, d]) => {
