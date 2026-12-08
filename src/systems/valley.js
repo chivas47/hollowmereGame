@@ -1,7 +1,8 @@
 // Roadmap 143: the valley remembers (data/valley.js). Each morning the milestones you have reached are written into
 // G.S.valley.got (id -> the day it was noticed); a new one joins yesterday's news, so the neighbours talk of it today,
 // and after a week it is something they remember now and then (systems/topics.js). Festival top prizes are counted
-// here from this version on (wins). A guardian you have beaten (G.S.slain) is carved by Aurel and left in your kit the
+// here from this version on (wins); 148: so is a Best in show at the Grange Fair's livestock class, one win a day at
+// most. A guardian you have beaten (G.S.slain) is carved by Aurel and left in your kit the
 // next morning, once each (carved).
 // A save from before has nothing in got: its first check (seeded false) writes what it has already reached as day 0,
 // with no news, so an old farm is not greeted by a week of congratulations. Its beaten guardians are still carved.
@@ -32,7 +33,7 @@ export const newlyMet = (S) => { const f = facts(S); return MILESTONES.filter((m
 // The morning's check. Returns the ids written today (for tests).
 export function checkValley(S = G.S) {
   const v = S.valley, y = yesterday(S);
-  if (y?.won && v.winDay !== S.day) { v.wins++; v.winDay = S.day; }
+  if ((y?.won || y?.show?.rank === 'best') && v.winDay !== S.day) { v.wins++; v.winDay = S.day; }   // 148: a Best in show is a win too, one a day at most
   const ids = newlyMet(S);
   const day = v.seeded ? S.day : 0;
   for (const id of ids) v.got[id] = day;
