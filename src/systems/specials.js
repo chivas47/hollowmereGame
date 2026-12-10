@@ -14,10 +14,10 @@ import { addUpdater, addEntities } from '../core/registry.js';
 import { drawCooldownBar } from '../render/sprites.js';
 import { slotKind } from '../data/hotbar.js';
 import { SPECIALS } from '../data/weapons.js';
-import { IMPACT, HIT_STOP } from '../data/animation.js';
+import { HIT_STOP } from '../data/animation.js';
 import { weapon, wearing } from './gear.js';
 import { strikeArea, stopFor } from './monsters.js';
-import { playAnim, shake, ring, burst, holdSwing } from './animation.js';
+import { playAnim, shake, ring, holdSwing, quake } from './animation.js';
 import { mover } from './world.js';
 import { asThem } from './partner.js';
 import { keyName } from '../core/controls.js';
@@ -75,8 +75,7 @@ function stab(sp) {
 function slam(sp) {
   const x = G.S.x, y = G.S.y - 4;
   shake(3, 0.25);
-  ring(x, y + 4, 'rgba(255,241,184,.9)', sp.radius, 0.4);
-  burst(x, y + 4, IMPACT.stone, 16, { speed: 80, up: 50, size: 2, life: 0.5, shrink: true });
+  quake(x, y + 4, sp.radius, 16);   // v420: the same ground blow as the combo's slam, with cracks and dust
   if (strikeArea(x, y, sp.radius, sp.mult, 1.2, null, sp.stun)) holdSwing(stopFor(true));   // v280: holds as a finisher
   blow(x, y, sp.radius);
   emit('sfx', 'slam');   // v280: the slam lands with a thud

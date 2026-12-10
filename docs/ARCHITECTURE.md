@@ -98,7 +98,7 @@ src/
     vignettes.js      v111: VIGNETTES, the small stories outdoors per map (tile, art key, text, words by season), VIGNETTE (the tile)
     traditions.js     v110: the wishing stone (STONE, STONE_TILE, BLESSINGS) and the Lantern Float (FLOAT: day, hours, the neighbours' spots on the beach, lines), floatOn()
     hints.js          HINTS (id, when(S, facts), text) most pressing first, TOOL_TIPS, STUCK_PRESSES (v101)
-    animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
+    animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SLAM (v420 the club's slam: when it lands, its cracks and dust), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
     holding.js        HAND_ANCHORS and HOLDING_POSES: shared directional hand anchors and data-driven grip stamps (poses can add more hands)
     schedules.js      neighbour daily routines by weekday (go: walk a loop of spots, at: walk there and stay), spouse and festival days; v146: rainDay() (RAIN shelters), spouseRainDay(), RAIN_WEATHERS; v148: dailyLife() (LUNCH, errandOf(), SHOPPERS) inside scheduleFor(); v149: along() blocks (with: follow a friend), evening VISITS; v150: vary(id, day, blocks) (FAVOURITE detours, seeded by the date), applied before dailyLife()
     topics.js         v152: ABOUT (a line about a friend), SEASON_START, SNOW, BIRTHDAY, EVE (the festival tomorrow); v153: NEWS (lines about what you did)
@@ -150,7 +150,7 @@ src/
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())
     effects.js        tool swing feedback (swingAt: the water and seed overlay, starts the player's swing)
-    animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn
+    animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring; v420 quake, a blow into the ground), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn
     farming.js        till (wide hoe), water, plant, harvest, growth, withering
     forage.js         daily forage spawns in the Wilds; its weeds write a solid 'Y' into the Wilds grid while they stand (weedMayGrow: the spawn guard)
     fishing.js        cast, bite, the catch bar (v41: hold Use, G.useHeld), bait, tackle, treasure, trash, fish log; v134: G.fishing.p2 is the second farmer's line (their A, G.P2.useHeld)

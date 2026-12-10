@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO, CHOP, STAB, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
-import { bladePose } from '../src/render/animation.js';
+import { COMBO, CHOP, STAB, SLAM, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
+import { bladePose, swingAngle } from '../src/render/animation.js';
 
 test('the sword combo is a sweep, a chop, then the spin, with damage per combo unchanged', () => {
   const [a, b, c] = COMBO.sword;
@@ -76,4 +76,32 @@ test('the dagger\'s stab strikes a narrow line as far as its old circle reached'
     assert.ok(!onSegment(seg, ax + dx * 20 + dy * 12, y + dy * 20 + dx * 12), `${dir}: a creature 12 px beside the line is missed`);
   }
   assert.ok(STAB.land > 0 && STAB.land < 1, 'it lands during the swing, when the thrust is out');
+});
+
+test('the club cuts across the ground, then slams down', () => {
+  const [a, b] = COMBO.club;
+  assert.ok(a.sweep && !a.slam, 'a cut lying on the ground');
+  assert.ok(b.slam && !b.sweep, 'then the overhead slam');
+  assert.deepEqual(COMBO.club.map((s) => s.mult), [1, 1.5], 'damage per combo unchanged');
+});
+
+test('the slam lands when the club reaches the ground, side on and end on', () => {
+  const st = COMBO.club[1], side = { kind: 'sword', dur: 1, strike: 0.4, from: st.arc[0], to: st.arc[1], dir: 'right', slam: true };
+  assert.ok(swingAngle(side, side.strike) < -90, 'side on: still raised overhead at the end of the wind-up');
+  assert.ok(swingAngle(side, SLAM.land) > 0, 'and down in front when it lands');
+  const end = { ...side, from: CHOP.arc[0], to: CHOP.arc[1], dir: 'down', chop: true };
+  assert.ok(bladePose(end, end.strike).len < 0, 'end on: raised behind the head');
+  assert.ok(bladePose(end, SLAM.land).len > 0.9, 'and out in front when it lands');
+});
+
+test('a slam leaves cracks in the ground, a ring and dust', async () => {
+  const { G } = await import('../src/core/game.js');
+  const { quake } = await import('../src/systems/animation.js');
+  const { freshFarm } = await import('./setup.mjs');
+  G.S = freshFarm(); G.fx.parts.length = 0;
+  quake(100, 100, 26);
+  const crack = G.fx.parts.find((q) => q.crack);
+  assert.ok(crack && crack.rays.length === SLAM.cracks, 'a crack of SLAM.cracks rays');
+  for (const [, len] of crack.rays) assert.ok(len > 0 && len <= 26, 'each inside the shockwave');
+  assert.ok(G.fx.parts.some((q) => q.ring && q.rad === 26), 'a ring out to the shockwave');
 });
