@@ -67,7 +67,7 @@
     <button id="special" hidden aria-label="Weapon special">Special</button>
   </div>
 </div>
-<!-- The title is shown from the first paint, with a placeholder until the game's modules load (ui/title.js fills it). -->
+<!-- The title is shown from the first paint; src/boot.js draws its art and buttons, and the game brings them to life. -->
 <div class="title" id="title"><canvas id="titleArt" width="192" height="108" aria-hidden="true"></canvas>
   <div class="titlecard" role="dialog" aria-modal="true" aria-labelledby="titleName"><h1 id="titleName">Hollowmere Farm</h1><div class="titlebtns" id="titleButtons"><p class="titlenote titleload" role="status">Waking the valley…</p></div></div></div>
 <div class="modal menu" id="menu" hidden><div class="card wide board" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
@@ -130,15 +130,15 @@
 // If the game never takes over the placeholder (a module failed to load, or an error at start), say so and offer a reload.
 (function () {
   var fail = function () {
-    var box = document.getElementById('titleButtons'), note = box && box.querySelector('.titleload');
-    if (!note) return;
+    var box = document.getElementById('titleButtons');
+    if (!box || document.documentElement.dataset.ready) return;
     box.innerHTML = '<p class="titlenote" role="alert">The farm could not start. Check your connection and try again.</p><button class="primary" type="button" onclick="location.reload()">Reload</button>';
   };
   window.__titleFail = fail;
-  addEventListener('error', fail);   // a script error before the title opens; fail() does nothing once it has
-  setTimeout(fail, 20000);
+  addEventListener('error', fail);   // a script error before the game is ready; fail() does nothing once it is
+  setTimeout(fail, 45000);
 })();
 </script>
-<script type="module" src="src/main.js" onerror="__titleFail()"></script>
+<script type="module" src="src/boot.js" onerror="__titleFail()"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Hollowmere Farm: architecture
 
-Plain ES modules, no build step. `index.html` loads `styles.css` and `src/main.js`. ES modules do not load from `file://`; serve the folder (`python3 -m http.server 8000`).
+Plain ES modules, no build step. `index.html` loads `styles.css` and `src/boot.js`, which shows the title screen from a dozen light modules and then imports `src/main.js` (the whole game) behind it. ES modules do not load from `file://`; serve the folder (`python3 -m http.server 8000`).
 
 ## Folder map
 
@@ -11,12 +11,14 @@ manifest.webmanifest  v121: name, colours and icons (assets/icons/) for installi
 sw.js                 v121: service worker: network first (no-cache for the game's files), every answer kept, the copy used offline; registered by ui/offline.js (v233: not on itch.io)
 assets/fonts/         v233: Pixelify Sans (OFL.txt), the UI font, shipped with the game instead of loaded from Google Fonts; v234: ligatures off (styles.css), its "fi" and "fl" read as "A"
 src/
-  main.js             boot: imports every system and UI module; v271: opens the title screen and starts the farm
+  boot.js             the page's entry: shows the title (ui/titleScreen.js) at once, then import('./main.js'); keep its imports light
+  main.js             the game: imports every system and UI module; v271: opens the title screen and starts the farm
                       (game:reset, game:loaded) and the frame loop once one is chosen
   core/
     constants.js      T=16 tile px, W=24 x H=16 tiles, START 6:00, END 2:00, TICK, SAVE_KEY, SLOTS, SLOT_KEY, DIRS
     game.js           G: shared runtime object (G.S is the save; keys, useHeld, paused, lock, swing, fishing, hurtT)
-    state.js          newState(), merge(saved), load(), save({ night }) (localStorage), restoreMorning(), exportSave(), importSave(text); v127: currentSlot(), slotInfo(n), useSlot(n)
+    state.js          newState(), merge(saved), load(), save({ night }) (localStorage), restoreMorning(), exportSave(), importSave(text); v127: useSlot(n); currentSlot() and slotInfo(n) re-exported from slots.js
+    slots.js          the save slots without game data, for the title before the game loads: saveKey, morningKey, currentSlot(), setSlot(n), slotInfo(n)
     migrations.js     v118: MIGRATIONS (ordered save upgrades), SAVE_VERSION, migrate(s, saved); merge() runs it
     stage.js          v319: farmStage(s) ('new', 'learning', 'settled'), LEARNING_DAYS, catchUp(seen, catalogue, fromGen, stage): how old farms meet teaching added later
     events.js         on(event, fn), emit(event, data), changed(), notify(msg); v332: holdChanges(fn) sends one state:changed when fn ends; v400 onAny(fn) after every event (main.js redraws a paused world only when something happened)
@@ -363,7 +365,8 @@ src/
     debugPanel.js     v237: on itch.io (core/host.js onItch) the Debug tools button and panel are removed and ` does nothing
     itchNotice.js     v233: on itch.io, one dismissible notice that saves live in this browser, with Export save now
     slots.js          v127: the menu's Farms dialog (three save slots)
-    title.js          v271: the title screen (Continue, New farm, Farms, Settings); titleOpen() for input and pad
+    titleScreen.js    the title's light half (art, buttons, Farms list), shown by boot.js; buttons that need the game wait until titleReady(); light imports only
+    title.js          v271: the title's game half: runs Continue, New farm, Settings, Credits; openTitle(then), closeTitle(), titleOpen() for input and pad
     reckoning.js      v128: the reckoning dialog after the morning report (waits for report:closed)
     motion.js         v125: the menu's Particles, Shake, Hit-stop and Motion speed buttons
     gamepad.js        v126: polls the pad: walking, actions, held A; in dialogs and the menu, focus moves and A presses; v129: a second pad steers the second farmer; v130: its A uses, LB and RB pick their slot
