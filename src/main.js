@@ -249,6 +249,7 @@ function start(data) {
   initSound();
   initSaveFile();
   try { window.claude?.hot?.snapshot?.(() => ({ S: G.S })); } catch (e) { /* not in a viewer */ }
+  if (hot) $('#title').hidden = true;   // the page shows the title from its first paint; a live reload skips it
   if (hot) play(); else openTitle(play);   // v271 (89b): the title screen first, unless a live reload carries a farm
 }
 // The farm chosen (G.S set): load it and start the clock.

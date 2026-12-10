@@ -554,6 +554,9 @@ body.in-cut .goal,body.in-cut .prompt,body.in-cut .toasts{visibility:hidden}
 .titlebtns button.primary small{color:var(--soil)}
 .titlebtns button:focus-visible,.titlebtns button:hover{outline:3px solid var(--cream);outline-offset:1px}
 .titlenote{margin:0;background:rgba(42,33,24,.9);border-radius:8px;padding:8px 12px;color:var(--cream)}
+.titleload{text-align:center;font-size:20px;animation:titlepulse 1.4s ease-in-out infinite alternate}
+@keyframes titlepulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.titleload{animation:none}}
 body.titling .game-only,body.titling #menu .game-only{display:none}
 
 /* v273 (roadmap 90b): the menu as a wooden board of picture tiles, each opening a parchment page (ui/menu.js).
