@@ -17,14 +17,15 @@ export const SWINGS = {
 };
 
 // Weapon combos: press Use again within `window` seconds of the previous swing ending to chain the next step.
-// Presses during a swing are buffered. The finisher hits harder and wider, then needs `recover` seconds.
+// A press during a swing is kept and runs as it ends (v417: from any point of it, up to `queue` presses, so three
+// quick taps play a whole three-step combo; each still waits for the swing before it, so mashing is never faster). The finisher hits harder and wider, then needs `recover` seconds.
 // Stardew has no combo chain; the multipliers are chosen so three hits plus recovery deal what three plain swings
 // at the old cooldown did (sword: 1 + 1 + 1.5 over 0.3 + 0.3 + 0.3 + 0.15 s = 3.33 per s, as before; dagger 6.25 per s;
 // club: 1 + 1.5 over 0.6 + 0.6 + 0.3 s = 1.67 per s, as before),
 // so damage per second keeps Stardew's scale and the finisher only moves damage into a stronger, crowd-clearing hit.
 export const COMBO = {
   window: 0.45,
-  buffer: 0.25,   // a press this long before the swing ends still counts
+  queue: 2,
   // v412: a horizontal sweep across the front (sweep: the arc lies on the ground, so it is drawn squashed to an
   // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: the blade is drawn foreshortened,
   // raised behind and driven out along the facing, on every side since v413, CHOP), then the spin. Same multipliers,
@@ -81,11 +82,11 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.
 // The finish leaves a short crossed mark and a puff of dust where it lands.
 // hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use.
-// v416: the line is the streak that is drawn: from `from` px past the hand (data/holding.js HAND_ANCHORS, lowered
-// `drop` px) out to the weapon's reach plus `tip` px, and a creature is hit when its body (`body`: half its width,
-// its height above its feet) comes within `half` px of it. With a sword the streak ends 25 px ahead of the
-// farmer's middle, so a creature up to about 31 px ahead is hit, as the 1.1x reach of v414 allowed.
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 6, tip: 5, drop: 3, half: 2, body: [6, 10] }, land: 0.5 };
+// v417: judged on the ground (systems/monsters.js chopSegment): a line from `from` px out from the feet to the
+// weapon's reach + `tip` px, striking a creature whose footprint (`foot` px round its feet) comes within `half` px:
+// up to 8 px either side, and with a sword about 31 px ahead (the 1.1x reach of v414). The streak is that line
+// drawn at the hand's height, lowered `drop` px.
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 10, tip: 7, drop: 3, half: 2, foot: 6 }, land: 0.5 };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };
