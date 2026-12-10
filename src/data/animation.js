@@ -30,9 +30,12 @@ export const COMBO = {
   // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: the blade is drawn foreshortened,
   // raised behind and driven out along the facing, on every side since v413, CHOP), then the spin. Same multipliers,
   // lunges and timings as before, so damage per second is unchanged; hit areas are circles (systems/monsters.js).
+  // v418 (roadmap 152 review): the sweep and the stab push at 0.35 of the weapon's knockback, so a single target
+  // stays within the spin's reach (at full push, two hits threw it ~36 px back and the spin missed every time);
+  // the spin still pushes at 1.5 and clears the crowd.
   sword: [
-    { arc: [-115, 85], mult: 1, lunge: 3, sweep: true },
-    { arc: [-135, 45], mult: 1, lunge: 3, chop: true },
+    { arc: [-115, 85], mult: 1, lunge: 3, sweep: true, knock: 0.35 },
+    { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: 0.35 },
     { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
   dagger: [
@@ -84,9 +87,10 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use.
 // v417: judged on the ground (systems/monsters.js chopSegment): a line from `from` px out from the feet to the
 // weapon's reach + `tip` px, striking a creature whose footprint (`foot` px round its feet) comes within `half` px:
-// up to 8 px either side, and with a sword about 31 px ahead (the 1.1x reach of v414). The streak is that line
+// up to 8 px either side, and with a sword about 34 px ahead (v418, Nuno: the stab needed you too close; v414's
+// 1.1x gave 31, v412's 1.3x gave 36). The streak is that line
 // drawn at the hand's height, lowered `drop` px.
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 10, tip: 7, drop: 3, half: 2, foot: 6 }, land: 0.5 };
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };

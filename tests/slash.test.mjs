@@ -29,14 +29,14 @@ test('the chop is judged on the ground, the same margin either side, a sword not
   const x = 100, y = 100, seg = chopSegment(x, y, 'right', 16);
   assert.equal(seg[1], y, 'the line lies on the ground at the farmer\'s feet');
   assert.equal(chopLift('right'), -6 + CHOP.hit.drop, 'drawn at the hand\'s height, lowered by drop');
-  assert.ok(onSegment(seg, x + 31, y), '31 px ahead is hit');
-  assert.ok(!onSegment(seg, x + 34, y), '34 px ahead is out of reach');
+  assert.ok(onSegment(seg, x + 34, y), '34 px ahead is hit');
+  assert.ok(!onSegment(seg, x + 37, y), '37 px ahead is out of reach');
   for (const off of [-8, -5, 0, 5, 8]) assert.ok(onSegment(seg, x + 20, y + off), `${off} px off the line is hit`);
   assert.ok(!onSegment(seg, x + 20, y - 10) && !onSegment(seg, x + 20, y + 10), 'the same margin above and below');
   assert.ok(!onSegment(seg, x - 6, y), 'nothing behind the farmer');
   const down = chopSegment(x, y, 'down', 16);
-  assert.ok(onSegment(down, x + 4, y + 30), 'facing down, 30 px below (under the hand) is hit, as far as facing right');
-  assert.ok(!onSegment(down, x + 4, y + 34), 'and no further');
+  assert.ok(onSegment(down, x + 4, y + 34), 'facing down, 34 px below (under the hand) is hit, as far as facing right');
+  assert.ok(!onSegment(down, x + 4, y + 37), 'and no further');
   assert.ok(!onSegment(down, x + 16, y + 20), 'one off to the side is missed');
 });
 
@@ -44,4 +44,10 @@ test('the chop strikes once the blade has come forward, not during its wind-up',
   const swing = { kind: 'sword', dur: 1, strike: 0.3, from: CHOP.arc[0], to: CHOP.arc[1], dir: 'right', chop: true };
   assert.ok(bladePose(swing, swing.strike).len < 0, 'still raised behind at the end of the wind-up');
   assert.ok(bladePose(swing, CHOP.land).len > 0.5, 'mostly out when it lands');
+});
+
+test('the first two sword hits push softly so the spin can still reach, the spin pushes hard', () => {
+  const [a, b, c] = COMBO.sword;
+  assert.ok(a.knock < 0.5 && b.knock < 0.5, 'sweep and stab keep the target close');
+  assert.ok(c.knock >= 1.5, 'the spin sends it flying');
 });
