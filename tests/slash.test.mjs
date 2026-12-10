@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO, CHOP, STAB, SLAM, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
+import { COMBO, CHOP, STAB, SLAM, DASH, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
 import { bladePose, swingAngle } from '../src/render/animation.js';
 
 test('the sword combo is a sweep, a chop, then the spin, with damage per combo unchanged', () => {
@@ -119,4 +119,13 @@ test('a whirl spreads out to exactly the reach it strikes', async () => {
   G.S = freshFarm(); G.fx.parts.length = 0;
   whirl(100, 100, 30);
   assert.ok(G.fx.parts.some((q) => q.ring && q.rad === 30 && q.y === 100), 'a ring at the feet out to the reach');
+});
+
+test('the sword spin dashes as far forward as the stab reaches, and no wider round the farmer', async () => {
+  const { WEAPON_KINDS } = await import('../src/data/weapons.js');
+  const [, stab, spin] = COMBO.sword, r = WEAPON_KINDS.sword.reach;
+  const stabReach = r + CHOP.hit.tip + CHOP.hit.foot + CHOP.hit.half;   // how far ahead the stab strikes (34)
+  assert.equal(spin.lunge + spin.dash + r + 6, stabReach, 'what the stab can strike, the spin can reach');
+  assert.ok(DASH.share > 0 && DASH.share < 0.5, 'the slide is the opening of the spin');
+  assert.ok(stab.chop && spin.spin);
 });
