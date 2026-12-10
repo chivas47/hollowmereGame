@@ -19,6 +19,7 @@ def files():
     yield ROOT / "index.html"
     yield ROOT / "styles.css"
     order = ["core", "data", "systems", "render", "ui"]
+    yield ROOT / "src" / "boot.js"
     yield ROOT / "src" / "main.js"
     for folder in order:
         yield from sorted((ROOT / "src" / folder).glob("*.js"))

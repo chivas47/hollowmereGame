@@ -218,7 +218,7 @@ import './audio/sfx.js';
 import './audio/ambience.js';   // v72
 import './audio/footsteps.js';   // v109: footsteps by surface
 import { $ } from './ui/dom.js';
-import { openTitle } from './ui/title.js';   // v271 (89b)
+import { openTitle, closeTitle } from './ui/title.js';   // v271 (89b)
 import { preloadSheets } from './render/sheets.js';
 import { SHEET_FILES } from './data/sprites.js';
 
@@ -249,6 +249,7 @@ function start(data) {
   initSound();
   initSaveFile();
   try { window.claude?.hot?.snapshot?.(() => ({ S: G.S })); } catch (e) { /* not in a viewer */ }
+  if (hot) closeTitle();   // boot.js shows the title before the game loads; a live reload goes straight back to the farm
   if (hot) play(); else openTitle(play);   // v271 (89b): the title screen first, unless a live reload carries a farm
 }
 // The farm chosen (G.S set): load it and start the clock.
