@@ -80,7 +80,10 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // v412: the vertical chop facing up or down (COMBO step with chop; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
 // overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.
 // The finish leaves a short crossed mark and a puff of dust where it lands.
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8] };
+// hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use: from the farmer
+// along the facing, `reach` times as far as a plain swing reaches (12 px ahead plus the weapon's reach), `half` px to
+// either side. The trade: further, but fewer creatures in a crowd.
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { reach: 1.3, half: 8 } };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };

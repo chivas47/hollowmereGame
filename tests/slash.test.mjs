@@ -23,3 +23,14 @@ test('a chop facing down starts behind the head and ends full length', () => {
   assert.ok(bladePose(swing, 0).len < 0, 'raised behind');
   assert.ok(Math.abs(bladePose(swing, 1).len - 1) < 1e-9, 'down in front');
 });
+
+test('the chop hits a long narrow line where the sweep hits a circle', async () => {
+  const { inStrike, chopLength } = await import('../src/systems/monsters.js');
+  const reach = 16, len = chopLength(reach), half = CHOP.hit.half, right = [1, 0];
+  assert.ok(Math.abs(len - 28 * 1.3) < 1e-9, 'reaches 1.3 times as far as a plain swing (12 px ahead + 16)');
+  assert.ok(inStrike(len - 1, 0, len, right, half), 'a creature 36 px ahead is hit');
+  assert.ok(!inStrike(len - 1 - 12, 0, reach, right), 'the circle does not reach that far');
+  assert.ok(!inStrike(10, half + 2, len, right, half), 'a creature beside the line is missed');
+  assert.ok(inStrike(0, half + 2, reach, right), 'the circle catches it');
+  assert.ok(!inStrike(-10, 0, len, right, half), 'nothing behind the farmer');
+});
