@@ -471,8 +471,8 @@ function strike() {
   const map = G.S.map, dir = G.S.dir, [dx, dy] = DIRS[dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side). v420: so is the club's
-  // overhead slam facing up or down, seen end on; side on, its arc is drawn as it is.
-  const fore = !!st.chop || (!!st.slam && dy !== 0), arc = fore ? CHOP.arc : st.arc;
+  // overhead slam facing up or down, seen end on (v424: playAnim's overhead, shared with the tools).
+  const arc = st.chop ? CHOP.arc : st.arc;
   // v414: a blow that comes down or out lands when the weapon gets there (CHOP.land, STAB.land, SLAM.land of the
   // swing), not on the press; the farmer is rooted until then, so where they stand is where it lands.
   // v422: a spin with a dash slides the farmer forward over DASH.share of it first and strikes where the slide ends.
@@ -483,9 +483,9 @@ function strike() {
     const go = dashFor(G.S.x, G.S.y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
     f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
   }
-  playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : fore ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
+  playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : st.chop ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
     weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
-    sweep: st.sweep, chop: fore });
+    sweep: st.sweep, chop: !!st.chop, overhead: !!st.slam });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   const blow = () => {
     if (f.dash) { moveBox(G.S, f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame

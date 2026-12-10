@@ -9,12 +9,12 @@ import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL } from '../data/animation.js';
+import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL, CHOP, IMPACT_FX } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { drawFx } from '../render/animation.js';
+import { drawFx, contactAt } from '../render/animation.js';
 import { rng } from '../render/pixel.js';
 import { facing, mover } from './world.js';
 
@@ -25,6 +25,8 @@ const rand = rng(0x5eed);
 export function playAnim(kind, opts = {}) {
   const base = SWINGS[kind] || {};
   G.anim = { kind, t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, root: 0, ...base, ...opts, dir: G.S.dir, hold: 0, hit: false };
+  // v424: an overhead swing (a tool's, the club's slam) seen end on, facing up or down, is drawn foreshortened.
+  if (G.anim.overhead && DIRS[G.S.dir][1] !== 0) Object.assign(G.anim, { chop: true, from: CHOP.arc[0], to: CHOP.arc[1] });
   if (kind === 'sword') G.anim.key = weaponArt(heldWeapon(), tierOf());   // the weapon in use at its tier, drawn in the hand
   else if (toolTier(G.S, kind)) G.anim.key = toolTier(G.S, kind);   // v411: an upgraded tool in its metal
   return G.anim;
@@ -90,8 +92,12 @@ function impact(kind, x, y) {
   if (kind === 'water') { burst(x, y, cols, 7, { speed: 18, up: 35, size: 1, life: 0.45 }); ring(x, y + 2, 'rgba(159,211,242,.8)', 8, 0.35); return; }
   if (kind === 'seed') { burst(x, y, cols, 5, { speed: 22, up: 25, size: 1, life: 0.35 }); return; }
   burst(x, y, cols, kind === 'stone' ? 8 : 6, { speed: 45, up: 45, size: 2, life: 0.45, shrink: true });
-  burst(x, y + 1, ['rgba(232,224,208,.7)'], 3, { speed: 14, up: 4, size: 3, life: 0.35, gravity: 0, shrink: true });
-  if (kind === 'stone') shake(1, 0.1);
+  const fx = IMPACT_FX[kind] || {};   // v424: dust, sparks and a flash by kind
+  burst(x, y + 1, ['rgba(232,224,208,.7)', 'rgba(200,188,166,.6)'], fx.dust ?? 3, { speed: 22, up: 4, size: 3, life: 0.4, gravity: 0, drag: 4, shrink: true });
+  if (fx.ring) ring(x, y + 2, 'rgba(232,224,208,.55)', fx.ring, 0.3);
+  if (fx.sparks) burst(x, y - 1, IMPACT.hit, fx.sparks, { speed: 90, up: 30, size: 1, life: 0.18, gravity: 120 });
+  if (fx.star) star(x, y - 2, kind === 'stone' ? HIT_STAR.critCol : HIT_STAR.col);
+  if (fx.shake) shake(fx.shake, 0.1);
 }
 
 // ---- pickups: anything new in the bag flies in from the faced tile (or where a monster fell) ----
@@ -201,7 +207,7 @@ const AT = (a, who = G.S) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x +
 export function stepAnim(a, dt, who = G.S) {
   if (a.hold > 0) a.hold -= dt;
   else a.t += dt;
-  if (!a.hit && a.impact && a.t >= a.dur * (a.strike + 0.12)) { a.hit = true; const p = a.at || AT(a, who); impact(a.impact, p.x, p.y); }
+  if (!a.hit && a.impact && a.t >= a.dur * contactAt(a)) { a.hit = true; const p = a.at || AT(a, who); impact(a.impact, p.x, p.y); }   // v424: when the head lands
   return a.t >= a.dur ? null : a;
 }
 

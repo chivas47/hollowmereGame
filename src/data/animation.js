@@ -4,15 +4,19 @@
 // gate (v75): Use does nothing else until the swing ends, so pressing faster never works faster; one press in the last
 // TOOL_BUFFER seconds is kept and runs as the swing ends.
 
+// v424: overhead (hoe, pick, axe): raised over the head and brought down in front, a swing in the upright plane. Side
+// on its arc is drawn as it is; facing up or down, seen end on, the tool is drawn foreshortened (raised behind the
+// head, then out in front, CHOP's pose, as the club's slam), not swept sideways across the screen. trail: a faint
+// smear behind the head (TRAILS.tool). The impact lands at contact (TOOL_CONTACT), not partway down.
 export const TOOL_BUFFER = 0.2;
 export const SWINGS = {
-  hoe:   { gate: true, dur: 0.32, from: -125, to: 25,  strike: 0.4, root: 0.22, impact: 'dirt' },
-  pick:  { gate: true, dur: 0.34, from: -140, to: 30,  strike: 0.45, root: 0.24, impact: 'stone' },
-  axe:   { gate: true, dur: 0.34, from: -135, to: 35,  strike: 0.45, root: 0.24, impact: 'wood' },
+  hoe:   { gate: true, dur: 0.32, from: -125, to: 25,  strike: 0.4, root: 0.22, impact: 'dirt', overhead: true, trail: true },
+  pick:  { gate: true, dur: 0.34, from: -140, to: 30,  strike: 0.45, root: 0.24, impact: 'stone', overhead: true, trail: true },
+  axe:   { gate: true, dur: 0.34, from: -135, to: 35,  strike: 0.45, root: 0.24, impact: 'wood', overhead: true, trail: true },
   can:   { gate: true, dur: 0.42, from: -20,  to: 40,  strike: 0.25, root: 0.3,  impact: 'water' },   // tilt and pour
   seed:  { gate: true, dur: 0.26, from: -60,  to: 20,  strike: 0.2,  root: 0.12, impact: 'seed' },    // a sowing toss
   rod:   { dur: 0.4,  from: -150, to: 10,  strike: 0.5,  root: 0 },                       // the cast
-  sword: { gate: true, dur: 0.28, from: -100, to: 60, strike: 0.1,  root: 0.1, trail: true },           // the blade used as a tool (weeds)
+  sword: { gate: true, dur: 0.28, from: -100, to: 60, strike: 0.1,  root: 0.1, trail: true, sweep: true },   // the blade used as a tool (weeds); v424: a sweep along the ground, as the combo's
   pan:   { gate: true, dur: 0.4,  from: -10,  to: 10,  strike: 0.2,  root: 0.3,  impact: 'water' },
 };
 
@@ -29,6 +33,10 @@ export const SWINGS = {
 // own knock, clears it. The dagger's lunging stab and the club's shockwave reach past a full push (6 of 6 each), so
 // their lead-ins keep it.
 export const LEAD_KNOCK = 0.35;
+// v424: a tool's impact (dirt, chips, splash) lands when the swing is this share of the way from its wind-up to its
+// end, eased as it is drawn (render/animation.js contactAt): the head meeting the ground or the rock. Before, it
+// came at strike + 0.12 of the swing, with the hoe still about 26 degrees above level.
+export const TOOL_CONTACT = 0.9;
 export const COMBO = {
   window: 0.45,
   queue: 2,
@@ -98,6 +106,7 @@ export const TRAILS = {
   dagger: { tail: 75, width: 4, rim: '#c9d6ff', fin: '#ffe08a', spark: true },
   club:   { tail: 110, width: 8, rim: '#c8b88f', fin: '#ffd36a', spark: false },
   staff:  { tail: 140, width: 6, rim: '#8fc8e8', fin: '#9fe8f0', spark: false },   // v402
+  tool:   { tail: 80, width: 3, rim: '#e8e0cc', fin: '#e8e0cc', spark: false, faint: 0.45 },   // v424: hoe, pick and axe, a faint smear (faint: its opacity)
 };
 // v280: the mark a blade leaves where it lands: a bright line `len` px across the creature for `life` s; a
 // critical hit leaves two, crossed, in `critCol`.
@@ -170,6 +179,13 @@ export const MATERIALS = {
   fur:    { cols: ['#7a5a3a', '#5a4030', '#a58a6a'], up: 35, gravity: 150 },
 };
 
+// v424: what else a tool's impact throws up, by kind (systems/animation.js impact): dust puffs and a ring of dust
+// `ring` px out; sparks off stone (`sparks`, bright and quick) with a flash (`star`, data HIT_STAR) and a shake.
+export const IMPACT_FX = {
+  dirt:  { dust: 4, ring: 7 },
+  stone: { dust: 2, sparks: 5, star: true, shake: 1 },
+  wood:  { dust: 2, star: true },
+};
 export const IMPACT = {
   dirt:  ['#8a5a32', '#a5753f', '#6e4626'],
   stone: ['#9a928a', '#c9c2b8', '#6f6a64'],

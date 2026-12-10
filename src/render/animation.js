@@ -11,7 +11,7 @@ import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
 import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
-import { PICKUP, TRAILS, CHOP, STAB, SWEEP_SQUASH, HIT_STAR } from '../data/animation.js';
+import { PICKUP, TRAILS, CHOP, STAB, SWEEP_SQUASH, HIT_STAR, TOOL_CONTACT } from '../data/animation.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { HAND_ANCHORS, HOLDING_POSES } from '../data/holding.js';
 
@@ -41,6 +41,14 @@ export function swingAngle(a, p) {
   if (p < s) return a.from + (back - a.from) * Math.sin((p / s) * Math.PI / 2);
   return back + (a.to - back) * easeOut(Math.min(1, ((p - s) / (1 - s)) * 1.6));
 }
+
+// v424: the share of a swing at which it lands (its head meets the ground or the rock): where swingAngle's eased
+// strike has gone TOOL_CONTACT of the way from the wind-up to the end.
+export function contactAt(a) {
+  return a.strike + (1 - Math.cbrt(1 - TOOL_CONTACT)) / 1.6 * (1 - a.strike);
+}
+// v424: a swing's trail: its weapon's; the sword used as a sickle keeps the sword's, tools a faint one of their own.
+const trailOf = (a) => TRAILS[a.weapon] || (a.kind === 'sword' ? TRAILS.sword : TRAILS.tool);
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
 // v412: squash < 1 flattens screen height, for an arc that lies on the ground (a sweep).
@@ -106,7 +114,7 @@ function holdingOffset(a) {
 // the sword's. v412: a filled crescent, full width at the blade, tapering to a point behind it, a soft rim round a
 // bright core, its tail catching up with the blade once the strike is done; gold on a finisher.
 function drawTrail(c, a, p, ang, offset = 0) {
-  const tr = TRAILS[a.weapon] || TRAILS.sword, from = a.from + offset, to = a.to + offset;
+  const tr = trailOf(a), from = a.from + offset, to = a.to + offset;
   drawSmear(c, a, p, ang, from, Math.sign(to - from) || 1, tr);
 }
 // A crescent from angle t0 (the tail, a point) to t1 (the blade, w px thick) at outer radius R, in degrees.
@@ -126,7 +134,7 @@ function drawSmear(c, a, p, ang, from, dn, tr) {
   if (span <= 4) return;
   const tail = ang - dn * span, R = (a.reach || 12) + 3, fin = a.fin || a.spin;
   const glow = a.tier && !fin ? WEAPON_TIERS[a.tier - 1]?.glow : null;   // v282: the tier's colour on the rim
-  const fade = Math.min(1, 1.6 * (1 - p));
+  const fade = Math.min(1, 1.6 * (1 - p)) * (tr.faint ?? 1);
   c.save();
   c.globalAlpha = 0.75 * fade; c.fillStyle = fin ? tr.fin : glow || tr.rim; crescent(c, tail, ang + dn * 3, R + 1.5, tr.width + 2.5);
   c.globalAlpha = 0.95 * fade; c.fillStyle = '#ffffff'; crescent(c, tail + dn * span * 0.25, ang, R, tr.width);
@@ -140,7 +148,8 @@ function drawSmear(c, a, p, ang, from, dn, tr) {
 // v412: a tongue of light along the blade, from the hand to L px out and `width` px across, with two speed lines
 // across it; in the frame of the blade (x along it). The chop's and the stab's.
 function drawTongue(c, a, L, width, fade) {
-  const tr = TRAILS[a.weapon] || TRAILS.sword, glow = a.tier ? WEAPON_TIERS[a.tier - 1]?.glow : null;
+  const tr = trailOf(a), glow = a.tier ? WEAPON_TIERS[a.tier - 1]?.glow : null;
+  fade *= tr.faint ?? 1;
   const tongue = (w, x1) => {
     c.beginPath(); c.moveTo(2, 0);
     c.quadraticCurveTo(x1 * 0.55, -w, x1 * 0.85, -w * 0.7); c.lineTo(x1 + 2, 0); c.lineTo(x1 * 0.85, w * 0.7);
