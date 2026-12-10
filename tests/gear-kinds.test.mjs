@@ -85,3 +85,14 @@ test('the comparison counts what an off hand gives up: a shield against a worn c
   const c = compareWith(giveGear('woodshield'));
   assert.ok(c.changes.some((x) => x.label === 'of each hit as fire' && x.delta === -0.15 && !x.better), JSON.stringify(c.changes));
 });
+
+test('the weapon slot is named for the weapon in hand, not always a sword', async () => {
+  const { freshFarm } = await import('./setup.mjs');
+  const { weaponKind, weaponLabel } = await import('../src/systems/gear.js');
+  for (const k of Object.keys(WEAPON_KINDS)) assert.ok(WEAPON_KINDS[k].name?.length <= 6, `${k}: a short name fits the slot`);
+  for (const [key, kind, name] of [['oldblade', 'Sword', 'Old blade'], ['dirk', 'Dagger', 'Iron dirk'], ['club', 'Club', 'Oak club'], ['ashstaff', 'Staff', 'Ash staff']]) {
+    freshFarm({ weapons: [key], weapon: key });
+    assert.equal(weaponKind().name, kind, key);
+    assert.equal(weaponLabel(), name, key);
+  }
+});
