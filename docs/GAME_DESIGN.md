@@ -1022,11 +1022,11 @@ Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew
 | Burrow shank | dagger | 8 | drop, floor 50+ | Burglar's shank |
 
 - Swords swing every 0.3 s, daggers every 0.16 s with shorter reach, clubs every 0.6 s with longer reach and three times the knockback of a dagger.
-- v74 combos (data/animation.js COMBO): press again within 0.45 s of the last swing ending. v417: any press during a swing is kept, up to two (COMBO.queue), so three quick taps play a three-step combo; each farmer has their own combo state in two-player.
+- v74 combos (data/animation.js COMBO): press again within 0.45 s of the last swing ending. v417: any press during a swing is kept, up to two (COMBO.queue), so three quick taps play a three-step combo; each farmer has their own combo state in two-player. v418: the steps before a spin (sword and staff) push at LEAD_KNOCK, 0.35 of the weapon's knockback, so a lone target stays in the spin's reach; the dagger's stab and the club's shockwave reach past a full push, so theirs is unchanged.
 
 | Kind | Steps | Finisher | Recovery after it |
 |---|---|---|---|
-| Sword | horizontal sweep, vertical chop (v412), spin; v418: sweep and chop push at x0.35 knockback so the spin can reach | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
+| Sword | horizontal sweep, vertical chop (v412), spin; v418: sweep and chop push at LEAD_KNOCK (x0.35) so the spin can reach | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
 | Dagger | cut, cut, stab | x1.5 damage, x1.5 reach, x1.4 knockback, 6 px lunge | 0.08 s |
 | Club | swing, slam | x1.5 damage, a 26 px shockwave around the impact, x1.6 knockback outward | 0.3 s |
 
