@@ -23,6 +23,12 @@ export const SWINGS = {
 // at the old cooldown did (sword: 1 + 1 + 1.5 over 0.3 + 0.3 + 0.3 + 0.15 s = 3.33 per s, as before; dagger 6.25 per s;
 // club: 1 + 1.5 over 0.6 + 0.6 + 0.3 s = 1.67 per s, as before),
 // so damage per second keeps Stardew's scale and the finisher only moves damage into a stronger, crowd-clearing hit.
+// v418 (roadmap 152 review): LEAD_KNOCK, the push of a lead-in step whose finisher strikes round the farmer (the
+// sword's and the staff's spin): at full push the lead-ins threw a lone target out of the spin's reach, and the
+// spin missed every time (browser: sword 0 of 9, staff 0 of 6). At this share it stays in reach and the spin, at its
+// own knock, clears it. The dagger's lunging stab and the club's shockwave reach past a full push (6 of 6 each), so
+// their lead-ins keep it.
+export const LEAD_KNOCK = 0.35;
 export const COMBO = {
   window: 0.45,
   queue: 2,
@@ -30,12 +36,9 @@ export const COMBO = {
   // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: the blade is drawn foreshortened,
   // raised behind and driven out along the facing, on every side since v413, CHOP), then the spin. Same multipliers,
   // lunges and timings as before, so damage per second is unchanged; hit areas are circles (systems/monsters.js).
-  // v418 (roadmap 152 review): the sweep and the stab push at 0.35 of the weapon's knockback, so a single target
-  // stays within the spin's reach (at full push, two hits threw it ~36 px back and the spin missed every time);
-  // the spin still pushes at 1.5 and clears the crowd.
   sword: [
-    { arc: [-115, 85], mult: 1, lunge: 3, sweep: true, knock: 0.35 },
-    { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: 0.35 },
+    { arc: [-115, 85], mult: 1, lunge: 3, sweep: true, knock: LEAD_KNOCK },
+    { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: LEAD_KNOCK },
     { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
   dagger: [
@@ -48,7 +51,7 @@ export const COMBO = {
     { arc: [-160, 40], mult: 1.5, lunge: 4, slam: true, knock: 1.6, recover: 0.3, shake: 3 },   // overhead slam: a shockwave
   ],
   staff: [   // v402: two wide sweeps, the second turning right round
-    { arc: [-120, 70], mult: 1, lunge: 1 },
+    { arc: [-120, 70], mult: 1, lunge: 1, knock: LEAD_KNOCK },
     { arc: [-90, 270], mult: 1.3, lunge: 1, spin: true, knock: 1.5, recover: 0.2, shake: 1.5 },
   ],
 };

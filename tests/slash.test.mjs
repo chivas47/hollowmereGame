@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO, CHOP, SWEEP_SQUASH } from '../src/data/animation.js';
+import { COMBO, CHOP, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
 import { bladePose } from '../src/render/animation.js';
 
 test('the sword combo is a sweep, a chop, then the spin, with damage per combo unchanged', () => {
@@ -46,8 +46,12 @@ test('the chop strikes once the blade has come forward, not during its wind-up',
   assert.ok(bladePose(swing, CHOP.land).len > 0.5, 'mostly out when it lands');
 });
 
-test('the first two sword hits push softly so the spin can still reach, the spin pushes hard', () => {
-  const [a, b, c] = COMBO.sword;
-  assert.ok(a.knock < 0.5 && b.knock < 0.5, 'sweep and stab keep the target close');
-  assert.ok(c.knock >= 1.5, 'the spin sends it flying');
+test('lead-in hits before a spin push softly so the spin can reach; the spin pushes hard', () => {
+  for (const kind of ['sword', 'staff']) {
+    const steps = COMBO[kind], fin = steps[steps.length - 1];
+    assert.ok(fin.spin, `${kind} ends in a spin`);
+    for (const st of steps.slice(0, -1)) assert.equal(st.knock, LEAD_KNOCK, `${kind} lead-in pushes at LEAD_KNOCK`);
+    assert.ok(fin.knock >= 1.5, `${kind}'s spin sends it flying`);
+  }
+  assert.ok(LEAD_KNOCK < 0.5);
 });
