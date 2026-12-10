@@ -18,7 +18,7 @@ import { lines, phaseOf } from '../src/systems/vents.js';
 import { quench } from '../src/systems/quench.js';
 import '../src/systems/floors.js';
 import '../src/systems/buildings.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, landed } from './setup.mjs';
 
 const go = (day = 3) => { freshFarm(); G.hurtT = 0; G.S.day = day; G.S.cutscenes.vent = 1; G.S.hp = G.S.maxHp = 1000; G.paused = false; G.cut = null; G.dialog = { you: false, p2: false }; };
 const tick = (secs) => { for (let t = 0; t < secs; t += 0.05) runUpdaters(0.05); };
@@ -81,7 +81,7 @@ test('a slag lake: a chest out in the lava, reached only by cooling a way; the l
     let [x, y] = [c.x, c.y];
     for (let guard = 0; guard < 60 && !(distances(g, 2, 1)[y]?.[x] >= 0 && g[y][x] !== LAVA.tile && (x !== c.x || y !== c.y)); guard++) {
       if (x !== 2) x += Math.sign(2 - x); else y += Math.sign(1 - y);
-      if (g[y][x] === LAVA.tile) quench(x, y);
+      if (g[y][x] === LAVA.tile) landed(quench(x, y));
     }
     assert.ok(distances(g, 2, 1)[c.y][c.x] >= 0, `day ${day}: cooled out to the chest`);
     played++;

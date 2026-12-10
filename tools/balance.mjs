@@ -84,6 +84,7 @@ for (const s of SYSTEMS) await load(`systems/${s}.js`);
 const { G } = await load('core/game.js');
 const { emit } = await load('core/events.js');
 const { runUpdaters } = await load('core/registry.js');
+const { settle } = await load('core/landing.js');
 // v240: the bot watches no cutscenes: each ends as it starts (in one, Use only moves the scene on).
 const { finish: endCutscene } = await load('systems/cutscene.js');
 (await load('core/events.js')).on('cutscene:start', () => endCutscene());
@@ -198,6 +199,7 @@ function use(map, tx, ty, item) {
   S().slot = HOTBAR.indexOf(item);
   G.anim = null;   // v75: Use waits out a tool swing; the bot pays game time per action instead
   act();
+  settle('you');   // v425: and the swing lands (core/landing.js)
   G.talking = null;   // bumping into a neighbour opens a talk; there is no dialog to close it
   return true;
 }
@@ -671,7 +673,7 @@ function simulate(runSeed) {
       spend(TIME.travel * 2);
       for (const f of [...list]) { pickAreaForage(map, f.x, f.y); spend(TIME.forage); }
       // v45: the grove's stumps for hardwood while energy is spare
-      if (map === 'grove') for (const k of Object.keys(s.groveStumps || {})) { const [x, y] = k.split(',').map(Number); while (s.groveStumps[k] && s.energy > 60 && !late()) { chopStump(x, y); spend(TIME.rock); } }
+      if (map === 'grove') for (const k of Object.keys(s.groveStumps || {})) { const [x, y] = k.split(',').map(Number); while (s.groveStumps[k] && s.energy > 60 && !late()) { chopStump(x, y); settle('you'); spend(TIME.rock); } }
     }
   }
 
@@ -743,7 +745,7 @@ function simulate(runSeed) {
     const rocks = Object.entries(s.quarryRocks || {}).filter(([, r]) => need[want[r.t]]);
     if (!rocks.length) return;
     spend(TIME.travel * 2);
-    for (const [k] of rocks) { const [x, y] = k.split(',').map(Number); while (s.quarryRocks[k] && s.energy >= 2 && !late()) { hitQuarryRock(x, y); spend(TIME.rock); } }
+    for (const [k] of rocks) { const [x, y] = k.split(',').map(Number); while (s.quarryRocks[k] && s.energy >= 2 && !late()) { hitQuarryRock(x, y); settle('you'); spend(TIME.rock); } }
   }
 
   function mine() {

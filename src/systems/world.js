@@ -5,6 +5,7 @@ import { T, DIRS } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { slotKind } from '../data/hotbar.js';
+import { settle } from '../core/landing.js';
 
 export const currentMap = () => MAPS[G.S.map];
 
@@ -85,6 +86,7 @@ export function facing() {
 }
 
 export function placePlayer(mapId, x, y, dir) {
+  settle(mover());   // v425: a swing under way lands where it was swung (core/landing.js)
   Object.assign(G.S, { map: mapId, x: x * T + 8, y: y * T + 12, dir });
 }
 

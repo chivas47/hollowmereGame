@@ -217,18 +217,24 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   if (def.axe && (item !== 'axe' || G.S.upgrades.axe < def.axe)) { notify(`This ${def.name.toLowerCase()} is too tough for a basic axe. The smithy in town can upgrade it.`); return true; }
   if (def.pick && (item !== 'pick' || G.S.upgrades.pick < def.pick)) { notify(`This ${def.name.toLowerCase()} is too tough for your pickaxe: it takes a ${UPGRADES.pick.tiers[def.pick].label.toLowerCase()}. The smithy in town can upgrade it.`); return true; }
   if (item !== 'sword' && !useEnergy(SWING)) return true;
-  swingAt(tx, ty, item);
-  if (young) { remove(k); notify('Cleared the young alder.'); changed(); return true; }
+  swingAt(tx, ty, item, () => { if (G.S.debris[k] === d) clearBlow(tx, ty, d, young, power); });   // v425: as the tool lands
+  return true;
+});
+
+// One blow landing on debris d at (tx, ty) with power: cleared, cut or knocked down a step.
+function clearBlow(tx, ty, d, young, power) {
+  const k = `${tx},${ty}`, def = DEBRIS[d.kind];
+  if (young) { remove(k); notify('Cleared the young alder.'); changed(); return; }
   if (d.kind === 'grass') {
     remove(k);
     const hay = hasSilo() && Math.random() < GRASS.hay;
     if (hay) G.S.hay++;
     notify(hay ? `Cut the grass: +1 hay to the silo (${G.S.hay} in the loft).` : hasSilo() ? 'Cut the grass.' : 'Cut the grass. With a silo on the farm it would give hay.');
     changed();
-    return true;
+    return;
   }
   d.hp = (d.hp ?? def.hp) - power;
-  if (d.hp > 0) { changed(); return true; }
+  if (d.hp > 0) { changed(); return; }
   const drops = { ...(d.drops || def.drops) };
   if (drops.wood && has('forester')) drops.wood = drops.wood.map((n) => Math.round(n * 1.25));   // v34: forester
   if (drops.wood && G.S.mastery.claimed.includes('foraging')) drops.wood = drops.wood.map((n) => n + 1);   // v40: foraging mastery
@@ -246,8 +252,7 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   emit('gather', { skill, xp });
   notify(`${d.kind === 'alder' ? 'Timber! ' : ''}${got.join(', ')}.`);
   changed();
-  return true;
-});
+}
 
 // Planting an alder cone or a grass starter from the kit. Priority 56: just above placing crafted objects (55).
 addInteraction(56, ({ tx, ty, tile, mapId, item }) => {
@@ -275,7 +280,7 @@ const builtKind = (map, x, y) => PLACEABLES[G.S.placed[placeKey(map, x, y)]?.kin
 addInteraction(74, ({ tx, ty, mapId, item }) => {
   const key = placeKey(mapId, tx, ty), p = G.S.placed[key], kind = PLACEABLES[p?.kind]?.kind;
   if (!['fence', 'gate', 'floor'].includes(kind)) return false;
-  if (item === 'axe' || item === 'pick') { if (!useEnergy(SWING)) return true; swingAt(tx, ty, item); pickUp(tx, ty); return true; }
+  if (item === 'axe' || item === 'pick') { if (!useEnergy(SWING)) return true; swingAt(tx, ty, item, () => { if (G.S.placed[key] === p) pickUp(tx, ty); }); return true; }   // v425: knocked loose as the tool lands
   if (kind === 'gate') {
     p.open = !p.open;
     MAPS[mapId].grid[ty][tx] = tileFor(p);

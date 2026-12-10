@@ -11,7 +11,8 @@ import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
 import { rng } from '../render/pixel.js';
-import { placePlayer, useEnergy } from './world.js';
+import { placePlayer, useEnergy, mover } from './world.js';
+import { settle } from '../core/landing.js';
 import { swingAt } from './effects.js';
 import { has } from './professions.js';
 import { apply as applyStatus, value as statusValue } from './status/index.js';
@@ -66,6 +67,7 @@ function middleOf(g) {
 }
 
 export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted, the floor type the ladder you took leads to
+  settle(mover());   // v425: a pickaxe swing under way lands on the floor it was swung on (core/landing.js)
   const Z = zoneOf(zone), eff = Z.eff(n), R = floorRoll('floor', n, Z.salt);
   Object.assign(MINE, { tremor: null, flood: null, vents: null, gust: null, smoke: null, dark: null });   // v391: no floor's mechanics carry to the next (a top room returns early)
   MAPS.mine.sky = !!Z.sky;   // v394: an open-air zone (the Peak) is lit by the hour (render/renderer.js), its top room too
@@ -325,11 +327,12 @@ addInteraction(66, ({ tx, ty, tile, item, mapId }) => {
   if (tile === CRACK) return hitCrack(tx, ty);   // v366: the Rootways' cracked walls
   if (!ROCKS[tile]) { notify('Nothing to break there.'); return true; }
   if (!useEnergy(PICK_ENERGY)) return true;
-  const st = MINE.rocks[`${tx},${ty}`];
-  swingAt(tx, ty, 'pick');
-  st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);   // v39: pickaxe tiers, powerful
-  if (st.hp > 0) { changed(); return true; }
-  breakRock(tx, ty);
+  const rocks = MINE.rocks, st = rocks[`${tx},${ty}`];
+  swingAt(tx, ty, 'pick', () => {   // v425: the blow counts as the pick lands, on the floor it was swung on
+    if (MINE.rocks !== rocks || rocks[`${tx},${ty}`] !== st) return;
+    st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);   // v39: pickaxe tiers, powerful
+    if (st.hp > 0) changed(); else breakRock(tx, ty);
+  });
   return true;
 });
 
@@ -347,12 +350,13 @@ export function breakCrack(tx, ty) {
 }
 function hitCrack(tx, ty) {
   if (!useEnergy(PICK_ENERGY)) return true;
-  const st = MINE.cracks[`${tx},${ty}`] || (MINE.cracks[`${tx},${ty}`] = { hp: 3 });
-  swingAt(tx, ty, 'pick');
-  st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);
-  if (st.hp > 0) { changed(); return true; }
-  breakCrack(tx, ty);
-  notify('The cracked wall gives way.');
+  const cracks = MINE.cracks, st = cracks[`${tx},${ty}`] || (cracks[`${tx},${ty}`] = { hp: 3 });
+  swingAt(tx, ty, 'pick', () => {   // v425: as the pick lands, if the wall is still there
+    if (MINE.cracks !== cracks || cracks[`${tx},${ty}`] !== st) return;
+    st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);
+    if (st.hp > 0) { changed(); return; }
+    if (breakCrack(tx, ty)) notify('The cracked wall gives way.');
+  });
   return true;
 }
 

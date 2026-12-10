@@ -60,13 +60,15 @@ addInteraction(59, ({ tx, ty, mapId, item }) => {
   if (item === 'item') return false;   // v300: food in an item slot is eaten instead
   if (!['hoe', 'pick', 'sword'].includes(item)) { notify(`A giant ${name}! Chop it with the hoe, pickaxe or sword.`); return true; }
   if (!useEnergy(GIANT.energy)) return true;
-  const n = GIANT.min + Math.floor(Math.random() * (GIANT.max - GIANT.min + 1));
-  delete G.S.giants[k]; mark(k, 'g'); written.delete(k);
-  addItem(type, n);
-  swingAt(tx, ty, 'hoe');
-  notify(`Chopped the giant ${name}: ${ITEMS[type].name} x${n}.`);
-  emit('gather', { skill: 'farming', item: type, n, xp: Math.max(3, Math.round(ITEMS[type].sell / 10)) * 3 });
-  changed();
+  swingAt(tx, ty, 'hoe', () => {   // v425: it falls as the blade lands
+    if (G.S.giants[k] !== type) return;
+    const n = GIANT.min + Math.floor(Math.random() * (GIANT.max - GIANT.min + 1));
+    delete G.S.giants[k]; mark(k, 'g'); written.delete(k);
+    addItem(type, n);
+    notify(`Chopped the giant ${name}: ${ITEMS[type].name} x${n}.`);
+    emit('gather', { skill: 'farming', item: type, n, xp: Math.max(3, Math.round(ITEMS[type].sell / 10)) * 3 });
+    changed();
+  });
   return true;
 });
 

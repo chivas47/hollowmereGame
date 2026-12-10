@@ -7,6 +7,7 @@ import { runUpdaters } from '../src/core/registry.js';
 import { placePlayer, blocked } from '../src/systems/world.js';
 import { join, leave, partnerKeys, besideYou } from '../src/systems/partner.js';
 import { freshFarm } from './setup.mjs';
+import { stepAnim } from '../src/systems/animation.js';
 
 beforeEach(() => { freshFarm(); G.P2 = null; G.keys = {}; G.fishing = null; G.lock = false; G.riding = false; });
 
@@ -51,11 +52,13 @@ test('their hoe tills where they face and spends their energy, not yours', () =>
   G.P2.slot = HOTBAR.indexOf('hoe');
   const mine = G.S.energy, theirs = G.S.partner.energy, me = { x: G.S.x, y: G.S.y, slot: G.S.slot };
   partnerUse();
-  assert.ok(G.S.soil['10,9'], 'the tile in front of them is tilled');
   assert.equal(G.S.partner.energy, theirs - 2);
   assert.equal(G.S.energy, mine);
-  assert.deepEqual({ x: G.S.x, y: G.S.y, slot: G.S.slot }, me);
   assert.ok(G.P2.anim, 'they swing the hoe');
+  assert.ok(!G.S.soil['10,9'], 'the soil waits for the hoe to land (v425)');
+  G.P2.anim = stepAnim(G.P2.anim, G.P2.anim.dur, G.P2);   // their swing, stepped as partner.js steps it
+  assert.ok(G.S.soil['10,9'], 'the tile in front of them is tilled');
+  assert.deepEqual({ x: G.S.x, y: G.S.y, slot: G.S.slot }, me);
 });
 
 test('their slot steps on its own', () => {

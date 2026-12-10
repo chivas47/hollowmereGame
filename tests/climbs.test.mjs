@@ -20,7 +20,7 @@ import { quench } from '../src/systems/quench.js';
 import { openExits } from '../src/systems/floorKit.js';
 import '../src/systems/floors.js';
 import '../src/systems/nuts.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, landed } from './setup.mjs';
 
 const go = (day = 3) => { freshFarm(); G.S.day = day; G.S.cutscenes.vent = G.S.cutscenes.peak = G.S.cutscenes.hollow = 1; G.paused = false; G.cut = null; G.dialog = { you: false, p2: false }; };
 
@@ -60,6 +60,8 @@ test('the watering can cools lava to slag you walk on, a charge and a watering\'
   placePlayer('mine', at[0] - 1, at[1], 'right');
   const water = G.S.water, energy = G.S.energy;
   assert.ok(runInteractions({ tx: at[0], ty: at[1], tile: LAVA.tile, mapId: 'mine', item: 'can' }));
+  assert.equal(g[at[1]][at[0]], LAVA.tile, 'still lava until the water reaches it (v425)');
+  landed();
   assert.equal(g[at[1]][at[0]], COOLED);
   assert.equal(G.S.water, water - QUENCH.water); assert.equal(G.S.energy, energy - QUENCH.energy);
   assert.equal(tileKind(COOLED), 'floor', 'cooled slag is ground you walk on'); assert.ok(!SOLID.has(COOLED));
@@ -82,7 +84,7 @@ test('a bridge quenched out to an island reaches its ore', () => {
     if (!isle.length) continue;
     // cool the lava along a straight line from the island toward the landing until it meets reachable ground
     let [x, y] = isle[0];
-    for (let guard = 0; guard < 60 && !(d[y]?.[x] >= 0); guard++) { if (x !== 2) x += Math.sign(2 - x); else y += Math.sign(1 - y); if (g[y][x] === LAVA.tile) quench(x, y); }
+    for (let guard = 0; guard < 60 && !(d[y]?.[x] >= 0); guard++) { if (x !== 2) x += Math.sign(2 - x); else y += Math.sign(1 - y); if (g[y][x] === LAVA.tile) landed(quench(x, y)); }
     const after = distances(g, 2, 1);
     assert.ok(after[isle[0][1]][isle[0][0]] >= 0, `day ${day}: the island is reached`);
     assert.ok(isle.some(([a, b]) => ROCKS[g[b][a]] && ROCKS[g[b][a]].item !== 'stone'), 'ore out there');
