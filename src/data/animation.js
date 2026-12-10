@@ -83,7 +83,9 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use: from the farmer
 // along the facing, `reach` times as far as a plain swing reaches (12 px ahead plus the weapon's reach), `half` px to
 // either side. The trade: further, but fewer creatures in a crowd.
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { reach: 1.3, half: 8 } };
+// v414: reach 1.3 -> 1.1 (Nuno: a sword is not a spear); land: the share of the swing at which the chop strikes,
+// when the blade has come forward (render/animation.js bladePose: past its wind-up and most of the way out).
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { reach: 1.1, half: 8 }, land: 0.5 };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };

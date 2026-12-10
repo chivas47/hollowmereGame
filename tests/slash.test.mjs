@@ -27,10 +27,16 @@ test('a chop facing down starts behind the head and ends full length', () => {
 test('the chop hits a long narrow line where the sweep hits a circle', async () => {
   const { inStrike, chopLength } = await import('../src/systems/monsters.js');
   const reach = 16, len = chopLength(reach), half = CHOP.hit.half, right = [1, 0];
-  assert.ok(Math.abs(len - 28 * 1.3) < 1e-9, 'reaches 1.3 times as far as a plain swing (12 px ahead + 16)');
-  assert.ok(inStrike(len - 1, 0, len, right, half), 'a creature 36 px ahead is hit');
+  assert.ok(Math.abs(len - 28 * 1.1) < 1e-9, 'reaches 1.1 times as far as a plain swing (12 px ahead + 16): a sword, not a spear');
+  assert.ok(inStrike(len - 1, 0, len, right, half), 'a creature 30 px ahead is hit');
   assert.ok(!inStrike(len - 1 - 12, 0, reach, right), 'the circle does not reach that far');
   assert.ok(!inStrike(10, half + 2, len, right, half), 'a creature beside the line is missed');
   assert.ok(inStrike(0, half + 2, reach, right), 'the circle catches it');
   assert.ok(!inStrike(-10, 0, len, right, half), 'nothing behind the farmer');
+});
+
+test('the chop strikes once the blade has come forward, not during its wind-up', () => {
+  const swing = { kind: 'sword', dur: 1, strike: 0.3, from: CHOP.arc[0], to: CHOP.arc[1], dir: 'right', chop: true };
+  assert.ok(bladePose(swing, swing.strike).len < 0, 'still raised behind at the end of the wind-up');
+  assert.ok(bladePose(swing, CHOP.land).len > 0.5, 'mostly out when it lands');
 });

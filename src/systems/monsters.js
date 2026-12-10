@@ -380,13 +380,15 @@ addWorldUpdater((dt) => {
 // v74: combos (data/animation.js COMBO). Pressing again within the window chains the next step; a press late in a
 // swing is buffered. The last step is the finisher: a spin (sword), a lunging stab (dagger) or a slam (club).
 let cooldown = 0, since = 99, combo = 0, buffered = false;
+let landing = null;   // v414: a chop on its way down, struck when the blade arrives ({ t, fn })
 addUpdater((dt) => {
+  if (landing && (landing.t -= dt) <= 0) { const f = landing.fn; landing = null; f(); }
   if (cooldown > 0) {
     cooldown -= dt;
     if (cooldown <= 0 && buffered) { buffered = false; if (!G.paused && slotKind(G.S) === 'sword') strike(); }
   } else since += dt;
 });
-on('map:changed', () => { if (mover() === 'you') { cooldown = 0; buffered = false; combo = 0; since = 99; } });
+on('map:changed', () => { if (mover() === 'you') { cooldown = 0; buffered = false; combo = 0; since = 99; landing = null; } });
 export function damageOf() {
   return weapon().damage * attackMult() * (has('fighter') ? 1.1 : 1) * (has('brute') ? 1.15 : 1) * (wearing('emberring') ? 1.1 : 1) * forgeBonus().damage * (G.S.mastery.claimed.includes('combat') ? 1.15 : 1) * tierMult();   // v39: heartstones; v40: combat mastery; v282: its tier
 }
@@ -460,14 +462,20 @@ function strike() {
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   if (st.shake) shake(st.shake, 0.15);
   const reachK = st.reach || 1, px = G.S.x + dx * 12 * reachK, py = G.S.y - 4 + dy * 12 * reachK;
-  if (st.chop) { burst(px, py + 5, ['rgba(232,224,208,.8)'], 4, { speed: 22, up: 6, size: 2, life: 0.3, gravity: 0, shrink: true }); }   // v412: the chop lands
   if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
-  if (st.chop) {   // v412 (roadmap 152): a long narrow line from the farmer (data/animation.js CHOP.hit)
-    const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
-    slash(ox + dx * len * 0.6, oy + dy * len * 0.6 + 4, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', len * 0.7);
-    emit('swing', { map: G.S.map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
-    if (G.S.map !== slimeMap) return;
-    if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
+  if (st.chop) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit)
+    // v414: it lands when the blade comes forward (CHOP.land of the swing), not on the press; the farmer is rooted
+    // until then, so where they stand is where it lands.
+    const map = G.S.map;
+    landing = { t: base * CHOP.land, fn: () => {
+      if (G.S.map !== map) return;
+      const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
+      burst(ox + dx * 12, oy + dy * 12 + 5, ['rgba(232,224,208,.8)'], 4, { speed: 22, up: 6, size: 2, life: 0.3, gravity: 0, shrink: true });
+      slash(ox + dx * len * 0.6, oy + dy * len * 0.6 + 4, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', len * 0.7);
+      emit('swing', { map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
+      if (map !== slimeMap) return;
+      if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
+    } };
     return;
   }
   const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, reach = st.spin ? wk.reach + 6 : st.slam ? SLAM_RADIUS : wk.reach * reachK;
