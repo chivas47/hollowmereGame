@@ -9,7 +9,7 @@ import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM } from '../data/animation.js';
+import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
@@ -69,6 +69,11 @@ export function quake(x, y, rad, chips = SLAM.chips) {
   const rays = [];
   for (let i = 0; i < SLAM.cracks; i++) rays.push([(i + rand() * 0.6) / SLAM.cracks * Math.PI * 2, rad * SLAM.crack * (0.45 + rand() * 0.65), (rand() - 0.5) * 1.2]);
   G.fx.parts.push({ map: here(), crack: true, x, y, rays, life: SLAM.crackLife, max: SLAM.crackLife });
+}
+// v421: a whirl round a farmer standing at (x, y), out to rad px (the staff's spin and Sweep, data WHIRL).
+export function whirl(x, y, rad) {
+  ring(x, y, WHIRL.col, rad, WHIRL.ring);
+  burst(x, y - 4, WHIRL.cols, WHIRL.motes, { speed: rad * 2.5, up: 18, size: 1, life: 0.5, gravity: -30, drag: 3, shrink: true });
 }
 // v412: a four-pointed flash where a blade lands (render/animation.js drawFx).
 export const star = (x, y, col = HIT_STAR.col) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), star: true, x, y, col, life: HIT_STAR.life, max: HIT_STAR.life }); };

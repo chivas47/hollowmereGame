@@ -54,11 +54,17 @@ export const COMBO = {
     { arc: [-110, 50], mult: 1, lunge: 2, sweep: true },
     { arc: [-160, 40], mult: 1.5, lunge: 4, slam: true, knock: 1.6, recover: 0.3, shake: 3 },   // overhead slam: a shockwave
   ],
+  // v421: both lie on the ground (sweep), as the sword's sweep and spin do; the spin raises a whirl out to
+  // exactly how far it reaches (whirl, WHIRL).
   staff: [   // v402: two wide sweeps, the second turning right round
-    { arc: [-120, 70], mult: 1, lunge: 1, knock: LEAD_KNOCK },
-    { arc: [-90, 270], mult: 1.3, lunge: 1, spin: true, knock: 1.5, recover: 0.2, shake: 1.5 },
+    { arc: [-120, 70], mult: 1, lunge: 1, sweep: true, knock: LEAD_KNOCK },
+    { arc: [-90, 270], mult: 1.3, lunge: 1, spin: true, sweep: true, whirl: true, knock: 1.5, recover: 0.2, shake: 1.5 },
   ],
 };
+// v421: the staff's spin (a COMBO step with whirl) and its Sweep special raise a whirl round the farmer
+// (systems/animation.js whirl): a ring of wind spreading out to the blow's reach, so it shows what it strikes, over
+// `ring` s, and `motes` motes of light in `cols` flung outward and drifting up.
+export const WHIRL = { ring: 0.35, col: 'rgba(216,240,255,.85)', motes: 10, cols: ['#d8f0ff', '#9fe8f0', '#ffffff'] };
 export const SLAM_RADIUS = 26;   // the club slam's shockwave reaches this far from the impact point
 // v420: the club's slam lands at `land` of its swing, as the club reaches the ground (before, on the press, while it
 // was still raised). Where it lands, and where the club's Ground slam special lands (systems/animation.js quake): a
