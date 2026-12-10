@@ -27,6 +27,7 @@ import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, add
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
+import { HAND_ANCHORS } from '../data/holding.js';
 import { COMBO, CHOP, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst, slash } from './animation.js';
@@ -466,12 +467,15 @@ function strike() {
   if (st.chop) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit)
     // v414: it lands when the blade comes forward (CHOP.land of the swing), not on the press; the farmer is rooted
     // until then, so where they stand is where it lands.
-    const map = G.S.map;
+    const map = G.S.map, dir = G.S.dir;
     landing = { t: base * CHOP.land, fn: () => {
       if (G.S.map !== map) return;
       const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
-      burst(ox + dx * 12, oy + dy * 12 + 5, ['rgba(232,224,208,.8)'], 4, { speed: 22, up: 6, size: 2, life: 0.3, gravity: 0, shrink: true });
-      slash(ox + dx * len * 0.6, oy + dy * len * 0.6 + 4, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', len * 0.7);
+      // v415: the streak runs along the blade, from a little past the hand (data/holding.js HAND_ANCHORS) out to the
+      // chop's reach, at the sword's height rather than the feet's; no ground dust, as a stab does not hit the floor.
+      const [hx, hy] = HAND_ANCHORS[dir], sx = G.S.x + hx + dx * 6, sy = G.S.y + hy + dy * 6;
+      const ex = G.S.x + hx + dx * len, ey = G.S.y + hy + dy * len, sl = Math.hypot(ex - sx, ey - sy);
+      slash((sx + ex) / 2, (sy + ey) / 2, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', sl);
       emit('swing', { map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
       if (map !== slimeMap) return;
       if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
