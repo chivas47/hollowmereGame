@@ -27,7 +27,7 @@ import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, add
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
-import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
+import { COMBO, CHOP, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst } from './animation.js';
 import { motion } from '../core/motion.js';
@@ -453,11 +453,14 @@ function strike() {
   cooldown = base + (st.recover || 0);
   const [dx, dy] = DIRS[G.S.dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
-  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: st.arc[0], to: st.arc[1], strike: st.slam ? 0.4 : 0.1, root: base * 0.6,
-    weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf() });
+  const chop = st.chop && dy !== 0, arc = chop ? CHOP.arc : st.arc;   // v412: facing up or down, the chop is drawn foreshortened
+  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : chop ? 0.3 : 0.1, root: base * 0.6,
+    weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
+    sweep: st.sweep, chop });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   if (st.shake) shake(st.shake, 0.15);
   const reachK = st.reach || 1, px = G.S.x + dx * 12 * reachK, py = G.S.y - 4 + dy * 12 * reachK;
+  if (st.chop) { burst(px, py + 5, ['rgba(232,224,208,.8)'], 4, { speed: 22, up: 6, size: 2, life: 0.3, gravity: 0, shrink: true }); }   // v412: the chop lands
   if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
   const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, reach = st.spin ? wk.reach + 6 : st.slam ? SLAM_RADIUS : wk.reach * reachK;
   emit('swing', { map: G.S.map, x: cx, y: cy, reach });   // v303: the Duskmarch's weeds (systems/duskmarch.js)

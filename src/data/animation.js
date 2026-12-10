@@ -25,10 +25,14 @@ export const SWINGS = {
 export const COMBO = {
   window: 0.45,
   buffer: 0.25,   // a press this long before the swing ends still counts
+  // v412: a horizontal sweep across the front (sweep: the arc lies on the ground, so it is drawn squashed to an
+  // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: facing left or right it is a full arc on
+  // screen; facing up or down the blade is drawn foreshortened, CHOP), then the spin. Same multipliers,
+  // lunges and timings as before, so damage per second is unchanged; hit areas are circles (systems/monsters.js).
   sword: [
-    { arc: [-100, 60], mult: 1, lunge: 3 },
-    { arc: [70, -90], mult: 1, lunge: 3 },
-    { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
+    { arc: [-115, 85], mult: 1, lunge: 3, sweep: true },
+    { arc: [-135, 45], mult: 1, lunge: 3, chop: true },
+    { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
   dagger: [
     { arc: [-50, 40], mult: 1, lunge: 2 },
@@ -56,11 +60,13 @@ export const STRUCK = { x: 0.3, y: 0.25, up: 3, defeatShake: 1.2 };
 // v280: swing trails by weapon kind (render/animation.js drawHeld). layers: [lineWidth, alpha, colour] drawn outside
 // in, at `reach` px (dagger streaks each a little further out); tail: degrees of arc behind the blade; fin: the
 // finisher's colour; spark: a bright dot at the blade's tip while it moves.
+// v412: smear: the trail is a filled crescent (thick at the blade, tapering behind it, like a hand-drawn smear frame)
+// rather than stroked lines; width: its thickness at the blade in px; rim: the soft outer edge's colour.
 export const TRAILS = {
-  sword:  { tail: 90, layers: [[6, 0.22, '#c9d6ff'], [3, 0.55, '#f4f6ff'], [1, 0.9, '#ffffff']], fin: '#ffe08a', spark: true },
+  sword:  { tail: 110, smear: true, width: 9, rim: '#a9bfff', layers: [[6, 0.22, '#c9d6ff'], [3, 0.55, '#f4f6ff'], [1, 0.9, '#ffffff']], fin: '#ffe08a', spark: true },
   dagger: { tail: 60, streaks: 3, layers: [[1, 0.7, '#f4f6ff']], fin: '#ffe08a', spark: true },
-  club:   { tail: 110, layers: [[8, 0.18, '#e8dcc0'], [4, 0.4, '#fff8e8']], fin: '#ffd36a', spark: false },
-  staff:  { tail: 130, layers: [[5, 0.2, '#d8f0ff'], [2, 0.5, '#f4fbff']], fin: '#9fe8f0', spark: false },   // v402
+  club:   { tail: 110, smear: true, width: 8, rim: '#c8b88f', layers: [[8, 0.18, '#e8dcc0'], [4, 0.4, '#fff8e8']], fin: '#ffd36a', spark: false },
+  staff:  { tail: 140, smear: true, width: 6, rim: '#8fc8e8', layers: [[5, 0.2, '#d8f0ff'], [2, 0.5, '#f4fbff']], fin: '#9fe8f0', spark: false },   // v402
 };
 // v280: the mark a blade leaves where it lands: a bright line `len` px across the creature for `life` s; a
 // critical hit leaves two, crossed, in `critCol`.
@@ -71,6 +77,13 @@ export const TRAILS = {
 // (Stardew gives a similar beat of invincibility after an event in the mines).
 export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a', grace: 1.5 };
 // v282 (roadmap 93c): a tempered weapon's trail glows in its tier's colour (data/guild.js WEAPON_TIERS glow).
+// v412: the vertical chop facing up or down (COMBO step with chop; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
+// overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.
+// The finish leaves a short crossed mark and a puff of dust where it lands.
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8] };
+export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
+// v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
+export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };
 export const SLASH = { len: 14, life: 0.16, col: '#ffffff', critCol: '#ffe08a' };
 // v125: the Particles setting (core/motion.js): share of each burst drawn and the most on screen at once.
 export const MOTION_LEVELS = { full: { share: 1, cap: 160 }, fewer: { share: 0.35, cap: 48 }, off: { share: 0, cap: 0 } };

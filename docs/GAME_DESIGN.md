@@ -1026,11 +1026,12 @@ Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew
 
 | Kind | Steps | Finisher | Recovery after it |
 |---|---|---|---|
-| Sword | slash, back-slash, spin | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
+| Sword | horizontal sweep, vertical chop (v412), spin | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
 | Dagger | cut, cut, stab | x1.5 damage, x1.5 reach, x1.4 knockback, 6 px lunge | 0.08 s |
 | Club | swing, slam | x1.5 damage, a 26 px shockwave around the impact, x1.6 knockback outward | 0.3 s |
 
   Stardew has no combo chain. The finisher's multiplier and recovery are set so a full combo deals the same damage per second as plain swings did (sword 3.33, dagger 6.25, club 1.67 times weapon damage a second), keeping Stardew's weapon scale; the gain is reach and crowd control.
+  v412: the sword's first two steps became a horizontal sweep (drawn as a ground-plane ellipse) and a vertical overhead chop (a full arc facing sideways, a foreshortened blade facing up or down). Trails for sword, club and staff are filled crescent smears, and a blade's hit flashes a four-pointed star. Hit areas are circles, so this is drawing only: damage, reach and timing are unchanged.
 - v227 weapon specials (data/weapons.js SPECIALS, systems/specials.js), Stardew's three, on X (rebindable), right click, the pad's B or the Special button (touch, shown with the weapon in hand). The weapon slot's bar shows the cooldown.
 
   | Kind | Special | What it does | Cooldown |
