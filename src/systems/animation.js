@@ -9,7 +9,7 @@ import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT } from '../data/animation.js';
+import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
@@ -58,6 +58,8 @@ export function burst(x, y, cols, n, o = {}) {
 export const ring = (x, y, col, rad = 12, life = 0.3) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), ring: true, x, y, col, rad, life, max: life }); };
 // v280 (roadmap 93a): a blade's mark, a bright line across (x, y) at angle ang (radians), shrinking as it fades.
 export const slash = (x, y, ang, col = SLASH.col, len = SLASH.len) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), slash: true, x, y, ang, len, col, life: SLASH.life, max: SLASH.life }); };
+// v412: a four-pointed flash where a blade lands (render/animation.js drawFx).
+export const star = (x, y, col = HIT_STAR.col) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), star: true, x, y, col, life: HIT_STAR.life, max: HIT_STAR.life }); };
 export function floatText(x, y, text, col = '#fffbe8', o = {}) {
   if (G.fx.floats.length > 24) G.fx.floats.shift();
   if (o.stack) y -= 9 * G.fx.floats.filter((f) => f.stack && f.max - f.life < 0.5).length;   // labels in a burst stack up
@@ -143,6 +145,7 @@ on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade }) => {
     const tilt = (rand() - 0.5) * 0.6;
     slash(x, y - 6, a + Math.PI / 2 + tilt, crit ? SLASH.critCol : SLASH.col, crit ? SLASH.len * 1.3 : SLASH.len);
     if (crit) slash(x, y - 6, a + tilt, SLASH.critCol, SLASH.len * 1.3);
+    star(x - Math.cos(a) * 4, y - 7, crit ? HIT_STAR.critCol : HIT_STAR.col);   // v412: where the blade met it
   }
   if (crit) shake(2, 0.15);
 });
@@ -208,7 +211,7 @@ addUpdater((dt) => {
   const fdt = dt * motion.speed;   // v125: particles, labels, pickups and the crop perk run at the motion speed
   for (const q of G.fx.parts) {
     q.life -= fdt;
-    if (q.ring || q.slash) continue;
+    if (q.ring || q.slash || q.star) continue;
     q.x += q.vx * fdt; q.y += q.vy * fdt;
     if (q.drag) { q.vx *= 1 - Math.min(1, q.drag * fdt); q.vy *= 1 - Math.min(1, q.drag * fdt); }
     q.vz -= q.g * fdt; q.z += q.vz * fdt;

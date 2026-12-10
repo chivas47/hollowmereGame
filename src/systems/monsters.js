@@ -27,9 +27,9 @@ import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, add
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
-import { COMBO, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
+import { COMBO, CHOP, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
-import { playAnim, shake, holdSwing, ring, burst } from './animation.js';
+import { playAnim, shake, holdSwing, ring, burst, slash } from './animation.js';
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
@@ -453,12 +453,23 @@ function strike() {
   cooldown = base + (st.recover || 0);
   const [dx, dy] = DIRS[G.S.dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
-  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: st.arc[0], to: st.arc[1], strike: st.slam ? 0.4 : 0.1, root: base * 0.6,
-    weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf() });
+  const chop = st.chop && dy !== 0, arc = chop ? CHOP.arc : st.arc;   // v412: facing up or down, the chop is drawn foreshortened
+  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : chop ? 0.3 : 0.1, root: base * 0.6,
+    weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
+    sweep: st.sweep, chop });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   if (st.shake) shake(st.shake, 0.15);
   const reachK = st.reach || 1, px = G.S.x + dx * 12 * reachK, py = G.S.y - 4 + dy * 12 * reachK;
+  if (st.chop) { burst(px, py + 5, ['rgba(232,224,208,.8)'], 4, { speed: 22, up: 6, size: 2, life: 0.3, gravity: 0, shrink: true }); }   // v412: the chop lands
   if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
+  if (st.chop) {   // v412 (roadmap 152): a long narrow line from the farmer (data/animation.js CHOP.hit)
+    const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
+    slash(ox + dx * len * 0.6, oy + dy * len * 0.6 + 4, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', len * 0.7);
+    emit('swing', { map: G.S.map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
+    if (G.S.map !== slimeMap) return;
+    if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
+    return;
+  }
   const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, reach = st.spin ? wk.reach + 6 : st.slam ? SLAM_RADIUS : wk.reach * reachK;
   emit('swing', { map: G.S.map, x: cx, y: cy, reach });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
   if (G.S.map !== slimeMap) return;
@@ -493,14 +504,25 @@ export function inSight(m, from = G.S) {
 // v280: what the last strikeArea did, for its hit-stop: any critical hit, how many it defeated.
 export let lastStrike = { crit: false, defeats: 0 };
 let blading = false;   // v280: a weapon's blow is landing (monster:hit's blade)
-export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0) {
+// v412 (roadmap 152): how far the chop's line reaches for a weapon of reach r.
+export const chopLength = (r) => (12 + r) * CHOP.hit.reach;
+// v412: whether a creature at offset (ox, oy) from the strike's centre is inside it: within reach of the centre, or,
+// with half set, inside the line from the centre along dir, reach long and half px to either side (4 px of slack
+// behind, for a creature pressed against the farmer).
+export function inStrike(ox, oy, reach, dir = null, half = 0) {
+  if (!half || !dir) return Math.hypot(ox, oy) <= reach;
+  const along = ox * dir[0] + oy * dir[1], across = Math.abs(ox * dir[1] - oy * dir[0]);
+  return along >= -4 && along <= reach && across <= half;
+}
+// half (v412): strike a line of that half-width instead of a circle (the chop).
+export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, half = 0) {
   lastStrike = { crit: false, defeats: 0 };
   if (G.S.map !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
-    if (d > reach || !inSight(m)) continue;   // v263: not through a rock
+    if (!inStrike(ox, oy, reach, dir, half) || !inSight(m)) continue;   // v263: not through a rock; v412: or a line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward

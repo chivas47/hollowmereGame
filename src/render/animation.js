@@ -11,7 +11,7 @@ import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
 import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
-import { PICKUP, TRAILS } from '../data/animation.js';
+import { PICKUP, TRAILS, CHOP, SWEEP_SQUASH, HIT_STAR } from '../data/animation.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { HAND_ANCHORS, HOLDING_POSES } from '../data/holding.js';
 
@@ -43,9 +43,11 @@ export function swingAngle(a, p) {
 }
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
-function handFrame(c, px, py, dir) {
+// v412: squash < 1 flattens screen height, for an arc that lies on the ground (a sweep).
+function handFrame(c, px, py, dir, squash = 1) {
   const [hx, hy] = HAND_ANCHORS[dir];
   c.translate(Math.round(px) + hx, Math.round(py) + hy);
+  if (squash !== 1) c.scale(1, squash);
   if (dir === 'left') c.scale(-1, 1);
   c.rotate(FACE[dir] * RAD);
 }
@@ -55,27 +57,46 @@ export function handPoint(px, py, dir, ang, d) {
   return { x: px + hx + Math.cos(t) * d * (dir === 'left' ? -1 : 1), y: py + hy + Math.sin(t) * d };
 }
 
-// The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail}.
+// v412: where the blade points on screen and how long it looks (1 = full). A sweep's arc lies on the ground, so its
+// angle is projected onto the squashed ellipse; a foreshortened chop runs from behind the head (negative) to full.
+export function bladePose(a, p) {
+  const raw = swingAngle(a, p) + holdingOffset(a);
+  if (a.chop) {
+    const s = a.strike, e = p < s ? 0 : easeOut(Math.min(1, ((p - s) / (1 - s)) * 1.8));
+    const len = p < s ? -CHOP.back * (0.8 + 0.2 * p / s) : -CHOP.back + (1 + CHOP.back) * e;
+    return { ang: raw, len: Math.abs(len) < 0.2 ? Math.sign(len || 1) * 0.2 : len };
+  }
+  if (!a.sweep) return { ang: raw, len: 1 };
+  const t = (FACE[a.dir] + raw) * RAD, x = Math.cos(t), y = Math.sin(t) * SWEEP_SQUASH;
+  return { ang: Math.atan2(y, x) / RAD - FACE[a.dir], len: Math.hypot(x, y) };
+}
+
+// The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail, sweep, chop}.
 export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true } = {}) {
   const p = Math.min(1, a.t / a.dur);
-  const offset = holdingOffset(a), ang = swingAngle(a, p) + offset;
+  const offset = holdingOffset(a), pose = bladePose(a, p), ang = pose.ang;
+  if (drawEffects && a.trail && p > a.strike && !a.chop && a.sweep) {   // v412: a sweep's smear lies on the ground
+    c.save(); handFrame(c, px, py, a.dir, SWEEP_SQUASH); drawTrail(c, a, p, swingAngle(a, p) + offset, offset); c.restore();
+  }
   c.save();
   handFrame(c, px, py, a.dir);
   if (a.thrust) c.translate(Math.sin(p * Math.PI) * a.thrust, 0);
-  if (drawEffects && a.trail && p > a.strike) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
+  if (drawEffects && a.trail && p > a.strike && a.chop) drawChop(c, a, p, ang, pose.len);
+  else if (drawEffects && a.trail && p > a.strike && !a.sweep) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
   if (drawEffects && a.thrust && a.weapon === 'dagger' && p > 0.15 && p < 0.8) drawThrust(c, a, p);
   if (UPRIGHT.has(a.kind)) {
     c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); drawGrip?.();
     c.restore(); return;
   }   // held level and tilted
-  c.rotate((ang + 45) * RAD);
+  if (pose.len !== 1) { c.rotate(ang * RAD); c.scale(pose.len, 1); c.rotate(45 * RAD); }   // v412: foreshortened
+  else c.rotate((ang + 45) * RAD);
   if (drawItem) c.drawImage(sprite(a.weapon || a.kind, a.key), -4, -12);
   drawGrip?.();
   c.restore();
 }
 const UPRIGHT = new Set(['can', 'pan']);
 export function heldAngle(a, p) {
-  return swingAngle(a, p) + holdingOffset(a);
+  return bladePose(a, p).ang;
 }
 function holdingOffset(a) {
   return UPRIGHT.has(a.kind) ? 0 : HOLDING_POSES[a.pose || 'oneHanded']?.swingOffset?.[a.dir] || 0;
@@ -83,8 +104,11 @@ function holdingOffset(a) {
 
 // v280 (roadmap 93a): trails by weapon kind (data/animation.js TRAILS). The tool used as a sickle (no weapon) keeps
 // the sword's. A finisher's trail is gold; layers go from a soft wide glow in to a bright core, fading as it ends.
+// v412: a smear trail is a filled crescent instead: full width at the blade, tapering to a point behind it, a soft
+// rim round a bright core, its tail catching up with the blade once the strike is done.
 function drawTrail(c, a, p, ang, offset = 0) {
   const tr = TRAILS[a.weapon] || TRAILS.sword, from = a.from + offset, to = a.to + offset, dn = Math.sign(to - from) || 1;
+  if (tr.smear) return drawSmear(c, a, p, ang, from, dn, tr);
   const tail = dn > 0 ? Math.max(from, ang - tr.tail) : Math.min(from, ang + tr.tail);
   if (Math.abs(ang - tail) <= 4) return;
   const fade = 1 - p, rad = a.reach || 12, lo = Math.min(tail, ang) * RAD, hi = Math.max(tail, ang) * RAD, fin = a.fin || a.spin;
@@ -102,6 +126,52 @@ function drawTrail(c, a, p, ang, offset = 0) {
     c.globalAlpha = fade; c.fillStyle = '#ffffff';
     c.fillRect(Math.round(Math.cos(tip) * rad) - 1, Math.round(Math.sin(tip) * rad) - 1, 2, 2);
   }
+  c.restore();
+}
+// A crescent from angle t0 (the tail, a point) to t1 (the blade, w px thick) at outer radius R, in degrees.
+function crescent(c, t0, t1, R, w) {
+  const n = 14;
+  c.beginPath();
+  for (let i = 0; i <= n; i++) { const t = (t0 + (t1 - t0) * i / n) * RAD; c.lineTo(Math.cos(t) * R, Math.sin(t) * R); }
+  for (let i = n; i >= 0; i--) {
+    const k = i / n, t = (t0 + (t1 - t0) * k) * RAD, rr = R - w * Math.sin(k * Math.PI / 2) ** 1.5;
+    c.lineTo(Math.cos(t) * rr, Math.sin(t) * rr);
+  }
+  c.closePath(); c.fill();
+}
+function drawSmear(c, a, p, ang, from, dn, tr) {
+  const s = a.strike, k = (p - s) / (1 - s), chase = Math.max(0, (k - 0.55) / 0.45);   // the tail catches up late
+  const span = Math.min(tr.tail * (a.spin ? 2.4 : 1), Math.abs(ang - from)) * (1 - chase);
+  if (span <= 4) return;
+  const tail = ang - dn * span, R = (a.reach || 12) + 3, fin = a.fin || a.spin;
+  const glow = a.tier && !fin ? WEAPON_TIERS[a.tier - 1]?.glow : null;   // v282: the tier's colour on the rim
+  const fade = Math.min(1, 1.6 * (1 - p));
+  c.save();
+  c.globalAlpha = 0.75 * fade; c.fillStyle = fin ? tr.fin : glow || tr.rim; crescent(c, tail, ang + dn * 3, R + 1.5, tr.width + 2.5);
+  c.globalAlpha = 0.95 * fade; c.fillStyle = '#ffffff'; crescent(c, tail + dn * span * 0.25, ang, R, tr.width);
+  if (fin) { c.globalAlpha = 0.6 * fade; c.fillStyle = tr.fin; crescent(c, tail + dn * span * 0.5, ang, R - tr.width * 0.55, tr.width * 0.35); }
+  if (tr.spark && p < 0.85) {   // a glint at the leading tip
+    const t = ang * RAD; c.globalAlpha = fade; c.fillStyle = '#ffffff';
+    c.fillRect(Math.round(Math.cos(t) * R) - 1, Math.round(Math.sin(t) * R) - 1, 3, 3);
+  }
+  c.restore();
+}
+// v412: the chop facing up or down: a tongue of light along the blade from the hand to its tip, as the blade comes
+// over from behind the head; len is the blade's drawn length (data/animation.js CHOP).
+function drawChop(c, a, p, ang, len) {
+  if (len <= 0.15) return;
+  const tr = TRAILS[a.weapon] || TRAILS.sword, L = CHOP.reach * len, fade = Math.min(1, 1.8 * (1 - p)), fin = a.fin;
+  const glow = a.tier ? WEAPON_TIERS[a.tier - 1]?.glow : null;
+  const tongue = (w, x1) => {
+    c.beginPath(); c.moveTo(2, 0);
+    c.quadraticCurveTo(x1 * 0.55, -w, x1 * 0.85, -w * 0.7); c.lineTo(x1 + 2, 0); c.lineTo(x1 * 0.85, w * 0.7);
+    c.quadraticCurveTo(x1 * 0.55, w, 2, 0); c.fill();
+  };
+  c.save(); c.rotate(ang * RAD);
+  c.globalAlpha = 0.5 * fade; c.fillStyle = fin ? tr.fin : glow || tr.rim || '#c9d6ff'; tongue(CHOP.width / 2 + 1.5, L + 1.5);
+  c.globalAlpha = 0.95 * fade; c.fillStyle = '#ffffff'; tongue(CHOP.width / 2, L);
+  c.globalAlpha = 0.5 * fade; c.fillRect(Math.round(L * 0.3), -CHOP.width / 2 - 3, 1, CHOP.width + 6);   // speed lines across
+  c.fillRect(Math.round(L * 0.55), -CHOP.width / 2 - 2, 1, CHOP.width + 4);
   c.restore();
 }
 // v280: the dagger's lunging stab (and its quick stab) draws speed lines along the thrust.
@@ -169,6 +239,13 @@ export function drawFx(c, fx, map, target) {
       c.globalAlpha = Math.min(1, k * 1.6); c.strokeStyle = q.col; c.lineCap = 'round';
       c.lineWidth = 1 + 2 * k; c.beginPath(); c.moveTo(q.x - dx, q.y - dy); c.lineTo(q.x + dx, q.y + dy); c.stroke();
       c.lineCap = 'butt'; continue;
+    }
+    if (q.star) {   // v412: a blade's hit flashes a four-pointed star
+      const k = q.life / q.max, L = HIT_STAR.len * (1.4 - 0.6 * k), w = 1 + Math.round(k);
+      c.globalAlpha = Math.min(1, k * 2); c.fillStyle = q.col;
+      c.fillRect(Math.round(q.x - L), Math.round(q.y) - (w >> 1), Math.round(L * 2), w);
+      c.fillRect(Math.round(q.x) - (w >> 1), Math.round(q.y - L), w, Math.round(L * 2));
+      c.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3); continue;
     }
     if (q.ring) { c.strokeStyle = q.col; c.lineWidth = 1.5; c.beginPath(); c.ellipse(q.x, q.y, q.rad * (1 - q.life / q.max) + 2, (q.rad * (1 - q.life / q.max) + 2) * 0.55, 0, 0, Math.PI * 2); c.stroke(); continue; }
     const s = q.size * (q.shrink ? Math.max(0.3, q.life / q.max) : 1);
