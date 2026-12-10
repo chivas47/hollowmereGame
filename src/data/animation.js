@@ -48,8 +48,10 @@ export const COMBO = {
     { arc: [40, -50], mult: 1, lunge: 2, sweep: true },
     { arc: [0, 0], mult: 1.5, lunge: 6, thrust: 8, stab: true, reach: 1.5, knock: 1.4, recover: 0.08, shake: 1 },   // lunging stab: longer reach
   ],
+  // v420: a heavy cut across the front, lying on the ground (sweep), then the overhead slam (slam: drawn foreshortened
+  // facing up or down, landing with a shockwave when the club comes down, SLAM).
   club: [
-    { arc: [-110, 50], mult: 1, lunge: 2 },
+    { arc: [-110, 50], mult: 1, lunge: 2, sweep: true },
     { arc: [-160, 40], mult: 1.5, lunge: 4, slam: true, knock: 1.6, recover: 0.3, shake: 3 },   // overhead slam: a shockwave
   ],
   staff: [   // v402: two wide sweeps, the second turning right round
@@ -58,6 +60,11 @@ export const COMBO = {
   ],
 };
 export const SLAM_RADIUS = 26;   // the club slam's shockwave reaches this far from the impact point
+// v420: the club's slam lands at `land` of its swing, as the club reaches the ground (before, on the press, while it
+// was still raised). Where it lands, and where the club's Ground slam special lands (systems/animation.js quake): a
+// ring out to the shockwave's radius for `ring` s, `chips` stone chips, `cracks` cracks in the ground `crack` px
+// long (a share of the radius) with a kink partway, fading over `crackLife` s, and `dust` puffs rolling outward.
+export const SLAM = { land: 0.65, ring: 0.4, chips: 10, cracks: 6, crack: 0.55, crackLife: 0.6, dust: 8 };
 export const HIT_STOP = 0.06;    // seconds a struck monster and the swing hold still on contact (v125: can be turned off)
 // v280 (roadmap 93a): heavier blows hold longer. The swing holds the longest that applies: a plain hit HIT_STOP, a
 // critical hit, a finisher (the combo's last step) or a defeat. Only the swing's art holds; cooldowns run on, so

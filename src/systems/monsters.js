@@ -29,9 +29,9 @@ import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
-import { COMBO, CHOP, STAB, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
+import { COMBO, CHOP, STAB, SLAM, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
-import { playAnim, shake, holdSwing, ring, burst, slash } from './animation.js';
+import { playAnim, shake, holdSwing, ring, burst, slash, quake } from './animation.js';
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
@@ -467,36 +467,39 @@ function strike() {
   f.combo = last ? 0 : f.combo + 1; f.since = 0;
   const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed / Math.max(0.25, statusValue('attackSpeed'));   // v39: ember quartz; v397: off balance, mossbound
   f.cooldown = base + (st.recover || 0);
-  const [dx, dy] = DIRS[G.S.dir];
+  const map = G.S.map, dir = G.S.dir, [dx, dy] = DIRS[dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
-  const chop = !!st.chop, arc = chop ? CHOP.arc : st.arc;   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side)
-  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : chop ? 0.3 : 0.1, root: base * 0.6,
+  // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side). v420: so is the club's
+  // overhead slam facing up or down, seen end on; side on, its arc is drawn as it is.
+  const fore = !!st.chop || (!!st.slam && dy !== 0), arc = fore ? CHOP.arc : st.arc;
+  // v414: a blow that comes down or out lands when the weapon gets there (CHOP.land, STAB.land, SLAM.land of the
+  // swing), not on the press; the farmer is rooted until then, so where they stand is where it lands.
+  const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : 0;
+  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : fore ? 0.3 : 0.1, root: base * Math.max(0.6, landAt),
     weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
-    sweep: st.sweep, chop });
+    sweep: st.sweep, chop: fore });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
+  const blow = () => { if (G.S.map === map) land(st, dir, wk.reach * (st.reach || 1), last); };
+  // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
+  if (landAt) f.landing = { t: base * landAt, fn: blow }; else blow();
+}
+// Where a combo step's blow lands, for the farmer in G.S facing dir: reach is the weapon's reach times the step's.
+function land(st, dir, reach, last) {
+  const map = G.S.map, [dx, dy] = DIRS[dir];
   if (st.shake) shake(st.shake, 0.15);
-  const reachK = st.reach || 1, px = G.S.x + dx * 12 * reachK, py = G.S.y - 4 + dy * 12 * reachK;
-  if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
   if (st.chop || st.stab) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit); v419: the dagger's stab too
-    // v414: it lands when the blade comes forward (CHOP.land, STAB.land of the swing), not on the press; the farmer is
-    // rooted until then, so where they stand is where it lands. v417: run as the farmer who swung (the updater's asFarmer).
-    const map = G.S.map, dir = G.S.dir, len = wk.reach * reachK;
-    f.landing = { t: base * (st.chop ? CHOP.land : STAB.land), fn: () => {
-      if (G.S.map !== map) return;
-      const seg = stabLine(G.S.x, G.S.y, dir, len), [sx, sy, ex, ey] = seg, lift = stabLift(dir);
-      // v415: the streak runs along the blade, at the sword's height (v417: the ground line it strikes, lifted).
-      slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
-      emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
-      if (map !== slimeMap) return;
-      if (strikeArea(G.S.x, G.S.y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
-    } };
+    const seg = stabLine(G.S.x, G.S.y, dir, reach), [sx, sy, ex, ey] = seg, lift = stabLift(dir);
+    // v415: the streak runs along the blade, at the blade's height (v417: the ground line it strikes, lifted).
+    slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
+    emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
+    if (map === slimeMap && strikeArea(G.S.x, G.S.y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
     return;
   }
-  const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, reach = st.spin ? wk.reach + 6 : st.slam ? SLAM_RADIUS : wk.reach * reachK;
-  emit('swing', { map: G.S.map, x: cx, y: cy, reach });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
-  if (G.S.map !== slimeMap) return;
-  const hits = strikeArea(cx, cy, reach, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy]);
-  if (hits) holdSwing(stopFor(last));
+  const k = st.reach || 1, px = G.S.x + dx * 12 * k, py = G.S.y - 4 + dy * 12 * k;
+  if (st.slam) { quake(px, py + 4, SLAM_RADIUS); emit('sfx', 'slam'); }   // v420: the club comes down with a thud
+  const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
+  emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
+  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy])) holdSwing(stopFor(last));
 }
 // v280 (roadmap 93a): the swing's sound by weapon kind (audio/sfx.js), and how long a blow that landed holds.
 const BLUNT = new Set(['club', 'staff']);

@@ -9,7 +9,7 @@ import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR } from '../data/animation.js';
+import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
@@ -58,6 +58,18 @@ export function burst(x, y, cols, n, o = {}) {
 export const ring = (x, y, col, rad = 12, life = 0.3) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), ring: true, x, y, col, rad, life, max: life }); };
 // v280 (roadmap 93a): a blade's mark, a bright line across (x, y) at angle ang (radians), shrinking as it fades.
 export const slash = (x, y, ang, col = SLASH.col, len = SLASH.len) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), slash: true, x, y, ang, len, col, life: SLASH.life, max: SLASH.life }); };
+// v420: a blow into the ground at (x, y), its shockwave rad px across (the club's slam and Ground slam, data SLAM):
+// a ring, stone chips, cracks running out from the point (each ray [angle, length, kink], drawn on the ground plane)
+// and dust rolling outward. chips: how many stone chips (a bigger blow throws more).
+export function quake(x, y, rad, chips = SLAM.chips) {
+  ring(x, y, 'rgba(255,241,184,.9)', rad, SLAM.ring);
+  burst(x, y, IMPACT.stone, chips, { speed: 60 + rad, up: 40 + rad / 4, size: 2, life: 0.45, shrink: true });
+  burst(x, y, ['rgba(232,224,208,.6)', 'rgba(200,188,166,.55)'], SLAM.dust, { speed: rad * 2, up: 4, size: 3, life: 0.5, gravity: 0, drag: 4, shrink: true });
+  if (G.fx.parts.length >= MOTION_LEVELS[motion.particles].cap || !MOTION_LEVELS[motion.particles].share) return;
+  const rays = [];
+  for (let i = 0; i < SLAM.cracks; i++) rays.push([(i + rand() * 0.6) / SLAM.cracks * Math.PI * 2, rad * SLAM.crack * (0.45 + rand() * 0.65), (rand() - 0.5) * 1.2]);
+  G.fx.parts.push({ map: here(), crack: true, x, y, rays, life: SLAM.crackLife, max: SLAM.crackLife });
+}
 // v412: a four-pointed flash where a blade lands (render/animation.js drawFx).
 export const star = (x, y, col = HIT_STAR.col) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), star: true, x, y, col, life: HIT_STAR.life, max: HIT_STAR.life }); };
 export function floatText(x, y, text, col = '#fffbe8', o = {}) {
@@ -211,7 +223,7 @@ addUpdater((dt) => {
   const fdt = dt * motion.speed;   // v125: particles, labels, pickups and the crop perk run at the motion speed
   for (const q of G.fx.parts) {
     q.life -= fdt;
-    if (q.ring || q.slash || q.star) continue;
+    if (q.ring || q.slash || q.star || q.crack) continue;
     q.x += q.vx * fdt; q.y += q.vy * fdt;
     if (q.drag) { q.vx *= 1 - Math.min(1, q.drag * fdt); q.vy *= 1 - Math.min(1, q.drag * fdt); }
     q.vz -= q.g * fdt; q.z += q.vz * fdt;

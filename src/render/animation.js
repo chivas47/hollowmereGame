@@ -234,6 +234,22 @@ export function drawFx(c, fx, map, target) {
       c.fillRect(Math.round(q.x) - (w >> 1), Math.round(q.y - L), w, Math.round(L * 2));
       c.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3); continue;
     }
+    if (q.crack) {   // v420: cracks in the ground where a slam landed, on the ground plane, a dark line lit along one side
+      const k = q.life / q.max, grow = Math.min(1, (1 - k) * 8);
+      c.globalAlpha = Math.min(1, k * 1.8); c.lineCap = 'round';
+      for (const [col, w, oy] of [['rgba(255,241,184,.5)', 1, -1], ['rgba(40,30,22,.75)', 1.5, 0]]) {
+        c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+        for (const [a, len, kink] of q.rays) {
+          const L = len * grow, m = L * 0.5, b = a + kink;
+          c.moveTo(q.x + Math.cos(a) * 2, q.y + oy + Math.sin(a) * 2 * SWEEP_SQUASH);
+          c.lineTo(q.x + Math.cos(a) * m, q.y + oy + Math.sin(a) * m * SWEEP_SQUASH);
+          c.lineTo(q.x + Math.cos(a) * m + Math.cos(b) * (L - m), q.y + oy + (Math.sin(a) * m + Math.sin(b) * (L - m)) * SWEEP_SQUASH);
+        }
+        c.stroke();
+      }
+      c.fillStyle = 'rgba(40,30,22,.6)'; c.beginPath(); c.ellipse(q.x, q.y, 3.5, 3.5 * SWEEP_SQUASH, 0, 0, Math.PI * 2); c.fill();   // the dent
+      c.lineCap = 'butt'; continue;
+    }
     if (q.ring) { c.strokeStyle = q.col; c.lineWidth = 1.5; c.beginPath(); c.ellipse(q.x, q.y, q.rad * (1 - q.life / q.max) + 2, (q.rad * (1 - q.life / q.max) + 2) * 0.55, 0, 0, Math.PI * 2); c.stroke(); continue; }
     const s = q.size * (q.shrink ? Math.max(0.3, q.life / q.max) : 1);
     r(c, Math.round(q.x - s / 2), Math.round(q.y - q.z - s / 2), Math.max(1, Math.round(s)), Math.max(1, Math.round(s)), q.col);
