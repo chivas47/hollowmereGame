@@ -453,7 +453,7 @@ function strike() {
   cooldown = base + (st.recover || 0);
   const [dx, dy] = DIRS[G.S.dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
-  const chop = st.chop && dy !== 0, arc = chop ? CHOP.arc : st.arc;   // v412: facing up or down, the chop is drawn foreshortened
+  const chop = !!st.chop, arc = chop ? CHOP.arc : st.arc;   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side)
   playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : chop ? 0.3 : 0.1, root: base * 0.6,
     weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
     sweep: st.sweep, chop });
