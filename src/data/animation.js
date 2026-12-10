@@ -41,10 +41,12 @@ export const COMBO = {
     { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: LEAD_KNOCK },
     { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
+  // v419: two quick cuts across the front, forehand then backhand, lying on the ground like the sword's sweep (sweep),
+  // then the lunging stab (stab: a narrow line ahead, judged on the ground like the sword's chop, STAB).
   dagger: [
-    { arc: [-50, 40], mult: 1, lunge: 2 },
-    { arc: [40, -50], mult: 1, lunge: 2 },
-    { arc: [0, 0], mult: 1.5, lunge: 6, thrust: 8, reach: 1.5, knock: 1.4, recover: 0.08, shake: 1 },   // lunging stab: longer reach
+    { arc: [-50, 40], mult: 1, lunge: 2, sweep: true },
+    { arc: [40, -50], mult: 1, lunge: 2, sweep: true },
+    { arc: [0, 0], mult: 1.5, lunge: 6, thrust: 8, stab: true, reach: 1.5, knock: 1.4, recover: 0.08, shake: 1 },   // lunging stab: longer reach
   ],
   club: [
     { arc: [-110, 50], mult: 1, lunge: 2 },
@@ -64,16 +66,16 @@ export const HIT_STOPS = { crit: 0.09, finisher: 0.08, defeat: 0.1 };
 // v280: a struck creature squashes (wider and shorter, by x and y at the moment of the hit, easing back) and hops
 // `up` px off the ground, both over its 0.25 s hurt time. A defeat shakes the screen by `defeatShake`.
 export const STRUCK = { x: 0.3, y: 0.25, up: 3, defeatShake: 1.2 };
-// v280: swing trails by weapon kind (render/animation.js drawHeld). layers: [lineWidth, alpha, colour] drawn outside
-// in, at `reach` px (dagger streaks each a little further out); tail: degrees of arc behind the blade; fin: the
+// v280: swing trails by weapon kind (render/animation.js drawHeld): tail: degrees of arc behind the blade; fin: the
 // finisher's colour; spark: a bright dot at the blade's tip while it moves.
-// v412: smear: the trail is a filled crescent (thick at the blade, tapering behind it, like a hand-drawn smear frame)
-// rather than stroked lines; width: its thickness at the blade in px; rim: the soft outer edge's colour.
+// v412: the trail is a filled crescent, a smear (thick at the blade, tapering behind it, like a hand-drawn smear
+// frame); width: its thickness at the blade in px; rim: the soft outer edge's colour. v419: the dagger's too (it had
+// three thin stroked streaks), a thin, short, sharp one, so every weapon's trail is a smear.
 export const TRAILS = {
-  sword:  { tail: 110, smear: true, width: 9, rim: '#a9bfff', layers: [[6, 0.22, '#c9d6ff'], [3, 0.55, '#f4f6ff'], [1, 0.9, '#ffffff']], fin: '#ffe08a', spark: true },
-  dagger: { tail: 60, streaks: 3, layers: [[1, 0.7, '#f4f6ff']], fin: '#ffe08a', spark: true },
-  club:   { tail: 110, smear: true, width: 8, rim: '#c8b88f', layers: [[8, 0.18, '#e8dcc0'], [4, 0.4, '#fff8e8']], fin: '#ffd36a', spark: false },
-  staff:  { tail: 140, smear: true, width: 6, rim: '#8fc8e8', layers: [[5, 0.2, '#d8f0ff'], [2, 0.5, '#f4fbff']], fin: '#9fe8f0', spark: false },   // v402
+  sword:  { tail: 110, width: 9, rim: '#a9bfff', fin: '#ffe08a', spark: true },
+  dagger: { tail: 75, width: 4, rim: '#c9d6ff', fin: '#ffe08a', spark: true },
+  club:   { tail: 110, width: 8, rim: '#c8b88f', fin: '#ffd36a', spark: false },
+  staff:  { tail: 140, width: 6, rim: '#8fc8e8', fin: '#9fe8f0', spark: false },   // v402
 };
 // v280: the mark a blade leaves where it lands: a bright line `len` px across the creature for `life` s; a
 // critical hit leaves two, crossed, in `critCol`.
@@ -94,6 +96,12 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // 1.1x gave 31, v412's 1.3x gave 36). The streak is that line
 // drawn at the hand's height, lowered `drop` px.
 export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
+// v419: the dagger's lunging stab (COMBO step with stab). It is judged on the ground like the chop (CHOP.hit's
+// margins): a line from CHOP.hit.from px out to the weapon's reach times the step's reach plus CHOP.hit.tip, so a
+// dagger's reaches about 37 px ahead, as far as the circle it replaced (12 + 13 px, times 1.5), but 8 px either
+// side instead of 19 (Nuno, v413: a stab strikes along its line). It lands at `land` of the swing, when the thrust
+// is furthest out. The art: a thin tongue of light `reach` px from the hand, `width` px across, as the blade goes out.
+export const STAB = { reach: 18, width: 4, land: 0.5 };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };

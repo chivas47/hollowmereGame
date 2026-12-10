@@ -29,7 +29,7 @@ import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
-import { COMBO, CHOP, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
+import { COMBO, CHOP, STAB, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst, slash } from './animation.js';
 import { motion } from '../core/motion.js';
@@ -477,13 +477,13 @@ function strike() {
   if (st.shake) shake(st.shake, 0.15);
   const reachK = st.reach || 1, px = G.S.x + dx * 12 * reachK, py = G.S.y - 4 + dy * 12 * reachK;
   if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
-  if (st.chop) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit)
-    // v414: it lands when the blade comes forward (CHOP.land of the swing), not on the press; the farmer is rooted
-    // until then, so where they stand is where it lands. v417: run as the farmer who swung (the updater's asFarmer).
-    const map = G.S.map, dir = G.S.dir;
-    f.landing = { t: base * CHOP.land, fn: () => {
+  if (st.chop || st.stab) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit); v419: the dagger's stab too
+    // v414: it lands when the blade comes forward (CHOP.land, STAB.land of the swing), not on the press; the farmer is
+    // rooted until then, so where they stand is where it lands. v417: run as the farmer who swung (the updater's asFarmer).
+    const map = G.S.map, dir = G.S.dir, len = wk.reach * reachK;
+    f.landing = { t: base * (st.chop ? CHOP.land : STAB.land), fn: () => {
       if (G.S.map !== map) return;
-      const seg = chopSegment(G.S.x, G.S.y, dir, wk.reach), [sx, sy, ex, ey] = seg, lift = chopLift(dir);
+      const seg = stabLine(G.S.x, G.S.y, dir, len), [sx, sy, ex, ey] = seg, lift = stabLift(dir);
       // v415: the streak runs along the blade, at the sword's height (v417: the ground line it strikes, lifted).
       slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
       emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
@@ -526,18 +526,18 @@ export function inSight(m, from = G.S) {
 // v280: what the last strikeArea did, for its hit-stop: any critical hit, how many it defeated.
 export let lastStrike = { crit: false, defeats: 0 };
 let blading = false;   // v280: a weapon's blow is landing (monster:hit's blade)
-// v417 (roadmap 152 review): the chop's line on the ground, [x0, y0, x1, y1], for a farmer standing at (x, y) facing
-// dir with a weapon of reach r (data/animation.js CHOP.hit). Hits are judged on the ground, feet to feet, as every
-// other swing's are; the streak is this line drawn lifted to the sword's height (chopLift), so a creature a little
+// v417 (roadmap 152 review): a stab's line on the ground (the sword's chop, v419 the dagger's stab), [x0, y0, x1, y1],
+// for a farmer standing at (x, y) facing dir with a reach of r px (data/animation.js CHOP.hit). Hits are judged on the ground, feet to feet, as every
+// other swing's are; the streak is this line drawn lifted to the blade's height (stabLift), so a creature a little
 // further back or nearer than the farmer is judged by where it stands, not by where its sprite is drawn. It runs
 // from `from` to reach + `tip` px out from the feet, the same on every side; facing up or down it lies under the
 // hand (HAND_ANCHORS' sideways offset), facing left or right through the feet (the hand's offset there is height).
-export function chopSegment(x, y, dir, r) {
+export function stabLine(x, y, dir, r) {
   const [dx, dy] = DIRS[dir], h = CHOP.hit, ax = x + (dy ? HAND_ANCHORS[dir][0] : 0), tip = r + h.tip;
   return [ax + dx * h.from, y + dy * h.from, ax + dx * tip, y + dy * tip];
 }
 // How far above the ground line the streak is drawn: the hand's height, lowered by CHOP.hit.drop.
-export const chopLift = (dir) => HAND_ANCHORS[dir][1] + CHOP.hit.drop;
+export const stabLift = (dir) => HAND_ANCHORS[dir][1] + CHOP.hit.drop;
 // Whether a creature standing at (mx, my) is struck by ground line seg: its footprint, a circle of CHOP.hit.foot
 // px, comes within CHOP.hit.half px of the line. The same margin either side, ahead and behind.
 export function onSegment(seg, mx, my) {
@@ -545,7 +545,7 @@ export function onSegment(seg, mx, my) {
   const k = L2 ? Math.max(0, Math.min(1, ((mx - x0) * vx + (my - y0) * vy) / L2)) : 0;
   return Math.hypot(mx - (x0 + vx * k), my - (y0 + vy * k)) <= CHOP.hit.foot + CHOP.hit.half;
 }
-// seg (v416): strike the creatures a line touches instead of a circle (the chop, chopSegment).
+// seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (G.S.map !== slimeMap) return 0;
@@ -553,7 +553,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0,
   let hits = 0;
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
-    if (!(seg ? onSegment(seg, m.x, m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or the chop's line
+    if (!(seg ? onSegment(seg, m.x, m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
