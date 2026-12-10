@@ -26,8 +26,8 @@ export const COMBO = {
   window: 0.45,
   buffer: 0.25,   // a press this long before the swing ends still counts
   // v412: a horizontal sweep across the front (sweep: the arc lies on the ground, so it is drawn squashed to an
-  // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: facing left or right it is a full arc on
-  // screen; facing up or down the blade is drawn foreshortened, CHOP), then the spin. Same multipliers,
+  // ellipse, SWEEP_SQUASH), then a vertical chop from overhead (chop: the blade is drawn foreshortened,
+  // raised behind and driven out along the facing, on every side since v413, CHOP), then the spin. Same multipliers,
   // lunges and timings as before, so damage per second is unchanged; hit areas are circles (systems/monsters.js).
   sword: [
     { arc: [-115, 85], mult: 1, lunge: 3, sweep: true },
@@ -77,7 +77,7 @@ export const TRAILS = {
 // (Stardew gives a similar beat of invincibility after an event in the mines).
 export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a', grace: 1.5 };
 // v282 (roadmap 93c): a tempered weapon's trail glows in its tier's colour (data/guild.js WEAPON_TIERS glow).
-// v412: the vertical chop facing up or down (COMBO step with chop; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
+// v412: the vertical chop (COMBO step with chop; v413: on every side, not only up or down; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
 // overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.
 // The finish leaves a short crossed mark and a puff of dust where it lands.
 // hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use: from the farmer
