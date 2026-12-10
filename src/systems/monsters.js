@@ -29,7 +29,7 @@ import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
-import { COMBO, CHOP, STAB, SLAM, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
+import { COMBO, CHOP, STAB, SLAM, DASH, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './animation.js';
 import { motion } from '../core/motion.js';
@@ -387,13 +387,14 @@ addWorldUpdater((dt) => {
 // swapped to them (systems/partner.js), so what happens later, a kept press or a stab landing, runs as the farmer
 // it belongs to (asFarmer), with their place, facing, weapon and stats. Before, one shared state let farmer two's
 // kept press swing your sword and their stab land where you stood.
-const freshFighter = () => ({ cooldown: 0, since: 99, combo: 0, queued: 0, landing: null });
+const freshFighter = () => ({ cooldown: 0, since: 99, combo: 0, queued: 0, landing: null, dash: null });   // v422: dash, a spin's slide under way
 const fighters = { you: freshFighter(), p2: freshFighter() };
 const fighter = () => fighters[mover()];
 addUpdater((dt) => {
   for (const who of ['you', 'p2']) {
     const f = fighters[who];
     if (who === 'p2' && !G.P2) { Object.assign(f, freshFighter()); continue; }
+    if (f.dash) { const d = f.dash, step = Math.min(d.left, d.speed * dt); d.left -= step; asFarmer(who, () => moveBox(G.S, d.dx * step, d.dy * step)); }   // v422
     if (f.landing && (f.landing.t -= dt) <= 0) { const land = f.landing.fn; f.landing = null; asFarmer(who, land); }
     if (f.cooldown > 0) {
       f.cooldown -= dt;
@@ -474,14 +475,20 @@ function strike() {
   const fore = !!st.chop || (!!st.slam && dy !== 0), arc = fore ? CHOP.arc : st.arc;
   // v414: a blow that comes down or out lands when the weapon gets there (CHOP.land, STAB.land, SLAM.land of the
   // swing), not on the press; the farmer is rooted until then, so where they stand is where it lands.
-  const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : 0;
-  playAnim('sword', { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : fore ? 0.3 : 0.1, root: base * Math.max(0.6, landAt),
+  // v422: a spin with a dash slides the farmer forward over DASH.share of it first and strikes where the slide ends.
+  const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : st.dash ? DASH.share : 0;
+  const dur = base * (st.spin ? 1.3 : 1);
+  if (st.dash) f.dash = { dx, dy, left: st.dash, speed: st.dash / (dur * landAt) };
+  playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : fore ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
     weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
     sweep: st.sweep, chop: fore });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
-  const blow = () => { if (G.S.map === map) land(st, dir, wk.reach * (st.reach || 1), last); };
+  const blow = () => {
+    if (f.dash) { moveBox(G.S, f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame
+    if (G.S.map === map) land(st, dir, wk.reach * (st.reach || 1), last);
+  };
   // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
-  if (landAt) f.landing = { t: base * landAt, fn: blow }; else blow();
+  if (landAt) f.landing = { t: dur * landAt, fn: blow }; else blow();
 }
 // Where a combo step's blow lands, for the farmer in G.S facing dir: reach is the weapon's reach times the step's.
 function land(st, dir, reach, last) {

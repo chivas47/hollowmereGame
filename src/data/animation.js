@@ -39,7 +39,7 @@ export const COMBO = {
   sword: [
     { arc: [-115, 85], mult: 1, lunge: 3, sweep: true, knock: LEAD_KNOCK },
     { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: LEAD_KNOCK },
-    { arc: [-90, 270], mult: 1.5, lunge: 2, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
+    { arc: [-90, 270], mult: 1.5, lunge: 2, dash: 10, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
   // v419: two quick cuts across the front, forehand then backhand, lying on the ground like the sword's sweep (sweep),
   // then the lunging stab (stab: a narrow line ahead, judged on the ground like the sword's chop, STAB).
@@ -65,6 +65,12 @@ export const COMBO = {
 // (systems/animation.js whirl): a ring of wind spreading out to the blow's reach, so it shows what it strikes, over
 // `ring` s, and `motes` motes of light in `cols` flung outward and drifting up.
 export const WHIRL = { ring: 0.35, col: 'rgba(216,240,255,.85)', motes: 10, cols: ['#d8f0ff', '#9fe8f0', '#ffffff'] };
+// v422 (Nuno: the spin dash): the sword's spin hits reach + 6 px round the farmer (22 with a sword), but the stab
+// before it strikes out to 34 px, and a creature it struck there was out of the spin's reach (browser: 0 of 3 at
+// 26 px when tapped fast). A spin with `dash` slides the farmer that many px forward over the first `share` of the
+// swing and strikes where the slide ends, so lunge + dash + the spin's reach equal the stab's (2 + 10 + 22 = 34);
+// round the farmer it still reaches 22, so a crowd takes no more than before. The slide stops at walls.
+export const DASH = { share: 0.3 };
 export const SLAM_RADIUS = 26;   // the club slam's shockwave reaches this far from the impact point
 // v420: the club's slam lands at `land` of its swing, as the club reaches the ground (before, on the press, while it
 // was still raised). Where it lands, and where the club's Ground slam special lands (systems/animation.js quake): a
