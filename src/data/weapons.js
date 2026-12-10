@@ -1,11 +1,12 @@
 // Combat expansion, part 1 (v36): weapons, rings and mine boots. Stardew by role, original names. The creatures are in data/monsters.js.
 // Weapon damage is Stardew's average damage scaled to our old blade (Stardew's rusty sword, 2 to 5, is our 3).
 // kind: sword (balanced), dagger (fast, weak, short reach), club (slow, strong, long reach, heavy knockback).
+// name: the weapon slot's short label in the hotbar (the weapon's own name is too long for the slot).
 export const WEAPON_KINDS = {
-  sword:  { cooldown: 0.3,  reach: 16, knock: 160 },
-  dagger: { cooldown: 0.16, reach: 13, knock: 90 },
-  club:   { cooldown: 0.6,  reach: 18, knock: 260 },
-  staff:  { cooldown: 0.45, reach: 24, knock: 200 },   // v402 (roadmap 128d): two-handed, the longest reach; blunt like a club
+  sword:  { name: 'Sword',  cooldown: 0.3,  reach: 16, knock: 160 },
+  dagger: { name: 'Dagger', cooldown: 0.16, reach: 13, knock: 90 },
+  club:   { name: 'Club',   cooldown: 0.6,  reach: 18, knock: 260 },
+  staff:  { name: 'Staff',  cooldown: 0.45, reach: 24, knock: 200 },   // v402 (roadmap 128d): two-handed, the longest reach; blunt like a club
 };
 // v227: each weapon kind's special move (systems/specials.js), Stardew's: the sword blocks (its cooldown 1.5 s), the
 // dagger stabs fast (3 s), the club leaps and slams the ground around you (6 s).

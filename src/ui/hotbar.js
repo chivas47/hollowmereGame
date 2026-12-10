@@ -1,4 +1,4 @@
-import { heldWeapon, tierOf } from '../systems/gear.js';   // v398
+import { heldWeapon, tierOf, weaponKind, weaponLabel } from '../systems/gear.js';   // v398
 import { G } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
@@ -86,7 +86,9 @@ function drawItemSlot(n) {
 // The slots worth stepping through with a controller's shoulder buttons: every tool, and the filled item slots.
 export const usableSlots = () => [...HOTBAR.keys(), ...Array.from({ length: ITEM_SLOTS }, (_, n) => HOTBAR.length + n).filter((i) => heldItem(G.S, i))];
 
-function label(kind) {
+// full: the longer form for the Holding line and screen readers (the weapon's own name, not only its kind).
+function label(kind, full = false) {
+  if (kind === 'sword') return full ? weaponLabel() : weaponKind().name;   // the weapon in hand, not always a sword
   if (kind === 'item') { const k = heldItem(G.S); return k ? `${ITEMS[k].name} ${G.S.bag[k] || 0}` : ''; }
   if (kind === 'can') return `Can ${G.S.water}`;
   if (kind === 'seeds') return `${CROPS[G.S.seedSel].name} ${G.S.seeds[G.S.seedSel]}`;
@@ -114,7 +116,7 @@ on('controls:changed', () => {
 
 on('state:changed', () => {
   const season = today().season;
-  $('#held').textContent = label(slotKind(G.S));   // v96: phones hide slot names, so the held tool shows by the basket
+  $('#held').textContent = label(slotKind(G.S), true);   // v96: phones hide slot names, so the held tool shows by the basket
   if (G.S.seedSel !== drawnSeed) { redrawIcon(SEED_SLOT, 'seeds'); drawnSeed = G.S.seedSel; }
   if (selFor('sword') !== drawnWeapon && HOTBAR.includes('sword')) { redrawIcon(HOTBAR.indexOf('sword'), 'sword'); drawnWeapon = selFor('sword'); }   // a new weapon or tier
   if (selFor('kit') !== drawnKit) { redrawIcon(KIT_SLOT, 'kit'); drawnKit = selFor('kit'); }
@@ -124,7 +126,7 @@ on('state:changed', () => {
     const text = label(kind);
     b.querySelector('span').textContent = text;
     b.setAttribute('aria-pressed', String(G.S.slot === i));
-    const aria = kind === 'seeds' ? `${text} seeds. Select again or press ${keyName('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : text;
+    const aria = kind === 'seeds' ? `${text} seeds. Select again or press ${keyName('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
     b.classList.toggle('off', (kind === 'seeds' && !CROPS[G.S.seedSel].seasons.includes(season)) || (kind === 'kit' && !selFor('kit')));
   });
