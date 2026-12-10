@@ -1026,7 +1026,7 @@ Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew
 
 | Kind | Steps | Finisher | Recovery after it |
 |---|---|---|---|
-| Sword | horizontal sweep, vertical chop (v412), spin (v422: slides 10 px forward over its first 0.3, DASH, and strikes where the slide ends, so lunge + dash + reach equal the stab's 34 px); v418: sweep and chop push at LEAD_KNOCK (x0.35) so the spin can reach | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
+| Sword | horizontal sweep, vertical chop (v412), spin (v422: slides forward over its first 0.3, DASH, and strikes where the slide ends, so lunge + dash + reach equal the stab's 34 px; v423: only as far as brings the nearest creature ahead 2 px inside its reach, 10 px at most, none if one is in reach or none can be reached); v418: sweep and chop push at LEAD_KNOCK (x0.35) so the spin can reach | x1.5 damage, hits everything within reach + 6 px, x1.5 knockback outward | 0.15 s |
 | Dagger | cut, cut (v419: ground-plane smears, forehand then backhand), stab | x1.5 damage, x1.4 knockback, 6 px lunge; v419: a narrow line ahead (STAB), 10 to about 37 px out and 8 px either side, landing halfway through the swing | 0.08 s |
 | Club | swing (v420: a ground-plane smear), slam | x1.5 damage, a 26 px shockwave around the impact, x1.6 knockback outward; v420: lands at 0.65 of the swing (SLAM.land), as the club reaches the ground, with cracks, dust and a thud | 0.3 s |
 

@@ -67,10 +67,13 @@ export const COMBO = {
 export const WHIRL = { ring: 0.35, col: 'rgba(216,240,255,.85)', motes: 10, cols: ['#d8f0ff', '#9fe8f0', '#ffffff'] };
 // v422 (Nuno: the spin dash): the sword's spin hits reach + 6 px round the farmer (22 with a sword), but the stab
 // before it strikes out to 34 px, and a creature it struck there was out of the spin's reach (browser: 0 of 3 at
-// 26 px when tapped fast). A spin with `dash` slides the farmer that many px forward over the first `share` of the
+// 26 px when tapped fast). A spin with `dash` slides the farmer up to that many px forward over the first `share` of the
 // swing and strikes where the slide ends, so lunge + dash + the spin's reach equal the stab's (2 + 10 + 22 = 34);
 // round the farmer it still reaches 22, so a crowd takes no more than before. The slide stops at walls.
-export const DASH = { share: 0.3 };
+// v423 (Nuno: it moved too far, into a crab that barely moves when struck): the slide goes only as far as it takes
+// to bring the nearest creature ahead `inside` px within the spin's reach (systems/monsters.js dashFor), `dash` at
+// most; no slide when one is in reach already or none ahead can be reached.
+export const DASH = { share: 0.3, inside: 2 };
 export const SLAM_RADIUS = 26;   // the club slam's shockwave reaches this far from the impact point
 // v420: the club's slam lands at `land` of its swing, as the club reaches the ground (before, on the press, while it
 // was still raised). Where it lands, and where the club's Ground slam special lands (systems/animation.js quake): a

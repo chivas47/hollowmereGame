@@ -129,3 +129,17 @@ test('the sword spin dashes as far forward as the stab reaches, and no wider rou
   assert.ok(DASH.share > 0 && DASH.share < 0.5, 'the slide is the opening of the spin');
   assert.ok(stab.chop && spin.spin);
 });
+
+test('the spin slides only as far as it takes to reach the nearest creature ahead', async () => {
+  const { dashFor } = await import('../src/systems/monsters.js');
+  const x = 100, y = 100, r = 20, cap = 10;
+  assert.equal(dashFor(x, y, 'right', [], r, cap), 0, 'nothing about: no slide');
+  assert.equal(dashFor(x, y, 'right', [{ x: x + 15, y }], r, cap), 0, 'a crab in reach already: no slide into it');
+  assert.equal(dashFor(x, y, 'right', [{ x: x + 15, y }, { x: x + 28, y }], r, cap), 0, 'one in reach is enough');
+  assert.ok(Math.abs(dashFor(x, y, 'right', [{ x: x + 26, y }], r, cap) - 6) < 1e-9, '26 px ahead: 6 px, just enough');
+  assert.ok(Math.abs(dashFor(x, y, 'right', [{ x: x + 30, y }], r, cap) - 10) < 1e-9, '30 px ahead: the full 10');
+  assert.equal(dashFor(x, y, 'right', [{ x: x + 34, y }], r, cap), 0, 'out of reach even with the full slide: none');
+  assert.equal(dashFor(x, y, 'right', [{ x: x - 26, y }], r, cap), 0, 'nothing for one behind');
+  assert.equal(dashFor(x, y, 'right', [{ x: x + 10, y: y + 25 }], r, cap), 0, 'nor one off to the side');
+  assert.ok(Math.abs(dashFor(x, y, 'down', [{ x, y: y + 24 }], r, cap) - 4) < 1e-9, 'the same facing down');
+});
