@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO, CHOP, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
+import { COMBO, CHOP, STAB, SWEEP_SQUASH, LEAD_KNOCK } from '../src/data/animation.js';
 import { bladePose } from '../src/render/animation.js';
 
 test('the sword combo is a sweep, a chop, then the spin, with damage per combo unchanged', () => {
@@ -25,16 +25,16 @@ test('a chop facing down starts behind the head and ends full length', () => {
 });
 
 test('the chop is judged on the ground, the same margin either side, a sword not a spear', async () => {
-  const { chopSegment, chopLift, onSegment } = await import('../src/systems/monsters.js');
-  const x = 100, y = 100, seg = chopSegment(x, y, 'right', 16);
+  const { stabLine, stabLift, onSegment } = await import('../src/systems/monsters.js');
+  const x = 100, y = 100, seg = stabLine(x, y, 'right', 16);
   assert.equal(seg[1], y, 'the line lies on the ground at the farmer\'s feet');
-  assert.equal(chopLift('right'), -6 + CHOP.hit.drop, 'drawn at the hand\'s height, lowered by drop');
+  assert.equal(stabLift('right'), -6 + CHOP.hit.drop, 'drawn at the hand\'s height, lowered by drop');
   assert.ok(onSegment(seg, x + 34, y), '34 px ahead is hit');
   assert.ok(!onSegment(seg, x + 37, y), '37 px ahead is out of reach');
   for (const off of [-8, -5, 0, 5, 8]) assert.ok(onSegment(seg, x + 20, y + off), `${off} px off the line is hit`);
   assert.ok(!onSegment(seg, x + 20, y - 10) && !onSegment(seg, x + 20, y + 10), 'the same margin above and below');
   assert.ok(!onSegment(seg, x - 6, y), 'nothing behind the farmer');
-  const down = chopSegment(x, y, 'down', 16);
+  const down = stabLine(x, y, 'down', 16);
   assert.ok(onSegment(down, x + 4, y + 34), 'facing down, 34 px below (under the hand) is hit, as far as facing right');
   assert.ok(!onSegment(down, x + 4, y + 37), 'and no further');
   assert.ok(!onSegment(down, x + 16, y + 20), 'one off to the side is missed');
@@ -54,4 +54,26 @@ test('lead-in hits before a spin push softly so the spin can reach; the spin pus
     assert.ok(fin.knock >= 1.5, `${kind}'s spin sends it flying`);
   }
   assert.ok(LEAD_KNOCK < 0.5);
+});
+
+test('the dagger cuts across the ground twice, then stabs', () => {
+  const [a, b, c] = COMBO.dagger;
+  assert.ok(a.sweep && b.sweep, 'two cuts lying on the ground');
+  assert.ok(Math.sign(a.arc[1] - a.arc[0]) === -Math.sign(b.arc[1] - b.arc[0]), 'forehand, then backhand');
+  assert.ok(c.stab && c.thrust && !c.sweep, 'a stab to finish');
+  assert.deepEqual(COMBO.dagger.map((s) => s.mult), [1, 1, 1.5], 'damage per combo unchanged');
+});
+
+test('the dagger\'s stab strikes a narrow line as far as its old circle reached', async () => {
+  const { stabLine, onSegment } = await import('../src/systems/monsters.js');
+  const { WEAPON_KINDS } = await import('../src/data/weapons.js');
+  const st = COMBO.dagger[2], x = 100, y = 100, old = (12 + WEAPON_KINDS.dagger.reach) * st.reach;
+  for (const dir of ['right', 'left', 'down', 'up']) {
+    const seg = stabLine(x, y, dir, WEAPON_KINDS.dagger.reach * st.reach), [dx, dy] = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }[dir];
+    const ax = x + (seg[0] - x - dx * CHOP.hit.from);   // under the hand facing up or down
+    assert.ok(onSegment(seg, ax + dx * (old - 0.5), y + dy * (old - 0.5)), `${dir}: reaches ${old} px, as the circle did`);
+    assert.ok(!onSegment(seg, ax + dx * (old + 1.5), y + dy * (old + 1.5)), `${dir}: and no further`);
+    assert.ok(!onSegment(seg, ax + dx * 20 + dy * 12, y + dy * 20 + dx * 12), `${dir}: a creature 12 px beside the line is missed`);
+  }
+  assert.ok(STAB.land > 0 && STAB.land < 1, 'it lands during the swing, when the thrust is out');
 });

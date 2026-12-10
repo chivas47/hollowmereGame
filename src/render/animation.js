@@ -11,7 +11,7 @@ import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
 import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
-import { PICKUP, TRAILS, CHOP, SWEEP_SQUASH, HIT_STAR } from '../data/animation.js';
+import { PICKUP, TRAILS, CHOP, STAB, SWEEP_SQUASH, HIT_STAR } from '../data/animation.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { HAND_ANCHORS, HOLDING_POSES } from '../data/holding.js';
 
@@ -83,7 +83,7 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
   if (a.thrust) c.translate(Math.sin(p * Math.PI) * a.thrust, 0);
   if (drawEffects && a.trail && p > a.strike && a.chop) drawChop(c, a, p, ang, pose.len);
   else if (drawEffects && a.trail && p > a.strike && !a.sweep) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
-  if (drawEffects && a.thrust && a.weapon === 'dagger' && p > 0.15 && p < 0.8) drawThrust(c, a, p);
+  if (drawEffects && a.thrust) drawStab(c, a, p);
   if (UPRIGHT.has(a.kind)) {
     c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); drawGrip?.();
     c.restore(); return;
@@ -103,30 +103,11 @@ function holdingOffset(a) {
 }
 
 // v280 (roadmap 93a): trails by weapon kind (data/animation.js TRAILS). The tool used as a sickle (no weapon) keeps
-// the sword's. A finisher's trail is gold; layers go from a soft wide glow in to a bright core, fading as it ends.
-// v412: a smear trail is a filled crescent instead: full width at the blade, tapering to a point behind it, a soft
-// rim round a bright core, its tail catching up with the blade once the strike is done.
+// the sword's. v412: a filled crescent, full width at the blade, tapering to a point behind it, a soft rim round a
+// bright core, its tail catching up with the blade once the strike is done; gold on a finisher.
 function drawTrail(c, a, p, ang, offset = 0) {
-  const tr = TRAILS[a.weapon] || TRAILS.sword, from = a.from + offset, to = a.to + offset, dn = Math.sign(to - from) || 1;
-  if (tr.smear) return drawSmear(c, a, p, ang, from, dn, tr);
-  const tail = dn > 0 ? Math.max(from, ang - tr.tail) : Math.min(from, ang + tr.tail);
-  if (Math.abs(ang - tail) <= 4) return;
-  const fade = 1 - p, rad = a.reach || 12, lo = Math.min(tail, ang) * RAD, hi = Math.max(tail, ang) * RAD, fin = a.fin || a.spin;
-  c.save(); c.lineCap = 'round';
-  for (let s = 0; s < (tr.streaks || 1); s++) {
-    const rr = rad - (tr.streaks ? 3 - s * 2.5 : 0), from = tr.streaks ? lo + (hi - lo) * s * 0.18 : lo;
-    for (const [w, al, col] of tr.layers) {
-      const glow = a.tier && w === tr.layers[0][0] && !fin ? WEAPON_TIERS[a.tier - 1]?.glow : null;   // v282: the tier's glow on the outer layer
-      c.globalAlpha = (glow ? Math.max(al, 0.4) : al) * fade; c.strokeStyle = fin ? tr.fin : glow || col; c.lineWidth = w;
-      c.beginPath(); c.arc(0, 0, rr, from, hi); c.stroke();
-    }
-  }
-  if (tr.spark && p < 0.85) {   // a glint at the leading tip
-    const tip = (dn > 0 ? hi : lo);
-    c.globalAlpha = fade; c.fillStyle = '#ffffff';
-    c.fillRect(Math.round(Math.cos(tip) * rad) - 1, Math.round(Math.sin(tip) * rad) - 1, 2, 2);
-  }
-  c.restore();
+  const tr = TRAILS[a.weapon] || TRAILS.sword, from = a.from + offset, to = a.to + offset;
+  drawSmear(c, a, p, ang, from, Math.sign(to - from) || 1, tr);
 }
 // A crescent from angle t0 (the tail, a point) to t1 (the blade, w px thick) at outer radius R, in degrees.
 function crescent(c, t0, t1, R, w) {
@@ -156,29 +137,35 @@ function drawSmear(c, a, p, ang, from, dn, tr) {
   }
   c.restore();
 }
-// v412: the chop facing up or down: a tongue of light along the blade from the hand to its tip, as the blade comes
-// over from behind the head; len is the blade's drawn length (data/animation.js CHOP).
-function drawChop(c, a, p, ang, len) {
-  if (len <= 0.15) return;
-  const tr = TRAILS[a.weapon] || TRAILS.sword, L = CHOP.reach * len, fade = Math.min(1, 1.8 * (1 - p)), fin = a.fin;
-  const glow = a.tier ? WEAPON_TIERS[a.tier - 1]?.glow : null;
+// v412: a tongue of light along the blade, from the hand to L px out and `width` px across, with two speed lines
+// across it; in the frame of the blade (x along it). The chop's and the stab's.
+function drawTongue(c, a, L, width, fade) {
+  const tr = TRAILS[a.weapon] || TRAILS.sword, glow = a.tier ? WEAPON_TIERS[a.tier - 1]?.glow : null;
   const tongue = (w, x1) => {
     c.beginPath(); c.moveTo(2, 0);
     c.quadraticCurveTo(x1 * 0.55, -w, x1 * 0.85, -w * 0.7); c.lineTo(x1 + 2, 0); c.lineTo(x1 * 0.85, w * 0.7);
     c.quadraticCurveTo(x1 * 0.55, w, 2, 0); c.fill();
   };
-  c.save(); c.rotate(ang * RAD);
-  c.globalAlpha = 0.5 * fade; c.fillStyle = fin ? tr.fin : glow || tr.rim || '#c9d6ff'; tongue(CHOP.width / 2 + 1.5, L + 1.5);
-  c.globalAlpha = 0.95 * fade; c.fillStyle = '#ffffff'; tongue(CHOP.width / 2, L);
-  c.globalAlpha = 0.5 * fade; c.fillRect(Math.round(L * 0.3), -CHOP.width / 2 - 3, 1, CHOP.width + 6);   // speed lines across
-  c.fillRect(Math.round(L * 0.55), -CHOP.width / 2 - 2, 1, CHOP.width + 4);
-  c.restore();
+  c.globalAlpha = 0.5 * fade; c.fillStyle = a.fin ? tr.fin : glow || tr.rim; tongue(width / 2 + 1.5, L + 1.5);
+  c.globalAlpha = 0.95 * fade; c.fillStyle = '#ffffff'; tongue(width / 2, L);
+  c.globalAlpha = 0.5 * fade; c.fillRect(Math.round(L * 0.3), -width / 2 - 3, 1, width + 6);   // speed lines across
+  c.fillRect(Math.round(L * 0.55), -width / 2 - 2, 1, width + 4);
 }
-// v280: the dagger's lunging stab (and its quick stab) draws speed lines along the thrust.
-function drawThrust(c, a, p) {
-  const k = Math.sin(p * Math.PI), len = (a.reach || 12) + (typeof a.thrust === 'number' ? a.thrust : 6);
-  c.save(); c.globalAlpha = 0.6 * k; c.fillStyle = a.fin ? (TRAILS.dagger.fin) : '#f4f6ff';
-  for (const [off, start] of [[-3, 6], [0, 2], [3, 8]]) c.fillRect(start, off, Math.round(len * k) - start + 4, 1);
+// v412: the chop, the blade coming over from behind the head; len is its drawn length (data/animation.js CHOP).
+function drawChop(c, a, p, ang, len) {
+  if (len <= 0.15) return;
+  c.save(); c.rotate(ang * RAD); drawTongue(c, a, CHOP.reach * len, CHOP.width, Math.min(1, 1.8 * (1 - p))); c.restore();
+}
+// v419: the dagger's stab (the lunging finisher and the Quick stab special): a thin tongue of light straight out from
+// the hand as the blade goes out, longest when it is furthest (data/animation.js STAB), and speed lines trailing
+// behind the hand. Drawn in the hand's frame, so it points the way the farmer faces on every side.
+function drawStab(c, a, p) {
+  const k = Math.sin(p * Math.PI);
+  if (k <= 0.15) return;
+  c.save();
+  drawTongue(c, a, STAB.reach * k, STAB.width, k);
+  c.globalAlpha = 0.6 * k; c.fillStyle = a.fin ? TRAILS.dagger.fin : '#f4f6ff';
+  for (const [off, len] of [[-3, 7], [3, 5]]) c.fillRect(-Math.round(len * k), off, Math.round(len * k), 1);
   c.restore();
 }
 
