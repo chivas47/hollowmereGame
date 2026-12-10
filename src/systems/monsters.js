@@ -31,7 +31,7 @@ import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
 import { COMBO, CHOP, STAB, SLAM, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
-import { playAnim, shake, holdSwing, ring, burst, slash, quake } from './animation.js';
+import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './animation.js';
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
@@ -498,6 +498,7 @@ function land(st, dir, reach, last) {
   const k = st.reach || 1, px = G.S.x + dx * 12 * k, py = G.S.y - 4 + dy * 12 * k;
   if (st.slam) { quake(px, py + 4, SLAM_RADIUS); emit('sfx', 'slam'); }   // v420: the club comes down with a thud
   const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
+  if (st.whirl) whirl(G.S.x, G.S.y, r);   // v421: the staff's spin shows how far it reaches
   emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
   if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy])) holdSwing(stopFor(last));
 }

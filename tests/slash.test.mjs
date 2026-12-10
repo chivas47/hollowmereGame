@@ -105,3 +105,18 @@ test('a slam leaves cracks in the ground, a ring and dust', async () => {
   for (const [, len] of crack.rays) assert.ok(len > 0 && len <= 26, 'each inside the shockwave');
   assert.ok(G.fx.parts.some((q) => q.ring && q.rad === 26), 'a ring out to the shockwave');
 });
+
+test('the staff sweeps along the ground twice, the second right round, raising a whirl', () => {
+  const [a, b] = COMBO.staff;
+  assert.ok(a.sweep && b.sweep && b.spin && b.whirl);
+  assert.deepEqual(COMBO.staff.map((s) => s.mult), [1, 1.3], 'damage per combo unchanged');
+});
+
+test('a whirl spreads out to exactly the reach it strikes', async () => {
+  const { G } = await import('../src/core/game.js');
+  const { whirl } = await import('../src/systems/animation.js');
+  const { freshFarm } = await import('./setup.mjs');
+  G.S = freshFarm(); G.fx.parts.length = 0;
+  whirl(100, 100, 30);
+  assert.ok(G.fx.parts.some((q) => q.ring && q.rad === 30 && q.y === 100), 'a ring at the feet out to the reach');
+});
