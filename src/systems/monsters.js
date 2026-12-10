@@ -28,6 +28,7 @@ import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { HAND_ANCHORS } from '../data/holding.js';
+import { asFarmer } from './partner.js';
 import { COMBO, CHOP, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst, slash } from './animation.js';
@@ -380,16 +381,27 @@ addWorldUpdater((dt) => {
 // ladders, so holding it never blocks talking or opening things. Daggers swing fast, clubs slowly and hit hard.
 // v74: combos (data/animation.js COMBO). Pressing again within the window chains the next step; a press late in a
 // swing is buffered. The last step is the finisher: a spin (sword), a lunging stab (dagger) or a slam (club).
-let cooldown = 0, since = 99, combo = 0, buffered = false;
-let landing = null;   // v414: a chop on its way down, struck when the blade arrives ({ t, fn })
+// v417 (roadmap 152 review): each farmer has their own swing state (fighters.you, fighters.p2): cooldown, the combo
+// step and the time since the last swing, presses kept from during a swing (queued: any time in it, so a fast press
+// is never dropped, up to COMBO.queue so three quick taps play the whole combo; each still waits out the cooldown), and a stab on its way (landing). Farmer two's swings run through strike() with G.S
+// swapped to them (systems/partner.js), so what happens later, a kept press or a stab landing, runs as the farmer
+// it belongs to (asFarmer), with their place, facing, weapon and stats. Before, one shared state let farmer two's
+// kept press swing your sword and their stab land where you stood.
+const freshFighter = () => ({ cooldown: 0, since: 99, combo: 0, queued: 0, landing: null });
+const fighters = { you: freshFighter(), p2: freshFighter() };
+const fighter = () => fighters[mover()];
 addUpdater((dt) => {
-  if (landing && (landing.t -= dt) <= 0) { const f = landing.fn; landing = null; f(); }
-  if (cooldown > 0) {
-    cooldown -= dt;
-    if (cooldown <= 0 && buffered) { buffered = false; if (!G.paused && slotKind(G.S) === 'sword') strike(); }
-  } else since += dt;
+  for (const who of ['you', 'p2']) {
+    const f = fighters[who];
+    if (who === 'p2' && !G.P2) { Object.assign(f, freshFighter()); continue; }
+    if (f.landing && (f.landing.t -= dt) <= 0) { const land = f.landing.fn; f.landing = null; asFarmer(who, land); }
+    if (f.cooldown > 0) {
+      f.cooldown -= dt;
+      if (f.cooldown <= 0 && f.queued) { f.queued--; asFarmer(who, () => { if (!G.paused && slotKind(G.S) === 'sword') strike(); else f.queued = 0; }); }
+    } else f.since += dt;
+  }
 });
-on('map:changed', () => { if (mover() === 'you') { cooldown = 0; buffered = false; combo = 0; since = 99; landing = null; } });
+on('map:changed', () => { Object.assign(fighter(), freshFighter()); });   // whoever went through the door
 export function damageOf() {
   return weapon().damage * attackMult() * (has('fighter') ? 1.1 : 1) * (has('brute') ? 1.15 : 1) * (wearing('emberring') ? 1.1 : 1) * forgeBonus().damage * (G.S.mastery.claimed.includes('combat') ? 1.15 : 1) * tierMult();   // v39: heartstones; v40: combat mastery; v282: its tier
 }
@@ -449,11 +461,12 @@ function wake(m) {
 
 function strike() {
   const wk = weaponKind(), kind = weapon().kind, steps = COMBO[kind] || COMBO.sword, fb = forgeBonus();
-  if (since > COMBO.window || combo >= steps.length) combo = 0;
-  const st = steps[combo], last = combo === steps.length - 1;
-  combo = last ? 0 : combo + 1; since = 0;
+  const f = fighter();
+  if (f.since > COMBO.window || f.combo >= steps.length) f.combo = 0;
+  const st = steps[f.combo], last = f.combo === steps.length - 1;
+  f.combo = last ? 0 : f.combo + 1; f.since = 0;
   const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed / Math.max(0.25, statusValue('attackSpeed'));   // v39: ember quartz; v397: off balance, mossbound
-  cooldown = base + (st.recover || 0);
+  f.cooldown = base + (st.recover || 0);
   const [dx, dy] = DIRS[G.S.dir];
   moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
   const chop = !!st.chop, arc = chop ? CHOP.arc : st.arc;   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side)
@@ -466,19 +479,16 @@ function strike() {
   if (st.slam) { ring(px, py + 4, 'rgba(255,241,184,.9)', SLAM_RADIUS, 0.35); burst(px, py + 4, IMPACT.stone, 10, { speed: 60, up: 40, size: 2, life: 0.45, shrink: true }); }
   if (st.chop) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit)
     // v414: it lands when the blade comes forward (CHOP.land of the swing), not on the press; the farmer is rooted
-    // until then, so where they stand is where it lands.
+    // until then, so where they stand is where it lands. v417: run as the farmer who swung (the updater's asFarmer).
     const map = G.S.map, dir = G.S.dir;
-    landing = { t: base * CHOP.land, fn: () => {
+    f.landing = { t: base * CHOP.land, fn: () => {
       if (G.S.map !== map) return;
-      const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
-      // v415: the streak runs along the blade, from a little past the hand (data/holding.js HAND_ANCHORS) out to the
-      // chop's reach, at the sword's height rather than the feet's; no ground dust, as a stab does not hit the floor.
-      const [hx, hy] = HAND_ANCHORS[dir], sx = G.S.x + hx + dx * 6, sy = G.S.y + hy + dy * 6;
-      const ex = G.S.x + hx + dx * len, ey = G.S.y + hy + dy * len, sl = Math.hypot(ex - sx, ey - sy);
-      slash((sx + ex) / 2, (sy + ey) / 2, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', sl);
-      emit('swing', { map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
+      const seg = chopSegment(G.S.x, G.S.y, dir, wk.reach), [sx, sy, ex, ey] = seg, lift = chopLift(dir);
+      // v415: the streak runs along the blade, at the sword's height (v417: the ground line it strikes, lifted).
+      slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
+      emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
       if (map !== slimeMap) return;
-      if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
+      if (strikeArea(G.S.x, G.S.y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
     } };
     return;
   }
@@ -516,25 +526,34 @@ export function inSight(m, from = G.S) {
 // v280: what the last strikeArea did, for its hit-stop: any critical hit, how many it defeated.
 export let lastStrike = { crit: false, defeats: 0 };
 let blading = false;   // v280: a weapon's blow is landing (monster:hit's blade)
-// v412 (roadmap 152): how far the chop's line reaches for a weapon of reach r.
-export const chopLength = (r) => (12 + r) * CHOP.hit.reach;
-// v412: whether a creature at offset (ox, oy) from the strike's centre is inside it: within reach of the centre, or,
-// with half set, inside the line from the centre along dir, reach long and half px to either side (4 px of slack
-// behind, for a creature pressed against the farmer).
-export function inStrike(ox, oy, reach, dir = null, half = 0) {
-  if (!half || !dir) return Math.hypot(ox, oy) <= reach;
-  const along = ox * dir[0] + oy * dir[1], across = Math.abs(ox * dir[1] - oy * dir[0]);
-  return along >= -4 && along <= reach && across <= half;
+// v417 (roadmap 152 review): the chop's line on the ground, [x0, y0, x1, y1], for a farmer standing at (x, y) facing
+// dir with a weapon of reach r (data/animation.js CHOP.hit). Hits are judged on the ground, feet to feet, as every
+// other swing's are; the streak is this line drawn lifted to the sword's height (chopLift), so a creature a little
+// further back or nearer than the farmer is judged by where it stands, not by where its sprite is drawn. It runs
+// from `from` to reach + `tip` px out from the feet, the same on every side; facing up or down it lies under the
+// hand (HAND_ANCHORS' sideways offset), facing left or right through the feet (the hand's offset there is height).
+export function chopSegment(x, y, dir, r) {
+  const [dx, dy] = DIRS[dir], h = CHOP.hit, ax = x + (dy ? HAND_ANCHORS[dir][0] : 0), tip = r + h.tip;
+  return [ax + dx * h.from, y + dy * h.from, ax + dx * tip, y + dy * tip];
 }
-// half (v412): strike a line of that half-width instead of a circle (the chop).
-export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, half = 0) {
+// How far above the ground line the streak is drawn: the hand's height, lowered by CHOP.hit.drop.
+export const chopLift = (dir) => HAND_ANCHORS[dir][1] + CHOP.hit.drop;
+// Whether a creature standing at (mx, my) is struck by ground line seg: its footprint, a circle of CHOP.hit.foot
+// px, comes within CHOP.hit.half px of the line. The same margin either side, ahead and behind.
+export function onSegment(seg, mx, my) {
+  const [x0, y0, x1, y1] = seg, vx = x1 - x0, vy = y1 - y0, L2 = vx * vx + vy * vy;
+  const k = L2 ? Math.max(0, Math.min(1, ((mx - x0) * vx + (my - y0) * vy) / L2)) : 0;
+  return Math.hypot(mx - (x0 + vx * k), my - (y0 + vy * k)) <= CHOP.hit.foot + CHOP.hit.half;
+}
+// seg (v416): strike the creatures a line touches instead of a circle (the chop, chopSegment).
+export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (G.S.map !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
-    if (!inStrike(ox, oy, reach, dir, half) || !inSight(m)) continue;   // v263: not through a rock; v412: or a line
+    if (!(seg ? onSegment(seg, m.x, m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or the chop's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
@@ -566,7 +585,8 @@ function blocked(m, f) {
 }
 addInteraction(58, ({ item }) => {
   if (item !== 'sword') return false;
-  if (cooldown > 0) { if (cooldown <= COMBO.buffer) buffered = true; return true; }
+  const f = fighter();
+  if (f.cooldown > 0) { f.queued = Math.min(COMBO.queue, f.queued + 1); return true; }   // v417: kept from any point of the swing
   strike();
   return true;
 });

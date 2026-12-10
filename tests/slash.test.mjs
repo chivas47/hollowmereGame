@@ -24,15 +24,20 @@ test('a chop facing down starts behind the head and ends full length', () => {
   assert.ok(Math.abs(bladePose(swing, 1).len - 1) < 1e-9, 'down in front');
 });
 
-test('the chop hits a long narrow line where the sweep hits a circle', async () => {
-  const { inStrike, chopLength } = await import('../src/systems/monsters.js');
-  const reach = 16, len = chopLength(reach), half = CHOP.hit.half, right = [1, 0];
-  assert.ok(Math.abs(len - 28 * 1.1) < 1e-9, 'reaches 1.1 times as far as a plain swing (12 px ahead + 16): a sword, not a spear');
-  assert.ok(inStrike(len - 1, 0, len, right, half), 'a creature 30 px ahead is hit');
-  assert.ok(!inStrike(len - 1 - 12, 0, reach, right), 'the circle does not reach that far');
-  assert.ok(!inStrike(10, half + 2, len, right, half), 'a creature beside the line is missed');
-  assert.ok(inStrike(0, half + 2, reach, right), 'the circle catches it');
-  assert.ok(!inStrike(-10, 0, len, right, half), 'nothing behind the farmer');
+test('the chop is judged on the ground, the same margin either side, a sword not a spear', async () => {
+  const { chopSegment, chopLift, onSegment } = await import('../src/systems/monsters.js');
+  const x = 100, y = 100, seg = chopSegment(x, y, 'right', 16);
+  assert.equal(seg[1], y, 'the line lies on the ground at the farmer\'s feet');
+  assert.equal(chopLift('right'), -6 + CHOP.hit.drop, 'drawn at the hand\'s height, lowered by drop');
+  assert.ok(onSegment(seg, x + 31, y), '31 px ahead is hit');
+  assert.ok(!onSegment(seg, x + 34, y), '34 px ahead is out of reach');
+  for (const off of [-8, -5, 0, 5, 8]) assert.ok(onSegment(seg, x + 20, y + off), `${off} px off the line is hit`);
+  assert.ok(!onSegment(seg, x + 20, y - 10) && !onSegment(seg, x + 20, y + 10), 'the same margin above and below');
+  assert.ok(!onSegment(seg, x - 6, y), 'nothing behind the farmer');
+  const down = chopSegment(x, y, 'down', 16);
+  assert.ok(onSegment(down, x + 4, y + 30), 'facing down, 30 px below (under the hand) is hit, as far as facing right');
+  assert.ok(!onSegment(down, x + 4, y + 34), 'and no further');
+  assert.ok(!onSegment(down, x + 16, y + 20), 'one off to the side is missed');
 });
 
 test('the chop strikes once the blade has come forward, not during its wind-up', () => {

@@ -1022,7 +1022,7 @@ Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew
 | Burrow shank | dagger | 8 | drop, floor 50+ | Burglar's shank |
 
 - Swords swing every 0.3 s, daggers every 0.16 s with shorter reach, clubs every 0.6 s with longer reach and three times the knockback of a dagger.
-- v74 combos (data/animation.js COMBO): press again within 0.45 s of the last swing ending; a press in the last 0.25 s of a swing is buffered.
+- v74 combos (data/animation.js COMBO): press again within 0.45 s of the last swing ending. v417: any press during a swing is kept, up to two (COMBO.queue), so three quick taps play a three-step combo; each farmer has their own combo state in two-player.
 
 | Kind | Steps | Finisher | Recovery after it |
 |---|---|---|---|
@@ -1031,7 +1031,7 @@ Slot 5 (no hotbar change) swings the weapon chosen in the bag. Damage is Stardew
 | Club | swing, slam | x1.5 damage, a 26 px shockwave around the impact, x1.6 knockback outward | 0.3 s |
 
   Stardew has no combo chain. The finisher's multiplier and recovery are set so a full combo deals the same damage per second as plain swings did (sword 3.33, dagger 6.25, club 1.67 times weapon damage a second), keeping Stardew's weapon scale; the gain is reach and crowd control.
-  v412: the sword's first two steps became a horizontal sweep (drawn as a ground-plane ellipse) and a vertical overhead chop (v413: a foreshortened blade driven out along the facing on every side; it was a full arc facing sideways, a foreshortened blade facing up or down). Trails for sword, club and staff are filled crescent smears, and a blade's hit flashes a four-pointed star. Damage and timing are unchanged. The chop is the one step that hits a different area: a narrow line from the farmer along the facing, 1.1 times as far as a plain swing (31 px with the sword's 16 px reach; v414, was 1.3), striking halfway through the swing when the blade comes forward (CHOP.land), 8 px to either side, instead of a 16 px circle 12 px ahead (data/animation.js CHOP.hit). It reaches further but catches fewer creatures in a crowd. Stardew has no counterpart, as with the combo itself.
+  v412: the sword's first two steps became a horizontal sweep (drawn as a ground-plane ellipse) and a vertical overhead chop (v413: a foreshortened blade driven out along the facing on every side; it was a full arc facing sideways, a foreshortened blade facing up or down). Trails for sword, club and staff are filled crescent smears, and a blade's hit flashes a four-pointed star. Damage and timing are unchanged. The chop is the one step that hits a different area: a narrow line along the facing, striking halfway through the swing when the blade comes forward (CHOP.land), instead of a 16 px circle 12 px ahead (data/animation.js CHOP.hit). v417: the line is judged on the ground, feet to feet, as the circles are: a creature is hit when its 6 px footprint comes within 2 px of a line from 10 px out to the weapon's reach + 7 px, the same on every side, so up to 8 px either side and, with a sword, about 31 px ahead (v414 cut 1.3x reach to 1.1x). The streak is that line drawn at hand height, 3 px lower. It reaches further but catches fewer creatures in a crowd. Stardew has no counterpart, as with the combo itself.
 - v227 weapon specials (data/weapons.js SPECIALS, systems/specials.js), Stardew's three, on X (rebindable), right click, the pad's B or the Special button (touch, shown with the weapon in hand). The weapon slot's bar shows the cooldown.
 
   | Kind | Special | What it does | Cooldown |
