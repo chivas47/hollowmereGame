@@ -176,6 +176,46 @@ ART = {
     '................',
     '................',
   ],
+  # v426: the pick and the axe seen end on, for a swing facing up or down (render/animation.js, data/animation.js
+  # SWINGS endOn). Their heads lie in the plane of the swing, so from in front they run in line with the handle: the
+  # pick's crossbar a pointed bar round the handle's end, the axe's blade a wedge thinning to its edge at the tip.
+  # The hoe has none: its blade lies across the swing and is wide from in front as from the side.
+  'pickEnd': [
+    '................',
+    '................',
+    '.............S..',
+    '...........SM...',
+    '..........SMm...',
+    '.........SMmn...',
+    '........SMm.....',
+    '........Mm......',
+    '.......m........',
+    '.....HWw........',
+    '....HWw.........',
+    '...HWw..........',
+    '...VWw..........',
+    '...VV...........',
+    '................',
+    '................',
+  ],
+  'axeEnd': [
+    '................',
+    '.............S..',
+    '............SM..',
+    '...........SMn..',
+    '..........nMMn..',
+    '.........nmmn...',
+    '........HWw.....',
+    '.......HWw......',
+    '......HWw.......',
+    '.....HWw........',
+    '....HWw.........',
+    '...HWw..........',
+    '...VWw..........',
+    '...VV...........',
+    '................',
+    '................',
+  ],
 }
 # Each tier's metal, laid over the steel letters S M m n (lit to dark).
 COPPER  = {'S': '#f8d2ae', 'M': '#e08c4c', 'm': '#b0602c', 'n': '#743a1a'}
@@ -192,6 +232,8 @@ TIERS = {
   'hoe':  [{}, COPPER],
   'axe':  [{}, COPPER],
   'pick': [{}, COPPER, STEEL, GOLD, UMBRITE],
+  'pickEnd': [{}, COPPER, STEEL, GOLD, UMBRITE],
+  'axeEnd':  [{}, COPPER],
   'can':  [{}] + [onto(m, CAN) for m in (COPPER, STEEL, GOLD, UMBRITE)],
   'pan':  [onto(m, RIM) for m in (COPPER, STEEL, GOLD, UMBRITE)],
   'rod':  [{},                                                                   # bamboo
@@ -200,7 +242,7 @@ TIERS = {
 }
 ROWS = max(len(t) for t in TIERS.values())
 
-ORDER = ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club']
+ORDER = ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club', 'pickEnd', 'axeEnd']
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def darker(c): return tuple(int(v * 0.42 + w * 0.12) for v, w in zip(c, (60, 36, 24)))

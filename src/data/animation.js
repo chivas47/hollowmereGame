@@ -8,11 +8,12 @@
 // on its arc is drawn as it is; facing up or down, seen end on, the tool is drawn foreshortened (raised behind the
 // head, then out in front, CHOP's pose, as the club's slam), not swept sideways across the screen. trail: a faint
 // smear behind the head (TRAILS.tool). The impact lands at contact (TOOL_CONTACT), not partway down.
+// v426: endOn, the tool sheet's picture of it seen end on, drawn while it comes down facing up or down (render/animation.js artOf).
 export const TOOL_BUFFER = 0.2;
 export const SWINGS = {
   hoe:   { gate: true, dur: 0.32, from: -125, to: 25,  strike: 0.4, root: 0.22, impact: 'dirt', overhead: true, trail: true },
-  pick:  { gate: true, dur: 0.34, from: -140, to: 30,  strike: 0.45, root: 0.24, impact: 'stone', overhead: true, trail: true },
-  axe:   { gate: true, dur: 0.34, from: -135, to: 35,  strike: 0.45, root: 0.24, impact: 'wood', overhead: true, trail: true },
+  pick:  { gate: true, dur: 0.34, from: -140, to: 30,  strike: 0.45, root: 0.24, impact: 'stone', overhead: true, trail: true, endOn: 'pickEnd' },
+  axe:   { gate: true, dur: 0.34, from: -135, to: 35,  strike: 0.45, root: 0.24, impact: 'wood', overhead: true, trail: true, endOn: 'axeEnd' },
   can:   { gate: true, dur: 0.42, from: -20,  to: 40,  strike: 0.25, root: 0.3,  impact: 'water' },   // tilt and pour
   seed:  { gate: true, dur: 0.26, from: -60,  to: 20,  strike: 0.2,  root: 0.12, impact: 'seed' },    // a sowing toss
   rod:   { dur: 0.4,  from: -150, to: 10,  strike: 0.5,  root: 0 },                       // the cast

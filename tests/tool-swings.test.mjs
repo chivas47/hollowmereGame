@@ -35,3 +35,27 @@ test('tools leave a faint trail of their own; the sword used as a sickle sweeps 
   assert.ok(TRAILS.tool.faint > 0 && TRAILS.tool.faint < 1 && TRAILS.tool.width < TRAILS.sword.width);
   assert.ok(SWINGS.sword.sweep);
 });
+
+// v426: the pick's crossbar and the axe's blade lie in the plane of the swing, so coming down facing up or down they are
+// seen end on, in line with the handle, not as the side view squashed (which read as a sideways swing).
+test('the pick and axe come down end on facing up or down; the hoe keeps its blade across', async () => {
+  const { artOf } = await import('../src/render/animation.js');
+  const { sheet } = await import('../src/render/sheets.js');
+  const { TOOLS_SHEET } = await import('../src/data/sprites.js');
+  const { readFileSync } = await import('node:fs');
+  const png = readFileSync(new URL('../assets/sprites/tools.png', import.meta.url));
+  const chop = (kind) => ({ kind, ...SWINGS[kind], chop: true });
+  assert.equal(artOf(chop('pick')), 'pick', 'until the tool sheet has loaded, the plain picture (never a blank)');
+  const s = sheet(TOOLS_SHEET.sheet), was = s.ok;
+  s.ok = true;
+  try {
+    for (const kind of ['pick', 'axe']) {
+      const end = SWINGS[kind].endOn;
+      assert.ok(TOOLS_SHEET.order.includes(end), `${kind}: its end-on picture is on the tool sheet`);
+      assert.equal(artOf(chop(kind)), end, `${kind} facing up or down: end on`);
+      assert.equal(artOf({ kind, ...SWINGS[kind] }), kind, `${kind} side on: as it is`);
+    }
+    assert.equal(artOf(chop('hoe')), 'hoe', 'the hoe\'s blade is wide from in front too');
+  } finally { s.ok = was; }
+  assert.equal(png.readUInt32BE(16), TOOLS_SHEET.size * TOOLS_SHEET.order.length, 'a column for each');
+});

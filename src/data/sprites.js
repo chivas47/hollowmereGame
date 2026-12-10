@@ -132,7 +132,7 @@ export const GREENHOUSE_SHEET = { sheet: 'greenhouse', size: 16 };
 // v90 tools.png: hotbar tools and the extra weapons held in hand, 16x16, one row in this order, colours drawn in.
 // packet.png: the seed packet in bands like the furniture: main (tinted to the crop's colour), second (its top colour,
 // or its colour), ink.
-export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club'] };
+export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club', 'pickEnd', 'axeEnd'] };   // v426: pickEnd, axeEnd: seen end on (SWINGS endOn)
 // weapons.png (tools/sprites/weapons.py): 16 px pictures, a column per weapon in the order of data/weapons.js WEAPONS and
 // a row per temper tier (as forged, then data/guild.js WEAPON_TIERS); the hotbar's weapon slot and the weapon in your
 // hand show the one you use at its tier (tools.png's sword, dagger and club until it loads). weaponArt names one.

@@ -98,10 +98,14 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
   }   // held level and tilted
   if (pose.len !== 1) { c.rotate(ang * RAD); c.scale(pose.len, 1); c.rotate(45 * RAD); }   // v412: foreshortened
   else c.rotate((ang + 45) * RAD);
-  if (drawItem) c.drawImage(sprite(a.weapon || a.kind, a.key), -4, -12);
+  if (drawItem) c.drawImage(sprite(artOf(a), a.key), -4, -12);
   drawGrip?.();
   c.restore();
 }
+// v426: what a held tool is drawn as: coming down facing up or down (a chop), a tool whose head lies in the swing's
+// plane (the pick's crossbar, the axe's blade) is seen end on, its head in line with the handle (data/animation.js
+// SWINGS endOn); the hoe's blade lies across the swing and keeps its picture. The tool sheet holds the end-on art.
+export const artOf = (a) => (a.chop && a.endOn && ready(TOOLS_SHEET.sheet) ? a.endOn : a.weapon || a.kind);
 const UPRIGHT = new Set(['can', 'pan']);
 export function heldAngle(a, p) {
   return bladePose(a, p).ang;
