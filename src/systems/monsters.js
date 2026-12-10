@@ -478,7 +478,11 @@ function strike() {
   // v422: a spin with a dash slides the farmer forward over DASH.share of it first and strikes where the slide ends.
   const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : st.dash ? DASH.share : 0;
   const dur = base * (st.spin ? 1.3 : 1);
-  if (st.dash) f.dash = { dx, dy, left: st.dash, speed: st.dash / (dur * landAt) };
+  if (st.dash) {   // v423: only as far as it takes, so the slide never carries the farmer into what it can already reach
+    const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)) : [];
+    const go = dashFor(G.S.x, G.S.y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
+    f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
+  }
   playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : fore ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
     weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
     sweep: st.sweep, chop: fore });
@@ -489,6 +493,21 @@ function strike() {
   };
   // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
   if (landAt) f.landing = { t: dur * landAt, fn: blow }; else blow();
+}
+// v423 (Nuno: the spin dash moved into the creature, a crab): how far a spin should slide, for a farmer at (x, y)
+// facing dir among creatures [{x, y}], striking r px round where it ends, at most cap px. None if any creature is
+// already within r (the spin strikes it where the farmer stands); else the least slide that brings the nearest one
+// ahead within r, or none if no creature ahead can be brought within r by cap px. Judged feet to feet, as hits are.
+export function dashFor(x, y, dir, creatures, r, cap) {
+  const [dx, dy] = DIRS[dir];
+  let best = Infinity;
+  for (const m of creatures) {
+    const ox = m.x - x, oy = m.y - y;
+    if (Math.hypot(ox, oy) <= r) return 0;
+    const t = ox * dx + oy * dy, lat = Math.abs(ox * dy - oy * dx);
+    if (t > 0 && lat <= r) best = Math.min(best, t - Math.sqrt(r * r - lat * lat));
+  }
+  return best <= cap ? best : 0;
 }
 // Where a combo step's blow lands, for the farmer in G.S facing dir: reach is the weapon's reach times the step's.
 function land(st, dir, reach, last) {
