@@ -71,9 +71,15 @@ export function hitQuarryRock(x, y) {
   const S = G.S, k = `${x},${y}`, r = S.quarryRocks[k];
   if (!r) return false;
   if (!useEnergy(QUARRY.energy)) return true;
-  swingAt(x, y, 'pick');
+  swingAt(x, y, 'pick', () => breakQuarryRock(x, y, r));   // v425: as the pick lands
+  return true;
+}
+// One pickaxe blow landing on quarry rock r at (x, y), if it still stands there.
+function breakQuarryRock(x, y, r) {
+  const S = G.S, k = `${x},${y}`;
+  if (S.quarryRocks[k] !== r) return;
   r.hp -= tier(S, 'pick').power + (S.toolEnch.pick === 'powerful' ? 1 : 0);
-  if (r.hp > 0) { changed(); return true; }
+  if (r.hp > 0) { changed(); return; }
   const rock = ROCKS[r.t];
   const n = rock.amount[0] + Math.floor(Math.random() * (rock.amount[1] - rock.amount[0] + 1)) + (rock.item !== 'stone' && has('miner') ? 1 : 0) + (rock.item !== 'stone' && S.mastery.claimed.includes('mining') ? 1 : 0);
   S.bag[rock.item] = (S.bag[rock.item] || 0) + n;
@@ -87,7 +93,6 @@ export function hitQuarryRock(x, y) {
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, a ${ITEMS[geode].name.toLowerCase()}` : ''}`);
   changed();
-  return true;
 }
 
 addInteraction(66, ({ tx, ty, mapId, item }) => {

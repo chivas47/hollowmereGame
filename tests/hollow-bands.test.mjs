@@ -12,7 +12,7 @@ import { MINE, enterMine } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
 import { runInteractions } from '../src/core/registry.js';
 import { HOTBAR } from '../src/data/hotbar.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, landed } from './setup.mjs';
 
 const grid = () => MAPS.mine.grid;
 // v367: floors 10 and 20 are the camp and the guardian's lair (tests/hollow-landmarks.test.mjs)
@@ -77,7 +77,7 @@ test('the pickaxe breaks a cracked wall in a few hits, for energy', () => {
   for (let day = 1; day <= 20 && !found; day++) { G.S.day = day; enterMine(3); found = Object.keys(MINE.cracks)[0]; }
   assert.ok(found);
   const [x, y] = found.split(',').map(Number);
-  const e = G.S.energy, hit = () => runInteractions({ tx: x, ty: y, tile: grid()[y][x], mapId: 'mine', item: 'pick' });
+  const e = G.S.energy, hit = () => landed(runInteractions({ tx: x, ty: y, tile: grid()[y][x], mapId: 'mine', item: 'pick' }));
   hit();
   assert.equal(grid()[y][x], CRACK, 'one hit with the basic pickaxe is not enough');
   hit(); hit();

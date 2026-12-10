@@ -14,18 +14,20 @@ import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 
 export const canQuench = () => G.S?.map === 'mine' && !!zoneOf(MINE.zone).bands?.list.find((b) => b.id === (MINE.borrowed || MINE.band))?.quench;
-// Cools the lava at (x, y); returns whether it did.
+// Pours the can on the lava at (x, y), which cools as the water reaches it (v425); returns whether it poured.
 export function quench(x, y) {
   const S = G.S, g = MAPS.mine.grid;
   if (!canQuench() || g[y]?.[x] !== LAVA.tile) return false;
   if (S.water < QUENCH.water) { notify('The can is empty. There is nothing to cool the lava with.'); return false; }
   if (!useEnergy(QUENCH.energy)) return false;
-  if (S.toolEnch?.can !== 'bottomless') S.water -= QUENCH.water;
-  g[y][x] = COOLED;
-  retile('mine', [[x, y]]);
-  swingAt(x, y, 'can');
-  emit('sfx', 'shellCrack');
-  changed();
+  swingAt(x, y, 'can', () => {   // v425: it hisses and sets as the water reaches it, on the floor it was poured on
+    if (MAPS.mine.grid !== g || g[y]?.[x] !== LAVA.tile || S.water < QUENCH.water) return;
+    if (S.toolEnch?.can !== 'bottomless') S.water -= QUENCH.water;
+    g[y][x] = COOLED;
+    retile('mine', [[x, y]]);
+    emit('sfx', 'shellCrack');
+    changed();
+  });
   return true;
 }
 addPrompt(51, ({ tx, ty, tile, mapId, item }) => (mapId === 'mine' && item === 'can' && tile === LAVA.tile && canQuench() ? 'Cool the lava' : null));

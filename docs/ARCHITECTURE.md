@@ -27,6 +27,7 @@ src/
     registry.js       addInteraction, addLayer, addEntities, addUpdater, addWorldUpdater, addHold, worldHeld (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
+    landing.js        v425: a tool swing's outcome waits for contact: defer(who, fn) (settles who's last first), land(ticket), settle(who), waitingFor(who), dropLandings() (on game:loaded and game:reset). Settled by systems/world.js placePlayer, mine.js genFloor and days.js sleep for the farmer acting
   data/               content only, no logic
     crops.js forage.js fish.js minerals.js products.js artisan.js items.js
     npcs.js maps.js seasons.js hotbar.js upgrades.js (incl. COOP, BARN)
@@ -149,7 +150,7 @@ src/
     sanity.js         roadmap 138a: G.S.sanity, drainRate(), mind(n, why) (every change; sanity:changed), drainTick() (138e: farmer two's too, either at zero collapses the night), wake(s, report) (both farmers' morning), collapse(), stageOf(), lit(); docs/sketches/138-sanity.md
     days.js           sleep(passedOut, { awake }): day:end -> date++ -> season:changed -> day:start -> day:report (report.awake: up all night, you stay put, no energy back; report.late: in bed after 2 am)
     interact.js       act(): builds {tx, ty, tile, mapId, item} and runs interactions; v75: waits out a tool swing (animation.js busy())
-    effects.js        tool swing feedback (swingAt: the water and seed overlay, starts the player's swing)
+    effects.js        tool swing feedback (swingAt(tx, ty, kind, then): the water and seed overlay, starts the player's swing; v425: then, the outcome, runs at contact through core/landing.js, as farmer two through asFarmer)
     animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring; v420 quake, a blow into the ground; v421 whirl, a spin's reach), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn
     farming.js        till (wide hoe), water, plant, harvest, growth, withering
     forage.js         daily forage spawns in the Wilds; its weeds write a solid 'Y' into the Wilds grid while they stand (weedMayGrow: the spawn guard)

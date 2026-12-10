@@ -44,14 +44,16 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   if (item !== 'axe') { notify(s.hint[mapId]); return true; }
   if ((G.S.upgrades.axe || 0) < s.axe) { notify('This fallen trunk is too thick for a basic axe. The smithy in town can upgrade it.'); return true; }
   if (!useEnergy(SWING)) return true;
-  swingAt(tx, ty, 'axe');
-  wear[id] = (wear[id] || 0) + tier(G.S, 'axe').power + (G.S.toolEnch.axe === 'powerful' ? 1 : 0);
-  if (wear[id] < s.hp) { changed(); return true; }
-  G.S.shortcuts[id] = true;
-  for (const [k, n] of Object.entries(s.drops)) addItem(k, n);
-  emit('gather', { skill: s.xp[0], xp: s.xp[1] });
-  notify(`${s.done} Hardwood x${s.drops.hardwood}.`);
-  apply(); changed();
+  swingAt(tx, ty, 'axe', () => {   // v425: the blow counts as the axe lands
+    if (cut(id)) return;
+    wear[id] = (wear[id] || 0) + tier(G.S, 'axe').power + (G.S.toolEnch.axe === 'powerful' ? 1 : 0);
+    if (wear[id] < s.hp) { changed(); return; }
+    G.S.shortcuts[id] = true;
+    for (const [k, n] of Object.entries(s.drops)) addItem(k, n);
+    emit('gather', { skill: s.xp[0], xp: s.xp[1] });
+    notify(`${s.done} Hardwood x${s.drops.hardwood}.`);
+    apply(); changed();
+  });
   return true;
 });
 

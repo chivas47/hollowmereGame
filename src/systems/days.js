@@ -8,12 +8,14 @@ import { emit, changed } from '../core/events.js';
 import { dateParts } from '../core/time.js';
 import { save } from '../core/state.js';
 import { MAPS } from '../data/maps.js';
-import { placePlayer } from './world.js';
+import { placePlayer, mover } from './world.js';
+import { settle } from '../core/landing.js';
 
 // Roadmap 138a: awake: still up at 6 am, the day turns over around you: no energy back (only sleep restores it),
 // and you stay where you are, unless you are somewhere a new day resets (then you are home, as before).
 // late: in bed after 2 am (systems/sanity.js gives back less).
 export function sleep(passedOut, { awake = false } = {}) {
+  settle(mover());   // v425: a swing under way lands in the day it was swung (core/landing.js)
   const S = G.S, before = dateParts(S.day).season;
   const report = { passedOut, awake, late: S.time >= END, grown: 0, payout: 0, withered: 0, newSeason: null };
   const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';

@@ -57,9 +57,11 @@ addUpdater(() => { if (G.cheat && G.S) topUp(G.S); });
 const wayOpen = () => MAPS.mine.grid.some((row) => row.includes('L') || row.includes('!'));
 addInteraction(67, ({ tx, ty, tile, item, mapId }) => {
   if (!G.cheat || mapId !== 'mine' || item !== 'pick' || !ROCKS[tile] || !MINE.rocks[`${tx},${ty}`]) return false;
-  swingAt(tx, ty, 'pick');
-  breakRock(tx, ty, true);
-  if (!wayOpen() && MAPS.mine.grid[ty][tx] === 'f') { openWay(tx, ty); notify('Cheat: the way down opens here.'); }
-  changed();
+  const rocks = MINE.rocks;
+  swingAt(tx, ty, 'pick', () => {   // v425: as the pick lands, on the floor it was swung on
+    if (MINE.rocks !== rocks || !breakRock(tx, ty, true)) return;
+    if (!wayOpen() && MAPS.mine.grid[ty][tx] === 'f') { openWay(tx, ty); notify('Cheat: the way down opens here.'); }
+    changed();
+  });
   return true;
 });

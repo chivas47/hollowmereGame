@@ -27,13 +27,19 @@ const potAt = (mapId, x, y) => { const p = G.S.placed[placeKey(mapId, x, y)]; re
 const fertOf = (p) => (p?.fert ? PLACEABLES[p.fert] : null);
 
 // Plants seed (a crop key) in the pot if it can grow there now; returns a message on failure, '' on success.
-export function plantPot(mapId, p, seed) {
-  const S = G.S, c = CROPS[seed];
+// Why seed cannot go in pot p on mapId, or '' when it can.
+export function cannotPlant(mapId, p, seed) {
+  const c = CROPS[seed];
   if (!c) return 'Pick a seed first.';
   if (p.crop) return 'Something is already growing in this pot.';
   if (c.packet === 'wild' || c.packet === 'fiber') return 'That packet needs open ground.';
   if (!POT_INDOORS.has(mapId) && !c.seasons.includes(today().season)) return `${c.name} won't grow outdoors in ${today().season}. Bring the pot inside to grow it now.`;
-  if (S.seeds[seed] <= 0) return `No ${c.name} seeds left.`;
+  if (!(G.S.seeds[seed] > 0)) return `No ${c.name} seeds left.`;
+  return '';
+}
+export function plantPot(mapId, p, seed) {
+  const S = G.S, c = CROPS[seed], why = cannotPlant(mapId, p, seed);
+  if (why) return why;
   const pool = c.packet === 'mixed' ? Object.keys(CROPS).filter((k) => !CROPS[k].packet && (POT_INDOORS.has(mapId) || CROPS[k].seasons.includes(today().season))) : null;
   const type = pool ? pool[Math.floor(Math.random() * pool.length)] : seed, grow = CROPS[type].days;
   const speed = (fertOf(p)?.speed || 0) + (has('grower') ? 0.1 : 0) + (has('quickgrow') ? 0.1 : 0);
@@ -60,16 +66,18 @@ addInteraction(74, ({ tx, ty, mapId, item }) => {
     return true;
   }
   if (item === 'seeds' && !p.crop) {
-    const why = plantPot(mapId, p, S.seedSel);
-    if (why) notify(why); else swingAt(tx, ty, 'seed');
-    changed();
+    const seed = S.seedSel, why = cannotPlant(mapId, p, seed);
+    if (why) notify(why); else swingAt(tx, ty, 'seed', () => { if (!cannotPlant(mapId, p, seed)) { plantPot(mapId, p, seed); changed(); } });   // v425: sown as the seed lands
     return true;
   }
   if (item === 'can' && p.crop) {
     if (S.water <= 0) { notify('The can is empty. Refill it at the well.'); return true; }
     if (!useEnergy(2)) return true;
-    if (S.toolEnch.can !== 'bottomless') S.water--;
-    p.w = true; swingAt(tx, ty, 'can'); changed();
+    swingAt(tx, ty, 'can', () => {   // v425: wet as the water reaches it
+      if (!p.crop || S.water <= 0) return;
+      if (S.toolEnch.can !== 'bottomless') S.water--;
+      p.w = true; changed();
+    });
     return true;
   }
   if (item === 'kit' && PLACEABLES[S.kitSel]?.kind === 'fertilizer' && (S.kit[S.kitSel] || 0) > 0) {

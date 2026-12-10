@@ -19,6 +19,7 @@ for (const s of ['journal', 'buildings', 'layouts', 'player', 'clock', 'farming'
 const { G } = await load('core/game.js');
 const { emit, on } = await load('core/events.js');
 const { runUpdaters } = await load('core/registry.js');
+const { settle } = await load('core/landing.js');
 const { finish: endCutscene } = await load('systems/cutscene.js');
 const { newState } = await load('core/state.js');
 const { T, TICK, DIRS } = await load('core/constants.js');
@@ -108,6 +109,7 @@ function use(item, tx, ty) {
   S().slot = HOTBAR.indexOf(item);
   G.anim = null;
   act({ tx, ty });
+  settle('you');   // v425: the swing lands (core/landing.js)
   G.talking = null;
   spend(realToGame((SWING[item] || 0.3) + PAUSE));
   return true;

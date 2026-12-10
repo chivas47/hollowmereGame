@@ -17,12 +17,14 @@ import { PLACEABLES } from '../data/crafting.js';
 import { drawFx, contactAt } from '../render/animation.js';
 import { rng } from '../render/pixel.js';
 import { facing, mover } from './world.js';
+import { land } from '../core/landing.js';
 
 // Cosmetic randomness has its own generator, so effects never shift the game's rolls (tools/balance.mjs seeds Math.random).
 const rand = rng(0x5eed);
 
 // Starts a player action. kind: a SWINGS key, 'sword', 'place' or 'crafted'; opts override the timings.
 export function playAnim(kind, opts = {}) {
+  land(G.anim?.land);   // v425: a swing cut short still lands what it was carrying first (core/landing.js)
   const base = SWINGS[kind] || {};
   G.anim = { kind, t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, root: 0, ...base, ...opts, dir: G.S.dir, hold: 0, hit: false };
   // v424: an overhead swing (a tool's, the club's slam) seen end on, facing up or down, is drawn foreshortened.
@@ -207,7 +209,11 @@ const AT = (a, who = G.S) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x +
 export function stepAnim(a, dt, who = G.S) {
   if (a.hold > 0) a.hold -= dt;
   else a.t += dt;
-  if (!a.hit && a.impact && a.t >= a.dur * contactAt(a)) { a.hit = true; const p = a.at || AT(a, who); impact(a.impact, p.x, p.y); }   // v424: when the head lands
+  if (!a.hit && a.t >= a.dur * contactAt(a)) {   // v424: when the head lands
+    a.hit = true;
+    if (a.impact) { const p = a.at || AT(a, who); impact(a.impact, p.x, p.y); }
+    land(a.land);   // v425: and what it does to the world with it (core/landing.js)
+  }
   return a.t >= a.dur ? null : a;
 }
 

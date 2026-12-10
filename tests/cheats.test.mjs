@@ -10,7 +10,7 @@ import { MAPS } from '../src/data/maps.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import '../src/systems/clock.js';
 import { CHEAT_CODE, PLENTY, typeCode, topUp, setCheat } from '../src/systems/cheats.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, landed } from './setup.mjs';
 
 const tileAt = (x, y) => MAPS.mine.grid[y][x];
 const typeAll = (text) => { let b = '', done = false; for (const ch of text) { const t = typeCode(b, ch); b = t.buffer; done = done || t.done; } return done; };
@@ -59,7 +59,7 @@ test('in cheat mode one hit breaks any rock, and the first on a floor opens the 
   for (let d = 4; MINE.busy; d++) { G.S.day = d; enterMine(12); }
   const ladders = () => MAPS.mine.grid.flat().filter((t) => t === 'L').length;
   const rocks = Object.keys(MINE.rocks).filter((k) => k !== MINE.ladder).map((k) => k.split(',').map(Number));
-  const hit = ([x, y]) => runInteractions({ tx: x, ty: y, tile: tileAt(x, y), mapId: 'mine', item: 'pick' });
+  const hit = ([x, y]) => landed(runInteractions({ tx: x, ty: y, tile: tileAt(x, y), mapId: 'mine', item: 'pick' }));
   assert.equal(ladders(), 0);
   assert.equal(hit(rocks[0]), true);
   assert.equal(MINE.floor, 12, 'still on this floor');

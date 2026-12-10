@@ -61,14 +61,19 @@ addInteraction(55, ({ tx, ty, mapId, item }) => {
   const note = noteDigs(mapId).find((n) => n.dig.x === tx && n.dig.y === ty);
   if (!note && M().spots[mapId] !== k) return false;
   if (!useEnergy(SPOT_ENERGY)) return true;
-  swingAt(tx, ty, 'hoe');
+  swingAt(tx, ty, 'hoe', () => dig(mapId, k, note));   // v425: turned up as the hoe lands
+  return true;
+});
+// What the hoe turns up at k on mapId: what note points to there, or the day's dig spot's find; nothing once dug.
+function dig(mapId, k, note) {
+  if (note ? M().dug.includes(note.id) : M().spots[mapId] !== k) return;
   if (note) {
     M().dug.push(note.id);
     for (const [it, n] of Object.entries(note.loot)) give(it, n);
     notify(`Just where the note said: ${Object.keys(note.loot).map((it) => ITEMS[it].name.toLowerCase()).join(', ')}!`);
     emit('sfx', 'pickup');
     changed();
-    return true;
+    return;
   }
   delete M().spots[mapId];
   const pick = Math.random() < ELDER_EGG ? 'elderegg' : pickWeighted(SPOTS[mapId]);
@@ -77,8 +82,7 @@ addInteraction(55, ({ tx, ty, mapId, item }) => {
   if (Math.random() < NOTE_CHANCE.dig) findNote();
   emit('sfx', 'pickup');
   changed();
-  return true;
-});
+}
 // A spot's wriggling marks, and a faint X where a read note's treasure waits.
 addLayer(12, (c) => {
   const k = M().spots[G.S.map];

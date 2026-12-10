@@ -164,14 +164,16 @@ addInteraction(56, ({ tx, ty, tile, mapId, item }) => {   // the dry basins, fil
   if (solved('stones')) { notify('The basins are full.'); return true; }
   if (G.S.water <= 0) { notify('The can is empty.'); return true; }
   if (!useEnergy(2)) return true;
-  if (G.S.toolEnch.can !== 'bottomless') G.S.water--;
-  swingAt(tx, ty, 'can');
-  if (N().stonesDay !== G.S.day) { N().stones = []; N().stonesDay = G.S.day; }
-  const k = `${tx},${ty}`;
-  if (!N().stones.includes(k)) N().stones.push(k);
-  if (N().stones.length >= STONES.length) solve('stones', 'The last basin fills and the water drains away with a gurgle, leaving something behind.');
-  else notify('The basin fills. The sun is already drinking it.');
-  changed();
+  swingAt(tx, ty, 'can', () => {   // v425: full as the water reaches it
+    if (solved('stones') || G.S.water <= 0) return;
+    if (G.S.toolEnch.can !== 'bottomless') G.S.water--;
+    if (N().stonesDay !== G.S.day) { N().stones = []; N().stonesDay = G.S.day; }
+    const k = `${tx},${ty}`;
+    if (!N().stones.includes(k)) N().stones.push(k);
+    if (N().stones.length >= STONES.length) solve('stones', 'The last basin fills and the water drains away with a gurgle, leaving something behind.');
+    else notify('The basin fills. The sun is already drinking it.');
+    changed();
+  });
   return true;
 });
 // Water in today's basins, and the lit lantern.

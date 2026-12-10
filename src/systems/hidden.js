@@ -40,8 +40,11 @@ addInteraction(72, ({ tile, mapId, item }) => {
     if (item !== 'axe') { notify('A fallen log blocks a way west. An axe could clear it.'); return true; }
     if (S.upgrades.axe < GATES.logAxe) { notify('The log is too thick for this axe. The copper axe would cut through.'); return true; }
     if (!useEnergy(4)) return true;
-    swingAt(1, 12, 'axe'); g.log = true; addItem('hardwood', 2); writeGates();
-    notify('You cut through the log: +2 hardwood. A hidden grove lies beyond.'); changed();
+    swingAt(1, 12, 'axe', () => {   // v425: through as the axe lands
+      if (gates().log) return;
+      gates().log = true; addItem('hardwood', 2); writeGates();
+      notify('You cut through the log: +2 hardwood. A hidden grove lies beyond.'); changed();
+    });
     return true;
   }
   if (tile === '}' && mapId === 'wilds') { notify('Fallen rocks block the way east. Folk say it will be cleared by early summer.'); return true; }
@@ -76,16 +79,18 @@ export function chopStump(x, y) {
   if (!S.groveStumps?.[k]) return false;
   if (S.upgrades.axe < GATES.logAxe) { notify('Too big for this axe. The copper axe splits it.'); return true; }
   if (!useEnergy(2)) return true;
-  swingAt(x, y, 'axe');
-  S.groveStumps[k] -= tier(S, 'axe').power + (S.toolEnch.axe === 'powerful' ? 1 : 0);
-  if (S.groveStumps[k] > 0) { changed(); return true; }
-  delete S.groveStumps[k];
-  MAPS.grove.grid[y][x] = 'g';
-  addItem('hardwood', GROVE.hardwood);
-  emit('gather', { skill: 'foraging', xp: 25 });
-  emit('world:changed', 'grove');
-  notify(`+${GROVE.hardwood} hardwood. It will grow back by morning.`);
-  changed();
+  swingAt(x, y, 'axe', () => {   // v425: the blow counts as the axe lands
+    if (!S.groveStumps?.[k]) return;
+    S.groveStumps[k] -= tier(S, 'axe').power + (S.toolEnch.axe === 'powerful' ? 1 : 0);
+    if (S.groveStumps[k] > 0) { changed(); return; }
+    delete S.groveStumps[k];
+    MAPS.grove.grid[y][x] = 'g';
+    addItem('hardwood', GROVE.hardwood);
+    emit('gather', { skill: 'foraging', xp: 25 });
+    emit('world:changed', 'grove');
+    notify(`+${GROVE.hardwood} hardwood. It will grow back by morning.`);
+    changed();
+  });
   return true;
 }
 addInteraction(63, ({ tx, ty, mapId, item }) => mapId === 'grove' && item === 'axe' && chopStump(tx, ty));

@@ -11,9 +11,10 @@ import { DEBRIS } from '../src/data/clearing.js';
 import { runInteractions } from '../src/core/registry.js';
 import '../src/systems/layouts.js';
 import '../src/systems/clearing.js';
+import { landed } from './setup.mjs';
 
 const farm = () => MAPS.farm.grid;
-const swing = (x, y, item = 'pick') => runInteractions({ tx: x, ty: y, tile: farm()[y][x], mapId: 'farm', item });
+const swing = (x, y, item = 'pick') => landed(runInteractions({ tx: x, ty: y, tile: farm()[y][x], mapId: 'farm', item }));
 function load(fields = {}) {
   G.S = Object.assign(newState(), { layout: 'wide', map: 'farm', debris: undefined }, fields);
   emit('game:loaded');

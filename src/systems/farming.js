@@ -47,7 +47,7 @@ addInteraction(50, ({ tx, ty, tile, mapId, item }) => {
 
   if (s?.crop?.dead) {
     if (!useEnergy(ENERGY.clear)) return true;
-    s.crop = null; swingAt(tx, ty, 'hoe'); notify('Cleared the withered crop.'); changed();
+    swingAt(tx, ty, 'hoe', () => { if (soil[key] === s && s.crop?.dead) { s.crop = null; notify('Cleared the withered crop.'); changed(); } });
     return true;
   }
   if (s?.crop && isRipe(s.crop)) {
@@ -70,28 +70,36 @@ addInteraction(50, ({ tx, ty, tile, mapId, item }) => {
     }
     if (!targets.length) { notify(reach > 1 ? 'Nothing left to till there.' : 'That soil is already tilled.'); return true; }
     if (!useEnergy(reach > 1 ? ENERGY.wideHoe : ENERGY.hoe)) return true;
-    targets.forEach((k) => { soil[k] = { w: rainWaters(mapId), crop: null }; });   // rain soaks fresh soil too
-    swingAt(tx, ty, 'hoe');
+    swingAt(tx, ty, 'hoe', () => {   // v425: the soil turns as the blade bites (core/landing.js)
+      targets.forEach((k) => { if (!soil[k]) soil[k] = { w: rainWaters(mapId), crop: null }; });   // rain soaks fresh soil too
+      changed();
+    });
   } else if (item === 'can') {
     if (!s) { notify('Till the ground first.'); return true; }
     if (S.water <= 0) { notify('The can is empty. Refill it at the well.'); return true; }
     if (!useEnergy(ENERGY.water)) return true;
-    if (S.toolEnch.can !== 'bottomless') S.water--;   // v39
-    s.w = true;
-    swingAt(tx, ty, 'can');
-    if (s.crop) emit('watered', { map: mapId, x: tx, y: ty });   // v123: the crop perks up and drips (systems/animation.js)
+    swingAt(tx, ty, 'can', () => {   // v425: wet as the water reaches it
+      if (soil[key] !== s || S.water <= 0) return;
+      if (S.toolEnch.can !== 'bottomless') S.water--;   // v39
+      s.w = true;
+      if (s.crop) emit('watered', { map: mapId, x: tx, y: ty });   // v123: the crop perks up and drips (systems/animation.js)
+      changed();
+    });
   } else if (CROPS[seed]) {
     const c = CROPS[seed], season = today().season;
     if (!s) { notify('Till the ground first.'); return true; }
     if (s.crop) { notify('Something is already growing here.'); return true; }
     if (!indoors && !c.seasons.includes(season)) { notify(`${c.name} won't grow in ${season}. Plant it in ${c.seasons.join(' or ')}. Press ${keyName('seeds')} to switch seeds.`); return true; }
     if (S.seeds[seed] <= 0) { notify(`No ${c.name} seeds left. The general store in town sells them, or press ${keyName('seeds')} to switch.`); return true; }
-    // Mixed seeds become a random crop that grows here and now.
-    const pool = c.packet === 'mixed' ? Object.keys(CROPS).filter((k) => !CROPS[k].packet && (indoors || CROPS[k].seasons.includes(season))) : null;
-    const type = pool ? pool[Math.floor(Math.random() * pool.length)] : seed, grow = CROPS[type].days;
-    const speed = (fertOf(s)?.speed || 0) + (has('grower') ? 0.1 : 0) + (has('quickgrow') ? 0.1 : 0);   // v34: grower, quickgrow
-    S.seeds[seed]--; s.crop = { type, age: 0, ...(speed ? { need: Math.max(1, Math.round(grow * (1 - speed))) } : {}) };
-    swingAt(tx, ty, 'seed');
+    swingAt(tx, ty, 'seed', () => {   // v425: sown as the seed lands
+      if (soil[key] !== s || s.crop || !(S.seeds[seed] > 0)) return;
+      // Mixed seeds become a random crop that grows here and now.
+      const pool = c.packet === 'mixed' ? Object.keys(CROPS).filter((k) => !CROPS[k].packet && (indoors || CROPS[k].seasons.includes(season))) : null;
+      const type = pool ? pool[Math.floor(Math.random() * pool.length)] : seed, grow = CROPS[type].days;
+      const speed = (fertOf(s)?.speed || 0) + (has('grower') ? 0.1 : 0) + (has('quickgrow') ? 0.1 : 0);   // v34: grower, quickgrow
+      S.seeds[seed]--; s.crop = { type, age: 0, ...(speed ? { need: Math.max(1, Math.round(grow * (1 - speed))) } : {}) };
+      changed();
+    });
   }
   changed();
   return true;
