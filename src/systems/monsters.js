@@ -470,15 +470,13 @@ function strike() {
     const map = G.S.map, dir = G.S.dir;
     landing = { t: base * CHOP.land, fn: () => {
       if (G.S.map !== map) return;
-      const len = chopLength(wk.reach), ox = G.S.x, oy = G.S.y - 4;
-      // v415: the streak runs along the blade, from a little past the hand (data/holding.js HAND_ANCHORS) out to the
-      // chop's reach, at the sword's height rather than the feet's; no ground dust, as a stab does not hit the floor.
-      const [hx, hy] = HAND_ANCHORS[dir], sx = G.S.x + hx + dx * 6, sy = G.S.y + hy + dy * 6;
-      const ex = G.S.x + hx + dx * len, ey = G.S.y + hy + dy * len, sl = Math.hypot(ex - sx, ey - sy);
-      slash((sx + ex) / 2, (sy + ey) / 2, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', sl);
-      emit('swing', { map, x: ox + dx * len / 2, y: oy + dy * len / 2, reach: len / 2 });
+      const seg = chopSegment(G.S.x, G.S.y, dir, wk.reach), [sx, sy, ex, ey] = seg;
+      // v415: the streak runs along the blade, at the sword's height; v416: and it is exactly what the chop hits.
+      slash((sx + ex) / 2, (sy + ey) / 2, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
+      const len = Math.hypot(ex - sx, ey - sy);
+      emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: len / 2 });
       if (map !== slimeMap) return;
-      if (strikeArea(ox, oy, len, st.mult, st.knock || 1, [dx, dy], 0, CHOP.hit.half)) holdSwing(stopFor(last));
+      if (strikeArea(G.S.x, G.S.y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
     } };
     return;
   }
@@ -516,25 +514,31 @@ export function inSight(m, from = G.S) {
 // v280: what the last strikeArea did, for its hit-stop: any critical hit, how many it defeated.
 export let lastStrike = { crit: false, defeats: 0 };
 let blading = false;   // v280: a weapon's blow is landing (monster:hit's blade)
-// v412 (roadmap 152): how far the chop's line reaches for a weapon of reach r.
-export const chopLength = (r) => (12 + r) * CHOP.hit.reach;
-// v412: whether a creature at offset (ox, oy) from the strike's centre is inside it: within reach of the centre, or,
-// with half set, inside the line from the centre along dir, reach long and half px to either side (4 px of slack
-// behind, for a creature pressed against the farmer).
-export function inStrike(ox, oy, reach, dir = null, half = 0) {
-  if (!half || !dir) return Math.hypot(ox, oy) <= reach;
-  const along = ox * dir[0] + oy * dir[1], across = Math.abs(ox * dir[1] - oy * dir[0]);
-  return along >= -4 && along <= reach && across <= half;
+// v416 (roadmap 152): the chop's line, [x0, y0, x1, y1]: the streak drawn along the blade, for a farmer at (x, y)
+// facing dir with a weapon of reach r (data/animation.js CHOP.hit).
+export function chopSegment(x, y, dir, r) {
+  const [hx, hy] = HAND_ANCHORS[dir], [dx, dy] = DIRS[dir], h = CHOP.hit, ax = x + hx, ay = y + hy + h.drop, tip = r + h.tip;
+  return [ax + dx * h.from, ay + dy * h.from, ax + dx * tip, ay + dy * tip];
 }
-// half (v412): strike a line of that half-width instead of a circle (the chop).
-export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, half = 0) {
+// v416: whether a creature standing at (mx, my) is touched by line seg: its body (CHOP.hit.body, a box above its
+// feet) comes within CHOP.hit.half px of the line, checked a pixel at a time along it.
+export function onSegment(seg, mx, my) {
+  const [x0, y0, x1, y1] = seg, [bw, bh] = CHOP.hit.body, p = CHOP.hit.half, n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+    if (x >= mx - bw - p && x <= mx + bw + p && y >= my - bh - p && y <= my + p) return true;
+  }
+  return false;
+}
+// seg (v416): strike the creatures a line touches instead of a circle (the chop, chopSegment).
+export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (G.S.map !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
-    if (!inStrike(ox, oy, reach, dir, half) || !inSight(m)) continue;   // v263: not through a rock; v412: or a line
+    if (!(seg ? onSegment(seg, m.x, m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or the chop's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward

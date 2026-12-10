@@ -80,12 +80,12 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // v412: the vertical chop (COMBO step with chop; v413: on every side, not only up or down; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
 // overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.
 // The finish leaves a short crossed mark and a puff of dust where it lands.
-// hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use: from the farmer
-// along the facing, `reach` times as far as a plain swing reaches (12 px ahead plus the weapon's reach), `half` px to
-// either side. The trade: further, but fewer creatures in a crowd.
-// v414: reach 1.3 -> 1.1 (Nuno: a sword is not a spear); land: the share of the swing at which the chop strikes,
-// when the blade has come forward (render/animation.js bladePose: past its wind-up and most of the way out).
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { reach: 1.1, half: 8 }, land: 0.5 };
+// hit (v412, roadmap 152): the chop strikes a narrow line instead of the circle the other steps use.
+// v416: the line is the streak that is drawn: from `from` px past the hand (data/holding.js HAND_ANCHORS, lowered
+// `drop` px) out to the weapon's reach plus `tip` px, and a creature is hit when its body (`body`: half its width,
+// its height above its feet) comes within `half` px of it. With a sword the streak ends 25 px ahead of the
+// farmer's middle, so a creature up to about 31 px ahead is hit, as the 1.1x reach of v414 allowed.
+export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 6, tip: 5, drop: 3, half: 2, body: [6, 10] }, land: 0.5 };
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };
