@@ -279,6 +279,131 @@ def wall_top(cols, seed):
         t[(cy - 1) % S][cx % S] = mix(rim, 1.15)
     return t
 
+# Roadmap 162: each band's walls are built their own way, not one lumpy rock recoloured. A style for the wall's top
+# (what you see of the rock mass) and one for its face (the 4px band over the floor), with the band's accent colour
+# (its THEME extra, or its own). Every pattern repeats every 8px across and 4px down, so pieces join at the half-tile
+# offset the corner tiles sit at. 'rock' (the plain Hollow, the farm cave) keeps the old walls.
+WALL = {   # theme: (top, face, accent)
+    'root': ('roots', 'roots', '#6a4e2c'),
+    'flooded': ('lumps', 'wet', '#3f6a4c'),
+    'frost': ('snow', 'ice', '#d8e8f4'),
+    'crypt': ('bricks', 'bricks', None),
+    'magma': ('basalt', 'glow', '#e05a18'),
+    'crystal': ('crystals', 'facets', '#b89aff'),
+    'sand': ('strata', 'strata', '#b8925a'),
+    'tomb': ('bricks', 'frieze', '#a89070'),
+    'veins': ('veins', 'glow', '#a070f0'),
+    'necropolis': ('mossbricks', 'wet', '#3f6a4c'),
+    'slag': ('slag', 'glow', '#d8601e'),
+    'bellows': ('banded', 'bricks', '#8a7a70'),
+    'ash': ('ash', 'strata', '#9a968e'),
+    'crown': ('sulphur', 'columns', '#d0b838'),
+    'ember': ('basalt', 'glow', '#c8501e'),
+    'peak': ('ash', 'columns', '#8a7a70'),
+    'sewer': ('mossbricks', 'bricks', '#4f6a3a'),
+}
+def lerp(a, b, k): return tuple(round(a[i] + (b[i] - a[i]) * k) for i in range(3)) + (255,)
+def wall_tex(theme, cols, seed):
+    """The wall top's texture for this theme (the old lumps for themes with no style)."""
+    style, _, acc = WALL.get(theme, ('lumps', None, None))
+    t = wall_top(cols, seed)
+    if style == 'lumps': return t
+    R = random.Random(seed * 7 + 1)
+    top, face, rim = (hexc(c) for c in cols)
+    a = hexc(acc) if acc else rim
+    def put(x, y, c): t[y % S][x % S] = c
+    def wander(x, y, n, c, end=None):
+        for _ in range(n):
+            put(x, y, c); x += R.choice((1, 1, 0, -1)); y += R.choice((1, 1, 0))
+        if end: put(x, y, end)
+    if style in ('bricks', 'mossbricks', 'banded'):   # courses of dressed stone: 4px high, 8px long, staggered
+        for y in range(S):
+            for x in range(S):
+                joint = y % 4 == 0 or (x + (y // 4 % 2) * 4) % 8 == 0
+                put(x, y, mix(top, 0.62) if joint else mix(rim, 1.08) if y % 4 == 1 else lerp(top, rim, 0.35) if (x * 3 + y) % 7 else top)
+        if style == 'mossbricks':
+            for _ in range(3):
+                cx, cy = R.randrange(S), R.randrange(S)
+                for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (1, 1), (2, 1)): put(cx + i, cy + j, a if (i + j) % 2 == 0 else mix(a, 0.75))
+        if style == 'banded':   # an iron band riveted across the brick
+            for x in range(S): put(x, 6, hexc('#4a4048')); put(x, 7, hexc('#3a3238'))
+            for x in range(3, S, 8): put(x, 6, hexc('#9a909a'))
+    elif style == 'roots':   # earth bound up in roots
+        for _ in range(3): wander(R.randrange(S), R.randrange(S), R.randrange(6, 11), a, mix(a, 1.4))
+    elif style == 'snow':   # a crust of snow lying on the rock
+        for y in range(S):   # a thin frost over all of it, so the drifts sit on rime, not on black rock
+            for x in range(S): put(x, y, lerp(t[y][x], a, 0.22))
+        for _ in range(2):
+            cx, cy, rad = R.randrange(S), R.randrange(S), R.uniform(2.5, 4)
+            for y in range(S):
+                for x in range(S):
+                    dd = min((x - cx) % S, (cx - x) % S) ** 2 + min((y - cy) % S, (cy - y) % S) ** 2
+                    if dd <= rad * rad: put(x, y, lerp(top, a, 0.45 if dd > (rad - 1.2) ** 2 else 0.62))
+    elif style == 'crystals':   # crystal points breaking out of the rock
+        for _ in range(3):
+            cx, cy, h = R.randrange(S), R.randrange(S), R.randrange(2, 5)
+            for i in range(h): put(cx, cy - i, a); put(cx + 1, cy - i, mix(a, 0.6))
+            put(cx, cy - h, mix(a, 1.5))
+    elif style in ('basalt', 'sulphur'):   # columns of basalt: joints every 8px, staggered rows, lit crowns
+        for y in range(S):
+            for x in range(S):
+                if (x + (y // 8 % 2) * 4) % 8 == 0 or y % 8 == 0: put(x, y, mix(top, 0.55))
+                elif y % 8 == 1: put(x, y, mix(rim, 1.1))
+        if style == 'sulphur':
+            for _ in range(5): cx, cy = R.randrange(S), R.randrange(S); put(cx, cy, a); put(cx + 1, cy, mix(a, 0.8))
+    elif style == 'veins':   # umbrite seams glowing through
+        for _ in range(2): wander(R.randrange(S), R.randrange(S), R.randrange(7, 12), a, mix(a, 1.5))
+    elif style == 'strata':   # wind-cut layers of sandstone or ash
+        for y in range(S):
+            for x in range(S):
+                band = (y + (x // 5) % 2) // 2 % 3
+                put(x, y, (mix(top, 1.12), top, mix(top, 0.85))[band])
+        for _ in range(3): cx, cy = R.randrange(S), R.randrange(S); put(cx, cy, a); put(cx + 1, cy, a)
+    elif style == 'slag':   # black slag in bubbles, a warm seam between them
+        for _ in range(5):
+            cx, cy = R.randrange(S), R.randrange(S)
+            for i, j in ((0, -1), (1, 0), (0, 1), (-1, 0)): put(cx + i, cy + j, mix(top, 0.6))
+            put(cx, cy, mix(rim, 1.2))
+        wander(R.randrange(S), R.randrange(S), 6, a, mix(a, 1.4))
+    elif style == 'ash':   # ash settled in drifts on the rock
+        for _ in range(4):
+            cx, cy = R.randrange(S), R.randrange(S)
+            for i in range(-2, 3): put(cx + i, cy, mix(a, 1.1) if abs(i) < 2 else a)
+            put(cx, cy + 1, mix(a, 0.85))
+    return t
+def face_px(theme, col, x, y, d, index, face, rim):
+    """A rock face pixel (d: how far its foot is, 1 to 4) built in this theme's way."""
+    style, acc = WALL.get(theme, (None, None, None))[1:] if theme in WALL else (None, None)
+    a = hexc(acc) if acc else rim
+    if style == 'bricks':   # coursed stone down the face
+        if (y % 4 == 0 or (x + (y // 4 % 2) * 4) % 8 == 0) and d < 4: return mix(face, 0.6)
+    elif style == 'frieze':   # a carved band along the face of a buried wall
+        if d == 3: return mix(a, 1.1) if x % 4 else mix(a, 0.7)
+        if d == 2 and x % 4 == 2: return mix(face, 0.6)
+    elif style == 'roots':   # roots poking out of the earth face
+        if d <= 3 and (x * 5 + index * 3) % 9 == 0: return a if d > 1 else mix(a, 1.35)
+    elif style == 'ice':   # blue ice over the rock, a white lip, icicle teeth at the foot
+        c = lerp(col, hexc('#a8c8e0'), 0.45)
+        if d == 4: return a
+        if d == 1: return mix(a, 0.95) if x % 3 == 0 else mix(c, 0.8)
+        return c
+    elif style == 'glow':   # heat or umbrite light in the cracks of the face
+        if d in (2, 3) and (x * 7 + index) % 9 == 0: return a
+        if d == 1 and (x * 7 + index) % 9 in (0, 1): return mix(a, 0.6)
+    elif style == 'wet':   # a wet sheen, moss at the foot
+        if d == 3 and x % 2 == 0: return mix(col, 1.18)
+        if d == 1 and (x + index) % 3 != 2: return a
+    elif style == 'facets':   # crystal-shot rock in angled facets
+        k = (x // 3 + d) % 2
+        if d < 4: col = mix(col, 1.15 if k else 0.82)
+        if d == 3 and (x + index) % 6 == 0: return a
+    elif style == 'strata':   # hard bands of sandstone or ash
+        if d in (2, 4): return mix(a, 1.05 if d == 4 else 0.9)
+    elif style == 'columns':   # basalt columns down the face
+        if x % 4 == 0 and d < 4: return mix(face, 0.55)
+        if x % 4 == 1 and d < 4: return mix(col, 1.12)
+    return col
+
 tiles_src = open('src/render/tiles.js').read()
 for theme, fl, wl in re.findall(r"(\w+): +\{ floor: \[([^\]]*)\], wall: \[([^\]]*)\] \}", tiles_src):
     floor, wall = re.findall(r"#[0-9a-f]{6}", fl), re.findall(r"#[0-9a-f]{6}", wl)
@@ -291,7 +416,7 @@ for theme, fl, wl in re.findall(r"(\w+): +\{ floor: \[([^\]]*)\], wall: \[([^\]]
                 img.putpixel(((v % 4) * S + x if v < 4 else 15 % 4 * S + x, (64 + y) if v < 4 else (15 // 4) * S + y), t[y][x])
     for index in range(16):
         inside = region(index)
-        wtex = wall_top(wall, 3000 + index)
+        wtex = wall_tex(theme, wall, 3000 + index)
         get = lambda x, y: inside.get((x, y), inside[(min(max(x, 0), S - 1), min(max(y, 0), S - 1))] if y < S else (index & 12) != 0 and inside[(min(max(x, 0), S - 1), S - 1)])
         for (x, y), on in inside.items():
             X, Y = 64 + (index % 4) * S + x, (index // 4) * S + y
@@ -304,12 +429,13 @@ for theme, fl, wl in re.findall(r"(\w+): +\{ floor: \[([^\]]*)\], wall: \[([^\]]
                 col = {4: mix(rim, 1.3), 3: mix(face, 1.12), 2: face, 1: mix(face, 0.72)}[d]
                 if d < 4 and (x * 3 + index) % 5 == 0: col = mix(col, 0.78)   # strata
                 if d == 2 and (x + index) % 7 == 3: col = mix(face, 1.2)
+                col = face_px(theme, col, x, y, d, index, face, rim)   # roadmap 162
             elif any(not get(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, -1))): col = mix(rim, 1.2)
             elif any(not get(x + i * 2, y + j * 2) for i, j in ((1, 0), (-1, 0), (0, -1))): col = mix(top, 0.8)
             else: col = wtex[y][x]
             img.putpixel((X, Y), col)
     for v in range(4):
-        t = wall_top(wall, 4000 + v)
+        t = wall_tex(theme, wall, 4000 + v)
         for x in range(S):
             for y in range(S): img.putpixel((64 + v * S + x, 64 + y), t[y][x])
     img.save(f'{OUT}/cave-{theme}.png', optimize=True)
