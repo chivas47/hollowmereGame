@@ -24,13 +24,13 @@ export const CAVE_MOOD = {
   root: {   // the Rootways: roots through everything, soft soil, pale spores
     rock: { base: '#7e6a52', shapes: ['boulder', 'twin'], dress: 'moss' },
     decor: { rate: 0.16, kinds: ['rootlet', 'rootlet', 'mushroom', 'leaves', 'pebbles'] },
-    hang: { rate: 0.55, kinds: ['roots', 'roots', 'vine'] },
+    hang: { rate: 0.55, kinds: ['roots', 'roots', 'vine', 'glowroot'] },   // roadmap 168: glowroot, its light
     motes: { kind: 'drift', n: 26, colors: ['#d8e8a0', '#b8d878', '#f0f0c8'], speed: [3, -2], life: [5, 9], glow: true },
     dark: '10,7,2', wash: { rgb: '150,170,80', a: 0.035, pulse: 0 }, steps: 'path',
   },
   flooded: {   // the Flooded Galleries: wet stone, drips, green slime
     rock: { base: '#557a74', shapes: ['wide', 'boulder'], dress: 'wetline' },
-    decor: { rate: 0.15, kinds: ['puddle', 'puddle', 'algae', 'shells', 'pebbles'] },
+    decor: { rate: 0.15, kinds: ['puddle', 'puddle', 'algae', 'glowalgae', 'shells', 'pebbles'] },   // roadmap 168: glowalgae
     hang: { rate: 0.5, kinds: ['stalactite', 'stalactite', 'drip'] },
     motes: { kind: 'fall', n: 10, colors: ['#9fd0d8', '#c8eef2'], speed: [0, 150], life: [0.6, 1.2], glow: false },
     dark: '2,8,10', wash: { rgb: '40,130,140', a: 0.05, pulse: 7 }, steps: 'wet', ring: { inner: 48, outer: 200, alpha: 0.8 },
@@ -66,7 +66,7 @@ export const CAVE_MOOD = {
   // The Sunken Cavern
   sand: {   // the Drifts: sand blown into ripples, bleached bones
     rock: { base: '#c49a62', shapes: ['wide', 'boulder'], dress: 'sandcap' },
-    decor: { rate: 0.1, kinds: ['sandripple', 'sandripple', 'bleached', 'pebbles'] },
+    decor: { rate: 0.1, kinds: ['sandripple', 'sandripple', 'bleached', 'pebbles', 'sunshaft'] },   // roadmap 168: sunshaft
     hang: { rate: 0.4, kinds: ['sandfall', 'stalactite'] },
     motes: { kind: 'gust', n: 30, colors: ['#e8c890', '#d0a868', '#f4dcb0'], speed: [38, 4], life: [1.5, 3], glow: false },
     dark: '14,9,3', wash: { rgb: '240,180,90', a: 0.04, pulse: 0 }, steps: 'sand', ring: { inner: 64, outer: 240, alpha: 0.66 },
@@ -87,7 +87,7 @@ export const CAVE_MOOD = {
   },
   necropolis: {   // the Drowned Necropolis: toppled masonry, moss, cold mist
     rock: { base: '#6a7e72', shapes: ['slab', 'wide'], dress: 'moss' },
-    decor: { rate: 0.14, kinds: ['puddle', 'masonry', 'masonry', 'algae', 'skull'] },
+    decor: { rate: 0.14, kinds: ['puddle', 'masonry', 'masonry', 'algae', 'glowalgae', 'skull'] },   // roadmap 168: glowalgae
     hang: { rate: 0.5, kinds: ['mosscurtain', 'mosscurtain', 'drip'] },
     motes: { kind: 'drift', n: 16, colors: ['#a8c8c0', '#88a8a0'], speed: [5, 0], life: [6, 10], glow: false, size: 3 },
     dark: '3,8,8', wash: { rgb: '90,150,140', a: 0.045, pulse: 8 }, steps: 'wet', ring: { inner: 44, outer: 190, alpha: 0.84 },
@@ -171,7 +171,8 @@ export function decorAt(look, x, y, list = 'decor') {
 // crystals and candles were drawn but lit nothing. By tile character (any cave map) or by the floor's litter and
 // hangings (decorAt, so a light sits where its piece is drawn). Each: rgb, r (px the glow reaches), a (the glow's
 // strength), cut (how much of the dark it lifts at its heart, 0 to 1), flick (how deep it flickers, 0 to 1), rate (how
-// fast, radians a second), every (lava: one light every other tile, as a field of them would blur into one).
+// fast, radians a second), every (lava: one light every other tile, as a field of them would blur into one), share
+// (168: the part of these tiles that carry one, picked by the tile), beam (168: drawn standing up, a shaft from above).
 // Drawn only, never saved. The Bone Crypts' dark (and a dark floor's) keeps its own rules: there a light glows but
 // lifts nothing, so a brazier is still the only way to see a chamber.
 const LAVA_LIGHT = { rgb: '255,110,30', r: 46, a: 0.2, cut: 0.85, flick: 0.16, rate: 0.9, every: 2 };
@@ -187,6 +188,11 @@ export const LIGHTS = {
     'ʒ': { rgb: '140,220,255', r: 34, a: 0.22, cut: 0.6, flick: 0.15, rate: 0.7 },
     'ʑ': { rgb: '190,150,255', r: 30, a: 0.2, cut: 0.5, flick: 0.12, rate: 0.5 },   // the vault's crystal seal
     'ʴ': { rgb: '255,170,70', r: 40, a: 0.3, cut: 0, flick: 0.3, rate: 8 },   // a lit brazier (the Crypts' dark lights it)
+    // Roadmap 168: the four bands with almost nothing that glowed get a faint light of their own, sparse (share: the part
+    // of these tiles that carry one) and short, so they stay cold, damp and dim: still water glowing in the flooded caves,
+    // the Frost Halls' ice holding a pale light.
+    'ȶ': { rgb: '90,220,210', r: 26, a: 0.12, cut: 0.22, flick: 0.25, rate: 0.7, share: 0.14 },   // still cave water
+    'ɠ': { rgb: '170,215,255', r: 30, a: 0.12, cut: 0.25, flick: 0.08, rate: 0.4, share: 0.12 },   // ice
   },
   decor: {
     candle: { rgb: '255,190,110', r: 22, a: 0.3, cut: 0.55, flick: 0.4, rate: 9 },
@@ -200,11 +206,15 @@ export const LIGHTS = {
     glowcap: { rgb: '170,110,255', r: 22, a: 0.24, cut: 0.45, flick: 0.15, rate: 0.9 },
     slaglump: { rgb: '255,120,40', r: 14, a: 0.14, cut: 0.25, flick: 0.2, rate: 1.4 },
     sulphur: { rgb: '230,210,80', r: 12, a: 0.1, cut: 0.15, flick: 0.1, rate: 1 },
+    glowalgae: { rgb: '90,230,210', r: 18, a: 0.18, cut: 0.35, flick: 0.2, rate: 0.8 },   // roadmap 168
+    iceshard: { rgb: '190,225,255', r: 12, a: 0.1, cut: 0.15, flick: 0.1, rate: 0.5 },
+    sunshaft: { rgb: '255,236,190', r: 26, a: 0.16, cut: 0.5, flick: 0.06, rate: 0.3, beam: true },   // a shaft of daylight, standing up
   },
   hang: {
     glowdrip: { rgb: '255,120,40', r: 24, a: 0.26, cut: 0.5, flick: 0.2, rate: 1.3 },
     crystalspike: { rgb: '200,160,255', r: 20, a: 0.2, cut: 0.4, flick: 0.12, rate: 0.7 },
     glowvein: { rgb: '170,110,255', r: 20, a: 0.22, cut: 0.4, flick: 0.3, rate: 1.1 },
+    glowroot: { rgb: '160,240,150', r: 18, a: 0.18, cut: 0.35, flick: 0.18, rate: 0.9 },   // roadmap 168
   },
 };
 // The lights of a cave floor: [{ x, y (world px, the light's heart), ...its LIGHTS entry, ph (a phase, so lights
@@ -215,7 +225,7 @@ export function lightsIn(grid, look, T = 16) {
   const add = (L, x, y, ox, oy) => out.push({ ...L, x: x * T + ox, y: y * T + oy, ph: tileRoll(x, y, 23) * 6.283 });
   grid.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
     const t = row[x], L = LIGHTS.tiles[t];
-    if (L) { if (!L.every || (x + y) % L.every === 0) add(L, x, y, 8, 8); continue; }
+    if (L) { if ((!L.every || (x + y) % L.every === 0) && (!L.share || tileRoll(x, y, 29) < L.share)) add(L, x, y, 8, 8); continue; }
     if (t !== 'f' || !hasMood) continue;
     const hang = grid[y - 1]?.[x] === 'X' ? decorAt(look, x, y, 'hang') : null;
     if (hang) { if (LIGHTS.hang[hang]) add(LIGHTS.hang[hang], x, y, 8, 3); if (y > 0) continue; }

@@ -42,6 +42,15 @@ export const FLOOR = {
     r(g, X + x + 1, Y + y, w - 2, 1, '#1a2c30'); r(g, X + x, Y + y + 1, w, 3, '#1e3438'); r(g, X + x + 1, Y + y + 4, w - 2, 1, '#1a2c30');
     r(g, X + x + 1, Y + y + 1, w - 2, 1, '#2c4c52'); r(g, X + x + 2, Y + y + 2, 2, 1, '#8ab8c0'); r(g, X + x + w - 3, Y + y + 3, 1, 1, '#4a7078');
   },
+  glowalgae(g, X, Y, R) {   // roadmap 168: a slick of algae that glows blue-green in the dark
+    const cx = 4 + (R() * 7 | 0), cy = 4 + (R() * 7 | 0);
+    for (let i = 0; i < 10; i++) r(g, X + cx + (R() * 7 | 0) - 3, Y + cy + (R() * 4 | 0) - 1, 2, 1, i % 3 ? '#1e4a48' : '#2e6a64');
+    for (let i = 0; i < 4; i++) r(g, X + cx + (R() * 6 | 0) - 2, Y + cy + (R() * 3 | 0) - 1, 1, 1, i % 2 ? '#7ae8d8' : '#b8fff0');
+  },
+  sunshaft(g, X, Y, R) {   // roadmap 168: daylight through a crack far above, a pale pool on the sand, dust in it
+    r(g, X + 3, Y + 5, 10, 7, 'rgba(255,236,190,.10)'); r(g, X + 2, Y + 7, 12, 3, 'rgba(255,236,190,.08)'); r(g, X + 5, Y + 6, 6, 5, 'rgba(255,244,214,.14)');
+    for (let i = 0; i < 3; i++) r(g, X + 4 + (R() * 8 | 0), Y + 5 + (R() * 6 | 0), 1, 1, 'rgba(255,250,230,.5)');
+  },
   algae(g, X, Y, R) {   // a slick of green slime
     const cx = 4 + (R() * 7 | 0), cy = 4 + (R() * 7 | 0);
     for (let i = 0; i < 9; i++) r(g, X + cx + (R() * 6 | 0) - 2, Y + cy + (R() * 4 | 0) - 1, 2, 1, i % 3 ? '#3a5a30' : '#5a8040');
@@ -168,6 +177,11 @@ export const FLOOR = {
 export const HANG = {
   roots(g, X, Y, R) {   // roots hanging out of the rock face
     for (let k = 0; k < 3; k++) { const x = 1 + (R() * 14 | 0), n = 3 + (R() * 7 | 0); for (let i = 0; i < n; i++) r(g, X + x + (i > 4 && R() < 0.3 ? 1 : 0), Y + i, 1, 1, i === n - 1 ? '#b08450' : i % 3 ? '#6e4c2a' : '#8a6238'); }
+  },
+  glowroot(g, X, Y, R) {   // roadmap 168: a root out of the face, beaded with glowing pale-green nodes
+    const x = 3 + (R() * 10 | 0), n = 6 + (R() * 5 | 0);
+    for (let i = 0; i < n; i++) r(g, X + x + (i > 3 && i % 3 === 0 ? 1 : 0), Y + i, 1, 1, i % 2 ? '#5a4a2a' : '#6e5a32');
+    for (let i = 2; i < n; i += 3) { r(g, X + x - 1 + (i > 3 && i % 3 === 0 ? 1 : 0), Y + i, 2, 1, '#a8f0a0'); r(g, X + x + (i > 3 && i % 3 === 0 ? 1 : 0), Y + i, 1, 1, '#e8ffd8'); }
   },
   vine(g, X, Y, R) {   // a pale vine with leaves
     const x = 3 + (R() * 10 | 0), n = 6 + (R() * 5 | 0);
