@@ -298,7 +298,7 @@ src/
     shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
-    caveDecor.js      roadmap 161: FLOOR and HANG pieces (each band's litter and what hangs from its rock faces), DRESS and dressRock() (a rock washed and dressed for its band); painted into the cached background by renderer.js
+    caveDecor.js      roadmap 161: FLOOR and HANG pieces (each band's litter and what hangs from its rock faces), DRESS and dressRock() (a rock drawn for its band: 165's ROCK_SHAPES, rockPixels(), rockInks(); dressed); painted into the cached background by renderer.js
     mineArt.js        v380 (roadmap 121d): drawSign() (a marked ladder's board and icon), drawBig(), STAR, drawDarkness() (a dark floor's shade with light holes; v393 any fill: the Smoke Crown's grey veil)
     tiles.js          static art: grass, path, trees, water, rocks, buildings, cave tiles; v297: treeStamp(); v299: drawBed() (the farmhouse bed and every neighbour's), the wall phone; v375: joins(p, x, y, same) (which sides meet the same surface, from p.grid, which renderer.js passes), so a sheet of ice or water draws its edges only round its outside
     sprites.js        per-frame art: soil, crops, forage, people, chickens, slimes, fruit trees, giant crops, effects; v349 CODE_ART, the creatures drawn in code by name (a kind's sheet entry names its own); walkSink(moving, walkT, look), how far a walking body is down this step: a pose shown walking (umbrella, hat held) bobs its top with the legs; drawEmote/drawBubble lift (over an umbrella's canopy)
