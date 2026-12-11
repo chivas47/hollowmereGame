@@ -19,7 +19,19 @@ export function addLayer(z, fn) {
   layers.sort((a, b) => a.z - b.z);
 }
 export function drawLayers(c, minZ, maxZ) {
-  for (const l of layers) if (l.z >= minZ && l.z <= maxZ) l.fn(c);
+  for (const l of layers) if (l.z >= minZ && l.z <= maxZ) guarded(l, c);
+}
+
+// One system that throws must not stop the rest, or the frame loop with them (a touch-only slip in the guide's line
+// froze the game for good). Each failing updater or layer is reported once, with its error, and skipped that frame.
+const failed = new WeakSet();
+export function guarded(u, arg) {
+  try { u.fn(arg); }
+  catch (e) {
+    if (failed.has(u)) return;
+    failed.add(u);
+    console.error('A game system failed and was skipped:', e);
+  }
 }
 
 // Entities: things drawn sorted by their y (player, NPCs, animals later).
@@ -39,7 +51,7 @@ export function addHold(fn) { holds.push(fn); }
 export const worldHeld = () => holds.some((h) => h());
 export function runUpdaters(dt) {
   const held = worldHeld();
-  for (const u of updaters) if (!(u.world && held)) u.fn(dt);
+  for (const u of updaters) if (!(u.world && held)) guarded(u, dt);
 }
 
 // v112: prompts, what Use would do on the faced tile, for the HUD. Mirrors addInteraction's priorities:

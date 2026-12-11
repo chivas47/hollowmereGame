@@ -235,10 +235,10 @@ addEventListener('resize', () => { stale = true; });
 function frame(t) {
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
   last = t;
+  requestAnimationFrame(frame);   // first, so an error below costs one frame, never the game (core/registry.js guarded)
   if (!G.paused) runUpdaters(dt);
   else G.shake = null;   // v296: the shake's timer runs in an updater, so under a dialog it would never end
   if (!G.paused || stale) { stale = false; draw(ctx); }
-  requestAnimationFrame(frame);
 }
 
 function start(data) {

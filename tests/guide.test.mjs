@@ -156,3 +156,26 @@ test('Fenn\'s step: the way to town, the door, the counter; when it opens; passe
   const shut = SHOPS.store.closed; SHOPS.store.closed = ['Mon'];   // a farm whose first day falls on its closing day
   try { advance(wed, true); assert.equal(GUIDE[wed.firstWeek.guide.step].id, 'bed', 'and on a day it is closed'); } finally { SHOPS.store.closed = shut; }
 });
+
+// Polish: on a touch screen the line names the tool to tap. TOOL_NAMES holds [short, full], and lower-casing the
+// pair threw, which stopped the frame loop: the game froze at "Take the watering can".
+test('every tool the guide asks for has a name a touch screen can show', async () => {
+  const { toolWord } = await import('../src/data/hotbar.js');
+  for (const a of Object.values(FARM)) assert.equal(typeof toolWord(a.slot), 'string', a.slot);
+  assert.equal(toolWord('can'), 'watering can');
+  assert.equal(toolWord('hoe'), 'hoe');
+  assert.equal(toolWord('seeds'), 'seeds');
+});
+
+test('one system that throws does not stop the others or the next frame', async () => {
+  const { addUpdater, runUpdaters } = await import('../src/core/registry.js');
+  let after = 0;
+  const err = console.error; console.error = () => {};
+  try {
+    addUpdater(() => { throw new Error('boom'); });
+    addUpdater(() => { after++; });
+    assert.doesNotThrow(() => runUpdaters(0));
+    assert.doesNotThrow(() => runUpdaters(0));
+  } finally { console.error = err; }
+  assert.equal(after, 2);
+});
