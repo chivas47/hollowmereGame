@@ -19,7 +19,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
 | Set-pieces | `src/data/setPieces.js`, `src/systems/setPieces.js`, `src/render/setPieces.js` | Each look's large solid pieces on plain floors (roadmap 167), placed in `genFloor` after the floor's type, map.pieces for the art |
-| Mood | `src/data/caveMood.js`, `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks, floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
+| Mood | `src/data/caveMood.js`, `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks (165: shapes and stone colour), floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 | Lights | `src/data/caveMood.js` LIGHTS, `src/systems/caveLight.js`, `src/render/caveLight.js` | What glows (a tile, or a litter or hanging kind) and how: colour, reach, flicker, how much dark it lifts (roadmap 164). A new glowing tile or piece gets a row there |
 
 ## How a floor is built (`genFloor`, in order)
