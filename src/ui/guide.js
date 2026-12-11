@@ -3,7 +3,7 @@
 import { G } from '../core/game.js';
 import { addUpdater } from '../core/registry.js';
 import { keyName } from '../core/controls.js';
-import { HOTBAR, TOOL_NAMES } from '../data/hotbar.js';
+import { HOTBAR, toolWord } from '../data/hotbar.js';
 import { PAD_LABELS } from '../data/gamepad.js';
 import { skipGuide } from '../systems/guide.js';
 import { usingPad } from './gamepad.js';
@@ -12,14 +12,13 @@ import { $, esc } from './dom.js';
 
 const touch = matchMedia('(pointer:coarse)');
 const kbd = (k) => `<kbd>${esc(k)}</kbd>`;
-const toolName = (kind) => (TOOL_NAMES?.[kind] || kind).toLowerCase();
 
 // How to do it with what this player plays on.
 function how(g) {
   if (g.slot) {
     const i = HOTBAR.indexOf(g.slot);
     if (usingPad()) return `${kbd(PAD_LABELS.prev)} ${kbd(PAD_LABELS.next)}`;
-    if (touch.matches) return `tap the ${esc(toolName(g.slot))} below`;
+    if (touch.matches) return `tap the ${esc(toolWord(g.slot))} below`;
     return `press ${kbd(keyName(`slot${i + 1}`))}`;
   }
   if (g.key) return usingPad() ? kbd(PAD_LABELS[g.key]) : touch.matches ? 'tap the seeds again' : `press ${kbd(keyName(g.key))}`;   // v310: switch seeds

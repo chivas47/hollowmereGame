@@ -25,3 +25,5 @@ export const TOOL_NAMES = {
   hoe: ['Hoe', 'Hoe'], can: ['Can', 'Watering can'], rod: ['Rod', 'Fishing rod'],
   pick: ['Pick', 'Pickaxe'], sword: ['Sword', 'Sword'], axe: ['Axe', 'Axe'], pan: ['Pan', 'Gold pan'],
 };
+// A slot's full name in lower case for a sentence ("tap the watering can below"); kinds with no tool name (seeds) as they are.
+export const toolWord = (kind) => (TOOL_NAMES[kind]?.[1] || kind).toLowerCase();
