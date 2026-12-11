@@ -166,3 +166,63 @@ export function decorAt(look, x, y, list = 'decor') {
   if (!m || tileRoll(x, y, list === 'hang' ? 7 : 3) >= m.rate) return null;
   return m.kinds[Math.floor(tileRoll(x, y, 11) * m.kinds.length)];
 }
+// Roadmap 164 (Nuno, December 2026: "light"): what glows in a cave lights the floor round it and lifts the ring of
+// dark there (systems/caveLight.js). Before, only you (and a lit brazier or camp) gave light: lava, ember cracks,
+// crystals and candles were drawn but lit nothing. By tile character (any cave map) or by the floor's litter and
+// hangings (decorAt, so a light sits where its piece is drawn). Each: rgb, r (px the glow reaches), a (the glow's
+// strength), cut (how much of the dark it lifts at its heart, 0 to 1), flick (how deep it flickers, 0 to 1), rate (how
+// fast, radians a second), every (lava: one light every other tile, as a field of them would blur into one).
+// Drawn only, never saved. The Bone Crypts' dark (and a dark floor's) keeps its own rules: there a light glows but
+// lifts nothing, so a brazier is still the only way to see a chamber.
+const LAVA_LIGHT = { rgb: '255,110,30', r: 46, a: 0.2, cut: 0.85, flick: 0.16, rate: 0.9, every: 2 };
+export const LIGHTS = {
+  tiles: {
+    '~': LAVA_LIGHT,
+    'ȵ': { rgb: '255,160,60', r: 60, a: 0.34, cut: 1, flick: 0.3, rate: 7 },   // a camp's fire
+    'ɧ': { rgb: '255,130,40', r: 36, a: 0.28, cut: 0.7, flick: 0.2, rate: 3 },   // the smelter
+    'ʎ': { rgb: '255,140,60', r: 28, a: 0.22, cut: 0.5, flick: 0.15, rate: 2 },   // the Geode anvil
+    'ʉ': { rgb: '170,130,255', r: 38, a: 0.24, cut: 0.7, flick: 0.12, rate: 0.6 },   // a crystal pillar
+    'ʏ': { rgb: '140,220,255', r: 26, a: 0.22, cut: 0.5, flick: 0.15, rate: 1.1 },   // the singing crystals
+    'ʐ': { rgb: '140,220,255', r: 30, a: 0.22, cut: 0.55, flick: 0.15, rate: 0.9 },
+    'ʒ': { rgb: '140,220,255', r: 34, a: 0.22, cut: 0.6, flick: 0.15, rate: 0.7 },
+    'ʑ': { rgb: '190,150,255', r: 30, a: 0.2, cut: 0.5, flick: 0.12, rate: 0.5 },   // the vault's crystal seal
+    'ʴ': { rgb: '255,170,70', r: 40, a: 0.3, cut: 0, flick: 0.3, rate: 8 },   // a lit brazier (the Crypts' dark lights it)
+  },
+  decor: {
+    candle: { rgb: '255,190,110', r: 22, a: 0.3, cut: 0.55, flick: 0.4, rate: 9 },
+    mushroom: { rgb: '150,230,200', r: 16, a: 0.16, cut: 0.3, flick: 0.1, rate: 0.8 },
+    emberCrack: { rgb: '255,110,30', r: 22, a: 0.22, cut: 0.45, flick: 0.25, rate: 1.6 },
+    cinders: { rgb: '255,100,30', r: 12, a: 0.14, cut: 0.2, flick: 0.35, rate: 2.5 },
+    crystals: { rgb: '200,160,255', r: 22, a: 0.22, cut: 0.45, flick: 0.12, rate: 0.7 },
+    geode: { rgb: '170,200,255', r: 20, a: 0.2, cut: 0.4, flick: 0.12, rate: 0.6 },
+    glitter: { rgb: '220,200,255', r: 12, a: 0.12, cut: 0.2, flick: 0.4, rate: 3 },
+    veinline: { rgb: '160,100,255', r: 18, a: 0.2, cut: 0.35, flick: 0.3, rate: 1.2 },
+    glowcap: { rgb: '170,110,255', r: 22, a: 0.24, cut: 0.45, flick: 0.15, rate: 0.9 },
+    slaglump: { rgb: '255,120,40', r: 14, a: 0.14, cut: 0.25, flick: 0.2, rate: 1.4 },
+    sulphur: { rgb: '230,210,80', r: 12, a: 0.1, cut: 0.15, flick: 0.1, rate: 1 },
+  },
+  hang: {
+    glowdrip: { rgb: '255,120,40', r: 24, a: 0.26, cut: 0.5, flick: 0.2, rate: 1.3 },
+    crystalspike: { rgb: '200,160,255', r: 20, a: 0.2, cut: 0.4, flick: 0.12, rate: 0.7 },
+    glowvein: { rgb: '170,110,255', r: 20, a: 0.22, cut: 0.4, flick: 0.3, rate: 1.1 },
+  },
+};
+// The lights of a cave floor: [{ x, y (world px, the light's heart), ...its LIGHTS entry, ph (a phase, so lights
+// do not flicker together) }]. grid: the map's rows; look: its band's look (a map's theme), for its litter. A floor
+// tile's litter follows render/caveDecor.js drawCaveDecor: a hanging (under a wall, 'X') wins over what lies there.
+export function lightsIn(grid, look, T = 16) {
+  const out = [], hasMood = !!CAVE_MOOD[look];
+  const add = (L, x, y, ox, oy) => out.push({ ...L, x: x * T + ox, y: y * T + oy, ph: tileRoll(x, y, 23) * 6.283 });
+  grid.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+    const t = row[x], L = LIGHTS.tiles[t];
+    if (L) { if (!L.every || (x + y) % L.every === 0) add(L, x, y, 8, 8); continue; }
+    if (t !== 'f' || !hasMood) continue;
+    const hang = grid[y - 1]?.[x] === 'X' ? decorAt(look, x, y, 'hang') : null;
+    if (hang) { if (LIGHTS.hang[hang]) add(LIGHTS.hang[hang], x, y, 8, 3); if (y > 0) continue; }
+    const lie = decorAt(look, x, y, 'decor');
+    if (lie && LIGHTS.decor[lie]) add(LIGHTS.decor[lie], x, y, 8, 9);
+  } });
+  return out;
+}
+// How bright a light is at time t (seconds): 1 at its brightest, down to 1 - flick, two slow waves so it never ticks.
+export const flicker = (L, t) => 1 - L.flick * (0.5 + 0.25 * Math.sin(t * L.rate + L.ph) + 0.25 * Math.sin(t * L.rate * 2.3 + L.ph * 1.7));
