@@ -18,7 +18,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Floor builder | `src/systems/mine.js` | `genFloor` in stages, `openWay`, the layout and way-down hooks, rocks, cracks, ladders, guardians, darkness |
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
-| Mood | `src/data/caveMood.js`, `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks, floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
+| Mood | `src/data/caveMood.js`, `src/data/caveFloor.js` (166: floor patches), `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks, floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 
 ## How a floor is built (`genFloor`, in order)
 
