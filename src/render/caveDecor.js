@@ -6,6 +6,7 @@
 // Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
+import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
 import { moodOf, decorAt, tileRoll } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';
 
@@ -233,10 +234,33 @@ export const HANG = {
   },
 };
 
+// Roadmap 166: floor tile (x, y)'s own shade, then the band's patch over it (data/caveFloor.js) in 4 px cells: solid
+// deep in the patch, a checker dither on its ragged edge, dotted with its speck colour. Under a rock too, so a carpet
+// of moss has no square holes where rocks sit.
+export function drawFloorPatch(g, x, y, look) {
+  const P = FLOOR_PATCH[look];
+  if (!P) return;
+  const X = x * T, Y = y * T, sh = tileShade(look, x, y), R = rng(x * 2531 + y * 4337 + 5);
+  if (sh) r(g, X, Y, T, T, sh < 0 ? `rgba(0,0,0,${(-sh).toFixed(3)})` : `rgba(255,255,255,${sh.toFixed(3)})`);
+  g.save(); g.globalAlpha = P.a; g.fillStyle = P.ink;
+  for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
+    const k = patchAt(look, x, y, cx, cy);
+    if (k === 2) g.fillRect(X + cx * 4, Y + cy * 4, 4, 4);
+    else if (k === 1) for (let j = 0; j < 4; j++) for (let i = (j + cx + cy) % 2; i < 4; i += 2) g.fillRect(X + cx * 4 + i, Y + cy * 4 + j, 1, 1);
+  }
+  g.globalAlpha = 1; g.fillStyle = P.speck[0];
+  for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
+    if (patchAt(look, x, y, cx, cy) !== 2) continue;
+    for (let i = 0; i < 16; i++) if (R() < P.speck[1]) g.fillRect(X + cx * 4 + (i % 4), Y + cy * 4 + (i >> 2), 1, 1);
+  }
+  g.restore();
+}
+
 // The decor of floor tile (x, y), drawn on g: something hanging from the face above (when the tile above is
 // rock), then something lying on the floor. above: the tile above's character.
 export function drawCaveDecor(g, x, y, look, above) {
   const X = x * T, Y = y * T;
+  drawFloorPatch(g, x, y, look);   // roadmap 166: under the litter
   const hang = above === 'X' ? decorAt(look, x, y, 'hang') : null;
   if (hang) HANG[hang]?.(g, X, Y, rng(x * 7919 + y * 104729 + 17));
   const lie = decorAt(look, x, y, 'decor');

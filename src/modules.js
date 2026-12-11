@@ -435,6 +435,7 @@ export const GAME_MODULES = [
   './data/ambience.js',
   './systems/ambienceDirector.js',
   './data/buildings.js',
+  './data/caveFloor.js',
   './audio/mixer.js',
   './data/music.js',
   './data/surfaces.js',
