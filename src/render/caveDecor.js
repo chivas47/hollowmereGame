@@ -1,0 +1,276 @@
+// Roadmap 161: the small things that make each cave band its own place (data/caveMood.js says which go where).
+// Painted once into the floor's cached background (render/renderer.js paint), so they cost nothing a frame:
+//   FLOOR  lying on a plain floor tile (roots, puddles, bones, crystals...)
+//   HANG   hanging from the rock face into the top of the floor tile under a wall (roots, icicles, cobwebs...)
+//   dressRock  a mined rock washed with the band's colour and given its touch (moss, rime, glowing cracks...)
+// Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
+import { T } from '../core/constants.js';
+import { r, rng } from './pixel.js';
+import { moodOf, decorAt } from '../data/caveMood.js';
+
+const px = (g, X, Y, pts, c) => { for (const [a, b] of pts) r(g, X + a, Y + b, 1, 1, c); };
+// A wandering line of pixels from (x, y), steps chosen by R.
+function wander(g, X, Y, R, x, y, n, c, dx = [1, 1, 0], dy = [0, 0, 1, -1]) {
+  for (let i = 0; i < n; i++) { r(g, X + x, Y + y, 1, 1, c); x = Math.max(0, Math.min(15, x + dx[Math.floor(R() * dx.length)])); y = Math.max(0, Math.min(15, y + dy[Math.floor(R() * dy.length)])); }
+  return [x, y];
+}
+
+export const FLOOR = {
+  rootlet(g, X, Y, R) {   // a thin root across the soil, a lit knot and a side shoot
+    const [ex, ey] = wander(g, X, Y, R, 1 + (R() * 4 | 0), 4 + (R() * 8 | 0), 9 + (R() * 4 | 0), '#7a5430');
+    r(g, X + ex, Y + ey, 1, 1, '#b08450');
+    wander(g, X, Y, R, 6 + (R() * 4 | 0), 6 + (R() * 4 | 0), 4, '#6a4828', [0, 1], [1, 1, 0]);
+  },
+  mushroom(g, X, Y, R) {   // two or three pale caps with glowing gills
+    const n = 2 + (R() < 0.5), cap = R() < 0.5 ? ['#d8c8a0', '#a8e0c8'] : ['#e8a060', '#ffd8a0'];
+    for (let i = 0; i < n; i++) {
+      const x = 3 + (R() * 9 | 0), y = 6 + (R() * 6 | 0), h = 2 + (R() * 2 | 0);
+      r(g, X + x, Y + y + 1, 3, 1, 'rgba(0,0,0,.3)'); r(g, X + x + 1, Y + y - h + 1, 1, h, '#e8e0d0');
+      r(g, X + x, Y + y - h, 3, 1, cap[0]); r(g, X + x + 1, Y + y - h - 1, 1, 1, cap[0]); r(g, X + x, Y + y - h + 1, 3, 1, cap[1]);
+    }
+  },
+  leaves(g, X, Y, R) {   // dry leaves blown down a shaft
+    for (let i = 0; i < 4; i++) { const x = 1 + (R() * 12 | 0), y = 2 + (R() * 12 | 0), c = ['#8a5a28', '#a06a30', '#6a4a24'][i % 3]; r(g, X + x, Y + y, 2, 1, c); r(g, X + x + 1, Y + y + 1, 1, 1, c); }
+  },
+  pebbles(g, X, Y, R) {
+    for (let i = 0; i < 3; i++) { const x = 2 + (R() * 11 | 0), y = 3 + (R() * 10 | 0); r(g, X + x, Y + y, 2, 1, 'rgba(255,255,255,.22)'); r(g, X + x, Y + y + 1, 2, 1, 'rgba(0,0,0,.4)'); }
+  },
+  puddle(g, X, Y, R) {   // still water in a dip, a cold glint
+    const x = 2 + (R() * 3 | 0), y = 4 + (R() * 5 | 0), w = 8 + (R() * 3 | 0);
+    r(g, X + x + 1, Y + y, w - 2, 1, '#1a2c30'); r(g, X + x, Y + y + 1, w, 3, '#1e3438'); r(g, X + x + 1, Y + y + 4, w - 2, 1, '#1a2c30');
+    r(g, X + x + 1, Y + y + 1, w - 2, 1, '#2c4c52'); r(g, X + x + 2, Y + y + 2, 2, 1, '#8ab8c0'); r(g, X + x + w - 3, Y + y + 3, 1, 1, '#4a7078');
+  },
+  algae(g, X, Y, R) {   // a slick of green slime
+    const cx = 4 + (R() * 7 | 0), cy = 4 + (R() * 7 | 0);
+    for (let i = 0; i < 9; i++) r(g, X + cx + (R() * 6 | 0) - 2, Y + cy + (R() * 4 | 0) - 1, 2, 1, i % 3 ? '#3a5a30' : '#5a8040');
+    r(g, X + cx, Y + cy, 1, 1, '#88b060');
+  },
+  shells(g, X, Y, R) {   // pale snail shells on the wet stone
+    for (let i = 0; i < 2; i++) { const x = 2 + (R() * 11 | 0), y = 3 + (R() * 10 | 0); r(g, X + x, Y + y, 3, 2, '#c8b8a0'); r(g, X + x + 1, Y + y, 1, 1, '#8a7a68'); r(g, X + x, Y + y + 2, 3, 1, 'rgba(0,0,0,.3)'); }
+  },
+  rimeflower(g, X, Y, R) {   // a star of rime on the stone
+    const x = 3 + (R() * 9 | 0), y = 3 + (R() * 9 | 0);
+    px(g, X, Y, [[x, y], [x - 2, y], [x + 2, y], [x, y - 2], [x, y + 2], [x - 1, y - 1], [x + 1, y + 1], [x + 1, y - 1], [x - 1, y + 1]], '#d8ecf8');
+    r(g, X + x, Y + y, 1, 1, '#ffffff');
+  },
+  snowdrift(g, X, Y, R) {   // snow blown into a heap against nothing
+    const x = 2 + (R() * 5 | 0), y = 7 + (R() * 4 | 0);
+    r(g, X + x + 2, Y + y, 5, 1, '#e8f2fa'); r(g, X + x, Y + y + 1, 9, 2, '#d0e2f0'); r(g, X + x + 1, Y + y + 3, 7, 1, '#a8c0d4');
+    r(g, X + x + 3, Y + y, 2, 1, '#ffffff');
+  },
+  iceshard(g, X, Y, R) {   // a chunk of fallen ice
+    const x = 4 + (R() * 7 | 0), y = 6 + (R() * 5 | 0);
+    r(g, X + x, Y + y + 3, 5, 1, 'rgba(0,0,0,.3)'); r(g, X + x, Y + y, 4, 3, '#9ac0d8'); r(g, X + x + 1, Y + y - 1, 2, 1, '#c8e0f0'); r(g, X + x + 1, Y + y, 1, 1, '#ffffff'); r(g, X + x + 3, Y + y + 1, 1, 2, '#6a90a8');
+  },
+  bones(g, X, Y, R) {   // a long bone and a rib or two
+    const x = 2 + (R() * 6 | 0), y = 4 + (R() * 8 | 0);
+    r(g, X + x, Y + y + 1, 7, 1, 'rgba(0,0,0,.3)'); r(g, X + x + 1, Y + y, 5, 1, '#d8d0bc'); px(g, X, Y, [[x, y - 1], [x, y + 1], [x + 6, y - 1], [x + 6, y + 1]], '#e8e2d0');
+    const a = 3 + (R() * 9 | 0), b = 2 + (R() * 4 | 0);
+    px(g, X, Y, [[a, b], [a + 1, b + 1], [a + 2, b + 1], [a + 3, b]], '#c8c0aa');
+  },
+  skull(g, X, Y, R) {
+    const x = 4 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
+    r(g, X + x, Y + y + 5, 6, 1, 'rgba(0,0,0,.35)'); r(g, X + x, Y + y, 6, 4, '#ddd6c2'); r(g, X + x + 1, Y + y - 1, 4, 1, '#ece6d4'); r(g, X + x + 1, Y + y + 4, 4, 1, '#c0b8a2');
+    r(g, X + x + 1, Y + y + 1, 1, 2, '#2a2420'); r(g, X + x + 4, Y + y + 1, 1, 2, '#2a2420'); r(g, X + x + 2, Y + y + 3, 2, 1, '#6a6052');
+  },
+  urn(g, X, Y, R) {   // a broken clay urn, its shards round it
+    const x = 4 + (R() * 6 | 0), y = 4 + (R() * 5 | 0);
+    r(g, X + x, Y + y + 7, 7, 1, 'rgba(0,0,0,.35)'); r(g, X + x + 1, Y + y + 2, 5, 5, '#8a5a3a'); r(g, X + x + 2, Y + y, 3, 2, '#7a4e32'); r(g, X + x + 1, Y + y + 2, 1, 5, '#a8704a');
+    r(g, X + x + 3, Y + y + 3, 2, 2, '#3a2418'); px(g, X, Y, [[x - 2, y + 6], [x + 8, y + 5], [x + 7, y + 7]], '#8a5a3a');
+  },
+  candle(g, X, Y, R) {   // a burnt-down candle in a pool of old wax
+    const x = 5 + (R() * 6 | 0), y = 6 + (R() * 5 | 0);
+    r(g, X + x - 1, Y + y + 4, 5, 1, '#c8c0a8'); r(g, X + x, Y + y, 3, 4, '#e8e0c8'); r(g, X + x, Y + y, 1, 4, '#fff8e8'); r(g, X + x + 1, Y + y - 1, 1, 1, '#2a2420');
+  },
+  emberCrack(g, X, Y, R) {   // a crack with heat glowing up through it
+    let x = 1 + (R() * 5 | 0), y = 3 + (R() * 9 | 0);
+    for (let i = 0; i < 10; i++) {
+      r(g, X + x, Y + y, 1, 1, i % 4 === 2 ? '#ffd060' : '#e05a18'); r(g, X + x, Y + y + 1, 1, 1, 'rgba(255,120,30,.25)');
+      x = Math.min(15, x + 1); y = Math.max(1, Math.min(14, y + [0, 0, 1, -1][R() * 4 | 0]));
+    }
+  },
+  obsidian(g, X, Y, R) {   // a black glassy shard, a hard glint
+    const x = 4 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
+    r(g, X + x, Y + y + 3, 5, 1, 'rgba(0,0,0,.35)'); r(g, X + x, Y + y + 1, 4, 2, '#141018'); r(g, X + x + 1, Y + y, 2, 1, '#1e1a26'); r(g, X + x + 1, Y + y + 1, 1, 1, '#8a80a8');
+  },
+  cinders(g, X, Y, R) {
+    for (let i = 0; i < 5; i++) { const x = 1 + (R() * 14 | 0), y = 2 + (R() * 12 | 0); r(g, X + x, Y + y, 1, 1, i < 2 ? '#e86a20' : '#2a1e1a'); }
+  },
+  crystals(g, X, Y, R) {   // a cluster of crystal points
+    const x = 4 + (R() * 6 | 0), y = 9 + (R() * 3 | 0), [c, l, d] = R() < 0.6 ? ['#9a7ae0', '#d8c8ff', '#5a3ea8'] : ['#5ab8d8', '#c8f0ff', '#2a6a88'];
+    r(g, X + x - 1, Y + y + 1, 8, 1, 'rgba(0,0,0,.35)');
+    [[0, 4], [2, 6], [4, 3], [5, 2]].forEach(([dx, h]) => { r(g, X + x + dx, Y + y - h, 2, h, c); r(g, X + x + dx, Y + y - h, 1, h, l); r(g, X + x + dx + 1, Y + y - 1, 1, 1, d); });
+    r(g, X + x + 2, Y + y - 6, 1, 1, '#ffffff');
+  },
+  geode(g, X, Y, R) {   // a split geode, its hollow lined with points
+    const x = 4 + (R() * 6 | 0), y = 6 + (R() * 5 | 0);
+    r(g, X + x, Y + y + 5, 7, 1, 'rgba(0,0,0,.35)'); r(g, X + x, Y + y, 7, 5, '#6a6278'); r(g, X + x + 1, Y + y + 1, 5, 3, '#3a2a5a');
+    px(g, X, Y, [[x + 2, y + 1], [x + 4, y + 2], [x + 3, y + 3]], '#c8a8ff'); r(g, X + x, Y + y, 7, 1, '#8a8298');
+  },
+  glitter(g, X, Y, R) {   // crystal grit catching the light
+    for (let i = 0; i < 6; i++) r(g, X + 1 + (R() * 14 | 0), Y + 1 + (R() * 14 | 0), 1, 1, ['#c8b0ff', '#a8e8ff', '#ffffff'][i % 3]);
+  },
+  sandripple(g, X, Y, R) {   // wind ripples across a drift of sand
+    const y0 = 3 + (R() * 6 | 0);
+    for (let k = 0; k < 2; k++) for (let x = 1; x < 15; x++) { const y = y0 + k * 5 + ((x >> 2) % 2); r(g, X + x, Y + y, 1, 1, '#a88a5a'); r(g, X + x, Y + y + 1, 1, 1, 'rgba(255,230,180,.25)'); }
+  },
+  bleached(g, X, Y, R) {   // a sun-bleached horned skull half sunk in sand
+    const x = 3 + (R() * 6 | 0), y = 6 + (R() * 5 | 0);
+    r(g, X + x, Y + y + 4, 8, 1, '#8a6a44'); r(g, X + x + 2, Y + y, 4, 4, '#f0e8d4'); px(g, X, Y, [[x, y - 1], [x + 1, y], [x + 7, y - 1], [x + 6, y]], '#e0d8c4');
+    r(g, X + x + 2, Y + y + 1, 1, 1, '#3a2a1a'); r(g, X + x + 5, Y + y + 1, 1, 1, '#3a2a1a');
+  },
+  shards(g, X, Y, R) {   // painted pottery shards
+    for (let i = 0; i < 3; i++) { const x = 2 + (R() * 11 | 0), y = 3 + (R() * 10 | 0); r(g, X + x, Y + y, 3, 2, '#a8603a'); r(g, X + x, Y + y, 3, 1, '#d8a870'); r(g, X + x + 1, Y + y + 1, 1, 1, '#3a5a6a'); r(g, X + x, Y + y + 2, 3, 1, 'rgba(0,0,0,.3)'); }
+  },
+  brokenTile(g, X, Y, R) {   // a paving slab cracked and lifted
+    const x = 2 + (R() * 4 | 0), y = 3 + (R() * 4 | 0);
+    r(g, X + x, Y + y, 9, 7, 'rgba(255,230,180,.12)'); r(g, X + x, Y + y + 7, 9, 1, 'rgba(0,0,0,.4)'); r(g, X + x + 9, Y + y, 1, 8, 'rgba(0,0,0,.3)');
+    wander(g, X, Y, R, x + 2, y, 7, 'rgba(0,0,0,.5)', [0, 1], [1]);
+  },
+  veinline(g, X, Y, R) {   // a seam of umbrite, glowing violet
+    let x = 1 + (R() * 3 | 0), y = 2 + (R() * 11 | 0);
+    for (let i = 0; i < 12; i++) {
+      r(g, X + x, Y + y, 1, 1, i % 3 ? '#8a5ad8' : '#d0b0ff'); if (i % 2) r(g, X + x, Y + y - 1, 1, 1, 'rgba(160,110,255,.25)');
+      x = Math.min(15, x + 1); y = Math.max(1, Math.min(14, y + [0, 1, -1][R() * 3 | 0]));
+    }
+  },
+  glowcap(g, X, Y, R) {   // a glowing violet fungus
+    const x = 5 + (R() * 6 | 0), y = 7 + (R() * 5 | 0);
+    r(g, X + x - 1, Y + y - 3, 5, 4, 'rgba(160,110,255,.15)'); r(g, X + x + 1, Y + y - 1, 1, 3, '#c8b8e0'); r(g, X + x, Y + y - 2, 3, 1, '#b890ff'); r(g, X + x + 1, Y + y - 3, 1, 1, '#e0c8ff');
+  },
+  masonry(g, X, Y, R) {   // a toppled block of carved stone, moss on top
+    const x = 2 + (R() * 5 | 0), y = 4 + (R() * 5 | 0);
+    r(g, X + x, Y + y + 6, 9, 1, 'rgba(0,0,0,.4)'); r(g, X + x, Y + y, 8, 6, '#5a6058'); r(g, X + x, Y + y, 8, 1, '#7a8078'); r(g, X + x + 7, Y + y, 1, 6, '#40463e');
+    r(g, X + x + 2, Y + y + 2, 4, 2, '#4a5048'); r(g, X + x + 1, Y + y, 3, 1, '#4a7048');
+  },
+  slaglump(g, X, Y, R) {   // a lump of black slag, a warm seam in it
+    const x = 3 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
+    r(g, X + x, Y + y + 4, 6, 1, 'rgba(0,0,0,.4)'); r(g, X + x, Y + y, 6, 4, '#1e1612'); r(g, X + x + 1, Y + y - 1, 3, 1, '#2e2420'); r(g, X + x + 2, Y + y + 2, 3, 1, '#d8601e');
+  },
+  scrap(g, X, Y, R) {   // a dropped brass gear or rivet plate
+    const x = 4 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
+    r(g, X + x, Y + y + 5, 6, 1, 'rgba(0,0,0,.35)'); r(g, X + x + 1, Y + y, 4, 5, '#a8803a'); r(g, X + x, Y + y + 1, 6, 3, '#a8803a');
+    r(g, X + x + 2, Y + y + 2, 2, 1, '#3a2a18'); r(g, X + x + 1, Y + y, 2, 1, '#e8c070');
+  },
+  ashpile(g, X, Y, R) {   // soft grey ash heaped by the wind
+    const x = 2 + (R() * 5 | 0), y = 7 + (R() * 4 | 0);
+    r(g, X + x + 2, Y + y, 5, 1, '#a8a49c'); r(g, X + x, Y + y + 1, 9, 2, '#8a867e'); r(g, X + x + 1, Y + y + 3, 7, 1, '#6a665e'); r(g, X + x + 3, Y + y, 2, 1, '#c8c4bc');
+  },
+  sulphur(g, X, Y, R) {   // a crust of yellow sulphur round a vent hole
+    const x = 4 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
+    for (let i = 0; i < 7; i++) r(g, X + x + (R() * 5 | 0) - 1, Y + y + (R() * 4 | 0), 2, 1, i % 2 ? '#d8c040' : '#a89028');
+    r(g, X + x + 1, Y + y + 1, 2, 1, '#1a1410');
+  },
+};
+
+export const HANG = {
+  roots(g, X, Y, R) {   // roots hanging out of the rock face
+    for (let k = 0; k < 3; k++) { const x = 1 + (R() * 14 | 0), n = 3 + (R() * 7 | 0); for (let i = 0; i < n; i++) r(g, X + x + (i > 4 && R() < 0.3 ? 1 : 0), Y + i, 1, 1, i === n - 1 ? '#b08450' : i % 3 ? '#6e4c2a' : '#8a6238'); }
+  },
+  vine(g, X, Y, R) {   // a pale vine with leaves
+    const x = 3 + (R() * 10 | 0), n = 6 + (R() * 5 | 0);
+    for (let i = 0; i < n; i++) { r(g, X + x + (i % 4 === 3 ? 1 : 0), Y + i, 1, 1, '#4a6a30'); if (i % 3 === 1) r(g, X + x + (i % 2 ? -1 : 1), Y + i, 1, 1, '#7a9a48'); }
+  },
+  stalactite(g, X, Y, R) {   // stone teeth down from the ceiling
+    for (let k = 0; k < 2; k++) { const x = 2 + (R() * 11 | 0), h = 3 + (R() * 4 | 0); for (let i = 0; i < h; i++) r(g, X + x, Y + i, Math.max(1, 3 - Math.floor(i * 3 / h)), 1, i === 0 ? 'rgba(255,255,255,.25)' : i === 1 ? 'rgba(160,150,140,.5)' : 'rgba(110,100,95,.6)'); }
+  },
+  drip(g, X, Y, R) {   // a wet streak down the face and a drop forming
+    const x = 3 + (R() * 10 | 0), h = 3 + (R() * 3 | 0);
+    r(g, X + x, Y, 1, h, 'rgba(150,210,220,.5)'); r(g, X + x, Y + h, 1, 2, '#9fd0d8'); r(g, X + x, Y + h, 1, 1, '#e0f8fc');
+  },
+  icicles(g, X, Y, R) {   // a fringe of icicles
+    for (let x = 1 + (R() * 2 | 0); x < 15; x += 2 + (R() * 2 | 0)) { const h = 2 + (R() * 6 | 0); r(g, X + x, Y, 1, h, '#b8d8ec'); r(g, X + x, Y, 1, Math.ceil(h / 2), '#e8f6ff'); r(g, X + x, Y + h - 1, 1, 1, '#ffffff'); }
+  },
+  icicle(g, X, Y, R) {   // one long icicle
+    const x = 4 + (R() * 8 | 0), h = 7 + (R() * 3 | 0);
+    for (let i = 0; i < h; i++) r(g, X + x, Y + i, i < h / 2 ? 2 : 1, 1, i < 2 ? '#e8f6ff' : '#a8cce4');
+    r(g, X + x, Y + 1, 1, h - 3, '#ffffff');
+  },
+  cobweb(g, X, Y, R) {   // a web in the corner of the face
+    const left = R() < 0.5, at = (a) => (left ? a : 15 - a), c = 'rgba(225,225,235,.6)';
+    for (let i = 0; i < 7; i++) { r(g, X + at(i), Y, 1, 1, c); r(g, X + at(0), Y + i, 1, 1, c); r(g, X + at(i), Y + Math.floor(i * 0.8), 1, 1, c); }
+    for (let i = 1; i < 5; i++) { r(g, X + at(i * 1.2 | 0), Y + 3, 1, 1, c); r(g, X + at(3), Y + (i * 1.3 | 0), 1, 1, c); }
+  },
+  chain(g, X, Y, R) {   // an old chain hanging from an iron staple
+    const x = 4 + (R() * 8 | 0), n = 7 + (R() * 3 | 0);
+    r(g, X + x - 1, Y, 3, 1, '#3a3438');
+    for (let i = 1; i < n; i++) r(g, X + x + (i % 2 ? 0 : 1), Y + i, 1, 1, i % 2 ? '#6a6268' : '#8a8288');
+  },
+  glowdrip(g, X, Y, R) {   // molten rock oozing out of the face
+    const x = 3 + (R() * 10 | 0), h = 3 + (R() * 4 | 0);
+    r(g, X + x - 1, Y, 3, 1, '#a8301a'); r(g, X + x, Y, 1, h, '#e86a20'); r(g, X + x, Y + h, 1, 1, '#ffd060'); r(g, X + x + 1, Y + 1, 1, 1, 'rgba(255,120,30,.4)');
+  },
+  soot(g, X, Y, R) {   // smoke-blackened rock, streaked down
+    for (let i = 0; i < 4; i++) { const x = 1 + (R() * 13 | 0), h = 2 + (R() * 4 | 0); r(g, X + x, Y, 2, h, 'rgba(0,0,0,.35)'); }
+  },
+  crystalspike(g, X, Y, R) {   // crystal points grown down out of the rock
+    for (let k = 0; k < 3; k++) {
+      const x = 1 + (R() * 13 | 0), h = 3 + (R() * 5 | 0), [c, l] = R() < 0.6 ? ['#9a7ae0', '#d8c8ff'] : ['#5ab8d8', '#c8f0ff'];
+      for (let i = 0; i < h; i++) r(g, X + x, Y + i, i < h - 2 ? 2 : 1, 1, c);
+      r(g, X + x, Y, 1, h - 1, l);
+    }
+  },
+  glowvein(g, X, Y, R) {   // a glowing seam running down out of the face
+    let x = 2 + (R() * 12 | 0);
+    for (let y = 0; y < 5 + (R() * 3 | 0); y++) { r(g, X + x, Y + y, 1, 1, y % 2 ? '#8a5ad8' : '#c8a8ff'); x = Math.max(0, Math.min(15, x + [0, 1, -1][R() * 3 | 0])); }
+  },
+  sandfall(g, X, Y, R) {   // sand trickling from a crack
+    const x = 4 + (R() * 8 | 0), h = 6 + (R() * 4 | 0);
+    r(g, X + x - 1, Y, 3, 1, '#2a1e12');
+    for (let i = 1; i < h; i++) if ((i + x) % 3) r(g, X + x, Y + i, 1, 1, '#d8b47a');
+    r(g, X + x - 1, Y + h, 3, 1, '#c8a46a'); r(g, X + x - 2, Y + h + 1, 5, 1, '#b8945a');
+  },
+  lintel(g, X, Y, R) {   // the carved edge of a buried doorway
+    r(g, X, Y, T, 2, '#8a7656'); r(g, X, Y + 2, T, 1, 'rgba(0,0,0,.4)');
+    for (let x = 1; x < 15; x += 4) r(g, X + x, Y, 2, 1, '#a89070');
+  },
+  mosscurtain(g, X, Y, R) {   // moss hanging in a ragged fringe
+    for (let x = 0; x < 16; x++) { const h = 1 + (R() * 4 | 0); r(g, X + x, Y, 1, h, x % 3 ? '#3a5a40' : '#4a7050'); }
+  },
+  sulphurcrust(g, X, Y, R) {   // yellow crust at the foot of the face
+    for (let i = 0; i < 8; i++) r(g, X + (R() * 15 | 0), Y + (R() * 3 | 0), 2, 1, i % 2 ? '#d8c040' : '#a89028');
+  },
+};
+
+// The decor of floor tile (x, y), drawn on g: something hanging from the face above (when the tile above is
+// rock), then something lying on the floor. above: the tile above's character.
+export function drawCaveDecor(g, x, y, look, above) {
+  const X = x * T, Y = y * T;
+  const hang = above === 'X' ? decorAt(look, x, y, 'hang') : null;
+  if (hang) HANG[hang]?.(g, X, Y, rng(x * 7919 + y * 104729 + 17));
+  const lie = decorAt(look, x, y, 'decor');
+  if (lie && !(hang && y > 0)) FLOOR[lie]?.(g, X, Y, rng(x * 3571 + y * 7727 + 29));   // one piece a tile: hangings win under a wall
+}
+
+// A rock (drawn by draw onto g at tile x, y), washed with the band's colour and dressed: both land only on the
+// rock's own pixels. Uses one small canvas, kept.
+let scratch = null;
+export const DRESS = {
+  moss(c, R) { for (let i = 0; i < 6; i++) c.fillRect(2 + (R() * 11 | 0), 3 + (R() * 3 | 0), 2, 1); c.fillStyle = '#7aa050'; c.fillRect(4 + (R() * 6 | 0), 4, 2, 1); },
+  wetline(c, R) { c.fillRect(0, 11, 16, 3); c.fillStyle = 'rgba(200,240,255,.5)'; c.fillRect(4 + (R() * 6 | 0), 6, 1, 1); },
+  rime(c, R) { c.fillRect(0, 0, 16, 6); c.fillStyle = '#ffffff'; for (let i = 0; i < 3; i++) c.fillRect(3 + (R() * 10 | 0), 4 + (R() * 2 | 0), 1, 1); },
+  cracked(c, R) { let x = 4 + (R() * 6 | 0); for (let y = 4; y < 13; y++) { c.fillRect(x, y, 1, 1); x += [0, 1, -1][R() * 3 | 0]; } },
+  embers(c, R) { let x = 3 + (R() * 8 | 0); for (let y = 6; y < 13; y++) { c.fillRect(x, y, 1, 1); x += [0, 1, 1, -1][R() * 4 | 0]; } c.fillStyle = '#ffd060'; c.fillRect(x, 12, 1, 1); },
+  shards(c, R) { const x = 3 + (R() * 8 | 0); c.fillRect(x, 2, 2, 4); c.fillRect(x + 3, 3, 1, 3); c.fillStyle = '#ffffff'; c.fillRect(x, 2, 1, 1); },
+  sandcap(c, R) { c.fillRect(0, 0, 16, 6); c.fillStyle = 'rgba(255,240,200,.5)'; c.fillRect(5 + (R() * 4 | 0), 4, 3, 1); },
+  vein(c, R) { let x = 3 + (R() * 8 | 0); for (let y = 5; y < 13; y++) { c.fillRect(x, y, 1, 1); x += [0, 1, -1][R() * 3 | 0]; } },
+  ashcap(c, R) { c.fillRect(0, 0, 16, 6); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(5 + (R() * 4 | 0), 4, 2, 1); },
+  sulphur(c, R) { for (let i = 0; i < 4; i++) c.fillRect(2 + (R() * 11 | 0), 4 + (R() * 8 | 0), 2, 1); },
+};
+const DRESS_INK = {
+  moss: 'rgba(70,110,50,.85)', wetline: 'rgba(30,60,60,.45)', rime: 'rgba(230,245,255,.55)', cracked: 'rgba(20,16,12,.6)',
+  embers: '#e8601e', shards: '#c8b0ff', sandcap: 'rgba(230,200,140,.6)', vein: '#b890ff', ashcap: 'rgba(200,196,188,.6)', sulphur: '#d8c040',
+};
+export function dressRock(g, x, y, look, draw) {
+  const m = moodOf(look)?.rock;
+  if (!m || typeof document === 'undefined') return draw(g);
+  scratch ||= Object.assign(document.createElement('canvas'), { width: T, height: T });
+  const c = scratch.getContext('2d');
+  c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, T, T);
+  c.save(); c.translate(-x * T, -y * T); draw(c); c.restore();
+  c.globalCompositeOperation = 'source-atop';
+  if (m.tint) { c.globalAlpha = m.tint[1]; c.fillStyle = m.tint[0]; c.fillRect(0, 0, T, T); c.globalAlpha = 1; }
+  if (m.dress && DRESS[m.dress]) { c.fillStyle = DRESS_INK[m.dress]; DRESS[m.dress](c, rng(x * 4271 + y * 6151 + 3)); }
+  c.globalCompositeOperation = 'source-over';
+  g.drawImage(scratch, x * T, y * T);
+}

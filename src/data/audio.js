@@ -159,6 +159,9 @@ export const BED_FILES = {
   falls: { files: ['environment/waterfall_loop_01.wav'], about: 'near a waterfall', brief: 'A waterfall, heard as you walk near (louder the closer). 10 to 20 s seamless loop of falling water, full and steady.', gain: 0.043, loop: true },
   surf:  { files: ['ambience/water/sea_surf_loop_01.wav'], about: 'on the beach', brief: 'Waves on the beach, 15 to 30 s seamless loop of gentle surf. The game also swells it slowly, so keep it even.', gain: 0.0337, loop: true },
   hum:   { files: ['ambience/underground/cave_hum_loop_01.wav'], about: 'inside caves', brief: 'The air inside caves and the Hollow: a very low, soft hum or room tone, 10 to 20 s seamless loop. Felt rather than heard, under the music.', gain: 0.0149, loop: true },
+  // Roadmap 161: cave bands' own beds (data/ambience.js rules on look).
+  lava:  { files: ['ambience/underground/lava_rumble_loop_01.wav'], about: 'molten rock in the Magma Rifts, the Ember Vent and its climbs', brief: 'Molten rock deep underground: the Magma Rifts, the Ember Vent, the Slag Galleries and the Bellows. 10 to 20 s seamless loop of a very low, slow rumble and churn, like a furnace heard through stone; no sharp pops (bubbles are a separate call).', gain: 0.013, loop: true },
+  lap:   { files: ['ambience/underground/water_lap_loop_01.wav'], about: 'still water lapping in flooded caves', brief: 'Dark water lapping against stone in a flooded cave: the Flooded Galleries, the Drowned Necropolis, the sewer. 10 to 20 s seamless loop, soft and hollow, slowly rising and falling; no single splashes standing out.', gain: 0.0305, loop: true },
   fire:  { files: ['environment/hearth_fire_loop_01.wav'], about: 'near a hearth or stove', brief: 'A hearth or stove indoors, heard as you get near. 10 to 20 s seamless loop of a soft fire breath and low roar; the crackles are a separate call.', gain: 0.0204, loop: true },
 };
 
@@ -199,6 +202,15 @@ export const CALL_FILES = {
     brief: 'Rain tapping on a window, indoors while it rains outside. One tiny tick of a drop on glass, under 0.05 s, played very often. 3 variants.',
     gain: 0.013, vary: 0.3,
   },
+  // Roadmap 161: each cave band's own small sounds (data/ambience.js rules on look).
+  creak:    { files: ['ambience/underground/root_creak_01.wav'], about: 'roots creaking in the Rootways', brief: 'Old roots creaking under the weight of the earth in the Rootways. One slow woody creak or groan, 0.5 to 1 s, from a little distance; soft.', gain: 0.0086, vary: 0.15 },
+  chime:    { files: ['ambience/underground/crystal_chime_01.wav'], about: 'crystals ringing in the Crystal Hollows', brief: 'Crystals ringing by themselves in the Crystal Hollows. One or two high, glassy bell notes with a long shimmering tail, 1 to 2 s; very soft and clean.', gain: 0.0192, vary: 0.2 },
+  moan:     { files: ['ambience/underground/crypt_moan_01.wav'], about: 'a cold breath through the Bone Crypts', brief: 'A cold draught breathing through the Bone Crypts, rare. A low hollow moan of air through stone, 1.5 to 2.5 s, rising and falling once; eerie, not a voice.', gain: 0.0159, vary: 0.1 },
+  icecrack: { files: ['ambience/underground/ice_crack_01.wav'], about: 'ice cracking in the Frost Halls', brief: 'Ice cracking somewhere in the Frost Halls. One sharp, ringing crack or ping of ice under strain, 0.1 to 0.3 s, from a distance.', gain: 0.106, vary: 0.2 },
+  bubble:   { files: ['ambience/underground/lava_bubble_01.wav'], about: 'molten rock bubbling', brief: 'Molten rock bubbling and popping in the Magma Rifts and the Ember Vent. One or two thick, low blorps, under 0.3 s.', gain: 0.0477, vary: 0.25 },
+  pebble:   { files: ['ambience/underground/pebble_trickle_01.wav'], about: 'grit and pebbles trickling down', brief: 'A trickle of grit and pebbles falling from the roof in the Buried Streets and the Drifts. A few tiny ticks and patters over 0.3 to 0.6 s.', gain: 0.0278, vary: 0.2 },
+  rumble:   { files: ['ambience/underground/deep_rumble_01.wav'], about: 'a far rumble in the Umbrite Veins', brief: 'The deep rock shifting far off in the Umbrite Veins. A low, distant rumble, 1.5 to 2 s, felt more than heard; softer than the tremors themselves.', gain: 0.0328, vary: 0.1 },
+  hiss:     { files: ['ambience/underground/steam_hiss_01.wav'], about: 'steam hissing from a vent', brief: 'Steam or hot gas hissing out of a crack in the Bellows and the Smoke Crown. A soft breathy hiss, 0.8 to 1.2 s, fading out.', gain: 0.0604, vary: 0.15 },
   owl:     { files: ['ambience/nature/owl_hoot_01.wav'], about: 'an owl at night in the wild', brief: 'An owl at night in the wild, rare. A soft two-note hoot, about 1 s, from a distance.', gain: 0.0331, vary: 0.06 },   // v342: night in the wild
   crackle: {
     files: [

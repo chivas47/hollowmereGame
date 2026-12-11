@@ -18,6 +18,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Floor builder | `src/systems/mine.js` | `genFloor` in stages, `openWay`, the layout and way-down hooks, rocks, cracks, ladders, guardians, darkness |
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
+| Mood | `src/data/caveMood.js`, `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks, floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 
 ## How a floor is built (`genFloor`, in order)
 
@@ -44,7 +45,7 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 
 **A floor type.** Its row in `data/floors.js` (name, goal, `from: { zone: floor }` for each zone that offers it, weight, reward, `own`, `band` if it belongs to one); a module in `systems/floortypes/` calling `defineFloor(key, { layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon })`; a line in `systems/floortypes/index.js`; a test in `tests/floors.test.mjs`. `tests/mines-engine.test.mjs` fails until the type has words, a module and its own icon. Place solid pieces with `standOn` so nothing is cut off; end a goal with `finish(x, y, line)`.
 
-**A band.** An entry in the zone's band list (for the Hollow, `BANDS` in `data/hollow.js`): range, look (a cave theme in `render/tiles.js` CAVE_COLS and `tools/sprites/terrain.py`), shape (a generator in `systems/hollowGen.js` returning `{ grid, pockets, shortcuts }`), its numbers, landmark and guardian plans. Tests: every floor reachable, its landmark and guardian.
+**A band.** An entry in the zone's band list (for the Hollow, `BANDS` in `data/hollow.js`): range, look (a cave theme in `render/tiles.js` CAVE_COLS and `tools/sprites/terrain.py` THEME and PATTERN; its mood in `data/caveMood.js` and its sounds in `data/ambience.js`: `tests/cave-mood.test.mjs` fails until every band's look has one), shape (a generator in `systems/hollowGen.js` returning `{ grid, pockets, shortcuts }`), its numbers, landmark and guardian plans. Tests: every floor reachable, its landmark and guardian.
 
 **A zone's bands and floor types (v382: the Sunken Cavern has them).** In its `data/zones.js` entry: `bands: { list, of, special }` (with `bandIn` and `specialAt` from data/bands.js), `types: true`, `lift` and `modifiers` if they apply, `beaten(S)` once it has guardians, and a `from[zone]` on each floor type it offers. Its band list can reuse shapes with its own numbers, or add shapes (the Cavern's Drifts: `dunes`). A band's `kinds` limits its creatures. The engine, ladders, signs, rewards and the way-down rule then work there unchanged. A door placed on a built floor never seals ground off (`sealCutOff`). A shape may return `features` (the Buried Streets' tombs) for its band's systems: `MINE.features`. A zone's deepest band may borrow the bands above it (`borrow`, `doubleFrom`, `overlays`: data/bands.js `deepIn`, through the zone's `bands.deep`), as the Hollow's Deep and the Cavern's Abyss do. A zone without a lift lists its earned starts with `starts: true` and its guardians in its `record(S)` (data/zones.js `startsIn`).
 

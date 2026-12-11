@@ -1395,6 +1395,22 @@ Looped and faded with the scene: the levels are set by the rules in `src/data/am
 
 The air inside caves and the Hollow: a very low, soft hum or room tone, 10 to 20 s seamless loop. Felt rather than heard, under the music.
 
+#### Molten rock in the Magma Rifts, the Ember Vent and its climbs
+
+- File: `ambience/underground/lava_rumble_loop_01.wav` (id `lava`)
+- Form: seamless loop
+- Volume: Ambience
+
+Molten rock deep underground: the Magma Rifts, the Ember Vent, the Slag Galleries and the Bellows. 10 to 20 s seamless loop of a very low, slow rumble and churn, like a furnace heard through stone; no sharp pops (bubbles are a separate call).
+
+#### Still water lapping in flooded caves
+
+- File: `ambience/underground/water_lap_loop_01.wav` (id `lap`)
+- Form: seamless loop
+- Volume: Ambience
+
+Dark water lapping against stone in a flooded cave: the Flooded Galleries, the Drowned Necropolis, the sewer. 10 to 20 s seamless loop, soft and hollow, slowly rising and falling; no single splashes standing out.
+
 ### `ambience/water/`
 
 #### On the beach
@@ -1490,6 +1506,70 @@ A far bell in town by day, rare. One distant church-like bell strike with a long
 - Volume: Ambience
 
 Water dripping in caves. A single drop into a pool with a small echo, 0.1 to 0.3 s. 3 variants.
+
+#### Roots creaking in the Rootways
+
+- File: `ambience/underground/root_creak_01.wav` (id `creak`)
+- Form: one-shot; the game shifts its pitch up to 15% either way each play
+- Volume: Ambience
+
+Old roots creaking under the weight of the earth in the Rootways. One slow woody creak or groan, 0.5 to 1 s, from a little distance; soft.
+
+#### Crystals ringing in the Crystal Hollows
+
+- File: `ambience/underground/crystal_chime_01.wav` (id `chime`)
+- Form: one-shot; the game shifts its pitch up to 20% either way each play
+- Volume: Ambience
+
+Crystals ringing by themselves in the Crystal Hollows. One or two high, glassy bell notes with a long shimmering tail, 1 to 2 s; very soft and clean.
+
+#### A cold breath through the Bone Crypts
+
+- File: `ambience/underground/crypt_moan_01.wav` (id `moan`)
+- Form: one-shot; the game shifts its pitch up to 10% either way each play
+- Volume: Ambience
+
+A cold draught breathing through the Bone Crypts, rare. A low hollow moan of air through stone, 1.5 to 2.5 s, rising and falling once; eerie, not a voice.
+
+#### Ice cracking in the Frost Halls
+
+- File: `ambience/underground/ice_crack_01.wav` (id `icecrack`)
+- Form: one-shot; the game shifts its pitch up to 20% either way each play
+- Volume: Ambience
+
+Ice cracking somewhere in the Frost Halls. One sharp, ringing crack or ping of ice under strain, 0.1 to 0.3 s, from a distance.
+
+#### Molten rock bubbling
+
+- File: `ambience/underground/lava_bubble_01.wav` (id `bubble`)
+- Form: one-shot; the game shifts its pitch up to 25% either way each play
+- Volume: Ambience
+
+Molten rock bubbling and popping in the Magma Rifts and the Ember Vent. One or two thick, low blorps, under 0.3 s.
+
+#### Grit and pebbles trickling down
+
+- File: `ambience/underground/pebble_trickle_01.wav` (id `pebble`)
+- Form: one-shot; the game shifts its pitch up to 20% either way each play
+- Volume: Ambience
+
+A trickle of grit and pebbles falling from the roof in the Buried Streets and the Drifts. A few tiny ticks and patters over 0.3 to 0.6 s.
+
+#### A far rumble in the Umbrite Veins
+
+- File: `ambience/underground/deep_rumble_01.wav` (id `rumble`)
+- Form: one-shot; the game shifts its pitch up to 10% either way each play
+- Volume: Ambience
+
+The deep rock shifting far off in the Umbrite Veins. A low, distant rumble, 1.5 to 2 s, felt more than heard; softer than the tremors themselves.
+
+#### Steam hissing from a vent
+
+- File: `ambience/underground/steam_hiss_01.wav` (id `hiss`)
+- Form: one-shot; the game shifts its pitch up to 15% either way each play
+- Volume: Ambience
+
+Steam or hot gas hissing out of a crack in the Bellows and the Smoke Crown. A soft breathy hiss, 0.8 to 1.2 s, fading out.
 
 ### `ambience/water/`
 

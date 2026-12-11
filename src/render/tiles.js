@@ -864,7 +864,7 @@ const CAVE_COLS = {
   magma: { floor: ['#2e2422', '#3a2c28', '#241c1a'], wall: ['#140e0d', '#201614', '#2c1c18'] },   // v371: the Magma Rifts
   crypt: { floor: ['#3a3634', '#46413e', '#2e2a28'], wall: ['#181514', '#24201e', '#302a27'] },   // v370: the Bone Crypts
   frost: { floor: ['#3a4250', '#465060', '#30384a'], wall: ['#181c24', '#232a36', '#30384a'] },   // v369: the Frost Halls
-  flooded: { floor: ['#33393a', '#3d4544', '#2a302f'], wall: ['#161b1c', '#212829', '#2c3536'] },   // v368: the Flooded Galleries
+  flooded: { floor: ['#2c3a3a', '#364646', '#243030'], wall: ['#141c1d', '#1e2a2b', '#2a3838'] },   // v368: the Flooded Galleries (161: greener, wetter)
   root:  { floor: ['#3e3324', '#4a3d2b', '#33291d'], wall: ['#1e1810', '#2c2316', '#3a2e1c'] },   // v366: the Rootways (data/hollow.js)
 };
 const colsFor = (p) => CAVE_COLS[p?.theme] || CAVE_COLS.rock;

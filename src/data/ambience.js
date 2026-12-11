@@ -7,7 +7,8 @@
 // The moment (ambienceContext): area (data/atmosphere.js AMBIENCE: wild, shore, town, wind; cave underground),
 // sky (outdoors), weather (sun, rain, storm, snow, mist), wet (rain or storm, even indoors), season, time (morning,
 // afternoon, evening, night; data/musicTracks.js TIMES), indoorRain (rain outside this building's door), and how
-// near you are to a waterfall or a hearth (0 far to 1 beside it).
+// near you are to a waterfall or a hearth (0 far to 1 beside it). Roadmap 161: look, a cave's band (data/caveMood.js),
+// so each band has its own beds and calls (null outside caves).
 //
 // A rule's `when` must all match (a list matches any of its values) and its `except` must not.
 //   Beds (loops): level 0 to 1; the loudest matching rule of a bed wins. near: scales the level by the nearness to
@@ -28,6 +29,12 @@ export const BED_RULES = [
   { bed: 'wind', level: 0.15, when: { sky: true, time: 'night' } },
   { bed: 'surf', level: 0.6,  swell: 0.4, when: { area: 'shore' } },
   { bed: 'hum',  level: 0.7,  when: { area: 'cave' } },
+  // Roadmap 161: each cave band sounds like itself
+  { bed: 'lava', level: 0.9,  when: { area: 'cave', look: ['magma', 'ember', 'slag', 'bellows'] } },
+  { bed: 'lava', level: 0.35, when: { area: 'cave', look: ['crown', 'peak'] } },
+  { bed: 'lap',  level: 0.7,  swell: 0.25, when: { area: 'cave', look: ['flooded', 'necropolis', 'sewer'] } },
+  { bed: 'wind', level: 0.45, when: { area: 'cave', look: ['frost', 'ash', 'crown'] } },
+  { bed: 'wind', level: 0.3,  when: { area: 'cave', look: ['sand', 'peak'] } },
   { bed: 'falls', level: 1,   near: 'waterfall' },
   { bed: 'fire',  level: 0.5, near: 'hearth' },
 ];
@@ -41,6 +48,15 @@ export const CALL_RULES = [
   { call: 'owl',     chance: 0.008, when: { area: 'wild', time: 'night', wet: false } },
   { call: 'bell',    chance: 0.004, when: { area: 'town', wet: false }, except: { time: 'night' } },
   { call: 'gull',    chance: 0.05, when: { area: 'shore', wet: false }, except: { time: 'night' } },
-  { call: 'drip',    chance: 0.08, when: { area: 'cave', wet: false } },
+  { call: 'drip',    chance: 0.08, when: { area: 'cave', wet: false }, except: { look: ['magma', 'ember', 'slag', 'bellows', 'crown', 'ash', 'peak', 'sand'] } },   // 161: no drips where it is dry and hot
+  { call: 'drip',    chance: 0.2,  when: { area: 'cave', look: ['flooded', 'necropolis', 'sewer'] } },
+  { call: 'creak',   chance: 0.02, when: { area: 'cave', look: 'root' } },
+  { call: 'chime',   chance: 0.03, when: { area: 'cave', look: 'crystal' } },
+  { call: 'moan',    chance: 0.006, when: { area: 'cave', look: 'crypt' } },
+  { call: 'icecrack', chance: 0.015, when: { area: 'cave', look: 'frost' } },
+  { call: 'bubble',  chance: 0.06, when: { area: 'cave', look: ['magma', 'ember', 'slag'] } },
+  { call: 'pebble',  chance: 0.02, when: { area: 'cave', look: ['tomb', 'sand'] } },
+  { call: 'rumble',  chance: 0.008, when: { area: 'cave', look: 'veins' } },
+  { call: 'hiss',    chance: 0.02, when: { area: 'cave', look: ['bellows', 'crown'] } },
   { call: 'gust',    chance: 0.03, when: { area: 'wind', wet: false } },
 ];

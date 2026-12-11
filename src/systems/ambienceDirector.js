@@ -21,7 +21,7 @@ export function ambienceContext(S = G.S, now = performance.now()) {
   let waterfall = 0;
   for (const f of WATERFALLS[S.map] || []) waterfall = Math.max(waterfall, 1 - Math.hypot(S.x - (f.x + f.w / 2) * T, S.y - (f.y + f.h) * T) / T / 12);
   return {
-    area: map?.base === 'cave' ? 'cave' : AMBIENCE[S.map] || null, sky, weather, wet: weather === 'rain' || weather === 'storm',
+    area: map?.base === 'cave' ? 'cave' : AMBIENCE[S.map] || null, look: map?.base === 'cave' ? map.theme || null : null, sky,   // roadmap 161: look, a cave band's own sounds weather, wet: weather === 'rain' || weather === 'storm',
     season: today().season, time: timeOf(S.time), indoorRain: !!G.indoorRain, near: { hearth, waterfall }, now,
   };
 }
