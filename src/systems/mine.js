@@ -33,6 +33,7 @@ import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
 import { moodOf, ringOf } from '../data/caveMood.js';
 import { placeSetPieces } from './setPieces.js';   // roadmap 167
+import { liftDark } from './caveLight.js';   // roadmap 164
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -402,17 +403,22 @@ addLayer(95, (c) => {
   if (G.S.map !== 'mine') return;
   if (MINE.dark && shade) return darkness(c);   // v370
   if (MAPS.mine.sky) return;   // v394: under the sky: no ring of cave dark (the renderer tints by the hour)
+  if (!shade) return;
   const px = (G.view || G.S).x, py = (G.view || G.S).y - 6;   // v139: around the farmer this view follows
   const glow = wearing('glowring') ? 1.4 : 1;   // v36: the glow ring (v251: or the umbrite band)
   const lit = MINE.special === 'landmark' ? 2.6 : MINE.special === 'guardian' ? 2 : 1;   // v367: a camp is lit by its fire, a lair so you can see what you fight
   const sight = glow * lit * Math.max(0.3, statusValue('vision'));   // v397: sandblind
   const ring = ringOf(MAPS.mine.theme);   // roadmap 163: how far you see, by band (data/caveMood.js RING)
-  const grad = c.createRadialGradient(px, py, ring.inner * sight, px, py, ring.outer * sight);
+  const v = visible(), x = shade.getContext('2d');   // roadmap 164: drawn apart, so what glows can lift it (systems/caveLight.js)
+  if (shade.width !== Math.ceil(v.w) || shade.height !== Math.ceil(v.h)) { shade.width = Math.ceil(v.w); shade.height = Math.ceil(v.h); }
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, shade.width, shade.height);
+  const grad = x.createRadialGradient(px - v.x, py - v.y, ring.inner * sight, px - v.x, py - v.y, ring.outer * sight);
   const tone = moodOf(MAPS.mine.theme)?.dark || '6,5,10';   // roadmap 161: each band's dark has its own colour (data/caveMood.js)
   grad.addColorStop(0, `rgba(${tone},0)`);
   grad.addColorStop(1, `rgba(${tone},${ring.alpha})`);
-  c.fillStyle = grad;
-  const v = visible(); c.fillRect(v.x, v.y, v.w, v.h);
+  x.fillStyle = grad; x.fillRect(0, 0, shade.width, shade.height);
+  liftDark(x, v);
+  c.drawImage(shade, v.x, v.y);
 });
 // v370: the Bone Crypts' dark: a small pool of light round you and one round each lit brazier (v380: drawn by
 // render/mineArt.js drawDarkness).

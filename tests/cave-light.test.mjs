@@ -1,0 +1,37 @@
+// Roadmap 164: what glows in a cave lights it (data/caveMood.js LIGHTS, lightsIn, flicker).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LIGHTS, lightsIn, flicker, decorAt, CAVE_MOOD } from '../src/data/caveMood.js';
+import { CRYPT, LAVA } from '../src/data/hollow.js';
+
+test('lava lights every other tile, at the tile middle', () => {
+  const L = lightsIn(['~~~~', '~~~~'], null);
+  assert.equal(L.length, 4);
+  for (const l of L) assert.equal(((l.x - 8) / 16 + (l.y - 8) / 16) % 2, 0);
+  assert.ok(LIGHTS.tiles[LAVA.tile]);
+});
+
+test('a floor light sits where its litter is drawn, and a hanging wins under a wall', () => {
+  for (const look of Object.keys(CAVE_MOOD)) {
+    const W = 40, H = 30, grid = Array.from({ length: H }, (_, y) => (y % 5 === 0 ? 'X' : 'f').repeat(W));
+    for (const l of lightsIn(grid, look)) {
+      const x = (l.x - 8) / 16, y = Math.floor(l.y / 16);
+      const hang = grid[y - 1]?.[x] === 'X' ? decorAt(look, x, y, 'hang') : null;
+      const what = hang ?? decorAt(look, x, y, 'decor');
+      assert.ok(LIGHTS.hang[what] || LIGHTS.decor[what], `${look} ${x},${y}: ${what} gives no light`);
+      if (hang) assert.ok(LIGHTS.hang[hang], `${look}: a hanging that gives no light hides the litter's`);
+    }
+  }
+});
+
+test('the glowing bands have lights; a lit brazier lifts none of the Crypts\' dark', () => {
+  const grid = Array.from({ length: 30 }, (_, y) => (y % 4 === 0 ? 'X' : 'f').repeat(40));
+  for (const look of ['magma', 'crystal', 'veins', 'crypt', 'slag']) assert.ok(lightsIn(grid, look).length > 0, look);
+  assert.equal(LIGHTS.tiles[CRYPT.lit].cut, 0);
+  assert.equal(LIGHTS.tiles[CRYPT.brazier], undefined);   // a cold brazier gives no light
+});
+
+test('a light flickers between 1 - flick and 1', () => {
+  const L = { ...LIGHTS.decor.candle, ph: 1.3 };
+  for (let t = 0; t < 20; t += 0.07) { const k = flicker(L, t); assert.ok(k <= 1 && k >= 1 - L.flick - 1e-9, `${t}: ${k}`); }
+});
