@@ -18,6 +18,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Floor builder | `src/systems/mine.js` | `genFloor` in stages, `openWay`, the layout and way-down hooks, rocks, cracks, ladders, guardians, darkness |
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
+| Set-pieces | `src/data/setPieces.js`, `src/systems/setPieces.js`, `src/render/setPieces.js` | Each look's large solid pieces on plain floors (roadmap 167), placed in `genFloor` after the floor's type, map.pieces for the art |
 | Mood | `src/data/caveMood.js`, `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks, floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 
 ## How a floor is built (`genFloor`, in order)
@@ -28,6 +29,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 4. Rocks, cracked walls, and the rock the ladder hides under (never one in a sealed pocket).
 5. The floor's type: the ladder you took decides it; by the lift or the entrance, plain or busy.
 6. Light, ice and water.
+   After 5: the band's set-pieces on a plain or busy floor (roadmap 167), with their own seed.
 7. Name and theme, the deepest floor, then the layout hook (the type's pieces), then `mine:floor` (creatures, chests, the type's setup).
 
 Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`), so changing one stage never shifts another, and every saved day keeps its floors.

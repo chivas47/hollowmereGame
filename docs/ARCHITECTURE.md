@@ -124,6 +124,7 @@ src/
     audio.js          v317: every non-music sound file (assets/audio/, its README): SFX_FILES, BED_FILES, CALL_FILES, STEP_FILES by the id the code plays, each { files (v342: a pool), about, gain, loop, vary, bus }; VOLUME_GROUPS (v342), filesOf() v346: HEARING and heard(d) (how far a creature's sounds carry), MONSTER_SOUNDS (creature event -> its sound)
     babble.js         134b: BABBLE_VOICES, each neighbour's babble voice (pitch, speed, wave, range, vibrato); VOICE_LEVELS (full, soft, off) and VOICE_DEFAULT (soft); BABBLE, the timing and inflection numbers
     wardrobe.js       134c: WARDROBE, each neighbour's clothes by season (colours and parts over their pal), rest { days, look }, festival; COAT_ALL_YEAR, FESTIVAL_OFF. 134d: RAINWEAR (umbrella, raincoat, hood or none per neighbour), WIND_HATS, WEATHERWEAR
+    setPieces.js      roadmap 167: PIECE (a set-piece's tile), PIECE_SIZE and SET_PIECES (each cave look's pieces, how many, their stone)
     caveMood.js       roadmap 161: CAVE_MOOD, each cave look's own rocks (tint, dress), floor litter, hangings under rock faces, motes, dark colour, light wash, footsteps and (163) ring of dark; moodOf(), decorAt(), tileRoll(), RING and ringOf()
     ambience.js       v342: the ambience database: BED_RULES (loop levels) and CALL_RULES (call chances) by area, sky, weather, season, time, indoor rain and nearness to a waterfall or hearth; AMBIENCE_TICK
     venues.js         v98: VENUES, the buildings you walk into (shops, tavern, clinic, museum, ranch, town hall, theatre, lodge, Oasis, casino, coop, barn): where each stands, which tiles are its door, the dialog its counter opens, its floor plan; venueMap(), venueFront()
@@ -220,6 +221,7 @@ src/
     town.js           the town's shops: opening hours and closing days (isOpen, closedWhy), doors, keepers; the farm stall and workbench point to town; v47 the tavern (special, buyDish), the clinic (buyClinic) and the phone
     livestock.js      shared animal rules: coop and barn levels, room, buying and hatching, friendship, grazing, products, quality
     coop.js           coop placement, coop animals, petting, feed
+    setPieces.js      roadmap 167: placeSetPieces(), a band's set-pieces stood on a built floor (genFloor, after the floor's type)
     caveMood.js       roadmap 161: a cave band's motes (updateMotes: drift, fall, rise, twinkle, gust; filled on arrival) and its light wash; layers 64, 92 and 96
     mine.js           floor generation for the Hollow, the Sunken Cavern the Ember Vent and the Smoke Peak (MINE.zone, MINE.eff), the forge room and the summit (v67), rocks, breakRock(), ladders, shafts, lighting
     health.js         hurtPlayer(), fainting
@@ -298,6 +300,7 @@ src/
     shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
+    setPieces.js      roadmap 167: PIECE_ART and drawSetPiece(), a set-piece's art clipped to each of its tiles
     caveDecor.js      roadmap 161: FLOOR and HANG pieces (each band's litter and what hangs from its rock faces), DRESS and dressRock() (a rock washed and dressed for its band); painted into the cached background by renderer.js
     mineArt.js        v380 (roadmap 121d): drawSign() (a marked ladder's board and icon), drawBig(), STAR, drawDarkness() (a dark floor's shade with light holes; v393 any fill: the Smoke Crown's grey veil)
     tiles.js          static art: grass, path, trees, water, rocks, buildings, cave tiles; v297: treeStamp(); v299: drawBed() (the farmhouse bed and every neighbour's), the wall phone; v375: joins(p, x, y, same) (which sides meet the same surface, from p.grid, which renderer.js passes), so a sheet of ice or water draws its edges only round its outside
