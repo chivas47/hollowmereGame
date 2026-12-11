@@ -13,7 +13,7 @@ import { BED_FILES, CALL_FILES } from '../data/audio.js';
 import { playFile, ready } from './files.js';
 
 // The generators. Exported for tools/render_audio.mjs, which records them into assets/audio/.
-export const BEDS = { rain: { filter: 'bandpass', freq: 2600, q: 0.4 }, wind: { freq: 380 }, falls: { filter: 'bandpass', freq: 700, q: 0.6 }, surf: { freq: 520 }, hum: { freq: 110 }, fire: { freq: 240 } };
+export const BEDS = { rain: { filter: 'bandpass', freq: 2600, q: 0.4 }, wind: { freq: 380 }, falls: { filter: 'bandpass', freq: 700, q: 0.6 }, surf: { freq: 520 }, hum: { freq: 110 }, fire: { freq: 240 }, lava: { freq: 85, q: 0.9 }, lap: { filter: 'bandpass', freq: 420, q: 0.9 } };   // 161: lava, lap
 export const CALLS = {
   bird:    () => { const f = 2200 + Math.random() * 1400; [0, 0.09, 0.2].forEach((at) => tone({ freq: f, slide: f * 1.3, dur: 0.07, type: 'sine', vol: 0.03, at, bus: 'ambience' })); },
   cricket: () => [0, 0.05, 0.1].forEach((at) => tone({ freq: 4300, dur: 0.025, type: 'square', vol: 0.008, at, bus: 'ambience' })),
@@ -22,6 +22,15 @@ export const CALLS = {
   drip:    () => { const f = 1300 + Math.random() * 450; tone({ freq: f, slide: f * 0.47, dur: 0.08 + Math.random() * 0.03, type: 'sine', vol: 0.04, bus: 'ambience' }); },   // v343: each drop a little different
   bell:    () => tone({ freq: 660, dur: 1.4, type: 'sine', vol: 0.02, bus: 'ambience' }),
   gust:    () => noise({ dur: 1.6, vol: 0.04, freq: 300, sweep: 900, bus: 'ambience' }),
+  // Roadmap 161: the cave bands' own sounds
+  creak:    () => { const f = 120 + Math.random() * 50; tone({ freq: f, slide: f * 0.7, dur: 0.5, type: 'sawtooth', vol: 0.008, bus: 'ambience' }); tone({ freq: f * 1.1, slide: f * 0.8, dur: 0.35, type: 'sawtooth', vol: 0.006, at: 0.45, bus: 'ambience' }); },
+  chime:    () => { const n = [1568, 1760, 2093, 2349, 2637], f = n[Math.floor(Math.random() * n.length)]; tone({ freq: f, dur: 1.4, type: 'sine', vol: 0.016, bus: 'ambience' }); tone({ freq: f * 1.5, dur: 1.1, type: 'sine', vol: 0.008, at: 0.14, bus: 'ambience' }); },
+  moan:     () => { noise({ dur: 2.2, vol: 0.05, freq: 260, sweep: 520, bus: 'ambience' }); tone({ freq: 150, slide: 120, dur: 1.9, type: 'sine', vol: 0.008, at: 0.2, bus: 'ambience' }); },
+  icecrack: () => { noise({ dur: 0.05, vol: 0.06, filter: 'highpass', freq: 2800, bus: 'ambience' }); tone({ freq: 2400, slide: 900, dur: 0.16, type: 'sine', vol: 0.014, bus: 'ambience' }); },
+  bubble:   () => { const f = 90 + Math.random() * 50; tone({ freq: f, slide: f * 2.2, dur: 0.09, type: 'sine', vol: 0.05, bus: 'ambience' }); if (Math.random() < 0.6) tone({ freq: f * 1.2, slide: f * 2.6, dur: 0.08, type: 'sine', vol: 0.035, at: 0.14, bus: 'ambience' }); },
+  pebble:   () => { const n = 3 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) noise({ dur: 0.015, vol: 0.05, filter: 'bandpass', freq: 2200 + Math.random() * 2000, at: i * 0.07 + Math.random() * 0.05, bus: 'ambience' }); },
+  rumble:   () => noise({ dur: 1.8, vol: 0.12, freq: 140, sweep: 60, bus: 'ambience' }),
+  hiss:     () => noise({ dur: 1.1, vol: 0.04, filter: 'highpass', freq: 4200, sweep: 2600, bus: 'ambience' }),
   tap:     () => tone({ freq: 2400 + Math.random() * 1600, dur: 0.03, type: 'sine', vol: 0.012, bus: 'ambience' }),   // v100: rain on the glass
   crackle: (near) => { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) noise({ dur: 0.02 + Math.random() * 0.03, vol: 0.05 * near, filter: 'highpass', freq: 1800 + Math.random() * 2500, at: Math.random() * 0.2, bus: 'ambience' }); },
 };

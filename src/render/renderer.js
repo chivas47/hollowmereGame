@@ -14,6 +14,8 @@ import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
+import { drawCaveDecor, dressRock } from './caveDecor.js';   // roadmap 161
+import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
@@ -93,7 +95,9 @@ function paint(g, mapId, season, area, crownCtx) {
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
-    if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
+    if (map.base === 'cave' && t === 'f') { if (map.theme) drawCaveDecor(g, x, y, map.theme, map.grid[y - 1]?.[x]); continue; }   // roadmap 161: each band's own floor litter and hangings
+    if (sheetGround && PROP_ART[t] && map.base === 'cave' && ROCKS[t]) dressRock(g, x, y, map.theme, (c) => drawProp(c, t, x, y, p));   // roadmap 161: rocks dressed for their band
+    else if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
       if (crownCtx) art(crownCtx(), x, y, p);   // being drawn stalled it, 258 times in town, polish 76d); v297: it is the

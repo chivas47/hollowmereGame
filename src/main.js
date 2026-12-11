@@ -42,6 +42,7 @@ import './systems/upgrades.js';
 import './systems/livestock.js';
 import './systems/coop.js';
 import './systems/mine.js';
+import './systems/caveMood.js';   // roadmap 161: each cave band's air and light
 import './systems/ice.js';
 import './systems/rifts.js';
 import './systems/sinkholes.js';   // v382 (roadmap 122a): the Drifts' sinking sand

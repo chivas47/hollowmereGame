@@ -179,6 +179,56 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
     'crown': ('glow', '#b04818'),   # v393: the Smoke Crown: heat glowing in the cracks   # v392: the Ash Slopes: ash blown into ripples   # v391: the Bellows: hot brass light in the cracks   # v390: the Slag Galleries: orange glow in the cracks   # v388: the Drowned Necropolis: damp moss on wet stone   # v387: the Umbrite Veins: violet light in the cracks   # v386: the Buried Streets: sand drifted over old paving
     'crystal': ('glow', '#9a7ae0'),   # v372: the Crystal Hollows: violet light in the cracks   # v371: the Magma Rifts: cracks glowing   # v370: the Bone Crypts: bare old stone   # v369: the Frost Halls: rime streaks   # v368: the Flooded Galleries: damp moss   # v366: the Rootways: fine roots across the floor
 }
+# Roadmap 161: each band's ground has its own structure under the shared touches, so two bands never read as one
+# floor in two colours: worked flagstones (the Crypts, the Buried Streets, the Necropolis), plates of old ice (the Frost
+# Halls), basalt joints (the Rifts, the Vent, the climbs), crystal facets, soft soil, wet silt streaks, drifted ash.
+# Every line stays inside its tile or runs along its edge, so tiles join at any offset.
+PATTERN = {
+    'root': 'soil', 'flooded': 'silt', 'frost': 'plates', 'crypt': 'flags', 'magma': 'basalt', 'crystal': 'facets',
+    'sand': 'soil', 'tomb': 'flags', 'veins': 'fissure', 'necropolis': 'flags', 'slag': 'basalt', 'bellows': 'flags',
+    'ash': 'soil', 'crown': 'basalt', 'ember': 'basalt', 'peak': 'fissure', 'sewer': 'flags',
+}
+def pattern(kind, t, R, seed, base, light, dark):
+    def put(x, y, c): t[y % S][x % S] = c
+    v = seed % 5
+    if kind == 'flags':   # slabs: grout along the tile's top and left, one more joint by variant, a worn lit edge
+        for i in range(S): put(i, 0, mix(dark, 0.75)); put(0, i, mix(dark, 0.75)); put(i, 1, mix(base, 1.08)); put(1, i, mix(base, 1.05))
+        if v in (1, 3):
+            for i in range(1, S): put(8, i, mix(dark, 0.8))
+            for i in range(2, S): put(9, i, mix(base, 1.05))
+        elif v in (2, 4):
+            for i in range(1, S): put(i, 8, mix(dark, 0.8))
+            for i in range(1, S): put(i, 9, mix(base, 1.06))
+        for _ in range(2): put(R.randrange(2, S), R.randrange(2, S), mix(base, 0.9))
+    elif kind == 'plates':   # old ice under rime: pale plates split by fine dark cracks
+        for y in range(S):
+            for x in range(S): put(x, y, mix(t[y][x], 1.06 if (x + y * 2 + v) % 11 < 6 else 0.98))
+        x, y = R.randrange(S), 0
+        for _ in range(S + 2): put(x, y, mix(dark, 0.85)); y += 1; x += R.choice((0, 1, -1))
+        y, x = R.randrange(S), 0
+        for _ in range(S): put(x, y, mix(dark, 0.9)); x += 1; y += R.choice((0, 0, 1, -1))
+    elif kind == 'basalt':   # columns of basalt: joints along the edges and one across, the column tops lit
+        for i in range(S): put(i, 0, mix(dark, 0.7)); put(0, i, mix(dark, 0.7))
+        j = 5 + v * 2
+        for i in range(1, S): put(j + (i > 8), i, mix(dark, 0.75))
+        for i in range(1, j): put(i, 1, mix(base, 1.1))
+        for i in range(j + 2, S): put(i, 1, mix(base, 1.1))
+    elif kind == 'facets':   # crystal-shot rock: angular lit and shaded facets
+        for k in range(2):
+            cx, cy, sz = R.randrange(S), R.randrange(S), R.randrange(3, 6)
+            for d in range(sz):
+                for e in range(sz - d): put(cx + e, cy + d, mix(base, 1.12 if k == 0 else 0.86))
+            for e in range(sz): put(cx + e, cy, mix(light, 1.15))
+    elif kind == 'soil':   # loose ground: fine speckle all over
+        for _ in range(14): put(R.randrange(S), R.randrange(S), mix(base, R.choice((0.85, 0.9, 1.1, 1.15))))
+    elif kind == 'silt':   # wet silt: a sheen of lighter streaks running across
+        for k in range(2):
+            y0, x0, n = R.randrange(S), R.randrange(S), R.randrange(5, 10)
+            for i in range(n): put(x0 + i, y0, mix(base, 1.18)); put(x0 + i, y0 + 1, mix(base, 0.9))
+    elif kind == 'fissure':   # deep dark fissures splitting the rock
+        x, y = R.randrange(S), 0
+        for _ in range(S): put(x, y, mix(dark, 0.6)); put(x + 1, y, mix(base, 1.1)); y += 1; x += R.choice((0, 0, 1, -1))
+
 def cave_floor(theme, cols, seed):
     R = random.Random(seed)
     base, light, dark = (hexc(c) for c in cols)
@@ -190,6 +240,7 @@ def cave_floor(theme, cols, seed):
             for x in range(S):
                 d = min((x - cx) % S, (cx - x) % S) ** 2 + min((y - cy) % S, (cy - y) % S) ** 2
                 if d <= rad * rad: put(x, y, mix(base, k))
+    if theme in PATTERN: pattern(PATTERN[theme], t, random.Random(seed * 31 + len(theme)), seed, base, light, dark)
     kind, extra = THEME[theme]
     crack = hexc(extra) if kind == 'glow' else mix(dark, 0.8)
     x, y = R.randrange(S), R.randrange(S)   # a hairline crack in some tiles, wandering

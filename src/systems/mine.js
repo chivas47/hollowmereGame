@@ -31,6 +31,7 @@ import { SAND } from '../data/sunken.js';
 import { zoneOf, specialIn } from '../data/zones.js';
 import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
+import { moodOf } from '../data/caveMood.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -401,8 +402,9 @@ addLayer(95, (c) => {
   const lit = MINE.special === 'landmark' ? 2.6 : MINE.special === 'guardian' ? 2 : 1;   // v367: a camp is lit by its fire, a lair so you can see what you fight
   const sight = glow * lit * Math.max(0.3, statusValue('vision'));   // v397: sandblind
   const grad = c.createRadialGradient(px, py, 18 * sight, px, py, 120 * sight);
-  grad.addColorStop(0, 'rgba(6,5,10,0)');
-  grad.addColorStop(1, 'rgba(6,5,10,.88)');
+  const tone = moodOf(MAPS.mine.theme)?.dark || '6,5,10';   // roadmap 161: each band's dark has its own colour (data/caveMood.js)
+  grad.addColorStop(0, `rgba(${tone},0)`);
+  grad.addColorStop(1, `rgba(${tone},.88)`);
   c.fillStyle = grad;
   const v = visible(); c.fillRect(v.x, v.y, v.w, v.h);
 });
