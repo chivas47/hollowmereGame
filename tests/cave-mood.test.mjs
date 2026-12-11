@@ -10,6 +10,7 @@ import { STEPS } from '../src/data/atmosphere.js';
 import { FLOOR, HANG, DRESS } from '../src/render/caveDecor.js';
 import { ambienceScene } from '../src/systems/ambienceDirector.js';
 import { updateMotes } from '../src/systems/caveMood.js';
+import { readFileSync } from 'node:fs';
 
 const LOOKS = [...BANDS, ...CAVERN_BANDS, ...VENT_BANDS, ...PEAK_BANDS].map((b) => b.look).filter(Boolean);
 
@@ -65,4 +66,14 @@ test('motes: the air fills on arrival, never past its count, and empties where t
   for (let i = 0; i < 600; i++) updateMotes(0.016, CAVE_MOOD.frost, view);
   assert.ok(m.length <= CAVE_MOOD.frost.motes.n);
   assert.equal(updateMotes(0.016, null, view).length, 0);
+});
+
+// Roadmap 162: each band's walls are built their own way (tools/sprites/terrain.py WALL), not one lumpy rock recoloured.
+test('every band look has its own wall style in the terrain builder', () => {
+  const src = readFileSync(new URL('../tools/sprites/terrain.py', import.meta.url), 'utf8');
+  const block = src.slice(src.indexOf('WALL = {'), src.indexOf('}', src.indexOf('WALL = {')));
+  const styles = Object.fromEntries([...block.matchAll(/'(\w+)': \('(\w+)', '(\w+)'/g)].map((m) => [m[1], `${m[2]}/${m[3]}`]));
+  for (const look of LOOKS) assert.ok(styles[look], `${look} has a wall style`);
+  const hollow = BANDS.filter((b) => b.look).map((b) => styles[b.look]);
+  assert.equal(new Set(hollow).size, hollow.length, 'no two Hollow bands share walls');
 });
