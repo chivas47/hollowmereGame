@@ -32,6 +32,7 @@ import { zoneOf, specialIn } from '../data/zones.js';
 import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
 import { moodOf, ringOf } from '../data/caveMood.js';
+import { placeSetPieces } from './setPieces.js';   // roadmap 167
 import { liftDark } from './caveLight.js';   // roadmap 164
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
@@ -58,7 +59,7 @@ export function openWay(x, y) {
 // v380 (roadmap 121d): every random number a floor uses comes from its own seed, by purpose, so changing one stage
 // never shifts another's rolls (and every saved day keeps its floors). floor: the shape and rocks; the others each
 // their own decision.
-const SEEDS = { floor: [7919, 104729, 0], deep: [4243, 7121, 99], modifier: [9973, 3301, 5], rich: [131, 17, 3], layout: [313, 911, 7], ladder: [6007, 2087, 13] };   // v384: ladder, the rocks' chance to show it
+const SEEDS = { floor: [7919, 104729, 0], deep: [4243, 7121, 99], modifier: [9973, 3301, 5], rich: [131, 17, 3], layout: [313, 911, 7], ladder: [6007, 2087, 13], pieces: [5683, 1913, 17] };   // roadmap 167: pieces, the set-pieces   // v384: ladder, the rocks' chance to show it
 export const floorRoll = (purpose, n, salt = 0) => { const [a, b, c] = SEEDS[purpose]; return rng(n * a + G.S.day * b + c + salt); };
 // The reachable open tile nearest the middle of a floor (a ladder's place when no rock can hide it).
 function middleOf(g) {
@@ -130,6 +131,10 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (MINE.busy || (type && FLOORS[type].own)) MINE.ladder = null;   // a busy floor's ladder waits for the last creature; some types have their own way down
   else if (!MINE.ladder && !special) { const m = middleOf(g); if (m) g[m[1]][m[0]] = 'L'; }   // no rock to hide it: a ladder in sight
   MINE.special = special; MINE.type = type; MINE.exits = []; MINE.features = features;
+  // roadmap 167: the band's set-pieces on a plain or busy floor of it (never a landmark, a lair, or a floor type with pieces of its own), with
+  // their own seed
+  const { pieces, rocks: stoodOn } = shape && !special && band.look && (!type || type === 'plain' || type === 'clear') ? placeSetPieces(g, band.look, floorRoll('pieces', n, Z.salt), MINE.ladder) : { pieces: [], rocks: [] };
+  for (const k of stoodOn) { delete MINE.rocks[k]; MINE.ladderable.delete(k); }   // rocks a piece stands on (onRocks) are gone
   // 6. light, ice and water
   MINE.dark = band?.dark && !special ? band.dark : null;   // v370: the Bone Crypts' darkness (landmarks and lairs are lit)
   MINE.tremor = band?.tremor && !special ? { ...band.tremor } : null;   // v387: the Umbrite Veins' tremors (systems/tremors.js; camps and lairs are still)
@@ -145,7 +150,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   G.mineWater = special === 'landmark' ? band.landmark.water || band.water : band?.water || null;   // v368: which fish bite here (systems/fishing.js)
   // 7. the floor itself, and what comes with it
   const name = special === 'landmark' ? band.landmark.name : deep ? home.name : band?.look ? band.name : Z.name;
-  Object.assign(MAPS.mine, { grid: g, name: `${name}, floor ${n}`, theme: band?.look || Z.theme });
+  Object.assign(MAPS.mine, { grid: g, name: `${name}, floor ${n}`, theme: band?.look || Z.theme, pieces });
   const newBand = home && MINE.band !== home.id;
   Object.assign(MINE, { floor: n, zone, eff, band: home?.id || null, borrowed: deep ? deep.band.id : null, overlay: deep?.overlay || null });
   Z.deepest(G.S, n);
