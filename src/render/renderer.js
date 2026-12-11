@@ -14,7 +14,7 @@ import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
-import { drawCaveDecor, dressRock } from './caveDecor.js';   // roadmap 161
+import { drawCaveDecor, dressRock, drawFloorPatch } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
 import { drawSetPiece } from './setPieces.js';   // roadmap 167
 import { PIECE } from '../data/setPieces.js';
 import { ROCKS } from '../data/minerals.js';
@@ -99,6 +99,7 @@ function paint(g, mapId, season, area, crownCtx) {
     const t = map.grid[y][x], art = TILE_ART[t];
     if (map.base === 'cave' && t === PIECE) { drawSetPiece(g, x, y, map); continue; }   // roadmap 167: a set-piece, a tile at a time
     if (map.base === 'cave' && t === 'f') { if (map.theme) drawCaveDecor(g, x, y, map.theme, map.grid[y - 1]?.[x]); continue; }   // roadmap 161: each band's own floor litter and hangings
+    if (map.base === 'cave' && map.theme && ROCKS[t]) drawFloorPatch(g, x, y, map.theme);   // roadmap 166: the floor's patch runs on under a rock
     if (sheetGround && PROP_ART[t] && map.base === 'cave' && ROCKS[t]) dressRock(g, x, y, map.theme, (c) => drawProp(c, t, x, y, p), t);   // roadmap 161: rocks dressed for their band (165: drawn for it)
     else if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
