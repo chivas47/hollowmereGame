@@ -14,6 +14,8 @@
 //   dark    the colour of the ring of dark round you, 'r,g,b' (systems/mine.js; the Hollow's plain dark is 6,5,10).
 //   wash    a light over the whole floor: rgb, a (alpha), pulse (seconds a slow swell takes; 0 still).
 //   steps   what your feet sound like here (data/atmosphere.js STEPS), else stone.
+//   ring    roadmap 163: the ring of dark round you, { inner, outer, alpha } (px, before the glow ring and a lit room
+//           widen it), over RING; open-air looks have none (the Peak is lit by the hour).
 // Sound by look: data/ambience.js rules on `look`.
 export const CAVE_MOOD = {
   // The Hollow
@@ -29,14 +31,14 @@ export const CAVE_MOOD = {
     decor: { rate: 0.15, kinds: ['puddle', 'puddle', 'algae', 'shells', 'pebbles'] },
     hang: { rate: 0.5, kinds: ['stalactite', 'stalactite', 'drip'] },
     motes: { kind: 'fall', n: 10, colors: ['#9fd0d8', '#c8eef2'], speed: [0, 150], life: [0.6, 1.2], glow: false },
-    dark: '2,8,10', wash: { rgb: '40,130,140', a: 0.05, pulse: 7 }, steps: 'wet',
+    dark: '2,8,10', wash: { rgb: '40,130,140', a: 0.05, pulse: 7 }, steps: 'wet', ring: { inner: 48, outer: 200, alpha: 0.8 },
   },
   frost: {   // the Frost Halls: rime, icicles, falling snow
     rock: { tint: ['#a8c8e8', 0.4], dress: 'rime' },
     decor: { rate: 0.14, kinds: ['rimeflower', 'snowdrift', 'iceshard', 'pebbles'] },
     hang: { rate: 0.6, kinds: ['icicles', 'icicles', 'icicle'] },
     motes: { kind: 'drift', n: 34, colors: ['#ffffff', '#e0f0ff', '#c8e0f4'], speed: [-4, 9], life: [6, 10], glow: false },
-    dark: '4,8,18', wash: { rgb: '150,190,255', a: 0.06, pulse: 0 }, steps: 'snow',
+    dark: '4,8,18', wash: { rgb: '150,190,255', a: 0.06, pulse: 0 }, steps: 'snow', ring: { inner: 64, outer: 240, alpha: 0.66 },
   },
   crypt: {   // the Bone Crypts: bones, cobwebs, cold candles, dust
     rock: { tint: ['#c8c0b0', 0.25], dress: 'cracked' },
@@ -50,14 +52,14 @@ export const CAVE_MOOD = {
     decor: { rate: 0.13, kinds: ['emberCrack', 'emberCrack', 'obsidian', 'cinders'] },
     hang: { rate: 0.35, kinds: ['glowdrip', 'soot'] },
     motes: { kind: 'rise', n: 30, colors: ['#ffb040', '#ff7a20', '#ffe08a'], speed: [4, -22], life: [1.5, 3], glow: true },
-    dark: '16,4,2', wash: { rgb: '255,90,20', a: 0.06, pulse: 3 }, steps: 'stone',
+    dark: '16,4,2', wash: { rgb: '255,90,20', a: 0.06, pulse: 3 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   crystal: {   // the Crystal Hollows: crystals everywhere, twinkling light
     rock: { tint: ['#a090d8', 0.35], dress: 'shards' },
     decor: { rate: 0.15, kinds: ['crystals', 'crystals', 'geode', 'glitter'] },
     hang: { rate: 0.5, kinds: ['crystalspike', 'crystalspike', 'glowvein'] },
     motes: { kind: 'twinkle', n: 28, colors: ['#e0c8ff', '#a8e8ff', '#ffffff'], speed: [0, -2], life: [1, 2.2], glow: true },
-    dark: '10,4,20', wash: { rgb: '160,110,255', a: 0.05, pulse: 5 }, steps: 'stone',
+    dark: '10,4,20', wash: { rgb: '160,110,255', a: 0.05, pulse: 5 }, steps: 'stone', ring: { inner: 60, outer: 240, alpha: 0.66 },
   },
   // The Sunken Cavern
   sand: {   // the Drifts: sand blown into ripples, bleached bones
@@ -65,7 +67,7 @@ export const CAVE_MOOD = {
     decor: { rate: 0.1, kinds: ['sandripple', 'sandripple', 'bleached', 'pebbles'] },
     hang: { rate: 0.4, kinds: ['sandfall', 'stalactite'] },
     motes: { kind: 'gust', n: 30, colors: ['#e8c890', '#d0a868', '#f4dcb0'], speed: [38, 4], life: [1.5, 3], glow: false },
-    dark: '14,9,3', wash: { rgb: '240,180,90', a: 0.04, pulse: 0 }, steps: 'sand',
+    dark: '14,9,3', wash: { rgb: '240,180,90', a: 0.04, pulse: 0 }, steps: 'sand', ring: { inner: 64, outer: 240, alpha: 0.66 },
   },
   tomb: {   // the Buried Streets: old paving, pottery, sand trickling down
     rock: { tint: ['#c8a878', 0.3], dress: 'cracked' },
@@ -79,14 +81,14 @@ export const CAVE_MOOD = {
     decor: { rate: 0.13, kinds: ['veinline', 'veinline', 'glowcap', 'pebbles'] },
     hang: { rate: 0.45, kinds: ['glowvein', 'glowvein', 'stalactite'] },
     motes: { kind: 'drift', n: 22, colors: ['#b890ff', '#8a5ad8', '#e0c8ff'], speed: [0, -5], life: [3, 6], glow: true },
-    dark: '8,3,14', wash: { rgb: '140,80,230', a: 0.05, pulse: 2.5 }, steps: 'stone',
+    dark: '8,3,14', wash: { rgb: '140,80,230', a: 0.05, pulse: 2.5 }, steps: 'stone', ring: { inner: 44, outer: 190, alpha: 0.84 },
   },
   necropolis: {   // the Drowned Necropolis: toppled masonry, moss, cold mist
     rock: { tint: ['#7a9088', 0.35], dress: 'moss' },
     decor: { rate: 0.14, kinds: ['puddle', 'masonry', 'masonry', 'algae', 'skull'] },
     hang: { rate: 0.5, kinds: ['mosscurtain', 'mosscurtain', 'drip'] },
     motes: { kind: 'drift', n: 16, colors: ['#a8c8c0', '#88a8a0'], speed: [5, 0], life: [6, 10], glow: false, size: 3 },
-    dark: '3,8,8', wash: { rgb: '90,150,140', a: 0.045, pulse: 8 }, steps: 'wet',
+    dark: '3,8,8', wash: { rgb: '90,150,140', a: 0.045, pulse: 8 }, steps: 'wet', ring: { inner: 44, outer: 190, alpha: 0.84 },
   },
   // The Ember Vent
   ember: {
@@ -94,21 +96,21 @@ export const CAVE_MOOD = {
     decor: { rate: 0.1, kinds: ['emberCrack', 'cinders', 'obsidian'] },
     hang: { rate: 0.3, kinds: ['soot', 'glowdrip'] },
     motes: { kind: 'rise', n: 24, colors: ['#ffb040', '#ff7a20'], speed: [3, -18], life: [1.5, 3], glow: true },
-    dark: '14,4,2', wash: { rgb: '255,90,20', a: 0.05, pulse: 3 }, steps: 'stone',
+    dark: '14,4,2', wash: { rgb: '255,90,20', a: 0.05, pulse: 3 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   slag: {   // the Slag Galleries: black slag, orange seams
     rock: { tint: ['#6a4a40', 0.4], dress: 'embers' },
     decor: { rate: 0.12, kinds: ['slaglump', 'slaglump', 'emberCrack', 'cinders'] },
     hang: { rate: 0.35, kinds: ['glowdrip', 'soot', 'soot'] },
     motes: { kind: 'rise', n: 26, colors: ['#ff9030', '#ffd060', '#ff6a18'], speed: [5, -20], life: [1.2, 2.6], glow: true },
-    dark: '14,5,2', wash: { rgb: '255,110,30', a: 0.055, pulse: 2.5 }, steps: 'stone',
+    dark: '14,5,2', wash: { rgb: '255,110,30', a: 0.055, pulse: 2.5 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   bellows: {   // the Bellows: brass, chains, bright sparks
     rock: { tint: ['#a86a48', 0.35], dress: 'embers' },
     decor: { rate: 0.12, kinds: ['scrap', 'scrap', 'cinders', 'emberCrack'] },
     hang: { rate: 0.4, kinds: ['chain', 'chain', 'soot'] },
     motes: { kind: 'rise', n: 22, colors: ['#ffe8a0', '#ffc050'], speed: [10, -30], life: [0.6, 1.4], glow: true },
-    dark: '16,7,2', wash: { rgb: '255,150,50', a: 0.05, pulse: 1.8 }, steps: 'stone',
+    dark: '16,7,2', wash: { rgb: '255,150,50', a: 0.05, pulse: 1.8 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   // The Smoke Peak (open air: no ring of dark)
   peak: {
@@ -142,6 +144,13 @@ export const CAVE_MOOD = {
   },
 };
 export const moodOf = (look) => CAVE_MOOD[look] || null;
+// Roadmap 163 (Nuno: "do the dark ring next"): the ring of dark round you in a cave. It was 18 px clear to 120 px at
+// 88% black, so on a 384 x 256 view everything past seven tiles was all but black and each band's floor, walls and
+// litter went unseen. Stardew's mines are dim, not blind: you see the room, and only the dark floors close in. Now it
+// is clear to 56 px and fades to 78% at 220 px; bright bands (lava, ice, crystal, sand) see further, oppressive ones
+// (the Veins, the Necropolis) less. The glow ring, a lit camp or lair, and sandblind still scale it.
+export const RING = { inner: 56, outer: 220, alpha: 0.78 };
+export const ringOf = (look) => ({ ...RING, ...(CAVE_MOOD[look]?.ring || {}) });
 // How often a tile carries decor, by position and look: a number in [0, 1), the same every time it is asked, so a
 // tile repainted in place (a rock broken: render/renderer.js patch) draws what it drew before.
 export function tileRoll(x, y, salt = 0) {
