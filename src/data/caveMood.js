@@ -3,8 +3,10 @@
 // floor pattern (tools/sprites/terrain.py THEME). One entry per look (a band's `look`, a zone's or a map's `theme`).
 // Drawn only: nothing here is saved, blocks a step or touches the economy.
 //
-//   rock    the rocks you mine, dressed for the band: tint [colour, strength] washes their grey, dress adds a touch on
-//           the rock's own pixels (moss, rime, glowing cracks, crystal points...); render/caveDecor.js dressRock.
+//   rock    the rocks you mine, drawn for the band (roadmap 165): base, the stone's colour (its outline, shade and light
+//           are worked from it); shapes, the outlines a rock of this band may take (render/caveDecor.js ROCK_SHAPES:
+//           boulder, wide, twin, slab, heap, angular, shard), picked by the tile; dress adds a touch on the rock's own
+//           pixels (moss, rime, glowing cracks, crystal points...). Ore flecks keep the ore's colour. dressRock.
 //   decor   small things lying on plain floor ('f'): rate, the share of floor tiles with one; kinds, picked by
 //           position (render/caveDecor.js FLOOR). Never on sand, ice, water or any piece.
 //   hang    what hangs from the rock face over the floor tile under a wall (roots, icicles, cobwebs...): rate, kinds
@@ -20,42 +22,42 @@
 export const CAVE_MOOD = {
   // The Hollow
   root: {   // the Rootways: roots through everything, soft soil, pale spores
-    rock: { tint: ['#a07848', 0.3], dress: 'moss' },
+    rock: { base: '#7e6a52', shapes: ['boulder', 'twin'], dress: 'moss' },
     decor: { rate: 0.16, kinds: ['rootlet', 'rootlet', 'mushroom', 'leaves', 'pebbles'] },
     hang: { rate: 0.55, kinds: ['roots', 'roots', 'vine'] },
     motes: { kind: 'drift', n: 26, colors: ['#d8e8a0', '#b8d878', '#f0f0c8'], speed: [3, -2], life: [5, 9], glow: true },
     dark: '10,7,2', wash: { rgb: '150,170,80', a: 0.035, pulse: 0 }, steps: 'path',
   },
   flooded: {   // the Flooded Galleries: wet stone, drips, green slime
-    rock: { tint: ['#6a8a80', 0.35], dress: 'wetline' },
+    rock: { base: '#557a74', shapes: ['wide', 'boulder'], dress: 'wetline' },
     decor: { rate: 0.15, kinds: ['puddle', 'puddle', 'algae', 'shells', 'pebbles'] },
     hang: { rate: 0.5, kinds: ['stalactite', 'stalactite', 'drip'] },
     motes: { kind: 'fall', n: 10, colors: ['#9fd0d8', '#c8eef2'], speed: [0, 150], life: [0.6, 1.2], glow: false },
     dark: '2,8,10', wash: { rgb: '40,130,140', a: 0.05, pulse: 7 }, steps: 'wet', ring: { inner: 48, outer: 200, alpha: 0.8 },
   },
   frost: {   // the Frost Halls: rime, icicles, falling snow
-    rock: { tint: ['#a8c8e8', 0.4], dress: 'rime' },
+    rock: { base: '#9ab8d4', shapes: ['angular', 'boulder'], dress: 'rime' },
     decor: { rate: 0.14, kinds: ['rimeflower', 'snowdrift', 'iceshard', 'pebbles'] },
     hang: { rate: 0.6, kinds: ['icicles', 'icicles', 'icicle'] },
     motes: { kind: 'drift', n: 34, colors: ['#ffffff', '#e0f0ff', '#c8e0f4'], speed: [-4, 9], life: [6, 10], glow: false },
     dark: '4,8,18', wash: { rgb: '150,190,255', a: 0.06, pulse: 0 }, steps: 'snow', ring: { inner: 64, outer: 240, alpha: 0.66 },
   },
   crypt: {   // the Bone Crypts: bones, cobwebs, cold candles, dust
-    rock: { tint: ['#c8c0b0', 0.25], dress: 'cracked' },
+    rock: { base: '#aaa496', shapes: ['slab', 'heap'], dress: 'cracked' },
     decor: { rate: 0.13, kinds: ['bones', 'bones', 'skull', 'urn', 'candle'] },
     hang: { rate: 0.4, kinds: ['cobweb', 'cobweb', 'chain'] },
     motes: { kind: 'drift', n: 18, colors: ['#9aa8c8', '#c8d0e8'], speed: [2, -3], life: [5, 9], glow: true },
     dark: '6,6,12', wash: { rgb: '110,120,170', a: 0.03, pulse: 9 }, steps: 'stone',
   },
   magma: {   // the Magma Rifts: glowing cracks, obsidian, rising embers
-    rock: { tint: ['#8a5040', 0.4], dress: 'embers' },
+    rock: { base: '#4e3a36', shapes: ['angular', 'twin'], dress: 'embers' },
     decor: { rate: 0.13, kinds: ['emberCrack', 'emberCrack', 'obsidian', 'cinders'] },
     hang: { rate: 0.35, kinds: ['glowdrip', 'soot'] },
     motes: { kind: 'rise', n: 30, colors: ['#ffb040', '#ff7a20', '#ffe08a'], speed: [4, -22], life: [1.5, 3], glow: true },
     dark: '16,4,2', wash: { rgb: '255,90,20', a: 0.06, pulse: 3 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   crystal: {   // the Crystal Hollows: crystals everywhere, twinkling light
-    rock: { tint: ['#a090d8', 0.35], dress: 'shards' },
+    rock: { base: '#8a76c4', shapes: ['shard', 'boulder', 'shard'], dress: 'shards' },
     decor: { rate: 0.15, kinds: ['crystals', 'crystals', 'geode', 'glitter'] },
     hang: { rate: 0.5, kinds: ['crystalspike', 'crystalspike', 'glowvein'] },
     motes: { kind: 'twinkle', n: 28, colors: ['#e0c8ff', '#a8e8ff', '#ffffff'], speed: [0, -2], life: [1, 2.2], glow: true },
@@ -63,28 +65,28 @@ export const CAVE_MOOD = {
   },
   // The Sunken Cavern
   sand: {   // the Drifts: sand blown into ripples, bleached bones
-    rock: { tint: ['#d8b078', 0.35], dress: 'sandcap' },
+    rock: { base: '#c49a62', shapes: ['wide', 'boulder'], dress: 'sandcap' },
     decor: { rate: 0.1, kinds: ['sandripple', 'sandripple', 'bleached', 'pebbles'] },
     hang: { rate: 0.4, kinds: ['sandfall', 'stalactite'] },
     motes: { kind: 'gust', n: 30, colors: ['#e8c890', '#d0a868', '#f4dcb0'], speed: [38, 4], life: [1.5, 3], glow: false },
     dark: '14,9,3', wash: { rgb: '240,180,90', a: 0.04, pulse: 0 }, steps: 'sand', ring: { inner: 64, outer: 240, alpha: 0.66 },
   },
   tomb: {   // the Buried Streets: old paving, pottery, sand trickling down
-    rock: { tint: ['#c8a878', 0.3], dress: 'cracked' },
+    rock: { base: '#b8955e', shapes: ['slab', 'heap'], dress: 'cracked' },
     decor: { rate: 0.13, kinds: ['shards', 'shards', 'brokenTile', 'bones', 'pebbles'] },
     hang: { rate: 0.45, kinds: ['sandfall', 'lintel'] },
     motes: { kind: 'drift', n: 20, colors: ['#e0c8a0', '#c8b088'], speed: [3, 2], life: [5, 9], glow: false },
     dark: '12,8,3', wash: { rgb: '230,170,90', a: 0.035, pulse: 0 }, steps: 'stone',
   },
   veins: {   // the Umbrite Veins: violet light pulsing through the rock
-    rock: { tint: ['#7a68a0', 0.4], dress: 'vein' },
+    rock: { base: '#5a4c78', shapes: ['angular', 'twin'], dress: 'vein' },
     decor: { rate: 0.13, kinds: ['veinline', 'veinline', 'glowcap', 'pebbles'] },
     hang: { rate: 0.45, kinds: ['glowvein', 'glowvein', 'stalactite'] },
     motes: { kind: 'drift', n: 22, colors: ['#b890ff', '#8a5ad8', '#e0c8ff'], speed: [0, -5], life: [3, 6], glow: true },
     dark: '8,3,14', wash: { rgb: '140,80,230', a: 0.05, pulse: 2.5 }, steps: 'stone', ring: { inner: 44, outer: 190, alpha: 0.84 },
   },
   necropolis: {   // the Drowned Necropolis: toppled masonry, moss, cold mist
-    rock: { tint: ['#7a9088', 0.35], dress: 'moss' },
+    rock: { base: '#6a7e72', shapes: ['slab', 'wide'], dress: 'moss' },
     decor: { rate: 0.14, kinds: ['puddle', 'masonry', 'masonry', 'algae', 'skull'] },
     hang: { rate: 0.5, kinds: ['mosscurtain', 'mosscurtain', 'drip'] },
     motes: { kind: 'drift', n: 16, colors: ['#a8c8c0', '#88a8a0'], speed: [5, 0], life: [6, 10], glow: false, size: 3 },
@@ -92,21 +94,21 @@ export const CAVE_MOOD = {
   },
   // The Ember Vent
   ember: {
-    rock: { tint: ['#8a5040', 0.35], dress: 'embers' },
+    rock: { base: '#5a4038', shapes: ['angular', 'twin'], dress: 'embers' },
     decor: { rate: 0.1, kinds: ['emberCrack', 'cinders', 'obsidian'] },
     hang: { rate: 0.3, kinds: ['soot', 'glowdrip'] },
     motes: { kind: 'rise', n: 24, colors: ['#ffb040', '#ff7a20'], speed: [3, -18], life: [1.5, 3], glow: true },
     dark: '14,4,2', wash: { rgb: '255,90,20', a: 0.05, pulse: 3 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   slag: {   // the Slag Galleries: black slag, orange seams
-    rock: { tint: ['#6a4a40', 0.4], dress: 'embers' },
+    rock: { base: '#4a3a36', shapes: ['twin', 'wide'], dress: 'embers' },
     decor: { rate: 0.12, kinds: ['slaglump', 'slaglump', 'emberCrack', 'cinders'] },
     hang: { rate: 0.35, kinds: ['glowdrip', 'soot', 'soot'] },
     motes: { kind: 'rise', n: 26, colors: ['#ff9030', '#ffd060', '#ff6a18'], speed: [5, -20], life: [1.2, 2.6], glow: true },
     dark: '14,5,2', wash: { rgb: '255,110,30', a: 0.055, pulse: 2.5 }, steps: 'stone', ring: { inner: 64, outer: 240, alpha: 0.62 },
   },
   bellows: {   // the Bellows: brass, chains, bright sparks
-    rock: { tint: ['#a86a48', 0.35], dress: 'embers' },
+    rock: { base: '#7a5a48', shapes: ['angular', 'heap'], dress: 'embers' },
     decor: { rate: 0.12, kinds: ['scrap', 'scrap', 'cinders', 'emberCrack'] },
     hang: { rate: 0.4, kinds: ['chain', 'chain', 'soot'] },
     motes: { kind: 'rise', n: 22, colors: ['#ffe8a0', '#ffc050'], speed: [10, -30], life: [0.6, 1.4], glow: true },
@@ -114,21 +116,21 @@ export const CAVE_MOOD = {
   },
   // The Smoke Peak (open air: no ring of dark)
   peak: {
-    rock: { tint: ['#9a7a68', 0.25], dress: 'ashcap' },
+    rock: { base: '#857066', shapes: ['boulder', 'wide'], dress: 'ashcap' },
     decor: { rate: 0.1, kinds: ['cinders', 'ashpile', 'pebbles'] },
     hang: { rate: 0.25, kinds: ['soot'] },
     motes: { kind: 'drift', n: 24, colors: ['#c8c4bc', '#a8a49c'], speed: [10, 8], life: [4, 7], glow: false },
     dark: '12,8,6', wash: null, steps: 'stone',
   },
   ash: {   // the Ash Slopes: ash falling, ash drifts
-    rock: { tint: ['#b8b4ac', 0.3], dress: 'ashcap' },
+    rock: { base: '#9a968e', shapes: ['wide', 'boulder'], dress: 'ashcap' },
     decor: { rate: 0.14, kinds: ['ashpile', 'ashpile', 'cinders', 'pebbles'] },
     hang: { rate: 0.3, kinds: ['soot'] },
     motes: { kind: 'drift', n: 40, colors: ['#d8d4cc', '#b0aca4', '#8a867e'], speed: [14, 10], life: [4, 7], glow: false },
     dark: '10,10,10', wash: null, steps: 'sand',
   },
   crown: {   // the Smoke Crown: sulphur crust, soot, embers on the wind
-    rock: { tint: ['#5a5048', 0.4], dress: 'sulphur' },
+    rock: { base: '#58504a', shapes: ['angular', 'boulder'], dress: 'sulphur' },
     decor: { rate: 0.12, kinds: ['sulphur', 'sulphur', 'cinders', 'obsidian'] },
     hang: { rate: 0.3, kinds: ['soot', 'sulphurcrust'] },
     motes: { kind: 'rise', n: 22, colors: ['#ff9030', '#c8c4bc', '#ffd060'], speed: [14, -12], life: [1.5, 3], glow: true },
@@ -136,7 +138,7 @@ export const CAVE_MOOD = {
   },
   // Maps
   sewer: {
-    rock: { tint: ['#6a8060', 0.3], dress: 'wetline' },
+    rock: { base: '#5e6e56', shapes: ['wide', 'boulder'], dress: 'wetline' },
     decor: { rate: 0.12, kinds: ['puddle', 'algae', 'algae', 'pebbles'] },
     hang: { rate: 0.4, kinds: ['drip', 'mosscurtain'] },
     motes: { kind: 'fall', n: 6, colors: ['#a8c8a0'], speed: [0, 140], life: [0.6, 1.1], glow: false },

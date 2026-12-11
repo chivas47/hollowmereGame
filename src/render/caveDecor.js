@@ -6,8 +6,9 @@
 // Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
-import { moodOf, decorAt } from '../data/caveMood.js';
 import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
+import { moodOf, decorAt, tileRoll } from '../data/caveMood.js';
+import { ROCKS } from '../data/minerals.js';
 
 const px = (g, X, Y, pts, c) => { for (const [a, b] of pts) r(g, X + a, Y + b, 1, 1, c); };
 // A wandering line of pixels from (x, y), steps chosen by R.
@@ -266,8 +267,54 @@ export function drawCaveDecor(g, x, y, look, above) {
   if (lie && !(hang && y > 0)) FLOOR[lie]?.(g, X, Y, rng(x * 3571 + y * 7727 + 29));   // one piece a tile: hangings win under a wall
 }
 
-// A rock (drawn by draw onto g at tile x, y), washed with the band's colour and dressed: both land only on the
-// rock's own pixels. Uses one small canvas, kept.
+// Roadmap 165: a mined rock drawn for its band. Before, every band's rocks were the one soft grey blob from the props
+// sheet washed in the band's colour, with no outline or shadow: the most repeated thing on a floor read as smudges.
+// Now each band's rocks take two or three of these outlines (data/caveMood.js rock.shapes, picked and mirrored by the
+// tile), outlined, lit from above, with a shadow cast under them; ore flecks in the ore's colour, then the band's
+// dress. 16 x 16, '#' is rock; a gap inside an outline splits it into stones (the heap). The bottom two rows are the
+// shadow's.
+const M = (...rows) => [...rows, '', ''].slice(0, 16).map((r) => r.padEnd(16, '.'));
+export const ROCK_SHAPES = {
+  boulder: M('', '', '', '.....######', '...##########', '..############', '..############', '.##############', '.##############', '.##############', '.##############', '..############', '..############', '...##########'),
+  wide: M('', '', '', '', '......####', '...##########', '..############', '.##############', '################', '################', '################', '.##############', '.##############', '..############'),
+  twin: M('', '', '', '..####', '.######..####', '.######.######', '##############', '###############', '###############', '################', '################', '################', '.##############', '..############'),
+  slab: M('', '', '', '', '..###########', '.#############', '.##############', '.##############', '.##############', '.##############', '.##############', '.##############', '.##############', '..############'),
+  heap: M('', '', '', '', '......###', '.....#####', '..##.#####.##', '.####.###.####', '.#####...######', '.#####.#.######', '..###.###.####', '.####.####.###', '.####.####.####', '..##...##...##'),
+  angular: M('', '', '', '......#', '.....####', '....#######', '...##########', '..#############', '.##############', '.##############', '###############', '.##############', '.#############', '...##########'),
+  shard: M('', '.......##', '.......##', '......####..#', '..#...####.###', '.###..####.###', '.###..####.###', '.###.######.##', '.####.####.###', '.####.####.####', '..###.####.###', '.##############', '.##############', '..############'),
+};
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (h, to, k) => { const a = hexRgb(h); return `rgb(${a.map((v) => Math.round(v + (to - v) * k)).join(',')})`; };
+// The outline, shade, body, light and highlight of a stone of colour base.
+export const rockInks = (base) => ({ out: mix(base, 0, 0.72), dark: mix(base, 0, 0.32), mid: mix(base, 0, 0), lit: mix(base, 255, 0.22), hi: mix(base, 255, 0.5) });
+// Which ink each pixel of a shape takes: 'out' on its edge, light along its top and left, shade along its bottom and
+// right, else the body; null outside. Mirrored when flip.
+export function rockPixels(shape, flip = false) {
+  const S = ROCK_SHAPES[shape], at = (x, y) => (x >= 0 && x < 16 && y >= 0 && y < 16 && S[y][flip ? 15 - x : x] === '#');
+  const run = (x, y, dx, dy) => { let n = 0; while (at(x + dx * (n + 1), y + dy * (n + 1))) n++; return n + 1; };   // pixels of rock this way, counting this one
+  const px = [];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (!at(x, y)) continue;
+    const edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
+    const up = run(x, y, 0, -1), down = run(x, y, 0, 1), left = run(x, y, -1, 0), right = run(x, y, 1, 0);
+    px.push([x, y, edge ? 'out' : up === 2 ? 'hi' : up === 3 || left === 2 ? 'lit' : down <= 3 || right === 2 ? 'dark' : 'mid']);
+  }
+  return px;
+}
+// The rock's own art on c (a 16 px canvas at 0, 0): the band's shape and inks, a crack, ore flecks.
+function bandRock(c, m, x, y, ore) {
+  const R = rng(x * 4271 + y * 6151 + 3), shape = m.shapes[Math.floor(tileRoll(x, y, 31) * m.shapes.length)], flip = tileRoll(x, y, 37) < 0.5;
+  const ink = rockInks(m.base), px = rockPixels(shape, flip), inner = px.filter((p) => p[2] === 'mid');
+  for (const [a, b, k] of px) { c.fillStyle = ink[k]; c.fillRect(a, b, 1, 1); }
+  if (inner.length) {   // a crack or two
+    c.fillStyle = ink.dark;
+    for (let n = 0; n < 2; n++) { let [a, b] = inner[Math.floor(R() * inner.length)]; for (let i = 0; i < 3; i++) { c.fillRect(a, b, 1, 1); a += R() < 0.5 ? 1 : 0; b += 1; } }
+  }
+  if (ore && inner.length) for (let n = 0; n < 3; n++) {   // flecks of ore, each with a glint
+    const [a, b] = inner[Math.floor(R() * inner.length)];
+    c.fillStyle = ore; c.fillRect(a, b, 2, 1 + (n !== 1)); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(a, b, 1, 1);
+  }
+}
 let scratch = null;
 export const DRESS = {
   moss(c, R) { for (let i = 0; i < 6; i++) c.fillRect(2 + (R() * 11 | 0), 3 + (R() * 3 | 0), 2, 1); c.fillStyle = '#7aa050'; c.fillRect(4 + (R() * 6 | 0), 4, 2, 1); },
@@ -285,13 +332,19 @@ const DRESS_INK = {
   moss: 'rgba(70,110,50,.85)', wetline: 'rgba(30,60,60,.45)', rime: 'rgba(230,245,255,.55)', cracked: 'rgba(20,16,12,.6)',
   embers: '#e8601e', shards: '#c8b0ff', sandcap: 'rgba(230,200,140,.6)', vein: '#b890ff', ashcap: 'rgba(200,196,188,.6)', sulphur: '#d8c040',
 };
-export function dressRock(g, x, y, look, draw) {
+// A mined rock at tile (x, y) for this look: its band's own (roadmap 165) with a shadow cast under it, or, for a look
+// without rock shapes, the props sheet's (draw) washed in the band's tint. t: the rock's character (its ore). Uses one
+// small canvas, kept.
+export function dressRock(g, x, y, look, draw, t) {
   const m = moodOf(look)?.rock;
   if (!m || typeof document === 'undefined') return draw(g);
   scratch ||= Object.assign(document.createElement('canvas'), { width: T, height: T });
   const c = scratch.getContext('2d');
   c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, T, T);
-  c.save(); c.translate(-x * T, -y * T); draw(c); c.restore();
+  if (m.shapes) {
+    r(g, x * T + 2, y * T + 14, 13, 1, 'rgba(0,0,0,.34)'); r(g, x * T + 3, y * T + 15, 11, 1, 'rgba(0,0,0,.16)');   // its shadow on the floor
+    bandRock(c, m, x, y, ROCKS[t]?.ore);
+  } else { c.save(); c.translate(-x * T, -y * T); draw(c); c.restore(); }
   c.globalCompositeOperation = 'source-atop';
   if (m.tint) { c.globalAlpha = m.tint[1]; c.fillStyle = m.tint[0]; c.fillRect(0, 0, T, T); c.globalAlpha = 1; }
   if (m.dress && DRESS[m.dress]) { c.fillStyle = DRESS_INK[m.dress]; DRESS[m.dress](c, rng(x * 4271 + y * 6151 + 3)); }
