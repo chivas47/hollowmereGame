@@ -2,7 +2,7 @@
 // its floor, what hangs from its rock faces, what floats in its air, the colour of its dark, its footsteps and sounds.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAVE_MOOD, decorAt, tileRoll } from '../src/data/caveMood.js';
+import { CAVE_MOOD, decorAt, tileRoll, RING, ringOf } from '../src/data/caveMood.js';
 import { BANDS } from '../src/data/hollow.js';
 import { CAVERN_BANDS } from '../src/data/sunken.js';
 import { VENT_BANDS, PEAK_BANDS } from '../src/data/climbs.js';
@@ -76,4 +76,16 @@ test('every band look has its own wall style in the terrain builder', () => {
   for (const look of LOOKS) assert.ok(styles[look], `${look} has a wall style`);
   const hollow = BANDS.filter((b) => b.look).map((b) => styles[b.look]);
   assert.equal(new Set(hollow).size, hollow.length, 'no two Hollow bands share walls');
+});
+
+// Roadmap 163: the ring of dark lets you see the room (it was clear to 18 px and 88% black past 120 px, seven tiles).
+test('the ring of dark: every band sees further than before, bright bands further still, the Veins and Necropolis less', () => {
+  for (const look of [...LOOKS, 'ember', 'sewer', 'rock', null]) {
+    const r = ringOf(look);
+    assert.ok(r.inner > 18 && r.outer > 120 && r.alpha < 0.88, `${look}: wider and softer than the old ring`);
+    assert.ok(r.inner < r.outer && r.alpha > 0.5, `${look}: still a cave, still dark at the edge`);
+  }
+  assert.deepEqual(ringOf('root'), RING, 'no ring of its own: the plain one');
+  for (const look of ['magma', 'frost', 'crystal', 'sand']) assert.ok(ringOf(look).outer > RING.outer, `${look} sees further`);
+  for (const look of ['veins', 'necropolis']) assert.ok(ringOf(look).outer < RING.outer && ringOf(look).alpha > RING.alpha, `${look} closes in`);
 });
