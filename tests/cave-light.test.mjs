@@ -35,3 +35,15 @@ test('a light flickers between 1 - flick and 1', () => {
   const L = { ...LIGHTS.decor.candle, ph: 1.3 };
   for (let t = 0; t < 20; t += 0.07) { const k = flicker(L, t); assert.ok(k <= 1 && k >= 1 - L.flick - 1e-9, `${t}: ${k}`); }
 });
+
+test('roadmap 168: the Rootways, the flooded caves, the Frost Halls and the Drifts have lights of their own, faint and sparse', () => {
+  const grid = Array.from({ length: 30 }, (_, y) => (y % 4 === 0 ? 'X' : 'f').repeat(40));
+  for (const look of ['root', 'flooded', 'sand', 'necropolis']) assert.ok(lightsIn(grid, look).length > 0, look);
+  const water = Array.from({ length: 20 }, () => 'ȶ'.repeat(30)), ice = Array.from({ length: 20 }, () => 'ɠ'.repeat(30));
+  for (const [g, L] of [[water, LIGHTS.tiles['ȶ']], [ice, LIGHTS.tiles['ɠ']]]) {
+    const n = lightsIn(g, 'frost').length / 600;
+    assert.ok(n > L.share * 0.5 && n < L.share * 1.6, `about ${L.share} of the tiles light (${n.toFixed(2)})`);
+    assert.ok(L.a < LIGHTS.tiles['~'].a && L.cut < LIGHTS.tiles['~'].cut, 'fainter than lava');
+  }
+  assert.ok(LIGHTS.decor.sunshaft.beam);
+});

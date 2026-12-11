@@ -25,6 +25,7 @@ export function drawGlows(c, lights, v, t, dim = 1) {
     const s = sprite(L.rgb); if (!s) break;
     c.globalAlpha = L.a * flicker(L, t) * dim;
     c.drawImage(s, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2);
+    if (L.beam) c.drawImage(s, L.x - L.r * 0.45, L.y - L.r * 3.4, L.r * 0.9, L.r * 3.6);   // roadmap 168: a shaft from above, down to its pool
   }
   c.restore();
 }
