@@ -222,6 +222,7 @@ src/
     livestock.js      shared animal rules: coop and barn levels, room, buying and hatching, friendship, grazing, products, quality
     coop.js           coop placement, coop animals, petting, feed
     caveMood.js       roadmap 161: a cave band's motes (updateMotes: drift, fall, rise, twinkle, gust; filled on arrival) and its light wash; layers 64, 92 and 96
+    caveLight.js      roadmap 164: a cave floor's lights (lightsHere, found once a floor or tile change), their glow (layer 95.5) and liftDark() for mine.js's ring of dark
     mine.js           floor generation for the Hollow, the Sunken Cavern the Ember Vent and the Smoke Peak (MINE.zone, MINE.eff), the forge room and the summit (v67), rocks, breakRock(), ladders, shafts, lighting
     health.js         hurtPlayer(), fainting
     floorTypes.js     v380 (roadmap 121d): the floor-type registry: defineFloor(key, impl), floorType(key), floorTypes() (what a type can define: layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon)
@@ -299,6 +300,7 @@ src/
     shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
+    caveLight.js      roadmap 164: drawGlows() (a light's coloured glow, added) and cutDark() (its hole in the ring of dark), one cached soft sprite per colour
     caveDecor.js      roadmap 161: (166) drawFloorPatch(); FLOOR and HANG pieces (each band's litter and what hangs from its rock faces), DRESS and dressRock() (a rock washed and dressed for its band); painted into the cached background by renderer.js
     mineArt.js        v380 (roadmap 121d): drawSign() (a marked ladder's board and icon), drawBig(), STAR, drawDarkness() (a dark floor's shade with light holes; v393 any fill: the Smoke Crown's grey veil)
     tiles.js          static art: grass, path, trees, water, rocks, buildings, cave tiles; v297: treeStamp(); v299: drawBed() (the farmhouse bed and every neighbour's), the wall phone; v375: joins(p, x, y, same) (which sides meet the same surface, from p.grid, which renderer.js passes), so a sheet of ice or water draws its edges only round its outside
@@ -527,7 +529,8 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 93 | gusts.js | The Ash Slopes' ash streaks in a gust |
 | 94 | smoke.js | The grey veil inside a bank of smoke |
 | 60 | treasure.js | Bomb blasts in the Hollow |
-| 95 | mine.js | Darkness around the player |
+| 95 | mine.js | Darkness around the player (roadmap 164: lifted round what glows, systems/caveLight.js liftDark) |
+| 95.5 | caveLight.js | What glows in a cave (lava, crystals, candles...): its coloured glow, over the dark (roadmap 164) |
 | 96 | caveMood.js | A cave band's embers, spores and crystal twinkles: their own light, over the dark (roadmap 161) |
 | 96 | weather.js, atmosphere.js | Rain, snow, mist (open-air maps, `underSky()`); lightning bolt and flash |
 | 97 | placeables.js, festivals.js | Lantern glow after dark |
