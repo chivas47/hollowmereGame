@@ -170,7 +170,7 @@ export function decorAt(look, x, y, list = 'decor') {
 // dark there (systems/caveLight.js). Before, only you (and a lit brazier or camp) gave light: lava, ember cracks,
 // crystals and candles were drawn but lit nothing. By tile character (any cave map) or by the floor's litter and
 // hangings (decorAt, so a light sits where its piece is drawn). Each: rgb, r (px the glow reaches), a (the glow's
-// strength), cut (how much of the dark it lifts at its heart, 0 to 1), flick (how deep it flickers, 0 to 1), rate (how
+// strength), cut (how much of the dark it lifts at its heart, 0 to 1), flick (how deep it flickers, 0 to 1: data/lighting.js flicker), rate (how
 // fast, radians a second), every (lava: one light every other tile, as a field of them would blur into one), share
 // (168: the part of these tiles that carry one, picked by the tile), beam (168: drawn standing up, a shaft from above).
 // Drawn only, never saved. The Bone Crypts' dark (and a dark floor's) keeps its own rules: there a light glows but
@@ -234,5 +234,3 @@ export function lightsIn(grid, look, T = 16) {
   } });
   return out;
 }
-// How bright a light is at time t (seconds): 1 at its brightest, down to 1 - flick, two slow waves so it never ticks.
-export const flicker = (L, t) => 1 - L.flick * (0.5 + 0.25 * Math.sin(t * L.rate + L.ph) + 0.25 * Math.sin(t * L.rate * 2.3 + L.ph * 1.7));

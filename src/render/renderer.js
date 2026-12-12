@@ -1,4 +1,5 @@
-// Composes a frame: cached background, ground layers, facing outline, y-sorted entities, overlays, the light of the hour, layers above it.
+// Composes a frame: cached background, ground layers, facing outline, the sun's shadows, y-sorted entities, then the
+// layers above them (the light pass among them, at data/lighting.js LIGHT_Z: systems/lighting.js).
 import { G } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
@@ -6,8 +7,6 @@ import { drawLayers, collectEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES } from '../data/seasons.js';
-import { LIGHT, NIGHT_FROM } from '../data/atmosphere.js';
-import { SANITY } from '../data/sanity.js';
 import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawBuilding, drawProp, coveredTiles, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { facing, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
@@ -23,9 +22,9 @@ import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
 import { WIND } from '../data/atmosphere.js';
 import { lean, shiftOf } from '../systems/wind.js';
-import { outdoorLights } from '../systems/nightlights.js';
 import { views, visible } from './views.js';
 import { drawCover } from './scenery.js';
+import { castShadows } from '../systems/lighting.js';
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -262,57 +261,9 @@ function drawWorld(c) {
   const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
   if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
-  collectEntities().sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
-  drawLayers(c, 50, 999);
-  const here = MAPS[G.S.map];
-  if (here.sky || (here.base !== 'cave' && here.base !== 'house')) tint(c);   // v394: a cave map under the sky (the Peak's floors) takes the hour's light
-  drawLayers(c, 1000, 1999);   // v72: above the tint (fireflies)
+  const entities = collectEntities();
+  castShadows(c, entities);   // outdoors by day, under everyone
+  entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
-}
-
-// v72: the light of the hour (data/atmosphere.js LIGHT); after dark it opens around the player.
-// v100: the blended keyframe of the hour, also for the indoor light (systems/indoors.js).
-export function lightAt(minute) {
-  const time = Math.min(minute, SANITY.dawn), k = LIGHT.findIndex((f) => f[0] > time);   // roadmap 138b: on to dawn (it stopped at the 2 am faint)
-  const [a, b] = k <= 0 ? [LIGHT[LIGHT.length - 1], LIGHT[LIGHT.length - 1]] : [LIGHT[k - 1], LIGHT[k]];
-  const f = b[0] === a[0] ? 0 : (time - a[0]) / (b[0] - a[0]), mix = (i) => Math.round(a[i] + (b[i] - a[i]) * f);
-  return { time, rgb: `${mix(1)},${mix(2)},${mix(3)}`, alpha: a[4] + (b[4] - a[4]) * f };
-}
-// v105: outdoor lights (systems/nightlights.js) cut pools out of it and glow warm over them. The pools and glows
-// are drawn once into two canvases, redrawn only when a light comes on or goes out.
-let shade = null, lit = { key: null, mask: null, glow: null };
-// v156: as large as the map, so pools and glows sit where their lights are on a map larger than the screen.
-const mapPx = () => { const s = sizeOf(G.S.map); return { width: s.w * T, height: s.h * T }; };
-const canvas = () => Object.assign(document.createElement('canvas'), mapPx());
-const fit = (cv) => { const p = mapPx(); if (cv.width !== p.width || cv.height !== p.height) Object.assign(cv, p); return cv; };
-function pool(g, l, r, a0, a1) {
-  const gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, r);
-  gr.addColorStop(0, a0); gr.addColorStop(1, a1);
-  g.fillStyle = gr; g.fillRect(l.x - r, l.y - r, r * 2, r * 2);
-}
-function lightCanvases(lights) {
-  const key = G.S.map + lights.map((l) => `${l.x},${l.y}`).join(';');
-  if (lit.key === key) return lit;
-  const mask = fit(lit.mask || canvas()), glow = fit(lit.glow || canvas()), m = mask.getContext('2d'), g = glow.getContext('2d');
-  m.clearRect(0, 0, mask.width, mask.height); g.clearRect(0, 0, glow.width, glow.height);
-  g.globalCompositeOperation = 'lighter';
-  for (const l of lights) { pool(m, l, l.r, 'rgba(0,0,0,.85)', 'rgba(0,0,0,0)'); pool(g, l, l.r * 0.8, `rgba(${l.rgb},.35)`, `rgba(${l.rgb},0)`); }
-  return (lit = { key, mask, glow });
-}
-function tint(c) {
-  const { time, rgb, alpha } = lightAt(G.S.time);
-  if (alpha <= 0.01) return;
-  const v = visible(), lights = outdoorLights(), k = lights.length ? fit(shade ||= canvas()).getContext('2d') : c;
-  if (lights.length) { k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, shade.width, shade.height); }
-  if (time < NIGHT_FROM) { k.fillStyle = `rgba(${rgb},${alpha})`; k.fillRect(v.x, v.y, v.w, v.h); }
-  else {
-    const p = G.view || G.S, g = k.createRadialGradient(p.x, p.y, T * 1.5, p.x, p.y, T * 7);
-    g.addColorStop(0, `rgba(${rgb},${alpha * 0.55})`); g.addColorStop(1, `rgba(${rgb},${alpha})`);
-    k.fillStyle = g; k.fillRect(v.x, v.y, v.w, v.h);
-  }
-  if (!lights.length) return;
-  const { mask, glow } = lightCanvases(lights);
-  k.globalCompositeOperation = 'destination-out'; k.drawImage(mask, 0, 0);
-  c.drawImage(shade, 0, 0);
-  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha; c.drawImage(glow, 0, 0); c.restore();
 }

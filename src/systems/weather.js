@@ -74,7 +74,7 @@ on('game:loaded', () => {
 const MIST_BANK = [[22, 0.06], [36, 0.1], [45, 0.14], [45, 0.16], [38, 0.12], [26, 0.08], [14, 0.05]];
 // Drop places over the far view's 384 x 256 px, wrapped to the view's own size as they fall (v289).
 const drops = Array.from({ length: 140 }, (_, i) => ({ x: (i * 97) % 384, y: (i * 53) % 256, s: 0.8 + ((i * 37) % 10) / 20 }));
-addLayer(96, (c) => {
+addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z): the night darkens the rain
   const S = G.S, kind = S.weather;
   if (!underSky(S.map) || kind === 'sun' || !WEATHER[kind]) return;
   const v = visible(), t = performance.now() / 1000, w = v.w, h = v.h;   // v289: the view's size (the near camera is smaller)

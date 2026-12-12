@@ -6,19 +6,20 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
+import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { venueMap } from '../data/venues.js';
 import { CRYPT, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, SARCOPHAGUS, SARCOPHAGUS_OPEN } from '../data/duskmarch.js';
 import { PIECES, PIECE_KEYS, AMBUSH, STONE, TOUGH, BARROW, CATA, GATES, SCONCES, GATE, GATE_OPEN, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN,
-  PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp } from '../data/catacombs.js';
+  PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp, OSSUARY_DARK } from '../data/catacombs.js';
 import { placePlayer } from './world.js';
 import { giveFind } from './gear.js';
 import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
-import { drawDark, drawFlame, drawSpikes, drawGallery } from '../render/catacombs.js';
+import { drawFlame, drawSpikes, drawGallery } from '../render/catacombs.js';
+import { SHAPES } from '../data/lighting.js';
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
   cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false } });
@@ -348,12 +349,19 @@ addLayer(9, (c) => {
   drawSpikes(c, PLATES, (x) => spikeUp(x, run.t));
   if (run.cracking.size || run.fallen.size) drawGallery(c, run.fallen, run.cracking, run.t);
 });
-addLayer(985, (c) => {
-  const S = G.S;
-  if (S?.map !== 'crypt') return;
-  const lit = SCONCES.filter((_, i) => C().sconces.includes(i));
-  for (const [x, y] of lit) drawFlame(c, x, y, run.t);
+const litSconces = () => SCONCES.filter((_, i) => C().sconces.includes(i));
+addLayer(985, (c) => {   // the flames shine over the dark
+  if (G.S?.map !== 'crypt') return;
+  for (const [x, y] of litSconces()) drawFlame(c, x, y, run.t);
   if (C().brazier) drawFlame(c, CATA.brazier.x, CATA.brazier.y, run.t, true);
-  const oss = CATA.zones.find((z) => z.id === 'ossuary').rect;
-  drawDark(c, oss, lit.map(([x, y]) => ({ x: x * T + 8, y: y * T + 10, r: T * 4.5 })), S, run.t);
+});
+// The ossuary's dark, lifted round each lit sconce and a little round you (data/catacombs.js OSSUARY_DARK).
+const O = OSSUARY_DARK, OSSUARY = CATA.zones.find((z) => z.id === 'ossuary').rect;
+addDark(({ mapId }) => (mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect: OSSUARY }] : null));
+addLight(({ mapId, viewer }) => {
+  if (mapId !== 'crypt') return null;
+  const out = litSconces().map(([x, y]) => ({ x: x * T + 8, y: y * T + 10, r: O.sconce.r * T, cut: 1, shape: SHAPES.sconce, wobble: O.sconce.wobble,
+    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, shadows: true, fixed: true }));
+  out.push({ x: viewer.x, y: viewer.y - 6, r: O.you.r * T, cut: O.you.cut, shape: SHAPES.sconce });
+  return out;
 });

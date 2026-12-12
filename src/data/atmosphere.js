@@ -105,6 +105,9 @@ export const AMBIENT_VOLUME = 0.05;
 export const INDOOR_DARK = 1.1;
 export const INDOOR_MIN = 0.45;
 export const INDOOR_WET = 0.2;
+// The room's dark (never past max: never pitch black), each light's glow (a: times the room's dark; r: of its reach;
+// wobble: a flame's size waving), and the small light round your own feet (r tiles, lifting cut).
+export const INDOOR = { rgb: '16,14,34', max: 0.72, glow: { a: 0.4, r: 0.8 }, wobble: 0.04, feet: { r: 2, cut: 0.5 } };
 export const LIGHTS = {
   hearth:    { r: 4.5, rgb: '255,150,60', flicker: true, fire: true },
   stove:     { r: 3, rgb: '255,150,60', flicker: true, fire: true },
@@ -177,7 +180,7 @@ export const SEASONAL = {
 };
 export const SEASONAL_MAX = 40;
 
-// v105: outdoor night lights. From FROM the dark outside (renderer.js tint) opens around lights, each with a warm
+// v105: outdoor night lights. From FROM the dark outside (systems/skylight.js) opens around lights, each with a warm
 // glow: lit windows, lamp posts in the village and town, and placed lanterns. Windows are glass rects in pixels from
 // the building's tile (the same on the code art and the sheets); each building goes dark at its until (minutes
 // from midnight, past 24 * 60 is after midnight) less up to `early` minutes, rolled per building and day.
@@ -190,9 +193,13 @@ export const NIGHT_LIGHTS = {
     lodge: { glass: [[7, 18, 6, 4], [35, 18, 6, 4]], until: 24 * 60 },
   },
   early: 90,
-  window: { r: 1.6, rgb: '255,200,110' },
-  lamp: { r: 3.5, rgb: '255,214,140' },
-  lantern: { r: 3, rgb: '255,200,110' },
+  // Each kind: r (tiles), rgb, and a flame's flicker (flick: how deep, rate: how fast; data/lighting.js flicker).
+  // Every light lifts `cut` of the dark at its heart and glows `glow` (times the night's dark) out to glowR of its r.
+  window: { r: 1.6, rgb: '255,200,110', flick: 0.05, rate: 2 },
+  lamp: { r: 3.5, rgb: '255,214,140', flick: 0.12, rate: 7 },
+  lantern: { r: 3, rgb: '255,200,110', flick: 0.18, rate: 8 },
+  float: { r: 1.6, rgb: '255,190,110', flick: 0.2, rate: 6 },   // v110: the Lantern Float's lanterns on the water
+  cut: 0.85, glow: 0.35, glowR: 0.8,
   // Lamp posts: [x, y] tiles, lit the whole night and solid on the map.
   lamps: { village: [[8, 5], [15, 5], [7, 10], [18, 9]], town: [[11, 9], [9, 13], [11, 13]] },
 };

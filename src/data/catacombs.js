@@ -70,6 +70,9 @@ export function barrowGrid() {
 // ---- the chapel catacombs (60 x 40) ----
 // land: where the chapel door brings you; out: its exit; camp: where it brings you once the brazier burns.
 // zones: [x0, y0, x1, y1] inclusive, in the order you walk them; dead: [kind, x, y] met each visit you walk in.
+// The ossuary's dark (systems/catacombs.js, through the lighting engine): nearly black over its zone, lifted round each
+// lit sconce (r tiles, its flame's size waving by wobble, a warm glow out to glow.r of its reach) and a little round you.
+export const OSSUARY_DARK = { rgb: '6,5,12', alpha: 0.94, sconce: { r: 4.5, wobble: 0.05, glow: { rgb: '255,170,80', a: 0.32, r: 0.7 } }, you: { r: 2.4, cut: 0.95 } };
 export const CATA = {
   w: 60, h: 40, land: { x: 9, y: 36 }, out: { x: 9, y: 37 }, camp: { x: 40, y: 7 },
   zones: [

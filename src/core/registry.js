@@ -34,6 +34,24 @@ export function guarded(u, arg) {
   }
 }
 
+// Lighting (systems/lighting.js, data/lighting.js for the shapes): what darkens the map being drawn and what lights
+// it. fn(ctx) gets { mapId, map, view (the world rect drawn), viewer (the farmer it follows), t (seconds), minute }
+// and returns a list (or null): addDark's of darks { rgb, alpha, rect?, deep? }, addLight's of lights. Each system
+// answers only for the maps it knows (indoors for rooms, the mine for its floors, the night lights outside).
+const darks = [], lights = [];
+export function addDark(fn) { darks.push({ fn }); }
+export function addLight(fn) { lights.push({ fn }); }
+const gather = (list, ctx) => {
+  const out = [];
+  for (const p of list) {
+    try { const got = p.fn(ctx); if (got) for (const x of got) out.push(x); }
+    catch (e) { if (!failed.has(p)) { failed.add(p); console.error('A game system failed and was skipped:', e); } }
+  }
+  return out;
+};
+export const collectDarks = (ctx) => gather(darks, ctx);
+export const collectLights = (ctx) => gather(lights, ctx);
+
 // Entities: things drawn sorted by their y (player, NPCs, animals later).
 const entityProviders = [];
 export function addEntities(fn) { entityProviders.push(fn); }

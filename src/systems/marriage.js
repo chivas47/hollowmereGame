@@ -10,6 +10,7 @@ import { PENDANT, CHORE_CHANCE, BREAKFASTS, BOATMAN, WEDDING_VOWS, WEDDING_VOW }
 import { drawPerson } from '../render/sprites.js';
 import { weatherNow } from './weather.js';
 import { addItem } from './quality.js';
+import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || id;
 const rainy = () => !!weatherNow().waters && G.S.weather !== 'mist';
@@ -31,7 +32,7 @@ addInteraction(99, ({ tx, ty, mapId }) => {
   emit('ui:boatman');
   return true;
 });
-addEntities(() => (!boatmanHere() ? [] : [{ y: PENDANT.seller.y * T + 12, draw: (c) => drawPerson(c, PENDANT.seller.x * T + 8, PENDANT.seller.y * T + 12, 'up', false, 0, BOATMAN.look) }]));
+addEntities(() => (!boatmanHere() ? [] : [{ y: PENDANT.seller.y * T + 12, cast: castOf('person', PENDANT.seller.x * T + 8), draw: (c) => drawPerson(c, PENDANT.seller.x * T + 8, PENDANT.seller.y * T + 12, 'up', false, 0, BOATMAN.look) }]));
 
 // ---- The wedding ----
 on('day:start', () => {

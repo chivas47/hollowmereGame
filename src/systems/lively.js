@@ -1,7 +1,7 @@
 // v302: the world in motion. Things drawn once into a map's cached background (render/renderer.js) that read
 // better moving get a small animated layer over it, on the map you are on only: smoke from chimneys, the fountain's
 // water, the mill's sails, the clock tower's hands (the time of day), rings on the fish pond, sprinklers at work in
-// the morning, surf on the sand and lamps that flicker after dark. Drawn only, never saved.
+// the morning, surf on the sand. (Lamps flicker through the lighting engine: data/atmosphere.js NIGHT_LIGHTS.) Drawn only, never saved.
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer } from '../core/registry.js';
@@ -13,11 +13,10 @@ import { r, rng } from '../render/pixel.js';
 import { millSails } from '../render/tiles.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
-import { outdoorLights, ownerOf } from './nightlights.js';
+import { ownerOf } from './nightlights.js';
 import { homeNow } from './npcs.js';
 import { cold } from './villageWeather.js';
 import { SMOKE } from '../data/villageWeather.js';
-import { lightAt } from '../render/renderer.js';
 
 const now = () => performance.now() / 1000;
 const winter = () => today().season === 'Winter';
@@ -163,18 +162,4 @@ addLayer(7, (c) => {
     else if (side === 'w') { c.fillRect(X, Y, 1 + reach, T); }
     else c.fillRect(X + T - 1 - reach, Y, 1 + reach, T);
   }
-});
-
-// ---- Lamps flicker after dark: a small warm glow over each light, each at its own pace ----
-addLayer(1001, (c) => {
-  const { alpha } = lightAt(G.S.time);
-  if (alpha < 0.15 || MAPS[G.S.map]?.base === 'house' || MAPS[G.S.map]?.base === 'cave') return;
-  const t = now();
-  c.save(); c.globalCompositeOperation = 'lighter';
-  for (const l of outdoorLights()) {
-    const f = 0.5 + 0.5 * Math.sin(t * 9 + l.x * 0.7) * Math.sin(t * 5.3 + l.y * 0.3);
-    c.fillStyle = `rgba(${l.rgb},${(0.08 + 0.1 * f).toFixed(3)})`;
-    c.fillRect(l.x - 3, l.y - 3, 6, 6); c.fillRect(l.x - 2, l.y - 4, 4, 8);
-  }
-  c.restore();
 });

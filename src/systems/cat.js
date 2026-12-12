@@ -7,6 +7,7 @@ import { notify } from '../core/events.js';
 import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
 import { CAT } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
+import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const indoors = () => ['rain', 'storm', 'snow'].includes(G.S.weather);
 const spotAt = (day, block) => CAT.spots[Math.floor(rng(day * 97 + block * 13)() * CAT.spots.length)];
@@ -38,7 +39,7 @@ function drawCat(c, p) {
   r(c, x + 3, y - 6, 1, 1, '#e9c46a');
 }
 
-addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, draw: (c) => drawCat(c, p) }] : []; });
+addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, cast: castOf('pet', p.x), draw: (c) => drawCat(c, p) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
 addInteraction(64, ({ tx, ty }) => {

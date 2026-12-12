@@ -114,7 +114,7 @@ function lanterns() {
   if (mine) one(mine.x, mine.at, 99);
   return out;
 }
-export const floatLights = () => lanterns().map((l) => ({ x: l.x, y: l.y, r: 1.6 * T, rgb: '255,190,110' }));
+export const floatLights = () => lanterns().map((l) => ({ x: l.x, y: l.y }));   // lit as data/atmosphere.js NIGHT_LIGHTS.float
 
 const drawLantern = (c, x, y) => {
   r(c, x - 3, y + 2, 6, 1, 'rgba(0,0,0,.3)');

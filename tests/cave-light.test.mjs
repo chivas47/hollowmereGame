@@ -1,7 +1,8 @@
-// Roadmap 164: what glows in a cave lights it (data/caveMood.js LIGHTS, lightsIn, flicker).
+// Roadmap 164: what glows in a cave lights it (data/caveMood.js LIGHTS, lightsIn; data/lighting.js flicker).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIGHTS, lightsIn, flicker, decorAt, CAVE_MOOD } from '../src/data/caveMood.js';
+import { LIGHTS, lightsIn, decorAt, CAVE_MOOD } from '../src/data/caveMood.js';
+import { flicker } from '../src/data/lighting.js';
 import { CRYPT, LAVA } from '../src/data/hollow.js';
 
 test('lava lights every other tile, at the tile middle', () => {
