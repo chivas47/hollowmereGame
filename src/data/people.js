@@ -13,18 +13,22 @@
 //   brows, browColour 180b: a BROWS key or none, in the hair colour unless browColour names one
 //   nose, mouth, face 180b: a NOSES, MOUTHS or FACES key, or none (the face every body had)
 //   marks      180b: a list of MARKS keys (freckles, a mole...), drawn in that order
+//   hairTone, hairColour2  180c: a HAIR_TONES key or none, and the second colour (the hair's own if none)
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
 import { PERSON } from './personSheet.js';
 
-export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding' };
-export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goatee' };
+export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding',
+  wavy: 'Wavy', coily: 'Coily', braids: 'Braids', locs: 'Locs', bob: 'Bob', buzz: 'Buzz cut' };   // 180c: the last six
+export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goatee', stubble: 'Stubble', sideburns: 'Sideburns', chinstrap: 'Chinstrap' };   // 180c: the last three
+// 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person.py (tone parts).
+export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron' };
 export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
-export const LONG_HAIR = ['long', 'ponytail'];
+export const LONG_HAIR = ['long', 'ponytail', 'wavy', 'locs'];
 // 180b: the face's parts (tools/sprites/person.py face, eyes, brows, nose, mouth and mark files). A look without them
 // has round eyes and nothing else: the face every person had before.
 export const EYES = { round: 'Round', bright: 'Bright', narrow: 'Narrow', wide: 'Wide', lashes: 'Lashes' };
@@ -50,7 +54,7 @@ export function lookOf(p) {
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
     face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: known('brows', p.brows || ''),   // 180b
-    nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''),
+    nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''), tone: known('tone', p.hairTone || ''),   // 180c
     marks: (Array.isArray(p.marks) ? p.marks : []).filter((k, i, a) => known('mark', k) && a.indexOf(k) === i),
   };
 }
@@ -62,7 +66,7 @@ export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body];
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
     hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, scarf: p.scarf, bag: p.bag, ink: null,
-    eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair };   // 180b
+    eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair };   // 180b; 180c: hair2
   const bands = (parts) => {
     const out = [];
     for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
@@ -74,7 +78,7 @@ export function personParts(p) {
   return {
     body: bands([L.body === 'child' ? 'body:child' : 'body', L.outfit && `outfit:${L.outfit}`, L.gear && `gear:${L.gear}`, L.arms && `arms:${L.arms}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
-      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,
   };
 }

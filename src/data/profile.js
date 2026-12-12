@@ -13,6 +13,7 @@ export const LOOKS = {
   eyeColour: ['#2b211a', '#5a3a22', '#8a5a2a', '#3d6a8f', '#6a9ac8', '#4a7a4a', '#7a8a6a', '#6a6a7a', '#6a4a8a'],   // 180b: the first is the eyes everyone had
   browColour: ['#5a3a22', '#2b211a', '#d9a441', '#b5452f', '#cfcac2', '#7a6a5a'],   // 180b: or, by default, the hair's
 };
+LOOKS.hairColour2 = LOOKS.hair;   // 180c: the second hair colour is picked from the hair's palette
 export const PETS = { cat: 'Cat', dog: 'Dog', turtle: 'Turtle' };
 export const NAME_MAX = 16;
 // v334 (roadmap 116c): a name typed with a controller (ui/letterpad.js): the letters as rows of buttons the pad moves
@@ -45,7 +46,7 @@ export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look })
 // A beard one time in three, glasses one in five; never a hat (a new farmer starts bare-headed). 180b: face, the
 // face's parts by kind ({ eyes, brows, nose, mouth, face, marks }: lists of keys): eyes and a colour always, brows
 // most of the time (in the hair's colour), a nose or a mouth half the time, a face shape one in three, each mark one
-// in eight.
+// in eight. 180c: face.tones, the hair's second colours.
 export function randomLook(R, styles, beards, face = null) {
   const any = (a) => a[Math.floor(R() * a.length)];
   const hairStyle = any(styles);
@@ -54,5 +55,6 @@ export function randomLook(R, styles, beards, face = null) {
   if (face) Object.assign(look, { eyes: any(face.eyes), eyeColour: any(LOOKS.eyeColour), brows: R() < 0.8 ? any(face.brows) : '', browColour: '',
     nose: R() < 0.5 ? any(face.nose) : '', mouth: R() < 0.5 ? any(face.mouth) : '', face: R() < 1 / 3 ? any(face.face) : '',
     marks: face.marks.filter(() => R() < 1 / 8) });
+  if (face?.tones) Object.assign(look, { hairTone: R() < 0.2 ? any(face.tones) : '', hairColour2: any(LOOKS.hair) });   // 180c: a second colour one time in five
   return look;
 }

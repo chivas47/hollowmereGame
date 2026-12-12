@@ -14,6 +14,8 @@
 #   brows:<k>    180b: brows in the brow colour, under the fringe                                  brows-<k>.png
 #   nose:<k>, mouth:<k>, mark:<k>   180b: a nose and lips in skin shades and lip ink; freckles, a mole, a scar, a
 #                birthmark, a tattoo in ink. Drawn before the hair, so a fringe or a beard covers them   nose-<k>.png ...
+#   tone:<k>~<m> 180c: a second hair colour over hair:<k> (and tone:<k>@hat~<m> over the trimmed one), worked out
+#                from the style's own pixels, never drawn: highlights, roots, tips or a two-tone split (TONES)
 #   hair:<k>     hair styles; hair:<k>@hat is the same style trimmed to sit under a hat (worked out)  hair-<k>.png
 #   beard:<k>    beards, in the beard colour                                                   beard-<k>.png
 #   extra:<k>    small extras over the head and neck: glasses, a scarf                          extra-<k>.png
@@ -51,7 +53,7 @@ INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90
        'M': (156, 74, 70, 255), 'K': (128, 78, 48, 150), 'J': (64, 40, 32, 230), 'Z': (232, 176, 160, 220),   # 180b: lips and marks
        'Q': (150, 70, 60, 120), 'e': (54, 74, 122, 210)}
 UNDER = {'E': 'skin', 'R': 'skin'}   # ink that sits on a tinted pixel (the eye and cheek are on the face)
-LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'beard', 'hat', 'band', 'ink']
+LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'hair2', 'beard', 'hat', 'band', 'ink']
 
 # ---------------- the art: art/person/*.png (art/README.md) ----------------
 # body.png, body-child.png: rows down, up, right (left is right mirrored); columns stand, step a, pass, step b, seated.
@@ -85,6 +87,20 @@ CHILD_DY = 2
 
 # 134c: arms parts are not drawn as art: frame() finds the body's hands in each frame (ARMS[k] says what to do).
 ARMS = {'short': 'the forearm above each hand bare, in skin', 'mittens': 'the hands in the scarf colour'}
+
+# 180c: a second hair colour, picked out of a hair frame's pixels (frame space, after bob, seat and mirror), keeping
+# each pixel's own shade. Two-tone splits the head down the middle facing you or away, and front from back from the side
+# (so left stays the mirror of right).
+TONES = ['highlights', 'roots', 'tips', 'split']
+def tone_pick(mode, px, view):
+    if not px: return {}
+    ys = [y for _, y in px]; top, low = min(ys), max(ys)
+    lit = 255 if any(v[0] == 255 for v in px.values()) else 205   # a style with no lit pixels (the buzz cut) streaks its shade
+    keep = {'roots': lambda x, y, t: y <= top + 1,
+            'tips': lambda x, y, t: y >= low - 1 and low - top >= 3,
+            'highlights': lambda x, y, t: t == lit and x % 3 == 1 and y > top,
+            'split': lambda x, y, t: x < 8 if view in ('down', 'right') else x >= 8}[mode]
+    return {q: v for q, v in px.items() if keep(q[0], q[1], v[0])}
 
 HAT_LINE = 4   # under a hat, only hair from this person-space row down shows (hair:<k>@hat)
 
@@ -195,7 +211,7 @@ def pose_frame(part, view, pose, base_solid):
     v = 'right' if view == 'left' else view
     f = frame(part, v, 0, {} if part in ('body', 'body:child') else base_solid.get(v, set()))
     ops = POSE_OPS['child' if part == 'body:child' else 'adult'][pose][v]
-    if part.startswith(('hair', 'beard', 'extra', 'hat') + FACE_KINDS): ops = []
+    if part.startswith(('hair', 'beard', 'extra', 'hat', 'tone') + FACE_KINDS): ops = []
     snap = {L: dict(px) for L, px in f.items()}
     at = lambda q: next(((L, px[q]) for L, px in snap.items() if q in px and L != 'ink'), None)
     added = []
@@ -270,6 +286,10 @@ def art(name, view, step):
 
 def frame(part, view, step, base, seated=False):
     """{layer: {(x, y): tone or rgba}} for one part in one frame. base: the body's pixels, for overlay outlines."""
+    if part.startswith('tone:'):   # 180c: from the hair frame itself (already walked, bobbed, seated, mirrored, outlined)
+        style, _, mode = part[5:].partition('~')
+        got = tone_pick(mode, frame(f'hair:{style}', view, step, base, seated).get('hair', {}), view)
+        return {'hair2': got} if got else {}
     if part in ('body', 'body:child'):
         cols = load('body' if part == 'body' else 'body-child')['right' if view == 'left' else view]
         tint, ink = cells(cols[STEPS if seated else step])
@@ -305,6 +325,7 @@ def parts():
     ps = ['body', 'body:child'] + [f'outfit:{k}' for k in OUTFIT] + [f'gear:{k}' for k in GEAR] + [f'arms:{k}' for k in ARMS]
     for kind in FACE_KINDS: ps += [f'{kind}:{k}' for k in FACE[kind]]
     for k in HAIR: ps += [f'hair:{k}', f'hair:{k}@hat']
+    for k in HAIR: ps += [f'tone:{k}{h}~{m}' for h in ('', '@hat') for m in TONES]   # 180c
     ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'hat:{k}' for k in HAT]
     return ps
 
@@ -359,7 +380,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]   # the PNG's revision, in its URL (render/sheets.js)
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('hat', HAT))}
-    styles.update({k: list(FACE[k]) for k in FACE_KINDS})
+    styles.update({k: list(FACE[k]) for k in FACE_KINDS}); styles['tone'] = list(TONES)
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
         f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
