@@ -409,7 +409,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 |---|---|---|
 | `addInteraction(priority, fn)` | What Use does. `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
 | `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames, the ossuary's dark and the Gravewarden's bar.) |
-| `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes. |
+| `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
 | `addHold(fn)` | A reason the farmer cannot act; `fn()` returns true while it lasts. systems/cutscene.js holds while `G.cut`. | While any hold is on, world updaters stand still and health.js refuses harm; for `HURT.grace` s after a cutscene ends, harm is still refused (`G.graceT`). |
