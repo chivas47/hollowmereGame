@@ -141,6 +141,22 @@ Esc or the Menu button opens a wooden board of picture tiles (pixel icons in ren
 
 v274 (90c): every dialog (the Bag, Crafting, the Journal, shops, talking, the new game screen and the rest) wears the same board, ribbon title and parchment page; the dialogs' text colours flip to ink through the palette variables, so their contents are unchanged. Resume and Undo sit at the foot. Esc or B on a page goes back to the tiles; on the tiles it closes the menu. Before a farm is loaded (the title screen) only Sound, Display, Effects, Controls and Help show. Notices that arrive while it is open sit under its title.
 
+## The new game screen (roadmap 180a)
+
+Opened by New farm. A large preview of your farmer beside five tabs; what you type survives a tab change.
+
+| Part | What it does |
+|---|---|
+| Preview | The farmer at 4x to 10x (zoom buttons), turned to the front, either side or the back, standing or walking. |
+| Randomise | A random skin, hair colour and style, clothes and shoes; a beard one time in three, glasses one in five; never a hat. Names, pet and farm are kept. |
+| Look | Skin (10), hair colour (14), hair style, facial hair, glasses. |
+| Clothes | Shirt (12), trousers (8), shoes (6). You start bare-headed and own the straw hat (Wardrobe tab of the bag). |
+| You | Your name, the farm's name, a favourite thing. |
+| Pet | Cat, dog or turtle, its look and name. |
+| Farm | The layout and the difficulty. |
+
+The rest of the character creator (face parts, hair textures, body types, clothes in layers, pronouns, traits, a salon) is planned in the roadmap, 180b to 180i.
+
 ## The title screen (v271, roadmap 89b)
 
 Shown every time the game opens (Nuno), before any farm is loaded, over a living valley drawn in code (render/title.js): the farm at dawn, the sun rising, clouds and birds drifting, smoke from the farmhouse, in the season of the farm last played (spring blossom, summer fireflies, autumn leaves, winter snow). Its buttons (ui/title.js):
