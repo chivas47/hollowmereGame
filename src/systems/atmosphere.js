@@ -1,5 +1,5 @@
 // Atmosphere (v72): falling water, rain splashes, storm lightning with thunder, and wildlife.
-// Drawn only, never saved. The light of the hour is in render/renderer.js, ambient sound in audio/ambience.js.
+// Drawn only, never saved. The light of the hour is in systems/skylight.js (the lighting engine), ambient sound in audio/ambience.js.
 import { G } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
@@ -62,7 +62,7 @@ addUpdater((dt) => {
   storm.bolt = pts;
   emit('sfx', 'thunder');
 });
-addLayer(96, (c) => {
+addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z), as the hour tinted it before
   if (!storm.flash || !underSky(G.S.map)) return;
   const v = visible(); c.fillStyle = `rgba(255,255,240,${storm.flash * 2})`; c.fillRect(v.x, v.y, v.w, v.h);
   const p = storm.bolt;

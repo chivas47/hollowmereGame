@@ -93,7 +93,7 @@ test('nothing is saved', () => {
 });
 
 test('the small hours are darker, never pitch black, and dawn greys in before 6 am', async () => {
-  const { lightAt } = await import('../src/render/renderer.js');
+  const { lightAt } = await import('../src/systems/lighting.js');
   const at = (h) => lightAt(h * 60).alpha;
   assert.ok(at(27) > at(26) && at(26) > at(23), 'darker after 2 am than before');
   for (const h of [2, 3, 4, 5]) assert.ok(at(h + 24) <= 0.8, `${h} am not pitch black`);

@@ -9,7 +9,9 @@ import { on, retile } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { FUMAROLE } from '../data/climbs.js';
-import { drawDarkness } from '../render/mineArt.js';
+import { visible } from '../render/views.js';
+import { drawVeil } from '../render/lighting.js';
+import { ramp } from '../data/lighting.js';
 import { MINE } from './mine.js';
 import { distances, standOn } from './hollowGen.js';
 
@@ -64,10 +66,9 @@ addLayer(91, (c) => {
     c.fillStyle = gr; c.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
   }
 });
-const veil = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 addLayer(94, (c) => {
-  if (G.S.map !== 'mine' || !MINE.smoke || !veil) return;
-  const p = G.view || G.S, v = G.drawing;
-  if (!inSmoke(p.x, p.y - 8) || !v) return;
-  drawDarkness(c, veil, { x: v.cam, y: v.camY, w: v.w, h: v.h }, [{ x: p.x, y: p.y - 8, inner: MINE.smoke.vision * 0.4, outer: MINE.smoke.vision }], 'rgba(96,92,88,.94)');
+  if (G.S.map !== 'mine' || !MINE.smoke) return;
+  const p = G.view || G.S;
+  if (!inSmoke(p.x, p.y - 8)) return;
+  drawVeil(c, visible(), 'rgba(96,92,88,.94)', [{ x: p.x, y: p.y - 8, inner: MINE.smoke.vision * 0.4, outer: MINE.smoke.vision }], ramp);
 });

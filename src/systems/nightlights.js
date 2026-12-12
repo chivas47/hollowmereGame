@@ -1,11 +1,12 @@
 // Outdoor night lights (v105): windows light up after dusk and go dark at bedtime (v151: a cottage only while its
 // owner is in), lamp posts stand along the
 // village and town paths, and placed lanterns light the ground around them (data/atmosphere.js NIGHT_LIGHTS).
-// render/renderer.js cuts outdoorLights() out of the dark; this file draws the lit glass and the lamp posts.
+// They light the dark through the lighting engine (core/registry.js addLight); this file also draws the lit glass
+// and the lamp posts.
 // Drawn only, never saved.
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { addLayer, addEntities } from '../core/registry.js';
+import { addLayer, addEntities, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
@@ -14,6 +15,7 @@ import { parsePlaceKey } from './world.js';
 import { floatLights } from './traditions.js';
 import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
+import { lightAt } from './lighting.js';
 
 const outdoors = () => !!MAPS[G.S.map] && !MAPS[G.S.map].base;
 const night = () => G.S.time >= N.from;
@@ -39,21 +41,30 @@ function litWindows() {
 }
 const lampsHere = () => N.lamps[G.S.map] || [];
 
-// Every light outside right now: { x, y, r (px), rgb }. Empty by day and indoors.
+// Every light outside right now: { x, y, r (px), rgb, flick, rate }. Empty by day and indoors.
 export function outdoorLights() {
   if (!outdoors() || !night()) return [];
-  const out = litWindows().map((g) => ({ x: g.x + g.w / 2, y: g.y + g.h + 4, r: N.window.r * T, rgb: N.window.rgb }));
-  for (const [x, y] of lampsHere()) out.push({ x: x * T + 8, y: y * T - 4, r: N.lamp.r * T, rgb: N.lamp.rgb });
+  const one = (x, y, kind) => ({ x, y, r: kind.r * T, rgb: kind.rgb, flick: kind.flick, rate: kind.rate });
+  const out = litWindows().map((g) => one(g.x + g.w / 2, g.y + g.h + 4, N.window));
+  for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
   for (const [k, p] of Object.entries(G.S.placed)) {
     if (!PLACEABLES[p.kind]?.glow) continue;   // 137c: the paper lantern too
     const at = parsePlaceKey(k);
-    if (at.map === G.S.map) out.push({ x: at.x * T + 8, y: at.y * T + 6, r: N.lantern.r * T, rgb: N.lantern.rgb });
+    if (at.map === G.S.map) out.push(one(at.x * T + 8, at.y * T + 6, N.lantern));
   }
-  out.push(...floatLights());   // v110: the Lantern Float on the beach
+  for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
   return out;
 }
+// Each lifts the dark round it (N.cut) and glows warm over it, as strongly as the night is dark.
+addLight(({ minute }) => {
+  const list = outdoorLights();
+  if (!list.length) return null;
+  const { alpha } = lightAt(minute);
+  return list.map((l) => ({ x: l.x, y: l.y, r: l.r, cut: N.cut, flick: l.flick, rate: l.rate, ph: (l.x * 0.7 + l.y * 0.3) % 6.283,
+    glow: { rgb: l.rgb, a: N.glow * alpha, r: l.r * N.glowR } }));
+});
 
-// Lit glass, drawn over the dark so it shines (the dark itself is renderer.js).
+// Lit glass, drawn over the dark so it shines (the dark itself is systems/skylight.js).
 addLayer(1001, (c) => {
   if (!outdoors() || !night()) return;
   for (const g of litWindows()) { r(c, g.x, g.y, g.w, g.h, '#ffd98a'); r(c, g.x, g.y + g.h - 1, g.w, 1, '#f0b050'); }

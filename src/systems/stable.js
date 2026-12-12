@@ -14,6 +14,7 @@ import { drawHorse } from '../render/sprites.js';
 import { tileOf, mover } from './world.js';
 import { affordable } from './upgrades.js';
 import { placeBuilding } from './sites.js';
+import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 export const stableBuilt = () => G.S.built.stable === true;
 let last = null;   // last outdoor spot while riding, where the horse waits if you go indoors
@@ -102,5 +103,5 @@ addInteraction(97, ({ tx, ty, mapId }) => {
 addEntities(() => {
   const h = G.S.horse;
   if (!h || rider() || h.map !== G.S.map) return [];
-  return [{ y: h.y, draw: (c) => drawHorse(c, h.x, h.y, h.dir, false) }];
+  return [{ y: h.y, cast: castOf('beast', h.x), draw: (c) => drawHorse(c, h.x, h.y, h.dir, false) }];
 });
