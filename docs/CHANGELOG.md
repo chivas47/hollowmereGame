@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Numbers read at a glance (roadmap 172). The font's 5 looked like an S, so 500g read as S00g. The letters keep their look; the digits 0 to 9 now come from a second pixel font with a clear 5, 2 and 7.
 - You walk behind buildings (roadmap 171). Before, a farmer or a neighbour behind a shop or a house was drawn on its roof, as if standing on it. Now its roof hides them, as it would.
 - Buildings open at their doors (roadmap 170). Before, standing behind or beside a shop offered to go in, because every part of it counted as its door; a cottage knocked from anywhere along its front. Now only the door itself does, as you would expect.
 - Phones no longer freeze at the watering can in the first-day guide (roadmap 169). On a touch screen, the guide's "Take the watering can" line hit an error that stopped the game until the page was refreshed: tilling and planting worked, watering did nothing. The line now reads "tap the watering can below". And the game no longer stops for any single error: the next frame always comes, and a part of the game that fails is skipped and reported in the console instead.

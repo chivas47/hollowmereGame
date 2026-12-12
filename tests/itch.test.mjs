@@ -17,7 +17,7 @@ test('itch.io is recognised from its player host or the page that embeds the gam
 
 test('the release zip holds the game, with index.html at the root, under itch\'s file limit', () => {
   const files = releaseFiles();
-  for (const f of ['index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', 'src/main.js', 'assets/fonts/pixelify-sans-latin.woff2', 'assets/fonts/OFL.txt']) assert.ok(files.includes(f), f);
+  for (const f of ['index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', 'src/main.js', 'assets/fonts/pixelify-sans-latin.woff2', 'assets/fonts/OFL.txt', 'assets/fonts/jersey10-digits.woff2', 'assets/fonts/OFL-jersey10.txt']) assert.ok(files.includes(f), f);
   assert.deepEqual(files.filter((f) => /^(docs|tests|tools|\.github)\//.test(f) || f === 'CLAUDE.md'), []);
   assert.ok(files.length <= MAX_FILES);
   assert.deepEqual(checkRelease(files, 1), []);
