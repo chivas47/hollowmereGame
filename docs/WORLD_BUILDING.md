@@ -30,7 +30,7 @@ A place feels real when:
 1. **It has a reason to exist.** Every map answers what it is for: work (a mine, a dock, a mill), trade (shops),
    homes, or somewhere to go (a view, a shrine, a fishing spot). A map that is only "more trees" is padding.
 2. **It grew around something.** Villages grow along a road, round a square, a well, a harbour or a bridge.
-   Houses face the lane, with their door onto it, a path, a garden or yard behind or beside, and a fence or
+   Houses face the lane, with their door onto it (drawn in the middle of the bottom row: only that tile goes in, 170), a path, a garden or yard behind or beside, and a fence or
    hedge between neighbours. Shops sit where people pass; the smithy is at the edge (noise, fire); the clinic
    and the hall at the centre.
 3. **It fits its neighbours.** A road that leaves the east edge of one map arrives at the west edge of the

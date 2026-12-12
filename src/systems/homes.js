@@ -17,6 +17,11 @@ const heartsWith = (id) => Math.floor((G.S.npcs[id]?.pts || 0) / 100);
 function cottageAt(mapId, tx, ty) {
   return Object.keys(HOMES).find((id) => { const h = HOMES[id]; return h.cottage && h.map === mapId && ty === h.cottage[1] + 1 && tx >= h.cottage[0] && tx <= h.cottage[0] + 2; }) || null;
 }
+// 170: the cottage whose door this tile is (the middle of its front row), by owner id. Only the door knocks.
+export function cottageDoorAt(mapId, tx, ty) {
+  const id = cottageAt(mapId, tx, ty);
+  return id && tx === HOMES[id].cottage[0] + 1 ? id : null;
+}
 
 // Why the door is shut, or null.
 function shutWhy(id) {
@@ -30,8 +35,8 @@ function shutWhy(id) {
 // Priority 72, the band for things you open.
 addInteraction(72, ({ tx, ty, tile, mapId }) => {
   if (tile !== 'V') return false;
-  const id = cottageAt(mapId, tx, ty);
-  if (!id) return false;
+  if (!cottageDoorAt(mapId, tx, ty)) { if (cottageAt(mapId, tx, ty)) { notify('The door is in the middle.'); return true; } return false; }
+  const id = cottageDoorAt(mapId, tx, ty);
   const why = shutWhy(id);
   if (why) { notify(why); return true; }
   const map = homeMap(id);
@@ -46,4 +51,4 @@ addInteraction(72, ({ tx, ty, tile, mapId }) => {
 
 // v98: their rooms are drawn, and looked at, by systems/venues.js with every other floor plan.
 
-addPrompt(72, ({ tx, ty, tile, mapId }) => { const id = tile === 'V' && cottageAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112
+addPrompt(72, ({ tx, ty, tile, mapId }) => { const id = tile === 'V' && cottageDoorAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112
