@@ -9,7 +9,7 @@ import { addInteraction, addLayer, addEntities, addPrompt } from '../core/regist
 import { fmtTime } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
-import { VENUES, venueMap, venueFront } from '../data/venues.js';
+import { VENUES, venueMap, venueFront, venueDoor } from '../data/venues.js';
 import { PIECES, piecesOf, planOf, doorOf } from '../data/interiors.js';
 import { HALL } from '../data/family.js';
 import { THEATRE } from '../data/theatre.js';
@@ -42,11 +42,17 @@ on('game:loaded', () => Object.keys(VENUES).forEach((id) => setExit(id)));
 on('world:changed', () => Object.keys(VENUES).forEach((id) => setExit(id)));
 
 // The building whose door this tile is, by id.
-const venueAt = (mapId, tile) => Object.keys(VENUES).find((id) => VENUES[id].map === mapId && VENUES[id].tiles.includes(tile)) || null;
+// 170: only the door tile itself (data/venues.js venueDoor); the rest of the building is wall, behind it and beside it.
+const venueAt = (mapId, tile, tx, ty) => Object.keys(VENUES).find((id) => {
+  const V = VENUES[id];
+  if (V.map !== mapId || !V.tiles.includes(tile)) return false;
+  const d = venueDoor(V, MAPS[mapId].grid);
+  return d && d[0] === tx && d[1] === ty;
+}) || null;
 
 // Priority 73: above the band for things you open, so the door wins over anything else on the building's tiles.
-addInteraction(73, ({ tile, mapId }) => {
-  const id = venueAt(mapId, tile);
+addInteraction(73, ({ tx, ty, tile, mapId }) => {
+  const id = venueAt(mapId, tile, tx, ty);
   if (!id) return false;
   const why = venueShut(id);
   if (why) { notify(why); return true; }
@@ -107,7 +113,7 @@ addEntities(() => piecesHere().filter((p) => !p.walk && !p.wall).map((p) => ({
 })));
 
 // v112: the HUD's prompts for doors and counters.
-addPrompt(73, ({ tile, mapId }) => { const id = venueAt(mapId, tile); return id ? `Enter ${VENUES[id].name}` : null; });
+addPrompt(73, ({ tx, ty, tile, mapId }) => { const id = venueAt(mapId, tile, tx, ty); return id ? `Enter ${VENUES[id].name}` : null; });
 addPrompt(72, ({ tx, ty, mapId }) => {
   const id = MAPS[mapId]?.venue;
   return id && piecesOf(id).some((q) => q.opens && tx >= q.x && tx < q.x + q.w && ty >= q.y && ty < q.y + q.h) ? 'Ask at the counter' : null;

@@ -1,5 +1,5 @@
 // v98: the buildings you walk into, laid out like the cottages (see data/interiors.js for the plan format).
-// map and tiles: where the building stands and which of its tiles is the door (facing any of them goes in). ui: the
+// map and tiles: where the building stands and which tiles are the building (its door: venueDoor, the middle of its bottom row). ui: the
 // dialog the counter opens (a piece with opens: true). dir: which way you face when you come out (default down).
 // spot: where the keeper stands behind the counter (Wren, Corvin, Bram, Hob, Maren, Hale, Tamsin, Aldous); staff who are not
 // villagers are 'attendant' pieces, drawn while the building is open. Opening hours: systems/venues.js.
@@ -19,6 +19,13 @@ export function venueFront(V, grid) {
   const up = V.dir === 'up', edge = up ? Math.min(...cells.map((c) => c[1])) : Math.max(...cells.map((c) => c[1]));
   const xs = cells.filter((c) => c[1] === edge).map((c) => c[0]);
   return [xs[Math.floor(xs.length / 2)], edge + (up ? -1 : 1)];
+}
+
+// The door itself: the middle of the bottom row (the top row for a building you leave facing up). Only this tile goes in,
+// so a building is entered at its door, never from behind or beside it.
+export function venueDoor(V, grid) {
+  const f = venueFront(V, grid);
+  return f && [f[0], f[1] + (V.dir === 'up' ? 1 : -1)];
 }
 
 export const VENUES = {
