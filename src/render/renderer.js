@@ -97,7 +97,7 @@ function paint(g, mapId, season, area, crownCtx) {
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
-    if (map.base === 'cave' && t === PIECE) { drawSetPiece(g, x, y, map); continue; }   // roadmap 167: a set-piece, a tile at a time
+    if (map.base === 'cave' && t === PIECE) { if (map.theme) drawFloorPatch(g, x, y, map.theme); drawSetPiece(g, x, y, map); continue; }   // roadmap 167: a set-piece, a tile at a time, on its band's floor patch (bare floor showed round it)
     if (map.base === 'cave' && t === 'f') { if (map.theme) drawCaveDecor(g, x, y, map.theme, map.grid[y - 1]?.[x]); continue; }   // roadmap 161: each band's own floor litter and hangings
     if (map.base === 'cave' && map.theme && ROCKS[t]) drawFloorPatch(g, x, y, map.theme);   // roadmap 166: the floor's patch runs on under a rock
     if (sheetGround && PROP_ART[t] && map.base === 'cave' && ROCKS[t]) dressRock(g, x, y, map.theme, (c) => drawProp(c, t, x, y, p), t);   // roadmap 161: rocks dressed for their band (165: drawn for it)
