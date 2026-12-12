@@ -27,16 +27,17 @@ function body(g, X, Y, w, h, inside, k) {
 const BARK = inks('#6a4a30'), WOOD = '#c89a60', RING = '#9a7040', MOSS = ['#3e5a24', '#6a8a3a'];
 
 export const PIECE_ART = {
-  trunk(g, X, Y, k, R) {   // a fallen trunk, its roots torn up at one end, moss along its back
-    for (let i = 0; i < 7; i++) {   // the roots
-      let x = 9, y = 14 + i * 2;
+  trunk(g, X, Y, k, R) {   // a fallen trunk filling its 3x2 tiles (all of them are solid), its roots torn up at one end, moss along its back
+    for (let i = 0; i < 8; i++) {   // the roots
+      let x = 9, y = 3 + i * 3.5 | 0;
       for (let s = 0; s < 9; s++) { r(g, X + x, Y + y, 1, 1, s < 3 ? BARK.d : BARK.o); x -= 1; y += Math.round((R() - 0.5) * 2.4) + (i < 3 ? -1 : i > 4 ? 1 : 0) * (s % 2); y = Math.max(1, Math.min(30, y)); }
     }
-    body(g, X + 7, Y + 11, 38, 18, box(0, 0, 37, 17), BARK);
-    for (let i = 0; i < 6; i++) r(g, X + 11 + i * 5, Y + 16 + (i % 2) * 4, 3, 1, BARK.d);
-    body(g, X + 41, Y + 11, 7, 18, ell(3.5, 9, 3.5, 9), { ...BARK, m: WOOD, l: WOOD, h: '#e0b878', d: RING });
-    r(g, X + 44, Y + 15, 1, 10, RING);
-    for (let i = 0; i < 5; i++) { const x = 9 + (R() * 30 | 0); r(g, X + x, Y + 11, 4, 2, MOSS[0]); r(g, X + x + 1, Y + 11, 2, 1, MOSS[1]); }
+    body(g, X + 7, Y + 3, 38, 27, box(0, 0, 37, 26), BARK);
+    for (let i = 0; i < 6; i++) r(g, X + 11 + i * 5, Y + 10 + (i % 2) * 8, 3, 1, BARK.d);
+    for (let i = 0; i < 4; i++) r(g, X + 13 + i * 7, Y + 14 + (i % 2) * 6, 4, 1, BARK.d);
+    body(g, X + 41, Y + 3, 7, 27, ell(3.5, 13.5, 3.5, 13.5), { ...BARK, m: WOOD, l: WOOD, h: '#e0b878', d: RING });
+    r(g, X + 44, Y + 9, 1, 15, RING);
+    for (let i = 0; i < 5; i++) { const x = 9 + (R() * 30 | 0); r(g, X + x, Y + 3, 4, 2, MOSS[0]); r(g, X + x + 1, Y + 3, 2, 1, MOSS[1]); }
   },
   stump(g, X, Y, k, R) {   // a great stump, cut long ago, its roots gripping the floor
     [[3, 26, -1], [27, 26, 1], [8, 28, -1], [22, 28, 1]].forEach(([x, y, d]) => { r(g, X + x - (d < 0 ? 4 : 0), Y + y, 5, 2, BARK.o); r(g, X + x - (d < 0 ? 3 : 0), Y + y, 3, 1, BARK.m); });
