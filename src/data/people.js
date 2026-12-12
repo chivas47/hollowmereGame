@@ -9,6 +9,10 @@
 //   glasses    true for spectacles
 //   sleeves    134c: 'short' for bare forearms (summer)
 //   mittens    134c: true for mittens, in the scarf's colour (a knitted set); short sleeves win if both
+//   eyes, eyeColour   180b: an EYES key (round by default: the eyes everyone always had) and its colour (#2b211a)
+//   brows, browColour 180b: a BROWS key or none, in the hair colour unless browColour names one
+//   nose, mouth, face 180b: a NOSES, MOUTHS or FACES key, or none (the face every body had)
+//   marks      180b: a list of MARKS keys (freckles, a mole...), drawn in that order
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
 import { PERSON } from './personSheet.js';
@@ -20,7 +24,16 @@ export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
-export const LONG_HAIR = ['long', 'ponytail'];   // styles with loose hair for the wind to catch (render/sprites.js flutter)
+export const LONG_HAIR = ['long', 'ponytail'];
+// 180b: the face's parts (tools/sprites/person.py face, eyes, brows, nose, mouth and mark files). A look without them
+// has round eyes and nothing else: the face every person had before.
+export const EYES = { round: 'Round', bright: 'Bright', narrow: 'Narrow', wide: 'Wide', lashes: 'Lashes' };
+export const BROWS = { soft: 'Soft', straight: 'Straight', arched: 'Arched', thick: 'Thick' };
+export const NOSES = { small: 'Small', broad: 'Broad', long: 'Long' };
+export const MOUTHS = { smile: 'Smile', grin: 'Grin', small: 'Small' };
+export const FACES = { square: 'Square jaw', full: 'Full cheeks' };
+export const MARKS = { freckles: 'Freckles', mole: 'Mole', scar: 'Scar', birthmark: 'Birthmark', tattoo: 'Tattoo' };
+export const EYE_INK = '#2b211a';   // the eye colour of a look that names none   // styles with loose hair for the wind to catch (render/sprites.js flutter)
 
 const known = (part, k) => (PERSON.styles[part].includes(k) ? k : null);
 
@@ -36,6 +49,9 @@ export function lookOf(p) {
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
+    face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: known('brows', p.brows || ''),   // 180b
+    nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''),
+    marks: (Array.isArray(p.marks) ? p.marks : []).filter((k, i, a) => known('mark', k) && a.indexOf(k) === i),
   };
 }
 
@@ -45,7 +61,8 @@ export function lookOf(p) {
 export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body];
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
-    hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, scarf: p.scarf, bag: p.bag, ink: null };
+    hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, scarf: p.scarf, bag: p.bag, ink: null,
+    eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair };   // 180b
   const bands = (parts) => {
     const out = [];
     for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
@@ -56,7 +73,8 @@ export function personParts(p) {
   };
   return {
     body: bands([L.body === 'child' ? 'body:child' : 'body', L.outfit && `outfit:${L.outfit}`, L.gear && `gear:${L.gear}`, L.arms && `arms:${L.arms}`]),
-    head: bands([`hair:${L.hair}${L.hat ? '@hat' : ''}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+    head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
+      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,
   };
 }

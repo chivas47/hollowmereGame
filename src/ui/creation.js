@@ -10,14 +10,17 @@ import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '.
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
-export const CREATOR_TABS = { look: 'Look', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };
+export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };   // 180b: Face
+const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
+const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS) };
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -51,8 +54,10 @@ onSheet(() => { if (draft) preview(); });   // v77: redraw once the person (v79:
 function pressed() {
   $$('[data-ctab]').forEach((b) => { const on = b.dataset.ctab === tab; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('primary', on); });
   $$('[data-cpanel]').forEach((p) => { p.hidden = p.dataset.cpanel !== tab; });
-  $$('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(draft.look[b.dataset.look] === b.dataset.v)));
+  $$('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String((draft.look[b.dataset.look] || '') === b.dataset.v)));
   const L = lookOf(draft.look);
+  $$('[data-face-part]').forEach((b) => b.setAttribute('aria-pressed', String((L[b.dataset.facePart] || '') === b.dataset.v)));   // 180b
+  $$('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(L.marks.includes(b.dataset.mark))));
   $$('[data-hair-style]').forEach((b) => b.setAttribute('aria-pressed', String(L.hair === b.dataset.hairStyle)));
   $$('[data-beard]').forEach((b) => b.setAttribute('aria-pressed', String((L.beard || '') === b.dataset.beard)));
   $$('[data-glasses]').forEach((b) => b.setAttribute('aria-pressed', String(!!draft.look.glasses === (b.dataset.glasses === 'yes'))));
@@ -111,6 +116,11 @@ export function openCreation() {
           <div class="pick"><span>Facial hair</span><button data-beard="">None</button>${Object.entries(BEARDS).map(([k, n]) => `<button data-beard="${k}">${n}</button>`).join('')}</div>
           <div class="pick"><span>Glasses</span><button data-glasses="no">No</button><button data-glasses="yes">Yes</button></div>
         </div>
+        <div data-cpanel="face">
+          ${Object.entries(FACE_PARTS).map(([k, [label, opts]]) => `<div class="pick"><span>${label}</span>${NONE[k] ? `<button data-face-part="${k}" data-v="">${NONE[k]}</button>` : ''}${Object.entries(opts).map(([v, n]) => `<button data-face-part="${k}" data-v="${v}">${n}</button>`).join('')}</div>${k === 'eyes' ? swatches('eyeColour', 'Eye colour') : k === 'brows' ? swatches('browColour', 'Brow colour').replace('<span>Brow colour</span>', '<span>Brow colour</span><button data-look="browColour" data-v="">As hair</button>') : ''}`).join('')}
+          <div class="pick"><span>Marks (any you like)</span>${Object.entries(MARKS).map(([k, n]) => `<button data-mark="${k}">${n}</button>`).join('')}</div>
+          <p class="role">Brows sit under a fringe; turn the preview or pick a shorter style to see them. Zoom in for the small things.</p>
+        </div>
         <div data-cpanel="clothes">
           ${swatches('shirt', 'Shirt')}${swatches('pants', 'Trousers')}${swatches('shoes', 'Shoes')}
           <p class="role">You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
@@ -150,7 +160,9 @@ $('#mbody').addEventListener('click', (e) => {
   else if (at('[data-cturn]')) facing = (facing + +at('[data-cturn]').dataset.cturn + TURN.length) % TURN.length;
   else if (at('[data-czoom]')) zoom = Math.max(0, Math.min(ZOOM.length - 1, zoom + +at('[data-czoom]').dataset.czoom));
   else if (at('[data-cwalk]')) walking = !walking;
-  else if (at('[data-crandom]')) Object.assign(draft.look, randomLook(Math.random, Object.keys(HAIR_STYLES), Object.keys(BEARDS)));
+  else if (at('[data-crandom]')) Object.assign(draft.look, randomLook(Math.random, Object.keys(HAIR_STYLES), Object.keys(BEARDS), FACE_KEYS));
+  else if (at('[data-face-part]')) draft.look[at('[data-face-part]').dataset.facePart] = at('[data-face-part]').dataset.v;   // 180b
+  else if (at('[data-mark]')) { const k = at('[data-mark]').dataset.mark, m = draft.look.marks || []; draft.look.marks = m.includes(k) ? m.filter((x) => x !== k) : [...m, k]; }
   else if (look) draft.look[look.dataset.look] = look.dataset.v;
   else if (style) { draft.look.hairStyle = style.dataset.hairStyle; draft.look.long = style.dataset.hairStyle === 'long'; }   // v222: long kept for older code
   else if (at('[data-beard]')) draft.look.beard = at('[data-beard]').dataset.beard || false;

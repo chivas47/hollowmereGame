@@ -26,6 +26,10 @@ A person is built from parts stacked over each other, so one hat fits every head
 | --- | --- |
 | `body.png` | head, hands, shirt, trousers and shoes |
 | `body-child.png` | the child's body: the same head on a short body |
+| `eyes-<style>.png` | eyes (`eyes-round.png` is the eyes everyone had; the body itself has none) |
+| `brows-<style>.png`, `nose-<style>.png`, `mouth-<style>.png` | brows, noses and lips |
+| `face-<style>.png` | face shapes: skin added to the jaw or cheeks |
+| `mark-<style>.png` | freckles, a mole, a scar, a birthmark, a tattoo |
 | `hair-<style>.png` | hair styles |
 | `beard-<style>.png` | beards |
 | `hat-<style>.png` | hats (they may stick up above the head, into the 4 rows of headroom) |
@@ -39,11 +43,13 @@ A person is built from parts stacked over each other, so one hat fits every head
 - Other parts have one column (the same on every step) or four (stand, step a, pass, step b; seated uses the standing one).
 - Draw parts in place, as they sit on `body.png`. Many editors let you open `body.png` as a layer underneath to line things up; delete that layer before saving.
 
-**Colours** are the palette's, and only those: they say what each pixel *is*, not its final colour, because every neighbour wears their own colours. The skin key becomes each person's skin colour, the shirt key their shirt colour, and so on, each with a light colour, a shade and (for most) a deep shade. A few colours are drawn as they are: eyes, cheeks, shines, brass, spectacle frames, buttons.
+**Colours** are the palette's, and only those: they say what each pixel *is*, not its final colour, because every neighbour wears their own colours. The skin key becomes each person's skin colour, the shirt key their shirt colour, and so on, each with a light colour, a shade and (for most) a deep shade. Eyes and brows have keys of their own, so each person's eye and brow colour can differ. A few colours are drawn as they are: cheeks, shines, brass, spectacle frames, buttons, lips and the marks.
+
+The face's parts (eyes, brows, nose, mouth, face shape, marks) are drawn under the hair, so a fringe or a beard covers them; draw them where the face is, rows 3 to 8 of the head.
 
 **Done for you:** the outline round every part, the one-pixel bob on walking frames, mirroring for left, hair trimmed to sit under a hat (`hair:<style>@hat`), the seated frames of hair and hats, and the idle poses (waving, stretching, holding a hat), which move the arms of the standing frame.
 
-**A new style:** save a new file, for example `hat-sunhat.png`, rebuild, and give it a label so the game can use it: `HAIR_STYLES`, `BEARDS` or `OUTFITS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: 'sunhat'`.
+**A new style:** save a new file, for example `hat-sunhat.png`, rebuild, and give it a label so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: 'sunhat'`.
 
 ## Monsters: `art/monsters/`
 

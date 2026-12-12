@@ -39,3 +39,13 @@ Columns: 4
 255 255 255	W glint (see-through white)
  96  80  64	U button (see-through dark)
  20  20  20	D soft shadow
+ 60 110 170	I eye colour (180b: the iris, on skin)
+ 40  80 130	i eye colour, shade
+120  80  50	T brow colour
+ 90  60  36	t brow colour, shade
+156  74  70	M lips
+128  78  48	K freckle (see-through)
+ 64  40  32	J mole
+232 176 160	Z scar (pale)
+150  70  60	Q birthmark (see-through)
+ 54  74 122	e tattoo ink
