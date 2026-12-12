@@ -35,6 +35,7 @@ import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
+import { drawBandRockAt } from '../render/caveDecor.js';   // a cave mimic asleep looks like its band's rocks
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { creatureCaster } from '../data/casters.js';
 
@@ -636,6 +637,7 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
     : MONSTERS[m.kind].move === 'split' ? drawSplitter(c, m)
     : m.ph ? drawPhaser(c, m)
     : m.cs ? drawCharger(c, m)
+    : m.hidden && !MONSTERS[m.kind].disguise && drawBandRockAt(c, m.x, m.y, MAPS[slimeMap]?.base === 'cave' && MAPS[slimeMap].theme, Math.floor(m.x / T), Math.floor(m.y / T)) ? null   // a cave mimic sleeps as its band's own rock
     : m.hidden ? drawMonster(c, m.x, m.y, SHEET.kinds[m.kind]?.sleep || 'crabrock', MONSTERS[m.kind].disguise || ROCK_GREY, false, 0)   // v269: its own sleeping shape (the gourd's pumpkin)   // v253: a mimic asleep looks like a rock (v261: the gourd lurker a pumpkin)
     : m.bs === 'sink' ? drawSinking(c, m)   // v267
     : m.bs && m.bs !== 'up' ? drawMound(c, m.x + (m.bs === 'rise' ? (Math.floor(m.bt * 30) % 2 ? 1 : -1) : 0), m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m))   // v253: a burrower's mound (shaking: the tell); v254: a lava ripple

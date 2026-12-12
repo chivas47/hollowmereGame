@@ -350,8 +350,23 @@ const DRESS_INK = {
 // without rock shapes, the props sheet's (draw) washed in the band's tint. t: the rock's character (its ore). Uses one
 // small canvas, kept.
 export function dressRock(g, x, y, look, draw, t) {
+  const c = paintRock(look, x, y, t, draw);
+  if (!c) return draw(g);
+  g.drawImage(c, x * T, y * T);
+}
+// A sleeping mimic among the rocks (systems/monsters.js): its band's rock as tile (x, y) would draw it, ore-less, its
+// foot on (px, py). Before, every mimic slept as the one plain grey rock while the rocks round it took their band's
+// shapes and dress (roadmap 165), so they stood out. False for a look without its own rocks.
+export function drawBandRockAt(g, px, py, look, x, y) {
+  const c = moodOf(look)?.rock?.shapes && paintRock(look, x, y, null, null);
+  if (!c) return false;
+  g.drawImage(c, Math.round(px) - T / 2, Math.round(py) - 12);   // on the tile as a rock there would stand (spawned at its foot, y*T+12)
+  return true;
+}
+// The rock of tile (x, y) for this look on the kept small canvas, or null where the look has no rock mood.
+function paintRock(look, x, y, t, draw) {
   const m = moodOf(look)?.rock;
-  if (!m || typeof document === 'undefined') return draw(g);
+  if (!m || typeof document === 'undefined') return null;
   scratch ||= Object.assign(document.createElement('canvas'), { width: T, height: T });
   const c = scratch.getContext('2d');
   c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, T, T);
@@ -362,5 +377,5 @@ export function dressRock(g, x, y, look, draw, t) {
   if (m.tint) { c.globalAlpha = m.tint[1]; c.fillStyle = m.tint[0]; c.fillRect(0, 0, T, T); c.globalAlpha = 1; }
   if (m.dress && DRESS[m.dress]) { c.fillStyle = DRESS_INK[m.dress]; DRESS[m.dress](c, rng(x * 4271 + y * 6151 + 3)); }
   c.globalCompositeOperation = 'source-over';
-  g.drawImage(scratch, x * T, y * T);
+  return scratch;
 }
