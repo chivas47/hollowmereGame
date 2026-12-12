@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- A new farmer starts bare-headed. The new game screen showed the straw hat on every farmer, and new farms started wearing it, so players did not know it came off. The preview now shows your own hair, and the straw hat waits on the Wardrobe tab of your bag, to put on whenever you like. Farms you already have keep the hat they wear.
 - Crab pots and the gold pan's glint show on the pond again. Since farmer two stopped borrowing your save (roadmap 178), the layer that draws them failed every frame, so pots you set were invisible.
 - Tools come first on tilled soil, and a weapon picks up forage. With a hoe, the watering can or seeds in hand, a neighbour, your pet, the horse, a farm animal or the cat standing on hoed ground no longer takes the press: you hoe, water or plant under them. On grass, or with anything else in hand, you still talk to them or pet them. With a weapon in hand, Use on a wild plant picks it up instead of swinging; anywhere else it swings as before.
 - Pebble crabs hide properly again. Since each band got its own rocks, a sleeping crab still looked like the old plain grey rock, so it stood out among the mossy, frosted or ember-cracked stones around it. A sleeping mimic in a cave now takes the shape, colours and dressing of its band's rocks.

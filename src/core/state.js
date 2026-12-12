@@ -144,7 +144,7 @@ export function newState() {
     statue: null,                                       // v169: { day, who, item } on a birthday, until collected (systems/statue.js)
     horse: null,                                        // { name, map, x, y } once the stable is built (systems/stable.js)
     house: { wall: 0, floor: 0, renos: [], catalogue: false, owned: [] },   // farmhouse decor (systems/house.js); v331: owned, every piece ever bought (the collection)
-    wardrobe: { straw: true }, outfit: { shirt: null, pants: null, hat: 'straw', shoes: null }, dyes: {},   // clothing (systems/clothing.js)
+    wardrobe: { straw: true }, outfit: { shirt: null, pants: null, hat: null, shoes: null }, dyes: {},   // clothing (systems/clothing.js); a new farmer starts bare-headed, the straw hat in the wardrobe
     profile: null,                                      // farmer profile from the new game screen (data/profile.js); null until chosen
     weather: 'sun', forecast: null,                     // today's and tomorrow's weather (systems/weather.js); forecast rolled on load
     lastWeather: 'sun',                                 // 134e: yesterday's (systems/weatherMoves.js: sweeping the morning after a storm)
@@ -199,6 +199,7 @@ export function merge(saved) {
   const s = Object.assign(fresh, saved);
   s.seeds = Object.assign(newState().seeds, saved.seeds || {});
   s.bag = Object.assign(newState().bag, saved.bag || {});
+  if (saved.outfit === undefined) s.outfit.hat = 'straw';   // a save from before clothing always wore the straw hat (new farms start bare-headed)
   const ho = saved.hollow;   // v367
   s.hollow = { beaten: Array.isArray(ho?.beaten) ? ho.beaten.filter((b) => typeof b === 'string') : [], rested: Number.isFinite(ho?.rested) ? ho.rested : 0,
     prayed: Number.isFinite(ho?.prayed) ? ho.prayed : 0,   // v370 (v396: the ward is a status)

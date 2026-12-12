@@ -40,7 +40,7 @@ export function outfitPal(profile, outfit = {}) {
 on('game:loaded', () => {
   const S = me();
   S.wardrobe ||= { straw: true };
-  S.outfit = { shirt: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // v225: accessory
+  S.outfit = { shirt: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // v225: accessory; a save that never had a hat field wore the straw hat (new farms start with hat: null)
   S.dyes ||= {};
 });
 
