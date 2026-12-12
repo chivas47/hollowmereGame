@@ -24,6 +24,7 @@ import { WIND } from '../data/atmosphere.js';
 import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover } from './scenery.js';
+import { paintPools } from '../systems/castshadows.js';
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -91,6 +92,7 @@ function paint(g, mapId, season, area, crownCtx) {
     else drawGrass(g, x, y, p, map.salt);
   }
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
+  paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), trees = [];
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
@@ -253,11 +255,14 @@ function drawWorld(c) {
   c.save();
   if (sk) { const m = sk.mag * Math.min(1, sk.t / sk.max * 1.5); const s = visible(); c.fillStyle = '#000'; c.fillRect(s.x, s.y, s.w, s.h); c.translate(Math.round((Math.random() - 0.5) * 2 * m), Math.round((Math.random() - 0.5) * 2 * m)); }
   c.drawImage(background(), 0, 0);
+  // Roadmap 179: who stands is gathered first, so the shadow pass (systems/castshadows.js, under them) sees their casters.
+  const entities = collectEntities();
+  if (G.drawing) G.drawing.entities = entities;
   drawLayers(c, 0, 49);
   const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
   if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
-  collectEntities().sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
   drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
 }

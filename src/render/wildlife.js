@@ -10,15 +10,10 @@ function flipped(c, px, flip, draw) {
   c.save(); c.translate(Math.round(px) * 2, 0); c.scale(-1, 1); draw(); c.restore();
 }
 
-// A bird at its feet (px, py). f: the frame (see BIRDS_SHEET); left: facing left; lift: px above the ground.
+// A bird at its feet (px, py); its shadow is the engine's (systems/atmosphere.js casters, roadmap 179). f: the frame (see BIRDS_SHEET); left: facing left; lift: px above the ground.
 // v277: sp is its species (data/atmosphere.js BIRD_SPECIES): its shape and colours.
 export function drawBird(c, px, py, f, left, sp, lift = 0) {
   const B = BIRDS_SHEET, x = Math.round(px), y = Math.round(py), [body, wing, accent] = sp.colors;
-  if (lift < 4) {
-    const wide = lift ? 6 : sp.shape === 'crow' || sp.shape === 'gull' ? 10 : 8;
-    r(c, x - Math.floor(wide / 2), y + 1, wide, 1, lift ? 'rgba(0,0,0,.10)' : 'rgba(0,0,0,.16)');
-    if (!lift) r(c, x - Math.floor(wide / 2) + 2, y + 2, wide - 4, 1, 'rgba(0,0,0,.08)');
-  }
   if (ready(B.sheet)) {
     const s = sp.shape, src = tinted(B.sheet, B.layers, [[`${s}.body`, body], [`${s}.wing`, wing], [`${s}.accent`, accent], [`${s}.ink`, null]], B.size);
     flipped(c, x, left, () => frame(c, src, f, B.size, x + B.origin[0], y + B.origin[1] - lift));
@@ -75,7 +70,6 @@ export function drawLakeDuck(c, px, py, left, young, female) {
 // A pen animal at its feet. kind: 'sheep' or 'cow'; f: the frame (see PENSTOCK).
 export function drawPenAnimal(c, px, py, kind, f, left) {
   const P = PENSTOCK, x = Math.round(px), y = Math.round(py), row = P.rows.indexOf(kind);
-  r(c, x - 8, y, 16, 1, 'rgba(0,0,0,.22)');
   if (row >= 0 && ready(P.sheet)) {
     flipped(c, x, left, () => frame(c, sheet(P.sheet).img, f, P.size, x + P.origin[0], y + P.origin[1], row));
     return;

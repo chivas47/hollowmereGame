@@ -12,6 +12,7 @@ import { MINE } from '../mine.js';
 import { playerTile } from '../world.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, along, openExits, nearOpen, giveLoot } from '../floorKit.js';
+import { casterOf } from '../castshadows.js';   // roadmap 179: the shadow under it
 
 function voice() {
   const m = state().miner, p = playerTile();
@@ -46,5 +47,5 @@ defineFloor('miner', {
 // The miner, drawn among the floor's people and creatures.
 addEntities(() => {
   const m = here.type === 'miner' && mapNow() === 'mine' ? state().miner : null;
-  return m ? [{ y: m.y * T + 12, draw: (c) => drawPerson(c, m.x * T + 8, m.y * T + 12, state().found ? 'down' : 'left', false, 0, FLOORS.miner.look) }] : [];
+  return m ? [{ y: m.y * T + 12, shadow: casterOf('person', m.x * T + 8, m.y * T + 12), draw: (c) => drawPerson(c, m.x * T + 8, m.y * T + 12, state().found ? 'down' : 'left', false, 0, FLOORS.miner.look) }] : [];
 });

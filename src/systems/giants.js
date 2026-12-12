@@ -13,6 +13,7 @@ import { drawGiant } from '../render/sprites.js';
 import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 const BLOCK = [0, 1, 2].flatMap((dy) => [0, 1, 2].map((dx) => [dx, dy]));
 const tiles = (k) => { const [x, y] = k.split(',').map(Number); return BLOCK.map(([dx, dy]) => [x + dx, y + dy]); };
@@ -74,5 +75,5 @@ addInteraction(59, ({ tx, ty, mapId, item }) => {
 
 addEntities(() => (mapNow() !== 'farm' ? [] : Object.entries(G.S.giants).map(([k, type]) => {
   const [x, y] = k.split(',').map(Number);
-  return { y: (y + 3) * T - 1, draw: (c) => drawGiant(c, x * T, y * T, type) };
+  return { y: (y + 3) * T - 1, shadow: casterOf('giant', x * T, y * T), draw: (c) => drawGiant(c, x * T, y * T, type) };
 })));

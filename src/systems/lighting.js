@@ -123,11 +123,20 @@ export function darksNow(ctx = ctxNow()) {
   return out;
 }
 
+// What darkens and lights the view being drawn, worked out once a frame and kept on it (render/renderer.js makes a
+// fresh view each frame), so the shadows (systems/castshadows.js, under everyone) and the light pass (over them)
+// agree. Outside a frame (a test, a check) it is worked out each call.
+export function litNow() {
+  const v = G.drawing;
+  if (v?.lit) return v.lit;
+  const ctx = ctxNow(), lit = { ctx, darks: ctx.map ? darksNow(ctx) : [], lights: ctx.map ? lightsNow(ctx) : [] };
+  if (v) v.lit = lit;
+  return lit;
+}
+
 // The one light pass.
 addLayer(LIGHT_Z, (c) => {
-  const ctx = ctxNow();
-  if (!ctx.map) return;
-  const darks = darksNow(ctx), lights = lightsNow(ctx);
+  const { ctx, darks, lights } = litNow();
   if (!darks.length && !lights.length) return;
   drawLighting(c, ctx.view, G.drawing?.who || 'you', darks, lights);
 });

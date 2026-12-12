@@ -1,6 +1,6 @@
 # Builds assets/sprites/trees.png (v198): python3 tools/sprites/trees.py assets/sprites/trees.png [preview.png]
 # Layout (assets/sprites/README.md): fruit trees, 24x32 frames, the tree's tile at x 4, y 16. Columns: stages 0 to 4,
-# then the bare winter tree. Bands: leaf (grey, tinted to the fruit's leaf colour), ink (trunk, snow, shadow; as is).
+# then the bare winter tree. Bands: leaf (grey, tinted to the fruit's leaf colour), ink (trunk, snow; as is). No ground shadow (roadmap 179: the engine's).
 # Fruit is drawn in code over stage 4 at FRUIT_SPOTS (render/sprites.js), inside the canopy.
 #
 # Canopies are clumps of leaves (circles, back to front): each clump is lit from the top left, so its upper left is
@@ -15,7 +15,7 @@ LEAF = {'L': 255, 'l': 200, 'k': 140}
 INK = {'T': (138, 100, 64), 't': (106, 74, 46), 'u': (78, 52, 32), 'S': (244, 248, 251), 's': (200, 216, 228)}
 LEAF_LINE, TRUNK_LINE = 95, (58, 38, 24)
 
-# Trunks per stage: (x0, y0, rows). Row 30 is the ground; the shadow is on row 31.
+# Trunks per stage: (x0, y0, rows). Row 30 is the ground.
 TRUNK = {
   0: (11, 25, ['.T', '.T', 'Tt', 'Tt', 'Tt', 'tt']),
   1: (11, 23, ['Tt', 'Tt', 'Tt', 'Tt', 'Tt', 'Tt', 'Tt', 'tt']),
@@ -56,7 +56,6 @@ BARE = (3, 7, [
   '.......ttttuu...........',
   '.....ssSSSSSSss.........',
 ])
-SHADOW = {0: (9, 6), 1: (8, 8), 2: (6, 12), 3: (5, 14), 4: (4, 16), 5: (6, 12)}
 
 def canopy(stage):
     leaf = {}
@@ -90,8 +89,6 @@ def frame(stage):
         x0, y0, rows = TRUNK[stage]
         trunk, leaf = letters(x0, y0, rows, TRUNK_X[stage]), canopy(stage)
     out = {}
-    sx, sw = SHADOW[stage]
-    for x in range(sx, sx + sw): out[(x, H - 1)] = ('ink', (0, 0, 0, 40 if x in (sx, sx + sw - 1) else 64))
     solid = set(trunk) | set(leaf)
     for (i, j) in sorted(solid, key=lambda k: (k[1], k[0])):
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):

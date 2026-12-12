@@ -72,6 +72,6 @@ addLight(({ map, viewer }) => {
   if (d <= 0.01) return null;
   const out = lightsHere().map((l) => ({ x: l.x, y: l.y, r: l.r * T, cut: 1, wobble: l.flicker ? INDOOR.wobble : 0,
     glow: { rgb: l.rgb, a: INDOOR.glow.a * d, r: l.r * T * INDOOR.glow.r }, walls: true, fixed: true }));
-  out.push({ x: viewer.x, y: viewer.y - 6, r: INDOOR.feet.r * T, cut: INDOOR.feet.cut });   // you can always see your own feet
+  out.push({ x: viewer.x, y: viewer.y - 6, r: INDOOR.feet.r * T, cut: INDOOR.feet.cut, casts: false });   // you can always see your own feet (no lamp: it throws no shadows)
   return out;
 });

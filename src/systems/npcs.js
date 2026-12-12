@@ -49,6 +49,7 @@ import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
 import { talkedOfAnimals } from './show.js';   // 147
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own random numbers, so a pause never shifts the game's
 
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
@@ -519,6 +520,7 @@ const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (M
 
 addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
   y: n.y,
+  shadow: n.sitting ? null : casterOf(n.def.pal?.small ? 'child' : 'person', n.x, n.y),
   draw: (c) => {
     const e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y, i = NPCRT.indexOf(n);
     const does = doingNow(n);   // v147: what they are doing here (data/doings.js), while they stop

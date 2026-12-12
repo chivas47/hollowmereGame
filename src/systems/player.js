@@ -27,6 +27,7 @@ import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
 import { underSky } from '../data/weather.js';
 import { today } from '../core/time.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 const SPEED = 62; // pixels per second
 
@@ -170,7 +171,8 @@ function drawSeated(c, s) {
 }
 
 addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their half when you are elsewhere
-  y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : me().y,   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
+  y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : me().y,
+  shadow: seated() ? null : casterOf(G.riding ? 'horse' : 'person', me().x, me().y),   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
   draw: (c) => {
     const s = seated();
     if (s) return drawSeated(c, s);

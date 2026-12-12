@@ -21,6 +21,7 @@ import { festivalToday } from './festivals.js';
 import { theatreOpen } from './theatre.js';
 import { lodgeOpen } from './guild.js';
 import { placePlayer, playerTile } from './world.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 // Why a building is shut right now, or null. The same hours and notes its door gave before it had an inside.
 const SHOP = (k) => () => closedWhy(k);
@@ -109,6 +110,7 @@ addLayer(9, (c) => {
 });
 addEntities(() => piecesHere().filter((p) => !p.walk && !p.wall).map((p) => ({
   y: (p.y + p.h) * T - 3,
+  shadow: p.k === 'attendant' ? casterOf('person', p.x * T + 8, p.y * T + 12) : null,
   draw: (c) => (p.k === 'attendant' ? drawPerson(c, p.x * T + 8, p.y * T + 12, p.dir || 'down', false, 0, p.pal) : drawPiece(c, p)),
 })));
 

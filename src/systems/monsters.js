@@ -35,6 +35,8 @@ import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { r } from '../render/pixel.js';   // v260: the elite's ring
+import { casterOf } from './castshadows.js';   // roadmap 179
+import { creatureCaster } from '../data/casters.js';
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
@@ -621,8 +623,16 @@ addInteraction(58, ({ item }) => {
   return true;
 });
 
+// Roadmap 179: the shadow under a creature (data/casters.js), from its kind's footprint; a burrower under the ground
+// shows its mound's, a sleeping mimic its sleeping shape's; grown as the creature is.
+function casterOfMonster(m) {
+  if (m.bs && m.bs !== 'up' && m.bs !== 'sink') return casterOf('mound', m.x, m.y);
+  const kind = !m.kind ? 'slime' : m.hidden ? SHEET.kinds[m.kind]?.sleep || 'crabrock' : m.kind, foot = SHEET.kinds[kind]?.shadow || SHEET.kinds.slime.shadow;
+  const k = creatureCaster(foot), g = m.scale || 1;
+  return { x: m.x + k.dx * g, y: m.y, w: k.w * g, h: k.h * g, a: k.a };
+}
 addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
-  y: m.y, draw: (c) => grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
+  y: m.y, shadow: casterOfMonster(m), draw: (c) => grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
     : MONSTERS[m.kind].move === 'split' ? drawSplitter(c, m)
     : m.ph ? drawPhaser(c, m)
     : m.cs ? drawCharger(c, m)

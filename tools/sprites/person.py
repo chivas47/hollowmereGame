@@ -44,7 +44,6 @@ INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90
        'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45)}
 UNDER = {'E': 'skin', 'R': 'skin'}   # ink that sits on a tinted pixel (the eye and cheek are on the face)
 LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'hair', 'beard', 'hat', 'band', 'ink']
-SHADOW = (0, 0, 0, 64)
 
 # ---------------- the art: art/person/*.png (art/README.md) ----------------
 # body.png, body-child.png: rows down, up, right (left is right mirrored); columns stand, step a, pass, step b, seated.
@@ -284,8 +283,6 @@ def frame(part, view, step, base, seated=False):
     if view == 'left': tint, ink = mirror(tint), mirror(ink)
     if part in ('body', 'body:child'):
         tint.update({q: v for q, v in ring(tint, set(tint)).items()})
-        for x in range(4, 12):
-            if (x, H - 1) not in tint: ink[(x, H - 1)] = SHADOW
     else:
         solid = set(base) | set(tint)
         tint.update(ring(tint, solid))

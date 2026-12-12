@@ -91,7 +91,6 @@ TAP = L(16, 36, [
   '.BBBBb',
   '.bbbbb',
 ])
-SHADOW = {0: (12, 8), 1: (12, 8), 2: (11, 10), 3: (9, 14), 4: (8, 16), 'b1': (12, 8), 'b2': (11, 10), 'b3': (9, 14), 'b4': (8, 16)}
 
 def letters(x0, y0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
@@ -112,13 +111,10 @@ def canopy(stage):
     return leaf
 
 def frame(key):
-    if key == 'tap': trunk, leaf, shadow = letters(*TAP), {}, None
-    elif isinstance(key, str): trunk, leaf, shadow = letters(*BARE[int(key[1])]), {}, SHADOW[key]
-    else: trunk, leaf, shadow = letters(*TRUNK[key]), canopy(key), SHADOW[key]
+    if key == 'tap': trunk, leaf = letters(*TAP), {}
+    elif isinstance(key, str): trunk, leaf = letters(*BARE[int(key[1])]), {}
+    else: trunk, leaf = letters(*TRUNK[key]), canopy(key)
     out = {}
-    if shadow:
-        sx, sw = shadow
-        for x in range(sx, sx + sw): out[(x, H - 1)] = (0, 0, 0, 40 if x in (sx, sx + sw - 1) else 64)
     solid = set(trunk) | set(leaf)
     for (i, j) in sorted(solid, key=lambda k: (k[1], k[0])):
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):

@@ -89,8 +89,6 @@ def pet_frame(kind, step):
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
             if q in out or not (0 <= q[0] < S and 0 <= q[1] < S - 1): continue
             out[q] = (L, dark(v[:3]) + (255,)) if L.endswith('ink') else (L, 105)
-    for x in range(3, 14):
-        if (x, S - 1) not in out: out[(x, S - 1)] = (f'{kind}.ink', (0, 0, 0, 40 if x in (3, 13) else 64))
     return out
 
 img = Image.new('RGBA', (S * 4, S * len(LAYERS)), (0, 0, 0, 0))
@@ -143,7 +141,6 @@ def horse(step):
             for i, ch in enumerate(row):
                 if ch != '.': px[(2 + i, yy + j)] = INK if ch == 'E' else hexc(HPAL[ch])
     im = Image.new('RGBA', (H, H), (0, 0, 0, 0))
-    for x in range(4, 20): im.putpixel((x, H - 1), (0, 0, 0, 40 if x in (4, 19) else 70))
     ink = {}
     for (i, j) in sorted(px, key=lambda k: (k[1], k[0])):
         if px[(i, j)] == INK: continue

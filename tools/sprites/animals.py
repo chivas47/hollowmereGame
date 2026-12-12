@@ -1,6 +1,6 @@
 # Builds assets/sprites/animals.png (v196): python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]
 # Layout (assets/sprites/README.md): 24x24 frames, rows = kinds (ANIMALS.rows), columns right stand, right step,
-# left stand, left step (left is right mirrored). Feet at the bottom centre (12, 24); the ground shadow on row 23.
+# left stand, left step (left is right mirrored). Feet at the bottom centre (12, 24).
 #
 # Each animal is drawn as letters, facing right: a top (head and body) and legs per step. On the step frame the top
 # rises a pixel and the legs change. Palette letters are per kind, usually upper case the colour, lower case its
@@ -39,7 +39,8 @@ def quad(near, far, hoof, h=3, back=4, front=13):
     step = rows(h + 1, [(back - 1, 2, near), (back + 4, 1, far), (front + 1, 2, near), (front - 1, 1, far)])
     return [stand, step]
 
-# kind: (palette, x0, top y0, top rows, legs per step (bottom row 22), shadow (x, w))
+# kind: (palette, x0, top y0, top rows, legs per step (bottom row 22)). No ground shadow: the game's lighting
+# engine casts it (roadmap 179).
 ART = {
   'chicken': (
     {'W': '#fffaf0', 'w': '#ebe0cc', 'v': '#cdbb9e', 'R': '#e2463f', 'r': '#a8303a', 'Y': '#f2b84b', 'y': '#c4862a'},
@@ -61,7 +62,7 @@ ART = {
       '......y..y....',
       '......y...y...',
       '.....YY...YY..',
-    ]], (7, 11)),
+    ]]),
   'duck': (
     {'W': '#fdfaf2', 'w': '#e4ddcf', 'v': '#c2b8a6', 'O': '#f39b3a', 'o': '#c26c22'},
     5, 12, [
@@ -82,7 +83,7 @@ ART = {
       '.....o...o....',
       '.....o...o....',
       '....OO....OO..',
-    ]], (6, 12)),
+    ]]),
   'rabbit': (
     {'W': '#f3ece0', 'w': '#d9cebd', 'v': '#b8aa95', 'P': '#eba7ad', 'p': '#c97f88', 'T': '#ffffff'},
     5, 10, [
@@ -102,7 +103,7 @@ ART = {
     ], [
       '...vv....vv...',
       '..vvv.....vv..',
-    ]], (6, 12)),
+    ]]),
   'mossback': (
     {'G': '#6f9a52', 'g': '#557a3e', 'd': '#3f5c2e', 'M': '#a8d070', 'm': '#86b356', 'Y': '#f0c85a', 'C': '#d9d0a0'},
     2, 16, [
@@ -117,7 +118,7 @@ ART = {
     ], [
       '....dd.........dd...',
       '....d...........d...',
-    ]], (4, 17)),
+    ]]),
   'cow': (
     {'W': '#fbf3e0', 'w': '#e3d6bb', 'v': '#c7b799', 'B': '#5a4434', 'b': '#3f2f24', 'P': '#f0aeb0', 'p': '#cf8186',
      'H': '#efe3c8', 'K': '#3b3029', 'U': '#f3b7b6'},
@@ -133,7 +134,7 @@ ART = {
       '...WWBWWWWWWBBBw....',
       '...wWWWWWWWWWBBw....',
       '...vwwwwUUwwwwwv....',
-    ], quad('w', 'v', 'K'), (4, 17)),
+    ], quad('w', 'v', 'K')),
   'goat': (
     {'W': '#d8c39a', 'w': '#bba37a', 'v': '#9a8460', 'H': '#7a6a5a', 'h': '#5a4c40', 'P': '#ead9b6', 'K': '#3b3029',
      'D': '#a88c62'},
@@ -149,7 +150,7 @@ ART = {
       '...WWWWWWWWWWWWw.PP.',
       '...wWWWWWWWWWWWw..P.',
       '...vwwwwwwwwwwwv....',
-    ], quad('w', 'v', 'K'), (4, 17)),
+    ], quad('w', 'v', 'K')),
   'sheep': (
     {'W': '#fbf8f0', 'w': '#e6e0d2', 'v': '#c9c1b0', 'F': '#463c37', 'f': '#2f2825', 'E': '#f7f2e8', 'P': '#e9b4b4'},
     2, 9, [
@@ -164,7 +165,7 @@ ART = {
       '..wWWwWWWWWWWWw.....',
       '..vwwWwwwwwwwwv.....',
       '...vvvvvvvvvvv......',
-    ], quad('F', 'f', 'f', 2), (3, 17)),
+    ], quad('F', 'f', 'f', 2)),
   'pig': (
     {'P': '#f2b9ae', 'p': '#d99488', 'v': '#bd786e', 'H': '#fbd3c9', 'N': '#e6898a', 'n': '#b9606a'},
     2, 10, [
@@ -178,7 +179,7 @@ ART = {
       '...pPPPPPPPPPPPPp...',
       '...vppppppppppppv...',
       '....vvvvvvvvvvvv....',
-    ], quad('p', 'v', 'n'), (3, 17)),
+    ], quad('p', 'v', 'n')),
   'strider': (
     {'D': '#4e433b', 'd': '#3a312b', 'M': '#6e6054', 'W': '#f6f1e6', 'w': '#ddd3c2', 'N': '#e8dccb', 'n': '#c9bba5',
      'O': '#f09a3c', 'o': '#c26c22', 'L': '#e2ad70', 'l': '#b9844e'},
@@ -213,7 +214,7 @@ ART = {
       '......l....l....',
       '......l....l....',
       '.....ll....ll...',
-    ]], (5, 14)),
+    ]]),
 }
 
 def cells(rows, x0, y0, pal):
@@ -229,14 +230,11 @@ def outline(c):
     return tuple(int(v * 0.42 + w * 0.12) for v, w in zip(c, (60, 36, 24)))
 
 def frame(kind, step):
-    pal, x0, y0, top, legs, (sx, sw) = ART[kind]
+    pal, x0, y0, top, legs = ART[kind]
     lg = legs[step]
     px = cells(lg, x0, 23 - len(lg), pal)
     px.update(cells(top, x0, y0 - step, pal))
     im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    for i in range(sx, sx + sw):
-        a = 40 if i in (sx, sx + sw - 1) else 70
-        im.putpixel((i, S - 1), (0, 0, 0, a))
     ink = {}
     for (i, j) in sorted(px, key=lambda k: (k[1], k[0])):
         c = px[(i, j)]

@@ -56,8 +56,8 @@ addEntities(() => {
   const X = STONE.x * T, Y = STONE.y * T, snow = today().season === 'Winter', warm = blessedToday();
   return [{
     y: Y + 14,
+    shadow: { x: X + 8, y: Y + 14, w: 12, h: 15, a: 1 },   // roadmap 179: the stone's shadow is the engine's
     draw: (c) => {
-      r(c, X + 2, Y + 14, 12, 2, 'rgba(0,0,0,.25)');
       r(c, X + 4, Y + 2, 8, 13, '#8a8a84'); r(c, X + 3, Y + 5, 10, 10, '#8a8a84');
       r(c, X + 5, Y + 1, 6, 1, '#9e9e96'); r(c, X + 4, Y + 2, 2, 12, '#9e9e96'); r(c, X + 11, Y + 5, 2, 10, '#6e6e68');
       r(c, X + 7, Y + 5, 2, 1, warm ? '#ffd98a' : '#5c5c56'); r(c, X + 6, Y + 6, 4, 1, warm ? '#ffd98a' : '#5c5c56');   // the carved mark
