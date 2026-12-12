@@ -111,7 +111,7 @@ addInteraction(66, ({ tx, ty, mapId, item }) => {
 // Pots bob on the water; the pan spot glints.
 addLayer(11, (c) => {
   if (mapNow() !== MAP) return;
-  const t = performance.now() / 1000;
+  const t = performance.now() / 1000, S = G.S;   // the save (it was left undefined in 178: no pots or pan glint were drawn)
   for (const [k, p] of Object.entries(S.pots)) {
     const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T + Math.round(Math.sin(t * 2 + x) * 1);
     r(c, X + 3, Y + 6, 10, 6, '#6e4626'); r(c, X + 3, Y + 6, 10, 1, '#a5753f'); r(c, X + 5, Y + 8, 6, 3, '#3f3226');

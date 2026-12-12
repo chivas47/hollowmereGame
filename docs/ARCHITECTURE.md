@@ -431,7 +431,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 200 | fishing.js | Any Use while a line is out, by whoever cast it (v134) |
 | 198 | seats.js | Any Use while seated (stand up) (v305) |
 | 199 | stable.js | Any Use while riding (get off) |
-| 100 | npcs.js | Facing a neighbour |
+| 100 | npcs.js | Facing a neighbour. Neighbours, the horse, the pet, coop and barn animals and the cat (64) all pass when a hoe, the can or seeds is held over tilled soil (world.js tendsSoil), so the tool is used on the tile they stand on |
 | 97 | stable.js | Facing the horse (get on) |
 | 96 | pets.js | Facing the pet (pat, then its dialog) |
 | 95 | coop.js | Facing a coop animal (pet), in the yard or, on a wet or winter day, on the coop floor (137e; with a prompt) |
@@ -449,7 +449,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 72 | pets.js | The water bowl b (the can fills it) |
 | 72 | mill.js | Mill m, shed s (enter), clock tower k |
 | 72 | ponds.js | Fish pond u, slime pen j (the can fills its trough) |
-| 45 | areas.js, forage.js | Picking forage on the beach, in the forest, the mountain, the grove, the railway and in the Wilds |
+| 59 | areas.js, forage.js | Picking forage on the beach, in the forest, the mountain, the grove, the railway and in the Wilds (above the weapon at 58, so a weapon in hand picks it up) |
 | 72 | hidden.js | Fallen log \| in the forest, rubble } in the Wilds, sewer grate ; in the village, hot spring { on the railway, trader ? in the sewer |
 | 63 | hidden.js | Axe on a grove stump |
 | 72 | books.js | Shrine door @ in the Wilds, pedestals + in the shrine |
@@ -497,9 +497,9 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 58 | monsters.js | The weapon in slot 5 (claims every press while held) |
 | 56 | clearing.js | Kit slot with an alder cone (plant) |
 | 55 | placeables.js | Kit slot on untilled farm grass (place); indoors on the floor, or a wall's lowest row for a Gallery piece (137b) |
-| 51 | farmPerks.js | Forage in the woodland farm's wood |
+| 59 | farmPerks.js | Forage in the woodland farm's wood (above farming and the weapon) |
 | 50 | farming.js | Grass on the farm |
-| 45 | forage.js | Forage items and grass in the Wilds |
+| 45 | forage.js | The hoe on the Wilds' grass (too rooty to farm) |
 | 44 | hotbarItems.js | Food in an item slot (eat it; v300). farming.js (50), clearing.js (62) and giants.js (59) let an item slot through when they would only name a tool |
 
 ### Render layers in use

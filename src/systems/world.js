@@ -92,6 +92,9 @@ export function placePlayer(mapId, x, y, dir) {
 
 // Maps with soil. Farm keys stay plain "x,y" so older saves keep working.
 export const soilOf = (mapId) => (mapId === 'farm' ? G.S.soil : mapId === 'greenhouse' ? G.S.greenSoil : mapId === 'island' ? G.S.islandSoil : null);   // v65: the island farm
+// A hoe, the can or seeds held over tilled soil: the tool is used there, so a neighbour, the pet or an animal standing
+// on hoed ground does not take the press (on grass, or with anything else in hand, they are talked to or petted).
+export const tendsSoil = ({ tx, ty, tile, mapId, item }) => tile === 'g' && (item === 'hoe' || item === 'can' || item === 'seeds') && !!soilOf(mapId)?.[`${tx},${ty}`];
 export const placeKey = (mapId, x, y) => (mapId === 'farm' ? `${x},${y}` : `${mapId}:${x},${y}`);
 export function parsePlaceKey(k) {
   const i = k.indexOf(':'), [x, y] = k.slice(i + 1).split(',').map(Number);

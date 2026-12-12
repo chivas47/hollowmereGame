@@ -11,6 +11,7 @@ import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
 import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
 const SPEED = 10;
 
@@ -75,7 +76,7 @@ addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) 
 }))));
 
 // Petting. Priority 94: just below chickens (95), above everything on the ground.
-addInteraction(94, ({ tx, ty, mapId }) => {
+addInteraction(94, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (!barnBuilt() || mapId !== pen?.map) return false;
   const i = pick(herd, G.S.animals, tx, ty);
   if (i < 0) return false;
@@ -93,7 +94,7 @@ addInteraction(94, ({ tx, ty, mapId }) => {
 });
 
 // 137e: what Use does, so an animal beside a stall or the trough is petted, not the stall looked at (systems/reach.js).
-addPrompt(94, ({ tx, ty, mapId }) => {
+addPrompt(94, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
   if (!barnBuilt() || mapId !== pen?.map) return null;
   const st = G.S.animals[pick(herd, G.S.animals, tx, ty)];
   return st && !handPetted(st) ? `Pet ${st.name}` : null;

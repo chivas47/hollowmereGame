@@ -10,6 +10,7 @@ import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
 import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
 const SPEED = 14;
 
@@ -77,7 +78,7 @@ addEntities(() => (!built() || mapNow() !== pen?.map ? [] : flock.map((c, i) => 
 }))));
 
 // Petting. Priority 95: below neighbours (100), above everything on the ground.
-addInteraction(95, ({ tx, ty, mapId }) => {
+addInteraction(95, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (!built() || mapId !== pen?.map) return false;
   const i = pick(flock, G.S.chickens, tx, ty);
   if (i < 0) return false;
@@ -92,7 +93,7 @@ addInteraction(95, ({ tx, ty, mapId }) => {
 });
 
 // 137e: what Use does, so an animal beside a nest box or the trough is petted, not the box looked at (systems/reach.js).
-addPrompt(95, ({ tx, ty, mapId }) => {
+addPrompt(95, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
   if (!built() || mapId !== pen?.map) return null;
   const hen = G.S.chickens[pick(flock, G.S.chickens, tx, ty)];
   return hen && !handPetted(hen) ? `Pet ${hen.name}` : null;

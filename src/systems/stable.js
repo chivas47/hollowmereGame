@@ -11,7 +11,7 @@ import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
 import { STABLE } from '../data/upgrades.js';
 import { OUTDOORS } from '../data/weather.js';
 import { drawHorse } from '../render/sprites.js';
-import { tileOf, mover } from './world.js';
+import { tileOf, mover, tendsSoil } from './world.js';
 import { affordable } from './upgrades.js';
 import { placeBuilding } from './sites.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -88,7 +88,7 @@ addInteraction(199, () => {
 });
 
 // Getting on: face the horse. Priority 97, above pets and chickens.
-addInteraction(97, ({ tx, ty, mapId }) => {
+addInteraction(97, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   const h = G.S.horse;
   if (!h || h.map !== mapId || rider()) return false;
   const t = tileOf(h.x, h.y);

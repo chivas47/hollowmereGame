@@ -111,19 +111,21 @@ on('game:loaded', () => {
   markWeeds();
 });
 
-addInteraction(45, ({ tx, ty, tile, mapId, item }) => {
+// Picking up forage. Priority 59: above the sword (58), so a weapon in hand picks a wild plant up instead of swinging at it.
+addInteraction(59, ({ tx, ty, mapId }) => {
   if (mapId !== AREA) return false;
   const i = G.S.forage.findIndex((f) => f.x === tx && f.y === ty);
-  if (i >= 0) {
-    const f = G.S.forage[i];
-    addItem(f.type, (has('gatherer') && Math.random() < 0.2) || Math.random() < luck() ? 2 : 1,   // v35: a lucky day can double forage
-      has('botanist') ? 3 : rollSkillQuality(skillLevel('foraging'))); G.S.forage.splice(i, 1);   // v34: gatherer, botanist
-    notify(`Found a ${FORAGE[f.type].name}.`);
-    emit('gather', { skill: 'foraging', item: f.type, xp: 5 });
-    changed();
-    return true;
-  }
-  if (tile === 'g' && item === 'hoe') { notify('The ground here is too rooty to farm.'); return true; }
+  if (i < 0) return false;
+  const f = G.S.forage[i];
+  addItem(f.type, (has('gatherer') && Math.random() < 0.2) || Math.random() < luck() ? 2 : 1,   // v35: a lucky day can double forage
+    has('botanist') ? 3 : rollSkillQuality(skillLevel('foraging'))); G.S.forage.splice(i, 1);   // v34: gatherer, botanist
+  notify(`Found a ${FORAGE[f.type].name}.`);
+  emit('gather', { skill: 'foraging', item: f.type, xp: 5 });
+  changed();
+  return true;
+});
+addInteraction(45, ({ tile, mapId, item }) => {
+  if (mapId === AREA && tile === 'g' && item === 'hoe') { notify('The ground here is too rooty to farm.'); return true; }
   return false;
 });
 
@@ -136,7 +138,7 @@ addInteraction(61, ({ tx, ty, mapId, item }) => {
 
 addLayer(10, (c) => { if (mapNow() === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds')); G.S.forage.forEach((f) => drawForage(c, f)); } });
 
-addPrompt(45, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
+addPrompt(59, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
   const f = mapId === AREA && G.S.forage.find((q) => q.x === tx && q.y === ty);
   return f ? `Pick up ${FORAGE[f.type].name}` : null;
 });
