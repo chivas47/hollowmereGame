@@ -3,7 +3,7 @@
 // seeds plants it, with the can waters it, with a fertilizer in the kit feeds it, and with anything once the crop is
 // ripe picks it. Indoors (POT_INDOORS) the crop ignores the season; outdoors it keeps to its seasons, rain waters it,
 // and it withers when the season turns. Growth runs at the end of the day like the fields (systems/farming.js).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
@@ -126,7 +126,7 @@ addLayer(21, (c) => {
   for (const [k, p] of Object.entries(G.S.placed)) {
     if (!isPot(p)) continue;
     const { map, x, y } = parsePlaceKey(k);
-    if (map !== G.S.map) continue;
+    if (map !== mapNow()) continue;
     if (p.w) r(c, x * T + 4, y * T + 7, 8, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
     if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, x * T, y * T - 6, p.crop);   // a seed just sown stays under the soil
   }

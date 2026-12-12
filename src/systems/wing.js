@@ -2,7 +2,7 @@
 // flower boxes (workroom), the village fountain running (fish tank), smoke from the hall chimney (boiler room),
 // bunting (vault) and a plaque when all five are restored. On the rival route: Ashgrove's grey paint, board and crates.
 // The cart line opens with the boiler room. Drawn only; nothing saved beyond G.S.restore (systems/restoration.js).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addUpdater } from '../core/registry.js';
@@ -17,7 +17,7 @@ const R = () => G.S.restore || {};
 const room = (k) => !!R().rooms?.[k];
 const rival = () => !!R().rival;
 const restoredAll = () => !!R().done && !rival();
-const here = (s) => s.map === G.S.map;
+const here = (s) => s.map === mapNow();
 const snow = () => today().season === 'Winter';
 
 // ---- Solid tiles that come and go: the rubble, the planter or crates, the plaque, the carts ----

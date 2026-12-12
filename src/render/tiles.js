@@ -1,6 +1,6 @@
 // Static world art: tiles and buildings. Drawn once per map and season into a cached canvas.
 import { T } from '../core/constants.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
 import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
@@ -832,7 +832,7 @@ export function buildingBase(o, grid) {
   return foot < 0 ? null : (foot + 1) * T;
 }
 addEntities(() => {
-  const map = MAPS[G.S.map];
+  const map = MAPS[mapNow()];
   if (!map?.objects?.length || map.base || map.plan) return [];   // outdoors only: rooms have no roofs to pass behind
   const p = { ...PAL[today().season], season: today().season, grid: map.grid };
   return map.objects.flatMap((o) => {
@@ -1277,7 +1277,7 @@ function penFront(g, x, y) {
   r(g, X, Y + 11, T, 1, '#8a5a32'); r(g, X, Y + 14, T, 1, '#8a5a32');
 }
 addEntities(() => {
-  if (G.S.map !== 'village') return [];
+  if (mapNow() !== 'village') return [];
   const [x0, , x1, y1] = RANCH_PEN.box;
   return [{
     y: y1 * T + 14,

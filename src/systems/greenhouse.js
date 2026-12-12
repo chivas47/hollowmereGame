@@ -1,6 +1,6 @@
 // Greenhouse: ordered at Bram's workbench, built overnight north of the path.
 // Facing it on the farm walks you inside, to its own map where beds grow any crop in any season.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
@@ -13,7 +13,7 @@ export const greenhouseBuilt = () => G.S.built.greenhouse === true;
 const placeGreenhouse = () => placeBuilding('greenhouse');   // systems/sites.js writes the tiles
 
 on('game:loaded', () => {
-  if (G.S.map === 'greenhouse' && !greenhouseBuilt()) placePlayer('farm', 10, 3, 'down');
+  if (mapNow() === 'greenhouse' && !greenhouseBuilt()) placePlayer('farm', 10, 3, 'down');
 });
 
 on('day:start', (report) => {

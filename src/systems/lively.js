@@ -2,7 +2,7 @@
 // better moving get a small animated layer over it, on the map you are on only: smoke from chimneys, the fountain's
 // water, the mill's sails, the clock tower's hands (the time of day), rings on the fish pond, sprinklers at work in
 // the morning, surf on the sand. (Lamps flicker through the lighting engine: data/atmosphere.js NIGHT_LIGHTS.) Drawn only, never saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
@@ -21,7 +21,7 @@ import { SMOKE } from '../data/villageWeather.js';
 const now = () => performance.now() / 1000;
 const winter = () => today().season === 'Winter';
 const wet = () => ['rain', 'storm'].includes(G.S.weather);
-const objects = (art) => (MAPS[G.S.map]?.objects || []).filter((o) => o.art === art);   // a farm building still going up is art 'scaffold'
+const objects = (art) => (MAPS[mapNow()]?.objects || []).filter((o) => o.art === art);   // a farm building still going up is art 'scaffold'
 const built = () => true;
 
 // ---- Chimney smoke: where each building's chimney top is (render/tiles.js chimneyArt), from its tile ----
@@ -34,11 +34,11 @@ function smoking(kind) {
 }
 addLayer(62, (c) => {
   const t = now();
-  for (const o of MAPS[G.S.map]?.objects || []) {
+  for (const o of MAPS[mapNow()]?.objects || []) {
     const kind = o.art === 'storefront' ? (o.kind === 'smithy' ? 'smithy' : null) : o.art;
     const at = CHIMNEYS[kind];
     if (!at || !smoking(kind)) continue;
-    const owner = kind === 'cottage' && ownerOf(G.S.map, o);
+    const owner = kind === 'cottage' && ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) continue;   // 134j: no fire in a cottage whose owner is out
     const chill = kind !== 'smithy' && cold(today().season, G.S.weather, G.S.time);   // 134j: banked up on a cold day
     const X = o.x * T + at[0], Y = o.y * T + at[1], drift = lean(X), seed = (o.x * 7 + o.y * 13) % 10 / 10, n = kind === 'smithy' ? 6 : chill ? SMOKE.puffs : 4;
@@ -124,7 +124,7 @@ addLayer(21, (c) => {
     const def = PLACEABLES[p.kind];
     if (def?.kind !== 'sprinkler') continue;
     const { map, x, y } = parsePlaceKey(k);
-    if (map !== G.S.map) continue;
+    if (map !== mapNow()) continue;
     const cx = x * T + 8, cy = y * T + 6;
     sprinklerTiles(def, x, y).forEach(([tx, ty], i) => {
       const f = (t * 1.4 + i * 0.29) % 1, ex = tx * T + 8, ey = ty * T + 10;
@@ -151,7 +151,7 @@ function shoreOf(id) {
   return (shores[id] = out);
 }
 addLayer(7, (c) => {
-  const list = shoreOf(G.S.map);
+  const list = shoreOf(mapNow());
   if (!list.length || winter()) return;
   const t = now();
   for (const [x, y, side] of list) {

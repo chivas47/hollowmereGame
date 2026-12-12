@@ -1,6 +1,6 @@
 // Marriage (v52): the old boatman who sells the pendant on the beach in the rain, the wedding three days after a
 // yes (G.S.wedding = { id, day }), and the spouse's morning chores. G.S.spouse is the spouse's villager id.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -16,7 +16,7 @@ const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || id;
 const rainy = () => !!weatherNow().waters && G.S.weather !== 'mist';
 
 // ---- The old boatman: at the end of the pier on rainy days ----
-export const boatmanHere = () => G.S.map === PENDANT.seller.map && rainy();
+export const boatmanHere = () => mapNow() === PENDANT.seller.map && rainy();
 export function buyPendant() {
   const S = G.S;
   if (S.gold < PENDANT.cost || S.bag.pendant > 0 || S.spouse) return false;

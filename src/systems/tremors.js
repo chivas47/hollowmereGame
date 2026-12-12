@@ -4,7 +4,7 @@
 // becomes a rock (new ore to mine), never on a ladder, a chest, a door or the landing, and never where a creature is
 // cornered into it. Moving is the answer; standing still to mine is the gamble. Holds still in a cutscene (a world
 // updater), and stops on any floor without tremors.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -56,7 +56,7 @@ function land(f) {
   changed();
 }
 export function tremorTurn(dt) {
-  if (G.S?.map !== 'mine' || !MINE.tremor) return;
+  if (mapNow() !== 'mine' || !MINE.tremor) return;
   for (let i = falling.length - 1; i >= 0; i--) if ((falling[i].t -= dt) <= 0) land(falling.splice(i, 1)[0]);
   if (next === null) next = span(MINE.tremor.every);
   if ((next -= dt) <= 0) { next = span(MINE.tremor.every); tremor(); }
@@ -66,7 +66,7 @@ addWorldUpdater((dt) => { if (!G.paused) tremorTurn(dt); });
 // The warning under each falling stone, readable on any floor: a pale ring that closes in on the tile as the stone nears,
 // dust trickling down into it, and the stone itself the last moment (over the floor, under everyone: 9).
 addLayer(9, (c) => {
-  if (G.S.map !== 'mine' || !falling.length) return;
+  if (mapNow() !== 'mine' || !falling.length) return;
   const now = performance.now() / 1000;
   for (const f of falling) {
     const k = 1 - Math.max(0, f.t) / f.of, X = f.x * T, Y = f.y * T, inset = Math.round(6 * (1 - k)), a = 0.45 + 0.5 * k;

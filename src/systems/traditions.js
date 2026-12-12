@@ -5,7 +5,7 @@
 // your own, once a year (G.S.traditions.floated, the years). floatLights() lights them for nightlights.js.
 // 137c: setting it gives everyone on the beach a little friendship, and the first year Bram's paper lantern.
 import { apply as applyStatus } from './status/index.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, END } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities, addLayer, addPrompt } from '../core/registry.js';
@@ -52,7 +52,7 @@ addInteraction(73, ({ tile, mapId }) => {
 });
 
 addEntities(() => {
-  if (G.S.map !== STONE.map || MAPS[STONE.map].grid[STONE.y][STONE.x] !== STONE_TILE) return [];
+  if (mapNow() !== STONE.map || MAPS[STONE.map].grid[STONE.y][STONE.x] !== STONE_TILE) return [];
   const X = STONE.x * T, Y = STONE.y * T, snow = today().season === 'Winter', warm = blessedToday();
   return [{
     y: Y + 14,
@@ -103,7 +103,7 @@ addInteraction(67, ({ tile, mapId }) => {
 
 // The lanterns on the water now, in pixels: the village's go in one by one from 10 pm and drift out and west.
 function lanterns() {
-  if (G.S.map !== FLOAT.map || !floatTonight() || G.S.time < FLOAT.hours.from) return [];
+  if (mapNow() !== FLOAT.map || !floatTonight() || G.S.time < FLOAT.hours.from) return [];
   const t = G.S.time, wob = performance.now() / 900, out = [];
   const one = (x0, at, i) => {
     const p = Math.min(1, Math.max(0, (t - at) / 150));

@@ -2,7 +2,7 @@
 // edge of sight. Shaken and worse: phantoms (forage that is not there, a figure in the field) and footsteps behind you.
 // Nothing here is saved or touches the farm; all of it is gone on a new map, in a cutscene, or once you recover.
 // 138g: each farmer has their own (seenBy), from their own sanity, drawn only in their own half of the split screen.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -73,7 +73,7 @@ export function spotNear(from, to, f = farmer(), tries = 24) {
   return null;
 }
 
-function pickKind(map = G.S.map) {
+function pickKind(map = mapNow()) {
   const kinds = Object.entries(V.phantoms.kinds).filter(([, k]) => !k.outdoors || outdoors(map));
   let w = Math.random() * kinds.reduce((s, [, k]) => s + k.weight, 0);
   for (const [id, k] of kinds) if ((w -= k.weight) <= 0) return id;

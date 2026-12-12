@@ -5,7 +5,7 @@
 // COOP.footprint or BARN.yard follow along. It writes every building's tiles into the farm grid.
 // Siting: G.siting = { key, mode: 'new' | 'move' } while the player picks a spot; Use places the building
 // with its top-left corner on the facing tile. Imported right after systems/layouts.js in main.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -193,7 +193,7 @@ addInteraction(300, ({ tx, ty, tile, mapId }) => {
 // The outline of the building (and its yard) where it would go.
 addLayer(60, (c) => {
   const g = G.siting;
-  if (!g || G.S.map !== 'farm') return;
+  if (!g || mapNow() !== 'farm') return;
   const px = Math.floor(G.S.x / T), py = Math.floor(G.S.y / T), d = G.S.dir;
   const tx = px + (d === 'left' ? -1 : d === 'right' ? 1 : 0), ty = py + (d === 'up' ? -1 : d === 'down' ? 1 : 0);
   const sh = shape(g.key, tx, ty), ok = !noFit(g.key, tx, ty);

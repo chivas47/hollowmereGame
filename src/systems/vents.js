@@ -3,7 +3,7 @@
 // across narrow parts of the halls, apart from one another and from the landing; each line keeps its own beat: it
 // glows for `warn` seconds, blasts fire for `blast` seconds, then rests. Standing on a blasting grate costs `hurt` of
 // your health. A world updater: the fire holds still in a cutscene. lines(): the lines, for tests and the simulator.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, retile } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -58,7 +58,7 @@ on('mine:floor', ({ rng }) => { LINES = []; t = 0; if (!MINE.vents) return; layV
 
 let burnt = 0;
 export function ventTurn(dt) {
-  if (G.S?.map !== 'mine' || !MINE.vents || !LINES.length) return;
+  if (mapNow() !== 'mine' || !MINE.vents || !LINES.length) return;
   const before = LINES.map((l) => phaseOf(l));
   t += dt; burnt = Math.max(0, burnt - dt);
   const { tx, ty } = playerTile();
@@ -71,7 +71,7 @@ addWorldUpdater((dt) => { if (!G.paused) ventTurn(dt); });
 // The fire, readable on its beat: a dull grate at rest, a glow that brightens while it warns, flames while it blasts
 // (over the floor, under everyone: 9).
 addLayer(9, (c) => {
-  if (G.S.map !== 'mine' || !LINES.length) return;
+  if (mapNow() !== 'mine' || !LINES.length) return;
   const now = performance.now() / 1000;
   for (const l of LINES) {
     const ph = phaseOf(l);

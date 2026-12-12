@@ -1,6 +1,6 @@
 // v380 (roadmap 121d; v378): a rune floor. `count` runes spread across the floor light as you step onto them (not
 // while you stand there) and fade after `lasts` seconds; all lit at once opens the way down by the last, with a chest.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { emit, changed, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, RUNE } from '../../data/floors.js';
@@ -25,7 +25,7 @@ defineFloor('runes', {
   },
   update(dt) {
     const st = state(), runes = st.runes;
-    if (!runes?.length || st.done || G.S.map !== 'mine') return;
+    if (!runes?.length || st.done || mapNow() !== 'mine') return;
     const g = grid(), p = playerTile(), at = `${p.tx},${p.ty}`, stepped = at !== st.on;
     st.on = at;
     const redraw = [];

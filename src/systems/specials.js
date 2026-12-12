@@ -7,7 +7,7 @@
 // them (systems/partner.js asThem), so stabs and slams come from where they stand. A block is G.block for you and
 // G.P2.block for them (seconds left): health.js and monsters.js read it, so this module needs neither.
 import { flag as statusFlag } from './status/index.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { DIRS } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -62,7 +62,7 @@ export function special(who = 'you') {
 }
 
 // 138d: a special's blow reaches the shadows too (systems/shadows.js), as a swing does.
-const blow = (x, y, reach) => emit('special:blow', { map: G.S.map, x, y, reach });
+const blow = (x, y, reach) => emit('special:blow', { map: mapNow(), x, y, reach });
 
 function stab(sp) {
   const [dx, dy] = DIRS[G.S.dir], px = G.S.x + dx * 12, py = G.S.y - 4 + dy * 12;
@@ -99,7 +99,7 @@ addUpdater((dt) => {
 // emptying as it runs down (yours is the bar on the weapon slot, ui/hotbar.js).
 addEntities(() => {
   const p = G.P2, w = state.p2.cooldown;
-  if (!p || w <= 0 || p.map !== G.S.map) return [];
+  if (!p || w <= 0 || p.map !== mapNow()) return [];
   return [{ y: p.y + 0.5, draw: (c) => drawCooldownBar(c, p.x, p.y, w / specialOf().cooldown) }];
 });
 
@@ -117,7 +117,7 @@ on('map:changed', () => {
 // The first time the weapon comes out, say how to use its special.
 // v286 (roadmap 94c, Nuno): only until the special has been used once (G.S.specialUsed, saved); before, every session.
 let told = false;
-export const specialTip = () => !told && !!G.S && !G.S.specialUsed && slotKind(G.S) === 'sword' && G.S.map === 'mine';
+export const specialTip = () => !told && !!G.S && !G.S.specialUsed && slotKind(G.S) === 'sword' && mapNow() === 'mine';
 on('state:changed', () => {
   if (!specialTip()) return;
   told = true;

@@ -1,7 +1,7 @@
 // v99: undo (U or Ctrl+Z, or the menu's Undo button) takes back the player's own last place, pick-up or turn
 // of a crafted object or piece of furniture: G.S.placed only, never a neighbour's room or the world.
 // The list lives for the day (cleared at day:start and on load) and is not saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, notify } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
@@ -21,7 +21,7 @@ on('game:loaded', () => { done = []; });
 export function undo() {
   const s = done.at(-1);
   if (!s) { notify('Nothing to undo today.'); return false; }
-  if (s.map !== G.S.map) { notify(`That was in ${MAPS[s.map].name}. Go back there to undo it.`); return false; }
+  if (s.map !== mapNow()) { notify(`That was in ${MAPS[s.map].name}. Go back there to undo it.`); return false; }
   const name = PLACEABLES[s.kind].name, here = G.S.placed[placeKey(s.map, s.x, s.y)];
   let why = '';
   if (s.act === 'placed') {

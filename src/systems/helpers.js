@@ -4,7 +4,7 @@
 // Waystones: facing one warps you. The home charm, used from the kit anywhere, warps you home and is used up.
 // Farm cave: once G.S.earned reaches CAVE.opensAt its mouth opens in the farm's north edge. The first visit asks
 // for the choice (fruit bats or mushroom logs, for good); each morning the cave's crate fills (G.S.cave.items).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { drawCaveLife } from '../render/sprites.js';
@@ -80,7 +80,7 @@ function openMouth() {
 }
 on('game:loaded', () => {
   openMouth();
-  if (G.S.map === 'cave' && !G.S.cave.open) placePlayer('farm', 8, 1, 'down');
+  if (mapNow() === 'cave' && !G.S.cave.open) placePlayer('farm', 8, 1, 'down');
 });
 
 export function chooseCave(choice) {
@@ -108,7 +108,7 @@ on('day:start', (report) => {
 });
 
 addLayer(25, (c) => {
-  if (G.S.map !== 'cave') return;
+  if (mapNow() !== 'cave') return;
   drawCaveLife(c, G.S.cave.choice, Object.values(G.S.cave.items).reduce((a, b) => a + b, 0), 11, 4);
 });
 

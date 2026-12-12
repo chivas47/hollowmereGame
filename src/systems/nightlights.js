@@ -4,7 +4,7 @@
 // They light the dark through the lighting engine (core/registry.js addLight); this file also draws the lit glass
 // and the lamp posts.
 // Drawn only, never saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addEntities, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -17,7 +17,7 @@ import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
 import { lightAt } from './lighting.js';
 
-const outdoors = () => !!MAPS[G.S.map] && !MAPS[G.S.map].base;
+const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 const night = () => G.S.time >= N.from;
 // 0 to 1 from a whole number, well spread for neighbouring numbers (the bedtime roll per building and day).
 const hash = (n) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -28,18 +28,18 @@ export const ownerOf = (mapId, o) => (o.art === 'cottage' ? Object.keys(HOMES).f
 // The lit windows on this map now: { x, y, w, h } glass rects in pixels.
 function litWindows() {
   const out = [];
-  MAPS[G.S.map].objects.forEach((o, i) => {
+  MAPS[mapNow()].objects.forEach((o, i) => {
     const win = N.windows[o.art];
     if (!win) return;
-    const until = win.kinds?.[o.kind] ?? win.until, off = until - hash(G.S.day * 997 + i * 31 + (MAPS[G.S.map].salt || 0)) * N.early;
+    const until = win.kinds?.[o.kind] ?? win.until, off = until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
     if (G.S.time >= off) return;
-    const owner = ownerOf(G.S.map, o);
+    const owner = ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) return;   // v151: a neighbour's cottage is dark while they are out
     for (const [x, y, w, h] of win.glass) out.push({ x: o.x * T + x, y: o.y * T + y, w, h });
   });
   return out;
 }
-const lampsHere = () => N.lamps[G.S.map] || [];
+const lampsHere = () => N.lamps[mapNow()] || [];
 
 // Every light outside right now: { x, y, r (px), rgb, flick, rate }. Empty by day and indoors.
 export function outdoorLights() {
@@ -50,7 +50,7 @@ export function outdoorLights() {
   for (const [k, p] of Object.entries(G.S.placed)) {
     if (!PLACEABLES[p.kind]?.glow) continue;   // 137c: the paper lantern too
     const at = parsePlaceKey(k);
-    if (at.map === G.S.map) out.push(one(at.x * T + 8, at.y * T + 6, N.lantern));
+    if (at.map === mapNow()) out.push(one(at.x * T + 8, at.y * T + 6, N.lantern));
   }
   for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
   return out;

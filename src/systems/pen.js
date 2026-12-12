@@ -1,7 +1,7 @@
 // v276 (roadmap 92a, Nuno): Tamsin's sheep and cows in the village pen are alive: each grazes (head down, chewing),
 // stands and looks about, walks to another spot inside the rails, and now and then calls out. Scenery only: they
 // cannot be touched, fed or followed (data/ranch.js). They start where RANCH_PEN puts them each time you arrive.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -55,7 +55,7 @@ export function stepPen(dt) {
     if (a.t <= 0) next(a);
   }
 }
-addUpdater((dt) => { if (G.S.map === MAP) stepPen(dt); });
+addUpdater((dt) => { if (mapNow() === MAP) stepPen(dt); });
 
 // The sheet frame for what it is doing (data/sprites.js PENSTOCK).
 export function penFrame(a) {
@@ -63,4 +63,4 @@ export function penFrame(a) {
   if (a.state === 'graze') return Math.floor(a.chew * 1.6) % 3 === 2 ? 6 : 5;
   return a.state === 'call' ? 7 : 0;
 }
-addEntities(() => (G.S.map !== MAP ? [] : herd.map((a) => ({ y: a.y, draw: (c) => drawPenAnimal(c, a.x, a.y, a.kind, penFrame(a), a.left) }))));
+addEntities(() => (mapNow() !== MAP ? [] : herd.map((a) => ({ y: a.y, draw: (c) => drawPenAnimal(c, a.x, a.y, a.kind, penFrame(a), a.left) }))));

@@ -1,5 +1,5 @@
 // Machines: put an item in, wait some nights, collect an artisan good.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { MACHINES, seedYield } from '../data/crafting.js';
@@ -13,7 +13,7 @@ import { addSlime } from './ponds.js';
 import { has } from './professions.js';
 
 const machine = (x, y) => {
-  const p = G.S.placed[placeKey(G.S.map, x, y)];
+  const p = G.S.placed[placeKey(mapNow(), x, y)];
   return p && MACHINES[p.kind] ? p : null;
 };
 

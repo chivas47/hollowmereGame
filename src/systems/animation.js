@@ -2,10 +2,10 @@
 // pickups that fly into the player with a "+n Name" label, particles (dirt, chips, sparks, dust, splashes), damage
 // numbers and screen shake. Logic only; art is in render/animation.js. Nothing here is saved.
 // v333 (roadmap 116b): every effect knows the map it happened on (map), and a pickup whose it is (who), so each half
-// of split screen draws its own map's effects and farmer two's gains fly to them. An effect takes G.S.map when made
+// of split screen draws its own map's effects and farmer two's gains fly to them. An effect takes mapNow() when made
 // (farmer two's map during their Use, systems/partner.js), or the map given to onMap() for one made outside a Use.
 import { heldWeapon, tierOf } from './gear.js';   // v398
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -43,7 +43,7 @@ export const shake = (mag, t = 0.18) => { if (motion.shake && (!G.shake || G.sha
 export const holdSwing = (t) => { if (G.anim && motion.hitstop) G.anim.hold = Math.max(G.anim.hold, t); };
 
 let fxMap = null;
-const here = () => fxMap ?? G.S.map;
+const here = () => fxMap ?? mapNow();
 // fn's effects belong to map (a hit on farmer two, a creature falling: events that say where they happened).
 export function onMap(map, fn) { const was = fxMap; fxMap = map; try { return fn(); } finally { fxMap = was; } }
 // The farmer a pickup flies to (or a label rises over): you, or farmer two while they are in.
@@ -109,7 +109,7 @@ on('game:loaded', () => { snapshot(); ready = false; G.anim = null; G.fx = { par
 on('game:reset', () => { G.anim = null; G.fx = { parts: [], floats: [], pickups: [] }; });
 // v333: effects on a map neither farmer is on any more are dropped; the rest play on where they are.
 on('map:changed', () => {
-  const kept = (e) => e.map === G.S.map || e.map === G.P2?.map;
+  const kept = (e) => e.map === mapNow() || e.map === G.P2?.map;
   for (const k of ['pickups', 'parts', 'floats']) G.fx[k] = G.fx[k].filter(kept);
   G.anim = null;   // v140: G.anim is the mover's
 });
@@ -189,7 +189,7 @@ on('player:hurt', ({ who, n, x, y, map }) => {
 
 // ---- placing: a crouch, a pop of dust and a ring ----
 on('placed', ({ map, x, y }) => {
-  if (map !== G.S.map) return;
+  if (map !== mapNow()) return;
   playAnim('place', { dur: PLACE.dur });
   const cx = x * T + 8, cy = y * T + 13;
   burst(cx, cy, ['rgba(232,224,208,.8)', 'rgba(200,190,170,.7)'], 8, { speed: 30, up: 6, size: 3, life: 0.4, gravity: 0, shrink: true, drag: 3 });
@@ -263,9 +263,9 @@ addUpdater((dt) => {
     perks.set(k, t + fdt);
     if (t > PERK.dripFor) { perks.delete(k); continue; }
     const [map, at] = k.split(':'), [x, y] = at.split(',').map(Number);
-    if ((map === G.S.map || map === G.P2?.map) && rand() < fdt * PERK.drips / PERK.dripFor) onMap(map, () => burst(x * T + 3 + rand() * 10, y * T + 5 + rand() * 4, IMPACT.water, 1, { speed: 2, up: 0, size: 1, life: 0.35, gravity: 90, z: 4 }));
+    if ((map === mapNow() || map === G.P2?.map) && rand() < fdt * PERK.drips / PERK.dripFor) onMap(map, () => burst(x * T + 3 + rand() * 10, y * T + 5 + rand() * 4, IMPACT.water, 1, { speed: 2, up: 0, size: 1, life: 0.35, gravity: 90, z: 4 }));
   }
   if (G.bounce > 0) G.bounce -= fdt;
 });
 
-addLayer(61, (c) => drawFx(c, G.fx, G.S.map, target));   // v333: each half draws the effects of the map it shows (G.S.map while it draws)
+addLayer(61, (c) => drawFx(c, G.fx, mapNow(), target));   // v333: each half draws the effects of the map it shows (mapNow() while it draws)

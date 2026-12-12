@@ -3,7 +3,7 @@
 // asks for something; bringing it raises the room (3, 5, 7, 10). G.S.pond = { fish, n, cap, timer, roe, ask }.
 // Slime pen: slimes hatch from slime eggs in the incubator (systems/artisan.js calls addSlime). On a night the
 // trough was filled (face the pen with the watering can) each slime may leave a slime ball of gel.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { T } from '../core/constants.js';
@@ -109,7 +109,7 @@ addInteraction(72, ({ tile, mapId, item }) => {
 
 // What lives there, drawn over the buildings' static art.
 addLayer(25, (c) => {
-  if (G.S.map !== 'farm') return;
+  if (mapNow() !== 'farm') return;
   const P = G.S.pond, fp = POND.footprint, sp = SLIME_PEN.footprint;
   if (built('pond') && P.fish) drawPondLife(c, fp.x * T, fp.y * T, fp.w * T, fp.h * T, P.n, FISH[P.fish].color, P.roe > 0);
   if (built('slimepen')) drawSlimes(c, sp.x * T, sp.y * T, sp.w * T, sp.h * T, G.S.slimes.n, G.S.slimes.balls, G.S.slimes.trough === G.S.day);

@@ -1,6 +1,6 @@
 // Family (v53): children (G.S.children, G.S.baby, G.S.childAsk), divorce at the town hall, and the roommate's
 // differences from a spouse (no children). See data/family.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -48,7 +48,7 @@ export function childAt(i) {
   const [x, y] = spots[i % 2][st], wobble = st === 2 ? Math.round(Math.sin((G.S.time + i * 37) / 23)) : 0;
   return { x: x + Math.max(-1, Math.min(0, wobble)), y };
 }
-addEntities(() => (G.S.map !== 'house' ? [] : G.S.children.map((c, i) => { const p = childAt(i); return { y: p.y * T + 13, draw: (g) => drawChild(g, p.x * T + 8, p.y * T + 13, stageOf(c), i) }; })));
+addEntities(() => (mapNow() !== 'house' ? [] : G.S.children.map((c, i) => { const p = childAt(i); return { y: p.y * T + 13, draw: (g) => drawChild(g, p.x * T + 8, p.y * T + 13, stageOf(c), i) }; })));
 
 // A daily hug (Stardew: talk to a child each day).
 addInteraction(98, ({ tx, ty, mapId }) => {

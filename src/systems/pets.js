@@ -1,7 +1,7 @@
 // The farm pet: a cat, dog or turtle from the new game screen. It wanders near the house, likes a
 // daily pat and a filled water bowl (fill it with the watering can), and at high friendship it
 // sometimes leaves a gift. Hats from the stall can be put on it. G.S.pet holds the save.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater, addEntities } from '../core/registry.js';
@@ -27,7 +27,7 @@ const roamPoint = () => {
 };
 // The morning greeting: the day it last ran up to you, and how long its heart still shows.
 const greet = { day: 0, heart: 0 };
-export const greeting = () => G.S.map === 'farm' && greet.day !== G.S.day && G.S.time < PET.greet.until && !G.cut;
+export const greeting = () => mapNow() === 'farm' && greet.day !== G.S.day && G.S.time < PET.greet.until && !G.cut;
 
 // New farms get their pet from the profile; saves from before v23 get one from the default profile.
 on('game:loaded', () => {
@@ -66,7 +66,7 @@ addUpdater((dt) => {
     if (Math.abs(dx) > 0.5) pos.dir = dx < 0 ? 'left' : 'right';
     return;
   }
-  if (G.S.map === 'farm' && Math.hypot(G.S.x - pos.x, G.S.y - pos.y) < 22) return;   // sits still to be patted
+  if (mapNow() === 'farm' && Math.hypot(G.S.x - pos.x, G.S.y - pos.y) < 22) return;   // sits still to be patted
   if (pos.wait > 0) { pos.wait -= dt; return; }
   const dx = pos.tx - pos.x, dy = pos.ty - pos.y, d = Math.hypot(dx, dy);
   if (d < 1) { const p = roamPoint(); pos.tx = p.x; pos.ty = p.y; pos.wait = 2 + Math.random() * 5; return; }
@@ -124,13 +124,13 @@ addInteraction(72, ({ tile, mapId, item }) => {
 });
 
 addLayer(11, (c) => {
-  if (G.S.map !== 'farm' || G.S.pet?.bowlDay !== G.S.day) return;
+  if (mapNow() !== 'farm' || G.S.pet?.bowlDay !== G.S.day) return;
   const X = PET.bowlAt.x * T, Y = PET.bowlAt.y * T;
   r(c, X + 5, Y + 8, 6, 2, '#69aedb'); r(c, X + 6, Y + 8, 2, 1, '#bfe0f2');
 });
 
 addEntities(() => {
   const p = G.S.pet;
-  if (!p || G.S.map !== 'farm') return [];
+  if (!p || mapNow() !== 'farm') return [];
   return [{ y: pos.y, cast: castOf('pet', pos.x), draw: (c) => { drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null); if (greet.heart > 0) drawHeart(c, pos.x, pos.y + 4); } }];
 });

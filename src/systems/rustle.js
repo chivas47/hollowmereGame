@@ -2,7 +2,7 @@
 // pushes its blades away from your step, then they spring back a little past upright and settle (data/atmosphere.js
 // RUSTLE), with a soft brush. What counts as grass is registered by the systems that own it: the farm's grass
 // (systems/clearing.js) and the tufts on open ground everywhere else (systems/sway.js). You and the second farmer.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { emit } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
@@ -40,6 +40,6 @@ addUpdater((dt) => {
   clock += dt * (motion.speed || 0);   // v125: cosmetic motion at the motion speed
   for (const [who, f] of [['you', G.S], ['p2', G.P2]]) {
     if (!f) { delete lastTile[who]; continue; }
-    stepInto(who, f.map || G.S.map, f.x, f.y, f.dir);
+    stepInto(who, f.map || mapNow(), f.x, f.y, f.dir);
   }
 });

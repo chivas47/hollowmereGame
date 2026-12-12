@@ -23,7 +23,7 @@
 // G.S.professions (bonus items, tool energy, the catch bar, prices) so works for them unchanged. Gold, the bag,
 // tools, books and mastery stay shared (73a).
 import { SANITY } from '../data/sanity.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -163,14 +163,14 @@ export function asPartnerStats(fn) {
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
 export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
 
-const atBed = () => { const { tx, ty } = facing(); return G.S.map === 'house' && tileAt(tx, ty) === 'Z'; };
+const atBed = () => { const { tx, ty } = facing(); return mapNow() === 'house' && tileAt(tx, ty) === 'Z'; };
 
 // What their A would do where they stand, and the tile it is over: { tx, ty, text } (text null for nothing).
 export function partnerPrompt() {
   let out = null;
   if (G.P2) asPartner(() => {
     const { tx, ty } = facing(), item = slotKind(G.S);
-    const text = atBed() ? (G.bed.p2 ? null : 'Sleep') : promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: G.S.map, item });
+    const text = atBed() ? (G.bed.p2 ? null : 'Sleep') : promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: mapNow(), item });
     out = { tx, ty, text };
   }, { gains: false });
   return out;
@@ -232,7 +232,7 @@ let mineTogether = false;
 function afterPartner() {
   if (!mineTogether) return;
   mineTogether = false;
-  if (G.S.map !== 'mine' || G.P2.map !== 'mine') return;
+  if (mapNow() !== 'mine' || G.P2.map !== 'mine') return;
   const { x, y } = G.P2, spot = PARTNER.beside.map(([dx, dy]) => ({ x: x + dx * T, y: y + dy * T })).find((s) => !blocked(s.x, s.y)) || { x, y };
   Object.assign(G.S, spot);
 }
@@ -276,4 +276,4 @@ function drawPartnerRod(c, x, y, dir, drawPole = true) {
   drawHeldPose(c, { px: x, py: y, dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => { tip = drawRod(c, x, y, dir, rodBend(), grip, drawPole); });
   return tip;
 }
-addEntities(() => (G.P2?.map === G.S.map ? [{ y: G.P2.y, draw: drawPartner, cast: castOf('person', G.P2.x) }] : []));   // v138: only on the map on screen
+addEntities(() => (G.P2?.map === mapNow() ? [{ y: G.P2.y, draw: drawPartner, cast: castOf('person', G.P2.x) }] : []));   // v138: only on the map on screen

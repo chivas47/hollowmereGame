@@ -2,7 +2,7 @@
 // addDark and addLight (core/registry.js); this file gathers them for each view once a frame, works out each
 // light's strength, size and shadows, and draws them in one pass at LIGHT_Z (render/lighting.js). It also casts the
 // sun's shadows outdoors (castShadows, called by render/renderer.js before it draws everyone). Drawn only.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, collectDarks, collectLights } from '../core/registry.js';
@@ -86,7 +86,7 @@ function regionOf(mapId, L) {
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 const ctxNow = () => {
-  const mapId = G.S.map;
+  const mapId = mapNow();
   return { mapId, map: MAPS[mapId], view: visible(), viewer: G.view || G.S, t: now(), minute: G.S.time };
 };
 
@@ -139,7 +139,7 @@ addLayer(LIGHT_Z, (c) => {
 
 // The sun's shadows under everyone outdoors that casts one (an entity's cast: { x, w, h }, its feet at its y).
 export function castShadows(c, entities) {
-  const id = G.S.map;
+  const id = mapNow();
   if (!openAir(id)) return;
   const sun = sunShadow(G.S.time, weatherAt(id));
   if (!sun) return;

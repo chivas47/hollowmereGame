@@ -1,6 +1,6 @@
 // v380 (roadmap 121d; v376): a locked floor. One creature carries the key (a key floats over it, systems/floors.js);
 // its fall gives the key, the key opens the hatch onto the ladders, and a chest stands by it. data/floors.js key.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { emit, changed, notify } from '../../core/events.js';
 import { addLayer } from '../../core/registry.js';
 import { drawBig } from '../../render/mineArt.js';
@@ -39,6 +39,6 @@ defineFloor('key', {
 });
 // The key floating over its bearer, bright even in the dark (over the darkness, 95).
 addLayer(96, (c) => {
-  if (G.S.map !== 'mine') return;
+  if (mapNow() !== 'mine') return;
   for (const m of slimes) if (m.key) drawBig(c, Math.round(m.x), Math.round(m.y - 20 - Math.sin(performance.now() / 300) * 2), keyIcon);
 });

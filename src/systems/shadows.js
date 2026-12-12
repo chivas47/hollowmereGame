@@ -5,7 +5,7 @@
 // G.S.shadows; the menu's Farms page changes it (ui/shadows.js).
 // 138g: each farmer has their own, from their own sanity (who: 'you' or 'p2'), seen and struck only by them and drawn
 // only in their half of the split screen.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed } from '../core/events.js';
 import { addWorldUpdater, addEntities } from '../core/registry.js';
@@ -146,7 +146,7 @@ addWorldUpdater(step);
 // A swing that reaches a shadow: a watcher is gone at once; the others take the blow, and one struck down gives
 // sanity back (you faced it). 138g: only the swinging farmer's own (inside farmer two's Use, G.S is them).
 export function struck({ map, x, y, reach }) {
-  if (!G.S || map !== G.S.map) return 0;
+  if (!G.S || map !== mapNow()) return 0;
   const who = G.partnerActing && G.P2 ? 'p2' : 'you';
   let n = 0;
   for (const s of shades) {

@@ -1,7 +1,7 @@
 // v164 (roadmap 75f): Pudding, the village cat (data/atmosphere.js CAT). Drawn only and worked out from the date and
 // the hour, so nothing is saved: where she is, where she is walking to, and whether she is asleep. Facing her and
 // pressing Use pets her (priority 64: above the sword, below casting).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
@@ -24,7 +24,7 @@ export function catAt(day, t, weather = 'sun') {
   return { x: fx * T + 8 + (here.x - fx * T - 8) * k, y: fy * T + 9 + (here.y - fy * T - 9) * k, asleep: false, moving: true };
 }
 
-const now = () => (G.S.map === CAT.map && !indoors() ? catAt(G.S.day, G.S.time, G.S.weather) : null);
+const now = () => (mapNow() === CAT.map && !indoors() ? catAt(G.S.day, G.S.time, G.S.weather) : null);
 
 function drawCat(c, p) {
   const x = p.x | 0, y = p.y | 0, grey = '#8a8f96', dark = '#5f646b';

@@ -1,7 +1,7 @@
 // Small stories outdoors (v111): things the neighbours left lying about in each area (data/vignettes.js), the
 // outdoor version of a cottage's lines. Their tiles turn solid when a game loads; facing one and pressing Use reads
 // it. Some change their words and look with the season. Drawn here, never saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addEntities, addPrompt } from '../core/registry.js';
@@ -170,10 +170,10 @@ const ART = {
 };
 
 addEntities(() => {
-  const list = VIGNETTES[G.S.map];
+  const list = VIGNETTES[mapNow()];
   if (!list) return [];
   const s = today().season;
-  return list.filter((v) => MAPS[G.S.map].grid[v.y][v.x] === VIGNETTE).map((v) => ({
+  return list.filter((v) => MAPS[mapNow()].grid[v.y][v.x] === VIGNETTE).map((v) => ({
     y: v.y * T + 14,
     draw: (c) => ART[v.art](c, v.x * T, v.y * T, s),
   }));

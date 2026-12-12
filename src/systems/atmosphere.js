@@ -1,6 +1,6 @@
 // Atmosphere (v72): falling water, rain splashes, storm lightning with thunder, and wildlife.
 // Drawn only, never saved. The light of the hour is in systems/skylight.js (the lighting engine), ambient sound in audio/ambience.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
 import { emit } from '../core/events.js';
@@ -14,11 +14,11 @@ import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
 
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
-const open = (k) => WILDLIFE[k].maps.includes(G.S.map) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(today().season));
+const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(today().season));
 
 // ---- Waterfalls: streaks sliding down over the cliff, foam where they land ----
 addLayer(8, (c) => {
-  const falls = WATERFALLS[G.S.map]; if (!falls) return;
+  const falls = WATERFALLS[mapNow()]; if (!falls) return;
   const t = performance.now() / 1000, winter = today().season === 'Winter';
   for (const f of falls) {
     const X = f.x * T, Y = f.y * T, fw = f.w * T, fh = f.h * T;
@@ -39,7 +39,7 @@ addLayer(8, (c) => {
 const splashes = [];
 addUpdater((dt) => {
   for (let i = splashes.length - 1; i >= 0; i--) if ((splashes[i].t -= dt) <= 0) splashes.splice(i, 1);
-  if (!underSky(G.S.map) || !wet()) return;
+  if (!underSky(mapNow()) || !wet()) return;
   const n = G.S.weather === 'storm' ? 3 : 2, v = visible();   // v156: on the ground you can see
   for (let i = 0; i < n && splashes.length < 50; i++) splashes.push({ x: v.x + Math.random() * v.w | 0, y: v.y + Math.random() * v.h | 0, t: 0.25 });
 });
@@ -54,7 +54,7 @@ addLayer(11, (c) => {
 const storm = { next: 4, flash: 0, bolt: null };
 addUpdater((dt) => {
   storm.flash = Math.max(0, storm.flash - dt);
-  if (G.S.weather !== 'storm' || !underSky(G.S.map)) return;
+  if (G.S.weather !== 'storm' || !underSky(mapNow())) return;
   if ((storm.next -= dt) > 0) return;
   storm.next = 6 + Math.random() * 8; storm.flash = 0.18;
   const v = visible(), pts = []; let x = v.x + 30 + Math.random() * (v.w - 60);
@@ -63,7 +63,7 @@ addUpdater((dt) => {
   emit('sfx', 'thunder');
 });
 addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z), as the hour tinted it before
-  if (!storm.flash || !underSky(G.S.map)) return;
+  if (!storm.flash || !underSky(mapNow())) return;
   const v = visible(); c.fillStyle = `rgba(255,255,240,${storm.flash * 2})`; c.fillRect(v.x, v.y, v.w, v.h);
   const p = storm.bolt;
   for (let i = 1; i < p.length; i++) {
@@ -75,19 +75,19 @@ addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z), as t
 // ---- Wildlife: rebuilt when the map or day changes ----
 let fauna = { key: null, birds: [], flies: [], bugs: [], ducks: [], frogs: [], water: [], jump: null, nextJump: 3 };
 // v277: the weather where you are (the dunes are always clear) and what the wildlife was last made for.
-const skyHere = () => (underSky(G.S.map) ? G.S.weather : 'sun');
+const skyHere = () => (underSky(mapNow()) ? G.S.weather : 'sun');
 // v279 (roadmap 92d): wildlife is made fresh for each map and day; within a day, the weather and the hour change it
 // gradually (birds fly off or in, insects and frogs fade) instead of it all being swapped or cut at once.
-const faunaKey = () => `${G.S.map}-${G.S.day}`;
+const faunaKey = () => `${mapNow()}-${G.S.day}`;
 export const faunaNow = () => fauna;
 export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 'cactus', 'driftwood', 'bones', 'twigs', 'mushrooms']);   // v278   // v276: for tools and tests (the birds on this map)
-const isWater = (x, y) => MAPS[G.S.map].grid[y]?.[x] === 'O';
-const isBirdGround = (x, y) => ['g', 'z'].includes(MAPS[G.S.map].grid[y]?.[x]);
+const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === 'O';
+const isBirdGround = (x, y) => ['g', 'z'].includes(MAPS[mapNow()].grid[y]?.[x]);
 function spawn() {
   const S = G.S, map = MAPS[S.map], R = rng(S.day * 31 + map.saalt), tiles = [], water = [], shore = [];
   map.grid.forEach((row, y) => [...row].forEach((t, x) => { if ((t === 'g' || t === 'z') && !S.soil?.[`${x},${y}`] && !S.placed?.[`${x},${y}`]) tiles.push([x, y]); }));
   const { w, h } = sizeOf(S.map), many = (n) => Math.round(n * Math.max(1, (w * h) / (W * H)));   // v195: more on maps larger than the screen
-  const pick = () => tiles[(R() * tiles.length) | 0] || [sizeOf(G.S.map).w / 2, sizeOf(G.S.map).h / 2];   // v157: the middle of the map
+  const pick = () => tiles[(R() * tiles.length) | 0] || [sizeOf(mapNow()).w / 2, sizeOf(mapNow()).h / 2];   // v157: the middle of the map
   fauna = { key: faunaKey(), birds: [], flies: [], bugs: [], ducks: [], frogs: [], water, jump: null, nextJump: 2 + R() * 4 };
   // v162: open water (water on three sides or more, so a narrow river counts) for ducks and jumps; grass beside water for frogs
   map.grid.forEach((row, y) => [...row].forEach((t, x) => {
@@ -117,7 +117,7 @@ function spawn() {
 // flying off; when the weather turns, the ones it does not suit fly off and, if it improves, others fly in and land.
 export const BIRD_DAY = { leave: [18 * 60 + 30, 19 * 60], arrive: 60 };   // arrive: px a second, gliding in
 function pickSpecies() {
-  const kinds = birdsFor(G.S.map, today().season, skyHere()), weight = kinds.reduce((a, [, w]) => a + w, 0);
+  const kinds = birdsFor(mapNow(), today().season, skyHere()), weight = kinds.reduce((a, [, w]) => a + w, 0);
   if (!weight) return null;
   let k = fauna.R() * weight;
   for (const [key, w] of kinds) { if ((k -= w) < 0) return key; }
@@ -139,7 +139,7 @@ function depart(b, awayFrom) {
 // When the weather changes: off go the birds it does not suit; in come new ones if there is room and daylight left.
 function weatherTurned() {
   fauna.sky = skyHere();
-  const ok = new Set(birdsFor(G.S.map, today().season, fauna.sky).map(([k]) => k));
+  const ok = new Set(birdsFor(mapNow(), today().season, fauna.sky).map(([k]) => k));
   for (const b of fauna.birds) if (!b.flee && !ok.has(b.sp)) depart(b);
   const staying = fauna.birds.filter((b) => !b.flee).length;
   if (ok.size && G.S.time < BIRD_DAY.leave[0]) for (let i = staying; i < fauna.flock; i++) addBird(true);
@@ -207,7 +207,7 @@ addUpdater((dt) => {
 
 // v162: the ducks, a jumping fish and its ripple, and frogs at the water's edge.
 addLayer(9, (c) => {
-  if (!underSky(G.S.map)) return;
+  if (!underSky(mapNow())) return;
   if (open('ducks')) for (const d of fauna.ducks) {
     const x = d.x | 0, y = (d.y + Math.sin(d.bob * 2) * 0.6) | 0, left = d.vx < 0;
     drawLakeDuck(c, x, y, left, d.young, d.female);
@@ -242,14 +242,14 @@ export function birdFrame(b) {
   return b.mode === 'look' ? 1 : b.mode === 'hop' ? 3 : 0;
 }
 addLayer(40, (c) => {
-  if (!underSky(G.S.map) && !BIRD_PLACES[G.S.map]) return;   // v279: no hour cut-off: they fly off at dusk instead
+  if (!underSky(mapNow()) && !BIRD_PLACES[mapNow()]) return;   // v279: no hour cut-off: they fly off at dusk instead
   for (const b of fauna.birds) {   // v276 (92a): from the bird sheet (render/wildlife.js)
     drawBird(c, b.x, b.y, birdFrame(b), b.left, BIRD_SPECIES[b.sp], b.flee || b.land ? 4 : b.mode === 'hop' ? 2 : 0);
   }
 });
 addLayer(70, (c) => {
   const t = G.S.time;
-  if (!underSky(G.S.map) || !fauna.fade?.bugs) return;   // v279: faded in and out
+  if (!underSky(mapNow()) || !fauna.fade?.bugs) return;   // v279: faded in and out
   c.save(); c.globalAlpha = fauna.fade.bugs;
   for (const f of fauna.bugs) {
     const x = (f.x + Math.sin(f.p * 0.7) * 24) | 0, y = (f.y + Math.sin(f.p * 1.3) * 10) | 0, open2 = Math.sin(f.p * 14) > 0;
@@ -258,7 +258,7 @@ addLayer(70, (c) => {
   c.restore();
 });
 addLayer(1000, (c) => {
-  if (!underSky(G.S.map) || !fauna.fade?.flies) return;   // v279: faded in and out
+  if (!underSky(mapNow()) || !fauna.fade?.flies) return;   // v279: faded in and out
   for (const f of fauna.flies) {
     const glow = (Math.sin(f.p * 2) + 1) / 2 * fauna.fade.flies;
     if (glow < 0.2) continue;

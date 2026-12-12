@@ -1,7 +1,7 @@
 // The Hollow: procedurally generated mine floors, rock breaking, ladders and lighting.
 // Floors are rebuilt every visit (seeded by floor and day); only the deepest floor is saved.
 import { wearing } from './gear.js';   // v398
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
@@ -200,7 +200,7 @@ export function restAtFire() {
 
 // v259 (85h): the last creature on a busy floor is down: a ladder opens on open floor near the middle.
 on('mine:cleared', () => {
-  if (G.S.map !== 'mine' || !MINE.busy) return;
+  if (mapNow() !== 'mine' || !MINE.busy) return;
   MINE.busy = false;
   const g = MAPS.mine.grid, open = [];
   const gw = g[0].length, gh = g.length;   // v366: the floor's own size
@@ -265,7 +265,7 @@ export function checkpoints() {
 }
 
 // A save made underground reloads at the entrance, since floors are not saved.
-on('game:loaded', () => { if (G.S.map === 'mine') placePlayer(ENTRANCE.map, ENTRANCE.x, ENTRANCE.y, ENTRANCE.dir); });
+on('game:loaded', () => { if (mapNow() === 'mine') placePlayer(ENTRANCE.map, ENTRANCE.x, ENTRANCE.y, ENTRANCE.dir); });
 on('mine:faint', leaveMine);
 
 // v38: a shaft in the cavern drops you several floors and costs some health. v382: drop, [fewest, most] floors, and

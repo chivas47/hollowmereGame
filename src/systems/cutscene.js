@@ -3,7 +3,7 @@
 // selves are hidden: systems/npcs.js). Use advances a line; holding Use or Esc for CUTSCENE.skipHold skips the rest.
 // When a scene ends you are put back where you stood (or at its end, v241), the scene is marked seen in
 // G.S.cutscenes and 'cutscene:end' is emitted. ui/cutscene.js draws the bars, lines, titles and fades.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed } from '../core/events.js';
 import { addUpdater, addEntities, addHold } from '../core/registry.js';
@@ -60,11 +60,11 @@ export function finish() {
   if (!c) return;
   const sc = c.sc;
   G.cut = null; G.moving = false;
-  const from = G.S.map;
+  const from = mapNow();
   const end = val(sc.end);
   if (end) placePlayer(end.map, end.x, end.y, end.dir);   // v241: where the scene leaves you, even skipped
   else Object.assign(G.S, c.back);
-  if (G.S.map !== from) emit('map:changed', G.S.map);
+  if (mapNow() !== from) emit('map:changed', mapNow());
   G.S.cutscenes[c.id] = G.S.day;
   emit('cutscene:end', c.id);
   emit('world:changed'); changed();
@@ -118,7 +118,7 @@ function run(raw) {
     case 'wait': return true;
     case 'choice': c.choice = { options: s.options, sel: 0, t: 0 }; return true;   // v245: waits for pick()
     case 'goto': {   // v241: the scene moves on to another map
-      const from = G.S.map;
+      const from = mapNow();
       c.actors = {}; c.walkers = []; c.cam = null; c.pan = null;
       placePlayer(s.map, s.x, s.y, s.dir || G.S.dir);
       if (s.map !== from) emit('map:changed', s.map);

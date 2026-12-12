@@ -2,7 +2,7 @@
 // null for the look from the new game screen), dyes (G.S.dyes: piece key -> colour), and the stations
 // in the farmhouse: the sewing machine (weave cloth, tailor), the dye pots and mannequins.
 import { gainClothes } from './gear.js';   // v398
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { buff } from './buffs.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -97,5 +97,5 @@ addInteraction(73, ({ tx, ty, mapId }) => {
 });
 
 // The outfit on each mannequin, drawn over its stand.
-addEntities(() => (G.S.map !== 'house' ? [] : Object.entries(G.S.placed).filter(([k, p]) => p.kind === 'mannequin' && p.outfit && k.startsWith('house:'))
+addEntities(() => (mapNow() !== 'house' ? [] : Object.entries(G.S.placed).filter(([k, p]) => p.kind === 'mannequin' && p.outfit && k.startsWith('house:'))
   .map(([k, p]) => { const { x, y } = parsePlaceKey(k); return { y: (y + 1) * T - 2, draw: (c) => drawPerson(c, x * T + 8, y * T + 13, 'down', false, 0, { ...outfitPal(G.S.profile, p.outfit), skin: '#d9c39a', hair: '#d9c39a' }) }; })));

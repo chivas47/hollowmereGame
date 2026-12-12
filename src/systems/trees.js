@@ -1,7 +1,7 @@
 // Fruit trees. Saplings are bought at the stall, go into the kit (slot 7) and are placed like any
 // crafted object (systems/placeables.js keeps them in G.S.placed and blocks the tile). This module grows
 // them, adds fruit each morning, picks it when you face the tree, and draws them y-sorted with people.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -61,7 +61,7 @@ addInteraction(73, ({ tx, ty, tile, mapId }) => {
   return true;
 });
 
-addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === G.S.map).map(({ p, x, y, map }) => ({
+addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow()).map(({ p, x, y, map }) => ({
   y: (y + 1) * T - 1,
   draw: (c) => drawSwaying(c, x * T - 4, y * T - 16, 24, 32, lean(x * T), WIND.sprite,   // v103: crowns lean in the wind
     (g) => drawFruitTree(g, x * T, y * T, FRUIT[TREES[p.kind].fruit], stage(p), p.fruit || 0, map !== 'greenhouse' && today().season === 'Winter')),

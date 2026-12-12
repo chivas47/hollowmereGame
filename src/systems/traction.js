@@ -2,7 +2,7 @@
 // keeps a velocity here, at runtime only (never in the save): on ground it is simply the walking velocity, so you
 // carry it onto ice; on ice the keys only push, speed bleeds away slowly and walls bounce you back a little. Used by
 // the farmer (player.js), farmer two (partner.js) and creatures (monsters.js step).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
@@ -14,7 +14,7 @@ export const velocity = (b) => vel.get(b) || { x: 0, y: 0 };
 export const setVelocity = (b, x, y) => { vel.set(b, { x, y }); };
 export const stopBody = (b) => vel.delete(b);
 // The surface under a body's feet on its map, or null for ground.
-export const surfaceUnder = (b, map = b.map || G.S.map) => surfaceOf(MAPS[map]?.grid[Math.floor((b.y - 2) / T)]?.[Math.floor(b.x / T)]);
+export const surfaceUnder = (b, map = b.map || mapNow()) => surfaceOf(MAPS[map]?.grid[Math.floor((b.y - 2) / T)]?.[Math.floor(b.x / T)]);
 
 // One step of momentum: push (ix, iy, each -1 to 1) at a body that walks at `speed` px a second, on surface s.
 // Moves it (with its collision box) and returns the hit from moveBox.

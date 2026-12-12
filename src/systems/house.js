@@ -5,7 +5,7 @@
 // v331 (roadmap 114): the room sets and the weekly stock. Collector's pieces (stock 'week') are on sale only in the weeks
 // they are in weeklyStock(), and a piece once owned (G.S.house.owned, the collection) can be bought again at any time.
 // Everything here is worked out from the day, so the stock needs no save data and is the same on every farm.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
@@ -119,12 +119,12 @@ addInteraction(70, ({ tile, mapId }) => {
   return false;
 });
 
-const inHouse = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, ...parsePlaceKey(k) })).filter((e) => e.map === G.S.map && (e.map === 'house' || e.map === 'shed' || e.map === 'attic') && FURNITURE[e.p.kind]);   // v30: the shed takes furniture too
+const inHouse = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow() && (e.map === 'house' || e.map === 'shed' || e.map === 'attic') && FURNITURE[e.p.kind]);   // v30: the shed takes furniture too
 addLayer(9, (c) => { for (const e of inHouse()) if (FURNITURE[e.p.kind].walk || FURNITURE[e.p.kind].wall) drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot); });   // 137b: and what hangs on the walls
 addEntities(() => inHouse().filter((e) => !FURNITURE[e.p.kind].walk && !FURNITURE[e.p.kind].wall).map((e) => ({ y: (e.y + 1) * T - 3, draw: (c) => drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot) })));
 
 // v99: turns a piece of furniture the player placed (p.rot, 0 when missing). Only G.S.placed: a neighbour's rooms never turn.
-export function turnFurniture(tx, ty, mapId = G.S.map, to = null) {
+export function turnFurniture(tx, ty, mapId = mapNow(), to = null) {
   const p = G.S.placed[placeKey(mapId, tx, ty)], n = p && FURNITURE[p.kind] ? turnsOf(p.kind) : 0;
   if (!n) return false;
   if (n === 1) { notify(`The ${FURNITURE[p.kind].name.toLowerCase()} looks the same from every side.`); return false; }
@@ -136,10 +136,10 @@ export function turnFurniture(tx, ty, mapId = G.S.map, to = null) {
   changed();
   return true;
 }
-export const canTurn = (tx, ty) => turnsOf(G.S.placed[placeKey(G.S.map, tx, ty)]?.kind) > 1;
+export const canTurn = (tx, ty) => turnsOf(G.S.placed[placeKey(mapNow(), tx, ty)]?.kind) > 1;
 // The R key: the furniture you face.
 export function turnFacing() {
-  const f = reachTiles().find((q) => FURNITURE[G.S.placed[placeKey(G.S.map, q.tx, q.ty)]?.kind]);   // v306: the nearest in reach
+  const f = reachTiles().find((q) => FURNITURE[G.S.placed[placeKey(mapNow(), q.tx, q.ty)]?.kind]);   // v306: the nearest in reach
   if (G.lock || !f) { notify('Face a piece of your furniture to turn it.'); return false; }
   return turnFurniture(f.tx, f.ty);
 }

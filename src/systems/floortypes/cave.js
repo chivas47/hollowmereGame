@@ -5,7 +5,7 @@
 // Fix (caving pockets): the safe end is the tiles at least `end - safe` steps from the landing that join up with the
 // ladder (`hold`); before, any such tile held, so a far dead-end pocket never fell and a farmer who ran into it was
 // walled in by rubble. Now everything else falls, so being caught always scrambles you towards the ladder.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { emit, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CRACKING } from '../../data/floors.js';
@@ -34,7 +34,7 @@ function layout({ g, spots, roll }) {
 }
 function update(dt) {
   const c = state().cave, C = FLOORS[MINE.type];
-  if (!c || G.S.map !== 'mine') return;
+  if (!c || mapNow() !== 'mine') return;
   c.t += dt; c.tick -= dt;
   if (c.t < 0 || c.tick > 0) return;
   c.tick = 0.25;   // it comes in steps, four a second

@@ -2,7 +2,7 @@
 // and at the island trader. G.S.nuts = { have, found: [beach dig keys], crops: [types], fish, digDay, digs: ['x,y'],
 // siteDigs, bridge, bought: [shop keys] }. v67: the Smoke Peak (peak, peakDeepest, peakNuts: [floors], summit) and
 // the hidden puzzles (puzzles: [keys], chime: shells struck in order so far, stones: watered basins, stonesDay).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -58,7 +58,7 @@ on('day:start', () => {
 });
 // A small cross of disturbed sand where a dig waits.
 addLayer(12, (c) => {
-  const spots = G.S.map === 'island' ? BEACH_DIGS.map(([x, y]) => `${x},${y}`).filter((k) => !N().found.includes(k)) : G.S.map === 'digsite' ? N().digs : [];
+  const spots = mapNow() === 'island' ? BEACH_DIGS.map(([x, y]) => `${x},${y}`).filter((k) => !N().found.includes(k)) : mapNow() === 'digsite' ? N().digs : [];
   for (const k of spots) {
     const [x, y] = k.split(',').map(Number), X = x * T + 6, Y = y * T + 6;
     r(c, X, Y + 1, 4, 1, '#a07a4a'); r(c, X + 1, Y, 1, 3, '#a07a4a'); r(c, X + 2, Y, 1, 3, '#a07a4a');
@@ -67,7 +67,7 @@ addLayer(12, (c) => {
 
 // First harvests of new crops and first fish on the island.
 on('gather', ({ skill, item }) => {
-  if (G.S.map !== 'island' || !item) return;
+  if (mapNow() !== 'island' || !item) return;
   if (skill === 'farming' && N().crops.length < NUT_CROPS && !N().crops.includes(item)) { N().crops.push(item); giveNuts(1, 'A nut is tangled in the roots.'); }
   if (skill === 'fishing' && N().fish < NUT_FISH) { N().fish++; giveNuts(1, 'Something rattles in the fish\'s belly.'); }
 });
@@ -178,7 +178,7 @@ addInteraction(56, ({ tx, ty, tile, mapId, item }) => {   // the dry basins, fil
 });
 // Water in today's basins, and the lit lantern.
 addLayer(13, (c) => {
-  if (G.S.map !== 'island') return;
+  if (mapNow() !== 'island') return;
   const wet = solved('stones') ? STONES.map(([x, y]) => `${x},${y}`) : N().stonesDay === G.S.day ? N().stones : [];
   for (const k of wet) { const [x, y] = k.split(',').map(Number); r(c, x * T + 4, y * T + 8, 8, 3, '#5aa0c8'); }
   if (solved('lantern')) { r(c, LANTERN.x * T + 6, LANTERN.y * T + 4, 4, 2, '#f2c14e'); r(c, LANTERN.x * T + 7, LANTERN.y * T + 4, 2, 1, '#fff2b0'); }

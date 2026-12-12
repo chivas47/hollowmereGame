@@ -1,6 +1,6 @@
 // v380 (roadmap 121d; v379): a lightless floor (the Bone Crypts). No ladder rock; light `need` braziers (or all the
 // floor has) and their light finds the way down by the last of them, with a chest.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS } from '../../data/floors.js';
 import { CRYPT, BANDS } from '../../data/hollow.js';
@@ -16,7 +16,7 @@ defineFloor('lightless', {
     MINE.dark = MINE.dark || BANDS.find((b) => b.dark).dark;   // the crypts' own dark
   },
   update() {
-    if (MINE.exits.length || G.S.map !== 'mine') return;
+    if (MINE.exits.length || mapNow() !== 'mine') return;
     const on = lit();
     if (on.length < need()) return;
     finish(...on[on.length - 1], 'The braziers roar up together, and their light finds a ladder in the dark!');

@@ -2,7 +2,7 @@
 // smoke on cold days (drawn in systems/lively.js, from cottages whose owner is home), shutters closed in a storm, puddles on the paths in and after rain, and
 // gardens watered on a dry morning. (The Lantern on a wet afternoon is data/schedules.js rainDay.) The rules are pure
 // functions for the tests; the drawing uses render/villageWeather.js. Drawn only, never saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -45,17 +45,17 @@ export function puddlesOn(key) {
   return out;
 }
 
-const outdoors = () => !!MAPS[G.S.map] && !MAPS[G.S.map].base;
+const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 
 // Puddles, on the ground under everyone.
 addLayer(6, (c) => {
   if (!outdoors() || today().season === 'Winter' || !puddly(G.S.weather, G.S.lastWeather, G.S.time)) return;
   const t = performance.now() / 1000, raining = wet(G.S.weather);
-  for (const p of puddlesOn(G.S.map)) drawPuddle(c, p.x, p.y, p.w, raining ? ((t / PUDDLES.rings + p.beat) % 1) : null);
+  for (const p of puddlesOn(mapNow())) drawPuddle(c, p.x, p.y, p.w, raining ? ((t / PUDDLES.rings + p.beat) % 1) : null);
 });
 
 // Cottages on this map with whose they are.
-const cottages = () => (MAPS[G.S.map]?.objects || []).filter((o) => SHUTTERS.arts.includes(o.art));
+const cottages = () => (MAPS[mapNow()]?.objects || []).filter((o) => SHUTTERS.arts.includes(o.art));
 
 // Shutters closed in a storm, sorted with the cottage's front wall so people walk in front of them.
 addEntities(() => {

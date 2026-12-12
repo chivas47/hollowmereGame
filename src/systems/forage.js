@@ -1,5 +1,5 @@
 // Daily forage in the wilds. Each spot picks at random among the season's items.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -134,7 +134,7 @@ addInteraction(61, ({ tx, ty, mapId, item }) => {
   return true;
 });
 
-addLayer(10, (c) => { if (G.S.map === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds')); G.S.forage.forEach((f) => drawForage(c, f)); } });
+addLayer(10, (c) => { if (mapNow() === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds')); G.S.forage.forEach((f) => drawForage(c, f)); } });
 
 addPrompt(45, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
   const f = mapId === AREA && G.S.forage.find((q) => q.x === tx && q.y === ty);

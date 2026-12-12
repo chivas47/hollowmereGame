@@ -1,6 +1,6 @@
 // Shortcuts (v106): a fallen trunk blocks an old path between two maps (data/shortcuts.js). The copper axe cuts it;
 // then the trunk tiles turn to path and the maps get exits to each other, for good. G.S.shortcuts[id] is true once cut.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -58,7 +58,7 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
 });
 
 // The trunk: a mossy log lying across the tile, a stub of root at one end, snow on it in winter.
-addEntities(() => Object.entries(SHORTCUTS).filter(([id]) => !cut(id)).flatMap(([, s]) => s.trunks.filter((t) => t.map === G.S.map)).map((t) => ({
+addEntities(() => Object.entries(SHORTCUTS).filter(([id]) => !cut(id)).flatMap(([, s]) => s.trunks.filter((t) => t.map === mapNow())).map((t) => ({
   y: t.y * T + 14,
   draw: (c) => {
     const X = t.x * T, Y = t.y * T;

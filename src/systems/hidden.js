@@ -1,6 +1,6 @@
 // The hidden grove, the railway and the sewer (v45): their gates, the grove's stumps, the hot spring and the
 // sewer trader. G.S.gates = { log, rubble, key }; G.S.groveStumps 'x,y' -> hp; G.S.trader = { day, bought, once }.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -94,7 +94,7 @@ export function chopStump(x, y) {
   return true;
 }
 addInteraction(63, ({ tx, ty, mapId, item }) => mapId === 'grove' && item === 'axe' && chopStump(tx, ty));
-addLayer(11, (c) => { if (G.S.map !== 'grove') return; for (const k of Object.keys(G.S.groveStumps || {})) { const [x, y] = k.split(',').map(Number); drawDebris(c, x * T, y * T, 'stump'); } });
+addLayer(11, (c) => { if (mapNow() !== 'grove') return; for (const k of Object.keys(G.S.groveStumps || {})) { const [x, y] = k.split(',').map(Number); drawDebris(c, x * T, y * T, 'stump'); } });
 
 // ---- The hot spring ----
 export function soak() {

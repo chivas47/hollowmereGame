@@ -1,5 +1,5 @@
 // The Use button. Builds a context and lets registered interactions claim it.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { runInteractions, addUpdater } from '../core/registry.js';
 import { slotKind } from '../data/hotbar.js';
 import { tileAt, mover } from './world.js';
@@ -22,7 +22,7 @@ export function act(at = null) {
   if (busy()) { if (busyLeft() <= TOOL_BUFFER) queued = true; return; }
   const { tx, ty } = at || useTarget();
   G.lastUse = { tx, ty };
-  const ctx = { tx, ty, tile: tileAt(tx, ty), mapId: G.S.map, item: slotKind(G.S) };
+  const ctx = { tx, ty, tile: tileAt(tx, ty), mapId: mapNow(), item: slotKind(G.S) };
   if (HANDS.has(ctx.item) && statusFlag('player', 'noAttack')) return;   // v397: knocked down, dazed: no swing, no tool
   emit('use', ctx);   // v101: systems/hints.js listens for presses that give no feedback at all
   runInteractions(ctx);

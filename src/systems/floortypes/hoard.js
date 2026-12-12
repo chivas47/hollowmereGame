@@ -1,7 +1,7 @@
 // v383 (roadmap 122b): a hoard floor in the Sunken Cavern: rich in gold and umbrite (data/floors.js hoard), no
 // ladder rock; its toughest creature keeps the hoard (a crown over it) and the way down opens where it falls. Greed
 // costs time: every ore rock is a reason to stay, and the keeper has to be beaten either way.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { emit, changed, notify } from '../../core/events.js';
 import { addLayer } from '../../core/registry.js';
 import { drawBig } from '../../render/mineArt.js';
@@ -56,6 +56,6 @@ defineFloor('hoard', {
 });
 // The crown over the keeper, bright even in the dark (over the darkness, 95).
 addLayer(96, (c) => {
-  if (G.S.map !== 'mine') return;
+  if (mapNow() !== 'mine') return;
   for (const m of slimes) if (m.keeper) drawBig(c, Math.round(m.x), Math.round(m.y - 20 - Math.sin(performance.now() / 300) * 2), crown);
 });

@@ -1,6 +1,6 @@
 // v380 (roadmap 121d; v378): a lost miner. No ladder rock; the miner (drawn as a person, systems/floors.js) is far
 // off, the goal says which way their voice comes from; found, they show the way down and give you something.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { T } from '../../core/constants.js';
 import { emit, changed, notify } from '../../core/events.js';
 import { addEntities } from '../../core/registry.js';
@@ -45,6 +45,6 @@ defineFloor('miner', {
 });
 // The miner, drawn among the floor's people and creatures.
 addEntities(() => {
-  const m = here.type === 'miner' && G.S.map === 'mine' ? state().miner : null;
+  const m = here.type === 'miner' && mapNow() === 'mine' ? state().miner : null;
   return m ? [{ y: m.y * T + 12, draw: (c) => drawPerson(c, m.x * T + 8, m.y * T + 12, state().found ? 'down' : 'left', false, 0, FLOORS.miner.look) }] : [];
 });

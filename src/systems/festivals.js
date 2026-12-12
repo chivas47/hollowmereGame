@@ -1,6 +1,6 @@
 // Festivals in the village square, one per season (data/festivals.js).
 // Contests take one item and judge it by sell value; the market sells festival-only goods.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
@@ -102,7 +102,7 @@ addInteraction(72, ({ tile, mapId }) => {
 // Decorations on festival days.
 const COLORS = { grangefair: ['#d9644a', '#e9b44c', '#86b86a'], ribbondance: ['#e2707a', '#69aedb', '#f4e3a0'], longnight: ['#e9b44c', '#c0443a', '#f4ead2'], mazenight: ['#e8862a', '#5a3a5a', '#e9b44c'], potluck: ['#e8862a', '#86b86a', '#f4ead2'], egghunt: ['#f2a0c0', '#9fd8f0', '#f4e3a0'], blossom: ['#f4ead2', '#e2707a', '#e9b44c'], catch: ['#69aedb', '#f4ead2', '#86b86a'], weighin: ['#e8862a', '#d9644a', '#e9b44c'], frostlight: ['#ffd98a', '#cfe3ee', '#e2707a'] };
 addLayer(30, (c) => {
-  if (G.S.map !== 'village') return;
+  if (mapNow() !== 'village') return;
   const f = festivalToday(); if (!f) return;
   drawBunting(c, 8 * T, 16 * T, 6 * T - 6, COLORS[f.key]);
   drawBunting(c, 8 * T, 16 * T, 11 * T + 2, COLORS[f.key]);
@@ -114,7 +114,7 @@ addLayer(30, (c) => {
   }
 });
 addLayer(97, (c) => {
-  if (G.S.map !== 'village' || festivalToday()?.key !== 'frostlight' || G.S.time < 17 * 60) return;
+  if (mapNow() !== 'village' || festivalToday()?.key !== 'frostlight' || G.S.time < 17 * 60) return;
   [[8, 6], [15, 6], [8, 11], [15, 11]].forEach(([x, y]) => drawGlow(c, x * T, y * T - 8, 0.45));
 });
 
@@ -129,7 +129,7 @@ const huntSpots = () => {
 };
 export function startHunt(rand = Math.random) {
   const f = festivalToday();
-  if (!f || f.kind !== 'hunt' || !festivalOpen() || entry(f) || hunt.on || G.S.map !== 'village') return false;
+  if (!f || f.kind !== 'hunt' || !festivalOpen() || entry(f) || hunt.on || mapNow() !== 'village') return false;
   const spots = huntSpots(), here = playerTile(), eggs = [];
   while (eggs.length < f.hunt.eggs && spots.length) {
     const [x, y] = spots.splice(Math.floor(rand() * spots.length), 1)[0];
@@ -155,14 +155,14 @@ export function endHunt() {
 }
 addUpdater((dt) => {
   if (!hunt.on || G.paused) return;
-  if (G.S.map !== 'village') { endHunt(); return; }
+  if (mapNow() !== 'village') { endHunt(); return; }
   hunt.t -= dt;
   const p = playerTile(), i = hunt.eggs.findIndex((e) => e.x === p.tx && e.y === p.ty);
   if (i >= 0) { hunt.eggs.splice(i, 1); hunt.found++; emit('sfx', 'pickup'); }
   if (hunt.t <= 0 || !hunt.eggs.length) endHunt();
 });
 addLayer(31, (c) => {
-  if (!hunt.on || G.S.map !== 'village') return;
+  if (!hunt.on || mapNow() !== 'village') return;
   const EGG = [['#f2a0c0', '#fbe0ea'], ['#9fd8f0', '#e0f4fb'], ['#f4e3a0', '#fff6d6']];
   hunt.eggs.forEach((e) => { const [a, b] = EGG[e.c], X = e.x * T, Y = e.y * T; r(c, X + 5, Y + 8, 6, 6, a); r(c, X + 6, Y + 7, 4, 1, a); r(c, X + 6, Y + 10, 4, 1, b); r(c, X + 5, Y + 14, 6, 1, 'rgba(0,0,0,.2)'); });
   c.fillStyle = 'rgba(20,16,12,.75)'; c.fillRect(4, 4, 112, 14);
@@ -214,7 +214,7 @@ addInteraction(72, ({ tile, mapId }) => {
   return true;
 });
 // Out of the maze when it shuts.
-addUpdater(() => { if (G.S.map === 'maze' && !festivalOpen()) { placePlayer('village', 13, 13, 'up'); emit('map:changed', 'village'); notify('The lanterns go out. Maze Night is over.'); } });
+addUpdater(() => { if (mapNow() === 'maze' && !festivalOpen()) { placePlayer('village', 13, 13, 'up'); emit('map:changed', 'village'); notify('The lanterns go out. Maze Night is over.'); } });
 
 // ---- v57: the gift exchange ----
 // G.S.secretFriend = { year, id }: chosen when the reveal day comes (or on the feast day itself, for a save that

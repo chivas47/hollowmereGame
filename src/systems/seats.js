@@ -2,7 +2,7 @@
 // and venues, your own house and on the village green (data/seats.js). Use on a seat, or walk into it for a moment,
 // sits you down; a step, Use or a tool stands you up where you were. Nothing is saved: your position stays on the
 // tile you sat from, so a save while seated loads standing there.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
@@ -50,7 +50,7 @@ const moving = () => !!(G.keys.up || G.keys.down || G.keys.left || G.keys.right)
 addInteraction(198, () => stand());
 addPrompt(198, () => (seat ? 'Stand up' : null));
 // Use on a seat sits you. 72: above looking at a piece (venues.js, 71); your own furniture opens its dialog (placeables, 72) first.
-addInteraction(72, ({ tx, ty, mapId }) => (mapId === G.S.map && !placedSeat(mapId, tx, ty) ? sit(tx, ty) : false));
+addInteraction(72, ({ tx, ty, mapId }) => (mapId === mapNow() && !placedSeat(mapId, tx, ty) ? sit(tx, ty) : false));
 addPrompt(72, ({ tx, ty, mapId }) => (!placedSeat(mapId, tx, ty) && seatAt(mapId, tx, ty) ? 'Sit down' : null));
 const placedSeat = (mapId, tx, ty) => !!G.S.placed[placeKey(mapId, tx, ty)];
 

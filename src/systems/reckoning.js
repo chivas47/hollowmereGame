@@ -2,7 +2,7 @@
 // starstone, he scores the farm and lights 1 to 4 lamps; ui/reckoning.js shows it after the morning report.
 // Four lamps carve the shipping bin's lid, which leaves a gleamfruit each morning from then on.
 // G.S.reckoning = { done: day first judged | 0, points, lamps, pending: to show, again: day to look again | 0, lid }.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { addLayer } from '../core/registry.js';
 import { ITEMS } from '../data/items.js';
@@ -52,7 +52,7 @@ addGiftHook(askAgain);
 // The porch lamps, left of the farmhouse door, once Bram has judged the farm: lit ones glow, the rest stay dark.
 addLayer(20, (c) => {
   const r = R();
-  if (G.S.map !== 'farm' || !r.done) return;
+  if (mapNow() !== 'farm' || !r.done) return;
   RECKONING.porch.forEach(([x, y], i) => {
     const lit = i < r.lamps;
     px(c, x, y, 4, 1, '#3f3226'); px(c, x, y + 1, 1, 4, '#3f3226'); px(c, x + 3, y + 1, 1, 4, '#3f3226'); px(c, x, y + 5, 4, 1, '#3f3226');
