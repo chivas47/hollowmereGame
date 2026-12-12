@@ -1,6 +1,6 @@
 // The hidden grove, the railway and the sewer (v45): their gates, the grove's stumps, the hot spring and the
 // sewer trader. G.S.gates = { log, rubble, key }; G.S.groveStumps 'x,y' -> hp; G.S.trader = { day, bought, once }.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -23,7 +23,7 @@ function writeGates() {
   emit('world:changed', ['forest', 'wilds']);
 }
 function checkGates() {
-  const S = G.S, g = gates();
+  const S = me(), g = gates();
   if (!g.rubble && S.day >= GATES.railDay) { g.rubble = true; notify('The rubble east of the Wilds has been cleared: the way to the railway is open.'); }
   if (!g.key && S.finds?.includes(GATES.keyFloor)) g.key = true;   // the floor 40 chest, opened before v45
   writeGates();
@@ -35,7 +35,7 @@ on('day:start', () => { checkGates(); growStumps(); });
 export function giveKey() { const g = gates(); if (g.key) return; g.key = true; notify('Under the find lies a rusty key. It might open the grate in the village.'); changed(); }
 
 addInteraction(72, ({ tile, mapId, item }) => {
-  const S = G.S, g = gates();
+  const S = me(), g = gates();
   if (tile === '|' && mapId === 'forest') {
     if (item !== 'axe') { notify('A fallen log blocks a way west. An axe could clear it.'); return true; }
     if (S.upgrades.axe < GATES.logAxe) { notify('The log is too thick for this axe. The copper axe would cut through.'); return true; }
@@ -75,7 +75,7 @@ function growStumps() {
   writeStumps();
 }
 export function chopStump(x, y) {
-  const S = G.S, k = `${x},${y}`;
+  const S = me(), k = `${x},${y}`;
   if (!S.groveStumps?.[k]) return false;
   if (S.upgrades.axe < GATES.logAxe) { notify('Too big for this axe. The copper axe splits it.'); return true; }
   if (!useEnergy(2)) return true;
@@ -98,7 +98,7 @@ addLayer(11, (c) => { if (mapNow() !== 'grove') return; for (const k of Object.k
 
 // ---- The hot spring ----
 export function soak() {
-  const S = G.S;
+  const S = me();
   if (S.energy >= S.maxEnergy && S.hp >= S.maxHp) { notify('The warm water steams. You feel fine already.'); return false; }
   S.energy = Math.min(S.maxEnergy, S.energy + SPRING.energy);
   S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * SPRING.health));
@@ -109,7 +109,7 @@ export function soak() {
 }
 
 // ---- The sewer trader ----
-export const traderState = () => { const S = G.S; S.trader ||= { day: 0, bought: {}, once: [] }; if (S.trader.day !== S.day) { S.trader.day = S.day; S.trader.bought = {}; } return S.trader; };
+export const traderState = () => { const S = me(); S.trader ||= { day: 0, bought: {}, once: [] }; if (S.trader.day !== S.day) { S.trader.day = S.day; S.trader.bought = {}; } return S.trader; };
 export function left(o) {
   const t = traderState();
   if (o.once) return t.once.includes(o.key) ? 0 : 1;
@@ -118,7 +118,7 @@ export function left(o) {
 // v53: the shadow lantern is only offered to a friend of 10 hearts who has no spouse.
 export const stocked = (o) => !o.hearts || (Math.floor((G.S.npcs.lamp?.pts || 0) / 100) >= o.hearts && !G.S.spouse && !G.S.wedding);
 export function buyFromTrader(key) {
-  const S = G.S, o = TRADER.stock.find((x) => x.key === key), t = traderState();
+  const S = me(), o = TRADER.stock.find((x) => x.key === key), t = traderState();
   if (!o || S.gold < o.cost || left(o) <= 0 || !stocked(o)) return false;
   S.gold -= o.cost;
   if (o.key === 'wishfruit') S.wish.trader = true;   // the trader's wishfruit is one of the valley's sources

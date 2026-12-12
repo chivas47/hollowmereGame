@@ -1,7 +1,7 @@
 // What makes each farm layout play differently (data/layouts.js perks): quarry rocks, washed-up
 // crates, regrowing stumps, forage in the farm's wood and slimes after dark. Fishing on farm water
 // needs nothing here: the rod works on any 'O' tile.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -25,7 +25,7 @@ const debrisOn = (kinds) => Object.values(G.S.debris || {}).filter((d) => kinds.
 function quarryTiles() { const p = plan(), { w, h } = p.size, base = farmGrid(w, h); p.apply(base); const out = []; base.forEach((row, y) => row.forEach((t, x) => { if (t === 'q') out.push([x, y]); })); return out; }
 
 on('day:start', (report) => {
-  const p = perks(), S = G.S;
+  const p = perks(), S = me();
   if (!S.debris) return;
   // Quarry: stone, copper and iron rocks on the quarry floor.
   if (p.quarry) {
@@ -86,7 +86,7 @@ addLayer(10, (c) => { if (mapNow() === 'farm') (G.S.farmForage || []).forEach((f
 // Wild farm: slimes come out after dark, once a night, while you are on the farm.
 let slimeNight = 0;
 addUpdater(() => {
-  const s = perks().slimes, S = G.S;
+  const s = perks().slimes, S = me();
   if (!s || S.map !== 'farm' || S.time < s.from || slimeNight === S.day) return;
   slimeNight = S.day;
   spawnSlimes('farm', s.min + Math.floor(Math.random() * (s.max - s.min + 1)), 'slime', true);   // v261: beside the night creatures, whichever comes first

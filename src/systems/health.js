@@ -2,7 +2,7 @@
 // v143 (item 73h): farmer two has their own (G.S.partner.hp, the same top as yours): hurtPartner, and at zero
 // they faint to the clinic with the same bill. Their gear, rings and professions are yours (shared, v130).
 import { hasRing, mainUid, wearing } from './gear.js';   // v398; 137i: wearing (the guardian ring)
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { has } from './professions.js';
 import { on, emit, changed } from '../core/events.js';
 import { addUpdater, worldHeld } from '../core/registry.js';
@@ -20,7 +20,7 @@ import { creatureDamage } from './difficulty.js';
 
 const INVULNERABLE = 1, KNOCKBACK = 10;
 // v281 (roadmap 93b): health low enough for the red pulse and the heartbeat; whether a farmer is in the red tint.
-export const lowHealth = (hp = G.S.hp, max = G.S.maxHp) => hp > 0 && hp < max * HURT.low;
+export const lowHealth = (hp = me().hp, max = me().maxHp) => hp > 0 && hp < max * HURT.low;
 export const tinted = (hurtT) => hurtT > INVULNERABLE - HURT.tint;
 
 // No harm while the farmer cannot act: a dialog open (v141), the world held for a cutscene, or the grace after one.
@@ -33,7 +33,7 @@ export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical'
   if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
   if (source && Math.random() < value('blockChance')) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v402: a shield turns a creature's blow (never lava or a falling stone)
-  const S = G.S, n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source, heavy }).amount);
+  const S = me(), n = Math.round(resolveHit({ amount: taken(dmg), type, target: 'player', source, heavy }).amount);
   if (n <= 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }
   S.hp = Math.max(0, S.hp - n);
   if (wearing('guardring') && Math.random() < GUARD.chance) applyStatus('player', GUARD.status, { source: 'guardring' });   // 137i
@@ -69,7 +69,7 @@ export function hurtPartner(dmg, fromX, fromY) {
 
 // v143: they come to at the clinic, as you would; the floor of the mine stays as it is for you.
 function faintPartner() {
-  const S = G.S, P = S.partner, bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare)), inMine = G.P2.map === 'mine';
+  const S = me(), P = S.partner, bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare)), inMine = G.P2.map === 'mine';
   S.gold -= bill;
   P.hp = Math.round(P.maxHp / 2);   // v332: their own top
   G.P2.hurtT = 0;
@@ -86,7 +86,7 @@ function faintPartner() {
 
 // v47: you come to at the clinic in town and pay the doctor's bill (Stardew's Harvey: up to 1,000g).
 function faint() {
-  const S = G.S, bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare));
+  const S = me(), bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare));
   S.gold -= bill;
   S.hp = Math.round(S.maxHp / 2);
   G.hurtT = 0;
@@ -113,11 +113,11 @@ on('day:start', () => { G.S.hp = G.S.maxHp; });   // v332: farmer two's to their
 // health without knockback or the moment of safety a blow gives; health and energy for healing and draining effects.
 addDamageSink((o) => o === 'player', (o, hit) => {
   if (sheltered()) return;
-  const S = G.S, n = Math.round(typeof hit.source === 'object' && hit.source && 'hp' in hit.source ? creatureDamage(hit.amount) : hit.amount);   // a creature's poison follows the difficulty
+  const S = me(), n = Math.round(typeof hit.source === 'object' && hit.source && 'hp' in hit.source ? creatureDamage(hit.amount) : hit.amount);   // a creature's poison follows the difficulty
   S.hp = Math.max(0, S.hp - Math.max(1, n));
   emit('player:hurt', { who: 'you', n, x: S.x, y: S.y, map: S.map });
   changed();
   if (S.hp <= 0) faint();
 });
-addResource('health', (o) => o === 'player', () => G.S.hp, (o, n) => { G.S.hp = Math.max(0, Math.min(Math.round(G.S.maxHp * value('maxHpMult')), G.S.hp + (n > 0 ? n * value('healReceived') : n))); changed(); });   // v397: curses cap it, lessen healing
-addResource('energy', (o) => o === 'player', () => G.S.energy, (o, n) => { G.S.energy = Math.max(0, Math.min(G.S.maxEnergy, G.S.energy + n)); changed(); });
+addResource('health', (o) => o === 'player', () => me().hp, (o, n) => { me().hp = Math.max(0, Math.min(Math.round(me().maxHp * value('maxHpMult')), me().hp + (n > 0 ? n * value('healReceived') : n))); changed(); });   // v397: curses cap it, lessen healing
+addResource('energy', (o) => o === 'player', () => me().energy, (o, n) => { me().energy = Math.max(0, Math.min(me().maxEnergy, me().energy + n)); changed(); });

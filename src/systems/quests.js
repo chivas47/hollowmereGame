@@ -1,6 +1,6 @@
 // Quest board in the village. Each morning a new request goes up if there is room; each lasts a few days.
 // Delivering at the board pays gold at once and earns friendship with the neighbour who asked.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -17,7 +17,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // Items the player can reasonably get this season.
 function pool() {
-  const season = today().season, S = G.S;
+  const season = today().season, S = me();
   const out = [
     ...Object.keys(PRODUCE).filter((k) => PRODUCE[k].seasons.includes(season)),
     ...Object.keys(FORAGE).filter((k) => FORAGE[k].season === season),
@@ -62,7 +62,7 @@ on('game:loaded', () => { if (!G.S.questDay) { post(2); G.S.questDay = G.S.day; 
 export const canDeliver = (q) => G.S.bag[q.item] >= q.n;
 
 export function deliver(id) {
-  const S = G.S, q = S.quests.find((x) => x.id === id);
+  const S = me(), q = S.quests.find((x) => x.id === id);
   if (!q || !canDeliver(q)) return false;
   S.bag[q.item] -= q.n;
   S.gold += q.reward;

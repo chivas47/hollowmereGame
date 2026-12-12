@@ -1,5 +1,5 @@
 // The social menu (v48, F or a click on the neighbours panel) and letters from the mailbox.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { NPCS } from '../data/npcs.js';
 import { ITEMS } from '../data/items.js';
@@ -12,7 +12,7 @@ import { faceIcon, goodsGrid } from './picture.js';
 import { $, esc } from './dom.js';
 
 function social() {
-  const S = G.S;
+  const S = me();
   const rows = NPCS.map((d) => {
     const st = S.npcs[d.id], known = Object.entries(st.known || {});
     const tastes = Object.keys(TIER_NAMES).map((t) => [t, known.filter(([, k]) => k === t).map(([i]) => ITEMS[i]?.name || i)]).filter(([, l]) => l.length)

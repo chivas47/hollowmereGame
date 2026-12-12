@@ -3,7 +3,7 @@
 // barrowChest (the north tomb's chest opened), cata { sconces (lit, by index), levers, brazier, gallery (braced),
 // waves, boss } (each step of the catacombs solved). What is under way (a fight, levers half pulled, floor falling)
 // is not saved: leaving the map, or fainting, starts that step again.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
@@ -61,14 +61,14 @@ export function setPieces() {
   emit('world:changed', ['tangle', 'mournfield', 'barrow', 'crypt']);
 }
 on('game:loaded', () => {
-  const S = G.S, f = freshDusk();
+  const S = me(), f = freshDusk();
   S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) } };
   resetRun(); setPieces();
 });
 on('game:reset', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
 
 // ---- helpers ----
-const tileOf = (who = G.S) => [Math.floor(who.x / T), Math.floor(who.y / T)];
+const tileOf = (who = me()) => [Math.floor(who.x / T), Math.floor(who.y / T)];
 // The open tile nearest (x, y) on the map that is not solid, not an exit, not a trap; and, if given, at least `away`
 // tiles from the farmer.
 function openNear(map, x, y, away = 0) {
@@ -123,7 +123,7 @@ export function openChest() {
 }
 // Gloamwood's mossy stone: fast in the ground by day; after dark the dead come up round it.
 export function tryStone() {
-  const d = D(), S = G.S;
+  const d = D(), S = me();
   if (d.pieces.includes('gloam') || d.key) { notify('Moss, and a hollow under the stone where something lay.'); return; }
   if (S.time < STONE.from) { notify('Something glints under the mossy stone, but it is fast in the ground. Old tales say this stone lets go only after dark.'); return; }
   if (run.guard && alive(run.guard)) { notify('The dead stand between you and the stone.'); return; }
@@ -213,7 +213,7 @@ export function pullLever(mark) {
   setPieces();
 }
 export function useBrazier() {
-  const c = C(), S = G.S;
+  const c = C(), S = me();
   if (!c.brazier) { c.brazier = true; setPieces(); emit('sfx', 'chime'); notify('The brazier catches and roars up. Its warmth mends you. From now on, the chapel door will bring you down to it.'); }
   else if (run.warmed) { notify('The brazier burns steadily.'); return; }
   else notify('You warm yourself at the brazier. It mends you.');
@@ -260,7 +260,7 @@ on('day:start', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
 
 // Walking into a room or zone brings up its dead; the sealed hall and the warden's chamber shut behind you.
 function fall() {
-  const S = G.S, b = CATA.gallery.back;
+  const S = me(), b = CATA.gallery.back;
   run.cracking.clear(); run.fallen.clear(); setPieces();
   placePlayer('crypt', b.x, b.y, 'down');
   emit('sfx', 'hurt');
@@ -278,7 +278,7 @@ function startBoss() {
   notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
 }
 addWorldUpdater((dt) => {
-  const S = G.S;
+  const S = me();
   if (!S?.dusk) return;
   run.t += dt;
   // the Tangle's ambush and the stone's guard, once beaten

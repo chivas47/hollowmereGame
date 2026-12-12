@@ -3,7 +3,7 @@
 // runtime, like placed objects. Debris creeps back onto free grass overnight; alders grow from cones
 // and seed themselves. This module also plants alder cones from the kit, opens and closes gates,
 // takes fences, gates and paths back up, and draws all of it.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities } from '../core/registry.js';
@@ -112,7 +112,7 @@ function settleBoulders(S) {
 
 on('game:loaded', () => {
   unmark();
-  const S = G.S, unset = !S.debris;
+  const S = me(), unset = !S.debris;
   if (unset) { S.debris = {}; S.boulders = []; }   // a new farm, or a save from before v19 (boulders go with the debris)
   settleBoulders(S);
   if (unset) {
@@ -144,7 +144,7 @@ on('game:loaded', () => {
 
 // ---- Overnight: debris creeps in, alders grow and seed ----
 on('day:start', (report) => {
-  const S = G.S, winter = today().season === 'Winter', all = Object.entries(S.debris);
+  const S = me(), winter = today().season === 'Winter', all = Object.entries(S.debris);
   for (const [, d] of all) if (d.tap && !d.tap.ready && --d.tap.timer <= 0) d.tap.ready = true;   // taps fill in any season
   const trees = all.filter(([, d]) => d.kind === 'alder');
   for (const [k, d] of trees) {
@@ -213,7 +213,7 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   if (item === 'item') return false;   // v300: food in an item slot is eaten (systems/hotbarItems.js) rather than told about tools
   if (!tools.includes(item)) { notify(`${young ? 'A young alder' : def.name}: clear it with the ${listOr(tools.map(toolName))}.`); return true; }
   // v39: powerful. Fix: the pickaxe's upgrades count on the farm too (each tier hits harder, as the axe's do).
-  const power = ['axe', 'pick'].includes(item) ? tier(G.S, item).power + (G.S.toolEnch[item] === 'powerful' ? 1 : 0) : 1;
+  const power = ['axe', 'pick'].includes(item) ? tier(me(), item).power + (G.S.toolEnch[item] === 'powerful' ? 1 : 0) : 1;
   if (def.axe && (item !== 'axe' || G.S.upgrades.axe < def.axe)) { notify(`This ${def.name.toLowerCase()} is too tough for a basic axe. The smithy in town can upgrade it.`); return true; }
   if (def.pick && (item !== 'pick' || G.S.upgrades.pick < def.pick)) { notify(`This ${def.name.toLowerCase()} is too tough for your pickaxe: it takes a ${UPGRADES.pick.tiers[def.pick].label.toLowerCase()}. The smithy in town can upgrade it.`); return true; }
   if (item !== 'sword' && !useEnergy(SWING)) return true;

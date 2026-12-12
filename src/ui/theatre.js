@@ -1,5 +1,5 @@
 // v70: the picture house (systems/theatre.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { THEATRE, SNACKS } from '../data/theatre.js';
 import { NPCS } from '../data/npcs.js';
@@ -15,7 +15,7 @@ const name = (id) => NPCS.find((d) => d.id === id).name;
 let pick = { guest: null, snack: null };
 
 function theatre() {
-  const S = G.S, f = filmNow();
+  const S = me(), f = filmNow();
   let html = `<h2>${THEATRE.name}</h2><p class="role">Velvet seats and a ticket window. Now showing: <b>${f.name}</b>. ${f.text} You have <b>${g(S.gold)}</b>.</p>`;
   if (watchedToday()) return openModal(`${html}<p>You have seen today's showing. Come back tomorrow.</p>`, [['Leave', closeModal, true]]);
   const list = guests();

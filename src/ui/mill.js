@@ -1,5 +1,5 @@
 // The mill dialog (v30): put wheat and beets in, collect flour and sugar the next morning.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { MILL } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
@@ -10,7 +10,7 @@ import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
 function millDialog() {
-  const S = G.S;
+  const S = me();
   const rows = Object.entries(MILL.grinds).map(([k, out]) => shopRow({ icon: itemIcon(k), title: `${ITEMS[k].name} × ${S.bag[k] || 0}`,   // 125e
     detail: `Becomes <img class="inpic" src="${itemIcon(out)}" alt=""> ${ITEMS[out].name.toLowerCase()} (${fmtGold(ITEMS[out].sell)}) overnight.${S.mill.in[k] ? ` ${S.mill.in[k]} in the mill.` : ''}`,
     btns: `<button data-mill="${k}:1" ${(S.bag[k] || 0) < 1 ? 'disabled' : ''}>Put 1 in</button><button data-mill="${k}:all" ${(S.bag[k] || 0) < 1 ? 'disabled' : ''}>Put all in</button>` })).join('');

@@ -1,7 +1,7 @@
 // The forge (v39), on the Ember Vent's top floor: forge gems into a weapon (up to 3), enchant a weapon or a tool.
 // Trinkets (one worn, in the trinket slot: systems/gear.js) act while you are underground: see the updater below.
 import { apply as applyStatus } from './status/index.js';
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
 import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS, TRINKETS } from '../data/forge.js';
@@ -15,7 +15,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export const gemCost = (weapon, gem) => ({ [gem]: 1, cinder: forgeCost(gemCount(weapon)) });
 export function forgeGem(weapon, gem) {
-  const S = G.S;
+  const S = me();
   if (!piece(weapon) || !FORGE_GEMS[gem] || gemCount(weapon) >= FORGE_MAX || !canPay(gemCost(weapon, gem))) return false;
   pay(gemCost(weapon, gem));
   const f = (S.forged[weapon] ||= {});
@@ -28,7 +28,7 @@ export function forgeGem(weapon, gem) {
 
 // A random enchantment different from the current one. Returns its key, or null.
 export function enchantWeapon(weapon) {
-  const S = G.S;
+  const S = me();
   if (!piece(weapon) || !canPay(ENCHANT_COST)) return null;
   pay(ENCHANT_COST);
   const e = pick(Object.keys(WEAPON_ENCHANTS).filter((k) => k !== S.weaponEnch[weapon]));
@@ -39,7 +39,7 @@ export function enchantWeapon(weapon) {
   return e;
 }
 export function enchantTool(tool) {
-  const S = G.S;
+  const S = me();
   if (!ENCHANT_TOOLS.includes(tool) || !canPay(ENCHANT_COST)) return null;
   pay(ENCHANT_COST);
   const e = pick(Object.keys(TOOL_ENCHANTS).filter((k) => TOOL_ENCHANTS[k].tools.includes(tool) && k !== S.toolEnch[tool]));
@@ -53,7 +53,7 @@ export function enchantTool(tool) {
 // ---- Trinkets ----
 let tick = 0;
 addWorldUpdater((dt) => {
-  const S = G.S;
+  const S = me();
   const worn = trinketWorn();
   if (!worn || S.map !== 'mine') return;
   tick += dt;

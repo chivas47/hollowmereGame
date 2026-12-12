@@ -1,6 +1,6 @@
 // Map queries and player placement. Pure helpers, no registration.
 import { value } from './status/index.js';
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -78,16 +78,16 @@ function axis(pos, a, d, nudge, box, skip, mapId) {
 }
 
 export const tileOf = (px, py) => ({ tx: Math.floor(px / T), ty: Math.floor((py - 2) / T) });
-export const playerTile = () => tileOf(G.S.x, G.S.y);
+export const playerTile = () => tileOf(me().x, me().y);
 
 export function facing() {
-  const [a, b] = DIRS[G.S.dir], p = playerTile();
+  const [a, b] = DIRS[me().dir], p = playerTile();
   return { tx: p.tx + a, ty: p.ty + b };
 }
 
 export function placePlayer(mapId, x, y, dir) {
   settle(mover());   // v425: a swing under way lands where it was swung (core/landing.js)
-  Object.assign(G.S, { map: mapId, x: x * T + 8, y: y * T + 12, dir });
+  Object.assign(me(), { map: mapId, x: x * T + 8, y: y * T + 12, dir });
 }
 
 // Maps with soil. Farm keys stay plain "x,y" so older saves keep working.
@@ -99,9 +99,9 @@ export function parsePlaceKey(k) {
 }
 
 export function useEnergy(n) {
-  if (G.S.toolEnch?.[slotKind(G.S)] === 'efficient') return true;   // v39: an efficient tool uses no energy
+  if (G.S.toolEnch?.[slotKind(me())] === 'efficient') return true;   // v39: an efficient tool uses no energy
   if (n > 0) n = Math.max(1, Math.round(n * value('energyCost')));   // v397: overheated (a free action stays free)
-  if (G.S.energy < n) { notify('You are too tired. Head to bed.'); return false; }
-  G.S.energy -= n;
+  if (me().energy < n) { notify('You are too tired. Head to bed.'); return false; }
+  me().energy -= n;
   return true;
 }

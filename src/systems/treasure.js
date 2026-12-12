@@ -4,7 +4,7 @@
 // Chests: a floor in FLOOR_FINDS holds a chest with its find until opened; from floor 10 other floors sometimes hold
 // one with materials, geodes, bombs or a gem. Geodes come from rocks (systems/mine.js) and Bram cracks them for 25g.
 import { HP_SCALE } from '../data/monsters.js';
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
@@ -32,7 +32,7 @@ const blasts = [];         // drawn bursts: { x, y (px), radius (px), t }
 
 // Throws the selected bomb onto a tile. Returns true when it was lit.
 export function throwBomb(tx, ty) {
-  const S = G.S, kind = S.kitSel;
+  const S = me(), kind = S.kitSel;
   if (PLACEABLES[kind]?.kind !== 'bomb' || !(S.kit[kind] > 0)) return false;
   if (S.map !== 'mine') { notify('Bombs are for the Hollow.'); return false; }
   const t = MAPS.mine.grid[ty]?.[tx];
@@ -57,7 +57,7 @@ export function explode(px, py, radius, damage, safe = false) {
     const d = Math.hypot(m.x - px, m.y - py);
     if (d <= reach + 6) hitMonster(m, damage * HP_SCALE, ((m.x - px) / (d || 1)) * 200, ((m.y - py) / (d || 1)) * 200);   // v404: on creatures' health scale; you still take the plain half below
   }
-  if (!safe && Math.hypot(G.S.x - px, G.S.y - py) <= reach + 6) hurtPlayer(damage / 2 * (G.S.read.includes('pw_blaster') ? 0.25 : 1), px, py, { type: 'fire' });   // v40: Blaster's Handbook
+  if (!safe && Math.hypot(me().x - px, me().y - py) <= reach + 6) hurtPlayer(damage / 2 * (G.S.read.includes('pw_blaster') ? 0.25 : 1), px, py, { type: 'fire' });   // v40: Blaster's Handbook
   blasts.push({ x: px, y: py, radius: reach + 8, t: 0.4 });
   emit('sfx', 'boom');
   if (broke > 1) notify(`The blast broke ${broke} rocks.`);
@@ -112,7 +112,7 @@ on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
 
 // Opens the chest at a tile (v380; with no tile, the first on the floor); returns what was in it as text.
 export function openChest(tx, ty) {
-  const S = G.S, key = tx === undefined ? Object.keys(MINE.chests)[0] : `${tx},${ty}`, c = MINE.chests[key];
+  const S = me(), key = tx === undefined ? Object.keys(MINE.chests)[0] : `${tx},${ty}`, c = MINE.chests[key];
   if (!c) return null;
   MAPS.mine.grid[c.y][c.x] = 'f';
   delete MINE.chests[key];
@@ -150,7 +150,7 @@ export const GEODES = Object.keys(GEODE_LOOT);
 
 // Cracks one geode of a kind at Bram's workbench. Returns { item, n } or null.
 export function crackGeode(kind, free = false) {   // v372: free at the Geode Cathedral's anvil (systems/crystals.js)
-  const S = G.S, table = GEODE_LOOT[kind];
+  const S = me(), table = GEODE_LOOT[kind];
   if (!table || !(S.bag[kind] > 0) || (!free && S.gold < CRACK_COST)) return null;
   if (!free) S.gold -= CRACK_COST;
   S.bag[kind]--;

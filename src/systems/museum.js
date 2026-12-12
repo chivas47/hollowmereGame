@@ -2,7 +2,7 @@
 // notes: [ids], dug: [note ids whose treasure is dug], spots: { map: 'x,y' }, spotDay, ach: [achievement ids] }.
 // Artifact spots appear each morning and are dug with the hoe; geodes sometimes hold an artifact; the museum door
 // (town tile :) opens ui:museum through systems/town.js; achievements are checked each morning and after donations.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -21,7 +21,7 @@ import { r } from '../render/pixel.js';
 import { keyName } from '../core/controls.js';
 
 const M = () => G.S.museum;
-const baseLevel = (k) => levelFor(G.S.skills[k] || 0);   // food buffs do not count
+const baseLevel = (k) => levelFor(me().skills[k] || 0);   // food buffs do not count
 const pickWeighted = (rows) => {
   let roll = Math.random() * rows.reduce((a, [, w]) => a + w, 0);
   for (const [k, w] of rows) { roll -= w; if (roll < 0) return k; }
@@ -128,7 +128,7 @@ export function donate(k) {
 
 // ---- Achievements and completion ----
 export function stats() {
-  const S = G.S, friends = NPCS.map((d) => hearts(S.npcs[d.id] || { pts: 0 }));
+  const S = me(), friends = NPCS.map((d) => hearts(S.npcs[d.id] || { pts: 0 }));
   return {
     earned: S.earned || 0,
     fish: Object.keys(FISH).filter((k) => S.fishLog[k] > 0).length,
@@ -156,7 +156,7 @@ on('game:loaded', checkAchievements);   // v185 (polish 76f): a save that alread
 
 // Each part as a fraction of done (0 to 1), and the weighted total in percent.
 export function completion() {
-  const S = G.S, st = stats();
+  const S = me(), st = stats();
   const part = {
     museum: st.donated / MUSEUM_ITEMS.length,
     fish: st.fish / Object.keys(FISH).length,

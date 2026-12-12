@@ -2,7 +2,7 @@
 // animals, friendship, grazing, products every so many nights, product quality and the rarer deluxe products.
 // The coop keeps its animals in G.S.chickens and its products in G.S.coopGoods; the barn uses G.S.animals
 // and G.S.barnGoods. goodsTier[item] = [plain, fine, prime, heirloom] counts of what waits, rolled when made.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
 import { COOP, BARN, AUTOPETTER } from '../data/upgrades.js';
@@ -91,7 +91,7 @@ export function buyLivestock(kind) {
 // Building upgrades at Bram's workbench, built overnight like the buildings themselves.
 export const nextLevel = (home) => HOMES[home].def.levels[level(home) + 1] || null;
 export function orderLevel(home) {
-  const S = G.S, next = nextLevel(home);
+  const S = me(), next = nextLevel(home);
   if (!next || S.built[HOMES[home].place] !== true || S.levelUp[home] || !affordable(next.cost, next.needs)) return false;
   S.gold -= next.cost;
   Object.entries(next.needs).forEach(([k, n]) => { S.bag[k] -= n; });
@@ -133,8 +133,8 @@ export function pet(a) {
 
 // 149: the auto-petters. Owned per building (G.S.ranch.autopetCoop, autopetBarn), each morning they pet every animal
 // inside that is not yet petted: it counts as petted for its product and gives half a pet's friendship.
-export const hasAutoPetter = (home, S = G.S) => !!S.ranch[AUTOPETTER[home].key];
-export function autoPet(home, S = G.S) {
+export const hasAutoPetter = (home, S = me()) => !!S.ranch[AUTOPETTER[home].key];
+export function autoPet(home, S = me()) {
   let n = 0;
   for (const a of HOMES[home].list()) {
     if (a.pet === S.day) continue;
@@ -145,7 +145,7 @@ export function autoPet(home, S = G.S) {
 on('day:start', () => { for (const home of Object.keys(HOMES)) if (G.S.built[home] === true && hasAutoPetter(home)) autoPet(home); });
 // Buys a building's auto-petter. The building must stand. Returns whether it was bought.
 export function buyAutoPetter(home) {
-  const S = G.S, d = AUTOPETTER[home];
+  const S = me(), d = AUTOPETTER[home];
   if (!d || S.built[home] !== true || hasAutoPetter(home) || S.gold < AUTOPETTER.cost) return false;
   S.gold -= AUTOPETTER.cost; S.ranch[d.key] = true;
   emit('sfx', 'coin');
@@ -196,7 +196,7 @@ function store(goods, item, tier) {
 
 // One night for one building. Returns { made: { item: n }, hungry, grazed, noTool }.
 export function night(home) {
-  const S = G.S, H = HOMES[home], out = { made: {}, hungry: 0, grazed: 0, noTool: null };
+  const S = me(), H = HOMES[home], out = { made: {}, hungry: 0, grazed: 0, noTool: null };
   const outside = !indoorsToday();
   const grass = outside ? grassIn(H.def.yard) : [];
   for (const a of H.list()) {
@@ -226,7 +226,7 @@ export function night(home) {
 
 // Moves everything waiting in a building into the bag, at the quality it was made. Returns "n Item" strings.
 export function collect(home) {
-  const S = G.S, goods = HOMES[home].goods(), got = [];
+  const S = me(), goods = HOMES[home].goods(), got = [];
   for (const [k, n] of Object.entries(goods)) {
     if (!n) continue;
     const t = S.goodsTier[k] || [0, 0, 0, 0];

@@ -2,7 +2,7 @@
 // starstone, he scores the farm and lights 1 to 4 lamps; ui/reckoning.js shows it after the morning report.
 // Four lamps carve the shipping bin's lid, which leaves a gleamfruit each morning from then on.
 // G.S.reckoning = { done: day first judged | 0, points, lamps, pending: to show, again: day to look again | 0, lid }.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { addLayer } from '../core/registry.js';
 import { ITEMS } from '../data/items.js';
@@ -19,7 +19,7 @@ import { r as px } from '../render/pixel.js';
 const R = () => G.S.reckoning;
 
 // Every point with whether it is met, the total and the lamps it lights.
-export function score(S = G.S) {
+export function score(S = me()) {
   const st = { ...stats(), levels: Object.keys(SKILLS).reduce((a, k) => a + levelFor(S.skills[k] || 0), 0),
     museumAll: MUSEUM_ITEMS.length, fishAll: Object.keys(FISH).length, recipesAll: Object.keys(DISHES).length };
   const rows = RECKON_POINTS.map((p) => ({ ...p, ok: !!p.met(S, st) }));

@@ -2,7 +2,7 @@
 // and at the island trader. G.S.nuts = { have, found: [beach dig keys], crops: [types], fish, digDay, digs: ['x,y'],
 // siteDigs, bridge, bought: [shop keys] }. v67: the Smoke Peak (peak, peakDeepest, peakNuts: [floors], summit) and
 // the hidden puzzles (puzzles: [keys], chime: shells struck in order so far, stones: watered basins, stonesDay).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -82,7 +82,7 @@ export function fixBridge() {
   return true;
 }
 export function buyIsland(key) {
-  const S = G.S, o = ISLAND_SHOP.find((x) => x.key === key);
+  const S = me(), o = ISLAND_SHOP.find((x) => x.key === key);
   if (!o || N().have < o.nuts || (o.once && N().bought.includes(key))) return false;
   N().have -= o.nuts;
   for (const [k, n] of Object.entries(o.kit || {})) S.kit[k] = (S.kit[k] || 0) + n;

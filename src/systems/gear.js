@@ -4,7 +4,7 @@
 // v398 kept their old key as their uid, so those records carry on. Worn gear feeds the status system's calculator
 // (each worn piece's base stats and affixes are modifiers), so defense, speed and the rest add up in one place.
 // Floors in FLOOR_FINDS give their find in a treasure chest (systems/treasure.js); monsters rarely drop from DROP_POOL.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { WEAPONS, WEAPON_KINDS, RINGS } from '../data/weapons.js';
 import { WEAPON_TIERS } from '../data/guild.js';
@@ -116,7 +116,7 @@ export const removeTrinket = () => unequip('trinket');
 
 // Clothes gained (sewn, bought, found): their look in the wardrobe, and boots also as gear. False if already owned.
 export function gainClothes(key) {
-  const S = G.S;
+  const S = me();
   if (S.wardrobe[key] && (!isGear(key) || owns(key))) return false;
   S.wardrobe[key] = true;
   if (isGear(key) && !owns(key)) giveGear(key);
@@ -164,7 +164,7 @@ export { SLOT_KIND };
 export function salvage(uid) {
   const p = piece(uid);
   if (!p || isWorn(uid)) return 0;
-  const n = SALVAGE[p.rarity] || 1, S = G.S;
+  const n = SALVAGE[p.rarity] || 1, S = me();
   removePiece(uid);
   S.bag.cinder = (S.bag.cinder || 0) + n;
   changed();
@@ -173,7 +173,7 @@ export function salvage(uid) {
 // v403: a carried piece leaves for good (salvaged or sold): it and everything kept about it.
 export function removePiece(uid) {
   delete gear().items[uid];
-  for (const k of ['forged', 'weaponEnch', 'weaponTier', 'weaponKills']) if (G.S[k]) delete G.S[k][uid];
+  for (const k of ['forged', 'weaponEnch', 'weaponTier', 'weaponKills']) if (me()[k]) delete me()[k][uid];
   changed();
 }
 export const lostGear = () => gear().lost;

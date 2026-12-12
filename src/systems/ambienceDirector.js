@@ -1,7 +1,7 @@
 // v342 (roadmap 119): the ambience director, the music director's partner. It decides WHAT ambience plays (the
 // levels of the beds and the chances of the calls, from data/ambience.js); audio/ambience.js decides HOW (files,
 // fades, the generators). It never touches audio. ambienceScene() is pure, so tests can play any moment.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
@@ -15,7 +15,7 @@ const matches = (cond, c) => Object.entries(cond).every(([k, v]) => asList(v).in
 const applies = (rule, c) => (!rule.when || matches(rule.when, c)) && !(rule.except && Object.entries(rule.except).some(([k, v]) => asList(v).includes(c[k])));
 
 // The moment, as the ambience hears it.
-export function ambienceContext(S = G.S, now = performance.now()) {
+export function ambienceContext(S = me(), now = performance.now()) {
   const map = MAPS[S.map], sky = underSky(S.map), weather = S.weather || 'sun';
   const hearth = Math.max(0, ...(G.fires || []).map((f) => 1 - Math.hypot(S.x - f.x, S.y - f.y) / T / CRACKLE_RANGE));
   let waterfall = 0;

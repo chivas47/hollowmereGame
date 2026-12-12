@@ -4,7 +4,7 @@
 // topped up each frame (gold, energy, health, water, every item, seed and kit piece, hay, feed and the side
 // currencies), so no cost or requirement ever stops you. Runtime only, not saved; the topped-up
 // amounts stay in the save. Not on itch.io (ui/debugPanel.js debugAllowed).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater } from '../core/registry.js';
 import { ROCKS } from '../data/minerals.js';
@@ -43,13 +43,13 @@ export function topUp(S) {
 
 export function setCheat(on) {
   G.cheat = !!on;
-  if (G.cheat && G.S) topUp(G.S);
+  if (G.cheat && me()) topUp(me());
   changed();
   return G.cheat ? 'Cheat mode on: time stands still, one hit on a rock opens the way down there, and you have plenty of everything.' : 'Cheat mode off.';
 }
 export const toggleCheat = () => setCheat(!G.cheat);
 
-addUpdater(() => { if (G.cheat && G.S) topUp(G.S); });
+addUpdater(() => { if (G.cheat && me()) topUp(me()); });
 
 // v377: one pickaxe hit breaks any rock in a mine (with its loot), and the first one on a floor opens the way down
 // where it stood: in the Hollow the two marked ladders (systems/floors.js), elsewhere a ladder; you still choose which

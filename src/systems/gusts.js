@@ -3,7 +3,7 @@
 // the way the wind will blow, then it blows for `blow` seconds, pushing you and every creature at `push` times your
 // walking pace (you can lean against it). Step onto a ledge, pushed or not, and you drop back a floor: off floor 1, out
 // of the Peak; it costs `ledge.hurt` of your health. A world updater: the wind holds still in a cutscene.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -30,7 +30,7 @@ function pickDir(G0) {
 }
 // Drops you back a floor (off floor 1, out of the Peak), hurt.
 export function tumble() {
-  const S = G.S, hurt = zoneOf(MINE.zone).bands?.of(MINE.floor)?.ledge?.hurt ?? 0.05;
+  const S = me(), hurt = zoneOf(MINE.zone).bands?.of(MINE.floor)?.ledge?.hurt ?? 0.05;
   S.hp = Math.max(1, S.hp - Math.round(S.maxHp * hurt));
   emit('sfx', 'hurt');
   if (MINE.floor > 1) { enterMine(MINE.floor - 1, MINE.zone); notify(`You go over the edge and tumble down to ${MAPS.mine.name}.`); }
@@ -44,7 +44,7 @@ export function gustTurn(dt) {
   const Gu = MINE.gust;
   if (t === null) t = span(Gu.every);
   if ((t -= dt) > 0) {
-    if (phase === 'blow') { const [dx, dy] = DIR[dir], v = Gu.push * WALK * dt; moveBox(G.S, dx * v, dy * v); for (const m of slimes) moveBox(m, dx * v, dy * v); }
+    if (phase === 'blow') { const [dx, dy] = DIR[dir], v = Gu.push * WALK * dt; moveBox(me(), dx * v, dy * v); for (const m of slimes) moveBox(m, dx * v, dy * v); }
     return;
   }
   if (phase === 'calm') { phase = 'warn'; dir = pickDir(Gu); t = Gu.warn; }

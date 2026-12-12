@@ -5,7 +5,7 @@
 // Who reads the debuffs' attributes: moveSpeed player.js; attackSpeed, missChance monsters.js; noAttack, immobile
 // interact.js, specials.js, player.js; energyCost world.js useEnergy; healReceived cooking.js and health.js;
 // maxHpMult here and health.js; vision mine.js; damageTaken, heavyDamageTaken status/combat.js.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, changed } from '../core/events.js';
 import { AFFLICTIONS } from '../data/debuffs.js';
 import { apply, value, defineCondition } from './status/index.js';
@@ -22,12 +22,12 @@ on('player:hurt', ({ who, source, heavy }) => {
 });
 
 // The health cap: max health x maxHpMult (1 unless cursed).
-export const hpCap = () => Math.max(1, Math.round(G.S.maxHp * value('maxHpMult')));
+export const hpCap = () => Math.max(1, Math.round(me().maxHp * value('maxHpMult')));
 function limits({ owner }) {
-  if (owner !== 'player' || !G.S) return;
+  if (owner !== 'player' || !me()) return;
   recalcStats();   // max energy follows the statuses (systems/upgrades.js reads buff('maxEnergy'))
   const cap = hpCap();
-  if (G.S.hp > cap) G.S.hp = cap;
+  if (me().hp > cap) me().hp = cap;
   changed();
 }
 for (const e of ['status:applied', 'status:removed', 'status:stacked']) on(e, limits);

@@ -1,6 +1,6 @@
 // v65: Rook's boat to the island (data/island.js). G.S.boatFixed once repaired; the island farm's soil is
 // G.S.islandSoil (systems/world.js soilOf), where crops ignore seasons.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { placePlayer } from './world.js';
@@ -9,7 +9,7 @@ import { fmtTime } from '../core/time.js';
 
 export const canRepair = () => !G.S.boatFixed && Object.entries(BOAT.repair).every(([k, n]) => (G.S.bag[k] || 0) >= n);
 export function repairBoat() {
-  const S = G.S;
+  const S = me();
   if (!canRepair()) return false;
   for (const [k, n] of Object.entries(BOAT.repair)) S.bag[k] -= n;
   S.boatFixed = true;
@@ -19,7 +19,7 @@ export function repairBoat() {
 }
 export const boatRunning = () => G.S.time >= BOAT.from && G.S.time < BOAT.to;
 export function sail() {
-  const S = G.S;
+  const S = me();
   if (!S.boatFixed || !boatRunning() || S.gold < BOAT.fare) return false;
   S.gold -= BOAT.fare;
   placePlayer('island', 11, 13, 'up'); emit('map:changed', 'island');

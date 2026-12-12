@@ -1,6 +1,6 @@
 // v62: Sable's challenges in the Lantern and his moonstone shop (data/challenges.js).
 // G.S.challenge = { gems, week, offer: [keys], active: { key, due, given } | null, done: n, bought: [keys] }.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { CHALLENGES, CHALLENGE_FROM, MOON_SHOP } from '../data/challenges.js';
 import { grangeKind } from './festivals.js';
@@ -17,7 +17,7 @@ function offer() {
   C().offer = [keys[w % keys.length], keys[(w + 2) % keys.length]].filter((k, i, a) => a.indexOf(k) === i);
 }
 on('day:start', () => {
-  const S = G.S, a = C().active;
+  const S = me(), a = C().active;
   if (a && S.day > a.due) { notify(`Sable's challenge "${CHALLENGES[a.key].name}" ran out. He will not mention it again.`); C().active = null; }
   if (sableHere() && C().week !== week(S.day)) offer();
 });
@@ -32,7 +32,7 @@ export function takeChallenge(key) {
   return true;
 }
 export function handInChallenge(item) {
-  const S = G.S, a = C().active;
+  const S = me(), a = C().active;
   if (!a || !challengeItems(a.key).includes(item)) return 0;
   const n = Math.min(S.bag[item], challengeLeft());
   S.bag[item] -= n; a.given += n;
@@ -46,7 +46,7 @@ export function handInChallenge(item) {
   return n;
 }
 export function buyMoon(key) {
-  const S = G.S, o = MOON_SHOP.find((x) => x.key === key);
+  const S = me(), o = MOON_SHOP.find((x) => x.key === key);
   if (!o || C().gems < o.gems || (o.once && C().bought.includes(key))) return false;
   C().gems -= o.gems;
   for (const [k, n] of Object.entries(o.kit || {})) S.kit[k] = (S.kit[k] || 0) + n;

@@ -1,6 +1,6 @@
 // Family (v53): children (G.S.children, G.S.baby, G.S.childAsk), divorce at the town hall, and the roommate's
 // differences from a spouse (no children). See data/family.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -15,14 +15,14 @@ export const stageOf = (c) => (ageOf(c) < CHILD.crawl ? 'baby' : ageOf(c) < CHIL
 
 // Whether your spouse might ask tonight: married (not a roommate), 10+ hearts, the nursery, room for another child.
 export function canAsk() {
-  const S = G.S;
+  const S = me();
   return !!S.spouse && !S.roommate && hearts(S.npcs[S.spouse]) >= CHILD.hearts && (S.upgrades.house || 0) >= CHILD.houseTier
     && S.children.length < CHILD.max && !S.baby;
 }
 on('day:start', () => { if (canAsk() && Math.random() < CHILD.askChance) G.S.childAsk = G.S.day; });
 export const askingTonight = () => G.S.childAsk === G.S.day && canAsk();
 export function answerChild(yes) {
-  const S = G.S;
+  const S = me();
   S.childAsk = 0;
   if (yes) { S.baby = { due: S.day + 1 + CHILD.days }; notify(`${nameOf(S.spouse)} is overjoyed. In two weeks there will be a baby in the nursery.`); }
   changed();
@@ -30,7 +30,7 @@ export function answerChild(yes) {
 
 // The birth: the morning the baby is due.
 on('day:start', () => {
-  const S = G.S;
+  const S = me();
   if (!S.baby || S.day < S.baby.due) return;
   S.baby = null;
   const used = new Set(S.children.map((c) => c.name)), name = CHILD_NAMES.find((n) => !used.has(n)) || 'Little one';
@@ -65,7 +65,7 @@ addInteraction(98, ({ tx, ty, mapId }) => {
 
 // ---- Divorce at the town hall ----
 export function divorce() {
-  const S = G.S, id = S.spouse;
+  const S = me(), id = S.spouse;
   if (!id || S.gold < DIVORCE.cost) return false;
   S.gold -= DIVORCE.cost;
   const st = S.npcs[id];

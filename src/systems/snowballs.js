@@ -1,6 +1,6 @@
 // 134e: snowballs (data/weatherMoves.js SNOWBALL). On a snow day the children throw them at each other when both are
 // out on the map you are on, and once a day Pip throws one at you. Looks only, its own rolls, nothing saved.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { KIDS, SNOWBALL } from '../data/weatherMoves.js';
@@ -46,8 +46,8 @@ addUpdater((dt) => {
   }
   const pip = kids.find((k) => k.n.id === 'pip');   // once a day, at you
   if (pip && atYou !== G.S.day) {
-    const me = playerTile();
-    if (Math.abs(me.tx - pip.tx) + Math.abs(me.ty - pip.ty) <= SNOWBALL.range - 2) { atYou = G.S.day; toss(pip.n, { x: G.S.x, y: G.S.y }, 'farmer'); emote('pip', 'happy'); }
+    const meTile = playerTile();
+    if (Math.abs(meTile.tx - pip.tx) + Math.abs(meTile.ty - pip.ty) <= SNOWBALL.range - 2) { atYou = G.S.day; toss(pip.n, { x: me().x, y: me().y }, 'farmer'); emote('pip', 'happy'); }
   }
 });
 on('map:changed', () => { flying.length = 0; });

@@ -4,7 +4,7 @@
 // { id, say, slot, use, count, aim: {tx, ty} | null } or null.
 // v310 (roadmap 102): the field is one looping step that picks the next real action each moment (farmAction), so
 // the line, the slot, the key and the arrow always agree, and till, plant and water repeat for every seed.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { save } from '../core/state.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit } from '../core/events.js';
@@ -23,11 +23,11 @@ import { exitToward, doorOf } from './wayfind.js';
 import { openToday } from './town.js';
 import { fmtTime } from '../core/time.js';
 
-const state = (S = G.S) => S.firstWeek.guide;
-export const guideOn = (S = G.S) => !!S?.firstWeek?.arrived && !state(S).off;
+const state = (S = me()) => S.firstWeek.guide;
+export const guideOn = (S = me()) => !!S?.firstWeek?.arrived && !state(S).off;
 
 // What the steps check, read from the save.
-export function facts(S = G.S) {
+export function facts(S = me()) {
   const soil = Object.values(S.soil || {}), crops = soil.filter((t) => t.crop);
   return {
     held: slotKind(S), map: S.map, day: S.day, tilled: soil.length, crops: crops.length,
@@ -45,11 +45,11 @@ const growable = (S) => Object.keys(S.seeds || {}).filter((k) => S.seeds[k] > 0 
 
 // The nearest tile to the farmer that passes test(x, y, tile), on the map shown (never the one you stand on).
 function nearest(S, test) {
-  const g = MAPS[S.map].grid, me = tileOf(S.x, S.y);
+  const g = MAPS[S.map].grid, meTile = tileOf(S.x, S.y);
   let best = null, bd = Infinity;
   g.forEach((row, y) => [...row].forEach((c, x) => {
     if (!test(x, y, c)) return;
-    const d = (x - me.tx) ** 2 + (y - me.ty) ** 2;
+    const d = (x - meTile.tx) ** 2 + (y - meTile.ty) ** 2;
     if (d && d < bd) { bd = d; best = { tx: x, ty: y }; }
   }));
   return best;
@@ -78,12 +78,12 @@ const AIMS = {
     return S.map === VENUES.store.map ? doorOf(S.map, VENUES.store.tiles) : exitToward(S.map, VENUES.store.map);
   },
 };
-export const aimAt = (kind, S = G.S) => (AIMS[kind] ? AIMS[kind](S) : null);
+export const aimAt = (kind, S = me()) => (AIMS[kind] ? AIMS[kind](S) : null);
 
 // The field's next action: 'till', 'plant', 'water' or 'refill', or null when there is nothing left to do.
 // Until the first seed is watered it is one tile at a time (water, else plant, else till), so a new farmer does the
 // whole round once; after that what you hold comes first (till a row, plant it, water it), with fewer switches.
-export function farmAction(S = G.S, f = facts(S)) {
+export function farmAction(S = me(), f = facts(S)) {
   const can = { water: f.dry > 0 && f.water > 0, refill: f.dry > 0 && f.water === 0, plant: f.seeds > 0 && f.empty > 0, till: f.seeds > f.empty };
   const held = { can: f.water > 0 ? 'water' : 'refill', seeds: 'plant', hoe: 'till' }[f.held];
   const k = f.wet > 0 && held && can[held] ? held : ['water', 'refill', 'plant', 'till'].find((x) => can[x]) || null;
@@ -99,7 +99,7 @@ function farmLine(S, f) {
 }
 
 // Moves past every step already done; returns the step to show (or null), ending the guide after the last.
-export function advance(S = G.S, quiet = false) {
+export function advance(S = me(), quiet = false) {
   const g = state(S), f = facts(S);
   while (g.step < GUIDE.length && GUIDE[g.step].done(f)) {
     if (!quiet && GUIDE[g.step].end) { notify(GUIDE[g.step].end); emit('sfx', 'chime'); }
@@ -111,7 +111,7 @@ export function advance(S = G.S, quiet = false) {
 export function skipGuide() { const g = state(); g.off = true; g.skipped = true; G.guide = null; save(); changed(); }
 
 // The line for the step shown now, or null.
-export function guideLine(S = G.S) {
+export function guideLine(S = me()) {
   const s = advance(S, true);
   if (!s || (s.from && S.time < s.from)) return null;
   if (s.map && S.map !== s.map && !(s.aim === 'bed' && S.map === 'house')) return { id: s.id, say: GUIDE_BACK, aim: null };
@@ -132,14 +132,14 @@ let t = 0;
 addUpdater((dt) => {
   if ((t -= dt) > 0) return;
   t = 0.15;
-  const S = G.S;
+  const S = me();
   if (!guideOn(S) || G.cut) { G.guide = null; return; }
   const was = state(S).step;
   advance(S);   // says each step's end as it is done
   if (state(S).step !== was) changed();
   G.guide = guideOn(S) ? guideLine(S) : null;
 });
-on('game:loaded', () => { if (guideOn()) advance(G.S, true); G.guide = null; });
+on('game:loaded', () => { if (guideOn()) advance(me(), true); G.guide = null; });
 
 // The arrow over the spot, above the evening tint so it shows at night too.
 addLayer(1001, (c) => { const a = G.guide?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(mapNow(), a.tx, a.ty)); });

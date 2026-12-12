@@ -2,7 +2,7 @@
 // null for the look from the new game screen), dyes (G.S.dyes: piece key -> colour), and the stations
 // in the farmhouse: the sewing machine (weave cloth, tailor), the dye pots and mannequins.
 import { gainClothes } from './gear.js';   // v398
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { buff } from './buffs.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -37,14 +37,14 @@ export function outfitPal(profile, outfit = {}) {
 }
 
 on('game:loaded', () => {
-  const S = G.S;
+  const S = me();
   S.wardrobe ||= { straw: true };
   S.outfit = { shirt: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // v225: accessory
   S.dyes ||= {};
 });
 
 export function weaveCloth(n = 1) {
-  const S = G.S, need = CLOTH.fiber * n;
+  const S = me(), need = CLOTH.fiber * n;
   if (S.bag.fiber < need) { notify(`Cloth takes ${CLOTH.fiber} fiber. Cut weeds for more.`); return false; }
   S.bag.fiber -= need; S.bag.cloth = (S.bag.cloth || 0) + n;
   emit('sfx', 'place');
@@ -54,7 +54,7 @@ export function weaveCloth(n = 1) {
 }
 
 export function tailor(item) {
-  const S = G.S, k = tailorsInto(item);
+  const S = me(), k = tailorsInto(item);
   if (!k || S.wardrobe[k] || !(S.bag.cloth > 0) || !(S.bag[item] > 0)) return false;
   if (item === 'cloth' && S.bag.cloth < 2) return false;
   S.bag.cloth--; S.bag[item]--; gainClothes(k);   // v398: boots are gear too
@@ -65,13 +65,13 @@ export function tailor(item) {
 }
 
 export function wear(slot, k) {
-  const S = G.S;
+  const S = me();
   if (k && (!S.wardrobe[k] || CLOTHES[k].slot !== slot)) return false;
   S.outfit[slot] = k; changed(); return true;
 }
 
 export function dye(k, item) {
-  const S = G.S, c = dyeOf(item);
+  const S = me(), c = dyeOf(item);
   if (!S.wardrobe[k] || !DYEABLE.includes(CLOTHES[k].slot) || !c || !(S.bag[item] > 0)) return false;
   S.bag[item]--; S.dyes[k] = c;
   notify(`Dyed the ${CLOTHES[k].name.toLowerCase()} the colour of ${ITEMS[item].name.toLowerCase()}.`);

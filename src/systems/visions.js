@@ -2,7 +2,7 @@
 // edge of sight. Shaken and worse: phantoms (forage that is not there, a figure in the field) and footsteps behind you.
 // Nothing here is saved or touches the farm; all of it is gone on a new map, in a cutscene, or once you recover.
 // 138g: each farmer has their own (seenBy), from their own sanity, drawn only in their own half of the split screen.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -36,7 +36,7 @@ export const drawingFor = () => (G.drawing?.who === 'p2' && G.P2 ? 'p2' : 'you')
 const roll = ([a, b]) => a + Math.random() * (b - a);
 const ph0 = (st) => (V.phantoms.every[st] ? roll(V.phantoms.every[st]) : null);
 
-export function stage(S = G.S) { return S?.sanity ? stageOf(S.sanity.v).id : 'steady'; }
+export function stage(S = me()) { return S?.sanity ? stageOf(S.sanity.v).id : 'steady'; }
 const active = (f = farmer()) => !!(G.S?.profile && f?.sanity && !G.cut);
 
 export function clear(who = 'you') {
@@ -48,7 +48,7 @@ on('map:changed', () => clear(mover()));   // 138g: only the farmer who moved
 on('game:loaded', clearAll);
 on('day:start', clearAll);
 
-const me = (f) => ({ x: f.x, y: f.y - 6 });
+const eyeOf = (f) => ({ x: f.x, y: f.y - 6 });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const outdoors = (map) => (MAPS[map]?.base || '-') === '-';
 
@@ -61,7 +61,7 @@ function sight(who) {
 
 // A free tile on screen between `from` and `to` tiles from the farmer, or null.
 export function spotNear(from, to, f = farmer(), tries = 24) {
-  const v = sight(f.who), p = me(f);
+  const v = sight(f.who), p = eyeOf(f);
   for (let i = 0; i < tries; i++) {
     const a = Math.random() * Math.PI * 2, d = (from + Math.random() * (to - from)) * T;
     const tx = Math.floor((p.x + Math.cos(a) * d) / T), ty = Math.floor((p.y + Math.sin(a) * d) / T);
@@ -98,7 +98,7 @@ export function spawnPhantom(kind, f = farmer()) {
 
 // One frame of visions, for each farmer. Exported for tests.
 export function step(dt) {
-  const list = G.S ? farmers() : [];
+  const list = me() ? farmers() : [];
   for (const f of list) stepFor(f, dt);
   if (!list.some((f) => f.who === 'p2')) clear('p2');
 }
@@ -110,7 +110,7 @@ function stepFor(f, dt) {
   if (!active(f)) { clear(f.who); return; }
   const st = stage(f);
   if (st === 'steady') { clear(f.who); seen.whisperIn = seen.phantomIn = seen.glimpseIn = null; return; }
-  const p = me(f);
+  const p = eyeOf(f);
   // a stage just begun: the first of each comes after a wait, not at once
   seen.whisperIn ??= roll(V.whisper.every[st]); seen.glimpseIn ??= roll(V.glimpse.every); seen.phantomIn ??= ph0(st);
 
@@ -177,11 +177,11 @@ addLayer(55, (c) => {
 });
 
 addLayer(999, (c) => {
-  const who = drawingFor(), me = farmer(who);
-  if (!active(me)) return;
-  const f = fadeOf(me.sanity.v);
+  const who = drawingFor(), meTile = farmer(who);
+  if (!active(meTile)) return;
+  const f = fadeOf(meTile.sanity.v);
   if (f > 0.005) drawFade(c, visible(), f);
-  const a = vignetteAlpha(stage(me), drainRate(me.S) > 0, seenBy[who].t);
+  const a = vignetteAlpha(stage(meTile), drainRate(meTile.S) > 0, seenBy[who].t);
   if (a > 0.005) drawVignette(c, visible(), a, V.vignette.colour);
 });
 

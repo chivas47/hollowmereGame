@@ -1,6 +1,6 @@
 // Marriage (v52): the old boatman who sells the pendant on the beach in the rain, the wedding three days after a
 // yes (G.S.wedding = { id, day }), and the spouse's morning chores. G.S.spouse is the spouse's villager id.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -17,7 +17,7 @@ const rainy = () => !!weatherNow().waters && G.S.weather !== 'mist';
 // ---- The old boatman: at the end of the pier on rainy days ----
 export const boatmanHere = () => mapNow() === PENDANT.seller.map && rainy();
 export function buyPendant() {
-  const S = G.S;
+  const S = me();
   if (S.gold < PENDANT.cost || S.bag.pendant > 0 || S.spouse) return false;
   S.gold -= PENDANT.cost;
   addItem('pendant', 1);
@@ -35,7 +35,7 @@ addEntities(() => (!boatmanHere() ? [] : [{ y: PENDANT.seller.y * T + 12, draw: 
 
 // ---- The wedding ----
 on('day:start', () => {
-  const S = G.S, w = S.wedding;
+  const S = me(), w = S.wedding;
   if (!w || S.day < w.day) return;
   S.wedding = null;
   S.spouse = w.id; S.roommate = !!w.roommate;   // v53: a roommate lives like a spouse, without romance or children
@@ -50,7 +50,7 @@ on('day:start', () => {
 
 // ---- Morning chores (Stardew: a spouse sometimes waters the crops, feeds the animals, fills the pet's bowl or makes breakfast) ----
 export function spouseChore(roll = Math.random) {
-  const S = G.S;
+  const S = me();
   if (!S.spouse || roll() >= CHORE_CHANCE) return null;
   const options = [];
   if (!weatherNow().waters && Object.values(S.soil).some((s) => s.crop && !s.w)) options.push('water');

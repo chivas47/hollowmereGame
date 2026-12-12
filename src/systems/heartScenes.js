@@ -4,7 +4,7 @@
 // is theirs, the rest the narrator's), the choice, and their reply. The points and the scene's seen mark are
 // chooseScene's (systems/npcs.js), as on the page it replaces. Skipping runs on to the choice, never past it.
 // Only for neighbours in HEART_STAGED; the rest keep the page (ui/dialogs.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { HOMES } from '../data/homes.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -21,7 +21,7 @@ export function approach(id) {
 }
 
 // Where a scene plays: its own stage (v246: or worked out from the save, Rook's barn), else their door.
-export function stageOf(id, at, S = G.S) {
+export function stageOf(id, at, S = me()) {
   const set = HEART_STAGES[id]?.[at], own = typeof set === 'function' ? set(S) : set;   // v246: worked out from the save
   if (own) return own;
   const [dx, dy] = HOMES[id].door, k = Math.max(1, approach(id));

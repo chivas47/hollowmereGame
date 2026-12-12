@@ -1,6 +1,6 @@
 // v64: the dunes (data/desert.js): the coach from town, the Oasis, the desert trader and the casino.
 // G.S.casino = { coins, bought: [keys] }; G.S.desertTraded = day of the last barter.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { placePlayer } from './world.js';
@@ -14,7 +14,7 @@ import { buy } from './economy.js';
 export const coachOpen = () => !!G.S.restore?.done;
 export const coachRunning = () => G.S.time >= COACH.from && G.S.time < COACH.to;
 export function rideOut() {
-  const S = G.S;
+  const S = me();
   if (!coachOpen() || !coachRunning() || S.gold < COACH.cost) return false;
   S.gold -= COACH.cost;
   placePlayer('desert', 2, 8, 'right'); emit('map:changed', 'desert');
@@ -48,7 +48,7 @@ addInteraction(72, ({ tile, mapId }) => {
 export const oasisSeeds = () => Object.keys(CROPS).filter((k) => CROPS[k].shop === 'oasis');
 export const buySeeds = (k, n) => buy(k, n, 'oasis');   // v335: buy() checks the crop is the Oasis's
 export function buyOasis(key) {
-  const S = G.S, o = OASIS.goods.find((x) => x.key === key);
+  const S = me(), o = OASIS.goods.find((x) => x.key === key);
   if (!o || S.gold < o.cost) return false;
   S.gold -= o.cost; S.bag[key] = (S.bag[key] || 0) + 1;
   changed();
@@ -59,7 +59,7 @@ export function buyOasis(key) {
 export const todaysTrade = () => DESERT_TRADES[today().wd];
 export const canTrade = () => { const t = todaysTrade(); return G.S.desertTraded !== G.S.day && Object.entries(t.give).every(([k, n]) => (G.S.bag[k] || 0) >= n); };
 export function trade() {
-  const S = G.S, t = todaysTrade();
+  const S = me(), t = todaysTrade();
   if (!canTrade()) return false;
   for (const [k, n] of Object.entries(t.give)) S.bag[k] -= n;
   for (const [k, n] of Object.entries(t.get)) { const into = t.kit ? S.kit : S.bag; into[k] = (into[k] || 0) + n; }
@@ -72,7 +72,7 @@ export const tradeName = (k, kit) => (kit ? PLACEABLES[k]?.name : ITEMS[k]?.name
 
 // ---- The casino ----
 export function buyCoins() {
-  const S = G.S;
+  const S = me();
   if (S.gold < CASINO.lotCost) return false;
   S.gold -= CASINO.lotCost; S.casino.coins += CASINO.lot;
   changed();
@@ -98,7 +98,7 @@ export function spin(bet, rand = Math.random) {
   return { reels, won };
 }
 export function buyCoinItem(key) {
-  const S = G.S, c = S.casino, o = CASINO.shop.find((x) => x.key === key);
+  const S = me(), c = S.casino, o = CASINO.shop.find((x) => x.key === key);
   if (!o || c.coins < o.coins || (o.once && c.bought.includes(key))) return false;
   c.coins -= o.coins;
   for (const [k, n] of Object.entries(o.kit || {})) S.kit[k] = (S.kit[k] || 0) + n;

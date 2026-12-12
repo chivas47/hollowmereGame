@@ -5,7 +5,7 @@
 // Daily luck: G.S.luck, rolled each morning; luck buffs add to it (luck()). Recipes come from the cooking show on the
 // TV (furniture), from neighbours at 3 and 7 hearts and from the seed stall.
 // Wishfruit: five in the valley (G.S.wish: source -> true), each eaten one +34 max energy (G.S.wishfruits).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { DISHES, TV_RECIPES, HEALTH_PER_ENERGY, LUCK, WISHFRUIT } from '../data/cooking.js';
@@ -53,7 +53,7 @@ export function cook(k) {
 export const edible = (k) => !!DISHES[k] || k === 'wishfruit' || RAW_FOOD[k] > 0;
 export const energyOf = (k) => DISHES[k]?.energy ?? RAW_FOOD[k] ?? 0;
 export function eat(k) {
-  const S = G.S;
+  const S = me();
   if (!edible(k) || !(S.bag[k] > 0)) return false;
   S.bag[k]--;
   if (k === 'wishfruit') {
@@ -79,7 +79,7 @@ export const buffText = (b) => Object.entries(b).map(([k, v]) => (k === 'maxEner
 // ---- Each morning: buffs end, luck rolls, recipes and wishfruit arrive ----
 const WEEK = 7;
 on('day:start', (report) => {
-  const S = G.S;
+  const S = me();
   recalcStats();   // v396: the food and drink statuses end with the day (systems/status/scheduler.js)
   S.luck = Math.round((LUCK.min + Math.random() * (LUCK.max - LUCK.min)) * 1000) / 1000;
   report.luck = S.luck;
@@ -104,7 +104,7 @@ on('mine:floor', ({ floor }) => {
 
 // The TV's cooking show: a new recipe every seventh day, a rerun of an aired one three days later.
 export function tvShow() {
-  const S = G.S, d = S.day % WEEK, aired = Math.floor(S.day / WEEK);
+  const S = me(), d = S.day % WEEK, aired = Math.floor(S.day / WEEK);
   if (d === 0) { const k = TV_RECIPES[(aired - 1) % TV_RECIPES.length]; return { k, rerun: false }; }
   if (d === 3) { const k = TV_RECIPES.slice(0, Math.min(aired, TV_RECIPES.length)).find((x) => !knows(x)); return k ? { k, rerun: true } : null; }
   return null;

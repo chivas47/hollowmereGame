@@ -5,7 +5,7 @@
 // 137a: and the house: renos (renovations and farmhouse tiers finished, by name), sets (furniture sets made whole) and
 // placed (furniture set out in the farmhouse, by kind), for the neighbours who notice your home (systems/homeTalk.js).
 // 147: and show, the animal you showed at the Grange Fair: { name, kind, rank } (data/temperament.js SHOW ranks' keys).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { festivalOn } from '../data/festivals.js';
@@ -48,9 +48,9 @@ export function recordDay(S, bin) {
 // Before the payout clears the bin (systems/economy.js reads it in its own day:end), or after: either way the
 // larger of the two is tonight's shipment.
 on('day:end', (report) => {
-  const S = G.S;
+  const S = me();
   S.news = { day: S.day, yesterday: recordDay(S, Math.max(report.payout || 0, S.bin || 0)), today: fresh(S) };
 });
 
 // Yesterday's record, or null when there is none for yesterday (a new farm, or a day skipped).
-export const yesterday = (S = G.S) => (S.news.day === S.day - 1 ? S.news.yesterday : null);
+export const yesterday = (S = me()) => (S.news.day === S.day - 1 ? S.news.yesterday : null);

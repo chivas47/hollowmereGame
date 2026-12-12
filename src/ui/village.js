@@ -1,5 +1,5 @@
 // Dialogs for the quest board and festivals in the village.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, notify } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
@@ -27,7 +27,7 @@ const npcName = (id) => NPCS.find((d) => d.id === id).name;
 let display = [];   // v59: the grange fair's display while you arrange it
 
 function board() {
-  const S = G.S;
+  const S = me();
   const notes = S.quests.length ? S.quests.map((q) => {
     const it = ITEMS[q.item], left = q.due - S.day;
     const text = (QUEST_NOTES[q.npc] || `${npcName(q.npc)}: Could someone bring {n} {item}?`).replace('{n}', q.n).replace('{item}', it.name.toLowerCase());

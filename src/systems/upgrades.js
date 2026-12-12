@@ -1,5 +1,5 @@
 // Bram's workbench: tool and house upgrades, and ordering the coop.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
@@ -8,7 +8,7 @@ import { buff } from './buffs.js';   // v396
 
 // Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
 export function recalcStats() {
-  const S = G.S;
+  const S = me();
   S.maxw = tier(S, 'can').cap + S.waterBonus;
   S.water = Math.min(S.water, S.maxw);
   const fed = buff('maxEnergy');   // v35: food buffs (v396: through the modifier calculator)
@@ -18,7 +18,7 @@ export function recalcStats() {
 
 on('game:loaded', () => {
   // Older saves stored Bram's can reward directly in maxw. Keep the player's capacity.
-  const S = G.S, base = tier(S, 'can').cap;
+  const S = me(), base = tier(S, 'can').cap;
   if (S.maxw > base + S.waterBonus) S.waterBonus = S.maxw - base;
   recalcStats();
 });
@@ -30,7 +30,7 @@ const takeNeeds = (needs = {}) => Object.entries(needs).forEach(([k, n]) => take
 export const affordable = (cost, needs) => G.S.gold >= cost && hasNeeds(needs);
 
 export function buyUpgrade(key) {
-  const S = G.S, t = nextTier(key);
+  const S = me(), t = nextTier(key);
   if (!t || !affordable(t.cost, t.needs)) return false;
   S.gold -= t.cost;
   takeNeeds(t.needs);
@@ -45,7 +45,7 @@ export function buyUpgrade(key) {
 }
 
 export function buyCoal(n) {
-  const S = G.S, cost = COAL_COST * n;
+  const S = me(), cost = COAL_COST * n;
   if (S.gold < cost) return false;
   S.gold -= cost; S.bag.coal = (S.bag.coal || 0) + n;
   notify(`Bought ${n} coal.`);
@@ -55,7 +55,7 @@ export function buyCoal(n) {
 
 // Wood and stone from Bram's workbench.
 export function buyMaterial(k, n) {
-  const S = G.S, cost = (MATERIAL_COST[k] || 0) * n;
+  const S = me(), cost = (MATERIAL_COST[k] || 0) * n;
   if (!cost || S.gold < cost) return false;
   S.gold -= cost; S.bag[k] = (S.bag[k] || 0) + n;
   notify(`Bought ${n} ${ITEMS[k].name.toLowerCase()}.`);
@@ -64,7 +64,7 @@ export function buyMaterial(k, n) {
 }
 
 export function orderCoop() {
-  const S = G.S;
+  const S = me();
   if (S.built.coop || !affordable(COOP.cost, COOP.needs)) return false;
   S.gold -= COOP.cost;
   takeNeeds(COOP.needs);

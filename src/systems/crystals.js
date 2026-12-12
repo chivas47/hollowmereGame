@@ -2,7 +2,7 @@
 // floor with a vault; strike them from the highest note (the small one) to the deepest (the large one) and the
 // vault's crystal seal shatters. A wrong note and the song starts again. The Geode Cathedral's anvil cracks up to
 // CRYSTAL.crack of your geodes a day for nothing.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -38,7 +38,7 @@ export function strike(tile) {
 
 // The Geode Cathedral's anvil: up to CRYSTAL.crack of your geodes a day, any kind, at no cost.
 export function crackHere() {
-  const S = G.S, H0 = S.hollow, left = CRYSTAL.crack - (H0.crackDay === S.day ? H0.cracked || 0 : 0);
+  const S = me(), H0 = S.hollow, left = CRYSTAL.crack - (H0.crackDay === S.day ? H0.cracked || 0 : 0);
   if (left <= 0) { notify('The anvil has stopped humming for today.'); return 0; }
   const got = {};
   let n = 0;

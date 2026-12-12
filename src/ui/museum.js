@@ -1,7 +1,7 @@
 // v68: the museum's donation dialog (ui:museum) and the journal (J, ui:journal): collections, secret notes,
 // achievements and completion (systems/museum.js).
 import { tabLabel, pictureRow, pictureCell, pictureGrid, itemIcon, itemSilhouette, fishIcon, glyph, bar, chip } from './picture.js';
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { FISH } from '../data/fish.js';
@@ -35,7 +35,7 @@ let last = null;   // the tab shown, so a click inside it can redraw it
 export const redrawJournal = () => { if (!last || $('#modal').hidden) return; const sc = $('#modal .card').scrollTop; journal(last); $('#modal .card').scrollTop = sc; };
 function journal(tab = TABS[0][0]) {
   last = tab;
-  const S = G.S, M = S.museum, st = stats();
+  const S = me(), M = S.museum, st = stats();
   let body = '';
   if (EXTRA[tab]) body = EXTRA[tab]();
   else if (tab === 'museum') {

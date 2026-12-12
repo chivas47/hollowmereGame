@@ -3,7 +3,7 @@
 // selves are hidden: systems/npcs.js). Use advances a line; holding Use or Esc for CUTSCENE.skipHold skips the rest.
 // When a scene ends you are put back where you stood (or at its end, v241), the scene is marked seen in
 // G.S.cutscenes and 'cutscene:end' is emitted. ui/cutscene.js draws the bars, lines, titles and fades.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed } from '../core/events.js';
 import { addUpdater, addEntities, addHold } from '../core/registry.js';
@@ -22,7 +22,7 @@ import { placePlayer } from './world.js';
 const queue = [];
 const px = (t) => t * T + 8, py = (t) => t * T + 12;
 
-export const seen = (id, S = G.S) => !!S.cutscenes?.[id];
+export const seen = (id, S = me()) => !!S.cutscenes?.[id];
 export const playing = () => !!G.cut;
 export const queued = (id) => queue.some((q) => q.id === id);   // v358: asked for, not yet begun
 
@@ -39,7 +39,7 @@ export function playCutscene(id, { replay = false, then, cast = {}, vars = {}, s
 }
 
 function begin({ id, then, cast, vars, script, choose }) {
-  const sc = script || CUTSCENES[id], S = G.S, at = val(sc.at);
+  const sc = script || CUTSCENES[id], S = me(), at = val(sc.at);
   G.cut = {
     id, sc, then, cast, vars, choose, choice: null, chosen: false, keysWas: {}, i: -1, t: 0, step: null, skipT: 0,
     back: { map: S.map, x: S.x, y: S.y, dir: S.dir },
@@ -62,7 +62,7 @@ export function finish() {
   const from = mapNow();
   const end = val(sc.end);
   if (end) placePlayer(end.map, end.x, end.y, end.dir);   // v241: where the scene leaves you, even skipped
-  else Object.assign(G.S, c.back);
+  else Object.assign(me(), c.back);
   if (mapNow() !== from) emit('map:changed', mapNow());
   G.S.cutscenes[c.id] = G.S.day;
   emit('cutscene:end', c.id);
@@ -71,7 +71,7 @@ export function finish() {
 }
 
 // v244: a value in a scene can be worked out from the save when it plays (S) => ..., e.g. where a building stands.
-const val = (v) => (typeof v === 'function' ? v(G.S) : v);
+const val = (v) => (typeof v === 'function' ? v(me()) : v);
 const nameOfNpc = (id) => NPCS.find((n) => n.id === id)?.name || id;
 // A role ('$spouse') to the neighbour cast in it; any other id as it is.
 const who = (id) => (typeof id === 'string' && id.startsWith('$') ? G.cut?.cast?.[id.slice(1)] : id);
@@ -98,7 +98,7 @@ function run(raw) {
     case 'bars': c.bars = s.on !== false; return false;
     case 'cam': c.cam = { x: px(s.x), y: py(s.y) }; return false;
     case 'follow': c.cam = null; return false;
-    case 'pan': { const from = c.cam || { x: G.S.x, y: G.S.y }; c.pan = { from, to: { x: px(s.x), y: py(s.y) }, secs: s.secs || 1 }; return true; }
+    case 'pan': { const from = c.cam || { x: me().x, y: me().y }; c.pan = { from, to: { x: px(s.x), y: py(s.y) }, secs: s.secs || 1 }; return true; }
     case 'actor': {   // v242: a guest already in the scene under a role (the spouse) is not added twice
       const id = who(s.id);
       if (id && !c.actors[id]) c.actors[id] = { id, x: px(s.x), y: py(s.y), dir: s.dir || 'down', moving: false, walkT: 0 };
@@ -119,7 +119,7 @@ function run(raw) {
     case 'goto': {   // v241: the scene moves on to another map
       const from = mapNow();
       c.actors = {}; c.walkers = []; c.cam = null; c.pan = null;
-      placePlayer(s.map, s.x, s.y, s.dir || G.S.dir);
+      placePlayer(s.map, s.x, s.y, s.dir || me().dir);
       if (s.map !== from) emit('map:changed', s.map);
       changed(); return false;
     }

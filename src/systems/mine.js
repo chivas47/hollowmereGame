@@ -1,7 +1,7 @@
 // The Hollow: procedurally generated mine floors, rock breaking, ladders and lighting.
 // Floors are rebuilt every visit (seeded by floor and day); only the deepest floor is saved.
 import { wearing } from './gear.js';   // v398
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
@@ -90,7 +90,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   let features = {};   // v386: what a shape tells its band's systems (the Buried Streets' tombs): MINE.features
   let under = {};   // v382: the ground a rock sits on, where it is not plain floor ("x,y" -> tile): sand under a Drifts rock
   MINE.cracks = {}; MINE.chests = {}; MINE.features = {};   // v380: every chest on the floor (systems/treasure.js placeChest)
-  const special = band ? specialIn(zone, n, G.S) : null;
+  const special = band ? specialIn(zone, n, me()) : null;
   if (special) g = band[special].plan.map((row) => [...row].map((t) => (t === ICE.peg && G.S.wardrobe?.[ICE.cleats] ? ICE.pegEmpty : t)));   // v369: the cleats' peg hangs empty once they are taken
   else if (shape) {
     const made = shape(R, band, rockFor);
@@ -152,7 +152,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   Object.assign(MAPS.mine, { grid: g, name: `${name}, floor ${n}`, theme: band?.look || Z.theme, pieces });
   const newBand = home && MINE.band !== home.id;
   Object.assign(MINE, { floor: n, zone, eff, band: home?.id || null, borrowed: deep ? deep.band.id : null, overlay: deep?.overlay || null });
-  Z.deepest(G.S, n);
+  Z.deepest(me(), n);
   for (const fn of HOOKS.layout) fn({ g, n, zone, type, special, roll: floorRoll('layout', n) });   // v376: the floor type's pieces, and its ladders' marks
   emit('world:changed', 'mine');
   emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null, type, kinds: band?.kinds || null });   // v382: kinds, the band's creatures
@@ -169,7 +169,7 @@ on('monster:slain', ({ kind, map }) => {
   if (map !== 'mine' || MINE.special !== 'guardian') return;
   const Z = zoneOf(MINE.zone), band = Z.bands.of(MINE.floor), gd = band.guardian;   // v386: any zone's guardian (data/zones.js record)
   if (!gd || kind !== gd.kind) return;
-  const H0 = Z.record(G.S), first = !H0.beaten.includes(band.id);
+  const H0 = Z.record(me()), first = !H0.beaten.includes(band.id);
   if (first) H0.beaten.push(band.id);
   MINE.special = null;
   openWay(gd.ladder.x, gd.ladder.y);   // v376
@@ -189,7 +189,7 @@ addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === CAMPFIRE.tile ?
 // v367: the campfire at a band's camp: health back to full once a day, for half an hour. v383: each zone keeps its own
 // day (data/zones.js camp), and a camp gives back its landmark's heal of your health (the Cavern's: half).
 export function restAtFire() {
-  const S = G.S, Z = zoneOf(MINE.zone), log = Z.record(S), heal = Z.bands.of(MINE.floor).landmark?.heal ?? 1;
+  const S = me(), Z = zoneOf(MINE.zone), log = Z.record(S), heal = Z.bands.of(MINE.floor).landmark?.heal ?? 1;
   if (log.rested === S.day) { notify('The fire has burned low. It will be built up again tomorrow.'); return false; }
   if (S.hp >= S.maxHp) { notify('You warm your hands at the fire. You feel fine already.'); return false; }
   S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * heal)); log.rested = S.day; S.time += CAMPFIRE.minutes;
@@ -271,7 +271,7 @@ on('mine:faint', leaveMine);
 // v38: a shaft in the cavern drops you several floors and costs some health. v382: drop, [fewest, most] floors, and
 // hurt, the share of your health it costs, for any hole (a Drifts sinkhole: data/sunken.js SINK).
 export function fallDown(drop = CAVERN.shaftDrop, hurt = CAVERN.shaftHurt) {
-  const S = G.S, [a, b] = drop, n = a + Math.floor(Math.random() * (b - a + 1));
+  const S = me(), [a, b] = drop, n = a + Math.floor(Math.random() * (b - a + 1));
   S.hp = Math.max(1, S.hp - Math.round(S.maxHp * hurt));
   enterMine(MINE.floor + n, MINE.zone);
   notify(`You drop ${n} floors, to ${MAPS.mine.name}.`);
@@ -336,7 +336,7 @@ addInteraction(66, ({ tx, ty, tile, item, mapId }) => {
   const rocks = MINE.rocks, st = rocks[`${tx},${ty}`];
   swingAt(tx, ty, 'pick', () => {   // v425: the blow counts as the pick lands, on the floor it was swung on
     if (MINE.rocks !== rocks || rocks[`${tx},${ty}`] !== st) return;
-    st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);   // v39: pickaxe tiers, powerful
+    st.hp -= tier(me(), 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);   // v39: pickaxe tiers, powerful
     if (st.hp > 0) changed(); else breakRock(tx, ty);
   });
   return true;
@@ -359,7 +359,7 @@ function hitCrack(tx, ty) {
   const cracks = MINE.cracks, st = cracks[`${tx},${ty}`] || (cracks[`${tx},${ty}`] = { hp: 3 });
   swingAt(tx, ty, 'pick', () => {   // v425: as the pick lands, if the wall is still there
     if (MINE.cracks !== cracks || cracks[`${tx},${ty}`] !== st) return;
-    st.hp -= tier(G.S, 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);
+    st.hp -= tier(me(), 'pick').power + (G.S.toolEnch.pick === 'powerful' ? 1 : 0);
     if (st.hp > 0) { changed(); return; }
     if (breakCrack(tx, ty)) notify('The cracked wall gives way.');
   });
@@ -369,7 +369,7 @@ function hitCrack(tx, ty) {
 // v370 (roadmap 120e): a cold brazier in the Bone Crypts takes a piece of coal and lights its chamber for the visit;
 // the Ossuary Chapel's altar gives the dead's ward (+3 defense until the day ends), once a day.
 export function lightBrazier(tx, ty) {
-  const S = G.S;
+  const S = me();
   if ((S.bag.coal || 0) < CRYPT.coal) { notify('The brazier is cold. A piece of coal would light it.'); return false; }
   S.bag.coal -= CRYPT.coal;
   MAPS.mine.grid[ty][tx] = CRYPT.lit;

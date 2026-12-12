@@ -1,6 +1,6 @@
 // Neighbours: daily schedules from home and back (v76), talking, gifts, friendship,
 // rewards and heart scenes. v48: five gift tiers, birthdays and the tastes you have learned (G.S.npcs[id].known).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, OPPOSITE, START } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/registry.js';
@@ -130,7 +130,7 @@ function blocksOf(n) {
   const wet = rainy();
   let day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day), walksToday()) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
   if (ill && n.id === 'maren') day = houseCall(day, ill);   // 134i: Maren calls on them
-  const seat = dinnerSeat(G.S, today(), n.id);   // v174: your birthday dinner comes first that evening
+  const seat = dinnerSeat(me(), today(), n.id);   // v174: your birthday dinner comes first that evening
   const sweep = !wet && sweepBlock(n.id, G.S.lastWeather);   // 134e: the morning after a storm, sweeping the step
   const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : sweep ? [sweep, ...day] : day;
   return fl && fl.spots[n.id] ? [...festivalDay(fl.spots[n.id], fl.hours, fl.map), ...out] : out;
@@ -167,7 +167,7 @@ function walk(n, [gx, gy], step, dt) {
 // v301: what a neighbour keeps off without it being solid: forage in the Wilds and elsewhere, your crops and tilled
 // soil. Walked around when there is another way, never stood on. (The Wilds' weeds are solid now, systems/forage.js.)
 function softSpots(map) {
-  const S = G.S, out = new Set(), add = (x, y) => out.add(`${x},${y}`);
+  const S = me(), out = new Set(), add = (x, y) => out.add(`${x},${y}`);
   if (map === 'wilds') (S.forage || []).forEach((f) => add(f.x, f.y));
   if (map === 'farm') { Object.keys(S.soil || {}).forEach((k) => out.add(k)); (S.farmForage || []).forEach((f) => add(f.x, f.y)); }
   (S.areaForage?.[map] || []).forEach((f) => add(f.x, f.y));
@@ -357,7 +357,7 @@ const chats = {};   // v295: id -> { day, n }, talks so far today
 export function startTalk(n) {
   const st = G.S.npcs[n.id], d = n.def, fest = festival() || gathering();
   G.talking = n.id;
-  if (!n.sitting) n.dir = OPPOSITE[G.S.dir];   // 134f: on a bench they stay facing its way
+  if (!n.sitting) n.dir = OPPOSITE[me().dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
   const mood = moodNow(n), voice = voiceFor(mood);   // 134i
@@ -379,7 +379,7 @@ export function startTalk(n) {
     : ownLine(d, tierFor(d, h), G.S.day, nth);   // v295: their own pool, dealt so nothing repeats for weeks
   const festLine = !nth && fest?.lines?.[d.id];
   // 134h: on the day's first talk, an answer they remember, or a question, and something they notice about you
-  const you = !nth ? youNow(G.S, d.id) : null, asked = G.S.talks.asked;
+  const you = !nth ? youNow(me(), d.id) : null, asked = G.S.talks.asked;
   const later = you && !partner && !festLine && laterFor(d, asked, G.S.day, you);
   const first = you && mood.first ? `${mood.line} ` : '';   // 134i follow-up: ill or run off their feet in a cold snap, they say so first
   if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: first + later.line, extra, mood: voice }); return; }
@@ -397,7 +397,7 @@ export function answerQuestion(n, q, i) {
   const r = QUESTIONS[q]?.replies[i];
   if (!r) return;
   const pts = TONE_POINTS[r.tone] || 0;
-  remember(G.S, n.id, q, i);
+  remember(me(), n.id, q, i);
   if (pts) { gain(n.id, pts); emote(n.id, pts > 0 ? 'happy' : 'frown'); }
   changed();
   emit('ui:talk', { npc: n, text: r.reply, mood: pts > 0 ? 'happy' : pts < 0 ? 'glum' : null });
@@ -442,7 +442,7 @@ function giveBouquet(n) {
 // v52: the pendant. A partner at 10 hearts says yes once the farmhouse has its first upgrade; the wedding is in
 // three days (systems/marriage.js).
 function givePendant(n) {
-  const S = G.S, st = S.npcs[n.id];
+  const S = me(), st = S.npcs[n.id];
   let text, extra = '';
   if (S.spouse || S.wedding) text = 'A pendant? You are already spoken for. Keep it.';
   else if (!st.dating) text = 'A pendant? That means something here. I do not think it is meant for me.';
@@ -459,7 +459,7 @@ function givePendant(n) {
 
 // v53: the shadow lantern: the Lamplighter moves in as your roommate in three days.
 function giveLantern(n) {
-  const S = G.S, st = S.npcs[n.id];
+  const S = me(), st = S.npcs[n.id];
   let text, extra = '';
   if (n.id !== 'lamp') text = 'A dark lantern? It is not meant for me.';
   else if (S.spouse || S.wedding) text = 'You already share your home. Thank you, though.';
@@ -531,7 +531,7 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
       // 134f: turned to a farmer close by, or an idle (render/bodyLanguage.js); not while at a doing. A wave turns them
       // to face you or away (the sheet's wave pose has no side view). What the arms do, first that applies: an umbrella,
       // a hand on the hat in the wind, a wave, an idle's pose (render/sprites.js draws the sheet's pose frame).
-      const me = playerTile(), here = tileOf(n.x, n.y), turn = !doing && !n.moving && G.talking !== n.id && nearToTurn(here, me) ? faceToward(here, me) : null;
+      const meTile = playerTile(), here = tileOf(n.x, n.y), turn = !doing && !n.moving && G.talking !== n.id && nearToTurn(here, meTile) ? faceToward(here, meTile) : null;
       const idle = !doing && !e ? idleOf(n.id) : null, pose = idle && !(turn && idle.kind === 'look') ? idlePose(idle.kind, idle.k, turn || n.dir) : { dir: turn || n.dir, dx: 0, act: null };
       const held = holdsHat(look, wind, busy), waving = e?.kind === 'wave' && !n.moving && !busy;
       const dir = waving && (pose.dir === 'left' || pose.dir === 'right') ? 'down' : pose.dir, px = x + pose.dx;
@@ -583,13 +583,13 @@ function feltBy(n) {
 
 // 134f: idles while standing still, and a wave the first time each day a neighbour you know sees you (systems/bodyLanguage.js).
 addUpdater((dt) => {
-  const hour = G.S.time / 60, me = playerTile();
+  const hour = G.S.time / 60, meTile = playerTile();
   for (const n of NPCRT) {
     const here = n.visible && n.map === mapNow() && !G.cut;
     tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingNow(n), dt, hour, here ? feltBy(n) : {});
     if (!here || G.talking === n.id || emoteOf(n.id)) continue;
     const st = G.S.npcs[n.id];
-    if (shouldWave(n.id, G.S.day, st.pts > 0 || st.talked > 0, nearToWave(tileOf(n.x, n.y), me), st.talked === G.S.day)) emote(n.id, 'wave');
+    if (shouldWave(n.id, G.S.day, st.pts > 0 || st.talked > 0, nearToWave(tileOf(n.x, n.y), meTile), st.talked === G.S.day)) emote(n.id, 'wave');
   }
 });
 

@@ -1,6 +1,6 @@
 // Atmosphere (v72): falling water, rain splashes, storm lightning with thunder, and wildlife.
 // Drawn only, never saved. The light of the hour is in systems/skylight.js (the lighting engine), ambient sound in audio/ambience.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
 import { emit } from '../core/events.js';
@@ -84,7 +84,7 @@ export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 
 const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === 'O';
 const isBirdGround = (x, y) => ['g', 'z'].includes(MAPS[mapNow()].grid[y]?.[x]);
 function spawn() {
-  const S = G.S, map = MAPS[S.map], R = rng(S.day * 31 + map.saalt), tiles = [], water = [], shore = [];
+  const S = me(), map = MAPS[S.map], R = rng(S.day * 31 + map.saalt), tiles = [], water = [], shore = [];
   map.grid.forEach((row, y) => [...row].forEach((t, x) => { if ((t === 'g' || t === 'z') && !S.soil?.[`${x},${y}`] && !S.placed?.[`${x},${y}`]) tiles.push([x, y]); }));
   const { w, h } = sizeOf(S.map), many = (n) => Math.round(n * Math.max(1, (w * h) / (W * H)));   // v195: more on maps larger than the screen
   const pick = () => tiles[(R() * tiles.length) | 0] || [sizeOf(mapNow()).w / 2, sizeOf(mapNow()).h / 2];   // v157: the middle of the map
@@ -152,7 +152,7 @@ const frogsOn = () => open('frogs') && G.S.time >= WILDLIFE.frogs.from && G.S.ti
 const ease = (v, on, dt) => Math.max(0, Math.min(1, v + (on ? dt : -dt) / FADE));
 
 addUpdater((dt) => {
-  const S = G.S;
+  const S = me();
   if (!underSky(S.map) && !BIRD_PLACES[S.map]) return;   // v277: the desert has birds but no weather of its own
   if (fauna.key !== faunaKey()) spawn();
   if (fauna.sky !== skyHere()) weatherTurned();   // v279

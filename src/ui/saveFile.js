@@ -1,5 +1,5 @@
 // Save export and import: download the farm as a file, or load one back (after a confirmation).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { today, dateParts } from '../core/time.js';
 import { exportSave, importSave, save, restoreMorning } from '../core/state.js';
@@ -9,7 +9,7 @@ import { fmtGold } from '../core/format.js';
 
 export function downloadSave() {
   save();
-  const d = today(), blob = new Blob([exportSave(G.S)], { type: 'application/json' });
+  const d = today(), blob = new Blob([exportSave(me())], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `hollowmere-${d.season.toLowerCase()}-${d.d}-year-${d.year}.json`;

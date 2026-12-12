@@ -2,7 +2,7 @@
 // addDark and addLight (core/registry.js); this file gathers them for each view once a frame, works out each
 // light's strength, size and how far it spreads past the walls (systems/lightspread.js), and draws them in one pass
 // at LIGHT_Z (render/lighting.js). Drawn only.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, collectDarks, collectLights } from '../core/registry.js';
@@ -81,7 +81,7 @@ function fieldOf(mapId, L) {
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 const ctxNow = () => {
   const mapId = mapNow();
-  return { mapId, map: MAPS[mapId], view: visible(), viewer: G.view || G.S, t: now(), minute: G.S.time };
+  return { mapId, map: MAPS[mapId], view: visible(), viewer: G.view || me(), t: now(), minute: G.S.time };
 };
 
 // What lights the map being drawn now, each light resolved: now (strength), size (its wobble), reach (px it can

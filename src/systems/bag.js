@@ -1,6 +1,6 @@
 // v113: the Bag screen's logic. What is in the bag as one list (items, seeds and the kit), a line about each,
 // what each is used in, pinned items (G.S.bagFav) and putting an item straight into the chest you face.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { changed } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
@@ -24,7 +24,7 @@ import { fmtGold } from '../core/format.js';
 
 // id is the item key, or "seed:turnip" / "kit:chest" for the other two stores.
 export function bagEntries() {
-  const S = G.S, out = [];
+  const S = me(), out = [];
   for (const k of Object.keys(S.bag)) if (S.bag[k] > 0 && ITEMS[k]) {
     const it = ITEMS[k];
     out.push({ id: k, key: k, kind: ITEM_KIND[k], name: it.name, n: S.bag[k], unit: it.sell, worth: it.material ? 0 : valueOf(k), q: counts(k) });

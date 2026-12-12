@@ -1,6 +1,6 @@
 // Festivals in the village square, one per season (data/festivals.js).
 // Contests take one item and judge it by sell value; the market sells festival-only goods.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
@@ -66,7 +66,7 @@ export function enterContest(item) {
 }
 
 export function buyStall(key) {
-  const f = festivalToday(), S = G.S, it = f?.stall?.find((s) => s.key === key);
+  const f = festivalToday(), S = me(), it = f?.stall?.find((s) => s.key === key);
   if (!it || !festivalOpen() || S.gold < it.cost) return false;
   if (it.energy && S.energy >= S.maxEnergy) { notify('You are not tired enough to need cider.'); return false; }
   if (it.once && S.wish[it.once]) { notify('The stall has no more of those.'); return false; }
@@ -140,7 +140,7 @@ export function startHunt(rand = Math.random) {
   return true;
 }
 export function endHunt() {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!hunt.on) return null;
   hunt.on = false;
   const won = hunt.found >= f.hunt.need;
@@ -179,7 +179,7 @@ export function potVerdict(item, tier = 0) {
   return { ...f.pot.tiers.find((t) => score >= t.min), score };
 }
 export function addToPot(item) {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!f || f.kind !== 'pot' || !festivalOpen() || entry(f) || !(S.bag[item] > 0) || !ACCEPTS.food(item)) return null;
   const tier = takeBest(item), v = potVerdict(item, tier);
   for (const d of NPCS) if (!d.noFestival) addPoints(d.id, v.pts);
@@ -198,7 +198,7 @@ export function enterMaze() {
   return true;
 }
 export function openMazeChest() {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!f || f.kind !== 'maze' || !festivalOpen()) { notify('The chest is locked until next Maze Night.'); return null; }
   if (entry(f)) { notify('The chest is empty. You already found this year\'s prize.'); return null; }
   S.festivals[entryKey(f)] = { prize: f.maze.prize };
@@ -225,7 +225,7 @@ function pickFriend(year) {
   return pool[(year * 7 + 3) % pool.length].id;
 }
 export function secretFriend() {
-  const S = G.S, y = today().year, f = exchangeFestival();
+  const S = me(), y = today().year, f = exchangeFestival();
   if (!f) return null;
   if (S.secretFriend?.year !== y) S.secretFriend = { year: y, id: pickFriend(y) };
   return S.secretFriend.id;
@@ -237,7 +237,7 @@ on('day:start', () => {
   notify(`A note slipped under your door: your secret friend for the ${f.name} is ${NPCS.find((n) => n.id === id).name}. Bring them a gift on ${f.season} ${f.day}.`);
 });
 export function giveExchange(item) {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!f || f.kind !== 'exchange' || !festivalOpen() || entry(f) || !(S.bag[item] > 0)) return null;
   const id = secretFriend(), def = NPCS.find((n) => n.id === id);
   S.bag[item]--;
@@ -255,7 +255,7 @@ export function giveExchange(item) {
 // A spouse is the only one you can ask; otherwise any candidate you have met.
 export const danceAsk = () => (G.S.spouse ? [G.S.spouse] : CANDIDATES.filter((id) => G.S.npcs[id]?.talked || G.S.npcs[id]?.pts > 0));
 export function askDance(id) {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!f || f.kind !== 'dance' || !festivalOpen() || !danceAsk().includes(id)) return null;
   const e = S.festivals[entryKey(f)] || (S.festivals[entryKey(f)] = { with: null, refused: [] });
   if (e.with || e.refused.includes(id)) return null;
@@ -293,7 +293,7 @@ export function grangeScore(list, f = festivalToday()) {
   return Math.max(0, score);
 }
 export function judgeGrange(list) {
-  const f = festivalToday(), S = G.S;
+  const f = festivalToday(), S = me();
   if (!f || f.kind !== 'grange' || !festivalOpen() || entry(f)) return null;
   const items = [...new Set(list)].filter((k) => S.bag[k] > 0 && grangeKind(k)).slice(0, f.grange.slots);
   const score = grangeScore(items, f), rank = f.grange.ranks.find((rk) => score >= rk.min);

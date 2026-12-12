@@ -2,7 +2,7 @@
 // Each moment the bag is compared with a moment ago, so "came into the bag" means just now, never a stack you already
 // had. Tips that trigger wait in a queue and show one at a time for TIP_SHOW seconds of play (hidden, not counted,
 // while a dialog or cutscene is up). G.tip is the card to show: { id, title, text, aim: {tx, ty} | null } or null.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -63,7 +63,7 @@ export function dismissTip() { shown = null; left = 0; G.tip = null; }
 
 let t = 0;
 addUpdater((dt) => {
-  const S = G.S;
+  const S = me();
   if (!S?.tips || !S.firstWeek?.arrived) return;
   G.tipPulse = shown?.pulse ? { pulse: shown.pulse, food: shown.food } : null;   // v316: kept while the Bag is open, so its Eat button can pulse
   if (G.cut || G.dialog?.you) { G.tip = null; return; }   // wait, without counting down

@@ -3,7 +3,7 @@
 // seeds plants it, with the can waters it, with a fertilizer in the kit feeds it, and with anything once the crop is
 // ripe picks it. Indoors (POT_INDOORS) the crop ignores the season; outdoors it keeps to its seasons, rain waters it,
 // and it withers when the season turns. Growth runs at the end of the day like the fields (systems/farming.js).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
@@ -38,7 +38,7 @@ export function cannotPlant(mapId, p, seed) {
   return '';
 }
 export function plantPot(mapId, p, seed) {
-  const S = G.S, c = CROPS[seed], why = cannotPlant(mapId, p, seed);
+  const S = me(), c = CROPS[seed], why = cannotPlant(mapId, p, seed);
   if (why) return why;
   const pool = c.packet === 'mixed' ? Object.keys(CROPS).filter((k) => !CROPS[k].packet && (POT_INDOORS.has(mapId) || CROPS[k].seasons.includes(today().season))) : null;
   const type = pool ? pool[Math.floor(Math.random() * pool.length)] : seed, grow = CROPS[type].days;
@@ -52,7 +52,7 @@ export function plantPot(mapId, p, seed) {
 addInteraction(74, ({ tx, ty, mapId, item }) => {
   const p = potAt(mapId, tx, ty);
   if (!p) return false;
-  const S = G.S;
+  const S = me();
   if (p.crop?.dead) {
     p.crop = null; notify('Cleared the withered crop from the pot.'); changed();
     return true;

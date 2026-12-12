@@ -1,7 +1,7 @@
 // v236 (roadmap 82a): the shipping bin's picker. Facing the bin or a mini bin opens it: every stack you could ship
 // (an item at one quality), a count to ship for each, Ship selected and Ship all (all but the items pinned in the
 // Bag), and the last stack put in can be taken back until night (systems/economy.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { QUALITY } from '../data/quality.js';
@@ -28,7 +28,7 @@ function rowHtml(s) {
 }
 
 function bin() {
-  const stacks = shipStacks(), S = G.S, L = S.binLast;
+  const stacks = shipStacks(), S = me(), L = S.binLast;
   for (const key of Object.keys(pick)) { const s = stacks.find((x) => id(x) === key); if (!s) delete pick[key]; else pick[key] = Math.min(pick[key], s.n); }
   const chosen = stacks.filter((s) => pick[id(s)] > 0).map((s) => ({ ...s, n: pick[id(s)] }));
   const all = stacks.filter((s) => !s.pinned), nChosen = chosen.reduce((a, s) => a + s.n, 0);

@@ -5,7 +5,7 @@
 // your own, once a year (G.S.traditions.floated, the years). floatLights() lights them for nightlights.js.
 // 137c: setting it gives everyone on the beach a little friendship, and the first year Bram's paper lantern.
 import { apply as applyStatus } from './status/index.js';
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, END } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities, addLayer, addPrompt } from '../core/registry.js';
@@ -27,7 +27,7 @@ export const blessedToday = () => G.S.traditions.blessed === G.S.day;
 
 // One blessing at random, once a day. Returns the blessing, or null if the stone was touched today.
 export function bless() {
-  const S = G.S;
+  const S = me();
   if (blessedToday()) return null;
   const b = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
   S.traditions.blessed = S.day;
@@ -79,7 +79,7 @@ on('day:start', () => { mine = null; });
 // Sets the player's lantern on the sea. Returns false outside the float's hours or once set this year.
 export function setLantern() {
   if (!floatOpen() || floatedThisYear()) return false;
-  const S = G.S;
+  const S = me();
   S.traditions.floated.push(today().year);
   mine = { x: S.x, at: S.time };
   const ill = illNow();   // someone ill stays home (134i)

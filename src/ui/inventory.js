@@ -1,7 +1,7 @@
 // The Bag screen. v113: tabs; the Items tab is one grid or list of everything carried (items, seeds, kit) with icons,
 // search, kinds, sorting, pins, a detail panel (description, quality, prices, used in), comparing two items and
 // putting items in the chest you face, by button or by dragging (ui/drag.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { today } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
@@ -44,7 +44,7 @@ const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left
 
 // v405 (roadmap 125a): every tab but Items in pictures (ui/picture.js): a thing reads by its picture first.
 function otherTab(tab) {
-  const S = G.S, season = today().season;
+  const S = me(), season = today().season;
   const fishing = (k) => (S.fishLog[k] ? 'caught' : 'not yet');
   if (tab === 'tools') {
     const t = (k) => tier(S, k);
@@ -123,7 +123,7 @@ function itemsGrid() {
 }
 
 function actions(e) {
-  const S = G.S, k = e.key, b = [];
+  const S = me(), k = e.key, b = [];
   if (e.kind !== 'seed' && e.kind !== 'kit') {
     if (edible(k)) b.push(`<button data-eat="${k}">Eat</button>`);
     if (BOOKS[k] && !(BOOKS[k].power && hasRead(k))) b.push(`<button data-read="${k}">Read</button>`);

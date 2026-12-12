@@ -2,7 +2,7 @@
 // a season, the ranch counter in town (its stock grows with the coop and barn), prize tickets for finished quests and
 // orders spent at the prize machine, and mystery boxes found while working and opened from the bag.
 // G.S.market = { day, bought: {key: n}, pulls }.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { CART, BOOKSELLER, PRIZES, MYSTERY } from '../data/market.js';
@@ -24,7 +24,7 @@ import { hasRead } from './books.js';
 import { animalDef, level } from './livestock.js';
 
 const M = () => {
-  const S = G.S;
+  const S = me();
   S.market ||= { day: 0, bought: {}, pulls: 0 };
   if (S.market.day !== S.day) { S.market.day = S.day; S.market.bought = {}; }
   return S.market;
@@ -95,7 +95,7 @@ on('quest:done', ticket);
 on('order:done', ticket);
 export const nextPrize = () => PRIZES[M().pulls % PRIZES.length];
 export function pullPrize() {
-  const S = G.S;
+  const S = me();
   if (!(S.bag.prizeticket > 0)) return null;
   const p = nextPrize();
   S.bag.prizeticket--; M().pulls++;
@@ -108,7 +108,7 @@ export function pullPrize() {
 // ---- Mystery boxes ----
 on('gather', () => { if (Math.random() < MYSTERY.find) { addItem('mysterybox', 1); notify('You found a mystery box! Open it from the bag.'); } });
 export function openBox() {
-  const S = G.S;
+  const S = me();
   if (!(S.bag.mysterybox > 0)) return null;
   const total = MYSTERY.loot.reduce((a, l) => a + l.w, 0);
   let roll = Math.random() * total, got = MYSTERY.loot[0];

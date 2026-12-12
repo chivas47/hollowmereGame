@@ -1,7 +1,7 @@
 // The farm pet: a cat, dog or turtle from the new game screen. It wanders near the house, likes a
 // daily pat and a filled water bowl (fill it with the watering can), and at high friendship it
 // sometimes leaves a gift. Hats from the stall can be put on it. G.S.pet holds the save.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater, addEntities } from '../core/registry.js';
@@ -30,7 +30,7 @@ export const greeting = () => mapNow() === 'farm' && greet.day !== G.S.day && G.
 
 // New farms get their pet from the profile; saves from before v23 get one from the default profile.
 on('game:loaded', () => {
-  const S = G.S;
+  const S = me();
   if (!S.pet && S.profile) {
     const kind = PET_LOOKS[S.profile.pet] ? S.profile.pet : 'cat';
     S.pet = { kind, look: Math.min(2, S.profile.petLook || 0), name: S.profile.petName || PET_NAMES[kind], friend: 0, patDay: 0, bowlDay: 0, hat: null, hats: [] };
@@ -58,14 +58,14 @@ addUpdater((dt) => {
   pos.moving = false;
   if (greet.heart > 0) greet.heart -= dt;
   if (greeting()) {   // 137e: runs up to you, then a heart, then back to its day
-    const dx = G.S.x - pos.x, dy = G.S.y - pos.y, d = Math.hypot(dx, dy);
+    const dx = me().x - pos.x, dy = me().y - pos.y, d = Math.hypot(dx, dy);
     if (d <= PET.greet.near) { greet.day = G.S.day; greet.heart = PET.greet.show; pos.tx = pos.x; pos.ty = pos.y; pos.wait = PET.greet.show; return; }
     const step = Math.min(d - PET.greet.near + 1, PET.greet.speed * dt);
     pos.x += (dx / d) * step; pos.y += (dy / d) * step; pos.moving = true;
     if (Math.abs(dx) > 0.5) pos.dir = dx < 0 ? 'left' : 'right';
     return;
   }
-  if (mapNow() === 'farm' && Math.hypot(G.S.x - pos.x, G.S.y - pos.y) < 22) return;   // sits still to be patted
+  if (mapNow() === 'farm' && Math.hypot(me().x - pos.x, me().y - pos.y) < 22) return;   // sits still to be patted
   if (pos.wait > 0) { pos.wait -= dt; return; }
   const dx = pos.tx - pos.x, dy = pos.ty - pos.y, d = Math.hypot(dx, dy);
   if (d < 1) { const p = roamPoint(); pos.tx = p.x; pos.ty = p.y; pos.wait = 2 + Math.random() * 5; return; }
@@ -87,7 +87,7 @@ export function patPet() {
 }
 
 export function fillBowl() {
-  const S = G.S, p = S.pet;
+  const S = me(), p = S.pet;
   if (!p || p.bowlDay === S.day) { notify('The bowl is already full.'); return false; }
   if (S.water <= 0) { notify('The can is empty. Refill it at the well.'); return false; }
   S.water--; p.bowlDay = S.day;
@@ -98,7 +98,7 @@ export function fillBowl() {
 }
 
 export function buyHat(k) {
-  const S = G.S, h = PET_HATS[k];
+  const S = me(), h = PET_HATS[k];
   if (!h || !S.pet || S.pet.hats.includes(k) || S.gold < h.cost) return false;
   S.gold -= h.cost; S.pet.hats.push(k); S.pet.hat = k;
   emit('sfx', 'coin');

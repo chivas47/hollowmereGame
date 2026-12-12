@@ -1,6 +1,6 @@
 // The catalogue lectern in the farmhouse: furniture, wallpaper and flooring.
 // v331 (roadmap 114): furniture by room set (a picker), the weekly stock of collector's pieces, and the collection count.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { FURNITURE, WALLPAPERS, FLOORS, DECOR_COST, CATALOGUE_COST, SETS } from '../data/furniture.js';
 import { buyFurniture, furniturePrice, setDecor, buyCatalogue, onSale, weeklyStock, stockDaysLeft, setPieces, setOwned, collected } from '../systems/house.js';
@@ -25,7 +25,7 @@ function pieceRow(k, S) {
 }
 
 function catalogue() {
-  const S = G.S, free = S.house.catalogue;
+  const S = me(), free = S.house.catalogue;
   const TABS = { furniture: 'Furniture', week: 'This week', wallpaper: 'Wallpaper', flooring: 'Flooring' };
   const tabs = Object.entries(TABS).map(([t, label]) => `<button data-cat-tab="${t}" aria-pressed="${tab === t}">${label}</button>`).join('');
   const { owned, total } = collected(S);

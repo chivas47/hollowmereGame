@@ -1,5 +1,5 @@
 // v114: the journal's Quests, Story, Map and People tabs (systems/journal.js). They go first; the journal opens on Quests.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { pictureRow, faceIcon } from './picture.js';
 import { dateParts } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
@@ -41,7 +41,7 @@ function objRow(o) {
 }
 
 addJournalTab('quests', 'Quests', () => {
-  const S = G.S, list = objectives(), main = list.filter((o) => !o.optional), side = list.filter((o) => o.optional);
+  const S = me(), list = objectives(), main = list.filter((o) => !o.optional), side = list.filter((o) => o.optional);
   const done = S.journal.log.map((l) => `<li>${esc(l.text)} <span class="role">${when(l.day)}</span></li>`).join('');
   const totals = `Board requests: ${S.questsDone || 0}. Special orders: ${S.orders.done || 0}. Sable's challenges: ${S.challenge.done || 0}.`;
   return `<p class="role">Track one objective to keep it on the HUD's Goal line. With none tracked it shows the most pressing.</p>
@@ -51,7 +51,7 @@ addJournalTab('quests', 'Quests', () => {
 }, true);
 
 addJournalTab('story', 'Story', () => {
-  const S = G.S, J = S.journal;
+  const S = me(), J = S.journal;
   const steps = STORY.map((s) => storyDone(s.id) ? `<li><b>${esc(s.name)}</b> <span class="role">done ${when(J.story[s.id])}</span></li>`
     : `<li>${esc(s.name)}: ${esc(s.how)}</li>`).join('');
   const lines = recap().map((l) => `<li>${esc(l)}</li>`).join('');
@@ -65,7 +65,7 @@ addJournalTab('story', 'Story', () => {
 }, true);
 
 addJournalTab('map', 'Map', () => {
-  const S = G.S, J = S.journal, here = worldKey(S.map), who = {}, mk = markers(), track = J.track;
+  const S = me(), J = S.journal, here = worldKey(S.map), who = {}, mk = markers(), track = J.track;
   for (const n of NPCRT) if (n.visible) (who[worldKey(n.map)] ||= []).push(n.def.name);
   const found = Object.keys(WORLD).filter(seen), info1 = (k) => {
     const pins = J.pins.filter((p) => p.map === k).length, m = mk[k] || [], hot = m.some((o) => o.id === track);
@@ -102,7 +102,7 @@ addJournalTab('map', 'Map', () => {
 }, true);
 
 addJournalTab('people', 'People', () => {
-  const S = G.S, at = Object.fromEntries(NPCRT.map((n) => [n.id, n]));
+  const S = me(), at = Object.fromEntries(NPCRT.map((n) => [n.id, n]));
   return `<p class="role">Press ${keyName('friends')} for gifts and tastes.</p>${NPCS.map((d) => {
     const st = S.npcs[d.id], met = st.talked || st.pts > 0, n = at[d.id];
     if (!met) return pictureRow({ icon: faceIcon(d.id, false), title: esc(d.name), sub: 'Not met yet.', cls: 'locked' });   // 125d: their shape until met

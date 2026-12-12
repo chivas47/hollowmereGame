@@ -3,7 +3,7 @@
 // far from the landing (never cutting a way off), and banks of smoke rise from them and drift with the floor's wind;
 // one that drifts off the floor rises again from a fumarole. Inside a bank you see only `vision` px round you (a grey
 // veil, under the ladders' signs, which glow through). A world updater: the smoke holds still in a cutscene.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, retile } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -68,7 +68,7 @@ addLayer(91, (c) => {
 });
 addLayer(94, (c) => {
   if (mapNow() !== 'mine' || !MINE.smoke) return;
-  const p = G.view || G.S;
+  const p = G.view || me();
   if (!inSmoke(p.x, p.y - 8)) return;
   drawVeil(c, visible(), 'rgba(96,92,88,.94)', [{ x: p.x, y: p.y - 8, inner: MINE.smoke.vision * 0.4, outer: MINE.smoke.vision }], ramp);
 });

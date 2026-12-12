@@ -1,7 +1,7 @@
 // v71: management tools. Chests hold items out of the bag (p.store: item -> [plain, fine, prime, heirloom]),
 // signs carry a line of text (p.text), the farm computer reports on the farm, and the lost and found at the
 // town hall (G.S.lostFound, same shape as a chest) keeps what a chest still held when it was taken up.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { CROPS } from '../data/crops.js';
@@ -84,7 +84,7 @@ export function writeSign(x, y, text) {
 
 // The farm computer's report on the map it stands on (Stardew's reads its own location), plus the animals and machines everywhere.
 export function farmReport(mapId) {
-  const S = G.S, soil = mapId === 'greenhouse' ? S.greenSoil : S.soil;
+  const S = me(), soil = mapId === 'greenhouse' ? S.greenSoil : S.soil;
   const r = { crops: 0, ripe: 0, dry: 0, dead: 0, open: 0, machines: 0, ready: 0, idle: 0, unpetted: 0, animals: S.chickens.length + S.animals.length, hay: S.hay, goods: 0, chests: 0 };
   for (const s of Object.values(soil)) {
     if (!s.crop) { r.open++; continue; }

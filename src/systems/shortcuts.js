@@ -1,6 +1,6 @@
 // Shortcuts (v106): a fallen trunk blocks an old path between two maps (data/shortcuts.js). The copper axe cuts it;
 // then the trunk tiles turn to path and the maps get exits to each other, for good. G.S.shortcuts[id] is true once cut.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -46,7 +46,7 @@ addInteraction(62, ({ tx, ty, mapId, item }) => {
   if (!useEnergy(SWING)) return true;
   swingAt(tx, ty, 'axe', () => {   // v425: the blow counts as the axe lands
     if (cut(id)) return;
-    wear[id] = (wear[id] || 0) + tier(G.S, 'axe').power + (G.S.toolEnch.axe === 'powerful' ? 1 : 0);
+    wear[id] = (wear[id] || 0) + tier(me(), 'axe').power + (G.S.toolEnch.axe === 'powerful' ? 1 : 0);
     if (wear[id] < s.hp) { changed(); return; }
     G.S.shortcuts[id] = true;
     for (const [k, n] of Object.entries(s.drops)) addItem(k, n);

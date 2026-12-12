@@ -1,5 +1,5 @@
 // v69: the travelling cart, the bookseller, the ranch counter and the prize machine (systems/market.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { CART, BOOKSELLER, PRIZES } from '../data/market.js';
 import { SHOPS } from '../data/town.js';
@@ -36,7 +36,7 @@ function bookseller() {
 
 function ranch() {
   shown = ranch;
-  const S = G.S, s = SHOPS.ranch;
+  const S = me(), s = SHOPS.ranch;
   let html = `<h2>${s.name}</h2><p class="role">${s.keeper} brushes straw off an apron. "Feed, tools and stock. Build bigger and I'll have more to sell you." You have <b>${g(S.gold)}</b>.</p>`;
   html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('animals'), COOP.feedCost)}`;
   html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('animals'), BARN.hayCost);
@@ -55,7 +55,7 @@ function ranch() {
 
 function prizes() {
   shown = prizes;
-  const S = G.S, p = nextPrize(), n = S.bag.prizeticket || 0;
+  const S = me(), p = nextPrize(), n = S.bag.prizeticket || 0;
   openModal(`<h2>The prize machine</h2><p class="role">A brass box with a crank and a little window. A sign: "One ticket a turn. Tickets for every job done off the board and every order."</p>`
     + row(`Next prize: ${p.n > 1 ? `${p.n} × ` : ''}${ITEMS[p.key].name}`, `You have ${n} ticket${n === 1 ? '' : 's'}. The prizes go round in a set order of ${PRIZES.length}.`, `<button data-prize ${n > 0 ? '' : 'disabled'}>Turn the crank</button>`, itemIcon(p.key)),
   [['Leave', closeModal, true]]);

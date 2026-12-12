@@ -1,5 +1,5 @@
 // Dialogs for the town's smithy and carpentry (v46: Bram's workbench split in two) and the chicken coop.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify, emit } from '../core/events.js';
 import { UPGRADES, COOP, BARN, GREENHOUSE, STABLE, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
 import { orderStable } from '../systems/stable.js';
@@ -32,7 +32,7 @@ const offer = (title, detail, attr, cost, needs) => `
 let cracked = '';   // what the last geode held, shown once
 let shop = 'smithy';   // the dialog open: 'smithy' (tools, geodes, coal) or 'carpenter' (house, buildings, materials)
 function workbench(kind = shop) {
-  const S = G.S;
+  const S = me();
   shop = kind;
   const rows = Object.keys(UPGRADES).filter((k) => (k === 'house') === (kind === 'carpenter')).map((k) => {
     const next = nextTier(k);
@@ -89,7 +89,7 @@ function workbench(kind = shop) {
 
 // Shared by the coop and barn dialogs: the animals living there, with hearts, and what can be bought.
 export function herdRows(home) {
-  const S = G.S, H = HOMES[home], list = H.list();
+  const S = me(), H = HOMES[home], list = H.list();
   const rows = list.length
     ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row',   // 125e: each animal's picture
       sub: `${def.name}, ${TEMPERAMENTS[temperOf(a)].name.toLowerCase()} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
@@ -104,7 +104,7 @@ export function herdRows(home) {
 }
 
 function coopDialog() {
-  const S = G.S, n = S.chickens.length;
+  const S = me(), n = S.chickens.length;
   const nights = n ? Math.floor(S.feed / n) : 0;
   const waiting = Object.entries(S.coopGoods).filter(([, c]) => c).map(([k, c]) => `${c} ${ITEMS[k].name}`);
   let html = `<h2>${COOP.levels[level('coop')].label}</h2><p class="role">Each animal eats 1 feed a night, or grazes a tuft of grass in the yard outside winter and rain. Pet a fed animal on the day it is due and it gives its product the next morning; a loved animal gives better ones. You have <b>${fmtGold(S.gold)}</b>.</p>${herdRows('coop')}`;

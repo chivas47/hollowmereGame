@@ -2,7 +2,7 @@
 // that has something to do (data/reach.js). What counts is what the HUD prompt registry says Use would do there
 // (core/registry.js promptFor), minus anything that does not depend on the tile (eating what you hold, standing up),
 // so the prompt, the outline and the press always agree. Nothing to do anywhere near: the tile in front, as before.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { addUpdater, promptFor } from '../core/registry.js';
 import { slotKind } from '../data/hotbar.js';
@@ -12,7 +12,7 @@ import { tileOf, tileAt, solidAt, soilOf } from './world.js';
 const EXACT = new Set(REACH.exact), ALWAYS = new Set(REACH.always);
 
 // The tiles Use may reach, best first: in front, under you, then the side tiles nearest the point ahead of you.
-export function reachTiles(S = G.S) {
+export function reachTiles(S = me()) {
   const [dx, dy] = DIRS[S.dir], p = tileOf(S.x, S.y), front = { tx: p.tx + dx, ty: p.ty + dy };
   const out = [front, p];
   const k = slotKind(S);
@@ -28,7 +28,7 @@ const ask = (ctx) => { try { return promptFor(ctx); } catch { return null; } };
 const ctxAt = (t, S) => ({ tx: t.tx, ty: t.ty, tile: tileAt(t.tx, t.ty, S.map), mapId: S.map, item: slotKind(S) });
 
 // The tile Use acts on now: { tx, ty }. Picks the first reachable tile whose prompt depends on the tile.
-export function useTarget(S = G.S) {
+export function useTarget(S = me()) {
   const tiles = reachTiles(S);
   const base = ask({ tx: -99, ty: -99, tile: undefined, mapId: S.map, item: slotKind(S) });
   for (const t of tiles) { const s = ask(ctxAt(t, S)); if (s && s !== base) return t; }
@@ -36,7 +36,7 @@ export function useTarget(S = G.S) {
 }
 
 // Whether a tile is one the mouse or a tap may act on: any of the eight around you, or your own.
-export function inReach(tx, ty, S = G.S) {
+export function inReach(tx, ty, S = me()) {
   const p = tileOf(S.x, S.y);
   return Math.max(Math.abs(tx - p.tx), Math.abs(ty - p.ty)) <= 1;
 }

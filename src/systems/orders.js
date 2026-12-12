@@ -1,7 +1,7 @@
 // v61: special orders on the quest board (data/orders.js).
 // G.S.orders = { week, offer: [keys], active: { key, due, given } | null, done: n, marks: [keys] }.
 // 145: marks: orders whose lasting reward (data/orders.js mark) has been given, the first time each is done.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { ORDERS, ORDER_POINTS, ORDERS_FROM, ORDERS_OFFERED } from '../data/orders.js';
 import { NPCS } from '../data/npcs.js';
@@ -22,12 +22,12 @@ export const orderItems = (key) => {
 
 // The week's offer: the same two orders for everyone that week, never the one in hand.
 function offer() {
-  const S = G.S, w = week(S.day), keys = Object.keys(ORDERS).filter((k) => k !== O().active?.key);
+  const S = me(), w = week(S.day), keys = Object.keys(ORDERS).filter((k) => k !== O().active?.key);
   O().week = w;
   O().offer = Array.from({ length: ORDERS_OFFERED }, (_, i) => keys[(w * 3 + i * 5) % keys.length]).filter((k, i, a) => a.indexOf(k) === i);
 }
 on('day:start', () => {
-  const S = G.S, a = O().active;
+  const S = me(), a = O().active;
   if (a && S.day > a.due) {
     notify(`The order "${ORDERS[a.key].name}" ran out of time. ${nameOf(ORDERS[a.key].npc)} found someone else.`);
     O().active = null;
@@ -37,7 +37,7 @@ on('day:start', () => {
 on('game:loaded', () => { if (ordersOpen() && O().week !== week(G.S.day)) offer(); });
 
 export function takeOrder(key) {
-  const S = G.S;
+  const S = me();
   if (!ordersOpen() || O().active || !O().offer.includes(key)) return false;
   O().active = { key, due: S.day + ORDERS[key].days - 1, given: 0 };
   O().offer = O().offer.filter((k) => k !== key);
@@ -47,7 +47,7 @@ export function takeOrder(key) {
 }
 // Hands in as many of an item as the bag holds and the order still needs.
 export function handIn(item) {
-  const S = G.S, a = O().active;
+  const S = me(), a = O().active;
   if (!a || !orderItems(a.key).includes(item)) return 0;
   const n = Math.min(S.bag[item], orderLeft());
   S.bag[item] -= n; a.given += n;
@@ -76,4 +76,4 @@ export function leaveMark(S, key) {
   return m;
 }
 // 145: the dishes orders have put on the Lantern's menu.
-export const orderDishes = (S = G.S) => S.orders.marks.map((k) => ORDERS[k]?.mark?.menu).filter(Boolean);
+export const orderDishes = (S = me()) => S.orders.marks.map((k) => ORDERS[k]?.mark?.menu).filter(Boolean);

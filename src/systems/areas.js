@@ -1,7 +1,7 @@
 // New areas, part 1 (v43): Saltreach Beach south of the village and Brackenwood south of the farm.
 // Each has its own daily forage (data/forage.js items with area), kept in G.S.areaForage[map]; their water holds
 // sea and river fish (systems/fishing.js WATERS).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -18,7 +18,7 @@ export const AREAS = { beach: { ground: 'z', perDay: 5 }, forest: { ground: 'g',
   gloamwood: { ground: 'g', perDay: 4, from: 'forest' }, tangle: { ground: 'g', perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
 
 export function spawnAreaForage() {
-  const S = G.S, season = today().season;
+  const S = me(), season = today().season;
   S.areaForage = {};
   for (const [map, a] of Object.entries(AREAS)) {
     const grid = MAPS[map].grid, pool = Object.keys(FORAGE).filter((k) => FORAGE[k].area === (a.from || map) && (FORAGE[k].season === season || FORAGE[k].season === 'all'));
@@ -34,7 +34,7 @@ export function spawnAreaForage() {
 }
 on('day:start', spawnAreaForage);
 on('game:loaded', () => {
-  const S = G.S;
+  const S = me();
   if (S.areaForageDay !== S.day || !S.areaForage) spawnAreaForage();
   // v43: the farm's new path south: soil or debris left on its tile from before goes.
   delete S.soil?.['10,14']; if (S.debris) delete S.debris['10,14'];

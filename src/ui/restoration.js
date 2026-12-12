@@ -1,5 +1,5 @@
 // v60: the town hall's old wing: bundles to fill, or the rival company's offer (systems/restoration.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { ITEMS } from '../data/items.js';
@@ -17,7 +17,7 @@ function rewardText(r) {
 }
 
 function bundleRow(b) {
-  const S = G.S;
+  const S = me();
   if (bundleDone(b.key)) return `<div class="shoprow"><div><b>${b.name}</b><span>Complete.</span></div></div>`;
   if (b.gold) return `<div class="shoprow"><div><b>${b.name}</b><span>Reward: ${rewardText(b.reward)}.</span></div><div class="btns"><button data-vault="${b.key}" ${S.gold < b.gold ? 'disabled' : ''}>Pay</button></div></div>`;
   const need = stillNeeds(b.key);
@@ -30,7 +30,7 @@ function bundleRow(b) {
 }
 
 function wing() {
-  const S = G.S, rs = S.restore;
+  const S = me(), rs = S.restore;
   let html = `<h2>The old wing</h2>`;
   if (restored()) html += `<p class="gift">Every room is restored. The coach road and the harbour are open again.</p>`;
   else if (rs.rival) html += `<p class="role">The bundles are gone. ${RIVAL.name} will rebuild each room for a price. You have ${g(S.gold)}.</p>`;
