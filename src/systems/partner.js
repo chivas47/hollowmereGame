@@ -49,6 +49,7 @@ import { rodBend } from './player.js';
 import { syncEnergyBonus } from './skills.js';
 import { syncHealth, pending } from './professions.js';
 import { recalcStats } from './upgrades.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 G.P2 = null;   // { map, x, y, dir, moving, walkT, keys, slot, anim } (energy lives in G.S.partner, saved)
 G.bed = { you: false, p2: false };   // v142: who lies in bed waiting for the other
@@ -272,4 +273,4 @@ function drawPartnerRod(c, x, y, dir, drawPole = true) {
   drawHeldPose(c, { px: x, py: y, dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => { tip = drawRod(c, x, y, dir, rodBend(), grip, drawPole); });
   return tip;
 }
-addEntities(() => (G.P2?.map === mapNow() ? [{ y: G.P2.y, draw: drawPartner }] : []));   // v138: only on the map on screen
+addEntities(() => (G.P2?.map === mapNow() ? [{ y: G.P2.y, draw: drawPartner, shadow: casterOf(G.P2.riding ? 'horse' : 'person', G.P2.x, G.P2.y) }] : []));   // v138: only on the map on screen

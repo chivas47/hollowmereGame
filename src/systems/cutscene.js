@@ -18,6 +18,7 @@ import { waveAct } from '../render/bodyLanguage.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { lookOf } from './npcs.js';
 import { placePlayer } from './world.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 const queue = [];
 const px = (t) => t * T + 8, py = (t) => t * T + 12;
@@ -216,7 +217,7 @@ addHold(() => !!G.cut);   // the world holds still while a scene plays: you cann
 // The neighbours in the scene, drawn like the real ones (their looks for the season).
 addEntities(() => (G.cut ? Object.values(G.cut.actors).map((a) => {
   const def = NPCS.find((n) => n.id === a.id);
-  return { y: a.y, draw: (c) => {
+  return { y: a.y, shadow: casterOf(def?.pal?.small ? 'child' : 'person', a.x, a.y), draw: (c) => {
     if (!def) return;
     const look = lookOf(def, null), e = emoteOf(a.id), g = gestureOffset(e);
     const waving = e?.kind === 'wave' && !a.moving;   // 134f: the sheet's wave pose, facing you or away

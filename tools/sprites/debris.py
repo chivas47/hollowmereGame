@@ -3,7 +3,7 @@
 # (src/data/sprites.js). Colours are drawn in; the game shifts them by season (SEASON_WASH).
 #
 # Drawn as letters like tools/sprites/forage.py: rows of letters from (x0, y0), a palette per kind, a one-pixel outline
-# in a darker version of the colour it borders, and a soft shadow when there is room under the item.
+# in a darker version of the colour it borders. No ground shadow: the game's lighting engine casts it (roadmap 179).
 import sys
 from PIL import Image
 
@@ -144,10 +144,6 @@ def frame(kind):
         for i, ch in enumerate(row):
             if ch != '.': px[(x0 + i, y0 + j)] = hexc(pal[ch])
     out = {}
-    low = max(y for _, y in px)
-    if low + 2 < S:
-        xs = [x for x, y in px if y >= low - 1]
-        for x in range(min(xs), max(xs) + 1): out[(x, low + 2)] = (0, 0, 0, 40)
     for (i, j) in sorted(px, key=lambda k: (k[1], k[0])):
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
             if q in px or not (0 <= q[0] < S and 0 <= q[1] < S): continue

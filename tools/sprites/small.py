@@ -172,8 +172,6 @@ for row, k in enumerate(KIDS):
            'W': hexc('#a5753f'), 'w': hexc('#6e4626'), 'E': hexc('#f4ead2'), 'e': hexc('#d8ccb0')}
     for col, rows in enumerate((BABY, CRAWL, TODDLER)):
         paint(img, col * 16, row * 16, rows, pal)
-    for col in (1, 2):   # a shadow under the crawler and the toddler, on the feet row's next line
-        for x in range(4, 13): img.putpixel((col * 16 + x, row * 16 + 15), (0, 0, 0, 55))
 img.save(f'{OUT}/children.png', optimize=True)
 
 if len(sys.argv) > 2:

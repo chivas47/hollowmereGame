@@ -10,6 +10,7 @@ import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
 import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 const SPEED = 10;
 
@@ -65,6 +66,7 @@ addUpdater((dt) => {
 
 addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) => ({
   y: a.y,
+  shadow: casterOf('animal', a.x, a.y),
   draw: (c) => {
     const st = G.S.animals[i]; if (!st) return;
     drawAnimal(c, a.x, a.y, a.dir, a.moving, st.kind);

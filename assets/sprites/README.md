@@ -10,7 +10,7 @@ Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites
 
 - **Columns (20):** down, up, left, right, each as stand, step a, pass, step b (left is right mirrored), then one seated frame per direction (`PERSON.seated`). A walk plays a, pass, b, pass (`PERSON.walk`). On every walking frame the head and body sit a pixel lower (`PERSON.bobs`), so the head stays level through a stride; the pass frame has the legs together. Parts drawn with three steps reuse their standing art for the pass frame.
 - **Rows:** one 20 px band per part and colour layer, named `<part>|<layer>` in the order of `PERSON.layers`. Parts: `body` (head, hands, shirt, trousers, shoes), `body:child` (v223: the same head two rows lower on a short body; the head's parts are drawn lower over it, `PERSON.bodies`), `outfit:<k>`, `gear:<k>` (v224: carried over the body, not on a child), `hair:<k>` (and `hair:<k>@hat`, trimmed to sit under a hat), `beard:<k>`, `extra:<k>`, `hat:<k>`. Layers: skin, shoes, pants, shirt, acc, scarf, bag, hair, beard (tinted to the hair), hat, band, ink.
-- **Tinted bands** are greyscale: white becomes the palette colour, greys its shades (multiply): 255 the colour, 205 its shade, 160 its deep shade, 105 the outline. **ink** is drawn as is: eyes, cheeks, shines, buttons, the shadow.
+- **Tinted bands** are greyscale: white becomes the palette colour, greys its shades (multiply): 255 the colour, 205 its shade, 160 its deep shade, 105 the outline. **ink** is drawn as is: eyes, cheeks, shines, buttons.
 - `src/data/people.js` decides which bands a look draws (`personLayers`). To add a style, draw it in `art/person/`, run person.py, and label it in people.js; `tools/sprites/people_lineup.mjs` draws every neighbour to check.
 
 ## animals.png
@@ -19,14 +19,14 @@ Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites
 
 - **Columns (4):** right stand, right step, left stand, left step (left is the right frame mirrored).
 - **Rows (9):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider. The order is `ANIMALS.rows` in `src/data/sprites.js`.
-- Each frame includes its ground shadow on the bottom row.
+- No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
 
 ## pets.png
 
 64 x 160. Frames are 16 x 16, the pet's feet at the bottom centre (x 8, y 16). Columns as animals.png.
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
-- Tinted like person.png: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin, the shadow).
+- Tinted like person.png: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
 - Hats are drawn in code at `PETS.hat` (the right-facing spot; left frames mirror it).
 
 ## horse.png
@@ -55,7 +55,7 @@ Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprit
 - **Line bands (v265):** each shape's outline is its own band, drawn white and tinted in code: a dark shade of the body colour, or the kind's `rim` (a lighter outline for dark kinds). The band order is generated with the sheet into `src/data/monsterSheet.js`.
 - **Rows (48 bands), one per kind and layer:** the order is `MONSTERS.layers` (generated: `src/data/monsterSheet.js`) (body, then glow for the magma sprite and ember golem, then ink, per kind). v228: the chargers' four shapes (beetle, boar, ram, hound) come last; each is shared by two kinds tinted differently (`MONSTERS.kinds[kind].shape`), drawn facing right and mirrored in code when facing left. The ram and hound have a glow band, which every kind using them tints. v253: the pebble crab (awake, and asleep as a plain rock: `crabrock`), the burrow mole up in its hole, and the soot puff come after them; a burrower under the floor is a mound drawn in code. v254: the lava lurker last; dust devils and the ash swarm use the puff's bands (`shape: 'puff'`). v255: the spitter (body, glow, ink), shared by the three spitters; the glow is its mouth, tinted to its globs. v257: the wisp (body, glow, ink: the lantern wisp and tomb shade) and the shell (body, ink: both shellbacks); the storm wing uses the bat's bands.
 - Tinted like person.png: body becomes the monster's colour (white while hurt), glow the kind's glow colour; ink is drawn as is.
-- No shadows in the sheet: they are drawn in code (`MONSTERS.kinds[kind].shadow`) so they stay on the ground.
+- No shadows in the sheet: `MONSTERS.kinds[kind].shadow` is each kind's footprint, from which the lighting engine casts its shadow on the ground (roadmap 179).
 
 ## crops.png
 
@@ -75,7 +75,7 @@ Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprit
 144 x 64. Fruit trees. Frames are 24 x 32; the tree's tile is at x 4, y 16 in the frame.
 
 - **Columns (6):** stages 0 to 4, then the bare winter tree.
-- **Rows (2 bands):** leaf (tinted to the fruit's leaf colour), ink (trunk, snow, shadow; drawn as is).
+- **Rows (2 bands):** leaf (tinted to the fruit's leaf colour), ink (trunk, snow; drawn as is). No ground shadow (roadmap 179).
 - Fruit is drawn in code over stage 4.
 
 ## debris.png
@@ -87,7 +87,7 @@ Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprit
 144 x 144. Giant crops. Frames are 48 x 48 over their 3 x 3 tiles.
 
 - **Columns (3):** pod, round, leafy (the crop's shape).
-- **Rows (3 bands):** fruit (tinted to the crop's colour), line (its line colour; for leafy crops without one, leaf green), ink (stems, leaves, shadow, and the see-through white shine; drawn as is).
+- **Rows (3 bands):** fruit (tinted to the crop's colour), line (its line colour; for leafy crops without one, leaf green), ink (stems, leaves, and the see-through white shine; drawn as is). No ground shadow (roadmap 179).
 
 ## placed.png
 

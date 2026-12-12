@@ -7,8 +7,10 @@
 //            (a flame's flicker), wobble (a flame's size waving), walls (walls stop it: it spreads round them,
 //            below), fixed (it never moves, so its masked stamp is kept), pierce (it lifts a deep dark), beam (a shaft
 //            standing up from it) }.
-// No shadows are cast from a direction: the art draws its own (a dark line under every foot, eaves, a tree's foot), as
-// in most games seen from above; light fades in the dark and walls hold it back.
+//            casts (false: it throws no shadows; your sky lift, the glimmer round your own feet).
+// Roadmap 179: shadows on the ground are the engine's, never the art's. Whatever stands (a person, a creature, an
+// animal, a tree, a rock, a set-piece) is a caster (data/casters.js): a soft pool under it always, and, where a light
+// is brighter than the dark round it, a soft shadow stretched away from that light (systems/castshadows.js).
 // Nothing here is saved.
 import { CRACK } from './hollow.js';
 import { TOMB } from './sunken.js';
@@ -28,6 +30,12 @@ export const SHAPES = {
 const STEPS = 64;   // ramps are kept to 1/64ths, so a light that changes size reuses its sprite
 export const ramp = (inner) => { const k = Math.round(Math.max(0, Math.min(1, inner)) * STEPS) / STEPS; return k <= 0 ? SHAPES.linear : [[0, 1], [k, 1], [1, 0]]; };
 
+// How strong falloff `shape` is at t (0 at the heart, 1 at the edge).
+export const strengthAt = (shape, t) => {
+  if (t >= 1) return 0;
+  for (let i = 1; i < shape.length; i++) if (t <= shape[i][0]) { const [a, p] = shape[i - 1], [b, q] = shape[i]; return b === a ? q : p + (q - p) * (t - a) / (b - a); }
+  return 0;
+};
 // How bright a flame is at time t (seconds): 1 at its brightest, down to 1 - flick, two slow waves so it never ticks.
 // A light without flick is steady.
 export const flicker = (L, t) => (L.flick ? 1 - L.flick * (0.5 + 0.25 * Math.sin(t * L.rate + (L.ph || 0)) + 0.25 * Math.sin(t * L.rate * 2.3 + (L.ph || 0) * 1.7)) : 1);
@@ -60,5 +68,20 @@ export const SIGHT_WALLS = true;
 export const DEEP_DARK = { rgb: '4,3,8', alpha: 0.96 };
 // The brazier's own reach on a dark floor: clear to `inner` px, out to the band's dark.brazier.
 export const BRAZIER_INNER = 16;
+// Shadows (systems/castshadows.js, render/lighting.js drawShadows), drawn at SHADOW_Z: over the ground, under the tree
+// crowns and everyone. pool: the darkness of the pool under a caster, as wide as it (wide) and `flat` as deep. A light
+// throws a shadow that leaves the ground behind the caster as dark as if that light were not there, times `cast` (the
+// caster hides only part of the light); so it is strongest where a light is bright in a dark place, and there is none
+// by day. Its length is the caster's height times how far the light is in `near` px, held between
+// `short` and `long`; a caster's `most` strongest lights throw one, each lifting at least `least`; a light within
+// `self` px of the feet is the caster's own (yours) and throws none. Falloffs: along and across (a thrown shadow, from
+// the feet out and from its middle to its sides), round (the pool), solid (a still caster's body, kept clear of its
+// own shadow).
+export const SHADOW_Z = 3;
+export const SHADOW = {
+  pool: 0.42, wide: 1.35, flat: 0.5,
+  cast: 1, near: 56, short: 0.45, long: 1.6, most: 2, least: 0.08, self: 6,
+  along: [[0, 1], [0.5, 0.6], [1, 0]], across: [[0, 1], [0.5, 0.8], [1, 0]], round: [[0, 1], [0.5, 0.85], [1, 0]], solid: [[0, 1], [0.8, 1], [1, 0]],
+};
 // Kept masked stamps of lights that never move, by pixels (4 bytes each: about 32 MB at most).
 export const STAMP_BUDGET = 8e6;

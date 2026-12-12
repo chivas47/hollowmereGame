@@ -181,7 +181,6 @@ export function drawChild(c, px, py, stage, i) {
 function childArt(c, x, y, stage, i) {
   const k = KIDS[i % 2];
   if (stage === 'baby') { r(c, x - 4, y - 8, 8, 5, '#f4ead2'); r(c, x - 3, y - 10, 4, 3, k.skin); r(c, x - 3, y - 11, 4, 1, k.hair); r(c, x - 4, y - 5, 8, 1, '#c9b68e'); return; }
-  r(c, x - 4, y, 8, 1, 'rgba(0,0,0,.25)');
   if (stage === 'crawler') { r(c, x - 4, y - 5, 7, 4, k.shirt); r(c, x + 2, y - 7, 4, 4, k.skin); r(c, x + 2, y - 8, 4, 1, k.hair); r(c, x - 4, y - 1, 2, 1, k.skin); r(c, x + 1, y - 1, 2, 1, k.skin); return; }
   r(c, x - 2, y - 3, 2, 3, '#3f4a5a'); r(c, x + 1, y - 3, 2, 3, '#3f4a5a');
   r(c, x - 3, y - 7, 6, 4, k.shirt); r(c, x - 2, y - 11, 5, 4, k.skin); r(c, x - 2, y - 12, 5, 2, k.hair);
@@ -258,7 +257,6 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
     if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
     return;
   }
-  r(c, x + 1, y + 14, 8, 2, 'rgba(0,0,0,.25)');
   if (seated) {
     const shoes = p.shoes || eye;
     r(c, x + 2, y + 10, 6, 2, p.pants);
@@ -365,7 +363,6 @@ export function drawChicken(c, px, py, dir, moving) {
   if (sheetAnimal(c, px, py, dir, moving, 'chicken', 160)) return;
   const x = Math.round(px) - 4, base = Math.round(py);
   const y = base - 9 - (moving && Math.floor(performance.now() / 160) % 2 ? 1 : 0), left = dir === 'left';
-  r(c, x + 1, base - 1, 7, 1, 'rgba(0,0,0,.25)');
   r(c, x + 1, y + 3, 7, 4, '#f6f1e6'); r(c, x + 3, y + 4, 3, 2, '#e5ddd0');
   r(c, x + 2, y + 7, 1, 2, '#e9b44c'); r(c, x + 5, y + 7, 1, 2, '#e9b44c');
   const hx = left ? x : x + 5;
@@ -384,7 +381,6 @@ export function drawCoopAnimal(c, px, py, dir, moving, kind) {
   if (sheetAnimal(c, px, py, dir, moving, kind, 160)) return;
   const x = Math.round(px) - 4, base = Math.round(py), left = dir === 'left';
   const y = base - 9 - (moving && Math.floor(performance.now() / 160) % 2 ? 1 : 0);
-  r(c, x + 1, base - 1, 7, 1, 'rgba(0,0,0,.25)');
   if (kind === 'duck') {
     r(c, x + 1, y + 4, 7, 4, '#f2efe6'); r(c, x + 2, y + 5, 4, 2, '#dcd6c8');
     r(c, x + 2, y + 8, 1, 1, '#e9933c'); r(c, x + 5, y + 8, 1, 1, '#e9933c');
@@ -406,7 +402,6 @@ export function drawCoopAnimal(c, px, py, dir, moving, kind) {
 
 // v28 barn animals: sheep, pig, strider (a tall long-legged bird).
 function drawBigNew(c, x, y, base, left, moving, kind) {
-  r(c, x + 1, base - 1, 13, 1, 'rgba(0,0,0,.25)');
   const step = (i) => (moving && i % 2 ? -1 : 0);
   if (kind === 'sheep') {
     r(c, x + 2, y + 2, 10, 7, '#f1ede4'); r(c, x + 3, y + 1, 8, 1, '#f9f7f1'); r(c, x + 2, y + 8, 10, 1, '#d9d3c6');
@@ -437,7 +432,6 @@ export function drawAnimal(c, px, py, dir, moving, kind) {
   const left = dir === 'left', x = Math.round(px) - 7, base = Math.round(py);
   const y = base - 11 - (moving && Math.floor(performance.now() / 220) % 2 ? 1 : 0);
   const body = kind === 'cow' ? '#f4ead2' : '#c9b68e', spot = kind === 'cow' ? '#4a3b2e' : '#a08a64', leg = kind === 'cow' ? '#d9cfb8' : '#8f7a55';
-  r(c, x + 1, base - 1, 13, 1, 'rgba(0,0,0,.25)');
   r(c, x + 2, y + 3, 10, 6, body);
   if (kind === 'cow') { r(c, x + 4, y + 4, 3, 2, spot); r(c, x + 8, y + 6, 3, 2, spot); }
   else r(c, x + 3, y + 3, 8, 1, spot);
@@ -780,8 +774,7 @@ function lineOf(color) {
 function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false) {
   const M = MONSTERS, k = M.kinds[kind];
   if (!k || !ready(M.sheet)) return false;
-  const x = Math.round(px), base = Math.round(py), [sx, sw, sa] = k.shadow, shape = k.shape || kind;   // v228: kinds sharing a shape
-  r(c, x + sx, base - 1, sw, 1, `rgba(0,0,0,${sa})`);
+  const x = Math.round(px), base = Math.round(py), shape = k.shape || kind;   // v228: kinds sharing a shape
   const layers = [[`${shape}.body`, hurt ? '#ffffff' : color]];
   if (k.glow) layers.push([`${shape}.glow`, hurt ? '#ffffff' : k.glow]);
   layers.push([`${shape}.line`, hurt ? LINE_HURT : k.rim || lineOf(color)], [`${shape}.ink`, null]);   // v265: the outline
@@ -813,7 +806,6 @@ export function drawDazed(c, px, py, t) {
 const MOUND = { earth: ['#7a6040', '#957650', '#c0a070'], lava: ['#8a2a22', '#e9862a', '#ffd98a'] };
 export function drawMound(c, px, py, t, look = 'earth', shell = null) {
   const x = Math.round(px), base = Math.round(py), f = Math.floor(t * 6) % 2, [lo, mid, hi] = MOUND[look] || MOUND.earth;
-  r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.3)');
   r(c, x - 6, base - 3, 12, 2, lo); r(c, x - 4, base - 5, 8, 2, mid); r(c, x - 2, base - 6, 4, 1, hi);
   if (shell) { r(c, x - 3, base - 7, 6, 1, shell[1]); r(c, x - 3, base - 6, 6, 1, shell[0]); r(c, x - 4, base - 6, 1, 1, shell[1]); r(c, x + 3, base - 6, 1, 1, shell[1]); }
   r(c, x - 4 + f * 6, base - 7 - f, 1, 1, mid); r(c, x + 2 - f * 5, base - 8 + f, 1, 1, look === 'lava' ? hi : lo);
@@ -847,32 +839,32 @@ export const CODE_ART = {
   slime: ({ c, px, py, color, hurt }) => drawSlime(c, px, py, color, hurt, 0),   // v256: splitting slimes
   charger: ({ c, x, base, col, f, flip }) => {   // v228: a charger: a low body, a head the way it faces
     const s = flip ? -1 : 1;
-    r(c, x - 7, base - 1, 14, 1, 'rgba(0,0,0,.35)'); r(c, x - 6, base - 8, 12, 6, col); r(c, x + (s > 0 ? 4 : -8), base - 9, 4, 5, col);
+    r(c, x - 6, base - 8, 12, 6, col); r(c, x + (s > 0 ? 4 : -8), base - 9, 4, 5, col);
     r(c, x + (s > 0 ? 6 : -7), base - 8, 1, 1, '#2b211a'); r(c, x - 5 + f, base - 2, 2, 2, '#2b211a'); r(c, x + 3 - f, base - 2, 2, 2, '#2b211a');
   },
   crabrock: ({ c, x, base, col }) => {   // v253: a mimic asleep, a plain grey rock
-    r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.35)'); r(c, x - 6, base - 8, 12, 7, col); r(c, x - 4, base - 10, 8, 2, col); r(c, x - 3, base - 9, 3, 1, 'rgba(255,255,255,.35)');
+    r(c, x - 6, base - 8, 12, 7, col); r(c, x - 4, base - 10, 8, 2, col); r(c, x - 3, base - 9, 3, 1, 'rgba(255,255,255,.35)');
   },
   crab: ({ c, x, base, col, f }) => {   // v253: a pebble crab awake, a shell on legs with two claws
-    r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.35)'); r(c, x - 5, base - 9, 10, 6, col); r(c, x - 8, base - 7 - f, 3, 3, col); r(c, x + 5, base - 7 - (1 - f), 3, 3, col);
+    r(c, x - 5, base - 9, 10, 6, col); r(c, x - 8, base - 7 - f, 3, 3, col); r(c, x + 5, base - 7 - (1 - f), 3, 3, col);
     r(c, x - 2, base - 10, 1, 1, '#2b211a'); r(c, x + 1, base - 10, 1, 1, '#2b211a'); [-5, -2, 1, 4].forEach((lx, i) => r(c, x + lx, base - 3 + ((i + f) % 2), 1, 2, '#2b211a'));
   },
   mole: ({ c, x, base, col, f }) => {   // v253: a burrow mole up out of its hole
-    r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.35)'); r(c, x - 5, base - 3, 10, 2, '#5a4632'); r(c, x - 4, base - 11, 8, 8, col);
+    r(c, x - 5, base - 3, 10, 2, '#5a4632'); r(c, x - 4, base - 11, 8, 8, col);
     r(c, x - 2, base - 9, 1, 1, '#2b211a'); r(c, x + 1, base - 9, 1, 1, '#2b211a'); r(c, x - 1, base - 7, 2, 1, '#e2707a'); r(c, x - 6, base - 6 + f, 2, 2, '#e8d0b0'); r(c, x + 4, base - 6 + (1 - f), 2, 2, '#e8d0b0');
   },
   wisp: ({ c, x, base, col, hurt, t, f, k }) => {   // v257: a lantern wisp, a pale drifting flame with a bright heart
     const y = base - 14 + Math.round(Math.sin(t * 3) * 1);
-    r(c, x - 2, base - 1, 4, 1, 'rgba(0,0,0,.2)'); r(c, x - 4, y, 8, 8, col); r(c, x - 3, y - 2, 6, 2, col); r(c, x - 1, y - 4 + f, 2, 2, col);
+    r(c, x - 4, y, 8, 8, col); r(c, x - 3, y - 2, 6, 2, col); r(c, x - 1, y - 4 + f, 2, 2, col);
     r(c, x - 2, y + 2, 4, 4, hurt ? '#ffffff' : k.glow || '#ffe08a'); r(c, x - 3, y + 8, 2, 2 - f, col); r(c, x + 1, y + 8, 2, 1 + f, col);
   },
   shell: ({ c, x, base, col, f }) => {   // v257: a shellback, a low domed shell on stubby legs
-    r(c, x - 7, base - 1, 14, 1, 'rgba(0,0,0,.35)'); r(c, x - 7, base - 8, 14, 6, col); r(c, x - 5, base - 10, 10, 2, col);
+    r(c, x - 7, base - 8, 14, 6, col); r(c, x - 5, base - 10, 10, 2, col);
     r(c, x - 4, base - 9, 8, 1, 'rgba(255,255,255,.25)'); r(c, x + 6, base - 6, 3, 3, col); r(c, x + 7, base - 5, 1, 1, '#1c1712');
     [-6, -2, 2].forEach((lx, i) => r(c, x + lx, base - 2 + ((i + f) % 2), 2, 2, '#2b211a'));
   },
   spitter: ({ c, x, base, col, hurt, f, k }) => {   // v255: a hooded spitter with a glowing mouth
-    r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.35)'); r(c, x - 5, base - 12, 10, 10, col); r(c, x - 3, base - 14, 6, 2, col);
+    r(c, x - 5, base - 12, 10, 10, col); r(c, x - 3, base - 14, 6, 2, col);
     r(c, x - 2, base - 10, 1, 1, '#1c1712'); r(c, x + 1, base - 10, 1, 1, '#1c1712'); r(c, x - 1, base - 7 - f, 2, 2 + f, hurt ? '#ffffff' : k.glow || '#e9862a');
   },
   lurker: ({ c, x, base, col, f }) => {   // v254: a lava lurker, a red head up out of a glowing pool
@@ -881,48 +873,47 @@ export const CODE_ART = {
   },
   puff: ({ c, x, base, col, t, f }) => {   // v253: a soot puff, a little ball of smoke with two bright eyes
     const y = base - 10 + Math.round(Math.sin(t * 7) * 2);
-    r(c, x - 2, base - 1, 4, 1, 'rgba(0,0,0,.25)'); r(c, x - 3, y, 6, 5, col); r(c, x - 4, y + 1, 8, 3, col); r(c, x - 1 - f, y - 1, 2, 1, col);
+    r(c, x - 3, y, 6, 5, col); r(c, x - 4, y + 1, 8, 3, col); r(c, x - 1 - f, y - 1, 2, 1, col);
     r(c, x - 2, y + 2, 1, 1, '#f0cc6a'); r(c, x + 1, y + 2, 1, 1, '#f0cc6a');
   },
   mite: ({ c, x, base, col, f }) => {
-    r(c, x - 5, base - 1, 10, 1, 'rgba(0,0,0,.35)'); r(c, x - 4, base - 6, 8, 5, col); r(c, x - 3, base - 7, 6, 1, col);
+    r(c, x - 4, base - 6, 8, 5, col); r(c, x - 3, base - 7, 6, 1, col);
     [-4, -1, 2].forEach((lx, i) => r(c, x + lx, base - 1 - ((i + f) % 2), 2, 1, '#2b211a')); r(c, x + 2, base - 5, 1, 1, '#e9c46a');
   },
   bat: ({ c, x, base, col, t, f }) => {
     const y = base - 14 + Math.round(Math.sin(t * 6) * 2);
-    r(c, x - 3, base - 1, 6, 1, 'rgba(0,0,0,.25)'); r(c, x - 2, y, 4, 4, col);
+    r(c, x - 2, y, 4, 4, col);
     if (f) { r(c, x - 7, y, 5, 2, col); r(c, x + 2, y, 5, 2, col); } else { r(c, x - 6, y + 2, 4, 2, col); r(c, x + 2, y + 2, 4, 2, col); }
     r(c, x - 1, y + 1, 1, 1, '#e2707a'); r(c, x + 1, y + 1, 1, 1, '#e2707a');
   },
   skeleton: ({ c, x, base, col, f }) => {
-    r(c, x - 4, base - 1, 8, 1, 'rgba(0,0,0,.35)'); r(c, x - 3, base - 16, 6, 5, col); r(c, x - 2, base - 14, 1, 1, '#2b211a'); r(c, x + 1, base - 14, 1, 1, '#2b211a');
+    r(c, x - 3, base - 16, 6, 5, col); r(c, x - 2, base - 14, 1, 1, '#2b211a'); r(c, x + 1, base - 14, 1, 1, '#2b211a');
     r(c, x - 1, base - 11, 2, 6, col); [-4, -3, 2, 3].forEach((lx) => r(c, x + lx - 0.5, base - 10, 1, 1, col)); r(c, x - 3, base - 9, 6, 1, col);
     r(c, x - 2 - f, base - 5, 1, 5, col); r(c, x + 1 + f, base - 5, 1, 5, col);
   },
   wraith: ({ c, x, base, col, t, f }) => {   // v38: a sand wraith, wrapped and swaying
     const sw = Math.round(Math.sin(t * 3));
-    r(c, x - 4, base - 1, 8, 1, 'rgba(0,0,0,.35)'); r(c, x - 3 + sw, base - 16, 6, 6, col); r(c, x - 4, base - 10, 8, 9, col);
+    r(c, x - 3 + sw, base - 16, 6, 6, col); r(c, x - 4, base - 10, 8, 9, col);
     for (let i = 0; i < 4; i++) r(c, x - 4, base - 14 + i * 3, 8, 1, 'rgba(0,0,0,.18)');
     r(c, x - 2 + sw, base - 13, 1, 1, '#e9862a'); r(c, x + 1 + sw, base - 13, 1, 1, '#e9862a'); r(c, x - 3 - f, base - 2, 2, 2, col); r(c, x + 1 + f, base - 2, 2, 2, col);
   },
   rex: ({ c, x, base, col, t, f }) => {   // v38: a scorch rex, a small winged lizard
     const y = base - 13 + Math.round(Math.sin(t * 5) * 2);
-    r(c, x - 4, base - 1, 8, 1, 'rgba(0,0,0,.25)'); r(c, x - 4, y, 9, 5, col); r(c, x + 4, y - 2, 4, 4, col); r(c, x + 6, y - 1, 1, 1, '#e9c46a');
+    r(c, x - 4, y, 9, 5, col); r(c, x + 4, y - 2, 4, 4, col); r(c, x + 6, y - 1, 1, 1, '#e9c46a');
     r(c, x - 7, y + 2, 3, 2, col); if (f) { r(c, x - 3, y - 4, 6, 3, '#e9862a'); } else { r(c, x - 3, y + 4, 6, 2, '#e9862a'); }
   },
   sprite: ({ c, x, base, col, hurt, t, f }) => {   // v39: a magma sprite, a flickering ember with wings
     const y = base - 14 + Math.round(Math.sin(t * 7) * 2);
-    r(c, x - 3, base - 1, 6, 1, 'rgba(0,0,0,.25)'); r(c, x - 3, y, 6, 6, col); r(c, x - 2, y + 1, 4, 4, hurt ? '#ffffff' : '#ffd98a');
+    r(c, x - 3, y, 6, 6, col); r(c, x - 2, y + 1, 4, 4, hurt ? '#ffffff' : '#ffd98a');
     if (f) { r(c, x - 7, y + 1, 4, 2, '#c8352f'); r(c, x + 3, y + 1, 4, 2, '#c8352f'); } else { r(c, x - 6, y + 3, 3, 2, '#c8352f'); r(c, x + 3, y + 3, 3, 2, '#c8352f'); }
   },
   golem: ({ c, x, base, col, hurt, f }) => {   // v39: an ember golem, a slow heap of basalt with a glowing core
-    r(c, x - 6, base - 1, 12, 1, 'rgba(0,0,0,.35)'); r(c, x - 5, base - 15, 10, 13, col); r(c, x - 7, base - 12, 2, 6, col); r(c, x + 5, base - 12, 2, 6, col);
+    r(c, x - 5, base - 15, 10, 13, col); r(c, x - 7, base - 12, 2, 6, col); r(c, x + 5, base - 12, 2, 6, col);
     r(c, x - 2, base - 10, 4, 3, hurt ? '#ffffff' : '#e9862a'); r(c, x - 3, base - 14, 2, 1, '#ffd98a'); r(c, x + 1, base - 14, 2, 1, '#ffd98a');
     r(c, x - 4 - f, base - 2, 3, 2, col); r(c, x + 1 + f, base - 2, 3, 2, col);
   },
   serpent: ({ c, x, base, col, t }) => {
     const y = base - 12 + Math.round(Math.sin(t * 3) * 2);
-    r(c, x - 4, base - 1, 8, 1, 'rgba(0,0,0,.25)');
     for (let i = 0; i < 5; i++) r(c, x - 8 + i * 3, y + Math.round(Math.sin(t * 6 + i) * 2), 4, 4, col);
     r(c, x + 7, y - 1, 4, 4, col); r(c, x + 9, y, 1, 1, '#e9c46a');
   },
@@ -934,7 +925,6 @@ export function drawSlime(c, px, py, color, hurt, phase, kind = 'slime') {
   const lift = Math.round(Math.sin(phase * Math.PI) * 3), x = Math.round(px) - 5, base = Math.round(py);
   if (sheetMonster(c, px, py, kind, color, hurt, !phase ? 0 : phase > 0.8 ? 1 : phase < 0.2 ? 2 : 3, lift)) return;
   const y = base - 8 - lift, col = hurt ? '#ffffff' : color;
-  r(c, x + 1, base - 1, 9, 1, 'rgba(0,0,0,.35)');
   r(c, x + 2, y, 6, 1, col); r(c, x + 1, y + 1, 8, 1, col); r(c, x, y + 2, 10, 5, col);
   r(c, x + 2, y + 1, 2, 2, 'rgba(255,255,255,.45)');
   r(c, x + 3, y + 3, 1, 2, '#1c1712'); r(c, x + 6, y + 3, 1, 2, '#1c1712');
@@ -962,7 +952,6 @@ export function drawFruitTree(c, X, Y, fruit, stage, count, bare) {
     if (f === 4) FRUIT_SPOTS.slice(0, count).forEach(([a, b]) => hangFruit(c, X + a, Y + b, fruit.color));
     return;
   }
-  r(c, X + 2, Y + 14, 12, 2, 'rgba(0,0,0,.2)');
   if (stage === 0) { r(c, cx, Y + 8, 1, 6, trunk); r(c, cx - 3, Y + 8, 3, 2, fruit.leaf); r(c, cx + 1, Y + 6, 3, 2, fruit.leaf); return; }
   if (stage === 1) { r(c, cx, Y + 6, 1, 8, trunk); r(c, cx - 3, Y + 2, 7, 5, fruit.leaf); r(c, cx - 2, Y + 1, 5, 1, fruit.leaf); return; }
   if (stage === 2) { r(c, cx - 1, Y + 6, 2, 8, trunk); r(c, cx - 5, Y - 2, 10, 8, fruit.leaf); r(c, cx - 4, Y - 3, 8, 1, fruit.leaf); r(c, cx - 4, Y - 1, 3, 2, 'rgba(255,255,255,.15)'); return; }
@@ -985,7 +974,6 @@ export function drawGiant(c, X, Y, type) {
     const line = d.line || (d.shape === 'leafy' ? '#4f9440' : d.color);
     return frame(c, tinted(G.sheet, G.layers, [['fruit', d.color], ['line', line], ['ink', null]], G.size), G.cols[d.shape], G.size, X, Y);
   }
-  r(c, X + 3, Y + 42, 42, 4, 'rgba(0,0,0,.25)');
   if (d.shape === 'pod') {
     r(c, cx - 1, Y + 6, 3, 38, '#4f9440');
     [[-18, 8], [4, 4], [-14, 22], [6, 20], [-6, 32]].forEach(([a, b]) => { r(c, cx + a, Y + b, 13, 6, '#6fb552'); r(c, cx + a + 2, Y + b + 6, 9, 2, '#5da34a'); });
@@ -1011,13 +999,13 @@ const DEBRIS_ART = {
   stone: (c, X, Y) => { r(c, X + 3, Y + 8, 10, 6, '#8d8a84'); r(c, X + 4, Y + 7, 7, 1, '#8d8a84'); r(c, X + 4, Y + 8, 4, 2, '#b5b1a8'); r(c, X + 3, Y + 13, 10, 1, '#6a6862'); },
   twig: (c, X, Y) => { for (let i = 0; i < 10; i++) r(c, X + 3 + i, Y + 12 - Math.floor(i / 2), 1, 2, '#7a5a3a'); r(c, X + 7, Y + 7, 1, 3, '#7a5a3a'); r(c, X + 6, Y + 6, 2, 1, '#5da34a'); },
   stump: (c, X, Y) => {
-    r(c, X + 1, Y + 14, 14, 2, 'rgba(0,0,0,.25)'); r(c, X + 2, Y + 5, 12, 10, '#6e4626'); r(c, X, Y + 12, 16, 3, '#6e4626');
+    r(c, X + 2, Y + 5, 12, 10, '#6e4626'); r(c, X, Y + 12, 16, 3, '#6e4626');
     r(c, X + 2, Y + 4, 12, 3, '#c9a06a'); r(c, X + 5, Y + 5, 6, 1, '#a07a4a'); r(c, X + 4, Y + 8, 1, 6, '#5c371e'); r(c, X + 10, Y + 8, 1, 5, '#5c371e');
   },
   copperrock: (c, X, Y) => { r(c, X + 2, Y + 6, 12, 8, '#8d8a84'); r(c, X + 3, Y + 5, 9, 1, '#8d8a84'); r(c, X + 4, Y + 8, 2, 2, '#d98a4a'); r(c, X + 9, Y + 7, 2, 2, '#d98a4a'); r(c, X + 7, Y + 11, 2, 1, '#e8a35e'); r(c, X + 2, Y + 13, 12, 1, '#6a6862'); },
   ironrock: (c, X, Y) => { r(c, X + 2, Y + 6, 12, 8, '#7d7a76'); r(c, X + 3, Y + 5, 9, 1, '#7d7a76'); r(c, X + 4, Y + 8, 2, 2, '#c9ccd6'); r(c, X + 9, Y + 7, 2, 2, '#e8ecf2'); r(c, X + 7, Y + 11, 2, 1, '#c9ccd6'); r(c, X + 2, Y + 13, 12, 1, '#5a5856'); },
   crate: (c, X, Y) => { r(c, X + 2, Y + 5, 12, 10, '#a5753f'); r(c, X + 2, Y + 5, 12, 1, '#c9955a'); r(c, X + 2, Y + 9, 12, 1, '#6e4626'); r(c, X + 7, Y + 5, 2, 10, '#6e4626'); r(c, X + 3, Y + 13, 3, 1, '#5fa8d3'); },
-  alderstump: (c, X, Y) => { r(c, X + 4, Y + 9, 8, 6, '#7a5a3a'); r(c, X + 4, Y + 8, 8, 2, '#c9a06a'); r(c, X + 6, Y + 8, 4, 1, '#a07a4a'); r(c, X + 3, Y + 14, 10, 1, 'rgba(0,0,0,.2)'); },
+  alderstump: (c, X, Y) => { r(c, X + 4, Y + 9, 8, 6, '#7a5a3a'); r(c, X + 4, Y + 8, 8, 2, '#c9a06a'); r(c, X + 6, Y + 8, 4, 1, '#a07a4a');},
 };
 // v83: from the debris sheet once it has loaded, else drawn in code. v181: wash, the season's shift (SEASON_WASH).
 export function drawDebris(c, X, Y, kind, wash) {
@@ -1042,7 +1030,6 @@ function alderArt(c, X, Y, stage, bare, wash) {
     if (!bare) { r(c, cx - stage - 1, Y + 14 - h, stage * 2 + 3, stage + 3, leaf); r(c, cx - stage, Y + 13 - h, stage * 2 + 1, 1, light); }
     return;
   }
-  r(c, X + 1, Y + 14, 14, 2, 'rgba(0,0,0,.25)');
   r(c, cx - 2, Y - 2, 4, 17, trunk); r(c, cx - 4, Y + 13, 8, 2, trunk); r(c, cx + 1, Y + 2, 1, 10, '#5c371e');
   if (bare) { r(c, cx - 7, Y - 8, 1, 6, trunk); r(c, cx + 6, Y - 10, 1, 7, trunk); r(c, cx - 7, Y - 3, 14, 1, trunk); r(c, cx - 1, Y - 18, 2, 16, trunk); r(c, cx - 5, Y - 11, 10, 1, '#f4f8fb'); return; }
   r(c, cx - 7, Y - 20, 14, 22, leaf); r(c, cx - 9, Y - 14, 18, 13, leaf); r(c, cx - 4, Y - 24, 8, 4, leaf); r(c, cx - 5, Y - 21, 6, 4, light); r(c, cx - 8, Y - 12, 4, 3, light);
@@ -1113,7 +1100,6 @@ export function drawPet(c, px, py, kind, look, dir, moving, hat) {
   if (sheetPet(c, px, py, kind, look, dir, moving, hat)) return;
   const left = dir === 'left', x = Math.round(px) - 6, base = Math.round(py), [body, acc] = look;
   const y = base - 9 - (moving && Math.floor(performance.now() / 180) % 2 ? 1 : 0);
-  r(c, x + 1, base - 1, 11, 1, 'rgba(0,0,0,.25)');
   let hx, hy;
   if (kind === 'turtle') {
     r(c, x + 2, y + 4, 9, 4, body); r(c, x + 3, y + 3, 7, 1, body); r(c, x + 4, y + 5, 2, 1, acc); r(c, x + 7, y + 4, 2, 1, acc);
@@ -1141,7 +1127,6 @@ export function drawHorse(c, px, py, dir, moving) {
   }
   const left = dir === 'left', x = Math.round(px) - 9, base = Math.round(py), step = moving ? Math.floor(performance.now() / 120) % 2 : 0;
   const y = base - 14, body = '#8a5a32', dark = '#5c371e';
-  r(c, x + 1, base - 1, 17, 1, 'rgba(0,0,0,.25)');
   r(c, x + 3, y + 5, 12, 6, body); r(c, x + 4, y + 4, 10, 1, body);
   [4, 6, 12, 14].forEach((lx, i) => r(c, x + lx, y + 11, 1, 3 - (step && i % 2 ? 1 : 0), dark));
   const hx = left ? x - 1 : x + 14;

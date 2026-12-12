@@ -43,7 +43,8 @@ import './systems/livestock.js';
 import './systems/coop.js';
 import './systems/mine.js';
 import './systems/caveMood.js';   // roadmap 161: each cave band's air and light
-import './systems/lighting.js';   // the lighting engine: one pass for every dark and light, shadows from walls and the sun
+import './systems/lighting.js';   // the lighting engine: one pass for every dark and light, light spreading past walls
+import './systems/castshadows.js';   // roadmap 179: shadows on the ground, from the casters and the lights
 import './systems/skylight.js';   // the light of the hour over the open air
 import './systems/caveLight.js';   // roadmap 164: what glows in a cave lights it
 import './systems/ice.js';

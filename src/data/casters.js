@@ -1,0 +1,43 @@
+// Roadmap 179: what casts a shadow on the ground, and how big it stands (systems/castshadows.js, data/lighting.js
+// SHADOW). A caster is { x, y (its feet, world px), w (px across where it meets the ground), h (px tall, how long its
+// shadow grows), a (how dark its pool is, 1 as SHADOW.pool; a flyer's is fainter), still (it is painted into the
+// map's picture: its own body is kept clear of the shadow a light throws behind it) }. The art never draws a shadow
+// on the ground: a new thing that stands gets an entry here and a caster where it is drawn.
+// Nothing here is saved.
+import { ROCKS } from './minerals.js';
+import { DEADTREE } from './duskmarch.js';
+
+// Things that move or are placed, by kind: { w, h, a?, dx? (feet right of the point drawn at), dy? (below it) }.
+export const CASTERS = {
+  person: { w: 9, h: 26 },
+  child: { w: 7, h: 12 }, crawler: { w: 8, h: 7 },
+  chicken: { w: 7, h: 9 }, coop: { w: 7, h: 10 }, animal: { w: 13, h: 18 }, horse: { w: 14, h: 22 },
+  pet: { w: 8, h: 10 }, cat: { w: 7, h: 8 }, penAnimal: { w: 15, h: 18 },
+  bird: { w: 8, h: 6, a: 0.55, dy: 1 }, bigBird: { w: 10, h: 7, a: 0.55, dy: 1 }, hoppingBird: { w: 6, h: 6, a: 0.35, dy: 1 },
+  slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 },
+  fruitTree: { w: 12, h: 30, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
+};
+
+// The farm's debris that stands (systems/clearing.js), by kind, feet at the tile's (8, 14); an alder by its stage
+// (0 a cone to 4 grown, two tiles tall). Grass, weeds and twigs lie flat and cast none.
+const ROCK = { w: 12, h: 11, sw: 14, sh: 11, dy: 14 };
+export const DEBRIS_CASTERS = {
+  stone: { w: 10, h: 7 }, stump: { w: 13, h: 10 }, copperrock: { w: 12, h: 9 }, ironrock: { w: 12, h: 9 }, crate: { w: 12, h: 10 },
+  alderstump: { w: 10, h: 7 }, meteorite: { w: 13, h: 11 }, boulder: ROCK,
+  alder: [{ w: 5, h: 4 }, { w: 5, h: 10 }, { w: 7, h: 14 }, { w: 9, h: 18 }, { w: 12, h: 40 }],
+};
+
+// A creature's footprint (data/sprites.js MONSTER_KINDS shadow: [dx, width, alpha]): its pool where its art put one.
+export const creatureCaster = ([dx, w, a]) => ({ w, h: Math.round(w * 1.7), a: a / 0.3, dx: dx + w / 2 });
+
+// Tiles painted into a map's picture that stand, by the map's base (open: no base, outdoors): { w, h, sw, sh (the
+// body's size, kept clear of its own shadow), dy (feet down from the tile's top) }. Mine rocks (data/minerals.js
+// ROCKS) stand like boulders. Rooms have none: their furniture is drawn with its own shading.
+const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
+export const TILE_CASTERS = {
+  open: { T: TREE, R: ROCK, [DEADTREE]: DEAD },
+  cave: { T: TREE, R: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, ROCK])) },
+};
+export const tileCastersOf = (map) => (map?.plan || map?.base === 'house' ? null : map?.base === 'cave' ? TILE_CASTERS.cave : !map?.base ? TILE_CASTERS.open : null);
+// A set-piece (data/setPieces.js, on map.pieces: { x, y, w, h } in tiles) stands on its bottom row.
+export const pieceCaster = (p, T) => ({ x: (p.x + p.w / 2) * T, y: (p.y + p.h) * T - 3, w: p.w * T * 0.8, h: p.h * T * 0.9, sw: p.w * T, sh: p.h * T, still: true });

@@ -17,5 +17,5 @@ addDark(({ map, minute }) => {
 });
 addLight(({ map, minute, viewer }) => {
   if (!daylit(map) || lightAt(minute).time < NIGHT_FROM) return null;
-  return [{ x: viewer.x, y: viewer.y, ...SKY.around(T) }];
+  return [{ x: viewer.x, y: viewer.y, ...SKY.around(T), casts: false }];   // roadmap 179: the night opening round you is no lamp
 });

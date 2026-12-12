@@ -30,7 +30,7 @@ export const HORSE = { sheet: 'horse', size: 24, origin: [-12, -24] };
 // off, mid-hop); one band per shape and layer, tinted like the person sheet: body to the monster's colour (white while
 // hurt), glow to the kind's glow colour, line (the outline) to a dark shade of the body, or to rim: a lighter outline
 // so a dark kind reads on a dark floor; ink as is. Flyers are drawn at rest height. Per kind: shadow [dx, width,
-// alpha] drawn in code on the ground, bob: the speed of the 2 px rise and fall (0: none), sway: the speed of a 1 px
+// alpha], its footprint for the lighting engine's shadow (data/casters.js creatureCaster, roadmap 179), bob: the speed of the 2 px rise and fall (0: none), sway: the speed of a 1 px
 // side to side.
 // v81 crops.png: 16x16 frames over the tile (origin: its top-left); columns are the stages below, the ripe ones by
 // crop shape. Bands as the person sheet: plant and shine as is, fruit tinted to the crop's colour, top to its top
@@ -49,13 +49,13 @@ export const FORAGE_SHEET = {
     'cinderberry', 'mistlily'],
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
-// from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow, shadow). Fruit is drawn in code.
+// from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
 export const TREES_SHEET = { sheet: 'trees', w: 24, h: 32, origin: [-4, -16], layers: ['leaf', 'ink'], bare: 5 };
 
 // v83 debris.png: 16x16 frames over the tile, one row, in this order (colours drawn in).
 export const DEBRIS_SHEET = { sheet: 'debris', size: 16, order: ['grass', 'weeds', 'stone', 'twig', 'stump', 'copperrock', 'ironrock', 'crate', 'alderstump', 'meteorite'] };
 // v83 giants.png: giant crops, 48x48 frames over their 3x3 tiles, a column per shape. Bands: fruit (tinted to the
-// crop's colour), line (its line colour), ink (stems, leaves, shadow).
+// crop's colour), line (its line colour), ink (stems, leaves). No sheet draws a ground shadow: the lighting engine casts them (roadmap 179).
 export const GIANTS_SHEET = { sheet: 'giants', size: 48, layers: ['fruit', 'line', 'ink'], cols: { pod: 0, round: 1, leafy: 2 } };
 
 // v84 placed.png: crafted objects; furniture.png: furniture by shape. 16x32 frames, the tile at the bottom

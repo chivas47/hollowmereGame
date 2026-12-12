@@ -14,6 +14,8 @@ import { addItem } from './quality.js';
 import { lean } from './wind.js';
 import { drawSwaying } from '../render/sway.js';
 import { WIND } from '../data/atmosphere.js';
+import { casterOf } from './castshadows.js';   // roadmap 179
+import { CASTERS } from '../data/casters.js';
 
 const trees = () => Object.entries(G.S.placed).filter(([, p]) => TREES[p.kind]);
 const indoors = (k) => parsePlaceKey(k).map === 'greenhouse';
@@ -63,6 +65,7 @@ addInteraction(73, ({ tx, ty, tile, mapId }) => {
 
 addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow()).map(({ p, x, y, map }) => ({
   y: (y + 1) * T - 1,
+  shadow: casterOf('fruitTree', x * T, y * T, { h: Math.round(CASTERS.fruitTree.h * (0.3 + 0.175 * stage(p))), w: stage(p) < 2 ? 6 : CASTERS.fruitTree.w }),   // roadmap 179: a sapling's shadow is small
   draw: (c) => drawSwaying(c, x * T - 4, y * T - 16, 24, 32, lean(x * T), WIND.sprite,   // v103: crowns lean in the wind
     (g) => drawFruitTree(g, x * T, y * T, FRUIT[TREES[p.kind].fruit], stage(p), p.fruit || 0, map !== 'greenhouse' && today().season === 'Winter')),
 })));

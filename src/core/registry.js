@@ -52,10 +52,16 @@ const gather = (list, ctx) => {
 export const collectDarks = (ctx) => gather(darks, ctx);
 export const collectLights = (ctx) => gather(lights, ctx);
 
-// Entities: things drawn sorted by their y (player, NPCs, animals later).
+// Entities: things drawn sorted by their y (player, NPCs, animals later). An entity that stands on the ground carries
+// its shadow's caster as `shadow` (one or a list; systems/castshadows.js casterOf, data/casters.js).
 const entityProviders = [];
 export function addEntities(fn) { entityProviders.push(fn); }
 export function collectEntities() { return entityProviders.flatMap((fn) => fn()); }
+// Roadmap 179: casters of what a layer draws standing on the ground (the birds on the grass), for the map being drawn:
+// fn() returns a list of casters (data/casters.js) or null.
+const casterProviders = [];
+export function addCasters(fn) { casterProviders.push({ fn }); }
+export const collectCasters = () => gather(casterProviders, undefined);
 
 // Updaters: called every frame while the game is not paused.
 // The hostile world (monsters and their shots, timed hazards, bombs, night spawns) registers with addWorldUpdater:

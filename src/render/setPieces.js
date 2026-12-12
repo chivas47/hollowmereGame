@@ -1,7 +1,7 @@
 // Roadmap 167: the art of a mine floor's set-pieces (data/setPieces.js), drawn into the floor's background a tile at
 // a time (render/renderer.js paint), each tile clipped from the whole piece so a tile repainted in place draws the same.
 // A piece's body is a shape (inside(x, y), in its own pixels) outlined, lit from above and shaded below in its band's
-// stone; then its details.
+// stone; then its details. Its shadow on the floor is the engine's (roadmap 179, data/casters.js pieceCaster).
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { SET_PIECES } from '../data/setPieces.js';
@@ -24,12 +24,10 @@ function body(g, X, Y, w, h, inside, k) {
     r(g, X + x, Y + y, 1, 1, edge ? k.o : up === 2 ? k.h : up === 3 || left === 2 ? k.l : down <= 3 || right === 2 ? k.d : k.m);
   }
 }
-const shadow = (g, X, Y, w) => { r(g, X + 2, Y, w - 3, 1, 'rgba(0,0,0,.34)'); r(g, X + 4, Y + 1, w - 7, 1, 'rgba(0,0,0,.16)'); };
 const BARK = inks('#6a4a30'), WOOD = '#c89a60', RING = '#9a7040', MOSS = ['#3e5a24', '#6a8a3a'];
 
 export const PIECE_ART = {
   trunk(g, X, Y, k, R) {   // a fallen trunk, its roots torn up at one end, moss along its back
-    shadow(g, X, Y + 29, 46);
     for (let i = 0; i < 7; i++) {   // the roots
       let x = 9, y = 14 + i * 2;
       for (let s = 0; s < 9; s++) { r(g, X + x, Y + y, 1, 1, s < 3 ? BARK.d : BARK.o); x -= 1; y += Math.round((R() - 0.5) * 2.4) + (i < 3 ? -1 : i > 4 ? 1 : 0) * (s % 2); y = Math.max(1, Math.min(30, y)); }
@@ -41,7 +39,6 @@ export const PIECE_ART = {
     for (let i = 0; i < 5; i++) { const x = 9 + (R() * 30 | 0); r(g, X + x, Y + 11, 4, 2, MOSS[0]); r(g, X + x + 1, Y + 11, 2, 1, MOSS[1]); }
   },
   stump(g, X, Y, k, R) {   // a great stump, cut long ago, its roots gripping the floor
-    shadow(g, X, Y + 29, 30);
     [[3, 26, -1], [27, 26, 1], [8, 28, -1], [22, 28, 1]].forEach(([x, y, d]) => { r(g, X + x - (d < 0 ? 4 : 0), Y + y, 5, 2, BARK.o); r(g, X + x - (d < 0 ? 3 : 0), Y + y, 3, 1, BARK.m); });
     body(g, X + 4, Y + 8, 24, 21, box(0, 0, 23, 20), BARK);
     for (let i = 0; i < 4; i++) r(g, X + 7 + i * 5, Y + 14, 1, 12, BARK.d);
@@ -50,7 +47,6 @@ export const PIECE_ART = {
     for (let i = 0; i < 3; i++) r(g, X + 6 + (R() * 18 | 0), Y + 13, 3, 1, MOSS[0]);
   },
   head(g, X, Y, k, R) {   // a great stone head, toppled on its side, eyes shut
-    shadow(g, X, Y + 29, 30);
     body(g, X + 2, Y + 4, 28, 26, any(ell(14, 13, 13, 12), box(4, 16, 23, 25)), k);
     r(g, X + 9, Y + 12, 5, 1, k.o); r(g, X + 18, Y + 12, 5, 1, k.o); r(g, X + 10, Y + 13, 3, 1, k.d); r(g, X + 19, Y + 13, 3, 1, k.d);   // shut eyes
     r(g, X + 15, Y + 13, 2, 6, k.d); r(g, X + 14, Y + 19, 4, 1, k.o);   // the nose
@@ -59,7 +55,6 @@ export const PIECE_ART = {
     for (let i = 0; i < 4; i++) { const x = 6 + (R() * 18 | 0); r(g, X + x, Y + 5 + (R() * 3 | 0), 3, 1, MOSS[0]); }
   },
   column(g, X, Y, k, R) {   // a broken column on its plinth, rubble at its foot
-    shadow(g, X, Y + 30, 16);
     const top = 3 + (R() * 4 | 0);
     body(g, X + 1, Y + 26, 14, 5, box(0, 0, 13, 4), k);
     body(g, X + 3, Y + top, 10, 27 - top, (x, y) => y > (x < 5 ? x % 3 : (9 - x) % 4), k);
@@ -67,14 +62,12 @@ export const PIECE_ART = {
     r(g, X, Y + 29, 2, 2, k.m); r(g, X + 14, Y + 28, 2, 2, k.d);
   },
   icefall(g, X, Y, k, R) {   // ice frozen in a fall from the roof, white streaks down it
-    shadow(g, X, Y + 29, 30);
     const tips = Array.from({ length: 8 }, () => 1 + (R() * 9 | 0));
     body(g, X + 1, Y + 1, 30, 29, (x, y) => y > tips[Math.floor(x / 4)] + Math.abs((x % 4) - 1.5) * 2 && y < 28 - Math.abs(x - 14.5) * 0.25, k);
     for (let i = 0; i < 6; i++) { const x = 4 + i * 4 + (R() * 2 | 0); r(g, X + x, Y + 10 + (R() * 4 | 0), 1, 10 + (R() * 6 | 0), '#ffffff'); }
     r(g, X + 6, Y + 26, 20, 2, 'rgba(255,255,255,.35)');
   },
   sarcophagus(g, X, Y, k, R) {   // a stone coffin, a figure carved on its lid
-    shadow(g, X, Y + 14, 32);
     body(g, X + 1, Y + 2, 30, 13, box(0, 0, 29, 12), k);
     r(g, X + 3, Y + 4, 26, 1, k.o); r(g, X + 3, Y + 11, 26, 1, k.o);
     r(g, X + 6, Y + 6, 4, 4, k.l); r(g, X + 10, Y + 7, 14, 2, k.l); r(g, X + 13, Y + 6, 2, 4, k.d);   // the figure: head, body, crossed hands
@@ -82,7 +75,6 @@ export const PIECE_ART = {
     if (R() < 0.5) { r(g, X + 20, Y + 2, 6, 2, k.o); r(g, X + 21, Y + 3, 4, 1, '#1a1410'); }   // the lid knocked aside
   },
   forge(g, X, Y, k, R) {   // a fallen-in furnace, coals still glowing in its mouth
-    shadow(g, X, Y + 29, 30);
     body(g, X + 2, Y + 4, 28, 26, any(ell(14, 14, 13, 13), box(1, 14, 26, 25)), k);
     for (let y = 9; y < 26; y += 4) for (let x = 3 + (y % 8 ? 2 : 0); x < 26; x += 6) r(g, X + 2 + x, Y + 4 + y, 4, 1, k.d);   // the brick courses
     r(g, X + 9, Y + 17, 14, 11, k.o); r(g, X + 10, Y + 18, 12, 10, '#2a0e06');
@@ -90,7 +82,6 @@ export const PIECE_ART = {
     r(g, X + 6, Y + 3, 5, 3, k.o); r(g, X + 20, Y + 5, 4, 2, k.o);   // where its dome fell in
   },
   geode(g, X, Y, k, R) {   // a geode the size of a cart, split open, its hollow full of crystal
-    shadow(g, X, Y + 29, 30);
     body(g, X + 1, Y + 3, 30, 27, ell(15, 14, 14.5, 13), k);
     r(g, X + 7, Y + 9, 18, 16, k.o); r(g, X + 8, Y + 10, 16, 14, '#1c1230');
     for (let i = 0; i < 7; i++) {
@@ -99,13 +90,11 @@ export const PIECE_ART = {
     }
   },
   basalt(g, X, Y, k, R) {   // a column of basalt, six-sided, its top worn flat
-    shadow(g, X, Y + 30, 16);
     const top = 4 + (R() * 8 | 0);
     body(g, X + 1, Y + top, 14, 30 - top, (x, y) => !(y < 3 && (x < 2 - y || x > 11 + y)), k);
     r(g, X + 3, Y + top + 1, 10, 3, k.h); r(g, X + 7, Y + top + 5, 1, 24 - top, k.d); r(g, X + 3, Y + top + 5, 1, 24 - top, k.l);
   },
   cairn(g, X, Y, k, R) {   // stones stacked by someone long gone
-    shadow(g, X, Y + 30, 16);
     [[0, 23, 16, 8], [2, 16, 12, 8], [3, 10, 10, 7], [5, 4, 7, 7]].forEach(([x, y, w, h], i) => body(g, X + x + (i % 2 ? (R() * 2 | 0) : 0), Y + y, w, h, ell(w / 2, h / 2, w / 2, h / 2), k));
   },
 };

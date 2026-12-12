@@ -7,6 +7,7 @@ import { on } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { RANCH_PEN, PEN_LIFE } from '../data/ranch.js';
 import { drawPenAnimal } from '../render/wildlife.js';
+import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 const MAP = 'village';
 let herd = [];
@@ -63,4 +64,4 @@ export function penFrame(a) {
   if (a.state === 'graze') return Math.floor(a.chew * 1.6) % 3 === 2 ? 6 : 5;
   return a.state === 'call' ? 7 : 0;
 }
-addEntities(() => (mapNow() !== MAP ? [] : herd.map((a) => ({ y: a.y, draw: (c) => drawPenAnimal(c, a.x, a.y, a.kind, penFrame(a), a.left) }))));
+addEntities(() => (mapNow() !== MAP ? [] : herd.map((a) => ({ y: a.y, shadow: casterOf('penAnimal', a.x, a.y), draw: (c) => drawPenAnimal(c, a.x, a.y, a.kind, penFrame(a), a.left) }))));

@@ -4,7 +4,8 @@ import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
 import { emit } from '../core/events.js';
-import { addLayer, addUpdater } from '../core/registry.js';
+import { addLayer, addUpdater, addCasters } from '../core/registry.js';
+import { casterOf } from './castshadows.js';   // roadmap 179
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { underSky } from '../data/weather.js';
@@ -241,8 +242,11 @@ export function birdFrame(b) {
   if (b.mode === 'peck') return (b.peck % PECK.every) < PECK.down ? 2 : 0;   // v278: about one peck a second, not five
   return b.mode === 'look' ? 1 : b.mode === 'hop' ? 3 : 0;
 }
+const birdsHere = () => underSky(mapNow()) || !!BIRD_PLACES[mapNow()];
+// Roadmap 179: a bird on the ground casts a shadow (systems/castshadows.js); one in the air, none.
+addCasters(() => (!birdsHere() ? null : fauna.birds.filter((b) => !(b.flee || b.land)).map((b) => casterOf(b.mode === 'hop' ? 'hoppingBird' : BIRD_SPECIES[b.sp].shape === 'crow' || BIRD_SPECIES[b.sp].shape === 'gull' ? 'bigBird' : 'bird', b.x, b.y))));
 addLayer(40, (c) => {
-  if (!underSky(mapNow()) && !BIRD_PLACES[mapNow()]) return;   // v279: no hour cut-off: they fly off at dusk instead
+  if (!birdsHere()) return;   // v279: no hour cut-off: they fly off at dusk instead
   for (const b of fauna.birds) {   // v276 (92a): from the bird sheet (render/wildlife.js)
     drawBird(c, b.x, b.y, birdFrame(b), b.left, BIRD_SPECIES[b.sp], b.flee || b.land ? 4 : b.mode === 'hop' ? 2 : 0);
   }

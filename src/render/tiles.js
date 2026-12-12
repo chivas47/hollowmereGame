@@ -187,7 +187,6 @@ export function treeStamp(x, y, p) {
 export function drawTree(g, x, y, p) { g.drawImage(treeStamp(x, y, p), x * T, y * T); }
 function paintTree(g, X, Y, crown, flip, p) {
   const col = { L: p.trl, l: p.tr, k: p.trd }, line = tone(p.trd, 0.55);
-  r(g, X + 2, Y + 13, 12, 2, 'rgba(0,0,0,.18)'); r(g, X + 4, Y + 14, 8, 1, 'rgba(0,0,0,.12)');
   r(g, X + 6, Y + 9, 4, 6, '#3f2a18'); r(g, X + 7, Y + 9, 2, 6, '#6b4a2b'); r(g, X + 7, Y + 9, 1, 6, '#8a6440');
   r(g, X + 5, Y + 14, 6, 1, '#3f2a18'); r(g, X + 6, Y + 14, 4, 1, '#6b4a2b'); r(g, X + 8, Y + 12, 1, 1, '#4e3420');
   for (const [cx, cy, v] of crown.g) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, col[v]);
@@ -319,10 +318,9 @@ export function drawBrokenBridge(g, x, y, p) {
   if (p.snow) { r(g, X, Y + 5, 2, 1, SNOW); r(g, X + 14, Y + 6, 2, 1, SNOW); }
 }
 
-// v204: a boulder, lit from the top left, with a crack, a few chips and a shadow on the ground; snow on its top.
+// v204: a boulder, lit from the top left, with a crack and a few chips; snow on its top (179: its shadow is the engine's).
 export function drawRock(g, x, y, p) {
   const X = x * T, Y = y * T;
-  r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.22)');
   r(g, X + 3, Y + 4, 10, 1, '#4a4743'); r(g, X + 2, Y + 5, 12, 9, '#4a4743'); r(g, X + 1, Y + 7, 14, 6, '#4a4743');
   r(g, X + 3, Y + 5, 10, 8, '#8d8a85'); r(g, X + 2, Y + 7, 12, 5, '#8d8a85');
   r(g, X + 3, Y + 5, 6, 2, '#b4b0aa'); r(g, X + 2, Y + 7, 3, 2, '#a5a29c'); r(g, X + 4, Y + 5, 2, 1, '#d0ccc4');
@@ -1381,7 +1379,7 @@ function railing(g, x, y) {
 }
 function deadTree(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 53 + y * 151), bark = '#4a3a2e', hi = '#6a5644', f = R() < 0.5 ? 1 : -1;
-  r(g, X + 3, Y + 14, 10, 2, 'rgba(0,0,0,.3)'); r(g, X + 6, Y + 4, 4, 11, bark); r(g, X + 6, Y + 4, 1, 11, hi);
+  r(g, X + 6, Y + 4, 4, 11, bark); r(g, X + 6, Y + 4, 1, 11, hi);
   r(g, X + 8 + f * 2, Y + 2, 2, 4, bark); r(g, X + 3, Y + 6, 3, 2, bark); r(g, X + 1, Y + 4, 2, 2, bark); r(g, X + 10, Y + 8, 4, 2, bark); r(g, X + 13, Y + 6, 2, 2, bark);
   r(g, X + 5, Y + 1, 2, 3, bark); if (p.snow) { r(g, X + 6, Y + 4, 4, 1, '#e8eef0'); r(g, X + 10, Y + 8, 4, 1, '#e8eef0'); }
 }

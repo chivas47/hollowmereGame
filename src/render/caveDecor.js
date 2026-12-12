@@ -356,7 +356,6 @@ export function dressRock(g, x, y, look, draw, t) {
   const c = scratch.getContext('2d');
   c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, T, T);
   if (m.shapes) {
-    r(g, x * T + 2, y * T + 14, 13, 1, 'rgba(0,0,0,.34)'); r(g, x * T + 3, y * T + 15, 11, 1, 'rgba(0,0,0,.16)');   // its shadow on the floor
     bandRock(c, m, x, y, ROCKS[t]?.ore);
   } else { c.save(); c.translate(-x * T, -y * T); draw(c); c.restore(); }
   c.globalCompositeOperation = 'source-atop';

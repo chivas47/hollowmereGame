@@ -1,7 +1,7 @@
 # Builds assets/sprites/giants.png (v200): python3 tools/sprites/giants.py assets/sprites/giants.png [preview.png]
 # Layout (assets/sprites/README.md): giant crops, 48x48 frames over their 3x3 tiles. Columns (GIANTS_SHEET.cols): pod,
 # round, leafy. Bands: fruit (grey, tinted to the crop's colour), line (grey, tinted to its line colour), ink (stems,
-# leaves, shadow and the see-through white shine; drawn as is, last).
+# leaves and the see-through white shine (no ground shadow: roadmap 179, the engine's); drawn as is, last).
 #
 # The shapes are worked out rather than typed: a gourd of ribbed segments, a head of leaves with veins, and pods on a
 # leafy vine, each lit from the top left. Fruit and line tones are grey (255 light, 205 mid, 160 deep) with a 95
@@ -157,11 +157,6 @@ def build(path, preview=None):
         tinted = set(fruit) | set(line)
         solid = tinted | set(ink)
         put = lambda band, x, y, c: img.putpixel((n * S + x, GL[band] * S + y), c)
-        # Ground shadow.
-        for x in range(4, 44):
-            for y in (44, 45, 46):
-                d = ((x + 0.5 - 24) / 20) ** 2 + ((y + 0.5 - 45) / 1.8) ** 2
-                if d <= 1 and (x, y) not in solid: put('ink', x, y, (0, 0, 0, 70 if d < 0.6 else 40))
         for (i, j) in sorted(solid, key=lambda k: (k[1], k[0])):
             for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
                 if q in solid or not (0 <= q[0] < S and 0 <= q[1] < S): continue

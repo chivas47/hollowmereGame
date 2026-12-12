@@ -30,6 +30,7 @@ import { SEASON_WASH } from '../data/sprites.js';
 import { pickUp, tileFor } from './placeables.js';
 import { giantAt } from './giants.js';
 import { has } from './professions.js';
+import { DEBRIS_CASTERS } from '../data/casters.js';   // roadmap 179
 
 const grid = () => MAPS.farm.grid;
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
@@ -329,7 +330,8 @@ addEntities(() => {
     if (walkable(d)) continue;
     const [x, y] = k.split(',').map(Number);
     const wash = washOf(d.kind);
-    out.push({ y: (y + 1) * T - 2, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
+    const foot = d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
+    out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
       : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
         : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
   }
