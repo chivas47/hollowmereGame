@@ -30,5 +30,6 @@ export const DEFAULT_PROFILE = {
   look: { skin: LOOKS.skin[0], hair: LOOKS.hair[0], shirt: LOOKS.shirt[0], pants: LOOKS.pants[0], long: false },
 };
 
-// The palette drawPerson() uses for the player (the straw hat stays).
-export const playerPal = (profile) => ({ hat: '#d9a441', band: '#b5452f', ...(profile || DEFAULT_PROFILE).look });
+// The palette drawPerson() uses for the player: the look alone, bare-headed (the new game screen shows no hat). A hat
+// comes from what you wear (systems/clothing.js outfitPal); a new farmer owns the straw hat but does not start in it.
+export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look });
