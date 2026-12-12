@@ -1,8 +1,9 @@
 // The lighting engine's drawing (systems/lighting.js decides what is dark and lit; data/lighting.js holds the
 // shapes). One shade per view, as large as the view: each dark fills it, each light's cut is lifted out of it, then
 // it is laid over the world and each light's glow added on top. Every falloff is a sprite drawn once and stretched,
-// so a frame draws images, never gradients. A light whose walls cast shadows is clipped to the area it reaches; one
-// that never moves keeps that clipped stamp, so a field of shadowed lights costs one image each a frame.
+// so a frame draws images, never gradients. A light that walls stop is masked by how far it spreads past them
+// (systems/lightspread.js: a few cells to a tile, stretched smoothly, so it fades round corners); one that never moves
+// keeps its masked stamp, so a field of torches costs one image each a frame.
 import { STAMP_BUDGET } from '../data/lighting.js';
 
 const SIZE = 128;   // falloff sprites, px across: stretched smoothly, a soft light shows no steps at any size
@@ -37,36 +38,90 @@ function viewCanvas(name, v) {
 }
 const clearView = (x, v) => x.clearRect(v.x, v.y, Math.ceil(v.w), Math.ceil(v.h));
 
-// Shadowed stamps of lights that never move: key -> { cut, glow, px }, least recently used first.
+// How far a light spreads (systems/lightspread.js field), as a mask: one pixel a cell, white, its alpha the light
+// that reaches it. Drawn stretched with smoothing, so it fades from cell to cell. Kept with its field.
+const masks = new WeakMap();
+function maskOf(f) {
+  let m = masks.get(f);
+  if (m) return m;
+  const cv = canvas(f.cols, f.rows), x = cv.getContext('2d'), img = x.createImageData(f.cols, f.rows), d = img.data;
+  for (let k = 0; k < f.v.length; k++) { const o = k * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(f.v[k] * 255); }
+  x.putImageData(img, 0, 0);
+  m = { cv, x: f.x, y: f.y, w: f.cols * f.cell, h: f.rows * f.cell };
+  masks.set(f, m);
+  return m;
+}
+// Draws falloff `shape` in `rgb`, radius r round (L.x, L.y), masked by field f, into g whose top left is world (ox, oy).
+function masked(g, L, shape, rgb, r, f, ox, oy) {
+  const m = maskOf(f);
+  g.save();
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;
+  g.drawImage(falloff(shape, rgb), L.x - r - ox, L.y - r - oy, r * 2, r * 2);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(m.cv, m.x - ox, m.y - oy, m.w, m.h);
+  g.restore();
+}
+
+// Masked stamps of lights that never move: key -> { cut, glow, ox, oy, w, h, px }, least recently used first.
 const stamps = new Map();
 let stampPx = 0;
 export function dropStamps() { stamps.clear(); stampPx = 0; }
-function stampOf(L, key, region) {
-  let s = stamps.get(key);
-  if (s) { stamps.delete(key); stamps.set(key, s); return s; }
+const boxOf = (L, r) => { const ox = Math.floor(L.x - r), oy = Math.floor(L.y - r); return { ox, oy, w: Math.ceil(L.x + r) - ox, h: Math.ceil(L.y + r) - oy }; };
+function stampOf(L) {
+  let s = stamps.get(L.stampKey);
+  if (s) { stamps.delete(L.stampKey); stamps.set(L.stampKey, s); return s; }
   // Laid on whole pixels, so a light at its own size is copied, not resampled.
-  const ox = Math.floor(L.x - L.reach), oy = Math.floor(L.y - L.reach), w = Math.ceil(L.x + L.reach) - ox, h = Math.ceil(L.y + L.reach) - oy;
-  const make = (shape, rgb, r) => {
-    const cv = canvas(w, h), x = cv.getContext('2d');
-    x.translate(-ox, -oy); x.clip(region);
-    x.drawImage(falloff(shape, rgb), L.x - r, L.y - r, r * 2, r * 2);
-    return cv;
-  };
+  const { ox, oy, w, h } = boxOf(L, L.reach);
+  const make = (shape, rgb, r) => { const cv = canvas(w, h); masked(cv.getContext('2d'), L, shape, rgb, r, L.field, ox, oy); return cv; };
   s = { cut: L.cut > 0 ? make(L.shape, '0,0,0', L.r) : null, glow: L.glow ? make(L.glow.shape || L.shape, L.glow.rgb, L.glow.r ?? L.r) : null, ox, oy, w, h, px: 0 };
   s.px = w * h * ((s.cut ? 1 : 0) + (s.glow ? 1 : 0));
-  stamps.set(key, s); stampPx += s.px;
+  stamps.set(L.stampKey, s); stampPx += s.px;
   while (stampPx > STAMP_BUDGET && stamps.size > 1) { const [k, o] = stamps.entries().next().value; stamps.delete(k); stampPx -= o.px; }
   return s;
 }
+// A moving light that walls stop (yours) is drawn straight from its field each frame: its falloff worked out on the
+// field's cells, times how much reaches each, as one small image stretched smoothly. One image, not three full-size
+// passes; at a cell a quarter of a tile across, a light this large shows no steps.
+const strength = (shape, t) => {
+  if (t >= 1) return 0;
+  for (let i = 1; i < shape.length; i++) if (t <= shape[i][0]) { const [a, p] = shape[i - 1], [b, q] = shape[i]; return b === a ? q : p + (q - p) * (t - a) / (b - a); }
+  return 0;
+};
+let cells = null, cellsImg = null, cellsFor = null;   // what is on cells now (standing still draws it again as it is)
+function drawCells(x, L, shape, rgb, r, f) {
+  const same = cellsFor && cellsFor.f === f && cellsFor.x === L.x && cellsFor.y === L.y && cellsFor.r === r && cellsFor.shape === shape && cellsFor.rgb === rgb;
+  if (!same) paintCells(L, shape, rgb, r, f);
+  const was = x.imageSmoothingEnabled;
+  x.imageSmoothingEnabled = true;
+  x.drawImage(cells, 0, 0, f.cols, f.rows, f.x, f.y, f.cols * f.cell, f.rows * f.cell);
+  x.imageSmoothingEnabled = was;
+}
+function paintCells(L, shape, rgb, r, f) {
+  cellsFor = { f, x: L.x, y: L.y, r, shape, rgb };
+  if (!cells) cells = canvas(f.cols, f.rows);
+  if (cells.width < f.cols || cells.height < f.rows) Object.assign(cells, { width: Math.max(cells.width, f.cols), height: Math.max(cells.height, f.rows) });
+  const g = cells.getContext('2d');
+  if (!cellsImg || cellsImg.width !== f.cols || cellsImg.height !== f.rows) cellsImg = g.createImageData(f.cols, f.rows);
+  const d = cellsImg.data, [R, G, B] = rgb.split(',').map(Number), inv = 1 / r;
+  for (let j = 0, k = 0; j < f.rows; j++) {
+    const dy = f.y + (j + 0.5) * f.cell - L.y;
+    for (let i = 0; i < f.cols; i++, k++) {
+      const dx = f.x + (i + 0.5) * f.cell - L.x, o = k * 4, v = f.v[k];
+      d[o] = R; d[o + 1] = G; d[o + 2] = B;
+      d[o + 3] = v ? Math.round(255 * v * strength(shape, Math.sqrt(dx * dx + dy * dy) * inv)) : 0;
+    }
+  }
+  g.putImageData(cellsImg, 0, 0);
+}
 
-// One light's cut (into the shade x) or glow (onto the world c): its falloff, at strength a and size k, inside its
-// region when walls stop it.
+// One light's cut (into the shade x) or glow (onto the world c): its falloff, at strength a and size k, masked by
+// how far it spreads when walls stop it.
 function put(x, L, which, a, k) {
   if (a <= 0.004) return;
-  const r = (which === 'cut' ? L.r : L.glow.r ?? L.r) * k, shape = which === 'cut' ? L.shape : L.glow.shape || L.shape;
+  const r = (which === 'cut' ? L.r : L.glow.r ?? L.r) * k, shape = which === 'cut' ? L.shape : L.glow.shape || L.shape, rgb = which === 'cut' ? '0,0,0' : L.glow.rgb;
   x.globalAlpha = Math.min(1, a);
-  if (L.region && L.stampKey) {
-    const s = stampOf(L, L.stampKey, L.region), img = s[which];
+  if (L.field && L.stampKey) {
+    const s = stampOf(L), img = s[which];
     if (!img) return;
     if (k === 1) x.drawImage(img, s.ox, s.oy);
     else {   // grown about the light's heart; a few percent either way needs no smoothing, a smooth falloff stays smooth
@@ -77,13 +132,12 @@ function put(x, L, which, a, k) {
     }
     return;
   }
-  if (L.region) { x.save(); x.clip(L.region); }
-  x.drawImage(falloff(shape, which === 'cut' ? '0,0,0' : L.glow.rgb), L.x - r, L.y - r, r * 2, r * 2);
-  if (L.region) x.restore();
+  if (L.field) return drawCells(x, L, shape, rgb, r, L.field);
+  x.drawImage(falloff(shape, rgb), L.x - r, L.y - r, r * 2, r * 2);
 }
 
 // The light pass for view v (world rect { x, y, w, h }, name: whose view): darks and lights as
-// systems/lighting.js resolved them (each light with its strength now: L.now, its size now: L.size, its region).
+// systems/lighting.js resolved them (each light with its strength now: L.now, its size now: L.size, its field).
 export function drawLighting(c, v, name, darks, lights) {
   if (!hasDom()) return;
   if (darks.length) {
@@ -121,24 +175,4 @@ export function drawVeil(c, v, fill, holes, shapeOf) {
   x.globalCompositeOperation = 'destination-out';
   for (const h of holes) x.drawImage(falloff(shapeOf(h.inner / h.outer)), h.x - h.outer, h.y - h.outer, h.outer * 2, h.outer * 2);
   c.drawImage(cv, v.x, v.y);
-}
-
-// The sun's shadows in view v: each caster { x, y (its feet), w, h } throws a soft shadow along (dx, dy) per px of
-// its height, straight onto the world (an extra canvas to stop crossing shadows darkening twice cost more than every
-// shadow together, for a difference too small to see at this alpha).
-const BLOB = [[0, 1], [0.6, 1], [1, 0]];
-export function drawCasts(c, v, casters, sun) {
-  if (!hasDom() || !casters.length) return;
-  const ang = Math.atan2(sun.dy, sun.dx), per = Math.hypot(sun.dx, sun.dy), cos = Math.cos(ang), sin = Math.sin(ang), blob = falloff(BLOB);
-  c.save();
-  c.globalAlpha = sun.alpha; c.imageSmoothingEnabled = true;
-  for (const k of casters) {
-    const len = Math.max(k.w * 0.6, per * k.h), reach = len + k.w;
-    if (k.x + reach < v.x || k.x - reach > v.x + v.w || k.y + reach < v.y || k.y - reach > v.y + v.h) continue;
-    c.save();
-    c.transform(cos, sin, -sin, cos, k.x, k.y);   // along the sun's line from the feet
-    c.drawImage(blob, -k.w * 0.25, -k.w * 0.32, len + k.w * 0.25, k.w * 0.64);
-    c.restore();
-  }
-  c.restore();
 }

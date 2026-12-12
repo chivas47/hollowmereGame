@@ -1,15 +1,15 @@
-// The lighting engine: one pass for every dark and light (systems/lighting.js), shadows from walls
-// (systems/shadowcast.js) and the sun (data/lighting.js sunShadow). What a player would notice breaking: a light
-// shining through a wall, a lit wall face going black, two systems darkening one map, the sun's shadow at night, a
-// lit brazier not lighting a dark floor, a brazier lit and its light not showing.
+// The lighting engine: one pass for every dark and light (systems/lighting.js), light spreading past walls
+// (systems/lightspread.js). What a player would notice breaking: a light shining through a wall, a hard black wedge
+// behind a pillar, a lit wall face going black, two systems darkening one map, a lit brazier not lighting a dark
+// floor, a brazier lit and its light not showing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { MAPS } from '../src/data/maps.js';
 import { retile } from '../src/core/events.js';
 import { CRYPT } from '../src/data/hollow.js';
-import { edgesOf, reach, openPoint } from '../src/systems/shadowcast.js';
-import { SHADOWS, SHAPES, ramp, flicker, wobble, sunShadow, SUN } from '../src/data/lighting.js';
+import { spread, openPoint } from '../src/systems/lightspread.js';
+import { WALLS, SHAPES, ramp, flicker, wobble } from '../src/data/lighting.js';
 import { addDark, addLight, collectDarks, collectLights } from '../src/core/registry.js';
 import { darksNow, lightsNow, lightAt, memoGrid } from '../src/systems/lighting.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
@@ -18,61 +18,68 @@ import '../src/systems/indoors.js';
 import { freshFarm } from './setup.mjs';
 
 const B = new Set(['X']), T = 16;
-// Is (x, y) inside the polygon [x0, y0, x1, y1, ...]? (even-odd)
-function inside(poly, x, y) {
-  let hit = false;
-  for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
-    const [xi, yi, xj, yj] = [poly[i], poly[i + 1], poly[j], poly[j + 1]];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
+// How much of a light reaches the world point (x, y), from a field (systems/lightspread.js).
+const at = (f, x, y) => f.v[Math.floor((y - f.y) / f.cell) * f.cols + Math.floor((x - f.x) / f.cell)];
+const RIM = { depth: 2, tiles: ['X'] };
 
-test('walls become straight edges between wall and open tiles, joined into runs', () => {
-  const g = ['XXXXX', 'X...X', 'XXXXX'];
-  const e = edgesOf(g, B);
-  assert.equal(e.length, 4, 'a room is four edges, not one per tile side');
-  const top = e.find((k) => k.wy === -1);
-  assert.deepEqual([top.x1, top.y1, top.x2, top.y2], [16, 16, 64, 16]);
-  assert.equal(edgesOf(['...'], B).length, 4, 'off the map counts as wall');
+test('in the open a light reaches everything round it in full', () => {
+  const g = Array.from({ length: 12 }, () => '.'.repeat(12));
+  const f = spread(g, B, 6 * T, 6 * T, 80, { T, cells: 2, bend: 2 });
+  for (let y = 2 * T; y < 10 * T; y += 5) for (let x = 2 * T; x < 10 * T; x += 5) assert.equal(at(f, x, y), 1, `${x},${y}`);
+  assert.equal(f.x % (T / 2), 0, 'cells lie on the tile grid');
 });
 
-test('a pillar shadows what stands behind it; the open floor round the light is lit', () => {
-  const g = ['XXXXXXXX', 'X......X', 'X..X...X', 'X......X', 'XXXXXXXX'];
-  const { poly } = reach(edgesOf(g, B), 1.5 * T, 2.5 * T, 300);
-  assert.ok(inside(poly, 2.5 * T, 2.5 * T), 'beside the light');
-  assert.ok(!inside(poly, 5.5 * T, 2.5 * T), 'straight behind the pillar is dark');
-  assert.ok(inside(poly, 4.5 * T, 3.5 * T) || inside(poly, 1.5 * T, 3.5 * T), 'round it is lit');
-  for (let i = 0; i < poly.length; i += 2) {   // never past the room's walls
-    assert.ok(poly[i] >= T - 1e-6 && poly[i] <= 7 * T + 1e-6 && poly[i + 1] >= T - 1e-6 && poly[i + 1] <= 4 * T + 1e-6, `${poly[i]},${poly[i + 1]}`);
-  }
+test('a pillar leaves a soft patch of dark behind it, not a hard wedge; light creeps round a corner', () => {
+  const g = ['XXXXXXXXXXXXXX', 'X............X', 'X............X', 'X...X........X', 'X............X', 'X............X', 'XXXXXXXXXXXXXX'];
+  const f = spread(g, B, 2.5 * T, 3.5 * T, 200, { T, cells: 2, bend: 2 });
+  assert.equal(at(f, 3.5 * T, 3.5 * T), 1, 'beside the light');
+  assert.equal(at(f, 6.5 * T, 1.5 * T), 1, 'seen past the pillar');
+  const behind = at(f, 5.5 * T, 3.5 * T);
+  assert.ok(behind < 1 && behind > 0, `just behind it: dimmed, not black (${behind})`);
+  const wide = ['XXXXXXXXXXXXXX', 'X............X', 'X...X........X', 'X...X........X', 'X...X........X', 'X............X', 'XXXXXXXXXXXXXX'];
+  const w = at(spread(wide, B, 2.5 * T, 3.5 * T, 200, { T, cells: 2, bend: 2 }), 5.5 * T, 3.5 * T);
+  assert.ok(w < behind, `a wider block leaves a darker patch (${w} < ${behind})`);
+  const corridor = ['XXXXXXXXXX', 'X........X', 'XXXXX.XXXX', 'X........X', 'XXXXXXXXXX'];
+  const c = spread(corridor, B, 2.5 * T, 1.5 * T, 200, { T, cells: 2, bend: 2 });
+  const round = at(c, 5.5 * T, 3.5 * T), far = at(c, 1.5 * T, 3.5 * T);
+  assert.ok(round > 0, `through the gap and round the corner: a little light (${round})`);
+  assert.equal(far, 0, 'far round the corner: none');
 });
 
-test('the wall faces a light falls on are lit, rim tiles deep, and the ones behind a pillar are not', () => {
-  const g = ['XXXXXXXX', 'X......X', 'X..X...X', 'X......X', 'XXXXXXXX'];
-  const { cells } = reach(edgesOf(g, B), 1.5 * T, 2.5 * T, 300, { grid: g, rim: { depth: 2, tiles: ['X'] } });
-  const lit = new Set(cells.map(([x, y]) => `${x},${y}`));
-  assert.ok(lit.has('3,2'), 'the pillar\'s own face');
-  assert.ok(lit.has('0,2'), 'the wall beside the light');
-  assert.ok(!lit.has('7,2'), 'the wall straight behind the pillar');
-  for (const k of lit) { const [x, y] = k.split(',').map(Number); assert.equal(g[y][x], 'X', `only walls: ${k}`); }
-  const thick = ['XXXXX', 'XXXXX', 'X...X', 'XXXXX'];
-  const deep = new Set(reach(edgesOf(thick, B), 2.5 * T, 2.5 * T, 300, { grid: thick, rim: { depth: 2, tiles: ['X'] } }).cells.map(([x, y]) => `${x},${y}`));
-  assert.ok(deep.has('2,1') && deep.has('2,0'), 'a north wall: its face and the top above it');
+test('walls take the light on their face, rim tiles deep, and pass none of it on', () => {
+  const g = ['XXXXXXX', 'XXXXXXX', 'XXXXXXX', 'X.....X', 'XXXXXXX', 'X.....X', 'XXXXXXX'];
+  const f = spread(g, B, 3.5 * T, 3.5 * T, 200, { T, cells: 2, bend: 2, rim: RIM });
+  assert.ok(at(f, 3.5 * T, 2.5 * T) > 0.5, 'the north wall\'s face');
+  assert.ok(at(f, 3.5 * T, 1.5 * T) > 0, 'and the top above it');
+  assert.equal(at(f, 3.5 * T, 0.5 * T), 0, 'no deeper than the rim');
+  assert.equal(at(f, 3.5 * T, 5.5 * T), 0, 'the room behind the wall stays dark');
+  assert.equal(spread(g, B, 3.5 * T, 3.5 * T, 200, { T, cells: 2, bend: 2 }).v.some((v, k) => v > 0 && g[Math.floor((f.y + Math.floor(k / f.cols) * f.cell) / T)]?.[Math.floor((f.x + (k % f.cols) * f.cell) / T)] === 'X'), false, 'no rim: walls stay unlit');
 });
 
-test('a light set into a wall casts its shadows from the open tile in front of it', () => {
+test('a light set into a wall spreads from the open tile in front of it', () => {
   const g = ['XXXX', 'X..X', 'XXXX'];
-  const at = openPoint(g, B, 1.5 * T, 0.5 * T);
-  assert.equal(Math.floor(at.y / T), 1, 'moved down into the room');
+  const p = openPoint(g, B, 1.5 * T, 0.5 * T);
+  assert.equal(Math.floor(p.y / T), 1, 'moved down into the room');
   assert.deepEqual(openPoint(g, B, 1.5 * T, 1.5 * T), { x: 1.5 * T, y: 1.5 * T }, 'an open light stays put');
-  assert.equal(openPoint(['XXXXX', 'XXXXX', 'XXXXX', 'XXXXX', 'XXXXX'], B, 2.5 * T, 2.5 * T), null, 'walled in: no shadows');
+  assert.equal(openPoint(['XXXXX', 'XXXXX', 'XXXXX', 'XXXXX', 'XXXXX'], B, 2.5 * T, 2.5 * T), null, 'walled in: as in the open');
 });
 
-test('caves and rooms cast shadows; water, lava and rocks do not stop light', () => {
-  assert.ok(SHADOWS.cave.block.includes('X') && SHADOWS.house.block.includes('I'));
-  for (const t of ['~', 'ȶ', 'R', 'f']) assert.ok(!SHADOWS.cave.block.includes(t), t);
-  assert.equal(SHADOWS.undefined, undefined, 'outdoors: no wall shadows');
+test('caves and rooms have walls that stop light; water, lava and rocks do not', () => {
+  assert.ok(WALLS.cave.block.includes('X') && WALLS.house.block.includes('I'));
+  for (const t of ['~', 'ȶ', 'R', 'f']) assert.ok(!WALLS.cave.block.includes(t), t);
+  assert.equal(WALLS.undefined, undefined, 'outdoors: nothing stops the light');
+});
+
+test('your light is worked out again when you cross into another tile, not as you walk within one', () => {
+  freshFarm();
+  G.S.day = 2; enterMine(1);
+  const g = MAPS.mine.grid, ty = g.findIndex((row) => row.includes('.') || row.includes('f')), tx = Math.max(g[ty].indexOf('.'), g[ty].indexOf('f'));
+  const view = { x: -1e4, y: -1e4, w: 2e4, h: 2e4 };
+  const mine = (x, y) => lightsNow({ mapId: 'mine', map: MAPS.mine, view, viewer: { x, y: y + 6 }, t: 0, minute: 600 }).find((L) => L.walls && !L.fixed);
+  const a = mine(tx * T + 3, ty * T + 3), b = mine(tx * T + 12, ty * T + 12), c = mine((tx + 1) * T + 3, ty * T + 3);
+  assert.ok(a?.field, 'it spreads past the walls');
+  assert.equal(a.field, b.field, 'the same tile: the same field, kept');
+  assert.notEqual(a.field, c.field, 'another tile: worked out again');
 });
 
 test('falloffs: ramps keep to 64ths, so a light that changes size reuses its sprite; flames stay in bounds', () => {
@@ -87,19 +94,6 @@ test('falloffs: ramps keep to 64ths, so a light that changes size reuses its spr
   }
   assert.equal(flicker({}, 3), 1, 'a steady light');
   assert.equal(wobble({ x: 1, y: 1 }, 3), 1);
-});
-
-test('the sun: west in the morning, east in the evening, shortest at noon, none at night or in rain', () => {
-  const am = sunShadow(8 * 60, 'sun'), noon = sunShadow((SUN.from + SUN.to) / 2, 'sun'), pm = sunShadow(18 * 60, 'sun');
-  assert.ok(am.dx < 0 && pm.dx > 0, 'falls away from the sun');
-  assert.ok(am.dy < 0 && noon.dy < 0, 'leans north: the sun stands in the south');
-  const len = (s) => Math.hypot(s.dx, s.dy);
-  assert.ok(len(noon) < len(am) && len(noon) < len(pm), 'shortest at noon');
-  assert.equal(sunShadow(22 * 60, 'sun'), null);
-  assert.equal(sunShadow(3 * 60, 'sun'), null);
-  assert.equal(sunShadow(12 * 60, 'rain'), null);
-  assert.ok(sunShadow(12 * 60, 'mist').alpha < noon.alpha, 'mist softens it');
-  assert.ok(sunShadow(SUN.from + 5, 'sun').alpha < noon.alpha, 'it fades in at sunrise');
 });
 
 test('a system that throws while lighting is reported and skipped; the rest still light', () => {

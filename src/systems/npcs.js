@@ -53,7 +53,6 @@ const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own r
 
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 export const NPCRT = NPCS.map((def) => ({ id: def.id, def, map: 'farm', x: 0, y: 0, dir: 'down', visible: false, wi: 0, wait: 0, moving: false, walkT: 0, goal: null, inside: false, route: null, routeTo: null, snap: true }));
 export const hearts = (st) => Math.min(st.married ? 14 : 10, Math.floor(st.pts / 100));   // v52: a spouse reaches 14
@@ -520,7 +519,6 @@ const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (M
 
 addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
   y: n.y,
-  cast: n.sitting ? null : castOf('person', n.x),
   draw: (c) => {
     const e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y, i = NPCRT.indexOf(n);
     const does = doingNow(n);   // v147: what they are doing here (data/doings.js), while they stop

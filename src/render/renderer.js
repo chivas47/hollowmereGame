@@ -1,4 +1,4 @@
-// Composes a frame: cached background, ground layers, facing outline, the sun's shadows, y-sorted entities, then the
+// Composes a frame: cached background, ground layers, facing outline, y-sorted entities, then the
 // layers above them (the light pass among them, at data/lighting.js LIGHT_Z: systems/lighting.js).
 import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
@@ -24,7 +24,6 @@ import { WIND } from '../data/atmosphere.js';
 import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover } from './scenery.js';
-import { castShadows } from '../systems/lighting.js';
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -258,9 +257,7 @@ function drawWorld(c) {
   const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
   if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
-  const entities = collectEntities();
-  castShadows(c, entities);   // outdoors by day, under everyone
-  entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  collectEntities().sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
   drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
 }

@@ -15,7 +15,6 @@ import { r } from '../render/pixel.js';
 import { tileOf, solidAt } from './world.js';
 import { addItem } from './quality.js';
 import { WEATHER } from '../data/weather.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 export const hearts = (p) => Math.floor((p?.friend || 0) / PET.heart);
 export const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', moving: false };   // exported for tests
@@ -132,5 +131,5 @@ addLayer(11, (c) => {
 addEntities(() => {
   const p = G.S.pet;
   if (!p || mapNow() !== 'farm') return [];
-  return [{ y: pos.y, cast: castOf('pet', pos.x), draw: (c) => { drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null); if (greet.heart > 0) drawHeart(c, pos.x, pos.y + 4); } }];
+  return [{ y: pos.y, draw: (c) => { drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null); if (greet.heart > 0) drawHeart(c, pos.x, pos.y + 4); } }];
 });

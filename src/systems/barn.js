@@ -10,7 +10,6 @@ import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
 import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const SPEED = 10;
 
@@ -66,7 +65,6 @@ addUpdater((dt) => {
 
 addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) => ({
   y: a.y,
-  cast: castOf('beast', a.x),
   draw: (c) => {
     const st = G.S.animals[i]; if (!st) return;
     drawAnimal(c, a.x, a.y, a.dir, a.moving, st.kind);

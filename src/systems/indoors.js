@@ -1,7 +1,7 @@
 // v100: indoors. Rooms dim with the hour and on wet days, and their lights (hearths, stoves, lamps, lanterns,
 // candles, the television) cut warm pools out of the dark. The farmhouse gets windows on its north wall, and
 // every window shows rain on the glass while it rains outside. The dark and the lights go through the lighting
-// engine (core/registry.js addDark, addLight); room walls cast their shadows. Drawn only, never saved.
+// engine (core/registry.js addDark, addLight); room walls hold the light back. Drawn only, never saved.
 // Sets G.indoorRain (render/interiors.js window art, audio/ambience.js) and G.fires (ambience's crackle).
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
@@ -59,7 +59,7 @@ function darkness() {
   return d;
 }
 
-// The room's dark, and each light lifting it and glowing warm over it (walls cast their shadows), with a little light
+// The room's dark, and each light lifting it and glowing warm over it (walls hold it back), with a little light
 // round your own feet.
 const roomOf = (map) => map?.base === 'house';
 addDark(({ map }) => {
@@ -71,7 +71,7 @@ addLight(({ map, viewer }) => {
   const d = darkness();
   if (d <= 0.01) return null;
   const out = lightsHere().map((l) => ({ x: l.x, y: l.y, r: l.r * T, cut: 1, wobble: l.flicker ? INDOOR.wobble : 0,
-    glow: { rgb: l.rgb, a: INDOOR.glow.a * d, r: l.r * T * INDOOR.glow.r }, shadows: true, fixed: true }));
+    glow: { rgb: l.rgb, a: INDOOR.glow.a * d, r: l.r * T * INDOOR.glow.r }, walls: true, fixed: true }));
   out.push({ x: viewer.x, y: viewer.y - 6, r: INDOOR.feet.r * T, cut: INDOOR.feet.cut });   // you can always see your own feet
   return out;
 });

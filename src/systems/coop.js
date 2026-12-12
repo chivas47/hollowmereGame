@@ -9,7 +9,6 @@ import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
 import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
 import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const SPEED = 14;
 
@@ -68,7 +67,6 @@ addUpdater((dt) => {
 
 addEntities(() => (!built() || mapNow() !== pen?.map ? [] : flock.map((c, i) => ({
   y: c.y,
-  cast: castOf('hen', c.x),
   draw: (ctx) => {
     const st = G.S.chickens[i], kind = st ? kindOf(st) : 'chicken';
     if (kind === 'chicken') drawChicken(ctx, c.x, c.y, c.dir, c.moving); else drawCoopAnimal(ctx, c.x, c.y, c.dir, c.moving, kind);

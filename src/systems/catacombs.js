@@ -360,7 +360,7 @@ addDark(({ mapId }) => (mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect:
 addLight(({ mapId, viewer }) => {
   if (mapId !== 'crypt') return null;
   const out = litSconces().map(([x, y]) => ({ x: x * T + 8, y: y * T + 10, r: O.sconce.r * T, cut: 1, shape: SHAPES.sconce, wobble: O.sconce.wobble,
-    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, shadows: true, fixed: true }));
+    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, walls: true, fixed: true }));
   out.push({ x: viewer.x, y: viewer.y - 6, r: O.you.r * T, cut: O.you.cut, shape: SHAPES.sconce });
   return out;
 });
