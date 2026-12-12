@@ -12,11 +12,17 @@ export const G = {
   anim: null,       // v74: the player's current action pose (systems/animation.js)
   fx: { parts: [], floats: [], pickups: [] },   // v74: particles, labels and flying pickups
   view: null,       // v139: while the renderer draws a view, the farmer it follows (render/views.js)
-  youMap: null,
-  dialog: { you: false, p2: false },   // v144: whose dialog is open (ui/modal.js; one each in two-player)     // v140: while their half draws a map you are not on, your own map (G.S.map is theirs then)
+  drawing: null,    // the view being drawn, with its map (render/views.js); null outside a draw
+  dialog: { you: false, p2: false },   // v144: whose dialog is open (ui/modal.js; one each in two-player)
   shake: null,      // v74: screen shake {mag, t}
   bounce: 0,        // v74: the little hop when a pickup lands
   moving: false,
   walkT: 0,
   clockAcc: 0,
 };
+
+// 176: the map in play. While a view draws, the map that view shows (the second farmer's half may show another
+// map than yours); otherwise your map. Draw code and the rules it shares read the map with this, never G.S.map:
+// G.S.map is your own map, always, and nothing swaps it to draw.
+export const mapNow = () => G.drawing?.map ?? G.S?.map;
+

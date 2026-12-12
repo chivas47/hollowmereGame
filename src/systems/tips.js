@@ -2,7 +2,7 @@
 // Each moment the bag is compared with a moment ago, so "came into the bag" means just now, never a stack you already
 // had. Tips that trigger wait in a queue and show one at a time for TIP_SHOW seconds of play (hidden, not counted,
 // while a dialog or cutscene is up). G.tip is the card to show: { id, title, text, aim: {tx, ty} | null } or null.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -84,4 +84,4 @@ addUpdater((dt) => {
 on('game:loaded', () => { last = G.S?.bag ? { ...G.S.bag } : null; queue.length = 0; dismissTip(); });
 
 // The tip's arrow, like the guide's, when you are on the map it points into.
-addLayer(1001, (c) => { const a = G.tip?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });
+addLayer(1001, (c) => { const a = G.tip?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(mapNow(), a.tx, a.ty)); });

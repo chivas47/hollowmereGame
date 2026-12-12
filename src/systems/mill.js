@@ -1,7 +1,7 @@
 // The mill and the shed door (v30). Both buildings are placed by the player (systems/sites.js).
 // Mill: put wheat or beets in; overnight they become flour and sugar, collected from the mill.
 // Shed: facing it walks you inside, to its own map where machines and furniture can go.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { MILL, SHED } from '../data/upgrades.js';
@@ -48,7 +48,7 @@ export function enterShed() {
   changed();
 }
 
-on('game:loaded', () => { if (G.S.map === 'shed' && !built('shed')) placePlayer('farm', 3, 5, 'down'); });
+on('game:loaded', () => { if (mapNow() === 'shed' && !built('shed')) placePlayer('farm', 3, 5, 'down'); });
 
 // Priority 72, the band for things you open.
 addInteraction(72, ({ tile, mapId }) => {

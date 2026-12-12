@@ -1,6 +1,6 @@
 // Marriage (v52): the old boatman who sells the pendant on the beach in the rain, the wedding three days after a
 // yes (G.S.wedding = { id, day }), and the spouse's morning chores. G.S.spouse is the spouse's villager id.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -10,13 +10,12 @@ import { PENDANT, CHORE_CHANCE, BREAKFASTS, BOATMAN, WEDDING_VOWS, WEDDING_VOW }
 import { drawPerson } from '../render/sprites.js';
 import { weatherNow } from './weather.js';
 import { addItem } from './quality.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || id;
 const rainy = () => !!weatherNow().waters && G.S.weather !== 'mist';
 
 // ---- The old boatman: at the end of the pier on rainy days ----
-export const boatmanHere = () => G.S.map === PENDANT.seller.map && rainy();
+export const boatmanHere = () => mapNow() === PENDANT.seller.map && rainy();
 export function buyPendant() {
   const S = G.S;
   if (S.gold < PENDANT.cost || S.bag.pendant > 0 || S.spouse) return false;
@@ -32,7 +31,7 @@ addInteraction(99, ({ tx, ty, mapId }) => {
   emit('ui:boatman');
   return true;
 });
-addEntities(() => (!boatmanHere() ? [] : [{ y: PENDANT.seller.y * T + 12, cast: castOf('person', PENDANT.seller.x * T + 8), draw: (c) => drawPerson(c, PENDANT.seller.x * T + 8, PENDANT.seller.y * T + 12, 'up', false, 0, BOATMAN.look) }]));
+addEntities(() => (!boatmanHere() ? [] : [{ y: PENDANT.seller.y * T + 12, draw: (c) => drawPerson(c, PENDANT.seller.x * T + 8, PENDANT.seller.y * T + 12, 'up', false, 0, BOATMAN.look) }]));
 
 // ---- The wedding ----
 on('day:start', () => {

@@ -1,6 +1,6 @@
 // Water (v102): ripples that drift, glints on sunny days, rain rings, and reflections of whatever stands at the bank.
 // Drawn only, never saved. Ripples cost two small rects a water tile; reflections redraw only the entities near water.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, addUpdater, collectEntities } from '../core/registry.js';
@@ -28,15 +28,15 @@ function waterOf(mapId) {
   const ys = [...rows];
   return (waters[mapId] = { tiles, path: null, rows: ys.sort((a, b) => a - b), top: Math.min(...ys) * T, bottom: (Math.max(...ys) + 1) * T });
 }
-const still = () => today().season === 'Winter' && G.S.map in ICE;   // v163: every water that freezes
+const still = () => today().season === 'Winter' && mapNow() in ICE;   // v163: every water that freezes
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
 
 // ---- Rain rings ----
 const rings = [];
 addUpdater((dt) => {
   for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t += dt) >= WATER.rings.life) rings.splice(i, 1);
-  const wd = waterOf(G.S.map);
-  if (!wd.tiles.length || !wet() || !underSky(G.S.map) || still()) return;
+  const wd = waterOf(mapNow());
+  if (!wd.tiles.length || !wet() || !underSky(mapNow()) || still()) return;
   let n = WATER.rings.perSecond * dt * (G.S.weather === 'storm' ? 2 : 1);
   for (; n > 0 && rings.length < WATER.rings.max; n--) {
     if (n < 1 && Math.random() > n) break;
@@ -51,7 +51,7 @@ let off = null;
 function reflect(c, wd, t, calm) {
   const near = collectEntities().filter((e) => e.y > wd.top - WATER.reach * T && e.y < wd.bottom);
   if (!near.length) return;
-  const s = sizeOf(G.S.map), w = s.w * T, h = s.h * T;   // v156: the map's own size
+  const s = sizeOf(mapNow()), w = s.w * T, h = s.h * T;   // v156: the map's own size
   if (!off) off = document.createElement('canvas');
   if (off.width !== w || off.height !== h) Object.assign(off, { width: w, height: h });
   const o = off.getContext('2d');
@@ -68,7 +68,7 @@ function reflect(c, wd, t, calm) {
 
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
-  const p = PAL[today().season], sun = G.S.weather === 'sun' && underSky(G.S.map) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
+  const p = PAL[today().season], sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     for (let i = 0; i < WATER.ripples; i++) {
@@ -94,7 +94,7 @@ function drawRings(c) {
 }
 
 addLayer(6, (c) => {
-  const wd = waterOf(G.S.map);
+  const wd = waterOf(mapNow());
   if (!wd.tiles.length) return;
   const t = performance.now() / 1000, calm = still();
   reflect(c, wd, t, calm);

@@ -1,7 +1,7 @@
 // v179 (roadmap 75x): the goods train (data/train.js). Each day it runs or not (seeded by the day), at a seeded
 // time; on the railway you see it cross the line, and when it has gone one to three things lie by the track
 // (G.S.trainDrops = [{ x, y, item, n }], cleared each morning). Use picks one up.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater, addLayer, addEntities } from '../core/registry.js';
@@ -35,10 +35,10 @@ let said = 0;
 on('day:start', () => { G.S.trainDrops = []; said = 0; });
 addUpdater(() => {
   const t = trainOn(G.S.day); if (!t) return;
-  if (said < 1 && G.S.time >= t.at && G.S.time < t.at + TRAIN.pass) { said = 1; if (G.S.map === TRAIN.map) notify(TRAIN.coming); }
+  if (said < 1 && G.S.time >= t.at && G.S.time < t.at + TRAIN.pass) { said = 1; if (mapNow() === TRAIN.map) notify(TRAIN.coming); }
   if (G.S.time >= t.at + TRAIN.pass && !(G.S.trainDrops || []).length && G.S.trainDay !== G.S.day) {
     G.S.trainDrops = trainDrops(G.S.day); G.S.trainDay = G.S.day;
-    if (G.S.map === TRAIN.map) notify(TRAIN.shed);
+    if (mapNow() === TRAIN.map) notify(TRAIN.shed);
     changed();
   }
 });
@@ -59,7 +59,7 @@ addPrompt(73, ({ tx, ty, mapId }) => (mapId === TRAIN.map && dropAt(tx, ty) >= 0
 
 // The parcels by the track (v180: the train is drawn with the people, below).
 addLayer(11, (c) => {
-  if (G.S.map !== TRAIN.map) return;
+  if (mapNow() !== TRAIN.map) return;
   for (const d of G.S.trainDrops || []) {
     const X = d.x * T, Y = d.y * T;
     r(c, X + 3, Y + 6, 10, 8, '#a5753f'); r(c, X + 3, Y + 6, 10, 2, '#c9955a'); r(c, X + 7, Y + 6, 2, 8, '#6e4626');
@@ -79,7 +79,7 @@ function drawTrain(c, t) {
   }
 }
 addEntities(() => {
-  if (G.S.map !== TRAIN.map) return [];
+  if (mapNow() !== TRAIN.map) return [];
   const t = trainOn(G.S.day); if (!t || G.S.time < t.at || G.S.time >= t.at + TRAIN.pass) return [];
   return [{ y: (TRAIN.rows[1] + 1) * T, draw: (c) => drawTrain(c, t) }];
 });

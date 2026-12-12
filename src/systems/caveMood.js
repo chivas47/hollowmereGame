@@ -1,7 +1,7 @@
 // Roadmap 161: what moves in a cave band's air (data/caveMood.js): spores, snow, embers, drips, crystal twinkles,
 // blown sand, ash; and the band's light over the floor. Drawn only, never saved. The floor's litter and rocks are
 // painted into its background (render/caveDecor.js); the ring of dark takes the band's colour in systems/mine.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { addLayer, addUpdater } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
@@ -10,9 +10,9 @@ import { visible } from '../render/views.js';
 
 const motes = [];
 let look = null, clock = 0, fresh = true;   // fresh: the air is filled at once on arrival, not over the first seconds
-const here = () => { const m = MAPS[G.S?.map]; return m?.base === 'cave' ? moodOf(m.theme) : null; };
+const here = () => { const m = MAPS[mapNow()]; return m?.base === 'cave' ? moodOf(m.theme) : null; };
 on('map:changed', () => { motes.length = 0; fresh = true; });
-on('world:changed', () => { const m = MAPS[G.S?.map]; if (m?.theme !== look) { motes.length = 0; look = m?.theme; fresh = true; } });
+on('world:changed', () => { const m = MAPS[mapNow()]; if (m?.theme !== look) { motes.length = 0; look = m?.theme; fresh = true; } });
 
 // A new mote somewhere in view (or just above it, for what falls; just left of it, for what blows).
 function spawn(M, v) {
@@ -41,7 +41,7 @@ export function updateMotes(dt, M = here(), v = visible()) {
   }
   return motes;
 }
-addUpdater((dt) => { if (G.S?.map && !G.paused) updateMotes(dt); });
+addUpdater((dt) => { if (mapNow() && !G.paused) updateMotes(dt); });
 
 function drawMotes(c, glow) {
   const M = here();

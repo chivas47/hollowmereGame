@@ -2,7 +2,7 @@
 // picture bubbles for the topic; anyone else says hello in passing; stand close and you overhear a line; Kit and Pip
 // play tag. systems/npcs.js holds a neighbour still while `n.hold` runs. Looks only, on the maps a farmer is on,
 // nothing saved, and its own rolls, so the game's are untouched.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today, dateParts } from '../core/time.js';
@@ -128,7 +128,7 @@ addLayer(1005, (c) => {
   const me = playerTile();
   for (const ch of chats.values()) {
     const s = NPCRT.find((n) => n.id === ch.speaker);
-    if (!s || s.map !== G.S.map || !ch.line) continue;
+    if (!s || s.map !== mapNow() || !ch.line) continue;
     const t = tileOf(s.x, s.y);
     if (Math.max(Math.abs(t.tx - me.tx), Math.abs(t.ty - me.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
   }

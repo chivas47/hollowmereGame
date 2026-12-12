@@ -2,7 +2,7 @@
 // that has something to do (data/reach.js). What counts is what the HUD prompt registry says Use would do there
 // (core/registry.js promptFor), minus anything that does not depend on the tile (eating what you hold, standing up),
 // so the prompt, the outline and the press always agree. Nothing to do anywhere near: the tile in front, as before.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { addUpdater, promptFor } from '../core/registry.js';
 import { slotKind } from '../data/hotbar.js';
@@ -42,4 +42,4 @@ export function inReach(tx, ty, S = G.S) {
 }
 
 // Once a frame, for the HUD prompt and the outline (ui/prompt.js, render/renderer.js).
-addUpdater(() => { G.target = G.S?.map && !G.cut ? useTarget() : null; });
+addUpdater(() => { G.target = mapNow() && !G.cut ? useTarget() : null; });

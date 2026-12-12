@@ -1,6 +1,6 @@
 // Neighbours: daily schedules from home and back (v76), talking, gifts, friendship,
 // rewards and heart scenes. v48: five gift tiers, birthdays and the tastes you have learned (G.S.npcs[id].known).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, OPPOSITE, START } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/registry.js';
@@ -53,7 +53,6 @@ const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own r
 
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 export const NPCRT = NPCS.map((def) => ({ id: def.id, def, map: 'farm', x: 0, y: 0, dir: 'down', visible: false, wi: 0, wait: 0, moving: false, walkT: 0, goal: null, inside: false, route: null, routeTo: null, snap: true }));
 export const hearts = (st) => Math.min(st.married ? 14 : 10, Math.floor(st.pts / 100));   // v52: a spouse reaches 14
@@ -85,7 +84,7 @@ on('day:start', () => { const n = NPCS.find((d) => isBirthday(d)); if (n) notify
 const festival = () => festivalOn(today());
 // v110: the Lantern Float (data/traditions.js) is a gathering, not a festival: the day runs as usual, then everyone
 // walks to the beach for its hours. Talks there count double, as at a festival.
-const gathering = () => { const f = floatOn(today()); return f && G.S.map === f.map && G.S.time >= f.hours.from && G.S.time < f.hours.to ? f : null; };
+const gathering = () => { const f = floatOn(today()); return f && mapNow() === f.map && G.S.time >= f.hours.from && G.S.time < f.hours.to ? f : null; };
 
 // v76: each neighbour lives somewhere (data/homes.js) and starts and ends the day there, walking (systems/routes.js)
 // between home and the places on their schedule.
@@ -198,7 +197,7 @@ function walkTo(n, tile, step, dt) {
   else if (r) { const e = n.routeEnd || tile; stale = here.tx !== e[0] || here.ty !== e[1]; }
   if (n.routeTo !== k || !r || stale) plan(n, tile, k, here, null);
   // 134f: a farmer standing on the next tile: go round them, or with no way round wait a moment, then walk on
-  const f = G.S.map === n.map ? playerTile() : null, head = n.route[0], on = (q) => q && f && q[0] === f.tx && q[1] === f.ty;
+  const f = mapNow() === n.map ? playerTile() : null, head = n.route[0], on = (q) => q && f && q[0] === f.tx && q[1] === f.ty;
   if (on(head) && (here.tx !== f.tx || here.ty !== f.ty)) {
     if (n.asideAt !== `${f.tx},${f.ty}`) { n.asideAt = `${f.tx},${f.ty}`; plan(n, tile, k, here, f); }
     if (on(n.route[0]) && !standingOn(n) && (n.blockedT = (n.blockedT || 0) + dt) < STEP_ASIDE.wait) { n.moving = false; return false; }   // never queued on someone
@@ -327,7 +326,7 @@ function standUp(n) {
 }
 
 export function npcAt(tx, ty) {
-  return NPCRT.find((n) => { if (!n.visible || n.map !== G.S.map) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
+  return NPCRT.find((n) => { if (!n.visible || n.map !== mapNow()) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
 }
 
 addInteraction(100, ({ tx, ty }) => {
@@ -518,9 +517,8 @@ export const doingNow = (n) => wateringFor(n.id, n.block, { season: today().seas
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
 
-addEntities(() => NPCRT.filter((n) => n.visible && n.map === G.S.map && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
+addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
   y: n.y,
-  cast: n.sitting ? null : castOf('person', n.x),
   draw: (c) => {
     const e = emoteOf(n.id), g = gestureOffset(e), x = n.x + g.x, y = n.y + g.y, i = NPCRT.indexOf(n);
     const does = doingNow(n);   // v147: what they are doing here (data/doings.js), while they stop
@@ -565,7 +563,7 @@ const sighRoll = rng(0x51a4), moodRoll = rng(0x3009);
 addUpdater((dt) => {
   const wet = SIGH.weathers.includes(G.S.weather);
   for (const n of NPCRT) {
-    if (!n.visible || n.map !== G.S.map || G.talking === n.id || emoteOf(n.id) || G.cut) continue;
+    if (!n.visible || n.map !== mapNow() || G.talking === n.id || emoteOf(n.id) || G.cut) continue;
     const m = MAPS[n.map], k = MOODS[moodNow(n).kind];
     if (wet && !n.moving && m && !m.base && sighRoll() < dt / SIGH.every) emote(n.id, 'sigh');
     else if (k.emote && !n.moving && moodRoll() < dt / k.every) emote(n.id, k.emote);
@@ -587,7 +585,7 @@ function feltBy(n) {
 addUpdater((dt) => {
   const hour = G.S.time / 60, me = playerTile();
   for (const n of NPCRT) {
-    const here = n.visible && n.map === G.S.map && !G.cut;
+    const here = n.visible && n.map === mapNow() && !G.cut;
     tickIdle(n.id, here && !n.moving && !n.sitting && G.talking !== n.id && !emoteOf(n.id) && !doingNow(n), dt, hour, here ? feltBy(n) : {});
     if (!here || G.talking === n.id || emoteOf(n.id)) continue;
     const st = G.S.npcs[n.id];

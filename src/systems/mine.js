@@ -1,7 +1,7 @@
 // The Hollow: procedurally generated mine floors, rock breaking, ladders and lighting.
 // Floors are rebuilt every visit (seeded by floor and day); only the deepest floor is saved.
 import { wearing } from './gear.js';   // v398
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
@@ -32,7 +32,7 @@ import { FLOORS } from '../data/floors.js';
 import { moodOf, ringOf } from '../data/caveMood.js';
 import { placeSetPieces } from './setPieces.js';   // roadmap 167
 import { memoGrid } from './lighting.js';
-import { ramp, SIGHT_SHADOWS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js';
+import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -200,7 +200,7 @@ export function restAtFire() {
 
 // v259 (85h): the last creature on a busy floor is down: a ladder opens on open floor near the middle.
 on('mine:cleared', () => {
-  if (G.S.map !== 'mine' || !MINE.busy) return;
+  if (mapNow() !== 'mine' || !MINE.busy) return;
   MINE.busy = false;
   const g = MAPS.mine.grid, open = [];
   const gw = g[0].length, gh = g.length;   // v366: the floor's own size
@@ -265,7 +265,7 @@ export function checkpoints() {
 }
 
 // A save made underground reloads at the entrance, since floors are not saved.
-on('game:loaded', () => { if (G.S.map === 'mine') placePlayer(ENTRANCE.map, ENTRANCE.x, ENTRANCE.y, ENTRANCE.dir); });
+on('game:loaded', () => { if (mapNow() === 'mine') placePlayer(ENTRANCE.map, ENTRANCE.x, ENTRANCE.y, ENTRANCE.dir); });
 on('mine:faint', leaveMine);
 
 // v38: a shaft in the cavern drops you several floors and costs some health. v382: drop, [fewest, most] floors, and
@@ -399,8 +399,8 @@ addPrompt(73, ({ tile, mapId }) => (mapId !== 'mine' ? null : tile === CRYPT.bra
 // The mine's dark, through the lighting engine (systems/lighting.js). Roadmap 163: the ring of dark round you, its
 // reach and colour by band (data/caveMood.js RING, dark), lifted round what glows (systems/caveLight.js). v370: a dark
 // floor (the Bone Crypts, a dark modifier) is nearly black, lifted only by you and its lit braziers. v394: a floor
-// under the sky has no cave dark (the hour's light instead: systems/skylight.js). Your light casts shadows
-// (data/lighting.js SIGHT_SHADOWS).
+// under the sky has no cave dark (the hour's light instead: systems/skylight.js). Walls hold your light back
+// (data/lighting.js SIGHT_WALLS).
 const darkHere = (mapId) => mapId === 'mine' && (MINE.dark || !MAPS.mine.sky);
 addDark(({ mapId }) => {
   if (!darkHere(mapId)) return null;
@@ -423,10 +423,10 @@ addLight(({ mapId, viewer }) => {
   const x = viewer.x, y = viewer.y - 6;   // v139: round the farmer this view follows
   if (!MINE.dark) {
     const ring = ringOf(MAPS.mine.theme), k = sight(true);
-    return [{ x, y, r: ring.outer * k, cut: 1, shape: ramp(ring.inner / ring.outer), shadows: SIGHT_SHADOWS }];
+    return [{ x, y, r: ring.outer * k, cut: 1, shape: ramp(ring.inner / ring.outer), walls: SIGHT_WALLS }];
   }
   const D = MINE.dark, k = sight(false);
-  const out = [{ x, y, r: D.outer * k, cut: 1, shape: ramp(D.inner / D.outer), pierce: true, shadows: SIGHT_SHADOWS }];
-  for (const [bx, by] of litBraziers()) out.push({ x: bx, y: by, r: D.brazier, cut: 1, shape: ramp(BRAZIER_INNER / D.brazier), pierce: true, shadows: true, fixed: true });
+  const out = [{ x, y, r: D.outer * k, cut: 1, shape: ramp(D.inner / D.outer), pierce: true, walls: SIGHT_WALLS }];
+  for (const [bx, by] of litBraziers()) out.push({ x: bx, y: by, r: D.brazier, cut: 1, shape: ramp(BRAZIER_INNER / D.brazier), pierce: true, walls: true, fixed: true });
   return out;
 });

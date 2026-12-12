@@ -1,7 +1,7 @@
 // New areas, part 1 (v43): Saltreach Beach south of the village and Brackenwood south of the farm.
 // Each has its own daily forage (data/forage.js items with area), kept in G.S.areaForage[map]; their water holds
 // sea and river fish (systems/fishing.js WATERS).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -53,4 +53,4 @@ export function pickAreaForage(map, x, y) {
 }
 
 addInteraction(45, ({ tx, ty, mapId }) => !!AREAS[mapId] && pickAreaForage(mapId, tx, ty));
-addLayer(10, (c) => { const list = G.S.areaForage?.[G.S.map]; if (list) list.forEach((f) => drawForage(c, f)); });
+addLayer(10, (c) => { const list = G.S.areaForage?.[mapNow()]; if (list) list.forEach((f) => drawForage(c, f)); });

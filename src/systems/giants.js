@@ -2,7 +2,7 @@
 // merge into one giant crop. It stays through season changes until chopped with the hoe, pickaxe or sword.
 // G.S.giants: "x,y" of the top-left tile -> crop type. The soil underneath stays tilled; the 9 tiles
 // get a solid 'Y' in the farm grid at runtime, like placed objects.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
@@ -72,7 +72,7 @@ addInteraction(59, ({ tx, ty, mapId, item }) => {
   return true;
 });
 
-addEntities(() => (G.S.map !== 'farm' ? [] : Object.entries(G.S.giants).map(([k, type]) => {
+addEntities(() => (mapNow() !== 'farm' ? [] : Object.entries(G.S.giants).map(([k, type]) => {
   const [x, y] = k.split(',').map(Number);
   return { y: (y + 3) * T - 1, draw: (c) => drawGiant(c, x * T, y * T, type) };
 })));

@@ -4,7 +4,7 @@
 // Chests: a floor in FLOOR_FINDS holds a chest with its find until opened; from floor 10 other floors sometimes hold
 // one with materials, geodes, bombs or a gem. Geodes come from rocks (systems/mine.js) and Bram cracks them for 25g.
 import { HP_SCALE } from '../data/monsters.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
@@ -46,7 +46,7 @@ export function throwBomb(tx, ty) {
 
 // A burst at a point (px): breaks rocks and hurts monsters within radius tiles, and you unless safe.
 export function explode(px, py, radius, damage, safe = false) {
-  if (G.S.map !== 'mine') return;
+  if (mapNow() !== 'mine') return;
   const reach = radius * T, cx = Math.floor(px / T), cy = Math.floor(py / T), R = Math.ceil(radius);
   let broke = 0;
   for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) {
@@ -78,7 +78,7 @@ on('mine:floor', () => { bombs.length = 0; });
 
 // v37: the blast ring (the lodge's reward for serpents): a defeated monster bursts. It never hurts you.
 on('monster:slain', ({ x, y, map }) => {
-  if (map === 'mine' && G.S.map === 'mine' && wearing('blastring')) explode(x, y - 4, BLAST_RING.radius, BLAST_RING.damage, true);
+  if (map === 'mine' && mapNow() === 'mine' && wearing('blastring')) explode(x, y - 4, BLAST_RING.radius, BLAST_RING.damage, true);
 });
 
 // Priority 57, with the home charm: the kit throws a bomb at the tile you face.
@@ -88,8 +88,8 @@ addInteraction(57, ({ tx, ty, item }) => {
   return true;
 });
 
-addEntities(() => (G.S.map !== 'mine' ? [] : bombs.map((b) => ({ y: b.y * T + 14, draw: (c) => drawBomb(c, b.x * T + 8, b.y * T + 14, b.kind, b.t) }))));
-addLayer(60, (c) => { if (G.S.map === 'mine') blasts.forEach((k) => drawBlast(c, k.x, k.y, k.radius, 1 - k.t / 0.4)); });
+addEntities(() => (mapNow() !== 'mine' ? [] : bombs.map((b) => ({ y: b.y * T + 14, draw: (c) => drawBomb(c, b.x * T + 8, b.y * T + 14, b.kind, b.t) }))));
+addLayer(60, (c) => { if (mapNow() === 'mine') blasts.forEach((k) => drawBlast(c, k.x, k.y, k.radius, 1 - k.t / 0.4)); });
 
 // ---- Treasure chests ----
 // v380 (roadmap 121d): every chest on a floor, by its tile: MINE.chests { "x,y": { x, y, find } } (find: a FLOOR_FINDS

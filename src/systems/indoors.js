@@ -1,9 +1,9 @@
 // v100: indoors. Rooms dim with the hour and on wet days, and their lights (hearths, stoves, lamps, lanterns,
 // candles, the television) cut warm pools out of the dark. The farmhouse gets windows on its north wall, and
 // every window shows rain on the glass while it rains outside. The dark and the lights go through the lighting
-// engine (core/registry.js addDark, addLight); room walls cast their shadows. Drawn only, never saved.
+// engine (core/registry.js addDark, addLight); room walls hold the light back. Drawn only, never saved.
 // Sets G.indoorRain (render/interiors.js window art, audio/ambience.js) and G.fires (ambience's crackle).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -15,7 +15,7 @@ import { drawPiece } from '../render/interiors.js';
 import { lightAt } from './lighting.js';
 import { parsePlaceKey } from './world.js';
 
-const indoors = () => MAPS[G.S.map]?.base === 'house';
+const indoors = () => MAPS[mapNow()]?.base === 'house';
 // Where its door leads: a cottage's lane, a shop's street, the farm. The Oasis and the casino open onto the dunes.
 const outside = (id) => Object.values(MAPS[id]?.exits || {})[0]?.to;
 const shapeOf = (k) => PIECES[k]?.furn || PIECES[k]?.shape || k;
@@ -24,7 +24,7 @@ const houseWindows = () => houseWindowsFor(G.S);   // the farmhouse's windows fo
 
 // Every light in the room: { x, y } in pixels at its glow's centre, and its LIGHTS entry.
 function lightsHere() {
-  const map = MAPS[G.S.map], out = [];
+  const map = MAPS[mapNow()], out = [];
   const add = (shape, x, y) => { if (LIGHTS[shape]) out.push({ x, y, ...LIGHTS[shape] }); };
   if (map.plan) for (const p of piecesOf(map.plan)) {
     add(shapeOf(p.k), (p.x + p.w / 2) * T, (p.y + p.h / 2) * T + (p.wall ? T / 2 : 0));
@@ -32,7 +32,7 @@ function lightsHere() {
   }
   for (const [k, p] of Object.entries(G.S.placed)) {
     const at = parsePlaceKey(k);
-    if (at.map === G.S.map && FURNITURE[p.kind]) add(FURNITURE[p.kind].shape, at.x * T + T / 2, at.y * T + T / 2);
+    if (at.map === mapNow() && FURNITURE[p.kind]) add(FURNITURE[p.kind].shape, at.x * T + T / 2, at.y * T + T / 2);
   }
   return out;
 }
@@ -45,7 +45,7 @@ addUpdater(() => {
 
 // The farmhouse windows hang on its wall like a cottage's.
 addLayer(9, (c) => {
-  if (G.S.map !== 'house') return;
+  if (mapNow() !== 'house') return;
   for (const [x, y] of houseWindows()) drawPiece(c, { k: 'window', x, y, w: 1, h: 1, wall: true });
 });
 
@@ -59,7 +59,7 @@ function darkness() {
   return d;
 }
 
-// The room's dark, and each light lifting it and glowing warm over it (walls cast their shadows), with a little light
+// The room's dark, and each light lifting it and glowing warm over it (walls hold it back), with a little light
 // round your own feet.
 const roomOf = (map) => map?.base === 'house';
 addDark(({ map }) => {
@@ -71,7 +71,7 @@ addLight(({ map, viewer }) => {
   const d = darkness();
   if (d <= 0.01) return null;
   const out = lightsHere().map((l) => ({ x: l.x, y: l.y, r: l.r * T, cut: 1, wobble: l.flicker ? INDOOR.wobble : 0,
-    glow: { rgb: l.rgb, a: INDOOR.glow.a * d, r: l.r * T * INDOOR.glow.r }, shadows: true, fixed: true }));
+    glow: { rgb: l.rgb, a: INDOOR.glow.a * d, r: l.r * T * INDOOR.glow.r }, walls: true, fixed: true }));
   out.push({ x: viewer.x, y: viewer.y - 6, r: INDOOR.feet.r * T, cut: INDOOR.feet.cut });   // you can always see your own feet
   return out;
 });

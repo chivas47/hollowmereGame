@@ -1,19 +1,18 @@
 // The lighting engine (docs/ARCHITECTURE.md "Lighting"). Systems say what is dark and what gives light with
 // addDark and addLight (core/registry.js); this file gathers them for each view once a frame, works out each
-// light's strength, size and shadows, and draws them in one pass at LIGHT_Z (render/lighting.js). It also casts the
-// sun's shadows outdoors (castShadows, called by render/renderer.js before it draws everyone). Drawn only.
-import { G } from '../core/game.js';
+// light's strength, size and how far it spreads past the walls (systems/lightspread.js), and draws them in one pass
+// at LIGHT_Z (render/lighting.js). Drawn only.
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, collectDarks, collectLights } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { LIGHT } from '../data/atmosphere.js';
 import { SANITY } from '../data/sanity.js';
-import { underSky } from '../data/weather.js';
-import { LIGHT_Z, SHADOWS, SHAPES, flicker, wobble, sunShadow } from '../data/lighting.js';
-import { edgesOf, openPoint, reach } from './shadowcast.js';
+import { LIGHT_Z, WALLS, SPREAD, SHAPES, flicker, wobble } from '../data/lighting.js';
+import { openPoint, spread } from './lightspread.js';
 import { visible } from '../render/views.js';
-import { drawLighting, drawCasts, dropStamps } from '../render/lighting.js';
+import { drawLighting, dropStamps } from '../render/lighting.js';
 
 // v72: the light of the hour (data/atmosphere.js LIGHT), blended between its keyframes; roadmap 138b: on to dawn.
 export function lightAt(minute) {
@@ -23,29 +22,25 @@ export function lightAt(minute) {
   return { time, rgb: `${mix(1)},${mix(2)},${mix(3)}`, alpha: a[4] + (b[4] - a[4]) * f };
 }
 
-// Open air: a map without a roof, or a cave floor under the sky (the Peak). The Dunes are always clear.
-export const openAir = (id) => !!MAPS[id] && (!MAPS[id].base || !!MAPS[id].sky);
-const weatherAt = (id) => (underSky(id) ? G.S.weather : 'sun');
-
 // ---- Walls, per map: rebuilt when its grid is replaced or one of its tiles changes ----
-const walls = new Map();   // mapId -> { grid, ver, edges, blocks, rim, id }
+const walls = new Map();   // mapId -> { grid, ver, blocks, rim, sig, id }
 const vers = new Map();
 let nextId = 1;
 const bump = (id) => { vers.set(id, (vers.get(id) || 0) + 1); };
 on('tiles:changed', ({ map }) => bump(map));
-const forgetAll = () => { walls.clear(); memos.clear(); regions.clear(); dropStamps(); };
+const forgetAll = () => { walls.clear(); memos.clear(); fields.clear(); dropStamps(); };
 on('world:changed', (ids) => { if (ids == null) forgetAll(); else for (const id of [].concat(ids)) bump(id); });
 on('game:reset', forgetAll);
 function wallsOf(mapId) {
-  const map = MAPS[mapId], rule = map && SHADOWS[map.base];
+  const map = MAPS[mapId], rule = map && WALLS[map.base];
   if (!rule || !map.grid?.length) return null;
   const ver = vers.get(mapId) || 0;
   let w = walls.get(mapId);
   if (!w || w.grid !== map.grid || w.ver !== ver) {
-    const blocks = new Set(rule.block), edges = edgesOf(map.grid, blocks, T), sig = edges.map((e) => `${e.x1},${e.y1},${e.x2},${e.y2},${e.wx},${e.wy}`).join(';');
-    // A tile changed but no wall did (a rock mined, lava cooled): every light keeps its shadows and stamps.
+    const blocks = new Set(rule.block), sig = map.grid.map((row) => Array.from(row, (t) => (blocks.has(t) ? 1 : 0)).join('')).join('/');
+    // A tile changed but no wall did (a rock mined, lava cooled): every light keeps how it spreads, and its stamp.
     const same = w && w.grid === map.grid && w.sig === sig;
-    w = { grid: map.grid, ver, blocks, rim: rule.rim, edges, sig, id: same ? w.id : nextId++ };
+    w = { grid: map.grid, ver, blocks, rim: rule.rim, sig, id: same ? w.id : nextId++ };
     walls.set(mapId, w);
   }
   return w;
@@ -62,36 +57,36 @@ export function memoGrid(mapId, name, fn) {
   return m.value;
 }
 
-// ---- Where each light reaches: a Path2D of its polygon and the wall tiles it lights, kept by place ----
-const regions = new Map();   // key -> Path2D, least recently used first
-const REGIONS = 600;
-function regionOf(mapId, L) {
-  if (!L.shadows || typeof Path2D === 'undefined') return null;
+// ---- How far each light spreads past the walls (systems/lightspread.js), kept by place ----
+// A light that never moves spreads from its own point; one that moves (yours) from the middle of the tile it is in,
+// so it is worked out again only when it crosses into another tile (data/lighting.js SPREAD.step).
+const fields = new Map();   // key -> field, least recently used first
+const FIELDS = 400;
+function fieldOf(mapId, L) {
+  if (!L.walls) return null;
   const w = wallsOf(mapId);
   if (!w) return null;
   const at = openPoint(w.grid, w.blocks, L.x, L.y, T);
   if (!at) return null;   // walled in: lit as if open
-  const ox = Math.round(at.x), oy = Math.round(at.y), key = `${w.id}|${ox},${oy}|${L.reach}`;
-  let p = regions.get(key);
-  if (p) { regions.delete(key); regions.set(key, p); return { path: p, key }; }
-  const { poly, cells } = reach(w.edges, ox, oy, L.reach, { grid: w.grid, rim: w.rim, T });
-  p = new Path2D();
-  for (let i = 0; i < poly.length; i += 2) (i ? p.lineTo : p.moveTo).call(p, poly[i], poly[i + 1]);
-  p.closePath();
-  for (const [tx, ty] of cells) p.rect(tx * T, ty * T, T, T);
-  regions.set(key, p);
-  if (regions.size > REGIONS) regions.delete(regions.keys().next().value);
-  return { path: p, key };
+  const q = SPREAD.step, ox = L.fixed ? Math.round(at.x) : Math.floor(at.x / q) * q + q / 2, oy = L.fixed ? Math.round(at.y) : Math.floor(at.y / q) * q + q / 2;
+  const key = `${w.id}|${ox},${oy}|${L.reach}`;
+  let f = fields.get(key);
+  if (f) { fields.delete(key); fields.set(key, f); return f; }
+  f = { key, ...spread(w.grid, w.blocks, ox, oy, L.reach + SPREAD.step, { T, cells: SPREAD.cells, bend: SPREAD.bend, rim: w.rim }) };
+  fields.set(key, f);
+  if (fields.size > FIELDS) fields.delete(fields.keys().next().value);
+  return f;
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 const ctxNow = () => {
-  const mapId = G.S.map;
+  const mapId = mapNow();
   return { mapId, map: MAPS[mapId], view: visible(), viewer: G.view || G.S, t: now(), minute: G.S.time };
 };
 
-// What lights the map being drawn now, each light resolved: now (strength), size (its wobble), reach (px its region
-// covers), region (a Path2D, when walls stop it) and stampKey (kept, when it never moves). Lights out of view are left out.
+// What lights the map being drawn now, each light resolved: now (strength), size (its wobble), reach (px it can
+// touch), field (how far it spreads past the walls, when walls stop it) and stampKey (its masked look is kept, when it
+// never moves). Lights out of view are left out.
 export function lightsNow(ctx = ctxNow()) {
   const v = ctx.view, out = [];
   for (const L0 of collectLights(ctx)) {
@@ -100,9 +95,9 @@ export function lightsNow(ctx = ctxNow()) {
     if (L0.x + span < v.x || L0.x - span > v.x + v.w || L0.y + span < v.y || L0.y - span > v.y + v.h) continue;
     let reachPx = Math.max(L0.r, glowR) * wob;
     if (!L0.fixed) reachPx = Math.min(reachPx, Math.hypot(Math.max(L0.x - v.x, v.x + v.w - L0.x), Math.max(L0.y - v.y, v.y + v.h - L0.y)) + 8);   // a moving light's shadows only as far as the view shows
-    const L = { ...L0, shape: L0.shape || SHAPES.linear, cut: L0.cut || 0, now: flicker(L0, ctx.t), size: wobble(L0, ctx.t), reach: Math.ceil(reachPx / 4) * 4 };
-    const reg = regionOf(ctx.mapId, L);
-    if (reg) { L.region = reg.path; if (L.fixed) L.stampKey = `${reg.key}|${L.x},${L.y},${L.r},${L.cut > 0}|${L.shape.join(';')}|${L.glow ? `${L.glow.rgb},${glowR},${(L.glow.shape || L.shape).join(';')}` : ''}`; }
+    const L = { ...L0, shape: L0.shape || SHAPES.linear, cut: L0.cut || 0, now: flicker(L0, ctx.t), size: wobble(L0, ctx.t), reach: Math.ceil(reachPx / (L0.fixed ? 4 : 32)) * (L0.fixed ? 4 : 32) };   // a moving light's in coarse steps, so walking does not change it
+    const f = fieldOf(ctx.mapId, L);
+    if (f) { L.field = f; if (L.fixed) L.stampKey = `${f.key}|${L.x},${L.y},${L.r},${L.cut > 0}|${L.shape.join(';')}|${L.glow ? `${L.glow.rgb},${glowR},${(L.glow.shape || L.shape).join(';')}` : ''}`; }
     out.push(L);
   }
   return out;
@@ -136,14 +131,3 @@ addLayer(LIGHT_Z, (c) => {
   if (!darks.length && !lights.length) return;
   drawLighting(c, ctx.view, G.drawing?.who || 'you', darks, lights);
 });
-
-// The sun's shadows under everyone outdoors that casts one (an entity's cast: { x, w, h }, its feet at its y).
-export function castShadows(c, entities) {
-  const id = G.S.map;
-  if (!openAir(id)) return;
-  const sun = sunShadow(G.S.time, weatherAt(id));
-  if (!sun) return;
-  const casters = [];
-  for (const e of entities) if (e.cast) casters.push({ x: e.cast.x, y: e.y, w: e.cast.w, h: e.cast.h });
-  drawCasts(c, visible(), casters, sun);
-}

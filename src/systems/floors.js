@@ -5,7 +5,7 @@
 // - A floor's type lays out its pieces, hears the floor's events, updates, answers Use on its tiles, sets the HUD goal.
 // - A type with its own way down (data/floors.js own) always has one: if its pieces could not be placed, a plain way
 //   down opens instead, so no floor can strand you.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed } from '../core/events.js';
 import { addInteraction, addPrompt, addLayer, addWorldUpdater } from '../core/registry.js';
@@ -18,7 +18,7 @@ import { floorType } from './floorTypes.js';
 import { here, state, grid, walkable, along, openExits } from './floorKit.js';
 import './floortypes/index.js';
 
-const typed = () => G.S.map === 'mine' && zoneOf(MINE.zone).types && here.type;
+const typed = () => mapNow() === 'mine' && zoneOf(MINE.zone).types && here.type;
 const current = () => (typed() ? floorType(here.type) : null);
 
 onWayDown((x, y) => { openExits(x, y); changed(); });
@@ -76,7 +76,7 @@ export const hasKey = () => !!state().key;
 // The sign over each marked ladder: the icon of the floor it leads to (a star for a landmark or a lair), and a gold
 // chest when that floor ends in one. Over the mine's darkness (95): a choice must read at a glance.
 addLayer(96, (c) => {
-  if (G.S.map !== 'mine' || !zoneOf(MINE.zone).types) return;
+  if (mapNow() !== 'mine' || !zoneOf(MINE.zone).types) return;
   for (const e of MINE.exits || []) {
     if (MAPS.mine.grid[e.y]?.[e.x] !== 'L') continue;
     drawSign(c, e.x * T + 8, e.y * T - 9, floorType(e.type)?.icon || STAR, !!(e.type && FLOORS[e.type].reward));

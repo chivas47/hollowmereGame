@@ -3,7 +3,7 @@
 // the save keeps G.S.placed, keyed by placeKey() ("x,y" on the farm, "greenhouse:x,y" inside).
 // Paths and open gates write a walkable 'P' instead. Trees, fences, gates and paths are drawn by
 // systems/trees.js and systems/clearing.js; alder cones are planted by clearing.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { dayEnd } from '../core/time.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -83,10 +83,10 @@ export function announceKit() {
 }
 
 // ---- Placing and picking up ----
-export function placedAt(tx, ty) { return canPlaceOn(G.S.map) ? G.S.placed[placeKey(G.S.map, tx, ty)] || null : null; }
+export function placedAt(tx, ty) { return canPlaceOn(mapNow()) ? G.S.placed[placeKey(mapNow(), tx, ty)] || null : null; }
 
 // Returns a crafted object to the kit. Used by the pick-up button in its dialog, and by undo (v99) on any map.
-export function pickUp(tx, ty, mapId = G.S.map, quiet = false) {
+export function pickUp(tx, ty, mapId = mapNow(), quiet = false) {
   const key = placeKey(mapId, tx, ty), p = G.S.placed[key], grid = MAPS[mapId].grid;
   if (!p || p.item || (p.crop && !p.crop.dead)) return false;   // v217: a garden pot with a living crop stays put
   G.S.kit[p.kind]++;
@@ -188,18 +188,18 @@ addInteraction(72, ({ tx, ty, tile, mapId }) => {
 addLayer(20, (c) => {
   for (const [k, p] of Object.entries(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k);
-    if (map !== G.S.map || SELF_DRAWN.has(PLACEABLES[p.kind].kind)) continue;
+    if (map !== mapNow() || SELF_DRAWN.has(PLACEABLES[p.kind].kind)) continue;
     drawPlaced(c, x * T, y * T, p.kind, PLACEABLES[p.kind].kind === 'machine' ? p : null);
   }
 });
 
 // Lanterns glow after 6 pm.
 addLayer(97, (c) => {
-  if (!soilOf(G.S.map) || G.S.time < 18 * 60) return;
+  if (!soilOf(mapNow()) || G.S.time < 18 * 60) return;
   const a = Math.min(0.55, (G.S.time - 18 * 60) / (dayEnd() - 18 * 60) + 0.2);
   for (const [k, p] of Object.entries(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k);
-    if (!PLACEABLES[p.kind]?.glow || map !== G.S.map) continue;   // 137c: any lantern
+    if (!PLACEABLES[p.kind]?.glow || map !== mapNow()) continue;   // 137c: any lantern
     drawGlow(c, x * T, y * T, a);
   }
 });

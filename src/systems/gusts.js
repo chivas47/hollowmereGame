@@ -3,7 +3,7 @@
 // the way the wind will blow, then it blows for `blow` seconds, pushing you and every creature at `push` times your
 // walking pace (you can lean against it). Step onto a ledge, pushed or not, and you drop back a floor: off floor 1, out
 // of the Peak; it costs `ledge.hurt` of your health. A world updater: the wind holds still in a cutscene.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -38,7 +38,7 @@ export function tumble() {
   changed();
 }
 export function gustTurn(dt) {
-  if (G.S?.map !== 'mine' || !MINE.gust) return;
+  if (mapNow() !== 'mine' || !MINE.gust) return;
   const { tx, ty } = playerTile();
   if (MAPS.mine.grid[ty]?.[tx] === LEDGE) { tumble(); return; }
   const Gu = MINE.gust;
@@ -55,7 +55,7 @@ addWorldUpdater((dt) => { if (!G.paused) gustTurn(dt); });
 
 // The wind made visible over everything (93): streaks of ash, faint while it rises, thick while it blows.
 addLayer(93, (c) => {
-  if (G.S.map !== 'mine' || !MINE.gust || phase === 'calm') return;
+  if (mapNow() !== 'mine' || !MINE.gust || phase === 'calm') return;
   const v = G.drawing || { cam: 0, camY: 0, w: 640, h: 360 }, now = performance.now() / 1000, [dx, dy] = DIR[dir];
   const n = phase === 'blow' ? 120 : 45, a = phase === 'blow' ? 0.75 : 0.45, x0 = v.cam ?? 0, y0 = v.camY ?? 0, W = v.w ?? 640, H = v.h ?? 360;
   for (let i = 0; i < n; i++) {

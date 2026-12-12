@@ -1,13 +1,13 @@
 // Map queries and player placement. Pure helpers, no registration.
 import { value } from './status/index.js';
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { slotKind } from '../data/hotbar.js';
 import { settle } from '../core/landing.js';
 
-export const currentMap = () => MAPS[G.S.map];
+export const currentMap = () => MAPS[mapNow()];
 
 // v138 (item 73c): each farmer carries their own map: you G.S.map, the second farmer G.P2.map. These are the
 // maps someone stands on, which systems keep live; mover() says who a map:changed is for (the second farmer's
@@ -16,12 +16,12 @@ export const farmerMaps = () => new Set([G.S.map, G.P2?.map].filter(Boolean));
 export const occupied = (mapId) => farmerMaps().has(mapId);
 export const mover = () => (G.partnerActing ? 'p2' : 'you');
 
-export function tileAt(x, y, mapId = G.S.map) {
+export function tileAt(x, y, mapId = mapNow()) {
   const g = MAPS[mapId].grid;
   return g[y] && g[y][x];
 }
 
-export function solidAt(px, py, mapId = G.S.map) {
+export function solidAt(px, py, mapId = mapNow()) {
   const t = tileAt(Math.floor(px / T), Math.floor(py / T), mapId);
   return !t || SOLID.has(t);
 }
@@ -35,18 +35,18 @@ const SUB = 4;     // longest sub-step in px, so a slow frame or the horse canno
 const NUDGE = 6;   // how far off a corner the player still slides around it
 
 const span = (lo, hi) => [Math.floor(lo / T), Math.ceil(hi / T) - 1];
-function solidTiles(x, y, box = BOX, mapId = G.S.map) {
+function solidTiles(x, y, box = BOX, mapId = mapNow()) {
   const [x0, x1] = span(x - box.l, x + box.r), [y0, y1] = span(y - box.t, y + box.b), out = [];
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const t = tileAt(tx, ty, mapId); if (!t || SOLID.has(t)) out.push(`${tx},${ty}`); }
   return out;
 }
 const hits = (x, y, box, skip, mapId) => solidTiles(x, y, box, mapId).some((k) => !skip.has(k));
 
-export function blocked(x, y, box = BOX, mapId = G.S.map) { return solidTiles(x, y, box, mapId).length > 0; }
+export function blocked(x, y, box = BOX, mapId = mapNow()) { return solidTiles(x, y, box, mapId).length > 0; }
 
 // Moves pos ({x, y}, and v138 an optional map, else yours) by (dx, dy) with sliding; returns which axes hit something.
 export function moveBox(pos, dx, dy, box = BOX) {
-  const mapId = pos.map || G.S.map, skip = new Set(solidTiles(pos.x, pos.y, box, mapId));
+  const mapId = pos.map || mapNow(), skip = new Set(solidTiles(pos.x, pos.y, box, mapId));
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SUB));
   const hit = { x: false, y: false };
   for (let i = 0; i < n; i++) {

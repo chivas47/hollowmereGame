@@ -2,7 +2,7 @@
 // Barn animals wander the yard (inside on wet and winter days, 137e). Each night every animal eats 1 hay from the loft or grazes;
 // a fed animal petted on the day its product is due gives it the next morning, collected at the barn.
 // The shared rules (levels, friendship, grazing, quality, pail and shears) are in systems/livestock.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { BARN } from '../data/upgrades.js';
@@ -10,7 +10,6 @@ import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
 import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const SPEED = 10;
 
@@ -50,11 +49,11 @@ addUpdater((dt) => {
   syncHerd();
   herd.forEach((a, i) => {
     a.moving = false;
-    if (G.S.map === pen.map && Math.hypot(G.S.x - a.x, G.S.y - a.y) < 24) return;   // hold still to be petted
+    if (mapNow() === pen.map && Math.hypot(G.S.x - a.x, G.S.y - a.y) < 24) return;   // hold still to be petted
     if (a.wait > 0) { a.wait -= dt; return; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
     if (d < 1) {   // 146: where next and how long first, by temperament
-      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, G.S.map === pen.map ? w.near : 0, G.S.x, G.S.y);
+      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, G.S.x, G.S.y);
       a.tx = p.x; a.ty = p.y; a.wait = (2 + Math.random() * 4) * w.wait; return;
     }
     const step = Math.min(d, SPEED * dt);
@@ -64,9 +63,8 @@ addUpdater((dt) => {
   });
 });
 
-addEntities(() => (!barnBuilt() || G.S.map !== pen?.map ? [] : herd.map((a, i) => ({
+addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) => ({
   y: a.y,
-  cast: castOf('beast', a.x),
   draw: (c) => {
     const st = G.S.animals[i]; if (!st) return;
     drawAnimal(c, a.x, a.y, a.dir, a.moving, st.kind);

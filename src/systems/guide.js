@@ -4,7 +4,7 @@
 // { id, say, slot, use, count, aim: {tx, ty} | null } or null.
 // v310 (roadmap 102): the field is one looping step that picks the next real action each moment (farmAction), so
 // the line, the slot, the key and the arrow always agree, and till, plant and water repeat for every seed.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { save } from '../core/state.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit } from '../core/events.js';
@@ -142,4 +142,4 @@ addUpdater((dt) => {
 on('game:loaded', () => { if (guideOn()) advance(G.S, true); G.guide = null; });
 
 // The arrow over the spot, above the evening tint so it shows at night too.
-addLayer(1001, (c) => { const a = G.guide?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });
+addLayer(1001, (c) => { const a = G.guide?.aim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(mapNow(), a.tx, a.ty)); });

@@ -4,7 +4,7 @@
 // Open floor it reaches turns to floodwater (FLOOD: walkable, slow, data/surfaces.js wade); a rock it reaches stands in
 // it (it leaves floodwater when broken). The landing never floods. With chill, wading costs that share of your health a
 // second. A world updater: the water holds still in a cutscene.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, retile, changed } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
@@ -49,7 +49,7 @@ function rise(to) {
 }
 // One step of time (chill: whether the cold of the water may hurt you; the delve simulator moves no farmer).
 export function floodTurn(dt, { chill = true } = {}) {
-  if (G.S?.map !== 'mine' || !MINE.flood || !reach) return;
+  if (mapNow() !== 'mine' || !MINE.flood || !reach) return;
   const F = MINE.flood;
   t += dt;
   const want = Math.min(F.most, Math.floor((t - F.start) / F.every));

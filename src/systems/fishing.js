@@ -5,7 +5,7 @@
 //          meter fills (data/angling.js CATCH). A treasure chest sometimes rises in the column: keep it in the bar too.
 // v134: either farmer can fish, one line in the water at a time. A line the second farmer cast (G.fishing.p2) is
 // theirs: their A works it, their held A lifts the bar, and it holds them in place instead of you.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { has } from './professions.js';
 import { T } from '../core/constants.js';
@@ -218,7 +218,7 @@ function workLine(f, dt) {
 
 // The ice hole, drawn on the frozen water in winter (v163: wherever one is cut).
 addLayer(12, (c) => {
-  const hole = ICE[G.S.map];
+  const hole = ICE[mapNow()];
   if (!hole || !frozen()) return;
   const X = hole.x * T, Y = hole.y * T;
   r(c, X + 3, Y + 4, 10, 8, '#e8f3f8'); r(c, X + 4, Y + 5, 8, 6, '#1f4f70'); r(c, X + 5, Y + 6, 3, 1, '#3f7fb0');

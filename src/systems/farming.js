@@ -1,5 +1,5 @@
 // Tilling, watering, planting, harvesting, growth and seasonal withering.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
@@ -120,13 +120,13 @@ on('season:changed', ({ to, report }) => {
 });
 
 addLayer(10, (c) => {
-  const soil = soilOf(G.S.map);
+  const soil = soilOf(mapNow());
   if (!soil) return;
   const bed = drawSoilBed(c, soil);   // v86: the whole bed first (its corner tiles reach into neighbours), then crops
   for (const [key, s] of Object.entries(soil)) {
     const [x, y] = key.split(',').map(Number);
     if (bed) drawFert(c, x * T, y * T, s.fert); else drawSoil(c, x * T, y * T, s.w, s.fert);
-    if (s.crop) drawCrop(c, x * T, y * T - perkLift(G.S.map, x, y), s.crop);
+    if (s.crop) drawCrop(c, x * T, y * T - perkLift(mapNow(), x, y), s.crop);
   }
 });
 

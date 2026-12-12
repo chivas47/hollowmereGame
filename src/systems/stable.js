@@ -4,7 +4,7 @@
 // greenhouse. H whistles it over. Each morning it is back at the stable.
 // G.S.horse = { name, map, x, y } once built; riding is G.riding (not saved).
 // v136: the second farmer can ride it too (G.P2.riding); one rider at a time, whoever gets on first.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
@@ -14,7 +14,6 @@ import { drawHorse } from '../render/sprites.js';
 import { tileOf, mover } from './world.js';
 import { affordable } from './upgrades.js';
 import { placeBuilding } from './sites.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 export const stableBuilt = () => G.S.built.stable === true;
 let last = null;   // last outdoor spot while riding, where the horse waits if you go indoors
@@ -60,8 +59,8 @@ on('map:changed', (id) => {
 addUpdater(() => {
   const r = rider();
   if (!r) return;
-  Object.assign(G.S.horse, { map: G.S.map, x: r.x, y: r.y, dir: r.dir });
-  last = { map: G.S.map, x: r.x, y: r.y };
+  Object.assign(G.S.horse, { map: mapNow(), x: r.x, y: r.y, dir: r.dir });
+  last = { map: mapNow(), x: r.x, y: r.y };
 });
 
 // Whistle (H): the horse trots over to you, outdoors only.
@@ -102,6 +101,6 @@ addInteraction(97, ({ tx, ty, mapId }) => {
 
 addEntities(() => {
   const h = G.S.horse;
-  if (!h || rider() || h.map !== G.S.map) return [];
-  return [{ y: h.y, cast: castOf('beast', h.x), draw: (c) => drawHorse(c, h.x, h.y, h.dir, false) }];
+  if (!h || rider() || h.map !== mapNow()) return [];
+  return [{ y: h.y, draw: (c) => drawHorse(c, h.x, h.y, h.dir, false) }];
 });

@@ -4,7 +4,7 @@
 //   morning. G.S.cutWeeds[map] holds today's cut tiles ("x,y") so a reload keeps them cut; G.S.cutDay is its day.
 // Creatures: the woods' kinds come out each time you walk in, by day or night; after dark Mournfield's dead rise,
 //   a few as you arrive and more every NIGHT.every game minutes up to NIGHT.max. Morning clears them all.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
@@ -111,6 +111,6 @@ on('game:reset', () => { night.day = -1; night.told = -1; });
 // 97b: the maps' mood over the ground, under everyone (render/dusk.js).
 addLayer(8, (c) => {
   const S = G.S; if (!S) return;
-  const { w, h } = sizeOf(S.map);
-  drawMood(c, S.map, w, h, S.time, performance.now() / 1000, !motion.shake);   // still with screen shake off (the reduced-motion choice)
+  const { w, h } = sizeOf(mapNow());
+  drawMood(c, mapNow(), w, h, S.time, performance.now() / 1000, !motion.shake);   // still with screen shake off (the reduced-motion choice)
 });

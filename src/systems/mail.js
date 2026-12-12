@@ -1,6 +1,6 @@
 // The mailbox (v48): letters arrive in the morning (data/mail.js) and wait in G.S.mail until read at the
 // mailbox on the farmhouse front. G.S.mailRead lists letters already read, so each comes once.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -38,7 +38,7 @@ addInteraction(71, ({ tile, tx, ty, mapId }) => {
 
 // The mailbox, with its flag up while letters wait.
 addLayer(12, (c) => {
-  if (G.S.map !== 'farm') return;
+  if (mapNow() !== 'farm') return;
   const X = MAILBOX.x * T, Y = MAILBOX.y * T;
   c.fillStyle = '#3f3226'; c.fillRect(X + 7, Y + 8, 2, 8);
   c.fillStyle = '#6a7f8f'; c.fillRect(X + 4, Y + 3, 8, 6); c.fillStyle = '#4f5f6c'; c.fillRect(X + 4, Y + 8, 8, 1);

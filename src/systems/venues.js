@@ -2,7 +2,7 @@
 // not; inside, the counter (the coop's and barn's hoppers) opens the dialog the door used to. Floor plans are in
 // data/venues.js and are drawn like the cottages; this module also draws every floor plan's pieces (cottages too)
 // and gives each its line when you look at it.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
@@ -96,13 +96,13 @@ addInteraction(71, ({ tx, ty, mapId }) => {
 // Rugs, things on the floor and things on the walls under everyone; furniture sorted with the people in the room.
 // Staff who are not villagers (the curator, the clerk) stand behind their counters while the building is open.
 const piecesHere = () => {
-  const id = MAPS[G.S.map]?.plan;
+  const id = MAPS[mapNow()]?.plan;
   if (!id) return [];
-  const shut = MAPS[G.S.map].venue && venueShut(id);
+  const shut = MAPS[mapNow()].venue && venueShut(id);
   return piecesOf(id).filter((p) => !(p.k === 'attendant' && shut));
 };
 addLayer(9, (c) => {
-  const id = MAPS[G.S.map]?.plan;
+  const id = MAPS[mapNow()]?.plan;
   if (!id) return;
   for (const rug of planOf(id).rugs) drawRug(c, rug);
   for (const p of piecesHere()) if (p.walk || p.wall) drawPiece(c, p);

@@ -1,13 +1,12 @@
 // v164 (roadmap 75f): Pudding, the village cat (data/atmosphere.js CAT). Drawn only and worked out from the date and
 // the hour, so nothing is saved: where she is, where she is walking to, and whether she is asleep. Facing her and
 // pressing Use pets her (priority 64: above the sword, below casting).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
 import { CAT } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const indoors = () => ['rain', 'storm', 'snow'].includes(G.S.weather);
 const spotAt = (day, block) => CAT.spots[Math.floor(rng(day * 97 + block * 13)() * CAT.spots.length)];
@@ -24,7 +23,7 @@ export function catAt(day, t, weather = 'sun') {
   return { x: fx * T + 8 + (here.x - fx * T - 8) * k, y: fy * T + 9 + (here.y - fy * T - 9) * k, asleep: false, moving: true };
 }
 
-const now = () => (G.S.map === CAT.map && !indoors() ? catAt(G.S.day, G.S.time, G.S.weather) : null);
+const now = () => (mapNow() === CAT.map && !indoors() ? catAt(G.S.day, G.S.time, G.S.weather) : null);
 
 function drawCat(c, p) {
   const x = p.x | 0, y = p.y | 0, grey = '#8a8f96', dark = '#5f646b';
@@ -39,7 +38,7 @@ function drawCat(c, p) {
   r(c, x + 3, y - 6, 1, 1, '#e9c46a');
 }
 
-addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, cast: castOf('pet', p.x), draw: (c) => drawCat(c, p) }] : []; });
+addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, draw: (c) => drawCat(c, p) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
 addInteraction(64, ({ tx, ty }) => {

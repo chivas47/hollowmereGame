@@ -1,6 +1,6 @@
 // 134e: snowballs (data/weatherMoves.js SNOWBALL). On a snow day the children throw them at each other when both are
 // out on the map you are on, and once a day Pip throws one at you. Looks only, its own rolls, nothing saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { KIDS, SNOWBALL } from '../data/weatherMoves.js';
@@ -27,7 +27,7 @@ export function arcAt(b, k) {
   return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k - Math.sin(k * Math.PI) * SNOWBALL.arc };
 }
 
-const outside = (n) => n.visible && n.map === G.S.map && MAPS[n.map] && !MAPS[n.map].base;
+const outside = (n) => n.visible && n.map === mapNow() && MAPS[n.map] && !MAPS[n.map].base;
 function toss(from, to, at) { flying.push({ x0: from.x, y0: from.y - 10, x1: to.x, y1: to.y - 8, t: 0, at }); }
 
 addUpdater((dt) => {

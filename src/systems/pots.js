@@ -2,7 +2,7 @@
 // Crab pots: placed from the kit on pond water (G.S.pots 'x,y' -> { bait, catch }). Facing one: take the catch,
 // bait it (one bait from the bag), or pick it up with the pickaxe or axe when empty. Each morning a baited pot
 // fills (data/angling.js POT_CATCH). Gold pan (hotbar slot 9): pan the day's shimmering spot (G.S.shimmer).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -110,8 +110,7 @@ addInteraction(66, ({ tx, ty, mapId, item }) => {
 
 // Pots bob on the water; the pan spot glints.
 addLayer(11, (c) => {
-  const S = G.S;
-  if (S.map !== MAP) return;
+  if (mapNow() !== MAP) return;
   const t = performance.now() / 1000;
   for (const [k, p] of Object.entries(S.pots)) {
     const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T + Math.round(Math.sin(t * 2 + x) * 1);

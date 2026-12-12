@@ -1,6 +1,6 @@
 // v380 (roadmap 121d; v376): a cursed chest. Quiet, the ladder in sight; opening the chest calls FLOORS.ambush.waves
 // waves of the floor's creatures round it, and when the last falls it is a chest of riches, with more besides.
-import { G } from '../../core/game.js';
+import { G, mapNow } from '../../core/game.js';
 import { emit, changed, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CURSED } from '../../data/floors.js';
@@ -42,7 +42,7 @@ defineFloor('ambush', {
     const [lx, ly] = along(spots, 0.85, roll); if (g[ly][lx] === 'f') openExits(lx, ly, roll);
   },
   onSlain: ({ ambush }) => { if (ambush) turn(); },
-  update: () => { if (G.S.map === 'mine') turn(); },
+  update: () => { if (mapNow() === 'mine') turn(); },
   tiles: {
     [CURSED]: {
       use() { const st = state(); if (st.waves) return; notify('The lid creaks. Something stirs in the dark all round you!'); emit('sfx', 'boom'); st.waves = 1; st.foes = []; wave(); },

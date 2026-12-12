@@ -3,7 +3,7 @@
 // seconds later into a sinkhole. Still on it, you fall through: SINK.drop floors down at SINK.hurt of your health, as a
 // shaft (systems/mine.js fallDown). Stepped off in time, the hole stays for the visit: drop through it on purpose.
 // It follows the tiles, not the band, so any floor with sinking sand works this way.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -22,7 +22,7 @@ function drop(caught) {
   fallDown(SINK.drop, SINK.hurt);
 }
 export function sandTurn(dt) {
-  if (G.S?.map !== 'mine') return;
+  if (mapNow() !== 'mine') return;
   const g = MAPS.mine.grid, { tx, ty } = playerTile();
   for (let i = giving.length - 1; i >= 0; i--) {
     const s = giving[i];

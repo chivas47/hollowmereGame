@@ -3,7 +3,7 @@
 // runtime, like placed objects. Debris creeps back onto free grass overnight; alders grow from cones
 // and seed themselves. This module also plants alder cones from the kit, opens and closes gates,
 // takes fences, gates and paths back up, and draws all of it.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities } from '../core/registry.js';
@@ -293,7 +293,7 @@ addInteraction(74, ({ tx, ty, mapId, item }) => {
 });
 
 // ---- Drawing ----
-const builtHere = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, kind: PLACEABLES[p.kind].kind, ...parsePlaceKey(k) })).filter((e) => e.map === G.S.map);
+const builtHere = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, kind: PLACEABLES[p.kind].kind, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow());
 
 const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the season's colour shift, if any
 
@@ -301,7 +301,7 @@ const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the sea
 addRustle((mapId, x, y) => mapId === 'farm' && G.S.debris?.[`${x},${y}`]?.kind === 'grass');
 
 addLayer(9, (c) => {
-  if (G.S.map === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
+  if (mapNow() === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
     const [x, y] = k.split(',').map(Number), wash = washOf(d.kind), r = d.kind === 'grass' && rustleOf('farm', x, y);
     const draw = (g) => drawDebris(g, x * T, y * T, d.kind, wash);
     if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw);
@@ -313,7 +313,7 @@ addLayer(9, (c) => {
 
 addEntities(() => {
   const out = [];
-  const joins = (x, y) => ['fence', 'gate'].includes(builtKind(G.S.map, x, y));
+  const joins = (x, y) => ['fence', 'gate'].includes(builtKind(mapNow(), x, y));
   for (const e of builtHere()) {
     if (e.kind === 'fence') {
       const col = PLACEABLES[e.p.kind].color, n = [joins(e.x, e.y - 1), joins(e.x + 1, e.y), joins(e.x, e.y + 1), joins(e.x - 1, e.y)];
@@ -323,7 +323,7 @@ addEntities(() => {
       out.push({ y: (e.y + 1) * T - 4, draw: (c) => drawGate(c, e.x * T, e.y * T, !!e.p.open, across) });
     }
   }
-  if (G.S.map !== 'farm') return out;
+  if (mapNow() !== 'farm') return out;
   const bare = today().season === 'Winter';
   for (const [k, d] of Object.entries(G.S.debris)) {
     if (walkable(d)) continue;

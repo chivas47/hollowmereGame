@@ -1,6 +1,6 @@
 // Grass tufts and clotheslines (v103): open grass away from the farm grows tufts that bend in the wind, and
 // washing on a few lines flaps (data/atmosphere.js CLOTHESLINES). Drawn only, never saved.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, addEntities } from '../core/registry.js';
@@ -34,11 +34,11 @@ export function tuftsOn(key) {
 // Walking into a tuft rustles it (systems/rustle.js); none stand in winter.
 addRustle((mapId, x, y) => today().season !== 'Winter' && tuftsOn(mapId).at.has(`${x},${y}`));
 addLayer(5, (c) => {
-  const { list } = tuftsOn(G.S.map), season = today().season;
+  const { list } = tuftsOn(mapNow()), season = today().season;
   if (!list.length || season === 'Winter') return;
   const p = PAL[season];
   for (const f of list) {
-    const X = f.x * T + f.ox, Y = f.y * T + f.oy, push = rustleOf(G.S.map, f.x, f.y);
+    const X = f.x * T + f.ox, Y = f.y * T + f.oy, push = rustleOf(mapNow(), f.x, f.y);
     const s = push ? shiftOf(push.lean, RUSTLE.tuft) * push.dir : shiftOf(lean(X), 1);   // stepped into: pushed aside, else the wind
     for (const [dx, hgt] of [[0, 4], [2, 5], [4, 4]]) {
       r(c, X + dx, Y - 2, 1, 2, p.gd); r(c, X + dx + s, Y - hgt, 1, hgt - 2, p.gl);
@@ -52,7 +52,7 @@ function washOf(line) {
   const pal = outfitPal(G.S.profile, G.S.outfit);
   return [pal.shirt, pal.pants, '#f2f2ee'];
 }
-const standing = (line) => G.S.map !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === 'g'
+const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === 'g'
   && !G.S.placed?.[`${line.x + d},${line.y}`] && !G.S.soil?.[`${line.x + d},${line.y}`] && !G.S.debris?.[`${line.x + d},${line.y}`]);
 function drawLine(c, line) {
   const X0 = line.x * T + 7, X1 = (line.x + line.w) * T + 7, Y = line.y * T;
@@ -69,4 +69,4 @@ function drawLine(c, line) {
     r(c, gx + 1, top, 1, 1, '#c0a070'); r(c, gx + w - 2, top, 1, 1, '#c0a070');   // pegs
   });
 }
-addEntities(() => (CLOTHESLINES[G.S.map] || []).filter(standing).map((line) => ({ y: (line.y + 1) * T - 2, draw: (c) => drawLine(c, line) })));
+addEntities(() => (CLOTHESLINES[mapNow()] || []).filter(standing).map((line) => ({ y: (line.y + 1) * T - 2, draw: (c) => drawLine(c, line) })));

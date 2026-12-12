@@ -11,7 +11,7 @@ import { memoGrid } from './lighting.js';
 // The engine's lights for a cave map: each LIGHTS entry's glow reaches r, its lift of the dark half again as far.
 const lightsOf = (mapId, map) => memoGrid(mapId, 'cave', (grid) => (grid ? lightsIn(grid, map.theme, T) : []).map((L) => ({
   x: L.x, y: L.y, r: L.r * CAVE_GLOW.reach, cut: L.cut, shape: CAVE_GLOW.shape, flick: L.flick, rate: L.rate, ph: L.ph, beam: L.beam,
-  glow: { rgb: L.rgb, a: L.a, r: L.r }, shadows: true, fixed: true,
+  glow: { rgb: L.rgb, a: L.a, r: L.r }, walls: true, fixed: true,
 })));
 addLight(({ mapId, map }) => {
   if (map?.base !== 'cave') return null;

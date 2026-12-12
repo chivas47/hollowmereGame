@@ -2,7 +2,7 @@
 // (blocksOf); here, once you are in the farmhouse during the dinner, each guest gives +1 heart and a small gift
 // (the first of their liked gifts that is an item), once a year (G.S.dinnerYear). 137a: the closest friend among them
 // says something about the house.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -38,5 +38,5 @@ export function holdDinner() {
 
 addUpdater(() => {
   const t = G.S.time;
-  if (G.S.map === 'house' && t >= DINNER.from && t < DINNER.to) holdDinner();
+  if (mapNow() === 'house' && t >= DINNER.from && t < DINNER.to) holdDinner();
 });

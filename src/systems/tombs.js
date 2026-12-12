@@ -2,7 +2,7 @@
 // in MINE.features.tombs). Each tomb holds a chest and an umbrite seam behind its slab; its lever is set in a wall
 // elsewhere in the town. Pulling it rolls the slab aside, and says which way the tomb lies. It follows the floor's
 // tombs, not the band, so any floor built with tombs works this way.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -10,7 +10,7 @@ import { TOMB } from '../data/sunken.js';
 import { MINE } from './mine.js';
 import { placeChest } from './treasure.js';
 
-const tombs = () => (G.S?.map === 'mine' && MINE.features?.tombs) || [];
+const tombs = () => (mapNow() === 'mine' && MINE.features?.tombs) || [];
 export const tombAt = (x, y) => tombs().find((t) => t.lever && t.lever.x === x && t.lever.y === y) || null;
 // Which way (x, y) lies from where you stand: 'to the north-east', or 'close by'.
 function way(x, y) {

@@ -1,5 +1,5 @@
 // Player movement, map exits and drawing.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { flag as statusFlag } from './status/index.js';
 import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
@@ -27,7 +27,6 @@ import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
 import { underSky } from '../data/weather.js';
 import { today } from '../core/time.js';
-import { castOf } from '../data/lighting.js';   // the sun's shadow (systems/lighting.js castShadows)
 
 const SPEED = 62; // pixels per second
 
@@ -170,8 +169,7 @@ function drawSeated(c, s) {
   drawSeatedPerson(c, s.x, s.y, s.dir, outfitPal(G.S.profile, G.S.outfit), lean(s.x), M.blink > 0);
 }
 
-addEntities(() => (G.youMap ? [] : [{   // v140: not drawn in their half when you are elsewhere
-  cast: seated() ? null : castOf(G.riding ? 'rider' : 'person', G.S.x),
+addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their half when you are elsewhere
   y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : G.S.y,   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
   draw: (c) => {
     const s = seated();

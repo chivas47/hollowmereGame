@@ -1,7 +1,7 @@
 // What makes each farm layout play differently (data/layouts.js perks): quarry rocks, washed-up
 // crates, regrowing stumps, forage in the farm's wood and slimes after dark. Fishing on farm water
 // needs nothing here: the rod works on any 'O' tile.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -81,7 +81,7 @@ addInteraction(51, ({ tx, ty, mapId }) => {
   changed();
   return true;
 });
-addLayer(10, (c) => { if (G.S.map === 'farm') (G.S.farmForage || []).forEach((f) => drawForage(c, f)); });
+addLayer(10, (c) => { if (mapNow() === 'farm') (G.S.farmForage || []).forEach((f) => drawForage(c, f)); });
 
 // Wild farm: slimes come out after dark, once a night, while you are on the farm.
 let slimeNight = 0;

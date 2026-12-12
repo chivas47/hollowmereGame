@@ -1,6 +1,6 @@
-// Composes a frame: cached background, ground layers, facing outline, the sun's shadows, y-sorted entities, then the
+// Composes a frame: cached background, ground layers, facing outline, y-sorted entities, then the
 // layers above them (the light pass among them, at data/lighting.js LIGHT_Z: systems/lighting.js).
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { drawLayers, collectEntities } from '../core/registry.js';
@@ -24,7 +24,6 @@ import { WIND } from '../data/atmosphere.js';
 import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover } from './scenery.js';
-import { castShadows } from '../systems/lighting.js';
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -179,7 +178,7 @@ function backgroundOf(mapId, season) {
   while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return e;
 }
-const cached = () => backgroundOf(G.S.map, today().season);
+const cached = () => backgroundOf(mapNow(), today().season);
 // v381: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
 export const backgroundCanvas = (mapId) => backgroundOf(mapId, today().season).bg;
 
@@ -196,17 +195,17 @@ export function neighbours(mapId) {
   return [...out].filter((id) => MAPS[id]?.grid?.length);
 }
 function ahead() {
-  if (!G.S?.map || !MAPS[G.S.map]) return;
+  if (!mapNow() || !MAPS[mapNow()]) return;
   const season = today().season;
   queue.length = 0;
-  for (const id of neighbours(G.S.map)) if (!cache.has(keyOf(id, season))) queue.push(id);
+  for (const id of neighbours(mapNow())) if (!cache.has(keyOf(id, season))) queue.push(id);
   if (queue.length && !pending) { pending = true; setTimeout(() => idle(drawAhead), SETTLE); }   // not in the frames you arrive in
 }
 function drawAhead() {
   pending = false;
   const id = queue.shift();
-  if (!id || !G.S?.map) return;
-  const here = keyOf(G.S.map, today().season);
+  if (!id || !mapNow()) return;
+  const here = keyOf(mapNow(), today().season);
   backgroundOf(id, today().season);
   if (cache.has(here)) { const e = cache.get(here); cache.delete(here); cache.set(here, e); }   // the map you stand on stays newest
   if (queue.length) { pending = true; idle(drawAhead); }
@@ -217,7 +216,7 @@ const background = () => cached().bg;
 
 // v103: the tree crowns, under everything else, each band of each column leaning with the wind there.
 addLayer(4, (c) => {
-  const { bands, cols } = cached(), h = sizeOf(G.S.map).h * T;
+  const { bands, cols } = cached(), h = sizeOf(mapNow()).h * T;
   for (const x of cols) {
     const X = x * T, l = lean(X);
     bands.forEach((bc, i) => c.drawImage(bc, X, 0, T, h, X + shiftOf(l, WIND.tree[i][2]), 0, T, h));
@@ -233,12 +232,9 @@ export function draw(c) {
     c.save();
     if (list.length > 1) { c.beginPath(); c.rect(v.x0, 0, v.w, v.h); c.clip(); }
     c.translate(v.x0 - v.cam, -v.camY);   // v156: the camera moves both ways over a map larger than the screen
-    // v140: their half draws their map: G.S.map is theirs while it draws, G.youMap keeps yours (so you are not
-    // drawn on a map you are not on).
-    const yours = G.S.map, apart = v.farmer !== G.S && v.farmer.map !== yours;
+    // 176: their half draws their map through mapNow() (core/game.js); the save is never touched to draw.
     G.view = v.farmer; G.drawing = v;
-    if (apart) { G.youMap = yours; G.S.map = v.farmer.map; }
-    try { drawWorld(c); } finally { G.view = null; G.drawing = null; if (apart) { G.S.map = yours; G.youMap = null; } c.restore(); }
+    try { drawWorld(c); } finally { G.view = null; G.drawing = null; c.restore(); }
   }
   if (list.length > 1) { c.fillStyle = '#1c1612'; c.fillRect(list[1].x0 - 1, 0, 2, list[1].h); }   // the line between the halves
 }
@@ -261,9 +257,7 @@ function drawWorld(c) {
   const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
   if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
-  const entities = collectEntities();
-  castShadows(c, entities);   // outdoors by day, under everyone
-  entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  collectEntities().sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
   drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
 }

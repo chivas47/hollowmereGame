@@ -3,7 +3,7 @@
 // far from the landing (never cutting a way off), and banks of smoke rise from them and drift with the floor's wind;
 // one that drifts off the floor rises again from a fumarole. Inside a bank you see only `vision` px round you (a grey
 // veil, under the ladders' signs, which glow through). A world updater: the smoke holds still in a cutscene.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, retile } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -42,12 +42,12 @@ export function laySmoke(g, roll) {
   retile('mine', VENTS);
 }
 on('mine:floor', ({ rng }) => { VENTS = []; BANKS = []; if (MINE.smoke) laySmoke(MAPS.mine.grid, rng); });
-for (const ev of ['map:changed', 'game:loaded']) on(ev, () => { if (G.S?.map !== 'mine') { VENTS = []; BANKS = []; } });
+for (const ev of ['map:changed', 'game:loaded']) on(ev, () => { if (mapNow() !== 'mine') { VENTS = []; BANKS = []; } });
 
 // Whether (px, py) in world pixels lies inside a bank of smoke.
 export const inSmoke = (px, py) => BANKS.some((b) => Math.hypot(px - b.x, py - b.y) < b.r);
 export function smokeTurn(dt) {
-  if (G.S?.map !== 'mine' || !MINE.smoke) return;
+  if (mapNow() !== 'mine' || !MINE.smoke) return;
   const { w, h } = sizeOf('mine');
   for (let i = 0; i < BANKS.length; i++) {
     const b = BANKS[i];
@@ -59,7 +59,7 @@ addWorldUpdater((dt) => { if (!G.paused) smokeTurn(dt); });
 
 // The banks themselves, soft and grey over the floor (91), and the veil when you stand in one (94, under the signs).
 addLayer(91, (c) => {
-  if (G.S.map !== 'mine' || !BANKS.length) return;
+  if (mapNow() !== 'mine' || !BANKS.length) return;
   for (const b of BANKS) {
     const gr = c.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r);
     gr.addColorStop(0, 'rgba(120,116,112,.55)'); gr.addColorStop(1, 'rgba(120,116,112,0)');
@@ -67,7 +67,7 @@ addLayer(91, (c) => {
   }
 });
 addLayer(94, (c) => {
-  if (G.S.map !== 'mine' || !MINE.smoke) return;
+  if (mapNow() !== 'mine' || !MINE.smoke) return;
   const p = G.view || G.S;
   if (!inSmoke(p.x, p.y - 8)) return;
   drawVeil(c, visible(), 'rgba(96,92,88,.94)', [{ x: p.x, y: p.y - 8, inner: MINE.smoke.vision * 0.4, outer: MINE.smoke.vision }], ramp);

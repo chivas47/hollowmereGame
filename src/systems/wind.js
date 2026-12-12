@@ -2,13 +2,13 @@
 // breezier on some days than others. No drawing and no registration here, so the balance bot can load the systems
 // that use it: tree crowns (render/renderer.js), fruit trees (trees.js), alders and grass patches (clearing.js),
 // tufts and washing (sway.js) draw themselves with lean(x) and render/sway.js.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { MAPS } from '../data/maps.js';
 import { WIND } from '../data/atmosphere.js';
 import { rng } from '../render/pixel.js';
 import { motion } from '../core/motion.js';
 
-const outdoors = () => !!MAPS[G.S.map] && !MAPS[G.S.map].base;
+const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 
 // Today's wind: [strength, speed], from the weather and the day's breeziness.
 let day = { key: null, strength: 0, speed: 1 };

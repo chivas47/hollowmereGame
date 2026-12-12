@@ -3,7 +3,7 @@
 // barrowChest (the north tomb's chest opened), cata { sconces (lit, by index), levers, brazier, gallery (braced),
 // waves, boss } (each step of the catacombs solved). What is under way (a fight, levers half pulled, floor falling)
 // is not saved: leaving the map, or fainting, starts that step again.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
@@ -139,7 +139,7 @@ export function tryStone() {
 // Corvin puts the three back together, in the Anvil (not over the phone).
 on('ui:smithy', () => {
   const d = G.S?.dusk;
-  if (!d || d.key || d.pieces.length < PIECE_KEYS.length || G.S.map !== venueMap('smithy')) return;
+  if (!d || d.key || d.pieces.length < PIECE_KEYS.length || mapNow() !== venueMap('smithy')) return;
   d.key = true; emit('sfx', 'levelup');
   notify('Corvin turns the three pieces over in his hands. "Chapel iron, this. Old." A few blows at the forge and they are one key again: the chapel crypt key.');
   changed();
@@ -298,7 +298,7 @@ addWorldUpdater((dt) => {
   }
   // 4: the spikes
   if (S.map === 'crypt' && MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y, { type: 'environmental' });
-  if (G.S.map !== 'crypt') return;   // fainting took you home
+  if (mapNow() !== 'crypt') return;   // fainting took you home
   // 5: the gallery's cracked floor
   if (!c.gallery) {
     const k = `${x},${y}`;
@@ -344,14 +344,13 @@ for (const map of ['crypt', 'barrow']) riseOn(map, (mp, list) => raise(mp, list)
 
 // The catacombs' look: the ossuary's dark, lit sconces and the brazier, spikes, fallen floor, the warden's bar.
 addLayer(9, (c) => {
-  const S = G.S;
-  if (S?.map !== 'crypt') return;
+  if (mapNow() !== 'crypt') return;
   drawSpikes(c, PLATES, (x) => spikeUp(x, run.t));
   if (run.cracking.size || run.fallen.size) drawGallery(c, run.fallen, run.cracking, run.t);
 });
 const litSconces = () => SCONCES.filter((_, i) => C().sconces.includes(i));
 addLayer(985, (c) => {   // the flames shine over the dark
-  if (G.S?.map !== 'crypt') return;
+  if (mapNow() !== 'crypt') return;
   for (const [x, y] of litSconces()) drawFlame(c, x, y, run.t);
   if (C().brazier) drawFlame(c, CATA.brazier.x, CATA.brazier.y, run.t, true);
 });
@@ -361,7 +360,7 @@ addDark(({ mapId }) => (mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect:
 addLight(({ mapId, viewer }) => {
   if (mapId !== 'crypt') return null;
   const out = litSconces().map(([x, y]) => ({ x: x * T + 8, y: y * T + 10, r: O.sconce.r * T, cut: 1, shape: SHAPES.sconce, wobble: O.sconce.wobble,
-    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, shadows: true, fixed: true }));
+    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, walls: true, fixed: true }));
   out.push({ x: viewer.x, y: viewer.y - 6, r: O.you.r * T, cut: O.you.cut, shape: SHAPES.sconce });
   return out;
 });

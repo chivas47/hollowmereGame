@@ -2,7 +2,7 @@
 // notes: [ids], dug: [note ids whose treasure is dug], spots: { map: 'x,y' }, spotDay, ach: [achievement ids] }.
 // Artifact spots appear each morning and are dug with the hoe; geodes sometimes hold an artifact; the museum door
 // (town tile :) opens ui:museum through systems/town.js; achievements are checked each morning and after donations.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -85,12 +85,12 @@ function dig(mapId, k, note) {
 }
 // A spot's wriggling marks, and a faint X where a read note's treasure waits.
 addLayer(12, (c) => {
-  const k = M().spots[G.S.map];
+  const k = M().spots[mapNow()];
   if (k) {
     const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T;
     for (let i = 0; i < 3; i++) { r(c, X + 4 + i * 3, Y + 6 + (i % 2) * 2, 2, 1, '#4e3a26'); r(c, X + 5 + i * 3, Y + 7 + ((i + 1) % 2) * 2, 2, 1, '#4e3a26'); }
   }
-  for (const n of noteDigs(G.S.map)) {
+  for (const n of noteDigs(mapNow())) {
     const X = n.dig.x * T + 5, Y = n.dig.y * T + 5;
     for (let i = 0; i < 6; i++) { r(c, X + i, Y + i, 1, 1, 'rgba(90,60,30,.6)'); r(c, X + 5 - i, Y + i, 1, 1, 'rgba(90,60,30,.6)'); }
   }

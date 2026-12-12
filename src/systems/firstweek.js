@@ -1,7 +1,7 @@
 // v122: the first week's goals (data/firstweek.js). G.S.firstWeek = { arrived: the arrival scene was seen,
 // done: {goal id: day done}, paid: {goal id: day paid} (roadmap 136b), over: every goal done }. Goal n opens on day n; the journal shows the first open
 // one as the main objective, ahead of the story, until the week is over.
-import { G } from '../core/game.js';
+import { G, mapNow } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { FIRST_WEEK, FIRST_WEEK_PAY } from '../data/firstweek.js';
 import { fmtGold } from '../core/format.js';
@@ -92,4 +92,4 @@ addUpdater((dt) => {
   // v314: one arrow at a time: a tip pointing somewhere (systems/tips.js) has the stage while it is up
   G.weekAim = G.S?.firstWeek?.arrived && !guideOn() && !G.cut && G.goalArrow !== false && !G.tip?.aim ? weekAim() : null;
 });
-addLayer(1001, (c) => { const a = G.weekAim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(G.S.map, a.tx, a.ty)); });
+addLayer(1001, (c) => { const a = G.weekAim; if (a && (!G.view || G.view === G.S)) drawPointer(c, a.tx * T + T / 2, a.ty * T, outward(mapNow(), a.tx, a.ty)); });
