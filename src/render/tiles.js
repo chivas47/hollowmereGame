@@ -14,6 +14,9 @@ import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { BUILDINGS } from '../data/buildings.js';
 import { RANCH_PEN } from '../data/ranch.js';
+import { MAPS, SOLID } from '../data/maps.js';
+import { PAL } from '../data/seasons.js';
+import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 
@@ -818,6 +821,25 @@ export function drawBuilding(g, p, o) {
   const [sx, sy, w, h, dx, dy] = b;
   g.drawImage(sheet(name).img, sx, sy, w, h, o.x * T + dx, o.y * T + dy, w, h);
 }
+
+// 171: a building in the world, not only in the ground. Its picture is painted into the map's background, under
+// everyone, so a farmer walking behind a shop stood on its roof. Each building is also sorted with the people by the
+// foot of its walls (the bottom of its solid tiles): whoever stands behind it is drawn first and its roof over them.
+// null: nothing of it is solid (a pond, a picture with no footprint), so nobody can be behind it.
+export function buildingBase(o, grid) {
+  let foot = -1;
+  for (const k of coveredTiles(o)) { const [x, y] = k.split(',').map(Number); if (SOLID.has(grid[y]?.[x]) && y > foot) foot = y; }
+  return foot < 0 ? null : (foot + 1) * T;
+}
+addEntities(() => {
+  const map = MAPS[G.S.map];
+  if (!map?.objects?.length || map.base || map.plan) return [];   // outdoors only: rooms have no roofs to pass behind
+  const p = { ...PAL[today().season], season: today().season, grid: map.grid };
+  return map.objects.flatMap((o) => {
+    const y = buildingBase(o, map.grid);
+    return y === null ? [] : [{ y, draw: (g) => drawBuilding(g, p, o) }];
+  });
+});
 
 export const OBJECT_ART = { boathouse, boat, storefront, lodge, helperhut, waystone, pond, slimepen, shed, mill, clocktower, statue, scaffold, stable, house, bin, well, shop, workbench, coop, cave, barn, cottage, board, fountain, table, greenhouse, trough };
 
