@@ -1,9 +1,12 @@
-// The new game screen: name, farm name, favourite thing, look and starting pet. It opens whenever
-// a game loads without a farmer profile (a new farm); older saves get DEFAULT_PROFILE in merge().
+// The new game screen: who you are, how you look, your pet and your farm. It opens whenever a game loads without a
+// farmer profile (a new farm); older saves get DEFAULT_PROFILE in merge().
+// 180a (Nuno, December 2026): the creator's interface. Tabs (Look, Clothes, You, Pet, Farm) beside a large preview
+// you turn (front, sides, back) and zoom, standing or walking; Randomise; wider palettes (data/profile.js LOOKS).
+// Every tab stays in the page (only hidden), so what you typed survives a tab change.
 import { G, me } from '../core/game.js';
 import { on, emit, changed } from '../core/events.js';
 import { save } from '../core/state.js';
-import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal } from '../data/profile.js';
+import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '../data/profile.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
@@ -14,21 +17,40 @@ import { startLayout } from '../systems/layouts.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
+export const CREATOR_TABS = { look: 'Look', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };
+const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
+const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
+let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0;
 
-function preview() {
+// The preview: the farmer on a 20 x 24 canvas (the 16 x 20 frame with a margin), scaled up by CSS, pixels kept.
+function drawFarmer(t = 0) {
   const c = $('#cPreview'); if (!c) return;
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  drawPerson(g, 6, 18, 'down', false, 0, playerPal(draft));
+  drawPerson(g, 10, 22, TURN[facing], walking, t, playerPal(draft));
+}
+function preview() {
+  drawFarmer();
+  const c = $('#cPreview'); if (c) { c.style.width = `${20 * ZOOM[zoom]}px`; c.style.height = `${24 * ZOOM[zoom]}px`; }
+  const v = $('#cView'); if (v) v.textContent = VIEW[TURN[facing]];
+  const w = $('[data-cwalk]'); if (w) { w.textContent = walking ? 'Stand still' : 'Walk'; w.setAttribute('aria-pressed', String(walking)); }
   const pc = $('#cPetPreview'); if (!pc) return;
   const pg = pc.getContext('2d'); pg.clearRect(0, 0, pc.width, pc.height);
   drawPet(pg, 8, 14, draft.pet, PET_LOOKS[draft.pet][draft.petLook], 'right', false, null);
   const pn = $('#cPetName'); if (pn) pn.placeholder = PET_NAMES[draft.pet];
 }
+// While walking, the preview steps along (the sheet's own walk cycle); stops when the screen closes.
+function animate(now) {
+  if (!$('#cPreview')) { loop = 0; return; }
+  if (walking) drawFarmer(now / 1000);
+  loop = requestAnimationFrame(animate);
+}
 
 onSheet(() => { if (draft) preview(); });   // v77: redraw once the person (v79: or pet) sheet arrives
 
 function pressed() {
+  $$('[data-ctab]').forEach((b) => { const on = b.dataset.ctab === tab; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('primary', on); });
+  $$('[data-cpanel]').forEach((p) => { p.hidden = p.dataset.cpanel !== tab; });
   $$('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(draft.look[b.dataset.look] === b.dataset.v)));
   const L = lookOf(draft.look);
   $$('[data-hair-style]').forEach((b) => b.setAttribute('aria-pressed', String(L.hair === b.dataset.hairStyle)));
@@ -43,8 +65,8 @@ function pressed() {
   preview();
 }
 
-const swatches = (part, label) => `<div class="pick"><span>${label}</span>${LOOKS[part].map((v) =>
-  `<button class="swatch" data-look="${part}" data-v="${v}" style="background:${v}" aria-label="${label} ${v}"></button>`).join('')}</div>`;
+const swatches = (part, label) => `<div class="pick"><span>${label}</span>${LOOKS[part].map((v, i) =>
+  `<button class="swatch" data-look="${part}" data-v="${v}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`).join('')}</div>`;
 
 function finish() {
   const val = (id, d) => ($(id)?.value || '').trim().slice(0, id === '#cFav' ? 24 : NAME_MAX) || d;
@@ -68,48 +90,75 @@ function finish() {
 
 export function openCreation() {
   draft = { ...structuredClone(DEFAULT_PROFILE), petLook: 0 }; farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY;
+  tab = 'look'; facing = 0; zoom = 1; walking = false;
   openModal(`<h2>A new farm</h2>
     <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>
-    <div class="create">
-      <canvas id="cPreview" width="12" height="20" aria-label="How you look"></canvas>
-      <div class="fields">
-        <label>Your name <input id="cName" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.name}"></label>
-        <label>Farm name <input id="cFarm" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.farm}"></label>
-        <label>Favourite thing <input id="cFav" maxlength="24" autocomplete="off" placeholder="${esc(DEFAULT_PROFILE.favourite)}"></label>
+    <div class="creator">
+      <div class="cstage">
+        <canvas id="cPreview" width="20" height="24" aria-label="How you look"></canvas>
+        <p class="role" id="cView" aria-live="polite"></p>
+        <div class="btns">
+          <button data-cturn="-1" aria-label="Turn left">&#8630;</button><button data-cturn="1" aria-label="Turn right">&#8631;</button>
+          <button data-czoom="-1" aria-label="Zoom out">&minus;</button><button data-czoom="1" aria-label="Zoom in">+</button>
+        </div>
+        <div class="btns"><button data-cwalk aria-pressed="false">Walk</button><button data-crandom>Randomise</button></div>
       </div>
-    </div>
-    ${swatches('skin', 'Skin')}${swatches('hair', 'Hair')}
-    <div class="pick"><span>Hair style</span>${Object.entries(HAIR_STYLES).map(([k, n]) => `<button data-hair-style="${k}">${n}</button>`).join('')}</div>
-    <div class="pick"><span>Beard</span><button data-beard="">None</button>${Object.entries(BEARDS).map(([k, n]) => `<button data-beard="${k}">${n}</button>`).join('')}</div>
-    <div class="pick"><span>Glasses</span><button data-glasses="no">No</button><button data-glasses="yes">Yes</button></div>
-    ${swatches('shirt', 'Shirt')}${swatches('pants', 'Trousers')}
-    <div class="pick"><span>Starting pet</span>${Object.entries(PETS).map(([k, n]) => `<button data-pet="${k}">${n}</button>`).join('')}</div>
-    <div class="pick"><span>Pet look</span><canvas id="cPetPreview" width="16" height="16"></canvas>${[0, 1, 2].map((i) => `<button class="swatch" data-pet-look="${i}" aria-label="Look ${i + 1}"></button>`).join('')}
-      <label class="petname">Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label></div>
-    <div class="pick"><span>Farm</span>${Object.entries(LAYOUTS).sort(   // v339 (roadmap 118a): the new farm's layout first
-      ([a], [b]) => (b === NEW_FARM_LAYOUT) - (a === NEW_FARM_LAYOUT)).map(([k, l]) => `<button data-layout="${k}">${l.name}</button>`).join('')}</div>
-    <p class="role" id="cLayoutDesc"></p>
-    <div class="pick"><span>Difficulty</span>${Object.entries(DIFFICULTIES).map(([k, d]) => `<button data-difficulty="${k}">${d.name}</button>`).join('')}</div>
-    <p class="role" id="cDifficultyDesc"></p>`,
-  [['Start farming', finish, true]]);
-  $('#cName')?.focus({ preventScroll: true });
+      <div class="cside">
+        <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${Object.entries(CREATOR_TABS).map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
+        <div data-cpanel="look">
+          ${swatches('skin', 'Skin')}${swatches('hair', 'Hair colour')}
+          <div class="pick"><span>Hair style</span>${Object.entries(HAIR_STYLES).map(([k, n]) => `<button data-hair-style="${k}">${n}</button>`).join('')}</div>
+          <div class="pick"><span>Facial hair</span><button data-beard="">None</button>${Object.entries(BEARDS).map(([k, n]) => `<button data-beard="${k}">${n}</button>`).join('')}</div>
+          <div class="pick"><span>Glasses</span><button data-glasses="no">No</button><button data-glasses="yes">Yes</button></div>
+        </div>
+        <div data-cpanel="clothes">
+          ${swatches('shirt', 'Shirt')}${swatches('pants', 'Trousers')}${swatches('shoes', 'Shoes')}
+          <p class="role">You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
+        </div>
+        <div data-cpanel="you" class="fields">
+          <label>Your name <input id="cName" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.name}"></label>
+          <label>Farm name <input id="cFarm" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.farm}"></label>
+          <label>Favourite thing <input id="cFav" maxlength="24" autocomplete="off" placeholder="${esc(DEFAULT_PROFILE.favourite)}"></label>
+        </div>
+        <div data-cpanel="pet">
+          <div class="pick"><span>Starting pet</span>${Object.entries(PETS).map(([k, n]) => `<button data-pet="${k}">${n}</button>`).join('')}</div>
+          <div class="pick"><span>Pet look</span><canvas id="cPetPreview" width="16" height="16"></canvas>${[0, 1, 2].map((i) => `<button class="swatch" data-pet-look="${i}" aria-label="Look ${i + 1}"></button>`).join('')}
+            <label class="petname">Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label></div>
+        </div>
+        <div data-cpanel="farm">
+          <div class="pick"><span>Farm</span>${Object.entries(LAYOUTS).sort(   // v339 (roadmap 118a): the new farm's layout first
+            ([a], [b]) => (b === NEW_FARM_LAYOUT) - (a === NEW_FARM_LAYOUT)).map(([k, l]) => `<button data-layout="${k}">${l.name}</button>`).join('')}</div>
+          <p class="role" id="cLayoutDesc"></p>
+          <div class="pick"><span>Difficulty</span>${Object.entries(DIFFICULTIES).map(([k, d]) => `<button data-difficulty="${k}">${d.name}</button>`).join('')}</div>
+          <p class="role" id="cDifficultyDesc"></p>
+        </div>
+      </div>
+    </div>`,
+  [['Start farming', finish, true]], { wide: 'xl' });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
   pressed();
+  if (!loop) loop = requestAnimationFrame(animate);
 }
 
 on('game:loaded', () => { if (!G.S.profile) openCreation(); });
 
 $('#mbody').addEventListener('click', (e) => {
   if (!draft || !$('#cPreview')) return;
-  const look = e.target.closest('[data-look]'), style = e.target.closest('[data-hair-style]'), pet = e.target.closest('[data-pet]'), lay = e.target.closest('[data-layout]');
-  if (look) draft.look[look.dataset.look] = look.dataset.v;
+  const at = (sel) => e.target.closest(sel);
+  const look = at('[data-look]'), style = at('[data-hair-style]'), pet = at('[data-pet]'), lay = at('[data-layout]');
+  if (at('[data-ctab]')) { tab = at('[data-ctab]').dataset.ctab; if (tab === 'you') setTimeout(() => $('#cName')?.focus({ preventScroll: true })); }
+  else if (at('[data-cturn]')) facing = (facing + +at('[data-cturn]').dataset.cturn + TURN.length) % TURN.length;
+  else if (at('[data-czoom]')) zoom = Math.max(0, Math.min(ZOOM.length - 1, zoom + +at('[data-czoom]').dataset.czoom));
+  else if (at('[data-cwalk]')) walking = !walking;
+  else if (at('[data-crandom]')) Object.assign(draft.look, randomLook(Math.random, Object.keys(HAIR_STYLES), Object.keys(BEARDS)));
+  else if (look) draft.look[look.dataset.look] = look.dataset.v;
   else if (style) { draft.look.hairStyle = style.dataset.hairStyle; draft.look.long = style.dataset.hairStyle === 'long'; }   // v222: long kept for older code
-  else if (e.target.closest('[data-beard]')) draft.look.beard = e.target.closest('[data-beard]').dataset.beard || false;
-  else if (e.target.closest('[data-glasses]')) draft.look.glasses = e.target.closest('[data-glasses]').dataset.glasses === 'yes';
+  else if (at('[data-beard]')) draft.look.beard = at('[data-beard]').dataset.beard || false;
+  else if (at('[data-glasses]')) draft.look.glasses = at('[data-glasses]').dataset.glasses === 'yes';
   else if (pet) draft.pet = pet.dataset.pet;
-  else if (e.target.closest('[data-pet-look]')) draft.petLook = +e.target.closest('[data-pet-look]').dataset.petLook;
+  else if (at('[data-pet-look]')) draft.petLook = +at('[data-pet-look]').dataset.petLook;
   else if (lay) farmKind = lay.dataset.layout;
-  else if (e.target.closest('[data-difficulty]')) level = e.target.closest('[data-difficulty]').dataset.difficulty;
+  else if (at('[data-difficulty]')) level = at('[data-difficulty]').dataset.difficulty;
   else return;
   pressed();
 });

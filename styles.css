@@ -427,7 +427,16 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (max-width:480px){.keys{grid-template-columns:1fr}.keys dd{margin-bottom:6px}}
 /* v21: new game screen */
 .create{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
-#cPreview{width:72px;height:120px;image-rendering:pixelated;background:var(--seam);border-radius:4px}
+#cPreview{width:120px;height:144px;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 85%,rgba(0,0,0,.18) 0 22%,transparent 23%),linear-gradient(180deg,#6d8f57,#4f6b3a);border:3px solid var(--seam);border-radius:6px}
+.creator{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}   /* 180a: preview beside the tabs */
+.cstage{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:0;min-width:200px}
+.cstage .btns{justify-content:center}
+.cstage .role{margin:0;min-height:1.2em}
+.cside{flex:1;min-width:260px;min-height:min(440px,60vh)}   /* a steady height: the dialog does not jump between tabs */
+@media (max-width:600px){.cstage{position:static;width:100%}.cside{min-height:0}}   /* a phone: the preview scrolls away with the page */
+.cside .fields{display:flex;flex-direction:column;gap:8px}
+.cside label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
+.cside input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0}
 .create .fields{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
 .create label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
 .create input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0}

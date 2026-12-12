@@ -1,10 +1,15 @@
 // The farmer profile, chosen on the new game screen (ui/creation.js). Saves from before v21
 // get DEFAULT_PROFILE, which matches the look the player always had.
+// 180a: wider palettes (the first entries are the old ones, in their old order, so old looks and DEFAULT_PROFILE stay).
+// Any colour works: the person sheet tints its bands (data/people.js personParts).
 export const LOOKS = {
-  skin:  ['#f0c8a0', '#e0ac7e', '#c68a5e', '#9a6640', '#6e4428'],
-  hair:  ['#5a3a22', '#2b211a', '#d9a441', '#b5452f', '#cfcac2', '#6a8fb5'],
-  shirt: ['#3d7ab8', '#b5452f', '#5d7a4a', '#e2a33a', '#8a5aa8', '#e8e0d0'],
-  pants: ['#4a3b2e', '#2f3f5a', '#5a5048', '#6e4626'],
+  skin:  ['#f0c8a0', '#e0ac7e', '#c68a5e', '#9a6640', '#6e4428', '#f6d8c0', '#e8b896', '#b87a4e', '#84542e', '#4e3020'],
+  hair:  ['#5a3a22', '#2b211a', '#d9a441', '#b5452f', '#cfcac2', '#6a8fb5',
+          '#8a5a32', '#e8d08a', '#f0eee6', '#7a6a5a', '#c86a8a', '#5a8a5a', '#8a5ab8', '#e8862a'],
+  shirt: ['#3d7ab8', '#b5452f', '#5d7a4a', '#e2a33a', '#8a5aa8', '#e8e0d0',
+          '#2f4a6a', '#c86a8a', '#6ab0a0', '#3a3a3a', '#a5753f', '#d8d060'],
+  pants: ['#4a3b2e', '#2f3f5a', '#5a5048', '#6e4626', '#8a7a5a', '#2b2b2b', '#4f6b3a', '#7a2f2f'],
+  shoes: ['#2b211a', '#5a3a22', '#7a5a3a', '#3a3a3a', '#8a3f2a', '#e8e0d0'],
 };
 export const PETS = { cat: 'Cat', dog: 'Dog', turtle: 'Turtle' };
 export const NAME_MAX = 16;
@@ -27,9 +32,18 @@ export const finishName = (name, fallback) => String(name || '').trim().replace(
 
 export const DEFAULT_PROFILE = {
   name: 'Farmer', farm: 'Hollowmere', favourite: 'a good harvest', pet: 'cat',
-  look: { skin: LOOKS.skin[0], hair: LOOKS.hair[0], shirt: LOOKS.shirt[0], pants: LOOKS.pants[0], long: false },
+  look: { skin: LOOKS.skin[0], hair: LOOKS.hair[0], shirt: LOOKS.shirt[0], pants: LOOKS.pants[0], shoes: LOOKS.shoes[0], long: false },
 };
 
 // The palette drawPerson() uses for the player: the look alone, bare-headed (the new game screen shows no hat). A hat
 // comes from what you wear (systems/clothing.js outfitPal); a new farmer owns the straw hat but does not start in it.
 export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look });
+
+// 180a: a random look for the new game screen's Randomise, from the palettes and the styles given. R: () => [0, 1).
+// A beard one time in three, glasses one in five; never a hat (a new farmer starts bare-headed).
+export function randomLook(R, styles, beards) {
+  const any = (a) => a[Math.floor(R() * a.length)];
+  const hairStyle = any(styles);
+  return { skin: any(LOOKS.skin), hair: any(LOOKS.hair), shirt: any(LOOKS.shirt), pants: any(LOOKS.pants), shoes: any(LOOKS.shoes),
+    hairStyle, long: hairStyle === 'long', beard: R() < 1 / 3 ? any(beards) : false, glasses: R() < 0.2 };
+}

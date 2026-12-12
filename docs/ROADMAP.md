@@ -677,6 +677,22 @@ Claude's review (December 2026) of an outside list of suggestions ("Hollowmere: 
 
 Left out on purpose (Claude's picks, Nuno can override): soil health and crop rotation (no Stardew counterpart, a chore added to the main loop), market prices that rise and fall, breeding genetics, six hidden reputation scores, new pastime systems (bugs, birds, board games), children growing past toddler (Nuno: 137j).
 
+## The character creator (December 2026)
+
+Nuno (December 2026): "Upgrade the character creation", with a full brief (body, face, hair, clothes, identity, animations, the creator's interface, changing your look in the game, a layered sprite system). His answers to Claude's questions: keep the 16 x 20 person sprite (Stardew's scale; face and marks are small pixel variants, shown large in the creator); pronouns, with a pass over every line that talks about the farmer; traits and background are flavour (neighbours' lines, a themed starting gift), no stat changes; the creator's interface first. Already done before this: the layered person sheet (79a to 79d), the bare-headed start (#547), tailoring and dyeing (v25), the birthday (75r), seasonal wardrobes for neighbours (134c). Every row is one PR.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 180a | The creator's interface | feature | in progress (chivas47/hollowmereGame#548) | Tabs (Look, Clothes, You, Pet, Farm); a large preview you turn (front, sides, back) and zoom, standing or walking; Randomise; wider skin, hair and clothing palettes. Existing art only. |
+| 180b | Face parts and marks | feature | next | On the person sheet: eye shapes with their own colour layer, brows (own colour), noses, mouths, face shapes; freckles, moles, a scar, a birthmark, a small tattoo. Old looks keep today's face. |
+| 180c | Hair textures and two tones | feature | queued | Wavy, curly, coily, braids, locs, buns and lengths; a second hair colour for highlights, roots or two-tone; more facial hair. |
+| 180d | Body types | feature | queued | Two or three builds on the sheet, every outfit, hair and hat refitted to each. The largest art item. |
+| 180e | Clothes in layers | feature | queued | Tops, bottoms, dresses, jackets and shoes as separate parts; patterns (stripes, check, dots); glasses styles, earrings, necklaces; the creator's Clothes tab picks a starting outfit. |
+| 180f | Saved outfits and seasons | feature | queued | Save and switch outfits at the wardrobe; an optional outfit for each season, put on at the season's first morning. |
+| 180g | Pronouns, traits and background | feature | queued | They, she or he; every line, letter and festival text about the farmer goes through it. Traits and a background neighbours react to, a background's small starting gift; favourite colour, season, flower and hobby. |
+| 180h | Expressions and idles | feature | queued | More idle animations, a run, faces (happy, sad, surprised) on events; every part checked across sitting, sleeping, farming, fishing and cooking poses. |
+| 180i | A salon, and looks to unlock | feature | queued | Change hair, colours and face in the village (Stardew counterpart for its price); hairstyles and accessories sold or won at festivals, festival-only clothes. |
+
 ## Done
 
 | Item | PR |
