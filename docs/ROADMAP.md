@@ -683,8 +683,8 @@ Nuno (December 2026): "Upgrade the character creation", with a full brief (body,
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 180a | The creator's interface | feature | in progress | Tabs (Look, Clothes, You, Pet, Farm); a large preview you turn (front, sides, back) and zoom, standing or walking; Randomise; wider skin, hair and clothing palettes. Existing art only. |
-| 180b | Face parts and marks | feature | queued | On the person sheet: eye shapes with their own colour layer, brows (own colour), noses, mouths, face shapes; freckles, moles, a scar, a birthmark, a small tattoo. Old looks keep today's face. |
+| 180a | The creator's interface | feature | in progress (chivas47/hollowmereGame#548) | Tabs (Look, Clothes, You, Pet, Farm); a large preview you turn (front, sides, back) and zoom, standing or walking; Randomise; wider skin, hair and clothing palettes. Existing art only. |
+| 180b | Face parts and marks | feature | next | On the person sheet: eye shapes with their own colour layer, brows (own colour), noses, mouths, face shapes; freckles, moles, a scar, a birthmark, a small tattoo. Old looks keep today's face. |
 | 180c | Hair textures and two tones | feature | queued | Wavy, curly, coily, braids, locs, buns and lengths; a second hair colour for highlights, roots or two-tone; more facial hair. |
 | 180d | Body types | feature | queued | Two or three builds on the sheet, every outfit, hair and hat refitted to each. The largest art item. |
 | 180e | Clothes in layers | feature | queued | Tops, bottoms, dresses, jackets and shoes as separate parts; patterns (stripes, check, dots); glasses styles, earrings, necklaces; the creator's Clothes tab picks a starting outfit. |
