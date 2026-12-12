@@ -4,7 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
-- Faces look right from the front (roadmap 173). Facing you, the blush on each cheek sat right under an eye, so every neighbour and the farmer seemed to stare in long streaks, or to be crying. The blush now sits beside each eye instead. Drawing only.
+- Faces look right, and hair from behind (roadmap 173). Facing you, the blush on each cheek sat right under an eye, so every neighbour and the farmer seemed to stare in long streaks, or to be crying. The blush now sits beside each eye instead. Under a fringe, a hat's brim or a side parting, the top of an eye was also painted over in the hair's colour (pale on blonde or grey hair); every eye now shows whole. Hair seen from behind has strands, a shine and a darker nape instead of a flat blob, and a bun shows its knot. Glasses no longer grey the eyes with a glint. Drawing only.
 - Numbers read at a glance (roadmap 172). The font's 5 looked like an S, so 500g read as S00g. The letters keep their look; the digits 0 to 9 now come from a second pixel font with a clear 5, 2 and 7.
 - You walk behind buildings (roadmap 171). Before, a farmer or a neighbour behind a shop or a house was drawn on its roof, as if standing on it. Now its roof hides them, as it would.
 - Buildings open at their doors (roadmap 170). Before, standing behind or beside a shop offered to go in, because every part of it counted as its door; a cottage knocked from anywhere along its front. Now only the door itself does, as you would expect.

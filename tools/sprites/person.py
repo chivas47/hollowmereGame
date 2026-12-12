@@ -315,24 +315,29 @@ def hands():
             out[name][view] = per
     return out
 
+def covered(base):
+    """The body's pixels an overlay's outline must not cover: every tinted pixel and the eyes (ink, but part of the
+    face; before, a hair's outline under the fringe sat on top of an eye)."""
+    return {q for L, px in base.items() if L != 'ink' for q in px} | {q for q, c in base.get('ink', {}).items() if c == INK['E']}
+
 def build(path, js, preview=None, swatch='art/person-palette.png'):
     frames = {}
     for v, view in enumerate(VIEWS):
         for step in range(STEPS):
             base = frame('body', view, step, {})
-            solid = {q for layer in base.values() for q in layer} - set(base.get('ink', {}))
+            solid = covered(base)
             for part in parts():
                 f = base if part == 'body' else frame(part, view, step, {} if part == 'body:child' else solid)
                 for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[(v * STEPS + step)] = px
         base = frame('body', view, 0, {}, seated=True)
-        solid = {q for layer in base.values() for q in layer} - set(base.get('ink', {}))
+        solid = covered(base)
         for part in parts():
             f = base if part == 'body' else frame(part, view, 0, {} if part == 'body:child' else solid, seated=True)
             for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[(len(VIEWS) * STEPS + v)] = px
     first = len(VIEWS) * (STEPS + 1)   # 134f: then each pose, one frame per direction
     for k, pose in enumerate(POSES):
         posed = {v: pose_frame('body', v, pose, {}) for v in ('down', 'up', 'right')}
-        solid = {v: {q for L, px in f.items() if L != 'ink' for q in px} for v, f in posed.items()}
+        solid = {v: covered(f) for v, f in posed.items()}
         for v, view in enumerate(VIEWS):
             for part in parts():
                 f = pose_frame(part, view, pose, solid)
