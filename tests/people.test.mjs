@@ -18,7 +18,8 @@ test('old looks keep their hair and beard', () => {
 
 test('a style the sheet does not have falls back instead of drawing nothing', () => {
   const L = lookOf({ hairStyle: 'mohawk', beard: 'braids', outfit: 'armour', hat: '#fff', hatStyle: 'crown' });
-  assert.deepEqual(L, { body: 'adult', hair: 'short', beard: null, outfit: null, extras: [], gear: null, arms: null, hat: 'straw' });
+  assert.deepEqual(L, { body: 'adult', hair: 'short', beard: null, outfit: null, extras: [], gear: null, arms: null, hat: 'straw',
+    face: null, eyes: 'round', brows: null, nose: null, mouth: null, marks: [] });   // 180b: the face every look had
 });
 
 test('under a hat the hair is the trimmed version, and the hat is drawn last', () => {

@@ -9,6 +9,11 @@
 #   outfit:<k>   over the body: a dress, a coat, overalls, an apron, a cardigan (in the acc colour)  outfit-<k>.png
 #   gear:<k>     carried over the body and outfit: a satchel on a strap, in the bag colour          gear-<k>.png
 #   arms:<k>     134c: worked out from the body's own hands (no art): short sleeves, mittens
+#   face:<k>     180b: a face shape, skin added to the jaw or cheeks (oval, the body's own, has no file)       face-<k>.png
+#   eyes:<k>     180b: eyes in the eye colour (round is the eyes every body had, so old looks are unchanged)  eyes-<k>.png
+#   brows:<k>    180b: brows in the brow colour, under the fringe                                  brows-<k>.png
+#   nose:<k>, mouth:<k>, mark:<k>   180b: a nose and lips in skin shades and lip ink; freckles, a mole, a scar, a
+#                birthmark, a tattoo in ink. Drawn before the hair, so a fringe or a beard covers them   nose-<k>.png ...
 #   hair:<k>     hair styles; hair:<k>@hat is the same style trimmed to sit under a hat (worked out)  hair-<k>.png
 #   beard:<k>    beards, in the beard colour                                                   beard-<k>.png
 #   extra:<k>    small extras over the head and neck: glasses, a scarf                          extra-<k>.png
@@ -39,11 +44,14 @@ TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes
         'k': ('shirt', 160), 'H': ('hair', 255), 'h': ('hair', 205), 'j': ('hair', 155), 'B': ('beard', 255),
         'b': ('beard', 200), 'A': ('hat', 255), 'a': ('hat', 205), 'n': ('hat', 150), 'N': ('band', 255),
         'm': ('band', 190), 'X': ('acc', 255), 'x': ('acc', 210), 'V': ('scarf', 255), 'v': ('scarf', 205),
-        'w': ('scarf', 160), 'L': ('bag', 255), 'l': ('bag', 200), 'g': ('bag', 150)}
+        'w': ('scarf', 160), 'L': ('bag', 255), 'l': ('bag', 200), 'g': ('bag', 150),
+        'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200)}   # 180b: eye and brow colours
 INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90), 'Y': (233, 196, 106, 255),
-       'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45)}
+       'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45),
+       'M': (156, 74, 70, 255), 'K': (128, 78, 48, 150), 'J': (64, 40, 32, 230), 'Z': (232, 176, 160, 220),   # 180b: lips and marks
+       'Q': (150, 70, 60, 120), 'e': (54, 74, 122, 210)}
 UNDER = {'E': 'skin', 'R': 'skin'}   # ink that sits on a tinted pixel (the eye and cheek are on the face)
-LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'hair', 'beard', 'hat', 'band', 'ink']
+LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'beard', 'hat', 'band', 'ink']
 
 # ---------------- the art: art/person/*.png (art/README.md) ----------------
 # body.png, body-child.png: rows down, up, right (left is right mirrored); columns stand, step a, pass, step b, seated.
@@ -68,6 +76,8 @@ def styles(kind):
     return sorted(os.path.basename(f)[len(kind) + 1:-4] for f in glob.glob(f'{ART}/{kind}-*.png'))
 
 OUTFIT, GEAR, HAIR, BEARD, EXTRA, HAT = (styles(k) for k in ('outfit', 'gear', 'hair', 'beard', 'extra', 'hat'))
+FACE_KINDS = ('face', 'eyes', 'brows', 'nose', 'mouth', 'mark')   # 180b: the face's parts, drawn under the hair
+FACE = {k: styles(k) for k in FACE_KINDS}
 
 # v223: a child (Pip): the adult head on a body of four rows, so the head is about two thirds of the height. It does
 # not bob, and nothing but the head's parts is drawn over it (no beards or outfits); those are drawn CHILD_DY lower.
@@ -185,7 +195,7 @@ def pose_frame(part, view, pose, base_solid):
     v = 'right' if view == 'left' else view
     f = frame(part, v, 0, {} if part in ('body', 'body:child') else base_solid.get(v, set()))
     ops = POSE_OPS['child' if part == 'body:child' else 'adult'][pose][v]
-    if part.startswith(('hair', 'beard', 'extra', 'hat')): ops = []
+    if part.startswith(('hair', 'beard', 'extra', 'hat') + FACE_KINDS): ops = []
     snap = {L: dict(px) for L, px in f.items()}
     at = lambda q: next(((L, px[q]) for L, px in snap.items() if q in px and L != 'ink'), None)
     added = []
@@ -293,6 +303,7 @@ def frame(part, view, step, base, seated=False):
 
 def parts():
     ps = ['body', 'body:child'] + [f'outfit:{k}' for k in OUTFIT] + [f'gear:{k}' for k in GEAR] + [f'arms:{k}' for k in ARMS]
+    for kind in FACE_KINDS: ps += [f'{kind}:{k}' for k in FACE[kind]]
     for k in HAIR: ps += [f'hair:{k}', f'hair:{k}@hat']
     ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'hat:{k}' for k in HAT]
     return ps
@@ -348,6 +359,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]   # the PNG's revision, in its URL (render/sheets.js)
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('hat', HAT))}
+    styles.update({k: list(FACE[k]) for k in FACE_KINDS})
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
         f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
@@ -388,11 +400,11 @@ def make_preview(img, bands, out):
     for n, L in enumerate(looks):
         hat = L.get('hat')
         hair = f"hair:{L['hairs']}" + ('@hat' if hat else '')
-        want = ['body'] + ([f"outfit:{L['outfit']}"] if 'outfit' in L else []) + [hair] + \
+        want = ['body'] + ([f"outfit:{L['outfit']}"] if 'outfit' in L else []) + ['eyes:round'] + [hair] + \
                ([f"beard:{L['beard']}"] if 'beard' in L else []) + ([f"extra:{L['extra']}"] if 'extra' in L else []) + \
                ([f'hat:{hat[0]}'] if hat else [])
         col = {'skin': L['skin'], 'shoes': '#2b211a', 'pants': L['pants'], 'shirt': L['shirt'], 'hair': L['hair'],
-               'beard': L['hair'], 'acc': '#f4ead2', 'hat': hat[1] if hat else None, 'band': hat[2] if hat else None}
+               'beard': L['hair'], 'eye': '#2b211a', 'brow': L['hair'], 'acc': '#f4ead2', 'hat': hat[1] if hat else None, 'band': hat[2] if hat else None}
         for row, (step, seated) in enumerate(poses):
             for v in range(4):
                 f = len(VIEWS) * STEPS + v if seated else v * STEPS + step

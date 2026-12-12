@@ -148,14 +148,15 @@ Opened by New farm. A large preview of your farmer beside five tabs; what you ty
 | Part | What it does |
 |---|---|
 | Preview | The farmer at 4x to 10x (zoom buttons), turned to the front, either side or the back, standing or walking. |
-| Randomise | A random skin, hair colour and style, clothes and shoes; a beard one time in three, glasses one in five; never a hat. Names, pet and farm are kept. |
+| Randomise | A random skin, hair colour and style, clothes and shoes; a beard one time in three, glasses one in five; eyes and a colour, brows most times, a nose or mouth half the time, a face shape one in three, each mark one in eight; never a hat. Names, pet and farm are kept. |
 | Look | Skin (10), hair colour (14), hair style, facial hair, glasses. |
+| Face | 180b: eyes (round, bright, narrow, wide, lashes) and their colour (9), brows (4, in the hair's colour or one of 6), nose (3), mouth (3), face shape (oval, square jaw, full cheeks), and any of freckles, a mole, a scar, a birthmark, a tattoo. None of them is set on a neighbour, so neighbours look as they did. |
 | Clothes | Shirt (12), trousers (8), shoes (6). You start bare-headed and own the straw hat (Wardrobe tab of the bag). |
 | You | Your name, the farm's name, a favourite thing. |
 | Pet | Cat, dog or turtle, its look and name. |
 | Farm | The layout and the difficulty. |
 
-The rest of the character creator (face parts, hair textures, body types, clothes in layers, pronouns, traits, a salon) is planned in the roadmap, 180b to 180i.
+The rest of the character creator (hair textures, body types, clothes in layers, pronouns, traits, a salon) is planned in the roadmap, 180c to 180i.
 
 ## The title screen (v271, roadmap 89b)
 
