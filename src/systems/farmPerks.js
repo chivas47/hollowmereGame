@@ -69,8 +69,8 @@ on('season:changed', () => {
   }
 });
 
-// Farm forage. Priority 51: above farming (50), which would till the grass under it.
-addInteraction(51, ({ tx, ty, mapId }) => {
+// Farm forage. Priority 59: above farming (50), which would till the grass under it, and the sword (58), which would swing.
+addInteraction(59, ({ tx, ty, mapId }) => {
   if (mapId !== 'farm' || !G.S.farmForage?.length) return false;
   const i = G.S.farmForage.findIndex((f) => f.x === tx && f.y === ty);
   if (i < 0) return false;

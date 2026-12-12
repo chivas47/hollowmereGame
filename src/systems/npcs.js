@@ -39,7 +39,7 @@ import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { GIFT_EMOTE, SIGH } from '../data/emotes.js';
 import { MOTION } from '../data/animation.js';
 import { lean } from './wind.js';
-import { tileOf, playerTile } from './world.js';
+import { tileOf, playerTile, tendsSoil } from './world.js';
 import { tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
 import { STEP_ASIDE, HOT } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
@@ -330,7 +330,7 @@ export function npcAt(tx, ty) {
   return NPCRT.find((n) => { if (!n.visible || n.map !== mapNow()) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
 }
 
-addInteraction(100, ({ tx, ty }) => {
+addInteraction(100, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   const n = npcAt(tx, ty);
   if (!n) return false;
   startTalk(n);
@@ -595,4 +595,4 @@ addUpdater((dt) => {
   }
 });
 
-addPrompt(100, ({ tx, ty }) => { const n = npcAt(tx, ty); return n ? `Talk to ${n.def.name}` : null; });   // v112: the HUD's prompt
+addPrompt(100, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty } = ctx; const n = npcAt(tx, ty); return n ? `Talk to ${n.def.name}` : null; });   // v112: the HUD's prompt

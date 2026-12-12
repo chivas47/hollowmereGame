@@ -8,6 +8,7 @@ import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
 import { CAT } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
 const indoors = () => ['rain', 'storm', 'snow'].includes(G.S.weather);
 const spotAt = (day, block) => CAT.spots[Math.floor(rng(day * 97 + block * 13)() * CAT.spots.length)];
@@ -42,9 +43,9 @@ function drawCat(c, p) {
 addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawCat(c, p) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
-addInteraction(64, ({ tx, ty }) => {
+addInteraction(64, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   if (!facingCat(tx, ty)) return false;
   notify(CAT.pet[(G.S.day + G.S.time) % CAT.pet.length]);
   return true;
 });
-addPrompt(64, ({ tx, ty }) => (facingCat(tx, ty) ? `Pet ${CAT.name}` : null));
+addPrompt(64, (ctx) => (!tendsSoil(ctx) && facingCat(ctx.tx, ctx.ty) ? `Pet ${CAT.name}` : null));

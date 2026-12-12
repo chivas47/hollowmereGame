@@ -52,5 +52,5 @@ export function pickAreaForage(map, x, y) {
   return true;
 }
 
-addInteraction(45, ({ tx, ty, mapId }) => !!AREAS[mapId] && pickAreaForage(mapId, tx, ty));
+addInteraction(59, ({ tx, ty, mapId }) => !!AREAS[mapId] && pickAreaForage(mapId, tx, ty));   // 59: above the sword (58), so a weapon in hand picks forage up
 addLayer(10, (c) => { const list = G.S.areaForage?.[mapNow()]; if (list) list.forEach((f) => drawForage(c, f)); });

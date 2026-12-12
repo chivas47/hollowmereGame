@@ -12,7 +12,7 @@ import { ITEMS } from '../data/items.js';
 import { PET, PET_LOOKS, PET_NAMES, PET_HATS } from '../data/pets.js';
 import { drawPet, drawHeart } from '../render/sprites.js';
 import { r } from '../render/pixel.js';
-import { tileOf, solidAt } from './world.js';
+import { tileOf, solidAt, tendsSoil } from './world.js';
 import { addItem } from './quality.js';
 import { WEATHER } from '../data/weather.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -108,7 +108,7 @@ export function buyHat(k) {
 }
 
 // Facing the pet: a pat, or its dialog once patted. Priority 96: just above chickens (95).
-addInteraction(96, ({ tx, ty, mapId }) => {
+addInteraction(96, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (mapId !== 'farm' || !G.S.pet) return false;
   const t = tileOf(pos.x, pos.y);
   if (t.tx !== tx || t.ty !== ty) return false;
