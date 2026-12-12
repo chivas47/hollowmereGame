@@ -5,7 +5,7 @@
 // v331 (roadmap 114): the room sets and the weekly stock. Collector's pieces (stock 'week') are on sale only in the weeks
 // they are in weeklyStock(), and a piece once owned (G.S.house.owned, the collection) can be bought again at any time.
 // Everything here is worked out from the day, so the stock needs no save data and is the same on every farm.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
@@ -18,7 +18,7 @@ import { rebuildHouse } from './layouts.js';
 
 const free = () => G.S.house.catalogue;
 // v331: the full catalogue makes the pieces always on sale free; collector's pieces keep their price.
-export const furniturePrice = (k, S = G.S) => (S.house.catalogue && FURNITURE[k].stock !== 'week' ? 0 : FURNITURE[k].cost);
+export const furniturePrice = (k, S = me()) => (S.house.catalogue && FURNITURE[k].stock !== 'week' ? 0 : FURNITURE[k].cost);
 
 // ---- v331 (roadmap 114): the weekly stock ----
 export const COLLECTORS = Object.keys(FURNITURE).filter((k) => FURNITURE[k].stock === 'week');
@@ -39,12 +39,12 @@ export function weeklyStock(day) {
 }
 export const stockDaysLeft = (day) => WEEKLY.days - ((day - 1) % WEEKLY.days);
 // Whether a piece can be bought today: always-on-sale pieces, this week's stock, and anything already collected.
-export const onSale = (k, S = G.S) => !!FURNITURE[k] && (FURNITURE[k].stock !== 'week' || S.house.owned.includes(k) || weeklyStock(S.day).includes(k));
+export const onSale = (k, S = me()) => !!FURNITURE[k] && (FURNITURE[k].stock !== 'week' || S.house.owned.includes(k) || weeklyStock(S.day).includes(k));
 
 // ---- v331: the collection ----
 export const setPieces = (set) => Object.keys(FURNITURE).filter((k) => FURNITURE[k].set === set);
-export const setOwned = (set, S = G.S) => setPieces(set).filter((k) => S.house.owned.includes(k)).length;
-export const collected = (S = G.S) => ({ owned: S.house.owned.filter((k) => FURNITURE[k]).length, total: Object.keys(FURNITURE).length });
+export const setOwned = (set, S = me()) => setPieces(set).filter((k) => S.house.owned.includes(k)).length;
+export const collected = (S = me()) => ({ owned: S.house.owned.filter((k) => FURNITURE[k]).length, total: Object.keys(FURNITURE).length });
 
 export function enterHouse() {
   placePlayer('house', 11, 11, 'up');
@@ -55,7 +55,7 @@ export function enterHouse() {
 }
 
 export function buyFurniture(k) {
-  const S = G.S, cost = FURNITURE[k] ? furniturePrice(k) : Infinity;
+  const S = me(), cost = FURNITURE[k] ? furniturePrice(k) : Infinity;
   if (S.gold < cost || !onSale(k)) return false;
   S.gold -= cost; S.kit[k] = (S.kit[k] || 0) + 1; S.kitSel = k;
   emit('sfx', 'coin');
@@ -72,7 +72,7 @@ export function buyFurniture(k) {
 
 // part: 'wall' or 'floor'.
 export function setDecor(part, i) {
-  const S = G.S, list = part === 'wall' ? WALLPAPERS : FLOORS, cost = free() ? 0 : DECOR_COST;
+  const S = me(), list = part === 'wall' ? WALLPAPERS : FLOORS, cost = free() ? 0 : DECOR_COST;
   if (!list[i] || S.house[part] === i || S.gold < cost) return false;
   S.gold -= cost; S.house[part] = i;
   rebuildHouse(true);
@@ -82,7 +82,7 @@ export function setDecor(part, i) {
 }
 
 export function buyCatalogue() {
-  const S = G.S;
+  const S = me();
   if (S.house.catalogue || S.gold < CATALOGUE_COST) return false;
   S.gold -= CATALOGUE_COST; S.house.catalogue = true;
   emit('sfx', 'coin');
@@ -92,7 +92,7 @@ export function buyCatalogue() {
 }
 
 export function buyRenovation(k) {
-  const S = G.S, r = RENOVATIONS[k];
+  const S = me(), r = RENOVATIONS[k];
   if (!r || S.house.renos.includes(k) || S.gold < r.cost) return false;
   if (r.tier && (S.upgrades?.house || 0) < r.tier) { notify(`Bram needs the kitchen built before the ${r.name.toLowerCase()}.`); return false; }   // v173
   S.gold -= r.cost; S.house.renos.push(k);

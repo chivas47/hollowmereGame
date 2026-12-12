@@ -1,5 +1,5 @@
 // v64: the dunes' dialogs: the coach, the Oasis, the desert trader and the casino (systems/desert.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -20,7 +20,7 @@ function coach() {
     [['Ride', () => { closeModal(); rideOut(); }], ['Not now', closeModal, true]]);
 }
 function oasis() {
-  const S = G.S;
+  const S = me();
   const seeds = oasisSeeds().map((k) => row(`${CROPS[k].name} seeds`, `Each. ${CROPS[k].days} days, ${CROPS[k].seasons.join(' and ')}. You have ${S.seeds[k] || 0}.`,
     `<button data-oseed="${k}" ${canBuy(k, 1, 'oasis') ? '' : 'disabled'}>Buy 1</button><button data-oseed="${k}" data-n="5" ${canBuy(k, 5, 'oasis') ? '' : 'disabled'}>Buy 5</button>`, seedIcon(k), CROPS[k].seed)).join('');
   const goods = OASIS.goods.map((o) => row(ITEMS[o.key].name, '', `<button data-ogood="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`, itemIcon(o.key), o.cost)).join('');

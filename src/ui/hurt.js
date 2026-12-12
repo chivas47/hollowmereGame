@@ -3,7 +3,7 @@
 // the farmer's red tint are drawn in systems/animation.js and systems/player.js.
 // v284 (roadmap 94b): one edge per view. In split screen each half has its own (#hurtEdge yours, #hurtEdge2 farmer
 // two's), over that half only: it flashes when its farmer is hurt and pulses from its farmer's own health.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
 import { HURT } from '../data/animation.js';
@@ -20,7 +20,7 @@ let beat = 0;
 export function halves() {
   return views().map((v) => {
     const f = v.who === 'p2' ? { hp: G.S.partner?.hp, dialog: G.dialog.p2 } : { hp: G.S.hp, dialog: G.dialog.you };
-    return { who: v.who, left: v.x0 / screen.w, width: v.w / screen.w, low: lowHealth(f.hp, G.S.maxHp) && !f.dialog };
+    return { who: v.who, left: v.x0 / screen.w, width: v.w / screen.w, low: lowHealth(f.hp, me().maxHp) && !f.dialog };
   });
 }
 

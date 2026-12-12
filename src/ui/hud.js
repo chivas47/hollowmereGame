@@ -1,4 +1,4 @@
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today, fmtTime } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
@@ -18,7 +18,7 @@ const EXTRA = [
 ];
 
 function render() {
-  const S = G.S, d = today();
+  const S = me(), d = today();
   const farm = `${S.profile?.farm || 'Hollowmere'} Farm`;
   if ($('h1').textContent !== farm) { $('h1').textContent = farm; document.title = farm; }
   // v96: spans so phones held sideways can drop the weekday and year

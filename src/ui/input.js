@@ -1,5 +1,5 @@
 // Keyboard, touch pad, canvas taps and footer buttons.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { toWorld } from '../render/views.js';
 import { notify, emit } from '../core/events.js';
@@ -123,7 +123,7 @@ export function initInput(canvas) {
     const tx = Math.floor(at.x / T), ty = Math.floor(at.y / T);
     const p = playerTile(), dx = tx - p.tx, dy = ty - p.ty;
     // v306: any of the eight tiles around you, or your own (systems/reach.js); you turn toward it unless it is underfoot
-    if (Math.max(Math.abs(dx), Math.abs(dy)) <= 1) { if (dx || dy) G.S.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); act({ tx, ty }); }
+    if (Math.max(Math.abs(dx), Math.abs(dy)) <= 1) { if (dx || dy) me().dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); act({ tx, ty }); }
     else notify('Walk next to that tile, then tap it.');
   });
 

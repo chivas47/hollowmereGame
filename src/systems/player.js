@@ -1,5 +1,5 @@
 // Player movement, map exits and drawing.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { flag as statusFlag } from './status/index.js';
 import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
@@ -41,11 +41,11 @@ addUpdater((dt) => {
   rest(dt);
   if (G.cut) return;   // v240: a cutscene moves you (systems/cutscene.js)
   if (G.lock || rooted() || seated() || statusFlag('player', 'immobile')) {   // v74: tool wind-ups hold you in place; v305: so does a seat; v397: rooted, frozen solid
-    const surf = !seated() && !grips() && surfaceUnder(G.S);   // v375: except on ice, where you glide on mid-swing
-    if (surf) slide(G.S, 0, 0, SPEED * speedMult(), dt, surf);
+    const surf = !seated() && !grips() && surfaceUnder(me());   // v375: except on ice, where you glide on mid-swing
+    if (surf) slide(me(), 0, 0, SPEED * speedMult(), dt, surf);
     G.moving = false; M.ease = 0; return;
   }
-  const S = G.S, k = G.keys;
+  const S = me(), k = G.keys;
   const dx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
   const dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
   // v375: slippery ground (data/surfaces.js) moves you by momentum: the keys push, you glide on (systems/traction.js)
@@ -75,7 +75,7 @@ addUpdater((dt) => {
 
 // The map exit under your feet, if any, takes you through.
 function takeExit() {
-  const S = G.S, { tx, ty } = playerTile();
+  const S = me(), { tx, ty } = playerTile();
   const exit = currentMap().exits[`${tx},${ty}`];
   if (exit) {
     placePlayer(exit.to, exit.x, exit.y, exit.dir);
@@ -99,7 +99,7 @@ function rest(dt) {
   if ((M.nextBlink -= dt) <= 0) { M.blink = MOTION.blinkFor; M.nextBlink = between(MOTION.blink); }
   if (M.glance && (M.look -= dt) <= 0) M.glance = null;
   if (!M.glance && !idleOf(ME) && M.idle >= M.nextLook) {
-    const ways = Object.keys(DIRS).filter((d) => d !== G.S.dir && d !== OPPOSITE[G.S.dir]);
+    const ways = Object.keys(DIRS).filter((d) => d !== me().dir && d !== OPPOSITE[me().dir]);
     M.glance = ways[Math.floor(rand() * ways.length)]; M.look = MOTION.glance; M.nextLook = M.idle + MOTION.glance + between(MOTION.look);
   }
 }
@@ -108,7 +108,7 @@ function rest(dt) {
 // worn out.
 const ME = 'player', MY_BREATH = 11;
 function felt() {
-  const S = G.S, out = underSky(S.map), season = today().season;
+  const S = me(), out = underSky(S.map), season = today().season;
   return {
     every: PLAYER_IDLE.every, not: PLAYER_IDLE.not,
     cold: out && cold(season, S.weather, S.time), snow: out && S.weather === 'snow',
@@ -117,7 +117,7 @@ function felt() {
   };
 }
 // The way the body is drawn facing: mid-turn, glancing aside, or where the player faces.
-const shown = () => (M.turn > 0 && G.moving ? M.via : M.glance || G.S.dir);
+const shown = () => (M.turn > 0 && G.moving ? M.via : M.glance || me().dir);
 
 // v74: the player with the action pose: a tool or weapon held in front of the body, a lean into the strike, a
 // crouch when placing, the crafted pose, the rod held out while fishing, a hop when a pickup lands.
@@ -133,9 +133,9 @@ function drawBody(c, x, y, moving) {
   const held = a && SWUNG.has(a.kind);
   const behind = held && a.dir === 'up';
   if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: false });
-  if (mine() && a?.kind !== 'rod' && G.S.dir === 'up') drawRod(c, x, y, G.S.dir, rodBend());
+  if (mine() && a?.kind !== 'rod' && me().dir === 'up') drawRod(c, x, y, me().dir, rodBend());
   const tail = !a && M.tail, still = !a && !moving && !tail && !mine() && M.idle > 0.4;
-  const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, G.S.dir) : null;
+  const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, me().dir) : null;
   const dir = a ? a.dir : tail ? tail.a.dir : pose ? pose.dir : shown();
   const body = still ? standing(pose || { rise: 0, step: 0, tilt: 0 }, leanOf(ME), breathOf(MY_BREATH, performance.now() / 1000)) : {};
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
@@ -144,7 +144,7 @@ function drawBody(c, x, y, moving) {
   if (idle) drawIdle(c, hx, hy, dir, pal, idle.kind, idle.k);
   if (tail) lowered(c, tail, x, y);
   if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind);
-  if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, G.S.dir, rodBend(), pal, G.S.dir !== 'up');
+  if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, me().dir, rodBend(), pal, me().dir !== 'up');
   if (a?.kind === 'rod') G.rodTip = handPoint(x + ox, y + oy, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
   if (a?.kind === 'crafted') drawCrafted(c, x, y, a.item, a.t / a.dur);
 }
@@ -170,13 +170,13 @@ function drawSeated(c, s) {
 }
 
 addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their half when you are elsewhere
-  y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : G.S.y,   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
+  y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : me().y,   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
   draw: (c) => {
     const s = seated();
     if (s) return drawSeated(c, s);
-    if (tinted(G.hurtT)) return drawTinted(c, G.S.x, G.S.y, HURT.col, HURT.tintAlpha, (g) => (G.riding ? (drawHorse(g, G.S.x, G.S.y, G.S.dir, G.moving), drawBody(g, G.S.x, G.S.y - 7, false)) : drawBody(g, G.S.x, G.S.y, G.moving)));   // v281: red for a moment, then the blink
+    if (tinted(G.hurtT)) return drawTinted(c, me().x, me().y, HURT.col, HURT.tintAlpha, (g) => (G.riding ? (drawHorse(g, me().x, me().y, me().dir, G.moving), drawBody(g, me().x, me().y - 7, false)) : drawBody(g, me().x, me().y, G.moving)));   // v281: red for a moment, then the blink
     if (G.hurtT > 0 && Math.floor(performance.now() / 80) % 2) return;   // blink while hurt
-    if (G.riding) { drawHorse(c, G.S.x, G.S.y, G.S.dir, G.moving); drawBody(c, G.S.x, G.S.y - 7, false); return; }
-    drawBody(c, G.S.x, G.S.y, G.moving);
+    if (G.riding) { drawHorse(c, me().x, me().y, me().dir, G.moving); drawBody(c, me().x, me().y - 7, false); return; }
+    drawBody(c, me().x, me().y, G.moving);
   },
 }]));

@@ -5,7 +5,7 @@
 // COOP.footprint or BARN.yard follow along. It writes every building's tiles into the farm grid.
 // Siting: G.siting = { key, mode: 'new' | 'move' } while the player picks a spot; Use places the building
 // with its top-left corner on the facing tile. Imported right after systems/layouts.js in main.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -107,7 +107,7 @@ export function shape(key, x, y) {
 
 // Why the building cannot stand with its top-left at (x, y), or null when it can.
 export function noFit(key, x, y) {
-  const S = G.S, own = SITES[key].tile, sh = shape(key, x, y), mine = (tx, ty) => farm.grid[ty][tx] === own && G.S.built[key];
+  const S = me(), own = SITES[key].tile, sh = shape(key, x, y), mine = (tx, ty) => farm.grid[ty][tx] === own && G.S.built[key];
   const tiles = [];
   for (let ty = y; ty < y + sh.fp.h; ty++) for (let tx = x; tx < x + sh.fp.w; tx++) tiles.push([tx, ty]);
   const yard = [];
@@ -151,7 +151,7 @@ export function cancelSiting() { if (!G.siting) return; G.siting = null; notify(
 
 // Places or moves the building now. Returns true when it stands there (pending overnight for a new one).
 export function siteAt(key, mode, x, y) {
-  const S = G.S, s = SITES[key], why = noFit(key, x, y);
+  const S = me(), s = SITES[key], why = noFit(key, x, y);
   if (why) { notify(why); return false; }
   if (mode === 'new') {
     if (S.built[key] || !affordable(s.def.cost, s.def.needs)) { notify('You cannot afford it any more.'); return false; }
@@ -194,7 +194,7 @@ addInteraction(300, ({ tx, ty, tile, mapId }) => {
 addLayer(60, (c) => {
   const g = G.siting;
   if (!g || mapNow() !== 'farm') return;
-  const px = Math.floor(G.S.x / T), py = Math.floor(G.S.y / T), d = G.S.dir;
+  const px = Math.floor(me().x / T), py = Math.floor(me().y / T), d = me().dir;
   const tx = px + (d === 'left' ? -1 : d === 'right' ? 1 : 0), ty = py + (d === 'up' ? -1 : d === 'down' ? 1 : 0);
   const sh = shape(g.key, tx, ty), ok = !noFit(g.key, tx, ty);
   c.fillStyle = ok ? 'rgba(134,184,106,.35)' : 'rgba(216,72,74,.35)';

@@ -6,7 +6,7 @@
 // next morning, once each (carved).
 // A save from before has nothing in got: its first check (seeded false) writes what it has already reached as day 0,
 // with no news, so an old farm is not greeted by a week of congratulations. Its beaten guardians are still carved.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify, changed } from '../core/events.js';
 import { SKILLS, levelFor } from '../data/skills.js';
 import { NPCS } from '../data/npcs.js';
@@ -31,7 +31,7 @@ export function facts(S) {
 export const newlyMet = (S) => { const f = facts(S); return MILESTONES.filter((m) => !(m.id in S.valley.got) && m.test(f)).map((m) => m.id); };
 
 // The morning's check. Returns the ids written today (for tests).
-export function checkValley(S = G.S) {
+export function checkValley(S = me()) {
   const v = S.valley, y = yesterday(S);
   if ((y?.won || y?.show?.rank === 'best') && v.winDay !== S.day) { v.wins++; v.winDay = S.day; }   // 148: a Best in show is a win too, one a day at most
   const ids = newlyMet(S);
@@ -45,7 +45,7 @@ export function checkValley(S = G.S) {
 }
 
 // Aurel's statues: one for each guardian beaten and not yet carved.
-export function carve(S = G.S) {
+export function carve(S = me()) {
   const due = BOSSES.filter((k) => (S.slain?.[k] || 0) > 0 && !S.valley.carved.includes(k));
   for (const k of due) { S.valley.carved.push(k); S.kit[statueKey(k)] = (S.kit[statueKey(k)] || 0) + 1; }
   if (due.length === 1) notify(CARVED.one(MONSTERS[due[0]].name));
@@ -58,7 +58,7 @@ on('game:loaded', () => { if (!G.S.valley.seeded) checkValley(); });
 
 // What systems/topics.js needs to talk of the record: the milestones old enough to remember (with the words that fill
 // them in), and whether the old wing is being neglected.
-export function valleyTalk(S = G.S) {
+export function valleyTalk(S = me()) {
   const f = facts(S);
   // Only what is still true: after a divorce the wedding is not brought up (systems/family.js divorce).
   const memories = Object.entries(S.valley.got).filter(([, d]) => S.day - d >= VALLEY.memoryAfter).map(([id]) => id).filter((id) => MILESTONES.find((m) => m.id === id)?.test(f));

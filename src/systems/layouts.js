@@ -2,7 +2,7 @@
 // whenever a game loads. Imported first in
 // main.js so its game:loaded runs before the systems that write runtime tiles (coop, barn,
 // greenhouse, placed objects, debris) into the grid. The layouts' perks live in systems/farmPerks.js.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { MAPS, farmGrid, houseGrid, joinFarm } from '../data/maps.js';
 import { LAYOUTS, farmPlan } from '../data/layouts.js';
@@ -11,7 +11,7 @@ import { COOP } from '../data/upgrades.js';
 
 export const layout = () => LAYOUTS[G.S.layout] || LAYOUTS.open;
 // v340 (roadmap 118b): this farm's size, land and perks (small or big by G.S.bigFarm).
-export const plan = (S = G.S) => farmPlan(S.layout, S.bigFarm);
+export const plan = (S = me()) => farmPlan(S.layout, S.bigFarm);
 
 // keep: leave furniture tiles ('Y') where the new grid has floor (a house change during play).
 // v320 (roadmap 112a): the grid takes the fresh one's size too (a farm of another layout, or another slot), still in

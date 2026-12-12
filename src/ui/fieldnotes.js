@@ -4,7 +4,7 @@
 //   above the thumb controls; they go back over the field in any other layout (and with a second farmer in).
 // - Anywhere, the goal and a farmer's notices turn see-through (.dodge) while that farmer stands under them.
 // - v322 (roadmap 115): with the HUD over the field, so do the clock, meters, menus and hotbar.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
 import { views } from '../render/views.js';
@@ -58,7 +58,7 @@ const rectOf = (el) => { const r = el.getBoundingClientRect(); return r.width &&
 const HUD_PANELS = ['.game > .clock', '.game > .meters', '.game > .menubar', '.game > .bottom'];   // v322: the panels that float over the field (children only: the cutscene has a .bottom bar too)
 let wait = 0;
 addUpdater((dt) => {
-  if ((wait -= dt) > 0 || !G.S || !globalThis.document) return;
+  if ((wait -= dt) > 0 || !me() || !globalThis.document) return;
   wait = 0.1;   // ten checks a second is plenty for walking speed
   const boxes = views().map(farmerBox);
   const over = (el, list) => !!el && !el.hidden && el.closest('.screen') && list.some((b) => overlaps(rectOf(el), b));

@@ -1,9 +1,10 @@
 // v129: the second farmer (data/partner.js). G.P2 is null until a second controller presses A (ui/gamepad.js
 // calls join and steers with partnerKeys). They walk the same map with your collision rules, are drawn like
 // you in their own look, and are set down beside you whenever you change map.
-// v130: partnerUse() runs the same Use as yours (systems/interact.js) with their place, facing, hotbar slot,
-// energy and tool swing swapped into G.S and G.anim for that moment, so every tool and talk works for them
-// without a second copy. A door they open takes you both. Their energy is saved in G.S.partner.
+// v130: partnerUse() runs the same Use as yours (systems/interact.js) as them, so every tool and talk works for them
+// without a second copy. 178: as them means me() (core/game.js) is them for that moment: their place, facing, slot,
+// stats and swing, read and written where they live (G.P2, G.S.partner); nothing is swapped into G.S. A door they
+// open takes you both. Their energy is saved in G.S.partner.
 // v131: their Use prompt (partnerPrompt, ui/prompt.js) and energy bar (ui/hud.js); your bed ends the day for both
 // (they wake beside you, rested as you are: map:changed and day:start below).
 // v137: not on a phone (onPhone below): their A shows a note instead of joining.
@@ -17,13 +18,13 @@
 // while you wait in bed the night comes at once. Passing out at 2 am still takes you both home.
 // v134: they fish too (systems/fishing.js), one line at a time; their line holds them still and draws from their rod.
 // v136: they ride the horse too (systems/stable.js), when you are not on it.
-// v332 (roadmap 116a): their own skills and professions (Stardew co-op; Nuno). OWN_STATS live in G.S.partner and are
-// swapped into G.S with their place for their Use (asPartner), and alone (asPartnerStats) for what happens to them
-// outside it: the morning, loading, a monster's hit, their fishing line. Every system that reads G.S.skills or
-// G.S.professions (bonus items, tool energy, the catch bar, prices) so works for them unchanged. Gold, the bag,
-// tools, books and mastery stay shared (73a).
+// v332 (roadmap 116a): their own skills and professions (Stardew co-op; Nuno). OWN_STATS (core/game.js) live in
+// G.S.partner: they are theirs with their place for their Use (asPartner), and alone (asPartnerStats) for what
+// happens to them outside it: the morning, loading, a monster's hit, their fishing line. Every system that reads
+// me().skills or me().professions (bonus items, tool energy, the catch bar, prices) so works for them unchanged.
+// Gold, the bag, tools, books and mastery stay shared (73a).
 import { SANITY } from '../data/sanity.js';
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me, actAs, OWN_STATS } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -35,7 +36,7 @@ import { drawHeld, drawRod, handPoint, heldAngle, drawTinted } from '../render/a
 import { drawHeldPose } from '../render/holding.js';
 import { HURT } from '../data/animation.js';
 import { tinted } from './health.js';   // v281: used only while drawing (health.js imports this file)
-import { moveBox, blocked, playerTile, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
+import { moveBox, blocked, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too
 import { sleep } from './days.js';
@@ -52,14 +53,14 @@ import { recalcStats } from './upgrades.js';
 G.P2 = null;   // { map, x, y, dir, moving, walkT, keys, slot, anim } (energy lives in G.S.partner, saved)
 G.bed = { you: false, p2: false };   // v142: who lies in bed waiting for the other
 
-// The first free tile beside the first farmer (their own tile if every one is taken).
-export function besideYou() {
-  const { tx, ty } = playerTile();
+// The first free tile beside a farmer (you, unless another is named; their own tile if every one is taken).
+export function besideYou(f = G.S) {
+  const tx = Math.floor(f.x / T), ty = Math.floor(f.y / T), map = f.map || G.S.map;
   for (const [dx, dy] of PARTNER.beside) {
     const x = (tx + dx) * T + 8, y = (ty + dy) * T + 12;
-    if (!blocked(x, y)) return { x, y };
+    if (!blocked(x, y, undefined, map)) return { x, y };
   }
-  return { x: G.S.x, y: G.S.y };
+  return { x: f.x, y: f.y };
 }
 
 // v137: a phone is a touch-only device (coarse pointer, no fine one anywhere) with a short side under
@@ -127,37 +128,32 @@ export function partnerSlot(step) {
   notify(`Farmer two holds the ${HOTBAR[G.P2.slot]}.`);
 }
 
-// Swaps the second farmer's map, place, facing, slot, energy and swing into play for fn, then back. While
-// tethered, if fn takes them through a door, you are set down beside them on the other side.
-// v332: changes are sent once you are you again. v333: gains false for a look that changes nothing (their prompt).
+// fn as the second farmer: me() is them (core/game.js actAs), with their place, facing, slot, stats and swing, and
+// G.partnerActing says so. While tethered, if fn takes them through a door, you are set down beside them on the other
+// side. v332: changes are sent once they are done. v333: gains false for a look that changes nothing (their prompt).
 function asPartner(fn, { gains = true } = {}) { return holdChanges(() => asPartnerNow(fn, gains)); }
 function asPartnerNow(fn, gains) {
-  if (G.partnerActing) return fn();   // already them (a nested call): swapping again would hand everything back
-  const p = G.P2, S = G.S, me = { map: S.map, x: S.x, y: S.y, dir: S.dir, slot: S.slot, anim: G.anim }, from = p.map;
-  Object.assign(S, { map: p.map, x: p.x, y: p.y, dir: p.dir, slot: p.slot }); swapStats(); G.anim = p.anim; G.partnerActing = true;
-  try { return fn(); } finally {
-    if (gains) flyGains();   // v333 (roadmap 116b): what they gathered flies to them, from where they face, before you are you again
+  if (G.partnerActing) return fn();   // already them (a nested call)
+  const p = G.P2, from = p.map;
+  G.partnerActing = true;
+  try {
+    return actAs(p, G.S.partner, () => {
+      try { return fn(); } finally { if (gains) flyGains(); }   // v333 (roadmap 116b): what they gathered flies to them, from where they face
+    });
+  } finally {
     G.partnerActing = false;
-    const moved = S.map !== from, follow = moved && PARTNER.tethered;
-    const spot = follow ? { map: S.map, ...besideYou() } : me;   // through a door: you come too, beside them (G.S is them here)
-    Object.assign(p, { map: S.map, x: S.x, y: S.y, dir: S.dir, slot: S.slot, anim: G.anim }); swapStats();
-    Object.assign(S, { map: spot.map, x: spot.x, y: spot.y, dir: me.dir, slot: me.slot }); G.anim = me.anim;
+    if (p.map !== from && PARTNER.tethered) Object.assign(G.S, { map: p.map }, besideYou(p));   // through a door: you come too, beside them
     afterPartner();
   }
 }
 
-// v332 (roadmap 116a): what is each farmer's own. Their values wait in G.S.partner while you play.
-export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity'];   // 138e: sanity
-let statsSwapped = false;
-function swapStats() {
-  const S = G.S, P = S.partner;
-  for (const k of OWN_STATS) [S[k], P[k]] = [P[k], S[k]];
-  statsSwapped = !statsSwapped;
-}
-// fn with farmer two's stats in G.S (place and map stay yours), whether or not they are playing right now.
+// v332 (roadmap 116a): what is each farmer's own (core/game.js OWN_STATS); their values live in G.S.partner.
+export { OWN_STATS };
+let statsOnly = false;
+// fn with farmer two's stats (place and map stay yours), whether or not they are playing right now.
 export function asPartnerStats(fn) {
-  if (statsSwapped) return fn();
-  return holdChanges(() => { swapStats(); try { return fn(); } finally { swapStats(); } });
+  if (statsOnly || G.partnerActing) return fn();
+  return holdChanges(() => { statsOnly = true; try { return actAs(G.S, G.S.partner, fn); } finally { statsOnly = false; } });
 }
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
 export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
@@ -168,7 +164,7 @@ const atBed = () => { const { tx, ty } = facing(); return mapNow() === 'house' &
 export function partnerPrompt() {
   let out = null;
   if (G.P2) asPartner(() => {
-    const { tx, ty } = facing(), item = slotKind(G.S);
+    const { tx, ty } = facing(), item = slotKind(me());
     const text = atBed() ? (G.bed.p2 ? null : 'Sleep') : promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: mapNow(), item });
     out = { tx, ty, text };
   }, { gains: false });
@@ -186,7 +182,7 @@ export function partnerUse() {
   const line = G.fishing;
   asPartner(() => {
     if (atBed()) { if (!G.bed.p2) { G.bed.p2 = true; p.keys = {}; if (!G.bed.you) notify(PARTNER.waitThem); } } else act();
-    if (G.fishing?.p2 && !line) playAnim('rod');   // their cast (G.anim is theirs in here)
+    if (G.fishing?.p2 && !line) playAnim('rod');   // their cast (G.anim is theirs while they act)
   });
   if (G.bed.p2 && G.bed.you) { G.bed = { you: false, p2: false }; sleep(false); }   // v142: both in bed (outside their Use)
   changed();
@@ -224,7 +220,7 @@ on('map:changed', (id) => {
   if (id !== 'mine') return;
   // v140: the mine holds one floor, rebuilt whenever someone enters a floor: the other farmer down there comes too.
   if (mover() === 'you' && p.map === 'mine') Object.assign(p, besideYou(), { moving: false });
-  if (mover() === 'p2') mineTogether = true;   // you are moved once their Use is done (G.S is them in there)
+  if (mover() === 'p2') mineTogether = true;   // you are moved once their Use is done
 });
 let mineTogether = false;
 // After their Use: if they changed the mine floor while you were in the mine, you come to them.
@@ -241,8 +237,9 @@ on('day:start', () => { G.bed = { you: false, p2: false }; });
 on('day:start', (report = {}) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top (138e: report may be absent)
   recalcStats(); syncHealth();
   if (report.awake) return;   // roadmap 138a: up all night, only sleep restores
-  G.S.energy = report.passedOut ? Math.round(G.S.maxEnergy * SANITY.collapse.energy) : G.S.maxEnergy;
-  G.S.hp = G.S.maxHp;
+  const S = me();
+  S.energy = report.passedOut ? Math.round(S.maxEnergy * SANITY.collapse.energy) : S.maxEnergy;
+  S.hp = S.maxHp;
 }));
 // v332: a profession they left for later is offered again each morning they play, in their own half.
 on('day:start', () => { if (G.P2 && asPartnerStats(pending)) asPartner(() => emit('ui:profession')); });

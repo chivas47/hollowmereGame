@@ -2,7 +2,7 @@
 // and venues, your own house and on the village green (data/seats.js). Use on a seat, or walk into it for a moment,
 // sits you down; a step, Use or a tool stands you up where you were. Nothing is saved: your position stays on the
 // tile you sat from, so a save while seated loads standing there.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
@@ -33,7 +33,7 @@ let seat = null;
 export const seated = () => seat;
 
 export function sit(tx, ty) {
-  const S = G.S, s = seatAt(S.map, tx, ty);
+  const S = me(), s = seatAt(S.map, tx, ty);
   if (!s || seat || G.riding || G.lock || G.cut) return false;
   const dir = s.dir || S.dir, side = s.side ? (dir === 'right' ? 1 : -1) * SEATS.side : 0;   // v356: forward of a side-on bench's back
   seat = { map: S.map, tx, ty, dir, x: tx * T + T / 2 + side, y: ty * T + 12 + SEATS.drop - (dir === 'up' ? SEATS.rise : 0), held: moving() };
@@ -58,7 +58,7 @@ const placedSeat = (mapId, tx, ty) => !!G.S.placed[placeKey(mapId, tx, ty)];
 // or busies you stands you up.
 let push = 0, last = null;
 addUpdater((dt) => {
-  const S = G.S;
+  const S = me();
   if (seat) {
     if (seat.held && !moving()) seat.held = false;
     if (S.map !== seat.map || G.riding || G.cut || G.anim || G.fishing || (!seat.held && moving())) stand();

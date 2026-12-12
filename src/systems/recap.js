@@ -2,7 +2,7 @@
 // you shipped, item by item and grouped by kind (G.S.binItems, kept by systems/economy.js), and your day: skill levels
 // gained, fish caught, creatures defeated, neighbours talked to, gold at the start and end of the day. G.S.dayStart
 // is the morning's count of each, taken at day:start (or when a farm loads on a day it has none for).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ITEM_KIND, BAG_KINDS } from '../data/bag.js';
 
@@ -12,7 +12,7 @@ const kindOf = (k) => (BAG_KINDS[ITEM_KIND[k]] ? ITEM_KIND[k] : 'other');
 
 // The recap of the day now ending: { shipped: [{ kind, name, items: [{ k, t, n, value }], value }], total, gold,
 // fish, slain, talked: [ids], skills: [{ skill, level }] }.
-export function dayRecap(S = G.S) {
+export function dayRecap(S = me()) {
   const st = S.dayStart?.day === S.day ? S.dayStart : startOf(S), groups = {};
   for (const e of Object.values(S.binItems || {})) (groups[kindOf(e.k)] ||= []).push(e);
   const shipped = Object.keys(BAG_KINDS).filter((k) => groups[k]).map((kind) => {
@@ -39,8 +39,8 @@ export function noteShipped(k, t, n, value) {
   if (e.n <= 0) delete B[id];
 }
 
-on('day:closing', (report) => { report.recap = dayRecap(G.S); });
+on('day:closing', (report) => { report.recap = dayRecap(me()); });
 on('day:end', () => { G.S.binItems = {}; });
-on('day:start', () => { G.S.dayStart = startOf(G.S); });
-on('game:loaded', () => { if (G.S.dayStart?.day !== G.S.day) G.S.dayStart = startOf(G.S); });
+on('day:start', () => { G.S.dayStart = startOf(me()); });
+on('game:loaded', () => { if (G.S.dayStart?.day !== G.S.day) G.S.dayStart = startOf(me()); });
 on('skill:level', ({ skill, level }) => { const st = G.S.dayStart; if (st?.day === G.S.day) st.skills.push({ skill, level }); });

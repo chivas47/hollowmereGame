@@ -1,7 +1,7 @@
 // v380 (roadmap 121d): what every floor type (systems/floortypes/) builds with: the floor's own state, where things
 // can go, the marked ladders, and rewards. Kept apart from the engine (systems/floors.js) and the registry
 // (systems/floorTypes.js), so a type module imports only this and the registry.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify, retile } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -51,7 +51,7 @@ export function clearWay(g, x, y) {
 
 // The floor below (a landmark or a lair, or null) and the types its ladders can lead to.
 const below = (roll) => {
-  const next = MINE.floor + 1, Z = zoneOf(MINE.zone), special = specialIn(MINE.zone, next, G.S);
+  const next = MINE.floor + 1, Z = zoneOf(MINE.zone), special = specialIn(MINE.zone, next, me());
   return { special, types: special ? [null] : drawExits(next, roll, undefined, { zone: MINE.zone, band: Z.bands?.of(next).id || null, lift: !!Z.lift }) };
 };
 // The way down opens at (x, y): a ladder there, and (unless the floor below is a landmark or a lair) a second one two
@@ -89,7 +89,7 @@ export function rewardChest(x, y) {
 }
 // One roll of a treasure chest's loot (as systems/treasure.js openChest), straight into the bag.
 export function giveLoot() {
-  const S = G.S, loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));
+  const S = me(), loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));
   const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = a + Math.floor(Math.random() * (b - a + 1));
   if (WEAPONS[k]) { giveFind(k, 'Among the spoils you found'); return; }
   if (PLACEABLES[k]) S.kit[k] = (S.kit[k] || 0) + n; else S.bag[k] = (S.bag[k] || 0) + n;

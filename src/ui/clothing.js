@@ -1,6 +1,6 @@
 // Dialogs for the sewing machine, the dye pots and mannequins, and the wardrobe in the bag.
 import { pictureCell, pictureGrid, clothesIcon } from './picture.js';
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, SLOTS, DYEABLE } from '../data/clothing.js';
@@ -16,7 +16,7 @@ const pickUpAction = () => ['Pick up', () => { if (pickUp(at.x, at.y)) closeModa
 const turnAction = () => (canTurn(at.x, at.y) ? [['Turn', () => turnFurniture(at.x, at.y)]] : []);   // v99
 
 function sewing() {
-  const S = G.S, cloth = S.bag.cloth || 0;
+  const S = me(), cloth = S.bag.cloth || 0;
   const rows = Object.entries(CLOTHES).filter(([, c]) => c.from).map(([k, c]) => {
     const have = c.from === 'cloth' ? cloth >= 2 : S.bag[c.from] > 0, owned = S.wardrobe[k];
     return `<div class="shoprow"><div class="furnrow">${chip(c.color)}<div><b>${c.name}</b><span>${SLOTS[c.slot]}${c.def ? `, the look only (as gear, in the bag: defense ${c.def})` : ''}. Cloth + ${ITEMS[c.from].name}${owned ? '. You have it.' : ''}</span></div></div>
@@ -28,7 +28,7 @@ function sewing() {
 }
 
 function dyePots() {
-  const S = G.S;
+  const S = me();
   const pieces = Object.keys(S.wardrobe).filter((k) => DYEABLE.includes(CLOTHES[k]?.slot));
   let html = '<h2>Dye pots</h2>';
   if (!dyeing) {
@@ -55,7 +55,7 @@ on('ui:mannequin', (p) => { at = p; mannequin(); });
 // v405 (roadmap 125a): the wardrobe in pictures: for each slot, your farmer wearing each piece you own (and without
 // one), the worn one marked; picking one wears it (the same data-outfit as before).
 export function wardrobeGrid() {
-  const S = G.S;
+  const S = me();
   return Object.entries(SLOTS).map(([slot, label]) => {
     const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot] || null;
     if (!own.length) return `<h4 class="wslot">${label}</h4><p class="role">None yet.</p>`;

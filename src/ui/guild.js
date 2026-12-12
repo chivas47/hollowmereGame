@@ -1,5 +1,5 @@
 // The Wardens' Lodge dialog (v37): Hale's weapons and boots, and the slaying goals with their rewards.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { LODGE, LODGE_SHOP, GOALS, WEAPON_TIERS } from '../data/guild.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -17,7 +17,7 @@ const KIND = { sword: 'sword', dagger: 'dagger, quick', club: 'club, slow and he
 const detail = (key) => (WEAPONS[key] ? `${KIND[WEAPONS[key].kind]}, ${WEAPONS[key].damage} damage${WEAPONS[key].slow ? ', slow' : ''}` : `boots, ${CLOTHES[key].def} defense`);
 
 function lodge() {
-  const S = G.S, have = stock();
+  const S = me(), have = stock();
   const shop = have.map((o) => shopRow({ icon: (WEAPONS[o.key] && weaponIconURL(o.key, 0)) || itemIcon(o.key), title: itemName(o.key), detail: `${detail(o.key)}.`, price: owns(o.key) ? null : o.cost,   // 125b
     btns: owns(o.key) ? '<span class="role">Owned</span>' : `<button data-lodge="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>` })).join('');
   const next = LODGE_SHOP.find((o) => S.mineDeepest < o.floor);
@@ -40,7 +40,7 @@ function lodge() {
 // v285 (roadmap 94a): short lines, not one sentence: where it is now, the next tier, then each need on its own line,
 // marked once met, with plural names ("5 bone shards").
 function tiers() {
-  const S = G.S;
+  const S = me();
   return weaponPieces().map((k) => {
     const t = nextWeaponTier(k), tier = tierOf(k), base = WEAPONS[weaponKey(k)].damage;   // v398: k is a piece's uid
     const look = (n) => { const u = weaponIconURL(weaponKey(k), n); return u ? `<img class="wlook" src="${u}" alt="">` : ''; };   // its look now, and after the next tier

@@ -3,7 +3,7 @@
 // across narrow parts of the halls, apart from one another and from the landing; each line keeps its own beat: it
 // glows for `warn` seconds, blasts fire for `blast` seconds, then rests. Standing on a blasting grate costs `hurt` of
 // your health. A world updater: the fire holds still in a cutscene. lines(): the lines, for tests and the simulator.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, retile } from '../core/events.js';
 import { addWorldUpdater, addLayer } from '../core/registry.js';
@@ -64,7 +64,7 @@ export function ventTurn(dt) {
   const { tx, ty } = playerTile();
   LINES.forEach((l, i) => { if (before[i] !== 'blast' && phaseOf(l) === 'blast' && l.cells.some(([x, y]) => Math.abs(x - tx) + Math.abs(y - ty) <= 6)) emit('sfx', 'emberAlert'); });   // only the lines near you
   const hot = LINES.find((l) => phaseOf(l) === 'blast' && l.cells.some(([x, y]) => x === tx && y === ty));
-  if (hot && !burnt) { burnt = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * MINE.vents.hurt)), G.S.x, G.S.y + T, { type: 'fire' }); }
+  if (hot && !burnt) { burnt = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(me().maxHp * MINE.vents.hurt)), me().x, me().y + T, { type: 'fire' }); }
 }
 addWorldUpdater((dt) => { if (!G.paused) ventTurn(dt); });
 

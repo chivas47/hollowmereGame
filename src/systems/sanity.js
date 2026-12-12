@@ -2,7 +2,7 @@
 // went by without sleep, shown: the meter is on the HUD (after the nightfall scene) }. The clock (systems/clock.js)
 // calls drainTick every 10 game minutes; at zero you collapse. One sleepless night, never two: after it, nothing but
 // sleep raises sanity past 50 and the night drains twice as fast, so the second night always ends before dawn.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed } from '../core/events.js';
 import { on } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
@@ -11,17 +11,17 @@ import { sleep } from './days.js';
 import { playCutscene, queued, seen } from './cutscene.js';
 import { asFarmer } from './partner.js';   // 138e: farmer two's own sanity
 
-const M = () => G.S.sanity;
+const M = () => me().sanity;
 
 export const stageOf = (v = M().v) => STAGES.find((s) => v >= s.from) || STAGES.at(-1);
 
-export function lit(S = G.S) {
+export function lit(S = me()) {
   const base = MAPS[S.map]?.base;
   return LIT_BASES.includes(base) || (!!S.projects?.lamps && LAMP_MAPS.includes(S.map));
 }
 
 // Sanity lost an hour, now.
-export function drainRate(S = G.S) {
+export function drainRate(S = me()) {
   let r = 0;
   if (S.time >= SANITY.from) r += (lit(S) ? SANITY.light : SANITY.dark) * (S.sanity.sleepless ? SANITY.sleepless : 1);
   if (S.hp < S.maxHp * SANITY.hurtBelow) r += SANITY.hurt;
@@ -51,14 +51,14 @@ export function collapse() {
 
 // Called by the clock for every `mins` game minutes that pass.
 export function drainTick(mins = 10) {
-  const S = G.S;
+  const S = me();
   if (S.time >= SANITY.from && !M().shown) nightfall();
   const r = drainRate(S);
   if (r) mind(-r * mins / 60, 'night');
   // 138e: farmer two has their own, drained where they are while they play. Either farmer at zero ends the night
   // for both (the bed waits for both; the old 2 am faint took you both home too).
   let theirs = false;
-  if (G.P2) asFarmer('p2', () => { const q = drainRate(G.S); if (q) mind(-q * mins / 60, 'night'); theirs = M().v <= 0; });
+  if (G.P2) asFarmer('p2', () => { const q = drainRate(me()); if (q) mind(-q * mins / 60, 'night'); theirs = M().v <= 0; });
   if (M().v <= 0 || theirs) collapse();
 }
 

@@ -5,7 +5,7 @@
 // of split screen draws its own map's effects and farmer two's gains fly to them. An effect takes mapNow() when made
 // (farmer two's map during their Use, systems/partner.js), or the map given to onMap() for one made outside a Use.
 import { heldWeapon, tierOf } from './gear.js';   // v398
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
@@ -26,11 +26,11 @@ const rand = rng(0x5eed);
 export function playAnim(kind, opts = {}) {
   land(G.anim?.land);   // v425: a swing cut short still lands what it was carrying first (core/landing.js)
   const base = SWINGS[kind] || {};
-  G.anim = { kind, t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, root: 0, ...base, ...opts, dir: G.S.dir, hold: 0, hit: false };
+  G.anim = { kind, t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, root: 0, ...base, ...opts, dir: me().dir, hold: 0, hit: false };
   // v424: an overhead swing (a tool's, the club's slam) seen end on, facing up or down, is drawn foreshortened.
-  if (G.anim.overhead && DIRS[G.S.dir][1] !== 0) Object.assign(G.anim, { chop: true, from: CHOP.arc[0], to: CHOP.arc[1] });
+  if (G.anim.overhead && DIRS[me().dir][1] !== 0) Object.assign(G.anim, { chop: true, from: CHOP.arc[0], to: CHOP.arc[1] });
   if (kind === 'sword') G.anim.key = weaponArt(heldWeapon(), tierOf());   // the weapon in use at its tier, drawn in the hand
-  else if (toolTier(G.S, kind)) G.anim.key = toolTier(G.S, kind);   // v411: an upgraded tool in its metal
+  else if (toolTier(me(), kind)) G.anim.key = toolTier(me(), kind);   // v411: an upgraded tool in its metal
   return G.anim;
 }
 // v75: a tool swing is under way; Use waits for it (systems/interact.js).
@@ -179,7 +179,7 @@ on('combat:miss', ({ x, y }) => floatText(x, y - 14, 'Miss', '#c9b68e', { life: 
 // v281 (roadmap 93b): the hurt you took, as a red number over whoever took it (on your map).
 // v333: over whoever took it, on their map; only your own hurt shakes the screen.
 on('player:hurt', ({ who, n, x, y, map }) => {
-  if (!G.S) return;
+  if (!me()) return;
   onMap(map, () => {
     floatText(x, y - 22, `-${n}`, HURT.col, { life: 0.9, rise: 14, pop: true, big: true });
     burst(x, y - 8, ['#ff6b6b', '#ffd0d0'], 6, { speed: 35, up: 15, size: 1, life: 0.3, gravity: 0 });
@@ -202,11 +202,11 @@ on('crafted', ({ key, kit }) => { crafted = { key, kit }; });
 
 // ---- tool impacts and the rod ----
 let fishing = false;
-const AT = (a, who = G.S) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x + dx * 14, y: who.y - 3 + dy * 12 }; };
+const AT = (a, who = me()) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x + dx * 14, y: who.y - 3 + dy * 12 }; };
 
 // Advances an action pose by dt (held still during hit-stop) and lands its impact; null once it is over.
 // who: whose hands it is in (v129: the second farmer's swings run through here too, systems/partner.js).
-export function stepAnim(a, dt, who = G.S) {
+export function stepAnim(a, dt, who = me()) {
   if (a.hold > 0) a.hold -= dt;
   else a.t += dt;
   if (!a.hit && a.t >= a.dur * contactAt(a)) {   // v424: when the head lands
@@ -221,13 +221,13 @@ addUpdater((dt) => {
   if (!ready) { ready = true; snapshot(); }
   const a = G.anim;
   if (a) {
-    if (a.kind === 'crafted' && rand() < dt * 14) burst(G.S.x + (rand() - 0.5) * 14, G.S.y - 26 + (rand() - 0.5) * 8, IMPACT.craft, 1, { speed: 8, up: 10, size: 1, life: 0.5, gravity: -10 });
+    if (a.kind === 'crafted' && rand() < dt * 14) burst(me().x + (rand() - 0.5) * 14, me().y - 26 + (rand() - 0.5) * 8, IMPACT.craft, 1, { speed: 8, up: 10, size: 1, life: 0.5, gravity: -10 });
     G.anim = stepAnim(a, dt);
   }
   if (!G.anim && crafted) {
     playAnim('crafted', { dur: CRAFTED.dur, item: crafted });
-    burst(G.S.x, G.S.y - 22, IMPACT.craft, 14, { speed: 50, up: 0, size: 1, life: 0.6, gravity: 0, drag: 2 });
-    floatText(G.S.x, G.S.y - 32, `Made: ${crafted.kit ? PLACEABLES[crafted.key]?.name : ITEMS[crafted.key]?.name || crafted.key}`, '#fff1b8', { life: 1.4, rise: 8, pop: true, stack: true });
+    burst(me().x, me().y - 22, IMPACT.craft, 14, { speed: 50, up: 0, size: 1, life: 0.6, gravity: 0, drag: 2 });
+    floatText(me().x, me().y - 32, `Made: ${crafted.kit ? PLACEABLES[crafted.key]?.name : ITEMS[crafted.key]?.name || crafted.key}`, '#fff1b8', { life: 1.4, rise: 8, pop: true, stack: true });
     crafted = null;
   }
   const mine = !!G.fishing && !G.fishing.p2;   // v134: the second farmer's cast is drawn on them (systems/partner.js)
@@ -235,8 +235,8 @@ addUpdater((dt) => {
   fishing = mine;
   if (G.shake && (G.shake.t -= dt) <= 0) G.shake = null;
   // walking dust
-  if (G.moving && !G.riding && rand() < dt * 5) burst(G.S.x + (rand() - 0.5) * 4, G.S.y, ['rgba(232,224,208,.45)'], 1, { speed: 6, up: 3, size: 2, life: 0.35, gravity: 0, shrink: true });
-  if (G.moving && G.riding && rand() < dt * 9) burst(G.S.x, G.S.y + 1, ['rgba(214,200,170,.55)'], 1, { speed: 12, up: 6, size: 3, life: 0.4, gravity: 0, shrink: true });
+  if (G.moving && !G.riding && rand() < dt * 5) burst(me().x + (rand() - 0.5) * 4, me().y, ['rgba(232,224,208,.45)'], 1, { speed: 6, up: 3, size: 2, life: 0.35, gravity: 0, shrink: true });
+  if (G.moving && G.riding && rand() < dt * 9) burst(me().x, me().y + 1, ['rgba(214,200,170,.55)'], 1, { speed: 12, up: 6, size: 3, life: 0.4, gravity: 0, shrink: true });
   const fdt = dt * motion.speed;   // v125: particles, labels, pickups and the crop perk run at the motion speed
   for (const q of G.fx.parts) {
     q.life -= fdt;

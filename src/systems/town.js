@@ -1,7 +1,7 @@
 // The town (v46): the general store, the smithy and Bram's carpentry, north of the village; v47 the tavern and the
 // clinic. Each opens its dialog from its door during opening hours (data/town.js); the farm's old stall and
 // workbench point the way. v47: the farmhouse phone (hours, the forecast, Bram's orders) and the tavern and clinic stock.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { SHOPS, DAY_NAMES, TAVERN, CLINIC } from '../data/town.js';
@@ -53,7 +53,7 @@ export function special(day = G.S.day) {
 export const tavernMenu = () => [...TAVERN.menu, ...orderDishes().filter((k) => !TAVERN.menu.includes(k))];
 export const dishPrice = (k) => DISHES[k].sell * TAVERN.markup;
 export function buyDish(k) {
-  const S = G.S;
+  const S = me();
   if (!(tavernMenu().includes(k) || k === special()) || S.gold < dishPrice(k)) return false;
   S.gold -= dishPrice(k);
   addItem(k, 1);
@@ -65,7 +65,7 @@ export function buyDish(k) {
 
 // ---- v47: the clinic ----
 export function buyClinic(k) {
-  const S = G.S, o = CLINIC.stock.find((x) => x.key === k);
+  const S = me(), o = CLINIC.stock.find((x) => x.key === k);
   if (!o || S.gold < o.cost) return false;
   S.gold -= o.cost;
   addItem(k, 1);
@@ -78,7 +78,7 @@ export function buyClinic(k) {
 // ---- v51: the bouquet, at the store once any candidate is at 8 hearts ----
 export const bouquetOnSale = () => CANDIDATES.some((id) => hearts(G.S.npcs[id]) >= BOUQUET.hearts);
 export function buyBouquet() {
-  const S = G.S;
+  const S = me();
   if (!bouquetOnSale() || S.gold < BOUQUET.cost) return false;
   S.gold -= BOUQUET.cost;
   addItem('bouquet', 1);

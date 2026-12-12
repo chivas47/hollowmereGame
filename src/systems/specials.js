@@ -7,7 +7,7 @@
 // them (systems/partner.js asThem), so stabs and slams come from where they stand. A block is G.block for you and
 // G.P2.block for them (seconds left): health.js and monsters.js read it, so this module needs neither.
 import { flag as statusFlag } from './status/index.js';
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { DIRS } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
@@ -39,22 +39,22 @@ export function special(who = 'you') {
   if (who === 'you' && statusFlag('player', 'noAttack')) return false;   // v397: knocked down
   let ok = false;
   run(who, () => {
-    if (slotKind(G.S) !== 'sword') return;   // G.S is them inside run('p2'): their slot
+    if (slotKind(me()) !== 'sword') return;   // me() is them inside run('p2'): their slot
     const kind = weapon().kind, sp = SPECIALS[kind] || SPECIALS.sword;
     st.cooldown = sp.cooldown; ok = true;
     G.S.specialUsed = true;   // v286 (94c): its tip has done its job (G.S is shared; inside run('p2') too)
     if (kind === 'dagger') { st.stabs = sp.stabs; st.stabT = 0; }
     else if (kind === 'staff') {   // v402: the sweep: everything round you takes a blow and is thrown back
       playAnim('sword', { gate: false, dur: 0.35, from: -90, to: 270, strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true, sweep: true });   // v421: on the ground
-      strikeArea(G.S.x, G.S.y - 4, sp.radius, sp.mult, sp.knock); blow(G.S.x, G.S.y - 4, sp.radius);
-      whirl(G.S.x, G.S.y, sp.radius);   // v421: as the combo's spin
+      strikeArea(me().x, me().y - 4, sp.radius, sp.mult, sp.knock); blow(me().x, me().y - 4, sp.radius);
+      whirl(me().x, me().y, sp.radius);   // v421: as the combo's spin
     } else if (kind === 'club') {
       st.slamT = sp.windup;
       playAnim('sword', { gate: false, dur: sp.windup + 0.15, from: -1.6, to: 0.4, strike: 0.9, root: sp.windup, weapon: 'club', trail: false, reach: 12 });
     } else {
       blockOf(who).block = sp.block * (wearing('bracering') ? 2 : 1);   // v230: the brace ring
       playAnim('sword', { gate: false, dur: sp.block, from: -0.2, to: -0.2, strike: 1, root: sp.block * 0.5, weapon: 'sword', trail: false, reach: 10 });
-      ring(G.S.x, G.S.y - 6, 'rgba(220,236,255,.9)', 12, sp.block);
+      ring(me().x, me().y - 6, 'rgba(220,236,255,.9)', 12, sp.block);
     }
     emit('sfx', 'sword');
   });
@@ -65,7 +65,7 @@ export function special(who = 'you') {
 const blow = (x, y, reach) => emit('special:blow', { map: mapNow(), x, y, reach });
 
 function stab(sp) {
-  const [dx, dy] = DIRS[G.S.dir], px = G.S.x + dx * 12, py = G.S.y - 4 + dy * 12;
+  const [dx, dy] = DIRS[me().dir], px = me().x + dx * 12, py = me().y - 4 + dy * 12;
   playAnim('sword', { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: true, reach: 14 });
   if (strikeArea(px, py, sp.reach, sp.mult, 0.5, [dx, dy])) holdSwing(HIT_STOP / 2);
   blow(px, py, sp.reach);
@@ -73,7 +73,7 @@ function stab(sp) {
 }
 
 function slam(sp) {
-  const x = G.S.x, y = G.S.y - 4;
+  const x = me().x, y = me().y - 4;
   shake(3, 0.25);
   quake(x, y + 4, sp.radius, 16);   // v420: the same ground blow as the combo's slam, with cracks and dust
   if (strikeArea(x, y, sp.radius, sp.mult, 1.2, null, sp.stun)) holdSwing(stopFor(true));   // v280: holds as a finisher
@@ -117,7 +117,7 @@ on('map:changed', () => {
 // The first time the weapon comes out, say how to use its special.
 // v286 (roadmap 94c, Nuno): only until the special has been used once (G.S.specialUsed, saved); before, every session.
 let told = false;
-export const specialTip = () => !told && !!G.S && !G.S.specialUsed && slotKind(G.S) === 'sword' && mapNow() === 'mine';
+export const specialTip = () => !told && !!me() && !G.S.specialUsed && slotKind(me()) === 'sword' && mapNow() === 'mine';
 on('state:changed', () => {
   if (!specialTip()) return;
   told = true;

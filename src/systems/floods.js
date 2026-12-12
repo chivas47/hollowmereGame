@@ -4,7 +4,7 @@
 // Open floor it reaches turns to floodwater (FLOOD: walkable, slow, data/surfaces.js wade); a rock it reaches stands in
 // it (it leaves floodwater when broken). The landing never floods. With chill, wading costs that share of your health a
 // second. A world updater: the water holds still in a cutscene.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, retile, changed } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
@@ -57,6 +57,6 @@ export function floodTurn(dt, { chill = true } = {}) {
   if (!chill || !F.chill) return;
   const { tx, ty } = playerTile();
   if (MAPS.mine.grid[ty]?.[tx] !== FLOOD) { cold = 0; return; }
-  if ((cold += dt) >= 1) { cold -= 1; hurtPlayer(Math.max(1, Math.round(G.S.maxHp * F.chill)), G.S.x, G.S.y + T, { type: 'frost' }); }
+  if ((cold += dt) >= 1) { cold -= 1; hurtPlayer(Math.max(1, Math.round(me().maxHp * F.chill)), me().x, me().y + T, { type: 'frost' }); }
 }
 addWorldUpdater((dt) => { if (!G.paused) floodTurn(dt); });

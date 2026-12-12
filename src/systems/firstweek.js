@@ -1,7 +1,7 @@
 // v122: the first week's goals (data/firstweek.js). G.S.firstWeek = { arrived: the arrival scene was seen,
 // done: {goal id: day done}, paid: {goal id: day paid} (roadmap 136b), over: every goal done }. Goal n opens on day n; the journal shows the first open
 // one as the main objective, ahead of the story, until the week is over.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { FIRST_WEEK, FIRST_WEEK_PAY } from '../data/firstweek.js';
 import { fmtGold } from '../core/format.js';
@@ -27,7 +27,7 @@ export function weekGoal() {
 export function checkWeek(quiet) {
   if (W().over) return;
   FIRST_WEEK.forEach((g, i) => {
-    if (W().done[g.id] || !g.done(G.S)) return;
+    if (W().done[g.id] || !g.done(me())) return;
     W().done[g.id] = G.S.day;   // a goal done before its day opens counts quietly; its message comes with its pay
   });
   FIRST_WEEK.forEach((g, i) => {
@@ -50,16 +50,16 @@ on('state:changed', () => { if (ready) checkWeek(); });
 // v312 (roadmap 104): an arrow for the goal shown: on its map at the thing to do (data/firstweek.js aim), elsewhere at
 // the exit that starts the way there (systems/wayfind.js). Not while the guided first day runs (it has its own), and
 // off with the Objective setting (G.goalArrow, set by ui/goal.js). G.weekAim: { tx, ty } or null.
-const nearestOf = (S, list) => { const me = tileOf(S.x, S.y); let best = null, bd = Infinity; for (const p of list) { const d = (p.tx - me.tx) ** 2 + (p.ty - me.ty) ** 2; if (d < bd) { bd = d; best = p; } } return best; };
+const nearestOf = (S, list) => { const meTile = tileOf(S.x, S.y); let best = null, bd = Infinity; for (const p of list) { const d = (p.tx - meTile.tx) ** 2 + (p.ty - meTile.ty) ** 2; if (d < bd) { bd = d; best = p; } } return best; };
 // v313 (roadmap 105): the neighbour Say hello points at. Kept while they are out (followed to another map by the way
 // there); chosen again only when they go indoors or out of sight: the nearest out on this map, else one out in the
 // village, then the town, then anywhere. Not saved: a reload chooses again.
 let chosen = null;
 const out = (n) => n.visible && !n.inside;
-export function chosenNeighbour(S = G.S) {
+export function chosenNeighbour(S = me()) {
   const keep = NPCRT.find((n) => n.id === chosen);
   if (keep && out(keep)) return keep;
-  const me = tileOf(S.x, S.y), dist = (n) => { const t = tileOf(n.x, n.y); return (t.tx - me.tx) ** 2 + (t.ty - me.ty) ** 2; };
+  const meTile = tileOf(S.x, S.y), dist = (n) => { const t = tileOf(n.x, n.y); return (t.tx - meTile.tx) ** 2 + (t.ty - meTile.ty) ** 2; };
   const here = NPCRT.filter((n) => n.map === S.map && out(n)).sort((a, b) => dist(a) - dist(b))[0];
   const rank = (m) => { const i = ['village', 'town'].indexOf(m); return i < 0 ? 9 : i; };
   const pick = here || NPCRT.filter((n) => out(n) && exitToward(S.map, n.map)).sort((a, b) => rank(a.map) - rank(b.map))[0] || null;
@@ -79,7 +79,7 @@ const HERE = {
   cave: (S) => doorOf(S.map, 'M'),
   town: () => null,
 };
-export function weekAim(S = G.S) {
+export function weekAim(S = me()) {
   if (S.firstWeek.guide.skipped) return null;
   const g = weekGoal();
   if (!g) return null;

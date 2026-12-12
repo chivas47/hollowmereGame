@@ -1,7 +1,7 @@
 // Chicken coop: placed on the farm once built, coop animals wander the yard (inside on wet and winter days, 137e),
 // a fed animal petted on the day its product is due gives it the next morning; products wait in the coop.
 // The shared rules (levels, friendship, grazing, quality) are in systems/livestock.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { COOP } from '../data/upgrades.js';
@@ -50,12 +50,12 @@ addUpdater((dt) => {
   syncFlock();
   flock.forEach((c, i) => {
     c.moving = false;
-    const near = mapNow() === pen.map && Math.hypot(G.S.x - c.x, G.S.y - c.y) < 22;
+    const near = mapNow() === pen.map && Math.hypot(me().x - c.x, me().y - c.y) < 22;
     if (near) return;   // hold still so the player can pet
     if (c.wait > 0) { c.wait -= dt; return; }
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
     if (d < 1) {   // 146: where next and how long first, by temperament
-      const w = G.S.chickens[i] ? wander(G.S.chickens[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, G.S.x, G.S.y);
+      const w = G.S.chickens[i] ? wander(G.S.chickens[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, me().x, me().y);
       c.tx = p.x; c.ty = p.y; c.wait = (1 + Math.random() * 3) * w.wait; return;
     }
     const step = Math.min(d, SPEED * dt);
@@ -102,7 +102,7 @@ addPrompt(95, ({ tx, ty, mapId }) => {
 export const buyChicken = () => !!buyLivestock('chicken');
 
 export function buyFeed(n) {
-  const S = G.S, cost = COOP.feedCost * n;
+  const S = me(), cost = COOP.feedCost * n;
   if (S.gold < cost) return false;
   S.gold -= cost; S.feed += n;
   changed();

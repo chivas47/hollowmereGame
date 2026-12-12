@@ -1,6 +1,6 @@
 // The Wardens' Lodge (v37): a cabin in the Wilds by the Hollow. Warden Hale sells weapons and boots as you go
 // deeper and keeps the slaying goals: G.S.slain counts monsters by kind, G.S.goalsClaimed lists goals rewarded.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { LODGE, LODGE_SHOP, GOALS, WEAPON_TIERS } from '../data/guild.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -20,7 +20,7 @@ export const itemName = (key) => WEAPONS[key]?.name || CLOTHES[key]?.name || key
 export const stock = () => LODGE_SHOP.filter((o) => G.S.mineDeepest >= o.floor);
 
 export function buyGear(key) {
-  const S = G.S, o = stock().find((x) => x.key === key);
+  const S = me(), o = stock().find((x) => x.key === key);
   if (!o || owns(key) || S.gold < o.cost) return false;
   S.gold -= o.cost;
   if (WEAPONS[key]) giveGear(key); else gainClothes(key);   // v398
@@ -35,7 +35,7 @@ export const slain = (goal) => (GOALS[goal]?.kinds || [goal]).reduce((n, k) => n
 export const goalDone = (kind) => slain(kind) >= GOALS[kind].n;
 
 export function claimGoal(kind) {
-  const S = G.S;
+  const S = me();
   if (!GOALS[kind] || !goalDone(kind) || S.goalsClaimed.includes(kind)) return false;
   S.goalsClaimed.push(kind);
   giveFind(GOALS[kind].reward, `${LODGE.keeper} hands you`);
@@ -44,7 +44,7 @@ export function claimGoal(kind) {
 }
 
 on('monster:slain', ({ kind }) => {
-  const S = G.S;
+  const S = me();
   S.slain[kind] = (S.slain[kind] || 0) + 1;
   const u = mainUid(); S.weaponKills[u] = (S.weaponKills[u] || 0) + 1;   // v282: toward its next tier (v398: by piece)
   const t = WEAPON_TIERS[tierOf()];
@@ -75,7 +75,7 @@ export function setBrazier(lit) {
 // still stands in the way of it (an empty list when it can be tempered); temper it.
 export const nextWeaponTier = (key) => WEAPON_TIERS[tierOf(key)] || null;
 export function temperBlocks(key) {
-  const S = G.S, t = nextWeaponTier(key);
+  const S = me(), t = nextWeaponTier(key);
   if (!t || !piece(key)) return ['top'];
   const out = [];
   if ((S.weaponKills[key] || 0) < t.kills) out.push('kills');
@@ -84,7 +84,7 @@ export function temperBlocks(key) {
   return out;
 }
 export function temper(key) {
-  const S = G.S, t = nextWeaponTier(key);
+  const S = me(), t = nextWeaponTier(key);
   if (temperBlocks(key).length) return false;
   S.gold -= t.gold;
   for (const [k, n] of Object.entries(t.needs)) S.bag[k] -= n;
@@ -100,7 +100,7 @@ export function temper(key) {
 // weapon's next tier on its own, met or not.
 export const amount = (k, n) => `${n.toLocaleString('en-US')} ${(n === 1 ? ITEMS[k]?.name : ITEMS[k]?.many || ITEMS[k]?.name || k).toLowerCase()}`;
 export function tierNeeds(k) {
-  const S = G.S, t = nextWeaponTier(k);
+  const S = me(), t = nextWeaponTier(k);
   if (!t) return [];
   const kills = S.weaponKills[k] || 0;
   return [

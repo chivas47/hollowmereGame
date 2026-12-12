@@ -15,7 +15,7 @@
 // drift without an event (the hour, a monster coming near, the title screen) are caught by a cheap check of the
 // context every half second, which only re-picks when the context actually changed.
 // Memory (S.music: recent tracks, each place's last track) is saved with the farm.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { T } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
@@ -44,7 +44,7 @@ function fight(S, now) {
 const where = (map) => { const place = placeOf(map, MINE.zone); return { place, region: regionOf(place), floor: map === 'mine' ? MINE.floor : null }; };
 
 // The moment, as the director sees it.
-export function musicContext(S = G.S, now = performance.now()) {
+export function musicContext(S = me(), now = performance.now()) {
   if (G.credits) return { menu: false, credits: true };   // 137g: the credits roll (ui/credits.js), over the title too
   if (G.title || !S) return { menu: true };
   const date = dateParts(S.day), f = festivalOn(date), h = f && hoursOf(f);
@@ -103,7 +103,7 @@ const describe = (c) => (c.credits ? 'credits' : c.menu ? 'main menu' : [c.cutsc
 // --- Runtime -------------------------------------------------------------------------------------------------------
 const state = { current: null, layer: null, reason: '', key: '', ctxKey: '', since: 0, rotate: false, candidates: [] };
 const mem = () => {
-  if (!G.S) return { history: [], lastFor: {} };
+  if (!me()) return { history: [], lastFor: {} };
   return (G.S.music ||= { history: [], lastFor: {} });
 };
 const debugOn = () => { try { return G.musicDebug || localStorage.getItem('hollowmere-music-debug') === '1'; } catch (e) { return !!G.musicDebug; } };

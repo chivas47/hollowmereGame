@@ -4,7 +4,7 @@
 // Waystones: facing one warps you. The home charm, used from the kit anywhere, warps you home and is used up.
 // Farm cave: once G.S.earned reaches CAVE.opensAt its mouth opens in the farm's north edge. The first visit asks
 // for the choice (fruit bats or mushroom logs, for good); each morning the cave's crate fills (G.S.cave.items).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { drawCaveLife } from '../render/sprites.js';
@@ -58,7 +58,7 @@ function warp(to, name) {
 }
 
 export function useCharm() {
-  const S = G.S;
+  const S = me();
   if (!(S.kit.homecharm > 0)) return false;
   S.kit.homecharm--;
   warp(HOME, 'The charm crumbles, and you are home.');

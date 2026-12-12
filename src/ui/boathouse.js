@@ -1,5 +1,5 @@
 // v161 (roadmap 75e): Garrow's counter at the mere's boathouse: bait and tackle (data/mere.js MERE.stock).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { MERE } from '../data/mere.js';
 import { ITEMS } from '../data/items.js';
@@ -12,7 +12,7 @@ import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
 function counter() {
-  const S = G.S;
+  const S = me();
   const rows = MERE.stock.map((o, i) => {
     const name = o.kit ? PLACEABLES[o.item].name : ITEMS[o.item].name, desc = (BAIT[o.item] || TACKLE[o.item])?.desc || 'Set it in the water and bait it; something is in it each morning.';
     return shopRow({ icon: o.kit ? kitIcon(o.item) : itemIcon(o.item), title: `${name}${o.n > 1 ? ` x${o.n}` : ''}`, detail: desc, price: o.price,   // 125b

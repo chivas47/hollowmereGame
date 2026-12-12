@@ -1,5 +1,5 @@
 // Crafting: turn materials and gold into sprinklers and machines. Open the menu with C or the Craft button.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { changed, notify, emit } from '../core/events.js';
 import { RECIPES, PLACEABLES } from '../data/crafting.js';
 import { affordable } from './upgrades.js';
@@ -17,7 +17,7 @@ export const learnt = (rc) => !rc.skill || skillLevel(rc.skill[0]) >= rc.skill[1
 
 // v101: how many of a recipe you could make now (gold, materials and seed packets), 0 if not learnt.
 export function craftable(key) {
-  const S = G.S, rc = RECIPES[key];
+  const S = me(), rc = RECIPES[key];
   if (!rc || !learnt(rc)) return 0;
   const most = (have, each) => (each > 0 ? Math.floor((have || 0) / each) : Infinity);
   const n = Math.min(most(S.gold, rc.cost), ...Object.entries(rc.needs).map(([k, m]) => most(haveIngredient(k), m)),
@@ -27,7 +27,7 @@ export function craftable(key) {
 
 // times: how many batches (v101: the menu's x5 and All); makes as many as you can afford, up to that. Returns how many batches.
 export function craft(key, times = 1) {
-  const S = G.S, rc = RECIPES[key], t = Math.min(times, craftable(key));
+  const S = me(), rc = RECIPES[key], t = Math.min(times, craftable(key));
   if (!rc || t < 1 || !affordable(rc.cost, rc.needs) || !seedsOk(rc)) return 0;
   S.gold -= rc.cost * t;
   Object.entries(rc.needs).forEach(([k, n]) => takeIngredient(k, n * t));

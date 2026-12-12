@@ -5,7 +5,7 @@
 // Fix (caving pockets): the safe end is the tiles at least `end - safe` steps from the landing that join up with the
 // ladder (`hold`); before, any such tile held, so a far dead-end pocket never fell and a farmer who ran into it was
 // walled in by rubble. Now everything else falls, so being caught always scrambles you towards the ladder.
-import { G, mapNow } from '../../core/game.js';
+import { G, mapNow, me } from '../../core/game.js';
 import { emit, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CRACKING } from '../../data/floors.js';
@@ -53,14 +53,14 @@ function update(dt) {
   retile('mine', moved);   // v381: only the tiles that fell or cracked are painted again
   const p = playerTile();
   if (g[p.ty]?.[p.tx] !== C.fill) return;
-  hurtPlayer(Math.round(G.S.maxHp * C.hurt), G.S.x, G.S.y - 20, { type: 'environmental' });   // caught: hurt, and scrambled ahead of it
+  hurtPlayer(Math.round(me().maxHp * C.hurt), me().x, me().y - 20, { type: 'environmental' });   // caught: hurt, and scrambled ahead of it
   let best = null;   // the nearest standing tile ahead of the fall that leads on to the ladder, else the safe end
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
     if ((t !== 'f' && t !== CRACKING) || s < 0 || (!safe(x, y) && s < front + 1)) return;
     if (!best || s < best[2]) best = [x, y, s];
   }));
-  if (best) placePlayer('mine', best[0], best[1], G.S.dir);
+  if (best) placePlayer('mine', best[0], best[1], me().dir);
   notify(C.caught);
 }
 const goal = () => { const c = state().cave; const F = FLOORS[MINE.type]; return c?.t < 0 ? F.soon.replace('{s}', Math.ceil(-c.t)) : F.goal; };

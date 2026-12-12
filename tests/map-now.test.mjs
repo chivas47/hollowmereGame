@@ -42,7 +42,7 @@ test('each half draws its own map, and your map never changes to draw it', () =>
 // only where it means your own map whoever is drawn (listed here, with why).
 const YOURS = {
   'src/systems/world.js': 1,     // farmerMaps: the maps both farmers stand on
-  'src/systems/partner.js': 3,   // they join, follow and wake beside you
+  'src/systems/partner.js': 4,   // they join, follow and wake beside you; beside you on your map
   'src/systems/player.js': 1,    // you are drawn only in a view of your map
   'src/render/views.js': 1,      // your view shows your map
 };

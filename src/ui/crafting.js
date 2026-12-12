@@ -1,5 +1,5 @@
 // Dialogs for crafting (C key) and for crafted objects placed on the farm or in the greenhouse.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES, PLACEABLES, MACHINES, sprinklerTiles, POT_INDOORS } from '../data/crafting.js';
@@ -30,7 +30,7 @@ function craftButtons(k, rc) {
 }
 
 function craftMenu() {
-  const S = G.S;
+  const S = me();
   const rows = Object.entries(RECIPES).map(([k, rc]) => recipeCard({   // 125c: the result and its ingredients by picture
     icon: rc.seed ? seedIcon(k) : rc.item ? itemIcon(k) : kitIcon(rc.out || k),
     title: rc.name || (rc.seed ? CROPS[k].name : rc.item ? ITEMS[k].name : PLACEABLES[k].name),
@@ -58,7 +58,7 @@ function placedDialog() {
   } else if (def.kind === 'decor') {
     html += `<p>${def.blurb || 'It looks nice here.'}</p>`;   // v218: each decoration says its own
   } else if (def.kind === 'planter') {   // v217: a garden pot (systems/gardenpots.js)
-    const c = p.crop, left = potDaysLeft(p), inside = POT_INDOORS.has(G.S.map);
+    const c = p.crop, left = potDaysLeft(p), inside = POT_INDOORS.has(me().map);
     if (!c) html += `<p>Empty. ${potHint()} ${inside ? 'Indoors it grows in any season.' : 'Outdoors it keeps to the season and rain waters it.'}</p>`;
     else if (c.dead) html += '<p>The crop withered when the season turned. Face the pot to clear it.</p>';
     else html += `<p>${CROPS[c.type].name}: ${left ? `ripe in ${left} day${left === 1 ? '' : 's'}` : 'ripe, face the pot to pick it'}. ${p.w ? 'Watered today.' : 'Needs water today.'}${p.fert ? ` ${PLACEABLES[p.fert].name} in the soil.` : ''}</p>`;
@@ -82,7 +82,7 @@ function placedDialog() {
   }
   if (!p.item) html += '<p class="role" style="margin-top:12px">Picking it up puts it back in your kit.</p>';
   const actions = [];
-  if (seatAt(G.S.map, at.x, at.y)) { const { x, y } = at; actions.push(['Sit', () => { closeModal(); sit(x, y); }]); }   // v305 (systems/seats.js)
+  if (seatAt(me().map, at.x, at.y)) { const { x, y } = at; actions.push(['Sit', () => { closeModal(); sit(x, y); }]); }   // v305 (systems/seats.js)
   if (canTurn(at.x, at.y)) actions.push(['Turn', () => { turnFurniture(at.x, at.y); }]);
   if (!p.item && !(p.crop && !p.crop.dead)) actions.push(['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }]);
   actions.push(['Close', closeModal, true]);

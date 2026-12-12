@@ -1,7 +1,7 @@
 // v405 (roadmap 125a): the picture kit (docs/sketches/125-menus-by-picture.md): every menu builds its rows, cells,
 // chips and bars here, so a thing reads by its picture first and its words second. Pieces return HTML strings; the
 // icons are data URLs drawn once and cached by the render/ modules they come from.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { esc } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
@@ -29,7 +29,7 @@ export const itemSilhouette = (k) => iconURL(k, ITEM_KIND[k], { dark: true });
 export function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; return cv; }
 const tools = {};
 // A tool from the tool sheet at the tier you own (kept once the sheet has loaded).
-export function toolIcon(kind, tier = toolTier(G.S, kind)) {
+export function toolIcon(kind, tier = toolTier(me(), kind)) {
   const key = `${kind}:${tier}`;
   if (tools[key]) return tools[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
@@ -78,7 +78,7 @@ export const nameOf = (k) => ITEMS[k]?.name || k;
 // as before.
 export const coin = (n) => `<span class="chip coin" data-price="${n}">${fmtGold(n)}</span>`;
 export const shopRow = ({ icon = '', title, detail = '', price = null, tag = '', btns = '', cls = '' }) => {
-  const short = price != null && !!G.S && G.S.gold < price;
+  const short = price != null && !!me() && G.S.gold < price;
   return `<div class="shoprow pshop${short ? ' short' : ''}${cls ? ` ${cls}` : ''}">${pic(icon)}<div><b>${title}</b>${detail ? `<span>${detail}</span>` : ''}</div>`
     + `<div class="btns">${price != null ? coin(price) : ''}${tag ? chip(tag) : ''}${btns}</div></div>`;
 };

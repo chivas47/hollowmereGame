@@ -5,7 +5,7 @@
 // G.S.shadows; the menu's Farms page changes it (ui/shadows.js).
 // 138g: each farmer has their own, from their own sanity (who: 'you' or 'p2'), seen and struck only by them and drawn
 // only in their half of the split screen.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed } from '../core/events.js';
 import { addWorldUpdater, addEntities } from '../core/registry.js';
@@ -26,7 +26,7 @@ const timers = { you: { next: null, stage: null }, p2: { next: null, stage: null
 const RANK = { steady: 3, uneasy: 2, shaken: 1, breaking: 0 };
 const roll = ([a, b]) => a + Math.random() * (b - a);
 
-export const shadowSetting = (S = G.S) => (SHADOWS.settings[S?.shadows] ? S.shadows : SHADOWS.setting);
+export const shadowSetting = (S = me()) => (SHADOWS.settings[S?.shadows] ? S.shadows : SHADOWS.setting);
 const set = () => SHADOWS.settings[shadowSetting()];
 export const harm = (n) => n * set().harm;   // a hit's harm under the setting (gentle: half)
 
@@ -87,7 +87,7 @@ function touch(s) {
     if (P.hp < was && d.mind) asPartnerStats(() => mind(-harm(d.mind), 'shadow'));
     return;
   }
-  const S = G.S, was = S.hp;
+  const S = me(), was = S.hp;
   hurtPlayer(n, s.x, s.y - 4, { type: 'psychic' });
   if (S.hp < was && d.mind) mind(-harm(d.mind), 'shadow');
 }
@@ -112,7 +112,7 @@ function move(s, dt, p) {
 
 // One frame, for each farmer. Exported for tests.
 export function step(dt) {
-  if (!G.S || G.paused) return;   // a dialog open: they wait with the world
+  if (!me() || G.paused) return;   // a dialog open: they wait with the world
   const list = farmers();
   for (let i = shades.length - 1; i >= 0; i--) {
     const f = list.find((o) => o.who === shades[i].who);
@@ -146,7 +146,7 @@ addWorldUpdater(step);
 // A swing that reaches a shadow: a watcher is gone at once; the others take the blow, and one struck down gives
 // sanity back (you faced it). 138g: only the swinging farmer's own (inside farmer two's Use, G.S is them).
 export function struck({ map, x, y, reach }) {
-  if (!G.S || map !== mapNow()) return 0;
+  if (!me() || map !== mapNow()) return 0;
   const who = G.partnerActing && G.P2 ? 'p2' : 'you';
   let n = 0;
   for (const s of shades) {
@@ -154,7 +154,7 @@ export function struck({ map, x, y, reach }) {
     n++;
     if (s.kind === 'watcher') { s.gone = true; continue; }
     s.hp -= creatureHit(damageOf()); s.hurt = 0.2;   // the difficulty setting: tougher on hard
-    const ox = s.x - G.S.x, oy = s.y - G.S.y, l = Math.hypot(ox, oy) || 1;
+    const ox = s.x - me().x, oy = s.y - me().y, l = Math.hypot(ox, oy) || 1;
     s.x += (ox / l) * 10; s.y += (oy / l) * 10;
     if (s.state === 'lunge' || s.state === 'tell') { s.state = 'wait'; s.t = 0; s.until = roll(K.lunger.wait); }
     if (s.hp <= 0) {
@@ -169,4 +169,4 @@ export function struck({ map, x, y, reach }) {
 on('swing', struck);
 on('special:blow', struck);   // 138d: the weapon specials (systems/specials.js)
 
-addEntities(() => (G.S ? shades.filter((s) => s.who === drawingFor()).map((s) => ({ y: s.y, draw: (c) => drawShadow(c, s, Math.max(0, 1 - s.fade / SHADOWS.fade)) })) : []));
+addEntities(() => (me() ? shades.filter((s) => s.who === drawingFor()).map((s) => ({ y: s.y, draw: (c) => drawShadow(c, s, Math.max(0, 1 - s.fade / SHADOWS.fade)) })) : []));

@@ -1,7 +1,7 @@
 // Difficulty (data/difficulty.js): the save's choice and the two multipliers combat reads at the moment of a hit.
 // Nuno's decision: a change counts from the next mine floor or area, not mid-fight (no dropping to Easy for a boss).
 // G.S.difficulty is the choice (saved); the level in force is taken from it on load, a new floor and a map change.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed } from '../core/events.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 
@@ -26,7 +26,7 @@ export const creatureDamage = (dmg) => dmg * level().dmg;
 export const creatureHit = (dmg) => dmg / level().hp;
 
 export function setDifficulty(k) {
-  if (!DIFFICULTIES[k] || !G.S) return;
+  if (!DIFFICULTIES[k] || !me()) return;
   G.S.difficulty = k;
   emit('difficulty:changed', { difficulty: k, applied: false });
   changed();

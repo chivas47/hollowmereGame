@@ -1,5 +1,5 @@
 // The night transition. Other systems hook in through events and write into the report.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { START, END } from '../core/constants.js';
 import { SANITY } from '../data/sanity.js';
 
@@ -16,7 +16,7 @@ import { settle } from '../core/landing.js';
 // late: in bed after 2 am (systems/sanity.js gives back less).
 export function sleep(passedOut, { awake = false } = {}) {
   settle(mover());   // v425: a swing under way lands in the day it was swung (core/landing.js)
-  const S = G.S, before = dateParts(S.day).season;
+  const S = me(), before = dateParts(S.day).season;
   const report = { passedOut, awake, late: S.time >= END, grown: 0, payout: 0, withered: 0, newSeason: null };
   const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';
   const keep = { map: S.map, x: S.x, y: S.y, dir: S.dir, energy: S.energy, hp: S.hp };

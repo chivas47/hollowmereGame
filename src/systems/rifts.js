@@ -2,7 +2,7 @@
 // first step on it; still on it, you are burned and thrown back to the last solid ground you stood on. Once fallen,
 // it is lava for the rest of the visit. The Forge Ruin's smelter smelts up to LAVA.smelt bars a day at once, on the
 // furnace's recipe (data/crafting.js MACHINES.furnace: 5 ore and 1 coal a bar).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
@@ -19,7 +19,7 @@ for (const ev of ['mine:floor', 'map:changed', 'game:loaded']) on(ev, () => { fa
 
 export const fallingBridges = () => new Map(falling);
 export function crumbleTurn(dt) {
-  const S = G.S;
+  const S = me();
   if (S?.map !== 'mine') return;
   const g = MAPS.mine.grid, { tx, ty } = playerTile(), here = g[ty]?.[tx];
   if (here === LAVA.crumble) {
@@ -46,7 +46,7 @@ addWorldUpdater((dt) => { if (!G.paused) crumbleTurn(dt); });
 
 // The smelter: as many bars as your ore and coal make, best ore first, up to LAVA.smelt a day.
 export function smelt() {
-  const S = G.S, F = MACHINES.furnace, H0 = S.hollow;
+  const S = me(), F = MACHINES.furnace, H0 = S.hollow;
   const left = LAVA.smelt - (H0.smeltDay === S.day ? H0.smelted : 0);
   if (left <= 0) { notify('The smelter has cooled for today. It will be hot again tomorrow.'); return 0; }
   const made = {};

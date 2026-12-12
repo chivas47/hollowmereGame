@@ -5,7 +5,7 @@
 //          meter fills (data/angling.js CATCH). A treasure chest sometimes rises in the column: keep it in the bar too.
 // v134: either farmer can fish, one line in the water at a time. A line the second farmer cast (G.fishing.p2) is
 // theirs: their A works it, their held A lifts the bar, and it holds them in place instead of you.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { has } from './professions.js';
 import { T } from '../core/constants.js';
@@ -36,14 +36,14 @@ const iced = (mapId) => frozen() && mapId in ICE;   // v163: the Wilds pond, the
 
 // v42: the season's legendary fish, if you qualify and have not caught it yet.
 export function legendHere(ice, water = 'pond') {
-  const S = G.S, season = today().season;
+  const S = me(), season = today().season;
   return Object.keys(FISH).find((k) => { const f = FISH[k]; return f.legendary && (f.water || 'pond') === water && f.seasons.includes(season) && !!f.ice === !!ice
     && (!f.rain || S.weather === 'rain' || S.weather === 'storm') && skillLevel('fishing') >= f.level && !S.legends.includes(k); }) || null;
 }
 // v43: which water a map holds: the Wilds pond, the sea at the beach, the river in the forest, the mountain lake.
 export const WATERS = { wilds: 'pond', beach: 'sea', forest: 'river', mountain: 'lake', grove: 'grove', sewer: 'sewer', desert: 'desert', island: 'sea', village: 'river', mere: 'mere' };   // v44: the mountain lake; v159: the village pond has the river's fish for now (Nuno, 75c)
 function pickFish(ice, water = 'pond') {
-  const S = G.S, season = today().season, legend = legendHere(ice, water);
+  const S = me(), season = today().season, legend = legendHere(ice, water);
   if (legend && Math.random() < LEGEND_CHANCE) return legend;
   const wet = S.weather === 'rain' || S.weather === 'storm';
   const pool = Object.entries(FISH).filter(([, f]) => !f.legendary && f.seasons.includes(season) && (f.water || 'pond') === water && (!f.rain || wet)
@@ -60,7 +60,7 @@ export const tackleOk = () => G.S.upgrades.rod >= 2;
 const tackle = () => (tackleOk() ? G.S.tackle : null);
 // Fixes a tackle from the bag to the rod; the one on it (if any, with its wear) goes back to the bag only when unused.
 export function fixTackle(k) {
-  const S = G.S;
+  const S = me();
   if (!TACKLE[k] || !(S.bag[k] > 0) || !tackleOk()) return false;
   if (S.tackle && S.tackleUses >= TACKLE_USES) S.bag[S.tackle] = (S.bag[S.tackle] || 0) + 1;
   S.bag[k]--; S.tackle = k; S.tackleUses = TACKLE_USES;
@@ -69,7 +69,7 @@ export function fixTackle(k) {
 }
 // v42: bait from the stall, Stardew's fish-shop price.
 export function buyBait(n) {
-  const S = G.S;
+  const S = me();
   if (S.gold < BAIT_PRICE * n) return false;
   S.gold -= BAIT_PRICE * n; S.bag.bait = (S.bag.bait || 0) + n;
   if (!S.bait) S.bait = 'bait';
@@ -80,7 +80,7 @@ export const bobberStyles = () => Math.min(BOBBERS.length, 1 + Math.floor(Object
 
 // The catch bar's height: the rod, its enchantment, mastery, fishing level, the steady-hand profession and a cork bobber.
 export function barHeight() {
-  const S = G.S, bonus = (tier(S, 'rod').zone + (S.toolEnch.rod === 'calm' ? 10 : 0) + (S.mastery.claimed.includes('fishing') ? 10 : 0)) * 0.5;
+  const S = me(), bonus = (tier(S, 'rod').zone + (S.toolEnch.rod === 'calm' ? 10 : 0) + (S.mastery.claimed.includes('fishing') ? 10 : 0)) * 0.5;
   return Math.min(CATCH.track - 10, Math.round((CATCH.bar + bonus + skillLevel('fishing') * CATCH.perLevel) * (has('steady') ? 1.3 : 1) * (tackle() === 'corkbob' ? 1.25 : 1)));
 }
 
@@ -102,7 +102,7 @@ function giveTreasure() {
 }
 
 function land(f) {
-  const S = G.S, fish = FISH[f.fish], first = !S.fishLog[f.fish];
+  const S = me(), fish = FISH[f.fish], first = !S.fishLog[f.fish];
   const n = !fish.legendary && BAIT[f.bait]?.double && Math.random() < BAIT[f.bait].double ? 2 : 1;   // v41: wild bait
   if (fish.legendary) S.legends.push(f.fish);   // v42: one of a kind
   S.bag[f.fish] += n;
@@ -151,7 +151,7 @@ addInteraction(200, () => {
 addInteraction(65, ({ tx, ty, tile, item, mapId }) => {
   if (item !== 'rod' || !WATER.has(tile)) return false;
   if (G.fishing) { notify('One line in the water at a time.'); return true; }
-  const S = G.S, ice = iced(mapId) && atHole(tx, ty, mapId);   // v43: the pond freezes; v163: the mere and the village pond too
+  const S = me(), ice = iced(mapId) && atHole(tx, ty, mapId);   // v43: the pond freezes; v163: the mere and the village pond too
   if (iced(mapId) && !ice) { notify(ICE[mapId] ? `The water is frozen solid. Fish through the ice hole ${ICE[mapId].where}.` : 'The pond is frozen solid.'); return true; }
   if (!useEnergy(ENERGY)) return true;
   const bait = baitOk() && S.bait && S.bag[S.bait] > 0 ? S.bait : null;

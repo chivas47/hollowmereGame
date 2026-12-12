@@ -1,7 +1,7 @@
 // The mill and the shed door (v30). Both buildings are placed by the player (systems/sites.js).
 // Mill: put wheat or beets in; overnight they become flour and sugar, collected from the mill.
 // Shed: facing it walks you inside, to its own map where machines and furniture can go.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { MILL, SHED } from '../data/upgrades.js';
@@ -10,7 +10,7 @@ import { placePlayer } from './world.js';
 import { built } from './sites.js';
 
 export function millIn(k, n) {
-  const S = G.S;
+  const S = me();
   if (!MILL.grinds[k] || !(n > 0) || (S.bag[k] || 0) < n) return false;
   S.bag[k] -= n; S.mill.in[k] = (S.mill.in[k] || 0) + n;
   changed();
@@ -18,7 +18,7 @@ export function millIn(k, n) {
 }
 
 export function millCollect() {
-  const S = G.S, got = [];
+  const S = me(), got = [];
   for (const [k, n] of Object.entries(S.mill.out)) {
     if (!n) continue;
     S.bag[k] = (S.bag[k] || 0) + n; got.push(`${n} ${ITEMS[k].name}`);

@@ -3,7 +3,7 @@
 // asks for something; bringing it raises the room (3, 5, 7, 10). G.S.pond = { fish, n, cap, timer, roe, ask }.
 // Slime pen: slimes hatch from slime eggs in the incubator (systems/artisan.js calls addSlime). On a night the
 // trough was filled (face the pen with the watering can) each slime may leave a slime ball of gel.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { T } from '../core/constants.js';
@@ -66,7 +66,7 @@ export function addSlime() {
 }
 
 export function collectBalls() {
-  const S = G.S, n = S.slimes.balls;
+  const S = me(), n = S.slimes.balls;
   if (!n) return 0;
   let gel = 0;
   for (let i = 0; i < n; i++) gel += SLIME_PEN.gel[0] + Math.floor(Math.random() * (SLIME_PEN.gel[1] - SLIME_PEN.gel[0] + 1));
@@ -76,7 +76,7 @@ export function collectBalls() {
 }
 
 on('day:end', (report) => {
-  const S = G.S, P = S.pond;
+  const S = me(), P = S.pond;
   if (built('pond') && P.fish) {
     if (P.n < P.cap && --P.timer <= 0) { P.n++; P.timer = spawnEvery(FISH[P.fish].sell); report.pondFish = true; }
     if (P.n >= P.cap && P.cap < POND.caps.at(-1) && !P.ask) {

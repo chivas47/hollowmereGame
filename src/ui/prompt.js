@@ -2,7 +2,7 @@
 // systems register (core/registry.js addPrompt). On touch screens the Use button takes the verb instead of a key.
 // v139: in split screen each prompt sits in its farmer's half, where that half's camera shows the tile.
 // v131: the second farmer's own, over the tile they face (systems/partner.js partnerPrompt).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { T, H } from '../core/constants.js';
 import { addUpdater, promptFor } from '../core/registry.js';
 import { on } from '../core/events.js';
@@ -34,9 +34,9 @@ function place(el, v, tx, ty, html) {
 
 function update() {
   const { tx, ty } = G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
-  const size = sizeOf(G.S.map), inside = tx >= 0 && ty >= 0 && tx < size.w && ty < size.h, on = hud.prompts && hud.mode !== 'hidden' && !G.siting;
+  const size = sizeOf(me().map), inside = tx >= 0 && ty >= 0 && tx < size.w && ty < size.h, on = hud.prompts && hud.mode !== 'hidden' && !G.siting;
   const text = inside && on
-    ? promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: G.S.map, item: slotKind(G.S) }) : null;
+    ? promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: me().map, item: slotKind(me()) }) : null;
   const useKey = usingPad() ? PAD_LABELS.use : keyName('use');   // v126: the pad's A once a controller is in use
   const key = text && `${text}|${tx},${ty}|${touch.matches}|${useKey}|${views()[0].cam},${views()[0].camY}`;
   const [mine, theirs] = views();

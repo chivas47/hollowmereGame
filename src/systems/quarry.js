@@ -2,7 +2,7 @@
 // written onto the quarry floor as the Hollow's rock tiles. Stardew's quarry by role: stone and ores up to gold,
 // with geodes now and then. v238: gold ore left the quarry (it comes from the Hollow's deep floors), and the quarry
 // waits behind a broken bridge on the mountain path until the old wing's workroom is restored (data/bridge.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -27,7 +27,7 @@ function writeRocks() {
   emit('world:changed', MAP);
 }
 export function refillQuarry() {
-  const S = G.S, g = MAPS[MAP].grid, out = {};
+  const S = me(), g = MAPS[MAP].grid, out = {};
   for (let guard = 0; Object.keys(out).length < QUARRY.rocks && guard < 600; guard++) {
     const x = 2 + Math.floor(Math.random() * (g[0].length - 4)), y = 2 + Math.floor(Math.random() * (g.length - 4));
     if (y === 7 || out[`${x},${y}`]) continue;   // keep the way in clear
@@ -42,7 +42,7 @@ on('day:start', refillQuarry);
 on('game:loaded', () => { if (!G.S.quarryRocks || !Object.keys(G.S.quarryRocks).length) refillQuarry(); else writeRocks(); });
 
 // v238: the bridge. Open once mended (old saves start mended, core/migrations.js v5).
-export const bridgeOpen = (S = G.S) => !!S.quarryBridge;
+export const bridgeOpen = (S = me()) => !!S.quarryBridge;
 function applyBridge() {
   const open = bridgeOpen();
   MAPS[B.map].grid[B.y][B.x] = open ? MENDED_TILE : BRIDGE_TILE;   // drawn by render/tiles.js
@@ -51,7 +51,7 @@ function applyBridge() {
   emit('world:changed', B.map);
 }
 // The crew comes the night after the workroom is restored, by bundles or by Ashgrove.
-export function mendBridge(S = G.S) {
+export function mendBridge(S = me()) {
   if (S.quarryBridge || !S.restore?.rooms?.[B.room]) return false;
   S.quarryBridge = true;
   return true;
@@ -68,7 +68,7 @@ addInteraction(62, ({ tx, ty, mapId }) => {
 });
 
 export function hitQuarryRock(x, y) {
-  const S = G.S, k = `${x},${y}`, r = S.quarryRocks[k];
+  const S = me(), k = `${x},${y}`, r = S.quarryRocks[k];
   if (!r) return false;
   if (!useEnergy(QUARRY.energy)) return true;
   swingAt(x, y, 'pick', () => breakQuarryRock(x, y, r));   // v425: as the pick lands
@@ -76,7 +76,7 @@ export function hitQuarryRock(x, y) {
 }
 // One pickaxe blow landing on quarry rock r at (x, y), if it still stands there.
 function breakQuarryRock(x, y, r) {
-  const S = G.S, k = `${x},${y}`;
+  const S = me(), k = `${x},${y}`;
   if (S.quarryRocks[k] !== r) return;
   r.hp -= tier(S, 'pick').power + (S.toolEnch.pick === 'powerful' ? 1 : 0);
   if (r.hp > 0) { changed(); return; }

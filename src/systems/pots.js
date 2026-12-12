@@ -2,7 +2,7 @@
 // Crab pots: placed from the kit on pond water (G.S.pots 'x,y' -> { bait, catch }). Facing one: take the catch,
 // bait it (one bait from the bag), or pick it up with the pickaxe or axe when empty. Each morning a baited pot
 // fills (data/angling.js POT_CATCH). Gold pan (hotbar slot 9): pan the day's shimmering spot (G.S.shimmer).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
@@ -23,7 +23,7 @@ const water = (x, y) => MAPS[MAP].grid[y]?.[x] === 'O';
 
 // ---- Crab pots ----
 export function placePot(x, y) {
-  const S = G.S;
+  const S = me();
   if (!(S.kit.crabpot > 0) || !water(x, y) || S.pots[key(x, y)] || (x === ICE_HOLE.x && y === ICE_HOLE.y)) return false;
   S.kit.crabpot--;
   S.pots[key(x, y)] = { bait: false, catch: null };
@@ -33,7 +33,7 @@ export function placePot(x, y) {
   return true;
 }
 export function usePot(x, y, item) {
-  const S = G.S, k = key(x, y), p = S.pots[k];
+  const S = me(), k = key(x, y), p = S.pots[k];
   if (!p) return false;
   if (p.catch) {
     S.bag[p.catch] = (S.bag[p.catch] || 0) + 1;
@@ -51,7 +51,7 @@ export function usePot(x, y, item) {
   return true;
 }
 on('day:start', () => {
-  const S = G.S, trash = Object.keys(TRASH);
+  const S = me(), trash = Object.keys(TRASH);
   for (const p of Object.values(S.pots)) {
     if (!p.bait || p.catch) continue;
     const [k] = roll(POT_CATCH);
@@ -72,20 +72,20 @@ addInteraction(64, ({ tx, ty, mapId, item }) => {
 
 // ---- The gold pan ----
 on('day:start', () => {
-  const S = G.S;
+  const S = me();
   S.shimmer = null;
   if (today().season === 'Winter' || Math.random() > PAN.spotChance) return;
   newSpot();
 });
 function newSpot() {
-  const S = G.S, spots = [], { w: MW, h: MH } = sizeOf(MAP);   // v157: the pond map's own size
+  const S = me(), spots = [], { w: MW, h: MH } = sizeOf(MAP);   // v157: the pond map's own size
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (water(x, y) && !S.pots[key(x, y)]) spots.push([x, y]);
   if (!spots.length) return;
   const [x, y] = spots[Math.floor(Math.random() * spots.length)];
   S.shimmer = { x, y };
 }
 export function panAt(x, y) {
-  const S = G.S;
+  const S = me();
   if (!S.shimmer || S.shimmer.x !== x || S.shimmer.y !== y) { notify(today().season === 'Winter' ? 'The pond is frozen.' : 'Pan where the water shimmers.'); return false; }
   if (!useEnergy(PAN.energy)) return false;
   const got = [];

@@ -1,6 +1,6 @@
 // Dialogs for the stove, the fridge and the TV (v35).
 import { RESTORE } from '../data/sanity.js';
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { DISHES } from '../data/cooking.js';
 import { ITEMS } from '../data/items.js';
@@ -25,7 +25,7 @@ function cookDialog() {
 }
 
 function fridgeDialog() {
-  const S = G.S, used = new Set(Object.values(DISHES).flatMap((d) => Object.keys(d.needs)));
+  const S = me(), used = new Set(Object.values(DISHES).flatMap((d) => Object.keys(d.needs)));
   const bagRows = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && used.has(k)).map((k) => `<div class="inv-row"><span><img class="inpic" src="${itemIcon(k)}" alt=""> ${ITEMS[k].name} × ${S.bag[k]}</span><span><button data-fridge="in:${k}">Store</button></span></div>`).join('');
   const inRows = Object.keys(S.fridge).filter((k) => S.fridge[k] > 0).map((k) => `<div class="inv-row"><span><img class="inpic" src="${itemIcon(k)}" alt=""> ${ITEMS[k].name} × ${S.fridge[k]}</span><span><button data-fridge="out:${k}">Take</button></span></div>`).join('');
   openModal(`<h2>Fridge</h2><h3>In the fridge</h3>${inRows || '<p class="role">Empty.</p>'}<h3>Cooking ingredients in your bag</h3>${bagRows || '<p class="role">None.</p>'}`, [['Close', closeModal, true]]);
@@ -33,7 +33,7 @@ function fridgeDialog() {
 
 let tvAt = null;   // v99: the set's tile, for Turn and Pick up
 function tvDialog(channel) {
-  const S = G.S;
+  const S = me();
   let html = '<h2>Television</h2><div class="btns"><button data-tv="weather">Weather</button><button data-tv="fortune">Fortune</button><button data-tv="cooking">Cooking show</button></div>';
   if (channel === 'weather') html += `<p>Tomorrow: ${(WEATHER[S.forecast] || WEATHER.sun).name.toLowerCase()}.</p>`;
   if (channel === 'fortune') html += `<p>${fortune(S.luck || 0)}</p>`;

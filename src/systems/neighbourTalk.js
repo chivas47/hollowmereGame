@@ -2,7 +2,7 @@
 // picture bubbles for the topic; anyone else says hello in passing; stand close and you overhear a line; Kit and Pip
 // play tag. systems/npcs.js holds a neighbour still while `n.hold` runs. Looks only, on the maps a farmer is on,
 // nothing saved, and its own rolls, so the game's are untouched.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today, dateParts } from '../core/time.js';
@@ -70,7 +70,7 @@ export function clearTalk() { chats.clear(); lastMet.clear(); greeted.clear(); f
 on('game:loaded', clearTalk);
 
 function context() {
-  const S = G.S;
+  const S = me();
   return { weather: S.weather, fest: festivalOn(today()) || festivalOn(dateParts(S.day + 1)), news: yesterday(S), farmer: S.profile?.name || 'the farmer' };
 }
 function say(c, ctx) {
@@ -125,11 +125,11 @@ addUpdater(tick);
 // Overheard: a line over whoever is speaking, when you stand close to a chat on your map.
 addLayer(1005, (c) => {
   if (G.cut || !chats.size) return;
-  const me = playerTile();
+  const meTile = playerTile();
   for (const ch of chats.values()) {
     const s = NPCRT.find((n) => n.id === ch.speaker);
     if (!s || s.map !== mapNow() || !ch.line) continue;
     const t = tileOf(s.x, s.y);
-    if (Math.max(Math.abs(t.tx - me.tx), Math.abs(t.ty - me.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
+    if (Math.max(Math.abs(t.tx - meTile.tx), Math.abs(t.ty - meTile.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
   }
 });

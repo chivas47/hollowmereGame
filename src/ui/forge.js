@@ -1,5 +1,5 @@
 // The forge dialog (v39): forge gems into a weapon, enchant a weapon or a tool.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -15,7 +15,7 @@ let sel = null;   // the weapon being worked on
 const costText = (c) => Object.entries(c).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(', ');
 
 function forge() {
-  const S = G.S;
+  const S = me();
   if (!weaponPieces().includes(sel)) sel = mainUid();
   const gems = gemsOn(sel), n = gemCount(sel);
   const picker = weaponPieces().map((k) => `<button data-fw="${k}" ${k === sel ? 'class="primary"' : ''}>${weaponLabel(k)}</button>`).join('');

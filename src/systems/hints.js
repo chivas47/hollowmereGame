@@ -1,7 +1,7 @@
 // v101: hints for when you are stuck. hintsNow() picks the hints in data/hints.js that fit the farm right now
 // (the journal's Hints tab, the morning report's tip). Pressing Use three times on the same tile with nothing
 // happening shows the tip for the tool in hand. G.S.hints (default on) turns the tip and the morning line off.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
@@ -15,7 +15,7 @@ const KIT_KINDS = new Set(['machine', 'sprinkler', 'furniture', 'chest', 'decor'
 
 // What the hints look at, worked out once per call.
 export function facts() {
-  const S = G.S, wet = S.weather === 'rain' || S.weather === 'storm', f = { crops: 0, ripe: 0, dry: 0, ready: 0, kit: 0, unpetted: 0 };
+  const S = me(), wet = S.weather === 'rain' || S.weather === 'storm', f = { crops: 0, ripe: 0, dry: 0, ready: 0, kit: 0, unpetted: 0 };
   for (const [soil, rained] of [[S.soil, wet], [S.greenSoil, false], [S.islandSoil, false]]) {
     for (const s of Object.values(soil || {})) {
       const c = s.crop;
@@ -38,7 +38,7 @@ export function facts() {
 
 // The hints that fit now, most pressing first; 'idle' only when nothing else does.
 export function hintsNow(max = 3) {
-  const S = G.S, f = facts(), fit = HINTS.filter((h) => h.id !== 'idle' && h.when(S, f));
+  const S = me(), f = facts(), fit = HINTS.filter((h) => h.id !== 'idle' && h.when(S, f));
   return (fit.length ? fit : HINTS.filter((h) => h.id === 'idle')).slice(0, max);
 }
 

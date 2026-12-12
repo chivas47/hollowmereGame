@@ -1,5 +1,5 @@
 // Family dialogs (v53): naming a newborn, and the town hall (divorce, or ending a roommate's stay).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { NPCS } from '../data/npcs.js';
 import { DIVORCE, HALL } from '../data/family.js';
@@ -15,7 +15,7 @@ on('ui:birth', (i) => {
 });
 
 function hall() {
-  const S = G.S, who = NPCS.find((n) => n.id === S.spouse)?.name;
+  const S = me(), who = NPCS.find((n) => n.id === S.spouse)?.name;
   const body = !S.spouse
     ? '<p class="role">The clerk looks up from the ledgers. "Births, deaths and weddings, all written here. Nothing for you today, I think."</p>'
     : `<p class="role">The clerk turns to a page with your name and ${esc(who)}'s on it. "${S.roommate ? 'Ending the arrangement' : 'A divorce'} is ${fmtGold(DIVORCE.cost)}. ${esc(who)} would move out and you would be strangers again.${S.children.length ? ' The children stay with you.' : ''}"</p>

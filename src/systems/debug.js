@@ -1,5 +1,5 @@
 // Shortcuts for testing. Each returns a message for the UI.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { musicDebug, skipTrack } from './musicDirector.js';
 import { changed } from '../core/events.js';
 import { dateParts } from '../core/time.js';
@@ -34,7 +34,7 @@ export const DEBUG = {
   gold: () => { G.S.gold += 1000; changed(); return 'Added 1000g.'; },
   ore: () => { G.S.bag.stone += 60; G.S.bag.copper += 15; G.S.bag.iron += 10; G.S.bag.wood += 50; G.S.bag.hardwood += 10; changed(); return 'Added 60 stone, 15 copper, 10 iron, 50 wood and 10 hardwood.'; },
   seeds: () => { Object.keys(CROPS).forEach((k) => { G.S.seeds[k] += 5; }); changed(); return 'Added 5 seeds of every crop.'; },
-  heal: () => { G.S.hp = G.S.maxHp; changed(); return 'Health restored.'; },
+  heal: () => { me().hp = me().maxHp; changed(); return 'Health restored.'; },
   build: () => {
     G.S.built.coop = true; G.S.built.barn = true; G.S.hay += 20;
     emit('game:loaded'); changed();
@@ -48,5 +48,5 @@ export const DEBUG = {
     return null;
   },
   cheat: toggleCheat,   // v363: the same as typing the code word
-  energy: () => { G.S.energy = G.S.maxEnergy; G.S.water = G.S.maxw; changed(); return 'Energy and water refilled.'; },
+  energy: () => { me().energy = me().maxEnergy; G.S.water = G.S.maxw; changed(); return 'Energy and water refilled.'; },
 };

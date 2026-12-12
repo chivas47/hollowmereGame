@@ -1,7 +1,7 @@
 // Weather. G.S.weather is today's, G.S.forecast tomorrow's (rolled the night before, shown in the
 // morning report). Rain, storms and Silvermist water the farm's soil in the morning and anything
 // tilled that day; storms send lightning at the farm overnight; on Silvermist days forage.js adds mist lilies.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
@@ -20,7 +20,7 @@ const festivalOn = (p) => FESTIVALS.some((f) => f.season === p.season && f.day =
 
 // The weather for a given day number.
 function roll(day) {
-  const S = G.S, p = dateParts(day);
+  const S = me(), p = dateParts(day);
   if (day <= 1 || festivalOn(p)) return 'sun';
   if (p.season === 'Summer') {
     if (S.mist?.year !== p.year) {
@@ -37,7 +37,7 @@ function roll(day) {
 
 // Overnight: storms strike, then tomorrow's weather becomes today's and a new forecast is rolled.
 on('day:end', (report) => {
-  const S = G.S;
+  const S = me();
   if (S.weather === 'storm') {
     let caught = 0, struck = 0;
     const tiles = MAPS.farm.grid;
@@ -64,7 +64,7 @@ on('day:start', (report) => {
 
 // Saves from before v20, and new farms: fair today, a forecast for tomorrow.
 on('game:loaded', () => {
-  const S = G.S;
+  const S = me();
   if (!WEATHER[S.weather]) S.weather = 'sun';
   if (!WEATHER[S.forecast]) S.forecast = roll(S.day + 1);
 });
@@ -75,7 +75,7 @@ const MIST_BANK = [[22, 0.06], [36, 0.1], [45, 0.14], [45, 0.16], [38, 0.12], [2
 // Drop places over the far view's 384 x 256 px, wrapped to the view's own size as they fall (v289).
 const drops = Array.from({ length: 140 }, (_, i) => ({ x: (i * 97) % 384, y: (i * 53) % 256, s: 0.8 + ((i * 37) % 10) / 20 }));
 addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z): the night darkens the rain
-  const S = G.S, kind = S.weather;
+  const S = me(), kind = S.weather;
   if (!underSky(mapNow()) || kind === 'sun' || !WEATHER[kind]) return;
   const v = visible(), t = performance.now() / 1000, w = v.w, h = v.h;   // v289: the view's size (the near camera is smaller)
   c.save(); c.translate(v.x, v.y);   // v156: weather falls over the screen, wherever the camera is

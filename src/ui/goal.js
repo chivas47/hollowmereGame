@@ -1,7 +1,7 @@
 // v112: the objective reminder in the field's corner: the special order or challenge in hand, else the board
 // request due soonest. One line, plus how many more wait; off with Objective in the menu, gone in minimal and hidden.
 // v114: the objective tracked in the journal comes first; the next step of the story comes after the optional ones.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { tracked } from '../systems/journal.js';
 import { guideOn } from '../systems/guide.js';
@@ -23,5 +23,5 @@ function render() {
 
 on('state:changed', render);
 // v378: in the Hollow the floor's goal has live parts (a voice's direction, a rune's seconds left): refresh it twice a second
-setInterval(() => { if (G.S?.map === 'mine') render(); }, 500);
+setInterval(() => { if (me()?.map === 'mine') render(); }, 500);
 on('hud:prefs', render);

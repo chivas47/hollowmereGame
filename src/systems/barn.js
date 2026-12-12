@@ -2,7 +2,7 @@
 // Barn animals wander the yard (inside on wet and winter days, 137e). Each night every animal eats 1 hay from the loft or grazes;
 // a fed animal petted on the day its product is due gives it the next morning, collected at the barn.
 // The shared rules (levels, friendship, grazing, quality, pail and shears) are in systems/livestock.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { BARN } from '../data/upgrades.js';
@@ -49,11 +49,11 @@ addUpdater((dt) => {
   syncHerd();
   herd.forEach((a, i) => {
     a.moving = false;
-    if (mapNow() === pen.map && Math.hypot(G.S.x - a.x, G.S.y - a.y) < 24) return;   // hold still to be petted
+    if (mapNow() === pen.map && Math.hypot(me().x - a.x, me().y - a.y) < 24) return;   // hold still to be petted
     if (a.wait > 0) { a.wait -= dt; return; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
     if (d < 1) {   // 146: where next and how long first, by temperament
-      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, G.S.x, G.S.y);
+      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, me().x, me().y);
       a.tx = p.x; a.ty = p.y; a.wait = (2 + Math.random() * 4) * w.wait; return;
     }
     const step = Math.min(d, SPEED * dt);
@@ -100,7 +100,7 @@ addPrompt(94, ({ tx, ty, mapId }) => {
 // v98: the barn's door takes you inside; the hay hopper there opens the barn dialog (systems/venues.js).
 
 export function orderBarn() {
-  const S = G.S;
+  const S = me();
   if (S.built.barn || !affordable(BARN.cost, BARN.needs)) return false;
   S.gold -= BARN.cost;
   Object.entries(BARN.needs).forEach(([k, n]) => { S.bag[k] -= n; });
@@ -113,7 +113,7 @@ export function orderBarn() {
 export const buyAnimal = (kind) => buyLivestock(kind);
 
 export function buyHay(n) {
-  const S = G.S, cost = BARN.hayCost * n;
+  const S = me(), cost = BARN.hayCost * n;
   if (S.gold < cost) return false;
   S.gold -= cost; S.hay += n;
   changed();

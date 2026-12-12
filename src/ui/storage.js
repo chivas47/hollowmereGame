@@ -2,7 +2,7 @@
 // and two journal tabs: calendar and the animals (systems/storage.js). v114: quests and the map moved to ui/journal.js.
 import { carried, lostGear, claimLostGear } from '../systems/gear.js';
 import { GEAR_BAG, GEAR_BASES, RARITY_NAMES } from '../data/gear.js';
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
@@ -115,7 +115,7 @@ addJournalTab('cal', 'Calendar', () => {
 });
 
 addJournalTab('animals', 'Animals', () => {
-  const S = G.S, list = [...S.chickens, ...S.animals];
+  const S = me(), list = [...S.chickens, ...S.animals];
   const rows = list.map((a) => pictureRow({ icon: animalIcon(kindOf(a)), title: esc(a.name), sub: `${animalDef(kindOf(a)).name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,   // 125d
     right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
   const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';

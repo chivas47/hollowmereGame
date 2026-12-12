@@ -3,7 +3,7 @@
 // every window shows rain on the glass while it rains outside. The dark and the lights go through the lighting
 // engine (core/registry.js addDark, addLight); room walls hold the light back. Drawn only, never saved.
 // Sets G.indoorRain (render/interiors.js window art, audio/ambience.js) and G.fires (ambience's crackle).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -20,7 +20,7 @@ const indoors = () => MAPS[mapNow()]?.base === 'house';
 const outside = (id) => Object.values(MAPS[id]?.exits || {})[0]?.to;
 const shapeOf = (k) => PIECES[k]?.furn || PIECES[k]?.shape || k;
 
-const houseWindows = () => houseWindowsFor(G.S);   // the farmhouse's windows for its current rooms
+const houseWindows = () => houseWindowsFor(me());   // the farmhouse's windows for its current rooms
 
 // Every light in the room: { x, y } in pixels at its glow's centre, and its LIGHTS entry.
 function lightsHere() {
@@ -38,7 +38,7 @@ function lightsHere() {
 }
 
 addUpdater(() => {
-  const S = G.S, inside = indoors();
+  const S = me(), inside = indoors();
   G.indoorRain = inside && (S.weather === 'rain' || S.weather === 'storm') && underSky(outside(S.map));
   G.fires = inside ? lightsHere().filter((l) => l.fire) : [];
 });

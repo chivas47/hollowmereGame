@@ -1,6 +1,6 @@
 // The new game screen: name, farm name, favourite thing, look and starting pet. It opens whenever
 // a game loads without a farmer profile (a new farm); older saves get DEFAULT_PROFILE in merge().
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed } from '../core/events.js';
 import { save } from '../core/state.js';
 import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal } from '../data/profile.js';
@@ -59,7 +59,7 @@ function finish() {
   // The farm was built as an open field when it loaded; lay out the chosen kind and start over on it.
   G.S.layout = farmKind;
   G.S.difficulty = level;
-  startLayout(G.S);
+  startLayout(me());
   G.S.debris = null;
   emit('game:reset'); emit('game:loaded');
   save({ night: true });   // v118: a new farm's first morning

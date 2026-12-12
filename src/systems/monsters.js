@@ -1,7 +1,7 @@
 // Monsters in the mine (and slimes on the wild farm after dark, systems/farmPerks.js), and the weapon in slot 5.
 // v36: monster kinds by floor (data/monsters.js MONSTERS): slimes hop, mites crawl, bats and serpents fly over walls,
 // bone walkers walk. The weapon is the one chosen in the bag (systems/gear.js); rings change hits, drops and healing.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addWorldUpdater, addInteraction, addEntities, addLayer } from '../core/registry.js';
@@ -82,7 +82,7 @@ export function spawnSlimes(map, n, kind = 'slime', keep = false) {
   const g = MAPS[map].grid, color = kind === 'slime' ? SLIME.colors[0] : MONSTERS[kind].color, { w: MW, h: MH } = sizeOf(map), goal = slimes.length + n;   // v157: the map's own size
   for (let guard = 0; slimes.length < goal && guard < 500; guard++) {
     const x = 1 + Math.floor(Math.random() * (MW - 2)), y = 5 + Math.floor(Math.random() * (MH - 6));
-    if (g[y][x] !== (MAPS[map].base === 'cave' ? 'f' : 'g') || Math.hypot(x * T - G.S.x, y * T - G.S.y) < 5 * T) continue;
+    if (g[y][x] !== (MAPS[map].base === 'cave' ? 'f' : 'g') || Math.hypot(x * T - me().x, y * T - me().y) < 5 * T) continue;
     const px = x * T + 8, py = y * T + 12, pack = MONSTERS[kind]?.pack;
     const k = pack ? Math.min(pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)), goal - slimes.length) : 1;   // v303: a swarm comes as a pack
     for (let i = 0; i < k; i++) slimes.push({ ...make(kind, 1, px + (i % 3 - 1) * 6, py + (Math.floor(i / 3) - 0.5) * 6, Math.random), color });
@@ -394,11 +394,11 @@ addUpdater((dt) => {
   for (const who of ['you', 'p2']) {
     const f = fighters[who];
     if (who === 'p2' && !G.P2) { Object.assign(f, freshFighter()); continue; }
-    if (f.dash) { const d = f.dash, step = Math.min(d.left, d.speed * dt); d.left -= step; asFarmer(who, () => moveBox(G.S, d.dx * step, d.dy * step)); }   // v422
+    if (f.dash) { const d = f.dash, step = Math.min(d.left, d.speed * dt); d.left -= step; asFarmer(who, () => moveBox(me(), d.dx * step, d.dy * step)); }   // v422
     if (f.landing && (f.landing.t -= dt) <= 0) { const land = f.landing.fn; f.landing = null; asFarmer(who, land); }
     if (f.cooldown > 0) {
       f.cooldown -= dt;
-      if (f.cooldown <= 0 && f.queued) { f.queued--; asFarmer(who, () => { if (!G.paused && slotKind(G.S) === 'sword') strike(); else f.queued = 0; }); }
+      if (f.cooldown <= 0 && f.queued) { f.queued--; asFarmer(who, () => { if (!G.paused && slotKind(me()) === 'sword') strike(); else f.queued = 0; }); }
     } else f.since += dt;
   }
 });
@@ -419,9 +419,9 @@ function defeat(m) {
   if (Object.keys(got).length) notify(Object.entries(got).map(([k, n]) => `+${n} ${ITEMS[k].name}`).join(', '));
   const pool = DROP_POOL(m.floor || 1, m.zone);
   if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `The ${d.name.toLowerCase()} dropped`);
-  if (wearing('leechring')) G.S.hp = Math.min(G.S.maxHp, G.S.hp + 2);
+  if (wearing('leechring')) me().hp = Math.min(me().maxHp, me().hp + 2);
   if (wearing('savagering')) applyStatus('player', 'savage');   // v230 (v396: a status)
-  if (weaponEnchant() === 'vampiric') G.S.hp = Math.min(G.S.maxHp, G.S.hp + 3);   // v39
+  if (weaponEnchant() === 'vampiric') me().hp = Math.min(me().maxHp, me().hp + 3);   // v39
   if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; G.S.bag[k] = (G.S.bag[k] || 0) + 1; }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
   emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, floor: m.floor, zone: m.zone, boss: !!m.boss, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
@@ -468,8 +468,8 @@ function strike() {
   f.combo = last ? 0 : f.combo + 1; f.since = 0;
   const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed / Math.max(0.25, statusValue('attackSpeed'));   // v39: ember quartz; v397: off balance, mossbound
   f.cooldown = base + (st.recover || 0);
-  const map = mapNow(), dir = G.S.dir, [dx, dy] = DIRS[dir];
-  moveBox(G.S, dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
+  const map = mapNow(), dir = me().dir, [dx, dy] = DIRS[dir];
+  moveBox(me(), dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side). v420: so is the club's
   // overhead slam facing up or down, seen end on (v424: playAnim's overhead, shared with the tools).
   const arc = st.chop ? CHOP.arc : st.arc;
@@ -480,7 +480,7 @@ function strike() {
   const dur = base * (st.spin ? 1.3 : 1);
   if (st.dash) {   // v423: only as far as it takes, so the slide never carries the farmer into what it can already reach
     const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)) : [];
-    const go = dashFor(G.S.x, G.S.y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
+    const go = dashFor(me().x, me().y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
     f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
   }
   playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : st.chop ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
@@ -488,7 +488,7 @@ function strike() {
     sweep: st.sweep, chop: !!st.chop, overhead: !!st.slam });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   const blow = () => {
-    if (f.dash) { moveBox(G.S, f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame
+    if (f.dash) { moveBox(me(), f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame
     if (mapNow() === map) land(st, dir, wk.reach * (st.reach || 1), last);
   };
   // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
@@ -514,17 +514,17 @@ function land(st, dir, reach, last) {
   const map = mapNow(), [dx, dy] = DIRS[dir];
   if (st.shake) shake(st.shake, 0.15);
   if (st.chop || st.stab) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit); v419: the dagger's stab too
-    const seg = stabLine(G.S.x, G.S.y, dir, reach), [sx, sy, ex, ey] = seg, lift = stabLift(dir);
+    const seg = stabLine(me().x, me().y, dir, reach), [sx, sy, ex, ey] = seg, lift = stabLift(dir);
     // v415: the streak runs along the blade, at the blade's height (v417: the ground line it strikes, lifted).
     slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
     emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
-    if (map === slimeMap && strikeArea(G.S.x, G.S.y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
+    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
     return;
   }
-  const k = st.reach || 1, px = G.S.x + dx * 12 * k, py = G.S.y - 4 + dy * 12 * k;
+  const k = st.reach || 1, px = me().x + dx * 12 * k, py = me().y - 4 + dy * 12 * k;
   if (st.slam) { quake(px, py + 4, SLAM_RADIUS); emit('sfx', 'slam'); }   // v420: the club comes down with a thud
-  const cx = st.spin ? G.S.x : px, cy = st.spin ? G.S.y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
-  if (st.whirl) whirl(G.S.x, G.S.y, r);   // v421: the staff's spin shows how far it reaches
+  const cx = st.spin ? me().x : px, cy = st.spin ? me().y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
+  if (st.whirl) whirl(me().x, me().y, r);   // v421: the staff's spin shows how far it reaches
   emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
   if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy])) holdSwing(stopFor(last));
 }
@@ -540,7 +540,7 @@ export const stopFor = (finisher = false, s = lastStrike) => Math.max(HIT_STOP, 
 // to it, traced in 4 px steps. Creatures that pass over rocks (flyers, phasers, the storm wing) and burrowers that are
 // up can be hit over them (Nuno). Bombs and the blast ring are not swings and are unaffected.
 const overRocks = (m) => { const d = MONSTERS[m.kind || 'slime']; return d.move === 'fly' || d.move === 'phase' || d.move === 'burrow' || !!d.fly; };
-export function inSight(m, from = G.S) {
+export function inSight(m, from = me()) {
   if (overRocks(m)) return true;
   const g = MAPS[slimeMap]?.grid;
   if (!g) return true;
@@ -716,7 +716,7 @@ on('monster:bump', ({ x, y }) => { if (mapNow() !== slimeMap) return; burst(x, y
 // another map. MONSTER_SOUNDS maps each creature event to its sound; voices add each kind's alert and death cry.
 export function cry(id, x, y) {
   if (mapNow() !== slimeMap) return;
-  const vol = heard(Math.hypot(x - G.S.x, y - G.S.y));
+  const vol = heard(Math.hypot(x - me().x, y - me().y));
   if (vol > 0) emit('sfx', { id, vol });
 }
 for (const [ev, id] of Object.entries(MONSTER_SOUNDS)) on(ev, ({ x, y }) => cry(id, x, y));

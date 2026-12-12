@@ -1,7 +1,7 @@
 // v165 (roadmap 75f): the Saturday stalls (data/stalls.js). Funded at the quest board, they stand on the town green
 // for good: their tiles are written whenever the game loads or the project is funded. Saturdays 9:00 to 14:00 the
 // week's neighbour sells there (ui/stalls.js); otherwise facing the stall gives a note.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify, emit, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -10,13 +10,13 @@ import { STALLS } from '../data/stalls.js';
 
 export const STALL = 'ʂ';   // the stall's grid letter (solid, drawn by render/tiles.js stall)
 
-export const stallsBuilt = (S = G.S) => !!S.projects?.stalls;
-export const stallsOpen = (S = G.S) => stallsBuilt(S) && (S.day - 1) % 7 === STALLS.wd && S.time >= STALLS.open && S.time < STALLS.close;
+export const stallsBuilt = (S = me()) => !!S.projects?.stalls;
+export const stallsOpen = (S = me()) => stallsBuilt(S) && (S.day - 1) % 7 === STALLS.wd && S.time >= STALLS.open && S.time < STALLS.close;
 export const sellerOf = (day) => STALLS.sellers[Math.floor((day - 1) / 7) % STALLS.sellers.length];
 export const stallPrice = (item) => ITEMS[item].sell * STALLS.markup;
 
 function raise() {
-  if (!G.S || !stallsBuilt()) return;
+  if (!me() || !stallsBuilt()) return;
   const g = MAPS[STALLS.map].grid;
   for (const [x, y] of STALLS.tiles) if (g[y][x] !== STALL) { g[y][x] = STALL; emit('world:changed', STALLS.map); }
 }
@@ -24,7 +24,7 @@ on('game:loaded', raise); on('state:changed', raise);
 
 // Buys one of the week's goods: false when it is not for sale today or costs more than you have.
 export function buyStall(item) {
-  const S = G.S, price = stallPrice(item);
+  const S = me(), price = stallPrice(item);
   if (!stallsOpen() || !sellerOf(S.day).items.includes(item) || S.gold < price) return false;
   S.gold -= price; S.bag[item] = (S.bag[item] || 0) + 1;
   emit('sfx', 'coin'); changed();

@@ -4,7 +4,7 @@
 // greenhouse. H whistles it over. Each morning it is back at the stable.
 // G.S.horse = { name, map, x, y } once built; riding is G.riding (not saved).
 // v136: the second farmer can ride it too (G.P2.riding); one rider at a time, whoever gets on first.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
@@ -38,7 +38,7 @@ on('day:start', (report) => {
 });
 
 export function orderStable() {
-  const S = G.S;
+  const S = me();
   if (S.built.stable || !affordable(STABLE.cost, STABLE.needs)) return false;
   S.gold -= STABLE.cost;
   Object.entries(STABLE.needs).forEach(([k, n]) => { S.bag[k] -= n; });
@@ -65,7 +65,7 @@ addUpdater(() => {
 
 // Whistle (H): the horse trots over to you, outdoors only.
 export function whistle() {
-  const S = G.S;
+  const S = me();
   if (!S.horse) { notify('You have no horse yet. Bram can build a stable.'); return false; }
   if (!OUTDOORS.includes(S.map)) { notify('Your horse cannot come in here.'); return false; }
   if (rider()) return false;
@@ -80,7 +80,7 @@ export function whistle() {
 addInteraction(199, () => {
   if (!mine()) return false;
   setMine(false);
-  const S = G.S; Object.assign(S.horse, { map: S.map, x: S.x, y: S.y + 2, dir: S.dir });
+  const S = me(); Object.assign(S.horse, { map: S.map, x: S.x, y: S.y + 2, dir: S.dir });
   notify(`You get off ${S.horse.name}.`);
   changed();
   return true;
@@ -93,7 +93,7 @@ addInteraction(97, ({ tx, ty, mapId }) => {
   const t = tileOf(h.x, h.y);
   if (Math.abs(t.tx - tx) > 0 || Math.abs(t.ty - ty) > 0) return false;
   setMine(true);
-  Object.assign(G.S, { x: h.x, y: h.y });
+  Object.assign(me(), { x: h.x, y: h.y });
   notify(`You ride ${h.name}. Press Use to get off.`);
   changed();
   return true;

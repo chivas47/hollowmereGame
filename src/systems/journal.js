@@ -3,7 +3,7 @@
 // quests, the places you have found, your own map pins, which objective the HUD tracks and whether markers show.
 // G.S.journal = { story: {id: day done, 0 = before v114}, log: [{ text, day }], seen: [world keys], pins: [{ map, text }],
 //   track: objective id | null, markers: bool }.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { dateParts } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
@@ -63,7 +63,7 @@ function log(text) {
 // Marks steps of the story done; `quiet` on load, so a save from before v114 gets them without messages.
 function checkStory(quiet) {
   for (const s of STORY) {
-    if (storyDone(s.id) || !DONE[s.id](G.S)) continue;
+    if (storyDone(s.id) || !DONE[s.id](me())) continue;
     J().story[s.id] = quiet ? 0 : G.S.day;
     if (quiet) continue;
     log(`Story: ${s.name}`);
@@ -81,7 +81,7 @@ function discover(map, quiet) {
 
 // Every objective in hand: { id, name, text (one line for the HUD), how, map, optional }.
 export function objectives() {
-  const S = G.S, out = [];
+  const S = me(), out = [];
   const due = (d) => { const n = d - S.day + 1; return n <= 1 ? 'today' : `${n} days`; };
   const o = S.orders?.active, c = S.challenge?.active;
   if (o && ORDERS[o.key]) out.push({ id: 'order', name: ORDERS[o.key].name, map: 'village', optional: true,
@@ -130,7 +130,7 @@ export function removePin(i) { J().pins.splice(i, 1); changed(); }
 
 // The story so far, read from the save so it covers everything before v114 too.
 export function recap() {
-  const S = G.S, out = [], p = S.profile;
+  const S = me(), out = [], p = S.profile;
   const names = (ids) => ids.map(nameOf).join(', ');
   if (p) out.push(`${p.name} took over ${p.farm} Farm${p.favourite ? `, fond of ${p.favourite}` : ''}.`);
   if (S.pet) out.push(`${S.pet.name} the ${S.pet.kind} keeps you company${S.horse ? `, and ${S.horse.name} waits in the stable` : ''}.`);
@@ -157,7 +157,7 @@ export function recap() {
 let ready = false;   // state:changed also fires before a save is loaded; story steps found then count as before v114
 on('game:reset', () => { ready = false; });
 on('game:loaded', () => {
-  const S = G.S, j = S.journal;
+  const S = me(), j = S.journal;
   // A save from before v114 already knows its way around: every place it could have reached counts as found.
   if (!j.seen.length && S.day > 1) {
     const shut = new Set([...(S.restore.done ? [] : ['desert']), ...(S.boatFixed ? [] : ['island', 'digsite']), ...(S.nuts?.bridge ? [] : ['digsite'])]);

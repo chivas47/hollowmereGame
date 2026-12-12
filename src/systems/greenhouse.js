@@ -1,6 +1,6 @@
 // Greenhouse: ordered at Bram's workbench, built overnight north of the path.
 // Facing it on the farm walks you inside, to its own map where beds grow any crop in any season.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
@@ -26,7 +26,7 @@ on('day:start', (report) => {
 });
 
 export function orderGreenhouse() {
-  const S = G.S;
+  const S = me();
   if (S.built.greenhouse || !affordable(GREENHOUSE.cost, GREENHOUSE.needs)) return false;
   S.gold -= GREENHOUSE.cost;
   Object.entries(GREENHOUSE.needs).forEach(([k, n]) => { S.bag[k] -= n; });

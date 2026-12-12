@@ -3,7 +3,7 @@
 // shared. Old farms where they have played start them with a copy of yours (save step 10).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { G } from '../src/core/game.js';
+import { G, me } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
 import { LEVEL_XP, MILESTONES, ENERGY_PER_MILESTONE } from '../src/data/skills.js';
@@ -47,10 +47,13 @@ test('their profession is theirs: chosen in their stats, read only for them', ()
   assert.deepEqual(G.S.professions.farming || [], []);
 });
 
-test('the swap always puts everything back, even when what runs inside fails, and never swaps twice', () => {
+test('acting as farmer two never touches your stats, even when what runs inside fails, nested or not', () => {
   const before = Object.fromEntries(OWN_STATS.map((k) => [k, JSON.stringify(G.S[k])]));
   assert.throws(() => asPartnerStats(() => { throw new Error('boom'); }));
-  asPartnerStats(() => asPartnerStats(() => asFarmer('p2', () => { G.S.skills.foraging = 99; })));
+  asPartnerStats(() => asPartnerStats(() => asFarmer('p2', () => {
+    me().skills.foraging = 99;
+    for (const k of OWN_STATS) assert.equal(JSON.stringify(G.S[k]), before[k], `${k} stays yours in the save while they act`);
+  })));
   assert.equal(G.S.partner.skills.foraging, 99, 'nested calls write to them');
   for (const k of OWN_STATS) assert.equal(JSON.stringify(G.S[k]), before[k], `${k} is yours again`);
 });

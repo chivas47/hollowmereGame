@@ -2,7 +2,7 @@
 // ticket for you and one for a neighbour you bring, a snack for them, friendship by their taste. Each neighbour once a
 // week, you once a day. The arcade cabinets' best scores and the prize tickets they give (games in ui/arcade.js).
 // G.S.theatre = { day, seen: { npcId: week } }; G.S.arcade = { best: { game: score }, prized: [game] }.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { THEATRE, FILMS, SNACKS, TASTES, ARCADE } from '../data/theatre.js';
 import { MAPS, LAMP_POST } from '../data/maps.js';
@@ -46,7 +46,7 @@ export const showCost = (guest, snack) => THEATRE.ticket * (guest ? 2 : 1) + (gu
 
 // Watch today's film, alone or with a guest and a snack for them. Returns { film, guest, ft, st, pts } or null.
 export function watch(guest = null, snack = null) {
-  const S = G.S, cost = showCost(guest, snack);
+  const S = me(), cost = showCost(guest, snack);
   if (!theatreOpen() || watchedToday() || S.gold < cost) return null;
   if (guest && (!guests().some((d) => d.id === guest) || seenThisWeek(guest))) return null;
   S.gold -= cost; emit('sfx', 'coin');

@@ -1,5 +1,5 @@
 // Tilling, watering, planting, harvesting, growth and seasonal withering.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
@@ -42,7 +42,7 @@ export function harvest(s) {
 addInteraction(50, ({ tx, ty, tile, mapId, item }) => {
   const soil = soilOf(mapId);
   if (!soil || tile !== 'g') return false;
-  const S = G.S, key = `${tx},${ty}`, s = soil[key], indoors = mapId === 'greenhouse' || mapId === 'island';   // v65: the island ignores seasons too
+  const S = me(), key = `${tx},${ty}`, s = soil[key], indoors = mapId === 'greenhouse' || mapId === 'island';   // v65: the island ignores seasons too
   const seed = item === 'seeds' ? S.seedSel : null;
 
   if (s?.crop?.dead) {

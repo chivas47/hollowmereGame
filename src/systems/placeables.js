@@ -3,7 +3,7 @@
 // the save keeps G.S.placed, keyed by placeKey() ("x,y" on the farm, "greenhouse:x,y" inside).
 // Paths and open gates write a walkable 'P' instead. Trees, fences, gates and paths are drawn by
 // systems/trees.js and systems/clearing.js; alder cones are planted by clearing.js.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { dayEnd } from '../core/time.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -30,7 +30,7 @@ const written = new Set();   // placeKey()s this module wrote into a grid
 // It leaves the grid as it is (the wall stays solid).
 const WALLISH = new Set(['I', '.', '_', 'ʌ']);
 export const hangs = (kind) => !!PLACEABLES[kind]?.wall;
-const windowAt = (map, x, y) => map === 'house' && houseWindowsFor(G.S).some(([wx, wy]) => wx === x && wy === y);   // the farmhouse's windows
+const windowAt = (map, x, y) => map === 'house' && houseWindowsFor(me()).some(([wx, wy]) => wx === x && wy === y);   // the farmhouse's windows
 export const onWall = (map, x, y) => { const g = MAPS[map]?.grid; return INDOORS.has(map) && g?.[y]?.[x] === 'I' && !!g[y + 1]?.[x] && !WALLISH.has(g[y + 1][x]) && !windowAt(map, x, y); };
 const fitsAt = (map, x, y, kind) => (hangs(kind) ? onWall(map, x, y) : MAPS[map]?.grid[y]?.[x] === ground(map));
 
@@ -64,7 +64,7 @@ on('world:changed', (map) => {
 const owned = (k) => G.S.kit[k] > 0;
 
 export function cycleKit() {
-  const S = G.S, keys = Object.keys(PLACEABLES), start = keys.indexOf(S.kitSel);
+  const S = me(), keys = Object.keys(PLACEABLES), start = keys.indexOf(S.kitSel);
   const order = keys.map((_, i) => keys[(start + 1 + i) % keys.length]);
   S.kitSel = order.find(owned) || S.kitSel;
   announceKit(); changed();
@@ -77,7 +77,7 @@ export function ensureUsefulKit() {
 }
 
 export function announceKit() {
-  const S = G.S, n = S.kit[S.kitSel];
+  const S = me(), n = S.kit[S.kitSel];
   if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. Press ${keyName('craft')} to craft sprinklers and machines.`); return; }
   notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit. Press 7 again to switch.`);
 }
@@ -101,11 +101,11 @@ export function pickUp(tx, ty, mapId = mapNow(), quiet = false) {
 
 // v99: puts a picked-up object back where it stood (undo). False with a reason when the tile is no longer free.
 export function putBack(mapId, tx, ty, p) {
-  const S = G.S, key = placeKey(mapId, tx, ty), grid = MAPS[mapId].grid;
+  const S = me(), key = placeKey(mapId, tx, ty), grid = MAPS[mapId].grid;
   if (!(S.kit[p.kind] > 0)) return 'It is no longer in your kit.';
   if (S.placed[key] || !fitsAt(mapId, tx, ty, p.kind) || soilOf(mapId)?.[`${tx},${ty}`]) return 'Something else is on that tile now.';
-  const me = playerTile();
-  if (mapId === S.map && me.tx === tx && me.ty === ty) return 'Step off that tile first.';
+  const meTile = playerTile();
+  if (mapId === S.map && meTile.tx === tx && meTile.ty === ty) return 'Step off that tile first.';
   S.kit[p.kind]--;
   S.placed[key] = { ...p, item: null, nights: 0, store: p.store && {} };
   if (!S.placed[key].store) delete S.placed[key].store;
@@ -120,7 +120,7 @@ const treeNear = (map, x, y) => [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => 
 // Priority 55: above farming (50) so the kit claims plain grass; below the sword (58).
 addInteraction(55, ({ tx, ty, tile, mapId, item }) => {
   if (item !== 'kit') return false;
-  const S = G.S, key = placeKey(mapId, tx, ty), def = PLACEABLES[S.kitSel];
+  const S = me(), key = placeKey(mapId, tx, ty), def = PLACEABLES[S.kitSel];
   if (INDOORS.has(mapId)) {   // furniture in the house; furniture, machines and decorations in the shed
     if (hangs(S.kitSel) && owned(S.kitSel)) {   // 137b: on a wall
       if (tile === 'h') { notify(`The ${def.name.toLowerCase()} hangs on a wall. Face the wall from the floor.`); return true; }

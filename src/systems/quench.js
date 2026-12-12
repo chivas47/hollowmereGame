@@ -2,7 +2,7 @@
 // The watering can on a lava tile cools it to slag you can walk on, for the visit (floors are rebuilt every visit):
 // one charge of water and a watering's energy a tile. Only where the band allows it, so the Hollow's Magma Rifts and
 // their crumbling bridges stay as they are. A bigger can makes a longer bridge; an empty one makes none.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
@@ -16,7 +16,7 @@ import { swingAt } from './effects.js';
 export const canQuench = () => mapNow() === 'mine' && !!zoneOf(MINE.zone).bands?.list.find((b) => b.id === (MINE.borrowed || MINE.band))?.quench;
 // Pours the can on the lava at (x, y), which cools as the water reaches it (v425); returns whether it poured.
 export function quench(x, y) {
-  const S = G.S, g = MAPS.mine.grid;
+  const S = me(), g = MAPS.mine.grid;
   if (!canQuench() || g[y]?.[x] !== LAVA.tile) return false;
   if (S.water < QUENCH.water) { notify('The can is empty. There is nothing to cool the lava with.'); return false; }
   if (!useEnergy(QUENCH.energy)) return false;

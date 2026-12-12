@@ -1,5 +1,5 @@
 // The barn dialog: animals, hay, the pail and shears, and what waits to be collected.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { BARN } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
@@ -12,7 +12,7 @@ import { shopRow, glyph, goodsGrid } from './picture.js';
 import { fmtGold } from '../core/format.js';
 
 function barnDialog() {
-  const S = G.S, need = S.animals.length, days = need ? Math.floor(S.hay / need) : 0;
+  const S = me(), need = S.animals.length, days = need ? Math.floor(S.hay / need) : 0;
   const waiting = Object.entries(S.barnGoods).filter(([, n]) => n).map(([k, n]) => `${n} ${ITEMS[k].name}`);
   let html = `<h2>${BARN.levels[level('barn')].label}</h2><p class="role">Each animal eats 1 hay a night, or grazes a tuft of grass in the yard outside winter and rain. Pet a fed animal on the day it is due and it gives its product the next morning; a loved animal gives better ones. You have <b>${fmtGold(S.gold)}</b>.</p>${herdRows('barn')}`;
   html += `<p style="margin-top:12px">Hay in the loft: <b>${S.hay}</b>${need ? ` (${days} night${days === 1 ? '' : 's'} for ${need} animal${need === 1 ? '' : 's'})` : ''}.</p>`;

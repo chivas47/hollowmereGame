@@ -2,7 +2,7 @@
 // broth (the one dish that counts), the day's first hello to a good friend, patting the pet, and a festival. Each goes
 // through mind(), so while sleepless none lifts sanity past 50. The Lamplighter teaches the broth when his night scene
 // ends; saves that saw it before get it in merge() (core/state.js).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { addWorldUpdater } from '../core/registry.js';
 import { RESTORE, SANITY } from '../data/sanity.js';
@@ -22,7 +22,7 @@ on('pet:patted', () => mind(R.pet, 'pet'));
 
 // At a festival while it is open: all of it, once a day. Checked on arriving and every frame (cheap: it stops early).
 export function festivalCheck(who = 'you') {
-  const S = G.S;
+  const S = me();
   if (!S?.sanity || festDay[who] === S.day || !R.festival.maps.includes(S.map) || !festivalOpen()) return false;
   festDay[who] = S.day;
   mind(SANITY.max, 'festival');

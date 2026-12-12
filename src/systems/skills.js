@@ -1,7 +1,7 @@
 // Skills: gathering systems emit 'gather' ({ skill, xp, item?, n? }) and this file does the rest.
 // Each level gives a 5% chance per item of a bonus item; levels 5 and 10 add max energy.
 import { value } from './status/index.js';   // v402
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { SKILLS, LEVEL_XP, BONUS_PER_LEVEL, MILESTONES, ENERGY_PER_MILESTONE, levelFor } from '../data/skills.js';
@@ -9,11 +9,11 @@ import { recalcStats } from './upgrades.js';
 import { buff } from './buffs.js';
 
 // v35: food buffs add skill levels while they last.
-export const skillLevel = (key) => levelFor(G.S.skills[key] || 0) + buff(key);
+export const skillLevel = (key) => levelFor(me().skills[key] || 0) + buff(key);
 
 // Progress toward the next level, for the bag screen.
 export function skillProgress(key) {
-  const xp = Math.floor(G.S.skills[key] || 0), lv = levelFor(xp);   // v402: whole points shown (a tome leaves fractions)
+  const xp = Math.floor(me().skills[key] || 0), lv = levelFor(xp);   // v402: whole points shown (a tome leaves fractions)
   if (lv >= LEVEL_XP.length) return { lv, xp, next: null };
   return { lv, xp, next: LEVEL_XP[lv] };
 }
@@ -22,13 +22,13 @@ const energyFromSkills = () => Object.keys(SKILLS)
   .reduce((sum, k) => sum + MILESTONES.filter((m) => skillLevel(k) >= m).length * ENERGY_PER_MILESTONE, 0);
 
 export function syncEnergyBonus() {   // v332: exported, farmer two's too (systems/partner.js)
-  G.S.energyBonus = energyFromSkills();
+  me().energyBonus = energyFromSkills();
   recalcStats();
 }
 on('game:loaded', syncEnergyBonus);
 
 on('gather', ({ skill, xp = 0, item, n = 1 }) => {
-  const S = G.S;
+  const S = me();
   if (!SKILLS[skill]) return;
   const before = skillLevel(skill);
 

@@ -1,5 +1,5 @@
 // The tavern, the clinic and the farmhouse phone (v47); the old boatman (v52).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { fmtTime } from '../core/time.js';
 import { SHOPS, TAVERN, CLINIC, DAY_NAMES } from '../data/town.js';
@@ -21,7 +21,7 @@ const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
 
 function tavern() {
-  const S = G.S, sp = special();
+  const S = me(), sp = special();
   const dish = (k) => row(DISHES[k].name, `+${DISHES[k].energy} energy.`, `<button data-dish="${k}" ${S.gold < dishPrice(k) ? 'disabled' : ''}>Buy</button>`, itemIcon(k), dishPrice(k));
   const recipes = Object.entries(DISHES).filter(([, d]) => d.from?.tavern).map(([k, d]) => row(`${d.name} recipe`, knows(k) ? 'You know it.' : '',
     `<button data-recipe="${k}" ${knows(k) || S.gold < d.from.tavern ? 'disabled' : ''}>Buy</button>`, glyph('notes'), knows(k) ? null : d.from.tavern)).join('');
@@ -31,7 +31,7 @@ function tavern() {
 
 // v62: Sable, his challenges and his moonstone shop.
 function sable() {
-  const S = G.S, c = S.challenge, a = c.active;
+  const S = me(), c = S.challenge, a = c.active;
   const what = (ch) => `${ch.n} ${ch.kind === 'mineral' ? 'gem' : ch.kind} items, any kind, in ${ch.days} days`;
   let html = `<h2>Sable</h2><p class="role">A stranger in a grey coat, a cup of something dark in front of him. "You look like someone who finishes things. Let us see." You have <b>${c.gems} moonstone${c.gems === 1 ? '' : 's'}</b>.</p><h3>Challenges</h3>`;
   if (a) {
@@ -45,14 +45,14 @@ function sable() {
 }
 
 function clinic() {
-  const S = G.S;
+  const S = me();
   const rows = CLINIC.stock.map((o) => row(ITEMS[o.key].name, `+${DISHES[o.key].energy} energy and most of your health. You have ${S.bag[o.key] || 0}.`,
     `<button data-clinic="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`, itemIcon(o.key), o.cost)).join('');
   openModal(`<h2>${SHOPS.clinic.name}</h2><p class="role">${SHOPS.clinic.keeper} looks up from a ledger. "Try not to end up in one of my beds." You have <b>${g(S.gold)}</b>.</p>${rows}`, [['Leave', closeModal, true]]);
 }
 
 function phone() {
-  const S = G.S;
+  const S = me();
   const lines = Object.entries(SHOPS).map(([k, s]) => {
     const state = isOpen(k) ? 'Open now' : !openToday(k) ? 'Closed today' : S.time < s.open ? `Opens at ${fmtTime(s.open)}` : 'Closed for the day';
     const shut = s.closed.length ? ` Closed ${s.closed.map((d) => `${DAY_NAMES[d]}s`).join(' and ')}.` : '';
@@ -81,7 +81,7 @@ $('#mbody').addEventListener('click', (e) => {
 
 // v52: the old boatman on the pier in the rain sells the pendant.
 function boatman() {
-  const S = G.S, can = S.gold >= PENDANT.cost && !(S.bag.pendant > 0) && !S.spouse;
+  const S = me(), can = S.gold >= PENDANT.cost && !(S.bag.pendant > 0) && !S.spouse;
   openModal(`<h2>${BOATMAN.name}</h2><p class="role">An old man in oilskins sits at the end of the pier, rain dripping off his hat. "Looking for something that says forever? Sea glass, worn smooth by a hundred years of tide."</p>
     <div class="shoprow"><div><b>Sea-glass pendant</b><span>${g(PENDANT.cost)}. Give it to your partner at ${PENDANT.hearts} hearts to propose (the farmhouse needs its first upgrade). You have <b>${g(S.gold)}</b>.</span></div><div class="btns"><button data-pendant ${can ? '' : 'disabled'}>Buy</button></div></div>`, [['Leave', closeModal, true]]);
 }

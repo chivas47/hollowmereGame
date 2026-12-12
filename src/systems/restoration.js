@@ -1,6 +1,6 @@
 // v60: restoring the town hall's old wing with bundles, or buying it from a rival company (data/restoration.js).
 // G.S.restore = { given: { bundle: { item: n } }, bundles: { key: true }, rooms: { key: true }, rival: false, done: false }.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { ITEMS } from '../data/items.js';
@@ -21,7 +21,7 @@ export function stillNeeds(key) {
 }
 
 function grant(reward) {
-  const S = G.S, got = [];
+  const S = me(), got = [];
   for (const [k, n] of Object.entries(reward.kit || {})) { S.kit[k] = (S.kit[k] || 0) + n; got.push(`${n} ${PLACEABLES[k]?.name || k}`); }
   for (const [k, n] of Object.entries(reward.seeds || {})) { S.seeds[k] = (S.seeds[k] || 0) + n; got.push(`${n} ${ITEMS[k]?.name || k}`); }
   for (const [k, n] of Object.entries(reward.bag || {})) { S.bag[k] = (S.bag[k] || 0) + n; got.push(`${n} ${ITEMS[k]?.name || k}`); }
@@ -56,7 +56,7 @@ function finish(key) {
 
 // Gives as many of an item as the bag holds and the bundle still needs. Returns the number given.
 export function donate(key, item) {
-  const S = G.S, b = BUNDLES[key];
+  const S = me(), b = BUNDLES[key];
   if (!b || R().rival || bundleDone(key)) return 0;
   const n = Math.min(S.bag[item] || 0, stillNeeds(key)[item] || 0);
   if (n <= 0) return 0;
@@ -68,7 +68,7 @@ export function donate(key, item) {
   return n;
 }
 export function payVault(key) {
-  const S = G.S, b = BUNDLES[key];
+  const S = me(), b = BUNDLES[key];
   if (!b?.gold || R().rival || bundleDone(key) || S.gold < b.gold) return false;
   S.gold -= b.gold;
   finish(key);
@@ -78,7 +78,7 @@ export function payVault(key) {
 
 // The rival route. Joining closes the bundles; each room is then bought outright, with no bundle rewards.
 export function joinRival() {
-  const S = G.S;
+  const S = me();
   if (R().rival || restored() || S.gold < RIVAL.membership) return false;
   S.gold -= RIVAL.membership;
   R().rival = true;
@@ -87,7 +87,7 @@ export function joinRival() {
   return true;
 }
 export function buyRoom(key) {
-  const S = G.S, cost = RIVAL.rooms[key];
+  const S = me(), cost = RIVAL.rooms[key];
   if (!R().rival || roomDone(key) || !cost || S.gold < cost) return false;
   S.gold -= cost;
   R().rooms[key] = true;

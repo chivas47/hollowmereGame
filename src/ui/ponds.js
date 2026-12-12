@@ -1,5 +1,5 @@
 // Dialogs for the fish pond and the slime pen (v31).
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { FISH } from '../data/fish.js';
 import { ITEMS } from '../data/items.js';
@@ -11,7 +11,7 @@ import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
 function pondDialog() {
-  const S = G.S, P = S.pond;
+  const S = me(), P = S.pond;
   let html = '<h2>Fish pond</h2>';
   if (!P.fish) {
     const fish = Object.keys(FISH).filter((k) => S.bag[k] > 0);
@@ -28,7 +28,7 @@ function pondDialog() {
 }
 
 function penDialog() {
-  const S = G.S, s = S.slimes, full = s.trough === S.day;
+  const S = me(), s = S.slimes, full = s.trough === S.day;
   let html = `<h2>Slime pen</h2><p class="role">${SLIME_PEN.desc}</p>`;
   html += `<p>Slimes: <b>${s.n}</b> of ${SLIME_PEN.room}. ${full ? 'The trough is full today.' : 'The trough is empty: face the pen with the watering can.'}</p>`;
   html += `<p>${s.balls ? `${s.balls} slime ball${s.balls === 1 ? '' : 's'} waiting.` : 'No slime balls yet.'}</p>`;

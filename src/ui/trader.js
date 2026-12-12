@@ -1,5 +1,5 @@
 // The sewer trader's dialog (v45): a few rare things, some once, some a day.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { TRADER } from '../data/hidden.js';
 import { ITEMS } from '../data/items.js';
@@ -10,7 +10,7 @@ import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 
 function trader() {
-  const S = G.S;
+  const S = me();
   const rows = TRADER.stock.filter(stocked).map((o) => {
     const n = left(o), what = o.note || (o.daily ? `${n} left today.` : '');
     return shopRow({ icon: itemIcon(o.key), title: ITEMS[o.key].name, detail: what, price: n <= 0 ? null : o.cost,   // 125b

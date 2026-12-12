@@ -1,7 +1,7 @@
 // The second farmer: joining beside you, walking with your collision rules, following you onto a new map.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { G } from '../src/core/game.js';
+import { G, me } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
 import { runUpdaters } from '../src/core/registry.js';
 import { placePlayer, blocked } from '../src/systems/world.js';
@@ -327,11 +327,11 @@ const { asThem } = await import('../src/systems/partner.js');
 test('asThem runs a dialog button as the second farmer and gives you back your place', () => {
   join(); put(G.S, 2, 8, 'down'); put(G.P2, 10, 8, 'left');
   const you = { x: G.S.x, y: G.S.y }; let seen = null;
-  asThem(() => { seen = { x: G.S.x, acting: !!G.partnerActing }; });
-  assert.deepEqual(seen, { x: G.P2.x, acting: true });
+  asThem(() => { seen = { x: me().x, acting: !!G.partnerActing, saved: G.S.x }; });
+  assert.deepEqual(seen, { x: G.P2.x, acting: true, saved: you.x }, 'them, and your place in the save untouched meanwhile');
   assert.deepEqual({ x: G.S.x, y: G.S.y }, you);
-  leave(); asThem(() => { seen = { x: G.S.x, acting: !!G.partnerActing }; });
-  assert.deepEqual(seen, { x: you.x, acting: false });   // alone: just you
+  leave(); asThem(() => { seen = { x: me().x, acting: !!G.partnerActing, saved: G.S.x }; });
+  assert.deepEqual(seen, { x: you.x, acting: false, saved: you.x });   // alone: just you
 });
 
 // v142 (item 73g): farmer two saved, their bed, and the night when both are in bed.

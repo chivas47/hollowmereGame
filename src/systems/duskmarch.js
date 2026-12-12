@@ -4,7 +4,7 @@
 //   morning. G.S.cutWeeds[map] holds today's cut tiles ("x,y") so a reload keeps them cut; G.S.cutDay is its day.
 // Creatures: the woods' kinds come out each time you walk in, by day or night; after dark Mournfield's dead rise,
 //   a few as you arrive and more every NIGHT.every game minutes up to NIGHT.max. Morning clears them all.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
@@ -22,7 +22,7 @@ const SOWN = Object.fromEntries(DUSK_MAPS.map((id) => [id, MAPS[id].grid.flatMap
 export const weedsOn = (id) => SOWN[id] || [];
 
 function apply() {
-  const S = G.S, cut = S?.cutWeeds || {};
+  const S = me(), cut = S?.cutWeeds || {};
   for (const id of DUSK_MAPS) {
     const g = MAPS[id].grid, gone = new Set(cut[id] || []);
     for (const k of SOWN[id]) { const [x, y] = k.split(',').map(Number); g[y][x] = gone.has(k) ? 'g' : WEED; }
@@ -31,14 +31,14 @@ function apply() {
   }
   emit('world:changed', DUSK_MAPS);   // v381: only the woods (it threw away every map's picture)
 }
-export function regrow() { const S = G.S; if (!S) return; S.cutWeeds = {}; S.cutDay = S.day; apply(); }
-on('game:loaded', () => { const S = G.S; if (S.cutDay !== S.day || !S.cutWeeds || typeof S.cutWeeds !== 'object') regrow(); else apply(); });
-on('game:reset', () => { if (G.S) regrow(); });
+export function regrow() { const S = me(); if (!S) return; S.cutWeeds = {}; S.cutDay = S.day; apply(); }
+on('game:loaded', () => { const S = me(); if (S.cutDay !== S.day || !S.cutWeeds || typeof S.cutWeeds !== 'object') regrow(); else apply(); });
+on('game:reset', () => { if (me()) regrow(); });
 on('day:start', regrow);
 
 // Cuts the clump at (x, y) on the map; returns true if there was one.
 export function cutWeed(id, x, y) {
-  const g = MAPS[id]?.grid, S = G.S;
+  const g = MAPS[id]?.grid, S = me();
   if (g?.[y]?.[x] !== WEED) return false;
   g[y][x] = 'g';
   (S.cutWeeds[id] ||= []).push(`${x},${y}`);
@@ -88,7 +88,7 @@ on('map:changed', (id) => {
 });
 
 addWorldUpdater(() => {
-  const S = G.S;
+  const S = me();
   if (!S || S.map !== NIGHT.map) return;
   if (S.time < NIGHT.from) return;
   const fresh = monstersOn() !== NIGHT.map || night.day !== S.day;
@@ -110,7 +110,7 @@ on('game:reset', () => { night.day = -1; night.told = -1; });
 
 // 97b: the maps' mood over the ground, under everyone (render/dusk.js).
 addLayer(8, (c) => {
-  const S = G.S; if (!S) return;
+  const S = me(); if (!S) return;
   const { w, h } = sizeOf(mapNow());
   drawMood(c, mapNow(), w, h, S.time, performance.now() / 1000, !motion.shake);   // still with screen shake off (the reduced-motion choice)
 });
