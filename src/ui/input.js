@@ -82,6 +82,7 @@ export function initInput(canvas) {
     const a = actionOf(e.code);
     if (!a) return;
     if (MOVES.includes(a)) { G.keys[a] = true; e.preventDefault(); return; }
+    if (a === 'run') { G.keys.run = true; return; }   // 180h: held
     if (a === 'use') {
       if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter') && !theirs(e)) return;
       e.preventDefault(); G.useHeld = true; if (!e.repeat) act(); return;   // v41: held Use lifts the catch bar
@@ -92,7 +93,7 @@ export function initInput(canvas) {
   addEventListener('keyup', (e) => {
     if (e.code === 'Escape') G.skipHeld = false;
     const a = actionOf(e.code);
-    if (MOVES.includes(a)) G.keys[a] = false;
+    if (MOVES.includes(a) || a === 'run') G.keys[a] = false;
     if (a === 'use') G.useHeld = false;
   });
   addEventListener('blur', () => { G.keys = {}; G.useHeld = false; G.skipHeld = false; });

@@ -202,4 +202,8 @@ export const IMPACT = {
 // facing the side on the way round when walking reverses. settle: the small dip on stopping. lower: seconds the tool
 // takes to fade from the hand after a swing. Idle: a blink every blink[0] to blink[1] seconds (NPCs blink too),
 // and after lookAfter seconds standing still a glance aside every look[0] to look[1] seconds, held for glance.
+// 180h: running, Shift held (data/controls.js run). speed: times walking pace. every: seconds of running that cost 1
+// energy (Stardew has no run, its walk is already brisk; Nuno: a run with a small price, so energy stays the limit:
+// a whole day of it is about 60 of 270). Not on horseback, on ice or with no energy left. stride: the legs' pace.
+export const RUN = { speed: 1.4, every: 10, stride: 1.5 };
 export const MOTION = { accel: 0.08, turn: 0.07, settle: 0.14, lower: 0.1, blink: [2.5, 5.5], blinkFor: 0.12, lookAfter: 7, look: [2, 4], glance: 0.9 };

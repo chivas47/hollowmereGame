@@ -90,7 +90,8 @@ const { finish: endCutscene } = await load('systems/cutscene.js');
 (await load('core/events.js')).on('cutscene:start', () => endCutscene());
 const { newState } = await load('core/state.js');
 const { dateParts, today } = await load('core/time.js');
-const { DIRS } = await load('core/constants.js');
+const { DIRS, TICK } = await load('core/constants.js');
+const { RUN } = await load('data/animation.js');   // 180h
 const { SOLID, MAPS } = await load('data/maps.js');
 const { CROPS } = await load('data/crops.js');
 const { FORAGE } = await load('data/forage.js');
@@ -184,6 +185,17 @@ const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; };
 const dayName = (d) => { const p = dateParts(d); return `${p.season} ${p.d}${p.year > 1 ? `, Y${p.year}` : ''}`; };
 const spend = (m) => { S().time += m; };
+// 180h: a trip on foot, run while the energy is there to spare (above RUN_SPARE: mornings, before the day's work needs it): RUN.speed
+// times quicker, 1 energy per RUN.every real seconds (TICK real seconds a 10 game minutes). Walked otherwise.
+const RUN_SPARE = 150;
+let ranFor = 0;
+const travel = (m) => {
+  const s = S();
+  if (s.energy <= RUN_SPARE) return spend(m);
+  spend(m / RUN.speed);
+  ranFor += (m / RUN.speed) * (TICK / 10);
+  while (ranFor >= RUN.every && s.energy > 0) { ranFor -= RUN.every; s.energy--; }
+};
 const late = () => S().time >= BEDTIME;
 const DECOR_SPARE = 50000;   // v331: gold kept beyond the next goal before the bot buys furniture
 
@@ -237,7 +249,7 @@ function simulate(runSeed) {
   const goShop = (k) => {
     if (!openToday(k) || S().time >= SHOPS[k].close) return false;
     if (SHOPS[k].phone) return true;   // v47: Bram takes orders by phone, no walk
-    if (tripDay !== S().day) { tripDay = S().day; spend(TIME.travel * 2); }
+    if (tripDay !== S().day) { tripDay = S().day; travel(TIME.travel * 2); }
     return true;
   };
 
@@ -555,7 +567,7 @@ function simulate(runSeed) {
   function tendPots() {
     const s = S(), pots = Object.entries(s.placed).filter(([, p]) => isPot(p));
     if (!pots.length) return;
-    spend(TIME.travel);
+    travel(TIME.travel);
     for (const [k, p] of pots) {
       const { map, x, y } = parsePlaceKey(k);
       if (p.crop && (p.crop.dead || potDaysLeft(p) === 0)) use(map, x, y, 'hoe');   // picks a ripe crop or clears a dead one
@@ -594,7 +606,7 @@ function simulate(runSeed) {
   }
   function water(map, x, y) {
     const s = S();
-    if (s.water <= 0) { use(map, ...PLOTS[map].well, 'can'); spend(TIME.travel); }
+    if (s.water <= 0) { use(map, ...PLOTS[map].well, 'can'); travel(TIME.travel); }
     if (s.energy < 2) return false;
     use(map, x, y, 'can');
     return true;
@@ -667,7 +679,7 @@ function simulate(runSeed) {
   function forage() {
     const s = S();
     if (!s.forage.length) return;
-    spend(TIME.travel);
+    travel(TIME.travel);
     for (const f of [...s.forage]) { use('wilds', f.x, f.y, 'hoe'); spend(TIME.forage); }
     // v43: the beach and the forest each take a walk there and back. v45: the grove and the railway once open.
     if (!s.gates.log && s.upgrades.axe >= 1) use('forest', 1, 12, 'axe');
@@ -675,7 +687,7 @@ function simulate(runSeed) {
     for (const map of ['beach', 'forest', 'mountain', 'grove', 'railway']) {
       const list = s.areaForage?.[map];
       if (open[map] === false || !list?.length || late()) continue;
-      spend(TIME.travel * 2);
+      travel(TIME.travel * 2);
       for (const f of [...list]) { pickAreaForage(map, f.x, f.y); spend(TIME.forage); }
       // v45: the grove's stumps for hardwood while energy is spare
       if (map === 'grove') for (const k of Object.keys(s.groveStumps || {})) { const [x, y] = k.split(',').map(Number); while (s.groveStumps[k] && s.energy > 60 && !late()) { chopStump(x, y); settle('you'); spend(TIME.rock); } }
@@ -705,11 +717,11 @@ function simulate(runSeed) {
   };
   function fish(stopAt) {
     const s = S();
-    spend(TIME.travel);
+    travel(TIME.travel);
     pond();
     // every third day, once it has reached them, the galleries' cave fish (a lift stop in floors 21-39)
     const galleries = s.day % 3 === 0 ? checkpoints().filter((f) => f >= 21 && f <= 39 && f !== 30).pop() : null;
-    if (galleries) { enterMine(galleries); spend(TIME.travel * 2); }
+    if (galleries) { enterMine(galleries); travel(TIME.travel * 2); }
     const spot = galleries ? caveSpot() : null;
     while (s.energy >= COST.cast + stopAt && !late()) {
       if (spot) use('mine', ...spot, 'rod');
@@ -749,14 +761,14 @@ function simulate(runSeed) {
     if (!bridgeOpen(s)) return;   // v238: the bridge waits for the workroom
     const rocks = Object.entries(s.quarryRocks || {}).filter(([, r]) => need[want[r.t]]);
     if (!rocks.length) return;
-    spend(TIME.travel * 2);
+    travel(TIME.travel * 2);
     for (const [k] of rocks) { const [x, y] = k.split(',').map(Number); while (s.quarryRocks[k] && s.energy >= 2 && !late()) { hitQuarryRock(x, y); settle('you'); spend(TIME.rock); } }
   }
 
   function mine() {
     const s = S();
     quarry(oreNeeds());
-    enterMine(Math.max(...checkpoints())); spend(TIME.travel * 2);
+    enterMine(Math.max(...checkpoints())); travel(TIME.travel * 2);
     let need = oreNeeds();
     while (Object.keys(need).length && s.energy >= 2 && !late()) {
       for (const c of Object.values(MINE.chests)) { openChest(c.x, c.y); spend(TIME.chore); }   // v37: treasure chests (v380: every one on the floor)
@@ -781,7 +793,7 @@ function simulate(runSeed) {
       // v380 (roadmap 121d): the bot picks a ladder as a player would: a busy floor when one is offered (it fights, and
       // a chest waits at the end), else a plain one; the floor types it cannot play (keys, runes, races) it passes by
       const pickExit = () => (MINE.exits || []).map((e) => e.type).sort((a, b) => ['clear', 'plain'].indexOf(b) - ['clear', 'plain'].indexOf(a)).find((t) => t === 'clear' || t === 'plain') || null;
-      if (grid.flat().includes('L') && (!ore.length || (need.iron && MINE.floor < 6))) { enterMine(MINE.floor + 1, MINE.zone, pickExit()); spend(TIME.travel); continue; }
+      if (grid.flat().includes('L') && (!ore.length || (need.iron && MINE.floor < 6))) { enterMine(MINE.floor + 1, MINE.zone, pickExit()); travel(TIME.travel); continue; }
       const pickFrom = ore.length ? ore : rocks;
       if (!pickFrom.length) break;
       const [x, y] = pickFrom[Math.floor(Math.random() * pickFrom.length)];
@@ -812,7 +824,7 @@ function simulate(runSeed) {
     const item = Object.keys(lootNeeds())[0], fs = item && lootFloors(item);
     if (!fs?.length || late()) return;
     const lo = Math.min(...fs), deepest = S().mineDeepest || 0, span = Math.max(1, Math.min(5, deepest - lo + 1));
-    spend(TIME.travel * (2 + Math.max(0, lo - deepest)));
+    travel(TIME.travel * (2 + Math.max(0, lo - deepest)));
     for (let i = 0; lootNeeds()[item] && !late() && i < 40; i++) {
       enterMine(lo + (i % span));
       for (const m of [...slimes]) {
@@ -867,7 +879,7 @@ function simulate(runSeed) {
     if (!sableHere() || !openToday('tavern') || s.time >= SHOPS.tavern.close) return;
     if (!c.active) { const k = c.offer.find((key) => bagOf(challengeItems(key)) * 3 >= CHALLENGES[key].n); if (!k) return; takeChallenge(k); }
     if (!challengeItems(c.active.key).length) return;
-    if (tripDay !== s.day) { tripDay = s.day; spend(TIME.travel * 2); }
+    if (tripDay !== s.day) { tripDay = s.day; travel(TIME.travel * 2); }
     for (const it of challengeItems(c.active.key)) if (c.active) handInChallenge(it);
     while (c.gems >= 2 && buyMoon('booster3'));   // moonstones become heirloom boosters for the field
   }
@@ -876,7 +888,7 @@ function simulate(runSeed) {
     const contest = f && ((f.kind === 'contest' && contestItems(f).length) || (f.kind === 'grange' && grangeItems().length)) && !s.festivals[`${f.key}-${today().year}`];
     const canOrder = ordersOpen() && (s.orders.active ? orderItems(s.orders.active.key).length : s.orders.offer.some((key) => orderItems(key).reduce((a, it) => a + s.bag[it], 0) * 3 >= ORDERS[key].n));
     if (!ready.length && !contest && !canOrder) return;
-    spend(TIME.travel * 2);
+    travel(TIME.travel * 2);
     ready.forEach((q) => track('quests', () => deliver(q.id)));
     if (canOrder) orders();
     while (s.bag.prizeticket > 0 && pullPrize());   // v69: tickets at the machine, then every box opened
@@ -920,7 +932,7 @@ function simulate(runSeed) {
     }
     const vault = Object.values(BUNDLES).filter((b) => b.gold && !bundleDone(b.key) && s.gold > b.gold * 4 + (GOAL[nextGoal()]?.cost?.() || 0));
     if (!gifts.length && !vault.length) return;
-    if (tripDay !== s.day) { tripDay = s.day; spend(TIME.travel * 2); }
+    if (tripDay !== s.day) { tripDay = s.day; travel(TIME.travel * 2); }
     if (s.time < HALL.open) s.time = HALL.open;
     for (const [key, k] of gifts) track('restoration', () => donate(key, k));
     for (const b of vault) track('restoration', () => payVault(b.key));
@@ -964,7 +976,7 @@ function simulate(runSeed) {
     const s = S();
     const spent0 = Object.values(log.spend).reduce((a, x) => a + x, 0);
     for (let p = pending(); p; p = pending()) choose(p.skill, PICKS[p.skill][p.level === 5 ? 0 : 1]);
-    spend(TIME.travel); bless();   // v110: the wishing stone's blessing on the way out, every morning
+    travel(TIME.travel); bless();   // v110: the wishing stone's blessing on the way out, every morning
     animals();
     pet();
     orchard();
@@ -977,7 +989,7 @@ function simulate(runSeed) {
     stockForWinter();
     placeKit();
     farm('farm', false);
-    if (greenhouseBuilt()) { spend(TIME.travel); farm('greenhouse', false); }
+    if (greenhouseBuilt()) { travel(TIME.travel); farm('greenhouse', false); }
     tendPots();
     village();
     restoreTrip();
@@ -991,7 +1003,7 @@ function simulate(runSeed) {
     const needFiber = () => missingMats().fiber || (missingMats().cloth || 0) * 5 > (s.bag.fiber || 0);
     if (needFiber() && !late()) {   // fiber: weeds on the farm, then the Wilds' weeds
       for (const [k, d] of Object.entries(s.debris || {})) if (d.kind === 'weeds') clear('farm', ...k.split(',').map(Number));
-      if (needFiber() && s.wildWeeds.length) { spend(TIME.travel); for (const w of [...s.wildWeeds]) { cutWildWeed(w.x, w.y); spend(TIME.tile); } }
+      if (needFiber() && s.wildWeeds.length) { travel(TIME.travel); for (const w of [...s.wildWeeds]) { cutWildWeed(w.x, w.y); spend(TIME.tile); } }
     }
     plantCones();
     if (Object.keys(missingMats()).filter((k) => !['wood', 'fiber', 'cloth'].includes(k) && !(k in CROPS) && !(k in LOOT_ITEMS)).length && !late()) mine();   // saving up for something that needs ore: mine first (not for fiber, cloth or a crop)
