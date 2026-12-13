@@ -32,8 +32,8 @@ function dyePots() {
   const pieces = Object.keys(S.wardrobe).filter((k) => DYEABLE.includes(CLOTHES[k]?.slot));
   let html = '<h2>Dye pots</h2>';
   if (!dyeing) {
-    html += pieces.length ? `<p class="role">Pick a shirt, trousers or an accessory to dye.</p>${pieces.map((k) => `<div class="shoprow"><div class="furnrow">${chip(pieceColor(k))}<div><b>${CLOTHES[k].name}</b></div></div><div class="btns"><button data-dye-piece="${k}">Dye</button></div></div>`).join('')}`
-      : '<p class="role">You have nothing to dye yet: shirts, trousers and accessories take dye. Sew some first.</p>';
+    html += pieces.length ? `<p class="role">Pick a shirt, a jacket, trousers or an accessory to dye.</p>${pieces.map((k) => `<div class="shoprow"><div class="furnrow">${chip(pieceColor(k))}<div><b>${CLOTHES[k].name}</b></div></div><div class="btns"><button data-dye-piece="${k}">Dye</button></div></div>`).join('')}`
+      : '<p class="role">You have nothing to dye yet: shirts, jackets, trousers and accessories take dye. Sew some first.</p>';
   } else {
     const items = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && dyeOf(k));
     html += `<p class="role">Dye the ${CLOTHES[dyeing].name.toLowerCase()} with one of these (it is used up):</p>`;
@@ -59,7 +59,7 @@ export function wardrobeGrid() {
   return Object.entries(SLOTS).map(([slot, label]) => {
     const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot] || null;
     if (!own.length) return `<h4 class="wslot">${label}</h4><p class="role">None yet.</p>`;
-    const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' ? 'None' : 'Your own';
+    const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !S.profile?.look?.jacket) ? 'None' : 'Your own';
     const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
     return `<h4 class="wslot">${label}</h4>${pictureGrid(cells)}`;
   }).join('');

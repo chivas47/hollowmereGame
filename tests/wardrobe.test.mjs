@@ -23,7 +23,7 @@ test('every neighbour has a wardrobe, and every piece in it is on the sprite she
     assert.ok(WARDROBE[def.id], def.id);
     for (const season of SEASONS) {
       const p = dressFor(def, days(season, def.id)[0]), L = lookOf(p);
-      if (p.outfit) assert.equal(L.outfit, p.outfit, `${def.id} ${season} outfit`);
+      if (p.outfit) assert.equal(L.outfit || L.jacket, p.outfit, `${def.id} ${season} outfit`);
       if (p.hat && p.hatStyle) assert.equal(L.hat, p.hatStyle, `${def.id} ${season} hat`);
       if (p.sleeves === 'short' && !p.small) assert.equal(L.arms, 'short', `${def.id} ${season} sleeves`);
       if (p.mittens) assert.ok(p.scarf || L.arms === 'short', `${def.id} ${season}: mittens match a scarf`);

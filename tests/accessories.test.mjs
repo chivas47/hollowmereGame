@@ -26,7 +26,7 @@ test('every accessory is sewn from its own item and fills a part the sheet draws
 test('an old save gets an empty accessory slot and keeps the rest of its outfit', () => {
   freshFarm({ outfit: { shirt: 'linen', pants: null, hat: 'straw', shoes: 'boots' } });
   emit('game:loaded');
-  assert.deepEqual(G.S.outfit, { shirt: 'linen', pants: null, hat: 'straw', shoes: 'boots', accessory: null });
+  assert.deepEqual(G.S.outfit, { shirt: 'linen', jacket: null, pants: null, hat: 'straw', shoes: 'boots', accessory: null });   // 180e1: jacket
 });
 
 test('sew a scarf, wear it, and it is drawn in its colour', () => {

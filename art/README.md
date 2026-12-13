@@ -33,7 +33,7 @@ A person is built from parts stacked over each other, so one hat fits every head
 | `hair-<style>.png` | hair styles |
 | `beard-<style>.png` | beards |
 | `hat-<style>.png` | hats (they may stick up above the head, into the 4 rows of headroom) |
-| `outfit-<style>.png` | dresses, coats, overalls, aprons, cardigans |
+| `outfit-<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats. Cardigans, aprons, waistcoats and coats are jackets (`JACKETS` in `src/data/people.js`), drawn over the rest in the acc keys; the coat is drawn in shirt keys and tinted to the jacket's colour |
 | `extra-<style>.png` | glasses, the scarf |
 | `gear-<style>.png` | things carried: the satchel |
 
