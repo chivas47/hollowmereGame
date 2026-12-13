@@ -692,8 +692,8 @@ Nuno (December 2026): "Upgrade the character creation", with a full brief (body,
 | 180e3 | Glasses, earrings, necklaces | feature | done (chivas47/hollowmereGame#554) | Glasses styles, earrings and necklaces, cosmetic, picked in the creator and the wardrobe (Nuno: shops and prizes wait for 180i). |
 | 180f | Saved outfits and seasons | feature | done (chivas47/hollowmereGame#555) | Save and switch outfits at the wardrobe; an optional outfit for each season, put on at the season's first morning. |
 | 180g | Pronouns, traits and background | feature | done (chivas47/hollowmereGame#556) | They, she or he; every line, letter and festival text about the farmer goes through it. Traits and a background neighbours react to, a background's small starting gift; favourite colour, season, flower and hobby. Nuno: they/she/he; two of ten traits, flavour only; six backgrounds, gifts about 150g; the typed favourite thing stays beside four picked favourites. |
-| 180h | Expressions and idles | feature | in progress (chivas47/hollowmereGame#557) | More idle animations, a run, faces (happy, sad, surprised) on events; every part checked across sitting, sleeping, farming, fishing and cooking poses. Nuno: Shift runs for a small energy price; faces on you and neighbours. |
-| 180i | A salon, and looks to unlock | feature | queued | Change hair, colours and face in the village (Stardew counterpart for its price); hairstyles and accessories sold or won at festivals, festival-only clothes. |
+| 180h | Expressions and idles | feature | done (chivas47/hollowmereGame#557) | More idle animations, a run, faces (happy, sad, surprised) on events; every part checked across sitting, sleeping, farming, fishing and cooking poses. Nuno: Shift runs for a small energy price; faces on you and neighbours. |
+| 180i | A salon, and looks to unlock | feature | in progress (chivas47/hollowmereGame#558) | Change hair, colours and face in the village (Stardew counterpart for its price); hairstyles and accessories sold or won at festivals, festival-only clothes. Nuno: Esme's mirror, 500g a visit; only new looks lock. |
 
 ## Done
 

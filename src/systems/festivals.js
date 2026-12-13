@@ -65,12 +65,17 @@ export function enterContest(item) {
   return { item, rank, score };
 }
 
+// 180i: a look from a stall you already have (a style card or a piece of clothing).
+export const stallOwned = (it, S = me()) => !!((it.style && S.looksOwned?.includes(it.style)) || (it.wear && S.wardrobe?.[it.wear]));
 export function buyStall(key) {
   const f = festivalToday(), S = me(), it = f?.stall?.find((s) => s.key === key);
   if (!it || !festivalOpen() || S.gold < it.cost) return false;
   if (it.energy && S.energy >= S.maxEnergy) { notify('You are not tired enough to need cider.'); return false; }
   if (it.once && S.wish[it.once]) { notify('The stall has no more of those.'); return false; }
+  if (stallOwned(it, S)) { notify('You already have that.'); return false; }   // 180i: a look, once
   S.gold -= it.cost;
+  if (it.style) { S.looksOwned.push(it.style); notify(`Bought the ${it.label.toLowerCase()}. Esme can cut it at her mirror on the east road.`); changed(); return true; }
+  if (it.wear) { S.wardrobe[it.wear] = true; notify(`Bought the ${it.label.toLowerCase()}. It is in your wardrobe.`); changed(); return true; }
   if (it.placeable) S.kit[it.key]++;
   if (it.seeds) S.seeds[it.seeds] = (S.seeds[it.seeds] || 0) + (it.pack || 1);   // v335: a festival's seeds
   if (it.energy) S.energy = Math.min(S.maxEnergy, S.energy + it.energy);

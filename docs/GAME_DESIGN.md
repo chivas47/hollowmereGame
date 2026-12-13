@@ -156,7 +156,7 @@ Opened by New farm. A large preview of your farmer beside five tabs; what you ty
 | Pet | Cat, dog or turtle, its look and name. |
 | Farm | The layout and the difficulty. |
 
-The rest of the character creator (expressions, a salon) is planned in the roadmap, 180h and 180i.
+180i, Esme's mirror (data/salon.js, systems/salon.js): a mirror on the studio wall of Esme's cottage, used while she is home. The new game screen's Look and Face tabs open on your own look: hair, colours, face, glasses and jewellery and build. Keep the change for 500g a visit, everything at once (Stardew's shrine of illusions charges 500g a change), or leave as you came for nothing. Two hairstyles are locked (Nuno: only new looks lock): pigtails and swept, opened by a style card from a festival stall (G.S.looksOwned). The new game screen and Randomise leave them out; at the mirror they show greyed until you hold the card. Festival looks, 1,000g each and bought once (Stardew's egg festival sells its straw hat for 1,000g): the pigtails card at the Blossom Show, the swept card at the Grange Fair, the ribbon dress (trousers slot) and the wool beret at the Ribbon Dance, the lantern hat on Maze Night, the Frostlight coat (jacket) at the Frostlight Market. The clothes are found pieces, never sewn, and take dye like any other.
 
 ## The title screen (v271, roadmap 89b)
 

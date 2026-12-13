@@ -17,6 +17,9 @@ import { startLayout } from '../systems/layouts.js';
 import { PRONOUNS, TRAITS, TRAIT_MAX, BACKGROUNDS, LIKES, LIKE_LABELS } from '../data/persona.js';   // 180g
 import { toggleTrait, giveBackground, giftWords } from '../systems/persona.js';
 import { CROPS } from '../data/crops.js';
+import { SALON } from '../data/salon.js';   // 180i
+import { fmtGold } from '../core/format.js';
+import { hairOpen, startingHair, finishSalon } from '../systems/salon.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
@@ -28,7 +31,7 @@ const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Ob
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
-let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0;
+let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0, salon = false;   // 180i: salon, at Esme's mirror
 
 // The preview: the farmer on a 20 x 24 canvas (the 16 x 20 frame with a margin), scaled up by CSS, pixels kept.
 function drawFarmer(t = 0) {
@@ -115,11 +118,25 @@ function finish() {
   changed();
 }
 
-export function openCreation() {
-  draft = { ...structuredClone(DEFAULT_PROFILE), petLook: 0 }; farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY;
+// 180i: the styles on offer: a new farm leaves out the festival ones; at the mirror they show, open with their card.
+const hairButtons = () => Object.entries(HAIR_STYLES).filter(([k]) => salon || startingHair().includes(k)).map(([k, n]) => (hairOpen(k, G.S)
+  ? `<button data-hair-style="${k}">${n}</button>` : `<button data-hair-style="${k}" disabled title="A style card from a festival stall">${n} (card)</button>`)).join('');
+const randomHair = () => (salon ? Object.keys(HAIR_STYLES).filter((k) => hairOpen(k, G.S)) : startingHair());
+
+// 180i: Esme's mirror: the look and face tabs on your own look; keep it for SALON.cost or leave as you came.
+export function openSalon() {
+  openCreation(true);
+}
+
+export function openCreation(atMirror = false) {
+  salon = atMirror;
+  draft = salon ? { ...structuredClone(G.S.profile), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
+  if (!salon) { farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY; }
   tab = 'look'; facing = 0; zoom = 1; walking = false;
-  openModal(`<h2>A new farm</h2>
-    <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>
+  const tabs = Object.entries(CREATOR_TABS).filter(([k]) => !salon || k === 'look' || k === 'face');
+  openModal(`${salon ? `<h2>Esme's mirror</h2>
+    <p class="role">"Sit. Tell me what you want." Hair, colours, face and build, all in one visit for ${fmtGold(SALON.cost)}; leave as you came and it costs nothing.</p>` : `<h2>A new farm</h2>
+    <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>`}
     <div class="creator">
       <div class="cstage">
         <canvas id="cPreview" width="20" height="24" aria-label="How you look"></canvas>
@@ -131,11 +148,11 @@ export function openCreation() {
         <div class="btns"><button data-cwalk aria-pressed="false">Walk</button><button data-crandom>Randomise</button></div>
       </div>
       <div class="cside">
-        <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${Object.entries(CREATOR_TABS).map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
+        <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${tabs.map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
         <div data-cpanel="look">
           <div class="pick"><span>Body</span><button data-look="bodyType" data-v="">Average</button>${Object.entries(BODY_TYPES).map(([k, n]) => `<button data-look="bodyType" data-v="${k}">${n}</button>`).join('')}</div>
           ${swatches('skin', 'Skin')}${swatches('hair', 'Hair colour')}
-          <div class="pick"><span>Hair style</span>${Object.entries(HAIR_STYLES).map(([k, n]) => `<button data-hair-style="${k}">${n}</button>`).join('')}</div>
+          <div class="pick"><span>Hair style</span>${hairButtons()}</div>
           <div class="pick"><span>Second colour</span><button data-face-part="tone" data-v="">None</button>${Object.entries(HAIR_TONES).map(([k, n]) => `<button data-face-part="tone" data-v="${k}">${n}</button>`).join('')}</div>
           ${swatches('hairColour2', 'Second hair colour')}
           <div class="pick"><span>Facial hair</span><button data-beard="">None</button>${Object.entries(BEARDS).map(([k, n]) => `<button data-beard="${k}">${n}</button>`).join('')}</div>
@@ -179,13 +196,19 @@ export function openCreation() {
         </div>
       </div>
     </div>`,
-  [['Start farming', finish, true]], { wide: 'xl' });
+  salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { wide: 'xl' });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
   pressed();
   if (!loop) loop = requestAnimationFrame(animate);
 }
 
 on('game:loaded', () => { if (!G.S.profile) openCreation(); });
+on('ui:salon', openSalon);   // 180i
+function keepSalon() {
+  const { petLook, ...rest } = draft;
+  if (finishSalon(rest.look) === 'poor') return;
+  salon = false; draft = null; closeModal();
+}
 
 $('#mbody').addEventListener('click', (e) => {
   if (!draft || !$('#cPreview')) return;
@@ -195,7 +218,7 @@ $('#mbody').addEventListener('click', (e) => {
   else if (at('[data-cturn]')) facing = (facing + +at('[data-cturn]').dataset.cturn + TURN.length) % TURN.length;
   else if (at('[data-czoom]')) zoom = Math.max(0, Math.min(ZOOM.length - 1, zoom + +at('[data-czoom]').dataset.czoom));
   else if (at('[data-cwalk]')) walking = !walking;
-  else if (at('[data-crandom]')) Object.assign(draft.look, randomLook(Math.random, Object.keys(HAIR_STYLES), Object.keys(BEARDS), FACE_KEYS));
+  else if (at('[data-crandom]')) Object.assign(draft.look, randomLook(Math.random, randomHair(), Object.keys(BEARDS), FACE_KEYS));
   else if (at('[data-face-part]')) { const k = at('[data-face-part]').dataset.facePart; draft.look[k === 'tone' ? 'hairTone' : k] = at('[data-face-part]').dataset.v; }   // 180b; 180c: the hair's second colour
   else if (at('[data-mark]')) { const k = at('[data-mark]').dataset.mark, m = draft.look.marks || []; draft.look.marks = m.includes(k) ? m.filter((x) => x !== k) : [...m, k]; }
   else if (look) draft.look[look.dataset.look] = look.dataset.v;

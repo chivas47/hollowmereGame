@@ -40,6 +40,11 @@ export const CLOTHES = {
   // Hats (you start with the straw hat)
   straw:     { name: 'Straw hat',        slot: 'hat', color: '#d9a441', band: '#b5452f', style: 'straw' },
   cap:       { name: 'Red cap',          slot: 'hat', color: '#c8352f', style: 'cap', from: 'radish' },
+  // 180i: festival looks, bought at a festival's stall (data/festivals.js stall wear), never sewn.
+  beret:       { name: 'Wool beret',       slot: 'hat', color: '#b5452f', style: 'beret', found: true },
+  lanternhat:  { name: 'Lantern hat',      slot: 'hat', color: '#3f3a5a', band: '#e9c46a', style: 'pointed', found: true },
+  ribbondress: { name: 'Ribbon dress',     slot: 'pants', color: '#e48aa8', style: 'dress', found: true },
+  frostcoat:   { name: 'Frostlight coat',  slot: 'jacket', color: '#b5452f', style: 'coat', found: true },
   beanie:    { name: 'Hollow beanie',    slot: 'hat', color: '#7a4a2a', style: 'beanie', from: 'mushroom' },
   eggwreath: { name: 'Egg-hunt wreath',  slot: 'hat', color: '#f2a0c0', band: '#f4ead2', style: 'garland' },   // v54: the egg hunt's prize
   garland:   { name: 'Sorrel garland',   slot: 'hat', color: '#8fd06a', band: '#e9b44c', style: 'garland', from: 'sorrel' },

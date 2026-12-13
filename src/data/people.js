@@ -24,7 +24,8 @@
 import { PERSON } from './personSheet.js';
 
 export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding',
-  wavy: 'Wavy', coily: 'Coily', braids: 'Braids', locs: 'Locs', bob: 'Bob', buzz: 'Buzz cut' };   // 180c: the last six
+  wavy: 'Wavy', coily: 'Coily', braids: 'Braids', locs: 'Locs', bob: 'Bob', buzz: 'Buzz cut',   // 180c: the last six
+  pigtails: 'Pigtails', swept: 'Swept' };   // 180i: festival style cards (data/salon.js LOCKED_HAIR)
 export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goatee', stubble: 'Stubble', sideburns: 'Sideburns', chinstrap: 'Chinstrap' };   // 180c: the last three
 // 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person.py (tone parts).
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };

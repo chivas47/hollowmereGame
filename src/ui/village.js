@@ -9,7 +9,7 @@ import { canDeliver, deliver } from '../systems/quests.js';
 import { PROJECTS } from '../data/projects.js';
 import { funded, fundProject } from '../systems/projects.js';
 import { affordable } from '../systems/upgrades.js';
-import { nextFestival, contestItems, enterContest, buyStall, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange } from '../systems/festivals.js';
+import { nextFestival, contestItems, enterContest, buyStall, stallOwned, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange } from '../systems/festivals.js';
 import { CLOTHES } from '../data/clothing.js';
 import { markLabel, ORDERS } from '../data/orders.js';
 import { SHOW, TEMPERAMENTS } from '../data/temperament.js';   // 146
@@ -131,7 +131,7 @@ function festival() {
   }
   if (f.stall) {   // v335: any festival with a stall (the market's, the egg hunt's seeds)
     html += `<p class="role">You have <b>${fmtGold(G.S.gold)}</b>.</p>` + f.stall.map((it) => shopRow({ icon: offerIcon(it), title: it.label, detail: it.desc, price: it.cost,   // 125b
-      btns: `<button data-stall="${it.key}" ${G.S.gold < it.cost || (it.once && G.S.wish[it.once]) ? 'disabled' : ''}>Buy</button>` })).join('');
+      btns: stallOwned(it) ? '<span class="role">You have it.</span>' : `<button data-stall="${it.key}" ${G.S.gold < it.cost || (it.once && G.S.wish[it.once]) ? 'disabled' : ''}>Buy</button>` })).join('');   // 180i: a look, once
   }
   openModal(html, [['Leave', closeModal, true]]);
 }
