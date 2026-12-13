@@ -111,6 +111,7 @@ export const GAME_MODULES = [
   './systems/hints.js',
   './systems/undo.js',
   './systems/clothing.js',
+  './systems/outfits.js',
   './systems/treasure.js',
   './systems/guild.js',
   './systems/bestiary.js',

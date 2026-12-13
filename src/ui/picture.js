@@ -52,6 +52,16 @@ export function clothesIcon(slot, k) {
   looks.set(key, url);
   return url;
 }
+// 180f: a saved outfit on your farmer: its pieces, its glasses and jewellery.
+export function outfitIcon(o) {
+  const pal = outfitPal({ ...G.S.profile, look: { ...G.S.profile?.look, ...o.adorn } }, o.pieces), key = JSON.stringify(pal);
+  if (looks.has(key)) return looks.get(key);
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
+  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  const url = cv.toDataURL();
+  looks.set(key, url);
+  return url;
+}
 export const glyph = (name) => glyphURL(name);
 
 // ---- Pieces (HTML) ----

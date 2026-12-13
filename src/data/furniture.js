@@ -54,8 +54,8 @@ export const FURNITURE = {
   cherryhutch:   { name: 'Cherry hutch',       shape: 'hutch',     set: 'kitchen',  cost: 1500, colors: ['#8a3f2a', '#f4ead2'], stock: 'week' },
   pinebed:       { name: 'Pine bed',           shape: 'bed',       set: 'bedroom',  cost: 2000, colors: ['#d9c39a', '#5f8fb5'] },
   quiltbed:      { name: 'Quilted bed',        shape: 'bed',       set: 'bedroom',  cost: 2500, colors: ['#a5753f', '#b5452f'], stock: 'week' },
-  oakwardrobe:   { name: 'Oak wardrobe',       shape: 'wardrobe',  set: 'bedroom',  cost: 1500, colors: ['#a5753f', '#6e4626'] },
-  paintwardrobe: { name: 'Painted wardrobe',   shape: 'wardrobe',  set: 'bedroom',  cost: 1800, colors: ['#5f8fb5', '#e9c46a'], stock: 'week' },
+  oakwardrobe:   { name: 'Oak wardrobe',       shape: 'wardrobe',  set: 'bedroom',  cost: 1500, colors: ['#a5753f', '#6e4626'], station: 'outfits' },   // 180f: your saved outfits
+  paintwardrobe: { name: 'Painted wardrobe',   shape: 'wardrobe',  set: 'bedroom',  cost: 1800, colors: ['#5f8fb5', '#e9c46a'], stock: 'week', station: 'outfits' },   // 180f: your saved outfits
   bedcandles:    { name: 'Bedside candles',    shape: 'candles',   set: 'bedroom',  cost: 350,  colors: ['#f4ead2', '#a5753f'] },
   rosevase:      { name: 'Rose vase',          shape: 'vase',      set: 'bedroom',  cost: 450,  colors: ['#e2707a', '#5f8fb5'] },
   rockingchair:  { name: 'Rocking chair',      shape: 'rocker',    set: 'bedroom',  cost: 900,  colors: ['#a5753f', '#6e4626'] },
@@ -72,7 +72,7 @@ export const FURNITURE = {
   shiplantern:   { name: 'Ship lantern',       shape: 'lantern',   set: 'seaside',  cost: 700,  colors: ['#3f4850', '#e9c46a'] },
   seavase:       { name: 'Sea-glass vase',     shape: 'vase',      set: 'seaside',  cost: 500,  colors: ['#5f8fb5', '#e9c46a'] },
   bluerocker:    { name: 'Blue rocker',        shape: 'rocker',    set: 'seaside',  cost: 1100, colors: ['#5f8fb5', '#3d6a8f'], stock: 'week' },
-  seawardrobe:   { name: 'Seaside wardrobe',   shape: 'wardrobe',  set: 'seaside',  cost: 1600, colors: ['#bfe0f2', '#3d6a8f'], stock: 'week' },
+  seawardrobe:   { name: 'Seaside wardrobe',   shape: 'wardrobe',  set: 'seaside',  cost: 1600, colors: ['#bfe0f2', '#3d6a8f'], stock: 'week', station: 'outfits' },   // 180f: your saved outfits
   logbench:      { name: 'Log bench',          shape: 'bench',     set: 'woodland', cost: 450,  colors: ['#6e4626', '#5d8a4a'] },
   mossvase:      { name: 'Moss vase',          shape: 'vase',      set: 'woodland', cost: 400,  colors: ['#5d8a4a', '#8a5a32'] },
   forestlantern: { name: 'Forest lantern',     shape: 'lantern',   set: 'woodland', cost: 650,  colors: ['#5c371e', '#f0cc6a'] },
