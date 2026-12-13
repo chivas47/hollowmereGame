@@ -10,6 +10,8 @@
 //   shiver   the shoulders shaking (`when` cold: a cold hour out of doors)
 //   stamp    stamping the feet warm (`when` snow, out of doors)
 //   fan      fanning the face with a hand (`when` hot: a sunny summer afternoon out of doors)
+//   whistle  180h: lips pursed, a note or two drifting up
+//   tap      180h: a foot tapping, waiting
 // every: [min, max] seconds between idles. dur: seconds an idle lasts. hours: [from, to) clock hours it can happen.
 export const IDLE = {
   every: [6, 14],
@@ -23,21 +25,23 @@ export const IDLE = {
     shiver:  { dur: 1.3, when: 'cold' },
     stamp:   { dur: 1.4, when: 'snow' },
     fan:     { dur: 1.6, when: 'hot' },
+    whistle: { dur: 2.2 },
+    tap:     { dur: 1.6 },
   },
 };
 // Everyone looks round, stretches in the morning, yawns at night, scratches their head and rocks on their heels now
 // and then, and feels the weather. Weights: how often each comes up for everyone, and for some, more of one thing,
 // from who they are (a clockmaker with a watch, the mail carrier on the clock, a restless child).
-export const IDLE_WEIGHTS = { look: 3, stretch: 1, yawn: 1, scratch: 1, rock: 1, shiver: 3, stamp: 2, fan: 2 };
+export const IDLE_WEIGHTS = { look: 3, stretch: 1, yawn: 1, scratch: 1, rock: 1, shiver: 3, stamp: 2, fan: 2, whistle: 1, tap: 1 };
 export const IDLE_PEOPLE = {
   wilmot: { watch: 4 },   // the town hall clock is his
-  juno:   { watch: 2 },   // the round runs to time
+  juno:   { watch: 2, tap: 1 },   // the round runs to time
   sabine: { watch: 3 },   // the trains
   emmet:  { watch: 1 },
   aldous: { watch: 1, scratch: 2 },   // turning over a puzzle
   maren:  { watch: 1 },
   hob:    { yawn: 2 },    // late nights at the Lantern
-  lio:    { stretch: 2, rock: 2 },   // keeping time
+  lio:    { stretch: 2, rock: 2, whistle: 3, tap: 2 },   // keeping time
   pip:    { look: 5, rock: 4 },      // never still
   kit:    { rock: 2, scratch: 2 },   // working something out
   tavi:   { look: 2, scratch: 1 },   // always taking in the lie of the land
@@ -69,3 +73,13 @@ export const BENCH = { chance: 0.35, reach: 8, sit: [18, 32] };
 // Stepping aside: someone walking whose next tile is the one you stand on goes round you; with no way round they wait,
 // and after `wait` seconds walk on (as before).
 export const STEP_ASIDE = { cost: 40, wait: 3 };
+
+// 180h: faces, drawn over the face (render/bodyLanguage.js drawFace) for `dur` seconds: happy (eyes creased shut, a
+// smile, a blush), sad (a tear, the mouth turned down), surprised (eyes wide, the mouth an O, a hop).
+export const FACES = { happy: { dur: 1.6 }, sad: { dur: 2.2 }, surprised: { dur: 1.2 } };
+// A neighbour's face while an emote shows (data/emotes.js).
+export const EMOTE_FACE = { love: 'happy', happy: 'happy', frown: 'sad', angry: 'sad', sigh: 'sad', surprise: 'surprised' };
+// Yours (systems/faces.js), on these events: a skill level, a quest, order or challenge done (happy); a legendary
+// fish or a mimic waking (surprised); fainting, or a neighbour hating your gift (sad).
+export const PLAYER_FACES = { 'skill:level': 'happy', 'quest:done': 'happy', 'order:done': 'happy', 'challenge:done': 'happy',
+  legendary: 'surprised', 'monster:wake': 'surprised', 'player:fainted': 'sad', hated: 'sad' };

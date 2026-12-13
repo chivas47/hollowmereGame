@@ -105,6 +105,7 @@ import './systems/undo.js';
 import './systems/clothing.js';
 import './systems/outfits.js';   // 180f
 import './systems/persona.js';   // 180g
+import './systems/faces.js';   // 180h
 import './systems/treasure.js';
 import './systems/guild.js';
 import './systems/bestiary.js';   // 85c: kinds met and their drops

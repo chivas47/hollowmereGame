@@ -41,10 +41,10 @@ import { MOTION } from '../data/animation.js';
 import { lean } from './wind.js';
 import { tileOf, playerTile, tendsSoil } from './world.js';
 import { tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from './bodyLanguage.js';
-import { STEP_ASIDE, HOT } from '../data/bodyLanguage.js';
+import { STEP_ASIDE, HOT, EMOTE_FACE } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
 import { KIDS, SPLASH } from '../data/weatherMoves.js';
-import { idlePose, drawIdle, waveAct, standing } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, waveAct, standing, drawFace } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
@@ -495,6 +495,7 @@ export function giveGift(n, item) {
   if (st.dating) for (const id of CANDIDATES) if (id !== n.id && dating(id)) gain(id, -JEALOUSY);
   const kind = giftTier(d, item), bday = isBirthday(d);
   if (GIFT_EMOTE[kind]) emote(n.id, GIFT_EMOTE[kind]);   // v124: delight, a frown or worse
+  emit('gift:given', { id: n.id, item, kind });   // 180h: your face falls at a hated one (systems/faces.js)
   gain(n.id, GIFT_POINTS[kind] * (bday ? BIRTHDAY_MULT : 1));
   st.known = { ...(st.known || {}), [item]: kind };   // v48: shown in the social menu
   const extra = applyReward(n);
@@ -543,7 +544,9 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
       const head = headShift(look, body), hx = px + head.x, hy = y + head.y;
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
       drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act, ...body });
-      if (blinks(n, i)) drawBlink(c, hx, hy, dir, look);
+      const face = e && EMOTE_FACE[e.kind];   // 180h: the face goes with the emote
+      if (face) drawFace(c, hx, hy, dir, look, face, e.k);
+      else if (blinks(n, i)) drawBlink(c, hx, hy, dir, look);
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);
       if (idle && act === pose.act) drawIdle(c, hx, hy, dir, look, idle.kind, idle.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, hx, hy, dir, look, t, i);   // 134d: the weather on them

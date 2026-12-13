@@ -66,7 +66,7 @@ src/
     hud.js            v322: HUD_LAYOUTS (over the field, beside it), firstLayout(saved, hasFarm): a new player starts over the field, a browser with a farm keeps the side column
     partner.js        v129: PARTNER (the second farmer's name, speed, look, where they stand beside you); v130: what only you can do (yours)
     emotes.js         v124: EMOTES (each reaction's length and gesture), GIFT_EMOTE by taste tier, SIGH (rain)
-    bodyLanguage.js   134f: IDLE kinds and timing (when: cold, snow, hot), IDLE_WEIGHTS and IDLE_PEOPLE, BREATH, SHIFT, HOT, PLAYER_IDLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE
+    bodyLanguage.js   134f: IDLE kinds and timing (when: cold, snow, hot), IDLE_WEIGHTS and IDLE_PEOPLE, BREATH, SHIFT, HOT, PLAYER_IDLE, NOTICE (turn and wave distances), BENCH breaks, STEP_ASIDE; 180h FACES, EMOTE_FACE, PLAYER_FACES
     weatherMoves.js   134e: PACE (weather, evening, people), COVER (rain and shade under trees), KIDS, SPLASH, SNOWBALL, SWEEP (who sweeps where the morning after a storm)
     conversations.js  134h: QUESTION (chance, gap), TONE_POINTS, LATER (days an answer is brought up), NOTICE, QUESTIONS (ask, who, replies: label, tone, reply, later { line, when }), NOTICES
     moods.js          134i: MOODS (pace, voice, hello, emote, every), BASE, WEATHER_PULL, LIFE (per neighbour: up, down, lines), FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL (chance, who, call), ILL_LINES, SAID_CHANCE, MOOD_LINES
@@ -141,6 +141,8 @@ src/
     farmPerks.js      layout perks: quarry rocks, crates, regrowing stumps, farm forage, farm slimes
     clothing.js       wardrobe, outfit, tailoring, dyeing, mannequins, shoe defense
     outfits.js        180f: saved outfits (G.S.outfits), each season's outfit put on at its first morning
+    faces.js          180h: your face for a moment (showFace, faceOf, faceFor) on skill:level, quest:done, order:done, challenge:done, monster:wake, player:fainted, fish:landed (legendary), gift:given (hated)
+    run.js            180h: runStep(st, dt, { held, riding, energy }) -> { mult, spend }, the run's pace and energy
     persona.js        180g: aboutFarmer (pronouns in a line), cleanPersona, giveBackground, remarks and gossip about you
     house.js          the farmhouse: door, bed, catalogue sales, decor, renovations, furniture drawing, turning placed furniture (turnFurniture, R key, v99); v331: weeklyStock(day) (collector's pieces in rounds, worked out from the day, no save data), onSale, the collection (G.S.house.owned; setOwned, collected)
     undo.js           undo of the player's own places, pick-ups and turns today (G.S.placed only; U, Ctrl+Z, the menu's Undo) (v99)
@@ -321,7 +323,7 @@ src/
     doings.js         v147: drawDoing(c, px, py, dir, kind, t, look, { layer, moving, walkT }), the props (v191: letter-row sprites over one shared PAL) neighbours hold or set down (DOING_KINDS). 134a: each held prop marks its grips; heldParts() moves it to the sprite's real hand, closes a hand over each grip with a sleeve reaching when needed, draws it behind the body facing away (layer 'behind', before the person); worn doings (the satchel) are the look's gear
     weatherwear.js    134d: drawUmbrella (shaft from the umbrella pose's hand, PERSON.poseHands, the fist closed over it and a hooked handle below; from the side the fist is in front of the chest and the shaft rises along the front of the face; walking it bobs with the body, walkSink; canopy between hand and head, drops bouncing off), drawBreath; 134e: drawSplash (a child's step in rain); 134g: drawUmbrella's toward (leaning and wider over a friend sharing it); drawn over the person by systems/npcs.js
     neighbourTalk.js  134g: drawSaying(c, x, bottom, text), a small speech card wrapped to the line's width
-    bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act, rise, step, tilt }, standing(pose, lean, breath) (drawPerson's upper/rise/step) (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes), waveAct(k)
+    bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act, rise, step, tilt }, standing(pose, lean, breath) (drawPerson's upper/rise/step) (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes; 180h a whistle), waveAct(k); 180h drawFace(c, px, py, dir, look, kind, k), faceLift
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
     arcade.js         the arcade cabinets' screens (v70)
@@ -635,7 +637,8 @@ One engine draws every dark and every light; no system draws its own shade.
 | `player:blocked` | {x, y, who} | monsters.js, health.js (v227: a hit turned by the sword's block) | specials (spark and sound) |
 | `mine:faint` | none | health.js | mine.js (carry out) |
 | `gather` | {skill, xp, item?, n?} | farming, giants, clearing, forage, fishing, mine, monsters, coop, barn, books | skills.js (XP, bonus item), books.js (mastery XP, book finds) |
-| `skill:level` | {skill, level} | skills.js | professions (offer a choice, combat health) |
+| `skill:level` | {skill, level} | skills.js | professions (offer a choice, combat health), faces.js (180h: happy) |
+| `gift:given` | {id, item, kind} | npcs.js (180h) | faces.js (a hated gift: sad) |
 | `upgraded` | key | upgrades.js | house.js (rebuild the farmhouse rooms), news.js (137a: a farmhouse tier is news) |
 | `site:moved` | building key | sites.js | coop, barn (animals back in the yard), stable (horse home) |
 | `picked` | the placed object | placeables.js (pick up, or knocked out of place on load) | storage.js (a chest's contents to the lost and found, v71) |

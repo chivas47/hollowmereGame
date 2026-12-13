@@ -14,7 +14,8 @@ import { lean } from './wind.js';
 import { drawHeld, drawRod, drawCrafted, swingAngle, heldAngle, handPoint, drawTinted } from '../render/animation.js';
 import { drawHeldPose } from '../render/holding.js';
 import { DIRS, OPPOSITE } from '../core/constants.js';
-import { MOTION, HURT } from '../data/animation.js';
+import { MOTION, HURT, RUN } from '../data/animation.js';
+import { runStep } from './run.js';   // 180h
 import { tinted } from './health.js';
 import { rng } from '../render/pixel.js';
 import { seated } from './seats.js';
@@ -22,7 +23,8 @@ import { SEATS } from '../data/seats.js';
 import { grips } from './ice.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { tickIdle, idleOf, leanOf, breathOf } from './bodyLanguage.js';
-import { idlePose, drawIdle, standing } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, standing, drawFace, faceLift } from '../render/bodyLanguage.js';
+import { faceOf } from './faces.js';   // 180h
 import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
 import { underSky } from '../data/weather.js';
@@ -61,16 +63,19 @@ addUpdater((dt) => {
   }
   const was = G.moving;
   G.moving = !!(dx || dy);
-  if (!G.moving) { walked(S, 0, 0); if (was) M.settle = MOTION.settle; M.ease = 0; return; }
+  if (!G.moving) { walked(S, 0, 0); if (was) M.settle = MOTION.settle; M.ease = 0; G.running = false; return; }
   if (!was) G.walkT = 0;   // every walk starts on the same foot
   const dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   if (dir === OPPOSITE[S.dir] && !G.riding) { M.via = SIDE[S.dir]; M.turn = MOTION.turn; M.ease = Math.min(M.ease, 0.4); }
   S.dir = dir;
   M.ease = Math.min(1, M.ease + dt / MOTION.accel);
-  const step = SPEED * (G.riding ? STABLE.speed : 1) * speedMult() * dt * (dx && dy ? 0.7071 : 1) * M.ease;   // v35: speed buffs
+  const run = runStep(M, dt, { held: !!G.keys.run, riding: !!G.riding, energy: S.energy });   // 180h
+  if (run.spend) S.energy -= run.spend;
+  const step = SPEED * (G.riding ? STABLE.speed : 1) * speedMult() * run.mult * dt * (dx && dy ? 0.7071 : 1) * M.ease;   // v35: speed buffs
   moveBox(S, dx * step, dy * step);
   walked(S, dx * step / dt, dy * step / dt);   // v375: carried onto ice
-  G.walkT += dt;
+  G.walkT += dt * (run.mult > 1 ? RUN.stride : 1);
+  G.running = run.mult > 1;
   takeExit();
 });
 
@@ -125,6 +130,8 @@ const shown = () => (M.turn > 0 && G.moving ? M.via : M.glance || me().dir);
 function drawBody(c, x, y, moving) {
   const a = G.anim, pal = outfitPal(G.S.profile, G.S.outfit);
   let ox = 0, oy = G.bounce > 0 ? -Math.round(Math.sin((G.bounce / 0.15) * Math.PI) * 1.5) : 0;
+  const face = faceOf(ME);   // 180h: happy, sad or surprised for a moment (systems/faces.js)
+  if (face) oy -= faceLift(face.kind, face.k);
   if (M.settle > MOTION.settle / 2 && !a) oy += 1;   // v115: knees give a little on stopping
   if (a?.kind === 'place') oy += Math.round(Math.sin(Math.min(1, a.t / a.dur) * Math.PI) * 2);
   else if (a && a.kind !== 'crafted' && a.kind !== 'rod') {   // lean back on the wind-up, forward on the strike
@@ -141,8 +148,11 @@ function drawBody(c, x, y, moving) {
   const body = still ? standing(pose || { rise: 0, step: 0, tilt: 0 }, leanOf(ME), breathOf(MY_BREATH, performance.now() / 1000)) : {};
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
   drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
-  if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);
-  if (idle) drawIdle(c, hx, hy, dir, pal, idle.kind, idle.k);
+  if (face) drawFace(c, hx, hy, dir, pal, face.kind, face.k);
+  else {
+    if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);
+    if (idle) drawIdle(c, hx, hy, dir, pal, idle.kind, idle.k);
+  }
   if (tail) lowered(c, tail, x, y);
   if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind);
   if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, me().dir, rodBend(), pal, me().dir !== 'up');

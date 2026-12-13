@@ -7,6 +7,7 @@ export const CONTROLS = [
   { id: 'down', label: 'Walk down', keys: ['KeyS', 'ArrowDown'] },
   { id: 'left', label: 'Walk left', keys: ['KeyA', 'ArrowLeft'] },
   { id: 'right', label: 'Walk right', keys: ['KeyD', 'ArrowRight'] },
+  { id: 'run', label: 'Run (hold): faster, a little energy', keys: ['ShiftLeft', 'ShiftRight'] },   // 180h
   { id: 'use', label: 'Use the tool, talk, open doors (hold to lift the fishing bar)', keys: ['Space', 'KeyE'] },
   ...HOTBAR.map((kind, i) => ({ id: `slot${i + 1}`, label: `Hotbar slot ${i + 1}`, keys: [`Digit${i + 1}`] })),
   { id: 'slot10', label: 'Item slot 1 (food and anything from the bag)', keys: ['Digit0'] },   // v300
