@@ -693,7 +693,7 @@ Nuno (December 2026): "Upgrade the character creation", with a full brief (body,
 | 180f | Saved outfits and seasons | feature | done (chivas47/hollowmereGame#555) | Save and switch outfits at the wardrobe; an optional outfit for each season, put on at the season's first morning. |
 | 180g | Pronouns, traits and background | feature | in progress (chivas47/hollowmereGame#556) | They, she or he; every line, letter and festival text about the farmer goes through it. Traits and a background neighbours react to, a background's small starting gift; favourite colour, season, flower and hobby. Nuno: they/she/he; two of ten traits, flavour only; six backgrounds, gifts about 150g; the typed favourite thing stays beside four picked favourites. |
 | 180h | Expressions and idles | feature | queued | More idle animations, a run, faces (happy, sad, surprised) on events; every part checked across sitting, sleeping, farming, fishing and cooking poses. |
-| 180i | A salon, and looks to unlock | feature | queued | Change hair, colours and face in the village (Stardew counterpart for its price); hairstyles and accessories sold or won at festivals, festival-only clothes. |
+| 180i | A salon, and looks to unlock | feature | in progress | Change hair, colours and face in the village (Stardew counterpart for its price); hairstyles and accessories sold or won at festivals, festival-only clothes. Nuno: Esme's mirror, 500g a visit; only new looks lock. |
 
 ## Done
 

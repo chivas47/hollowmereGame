@@ -152,7 +152,7 @@ const { CHALLENGES } = await load('data/challenges.js');
 const { ORDERS } = await load('data/orders.js');
 const { BUNDLES, stillNeeds, bundleDone, donate, payVault } = await load('systems/restoration.js');
 const { HALL } = await load('data/family.js');
-const { festivalToday, festivalOpen, contestItems, enterContest, nextFestival, grangeItems, grangeKind, judgeGrange } = await load('systems/festivals.js');
+const { festivalToday, festivalOpen, contestItems, enterContest, nextFestival, grangeItems, grangeKind, judgeGrange, buyStall, stallOwned } = await load('systems/festivals.js');
 const { showable, showScore, enterShow } = await load('systems/show.js');   // 146: the livestock class
 const { MINE, enterMine, leaveMine, checkpoints } = await load('systems/mine.js');
 const { distances } = await load('systems/hollowGen.js');
@@ -341,6 +341,11 @@ function simulate(runSeed) {
     const want = (k) => onSale(k, s) && !s.house.owned.includes(k) && FURNITURE[k].cost <= spare;
     const k = weeklyStock(s.day).find(want) || Object.keys(FURNITURE).filter((x) => !FURNITURE[x].stock && want(x)).sort((a, b) => FURNITURE[a].cost - FURNITURE[b].cost)[0];
     if (k) track('furniture', () => buyFurniture(k));
+    // 180i: a festival's looks (style cards, festival clothes) from the same spare gold, while its stall is open
+    const f = festivalToday(), looks = (f?.stall || []).filter((it) => (it.style || it.wear) && !stallOwned(it, s) && it.cost <= spare);
+    if (!looks.length) return;
+    if (s.time < 9 * 60) s.time = 9 * 60;   // the stalls open with the festival, as village() waits for a contest
+    if (festivalOpen()) for (const it of looks) track('looks', () => buyStall(it.key));
   }
 
   // Whether botSite would find a spot, without clearing anything.

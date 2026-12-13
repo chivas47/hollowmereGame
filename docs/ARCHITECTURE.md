@@ -48,6 +48,7 @@ src/
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
     persona.js        180g: PRONOUNS, TRAITS, BACKGROUNDS (gifts), LIKES, the lines about you
+    salon.js          180i: SALON (Esme, 500g a visit), LOCKED_HAIR (style cards), lookKey
     angling.js        CATCH (the catch bar), BAIT, TACKLE, BOBBERS, TRASH, RECYCLE, FISH_TREASURE (v41)
     books.js          BOOKS (skill, primer, power), BOOK_FIND, MASTERY_XP, PERKS, SHRINE (v40)
     forge.js          VENT, FORGE_GEMS, enchantments, TRINKETS (v39)
@@ -142,6 +143,7 @@ src/
     clothing.js       wardrobe, outfit, tailoring, dyeing, mannequins, shoe defense
     outfits.js        180f: saved outfits (G.S.outfits), each season's outfit put on at its first morning
     persona.js        180g: aboutFarmer (pronouns in a line), cleanPersona, giveBackground, remarks and gossip about you
+    salon.js          180i: Esme's mirror (interaction 72 on her cottage's salon piece, while she is home: ui:salon, ui/creation.js openSalon), hairOpen, startingHair, keepLook; G.S.looksOwned cleaned on load
     house.js          the farmhouse: door, bed, catalogue sales, decor, renovations, furniture drawing, turning placed furniture (turnFurniture, R key, v99); v331: weeklyStock(day) (collector's pieces in rounds, worked out from the day, no save data), onSale, the collection (G.S.house.owned; setOwned, collected)
     undo.js           undo of the player's own places, pick-ups and turns today (G.S.placed only; U, Ctrl+Z, the menu's Undo) (v99)
     hints.js          facts() and hintsNow() for the journal and the morning tip; the tool tip after three silent presses of Use (G.S.hints) (v101)
@@ -443,6 +445,7 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 | 74 | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
 | 73 | trees.js | Facing a fruit tree (pick fruit) |
 | 72 | wing.js | Facing a cart stop Ç (opens the cart line, ui:carts), the plaque, rubble or planter Ž (v108) |
+| 72 | salon.js | 180i: Esme's mirror in her cottage, while she is home (ui:salon) |
 | 73 | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
 | 73 | vignettes.js | Facing a small story outdoors Ѫ (reads it) (v111) |
 | 73 | traditions.js | Facing the wishing stone Ӂ in the village (today's blessing) (v110) |

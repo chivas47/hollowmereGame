@@ -10,6 +10,9 @@ export const FESTIVALS = [
     key: 'blossom', name: 'Blossom Show', season: 'Spring', day: 9, kind: 'contest', accepts: 'produce',
     intro: 'Bring your finest fresh crop or forage. The judges look at quality, which here means price.',
     ranks: [{ min: 100, label: 'First prize', gold: 600 }, { min: 45, label: 'Second prize', gold: 250 }, { min: 0, label: 'A kind mention', gold: 80 }],
+    // 180i: festival looks at 1,000g each (Stardew's egg festival sells its straw hat for 1,000g). style: a style card
+    // for Esme's mirror (G.S.looksOwned); wear: a piece for the wardrobe. Each once.
+    stall: [{ key: 'card_pigtails', label: 'Style card: pigtails', cost: 1000, desc: 'Esme cuts it at her mirror, on the east road.', style: 'hair:pigtails' }],
     lines: {
       ines: 'The bees are drunk on blossom this week. So is half the village.',
       bram: 'I judged this once. Never again. Everyone has a cousin.',
@@ -74,6 +77,8 @@ export const FESTIVALS = [
     key: 'ribbondance', name: 'Ribbon Dance', season: 'Spring', day: 24, kind: 'dance',
     intro: 'A ribbon pole stands in the meadow by the square. Couples dance around it, weaving the ribbons as they go.',
     dance: { hearts: 4, pts: 100 },
+    stall: [{ key: 'ribbondress', label: 'Ribbon dress', cost: 1000, desc: 'Only sold at the Ribbon Dance. Worn in the trousers slot.', wear: 'ribbondress' },   // 180i
+      { key: 'beret', label: 'Wool beret', cost: 1000, desc: 'A soft hat, tipped to one side.', wear: 'beret' }],
     lines: {
       ines: 'The ribbons are dyed with my own flowers. The blue is from cornflowers. Mostly.',
       bram: 'I set the pole. Straight as a plumb line. The dancing I leave to others.',
@@ -101,6 +106,7 @@ export const FESTIVALS = [
   {
     key: 'grangefair', name: 'Grange Fair', season: 'Autumn', day: 16, kind: 'grange',
     intro: 'Every farm sets out a display of its best. Nine slots, and the judges like variety as much as quality.',
+    stall: [{ key: 'card_swept', label: 'Style card: swept', cost: 1000, desc: 'A long fringe swept to one side. Esme cuts it at her mirror.', style: 'hair:swept' }],   // 180i
     grange: {
       slots: 9, base: 14, kinds: 6, perKind: 5, empty: 2,
       quality: [0, 1, 2, 3], price: [[300, 4], [200, 3], [90, 2], [20, 1]],
@@ -138,6 +144,7 @@ export const FESTIVALS = [
     key: 'mazenight', name: 'Maze Night', season: 'Autumn', day: 27, kind: 'maze', hours: { from: 22 * 60, to: 23 * 60 + 50 },
     intro: 'Lanterns lead to a hedge maze on the edge of the village. Something gilded waits at its heart.',
     maze: { prize: 'gildedgourd' },
+    stall: [{ key: 'lanternhat', label: 'Lantern hat', cost: 1000, desc: 'Tall and pointed, with a gold band. Only sold on Maze Night.', wear: 'lanternhat' }],   // 180i
     lines: {
       ines: 'I went in once and came out at dawn. Do not tell anyone.',
       bram: 'I planted those hedges forty years ago. Even I get lost.',
@@ -153,6 +160,7 @@ export const FESTIVALS = [
     stall: [
       { key: 'lantern', label: 'Frost lantern', cost: 350, desc: 'Decoration for the farm. Glows at night.', placeable: true },
       { key: 'cider', label: 'Warm cider', cost: 60, desc: 'Drink it now: restores 60 energy.', energy: 60 },
+      { key: 'frostcoat', label: 'Frostlight coat', cost: 1000, desc: 'A red winter coat, only sold at the market. Worn over your shirt.', wear: 'frostcoat' },   // 180i
       // v35: one wishfruit, once (Stardew's fair sells a stardrop for 2,000 star tokens).
       { key: 'wishfruit', label: 'Wishfruit', cost: 50000, desc: 'Eat it for 34 more max energy, for good. Only one.', item: 'wishfruit', once: 'market' },
     ],
