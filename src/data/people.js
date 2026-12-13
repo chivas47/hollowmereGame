@@ -14,6 +14,7 @@
 //   nose, mouth, face 180b: a NOSES, MOUTHS or FACES key, or none (the face every body had)
 //   marks      180b: a list of MARKS keys (freckles, a mole...), drawn in that order
 //   hairTone, hairColour2  180c: a HAIR_TONES key or none, and the second colour (the hair's own if none)
+//   bodyType   180d: a BODY_TYPES key or none (the build every body had); worn parts (body, outfit, bag, sleeves) follow it
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
 import { PERSON } from './personSheet.js';
@@ -37,7 +38,10 @@ export const NOSES = { small: 'Small', broad: 'Broad', long: 'Long' };
 export const MOUTHS = { smile: 'Smile', grin: 'Grin', small: 'Small' };
 export const FACES = { square: 'Square jaw', full: 'Full cheeks' };
 export const MARKS = { freckles: 'Freckles', mole: 'Mole', scar: 'Scar', birthmark: 'Birthmark', tattoo: 'Tattoo' };
-export const EYE_INK = '#2b211a';   // the eye colour of a look that names none   // styles with loose hair for the wind to catch (render/sprites.js flutter)
+export const EYE_INK = '#2b211a';   // the eye colour of a look that names none
+// 180d: builds and heights, reshaped from the adult's own frames by tools/sprites/person.py (outfits follow). Tall and
+// petite move the head a pixel (PERSON.bodies dy). A child keeps a child's body.
+export const BODY_TYPES = { slim: 'Slim', broad: 'Broad', round: 'Round', tall: 'Tall', petite: 'Petite' };
 
 const known = (part, k) => (PERSON.styles[part].includes(k) ? k : null);
 
@@ -45,7 +49,7 @@ const known = (part, k) => (PERSON.styles[part].includes(k) ? k : null);
 export function lookOf(p) {
   const child = !!p.small;
   return {
-    body: child ? 'child' : 'adult',
+    body: child ? 'child' : known('body', p.bodyType || '') || 'adult',   // 180d
     hair: known('hair', p.hairStyle || (p.long ? 'long' : 'short')) || 'short',
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
     outfit: child ? null : known('outfit', p.outfit || ''),
@@ -75,8 +79,9 @@ export function personParts(p) {
     }
     return out;
   };
+  const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
   return {
-    body: bands([L.body === 'child' ? 'body:child' : 'body', L.outfit && `outfit:${L.outfit}`, L.gear && `gear:${L.gear}`, L.arms && `arms:${L.arms}`]),
+    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
       ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,

@@ -10,7 +10,7 @@ import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '.
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
@@ -20,7 +20,7 @@ import { $, $$, esc } from './dom.js';
 export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };   // 180b: Face
 const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
 const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
-const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES) };   // 180c: tones
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES) };   // 180c: tones; 180d: bodies
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -111,6 +111,7 @@ export function openCreation() {
       <div class="cside">
         <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${Object.entries(CREATOR_TABS).map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
         <div data-cpanel="look">
+          <div class="pick"><span>Body</span><button data-look="bodyType" data-v="">Average</button>${Object.entries(BODY_TYPES).map(([k, n]) => `<button data-look="bodyType" data-v="${k}">${n}</button>`).join('')}</div>
           ${swatches('skin', 'Skin')}${swatches('hair', 'Hair colour')}
           <div class="pick"><span>Hair style</span>${Object.entries(HAIR_STYLES).map(([k, n]) => `<button data-hair-style="${k}">${n}</button>`).join('')}</div>
           <div class="pick"><span>Second colour</span><button data-face-part="tone" data-v="">None</button>${Object.entries(HAIR_TONES).map(([k, n]) => `<button data-face-part="tone" data-v="${k}">${n}</button>`).join('')}</div>

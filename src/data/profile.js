@@ -46,7 +46,7 @@ export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look })
 // A beard one time in three, glasses one in five; never a hat (a new farmer starts bare-headed). 180b: face, the
 // face's parts by kind ({ eyes, brows, nose, mouth, face, marks }: lists of keys): eyes and a colour always, brows
 // most of the time (in the hair's colour), a nose or a mouth half the time, a face shape one in three, each mark one
-// in eight. 180c: face.tones, the hair's second colours.
+// in eight. 180c: face.tones, the hair's second colours. 180d: face.bodies, body types (one look in two has one).
 export function randomLook(R, styles, beards, face = null) {
   const any = (a) => a[Math.floor(R() * a.length)];
   const hairStyle = any(styles);
@@ -56,5 +56,6 @@ export function randomLook(R, styles, beards, face = null) {
     nose: R() < 0.5 ? any(face.nose) : '', mouth: R() < 0.5 ? any(face.mouth) : '', face: R() < 1 / 3 ? any(face.face) : '',
     marks: face.marks.filter(() => R() < 1 / 8) });
   if (face?.tones) Object.assign(look, { hairTone: R() < 0.2 ? any(face.tones) : '', hairColour2: any(LOOKS.hair) });   // 180c: a second colour one time in five
+  if (face?.bodies) look.bodyType = R() < 0.5 ? any(face.bodies) : '';   // 180d
   return look;
 }

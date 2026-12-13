@@ -19,7 +19,7 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 // 134g: toward: [dx, dy] to a friend sharing it; the canopy leans their way to cover them both.
 // moving, walkT: walking, the umbrella goes up and down with the body's step (render/sprites.js walkSink).
 export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true, toward = null, moving = false, walkT = 0 } = {}) {
-  const X = Math.round(px), Y = Math.round(py) + walkSink(moving, walkT, look), [dx, dy] = PERSON.poseHands?.umbrella?.[dir] || [4, -8], hx = X + dx, hy = Y + dy;
+  const X = Math.round(px), Y = Math.round(py) + walkSink(moving, walkT, look), [dx, dy] = (PERSON.bodies?.[lookOf(look).body]?.poseHands || PERSON.poseHands)?.umbrella?.[dir] || [4, -8], hx = X + dx, hy = Y + dy;   // 180d: a body type's own hand
   const sx = toward ? Math.max(-6, Math.min(6, Math.round(toward[0] / 2))) : 0, sy = toward ? Math.max(-7, Math.min(0, Math.round(toward[1] / 2))) : 0;
   const cx = Math.round((hx + X) / 2) + sx, rim = Y - 20 + headDy(look) + sy, col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
   const lean = Math.max(-1, Math.min(1, Math.round(wind)));

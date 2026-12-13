@@ -21,7 +21,7 @@ test('every monster shape has its art, a strip of four 24 px frames', () => {
 test('every person style has its art: three rows of 16x20 frames, one or four columns (bodies five)', () => {
   for (const b of ['body', 'body-child']) assert.deepEqual(size(`art/person/${b}.png`), [80, 60], b);
   for (const [kind, styles] of Object.entries(PERSON.styles)) {
-    if (kind === 'arms' || kind === 'tone') continue;   // worked out from the body's hands (180c: tones from the hair's pixels)
+    if (kind === 'arms' || kind === 'tone' || kind === 'body') continue;   // worked out from the body's hands (180c: tones from the hair's pixels; 180d: body types from the adult's frames)
     for (const s of styles) {
       const path = `art/person/${kind}-${s}.png`;
       assert.ok(existsSync(path), path);

@@ -47,7 +47,7 @@ A person is built from parts stacked over each other, so one hat fits every head
 
 The face's parts (eyes, brows, nose, mouth, face shape, marks) are drawn under the hair, so a fringe or a beard covers them; draw them where the face is, rows 3 to 8 of the head.
 
-**Done for you:** a second hair colour for every style (highlights, roots, tips, two-tone, picked out of the style's own pixels, so a new hair style gets them all), the outline round every part, the one-pixel bob on walking frames, mirroring for left, hair trimmed to sit under a hat (`hair:<style>@hat`), the seated frames of hair and hats, and the idle poses (waving, stretching, holding a hat), which move the arms of the standing frame.
+**Done for you:** the body types (slim, broad, round, tall, petite: the adult's finished frames reshaped, so every outfit, satchel, sleeve and pose fits them with no new art), a second hair colour for every style (highlights, roots, tips, two-tone, picked out of the style's own pixels, so a new hair style gets them all), the outline round every part, the one-pixel bob on walking frames, mirroring for left, hair trimmed to sit under a hat (`hair:<style>@hat`), the seated frames of hair and hats, and the idle poses (waving, stretching, holding a hat), which move the arms of the standing frame.
 
 **A new style:** save a new file, for example `hat-sunhat.png`, rebuild, and give it a label so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: 'sunhat'`.
 

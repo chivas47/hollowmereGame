@@ -344,6 +344,70 @@ def hands():
             out[name][view] = per
     return out
 
+# 180d: body types. Each is the adult's finished frames reshaped, not redrawn, so every outfit, satchel, sleeve and
+# pose fits it: <part>^<type> bands for the body and every part worn on it (the head's parts are shared; a type that
+# moves the head says so in dy, like the child). The shirt's top row (the collar) and the trousers' top row (the hips)
+# are found in each frame's own body.
+#   slim    the torso and legs a pixel narrower each side (the two middle columns taken out)
+#   broad   a pixel wider each side from the collar down (the two middle columns doubled)
+#   round   a pixel wider each side from below the collar to the hips: a belly
+#   tall    a pixel more leg (the row under the hips doubled), the rest a pixel higher (dy -1)
+#   petite  a pixel less leg (the row under the hips taken out), the rest a pixel lower (dy 1)
+TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1}
+def worn(part): return part == 'body' or part.startswith(('outfit:', 'gear:', 'arms:'))
+
+def reshape(px, t, collar, hips):
+    out = {}
+    if t in ('slim', 'broad', 'round'):
+        lo, hi = (collar + 1, hips) if t == 'round' else (collar, H - 1)
+        for (x, y), c in px.items():
+            if not lo <= y <= hi: out[(x, y)] = c; continue
+            if t == 'slim':
+                if x <= 6: out[(x + 1, y)] = c
+                elif x >= 9: out[(x - 1, y)] = c
+            else:
+                out[(x - 1 if x <= 7 else x + 1, y)] = c
+                if x in (7, 8): out[(x, y)] = c   # the middle doubled
+        return out
+    leg = hips + 1   # tall and petite: the row under the hips
+    for (x, y), c in px.items():
+        if t == 'tall':
+            if y <= leg: out[(x, y - 1)] = c
+            if y >= leg: out[(x, y)] = c
+        else:
+            if y < leg: out[(x, y + 1)] = c
+            elif y > leg: out[(x, y)] = c
+    return out
+
+def body_types(frames):
+    """Adds the <part>^<type> bands to frames (band -> {frame: {(x, y): rgba}}) and returns each type's hands."""
+    worn_bands = [b for b in list(frames) if worn(b.split('|')[0])]
+    for fi in {f for b in worn_bands for f in frames[b]}:
+        collar = min((y for _, y in frames['body|shirt'].get(fi, {})), default=13)
+        hips = min((y for _, y in frames['body|pants'].get(fi, {})), default=17)
+        for b in worn_bands:
+            if fi not in frames[b]: continue
+            part, layer = b.split('|')
+            for t in TYPES: frames.setdefault(f'{part}^{t}|{layer}', {})[fi] = reshape(frames[b][fi], t, collar, hips)
+    out = {}
+    for t, dy in TYPES.items():
+        out[t] = {view: [sorted([x - 8, y - H] for (x, y), c in frames[f'body^{t}|skin'][v * STEPS + step].items() if c[0] == 255 and y - H >= -5 + dy)
+                         for step in range(STEPS)] for v, view in enumerate(VIEWS)}
+    return out
+
+UMBRELLA = {'down': [5, -8], 'up': [-6, -8], 'right': [4, -6], 'left': [-5, -6]}
+def typed_pose_hands(frames, first, t):
+    """180d: the umbrella pose's hand (UMBRELLA) moved as body_types moved that pose's frame for type t."""
+    k, out = POSES.index('umbrella'), {}
+    for v, view in enumerate(VIEWS):
+        fi = first + k * len(VIEWS) + v
+        collar = min((y for _, y in frames['body|shirt'].get(fi, {})), default=13)
+        hips = min((y for _, y in frames['body|pants'].get(fi, {})), default=17)
+        x, y = UMBRELLA[view]
+        (nx, ny), = list(reshape({(x + 8, y + H): 1}, t, collar, hips))[:1] or [(x + 8, y + H)]
+        out[view] = [nx - 8, ny - H]
+    return {'umbrella': out}
+
 def covered(base):
     """The body's pixels an overlay's outline must not cover: every tinted pixel and the eyes (ink, but part of the
     face; before, a hair's outline under the fringe sat on top of an eye)."""
@@ -371,7 +435,9 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
             for part in parts():
                 f = pose_frame(part, view, pose, solid)
                 for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[first + k * len(VIEWS) + v] = px
-    bands = sorted(frames, key=lambda b: (parts().index(b.split('|')[0]), LAYER_ORDER.index(b.split('|')[1])))
+    typed_hands = body_types(frames)   # 180d
+    kind = lambda part: (part.split('^')[0], list(TYPES).index(part.split('^')[1]) + 1 if '^' in part else 0)
+    bands = sorted(frames, key=lambda b: (parts().index(kind(b.split('|')[0])[0]), kind(b.split('|')[0])[1], LAYER_ORDER.index(b.split('|')[1])))
     columns = first + len(POSES) * len(VIEWS)
     img = Image.new('RGBA', (W * columns, H * len(bands)), (0, 0, 0, 0))
     for n, band in enumerate(bands):
@@ -380,7 +446,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]   # the PNG's revision, in its URL (render/sheets.js)
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('hat', HAT))}
-    styles.update({k: list(FACE[k]) for k in FACE_KINDS}); styles['tone'] = list(TONES)
+    styles.update({k: list(FACE[k]) for k in FACE_KINDS}); styles['tone'] = list(TONES); styles['body'] = list(TYPES)   # 180d
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
         f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
@@ -391,12 +457,12 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
             # 134f: poses[pose][dir], idle poses with an arm moved (systems/bodyLanguage.js)
             'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
             # where the umbrella pose's hand is, from the feet (render/weatherwear.js)
-            'poseHands': {'umbrella': {'down': [5, -8], 'up': [-6, -8], 'right': [4, -6], 'left': [-5, -6]}},
+            'poseHands': {'umbrella': UMBRELLA},
             'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'styles': styles,
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
-            'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}},
+            'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}, **{t: {'dy': dy, 'bob': True, 'poseHands': typed_pose_hands(frames, first, t)} for t, dy in TYPES.items()}},   # 180d
             # 134a: hands[body][view] = per step, the hand points from the feet
-            'hands': hands(),
+            'hands': {**hands(), **typed_hands},
             'layers': bands}, indent=None) + ';\n')
     if swatch: swatches(GPL, swatch)
     print(len(bands), 'bands,', img.width, 'x', img.height)
