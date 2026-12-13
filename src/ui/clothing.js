@@ -4,7 +4,8 @@ import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, SLOTS, DYEABLE } from '../data/clothing.js';
-import { weaveCloth, tailor, dye, dyeOf, dressMannequin, pieceColor, wear } from '../systems/clothing.js';
+import { weaveCloth, tailor, dye, dyeOf, dressMannequin, pieceColor, wear, piecePattern, patternPiece, PATTERNABLE, PATTERN_COST } from '../systems/clothing.js';
+import { PATTERNS } from '../data/people.js';
 import { pickUp } from '../systems/placeables.js';
 import { turnFurniture, canTurn } from '../systems/house.js';
 import { openModal, closeModal } from './modal.js';
@@ -32,10 +33,14 @@ function dyePots() {
   const pieces = Object.keys(S.wardrobe).filter((k) => DYEABLE.includes(CLOTHES[k]?.slot));
   let html = '<h2>Dye pots</h2>';
   if (!dyeing) {
-    html += pieces.length ? `<p class="role">Pick a shirt, a jacket, trousers or an accessory to dye.</p>${pieces.map((k) => `<div class="shoprow"><div class="furnrow">${chip(pieceColor(k))}<div><b>${CLOTHES[k].name}</b></div></div><div class="btns"><button data-dye-piece="${k}">Dye</button></div></div>`).join('')}`
+    html += pieces.length ? `<p class="role">Pick a shirt, a jacket, trousers or an accessory to dye, or a shirt, jacket or trousers to pattern.</p>${pieces.map((k) => `<div class="shoprow"><div class="furnrow">${chip(pieceColor(k))}<div><b>${CLOTHES[k].name}</b>${piecePattern(k) ? `<span>${PATTERNS[piecePattern(k)].name}</span>` : ''}</div></div><div class="btns"><button data-dye-piece="${k}">${PATTERNABLE.includes(CLOTHES[k].slot) ? 'Dye or pattern' : 'Dye'}</button></div></div>`).join('')}`
       : '<p class="role">You have nothing to dye yet: shirts, jackets, trousers and accessories take dye. Sew some first.</p>';
   } else {
     const items = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && dyeOf(k));
+    if (PATTERNABLE.includes(CLOTHES[dyeing].slot)) {   // 180e2: a pattern, for a cloth
+      const cur = piecePattern(dyeing), cloth = S.bag.cloth || 0;
+      html += `<p class="role">Pattern (${PATTERN_COST.cloth} cloth; you have ${cloth}). It shows a shade darker, or lighter on a dark cloth.</p><div class="btns">${[['', 'Plain'], ...Object.entries(PATTERNS).map(([k, p]) => [k, p.name])].map(([k, n]) => `<button data-pattern="${k}" aria-pressed="${cur === k}" ${cur === k || (k && cloth < PATTERN_COST.cloth) ? 'disabled' : ''}>${n}</button>`).join('')}</div>`;
+    }
     html += `<p class="role">Dye the ${CLOTHES[dyeing].name.toLowerCase()} with one of these (it is used up):</p>`;
     html += items.length ? items.map((k) => `<div class="shoprow"><div class="furnrow">${chip(dyeOf(k))}<div><b>${ITEMS[k].name} x ${S.bag[k]}</b></div></div><div class="btns"><button data-dye-item="${k}">Use</button></div></div>`).join('')
       : '<p class="role">Crops, fruit and fish give colour. You have none with you.</p>';
@@ -66,8 +71,9 @@ export function wardrobeGrid() {
 }
 
 $('#mbody').addEventListener('click', (e) => {
-  const wv = e.target.closest('[data-weave]'), sw = e.target.closest('[data-sew]'), dp = e.target.closest('[data-dye-piece]'), di = e.target.closest('[data-dye-item]'), dr = e.target.closest('[data-dress]'), wr = e.target.closest('[data-outfit]');
-  if (wv && !wv.disabled) { weaveCloth(+wv.dataset.weave); sewing(); }
+  const pt = e.target.closest('[data-pattern]'), wv = e.target.closest('[data-weave]'), sw = e.target.closest('[data-sew]'), dp = e.target.closest('[data-dye-piece]'), di = e.target.closest('[data-dye-item]'), dr = e.target.closest('[data-dress]'), wr = e.target.closest('[data-outfit]');
+  if (pt && !pt.disabled && dyeing) { patternPiece(dyeing, pt.dataset.pattern); dyePots(); }
+  else if (wv && !wv.disabled) { weaveCloth(+wv.dataset.weave); sewing(); }
   else if (sw && !sw.disabled) { tailor(sw.dataset.sew); sewing(); }
   else if (dp) { dyeing = dp.dataset.dyePiece; dyePots(); }
   else if (di) { dye(dyeing, di.dataset.dyeItem); dyeing = null; dyePots(); }

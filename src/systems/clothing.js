@@ -11,11 +11,16 @@ import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, DYEABLE } from '../data/clothing.js';
 import { FURNITURE } from '../data/furniture.js';
 import { playerPal } from '../data/profile.js';
+import { PATTERNS } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
 import { placeKey, parsePlaceKey } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
 export const pieceColor = (k) => G.S.dyes?.[k] || CLOTHES[k].color;
+// 180e2: a piece's pattern (G.S.patterns: piece key -> PATTERNS key), put on at the dye pots for one cloth.
+export const piecePattern = (k) => G.S.patterns?.[k] || '';
+export const PATTERNABLE = ['shirt', 'jacket', 'pants'];
+export const PATTERN_COST = { cloth: 1 };
 // The colour an item can dye with: crops, fruit and fish have one.
 export const dyeOf = (item) => ITEMS[item]?.color || null;
 // Clothing that a given item tailors into.
@@ -27,11 +32,11 @@ export function outfitPal(profile, outfit = {}) {
   const pal = playerPal(profile), hat = CLOTHES[outfit.hat];
   const shirt = CLOTHES[outfit.shirt];
   if (shirt?.style) Object.assign(pal, { outfit: shirt.style, acc: pieceColor(outfit.shirt) });   // v224: a cardigan over your shirt
-  else if (shirt) pal.shirt = pieceColor(outfit.shirt);
+  else if (shirt) Object.assign(pal, { shirt: pieceColor(outfit.shirt), shirtPattern: piecePattern(outfit.shirt) });
   const jacket = CLOTHES[outfit.jacket], pants = CLOTHES[outfit.pants];   // 180e1
-  if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket) });
-  if (pants?.style) Object.assign(pal, { outfit: pants.style, [pants.style === 'dress' ? 'shirt' : 'pants']: pieceColor(outfit.pants) });
-  else if (pants) pal.pants = pieceColor(outfit.pants);
+  if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket), accPattern: piecePattern(outfit.jacket) });
+  const legs = pants?.style === 'dress' ? 'shirt' : 'pants';   // a dress colours (and patterns) the shirt too
+  if (pants) Object.assign(pal, { [legs]: pieceColor(outfit.pants), [`${legs}Pattern`]: piecePattern(outfit.pants) }, pants.style ? { outfit: pants.style } : {});
   if (CLOTHES[outfit.shoes]) pal.shoes = pieceColor(outfit.shoes);
   const acc = CLOTHES[outfit.accessory];
   if (acc?.kind) pal[acc.kind] = pieceColor(outfit.accessory);   // v225: a scarf or a satchel
@@ -45,6 +50,7 @@ on('game:loaded', () => {
   S.wardrobe ||= { straw: true };
   S.outfit = { shirt: null, jacket: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // 180e1: jacket   // v225: accessory; a save that never had a hat field wore the straw hat (new farms start with hat: null)
   S.dyes ||= {};
+  S.patterns ||= {};   // 180e2
 });
 
 export function weaveCloth(n = 1) {
@@ -79,6 +85,18 @@ export function dye(k, item) {
   if (!S.wardrobe[k] || !DYEABLE.includes(CLOTHES[k].slot) || !c || !(S.bag[item] > 0)) return false;
   S.bag[item]--; S.dyes[k] = c;
   notify(`Dyed the ${CLOTHES[k].name.toLowerCase()} the colour of ${ITEMS[item].name.toLowerCase()}.`);
+  changed();
+  return true;
+}
+
+// 180e2: put a pattern on a shirt, jacket or trousers (or take it off: '' is plain, and free).
+export function patternPiece(k, kind) {
+  const S = me();
+  if (!S.wardrobe[k] || !PATTERNABLE.includes(CLOTHES[k]?.slot) || (kind && !PATTERNS[kind]) || piecePattern(k) === (kind || '')) return false;
+  if (kind && !((S.bag.cloth || 0) >= PATTERN_COST.cloth)) { notify('A pattern takes a cloth. Weave one at the sewing machine.'); return false; }
+  if (kind) S.bag.cloth -= PATTERN_COST.cloth;
+  if (kind) S.patterns[k] = kind; else delete S.patterns[k];
+  notify(kind ? `${PATTERNS[kind].name} on the ${CLOTHES[k].name.toLowerCase()}.` : `The ${CLOTHES[k].name.toLowerCase()} is plain again.`);
   changed();
   return true;
 }

@@ -17,6 +17,7 @@
 //   marks      180b: a list of MARKS keys (freckles, a mole...), drawn in that order
 //   hairTone, hairColour2  180c: a HAIR_TONES key or none, and the second colour (the hair's own if none)
 //   bodyType   180d: a BODY_TYPES key or none (the build every body had); worn parts (body, outfit, bag, sleeves) follow it
+//   shirtPattern, pantsPattern, accPattern  180e2: a PATTERNS key or none, over the shirt, trouser or jacket colour
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
 import { PERSON } from './personSheet.js';
@@ -31,6 +32,15 @@ export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls'
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
 // drawn in shirt keys (art/person/outfit-coat.png), tinted to the acc colour when the look names one.
 export const JACKETS = ['cardigan', 'coat', 'apron', 'vest'];
+// 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
+// body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
+// (x within the 16-wide frame, so every frame and the mirrored left agree; y on the sheet's rows). Shorts are bare legs.
+export const PATTERNS = {
+  stripes: { name: 'Stripes', at: (x, y) => y % 2 === 0 },
+  check: { name: 'Check', at: (x, y) => ((x >> 1) + (y >> 1)) % 2 === 0 },
+  dots: { name: 'Dots', at: (x, y) => y % 2 === 1 && (x + ((y >> 1) % 2) * 2) % 4 === 1 },
+};
+const PATTERNED = { shirt: 'shirtPattern', pants: 'pantsPattern', acc: 'accPattern' };   // the cloth layers and their look field
 export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
@@ -82,7 +92,9 @@ export function personParts(p) {
     const out = [];
     for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
       const [pt, layer] = band.split('|');
-      if (pt === part) out.push([band, coat && pt.startsWith('outfit:coat') && layer === 'shirt' ? col.coat : col[layer]]);
+      if (pt !== part) continue;
+      const coated = coat && pt.startsWith('outfit:coat') && layer === 'shirt', pat = p[PATTERNED[coated ? 'acc' : layer]];
+      out.push([band, coated ? col.coat : col[layer], ...(PATTERNS[pat] ? [pat] : [])]);   // 180e2: a pattern, when there is one
     }
     return out;
   };
