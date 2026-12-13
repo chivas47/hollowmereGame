@@ -37,6 +37,8 @@ export const finishName = (name, fallback) => String(name || '').trim().replace(
 
 export const DEFAULT_PROFILE = {
   name: 'Farmer', farm: 'Hollowmere', favourite: 'a good harvest', pet: 'cat',
+  // 180g (data/persona.js): pronouns, up to two traits, a background and four favourites ('' none picked).
+  pronouns: 'they', traits: [], background: '', likes: { colour: '', season: '', flower: '', hobby: '' },
   look: { skin: LOOKS.skin[0], hair: LOOKS.hair[0], shirt: LOOKS.shirt[0], pants: LOOKS.pants[0], shoes: LOOKS.shoes[0], long: false },
 };
 

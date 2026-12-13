@@ -17,6 +17,8 @@ import { SHORTCUTS } from '../data/shortcuts.js';
 import { MUSEUM_ITEMS } from '../data/museum.js';
 import { WORLD, WORLD_PARENT } from '../data/storage.js';
 import { STORY, PIN_MAX, PIN_LENGTH, LOG_MAX, WORLD_TRIPS } from '../data/journal.js';
+import { BACKGROUNDS } from '../data/persona.js';   // 180g
+import { aboutFarmer } from './persona.js';
 import { orderLeft } from './orders.js';
 import { challengeLeft } from './challenges.js';
 import { hearts } from './npcs.js';
@@ -133,6 +135,8 @@ export function recap() {
   const S = me(), out = [], p = S.profile;
   const names = (ids) => ids.map(nameOf).join(', ');
   if (p) out.push(`${p.name} took over ${p.farm} Farm${p.favourite ? `, fond of ${p.favourite}` : ''}.`);
+  const bg = p && BACKGROUNDS[p.background];   // 180g: where you come from, with your pronouns
+  if (bg) out.push(aboutFarmer(`{They} ${bg.past}.`, p));
   if (S.pet) out.push(`${S.pet.name} the ${S.pet.kind} keeps you company${S.horse ? `, and ${S.horse.name} waits in the stable` : ''}.`);
   if (S.spouse) out.push(`${nameOf(S.spouse)} lives with you as your ${S.roommate ? 'roommate' : 'spouse'}.`);
   else if (S.wedding) out.push(`${nameOf(S.wedding.id)} said yes. The day is ${dateParts(S.wedding.day).season} ${dateParts(S.wedding.day).d}.`);

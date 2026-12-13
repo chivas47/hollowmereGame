@@ -47,6 +47,7 @@ src/
     furniture.js      FURNITURE (v331: set, stock 'week'), SETS, WEEKLY, WALLPAPERS, FLOORS, RENOVATIONS, catalogue prices
     pets.js           PET friendship numbers, PET_LOOKS, PET_NAMES, PET_HATS
     profile.js        farmer profile: LOOKS, PETS, DEFAULT_PROFILE, playerPal()
+    persona.js        180g: PRONOUNS, TRAITS, BACKGROUNDS (gifts), LIKES, the lines about you
     angling.js        CATCH (the catch bar), BAIT, TACKLE, BOBBERS, TRASH, RECYCLE, FISH_TREASURE (v41)
     books.js          BOOKS (skill, primer, power), BOOK_FIND, MASTERY_XP, PERKS, SHRINE (v40)
     forge.js          VENT, FORGE_GEMS, enchantments, TRINKETS (v39)
@@ -140,6 +141,7 @@ src/
     farmPerks.js      layout perks: quarry rocks, crates, regrowing stumps, farm forage, farm slimes
     clothing.js       wardrobe, outfit, tailoring, dyeing, mannequins, shoe defense
     outfits.js        180f: saved outfits (G.S.outfits), each season's outfit put on at its first morning
+    persona.js        180g: aboutFarmer (pronouns in a line), cleanPersona, giveBackground, remarks and gossip about you
     house.js          the farmhouse: door, bed, catalogue sales, decor, renovations, furniture drawing, turning placed furniture (turnFurniture, R key, v99); v331: weeklyStock(day) (collector's pieces in rounds, worked out from the day, no save data), onSale, the collection (G.S.house.owned; setOwned, collected)
     undo.js           undo of the player's own places, pick-ups and turns today (G.S.placed only; U, Ctrl+Z, the menu's Undo) (v99)
     hints.js          facts() and hintsNow() for the journal and the morning tip; the tool tip after three silent presses of Use (G.S.hints) (v101)

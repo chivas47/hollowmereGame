@@ -4,7 +4,7 @@
 // you turn (front, sides, back) and zoom, standing or walking; Randomise; wider palettes (data/profile.js LOOKS).
 // Every tab stays in the page (only hidden), so what you typed survives a tab change.
 import { G, me } from '../core/game.js';
-import { on, emit, changed } from '../core/events.js';
+import { on, emit, changed, notify } from '../core/events.js';
 import { save } from '../core/state.js';
 import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '../data/profile.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
@@ -14,6 +14,9 @@ import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
+import { PRONOUNS, TRAITS, TRAIT_MAX, BACKGROUNDS, LIKES, LIKE_LABELS } from '../data/persona.js';   // 180g
+import { toggleTrait, giveBackground, giftWords } from '../systems/persona.js';
+import { CROPS } from '../data/crops.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
@@ -63,6 +66,11 @@ function pressed() {
   $$('[data-beard]').forEach((b) => b.setAttribute('aria-pressed', String((L.beard || '') === b.dataset.beard)));
   $$('[data-glasses]').forEach((b) => b.setAttribute('aria-pressed', String(glassesOf(draft.look) === b.dataset.glasses)));   // 180e3: a style
   $$('[data-pet]').forEach((b) => b.setAttribute('aria-pressed', String(draft.pet === b.dataset.pet)));
+  $$('[data-pronoun]').forEach((b) => b.setAttribute('aria-pressed', String(draft.pronouns === b.dataset.pronoun)));   // 180g
+  $$('[data-trait]').forEach((b) => b.setAttribute('aria-pressed', String(draft.traits.includes(b.dataset.trait))));
+  $$('[data-background]').forEach((b) => b.setAttribute('aria-pressed', String(draft.background === b.dataset.background)));
+  const bd = $('#cBgDesc'), bg = BACKGROUNDS[draft.background];
+  if (bd) bd.textContent = bg ? `You bring ${giftWords(draft.background)} from home.` : 'Pick a background and you bring a little something from home.';
   $$('[data-pet-look]').forEach((b, i) => { const [body] = PET_LOOKS[draft.pet][i]; b.style.background = body; b.setAttribute('aria-pressed', String(draft.petLook === i)); });
   $$('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', String(farmKind === b.dataset.layout)));
   const d = $('#cLayoutDesc'); if (d) d.textContent = LAYOUTS[farmKind].desc;
@@ -81,6 +89,9 @@ const jewellery = () => `<div class="pick"><span>Earrings</span><button data-loo
 // 180e2: a pattern over the colour above it
 const patterns = (part) => `<div class="pick"><span>Pattern</span><button data-look="${part}" data-v="">Plain</button>${Object.entries(PATTERNS).map(([k, p]) => `<button data-look="${part}" data-v="${k}">${p.name}</button>`).join('')}</div>`;
 
+// 180g: a favourite as the list shows it (a flower by its crop's name).
+const likeName = (k, v) => (k === 'flower' ? CROPS[v].name : v.charAt(0).toUpperCase() + v.slice(1));
+
 function finish() {
   const val = (id, d) => ($(id)?.value || '').trim().slice(0, id === '#cFav' ? 24 : NAME_MAX) || d;
   G.S.profile = {
@@ -89,6 +100,7 @@ function finish() {
     farm: val('#cFarm', DEFAULT_PROFILE.farm).replace(/\s+farm$/i, ''),
     favourite: val('#cFav', DEFAULT_PROFILE.favourite),
     petName: val('#cPetName', PET_NAMES[draft.pet]),
+    likes: Object.fromEntries(Object.keys(LIKES).map((k) => [k, $(`#cLike-${k}`)?.value || ''])),   // 180g
   };
   closeModal();
   // The farm was built as an open field when it loaded; lay out the chosen kind and start over on it.
@@ -97,6 +109,8 @@ function finish() {
   startLayout(me());
   G.S.debris = null;
   emit('game:reset'); emit('game:loaded');
+  const gift = giveBackground(G.S, G.S.profile.background);   // 180g: what you bring with you
+  if (gift) notify(`You brought ${gift} from home.`);
   save({ night: true });   // v118: a new farm's first morning
   changed();
 }
@@ -144,6 +158,12 @@ export function openCreation() {
           <label>Your name <input id="cName" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.name}"></label>
           <label>Farm name <input id="cFarm" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.farm}"></label>
           <label>Favourite thing <input id="cFav" maxlength="24" autocomplete="off" placeholder="${esc(DEFAULT_PROFILE.favourite)}"></label>
+          <div class="pick"><span>Pronouns</span>${Object.entries(PRONOUNS).map(([k, p]) => `<button data-pronoun="${k}">${p.label}</button>`).join('')}</div>
+          <div class="pick"><span>Traits (up to ${TRAIT_MAX})</span>${Object.entries(TRAITS).map(([k, t]) => `<button data-trait="${k}">${t.label}</button>`).join('')}</div>
+          <div class="pick"><span>Background</span><button data-background="">None</button>${Object.entries(BACKGROUNDS).map(([k, b]) => `<button data-background="${k}">${b.label}</button>`).join('')}</div>
+          <p class="role" id="cBgDesc"></p>
+          ${Object.entries(LIKES).map(([k, opts]) => `<label>${LIKE_LABELS[k]} <select id="cLike-${k}"><option value="">Not saying</option>${opts.map((v) => `<option value="${v}">${likeName(k, v)}</option>`).join('')}</select></label>`).join('')}
+          <p class="role">Neighbours notice these and talk about you; they change nothing else.</p>
         </div>
         <div data-cpanel="pet">
           <div class="pick"><span>Starting pet</span>${Object.entries(PETS).map(([k, n]) => `<button data-pet="${k}">${n}</button>`).join('')}</div>
@@ -183,6 +203,9 @@ $('#mbody').addEventListener('click', (e) => {
   else if (at('[data-beard]')) draft.look.beard = at('[data-beard]').dataset.beard || false;
   else if (at('[data-glasses]')) draft.look.glasses = at('[data-glasses]').dataset.glasses || false;   // 180e3: a style
   else if (pet) draft.pet = pet.dataset.pet;
+  else if (at('[data-pronoun]')) draft.pronouns = at('[data-pronoun]').dataset.pronoun;   // 180g
+  else if (at('[data-trait]')) draft.traits = toggleTrait(draft.traits, at('[data-trait]').dataset.trait);
+  else if (at('[data-background]')) draft.background = at('[data-background]').dataset.background;
   else if (at('[data-pet-look]')) draft.petLook = +at('[data-pet-look]').dataset.petLook;
   else if (lay) farmKind = lay.dataset.layout;
   else if (at('[data-difficulty]')) level = at('[data-difficulty]').dataset.difficulty;

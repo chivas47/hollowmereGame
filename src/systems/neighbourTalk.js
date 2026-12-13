@@ -7,6 +7,8 @@ import { addUpdater, addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today, dateParts } from '../core/time.js';
 import { MEET, GREET, OVERHEAR, TOPIC_WEIGHTS, TALK_LINES, SHIPPED_NEWS, TAG } from '../data/neighbourTalk.js';
+import { GOSSIP } from '../data/persona.js';
+import { aboutFarmer, gossipAbout } from './persona.js';   // 180g
 import { areFriends } from '../data/friends.js';
 import { festivalOn } from '../data/festivals.js';
 import { NPCS } from '../data/npcs.js';
@@ -36,11 +38,12 @@ export function pickTopic(list, r) {
   return list.at(-1)[0];
 }
 
-// The line about what you did yesterday, or null (the first thing there is, most notable first).
-export function newsLine(news, farmer = 'the farmer', npcs = NPCS) {
+// The line about what you did yesterday, or null (the first thing there is, most notable first). 180g: profile, for
+// your pronouns (systems/persona.js aboutFarmer).
+export function newsLine(news, farmer = 'the farmer', npcs = NPCS, profile = null) {
   if (!news) return null;
   const L = TALK_LINES.news, name = (id) => npcs.find((n) => n.id === id)?.name || id;
-  const fill = (s, o = {}) => s.replace(/\{farmer\}/g, farmer).replace('{spouse}', o.spouse || '').replace('{who}', o.who || '').replace('{skill}', o.skill || '');
+  const fill = (s, o = {}) => aboutFarmer(s, profile, farmer).replace(/\{spouse\}/g, o.spouse || '').replace('{who}', o.who || '').replace('{skill}', o.skill || '');
   if (news.wed) return fill(L.wed, { spouse: name(news.wed) });
   if (news.won) return fill(L.won);
   if (news.donated > 0) return fill(L.donated);
@@ -50,10 +53,11 @@ export function newsLine(news, farmer = 'the farmer', npcs = NPCS) {
   return null;
 }
 // A line on a topic (r: 0 to 1, which one).
-export function lineFor(topic, r, { farmer = 'the farmer', news = null } = {}) {
-  if (topic === 'news') return newsLine(news, farmer) || lineFor('you', r, { farmer });
-  const list = TALK_LINES[topic] || TALK_LINES.sun;
-  return list[Math.floor(r * list.length) % list.length].replace(/\{farmer\}/g, farmer);
+// 180g: about you, also the lines your pronouns, traits and background give (data/persona.js).
+export function lineFor(topic, r, { farmer = 'the farmer', news = null, profile = null } = {}) {
+  if (topic === 'news') return newsLine(news, farmer, NPCS, profile) || lineFor('you', r, { farmer, profile });
+  const list = topic === 'you' ? [...TALK_LINES.you, ...GOSSIP, ...gossipAbout(profile)] : TALK_LINES[topic] || TALK_LINES.sun;
+  return aboutFarmer(list[Math.floor(r * list.length) % list.length], profile, farmer);
 }
 
 // Whether two neighbours a tile or so apart, both walking, are close enough to meet (tiles, the larger distance).
@@ -71,7 +75,7 @@ on('game:loaded', clearTalk);
 
 function context() {
   const S = me();
-  return { weather: S.weather, fest: festivalOn(today()) || festivalOn(dateParts(S.day + 1)), news: yesterday(S), farmer: S.profile?.name || 'the farmer' };
+  return { weather: S.weather, fest: festivalOn(today()) || festivalOn(dateParts(S.day + 1)), news: yesterday(S), farmer: S.profile?.name || 'the farmer', profile: S.profile };
 }
 function say(c, ctx) {
   c.topic = pickTopic(topicsFor(ctx), roll());

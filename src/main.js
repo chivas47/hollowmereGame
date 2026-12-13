@@ -104,6 +104,7 @@ import './systems/hints.js';   // v101: hints for when you are stuck
 import './systems/undo.js';
 import './systems/clothing.js';
 import './systems/outfits.js';   // 180f
+import './systems/persona.js';   // 180g
 import './systems/treasure.js';
 import './systems/guild.js';
 import './systems/bestiary.js';   // 85c: kinds met and their drops
