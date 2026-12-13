@@ -15,7 +15,7 @@ test('stretches in the morning, yawns at night, looks round any time', () => {
   assert.ok(kinds('bram', 7).includes('stretch') && !kinds('bram', 7).includes('yawn'));
   assert.ok(kinds('bram', 23).includes('yawn') && !kinds('bram', 23).includes('stretch'));
   assert.ok(kinds('bram', 25).includes('yawn'), 'past midnight too');
-  assert.deepEqual(kinds('bram', 14).sort(), ['look', 'rock', 'scratch'], 'a mild afternoon: no weather idles');
+  assert.deepEqual(kinds('bram', 14).sort(), ['look', 'rock', 'scratch', 'tap', 'whistle'], 'a mild afternoon: no weather idles (180h: whistle, tap)');
 });
 
 test('they feel the weather: a shiver in the cold, stamping in snow, fanning on a hot afternoon; a yawn any time when tired', () => {
