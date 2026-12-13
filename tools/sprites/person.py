@@ -94,12 +94,31 @@ ARMS = {'short': 'the forearm above each hand bare, in skin', 'mittens': 'the ha
 # each pixel's own shade. Two-tone splits the head down the middle facing you or away, and front from back from the side
 # (so left stays the mirror of right).
 TONES = ['highlights', 'roots', 'tips', 'split']
-def tone_pick(mode, px, view):
+# 180j: tips are the ends of each strand, not the hairdo's lowest rows (on short hair those were a straight band, and
+# facing you a stripe across the forehead): the lowest pixel of each column at least TIP_MIN tall, and the one above
+# it in a column TIP_TWO tall. An end with the face's skin just below it (a fringe, seen from the front or the side)
+# keeps the hair's colour; from behind the skin below is the neck, so every end counts. Along a straight edge (the
+# nape from behind) only every other column, so the ends are feathered.
+TIP_MIN, TIP_TWO = 4, 7
+def tip_ends(px, view, skin=()):
+    cols = {}
+    for x, y in px: cols.setdefault(x, []).append(y)
+    out = set()
+    for x, ys in cols.items():
+        low = max(ys)
+        if len(ys) < TIP_MIN or (view != 'up' and (x, low + 1) in skin): continue
+        flat = all(max(cols.get(n, [-1])) == low for n in (x - 1, x + 1))
+        if flat and x % 2: continue   # a straight edge feathered, every other strand, so it never reads as a band
+        out.add((x, low))
+        if len(ys) >= TIP_TWO and (x, low - 1) in px: out.add((x, low - 1))
+    return out
+def tone_pick(mode, px, view, skin=()):
     if not px: return {}
     ys = [y for _, y in px]; top, low = min(ys), max(ys)
     lit = 255 if any(v[0] == 255 for v in px.values()) else 205   # a style with no lit pixels (the buzz cut) streaks its shade
+    ends = tip_ends(px, view, skin) if mode == 'tips' else set()
     keep = {'roots': lambda x, y, t: y <= top + 1,
-            'tips': lambda x, y, t: y >= low - 1 and low - top >= 3,
+            'tips': lambda x, y, t: (x, y) in ends,
             'highlights': lambda x, y, t: t == lit and x % 3 == 1 and y > top,
             'split': lambda x, y, t: x < 8 if view in ('down', 'right') else x >= 8}[mode]
     return {q: v for q, v in px.items() if keep(q[0], q[1], v[0])}
@@ -290,7 +309,8 @@ def frame(part, view, step, base, seated=False):
     """{layer: {(x, y): tone or rgba}} for one part in one frame. base: the body's pixels, for overlay outlines."""
     if part.startswith('tone:'):   # 180c: from the hair frame itself (already walked, bobbed, seated, mirrored, outlined)
         style, _, mode = part[5:].partition('~')
-        got = tone_pick(mode, frame(f'hair:{style}', view, step, base, seated).get('hair', {}), view)
+        skin = frame('body', view, step, {}, seated).get('skin', {}) if mode == 'tips' else {}   # 180j: the face under a fringe
+        got = tone_pick(mode, frame(f'hair:{style}', view, step, base, seated).get('hair', {}), view, skin)
         return {'hair2': got} if got else {}
     if part in ('body', 'body:child'):
         cols = load('body' if part == 'body' else 'body-child')['right' if view == 'left' else view]
