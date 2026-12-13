@@ -10,8 +10,8 @@ import { addInteraction, addEntities } from '../core/registry.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, DYEABLE } from '../data/clothing.js';
 import { FURNITURE } from '../data/furniture.js';
-import { playerPal } from '../data/profile.js';
-import { PATTERNS } from '../data/people.js';
+import { playerPal, LOOKS } from '../data/profile.js';
+import { PATTERNS, GLASSES, EARRINGS, NECKLACES } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
 import { placeKey, parsePlaceKey } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -97,6 +97,18 @@ export function patternPiece(k, kind) {
   if (kind) S.bag.cloth -= PATTERN_COST.cloth;
   if (kind) S.patterns[k] = kind; else delete S.patterns[k];
   notify(kind ? `${PATTERNS[kind].name} on the ${CLOTHES[k].name.toLowerCase()}.` : `The ${CLOTHES[k].name.toLowerCase()} is plain again.`);
+  changed();
+  return true;
+}
+
+// 180e3: glasses, earrings, a necklace and their colour, changed at will from the wardrobe (cosmetic, free): they are
+// part of your look (G.S.profile.look), not pieces. '' takes one off.
+export const ADORN = { glasses: GLASSES, earrings: EARRINGS, necklace: NECKLACES, jewelColour: null };
+export function adorn(field, v) {
+  const look = me().profile?.look;
+  if (!look || !(field in ADORN)) return false;
+  if (v && !(field === 'jewelColour' ? LOOKS.jewelColour.includes(v) : ADORN[field][v])) return false;
+  look[field] = field === 'glasses' ? v || false : v;
   changed();
   return true;
 }

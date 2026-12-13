@@ -4,8 +4,9 @@ import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, SLOTS, DYEABLE } from '../data/clothing.js';
-import { weaveCloth, tailor, dye, dyeOf, dressMannequin, pieceColor, wear, piecePattern, patternPiece, PATTERNABLE, PATTERN_COST } from '../systems/clothing.js';
-import { PATTERNS } from '../data/people.js';
+import { weaveCloth, tailor, dye, dyeOf, dressMannequin, pieceColor, wear, piecePattern, patternPiece, PATTERNABLE, PATTERN_COST, adorn } from '../systems/clothing.js';
+import { PATTERNS, GLASSES, EARRINGS, NECKLACES } from '../data/people.js';
+import { LOOKS } from '../data/profile.js';
 import { pickUp } from '../systems/placeables.js';
 import { turnFurniture, canTurn } from '../systems/house.js';
 import { openModal, closeModal } from './modal.js';
@@ -67,12 +68,22 @@ export function wardrobeGrid() {
     const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !S.profile?.look?.jacket) ? 'None' : 'Your own';
     const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
     return `<h4 class="wslot">${label}</h4>${pictureGrid(cells)}`;
-  }).join('');
+  }).join('') + adornments();
+}
+
+// 180e3: glasses and jewellery, part of your look: put on or taken off here at will.
+function adornments() {
+  const L = me().profile?.look || {}, g = L.glasses === true ? 'round' : L.glasses || '';
+  const row = (field, label, opts, cur) => `<div class="pick"><span>${label}</span>${[['', 'None'], ...opts].map(([k, n]) => `<button data-adorn="${field}:${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}</div>`;
+  return `<h4 class="wslot">Glasses and jewellery</h4>${row('glasses', 'Glasses', Object.entries(GLASSES).map(([k, [n]]) => [k, n]), g)}
+    ${row('earrings', 'Earrings', Object.entries(EARRINGS), L.earrings || '')}${row('necklace', 'Necklace', Object.entries(NECKLACES), L.necklace || '')}
+    <div class="pick"><span>Colour</span>${LOOKS.jewelColour.map((v, i) => `<button class="swatch" data-adorn="jewelColour:${v}" style="background:${v}" aria-label="Jewellery colour ${i + 1}" aria-pressed="${(L.jewelColour || LOOKS.jewelColour[0]) === v}"></button>`).join('')}</div>`;
 }
 
 $('#mbody').addEventListener('click', (e) => {
-  const pt = e.target.closest('[data-pattern]'), wv = e.target.closest('[data-weave]'), sw = e.target.closest('[data-sew]'), dp = e.target.closest('[data-dye-piece]'), di = e.target.closest('[data-dye-item]'), dr = e.target.closest('[data-dress]'), wr = e.target.closest('[data-outfit]');
-  if (pt && !pt.disabled && dyeing) { patternPiece(dyeing, pt.dataset.pattern); dyePots(); }
+  const ad = e.target.closest('[data-adorn]'), pt = e.target.closest('[data-pattern]'), wv = e.target.closest('[data-weave]'), sw = e.target.closest('[data-sew]'), dp = e.target.closest('[data-dye-piece]'), di = e.target.closest('[data-dye-item]'), dr = e.target.closest('[data-dress]'), wr = e.target.closest('[data-outfit]');
+  if (ad) { const [f, v] = ad.dataset.adorn.split(':'); adorn(f, v); emit('ui:inventory'); }
+  else if (pt && !pt.disabled && dyeing) { patternPiece(dyeing, pt.dataset.pattern); dyePots(); }
   else if (wv && !wv.disabled) { weaveCloth(+wv.dataset.weave); sewing(); }
   else if (sw && !sw.disabled) { tailor(sw.dataset.sew); sewing(); }
   else if (dp) { dyeing = dp.dataset.dyePiece; dyePots(); }

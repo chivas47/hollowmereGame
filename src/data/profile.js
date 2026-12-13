@@ -14,6 +14,7 @@ export const LOOKS = {
   browColour: ['#5a3a22', '#2b211a', '#d9a441', '#b5452f', '#cfcac2', '#7a6a5a'],   // 180b: or, by default, the hair's
 };
 LOOKS.hairColour2 = LOOKS.hair;   // 180c: the second hair colour is picked from the hair's palette
+LOOKS.jewelColour = ['#e9c46a', '#c8ccd4', '#d99a7a', '#b87333', '#4f9a6a', '#c8352f', '#3d6ab8', '#f4ead2'];   // 180e3: gold, silver, rose gold, copper, jade, ruby, sapphire, pearl
 LOOKS.acc = [...LOOKS.shirt, '#f4ead2', '#6e5a46'];   // 180e1: a jacket's colour (the last two: an apron's cream, a coat's brown)
 export const PETS = { cat: 'Cat', dog: 'Dog', turtle: 'Turtle' };
 export const NAME_MAX = 16;
@@ -49,7 +50,8 @@ export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look })
 // most of the time (in the hair's colour), a nose or a mouth half the time, a face shape one in three, each mark one
 // in eight. 180c: face.tones, the hair's second colours. 180d: face.bodies, body types (one look in two has one). 180e1: face.jackets and face.legs, a jacket one time in four
 // (in its own colour) and a garment for the legs one in four. 180e2: face.patterns, a pattern on the shirt one time in
-// five, on the trousers or the jacket one in eight.
+// five, on the trousers or the jacket one in eight. 180e3: face.glasses, earrings, necklaces: glasses take a style; earrings one
+// time in four, a necklace one in six, in a jewellery colour.
 export function randomLook(R, styles, beards, face = null) {
   const any = (a) => a[Math.floor(R() * a.length)];
   const hairStyle = any(styles);
@@ -62,5 +64,6 @@ export function randomLook(R, styles, beards, face = null) {
   if (face?.bodies) look.bodyType = R() < 0.5 ? any(face.bodies) : '';   // 180d
   if (face?.jackets) Object.assign(look, { jacket: R() < 0.25 ? any(face.jackets) : '', acc: any(LOOKS.acc), outfit: R() < 0.25 ? any(face.legs) : '' });   // 180e1
   if (face?.patterns) Object.assign(look, { shirtPattern: R() < 0.2 ? any(face.patterns) : '', pantsPattern: R() < 0.125 ? any(face.patterns) : '', accPattern: R() < 0.125 ? any(face.patterns) : '' });   // 180e2
+  if (face?.earrings) Object.assign(look, { glasses: look.glasses ? any(face.glasses) : false, earrings: R() < 0.25 ? any(face.earrings) : '', necklace: R() < 1 / 6 ? any(face.necklaces) : '', jewelColour: any(LOOKS.jewelColour) });   // 180e3
   return look;
 }
