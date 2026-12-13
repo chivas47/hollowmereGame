@@ -1,5 +1,7 @@
 // Dialogs for the sewing machine, the dye pots and mannequins, and the wardrobe in the bag.
-import { pictureCell, pictureGrid, clothesIcon } from './picture.js';
+import { pictureCell, pictureGrid, clothesIcon, outfitIcon } from './picture.js';
+import { OUTFIT_SLOTS, OUTFIT_NAME_MAX, saveOutfit, wearOutfit, renameOutfit, forgetOutfit, setSeasonOutfit } from '../systems/outfits.js';
+import { SEASONS } from '../data/seasons.js';
 import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -68,8 +70,35 @@ export function wardrobeGrid() {
     const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !S.profile?.look?.jacket) ? 'None' : 'Your own';
     const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
     return `<h4 class="wslot">${label}</h4>${pictureGrid(cells)}`;
-  }).join('') + adornments();
+  }).join('') + adornments() + outfitsPanel();
 }
+
+// 180f: saved outfits, at the foot of the wardrobe and at a placed wardrobe: wear, save over, rename, forget; and the
+// outfit for each season's first morning.
+export function outfitsPanel() {
+  const S = me(), list = S.outfits || [];
+  const rows = Array.from({ length: OUTFIT_SLOTS }, (_, i) => {
+    const o = list[i];
+    if (!o) return `<div class="shoprow"><div class="furnrow"><div><b>Empty</b><span>Save what you have on now.</span></div></div><div class="btns"><button data-outfit-save="${i}">Save here</button></div></div>`;
+    return `<div class="shoprow"><div class="furnrow"><img class="pic" src="${outfitIcon(o)}" alt="" draggable="false"><div><input data-outfit-name="${i}" maxlength="${OUTFIT_NAME_MAX}" value="${o.name.replace(/"/g, '&quot;')}" aria-label="Outfit ${i + 1} name"></div></div>
+      <div class="btns"><button data-outfit-wear="${i}">Wear</button><button data-outfit-save="${i}">Save over</button><button data-outfit-forget="${i}">Forget</button></div></div>`;
+  }).join('');
+  const saved = list.map((o, i) => [i, o]).filter(([, o]) => o);
+  const seasons = SEASONS.map((s) => `<label>${s} <select data-season-outfit="${s}"><option value="">As I am</option>${saved.map(([i, o]) => `<option value="${i}" ${S.seasonOutfits?.[s] === i ? 'selected' : ''}>${o.name.replace(/</g, '&lt;')}</option>`).join('')}</select></label>`).join(' ');
+  return `<h4 class="wslot">Outfits</h4><p class="role">Save what you have on, then put it all on again in one go.</p>${rows}
+    <h4 class="wslot">Each season</h4><p class="role">Put on an outfit at the first morning of a season.</p><div class="fields">${seasons}</div>`;
+}
+
+function outfitsModal() {
+  openModal(`<h2>Wardrobe</h2>${outfitsPanel()}`, [...turnAction(), pickUpAction(), ['Close', closeModal, true]]);
+}
+on('ui:outfits', (p) => { at = p; outfitsModal(); });
+const refresh = () => (at && $('#mbody h2')?.textContent === 'Wardrobe' ? outfitsModal() : emit('ui:inventory'));
+$('#mbody').addEventListener('change', (e) => {
+  const n = e.target.closest('[data-outfit-name]'), so = e.target.closest('[data-season-outfit]');
+  if (n) renameOutfit(+n.dataset.outfitName, n.value);
+  else if (so) setSeasonOutfit(so.dataset.seasonOutfit, so.value === '' ? null : +so.value);
+});
 
 // 180e3: glasses and jewellery, part of your look: put on or taken off here at will.
 function adornments() {
@@ -82,7 +111,11 @@ function adornments() {
 
 $('#mbody').addEventListener('click', (e) => {
   const ad = e.target.closest('[data-adorn]'), pt = e.target.closest('[data-pattern]'), wv = e.target.closest('[data-weave]'), sw = e.target.closest('[data-sew]'), dp = e.target.closest('[data-dye-piece]'), di = e.target.closest('[data-dye-item]'), dr = e.target.closest('[data-dress]'), wr = e.target.closest('[data-outfit]');
-  if (ad) { const [f, v] = ad.dataset.adorn.split(':'); adorn(f, v); emit('ui:inventory'); }
+  const ow = e.target.closest('[data-outfit-wear]'), os = e.target.closest('[data-outfit-save]'), of = e.target.closest('[data-outfit-forget]');
+  if (ow) { wearOutfit(+ow.dataset.outfitWear); refresh(); }   // 180f
+  else if (os) { saveOutfit(+os.dataset.outfitSave); refresh(); }
+  else if (of) { forgetOutfit(+of.dataset.outfitForget); refresh(); }
+  else if (ad) { const [f, v] = ad.dataset.adorn.split(':'); adorn(f, v); emit('ui:inventory'); }
   else if (pt && !pt.disabled && dyeing) { patternPiece(dyeing, pt.dataset.pattern); dyePots(); }
   else if (wv && !wv.disabled) { weaveCloth(+wv.dataset.weave); sewing(); }
   else if (sw && !sw.disabled) { tailor(sw.dataset.sew); sewing(); }

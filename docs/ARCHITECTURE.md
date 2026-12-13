@@ -139,6 +139,7 @@ src/
     layouts.js        rebuilds the farm grid for G.S.layout on game:loaded (imported first), startLayout() (v340: sets G.S.bigFarm), plan() (v340: this farm's farmPlan); v320: buildFarm(id) builds it at the layout's size in place (data/maps.js farmGrid(w, h)), joins its edges (joinFarm: its exits, and the wilds' and forest's ways in) and resets neighbour routes
     farmPerks.js      layout perks: quarry rocks, crates, regrowing stumps, farm forage, farm slimes
     clothing.js       wardrobe, outfit, tailoring, dyeing, mannequins, shoe defense
+    outfits.js        180f: saved outfits (G.S.outfits), each season's outfit put on at its first morning
     house.js          the farmhouse: door, bed, catalogue sales, decor, renovations, furniture drawing, turning placed furniture (turnFurniture, R key, v99); v331: weeklyStock(day) (collector's pieces in rounds, worked out from the day, no save data), onSale, the collection (G.S.house.owned; setOwned, collected)
     undo.js           undo of the player's own places, pick-ups and turns today (G.S.placed only; U, Ctrl+Z, the menu's Undo) (v99)
     hints.js          facts() and hintsNow() for the journal and the morning tip; the tool tip after three silent presses of Use (G.S.hints) (v101)
@@ -348,7 +349,7 @@ src/
     house.js          the catalogue dialog
     hints.js          the journal's Hints tab and the menu's Tips button (v101); 138e: the Sanity page at its foot
     sanityPage.js     roadmap 138e: sanityPage(S): the Hints tab's Sanity page (HTML from data/sanity.js, no DOM), once the meter is shown
-    clothing.js       sewing machine, dye pots and mannequin dialogs; the wardrobe in the bag
+    clothing.js       sewing machine, dye pots and mannequin dialogs; the wardrobe in the bag; saved outfits (a placed wardrobe)
     creation.js       the new game screen (opens when G.S.profile is null)
     letterpad.js      v334: letterPadHtml(id, value), wireLetterPad(root, id, get, set): a name typed on buttons a controller reaches (data/profile.js NAME_PAD, typeName, finishName)
     hudPrefs.js       v112: HUD settings per browser (size, mode, text, contrast, camera); v322: layout, the .over class on .game (styles.css floats the clock, meters, menus and hotbar over the field on a wide screen with a mouse); fieldnotes.js turns each see-through under your farmer
