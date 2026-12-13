@@ -10,7 +10,7 @@ import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '.
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
@@ -21,7 +21,7 @@ export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', yo
 const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
 const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
 const LEGS = Object.keys(OUTFITS).filter((k) => !JACKETS.includes(k));   // 180e1: dress, overalls, skirt, shorts
-const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS, patterns: Object.keys(PATTERNS) };   // 180c: tones; 180d: bodies; 180e1: clothes
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS, patterns: Object.keys(PATTERNS), glasses: Object.keys(GLASSES), earrings: Object.keys(EARRINGS), necklaces: Object.keys(NECKLACES) };   // 180c: tones; 180d: bodies; 180e1: clothes
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -61,7 +61,7 @@ function pressed() {
   $$('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(L.marks.includes(b.dataset.mark))));
   $$('[data-hair-style]').forEach((b) => b.setAttribute('aria-pressed', String(L.hair === b.dataset.hairStyle)));
   $$('[data-beard]').forEach((b) => b.setAttribute('aria-pressed', String((L.beard || '') === b.dataset.beard)));
-  $$('[data-glasses]').forEach((b) => b.setAttribute('aria-pressed', String(!!draft.look.glasses === (b.dataset.glasses === 'yes'))));
+  $$('[data-glasses]').forEach((b) => b.setAttribute('aria-pressed', String(glassesOf(draft.look) === b.dataset.glasses)));   // 180e3: a style
   $$('[data-pet]').forEach((b) => b.setAttribute('aria-pressed', String(draft.pet === b.dataset.pet)));
   $$('[data-pet-look]').forEach((b, i) => { const [body] = PET_LOOKS[draft.pet][i]; b.style.background = body; b.setAttribute('aria-pressed', String(draft.petLook === i)); });
   $$('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', String(farmKind === b.dataset.layout)));
@@ -73,6 +73,11 @@ function pressed() {
 
 const swatches = (part, label) => `<div class="pick"><span>${label}</span>${LOOKS[part].map((v, i) =>
   `<button class="swatch" data-look="${part}" data-v="${v}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`).join('')}</div>`;
+// 180e3: glasses (true is the round ones everyone had), earrings, a necklace and their colour
+export const glassesOf = (look) => (look.glasses === true ? 'round' : look.glasses || '');
+const jewellery = () => `<div class="pick"><span>Earrings</span><button data-look="earrings" data-v="">None</button>${Object.entries(EARRINGS).map(([k, n]) => `<button data-look="earrings" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="pick"><span>Necklace</span><button data-look="necklace" data-v="">None</button>${Object.entries(NECKLACES).map(([k, n]) => `<button data-look="necklace" data-v="${k}">${n}</button>`).join('')}</div>
+  ${swatches('jewelColour', 'Jewellery colour')}`;
 // 180e2: a pattern over the colour above it
 const patterns = (part) => `<div class="pick"><span>Pattern</span><button data-look="${part}" data-v="">Plain</button>${Object.entries(PATTERNS).map(([k, p]) => `<button data-look="${part}" data-v="${k}">${p.name}</button>`).join('')}</div>`;
 
@@ -120,7 +125,8 @@ export function openCreation() {
           <div class="pick"><span>Second colour</span><button data-face-part="tone" data-v="">None</button>${Object.entries(HAIR_TONES).map(([k, n]) => `<button data-face-part="tone" data-v="${k}">${n}</button>`).join('')}</div>
           ${swatches('hairColour2', 'Second hair colour')}
           <div class="pick"><span>Facial hair</span><button data-beard="">None</button>${Object.entries(BEARDS).map(([k, n]) => `<button data-beard="${k}">${n}</button>`).join('')}</div>
-          <div class="pick"><span>Glasses</span><button data-glasses="no">No</button><button data-glasses="yes">Yes</button></div>
+          <div class="pick"><span>Glasses</span><button data-glasses="">None</button>${Object.entries(GLASSES).map(([k, [n]]) => `<button data-glasses="${k}">${n}</button>`).join('')}</div>
+          ${jewellery()}
         </div>
         <div data-cpanel="face">
           ${Object.entries(FACE_PARTS).map(([k, [label, opts]]) => `<div class="pick"><span>${label}</span>${NONE[k] ? `<button data-face-part="${k}" data-v="">${NONE[k]}</button>` : ''}${Object.entries(opts).map(([v, n]) => `<button data-face-part="${k}" data-v="${v}">${n}</button>`).join('')}</div>${k === 'eyes' ? swatches('eyeColour', 'Eye colour') : k === 'brows' ? swatches('browColour', 'Brow colour').replace('<span>Brow colour</span>', '<span>Brow colour</span><button data-look="browColour" data-v="">As hair</button>') : ''}`).join('')}
@@ -175,7 +181,7 @@ $('#mbody').addEventListener('click', (e) => {
   else if (look) draft.look[look.dataset.look] = look.dataset.v;
   else if (style) { draft.look.hairStyle = style.dataset.hairStyle; draft.look.long = style.dataset.hairStyle === 'long'; }   // v222: long kept for older code
   else if (at('[data-beard]')) draft.look.beard = at('[data-beard]').dataset.beard || false;
-  else if (at('[data-glasses]')) draft.look.glasses = at('[data-glasses]').dataset.glasses === 'yes';
+  else if (at('[data-glasses]')) draft.look.glasses = at('[data-glasses]').dataset.glasses || false;   // 180e3: a style
   else if (pet) draft.pet = pet.dataset.pet;
   else if (at('[data-pet-look]')) draft.petLook = +at('[data-pet-look]').dataset.petLook;
   else if (lay) farmKind = lay.dataset.layout;

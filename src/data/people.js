@@ -8,7 +8,8 @@
 //   scarf      v224: a scarf's colour, or none
 //   bag        v224: a satchel's colour, or none (not on a child)
 //   hat, hatStyle  the hat's colour and its shape (data/clothing.js style); no hat colour, no hat
-//   glasses    true for spectacles
+//   glasses    true (or 'round') for spectacles; 180e3: or a GLASSES key
+//   earrings, necklace, jewelColour  180e3: an EARRINGS and a NECKLACES key or none, in jewelColour (gold if none)
 //   sleeves    134c: 'short' for bare forearms (summer)
 //   mittens    134c: true for mittens, in the scarf's colour (a knitted set); short sleeves win if both
 //   eyes, eyeColour   180b: an EYES key (round by default: the eyes everyone always had) and its colour (#2b211a)
@@ -41,7 +42,12 @@ export const PATTERNS = {
   dots: { name: 'Dots', at: (x, y) => y % 2 === 1 && (x + ((y >> 1) % 2) * 2) % 4 === 1 },
 };
 const PATTERNED = { shirt: 'shirtPattern', pants: 'pantsPattern', acc: 'accPattern' };   // the cloth layers and their look field
-export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
+export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf', 'glasses-square': 'Square glasses', sunglasses: 'Sunglasses', monocle: 'Monocle' };   // 180e3: the last three
+// 180e3: glasses styles (a look's glasses: the extra each draws), earrings and necklaces (jewel parts, in jewelColour).
+export const GLASSES = { round: ['Round', 'glasses'], square: ['Square', 'glasses-square'], sun: ['Sunglasses', 'sunglasses'], monocle: ['Monocle', 'monocle'] };
+export const EARRINGS = { studs: 'Studs', drops: 'Drops', hoops: 'Hoops' };
+export const NECKLACES = { chain: 'Chain', pendant: 'Pendant', beads: 'Beads' };
+export const JEWEL = '#e9c46a';   // gold, the jewellery colour of a look that names none
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
@@ -70,7 +76,8 @@ export function lookOf(p) {
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
     outfit: child || JACKETS.includes(p.outfit) ? null : known('outfit', p.outfit || ''),
     jacket: child ? null : [p.jacket, p.outfit].map((k) => (JACKETS.includes(k) ? known('outfit', k) : null)).find(Boolean) || null,   // 180e1
-    extras: [p.scarf && 'scarf', p.glasses && 'glasses'].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
+    extras: [p.scarf && 'scarf', p.glasses && GLASSES[p.glasses === true ? 'round' : p.glasses]?.[1]].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
+    jewels: [NECKLACES[p.necklace] && known('jewel', p.necklace), EARRINGS[p.earrings] && known('jewel', p.earrings)].filter(Boolean),   // 180e3: the necklace under the earrings
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
@@ -87,7 +94,7 @@ export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
     hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, coat: p.acc, scarf: p.scarf, bag: p.bag, ink: null,
-    eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair };   // 180b; 180c: hair2
+    eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair, jewel: p.jewelColour || JEWEL };   // 180e3: jewel   // 180b; 180c: hair2
   const bands = (parts) => {
     const out = [];
     for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
@@ -102,7 +109,7 @@ export function personParts(p) {
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
-      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,
   };
 }

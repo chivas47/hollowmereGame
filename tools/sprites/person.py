@@ -19,6 +19,7 @@
 #   hair:<k>     hair styles; hair:<k>@hat is the same style trimmed to sit under a hat (worked out)  hair-<k>.png
 #   beard:<k>    beards, in the beard colour                                                   beard-<k>.png
 #   extra:<k>    small extras over the head and neck: glasses, a scarf                          extra-<k>.png
+#   jewel:<k>    180e3: earrings and necklaces, in the jewel colour, never outlined             jewel-<k>.png
 #   hat:<k>      hats (data/clothing.js style), crown in the hat colour, band in the band colour    hat-<k>.png
 # A look (data/people.js lookOf) names one style per part; render/sprites.js draws the bands of those parts in this
 # order, each tinted to its colour. A new style is a new PNG plus its label in data/people.js (or a hat in
@@ -47,13 +48,14 @@ TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes
         'b': ('beard', 200), 'A': ('hat', 255), 'a': ('hat', 205), 'n': ('hat', 150), 'N': ('band', 255),
         'm': ('band', 190), 'X': ('acc', 255), 'x': ('acc', 210), 'V': ('scarf', 255), 'v': ('scarf', 205),
         'w': ('scarf', 160), 'L': ('bag', 255), 'l': ('bag', 200), 'g': ('bag', 150),
-        'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200)}   # 180b: eye and brow colours
+        'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200),   # 180b: eye and brow colours
+        'o': ('jewel', 255), 'r': ('jewel', 190)}   # 180e3: jewellery, in its metal or stone colour
 INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90), 'Y': (233, 196, 106, 255),
        'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45),
        'M': (156, 74, 70, 255), 'K': (128, 78, 48, 150), 'J': (64, 40, 32, 230), 'Z': (232, 176, 160, 220),   # 180b: lips and marks
        'Q': (150, 70, 60, 120), 'e': (54, 74, 122, 210)}
 UNDER = {'E': 'skin', 'R': 'skin'}   # ink that sits on a tinted pixel (the eye and cheek are on the face)
-LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'hair2', 'beard', 'hat', 'band', 'ink']
+LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'hair2', 'beard', 'hat', 'band', 'jewel', 'ink']
 
 # ---------------- the art: art/person/*.png (art/README.md) ----------------
 # body.png, body-child.png: rows down, up, right (left is right mirrored); columns stand, step a, pass, step b, seated.
@@ -77,7 +79,7 @@ def styles(kind):
     """A part's styles: its art/person/<kind>-<style>.png files, by name (the game finds bands by name)."""
     return sorted(os.path.basename(f)[len(kind) + 1:-4] for f in glob.glob(f'{ART}/{kind}-*.png'))
 
-OUTFIT, GEAR, HAIR, BEARD, EXTRA, HAT = (styles(k) for k in ('outfit', 'gear', 'hair', 'beard', 'extra', 'hat'))
+OUTFIT, GEAR, HAIR, BEARD, EXTRA, HAT, JEWEL = (styles(k) for k in ('outfit', 'gear', 'hair', 'beard', 'extra', 'hat', 'jewel'))
 FACE_KINDS = ('face', 'eyes', 'brows', 'nose', 'mouth', 'mark')   # 180b: the face's parts, drawn under the hair
 FACE = {k: styles(k) for k in FACE_KINDS}
 
@@ -211,7 +213,7 @@ def pose_frame(part, view, pose, base_solid):
     v = 'right' if view == 'left' else view
     f = frame(part, v, 0, {} if part in ('body', 'body:child') else base_solid.get(v, set()))
     ops = POSE_OPS['child' if part == 'body:child' else 'adult'][pose][v]
-    if part.startswith(('hair', 'beard', 'extra', 'hat', 'tone') + FACE_KINDS): ops = []
+    if part.startswith(('hair', 'beard', 'extra', 'jewel', 'hat', 'tone') + FACE_KINDS): ops = []
     snap = {L: dict(px) for L, px in f.items()}
     at = lambda q: next(((L, px[q]) for L, px in snap.items() if q in px and L != 'ink'), None)
     added = []
@@ -313,7 +315,7 @@ def frame(part, view, step, base, seated=False):
     if view == 'left': tint, ink = mirror(tint), mirror(ink)
     if part in ('body', 'body:child'):
         tint.update({q: v for q, v in ring(tint, set(tint)).items()})
-    else:
+    elif not part.startswith('jewel:'):   # 180e3: jewellery is too small for an outline
         solid = set(base) | set(tint)
         tint.update(ring(tint, solid))
     out = {}
@@ -326,7 +328,7 @@ def parts():
     for kind in FACE_KINDS: ps += [f'{kind}:{k}' for k in FACE[kind]]
     for k in HAIR: ps += [f'hair:{k}', f'hair:{k}@hat']
     for k in HAIR: ps += [f'tone:{k}{h}~{m}' for h in ('', '@hat') for m in TONES]   # 180c
-    ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'hat:{k}' for k in HAT]
+    ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'jewel:{k}' for k in JEWEL] + [f'hat:{k}' for k in HAT]
     return ps
 
 def hands():
@@ -445,7 +447,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
             for (x, y), c in px.items(): img.putpixel((f * W + x, n * H + y), c)
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]   # the PNG's revision, in its URL (render/sheets.js)
-    styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('hat', HAT))}
+    styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('jewel', JEWEL), ('hat', HAT))}
     styles.update({k: list(FACE[k]) for k in FACE_KINDS}); styles['tone'] = list(TONES); styles['body'] = list(TYPES)   # 180d
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
