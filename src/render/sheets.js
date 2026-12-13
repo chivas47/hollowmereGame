@@ -3,6 +3,7 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art.
 import { PERSON } from '../data/personSheet.js';
 import { BIRDS_SHEET } from '../data/sprites.js';
+import { PATTERNS } from '../data/people.js';
 
 const sheets = {};
 // Sheets whose layout changes with their generator: the URL carries the PNG's revision, so a browser never pairs a
@@ -80,7 +81,7 @@ export function tinted(name, layerNames, layers, size) {
   const g = cv.getContext('2d'), tmp = document.createElement('canvas');
   tmp.width = img.width; tmp.height = size;
   const t = tmp.getContext('2d');
-  for (const [layer, colour] of layers) {
+  for (const [layer, colour, pattern] of layers) {
     const sy = layerNames.indexOf(layer) * size;
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
     t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
@@ -88,10 +89,24 @@ export function tinted(name, layerNames, layers, size) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
     }
+    if (pattern && PATTERNS[pattern]) { t.globalCompositeOperation = 'source-atop'; t.drawImage(patternMask(pattern, img.width, size, colour), 0, 0); }   // 180e2
     g.drawImage(tmp, 0, 0);
   }
   if (tints.size > 256) tints.delete(tints.keys().next().value);   // v81: room for every crop, person and monster
   tints.set(key, cv);
+  return cv;
+}
+
+// 180e2: a pattern's marks over a whole band: a shade darker on a light cloth, lighter on a dark one.
+const masks = new Map();
+function patternMask(kind, w, h, colour) {
+  const n = parseInt((colour || '#888888').slice(1), 16), lum = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+  const ink = lum < 0.35 ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.28)', key = `${kind}|${w}|${h}|${ink}`;
+  if (masks.has(key)) return masks.get(key);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.fillStyle = ink;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PATTERNS[kind].at(x % 16, y)) g.fillRect(x, y, 1, 1);
+  masks.set(key, cv);
   return cv;
 }
 

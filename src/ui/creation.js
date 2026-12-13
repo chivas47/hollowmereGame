@@ -10,7 +10,7 @@ import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '.
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
@@ -21,7 +21,7 @@ export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', yo
 const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
 const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
 const LEGS = Object.keys(OUTFITS).filter((k) => !JACKETS.includes(k));   // 180e1: dress, overalls, skirt, shorts
-const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS };   // 180c: tones; 180d: bodies; 180e1: clothes
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS, patterns: Object.keys(PATTERNS) };   // 180c: tones; 180d: bodies; 180e1: clothes
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -73,6 +73,8 @@ function pressed() {
 
 const swatches = (part, label) => `<div class="pick"><span>${label}</span>${LOOKS[part].map((v, i) =>
   `<button class="swatch" data-look="${part}" data-v="${v}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`).join('')}</div>`;
+// 180e2: a pattern over the colour above it
+const patterns = (part) => `<div class="pick"><span>Pattern</span><button data-look="${part}" data-v="">Plain</button>${Object.entries(PATTERNS).map(([k, p]) => `<button data-look="${part}" data-v="${k}">${p.name}</button>`).join('')}</div>`;
 
 function finish() {
   const val = (id, d) => ($(id)?.value || '').trim().slice(0, id === '#cFav' ? 24 : NAME_MAX) || d;
@@ -126,10 +128,10 @@ export function openCreation() {
           <p class="role">Brows sit under a fringe; turn the preview or pick a shorter style to see them. Zoom in for the small things.</p>
         </div>
         <div data-cpanel="clothes">
-          ${swatches('shirt', 'Shirt')}${swatches('pants', 'Trousers')}${swatches('shoes', 'Shoes')}
+          ${swatches('shirt', 'Shirt')}${patterns('shirtPattern')}${swatches('pants', 'Trousers')}${patterns('pantsPattern')}${swatches('shoes', 'Shoes')}
           <div class="pick"><span>On your legs</span><button data-look="outfit" data-v="">Trousers</button>${LEGS.map((k) => `<button data-look="outfit" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
           <div class="pick"><span>Over your shirt</span><button data-look="jacket" data-v="">Nothing</button>${JACKETS.map((k) => `<button data-look="jacket" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
-          ${swatches('acc', 'Jacket colour')}
+          ${swatches('acc', 'Jacket colour')}${patterns('accPattern')}
           <p class="role">A dress takes the shirt's colour; overalls, a skirt or shorts the trousers'. You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
         </div>
         <div data-cpanel="you" class="fields">

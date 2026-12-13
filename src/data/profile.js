@@ -48,7 +48,8 @@ export const playerPal = (profile) => ({ ...(profile || DEFAULT_PROFILE).look })
 // face's parts by kind ({ eyes, brows, nose, mouth, face, marks }: lists of keys): eyes and a colour always, brows
 // most of the time (in the hair's colour), a nose or a mouth half the time, a face shape one in three, each mark one
 // in eight. 180c: face.tones, the hair's second colours. 180d: face.bodies, body types (one look in two has one). 180e1: face.jackets and face.legs, a jacket one time in four
-// (in its own colour) and a garment for the legs one in four.
+// (in its own colour) and a garment for the legs one in four. 180e2: face.patterns, a pattern on the shirt one time in
+// five, on the trousers or the jacket one in eight.
 export function randomLook(R, styles, beards, face = null) {
   const any = (a) => a[Math.floor(R() * a.length)];
   const hairStyle = any(styles);
@@ -60,5 +61,6 @@ export function randomLook(R, styles, beards, face = null) {
   if (face?.tones) Object.assign(look, { hairTone: R() < 0.2 ? any(face.tones) : '', hairColour2: any(LOOKS.hair) });   // 180c: a second colour one time in five
   if (face?.bodies) look.bodyType = R() < 0.5 ? any(face.bodies) : '';   // 180d
   if (face?.jackets) Object.assign(look, { jacket: R() < 0.25 ? any(face.jackets) : '', acc: any(LOOKS.acc), outfit: R() < 0.25 ? any(face.legs) : '' });   // 180e1
+  if (face?.patterns) Object.assign(look, { shirtPattern: R() < 0.2 ? any(face.patterns) : '', pantsPattern: R() < 0.125 ? any(face.patterns) : '', accPattern: R() < 0.125 ? any(face.patterns) : '' });   // 180e2
   return look;
 }
