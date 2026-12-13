@@ -12,6 +12,7 @@ export function dressFor(def, day, sky = null) {
   let look = { ...def.pal, ...(w[date.season] || {}) };
   if (w.rest?.days.includes(wd)) look = { ...look, ...w.rest.look };
   if (festivalOn(date)) look = w.festival ? { ...look, ...w.festival } : FESTIVAL_OFF.includes(look.outfit) ? { ...look, outfit: '' } : look;
+  if (FESTIVAL_OFF.includes(look.jacket) && festivalOn(date) && !w.festival) look = { ...look, jacket: '' };   // 180e1
   return sky?.outside ? weatherLook(def, look, sky) : look;
 }
 
@@ -21,7 +22,7 @@ function weatherLook(def, look, { weather, busy }) {
   if (RAIN_WEATHERS.includes(weather)) {
     const r = RAINWEAR[def.id] || {};
     if (r.umbrella) return busy ? hood(look, r.umbrella) : { ...look, umbrella: r.umbrella };
-    if (r.raincoat) return hood({ ...look, outfit: look.small ? look.outfit : 'coat', shirt: r.raincoat, sleeves: '', scarf: null }, r.raincoat);
+    if (r.raincoat) return hood({ ...look, ...(look.small ? {} : { outfit: 'coat', jacket: '', acc: r.raincoat }), shirt: r.raincoat, sleeves: '', scarf: null }, r.raincoat);   // 180e1: the coat in its own colour
     if (r.hood) return hood({ ...look, sleeves: '' }, r.hood);
     return look;
   }

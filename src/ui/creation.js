@@ -10,7 +10,7 @@ import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '.
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { startLayout } from '../systems/layouts.js';
@@ -20,7 +20,8 @@ import { $, $$, esc } from './dom.js';
 export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };   // 180b: Face
 const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
 const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
-const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES) };   // 180c: tones; 180d: bodies
+const LEGS = Object.keys(OUTFITS).filter((k) => !JACKETS.includes(k));   // 180e1: dress, overalls, skirt, shorts
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS };   // 180c: tones; 180d: bodies; 180e1: clothes
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -126,7 +127,10 @@ export function openCreation() {
         </div>
         <div data-cpanel="clothes">
           ${swatches('shirt', 'Shirt')}${swatches('pants', 'Trousers')}${swatches('shoes', 'Shoes')}
-          <p class="role">You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
+          <div class="pick"><span>On your legs</span><button data-look="outfit" data-v="">Trousers</button>${LEGS.map((k) => `<button data-look="outfit" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
+          <div class="pick"><span>Over your shirt</span><button data-look="jacket" data-v="">Nothing</button>${JACKETS.map((k) => `<button data-look="jacket" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
+          ${swatches('acc', 'Jacket colour')}
+          <p class="role">A dress takes the shirt's colour; overalls, a skirt or shorts the trousers'. You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
         </div>
         <div data-cpanel="you" class="fields">
           <label>Your name <input id="cName" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.name}"></label>

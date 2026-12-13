@@ -414,7 +414,7 @@ export const WORN_DOINGS = Object.fromEntries(DOING_KINDS.filter((kind) => ART[k
 
 const FRONT = [4, -5], SIDE = [1, -5];
 const viewOf = (dir) => (dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side');
-const sleeveOf = (look) => (look?.outfit === 'cardigan' ? look.acc : look?.shirt) || '#7a6a58';
+const sleeveOf = (look) => (look?.outfit === 'cardigan' || look?.jacket === 'cardigan' || (look?.jacket === 'coat' && look.acc) ? look.acc : look?.shirt) || '#7a6a58';   // 180e1: a cardigan as a jacket
 
 // What a doing draws for one person in one frame, facing right (mirror for left): rects [dx, dy, w, h, colour] from
 // the feet, the grips, the hands they close from and the arms that reach. behind: drawn before the person.

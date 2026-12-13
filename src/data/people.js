@@ -3,6 +3,8 @@
 //   hairStyle  a HAIR_STYLES key (old looks: long: true is 'long', otherwise 'short')
 //   beard      a BEARDS key (old looks: beard: true is 'full')
 //   outfit     an OUTFITS key over the shirt and trousers, or none (aprons and cardigans in the acc colour)
+//   jacket     180e1: a JACKETS key worn over the outfit, in the acc colour (a coat's in the shirt colour unless acc names
+//              one). An outfit that is a jacket (old looks: outfit: 'apron') is worn as the jacket.
 //   scarf      v224: a scarf's colour, or none
 //   bag        v224: a satchel's colour, or none (not on a child)
 //   hat, hatStyle  the hat's colour and its shape (data/clothing.js style); no hat colour, no hat
@@ -24,7 +26,11 @@ export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail:
 export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goatee', stubble: 'Stubble', sideburns: 'Sideburns', chinstrap: 'Chinstrap' };   // 180c: the last three
 // 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person.py (tone parts).
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
-export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron' };
+export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron',
+  skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat' };   // 180e1: the last three
+// 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
+// drawn in shirt keys (art/person/outfit-coat.png), tinted to the acc colour when the look names one.
+export const JACKETS = ['cardigan', 'coat', 'apron', 'vest'];
 export const EXTRAS = { glasses: 'Glasses', scarf: 'Scarf' };
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
@@ -52,7 +58,8 @@ export function lookOf(p) {
     body: child ? 'child' : known('body', p.bodyType || '') || 'adult',   // 180d
     hair: known('hair', p.hairStyle || (p.long ? 'long' : 'short')) || 'short',
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
-    outfit: child ? null : known('outfit', p.outfit || ''),
+    outfit: child || JACKETS.includes(p.outfit) ? null : known('outfit', p.outfit || ''),
+    jacket: child ? null : [p.jacket, p.outfit].map((k) => (JACKETS.includes(k) ? known('outfit', k) : null)).find(Boolean) || null,   // 180e1
     extras: [p.scarf && 'scarf', p.glasses && 'glasses'].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
@@ -67,21 +74,21 @@ export function lookOf(p) {
 // groups: the body (and outfit), and the head's parts (hair, beard, glasses, hat), which a child's body draws dy px
 // lower (PERSON.bodies). bob: whether the head's parts keep the sheet's walking bob (a child's body does not bob).
 export function personParts(p) {
-  const L = lookOf(p), B = PERSON.bodies[L.body];
+  const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
-    hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, scarf: p.scarf, bag: p.bag, ink: null,
+    hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, coat: p.acc, scarf: p.scarf, bag: p.bag, ink: null,
     eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair };   // 180b; 180c: hair2
   const bands = (parts) => {
     const out = [];
     for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
       const [pt, layer] = band.split('|');
-      if (pt === part) out.push([band, col[layer]]);
+      if (pt === part) out.push([band, coat && pt.startsWith('outfit:coat') && layer === 'shirt' ? col.coat : col[layer]]);
     }
     return out;
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
   return {
-    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
+    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
       ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     dy: B.dy, bob: B.bob,

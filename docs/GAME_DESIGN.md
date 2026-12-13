@@ -148,15 +148,15 @@ Opened by New farm. A large preview of your farmer beside five tabs; what you ty
 | Part | What it does |
 |---|---|
 | Preview | The farmer at 4x to 10x (zoom buttons), turned to the front, either side or the back, standing or walking. |
-| Randomise | A random skin, hair colour and style, clothes and shoes; a beard one time in three, glasses one in five; eyes and a colour, brows most times, a nose or mouth half the time, a face shape one in three, each mark one in eight; a second hair colour one in five; a body type one in two; never a hat. Names, pet and farm are kept. |
+| Randomise | A random skin, hair colour and style, clothes and shoes; a beard one time in three, glasses one in five; eyes and a colour, brows most times, a nose or mouth half the time, a face shape one in three, each mark one in eight; a second hair colour one in five; a body type one in two; a jacket one in four and a garment on the legs one in four; never a hat. Names, pet and farm are kept. |
 | Look | 180d: body (average, slim, broad, round, tall, petite; clothes, the satchel and sleeves follow it, a tall or petite head sits a pixel higher or lower), skin (10), hair colour (14), hair style (13: short, long, bun, ponytail, curly, cropped, balding, wavy, coily, braids, locs, bob, buzz cut), a second hair colour as highlights, roots, tips or two-tone (from the same 14), facial hair (6: full beard, moustache, goatee, stubble, sideburns, chinstrap), glasses. |
 | Face | 180b: eyes (round, bright, narrow, wide, lashes) and their colour (9), brows (4, in the hair's colour or one of 6), nose (3), mouth (3), face shape (oval, square jaw, full cheeks), and any of freckles, a mole, a scar, a birthmark, a tattoo. None of them is set on a neighbour, so neighbours look as they did. |
-| Clothes | Shirt (12), trousers (8), shoes (6). You start bare-headed and own the straw hat (Wardrobe tab of the bag). |
+| Clothes | Shirt (12), trousers (8), shoes (6); 180e1: on the legs (trousers, dress, overalls, skirt, shorts), over the shirt (nothing, cardigan, long coat, apron, waistcoat) and the jacket's colour (14). A worn piece from the wardrobe replaces these. You start bare-headed and own the straw hat (Wardrobe tab of the bag). |
 | You | Your name, the farm's name, a favourite thing. |
 | Pet | Cat, dog or turtle, its look and name. |
 | Farm | The layout and the difficulty. |
 
-The rest of the character creator (clothes in layers, pronouns, traits, a salon) is planned in the roadmap, 180e to 180i.
+The rest of the character creator (patterns, jewellery, pronouns, traits, a salon) is planned in the roadmap, 180e to 180i.
 
 ## The title screen (v271, roadmap 89b)
 
@@ -303,13 +303,14 @@ Tailoring as in Stardew: at the sewing machine one cloth plus one item makes the
 
 | Slot | Pieces (item that makes it) |
 |---|---|
-| Shirts | Linen shirt (cloth), berry smock (sunberry), harvest jumper (pumpkin), fern-green shirt (wild leek), sailor shirt (carp), frost knit (ice moss), rose blouse (rosehip), honey vest (melon), wool cardigan (wool; v224, worn open over your own shirt, dyeable) |
-| Trousers | Canvas (wood), blue work (cucumber), moss (wild thyme), rust (iron ore), cream (egg) |
+| Shirts | Linen shirt (cloth), berry smock (sunberry), harvest jumper (pumpkin), fern-green shirt (wild leek), sailor shirt (carp), frost knit (ice moss), rose blouse (rosehip), honey vest (melon) |
+| Jacket (180e1, worn over the shirt and the legs) | Wool cardigan (wool; v224, worn open over your own shirt; a shirt before 180e1), down coat (duck feather), work apron (potato), plum waistcoat (plum) |
+| Trousers | Canvas (wood), blue work (cucumber), moss (wild thyme), rust (iron ore), cream (egg); 180e1, in their place: kale overalls (kale), cream sundress (goat milk; colours the shirt too, as one piece), hazel skirt (wild hazelnut), corn shorts (sweet corn) |
 | Hats | Straw hat (you start with it), red cap (radish), Hollow beanie (Hollow cap), sorrel garland (wood sorrel), gel top hat (slime gel), bucket hat (snap pea), ranger hat (hardwood), angler hat (trout) |
 | Shoes (defense) | Rope sandals 1 (fiber), work boots 2 (copper ore), field boots 3 (stone), iron-toe boots 4 (storm cell) |
 | Accessory (v225, one at a time) | Beet scarf (beet), ember scarf (pepper), frost scarf (frostkale), canvas satchel (wheat), angler's satchel (pike) |
 
-Defense: each point takes 1 off a hit, to a minimum of 1 (Stardew's boots give 1 to 4). Dye pots recolour a shirt, trousers or an accessory (v225) with any crop, fruit or fish, used up. A mannequin wears a copy of your outfit. Stations come from the farmhouse catalogue: sewing machine 2,500g, dye pots 1,000g, mannequin 2,000g (Stardew has no price for these: you use Emily's for free, so they are priced as mid-range furniture).
+Defense: each point takes 1 off a hit, to a minimum of 1 (Stardew's boots give 1 to 4). Dye pots recolour a shirt, a jacket (180e1), trousers or an accessory (v225) with any crop, fruit or fish, used up. A mannequin wears a copy of your outfit. Stations come from the farmhouse catalogue: sewing machine 2,500g, dye pots 1,000g, mannequin 2,000g (Stardew has no price for these: you use Emily's for free, so they are priced as mid-range furniture).
 
 ## Farm buildings: placing (v30)
 

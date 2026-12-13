@@ -5,6 +5,9 @@
 // slot: shirt, pants, hat or shoes. color: the piece's own colour. style: hat shape (render/sprites.js drawPerson);
 // v224: on a shirt, an outfit (data/people.js OUTFITS) worn over the look's own shirt in the piece's colour.
 // v225: accessories (slot accessory): kind is the look field the piece fills in its colour (scarf or bag, data/people.js).
+// 180e1: jackets (slot jacket) are worn over the shirt and whatever is on the legs, style a data/people.js JACKETS key.
+// On trousers, style is a garment in their place (overalls, a skirt, shorts) in the piece's colour; a dress colours the
+// shirt too, as one piece.
 export const CLOTH = { item: 'cloth', fiber: 5 };
 export const CLOTH_ITEMS = { cloth: { name: 'Cloth', sell: 470, material: true } };   // Stardew's cloth sells for 470g; ours is a material, never shipped
 
@@ -19,13 +22,21 @@ export const CLOTHES = {
   blouse:    { name: 'Rose blouse',      slot: 'shirt', color: '#c8352f', from: 'rosehip' },
   vest:      { name: 'Honey vest',       slot: 'shirt', color: '#e9c46a', from: 'melon' },
   wispsilk:  { name: 'Wisp-silk shirt',  slot: 'shirt', color: '#cfe6f0', from: 'wispsilk' },   // v257 (85f): the lantern wisp's silk
-  cardigan:  { name: 'Wool cardigan',    slot: 'shirt', color: '#a5753f', style: 'cardigan', from: 'wool' },   // v224: over your own shirt
+  // Jackets (180e1: the cardigan was a shirt worn over your own; old saves move it, core/migrations.js v20)
+  cardigan:  { name: 'Wool cardigan',    slot: 'jacket', color: '#a5753f', style: 'cardigan', from: 'wool' },
+  downcoat:  { name: 'Down coat',        slot: 'jacket', color: '#6e5a46', style: 'coat', from: 'feather' },
+  workapron: { name: 'Work apron',       slot: 'jacket', color: '#f4ead2', style: 'apron', from: 'potato' },
+  waistcoat: { name: 'Plum waistcoat',   slot: 'jacket', color: '#6a3a5a', style: 'vest', from: 'plum' },
   // Trousers
   canvas:    { name: 'Canvas trousers',  slot: 'pants', color: '#8a7a5a', from: 'wood' },
   denim:     { name: 'Blue work trousers', slot: 'pants', color: '#2f3f5a', from: 'cucumber' },
   mossy:     { name: 'Moss trousers',    slot: 'pants', color: '#4f6b3a', from: 'thyme' },
   rust:      { name: 'Rust trousers',    slot: 'pants', color: '#8a3f2a', from: 'iron' },
   cream:     { name: 'Cream trousers',   slot: 'pants', color: '#e3d8be', from: 'egg' },
+  overalls:  { name: 'Kale overalls',    slot: 'pants', color: '#3f5a7a', style: 'overalls', from: 'kale' },   // 180e1: garments on the legs
+  sundress:  { name: 'Cream sundress',   slot: 'pants', color: '#f0e6d2', style: 'dress', from: 'goatmilk' },
+  skirt:     { name: 'Hazel skirt',      slot: 'pants', color: '#8a6a4a', style: 'skirt', from: 'hazelnut' },
+  shorts:    { name: 'Corn shorts',      slot: 'pants', color: '#c9b68e', style: 'shorts', from: 'corn' },
   // Hats (you start with the straw hat)
   straw:     { name: 'Straw hat',        slot: 'hat', color: '#d9a441', band: '#b5452f', style: 'straw' },
   cap:       { name: 'Red cap',          slot: 'hat', color: '#c8352f', style: 'cap', from: 'radish' },
@@ -63,5 +74,5 @@ export const CLOTHES = {
   // (Terraria's ice skates by role; Stardew has no ice).
   icecleats:   { name: 'Ice cleats',      slot: 'shoes', color: '#9fc8e0', def: 1, found: true, grip: true },
 };
-export const SLOTS = { shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', shoes: 'Shoes', accessory: 'Accessory' };   // v225: accessory
-export const DYEABLE = ['shirt', 'pants', 'accessory'];   // the slots the dye pots take
+export const SLOTS = { shirt: 'Shirt', jacket: 'Jacket', pants: 'Trousers', hat: 'Hat', shoes: 'Shoes', accessory: 'Accessory' };   // v225: accessory; 180e1: jacket
+export const DYEABLE = ['shirt', 'jacket', 'pants', 'accessory'];   // the slots the dye pots take

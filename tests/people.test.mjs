@@ -18,7 +18,7 @@ test('old looks keep their hair and beard', () => {
 
 test('a style the sheet does not have falls back instead of drawing nothing', () => {
   const L = lookOf({ hairStyle: 'mohawk', beard: 'braids', outfit: 'armour', hat: '#fff', hatStyle: 'crown' });
-  assert.deepEqual(L, { body: 'adult', hair: 'short', beard: null, outfit: null, extras: [], gear: null, arms: null, hat: 'straw',
+  assert.deepEqual(L, { body: 'adult', hair: 'short', beard: null, outfit: null, jacket: null, extras: [], gear: null, arms: null, hat: 'straw',
     face: null, eyes: 'round', brows: null, nose: null, mouth: null, tone: null, marks: [] });   // 180b: the face every look had; 180c: one hair colour
 });
 
@@ -51,7 +51,7 @@ test('every neighbour and every hat in the game uses styles the sheet has', () =
   for (const n of NPCS) {
     const p = n.pal, L = lookOf(p);
     if (p.hairStyle) assert.equal(L.hair, p.hairStyle, n.id);
-    if (p.outfit) assert.equal(L.outfit, p.outfit, n.id);
+    if (p.outfit) assert.equal(L.outfit || L.jacket, p.outfit, n.id);   // 180e1: an apron, coat or cardigan is a jacket
     if (typeof p.beard === 'string') assert.equal(L.beard, p.beard, n.id);
   }
   for (const [k, c] of Object.entries(CLOTHES)) if (c.slot === 'hat') assert.ok(PERSON.styles.hat.includes(c.style), k);
@@ -93,9 +93,9 @@ test('a child keeps a scarf but carries no satchel', () => {
   assert.equal(L.gear, null);
 });
 
-test('the cardigan is a shirt you tailor from wool, worn over your own shirt', () => {
+test('the cardigan is a jacket you tailor from wool, worn over your own shirt', () => {   // 180e1: a jacket, no longer a shirt
   const c = CLOTHES.cardigan;
-  assert.equal(c.slot, 'shirt');
+  assert.equal(c.slot, 'jacket');
   assert.ok(ITEMS[c.from], 'wool is an item');
   assert.ok(PERSON.styles.outfit.includes(c.style));
   assert.equal(Object.values(CLOTHES).filter((k) => k.from === c.from).length, 1, 'one piece per item');

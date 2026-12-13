@@ -28,7 +28,10 @@ export function outfitPal(profile, outfit = {}) {
   const shirt = CLOTHES[outfit.shirt];
   if (shirt?.style) Object.assign(pal, { outfit: shirt.style, acc: pieceColor(outfit.shirt) });   // v224: a cardigan over your shirt
   else if (shirt) pal.shirt = pieceColor(outfit.shirt);
-  if (CLOTHES[outfit.pants]) pal.pants = pieceColor(outfit.pants);
+  const jacket = CLOTHES[outfit.jacket], pants = CLOTHES[outfit.pants];   // 180e1
+  if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket) });
+  if (pants?.style) Object.assign(pal, { outfit: pants.style, [pants.style === 'dress' ? 'shirt' : 'pants']: pieceColor(outfit.pants) });
+  else if (pants) pal.pants = pieceColor(outfit.pants);
   if (CLOTHES[outfit.shoes]) pal.shoes = pieceColor(outfit.shoes);
   const acc = CLOTHES[outfit.accessory];
   if (acc?.kind) pal[acc.kind] = pieceColor(outfit.accessory);   // v225: a scarf or a satchel
@@ -40,7 +43,7 @@ export function outfitPal(profile, outfit = {}) {
 on('game:loaded', () => {
   const S = me();
   S.wardrobe ||= { straw: true };
-  S.outfit = { shirt: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // v225: accessory; a save that never had a hat field wore the straw hat (new farms start with hat: null)
+  S.outfit = { shirt: null, jacket: null, pants: null, hat: 'straw', shoes: null, accessory: null, ...(S.outfit || {}) };   // 180e1: jacket   // v225: accessory; a save that never had a hat field wore the straw hat (new farms start with hat: null)
   S.dyes ||= {};
 });
 

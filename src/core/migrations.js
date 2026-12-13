@@ -9,6 +9,7 @@ import { farmStage } from './stage.js';
 import { FURNITURE } from '../data/furniture.js';
 import { LAYOUTS } from '../data/layouts.js';
 import { GEAR_BASES } from '../data/gear.js';
+import { CLOTHES } from '../data/clothing.js';
 
 export const MIGRATIONS = [
   // v1 (v118): everything from before saves had a version. Each check still looks at what the save
@@ -182,6 +183,13 @@ export const MIGRATIONS = [
   // (counted as paid), so loading an older farm mid-week drops no surprise gold on it.
   { v: 19, run(s) {
     s.firstWeek.paid = { ...s.firstWeek.done };
+  } },
+  // roadmap 180e1: jackets have a slot of their own. A jacket worn as a shirt (the cardigan) moves to it, on you, on
+  // every mannequin and in what neighbours last saw you in (so it is not news to them).
+  { v: 20, run(s) {
+    const fix = (o) => { if (o && typeof o === 'object' && CLOTHES[o.shirt]?.slot === 'jacket') { o.jacket = o.shirt; o.shirt = null; } };
+    fix(s.outfit); fix(s.talks?.wore?.outfit);
+    for (const p of Object.values(s.placed || {})) fix(p?.outfit);
   } },
 ];
 
