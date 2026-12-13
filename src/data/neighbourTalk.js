@@ -15,7 +15,8 @@ export const OVERHEAR = { near: 2 };
 // day after you did something (G.S.news), and the festival when there is one today or tomorrow. Weights.
 export const TOPIC_WEIGHTS = { weather: 3, food: 1, you: 1, news: 4, fest: 4 };
 
-// The lines you can overhear, by topic. {farmer}: your name; news lines also {who}, {skill}, {spouse}.
+// The lines you can overhear, by topic. {farmer}: your name; news lines also {who}, {skill}, {spouse}. 180g: your
+// pronouns too ({they}, {are} and the rest: systems/persona.js aboutFarmer), and about you also data/persona.js GOSSIP.
 export const TALK_LINES = {
   sun: ['Fine day for it.', 'Not a cloud. I do not trust it.', 'Warm enough to sit out tonight.', 'The washing will be dry by noon.'],
   rain: ['Wet enough for you?', 'My boots have given up.', 'The gutters are singing again.', 'Good for the gardens, they say.'],
@@ -29,7 +30,7 @@ export const TALK_LINES = {
     shipped: '{farmer} sent a whole cart to market yesterday.',
     donated: '{farmer} brought something new to the museum. Aldous was beside himself.',
     won: '{farmer} took the prize yesterday!',
-    wed: 'Did you hear? {farmer} and {spouse}!',
+    wed: 'Did you hear? {farmer} and {spouse}! {spouse} has a {partner} now.',   // 180g: {partner}, what you are to them
     helped: '{farmer} helped {who} out yesterday.',
     skills: 'They say {farmer} is getting good at {skill}.',
   },

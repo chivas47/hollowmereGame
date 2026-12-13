@@ -374,7 +374,7 @@ export function startTalk(n) {
   const c = chats[n.id]?.day === G.S.day ? chats[n.id] : (chats[n.id] = { day: G.S.day, n: 0 }), nth = c.n++;
   const partner = st.married ? SPOUSE_LINES[d.id] : st.dating && DATE_LINES[d.id] ? DATE_LINES[d.id] : null;   // v51: partners talk like partners; v52: and spouses like spouses
   // v146 the weather, v152 what is going on (systems/topics.js), on the day's first talk; partners and spouses keep their own words
-  const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map, valley: valleyTalk(), animals: talkedOfAnimals() });   // 143; 147 animals
+  const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map, valley: valleyTalk(), animals: talkedOfAnimals(), you: G.S.profile });   // 143; 147 animals; 180g you
   const own = partner ? (st.married && !nth && spouseHomeLine(d, G.S, G.S.day, yesterday())) || partner[(G.S.day + d.seed + nth) % partner.length]   // 137a: the house you share
     : nth >= 2 ? againLine(d, G.S.day, nth) || ownLine(d, tierFor(d, h), G.S.day, nth)
     : ownLine(d, tierFor(d, h), G.S.day, nth);   // v295: their own pool, dealt so nothing repeats for weeks

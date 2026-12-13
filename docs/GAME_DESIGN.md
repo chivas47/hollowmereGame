@@ -156,7 +156,7 @@ Opened by New farm. A large preview of your farmer beside five tabs; what you ty
 | Pet | Cat, dog or turtle, its look and name. |
 | Farm | The layout and the difficulty. |
 
-The rest of the character creator (pronouns, traits, a salon) is planned in the roadmap, 180e to 180i.
+The rest of the character creator (expressions, a salon) is planned in the roadmap, 180h and 180i.
 
 ## The title screen (v271, roadmap 89b)
 
@@ -199,7 +199,7 @@ v319 (roadmap 111): farms past their first week (core/stage.js) never meet teach
 
 ## New game (v21)
 
-A new farm starts on a screen that asks for the farmer's name, the farm's name (shown as "<name> Farm"), a favourite thing, colours for skin, hair, shirt and trousers, a hair style (short, long, bun, ponytail, curly, cropped or balding; v222), a beard (none, full, moustache or goatee), glasses, and a starting pet: cat, dog or turtle. The pet is saved with the profile and moves in when pets arrive (roadmap item 8). Neighbours at 2 hearts or more have a line that uses the name and the favourite thing. Old saves get the default profile: Farmer of Hollowmere Farm, the original look.
+A new farm starts on a screen that asks for the farmer's name, the farm's name (shown as "<name> Farm"), a favourite thing, colours for skin, hair, shirt and trousers, a hair style (short, long, bun, ponytail, curly, cropped or balding; v222), a beard (none, full, moustache or goatee), glasses, and a starting pet: cat, dog or turtle. The pet is saved with the profile and moves in when pets arrive (roadmap item 8). Neighbours at 2 hearts or more have a line that uses the name and the favourite thing. Old saves get the default profile: Farmer of Hollowmere Farm, the original look. 180g (data/persona.js): the You tab also picks pronouns (they, she or he; old saves they), up to two of ten traits, one of six backgrounds and a favourite colour, season, flower and hobby. Flavour only: a neighbour with nothing more pressing mentions one of them one day in eight, half of them greet your favourite season on its first day, overheard gossip about you uses your pronouns, traits and background, and the wedding news calls you their partner, wife or husband. A background's gift is worth about 150g at Stardew's shop prices (Stardew has no backgrounds; Nuno set the size): 6 turnip seeds, 30 bait, 2 copper ore, a hearth bread, 15 wood or 150g, given once on the first morning.
 
 ## Difficulty (roadmap 139)
 

@@ -39,6 +39,13 @@ import { keyName, actionOf } from '../core/controls.js';
 import { HOTBAR, ITEM_SLOTS } from '../data/hotbar.js';
 import { assignItem, clearItem, slotOf } from '../systems/hotbarItems.js';
 import { fmtGold } from '../core/format.js';
+import { PRONOUNS, TRAITS, BACKGROUNDS } from '../data/persona.js';   // 180g
+
+// 180g: pronouns, traits and background, under the profile line.
+const personaLine = (pr) => {
+  const bits = [PRONOUNS[pr.pronouns]?.label, ...(pr.traits || []).map((t) => TRAITS[t]?.label), BACKGROUNDS[pr.background]?.label].filter(Boolean);
+  return bits.length ? `<p class="role">${esc(bits.join(' · '))}</p>` : '';
+};
 
 const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left}</span><span>${right}</span></div>`;
 
@@ -211,7 +218,7 @@ function placeSide() {
 
 function bag() {
   const pr = G.S.profile;
-  const who = pr ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>` : '';
+  const who = pr ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2>${who}<div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { wide: 'xl' });
