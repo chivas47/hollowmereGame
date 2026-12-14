@@ -34,6 +34,7 @@ export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls'
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
 // drawn in shirt keys (art/person/outfit-coat.png), tinted to the acc colour when the look names one.
 export const JACKETS = ['cardigan', 'coat', 'apron', 'vest'];
+export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
 // body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
 // (x within the 16-wide frame, so every frame and the mirrored left agree; y on the sheet's rows). Shorts are bare legs.
@@ -107,10 +108,11 @@ export function personParts(p) {
     return out;
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
+  const h = L.hat && !OPEN_HATS.includes(L.hat) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
-      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${h}`, L.tone && `tone:${L.hair}${h}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
     over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };

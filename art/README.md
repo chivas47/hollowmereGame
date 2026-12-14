@@ -28,6 +28,8 @@ The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tal
 
 181d draws every hair style and beard here. A fringe stays off row 7 over the brows (columns 3-6 and 9-12 facing you, 9-13 from the side), or its outline hides them. Short hair sets the `head` anchor: keep it 14 columns wide (1 to 14).
 
+181e draws every outfit, hat, pair of glasses, jewel, the scarf and the satchel here. Outfits may have a fifth column, the seated frame drawn in place (a skirt or a coat over the lap); without one, seated takes the standing column moved down by the seat. Hats cover the head down to row 6: under a hat the hair shows from row 7 (`hatLine` 3), so a brim on row 6 keeps the brows in view. A garland (`OPEN_HATS` in `src/data/people.js`) sits on the whole hair instead. Keep worn parts within columns 2-13 facing you and 3-12 seated from the side, so the broad type still fits the frame.
+
 ## People: `art/person/`
 
 A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:
@@ -51,7 +53,7 @@ A person is built from parts stacked over each other, so one hat fits every head
 **Frames** are 16 wide and 20 tall, the feet at the bottom centre. Every file has three rows: facing **down**, **up** and **right**. Left is drawn for you, by mirroring right.
 
 - The bodies have five columns: standing, step a, passing (legs together), step b, and seated.
-- Other parts have one column (the same on every step) or four (stand, step a, pass, step b; seated uses the standing one).
+- Other parts have one column (the same on every step) or four (stand, step a, pass, step b; seated uses the standing one), or five: the fifth is the seated frame, drawn in place (181e).
 - Draw parts in place, as they sit on `body.png`. Many editors let you open `body.png` as a layer underneath to line things up; delete that layer before saving.
 
 **Colours** are the palette's, and only those: they say what each pixel *is*, not its final colour, because every neighbour wears their own colours. The skin key becomes each person's skin colour, the shirt key their shirt colour, and so on, each with a light colour, a shade and (for most) a deep shade. Eyes and brows have keys of their own, so each person's eye and brow colour can differ. A few colours are drawn as they are: cheeks, shines, brass, spectacle frames, buttons, lips and the marks.

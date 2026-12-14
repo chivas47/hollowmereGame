@@ -48,7 +48,7 @@ SETS = {
     'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
     'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
-                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 4, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2, 'poseOps': 'poses2', 'childDy': 5},
+                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 3, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2, 'poseOps': 'poses2', 'childDy': 5},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -390,10 +390,14 @@ def ring(tint, solid, keep=None):
 def mirror(d): return {(W - 1 - x, y): v for (x, y), v in d.items()}
 def shift(d, dy): return {(x, y + dy): v for (x, y), v in d.items() if y + dy < H}
 
-def art(name, view, step):
-    """A part's letters for a view and step: one column for every step, or one per step."""
+def art(name, view, step, seated=False):
+    """A part's letters for a view and step: one column for every step, or one per step; 181e: a fifth column is the
+    seated frame, drawn in place (otherwise seated takes the standing column, moved down by the seat)."""
     cols = load(name)['right' if view == 'left' else view]
+    if seated and len(cols) > STEPS: return cols[STEPS]
     return cols[step] if len(cols) >= STEPS else cols[0]
+
+def own_seat(name): return len(load(name)['down']) > STEPS
 
 def frame(part, view, step, base, seated=False):
     """{layer: {(x, y): tone or rgba}} for one part in one frame. base: the body's pixels, for overlay outlines."""
@@ -408,8 +412,18 @@ def frame(part, view, step, base, seated=False):
     elif part.startswith('arms:'):   # 134c: from the body's own hands, already walked, bobbed and mirrored
         b = frame('body', view, step, {}, seated)
         skin, shirt = b.get('skin', {}), b.get('shirt', {})
-        hands = [q for q, v in skin.items() if v[0] == 255 and q[1] - H >= CFG['handRows']]
         out = {}
+        if REACH:   # 181e: at 16 x 32 the forearm is bare below the sleeve; every tone of the hand, and two sleeve rows
+            for (x, y), v in skin.items():
+                if v[0] != 105 and y - H >= CFG['handRows'] and part == 'arms:mittens':
+                    out.setdefault('scarf', {})[(x, y)] = (255, 255, 255, 255) if v[0] == 240 else v   # no lit scarf tone
+            for (x, y), v in shirt.items():
+                below = skin.get((x, y + 1))
+                if part == 'arms:short' and v[0] != 105 and below and below[0] != 105 and y - H >= CFG['handRows'] - 6:
+                    for q in ((x, y), (x, y - 1)):
+                        if q in shirt and shirt[q][0] != 105: out.setdefault('skin', {})[q] = (205 if shirt[q][0] < 205 else 255,) * 3 + (255,)
+            return out
+        hands = [q for q, v in skin.items() if v[0] == 255 and q[1] - H >= CFG['handRows']]
         for (x, y) in hands:
             if part == 'arms:short' and (x, y - 1) in shirt: out.setdefault('skin', {})[(x, y - 1)] = (255, 255, 255, 255)
             if part == 'arms:mittens': out.setdefault('scarf', {})[(x, y)] = (205, 205, 205, 255)
@@ -418,9 +432,9 @@ def frame(part, view, step, base, seated=False):
         kind, _, name = part.partition(':')
         hat = name.endswith('@hat')
         name = name.replace('@hat', '')
-        tint, ink = cells(art(f'{kind}-{name}', view, 0 if seated else step))
+        tint, ink = cells(art(f'{kind}-{name}', view, 0 if seated else step, seated))
         if hat: tint = {q: v for q, v in tint.items() if q[1] >= TOP + HAT_LINE}; ink = {q: v for q, v in ink.items() if q[1] >= TOP + HAT_LINE}
-        if seated: tint, ink = shift(tint, ANCHORS['seat']), shift(ink, ANCHORS['seat'])
+        if seated and not own_seat(f'{kind}-{name}'): tint, ink = shift(tint, ANCHORS['seat']), shift(ink, ANCHORS['seat'])
     if part != 'body:child' and not seated: tint, ink = bob(tint, step), bob(ink, step)
     if view == 'left': tint, ink = mirror(tint), mirror(ink)
     if part in ('body', 'body:child'):
