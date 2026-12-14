@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Farmer two gets the full creator (roadmap 180m). The second farmer's look screen is now the creator's Look, Face and Clothes tabs, with the turning preview and Randomise, instead of a shirt, hair, beard and glasses: build, face parts, marks, hair tones, clothes in layers, patterns and jewellery. Festival hairstyles you hold a card for are open to them too. Their look is still free, from their first join or the Wardrobe tab of their Bag. The creator stacks its preview above the options when the dialog is narrow, as farmer two's half is.
 - Faces while seated (roadmap 180l). Your happy, sad or surprised face now shows when you are sitting on a chair, bench or sofa, and a neighbour's with their emote when they sit on a bench (before, a seat hid it).
 - Run on a controller (roadmap 180k). Push the stick all the way to run, as holding Shift does, for the same small energy cost; a lean still walks. Every controller button keeps its job, and the controls page says so.
 - Hair tips that are ends, not a band (roadmap 180j). The tips tone colours the end of each strand instead of the hairdo's lowest two rows: short styles no longer get a straight band, or a stripe across the forehead facing you; a straight edge such as the nape seen from behind is feathered, and a fringe over the face keeps the hair's own colour. Long styles look as before. Drawing only.

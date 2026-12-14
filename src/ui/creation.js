@@ -6,7 +6,9 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { save } from '../core/state.js';
-import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook } from '../data/profile.js';
+import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook, finishName } from '../data/profile.js';
+import { PARTNER } from '../data/partner.js';   // 180m
+import { letterPadHtml, wireLetterPad } from './letterpad.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
@@ -32,10 +34,11 @@ const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Ri
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
 let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0, salon = false;   // 180i: salon, at Esme's mirror
+let p2 = false, typed = '', cv = null;   // 180m: farmer two's look (in their half; cv: the preview canvas, theirs or yours)
 
 // The preview: the farmer on a 20 x 24 canvas (the 16 x 20 frame with a margin), scaled up by CSS, pixels kept.
 function drawFarmer(t = 0) {
-  const c = $('#cPreview'); if (!c) return;
+  const c = cv?.isConnected ? cv : $('#cPreview'); if (!c) return;
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
   drawPerson(g, 10, 22, TURN[facing], walking, t, playerPal(draft));
 }
@@ -51,7 +54,7 @@ function preview() {
 }
 // While walking, the preview steps along (the sheet's own walk cycle); stops when the screen closes.
 function animate(now) {
-  if (!$('#cPreview')) { loop = 0; return; }
+  if (!draft || !(cv?.isConnected || $('#cPreview'))) { loop = 0; return; }
   if (walking) drawFarmer(now / 1000);
   loop = requestAnimationFrame(animate);
 }
@@ -105,6 +108,7 @@ function finish() {
     petName: val('#cPetName', PET_NAMES[draft.pet]),
     likes: Object.fromEntries(Object.keys(LIKES).map((k) => [k, $(`#cLike-${k}`)?.value || ''])),   // 180g
   };
+  draft = null; cv = null;   // 180m: done, so farmer two's look can open
   closeModal();
   // The farm was built as an open field when it loaded; lay out the chosen kind and start over on it.
   G.S.layout = farmKind;
@@ -119,22 +123,36 @@ function finish() {
 }
 
 // 180i: the styles on offer: a new farm leaves out the festival ones; at the mirror they show, open with their card.
-const hairButtons = () => Object.entries(HAIR_STYLES).filter(([k]) => salon || startingHair().includes(k)).map(([k, n]) => (hairOpen(k, G.S)
+const hairButtons = () => Object.entries(HAIR_STYLES).filter(([k]) => salon || p2 || startingHair().includes(k)).map(([k, n]) => (hairOpen(k, G.S)
   ? `<button data-hair-style="${k}">${n}</button>` : `<button data-hair-style="${k}" disabled title="A style card from a festival stall">${n} (card)</button>`)).join('');
-const randomHair = () => (salon ? Object.keys(HAIR_STYLES).filter((k) => hairOpen(k, G.S)) : startingHair());
+const randomHair = () => (salon || p2 ? Object.keys(HAIR_STYLES).filter((k) => hairOpen(k, G.S)) : startingHair());
 
 // 180i: Esme's mirror: the look and face tabs on your own look; keep it for SALON.cost or leave as you came.
 export function openSalon() {
+  if (draft) { notify('One look at a time: finish the other first.'); return; }   // 180m: farmer two's is open
   openCreation(true);
 }
 
-export function openCreation(atMirror = false) {
-  salon = atMirror;
-  draft = salon ? { ...structuredClone(G.S.profile), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
-  if (!salon) { farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY; }
+// 180m: farmer two's name and look (v142: the first time they join on a farm; v334: again from their Bag's Wardrobe
+// tab): the creator's Look, Face and Clothes tabs on their own look, opened as them, in their half. Free, as before;
+// the festival styles show, open with the farm's card (looks are the farm's, bought once). Their name is typed on a
+// letter pad their controller drives (ui/letterpad.js), the default a placeholder, so the pad starts empty.
+export function openPartnerLook() {
+  if (draft) { notify('One look at a time: finish the other first.'); return; }
+  openCreation(false, true);
+}
+
+export function openCreation(atMirror = false, partner = false) {
+  salon = atMirror; p2 = partner;
+  const P = G.S.partner;
+  draft = p2 ? { ...structuredClone(DEFAULT_PROFILE), look: { ...structuredClone(P.look) }, petLook: 0 }
+    : salon ? { ...structuredClone(G.S.profile), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
+  if (!salon && !p2) { farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY; }
   tab = 'look'; facing = 0; zoom = 1; walking = false;
-  const tabs = Object.entries(CREATOR_TABS).filter(([k]) => !salon || k === 'look' || k === 'face');
-  openModal(`${salon ? `<h2>Esme's mirror</h2>
+  if (p2) typed = P.name === PARTNER.name ? '' : P.name;
+  const tabs = Object.entries(CREATOR_TABS).filter(([k]) => (p2 ? ['look', 'face', 'clothes'] : salon ? ['look', 'face'] : [k]).includes(k));
+  openModal(`${p2 ? `<h2 data-p2title>${esc(P.name)}</h2>
+    <p class="role">A name and a look for the second farmer. They are kept with this farm.</p>${letterPadHtml('p2name', typed)}` : salon ? `<h2>Esme's mirror</h2>
     <p class="role">"Sit. Tell me what you want." Hair, colours, face and build, all in one visit for ${fmtGold(SALON.cost)}; leave as you came and it costs nothing.</p>` : `<h2>A new farm</h2>
     <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>`}
     <div class="creator">
@@ -169,7 +187,7 @@ export function openCreation(atMirror = false) {
           <div class="pick"><span>On your legs</span><button data-look="outfit" data-v="">Trousers</button>${LEGS.map((k) => `<button data-look="outfit" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
           <div class="pick"><span>Over your shirt</span><button data-look="jacket" data-v="">Nothing</button>${JACKETS.map((k) => `<button data-look="jacket" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
           ${swatches('acc', 'Jacket colour')}${patterns('accPattern')}
-          <p class="role">A dress takes the shirt's colour; overalls, a skirt or shorts the trousers'. You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.</p>
+          <p class="role">A dress takes the shirt's colour; overalls, a skirt or shorts the trousers'.${p2 ? '' : ' You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.'}</p>
         </div>
         <div data-cpanel="you" class="fields">
           <label>Your name <input id="cName" maxlength="${NAME_MAX}" autocomplete="off" placeholder="${DEFAULT_PROFILE.name}"></label>
@@ -196,14 +214,23 @@ export function openCreation(atMirror = false) {
         </div>
       </div>
     </div>`,
-  salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { wide: 'xl' });
+  p2 ? [['Done', keepPartner, true]]
+    : salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { wide: 'xl' });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
+  cv = $('#cPreview');
+  if (p2) { const was = P.name; wireLetterPad(document, 'p2name', () => typed, (v) => { typed = v; $$('[data-p2title]').forEach((h) => { h.textContent = v || was || PARTNER.name; }); }); }
   pressed();
   if (!loop) loop = requestAnimationFrame(animate);
 }
 
 on('game:loaded', () => { if (!G.S.profile) openCreation(); });
 on('ui:salon', openSalon);   // 180i
+on('ui:partnerLook', openPartnerLook);   // 180m (v142, v334)
+function keepPartner() {
+  const P = G.S.partner;
+  P.look = draft.look; P.name = finishName(typed, P.name || PARTNER.name);
+  p2 = false; draft = null; cv = null; closeModal(); changed();
+}
 function keepSalon() {
   const { petLook, ...rest } = draft;
   if (finishSalon(rest.look) === 'poor') return;
