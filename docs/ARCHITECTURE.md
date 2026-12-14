@@ -356,7 +356,7 @@ src/
     hints.js          the journal's Hints tab and the menu's Tips button (v101); 138e: the Sanity page at its foot
     sanityPage.js     roadmap 138e: sanityPage(S): the Hints tab's Sanity page (HTML from data/sanity.js, no DOM), once the meter is shown
     clothing.js       sewing machine, dye pots and mannequin dialogs; the wardrobe in the bag; saved outfits (a placed wardrobe)
-    creation.js       the new game screen (opens when G.S.profile is null)
+    creation.js       the new game screen (opens when G.S.profile is null); 180i: Esme's mirror (openSalon); 180m: farmer two's look and name (openPartnerLook, on ui:partnerLook, in their half), one draft at a time
     letterpad.js      v334: letterPadHtml(id, value), wireLetterPad(root, id, get, set): a name typed on buttons a controller reaches (data/profile.js NAME_PAD, typeName, finishName)
     hudPrefs.js       v112: HUD settings per browser (size, mode, text, contrast, camera); v322: layout, the .over class on .game (styles.css floats the clock, meters, menus and hotbar over the field on a wide screen with a mouse); fieldnotes.js turns each see-through under your farmer
     trader.js         the sewer trader's dialog (v45)
