@@ -732,7 +732,7 @@ Seen in the game (docs/sketches/183-scale-32x40.png), the 32 x 40 chibi's figure
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 183a | The pilot at 24 x 32 | polish | in review | tools/sprites/pilot_farmer24.py: the pilot farmer hand-placed again with a 16 x 22 figure (head 13 rows, body 9), all four views, the walk and a blink, the same palette. art/pilot/farmer24.png, preview24.png, walk24.gif; docs/sketches/183a-pilot-24x32.png. Nuno approves the look before the generators are refitted to it. |
+| 183a | The pilot at 24 x 32 | polish | in review (chivas47/hollowmereGame#574) | tools/sprites/pilot_farmer24.py: the pilot farmer hand-placed again with a 16 x 22 figure (head 13 rows, body 9), all four views, the walk and a blink, the same palette. art/pilot/farmer24.png, preview24.png, walk24.gif; docs/sketches/183a-pilot-24x32.png. Nuno approves the look before the generators are refitted to it. |
 | 183b | person3 at 24 x 32: body, child, types, poses | polish | queued | tools/sprites/person3_from_pilot.py cuts the new pilot; person.py's person3 set becomes 24 x 32 with new anchors; poses3.py refitted; the creator and the lineup follow the sheet. |
 | 183c | Faces at 24 x 32 | polish | queued | person3_faces.py refitted: eyes 3 x 2 with a white, brows, noses, mouths, face shapes and marks. |
 | 183d | Hair at 24 x 32 | polish | queued | person3_hair.py refitted: the 15 styles and 6 beards. |
