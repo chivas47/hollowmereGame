@@ -18,9 +18,9 @@ python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.p
 
 4. Open the preview to check it, then the game itself. If a colour is wrong the script stops and names the file, the pixel and the nearest palette colour.
 
-## People at 16 x 32: `art/person2/` (roadmap 181b)
+## People at 24 x 48: `art/person2/` (roadmap 181b)
 
-The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tall (the feet at (8, 32)). Build with `PERSON_SET=person2 python3 tools/sprites/person.py`, which writes `assets/sprites/person2.png` and `src/data/personSheet2.js`. Its anchors (eye and mouth rows, collar, hips) are `ANCHORS['person2']` in the script, checked against the art. The game draws from it only with `?people=32` until roadmap 181f.
+The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tall (the feet at (8, 32)). Build with `PERSON_SET=person2 python3 tools/sprites/person.py`, which writes `assets/sprites/person2.png` and `src/data/personSheet2.js`. Its anchors (eye and mouth rows, collar, hips) are `ANCHORS['person2']` in the script, checked against the art. The game draws from it only with `?people=big` until roadmap 181f.
 
 ## People: `art/person/`
 

@@ -40,19 +40,20 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError, read_frames, read_gpl, run, swatches
 
-# 181b: one generator, two sheets. PERSON_SET picks which (person: 16 x 20, the game's; person2: 16 x 32, built behind a
+# 181b: one generator, two sheets. PERSON_SET picks which (person: 16 x 20, the game's; person2: 24 x 48, built behind a
 # flag until roadmap 181f switches to it). A set gives the frame, its art folder, its outputs and the rows that differ
 # with the size: bobRow (person rows down to here bob on a step), handRows (a hand's lit skin is this far up from the
 # feet, or lower), and whether it has the 134f poses and the 180d body types yet. Its anchors are ANCHORS below.
 SETS = {
     'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
-    'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
-                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 6, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
+    'person2': {'W': 24, 'TOP': 4, 'H': 48, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
+                'name': 'PERSON2', 'bobRow': 31, 'handRows': -15, 'hatLine': 7, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
 W, TOP, H = CFG['W'], CFG['TOP'], CFG['H']
+CX = W // 2   # 181b: the centre column, the feet at (CX, H)
 TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes', 255), 'f': ('shoes', 170),
         'P': ('pants', 255), 'p': ('pants', 205), 'q': ('pants', 160), 'C': ('shirt', 255), 'c': ('shirt', 205),
         'k': ('shirt', 160), 'H': ('hair', 255), 'h': ('hair', 205), 'j': ('hair', 155), 'B': ('beard', 255),
@@ -60,11 +61,13 @@ TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes
         'm': ('band', 190), 'X': ('acc', 255), 'x': ('acc', 210), 'V': ('scarf', 255), 'v': ('scarf', 205),
         'w': ('scarf', 160), 'L': ('bag', 255), 'l': ('bag', 200), 'g': ('bag', 150),
         'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200),   # 180b: eye and brow colours
-        'o': ('jewel', 255), 'r': ('jewel', 190)}   # 180e3: jewellery, in its metal or stone colour
+        'o': ('jewel', 255), 'r': ('jewel', 190),   # 180e3: jewellery, in its metal or stone colour
+        # 181b: a lit tone above the colour, for the 24 x 48 sheet (its ramps, render/ramp.js, make 240 the highlight)
+        '1': ('skin', 240), '2': ('hair', 240), '3': ('shirt', 240), '4': ('pants', 240), '5': ('shoes', 240)}
 INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90), 'Y': (233, 196, 106, 255),
        'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45),
        'M': (156, 74, 70, 255), 'K': (128, 78, 48, 150), 'J': (64, 40, 32, 230), 'Z': (232, 176, 160, 220),   # 180b: lips and marks
-       'Q': (150, 70, 60, 120), 'e': (54, 74, 122, 210)}
+       'Q': (150, 70, 60, 120), 'e': (54, 74, 122, 210), '6': (250, 246, 236, 255)}   # 181b: 6 the white of an eye
 UNDER = {'E': 'skin', 'R': 'skin'}   # ink that sits on a tinted pixel (the eye and cheek are on the face)
 LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 'brow', 'hair', 'hair2', 'beard', 'hat', 'band', 'jewel', 'ink']
 
@@ -132,7 +135,7 @@ def tone_pick(mode, px, view, skin=()):
     keep = {'roots': lambda x, y, t: y <= top + 1,
             'tips': lambda x, y, t: (x, y) in ends,
             'highlights': lambda x, y, t: t == lit and x % 3 == 1 and y > top,
-            'split': lambda x, y, t: x < 8 if view in ('down', 'right') else x >= 8}[mode]
+            'split': lambda x, y, t: x < CX if view in ('down', 'right') else x >= CX}[mode]
     return {q: v for q, v in px.items() if keep(q[0], q[1], v[0])}
 
 HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row down shows (hair:<k>@hat)
@@ -147,9 +150,9 @@ HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row 
 ANCHORS = {
     'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
                'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
-    # 181b: 16 x 32, a big head (13 rows of 27): dot eyes four apart, low on the face, under a fringe.
-    'person2': {'eye': -20, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -17, 'mouths': {'down': [-1, 0], 'right': [4]},
-                'hem': -9, 'shoulders': 18, 'hips': 26, 'seat': 4},
+    # 181b: 24 x 48, the villager of Nuno's reference: a head 40% of the height, eyes with whites under the fringe.
+    'person2': {'eye': -32, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -27, 'mouths': {'down': [-1, 0], 'right': [4]},
+                'hem': -16, 'shoulders': 24, 'hips': 36, 'seat': 5},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
@@ -162,7 +165,7 @@ def check_anchors():
         eye = frame('eyes:round', view, 0, {}).get('eye', {})
         for dx in ANCHORS['eyes'][view]:
             for dy in (0, 1):
-                q = (8 + dx, H + ANCHORS['eye'] + dy)
+                q = (CX + dx, H + ANCHORS['eye'] + dy)
                 assert q in eye, f'181a: no eye at {q} facing {view}: fix ANCHORS or the art'
     collar = min(y for _, y in frame('body', 'down', 0, {})['shirt'])
     assert collar == ANCHORS['shoulders'], f'181a: the collar is on row {collar}, ANCHORS shoulders {ANCHORS["shoulders"]}'
@@ -401,13 +404,13 @@ def hands():
     render/doings.js closes these over a held prop, so a prop is drawn where the hand really is."""
     out = {}
     for name, part in (('adult', 'body'), ('child', 'body:child')):
-        if part == 'body:child' and not HAS_CHILD: continue   # 181b: not drawn at 16 x 32 yet
+        if part == 'body:child' and not HAS_CHILD: continue   # 181b: not drawn at 24 x 48 yet
         out[name] = {}
         for view in VIEWS:
             per = []
             for step in range(STEPS):
                 sk = frame(part, view, step, {}).get('skin', {})
-                per.append(sorted([x - 8, y - H] for (x, y), v in sk.items() if v[0] == 255 and y - H >= CFG['handRows']))
+                per.append(sorted([x - CX, y - H] for (x, y), v in sk.items() if v[0] == 255 and y - H >= CFG['handRows']))
             out[name][view] = per
     return out
 
@@ -420,7 +423,7 @@ def hands():
 #   round   a pixel wider each side from below the collar to the hips: a belly
 #   tall    a pixel more leg (the row under the hips doubled), the rest a pixel higher (dy -1)
 #   petite  a pixel less leg (the row under the hips taken out), the rest a pixel lower (dy 1)
-TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 16 x 32 yet
+TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 24 x 48 yet
 def worn(part): return part == 'body' or part.startswith(('outfit:', 'gear:', 'arms:'))
 
 def reshape(px, t, collar, hips):
@@ -458,7 +461,7 @@ def body_types(frames):
             for t in TYPES: frames.setdefault(f'{part}^{t}|{layer}', {})[fi] = reshape(frames[b][fi], t, collar, hips)
     out = {}
     for t, dy in TYPES.items():
-        out[t] = {view: [sorted([x - 8, y - H] for (x, y), c in frames[f'body^{t}|skin'][v * STEPS + step].items() if c[0] == 255 and y - H >= -5 + dy)
+        out[t] = {view: [sorted([x - CX, y - H] for (x, y), c in frames[f'body^{t}|skin'][v * STEPS + step].items() if c[0] == 255 and y - H >= -5 + dy)
                          for step in range(STEPS)] for v, view in enumerate(VIEWS)}
     return out
 
@@ -471,8 +474,8 @@ def typed_pose_hands(frames, first, t):
         collar = min((y for _, y in frames['body|shirt'].get(fi, {})), default=13)
         hips = min((y for _, y in frames['body|pants'].get(fi, {})), default=17)
         x, y = UMBRELLA[view]
-        (nx, ny), = list(reshape({(x + 8, y + H): 1}, t, collar, hips))[:1] or [(x + 8, y + H)]
-        out[view] = [nx - 8, ny - H]
+        (nx, ny), = list(reshape({(x + CX, y + H): 1}, t, collar, hips))[:1] or [(x + CX, y + H)]
+        out[view] = [nx - CX, ny - H]
     return {'umbrella': out}
 
 def covered(base):
@@ -520,7 +523,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
         f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
         f.write('// "<part>|<layer>" in `layers` order; styles: what each part can be (labels in data/people.js).\n')
         f.write(f"export const {CFG['name']} = " + json.dumps({
-            'sheet': SET, 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-8, -H], 'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3},
+            'sheet': SET, 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H], 'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3},
             'seated': {'down': len(VIEWS) * STEPS, 'up': len(VIEWS) * STEPS + 1, 'left': len(VIEWS) * STEPS + 2, 'right': len(VIEWS) * STEPS + 3},
             # 134f: poses[pose][dir], idle poses with an arm moved (systems/bodyLanguage.js)
             'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
@@ -585,4 +588,4 @@ def make_preview(img, bands, out):
 
 if __name__ == '__main__':
     run(lambda: build(sys.argv[1] if len(sys.argv) > 1 else CFG['png'],
-          sys.argv[2] if len(sys.argv) > 2 else CFG['js'], sys.argv[3] if len(sys.argv) > 3 else None))   # 181b: PERSON_SET=person2 for the 16 x 32 sheet
+          sys.argv[2] if len(sys.argv) > 2 else CFG['js'], sys.argv[3] if len(sys.argv) > 3 else None))   # 181b: PERSON_SET=person2 for the 24 x 48 sheet
