@@ -83,3 +83,14 @@ test('the chibi sheet draws every hair style, its hat trim and tones, and every 
   }
   for (const s of SMALL.styles.beard) assert.ok(PERSON3.layers.includes(`beard:${s}|beard`), s);
 });
+
+// 182e: every outfit, hat, extra, jewel, the satchel and the automatic arms at 32 x 40, so nothing the creator offers
+// vanishes on the chibi sheet; outfits come in every body type, so a broad neighbour's coat fits.
+test('the chibi sheet draws every outfit, hat, extra, jewel and the satchel', () => {
+  for (const kind of ['outfit', 'hat', 'extra', 'jewel', 'gear', 'arms']) {
+    assert.deepEqual(PERSON3.styles[kind], SMALL.styles[kind], kind);
+    for (const s of SMALL.styles[kind]) assert.ok(PERSON3.layers.some((b) => b.startsWith(`${kind}:${s}|`)), `${kind}:${s}`);
+  }
+  for (const s of SMALL.styles.outfit) for (const t of ['slim', 'broad', 'round', 'tall', 'petite'])
+    assert.ok(PERSON3.layers.some((b) => b.startsWith(`outfit:${s}^${t}|`)), `${s}^${t}`);
+});
