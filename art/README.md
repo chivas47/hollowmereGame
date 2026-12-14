@@ -26,6 +26,7 @@ The same parts, palette and rules, in frames 32 wide and 40 tall (the feet at (1
 - **Rows:** eyes on rows 23-24 (each three columns: 11-13 and 18-20 facing you, 20-21 from the side), brows on row 22, the mouth on row 26, the collar on row 29, the belt on row 34. Draw the steps level: the build drops rows 0-34 a pixel on each step.
 - **Child and poses (182b):** `body-child.png` is the adult head 4 rows lower (`childDy`) on a six-row body: collar row 33, arms columns 10-11 and 20-21, hands row 36, legs and shoes rows 37-38. The 12 idle poses are ops in `tools/sprites/poses3.py`, never drawn: keep the arm columns and rows above, or move them there too.
 - **Faces (182c):** `tools/sprites/person3_faces.py` wrote the other face styles (eyes, brows, noses, mouths, face shapes, marks). Keep an eye inside its three columns on rows 23-24, or the blink and faces leave it showing.
+- **Hair and beards (182d):** `tools/sprites/person3_hair.py` wrote the other 14 hair styles and the beards from the head's shape. A fringe stops at row 20 over columns 10-21; side hair runs down columns 8-9 and 22-23 and further out.
 - **Where it came from:** `tools/sprites/person3_from_pilot.py` cut the first parts from the pilot's letter grids (`tools/sprites/pilot_farmer.py`). Once an artist edits the PNGs, edit the PNGs; rerunning that script overwrites body, body-child, eyes-round, brows-soft, mouth-small and hair-short.
 
 ## People at 16 x 32: `art/person2/` (roadmap 181b)

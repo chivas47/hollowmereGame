@@ -74,3 +74,12 @@ test('the chibi sheet draws every face style the creator offers', () => {
     for (const s of SMALL.styles[kind]) assert.ok(PERSON3.layers.some((b) => b.startsWith(`${kind}:${s}|`)), `${kind}:${s}`);
   assert.deepEqual(PERSON3.styles.eyes, SMALL.styles.eyes);
 });
+
+// 182d: every hair style (and its under-hat trim and second colours) and beard at 32 x 40.
+test('the chibi sheet draws every hair style, its hat trim and tones, and every beard', () => {
+  for (const s of SMALL.styles.hair) {
+    for (const b of [`hair:${s}|hair`, `hair:${s}@hat|hair`]) assert.ok(PERSON3.layers.includes(b) || s === 'bald' && b.includes('@hat'), b);
+    for (const m of SMALL.styles.tone) assert.ok(PERSON3.layers.some((b) => b.startsWith(`tone:${s}~${m}|`)) || s === 'bald', `tone:${s}~${m}`);
+  }
+  for (const s of SMALL.styles.beard) assert.ok(PERSON3.layers.includes(`beard:${s}|beard`), s);
+});
