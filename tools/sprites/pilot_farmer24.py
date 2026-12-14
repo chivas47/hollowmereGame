@@ -7,131 +7,134 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
 from pilot_farmer import PAL
-FW, FH, CW = 24, 32, 16   # frame, and the figure's columns
+FW, FH, CW = 24, 32, 18   # frame, and the figure's columns
 
 HEAD_DOWN = [
- "......OO.OO.....",
- "....OOAAOAAOOO..",
- "...OABBAABBBAAO.",
- "..OABDBBBDBBDBBO",
- ".OABBDBBBDBBBDBO",
- "OABDBBCBBDBBCBDO",
- "OCBDbbDBBDbbDBCO",
- "OCDaOObbbbOObDCO",
- "OCbWwKbbbbwKWbCO",
- "OCbWIIbbbbIIWcCO",
- "ODbrbbbcbbbbrcDO",
- ".ODbbbbddbbbcDO.",
- "..OOcbbbbbbcOO..",
+ "........DD........",
+ "......DDBBD.DD....",
+ "....DDABBBBADBAD..",
+ "...DABBBABBBBAABD.",
+ "..DABBABBBCBBBAABD",
+ ".DABBACBBBBCABBACD",
+ ".DABCACABBBCACBBAD",
+ "DABCCbcCABBCcbCBAD",
+ "DACDbbbcCACcbbbCAD",
+ "DADbbKKbbbbKKbbDAD",
+ "DCDbbWIbbbbIWbbDCD",
+ "DCDcbIWbbbbWIbcDCD",
+ ".DDcbbbbccbbbbcDD.",
+ "..OOcbbbbbbbbcOO..",
 ]
-HEAD_DOWN_BLINK = HEAD_DOWN[:8] + [
- "OCbbbbbbbbbbbbCO",
- "OCbdOObbbbOOdcCO",
-] + HEAD_DOWN[10:]
-HEAD_UP = HEAD_DOWN[:6] + [
- "OCBDBBDBBDBBDBCO",
- "OCBCDBBBCDBBCDCO",
- "OCBCDDBBCDDBCDCO",
- "OCDCDDCBCDDCCDDO",
- "ODDCDDCCDDCCDDDO",
- ".ODDDCDDDCDDDDO.",
- "..OODcbbbbcDOO..",
+HEAD_DOWN_BLINK = HEAD_DOWN[:9] + [
+ "DADbbbbbbbbbbbbDAD",
+ "DCDbbKKbbbbKKbbDCD",
+ "DCDcbbbbbbbbbbcDCD",
+] + HEAD_DOWN[12:]
+HEAD_UP = HEAD_DOWN[:7] + [
+ "DABCCAACABBCAACBAD",
+ "DACDBACAACBACACDAD",
+ "DCDCAACDACAACDACCD",
+ "DCDCACCDCCACCDCDCD",
+ "DDCCDCDDCDCDDCDCDD",
+ ".DDDCDDDDDDDDCDDD.",
+ "..OODcbbbbbbcDOO..",
 ]
 HEAD_RIGHT = [
- "......OO.OO.....",
- "....OOAAOAAOO...",
- "...OABBAABBBAO..",
- "..OABDBBBDBBBBO.",
- ".OABBDBBBDBBDBBO",
- "OABDBBCBBDBBCBBO",
- "OBDBCDBBDbDbbDbO",
- "OCDCDCDBbbbbbbbO",
- "OCDCDCOcbbbbOObO",
- "OCDCOcOcbbbbwKbO",
- "OCDCOdOcbbbbWIbO",
- "OCCDOOcbbbbbbbdO",
- "..OCDOOccbbbbbO.",
+ ".......DDD........",
+ ".....DDBBBD.DD....",
+ "...DDABBBBBADBAD..",
+ "..DABBBABBBBAABBD.",
+ ".DABBABBBCBBBBAABD",
+ "DABBACBBBBCABBACBD",
+ "DABCACABBBCACBBCAD",
+ "DACCACABCCbcCbCBD.",
+ "DCCACACDcbbbbbbCD.",
+ "DCACACDObbbbbbKKbO",
+ "DCACACOcOcbbbbWIbO",
+ "DCCACCOdOcbbbbIIbO",
+ ".DCCDCDOOcbbbbbbcO",
+ "..DDDDOOcbbbbbbOO.",
 ]
 
 UP_DOWN = [
- "..OOTSrRRrTUOO..",
- ".OSTOTTRRTTOUVO.",
- ".OSUOTTTTTTOUVO.",
- ".ObcOTTTTTUObcO.",
- "..OOOLLYYLLOOO..",
+ "...OOTSrRRRrTUOO..",
+ ".OSTOSTTRRTTUOUVO.",
+ ".OSUOTTTTTTTUOUVO.",
+ ".ObcOTTTTTTUUObcO.",
+ "..OOOLLLYYLLLOOO..",
 ]
 UP_DOWN_A = [
- "..OOTSrRRrTUOO..",
- ".OSTOTTRRTTOUVO.",
- ".OSUOTTTTTTObcO.",
- ".OSUOTTTTTUOOO..",
- ".ObcOLLYYLLO....",
- ".OOO............",
+ "...OOTSrRRRrTUOO..",
+ ".OSTOSTTRRTTUOUVO.",
+ ".OSUOTTTTTTTUObcO.",
+ ".OSUOTTTTTTUUOOO..",
+ ".ObcOLLLYYLLLO....",
+ ".OOO..............",
 ]
 UP_DOWN_B = [
- "..OOTSrRRrTUOO..",
- ".OSTOTTRRTTOUVO.",
- ".ObcOTTTTTTOUVO.",
- "..OOOTTTTTUOUVO.",
- "....OLLYYLLObcO.",
- "............OOO.",
+ "...OOTSrRRRrTUOO..",
+ ".OSTOSTTRRTTUOUVO.",
+ ".ObcOTTTTTTTUOUVO.",
+ "..OOOTTTTTTUUOUVO.",
+ "....OLLLYYLLLObcO.",
+ "..............OOO.",
 ]
 LEGS_DOWN = [
- "....OPQQQQXO....",
- "....OPQOOQXO....",
- "....OgHOOgHO....",
- "....OOOOOOOO....",
+ "....OPQQQQQQXO....",
+ "....OPQQOOQQXO....",
+ "....OgGHOOgGHO....",
+ "....OOOOOOOOOO....",
 ]
 LEGS_DOWN_A = [
- "....OPQOOgHO....",
- "....OgHOOOOO....",
- "....OOOO........",
+ "....OPQQOOgGHO....",
+ "....OgGHOOOOOO....",
+ "....OOOOO.........",
 ]
 LEGS_DOWN_B = [
- "....OgHOOQXO....",
- "....OOOOOgHO....",
- "........OOOO....",
+ "....OgGHOOQQXO....",
+ "....OOOOOOgGHO....",
+ ".........OOOOO....",
 ]
 UP_RIGHT = [
- "...OOTSTTrRO....",
- "...OSTSTTTRUO...",
- "...OSOSTOTTUO...",
- "...OSObcOTUUO...",
- "...OOLOOOLLYO...",
+ "....OOTSTTTrRO....",
+ "....OSTTSTTTRUO...",
+ "....OSTOSTTOTUO...",
+ "....OSTObcOTUUO...",
+ "....OOLOOOOLLYO...",
 ]
 UP_RIGHT_A = [
- "...OOTSTTrRO....",
- "..OSOSTTTTRUO...",
- "..OSTOSTTTTUO...",
- "..ObcOTTTTUUO...",
- "...OOOLLLLLYO...",
+ "....OOTSTTTrRO....",
+ "...OSOSTTTTTRUO...",
+ "...OSTOSTTTTTUO...",
+ "...ObcOTTTTTUUO...",
+ "....OOOLLLLLLYO...",
 ]
 UP_RIGHT_B = [
- "...OOTSTTrRO....",
- "...OSTSTTTRUO...",
- "...OSTTTTOSTO...",
- "...OSTTTUOSTO...",
- "...OOLLLLYObcO..",
+ "....OOTSTTTrRO....",
+ "....OSTTSTTTRUO...",
+ "....OSTTTTTOSTO...",
+ "....OSTTTTUOSTO...",
+ "....OOLLLLLYObcO..",
 ]
 LEGS_RIGHT = [
- "....OPQQQXO.....",
- "....OPQXQXO.....",
- "....OgGGGHGO....",
- "....OOOOOOOO....",
+ "....OPQQQQQXO.....",
+ "....OPQQXQQXO.....",
+ "....OgGGGGGHGO....",
+ "....OOOOOOOOOO....",
 ]
 LEGS_RIGHT_A = [
- "..OPQXOOOQXO....",
- "..OgHO...OgGHO..",
- "..OOOO...OOOOO..",
+ "...OPQXOOOOQQXO...",
+ "...OgGHO...OgGGHO.",
+ "...OOOO....OOOOOO.",
 ]
 LEGS_RIGHT_B = [
- "..OXQQOOOPXO....",
- "..OGHO...OgGHO..",
- "..OOOO...OOOOO..",
+ "...OXQQOOOOPQXO...",
+ "...OGHO....OgGGHO.",
+ "...OOOO....OOOOOO.",
 ]
 
 def back(rows):
-    return [r.replace('rRRr', 'TTTT').replace('TTRRTT', 'TTTTTT').replace('LLYYLL', 'LLLLLL') for r in rows]
+    return [r.replace('rRRRr', 'TTTTT').replace('TTRRTT', 'TTTTTT').replace('LLLYYLLL', 'LLLLLLLL') for r in rows]
 
 def figure(head, up, legs):
     """Head, upper body and legs stacked; an upper body's sixth row (a hand swung below the belt) lies over the

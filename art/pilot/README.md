@@ -10,5 +10,5 @@ Known rough edges for the artist: the left view mirrors the light, the side arms
 
 ## The second size: 24 x 32 (roadmap 183a)
 
-At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is drawn again smaller: `farmer24.png`, 24 x 32 frames, the figure 16 x 22 (head 13 rows, body 9), feet at the bottom centre, the same rows, columns and palette. `preview24.png` at 6x, `walk24.gif`. Edit the letter grids in `tools/sprites/pilot_farmer24.py` and run it.
-Eyes are 3 x 2 (a white, a highlight, the pupil over the iris); the hair keeps its locks in four tones; the kerchief, belt buckle and boots stay.
+At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is drawn again smaller: `farmer24.png`, 24 x 32 frames, the figure 18 x 23 (head 14 rows, body 9), feet at the bottom centre, the same rows, columns and palette. `preview24.png` at 6x, `walk24.gif`. Edit the letter grids in `tools/sprites/pilot_farmer24.py` and run it.
+The hair is outlined in its own darkest tone (only skin and clothes take the black line): copper locks with light streaks and dark partings, a swept fringe in separate locks, side locks framing the face. Eyes are a lash over a two-by-two white and iris. The kerchief, belt buckle and boots stay.
