@@ -3,7 +3,7 @@ import { T } from '../core/constants.js';
 import { CROPS } from '../data/crops.js';
 import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
-import { BREATH } from '../data/bodyLanguage.js';
+import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
@@ -191,7 +191,7 @@ function childArt(c, x, y, stage, i) {
 // v222: part by part (data/people.js personParts): body, outfit, hair, beard, extras and hat, each band tinted.
 // v223: the head's parts drawn on their own, lower on a child's body (and without the walking bob there).
 // 134f: poses held while walking (an umbrella, a hand on the hat): the pose above WALK_SPLIT, the walking legs below.
-const WALK_ACTS = ['umbrella', 'hathold'], WALK_SPLIT = 17;
+const WALK_ACTS = ['umbrella', 'hathold'], WALK_SPLIT = A.hips;   // 181a
 // How far a walking adult's body is down a pixel this step (PERSON.bobs), for what is held to move with it.
 export function walkSink(moving, walkT, p) {
   const P = PERSON;
@@ -205,7 +205,7 @@ function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = nul
   const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
   const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
   const sink = walking ? walkSink(true, walkT, p) : 0;   // the pose's top bobs with the walking legs under it
-  const rows = BREATH.rows, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, the weight shifted, a head tipped back
+  const rows = A.shoulders, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, the weight shifted, a head tipped back
   const rise = !moving && !seated && still.rise;
   const draw = (layers, dy) => {
     if (rise) {   // up on the toes: the feet where they are, the rest a pixel higher, the bottom of the legs drawn twice
@@ -232,9 +232,9 @@ function flutter(c, px, py, p, wind) {
   if (Math.abs(wind) < FLUTTER.from) return;
   const s = wind > 0 ? 1 : -1, x = Math.round(px), y = Math.round(py) + (ready(PERSON.sheet) ? PERSON.bodies[lookOf(p).body].dy : 0);
   const on = Math.floor(performance.now() / 1000 * FLUTTER.rate * (0.6 + Math.abs(wind))) % 2, side = s > 0 ? x + 4 : x - 5;
-  r(c, side, y - 12 + on, 1, 1, p.hair);
-  if (LONG_HAIR.includes(lookOf(p).hair)) r(c, side, y - 9 + on, 1, 2, p.hair);
-  if (on) r(c, side + s, y - 6, 1, 1, p.shirt);
+  r(c, side, y + A.eye - 1 + on, 1, 1, p.hair);   // 181a: beside the eyes, a long strand by the mouth
+  if (LONG_HAIR.includes(lookOf(p).hair)) r(c, side, y + A.mouth + on, 1, 2, p.hair);
+  if (on) r(c, side + s, y + A.hem, 1, 1, p.shirt);
 }
 
 // Where a standing person's head is drawn, from where it would be (pose as drawPerson's): moved by the top rows'
@@ -300,7 +300,7 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
 
 // Seated (systems/seats.js): dedicated pose art in the person sheet, with a direct code-art fallback.
 // 180l: how much lower the head sits on a seat than standing (the blink, a face and the breath follow it).
-export const SEATED_HEAD = 2;
+export const SEATED_HEAD = A.seat;   // 181a
 export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
   drawPerson(c, px, py, dir, false, 0, p, wind, { seated: true, blinkNow: blink });
 }
@@ -310,8 +310,8 @@ export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
 // that painted both out read as a face with none).
 const LID = '#3b2a20';
 export function drawBlink(c, px, py, dir, p) {
-  const sheet = ready(PERSON.sheet), x = Math.round(px), y = Math.round(py) - 11 + (sheet ? PERSON.bodies[lookOf(p).body].dy : 0);   // v223: a child's eyes are lower
-  const eyes = dir === 'down' ? [x - 2, x + 1] : dir === 'left' ? [sheet ? x - 3 : x - 2] : dir === 'right' ? [sheet ? x + 2 : x + 1] : [];
+  const sheet = ready(PERSON.sheet), x = Math.round(px), y = Math.round(py) + A.eye + (sheet ? PERSON.bodies[lookOf(p).body].dy : 0);   // v223: a child's eyes are lower; 181a: anchors
+  const eyes = sheet ? (A.eyes[dir] || []).map((dx) => x + dx) : dir === 'down' ? [x - 2, x + 1] : dir === 'left' ? [x - 2] : dir === 'right' ? [x + 1] : [];   // the code art's own until the sheet loads
   for (const ex of eyes) {
     if (sheet) { r(c, ex, y, 1, 1, p.skin); r(c, ex, y + 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
   }
@@ -340,14 +340,14 @@ const EMOTE_ART = {
 export function drawEmote(c, px, py, kind, k, p, lift = 0) {
   const x = Math.round(px), y = Math.round(py);
   if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
-  if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + 3, y - 11 - up, 2, 1, a); r(c, x + 4, y - 12 - up, 2, 1, a); return; }
-  const bx = x - 4, by = y - 27 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
+  if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + 3, y + A.eye - up, 2, 1, a); r(c, x + 4, y + A.eye - 1 - up, 2, 1, a); return; }
+  const bx = x - 4, by = y + TOP - 7 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
   r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');
   EMOTE_ART[kind]?.(c, bx, by, k);
 }
 
 export function drawBubble(c, px, py, lift = 0) {
-  const x = Math.round(px) - 2, y = Math.round(py) - 25 - lift - (Math.floor(performance.now() / 350) % 2);
+  const x = Math.round(px) - 2, y = Math.round(py) + TOP - 5 - lift - (Math.floor(performance.now() / 350) % 2);
   r(c, x, y, 5, 6, '#fffbe8'); r(c, x + 1, y + 6, 2, 1, '#fffbe8'); r(c, x + 2, y + 1, 1, 3, '#2b211a'); r(c, x + 2, y + 5, 1, 1, '#2b211a');
 }
 

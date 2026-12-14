@@ -1,9 +1,18 @@
 // v77: pixel art from PNG sprite sheets in assets/sprites/. A sheet is a grid of frames; a layered sheet has one
 // row band per layer drawn in grey, tinted at runtime to a palette (white = the colour, grey = its shades).
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art.
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { BIRDS_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
+import { ramp, toneOf } from './ramp.js';
+
+// 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
+const RAMPED = new Set(['person2']);
+function rampBand(t, colour, w, h) {
+  const d = t.getImageData(0, 0, w, h), px = d.data, R = ramp(colour);
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = R[toneOf(px[i])]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; }
+  t.putImageData(d, 0, 0);
+}
 
 const sheets = {};
 // Sheets whose layout changes with their generator: the URL carries the PNG's revision, so a browser never pairs a
@@ -85,7 +94,8 @@ export function tinted(name, layerNames, layers, size) {
     const sy = layerNames.indexOf(layer) * size;
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
     t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
-    if (colour) {
+    if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size);
+    else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
     }

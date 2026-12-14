@@ -51,9 +51,9 @@ export const IDLE_PEOPLE = {
 export const HOT = { from: 11, to: 17 };
 
 // Follow-up to 134f, still but alive: between idles nobody stands like a dummy.
-// Breathing: standing still, the head and shoulders (the top `rows` of the sprite) sink a pixel on each breath out,
+// Breathing: standing still, the head and shoulders (the sprite's top rows, down to the collar: PERSON.anchors.shoulders) sink a pixel on each breath out,
 // for the `out` share of a breath that takes `every` [min, max] seconds (each person their own, out of step).
-export const BREATH = { every: [3.4, 4.6], out: 0.42, rows: 12 };
+export const BREATH = { every: [3.4, 4.6], out: 0.42 };   // 181a: the rows that move are the sheet's (PERSON.anchors.shoulders)
 // Weight shift: still for `after` seconds, the hips go over one foot (the top rows a pixel to the side), held for
 // `hold` [min, max] seconds, then over the other or back to the middle. The feet stay put.
 export const SHIFT = { after: 3, hold: [3, 7] };
