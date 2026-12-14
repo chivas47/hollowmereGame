@@ -67,3 +67,10 @@ test('the chibi sheet has the 12 idle poses and an umbrella hand inside the fram
   }
   assert.ok(PERSON3.layers.includes('reach|shirt'), 'a raised arm is drawn over the head');
 });
+
+// 182c: every face part at 32 x 40, inside the face the blink and the faces cover.
+test('the chibi sheet draws every face style the creator offers', () => {
+  for (const kind of ['face', 'eyes', 'brows', 'nose', 'mouth', 'mark'])
+    for (const s of SMALL.styles[kind]) assert.ok(PERSON3.layers.some((b) => b.startsWith(`${kind}:${s}|`)), `${kind}:${s}`);
+  assert.deepEqual(PERSON3.styles.eyes, SMALL.styles.eyes);
+});
