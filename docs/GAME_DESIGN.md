@@ -1508,7 +1508,7 @@ One-off: 6,100g of upgrades, coop 1,200g + 1,200g of chickens, barn 3,000g + up 
 
 ### Energy costs
 
-Max energy 270 (300 and 340 with house upgrades, plus skill milestones). Hoe 2 (wide 3), water 2, clear withered crop 1, cast 8, pickaxe 2, axe 2 a swing. Cutting weeds with the sword is free (Stardew's scythe). Warm cider restores 60. 180h: running (Shift held) is 1.4 times walking pace for 1 energy per 10 seconds of running, about 60 for a whole day of it (Stardew has no run; Nuno: a small price so energy stays the limit). Not on horseback, on ice or at 0 energy.
+Max energy 270 (300 and 340 with house upgrades, plus skill milestones). Hoe 2 (wide 3), water 2, clear withered crop 1, cast 8, pickaxe 2, axe 2 a swing. Cutting weeds with the sword is free (Stardew's scythe). Warm cider restores 60. 180h: running (Shift held) is 1.4 times walking pace for 1 energy per 10 seconds of running, about 60 for a whole day of it (Stardew has no run; Nuno: a small price so energy stays the limit). Not on horseback, on ice or at 0 energy. 180k: on a controller, the stick pushed all the way (its length 0.9 or more, a diagonal too) runs the same; every button was taken, so none moved. The second farmer does not run.
 
 ## Animation (v74)
 

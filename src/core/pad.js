@@ -6,6 +6,9 @@ export function stickDirs(x, y, dead) {
   return { left: x < -dead, right: x > dead, up: y < -dead, down: y > dead };
 }
 
+// 180k: whether a stick at (x, y) is pushed far enough to run (its length, so a diagonal counts like a straight push).
+export const stickRun = (x, y, full) => Math.hypot(x, y) >= full;
+
 // From `from`, the index in `list` to move to going `dir`, or -1. Each is a centre {x, y}, or (v400) a box
 // {x, y, w, h} with x, y its centre. v400: measured as the CSS Spatial Navigation spec does: the gap between the two
 // boxes' edges along the way you move, plus the gap across it (none when they overlap: in the beam) times a weight,
