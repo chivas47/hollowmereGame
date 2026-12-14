@@ -232,7 +232,7 @@ function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = nul
 function flutter(c, px, py, p, wind) {
   if (Math.abs(wind) < FLUTTER.from) return;
   const s = wind > 0 ? 1 : -1, x = Math.round(px), y = Math.round(py) + (ready(PERSON.sheet) ? PERSON.bodies[lookOf(p).body].dy : 0);
-  const on = Math.floor(performance.now() / 1000 * FLUTTER.rate * (0.6 + Math.abs(wind))) % 2, side = s > 0 ? x + 4 : x - 5;
+  const on = Math.floor(performance.now() / 1000 * FLUTTER.rate * (0.6 + Math.abs(wind))) % 2, side = s > 0 ? x + A.head[1] + 1 : x + A.head[0] - 1;   // 181c: just off the head
   r(c, side, y + A.eye - 1 + on, 1, 1, p.hair);   // 181a: beside the eyes, a long strand by the mouth
   if (LONG_HAIR.includes(lookOf(p).hair)) r(c, side, y + A.mouth + on, 1, 2, p.hair);
   if (on) r(c, side + s, y + A.hem, 1, 1, p.shirt);
@@ -341,7 +341,7 @@ const EMOTE_ART = {
 export function drawEmote(c, px, py, kind, k, p, lift = 0) {
   const x = Math.round(px), y = Math.round(py);
   if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
-  if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + 3, y + A.eye - up, 2, 1, a); r(c, x + 4, y + A.eye - 1 - up, 2, 1, a); return; }
+  if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + A.head[1], y + A.eye - up, 2, 1, a); r(c, x + A.head[1] + 1, y + A.eye - 1 - up, 2, 1, a); return; }   // 181c: from the head's edge
   const bx = x - 4, by = y + TOP - 7 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
   r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');
   EMOTE_ART[kind]?.(c, bx, by, k);
