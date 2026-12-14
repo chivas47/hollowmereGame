@@ -151,8 +151,8 @@ ANCHORS = {
     'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
                'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
     # 181b: 16 x 32 (Nuno: the Stardew size), drawn in his reference's style: eyes with whites under the fringe.
-    'person2': {'eye': -23, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -20, 'mouths': {'down': [-1, 0], 'right': [3]},
-                'hem': -11, 'shoulders': 14, 'hips': 24, 'seat': 3},
+    'person2': {'eye': -24, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -21, 'mouths': {'down': [-1, 0], 'right': [3]},
+                'hem': -11, 'shoulders': 13, 'hips': 24, 'seat': 3},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
