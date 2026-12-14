@@ -92,6 +92,24 @@ export function lookOf(p) {
 // The sheet's bands for a look in drawing order, each with the colour it is tinted to (null: drawn as is), in two
 // groups: the body (and outfit), and the head's parts (hair, beard, glasses, hat), which a child's body draws dy px
 // lower (PERSON.bodies). bob: whether the head's parts keep the sheet's walking bob (a child's body does not bob).
+// 183b: the parts the sheet has drawn. A sheet still being drawn (PERSON.fallback, the full-colour chibi sheet) shows a
+// part it lacks as the next best: a body type as the plain body, a hair or eye style as the one drawn (never on a bald
+// head). Parts with no counterpart (a hat, a beard) are simply not drawn yet.
+export function drawnPart(part, drawnParts, fallback) {
+  if (drawnParts.has(part) || !fallback) return part;
+  const plain = part.replace(/\^\w+/, '').replace(/^body:\w+$/, 'body');   // a body type, or the child, as the adult body
+  if (drawnParts.has(plain)) return plain;
+  const [kind, style] = plain.split(':'), sub = fallback[kind];
+  if (!sub || style === 'bald') return part;
+  return `${kind}:${sub}${style.includes('@hat') ? '@hat' : ''}`;
+}
+const DRAWN = new Set(PERSON.layers.map((b) => b.split('|')[0]));
+const drawn = (part) => drawnPart(part, DRAWN, PERSON.fallback);
+// 183b: the full-colour sheet has no bald head drawn yet: the short hair's shape in the skin colour stands in for it.
+function baldDome(L, col) {
+  if (L.hair !== 'bald' || !PERSON.fallback?.bald) return [];
+  return PERSON.layers.filter((b) => b.startsWith(`${PERSON.fallback.bald}|`)).map((b) => [b, col.skin]);
+}
 export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
@@ -99,7 +117,7 @@ export function personParts(p) {
     eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair, jewel: p.jewelColour || JEWEL };   // 180e3: jewel   // 180b; 180c: hair2
   const bands = (parts) => {
     const out = [];
-    for (const part of parts.filter(Boolean)) for (const band of PERSON.layers) {
+    for (const part of parts.filter(Boolean).map(drawn)) for (const band of PERSON.layers) {
       const [pt, layer] = band.split('|');
       if (pt !== part) continue;
       const coated = coat && pt.startsWith('outfit:coat') && layer === 'shirt', pat = p[PATTERNED[coated ? 'acc' : layer]];
@@ -108,11 +126,11 @@ export function personParts(p) {
     return out;
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
-  const h = L.hat && !OPEN_HATS.includes(L.hat) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it
+  const h = L.hat && !OPEN_HATS.includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
-    head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
-      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${h}`, L.tone && `tone:${L.hair}${h}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+    head: [...baldDome(L, col), ...bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
+      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${h}`, L.tone && `tone:${L.hair}${h}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`])],
     over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };

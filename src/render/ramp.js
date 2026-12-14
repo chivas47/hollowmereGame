@@ -47,3 +47,22 @@ export function ramp(hex) {
 }
 // The tone a grey pixel of the sheet stands for.
 export const toneOf = (g) => (g >= 250 ? 255 : g >= 230 ? 240 : g >= 183 ? 205 : g >= 128 ? 160 : 105);
+
+// 183b: a gradient map for full-colour sheets (data: PERSON.full; tools/sprites/person_full.py). A band's grey is where
+// a pixel's brightness falls in its part's range: 0 the darkest the artist drew, 204 the part's middle, 255 its
+// brightest. Mapped through the ramp's tones in order (outline, deep, shade, the colour picked, lit) and blended between
+// them, so every shade drawn survives the recolour. A Uint8ClampedArray of 256 x [r, g, b].
+const STOPS = [[0, 105], [80, 160], [150, 205], [204, 255], [255, 240]];
+const grads = new Map();
+export function gradient(hex) {
+  if (grads.has(hex)) return grads.get(hex);
+  const R = ramp(hex), out = new Uint8ClampedArray(256 * 3);
+  for (let g = 0; g < 256; g++) {
+    let i = 0;
+    while (i < STOPS.length - 2 && g > STOPS[i + 1][0]) i++;
+    const [g0, t0] = STOPS[i], [g1, t1] = STOPS[i + 1], k = Math.max(0, Math.min(1, (g - g0) / (g1 - g0)));
+    for (let c = 0; c < 3; c++) out[g * 3 + c] = R[t0][c] + (R[t1][c] - R[t0][c]) * k;
+  }
+  grads.set(hex, out);
+  return out;
+}

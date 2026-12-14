@@ -314,7 +314,8 @@ export function drawBlink(c, px, py, dir, p) {
   const sheet = ready(PERSON.sheet), x = Math.round(px), y = Math.round(py) + A.eye + (sheet ? PERSON.bodies[lookOf(p).body].dy : 0);   // v223: a child's eyes are lower; 181a: anchors
   const eyes = sheet ? (A.eyes[dir] || []).map((dx) => x + dx) : dir === 'down' ? [x - 2, x + 1] : dir === 'left' ? [x - 2] : dir === 'right' ? [x + 1] : [];   // the code art's own until the sheet loads
   for (const ex of eyes) {
-    if (sheet) { r(c, ex, y, 1, 1, p.skin); r(c, ex, y + 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
+    const n = A.eyeRows || 2;   // 183b: the chibi sheet's eyes are taller; the lid on the bottom row
+    if (sheet) { r(c, ex, y, 1, n - 1, p.skin); r(c, ex, y + n - 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
   }
 }
 

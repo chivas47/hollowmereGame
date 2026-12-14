@@ -1,22 +1,23 @@
-# 183b: Nuno's full-colour pilot (art/pilot/farmer24.png) split into parts by colour and place: hair, skin, eyes, shirt,
+# 183b: Nuno's full-colour pilot (art/person3/body.png) split into parts by colour and place: hair, skin, eyes, shirt,
 # trousers, shoes and the ink line. Pink in the head is hair above the fringe line (row 17) and skin below it, so the
 # pink sheen in the hair stays hair; in the back view everything above the collar is hair.
 #   python3 tools/sprites/person3_split.py [check.png]   (writes the colour-coded check beside the art)
 import colorsys, os, sys
 from PIL import Image
-im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'pilot', 'farmer24.png')).convert('RGBA')
-CODE = {'hair': (240, 200, 40), 'skin': (255, 160, 190), 'eye': (60, 90, 255), 'shirt': (40, 200, 120), 'pants': (150, 90, 40),
+im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'person3', 'body.png')).convert('RGBA')
+CODE = {'white': (255, 255, 255), 'hair': (240, 200, 40), 'skin': (255, 160, 190), 'eye': (60, 90, 255), 'shirt': (40, 200, 120), 'pants': (150, 90, 40),
         'shoes': (220, 40, 40), 'ink': (0, 0, 0)}
-def part(p, y, view):
+def part(p, y, view, x=0):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in p[:3]])
     hd = h * 360
     pink = hd >= 300 or hd < 25
     if y < 23:      # the head: frame rows 9..22
         if l < 0.1: return 'ink'
         if 200 < hd < 260 and s > 0.35: return 'eye'
-        if l > 0.93 and s < 0.5 and view != 1: return 'eye'
-        if pink and l >= 0.5 and y >= 17 and view != 1: return 'skin'   # the face, under the fringe
-        if pink and y >= 21 and view != 1: return 'skin'               # the jaw's shade
+        if l > 0.93 and s < 0.5 and view != 1: return 'white'
+        face = view == 0 or (view == 2 and x >= 11) or (view == 3 and x <= 12)   # facing right, the face is the front half
+        if pink and l >= 0.5 and y >= 17 and face: return 'skin'   # the face, under the fringe
+        if pink and y >= 21 and face: return 'skin'               # the jaw's shade
         return 'hair'
     if l < 0.1: return 'ink'
     if 140 < hd < 200: return 'shirt'
@@ -30,7 +31,7 @@ def split():
         for y in range(32):
             for x in range(24):
                 p = im.getpixel((x, v * 32 + y))
-                if p[3]: out[(v, x, y)] = part(p, y, v)
+                if p[3]: out[(v, x, y)] = part(p, y, v, x)
     return out
 if __name__ == '__main__':
     P = split()

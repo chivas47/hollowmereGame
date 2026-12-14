@@ -10,5 +10,4 @@ Known rough edges for the artist: the left view mirrors the light, the side arms
 
 ## The second size: 24 x 32 (roadmap 183a)
 
-At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is smaller: `farmer24.png`, 24 x 32 frames, the figure 18 x 23, feet on the bottom row. Drawn by Nuno in full colour (no palette limit): rows down, up, right, left (the left drawn, not mirrored); only the stand column so far. `preview24.png` shows the four views at 8x.
-Edit `farmer24.png` directly; it is the source (no script writes it). Keep pixels fully opaque or clear, and the feet on the bottom row.
+At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is smaller: 24 x 32 frames, the figure 18 x 23, drawn by Nuno in full colour. Since 183b it is the game's source, `art/person3/body.png` (art/README.md); `preview24.png` here shows the four views at 8x.
