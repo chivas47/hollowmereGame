@@ -49,11 +49,7 @@ SETS = {
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
     'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
                 'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 3, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2, 'poseOps': 'poses2', 'childDy': 5},
-    # 182a: 32 x 40, the chibi style of art/pilot (Nuno, December 2026: a big head, about 60% of the height, eyes with
-    # whites and highlights, hair in locks, inner lines in each part's outline tone). Behind ?people=chibi until 182f.
-    'person3': {'W': 32, 'TOP': 4, 'H': 40, 'art': 'art/person3', 'png': 'assets/sprites/person3.png', 'js': 'src/data/personSheet3.js',
-                'name': 'PERSON3', 'bobRow': 30, 'handRows': -7, 'hatLine': 14, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2,
-                'poseOps': 'poses3', 'childDy': 4},   # 182b: the child (the head 4 rows lower) and the 12 idle poses
+    # 182a's 32 x 40 chibi set was replaced (183b) by tools/sprites/person_full.py, which builds person3 from full-colour art.
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -165,10 +161,6 @@ ANCHORS = {
     'person2': {'eye': -24, 'eyes': {'down': [-4, -3, 2, 3], 'right': [2, 3]}, 'mouth': -21, 'mouths': {'down': [-1, 0], 'right': [3]},
                 'cheek': -22, 'cheeks': {'down': [-4, 3], 'right': [2]}, 'head': [-7, 6],
                 'hem': -11, 'shoulders': 13, 'hips': 24, 'seat': 3},
-    # 182a: 32 x 40, the pilot's face: three columns an eye (white, highlight, pupil), the mouth two rows under them
-    'person3': {'eye': -17, 'eyes': {'down': [-5, -4, -3, 2, 3, 4], 'right': [4, 5]}, 'mouth': -14, 'mouths': {'down': [-1, 0], 'right': [6]},
-                'cheek': -15, 'cheeks': {'down': [-5, 4], 'right': [6]}, 'head': [-8, 7],
-                'hem': -7, 'shoulders': 29, 'hips': 34, 'seat': 2},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""

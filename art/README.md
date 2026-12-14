@@ -18,17 +18,14 @@ python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.p
 
 4. Open the preview to check it, then the game itself. If a colour is wrong the script stops and names the file, the pixel and the nearest palette colour.
 
-## Chibi people at 32 x 40: `art/person3/` (roadmap 182)
+## Chibi people at 24 x 32: `art/person3/` (roadmap 183)
 
-The same parts, palette and rules, in frames 32 wide and 40 tall (the feet at (16, 40)), in the style of `art/pilot/farmer.png`: a head about 60% of the figure, eyes three columns wide (white, highlight, pupil), hair in locks with a dark line between them. Build with `PERSON_SET=person3 python3 tools/sprites/person.py` (writes `assets/sprites/person3.png` and `src/data/personSheet3.js`); its anchors are `ANCHORS['person3']`. The game draws it only with `?people=chibi` until roadmap 182f.
+Full colour, drawn by Nuno: no palette, no letters. `body.png` is the source: 24 x 32 frames, the feet on the bottom row, rows down, up, right, left (the left drawn, not mirrored), the stand column. Edit it in any pixel editor; keep each pixel fully opaque or clear.
 
-- **Inner lines:** the outline round a figure is still worked out, never drawn. A line inside it (between an arm and the torso, the legs, an ear and the hair) is drawn with the outline letters `7` skin, `8` shirt, `9` trousers, `0` shoes and `d` hair, so it takes that colour's near-black like the outline does.
-- **Rows:** eyes on rows 23-24 (each three columns: 11-13 and 18-20 facing you, 20-21 from the side), brows on row 22, the mouth on row 26, the collar on row 29, the belt on row 34. Draw the steps level: the build drops rows 0-34 a pixel on each step.
-- **Child and poses (182b):** `body-child.png` is the adult head 4 rows lower (`childDy`) on a six-row body: collar row 33, arms columns 10-11 and 20-21, hands row 36, legs and shoes rows 37-38. The 12 idle poses are ops in `tools/sprites/poses3.py`, never drawn: keep the arm columns and rows above, or move them there too.
-- **Faces (182c):** `tools/sprites/person3_faces.py` wrote the other face styles (eyes, brows, noses, mouths, face shapes, marks). Keep an eye inside its three columns on rows 23-24, or the blink and faces leave it showing.
-- **Hair and beards (182d):** `tools/sprites/person3_hair.py` wrote the other 14 hair styles and the beards from the head's shape. A fringe stops at row 20 over columns 10-21; side hair runs down columns 8-9 and 22-23 and further out.
-- **Clothes (182e):** `tools/sprites/person3_clothes.py` wrote the outfits (5 columns per view, from body.png's frames), hats, extras, jewels and the satchel (one column per view). Hats cover rows up to 17; glasses frame the eyes on rows 22-25; earrings hang at columns 7 and 24 facing you and at 14 from the side; necklaces lie on rows 29-31. Rerunning the script overwrites these files, so edit by hand only once it is retired.
-- **Where it came from:** `tools/sprites/person3_from_pilot.py` cut the first parts from the pilot's letter grids (`tools/sprites/pilot_farmer.py`). Once an artist edits the PNGs, edit the PNGs; rerunning that script overwrites body, body-child, eyes-round, brows-soft, mouth-small and hair-short.
+- **Build:** `python3 tools/sprites/person_full.py` writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks they match.
+- **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
+- **Recolour:** each part is stored as a grey (its middle brightness at 204) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
+- The 32 x 40 letter-grid parts (182) and their generators were removed in 183b; the history has them.
 
 ## People at 16 x 32: `art/person2/` (roadmap 181b)
 

@@ -15,7 +15,7 @@ Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites
 
 ## person3.png
 
-182a: the 32 x 40 chibi people, built from `art/person3/` by `PERSON_SET=person3 tools/sprites/person.py` into `src/data/personSheet3.js`. Laid out and tinted like person.png (ramps, render/ramp.js, as person2), frames 32 x 40 with the feet at (16, 40). Drawn only with `?people=chibi` until roadmap 182f. Original art (art/pilot).
+183b: the chibi people, 24 x 32 frames, the feet at (12, 32), built from Nuno's full-colour `art/person3/body.png` by `tools/sprites/person_full.py` into `src/data/personSheet3.js`. Bands hold greys (where each pixel's brightness falls in its part's range) recoloured by gradient map (render/ramp.js `gradient`); the ink band is drawn as it is. Columns: four views by four walking steps.
 
 ## animals.png
 
