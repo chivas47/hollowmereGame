@@ -10,5 +10,5 @@ Known rough edges for the artist: the left view mirrors the light, the side arms
 
 ## The second size: 24 x 32 (roadmap 183a)
 
-At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is drawn again smaller: `farmer24.png`, 24 x 32 frames, the figure 18 x 23 (head 14 rows, body 9), feet at the bottom centre, the same rows, columns and palette. `preview24.png` at 6x, `walk24.gif`. Edit the letter grids in `tools/sprites/pilot_farmer24.py` and run it.
-The hair is outlined in its own darkest tone (only skin and clothes take the black line): copper locks with light streaks and dark partings, a swept fringe in separate locks, side locks framing the face. Eyes are a lash over a two-by-two white and iris. The kerchief, belt buckle and boots stay.
+At 32 x 40 the figure towered over the world's doors and cottages, so the pilot is smaller: `farmer24.png`, 24 x 32 frames, the figure 18 x 23, feet on the bottom row. Drawn by Nuno in full colour (no palette limit): rows down, up, right, left (the left drawn, not mirrored); only the stand column so far. `preview24.png` shows the four views at 8x.
+Edit `farmer24.png` directly; it is the source (no script writes it). Keep pixels fully opaque or clear, and the feet on the bottom row.
