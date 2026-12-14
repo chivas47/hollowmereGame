@@ -111,8 +111,9 @@ export function personParts(p) {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
       ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${L.hat ? '@hat' : ''}`, L.tone && `tone:${L.hair}${L.hat ? '@hat' : ''}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`]),
+    over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
 }
 // Every band a look draws, body first (for tests and tools).
-export const personLayers = (p) => { const P = personParts(p); return [...P.body, ...P.head]; };
+export const personLayers = (p) => { const P = personParts(p); return [...P.body, ...P.head, ...P.over]; };

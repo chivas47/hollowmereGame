@@ -220,9 +220,10 @@ function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = nul
     if (!walking) return strip(layers, dy, f, 0, P.h);
     strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
   };
-  if (!parts.dy) return draw([...parts.body, ...parts.head], 0);
+  if (!parts.dy) return draw([...parts.body, ...parts.head, ...parts.over], 0);
   draw(parts.body, 0);
   draw(parts.head, parts.dy - (!seated && P.bobs[step] && !parts.bob && !walking ? 1 : 0));   // 180b: seated too (a seated child's hair sat 2 px above the head)
+  if (parts.over.length) draw(parts.over, 0);   // 181b2: a hand raised to the head, in front of the hair, where the body is
 }
 
 // v123: wind in the hair and clothes. wind is the lean where they stand (systems/wind.js, about 0 to 1, + is

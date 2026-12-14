@@ -22,6 +22,8 @@ python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.p
 
 The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tall (the feet at (8, 32)). Build with `PERSON_SET=person2 python3 tools/sprites/person.py`, which writes `assets/sprites/person2.png` and `src/data/personSheet2.js`. Its anchors (eye and mouth rows, collar, hips) are `ANCHORS['person2']` in the script, checked against the art. The game draws from it only with `?people=big` until roadmap 181f.
 
+181b2 adds `body-child.png` (a child about 24 px tall: the adult head `childDy` = 5 rows lower on a short body, every view, step and seated frame like `body.png`). Body types and poses are worked out, never drawn: the types reshape the adult (`TYPES`, `typeRows` = 2 for tall and petite) and the 12 idle poses are ops on the standing frame in `tools/sprites/poses2.py` (one arm drawn facing you, mirrored for the back view). Keep a raised arm within column 13 below the collar, so the broad type still fits the frame; whatever a pose raises above the shoulders becomes the `reach` part, drawn over the head.
+
 ## People: `art/person/`
 
 A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:
