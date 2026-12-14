@@ -5,7 +5,7 @@ import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, headShift } from '../render/sprites.js';
+import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, headShift, SEATED_HEAD } from '../render/sprites.js';
 import { STABLE } from '../data/upgrades.js';
 import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
 import { outfitPal } from './clothing.js';
@@ -177,7 +177,9 @@ export const rodBend = () => { const f = G.fishing; return f?.phase === 'reel' ?
 
 // v305: seated (systems/seats.js): on the seat, facing its way, using a dedicated direction-specific pose.
 function drawSeated(c, s) {
-  drawSeatedPerson(c, s.x, s.y, s.dir, outfitPal(G.S.profile, G.S.outfit), lean(s.x), M.blink > 0);
+  const pal = outfitPal(G.S.profile, G.S.outfit), face = faceOf(ME);
+  drawSeatedPerson(c, s.x, s.y, s.dir, pal, lean(s.x), !face && M.blink > 0);
+  if (face) drawFace(c, s.x, s.y + SEATED_HEAD, s.dir, pal, face.kind, face.k);   // 180l: a face on a seat too (no hop)
 }
 
 addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their half when you are elsewhere

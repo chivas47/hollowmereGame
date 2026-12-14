@@ -30,7 +30,7 @@ import { HOMES, homeMap, SPOUSE_HOME } from '../data/homes.js';
 import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
-import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShift } from '../render/sprites.js';
+import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShift, SEATED_HEAD } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
 import { drawUmbrella, drawBreath, drawSplash } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
@@ -528,7 +528,9 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
     const doing = does && (does.carry || !n.moving) ? { moving: n.moving, walkT: n.walkT } : null;
     const busy = !!doing && HELD_DOING_KINDS.includes(does.does), look = lookOf(n.def, n, busy), wind = lean(n.x), t = performance.now() / 1000;
     if (n.sitting) {   // 134f: on a bench
-      drawSeatedPerson(c, x, y, n.dir, look, wind, blinks(n, i));
+      const face = e && EMOTE_FACE[e.kind];   // 180l: the emote's face on a bench too
+      drawSeatedPerson(c, x, y, n.dir, look, wind, !face && blinks(n, i));
+      if (face) drawFace(c, x, y + SEATED_HEAD, n.dir, look, face, e.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, x, y + 2, n.dir, look, t, i);
     } else {
       // 134f: turned to a farmer close by, or an idle (render/bodyLanguage.js); not while at a doing. A wave turns them
