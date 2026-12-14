@@ -52,7 +52,8 @@ SETS = {
     # 182a: 32 x 40, the chibi style of art/pilot (Nuno, December 2026: a big head, about 60% of the height, eyes with
     # whites and highlights, hair in locks, inner lines in each part's outline tone). Behind ?people=chibi until 182f.
     'person3': {'W': 32, 'TOP': 4, 'H': 40, 'art': 'art/person3', 'png': 'assets/sprites/person3.png', 'js': 'src/data/personSheet3.js',
-                'name': 'PERSON3', 'bobRow': 30, 'handRows': -9, 'hatLine': 14, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': True, 'legGap': True, 'typeRows': 2},
+                'name': 'PERSON3', 'bobRow': 30, 'handRows': -7, 'hatLine': 14, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2,
+                'poseOps': 'poses3', 'childDy': 4},   # 182b: the child (the head 4 rows lower) and the 12 idle poses
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]

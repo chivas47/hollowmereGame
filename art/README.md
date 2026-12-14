@@ -24,7 +24,8 @@ The same parts, palette and rules, in frames 32 wide and 40 tall (the feet at (1
 
 - **Inner lines:** the outline round a figure is still worked out, never drawn. A line inside it (between an arm and the torso, the legs, an ear and the hair) is drawn with the outline letters `7` skin, `8` shirt, `9` trousers, `0` shoes and `d` hair, so it takes that colour's near-black like the outline does.
 - **Rows:** eyes on rows 23-24 (each three columns: 11-13 and 18-20 facing you, 20-21 from the side), brows on row 22, the mouth on row 26, the collar on row 29, the belt on row 34. Draw the steps level: the build drops rows 0-34 a pixel on each step.
-- **Where it came from:** `tools/sprites/person3_from_pilot.py` cut the first parts from the pilot's letter grids (`tools/sprites/pilot_farmer.py`). Once an artist edits the PNGs, edit the PNGs; rerunning that script overwrites body, eyes-round, brows-soft, mouth-small and hair-short.
+- **Child and poses (182b):** `body-child.png` is the adult head 4 rows lower (`childDy`) on a six-row body: collar row 33, arms columns 10-11 and 20-21, hands row 36, legs and shoes rows 37-38. The 12 idle poses are ops in `tools/sprites/poses3.py`, never drawn: keep the arm columns and rows above, or move them there too.
+- **Where it came from:** `tools/sprites/person3_from_pilot.py` cut the first parts from the pilot's letter grids (`tools/sprites/pilot_farmer.py`). Once an artist edits the PNGs, edit the PNGs; rerunning that script overwrites body, body-child, eyes-round, brows-soft, mouth-small and hair-short.
 
 ## People at 16 x 32: `art/person2/` (roadmap 181b)
 

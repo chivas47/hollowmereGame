@@ -43,3 +43,27 @@ test('filled, every body and style of the small sheet still resolves, so any loo
   for (const k of Object.keys(SMALL.bodies)) for (const d of ['down', 'up', 'left', 'right']) assert.equal(P.hands[k][d].length, PERSON3.steps, `${k} ${d}`);
   assert.equal(P.w, 32);
 });
+
+// 182b: a child and the 12 idle poses at 32 x 40.
+test('the chibi sheet has a child, the head 4 rows lower, with hands below its chin', () => {
+  assert.deepEqual(PERSON3.bodies.child, { dy: 4, bob: false });   // 182b
+  for (const b of ['body:child|skin', 'body:child|shirt', 'body:child|pants', 'body:child|shoes', 'reach:child|skin']) assert.ok(PERSON3.layers.includes(b), b);
+  for (const d of ['down', 'up', 'left', 'right']) {
+    assert.equal(PERSON3.hands.child[d].length, PERSON3.steps, d);
+    for (const step of PERSON3.hands.child[d]) for (const [, y] of step) assert.ok(y > -7 && y < 0, `child ${d} hand at ${y}`);
+  }
+  assert.equal(PERSON3.hands.child.down[0].length >= 2, true);
+});
+
+test('the chibi sheet has the 12 idle poses and an umbrella hand inside the frame for every body', () => {
+  assert.deepEqual(Object.keys(PERSON3.poses), Object.keys(SMALL.poses));
+  for (const [pose, dirs] of Object.entries(PERSON3.poses)) for (const d of ['down', 'up', 'left', 'right']) assert.ok(dirs[d] < PERSON3.columns, `${pose} ${d}`);
+  for (const [k, B] of Object.entries(PERSON3.bodies)) {
+    if (k === 'adult' || k === 'child') continue;
+    for (const d of ['down', 'up', 'left', 'right']) {
+      const [x, y] = B.poseHands.umbrella[d];
+      assert.ok(x >= -16 && x < 16 && y > -40 && y < PERSON3.anchors.hem, `${k} ${d}`);
+    }
+  }
+  assert.ok(PERSON3.layers.includes('reach|shirt'), 'a raised arm is drawn over the head');
+});
