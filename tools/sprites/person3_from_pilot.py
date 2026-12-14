@@ -133,6 +133,19 @@ for view in ('down', 'up', 'right'):
             for k in ('hair', 'eyes', 'brows', 'mouth'): parts[k][view].append(s[k])
 for view in ('down', 'up', 'right'):   # the seated body's skull shaded like the standing one
     shade_skull(parts['body'][view][4], view, SEAT)
+# 182d: the side view's ear, a C open to the face (the pilot's closed ring read as a swirl once other hair left it bare):
+# skin with a deep fold, an inner line only on its back edge; the gaps the pilot's hair lines left round it filled in
+EAR = {(13, 23): '7', (13, 24): '7', (13, 25): '7', (14, 22): '7', (14, 26): '7',
+       (14, 23): 'S', (15, 23): 's', (14, 24): 's', (15, 24): 'z', (14, 25): 'S', (15, 25): 's', (16, 23): 'S', (16, 24): 'S', (16, 25): 'S',
+       (15, 22): 'S', (16, 22): 'S', (15, 26): 'S', (13, 22): 'S', (13, 26): 'S', (12, 23): 'S', (12, 24): 'S', (12, 25): 'S', (14, 27): 'S', (13, 27): 'S'}
+for i, d in enumerate(parts['body']['right']):
+    dy = SEAT if i == 4 else 0
+    for (x, y), L in EAR.items(): d[(x, y + dy)] = L
+    for (x, y) in [(x, y) for (x, y) in list(d) if 9 <= x <= 16 and 20 + dy <= y <= 28 + dy]:
+        pass
+    for x in range(9, 17):   # holes inside the head's outline, filled
+        for y in range(19 + dy, 28 + dy):
+            if (x, y) not in d and (x - 1, y) in d and any((x2, y) in d for x2 in range(x + 1, 20)): d[(x, y)] = 'S'
 save('body', parts['body'], 5)
 save('hair-short', parts['hair'], 1)
 save('eyes-round', parts['eyes'], 1)
