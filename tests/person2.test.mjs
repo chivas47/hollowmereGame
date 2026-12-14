@@ -60,3 +60,31 @@ test('shades turn towards blue-violet the short way, never past it', () => {
   assert.equal(towardCool(245, 10), 250);   // never past
   assert.deepEqual([255, 240, 230, 205, 183, 160, 133, 105].map(toneOf), [255, 240, 240, 205, 205, 160, 160, 105]);
 });
+
+// 181b2: builds and poses at 16 x 32.
+test('the new sheet has a child and the five body types, tall and petite two rows apart', () => {
+  assert.deepEqual(Object.keys(PERSON2.bodies).sort(), ['adult', 'broad', 'child', 'petite', 'round', 'slim', 'tall']);
+  assert.deepEqual(PERSON2.styles.body, ['slim', 'broad', 'round', 'tall', 'petite']);
+  assert.equal(PERSON2.bodies.tall.dy, -2); assert.equal(PERSON2.bodies.petite.dy, 2);
+  assert.deepEqual(PERSON2.bodies.child, { dy: 5, bob: false });
+  for (const b of ['body:child|skin', 'body^broad|shirt', 'body^slim|pants', 'body^tall|shoes']) assert.ok(PERSON2.layers.includes(b), b);
+  for (const k of Object.keys(PERSON2.bodies)) for (const d of ['down', 'up', 'left', 'right']) assert.equal(PERSON2.hands[k][d].length, PERSON2.steps, `${k} ${d}`);
+});
+
+test('the new sheet has the 12 idle poses and an umbrella hand for every body', () => {
+  assert.deepEqual(Object.keys(PERSON2.poses), Object.keys(SMALL.poses));
+  for (const [k, B] of Object.entries(PERSON2.bodies)) {
+    if (k === 'adult' || k === 'child') continue;
+    for (const d of ['down', 'up', 'left', 'right']) {
+      const [x, y] = B.poseHands.umbrella[d];
+      assert.ok(x >= -8 && x < 8 && y > -32 && y < 0, `${k} ${d}`);
+    }
+  }
+});
+
+test('a hand raised to the head is drawn over it, on the new sheet only', () => {
+  for (const b of ['reach|skin', 'reach^broad|skin', 'reach:child|skin']) assert.ok(PERSON2.layers.includes(b), b);
+  assert.ok(fill(PERSON2, SMALL).layers.includes('reach|shirt'));
+  assert.equal(SMALL.layers.some((b) => b.startsWith('reach')), false);
+  assert.deepEqual(personParts({ hair: 'short', skin: '#e0b090' }).over, []);   // the small sheet (drawn here) has none
+});

@@ -48,7 +48,7 @@ SETS = {
     'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
     'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
-                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 4, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
+                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 4, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2, 'poseOps': 'poses2', 'childDy': 5},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -99,7 +99,7 @@ FACE = {k: styles(k) for k in FACE_KINDS}
 
 # v223: a child (Pip): the adult head on a body of four rows, so the head is about two thirds of the height. It does
 # not bob, and nothing but the head's parts is drawn over it (no beards or outfits); those are drawn CHILD_DY lower.
-CHILD_DY = 2
+CHILD_DY = CFG.get('childDy', 2)   # 181b2: 5 at 16 x 32, a child about 24 px tall
 HAS_CHILD = os.path.exists(f"{CFG['art']}/body-child.png")   # 181b
 
 # 134c: arms parts are not drawn as art: frame() finds the body's hands in each frame (ARMS[k] says what to do).
@@ -273,12 +273,47 @@ POSE_OPS = {
 }
 for _b in ('adult', 'child'): POSE_OPS[_b].update(_IDLE_OPS[_b])
 GOLD_INK = (224, 184, 74, 255)
+# 181b2: a set's own poses (tools/sprites/poses2.py for 16 x 32). There every posed frame is outlined afresh, and what
+# a pose raises above the shoulders (an arm up to the head) is its own part, reach (reach^<type>, reach:child), which
+# render/sprites.js draws after the head's parts at the body's place: a hand at the head is in front of the hair, and
+# the hair (shared by every body, a child's drawn lower) is never cut.
+UMBRELLA = {'down': [5, -8], 'up': [-6, -8], 'right': [4, -6], 'left': [-5, -6]}
+REACH = bool(CFG.get('poseOps'))
+if REACH:
+    import importlib
+    _p2 = importlib.import_module(CFG['poseOps'])
+    POSE_OPS = {'adult': _p2.POSE_OPS2, 'child': _p2.CHILD_OPS2}
+    UMBRELLA = _p2.UMBRELLA2
+OUTLINE = (105, 105, 105, 255)
+def reoutline(f, base_solid):
+    """181b2: every outline pixel of a frame taken off and drawn again round what is there now."""
+    f = {L: {q: c for q, c in px.items() if L == 'ink' or c != OUTLINE} for L, px in f.items()}
+    solid = {q for L, px in f.items() if L != 'ink' for q in px} | base_solid
+    for L in [L for L in f if L != 'ink']:
+        for (x, y) in sorted(list(f[L]), key=lambda k: (k[1], k[0])):
+            for q in ((x + 1, y), (x - 1, y), (x, y - 1), (x, y + 1)):
+                if q not in solid and 0 <= q[0] < W and 0 <= q[1] < H: f[L][q] = OUTLINE; solid.add(q)
+    return f
+def split_reach(frames):
+    """181b2: in every pose frame, a body's pixels above its collar that differ from its standing frame (the raised arm
+    and its outline) moved from body<suffix> to reach<suffix>."""
+    first = len(VIEWS) * (STEPS + 1)
+    for b in [b for b in list(frames) if b.split('|')[0].split('^')[0] in ('body', 'body:child') and not b.endswith('|ink')]:
+        part, layer = b.split('|')
+        shirt = frames.get(f'{part}|shirt', {})
+        for fi in [fi for fi in frames[b] if fi >= first]:
+            collar = min((y for (_, y), c in shirt.get(stood(fi), {}).items() if c != OUTLINE), default=0)
+            still = {q: c for L in ('skin', 'shoes', 'pants', 'shirt') for q, c in frames.get(f'{part}|{L}', {}).get(stood(fi), {}).items()}
+            up = {q: c for q, c in frames[b][fi].items() if q[1] < collar and still.get(q) != c}
+            if not up: continue
+            for q in up: del frames[b][fi][q]
+            frames.setdefault(f"{part.replace('body', 'reach', 1)}|{layer}", {})[fi] = up
 
 def pose_frame(part, view, pose, base_solid):
     """One part's frame in a pose: the standing frame with POSE_OPS applied (adult ops on every adult band)."""
     v = 'right' if view == 'left' else view
     f = frame(part, v, 0, {} if part in ('body', 'body:child') else base_solid.get(v, set()))
-    ops = POSE_OPS['child' if part == 'body:child' else 'adult'][pose][v]
+    ops = POSE_OPS['child' if part == 'body:child' else 'adult'].get(pose, {}).get(v, [])
     if part.startswith(('hair', 'beard', 'extra', 'jewel', 'hat', 'tone') + FACE_KINDS): ops = []
     snap = {L: dict(px) for L, px in f.items()}
     at = lambda q: next(((L, px[q]) for L, px in snap.items() if q in px and L != 'ink'), None)
@@ -303,8 +338,9 @@ def pose_frame(part, view, pose, base_solid):
                 f.setdefault(got[0], {})[(x, y)] = t; added.append(((x, y), got[0]))
         elif op[0] == 'gold' and part in ('body', 'body:child'):
             f.setdefault('ink', {})[op[1]] = GOLD_INK
+    if REACH and ops: f = reoutline(f, set() if part in ('body', 'body:child') else base_solid.get(v, set()))
     solid = {q for L, px in f.items() if L != 'ink' for q in px} | base_solid.get(v, set())
-    for (x, y), L in added:   # outline what moved
+    for (x, y), L in added if not REACH else []:   # outline what moved
         for q in ((x + 1, y), (x - 1, y), (x, y - 1), (x, y + 1)):
             if q not in solid and 0 <= q[0] < W and 0 <= q[1] < H: f.setdefault(L, {})[q] = (105, 105, 105, 255); solid.add(q)
     if view == 'left': f = {L: mirror(px) for L, px in f.items()}
@@ -396,7 +432,10 @@ def parts():
     for k in HAIR: ps += [f'hair:{k}', f'hair:{k}@hat']
     for k in HAIR: ps += [f'tone:{k}{h}~{m}' for h in ('', '@hat') for m in TONES]   # 180c
     ps += [f'beard:{k}' for k in BEARD] + [f'extra:{k}' for k in EXTRA] + [f'jewel:{k}' for k in JEWEL] + [f'hat:{k}' for k in HAT]
+    if REACH: ps += ['reach'] + (['reach:child'] if HAS_CHILD else [])   # 181b2: over the head, a raised arm
     return ps
+
+def made(): return [p for p in parts() if not p.startswith('reach')]   # 181b2: reach is split off the body, never drawn
 
 def hands():
     """134a: where each body's hands are, per view and step, from the feet: the lit skin pixels of the
@@ -423,58 +462,82 @@ def hands():
 #   round   a pixel wider each side from below the collar to the hips: a belly
 #   tall    a pixel more leg (the row under the hips doubled), the rest a pixel higher (dy -1)
 #   petite  a pixel less leg (the row under the hips taken out), the rest a pixel lower (dy 1)
-TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 16 x 32 yet
+#   181b2, at 16 x 32 (legGap): broad widens the torso down to the waist, not the legs (doubled, the legs splayed and
+#   the side view's stride left the frame); slim takes the inner column of each leg facing you or away, so they keep
+#   their gap, and from the side only the torso (the legs there are already one column each side of the hip); tall and
+#   petite are typeRows rows, so the difference shows at 32 rows as it did at 20
+TR = CFG.get('typeRows', 1)
+TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -TR, 'petite': TR} if CFG['types'] else {}
 def worn(part): return part == 'body' or part.startswith(('outfit:', 'gear:', 'arms:'))
 
-def reshape(px, t, collar, hips):
+def reshape(px, t, collar, hips, side=False, seated=False):
     out = {}
+    gap = CFG.get('legGap')
     if t in ('slim', 'broad', 'round'):
-        lo, hi = (collar + 1, hips) if t == 'round' else (collar, H - 1)
+        top = hips - 1 if gap and seated and side else hips   # seated from the side, the thighs come forward from the hips' row
+        lo, hi = ((collar + 3 if gap else collar + 1), top) if t == 'round' else (collar, top + 1) if gap and (t == 'broad' or side) else (collar, H - 1)
         for (x, y), c in px.items():
             if not lo <= y <= hi: out[(x, y)] = c; continue
             if t == 'slim':
-                if x <= 6: out[(x + 1, y)] = c
-                elif x >= 9: out[(x - 1, y)] = c
+                drop = (CX - 2, CX + 1) if gap and y >= hips + 2 else (CX - 1, CX)   # 181b2: legs thinner
+                if x < CX and x not in drop: out[(x + (1 if x < drop[0] else 0), y)] = c
+                elif x >= CX and x not in drop: out[(x - (1 if x > drop[1] else 0), y)] = c
             else:
-                out[(x - 1 if x <= 7 else x + 1, y)] = c
-                if x in (7, 8): out[(x, y)] = c   # the middle doubled
+                out[(x - 1 if x < CX else x + 1, y)] = c
+                if x in (CX - 1, CX): out[(x, y)] = c   # the middle doubled
         return out
-    leg = hips + 1   # tall and petite: the row under the hips
+    # tall and petite: the row under the hips, repeated or taken out (TR rows). 181b2, at 16 x 32: a plain row of the
+    # leg below the waist (repeating the waist and knee rows striped the trousers), seated a row of the torso
+    leg = hips + 1 if not gap else hips - 2 if seated else hips + 2
     for (x, y), c in px.items():
         if t == 'tall':
-            if y <= leg: out[(x, y - 1)] = c
-            if y >= leg: out[(x, y)] = c
+            if y < leg: out[(x, y - TR)] = c
+            elif y == leg:
+                for k in range(TR + 1): out[(x, y - k)] = c
+            else: out[(x, y)] = c
         else:
-            if y < leg: out[(x, y + 1)] = c
-            elif y > leg: out[(x, y)] = c
+            if y < leg: out[(x, y + TR)] = c
+            elif y >= leg + TR: out[(x, y)] = c
     return out
+
+def view_of(fi):
+    """The view a sheet column shows: walking frames by step, then one seated frame per view, then each pose's four."""
+    first = len(VIEWS) * STEPS
+    return VIEWS[fi // STEPS] if fi < first else VIEWS[(fi - first) % len(VIEWS)]
+
+def stood(fi):
+    """181b2: the frame whose collar a frame is shaped by: its own, or (16 x 32) a pose's standing frame, as a raised
+    sleeve is not the collar."""
+    first = len(VIEWS) * (STEPS + 1)
+    return VIEWS.index(view_of(fi)) * STEPS if REACH and fi >= first else fi
 
 def body_types(frames):
     """Adds the <part>^<type> bands to frames (band -> {frame: {(x, y): rgba}}) and returns each type's hands."""
     worn_bands = [b for b in list(frames) if worn(b.split('|')[0])]
     for fi in {f for b in worn_bands for f in frames[b]}:
-        collar = min((y for _, y in frames['body|shirt'].get(fi, {})), default=13)
+        collar = min((y for (_, y), c in frames['body|shirt'].get(stood(fi), {}).items() if not REACH or c != OUTLINE), default=13)
         hips = min((y for _, y in frames['body|pants'].get(fi, {})), default=17)
+        side, seated = view_of(fi) in ('left', 'right'), len(VIEWS) * STEPS <= fi < len(VIEWS) * (STEPS + 1)
         for b in worn_bands:
             if fi not in frames[b]: continue
             part, layer = b.split('|')
-            for t in TYPES: frames.setdefault(f'{part}^{t}|{layer}', {})[fi] = reshape(frames[b][fi], t, collar, hips)
+            for t in TYPES: frames.setdefault(f'{part}^{t}|{layer}', {})[fi] = reshape(frames[b][fi], t, collar, hips, side, seated)
     out = {}
     for t, dy in TYPES.items():
-        out[t] = {view: [sorted([x - CX, y - H] for (x, y), c in frames[f'body^{t}|skin'][v * STEPS + step].items() if c[0] == 255 and y - H >= -5 + dy)
+        out[t] = {view: [sorted([x - CX, y - H] for (x, y), c in frames[f'body^{t}|skin'][v * STEPS + step].items() if c[0] == 255 and y - H >= CFG['handRows'] + dy)
                          for step in range(STEPS)] for v, view in enumerate(VIEWS)}
     return out
 
-UMBRELLA = {'down': [5, -8], 'up': [-6, -8], 'right': [4, -6], 'left': [-5, -6]}
 def typed_pose_hands(frames, first, t):
     """180d: the umbrella pose's hand (UMBRELLA) moved as body_types moved that pose's frame for type t."""
+    if 'umbrella' not in POSES: return {}   # 181b2: a sheet without poses yet
     k, out = POSES.index('umbrella'), {}
     for v, view in enumerate(VIEWS):
         fi = first + k * len(VIEWS) + v
-        collar = min((y for _, y in frames['body|shirt'].get(fi, {})), default=13)
+        collar = min((y for (_, y), c in frames['body|shirt'].get(stood(fi), {}).items() if not REACH or c != OUTLINE), default=13)
         hips = min((y for _, y in frames['body|pants'].get(fi, {})), default=17)
         x, y = UMBRELLA[view]
-        (nx, ny), = list(reshape({(x + CX, y + H): 1}, t, collar, hips))[:1] or [(x + CX, y + H)]
+        (nx, ny), = list(reshape({(x + CX, y + H): 1}, t, collar, hips, view in ('left', 'right')))[:1] or [(x + CX, y + H)]
         out[view] = [nx - CX, ny - H]
     return {'umbrella': out}
 
@@ -490,12 +553,12 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
         for step in range(STEPS):
             base = frame('body', view, step, {})
             solid = covered(base)
-            for part in parts():
+            for part in made():
                 f = base if part == 'body' else frame(part, view, step, {} if part == 'body:child' else solid)
                 for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[(v * STEPS + step)] = px
         base = frame('body', view, 0, {}, seated=True)
         solid = covered(base)
-        for part in parts():
+        for part in made():
             f = base if part == 'body' else frame(part, view, 0, {} if part == 'body:child' else solid, seated=True)
             for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[(len(VIEWS) * STEPS + v)] = px
     first = len(VIEWS) * (STEPS + 1)   # 134f: then each pose, one frame per direction
@@ -503,17 +566,22 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
         posed = {v: pose_frame('body', v, pose, {}) for v in ('down', 'up', 'right')}
         solid = {v: covered(f) for v, f in posed.items()}
         for v, view in enumerate(VIEWS):
-            for part in parts():
+            for part in made():
                 f = pose_frame(part, view, pose, solid)
                 for layer, px in f.items(): frames.setdefault(f'{part}|{layer}', {})[first + k * len(VIEWS) + v] = px
     typed_hands = body_types(frames)   # 180d
+    if REACH: split_reach(frames)   # 181b2
     kind = lambda part: (part.split('^')[0], list(TYPES).index(part.split('^')[1]) + 1 if '^' in part else 0)
     bands = sorted(frames, key=lambda b: (parts().index(kind(b.split('|')[0])[0]), kind(b.split('|')[0])[1], LAYER_ORDER.index(b.split('|')[1])))
     columns = first + len(POSES) * len(VIEWS)
     img = Image.new('RGBA', (W * columns, H * len(bands)), (0, 0, 0, 0))
     for n, band in enumerate(bands):
         for f, px in frames[band].items():
-            for (x, y), c in px.items(): img.putpixel((f * W + x, n * H + y), c)
+            for (x, y), c in px.items():
+                # 181b2: checked on the 16 x 32 sheet; on 16 x 20 gear:bag^broad already spills a pixel at x 16 into
+                # the next frame (GAME_DESIGN known issues), so its sheet is left as it is
+                if REACH and not (0 <= x < W and 0 <= y < H): raise ArtError(f'{band} frame {f}: a pixel at ({x}, {y}) is outside the {W} x {H} frame')
+                img.putpixel((f * W + x, n * H + y), c)
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]   # the PNG's revision, in its URL (render/sheets.js)
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('jewel', JEWEL), ('hat', HAT))}

@@ -11,9 +11,9 @@ function flag() {
   catch { return false; }   // no page (node, the tests) or storage refused
 }
 
-// What the 16 x 32 sheet has not drawn yet is the adult's: a child or a body type drawn as an adult (same hands, no
-// dy), and no idle poses (the plain frame is drawn). Styles stay the small sheet's, so a look keeps every choice
-// while a style without bands yet is simply not drawn.
+// A body the 16 x 32 sheet has not drawn is drawn as its adult (same hands, no dy); since 181b2 it has the child, the
+// body types and the idle poses. Styles stay the small sheet's, so a look keeps every choice while a style without
+// bands yet is simply not drawn.
 export function fill(big, small) {
   const bodies = {}, hands = {};
   for (const k of Object.keys(small.bodies)) {
