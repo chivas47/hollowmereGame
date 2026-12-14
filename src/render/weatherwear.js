@@ -4,7 +4,7 @@
 // the feet (px, py); a child's head is PERSON.bodies dy lower.
 import { r } from './pixel.js';
 import { walkSink } from './sprites.js';
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 import { WEATHERWEAR } from '../data/wardrobe.js';
 import { shade } from '../systems/wardrobe.js';

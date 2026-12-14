@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { SHEET_FILES } from '../src/data/sprites.js';
+import { SHEET_FILES, SHEETS_IDLE } from '../src/data/sprites.js';
 import { missingWhile, ready } from '../src/render/sheets.js';
 
 test('SHEET_FILES lists every sprite sheet PNG', () => {
   const pngs = readdirSync(new URL('../assets/sprites/', import.meta.url)).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
-  assert.deepEqual([...SHEET_FILES].sort(), pngs);
+  assert.deepEqual([...SHEET_FILES, ...SHEETS_IDLE].sort(), pngs);   // 181b: and the person sheet not drawn
 });
 
 test('missingWhile notes the sheets a drawing asked for that had not loaded', () => {

@@ -12,7 +12,7 @@ import { drawIcon } from '../render/icons.js';
 import { ready } from '../render/sheets.js';
 import { drawPerson, drawAnimal, drawCoopAnimal, drawChicken } from '../render/sprites.js';
 import { ANIMALS } from '../data/sprites.js';
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { NPCS } from '../data/npcs.js';
 import { lookOf as npcLook } from '../systems/npcs.js';
 import { glyphURL } from '../render/glyphs.js';
