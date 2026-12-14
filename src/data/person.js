@@ -1,5 +1,5 @@
 // 181b: the person sheet the game draws. The 16 x 20 one (data/personSheet.js), or, behind a flag while it is being
-// drawn (roadmap 181b to 181f), the 24 x 48 one (data/personSheet2.js): open the game with ?people=big, or set
+// drawn (roadmap 181b to 181f), the 16 x 32 one (data/personSheet2.js): open the game with ?people=big, or set
 // localStorage 'hm.people' to 'big', and reload. Read once, when the game loads, so nothing switches mid-frame.
 // Everything that draws people imports PERSON from here, never a sheet file, so 181f's switch is this one line.
 import { PERSON as SMALL } from './personSheet.js';
@@ -11,7 +11,7 @@ function flag() {
   catch { return false; }   // no page (node, the tests) or storage refused
 }
 
-// What the 24 x 48 sheet has not drawn yet is the adult's: a child or a body type drawn as an adult (same hands, no
+// What the 16 x 32 sheet has not drawn yet is the adult's: a child or a body type drawn as an adult (same hands, no
 // dy), and no idle poses (the plain frame is drawn). Styles stay the small sheet's, so a look keeps every choice
 // while a style without bands yet is simply not drawn.
 export function fill(big, small) {

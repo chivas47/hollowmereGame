@@ -1,4 +1,4 @@
-// 181b: colour ramps for the 24 x 48 person sheet. A tinted sheet's greys are tones (255 the colour, 205 its shade,
+// 181b: colour ramps for the 16 x 32 person sheet. A tinted sheet's greys are tones (255 the colour, 205 its shade,
 // 160 its deep shade, 105 the outline; 240, above the colour, its lit tone). The 16 x 20 sheet multiplies them by the colour, so a shadow is the same hue
 // only darker and every outline a muddy copy of its fill. Here each tone is the colour moved in hue towards blue-violet
 // (warm skin shades go red, a blue shirt's go violet), darker, and the outline a near-black of the

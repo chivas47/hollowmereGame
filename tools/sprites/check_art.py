@@ -26,7 +26,7 @@ def main():
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            for name in ('person', 'person2'):   # 181b: the 24 x 48 sheet, the same generator's other PERSON_SET
+            for name in ('person', 'person2'):   # 181b: the 16 x 32 sheet, the same generator's other PERSON_SET
                 os.environ['PERSON_SET'] = name
                 module('person').build(f'{tmp}/{name}.png', f'{tmp}/{name}.js', swatch=None)
             os.environ.pop('PERSON_SET')

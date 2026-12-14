@@ -40,15 +40,15 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError, read_frames, read_gpl, run, swatches
 
-# 181b: one generator, two sheets. PERSON_SET picks which (person: 16 x 20, the game's; person2: 24 x 48, built behind a
+# 181b: one generator, two sheets. PERSON_SET picks which (person: 16 x 20, the game's; person2: 16 x 32, built behind a
 # flag until roadmap 181f switches to it). A set gives the frame, its art folder, its outputs and the rows that differ
 # with the size: bobRow (person rows down to here bob on a step), handRows (a hand's lit skin is this far up from the
 # feet, or lower), and whether it has the 134f poses and the 180d body types yet. Its anchors are ANCHORS below.
 SETS = {
     'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
-    'person2': {'W': 24, 'TOP': 4, 'H': 48, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
-                'name': 'PERSON2', 'bobRow': 31, 'handRows': -15, 'hatLine': 7, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
+    'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
+                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 4, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -62,7 +62,7 @@ TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes
         'w': ('scarf', 160), 'L': ('bag', 255), 'l': ('bag', 200), 'g': ('bag', 150),
         'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200),   # 180b: eye and brow colours
         'o': ('jewel', 255), 'r': ('jewel', 190),   # 180e3: jewellery, in its metal or stone colour
-        # 181b: a lit tone above the colour, for the 24 x 48 sheet (its ramps, render/ramp.js, make 240 the highlight)
+        # 181b: a lit tone above the colour, for the 16 x 32 sheet (its ramps, render/ramp.js, make 240 the highlight)
         '1': ('skin', 240), '2': ('hair', 240), '3': ('shirt', 240), '4': ('pants', 240), '5': ('shoes', 240)}
 INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90), 'Y': (233, 196, 106, 255),
        'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45),
@@ -150,9 +150,9 @@ HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row 
 ANCHORS = {
     'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
                'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
-    # 181b: 24 x 48, the villager of Nuno's reference: a head 40% of the height, eyes with whites under the fringe.
-    'person2': {'eye': -32, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -27, 'mouths': {'down': [-1, 0], 'right': [4]},
-                'hem': -16, 'shoulders': 24, 'hips': 36, 'seat': 5},
+    # 181b: 16 x 32 (Nuno: the Stardew size), drawn in his reference's style: eyes with whites under the fringe.
+    'person2': {'eye': -23, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -20, 'mouths': {'down': [-1, 0], 'right': [3]},
+                'hem': -11, 'shoulders': 14, 'hips': 24, 'seat': 3},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
@@ -404,7 +404,7 @@ def hands():
     render/doings.js closes these over a held prop, so a prop is drawn where the hand really is."""
     out = {}
     for name, part in (('adult', 'body'), ('child', 'body:child')):
-        if part == 'body:child' and not HAS_CHILD: continue   # 181b: not drawn at 24 x 48 yet
+        if part == 'body:child' and not HAS_CHILD: continue   # 181b: not drawn at 16 x 32 yet
         out[name] = {}
         for view in VIEWS:
             per = []
@@ -423,7 +423,7 @@ def hands():
 #   round   a pixel wider each side from below the collar to the hips: a belly
 #   tall    a pixel more leg (the row under the hips doubled), the rest a pixel higher (dy -1)
 #   petite  a pixel less leg (the row under the hips taken out), the rest a pixel lower (dy 1)
-TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 24 x 48 yet
+TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 16 x 32 yet
 def worn(part): return part == 'body' or part.startswith(('outfit:', 'gear:', 'arms:'))
 
 def reshape(px, t, collar, hips):
@@ -588,4 +588,4 @@ def make_preview(img, bands, out):
 
 if __name__ == '__main__':
     run(lambda: build(sys.argv[1] if len(sys.argv) > 1 else CFG['png'],
-          sys.argv[2] if len(sys.argv) > 2 else CFG['js'], sys.argv[3] if len(sys.argv) > 3 else None))   # 181b: PERSON_SET=person2 for the 24 x 48 sheet
+          sys.argv[2] if len(sys.argv) > 2 else CFG['js'], sys.argv[3] if len(sys.argv) > 3 else None))   # 181b: PERSON_SET=person2 for the 16 x 32 sheet

@@ -1,4 +1,4 @@
-// 181b: the 24 x 48 person sheet, drawn behind a flag (data/person.js) until roadmap 181f switches to it.
+// 181b: the 16 x 32 person sheet, drawn behind a flag (data/person.js) until roadmap 181f switches to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PERSON as drawn, bigPeople, fill, BIG_PEOPLE } from '../src/data/person.js';
@@ -15,12 +15,12 @@ test('players get the 16 x 20 sheet unless the flag asks for the new one', () =>
   assert.equal(bigPeople('20', '1'), false);
 });
 
-test('the new sheet is 24 x 48, its anchors inside the frame', () => {
-  assert.equal(PERSON2.w, 24); assert.equal(PERSON2.h, 48); assert.deepEqual(PERSON2.origin, [-12, -48]);
+test('the new sheet is 16 x 32, its anchors inside the frame', () => {
+  assert.equal(PERSON2.w, 16); assert.equal(PERSON2.h, 32); assert.deepEqual(PERSON2.origin, [-8, -32]);
   const A = PERSON2.anchors;
   assert.deepEqual(PERSON2.bobs, [0, 1, 0, 1]);   // up on the passing frame, down on each footfall
-  assert.ok(-48 < A.eye && A.eye < A.mouth && A.mouth < A.hem && A.hem < 0);
-  assert.ok(0 < A.shoulders && A.shoulders < A.hips && A.hips < 48);
+  assert.ok(-32 < A.eye && A.eye < A.mouth && A.mouth < A.hem && A.hem < 0);
+  assert.ok(0 < A.shoulders && A.shoulders < A.hips && A.hips < 32);
   assert.deepEqual(A.eyes.left, A.eyes.right.map((x) => -1 - x));
 });
 
@@ -32,7 +32,7 @@ test('filled, every body and style of the small sheet still resolves, so any loo
     for (const dir of ['down', 'up', 'left', 'right']) assert.equal(P.hands[k][dir].length, PERSON2.steps, `${k} ${dir}`);
   }
   assert.deepEqual(P.layers, PERSON2.layers);
-  assert.equal(P.h, 48);
+  assert.equal(P.h, 32);
 });
 
 test('the new sheet has the body and the test head', () => {
