@@ -1,0 +1,31 @@
+// 181a: whatever draws on a person reads the sheet's anchors (tools/sprites/person.py ANCHORS), not fixed rows, so a
+// person sheet of another size (181b: 16 x 32) needs only its art and anchors.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PERSON } from '../src/data/personSheet.js';
+
+test('the person sheet carries its anchors, the left view the right one mirrored and no face from behind', () => {
+  const A = PERSON.anchors;
+  for (const k of ['eye', 'mouth', 'hem', 'shoulders', 'hips', 'seat']) assert.equal(typeof A[k], 'number', k);
+  assert.ok(A.eye < A.mouth && A.mouth < 0, 'the mouth below the eyes, both above the feet');
+  assert.ok(A.shoulders < A.hips && A.hips < PERSON.h, 'the shoulders above the hips, inside the frame');
+  for (const k of ['eyes', 'mouths']) {
+    assert.deepEqual(A[k].left, A[k].right.map((x) => -1 - x), k);
+    assert.deepEqual(A[k].up, [], k);
+    assert.ok(A[k].down.length >= 1, k);
+  }
+});
+
+test('no drawing code on a person holds a face row of its own', () => {
+  for (const f of ['src/render/bodyLanguage.js', 'src/render/weatherwear.js']) {
+    const code = readFileSync(f, 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.doesNotMatch(code, /\bY - \d+\b/, `${f}: a row from the feet: use render/anchors.js`);
+  }
+  const sprites = readFileSync('src/render/sprites.js', 'utf8');
+  for (const fn of ['drawBlink', 'drawEmote', 'drawBubble', 'flutter']) {
+    const body = sprites.slice(sprites.indexOf(`function ${fn}(`), sprites.indexOf('\n}', sprites.indexOf(`function ${fn}(`)));
+    const sheetPart = body.replace(/: dir === 'down' \? \[x - 2, x \+ 1\].*$/m, '').split('\n').filter((l) => !l.includes('!ready(PERSON.sheet)')).join('\n');   // the code art's own, before the sheet loads
+    assert.doesNotMatch(sheetPart, /\by - 1\d\b|\by - 2\d\b|py\) - (11|25|27)\b/, `${fn}: a fixed row: use the anchors`);
+  }
+});

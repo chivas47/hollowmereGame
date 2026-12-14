@@ -697,7 +697,20 @@ Nuno (December 2026): "Upgrade the character creation", with a full brief (body,
 | 180j | Hair tips that are ends, not a band | polish | done (chivas47/hollowmereGame#559) | Found building 180i: the tips tone took the hairdo's lowest two rows, so on short styles (short, swept, buzz, crop) it drew a straight band, facing you a stripe across the forehead. Tips become each strand's end, feathered along a straight edge, never over the face. Drawing only (tools/sprites/person.py). Nuno: add them and next. |
 | 180k | Run on a gamepad | polish | done (chivas47/hollowmereGame#560) | 180h's run is Shift only; a gamepad button (or a full stick push) to run, same energy cost. Built: a full stick push (length 0.9), since all 16 buttons are taken; the second farmer still does not run (they never could, on keys either). |
 | 180l | Faces while seated or asleep | polish | done (chivas47/hollowmereGame#561) | 180h's faces show standing and walking only; show them seated (benches, the table, the theatre) and a sleeping face in bed. Built: seated, yours on every seat and neighbours' on benches. No sleeping face: nobody is drawn in bed (sleep is a dialog and a fade, neighbours sleep out of sight), so it would need a lying-down sprite first. |
-| 180m | Farmer two's look picker catches up | polish | in progress (chivas47/hollowmereGame#562) | The second farmer's look picker lacks what 180b to 180i added to the creator (face parts, tones, builds, layers, jewellery, salon looks); give them the same picker. Nuno: festival looks shared (the farm's). Built: the creator's Look, Face and Clothes tabs in their half, free as before. |
+| 180m | Farmer two's look picker catches up | polish | done (chivas47/hollowmereGame#562) | The second farmer's look picker lacks what 180b to 180i added to the creator (face parts, tones, builds, layers, jewellery, salon looks); give them the same picker. Nuno: festival looks shared (the farm's). Built: the creator's Look, Face and Clothes tabs in their half, free as before. |
+
+## People at 16 x 32 (December 2026)
+
+Nuno (December 2026): "The size of sprites on people needs to increase, the amount of details don't make sense on the size of the sprites, face details are horrible, hair is horrible. Make an efficient solution, future orientated." 180's brief kept 16 x 20 as "Stardew's scale", but Stardew's people are 16 x 32 (a head about 16 x 14 against our 10 x 8). His answers: 16 x 32 (one tile wide, two tall); built behind a flag in a second sheet, then one switch, so players never see half-new people. Each batch is one PR with a contact sheet; numbers unchanged (looks only).
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 181a | Anchors, not numbers | polish | in progress | Every place that draws on a person (blink, faces, yawns and whistles, breath, wind in the hair, emote and speech bubbles, the umbrella, seated heads, the walking split, the breathing rows) reads the sheet's anchors (tools/sprites/person.py ANCHORS, checked against the art, written to PERSON.anchors) instead of fixed rows. No visual change: the 16 x 20 sheet's anchors are today's numbers. After it, a new size is art and anchors only. |
+| 181b | A second person sheet, behind a flag | polish | queued | tools/sprites/person.py builds art/person2 (16 x 32) into assets/sprites/person2.png and PERSON2, with its own anchors; a debug flag draws everyone from it; the game keeps person.png until 181f. Starts with the body (every build, child, walking, seated and each pose frame). |
+| 181c | Faces at 16 x 32 | polish | queued | Eyes (5 shapes, a colour and a white), brows, noses, mouths, face shapes and marks redrawn with room to read; faces, blinks, yawns and the 180h expressions on the new anchors. |
+| 181d | Hair at 16 x 32 | polish | queued | Every style (15) with its under-hat trim, second-colour tones and beards; real shapes and strands, not blobs. |
+| 181e | Clothes, hats and accessories at 16 x 32 | polish | queued | Outfits and jackets for every build, patterns, hats (9), glasses, jewellery, the satchel, sleeves and mittens. |
+| 181f | The switch | polish | queued | person2 becomes the sheet: the creator's preview, seats, doorways, picking people by click and the riding offset checked at two tiles tall; old looks keep every choice; the 16 x 20 art retired. |
 
 ## Done
 

@@ -125,6 +125,33 @@ def tone_pick(mode, px, view, skin=()):
 
 HAT_LINE = 4   # under a hat, only hair from this person-space row down shows (hair:<k>@hat)
 
+# 181a: where the game draws on a person, from the feet (x from the centre column, y up from the feet, negative), so
+# no code holds a row of its own and a sheet of another size needs only its art and these (render/anchors.js):
+#   eye     the eyes' top row (the lid); the eye below it      eyes  each eye's column, facing you and from the right
+#   mouth   the open mouth's row (yawn, faces); the chin below  mouths the mouth's columns, facing you and from the right
+#   hem     a shirt's hem flapping in the wind                  shoulders, hips  rows from the frame's top: what moves
+#   seat    how much lower the head is seated                   when breathing, and the walking legs under a held pose
+# check_anchors() fails the build when the art disagrees (an eye not where `eyes` says, the collar not on `shoulders`).
+ANCHORS = {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
+           'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2}
+def anchors():
+    """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
+    a = dict(ANCHORS)
+    for k in ('eyes', 'mouths'):
+        a[k] = {**ANCHORS[k], 'left': [-1 - x for x in ANCHORS[k]['right']], 'up': []}
+    return a
+def check_anchors():
+    for view in ('down', 'right'):
+        eye = frame('eyes:round', view, 0, {}).get('eye', {})
+        for dx in ANCHORS['eyes'][view]:
+            for dy in (0, 1):
+                q = (8 + dx, H + ANCHORS['eye'] + dy)
+                assert q in eye, f'181a: no eye at {q} facing {view}: fix ANCHORS or the art'
+    collar = min(y for _, y in frame('body', 'down', 0, {})['shirt'])
+    assert collar == ANCHORS['shoulders'], f'181a: the collar is on row {collar}, ANCHORS shoulders {ANCHORS["shoulders"]}'
+    seated = min(y for L in frame('body', 'down', 0, {}, seated=True).values() for _, y in L) - min(y for L in frame('body', 'down', 0, {}).values() for _, y in L)
+    assert seated == ANCHORS['seat'], f'181a: seated the head is {seated} lower, ANCHORS seat {ANCHORS["seat"]}'
+
 # ---------------- 134f: idle poses (frames after the seated ones) ----------------
 # A pose is the standing frame with an arm moved, in every band, so the sleeve keeps its own colour (a coat's, a
 # cardigan's, short sleeves' skin, a mitten). Ops, in frame pixels before mirroring (left is right mirrored):
@@ -436,6 +463,7 @@ def covered(base):
     return {q for L, px in base.items() if L != 'ink' for q in px} | {q for q, c in base.get('ink', {}).items() if c == INK['E']}
 
 def build(path, js, preview=None, swatch='art/person-palette.png'):
+    check_anchors()   # 181a
     frames = {}
     for v, view in enumerate(VIEWS):
         for step in range(STEPS):
@@ -480,7 +508,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
             'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
             # where the umbrella pose's hand is, from the feet (render/weatherwear.js)
             'poseHands': {'umbrella': UMBRELLA},
-            'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'styles': styles,
+            'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'anchors': anchors(), 'styles': styles,   # 181a: anchors
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}, **{t: {'dy': dy, 'bob': True, 'poseHands': typed_pose_hands(frames, first, t)} for t, dy in TYPES.items()}},   # 180d
             # 134a: hands[body][view] = per step, the hand points from the feet

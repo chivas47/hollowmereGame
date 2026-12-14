@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- People drawn from anchors (roadmap 181a, the first step to 16 x 32 people). Faces, blinks, yawns and whistles, breath in the cold, wind in the hair, emote and speech bubbles, the umbrella, seated heads, breathing and the walking legs under a held pose now take their rows from the person sheet (tools/sprites/person.py ANCHORS, checked against the art when the sheet is built) instead of fixed numbers. Nothing looks different: 192 drawings compared pixel for pixel with the version before.
 - Farmer two gets the full creator (roadmap 180m). The second farmer's look screen is now the creator's Look, Face and Clothes tabs, with the turning preview and Randomise, instead of a shirt, hair, beard and glasses: build, face parts, marks, hair tones, clothes in layers, patterns and jewellery. Festival hairstyles you hold a card for are open to them too. Their look is still free, from their first join or the Wardrobe tab of their Bag. The creator stacks its preview above the options when the dialog is narrow, as farmer two's half is.
 - Faces while seated (roadmap 180l). Your happy, sad or surprised face now shows when you are sitting on a chair, bench or sofa, and a neighbour's with their emote when they sit on a bench (before, a seat hid it).
 - Run on a controller (roadmap 180k). Push the stick all the way to run, as holding Shift does, for the same small energy cost; a lean still walks. Every controller button keeps its job, and the controls page says so.

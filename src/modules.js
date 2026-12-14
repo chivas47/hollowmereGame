@@ -454,6 +454,7 @@ export const GAME_MODULES = [
   './data/caveFloor.js',
   './audio/mixer.js',
   './data/music.js',
+  './render/anchors.js',
   './data/surfaces.js',
   './data/bands.js',
   './data/topics.js',
