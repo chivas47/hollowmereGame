@@ -116,3 +116,21 @@ test('every hair style and beard of the small sheet is drawn on the new one, wit
   for (const k of SMALL.styles.beard) assert.ok(PERSON2.layers.includes(`beard:${k}|beard`), k);
   for (const m of SMALL.styles.tone) assert.ok(PERSON2.layers.some((b) => b.startsWith(`tone:long~${m}|`)), m);
 });
+
+// 181e: clothes, hats and accessories at 16 x 32.
+test('every outfit, hat, accessory and the satchel of the small sheet is on the new one, for every body type', () => {
+  for (const kind of ['outfit', 'hat', 'extra', 'jewel', 'gear']) assert.deepEqual(PERSON2.styles[kind], SMALL.styles[kind], kind);
+  const worn = (b) => b.startsWith('outfit:') || b.startsWith('gear:') || b.startsWith('arms:');
+  for (const k of [...SMALL.styles.outfit.map((s) => `outfit:${s}`), 'gear:bag', 'arms:short', 'arms:mittens']) {
+    for (const t of ['', ...SMALL.styles.body.map((s) => `^${s}`)]) assert.ok(PERSON2.layers.some((b) => worn(b) && b.startsWith(`${k}${t}|`)), `${k}${t}`);
+  }
+});
+
+test('a hat trims the hair under it, a garland does not', () => {
+  const p = { skin: '#e8b48a', hair: '#5a3a22', shirt: '#c8524a', pants: '#3f5a7a', hairStyle: 'long', hat: '#4a7a3a' };
+  const hair = (look) => personParts(look).head.map(([b]) => b).find((b) => b.startsWith('hair:'));
+  assert.equal(hair({ ...p, hatStyle: 'straw' }), 'hair:long@hat|hair');
+  assert.equal(hair({ ...p, hatStyle: 'garland' }), 'hair:long|hair');
+  assert.equal(hair({ ...p, hat: null }), 'hair:long|hair');
+  assert.equal(PERSON2.hatLine, 3);   // the hair from row 7 (the brows' row) shows under a brim on row 6
+});
