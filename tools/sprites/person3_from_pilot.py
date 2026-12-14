@@ -49,7 +49,9 @@ def split(rows, view, brows, mouth, skull, dy=0):
                 ks = [kind(c, head) for c in nb if c != 'O']
                 ks = [k for k in ks if k]
                 if not ks: continue
-                if 'hair' in ks: out['hair'][q] = OUTL['hair']
+                if 'hair' in ks:
+                    out['hair'][q] = OUTL['hair']
+                    if skull(x, y - dy): out['body'][q] = 'S'
                 else:
                     k = max(set(ks), key=ks.count)
                     if k == 'eye': k = 'skin'
@@ -136,4 +138,37 @@ save('hair-short', parts['hair'], 1)
 save('eyes-round', parts['eyes'], 1)
 save('brows-soft', parts['brows'], 1)
 save('mouth-small', parts['mouth'], 1)
-print('art/person3: body, hair-short, eyes-round, brows-soft, mouth-small')
+
+# 182b: a child (body-child.png): the adult's head CHILD_DY rows lower on a body of six rows (collar to shoes), so the
+# figure is about 24 rows to the adult's 28. Grids are 20 columns at x 6, rows from y 33 (y 35 seated, the seat 2 lower).
+CHILD_DY = 4
+KID = {
+ 'down': [["......83CCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qq44qq7Ss....", ".......4P99Pp.......", ".......5F00Ff......."],
+          ["......83CCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qq44qq7Ss....", ".......4P995f.......", ".......5F0.........."],
+          None,
+          ["......83CCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qq44qq7Ss....", ".......5f99Pp.......", "..........0Ff......."],
+          ["......83CCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qq44qq7Ss....", ".......4PPPPp......."]],
+ 'up': [["......8CCCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qqqqqq7Ss....", ".......4P99Pp.......", ".......5F00Ff......."],
+        ["......8CCCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qqqqqq7Ss....", ".......4P99Pp.......", "..........0Ff......."],
+        None,
+        ["......8CCCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qqqqqq7Ss....", ".......4P99Pp.......", ".......5F0.........."],
+        ["......8CCCCCc8......", "....3C83CCCCc8Cc....", "....3c83CCCCc8ck....", "....Ss7qqqqqq7Ss....", ".......4PPPPp......."]],
+ 'right': [["......83CCcc8.......", ".....3C83C8Cc.......", ".....3C83c8Cc.......", ".....qq7Ss7qq.......", ".......4Pp..........", ".......5FFf........."],
+           ["......83CCcc8.......", ".....3C83C8Cc.......", ".....3C83c8Cc.......", ".....qq7Ss7qq.......", "......4p.4Pp........", ".....5f..5FFf......."],
+           None,
+           ["......83CCcc8.......", ".....3C83C8Cc.......", ".....3C83c8Cc.......", ".....qq7Ss7qq.......", "......pq.4Pp........", ".....FF..5FFf......."],
+           ["......83CCcc8.......", ".....3C83C8Cc.......", ".....3C83c8Cc.......", ".....qq7Ss7qq.......", ".......4PPPPp......."]],
+}
+kid = {v: [] for v in ('down', 'up', 'right')}
+for view in ('down', 'up', 'right'):
+    for i in range(5):
+        rows = KID[view][i] or KID[view][0]
+        seat = SEAT if i == 4 else 0
+        adult = parts['body'][view][0]
+        d = {(x, y + CHILD_DY + seat): L for (x, y), L in adult.items() if y < 29}   # the head and its chin
+        for r, row in enumerate(rows):
+            for c, L in enumerate(row):
+                if L != '.': d[(c + OX, 33 + seat + r)] = L
+        kid[view].append(d)
+save('body-child', kid, 5)
+print('art/person3: body, body-child, hair-short, eyes-round, brows-soft, mouth-small')
