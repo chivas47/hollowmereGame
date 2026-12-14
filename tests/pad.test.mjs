@@ -39,3 +39,13 @@ test('with boxes, a button in the beam beats a nearer one only up and to the sid
   const cell = { x: 130, y: 420, w: 44, h: 44 }, hand = { x: 40, y: 330, w: 64, h: 64 }, farTab = { x: 140, y: 20, w: 80, h: 40 };
   assert.equal(nextInDirection(cell, [farTab, hand], 'up'), 1, 'just up and across beats a far tab in line');
 });
+
+test('180k: the stick pushed all the way runs, a diagonal too; a lean only walks', async () => {
+  const { stickRun } = await import('../src/core/pad.js');
+  const { PAD } = await import('../src/data/gamepad.js');
+  assert.ok(PAD.run > PAD.dead && PAD.run <= 1);
+  assert.equal(stickRun(0.5, 0, PAD.run), false);
+  assert.equal(stickRun(1, 0, PAD.run), true);
+  assert.equal(stickRun(0.7, -0.7, PAD.run), true);   // a full diagonal, each axis only 0.7
+  assert.ok(!Object.values(PAD_BUTTONS).includes('run'), 'no button moved for it');
+});

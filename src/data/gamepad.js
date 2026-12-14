@@ -8,4 +8,5 @@ export const PAD_BUTTONS = {
 // What each is called on screen (Xbox-style names; other pads put the same buttons in the same places).
 export const PAD_LABELS = { use: 'A', back: 'B', special: 'B', bag: 'X', craft: 'Y', prev: 'LB', next: 'RB', seeds: 'LT', turn: 'RT', journal: 'View', menu: 'Menu', friends: 'L3', whistle: 'R3' };
 // dead: how far the stick must lean to count; held directions in menus repeat after `delay` s, every `every` s.
-export const PAD = { dead: 0.4, delay: 0.35, every: 0.12 };
+// run (180k): the stick pushed this far (its length, 0 to 1) runs, as holding Shift does; every button is taken.
+export const PAD = { dead: 0.4, delay: 0.35, every: 0.12, run: 0.9 };

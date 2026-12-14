@@ -4,7 +4,7 @@
 // presses, B goes back.
 import { G, me } from '../core/game.js';
 import { notify, changed } from '../core/events.js';
-import { stickDirs, nextInDirection } from '../core/pad.js';
+import { stickDirs, stickRun, nextInDirection } from '../core/pad.js';
 import { PAD_BUTTONS, PAD } from '../data/gamepad.js';
 import { act } from '../systems/interact.js';
 import { runAction, escape } from './input.js';
@@ -78,6 +78,7 @@ function read(pad) {
   pad.buttons.forEach((b, i) => { if (PAD_BUTTONS[i] && (b.pressed || b.value > 0.5)) down[PAD_BUTTONS[i]] = true; });
   const stick = stickDirs(pad.axes[0] || 0, pad.axes[1] || 0, PAD.dead);
   for (const d of DIRS) if (stick[d]) down[d] = true;
+  if (stickRun(pad.axes[0] || 0, pad.axes[1] || 0, PAD.run)) down.run = true;   // 180k: a full push runs
   return down;
 }
 
@@ -120,8 +121,10 @@ function frame(now) {
     } else if (!!down[d] !== !!held[d]) { G.keys[d] = !!down[d]; held[d] = !!down[d]; }   // walking: only on a change, so the keyboard still works
   }
   if (box) for (const d of DIRS) if (held[d]) { held[d] = false; G.keys[d] = false; }
+  const run = !box && !!down.run;   // 180k: held like walking, only on a change, so Shift still works
+  if (run !== !!held.run) { G.keys.run = run; held.run = run; }
   if (!!down.use !== !!was.use) G.useHeld = !box && !!down.use;   // held A lifts the fishing bar; only on a change, like walking
-  for (const name of Object.keys(down)) if (!was[name] && !DIRS.includes(name)) press(name, box);
+  for (const name of Object.keys(down)) if (!was[name] && !DIRS.includes(name) && name !== 'run') press(name, box);
   was = down;
 }
 
