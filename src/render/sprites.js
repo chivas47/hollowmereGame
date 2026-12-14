@@ -299,6 +299,8 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
 }
 
 // Seated (systems/seats.js): dedicated pose art in the person sheet, with a direct code-art fallback.
+// 180l: how much lower the head sits on a seat than standing (the blink, a face and the breath follow it).
+export const SEATED_HEAD = 2;
 export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
   drawPerson(c, px, py, dir, false, 0, p, wind, { seated: true, blinkNow: blink });
 }
