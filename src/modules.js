@@ -274,6 +274,7 @@ export const GAME_MODULES = [
   './audio/music.js',
   './data/person.js',
   './data/people.js',
+  './render/ramp.js',
   './data/monsterSheet.js',
   './systems/routes.js',
   './data/upgrades.js',

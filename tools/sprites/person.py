@@ -46,9 +46,9 @@ from artsrc import ArtError, read_frames, read_gpl, run, swatches
 # feet, or lower), and whether it has the 134f poses and the 180d body types yet. Its anchors are ANCHORS below.
 SETS = {
     'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
-               'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'poses': True, 'types': True},
+               'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
     'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
-                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 6, 'poses': False, 'types': False},
+                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 6, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': False},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -147,9 +147,9 @@ HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row 
 ANCHORS = {
     'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
                'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
-    # 181b: 16 x 32. An eye is two columns wide facing you (its first column listed); faces use that from 181c.
-    'person2': {'eye': -20, 'eyes': {'down': [-3, 1], 'right': [2]}, 'mouth': -17, 'mouths': {'down': [-1, 0], 'right': [3]},
-                'hem': -9, 'shoulders': 17, 'hips': 26, 'seat': 4},
+    # 181b: 16 x 32, a big head (13 rows of 27): dot eyes four apart, low on the face, under a fringe.
+    'person2': {'eye': -20, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -17, 'mouths': {'down': [-1, 0], 'right': [4]},
+                'hem': -9, 'shoulders': 18, 'hips': 26, 'seat': 4},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
@@ -321,7 +321,7 @@ def cells(letters):
     return tint, ink
 
 STEPS = 4
-BOBS = [0, 1, 1, 1]   # which steps are a pixel lower: every walking frame, so the head stays level through a stride
+BOBS = CFG['bobs']   # 181b: person2 rises on the passing frame, sinks on each footfall; which steps are a pixel lower: every walking frame, so the head stays level through a stride
 # (a 1 px rise on the pass frame read as fidgeting at walking speed)
 
 def bob(d, step):
