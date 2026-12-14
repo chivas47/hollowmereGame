@@ -18,6 +18,14 @@ python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.p
 
 4. Open the preview to check it, then the game itself. If a colour is wrong the script stops and names the file, the pixel and the nearest palette colour.
 
+## Chibi people at 32 x 40: `art/person3/` (roadmap 182)
+
+The same parts, palette and rules, in frames 32 wide and 40 tall (the feet at (16, 40)), in the style of `art/pilot/farmer.png`: a head about 60% of the figure, eyes three columns wide (white, highlight, pupil), hair in locks with a dark line between them. Build with `PERSON_SET=person3 python3 tools/sprites/person.py` (writes `assets/sprites/person3.png` and `src/data/personSheet3.js`); its anchors are `ANCHORS['person3']`. The game draws it only with `?people=chibi` until roadmap 182f.
+
+- **Inner lines:** the outline round a figure is still worked out, never drawn. A line inside it (between an arm and the torso, the legs, an ear and the hair) is drawn with the outline letters `7` skin, `8` shirt, `9` trousers, `0` shoes and `d` hair, so it takes that colour's near-black like the outline does.
+- **Rows:** eyes on rows 23-24 (each three columns: 11-13 and 18-20 facing you, 20-21 from the side), brows on row 22, the mouth on row 26, the collar on row 29, the belt on row 34. Draw the steps level: the build drops rows 0-34 a pixel on each step.
+- **Where it came from:** `tools/sprites/person3_from_pilot.py` cut the first parts from the pilot's letter grids (`tools/sprites/pilot_farmer.py`). Once an artist edits the PNGs, edit the PNGs; rerunning that script overwrites body, eyes-round, brows-soft, mouth-small and hair-short.
+
 ## People at 16 x 32: `art/person2/` (roadmap 181b)
 
 The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tall (the feet at (8, 32)). Build with `PERSON_SET=person2 python3 tools/sprites/person.py`, which writes `assets/sprites/person2.png` and `src/data/personSheet2.js`. Its anchors (eye and mouth rows, collar, hips) are `ANCHORS['person2']` in the script, checked against the art. The game draws from it only with `?people=big` until roadmap 181f.

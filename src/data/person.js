@@ -1,14 +1,22 @@
 // 181b: the person sheet the game draws. The 16 x 20 one (data/personSheet.js), or, behind a flag while it is being
 // drawn (roadmap 181b to 181f), the 16 x 32 one (data/personSheet2.js): open the game with ?people=big, or set
 // localStorage 'hm.people' to 'big', and reload. Read once, when the game loads, so nothing switches mid-frame.
+// 182a: the 32 x 40 chibi sheet (data/personSheet3.js, roadmap 182a to 182f, which replaces 181f) the same way, with
+// ?people=chibi or 'hm.people' set to 'chibi'.
 // Everything that draws people imports PERSON from here, never a sheet file, so 181f's switch is this one line.
 import { PERSON as SMALL } from './personSheet.js';
 import { PERSON2 } from './personSheet2.js';
+import { PERSON3 } from './personSheet3.js';
 
-export const bigPeople = (query, stored) => query === 'big' || stored === 'big';
+// 182a: which sheet a flag asks for: 'big' (16 x 32), 'chibi' (32 x 40) or '' (16 x 20). The address wins over storage.
+const SETS = ['big', 'chibi'];
+export function peopleSet(query, stored) {
+  return SETS.includes(query) ? query : SETS.includes(stored) ? stored : '';
+}
+export const bigPeople = (query, stored) => peopleSet(query, stored) === 'big';
 function flag() {
-  try { return bigPeople(new URLSearchParams(globalThis.location?.search || '').get('people'), globalThis.localStorage?.getItem('hm.people')); }
-  catch { return false; }   // no page (node, the tests) or storage refused
+  try { return peopleSet(new URLSearchParams(globalThis.location?.search || '').get('people'), globalThis.localStorage?.getItem('hm.people')); }
+  catch { return ''; }   // no page (node, the tests) or storage refused
 }
 
 // A body the 16 x 32 sheet has not drawn is drawn as its adult (same hands, no dy); since 181b2 it has the child, the
@@ -23,5 +31,6 @@ export function fill(big, small) {
   return { ...big, styles: small.styles, bodies, hands };
 }
 
-export const BIG_PEOPLE = flag();
-export const PERSON = BIG_PEOPLE ? fill(PERSON2, SMALL) : SMALL;
+export const PEOPLE_SET = flag();
+export const BIG_PEOPLE = PEOPLE_SET === 'big';
+export const PERSON = PEOPLE_SET === 'big' ? fill(PERSON2, SMALL) : PEOPLE_SET === 'chibi' ? fill(PERSON3, SMALL) : SMALL;

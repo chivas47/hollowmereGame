@@ -49,6 +49,10 @@ SETS = {
                'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'bobs': [0, 1, 1, 1], 'poses': True, 'types': True},
     'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
                 'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 3, 'bobs': [0, 1, 0, 1], 'poses': True, 'types': True, 'legGap': True, 'typeRows': 2, 'poseOps': 'poses2', 'childDy': 5},
+    # 182a: 32 x 40, the chibi style of art/pilot (Nuno, December 2026: a big head, about 60% of the height, eyes with
+    # whites and highlights, hair in locks, inner lines in each part's outline tone). Behind ?people=chibi until 182f.
+    'person3': {'W': 32, 'TOP': 4, 'H': 40, 'art': 'art/person3', 'png': 'assets/sprites/person3.png', 'js': 'src/data/personSheet3.js',
+                'name': 'PERSON3', 'bobRow': 30, 'handRows': -9, 'hatLine': 14, 'bobs': [0, 1, 0, 1], 'poses': False, 'types': True, 'legGap': True, 'typeRows': 2},
 }
 SET = os.environ.get('PERSON_SET', 'person')
 CFG = SETS[SET]
@@ -63,7 +67,10 @@ TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes
         'I': ('eye', 255), 'i': ('eye', 170), 'T': ('brow', 255), 't': ('brow', 200),   # 180b: eye and brow colours
         'o': ('jewel', 255), 'r': ('jewel', 190),   # 180e3: jewellery, in its metal or stone colour
         # 181b: a lit tone above the colour, for the 16 x 32 sheet (its ramps, render/ramp.js, make 240 the highlight)
-        '1': ('skin', 240), '2': ('hair', 240), '3': ('shirt', 240), '4': ('pants', 240), '5': ('shoes', 240)}
+        '1': ('skin', 240), '2': ('hair', 240), '3': ('shirt', 240), '4': ('pants', 240), '5': ('shoes', 240),
+        # 182a: inner lines at 32 x 40 (between an arm and the torso, the legs, an ear and the hair), each in its part's
+        # outline tone, so the ramp draws them as that colour's near-black like the outline round the figure
+        '7': ('skin', 105), '8': ('shirt', 105), '9': ('pants', 105), '0': ('shoes', 105), 'd': ('hair', 105)}
 INK = {'E': (43, 33, 26, 255), 'R': (226, 112, 104, 90), 'G': (255, 255, 255, 90), 'Y': (233, 196, 106, 255),
        'O': (176, 146, 96, 255), 'W': (255, 255, 255, 150), 'U': (58, 47, 40, 170), 'D': (0, 0, 0, 45),
        'M': (156, 74, 70, 255), 'K': (128, 78, 48, 150), 'J': (64, 40, 32, 230), 'Z': (232, 176, 160, 220),   # 180b: lips and marks
@@ -157,6 +164,10 @@ ANCHORS = {
     'person2': {'eye': -24, 'eyes': {'down': [-4, -3, 2, 3], 'right': [2, 3]}, 'mouth': -21, 'mouths': {'down': [-1, 0], 'right': [3]},
                 'cheek': -22, 'cheeks': {'down': [-4, 3], 'right': [2]}, 'head': [-7, 6],
                 'hem': -11, 'shoulders': 13, 'hips': 24, 'seat': 3},
+    # 182a: 32 x 40, the pilot's face: three columns an eye (white, highlight, pupil), the mouth two rows under them
+    'person3': {'eye': -17, 'eyes': {'down': [-5, -4, -3, 2, 3, 4], 'right': [4, 5]}, 'mouth': -14, 'mouths': {'down': [-1, 0], 'right': [6]},
+                'cheek': -15, 'cheeks': {'down': [-5, 4], 'right': [6]}, 'head': [-8, 7],
+                'hem': -7, 'shoulders': 29, 'hips': 34, 'seat': 2},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""

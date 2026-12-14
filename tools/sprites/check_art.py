@@ -26,13 +26,13 @@ def main():
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            for name in ('person', 'person2'):   # 181b: the 16 x 32 sheet, the same generator's other PERSON_SET
+            for name in ('person', 'person2', 'person3'):   # 181b: the 16 x 32 sheet, the same generator's other PERSON_SET; 182a: 32 x 40
                 os.environ['PERSON_SET'] = name
                 module('person').build(f'{tmp}/{name}.png', f'{tmp}/{name}.js', swatch=None)
             os.environ.pop('PERSON_SET')
             module('monsters').build(f'{tmp}/monsters.png', f'{tmp}/monsterSheet.js', swatch=None)
         except ArtError as e: sys.exit(f'art error: {e}')
-        for name, js in (('person', 'personSheet'), ('person2', 'personSheet2')):
+        for name, js in (('person', 'personSheet'), ('person2', 'personSheet2'), ('person3', 'personSheet3')):
             if not same_png(f'{tmp}/{name}.png', f'assets/sprites/{name}.png'): bad.append(f'assets/sprites/{name}.png')
             if not same_text(f'{tmp}/{name}.js', f'src/data/{js}.js', r'"rev": "\w+"'): bad.append(f'src/data/{js}.js')
         if not same_png(f'{tmp}/monsters.png', 'assets/sprites/monsters.png'): bad.append('assets/sprites/monsters.png')
