@@ -7,7 +7,7 @@ import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf } from './ramp.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
-const RAMPED = new Set(['person2']);
+const RAMPED = new Set(['person2', 'person3']);   // 182a: the 32 x 40 sheet too
 function rampBand(t, colour, w, h) {
   const d = t.getImageData(0, 0, w, h), px = d.data, R = ramp(colour);
   for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = R[toneOf(px[i])]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; }

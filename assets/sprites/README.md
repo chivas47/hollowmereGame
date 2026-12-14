@@ -13,6 +13,10 @@ Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites
 - **Tinted bands** are greyscale: white becomes the palette colour, greys its shades (multiply): 255 the colour, 205 its shade, 160 its deep shade, 105 the outline. **ink** is drawn as is: eyes, cheeks, shines, buttons.
 - `src/data/people.js` decides which bands a look draws (`personLayers`). To add a style, draw it in `art/person/`, run person.py, and label it in people.js; `tools/sprites/people_lineup.mjs` draws every neighbour to check.
 
+## person3.png
+
+182a: the 32 x 40 chibi people, built from `art/person3/` by `PERSON_SET=person3 tools/sprites/person.py` into `src/data/personSheet3.js`. Laid out and tinted like person.png (ramps, render/ramp.js, as person2), frames 32 x 40 with the feet at (16, 40). Drawn only with `?people=chibi` until roadmap 182f. Original art (art/pilot).
+
 ## animals.png
 
 96 x 216. Frames are 24 x 24, the animal's feet at the bottom centre (x 12, y 24). Colours are drawn in; nothing is tinted.

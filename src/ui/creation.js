@@ -15,6 +15,7 @@ import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
+import { PERSON } from '../data/person.js';   // 182a: the preview fits the sheet's frame
 import { startLayout } from '../systems/layouts.js';
 import { PRONOUNS, TRAITS, TRAIT_MAX, BACKGROUNDS, LIKES, LIKE_LABELS } from '../data/persona.js';   // 180g
 import { toggleTrait, giveBackground, giftWords } from '../systems/persona.js';
@@ -36,15 +37,19 @@ let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // l
 let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0, salon = false;   // 180i: salon, at Esme's mirror
 let p2 = false, typed = '', cv = null;   // 180m: farmer two's look (in their half; cv: the preview canvas, theirs or yours)
 
-// The preview: the farmer on a 20 x 24 canvas (the 16 x 20 frame with a margin), scaled up by CSS, pixels kept.
+// The preview: the farmer on a canvas of the sheet's frame with a margin (20 x 24 for the 16 x 20 sheet), scaled up by
+// CSS, pixels kept. 182a: sized from PERSON, so a 16 x 32 or 32 x 40 sheet fits whole; at a zoom step the figure keeps
+// about the height it had on the small sheet, in whole pixels.
+const PW = PERSON.w + 4, PH = Math.max(24, PERSON.h + 4);
+const scaleAt = (z) => Math.max(1, Math.ceil((ZOOM[z] * 24) / PH));
 function drawFarmer(t = 0) {
   const c = cv?.isConnected ? cv : $('#cPreview'); if (!c) return;
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  drawPerson(g, 10, 22, TURN[facing], walking, t, playerPal(draft));
+  drawPerson(g, PW / 2, PH - 2, TURN[facing], walking, t, playerPal(draft));
 }
 function preview() {
   drawFarmer();
-  const c = $('#cPreview'); if (c) { c.style.width = `${20 * ZOOM[zoom]}px`; c.style.height = `${24 * ZOOM[zoom]}px`; }
+  const c = $('#cPreview'); if (c) { c.style.width = `${PW * scaleAt(zoom)}px`; c.style.height = `${PH * scaleAt(zoom)}px`; }
   const v = $('#cView'); if (v) v.textContent = VIEW[TURN[facing]];
   const w = $('[data-cwalk]'); if (w) { w.textContent = walking ? 'Stand still' : 'Walk'; w.setAttribute('aria-pressed', String(walking)); }
   const pc = $('#cPetPreview'); if (!pc) return;
@@ -157,7 +162,7 @@ export function openCreation(atMirror = false, partner = false) {
     <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>`}
     <div class="creator">
       <div class="cstage">
-        <canvas id="cPreview" width="20" height="24" aria-label="How you look"></canvas>
+        <canvas id="cPreview" width="${PW}" height="${PH}" aria-label="How you look"></canvas>
         <p class="role" id="cView" aria-live="polite"></p>
         <div class="btns">
           <button data-cturn="-1" aria-label="Turn left">&#8630;</button><button data-cturn="1" aria-label="Turn right">&#8631;</button>
