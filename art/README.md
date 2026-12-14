@@ -26,6 +26,8 @@ The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tal
 
 181c draws every face part here. Keep eyes on rows 8-9 (each two columns, the white on the outer side, so a blink covers it), brows on row 7, the nose's tip on row 10 and the mouth on row 11, or move `ANCHORS['person2']` with them: the build checks the eye columns and the short hair's width (`head`).
 
+181d draws every hair style and beard here. A fringe stays off row 7 over the brows (columns 3-6 and 9-12 facing you, 9-13 from the side), or its outline hides them. Short hair sets the `head` anchor: keep it 14 columns wide (1 to 14).
+
 ## People: `art/person/`
 
 A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:
