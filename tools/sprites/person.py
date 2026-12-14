@@ -40,8 +40,19 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError, read_frames, read_gpl, run, swatches
 
-W, TOP = 16, 4
-H = 16 + TOP
+# 181b: one generator, two sheets. PERSON_SET picks which (person: 16 x 20, the game's; person2: 16 x 32, built behind a
+# flag until roadmap 181f switches to it). A set gives the frame, its art folder, its outputs and the rows that differ
+# with the size: bobRow (person rows down to here bob on a step), handRows (a hand's lit skin is this far up from the
+# feet, or lower), and whether it has the 134f poses and the 180d body types yet. Its anchors are ANCHORS below.
+SETS = {
+    'person': {'W': 16, 'TOP': 4, 'H': 20, 'art': 'art/person', 'png': 'assets/sprites/person.png', 'js': 'src/data/personSheet.js',
+               'name': 'PERSON', 'bobRow': 11, 'handRows': -5, 'hatLine': 4, 'poses': True, 'types': True},
+    'person2': {'W': 16, 'TOP': 4, 'H': 32, 'art': 'art/person2', 'png': 'assets/sprites/person2.png', 'js': 'src/data/personSheet2.js',
+                'name': 'PERSON2', 'bobRow': 19, 'handRows': -10, 'hatLine': 6, 'poses': False, 'types': False},
+}
+SET = os.environ.get('PERSON_SET', 'person')
+CFG = SETS[SET]
+W, TOP, H = CFG['W'], CFG['TOP'], CFG['H']
 TONE = {'S': ('skin', 255), 's': ('skin', 205), 'z': ('skin', 160), 'F': ('shoes', 255), 'f': ('shoes', 170),
         'P': ('pants', 255), 'p': ('pants', 205), 'q': ('pants', 160), 'C': ('shirt', 255), 'c': ('shirt', 205),
         'k': ('shirt', 160), 'H': ('hair', 255), 'h': ('hair', 205), 'j': ('hair', 155), 'B': ('beard', 255),
@@ -62,7 +73,7 @@ LAYER_ORDER = ['skin', 'shoes', 'pants', 'shirt', 'acc', 'scarf', 'bag', 'eye', 
 # <kind>-<style>.png (outfit, gear, hair, beard, extra, hat): rows down, up, right; one column (every step and seated
 # alike) or four (per step; seated takes the standing one). Frames 16x20 in frame space: the feet at (8, 20), TOP rows
 # of headroom for hats. Draw everything level: the walk bob, outlines, mirroring, the @hat trim and poses are worked out.
-ART, GPL = 'art/person', 'art/person.gpl'
+ART, GPL = CFG['art'], 'art/person.gpl'   # 181b: one palette for both sheets
 V3 = ['down', 'up', 'right']
 _palette, _art = None, {}
 def load(name):
@@ -86,6 +97,7 @@ FACE = {k: styles(k) for k in FACE_KINDS}
 # v223: a child (Pip): the adult head on a body of four rows, so the head is about two thirds of the height. It does
 # not bob, and nothing but the head's parts is drawn over it (no beards or outfits); those are drawn CHILD_DY lower.
 CHILD_DY = 2
+HAS_CHILD = os.path.exists(f"{CFG['art']}/body-child.png")   # 181b
 
 # 134c: arms parts are not drawn as art: frame() finds the body's hands in each frame (ARMS[k] says what to do).
 ARMS = {'short': 'the forearm above each hand bare, in skin', 'mittens': 'the hands in the scarf colour'}
@@ -123,7 +135,7 @@ def tone_pick(mode, px, view, skin=()):
             'split': lambda x, y, t: x < 8 if view in ('down', 'right') else x >= 8}[mode]
     return {q: v for q, v in px.items() if keep(q[0], q[1], v[0])}
 
-HAT_LINE = 4   # under a hat, only hair from this person-space row down shows (hair:<k>@hat)
+HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row down shows (hair:<k>@hat)
 
 # 181a: where the game draws on a person, from the feet (x from the centre column, y up from the feet, negative), so
 # no code holds a row of its own and a sheet of another size needs only its art and these (render/anchors.js):
@@ -132,8 +144,13 @@ HAT_LINE = 4   # under a hat, only hair from this person-space row down shows (h
 #   hem     a shirt's hem flapping in the wind                  shoulders, hips  rows from the frame's top: what moves
 #   seat    how much lower the head is seated                   when breathing, and the walking legs under a held pose
 # check_anchors() fails the build when the art disagrees (an eye not where `eyes` says, the collar not on `shoulders`).
-ANCHORS = {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
-           'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2}
+ANCHORS = {
+    'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
+               'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
+    # 181b: 16 x 32. An eye is two columns wide facing you (its first column listed); faces use that from 181c.
+    'person2': {'eye': -20, 'eyes': {'down': [-3, 1], 'right': [2]}, 'mouth': -17, 'mouths': {'down': [-1, 0], 'right': [3]},
+                'hem': -9, 'shoulders': 17, 'hips': 26, 'seat': 4},
+}[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
     a = dict(ANCHORS)
@@ -161,7 +178,7 @@ def check_anchors():
 #   ('line', q, src)            an outline pixel at q in src's layer
 #   ('gold', q)                 a watch (ink)
 # The arms hang two pixels below the shoulder; a raised arm is no longer than a hanging one.
-POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
+POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2'] if CFG['poses'] else []   # 181b
 def _arm_off(a, o):   # an adult's arm, facing you or away, at column a (o: outward), taken off
     return [('erase', [(a, 14), (a, 15), (a + o, 14), (a + o, 15)]), ('line', (a, 14), (a - o, 14)), ('line', (a, 15), (a - o, 15))]
 def _stretch(a, o):   # both arms up beside the head, hands at the temples
@@ -312,7 +329,7 @@ def bob(d, step):
     if not BOBS[step]: return d
     out = {}
     for (x, y), v in sorted(d.items(), key=lambda k: -k[0][1]):
-        out[(x, y + 1) if y <= TOP + 11 else (x, y)] = v
+        out[(x, y + 1) if y <= TOP + CFG['bobRow'] else (x, y)] = v
     return out
 
 def ring(tint, solid, keep=None):
@@ -345,7 +362,7 @@ def frame(part, view, step, base, seated=False):
     elif part.startswith('arms:'):   # 134c: from the body's own hands, already walked, bobbed and mirrored
         b = frame('body', view, step, {}, seated)
         skin, shirt = b.get('skin', {}), b.get('shirt', {})
-        hands = [q for q, v in skin.items() if v[0] == 255 and q[1] - H >= -5]
+        hands = [q for q, v in skin.items() if v[0] == 255 and q[1] - H >= CFG['handRows']]
         out = {}
         for (x, y) in hands:
             if part == 'arms:short' and (x, y - 1) in shirt: out.setdefault('skin', {})[(x, y - 1)] = (255, 255, 255, 255)
@@ -357,7 +374,7 @@ def frame(part, view, step, base, seated=False):
         name = name.replace('@hat', '')
         tint, ink = cells(art(f'{kind}-{name}', view, 0 if seated else step))
         if hat: tint = {q: v for q, v in tint.items() if q[1] >= TOP + HAT_LINE}; ink = {q: v for q, v in ink.items() if q[1] >= TOP + HAT_LINE}
-        if seated: tint, ink = shift(tint, 2), shift(ink, 2)
+        if seated: tint, ink = shift(tint, ANCHORS['seat']), shift(ink, ANCHORS['seat'])
     if part != 'body:child' and not seated: tint, ink = bob(tint, step), bob(ink, step)
     if view == 'left': tint, ink = mirror(tint), mirror(ink)
     if part in ('body', 'body:child'):
@@ -371,7 +388,7 @@ def frame(part, view, step, base, seated=False):
     return out
 
 def parts():
-    ps = ['body', 'body:child'] + [f'outfit:{k}' for k in OUTFIT] + [f'gear:{k}' for k in GEAR] + [f'arms:{k}' for k in ARMS]
+    ps = ['body'] + (['body:child'] if HAS_CHILD else []) + [f'outfit:{k}' for k in OUTFIT] + [f'gear:{k}' for k in GEAR] + [f'arms:{k}' for k in ARMS]
     for kind in FACE_KINDS: ps += [f'{kind}:{k}' for k in FACE[kind]]
     for k in HAIR: ps += [f'hair:{k}', f'hair:{k}@hat']
     for k in HAIR: ps += [f'tone:{k}{h}~{m}' for h in ('', '@hat') for m in TONES]   # 180c
@@ -384,12 +401,13 @@ def hands():
     render/doings.js closes these over a held prop, so a prop is drawn where the hand really is."""
     out = {}
     for name, part in (('adult', 'body'), ('child', 'body:child')):
+        if part == 'body:child' and not HAS_CHILD: continue   # 181b: not drawn at 16 x 32 yet
         out[name] = {}
         for view in VIEWS:
             per = []
             for step in range(STEPS):
                 sk = frame(part, view, step, {}).get('skin', {})
-                per.append(sorted([x - 8, y - H] for (x, y), v in sk.items() if v[0] == 255 and y - H >= -5))
+                per.append(sorted([x - 8, y - H] for (x, y), v in sk.items() if v[0] == 255 and y - H >= CFG['handRows']))
             out[name][view] = per
     return out
 
@@ -402,7 +420,7 @@ def hands():
 #   round   a pixel wider each side from below the collar to the hips: a belly
 #   tall    a pixel more leg (the row under the hips doubled), the rest a pixel higher (dy -1)
 #   petite  a pixel less leg (the row under the hips taken out), the rest a pixel lower (dy 1)
-TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1}
+TYPES = {'slim': 0, 'broad': 0, 'round': 0, 'tall': -1, 'petite': 1} if CFG['types'] else {}   # 181b: none at 16 x 32 yet
 def worn(part): return part == 'body' or part.startswith(('outfit:', 'gear:', 'arms:'))
 
 def reshape(px, t, collar, hips):
@@ -498,11 +516,11 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
     styles = {k: list(t) for k, t in (('outfit', OUTFIT), ('gear', GEAR), ('arms', ARMS), ('hair', HAIR), ('beard', BEARD), ('extra', EXTRA), ('jewel', JEWEL), ('hat', HAT))}
     styles.update({k: list(FACE[k]) for k in FACE_KINDS}); styles['tone'] = list(TONES); styles['body'] = list(TYPES)   # 180d
     with open(js, 'w') as f:
-        f.write('// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/person.png.\n')
+        f.write(f'// Generated by tools/sprites/person.py (do not edit by hand): the layout of assets/sprites/{SET}.png.\n')
         f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, one seated frame per direction, then each pose\'s.\n')
         f.write('// "<part>|<layer>" in `layers` order; styles: what each part can be (labels in data/people.js).\n')
-        f.write('export const PERSON = ' + json.dumps({
-            'sheet': 'person', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-8, -H], 'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3},
+        f.write(f"export const {CFG['name']} = " + json.dumps({
+            'sheet': SET, 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-8, -H], 'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3},
             'seated': {'down': len(VIEWS) * STEPS, 'up': len(VIEWS) * STEPS + 1, 'left': len(VIEWS) * STEPS + 2, 'right': len(VIEWS) * STEPS + 3},
             # 134f: poses[pose][dir], idle poses with an arm moved (systems/bodyLanguage.js)
             'poses': {pose: {view: first + k * len(VIEWS) + v for v, view in enumerate(VIEWS)} for k, pose in enumerate(POSES)},
@@ -510,7 +528,7 @@ def build(path, js, preview=None, swatch='art/person-palette.png'):
             'poseHands': {'umbrella': UMBRELLA},
             'steps': STEPS, 'bobs': BOBS, 'walk': [1, 2, 3, 2], 'hatLine': HAT_LINE, 'anchors': anchors(), 'styles': styles,   # 181a: anchors
             # per body: dy, how much lower the head's parts are drawn; bob, whether they bob on the step frames
-            'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': CHILD_DY, 'bob': False}, **{t: {'dy': dy, 'bob': True, 'poseHands': typed_pose_hands(frames, first, t)} for t, dy in TYPES.items()}},   # 180d
+            'bodies': {'adult': {'dy': 0, 'bob': True}, **({'child': {'dy': CHILD_DY, 'bob': False}} if HAS_CHILD else {}), **{t: {'dy': dy, 'bob': True, 'poseHands': typed_pose_hands(frames, first, t)} for t, dy in TYPES.items()}},   # 180d
             # 134a: hands[body][view] = per step, the hand points from the feet
             'hands': {**hands(), **typed_hands},
             'layers': bands}, indent=None) + ';\n')
@@ -566,5 +584,5 @@ def make_preview(img, bands, out):
     prev.resize((prev.width * 6, prev.height * 6), Image.NEAREST).save(out)
 
 if __name__ == '__main__':
-    run(lambda: build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/person.png',
-          sys.argv[2] if len(sys.argv) > 2 else 'src/data/personSheet.js', sys.argv[3] if len(sys.argv) > 3 else None))
+    run(lambda: build(sys.argv[1] if len(sys.argv) > 1 else CFG['png'],
+          sys.argv[2] if len(sys.argv) > 2 else CFG['js'], sys.argv[3] if len(sys.argv) > 3 else None))   # 181b: PERSON_SET=person2 for the 16 x 32 sheet

@@ -1,6 +1,6 @@
 import { r } from './pixel.js';
 import { HOLDING_POSES } from '../data/holding.js';
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 
 // 134a: where a person's hands are in this frame, from the feet ([dx, dy], left to right): two facing you or away,

@@ -1,7 +1,7 @@
 // v77: pixel art from PNG sprite sheets in assets/sprites/. A sheet is a grid of frames; a layered sheet has one
 // row band per layer drawn in grey, tinted at runtime to a palette (white = the colour, grey = its shades).
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art.
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { BIRDS_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
 

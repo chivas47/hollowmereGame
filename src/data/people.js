@@ -21,7 +21,7 @@
 //   shirtPattern, pantsPattern, accPattern  180e2: a PATTERNS key or none, over the shirt, trouser or jacket colour
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
 // To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
-import { PERSON } from './personSheet.js';
+import { PERSON } from './person.js';   // 181b: the sheet drawn
 
 export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding',
   wavy: 'Wavy', coily: 'Coily', braids: 'Braids', locs: 'Locs', bob: 'Bob', buzz: 'Buzz cut',   // 180c: the last six

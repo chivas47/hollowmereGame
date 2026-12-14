@@ -2,7 +2,7 @@
 // so no drawing code holds a row of its own and a person sheet of another size needs only its art and anchors.
 // Rows are from the feet (negative, up); a body type's head is PERSON.bodies[body].dy lower (a child's, a petite
 // build's) or higher (tall). Columns are from the centre: eyes(dir) and mouths(dir) list them for that view.
-import { PERSON } from '../data/personSheet.js';
+import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 
 export const A = PERSON.anchors;
