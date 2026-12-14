@@ -106,3 +106,13 @@ test('face anchors: every column of an eye, the cheeks beside them, the head wid
   assert.deepEqual(SMALL.anchors.cheeks.down, [-3, 2]);   // the 16 x 20 blush stays where it was
   assert.deepEqual(PERSON2.anchors.eyes.down, [-4, -3, 2, 3]);   // two-pixel eyes, whites included
 });
+
+// 181d: hair at 16 x 32.
+test('every hair style and beard of the small sheet is drawn on the new one, with its hat trim and tones', () => {
+  for (const k of SMALL.styles.hair) {
+    assert.ok(PERSON2.layers.includes(`hair:${k}|hair`), k);
+    assert.ok(PERSON2.layers.some((b) => b.startsWith(`hair:${k}@hat|`)), `${k}@hat`);
+  }
+  for (const k of SMALL.styles.beard) assert.ok(PERSON2.layers.includes(`beard:${k}|beard`), k);
+  for (const m of SMALL.styles.tone) assert.ok(PERSON2.layers.some((b) => b.startsWith(`tone:long~${m}|`)), m);
+});
