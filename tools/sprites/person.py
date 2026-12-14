@@ -149,24 +149,31 @@ HAT_LINE = CFG['hatLine']   # under a hat, only hair from this person-space row 
 # check_anchors() fails the build when the art disagrees (an eye not where `eyes` says, the collar not on `shoulders`).
 ANCHORS = {
     'person': {'eye': -11, 'eyes': {'down': [-2, 1], 'right': [2]}, 'mouth': -9, 'mouths': {'down': [-1, 0], 'right': [3]},
+               'cheek': -9, 'cheeks': {'down': [-3, 2], 'right': [1]}, 'head': [-4, 3],
                'hem': -6, 'shoulders': 12, 'hips': 17, 'seat': 2},
     # 181b: 16 x 32 (Nuno: the Stardew size), drawn in his reference's style: eyes with whites under the fringe.
-    'person2': {'eye': -24, 'eyes': {'down': [-3, 2], 'right': [3]}, 'mouth': -21, 'mouths': {'down': [-1, 0], 'right': [3]},
+    # 181c: every column of each eye (white included: a blink or a face covers it all), the cheeks under the eyes, and
+    # the head's outer columns with short hair (what is drawn beside the head: sweat, a whistled note, a loose strand)
+    'person2': {'eye': -24, 'eyes': {'down': [-4, -3, 2, 3], 'right': [2, 3]}, 'mouth': -21, 'mouths': {'down': [-1, 0], 'right': [3]},
+                'cheek': -22, 'cheeks': {'down': [-4, 3], 'right': [2]}, 'head': [-7, 6],
                 'hem': -11, 'shoulders': 13, 'hips': 24, 'seat': 3},
 }[SET]
 def anchors():
     """ANCHORS with the left view (the right one mirrored) and the back (no face)."""
     a = dict(ANCHORS)
-    for k in ('eyes', 'mouths'):
+    for k in ('eyes', 'mouths', 'cheeks'):
         a[k] = {**ANCHORS[k], 'left': [-1 - x for x in ANCHORS[k]['right']], 'up': []}
     return a
 def check_anchors():
     for view in ('down', 'right'):
-        eye = frame('eyes:round', view, 0, {}).get('eye', {})
+        f = frame('eyes:round', view, 0, {})
+        eye = set(f.get('eye', {})) | set(f.get('ink', {}))   # 181c: an eye's white is ink
         for dx in ANCHORS['eyes'][view]:
             for dy in (0, 1):
                 q = (CX + dx, H + ANCHORS['eye'] + dy)
                 assert q in eye, f'181a: no eye at {q} facing {view}: fix ANCHORS or the art'
+    hair = [x for L in frame('hair:short', 'down', 0, {}).values() for (x, _), c in L.items() if c != (105, 105, 105, 255)]
+    assert [min(hair) - CX, max(hair) - CX] == ANCHORS['head'], f"181c: short hair spans {min(hair) - CX}..{max(hair) - CX}, ANCHORS head {ANCHORS['head']}"
     collar = min(y for _, y in frame('body', 'down', 0, {})['shirt'])
     assert collar == ANCHORS['shoulders'], f'181a: the collar is on row {collar}, ANCHORS shoulders {ANCHORS["shoulders"]}'
     seated = min(y for L in frame('body', 'down', 0, {}, seated=True).values() for _, y in L) - min(y for L in frame('body', 'down', 0, {}).values() for _, y in L)

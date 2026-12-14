@@ -88,3 +88,21 @@ test('a hand raised to the head is drawn over it, on the new sheet only', () => 
   assert.equal(SMALL.layers.some((b) => b.startsWith('reach')), false);
   assert.deepEqual(personParts({ hair: 'short', skin: '#e0b090' }).over, []);   // the small sheet (drawn here) has none
 });
+
+// 181c: faces at 16 x 32.
+test('every face style of the small sheet is drawn on the new one', () => {
+  for (const kind of ['face', 'eyes', 'brows', 'nose', 'mouth', 'mark'])
+    for (const k of SMALL.styles[kind]) assert.ok(PERSON2.layers.some((b) => b.startsWith(`${kind}:${k}|`)), `${kind}:${k}`);
+});
+
+test('face anchors: every column of an eye, the cheeks beside them, the head wider than the face', () => {
+  for (const P of [SMALL, PERSON2]) {
+    const A = P.anchors, d = A.eyes.down;
+    assert.deepEqual(A.eyes.left, A.eyes.right.map((x) => -1 - x));
+    assert.ok(A.cheeks.down[0] <= d[0] && A.cheeks.down[1] >= d[d.length - 1]);   // under or beside the outer eyes
+    assert.ok(A.eye < A.cheek && A.cheek <= A.mouth);
+    assert.ok(A.head[0] < d[0] && A.head[1] > d[d.length - 1]);
+  }
+  assert.deepEqual(SMALL.anchors.cheeks.down, [-3, 2]);   // the 16 x 20 blush stays where it was
+  assert.deepEqual(PERSON2.anchors.eyes.down, [-4, -3, 2, 3]);   // two-pixel eyes, whites included
+});

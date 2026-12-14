@@ -24,6 +24,8 @@ The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tal
 
 181b2 adds `body-child.png` (a child about 24 px tall: the adult head `childDy` = 5 rows lower on a short body, every view, step and seated frame like `body.png`). Body types and poses are worked out, never drawn: the types reshape the adult (`TYPES`, `typeRows` = 2 for tall and petite) and the 12 idle poses are ops on the standing frame in `tools/sprites/poses2.py` (one arm drawn facing you, mirrored for the back view). Keep a raised arm within column 13 below the collar, so the broad type still fits the frame; whatever a pose raises above the shoulders becomes the `reach` part, drawn over the head.
 
+181c draws every face part here. Keep eyes on rows 8-9 (each two columns, the white on the outer side, so a blink covers it), brows on row 7, the nose's tip on row 10 and the mouth on row 11, or move `ANCHORS['person2']` with them: the build checks the eye columns and the short hair's width (`head`).
+
 ## People: `art/person/`
 
 A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:

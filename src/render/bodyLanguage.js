@@ -7,8 +7,11 @@ import { EYE_INK } from '../data/people.js';
 import { A, headDy } from './anchors.js';   // 181a
 
 // 181a: the face's rows and columns from the sheet's anchors: the eye's top row (E) and the mouth's (M), the eyes'
-// and mouth's columns facing you (ED, MD) and from the right (ER, MR; render/anchors.js).
-const E = A.eye, M = A.mouth, ED = A.eyes.down, MD = A.mouths.down, ER = A.eyes.right[0], MR = A.mouths.right[0];
+// and mouth's columns facing you (ED, MD) and from the right (ER, MR; render/anchors.js). 181c: every column of an
+// eye (ER from the side, back to front), the cheeks' row (C) and columns (CD, CR), and the head's outer columns (HL,
+// HR), so a 16 x 32 face's two-pixel eyes shut whole and sweat and notes sit off its wider head.
+const E = A.eye, M = A.mouth, ED = A.eyes.down, MD = A.mouths.down, ER = A.eyes.right, MR = A.mouths.right[0];
+const C = A.cheek, CD = A.cheeks.down, CR = A.cheeks.right[0], [HL, HR] = A.head;
 
 // How an idle shows on the body: the way they face for now, a sideways shift (always 0: the feet never slide), the
 // sheet pose (act) if any, and three ways the standing frame itself moves (render/sprites.js drawPerson):
@@ -58,7 +61,7 @@ export function standing(pose, lean, breath) {
 // opening wide and the eyes squeezed shut (lids, not a blank face); a bead of sweat by the temple while they fan
 // themselves. Face pixels from the sheet's anchors (181a, render/anchors.js): the eyes' lid row E and the row
 // under it, the mouth between the cheeks on row M and the chin below it.
-const LID = '#3b2a20', MOUTH = '#5a2f2a', THROAT = '#8a3d36', SWEAT = '#8fc8ec', SHINE = '#e8f6ff', NOTE = '#3f3a5a', BLUSH = '#e48a86';
+const EYE_WHITE = '#faf6ec', LID = '#3b2a20', MOUTH = '#5a2f2a', THROAT = '#8a3d36', SWEAT = '#8fc8ec', SHINE = '#e8f6ff', NOTE = '#3f3a5a', BLUSH = '#e48a86';
 export function drawIdle(c, px, py, dir, look, kind, k) {
   if (dir === 'up') return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
@@ -70,18 +73,18 @@ export function drawIdle(c, px, py, dir, look, kind, k) {
       r(c, X + MD[0], Y + M, MD.length, 1, MOUTH);
       if (wide) r(c, X + MD[0], Y + M + 1, MD.length, 1, THROAT);
     } else {
-      if (shut) { r(c, at(ER), Y + E, 1, 1, look.skin); r(c, Math.min(at(ER - 1), at(ER)), Y + E + 1, 2, 1, LID); }   // the lid back from the nose, clear of the mouth
+      if (shut) { for (const ex of ER) r(c, at(ex), Y + E, 1, 1, look.skin); r(c, Math.min(at(ER[0] - 1), at(ER.at(-1))), Y + E + 1, ER.length + 1, 1, LID); }   // the lid back from the nose, clear of the mouth
       r(c, at(MR), Y + M, 1, 1, MOUTH);
       if (wide) r(c, at(MR), Y + M + 1, 1, 1, THROAT);
     }
   }
   if (kind === 'whistle' && k > 0.08 && k < 0.92) {   // 180h: pursed lips, a note rising and fading off to the side
     r(c, side ? at(MR) : X + MD[0], Y + M, 1, 1, MOUTH);
-    const n = (k * 2) % 1, x = (side < 0 ? X - 6 : X + 4) + Math.round(n * 2) * (side < 0 ? -1 : 1), y = Y + E - 1 - Math.round(n * 5);
+    const n = (k * 2) % 1, x = (side < 0 ? X + HL - 2 : X + HR + 1) + Math.round(n * 2) * (side < 0 ? -1 : 1), y = Y + E - 1 - Math.round(n * 5);
     if (n < 0.85) { r(c, x, y, 1, 2, NOTE); r(c, x - 1, y + 1, 1, 1, NOTE); r(c, x + 1, y, 1, 1, NOTE); }
   }
   if (kind === 'fan' && k > 0.2 && k < 0.95) {   // a bead of sweat just off the head (not on the cheek: that reads as a tear), sliding down
-    const drop = Math.min(2, Math.floor((k - 0.2) * 4)), x = side ? at(-6) : X - 6, y = Y + E - 1 + drop;
+    const drop = Math.min(2, Math.floor((k - 0.2) * 4)), x = side ? at(HL - 2) : X + HL - 2, y = Y + E - 1 + drop;
     r(c, x, y, 1, 1, SHINE); r(c, x, y + 1, 1, 1, SWEAT);
   }
 }
@@ -96,20 +99,23 @@ export function drawFace(c, px, py, dir, look, kind, k) {
   if (dir === 'up' || k <= 0.04 || k >= 0.97) return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
   const at = (dx) => (side < 0 ? X - 1 - dx : X + dx);
-  const eyes = side ? [at(ER)] : ED.map((d) => X + d), eye = look.eyeColour || EYE_INK;
+  const eyes = side ? ER.map(at) : ED.map((d) => X + d), eye = look.eyeColour || EYE_INK;
   const mouth = side ? [at(MR)] : MD.map((d) => X + d);
   if (kind === 'happy') {   // eyes creased up into arcs (the top a pixel up, its outer foot down), a smile, pink cheeks
-    const out = side ? [at(ER - 1)] : [X + ED[0] - 1, X + ED[ED.length - 1] + 1];
-    eyes.forEach((ex, i) => { r(c, ex, Y + E, 1, 1, LID); r(c, ex, Y + E + 1, 1, 1, look.skin); r(c, out[i], Y + E + 1, 1, 1, LID); });
+    const out = side ? [at(ER[0] - 1)] : [X + ED[0] - 1, X + ED[ED.length - 1] + 1];
+    for (const ex of eyes) { r(c, ex, Y + E, 1, 1, LID); r(c, ex, Y + E + 1, 1, 1, look.skin); }
+    for (const ox of out) r(c, ox, Y + E + 1, 1, 1, LID);
     for (const mx of mouth) r(c, mx, Y + M, 1, 1, MOUTH);
-    for (const ox of out) r(c, ox, Y + M, 1, 1, BLUSH);
+    for (const cx of side ? [at(CR)] : CD.map((d) => X + d)) r(c, cx, Y + C, 1, 1, BLUSH);
   } else if (kind === 'sad') {   // lids heavy, the mouth dropped to the chin's row, a tear sliding from the eye
     for (const ex of eyes) r(c, ex, Y + E, 1, 1, LID);
     for (const mx of mouth) { r(c, mx, Y + M, 1, 1, look.skin); r(c, mx, Y + M + 1, 1, 1, MOUTH); }
-    const drop = Math.min(2, Math.floor(k * 4)), tx = side ? at(ER) : X + ED[0];
+    const drop = Math.min(2, Math.floor(k * 4)), tx = side ? at(ER[0]) : X + ED[0];
     if (drop) r(c, tx, Y + E + 1 + drop, 1, 1, SWEAT);
-  } else if (kind === 'surprised') {   // eyes open full height, the mouth a round O
-    for (const ex of eyes) { r(c, ex, Y + E, 1, 1, eye); r(c, ex, Y + E + 1, 1, 1, eye); }
+  } else if (kind === 'surprised') {   // eyes open full height, the mouth a round O; 181c: two-pixel eyes all white
+    // but the iris, a pupil on each eye's inner column (one-pixel eyes are all iris, as before)
+    const inner = side ? [eyes[eyes.length - 1]] : [X + Math.max(...ED.filter((d) => d < 0)), X + Math.min(...ED.filter((d) => d >= 0))];
+    for (const ex of eyes) { const col = inner.includes(ex) ? eye : EYE_WHITE; r(c, ex, Y + E, 1, 1, col); r(c, ex, Y + E + 1, 1, 1, col); }
     for (const mx of mouth) { r(c, mx, Y + M, 1, 1, MOUTH); r(c, mx, Y + M + 1, 1, 1, THROAT); }
   }
 }
