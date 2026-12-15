@@ -5,6 +5,9 @@
 #   art/person3/faces.png  183c: one row per face style (FACES, in order), columns down, right, left: the farmer with
 #                          that style painted on. A style is the pixels that differ from the plain farmer (row 1, round
 #                          eyes); an eye style also keeps the round eyes' place, so what it paints over goes with it.
+#   art/person3/hair.png   183d: one row per HAIR_ROWS entry, columns down, up, right, left (as body.png's rows), at the
+#                          stand: row 1 the bald head (the scalp), which replaces body.png's head in every frame; a
+#                          hair style is the pixels it adds to the scalp, a beard the pixels it adds to the short hair.
 #   python3 tools/sprites/person_full.py
 #
 # Each pixel is given to a part by tools/sprites/person3_split.py (by colour and place) and stored as a grey: where its
@@ -18,8 +21,8 @@
 # the face with it, and the sheet's bobs and seat say how far. The face is drawn over the hair on this sheet
 # (data: faceOver), since the art puts brows and lashes where the short hair's fringe is.
 #
-# Not drawn yet (fall back in data/people.js): the idle poses (the stand), the child and the body types (the adult),
-# other hair styles (short hair), beards, hats and clothes.
+# Hair and beards (183d) follow the head the same way. Not drawn yet (fall back in data/people.js): the idle poses
+# (the stand), the child and the body types (the adult), hats and clothes.
 import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -39,7 +42,11 @@ FACES = [('eyes', 'round'), ('eyes', 'bright'), ('eyes', 'narrow'), ('eyes', 'wi
          ('face', 'square'), ('face', 'full'),
          ('mark', 'freckles'), ('mark', 'mole'), ('mark', 'scar'), ('mark', 'birthmark'), ('mark', 'tattoo')]   # faces.png rows
 POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
-BODY = {'skin': 'body|skin', 'shoes': 'body|shoes', 'pants': 'body|pants', 'shirt': 'body|shirt', 'ink': 'body|ink', 'hair': 'hair:short|hair'}
+BODY = {'skin': 'body|skin', 'shoes': 'body|shoes', 'pants': 'body|pants', 'shirt': 'body|shirt', 'ink': 'body|ink'}
+HAIR_ROWS = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun',
+             'curly', 'coily', 'swept', 'beard:full', 'beard:moustache', 'beard:goatee', 'beard:stubble', 'beard:sideburns',
+             'beard:chinstrap']   # art/person3/hair.png's rows
+HAIR_SUB = ['skin', 'hair', 'beard', 'ink']   # a hair style's or beard's layers, bottom to top
 SUB = ['skin', 'hair', 'brow', 'eye', 'ink']   # a face style's layers, bottom to top
 ART = os.path.join(ROOT, 'art', 'person3')
 
@@ -58,13 +65,52 @@ def split_frame(im, view, dy):
             if p[3]: out[(x, y)] = (SPLIT.part(p, y - dy, v, x), p)
     return out
 
-def frames_of(body):
-    """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}."""
+def bald(im, stand, scalp, dy):
+    """183d: a frame with its head (dy rows lower than the stand's) swapped for the scalp's: each pixel the scalp
+    changes, where the frame still shows the stand's own pixel (a hand in front of the head stays)."""
+    im = im.copy()
+    for y in range(H):
+        for x in range(W):
+            s, t = scalp.getpixel((x, y)), stand.getpixel((x, y))
+            if s != t and y + dy < H and im.getpixel((x, y + dy)) == t: im.putpixel((x, y + dy), s)
+    return im
+
+def frames_of(body, hair):
+    """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}, the head bald (hair.png's scalp)."""
     out = {}
     for view in VIEWS:
         row = [cell(body, c, ART_ROW[view]) for c in range(SEAT_COL + 1)]
-        t0 = top(row[0])
-        out[view] = [(split_frame(im, view, top(im) - t0), top(im) - t0) for im in row]
+        t0, scalp = top(row[0]), cell(hair, ART_ROW[view], 0)
+        new = {(x, y) for x in range(W) for y in range(H) if scalp.getpixel((x, y)) != row[0].getpixel((x, y))}
+        out[view] = []
+        for im in row:
+            dy = top(im) - t0
+            px = split_frame(bald(im, row[0], scalp, dy), view, dy)
+            # no hair is left on a bald head: what the scalp drew there is skin; a 'hair' pixel it kept is a lash or a
+            # glint of the eye Nuno drew in the hair's shades, kept as drawn
+            out[view].append(({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
+                               for (x, y), (k, c) in px.items()}, dy))
+    return out
+
+def hair_styles(hair):
+    """183d: {name: {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/hair.png: each hair style as what it
+    adds to the scalp, each beard as what it adds to the short hair. Skin colours the scalp has stay skin (an ear a
+    style redraws), near-black is ink, the rest is hair (a beard: the beard layer, in the hair colour)."""
+    assert hair.height == H * len(HAIR_ROWS), f'hair.png has {hair.height // H} rows, HAIR_ROWS {len(HAIR_ROWS)}'
+    out = {}
+    for view in VIEWS:
+        c = ART_ROW[view]; scalp, short = cell(hair, c, 0), cell(hair, c, HAIR_ROWS.index('short'))
+        skin = {scalp.getpixel((x, y)) for x in range(W) for y in range(23) if scalp.getpixel((x, y))[3]}
+        for r, name in enumerate(HAIR_ROWS[1:], 1):
+            beard = name.startswith('beard:'); base, im = (short if beard else scalp), cell(hair, c, r)
+            px = {}
+            for y in range(H):
+                for x in range(W):
+                    p = im.getpixel((x, y))
+                    if p == base.getpixel((x, y)) or not p[3]: continue
+                    k = 'ink' if lum(p) < 26 else 'skin' if p in skin else 'beard' if beard else 'hair'
+                    px[(x, y)] = (k, p)
+            out.setdefault(name if beard else f'hair:{name}', {})[view] = px
     return out
 
 def face_layer(kind, lab):
@@ -134,10 +180,12 @@ def hand_points(px):
 
 def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     body, faces = Image.open(os.path.join(ART, 'body.png')), Image.open(os.path.join(ART, 'faces.png'))
-    fr = frames_of(body)
+    hair = Image.open(os.path.join(ART, 'hair.png')).convert('RGBA')
+    fr = frames_of(body, hair)
     stand = {view: fr[view][0][0] for view in VIEWS}
-    grey = greys(stand)
-    grey['brow'] = grey['hair']   # brows are hair-coloured unless a look names their colour
+    hairs = hair_styles(hair)
+    grey = greys({**stand, 'short': hairs['hair:short']['down']})   # the hair's range: the short hair, as Nuno drew it
+    grey['brow'] = grey['beard'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
     styles = face_styles(faces, stand)
     columns = len(VIEWS) * (STEPS + 1)   # dirs x steps, then a seated frame per dir
     col = lambda v, c: v * STEPS + c if c < STEPS else len(VIEWS) * STEPS + v
@@ -153,7 +201,11 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             for (kind, style), views in styles.items():
                 for (x, y), (k, rgba) in views.get(view, {}).items():
                     put(f'{kind}:{style}|{k}', col(v, c), x, y + dy, rgba, k)
-    order = list(BODY.values())[:5] + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] + [BODY['hair']]
+            for part, views in hairs.items():
+                for (x, y), (k, rgba) in views[view].items():
+                    put(f'{part}|{k}', col(v, c), x, y + dy, rgba, k)
+    order = list(BODY.values()) + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] \
+        + [f'{part}|{k}' for part in hairs for k in HAIR_SUB if f'{part}|{k}' in bands]
     img = Image.new('RGBA', (W * columns, H * len(order)), (0, 0, 0, 0))
     for n, band in enumerate(order):
         for column, px in bands[band].items():
@@ -164,7 +216,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     hands = {view: [hand_points(fr[view][c][0]) for c in range(STEPS)] for view in VIEWS}
     umbrella = {view: [hands[view][0][1 if view in ('down', 'right') else 0][0], hands[view][0][0][1] - 2] for view in VIEWS}
     bobs = [fr['down'][c][1] for c in range(STEPS)]
-    A = anchors(stand); A['seat'] = fr['down'][SEAT_COL][1]
+    A = anchors({**stand, 'down': {**stand['down'], **hairs['hair:short']['down']}}); A['seat'] = fr['down'][SEAT_COL][1]
     kinds = {}
     for kind, style in FACES: kinds.setdefault(kind, []).append(style)
     data = {'sheet': 'person3', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],
@@ -173,8 +225,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'poses': {p: dict(stand_col) for p in POSES},                # not drawn yet: the stand
             'poseHands': {'umbrella': umbrella},
             'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': A,
-            'styles': {'hair': ['short'], **{k: sorted(v) for k, v in kinds.items()}},
-            'fallback': {'hair': 'short', 'eyes': 'round', 'bald': 'hair:short'},   # data/people.js: a style not drawn yet; a bald head as the short hair's shape in skin
+            'styles': {'hair': sorted(n for n in HAIR_ROWS[1:] if ':' not in n),
+                       'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()}},
+            'fallback': {'eyes': 'round'},   # data/people.js: a style not drawn yet
             'bodies': {'adult': {'dy': 0, 'bob': True}},
             'hands': {'adult': hands},
             'layers': order}

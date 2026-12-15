@@ -5,7 +5,7 @@ import { PERSON as drawn, peopleSet, bigPeople, fill, PEOPLE_SET } from '../src/
 import { PERSON as SMALL } from '../src/data/personSheet.js';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
-import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS } from '../src/data/people.js';
+import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS } from '../src/data/people.js';
 import { gradient } from '../src/render/ramp.js';
 
 test('the flag picks a sheet; players still get the 16 x 20 one', () => {
@@ -51,14 +51,27 @@ test('filled, every body and style of the small sheet still resolves, so any loo
   for (const k of Object.keys(SMALL.bodies)) for (const d of ['down', 'up', 'left', 'right']) assert.equal(P.hands[k][d].length, PERSON3.steps, `${k} ${d}`);
 });
 
-test('a part the full-colour sheet has not drawn yet falls back to the next best, never on a bald head', () => {
+test('a part the full-colour sheet has not drawn yet falls back to the next best', () => {
   const has = new Set(PERSON3.layers.map((b) => b.split('|')[0])), F = PERSON3.fallback;
-  assert.equal(drawnPart('hair:bob', has, F), 'hair:short');
+  assert.equal(drawnPart('hair:bob', has, F), 'hair:bob');              // 183d: drawn now
   assert.equal(drawnPart('eyes:sleepy', has, F), 'eyes:round');         // an eye style not drawn yet
   assert.equal(drawnPart('body^broad', has, F), 'body');
-  assert.equal(drawnPart('hair:bald', has, F), 'hair:bald');            // bald stays bald
   assert.equal(drawnPart('hat:straw', has, F), 'hat:straw');            // nothing to stand in: not drawn yet
   assert.equal(drawnPart('hair:bob', has, undefined), 'hair:bob');      // the other sheets: as they are
+});
+
+// 183d: the hair styles and beards from art/person3/hair.png, over a bald head.
+test('every hair style and beard a look can pick is drawn on the chibi sheet, over a bald head', () => {
+  for (const [kind, styles] of [['hair', HAIR_STYLES], ['beard', BEARDS]]) for (const k of Object.keys(styles)) {
+    assert.ok(PERSON3.styles[kind].includes(k), `${kind}:${k} in styles`);
+    assert.ok(PERSON3.layers.some((b) => b.startsWith(`${kind}:${k}|`)), `${kind}:${k} drawn`);
+  }
+  assert.ok(!PERSON3.fallback.hair && !PERSON3.fallback.bald, 'no stand-in hair and no skin-coloured dome any more');
+  assert.ok(!PERSON3.layers.some((b) => b.startsWith('body|hair')), 'the body is bald: its hair is a style');
+  const L = lookOf({ hair: '#000', skin: '#fff', hairStyle: 'bob', beard: 'goatee' });
+  assert.deepEqual([L.hair, L.beard], ['bob', 'goatee']);
+  const parts = headParts(L, '', true);
+  assert.ok(parts.indexOf('beard:goatee') > parts.indexOf('hair:bob'), 'the beard over the hair');
 });
 
 test('the gradient map keeps the colour picked at the middle grey, an outline below and a lit tone above', () => {
