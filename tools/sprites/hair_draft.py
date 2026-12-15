@@ -4,7 +4,7 @@
 #   1 scalp (the bare head every style sits on), 2 short (Nuno's art, unchanged), 3-16 the other styles (HAIR order),
 #   17-22 beards (BEARDS order) drawn on the short hair.
 #   python3 tools/sprites/hair_draft.py [art/person3/hair.png] [preview.png] [--force]
-# For now it writes rows 1 and 2 only: the styles below are being redrawn after the scalp is approved.
+# It writes the rows drafted so far (build: rows); the rest are redrawn one style at a time.
 # Drafting only: the game never reads this script. Rerunning it overwrites Nuno's painting, so it refuses an existing file
 # unless --force is given.
 import os, sys
@@ -415,6 +415,49 @@ def short_refit(v, view, sc):
     for q, c in hair.items(): cell.putpixel(q, c[:3] + (255,))
     return cell
 
+# ---------------------------------------------------------------- styles drawn pixel by pixel
+# Letter grids in the short hair's own colours, on the small head. Each: (first row, first column, rows); '.' leaves
+# the scalp. Facing left mirrors facing right at 22 - x.
+INK = {'o': (104, 54, 30), 'd': (168, 92, 44), 'm': (226, 150, 50), 'y': (246, 194, 48), 'l': (254, 224, 96),
+       'h': (255, 248, 180), 'p': (214, 110, 118)}
+GRIDS = {
+    'crop': {
+        'down': (13, 4, ['......oooo......',
+                         '....oolhhloo....',
+                         '...oyllllyymo...',
+                         '..odmyyymyymdo..',
+                         '..od.d..d..ddo..',
+                         '...d........d...']),
+        'up': (13, 4, ['......oooo......',
+                       '....oolhhloo....',
+                       '...oyllllyymo...',
+                       '..oymyllyyymmo..',
+                       '..omyyymyymmdo..',
+                       '..odmymmymmddo..',
+                       '...odmmdmmddo...',
+                       '....oooooooo....']),
+        'right': (13, 4, ['.......oooo.....',
+                          '.....oolhhloo...',
+                          '....oyllllyymo..',
+                          '...odmyyyymyymmo',
+                          '..odmm..d..d.d..',
+                          '..odm...d.......',
+                          '..odm...........',
+                          '...od...........']),
+    },
+}
+
+def grid_px(name, view):
+    g = GRIDS[name]
+    y0, x0, rows = g['right' if view == 'left' else view]
+    out = {}
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == '.': continue
+            x = x0 + i
+            out[(22 - x if view == 'left' else x, y0 + j)] = INK[ch]
+    return out
+
 # ---------------------------------------------------------------- the sheet
 def compose(base, back, front):
     """A cell: the back hair, the body and scalp, the front hair, the eyes kept over it all."""
@@ -427,6 +470,11 @@ def compose(base, back, front):
 def draw_row(name, v, view, sc):
     if name == 'short':
         return short_refit(v, view, sc)
+    if name in GRIDS:
+        cell = compose(sc, {}, {})
+        for q, c in grid_px(name, view).items():
+            if q not in EYES[view] + MOUTH[view]: cell.putpixel(q, c + (255,))
+        return cell
     if name == 'buzz':
         px = dict(sc); buzz(view, px); return compose(px, {}, {})
     if name == 'bald':
@@ -447,7 +495,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short']        # 183d, step 1: the bald head for Nuno's review; the styles follow once it is right
+    rows = ['scalp', 'short', 'crop']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
