@@ -749,7 +749,7 @@ GRIDS = {
     },
 }
 
-def wave_grid(spans, view, part=()):
+def wave_grid(spans, view, part=(), tex=None):
     """A grid from row spans, filled with a zig-zag strand pattern (S-waves): outlined on the silhouette, a softer dark
     edge where the hair ends over the face, a shine near the crown and one tone darker below the jaw."""
     have = {(x, y) for y, segs in spans.items() for x0, x1 in segs for x in range(x0, x1 + 1)}
@@ -766,7 +766,7 @@ def wave_grid(spans, view, part=()):
             below = (x, y + 1) not in have
             if edge or (below and not sk[min(y + 1, H - 1), x]): row += 'o'; continue
             if below or (x, y) in part: row += 'd'; continue
-            t = tones[(x + zig[y % 8]) % 8]
+            t = tex(x, y) if tex else tones[(x + zig[y % 8]) % 8]
             if y <= 15 and 8 <= x <= 13 and t != 'd': t = 'h' if (x + y) % 3 == 0 else 'l'   # the crown's shine
             far = x >= 17 if view in ('down', 'up') else x <= 6 if view == 'left' else False
             if far or y >= 25: t = {'h': 'l', 'l': 'y', 'y': 'm', 'm': 'm', 'd': 'd'}[t]   # away from the light
@@ -835,6 +835,26 @@ LOC_ROPES = {
 }
 GRIDS['locs'] = {v: loc_grid(LOC_CAP[v], LOC_ROPES[v], v) for v in LOC_CAP}
 
+CURL = ['llym',      # one curl: lit top left, shaded bottom right; curls laid like bricks
+        'lymd',
+        'ymmd',
+        'mddm']
+def curl_tex(x, y):
+    return CURL[y % 4][(x + 2 * ((y // 4) % 2)) % 4]
+
+CURLY = {
+    'down': {11: [(8, 9), (11, 12), (14, 15)], 12: [(7, 16)], 13: [(6, 17)], 14: [(5, 18)], 15: [(4, 19)], 16: [(4, 19)],
+             17: [(3, 9), (14, 20)], 18: [(3, 7), (16, 20)], 19: [(2, 7), (16, 21)], 20: [(3, 7), (16, 20)],
+             21: [(2, 7), (16, 21)], 22: [(3, 7), (16, 20)], 23: [(4, 6), (17, 19)]},
+    'up': {11: [(8, 9), (11, 12), (14, 15)], 12: [(7, 16)], 13: [(6, 17)], 14: [(5, 18)], 15: [(4, 19)], 16: [(3, 20)],
+           17: [(3, 20)], 18: [(2, 21)], 19: [(3, 20)], 20: [(2, 21)], 21: [(3, 20)], 22: [(3, 20)],
+           23: [(4, 7), (9, 14), (16, 19)]},
+    'right': {11: [(8, 9), (11, 12), (14, 15)], 12: [(8, 16)], 13: [(6, 17)], 14: [(5, 18)], 15: [(4, 19)], 16: [(3, 19)],
+              17: [(3, 18)], 18: [(2, 13)], 19: [(3, 13)], 20: [(2, 13)], 21: [(3, 12)], 22: [(2, 12)],
+              23: [(4, 6), (8, 11)]},
+}
+GRIDS['curly'] = {v: wave_grid(sp, v, tex=curl_tex) for v, sp in CURLY.items()}
+
 def grid_px(name, view, layer=''):
     g = GRIDS[name]
     key = ('right' if view == 'left' else view) + layer
@@ -885,7 +905,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
