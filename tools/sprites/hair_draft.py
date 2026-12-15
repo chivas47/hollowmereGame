@@ -749,7 +749,7 @@ GRIDS = {
     },
 }
 
-def wave_grid(spans, view, part=(), tex=None):
+def wave_grid(spans, view, part=(), tex=None, soft=False):
     """A grid from row spans, filled with a zig-zag strand pattern (S-waves): outlined on the silhouette, a softer dark
     edge where the hair ends over the face, a shine near the crown and one tone darker below the jaw."""
     have = {(x, y) for y, segs in spans.items() for x0, x1 in segs for x in range(x0, x1 + 1)}
@@ -765,6 +765,7 @@ def wave_grid(spans, view, part=(), tex=None):
             edge = (x - 1, y) not in have or (x + 1, y) not in have or (x, y - 1) not in have
             below = (x, y + 1) not in have
             if edge or (below and not sk[min(y + 1, H - 1), x]): row += 'o'; continue
+            if below and soft: row += 'dm'[x % 2]; continue      # a broken hairline, not a band
             if below or (x, y) in part: row += 'd'; continue
             t = tex(x, y) if tex else tones[(x + zig[y % 8]) % 8]
             if y <= 15 and 8 <= x <= 13 and t != 'd': t = 'h' if (x + y) % 3 == 0 else 'l'   # the crown's shine
@@ -855,6 +856,38 @@ CURLY = {
 }
 GRIDS['curly'] = {v: wave_grid(sp, v, tex=curl_tex) for v, sp in CURLY.items()}
 
+COIL = ['lyy',       # tight coils: a three-pixel tile that slides one along every three rows
+        'ymd',
+        'ydm']
+UP_TONE = {'d': 'm', 'm': 'y', 'y': 'l', 'l': 'h', 'h': 'h'}
+DOWN_TONE = {'h': 'l', 'l': 'y', 'y': 'm', 'm': 'd', 'd': 'd'}
+def coil_tex(cx, cy):
+    def tex(x, y):
+        t = COIL[y % 3][(x + y // 3) % 3]
+        light = -0.3 * (x - cx) / 10 - 0.6 * (y - cy) / 8       # the round mass lit from the top left
+        return UP_TONE[t] if light > 0.25 else DOWN_TONE[t] if light < -0.3 else t
+    return tex
+
+def ellipse_spans(cx, cy, rx, ry, cut):
+    """Row spans of an ellipse, less the pixels cut(x, y) leaves bare."""
+    out = {}
+    for y in range(H):
+        xs = [x for x in range(W) if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 and not cut(x, y)]
+        segs = []
+        for x in xs:
+            if segs and segs[-1][1] == x - 1: segs[-1][1] = x
+            else: segs.append([x, x])
+        if segs: out[y] = [tuple(g) for g in segs]
+    return out
+
+COILY = {
+    'down': ellipse_spans(11.5, 14.8, 9.6, 8.2, lambda x, y: (y >= 17 and 8 <= x <= 15) or (y >= 18 and 7 <= x <= 16) or y >= 22),
+    'up': ellipse_spans(11.5, 14.8, 9.6, 8.2, lambda x, y: False),
+    'right': ellipse_spans(10.5, 14.8, 9.0, 8.2, lambda x, y: (y >= 17 and x >= 14) or (y >= 18 and x >= 13) or y >= 22),
+}
+GRIDS['coily'] = {v: wave_grid(sp, v, tex=coil_tex(11.5 if v != 'right' else 10.5, 14.5), soft=True)
+                  for v, sp in COILY.items()}
+
 def grid_px(name, view, layer=''):
     g = GRIDS[name]
     key = ('right' if view == 'left' else view) + layer
@@ -905,7 +938,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
