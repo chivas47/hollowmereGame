@@ -570,6 +570,62 @@ GRIDS = {
                           '..odmddmdo........',
                           '...oooooo.........']),
     },
+    'braids': {
+        'down': (13, 3, ['.......oooo.......',
+                         '.....oolhhloo.....',
+                         '....oylhdllymo....',
+                         '...oyllydmyymdo...',
+                         '..oyymd....dmydo..',
+                         '.olymd......dmymo.',
+                         '.olyd........dmdo.',
+                         '.oymo........omyo.',
+                         'olyo..........olyo',
+                         'omdo..........omdo',
+                         'oylo..........oylo',
+                         'odmo..........odmo',
+                         'olyo..........olyo',
+                         'omdo..........omdo',
+                         'oylo..........oylo',
+                         'oppo..........oppo',
+                         'oyyo..........oyyo',
+                         '.oo............oo.']),
+        'up': (13, 3, ['.......oooo.......',
+                       '.....oolhhloo.....',
+                       '....oylldllymo....',
+                       '...oyllydlyymdo...',
+                       '..oylmyldlymymdo..',
+                       '.olymylmdlymymdmo.',
+                       '.oymylmydmlymdmdo.',
+                       '.omdmyooooooymdmo.',
+                       '.omdmo......omdmo.',
+                       '.olyo........olyo.',
+                       '.omdo........omdo.',
+                       '.oylo........oylo.',
+                       '.odmo........odmo.',
+                       '.olyo........olyo.',
+                       '.omdo........omdo.',
+                       '.oppo........oppo.',
+                       '.oyyo........oyyo.',
+                       '..oo..........oo..']),
+        'right': (13, 3, ['........oooo......',
+                          '......oolhhloo....',
+                          '....oyllhllyymo...',
+                          '...oyllyllyymymo..',
+                          '..oylmyllymdmdmdo.',
+                          '..oyllmylmd.......',
+                          '..olymylmo........',
+                          '...oommooo........',
+                          '....olyo..........',
+                          '....omdo..........',
+                          '....oylo..........',
+                          '....odmo..........',
+                          '....olyo..........',
+                          '....omdo..........',
+                          '....oylo..........',
+                          '....oppo..........',
+                          '....oyyo..........',
+                          '.....oo...........']),
+    },
 }
 
 def wave_grid(spans, view, part=()):
@@ -706,7 +762,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
