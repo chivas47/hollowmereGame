@@ -940,7 +940,33 @@ GRIDS['swept'] = {
                       '...od...........']),
 }
 
+# beards: drawn over the face of the short-hair head; the back view shows the short hair alone (planned, ignored)
+LIPS = {'down': [(11, 22), (12, 22)], 'right': [(18, 21)], 'left': [(4, 21)], 'up': []}
+GRIDS['beard:full'] = {   # jaw to jaw round the mouth, a moustache over the lips, the chin full over the collar
+    'down': (20, 5, ['omm........ddo',   # a shade darker than the hair, so the face still reads
+                     'omm...dd...ddo',
+                     'ommmdm..mddddo',
+                     '.ommymmmmdddo.',
+                     '..oddmmmdddo..',
+                     '...oooooooo...']),
+    'right': (19, 12, ['dm......',
+                       'dm......',
+                       'dmmmdd..',
+                       'dmymmddo',
+                       '.odmmddo',
+                       '..odddo.',
+                       '...ooo..']),
+}
+
+def draw_beard(name, v, view, sc):
+    cell = short_refit(v, view, sc)
+    for q, c in grid_px(name, view).items():
+        if q not in EYES[view] + LIPS[view]: cell.putpixel(q, c + (255,))
+    return cell
+
 def draw_row(name, v, view, sc):
+    if name.startswith('beard:'):
+        return draw_beard(name, v, view, sc)
     if name == 'short':
         return short_refit(v, view, sc)
     if name in GRIDS:
@@ -968,15 +994,13 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily', 'swept']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily', 'swept', 'beard:full']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
         for r, name in enumerate(rows):
             if name == 'scalp':
                 cell = compose(sc, {}, {})
-            elif name.startswith('beard:'):
-                cell = stand(v)
             else:
                 cell = draw_row(name, v, view, sc)
             sheet.alpha_composite(cell, (v * W, r * H))
