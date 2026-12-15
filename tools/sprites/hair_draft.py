@@ -419,7 +419,9 @@ def short_refit(v, view, sc):
 # Letter grids in the short hair's own colours, on the small head. Each: (first row, first column, rows); '.' leaves
 # the scalp. Facing left mirrors facing right at 22 - x.
 INK = {'o': (104, 54, 30), 'd': (168, 92, 44), 'm': (226, 150, 50), 'y': (246, 194, 48), 'l': (254, 224, 96),
-       'h': (255, 248, 180), 'p': (214, 110, 118)}
+       'h': (255, 248, 180), 'p': (214, 110, 118),
+       # stubble: the hair's yellow blended into the skin, lit to shaded
+       'e': (255, 214, 150), 'a': (240, 186, 120), 'b': (212, 148, 96), 'c': (186, 118, 80)}
 GRIDS = {
     'crop': {
         'down': (13, 4, ['......oooo......',
@@ -444,6 +446,24 @@ GRIDS = {
                           '..odm...d.......',
                           '..odm...........',
                           '...od...........']),
+    },
+    'buzz': {
+        'down': (15, 4, ['....oooooooo....',
+                         '...oeeaeaaabo...',
+                         '..obaaabaababo..',
+                         '...b........b...']),
+        'up': (15, 4, ['....oooooooo....',
+                       '...oeeaeaaabo...',
+                       '..oeaaeaaaabbo..',
+                       '..oaaabaaabbbo..',
+                       '..oabaabaabbbo..',
+                       '..obbabbabbcbo..']),
+        'right': (15, 4, ['......ooooooo...',
+                          '....oeeaeaaaabo.',
+                          '...oaa..ababb...',
+                          '...oa...b.......',
+                          '...ob...........',
+                          '...oc...........']),
     },
 }
 
@@ -495,7 +515,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
