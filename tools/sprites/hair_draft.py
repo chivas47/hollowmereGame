@@ -670,6 +670,44 @@ GRIDS = {
                           'omdo...............',
                           '.oo................']),
     },
+    'pigtails': {
+        'down': (13, 1, ['.........oooo.........',
+                         '.......oolhhloo.......',
+                         '.ooop.oylhdllymo.pooo.',
+                         'oylypoyllydmyymdopmymo',
+                         'olymoyymd....dmydomydo',
+                         'oymo.od........do.omdo',
+                         'olyo..............omdo',
+                         'oymo..............odmo',
+                         'omyo..............omdo',
+                         'oymo..............odmo',
+                         'omdo..............oddo',
+                         '.oo................oo.']),
+        'up': (13, 1, ['.........oooo.........',
+                       '.......oolhhloo.......',
+                       '.ooop.oylldllymo.pooo.',
+                       'oylypoyllydlyymdopmymo',
+                       'olymoylmyldlymymdomydo',
+                       'oymoylymyldmymymdmomdo',
+                       'olyolymylmdlymdmdmodmo',
+                       'oymoymymymdmymdmdmomdo',
+                       'omyo.oooooooooooo.omdo',
+                       'oymo..............odmo',
+                       'omdo..............oddo',
+                       '.oo................oo.']),
+        'right': (13, 2, ['.........oooo......',
+                          '.......oolhhloo....',
+                          '.....oyllhllyymo...',
+                          '.....oppyyymyymmdo.',
+                          '....olyo..d........',
+                          '....oymo..d........',
+                          '....omyo...........',
+                          '....oymo...........',
+                          '....omyo...........',
+                          '....oymo...........',
+                          '....omdo...........',
+                          '.....oo............']),
+    },
 }
 
 def wave_grid(spans, view, part=()):
@@ -808,7 +846,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
