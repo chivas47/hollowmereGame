@@ -465,6 +465,23 @@ GRIDS = {
                           '...ob...........',
                           '...oc...........']),
     },
+    'bald': {   # balding: the crown bare, a ring of hair round the sides and back at the ears
+        'down': (16, 4, ['..oo........oo..',
+                         '.oym........myo.',
+                         '..od........do..']),
+        'up': (16, 4, ['..oo........oo..',
+                       '.oym........myo.',
+                       '..omd.m..m.dmo..',
+                       '..oyylyyllyymo..',
+                       '..odmmdmmdmmdo..',
+                       '...odmddmddmo...']),
+        'right': (16, 4, ['...ood.d........',
+                          '..oyym..d.......',
+                          '..oym...d.......',
+                          '..odm...........',
+                          '..odd...........',
+                          '...oo...........']),
+    },
 }
 
 def grid_px(name, view):
@@ -515,7 +532,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
