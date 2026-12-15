@@ -532,6 +532,44 @@ GRIDS = {
                           '..odoodo..........',
                           '...o..o...........']),
     },
+    'bob': {
+        'down': (13, 3, ['.......oooo.......',
+                         '.....oolhhloo.....',
+                         '....oyllhllymo....',
+                         '...oyllhllyymdo...',
+                         '..oyllyllyyymmdo..',
+                         '.oylmdmdmmdmdmmdo.',
+                         '.olyd........dmdo.',
+                         '.oymd........dymo.',
+                         '.olmd........dmdo.',
+                         '.oymdo......odmmo.',
+                         '..oddo......oddo..',
+                         '...oo........oo...']),
+        'up': (13, 3, ['.......oooo.......',
+                       '.....oolhhloo.....',
+                       '....oyllhllymo....',
+                       '...oylllhllymdo...',
+                       '..oylymyllymymdo..',
+                       '.oylymdyllydmymdo.',
+                       '.olymydlylydmydmo.',
+                       '.oymydmlymdmydmdo.',
+                       '.olmydmylmdmydmdo.',
+                       '.omdmdmmdmdmddmdo.',
+                       '.oddmddmddmddmddo.',
+                       '..oooooooooooooo..']),
+        'right': (13, 3, ['........oooo......',
+                          '......oolhhloo....',
+                          '....oyllhllyymo...',
+                          '...oyllyllyymymo..',
+                          '..oylmyllymymymdo.',
+                          '.oyllmylymd.......',
+                          '.olymyllmyd.......',
+                          '.oylmylymld.......',
+                          '.olmylyymmd.......',
+                          '.oymlyymdmo.......',
+                          '..odmddmdo........',
+                          '...oooooo.........']),
+    },
 }
 
 def grid_px(name, view):
@@ -582,7 +620,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
