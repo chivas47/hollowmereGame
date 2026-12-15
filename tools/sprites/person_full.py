@@ -1,18 +1,25 @@
 # 183b: the person sheet from full-colour art (Nuno, December 2026: no palette limit). Builds assets/sprites/person3.png
-# and src/data/personSheet3.js, in the same layout tools/sprites/person.py writes for the other sheets, from
-# art/person3/body.png (24 x 32 frames, the feet on the bottom row; rows down, up, right, left; the stand column).
+# and src/data/personSheet3.js, in the same layout tools/sprites/person.py writes for the other sheets, from:
+#   art/person3/body.png   24 x 32 frames, the feet on the bottom row; rows down, up, right, left; columns stand, step a,
+#                          pass, step b, seated (183c).
+#   art/person3/faces.png  183c: one row per face style (FACES, in order), columns down, right, left: the farmer with
+#                          that style painted on. A style is the pixels that differ from the plain farmer (row 1, round
+#                          eyes); an eye style also keeps the round eyes' place, so what it paints over goes with it.
 #   python3 tools/sprites/person_full.py
 #
 # Each pixel is given to a part by tools/sprites/person3_split.py (by colour and place) and stored as a grey: where its
 # brightness falls in that part's own range, the part's middle brightness at 204. The game recolours a band by
 # gradient map (render/ramp.js gradient): grey 0 is the part colour's outline, 204 the colour picked, 255 its lit tone,
 # so every shade the artist drew survives and each neighbour still gets their own hair, skin and clothes. Eye whites
-# and the black line are kept as drawn (the ink layer).
+# and the black line are kept as drawn (the ink layer). A face style's skin, hair and eye pixels use the body's own
+# ranges, so a nose drawn a shade darker than the cheek stays a shade darker on every skin.
 #
-# Worked out here until they are drawn: the walking steps (one foot lifted facing you or away, the feet apart from the
-# side), the hands, the anchors. Not drawn yet (fall back in data/people.js): the seated frames and the idle poses (the
-# stand), the child and the body types (the adult), other hair and eye styles (short hair, round eyes), faces, hats
-# and clothes.
+# The frames follow the head: a step or the seat that draws the head lower (183c: a pixel on a step, two seated) moves
+# the face with it, and the sheet's bobs and seat say how far. The face is drawn over the hair on this sheet
+# (data: faceOver), since the art puts brows and lashes where the short hair's fringe is.
+#
+# Not drawn yet (fall back in data/people.js): the idle poses (the stand), the child and the body types (the adult),
+# other hair styles (short hair), beards, hats and clothes.
 import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -24,44 +31,65 @@ CX = W // 2
 VIEWS = ['down', 'up', 'left', 'right']     # the sheet's column order (data: dirs)
 ART_ROW = {'down': 0, 'up': 1, 'right': 2, 'left': 3}   # rows of art/person3/body.png
 STEPS = 4
-LEGS = 29   # the legs' top row (person rows); the feet on row 31
+SEAT_COL = 4                                 # art/person3/body.png's seated column
+FACE_VIEWS = ['down', 'right', 'left']       # art/person3/faces.png's columns (no face from behind)
+FACES = [('eyes', 'round'), ('eyes', 'bright'), ('eyes', 'narrow'), ('eyes', 'wide'), ('eyes', 'lashes'),
+         ('brows', 'soft'), ('brows', 'straight'), ('brows', 'arched'), ('brows', 'thick'),
+         ('nose', 'small'), ('nose', 'broad'), ('nose', 'long'), ('mouth', 'smile'), ('mouth', 'grin'), ('mouth', 'small'),
+         ('face', 'square'), ('face', 'full'),
+         ('mark', 'freckles'), ('mark', 'mole'), ('mark', 'scar'), ('mark', 'birthmark'), ('mark', 'tattoo')]   # faces.png rows
 POSES = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'umbrella', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
-# part -> (band part, layer)
-BAND = {'skin': ('body', 'skin'), 'shirt': ('body', 'shirt'), 'pants': ('body', 'pants'), 'shoes': ('body', 'shoes'),
-        'ink': ('body', 'ink'), 'hair': ('hair:short', 'hair'), 'eye': ('eyes:round', 'eye'), 'white': ('eyes:round', 'ink')}
-ORDER = ['body|skin', 'body|shoes', 'body|pants', 'body|shirt', 'body|ink', 'eyes:round|eye', 'eyes:round|ink', 'hair:short|hair']
+BODY = {'skin': 'body|skin', 'shoes': 'body|shoes', 'pants': 'body|pants', 'shirt': 'body|shirt', 'ink': 'body|ink', 'hair': 'hair:short|hair'}
+SUB = ['skin', 'hair', 'brow', 'eye', 'ink']   # a face style's layers, bottom to top
+ART = os.path.join(ROOT, 'art', 'person3')
 
-def stands():
-    """{view: {(x, y): (part, rgba)}} from the art's stand column."""
-    src = SPLIT.im; parts = SPLIT.split(); out = {v: {} for v in VIEWS}
-    for v in VIEWS:
-        r = ART_ROW[v]
+def cell(im, col, row):
+    return im.crop((col * W, row * H, col * W + W, row * H + H)).convert('RGBA')
+
+def top(im):
+    return min(y for y in range(H) for x in range(W) if im.getpixel((x, y))[3])
+
+def split_frame(im, view, dy):
+    """{(x, y): (part, rgba)} for a frame whose head is dy rows lower than the stand's."""
+    v = ART_ROW[view]; out = {}
+    for y in range(H):
         for x in range(W):
-            for y in range(H):
-                k = parts.get((r, x, y))
-                if k: out[v][(x, y)] = (k, src.getpixel((x, r * H + y)))
+            p = im.getpixel((x, y))
+            if p[3]: out[(x, y)] = (SPLIT.part(p, y - dy, v, x), p)
     return out
 
-def lift(px, side):
-    """One foot lifted a pixel: the legs on that side (side(x) true) drawn a row higher, their top row dropped."""
-    out = {q: c for q, c in px.items() if not (q[1] >= LEGS and side(q[0]))}
-    for (x, y), c in px.items():
-        if y >= LEGS + 1 and side(x): out[(x, y - 1)] = c
+def frames_of(body):
+    """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}."""
+    out = {}
+    for view in VIEWS:
+        row = [cell(body, c, ART_ROW[view]) for c in range(SEAT_COL + 1)]
+        t0 = top(row[0])
+        out[view] = [(split_frame(im, view, top(im) - t0), top(im) - t0) for im in row]
     return out
 
-def spread(px, front, by=1):
-    """From the side: the front foot a pixel forward, the back foot a pixel back (feet rows only)."""
-    out = {q: c for q, c in px.items() if q[1] < LEGS + 1}
-    for (x, y), c in px.items():
-        if y >= LEGS + 1: out[(x + (by if front(x) else -by), y)] = c
-    return out
+def face_layer(kind, lab):
+    if kind == 'brows': return 'ink' if lab == 'ink' else 'brow'
+    if lab == 'white': return 'ink'
+    if lab == 'eye': return 'eye' if kind == 'eyes' else 'ink'   # a blue tattoo stays as drawn
+    return 'ink' if lab == 'ink' else 'skin'   # a lip, a nose's line, a freckle: shades of the skin
 
-def steps(view, px):
-    """The four walking frames: stand, step a, pass, step b (data: walk [1, 2, 3, 2])."""
-    if view in ('down', 'up'):
-        return [px, lift(px, lambda x: x < CX), px, lift(px, lambda x: x >= CX)]
-    front = (lambda x: x >= CX) if view == 'right' else (lambda x: x < CX)
-    return [px, spread(px, front), px, lift(spread(px, front), front)]
+def face_styles(faces, stand):
+    """{(kind, style): {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/faces.png."""
+    base = {view: cell(faces, i, 0) for i, view in enumerate(FACE_VIEWS)}
+    round_eye = {view: {q for q, (k, _) in stand[view].items() if k in ('eye', 'white')} for view in FACE_VIEWS}
+    out = {}
+    for r, (kind, style) in enumerate(FACES):
+        out[(kind, style)] = {}
+        for i, view in enumerate(FACE_VIEWS):
+            im, v = cell(faces, i, r), ART_ROW[view]
+            keep = {(x, y) for x in range(W) for y in range(H) if im.getpixel((x, y)) != base[view].getpixel((x, y))}
+            if kind == 'eyes': keep |= round_eye[view]
+            px = {}
+            for x, y in keep:
+                p = im.getpixel((x, y))
+                if p[3]: px[(x, y)] = (face_layer(kind, SPLIT.part(p, min(y, 22), v, x)), p)
+            out[(kind, style)][view] = px
+    return out
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
@@ -105,42 +133,57 @@ def hand_points(px):
     return [[x - CX, y - H] for x, y in pts]
 
 def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
-    st = stands()
-    st['left'] = st['left']   # drawn by Nuno, not mirrored
-    frames = {}   # column -> {(x, y): (part, rgba)}
+    body, faces = Image.open(os.path.join(ART, 'body.png')), Image.open(os.path.join(ART, 'faces.png'))
+    fr = frames_of(body)
+    stand = {view: fr[view][0][0] for view in VIEWS}
+    grey = greys(stand)
+    grey['brow'] = grey['hair']   # brows are hair-coloured unless a look names their colour
+    styles = face_styles(faces, stand)
+    columns = len(VIEWS) * (STEPS + 1)   # dirs x steps, then a seated frame per dir
+    col = lambda v, c: v * STEPS + c if c < STEPS else len(VIEWS) * STEPS + v
+    bands = {}   # band -> {column: {(x, y): rgba or grey}}
+    def put(band, column, x, y, c, k):
+        if not (0 <= x < W and 0 <= y < H): return
+        g = None if k == 'ink' else max(0, min(255, grey[k](lum(c))))
+        bands.setdefault(band, {}).setdefault(column, {})[(x, y)] = c[:3] + (255,) if g is None else (g, g, g, 255)
     for v, view in enumerate(VIEWS):
-        for s, px in enumerate(steps(view, st[view])): frames[v * STEPS + s] = px
-    grey = greys(frames)
-    columns = len(VIEWS) * STEPS
-    img = Image.new('RGBA', (W * columns, H * len(ORDER)), (0, 0, 0, 0))
-    for f, px in frames.items():
-        for (x, y), (k, c) in px.items():
-            if not (0 <= x < W and 0 <= y < H): continue
-            band = '|'.join(BAND[k]); n = ORDER.index(band)
-            g = max(0, min(255, grey[k](lum(c)))) if BAND[k][1] != 'ink' else None
-            img.putpixel((f * W + x, n * H + y), (g, g, g, 255) if g is not None else c[:3] + (255,))
+        for c, (px, dy) in enumerate(fr[view]):
+            for (x, y), (k, rgba) in px.items():
+                if k in BODY: put(BODY[k], col(v, c), x, y, rgba, k)   # the round eyes come from faces.png
+            for (kind, style), views in styles.items():
+                for (x, y), (k, rgba) in views.get(view, {}).items():
+                    put(f'{kind}:{style}|{k}', col(v, c), x, y + dy, rgba, k)
+    order = list(BODY.values())[:5] + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] + [BODY['hair']]
+    img = Image.new('RGBA', (W * columns, H * len(order)), (0, 0, 0, 0))
+    for n, band in enumerate(order):
+        for column, px in bands[band].items():
+            for (x, y), c in px.items(): img.putpixel((column * W + x, n * H + y), c)
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
-    stand = {view: v * STEPS for v, view in enumerate(VIEWS)}
-    hands = {view: [hand_points(frames[v * STEPS + s]) for s in range(STEPS)] for v, view in enumerate(VIEWS)}
+    stand_col = {view: col(v, 0) for v, view in enumerate(VIEWS)}
+    hands = {view: [hand_points(fr[view][c][0]) for c in range(STEPS)] for view in VIEWS}
     umbrella = {view: [hands[view][0][1 if view in ('down', 'right') else 0][0], hands[view][0][0][1] - 2] for view in VIEWS}
+    bobs = [fr['down'][c][1] for c in range(STEPS)]
+    A = anchors(stand); A['seat'] = fr['down'][SEAT_COL][1]
+    kinds = {}
+    for kind, style in FACES: kinds.setdefault(kind, []).append(style)
     data = {'sheet': 'person3', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],
-            'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3}, 'full': True,
-            'seated': dict(stand),                                   # not drawn yet: the stand
-            'poses': {p: dict(stand) for p in POSES},                # not drawn yet: the stand
+            'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3}, 'full': True, 'faceOver': True,
+            'seated': {view: col(v, STEPS) for v, view in enumerate(VIEWS)},
+            'poses': {p: dict(stand_col) for p in POSES},                # not drawn yet: the stand
             'poseHands': {'umbrella': umbrella},
-            'steps': STEPS, 'bobs': [0, 0, 0, 0], 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': anchors(st),
-            'styles': {'hair': ['short'], 'eyes': ['round']},
+            'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': A,
+            'styles': {'hair': ['short'], **{k: sorted(v) for k, v in kinds.items()}},
             'fallback': {'hair': 'short', 'eyes': 'round', 'bald': 'hair:short'},   # data/people.js: a style not drawn yet; a bald head as the short hair's shape in skin
             'bodies': {'adult': {'dy': 0, 'bob': True}},
             'hands': {'adult': hands},
-            'layers': ORDER}
+            'layers': order}
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person_full.py (do not edit by hand): the layout of assets/sprites/person3.png.\n')
         f.write('// Full-colour art (183b): bands hold greys recoloured by gradient map (render/ramp.js), the ink layer as drawn.\n')
-        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps (seated and poses use the stand until drawn).\n')
+        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, then a seated frame per dir (poses use the stand until drawn).\n')
         f.write('export const PERSON3 = ' + json.dumps(data) + ';\n')
-    print(len(ORDER), 'bands,', img.width, 'x', img.height)
+    print(len(order), 'bands,', img.width, 'x', img.height)
 
 if __name__ == '__main__':
     os.chdir(ROOT)

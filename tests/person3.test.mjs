@@ -5,7 +5,7 @@ import { PERSON as drawn, peopleSet, bigPeople, fill, PEOPLE_SET } from '../src/
 import { PERSON as SMALL } from '../src/data/personSheet.js';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
-import { drawnPart } from '../src/data/people.js';
+import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS } from '../src/data/people.js';
 import { gradient } from '../src/render/ramp.js';
 
 test('the flag picks a sheet; players still get the 16 x 20 one', () => {
@@ -54,7 +54,7 @@ test('filled, every body and style of the small sheet still resolves, so any loo
 test('a part the full-colour sheet has not drawn yet falls back to the next best, never on a bald head', () => {
   const has = new Set(PERSON3.layers.map((b) => b.split('|')[0])), F = PERSON3.fallback;
   assert.equal(drawnPart('hair:bob', has, F), 'hair:short');
-  assert.equal(drawnPart('eyes:narrow', has, F), 'eyes:round');
+  assert.equal(drawnPart('eyes:sleepy', has, F), 'eyes:round');         // an eye style not drawn yet
   assert.equal(drawnPart('body^broad', has, F), 'body');
   assert.equal(drawnPart('hair:bald', has, F), 'hair:bald');            // bald stays bald
   assert.equal(drawnPart('hat:straw', has, F), 'hat:straw');            // nothing to stand in: not drawn yet
@@ -67,4 +67,33 @@ test('the gradient map keeps the colour picked at the middle grey, an outline be
   const lum = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b;
   for (let g = 1; g <= 204; g++) assert.ok(lum(at(g)) >= lum(at(g - 1)) - 0.5, `darker below the colour at ${g}`);
   assert.ok(lum(at(0)) < 40 && lum(at(255)) > lum(at(204)));
+});
+
+// 183c: Nuno's faces (art/person3/faces.png), and the walking and seated frames drawn in art/person3/body.png.
+test('every face style a look can pick is drawn on the chibi sheet, in each view that shows a face', () => {
+  const kinds = { eyes: EYES, brows: BROWS, nose: NOSES, mouth: MOUTHS, face: FACES, mark: MARKS };
+  for (const [kind, styles] of Object.entries(kinds)) for (const k of Object.keys(styles)) {
+    assert.ok(PERSON3.styles[kind].includes(k), `${kind}:${k} in styles`);
+    assert.ok(PERSON3.layers.some((b) => b.startsWith(`${kind}:${k}|`)), `${kind}:${k} drawn`);
+  }
+  assert.equal(drawnPart('eyes:narrow', new Set(PERSON3.layers.map((b) => b.split('|')[0])), PERSON3.fallback), 'eyes:narrow');
+});
+
+test('on the chibi sheet the face is drawn over the hair; on the others under it', () => {
+  const L = lookOf({ hair: '#000', skin: '#fff', hairStyle: 'short', brows: 'thick', mouth: 'grin', marks: ['mole'], hat: '#a33', hatStyle: 'straw' });
+  const over = headParts(L, '', true), under = headParts(L, '', false);
+  assert.ok(over.indexOf('brows:thick') > over.indexOf('hair:short') && over.indexOf('mark:mole') < over.indexOf('hat:straw'));
+  assert.ok(under.indexOf('brows:thick') < under.indexOf('hair:short'));
+  assert.deepEqual([...over].sort(), [...under].sort());   // the same parts, only the order changes
+  assert.equal(PERSON3.faceOver, true);
+});
+
+test('the walk sinks a pixel on each step and the seated frames are their own, the head two lower', () => {
+  assert.deepEqual(PERSON3.bobs, [0, 1, 0, 1]);   // stand, step a, pass, step b: as the 16 x 32 sheet
+  assert.equal(PERSON3.anchors.seat, 2);
+  const stand = new Set(['down', 'up', 'left', 'right'].map((d) => PERSON3.dirs[d] * PERSON3.steps));
+  for (const d of ['down', 'up', 'left', 'right']) {
+    assert.ok(!stand.has(PERSON3.seated[d]), `${d} seated is drawn`);
+    assert.ok(PERSON3.seated[d] >= PERSON3.steps * 4 && PERSON3.seated[d] < PERSON3.columns);
+  }
 });

@@ -110,6 +110,15 @@ function baldDome(L, col) {
   if (L.hair !== 'bald' || !PERSON.fallback?.bald) return [];
   return PERSON.layers.filter((b) => b.startsWith(`${PERSON.fallback.bald}|`)).map((b) => [b, col.skin]);
 }
+// The head's parts, bottom to top. 180b: the face under the hair; 183c: over it on a sheet that says faceOver (the
+// full-colour chibi sheet draws brows and lashes where the short hair's fringe is).
+export function headParts(L, h = '', faceOver = false) {
+  const face = [L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,
+    ...L.marks.map((k) => `mark:${k}`)];
+  const hair = [`hair:${L.hair}${h}`, L.tone && `tone:${L.hair}${h}~${L.tone}`];
+  return [...(faceOver ? [...hair, ...face] : [...face, ...hair]), L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`),
+    ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`].filter(Boolean);
+}
 export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
@@ -129,8 +138,7 @@ export function personParts(p) {
   const h = L.hat && !OPEN_HATS.includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
-    head: [...baldDome(L, col), ...bands([L.face && `face:${L.face}`, `eyes:${L.eyes}`, L.brows && `brows:${L.brows}`, L.nose && `nose:${L.nose}`, L.mouth && `mouth:${L.mouth}`,   // 180b: under the hair
-      ...L.marks.map((k) => `mark:${k}`), `hair:${L.hair}${h}`, L.tone && `tone:${L.hair}${h}~${L.tone}`, L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`), ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`])],
+    head: [...baldDome(L, col), ...bands(headParts(L, h, PERSON.faceOver))],
     over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
