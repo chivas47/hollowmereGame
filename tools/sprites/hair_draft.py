@@ -79,6 +79,7 @@ SPANS = {   # 183d (Nuno, December 2026): a small head, 12 wide and 8 tall, the 
 EYES = {'down': [(x, y) for y in (19, 20, 21) for x in (8, 9, 10, 13, 14, 15)],       # the lash, white and iris boxes
         'right': [(x, y) for y in (18, 19, 20) for x in (14, 15, 16, 17)],
         'left': [(x, y) for y in (18, 19, 20) for x in (5, 6, 7, 8)], 'up': []}
+MOUTH = {'down': [(x, y) for y in (21, 22) for x in range(9, 15)], 'right': [(18, 21)], 'left': [(4, 21)], 'up': []}   # as drawn
 NECK = {'down': [], 'up': [(x, y) for y in (22, 23) for x in range(10, 14)], 'right': [], 'left': []}   # the nape the hair hid
 CHIN = {'down': range(8, 16), 'up': range(8, 16), 'right': range(10, 17), 'left': range(6, 13)}   # row 22: no line under the jaw
 # The back of the collar the short hair hung over (from behind): the collar's own teal
@@ -136,7 +137,7 @@ def scalp(v, view):
             if d[y, x] == 2: t -= 0.10
             if (x, y) in neck: t = 0.30
             px[(x, y)] = tone(t, SKIN) + (255,)
-    for q in EYES[view]: px[q] = im.getpixel(q)
+    for q in EYES[view] + MOUTH[view]: px[q] = im.getpixel(q)
     if view == 'up':
         for q, c in COLLAR_UP.items(): px[q] = c + (255,)
     shine = {'down': [(9, 16), (10, 16), (8, 17)], 'up': [(9, 16), (10, 16), (8, 17)],
