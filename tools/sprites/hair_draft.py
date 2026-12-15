@@ -72,16 +72,15 @@ def stand(v):
 # The bald head, drawn here row by row (x from, x to): no pixel of the short hair is kept. Facing you and from behind
 # share a skull; facing right is drawn, facing left mirrors it at 22 - x (which puts the drawn left view's eyes where
 # they are).
-SPANS = {
-    'front': {10: (8, 15), 11: (6, 17), 12: (5, 18), **{y: (4, 19) for y in range(13, 22)}, 22: (5, 18)},
-    'right': {10: (8, 13), 11: (6, 15), 12: (5, 16), 13: (4, 17), 14: (4, 18), 15: (3, 18), 16: (3, 19), 17: (3, 19),
-              18: (3, 19), 19: (3, 19), 20: (3, 19), 21: (4, 19), 22: (5, 19)},
+SPANS = {   # 183d (Nuno, December 2026): a small head, 12 wide and 8 tall, the top three rows above the lashes
+    'front': {15: (8, 15), 16: (7, 16), **{y: (6, 17) for y in range(17, 22)}, 22: (7, 16)},
+    'right': {15: (10, 16), 16: (8, 18), **{y: (7, 19) for y in range(17, 21)}, 21: (8, 19), 22: (9, 18)},
 }
 EYES = {'down': [(x, y) for y in (19, 20, 21) for x in (8, 9, 10, 13, 14, 15)],       # the lash, white and iris boxes
         'right': [(x, y) for y in (18, 19, 20) for x in (14, 15, 16, 17)],
         'left': [(x, y) for y in (18, 19, 20) for x in (5, 6, 7, 8)], 'up': []}
 NECK = {'down': [], 'up': [(x, y) for y in (22, 23) for x in range(10, 14)], 'right': [], 'left': []}   # the nape the hair hid
-CHIN = {'down': range(7, 17), 'up': range(7, 17), 'right': range(8, 17), 'left': range(6, 15)}   # row 22: no line under the jaw
+CHIN = {'down': range(8, 16), 'up': range(8, 16), 'right': range(10, 17), 'left': range(6, 13)}   # row 22: no line under the jaw
 # The back of the collar the short hair hung over (from behind): the collar's own teal
 COLLAR_UP = {(9, 23): (82, 19, 55), (14, 23): (82, 19, 55), (15, 23): (140, 200, 185), (10, 24): (125, 190, 175),
              (11, 24): (138, 206, 190), (12, 24): (138, 206, 190), (13, 24): (125, 190, 175), (14, 24): (110, 175, 165),
@@ -114,18 +113,19 @@ def scalp(v, view):
                 near = [px[(x + d, y)] for d in (1, -1, 2, -2) if (x + d, y) in px and not is_tip(px[(x + d, y)])]
                 if near and (x - 1, y) in px and (x + 1, y) in px: px[(x, y)] = near[0]
                 else: del px[(x, y)]
+    for q in {'right': [(7, 23)], 'left': [(15, 23)]}.get(view, []): px.pop(q, None)   # the nape under the old hair
     sk = skull(view)
     neck = set(NECK[view])
     full = sk.copy()
     for x, y in neck: full[y, x] = True
     d = depth(full)
-    cx = 11.5 if view in ('down', 'up') else (11 if view == 'right' else 11)
+    cx = 11.5 if view in ('down', 'up') else (13 if view == 'right' else 9)
     for y in range(H):
         for x in range(W):
             if not full[y, x]: continue
             line = d[y, x] == 1 and (x, y) not in neck and not (y == 22 and x in CHIN[view])
             if line: px[(x, y)] = SKIN_OUT + (255,); continue
-            nx, ny = (x - cx) / 8.5, (y - 16) / 6.5
+            nx, ny = (x - cx) / 6.5, (y - 18.5) / 4.5
             if view == 'down':
                 t = 0.80 - 0.10 * nx - 0.12 * ny - 0.30 * (nx * nx + ny * ny)
             elif view == 'up':
@@ -139,22 +139,22 @@ def scalp(v, view):
     for q in EYES[view]: px[q] = im.getpixel(q)
     if view == 'up':
         for q, c in COLLAR_UP.items(): px[q] = c + (255,)
-    shine = {'down': [(7, 12), (8, 12), (6, 13), (7, 13)], 'up': [(7, 12), (8, 12), (6, 13), (7, 13)],
-             'right': [(7, 12), (8, 12), (6, 13), (7, 13)], 'left': [(14, 12), (15, 12), (15, 13), (16, 13)]}[view]
+    shine = {'down': [(9, 16), (10, 16), (8, 17)], 'up': [(9, 16), (10, 16), (8, 17)],
+             'right': [(10, 16), (11, 16), (9, 17)], 'left': [(12, 16), (11, 16), (13, 17)]}[view]
     for q in shine: px[q] = SKIN[-1] + (255,)
     ears(view, px)
     return px
 
 def ears(view, px):
     o, sh, mid = SKIN_OUT + (255,), SKIN[0] + (255,), SKIN[2] + (255,)
-    if view in ('down', 'up'):                          # a one-pixel ear each side, rows 17 to 20
-        for x0, s in ((3, -1), (20, 1)):
+    if view in ('down', 'up'):                          # an ear each side of the 12-wide head, rows 17 to 20
+        for x0, s in ((5, -1), (18, 1)):
             px[(x0, 17)] = o; px[(x0 + s, 18)] = o; px[(x0 + s, 19)] = o; px[(x0, 20)] = o
             px[(x0, 18)] = mid; px[(x0, 19)] = sh
     else:                                               # side on: a soft C, open to the face
         dk = (178, 88, 80, 255)
-        ear = {(9, 17): dk, (10, 17): sh, (8, 18): dk, (9, 18): mid, (10, 18): mid, (8, 19): dk, (9, 19): mid,
-               (10, 19): sh, (9, 20): dk, (10, 20): sh}
+        ear = {(10, 17): dk, (11, 17): sh, (9, 18): dk, (10, 18): mid, (11, 18): mid, (9, 19): dk, (10, 19): mid,
+               (11, 19): sh, (10, 20): dk, (11, 20): sh}
         for (x, y), c in ear.items(): px[(22 - x if view == 'left' else x, y)] = c
 
 # ---------------------------------------------------------------- shading a hair shape
