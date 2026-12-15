@@ -910,6 +910,36 @@ def compose(base, back, front):
     for (x, y), c in front.items(): im.putpixel((x, y), c + (255,))
     return im
 
+# swept: a quiff swept to the wearer's left, a diagonal fringe that stops above the eyes, short sides, ears clear
+GRIDS['swept'] = {
+    'down': (12, 4, ['.........ooo....',
+                     '......ooolhlo...',
+                     '....oolhhllyymo.',
+                     '...oylllyyymmdo.',
+                     '..oymyyyymmmmdo.',
+                     '..od..dyymmmdo..',
+                     '..od.....dmmdo..',
+                     '...d........do..']),
+    'up': (12, 4, ['....oooo........',
+                   '..oolhhloo......',
+                   '.oylhhllyyoo....',
+                   '.oyllllyyyymo...',
+                   '..oymyllyyymmo..',
+                   '..omyyymyymmdo..',
+                   '..odmymmymmddo..',
+                   '...odmmdmmddo...',
+                   '....oooooooo....']),
+    'right': (12, 4, ['..........ooo...',
+                      '.......ooolhlo..',
+                      '.....oolhhllyyo.',
+                      '....oyllllyyymdo',
+                      '...odmyyyymmmmdo',
+                      '..odmm..d...ddo.',
+                      '..odm...........',
+                      '..odm...........',
+                      '...od...........']),
+}
+
 def draw_row(name, v, view, sc):
     if name == 'short':
         return short_refit(v, view, sc)
@@ -938,7 +968,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily', 'swept']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
