@@ -93,8 +93,8 @@ export function lookOf(p) {
 // groups: the body (and outfit), and the head's parts (hair, beard, glasses, hat), which a child's body draws dy px
 // lower (PERSON.bodies). bob: whether the head's parts keep the sheet's walking bob (a child's body does not bob).
 // 183b: the parts the sheet has drawn. A sheet still being drawn (PERSON.fallback, the full-colour chibi sheet) shows a
-// part it lacks as the next best: a body type as the plain body, a hair or eye style as the one drawn (never on a bald
-// head). Parts with no counterpart (a hat, a beard) are simply not drawn yet.
+// part it lacks as the next best: a body type as the plain body, an eye style as the one drawn. Parts with no
+// counterpart (a hat) are simply not drawn yet. 183d: its hair and beards are drawn, over a bald head.
 export function drawnPart(part, drawnParts, fallback) {
   if (drawnParts.has(part) || !fallback) return part;
   const plain = part.replace(/\^\w+/, '').replace(/^body:\w+$/, 'body');   // a body type, or the child, as the adult body
@@ -105,11 +105,6 @@ export function drawnPart(part, drawnParts, fallback) {
 }
 const DRAWN = new Set(PERSON.layers.map((b) => b.split('|')[0]));
 const drawn = (part) => drawnPart(part, DRAWN, PERSON.fallback);
-// 183b: the full-colour sheet has no bald head drawn yet: the short hair's shape in the skin colour stands in for it.
-function baldDome(L, col) {
-  if (L.hair !== 'bald' || !PERSON.fallback?.bald) return [];
-  return PERSON.layers.filter((b) => b.startsWith(`${PERSON.fallback.bald}|`)).map((b) => [b, col.skin]);
-}
 // The head's parts, bottom to top. 180b: the face under the hair; 183c: over it on a sheet that says faceOver (the
 // full-colour chibi sheet draws brows and lashes where the short hair's fringe is).
 export function headParts(L, h = '', faceOver = false) {
@@ -138,7 +133,7 @@ export function personParts(p) {
   const h = L.hat && !OPEN_HATS.includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
-    head: [...baldDome(L, col), ...bands(headParts(L, h, PERSON.faceOver))],
+    head: bands(headParts(L, h, PERSON.faceOver)),
     over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
