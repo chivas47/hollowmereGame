@@ -386,6 +386,35 @@ def tufts(view):
     if view == 'up': return (ell(11.5, 16.6, 9.0, 7.6) & ~ell(11.5, 14.2, 7.0, 5.2)) & (YY >= 14) & (YY <= 21)
     return ell(7, 16.5, 3.6, 2.6) & (YY >= 14)
 
+# ---------------------------------------------------------------- short hair, refit
+# Nuno's short hair, fitted to the small head: each pixel samples body.png's hair at the matching place. The eye line
+# stays where it is; above it the hair is 0.7 as tall (its top from row 9 to row 12) and 0.78 as wide about the head's
+# middle (facing right: 0.8 as deep, the face's edge fixed). Eyes and mouth are never covered; the silhouette is
+# re-outlined in the hair's own dark brown.
+FIT = {'down': (11.5, 0.78), 'up': (11.5, 0.78), 'right': (19, 0.8), 'left': (3, 0.8)}   # x anchor, x scale
+def short_refit(v, view, sc):
+    im = stand(v)
+    ax, kx = FIT[view]
+    hair = {}
+    for ty in range(H):
+        for tx in range(W):
+            sx = round(ax + (tx - ax) / kx - 0.01)
+            sy = round(9 + (ty - 12) / 0.7) if ty < 19 else ty + (ty - 19) * 0   # below the eyes: as drawn
+            if not (0 <= sx < W and 0 <= sy < 23) or (view == 'down' and ty >= 22): continue   # not the old jaw's line
+            if PARTS.get((v, sx, sy)) == 'hair':
+                hair[(tx, ty)] = im.getpixel((sx, sy))
+    for q in EYES[view] + MOUTH[view]: hair.pop(q, None)
+    m = none()
+    for x, y in hair: m[y, x] = True
+    d = depth(m)
+    for (x, y), c in list(hair.items()):
+        if d[y, x] == 1 and (x, y) not in sc:          # the outer edge, not where it meets the face
+            l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+            if l > 80: hair[(x, y)] = OUT + (255,)
+    cell = compose(sc, {}, {})
+    for q, c in hair.items(): cell.putpixel(q, c[:3] + (255,))
+    return cell
+
 # ---------------------------------------------------------------- the sheet
 def compose(base, back, front):
     """A cell: the back hair, the body and scalp, the front hair, the eyes kept over it all."""
@@ -397,7 +426,7 @@ def compose(base, back, front):
 
 def draw_row(name, v, view, sc):
     if name == 'short':
-        return stand(v)
+        return short_refit(v, view, sc)
     if name == 'buzz':
         px = dict(sc); buzz(view, px); return compose(px, {}, {})
     if name == 'bald':
