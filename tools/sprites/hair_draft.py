@@ -1,0 +1,448 @@
+# 183d: starter drafts for Nuno's hair sheet, art/person3/hair.png. Each hair style is drawn as its own shape (an outline
+# per view, shaded in the short hair's colours), not built from the short hair; Nuno repaints them. Rows (32 px each),
+# columns down, up, right, left (as art/person3/body.png):
+#   1 scalp (the bare head every style sits on), 2 short (Nuno's art, unchanged), 3-16 the other styles (HAIR order),
+#   17-22 beards (BEARDS order) drawn on the short hair.
+#   python3 tools/sprites/hair_draft.py [art/person3/hair.png] [preview.png] [--force]
+# For now it writes rows 1 and 2 only: the styles below are being redrawn after the scalp is approved.
+# Drafting only: the game never reads this script. Rerunning it overwrites Nuno's painting, so it refuses an existing file
+# unless --force is given.
+import os, sys
+import numpy as np
+from PIL import Image, ImageDraw
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, HERE)
+import person3_split as SPLIT
+
+W, H = 24, 32
+VIEWS = ['down', 'up', 'right', 'left']          # body.png rows and hair.png columns
+HAIR = ['short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly',
+        'coily', 'swept']
+BEARDS = ['full', 'moustache', 'goatee', 'stubble', 'sideburns', 'chinstrap']
+
+# Colours, sampled from the short hair and the face in body.png
+OUT = (104, 54, 30)                               # the hair's outline: the short hair's own dark brown
+RAMP = [(150, 70, 62), (198, 112, 62), (228, 150, 52), (246, 190, 50), (254, 220, 92), (255, 246, 172)]
+SKIN_OUT = (100, 44, 37)                          # the jaw's line in body.png
+SKIN = [(214, 118, 108), (243, 152, 138), (255, 188, 180), (255, 212, 214), (255, 234, 230)]
+
+def hsh(*a):
+    h = 2166136261
+    for v in a:
+        h = ((h ^ (int(v) & 0xffff)) * 16777619) & 0xffffffff
+    return (h >> 8 & 0xffff) / 65535
+
+YY, XX = np.mgrid[0:H, 0:W]
+def ell(cx, cy, rx, ry): return ((XX - cx) / rx) ** 2 + ((YY - cy) / ry) ** 2 <= 1
+def rect(x0, y0, x1, y1): return (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)
+def poly(pts):
+    im = Image.new('L', (W, H)); ImageDraw.Draw(im).polygon(pts, fill=1)
+    return np.array(im).astype(bool)
+def none(): return np.zeros((H, W), bool)
+def mirror(m, shift=23): # x -> shift - x
+    out = none()
+    for x in range(W):
+        if 0 <= shift - x < W: out[:, shift - x] = m[:, x]
+    return out
+
+def depth(m):
+    """4-neighbour distance to the outside of the mask: 1 on its edge."""
+    d = np.where(m, 99, 0)
+    for y in range(H):
+        for x in range(W):
+            if m[y, x] and (x in (0, W - 1) or y in (0, H - 1) or not (m[y - 1, x] and m[y + 1, x] and m[y, x - 1] and m[y, x + 1])):
+                d[y, x] = 1
+    for k in range(2, 6):
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if d[y, x] == 99 and min(d[y - 1, x], d[y + 1, x], d[y, x - 1], d[y, x + 1]) == k - 1: d[y, x] = k
+    return d
+
+def tone(t, ramp):
+    n = len(ramp)
+    return ramp[max(0, min(n - 1, int(t * n)))]
+
+# ---------------------------------------------------------------- the body and the scalp
+body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
+PARTS = SPLIT.split()
+
+def stand(v):
+    return body.crop((0, v * H, W, v * H + H))
+
+# The bald head, drawn here row by row (x from, x to): no pixel of the short hair is kept. Facing you and from behind
+# share a skull; facing right is drawn, facing left mirrors it at 22 - x (which puts the drawn left view's eyes where
+# they are).
+SPANS = {
+    'front': {10: (8, 15), 11: (6, 17), 12: (5, 18), **{y: (4, 19) for y in range(13, 22)}, 22: (5, 18)},
+    'right': {10: (8, 13), 11: (6, 15), 12: (5, 16), 13: (4, 17), 14: (4, 18), 15: (3, 18), 16: (3, 19), 17: (3, 19),
+              18: (3, 19), 19: (3, 19), 20: (3, 19), 21: (4, 19), 22: (5, 19)},
+}
+EYES = {'down': [(x, y) for y in (19, 20, 21) for x in (8, 9, 10, 13, 14, 15)],       # the lash, white and iris boxes
+        'right': [(x, y) for y in (18, 19, 20) for x in (14, 15, 16, 17)],
+        'left': [(x, y) for y in (18, 19, 20) for x in (5, 6, 7, 8)], 'up': []}
+NECK = {'down': [], 'up': [(x, y) for y in (22, 23) for x in range(10, 14)], 'right': [], 'left': []}   # the nape the hair hid
+CHIN = {'down': range(7, 17), 'up': range(7, 17), 'right': range(8, 17), 'left': range(6, 15)}   # row 22: no line under the jaw
+# The back of the collar the short hair hung over (from behind): the collar's own teal
+COLLAR_UP = {(9, 23): (82, 19, 55), (14, 23): (82, 19, 55), (15, 23): (140, 200, 185), (10, 24): (125, 190, 175),
+             (11, 24): (138, 206, 190), (12, 24): (138, 206, 190), (13, 24): (125, 190, 175), (14, 24): (110, 175, 165),
+             (15, 24): (98, 165, 155)}
+
+def skull(view):
+    sp = SPANS['right' if view in ('right', 'left') else 'front']
+    m = none()
+    for y, (x0, x1) in sp.items(): m[y, x0:x1 + 1] = True
+    return mirror(m, 22) if view == 'left' else m
+
+def is_tip(p):
+    """A hair tip left on the collar: warm yellow."""
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*[c / 255 for c in p[:3]])
+    return 25 < h * 360 < 70 and s > 0.4 and 0.25 < l < 0.85     # not the pale neck
+
+def scalp(v, view):
+    """The bald farmer: {(x, y): rgba}. The body from row 23 down as drawn (hair tips on the collar recoloured as the
+    collar, or cleared at its edge), the head repainted in skin, only the eyes kept from the art."""
+    im = stand(v)
+    px = {}
+    for y in range(23, H):
+        for x in range(W):
+            p = im.getpixel((x, y))
+            if p[3]: px[(x, y)] = p
+    for y in (23, 24):                                   # the short hair's tips over the collar
+        for x in range(W):
+            if (x, y) in px and is_tip(px[(x, y)]):
+                near = [px[(x + d, y)] for d in (1, -1, 2, -2) if (x + d, y) in px and not is_tip(px[(x + d, y)])]
+                if near and (x - 1, y) in px and (x + 1, y) in px: px[(x, y)] = near[0]
+                else: del px[(x, y)]
+    sk = skull(view)
+    neck = set(NECK[view])
+    full = sk.copy()
+    for x, y in neck: full[y, x] = True
+    d = depth(full)
+    cx = 11.5 if view in ('down', 'up') else (11 if view == 'right' else 11)
+    for y in range(H):
+        for x in range(W):
+            if not full[y, x]: continue
+            line = d[y, x] == 1 and (x, y) not in neck and not (y == 22 and x in CHIN[view])
+            if line: px[(x, y)] = SKIN_OUT + (255,); continue
+            nx, ny = (x - cx) / 8.5, (y - 16) / 6.5
+            if view == 'down':
+                t = 0.80 - 0.10 * nx - 0.12 * ny - 0.30 * (nx * nx + ny * ny)
+            elif view == 'up':
+                t = 0.72 - 0.10 * nx - 0.30 * ny - 0.25 * (nx * nx + ny * ny)
+            else:
+                f = nx if view == 'right' else -nx                 # toward the face
+                t = 0.74 + 0.08 * f - 0.22 * ny - 0.28 * (nx * nx + ny * ny)
+            if d[y, x] == 2: t -= 0.10
+            if (x, y) in neck: t = 0.30
+            px[(x, y)] = tone(t, SKIN) + (255,)
+    for q in EYES[view]: px[q] = im.getpixel(q)
+    if view == 'up':
+        for q, c in COLLAR_UP.items(): px[q] = c + (255,)
+    shine = {'down': [(7, 12), (8, 12), (6, 13), (7, 13)], 'up': [(7, 12), (8, 12), (6, 13), (7, 13)],
+             'right': [(7, 12), (8, 12), (6, 13), (7, 13)], 'left': [(14, 12), (15, 12), (15, 13), (16, 13)]}[view]
+    for q in shine: px[q] = SKIN[-1] + (255,)
+    ears(view, px)
+    return px
+
+def ears(view, px):
+    o, sh, mid = SKIN_OUT + (255,), SKIN[0] + (255,), SKIN[2] + (255,)
+    if view in ('down', 'up'):                          # a one-pixel ear each side, rows 17 to 20
+        for x0, s in ((3, -1), (20, 1)):
+            px[(x0, 17)] = o; px[(x0 + s, 18)] = o; px[(x0 + s, 19)] = o; px[(x0, 20)] = o
+            px[(x0, 18)] = mid; px[(x0, 19)] = sh
+    else:                                               # side on: a soft C, open to the face
+        dk = (178, 88, 80, 255)
+        ear = {(9, 17): dk, (10, 17): sh, (8, 18): dk, (9, 18): mid, (10, 18): mid, (8, 19): dk, (9, 19): mid,
+               (10, 19): sh, (9, 20): dk, (10, 20): sh}
+        for (x, y), c in ear.items(): px[(22 - x if view == 'left' else x, y)] = c
+
+# ---------------------------------------------------------------- shading a hair shape
+def shade(m, view, flow='v', seed=0, lines=None, cx=None, outline=True, fall=12):
+    """{(x, y): rgb} for a hair mask: outlined, lit from above with a shine band near the top of each column, darker
+    with length, and strands along the flow."""
+    d = depth(m)
+    cx = cx if cx is not None else (11.5 if view in ('down', 'up') else 10.5 if view == 'right' else 12)
+    tops = {x: min([y for y in range(H) if m[y, x]], default=0) for x in range(W)}
+    out = {}
+    for y in range(H):
+        for x in range(W):
+            if not m[y, x]: continue
+            if d[y, x] == 1 and outline: out[(x, y)] = OUT; continue
+            k = y - tops[x]
+            t = 0.78 - 0.34 * min(1, k / fall) - 0.05 * (x - cx) / 8
+            if 2 <= k <= 3 and y <= 14: t += 0.22 * (1 if hsh(seed, x, 7) > 0.3 else 0.3)   # the shine
+            if d[y, x] == 2: t -= 0.16
+            if flow == 'v':   n = hsh(seed, x, (y + int(hsh(seed, x) * 6)) // 6)
+            elif flow == 'w': n = hsh(seed, (x + (y // 2) % 3) // 2, y // 3)
+            elif flow == 'curl': n = hsh(seed, x // 2, (y + (x // 2) % 2) // 2)
+            elif flow == 'coil': n = hsh(seed, x, y)
+            else:             n = hsh(seed, (x + y // 2), y // 4)        # 'd': swept on a slant
+            t += (n - 0.5) * 0.42
+            out[(x, y)] = tone(t, RAMP)
+    for q in (lines or []):
+        if q in out and out[q] != OUT: out[q] = RAMP[0]
+    return out
+
+# ---------------------------------------------------------------- the styles
+# Each style returns (back, front, lines, flow): masks for hair behind the body and over the head, and extra dark
+# strand lines. Shapes are drawn facing you, from behind and facing right; facing left mirrors the right view at 22 - x.
+def cap(view, top=9.0, grow=1.3, low=18):
+    """A close cap over the skull, grown by `grow` px, down to row `low`."""
+    if view in ('down', 'up'):
+        return ell(11.5, 16.6, 7.6 + grow, 16.6 - top) & (YY <= low)
+    m = ell(10.8, 16.6, 7.0 + grow, 16.6 - top)
+    return m & (YY <= low) & ~rect(15, 16, 23, 31)
+
+def face_cut(view, brow=17, open_top=None):
+    """The face's window: what hair must leave bare facing you (down) or facing right (side)."""
+    if view == 'down':
+        top = open_top if open_top is not None else brow
+        return poly([(6.5, brow), (8, top), (15, top), (16.5, brow), (16.5, 23), (6.5, 23)])
+    if view == 'right':
+        return poly([(13, brow), (15, brow - 1), (22, brow - 1), (22, 24), (12, 24)])
+    return none()
+
+def wave(y0, y1, x0, amp, per, ph=0):
+    return [(x0 + amp * np.sin((y - y0) * 2 * np.pi / per + ph), y) for y in range(y0, y1 + 1)]
+
+def strands(cols, y0, y1):
+    return [(x, y) for x in cols for y in range(y0, y1) if hsh(x, y, 3) > 0.25]
+
+def style(name, view):
+    D, U, S = view == 'down', view == 'up', view in ('right', 'left')
+    back, front, lines, flow = none(), none(), [], 'v'
+    if name == 'crop':
+        front = cap(view, 10, 0.7)
+        if D: front &= ~face_cut('down', 16)
+        if S: front = (front & ~face_cut('right', 16)) | (ell(11.5, 17, 1.2, 2.2))
+        if U: front |= ell(11.5, 16, 8.0, 6.2) & (YY <= 20)
+        flow = 'curl'
+    elif name == 'long':
+        if D:
+            front = cap(view, 9) | poly([(3, 15), (6, 16), (6, 22), (7, 26), (4, 28), (2, 26), (2, 18)]) \
+                | poly([(20, 15), (17, 16), (17, 22), (16, 26), (19, 28), (21, 26), (21, 18)])
+            front &= ~poly([(11.5, 12.5), (7, 17), (7, 23), (16, 23), (16, 17)])
+            lines = [(11, 11), (11, 12), (12, 12)] + strands((4, 19), 19, 26)
+        elif U:
+            front = cap(view, 9) | poly([(3, 15), (20, 15), (21, 21), (20, 27), (17, 28), (14, 27), (11, 28), (8, 27), (5, 28), (3, 27), (2, 21)])
+            lines = strands((7, 11, 15), 18, 27)
+        else:
+            front = cap(view, 9) | poly([(3, 14), (11, 15), (12, 20), (11, 25), (9, 28), (6, 28), (3, 27), (2, 21)])
+            front &= ~face_cut('right', 17) | poly([(12, 11), (16, 13), (15, 16), (13, 17)])
+            lines = strands((7,), 19, 26)
+    elif name == 'bob':
+        if D:
+            front = cap(view, 9) | poly([(2.5, 14), (6.5, 15), (6.5, 21), (8, 23), (5, 24), (2.5, 22)]) \
+                | poly([(20.5, 14), (16.5, 15), (16.5, 21), (15, 23), (18, 24), (20.5, 22)])
+            front &= ~face_cut('down', 18)
+            lines = [(x, 17) for x in (8, 11, 14)]
+        elif U:
+            front = cap(view, 9) | (ell(11.5, 17, 9.2, 7) & (YY <= 23)) | rect(3, 15, 20, 21)
+            lines = strands((8, 15), 18, 22)
+        else:
+            front = cap(view, 9) | poly([(3, 14), (13, 15), (13, 22), (11, 24), (5, 24), (2.5, 21)])
+            front &= ~face_cut('right', 18)
+            lines = strands((8,), 19, 22)
+    elif name == 'wavy':
+        flow = 'w'
+        if D:
+            L = wave(15, 27, 2.2, 0.9, 5) ; R = wave(15, 27, 20.8, 0.9, 5, np.pi)
+            Li = wave(17, 27, 6.2, 0.8, 5); Ri = wave(17, 27, 16.8, 0.8, 5, np.pi)
+            front = cap(view, 8.5, 1.8) | poly(L + Li[::-1]) | poly(R + Ri[::-1])
+            front &= ~poly([(9.5, 12.5), (6.6, 17), (6.6, 24), (16.4, 24), (16.4, 17), (14, 15.5)])
+            lines = [(9, 11), (9, 12)] + strands((4, 19), 18, 27)
+        elif U:
+            front = cap(view, 8.5, 1.8) | poly(wave(14, 28, 2.0, 0.9, 5) + wave(14, 28, 21.0, 0.9, 5, np.pi)[::-1])
+            lines = strands((6, 10, 13, 17), 18, 28)
+        else:
+            front = cap(view, 8.5, 1.8) | poly(wave(14, 28, 2.0, 0.9, 5) + wave(15, 28, 11.5, 0.9, 5, np.pi)[::-1])
+            front &= ~face_cut('right', 17) | poly([(12, 10), (17, 12), (16, 16), (13, 17)])
+            lines = strands((6, 9), 18, 27)
+    elif name == 'locs':
+        flow = 'v'
+        drop = lambda x: 25 + int(hsh(x, 11) * 4)
+        if D:
+            ropes = none()
+            for x in list(range(2, 7)) + list(range(17, 22)):
+                ropes |= rect(x, 14, x, drop(x))
+            for x in (7, 8, 15, 16):
+                ropes |= rect(x, 14, x, 17 + (x in (8, 15)))
+            front = cap(view, 9) | ropes
+            front &= ~(face_cut('down', 18, 16) & ~ropes) | ropes
+            front &= ~rect(7, 19, 16, 31)
+            lines = [(x, y) for x in (3, 5, 18, 20) for y in range(15, 30)] + [(x, y) for x in range(4, 20) for y in (12,) if x % 2]
+        elif U:
+            front = cap(view, 9)
+            for x in range(2, 22): front |= rect(x, 14, x, drop(x))
+            lines = [(x, y) for x in range(3, 21, 2) for y in range(14, 30)]
+        else:
+            front = cap(view, 9)
+            for x in range(2, 13): front |= rect(x, 14, x, drop(x))
+            front &= ~face_cut('right', 17)
+            lines = [(x, y) for x in range(3, 13, 2) for y in range(15, 30)]
+    elif name == 'braids':
+        braid = lambda x0, y0, y1: rect(x0, y0, x0 + 2, y1) | rect(x0 + 1, y1 + 1, x0 + 1, y1 + 2)
+        blines = lambda x0, y0, y1: [(x0 + (y % 2) * 2, y) for y in range(y0, y1 + 1)] + [(x0 + 1, y1) for _ in (0,)]
+        if D:
+            front = cap(view, 9, 1.0, 20) & ~face_cut('down', 17, 14) | braid(2, 19, 27) | braid(19, 19, 27)
+            front &= ~poly([(11.5, 12.5), (7, 16), (16, 16)])
+            lines = [(11, 11), (11, 12), (12, 12)] + blines(2, 20, 27) + blines(19, 20, 27)
+        elif U:
+            front = cap(view, 9, 1.0, 21) | braid(5, 20, 28) | braid(16, 20, 28)
+            lines = [(11, y) for y in range(10, 21)] + blines(5, 21, 28) + blines(16, 21, 28)
+        else:
+            front = cap(view, 9, 1.0, 20) & ~face_cut('right', 17) | braid(6, 19, 28)
+            lines = blines(6, 20, 28)
+    elif name == 'ponytail':
+        if D:
+            front = cap(view, 10, 0.8) & ~face_cut('down', 16) | (ell(11.5, 9, 2.6, 1.6))
+            back = poly([(19, 12), (22, 14), (23, 20), (21, 24), (20, 18)])
+            lines = [(10, 9), (13, 9)]
+        elif U:
+            front = cap(view, 10, 0.8, 20) | poly([(9.5, 12), (13.5, 12), (15, 17), (14, 24), (11.5, 27), (9, 24), (8, 17)])
+            lines = [(x, 12) for x in range(10, 14)] + strands((11, 12), 15, 25)
+        else:
+            front = cap(view, 10, 0.8) & ~face_cut('right', 16) | poly([(4, 11), (6, 12), (4, 17), (3, 23), (1, 26), (0, 22), (1, 15)])
+            lines = [(4, 11), (5, 12)] + strands((2,), 16, 24)
+    elif name == 'pigtails':
+        tail = lambda cx: ell(cx, 19.5, 2.2, 6.2) | ell(cx + (1 if cx < 12 else -1), 14.5, 1.6, 1.6)
+        if D:
+            front = cap(view, 9) & ~face_cut('down', 17, 14) | tail(1.8) | tail(21.2)
+            front &= ~poly([(11.5, 12.5), (8, 15), (15, 15)])
+            lines = [(11, 11), (11, 12), (12, 12), (2, 15), (3, 15), (21, 15), (20, 15)] + strands((1, 22), 18, 25)
+        elif U:
+            front = cap(view, 9, 1.3, 20) | tail(1.8) | tail(21.2)
+            lines = [(11, y) for y in range(10, 20)] + [(2, 15), (3, 15), (21, 15), (20, 15)]
+        else:
+            front = cap(view, 9) & ~face_cut('right', 17) | tail(3.5)
+            lines = [(4, 15), (5, 15)] + strands((3,), 18, 25)
+    elif name == 'bun':
+        if D:
+            front = cap(view, 10, 0.9) & ~face_cut('down', 16) | ell(11.5, 7.2, 3.4, 3.0)
+            lines = [(x, 10) for x in range(9, 15)] + [(10, 6), (11, 7), (13, 6)]
+        elif U:
+            front = cap(view, 10, 0.9, 20) | ell(11.5, 8.5, 3.4, 3.0)
+            lines = [(x, 11) for x in range(9, 15)] + [(10, 8), (11, 9), (13, 8)]
+        else:
+            front = cap(view, 10, 0.9) & ~face_cut('right', 16) | ell(6.5, 8.5, 3.2, 3.0)
+            lines = [(8, 10), (9, 11), (5, 8), (6, 9)]
+    elif name == 'curly':
+        flow = 'curl'
+        bumps = lambda cx, cy, rx, ry, n, r: np.any([ell(cx + rx * np.cos(a), cy + ry * np.sin(a), r, r)
+                                                      for a in np.linspace(0, 2 * np.pi, n, endpoint=False)], axis=0)
+        mass = ell(11.5, 15, 9, 7) | bumps(11.5, 15, 9, 7, 14, 1.9)
+        if D:
+            front = mass & (YY <= 23) & ~face_cut('down', 18, 17)
+            front |= ell(9, 16.5, 1.4, 1.4) | ell(14, 16.5, 1.4, 1.4)
+            front &= ~rect(7, 19, 16, 31)
+        elif U:
+            front = mass & (YY <= 24)
+        else:
+            mass = ell(10, 15, 8.5, 7) | bumps(10, 15, 8.5, 7, 13, 1.9)
+            front = mass & (YY <= 24) & ~face_cut('right', 18) | ell(15, 13.5, 2, 2)
+        lines = [(x, y) for x in range(W) for y in range(H) if (x * 3 + y * 2) % 7 == 0 and hsh(x, y) > 0.4]
+    elif name == 'coily':
+        flow = 'coil'
+        if D:
+            front = ell(11.5, 13, 11.2, 8.6) & ~face_cut('down', 17, 16)
+            front &= ~rect(6, 18, 17, 31)
+        elif U:
+            front = ell(11.5, 13.5, 11.2, 9)
+        else:
+            front = ell(9.5, 13, 10, 8.6) & ~face_cut('right', 17)
+        lines = [(x, y) for x in range(W) for y in range(H) if hsh(x, y, 5) > 0.82]
+    elif name == 'swept':
+        flow = 'd'
+        if D:
+            front = cap(view, 9, 1.0) | poly([(4, 12), (6, 8), (10, 6), (13, 7), (11, 9)])
+            front &= ~poly([(17.5, 14), (8, 17), (6.5, 17), (6.5, 23), (17, 23), (17, 14)])
+            lines = [(12, 12), (11, 13), (10, 14), (9, 15), (14, 11), (13, 12)]
+        elif U:
+            front = cap(view, 9, 1.0, 20) | poly([(5, 12), (7, 8), (11, 6), (14, 7), (12, 9)])
+            lines = [(x, y) for x in range(5, 19, 3) for y in range(11, 19) if (x + y) % 4 == 0]
+        else:
+            front = cap(view, 9, 1.0) & ~face_cut('right', 16) | poly([(12, 10), (15, 7), (18, 8), (17, 12), (15, 14)])
+            lines = [(13, 10), (12, 11), (11, 12), (15, 9)]
+    return back, front, lines, flow
+
+def buzz(view, px):
+    """Stubble over the scalp, above the hairline: the skin mixed with the hair's dark mid tone."""
+    sk = skull(view) & (YY <= (20 if view == 'up' else 18))
+    if view == 'down': sk &= ~face_cut('down', 16)
+    if view in ('right', 'left'):
+        sk &= ~(face_cut('right', 16) if view == 'right' else mirror(face_cut('right', 16), 22))
+    for y in range(H):
+        for x in range(W):
+            if sk[y, x] and (x, y) in px:
+                c = px[(x, y)]
+                mix = 0.45 if (x + y) % 2 else 0.6
+                h = RAMP[1]
+                px[(x, y)] = tuple(round(c[i] * (1 - mix) + h[i] * mix) for i in range(3)) + (255,)
+
+def tufts(view):
+    if view == 'down': return ell(3.6, 16, 1.6, 2.8) | ell(19.4, 16, 1.6, 2.8)
+    if view == 'up': return (ell(11.5, 16.6, 9.0, 7.6) & ~ell(11.5, 14.2, 7.0, 5.2)) & (YY >= 14) & (YY <= 21)
+    return ell(7, 16.5, 3.6, 2.6) & (YY >= 14)
+
+# ---------------------------------------------------------------- the sheet
+def compose(base, back, front):
+    """A cell: the back hair, the body and scalp, the front hair, the eyes kept over it all."""
+    im = Image.new('RGBA', (W, H))
+    for (x, y), c in back.items(): im.putpixel((x, y), c + (255,))
+    for (x, y), c in base.items(): im.putpixel((x, y), c)
+    for (x, y), c in front.items(): im.putpixel((x, y), c + (255,))
+    return im
+
+def draw_row(name, v, view, sc):
+    if name == 'short':
+        return stand(v)
+    if name == 'buzz':
+        px = dict(sc); buzz(view, px); return compose(px, {}, {})
+    if name == 'bald':
+        f = tufts(view) if view != 'left' else tufts('right')
+        b, lines, flow = none(), [], 'curl'
+    else:
+        b, f, lines, flow = style(name, view)
+    if view == 'left':
+        b, f, lines = mirror(b, 22), mirror(f, 22), [(22 - x, y) for x, y in lines]
+    back = shade(b, view, flow, seed=hash(name) % 97, lines=lines)
+    front = shade(f, view, flow, seed=hash(name) % 97 + 1, lines=lines)
+    cell = compose(sc, back, front)
+    for (x, y), c in sc.items():          # the eyes stay over any fringe
+        k = PARTS.get((v, x, y))
+        if y < 23 and k in ('eye', 'white') and view != 'up': cell.putpixel((x, y), c)
+    return cell
+
+def build(path, preview, force=False):
+    if os.path.exists(path) and not force:
+        sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
+    rows = ['scalp', 'short']        # 183d, step 1: the bald head for Nuno's review; the styles follow once it is right
+    sheet = Image.new('RGBA', (W * 4, H * len(rows)))
+    for v, view in enumerate(VIEWS):
+        sc = scalp(v, view)
+        for r, name in enumerate(rows):
+            if name == 'scalp':
+                cell = compose(sc, {}, {})
+            elif name.startswith('beard:'):
+                cell = stand(v)
+            else:
+                cell = draw_row(name, v, view, sc)
+            sheet.alpha_composite(cell, (v * W, r * H))
+    sheet.save(path)
+    if preview:
+        Z = 6; pad = 4
+        pv = Image.new('RGBA', ((W * 4 + pad * 3) * Z + 60, H * len(rows) * Z), (96, 140, 80, 255))
+        d = ImageDraw.Draw(pv)
+        for r, name in enumerate(rows):
+            d.text((4, r * H * Z + 8), f'{r + 1}', fill=(255, 255, 255, 255))
+            d.text((4, r * H * Z + 22), name.replace('beard:', 'b:')[:9], fill=(230, 230, 200, 255))
+            for v in range(4):
+                c = sheet.crop((v * W, r * H, v * W + W, r * H + H)).resize((W * Z, H * Z), Image.NEAREST)
+                pv.alpha_composite(c, (60 + v * (W + pad) * Z, r * H * Z))
+        pv.save(preview)
+
+if __name__ == '__main__':
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    os.chdir(ROOT)
+    build(args[0] if args else 'art/person3/hair.png', args[1] if len(args) > 1 else None, '--force' in sys.argv)
