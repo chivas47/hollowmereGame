@@ -572,6 +572,45 @@ GRIDS = {
     },
 }
 
+def wave_grid(spans, view, part=()):
+    """A grid from row spans, filled with a zig-zag strand pattern (S-waves): outlined on the silhouette, a softer dark
+    edge where the hair ends over the face, a shine near the crown and one tone darker below the jaw."""
+    have = {(x, y) for y, segs in spans.items() for x0, x1 in segs for x in range(x0, x1 + 1)}
+    sk = skull('right' if view in ('right', 'left') else view)
+    tones = 'lyyymdmy'                                   # one dark line a wave
+    zig = [0, 1, 2, 3, 3, 2, 1, 0]
+    y0, ys = min(spans), max(spans)
+    rows = []
+    for y in range(y0, ys + 1):
+        row = ''
+        for x in range(2, 22):
+            if (x, y) not in have: row += '.'; continue
+            edge = (x - 1, y) not in have or (x + 1, y) not in have or (x, y - 1) not in have
+            below = (x, y + 1) not in have
+            if edge or (below and not sk[min(y + 1, H - 1), x]): row += 'o'; continue
+            if below or (x, y) in part: row += 'd'; continue
+            t = tones[(x + zig[y % 8]) % 8]
+            if y <= 15 and 8 <= x <= 13 and t != 'd': t = 'h' if (x + y) % 3 == 0 else 'l'   # the crown's shine
+            far = x >= 17 if view in ('down', 'up') else x <= 6 if view == 'left' else False
+            if far or y >= 25: t = {'h': 'l', 'l': 'y', 'y': 'm', 'm': 'm', 'd': 'd'}[t]   # away from the light
+            row += t
+        rows.append(row)
+    return (y0, 2, rows)
+
+WAVY = {
+    'down': {13: [(10, 13)], 14: [(8, 15)], 15: [(7, 16)], 16: [(6, 17)], 17: [(4, 8), (12, 19)],
+             18: [(3, 7), (14, 20)], 19: [(2, 7), (16, 21)], 20: [(3, 7), (16, 20)], 21: [(3, 7), (16, 20)],
+             22: [(2, 7), (16, 21)], 23: [(2, 8), (15, 21)], 24: [(3, 8), (15, 20)], 25: [(3, 8), (15, 20)],
+             26: [(2, 8), (15, 21)], 27: [(3, 7), (16, 20)], 28: [(4, 5), (18, 19)]},
+    'up': {13: [(10, 13)], 14: [(8, 15)], 15: [(7, 16)], 16: [(6, 17)], 17: [(4, 19)], 18: [(3, 20)], 19: [(2, 21)],
+           20: [(3, 20)], 21: [(3, 20)], 22: [(2, 21)], 23: [(2, 21)], 24: [(3, 20)], 25: [(3, 20)], 26: [(2, 21)],
+           27: [(3, 20)], 28: [(4, 5), (8, 9), (14, 15), (18, 19)]},
+    'right': {13: [(11, 14)], 14: [(9, 16)], 15: [(7, 17)], 16: [(6, 18)], 17: [(4, 18)], 18: [(3, 13)], 19: [(2, 13)],
+              20: [(3, 13)], 21: [(3, 13)], 22: [(2, 13)], 23: [(2, 11)], 24: [(3, 11)], 25: [(3, 11)], 26: [(2, 10)],
+              27: [(3, 10)], 28: [(4, 5), (8, 9)]},
+}
+GRIDS['wavy'] = {v: wave_grid(sp, v, part=[(9, 15), (9, 16)] if v == 'down' else ()) for v, sp in WAVY.items()}
+
 def grid_px(name, view):
     g = GRIDS[name]
     y0, x0, rows = g['right' if view == 'left' else view]
@@ -620,7 +659,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
