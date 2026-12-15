@@ -611,6 +611,53 @@ WAVY = {
 }
 GRIDS['wavy'] = {v: wave_grid(sp, v, part=[(9, 15), (9, 16)] if v == 'down' else ()) for v, sp in WAVY.items()}
 
+def loc_grid(cap, ropes, view):
+    """Locs: a cap (row spans) and ropes (x, first row, last row), each two pixels wide and twisted (its light side
+    swaps every two rows), a dark parting between ropes side by side, each rope outlined to its own end."""
+    have, role = set(), {}
+    for y, segs in cap.items():
+        for x0, x1 in segs:
+            for x in range(x0, x1 + 1): have.add((x, y)); role[(x, y)] = ('cap', 0, 0)
+    for i, (x0, ya, yb) in enumerate(ropes):
+        for x in (x0, x0 + 1):
+            for y in range(ya, yb + 1): have.add((x, y)); role[(x, y)] = ('rope', x - x0, i)
+    for (xa, ya, yb), (xb, yc, yd) in zip(ropes, ropes[1:]):
+        if xb == xa + 3:                                  # the parting between two ropes
+            for y in range(max(ya, yc), min(yb, yd)): have.add((xa + 2, y)); role[(xa + 2, y)] = ('gap', 0, 0)
+    gaps = {xa + 2 for (xa, _, _), (xb, _, _) in zip(ropes, ropes[1:]) if xb == xa + 3}
+    sk = skull('right' if view in ('right', 'left') else view)
+    y0, y1 = min(y for _, y in have), max(y for _, y in have)
+    rows = []
+    for y in range(y0, y1 + 1):
+        row = ''
+        for x in range(2, 22):
+            if (x, y) not in have: row += '.'; continue
+            edge = (x - 1, y) not in have or (x + 1, y) not in have or (x, y - 1) not in have
+            below = (x, y + 1) not in have
+            if edge or (below and not sk[min(y + 1, H - 1), x]): row += 'o'; continue
+            if below: row += 'd'; continue
+            kind, c, i = role[(x, y)]
+            if kind == 'gap' or (kind == 'cap' and x in gaps and y >= 15): row += 'd'; continue
+            if kind == 'cap': t = 'h' if 8 <= x <= 13 and y <= 15 and (x + y) % 3 == 0 else 'l' if y <= 15 else 'y'
+            else: t = (('m', 'd'), ('l', 'y'), ('y', 'm'))[(y + 2 * i) % 3][c]   # a twist: a dark notch steps across
+            far = x >= 17 if view in ('down', 'up') else False
+            if far or y >= 25: t = {'h': 'l', 'l': 'y', 'y': 'm', 'm': 'd', 'd': 'd'}[t]
+            row += t
+        rows.append(row)
+    return (y0, 2, rows)
+
+LOC_CAP = {
+    'down': {13: [(10, 13)], 14: [(8, 15)], 15: [(7, 16)], 16: [(6, 17)], 17: [(4, 10), (13, 19)]},
+    'up': {13: [(10, 13)], 14: [(8, 15)], 15: [(7, 16)], 16: [(6, 17)], 17: [(4, 19)]},
+    'right': {13: [(11, 14)], 14: [(9, 16)], 15: [(7, 17)], 16: [(6, 18)], 17: [(4, 18)]},
+}
+LOC_ROPES = {
+    'down': [(3, 17, 27), (6, 17, 26), (9, 17, 18), (13, 17, 18), (16, 17, 26), (19, 17, 27)],
+    'up': [(3, 17, 27), (6, 17, 28), (9, 17, 26), (12, 17, 28), (15, 17, 27), (18, 17, 25)],
+    'right': [(3, 17, 27), (6, 17, 28), (9, 17, 26), (12, 17, 22)],
+}
+GRIDS['locs'] = {v: loc_grid(LOC_CAP[v], LOC_ROPES[v], v) for v in LOC_CAP}
+
 def grid_px(name, view):
     g = GRIDS[name]
     y0, x0, rows = g['right' if view == 'left' else view]
@@ -659,7 +706,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
