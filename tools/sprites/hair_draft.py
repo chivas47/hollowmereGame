@@ -997,6 +997,19 @@ GRIDS['beard:sideburns'] = {   # strips down from the hair along the cheeks, sto
                        'oo']),
 }
 
+GRIDS['beard:chinstrap'] = {   # a thin line from the sideburns along the jaw and under the chin, the lip and cheeks bare
+    'down': (20, 5, ['od..........do',
+                     '.od........do.',
+                     '..od......do..',
+                     '...dmmmmmmd...',
+                     '....oooooo....']),
+    'right': (19, 12, ['d......',
+                       'd......',
+                       'dd.....',
+                       '.dmmmd.',
+                       '..oooo.']),
+}
+
 def draw_beard(name, v, view, sc):
     cell = short_refit(v, view, sc)
     for q, c in grid_px(name, view).items():
@@ -1033,7 +1046,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily', 'swept', 'beard:full', 'beard:moustache', 'beard:goatee', 'beard:stubble', 'beard:sideburns']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun', 'curly', 'coily', 'swept', 'beard:full', 'beard:moustache', 'beard:goatee', 'beard:stubble', 'beard:sideburns', 'beard:chinstrap']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
