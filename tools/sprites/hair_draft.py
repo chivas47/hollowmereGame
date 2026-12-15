@@ -626,6 +626,50 @@ GRIDS = {
                           '....oyyo..........',
                           '.....oo...........']),
     },
+    'ponytail': {
+        'down': (13, 3, ['.......oooo.......',
+                         '.....oolhhloo.....',
+                         '....oyllhllymo....',
+                         '...oymlyyllymdo...',
+                         '...od........do...']),
+        'down_back': (13, 16, ['..oo..',      # the tail, seen behind the head (under it and the ear)
+                               '.oylo.',
+                               '.omylo',
+                               '..omyo',
+                               '...oyo',
+                               '...omo',
+                               '...oyo',
+                               '...omo',
+                               '...odo',
+                               '....o.']),
+        'up': (13, 3, ['.......oooo.......',
+                       '.....oolhhloo.....',
+                       '....oyllhllymo....',
+                       '...oyllmppmlymo...',
+                       '..oyydolyymodymo..',
+                       '.olydyolyymomdymo.',
+                       '.oydymoylymommdmo.',
+                       '.omymmolymdommmdo.',
+                       '..ooooolyymooooo..',
+                       '......olyymo......',
+                       '......oyldmo......',
+                       '......olymdo......',
+                       '.......oydo.......',
+                       '.......omdo.......',
+                       '........oo........']),
+        'right': (13, 2, ['.........oooo......',
+                          '..ooo..oolhhloo....',
+                          '.oylppyllhllyymo...',
+                          'oymdodmyyyymyymmdo.',
+                          'oymolymm..d........',
+                          'oydoymd...d........',
+                          'omyoymd............',
+                          'oydoood............',
+                          'omdo...............',
+                          'oydo...............',
+                          'omdo...............',
+                          '.oo................']),
+    },
 }
 
 def wave_grid(spans, view, part=()):
@@ -714,9 +758,11 @@ LOC_ROPES = {
 }
 GRIDS['locs'] = {v: loc_grid(LOC_CAP[v], LOC_ROPES[v], v) for v in LOC_CAP}
 
-def grid_px(name, view):
+def grid_px(name, view, layer=''):
     g = GRIDS[name]
-    y0, x0, rows = g['right' if view == 'left' else view]
+    key = ('right' if view == 'left' else view) + layer
+    if key not in g: return {}
+    y0, x0, rows = g[key]
     out = {}
     for j, row in enumerate(rows):
         for i, ch in enumerate(row):
@@ -738,7 +784,7 @@ def draw_row(name, v, view, sc):
     if name == 'short':
         return short_refit(v, view, sc)
     if name in GRIDS:
-        cell = compose(sc, {}, {})
+        cell = compose(sc, grid_px(name, view, '_back'), {})   # behind the head: shows only where nothing else is
         for q, c in grid_px(name, view).items():
             if q not in EYES[view] + MOUTH[view]: cell.putpixel(q, c + (255,))
         return cell
@@ -762,7 +808,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
