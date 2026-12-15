@@ -482,6 +482,56 @@ GRIDS = {
                           '..odd...........',
                           '...oo...........']),
     },
+    'long': {
+        'down': (13, 3, ['.......oooo.......',
+                         '.....oolhhloo.....',
+                         '....oylhdllymo....',
+                         '...oyllydmyymdo...',
+                         '..oyymd....dmydo..',
+                         '.olymd......dmymo.',
+                         '.olyd........dmdo.',
+                         '.oymd........dymo.',
+                         '.olmd........dmdo.',
+                         '.oyld........dlmo.',
+                         '.olymo......omydo.',
+                         '.oyldo......odmyo.',
+                         '.omydo......odymo.',
+                         '.odmdo......odmdo.',
+                         '..odo........odo..',
+                         '...o..........o...']),
+        'up': (13, 3, ['.......oooo.......',
+                       '.....oolhhloo.....',
+                       '....oyllhllymo....',
+                       '...oylllhllymdo...',
+                       '..oylymyllymymdo..',
+                       '.oylymdyllydmymdo.',
+                       '.olymydlylydmydmo.',
+                       '.oymydmlymdmydmdo.',
+                       '.olmydmylmdmydmdo.',
+                       '.oymydmlymdmydmdo.',
+                       '.olmydmymdmmydmdo.',
+                       '.oymdmmlmdmmddmdo.',
+                       '.omdmdmmdmdmddmdo.',
+                       '.odmdmdmdmdmdddmo.',
+                       '..oddoddooddoddo..',
+                       '...oo.oo..oo.oo...']),
+        'right': (13, 3, ['........oooo......',
+                          '......oolhhloo....',
+                          '....oyllhllyymo...',
+                          '...oyllyllyymymo..',
+                          '..oylmyllymdmdmdo.',
+                          '.oyllmylymd.......',
+                          '.olymyllmyd.......',
+                          '.oylmylymld.......',
+                          '.olmylyymmd.......',
+                          '.oymlyymdmo.......',
+                          '.olmyymdo.........',
+                          '.oymlymdo.........',
+                          '.olmymddo.........',
+                          '.omdmdmdo.........',
+                          '..odoodo..........',
+                          '...o..o...........']),
+    },
 }
 
 def grid_px(name, view):
@@ -532,7 +582,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
