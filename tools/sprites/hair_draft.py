@@ -708,6 +708,45 @@ GRIDS = {
                           '....omdo...........',
                           '.....oo............']),
     },
+    'bun': {
+        'down': (8, 3, ['.......oooo.......',
+                        '......olhlyo......',
+                        '.....oylhllmo.....',
+                        '.....omylymdo.....',
+                        '......odmmdo......',
+                        '......oppppo......',
+                        '.....oolhhloo.....',
+                        '....oyllhllymo....',
+                        '...oymlyyllymdo...',
+                        '...od........do...']),
+        'up': (8, 3, ['.......oooo.......',
+                      '......olhlyo......',
+                      '.....oylhllmo.....',
+                      '.....omylymdo.....',
+                      '......odmmdo......',
+                      '......oppppo......',
+                      '.....oolhhloo.....',
+                      '....oyllhllymo....',
+                      '...oydllhlyydmo...',
+                      '..oydyllylyymdmo..',
+                      '.oydyylyyylymmdmo.',
+                      '.omymyymyymymmmdo.',
+                      '.ommdmmmdmmmdmddo.',
+                      '..oooooooooooooo..']),
+        'right': (8, 2, ['....oooo...........',
+                         '...olhlyo..........',
+                         '..oylhllmo.........',
+                         '..omylymdo.........',
+                         '...odmmdo..........',
+                         '...oppppooooo......',
+                         '....oymyllhhloo....',
+                         '.....oyllhllyymo...',
+                         '.....odmyyyymyymmo.',
+                         '....odmm..d........',
+                         '....odm...d........',
+                         '....odm............',
+                         '.....od............']),
+    },
 }
 
 def wave_grid(spans, view, part=()):
@@ -846,7 +885,7 @@ def draw_row(name, v, view, sc):
 def build(path, preview, force=False):
     if os.path.exists(path) and not force:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
-    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails']   # 183d: styles join one at a time, each once Nuno approves the one before
+    rows = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun']   # 183d: styles join one at a time, each once Nuno approves the one before
     sheet = Image.new('RGBA', (W * 4, H * len(rows)))
     for v, view in enumerate(VIEWS):
         sc = scalp(v, view)
