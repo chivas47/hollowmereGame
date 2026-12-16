@@ -17,7 +17,7 @@ VIEWS = ['down', 'up', 'right', 'left']
 HAT = {'O': (40, 40, 40), 'D': (240, 160, 72), 'M': (248, 208, 88), 'L': (248, 232, 96)}
 BAND = {'r': (192, 56, 56), 'R': (248, 80, 80)}
 INK = {**HAT, **BAND}
-ROWS = ['straw', 'beanie']
+ROWS = ['straw', 'beanie', 'beret']
 
 # each hat: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x ('up' falls back to 'down')
 GRIDS = {
@@ -35,8 +35,11 @@ GRIDS = {
         'down': (8, 5, ['......OO......', '.....OLMO.....', '....OOOOOO....', '..OOLMLMLMDO..', '.OLMLMLMLMDDO.', 'OLMLMLMLMLMDDO', 'OLMLMLMLMLMDDO', 'OrRrRrRrRrRrrO', 'OrRrRrRrRrRrrO', '.OOOOOOOOOOOO.']),
         'right': (8, 5, ['.......OO......', '......OLMO.....', '.....OOOOOO....', '...OOLMLMLMDO..', '..OLMLMLMLMDDO.', '.OLMLMLMLMLMDDO', 'OLMLMLMLMLMLDDO', 'OrRrRrRrRrRrRrO', 'OrRrRrRrRrRrRrO', '.OOOOOOOOOOOOO.']),   # a pixel deeper at the back, over the hair's nape
     },
+    'beret': {   # a soft flat crown slumped to one side, a stalk on top, a narrow band at the rim
+        'down': (9, 3, ['..........O......', '.......OOOMOOO...', '....OOOLLLLLMMOO.', '..OOLLLLLLLLLMMDO', '.OLLLLLLLLLMMMMDO', 'OMLLLLLLLMMMMMMDO', 'ODMMMMMMMMMMMDDDO', '.OrRRRRRRRRRRRrO.', '..OOOOOOOOOOOOO..']),
+    },
 }
-BRIM = {'straw': 16, 'beanie': 15}   # the hair above this row is trimmed away (it is inside the hat)
+BRIM = {'straw': 16, 'beanie': 15, 'beret': 15}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
     g = GRIDS[name]
