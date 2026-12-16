@@ -12,41 +12,27 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-# straw shades, outline to lit, and a red band: stand-ins the game recolours by brightness
-HAT = {'O': (96, 58, 26), 'D': (168, 116, 52), 'M': (212, 164, 80), 'L': (238, 204, 120), 'H': (255, 236, 172)}
-BAND = {'r': (120, 30, 40), 'R': (182, 52, 56), 'q': (226, 96, 84)}
+# Nuno's straw hat colours (his reference, December 2026): a near-black outline, orange to pale yellow straw, a red band;
+# stand-ins the game recolours by brightness
+HAT = {'O': (40, 40, 40), 'D': (240, 160, 72), 'M': (248, 208, 88), 'L': (248, 232, 96)}
+BAND = {'r': (192, 56, 56), 'R': (248, 80, 80)}
 INK = {**HAT, **BAND}
 ROWS = ['straw']
 
 # each hat: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x ('up' falls back to 'down')
 GRIDS = {
-    'straw': {   # a round crown with a band, a wide flat brim over the brows
-        'down': (10, 3, ['......OOOOOO......',
-                         '.....OLHHLLMO.....',
-                         '.....OLLLLMMO.....',
-                         '.....OqRRRRrO.....',
-                         '..OOOOMMMMMMDOOOO.',
-                         '.OLLLLLLLLMMMMMMDO',
-                         'OLLOOOOOOOOOOOOMDO',
-                         '.OO............OO.']),
-        'up': (10, 3, ['......OOOOOO......',
-                       '.....OLHLLMMO.....',
-                       '.....OLLLMMDO.....',
-                       '.....OqRRRRrO.....',
-                       '..OOOOMMMMMMDOOOO.',
-                       '.OLLLLLLMMMMMMMMDO',
-                       'OLLOOOOOOOOOOOOMDO',
-                       '.OO............OO.']),
-        'right': (10, 3, ['......OOOOOO.......',
-                          '.....OLHHLMMO......',
-                          '.....OLLLLMDO......',
-                          '.....OqRRRRrO......',
-                          '.OOOOOMMMMMMDOOOOO.',
-                          'OLLLLLLLLLLMMMMMMDO',
-                          'OLLOOOOOOOOOOOOOMDO',
-                          '.OO.............OO.']),
+    'straw': {   # Nuno's reference: a domed crown, a deep red band, a thin flat brim over the brows; the same from every side
+        'down': (10, 2, ['........OOOO........',
+                         '......OODMMDOO......',
+                         '.....ODLLMLMLDO.....',
+                         '....ODLLLLDLDLDO....',
+                         '....OrRRRRRRRRrO....',
+                         '.OOOOrRRRRRRRRrOOOO.',
+                         'ODMLLLLLLLLMLDMLLMDO',
+                         '.OOOOOOOOOOOOOOOOOO.']),
     },
 }
+BRIM = {'straw': 16}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
     g = GRIDS[name]
@@ -65,6 +51,9 @@ def build(path, force=False):
     for r, name in enumerate(ROWS):
         for v, view in enumerate(VIEWS):
             cell = hair.crop((v * W, H, v * W + W, 2 * H))   # the short hair
+            scalp = hair.crop((v * W, 0, v * W + W, H))
+            for y in range(BRIM[name]):                       # trimmed to sit inside the hat
+                for x in range(W): cell.putpixel((x, y), scalp.getpixel((x, y)))
             for q, c in grid_px(name, view).items(): cell.putpixel(q, c + (255,))
             sheet.alpha_composite(cell, (v * W, r * H))
     sheet.save(path)
