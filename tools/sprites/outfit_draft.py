@@ -20,6 +20,7 @@ COLS = 5
 COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
 }
+CREAM = (250, 238, 214)   # collars and trims, kept as drawn
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
@@ -69,18 +70,42 @@ def skirt(im, pt, cols, view, seated):
             x0, x1 = min(row) - f, max(row) + f
         for x in range(x0, x1 + 1):
             edge = x in (x0, x1) or y == h
-            t = .25 if edge else .55 - .1 * ((y - w) % 2)
+            t = .25 if edge else .85 if y == h - 1 else .6 if (x - x0) % 2 else .4   # pleats, a lit band above the hem
             im.putpixel((x, y), (cols[0] if (edge and y == h) else ramp(cols, t)) + (255,))
 
-def dress(im, pt, view, col, tone):
-    cols = COLOURS['dress']
+def put(im, q, c):
+    if 0 <= q[0] < W and 0 <= q[1] < H: im.putpixel(q, c + (255,))
+
+def dress(im, pt, view, col, tone, dy):
+    """the shirt in the dress's ramp with a round cream collar, short puffed sleeves over bare arms (front and back),
+    a sash at the waist (a bow behind) and the pleated skirt"""
+    cols = COLOURS['dress']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
     recolour_shirt(im, pt, cols, tone)
     skirt(im, pt, cols, view, col == 4)
     legs = [y for (x, y), k in pt.items() if k == 'pants']
-    if legs:   # a sash on the row above the skirt, over the shirt there
-        w = min(legs) - 1
+    w = (min(legs) - 1) if legs else None
+    if w is not None:
         for (x, y), k in pt.items():
-            if y == w and k in ('shirt', 'ink'): im.putpixel((x, y), cols[1] + (255,))
+            if y == w and k in ('shirt', 'ink'): put(im, (x, y), cols[1])
+    if view in ('down', 'up'):
+        for x, y in shirt:   # sleeves: puffed and lit on the shoulders, the arm bare below
+            if x <= 5 or x >= 18:
+                if y <= n + 2: put(im, (x, y), ramp(cols, .95 if y == n + 1 else .7))
+                elif w is None or y < w: put(im, (x, y), im.getpixel((17, n + 3))[:3] if pt.get((17, n + 3)) == 'skin' else (246, 196, 180))
+        for x in range(7, 17):   # the collar along the neck
+            if (x, n) in shirt: put(im, (x, n), CREAM)
+        if view == 'down':
+            put(im, (9, n + 1), CREAM); put(im, (14, n + 1), CREAM)   # its two rounded points
+        elif w is not None:   # the sash's bow at the back
+            for x, c in ((10, cols[2]), (11, cols[3]), (12, cols[3]), (13, cols[2])): put(im, (x, w), c)
+            put(im, (11, w + 1), cols[1]); put(im, (12, w + 1), cols[1])
+    else:
+        front = max(x for x, y in shirt if y == n) if any(y == n for _, y in shirt) else None
+        if front is not None:
+            for x in range(front - 2, front + 1):
+                if (x, n) in shirt: put(im, (x, n), CREAM)
+            if (front - 1, n + 1) in shirt: put(im, (front - 1, n + 1), CREAM)
 
 OUTFITS = {'dress': dress}
 
@@ -92,7 +117,7 @@ def build(name, force=False):
         for c in range(COLS):
             im = P.cell(body, c, r).copy()
             dy = P.top(im) - P.top(P.cell(body, 0, r))
-            OUTFITS[name](im, parts(im, view, dy), view, c, tone)
+            OUTFITS[name](im, parts(im, view, dy), view, c, tone, dy)
             out.alpha_composite(im, (c * W, r * H))
     path = os.path.join(ROOT, 'art', 'person3', 'outfits', name + '.png')
     if os.path.exists(path) and not force: sys.exit(f'{path} exists (--force to overwrite)')
