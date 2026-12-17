@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -20,6 +20,7 @@ COLOURS = {
                        'P': (80, 78, 254)},   # Nuno's colours again: black frames, brown inlays, the same lens glass
     'sunglasses': {'K': (0, 0, 0), 'D': (40, 44, 60), 'd': (66, 74, 98), 'w': (196, 214, 236)},   # black frames, smoked
                                                                      # lenses lighter toward the bottom, a sky glint
+    'monocle': {'g': (240, 200, 96), 'G': (104, 70, 26), 'c': (60, 38, 14)},   # dark bronze rim so it shows on blond hair, gold glints
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -62,6 +63,25 @@ GRIDS = {
                            '....KDwdK',
                            '....KdddK',
                            '.....KKK.']),
+    },
+    'monocle': {   # a round gold rim over the right eye, clear glass, a chain falling down the cheek to the collar;
+                   # facing left mirrors it onto the other eye, like the hair partings
+        'down': (18, 6, ['..gGG.',
+                         '.g...G',
+                         '.G...G',
+                         '.G...c',
+                         '..ccc.',
+                         '.c....',
+                         '.G....',
+                         'c.....']),
+        'right': (17, 12, ['...gGG.',
+                           '..g...G',
+                           '..G...G',
+                           '..G...c',
+                           '...ccc.',
+                           '.c.....',
+                           '.G.....',
+                           'c......']),
     },
 }
 
