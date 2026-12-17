@@ -20,6 +20,7 @@ COLS = 5
 COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
     'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
+    'cardigan': [(44, 24, 52), (84, 48, 98), (124, 78, 140), (170, 124, 184)],   # plum knit (sage sank into the grass, mustard into blond hair)
     'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
@@ -186,7 +187,40 @@ def overalls(im, pt, view, col, tone, dy):
             q = (fx.get(n + 2, fx[n]) - sgn * 2, n + 2)
             if q in shirt: put(im, q, BRASS)
 
-OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls}
+def cardigan(im, pt, view, col, tone, dy):
+    """a knit cardigan to the waist over the shirt: a V neck opening to a straight front, a lit button band with cream
+    buttons on one side, a ribbed hem and cuffs, the knit's stitches in a light checker"""
+    cols = COLOURS['cardigan']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    w = min(legs) if legs else H
+    if view == 'down':
+        opening = {(x, y) for x, y in shirt if (9 <= x <= 14 and y == n) or (10 <= x <= 13 and y > n)}
+    elif view in ('right', 'left'):
+        fx = {y: (max if view == 'right' else min)(x for x, yy in shirt if yy == y) for _, y in shirt}
+        opening = {(fx[y], y) for y in fx if y >= n}
+    else: opening = set()
+    for q in shirt - opening:
+        t = tone(im.getpixel(q)) + (.06 if (q[0] + q[1]) % 2 else -.06)   # the knit
+        put(im, q, ramp(cols, max(0, min(1, t))))
+    for (x, y) in shirt - opening:   # the ribbed hem along the waist
+        if y == w - 1: put(im, (x, y), ramp(cols, .7 if x % 2 else .3))
+    if view == 'down':
+        for y in range(n + 1, w - 1):
+            for x in (9, 14):
+                if (x, y) in shirt: put(im, (x, y), ramp(cols, .9))
+        for y in (n + 2, n + 4):
+            if (9, y) in shirt: put(im, (9, y), CREAM)
+        for y in range(n + 2, w):   # cuffs: the sleeves' last row ribbed
+            for x in (4, 5, 18, 19):
+                if (x, y) in shirt and (x, y + 1) not in shirt: put(im, (x, y), ramp(cols, .7 if x % 2 else .3))
+    elif view in ('right', 'left'):
+        sgn = 1 if view == 'right' else -1
+        for y in range(n, w - 1):
+            q = (fx[y] - sgn, y) if y in fx else None
+            if q and q in shirt: put(im, q, CREAM if y in (n + 2, n + 4) else ramp(cols, .9))
+
+OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
