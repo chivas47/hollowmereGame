@@ -21,11 +21,12 @@ COLOURS = {
     'beret': ([(112, 28, 48), (154, 42, 64), (194, 70, 90)], [(60, 40, 30), (98, 66, 44)]),            # wine felt, leather rim
     'bucket': ([(122, 116, 66), (162, 154, 94), (198, 190, 128)], [(104, 66, 38), (148, 98, 54)]),      # khaki cotton, brown band
     'cap': ([(30, 96, 62), (46, 138, 86), (86, 180, 112)], [(196, 146, 40), (236, 190, 72)]),          # green crown, mustard peak
+    'garland': ([(46, 104, 44), (74, 146, 60), (120, 188, 86)], [(206, 78, 124), (248, 152, 184)]),    # leaves, pink flowers
 }
 def ink(name):
     (d, m, l), (r, R) = COLOURS[name]
     return {'O': OUTLINE, 'D': d, 'M': m, 'L': l, 'r': r, 'R': R}
-ROWS = ['straw', 'beanie', 'beret', 'bucket', 'cap']
+ROWS = ['straw', 'beanie', 'beret', 'bucket', 'cap', 'garland']
 
 # each hat: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x ('up' falls back to 'down')
 GRIDS = {
@@ -54,8 +55,12 @@ GRIDS = {
         'up': (10, 5, ['.....OOOO.....', '...OOLLDMOO...', '..OLLLLDMMDO..', '.OLLLLLDMMMDO.', 'OLLLLLLDMMMDDO', 'ODMMMMrRrMMDDO', '.OOOOOOOOOOOO.']),
         'right': (10, 5, ['.....OOOO........', '...OOLLLMOO......', '..OLLLLMMMDO.....', '.OLLLLMMMMMDO....', 'OLLLLLMMMMMDDO...', 'ODMMMMMMMMMMRRRRO', '.OOOOOOOOOOOOOOO.']),
     },
+    'garland': {   # a band of leaves with two flowers, sitting on the hair (no trim)
+        'down': (13, 5, ['...OO....OO...', '.OORrOOOORrOO.', 'OLMRRMLMMRRMDO', 'OMDMMDDMDMMDDO', '.O..........O.']),
+        'right': (13, 6, ['...OO....OO...', '.OORrOOOORrOO.', 'OLMRRMLMMRRMDO', 'OMDMMDDMDMMDDO', '.O..........O.']),
+    },
 }
-BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16, 'cap': 15}   # the hair above this row is trimmed away (it is inside the hat)
+BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16, 'cap': 15, 'garland': 0}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
     g, INK = GRIDS[name], ink(name)
