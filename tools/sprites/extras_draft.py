@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant', 'beads']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant', 'beads', 'satchel']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -32,6 +32,8 @@ COLOURS = {
     'pendant': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (255, 128, 136), 'E': (176, 28, 52)},
                 # the chain's gold, a ruby lit top left (an emerald sank into the teal shirt)
     'beads': {'a': (224, 72, 72), 'b': (250, 238, 214), 'c': (64, 124, 220)},   # painted wooden beads: red, cream, blue
+    'satchel': {'D': (88, 54, 28), 'M': (146, 94, 48), 'L': (196, 136, 72), 'y': (232, 196, 80)},
+                # tan leather, dark seams, a brass buckle; the game recolours the leather like a hat
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -174,6 +176,35 @@ GRIDS = {
         'right': (23, 11, ['ab...',
                            '..cb.',
                            '....a']),
+    },
+    'satchel': {   # a leather bag on the left hip, its darker strap across the chest from the right shoulder
+        'down': (23, 8, ['M..........',
+                         '.M.........',
+                         '..MM.......',
+                         '....M......',
+                         '.....DLLLD.',
+                         '.....DLLLD.',
+                         '.....DDyDD.',
+                         '.....DMMMD.',
+                         '.....DDDDD.']),
+        'up': (23, 5, ['..........M',
+                       '.........M.',
+                       '.......MM..',
+                       '......M....',
+                       '.....M.....',
+                       'DM.........',
+                       'DM.........',
+                       'DM.........',
+                       'DD.........']),
+        'right': (23, 5, ['........M.',
+                          '.......M..',
+                          '......M...',
+                          '.....M....',
+                          'DLLLD.....',
+                          'DLLLD.....',
+                          'DDyDD.....',
+                          'DMMMD.....',
+                          'DDDDD.....']),
     },
 }
 
