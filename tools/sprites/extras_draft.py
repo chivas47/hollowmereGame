@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -28,6 +28,7 @@ COLOURS = {
     'drops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (130, 224, 255), 'E': (36, 110, 196)},
               # a gold hook and link, a blue gem lit at its top
     'hoops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'c': (150, 104, 30)},   # gold lit at the lobe, shaded at the bottom
+    'chain': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold links, lit and shaded in turn
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -139,6 +140,15 @@ GRIDS = {
                        'G.G..........G.G',
                        '.c............c.']),
         'right': (20, 8, ['.g.', 'G.G', 'G.G', '.c.']),
+    },
+    'chain': {   # a fine gold chain round the neck, dipping in a U on the chest; links alternate lit and shaded
+        'down': (23, 8, ['g......G',
+                         '.G....g.',
+                         '..gGgG..']),
+        'up': (23, 8, ['gGgGgGgG']),
+        'right': (23, 11, ['gG...',
+                           '..gG.',
+                           '....g']),
     },
 }
 
