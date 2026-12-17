@@ -13,26 +13,29 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
 ROWS = ['stretch']
-COL = {'K': (22, 13, 32), 'C': (151, 224, 208), 'c': (81, 161, 159), 'd': (54, 36, 45),
-       'S': (255, 211, 175), 's': (218, 149, 135), 'p': (48, 0, 32)}
+# Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
+COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
+       'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30)}
 
 def grid(y0, x0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
 def mirror(px): return {(W - 1 - x, y): c for (x, y), c in px.items()}
 
-# The near arm raised beside the head, hand at the ear (the person's right facing you; mirrored for the other arm)
-ARM_UP = grid(16, 0, ['.KK...',
-                      'KSSK..',
-                      'KSsK..',
-                      'KSsK..',
-                      'KCcK..',
-                      '.KCc..',
-                      '..KCc.',
-                      '...KCc'])
-# The hanging arm taken off facing you: the torso's side gets the outline
-ARM_OFF = {**{(4, y): '-' for y in range(24, 28)}, **{(5, y): 'K' for y in range(24, 28)}, (6, 26): 'c'}   # (6, 26): the old hand
-# From the side: the hand that hung in front of the hip, now shirt and trousers
-SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'p', (12, 28): 'p'}
+# The arm raised beside the head, the hand at the ear (the person's right facing you; mirrored for the other arm): the
+# sleeve from the shoulder (columns 4-6, row 23) out and up, the hand above its cuff
+ARM_UP = grid(16, 0, ['.KK.....',
+                      'KSSK....',
+                      'KSsK....',
+                      'KCcK....',
+                      'KCcK....',
+                      '.KCcK...',
+                      '..KCcK..',
+                      '...KCcK.'])
+# The hanging arm taken off facing you: its columns 4-6 (outline, sleeve, shade, the hand at row 26) cleared, the
+# torso's side (column 7) outlined
+ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(24, 28)}, **{(7, y): 'K' for y in range(24, 27)}}
+# From the side: the hand that hung at the hip (columns 11-12, rows 27-29) gives way to the shirt and the trousers
+SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'C', (12, 28): 'C', (11, 29): 'p', (12, 29): 'p'}
 
 POSES = {
     'stretch': {   # both arms up beside the head, a morning stretch
