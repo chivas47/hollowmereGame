@@ -21,8 +21,9 @@
 # the face with it, and the sheet's bobs and seat say how far. The face is drawn over the hair on this sheet
 # (data: faceOver), since the art puts brows and lashes where the short hair's fringe is.
 #
-# Hair and beards (183d) follow the head the same way. Not drawn yet (fall back in data/people.js): the idle poses
-# (the stand), the child and the body types (the adult), hats and clothes.
+# Hair and beards (183d) follow the head the same way. 183e: hats, extras, jewels, the satchel, outfits, the child and
+# the body types come from tools/sprites/person3_worn.py. Not drawn yet (fall back in data/people.js): the idle poses
+# (the stand).
 import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -204,8 +205,47 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             for part, views in hairs.items():
                 for (x, y), (k, rgba) in views[view].items():
                     put(f'{part}|{k}', col(v, c), x, y + dy, rgba, k)
-    order = list(BODY.values()) + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] \
-        + [f'{part}|{k}' for part in hairs for k in HAIR_SUB if f'{part}|{k}' in bands]
+    # 183e: what people wear, the child and the body types (tools/sprites/person3_worn.py)
+    import person3_worn as WORN
+    hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
+    dressed = WORN.outfits(body.convert('RGBA'))
+    tint = lambda part, k: k if k in ('ink', 'skin') else f'{part}~{k}'   # each worn part's grey from its own range
+    seen = {}
+    for part, views in {**hats, **worn}.items():
+        for view, px in views.items(): seen[f'{part}|{view}'] = {q: (tint(part, k), c) for q, (k, c) in px.items()}
+    for part, views in dressed.items():
+        for view, cols in views.items():
+            for c, px in enumerate(cols): seen[f'{part}|{view}|{c}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in px.items()}
+    grey.update({k: f for k, f in greys(seen).items() if '~' in k})
+    TYPES = WORN.TYPES.TYPES
+    for v, view in enumerate(VIEWS):
+        stand_px = fr[view][0][0]
+        for c, (px, dy) in enumerate(fr[view]):
+            column, seated = col(v, c), c == SEAT_COL
+            lines = WORN.frame_lines(px, dy)
+            for part, views in {**under, **hats, **worn}.items():   # drawn at the stand, placed where the head is
+                placed = {(x, y + dy): kc for (x, y), kc in views[view].items()}
+                for (x, y), (k, rgba) in placed.items(): put(f'{part}|{k}', column, x, y, rgba, tint(part, k) if part in hats or part in worn else k)
+                if part.startswith('gear:'):
+                    for t in TYPES:
+                        for (x, y), (k, rgba) in WORN.typed(placed, t, lines, view, seated).items(): put(f'{part}^{t}|{k}', column, x, y, rgba, tint(part, k))
+            for part, views in dressed.items():
+                for t in [''] + TYPES:
+                    opx = views[view][c] if not t else WORN.typed(views[view][c], t, lines, view, seated)
+                    for (x, y), (k, rgba) in opx.items(): put(f'{part}{"^" + t if t else ""}|{k}', column, x, y, rgba, tint(part, k))
+            for t in TYPES:
+                for (x, y), (k, rgba) in WORN.typed(px, t, lines, view, seated).items():
+                    if k in BODY: put(BODY[k].replace('body|', f'body^{t}|'), column, x, y, rgba, k)
+            for (x, y), (k, rgba) in WORN.child(px, stand_px, view, dy, seated).items():
+                if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
+    WORN_SUB = ['skin', 'shirt', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
+    bodies = [b.replace('body|', f'body{t}|') for t in [f'^{t}' for t in TYPES] + [':child'] for b in BODY.values()]
+    worn_parts = [*dressed, *[f'{p}^{t}' for p in dressed for t in TYPES], 'gear:bag', *[f'gear:bag^{t}' for t in TYPES],
+                  *[p for p in worn if not p.startswith('gear:')], *hats]
+    order = list(BODY.values()) + [b for b in bodies if b in bands] \
+        + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] \
+        + [f'{part}|{k}' for part in [*hairs, *under] for k in HAIR_SUB if f'{part}|{k}' in bands] \
+        + [f'{part}|{k}' for part in worn_parts for k in WORN_SUB if f'{part}|{k}' in bands]
     img = Image.new('RGBA', (W * columns, H * len(order)), (0, 0, 0, 0))
     for n, band in enumerate(order):
         for column, px in bands[band].items():
@@ -214,6 +254,10 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
     stand_col = {view: col(v, 0) for v, view in enumerate(VIEWS)}
     hands = {view: [hand_points(fr[view][c][0]) for c in range(STEPS)] for view in VIEWS}
+    body_hands = {t: {view: [hand_points(WORN.typed(fr[view][c][0], t, WORN.frame_lines(*fr[view][c]), view, False))
+                             for c in range(STEPS)] for view in VIEWS} for t in TYPES}
+    body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False))
+                                  for c in range(STEPS)] for view in VIEWS}
     umbrella = {view: [hands[view][0][1 if view in ('down', 'right') else 0][0], hands[view][0][0][1] - 2] for view in VIEWS}
     bobs = [fr['down'][c][1] for c in range(STEPS)]
     A = anchors({**stand, 'down': {**stand['down'], **hairs['hair:short']['down']}}); A['seat'] = fr['down'][SEAT_COL][1]
@@ -228,8 +272,10 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'styles': {'hair': sorted(n for n in HAIR_ROWS[1:] if ':' not in n),
                        'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()}},
             'fallback': {'eyes': 'round'},   # data/people.js: a style not drawn yet
-            'bodies': {'adult': {'dy': 0, 'bob': True}},
-            'hands': {'adult': hands},
+            'openHats': WORN.OPEN_HATS,   # 183e: hats drawn over the whole hair on this sheet (no @hat trim)
+            'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': WORN.CHILD.CHILD_DY, 'bob': False},
+                       **{t: {'dy': {'tall': -2, 'petite': 2}.get(t, 0), 'bob': True} for t in TYPES}},
+            'hands': {'adult': hands, **body_hands},
             'layers': order}
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person_full.py (do not edit by hand): the layout of assets/sprites/person3.png.\n')

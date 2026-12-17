@@ -1,0 +1,80 @@
+# 183e: draft body types for Nuno to repaint: art/person3/body-<type>.png in body.png's layout (rows down, up, right,
+# left; columns stand, step a, pass, step b, seated). As on the older sheets (person.py 180d), each type is the adult's
+# frames reshaped, not redrawn, so every outfit and extra can follow it by the same rule; at 24 x 32:
+#   slim    from the collar down a pixel narrower each side: the torso loses its two middle columns, each leg facing you
+#           or away its inner column (the gap between the legs stays); from the side only the torso
+#   broad   from the collar to the waist a pixel wider each side (the two middle columns doubled); the legs as they are
+#   round   from two rows below the collar to the waist a pixel wider each side: a belly (from the side, in front)
+#   tall    two rows more: a chest row and a leg row doubled, the head two rows higher
+#   petite  two rows less: a chest row and a leg row taken out, the head two rows lower
+# Seated, the legs come forward, so tall and petite change two torso rows there instead.
+#   python3 tools/sprites/body_types_draft.py [type ...] [--force]
+import os, sys
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, HERE)
+import person_full as P
+
+W, H = 24, 32
+CX = W // 2
+ROWS = ['down', 'up', 'right', 'left']
+COLS = 5
+TYPES = ['slim', 'broad', 'round', 'tall', 'petite']
+
+def reshape(px, t, collar, hips, view, seated):
+    """{(x, y): rgba} reshaped; collar the shirt's first row, hips the trousers' first row in this frame"""
+    side = view in ('right', 'left')
+    out = {}
+    if t in ('slim', 'broad', 'round'):
+        lo = collar + 2 if t == 'round' else collar
+        hi = hips - 1 if (t != 'slim' or side) else H - 1
+        for (x, y), c in px.items():
+            if not lo <= y <= hi: out[(x, y)] = c; continue
+            if t == 'slim':
+                drop = (CX - 2, CX + 1) if y >= hips else (CX - 1, CX)   # legs: each one's inner column
+                if x in drop: continue
+                out[(x + (1 if x < drop[0] else 0) if x < CX else x - (1 if x > drop[1] else 0), y)] = c
+            elif t == 'round' and side:   # in profile the belly is in front only
+                front = x >= CX if view == 'right' else x < CX
+                out[(x + (1 if view == 'right' else -1) if front else x, y)] = c
+                if x in (CX - 1, CX): out[(x, y)] = c
+            else:
+                out[(x - 1 if x < CX else x + 1, y)] = c
+                if x in (CX - 1, CX): out[(x, y)] = c   # the middle doubled
+        return out
+    sgn = -1 if t == 'tall' else 1
+    chest, leg = collar + 2, hips + 1   # the rows doubled or taken out
+    cut = [chest, chest + 1] if seated else [chest, leg]   # seated, two torso rows: the head moves as far either way
+    for (x, y), c in px.items():
+        n = sum(1 for r in cut if y < r)   # how many cut rows are below this pixel: it moves that far
+        if t == 'tall':
+            out[(x, y - n)] = c
+            if y in cut: out[(x, y - n - 1)] = c   # the row doubled
+        else:
+            if y in cut: continue
+            out[(x, y + n)] = c
+    return out
+
+def build(t, force=False):
+    body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
+    out = Image.new('RGBA', body.size)
+    for r, view in enumerate(ROWS):
+        stand = P.cell(body, 0, r)
+        for c in range(COLS):
+            im = P.cell(body, c, r)
+            dy = P.top(im) - P.top(stand)
+            parts = {q: k for q, (k, _) in P.split_frame(im, view, 0).items()}
+            collar = 23 + dy
+            legs = [y for (x, y), k in parts.items() if k == 'pants' and y >= collar]
+            hips = min(legs) if legs else H
+            px = {(x, y): im.getpixel((x, y)) for x in range(W) for y in range(H) if im.getpixel((x, y))[3]}
+            cell = Image.new('RGBA', (W, H))
+            for (x, y), p in reshape(px, t, collar, hips, view, c == 4).items():
+                if 0 <= x < W and 0 <= y < H: cell.putpixel((x, y), p)
+            out.alpha_composite(cell, (c * W, r * H))
+    path = os.path.join(ROOT, 'art', 'person3', f'body-{t}.png')
+    if os.path.exists(path) and not force: sys.exit(f'{path} exists (--force to overwrite)')
+    out.save(path)
+
+if __name__ == '__main__':
+    for t in [a for a in sys.argv[1:] if not a.startswith('--')] or TYPES: build(t, '--force' in sys.argv)

@@ -5,7 +5,7 @@ import { PERSON as drawn, peopleSet, bigPeople, fill, PEOPLE_SET } from '../src/
 import { PERSON as SMALL } from '../src/data/personSheet.js';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
-import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS } from '../src/data/people.js';
+import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS, OUTFITS, EXTRAS, EARRINGS, NECKLACES, BODY_TYPES } from '../src/data/people.js';
 import { gradient } from '../src/render/ramp.js';
 
 test('the flag picks a sheet; players still get the 16 x 20 one', () => {
@@ -55,8 +55,9 @@ test('a part the full-colour sheet has not drawn yet falls back to the next best
   const has = new Set(PERSON3.layers.map((b) => b.split('|')[0])), F = PERSON3.fallback;
   assert.equal(drawnPart('hair:bob', has, F), 'hair:bob');              // 183d: drawn now
   assert.equal(drawnPart('eyes:sleepy', has, F), 'eyes:round');         // an eye style not drawn yet
-  assert.equal(drawnPart('body^broad', has, F), 'body');
-  assert.equal(drawnPart('hat:straw', has, F), 'hat:straw');            // nothing to stand in: not drawn yet
+  assert.equal(drawnPart('body^stout', has, F), 'body');               // a body type not drawn: the plain body
+  assert.equal(drawnPart('body^broad', has, F), 'body^broad');          // 183e: drawn now
+  assert.equal(drawnPart('hat:fez', has, F), 'hat:fez');                // nothing to stand in: not drawn
   assert.equal(drawnPart('hair:bob', has, undefined), 'hair:bob');      // the other sheets: as they are
 });
 
@@ -109,4 +110,31 @@ test('the walk sinks a pixel on each step and the seated frames are their own, t
     assert.ok(!stand.has(PERSON3.seated[d]), `${d} seated is drawn`);
     assert.ok(PERSON3.seated[d] >= PERSON3.steps * 4 && PERSON3.seated[d] < PERSON3.columns);
   }
+});
+
+// 183e: hats, extras, jewels, the satchel, outfits, the child and the body types, from art/person3.
+test('everything a look can wear is drawn on the chibi sheet, on every body', () => {
+  const has = (part) => PERSON3.layers.some((b) => b.startsWith(`${part}|`));
+  for (const k of SMALL.styles.hat) assert.ok(has(`hat:${k}`), `hat:${k}`);   // every hat the game offers
+  for (const k of Object.keys(EXTRAS)) assert.ok(has(`extra:${k}`), `extra:${k}`);
+  for (const k of [...Object.keys(EARRINGS), ...Object.keys(NECKLACES)]) assert.ok(has(`jewel:${k}`), `jewel:${k}`);
+  for (const t of ['', ...Object.keys(BODY_TYPES).map((t) => `^${t}`)]) {
+    assert.ok(has(`body${t}`) && has(`gear:bag${t}`), `body${t}`);
+    for (const k of Object.keys(OUTFITS)) assert.ok(has(`outfit:${k}${t}`), `outfit:${k}${t}`);
+  }
+  assert.ok(has('body:child'));
+  for (const k of PERSON3.styles.hair) assert.ok(has(`hair:${k}@hat`), `hair:${k}@hat`);   // trimmed under a hat
+  const tinted = new Set(PERSON3.layers.map((b) => b.split('|')[1]));
+  for (const k of ['hat', 'band', 'scarf', 'jewel', 'bag', 'acc']) assert.ok(tinted.has(k), `a ${k} band`);
+});
+
+test('a child and the body types: heads where their bodies put them, hands for every step', () => {
+  const B = PERSON3.bodies;
+  assert.ok(B.child.dy > 0 && B.child.bob === false, 'a child: the head lower, no walking bob');
+  assert.ok(B.tall.dy < 0 && B.petite.dy > 0 && B.slim.dy === 0 && B.broad.dy === 0 && B.round.dy === 0);
+  for (const k of ['child', ...Object.keys(BODY_TYPES)]) for (const d of ['down', 'up', 'left', 'right']) {
+    assert.equal(PERSON3.hands[k][d].length, PERSON3.steps, `${k} ${d}`);
+    for (const step of PERSON3.hands[k][d]) for (const [x, y] of step) assert.ok(Math.abs(x) < 12 && y < 0, `${k} ${d} ${x},${y}`);
+  }
+  assert.ok(PERSON3.openHats.includes('hood') && PERSON3.openHats.includes('garland'), 'the hood shows the fringe');
 });
