@@ -21,6 +21,7 @@ COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
     'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
     'cardigan': [(44, 24, 52), (84, 48, 98), (124, 78, 140), (170, 124, 184)],   # plum knit (sage sank into the grass, mustard into blond hair)
+    'apron': [(96, 84, 72), (176, 164, 146), (222, 212, 192), (250, 246, 236)],   # unbleached canvas
     'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
@@ -220,7 +221,50 @@ def cardigan(im, pt, view, col, tone, dy):
             q = (fx[y] - sgn, y) if y in fx else None
             if q and q in shirt: put(im, q, CREAM if y in (n + 2, n + 4) else ramp(cols, .9))
 
-OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan}
+def apron(im, pt, view, col, tone, dy):
+    """a canvas apron over whatever is worn: a bib on a neck strap, tied at the waist, its skirt over the thighs with a
+    pocket; from behind only the ties show (a bow at the waist, the strap round the neck)"""
+    cols = COLOURS['apron']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
+    body = {q for q, k in pt.items() if k in ('shirt', 'pants', 'ink', 'skin')}
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    w = min(legs) if legs else H
+    feet = [y for (x, y), k in pt.items() if k == 'shoes']
+    h = min(w + 1, (min(feet) - 1) if feet else H - 2)
+    ties = cols[1]
+    if view == 'down':
+        for y in range(n + 1, h + 1):
+            x0, x1 = (9, 14) if y < w else (8, 15)
+            for x in range(x0, x1 + 1):
+                if y < w and (x, y) not in shirt: continue
+                edge = x in (x0, x1) or y == h
+                put(im, (x, y), cols[0] if (y == h and y >= w) else ramp(cols, .3 if edge else .6 if y < w else .5))
+        for x in (9, 14):
+            if (x, n) in shirt: put(im, (x, n), ties)
+        for x, y in shirt:   # the ties round the waist, under the arms
+            if y == w - 1 and 6 <= x <= 17 and not 9 <= x <= 14: put(im, (x, y), ties)
+        for x in (10, 11, 12, 13):   # the pocket's stitched top on the skirt
+            if h > w: put(im, (x, w), ramp(cols, .25 if x in (10, 13) else .9))
+    elif view == 'up':
+        for x, y in shirt:
+            if y == w - 1 and 6 <= x <= 17: put(im, (x, y), ties)
+        for x, c in ((10, cols[2]), (11, cols[3]), (12, cols[3]), (13, cols[2])): put(im, (x, w - 1), c)
+        put(im, (11, w), ties); put(im, (12, w), ties)
+        for x in range(9, 15):
+            if (x, n) in shirt: put(im, (x, n), ties)
+    else:
+        sgn = 1 if view == 'right' else -1
+        fx = {}
+        for x, y in body:
+            if y >= n + 1 and y <= h: fx[y] = (max if view == 'right' else min)(fx.get(y, x), x)
+        for y in range(n + 1, h + 1):
+            if y not in fx: continue
+            for d in range(2 if y < w else 3):
+                put(im, (fx[y] + (sgn if y >= w else 0) - sgn * d, y), cols[0] if y == h and y >= w else ramp(cols, .6 if d else .85))
+        for x, y in shirt:
+            if y == w - 1 and (x - fx.get(y, x)) * sgn < -1: put(im, (x, y), ties)
+
+OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan, 'apron': apron}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
