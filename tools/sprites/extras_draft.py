@@ -20,7 +20,8 @@ COLOURS = {
                        'P': (80, 78, 254)},   # Nuno's colours again: black frames, brown inlays, the same lens glass
     'sunglasses': {'K': (0, 0, 0), 'D': (40, 44, 60), 'd': (66, 74, 98), 'w': (196, 214, 236)},   # black frames, smoked
                                                                      # lenses lighter toward the bottom, a sky glint
-    'monocle': {'g': (240, 200, 96), 'G': (104, 70, 26), 'c': (60, 38, 14)},   # dark bronze rim so it shows on blond hair, gold glints
+    'monocle': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
+                'P': (80, 78, 254)},   # the round glasses' colours: black rim, brown inlay and chain links, the same glass
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -64,24 +65,22 @@ GRIDS = {
                            '....KdddK',
                            '.....KKK.']),
     },
-    'monocle': {   # a round gold rim over the right eye, clear glass, a chain falling down the cheek to the collar;
-                   # facing left mirrors it onto the other eye, like the hair partings
-        'down': (18, 6, ['..gGG.',
-                         '.g...G',
-                         '.G...G',
-                         '.G...c',
-                         '..ccc.',
-                         '.c....',
-                         '.G....',
-                         'c.....']),
-        'right': (17, 12, ['...gGG.',
-                           '..g...G',
-                           '..G...G',
-                           '..G...c',
-                           '...ccc.',
-                           '.c.....',
-                           '.G.....',
-                           'c......']),
+    'monocle': {   # one lens of the round glasses over the right eye, no bridge or arm, a short chain off its bottom
+                   # corner; facing left mirrors it onto the other eye, like the hair partings
+        'down': (18, 5, ['..KBK.',
+                         '.KGggK',
+                         '.KggPK',
+                         '.KqGGK',
+                         '.KKKB.',
+                         'B.....',
+                         'K.....']),
+        'right': (17, 12, ['..KKKK.',
+                           '.KggggK',
+                           '.KgGPPK',
+                           '.KGGqqK',
+                           '..KKKK.',
+                           '.B.....',
+                           'K......']),
     },
 }
 
