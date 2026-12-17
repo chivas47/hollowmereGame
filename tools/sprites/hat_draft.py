@@ -62,12 +62,12 @@ GRIDS = {
     },
     'hood': {   # a hoodie's hood (Nuno's references): a round soft hood, its edge a lit roll of cloth round the face, shadow
                 # inside, drawstrings (the band) hanging on the chest
-        'down': (9, 2, ['......OOOOOOOO......', '....OOOLLLLMMOOO....', '...OOLLLLLMMMMMOO...', '..OOLLLLLLMMMMMMOO..', '.OOLLLLLLLLLLLMMMOO.', '.OLLLLLSSSSSSLMMMDO.', '.OLLLLSSSSSSSSLMDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OOMML........LDDOO.', '..OOOOO......OOOOO..', '........R..R........', '........R..R........', '........r..r........']),
+        'down': (9, 2, ['.......OOOOOO.......', '....OOOOLLLMOOOO....', '...OOLLLLLMMMMMOO...', '..OOLLLLLLMMMMMMOO..', '.OOLLLLLLMMMMMMMMOO.', '.OLLLLLLLLLLLLMMMDO.', '.OLLLL........LMDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OOMML........LDDOO.', '..OOOOLLLLLLLLOOOO..', '........R..R........', '........R..R........', '........r..r........']),
         'up': (9, 2, ['......OOOOOOOO......', '....OOOLLLLMMOOO....', '...OOLLLLLMMMMMOO...', '..OOLLLLLLMMMMMMOO..', '.OOLLLLLLMMMMMMMMOO.', '.OLLLLLLMMMMMMMMMDO.', '.OLLLLLLMMMMMMMMDDO.', '.OLLLLLMMMMMMMMDDDO.', '.OLLLLMMMMMMMMMDDDO.', '.OLLLLMMMMMMMMDDDDO.', '.OLLLMMMMMMMMDDDDDO.', '.OLLMMMMMMMMMDDDDDO.', '.OLLMMMMMMMMDDDDDDO.', '.OOMMMMMMMMDDDDDDOO.', '..OOOOOOOOOOOOOOOO..', '....................', '....................', '....................']),
         'right': (9, 2, ['.....OOOOOOO........', '...OOOLLLMMOOO......', '..OOLLLLLMMMMOOO....', '.OOLLLLLLMMMMMMOO...', '.OLLLLLLMMMMMMMMOO..', 'OOLLLLLMMMMMMLLLLLO.', 'OLLLLLLMMMMMLSSSSS..', 'OLLLLLMMMMML........', 'OLLLLMMMMMML........', 'OLLLLMMMMMML........', 'OLLLMMMMMMML........', 'OLLMMMMMMMML........', 'OOLMMMMMMMML........', '.OOMMMMMMMDDL.......', '..OOOOOOOOOOL.......', '....................', '....................', '....................']),
     },
 }
-BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16, 'cap': 15, 'garland': 0, 'hood': 16}   # the hair above this row is trimmed away (it is inside the hat)
+BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16, 'cap': 15, 'garland': 0, 'hood': 0}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
     g, INK = GRIDS[name], ink(name)
