@@ -12,10 +12,10 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch']
+ROWS = ['stretch', 'watch']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
-       'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30)}
+       'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
 
 def grid(y0, x0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
@@ -46,6 +46,15 @@ POSES = {
         'down': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
         'up': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
         'right': SIDE_OFF,
+    },
+    'watch': {   # a glance at a pocket watch, as the old sheets: the person's left forearm folded level across the chest,
+                 # the watch at the wrist; from behind that arm ends at the elbow, from the side the near forearm comes
+                 # forward across the belly
+        'down': {(17, 26): 'c', (18, 26): 'c', (16, 26): 'd', (15, 26): 'g', (14, 26): 's', (13, 26): 'S', (12, 26): 'S',
+                 (11, 26): 'K', (12, 27): 'd', (13, 27): 'd', (14, 27): 'd', (15, 27): 'G'},
+        'up': {(5, 26): 'c', (6, 26): 'c'},
+        'right': {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'g', (13, 26): 'S', (14, 26): 'S', (15, 26): 's',
+                  (16, 26): 'K', (11, 27): 'd', (12, 27): 'G', (13, 27): 'd', (14, 27): 'd', (15, 27): 'd'},
     },
 }
 
