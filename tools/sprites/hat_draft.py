@@ -22,7 +22,7 @@ COLOURS = {
     'bucket': ([(122, 116, 66), (162, 154, 94), (198, 190, 128)], [(104, 66, 38), (148, 98, 54)]),      # khaki cotton, brown band
     'cap': ([(30, 96, 62), (46, 138, 86), (86, 180, 112)], [(196, 146, 40), (236, 190, 72)]),          # green crown, mustard peak
     'garland': ([(46, 104, 44), (74, 146, 60), (120, 188, 86)], [(206, 78, 124), (248, 152, 184)]),    # leaves, pink flowers
-    'hood': ([(112, 112, 120), (172, 172, 180), (224, 224, 230)], [(214, 140, 30), (250, 204, 64)]),      # grey cloth, gold rim (Nuno's reference)
+    'hood': ([(40, 48, 86), (58, 70, 120), (86, 102, 160)], [(196, 198, 210), (240, 240, 246)]),      # navy hoodie, white strings (Nuno's reference)
 }
 def ink(name):
     (d, m, l), (r, R) = COLOURS[name]
@@ -60,10 +60,11 @@ GRIDS = {
         'down': (13, 5, ['...OO....OO...', '.OORrOOOORrOO.', 'OLMRRMLMMRRMDO', 'OMDMMDDMDMMDDO', '.O..........O.']),
         'right': (13, 6, ['...OO....OO...', '.OORrOOOORrOO.', 'OLMRRMLMMRRMDO', 'OMDMMDDMDMMDDO', '.O..........O.']),
     },
-    'hood': {   # a cowl (Nuno's reference): a small peak on a round dome, a gold rim round a shadowed opening, a drape on the shoulders
-        'down': (8, 2, ['.........OO.........', '.......OLLMMO.......', '.....OLLLMMMMDO.....', '....OLLLLMMMMMDO....', '...OLLLLMMMMMMMDO...', '..OLLLLMMMMMMMMMDO..', '..OLLLLLRRRRMMMMDO..', '..OLLLLRSSSSrMMMDO..', '..OLLLRSSSSSSrMMDO..', '..OLRS........SrDO..', '..OLRS........SrDO..', '..OLRS........SrDO..', '..OLRS........SrDO..', '..OLRS........SrDO..', '..OLLRS......SrMDO..', 'OLLLLLLrRRRRrMMMMDDO', 'OLLLLLMMMMMMMMMMMDDO', '.OOOOOOOOOOOOOOOOOO.']),
-        'up': (8, 2, ['.........OO.........', '.......OLLMMO.......', '.....OLLLMMMMDO.....', '....OLLLLDMMMMDO....', '...OLLLLMDMMMMMDO...', '..OLLLLMMDMMMMMMDO..', '..OLLLLLMDMMMMMMDO..', '..OLLLLMMDMMMMMMDO..', '..OLLLMMMDMMMMMMDO..', '..OLMMMMMDMMMMMMDO..', '..OLMMMMMDMMMMMMDO..', '..OLMMMMMDMMMMMMDO..', '..OLMMMMMDMMMMMMDO..', '..OLMMMMMDMMMMMMDO..', '..OLLMMMMDMMMMMMDO..', 'OLLLLLLMMDMMMMMMMDDO', 'OLLLLLMMMMMMMMMMMDDO', '.OOOOOOOOOOOOOOOOOO.']),
-        'right': (8, 2, ['.....OO.............', '...OLLMMO...........', '..OLLLMMMMMO........', '.OLLLMMMMMMMMO......', '.OLLLMMMMMMMMMO.....', '.OLLLLMMMMMMMMMOO...', '.OLLLLMMMMMMRRRRRO..', '.OLLLMMMMMDRSSSSSS..', 'OLLLLMMMMMDR........', 'OLLLLMMMMMDR........', 'OLLLLMMMMMDR........', 'OLLLLMMMMMDR........', 'OLLLLMMMMMDR........', 'OLLLLMMMMMDR........', 'OLLLLMMMMMMDR.......', 'OLLLLMMMMMMMRRRRRO..', 'OLLLLMMMMMMMMMMMDO..', '.OOOOOOOOOOOOOOOO...']),
+    'hood': {   # a hoodie's hood (Nuno's references): a round soft hood, its edge a lit roll of cloth round the face, shadow
+                # inside, drawstrings (the band) hanging on the chest
+        'down': (9, 2, ['......OOOOOOOO......', '....OOOLLLLMMOOO....', '...OOLLLLLMMMMMOO...', '..OOLLLLLLMMMMMMOO..', '.OOLLLLLLLLLLLMMMOO.', '.OLLLLLSSSSSSLMMMDO.', '.OLLLLSSSSSSSSLMDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OLLLS........SLDDO.', '.OOMML........LDDOO.', '..OOOOO......OOOOO..', '........R..R........', '........R..R........', '........r..r........']),
+        'up': (9, 2, ['......OOOOOOOO......', '....OOOLLLLMMOOO....', '...OOLLLLLMMMMMOO...', '..OOLLLLLLMMMMMMOO..', '.OOLLLLLLMMMMMMMMOO.', '.OLLLLLLMMMMMMMMMDO.', '.OLLLLLLMMMMMMMMDDO.', '.OLLLLLMMMMMMMMDDDO.', '.OLLLLMMMMMMMMMDDDO.', '.OLLLLMMMMMMMMDDDDO.', '.OLLLMMMMMMMMDDDDDO.', '.OLLMMMMMMMMMDDDDDO.', '.OLLMMMMMMMMDDDDDDO.', '.OOMMMMMMMMDDDDDDOO.', '..OOOOOOOOOOOOOOOO..', '....................', '....................', '....................']),
+        'right': (9, 2, ['.....OOOOOOO........', '...OOOLLLMMOOO......', '..OOLLLLLMMMMOOO....', '.OOLLLLLLMMMMMMOO...', '.OLLLLLLMMMMMMMMOO..', 'OOLLLLLMMMMMMLLLLLO.', 'OLLLLLLMMMMMLSSSSS..', 'OLLLLLMMMMML........', 'OLLLLMMMMMML........', 'OLLLLMMMMMML........', 'OLLLMMMMMMML........', 'OLLMMMMMMMML........', 'OOLMMMMMMMML........', '.OOMMMMMMMDDL.......', '..OOOOOOOOOOL.......', '....................', '....................', '....................']),
     },
 }
 BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16, 'cap': 15, 'garland': 0, 'hood': 16}   # the hair above this row is trimmed away (it is inside the hat)
