@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -25,6 +25,8 @@ COLOURS = {
     'scarf': {'O': (40, 40, 40), 'D': (140, 40, 40), 'M': (196, 64, 56), 'L': (236, 108, 88), 's': (248, 220, 160)},
               # a red wool scarf with cream stripes on its tail; the game recolours the cloth like a hat
     'studs': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold, a lit bead over its shade
+    'drops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (130, 224, 255), 'E': (36, 110, 196)},
+              # a gold hook and link, a blue gem lit at its top
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -114,6 +116,17 @@ GRIDS = {
                        'G............G']),
         'right': (20, 9, ['g',
                           'G']),
+    },
+    'drops': {   # a gold hook through each lobe, a link, then a teardrop gem hanging to the jaw line
+        'down': (20, 5, ['g............g',
+                         'G............G',
+                         'e............e',
+                         'E............E']),
+        'up': (20, 5, ['g............g',
+                       'G............G',
+                       'e............e',
+                       'E............E']),
+        'right': (20, 9, ['g', 'G', 'e', 'E']),
     },
 }
 
