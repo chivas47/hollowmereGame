@@ -11,13 +11,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square']
+ROWS = ['glasses', 'glasses-square', 'sunglasses']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
                 'P': (80, 78, 254)},   # Nuno's colours: black frames, brown corners, lens glass light to shaded, the iris
     'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
                        'P': (80, 78, 254)},   # Nuno's colours again: black frames, brown inlays, the same lens glass
+    'sunglasses': {'K': (0, 0, 0), 'D': (40, 44, 60), 'd': (66, 74, 98), 'w': (196, 214, 236)},   # black frames, smoked
+                                                                     # lenses lighter toward the bottom, a sky glint
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -47,6 +49,19 @@ GRIDS = {
                            '....KgPPK',
                            '....KGGqK',
                            '....KKKKK']),
+    },
+    'sunglasses': {   # aviators: a straight top bar that doubles as the bridge, lenses dropping to a rounded point,
+                      # dark glass hiding the eyes, the same glint on both lenses (light from the top left)
+        'down': (18, 5, ['KKKKKKKKKKKKKK',
+                         'KwDDDK..KwDDDK',
+                         'KDwDdK..KDwDdK',
+                         '.KdddK..KdddK.',
+                         '..KKKK..KKKK..']),
+        'right': (18, 10, ['....KKKKK',
+                           'KKKKKwDDK',
+                           '....KDwdK',
+                           '....KdddK',
+                           '.....KKK.']),
     },
 }
 
