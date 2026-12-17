@@ -23,6 +23,7 @@ COLOURS = {
     'cardigan': [(44, 24, 52), (84, 48, 98), (124, 78, 140), (170, 124, 184)],   # plum knit (sage sank into the grass, mustard into blond hair)
     'apron': [(96, 84, 72), (176, 164, 146), (222, 212, 192), (250, 246, 236)],   # unbleached canvas
     'skirt': [(64, 24, 20), (120, 44, 36), (170, 70, 56), (214, 110, 90)],   # brick red
+    'shorts': [(70, 60, 34), (134, 116, 70), (180, 160, 104), (220, 204, 150)],   # khaki
     'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
@@ -276,8 +277,33 @@ def skirt_outfit(im, pt, view, col, tone, dy):
     for (x, y), k in pt.items():   # the waistband over the shirt's last row
         if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
 
+def shorts(im, pt, view, col, tone, dy):
+    """khaki shorts: the trousers' top two rows in the shorts' ramp (a darker turned-up hem), the legs below bare,
+    shaded from the trousers' own shading in the skin's tones; the line between the legs kept"""
+    cols = COLOURS['shorts']
+    legs = [(x, y) for (x, y), k in pt.items() if k == 'pants']
+    if not legs: return
+    w = min(y for _, y in legs)
+    lit, dark = (246, 196, 180), (222, 158, 140)   # the body's hand and shin tones
+    # the trousers are drawn dark with black lines between and round the legs: the black inside a leg row becomes
+    # the shorts' crease or the shin's shade, the black at its ends stays the outline
+    rows = {}
+    for (x, y), k in pt.items():
+        if y >= w and k in ('pants', 'ink'): rows.setdefault(y, []).append(x)
+    for y, xs in rows.items():
+        x0, x1 = min(xs), max(xs)
+        for x in xs:
+            k = pt[(x, y)]
+            if k == 'ink' and x in (x0, x1): continue
+            if y <= w + 1:
+                put(im, (x, y), ramp(cols, .3 if (y == w + 1 or k == 'ink') else PANTS(im.getpixel((x, y))) * .6 + .4))
+            else:
+                put(im, (x, y), dark if k == 'ink' else lit)
+        if y > w + 1 and view in ('down', 'up') and all(x in xs for x in range(10, 14)):
+            for x in (11, 12): put(im, (x, y), (176, 104, 96))   # the gap between the shins
+
 OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan, 'apron': apron,
-           'skirt': skirt_outfit}
+           'skirt': skirt_outfit, 'shorts': shorts}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
