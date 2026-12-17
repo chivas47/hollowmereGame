@@ -1,0 +1,104 @@
+# 183e: draft outfits for Nuno to repaint, drawn over every frame of art/person3/body.png (rows down, up, right,
+# left; columns stand, step a, pass, step b, seated). Writes art/person3/outfits/<name>.png in body.png's layout, the
+# farmer wearing the outfit in its draft colours; the game will recolour the cloth by brightness like the hats.
+#   python3 tools/sprites/outfit_draft.py [name ...] [--force]
+#
+# An outfit is worked out from each frame's own parts (person3_split: shirt, pants, skin, shoes), so the steps and the
+# seat follow the body Nuno drew: the shirt's pixels keep their shading in the outfit's ramp (dark, mid, lit), and
+# cloth the outfit adds (a skirt over the legs) is shaded by the same ramp with a dark edge.
+import os, sys
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, HERE)
+import person_full as P
+
+W, H = 24, 32
+ROWS = ['down', 'up', 'right', 'left']   # body.png's rows
+COLS = 5
+
+# each outfit's ramp: outline, dark, mid, lit
+COLOURS = {
+    'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
+}
+
+def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+def ramp(cols, t):
+    """t 0..1 over the ramp's dark, mid, lit."""
+    _, d, m, l = cols
+    a, b, u = (d, m, t * 2) if t < .5 else (m, l, t * 2 - 1)
+    return tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+
+NECK = 23   # the stand's first row below the chin: above it nothing is clothing (the split reads some hair as shirt)
+
+def parts(im, view, dy=0):
+    return {q: k for q, (k, _) in P.split_frame(im, view, 0).items() if k not in ('shirt', 'pants') or q[1] >= NECK + dy}
+
+def shirt_tone(body):
+    """the brightness range of the shirt over every frame, so each shirt pixel keeps its place in the ramp"""
+    ls = []
+    for r, view in enumerate(ROWS):
+        for c in range(COLS):
+            im = P.cell(body, c, r)
+            ls += [lum(im.getpixel(q)) for q, k in parts(im, view, P.top(im) - P.top(P.cell(body, 0, r))).items()
+                   if k == 'shirt']
+    ls.sort()
+    lo, hi = ls[len(ls) // 20], ls[-len(ls) // 20]
+    return lambda p: max(0., min(1., (lum(p) - lo) / (hi - lo)))
+
+def recolour_shirt(im, pt, cols, tone):
+    for q, k in pt.items():
+        if k == 'shirt': im.putpixel(q, ramp(cols, tone(im.getpixel(q))) + (255,))
+
+def skirt(im, pt, cols, view, seated):
+    """cloth from the waist (the first row of trousers) to the row above the feet, as wide as the body there and
+    flaring a pixel at the hem; the legs under it hidden, the hem and sides edged dark. Seated: over the lap."""
+    legs = [q for q, k in pt.items() if k == 'pants']
+    if not legs: return
+    w = min(y for _, y in legs)
+    feet = [y for (x, y), k in pt.items() if k == 'shoes']
+    h = (min(feet) - 1) if feet else H - 2
+    if seated: h = max(y for _, y in legs)
+    body = [q for q, k in pt.items() if k in ('pants', 'shirt', 'ink', 'skin') and q[1] >= w - 1]
+    for y in range(w, h + 1):
+        row = [x for x, yy in body if yy == y] or [x for x, yy in body if yy == y - 1]
+        if not row: continue
+        f = 1 if (y == h and not seated) else 0
+        x0, x1 = min(row) - f, max(row) + f
+        if view in ('right', 'left') and not seated:   # in profile the skirt flares front and back
+            x0, x1 = min(row) - f, max(row) + f
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y == h
+            t = .25 if edge else .55 - .1 * ((y - w) % 2)
+            im.putpixel((x, y), (cols[0] if (edge and y == h) else ramp(cols, t)) + (255,))
+
+def dress(im, pt, view, col, tone):
+    cols = COLOURS['dress']
+    recolour_shirt(im, pt, cols, tone)
+    skirt(im, pt, cols, view, col == 4)
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    if legs:   # a sash on the row above the skirt, over the shirt there
+        w = min(legs) - 1
+        for (x, y), k in pt.items():
+            if y == w and k in ('shirt', 'ink'): im.putpixel((x, y), cols[1] + (255,))
+
+OUTFITS = {'dress': dress}
+
+def build(name, force=False):
+    body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
+    tone = shirt_tone(body)
+    out = Image.new('RGBA', body.size)
+    for r, view in enumerate(ROWS):
+        for c in range(COLS):
+            im = P.cell(body, c, r).copy()
+            dy = P.top(im) - P.top(P.cell(body, 0, r))
+            OUTFITS[name](im, parts(im, view, dy), view, c, tone)
+            out.alpha_composite(im, (c * W, r * H))
+    path = os.path.join(ROOT, 'art', 'person3', 'outfits', name + '.png')
+    if os.path.exists(path) and not force: sys.exit(f'{path} exists (--force to overwrite)')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out.save(path)
+
+if __name__ == '__main__':
+    names = [a for a in sys.argv[1:] if not a.startswith('--')] or list(OUTFITS)
+    for n in names: build(n, '--force' in sys.argv)
