@@ -21,8 +21,9 @@
 # the face with it, and the sheet's bobs and seat say how far. The face is drawn over the hair on this sheet
 # (data: faceOver), since the art puts brows and lashes where the short hair's fringe is.
 #
-# Hair and beards (183d) follow the head the same way. Not drawn yet (fall back in data/people.js): the idle poses
-# (the stand), the child and the body types (the adult), hats and clothes.
+# Hair and beards (183d) follow the head the same way. 183e: hats, extras, jewels, the satchel, outfits, the child and
+# the body types come from tools/sprites/person3_worn.py. Not drawn yet (fall back in data/people.js): the idle poses
+# (the stand).
 import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
