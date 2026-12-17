@@ -22,6 +22,7 @@ def part(p, y, view, x=0):
     if l < 0.1: return 'ink'
     if 140 < hd < 200: return 'shirt'
     if pink and l >= 0.55 and s > 0.3: return 'skin'
+    if hd < 30 and l >= 0.8 and s > 0.3: return 'skin'   # a light peach: the hand on the back view (Nuno's fix, 183f)
     if y >= 31: return 'shoes'
     if y >= 28: return 'pants'
     return 'shirt'
