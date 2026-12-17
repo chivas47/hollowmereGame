@@ -1,0 +1,54 @@
+# 183e: a draft child for Nuno to repaint: art/person3/body-child.png in body.png's layout (rows down, up, right, left;
+# columns stand, step a, pass, step b, seated). As on the older sheets (person.py, v223), a child is the adult's head
+# CHILD_DY rows lower on a shorter, narrower body, so the head is most of the height and every hair, hat and face style
+# fits a child unchanged (the game draws the head's parts CHILD_DY lower). The head does not bob on a step.
+#   python3 tools/sprites/child_draft.py [--force]
+#
+# The body is cut from each adult frame: rows KEEP (the collar under the chin, a chest row and the legs' top row dropped),
+# and in the front and back views the two columns beside the middle taken out, so the shoulders come in a pixel a side.
+import os, sys
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, HERE)
+import person_full as P
+
+W, H = 24, 32
+ROWS = ['down', 'up', 'right', 'left']
+COLS = 5
+CHILD_DY = 3
+NECK = 23
+KEEP = [24, 26, 27, 28, 30, 31]   # the adult's body rows a child keeps (stand), top to bottom, hands included; 9 become 6
+NARROW = (8, 15)                   # front and back: these columns go, the sides closing in
+
+def child(frame, view, dy, stand):
+    out = Image.new('RGBA', (W, H))
+    for y in range(NECK):   # the stand's head, lower, never bobbing
+        for x in range(W):
+            p = stand.getpixel((x, y))
+            if p[3] and y + CHILD_DY < H: out.putpixel((x, y + CHILD_DY), p)
+    top = H - len(KEEP)
+    for i, sy in enumerate(KEEP):
+        src = min(sy + dy, H - 1)
+        xs = [x for x in range(W) if view in ('right', 'left') or x not in NARROW]
+        off = (W - len(xs)) // 2 if view in ('down', 'up') else 0
+        for j, x in enumerate(xs):
+            p = frame.getpixel((x, src))
+            if not p[3]: continue
+            q = (j + off if view in ('down', 'up') else x, top + i)
+            if not out.getpixel(q)[3] or i: out.putpixel(q, p)   # the chin stays over the collar
+    return out
+
+def build(force=False):
+    body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
+    out = Image.new('RGBA', body.size)
+    for r, view in enumerate(ROWS):
+        stand = P.cell(body, 0, r)
+        for c in range(COLS):
+            im = P.cell(body, c, r)
+            out.alpha_composite(child(im, view, P.top(im) - P.top(stand), stand), (c * W, r * H))
+    path = os.path.join(ROOT, 'art', 'person3', 'body-child.png')
+    if os.path.exists(path) and not force: sys.exit(f'{path} exists (--force to overwrite)')
+    out.save(path)
+
+if __name__ == '__main__':
+    build('--force' in sys.argv)
