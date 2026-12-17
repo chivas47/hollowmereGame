@@ -1,7 +1,7 @@
 // 180c: hair textures and lengths, more facial hair, and a second hair colour worked out from each style's pixels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { HAIR_STYLES, BEARDS, HAIR_TONES, lookOf, personParts, personLayers } from '../src/data/people.js';
 import { randomLook, LOOKS } from '../src/data/profile.js';
 

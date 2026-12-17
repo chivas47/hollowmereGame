@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 
 test('the person sheet carries its anchors, the left view the right one mirrored and no face from behind', () => {
   const A = PERSON.anchors;

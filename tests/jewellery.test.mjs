@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { GLASSES, EARRINGS, NECKLACES, JEWEL, EXTRAS, lookOf, personParts } from '../src/data/people.js';
 import { randomLook, LOOKS, DEFAULT_PROFILE } from '../src/data/profile.js';
 import { adorn } from '../src/systems/clothing.js';

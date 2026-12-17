@@ -7,7 +7,7 @@ import { NPCS } from '../src/data/npcs.js';
 import { IDLE, IDLE_PEOPLE, IDLE_WEIGHTS, SHIFT } from '../src/data/bodyLanguage.js';
 import { idlesFor, pickIdle, tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
 import { idlePose, waveAct, standing } from '../src/render/bodyLanguage.js';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 
 const kinds = (id, h, ctx) => idlesFor(id, h, ctx).map(([k]) => k);
 

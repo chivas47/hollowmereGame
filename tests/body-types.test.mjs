@@ -1,7 +1,7 @@
 // 180d: body types, the adult's frames reshaped (tools/sprites/person.py), worn parts following the type.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { BODY_TYPES, lookOf, personParts } from '../src/data/people.js';
 import { randomLook, LOOKS } from '../src/data/profile.js';
 import { handsOf } from '../src/render/holding.js';

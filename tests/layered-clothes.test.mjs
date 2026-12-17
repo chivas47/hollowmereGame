@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
 import { CLOTHES, SLOTS, DYEABLE } from '../src/data/clothing.js';
 import { ITEMS } from '../src/data/items.js';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { OUTFITS, JACKETS, lookOf, personParts } from '../src/data/people.js';
 import { randomLook, LOOKS } from '../src/data/profile.js';
 import { MIGRATIONS } from '../src/core/migrations.js';

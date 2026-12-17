@@ -1,7 +1,7 @@
 // 180b: face parts and marks on the person sheet. A look that names none keeps the face everyone had.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, EYE_INK, lookOf, personParts, personLayers } from '../src/data/people.js';
 import { LOOKS, randomLook } from '../src/data/profile.js';
 import { HAIR_STYLES, BEARDS } from '../src/data/people.js';

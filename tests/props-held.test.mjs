@@ -4,7 +4,7 @@
 // Juno's satchel is worn, part of her look, not a second bag floating at her hip.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { DOINGS } from '../src/data/doings.js';
 import { NPCS } from '../src/data/npcs.js';
 import { lookOf } from '../src/data/people.js';

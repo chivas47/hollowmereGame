@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { NPCS } from '../src/data/npcs.js';
 import { RAINWEAR, WIND_HATS, WEATHERWEAR } from '../src/data/wardrobe.js';
 import { lookOf, personLayers } from '../src/data/people.js';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { dressFor, breathes, holdsHat } from '../src/systems/wardrobe.js';
 
 const SPRING = 3, WINTER = 3 * 28 + 3, out = (weather, busy = false) => ({ weather, outside: true, busy });
