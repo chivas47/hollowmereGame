@@ -12,11 +12,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-# Nuno's straw hat colours (his reference, December 2026): a near-black outline, orange to pale yellow straw, a red band;
-# stand-ins the game recolours by brightness
-HAT = {'O': (40, 40, 40), 'D': (240, 160, 72), 'M': (248, 208, 88), 'L': (248, 232, 96)}
-BAND = {'r': (192, 56, 56), 'R': (248, 80, 80)}
-INK = {**HAT, **BAND}
+# Each hat in its own colours (the game recolours every hat to a look's hat and band colours by brightness, so these
+# only make the template readable): letters O outline, D M L hat shade to lit, r R band shade to lit.
+OUTLINE = (40, 40, 40)
+COLOURS = {
+    'straw': ([(240, 160, 72), (248, 208, 88), (248, 232, 96)], [(192, 56, 56), (248, 80, 80)]),     # Nuno's reference
+    'beanie': ([(44, 74, 140), (66, 110, 182), (104, 152, 216)], [(196, 186, 156), (236, 228, 200)]),  # blue knit, cream cuff
+    'beret': ([(112, 28, 48), (154, 42, 64), (194, 70, 90)], [(60, 40, 30), (98, 66, 44)]),            # wine felt, leather rim
+    'bucket': ([(122, 116, 66), (162, 154, 94), (198, 190, 128)], [(104, 66, 38), (148, 98, 54)]),      # khaki cotton, brown band
+}
+def ink(name):
+    (d, m, l), (r, R) = COLOURS[name]
+    return {'O': OUTLINE, 'D': d, 'M': m, 'L': l, 'r': r, 'R': R}
 ROWS = ['straw', 'beanie', 'beret', 'bucket']
 
 # each hat: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x ('up' falls back to 'down')
@@ -45,7 +52,7 @@ GRIDS = {
 BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
-    g = GRIDS[name]
+    g, INK = GRIDS[name], ink(name)
     y0, x0, rows = g.get('right' if view == 'left' else view) or g['down']
     out = {}
     for j, row in enumerate(rows):
