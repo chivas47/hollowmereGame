@@ -21,43 +21,31 @@ def grid(y0, x0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
 def mirror(px): return {(W - 1 - x, y): c for (x, y), c in px.items()}
 
-# The arm raised beside the head, bent (the person's right facing you; mirrored for the other arm): the upper arm out
-# level from the shoulder (row 24, closing the armpit), the elbow at columns 0-3, the forearm up beside the head, the
-# hand at the ear
-ARM_UP = grid(16, 0, ['.KK.....',
-                      'KSSK....',
-                      'KSsK....',
-                      'KCcK....',
-                      'KCcK....',
-                      'KCcK....',
-                      'KCcKK...',
-                      'KCcCcK..',
-                      'KCCCccc.',
-                      '.KKKKKK.'])
-# The hanging arm taken off facing you: its columns 4-6 (outline, sleeve, shade, the hand at row 26) cleared, the
-# torso's side (column 7) outlined
-ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(26, 28)}, **{(7, y): 'K' for y in range(25, 27)}}
-# From the side: the hand that hung at the hip (columns 11-12, rows 27-29) gives way to the shirt and the trousers
-SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'C', (12, 28): 'C', (11, 29): 'p', (12, 29): 'p',
-            **{(9, y): 'c' for y in range(24, 29)}}   # column 9: the hanging sleeve, now the torso's side
-# From the side the near arm bent back: the upper arm level from the shoulder (columns 8-9) to the elbow behind the
-# head, the forearm up the back of the head, the hand at the top of it
-SIDE_UP = grid(15, 1, ['.KK......',
-                       'KSSK.....',
-                       'KSsK.....',
-                       'KCcK.....',
-                       'KCcK.....',
-                       'KCcK.....',
-                       'KCcK.....',
-                       'KCcKKKKK.',
-                       'KCCCCccc.',
-                       '.KKKKKKK.'])
+# The arm raised tight up the side of the head, as the 32 x 40 chibi's stretch (182b): the sleeve rises from the
+# shoulder (row 24 kept) for two rows, then the bare forearm runs up over the head's outline to the hand at the ear.
+# The person's right facing you; mirrored for the other arm.
+ARM_UP = grid(15, 0, ['..KK...',
+                      '.KSS...',
+                      '.KSs...',
+                      '.KSs...',
+                      '.KSs...',
+                      '.KSs...',
+                      '.KCc...',
+                      '..KCc..',
+                      '...KCc.'])
+# The hanging arm taken off facing you: below the shoulder (rows 25-27, columns 4-6, the hand at row 26) cleared, the
+# shoulder's underside and the torso's side (column 7) outlined
+ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(25, 28)}, **{(x, 25): 'K' for x in (4, 5, 6)},
+           **{(7, y): 'K' for y in (25, 26)}}
+# From the side the arm is behind the body, as the old sheets have it: only the hand that hung at the hip (columns
+# 11-12, rows 27-29) goes, giving way to the shirt and the trousers
+SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'C', (12, 28): 'C', (11, 29): 'p', (12, 29): 'p'}
 
 POSES = {
     'stretch': {   # both arms up beside the head, a morning stretch
         'down': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
         'up': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
-        'right': {**SIDE_OFF, **SIDE_UP},
+        'right': SIDE_OFF,
     },
 }
 
