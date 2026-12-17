@@ -16,7 +16,8 @@ ROWS = ['glasses', 'glasses-square']
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
                 'P': (80, 78, 254)},   # Nuno's colours: black frames, brown corners, lens glass light to shaded, the iris
-    'glasses-square': {'F': (46, 52, 66), 'f': (128, 140, 162)},   # thin gunmetal frames, a lit top edge; clear glass
+    'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
+                       'P': (80, 78, 254)},   # Nuno's colours again: black frames, brown inlays, the same lens glass
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -34,17 +35,18 @@ GRIDS = {
                            '...KGGqqK',
                            '....KKKK.']),
     },
-    'glasses-square': {   # thin, sharp-cornered rectangles with clear glass: the eyes show whole, unlike the tinted pair
-        'down': (18, 6, ['.ffffffffff.',
-                         'FF...FF...FF',
-                         '.F...ff...F.',
-                         '.F........F.',
-                         '.FFFF..FFFF.']),
-        'right': (18, 10, ['....fffff',
-                           'FFFFF...F',
-                           '....F...F',
-                           '....F...F',
-                           '....FFFFF']),
+    'glasses-square': {   # Nuno's own (December 2026): heavy black squares, brown inlays on the top and bottom rims,
+                          # the pale glass with the iris showing, a black bridge, the right rim running past the jaw
+        'down': (18, 5, ['KKBBKK..KKBBKK.',
+                         'KGgggK..KgggGK.',
+                         'KgggPKKKKPgggK.',
+                         'KqGGGK..KGGGqK.',
+                         'KKKKBK..KBKKKKK']),
+        'right': (18, 10, ['....KKBKK',
+                           'KKKKKggGK',
+                           '....KgPPK',
+                           '....KGGqK',
+                           '....KKKKK']),
     },
 }
 
