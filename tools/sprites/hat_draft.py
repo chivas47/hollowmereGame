@@ -17,7 +17,7 @@ VIEWS = ['down', 'up', 'right', 'left']
 HAT = {'O': (40, 40, 40), 'D': (240, 160, 72), 'M': (248, 208, 88), 'L': (248, 232, 96)}
 BAND = {'r': (192, 56, 56), 'R': (248, 80, 80)}
 INK = {**HAT, **BAND}
-ROWS = ['straw', 'beanie', 'beret']
+ROWS = ['straw', 'beanie', 'beret', 'bucket']
 
 # each hat: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x ('up' falls back to 'down')
 GRIDS = {
@@ -38,8 +38,11 @@ GRIDS = {
     'beret': {   # a soft flat crown slumped to one side, a stalk on top, a narrow band at the rim
         'down': (9, 3, ['..........O......', '.......OOOMOOO...', '....OOOLLLLLMMOO.', '..OOLLLLLLLLLMMDO', '.OLLLLLLLLLMMMMDO', 'OMLLLLLLLMMMMMMDO', 'ODMMMMMMMMMMMDDDO', '.OrRRRRRRRRRRRrO.', '..OOOOOOOOOOOOO..']),
     },
+    'bucket': {   # a round-topped crown with a band, a short brim sloping down all round
+        'down': (10, 4, ['.....OOOOOO.....', '....OLLLLLMO....', '...OLLLLLMMDO...', '...OLLLLMMMDO...', '...OrRRRRRRrO...', '..OMMMMMMMMMDO..', 'OOLLLLLLLMMMMDOO', 'OLLLLLLLMMMMMMDO', '.OOOOOOOOOOOOOO.']),
+    },
 }
-BRIM = {'straw': 16, 'beanie': 15, 'beret': 15}   # the hair above this row is trimmed away (it is inside the hat)
+BRIM = {'straw': 16, 'beanie': 15, 'beret': 15, 'bucket': 16}   # the hair above this row is trimmed away (it is inside the hat)
 
 def grid_px(name, view):
     g = GRIDS[name]
