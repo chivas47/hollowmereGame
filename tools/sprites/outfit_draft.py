@@ -24,6 +24,7 @@ COLOURS = {
     'apron': [(96, 84, 72), (176, 164, 146), (222, 212, 192), (250, 246, 236)],   # unbleached canvas
     'skirt': [(64, 24, 20), (120, 44, 36), (170, 70, 56), (214, 110, 90)],   # brick red
     'shorts': [(70, 60, 34), (134, 116, 70), (180, 160, 104), (220, 204, 150)],   # khaki
+    'vest': [(30, 30, 36), (58, 58, 68), (92, 92, 106), (136, 136, 152)],   # charcoal
     'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
@@ -302,8 +303,40 @@ def shorts(im, pt, view, col, tone, dy):
         if y > w + 1 and view in ('down', 'up') and all(x in xs for x in range(10, 14)):
             for x in (11, 12): put(im, (x, y), (176, 104, 96))   # the gap between the shins
 
+def vest(im, pt, view, col, tone, dy):
+    """a sleeveless waistcoat over the shirt (the sleeves stay the shirt's): a V neck, brass buttons down the front, two
+    points dipping below the waist; behind, a darker cinch strap with its buckle; in profile the arm (the shirt) between
+    the waistcoat's front and back"""
+    cols = COLOURS['vest']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    w = min(legs) if legs else H
+    if view in ('down', 'up'):
+        torso = {(x, y) for x, y in shirt if 7 <= x <= 16}   # the arms outside stay the shirt's sleeves
+        if view == 'down':   # the V opens under the chin, which hides the waistcoat's top
+            vee = {(x, y) for x, y in torso if (y <= n + 2 and 10 <= x <= 13) or (y == n + 3 and 11 <= x <= 12)}
+            torso -= vee
+    else:
+        torso = set()
+        for y in {y for _, y in shirt}:
+            xs = sorted(x for x, yy in shirt if yy == y)
+            torso |= {(x, y) for x in xs[:2] + xs[-2:]}
+        fx = (max if view == 'right' else min)(x for x, y in shirt if y == n) if any(y == n for _, y in shirt) else None
+        if fx is not None: torso -= {(fx, n), (fx, n + 1)}
+    for q in torso: put(im, q, ramp(cols, tone(im.getpixel(q))))
+    if view == 'down':
+        for y in (n + 4,):
+            for x in (11, 12):
+                if (x, y) in torso: put(im, (x, y), BRASS if x == 11 else cols[1])
+        for q in ((9, n + 2), (14, n + 2), (10, n + 3), (13, n + 3)):   # the V's lapel edges, lit
+            if q in torso: put(im, q, ramp(cols, .95))
+        for x in (10, 13): put(im, (x, w), cols[1])
+    elif view == 'up':
+        for x in range(8, 16):
+            if (x, n + 3) in torso: put(im, (x, n + 3), BRASS if x == 11 else cols[1])
+
 OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan, 'apron': apron,
-           'skirt': skirt_outfit, 'shorts': shorts}
+           'skirt': skirt_outfit, 'shorts': shorts, 'vest': vest}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
