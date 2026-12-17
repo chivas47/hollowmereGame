@@ -19,7 +19,9 @@ COLS = 5
 # each outfit's ramp: outline, dark, mid, lit
 COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
+    'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
 }
+BRASS = (232, 184, 72)
 CREAM = (250, 238, 214)   # collars and trims, kept as drawn
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
@@ -51,7 +53,7 @@ def recolour_shirt(im, pt, cols, tone):
     for q, k in pt.items():
         if k == 'shirt': im.putpixel(q, ramp(cols, tone(im.getpixel(q))) + (255,))
 
-def skirt(im, pt, cols, view, seated):
+def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True):
     """cloth from the waist (the first row of trousers) to the row above the feet, as wide as the body there and
     flaring a pixel at the hem; the legs under it hidden, the hem and sides edged dark. Seated: over the lap."""
     legs = [q for q, k in pt.items() if k == 'pants']
@@ -60,6 +62,7 @@ def skirt(im, pt, cols, view, seated):
     feet = [y for (x, y), k in pt.items() if k == 'shoes']
     h = (min(feet) - 1) if feet else H - 2
     if seated: h = max(y for _, y in legs)
+    if depth: h = min(h, w + depth - 1)   # a coat's tails stop above the feet
     body = [q for q, k in pt.items() if k in ('pants', 'shirt', 'ink', 'skin') and q[1] >= w - 1]
     for y in range(w, h + 1):
         row = [x for x, yy in body if yy == y] or [x for x, yy in body if yy == y - 1]
@@ -69,8 +72,9 @@ def skirt(im, pt, cols, view, seated):
         if view in ('right', 'left') and not seated:   # in profile the skirt flares front and back
             x0, x1 = min(row) - f, max(row) + f
         for x in range(x0, x1 + 1):
-            edge = x in (x0, x1) or y == h
-            t = .25 if edge else .85 if y == h - 1 else .6 if (x - x0) % 2 else .4   # pleats, a lit band above the hem
+            if x in gap: continue
+            edge = x in (x0, x1) or y == h or x - 1 in gap or x + 1 in gap
+            t = (.25 if edge else .85 if y == h - 1 else .6 if (x - x0) % 2 else .4) if pleats else (.25 if edge else .5)
             im.putpixel((x, y), (cols[0] if (edge and y == h) else ramp(cols, t)) + (255,))
 
 def put(im, q, c):
@@ -107,7 +111,36 @@ def dress(im, pt, view, col, tone, dy):
                 if (x, n) in shirt: put(im, (x, n), CREAM)
             if (front - 1, n + 1) in shirt: put(im, (front - 1, n + 1), CREAM)
 
-OUTFITS = {'dress': dress}
+def coat(im, pt, view, col, tone, dy):
+    """a long coat over the shirt and trousers: open down the front (the shirt shows) with lit lapels and brass
+    buttons, full sleeves, tails over the thighs to above the knee; from behind a vent up the tails"""
+    cols = COLOURS['coat']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    w = min(legs) if legs else H
+    if view == 'down': opening = {(x, y) for x, y in shirt if 10 <= x <= 13 and y >= n}
+    elif view in ('right', 'left'):
+        fx = {y: (max if view == 'right' else min)(x for x, yy in shirt if yy == y) for _, y in shirt}
+        opening = {(fx[y], y) for y in fx if y >= n + 1}
+    else: opening = set()
+    for q in shirt - opening: put(im, q, ramp(cols, tone(im.getpixel(q))))
+    if view == 'down':
+        for y in range(n, w):   # lapels lit down to the chest, then the coat's edge
+            for x in (9, 14):
+                if (x, y) in shirt: put(im, (x, y), ramp(cols, .95) if y <= n + 2 else ramp(cols, .2))
+        for y in (n + 3, n + 5):
+            for x in (8, 15):
+                if (x, y) in shirt: put(im, (x, y), BRASS)
+    elif view in ('right', 'left'):
+        for y in range(n + 1, w):
+            q = (fx[y] - (1 if view == 'right' else -1), y) if y in fx else None
+            if q and q in shirt: put(im, q, ramp(cols, .95 if y <= n + 2 else .2))
+    gap = set(range(10, 14)) if view == 'down' else set()
+    skirt(im, pt, cols, view, col == 4, depth=2, gap=gap, pleats=False)
+    if view == 'up':
+        for y in range(w, w + 2): put(im, (11, y), cols[0])
+
+OUTFITS = {'dress': dress, 'coat': coat}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
