@@ -130,7 +130,7 @@ export function personParts(p) {
     return out;
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
-  const h = L.hat && !OPEN_HATS.includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
+  const h = L.hat && !(PERSON.openHats || OPEN_HATS).includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 183e: a sheet can name its own (the chibi sheet's hood shows the fringe)   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands(headParts(L, h, PERSON.faceOver)),

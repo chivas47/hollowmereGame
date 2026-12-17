@@ -20,11 +20,12 @@ NECK = 23
 KEEP = [25, 26, 28, 30, 31]   # the adult's body rows a child keeps (stand): shoulders, the hands, the waist, the legs, the feet
 NARROW = (8, 15)                   # front and back: these columns go, the sides closing in
 
-def child(frame, view, dy, stand):
+def child(frame, view, dy, stand, seated=False):
     out = Image.new('RGBA', (W, H))
-    for y in range(NECK):   # the stand's head, lower, never bobbing
+    head, n = (frame, NECK + dy) if seated else (stand, NECK)   # the stand's head, lower, never bobbing; seated, the
+    for y in range(n):                                           # seat's (as low as the adult's, so the hair fits it)
         for x in range(W):
-            p = stand.getpixel((x, y))
+            p = head.getpixel((x, y))
             if p[3] and y + CHILD_DY < H: out.putpixel((x, y + CHILD_DY), p)
     top = H - len(KEEP)
     for i, sy in enumerate(KEEP):
@@ -45,7 +46,7 @@ def build(force=False):
         stand = P.cell(body, 0, r)
         for c in range(COLS):
             im = P.cell(body, c, r)
-            out.alpha_composite(child(im, view, P.top(im) - P.top(stand), stand), (c * W, r * H))
+            out.alpha_composite(child(im, view, P.top(im) - P.top(stand), stand, c == COLS - 1), (c * W, r * H))
     path = os.path.join(ROOT, 'art', 'person3', 'body-child.png')
     if os.path.exists(path) and not force: sys.exit(f'{path} exists (--force to overwrite)')
     out.save(path)

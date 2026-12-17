@@ -7,7 +7,7 @@
 #   round   from two rows below the collar to the waist a pixel wider each side: a belly (from the side, in front)
 #   tall    two rows more: a chest row and a leg row doubled, the head two rows higher
 #   petite  two rows less: a chest row and a leg row taken out, the head two rows lower
-# Seated, the legs come forward, so tall and petite change only the torso's rows there (one each).
+# Seated, the legs come forward, so tall and petite change two torso rows there instead.
 #   python3 tools/sprites/body_types_draft.py [type ...] [--force]
 import os, sys
 from PIL import Image
@@ -44,7 +44,7 @@ def reshape(px, t, collar, hips, view, seated):
         return out
     sgn = -1 if t == 'tall' else 1
     chest, leg = collar + 2, hips + 1   # the rows doubled or taken out
-    cut = [chest] if seated else [chest, leg]
+    cut = [chest, chest + 1] if seated else [chest, leg]   # seated, two torso rows: the head moves as far either way
     for (x, y), c in px.items():
         n = sum(1 for r in cut if y < r)   # how many cut rows are below this pixel: it moves that far
         if t == 'tall':
