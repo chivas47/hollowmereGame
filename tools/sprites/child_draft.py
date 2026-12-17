@@ -4,7 +4,7 @@
 # fits a child unchanged (the game draws the head's parts CHILD_DY lower). The head does not bob on a step.
 #   python3 tools/sprites/child_draft.py [--force]
 #
-# The body is cut from each adult frame: rows KEEP (the collar under the chin, a chest row and the legs' top row dropped),
+# The body is cut from each adult frame: rows KEEP (shoulders, the hands, the waist, a leg row and the feet),
 # and in the front and back views the two columns beside the middle taken out, so the shoulders come in a pixel a side.
 import os, sys
 from PIL import Image
@@ -15,9 +15,9 @@ import person_full as P
 W, H = 24, 32
 ROWS = ['down', 'up', 'right', 'left']
 COLS = 5
-CHILD_DY = 3
+CHILD_DY = 4   # about four fifths of an adult's height: 5 left a head on feet, 3 a short adult
 NECK = 23
-KEEP = [24, 26, 27, 28, 30, 31]   # the adult's body rows a child keeps (stand), top to bottom, hands included; 9 become 6
+KEEP = [25, 26, 28, 30, 31]   # the adult's body rows a child keeps (stand): shoulders, the hands, the waist, the legs, the feet
 NARROW = (8, 15)                   # front and back: these columns go, the sides closing in
 
 def child(frame, view, dy, stand):
