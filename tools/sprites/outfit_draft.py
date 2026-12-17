@@ -22,6 +22,7 @@ COLOURS = {
     'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
     'cardigan': [(44, 24, 52), (84, 48, 98), (124, 78, 140), (170, 124, 184)],   # plum knit (sage sank into the grass, mustard into blond hair)
     'apron': [(96, 84, 72), (176, 164, 146), (222, 212, 192), (250, 246, 236)],   # unbleached canvas
+    'skirt': [(64, 24, 20), (120, 44, 36), (170, 70, 56), (214, 110, 90)],   # brick red
     'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
@@ -56,7 +57,7 @@ def recolour_shirt(im, pt, cols, tone):
     for q, k in pt.items():
         if k == 'shirt': im.putpixel(q, ramp(cols, tone(im.getpixel(q))) + (255,))
 
-def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True):
+def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=None):
     """cloth from the waist (the first row of trousers) to the row above the feet, as wide as the body there and
     flaring a pixel at the hem; the legs under it hidden, the hem and sides edged dark. Seated: over the lap."""
     legs = [q for q, k in pt.items() if k == 'pants']
@@ -78,7 +79,8 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True):
             if x in gap: continue
             edge = x in (x0, x1) or y == h or x - 1 in gap or x + 1 in gap
             t = (.25 if edge else .85 if y == h - 1 else .6 if (x - x0) % 2 else .4) if pleats else (.25 if edge else .5)
-            im.putpixel((x, y), (cols[0] if (edge and y == h) else ramp(cols, t)) + (255,))
+            if stripe and y == h - 1 and not edge and (x - x0) % 2: t = None   # a stitched trim, every other pixel
+            im.putpixel((x, y), (cols[0] if (edge and y == h) else stripe if t is None else ramp(cols, t)) + (255,))
 
 def put(im, q, c):
     if 0 <= q[0] < W and 0 <= q[1] < H: im.putpixel(q, c + (255,))
@@ -264,7 +266,18 @@ def apron(im, pt, view, col, tone, dy):
         for x, y in shirt:
             if y == w - 1 and (x - fx.get(y, x)) * sgn < -1: put(im, (x, y), ties)
 
-OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan, 'apron': apron}
+def skirt_outfit(im, pt, view, col, tone, dy):
+    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), a cream stitched trim above the hem"""
+    cols = COLOURS['skirt']
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    if not legs: return
+    w = min(legs)
+    skirt(im, pt, cols, view, col == 4, stripe=CREAM)
+    for (x, y), k in pt.items():   # the waistband over the shirt's last row
+        if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
+
+OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardigan, 'apron': apron,
+           'skirt': skirt_outfit}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
