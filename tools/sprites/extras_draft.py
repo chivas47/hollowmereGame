@@ -36,12 +36,12 @@ GRIDS = {
                            '....KKKK.']),
     },
     'glasses-square': {   # Nuno's own (December 2026): heavy black squares, brown inlays on the top and bottom rims,
-                          # the pale glass with the iris showing, a black bridge, the right rim running past the jaw
-        'down': (18, 5, ['KKBBKK..KKBBKK.',
-                         'KGgggK..KgggGK.',
-                         'KgggPKKKKPgggK.',
-                         'KqGGGK..KGGGqK.',
-                         'KKKKBK..KBKKKKK']),
+                          # the pale glass with the iris showing, a black bridge
+        'down': (18, 5, ['KKBBKK..KKBBKK',
+                         'KGgggK..KgggGK',
+                         'KgggPKKKKPgggK',
+                         'KqGGGK..KGGGqK',
+                         'KKKKBK..KBKKKK']),
         'right': (18, 10, ['....KKBKK',
                            'KKKKKggGK',
                            '....KgPPK',
