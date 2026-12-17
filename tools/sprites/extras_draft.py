@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -24,6 +24,7 @@ COLOURS = {
                 'P': (80, 78, 254)},   # the round glasses' colours: black rim, brown inlay and chain links, the same glass
     'scarf': {'O': (40, 40, 40), 'D': (140, 40, 40), 'M': (196, 64, 56), 'L': (236, 108, 88), 's': (248, 220, 160)},
               # a red wool scarf with cream stripes on its tail; the game recolours the cloth like a hat
+    'studs': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold, a lit bead over its shade
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -105,6 +106,14 @@ GRIDS = {
                            '....MLD',
                            '....ssD',
                            '....D.D']),
+    },
+    'studs': {   # a gold bead on each earlobe, seen from the front and back, one from the side
+        'down': (20, 5, ['g............g',
+                         'G............G']),
+        'up': (20, 5, ['g............g',
+                       'G............G']),
+        'right': (20, 9, ['g',
+                          'G']),
     },
 }
 
