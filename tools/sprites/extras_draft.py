@@ -14,22 +14,24 @@ VIEWS = ['down', 'up', 'right', 'left']
 ROWS = ['glasses']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
-    'glasses': {'F': (70, 46, 34), 'f': (120, 84, 58)},   # tortoiseshell wire frames, dark and lit
+    'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
+                'P': (80, 78, 254)},   # Nuno's colours: black frames, brown corners, lens glass light to shaded, the iris
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
 GRIDS = {
-    'glasses': {   # round rims round each eye (the eyes stay clear), a thin bridge between, arms back to the ears
-        'down': (18, 6, ['..fff..fff..',
-                         'FF...ff...FF',
-                         '.F........F.',
-                         '.F........F.',
-                         '..FFF..FFF..']),
-        'right': (17, 10, ['....ffff.',
-                           'FFFF....F',
-                           '...F....F',
-                           '...F....F',
-                           '....FFFF.']),
+    'glasses': {   # Nuno's own (December 2026): thick black frames with brown corners, pale glass lenses over the eyes with
+                   # the iris showing through, a black bridge, the bottom rim running out to the jaw
+        'down': (18, 5, ['..KBK....KBK..',
+                         '.KGggK..KggGK.',
+                         '.KggPKKKKPggK.',
+                         '.KqGGK..KGGqK.',
+                         'KKKKB....BKKKK']),
+        'right': (17, 10, ['....KKKK.',
+                           'KKKKggggK',
+                           '...KgGPPK',
+                           '...KGGqqK',
+                           '....KKKK.']),
     },
 }
 
