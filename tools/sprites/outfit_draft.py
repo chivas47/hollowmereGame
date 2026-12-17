@@ -20,6 +20,7 @@ COLS = 5
 COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
     'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
+    'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
 CREAM = (250, 238, 214)   # collars and trims, kept as drawn
@@ -37,14 +38,14 @@ NECK = 23   # the stand's first row below the chin: above it nothing is clothing
 def parts(im, view, dy=0):
     return {q: k for q, (k, _) in P.split_frame(im, view, 0).items() if k not in ('shirt', 'pants') or q[1] >= NECK + dy}
 
-def shirt_tone(body):
-    """the brightness range of the shirt over every frame, so each shirt pixel keeps its place in the ramp"""
+def shirt_tone(body, part='shirt'):
+    """the brightness range of a part (the shirt) over every frame, so each of its pixels keeps its place in the ramp"""
     ls = []
     for r, view in enumerate(ROWS):
         for c in range(COLS):
             im = P.cell(body, c, r)
             ls += [lum(im.getpixel(q)) for q, k in parts(im, view, P.top(im) - P.top(P.cell(body, 0, r))).items()
-                   if k == 'shirt']
+                   if k == part]
     ls.sort()
     lo, hi = ls[len(ls) // 20], ls[-len(ls) // 20]
     return lambda p: max(0., min(1., (lum(p) - lo) / (hi - lo)))
@@ -140,11 +141,57 @@ def coat(im, pt, view, col, tone, dy):
     if view == 'up':
         for y in range(w, w + 2): put(im, (11, y), cols[0])
 
-OUTFITS = {'dress': dress, 'coat': coat}
+def overalls(im, pt, view, col, tone, dy):
+    """denim trousers with a bib over the chest on two straps (brass buttons where they meet it), a stitched pocket on
+    the bib; from behind the straps cross the back to the waistband"""
+    cols = COLOURS['overalls']; n = NECK + dy
+    shirt = {q for q, k in pt.items() if k == 'shirt'}
+    legs = [y for (x, y), k in pt.items() if k == 'pants']
+    w = min(legs) if legs else H
+    den = lambda q, t=None: put(im, q, ramp(cols, tone(im.getpixel(q)) if t is None else t))
+    for q, k in pt.items():
+        if k == 'pants': put(im, q, ramp(cols, PANTS(im.getpixel(q))))
+    band = [q for q in shirt if q[1] == w - 1]
+    if view == 'down':
+        for q in shirt:
+            if 8 <= q[0] <= 15 and q[1] >= n + 2: den(q)
+        for q in band: den(q, .3)
+        for x in (8, 15):
+            for y in (n, n + 1):
+                if (x, y) in shirt: den((x, y), .55)
+            if (x, n + 2) in shirt: put(im, (x, n + 2), BRASS)
+        for x in range(10, 14):   # the pocket's stitched top and sides
+            if (x, n + 3) in shirt: put(im, (x, n + 3), cols[1])
+        for x in (10, 13):
+            if (x, n + 4) in shirt: put(im, (x, n + 4), cols[1])
+    elif view == 'up':
+        for q in band: den(q, .3)
+        for y in range(n, w - 1):
+            for x in (9, 14):
+                if (x, y) in shirt: den((x, y), .55)
+        for x in range(10, 14):
+            if (x, n + 2) in shirt: den((x, n + 2), .45)
+    else:
+        sgn = 1 if view == 'right' else -1
+        fx = {y: (max if view == 'right' else min)(x for x, yy in shirt if yy == y) for _, y in shirt}
+        for y in range(n + 2, w):
+            for d in range(3):
+                q = (fx[y] - sgn * d, y) if y in fx else None
+                if q and q in shirt: den(q)
+        for q in band: den(q, .3)
+        if n in fx:
+            for y in (n, n + 1):
+                q = (fx[n] - sgn * 2, y)
+                if q in shirt: den(q, .55)
+            q = (fx.get(n + 2, fx[n]) - sgn * 2, n + 2)
+            if q in shirt: put(im, q, BRASS)
+
+OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
-    tone = shirt_tone(body)
+    global PANTS
+    tone, PANTS = shirt_tone(body), shirt_tone(body, 'pants')
     out = Image.new('RGBA', body.size)
     for r, view in enumerate(ROWS):
         for c in range(COLS):
