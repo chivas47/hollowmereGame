@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant']
+ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant', 'beads']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
     'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
@@ -31,6 +31,7 @@ COLOURS = {
     'chain': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold links, lit and shaded in turn
     'pendant': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (255, 128, 136), 'E': (176, 28, 52)},
                 # the chain's gold, a ruby lit top left (an emerald sank into the teal shirt)
+    'beads': {'a': (224, 72, 72), 'b': (250, 238, 214), 'c': (64, 124, 220)},   # painted wooden beads: red, cream, blue
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
@@ -164,6 +165,15 @@ GRIDS = {
                            '....g',
                            '....e',
                            '....E']),
+    },
+    'beads': {   # a string of painted beads, wider and fuller than the chain, colours in turn
+        'down': (23, 7, ['a........a',
+                         '.b......b.',
+                         '..cbaabc..']),
+        'up': (23, 7, ['abcbaabcba']),
+        'right': (23, 11, ['ab...',
+                           '..cb.',
+                           '....a']),
     },
 }
 
