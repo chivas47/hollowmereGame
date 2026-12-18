@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch', 'watch', 'hathold']
+ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
        'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
@@ -52,6 +52,15 @@ SIDE_EAR = grid(15, 8, ['.KK.',
                         '.KCc',
                         '.KCc',
                         '.KCc'])
+# The wave's two frames: the stretch's arm with the hand tipped out (wave) and in over the head's edge (wave2), a row
+# higher than the hat hold's, the fingers open
+FOREARM = {q: c for q, c in ARM_UP.items() if q[1] >= 17}
+WAVE_OUT = {**FOREARM, **grid(14, 0, ['KKK....',
+                                      'KSSK...',
+                                      'KSsK...'])}
+WAVE_IN = {**FOREARM, **grid(14, 1, ['..KK...',
+                                     '.KSSK..',
+                                     'KSsK...'])}
 SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
 
 POSES = {
@@ -75,6 +84,8 @@ POSES = {
         'up': {**ARM_OFF, **ARM_UP},
         'right': {**SIDE_OFF, **SIDE_HANG, **SIDE_EAR},
     },
+    'wave': {'down': {**mirror(ARM_OFF), **mirror(WAVE_OUT)}, 'up': {**ARM_OFF, **WAVE_OUT}, 'right': {}},   # from the side the
+    'wave2': {'down': {**mirror(ARM_OFF), **mirror(WAVE_IN)}, 'up': {**ARM_OFF, **WAVE_IN}, 'right': {}},    # old sheets stand
 }
 
 def build(path, force=False):
