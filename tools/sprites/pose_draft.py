@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch', 'watch']
+ROWS = ['stretch', 'watch', 'hathold']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
        'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
@@ -41,6 +41,19 @@ ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(25, 28)}, **{(x, 25)
 # 11-12, rows 27-29) goes, giving way to the shirt and the trousers
 SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'C', (12, 28): 'C', (11, 29): 'p', (12, 29): 'p'}
 
+# From the side the near arm up to the ear (the hat hold): the sleeve up from the shoulder (columns 9-10), the bare
+# forearm over the side of the head, the hand at the ear; below the shoulder the hanging sleeve is the torso's side
+SIDE_EAR = grid(15, 8, ['.KK.',
+                        'KSS.',
+                        'KSs.',
+                        'KSs.',
+                        'KSs.',
+                        '.KSs',
+                        '.KCc',
+                        '.KCc',
+                        '.KCc'])
+SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
+
 POSES = {
     'stretch': {   # both arms up beside the head, a morning stretch
         'down': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
@@ -55,6 +68,12 @@ POSES = {
         'up': {(5, 26): 'c', (6, 26): 'c'},
         'right': {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'g', (13, 26): 'S', (14, 26): 'S', (15, 26): 's',
                   (16, 26): 'K', (11, 27): 'd', (12, 27): 'G', (13, 27): 'd', (14, 27): 'd', (15, 27): 'd'},
+    },
+    'hathold': {   # a hand up holding the hat on in the wind, as the old sheets: one arm up beside the head, the hand at
+                   # the brim (the person's left: on your right facing you, on the left from behind)
+        'down': {**mirror(ARM_OFF), **mirror(ARM_UP)},
+        'up': {**ARM_OFF, **ARM_UP},
+        'right': {**SIDE_OFF, **SIDE_HANG, **SIDE_EAR},
     },
 }
 
