@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2']
+ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
        'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
@@ -61,6 +61,10 @@ WAVE_OUT = {**FOREARM, **grid(14, 0, ['KKK....',
 WAVE_IN = {**FOREARM, **grid(14, 1, ['..KK...',
                                      '.KSSK..',
                                      'KSsK...'])}
+# The scratch's two frames: the hand resting on the side of the head over the hair (a wide, curled hand), a row lower in
+# the second frame; from the side the same at the ear
+def scratch(y): return {**FOREARM, **grid(y, 1, ['.KKK.', 'KSSSK', 'KSsK.'])}
+def side_scratch(y): return {**{q: c for q, c in SIDE_EAR.items() if q[1] >= y + 2}, **grid(y, 7, ['.KKK.', 'KSSSK', 'KSsK.'])}
 SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
 
 POSES = {
@@ -86,6 +90,10 @@ POSES = {
     },
     'wave': {'down': {**mirror(ARM_OFF), **mirror(WAVE_OUT)}, 'up': {**ARM_OFF, **WAVE_OUT}, 'right': {}},   # from the side the
     'wave2': {'down': {**mirror(ARM_OFF), **mirror(WAVE_IN)}, 'up': {**ARM_OFF, **WAVE_IN}, 'right': {}},    # old sheets stand
+    'scratch': {'down': {**mirror(ARM_OFF), **mirror(scratch(14))}, 'up': {**ARM_OFF, **scratch(14)},
+                'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(15)}},
+    'scratch2': {'down': {**mirror(ARM_OFF), **mirror(scratch(15))}, 'up': {**ARM_OFF, **scratch(15)},
+                 'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(16)}},
 }
 
 def build(path, force=False):
