@@ -230,6 +230,7 @@ const BROOM = (R, t, grip, { sy = 0 } = {}) => {   // 183f: its top at the chest
   if (k) R(fx + 3 * k, g, 1, 1, PAL.L);                                               // dust at the end of a stroke
   grip(4, -5);
 };
+const EASEL_X = Math.max(0, PERSON.anchors.head[1] - 3);   // 0 beside the 16 x 20 head (its right column +3)
 const ART = {
   broom: { held: { f: BROOM, side: moved(BROOM, -3) } },
   rod: { held: {
@@ -276,13 +277,19 @@ const ART = {
       grip(1, -5);
     },
   } },
-  easel: {
-    ground: (R) => { R.spr(6, -11, EASEL_LEGS); R.spr(6, -18, EASEL); },
-    held: { fixed: true, f: (R, t, grip) => {
-      if (step(t, 1, 3) === 1) R(10, -15, 1, 1, PAL.R);                               // a new dab of colour
+  easel: {   // 183f: stood EASEL_X further out beside a wider head, so the canvas and the brush stay clear of the face
+    ground: (R) => { R.spr(6 + EASEL_X, -11, EASEL_LEGS); R.spr(6 + EASEL_X, -18, EASEL); },
+    held: { fixed: true, f: (R, t, grip, { view } = {}) => {
+      const e = EASEL_X;
+      if (step(t, 1, 3) === 1) R(10 + e, -15, 1, 1, PAL.R);                           // a new dab of colour
       const k = step(t, 3, 2);
-      grip(6, -8);
-      R(6, -9, 1, 1, PAL.d); R(7, -10, 1, 1, PAL.w); R(7, -11 - k, 1, 1, PAL.k); R(8, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
+      if (e && view === 'side') {   // 183f: side on, the hand stays within reach, low, the brush angled up past the nose
+        grip(5, -8);
+        R(6, -9, 1, 1, PAL.d); R(7, -9, 1, 1, PAL.w); R(8, -10 - k, 1, 1, PAL.k); R(9, -11 - k, 1, 1, PAL.b);
+        return;
+      }
+      grip(6 + e, -8);
+      R(6 + e, -9, 1, 1, PAL.d); R(7 + e, -10, 1, 1, PAL.w); R(7 + e, -11 - k, 1, 1, PAL.k); R(8 + e, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
     } },
   },
   sketch: { held: {
@@ -442,7 +449,7 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];
-  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy });   // 183f: what stands on the ground can keep its foot there
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy, view });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {
     const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);
