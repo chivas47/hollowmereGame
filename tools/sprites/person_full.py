@@ -404,6 +404,12 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                              for c in range(STEPS)] for view in VIEWS} for t in TYPES}
     body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False))
                                   for c in range(STEPS)] for view in VIEWS}
+    def type_umbrella(t):   # 183f: a body type's umbrella fist, moved as its hanging hands are from the adult's
+        out = {}
+        for view, (ux, uy) in umbrella_hand.items():
+            a, b = hands[view][0], body_hands[t][view][0]
+            out[view] = [ux + round(sum(q[0] - p[0] for p, q in zip(a, b)) / 2), uy + round(sum(q[1] - p[1] for p, q in zip(a, b)) / 2)]
+        return out
     bobs = [fr['down'][c][1] for c in range(STEPS)]
     A = anchors({**stand, 'down': {**stand['down'], **hairs['hair:short']['down']}}); A['seat'] = fr['down'][SEAT_COL][1]
     kinds = {}
@@ -419,7 +425,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'fallback': {'eyes': 'round'},   # data/people.js: a style not drawn yet
             'openHats': WORN.OPEN_HATS,   # 183e: hats drawn over the whole hair on this sheet (no @hat trim)
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': WORN.CHILD.CHILD_DY, 'bob': False},
-                       **{t: {'dy': {'tall': -2, 'petite': 2}.get(t, 0), 'bob': True} for t in TYPES}},
+                       **{t: {'dy': {'tall': -2, 'petite': 2}.get(t, 0), 'bob': True, 'poseHands': {'umbrella': type_umbrella(t)}} for t in TYPES}},
             'hands': {'adult': hands, **body_hands},
             'layers': order}
     with open(js, 'w') as f:
