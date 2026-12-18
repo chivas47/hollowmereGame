@@ -48,7 +48,7 @@ BODY = {'skin': 'body|skin', 'shoes': 'body|shoes', 'pants': 'body|pants', 'shir
 HAIR_ROWS = ['scalp', 'short', 'crop', 'buzz', 'bald', 'long', 'bob', 'wavy', 'locs', 'braids', 'ponytail', 'pigtails', 'bun',
              'curly', 'coily', 'swept', 'beard:full', 'beard:moustache', 'beard:goatee', 'beard:stubble', 'beard:sideburns',
              'beard:chinstrap']   # art/person3/hair.png's rows
-HAIR_SUB = ['skin', 'hair', 'beard', 'ink']   # a hair style's or beard's layers, bottom to top
+HAIR_SUB = ['skin', 'hair', 'hair2', 'beard', 'ink']   # a hair style's or beard's layers, bottom to top
 SUB = ['skin', 'hair', 'brow', 'eye', 'ink']   # a face style's layers, bottom to top
 ART = os.path.join(ROOT, 'art', 'person3')
 
@@ -180,6 +180,45 @@ def hand_points(px):
     pts = [p or (2 * CX - 1 - pts[1 - i][0], pts[1 - i][1]) for i, p in enumerate(pts)]   # the other hand, mirrored
     return [[x - CX, y - H] for x, y in pts]
 
+# 183f (180c on the old sheets): a second hair colour is never drawn, it is picked from each style's own hair pixels.
+TONES = ['highlights', 'roots', 'tips', 'split']
+TIP_MIN, TIP_TWO = 4, 7
+def tip_ends(px, view, skin=()):
+    """The end of each strand: a column's lowest pixel (and the one above it in a long column). An end with the face's
+    skin just below it (a fringe) keeps the hair's colour; along a straight edge only every other column."""
+    cols = {}
+    for x, y in px: cols.setdefault(x, []).append(y)
+    out = set()
+    for x, ys in cols.items():
+        low = max(ys)
+        if len(ys) < TIP_MIN or (view != 'up' and (x, low + 1) in skin): continue
+        if all(max(cols.get(n, [-1])) == low for n in (x - 1, x + 1)) and x % 2: continue
+        out.add((x, low))
+        if len(ys) >= TIP_TWO and (x, low - 1) in px: out.add((x, low - 1))
+    return out
+
+def hair_tones(hairs, stand):
+    """{f'tone:{style}{@hat}~{mode}': {view: {(x, y): ('hair2', rgba)}}} from each hair style's hair pixels."""
+    out = {}
+    for part, views in hairs.items():
+        if not part.startswith('hair:'): continue
+        for m in TONES:
+            got = {}
+            for view, px in views.items():
+                hp = {q: c for q, (k, c) in px.items() if k == 'hair'}
+                if not hp: got[view] = {}; continue
+                top = min(y for _, y in hp)
+                ls = sorted(lum(c) for c in hp.values()); lit = ls[len(ls) * 3 // 4]
+                skin = {q for q, (k, _) in stand[view].items() if k == 'skin'}
+                ends = tip_ends(hp, view, skin) if m == 'tips' else set()
+                keep = {'roots': lambda x, y, c: y <= top + 2,   # three rows: two read as an outline at this size
+                        'tips': lambda x, y, c: (x, y) in ends,
+                        'highlights': lambda x, y, c: lum(c) >= lit and x % 3 == 1 and y > top,
+                        'split': lambda x, y, c: x < CX if view in ('down', 'right') else x >= CX}[m]
+                got[view] = {q: ('hair2', c) for q, c in hp.items() if keep(q[0], q[1], c)}
+            if any(got.values()): out[f'tone:{part[5:]}~{m}'] = got
+    return out
+
 def arm_parts(px, moved=()):
     """183f (134c on the old sheets): sleeves and mittens are not drawn, they come from the body's own hands. A hand is
     its skin below the neck (a raised hand: the top rows of the skin a pose moved). Short sleeves bare the sleeve row
@@ -201,8 +240,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     stand = {view: fr[view][0][0] for view in VIEWS}
     hairs = hair_styles(hair)
     grey = greys({**stand, 'short': hairs['hair:short']['down']})   # the hair's range: the short hair, as Nuno drew it
-    grey['brow'] = grey['beard'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
+    grey['brow'] = grey['beard'] = grey['hair2'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
     styles = face_styles(faces, stand)
+    hairs.update(hair_tones(hairs, stand))   # 183f
     columns = len(VIEWS) * (STEPS + 1)   # dirs x steps, then a seated frame per dir
     col = lambda v, c: v * STEPS + c if c < STEPS else len(VIEWS) * STEPS + v
     bands = {}   # band -> {column: {(x, y): rgba or grey}}
@@ -223,6 +263,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     # 183e: what people wear, the child and the body types (tools/sprites/person3_worn.py)
     import person3_worn as WORN
     hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
+    under.update(hair_tones(under, stand))   # 183f: the second colours, trimmed under a hat too
     dressed = WORN.outfits(body.convert('RGBA'))
     tint = lambda part, k: k if k in ('ink', 'skin') else f'{part}~{k}'   # each worn part's grey from its own range
     seen = {}
