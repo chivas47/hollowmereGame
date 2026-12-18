@@ -14,9 +14,11 @@ import { handsOf } from '../src/render/holding.js';
 const ADULT = { skin: '#f0c8a0', shirt: '#3f5f6e' }, CHILD = { ...ADULT, small: true };
 const TIMES = [0, 0.17, 0.35, 0.52, 0.7, 0.9, 1.1, 1.45, 1.8, 2.3, 3.1];
 // The head (and a hat) from the feet, facing right: anything opaque here is in front of the face. The chin's row is
-// allowed (a fiddle sits under it). A child's head is two rows lower.
-const HEAD = { front: [-5, 4], side: [-4, 4] };
-const inHead = (x, y, view, child) => x >= HEAD[view][0] && x <= HEAD[view][1] && y <= (child ? -7 : -9) && y >= -20;
+// allowed (a fiddle sits under it). A child's head is lower by its body's dy. 183f: from the sheet's anchors (its
+// head's columns and its collar row), so the check holds on every sheet.
+const A = PERSON.anchors, CHEST = A.shoulders - PERSON.h, CHIN = CHEST - 1;
+const HEAD = { front: [A.head[0] - 1, A.head[1] + 1], side: [A.head[0], A.head[1] + 1] };
+const inHead = (x, y, view, child) => x >= HEAD[view][0] && x <= HEAD[view][1] && y <= CHIN + (child ? PERSON.bodies.child.dy : 0) && y >= -PERSON.h;
 const pixels = (rects) => rects.filter(([, , , , col]) => !String(col).startsWith('rgba')).flatMap(([x, y, w, h]) => {
   const out = [];
   for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([x + i, y + j]);
@@ -114,7 +116,7 @@ test('the broom is as long as a broom, chest high at most, its bristles on the g
   for (const dir of ['down', 'right', 'left']) for (const t of TIMES) {
     const h = heldParts('broom', dir, look, { t }), px = pixels(h.rects);
     const top = Math.min(...px.map(([, y]) => y)), bottom = Math.max(...px.map(([, y]) => y));
-    assert.ok(top >= -8, `${dir} ${t}: no higher than the chest (${top})`);
+    assert.ok(top >= CHEST, `${dir} ${t}: no higher than the chest (${top})`);
     assert.ok(bottom === 0, `${dir} ${t}: on the ground`);
     assert.ok(bottom - top >= 7, `${dir} ${t}: a broom, not a toy (${bottom - top + 1} px)`);
     for (const [gx, gy] of h.grips) assert.ok(px.some(([qx, qy]) => Math.abs(qx - gx) <= 1 && Math.abs(qy - gy) <= 1), 'the hand is on the handle');

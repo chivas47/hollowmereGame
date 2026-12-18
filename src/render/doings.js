@@ -10,6 +10,7 @@
 // hand at (1, -5): an adult standing. Nothing held passes in front of the head. Juno's satchel is worn (her look's bag).
 import { r } from './pixel.js';
 import { handsOf } from './holding.js';
+import { PERSON } from '../data/person.js';
 
 // One palette for every prop, so the set reads as one hand. '.' is nothing.
 const PAL = {
@@ -202,10 +203,10 @@ const HAMMER = (R, t, grip) => {
 };
 const WRENCHING = (R, t, grip) => { const k = step(t, 1.5, 2); R.spr(4, -9 - k, WRENCH); grip(4, -5 - k); };
 // The front art moved by (dx, dy), its grips with it.
-const moved = (f, dx, dy = 0) => (R, t, grip) => {
+const moved = (f, dx, dy = 0) => (R, t, grip, at = {}) => {
   const M = (x, y, w, h, col) => R(x + dx, y + dy, w, h, col);
   M.spr = (ox, oy, rows) => R.spr(ox + dx, oy + dy, rows);
-  f(M, t, (x, y) => grip(x + dx, y + dy));
+  f(M, t, (x, y) => grip(x + dx, y + dy), { ...at, sy: (at.sy || 0) + dy });
 };
 // 134e: a broom (redrawn): as long as a broom is (chest high), held in the hand at the hip, its top at the chest and its foot
 // on the ground in front. Swept side to side about the hand, as a lever: the foot one way, the top the other. Dust
@@ -219,13 +220,14 @@ const WATERING = (R, t, grip) => {   // held low at the hip by its handle, the s
   R(12, -3 + tip + k, 1, 1, PAL.B); R(11, -1 + k, 1, 1, PAL.b);           // drops
   grip(5, -5);
 };
-const BROOM = (R, t, grip) => {
-  const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, tx = 4 - Math.round((2 + k) * 2 / 3);
-  line(R, 4, -5, tx, -7, PAL.w); R(tx, -8, 1, 1, PAL.d);                              // the handle up from the hand to the chest, its end
-  line(R, 4, -5, fx, -2, PAL.w);                                                      // and down to the foot
-  R(fx - 1, -2, 3, 1, PAL.d);                                                         // the binding
-  R(fx - 2, -1, 5, 1, PAL.y); R(fx - 2, 0, 5, 1, PAL.z);                              // the bristles, splayed on the ground
-  if (k) R(fx + 3 * k, 0, 1, 1, PAL.L);                                               // dust at the end of a stroke
+const BROOM = (R, t, grip, { sy = 0 } = {}) => {   // 183f: its top at the chest and its foot on the ground wherever the hand is (sy: how far it moved)
+  const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, g = -sy, top = PERSON.anchors.shoulders - PERSON.h - sy;
+  const tx = 4 - Math.round((2 + k) * (-6 - top) / 3);   // leaning a third of a column a row, as before
+  line(R, 4, -5, tx, top + 1, PAL.w); R(tx, top, 1, 1, PAL.d);                       // the handle up from the hand to the chest, its end
+  line(R, 4, -5, fx, g - 2, PAL.w);                                                   // and down to the foot
+  R(fx - 1, g - 2, 3, 1, PAL.d);                                                      // the binding
+  R(fx - 2, g - 1, 5, 1, PAL.y); R(fx - 2, g, 5, 1, PAL.z);                           // the bristles, splayed on the ground
+  if (k) R(fx + 3 * k, g, 1, 1, PAL.L);                                               // dust at the end of a stroke
   grip(4, -5);
 };
 const ART = {
@@ -429,7 +431,7 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];
-  f(R, t, (x, y) => grips.push([x + sx, y + sy]));
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sy });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {
     const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);
