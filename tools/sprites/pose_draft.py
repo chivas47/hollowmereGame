@@ -65,11 +65,12 @@ WAVE_IN = {**FOREARM, **grid(14, 1, ['..KK...',
 # the second frame; from the side the same at the ear
 def scratch(y): return {**FOREARM, **grid(y, 1, ['.KKK.', 'KSSSK', 'KSsK.'])}
 def side_scratch(y): return {**{q: c for q, c in SIDE_EAR.items() if q[1] >= y + 2}, **grid(y, 7, ['.KKK.', 'KSSSK', 'KSsK.'])}
-# The fan's two frames: the forearm folded up from the elbow (row 26, where the hand hung, now sleeve) over the shoulder,
-# the hand beside the jaw, a pixel out in the second frame. From behind the hand peeks out beside the head; from the
-# side the near forearm comes forward and up, the hand at the front of the chest, a row higher in the second frame.
-FAN_ELBOW = {(5, 26): 'c', (6, 26): 'c'}
-def fan(dx): return {**FAN_ELBOW, **grid(22, 4, ['.KSs', '.KSs']), **grid(19, 3 + dx, ['.KK.', 'KSSK', 'KSsK'])}
+# The fan's two frames, as the 32 x 40 chibi's (182b): below the shoulder the arm is gone (ARM_OFF), the bare forearm
+# rises straight up from the shoulder on the outside of the body to the hand beside the jaw, the hand tipped out a
+# pixel in the second frame. From behind the same (it shows beside the head). From the side the near forearm comes
+# forward and up, the hand at the front of the chest, a row higher in the second frame.
+FAN_ARM = grid(21, 3, ['KSs.', '.KSs', '.KSs'])
+def fan(dx): return {**ARM_OFF, **FAN_ARM, **grid(18, 3 + dx, ['.KK.', 'KSSK', 'KSsK'])}
 def side_fan(dy): return {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'c', (13, 26): 'K',
                           **grid(23 - dy, 13, ['.KK.', 'KSSK', 'KSsK']), **({(13, 25): 'S', (14, 25): 's'} if dy else {})}
 SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
@@ -101,8 +102,8 @@ POSES = {
                 'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(15)}},
     'scratch2': {'down': {**mirror(ARM_OFF), **mirror(scratch(15))}, 'up': {**ARM_OFF, **scratch(15)},
                  'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(16)}},
-    'fan': {'down': mirror(fan(0)), 'up': fan(-1), 'right': side_fan(0)},
-    'fan2': {'down': mirror(fan(-1)), 'up': fan(-2), 'right': side_fan(1)},
+    'fan': {'down': mirror(fan(0)), 'up': fan(0), 'right': side_fan(0)},
+    'fan2': {'down': mirror(fan(-1)), 'up': fan(-1), 'right': side_fan(1)},
 }
 
 def build(path, force=False):
