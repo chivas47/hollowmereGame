@@ -171,9 +171,13 @@ def anchors(st):
             'cheek': eye + n, 'cheeks': {'down': [min(ed) - 1, max(ed) + 1], 'right': [max(er)], 'left': [min(el)], 'up': []},
             'head': [min(hair) - CX, max(hair) - CX], 'hem': max(shirt) - H, 'shoulders': min(shirt), 'hips': min(pants), 'seat': 2}
 
-def hand_points(px):
-    """The two hands, from the feet: the lowest skin pixel each side of the body (one not seen: the other mirrored)."""
+def hand_points(px, side=False):
+    """The two hands, from the feet: the lowest skin pixel each side of the body (one not seen: the other mirrored).
+    183f: side on, one hand shows, the lowest skin (a wrist above it is not a second hand)."""
     skin = [(x, y) for (x, y), (k, _) in px.items() if k == 'skin' and y >= 25]
+    if side and skin:
+        x, y = max(skin, key=lambda q: (q[1], -abs(q[0] - CX)))
+        return [[x - CX, y - H]] * 2   # the same hand twice: every view lists two
     sides = [[q for q in skin if q[0] < CX], [q for q in skin if q[0] >= CX]]
     pts = [max(s, key=lambda q: (q[1], -abs(q[0] - CX))) if s else None for s in sides]
     if not pts[0] and not pts[1]: return [[-6, -6], [5, -6]]
@@ -399,10 +403,10 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     img.save(path, optimize=True)
     rev = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
     stand_col = {view: col(v, 0) for v, view in enumerate(VIEWS)}
-    hands = {view: [hand_points(fr[view][c][0]) for c in range(STEPS)] for view in VIEWS}
-    body_hands = {t: {view: [hand_points(WORN.typed(fr[view][c][0], t, WORN.frame_lines(*fr[view][c]), view, False))
+    hands = {view: [hand_points(fr[view][c][0], view in ('left', 'right')) for c in range(STEPS)] for view in VIEWS}
+    body_hands = {t: {view: [hand_points(WORN.typed(fr[view][c][0], t, WORN.frame_lines(*fr[view][c]), view, False), view in ('left', 'right'))
                              for c in range(STEPS)] for view in VIEWS} for t in TYPES}
-    body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False))
+    body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False), view in ('left', 'right'))
                                   for c in range(STEPS)] for view in VIEWS}
     def type_umbrella(t):   # 183f: a body type's umbrella fist, moved as its hanging hands are from the adult's
         out = {}

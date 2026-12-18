@@ -206,7 +206,7 @@ const WRENCHING = (R, t, grip) => { const k = step(t, 1.5, 2); R.spr(4, -9 - k, 
 const moved = (f, dx, dy = 0) => (R, t, grip, at = {}) => {
   const M = (x, y, w, h, col) => R(x + dx, y + dy, w, h, col);
   M.spr = (ox, oy, rows) => R.spr(ox + dx, oy + dy, rows);
-  f(M, t, (x, y) => grip(x + dx, y + dy), { ...at, sy: (at.sy || 0) + dy });
+  f(M, t, (x, y) => grip(x + dx, y + dy), { ...at, sx: (at.sx || 0) + dx, sy: (at.sy || 0) + dy });
 };
 // 134e: a broom (redrawn): as long as a broom is (chest high), held in the hand at the hip, its top at the chest and its foot
 // on the ground in front. Swept side to side about the hand, as a lever: the foot one way, the top the other. Dust
@@ -233,23 +233,34 @@ const BROOM = (R, t, grip, { sy = 0 } = {}) => {   // 183f: its top at the chest
 const ART = {
   broom: { held: { f: BROOM, side: moved(BROOM, -3) } },
   rod: { held: {
-    f: (R, t, grip) => {
+    f: (R, t, grip, { sx = 0, sy = 0 } = {}) => {
       grip(4, -5);
       R(4, -6, 1, 2, PAL.y); R(5, -7, 1, 1, PAL.z);                                      // the cork grip
-      for (let i = 0; i < 9; i++) R(5 + i, -8 - i, 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
-      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
-      R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                           // the line, sagging
-      R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
-      if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                       // a ripple when it dips
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0, g = -sy;
+      // 183f: the rod up at 45 degrees where it clears the head; on a sheet with a wider head (or the hand higher) it
+      // is held lower, two columns out a row, out in front under the chin, and the float still sits on the water
+      const clear = ([x, y]) => x + sx > PERSON.anchors.head[1] + 1 || y + sy > PERSON.anchors.shoulders - PERSON.h - 1;
+      const steep = Array.from({ length: 9 }, (_, i) => [5 + i, -8 - i]);
+      if (steep.every(clear) && !g) {
+        steep.forEach(([x, y], i) => R(x, y, 1, 1, i % 3 === 2 ? PAL.W : PAL.d));
+        R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                         // the line, sagging
+        R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
+        if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                     // a ripple when it dips
+        return;
+      }
+      for (let i = 0; i < 12; i++) R(5 + i, -8 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
+      R(16, -13, 1, g + 9 + bob, PAL.L);                                                // the line, straight down
+      R(15, g - 3 + bob, 3, 1, PAL.R); R(15, g - 2 + bob, 3, 1, PAL.P); R(16, g - 4 + bob, 1, 1, PAL.r);
+      if (bob) { R(13, g, 2, 1, PAL.L); R(18, g, 2, 1, PAL.L); }
     },
-    side: (R, t, grip) => {                                                            // lower, out in front, under the chin
+    side: (R, t, grip, { sy = 0 } = {}) => {                                            // lower, out in front, under the chin
       grip(1, -5);
       R(1, -6, 1, 2, PAL.y);
       for (let i = 0; i < 12; i++) R(2 + i, -7 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
-      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
-      R(14, -12, 1, 8 + bob, PAL.L);
-      R(13, -3 + bob, 3, 1, PAL.R); R(13, -2 + bob, 3, 1, PAL.P); R(14, -4 + bob, 1, 1, PAL.r);
-      if (bob) { R(11, 0, 2, 1, PAL.L); R(16, 0, 2, 1, PAL.L); }
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0, g = -sy;                               // 183f: the float on the water wherever the hand is
+      R(14, -12, 1, 8 + bob + g, PAL.L);
+      R(13, g - 3 + bob, 3, 1, PAL.R); R(13, g - 2 + bob, 3, 1, PAL.P); R(14, g - 4 + bob, 1, 1, PAL.r);
+      if (bob) { R(11, g, 2, 1, PAL.L); R(16, g, 2, 1, PAL.L); }
     },
   } },
   nets: { held: {
@@ -431,7 +442,7 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];
-  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sy });   // 183f: what stands on the ground can keep its foot there
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {
     const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);
