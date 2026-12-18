@@ -22,8 +22,8 @@
 # (data: faceOver), since the art puts brows and lashes where the short hair's fringe is.
 #
 # Hair and beards (183d) follow the head the same way. 183e: hats, extras, jewels, the satchel, outfits, the child and
-# the body types come from tools/sprites/person3_worn.py. Not drawn yet (fall back in data/people.js): the idle poses
-# (the stand).
+# the body types come from tools/sprites/person3_worn.py. 183f: the idle poses from art/person3/poses.png (their own
+# columns after the seated ones; a raised arm's part above the collar is the reach part, drawn over the head).
 import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -35,6 +35,7 @@ CX = W // 2
 VIEWS = ['down', 'up', 'left', 'right']     # the sheet's column order (data: dirs)
 ART_ROW = {'down': 0, 'up': 1, 'right': 2, 'left': 3}   # rows of art/person3/body.png
 STEPS = 4
+NECK = 23                                    # 183f: the stand's first row below the chin (a pose's arm above it is the reach part)
 SEAT_COL = 4                                 # art/person3/body.png's seated column
 FACE_VIEWS = ['down', 'right', 'left']       # art/person3/faces.png's columns (no face from behind)
 FACES = [('eyes', 'round'), ('eyes', 'bright'), ('eyes', 'narrow'), ('eyes', 'wide'), ('eyes', 'lashes'),
@@ -238,11 +239,68 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                     if k in BODY: put(BODY[k].replace('body|', f'body^{t}|'), column, x, y, rgba, k)
             for (x, y), (k, rgba) in WORN.child(px, stand_px, view, dy, seated).items():
                 if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
+    # 183f: the idle poses, from art/person3/poses.png (tools/sprites/pose_draft.py: a row per pose, columns down, up,
+    # right, left). A pose is what it changes on the standing farmer (the left view: the right one's changes mirrored
+    # onto the drawn left). What it raises above the collar is the reach part, drawn over the head (data/people.js
+    # over), so a hand at the ear is in front of the hair. Outfits lose what the pose moved, and an outfit that covered
+    # the moved arm takes its sleeve. The child keeps its stand.
+    import pose_draft as PD
+    poses_art = Image.open(os.path.join(ART, 'poses.png')).convert('RGBA')
+    first = columns
+    columns += len(POSES) * len(VIEWS)
+    pose_col = lambda p, v: first + POSES.index(p) * len(VIEWS) + v
+    umbrella_hand = {}
+    POSE_PART = {PD.COL[k]: part for part, ks in {'ink': 'KgG', 'skin': 'Ss', 'shirt': 'Ccd', 'pants': 'p'}.items() for k in ks}
+    for p in POSES:
+        for v, view in enumerate(VIEWS):
+            src = 'right' if view == 'left' else view
+            base, art = cell(body, 0, ART_ROW[src]), cell(poses_art, PD.VIEWS.index(src), PD.ROWS.index(p))
+            moved = {(x, y): art.getpixel((x, y)) for x in range(W) for y in range(H) if art.getpixel((x, y)) != base.getpixel((x, y))}
+            if view == 'left': moved = {(W - 1 - x, y): c for (x, y), c in moved.items()}
+            column, stand_px = pose_col(p, v), fr[view][0][0]
+            px = {q: kc for q, kc in stand_px.items() if q not in moved}
+            for (x, y), c in moved.items():   # the arm's pixels by the pose palette (the brass watch is drawn as is, like ink)
+                if c[3]: px[(x, y)] = (POSE_PART.get(c[:3]) or SPLIT.part(c, max(y, NECK), ART_ROW[view], x), c)
+            for (x, y), (k, rgba) in px.items():
+                if k in BODY: put(f'reach|{k}' if (x, y) in moved and y < NECK else BODY[k], column, x, y, rgba, k)
+            if p == 'umbrella':
+                fist = sorted(q for q, c in moved.items() if c[3] and px.get(q, ('',))[0] == 'skin')
+                top_row = min(y for x, y in fist)
+                xs = [x for x, y in fist if y == top_row]
+                umbrella_hand[view] = [round(sum(xs) / len(xs)) - CX, top_row + 1 - H]
+            for (kind, style), views in styles.items():
+                for (x, y), (k, rgba) in views.get(view, {}).items(): put(f'{kind}:{style}|{k}', column, x, y, rgba, k)
+            for part, views in hairs.items():
+                for (x, y), (k, rgba) in views[view].items(): put(f'{part}|{k}', column, x, y, rgba, k)
+            lines = WORN.frame_lines(px, 0)
+            for part, views in {**under, **hats, **worn}.items():
+                for (x, y), (k, rgba) in views[view].items(): put(f'{part}|{k}', column, x, y, rgba, tint(part, k) if part in hats or part in worn else k)
+                if part.startswith('gear:'):
+                    for t in TYPES:
+                        for (x, y), (k, rgba) in WORN.typed(views[view], t, lines, view, False).items(): put(f'{part}^{t}|{k}', column, x, y, rgba, tint(part, k))
+            sleeve = [q for q, c in moved.items() if c[3] and px[q][0] == 'shirt']
+            for part, views in dressed.items():
+                was = views[view][0]
+                opx = {q: kc for q, kc in was.items() if q not in moved}
+                covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
+                if covered:   # the outfit had the arm: its sleeve goes where the arm went, in its own tones
+                    tones = sorted((kc[1] for kc in covered), key=lum)
+                    mid, light = tones[len(tones) // 2], tones[-1]
+                    split = sorted(lum(moved[q]) for q in sleeve)
+                    for q in sleeve: opx[q] = (covered[0][0], light if lum(moved[q]) > split[len(split) // 2] else mid)
+                for t in [''] + TYPES:
+                    tpx = opx if not t else WORN.typed(opx, t, lines, view, False)
+                    for (x, y), (k, rgba) in tpx.items(): put(f'{part}{"^" + t if t else ""}|{k}', column, x, y, rgba, tint(part, k))
+            for t in TYPES:
+                for (x, y), (k, rgba) in WORN.typed(px, t, lines, view, False).items():
+                    if k in BODY: put(BODY[k].replace('body|', f'body^{t}|'), column, x, y, rgba, k)
+            for (x, y), (k, rgba) in WORN.child(stand_px, stand_px, view, 0, False).items():
+                if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
     WORN_SUB = ['skin', 'shirt', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
     bodies = [b.replace('body|', f'body{t}|') for t in [f'^{t}' for t in TYPES] + [':child'] for b in BODY.values()]
     worn_parts = [*dressed, *[f'{p}^{t}' for p in dressed for t in TYPES], 'gear:bag', *[f'gear:bag^{t}' for t in TYPES],
                   *[p for p in worn if not p.startswith('gear:')], *hats]
-    order = list(BODY.values()) + [b for b in bodies if b in bands] \
+    order = list(BODY.values()) + [b for b in bodies if b in bands] + [f'reach|{k}' for k in BODY if f'reach|{k}' in bands] \
         + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] \
         + [f'{part}|{k}' for part in [*hairs, *under] for k in HAIR_SUB if f'{part}|{k}' in bands] \
         + [f'{part}|{k}' for part in worn_parts for k in WORN_SUB if f'{part}|{k}' in bands]
@@ -258,7 +316,6 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                              for c in range(STEPS)] for view in VIEWS} for t in TYPES}
     body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False))
                                   for c in range(STEPS)] for view in VIEWS}
-    umbrella = {view: [hands[view][0][1 if view in ('down', 'right') else 0][0], hands[view][0][0][1] - 2] for view in VIEWS}
     bobs = [fr['down'][c][1] for c in range(STEPS)]
     A = anchors({**stand, 'down': {**stand['down'], **hairs['hair:short']['down']}}); A['seat'] = fr['down'][SEAT_COL][1]
     kinds = {}
@@ -266,8 +323,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     data = {'sheet': 'person3', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],
             'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3}, 'full': True, 'faceOver': True,
             'seated': {view: col(v, STEPS) for v, view in enumerate(VIEWS)},
-            'poses': {p: dict(stand_col) for p in POSES},                # not drawn yet: the stand
-            'poseHands': {'umbrella': umbrella},
+            'poses': {p: {view: pose_col(p, v) for v, view in enumerate(VIEWS)} for p in POSES},   # 183f
+            'poseHands': {'umbrella': umbrella_hand},
             'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': A,
             'styles': {'hair': sorted(n for n in HAIR_ROWS[1:] if ':' not in n),
                        'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()}},
@@ -280,7 +337,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person_full.py (do not edit by hand): the layout of assets/sprites/person3.png.\n')
         f.write('// Full-colour art (183b): bands hold greys recoloured by gradient map (render/ramp.js), the ink layer as drawn.\n')
-        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, then a seated frame per dir (poses use the stand until drawn).\n')
+        f.write('// Frames w x h, the feet at -origin; columns: dirs x steps, a seated frame per dir, then the idle poses (dirs each).\n')
         f.write('export const PERSON3 = ' + json.dumps(data) + ';\n')
     print(len(order), 'bands,', img.width, 'x', img.height)
 
