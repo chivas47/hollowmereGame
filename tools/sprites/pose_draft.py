@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2', 'fan', 'fan2']
+ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
        'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
@@ -73,6 +73,12 @@ FAN_ARM = grid(21, 3, ['KSs.', '.KSs', '.KSs'])
 def fan(dx): return {**ARM_OFF, **FAN_ARM, **grid(18, 3 + dx, ['.KK.', 'KSSK', 'KSsK'])}
 def side_fan(dy): return {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'c', (13, 26): 'K',
                           **grid(23 - dy, 13, ['.KK.', 'KSSK', 'KSsK']), **({(13, 25): 'S', (14, 25): 's'} if dy else {})}
+# The hug (shivering): both forearms folded across the chest, the hands meeting in the middle where one crosses the
+# other (an inner line), the elbows where the hands hung; the second frame a row higher, for the shake. From behind
+# both hands are hidden in front; from the side the near forearm crosses the belly, as in the watch.
+ELBOWS = {(5, 26): 'c', (6, 26): 'c', (17, 26): 'c', (18, 26): 'c'}
+def hug(y): return {**ELBOWS, **grid(y, 6, ['dSSSsKSSSsd', '.dddddddddd'])}
+def side_hug(y): return {**SIDE_OFF, **grid(y, 10, ['ccSSsK', '.dddd.'])}
 SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
 
 POSES = {
@@ -104,6 +110,8 @@ POSES = {
                  'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(16)}},
     'fan': {'down': mirror(fan(0)), 'up': fan(0), 'right': side_fan(0)},
     'fan2': {'down': mirror(fan(-1)), 'up': fan(-1), 'right': side_fan(1)},
+    'hug': {'down': hug(25), 'up': ELBOWS, 'right': side_hug(26)},
+    'hug2': {'down': hug(24), 'up': ELBOWS, 'right': side_hug(25)},
 }
 
 def build(path, force=False):
