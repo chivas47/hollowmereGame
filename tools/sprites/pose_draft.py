@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
-ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2']
+ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2', 'umbrella']
 # Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
        'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
@@ -79,6 +79,9 @@ def side_fan(dy): return {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'c
 ELBOWS = {(5, 26): 'c', (6, 26): 'c', (17, 26): 'c', (18, 26): 'c'}
 def hug(y): return {**ELBOWS, **grid(y, 6, ['dSSSsKSSSsd', '.dddddddddd'])}
 def side_hug(y): return {**SIDE_OFF, **grid(y, 10, ['ccSSsK', '.dddd.'])}
+# The umbrella: as the fan's arm (the forearm up from the shoulder on the outside of the body) with the fist closed
+# at shoulder height, where the game draws the shaft (PERSON.poseHands); from the side the fist in front of the chest
+def umbrella(): return {**ARM_OFF, **grid(22, 3, ['.KSs', '.KSs']), **grid(19, 3, ['.KK.', 'KSSK', 'KSsK'])}
 SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
 
 POSES = {
@@ -112,6 +115,7 @@ POSES = {
     'fan2': {'down': mirror(fan(-1)), 'up': fan(-1), 'right': side_fan(1)},
     'hug': {'down': hug(25), 'up': ELBOWS, 'right': side_hug(26)},
     'hug2': {'down': hug(24), 'up': ELBOWS, 'right': side_hug(25)},
+    'umbrella': {'down': mirror(umbrella()), 'up': umbrella(), 'right': side_fan(0)},
 }
 
 def build(path, force=False):
