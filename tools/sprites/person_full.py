@@ -180,21 +180,50 @@ def hand_points(px):
     pts = [p or (2 * CX - 1 - pts[1 - i][0], pts[1 - i][1]) for i, p in enumerate(pts)]   # the other hand, mirrored
     return [[x - CX, y - H] for x, y in pts]
 
-# 183f (180c on the old sheets): a second hair colour is never drawn, it is picked from each style's own hair pixels.
+# 183f (180c on the old sheets): a second hair colour is never drawn, it is picked from each style's own hair pixels,
+# following the hair (Nuno's brief: highlights along the hair's direction, defined roots, tips with natural variation):
+#   highlights  strands from the crown, fanned over the scalp and hanging straight below the eyes, every fourth column,
+#               each starting and stopping at its own row, so they read as strands, not stripes
+#   roots       the scalp side of every column, two or three rows deep, so the band follows the head's curve unevenly
+#   tips        each strand's end, one to three pixels by strand; a fringe over the face keeps the hair colour
+#   split       two-tone, the parting down the middle
 TONES = ['highlights', 'roots', 'tips', 'split']
-TIP_MIN, TIP_TWO = 4, 7
-def tip_ends(px, view, skin=()):
-    """The end of each strand: a column's lowest pixel (and the one above it in a long column). An end with the face's
-    skin just below it (a fringe) keeps the hair's colour; along a straight edge only every other column."""
+GAP = 4     # columns between highlight strands at the eyes' row
+CURLS = {'curly', 'coily'}   # styles whose highlights are glints
+HANG = 19   # the eyes' row: above it strands fan from the crown, below it they hang straight
+def vary(n, k): return (n * 2654435761 >> 9) % k   # a fixed per-strand variation (no randomness: the build is repeatable)
+
+def tone_pick(mode, hp, view, skin, curls=False):
+    import math
     cols = {}
-    for x, y in px: cols.setdefault(x, []).append(y)
+    for x, y in hp: cols.setdefault(x, []).append(y)
+    top = min(y for _, y in hp)
+    if mode == 'split': return {q for q in hp if (q[0] < CX if view in ('down', 'right') else q[0] >= CX)}
+    if mode == 'roots':
+        return {(x, y) for (x, y) in hp if y <= min(cols[x]) + 2 + vary(x + 31 * len(view), 2)}
+    if mode == 'tips':
+        out = set()
+        for x, ys in cols.items():
+            low = max(ys)
+            if len(ys) < 4 or (view != 'up' and (x, low + 1) in skin): continue
+            if vary(x, 4) == 0: continue   # here and there a strand keeps its colour to the end
+            n = 1 + vary(x * 7 + 3, 3 if len(ys) >= 7 else 2)
+            out |= {(x, y) for y in range(low - n + 1, low + 1) if (x, y) in hp}
+        return out
+    if curls:   # a curled texture catches light in glints, not strands: its lit pixels, here and there
+        ls = sorted(lum(c) for c in hp.values()); lit = ls[len(ls) * 2 // 3]
+        return {(x, y) for (x, y), c in hp.items() if y > top and lum(c) >= lit and vary(x * 13 + y, 3) == 0}
+    # highlights: a strand's place is where it crosses the eyes' row, along a ray from the crown above it
+    tx = [x for x, y in hp if y == top]
+    cx, cy = sum(tx) / len(tx), top - 3
     out = set()
-    for x, ys in cols.items():
-        low = max(ys)
-        if len(ys) < TIP_MIN or (view != 'up' and (x, low + 1) in skin): continue
-        if all(max(cols.get(n, [-1])) == low for n in (x - 1, x + 1)) and x % 2: continue
-        out.add((x, low))
-        if len(ys) >= TIP_TWO and (x, low - 1) in px: out.add((x, low - 1))
+    for x, y in hp:
+        if y <= top: continue
+        u = cx + (x - cx) * (HANG - cy) / (y - cy) if y < HANG else x   # fanned on the scalp, straight below
+        s = math.floor(u / GAP + 0.5)
+        if abs(u - GAP * s) > 0.5 + 0.35 * max(0, HANG - y) / (HANG - cy): continue   # a strand thins to the crown
+        start, stop = top + 1 + vary(s + 5, 3), max(cols[x]) - vary(s * 3 + 1, 4)
+        if start <= y <= stop: out.add((x, y))
     return out
 
 def hair_tones(hairs, stand):
@@ -206,16 +235,9 @@ def hair_tones(hairs, stand):
             got = {}
             for view, px in views.items():
                 hp = {q: c for q, (k, c) in px.items() if k == 'hair'}
-                if not hp: got[view] = {}; continue
-                top = min(y for _, y in hp)
-                ls = sorted(lum(c) for c in hp.values()); lit = ls[len(ls) * 3 // 4]
                 skin = {q for q, (k, _) in stand[view].items() if k == 'skin'}
-                ends = tip_ends(hp, view, skin) if m == 'tips' else set()
-                keep = {'roots': lambda x, y, c: y <= top + 2,   # three rows: two read as an outline at this size
-                        'tips': lambda x, y, c: (x, y) in ends,
-                        'highlights': lambda x, y, c: lum(c) >= lit and x % 3 == 1 and y > top,
-                        'split': lambda x, y, c: x < CX if view in ('down', 'right') else x >= CX}[m]
-                got[view] = {q: ('hair2', c) for q, c in hp.items() if keep(q[0], q[1], c)}
+                curls = part[5:].split('@')[0] in CURLS
+                got[view] = {q: ('hair2', hp[q]) for q in tone_pick(m, hp, view, skin, curls)} if hp else {}
             if any(got.values()): out[f'tone:{part[5:]}~{m}'] = got
     return out
 
@@ -263,7 +285,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     # 183e: what people wear, the child and the body types (tools/sprites/person3_worn.py)
     import person3_worn as WORN
     hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
-    under.update(hair_tones(under, stand))   # 183f: the second colours, trimmed under a hat too
+    under.update({k.replace('~', '@hat~', 1): {view: {q: v for q, v in px.items() if q[1] >= WORN.HAT_LINE} for view, px in views.items()}
+                  for k, views in hairs.items() if k.startswith('tone:')})   # 183f: the second colours, trimmed under a hat as the hair is
     dressed = WORN.outfits(body.convert('RGBA'))
     tint = lambda part, k: k if k in ('ink', 'skin') else f'{part}~{k}'   # each worn part's grey from its own range
     seen = {}
