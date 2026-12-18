@@ -180,6 +180,20 @@ def hand_points(px):
     pts = [p or (2 * CX - 1 - pts[1 - i][0], pts[1 - i][1]) for i, p in enumerate(pts)]   # the other hand, mirrored
     return [[x - CX, y - H] for x, y in pts]
 
+def arm_parts(px, moved=()):
+    """183f (134c on the old sheets): sleeves and mittens are not drawn, they come from the body's own hands. A hand is
+    its skin below the neck (a raised hand: the top rows of the skin a pose moved). Short sleeves bare the sleeve row
+    above each hand in the hand's own tone; mittens are the hands in the scarf colour."""
+    hands = {q for q, (k, _) in px.items() if k == 'skin' and q[1] >= 25}
+    up = [q for q in moved if px.get(q, ('',))[0] == 'skin' and q[1] < 25]
+    if up:
+        top = min(y for x, y in up)
+        hands |= {q for q in up if q[1] <= top + 2}
+    short = {}
+    for x, y in hands:
+        if px.get((x, y - 1), ('',))[0] == 'shirt' and (x, y - 1) not in hands: short[(x, y - 1)] = px[(x, y)][1]
+    return {'short': {q: ('skin', c) for q, c in short.items()}, 'mittens': {q: ('scarf', px[q][1]) for q in hands}}
+
 def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     body, faces = Image.open(os.path.join(ART, 'body.png')), Image.open(os.path.join(ART, 'faces.png'))
     hair = Image.open(os.path.join(ART, 'hair.png')).convert('RGBA')
@@ -219,6 +233,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             for c, px in enumerate(cols): seen[f'{part}|{view}|{c}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in px.items()}
     grey.update({k: f for k, f in greys(seen).items() if '~' in k})
     TYPES = WORN.TYPES.TYPES
+    def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
+        for k, got in arm_parts(px, moved).items():
+            for (x, y), (sub, rgba) in got.items(): put(f'arms:{k}{t}|{sub}', column, x, y, rgba, 'skin')
     for v, view in enumerate(VIEWS):
         stand_px = fr[view][0][0]
         for c, (px, dy) in enumerate(fr[view]):
@@ -235,8 +252,11 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                     opx = views[view][c] if not t else WORN.typed(views[view][c], t, lines, view, seated)
                     for (x, y), (k, rgba) in opx.items(): put(f'{part}{"^" + t if t else ""}|{k}', column, x, y, rgba, tint(part, k))
             for t in TYPES:
-                for (x, y), (k, rgba) in WORN.typed(px, t, lines, view, seated).items():
+                tpx = WORN.typed(px, t, lines, view, seated)
+                for (x, y), (k, rgba) in tpx.items():
                     if k in BODY: put(BODY[k].replace('body|', f'body^{t}|'), column, x, y, rgba, k)
+                put_arms(tpx, column, f'^{t}')
+            put_arms(px, column)
             for (x, y), (k, rgba) in WORN.child(px, stand_px, view, dy, seated).items():
                 if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
     # 183f: the idle poses, from art/person3/poses.png (tools/sprites/pose_draft.py: a row per pose, columns down, up,
@@ -292,8 +312,11 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                     tpx = opx if not t else WORN.typed(opx, t, lines, view, False)
                     for (x, y), (k, rgba) in tpx.items(): put(f'{part}{"^" + t if t else ""}|{k}', column, x, y, rgba, tint(part, k))
             for t in TYPES:
-                for (x, y), (k, rgba) in WORN.typed(px, t, lines, view, False).items():
+                tpx = WORN.typed(px, t, lines, view, False)
+                for (x, y), (k, rgba) in tpx.items():
                     if k in BODY: put(BODY[k].replace('body|', f'body^{t}|'), column, x, y, rgba, k)
+                put_arms(tpx, column, f'^{t}', moved)
+            put_arms(px, column, '', moved)
             for (x, y), (k, rgba) in WORN.child(stand_px, stand_px, view, 0, False).items():
                 if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
     WORN_SUB = ['skin', 'shirt', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
@@ -303,7 +326,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     order = list(BODY.values()) + [b for b in bodies if b in bands] + [f'reach|{k}' for k in BODY if f'reach|{k}' in bands] \
         + [f'{kind}:{style}|{k}' for kind, style in FACES for k in SUB if f'{kind}:{style}|{k}' in bands] \
         + [f'{part}|{k}' for part in [*hairs, *under] for k in HAIR_SUB if f'{part}|{k}' in bands] \
-        + [f'{part}|{k}' for part in worn_parts for k in WORN_SUB if f'{part}|{k}' in bands]
+        + [f'{part}|{k}' for part in worn_parts for k in WORN_SUB if f'{part}|{k}' in bands] \
+        + [b for k in ('short', 'mittens') for t in [''] + [f'^{t}' for t in TYPES] for b in (f'arms:{k}{t}|skin', f'arms:{k}{t}|scarf') if b in bands]
     img = Image.new('RGBA', (W * columns, H * len(order)), (0, 0, 0, 0))
     for n, band in enumerate(order):
         for column, px in bands[band].items():
