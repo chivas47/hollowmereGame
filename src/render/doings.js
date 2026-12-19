@@ -11,6 +11,7 @@
 import { r } from './pixel.js';
 import { handsOf } from './holding.js';
 import { PERSON } from '../data/person.js';
+import { lookOf } from '../data/people.js';
 
 // One palette for every prop, so the set reads as one hand. '.' is nothing.
 const PAL = {
@@ -191,17 +192,23 @@ const BASKET = [
 // f draws for the front hands (4, -5) and (-5, -5), side for the near hand (1, -5); grip(x, y) marks where a hand
 // holds it. two: in both hands (moved with the middle of the hands, not the right one). fixed: tied to something on the
 // ground (the easel), so it stays put and the arm reaches. worn: a part of the look instead (data/people.js gear).
+// 183f: a column further out where the head is wider than the 16 x 20 one (its right column +3), so what is raised
+// beside it (the hammer, the wrench's jaws) clears the face; 0 on the 16 x 20 sheet.
+const OUT = PERSON.anchors.head[1] > 3 ? 1 : 0;
 const HAMMER = (R, t, grip) => {
   const s = step(t, 3, 3);
   grip(4, -5);
-  if (s === 0) { line(R, 5, -6, 8, -9, PAL.w); R.spr(6, -11, HAMMER_HEAD); }   // raised, up and away from the face
+  if (s === 0) { line(R, 5, -6, 8 + OUT, -9, PAL.w); R.spr(6 + OUT, -11, HAMMER_HEAD); }   // raised, up and away from the face (183f: OUT further beside a wider head)
   else if (s === 1) { R(5, -6, 5, 1, PAL.w); R.spr(10, -8, ['ij', 'Ij', 'Ij', 'ij']); }
   else {
     line(R, 5, -5, 7, -3, PAL.w); R.spr(6, -2, HAMMER_HEAD);
     R(11, -4, 1, 1, PAL.Y); R(12, -6, 1, 1, PAL.y); R(5, -2, 1, 1, PAL.Y); R(10, -1, 1, 1, PAL.y);   // sparks
   }
 };
-const WRENCHING = (R, t, grip) => { const k = step(t, 1.5, 2); R.spr(4, -9 - k, WRENCH); grip(4, -5 - k); };
+const WRENCHING = (R, t, grip, { view } = {}) => {   // 183f: facing you, two columns out beside a wider head, so the raised jaws clear it
+  const k = step(t, 1.5, 2), o = view === 'side' ? 0 : 2 * OUT;
+  R.spr(4 + o, -9 - k, WRENCH); grip(4 + o, -5 - k);
+};
 // The front art moved by (dx, dy), its grips with it.
 const moved = (f, dx, dy = 0) => (R, t, grip, at = {}) => {
   const M = (x, y, w, h, col) => R(x + dx, y + dy, w, h, col);
@@ -339,9 +346,10 @@ const ART = {
   } },
   book: { held: {
     two: true,
-    f: (R, t, grip) => {
-      R.spr(-4, -7, BOOK); grip(-5, -5); grip(4, -5);
-      if (step(t, 0.5, 4) === 0) R.spr(-3, -7, PAGE);                                // a page turning
+    f: (R, t, grip, { sy = 0, chin = -99 } = {}) => {
+      const d = Math.max(0, chin + 1 - (-7 + sy));                                     // 183f: lower where the face is close above the hands (a child's big head)
+      R.spr(-4, -7 + d, BOOK); grip(-5, -5); grip(4, -5);
+      if (step(t, 0.5, 4) === 0) R.spr(-3, -7 + d, PAGE);                            // a page turning
     },
     side: (R, t, grip) => {
       R.spr(2, -7, squeeze(BOOK)); grip(1, -5);
@@ -449,7 +457,8 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];
-  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy, view });   // 183f: what stands on the ground can keep its foot there
+  const chin = PERSON.anchors.shoulders - PERSON.h - 1 + (PERSON.bodies[lookOf(look || {}).body]?.dy || 0);   // 183f: the face's lowest row, this body
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy, view, chin });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {
     const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);
