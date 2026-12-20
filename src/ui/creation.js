@@ -12,7 +12,7 @@ import { letterPadHtml, wireLetterPad } from './letterpad.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, EYE_INK, JEWEL, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { PERSON } from '../data/person.js';   // 182a: the preview fits the sheet's frame
@@ -69,7 +69,7 @@ onSheet(() => { if (draft) preview(); });   // v77: redraw once the person (v79:
 function pressed() {
   $$('[data-ctab]').forEach((b) => { const on = b.dataset.ctab === tab; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('primary', on); });
   $$('[data-cpanel]').forEach((p) => { p.hidden = p.dataset.cpanel !== tab; });
-  $$('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String((draft.look[b.dataset.look] || '') === b.dataset.v)));
+  $$('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String((draft.look[b.dataset.look] || SHOWN[b.dataset.look] || '') === b.dataset.v)));   // 185d: an unset colour marks the one drawn
   const L = lookOf(draft.look);
   $$('[data-face-part]').forEach((b) => b.setAttribute('aria-pressed', String((L[b.dataset.facePart] || '') === b.dataset.v)));   // 180b
   $$('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(L.marks.includes(b.dataset.mark))));
@@ -90,6 +90,8 @@ function pressed() {
   preview();
 }
 
+// 185d: what a look with no colour picked is drawn in (data/people.js personParts), so its swatch shows as picked.
+const SHOWN = { eyeColour: EYE_INK, jewelColour: JEWEL };
 const swatches = (part, label) => `<div class="pick"><span>${label}</span>${LOOKS[part].map((v, i) =>
   `<button class="swatch" data-look="${part}" data-v="${v}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`).join('')}</div>`;
 // 180e3: glasses (true is the round ones everyone had), earrings, a necklace and their colour
@@ -185,7 +187,7 @@ export function openCreation(atMirror = false, partner = false) {
         <div data-cpanel="face">
           ${Object.entries(FACE_PARTS).map(([k, [label, opts]]) => `<div class="pick"><span>${label}</span>${NONE[k] ? `<button data-face-part="${k}" data-v="">${NONE[k]}</button>` : ''}${Object.entries(opts).map(([v, n]) => `<button data-face-part="${k}" data-v="${v}">${n}</button>`).join('')}</div>${k === 'eyes' ? swatches('eyeColour', 'Eye colour') : k === 'brows' ? swatches('browColour', 'Brow colour').replace('<span>Brow colour</span>', '<span>Brow colour</span><button data-look="browColour" data-v="">As hair</button>') : ''}`).join('')}
           <div class="pick"><span>Marks (any you like)</span>${Object.entries(MARKS).map(([k, n]) => `<button data-mark="${k}">${n}</button>`).join('')}</div>
-          <p class="role">Brows sit under a fringe; turn the preview or pick a shorter style to see them. Zoom in for the small things.</p>
+          <p class="role">Turn the preview to see each side; zoom in for the small things.</p>
         </div>
         <div data-cpanel="clothes">
           ${swatches('shirt', 'Shirt')}${patterns('shirtPattern')}${swatches('pants', 'Trousers')}${patterns('pantsPattern')}${swatches('shoes', 'Shoes')}
