@@ -759,6 +759,7 @@ Nuno asked (20 December 2026) for a review of character creation and its art. Ev
 | 185c | Art details: pigtails, monocle, skirt | polish | done ([#584](https://github.com/chivas47/hollowmereGame/pull/584)) | Finds 71 to 73. Pigtails drawn in the side views; the monocle kept on one eye (its own left view, not a mirror); the skirt hem in its own colour, unless the cream is a lining Nuno wants. Art for Nuno to paint or approve. |
 | 185d | The creator's hint and phone preview | polish | in review ([#585](https://github.com/chivas47/hollowmereGame/pull/585)) | Finds 74 and 75. The Face tab's hint rewritten (brows show over any fringe); the default eye colour marked as picked; on a phone a small preview that stays in view (sticky) over the options. |
 | 185e | Neighbours' own eye colours | polish | done ([#582](https://github.com/chivas47/hollowmereGame/pull/582)) | Nuno asked (20 December 2026), after 185a: every neighbour had the default dark brown. Each gets one of the creator's nine swatches (data/npcs.js `eyeColour`), about half brown, relatives alike. Looks only. Evidence: docs/sketches/185e-neighbour-eyes.png. |
+| 185f | Eye colour on the iris alone | polish | in review | Find 76. Nuno asked (20 December 2026): the eye colour reached the brows; the eyes should be 8 pixels, 4 for each. The lid line and the brow pixel are no longer eye; round eyes are 2 x 2 each. |
 
 ## Done
 

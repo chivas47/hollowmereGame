@@ -120,11 +120,29 @@ def maroon(c):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return (h * 360 >= 300 or h * 360 < 20) and 0.15 <= l < 0.45 and s > 0.3
 
+# 185f: only a maroon pixel on the iris's own row (left or right of it) is iris: the one diagonally above is a brow or
+# fringe strand, and took the eye colour (Nuno: "the colour is colouring part of the brows").
+def navy(c):
+    h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
+    return 200 < h * 360 < 260 and s > 0.35
+
 def with_iris(px):
-    """px with every maroon pixel beside an eye pixel moved to the eye."""
+    """px with every maroon pixel beside an eye pixel, on its row, moved to the eye."""
     eye = {q for q, (k, _) in px.items() if k == 'eye'}
-    near = lambda x, y: any((x + a, y + b) in eye for a in (-1, 0, 1) for b in (-1, 0, 1))
+    near = lambda x, y: (x - 1, y) in eye or (x + 1, y) in eye
     return {q: (('eye', c) if k not in ('eye', 'white') and maroon(c) and near(*q) else (k, c)) for q, (k, c) in px.items()}
+
+# 185f: facing you, the round eyes (and the lashes, drawn on them) are a 2 x 2 iris each, 8 pixels for the pair (Nuno):
+# the blue column and the column inward of it, the inner one in the iris's dark shade where the art left a white.
+SQUARE_IRIS = {'round', 'lashes'}
+def square_iris(px):
+    eye = [(q, c) for q, (k, c) in px.items() if k == 'eye']
+    dark = min((c for _, c in eye), key=lum)
+    out = dict(px)
+    for (x, y), _ in eye:
+        if any(q[1] == y and (q[0] < CX) == (x < CX) and q[0] != x for q, _ in eye): continue   # already two wide
+        out[(x + 1 if x < CX else x - 1, y)] = ('eye', dark)
+    return out
 
 def hair_styles(hair):
     """183d: {name: {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/hair.png: each hair style as what it
@@ -157,18 +175,31 @@ def face_styles(faces, stand):
     """{(kind, style): {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/faces.png."""
     base = {view: cell(faces, i, 0) for i, view in enumerate(FACE_VIEWS)}
     round_eye = {view: {q for q, (k, _) in stand[view].items() if k in ('eye', 'white')} for view in FACE_VIEWS}
+    # 185f: a maroon pixel touching the iris but off its row (above it, under the fringe) is the brow's: drawn in the
+    # brow colour by every eye style, not the eye colour
+    def lash(view):
+        px = stand[view]; eye = {q for q, (k, _) in px.items() if k == 'eye'}
+        return {(x, y) for (x, y), (k, c) in px.items() if k != 'eye' and maroon(c)
+                and any((x + a, y + b) in eye for a in (-1, 0, 1) for b in (-1, 1))}
+    brow_px = {view: lash(view) for view in FACE_VIEWS}
     out = {}
     for r, (kind, style) in enumerate(FACES):
         out[(kind, style)] = {}
         for i, view in enumerate(FACE_VIEWS):
             im, v = cell(faces, i, r), ART_ROW[view]
             keep = {(x, y) for x in range(W) for y in range(H) if im.getpixel((x, y)) != base[view].getpixel((x, y))}
-            if kind == 'eyes': keep |= round_eye[view]
+            if kind == 'eyes': keep |= round_eye[view] | brow_px[view]
             px = {}
             for x, y in keep:
                 p = im.getpixel((x, y))
-                if p[3]: px[(x, y)] = (face_layer(kind, SPLIT.part(p, min(y, 22), v, x)), p)
-            out[(kind, style)][view] = with_iris(px) if kind == 'eyes' else px   # 185a
+                if not p[3]: continue
+                px[(x, y)] = (face_layer(kind, SPLIT.part(p, min(y, 22), v, x)), p)
+                if kind == 'eyes' and (x, y) in brow_px[view] and maroon(p): px[(x, y)] = ('brow', p)   # 185f
+            if kind == 'eyes' and not any(k == 'eye' for k, _ in px.values()):   # 185f: a slit eye's iris is its navy pixel
+                px = {q: (('eye', c) if k == 'ink' and navy(c) else (k, c)) for q, (k, c) in px.items()}
+            if kind == 'eyes': px = with_iris(px)   # 185a
+            if kind == 'eyes' and style in SQUARE_IRIS and view == 'down': px = square_iris(px)   # 185f
+            out[(kind, style)][view] = px
     return out
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
@@ -301,6 +332,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     hairs = hair_styles(hair)
     grey = greys({**stand, 'short': hairs['hair:short']['down']})   # the hair's range: the short hair, as Nuno drew it
     grey['brow'] = grey['beard'] = grey['hair2'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
+    # 185f: the iris's shades keep the range they had while the navy lid counted as iris (its darkest tone), so the
+    # colour picked sits on the blue column and the dark side a shade under it, not at the outline
+    grey['eye'] = greys({v: {q: ('eye', c) for q, (k, c) in stand[v].items() if k == 'eye' or (k == 'ink' and navy(c))} for v in VIEWS})['eye']
     styles = face_styles(faces, stand)
     hairs.update(hair_tones(hairs, stand))   # 183f
     columns = len(VIEWS) * (STEPS + 1)   # dirs x steps, then a seated frame per dir

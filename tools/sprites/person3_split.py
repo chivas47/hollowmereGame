@@ -13,7 +13,7 @@ def part(p, y, view, x=0):
     pink = hd >= 300 or hd < 25
     if y < 23:      # the head: frame rows 9..22
         if l < 0.1: return 'ink'
-        if 200 < hd < 260 and s > 0.35: return 'eye'
+        if 200 < hd < 260 and s > 0.35: return 'eye' if l >= 0.3 else 'ink'   # 185f: a navy lid line is ink, not iris
         if l > 0.93 and s < 0.5 and view != 1: return 'white'
         face = view == 0 or (view == 2 and x >= 11) or (view == 3 and x <= 12)   # facing right, the face is the front half
         if pink and l >= 0.5 and y >= 17 and face: return 'skin'   # the face, under the fringe
