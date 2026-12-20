@@ -5,7 +5,7 @@ import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, headShift, SEATED_HEAD } from '../render/sprites.js';
+import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD } from '../render/sprites.js';
 import { STABLE } from '../data/upgrades.js';
 import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
 import { outfitPal } from './clothing.js';
@@ -175,6 +175,14 @@ const SWUNG = new Set(['hoe', 'pick', 'axe', 'can', 'sword', 'rod', 'pan']);
 const mine = () => G.fishing && !G.fishing.p2;   // v134: a line of yours, not the second farmer's
 export const rodBend = () => { const f = G.fishing; return f?.phase === 'reel' ? 25 + Math.sin(performance.now() / 90) * 6 : f?.phase === 'bite' ? 18 : Math.sin(performance.now() / 600) * 2; };
 
+// 183f: on the horse: it faces the last way you went across (it has side frames only), and you sit it facing that way.
+function ride(c) {
+  const d = me().dir; if (d === 'left' || d === 'right') G.rideSide = d;
+  const side = G.rideSide || 'right', pal = outfitPal(G.S.profile, G.S.outfit);
+  drawHorse(c, me().x, me().y, side, G.moving);
+  drawRider(c, me().x, me().y, side, pal, lean(me().x), M.blink > 0);
+}
+
 // v305: seated (systems/seats.js): on the seat, facing its way, using a dedicated direction-specific pose.
 function drawSeated(c, s) {
   const pal = outfitPal(G.S.profile, G.S.outfit), face = faceOf(ME);
@@ -188,9 +196,9 @@ addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their 
   draw: (c) => {
     const s = seated();
     if (s) return drawSeated(c, s);
-    if (tinted(G.hurtT)) return drawTinted(c, me().x, me().y, HURT.col, HURT.tintAlpha, (g) => (G.riding ? (drawHorse(g, me().x, me().y, me().dir, G.moving), drawBody(g, me().x, me().y - 7, false)) : drawBody(g, me().x, me().y, G.moving)));   // v281: red for a moment, then the blink
+    if (tinted(G.hurtT)) return drawTinted(c, me().x, me().y, HURT.col, HURT.tintAlpha, (g) => (G.riding ? ride(g) : drawBody(g, me().x, me().y, G.moving)));   // v281: red for a moment, then the blink
     if (G.hurtT > 0 && Math.floor(performance.now() / 80) % 2) return;   // blink while hurt
-    if (G.riding) { drawHorse(c, me().x, me().y, me().dir, G.moving); drawBody(c, me().x, me().y - 7, false); return; }
+    if (G.riding) return ride(c);
     drawBody(c, me().x, me().y, G.moving);
   },
 }]));

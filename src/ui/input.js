@@ -8,7 +8,8 @@ import { SEED_SLOT, SLOT_COUNT } from '../data/hotbar.js';
 import { titleOpen } from './title.js';
 import { act } from '../systems/interact.js';
 import { moveChoice } from '../systems/cutscene.js';
-import { playerTile } from '../systems/world.js';
+import { playerTile, tileOf } from '../systems/world.js';
+import { npcAt, personAt } from '../systems/npcs.js';
 import { closeModal, dialogOf } from './modal.js';
 import { selectSlot } from './hotbar.js';
 import { confirmReset } from './dialogs.js';
@@ -121,7 +122,8 @@ export function initInput(canvas) {
     const rc = canvas.getBoundingClientRect();
     const at = toWorld((e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height);   // v139: through your half's camera
     if (at.v.who !== 'you') return;   // the second farmer's half: theirs is the controller
-    const tx = Math.floor(at.x / T), ty = Math.floor(at.y / T);
+    const who = npcAt(Math.floor(at.x / T), Math.floor(at.y / T)) || personAt(at.x, at.y), feet = who && tileOf(who.x, who.y);   // 183f: a tap on a head picks its person
+    const tx = feet ? feet.tx : Math.floor(at.x / T), ty = feet ? feet.ty : Math.floor(at.y / T);
     const p = playerTile(), dx = tx - p.tx, dy = ty - p.ty;
     // v306: any of the eight tiles around you, or your own (systems/reach.js); you turn toward it unless it is underfoot
     if (Math.max(Math.abs(dx), Math.abs(dy)) <= 1) { if (dx || dy) me().dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); act({ tx, ty }); }

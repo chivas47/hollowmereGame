@@ -330,6 +330,19 @@ export function npcAt(tx, ty) {
   return NPCRT.find((n) => { if (!n.visible || n.map !== mapNow()) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
 }
 
+// 183f: who is drawn at a world point (a tap): a person is two tiles tall, so a tap on their head, in the tile over
+// their feet, picks them too. Their body's box: PICK.w either side of their x, from their feet up PICK.h; the
+// front-most (lowest) of any that overlap.
+const PICK = { w: 7, h: 26 };
+export function personAt(x, y) {
+  let best = null;
+  for (const n of NPCRT) {
+    if (!n.visible || n.map !== mapNow() || Math.abs(x - n.x) > PICK.w || y > n.y || y < n.y - PICK.h) continue;
+    if (!best || n.y > best.y) best = n;
+  }
+  return best;
+}
+
 addInteraction(100, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   const n = npcAt(tx, ty);
   if (!n) return false;
@@ -545,6 +558,9 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
       const free = !n.moving && !doing && act === pose.act, body = free ? standing(pose, leanOf(n.id), breathOf(i, t)) : {};
       const head = headShift(look, body), hx = px + head.x, hy = y + head.y;
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, { ...doing, layer: 'behind' });   // 134a: held, facing away
+      const f = look.umbrella && NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);   // 134g: held over a friend walking with them too
+      const brolly = look.umbrella && { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null, moving: n.moving, walkT: n.walkT };
+      if (brolly) drawUmbrella(c, px, y, dir, look, { ...brolly, part: 'shaft' });   // 183f: behind the head
       drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act, ...body });
       const face = e && EMOTE_FACE[e.kind];   // 180h: the face goes with the emote
       if (face) drawFace(c, hx, hy, dir, look, face, e.k);
@@ -553,10 +569,7 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
       if (idle && act === pose.act) drawIdle(c, hx, hy, dir, look, idle.kind, idle.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, hx, hy, dir, look, t, i);   // 134d: the weather on them
       if (n.moving && KIDS.includes(n.id) && rainy() && outside(n)) { const k = (t + i * 0.37) % SPLASH.every; if (k < SPLASH.for) drawSplash(c, px, y, k / SPLASH.for); }   // 134e: puddles
-      if (look.umbrella) {   // 134g: held over a friend walking with them too
-        const f = NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);
-        drawUmbrella(c, px, y, dir, look, { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null, moving: n.moving, walkT: n.walkT });
-      }
+      if (brolly) drawUmbrella(c, px, y, dir, look, { ...brolly, part: 'top' });
     }
     const lift = look.umbrella && !n.sitting ? UMBRELLA_LIFT : 0;   // over the canopy, not inside it
     if (e) drawEmote(c, x, y, e.kind, e.k, look, lift);   // v124

@@ -4,6 +4,7 @@
 // keeping its shadow, and the art's old dark line still drawn under feet (doubling the engine's).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PERSON3 } from '../src/data/personSheet3.js';   // 183f: the person sheet's pages
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { SHADOW, SHAPES } from '../src/data/lighting.js';
@@ -158,7 +159,7 @@ function png(path) {
   return { w, h, px: out };
 }
 test('no sheet of something that casts has a shadow painted under it', () => {
-  for (const name of ['person', 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'monsters', 'penstock', 'birds']) {
+  for (const name of [...PERSON3.pages, 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'monsters', 'penstock', 'birds']) {
     const { w, h, px } = png(`assets/sprites/${name}.png`);
     let n = 0;
     for (let i = 0; i < w * h; i++) { const o = i * 4; if (px[o] < 20 && px[o + 1] < 20 && px[o + 2] < 20 && px[o + 3] > 0 && px[o + 3] < 255) n++; }

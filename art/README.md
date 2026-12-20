@@ -1,79 +1,44 @@
 # Editable art: people and monsters
 
-The people (the farmer, every neighbour, the child) and the monsters are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit `assets/sprites/person.png` or `monsters.png` directly: the next build overwrites them.
+The people (the farmer, every neighbour, the child) and the monsters are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit `assets/sprites/person3.png` or `monsters.png` directly: the next build overwrites them.
 
 ## The loop
 
-1. Load the palette into your editor: `art/person.gpl` for people, `art/monsters.gpl` for monsters. Most editors import `.gpl` files; if yours does not, pick colours from `person-palette.png` or `monsters-palette.png`.
+1. Monsters: load `art/monsters.gpl` into your editor (or pick colours from `monsters-palette.png`). People are full colour, with no palette.
 2. Edit a PNG and save it as PNG, without changing its size. Zoom in a lot; one pixel is one game pixel.
-3. Rebuild the sheet and a preview, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
+3. Rebuild the sheet, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
 
 ```bash
-python3 tools/sprites/person.py assets/sprites/person.png src/data/personSheet.js preview-people.png
+python3 tools/sprites/person_full.py
 ```
 
 ```bash
 python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.png
 ```
 
-4. Open the preview to check it, then the game itself. If a colour is wrong the script stops and names the file, the pixel and the nearest palette colour.
+4. Check it in the game, and with `node tools/sprites/people_lineup.mjs lineup.png` (every neighbour, four ways).
 
-## Chibi people at 24 x 32: `art/person3/` (roadmap 183)
+## People at 24 x 32: `art/person3/` (roadmap 183)
 
-Full colour, drawn by Nuno: no palette, no letters. `body.png` is the source: 24 x 32 frames, the feet on the bottom row, rows down, up, right, left (the left drawn, not mirrored), the stand column. Edit it in any pixel editor; keep each pixel fully opaque or clear.
+Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 183f (the 16 x 20 and 16 x 32 art was retired; the history has it). Every file is 24 x 32 frames, the feet on the bottom row; rows down, up, right, left (the left drawn, not mirrored). Keep each pixel fully opaque or clear.
+
+| File | What it is |
+| --- | --- |
+| `body.png` | the farmer: columns stand, step a, pass, step b, seated |
+| `body-child.png`, `body-<type>.png` | the child, and the body types (slim, broad, round, tall, petite) |
+| `hair.png` | the bald scalp, then one row per hair style and beard |
+| `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
+| `hats.png`, `extras.png` | hats; glasses, the scarf, jewels and the satchel |
+| `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats |
+| `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 
 - **Build:** `python3 tools/sprites/person_full.py` writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks they match.
 - **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
 - **Recolour:** each part is stored as a grey (its middle brightness at 204) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
-- **Walking and seated (183c):** `body.png` columns are stand, step a, pass, step b, seated. Draw the head a pixel lower on each step and two lower seated, as the drafts do; the builder reads how much lower from the top of the hair and moves the face with it.
-- **Faces (183c):** `faces.png` has one row per face style, in `FACES` order in `person_full.py` (eyes round, bright, narrow, wide, lashes; brows soft, straight, arched, thick; nose small, broad, long; mouth smile, grin, small; face square, full; mark freckles, mole, scar, birthmark, tattoo), columns down, right, left. Each cell is the whole farmer with that style painted on; the builder keeps only the pixels that differ from row 1 (round eyes), and an eye style also takes the round eyes' place. Brows are recoloured as hair; everything else on the face as skin, except blue in an eye (the eye colour) and white or black (kept as drawn). The face is drawn over the hair on this sheet.
-- The 32 x 40 letter-grid parts (182) and their generators were removed in 183b; the history has them.
-
-## People at 16 x 32: `art/person2/` (roadmap 181b)
-
-The same parts, palette and rules as `art/person/`, in frames 16 wide and 32 tall (the feet at (8, 32)). Build with `PERSON_SET=person2 python3 tools/sprites/person.py`, which writes `assets/sprites/person2.png` and `src/data/personSheet2.js`. Its anchors (eye and mouth rows, collar, hips) are `ANCHORS['person2']` in the script, checked against the art. The game draws from it only with `?people=big` until roadmap 181f.
-
-181b2 adds `body-child.png` (a child about 24 px tall: the adult head `childDy` = 5 rows lower on a short body, every view, step and seated frame like `body.png`). Body types and poses are worked out, never drawn: the types reshape the adult (`TYPES`, `typeRows` = 2 for tall and petite) and the 12 idle poses are ops on the standing frame in `tools/sprites/poses2.py` (one arm drawn facing you, mirrored for the back view). Keep a raised arm within column 13 below the collar, so the broad type still fits the frame; whatever a pose raises above the shoulders becomes the `reach` part, drawn over the head.
-
-181c draws every face part here. Keep eyes on rows 8-9 (each two columns, the white on the outer side, so a blink covers it), brows on row 7, the nose's tip on row 10 and the mouth on row 11, or move `ANCHORS['person2']` with them: the build checks the eye columns and the short hair's width (`head`).
-
-181d draws every hair style and beard here. A fringe stays off row 7 over the brows (columns 3-6 and 9-12 facing you, 9-13 from the side), or its outline hides them. Short hair sets the `head` anchor: keep it 14 columns wide (1 to 14).
-
-181e draws every outfit, hat, pair of glasses, jewel, the scarf and the satchel here. Outfits may have a fifth column, the seated frame drawn in place (a skirt or a coat over the lap); without one, seated takes the standing column moved down by the seat. Hats cover the head down to row 6: under a hat the hair shows from row 7 (`hatLine` 3), so a brim on row 6 keeps the brows in view. A garland (`OPEN_HATS` in `src/data/people.js`) sits on the whole hair instead. Keep worn parts within columns 2-13 facing you and 3-12 seated from the side, so the broad type still fits the frame.
-
-## People: `art/person/`
-
-A person is built from parts stacked over each other, so one hat fits every head and every neighbour can mix styles. Each part is its own file:
-
-| File | What it is |
-| --- | --- |
-| `body.png` | head, hands, shirt, trousers and shoes |
-| `body-child.png` | the child's body: the same head on a short body |
-| `eyes-<style>.png` | eyes (`eyes-round.png` is the eyes everyone had; the body itself has none) |
-| `brows-<style>.png`, `nose-<style>.png`, `mouth-<style>.png` | brows, noses and lips |
-| `face-<style>.png` | face shapes: skin added to the jaw or cheeks |
-| `mark-<style>.png` | freckles, a mole, a scar, a birthmark, a tattoo |
-| `hair-<style>.png` | hair styles |
-| `beard-<style>.png` | beards |
-| `hat-<style>.png` | hats (they may stick up above the head, into the 4 rows of headroom) |
-| `outfit-<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats. Cardigans, aprons, waistcoats and coats are jackets (`JACKETS` in `src/data/people.js`), drawn over the rest in the acc keys; the coat is drawn in shirt keys and tinted to the jacket's colour |
-| `extra-<style>.png` | glasses (round, square, sunglasses, a monocle), the scarf |
-| `jewel-<style>.png` | 180e3: earrings and necklaces, in the jewel keys (`o`, `r`), tinted to the look's jewellery colour and never outlined |
-| `gear-<style>.png` | things carried: the satchel |
-
-**Frames** are 16 wide and 20 tall, the feet at the bottom centre. Every file has three rows: facing **down**, **up** and **right**. Left is drawn for you, by mirroring right.
-
-- The bodies have five columns: standing, step a, passing (legs together), step b, and seated.
-- Other parts have one column (the same on every step) or four (stand, step a, pass, step b; seated uses the standing one), or five: the fifth is the seated frame, drawn in place (181e).
-- Draw parts in place, as they sit on `body.png`. Many editors let you open `body.png` as a layer underneath to line things up; delete that layer before saving.
-
-**Colours** are the palette's, and only those: they say what each pixel *is*, not its final colour, because every neighbour wears their own colours. The skin key becomes each person's skin colour, the shirt key their shirt colour, and so on, each with a light colour, a shade and (for most) a deep shade. Eyes and brows have keys of their own, so each person's eye and brow colour can differ. A few colours are drawn as they are: cheeks, shines, brass, spectacle frames, buttons, lips and the marks.
-
-The face's parts (eyes, brows, nose, mouth, face shape, marks) are drawn under the hair, so a fringe or a beard covers them; draw them where the face is, rows 3 to 8 of the head.
-
-**Done for you:** patterns (stripes, check, dots, worked out over the shirt, trouser and jacket keys when drawn, so a new garment takes them with nothing to draw), the body types (slim, broad, round, tall, petite: the adult's finished frames reshaped, so every outfit, satchel, sleeve and pose fits them with no new art), a second hair colour for every style (highlights, roots, tips, two-tone, picked out of the style's own pixels, so a new hair style gets them all), the outline round every part, the one-pixel bob on walking frames, mirroring for left, hair trimmed to sit under a hat (`hair:<style>@hat`), the seated frames of hair and hats, and the idle poses (waving, stretching, holding a hat), which move the arms of the standing frame.
-
-**A new style:** save a new file, for example `hat-sunhat.png`, rebuild, and give it a label so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: 'sunhat'`.
+- **Walking and seated (183c):** draw the head a pixel lower on each step and two lower seated; the builder reads how much lower from the top of the hair and moves the face with it.
+- **Faces (183c):** each cell of `faces.png` is the whole farmer with that style painted on; the builder keeps only the pixels that differ from row 1 (round eyes). Brows are recoloured as hair; everything else on the face as skin, except blue in an eye (the eye colour) and white or black (kept as drawn). The face is drawn over the hair.
+- **Done for you:** the hair's second colour (highlights, roots, tips, two-tone), short sleeves and mittens (from each frame's hands), hair trimmed under a hat, where the hands, eyes, mouth and portrait crop are (`PERSON.anchors`, `PERSON.hands`), and what a raised arm lifts above the collar (`reach`, drawn over the head).
+- **A new style:** draw it in its file, rebuild, and label it so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: '<name>'`.
 
 ## Monsters: `art/monsters/`
 
@@ -96,4 +61,4 @@ One shape can serve several monsters, tinted differently (the beetle shape is al
 
 ## For whoever works on the scripts
 
-`tools/sprites/artsrc.py` reads the palettes and frames. `tools/sprites/person.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.
+`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.

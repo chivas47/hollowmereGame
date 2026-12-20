@@ -3,13 +3,15 @@
 // v191: redrawn as small sprites (rows of palette letters) with three-tone shading and a darker outline of their
 // own colour, held in the hand or set on the ground with a soft shadow.
 // 134a: held for real. A prop's art marks the pixels a hand grips (grip(x, y)); the prop is moved to where the
-// sprite's hand really is in this facing and step (PERSON.hands, from tools/sprites/person.py), and a hand closes
+// sprite's hand really is in this facing and step (PERSON.hands, from tools/sprites/person_full.py), and a hand closes
 // over each grip, a short sleeve reaching to it from the sprite's hand when the grip is a pixel or more away. Facing
 // away, a held prop is drawn behind the body (drawDoing's 'behind' layer, before the person), never simply hidden.
 // Front views are drawn for the hands at (4, -5) and (-5, -5), side views (`side`, else the front art) for the near
 // hand at (1, -5): an adult standing. Nothing held passes in front of the head. Juno's satchel is worn (her look's bag).
 import { r } from './pixel.js';
 import { handsOf } from './holding.js';
+import { PERSON } from '../data/person.js';
+import { lookOf } from '../data/people.js';
 
 // One palette for every prop, so the set reads as one hand. '.' is nothing.
 const PAL = {
@@ -190,22 +192,28 @@ const BASKET = [
 // f draws for the front hands (4, -5) and (-5, -5), side for the near hand (1, -5); grip(x, y) marks where a hand
 // holds it. two: in both hands (moved with the middle of the hands, not the right one). fixed: tied to something on the
 // ground (the easel), so it stays put and the arm reaches. worn: a part of the look instead (data/people.js gear).
+// 183f: a column further out where the head is wider than the 16 x 20 one (its right column +3), so what is raised
+// beside it (the hammer, the wrench's jaws) clears the face; 0 on the 16 x 20 sheet.
+const OUT = PERSON.anchors.head[1] > 3 ? 1 : 0;
 const HAMMER = (R, t, grip) => {
   const s = step(t, 3, 3);
   grip(4, -5);
-  if (s === 0) { line(R, 5, -6, 8, -9, PAL.w); R.spr(6, -11, HAMMER_HEAD); }   // raised, up and away from the face
+  if (s === 0) { line(R, 5, -6, 8 + OUT, -9, PAL.w); R.spr(6 + OUT, -11, HAMMER_HEAD); }   // raised, up and away from the face (183f: OUT further beside a wider head)
   else if (s === 1) { R(5, -6, 5, 1, PAL.w); R.spr(10, -8, ['ij', 'Ij', 'Ij', 'ij']); }
   else {
     line(R, 5, -5, 7, -3, PAL.w); R.spr(6, -2, HAMMER_HEAD);
     R(11, -4, 1, 1, PAL.Y); R(12, -6, 1, 1, PAL.y); R(5, -2, 1, 1, PAL.Y); R(10, -1, 1, 1, PAL.y);   // sparks
   }
 };
-const WRENCHING = (R, t, grip) => { const k = step(t, 1.5, 2); R.spr(4, -9 - k, WRENCH); grip(4, -5 - k); };
+const WRENCHING = (R, t, grip, { view } = {}) => {   // 183f: facing you, two columns out beside a wider head, so the raised jaws clear it
+  const k = step(t, 1.5, 2), o = view === 'side' ? 0 : 2 * OUT;
+  R.spr(4 + o, -9 - k, WRENCH); grip(4 + o, -5 - k);
+};
 // The front art moved by (dx, dy), its grips with it.
-const moved = (f, dx, dy = 0) => (R, t, grip) => {
+const moved = (f, dx, dy = 0) => (R, t, grip, at = {}) => {
   const M = (x, y, w, h, col) => R(x + dx, y + dy, w, h, col);
   M.spr = (ox, oy, rows) => R.spr(ox + dx, oy + dy, rows);
-  f(M, t, (x, y) => grip(x + dx, y + dy));
+  f(M, t, (x, y) => grip(x + dx, y + dy), { ...at, sx: (at.sx || 0) + dx, sy: (at.sy || 0) + dy });
 };
 // 134e: a broom (redrawn): as long as a broom is (chest high), held in the hand at the hip, its top at the chest and its foot
 // on the ground in front. Swept side to side about the hand, as a lever: the foot one way, the top the other. Dust
@@ -219,35 +227,48 @@ const WATERING = (R, t, grip) => {   // held low at the hip by its handle, the s
   R(12, -3 + tip + k, 1, 1, PAL.B); R(11, -1 + k, 1, 1, PAL.b);           // drops
   grip(5, -5);
 };
-const BROOM = (R, t, grip) => {
-  const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, tx = 4 - Math.round((2 + k) * 2 / 3);
-  line(R, 4, -5, tx, -7, PAL.w); R(tx, -8, 1, 1, PAL.d);                              // the handle up from the hand to the chest, its end
-  line(R, 4, -5, fx, -2, PAL.w);                                                      // and down to the foot
-  R(fx - 1, -2, 3, 1, PAL.d);                                                         // the binding
-  R(fx - 2, -1, 5, 1, PAL.y); R(fx - 2, 0, 5, 1, PAL.z);                              // the bristles, splayed on the ground
-  if (k) R(fx + 3 * k, 0, 1, 1, PAL.L);                                               // dust at the end of a stroke
+const BROOM = (R, t, grip, { sy = 0 } = {}) => {   // 183f: its top at the chest and its foot on the ground wherever the hand is (sy: how far it moved)
+  const k = [-1, 0, 1, 0][step(t, 2.6, 4)], fx = 6 + k, g = -sy, top = PERSON.anchors.shoulders - PERSON.h - sy;
+  const tx = 4 - Math.round((2 + k) * (-6 - top) / 3);   // leaning a third of a column a row, as before
+  line(R, 4, -5, tx, top + 1, PAL.w); R(tx, top, 1, 1, PAL.d);                       // the handle up from the hand to the chest, its end
+  line(R, 4, -5, fx, g - 2, PAL.w);                                                   // and down to the foot
+  R(fx - 1, g - 2, 3, 1, PAL.d);                                                      // the binding
+  R(fx - 2, g - 1, 5, 1, PAL.y); R(fx - 2, g, 5, 1, PAL.z);                           // the bristles, splayed on the ground
+  if (k) R(fx + 3 * k, g, 1, 1, PAL.L);                                               // dust at the end of a stroke
   grip(4, -5);
 };
+const EASEL_X = Math.max(0, PERSON.anchors.head[1] - 3);   // 0 beside the 16 x 20 head (its right column +3)
 const ART = {
   broom: { held: { f: BROOM, side: moved(BROOM, -3) } },
   rod: { held: {
-    f: (R, t, grip) => {
+    f: (R, t, grip, { sx = 0, sy = 0 } = {}) => {
       grip(4, -5);
       R(4, -6, 1, 2, PAL.y); R(5, -7, 1, 1, PAL.z);                                      // the cork grip
-      for (let i = 0; i < 9; i++) R(5 + i, -8 - i, 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
-      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
-      R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                           // the line, sagging
-      R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
-      if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                       // a ripple when it dips
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0, g = -sy;
+      // 183f: the rod up at 45 degrees where it clears the head; on a sheet with a wider head (or the hand higher) it
+      // is held lower, two columns out a row, out in front under the chin, and the float still sits on the water
+      const clear = ([x, y]) => x + sx > PERSON.anchors.head[1] + 1 || y + sy > PERSON.anchors.shoulders - PERSON.h - 1;
+      const steep = Array.from({ length: 9 }, (_, i) => [5 + i, -8 - i]);
+      if (steep.every(clear) && !g) {
+        steep.forEach(([x, y], i) => R(x, y, 1, 1, i % 3 === 2 ? PAL.W : PAL.d));
+        R(14, -16, 1, 7, PAL.L); R(15, -9, 1, 6 + bob, PAL.L);                         // the line, sagging
+        R(14, -3 + bob, 3, 1, PAL.R); R(14, -2 + bob, 3, 1, PAL.P); R(15, -4 + bob, 1, 1, PAL.r);
+        if (bob) { R(12, 0, 2, 1, PAL.L); R(17, 0, 2, 1, PAL.L); }                     // a ripple when it dips
+        return;
+      }
+      for (let i = 0; i < 12; i++) R(5 + i, -8 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
+      R(16, -13, 1, g + 9 + bob, PAL.L);                                                // the line, straight down
+      R(15, g - 3 + bob, 3, 1, PAL.R); R(15, g - 2 + bob, 3, 1, PAL.P); R(16, g - 4 + bob, 1, 1, PAL.r);
+      if (bob) { R(13, g, 2, 1, PAL.L); R(18, g, 2, 1, PAL.L); }
     },
-    side: (R, t, grip) => {                                                            // lower, out in front, under the chin
+    side: (R, t, grip, { sy = 0 } = {}) => {                                            // lower, out in front, under the chin
       grip(1, -5);
       R(1, -6, 1, 2, PAL.y);
       for (let i = 0; i < 12; i++) R(2 + i, -7 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
-      const bob = step(t, 1.5, 4) === 0 ? 1 : 0;
-      R(14, -12, 1, 8 + bob, PAL.L);
-      R(13, -3 + bob, 3, 1, PAL.R); R(13, -2 + bob, 3, 1, PAL.P); R(14, -4 + bob, 1, 1, PAL.r);
-      if (bob) { R(11, 0, 2, 1, PAL.L); R(16, 0, 2, 1, PAL.L); }
+      const bob = step(t, 1.5, 4) === 0 ? 1 : 0, g = -sy;                               // 183f: the float on the water wherever the hand is
+      R(14, -12, 1, 8 + bob + g, PAL.L);
+      R(13, g - 3 + bob, 3, 1, PAL.R); R(13, g - 2 + bob, 3, 1, PAL.P); R(14, g - 4 + bob, 1, 1, PAL.r);
+      if (bob) { R(11, g, 2, 1, PAL.L); R(16, g, 2, 1, PAL.L); }
     },
   } },
   nets: { held: {
@@ -263,13 +284,19 @@ const ART = {
       grip(1, -5);
     },
   } },
-  easel: {
-    ground: (R) => { R.spr(6, -11, EASEL_LEGS); R.spr(6, -18, EASEL); },
-    held: { fixed: true, f: (R, t, grip) => {
-      if (step(t, 1, 3) === 1) R(10, -15, 1, 1, PAL.R);                               // a new dab of colour
+  easel: {   // 183f: stood EASEL_X further out beside a wider head, so the canvas and the brush stay clear of the face
+    ground: (R) => { R.spr(6 + EASEL_X, -11, EASEL_LEGS); R.spr(6 + EASEL_X, -18, EASEL); },
+    held: { fixed: true, f: (R, t, grip, { view } = {}) => {
+      const e = EASEL_X;
+      if (step(t, 1, 3) === 1) R(10 + e, -15, 1, 1, PAL.R);                           // a new dab of colour
       const k = step(t, 3, 2);
-      grip(6, -8);
-      R(6, -9, 1, 1, PAL.d); R(7, -10, 1, 1, PAL.w); R(7, -11 - k, 1, 1, PAL.k); R(8, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
+      if (e && view === 'side') {   // 183f: side on, the hand stays within reach, low, the brush angled up past the nose
+        grip(5, -8);
+        R(6, -9, 1, 1, PAL.d); R(7, -9, 1, 1, PAL.w); R(8, -10 - k, 1, 1, PAL.k); R(9, -11 - k, 1, 1, PAL.b);
+        return;
+      }
+      grip(6 + e, -8);
+      R(6 + e, -9, 1, 1, PAL.d); R(7 + e, -10, 1, 1, PAL.w); R(7 + e, -11 - k, 1, 1, PAL.k); R(8 + e, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
     } },
   },
   sketch: { held: {
@@ -319,9 +346,10 @@ const ART = {
   } },
   book: { held: {
     two: true,
-    f: (R, t, grip) => {
-      R.spr(-4, -7, BOOK); grip(-5, -5); grip(4, -5);
-      if (step(t, 0.5, 4) === 0) R.spr(-3, -7, PAGE);                                // a page turning
+    f: (R, t, grip, { sy = 0, chin = -99 } = {}) => {
+      const d = Math.max(0, chin + 1 - (-7 + sy));                                     // 183f: lower where the face is close above the hands (a child's big head)
+      R.spr(-4, -7 + d, BOOK); grip(-5, -5); grip(4, -5);
+      if (step(t, 0.5, 4) === 0) R.spr(-3, -7 + d, PAGE);                            // a page turning
     },
     side: (R, t, grip) => {
       R.spr(2, -7, squeeze(BOOK)); grip(1, -5);
@@ -429,7 +457,8 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];
-  f(R, t, (x, y) => grips.push([x + sx, y + sy]));
+  const chin = PERSON.anchors.shoulders - PERSON.h - 1 + (PERSON.bodies[lookOf(look || {}).body]?.dy || 0);   // 183f: the face's lowest row, this body
+  f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy, view, chin });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {
     const skin = look?.skin || '#e8b88f', sleeve = sleeveOf(look);

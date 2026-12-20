@@ -4,7 +4,7 @@
 // Juno's satchel is worn, part of her look, not a second bag floating at her hip.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
 import { DOINGS } from '../src/data/doings.js';
 import { NPCS } from '../src/data/npcs.js';
 import { lookOf } from '../src/data/people.js';
@@ -14,9 +14,11 @@ import { handsOf } from '../src/render/holding.js';
 const ADULT = { skin: '#f0c8a0', shirt: '#3f5f6e' }, CHILD = { ...ADULT, small: true };
 const TIMES = [0, 0.17, 0.35, 0.52, 0.7, 0.9, 1.1, 1.45, 1.8, 2.3, 3.1];
 // The head (and a hat) from the feet, facing right: anything opaque here is in front of the face. The chin's row is
-// allowed (a fiddle sits under it). A child's head is two rows lower.
-const HEAD = { front: [-5, 4], side: [-4, 4] };
-const inHead = (x, y, view, child) => x >= HEAD[view][0] && x <= HEAD[view][1] && y <= (child ? -7 : -9) && y >= -20;
+// allowed (a fiddle sits under it). A child's head is lower by its body's dy. 183f: from the sheet's anchors (its
+// head's columns and its collar row), so the check holds on every sheet.
+const A = PERSON.anchors, CHEST = A.shoulders - PERSON.h, CHIN = CHEST - 1;
+const HEAD = { front: [A.head[0] - 1, A.head[1] + 1], side: [A.head[0], A.head[1] + 1] };
+const inHead = (x, y, view, child) => x >= HEAD[view][0] && x <= HEAD[view][1] && y <= CHIN + (child ? PERSON.bodies.child.dy : 0) && y >= -PERSON.h;
 const pixels = (rects) => rects.filter(([, , , , col]) => !String(col).startsWith('rgba')).flatMap(([x, y, w, h]) => {
   const out = [];
   for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([x + i, y + j]);
@@ -26,10 +28,16 @@ const pixels = (rects) => rects.filter(([, , , , col]) => !String(col).startsWit
 const childKinds = new Set(NPCS.filter((d) => d.pal.small).flatMap((d) => (DOINGS[d.id] || []).map((x) => x.does)));
 
 test('the hands come from the person sheet: where the sprite draws them, facing each way', () => {
-  assert.deepEqual(handsOf(ADULT, 'down'), [[-5, -5], [4, -5]]);
-  assert.deepEqual(handsOf(ADULT, 'right'), [[1, -5]], 'side on, the near hand is at the hip, not out in front');
-  assert.deepEqual(handsOf(ADULT, 'left'), [[-2, -5]]);
-  assert.deepEqual(handsOf(CHILD, 'down'), [[-4, -4], [3, -4]]);
+  // 183f: from the sheet's anchors, so it holds on every sheet: the front's hands are a mirrored pair below the
+  // chest; side on, the near hand hangs at the hip, under the chest and over the feet, and facing left is the mirror.
+  for (const [look, body] of [[ADULT, 'adult'], [CHILD, 'child']]) {
+    const [[lx, ly], [rx, ry]] = handsOf(look, 'down'), dy = PERSON.bodies[body]?.dy || 0;
+    assert.equal(lx + rx, -1, `${body}: the front's hands are mirrored`);
+    assert.ok(ly === ry && ly > CHEST + dy && ly < 0, `${body}: both front hands below the chest (${ly})`);
+    const [sx, sy] = handsOf(look, 'right')[0], [tx, ty] = handsOf(look, 'left')[0];
+    assert.ok(sy > CHEST + dy && sy < 0 && Math.abs(sx) <= 2, `${body}: side on, the near hand is at the hip, not out in front`);
+    assert.deepEqual([tx, ty], [-sx - 1, sy], `${body}: facing left is the mirror`);
+  }
   for (const body of ['adult', 'child']) for (const dir of ['down', 'up', 'left', 'right']) {
     assert.equal(PERSON.hands[body][dir].length, PERSON.steps, `${body} ${dir}: every walking step`);
   }
@@ -100,13 +108,14 @@ test("Juno's satchel is worn, part of her look, and draws no second bag", () => 
 });
 
 // Held for real, the umbrella and the broom (redrawn after the 134 review).
-test('the umbrella is held in front: from the side the fist is ahead of the chest, below the face, the nose past the shaft', () => {
-  const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left;
-  assert.ok(x >= 3 && x <= 4, 'in front of the chest (its front at +3), not behind the head');
-  assert.ok(y >= -7 && y <= -5, 'at chest height, below the face');
+test('the umbrella is held in front: from the side the fist is ahead of the hip, below the face, a forearm from the hand', () => {
+  // 183f: from the anchors. The shaft is drawn behind the person (render/weatherwear.js part 'shaft'), so a bigger
+  // head than the fist's column hides it rather than the shaft crossing the face.
+  const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left, [hx, hy] = handsOf(ADULT, 'right')[0];
+  assert.ok(x > hx, 'ahead of the hanging hand, not behind the body');
+  assert.ok(y > CHIN && y < hy, 'above the hip, below the face');
   assert.deepEqual([lx, ly], [-x - 1, y], 'facing left is the mirror');
-  const reachOut = Math.abs(x - 1) + Math.abs(y + 5);   // from the elbow at the hip (1, -5)
-  assert.ok(reachOut <= 4, 'a forearm, not a long reaching arm');
+  assert.ok(Math.abs(x - hx) + Math.abs(y - hy) <= Math.abs(hy - CHEST), 'a forearm, not a long reaching arm');
 });
 
 test('the broom is as long as a broom, chest high at most, its bristles on the ground, its handle in the hand', async () => {
@@ -114,7 +123,7 @@ test('the broom is as long as a broom, chest high at most, its bristles on the g
   for (const dir of ['down', 'right', 'left']) for (const t of TIMES) {
     const h = heldParts('broom', dir, look, { t }), px = pixels(h.rects);
     const top = Math.min(...px.map(([, y]) => y)), bottom = Math.max(...px.map(([, y]) => y));
-    assert.ok(top >= -8, `${dir} ${t}: no higher than the chest (${top})`);
+    assert.ok(top >= CHEST, `${dir} ${t}: no higher than the chest (${top})`);
     assert.ok(bottom === 0, `${dir} ${t}: on the ground`);
     assert.ok(bottom - top >= 7, `${dir} ${t}: a broom, not a toy (${bottom - top + 1} px)`);
     for (const [gx, gy] of h.grips) assert.ok(px.some(([qx, qy]) => Math.abs(qx - gx) <= 1 && Math.abs(qy - gy) <= 1), 'the hand is on the handle');

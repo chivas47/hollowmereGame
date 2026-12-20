@@ -7,7 +7,7 @@ import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
-const RAMPED = new Set(['person2', 'person3']);   // 182a: the chibi sheet too
+const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
 function rampBand(t, colour, w, h, full) {
   const d = t.getImageData(0, 0, w, h), px = d.data;
@@ -21,16 +21,42 @@ const sheets = {};
 // cached old PNG with the new layout, and a PNG of the wrong size counts as not loaded (code art) rather than
 // drawing blank or wrong frames. [revision, width, height]
 const CHECK = {
-  [PERSON.sheet]: [PERSON.rev, PERSON.w * PERSON.columns, PERSON.h * PERSON.layers.length],
   [BIRDS_SHEET.sheet]: [null, BIRDS_SHEET.size * 8, BIRDS_SHEET.size * BIRDS_SHEET.layers.length],
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';
 
+// 183f: a sheet saved in pages (PERSON.pages, PERSON.pageBands bands each): every page loads, and the sheet is ready
+// when all have. s.pages holds their images; band() finds the page and row of a band.
+const PAGED = PERSON.pages ? { [PERSON.sheet]: { pages: PERSON.pages, bands: PERSON.pageBands, total: PERSON.layers.length, w: PERSON.w * PERSON.columns, h: PERSON.h } } : {};
+function pagedSheet(name, s) {
+  const P = PAGED[name];
+  let left = P.pages.length;
+  s.pages = P.pages.map((file, i) => {
+    const img = new Image(), rows = Math.min(P.bands, P.total - i * P.bands) * P.h;
+    img.onload = () => {
+      if (img.width !== P.w || img.height !== rows) return console.warn(`Sprite sheet ${file} is ${img.width} x ${img.height}, not ${P.w} x ${rows}; using code art.`);
+      if (--left === 0) { s.ok = true; listeners.forEach((fn) => fn(name)); }
+    };
+    img.onerror = () => console.warn(`Sprite sheet ${file} failed to load; using code art.`);
+    img.src = `assets/sprites/${file}.png?v=${PERSON.rev}`;
+    return img;
+  });
+  s.img = s.pages[0];
+  return s;
+}
+// The image a band of a sheet is on, and its top row there (a paged sheet's band on its page).
+export function band(name, index, size) {
+  const s = sheet(name), P = PAGED[name];
+  if (!P) return [s.img, index * size];
+  return [s.pages[Math.floor(index / P.bands)], (index % P.bands) * size];
+}
+
 export function sheet(name) {
   if (sheets[name]) return sheets[name];
   const s = sheets[name] = { img: null, ok: false };
   if (!hasImage) return s;
+  if (PAGED[name]) return pagedSheet(name, s);
   const img = new Image();
   const [rev, w, h] = CHECK[name] || [];
   img.onload = () => {
@@ -93,13 +119,13 @@ export function tinted(name, layerNames, layers, size) {
   tmp.width = img.width; tmp.height = size;
   const t = tmp.getContext('2d');
   for (const [layer, colour, pattern] of layers) {
-    const sy = layerNames.indexOf(layer) * size;
+    const [src, sy] = band(name, layerNames.indexOf(layer), size);   // 183f: from its page
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
-    t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
+    t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
     if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name));
     else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
-      t.globalCompositeOperation = 'destination-in'; t.drawImage(img, 0, sy, img.width, size, 0, 0, img.width, size);
+      t.globalCompositeOperation = 'destination-in'; t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
     }
     if (pattern && PATTERNS[pattern]) { t.globalCompositeOperation = 'source-atop'; t.drawImage(patternMask(pattern, img.width, size, colour), 0, 0); }   // 180e2
     g.drawImage(tmp, 0, 0);

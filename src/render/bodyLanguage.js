@@ -1,5 +1,5 @@
 // 134f: idle poses (systems/bodyLanguage.js picks them). A stretch and a glance at a watch are frames of the person
-// sheet (tools/sprites/person.py POSES: the arm itself moved, in its own sleeve), as are a head scratch, fanning the
+// sheet (tools/sprites/person_full.py POSES: the arm itself moved, in its own sleeve), as are a head scratch, fanning the
 // face and hugging yourself in the cold; a look turns the whole body (the sprite has no head of its own to turn); a
 // yawn is the mouth open and the eyes shut, drawn over the face (no room for a hand at the mouth at this size). Rows are counted from the feet (px, py); a child's head is PERSON.bodies dy lower.
 import { r } from './pixel.js';

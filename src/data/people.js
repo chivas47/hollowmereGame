@@ -1,4 +1,4 @@
-// v222: how a person looks, part by part (tools/sprites/person.py draws the parts; src/data/personSheet.js is its
+// v222: how a person looks, part by part (tools/sprites/person_full.py draws the parts; src/data/personSheet3.js is its
 // layout). A look is a palette (skin, hair, shirt, pants, shoes, hat, band, acc colours) plus one style per part:
 //   hairStyle  a HAIR_STYLES key (old looks: long: true is 'long', otherwise 'short')
 //   beard      a BEARDS key (old looks: beard: true is 'full')
@@ -20,19 +20,19 @@
 //   bodyType   180d: a BODY_TYPES key or none (the build every body had); worn parts (body, outfit, bag, sleeves) follow it
 //   shirtPattern, pantsPattern, accPattern  180e2: a PATTERNS key or none, over the shirt, trouser or jacket colour
 //   small      a child (v223): a child's body; hair, glasses and hat as anyone's, no beard or outfit
-// To add a style: draw it in art/person/ (art/README.md), run tools/sprites/person.py, and label it here.
+// To add a style: draw it in art/person3/ (art/README.md), run tools/sprites/person_full.py, and label it here.
 import { PERSON } from './person.js';   // 181b: the sheet drawn
 
 export const HAIR_STYLES = { short: 'Short', long: 'Long', bun: 'Bun', ponytail: 'Ponytail', curly: 'Curly', crop: 'Cropped', bald: 'Balding',
   wavy: 'Wavy', coily: 'Coily', braids: 'Braids', locs: 'Locs', bob: 'Bob', buzz: 'Buzz cut',   // 180c: the last six
   pigtails: 'Pigtails', swept: 'Swept' };   // 180i: festival style cards (data/salon.js LOCKED_HAIR)
 export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goatee', stubble: 'Stubble', sideburns: 'Sideburns', chinstrap: 'Chinstrap' };   // 180c: the last three
-// 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person.py (tone parts).
+// 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person_full.py (tone parts).
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron',
   skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat' };   // 180e1: the last three
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
-// drawn in shirt keys (art/person/outfit-coat.png), tinted to the acc colour when the look names one.
+// drawn in shirt keys (art/person3/outfits/coat.png), tinted to the acc colour when the look names one.
 export const JACKETS = ['cardigan', 'coat', 'apron', 'vest'];
 export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
@@ -54,7 +54,7 @@ export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
 export const LONG_HAIR = ['long', 'ponytail', 'wavy', 'locs'];
-// 180b: the face's parts (tools/sprites/person.py face, eyes, brows, nose, mouth and mark files). A look without them
+// 180b: the face's parts (tools/sprites/person_full.py face, eyes, brows, nose, mouth and mark files). A look without them
 // has round eyes and nothing else: the face every person had before.
 export const EYES = { round: 'Round', bright: 'Bright', narrow: 'Narrow', wide: 'Wide', lashes: 'Lashes' };
 export const BROWS = { soft: 'Soft', straight: 'Straight', arched: 'Arched', thick: 'Thick' };
@@ -63,7 +63,7 @@ export const MOUTHS = { smile: 'Smile', grin: 'Grin', small: 'Small' };
 export const FACES = { square: 'Square jaw', full: 'Full cheeks' };
 export const MARKS = { freckles: 'Freckles', mole: 'Mole', scar: 'Scar', birthmark: 'Birthmark', tattoo: 'Tattoo' };
 export const EYE_INK = '#2b211a';   // the eye colour of a look that names none
-// 180d: builds and heights, reshaped from the adult's own frames by tools/sprites/person.py (outfits follow). Tall and
+// 180d: builds and heights, reshaped from the adult's own frames by tools/sprites/person_full.py (outfits follow). Tall and
 // petite move the head a pixel (PERSON.bodies dy). A child keeps a child's body.
 export const BODY_TYPES = { slim: 'Slim', broad: 'Broad', round: 'Round', tall: 'Tall', petite: 'Petite' };
 

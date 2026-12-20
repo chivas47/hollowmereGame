@@ -187,7 +187,7 @@ function childArt(c, x, y, stage, i) {
   r(c, x - 1, y - 9, 1, 1, '#2b211a'); r(c, x + 1, y - 9, 1, 1, '#2b211a');
 }
 
-// v77: from the person sheet (assets/sprites/person.png) tinted to p once it has loaded, else drawn in code below.
+// v77: from the person sheet (assets/sprites/person3.png) tinted to p once it has loaded, else drawn in code below.
 // v222: part by part (data/people.js personParts): body, outfit, hair, beard, extras and hat, each band tinted.
 // v223: the head's parts drawn on their own, lower on a child's body (and without the walking bob there).
 // 134f: poses held while walking (an umbrella, a hand on the hat): the pose above WALK_SPLIT, the walking legs below.
@@ -304,6 +304,21 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
 export const SEATED_HEAD = A.seat;   // 181a
 export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
   drawPerson(c, px, py, dir, false, 0, p, wind, { seated: true, blinkNow: blink });
+}
+
+// 183f: a rider on the horse (drawn first, render drawHorse), facing the way it does (it has side frames only): the
+// seated frame with its lap on the saddle, a little behind the withers, and the near leg hanging down the horse's side
+// to a boot. RIDE: the person's feet from the horse's (x facing right), the knee's column from the person and the
+// shin's rows. drawRider returns where the head is, for a blink or a face.
+export const RIDE = { x: -3, y: -12, knee: 4, shin: 4, boot: 2 };
+export function drawRider(c, hx, hy, side, p, wind = 0, blink = false) {
+  const k = side === 'left' ? -1 : 1, x = Math.round(hx) + RIDE.x * k - (k < 0 ? 1 : 0), y = Math.round(hy) + RIDE.y;
+  drawPerson(c, x, y, side, false, 0, p, wind, { seated: true, blinkNow: blink });
+  const kx = x + (k > 0 ? RIDE.knee : -RIDE.knee - 1), shoe = p.shoes || '#2b211a';
+  r(c, kx, y - 1, 2, RIDE.shin, p.pants || shoe);   // the shin, from under the lap's front
+  r(c, kx - k, y - 1, 1, RIDE.shin, 'rgba(0,0,0,.25)');   // its back edge in shade, against the horse
+  r(c, kx, y - 1 + RIDE.shin, 2, RIDE.boot, shoe); r(c, kx + (k > 0 ? 2 : -1), y + RIDE.shin, 1, 1, shoe);   // the boot, toe forward
+  return { x, y: y + SEATED_HEAD };
 }
 
 // v115: closed eyes over a standing person's eyes (the sheet and the code art put them on the same row). On the sheet an

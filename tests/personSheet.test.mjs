@@ -1,20 +1,26 @@
-// The person sheet (assets/sprites/person.png) and its layout (src/data/personSheet.js) come from one run of
-// tools/sprites/person.py. If they drift apart, frames draw blank or from the wrong direction.
+// The person sheet (assets/sprites/person3-*.png, 183f: in pages) and its layout (src/data/personSheet3.js) come from one run of
+// tools/sprites/person_full.py (183f: the only person sheet). If they drift apart, frames draw blank or from the wrong direction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { PERSON } from '../src/data/personSheet.js';
+import { PERSON3 as PERSON } from '../src/data/personSheet3.js';
 
-const png = readFileSync(new URL('../assets/sprites/person.png', import.meta.url));
+// 183f: in pages of PERSON.pageBands bands, so no image is over 4096 px tall.
+const pages = PERSON.pages.map((p) => readFileSync(new URL(`../assets/sprites/${p}.png`, import.meta.url)));
 
-test('person.png is the size its layout expects', () => {
-  assert.equal(png.readUInt32BE(16), PERSON.w * PERSON.columns, 'width: walk frames and seated directions');
-  assert.equal(png.readUInt32BE(20), PERSON.h * PERSON.layers.length, 'height: one band per layer');
+test('the pages are the size the layout expects, none over 4096 px', () => {
+  assert.equal(pages.length, Math.ceil(PERSON.layers.length / PERSON.pageBands));
+  pages.forEach((png, i) => {
+    assert.equal(png.readUInt32BE(16), PERSON.w * PERSON.columns, 'width: walk frames, seated and poses');
+    assert.equal(png.readUInt32BE(20), PERSON.h * Math.min(PERSON.pageBands, PERSON.layers.length - i * PERSON.pageBands), `page ${i}: one band per layer`);
+    assert.ok(png.readUInt32BE(20) <= 4096);
+  });
 });
 
-test('the layout names the PNG it was built with', () => {
-  assert.equal(createHash('sha1').update(png).digest('hex').slice(0, 8), PERSON.rev);
+test('the layout names the pages it was built with', () => {
+  const sha = createHash('sha1'); for (const png of pages) sha.update(png);
+  assert.equal(sha.digest('hex').slice(0, 8), PERSON.rev);
 });
 
 test('the walk cycle uses real step columns', () => {
