@@ -739,6 +739,15 @@ Seen in the game (docs/sketches/183-scale-32x40.png), the 32 x 40 chibi's figure
 | 183e | Clothes, hats and accessories at 24 x 32 | polish | done ([#578](https://github.com/chivas47/hollowmereGame/pull/578)) | Drawn by Nuno in full colour: outfits, hats, extras, jewels, the satchel; the child and the body types. |
 | 183f | The switch | polish | done ([#579](https://github.com/chivas47/hollowmereGame/pull/579)) | 182f's list at 24 x 32: person3 becomes the sheet; portraits (talk box, pictures), seats, doorways, picking people by click and the riding offset checked at the new size; every neighbour checked in the lineup; the 16 x 20 and 16 x 32 art retired. |
 
+## Polish sweep after the switch (December 2026)
+
+Claude's sweep of 20 December 2026 (320 stops, no errors, no spills, frames steady): the 24 x 32 people sit well in every map, shop, home and panel looked at. Finds 66 to 68 in docs/POLISH.md. Both rows `needs decision`.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 184a | The Use prompt off people | polish | needs decision | Find 66. Lift the prompt clear of a person: over the head of a neighbour or animal you face (the sheet's TOP anchor, not the tile's top), and beside or under the tile when you face down, so it never covers your own farmer. Split screen's second prompt the same. Placement only (ui/prompt.js, styles.css). |
+| 184b | Sweep: mine and talk shots as players see them | polish | needs decision | Finds 67 and 68, tool only. Mine stops: untouchable without the hurt tint (a flag the sweep sets, or graceT). Talk stops: finish the typing before the shot. No game change. |
+
 ## Done
 
 | Item | PR |
