@@ -417,6 +417,11 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
         return out
     bobs = [fr['down'][c][1] for c in range(STEPS)]
     A = anchors({**stand, 'down': {**stand['down'], **hairs['hair:short']['down']}}); A['seat'] = fr['down'][SEAT_COL][1]
+    # 183f: the top row of each hair style and hat (any view, from the feet), so the umbrella's canopy sits just over
+    # what is on the head rather than over the frame's top
+    A['crowns'] = {part: min(y for v in views.values() for (x, y) in v) - H for part, views in {**hairs, **hats}.items()
+                   if part.split(':')[0] in ('hair', 'hat') and '@' not in part and any(views.values())}
+    A['crowns']['head'] = min(y for (x, y) in fr['down'][0][0]) - H   # the head itself, bald or under thin hair
     kinds = {}
     for kind, style in FACES: kinds.setdefault(kind, []).append(style)
     data = {'sheet': 'person3', 'rev': rev, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],

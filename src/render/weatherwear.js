@@ -10,6 +10,14 @@ import { WEATHERWEAR } from '../data/wardrobe.js';
 import { shade } from '../systems/wardrobe.js';
 import { A, TOP, headDy } from './anchors.js';   // 181a
 
+// 183f: the canopy's rim sits CLEAR rows over the top of the head, its hair or its hat (PERSON.anchors.crowns, from the
+// art); a sheet without crowns puts it at the frame's top.
+const CLEAR = 3;
+export const crownOf = (look) => {
+  const C = A.crowns, L = lookOf(look || {});
+  if (!C) return TOP;
+  return Math.min(C.head ?? 0, C[`hair:${L.hair}`] ?? 0, L.hat ? C[`hat:${L.hat}`] ?? TOP + CLEAR : 0) - CLEAR;
+};
 const SHAFT = '#3a2f28', DROP = 'rgba(214,228,240,.85)';
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -22,7 +30,7 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true, toward = null, moving = false, walkT = 0, part = 'all' } = {}) {
   const X = Math.round(px), Y = Math.round(py) + walkSink(moving, walkT, look), [dx, dy] = (PERSON.bodies?.[lookOf(look).body]?.poseHands || PERSON.poseHands)?.umbrella?.[dir] || [4, -8], hx = X + dx, hy = Y + dy;   // 180d: a body type's own hand
   const sx = toward ? Math.max(-6, Math.min(6, Math.round(toward[0] / 2))) : 0, sy = toward ? Math.max(-7, Math.min(0, Math.round(toward[1] / 2))) : 0;
-  const cx = Math.round((hx + X) / 2) + sx, rim = Y + TOP + headDy(look) + sy, col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
+  const cx = Math.round((hx + X) / 2) + sx, rim = Y + crownOf(look) + headDy(look) + sy, col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
   const lean = Math.max(-1, Math.min(1, Math.round(wind)));
   const back = dir === 'left' ? 1 : dir === 'right' ? -1 : dx > 0 ? -1 : 1;   // the crook curls back towards the body
   if (part !== 'top') r(c, hx, rim + 1, 1, hy - rim - 1, SHAFT);   // the shaft, down into the fist
