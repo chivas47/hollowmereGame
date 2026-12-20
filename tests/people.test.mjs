@@ -27,7 +27,7 @@ test('under a hat the hair is the trimmed version, and the hat is drawn last', (
   assert.ok(bands.includes('hair:short@hat|hair'));
   assert.ok(!bands.includes('hair:short|hair'));
   assert.equal(bands[0], 'body|skin');
-  assert.ok(bands.at(-1).startsWith('hat:top|'));
+  assert.ok(bands.filter((b) => !b.startsWith('reach')).at(-1).startsWith('hat:top|'));   // 183f: only a raised hand (reach) goes over the hat
 });
 
 test('every layer a look draws is on the sheet and tinted to a colour', () => {

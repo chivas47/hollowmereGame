@@ -28,10 +28,16 @@ const pixels = (rects) => rects.filter(([, , , , col]) => !String(col).startsWit
 const childKinds = new Set(NPCS.filter((d) => d.pal.small).flatMap((d) => (DOINGS[d.id] || []).map((x) => x.does)));
 
 test('the hands come from the person sheet: where the sprite draws them, facing each way', () => {
-  assert.deepEqual(handsOf(ADULT, 'down'), [[-5, -5], [4, -5]]);
-  assert.deepEqual(handsOf(ADULT, 'right'), [[1, -5]], 'side on, the near hand is at the hip, not out in front');
-  assert.deepEqual(handsOf(ADULT, 'left'), [[-2, -5]]);
-  assert.deepEqual(handsOf(CHILD, 'down'), [[-4, -4], [3, -4]]);
+  // 183f: from the sheet's anchors, so it holds on every sheet: the front's hands are a mirrored pair below the
+  // chest; side on, the near hand hangs at the hip, under the chest and over the feet, and facing left is the mirror.
+  for (const [look, body] of [[ADULT, 'adult'], [CHILD, 'child']]) {
+    const [[lx, ly], [rx, ry]] = handsOf(look, 'down'), dy = PERSON.bodies[body]?.dy || 0;
+    assert.equal(lx + rx, -1, `${body}: the front's hands are mirrored`);
+    assert.ok(ly === ry && ly > CHEST + dy && ly < 0, `${body}: both front hands below the chest (${ly})`);
+    const [sx, sy] = handsOf(look, 'right')[0], [tx, ty] = handsOf(look, 'left')[0];
+    assert.ok(sy > CHEST + dy && sy < 0 && Math.abs(sx) <= 2, `${body}: side on, the near hand is at the hip, not out in front`);
+    assert.deepEqual([tx, ty], [-sx - 1, sy], `${body}: facing left is the mirror`);
+  }
   for (const body of ['adult', 'child']) for (const dir of ['down', 'up', 'left', 'right']) {
     assert.equal(PERSON.hands[body][dir].length, PERSON.steps, `${body} ${dir}: every walking step`);
   }
@@ -102,13 +108,14 @@ test("Juno's satchel is worn, part of her look, and draws no second bag", () => 
 });
 
 // Held for real, the umbrella and the broom (redrawn after the 134 review).
-test('the umbrella is held in front: from the side the fist is ahead of the chest, below the face, the nose past the shaft', () => {
-  const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left;
-  assert.ok(x >= 3 && x <= 4, 'in front of the chest (its front at +3), not behind the head');
-  assert.ok(y >= -7 && y <= -5, 'at chest height, below the face');
+test('the umbrella is held in front: from the side the fist is ahead of the hip, below the face, a forearm from the hand', () => {
+  // 183f: from the anchors. The shaft is drawn behind the person (render/weatherwear.js part 'shaft'), so a bigger
+  // head than the fist's column hides it rather than the shaft crossing the face.
+  const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left, [hx, hy] = handsOf(ADULT, 'right')[0];
+  assert.ok(x > hx, 'ahead of the hanging hand, not behind the body');
+  assert.ok(y > CHIN && y < hy, 'above the hip, below the face');
   assert.deepEqual([lx, ly], [-x - 1, y], 'facing left is the mirror');
-  const reachOut = Math.abs(x - 1) + Math.abs(y + 5);   // from the elbow at the hip (1, -5)
-  assert.ok(reachOut <= 4, 'a forearm, not a long reaching arm');
+  assert.ok(Math.abs(x - hx) + Math.abs(y - hy) <= Math.abs(hy - CHEST), 'a forearm, not a long reaching arm');
 });
 
 test('the broom is as long as a broom, chest high at most, its bristles on the ground, its handle in the hand', async () => {

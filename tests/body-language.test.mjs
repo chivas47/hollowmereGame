@@ -92,9 +92,10 @@ test('a look glances one way then the other; a stretch and a watch are sheet pos
 });
 
 test('a raised arm is no longer than a hanging one (the sheet\'s poses move the arm, they do not add one)', () => {
-  const [hx, hy] = PERSON.hands.adult.down[0][1];   // the hand hanging, two rows below the shoulder
+  // 183f: measured from the shoulder (the collar row above the hanging hand), so it holds at any sheet's size
+  const [hx, hy] = PERSON.hands.adult.down[0][1], shoulder = PERSON.anchors.shoulders - PERSON.h;
   const [ux, uy] = PERSON.poseHands.umbrella.down;
-  assert.ok(Math.abs(ux - hx) + Math.abs(uy - hy) <= 4, 'the umbrella hand is a bent arm away');
+  assert.ok(Math.abs(uy - shoulder) + Math.abs(ux - hx) <= Math.abs(hy - shoulder), 'the umbrella hand is a bent arm away, no further from the shoulder');
   assert.equal(waveAct(0.05), 'wave'); assert.equal(waveAct(0.15), 'wave2');
 });
 

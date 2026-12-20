@@ -408,6 +408,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                              for c in range(STEPS)] for view in VIEWS} for t in TYPES}
     body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False), view in ('left', 'right'))
                                   for c in range(STEPS)] for view in VIEWS}
+    umbrella_hand['left'] = [-umbrella_hand['right'][0] - 1, umbrella_hand['right'][1]]   # 183f: the mirror, whichever way a tie rounds
     def type_umbrella(t):   # 183f: a body type's umbrella fist, moved as its hanging hands are from the adult's
         out = {}
         for view, (ux, uy) in umbrella_hand.items():

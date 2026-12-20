@@ -17,8 +17,8 @@ test('every body type is on the sheet with its head offset and hands, and every 
     for (const o of PERSON.styles.outfit) assert.ok(PERSON.layers.some((b) => b.startsWith(`outfit:${o}^${t}|`)), `${o} on ${t}`);
     assert.ok(PERSON.bodies[t].poseHands.umbrella.down, `${t} umbrella hand`);
   }
-  assert.equal(PERSON.bodies.tall.dy, -1);
-  assert.equal(PERSON.bodies.petite.dy, 1);
+  assert.ok(PERSON.bodies.tall.dy < 0, 'a tall body carries the head higher');   // 183f: by the sheet's own rows (person3: 2)
+  assert.ok(PERSON.bodies.petite.dy > 0, 'a petite one lower');
 });
 
 test('a body type dresses its own body, outfit, satchel and sleeves; the head is shared, moved by dy', () => {
@@ -26,7 +26,7 @@ test('a body type dresses its own body, outfit, satchel and sleeves; the head is
   const P = personParts(look);
   assert.deepEqual(names(P.body), ['body^tall', 'outfit:coat^tall', 'gear:bag^tall', 'arms:short^tall']);
   assert.ok(names(P.head).includes('hair:short') && names(P.head).includes('eyes:round'));
-  assert.equal(P.dy, -1);
+  assert.equal(P.dy, PERSON.bodies.tall.dy);
   assert.deepEqual(handsOf(look, 'down', false, 0), PERSON.hands.tall.down[0]);
 });
 

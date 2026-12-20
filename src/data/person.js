@@ -3,13 +3,16 @@
 // localStorage 'hm.people' to 'big', and reload. Read once, when the game loads, so nothing switches mid-frame.
 // 182a: the 32 x 40 chibi sheet (data/personSheet3.js, roadmap 182a to 182f, which replaces 181f) the same way, with
 // ?people=chibi or 'hm.people' set to 'chibi'.
-// Everything that draws people imports PERSON from here, never a sheet file, so 181f's switch is this one line.
+// 183f: the switch. The 24 x 32 sheet (person3) is the one the game draws; until the old art is retired the 16 x 20
+// one is still behind ?people=small and the 16 x 32 one behind ?people=big, for comparing.
+// Everything that draws people imports PERSON from here, never a sheet file, so the switch is this one line.
 import { PERSON as SMALL } from './personSheet.js';
 import { PERSON2 } from './personSheet2.js';
 import { PERSON3 } from './personSheet3.js';
 
-// 182a: which sheet a flag asks for: 'big' (16 x 32), 'chibi' (32 x 40) or '' (16 x 20). The address wins over storage.
-const SETS = ['big', 'chibi'];
+// 182a: which sheet a flag asks for: 'big' (16 x 32), 'small' (16 x 20, 183f) or '' (person3, 24 x 32; 'chibi', its
+// old flag, is the same). The address wins over storage.
+const SETS = ['big', 'small'];
 export function peopleSet(query, stored) {
   return SETS.includes(query) ? query : SETS.includes(stored) ? stored : '';
 }
@@ -33,4 +36,4 @@ export function fill(big, small) {
 
 export const PEOPLE_SET = flag();
 export const BIG_PEOPLE = PEOPLE_SET === 'big';
-export const PERSON = PEOPLE_SET === 'big' ? fill(PERSON2, SMALL) : PEOPLE_SET === 'chibi' ? fill(PERSON3, SMALL) : SMALL;
+export const PERSON = PEOPLE_SET === 'big' ? fill(PERSON2, SMALL) : PEOPLE_SET === 'small' ? SMALL : fill(PERSON3, SMALL);   // 183f

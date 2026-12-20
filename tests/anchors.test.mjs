@@ -10,8 +10,11 @@ test('the person sheet carries its anchors, the left view the right one mirrored
   for (const k of ['eye', 'mouth', 'hem', 'shoulders', 'hips', 'seat']) assert.equal(typeof A[k], 'number', k);
   assert.ok(A.eye < A.mouth && A.mouth < 0, 'the mouth below the eyes, both above the feet');
   assert.ok(A.shoulders < A.hips && A.hips < PERSON.h, 'the shoulders above the hips, inside the frame');
+  // 183f: person3's left view is drawn, not mirrored (183a): it may sit one column off the mirror, the same for every anchor
+  const shift = A.eyes.left[0] - Math.min(...A.eyes.right.map((x) => -1 - x));
+  assert.ok(Math.abs(shift) <= 1, `the left view within a column of the mirror (${shift})`);
   for (const k of ['eyes', 'mouths']) {
-    assert.deepEqual(A[k].left, A[k].right.map((x) => -1 - x), k);
+    assert.deepEqual([...A[k].left].sort((a, b) => a - b), A[k].right.map((x) => -1 - x + shift).sort((a, b) => a - b), k);
     assert.deepEqual(A[k].up, [], k);
     assert.ok(A[k].down.length >= 1, k);
   }

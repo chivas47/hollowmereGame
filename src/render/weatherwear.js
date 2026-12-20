@@ -13,18 +13,20 @@ import { A, TOP, headDy } from './anchors.js';   // 181a
 const SHAFT = '#3a2f28', DROP = 'rgba(214,228,240,.85)';
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-// The canopy is centred between the hand and the head, so the shaft runs beside the face, never across it. The arm
+// The canopy is centred between the hand and the head. 183f: the shaft is drawn first, behind the person (part
+// 'shaft'), so where it rises past a bigger head it goes behind it, never across the face; the rest after. The arm
 // is the sheet's umbrella pose (hand at shoulder height, PERSON.poseHands), drawn by the person; the shaft runs up from
 // the hand, with the crook of the handle just below it.
 // 134g: toward: [dx, dy] to a friend sharing it; the canopy leans their way to cover them both.
 // moving, walkT: walking, the umbrella goes up and down with the body's step (render/sprites.js walkSink).
-export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true, toward = null, moving = false, walkT = 0 } = {}) {
+export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, raining = true, toward = null, moving = false, walkT = 0, part = 'all' } = {}) {
   const X = Math.round(px), Y = Math.round(py) + walkSink(moving, walkT, look), [dx, dy] = (PERSON.bodies?.[lookOf(look).body]?.poseHands || PERSON.poseHands)?.umbrella?.[dir] || [4, -8], hx = X + dx, hy = Y + dy;   // 180d: a body type's own hand
   const sx = toward ? Math.max(-6, Math.min(6, Math.round(toward[0] / 2))) : 0, sy = toward ? Math.max(-7, Math.min(0, Math.round(toward[1] / 2))) : 0;
   const cx = Math.round((hx + X) / 2) + sx, rim = Y + TOP + headDy(look) + sy, col = look.umbrella, dark = shade(col), lit = shade(col, 1.25);
   const lean = Math.max(-1, Math.min(1, Math.round(wind)));
   const back = dir === 'left' ? 1 : dir === 'right' ? -1 : dx > 0 ? -1 : 1;   // the crook curls back towards the body
-  r(c, hx, rim + 1, 1, hy - rim - 1, SHAFT);   // the shaft, down into the fist
+  if (part !== 'top') r(c, hx, rim + 1, 1, hy - rim - 1, SHAFT);   // the shaft, down into the fist
+  if (part === 'shaft') return;
   r(c, hx, hy, 1, 1, look.skin);               // the fist closed round it (over the shaft)
   r(c, hx, hy + 1, 1, 1, SHAFT); r(c, hx + back, hy + 2, 1, 1, SHAFT);   // the hooked handle under the fist
   const g = toward ? 4 : 0;   // 134g: wider over two

@@ -6,9 +6,9 @@ import { PERSON as SMALL } from '../src/data/personSheet.js';
 import { PERSON2 } from '../src/data/personSheet2.js';
 import { personParts } from '../src/data/people.js';
 
-test('players get the 16 x 20 sheet unless the flag asks for the new one', () => {
+test('players get person3 (183f) unless the flag asks for the 16 x 32 one', () => {
   assert.equal(BIG_PEOPLE, false);
-  assert.equal(drawn, SMALL);
+  assert.equal(drawn.sheet, 'person3');
   assert.equal(bigPeople('big', null), true);
   assert.equal(bigPeople(null, 'big'), true);
   assert.equal(bigPeople(null, null), false);
@@ -82,11 +82,11 @@ test('the new sheet has the 12 idle poses and an umbrella hand for every body', 
   }
 });
 
-test('a hand raised to the head is drawn over it, on the new sheet only', () => {
+test('a hand raised to the head is drawn over it, on the sheets that raise one', () => {
   for (const b of ['reach|skin', 'reach^broad|skin', 'reach:child|skin']) assert.ok(PERSON2.layers.includes(b), b);
   assert.ok(fill(PERSON2, SMALL).layers.includes('reach|shirt'));
   assert.equal(SMALL.layers.some((b) => b.startsWith('reach')), false);
-  assert.deepEqual(personParts({ hair: 'short', skin: '#e0b090' }).over, []);   // the small sheet (drawn here) has none
+  assert.ok(personParts({ hair: 'short', skin: '#e0b090' }).over.length, 'the sheet drawn (person3, 183f) has a reach part too');
 });
 
 // 181c: faces at 16 x 32.

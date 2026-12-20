@@ -8,15 +8,17 @@ import { SHEETS_IDLE } from '../src/data/sprites.js';
 import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS, OUTFITS, EXTRAS, EARRINGS, NECKLACES, BODY_TYPES } from '../src/data/people.js';
 import { gradient } from '../src/render/ramp.js';
 
-test('the flag picks a sheet; players still get the 16 x 20 one', () => {
+test('183f: players get person3; the old sheets are behind a flag until they are retired', () => {
   assert.equal(PEOPLE_SET, '');
-  assert.equal(drawn, SMALL);
-  assert.equal(peopleSet('chibi', null), 'chibi');
-  assert.equal(peopleSet(null, 'chibi'), 'chibi');
-  assert.equal(peopleSet('big', 'chibi'), 'big');      // the address wins over storage
+  assert.equal(drawn.sheet, 'person3');
+  assert.equal(peopleSet('small', null), 'small');
+  assert.equal(peopleSet(null, 'small'), 'small');
+  assert.equal(peopleSet('big', 'small'), 'big');      // the address wins over storage
+  assert.equal(peopleSet('chibi', null), '');          // the old flag for person3: now the default
   assert.equal(peopleSet('huge', null), '');
-  assert.equal(bigPeople('chibi', null), false);       // the 16 x 32 flag is still only 'big'
-  assert.ok(SHEETS_IDLE.includes('person3'));          // built, never preloaded while it is not drawn
+  assert.equal(bigPeople('small', null), false);       // the 16 x 32 flag is still only 'big'
+  assert.ok(!SHEETS_IDLE.includes('person3'));         // the sheet drawn is preloaded
+  assert.ok(SHEETS_IDLE.includes('person'));           // the 16 x 20 one is not
 });
 
 // 183b: the chibi sheet is now built from Nuno's full-colour art (tools/sprites/person_full.py) at 24 x 32.
