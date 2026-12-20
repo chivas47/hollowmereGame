@@ -4,11 +4,11 @@ name: Art
 
 on:
   pull_request:
-    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3.png', 'assets/sprites/monsters.png',
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3-*.png', 'assets/sprites/monsters.png',
             'src/data/personSheet3.js', 'src/data/monsterSheet.js', '.github/workflows/art.yml']
   push:
     branches: [main]
-    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3.png', 'assets/sprites/monsters.png',
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3-*.png', 'assets/sprites/monsters.png',
             'src/data/personSheet3.js', 'src/data/monsterSheet.js', '.github/workflows/art.yml']
 
 permissions:

@@ -29,9 +29,9 @@ def main():
             module('person_full').build(f'{tmp}/person3.png', f'{tmp}/person3.js')   # 183b: the full-colour 24 x 32 sheet
             module('monsters').build(f'{tmp}/monsters.png', f'{tmp}/monsterSheet.js', swatch=None)
         except ArtError as e: sys.exit(f'art error: {e}')
-        for name, js in (('person3', 'personSheet3'),):
-            if not same_png(f'{tmp}/{name}.png', f'assets/sprites/{name}.png'): bad.append(f'assets/sprites/{name}.png')
-            if not same_text(f'{tmp}/{name}.js', f'src/data/{js}.js', r'"rev": "\w+"'): bad.append(f'src/data/{js}.js')
+        for page in sorted(f for f in os.listdir(tmp) if f.startswith('person3-')):   # 183f: the sheet's pages
+            if not os.path.exists(f'assets/sprites/{page}') or not same_png(f'{tmp}/{page}', f'assets/sprites/{page}'): bad.append(f'assets/sprites/{page}')
+        if not same_text(f'{tmp}/person3.js', 'src/data/personSheet3.js', r'"rev": "\w+"'): bad.append('src/data/personSheet3.js')
         if not same_png(f'{tmp}/monsters.png', 'assets/sprites/monsters.png'): bad.append('assets/sprites/monsters.png')
         if not same_text(f'{tmp}/monsterSheet.js', 'src/data/monsterSheet.js'): bad.append('src/data/monsterSheet.js')
     if bad:
