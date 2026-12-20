@@ -24,7 +24,7 @@
 # Hair and beards (183d) follow the head the same way. 183e: hats, extras, jewels, the satchel, outfits, the child and
 # the body types come from tools/sprites/person3_worn.py. 183f: the idle poses from art/person3/poses.png (their own
 # columns after the seated ones; a raised arm's part above the collar is the reach part, drawn over the head).
-import hashlib, json, os, sys
+import colorsys, hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
@@ -108,9 +108,23 @@ def frames_of(body, hair):
                 px = {(x, y): (('pants', LAP_TONES[y - LAP]) if k == 'skin' and y >= LAP else (k, q)) for (x, y), (k, q) in px.items()}
             # no hair is left on a bald head: what the scalp drew there is skin; a 'hair' pixel it kept is a lash or a
             # glint of the eye Nuno drew in the hair's shades, kept as drawn
-            out[view].append(({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
-                               for (x, y), (k, c) in px.items()}, dy))
+            out[view].append((with_iris({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
+                               for (x, y), (k, c) in px.items()}), dy))
     return out
+
+# 185a: the iris's dark side. Nuno's eyes are a blue column and a maroon one beside it (and on the lid row); the split
+# takes only blue as eye, so the maroon stayed as drawn and the colour picked filled half of each iris. A maroon pixel
+# touching the iris is the iris too, and takes a darker shade of the eye colour. The lid line (near-black, or violet
+# like the left eye's) stays ink.
+def maroon(c):
+    h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
+    return (h * 360 >= 300 or h * 360 < 20) and 0.15 <= l < 0.45 and s > 0.3
+
+def with_iris(px):
+    """px with every maroon pixel beside an eye pixel moved to the eye."""
+    eye = {q for q, (k, _) in px.items() if k == 'eye'}
+    near = lambda x, y: any((x + a, y + b) in eye for a in (-1, 0, 1) for b in (-1, 0, 1))
+    return {q: (('eye', c) if k not in ('eye', 'white') and maroon(c) and near(*q) else (k, c)) for q, (k, c) in px.items()}
 
 def hair_styles(hair):
     """183d: {name: {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/hair.png: each hair style as what it
@@ -154,7 +168,7 @@ def face_styles(faces, stand):
             for x, y in keep:
                 p = im.getpixel((x, y))
                 if p[3]: px[(x, y)] = (face_layer(kind, SPLIT.part(p, min(y, 22), v, x)), p)
-            out[(kind, style)][view] = px
+            out[(kind, style)][view] = with_iris(px) if kind == 'eyes' else px   # 185a
     return out
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]

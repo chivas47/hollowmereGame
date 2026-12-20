@@ -745,8 +745,19 @@ Claude's sweep of 20 December 2026 (320 stops, no errors, no spills, frames stea
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 184a | The Use prompt off people | polish | in review ([#580](https://github.com/chivas47/hollowmereGame/pull/580)) | Find 66. Lift the prompt clear of a person: over the head of a neighbour or animal you face (the sheet's TOP anchor, not the tile's top), and beside or under the tile when you face down, so it never covers your own farmer. Split screen's second prompt the same. Placement only (ui/prompt.js, styles.css). |
-| 184b | Sweep: mine and talk shots as players see them | polish | in review ([#580](https://github.com/chivas47/hollowmereGame/pull/580)) | Finds 67 and 68, tool only. Mine stops: untouchable without the hurt tint (a flag the sweep sets, or graceT). Talk stops: finish the typing before the shot. No game change. |
+| 184a | The Use prompt off people | polish | done ([#580](https://github.com/chivas47/hollowmereGame/pull/580)) | Find 66. Lift the prompt clear of a person: over the head of a neighbour or animal you face (the sheet's TOP anchor, not the tile's top), and beside or under the tile when you face down, so it never covers your own farmer. Split screen's second prompt the same. Placement only (ui/prompt.js, styles.css). |
+| 184b | Sweep: mine and talk shots as players see them | polish | done ([#580](https://github.com/chivas47/hollowmereGame/pull/580)) | Finds 67 and 68, tool only. Mine stops: untouchable without the hurt tint (a flag the sweep sets, or graceT). Talk stops: finish the typing before the shot. No game change. |
+
+## Character creation review (December 2026)
+
+Nuno asked (20 December 2026) for a review of character creation and its art. Every option the creator offers has art on the 24 x 32 sheet (no part falls back to another), every outfit is fitted to every build, and no console errors on a desktop or a phone. Finds 69 to 75 in docs/POLISH.md, evidence in docs/sketches/185-creator-review.png. All rows `needs decision`; 185a is the one every player sees.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 185a | Eye colour fills the iris | polish | in review ([#581](https://github.com/chivas47/hollowmereGame/pull/581)) | Find 69. Split the pilot's maroon iris pixels into the eye band (tools/sprites/person_full.py), so the colour picked fills the whole iris in every eye style and view. Changes how every neighbour's eyes look: they lose the red-pink. Nuno's art, so his call on the shade. |
+| 185b | Pale skin shades that are not red | polish | needs decision | Find 70. Lower the deep shade's saturation for skin (render/ramp.js, for the skin band only, or for every light colour), so ears, shins and hands on pale skin shade to a muted rose, not red-orange. Touches every pale-skinned person. |
+| 185c | Art details: pigtails, monocle, skirt | polish | needs decision | Finds 71 to 73. Pigtails drawn in the side views; the monocle kept on one eye (its own left view, not a mirror); the skirt hem in its own colour, unless the cream is a lining Nuno wants. Art for Nuno to paint or approve. |
+| 185d | The creator's hint and phone preview | polish | needs decision | Finds 74 and 75. The Face tab's hint rewritten (brows show over any fringe); the default eye colour marked as picked; on a phone a small preview that stays in view (sticky) over the options. |
 
 ## Done
 
