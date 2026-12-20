@@ -7,6 +7,7 @@ import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game dr
 import { NPCS } from '../src/data/npcs.js';
 import { CLOTHES } from '../src/data/clothing.js';
 import { ITEMS } from '../src/data/items.js';
+import { LOOKS } from '../src/data/profile.js';
 
 test('old looks keep their hair and beard', () => {
   assert.equal(lookOf({ long: true }).hair, 'long');
@@ -99,4 +100,16 @@ test('the cardigan is a jacket you tailor from wool, worn over your own shirt', 
   assert.ok(ITEMS[c.from], 'wool is an item');
   assert.ok(PERSON.styles.outfit.includes(c.style));
   assert.equal(Object.values(CLOTHES).filter((k) => k.from === c.from).length, 1, 'one piece per item');
+});
+
+// 185e: neighbours' eyes come from the creator's swatches and vary; relatives share theirs.
+test('every neighbour has an eye colour the creator offers, and they vary', () => {
+  const eye = Object.fromEntries(NPCS.map((n) => [n.id, n.pal.eyeColour]));
+  for (const [id, c] of Object.entries(eye)) assert.ok(LOOKS.eyeColour.includes(c), `${id}: ${c}`);
+  const counts = Object.values(eye).reduce((m, c) => ({ ...m, [c]: (m[c] || 0) + 1 }), {});
+  assert.ok(Object.keys(counts).length >= 8, 'at least 8 of the 9 colours in use');
+  assert.ok(Math.max(...Object.values(counts)) <= NPCS.length / 4, 'no colour on more than a quarter');
+  assert.equal(eye.ysolde, eye.ferran);   // sister and brother
+  assert.equal(eye.pip, eye.bryn);        // son and mother
+  assert.equal(eye.emmet, eye.sabine);    // son and mother
 });
