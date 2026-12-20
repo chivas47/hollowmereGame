@@ -77,6 +77,8 @@ def bald(im, stand, scalp, dy):
             if s != t and y + dy < H and im.getpixel((x, y + dy)) == t: im.putpixel((x, y + dy), s)
     return im
 
+LAP = 30   # 183f: the seated side frame's thigh rows
+
 def frames_of(body, hair):
     """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}, the head bald (hair.png's scalp)."""
     out = {}
@@ -85,9 +87,11 @@ def frames_of(body, hair):
         t0, scalp = top(row[0]), cell(hair, ART_ROW[view], 0)
         new = {(x, y) for x in range(W) for y in range(H) if scalp.getpixel((x, y)) != row[0].getpixel((x, y))}
         out[view] = []
-        for im in row:
+        for c, im in enumerate(row):
             dy = top(im) - t0
             px = split_frame(bald(im, row[0], scalp, dy), view, dy)
+            if c == SEAT_COL and view in ('left', 'right'):   # 183f: side on, the lap's light pink is the trousers' lit top, not skin
+                px = {(x, y): (('pants' if k == 'skin' and y >= LAP else k), q) for (x, y), (k, q) in px.items()}
             # no hair is left on a bald head: what the scalp drew there is skin; a 'hair' pixel it kept is a lash or a
             # glint of the eye Nuno drew in the hair's shades, kept as drawn
             out[view].append(({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
@@ -421,6 +425,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     # what is on the head rather than over the frame's top
     A['crowns'] = {part: min(y for v in views.values() for (x, y) in v) - H for part, views in {**hairs, **hats}.items()
                    if part.split(':')[0] in ('hair', 'hat') and '@' not in part and any(views.values())}
+    # 183f: the talk box's portrait crop [x, y, w, h] from the feet: a square, 4x into its 80px frame, from just under
+    # the collar up past the top hat (a pointed hat's tip is cut, as the small sheet cut its hats' top row)
+    A['portrait'] = [-10, A['shoulders'] - H + 2 - 20, 20, 20]
     A['crowns']['head'] = min(y for (x, y) in fr['down'][0][0]) - H   # the head itself, bald or under thin hair
     kinds = {}
     for kind, style in FACES: kinds.setdefault(kind, []).append(style)

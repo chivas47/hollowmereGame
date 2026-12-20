@@ -7,7 +7,7 @@ import { drawPerson } from '../render/sprites.js';
 import { timeline, speak, voiceOf } from '../audio/babble.js';
 import { onDialogEnd } from './modal.js';
 
-const PORTRAIT = { x: -7, y: -19, w: 14, h: 14 };   // from the feet: the hat's top down to the shoulders
+import { PORTRAIT } from '../render/anchors.js';   // 183f
 
 // Draws a neighbour's portrait into a canvas PORTRAIT.w x PORTRAIT.h (CSS scales it up, pixelated).
 export function drawPortrait(canvas, look) {

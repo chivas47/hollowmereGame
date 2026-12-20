@@ -330,6 +330,19 @@ export function npcAt(tx, ty) {
   return NPCRT.find((n) => { if (!n.visible || n.map !== mapNow()) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
 }
 
+// 183f: who is drawn at a world point (a tap): a person is two tiles tall, so a tap on their head, in the tile over
+// their feet, picks them too. Their body's box: PICK.w either side of their x, from their feet up PICK.h; the
+// front-most (lowest) of any that overlap.
+const PICK = { w: 7, h: 26 };
+export function personAt(x, y) {
+  let best = null;
+  for (const n of NPCRT) {
+    if (!n.visible || n.map !== mapNow() || Math.abs(x - n.x) > PICK.w || y > n.y || y < n.y - PICK.h) continue;
+    if (!best || n.y > best.y) best = n;
+  }
+  return best;
+}
+
 addInteraction(100, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   const n = npcAt(tx, ty);
   if (!n) return false;

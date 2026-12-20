@@ -12,3 +12,7 @@ export const eyeCols = (dir) => A.eyes[dir] || [];
 export const mouthCols = (dir) => A.mouths[dir] || [];
 // A side view's column beside the eye, outward (toward the back of the head), mirrored for the left.
 export const sideOut = (dir) => (dir === 'left' ? 1 : -1);
+// The talk box's portrait and the pictures' faces, from the feet: the hat's top down to the shoulders. 183f: the
+// sheet's own crop (PERSON.anchors.portrait) when it has one.
+const [px, py, pw, ph] = A.portrait || [-7, -19, 14, 14];
+export const PORTRAIT = { x: px, y: py, w: pw, h: ph };

@@ -13,6 +13,7 @@ import { ready } from '../render/sheets.js';
 import { drawPerson, drawAnimal, drawCoopAnimal, drawChicken } from '../render/sprites.js';
 import { ANIMALS } from '../data/sprites.js';
 import { PERSON } from '../data/person.js';
+import { PORTRAIT } from '../render/anchors.js';   // 183f
 import { NPCS } from '../data/npcs.js';
 import { lookOf as npcLook } from '../systems/npcs.js';
 import { glyphURL } from '../render/glyphs.js';
@@ -129,8 +130,8 @@ export function faceIcon(id, known = true) {
   if (!def) return glyph('people');
   const key = `${id}:${G.S?.day}:${known}`;
   if (faces[key]) return faces[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 14;   // the talk box's crop (ui/talkbox.js PORTRAIT)
-  drawPerson(cv.getContext('2d'), 7, 19, 'down', false, 0, npcLook(def));
+  const cv = document.createElement('canvas'); cv.width = PORTRAIT.w; cv.height = PORTRAIT.h;   // the talk box's crop (ui/talkbox.js PORTRAIT)
+  drawPerson(cv.getContext('2d'), -PORTRAIT.x, -PORTRAIT.y, 'down', false, 0, npcLook(def));
   if (!known) darken(cv);   // not met yet: their shape only
   const url = cv.toDataURL();
   if (ready(PERSON.sheet)) faces[key] = url;

@@ -32,3 +32,12 @@ test('no drawing code on a person holds a face row of its own', () => {
     assert.doesNotMatch(sheetPart, /\by - 1\d\b|\by - 2\d\b|py\) - (11|25|27)\b/, `${fn}: a fixed row: use the anchors`);
   }
 });
+
+// 183f: the talk box's portrait shows the whole head in any hair, under the collar, square.
+test('the portrait crop holds every hair style, down to the collar', async () => {
+  const { PORTRAIT } = await import('../src/render/anchors.js');
+  const C = PERSON.anchors.crowns || {};
+  assert.equal(PORTRAIT.w, PORTRAIT.h, 'square');
+  for (const [k, top] of Object.entries(C)) if (k.startsWith('hair:')) assert.ok(top >= PORTRAIT.y, `${k} fits (${top} < ${PORTRAIT.y})`);
+  assert.ok(PORTRAIT.y + PORTRAIT.h >= PERSON.anchors.shoulders - PERSON.h, 'down to the collar');
+});
