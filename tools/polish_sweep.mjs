@@ -175,6 +175,7 @@ async function dialogStops(page, prefix, ref) {
         } else emit('ui:' + ev);
       } catch (e) { return false; }
       await new Promise((ok) => setTimeout(ok, 150));
+      (await import('/src/ui/talkbox.js')).finishTyping();   // 184b: the whole line, so its wrapping and spills are checked
       return !!document.querySelector('#modal:not([hidden])');   // 140c: the dialog, not the menu, so one that stays shut is skipped
     }, ev).catch(() => false);
     if (!open) continue;
@@ -262,11 +263,12 @@ try {
     ref.stop = name;
     await page.evaluate(async ({ n, zone }) => {
       const { G } = await import('/src/core/game.js'); (await import('/src/ui/modal.js')).closeModal();
-      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp, sanity: { v: 100, sleepless: false, shown: true } }); await fresh(); G.S.cutscenes.peak = 1; G.S.nuts.peak = true; G.paused = false; G.hurtT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find
+      Object.assign(G.S, { day: 5, time: 10 * 60, weather: 'sun', hp: G.S.maxHp, sanity: { v: 100, sleepless: false, shown: true } }); await fresh(); G.S.cutscenes.peak = 1; G.S.nuts.peak = true; G.paused = false; G.graceT = 999;   // full health and untouchable: a deep floor's monsters hit a day-5 farmer hard, which is the game, not a find. 184b: the grace after a cutscene, not hurtT, which drew the farmer in the hurt tint
       (await import('/src/systems/mine.js')).enterMine(n, zone);
     }, { n, zone }).catch((e) => note(name, 'page error', e.message));
     await page.waitForTimeout(600);
     await skipCutscenes(page);
+    await page.evaluate(async () => { (await import('/src/core/game.js')).G.graceT = 999; });   // 184b: a skipped cutscene's end set it back to a short grace
     let f = await frameStats(page);
     if (f.avg > 20) f = await frameStats(page);
     if (f.avg > 20) note(name, 'slow', `average frame ${f.avg.toFixed(1)} ms (worst ${f.worst.toFixed(0)} ms), twice in a row`);
@@ -279,7 +281,7 @@ try {
     ref.stop = 'split';
     const ok = await page.evaluate(async () => {
       const { G } = await import('/src/core/game.js'); (await import('/src/ui/modal.js')).closeModal();
-      (await import('/src/systems/mine.js')).leaveMine(); G.hurtT = 0;
+      (await import('/src/systems/mine.js')).leaveMine(); G.hurtT = 0; G.graceT = 0;
       Object.assign(G.S, { map: 'farm', day: 5, time: 10 * 60, weather: 'sun' }); G.paused = false;
       (await import('/src/systems/partner.js')).join();
       return !!G.P2;

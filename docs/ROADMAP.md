@@ -741,12 +741,12 @@ Seen in the game (docs/sketches/183-scale-32x40.png), the 32 x 40 chibi's figure
 
 ## Polish sweep after the switch (December 2026)
 
-Claude's sweep of 20 December 2026 (320 stops, no errors, no spills, frames steady): the 24 x 32 people sit well in every map, shop, home and panel looked at. Finds 66 to 68 in docs/POLISH.md. Both rows `needs decision`.
+Claude's sweep of 20 December 2026 (320 stops, no errors, no spills, frames steady): the 24 x 32 people sit well in every map, shop, home and panel looked at. Finds 66 to 68 in docs/POLISH.md. Nuno (December 2026): do both, shipped together in one pull request (184b is tools only).
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 184a | The Use prompt off people | polish | needs decision | Find 66. Lift the prompt clear of a person: over the head of a neighbour or animal you face (the sheet's TOP anchor, not the tile's top), and beside or under the tile when you face down, so it never covers your own farmer. Split screen's second prompt the same. Placement only (ui/prompt.js, styles.css). |
-| 184b | Sweep: mine and talk shots as players see them | polish | needs decision | Finds 67 and 68, tool only. Mine stops: untouchable without the hurt tint (a flag the sweep sets, or graceT). Talk stops: finish the typing before the shot. No game change. |
+| 184a | The Use prompt off people | polish | in review | Find 66. Lift the prompt clear of a person: over the head of a neighbour or animal you face (the sheet's TOP anchor, not the tile's top), and beside or under the tile when you face down, so it never covers your own farmer. Split screen's second prompt the same. Placement only (ui/prompt.js, styles.css). |
+| 184b | Sweep: mine and talk shots as players see them | polish | in review | Finds 67 and 68, tool only. Mine stops: untouchable without the hurt tint (a flag the sweep sets, or graceT). Talk stops: finish the typing before the shot. No game change. |
 
 ## Done
 
