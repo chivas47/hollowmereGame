@@ -78,6 +78,7 @@ def bald(im, stand, scalp, dy):
     return im
 
 LAP = 30   # 183f: the seated side frame's thigh rows
+LAP_TONES = [(0x6e, 0x2a, 0x32, 255), (0x41, 0x20, 0x35, 255)]   # the thigh's top, near the trousers' median (their colour), then its underside in shade
 
 def frames_of(body, hair):
     """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}, the head bald (hair.png's scalp)."""
@@ -91,7 +92,8 @@ def frames_of(body, hair):
             dy = top(im) - t0
             px = split_frame(bald(im, row[0], scalp, dy), view, dy)
             if c == SEAT_COL and view in ('left', 'right'):   # 183f: side on, the lap's light pink is the trousers' lit top, not skin
-                px = {(x, y): (('pants' if k == 'skin' and y >= LAP else k), q) for (x, y), (k, q) in px.items()}
+                # and drawn in the trousers' own shades (the standing legs' main and shade), so it takes the outfit's colour
+                px = {(x, y): (('pants', LAP_TONES[y - LAP]) if k == 'skin' and y >= LAP else (k, q)) for (x, y), (k, q) in px.items()}
             # no hair is left on a bald head: what the scalp drew there is skin; a 'hair' pixel it kept is a lash or a
             # glint of the eye Nuno drew in the hair's shades, kept as drawn
             out[view].append(({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
