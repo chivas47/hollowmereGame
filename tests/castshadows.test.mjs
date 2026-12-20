@@ -158,7 +158,7 @@ function png(path) {
   return { w, h, px: out };
 }
 test('no sheet of something that casts has a shadow painted under it', () => {
-  for (const name of ['person', 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'monsters', 'penstock', 'birds']) {
+  for (const name of ['person3', 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'monsters', 'penstock', 'birds']) {
     const { w, h, px } = png(`assets/sprites/${name}.png`);
     let n = 0;
     for (let i = 0; i < w * h; i++) { const o = i * 4; if (px[o] < 20 && px[o + 1] < 20 && px[o + 2] < 20 && px[o + 3] > 0 && px[o + 3] < 255) n++; }

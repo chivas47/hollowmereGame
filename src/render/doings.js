@@ -3,7 +3,7 @@
 // v191: redrawn as small sprites (rows of palette letters) with three-tone shading and a darker outline of their
 // own colour, held in the hand or set on the ground with a soft shadow.
 // 134a: held for real. A prop's art marks the pixels a hand grips (grip(x, y)); the prop is moved to where the
-// sprite's hand really is in this facing and step (PERSON.hands, from tools/sprites/person.py), and a hand closes
+// sprite's hand really is in this facing and step (PERSON.hands, from tools/sprites/person_full.py), and a hand closes
 // over each grip, a short sleeve reaching to it from the sprite's hand when the grip is a pixel or more away. Facing
 // away, a held prop is drawn behind the body (drawDoing's 'behind' layer, before the person), never simply hidden.
 // Front views are drawn for the hands at (4, -5) and (-5, -5), side views (`side`, else the front art) for the near

@@ -4,7 +4,7 @@ import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 
 // 134a: where a person's hands are in this frame, from the feet ([dx, dy], left to right): two facing you or away,
-// the near one from the side. Taken from the sheet itself (tools/sprites/person.py writes PERSON.hands), on the same
+// the near one from the side. Taken from the sheet itself (tools/sprites/person_full.py writes PERSON.hands), on the same
 // walking step as render/sprites.js, so a held thing sits in the hand the sprite draws.
 export function handsOf(look, dir, moving = false, walkT = 0) {
   const step = moving ? PERSON.walk[Math.floor(walkT * 12) % PERSON.walk.length] : 0;

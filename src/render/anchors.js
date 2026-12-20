@@ -1,4 +1,4 @@
-// 181a: where the game draws on a person, from the sheet (tools/sprites/person.py ANCHORS, written to PERSON.anchors),
+// 181a: where the game draws on a person, from the sheet (tools/sprites/person_full.py ANCHORS, written to PERSON.anchors),
 // so no drawing code holds a row of its own and a person sheet of another size needs only its art and anchors.
 // Rows are from the feet (negative, up); a body type's head is PERSON.bodies[body].dy lower (a child's, a petite
 // build's) or higher (tall). Columns are from the centre: eyes(dir) and mouths(dir) list them for that view.

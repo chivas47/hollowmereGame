@@ -4,18 +4,9 @@ PNG pixel art loaded by `src/render/sheets.js`, laid out as described in `src/da
 
 Rules (PROJECT_INSTRUCTIONS rule 3): original art or a permissive licence (CC0, CC-BY), credited below. Never Stardew Valley sprites or edits of them, not even as placeholders.
 
-## person.png
-
-Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites/person.py`, which also writes the layout to `src/data/personSheet.js`. Frames are 16 x 20, the person's feet at the bottom centre (x 8, y 20); the top 4 rows are room for hats.
-
-- **Columns (20):** down, up, left, right, each as stand, step a, pass, step b (left is right mirrored), then one seated frame per direction (`PERSON.seated`). A walk plays a, pass, b, pass (`PERSON.walk`). On every walking frame the head and body sit a pixel lower (`PERSON.bobs`), so the head stays level through a stride; the pass frame has the legs together. Parts drawn with three steps reuse their standing art for the pass frame.
-- **Rows:** one 20 px band per part and colour layer, named `<part>|<layer>` in the order of `PERSON.layers`. Parts: `body` (head, hands, shirt, trousers, shoes), `body:child` (v223: the same head two rows lower on a short body; the head's parts are drawn lower over it, `PERSON.bodies`), `outfit:<k>`, `gear:<k>` (v224: carried over the body, not on a child), `hair:<k>` (and `hair:<k>@hat`, trimmed to sit under a hat), `beard:<k>`, `extra:<k>`, `hat:<k>`. Layers: skin, shoes, pants, shirt, acc, scarf, bag, hair, beard (tinted to the hair), hat, band, ink.
-- **Tinted bands** are greyscale: white becomes the palette colour, greys its shades (multiply): 255 the colour, 205 its shade, 160 its deep shade, 105 the outline. **ink** is drawn as is: eyes, cheeks, shines, buttons.
-- `src/data/people.js` decides which bands a look draws (`personLayers`). To add a style, draw it in `art/person/`, run person.py, and label it in people.js; `tools/sprites/people_lineup.mjs` draws every neighbour to check.
-
 ## person3.png
 
-183b: the chibi people, 24 x 32 frames, the feet at (12, 32), built from Nuno's full-colour `art/person3/body.png` by `tools/sprites/person_full.py` into `src/data/personSheet3.js`. Bands hold greys (where each pixel's brightness falls in its part's range) recoloured by gradient map (render/ramp.js `gradient`); the ink band is drawn as it is. Columns: four views by four walking steps, then a seated frame per view (183c). 183c adds a band per face style and layer (`eyes:wide|eye`, `brows:thick|brow`, `mark:mole|skin`...), from `art/person3/faces.png`.
+The only person sheet (183f retired the 16 x 20 `person.png` and 16 x 32 `person2.png`). 183b: the chibi people, 24 x 32 frames, the feet at (12, 32), built from Nuno's full-colour `art/person3/body.png` by `tools/sprites/person_full.py` into `src/data/personSheet3.js`. Bands hold greys (where each pixel's brightness falls in its part's range) recoloured by gradient map (render/ramp.js `gradient`); the ink band is drawn as it is. Columns: four views by four walking steps, then a seated frame per view (183c). 183c adds a band per face style and layer (`eyes:wide|eye`, `brows:thick|brow`, `mark:mole|skin`...), from `art/person3/faces.png`.
 
 ## animals.png
 
@@ -30,7 +21,7 @@ Built from the editable art in `art/person/` (`art/README.md`) by `tools/sprites
 64 x 160. Frames are 16 x 16, the pet's feet at the bottom centre (x 8, y 16). Columns as animals.png.
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
-- Tinted like person.png: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
+- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
 - Hats are drawn in code at `PETS.hat` (the right-facing spot; left frames mirror it).
 
 ## horse.png
@@ -58,7 +49,7 @@ Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprit
 - **Columns (4):** the animation frames (v265; for the slime and moss slime: resting, landing, taking off, mid-hop). v268, v269 (87c2, 87c3): every kind has four frames and a shape of its own; a mimic asleep draws its kind's `sleep` shape (the gourd lurker's pumpkin), else the pebble crab's rock.
 - **Line bands (v265):** each shape's outline is its own band, drawn white and tinted in code: a dark shade of the body colour, or the kind's `rim` (a lighter outline for dark kinds). The band order is generated with the sheet into `src/data/monsterSheet.js`.
 - **Rows (48 bands), one per kind and layer:** the order is `MONSTERS.layers` (generated: `src/data/monsterSheet.js`) (body, then glow for the magma sprite and ember golem, then ink, per kind). v228: the chargers' four shapes (beetle, boar, ram, hound) come last; each is shared by two kinds tinted differently (`MONSTERS.kinds[kind].shape`), drawn facing right and mirrored in code when facing left. The ram and hound have a glow band, which every kind using them tints. v253: the pebble crab (awake, and asleep as a plain rock: `crabrock`), the burrow mole up in its hole, and the soot puff come after them; a burrower under the floor is a mound drawn in code. v254: the lava lurker last; dust devils and the ash swarm use the puff's bands (`shape: 'puff'`). v255: the spitter (body, glow, ink), shared by the three spitters; the glow is its mouth, tinted to its globs. v257: the wisp (body, glow, ink: the lantern wisp and tomb shade) and the shell (body, ink: both shellbacks); the storm wing uses the bat's bands.
-- Tinted like person.png: body becomes the monster's colour (white while hurt), glow the kind's glow colour; ink is drawn as is.
+- Tinted like the people: body becomes the monster's colour (white while hurt), glow the kind's glow colour; ink is drawn as is.
 - No shadows in the sheet: `MONSTERS.kinds[kind].shadow` is each kind's footprint, from which the lighting engine casts its shadow on the ground (roadmap 179).
 
 ## crops.png
@@ -205,7 +196,7 @@ Frame order is `RANCH_FENCE_SHEET.order` in `src/data/sprites.js`. Built by `too
 
 ## bunting.png
 
-8 x 8. One festival flag, greyscale, tinted to each of the festival's colours in turn (like person.png: white becomes the colour). Its spot on the rope is x 3, y 1 (`BUNTING_SHEET.origin`). The rope is drawn in code.
+8 x 8. One festival flag, greyscale, tinted to each of the festival's colours in turn (white becomes the colour). Its spot on the rope is x 3, y 1 (`BUNTING_SHEET.origin`). The rope is drawn in code.
 
 Lit bombs use the bomb frames of placed.png.
 
@@ -236,7 +227,7 @@ Lit bombs use the bomb frames of placed.png.
 
 | File | Author | Licence |
 | --- | --- | --- |
-| person.png | Hollowmere Farm (original, v77; rebuilt part by part v222) | same as the game |
+| person3.png | Hollowmere Farm (original, drawn by Nuno, 183) | same as the game |
 | ranch-fence.png | Hollowmere Farm (original) | same as the game |
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |

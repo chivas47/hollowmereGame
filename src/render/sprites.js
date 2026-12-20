@@ -187,7 +187,7 @@ function childArt(c, x, y, stage, i) {
   r(c, x - 1, y - 9, 1, 1, '#2b211a'); r(c, x + 1, y - 9, 1, 1, '#2b211a');
 }
 
-// v77: from the person sheet (assets/sprites/person.png) tinted to p once it has loaded, else drawn in code below.
+// v77: from the person sheet (assets/sprites/person3.png) tinted to p once it has loaded, else drawn in code below.
 // v222: part by part (data/people.js personParts): body, outfit, hair, beard, extras and hat, each band tinted.
 // v223: the head's parts drawn on their own, lower on a child's body (and without the walking bob there).
 // 134f: poses held while walking (an umbrella, a hand on the hat): the pose above WALK_SPLIT, the walking legs below.

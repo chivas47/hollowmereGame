@@ -1,24 +1,17 @@
-// 182a: the chibi person sheet, drawn behind a flag (data/person.js) until roadmap 183f switches to it.
+// 182a: the chibi person sheet; since 183f the only person sheet the game draws (data/person.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON as drawn, peopleSet, bigPeople, fill, PEOPLE_SET } from '../src/data/person.js';
-import { PERSON as SMALL } from '../src/data/personSheet.js';
+import { PERSON as drawn } from '../src/data/person.js';
+import { CLOTHES } from '../src/data/clothing.js';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
 import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS, OUTFITS, EXTRAS, EARRINGS, NECKLACES, BODY_TYPES } from '../src/data/people.js';
 import { gradient } from '../src/render/ramp.js';
 
-test('183f: players get person3; the old sheets are behind a flag until they are retired', () => {
-  assert.equal(PEOPLE_SET, '');
+test('183f: the game draws person3, the only person sheet, and preloads it', () => {
+  assert.equal(drawn, PERSON3);
   assert.equal(drawn.sheet, 'person3');
-  assert.equal(peopleSet('small', null), 'small');
-  assert.equal(peopleSet(null, 'small'), 'small');
-  assert.equal(peopleSet('big', 'small'), 'big');      // the address wins over storage
-  assert.equal(peopleSet('chibi', null), '');          // the old flag for person3: now the default
-  assert.equal(peopleSet('huge', null), '');
-  assert.equal(bigPeople('small', null), false);       // the 16 x 32 flag is still only 'big'
-  assert.ok(!SHEETS_IDLE.includes('person3'));         // the sheet drawn is preloaded
-  assert.ok(SHEETS_IDLE.includes('person'));           // the 16 x 20 one is not
+  assert.deepEqual(SHEETS_IDLE, []);
 });
 
 // 183b: the chibi sheet is now built from Nuno's full-colour art (tools/sprites/person_full.py) at 24 x 32.
@@ -47,10 +40,12 @@ test('it has the body, the drawn head and two hands in every view and step, insi
   for (const [x, y] of Object.values(PERSON3.poseHands.umbrella)) assert.ok(Math.abs(x) < 12 && y < 0 && y > -32);
 });
 
-test('filled, every body and style of the small sheet still resolves, so any look draws', () => {
-  const P = fill(PERSON3, SMALL);
-  assert.deepEqual(P.styles, SMALL.styles);
-  for (const k of Object.keys(SMALL.bodies)) for (const d of ['down', 'up', 'left', 'right']) assert.equal(P.hands[k][d].length, PERSON3.steps, `${k} ${d}`);
+test('every body and style a look can name resolves, so any look draws', () => {
+  const S = PERSON3.styles;
+  const labels = { hair: HAIR_STYLES, beard: BEARDS, outfit: OUTFITS, extra: EXTRAS, eyes: EYES, brows: BROWS, nose: NOSES, mouth: MOUTHS, face: FACES, mark: MARKS, body: BODY_TYPES };
+  for (const [kind, names] of Object.entries(labels)) for (const k of Object.keys(names)) assert.ok(S[kind]?.includes(k), `${kind}:${k} is on the sheet`);
+  for (const k of [...Object.keys(EARRINGS), ...Object.keys(NECKLACES)]) assert.ok(S.jewel.includes(k), `jewel:${k}`);
+  for (const k of ['adult', 'child', ...Object.keys(BODY_TYPES)]) for (const d of ['down', 'up', 'left', 'right']) assert.equal(PERSON3.hands[k][d].length, PERSON3.steps, `${k} ${d}`);
 });
 
 test('a part the full-colour sheet has not drawn yet falls back to the next best', () => {
@@ -117,7 +112,8 @@ test('the walk sinks a pixel on each step and the seated frames are their own, t
 // 183e: hats, extras, jewels, the satchel, outfits, the child and the body types, from art/person3.
 test('everything a look can wear is drawn on the chibi sheet, on every body', () => {
   const has = (part) => PERSON3.layers.some((b) => b.startsWith(`${part}|`));
-  for (const k of SMALL.styles.hat) assert.ok(has(`hat:${k}`), `hat:${k}`);   // every hat the game offers
+  const hats = new Set(['straw', ...Object.values(CLOTHES).filter((c) => c.slot === 'hat').map((c) => c.style)]);
+  for (const k of hats) assert.ok(PERSON3.styles.hat.includes(k) && has(`hat:${k}`), `hat:${k}`);   // every hat the game offers
   for (const k of Object.keys(EXTRAS)) assert.ok(has(`extra:${k}`), `extra:${k}`);
   for (const k of [...Object.keys(EARRINGS), ...Object.keys(NECKLACES)]) assert.ok(has(`jewel:${k}`), `jewel:${k}`);
   for (const t of ['', ...Object.keys(BODY_TYPES).map((t) => `^${t}`)]) {

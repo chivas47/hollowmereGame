@@ -1,17 +1,16 @@
 // v222: a picture of every neighbour (and the default farmer) drawn by the game itself, in the four directions, to
 // check the person sheet after changing tools/sprites/person.py or a look in src/data/npcs.js.
 //   python3 -m http.server 8123   (from the repo root, in another shell)
-//   node tools/sprites/people_lineup.mjs lineup.png [--walk] [--people=big|chibi]   (182a: the sheet behind data/person.js's flag)
+//   node tools/sprites/people_lineup.mjs lineup.png [--walk]
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 
 const out = process.argv[2] || 'lineup.png', walk = process.argv.includes('--walk');
-const set = (process.argv.find((a) => a.startsWith('--people=')) || '').slice(9);
 const b = await chromium.launch();
 const p = await b.newPage();
 const errors = [];
 p.on('pageerror', (e) => errors.push(e.message));
-await p.goto(`http://localhost:8123/index.html${set ? `?people=${set}` : ''}`);
+await p.goto(`http://localhost:8123/index.html`);
 await p.waitForTimeout(1500);
 const png = await p.evaluate(async (walk) => {
   const { drawPerson } = await import('/src/render/sprites.js');

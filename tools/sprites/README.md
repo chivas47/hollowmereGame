@@ -4,12 +4,12 @@ Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pil
 
 | Sheet | Build |
 | --- | --- |
-| person.png | `python3 tools/sprites/person.py assets/sprites/person.png src/data/personSheet.js [preview.png]` (from the editable PNGs in `art/person/`, see `art/README.md`; outlines worked out) |
+| person3.png | `python3 tools/sprites/person_full.py` (from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
 | animals.png | `python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]` (v196: letter grids, outlines worked out) |
 | pets.png, horse.png | `python3 tools/sprites/pets.py assets/sprites` (v196: letter grids, outlines worked out) |
 | birds.png | `python3 tools/sprites/wildlife.py assets/sprites [preview.png]` (creates only if missing; pass `--rebuild-birds` to replace; v276 fallback: letter grids, outlines worked out) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
-| (check) | `python3 tools/sprites/check_art.py`: person.png and monsters.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
+| (check) | `python3 tools/sprites/check_art.py`: person3.png and monsters.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |

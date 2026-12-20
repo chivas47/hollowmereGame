@@ -28,6 +28,7 @@ import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
+import re
 import person3_split as SPLIT
 
 W, H = 24, 32
@@ -79,6 +80,17 @@ def bald(im, stand, scalp, dy):
 
 LAP = 30   # 183f: the seated side frame's thigh rows
 LAP_TONES = [(0x6e, 0x2a, 0x32, 255), (0x41, 0x20, 0x35, 255)]   # the thigh's top, near the trousers' median (their colour), then its underside in shade
+
+def worn_styles(order):
+    """183f: the worn kinds' style names, from the bands built (outfit:coat^tall|shirt is coat)."""
+    out = {}
+    for band in order:
+        part = band.split('|')[0]
+        if ':' not in part: continue
+        kind, name = part.split(':', 1)
+        if kind in ('outfit', 'gear', 'arms', 'extra', 'jewel', 'hat'):
+            out.setdefault(kind, set()).add(re.split(r'[\^@~]', name)[0])
+    return {k: sorted(v) for k, v in out.items()}
 
 def frames_of(body, hair):
     """{view: [(frame px, head dy)] for stand, step a, pass, step b, seated}, the head bald (hair.png's scalp)."""
@@ -440,7 +452,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'poseHands': {'umbrella': umbrella_hand},
             'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': A,
             'styles': {'hair': sorted(n for n in HAIR_ROWS[1:] if ':' not in n),
-                       'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()}},
+                       'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()},
+                       **worn_styles(order), 'tone': TONES, 'body': list(TYPES)},   # 183f: every kind, the small sheet's list retired
             'fallback': {'eyes': 'round'},   # data/people.js: a style not drawn yet
             'openHats': WORN.OPEN_HATS,   # 183e: hats drawn over the whole hair on this sheet (no @hat trim)
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': WORN.CHILD.CHILD_DY, 'bob': False},

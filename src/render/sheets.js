@@ -7,7 +7,7 @@ import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
-const RAMPED = new Set(['person2', 'person3']);   // 182a: the chibi sheet too
+const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
 function rampBand(t, colour, w, h, full) {
   const d = t.getImageData(0, 0, w, h), px = d.data;
