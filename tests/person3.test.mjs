@@ -6,7 +6,8 @@ import { CLOTHES } from '../src/data/clothing.js';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
 import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS, OUTFITS, EXTRAS, EARRINGS, NECKLACES, BODY_TYPES } from '../src/data/people.js';
-import { gradient } from '../src/render/ramp.js';
+import { gradient, ramp } from '../src/render/ramp.js';
+import { LOOKS } from '../src/data/profile.js';
 
 test('183f: the game draws person3, the only person sheet, and preloads it', () => {
   assert.equal(drawn, PERSON3);
@@ -135,4 +136,19 @@ test('a child and the body types: heads where their bodies put them, hands for e
     for (const step of PERSON3.hands[k][d]) for (const [x, y] of step) assert.ok(Math.abs(x) < 12 && y < 0, `${k} ${d} ${x},${y}`);
   }
   assert.ok(PERSON3.openHats.includes('hood') && PERSON3.openHats.includes('garland'), 'the hood shows the fringe');
+});
+
+// 185b: skin shades no more colourful than the skin itself, so pale skin's ears and hands are not red; mid and dark
+// skins shade as before.
+test('185b: pale skin does not shade to red; darker skins unchanged', () => {
+  const C = ([r, g, b]) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255;   // chroma
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  let changed = 0;
+  for (const skin of LOOKS.skin) {
+    const soft = ramp(skin, true), hard = ramp(skin);
+    for (const t of [205, 160]) assert.ok(C(soft[t]) <= C(rgb(skin)) + 0.01, `${skin} tone ${t}`);
+    if (JSON.stringify(soft) !== JSON.stringify(hard)) changed++;
+  }
+  assert.equal(changed, 5);   // skins 1, 2, 6 and 7, the pale ones; skin 3's shade a touch softer
+  assert.deepEqual(ramp('#3d6a8f', true), ramp('#3d6a8f'));   // a mid colour keeps its shades
 });

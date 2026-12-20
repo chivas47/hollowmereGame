@@ -9,9 +9,9 @@ import { ramp, toneOf, gradient } from './ramp.js';
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
-function rampBand(t, colour, w, h, full) {
+function rampBand(t, colour, w, h, full, soft) {   // 185b: soft for skin (render/ramp.js)
   const d = t.getImageData(0, 0, w, h), px = d.data;
-  if (full) { const G = gradient(colour); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const g = px[i] * 3; px[i] = G[g]; px[i + 1] = G[g + 1]; px[i + 2] = G[g + 2]; } }
+  if (full) { const G = gradient(colour, soft); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const g = px[i] * 3; px[i] = G[g]; px[i + 1] = G[g + 1]; px[i + 2] = G[g + 2]; } }
   else { const R = ramp(colour); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = R[toneOf(px[i])]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; } }
   t.putImageData(d, 0, 0);
 }
@@ -122,7 +122,7 @@ export function tinted(name, layerNames, layers, size) {
     const [src, sy] = band(name, layerNames.indexOf(layer), size);   // 183f: from its page
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
     t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
-    if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name));
+    if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), layer.endsWith('|skin'));
     else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
