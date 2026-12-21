@@ -7,7 +7,7 @@ import { ready, sheet, onSheet } from './sheets.js';
 
 const TURNS = 64, LENGTHS = 10, SS = 4, KEPT = 600;   // angles in a full turn, lengths up to full, samples a side, pictures kept
 const { w: W, h: H, hand: [HX, HY] } = HELD_SHEET;
-export const HELD_C = 27, HELD_SIZE = HELD_C * 2 + 1;   // the hand's pixel in a turned picture, and its size
+export const HELD_C = 30, HELD_SIZE = HELD_C * 2 + 1;   // the hand's pixel in a turned picture, and its size
 
 let flats = {}, turned = new Map();
 onSheet((name) => { if (name === HELD_SHEET.sheet) { flats = {}; turned = new Map(); } });

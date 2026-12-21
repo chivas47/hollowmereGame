@@ -135,7 +135,7 @@ export const GREENHOUSE_SHEET = { sheet: 'greenhouse', size: 16 };
 // packet.png: the seed packet in bands like the furniture: main (tinted to the crop's colour), second (its top colour,
 // or its colour), ink.
 export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club', 'pickEnd', 'axeEnd'] };   // v426: pickEnd, axeEnd: seen end on (SWINGS endOn)
-// weapons.png (tools/sprites/weapons.py): 16 px pictures, a column per weapon in the order of data/weapons.js WEAPONS and
+// weapons.png (tools/sprites/weapons.py): 32 px pictures (drawIcon fits them to its canvas), a column per weapon in the order of data/weapons.js WEAPONS and
 // a row per temper tier (as forged, then data/guild.js WEAPON_TIERS); the hotbar's weapon slot shows the one you use at
 // its tier (tools.png's sword, dagger and club until it loads). weaponArt names one. weapons-held.png (HELD_SHEET, same
 // script): the weapon in your hand, at its true length, lying flat and pointing right, w x h px with the hand's pixel at
@@ -143,8 +143,8 @@ export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 
 export const weaponArt = (key, tier = 0) => `${key}:${tier}`;
 // v411: a tool's row on the tool sheet: its upgrade tier (data/upgrades.js), so a copper axe looks copper. 0 for the rest.
 export const toolTier = (S, kind) => (TOOLS_SHEET.order.includes(kind) ? S.upgrades?.[kind] || 0 : 0);
-export const WEAPONS_SHEET = { sheet: 'weapons', size: 16, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
-export const HELD_SHEET = { sheet: 'weapons-held', w: 32, h: 11, hand: [7, 5] };
+export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
+export const HELD_SHEET = { sheet: 'weapons-held', w: 40, h: 19, hand: [13, 9] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
 // v86 soil.png: tilled soil in the terrain layout (one 4x5 block each): dry, then watered. Drawn every frame: dry

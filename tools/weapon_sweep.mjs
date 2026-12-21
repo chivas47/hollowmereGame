@@ -87,7 +87,7 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
   };
   for (const [n, k] of keys.entries()) {
     const { kind, name } = WEAPONS[k], steps = COMBO[kind], art = weaponArt(k, tier), y = TOP + n * H * Z;
-    const icon = document.createElement('canvas'); icon.width = icon.height = 16; drawIcon(icon.getContext('2d'), 'sword', art);
+    const icon = document.createElement('canvas'); icon.width = icon.height = 32; drawIcon(icon.getContext('2d'), 'sword', art);
     c.fillStyle = '#6a5038'; c.fillRect(8, y + 8, 96, 96); c.drawImage(icon, 8, y + 8, 96, 96); c.fillStyle = '#f4ead2'; c.fillText(name, 8, y + 124);
     for (const [d, dir] of DIRS.entries()) {
       const x = LEFT + d * (CUT.length + 1) * W * Z;
