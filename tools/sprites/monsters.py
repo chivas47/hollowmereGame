@@ -49,7 +49,7 @@ def cells(kind, f):
 
 # 186a: a full-colour shape (art/monsters3/<shape>.png, four 24 px frames, any colours) is split as the people are
 # (tools/sprites/person_full.py): the body is every pixel near the shape's main hue, outline and shading included, stored
-# as a grey by where its brightness falls in the body's range (the darkest 0, the median 204, the brightest 255) and
+# as a grey by where its brightness falls in the body's range (the darkest 0, its most used tone 204, the brightest 255) and
 # recoloured in the game by gradient map (render/ramp.js gradient), so the darkest tone becomes the colour's outline and
 # every shade drawn survives. Black, white and any other hue (eyes, a mouth, cheeks, a shine) are drawn as they are.
 def _hls(c):
@@ -68,7 +68,8 @@ def full_cells(kind):
     main = max(range(0, 360, 10), key=lambda h: sum(_hue_gap(h, c) <= 30 for c in coloured))   # the body's hue
     is_body = lambda c: _hls(c)[2] > 0.25 and _hue_gap(_hls(c)[0], main) <= 45 and not (_hls(c)[1] > 0.93)
     ls = sorted(lum(c) for fr in px for c in fr.values() if is_body(c))
-    lo, mid, hi = ls[0], ls[len(ls) // 2], ls[-1]
+    lo, hi = ls[0], ls[-1]
+    mid = max(set(ls), key=ls.count)   # the tone most of the body is painted in is the monster's colour (a median can land on a shade)
     grey = lambda L: round(204 * (L - lo) / (mid - lo or 1)) if L <= mid else round(204 + 51 * (L - mid) / (hi - mid or 1))
     _full[kind] = [{q: (('body', grey(lum(c))) if is_body(c) else ('ink', c)) for q, c in fr.items()} for fr in px]
     return _full[kind]
