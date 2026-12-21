@@ -37,7 +37,7 @@ ARM_UP = grid(15, 0, ['..KK...',
 # shoulder's underside and the torso's side (column 7) outlined
 ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(25, 28)}, **{(x, 25): 'K' for x in (4, 5, 6)},
            **{(7, y): 'K' for y in (25, 26)}}
-# 188: from the side the near arm hangs over the torso (columns 11-13, the hand on rows 26-27, body_draft.py): the hand
+# 188: from the side the near arm hangs over the torso (columns 11-13, the hand on rows 26-27, as in body.png): the hand
 # goes, giving way to the shirt
 SIDE_OFF = {**{(x, 26): 'C' for x in range(10, 15)}, **{(x, 27): 'c' for x in range(9, 15)}}
 

@@ -14,7 +14,7 @@ import person_full as P
 
 W, H = 24, 32
 ROWS = ['down', 'up', 'right', 'left']
-COLS = 5
+COLS = P.SEAT_COL + 1
 CHILD_DY = 4   # about four fifths of an adult's height: 5 left a head on feet, 3 a short adult
 NECK = 23
 KEEP = [25, 26, 28, 30, 31]   # the adult's body rows a child keeps (stand): shoulders, the hands, the waist, the legs, the feet

@@ -60,8 +60,9 @@ test('sitting puts you on the seat without moving your saved spot; a step stands
 // Dedicated seated frame columns keep the pose coherent across sheet art and its code fallback.
 test('seated poses use dedicated frames for every facing', async () => {
   const { PERSON } = await import('../src/data/person.js');
-  assert.deepEqual(PERSON.seated, { down: 16, up: 17, left: 18, right: 19 });
-  assert.equal(PERSON.columns, 20 + Object.keys(PERSON.poses).length * 4);   // 134f: then the idle poses
+  const walk = PERSON.steps * 4;
+  assert.deepEqual(PERSON.seated, { down: walk, up: walk + 1, left: walk + 2, right: walk + 3 });
+  assert.equal(PERSON.columns, walk + 4 + Object.keys(PERSON.poses).length * 4);   // 134f: then the idle poses
   assert.equal(SEATS.fold, undefined);
 });
 

@@ -18,7 +18,7 @@ import person_full as P
 W, H = 24, 32
 CX = W // 2
 ROWS = ['down', 'up', 'right', 'left']
-COLS = 5
+COLS = P.SEAT_COL + 1
 TYPES = ['slim', 'broad', 'round', 'tall', 'petite']
 
 def reshape(px, t, collar, hips, view, seated):
@@ -78,7 +78,7 @@ def build(t, force=False):
             hips = min(legs) if legs else H
             px = {(x, y): im.getpixel((x, y)) for x in range(W) for y in range(H) if im.getpixel((x, y))[3]}
             cell = Image.new('RGBA', (W, H))
-            for (x, y), p in reshape(px, t, collar, hips, view, c == 4).items():
+            for (x, y), p in reshape(px, t, collar, hips, view, c == P.SEAT_COL).items():
                 if 0 <= x < W and 0 <= y < H: cell.putpixel((x, y), p)
             out.alpha_composite(cell, (c * W, r * H))
     path = os.path.join(ROOT, 'art', 'person3', f'body-{t}.png')

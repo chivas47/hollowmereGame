@@ -784,7 +784,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 188 | People's walk, side view and details | polish | in review | Nuno, 21 December 2026: check character art, add details when needed, fix the walking animation and the side view. Finds 80 and 81. body.png repainted below the head (tools/sprites/body_draft.py: the side views whole, the legs from the front and back), parts known by exact colour (person3_split.py PAINT), shades on fixed ranges (person_full.py RANGE). Evidence: docs/sketches/188-people.png, 188-walk.gif. |
+| 188 | People's walk, side view and details | polish | in review | Nuno, 21 December 2026: check character art, add details when needed, fix the walking animation and the side view. Finds 80 and 81. body.png repainted below the head (the side views whole, the legs from the front and back) with a fourth walk pose; parts known by exact colour (person3_split.py PAINT), shades on fixed ranges (person_full.py RANGE, WORN_RANGE). One command after any body change, tools/sprites/people.py, refits outfits and poses and keeps hand paint; CI fails if they are stale. Held props clear the face by measurement (render/doings.js clearance). Evidence: docs/sketches/188-people.png, 188-walk.gif. |
 
 ## Done
 

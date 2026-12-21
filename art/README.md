@@ -24,7 +24,8 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 
 | File | What it is |
 | --- | --- |
-| `body.png` | the farmer: columns stand, step a, pass, step b, seated |
+| `body.png` | the farmer: columns stand, step a, pass, step b, the other pass, seated |
+| `fitted-body.png`, `fitted.json` | written by the build, not to paint: the body the outfits and poses were last fitted to, and which of them are still as their script drew them |
 | `body-child.png`, `body-<type>.png` | the child, and the body types (slim, broad, round, tall, petite) |
 | `hair.png` | the bald scalp, then one row per hair style and beard |
 | `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
@@ -32,9 +33,9 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats |
 | `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 
-- **Build:** `python3 tools/sprites/person_full.py` writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks they match.
-- **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31, except the body's own paint (188: `PAINT` in `person3_split.py`), which keeps its part wherever it stands, so a lifted shoe stays a shoe; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
-- **Recolour:** each part is stored as a grey (its middle brightness at 204) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
+- **Build:** `python3 tools/sprites/people.py`, the one command after any change here (188). It first refits the outfits and poses to `body.png`: those you never painted are drawn again; those you painted keep your paint, and only the pixels still showing the old body follow the new one. `body-child.png` and `body-<type>.png` are previews, always drawn again. Then it writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks that they match and that the outfits fit the body.
+- **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31, except the body's own paint (188: `PAINT` in `person3_split.py`), which keeps its part wherever it stands, so a lifted shoe stays a shoe, and an eyelid's line in (30, 15, 38) stays dark; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
+- **Recolour:** each part is stored as a grey (its middle brightness at 204; the body's and each outfit's range is fixed in `RANGE` and `WORN_RANGE` in `person_full.py`, so adding a frame never shifts a shade) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
 - **Walking and seated (183c):** draw the head a pixel lower on each step and two lower seated; the builder reads how much lower from the top of the hair and moves the face with it.
 - **Faces (183c):** each cell of `faces.png` is the whole farmer with that style painted on; the builder keeps only the pixels that differ from row 1 (round eyes). Brows are recoloured as hair; everything else on the face as skin, except blue in an eye (the eye colour) and white or black (kept as drawn). The face is drawn over the hair.
 - **Done for you:** the hair's second colour (highlights, roots, tips, two-tone), short sleeves and mittens (from each frame's hands), hair trimmed under a hat, where the hands, eyes, mouth and portrait crop are (`PERSON.anchors`, `PERSON.hands`), and what a raised arm lifts above the collar (`reach`, drawn over the head).

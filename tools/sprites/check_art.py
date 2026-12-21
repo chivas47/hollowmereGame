@@ -23,6 +23,9 @@ def same_text(a, b, ignore=None):
     return t[0] == t[1]
 
 def main():
+    people = module('people')
+    if people.pixels(people.BODY) != people.pixels(people.FITTED):   # 188: outfits and poses still drawn over an older body
+        sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/people.py')
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -35,7 +38,7 @@ def main():
         if not same_png(f'{tmp}/monsters.png', 'assets/sprites/monsters.png'): bad.append('assets/sprites/monsters.png')
         if not same_text(f'{tmp}/monsterSheet.js', 'src/data/monsterSheet.js'): bad.append('src/data/monsterSheet.js')
     if bad:
-        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with tools/sprites/person_full.py and monsters.py '
+        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with tools/sprites/people.py and monsters.py '
                  '(art/README.md). If a sheet was edited directly, make the edit in art/ instead: a rebuild would undo it.')
     print('Sheets match art/.')
 

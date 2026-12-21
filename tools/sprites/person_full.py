@@ -35,9 +35,9 @@ W, H = 24, 32
 CX = W // 2
 VIEWS = ['down', 'up', 'left', 'right']     # the sheet's column order (data: dirs)
 ART_ROW = {'down': 0, 'up': 1, 'right': 2, 'left': 3}   # rows of art/person3/body.png
-STEPS = 4
+STEPS = 5                                    # 188: stand, step a, pass, step b, pass the other way
 NECK = 23                                    # 183f: the stand's first row below the chin (a pose's arm above it is the reach part)
-SEAT_COL = 4                                 # art/person3/body.png's seated column
+SEAT_COL = 5                                 # art/person3/body.png's seated column
 FACE_VIEWS = ['down', 'right', 'left']       # art/person3/faces.png's columns (no face from behind)
 FACES = [('eyes', 'round'), ('eyes', 'bright'), ('eyes', 'narrow'), ('eyes', 'wide'), ('eyes', 'lashes'),
          ('brows', 'soft'), ('brows', 'straight'), ('brows', 'arched'), ('brows', 'thick'),
@@ -80,19 +80,6 @@ def bald(im, stand, scalp, dy, view):
             if s != t and y + dy < H and im.getpixel((x, y + dy)) == t: im.putpixel((x, y + dy), s)
     return im
 
-# 188: from the side an eye is one column of white and the iris in front of it. The art paints two columns of white,
-# which at this size read as one staring eye half the face wide: the one towards the ear is skin.
-CHEEK = (255, 214, 214, 255)
-def one_white(px, view):
-    if view not in ('left', 'right'): return set()
-    white = {q for q, (k, c) in px.items() if k in ('white', 'ink') and lum(c) > 235}
-    front = (max if view == 'right' else min)((x for x, _ in white), default=None)
-    return {q for q in white if q[0] != front}
-
-# 188: a lid line painted in navy is drawn as is on every farmer, so it showed blue over brown and green eyes
-LID = (30, 15, 38, 255)
-def lid(c): return LID if navy(c) and max(c[:3]) < 110 else c
-
 def worn_styles(order):
     """183f: the worn kinds' style names, from the bands built (outfit:coat^tall|shirt is coat)."""
     out = {}
@@ -119,7 +106,6 @@ def frames_of(body, hair):
             # glint of the eye Nuno drew in the hair's shades, kept as drawn
             px = with_iris({(x, y): ((('skin' if (x, y - dy) in new else 'ink') if k == 'hair' else k), c)
                             for (x, y), (k, c) in px.items()})
-            for q in one_white({q: v for q, v in px.items() if q[1] < NECK + dy}, view): px[q] = ('skin', CHEEK)   # 188
             out[view].append((px, dy))
     return out
 
@@ -171,9 +157,6 @@ def hair_styles(hair):
                 for x in range(W):
                     p = im.getpixel((x, y))
                     if p == base.getpixel((x, y)) or not p[3]: continue
-                    # 188: from the side the short hair's art has the cheek and jaw painted in cream and gold: taken as
-                    # hair, everyone with short hair wore a beard in profile. The face there is the scalp's skin.
-                    if name == 'short' and y >= 19 and (x >= 13 if view == 'right' else view == 'left' and x <= 9): continue
                     k = 'ink' if lum(p) < 26 else 'skin' if p in skin else 'beard' if beard else 'hair'
                     px[(x, y)] = (k, p)
             out.setdefault(name if beard else f'hair:{name}', {})[view] = px
@@ -213,15 +196,13 @@ def face_styles(faces, stand):
                 px = {q: (('eye', c) if k == 'ink' and navy(c) else (k, c)) for q, (k, c) in px.items()}
             if kind == 'eyes': px = with_iris(px)   # 185a
             if kind == 'eyes' and style in SQUARE_IRIS and view == 'down': px = square_iris(px)   # 185f
-            if kind == 'eyes':   # 188
-                for q in one_white(px, view): px[q] = ('skin', CHEEK)
             out[(kind, style)][view] = px
     return out
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 def greys(frames):
-    """Each tinted part's brightness range (over every frame), as a function to a grey: min 0, median 204, max 255."""
+    """Each tinted part's brightness range (over the frames given), as a function to a grey: min 0, median 204, max 255."""
     seen = {}
     for px in frames.values():
         for k, c in px.values(): seen.setdefault(k, []).append(lum(c))
@@ -233,6 +214,12 @@ def greys(frames):
 
 def fitted(lo, mid, hi):
     return lambda L: round(204 * (L - lo) / (mid - lo or 1)) if L <= mid else round(204 + 51 * (L - mid) / (hi - mid or 1))
+# 188: the same for each outfit in its own colour (darkest, the colour picked, lit). One not listed is measured on its
+# standing frames; list it once its look is settled.
+WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16),
+              'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
+              'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
+              'outfit:shorts~pants': (142.28, 142.28, 202.86), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 4, 184), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
 
 def anchors(st):
@@ -353,7 +340,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     grey['brow'] = grey['beard'] = grey['hair2'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
     # 188: fixed ranges, so repainting one view does not shift another's shades. The shirt's and the iris's are those of
     # Nuno's body.png of 183f (the iris's as 185f set it: the colour picked on the blue column, its dark side a shade
-    # under); the trousers' and shoes' put the lit paint of body_draft.py at the colour picked, its shade halfway to the line.
+    # under); the trousers' and shoes' put the lit paint of body.png at the colour picked, its shade halfway to the line.
     grey.update({k: fitted(*v) for k, v in RANGE.items()})
     styles = face_styles(faces, stand)
     hairs.update(hair_tones(hairs, stand))   # 183f
@@ -362,7 +349,6 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     bands = {}   # band -> {column: {(x, y): rgba or grey}}
     def put(band, column, x, y, c, k):
         if not (0 <= x < W and 0 <= y < H): return
-        if k == 'ink' and band.startswith(('body', 'eyes')): c = lid(c)
         g = None if k == 'ink' else max(0, min(255, grey[k](lum(c))))
         bands.setdefault(band, {}).setdefault(column, {})[(x, y)] = c[:3] + (255,) if g is None else (g, g, g, 255)
     for v, view in enumerate(VIEWS):
@@ -387,8 +373,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
         for view, px in views.items(): seen[f'{part}|{view}'] = {q: (tint(part, k), c) for q, (k, c) in px.items()}
     for part, views in dressed.items():
         for view, cols in views.items():
-            for c, px in enumerate(cols): seen[f'{part}|{view}|{c}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in px.items()}
+            seen[f'{part}|{view}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in cols[0].items()}   # 188: the stand alone, so another frame of the walk never shifts a coat's shades
     grey.update({k: f for k, f in greys(seen).items() if '~' in k})
+    grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
     TYPES = WORN.TYPES.TYPES
     def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
         for k, got in arm_parts(px, moved).items():
@@ -503,7 +490,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                              for c in range(STEPS)] for view in VIEWS} for t in TYPES}
     body_hands['child'] = {view: [hand_points(WORN.child(fr[view][c][0], fr[view][0][0], view, fr[view][c][1], False), view in ('left', 'right'))
                                   for c in range(STEPS)] for view in VIEWS}
-    umbrella_hand['left'] = [-umbrella_hand['right'][0] - 1, umbrella_hand['right'][1]]   # 183f: the mirror, whichever way a tie rounds
+    umbrella_hand['left'] = [W - 2 - 2 * CX - umbrella_hand['right'][0], umbrella_hand['right'][1]]   # 183f: the mirror, whichever way a tie rounds; 188: about the left view's own column
     def type_umbrella(t):   # 183f: a body type's umbrella fist, moved as its hanging hands are from the adult's
         out = {}
         for view, (ux, uy) in umbrella_hand.items():
@@ -527,7 +514,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'seated': {view: col(v, STEPS) for v, view in enumerate(VIEWS)},
             'poses': {p: {view: pose_col(p, v) for v, view in enumerate(VIEWS)} for p in POSES},   # 183f
             'poseHands': {'umbrella': umbrella_hand},
-            'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 2], 'hatLine': 0, 'anchors': A,
+            'steps': STEPS, 'bobs': bobs, 'walk': [1, 2, 3, 4], 'hatLine': 0, 'anchors': A,
             'styles': {'hair': sorted(n for n in HAIR_ROWS[1:] if ':' not in n),
                        'beard': sorted(n.split(':')[1] for n in HAIR_ROWS if n.startswith('beard:')), **{k: sorted(v) for k, v in kinds.items()},
                        **worn_styles(order), 'tone': TONES, 'body': list(TYPES)},   # 183f: every kind, the small sheet's list retired

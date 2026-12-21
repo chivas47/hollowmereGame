@@ -114,7 +114,7 @@ test('the umbrella is held in front: from the side the fist is ahead of the hip,
   const [x, y] = PERSON.poseHands.umbrella.right, [lx, ly] = PERSON.poseHands.umbrella.left, [hx, hy] = handsOf(ADULT, 'right')[0];
   assert.ok(x > hx, 'ahead of the hanging hand, not behind the body');
   assert.ok(y > CHIN && y < hy, 'above the hip, below the face');
-  assert.deepEqual([lx, ly], [-x - 1, y], 'facing left is the mirror');
+  assert.deepEqual([lx, ly], [-x - 2, y], 'facing left is the mirror');   // 188: the left view is the right mirrored a column over, and the fist with it
   assert.ok(Math.abs(x - hx) + Math.abs(y - hy) <= Math.abs(hy - CHEST), 'a forearm, not a long reaching arm');
 });
 
@@ -139,4 +139,19 @@ test('walking with an umbrella, the body under it and the umbrella go down with 
   const sinks = [0, 0.09, 0.17, 0.26].map((w) => walkSink(true, w, look));
   assert.deepEqual(sinks, PERSON.walk.map((s) => PERSON.bobs[s]), 'the walking frames\' own bob, step by step');
   assert.equal(walkSink(true, 0.1, { ...look, small: true }), 0, 'a child\'s body does not bob');
+});
+
+// 188: worked out from the art (render/doings.js clearance), so new body art or a new prop is covered. What stands on
+// the ground (broom, easel) keeps its place, and a tall tool is still too long for a child.
+test('188: from the side a held prop is clear of the face on every body, a child too unless the tool is too tall', () => {
+  const [x0, x1] = PERSON.anchors.head, base = { skin: '#f0c8a0', shirt: '#3f5f6e' };
+  const looks = [['adult', base], ['child', { ...base, small: true }], ...['slim', 'broad', 'round', 'tall', 'petite'].map((b) => [b, { ...base, bodyType: b }])];
+  for (const [name, look] of looks) {
+    const chin = CHIN + (PERSON.bodies[name]?.dy || 0);
+    for (const k of ['sketch', 'saw', 'fiddle', 'book', 'map', 'ledger', 'cloth', 'meal', 'trowel', ...(name === 'child' ? [] : ['hammer', 'wrench', 'rod'])]) {
+      for (let t = 0; t < 8; t += 0.1) for (const [x, y, w, , col] of heldParts(k, 'right', look, { t }).rects) {
+        if (!String(col).startsWith('rgba')) assert.ok(y > chin || x > x1 + 1 || x + w <= x0, `${name} ${k} ${t.toFixed(1)}: row ${y}, chin ${chin}`);
+      }
+    }
+  }
 });

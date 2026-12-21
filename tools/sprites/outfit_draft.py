@@ -14,7 +14,7 @@ import person_full as P
 
 W, H = 24, 32
 ROWS = ['down', 'up', 'right', 'left']   # body.png's rows
-COLS = 5
+COLS = P.SEAT_COL + 1
 
 # each outfit's ramp: outline, dark, mid, lit
 COLOURS = {
@@ -43,16 +43,12 @@ NECK = 23   # the stand's first row below the chin: above it nothing is clothing
 def parts(im, view, dy=0):
     return {q: k for q, (k, _) in P.split_frame(im, view, 0).items() if k not in ('shirt', 'pants') or q[1] >= NECK + dy}
 
-def shirt_tone(body, part='shirt'):
-    """the brightness range of a part (the shirt) over every frame, so each of its pixels keeps its place in the ramp"""
-    ls = []
-    for r, view in enumerate(ROWS):
-        for c in range(COLS):
-            im = P.cell(body, c, r)
-            ls += [lum(im.getpixel(q)) for q, k in parts(im, view, P.top(im) - P.top(P.cell(body, 0, r))).items()
-                   if k == part]
-    ls.sort()
-    lo, hi = ls[len(ls) // 20], ls[-len(ls) // 20]
+# 188: the brightness each part of body.png runs from and to: fixed, so another frame or a repainted view never shifts the
+# clothes' shades. Change them only when the body's own paint changes.
+TONE = {'shirt': (35.52, 190.78), 'pants': (48.08, 100.48)}
+def shirt_tone(part='shirt'):
+    """a part's pixel as its place 0..1 between darkest and lit, so each keeps its place in the ramp"""
+    lo, hi = TONE[part]
     return lambda p: max(0., min(1., (lum(p) - lo) / (hi - lo)))
 
 def recolour_shirt(im, pt, cols, tone):
@@ -94,7 +90,7 @@ def dress(im, pt, view, col, tone, dy):
     cols = COLOURS['dress']; n = NECK + dy
     shirt = {q for q, k in pt.items() if k == 'shirt'}
     recolour_shirt(im, pt, cols, tone)
-    skirt(im, pt, cols, view, col == 4)
+    skirt(im, pt, cols, view, col == P.SEAT_COL)
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     w = (min(legs) - 1) if legs else None
     if w is not None:
@@ -144,7 +140,7 @@ def coat(im, pt, view, col, tone, dy):
             q = (fx[y] - (1 if view == 'right' else -1), y) if y in fx else None
             if q and q in shirt: put(im, q, ramp(cols, .95 if y <= n + 2 else .2))
     gap = set(range(10, 14)) if view == 'down' else set()
-    skirt(im, pt, cols, view, col == 4, depth=2, gap=gap, pleats=False)
+    skirt(im, pt, cols, view, col == P.SEAT_COL, depth=2, gap=gap, pleats=False)
     if view == 'up':
         for y in range(w, w + 2): put(im, (11, y), cols[0])
 
@@ -275,7 +271,7 @@ def skirt_outfit(im, pt, view, col, tone, dy):
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     if not legs: return
     w = min(legs)
-    skirt(im, pt, cols, view, col == 4)
+    skirt(im, pt, cols, view, col == P.SEAT_COL)
     for (x, y), k in pt.items():   # the waistband over the shirt's last row
         if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
 
@@ -342,7 +338,7 @@ OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardi
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
     global PANTS
-    tone, PANTS = shirt_tone(body), shirt_tone(body, 'pants')
+    tone, PANTS = shirt_tone(), shirt_tone('pants')
     out = Image.new('RGBA', body.size)
     for r, view in enumerate(ROWS):
         for c in range(COLS):
