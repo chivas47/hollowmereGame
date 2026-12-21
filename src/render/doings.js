@@ -264,9 +264,9 @@ const ART = {
     side: (R, t, grip, { sy = 0 } = {}) => {                                            // lower, out in front, under the chin
       grip(1, -5);
       R(1, -6, 1, 2, PAL.y);
-      for (let i = 0; i < 12; i++) R(2 + i, -7 - (i >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
+      for (let i = 0; i < 12; i++) R(2 + i, -7 - (Math.max(0, i - 4) >> 1), 1, 1, i % 3 === 2 ? PAL.W : PAL.d);
       const bob = step(t, 1.5, 4) === 0 ? 1 : 0, g = -sy;                               // 183f: the float on the water wherever the hand is
-      R(14, -12, 1, 8 + bob + g, PAL.L);
+      R(14, -10, 1, 6 + bob + g, PAL.L);   // 188: level until it is past the chin, then up
       R(13, g - 3 + bob, 3, 1, PAL.R); R(13, g - 2 + bob, 3, 1, PAL.P); R(14, g - 4 + bob, 1, 1, PAL.r);
       if (bob) { R(11, g, 2, 1, PAL.L); R(16, g, 2, 1, PAL.L); }
     },
@@ -324,7 +324,7 @@ const ART = {
   },
   // 134j: watering the garden on a dry morning: a can by its handle, the spout tipped, drops falling.
   watercan: { held: { f: WATERING, side: moved(WATERING, -2) } },
-  hammer: { held: { f: HAMMER, side: moved(HAMMER, -1) } },
+  hammer: { held: { low: 2, f: HAMMER, side: moved(HAMMER, -1) } },
   saw: {
     ground: (R, t) => { R.spr(5, -6, SAWHORSE); R(14, -4 + step(t, 6, 4), 1, 1, PAL.W); R(13, -1, 3, 1, PAL.p); },   // sawdust falling, a little heap
     held: { f: (R, t, grip) => { const k = step(t, 6, 3); R.spr(4 + k, -8, SAW); grip(4 + k, -7); } },
@@ -345,7 +345,7 @@ const ART = {
     },
   } },
   book: { held: {
-    two: true,
+    two: true, low: 1,
     f: (R, t, grip, { sy = 0, chin = -99 } = {}) => {
       const d = Math.max(0, chin + 1 - (-7 + sy));                                     // 183f: lower where the face is close above the hands (a child's big head)
       R.spr(-4, -7 + d, BOOK); grip(-5, -5); grip(4, -5);
@@ -408,7 +408,7 @@ const ART = {
     },
   } },
   bag: { ground: (R) => { R.spr(6, -6, DOC_BAG); } },
-  wrench: { held: { f: WRENCHING, side: moved(WRENCHING, 0) } },
+  wrench: { held: { low: 1, f: WRENCHING, side: moved(WRENCHING, 0) } },
   lantern: { held: { f: (R, t, grip) => {                                             // hanging from the hand
     const on = step(t, 5, 3);
     disc(R, 4, -2, on ? 7 : 6, 'rgba(255,210,120,.12)'); disc(R, 4, -2, 4, 'rgba(255,225,150,.16)');
@@ -453,7 +453,7 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   const hands = handsOf(look, dir, moving, walkT).map(([x, y]) => [m < 0 ? -x - 1 : x, y]).sort((p, q) => p[0] - q[0]);
   const near = view === 'side' ? hands[0] : hands[hands.length - 1];
   const sided = view === 'side' && a.side, f = sided ? a.side : a.f, base = sided ? SIDE : FRONT;
-  let sx = near[0] - base[0], sy = near[1] - base[1];
+  let sx = near[0] - base[0], sy = near[1] - base[1] + (view === 'side' && a.low || 0);   // 188: low, a tall prop held this much under the hand from the side, clear of the chin
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
   const R = record(sx, sy), grips = [];

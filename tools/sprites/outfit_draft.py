@@ -66,7 +66,7 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=No
     if not legs: return
     w = min(y for _, y in legs)
     feet = [y for (x, y), k in pt.items() if k == 'shoes']
-    h = (min(feet) - 1) if feet else H - 2
+    h = (max(feet) - 1) if feet else H - 2   # 188: the planted foot's, so the hem does not jump on a step
     if seated: h = max(y for _, y in legs)
     if depth: h = min(h, w + depth - 1)   # a coat's tails stop above the feet
     body = [q for q, k in pt.items() if k in ('pants', 'shirt', 'ink', 'skin') and q[1] >= w - 1]
@@ -76,7 +76,8 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=No
         f = 1 if (y == h and not seated) else 0
         x0, x1 = min(row) - f, max(row) + f
         if view in ('right', 'left') and not seated:   # in profile the skirt flares front and back
-            x0, x1 = min(row) - f, max(row) + f
+            hip = [x for x, yy in body if yy == w]   # 188: no wider than the hips and the flare, so a stride does not drag the hem out
+            x0, x1 = max(min(row) - f, min(hip) - 1), min(max(row) + f, max(hip) + 1)
         for x in range(x0, x1 + 1):
             if x in gap: continue
             edge = x in (x0, x1) or y == h or x - 1 in gap or x + 1 in gap
@@ -234,7 +235,7 @@ def apron(im, pt, view, col, tone, dy):
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     w = min(legs) if legs else H
     feet = [y for (x, y), k in pt.items() if k == 'shoes']
-    h = min(w + 1, (min(feet) - 1) if feet else H - 2)
+    h = min(w + 1, (max(feet) - 1) if feet else H - 2)
     ties = cols[1]
     if view == 'down':
         for y in range(n + 1, h + 1):
@@ -269,12 +270,12 @@ def apron(im, pt, view, col, tone, dy):
             if y == w - 1 and (x - fx.get(y, x)) * sgn < -1: put(im, (x, y), ties)
 
 def skirt_outfit(im, pt, view, col, tone, dy):
-    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), a cream stitched trim above the hem"""
+    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), its trim in its own colour (185c)"""
     cols = COLOURS['skirt']
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     if not legs: return
     w = min(legs)
-    skirt(im, pt, cols, view, col == 4, stripe=CREAM)
+    skirt(im, pt, cols, view, col == 4)
     for (x, y), k in pt.items():   # the waistband over the shirt's last row
         if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
 
