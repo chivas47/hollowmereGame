@@ -446,6 +446,29 @@ const sleeveOf = (look) => (look?.outfit === 'cardigan' || look?.jacket === 'car
 
 // What a doing draws for one person in one frame, facing right (mirror for left): rects [dx, dy, w, h, colour] from
 // the feet, the grips, the hands they close from and the arms that reach. behind: drawn before the person.
+// 188: how many rows lower than the hand a prop is held from the side so that no frame of it crosses the face: worked out
+// from the sheet's own head and hand, so new body art or a new prop needs no offset of its own. The least that clears
+// its whole movement (sampled over MOVES s), so it never jumps between frames; kept per hand place.
+const MOVES = 8, LOWEST = 3, clears = new Map();
+function clearance(kind, f, sx, sy, view, chin) {
+  const id = `${kind}|${sx}|${sy}|${chin}`;
+  if (clears.has(id)) return clears.get(id);
+  const [x0, x1] = PERSON.anchors.head;
+  const crosses = (low) => {
+    for (let t = 0; t < MOVES; t += 0.05) {
+      const R = record(sx, sy + low);
+      f(R, t, () => {}, { sx, sy: sy + low, view, chin });
+      if (R.out.some(([x, y, w, , col]) => !String(col).startsWith('rgba') && y <= chin && x <= x1 + 1 && x + w > x0)) return true;
+    }
+    return false;
+  };
+  let low = 0;
+  while (low < LOWEST && crosses(low)) low++;
+  if (low === LOWEST && crosses(low)) low = 0;   // held up at the face on purpose, or too tall to clear it: as drawn
+  clears.set(id, low);
+  return low;
+}
+
 export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } = {}) {
   const a = ART[kind]?.held;
   if (!a) return null;
@@ -456,8 +479,9 @@ export function heldParts(kind, dir, look, { t = 0, moving = false, walkT = 0 } 
   let sx = near[0] - base[0], sy = near[1] - base[1];
   if (view !== 'side' && a.two && hands.length > 1) sx = Math.round((hands[0][0] + hands[hands.length - 1][0]) / 2 + 0.5);
   if (a.fixed) sx = sy = 0;
-  const R = record(sx, sy), grips = [];
   const chin = PERSON.anchors.shoulders - PERSON.h - 1 + (PERSON.bodies[lookOf(look || {}).body]?.dy || 0);   // 183f: the face's lowest row, this body
+  if (view === 'side' && !a.fixed) sy += clearance(kind, f, sx, sy, view, chin);
+  const R = record(sx, sy), grips = [];
   f(R, t, (x, y) => grips.push([x + sx, y + sy]), { sx, sy, view, chin });   // 183f: what stands on the ground can keep its foot there
   const arms = [];
   if (view !== 'back') {

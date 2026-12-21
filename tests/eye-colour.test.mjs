@@ -1,6 +1,6 @@
-// 185f: the eye colour fills the iris and nothing else. Facing you, the round eyes (and the lashes drawn on them) are a
-// 2 x 2 iris each, 8 pixels for the pair; no eye style tints the brow or lash row above the iris (Nuno: "the colour is
-// colouring part of the brows"). Read from the built sheet (tools/sprites/person_full.py).
+// 185f: the eye colour fills the iris and nothing else. The round eyes (and the lashes) are a
+// 2 x 2 iris each; no eye style tints the brow or lash row above the iris (Nuno: "the colour is colouring part of the
+// brows"). Read from the built sheet (tools/sprites/person_full.py).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { png } from './png.mjs';
@@ -15,13 +15,22 @@ function eyePixels(style, view) {
   return out;
 }
 
-test('185f: facing you, the round eyes are a 2 x 2 iris each, 8 pixels for the pair', () => {
-  for (const style of ['round', 'lashes']) {
-    const px = eyePixels(style, 'down'), cx = P.w / 2;
-    assert.equal(px.length, 8, style);
-    for (const half of [px.filter(([x]) => x < cx), px.filter(([x]) => x >= cx)]) {
-      const xs = new Set(half.map(([x]) => x)), ys = new Set(half.map(([, y]) => y));
-      assert.deepEqual([half.length, xs.size, ys.size], [4, 2, 2], `${style}: one eye is a 2 x 2 square`);
+// 188: one pixel of each 2 x 2 iris is its glint, drawn white whatever the colour, so an iris is three tones and a light.
+const toneAt = (band, view, x, y) => {
+  const i = P.layers.indexOf(band), { w, px } = pages[Math.floor(i / P.pageBands)], o = (((i % P.pageBands) * P.h + y) * w + P.dirs[view] * P.steps * P.w + x) * 4;
+  return px[o + 3] ? px[o] : null;
+};
+test('188: round eyes have depth: a dark pupil over the colour picked and a lighter tone, with a white glint, in a 2 x 2', () => {
+  for (const style of ['round', 'lashes']) for (const [view, eyes] of [['down', 2], ['right', 1], ['left', 1]]) {
+    const px = eyePixels(style, view), cx = P.w / 2;
+    assert.equal(px.length, 3 * eyes, `${style} ${view}`);
+    for (const one of eyes === 2 ? [px.filter(([x]) => x < cx), px.filter(([x]) => x >= cx)] : [px]) {
+      const xs = one.map(([x]) => x), ys = one.map(([, y]) => y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      assert.deepEqual([Math.max(...xs) - x0, Math.max(...ys) - y0], [1, 1], `${style} ${view}: within a 2 x 2 square`);
+      const tones = one.map(([x, y]) => toneAt(`eyes:${style}|eye`, view, x, y)).sort((a, b) => a - b);
+      assert.ok(tones[0] < 80 && Math.abs(tones[1] - 204) < 20 && tones[2] > 230, `${style} ${view}: pupil, colour, light (${tones})`);
+      const glint = [[x0, y0], [x0 + 1, y0], [x0, y0 + 1], [x0 + 1, y0 + 1]].find(([x, y]) => !one.some(([a, b]) => a === x && b === y));
+      assert.equal(toneAt(`eyes:${style}|ink`, view, ...glint), 255, `${style} ${view}: a white glint`);
     }
   }
 });
@@ -33,5 +42,15 @@ test('185f: no eye style puts the eye colour on the brow or lash row above the i
     assert.ok(px.length > 0, `${style} has an iris`);
     assert.ok(px.every(([, y]) => y > lash), `${style}: eye colour above the iris`);
   }
-  for (const view of ['left', 'right']) assert.equal(eyePixels('round', view).length, 4, `round ${view}: one 2 x 2 iris`);
+  for (const view of ['left', 'right']) assert.equal(eyePixels('round', view).length, 3, `round ${view}: one 2 x 2 iris, a pixel of it the glint`);
+});
+
+test('188: a closed eye is closed: a yawn and a happy face leave no iris showing, facing you or side on', async () => {
+  const { drawFace, drawIdle } = await import('../src/render/bodyLanguage.js');
+  const skin = '#f0c8a0', A = P.anchors;
+  for (const dir of ['down', 'right', 'left']) for (const kind of ['happy', 'yawn']) {
+    const over = new Set(), c = { set fillStyle(v) {}, fillRect(x, y, w, h) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) over.add(`${x + i},${y + j}`); } };
+    if (kind === 'yawn') drawIdle(c, 0, 0, dir, { skin }, kind, 0.5); else drawFace(c, 0, 0, dir, { skin }, kind, 0.5);
+    for (const [x, y] of eyePixels('round', dir)) assert.ok(over.has(`${x - P.w / 2},${y - P.h}`), `${kind} ${dir}: iris at ${x},${y} covered (eyes ${A.eyes[dir]})`);
+  }
 });

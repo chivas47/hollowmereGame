@@ -62,18 +62,22 @@ export function standing(pose, lean, breath) {
 // themselves. Face pixels from the sheet's anchors (181a, render/anchors.js): the eyes' lid row E and the row
 // under it, the mouth between the cheeks on row M and the chin below it.
 const EYE_WHITE = '#faf6ec', LID = '#3b2a20', MOUTH = '#5a2f2a', THROAT = '#8a3d36', SWEAT = '#8fc8ec', SHINE = '#e8f6ff', NOTE = '#3f3a5a', BLUSH = '#e48a86';
+// 188: a side view's column dx is -FLIP - dx facing left: read from the eyes, as the left view is not a plain mirror.
+const FLIP = -(Math.max(...ER) + Math.min(...A.eyes.left));
+// 188: an eye painted out in skin, every row of it (and from the side the lash line, a row higher), before a closed lid.
+const shutEye = (c, x, Y, side, skin) => r(c, x, Y + E - (side ? 1 : 0), 1, (A.eyeRows || 2) + (side ? 1 : 0), skin);
 export function drawIdle(c, px, py, dir, look, kind, k) {
   if (dir === 'up') return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
-  const at = (dx) => (side < 0 ? X - 1 - dx : X + dx);   // a side view's column, mirrored for the left
+  const at = (dx) => (side < 0 ? X - FLIP - dx : X + dx);   // a side view's column, mirrored for the left
   if (kind === 'yawn' && k > 0.1 && k < 0.9) {
     const wide = k > 0.3 && k < 0.75, shut = k > 0.2 && k < 0.85;
     if (!side) {
-      if (shut) for (const ex of ED) { r(c, X + ex, Y + E, 1, 1, look.skin); r(c, X + ex + (ex < 0 ? -1 : 0), Y + E + 1, 2, 1, LID); }
+      if (shut) { for (const ex of ED) shutEye(c, X + ex, Y, side, look.skin); for (const ex of ED) r(c, X + ex + (ex < 0 ? -1 : 0), Y + E + 1, 2, 1, LID); }
       r(c, X + MD[0], Y + M, MD.length, 1, MOUTH);
       if (wide) r(c, X + MD[0], Y + M + 1, MD.length, 1, THROAT);
     } else {
-      if (shut) { for (const ex of ER) r(c, at(ex), Y + E, 1, 1, look.skin); r(c, Math.min(at(ER[0] - 1), at(ER.at(-1))), Y + E + 1, ER.length + 1, 1, LID); }   // the lid back from the nose, clear of the mouth
+      if (shut) { for (const ex of ER) shutEye(c, at(ex), Y, side, look.skin); r(c, Math.min(at(ER[0] - 1), at(ER.at(-1))), Y + E + 1, ER.length + 1, 1, LID); }   // the lid back from the nose, clear of the mouth
       r(c, at(MR), Y + M, 1, 1, MOUTH);
       if (wide) r(c, at(MR), Y + M + 1, 1, 1, THROAT);
     }
@@ -98,12 +102,12 @@ export const waveAct = (k) => (Math.floor(k * 8) % 2 ? 'wave2' : 'wave');
 export function drawFace(c, px, py, dir, look, kind, k) {
   if (dir === 'up' || k <= 0.04 || k >= 0.97) return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
-  const at = (dx) => (side < 0 ? X - 1 - dx : X + dx);
+  const at = (dx) => (side < 0 ? X - FLIP - dx : X + dx);
   const eyes = side ? ER.map(at) : ED.map((d) => X + d), eye = look.eyeColour || EYE_INK;
   const mouth = side ? [at(MR)] : MD.map((d) => X + d);
   if (kind === 'happy') {   // eyes creased up into arcs (the top a pixel up, its outer foot down), a smile, pink cheeks
     const out = side ? [at(ER[0] - 1)] : [X + ED[0] - 1, X + ED[ED.length - 1] + 1];
-    for (const ex of eyes) { r(c, ex, Y + E, 1, 1, LID); r(c, ex, Y + E + 1, 1, 1, look.skin); }
+    for (const ex of eyes) { shutEye(c, ex, Y, side, look.skin); r(c, ex, Y + E, 1, 1, LID); }
     for (const ox of out) r(c, ox, Y + E + 1, 1, 1, LID);
     for (const mx of mouth) r(c, mx, Y + M, 1, 1, MOUTH);
     for (const cx of side ? [at(CR)] : CD.map((d) => X + d)) r(c, cx, Y + C, 1, 1, BLUSH);

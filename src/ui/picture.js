@@ -47,8 +47,8 @@ const looks = new Map();
 export function clothesIcon(slot, k) {
   const pal = outfitPal(G.S.profile, { ...G.S.outfit, [slot]: k || null }), key = JSON.stringify(pal);
   if (looks.has(key)) return looks.get(key);
-  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
-  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
+  drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
   const url = cv.toDataURL();
   looks.set(key, url);
   return url;
@@ -57,8 +57,8 @@ export function clothesIcon(slot, k) {
 export function outfitIcon(o) {
   const pal = outfitPal({ ...G.S.profile, look: { ...G.S.profile?.look, ...o.adorn } }, o.pieces), key = JSON.stringify(pal);
   if (looks.has(key)) return looks.get(key);
-  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
-  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
+  drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
   const url = cv.toDataURL();
   looks.set(key, url);
   return url;

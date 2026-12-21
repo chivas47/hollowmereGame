@@ -101,7 +101,8 @@ test('on the chibi sheet the face is drawn over the hair; on the others under it
 });
 
 test('the walk sinks a pixel on each step and the seated frames are their own, the head two lower', () => {
-  assert.deepEqual(PERSON3.bobs, [0, 1, 0, 1]);   // stand, step a, pass, step b: as the 16 x 32 sheet
+  assert.deepEqual(PERSON3.bobs, [0, 1, 0, 1, 0]);   // stand, step a, pass, step b, the other pass
+  assert.deepEqual(PERSON3.walk, [1, 2, 3, 4]);   // 188: four drawn poses, none used twice
   assert.equal(PERSON3.anchors.seat, 2);
   const stand = new Set(['down', 'up', 'left', 'right'].map((d) => PERSON3.dirs[d] * PERSON3.steps));
   for (const d of ['down', 'up', 'left', 'right']) {
@@ -151,4 +152,58 @@ test('185b: pale skin does not shade to red; darker skins unchanged', () => {
   }
   assert.equal(changed, 5);   // skins 1, 2, 6 and 7, the pale ones; skin 3's shade a touch softer
   assert.deepEqual(ramp('#3d6a8f', true), ramp('#3d6a8f'));   // a mid colour keeps its shades
+});
+
+// 188: the walk. A small PNG reader, so the sheet's own pixels are checked, not its layout alone.
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+function pixelsOf(path) {   // { alpha, tone }, each (x, y) => of a non-interlaced 8-bit PNG (RGBA, grey + alpha or palette)
+  const b = readFileSync(path), idat = []; let w, h, type, trns = null;
+  for (let o = 8; o < b.length;) {
+    const n = b.readUInt32BE(o), k = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n);
+    if (k === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); assert.equal(d[8], 8); type = d[9]; }
+    if (k === 'tRNS') trns = d;
+    if (k === 'IDAT') idat.push(d);
+    o += n + 12;
+  }
+  const bpp = { 6: 4, 4: 2, 3: 1 }[type], raw = inflateSync(Buffer.concat(idat)), stride = w * bpp, px = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) for (let i = 0; i < stride; i++) {
+    const f = raw[y * (stride + 1)], v = raw[y * (stride + 1) + 1 + i], a = i >= bpp ? px[y * stride + i - bpp] : 0, u = y ? px[(y - 1) * stride + i] : 0, c = y && i >= bpp ? px[(y - 1) * stride + i - bpp] : 0;
+    const p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c);
+    px[y * stride + i] = v + [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f];
+  }
+  const at = (x, y) => y * stride + x * bpp;
+  return { alpha: (x, y) => (type === 3 ? trns?.[px[at(x, y)]] ?? 255 : px[at(x, y) + bpp - 1]), tone: (x, y) => px[at(x, y)] };   // tone: the first channel, or the palette's index
+}
+const page0 = pixelsOf('assets/sprites/person3-0.png');
+function drawnAt(band, dir, step) {   // [x, y, tone] of every pixel a band draws in a frame
+  const n = PERSON3.layers.indexOf(band), col = PERSON3.dirs[dir] * PERSON3.steps + step, out = [];
+  assert.ok(n >= 0 && n < PERSON3.pageBands, band);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 24; x++) if (page0.alpha(col * 24 + x, n * 32 + y)) out.push([x, y, page0.tone(col * 24 + x, n * 32 + y)]);
+  return out;
+}
+
+test('188: shoes stay shoes on every walking step, and trousers show in every frame', () => {
+  for (const d of ['down', 'up', 'left', 'right']) for (let s = 0; s < PERSON3.steps; s++) {
+    assert.ok(drawnAt('body|shoes', d, s).length >= 5, `${d} step ${s}: shoes`);
+    assert.ok(drawnAt('body|pants', d, s).length >= 10, `${d} step ${s}: trousers`);
+  }
+});
+
+test('188: every pose of the walk is its own from the side: no two draw the same legs', () => {   // the two passes share an outline: the near leg is lit, the far one shaded
+  for (const d of ['left', 'right']) {
+    const legs = PERSON3.walk.map((s) => JSON.stringify([drawnAt('body|pants', d, s), drawnAt('body|shoes', d, s)]));
+    assert.equal(new Set(legs).size, PERSON3.walk.length, d);
+  }
+});
+
+test('188: from the side the legs stride and the near arm swings, the left view the right one mirrored', () => {
+  const wide = (d, s) => { const xs = drawnAt('body|shoes', d, s).map(([x]) => x); return Math.max(...xs) - Math.min(...xs); };
+  for (const d of ['left', 'right']) {
+    for (const s of [1, 3]) assert.ok(wide(d, s) > wide(d, 0) + 2, `${d} step ${s}: feet apart`);
+    const f = d === 'right' ? 1 : -1, hand = (s) => PERSON3.hands.adult[d][s][0][0] * f;
+    assert.ok(hand(1) < hand(0) && hand(0) < hand(3), `${d}: the arm back, then forward`);
+  }
+  for (const b of ['body|shirt', 'body|pants', 'body|shoes']) for (let s = 0; s < PERSON3.steps; s++)
+    assert.deepEqual(drawnAt(b, 'left', s).map(([x, y]) => `${22 - x},${y}`).sort(), drawnAt(b, 'right', s).map(([x, y]) => `${x},${y}`).sort(), `${b} ${s}`);
 });

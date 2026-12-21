@@ -14,7 +14,7 @@ import person_full as P
 
 W, H = 24, 32
 ROWS = ['down', 'up', 'right', 'left']   # body.png's rows
-COLS = 5
+COLS = P.SEAT_COL + 1
 
 # each outfit's ramp: outline, dark, mid, lit
 COLOURS = {
@@ -43,16 +43,12 @@ NECK = 23   # the stand's first row below the chin: above it nothing is clothing
 def parts(im, view, dy=0):
     return {q: k for q, (k, _) in P.split_frame(im, view, 0).items() if k not in ('shirt', 'pants') or q[1] >= NECK + dy}
 
-def shirt_tone(body, part='shirt'):
-    """the brightness range of a part (the shirt) over every frame, so each of its pixels keeps its place in the ramp"""
-    ls = []
-    for r, view in enumerate(ROWS):
-        for c in range(COLS):
-            im = P.cell(body, c, r)
-            ls += [lum(im.getpixel(q)) for q, k in parts(im, view, P.top(im) - P.top(P.cell(body, 0, r))).items()
-                   if k == part]
-    ls.sort()
-    lo, hi = ls[len(ls) // 20], ls[-len(ls) // 20]
+# 188: the brightness each part of body.png runs from and to: fixed, so another frame or a repainted view never shifts the
+# clothes' shades. Change them only when the body's own paint changes.
+TONE = {'shirt': (35.52, 190.78), 'pants': (48.08, 100.48)}
+def shirt_tone(part='shirt'):
+    """a part's pixel as its place 0..1 between darkest and lit, so each keeps its place in the ramp"""
+    lo, hi = TONE[part]
     return lambda p: max(0., min(1., (lum(p) - lo) / (hi - lo)))
 
 def recolour_shirt(im, pt, cols, tone):
@@ -66,7 +62,7 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=No
     if not legs: return
     w = min(y for _, y in legs)
     feet = [y for (x, y), k in pt.items() if k == 'shoes']
-    h = (min(feet) - 1) if feet else H - 2
+    h = (max(feet) - 1) if feet else H - 2   # 188: the planted foot's, so the hem does not jump on a step
     if seated: h = max(y for _, y in legs)
     if depth: h = min(h, w + depth - 1)   # a coat's tails stop above the feet
     body = [q for q, k in pt.items() if k in ('pants', 'shirt', 'ink', 'skin') and q[1] >= w - 1]
@@ -76,7 +72,8 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=No
         f = 1 if (y == h and not seated) else 0
         x0, x1 = min(row) - f, max(row) + f
         if view in ('right', 'left') and not seated:   # in profile the skirt flares front and back
-            x0, x1 = min(row) - f, max(row) + f
+            hip = [x for x, yy in body if yy == w]   # 188: no wider than the hips and the flare, so a stride does not drag the hem out
+            x0, x1 = max(min(row) - f, min(hip) - 1), min(max(row) + f, max(hip) + 1)
         for x in range(x0, x1 + 1):
             if x in gap: continue
             edge = x in (x0, x1) or y == h or x - 1 in gap or x + 1 in gap
@@ -93,7 +90,7 @@ def dress(im, pt, view, col, tone, dy):
     cols = COLOURS['dress']; n = NECK + dy
     shirt = {q for q, k in pt.items() if k == 'shirt'}
     recolour_shirt(im, pt, cols, tone)
-    skirt(im, pt, cols, view, col == 4)
+    skirt(im, pt, cols, view, col == P.SEAT_COL)
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     w = (min(legs) - 1) if legs else None
     if w is not None:
@@ -143,7 +140,7 @@ def coat(im, pt, view, col, tone, dy):
             q = (fx[y] - (1 if view == 'right' else -1), y) if y in fx else None
             if q and q in shirt: put(im, q, ramp(cols, .95 if y <= n + 2 else .2))
     gap = set(range(10, 14)) if view == 'down' else set()
-    skirt(im, pt, cols, view, col == 4, depth=2, gap=gap, pleats=False)
+    skirt(im, pt, cols, view, col == P.SEAT_COL, depth=2, gap=gap, pleats=False)
     if view == 'up':
         for y in range(w, w + 2): put(im, (11, y), cols[0])
 
@@ -234,7 +231,7 @@ def apron(im, pt, view, col, tone, dy):
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     w = min(legs) if legs else H
     feet = [y for (x, y), k in pt.items() if k == 'shoes']
-    h = min(w + 1, (min(feet) - 1) if feet else H - 2)
+    h = min(w + 1, (max(feet) - 1) if feet else H - 2)
     ties = cols[1]
     if view == 'down':
         for y in range(n + 1, h + 1):
@@ -269,12 +266,12 @@ def apron(im, pt, view, col, tone, dy):
             if y == w - 1 and (x - fx.get(y, x)) * sgn < -1: put(im, (x, y), ties)
 
 def skirt_outfit(im, pt, view, col, tone, dy):
-    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), a cream stitched trim above the hem"""
+    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), its trim in its own colour (185c)"""
     cols = COLOURS['skirt']
     legs = [y for (x, y), k in pt.items() if k == 'pants']
     if not legs: return
     w = min(legs)
-    skirt(im, pt, cols, view, col == 4, stripe=CREAM)
+    skirt(im, pt, cols, view, col == P.SEAT_COL)
     for (x, y), k in pt.items():   # the waistband over the shirt's last row
         if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
 
@@ -341,7 +338,7 @@ OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls, 'cardigan': cardi
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
     global PANTS
-    tone, PANTS = shirt_tone(body), shirt_tone(body, 'pants')
+    tone, PANTS = shirt_tone(), shirt_tone('pants')
     out = Image.new('RGBA', body.size)
     for r, view in enumerate(ROWS):
         for c in range(COLS):

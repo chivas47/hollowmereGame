@@ -7,7 +7,17 @@ from PIL import Image
 im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'person3', 'body.png')).convert('RGBA')
 CODE = {'white': (255, 255, 255), 'hair': (240, 200, 40), 'skin': (255, 160, 190), 'eye': (60, 90, 255), 'shirt': (40, 200, 120), 'pants': (150, 90, 40),
         'shoes': (220, 40, 40), 'ink': (0, 0, 0)}
+# 188: the body's own paint (art/person3/body.png), known by its exact colour wherever it stands: a shoe lifted on
+# a step stays a shoe (by its row alone it was split as trousers, and took their colour every other step).
+PAINT = {(163, 226, 214): ('L', 'shirt'), (136, 186, 185): ('C', 'shirt'), (107, 153, 141): ('c', 'shirt'), (57, 83, 97): ('d', 'shirt'),
+         (250, 208, 206): ('S', 'skin'), (218, 146, 128): ('s', 'skin'),
+         (148, 82, 70): ('P', 'pants'), (98, 48, 52): ('p', 'pants'),
+         (112, 80, 58): ('B', 'shoes'), (74, 52, 40): ('b', 'shoes'),
+         (0, 0, 160): ('U', 'eye'), (60, 80, 230): ('E', 'eye'), (150, 170, 255): ('e', 'eye'),   # an iris: pupil, the colour picked, its lit part
+         (255, 255, 255): ('W', 'white'), (198, 196, 218): ('w', 'white'),   # an eye's white and its shade under the lid; a glint is white too
+         (30, 15, 38): ('i', 'ink')}   # an eyelid's line, drawn as is
 def part(p, y, view, x=0):
+    if tuple(p[:3]) in PAINT: return PAINT[tuple(p[:3])][1]
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in p[:3]])
     hd = h * 360
     pink = hd >= 300 or hd < 25

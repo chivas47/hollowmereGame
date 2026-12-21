@@ -330,9 +330,10 @@ const LID = '#3b2a20';
 export function drawBlink(c, px, py, dir, p) {
   const sheet = ready(PERSON.sheet), x = Math.round(px), y = Math.round(py) + A.eye + (sheet ? PERSON.bodies[lookOf(p).body].dy : 0);   // v223: a child's eyes are lower; 181a: anchors
   const eyes = sheet ? (A.eyes[dir] || []).map((dx) => x + dx) : dir === 'down' ? [x - 2, x + 1] : dir === 'left' ? [x - 2] : dir === 'right' ? [x + 1] : [];   // the code art's own until the sheet loads
+  const up = dir === 'down' ? 0 : 1;   // 188: from the side the lash line is a row higher, and comes down with the lid
   for (const ex of eyes) {
     const n = A.eyeRows || 2;   // 183b: the chibi sheet's eyes are taller; the lid on the bottom row
-    if (sheet) { r(c, ex, y, 1, n - 1, p.skin); r(c, ex, y + n - 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
+    if (sheet) { r(c, ex, y - up, 1, n - 1 + up, p.skin); r(c, ex, y + n - 1, 1, 1, LID); } else r(c, ex, y, 1, 1, p.skin);
   }
 }
 

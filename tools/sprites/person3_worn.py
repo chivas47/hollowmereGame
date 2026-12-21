@@ -73,7 +73,7 @@ def extras():
         for view in P.VIEWS:
             c = P.ART_ROW[view]
             px = diff(P.cell(sheet, c, r), P.cell(hair, c, short))
-            out.setdefault(part, {})[view] = {q: (layer if p[:3] in tinted else 'ink', p) for q, p in px.items()}
+            out.setdefault(part, {})[view] = {q: (layer if p[:3] in tinted else 'eye' if P.SPLIT.PAINT.get(p[:3], ('', ''))[1] == 'eye' else 'ink', p) for q, p in px.items()}   # 188
     return out
 
 def outfits(body):

@@ -780,6 +780,12 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 |---|---|---|---|---|
 | 187 | Weapon art, icons and in the hand | polish | in review | Nuno, 21 December 2026: the weapon art needs an upgrade; check how weapons look held. Find 79. New icons, a second sheet for the hand (weapons-held.png, true lengths) turned pixel by pixel (render/heldArt.js), weapons pass behind the farmer, `tools/weapon_sweep.mjs` photographs them all in play. Nuno on the first pass: still subpar; use all colours, unique, worn, rusted, a defined blade. Second pass: 32 x 32 icons painted by material (tools/sprites/weapons.py), with chips and rust that tempering cleans off. Then: no blood or stains, better weapons pristine or almost (wear follows damage, CONDITION). The old blade then lost half its rust. PR: https://github.com/chivas47/hollowmereGame/pull/592. Tools keep the turned 16 px icon. Evidence: docs/sketches/187-weapons.png. |
 
+## The walk and the side view (December 2026)
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 188 | People's walk, side view and details | polish | in review ([#593](https://github.com/chivas47/hollowmereGame/pull/593)) | Nuno, 21 December 2026: check character art, add details when needed, fix the walking animation and the side view. Finds 80 to 85. Nuno on the first pass: the eyes are plain; repainted with a pupil, lit iris, glint and lash line. tools/people_sweep.mjs draws every style four ways to look at. body.png repainted below the head (the side views whole, the legs from the front and back) with a fourth walk pose; parts known by exact colour (person3_split.py PAINT), shades on fixed ranges (person_full.py RANGE, WORN_RANGE). One command after any body change, tools/sprites/people.py, refits outfits and poses and keeps hand paint; CI fails if they are stale. Held props clear the face by measurement (render/doings.js clearance). Evidence: docs/sketches/188-people.png, 188-walk.gif. |
+
 ## Done
 
 | Item | PR |

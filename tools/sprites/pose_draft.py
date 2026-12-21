@@ -37,9 +37,9 @@ ARM_UP = grid(15, 0, ['..KK...',
 # shoulder's underside and the torso's side (column 7) outlined
 ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(25, 28)}, **{(x, 25): 'K' for x in (4, 5, 6)},
            **{(7, y): 'K' for y in (25, 26)}}
-# From the side the arm is behind the body, as the old sheets have it: only the hand that hung at the hip (columns
-# 11-12, rows 27-29) goes, giving way to the shirt and the trousers
-SIDE_OFF = {(11, 27): 'c', (12, 27): 'c', (11, 28): 'C', (12, 28): 'C', (11, 29): 'p', (12, 29): 'p'}
+# 188: from the side the near arm hangs over the torso (columns 11-13, the hand on rows 26-27, as in body.png): the hand
+# goes, giving way to the shirt
+SIDE_OFF = {**{(x, 26): 'C' for x in range(10, 15)}, **{(x, 27): 'c' for x in range(9, 15)}}
 
 # From the side the near arm up to the ear (the hat hold): the sleeve up from the shoulder (columns 9-10), the bare
 # forearm over the side of the head, the hand at the ear; below the shoulder the hanging sleeve is the torso's side
@@ -82,7 +82,7 @@ def side_hug(y): return {**SIDE_OFF, **grid(y, 10, ['ccSSsK', '.dddd.'])}
 # The umbrella: as the fan's arm (the forearm up from the shoulder on the outside of the body) with the fist closed
 # at shoulder height, where the game draws the shaft (PERSON.poseHands); from the side the fist in front of the chest
 def umbrella(): return {**ARM_OFF, **grid(22, 3, ['.KSs', '.KSs']), **grid(19, 3, ['.KK.', 'KSSK', 'KSsK'])}
-SIDE_HANG = {(9, y): 'c' for y in range(25, 29)}
+SIDE_HANG = {**{(x, y): 'C' for x in range(10, 15) for y in (24, 25)}}   # 188: the sleeve gone up: plain shirt where it hung
 
 POSES = {
     'stretch': {   # both arms up beside the head, a morning stretch
@@ -129,7 +129,8 @@ def build(path, force=False):
             cell = body.crop((0, VIEWS.index(src) * H, W, VIEWS.index(src) * H + H))
             for (x, y), ch in POSES[name][src].items():
                 cell.putpixel((x, y), (0, 0, 0, 0) if ch == '-' else COL[ch] + (255,))
-            if view == 'left': cell = cell.transpose(Image.FLIP_LEFT_RIGHT)   # a draft: the right view mirrored
+            if view == 'left':   # a draft: the right view mirrored, a column over as the left view is drawn (188)
+                flat = cell.transpose(Image.FLIP_LEFT_RIGHT); cell = Image.new('RGBA', (W, H)); cell.paste(flat, (-1, 0))
             sheet.alpha_composite(cell, (v * W, r * H))
     sheet.save(path)
 

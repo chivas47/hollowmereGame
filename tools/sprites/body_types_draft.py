@@ -18,7 +18,7 @@ import person_full as P
 W, H = 24, 32
 CX = W // 2
 ROWS = ['down', 'up', 'right', 'left']
-COLS = 5
+COLS = P.SEAT_COL + 1
 TYPES = ['slim', 'broad', 'round', 'tall', 'petite']
 
 def reshape(px, t, collar, hips, view, seated):
@@ -32,12 +32,21 @@ def reshape(px, t, collar, hips, view, seated):
             if not lo <= y <= hi: out[(x, y)] = c; continue
             if t == 'slim':
                 drop = (CX - 2, CX + 1) if y >= hips else (CX - 1, CX)   # legs: each one's inner column
+                if side:   # 188: the shade behind the arm and one of the arm's three columns, so the hand stays
+                    drop = (9, 11) if view == 'right' else (11, 13)
+                    if x not in drop: out[(x + (1 if x < drop[0] else -1 if x > drop[1] else 0), y)] = c
+                    continue
                 if x in drop: continue
                 out[(x + (1 if x < drop[0] else 0) if x < CX else x - (1 if x > drop[1] else 0), y)] = c
             elif t == 'round' and side:   # in profile the belly is in front only
-                front = x >= CX if view == 'right' else x < CX
+                front = x >= 15 if view == 'right' else x <= 7   # 188: ahead of the arm, so the hand keeps its width
                 out[(x + (1 if view == 'right' else -1) if front else x, y)] = c
-                if x in (CX - 1, CX): out[(x, y)] = c
+                if x == (15 if view == 'right' else 7): out[(x, y)] = c
+            elif side:   # 188: broad: the chest and the back wider, the arm between them as it is
+                lo_x, hi_x = (9, 15) if view == 'right' else (7, 13)
+                if x <= lo_x: out[(x - 1, y)] = c
+                if x >= hi_x: out[(x + 1, y)] = c
+                if lo_x <= x <= hi_x: out[(x, y)] = c
             else:
                 out[(x - 1 if x < CX else x + 1, y)] = c
                 if x in (CX - 1, CX): out[(x, y)] = c   # the middle doubled
@@ -69,7 +78,7 @@ def build(t, force=False):
             hips = min(legs) if legs else H
             px = {(x, y): im.getpixel((x, y)) for x in range(W) for y in range(H) if im.getpixel((x, y))[3]}
             cell = Image.new('RGBA', (W, H))
-            for (x, y), p in reshape(px, t, collar, hips, view, c == 4).items():
+            for (x, y), p in reshape(px, t, collar, hips, view, c == P.SEAT_COL).items():
                 if 0 <= x < W and 0 <= y < H: cell.putpixel((x, y), p)
             out.alpha_composite(cell, (c * W, r * H))
     path = os.path.join(ROOT, 'art', 'person3', f'body-{t}.png')

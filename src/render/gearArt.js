@@ -57,8 +57,8 @@ let portrait = { key: null, url: null };
 export function portraitURL() {
   const pal = outfitPal(G.S.profile, G.S.outfit), key = JSON.stringify(pal);
   if (portrait.key === key) return portrait.url;
-  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
-  drawPerson(cv.getContext('2d'), 8, 22, 'down', false, 0, pal);
+  const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
+  drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
   portrait = { key, url: cv.toDataURL() };
   return portrait.url;
 }

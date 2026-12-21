@@ -4,7 +4,7 @@ Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pil
 
 | Sheet | Build |
 | --- | --- |
-| person3.png | `python3 tools/sprites/person_full.py` (from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
+| person3.png | `python3 tools/sprites/people.py` (188: refits the outfits and poses to `body.png`, keeping any painted by hand, then runs `person_full.py`; from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
 | animals.png | `python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]` (v196: letter grids, outlines worked out) |
 | pets.png, horse.png | `python3 tools/sprites/pets.py assets/sprites` (v196: letter grids, outlines worked out) |
 | birds.png | `python3 tools/sprites/wildlife.py assets/sprites [preview.png]` (creates only if missing; pass `--rebuild-birds` to replace; v276 fallback: letter grids, outlines worked out) |

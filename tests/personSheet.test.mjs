@@ -29,6 +29,7 @@ test('the walk cycle uses real step columns', () => {
 });
 
 test('the seated frames follow the walking frames in facing order', () => {
-  assert.deepEqual(PERSON.seated, { down: 16, up: 17, left: 18, right: 19 });
+  const walk = PERSON.steps * 4;
+  assert.deepEqual(PERSON.seated, { down: walk, up: walk + 1, left: walk + 2, right: walk + 3 });
   assert.ok(Object.values(PERSON.seated).every((column) => column < PERSON.columns));
 });
