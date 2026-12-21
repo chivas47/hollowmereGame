@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -135,13 +135,16 @@ export const GREENHOUSE_SHEET = { sheet: 'greenhouse', size: 16 };
 // packet.png: the seed packet in bands like the furniture: main (tinted to the crop's colour), second (its top colour,
 // or its colour), ink.
 export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 'rod', 'pick', 'sword', 'axe', 'pan', 'can', 'dagger', 'club', 'pickEnd', 'axeEnd'] };   // v426: pickEnd, axeEnd: seen end on (SWINGS endOn)
-// weapons.png (tools/sprites/weapons.py): 16 px pictures, a column per weapon in the order of data/weapons.js WEAPONS and
-// a row per temper tier (as forged, then data/guild.js WEAPON_TIERS); the hotbar's weapon slot and the weapon in your
-// hand show the one you use at its tier (tools.png's sword, dagger and club until it loads). weaponArt names one.
+// weapons.png (tools/sprites/weapons.py): 32 px pictures (drawIcon fits them to its canvas), a column per weapon in the order of data/weapons.js WEAPONS and
+// a row per temper tier (as forged, then data/guild.js WEAPON_TIERS); the hotbar's weapon slot shows the one you use at
+// its tier (tools.png's sword, dagger and club until it loads). weaponArt names one. weapons-held.png (HELD_SHEET, same
+// script): the weapon in your hand, at its true length, lying flat and pointing right, w x h px with the hand's pixel at
+// `hand`; a row per weapon (WEAPONS_SHEET.order), a column per tier. render/heldArt.js turns it.
 export const weaponArt = (key, tier = 0) => `${key}:${tier}`;
 // v411: a tool's row on the tool sheet: its upgrade tier (data/upgrades.js), so a copper axe looks copper. 0 for the rest.
 export const toolTier = (S, kind) => (TOOLS_SHEET.order.includes(kind) ? S.upgrades?.[kind] || 0 : 0);
-export const WEAPONS_SHEET = { sheet: 'weapons', size: 16, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
+export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
+export const HELD_SHEET = { sheet: 'weapons-held', w: 40, h: 19, hand: [13, 9] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
 // v86 soil.png: tilled soil in the terrain layout (one 4x5 block each): dry, then watered. Drawn every frame: dry

@@ -8,9 +8,9 @@ import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { weaponArt, toolTier } from '../data/sprites.js';
+import { weaponArt, toolTier, WEAPONS_SHEET } from '../data/sprites.js';
 import { drawIcon } from '../render/icons.js';
-import { onSheet } from '../render/sheets.js';
+import { onSheet, ready } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
 import { keyName } from '../core/controls.js';
@@ -43,9 +43,15 @@ export function selectSlot(i) {
   me().slot = i; changed();
 }
 
+// 187: the weapon's picture is 32 px (data/sprites.js WEAPONS_SHEET), every other icon 16; code art stands in at 16.
+function fit(c, kind) {
+  const n = kind === 'sword' && ready(WEAPONS_SHEET.sheet) ? WEAPONS_SHEET.size : 16;
+  if (c.width !== n) c.width = c.height = n;
+  c.classList.toggle('fine', n > 16);
+}
 function redrawIcon(slot, kind) {
   const c = $(`#slot${slot} canvas`); if (!c) return;
-  drawIcon(c.getContext('2d'), kind, selFor(kind));
+  fit(c, kind); drawIcon(c.getContext('2d'), kind, selFor(kind));
 }
 onSheet(() => { HOTBAR.forEach((kind, i) => redrawIcon(i, kind)); drawnItems = []; for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n); });   // v90: redraw the icons once a sheet arrives (v300: the item slots too)
 
@@ -54,7 +60,7 @@ export function buildHotbar() {
   HOTBAR.forEach((kind, i) => {
     const b = document.createElement('button');
     b.className = 'slot'; b.id = `slot${i}`; b.dataset.key = keyName(`slot${i + 1}`);   // v96: the key shows in the corner (v119: the bound one)
-    const c = document.createElement('canvas'); c.width = 16; c.height = 16; drawIcon(c.getContext('2d'), kind, selFor(kind));
+    const c = document.createElement('canvas'); c.width = 16; c.height = 16; fit(c, kind); drawIcon(c.getContext('2d'), kind, selFor(kind));
     b.append(c, document.createElement('span'));
     b.addEventListener('click', () => { selectSlot(i); b.blur(); });
     bar.append(b);

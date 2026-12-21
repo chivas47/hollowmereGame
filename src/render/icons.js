@@ -45,9 +45,13 @@ const TOOL_ICONS = {
 
 // sel: the crop for the 'seeds' slot, the placeable for the 'kit' slot, the weapon (data/weapons.js) for the weapon slot, or a tool's tier.
 export function drawIcon(g, kind, sel) {
-  g.clearRect(0, 0, 16, 16);
+  g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16);
   const [wk, wt] = String(sel).split(':'), wi = WEAPONS_SHEET.order.indexOf(wk);   // each weapon its own picture, at its tier (weaponArt)
-  if (wi >= 0 && ready(WEAPONS_SHEET.sheet)) return g.drawImage(sheet(WEAPONS_SHEET.sheet).img, wi * 16, Math.min(WEAPONS_SHEET.tiers - 1, +wt || 0) * 16, 16, 16, 0, 0, 16, 16);
+  if (wi >= 0 && ready(WEAPONS_SHEET.sheet)) {   // 187: 32 px pictures, whole on a 32 px canvas
+    const z = WEAPONS_SHEET.size, w = g.canvas?.width || 16;
+    g.imageSmoothingEnabled = false;
+    return g.drawImage(sheet(WEAPONS_SHEET.sheet).img, wi * z, Math.min(WEAPONS_SHEET.tiers - 1, +wt || 0) * z, z, z, 0, 0, w, w);
+  }
   const ti = TOOLS_SHEET.order.indexOf(kind);   // v90: tools from the tool sheet once it has loaded
   if (ti >= 0 && ready(TOOLS_SHEET.sheet)) return g.drawImage(sheet(TOOLS_SHEET.sheet).img, ti * 16, Math.min(TOOLS_SHEET.tiers - 1, +sel || 0) * 16, 16, 16, 0, 0, 16, 16);   // v411: sel is a tool's tier (toolTier)
   if (TOOL_ICONS[kind]) return TOOL_ICONS[kind](g);
@@ -81,7 +85,7 @@ export function drawIcon(g, kind, sel) {
 // A weapon's picture at a tier as a data URL (the Lodge's tempering rows), or null until weapons.png has loaded.
 export function weaponIconURL(key, tier = 0) {
   if (!ready(WEAPONS_SHEET.sheet)) return null;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  const cv = document.createElement('canvas'); cv.width = cv.height = WEAPONS_SHEET.size;
   drawIcon(cv.getContext('2d'), 'sword', `${key}:${tier}`);
   return cv.toDataURL();
 }

@@ -126,6 +126,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .slot::before{content:attr(data-key);position:absolute;top:1px;left:4px;right:4px;text-align:left;white-space:nowrap;overflow:hidden;font-size:16px;line-height:1;color:var(--straw)}
 .slot:hover{border-color:var(--frame-hi)}
 .slot canvas{width:36px;height:36px;image-rendering:pixelated}
+@media (min-width:900px) and (pointer:fine){.slot canvas.fine{width:32px;height:32px;margin:2px}}   /* 187: a 32 px picture (the weapon), a pixel for a pixel */
 .slot img{width:36px;height:36px;image-rendering:pixelated;max-width:100%}   /* v300: an item slot's picture */
 .slot.firstitem{margin-left:8px}
 .slot.item.empty img{visibility:hidden}
@@ -717,6 +718,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .armory .gcell,#modal2 .armory .gcell{aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:5px;background:radial-gradient(circle at 50% 40%,#2d2217,#120d09);border:2px solid #3a2a1a;box-shadow:inset 0 0 0 1px #000;cursor:pointer}
 .armory .gcell.none{cursor:default;opacity:.55}
 .armory .gcell img{width:70%;height:70%;image-rendering:pixelated}
+@media (min-width:900px) and (pointer:fine){.armory .gcell img{width:32px;height:32px}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
 @media (max-width:700px){
   .armory{grid-template-columns:1fr;grid-template-areas:"doll" "side" "bag";padding:8px}
   #modal .armory .gslot,#modal2 .armory .gslot{width:52px;height:52px}

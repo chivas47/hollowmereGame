@@ -774,6 +774,12 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 186e | The undead and spirits | polish | in review ([#591](https://github.com/chivas47/hollowmereGame/pull/591)) | Nuno, 21 December 2026. skeleton (and the bone abbot), rattler (and the gravewarden), wraith (and the tomb king), haunt, shade (and the drowned regent), shambler, wisp, frostwisp converted with their drawings kept. Monster bodies now shade soft, as skin (185b), so pale bone and ghosts do not shade red; the skeleton's outline is a warm dark brown, as pale skin's is. |
 | 186f | Everything else | polish | needs decision | the rest (golem, sprite, rex, serpent, mole, lurker, dust devil, ash swarm, the spitters, moth, wasp, gourd, stump, bramble, stormwing). |
 
+## Weapons in the hand (December 2026)
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 187 | Weapon art, icons and in the hand | polish | in review | Nuno, 21 December 2026: the weapon art needs an upgrade; check how weapons look held. Find 79. New icons, a second sheet for the hand (weapons-held.png, true lengths) turned pixel by pixel (render/heldArt.js), weapons pass behind the farmer, `tools/weapon_sweep.mjs` photographs them all in play. Nuno on the first pass: still subpar; use all colours, unique, worn, rusted, a defined blade. Second pass: 32 x 32 icons painted by material (tools/sprites/weapons.py), with chips and rust that tempering cleans off. Then: no blood or stains, better weapons pristine or almost (wear follows damage, CONDITION). The old blade then lost half its rust. PR: https://github.com/chivas47/hollowmereGame/pull/592. Tools keep the turned 16 px icon. Evidence: docs/sketches/187-weapons.png. |
+
 ## Done
 
 | Item | PR |

@@ -2,6 +2,7 @@
 // Tools reuse the hotbar icons (render/icons.js), rotated about the hand; the canvases are made on first draw (no DOM at load).
 import { r } from './pixel.js';
 import { drawIcon } from './icons.js';
+import { heldFlat, heldPicture, HELD_C } from './heldArt.js';
 import { drawForageArt } from './sprites.js';
 import { CROPS } from '../data/crops.js';
 import { FISH } from '../data/fish.js';
@@ -48,6 +49,7 @@ export function contactAt(a) {
   return a.strike + (1 - Math.cbrt(1 - TOOL_CONTACT)) / 1.6 * (1 - a.strike);
 }
 // v424: a swing's trail: its weapon's; the sword used as a sickle keeps the sword's, tools a faint one of their own.
+const tipOf = (a) => (a.kind === 'sword' && heldFlat(a.key)?.tip) || 0;   // 187: how far the weapon in hand reaches, so its trail starts at its point
 const trailOf = (a) => TRAILS[a.weapon] || (a.kind === 'sword' ? TRAILS.sword : TRAILS.tool);
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
@@ -79,6 +81,21 @@ export function bladePose(a, p) {
   return { ang: Math.atan2(y, x) / RAD - FACE[a.dir], len: Math.hypot(x, y) };
 }
 
+// 187: whether the thing in hand is behind the farmer's body, so it is drawn first. Facing away it is, as before. A
+// weapon also by its swing: a sweep lies on the ground, so it is behind while it points up the screen (a spin passes
+// behind you); a chop is raised over the back first, behind you unless we see your back.
+export function heldBehind(a) {
+  const away = a.dir === 'up';
+  if (a.kind !== 'sword') return away;
+  const pose = bladePose(a, Math.min(1, a.t / a.dur));
+  if (a.chop) return pose.len < 0 ? !away : away;
+  return a.sweep ? Math.sin((FACE[a.dir] + pose.ang) * RAD) < -0.05 : away;
+}
+
+// 187: how a frame's two passes share the trail: a cut that starts behind you trails there too, not across your face. A
+// spin's circles you and a swing away from you would hide behind your head, so those stay in front.
+export const trailBehind = (a) => a.kind === 'sword' && !!a.sweep && !a.spin && a.dir !== 'up' && heldBehind(a);
+
 // The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail, sweep, chop}.
 export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true } = {}) {
   const p = Math.min(1, a.t / a.dur);
@@ -92,6 +109,13 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
   if (drawEffects && a.trail && p > a.strike && a.chop) drawChop(c, a, p, ang, pose.len);
   else if (drawEffects && a.trail && p > a.strike && !a.sweep) drawTrail(c, a, p, ang, offset);   // the slash arc behind a weapon
   if (drawEffects && a.thrust) drawStab(c, a, p);
+  if (a.kind === 'sword' && heldFlat(a.key)) {   // 187: a weapon from its own in-hand drawing, turned pixel by pixel (heldArt.js)
+    c.rotate(-FACE[a.dir] * RAD);
+    if (drawItem) c.drawImage(heldPicture(a.key, FACE[a.dir] + ang, pose.len), -HELD_C, -HELD_C);
+    const out = a.thrust ? Math.round(Math.sin(p * Math.PI) * a.thrust) : 0, [ux, uy] = REACH[a.dir];
+    if (!out || a.dir !== 'up') drawGrip?.(out, [ux, uy]);   // a stab's arm goes out with it; from behind, your body hides it
+    c.restore(); return;
+  }
   if (UPRIGHT.has(a.kind)) {
     c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); drawGrip?.();
     c.restore(); return;
@@ -106,6 +130,7 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
 // plane (the pick's crossbar, the axe's blade) is seen end on, its head in line with the handle (data/animation.js
 // SWINGS endOn); the hoe's blade lies across the swing and keeps its picture. The tool sheet holds the end-on art.
 export const artOf = (a) => (a.chop && a.endOn && ready(TOOLS_SHEET.sheet) ? a.endOn : a.weapon || a.kind);
+const REACH = { right: [1, 0], left: [1, 0], down: [0, 1], up: [0, -1] };   // the way an arm goes out, left mirrored
 const UPRIGHT = new Set(['can', 'pan']);
 export function heldAngle(a, p) {
   return bladePose(a, p).ang;
@@ -136,7 +161,7 @@ function drawSmear(c, a, p, ang, from, dn, tr) {
   const s = a.strike, k = (p - s) / (1 - s), chase = Math.max(0, (k - 0.55) / 0.45);   // the tail catches up late
   const span = Math.min(tr.tail * (a.spin ? 2.4 : 1), Math.abs(ang - from)) * (1 - chase);
   if (span <= 4) return;
-  const tail = ang - dn * span, R = (a.reach || 12) + 3, fin = a.fin || a.spin;
+  const tail = ang - dn * span, R = Math.max((a.reach || 12) + 3, tipOf(a) + 1), fin = a.fin || a.spin;
   const glow = a.tier && !fin ? WEAPON_TIERS[a.tier - 1]?.glow : null;   // v282: the tier's colour on the rim
   const fade = Math.min(1, 1.6 * (1 - p)) * (tr.faint ?? 1);
   c.save();
@@ -167,7 +192,7 @@ function drawTongue(c, a, L, width, fade) {
 // v412: the chop, the blade coming over from behind the head; len is its drawn length (data/animation.js CHOP).
 function drawChop(c, a, p, ang, len) {
   if (len <= 0.15) return;
-  c.save(); c.rotate(ang * RAD); drawTongue(c, a, CHOP.reach * len, CHOP.width, Math.min(1, 1.8 * (1 - p))); c.restore();
+  c.save(); c.rotate(ang * RAD); drawTongue(c, a, Math.max(CHOP.reach, tipOf(a) - 2) * len, CHOP.width, Math.min(1, 1.8 * (1 - p))); c.restore();
 }
 // v419: the dagger's stab (the lunging finisher and the Quick stab special): a thin tongue of light straight out from
 // the hand as the blade goes out, longest when it is furthest (data/animation.js STAB), and speed lines trailing

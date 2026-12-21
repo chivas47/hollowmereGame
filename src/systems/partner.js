@@ -32,7 +32,7 @@ import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
 import { drawPerson, drawHorse, drawRider } from '../render/sprites.js';
 import { STABLE } from '../data/upgrades.js';
-import { drawHeld, drawRod, handPoint, heldAngle, drawTinted } from '../render/animation.js';
+import { drawHeld, heldBehind, trailBehind, drawRod, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { drawHeldPose } from '../render/holding.js';
 import { HURT } from '../data/animation.js';
 import { tinted } from './health.js';   // v281: used only while drawing (health.js imports this file)
@@ -260,16 +260,17 @@ function drawPartnerBody(c) {
     drawHorse(c, p.x, p.y, p.rideSide || 'right', p.moving); drawRider(c, p.x, p.y, p.rideSide || 'right', G.S.partner.look, lean(p.x)); return;
   }
   const rod = G.fishing?.p2 && a?.kind !== 'rod';   // their line is out: the rod held out over the water
-  const behind = held && dir === 'up';
-  if (behind) drawHeld(c, a, p.x, p.y, null, { drawEffects: false });
+  const behind = held && heldBehind(a);
+  const trails = behind && trailBehind(a);
+  if (behind) drawHeld(c, a, p.x, p.y, null, { drawEffects: trails });
   if (rod && dir === 'up') drawRod(c, p.x, p.y, dir, rodBend());
   drawPerson(c, p.x, p.y, dir, p.moving && !a, p.walkT, G.S.partner.look, lean(p.x));
-  if (held) drawPartnerCarried(c, a, p.x, p.y, !behind);
+  if (held) drawPartnerCarried(c, a, p.x, p.y, !behind, !trails);
   if (rod) p.rodTip = drawPartnerRod(c, p.x, p.y, dir, dir !== 'up');
   if (a?.kind === 'rod') p.rodTip = handPoint(p.x, p.y, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
 }
-function drawPartnerCarried(c, a, x, y, drawItem = true) {
-  drawHeldPose(c, { px: x, py: y, dir: a.dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem }));
+function drawPartnerCarried(c, a, x, y, drawItem = true, drawEffects = true) {
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects }));
 }
 function drawPartnerRod(c, x, y, dir, drawPole = true) {
   let tip;

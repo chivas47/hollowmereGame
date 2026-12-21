@@ -25,8 +25,14 @@ export function drawHeldPose(c, { px, py, dir, look, pose = 'oneHanded' }, drawO
   });
 
   let gripDrawn = false;
-  const drawGrip = () => {
+  // 187: arm, how many px the hand is out from where it rests, along way (a stab): the sleeve and wrist behind it.
+  const drawGrip = (arm = 0, way = [1, 0]) => {
     if (gripDrawn) return;
+    for (let i = arm; i > 0; i--) {
+      const x = -way[0] * i, y = -way[1] * i, w = way[1] ? 2 : 1, h = way[1] ? 1 : 2;
+      r(c, x - (way[1] ? 1 : 0), y, w, h, i > 2 ? look?.shirt || '#4a78b8' : look?.skin || '#e8b88f');
+      r(c, way[1] ? x + 1 : x, way[1] ? y : y + 2, 1, 1, 'rgba(28,23,18,.55)');
+    }
     for (const hand of profile.hands) {
       const [x, y] = hand.objectOffset || [0, 0];
       drawPixels(c, x, y, hand.pixels, look);
