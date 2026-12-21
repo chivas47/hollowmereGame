@@ -2,7 +2,7 @@
 # (art/monsters3/<shape>.png) with the same pixels: each key painted in the tone the game's ramp (render/ramp.js) gives
 # it, so the full-colour build (tools/sprites/monsters.py) recolours it as people are and the drawing stays the one
 # Nuno knows. The body's lit key (B) is the colour itself; b, c and x its shade, deep shade and a deeper one; the
-# outline (L) the ramp's outline; the shine (W) its lit tone. Other colours are copied as they are. Removes the
+# outline (L) the ramp's outline; the shine (W) its lit tone; the glow (G, g) violet (186b). Other colours are copied. Removes the
 # key-colour strip, as a shape is drawn in one folder only. Edit the result by hand from then on.
 #   python3 tools/sprites/monster3_from_key.py slime [mossslime ...]
 import colorsys, math, os, sys
@@ -27,7 +27,9 @@ def ramp(hexc):
 # The body's paint: any mid colour will do, as the build keeps only each pixel's brightness among the body's; but the
 # build finds the body by hue, so it is painted in the candidate farthest in hue from the strip's own colours (a moss
 # slime's green moss stays moss).
-PAINTS = ['#7fbf5a', '#5a7fbf', '#bf5aa8', '#bf8a5a']
+PAINTS = ['#7fbf5a', '#5a7fbf', '#5abfb0', '#bf8a5a']   # never violet to magenta: that hue is the glow's (monsters.py is_glow)
+GLOW = (200, 90, 216)   # the glow's lit key (G) in the glow's hue family; its dim key (g) the same light at 200/255
+GLOWS = [(0, 255, 128), (30, 190, 70)]   # art/monsters.gpl G and g
 KEYS = [(150, 190, 255), (100, 140, 235), (70, 100, 200), (40, 60, 160), (200, 0, 200), (255, 255, 255)]
 def _hue(c):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
@@ -41,9 +43,9 @@ def convert(shape):
     src = os.path.join(ROOT, 'art', 'monsters', f'{shape}.png')
     im = Image.open(src).convert('RGBA')
     seen = {im.getpixel((x, y))[:3] for x in range(im.width) for y in range(im.height) if im.getpixel((x, y))[3]}
-    if seen & {(0, 255, 128), (30, 190, 70)}: sys.exit(f'{shape}: has a glow; full-colour art has no glow part yet')
-    R = ramp(paint_for(seen - set(KEYS))); deep = tuple((a + b) // 2 for a, b in zip(R[160], R[105]))
+    R = ramp(paint_for(seen - set(KEYS) - set(GLOWS))); deep = tuple((a + b) // 2 for a, b in zip(R[160], R[105]))
     keys = dict(zip(KEYS, [R[255], R[205], R[160], deep, R[105], R[240]]))
+    keys.update({GLOWS[0]: GLOW, GLOWS[1]: tuple(v * 200 // 255 for v in GLOW)})   # 186b
     out = Image.new('RGBA', im.size)
     for x in range(im.width):
         for y in range(im.height):

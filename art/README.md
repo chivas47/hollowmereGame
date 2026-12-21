@@ -65,7 +65,8 @@ Monsters are being repainted in the people's manner, with no palette and no lett
 
 - **Paint the body in one hue family**, outline included: light and shade are brightness. The build stores each body pixel as a grey, by where its brightness falls among the body's (the darkest 0, the tone used most 204, the brightest 255). The game then recolours it per monster with the people's gradient map, so the darkest tone becomes the colour's own outline and shading turns cool in shadow and warm in light. Paint most of the body in the one tone that should be the colour each monster is given: the tone used most becomes that colour.
 - **Everything else is drawn exactly as painted:** black, white, and any colour more than 45 degrees of hue from the body (eyes, a mouth, cheeks, a shine, moss).
-- **Not yet:** a glow part, and the lighter rim the dark kinds use on the Hollow's floor. The first shapes that need them will add them.
+- **A glow** (sparks, a lit eye, a glob) is painted in violet to magenta (hue 280 to 320 degrees, saturated) and tinted to the kind's glow colour; its dimmer tones stay dimmer light. Keep that hue for glows only (186b).
+- **Not yet:** the lighter rim the dark kinds use on the Hollow's floor (186c will add it).
 - **Starting from the old art:** `python3 tools/sprites/monster3_from_key.py <shape>` repaints a key-colour strip in the ramp's tones, with the same pixels, and moves it to `art/monsters3/`. It paints the body in a hue far from the strip's own colours, so a moss cap stays moss. The slime (186a) and the moss slime (186b) were done this way; each is the same drawing. From then on the PNG is the source: edit it by hand.
 
 ## For whoever works on the scripts

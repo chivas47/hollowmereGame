@@ -51,7 +51,8 @@ def cells(kind, f):
 # (tools/sprites/person_full.py): the body is every pixel near the shape's main hue, outline and shading included, stored
 # as a grey by where its brightness falls in the body's range (the darkest 0, its most used tone 204, the brightest 255) and
 # recoloured in the game by gradient map (render/ramp.js gradient), so the darkest tone becomes the colour's outline and
-# every shade drawn survives. Black, white and any other hue (eyes, a mouth, cheeks, a shine) are drawn as they are.
+# every shade drawn survives. A glow is painted in violet to magenta (is_glow) and tinted to the kind's glow colour.
+# Black, white and any other hue (eyes, a mouth, cheeks, a shine) are drawn as they are.
 def _hls(c):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return h * 360, l, s
@@ -63,20 +64,32 @@ def full_cells(kind):
     im = Image.open(f'{FULL_ART}/{kind}.png').convert('RGBA')
     if im.size != (S * F, S): raise ArtError(f'{FULL_ART}/{kind}.png: not one strip of {F} frames ({S * F}x{S})')
     px = [{(x, y): im.getpixel((f * S + x, y)) for x in range(S) for y in range(S) if im.getpixel((f * S + x, y))[3]} for f in range(F)]
-    coloured = [_hls(c)[0] for fr in px for c in fr.values() if _hls(c)[2] > 0.25 and 0.1 < _hls(c)[1] < 0.9]
+    coloured = [_hls(c)[0] for fr in px for c in fr.values() if _hls(c)[2] > 0.25 and 0.1 < _hls(c)[1] < 0.9 and not is_glow(c)]
     if not coloured: raise ArtError(f'{FULL_ART}/{kind}.png: no coloured body')
     main = max(range(0, 360, 10), key=lambda h: sum(_hue_gap(h, c) <= 30 for c in coloured))   # the body's hue
-    is_body = lambda c: _hls(c)[2] > 0.25 and _hue_gap(_hls(c)[0], main) <= 45 and not (_hls(c)[1] > 0.93)
+    is_body = lambda c: not is_glow(c) and _hls(c)[2] > 0.25 and _hue_gap(_hls(c)[0], main) <= 45 and not (_hls(c)[1] > 0.93)
     ls = sorted(lum(c) for fr in px for c in fr.values() if is_body(c))
     lo, hi = ls[0], ls[-1]
     mid = max(set(ls), key=ls.count)   # the tone most of the body is painted in is the monster's colour (a median can land on a shade)
     grey = lambda L: round(204 * (L - lo) / (mid - lo or 1)) if L <= mid else round(204 + 51 * (L - mid) / (hi - mid or 1))
-    _full[kind] = [{q: (('body', grey(lum(c))) if is_body(c) else ('ink', c)) for q, c in fr.items()} for fr in px]
+    # 186b: the glow's greys from black, not from its darkest pixel: a glow's dim tone is a dimmer light, not an outline
+    gs = sorted(lum(c) for fr in px for c in fr.values() if is_glow(c))
+    if gs:
+        gmid, ghi = max(set(gs), key=gs.count), gs[-1]
+        glow = lambda L: min(204, round(204 * L / gmid)) if L <= gmid else round(204 + 51 * (L - gmid) / (ghi - gmid or 1))
+    part = lambda c: ('glow', glow(lum(c))) if is_glow(c) else ('body', grey(lum(c))) if is_body(c) else ('ink', c)
+    _full[kind] = [{q: part(c) for q, c in fr.items()} for fr in px]
     return _full[kind]
+
+# 186b: the glow (a spark, a lit eye, a glob) is painted in violet to magenta, hue 280 to 320 degrees, a family no
+# monster's own drawn colours use (cheeks are pink, near 350): tinted to the kind's glow colour, as the body is to its own.
+def is_glow(c):
+    h, l, s = _hls(c)
+    return 280 <= h <= 320 and s > 0.35 and 0.1 < l < 0.9
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 def has_glow(kind):
-    if kind in FULL: return False   # 186a: no glow part in full-colour art yet (a glowing shape's turn will add one)
+    if kind in FULL: return any(L == 'glow' for fr in full_cells(kind) for L, _ in fr.values())   # 186b
     return any(ch in ('G', 'g') for f in range(F) for ch in cells(kind, f).values())
 def layers(): return [f'{k}.{L}' for k in SHAPES for L in (['body'] + (['glow'] if has_glow(k) else []) + ['line', 'ink'])]
 
@@ -91,7 +104,7 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
     for kind in SHAPES:
         if kind in FULL:   # 186a
             for f, fr in enumerate(full_cells(kind)):
-                for (x, y), (L, v) in fr.items(): put(kind, L, f, x, y, (v, v, v, 255) if L == 'body' else v)
+                for (x, y), (L, v) in fr.items(): put(kind, L, f, x, y, (v, v, v, 255) if L in ('body', 'glow') else v)
             continue
         for f in range(F):
             for (x, y), ch in cells(kind, f).items():
