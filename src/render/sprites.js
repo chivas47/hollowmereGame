@@ -6,6 +6,8 @@ import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
+import { ramp } from './ramp.js';   // 186c
+import { MONSTER_FULL } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
 import { PERSON, ANIMALS, PETS, HORSE, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 
@@ -790,13 +792,17 @@ function lineOf(color) {
   }
   return l;
 }
+// 186c: a full-colour shape's outline (its line band, white) in the ramp's outline tone of its colour, as people's are.
+const FULL_SHAPES = new Set(MONSTER_FULL);
+const outlineOf = (color) => { const [r, g, b] = ramp(color)[105]; return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`; };
 function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false) {
   const M = MONSTERS, k = M.kinds[kind];
   if (!k || !ready(M.sheet)) return false;
   const x = Math.round(px), base = Math.round(py), shape = k.shape || kind;   // v228: kinds sharing a shape
   const layers = [[`${shape}.body`, hurt ? '#ffffff' : color]];
   if (k.glow) layers.push([`${shape}.glow`, hurt ? '#ffffff' : k.glow]);
-  layers.push([`${shape}.line`, hurt ? LINE_HURT : k.rim || lineOf(color)], [`${shape}.ink`, null]);   // v265: the outline
+  const line = hurt ? LINE_HURT : k.rim || (FULL_SHAPES.has(shape) ? outlineOf(color) : lineOf(color));   // 186c: a full-colour shape's own outline tone
+  layers.push([`${shape}.line`, line], [`${shape}.ink`, null]);   // v265: the outline
   const src = tinted(M.sheet, M.layers, layers, M.size);
   if (!flip) frame(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift);
   else { c.save(); c.translate(x * 2, 0); c.scale(-1, 1); frame(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift); c.restore(); }   // v228: facing left

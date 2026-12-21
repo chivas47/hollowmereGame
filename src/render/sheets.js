@@ -10,7 +10,7 @@ import { MONSTER_FULL } from '../data/monsterSheet.js';
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
-const MONSTER_BODIES = new Set(MONSTER_FULL.map((s) => `${s}.body`));   // 186a: full-colour monster shapes' bodies, the same way
+const MONSTER_BODIES = new Set(MONSTER_FULL.flatMap((s) => [`${s}.body`, `${s}.glow`]));   // 186a: full-colour monster shapes' bodies, the same way; 186b: and glows
 function rampBand(t, colour, w, h, full, soft) {   // 185b: soft for skin (render/ramp.js)
   const d = t.getImageData(0, 0, w, h), px = d.data;
   if (full) { const G = gradient(colour, soft); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const g = px[i] * 3; px[i] = G[g]; px[i + 1] = G[g + 1]; px[i + 2] = G[g + 2]; } }
