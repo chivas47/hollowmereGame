@@ -10,8 +10,9 @@
 # A painting is a list of layers, front first. A layer is a function of (a, s): a runs along the weapon from the pommel
 # (0) to the point (about 42), s across it, negative on the lit upper-left side, both in icon pixels. It answers None
 # (nothing there) or (material, tone), tone 0 dark to 1 light. RAMPS gives each material seven colours whose hue moves
-# from cool shadow to warm light. Wear is part of the painting: chips cut into an edge, rust, dried stains, verdigris,
-# scratches, frayed wraps. Tempering cleans it: `worn` is 1 as forged, less at Honed and Tempered, 0 at Wardsteel.
+# from cool shadow to warm light. Wear is part of the painting: chips cut into an edge, rust, verdigris,
+# scratches, frayed wraps. Better weapons are better kept (CONDITION) and
+# tempering cleans the rest: `worn` runs from 1, a wreck, to 0, as good as new.
 import math, sys
 from PIL import Image
 
@@ -29,7 +30,6 @@ RAMPS = {k: v.split() for k, v in {
   'gold':    '4a1a10 8a4212 c4761a eca428 ffd048 fff092 ffffe0',
   'wardgold':'1e1238 3c2668 62449c 8e6ccc bc9cf0 e4d0ff ffffff',
   'rust':    '2e120e 54200f 863414 b4521c d87a2c eda04a f8c878',
-  'stain':   '20060e 3a0a12 560f16 74181a 902822 a83c2e bc5440',
   'verd':    '14383c 1f5a54 34826e 58aa8a 88cca6 b8e6c4 e0f8e0',
   'brown':   '24100f 45201a 693422 8f4e2c b4713e d29a60 ecc490',
   'blue':    '10143a 1c2a64 2c4896 3f6cc0 6298dc 98c4f0 d4ecff',
@@ -170,27 +170,21 @@ def rust(worn, spots, seed, on=None):
     def f(a, s, m, tone):
         if not worn or (on and m not in on): return None
         for x, y, r in spots:
-            d = math.hypot(a - x, (s - y) * 1.2) / (r * (0.45 + 0.55 * worn))
+            d = math.hypot(a - x, (s - y) * 1.2) / (r * (0.1 + 0.9 * worn))
             if d + noise(a * 0.7, s * 0.7, seed) * 0.9 < 1.05:
                 return 'rust', clamp(0.18 + tone * 0.45 + noise(a * 1.1, s * 1.1, seed + 9) * 0.4 - 0.1)
-        return None
-    return f
-def stain(worn, spots, seed, on=None):
-    """What dried on the edge: dark, thin, ragged, with a drip or two."""
-    def f(a, s, m, tone):
-        if worn < 1 or (on and m not in on): return None
-        for x, y, long, wide in spots:
-            if abs(a - x) < long and abs(s - y) < wide * (1 - (abs(a - x) / long) ** 2) * (0.5 + noise(a * 0.9, 3, seed)):
-                return 'stain', clamp(0.12 + tone * 0.46)
         return None
     return f
 def patina(worn, mat, amount, seed, on, to='verd'):
     def f(a, s, m, tone): return (to, clamp(tone * 0.9)) if worn and m in on and noise(a * 0.55, s * 0.55, seed) < amount * worn else None
     return f
-def scratches(lines, on):
+def bites(worn, chips):
+    """An edge's chips, shallower the better kept it is, none on a weapon as good as new."""
+    return [(a, side, depth * min(1, 0.35 + worn), half) for a, side, depth, half in chips] if worn >= 0.2 else []
+def scratches(worn, lines, on):
     """Light scuffs: (a, s, length, slope)."""
     def f(a, s, m, tone):
-        if m not in on: return None
+        if worn < 0.2 or m not in on: return None
         for x, y, n, k in lines:
             if 0 <= a - x <= n and abs(s - y - (a - x) * k) < 0.42: return m, clamp(tone + (0.32 if tone < 0.7 else -0.35))
         return None
@@ -201,31 +195,31 @@ F = lambda v: (lambda a: v)
 def oldblade(w, t):   # snapped off short, rust in its bites, one arm of its guard gone, a rag for a grip
     top, bot = curve((13, -3.3), (31, -3.3), (36.4, 2.4)), curve((13, 3.3), (36.4, 3.3))
     return [bar('G', 12, 2.8, 6.4, 3.6, 1.6, 0.3), line('linen', [(7.5, 1.6), (7.4, 4), (9.2, 5.6)], (1.8, 1.1), 0.66), grip('linen', 4.4, 11, 2.1, 3.3, -0.9, 1.0),
-            ball('G', 3.2, 0, 2.3), blade('M', 13, 36.4, top, bot, 'both', 1.42, (0.9, 13, 28), [(20, 't', 2.4, 1.8), (27.5, 'b', 2.4, 2)], 22)], \
-           [rust(w, [(14, 2, 3.4), (20, -1.4, 2.6), (27.5, 1.6, 3), (35.5, 1.6, 2.6), (12, -5.4, 1.8)], 3, 'MFG'), scratches([(16, -1.3, 4, 0.2)], 'M')]
+            ball('G', 3.2, 0, 2.3), blade('M', 13, 36.4, top, bot, 'both', 1.42, (0.9, 13, 28), bites(w, [(20, 't', 2.4, 1.8), (27.5, 'b', 2.4, 2)]), 22)], \
+           [rust(w, [(14, 2, 3.4), (20, -1.4, 2.6), (27.5, 1.6, 3), (35.5, 1.6, 2.6), (12, -5.4, 1.8)], 3, 'MFG'), scratches(w, [(16, -1.3, 4, 0.2)], 'M')]
 def shortsword(w, t):   # a leaf blade, swelling before the point
     top, bot = curve((13, -2.8), (22, -2.8), (30, -4), (34, -3.6), (39.4, -1), (40.4, 0)), curve((13, 2.8), (22, 2.8), (30, 4), (34, 3.6), (39.4, 1), (40.4, 0))
     return [ball('J', 11.7, 0, 1.7, facet=True), bar('G', 11.8, 2.8, 6.6, 6.6, -1.8, 0.7), grip('blue', 4.8, 10.6, 1.9), ball('G', 3.2, 0, 2.5),
-            blade('M', 13, 40.4, top, bot, 'both', 1.42, (0.8, 13, 32), [(26, 't', 1.4, 1.2)], 24)], \
-           [stain(w, [(36.5, -1.6, 3.4, 1.3)], 5, 'M'), rust(w, [(14, 2, 2), (26, -2.8, 1.4)], 8, 'MF'), patina(w, 'G', 0.3, 4, 'G')]
+            blade('M', 13, 40.4, top, bot, 'both', 1.42, (0.8, 13, 32), bites(w, [(26, 't', 1.4, 1.2)]), 24)], \
+           [rust(w, [(14, 2, 2), (26, -2.8, 1.4)], 8, 'MF'), patina(w, 'G', 0.3, 4, 'G')]
 def saber(w, t):   # slim and deeply curved, a knuckle bow
     c = lambda a: 3.2 * math.sin(clamp((a - 12) / 29) * math.pi * 0.92) - 2.2 * clamp((a - 30) / 11) ** 2
     top, bot = (lambda a: c(a) - 2.2 * (1 if a < 34 else (41.5 - a) / 7.5)), (lambda a: c(a) + 2.3 * (1 if a < 36 else (41.5 - a) / 5.5))
     return [ball('J', 11.4, 0, 1.4, facet=True), bar('G', 11.2, 2.4, 5, 3.6, 1.2, 0.2), line('G', [(11.5, 3.4), (9.8, 5.2), (6.4, 5.2), (3.8, 3.4), (3, 1)], 1.6, 0.62), grip('linen', 4, 10.2, 1.8, 2.2, 0.5, 0.7), ball('G', 3.2, 0, 2),
-            blade('M', 12, 41.4, top, bot, 'b', 1.42, (0.75, 13, 30), [(27, 'b', 1.3, 1.1)], 20)], \
-           [rust(w, [(14, 1.4, 2)], 11, 'M'), stain(w, [(33, 4, 3.6, 1.4)], 2, 'M'), scratches([(19, 1.2, 5, 0.14), (24, 2, 3, 0.3)], 'M')]
+            blade('M', 12, 41.4, top, bot, 'b', 1.42, (0.75, 13, 30), bites(w, [(27, 'b', 1.3, 1.1)]), 20)], \
+           [rust(w, [(14, 1.4, 2)], 11, 'M'), scratches(w, [(19, 1.2, 5, 0.14), (24, 2, 3, 0.3)], 'M')]
 def cutlass(w, t):   # a butcher's weight at the end, clipped point, a bowl of brass round the hand
     top, bot = curve((13, -2.2), (22, -3), (31, -5.2), (35, -4.6), (39.6, -1.2)), curve((13, 2.6), (24, 3.2), (32, 3.6), (37, 2.4), (39.6, -0.8))
     def bowl(a, s):
         d = math.hypot((a - 11.8) / 0.62, s - 1)
         return ('G', clamp(0.95 if (a + s) < 9.2 and (a + s) > 8 else 0.68 - 0.07 * (s + 1))) if d < 6.2 and a < 12.9 and not (a < 9.6 and s < 2.2) else None
-    return [bowl, grip('red', 4, 11, 2), ball('G', 3, 0, 2.3), blade('M', 12.8, 39.6, top, bot, 't', 1.42, (0.75, 15, 30), [(21, 't', 1.8, 1.4), (28, 't', 1.2, 1)], 25)], \
-           [stain(w, [(33, -4.6, 5, 1.9), (24.6, -3, 2.4, 1)], 7, 'M'), rust(w, [(15, 2.2, 3), (28, 3, 2.4)], 6, 'MF'), patina(w, 'G', 0.32, 2, 'G'), scratches([(18, -0.4, 5, -0.15), (30, 0.4, 5, -0.3)], 'M')]
+    return [bowl, grip('red', 4, 11, 2), ball('G', 3, 0, 2.3), blade('M', 12.8, 39.6, top, bot, 't', 1.42, (0.75, 15, 30), bites(w, [(21, 't', 1.8, 1.4), (28, 't', 1.2, 1)]), 25)], \
+           [rust(w, [(15, 2.2, 3), (28, 3, 2.4)], 6, 'MF'), patina(w, 'G', 0.32, 2, 'G'), scratches(w, [(18, -0.4, 5, -0.15), (30, 0.4, 5, -0.3)], 'M')]
 def greatsword(w, t):   # as wide as a hand, lugs above the guard, a two-hand grip
     top, bot = curve((14, -2.8), (17, -2.8), (17.4, -5.6), (18.8, -4.2), (36, -4.2), (40.2, -0.8), (40.8, 0)), curve((14, 2.8), (17, 2.8), (17.4, 5.6), (18.8, 4.2), (36, 4.2), (40.2, 0.8), (40.8, 0))
     return [ball('J', 12.8, 0, 1.9, facet=True), bar('G', 12.8, 3, 9, 9, 1.6, 0.4), grip('brown', 4.4, 11.4, 1.9, 2.4), ball('G', 3.2, 0, 2.5),
-            blade('M', 14, 40.8, top, bot, 'both', 1.42, (1, 14, 34), [(25.5, 't', 2, 1.6), (32, 'b', 2, 1.6)], 27)], \
-           [rust(w, [(17, 3.6, 2.6), (32, 3, 2), (13, 7.6, 2.4), (12.6, -7.8, 1.5)], 12, 'MG'), stain(w, [(37.5, -2.2, 3, 1.5)], 4, 'M'), scratches([(19.6, -1.8, 4, 0)], 'M')]
+            blade('M', 14, 40.8, top, bot, 'both', 1.42, (1, 14, 34), bites(w, [(25.5, 't', 2, 1.6), (32, 'b', 2, 1.6)]), 27)], \
+           [rust(w, [(17, 3.6, 2.6), (32, 3, 2), (13, 7.6, 2.4), (12.6, -7.8, 1.5)], 12, 'MG'), scratches(w, [(19.6, -1.8, 4, 0)], 'M')]
 def duneblade(w, t):   # knapped volcanic glass: big facets, a scalloped edge, bound in gold
     top, bot = (lambda a: curve((13, -3.6), (34, -4.6), (41.6, 0))(a) + 1.3 * abs(math.sin((a - 13) * 0.55))), curve((13, 3), (34, 3.8), (41.6, 0))
     def glass(a, s):
@@ -236,28 +230,28 @@ def duneblade(w, t):   # knapped volcanic glass: big facets, a scalloped edge, b
         if s < 0.2: return 'M', (0.72 if cut < 2.2 else 0.44) if k % 2 else (0.56 if cut < 2.2 else 0.36)
         return ('F' if s < 1.2 and a < 37 and t >= 2 else 'M'), 0.3 if cut > 3.4 else 0.14
     return [ball('J', 11.6, 0, 1.8, facet=True), bar('G', 11.6, 3, 5.6, 5.6, 3.6, 0), grip('linen', 4.6, 10.2, 1.9, 2.6, 0.8), ball('J2', 3.2, 0, 1.2), ball('G', 3.2, 0, 2.5), line('G', [(18, -4), (19, 3.6)], 1.5, 0.7), glass], \
-           [stain(w, [(36, -3.2, 3, 1.1)], 3, 'M')]
+           []
 def gravewarden(w, t):   # a blade ground from one long bone, a jagged back, a skull below the hand, grave-light in its cracks
     top, bot = curve((13, -3), (33, -3.6), (41.8, 1)), curve((13, 3), (24, 3.6), (35, 3), (41.8, 1.2))
     skull = [ball('K', 2.4, -0.9, 0.8), ball('K', 4.4, -0.9, 0.8), ball('B', 3.4, 0, 3), ]
     return skull + [ball('J', 11.6, 0, 1.6, facet=True), line('B', [(14.6, -8), (11.4, -4.5), (11.4, 4.5), (14.6, 8)], (2.2, 2.2), 0.66), grip('slate', 5.4, 10.4, 1.8, 2.4),
             line('emerald', [(17, 0.6), (20, -0.6), (23, 1), (26, 0)], 0.9, 0.7), line('emerald', [(29, 0.6), (31.4, -0.8), (34, 0.4)], 0.9, 0.7),
-            blade('M', 13, 41.8, top, bot, 'b', 1.42, None, [(30, 'b', 1.42, 1.3), (20.5, 'b', 1.2, 1)], 2, ('t', 4.4, 2.6, 15, 33))], \
-           [patina(w, 'M', 0.26, 15, 'MB', 'bark'), stain(w, [(37, 1.8, 3, 1.2)], 6, 'M')]
-def knife(w, t):   # out of a kitchen: a deep belly, a riveted handle, used at the block
+            blade('M', 13, 41.8, top, bot, 'b', 1.42, None, bites(w, [(30, 'b', 1.42, 1.3), (20.5, 'b', 1.2, 1)]), 2, ('t', 4.4, 2.6, 15, 33))], \
+           [patina(w, 'M', 0.26, 15, 'MB', 'bark')]
+def knife(w, t):   # out of a kitchen: a deep belly, a riveted handle
     top, bot = curve((15, -1.8), (29, -2.4), (35.6, 0.6)), curve((15, 3.8), (17, 4.2), (27, 4), (32, 2.8), (35.6, 0.8))
     return [ball('G', 7.6, 0.4, 0.75), ball('G', 11.6, 0.4, 0.75), pole('brown', 4.6, 14.6, 2.3, lambda a: 0.4 + 0.8 * clamp((7 - a) / 3), 4), ball('brown', 5, 1.2, 2.2), bar('G', 14.8, 1.6, 2.2, 3),
-            blade('M', 15, 35.6, top, bot, 'b', 1.42, None, [(23, 'b', 1.1, 1)], 24)], \
-           [stain(w, [(28.5, 3.2, 4.4, 1.7)], 9, 'M'), rust(w, [(17, -0.6, 2)], 4, 'M'), scratches([(19, 0.6, 4, 0)], 'M')]
+            blade('M', 15, 35.6, top, bot, 'b', 1.42, None, bites(w, [(23, 'b', 1.1, 1)]), 24)], \
+           [rust(w, [(17, -0.6, 2)], 4, 'M'), scratches(w, [(19, 0.6, 4, 0)], 'M')]
 def dirk(w, t):   # a narrow spike with a ring pommel
     top, bot = curve((14, -2.7), (38, -1), (39.6, -0.4)), curve((14, 2.7), (38, 1), (39.6, 0.4))
     return [ring('G', 3.8, 0, 2.1, 1.5), bar('G', 12.8, 2.2, 5, 5, 1.4, 0), ball('G', 14, -5, 1.2), ball('G', 14, 5, 1.2), grip('brown', 5.4, 11.8, 1.7, 2), blade('M', 13.6, 39.6, top, bot, 'both', 1.42, None, [], 40)], \
-           [rust(w, [(15.4, 0.6, 2.4), (25, 1, 1.9), (13.6, 5, 2)], 21, 'MG'), stain(w, [(36, 0, 3, 1)], 2, 'M'), scratches([(19, -0.2, 6, 0)], 'M')]
+           [rust(w, [(15.4, 0.6, 2.4), (25, 1, 1.9), (13.6, 5, 2)], 21, 'MG'), scratches(w, [(19, -0.2, 6, 0)], 'M')]
 def shank(w, t):   # a file broken and ground: saw teeth along the back, twine round a bone
     top, bot = curve((13, -4), (31.6, -4), (37, 1.4)), curve((13, 3), (31, 3.4), (37, 1.6))
     return [ball('J', 12, 0, 1.1, facet=True), line('linen', [(11.4, 1.8), (13.6, 4.8), (11.6, 7)], (1.3, 0.9), 0.7), grip('plum', 9.8, 13.4, 2.5, 1.5, 0.3, 0.6), pole('B', 4, 10, lambda a: 1.8 + 0.5 * abs(a - 7) / 3, seed=9), ball('B', 3.4, -1.4, 1.9), ball('B', 3.4, 1.4, 1.9),
-            blade('M', 13, 37, top, bot, 'b', 1.42, (0.75, 15, 28), [(23, 'b', 1.4, 1.2)], 40, ('t', 4.4, 2.5, 14, 31.6))], \
-           [stain(w, [(30.5, 3, 4.6, 1.8)], 3, 'M'), rust(w, [(15, -1.4, 2.6), (24, -1.6, 1.9)], 17, 'MF')]
+            blade('M', 13, 37, top, bot, 'b', 1.42, (0.75, 15, 28), bites(w, [(23, 'b', 1.4, 1.2)]), 40, ('t', 4.4, 2.5, 14, 31.6))], \
+           [rust(w, [(15, -1.4, 2.6), (24, -1.6, 1.9)], 17, 'MF')]
 def mitefang(w, t):   # the fang itself, ridged and hooked, venom at the point
     cx, cy = 23.5, 5.6
     def fang(a, s):
@@ -271,21 +265,21 @@ def mitefang(w, t):   # the fang itself, ridged and hooked, venom at the point
         rib = (th % 21) < 4.5 and o > -0.35
         return ('F' if -0.3 < o < 0 and t >= 2 else 'M'), clamp(0.97 if o < -0.62 else 0.3 if o < -0.42 else 0.3 if rib else 0.56 + 0.34 * o)
     return [ball('J', 11.6, 0.2, 1.3, facet=True), line('B', [(13, -4.4), (11, -2), (11, 2.4), (13, 5)], (1.7, 1.7), 0.66), grip('plum', 4.4, 10.6, 2, 2.1, 0), ball('B', 3, 0, 2.2), fang], \
-           [stain(w, [(22, 0.6, 5, 1.2)], 4, 'M'), scratches([(15, -2.5, 4, -0.6), (25, -4, 4, 0.35)], 'M')]
+           [scratches(w, [(15, -2.5, 4, -0.6), (25, -4, 4, 0.35)], 'M')]
 def club(w, t):   # a root end, split, banded with iron and driven through with nails
     r = curve((10, 1.9), (18, 2.6), (27, 5.4), (33, 5.8), (37, 4.6), (39.4, 2.4))
     spike = lambda a, s, d: line('I', [(a, s), (a + 1.6, s + d * 4)], (2, 0.7), 0.8)
     return [ball('I', 25, -1.4, 1.3), ball('I', 31, 2.6, 1.3), ball('I', 34.4, -2, 1.3), line('K', [(27, 0.8), (31, -0.4), (35, 0.6), (39.6, -0.2)], (0.5, 1.5), 0.1), grip('brown', 4.6, 11.6, 2.2, 2.3), ball('wood', 3.4, 0, 2.5),
             bar('I', 19.4, 2.8, 3.6, 3.6), pole('wood', 10, 39.4, r, seed=6), spike(24, -4, -1), spike(29.6, 5, 1), spike(24.4, 4.4, 1)], \
-           [rust(w, [(19.4, 2, 2.2), (25.4, -7.4, 1.6), (31, 8.4, 1.8), (25, -1.4, 0.9)], 5, 'I'), stain(w, [(34, -4.4, 3.4, 1.4)], 8, ('wood', 'I'))]
+           [rust(w, [(19.4, 2, 2.2), (25.4, -7.4, 1.6), (31, 8.4, 1.8), (25, -1.4, 0.9)], 5, 'I')]
 def mallet(w, t):   # a river stone, cracked and mossy, lashed crosswise to its haft
     def head(a, s):
         x, y = abs(a - 29.4), abs(s)
         if x > 6.6 or y > 8.6 or x / 6.6 + y / 8.6 > 1.72 or (a > 32.6 and s < -5.6): return None
         return 'stone', clamp(0.62 - 0.045 * s - (0.24 if a > 33.8 or s > 6.6 else 0) + (0.26 if s < -7 or a < 23.8 else 0) + (noise(a * 0.5, s * 0.5, 7) - 0.5) * 0.36)
     runes = [line('rune', [(25, -5.6), (27, -4), (26, -2.6)], 0.9, 0.8), line('rune', [(31, 4), (33, 5), (32, 6.6)], 0.9, 0.8)] if t == 3 else []
-    return runes + [line('L', [(24, -4), (34, 4)], 1.9, 0.66), line('L', [(24, 4), (34, -4)], 1.9, 0.6), line('K', [(25.4, 8.8), (26.6, 6.4), (25.8, 4.4), (27, 3)], (1.3, 0.6), 0.05), head, line('linen', [(7, 2), (6.6, 4.4)], 1.2, 0.6), grip('brown', 4, 11, 2.1, 2.4), pole('wood', 2, 25, 1.9, seed=3)], \
-           [patina(w, '', 0.34, 12, ('stone',), 'moss'), stain(w, [(28, -7, 4, 2)], 5, ('stone',))]
+    return runes + [line('L', [(24, -4), (34, 4)], 1.9, 0.66), line('L', [(24, 4), (34, -4)], 1.9, 0.6), ] + ([line('K', [(25.4, 8.8), (26.6, 6.4), (25.8, 4.4), (27, 3)], (1.3, 0.6), 0.05)] if w >= 0.1 else []) + [head, line('linen', [(7, 2), (6.6, 4.4)], 1.2, 0.6), grip('brown', 4, 11, 2.1, 2.4), pole('wood', 2, 25, 1.9, seed=3)], \
+           [patina(w, '', 0.34, 12, ('stone',), 'moss')]
 def ashstaff(w, t):   # a crook that grew that way, a charm on a cord
     b = lambda a: 0.7 * math.sin(a * 0.3)
     hook = [(29, b(29)), (32, -2.6), (35.6, -3.6), (38.6, -1), (38, 2.6), (34.8, 4), (32.6, 1.8)]
@@ -300,7 +294,7 @@ def thornstaff(w, t):   # briar grown round a dead branch, still in leaf, a rose
     rose = [ball('red', 36.6, -0.6, 1.3), ring('K2', 36.4, 0, 2.2, 0.8), ball('red', 36.2, 0, 3.9)]
     studs = [ball('I', 13, b(13), 1.1), ball('I', 22, b(22), 1.1)]
     return rose + studs + leaves + [line('moss', vine, 1.3, 0.5)] + [grip('L', 8.4, 12, 2, 1.7, 0.4, 0.7, b)] + thorns + [pole('bark', 1.6, 34, lambda a: 1.6, b, 13)], \
-           [stain(w, [(29, -4, 2, 1.6)], 2, ('bark',))]
+           []
 def crystalstaff(w, t):   # a cluster of crystal gripped by roots of silver
     q = lambda pts, tone: poly('C', pts, tone)
     big = [q([(27, 0), (30, -3.4), (36, -2.6), (41.4, 0.2), (36, 0)], 0.86), q([(30, -3.4), (32.6, -4.2), (37, -2.6), (36, -1.6)], 1), q([(27, 0), (36, 0), (41.4, 0.2), (36, 1.6)], 0.56), q([(27, 0), (36, 1.6), (41.4, 0.2), (36.4, 3.2), (30, 3.4)], 0.3)]
@@ -322,7 +316,10 @@ LOOK = {
 }
 ORDER, TIERS, SIZE = list(LOOK), 4, 32
 HELD_W, HELD_H, HAND = 40, 19, (13, 9)   # src/data/sprites.js HELD_SHEET
-WORN = [1, 0.5, 0.2, 0]
+WORN = [1, 0.5, 0.2, 0]   # by tier, of the weapon's own condition below
+# How worn each is as forged, by its damage (src/data/weapons.js): 3 or less 1, to 8 0.6, to 11 0.3, to 17 0.12, better none.
+CONDITION = dict(oldblade=1, knife=1, dirk=1, shortsword=0.6, ashstaff=0.6, shank=0.6, saber=0.3, cutlass=0.3, club=0.3,
+                 mitefang=0.12, thornstaff=0.12, mallet=0.12, gravewarden=0, greatsword=0, crystalstaff=0, duneblade=0)
 BETTER = {'iron': 'brass', 'brass': 'gold', 'gold': 'gold', 'bone': 'gold', 'silver': 'gold'}
 
 FAT = dict(oldblade=0.8, shortsword=0.78, saber=0.78, cutlass=0.85, duneblade=0.85, gravewarden=0.85, knife=0.75, dirk=0.62, shank=0.75)   # in the hand, thin blades keep more of their width
@@ -343,10 +340,10 @@ def ramps(name, tier):
     if tier == 3: r['emerald'] = RAMPS['rune']
     return r
 
-WEAR = ('rust', 'verd', 'stain')
+WEAR = ('rust', 'verd')
 def paint(name, tier, place, w, h, n=1, skip=()):
     """{(x, y): (material, tone)}: every pixel takes the material most of it lies on, at its mean tone. place(x, y) -> (a, s)."""
-    layers, wear = LOOK[name][0](WORN[tier], tier); out = {}
+    layers, wear = LOOK[name][0](WORN[tier] * CONDITION[name], tier); out = {}
     for y in range(h):
         for x in range(w):
             seen = {}
