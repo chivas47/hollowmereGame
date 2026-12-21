@@ -761,6 +761,19 @@ Nuno asked (20 December 2026) for a review of character creation and its art. Ev
 | 185e | Neighbours' own eye colours | polish | done ([#582](https://github.com/chivas47/hollowmereGame/pull/582)) | Nuno asked (20 December 2026), after 185a: every neighbour had the default dark brown. Each gets one of the creator's nine swatches (data/npcs.js `eyeColour`), about half brown, relatives alike. Looks only. Evidence: docs/sketches/185e-neighbour-eyes.png. |
 | 185f | Eye colour on the iris alone | polish | done ([#586](https://github.com/chivas47/hollowmereGame/pull/586)) | Find 76. Nuno asked (20 December 2026): the eye colour reached the brows; the eyes should be 8 pixels, 4 for each. The lid line and the brow pixel are no longer eye; round eyes are 2 x 2 each. |
 
+## Monsters in the people's style (December 2026)
+
+Nuno asked (21 December 2026): with the people repainted, the monsters need to feel like the same game (find 77). His pick: option 1, a full-colour repaint like the people's, piloted on the slime by Claude. Each shape keeps its frames, size class and behaviour; only the art changes. The order below groups shapes that share a problem.
+
+| Item | What | Kind | Status | Notes |
+|---|---|---|---|---|
+| 186a | Full-colour monster pipeline; the slime pilot | polish | in review | art/monsters3/ and tools/sprites/monsters.py (body by hue, greys by brightness, as person_full.py), the gradient map for those bodies in render/sheets.js, the slime drafted by tools/sprites/monster3_draft.py. Sets the style for the rest. |
+| 186b | The slime family: moss slime, ember slime | polish | needs decision | Needs a glow part in full-colour art (the ember slime's sparks). The Mossmother wears the moss slime. |
+| 186c | Dark kinds and their rims | polish | needs decision | bat, beetle, gloomhound, mite, puff, spitter (and their siblings): a full-colour outline in the body's darkest tone vanishes on the Hollow's floor, so the pipeline needs the rim (87c1) as an outline band. |
+| 186d | Beasts and chargers | polish | needs decision | boar, bull, ram, hound, scuttler, bristle, magmaram, rimehorn, crab, cragshell, shell. |
+| 186e | The undead and spirits | polish | needs decision | skeleton, rattler, wraith, haunt, shade, shambler, wisp, frostwisp, drowned regent, tomb king. |
+| 186f | Everything else | polish | needs decision | the rest (golem, sprite, rex, serpent, mole, lurker, dust devil, ash swarm, the spitters, moth, wasp, gourd, stump, bramble, stormwing). |
+
 ## Done
 
 | Item | PR |

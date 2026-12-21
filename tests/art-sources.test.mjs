@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { MONSTER_LAYERS } from '../src/data/monsterSheet.js';
+import { MONSTER_LAYERS, MONSTER_FULL } from '../src/data/monsterSheet.js';
 import { PERSON3 as PERSON } from '../src/data/personSheet3.js';
 
 const size = (path) => { const b = readFileSync(path); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };   // PNG IHDR
@@ -13,9 +13,11 @@ const gpl = (path) => readFileSync(path, 'utf8').split('\n').filter((l) => /^\s*
 
 test('every monster shape has its art, a strip of four 24 px frames', () => {
   const shapes = [...new Set(MONSTER_LAYERS.map((l) => l.split('.')[0]))];
-  const files = readdirSync('art/monsters').filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4));
-  assert.deepEqual(files.sort(), [...shapes].sort());
-  for (const s of shapes) assert.deepEqual(size(`art/monsters/${s}.png`), [96, 24], s);
+  const names = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4));
+  const keyed = names('art/monsters'), full = names('art/monsters3');   // 186a: full-colour shapes in art/monsters3/
+  assert.deepEqual([...keyed, ...full].sort(), [...shapes].sort(), 'each shape drawn once, in one of the two folders');
+  assert.deepEqual(full.sort(), [...MONSTER_FULL].sort(), 'the sheet knows which shapes are full colour');
+  for (const s of shapes) assert.deepEqual(size(`art/${full.includes(s) ? 'monsters3' : 'monsters'}/${s}.png`), [96, 24], s);
 });
 
 // 183f: people are drawn in full colour in art/person3/ (tools/sprites/person_full.py): every sheet there is whole

@@ -59,6 +59,15 @@ One shape can serve several monsters, tinted differently (the beetle shape is al
 
 **A new monster:** save `art/monsters/<shape>.png`, rebuild, and give it an entry in `MONSTERS.kinds`, plus the monster's own data.
 
+### Full colour: `art/monsters3/` (roadmap 186)
+
+Monsters are being repainted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: four 24 x 24 frames, feet on the bottom row, no shadow.
+
+- **Paint the body in one hue family**, outline included: light and shade are brightness. The build stores each body pixel as a grey, by where its brightness falls among the body's (the darkest 0, the median 204, the brightest 255). The game then recolours it per monster with the people's gradient map, so the darkest tone becomes the colour's own outline and shading turns cool in shadow and warm in light. Paint most of the body in its middle tone, which is the colour each monster is given.
+- **Everything else is drawn exactly as painted:** black, white, and any colour more than 45 degrees of hue from the body (eyes, a mouth, cheeks, a shine, moss).
+- **Not yet:** a glow part, and the lighter rim the dark kinds use on the Hollow's floor. The first shapes that need them will add them.
+- **The slime** (186a) is the pilot, drafted by `tools/sprites/monster3_draft.py`. That script is only for starting over. From now on the PNG is the source: edit it by hand.
+
 ## For whoever works on the scripts
 
 `tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.
