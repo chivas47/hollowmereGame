@@ -778,7 +778,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 187 | Weapon art, icons and in the hand | polish | in review | Nuno, 21 December 2026: the weapon art needs an upgrade; check how weapons look held. Find 79. New icons, a second sheet for the hand (weapons-held.png, true lengths) turned pixel by pixel (render/heldArt.js), weapons pass behind the farmer, `tools/weapon_sweep.mjs` photographs them all in play. Nuno on the first pass: still subpar; use all colours, unique, worn, rusted, a defined blade. Second pass: 32 x 32 icons painted by material (tools/sprites/weapons.py), with chips and rust that tempering cleans off. Then: no blood or stains, better weapons pristine or almost (wear follows damage, CONDITION). Tools keep the turned 16 px icon. Evidence: docs/sketches/187-weapons.png. |
+| 187 | Weapon art, icons and in the hand | polish | in review | Nuno, 21 December 2026: the weapon art needs an upgrade; check how weapons look held. Find 79. New icons, a second sheet for the hand (weapons-held.png, true lengths) turned pixel by pixel (render/heldArt.js), weapons pass behind the farmer, `tools/weapon_sweep.mjs` photographs them all in play. Nuno on the first pass: still subpar; use all colours, unique, worn, rusted, a defined blade. Second pass: 32 x 32 icons painted by material (tools/sprites/weapons.py), with chips and rust that tempering cleans off. Then: no blood or stains, better weapons pristine or almost (wear follows damage, CONDITION). The old blade then lost half its rust. PR: https://github.com/chivas47/hollowmereGame/pull/592. Tools keep the turned 16 px icon. Evidence: docs/sketches/187-weapons.png. |
 
 ## Done
 
