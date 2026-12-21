@@ -463,6 +463,15 @@ function wake(m) {
   emit('monster:wake', { x: m.x, y: m.y });
 }
 
+// How a combo step st of a weapon kind is drawn (playAnim's options): last, the finisher; base, the swing's seconds.
+// Shared with tools/weapon_sweep.mjs, so its photographs show the swings the game plays.
+export function swingLook(kind, st, last, base, tier = 0) {
+  const arc = st.chop ? CHOP.arc : st.arc;
+  return { gate: false, dur: base * (st.spin ? 1.3 : 1), from: arc[0], to: arc[1], strike: st.slam ? 0.4 : st.chop ? 0.3 : 0.1,
+    weapon: kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier,
+    sweep: st.sweep, chop: !!st.chop, overhead: !!st.slam };
+}
+
 function strike() {
   const wk = weaponKind(), kind = weapon().kind, steps = COMBO[kind] || COMBO.sword, fb = forgeBonus();
   const f = fighter();
@@ -475,20 +484,17 @@ function strike() {
   moveBox(me(), dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side). v420: so is the club's
   // overhead slam facing up or down, seen end on (v424: playAnim's overhead, shared with the tools).
-  const arc = st.chop ? CHOP.arc : st.arc;
   // v414: a blow that comes down or out lands when the weapon gets there (CHOP.land, STAB.land, SLAM.land of the
   // swing), not on the press; the farmer is rooted until then, so where they stand is where it lands.
   // v422: a spin with a dash slides the farmer forward over DASH.share of it first and strikes where the slide ends.
   const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : st.dash ? DASH.share : 0;
-  const dur = base * (st.spin ? 1.3 : 1);
+  const dur = swingLook(kind, st, last, base).dur;
   if (st.dash) {   // v423: only as far as it takes, so the slide never carries the farmer into what it can already reach
     const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)) : [];
     const go = dashFor(me().x, me().y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
     f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
   }
-  playAnim('sword', { gate: false, dur, from: arc[0], to: arc[1], strike: st.slam ? 0.4 : st.chop ? 0.3 : 0.1, root: Math.max(base * 0.6, dur * landAt),
-    weapon: kind === 'sword' ? 'sword' : kind, trail: !st.thrust, spin: st.spin, thrust: st.thrust, reach: st.spin ? 14 : 12, fin: last, slam: st.slam, tier: tierOf(),
-    sweep: st.sweep, chop: !!st.chop, overhead: !!st.slam });
+  playAnim('sword', { ...swingLook(kind, st, last, base, tierOf()), root: Math.max(base * 0.6, dur * landAt) });
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   const blow = () => {
     if (f.dash) { moveBox(me(), f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame

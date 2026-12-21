@@ -152,7 +152,9 @@ Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprit
 
 **tools.png**, 176 x 80: tool and weapon icons, 16 x 16, a column per tool in the order of `TOOLS_SHEET.order` and a row per upgrade tier (`TOOLS_SHEET.tiers`, data/upgrades.js order), built by `tools/sprites/tools.py`: each tier recolours the metal (copper, steel, gold, umbrite) or the rod's wood (bamboo, ashwood, ironwood); a tool past its last tier repeats it. The hotbar, the Bag and the hand draw the tier you own (`toolTier`). Draw the handle at the bottom left and the head at the top right: the same picture is held in the hand and rotated when swinging. v426: the last two columns, `pickEnd` and `axeEnd`, are the pick and the axe seen end on, their heads in line with the handle, drawn while they come down facing up or down (data/animation.js SWINGS `endOn`); they never show in the hotbar.
 
-**weapons.png**, 192 x 64: 16 x 16 pictures, a column per weapon in the order of `WEAPONS_SHEET.order` (the keys of `WEAPONS` in `src/data/weapons.js`) and a row per temper tier (as forged, Honed, Tempered, Wardsteel), built by `tools/sprites/weapons.py` from flat drawings turned onto the diagonal. Drawn like tools.png: the grip at the bottom left through (4, 12), the head at the top right. The hotbar's weapon slot and the weapon in your hand show the one you use; tools.png's sword, dagger and club stand in until it loads.
+**weapons.png**, 256 x 64: the weapons' icons, 16 x 16, a column per weapon in the order of `WEAPONS_SHEET.order` (the keys of `WEAPONS` in `src/data/weapons.js`) and a row per temper tier (as forged, Honed, Tempered, Wardsteel), built by `tools/sprites/weapons.py`. Drawn on the diagonal like tools.png, with a 1 px margin for the outline.
+
+**weapons-held.png**, 128 x 176: the same weapons in the farmer's hand, 32 x 11 (`HELD_SHEET`), a row per weapon and a column per tier, from the same script. Each lies flat, pointing right, at its true length, with the hand's pixel at (7, 5) and no outline: `src/render/heldArt.js` turns it to each angle of a swing and outlines it after. Until it loads, the icon is turned instead.
 
 **packet.png**, 16 x 48: the seed packet in three 16 px bands like furniture.png: main (tinted to the crop's colour), second (its top colour, or its colour), ink.
 
@@ -250,7 +252,7 @@ Lit bombs use the bomb frames of placed.png.
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |
 | tools.png | Hollowmere Farm (original, v90; redrawn v211) | same as the game |
-| weapons.png | Hollowmere Farm (original, v293) | same as the game |
+| weapons.png, weapons-held.png | Hollowmere Farm (original, v293; redrawn in 187) | same as the game |
 | packet.png | Hollowmere Farm (original, v90; redrawn v213) | same as the game |
 | alders.png | Hollowmere Farm (original, v91; redrawn v199) | same as the game |
 | fences.png, fixtures.png | Hollowmere Farm (original, v91; redrawn v205) | same as the game |

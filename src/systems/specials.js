@@ -50,10 +50,10 @@ export function special(who = 'you') {
       whirl(me().x, me().y, sp.radius);   // v421: as the combo's spin
     } else if (kind === 'club') {
       st.slamT = sp.windup;
-      playAnim('sword', { gate: false, dur: sp.windup + 0.15, from: -1.6, to: 0.4, strike: 0.9, root: sp.windup, weapon: 'club', trail: false, reach: 12 });
+      playAnim('sword', { gate: false, dur: sp.windup + 0.15, from: -100, to: 25, strike: 0.7, root: sp.windup, weapon: 'club', trail: false, reach: 12, sweep: false, overhead: true });   // 187: raised overhead (degrees, not the radians it had), then down
     } else {
       blockOf(who).block = sp.block * (wearing('bracering') ? 2 : 1);   // v230: the brace ring
-      playAnim('sword', { gate: false, dur: sp.block, from: -0.2, to: -0.2, strike: 1, root: sp.block * 0.5, weapon: 'sword', trail: false, reach: 10 });
+      playAnim('sword', { gate: false, dur: sp.block, from: -65, to: -65, strike: 1, root: sp.block * 0.5, weapon: 'sword', trail: false, reach: 10, sweep: false });   // 187: held up in front
       ring(me().x, me().y - 6, 'rgba(220,236,255,.9)', 12, sp.block);
     }
     emit('sfx', 'sword');
@@ -66,7 +66,7 @@ const blow = (x, y, reach) => emit('special:blow', { map: mapNow(), x, y, reach 
 
 function stab(sp) {
   const [dx, dy] = DIRS[me().dir], px = me().x + dx * 12, py = me().y - 4 + dy * 12;
-  playAnim('sword', { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: true, reach: 14 });
+  playAnim('sword', { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: 8, reach: 14, sweep: false });
   if (strikeArea(px, py, sp.reach, sp.mult, 0.5, [dx, dy])) holdSwing(HIT_STOP / 2);
   blow(px, py, sp.reach);
   emit('sfx', 'swingDagger');   // v280

@@ -11,7 +11,7 @@ import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
 import { outfitPal } from './clothing.js';
 import { rooted } from './animation.js';
 import { lean } from './wind.js';
-import { drawHeld, drawRod, drawCrafted, swingAngle, heldAngle, handPoint, drawTinted } from '../render/animation.js';
+import { drawHeld, heldBehind, trailBehind, drawRod, drawCrafted, swingAngle, heldAngle, handPoint, drawTinted } from '../render/animation.js';
 import { drawHeldPose } from '../render/holding.js';
 import { DIRS, OPPOSITE } from '../core/constants.js';
 import { MOTION, HURT, RUN } from '../data/animation.js';
@@ -139,13 +139,16 @@ function drawBody(c, x, y, moving) {
     ox = dx * lean; oy += dy * lean;
   }
   const held = a && SWUNG.has(a.kind);
-  const behind = held && a.dir === 'up';
-  if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: false });
+  const behind = held && heldBehind(a);
+  const trails = behind && trailBehind(a);
+  if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: trails });
   if (mine() && a?.kind !== 'rod' && me().dir === 'up') drawRod(c, x, y, me().dir, rodBend());
   const tail = !a && M.tail, still = !a && !moving && !tail && !mine() && M.idle > 0.4;
   const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, me().dir) : null;
   const dir = a ? a.dir : tail ? tail.a.dir : pose ? pose.dir : shown();
   const body = still ? standing(pose || { rise: 0, step: 0, tilt: 0 }, leanOf(ME), breathOf(MY_BREATH, performance.now() / 1000)) : {};
+  const tailBehind = !!tail && tail.a.kind === 'sword' && heldBehind(tail.a);
+  if (tailBehind) { c.save(); c.globalAlpha = tail.t / MOTION.lower; drawHeld(c, tail.a, x, y, null, { drawEffects: false }); c.restore(); }   // 187: a weapon that ended behind you fades there
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
   drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
   if (face) drawFace(c, hx, hy, dir, pal, face.kind, face.k);
@@ -153,14 +156,14 @@ function drawBody(c, x, y, moving) {
     if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);
     if (idle) drawIdle(c, hx, hy, dir, pal, idle.kind, idle.k);
   }
-  if (tail) lowered(c, tail, x, y);
-  if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind);
+  if (tail) lowered(c, tail, x, y, !tailBehind);
+  if (held) drawCarried(c, a, x + ox, y + oy, pal, !behind, !trails);
   if (mine() && a?.kind !== 'rod') G.rodTip = drawRodCarried(c, x, y, me().dir, rodBend(), pal, me().dir !== 'up');
   if (a?.kind === 'rod') G.rodTip = handPoint(x + ox, y + oy, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
   if (a?.kind === 'crafted') drawCrafted(c, x, y, a.item, a.t / a.dur);
 }
-function drawCarried(c, a, x, y, look, drawItem = true) {
-  drawHeldPose(c, { px: x, py: y, dir: a.dir, look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem }));
+function drawCarried(c, a, x, y, look, drawItem = true, drawEffects = true) {
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects }));
 }
 function drawRodCarried(c, x, y, dir, bend, look, drawPole = true) {
   let tip;
@@ -168,8 +171,8 @@ function drawRodCarried(c, x, y, dir, bend, look, drawPole = true) {
   return tip;
 }
 // v115: the tool fading from the hand at the end of its swing, instead of vanishing.
-function lowered(c, tail, x, y) {
-  c.save(); c.globalAlpha = tail.t / MOTION.lower; drawCarried(c, tail.a, x, y, outfitPal(G.S.profile, G.S.outfit)); c.restore();
+function lowered(c, tail, x, y, drawItem) {
+  c.save(); c.globalAlpha = tail.t / MOTION.lower; drawCarried(c, tail.a, x, y, outfitPal(G.S.profile, G.S.outfit), drawItem); c.restore();
 }
 const SWUNG = new Set(['hoe', 'pick', 'axe', 'can', 'sword', 'rod', 'pan']);
 const mine = () => G.fishing && !G.fishing.p2;   // v134: a line of yours, not the second farmer's

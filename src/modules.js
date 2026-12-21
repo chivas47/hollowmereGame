@@ -458,6 +458,7 @@ export const GAME_MODULES = [
   './audio/mixer.js',
   './data/music.js',
   './data/personSheet3.js',
+  './render/heldArt.js',
   './data/surfaces.js',
   './data/bands.js',
   './data/topics.js',

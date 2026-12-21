@@ -331,7 +331,8 @@ src/
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
     arcade.js         the arcade cabinets' screens (v70)
-    animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons), the rod (drawRod), the crafted pose, item pictures, particles and labels (drawFx)
+    heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle
+    animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons; 187: weapons from heldArt.js, heldBehind: drawn before the body), the rod (drawRod), the crafted pose, item pictures, particles and labels (drawFx)
     title.js          v271: the title screen's living valley (drawn in code, scaled up pixelated)
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawPenAnimal from birds.png and penstock.png (code art until they load)
@@ -402,6 +403,7 @@ tools/
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
+  weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
   preload.mjs         the module preload lists: index.html (title) and src/modules.js (game); --check fails if stale. Run after adding, removing or renaming a module or changing its imports
   release.mjs         v233: dist/hollowmere-itch.zip for itch.io: only the game's files, index.html at the root, itch's limits checked
   render_audio.mjs    v317: records the generated sounds into assets/audio/ (v342: a pool's first file only)
