@@ -767,7 +767,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 
 | Item | What | Kind | Status | Notes |
 |---|---|---|---|---|
-| 186a | Full-colour monster pipeline; the slime pilot | polish | in review | art/monsters3/ and tools/sprites/monsters.py (body by hue, greys by brightness, as person_full.py), the gradient map for those bodies in render/sheets.js, the slime drafted by tools/sprites/monster3_draft.py. Sets the style for the rest. |
+| 186a | Full-colour monster pipeline; the slime pilot | polish | in review ([#588](https://github.com/chivas47/hollowmereGame/pull/588)) | art/monsters3/ and tools/sprites/monsters.py (body by hue, greys by brightness, as person_full.py), the gradient map for those bodies in render/sheets.js, the slime drafted by tools/sprites/monster3_draft.py. Sets the style for the rest. |
 | 186b | The slime family: moss slime, ember slime | polish | needs decision | Needs a glow part in full-colour art (the ember slime's sparks). The Mossmother wears the moss slime. |
 | 186c | Dark kinds and their rims | polish | needs decision | bat, beetle, gloomhound, mite, puff, spitter (and their siblings): a full-colour outline in the body's darkest tone vanishes on the Hollow's floor, so the pipeline needs the rim (87c1) as an outline band. |
 | 186d | Beasts and chargers | polish | needs decision | boar, bull, ram, hound, scuttler, bristle, magmaram, rimehorn, crab, cragshell, shell. |
