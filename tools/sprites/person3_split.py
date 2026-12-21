@@ -13,6 +13,8 @@ PAINT = {(163, 226, 214): ('L', 'shirt'), (136, 186, 185): ('C', 'shirt'), (107,
          (250, 208, 206): ('S', 'skin'), (218, 146, 128): ('s', 'skin'),
          (148, 82, 70): ('P', 'pants'), (98, 48, 52): ('p', 'pants'),
          (112, 80, 58): ('B', 'shoes'), (74, 52, 40): ('b', 'shoes'),
+         (0, 0, 160): ('U', 'eye'), (60, 80, 230): ('E', 'eye'), (150, 170, 255): ('e', 'eye'),   # an iris: pupil, the colour picked, its lit part
+         (255, 255, 255): ('W', 'white'), (198, 196, 218): ('w', 'white'),   # an eye's white and its shade under the lid; a glint is white too
          (30, 15, 38): ('i', 'ink')}   # an eyelid's line, drawn as is
 def part(p, y, view, x=0):
     if tuple(p[:3]) in PAINT: return PAINT[tuple(p[:3])][1]

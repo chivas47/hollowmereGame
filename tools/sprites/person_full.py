@@ -129,18 +129,6 @@ def with_iris(px):
     near = lambda x, y: (x - 1, y) in eye or (x + 1, y) in eye
     return {q: (('eye', c) if k not in ('eye', 'white') and maroon(c) and near(*q) else (k, c)) for q, (k, c) in px.items()}
 
-# 185f: facing you, the round eyes (and the lashes, drawn on them) are a 2 x 2 iris each, 8 pixels for the pair (Nuno):
-# the blue column and the column inward of it, the inner one in the iris's dark shade where the art left a white.
-SQUARE_IRIS = {'round', 'lashes'}
-def square_iris(px):
-    eye = [(q, c) for q, (k, c) in px.items() if k == 'eye']
-    dark = min((c for _, c in eye), key=lum)
-    out = dict(px)
-    for (x, y), _ in eye:
-        if any(q[1] == y and (q[0] < CX) == (x < CX) and q[0] != x for q, _ in eye): continue   # already two wide
-        out[(x + 1 if x < CX else x - 1, y)] = ('eye', dark)
-    return out
-
 def hair_styles(hair):
     """183d: {name: {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/hair.png: each hair style as what it
     adds to the scalp, each beard as what it adds to the short hair. Skin colours the scalp has stay skin (an ear a
@@ -172,6 +160,9 @@ def face_styles(faces, stand):
     """{(kind, style): {view: {(x, y): (layer, rgba)}}} at the stand, from art/person3/faces.png."""
     base = {view: cell(faces, i, 0) for i, view in enumerate(FACE_VIEWS)}
     round_eye = {view: {q for q, (k, _) in stand[view].items() if k in ('eye', 'white')} for view in FACE_VIEWS}
+    # 188: an eye is painted in its own exact colours (person3_split.py PAINT), so it is taken whole, also where it is
+    # the same as the first row's
+    eye_paint = {c for c, (_, part) in SPLIT.PAINT.items() if part in ('eye', 'white', 'ink')}
     # 185f: a maroon pixel touching the iris but off its row (above it, under the fringe) is the brow's: drawn in the
     # brow colour by every eye style, not the eye colour
     def lash(view):
@@ -185,7 +176,8 @@ def face_styles(faces, stand):
         for i, view in enumerate(FACE_VIEWS):
             im, v = cell(faces, i, r), ART_ROW[view]
             keep = {(x, y) for x in range(W) for y in range(H) if im.getpixel((x, y)) != base[view].getpixel((x, y))}
-            if kind == 'eyes': keep |= round_eye[view] | brow_px[view]
+            if kind == 'eyes':
+                keep |= round_eye[view] | brow_px[view] | {(x, y) for x in range(W) for y in range(NECK) if im.getpixel((x, y))[:3] in eye_paint}
             px = {}
             for x, y in keep:
                 p = im.getpixel((x, y))
@@ -195,7 +187,6 @@ def face_styles(faces, stand):
             if kind == 'eyes' and not any(k == 'eye' for k, _ in px.values()):   # 185f: a slit eye's iris is its navy pixel
                 px = {q: (('eye', c) if k == 'ink' and navy(c) else (k, c)) for q, (k, c) in px.items()}
             if kind == 'eyes': px = with_iris(px)   # 185a
-            if kind == 'eyes' and style in SQUARE_IRIS and view == 'down': px = square_iris(px)   # 185f
             out[(kind, style)][view] = px
     return out
 
@@ -220,7 +211,7 @@ WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt':
               'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
               'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
               'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
-RANGE = {'shirt': (15, 120, 255), 'eye': (0, 4, 184), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
+RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
 
 def anchors(st):
     d, r = st['down'], st['right']
@@ -339,8 +330,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     grey = greys({**stand, 'short': hairs['hair:short']['down']})   # the hair's range: the short hair, as Nuno drew it
     grey['brow'] = grey['beard'] = grey['hair2'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
     # 188: fixed ranges, so repainting one view does not shift another's shades. The shirt's and the iris's are those of
-    # Nuno's body.png of 183f (the iris's as 185f set it: the colour picked on the blue column, its dark side a shade
-    # under); the trousers' and shoes' put the lit paint of body.png at the colour picked, its shade halfway to the line.
+    # Nuno's body.png of 183f (the iris's from its paint in person3_split.py: pupil, the colour picked, its lit part);
+    # the trousers' and shoes' put the lit paint of body.png at the colour picked, its shade halfway to the line.
     grey.update({k: fitted(*v) for k, v in RANGE.items()})
     styles = face_styles(faces, stand)
     hairs.update(hair_tones(hairs, stand))   # 183f

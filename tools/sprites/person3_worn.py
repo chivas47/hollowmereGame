@@ -29,7 +29,6 @@ EXTRA_PART = {'glasses': 'extra', 'glasses-square': 'extra', 'sunglasses': 'extr
               'satchel': 'gear'}
 EXTRA_LAYER = {'scarf': ('scarf', 'DM L'), 'satchel': ('bag', 'DML'), 'studs': ('jewel', 'gGc'), 'drops': ('jewel', 'gGc'),
                'hoops': ('jewel', 'gGc'), 'chain': ('jewel', 'gGc'), 'pendant': ('jewel', 'gGc')}   # tinted letters
-IRIS = (80, 78, 254)   # 188: the iris seen through a lens takes the look's eye colour, as a bare eye does
 SKIN_ADDED = {(246, 196, 180), (222, 158, 140), (176, 104, 96)}   # bare skin the outfit drafts paint (shins, forearms)
 
 def diff(im, base, skip=None):
@@ -74,7 +73,7 @@ def extras():
         for view in P.VIEWS:
             c = P.ART_ROW[view]
             px = diff(P.cell(sheet, c, r), P.cell(hair, c, short))
-            out.setdefault(part, {})[view] = {q: (layer if p[:3] in tinted else 'eye' if p[:3] == IRIS else 'ink', p) for q, p in px.items()}   # 188
+            out.setdefault(part, {})[view] = {q: (layer if p[:3] in tinted else 'eye' if P.SPLIT.PAINT.get(p[:3], ('', ''))[1] == 'eye' else 'ink', p) for q, p in px.items()}   # 188
     return out
 
 def outfits(body):
