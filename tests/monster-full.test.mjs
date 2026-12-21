@@ -16,9 +16,10 @@ const band = (name) => {   // the band's opaque pixels over its four frames, as 
   return out;
 };
 
-test('the slime family, the dark kinds, the beasts and the chargers are drawn in full colour', () => {
+test('the slime family, the dark kinds, the beasts, the chargers, the undead and the spirits are drawn in full colour', () => {
   for (const s of ['slime', 'mossslime', 'emberslime', 'bat', 'beetle', 'hound', 'mite', 'puff', 'spitter',
-    'boar', 'bull', 'ram', 'scuttler', 'bristle', 'magmaram', 'crab', 'crabrock', 'cragshell', 'shell']) assert.ok(MONSTER_FULL.includes(s), s);
+    'boar', 'bull', 'ram', 'scuttler', 'bristle', 'magmaram', 'crab', 'crabrock', 'cragshell', 'shell',
+    'skeleton', 'rattler', 'wraith', 'haunt', 'shade', 'shambler', 'wisp', 'frostwisp']) assert.ok(MONSTER_FULL.includes(s), s);
 });
 
 test('a full-colour shape has its body and glow as greys (its colour at 204) and its outline on the line band', () => {
@@ -26,7 +27,7 @@ test('a full-colour shape has its body and glow as greys (its colour at 204) and
     for (const part of ['body', 'glow']) {
       if (!MONSTER_LAYERS.includes(`${s}.${part}`)) { assert.notEqual(part, 'body', `${s} has a body`); continue; }
       const px = band(`${s}.${part}`);
-      assert.ok(px.length > 8, `${s}.${part} is drawn`);
+      assert.ok(px.length > 0, `${s}.${part} is drawn`);   // a glow can be two eyes (the shade: 8 pixels over four frames)
       assert.ok(px.every(([r, g, b]) => r === g && g === b), `${s}.${part} is grey`);
       const greys = px.map(([r]) => r), mode = [...new Set(greys)].sort((a, b) => greys.filter((g) => g === b).length - greys.filter((g) => g === a).length)[0];
       if (part === 'body') assert.equal(mode, 204, `${s}: its main tone is the colour`);
