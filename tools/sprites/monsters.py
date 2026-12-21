@@ -52,7 +52,8 @@ def cells(kind, f):
 # as a grey by where its brightness falls in the body's range (the darkest 0, its most used tone 204, the brightest 255) and
 # recoloured in the game by gradient map (render/ramp.js gradient), so the darkest tone becomes the colour's outline and
 # every shade drawn survives. A glow is painted in violet to magenta (is_glow) and tinted to the kind's glow colour.
-# Black, white and any other hue (eyes, a mouth, cheeks, a shine) are drawn as they are.
+# The darkest body tone is the outline (186c), drawn in the kind's rim if it has one. Black, white and any other hue
+# (eyes, a mouth, cheeks, a shine) are drawn as they are.
 def _hls(c):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return h * 360, l, s
@@ -70,14 +71,18 @@ def full_cells(kind):
     is_body = lambda c: not is_glow(c) and _hls(c)[2] > 0.25 and _hue_gap(_hls(c)[0], main) <= 45 and not (_hls(c)[1] > 0.93)
     ls = sorted(lum(c) for fr in px for c in fr.values() if is_body(c))
     lo, hi = ls[0], ls[-1]
-    mid = max(set(ls), key=ls.count)   # the tone most of the body is painted in is the monster's colour (a median can land on a shade)
+    inner = [L for L in ls if L != lo] or ls   # 186c: not the outline (a thin bat's outline outnumbers each of its tones)
+    mid = max(set(inner), key=inner.count)   # the tone most of the body is painted in is the monster's colour (a median can land on a shade)
     grey = lambda L: round(204 * (L - lo) / (mid - lo or 1)) if L <= mid else round(204 + 51 * (L - mid) / (hi - mid or 1))
     # 186b: the glow's greys from black, not from its darkest pixel: a glow's dim tone is a dimmer light, not an outline
     gs = sorted(lum(c) for fr in px for c in fr.values() if is_glow(c))
     if gs:
         gmid, ghi = max(set(gs), key=gs.count), gs[-1]
         glow = lambda L: min(204, round(204 * L / gmid)) if L <= gmid else round(204 + 51 * (L - gmid) / (ghi - gmid or 1))
-    part = lambda c: ('glow', glow(lum(c))) if is_glow(c) else ('body', grey(lum(c))) if is_body(c) else ('ink', c)
+    # 186c: the body's darkest tone is its outline, on the line band: the game draws it in the kind's rim (a dark kind's
+    # lighter outline on the Hollow's floor) or else the outline tone of the body's own colour, as the body's grey 0 would be
+    part = lambda c: (('glow', glow(lum(c))) if is_glow(c) else (('line', 255) if lum(c) == lo else ('body', grey(lum(c))))
+                      if is_body(c) else ('ink', c))
     _full[kind] = [{q: part(c) for q, c in fr.items()} for fr in px]
     return _full[kind]
 
@@ -104,7 +109,7 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
     for kind in SHAPES:
         if kind in FULL:   # 186a
             for f, fr in enumerate(full_cells(kind)):
-                for (x, y), (L, v) in fr.items(): put(kind, L, f, x, y, (v, v, v, 255) if L in ('body', 'glow') else v)
+                for (x, y), (L, v) in fr.items(): put(kind, L, f, x, y, (v, v, v, 255) if L in ('body', 'glow', 'line') else v)
             continue
         for f in range(F):
             for (x, y), ch in cells(kind, f).items():
