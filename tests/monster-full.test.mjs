@@ -16,10 +16,9 @@ const band = (name) => {   // the band's opaque pixels over its four frames, as 
   return out;
 };
 
-test('the slime family, the dark kinds, the beasts, the chargers, the undead and the spirits are drawn in full colour', () => {
-  for (const s of ['slime', 'mossslime', 'emberslime', 'bat', 'beetle', 'hound', 'mite', 'puff', 'spitter',
-    'boar', 'bull', 'ram', 'scuttler', 'bristle', 'magmaram', 'crab', 'crabrock', 'cragshell', 'shell',
-    'skeleton', 'rattler', 'wraith', 'haunt', 'shade', 'shambler', 'wisp', 'frostwisp']) assert.ok(MONSTER_FULL.includes(s), s);
+test('every monster is drawn in full colour (186f: the last of them)', () => {
+  const shapes = [...new Set(MONSTER_LAYERS.map((l) => l.split('.')[0]))];
+  assert.deepEqual(shapes.filter((s) => !MONSTER_FULL.includes(s)), []);
 });
 
 test('a full-colour shape has its body and glow as greys (its colour at 204) and its outline on the line band', () => {
