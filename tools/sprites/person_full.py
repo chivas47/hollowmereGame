@@ -219,7 +219,7 @@ def fitted(lo, mid, hi):
 WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16),
               'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
               'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
-              'outfit:shorts~pants': (142.28, 142.28, 202.86), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
+              'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 4, 184), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
 
 def anchors(st):

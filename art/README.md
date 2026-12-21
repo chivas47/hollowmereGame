@@ -16,7 +16,7 @@ python3 tools/sprites/person_full.py
 python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.png
 ```
 
-4. Check it in the game, and with `node tools/sprites/people_lineup.mjs lineup.png` (every neighbour, four ways).
+4. Check it in the game, and with `node tools/people_sweep.mjs --against main` (every neighbour, hair, beard, face, hat, outfit, body and walk step, four ways, before and after, in `polish/people/`).
 
 ## People at 24 x 32: `art/person3/` (roadmap 183)
 
