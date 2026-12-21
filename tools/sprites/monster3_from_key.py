@@ -24,18 +24,32 @@ def ramp(hexc):
             160: _rgb(_turn(h, COOL, 20), min(0.85, s * 0.95), l * 0.62),
             105: _rgb(_turn(h, COOL, 30), min(1, s * 0.55 + 0.15), min(0.16, l * 0.35))}
 
-PAINT = '#7fbf5a'   # any mid colour will do: the build keeps only each pixel's brightness among the body's
+# The body's paint: any mid colour will do, as the build keeps only each pixel's brightness among the body's; but the
+# build finds the body by hue, so it is painted in the candidate farthest in hue from the strip's own colours (a moss
+# slime's green moss stays moss).
+PAINTS = ['#7fbf5a', '#5a7fbf', '#bf5aa8', '#bf8a5a']
+KEYS = [(150, 190, 255), (100, 140, 235), (70, 100, 200), (40, 60, 160), (200, 0, 200), (255, 255, 255)]
+def _hue(c):
+    h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
+    return h * 360 if s > 0.25 and 0.1 < l < 0.9 else None
+def paint_for(own):
+    hues = [h for h in map(_hue, own) if h is not None]
+    gap = lambda p: min((abs((_hue(tuple(int(p[i:i + 2], 16) for i in (1, 3, 5))) - h + 180) % 360 - 180) for h in hues), default=180)
+    return max(PAINTS, key=lambda p: (min(gap(p), 90), -PAINTS.index(p)))   # the first far enough (90 degrees), else the farthest
+
 def convert(shape):
     src = os.path.join(ROOT, 'art', 'monsters', f'{shape}.png')
-    R = ramp(PAINT); deep = tuple((a + b) // 2 for a, b in zip(R[160], R[105]))
-    keys = {(150, 190, 255): R[255], (100, 140, 235): R[205], (70, 100, 200): R[160], (40, 60, 160): deep,
-            (200, 0, 200): R[105], (255, 255, 255): R[240]}
-    if any(k in keys for k in ((0, 255, 128), (30, 190, 70))): sys.exit(f'{shape}: has a glow; full-colour art has no glow part yet')
-    im = Image.open(src).convert('RGBA'); out = Image.new('RGBA', im.size)
+    im = Image.open(src).convert('RGBA')
+    seen = {im.getpixel((x, y))[:3] for x in range(im.width) for y in range(im.height) if im.getpixel((x, y))[3]}
+    if seen & {(0, 255, 128), (30, 190, 70)}: sys.exit(f'{shape}: has a glow; full-colour art has no glow part yet')
+    R = ramp(paint_for(seen - set(KEYS))); deep = tuple((a + b) // 2 for a, b in zip(R[160], R[105]))
+    keys = dict(zip(KEYS, [R[255], R[205], R[160], deep, R[105], R[240]]))
+    out = Image.new('RGBA', im.size)
     for x in range(im.width):
         for y in range(im.height):
             p = im.getpixel((x, y))
             if p[3]: out.putpixel((x, y), keys.get(p[:3], p[:3]) + (255,))
+    print(f'{shape}: body painted {"#%02x%02x%02x" % keys[KEYS[0]]}')
     os.makedirs(os.path.join(ROOT, 'art', 'monsters3'), exist_ok=True)
     out.save(os.path.join(ROOT, 'art', 'monsters3', f'{shape}.png'))
     os.remove(src)
