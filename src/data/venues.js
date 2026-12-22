@@ -449,7 +449,7 @@ export const VENUES = {
     key: {
       p: ['painting', { c: ['#3d4a6a', '#e9c46a'], note: 'A poster for this week\'s picture.' }],
       q: ['painting', { c: ['#8a3f2a', '#e9c46a'], note: 'A poster: COMING SOON, in letters taller than the picture.' }],
-      S: ['screen', { note: 'The screen, between red curtains.' }],
+      S: ['cinema', { note: 'The screen, between red curtains.' }],
       a: ['attendant', { pal: { skin: '#c99272', hair: '#2b211a', shirt: '#8a3f2a', pants: '#2b211a', hat: '#8a3f2a', band: '#e9c46a' }, note: 'The usher, in a jacket with too many buttons.' }],
       C: ['counter', { opens: true, c: ['#8a3f2a', '#e9c46a'], top: ['popcorn', 'popcorn', 'cup'], note: 'Tickets and snacks. Popcorn in paper cones.' }],
       i: ['fig', {}],

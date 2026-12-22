@@ -55,7 +55,6 @@ export const PIECES = {
   window:     { name: 'window', shape: 'window', c: ['#e2707a', '#e8dcc0'], wall: true },
   painting:   { name: 'painting', shape: 'painting', c: ['#5d8a4a', '#c9a35a'], wall: true },
   wallshelf:  { name: 'shelf', shape: 'wallshelf', c: ['#8a5a32', '#5c371e'], wall: true },
-  mirror:     { name: 'mirror', shape: 'wallmirror', c: ['#c9a35a', '#bfe0f2'], wall: true },   // 180i: Esme's (systems/salon.js)
   cupboard:   { name: 'cupboard', shape: 'cupboard', c: ['#a5753f', '#6e4626'], wall: true },
   pegs:       { name: 'coat pegs', shape: 'pegs', c: ['#5f8fb5', '#6e4626'], wall: true },
   herbs:      { name: 'drying herbs', shape: 'herbs', c: ['#7a9f52', '#6e4626'], wall: true },
@@ -63,7 +62,7 @@ export const PIECES = {
   tools:      { name: 'tool rack', shape: 'tools', c: ['#a5753f', '#8d939a'], wall: true },
   chart:      { name: 'map', shape: 'chart', c: ['#e8dcc0', '#b5452f'], wall: true },
   board:      { name: 'chalkboard', shape: 'board', c: ['#2f4a3a', '#a5753f'], wall: true },
-  mirror:     { name: 'mirror', shape: 'mirror', c: ['#bcd4e6', '#c9a35a'], wall: true },
+  mirror:     { name: 'mirror', shape: 'mirror', c: ['#bcd4e6', '#c9a35a'], wall: true },   // 180i: Esme's too (systems/salon.js)
   wallclock:  { name: 'clock', shape: 'wallclock', c: ['#f4ead2', '#6e4626'], wall: true },
   plaque:     { name: 'mounted fish', shape: 'plaque', c: ['#5f8fa0', '#6e4626'], wall: true },
   lantern:    { name: 'lantern', shape: 'lantern', c: ['#3f4850', '#e9c46a'], wall: true },
@@ -89,7 +88,7 @@ export const PIECES = {
   schooldesk: { name: 'school desk', shape: 'schooldesk', c: ['#a5753f', '#6e4626'] },
   // v98: shops, halls and farm buildings
   sign:       { name: 'sign', shape: 'sign', c: ['#6e4626', '#e9c46a'], wall: true },
-  screen:     { name: 'screen', shape: 'cinema', c: ['#f4ead2', '#8a2f22'], wall: true },
+  cinema:     { name: 'screen', shape: 'cinema', c: ['#f4ead2', '#8a2f22'], wall: true },
   ladder:     { name: 'ladder', shape: 'ladder', c: ['#a5753f', '#6e4626'], wall: true },
   weapons:    { name: 'weapon rack', shape: 'weapons', c: ['#6e4626', '#c9ccd6'], wall: true },
   forge:      { name: 'forge', shape: 'forge', c: ['#6a6e72', '#3f4850'] },

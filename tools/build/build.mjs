@@ -31,6 +31,7 @@ const { metafile } = await build({
   absWorkingDir: ROOT, entryPoints: [ENTRY], outdir: join(OUT, 'src'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]',
   bundle: true, splitting: true, format: 'esm', minify: true, sourcemap: 'linked', target: ['es2022', 'safari16'],
   metafile: true, plugins: [noModuleList], logLevel: 'warning',
+  logOverride: { 'duplicate-object-key': 'error' },   // the later entry silently replaces the earlier: always a mistake in data
 });
 const outputs = Object.entries(metafile.outputs).map(([f, o]) => [relative(OUT, resolve(ROOT, f)).split('\\').join('/'), o]);
 const scripts = outputs.filter(([f]) => f.endsWith('.js')).map(([f]) => f);
