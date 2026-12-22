@@ -38,13 +38,13 @@ async function update() {
   page.on('pageerror', (e) => errors.push(`update: ${e.message}`));
   const farm = { ...JSON.parse(readFileSync(join(ROOT, 'tests', 'saves', 'v117.json'), 'utf8')), map: 'house' };
   await page.addInitScript((t) => { if (!localStorage.getItem('hollowmere-farm-v1')) localStorage.setItem('hollowmere-farm-v1', t); }, JSON.stringify(farm));
-  const release2 = () => page.evaluate(() => document.querySelector('meta[name=release]').content === '2');
+  const release2 = () => page.evaluate(() => document.querySelector('meta[name=release]')?.content === '2');
   const date = () => page.locator('#date').textContent(), buttons = page.locator('#modal:not([hidden]) #mact button');
   const through = async (sleep) => {   // the main button of each dialog, or the bed's Sleep
     for (let i = 0; i < 8 && await buttons.count(); i++) {
       if (sleep && (await buttons.allTextContents()).includes('Sleep')) { await buttons.filter({ hasText: 'Sleep' }).click(); return true; }
       const main = page.locator('#modal:not([hidden]) #mact button.primary');   // the report may offer a file too
-      await (await main.count() ? main.first() : buttons.last()).click(); await page.waitForTimeout(200);
+      await (await main.count() ? main.first() : buttons.last()).click({ timeout: 5000 }); await page.waitForTimeout(200);
     }
     return false;
   };
@@ -72,13 +72,19 @@ async function update() {
   const after = await date();
   if (after === before) throw new Error(`the day on screen did not change after a night (${after})`);
   if (!await buttons.count()) throw new Error('no morning report after a night');
-  const reloaded = page.waitForNavigation({ timeout: 15000 });
-  await through();   // the report, then Bram's reckoning, which falls on this morning
-  while (await page.locator('#credits').count()) { await page.waitForTimeout(500); await page.keyboard.press('Escape'); }   // the credits hold for a moment
-  await reloaded;
+  // The report, then Bram's reckoning and the credits, which fall on this morning, until the page has reloaded into
+  // release 2. That can happen between any two steps here, so a step cut off by it is not a failure.
+  for (const end = Date.now() + 30000; ;) {
+    try {
+      if (await release2()) break;
+      if (await page.locator('#credits').count()) await page.keyboard.press('Escape');   // they hold for a moment
+      else await through();
+    } catch (e) { if (!/context was destroyed|navigat|detached|Timeout 5000ms/i.test(e.message)) throw e; }
+    if (Date.now() > end) throw new Error('the morning reload did not bring the new version');
+    await page.waitForTimeout(300);
+  }
   await page.waitForSelector('#title', { state: 'hidden', timeout: 20000 });   // nothing tapped: it goes on by itself
   await page.waitForTimeout(1000);
-  if (!await release2()) throw new Error('the morning reload did not bring the new version');
   if (await date() !== after) throw new Error(`the farm changed over the update: ${after}, then ${await date()}`);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await ctx.close();
