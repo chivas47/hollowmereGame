@@ -13,9 +13,9 @@ import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
-import { drawCaveDecor, dressRock, drawFloorPatch } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
-import { drawSetPiece } from './setPieces.js';   // roadmap 167
+import { drawCaveDecor, drawFloorPatch, drawWallFace, hasTallRock } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
 import { PIECE } from '../data/setPieces.js';
+import { moodOf } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
@@ -97,11 +97,12 @@ function paint(g, mapId, season, area, crownCtx) {
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
-    if (map.base === 'cave' && t === PIECE) { if (map.theme) drawFloorPatch(g, x, y, map.theme); drawSetPiece(g, x, y, map); continue; }   // roadmap 167: a set-piece, a tile at a time, on its band's floor patch (bare floor showed round it)
+    if (map.base === 'cave' && t === PIECE) { if (map.theme) drawFloorPatch(g, x, y, map.theme); continue; }   // roadmap 167: its band's floor under a set-piece, which stands among everyone (190: systems/caveHeight.js)
     if (map.base === 'cave' && t === 'f') { if (map.theme) drawCaveDecor(g, x, y, map.theme, map.grid[y - 1]?.[x]); continue; }   // roadmap 161: each band's own floor litter and hangings
     if (map.base === 'cave' && map.theme && ROCKS[t]) drawFloorPatch(g, x, y, map.theme);   // roadmap 166: the floor's patch runs on under a rock
-    if (sheetGround && PROP_ART[t] && map.base === 'cave' && ROCKS[t]) dressRock(g, x, y, map.theme, (c) => drawProp(c, t, x, y, p), t);   // roadmap 161: rocks dressed for their band (165: drawn for it)
-    else if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
+    if (map.base === 'cave' && ROCKS[t] && hasTallRock(map.theme)) continue;   // roadmap 190: a band's rocks stand among everyone (systems/caveHeight.js)
+    if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (t === 'X') continue; }   // roadmap 190: walls rise over the floor
+    if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
       if (crownCtx) art(crownCtx(), x, y, p);   // being drawn stalled it, 258 times in town, polish 76d); v297: it is the
@@ -114,6 +115,10 @@ function paint(g, mapId, season, area, crownCtx) {
   return trees;
 }
 const underBuildings = (map) => new Set((map.objects || []).flatMap(coveredTiles));   // v226: no tree crowns over a building's picture
+
+// Roadmap 190: whether a cave's tile is rock wall (a door or a ladder set in it too, and all past the map's edge).
+const PLAIN_STONE = '#6f6862';
+const caveWall = (map, x, y) => { const t = map.grid[y]?.[x]; return t === undefined || t === 'X' || PROP_GROUND[t] === 'wall'; };
 
 // The palette a map draws with, and its ground from a tile set where it has one; only: the tiles to draw (a patch,
 // below), else all of them.
@@ -139,7 +144,7 @@ function patch(e, mapId, season, cells) {
   const under = underBuildings(map);
   if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`)) !== e.trees.has(`${x},${y}`))) return false;
   const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
-  const J = map.plan ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall: two tiles down)
+  const J = map.plan || map.base === 'cave' ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down)
   for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);
   for (const [x, y] of ring.values()) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) add(more, x + a, y + b);   // art that reaches over its edge
   const g = e.bg.getContext('2d');
@@ -260,9 +265,12 @@ function drawWorld(c) {
   if (G.drawing) G.drawing.entities = entities;
   drawLayers(c, 0, 49);
   const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
-  if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
-    { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); }
+  const tallRock = MAPS[mapNow()].base === 'cave' && ROCKS[t] && hasTallRock(MAPS[mapNow()].theme);   // roadmap 190: over a rock that would hide it
+  const outline = () => { if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
+    { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); } };
+  if (!tallRock) outline();
   entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  if (tallRock) outline();
   drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
 }

@@ -2,13 +2,14 @@
 // Painted once into the floor's cached background (render/renderer.js paint), so they cost nothing a frame:
 //   FLOOR  lying on a plain floor tile (roots, puddles, bones, crystals...)
 //   HANG   hanging from the rock face into the top of the floor tile under a wall (roots, icicles, cobwebs...)
-//   dressRock  a mined rock washed with the band's colour and given its touch (moss, rime, glowing cracks...)
+//   drawTallRock  a mined rock washed with the band's colour and given its touch (moss, rime, glowing cracks...)
 // Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
 import { moodOf, decorAt, tileRoll } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';
+import { ROCK_SIZE, ROCK_BODY, WALL_FACE } from '../data/caveHeight.js';   // roadmap 190
 
 const px = (g, X, Y, pts, c) => { for (const [a, b] of pts) r(g, X + a, Y + b, 1, 1, c); };
 // A wandering line of pixels from (x, y), steps chosen by R.
@@ -270,13 +271,14 @@ export function drawFloorPatch(g, x, y, look) {
   g.restore();
 }
 
+const HANG_UP = 9;   // roadmap 190: hangings start up the wall's face, over its foot
 // The decor of floor tile (x, y), drawn on g: something hanging from the face above (when the tile above is
 // rock), then something lying on the floor. above: the tile above's character.
 export function drawCaveDecor(g, x, y, look, above) {
   const X = x * T, Y = y * T;
   drawFloorPatch(g, x, y, look);   // roadmap 166: under the litter
   const hang = above === 'X' ? decorAt(look, x, y, 'hang') : null;
-  if (hang) HANG[hang]?.(g, X, Y, rng(x * 7919 + y * 104729 + 17));
+  if (hang) HANG[hang]?.(g, X, Y - HANG_UP, rng(x * 7919 + y * 104729 + 17));
   const lie = decorAt(look, x, y, 'decor');
   if (lie && !(hang && y > 0)) FLOOR[lie]?.(g, X, Y, rng(x * 3571 + y * 7727 + 29));   // one piece a tile: hangings win under a wall
 }
@@ -305,9 +307,30 @@ export const rockInks = (base) => ({ out: mix(base, 0, 0.72), dark: mix(base, 0,
 // right, else the body; null outside. Mirrored when flip.
 export function rockPixels(shape, flip = false) {
   const S = ROCK_SHAPES[shape], at = (x, y) => (x >= 0 && x < 16 && y >= 0 && y < 16 && S[y][flip ? 15 - x : x] === '#');
+  return inked(16, 16, at);
+}
+// The same rock at the size it stands in a cave (roadmap 190, data/caveHeight.js): its outline grown first and inked
+// after, so its edges stay one pixel, with a flat lit top over a darker front.
+export function tallPixels(shape, flip = false) {
+  const S = ROCK_SHAPES[shape], { w, h, foot } = ROCK_SIZE, B = ROCK_BODY;
+  const bottom = 13, at = (x, y) => {   // the outline's bottom row (13) stands on the canvas' foot line
+    const up = (h - foot - y) / h, lean = up * (flip ? -2.5 : 2.5), wide = B.w * (1.06 - up * 0.3);   // broad at its foot, its top off to one side
+    const sx = Math.floor((x + 0.5 - w / 2 + lean) / wide + 8), sy = Math.floor(bottom + 1 - (h - foot - y - 0.5) / B.h);
+    return x >= 0 && y >= 0 && x < w && y < h - foot && sx >= 0 && sx < 16 && sy >= 0 && S[sy]?.[flip ? 15 - sx : sx] === '#';
+  };
+  const px = inked(w, h, at), top = {};
+  for (const [x, y] of px) top[x] = Math.min(top[x] ?? h, y);
+  const lit = [6, 6, 5, 4, 4, 5, 7, 8, 8, 7, 5, 5], low = [7, 6, 6, 5, 4, 4, 5, 7, 8, 9, 8, 8];   // where the lit top breaks and the shade at its foot begins, by column
+  return px.map(([x, y, k]) => {
+    if (k !== 'mid') return [x, y, k];
+    const n = (flip ? w - 1 - x : x) >> 1;
+    return [x, y, y - top[x] < lit[n] ? 'lit' : h - foot - y <= low[n] || (flip ? w - 1 - x : x) > 17 + (y >> 3) ? 'dark' : 'mid'];
+  });
+}
+function inked(w, h, at) {
   const run = (x, y, dx, dy) => { let n = 0; while (at(x + dx * (n + 1), y + dy * (n + 1))) n++; return n + 1; };   // pixels of rock this way, counting this one
   const px = [];
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!at(x, y)) continue;
     const edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
     const up = run(x, y, 0, -1), down = run(x, y, 0, 1), left = run(x, y, -1, 0), right = run(x, y, 1, 0);
@@ -315,21 +338,20 @@ export function rockPixels(shape, flip = false) {
   }
   return px;
 }
-// The rock's own art on c (a 16 px canvas at 0, 0): the band's shape and inks, a crack, ore flecks.
+// The rock's own art on c (a ROCK_SIZE canvas at 0, 0): the band's shape and inks, a crack, ore flecks.
 function bandRock(c, m, x, y, ore) {
   const R = rng(x * 4271 + y * 6151 + 3), shape = m.shapes[Math.floor(tileRoll(x, y, 31) * m.shapes.length)], flip = tileRoll(x, y, 37) < 0.5;
-  const ink = rockInks(m.base), px = rockPixels(shape, flip), inner = px.filter((p) => p[2] === 'mid');
+  const ink = rockInks(m.base), px = tallPixels(shape, flip), inner = px.filter((p) => p[2] === 'mid' || (p[2] === 'lit' && p[1] > 8));
   for (const [a, b, k] of px) { c.fillStyle = ink[k]; c.fillRect(a, b, 1, 1); }
   if (inner.length) {   // a crack or two
     c.fillStyle = ink.dark;
-    for (let n = 0; n < 2; n++) { let [a, b] = inner[Math.floor(R() * inner.length)]; for (let i = 0; i < 3; i++) { c.fillRect(a, b, 1, 1); a += R() < 0.5 ? 1 : 0; b += 1; } }
+    for (let n = 0; n < 3; n++) { let [a, b] = inner[Math.floor(R() * inner.length)]; for (let i = 0; i < 5; i++) { c.fillRect(a, b, 1, 1); a += R() < 0.5 ? 1 : 0; b += 1; } }
   }
-  if (ore && inner.length) for (let n = 0; n < 3; n++) {   // flecks of ore, each with a glint
+  if (ore && inner.length) for (let n = 0; n < 5; n++) {   // flecks of ore, each with a glint
     const [a, b] = inner[Math.floor(R() * inner.length)];
-    c.fillStyle = ore; c.fillRect(a, b, 2, 1 + (n !== 1)); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(a, b, 1, 1);
+    c.fillStyle = ore; c.fillRect(a, b, 2 + (n === 0), 1 + (n !== 1)); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(a, b, 1, 1);
   }
 }
-let scratch = null;
 export const DRESS = {
   moss(c, R) { for (let i = 0; i < 6; i++) c.fillRect(2 + (R() * 11 | 0), 3 + (R() * 3 | 0), 2, 1); c.fillStyle = '#7aa050'; c.fillRect(4 + (R() * 6 | 0), 4, 2, 1); },
   wetline(c, R) { c.fillRect(0, 11, 16, 3); c.fillStyle = 'rgba(200,240,255,.5)'; c.fillRect(4 + (R() * 6 | 0), 6, 1, 1); },
@@ -346,36 +368,71 @@ const DRESS_INK = {
   moss: 'rgba(70,110,50,.85)', wetline: 'rgba(30,60,60,.45)', rime: 'rgba(230,245,255,.55)', cracked: 'rgba(20,16,12,.6)',
   embers: '#e8601e', shards: '#c8b0ff', sandcap: 'rgba(230,200,140,.6)', vein: '#b890ff', ashcap: 'rgba(200,196,188,.6)', sulphur: '#d8c040',
 };
-// A mined rock at tile (x, y) for this look: its band's own (roadmap 165) with a shadow cast under it, or, for a look
-// without rock shapes, the props sheet's (draw) washed in the band's tint. t: the rock's character (its ore). Uses one
-// small canvas, kept.
-export function dressRock(g, x, y, look, draw, t) {
-  const c = paintRock(look, x, y, t, draw);
-  if (!c) return draw(g);
-  g.drawImage(c, x * T, y * T);
-}
+// Roadmap 190: a look with its own rocks draws them standing (systems/caveHeight.js), taller than their tile.
+export const hasTallRock = (look) => !!moodOf(look)?.rock?.shapes && typeof document !== 'undefined';
+const { w: RW, h: RH, foot: FOOT } = ROCK_SIZE;
+// The rock of tile (x, y) for this look, its character t (its ore; null none), standing on its tile.
+export function drawTallRock(g, x, y, look, t) { g.drawImage(paintRock(look, x, y, t), x * T + (T - RW) / 2, y * T + T - RH); }
 // A sleeping mimic among the rocks (systems/monsters.js): its band's rock as tile (x, y) would draw it, ore-less, its
 // foot on (px, py). Before, every mimic slept as the one plain grey rock while the rocks round it took their band's
 // shapes and dress (roadmap 165), so they stood out. False for a look without its own rocks.
 export function drawBandRockAt(g, px, py, look, x, y) {
-  const c = moodOf(look)?.rock?.shapes && paintRock(look, x, y, null, null);
-  if (!c) return false;
-  g.drawImage(c, Math.round(px) - T / 2, Math.round(py) - 12);   // on the tile as a rock there would stand (spawned at its foot, y*T+12)
+  if (!hasTallRock(look)) return false;
+  g.drawImage(paintRock(look, x, y, null), Math.round(px) - RW / 2, Math.round(py) + 4 - RH);   // on the tile as a rock there would stand (spawned at its foot, y*T+12)
   return true;
 }
-// The rock of tile (x, y) for this look on the kept small canvas, or null where the look has no rock mood.
-function paintRock(look, x, y, t, draw) {
-  const m = moodOf(look)?.rock;
-  if (!m || typeof document === 'undefined') return null;
-  scratch ||= Object.assign(document.createElement('canvas'), { width: T, height: T });
-  const c = scratch.getContext('2d');
-  c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, T, T);
-  if (m.shapes) {
-    bandRock(c, m, x, y, ROCKS[t]?.ore);
-  } else { c.save(); c.translate(-x * T, -y * T); draw(c); c.restore(); }
+// Rocks are drawn every frame, so each is painted once and kept (the oldest let go past KEEP).
+const kept = new Map(), KEEP = 600;
+function paintRock(look, x, y, t) {
+  const key = `${look}|${x}|${y}|${t}`;
+  let cv = kept.get(key);
+  if (cv) return cv;
+  const m = moodOf(look).rock;
+  cv = Object.assign(document.createElement('canvas'), { width: RW, height: RH });
+  const c = cv.getContext('2d');
+  bandRock(c, m, x, y, ROCKS[t]?.ore);
   c.globalCompositeOperation = 'source-atop';
-  if (m.tint) { c.globalAlpha = m.tint[1]; c.fillStyle = m.tint[0]; c.fillRect(0, 0, T, T); c.globalAlpha = 1; }
-  if (m.dress && DRESS[m.dress]) { c.fillStyle = DRESS_INK[m.dress]; DRESS[m.dress](c, rng(x * 4271 + y * 6151 + 3)); }
-  c.globalCompositeOperation = 'source-over';
-  return scratch;
+  if (m.tint) { c.globalAlpha = m.tint[1]; c.fillStyle = m.tint[0]; c.fillRect(0, 0, RW, RH); c.globalAlpha = 1; }
+  if (m.dress && DRESS[m.dress]) { const d = grown(c); d.fillStyle = DRESS_INK[m.dress]; DRESS[m.dress](d, rng(x * 4271 + y * 6151 + 3)); }
+  if (kept.size >= KEEP) kept.delete(kept.keys().next().value);
+  kept.set(key, cv);
+  return cv;
+}
+// A stand-in for c that takes a dress' 16 px rects and lays them on the grown rock, on whole pixels.
+function grown(c) {
+  const X = (x) => Math.round((x - 8) * ROCK_BODY.w + RW / 2), Y = (y) => Math.round(RH - FOOT - (14 - y) * ROCK_BODY.h);
+  return {
+    set fillStyle(v) { c.fillStyle = v; },
+    fillRect(x, y, w, h) { const a = X(x), b = Y(y); c.fillRect(a, b, w === 1 ? 1 : X(x + w) - a, h === 1 && w > 1 ? 1 : Y(y + h) - b); },
+  };
+}
+
+// Roadmap 190: the face of a cave wall: where floor lies south of rock, the rock rises over it, taller than the farmer.
+// Painted on the wall's own tiles (up to two), so nobody is ever hidden by it. wall(x, y): whether that tile is rock.
+// built: laid in courses (the crypts and buried streets), else rough rock. Slabs, their cracks and their broken top line come from the column, so the two tiles of a face agree.
+export function drawWallFace(g, x, y, base, wall, built = false) {
+  let up = 0;   // tiles between this one and the foot of its face
+  if (!wall(x, y + 1)) up = 0; else if (!wall(x, y + 2)) up = 1; else return;
+  const foot = y + up, tall = wall(x, foot - 1) ? WALL_FACE.tall : WALL_FACE.thin, from = up * T;
+  const X = x * T, bottom = (foot + 1) * T, R = rng(x * 1931 + foot * 7451 + 11);
+  const tone = (k) => mix(base, 0, k);
+  const put = (a, v, w, h, c) => {   // v: px above the floor of the rect's top row; clipped to this tile
+    const lo = Math.max(from, v - h + 1), hi = Math.min(from + T - 1, v);
+    if (hi >= lo) r(g, X + a, bottom - 1 - hi, w, hi - lo + 1, c);
+  };
+  const cuts = [0, 4 + (R() * 3 | 0), 9 + (R() * 4 | 0), T];
+  for (let s = 0; s < 3; s++) {
+    const a = cuts[s], w = cuts[s + 1] - a, top = tall - 1 - (R() * 3 | 0), k = 0.36 + R() * 0.14;
+    put(a, top, w, top + 1, tone(k));
+    put(a, top, w, 1, tone(0.02)); put(a, top - 1, w, 1, tone(0.2));   // the lit brink
+    put(a, top - 2, 1, built ? top - 2 : 5 + (R() * 5 | 0), tone(k - 0.12)); if (built) put(a + w - 1, top - 2, 1, top - 1, tone(0.68));   // each slab lit from the left
+    if (built) for (let v = top - 5 - (R() * 4 | 0); v > 5; v -= 6 + (R() * 5 | 0)) { put(a, v, w - 1, 1, tone(0.66)); put(a, v - 1, w - 1, 1, tone(k - 0.1)); }   // courses
+    else {
+      for (let v = top - 2, d = 0; v > 3; v -= 3) { d = Math.max(0, Math.min(w - 2, d + (R() * 5 | 0) - 2)); put(a + w - 1 - d, v, d + 1, 3, tone(k + 0.1)); put(a + w - 1 - d, v, 1, 2, tone(0.6)); if (d) put(a + w - 1 - d, v + 1, 2, 1, tone(k - 0.1)); }   // a ragged split between slabs
+      for (let v = top - 5 - (R() * 6 | 0); v > 6; v -= 8 + (R() * 6 | 0)) { const q = R() * 2 | 0; put(a + q, v, 2, 1, tone(k - 0.14)); put(a + q + 1, v - 1, 2, 1, tone(k - 0.14)); put(a + q, v - 2, 3, 1, tone(k + 0.18)); }   // chips catching the light
+    }
+    put(a, 5, w, 3, tone(k + 0.16)); put(a, 2, w, 3, tone(0.74));   // into shade at its foot
+  }
+  if (!wall(x - 1, foot)) put(0, tall - 2, 1, tall - 1, tone(0.74));
+  if (!wall(x + 1, foot)) put(T - 1, tall - 2, 1, tall - 1, tone(0.8));
 }

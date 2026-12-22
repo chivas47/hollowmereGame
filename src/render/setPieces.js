@@ -1,10 +1,11 @@
-// Roadmap 167: the art of a mine floor's set-pieces (data/setPieces.js), drawn into the floor's background a tile at
-// a time (render/renderer.js paint), each tile clipped from the whole piece so a tile repainted in place draws the same.
+// Roadmap 167: the art of a mine floor's set-pieces (data/setPieces.js), drawn whole, standing among
+// everyone (roadmap 190; it was painted into the floor's background a tile at a time).
 // A piece's body is a shape (inside(x, y), in its own pixels) outlined, lit from above and shaded below in its band's
 // stone; then its details. Its shadow on the floor is the engine's (roadmap 179, data/casters.js pieceCaster).
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r as dot, rng } from './pixel.js';
 import { SET_PIECES } from '../data/setPieces.js';
+import { PIECE_GROW } from '../data/caveHeight.js';
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (h, to, k) => { const a = hexRgb(h); return `rgb(${a.map((v) => Math.round(v + (to - v) * k)).join(',')})`; };
@@ -13,15 +14,22 @@ const ell = (cx, cy, rx, ry) => (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5
 const any = (...fs) => (x, y) => fs.some((f) => f(x, y));
 const box = (x0, y0, x1, y1) => (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 
-// The body: inside over w x h pixels at (X, Y), in ink k.
-function body(g, X, Y, w, h, inside, k) {
+// Roadmap 190: a piece is drawn in its footprint's pixels and stood taller (data/caveHeight.js PIECE_GROW): grow maps
+// those pixels onto the screen's, from the middle of its bottom row, always whole ones.
+let grow = { X: 0, Y: 0, sx: 1, sy: 1 };
+const gx = (x) => Math.round(grow.X + (x - grow.X) * grow.sx), gy = (y) => Math.round(grow.Y + (y - grow.Y) * grow.sy);
+const r = (g, x, y, w, h, c) => { const a = gx(x), b = gy(y); dot(g, a, b, w === 1 ? 1 : Math.max(1, gx(x + w) - a), h === 1 ? 1 : Math.max(1, gy(y + h) - b), c); };
+// The body: inside over w x h pixels at (X, Y), in ink k. Grown before it is inked, so its outline stays one pixel.
+function body(g, X0, Y0, w0, h0, shape, k) {
+  const X = gx(X0), Y = gy(Y0), w = gx(X0 + w0) - X, h = gy(Y0 + h0) - Y;
+  const inside = (x, y) => shape(Math.min(w0 - 1, Math.floor((x + 0.5) * w0 / w)), Math.min(h0 - 1, Math.floor((y + 0.5) * h0 / h)));
   const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
   const run = (x, y, dx, dy) => { let n = 1; while (at(x + dx * n, y + dy * n)) n++; return n; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!at(x, y)) continue;
     const edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
     const up = run(x, y, 0, -1), down = run(x, y, 0, 1), left = run(x, y, -1, 0), right = run(x, y, 1, 0);
-    r(g, X + x, Y + y, 1, 1, edge ? k.o : up === 2 ? k.h : up === 3 || left === 2 ? k.l : down <= 3 || right === 2 ? k.d : k.m);
+    dot(g, X + x, Y + y, 1, 1, edge ? k.o : up === 2 ? k.h : up === 3 || left === 2 ? k.l : down <= 3 || right === 2 ? k.d : k.m);
   }
 }
 const BARK = inks('#6a4a30'), WOOD = '#c89a60', RING = '#9a7040', MOSS = ['#3e5a24', '#6a8a3a'];
@@ -100,12 +108,19 @@ export const PIECE_ART = {
   },
 };
 
-// Tile (x, y) of the set-piece standing there (map.pieces), drawn on g: the whole piece clipped to the tile.
-export function drawSetPiece(g, x, y, map) {
-  const p = map.pieces?.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
-  const art = p && PIECE_ART[p.kind];
-  if (!art) return;
-  g.save(); g.beginPath(); g.rect(x * T, y * T, T, T); g.clip();
-  art(g, p.x * T, p.y * T, inks(SET_PIECES[map.theme]?.stone || '#7a7470'), rng(p.x * 977 + p.y * 131 + 1));
-  g.restore();
+// Set-piece p (map.pieces) whole, drawn on g where it stands, in the stone of its look. Painted once and kept: it is
+// drawn every frame, sorted with everyone (systems/caveHeight.js).
+const kept = new Map(), KEEP = 40, PAD = 40;   // PAD: px kept free round the footprint for what grows past it
+export function drawWholePiece(g, p, look) {
+  const key = `${look}|${p.kind}|${p.x}|${p.y}`, w = p.w * T, h = p.h * T;
+  let cv = kept.get(key);
+  if (!cv) {
+    cv = Object.assign(document.createElement('canvas'), { width: w + PAD * 2, height: h + PAD * 2 });
+    const [sx, sy] = PIECE_GROW[p.kind] || [1, 1];
+    grow = { X: PAD + w / 2, Y: PAD + h, sx, sy };
+    PIECE_ART[p.kind]?.(cv.getContext('2d'), PAD, PAD, inks(SET_PIECES[look]?.stone || '#7a7470'), rng(p.x * 977 + p.y * 131 + 1));
+    if (kept.size >= KEEP) kept.delete(kept.keys().next().value);
+    kept.set(key, cv);
+  }
+  g.drawImage(cv, p.x * T - PAD, p.y * T - PAD);
 }

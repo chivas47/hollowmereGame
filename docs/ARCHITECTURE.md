@@ -130,6 +130,7 @@ src/
     wardrobe.js       134c: WARDROBE, each neighbour's clothes by season (colours and parts over their pal), rest { days, look }, festival; COAT_ALL_YEAR, FESTIVAL_OFF. 134d: RAINWEAR (umbrella, raincoat, hood or none per neighbour), WIND_HATS, WEATHERWEAR
     setPieces.js      roadmap 167: PIECE (a set-piece's tile), PIECE_SIZE and SET_PIECES (each cave look's pieces, how many, their stone)
     caveFloor.js      roadmap 166: FLOOR_PATCH, each cave look's patches over its floor and tile shade; floorNoise(), patchCut(), patchAt(), tileShade()
+    caveHeight.js     roadmap 190: how tall mine rocks, wall faces and set-pieces stand beside the farmer
     caveMood.js       roadmap 161: CAVE_MOOD, each cave look's own rocks (tint, dress), floor litter, hangings under rock faces, motes, dark colour, light wash, footsteps and (163) ring of dark; moodOf(), decorAt(), tileRoll(), RING and ringOf()
     ambience.js       v342: the ambience database: BED_RULES (loop levels) and CALL_RULES (call chances) by area, sky, weather, season, time, indoor rain and nearness to a waterfall or hearth; AMBIENCE_TICK
     venues.js         v98: VENUES, the buildings you walk into (shops, tavern, clinic, museum, ranch, town hall, theatre, lodge, Oasis, casino, coop, barn): where each stands, which tiles are its door, the dialog its counter opens, its floor plan; venueMap(), venueFront()
@@ -233,6 +234,7 @@ src/
     coop.js           coop placement, coop animals, petting, feed
     setPieces.js      roadmap 167: placeSetPieces(), a band's set-pieces stood on a built floor (genFloor, after the floor's type)
     caveMood.js       roadmap 161: a cave band's motes (updateMotes: drift, fall, rise, twinkle, gust; filled on arrival) and its light wash; layers 64, 92 and 96
+    caveHeight.js     roadmap 190: a cave's rocks and set-pieces as entities, taller than their tiles, sorted with everyone (a piece goes see-through while it hides someone); sizes in data/caveHeight.js
     caveLight.js      roadmap 164: a cave floor's lights (data/caveMood.js lightsIn, kept per grid by lighting.js memoGrid) handed to the lighting engine (addLight): glow, lift of the ring of dark, stopped by walls (175)
     lighting.js       175: the lighting engine (the Lighting section below): gathers addDark and addLight each frame per view, works out each light's flicker, size, field (177: lightspread.js, kept per wall layout and place) and stamp key, draws them in one pass at LIGHT_Z (render/lighting.js); lightAt(minute) (v72's light of the hour, was renderer.js), memoGrid(mapId, name, fn), darksNow(), lightsNow(); 179: litNow() (the view's darks and lights, once a frame, shared with the shadow pass)
     castshadows.js    179: shadows on the ground (the Lighting section): casterOf(kind, x, y), castsOf(caster, lights, darks), liftAt, darkAt, fieldAt, stillCasters(mapId), paintPools(g, mapId, tiles); the pass at SHADOW_Z, a map's fixed-light shadows baked once
