@@ -1,7 +1,8 @@
 // The title screen's light half: the living valley and the buttons, loaded by src/boot.js before the rest of the
-// game so the title appears with its art at once. Until the game is ready (titleReady, from ui/title.js) the buttons
-// that need it wait, dimmed, under "Waking the valley…"; Farms and Back only show what the slots hold, so they work
-// at once. Imports only light modules (no game data, systems or other screens): keep it that way.
+// game so the title appears with its art at once. Every button can be tapped at once: Farms and Back only show what
+// the slots hold, and one that needs the game is remembered until it is ready (titleReady, from ui/title.js), under
+// "Waking the valley…". Another tap changes the choice. Imports only light modules (no game data, systems or other
+// screens): keep it that way.
 import { SLOTS } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
 import { slotInfo, currentSlot } from '../core/slots.js';
@@ -10,6 +11,7 @@ import { fmtGold } from '../core/format.js';
 import { $, esc } from './dom.js';
 
 let raf = 0, t0 = 0, season = 'Spring', view = 'main', onAction = null;
+let chosen = null;   // [what, slot, mode] tapped before the game was ready
 export const titleOpen = () => !$('#title').hidden;
 
 const describe = (s) => {
@@ -27,24 +29,34 @@ function paint(now) {
 export function showView(v = 'main') {
   view = v;
   const here = slotInfo(currentSlot()), box = $('#titleButtons');
-  const wait = onAction ? '' : ' disabled';
   if (v === 'main') {
-    box.innerHTML = `${here ? `<button class="primary" data-title="continue"${wait}>Continue<small>${describe(here)}</small></button>` : ''}
-      <button ${here ? '' : 'class="primary"'} data-title="new"${wait}>New farm</button>
+    box.innerHTML = `${here ? `<button class="primary" data-title="continue">Continue<small>${describe(here)}</small></button>` : ''}
+      <button ${here ? '' : 'class="primary"'} data-title="new">New farm</button>
       <button data-title="farms">Farms</button>
-      <button data-title="settings"${wait}>Settings and controls</button>
-      <button data-title="credits"${wait}>Credits</button>`;   // 137g
+      <button data-title="settings">Settings and controls</button>
+      <button data-title="credits">Credits</button>`;   // 137g
   } else {
     const rows = Array.from({ length: SLOTS }, (_, i) => i + 1).map((n) => {
       const s = slotInfo(n);
       const label = v === 'replace' ? `Replace Farm ${n}` : s ? `Play Farm ${n}` : `Start Farm ${n}`;
-      return `<button data-title-slot="${n}" data-mode="${v}"${wait}>${label}<small>${s ? describe(s) : 'Empty'}</small></button>`;
+      return `<button data-title-slot="${n}" data-mode="${v}">${label}<small>${s ? describe(s) : 'Empty'}</small></button>`;
     }).join('');
     box.innerHTML = `${v === 'replace' ? `<p class="titlenote">All ${SLOTS} farms are in use. Which one should the new farm replace? It cannot be undone.</p>` : ''}${rows}<button data-title="back">Back</button>`;
   }
-  if (!onAction) box.insertAdjacentHTML('beforeend', '<p class="titlenote titleload" role="status">Waking the valley…</p>');
-  box.setAttribute('aria-busy', String(!onAction));
-  box.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  box.querySelector('button')?.focus({ preventScroll: true });
+}
+
+// A newer version is on the device: offer it in the corner, so no button moves under a finger. Left alone, or found
+// while playing, it is what loads next time.
+export const titleUpdate = () => { $('#titleUpdate').hidden = false; };
+$('#titleUpdate').addEventListener('click', () => location.reload());
+
+// The game is still loading: say so on the button tapped, where the eye is (a phone may not show the list's end).
+function hold(button, choice) {
+  chosen = choice;
+  const box = $('#titleButtons');
+  box.querySelector('.titleload')?.remove();
+  button.insertAdjacentHTML('beforeend', '<small class="titleload" role="status">Waking the valley…</small>');
 }
 
 // Shows the title over the valley, in the season of the farm last played. Safe to call again while it is open.
@@ -53,28 +65,34 @@ export function showTitle() {
   season = s ? dateParts(s.day).season : 'Spring';
   document.body.classList.add('titling');
   $('#title').hidden = false;
+  if (raf) return;   // already up: rebuilding the buttons would lose a tap in progress
   showView(view);
   t0 = t0 || performance.now();
-  if (!raf) raf = requestAnimationFrame(paint);
+  raf = requestAnimationFrame(paint);
 }
 
-// The game is ready: the buttons come alive, and act(what, slot, mode) runs the ones that need the game.
+// The game is ready: act(what, slot, mode) runs the buttons that need it, starting with one already tapped.
 export function titleReady(act) {
   onAction = act;
   document.documentElement.dataset.ready = '1';   // index.html's start-up fallback stands down
-  if (titleOpen()) showView(view);
+  if (!titleOpen() || !chosen) return;
+  const choice = chosen;
+  chosen = null;
+  showView(view);
+  act(...choice);
 }
 
 export function closeTitle() {
   $('#title').hidden = true;
   document.body.classList.remove('titling');
-  view = 'main';
+  view = 'main'; chosen = null;
 }
 
 $('#titleButtons').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b || b.disabled) return;
+  if (!b) return;
   const what = b.dataset.title;
-  if (what === 'farms' || what === 'back') { onAction?.('sfx'); showView(what === 'farms' ? 'farms' : 'main'); return; }
-  onAction?.(what, +b.dataset.titleSlot, b.dataset.mode);
+  if (what === 'farms' || what === 'back') { chosen = null; onAction?.('sfx'); showView(what === 'farms' ? 'farms' : 'main'); return; }
+  const choice = [what, +b.dataset.titleSlot, b.dataset.mode];
+  if (onAction) onAction(...choice); else hold(b, choice);
 });

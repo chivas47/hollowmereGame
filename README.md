@@ -16,7 +16,7 @@ Then open http://localhost:8000.
 
 Push this folder to a repo, then Settings → Pages → Deploy from branch → `main` / root.
 
-Once the page has loaded online, it installs from the browser (the install button in the address bar, or Add to Home Screen on a phone) and plays offline: `sw.js` keeps every file it serves and answers from that copy when there is no connection. Online it always checks the server first, so a new version shows on the next load.
+Once the page has loaded online, it installs from the browser (the install button in the address bar, or Add to Home Screen on a phone) and plays offline: `sw.js` keeps the whole game on the device (sounds once played) and starts from that copy, online or not. A new version is fetched behind the game; the title screen offers it when it is ready, and otherwise it loads the next time the game opens.
 
 ## Publish on itch.io
 

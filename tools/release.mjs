@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // What the page loads: the page, its stylesheet, the install manifest, the offline worker, the code and the art.
-export const INCLUDE = ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'src', 'assets'];
+export const INCLUDE = ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'precache.json', 'src', 'assets'];
 export const MAX_FILES = 1000;              // itch: an HTML game's zip may hold at most 1,000 files
 export const MAX_BYTES = 500 * 1024 * 1024; // itch: 500 MB unpacked
 
