@@ -109,19 +109,20 @@ test('an old save without the field loads with nothing cut; junk in the field is
 
 // Roadmap 97a: the Tangle's old chest sits at its deepest dead end, a long walk from every way in. 97c: it now holds
 // one of three pieces of the crypt key (tests/catacombs.test.mjs walks the whole chain).
+// 203: the chest is broken open now; its piece is in the Briarwild (tests/briarwild.test.mjs).
 test("the Tangle's old chest sits at a dead end a long walk from every way in", async () => {
-  const { CRYPT, CHEST } = await import('../src/data/duskmarch.js');
+  const { CRYPT, CHEST_OPEN } = await import('../src/data/duskmarch.js');
   freshFarm(); emit('game:loaded');
   const { x, y } = CRYPT.chest, g = MAPS.tangle.grid;
-  assert.equal(g[y][x], CHEST);
+  assert.equal(g[y][x], CHEST_OPEN);
   const ways = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => !SOLID.has(g[b][a]) || g[b][a] === WEED);
   assert.equal(ways.length, 1, 'it sits at a dead end');
   const steps = (from) => {   // on foot, weeds counted as cut
     const d = new Map([[from.join(), 0]]), todo = [from];
-    for (let i = 0; i < todo.length; i++) { const [a, b] = todo[i]; for (const [c, e] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) { const t = g[e]?.[c]; if (t === undefined || d.has(`${c},${e}`) || (SOLID.has(t) && t !== WEED && t !== CHEST)) continue; d.set(`${c},${e}`, d.get(`${a},${b}`) + 1); todo.push([c, e]); } }
+    for (let i = 0; i < todo.length; i++) { const [a, b] = todo[i]; for (const [c, e] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) { const t = g[e]?.[c]; if (t === undefined || d.has(`${c},${e}`) || (SOLID.has(t) && t !== WEED && t !== CHEST_OPEN)) continue; d.set(`${c},${e}`, d.get(`${a},${b}`) + 1); todo.push([c, e]); } }
     return d.get(`${x},${y}`);
   };
-  for (const e of Object.keys(MAPS.tangle.exits)) assert.ok(steps(e.split(',').map(Number)) >= 30, `a long walk from ${e}: ${steps(e.split(',').map(Number))}`);
+  for (const [e, to] of Object.entries(MAPS.tangle.exits)) if (to.to !== 'briarwild') assert.ok(steps(e.split(',').map(Number)) >= 30, `a long walk from ${e}: ${steps(e.split(',').map(Number))}`);
 });
 
 test('the gravewarden blade hits the dead half again as hard, and nothing else harder', async () => {

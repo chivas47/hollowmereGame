@@ -7,6 +7,7 @@
 // forest, then choked with weeds (WEED) you cut with the sword, which grow back each morning (systems/duskmarch.js).
 // By day the woods have their own creatures; after dark the dead rise in Mournfield.
 // Sketch (columns west to east):
+// Roadmap 203: and west of the Tangle the Briarwild (72 x 56), a zone of its own: data/briarwild.js.
 //   [ Mournfield ]=====> Town (west edge, row 8)
 //     |S 10   |S 36
 //   [ Tangle ]==2==[ Gloamwood ]==2==> Village (west edge, rows 4 and 20)
@@ -18,7 +19,7 @@ export const HEADSTONE = 'ɤ', CRYPT_ROOF = 'ɮ', CRYPT_FRONT = 'ɯ', RAILING = 
 // (data/catacombs.js); the chapel crypt behind the door is a dungeon of six zones, the blade at its end.
 export const CHEST = 'ʊ', CHEST_OPEN = 'ʖ', CRYPT_DOOR = 'ʞ', CRYPT_DOOR_OPEN = 'ʡ', COFFIN = 'ʚ', SARCOPHAGUS = 'ʛ', SARCOPHAGUS_OPEN = 'ʜ';
 export const DUSK_TILES = [WEED, HEADSTONE, CRYPT_ROOF, CRYPT_FRONT, RAILING, DEADTREE, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, COFFIN, SARCOPHAGUS, SARCOPHAGUS_OPEN];
-export const DUSK_SIZE = { gloamwood: { w: 48, h: 32 }, tangle: { w: 40, h: 32 }, mournfield: { w: 48, h: 32 } };
+export const DUSK_SIZE = { gloamwood: { w: 48, h: 32 }, tangle: { w: 40, h: 32 }, mournfield: { w: 48, h: 32 }, briarwild: { w: 72, h: 56 } };
 export const DUSK_MAPS = Object.keys(DUSK_SIZE);
 
 // Exits: [x, y] on this map -> [map, x, y] where you land (beside that map's matching exit), dir you face.
@@ -34,7 +35,9 @@ export const DUSK_EXITS = {
     { at: [39, 8], to: 'gloamwood', x: 1, y: 8, dir: 'right' },
     { at: [39, 24], to: 'gloamwood', x: 1, y: 24, dir: 'right' },
     { at: [20, 0], to: 'mournfield', x: 10, y: 30, dir: 'up' },
+    { at: [0, 23], to: 'briarwild', x: 70, y: 28, dir: 'left' },   // 203
   ],
+  briarwild: [{ at: [71, 28], to: 'tangle', x: 1, y: 23, dir: 'right' }],
   mournfield: [
     { at: [47, 16], to: 'town', x: 1, y: 8, dir: 'right' },
     { at: [10, 31], to: 'tangle', x: 20, y: 1, dir: 'down' },
@@ -58,7 +61,7 @@ const inner = (m, x, y) => x > 0 && y > 0 && y < m.length - 1 && x < m[0].length
 
 // Woods: a maze of `cell`-wide ways between one-tile walls of trees, with `braid` of its dead ends opened into
 // loops and `rough` of the remaining wall tiles knocked out (only ever opening, so every way stays joined).
-function woods(w, h, { seed, cell, braid, rough }) {
+export function woods(w, h, { seed, cell, braid, rough }) {
   const R = seeded(seed), m = blank(w, h, 'T'), step = cell + 1;
   const cw = Math.floor((w - 1) / step), ch = Math.floor((h - 1) / step);
   const at = (i, j) => [1 + i * step, 1 + j * step];
@@ -97,17 +100,17 @@ function woods(w, h, { seed, cell, braid, rough }) {
 }
 
 // A way in from a map edge: path tiles from the edge inward until they meet open ground.
-function trail(m, [x, y]) {
+export function trail(m, [x, y]) {
   const w = m[0].length, h = m.length, dx = x === 0 ? 1 : x === w - 1 ? -1 : 0, dy = y === 0 ? 1 : y === h - 1 ? -1 : 0;
   m[y][x] = 'E';
   let cx = x + dx, cy = y + dy, n = 0;
   while (inner(m, cx, cy) && (n < 3 || m[cy][cx] !== 'g')) { m[cy][cx] = 'P'; cx += dx; cy += dy; n++; }
 }
 // Clear ground round each way in, so you never land facing a wall of weeds.
-const clearRound = (m, exits, r = 2) => exits.forEach(({ at: [x, y] }) => {
+export const clearRound = (m, exits, r = 2) => exits.forEach(({ at: [x, y] }) => {
   for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) if (inner(m, i, j) && m[j][i] === WEED) m[j][i] = 'g';
 });
-function weeds(m, R, share, keep = () => false) {
+export function weeds(m, R, share, keep = () => false) {
   for (let y = 1; y < m.length - 1; y++) for (let x = 1; x < m[0].length - 1; x++) if (m[y][x] === 'g' && !keep(x, y) && R() < share) m[y][x] = WEED;
 }
 const glade = (m, x0, y0, x1, y1) => fill(m, x0, y0, x1, y1, 'g');
@@ -127,15 +130,18 @@ export function tangleGrid() {
   const { w, h } = DUSK_SIZE.tangle, { m, R } = woods(w, h, { seed: 7717, cell: 1, braid: 0.12, rough: 0.05 });
   glade(m, 8, 13, 13, 17); m[15][10] = 'R';   // a ring of old ground round a single stone, deep in the thicket
   glade(m, 27, 3, 30, 5);
-  for (const e of DUSK_EXITS.tangle) trail(m, e.at);
+  const west = DUSK_EXITS.tangle.filter((e) => e.to === 'briarwild'), old = DUSK_EXITS.tangle.filter((e) => !west.includes(e));
+  for (const e of old) trail(m, e.at);
   weeds(m, R, 0.3);
+  for (const e of west) trail(m, e.at);   // 203: after the rest, so the thicket and its chest stay where they were
   clearRound(m, DUSK_EXITS.tangle);
-  const [x, y] = deepest(m, DUSK_EXITS.tangle.map((e) => e.at));
-  m[y][x] = CHEST; Object.assign(CRYPT.chest, { x, y });
+  const [x, y] = deepest(m, old.map((e) => e.at));
+  m[y][x] = CHEST_OPEN; Object.assign(CRYPT.chest, { x, y });
   return m;
 }
 
-// The dead end farthest on foot (weeds count as open) from every way in: where the old chest waits.
+// The dead end farthest on foot (weeds count as open) from every way in: where the old chest lies (203: broken open, its
+// key piece dragged off west into the Briarwild).
 function deepest(m, starts) {
   const open = (x, y) => inner(m, x, y) && (m[y][x] === 'g' || m[y][x] === 'P' || m[y][x] === WEED);
   const dist = new Map(), todo = [];
@@ -222,6 +228,7 @@ export const MOOD = {
   tangle: { wash: 'rgba(8,34,18,0.16)', flecks: { n: 30, alpha: 0.22, until: 18 * 60 } },
   gloamwood: { wash: 'rgba(8,34,18,0.07)', flecks: { n: 22, alpha: 0.18, until: 18 * 60 } },
   crypt: { wash: 'rgba(10,8,20,0.22)' },
+  briarwild: { wash: 'rgba(6,26,20,0.24)', mist: { from: 17 * 60, fade: 120, banks: 22, alpha: 0.2, speed: 3 }, flecks: { n: 34, alpha: 0.18, until: 17 * 60 } },   // 203
 };
 
 // Signs at the ways in, and few inside on purpose.
@@ -229,5 +236,8 @@ export const DUSK_SIGNS = {
   village: [{ x: 1, y: 5, kind: 'post', dir: 'left', text: 'West: Gloamwood. Keep to the trail; the woods turn you round.' }],
   town: [{ x: 2, y: 9, kind: 'post', dir: 'left', text: 'West: Mournfield, the old burial ground. Gates shut at dusk, for your sake.' }],
   gloamwood: [{ x: 44, y: 5, kind: 'post', dir: 'right', text: 'East: Hollowmere Village.' }],
+  tangle: [{ x: 1, y: 22, kind: 'post', dir: 'left', text: 'West: the Briarwild. Someone has scratched under it: it dragged the chest in there.' }],   // 203
+  briarwild: [{ x: 68, y: 27, kind: 'post', dir: 'right', text: 'East: the Tangle, and the way home.' },
+    { x: 62, y: 29, kind: 'notice', text: 'A woodcutter\'s board: "The briar at the heart will not take an axe. It drinks from three roots. North, where the wasps are. South, over the black water: do not stand still. West, in a wood that turns you round; I lost the stone that tells the way, up in the north-west corner. Cut all three and it dies. Something big sleeps behind it."' }],
   mournfield: [{ x: 45, y: 15, kind: 'post', dir: 'right', text: 'East: Hollowmere Town.' }, { x: 33, y: 17, kind: 'notice', text: 'Rest here, the people of the valley. Visitors: be gone by dark.' }],
 };

@@ -11,7 +11,7 @@ export const SIGN_LENGTH = 40;   // letters on a sign
 export const WORLD = {
   // v303: two columns more in the west for the Duskmarch (Mournfield west of the town, the woods west of the village)
   desert: [0, 0], mournfield: [2, 0], town: [3, 0], mountain: [5, 0], quarry: [6, 0],
-  tangle: [1, 1], gloamwood: [2, 1], village: [3, 1], farm: [4, 1], wilds: [5, 1], railway: [6, 1],
+  briarwild: [0, 1], tangle: [1, 1], gloamwood: [2, 1], village: [3, 1], farm: [4, 1], wilds: [5, 1], railway: [6, 1],
   beach: [2, 2], grove: [3, 2], forest: [4, 2],
   island: [2, 3], digsite: [3, 3],
 };

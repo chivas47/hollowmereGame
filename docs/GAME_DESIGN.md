@@ -594,6 +594,7 @@ West of the village and the town. Stardew's Secret Woods and the Wilderness farm
 |---|---|---|---|
 | Gloamwood | 48 x 32 | village west (rows 4 and 20); Tangle (2); Mournfield (north) | Winding woods, a still pool, Brackenwood's forage (4 a day), weeds, day creatures |
 | The Tangle | 40 x 32 | Gloamwood (2); Mournfield (north) | One-tile ways and dead ends, a stone glade, Brackenwood's forage (3 a day), weeds, day creatures |
+| The Briarwild (203) | 72 x 56 | Tangle west edge (row 23) | A zone of its own (below), Brackenwood's forage (6 a day), weeds, tougher day creatures (11 to 14) |
 | Mournfield | 48 x 32 | town west (row 8); Tangle and Gloamwood (south) | About 95 headstones, three crypts, a railed yard, an overgrown west end; the dead rise after 8 pm |
 | The north tomb | 28 x 18 | Mournfield's north mausoleum (40, 5), always open | Three rooms of the dead, a chest of grave goods (once), the bier with the barrow piece of the key (97c) |
 | The chapel catacombs | 60 x 40 | Mournfield's chapel crypt door (19, 15), with the key | Six zones and the warden's chamber (97c, below) |
@@ -611,7 +612,21 @@ Weeds (Stardew's weeds and scythe): solid until a weapon swing reaches them, no 
 
 137i: a Mourning haunt heals by half the damage it deals (Grave thirst), never past its full health.
 
-The key chain (97a, 97c): the crypt key is in three pieces. The Tangle's old chest (its farthest dead end, found by walking distance from every way in) wakes the thicket the first time you lift its lid: 7 of the woods' creatures within 5 tiles; once they are gone it gives the thicket piece. Gloamwood's mossy stone (8, 4) gives the moss piece only from 8 pm, after 5 of the dead it calls up are gone. The north tomb's bier gives the barrow piece. Corvin joins them at the Anvil (inside, not by phone). The key opens the chapel crypt door (19, 15). Leaving a map mid-fight starts that guard over.
+**The Briarwild (roadmap 203, data/briarwild.js).** Nuno (December 2026): the western forest was too simple, the chest too easy, no sense of exploration. The Tangle's chest is broken open and its key piece dragged west, to the heart of this wood. Every step solved is saved; a fight or a crossing under way starts over when you leave.
+
+| Place | Steps from the way in | Challenge | Solved |
+|---|---|---|---|
+| The camp | 5 | a notice with what the wood is; a fire that fills your health once a visit | |
+| The Combs (north) | about 200 | three nests (3 swings each) send a wasp pack every 6 s, at most 8 wasps | nests down, root cut (4 swings) |
+| The Fen (south) | about 90 | tussocks sink 0.55 s after you step on them, back after 3.5 s; two false ways; a fall: 10 damage, back to the bank | root cut: they hold for good |
+| The Turnabout (west) | about 75 | leave by north, west, south, east; a wrong side turns you out with 2 hogs after you | past it a closed hollow, 4 guards, root cut: the hollow opens |
+| The rhyme stone (north-west) | about 155 | gives the Turnabout's order as a riddle | |
+| The heart | 25 | three rows of briar, one withers per root; then the Thornback | chest: the thicket piece, 10 hardwood, 5 iron, 3 geodes |
+| Three caches | 36 to 200 | dead ends in the north-west, south-west and south-east | once each: 8 copper and a geode; 6 coal and 4 hardwood; 5 iron and a geode |
+
+The Thornback: the Gravewarden's formula (about ten bristle hogs in one) between the Rootgnawer and the Gravewarden: 110 health before scale (1,540 in play), 16 damage, 70 XP, calls 2 hogs at 66% and 33%, dazed 2.2 s when its rush hits a standing stone; 3 to 5 bone shards, 4 to 8 hardwood, a geode half the time. The wood's creatures have 1.5 times the health and 1.25 times the damage of Gloamwood's (the Hollow's dangerous floors). Caches and the chest are Stardew's early treasure floors by role.
+
+The key chain (97a, 97c): the crypt key is in three pieces. The chest at the heart of the Briarwild gives the thicket piece (203; it was in the Tangle, guarded by an ambush). Gloamwood's mossy stone (8, 4) gives the moss piece only from 8 pm, after 5 of the dead it calls up are gone. The north tomb's bier gives the barrow piece. Corvin joins them at the Anvil (inside, not by phone). The key opens the chapel crypt door (19, 15). Leaving a map mid-fight starts that guard over.
 
 | Catacombs zone | Challenge | Saved when |
 |---|---|---|
@@ -2095,6 +2110,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 203: the Briarwild's difficulty is set by scale, not yet by play: the balance bot does not go there. The Fen's sink time (0.55 s), the Combs' wasps and the Thornback's health are the numbers to watch.
 - 199: opening a farm in a second tab closes it in the first. Anything played in the first since its last save (the save runs when a tab is hidden, and each night) is lost only if both tabs are on screen side by side.
 - 183f: The horse has side views only, so riding up or down the screen shows it side on, facing the last way you went across. A front and back view needs new horse art.
 - 183f: Seated facing you or away, a person's lowest rows are their shirt (as body.png draws them), so a light shirt shows a pale band at the lap.

@@ -19,7 +19,7 @@ const CROP = { Spring: '#8cc65a', Summer: '#4f9a2e', Autumn: '#d0a040', Winter: 
 const GROUND = {
   desert: ['#e2c47a', '#d6b46a'], beach: ['#e8d49a', '#dcc68a'], digsite: ['#dcc080', '#d0b070'],
   mountain: ['#8a7f70', '#7a7062'], quarry: ['#9a948a', '#8a847a'], mournfield: ['#6f7a5e', '#64705a'],
-  gloamwood: ['#3f5e3a', '#36522f'], tangle: ['#4a6a32', '#40602c'],
+  gloamwood: ['#3f5e3a', '#36522f'], tangle: ['#4a6a32', '#40602c'], briarwild: ['#2f4c34', '#28422e'],
 };
 const SEA = ['#3a6a9a', '#36648f'], SHALLOW = '#4a86b0', WAVE = '#6a9ac4', SAND = '#e8d49a', FOG = ['#cfcac2', '#bdb8b0'];
 const ROAD = '#b08a58', ROAD_EDGE = '#8a6a40', WOOD = '#8a6a40', DARK = '#3a2a1e', STONE = '#9a9aa0', WATER = '#4a8ab0';
@@ -86,6 +86,13 @@ const DRAW = {
   tangle(g, x, y) {
     const R = rng(77);
     for (let i = 0; i < 16; i++) { const a = x + 2 + Math.floor(R() * 40), b = y + 2 + Math.floor(R() * 20); r(g, a, b, 5, 3, '#2f4f22'); r(g, a + 1, b - 1, 3, 1, '#2f4f22'); r(g, a + 1, b, 1, 1, '#a04a5a'); }
+  },
+  briarwild(g, x, y, s) {   // 203: dark pines round a ring of briar, black water to the south
+    const R = rng(203);
+    for (let i = 0; i < 12; i++) { const a = x + 1 + Math.floor(R() * 40), b = y + 1 + Math.floor(R() * 20); if (Math.abs(a - x - 21) > 8 || Math.abs(b - y - 9) > 8) pine(g, a, b, '#1e3626', s === 'Winter'); }
+    for (const [a, b, w, h] of [[17, 7, 12, 2], [17, 15, 12, 2], [16, 8, 2, 8], [28, 8, 2, 8]]) r(g, x + a, y + b, w, h, '#4a3428');
+    for (const [a, b] of [[18, 7], [25, 7], [16, 11], [29, 13], [22, 16]]) r(g, x + a, y + b, 1, 1, '#c03a48');
+    pool(g, x + 18, y + 20, 14, 4, '#24424a');
   },
   gloamwood(g, x, y, s) {
     const R = rng(31);

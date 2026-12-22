@@ -1,8 +1,8 @@
 // 97c: the crypt key in three pieces, the north tomb, and the chapel catacombs (systems/catacombs.js).
 // Nuno (November 2026): "the west is too easy to get the key; the mausoleum is just one room to get the sword, it
 // should be a map with a lot of zones and difficult challenges; the other mausoleum should open without a key."
-//   The key: three pieces. One in the Tangle's old chest, which wakes the thicket when opened (beat them, open it
-//   again); one under Gloamwood's mossy stone, which gives only after dark and is guarded by the dead; one on a bier
+//   The key: three pieces. One in the chest at the heart of the Briarwild (203, data/briarwild.js; it was in the
+//   Tangle); one under Gloamwood's mossy stone, which gives only after dark and is guarded by the dead; one on a bier
 //   at the back of the north tomb. Corvin at the Anvil puts the three back together.
 //   The north tomb (Mournfield's northern mausoleum): open to anyone, three rooms of dead, a loot chest, the bier.
 //   The chapel catacombs: six zones and the warden's chamber, every solved step saved:
@@ -28,13 +28,11 @@ export const CATA_TILES = [...CATA_SOLID, GATE_OPEN, SPIKES, CRUMBLE];
 // ---- the key ----
 // pieces: where each is, in the order the journal and Corvin name them.
 export const PIECES = {
-  tangle: { name: 'the thicket piece', where: 'the old chest in the Tangle' },
+  tangle: { name: 'the thicket piece', where: 'the heart of the Briarwild, west of the Tangle' },
   gloam: { name: 'the moss piece', where: 'under the mossy stone in Gloamwood, after dark' },
   barrow: { name: 'the barrow piece', where: 'the bier in Mournfield\'s north tomb' },
 };
 export const PIECE_KEYS = Object.keys(PIECES);
-// The thicket wakes round the chest: the woods' kinds, `n` of them, within `r` tiles of it.
-export const AMBUSH = { kinds: [['bristle', 3], ['wasp', 2], ['stump', 2]], n: 7, r: 5 };
 // Gloamwood's mossy stone (the glade's rock, data/duskmarch.js gloamwoodGrid): only after `from`; the dead come up
 // round it when you first try it, `n` of them, and it gives the piece once they are gone.
 export const STONE = { map: 'gloamwood', tiles: [[8, 4], [8, 5]], from: 20 * 60, kinds: [['haunt', 2], ['rattler', 2], ['shambler', 1]], n: 5, r: 4 };

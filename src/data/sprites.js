@@ -70,7 +70,7 @@ export const PLACED_SHEET = {
     'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
     'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',   // 137c, 145: the lantern and order keepsakes
     'statue_rootgnawer', 'statue_drownedregent', 'statue_tombking', 'statue_prismgolem', 'statue_emberwyrm', 'statue_boneabbot',   // 143: Aurel's statues
-    'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'recycler'],   // the recycler had no art (drawn as a crock)
+    'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'statue_thornback', 'recycler'],   // the recycler had no art (drawn as a crock)
 };
 export const FURN_SHEET = {
   sheet: 'furniture', w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],
@@ -121,6 +121,7 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
   ...four('water'), ...four('water', 'e'), ...four('flood'), ...four('flood', 'e'), 'bridgeH', 'bridgeV', 'bubbles',
   ...four('ice'), 'iceUp', 'iceDown', 'iceLeft', 'iceRight', ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
+  'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
 ] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
@@ -209,6 +210,7 @@ export const MONSTERS = {
     boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton' },   // v370: the Bone Abbot wears the bone walker's shape, drawn twice as big; 186f: its dark outline too (a pale rim on pale bone hid its ribs and jaw)
     rimehorn: { code: 'charger', shape: 'ram', shadow: [-8, 16, 0.35], glow: '#d8e8f0', rim: '#e8f0f8' },   // v369: the Rimehorn wears the ram's shape, drawn twice as big
     rootgnawer: { code: 'charger', shape: 'beetle', shadow: [-6, 12, 0.35], rim: '#d8b88a' },   // v367: the Rootgnawer wears the beetle's shape, drawn twice as big
+    thornback: { code: 'charger', shape: 'bristle', shadow: [-8, 16, 0.35], rim: '#c05a5a' },   // 203: the Thornback wears the bristle hog's shape, drawn over twice as big
     shambler: { code: 'skeleton', shadow: [-5, 10, 0.35] }, haunt: { code: 'wisp', shadow: [-3, 6, 0.2], bob: 3, glow: '#8ae0d0' },   // v347: the Gravewarden wears the rattler's shape, drawn twice as big
   },
 };

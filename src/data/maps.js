@@ -35,6 +35,7 @@ import { VENUES, venueMap } from './venues.js';
 import { MERE } from './mere.js';
 import { PROPS, PROP_TILES } from './scenery.js';
 import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid, mournfieldGrid } from './duskmarch.js';   // v303
+import { BRIAR_SOLID, briarwildGrid } from './briarwild.js';   // 203
 import { CATA_SOLID, CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
 import { NIGHT_LIGHTS } from './atmosphere.js';
 
@@ -42,7 +43,7 @@ import { NIGHT_LIGHTS } from './atmosphere.js';
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
 export const LAMP_POST = 'Ɩ';
-export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
+export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
 
 // v158: w and h for a map larger than the screen (roadmap 75i); the camera follows you across it.
 function emptyGrid(w = W, h = H) {
@@ -539,6 +540,7 @@ export const MAPS = {
   gloamwood: { name: 'Gloamwood', salt: 101, grid: gloamwoodGrid(), objects: [], exits: duskExits('gloamwood') },
   tangle: { name: 'The Tangle', salt: 103, grid: tangleGrid(), objects: [], exits: duskExits('tangle') },
   mournfield: { name: 'Mournfield', salt: 107, grid: mournfieldGrid(), objects: [], exits: duskExits('mournfield') },
+  briarwild: { name: 'The Briarwild', salt: 113, grid: briarwildGrid(), objects: [], exits: duskExits('briarwild') },   // 203
   // 97c: the chapel catacombs (six zones and the warden's chamber) and the north tomb; their doors are faced (systems/catacombs.js)
   crypt: { name: 'The chapel catacombs', salt: 109, base: 'cave', grid: cataGrid(), objects: [],
     exits: { [`${CATA.out.x},${CATA.out.y}`]: { to: 'mournfield', x: CRYPT.stand.x, y: CRYPT.stand.y, dir: 'down' } } },

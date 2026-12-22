@@ -107,7 +107,7 @@ export const TRACKS = [
   { id: 'vent_forge_01', name: 'The Forge', brief: 'The Ember Vent\'s forge room on floor 10: no monsters, a safe hearth after the climb. Warm and steady: low strings, a slow anvil rhythm, a calm melody. Relief.', file: 'music/underground/vent_forge_01.ogg', gain: 0.125, category: 'location', region: 'mines', place: 'vent', floors: VENT_DEPTHS.forge, gen: g(55, DOR, 72, 'triangle', 373) },
   // v343: the Duskmarch, the wild country west of the village: each map its own, Mournfield darker after dark.
   { id: 'gloamwood_01', name: 'Gloamwood', brief: 'Gloamwood, the old woods west of the village: winding paths, easy to get lost, watched from the trees. Low flute, plucked strings, wooden percussion; dorian, a little uneasy but not scary.', file: 'music/duskmarch/gloamwood_01.ogg', gain: 0.116, category: 'location', region: 'duskmarch', place: 'gloamwood', gen: g(57, DOR, 86, 'triangle', 521) },
-  { id: 'tangle_01', name: 'The Tangle', brief: 'The Tangle, a deeper thicket of dead ends west of Gloamwood. More claustrophobic than Gloamwood: closer harmonies, a repeating circular figure (as if walking in circles), sparse percussion.', file: 'music/duskmarch/tangle_01.ogg', gain: 0.114, category: 'location', region: 'duskmarch', place: 'tangle', gen: g(55, PHR, 80, 'triangle', 523) },
+  { id: 'tangle_01', name: 'The Tangle', brief: 'The Tangle, a deeper thicket of dead ends west of Gloamwood. More claustrophobic than Gloamwood: closer harmonies, a repeating circular figure (as if walking in circles), sparse percussion.', file: 'music/duskmarch/tangle_01.ogg', gain: 0.114, category: 'location', region: 'duskmarch', place: ['tangle', 'briarwild'], gen: g(55, PHR, 80, 'triangle', 523) },
   { id: 'mournfield_01', name: 'Mournfield', brief: 'Mournfield, the valley\'s old graveyard, by day. Mournful and still, respectful: solo cello or violin, soft organ or harmonium, a distant bell.', file: 'music/duskmarch/mournfield_01.ogg', gain: 0.125, category: 'location', region: 'duskmarch', place: 'mournfield', gen: g(53, MIN, 66, 'sine', 541) },
   { id: 'mournfield_night_01', name: 'When the Dead Walk', brief: 'Mournfield after dark, when the dead rise. The day theme\'s mood turned eerie: tremolo strings, low choir pads, a slow uneven pulse. Unsettling, but leave room for combat music to take over in fights.', file: 'music/duskmarch/mournfield_night_01.ogg', gain: 0.122, category: 'location', region: 'duskmarch', place: 'mournfield', time: 'night', gen: g(50, PHR, 72, 'sine', 547) },
   // The shrine and the chapel crypt.
@@ -176,7 +176,7 @@ export const REGIONS = {
   beach: ['beach'],
   mountains: ['mountain', 'quarry', 'railway'],
   wilds: ['wilds'],
-  duskmarch: ['gloamwood', 'tangle', 'mournfield'],
+  duskmarch: ['gloamwood', 'tangle', 'briarwild', 'mournfield'],
   mines: ['hollow', 'cavern', 'vent'],
   caves: ['cave', 'sewer'],
   sacred: ['shrine', 'crypt', 'barrow'],

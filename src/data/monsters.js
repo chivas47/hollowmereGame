@@ -80,7 +80,7 @@ export const ARMOR = 0.25;
 // DUSK_CREATURES and NIGHT); `lives` is its Bestiary line.
 // v347: lair: a boss's own room, where its place sets it (never drawn by a floor's spawns); `lives` is its line.
 export const ZONES = ['hollow', 'cavern', 'vent', 'peak', 'wildfarm', 'night', 'duskmarch', 'lair'];   // v390 (roadmap 123a): the Smoke Peak has its own creatures
-const WOODS_LINE = 'Lives in Gloamwood and the Tangle, west of the village, by day and night.';
+const WOODS_LINE = 'Lives in Gloamwood, the Tangle and the Briarwild, west of the village, by day and night.';
 const GRAVE_LINE = 'Rises from the graves of Mournfield, west of the town, after dark.';
 
 // v346: families for rules. slime: the slime ward keeps them off you. bug: the bug killer enchantment doubles damage
@@ -278,6 +278,15 @@ export const MONSTERS = {
     move: 'hop', hp: 300, dmg: 14, speed: 20, xp: 90, color: '#7aaa4a',
     boss: { scale: 2.5, marks: [0.66, 0.33], calls: ['mossslime', 2], rage: 0.33, rageSpeed: 28, callLine: 'The Mossmother shudders, and moss slimes slough off her sides!' },
     loot: [['gel', 1, 8, 12], ['fiber', 1, 3, 6], ['tidestone', 0.25, 1, 1]] },
+
+  // Roadmap 203: the Thornback, guardian of the Briarwild's heart (data/briarwild.js). A bristle hog grown old and huge,
+  // the briar rooted in its back; a charger, dazed when it is baited into a standing stone. Stardew by role: a named
+  // guardian, about ten of its wood's creatures in one, hitting harder than they do; it guards one of the three pieces
+  // of the key to the Gravewarden, so it sits between the Rootgnawer and it. It calls two hogs at each health mark.
+  thornback: { name: 'The Thornback', zones: ['lair'], tags: [], voice: 'beast', knockback: 0.1, notice: 220, lives: 'Sleeps at the heart of the Briarwild, west of the Tangle, until it falls.',
+    ...charger({ windup: 0.65, rush: 155, time: 0.75, recover: 1.0, stun: 2.2 }), hp: 110, dmg: 16, speed: 20, xp: 70, color: '#5a3a30',
+    boss: { scale: 2.25, marks: [0.66, 0.33], calls: ['bristle', 2], rage: 0.33, rageSpeed: 32, callLine: 'The Thornback bellows, and its young come crashing out of the briar!' },
+    loot: [['boneshard', 1, 3, 5], ['hardwood', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
   // v347: the Gravewarden, the chapel catacombs' guardian (data/catacombs.js CATA.boss sets where). A grave rattler
   // grown huge. Stardew by role: a dungeon's named guardian, about ten of its floor's creatures in one, so ten times a
