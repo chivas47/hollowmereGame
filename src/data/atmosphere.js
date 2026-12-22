@@ -201,7 +201,7 @@ export const NIGHT_LIGHTS = {
   float: { r: 1.6, rgb: '255,190,110', flick: 0.2, rate: 6 },   // v110: the Lantern Float's lanterns on the water
   cut: 0.85, glow: 0.35, glowR: 0.8,
   // Lamp posts: [x, y] tiles, lit the whole night and solid on the map.
-  lamps: { village: [[8, 5], [15, 5], [7, 10], [18, 9]], town: [[11, 9], [9, 13], [11, 13]] },
+  lamps: { village: [[8, 5], [15, 5], [7, 10], [18, 9]], town: [[9, 9], [9, 13], [11, 13], [23, 15], [33, 15], [22, 21], [34, 21], [29, 9], [8, 22]] },
 };
 
 // v109: footsteps by surface, on the ambient bus (the Ambience slider and Sound off cover them; Steps in the menu turns

@@ -1,34 +1,49 @@
 // Small stories outdoors (v111): things the neighbours left lying about in each area (data/vignettes.js), the
 // outdoor version of a cottage's lines. Their tiles turn solid when a game loads; facing one and pressing Use reads
-// it. Some change their words and look with the season. Drawn here, never saved.
+// it. Some change their words and look with the season. Drawn here, never saved. 205: some are wider than a tile or
+// have more to read (data/vignettes.js); reading one says so ('sight:read'), for the town's sights (systems/sights.js).
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addEntities, addPrompt } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { VIGNETTES, VIGNETTE } from '../data/vignettes.js';
+import { VIGNETTES, VIGNETTE, VIGNETTE_PATH, feetOf } from '../data/vignettes.js';
+import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
 
 // Only on open ground, so a story never covers a door, a path or anything placed.
 function apply() {
   for (const [id, list] of Object.entries(VIGNETTES)) for (const v of list) {
-    const row = MAPS[id]?.grid[v.y];
-    if (row && (row[v.x] === 'g' || row[v.x] === 'z')) row[v.x] = VIGNETTE;
+    for (const [x, y] of feetOf(v)) {
+      const row = MAPS[id]?.grid[y], t = row?.[x];
+      if (t === 'g' || t === 'z') row[x] = VIGNETTE;
+      else if (t === 'P' && v.on === 'P') row[x] = VIGNETTE_PATH;
+    }
   }
   emit('world:changed');
 }
 on('game:loaded', apply);
 
-const here = (mapId, x, y) => (VIGNETTES[mapId] || []).find((v) => v.x === x && v.y === y && MAPS[mapId].grid[y][x] === VIGNETTE);
-export const words = (v, season = today().season) => v.seasons?.[season] || v.text;
+const isTile = (t) => t === VIGNETTE || t === VIGNETTE_PATH;
+const here = (mapId, x, y) => (isTile(MAPS[mapId]?.grid[y]?.[x]) ? (VIGNETTES[mapId] || []).find((v) => feetOf(v).some(([a, b]) => a === x && b === y)) : null);
+const DAWN = 6 * 60, DUSK = 20 * 60;
+export function words(v, season = today().season, { day = G.S?.day || 1, time = G.S?.time ?? DAWN } = {}) {
+  if (v.night && (time >= DUSK || time < DAWN)) return v.night;
+  const text = v.seasons?.[season] || v.text, n = v.lines?.length;
+  if (!n) return text;
+  const i = v.by === 'hour' ? Math.min(n - 1, Math.floor(((time - DAWN) / (DUSK - DAWN)) * n)) : v.by === 'week' ? Math.floor((day - 1) / 7) : day - 1;
+  return `${text} ${v.lines[i % n]}`;
+}
 
 // Priority 73, with the signs.
 addInteraction(73, ({ tx, ty, tile, mapId }) => {
-  if (tile !== VIGNETTE) return false;
+  if (!isTile(tile)) return false;
   const v = here(mapId, tx, ty);
   if (!v) return false;
-  notify(words(v));
+  const more = [];
+  emit('sight:read', { v, mapId, say: (s) => more.push(s) });   // 205: what the town's sights add
+  notify([words(v), ...more].join(' '));
   return true;
 });
 
@@ -173,10 +188,11 @@ addEntities(() => {
   const list = VIGNETTES[mapNow()];
   if (!list) return [];
   const s = today().season;
-  return list.filter((v) => MAPS[mapNow()].grid[v.y][v.x] === VIGNETTE).map((v) => ({
+  return list.filter((v) => isTile(MAPS[mapNow()].grid[feetOf(v)[0][1]][feetOf(v)[0][0]])).map((v) => ({
     y: v.y * T + 14,
-    draw: (c) => ART[v.art](c, v.x * T, v.y * T, s),
+    ...(CURIOS[v.art] ? { shadow: feetOf(v).length === (v.w || 1) ? { x: v.x * T + (v.w || 1) * 8, y: v.y * T + 14, w: (v.w || 1) * 14, h: CURIOS[v.art].tall * 0.7, a: 1 } : feetOf(v).map(([x, y]) => ({ x: x * T + 8, y: y * T + 14, w: 12, h: 26, a: 1 })) } : {}),
+    draw: (c) => (CURIOS[v.art] ? drawCurio(c, v.art, v.x * T, v.y * T, s) : ART[v.art](c, v.x * T, v.y * T, s)),
   }));
 });
 
-addPrompt(73, ({ tx, ty, tile, mapId }) => (tile === VIGNETTE && here(mapId, tx, ty) ? 'Look' : null));   // v112
+addPrompt(73, ({ tx, ty, tile, mapId }) => (isTile(tile) && here(mapId, tx, ty) ? here(mapId, tx, ty).use || 'Look' : null));   // v112

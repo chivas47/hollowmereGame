@@ -59,18 +59,24 @@ export const PROPS = {
     // v356: pots by the north row's and the lower lane's doors
     ['pots', 4, 3], ['pots', 19, 3], ['pots', 3, 19], ['pots', 7, 19], ['pots', 12, 19],
   ],
-  town: [
-    // barrels and crates by the store, the smithy's woodpile, planters at the clinic and museum, shrubs on the edges
-    ['barrels', 2, 6], ['woodpile', 36, 5], ['barrels', 32, 6], ['planter', 13, 11], ['planter', 21, 11],
-    ['bush', 22, 2], ['bush', 27, 4], ['bush', 31, 2], ['bush', 37, 11], ['bush', 25, 14], ['bush', 2, 19],
-    ['boulder', 6, 21], ['bush', 20, 20], ['stump', 28, 21], ['bush', 33, 17], ['bush', 17, 18], ['planter', 13, 15],
-    // a copse in the open south-east, and trees by the tavern's back field
-    ['tree', 24, 18], ['tree', 26, 20], ['tree', 22, 21], ['tree', 30, 19], ['tree', 33, 21], ['tree', 35, 13], ['tree', 4, 17], ['tree', 8, 18],
-    // v356: pots of flowers by the doors, flower beds along the lanes and on the open east side
-    ['pots', 3, 7], ['pots', 6, 3], ['pots', 15, 3], ['pots', 18, 3], ['pots', 17, 7], ['pots', 19, 7],
-    ['pots', 16, 16], ['pots', 31, 6],
-    ['flowerbed', 4, 13], ['flowerbed', 5, 13], ['flowerbed', 19, 13], ['flowerbed', 20, 13],
-    ['flowerbed', 23, 6], ['flowerbed', 24, 6], ['flowerbed', 25, 6], ['planter', 26, 6], ['planter', 29, 3], ['bush', 22, 6],
+  town: [   // 205: set out again round the park, the back lane, the tavern's yard and the walled garden
+    // the shops: barrels and crates by the store, the smithy's woodpile, planters at the clinic and the museum
+    ['barrels', 2, 6], ['woodpile', 36, 5], ['barrels', 32, 6], ['planter', 14, 9], ['planter', 21, 11], ['pots', 31, 6],
+    ['pots', 3, 7], ['pots', 17, 7], ['pots', 19, 7], ['pots', 6, 3], ['pots', 15, 3], ['pots', 18, 3],
+    // the back lane: beds along it, the orchard trees and the swing
+    ['flowerbed', 23, 6], ['flowerbed', 24, 6], ['flowerbed', 25, 6], ['planter', 26, 6], ['bush', 22, 6], ['bush', 28, 6],
+    ['tree', 23, 2], ['tree', 26, 2], ['tree', 29, 2], ['tree', 32, 2], ['bush', 22, 1], ['bush', 34, 2], ['stump', 31, 3], ['hay', 34, 11],
+    // the museum's lawn and the east side
+    ['bush', 23, 10], ['bush', 28, 10], ['tree', 37, 13], ['bush', 37, 11], ['boulder', 33, 9], ['flowerbed', 24, 13], ['flowerbed', 25, 13],
+    // the tavern's yard
+    ['barrels', 8, 13], ['flowerbed', 3, 13], ['flowerbed', 4, 13], ['tree', 1, 15], ['bush', 9, 16], ['woodpile', 1, 13],
+    // the walled garden
+    ['flowerbed', 2, 19], ['flowerbed', 3, 19], ['flowerbed', 7, 19], ['flowerbed', 8, 19], ['pots', 3, 22], ['pots', 7, 22], ['planter', 4, 22], ['planter', 6, 22],
+    // Aurel and Bryn's cottage and the ground south of it
+    ['flowerbed', 19, 13], ['planter', 13, 15], ['pots', 16, 16], ['woodpile', 17, 15], ['bush', 18, 18], ['tree', 17, 22], ['tree', 14, 22], ['bush', 12, 22],
+    // round the water: trees on the outside, planting by the benches
+    ['tree', 38, 16], ['tree', 38, 20], ['tree', 38, 18], ['tree', 18, 16], ['tree', 28, 21], ['boulder', 35, 15], ['bush', 21, 15], ['bush', 35, 21],
+    ['flowerbed', 27, 15], ['flowerbed', 28, 15], ['flowerbed', 29, 15], ['planter', 24, 21], ['planter', 32, 21], ['pots', 26, 17], ['pots', 30, 17],
   ],
   mere: [
     ['bush', 2, 6], ['boulder', 9, 2], ['bush', 16, 2], ['stump', 30, 2], ['boulder', 34, 4], ['bush', 37, 8],
@@ -88,4 +94,55 @@ export const PROPS = {
   forest: [['bush', 5, 2], ['stump', 16, 3], ['bush', 21, 5], ['boulder', 5, 10], ['stump', 17, 13], ['bush', 20, 12], ['bush', 3, 4]],
   railway: [['bush', 2, 1], ['woodpile', 11, 4], ['boulder', 17, 2], ['bush', 22, 4], ['bush', 2, 10], ['boulder', 12, 12], ['bush', 19, 13]],
   mountain: [['boulder', 1, 2], ['boulder', 19, 5], ['bush', 1, 7], ['boulder', 8, 12], ['bush', 18, 11], ['boulder', 4, 14]],
+};
+
+// 205: the footbridge over the park's pond (walkable; the water runs under it).
+export const FOOTBRIDGE = 'ƿ';
+
+// 205: streets paved with cobbles, boxes [x0, y0, x1, y1] by map: the paths inside them get stones (render/scenery.js).
+// The park's walks, the yard and the back lane stay earth and gravel.
+export const PAVED = { town: [[0, 7, 39, 8], [10, 3, 10, 13], [11, 9, 13, 11], [2, 12, 30, 12], [8, 3, 9, 6]] };
+export const paved = (mapId, x, y) => (PAVED[mapId] || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+
+// 205: every prop in the village and the town can be looked at (systems/sights.js). PROP_NOTES says what a particular
+// one is, by map and tile; the rest say one of their kind's PROP_WORDS, picked by place, or a season's own.
+export const PROP_WORDS = {
+  bush: {
+    any: ['A round bush, clipped by somebody with more patience than skill.', 'Something small rustles in the bush, then holds very still.'],
+    Spring: ['The bush is thick with white blossom. Bees come and go as if it were a shop.'],
+    Summer: ['Red berries, bitter ones. The birds have left you the evidence.'],
+    Autumn: ['The bush has gone copper all over. A few leaves come away when you lean in.'],
+    Winter: ['Snow on top, green underneath. A robin has left its feet all over it.'],
+  },
+  boulder: { any: ['A boulder older than the town. The path was laid round it, not the other way about.', 'Moss on the shaded side. Children have worn the top smooth.'], Winter: ['A boulder in a cap of snow. Someone has drawn a face on it.'] },
+  stump: { any: ['A broad old stump. You count sixty rings and lose your place.', 'A stump, worn to a seat by people waiting for other people.'], Autumn: ['Red-capped mushrooms ring the stump. Nobody here picks those twice.'] },
+  woodpile: { any: ['Split alder, stacked bark side up to shed the rain.', 'A tidy woodpile. A wren has moved in at the back.'], Winter: ['The woodpile is down to its last rows. It will do until spring, if spring is prompt.'] },
+  hay: { any: ['A bale of hay, still warm in the middle. It smells of last month.', 'The twine on this bale has been tied by someone who learnt knots at sea.'] },
+  barrels: { any: ['A barrel and a crate, both empty, both waiting to go back.', 'You knock on the barrel. It is full of something that knocks back a moment later. An echo, surely.'], Autumn: ['The barrel smells of pressed apples. Wasps are taking an interest.'] },
+  planter: { any: ['A plank box of flowers, watered this morning.', 'Someone has pushed a hand-written label into the soil: PLEASE DO NOT PICK. PLEASE DO SMELL.'], Winter: ['Evergreen sprigs in the plank box, tied with red wool.'] },
+  pots: { any: ['Three clay pots, one glued back together with great care.', 'Flowers in clay pots. The smallest has a thumbprint baked into the rim.'], Winter: ['The pots are packed with straw for the frost, a sprig of green in each.'] },
+  flowerbed: { any: ['A flower bed edged with river stones, no two alike.', 'The bed is planted in rows by height, like a school photograph.'], Winter: ['The bed is dug over and asleep. Little sticks mark where everything will be.'] },
+};
+export const PROP_NOTES = {
+  town: {
+    '2,6': 'Fenn\'s deliveries. The crate is stamped THIS WAY UP on all six sides.',
+    '36,5': 'Corvin\'s forge wood, sorted by how angry it burns.',
+    '32,6': 'Scrap for the forge: hinges, a kettle, half a gate. All of it will be something else by spring.',
+    '14,9': 'The clinic\'s planter: chamomile, mint and feverfew. Maren calls it the cheap half of the pharmacy.',
+    '21,11': 'The museum\'s planter. A label gives the Latin name, the common name, and Aldous\'s opinion.',
+    '31,6': 'Three pots by the forge wall, where it is always warm. They flower a month early and look smug about it.',
+    '18,3': 'Juno\'s pots. A spare key hides under the middle one. Everyone knows. Nobody would.',
+    '6,3': 'Pell\'s pots, each with a pupil\'s name on it. Pip\'s has been overwatered with love.',
+    '15,3': 'Lio talks to these. He says the left one prefers waltzes.',
+    '34,11': 'A bale left out for the coach horses. There have been no coach horses for years. The deer are not complaining.',
+    '31,3': 'The stump of the old meeting tree. Every quarrel in town was once settled under it, or started.',
+    '33,9': 'The founder\'s stone, or a rock. The museum says rock. The tavern says founder\'s.',
+    '8,13': 'Hob\'s empties, rinsed and stacked. The crate says RETURN TO MERE HOUSE, which burnt down in your grandfather\'s day.',
+    '1,13': 'Wood for the Lantern\'s hearth. A slate counts the winters it has never once gone out: 41.',
+    '13,15': 'Bryn\'s planter: sage, rue and one carrot, Pip\'s, not to be moved.',
+    '16,16': 'A small boot has been planted up along with the pots. It is doing better than they are.',
+    '17,15': 'Aurel splits wood to think. By the size of the pile there has been a good deal to think about.',
+    '35,15': 'The flat rock by the pond. Still warm where somebody has just been sitting.',
+    '26,17': 'Pots by the bandstand steps, set there to stop dancers going in the water. It has worked, mostly.',
+  },
 };

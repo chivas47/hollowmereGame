@@ -78,9 +78,10 @@ globalThis.performance ??= { now: () => Date.now() };
 const SRC = resolve(dirname(new URL(import.meta.url).pathname), '../src');
 const load = (p) => import(pathToFileURL(`${SRC}/${p}`).href);
 const SYSTEMS = ['layouts', 'sites', 'professions', 'cooking', 'player', 'clock', 'effects', 'farming', 'seeds', 'forage', 'buildings', 'economy', 'npcs', 'fishing', 'upgrades', 'coop',
-  'mine', 'health', 'gear', 'monsters', 'placeables', 'crafting', 'sprinklers', 'artisan', 'livestock', 'barn', 'skills', 'quests', 'festivals', 'village', 'greenhouse', 'mill', 'ponds', 'helpers', 'trees', 'giants', 'clearing', 'weather', 'farmPerks', 'pets', 'stable', 'house', 'clothing', 'treasure', 'guild', 'forge', 'books', 'pots', 'areas', 'duskmarch', 'catacombs', 'quarry', 'hidden', 'town', 'mail', 'restoration', 'orders', 'challenges', 'traditions', 'firstweek'];
+  'mine', 'health', 'gear', 'monsters', 'placeables', 'crafting', 'sprinklers', 'artisan', 'livestock', 'barn', 'skills', 'quests', 'festivals', 'village', 'greenhouse', 'mill', 'ponds', 'helpers', 'trees', 'giants', 'clearing', 'weather', 'farmPerks', 'pets', 'stable', 'house', 'clothing', 'treasure', 'guild', 'forge', 'books', 'pots', 'areas', 'duskmarch', 'catacombs', 'quarry', 'hidden', 'town', 'mail', 'restoration', 'orders', 'challenges', 'traditions', 'sights', 'firstweek'];
 for (const s of SYSTEMS) await load(`systems/${s}.js`);
 
+const { takeFind } = await load('systems/sights.js');
 const { G } = await load('core/game.js');
 const { emit } = await load('core/events.js');
 const { runUpdaters } = await load('core/registry.js');
@@ -246,10 +247,14 @@ function simulate(runSeed) {
   // v46: shops are in town with hours and closing days. The bot shops on the days a shop opens, before it shuts
   // (it fits the walk around its morning chores), and pays one walk to town and back a day.
   let tripDay = 0;
+  const toTown = () => {   // 205: the day's find among the town's props is picked up on the way past
+    if (tripDay === S().day) return;
+    tripDay = S().day; travel(TIME.travel * 2); track('town finds', takeFind);
+  };
   const goShop = (k) => {
     if (!openToday(k) || S().time >= SHOPS[k].close) return false;
     if (SHOPS[k].phone) return true;   // v47: Bram takes orders by phone, no walk
-    if (tripDay !== S().day) { tripDay = S().day; travel(TIME.travel * 2); }
+    toTown();
     return true;
   };
 
@@ -879,7 +884,7 @@ function simulate(runSeed) {
     if (!sableHere() || !openToday('tavern') || s.time >= SHOPS.tavern.close) return;
     if (!c.active) { const k = c.offer.find((key) => bagOf(challengeItems(key)) * 3 >= CHALLENGES[key].n); if (!k) return; takeChallenge(k); }
     if (!challengeItems(c.active.key).length) return;
-    if (tripDay !== s.day) { tripDay = s.day; travel(TIME.travel * 2); }
+    toTown();
     for (const it of challengeItems(c.active.key)) if (c.active) handInChallenge(it);
     while (c.gems >= 2 && buyMoon('booster3'));   // moonstones become heirloom boosters for the field
   }
@@ -932,7 +937,7 @@ function simulate(runSeed) {
     }
     const vault = Object.values(BUNDLES).filter((b) => b.gold && !bundleDone(b.key) && s.gold > b.gold * 4 + (GOAL[nextGoal()]?.cost?.() || 0));
     if (!gifts.length && !vault.length) return;
-    if (tripDay !== s.day) { tripDay = s.day; travel(TIME.travel * 2); }
+    toTown();
     if (s.time < HALL.open) s.time = HALL.open;
     for (const [key, k] of gifts) track('restoration', () => donate(key, k));
     for (const b of vault) track('restoration', () => payVault(b.key));

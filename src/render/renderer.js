@@ -24,7 +24,9 @@ import { addLayer } from '../core/registry.js';
 import { WIND } from '../data/atmosphere.js';
 import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
-import { drawCover } from './scenery.js';
+import { drawCover, drawPaving } from './scenery.js';
+import { FOOTBRIDGE } from '../data/scenery.js';
+import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
@@ -87,11 +89,12 @@ function paint(g, mapId, season, area, crownCtx) {
     if (sheetGround) continue;
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== 'E') drawGreenhouseFloor(g, x, y, t); }
-    else if (t === 'P' || t === 'E' || t === 'F') drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
+    else if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
     else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
     else if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
   }
+  if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), trees = [];
@@ -168,8 +171,8 @@ on('tiles:changed', ({ map: mapId, tiles }) => {
 
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
-  if (t === 'P' || t === 'E' || t === 'F') return 'path';   // v229: the village fountain stands on the plaza's path
-  if (t === 'O') return 'water';
+  if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) return 'path';   // v229: the village fountain stands on the plaza's path
+  if (t === 'O' || t === FOOTBRIDGE) return 'water';   // 205: the pond runs on under its bridges
   if (t === 'q' || (map.ground === 'q' && t !== 'T')) return 'quarry';
   if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry)) || PROP_GROUND[t] === 'sand') return 'sand';   // v181: dry maps' trees stand on sand
   return 'grass';

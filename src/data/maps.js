@@ -33,7 +33,8 @@ import { HOMES, homeMap } from './homes.js';
 import { INTERIORS, interiorGrid, doorOf } from './interiors.js';
 import { VENUES, venueMap } from './venues.js';
 import { MERE } from './mere.js';
-import { PROPS, PROP_TILES } from './scenery.js';
+import { PROPS, PROP_TILES, FOOTBRIDGE } from './scenery.js';
+import { PARK } from './park.js';   // 205
 import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './duskmarch.js';   // v303
 import { BRIAR_SOLID, briarwildGrid } from './briarwild.js';   // 203
 import { YARD, YARD_SOLID, mournfieldGrid } from './mournfield.js';   // 204
@@ -44,7 +45,7 @@ import { NIGHT_LIGHTS } from './atmosphere.js';
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
 export const LAMP_POST = 'Ɩ';
-export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, ...YARD_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
+export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, ...YARD_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
 
 // v158: w and h for a map larger than the screen (roadmap 75i); the camera follows you across it.
 function emptyGrid(w = W, h = H) {
@@ -236,7 +237,7 @@ function townGrid() {
   for (const s of Object.values(SHOP_SPOTS)) if (s.y < 8) m[7][s.x + 1] = 'P';
   fill(m, 10, 9, 10, h - 1, 'P'); m[h - 1][10] = 'E';
   fill(m, 2, 12, 30, 12, 'P');   // v47: the lower lane past the tavern and the clinic
-  put(m, [[3, 2], [7, 3], [24, 3], [7, 14], [2, 14], [30, 15], [36, 19]], 'T');
+  put(m, [[3, 2], [7, 3]], 'T');   // 205: the rest of the town's trees are set with the park (data/scenery.js)
   put(m, [[11, 6], [13, 6]], 'ƀ');   // benches on the green where the Anvil stood (v356: side by side facing the lane, not one behind the other)
   fill(m, 13, 1, 15, 2, 'V'); fill(m, 14, 3, 14, 7, 'P');   // v49: Lio's cottage on the north edge
   fill(m, 4, 1, 6, 2, 'V'); put(m, [[5, 3], [5, 4], [5, 7]], 'P'); fill(m, 6, 4, 6, 7, 'P');   // v50: Pell's cottage, path around Fenn's Provisions
@@ -248,6 +249,21 @@ function townGrid() {
   m[MACHINE.at.y + 1][MACHINE.at.x] = 'P';   // keep the machine's approach clear
   m[4][w - 1] = 'E'; m[4][w - 2] = 'Ŧ'; fill(m, w - 3, 4, w - 3, 7, 'P');   // v106: the ridge path east to the mountain, behind a fallen trunk
   fill(m, 14, 14, 16, 15, 'V'); fill(m, 11, 16, 15, 16, 'P');   // v166 (roadmap 75j): Aurel, Bryn and Pip's cottage
+  // 205: somewhere to go past the shops (data/park.js).
+  fill(m, 11, 9, 13, 11, 'P');                                     // the market square off the crossing
+  fill(m, 21, 4, 29, 4, 'P'); fill(m, 29, 5, 29, 7, 'P');          // the back lane behind the green, past the swing
+  fill(m, 5, 13, 5, 19, 'P'); fill(m, 3, 14, 9, 14, 'P');          // the tavern's yard, and on through the arch
+  { const { ring, pond, island, bridges, links, garden } = PARK, [x0, y0, x1, y1] = ring;
+    fill(m, x0, y0, x1, y0, 'P'); fill(m, x0, y1, x1, y1, 'P'); fill(m, x0, y0, x0, y1, 'P'); fill(m, x1, y0, x1, y1, 'P');
+    for (const l of links) fill(m, ...l, 'P');
+    fill(m, ...pond, 'O'); put(m, [[pond[0], pond[1]], [pond[2], pond[1]], [pond[0], pond[3]], [pond[2], pond[3]]], 'g');
+    fill(m, ...island, 'g'); fill(m, island[0], 18, island[2], 18, 'P');
+    for (const b of bridges) fill(m, ...b, FOOTBRIDGE);
+    const [a, b, c, d] = garden;   // the walled garden: a hedge with one way in, under the arch
+    fill(m, a, b, c, b, 'ħ'); fill(m, a, b, a, d, 'ħ'); fill(m, c, b, c, d, 'ħ'); fill(m, 4, b, 6, b, 'g'); m[b][5] = 'P';
+    put(m, [[3, 20], [7, 20]], 'ƀ'); }
+  put(m, [[25, 15], [31, 15]], 'ƀ'); put(m, [[21, 16], [21, 20]], 'ɓ'); put(m, [[35, 16], [35, 20]], 'ɗ');   // benches round the water, each facing it
+  fill(m, 12, 18, 14, 18, 'ǧ');                                    // the cottage's vegetable bed, and its scarecrow
   for (const s of Object.values(SHOP_SPOTS)) fill(m, s.x, s.y, s.x + 2, s.y + 1, s.tile);   // shop footprints stay solid over paths
   return m;
 }

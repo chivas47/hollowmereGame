@@ -11,7 +11,7 @@ import { PROPS, PROP_TILES, COVER, BIOMES } from '../src/data/scenery.js';
 import { NPCS } from '../src/data/npcs.js';
 import { scheduleFor } from '../src/data/schedules.js';
 import { SIGNS } from '../src/data/signs.js';
-import { VIGNETTES } from '../src/data/vignettes.js';
+import { VIGNETTES, feetOf } from '../src/data/vignettes.js';
 import { CAT, NIGHT_LIGHTS } from '../src/data/atmosphere.js';
 import { STATIONS } from '../src/data/crowd.js';
 import { GROVE } from '../src/data/hidden.js';
@@ -38,7 +38,7 @@ function occupiedSpots() {
 function reserved() {
   const out = occupiedSpots(), add = (m, x, y) => out.add(key(m, x, y));
   for (const [m, list] of Object.entries(SIGNS)) for (const s of list) add(m, s.x, s.y);
-  for (const [m, list] of Object.entries(VIGNETTES)) for (const v of list) add(m, v.x, v.y);
+  for (const [m, list] of Object.entries(VIGNETTES)) for (const v of list) for (const [x, y] of feetOf(v)) add(m, x, y);
   for (const [x, y] of CAT.spots) add(CAT.map, x, y);
   for (const [m, list] of Object.entries(NIGHT_LIGHTS.lamps)) for (const [x, y] of list) { add(m, x, y); add(m, x, y - 1); }
   for (const [x, y] of GROVE.stumps) add('grove', x, y);

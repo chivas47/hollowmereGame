@@ -219,11 +219,11 @@ Lit bombs use the bomb frames of placed.png.
 
 ## scenery.png
 
-144 x 64. Built by `tools/sprites/scenery.py`. Frames are 16 x 16 over the grass with no ground, one column per scenery prop in the order of `SCENERY_SHEET.order` (`src/data/sprites.js`): bush, boulder, stump, woodpile, hay, barrels and crate, planter, pots, flower bed. One row per season: spring, summer, autumn, winter (snowy). Taken from the code art in `render/scenery.js`, which stays as the fallback. Original art.
+160 x 64. Built by `tools/sprites/scenery.py`, whose letter grids `tools/sprites/dump_scenery.mjs` writes from the code art. Frames are 16 x 16 over the grass with no ground, one column per scenery prop in the order of `SCENERY_SHEET.order` (`src/data/sprites.js`): bush, boulder, stump, woodpile, hay, barrels and crate, planter, pots, flower bed, footbridge. One row per season: spring, summer, autumn, winter (snowy). Taken from the code art in `render/scenery.js`, which stays as the fallback. Original art.
 
 ## pieces.png
 
-1632 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. Original art.
+2240 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. Original art.
 
 ## Credits
 

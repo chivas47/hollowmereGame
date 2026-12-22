@@ -119,7 +119,7 @@ test('a wave once a day, only from someone you have met and not yet talked to', 
 
 test('benches are the map\'s bench tiles, each with open ground to sit down from', () => {
   assert.equal(benchesOn('village').length, 4);
-  assert.equal(benchesOn('town').length, 2);
+  assert.equal(benchesOn('town').length, 10);
   for (const id of ['village', 'town']) for (const b of benchesOn(id)) {
     assert.ok(!SOLID.has(MAPS[id].grid[b.at[1]][b.at[0]]), `${id} ${b.tx},${b.ty}`);
     assert.equal(Math.abs(b.at[0] - b.tx) + Math.abs(b.at[1] - b.ty), 1);

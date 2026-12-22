@@ -4,7 +4,9 @@
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { MAPS } from '../data/maps.js';
-import { BIOMES, COVER } from '../data/scenery.js';
+import { BIOMES, COVER, FOOTBRIDGE, PAVED, paved } from '../data/scenery.js';
+import { VIGNETTE_PATH } from '../data/vignettes.js';
+import { Brush } from './brush.js';
 
 const SNOW = '#f2f6f8', SHADE = 'rgba(0,0,0,.2)';
 
@@ -158,101 +160,132 @@ export function drawCover(g, mapId, p, season, only = null) {
 }
 
 // ---- Props, solid, one tile each ----
-const BUSH = {
-  Spring: ['#3f7a34', '#5a9a44', '#7ab85a', '#2a5a26'], Summer: ['#2f6b30', '#4b8b3e', '#6aa84f', '#1f4f24'],
-  Autumn: ['#a8582a', '#c97a34', '#e09a4a', '#7a3a1e'], Winter: ['#2f5a3a', '#3f6a48', '#5a8060', '#1f3a28'],
+// 205: drawn again, all of them, with the brush (render/brush.js): one light, one outline, shapes that read at a glance.
+// scenery.png is made from these (tools/sprites/dump_scenery.mjs, then scenery.py), so change them here and rebuild it.
+const WOOD = ['#5c3a20', '#8a5a32', '#b0804a'], WOOD_HI = '#d0a468', IRON = '#4a4e58', IRON_HI = '#7c8290';
+const LEAF = {
+  Spring: ['#2f6a2c', '#4a8a3a', '#6aac4c', '#94cc66'], Summer: ['#22562a', '#357a34', '#529a40', '#7cbc54'],
+  Autumn: ['#8a3f20', '#b8622a', '#d8883a', '#f0b45a'], Winter: ['#26483a', '#38604a', '#4e7a5c', '#6c947a'],
 };
-function bush(g, x, y, p) {
-  const X = x * T, Y = y * T, [c, m, l, o] = BUSH[p.season] || BUSH.Summer, R = rng(x * 31 + y * 17);
-  r(g, X + 2, Y + 14, 12, 2, SHADE);
-  r(g, X + 2, Y + 6, 12, 8, o); r(g, X + 4, Y + 3, 8, 3, o);
-  r(g, X + 3, Y + 6, 10, 7, c); r(g, X + 5, Y + 4, 6, 3, c);
-  r(g, X + 4, Y + 5, 5, 3, m); r(g, X + 9, Y + 7, 3, 3, m); r(g, X + 5, Y + 5, 2, 1, l); r(g, X + 10, Y + 7, 1, 1, l);
-  if (p.season === 'Spring') [[5, 8], [9, 5], [11, 10], [7, 11]].forEach(([a, b]) => { r(g, X + a, Y + b, 2, 2, '#f4dce4'); r(g, X + a, Y + b, 1, 1, '#ffffff'); });
-  if (p.season === 'Summer' && R() < 0.6) [[6, 9], [10, 6], [4, 11]].forEach(([a, b]) => r(g, X + a, Y + b, 1, 1, '#c0443a'));
-  if (p.snow) { r(g, X + 4, Y + 2, 8, 3, SNOW); r(g, X + 2, Y + 5, 5, 2, SNOW); r(g, X + 9, Y + 5, 5, 2, SNOW); r(g, X + 5, Y + 2, 6, 1, '#ffffff'); r(g, X + 6, Y + 9, 3, 1, SNOW); }
-}
-function boulder(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  r(g, X + 1, Y + 6, 14, 8, '#55524e'); r(g, X + 3, Y + 4, 10, 2, '#55524e');
-  r(g, X + 2, Y + 6, 12, 7, '#7d7a74'); r(g, X + 4, Y + 5, 8, 2, '#8d8a85');
-  r(g, X + 4, Y + 6, 4, 2, '#a5a29c'); r(g, X + 5, Y + 6, 1, 1, '#c4c0ba'); r(g, X + 2, Y + 12, 12, 1, '#65625d'); r(g, X + 9, Y + 9, 3, 1, '#65625d');
-  if (p.snow) { r(g, X + 3, Y + 4, 10, 2, SNOW); r(g, X + 2, Y + 6, 3, 1, SNOW); }
-  else { r(g, X + 9, Y + 4, 4, 2, '#5f8a3a'); r(g, X + 12, Y + 6, 2, 2, '#4f7a34'); r(g, X + 10, Y + 4, 2, 1, '#7aa84a'); }
-}
-function stump(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  r(g, X + 1, Y + 12, 3, 2, '#5c3a20'); r(g, X + 12, Y + 12, 3, 2, '#5c3a20');
-  r(g, X + 3, Y + 6, 10, 8, '#4a2e1a'); r(g, X + 4, Y + 6, 8, 8, '#7a4e2c'); r(g, X + 4, Y + 7, 2, 6, '#8e6038'); r(g, X + 10, Y + 7, 2, 6, '#5c3a20');
-  r(g, X + 3, Y + 4, 10, 3, '#c9a06a'); r(g, X + 4, Y + 4, 8, 1, '#dcb880'); r(g, X + 6, Y + 5, 4, 1, '#a07a4a'); r(g, X + 7, Y + 5, 2, 1, '#8a6038');
-  if (p.snow) r(g, X + 3, Y + 3, 10, 3, SNOW);
-  else if (p.season === 'Autumn' || p.season === 'Spring') { r(g, X + 11, Y + 9, 3, 2, '#c0443a'); r(g, X + 12, Y + 11, 1, 2, '#f0e6d0'); r(g, X + 12, Y + 9, 1, 1, '#fff6e8'); }
-  else { r(g, X + 3, Y + 8, 2, 3, '#5f8a3a'); r(g, X + 3, Y + 8, 1, 1, '#7aa84a'); }
-}
-function woodpile(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  r(g, X + 1, Y + 4, 2, 11, '#4a2e1a'); r(g, X + 13, Y + 4, 2, 11, '#4a2e1a');
-  [[3, 10], [7, 10], [11, 10], [5, 6], [9, 6], [7, 2]].forEach(([a, b]) => {
-    if (b === 2 && p.snow) return;
-    r(g, X + a - 1, Y + b, 4, 4, '#6e4626'); r(g, X + a - 1, Y + b, 4, 1, '#8a5a32'); r(g, X + a, Y + b + 1, 2, 2, '#d8b480'); r(g, X + a, Y + b + 1, 1, 1, '#a07a4a');
-  });
-  if (p.snow) r(g, X + 3, Y + 5, 10, 2, SNOW);
-}
-function hay(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  r(g, X + 1, Y + 4, 14, 10, '#a8862e'); r(g, X + 2, Y + 4, 12, 9, '#d8b44a'); r(g, X + 2, Y + 4, 12, 2, '#ecd27a');
-  r(g, X + 5, Y + 4, 1, 10, '#8a6a22'); r(g, X + 10, Y + 4, 1, 10, '#8a6a22');
-  [[3, 8], [8, 10], [12, 7], [7, 7]].forEach(([a, b]) => r(g, X + a, Y + b, 2, 1, '#c09a3a'));
-  if (p.snow) r(g, X + 1, Y + 3, 14, 3, SNOW);
-}
-function barrels(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X, Y + 14, 16, 2, SHADE);
-  r(g, X + 9, Y + 8, 7, 7, '#7a5230'); r(g, X + 9, Y + 8, 7, 1, '#a07a4a'); r(g, X + 9, Y + 11, 7, 1, '#5c3a20'); r(g, X + 12, Y + 8, 1, 7, '#5c3a20');   // a crate
-  r(g, X + 1, Y + 3, 8, 12, '#5c3a20'); r(g, X + 2, Y + 3, 6, 12, '#8a5a32'); r(g, X + 3, Y + 4, 1, 10, '#a8743e');
-  r(g, X + 1, Y + 5, 8, 1, '#3a3a40'); r(g, X + 1, Y + 12, 8, 1, '#3a3a40'); r(g, X + 2, Y + 2, 6, 2, '#6e4626'); r(g, X + 3, Y + 2, 4, 1, '#b0804a');
-  if (p.snow) { r(g, X + 2, Y + 1, 6, 2, SNOW); r(g, X + 9, Y + 7, 7, 2, SNOW); }
-}
-const PLANTED = { Spring: ['#f2a0b8', '#f4ead2'], Summer: ['#e2707a', '#e9b44c'], Autumn: ['#e8862a', '#c99a3a'], Winter: null };
-function planter(g, x, y, p) {
-  const X = x * T, Y = y * T, fl = PLANTED[p.season];
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  r(g, X + 3, Y + 4, 10, 4, '#2f6b30'); r(g, X + 4, Y + 3, 8, 2, '#4b8b3e');
-  if (fl) [[4, 4], [7, 3], [10, 4], [6, 6], [9, 6]].forEach(([a, b], i) => { r(g, X + a, Y + b, 2, 2, fl[i % 2]); r(g, X + a, Y + b, 1, 1, '#fff6d8'); });
-  else r(g, X + 3, Y + 3, 10, 2, SNOW);
-  r(g, X + 2, Y + 8, 12, 6, '#5c3a20'); r(g, X + 3, Y + 8, 10, 5, '#8a5a32'); r(g, X + 3, Y + 8, 10, 1, '#b0804a'); r(g, X + 7, Y + 9, 1, 4, '#6e4626');
-}
+const STEMS = { ...LEAF, Autumn: ['#4a5a26', '#6a7a30', '#8e9a40', '#b0b458'] };   // what is planted stays green in autumn, so its flowers show
+const BLOOMS = {
+  Spring: ['#f2a0b8', '#f6e27a', '#b8a0e8', '#fdf4ea'], Summer: ['#e2606a', '#f0b840', '#f8ecd0', '#d070b0'], Autumn: ['#e8862a', '#c94a3a', '#e9b44c', '#a8486a'], Winter: null,
+};
+// A prop: fill in a 16 x 16 brush, then its outline, its snow and the soft shade at its foot.
+const prop = (fn, { deep = 2, foot = 14, wide = 12 } = {}) => (g, x, y, p) => {
+  const b = new Brush(16, 16), X = x * T, Y = y * T;
+  fn(b, p.season in LEAF ? p.season : 'Summer', !!p.snow);
+  if (p.snow && deep) b.snow(deep);
+  b.outline();
+  r(g, X + 8 - (wide >> 1), Y + foot, wide, 2, SHADE);
+  b.paint(g, X, Y);
+};
+
+const bush = prop((b, s) => {
+  b.leaves([[8, 10, 5], [4.5, 10, 3.4], [11.5, 10, 3.4], [8, 6.5, 4.2]], LEAF[s], 5);
+  if (s === 'Spring') for (const [x, y] of [[5, 6], [9, 4], [11, 8], [3, 10], [7, 10]]) b.bloom(x, y, '#f8dce6', '#ffffff');
+  if (s === 'Summer') for (const [x, y] of [[6, 7], [10, 6], [4, 11], [12, 11], [8, 12]]) b.dot(x, y, '#d8443c').dot(x, y + 1, '#96282a');
+  if (s === 'Winter') for (const [x, y] of [[5, 9], [10, 8], [8, 12]]) b.dot(x, y, '#d8443c');
+});
+const boulder = prop((b, s, snow) => {
+  const stone = ['#55555a', '#74747a', '#94949a', '#b8b8bc'];
+  b.ball(8, 9, 6.6, 5.2, stone).ball(4, 11.5, 3, 2.6, stone).r(3, 13, 11, 1, stone[0]);
+  b.line(9, 6, 11, 9, stone[0]).line(11, 9, 10, 12, stone[0]).dots([[5, 6], [6, 5]], '#d2d2d4');
+  if (!snow) b.r(9, 4, 3, 1, '#7aa84a').r(10, 5, 3, 1, '#5f8a3a').dots([[12, 6], [3, 11], [4, 12]], '#5f8a3a');
+}, { wide: 14 });
+const stump = prop((b, s, snow) => {
+  b.r(3, 7, 10, 6, '#7a4e2c').r(3, 7, 2, 6, '#95643a').r(11, 7, 2, 6, '#54331c').r(2, 12, 3, 2, '#6a4226').r(11, 12, 3, 2, '#4c2e1a').r(7, 9, 1, 4, '#5c3a20');
+  b.ball(8, 6, 5.4, 2.6, ['#c49a62', '#d8b078', '#e6c692']);
+  b.r(6, 5, 5, 1, '#a8804c').r(5, 6, 1, 1, '#a8804c').r(11, 6, 1, 1, '#a8804c').r(6, 7, 5, 1, '#a8804c').dot(8, 6, '#8a6038');
+  if (s === 'Autumn' || s === 'Spring') b.r(11, 10, 4, 1, '#e8785a').r(12, 9, 2, 1, '#d0503c').r(12, 11, 1, 2, '#f0e6d0').dot(12, 9, '#fff6e8');
+  else if (!snow) b.dots([[4, 9], [4, 10], [3, 11], [5, 12]], '#6a9a40');
+});
+const woodpile = prop((b) => {
+  const log = (x, y) => b.r(x, y, 4, 4, '#7a4e2a').r(x + 1, y, 2, 1, '#95643a').r(x + 1, y + 1, 2, 2, '#e0bc84').dot(x + 2, y + 2, '#a8783e');
+  b.r(1, 4, 1, 10, WOOD[0]).r(14, 4, 1, 10, WOOD[0]);
+  for (const x of [2, 6, 10]) log(x, 10);
+  for (const x of [4, 8]) log(x, 6);
+  log(6, 2);
+  b.dots([[2, 9], [13, 9], [3, 7]], '#5c3a20');
+}, { wide: 14 });
+const hay = prop((b) => {
+  b.r(1, 5, 14, 9, '#d8b048').r(1, 4, 14, 2, '#f0d480').r(1, 12, 14, 2, '#a8822c').r(14, 6, 1, 8, '#a8822c');
+  for (const [x, y] of [[2, 7], [6, 8], [11, 7], [3, 10], [8, 11], [12, 10], [7, 6]]) b.r(x, y, 2, 1, '#f0d480').dot(x + 1, y + 1, '#b8923a');
+  for (const x of [4, 10]) b.r(x, 4, 1, 10, '#8a4a32').dot(x, 4, '#b86a48');
+  b.dots([[0, 9], [15, 8], [3, 3], [9, 3], [12, 3]], '#e4c468');
+}, { wide: 14 });
+const barrels = prop((b) => {
+  b.box(9, 8, 6, 6, WOOD).line(10, 9, 13, 12, WOOD_HI).r(9, 11, 6, 1, WOOD[0]);   // a crate
+  b.r(2, 3, 6, 11, WOOD[1]).r(1, 5, 8, 7, WOOD[1]).r(3, 3, 1, 11, WOOD_HI).r(2, 5, 1, 7, WOOD[2]).r(5, 3, 1, 11, WOOD[0]).r(7, 4, 1, 9, WOOD[0]).r(8, 5, 1, 7, WOOD[0]);
+  b.r(1, 5, 8, 1, IRON).r(1, 11, 8, 1, IRON).dot(2, 5, IRON_HI).dot(2, 11, IRON_HI).r(2, 2, 6, 2, WOOD[2]).r(3, 2, 4, 1, WOOD_HI);
+}, { wide: 15 });
+const planter = prop((b, s) => {
+  b.leaves([[4.5, 6, 2.8], [11, 6, 2.8], [8, 5.5, 3.2]], STEMS[s], 3);
+  const fl = BLOOMS[s];
+  if (fl) [[3, 4], [7, 2], [11, 4], [5, 6], [9, 6], [12, 7], [2, 7]].forEach(([x, y], i) => b.bloom(x, y, fl[i % 4]));
+  else b.dots([[4, 6], [8, 5], [11, 6]], '#d8443c');
+  b.box(2, 8, 12, 6, WOOD).r(2, 11, 12, 1, WOOD[0]).r(1, 8, 14, 1, WOOD[2]).r(3, 14, 2, 1, WOOD[0]).r(11, 14, 2, 1, WOOD[0]).dots([[4, 9], [11, 9], [4, 12], [11, 12]], WOOD_HI);
+}, { wide: 13 });
 // v356: clay pots of flowers by a door, three sizes; in winter a sprig of evergreen with snow on the rims.
-const POTTED = { Spring: ['#f2a0b8', '#f6e27a', '#b8a0e8'], Summer: ['#e2707a', '#f4ead2', '#e9b44c'], Autumn: ['#e8862a', '#c94a3a', '#e9b44c'], Winter: null };
-function pots(g, x, y, p) {
-  const X = x * T, Y = y * T, fl = POTTED[p.season];
-  r(g, X + 1, Y + 14, 14, 2, SHADE);
-  [[1, 7, 6, 7, 0], [7, 9, 4, 5, 1], [11, 6, 4, 8, 2]].forEach(([a, b, w, h, i]) => {
-    const top = Y + b, cx = X + a + (w >> 1);
-    if (fl) {
-      r(g, cx - 2, top - 4, 4, 4, '#3f7a34'); r(g, cx - 1, top - 5, 2, 1, '#5a9a44'); r(g, cx - 3, top - 2, 1, 2, '#3f7a34'); r(g, cx + 2, top - 2, 1, 2, '#3f7a34');
-      [[-2, -5], [1, -4], [-1, -2]].forEach(([dx, dy]) => { r(g, cx + dx, top + dy, 2, 2, fl[i]); r(g, cx + dx, top + dy, 1, 1, '#fff6d8'); });
-    } else { r(g, cx - 1, top - 4, 2, 4, '#2f5a3a'); r(g, cx - 2, top - 2, 4, 1, '#2f5a3a'); }
-    r(g, X + a, top, w, 2, '#a5502e'); r(g, X + a + 1, top + 2, w - 2, h - 2, '#c0643a'); r(g, X + a + 1, top + 2, 1, h - 2, '#d8845a');
-    r(g, X + a, top, w, 1, '#d8845a'); r(g, X + a + w - 2, top + 2, 1, h - 2, '#8e3e22');
-    if (p.snow) r(g, X + a, top - 1, w, 1, SNOW);
+const pots = prop((b, s) => {
+  const fl = BLOOMS[s];
+  [[1, 8, 4, 6], [6, 10, 3, 4], [10, 7, 5, 7]].forEach(([x, y, w, h], i) => {
+    const mid = x + w / 2 - 0.5;
+    b.leaves([[mid, y - 1.5, 2.6]], STEMS[s], 9 + i);
+    if (fl) b.bloom(Math.floor(mid) - 1, y - 4, fl[i]).bloom(Math.floor(mid) + 1, y - 3, fl[(i + 1) % 4]);
+    b.r(x, y, w, h, '#c0643a').r(x, y, 1, h, '#e0946a').r(x + w - 1, y, 1, h, '#8e3e22').r(x, y, w, 2, '#d47a4c').dot(x, y, '#f0ac80').r(x, y + 2, w, 1, '#8e3e22');
   });
-}
+}, { wide: 14 });
 // v356: a low flower bed edged with stones, thick with the season's blooms; dug over and snowed on in winter.
-const BED = { Spring: ['#f2a0b8', '#f4ead2', '#b8a0e8'], Summer: ['#e2707a', '#e9b44c', '#f4ead2'], Autumn: ['#e8862a', '#c94a3a', '#c99a3a'], Winter: null };
-function flowerbed(g, x, y, p) {
-  const X = x * T, Y = y * T, fl = BED[p.season], R = rng(x * 13 + y * 29);
-  r(g, X, Y + 13, 16, 2, SHADE);
-  r(g, X + 1, Y + 5, 14, 8, '#5a3a24'); r(g, X + 2, Y + 6, 12, 6, '#6e4a2e');
+const flowerbed = prop((b, s) => {
+  const fl = BLOOMS[s];
+  b.r(0, 6, 16, 7, '#5e3e28').r(1, 7, 14, 1, '#7a5438');
   if (fl) {
-    r(g, X + 2, Y + 4, 12, 7, '#3f7a34'); r(g, X + 3, Y + 3, 10, 2, '#5a9a44');
-    for (let i = 0; i < 9; i++) { const a = 2 + Math.floor(R() * 11), b = 3 + Math.floor(R() * 7), c = fl[i % 3]; r(g, X + a, Y + b, 2, 2, c); r(g, X + a, Y + b, 1, 1, '#fff6d8'); }
-  } else { r(g, X + 3, Y + 6, 10, 1, '#4a2e1a'); r(g, X + 3, Y + 9, 10, 1, '#4a2e1a'); r(g, X + 2, Y + 5, 12, 2, SNOW); }
-  for (let a = 0; a < 16; a += 3) { r(g, X + a, Y + 11, 3, 3, '#8d8a85'); r(g, X + a, Y + 11, 2, 1, '#b5b2ac'); r(g, X + a + 2, Y + 12, 1, 2, '#65625d'); }
-  if (p.snow) for (let a = 0; a < 16; a += 3) r(g, X + a, Y + 10, 3, 1, SNOW);
+    b.leaves([[3, 7, 3], [8, 6.5, 3.4], [13, 7, 3]], STEMS[s], 4);
+    [[1, 5], [4, 3], [7, 5], [10, 3], [13, 5], [3, 8], [6, 8], [9, 7], [12, 8]].forEach(([x, y], i) => b.bloom(x, y, fl[(i * 3) % 4]));
+  } else b.dots([[3, 9], [7, 8], [11, 9], [13, 8]], '#8a6a4a');
+  for (let x = 0; x < 16; x += 4) b.r(x, 11, 4, 3, '#8c8a86').r(x, 11, 3, 1, '#b8b5ae').r(x + 3, 11, 1, 3, '#5e5c58');
+}, { wide: 16 });
+
+// 205: the footbridge in the town's park: planks laid across the water, a rail along the far side and one along the
+// near one. Its water is the map's own (render/renderer.js groundOf).
+const footbridge = (g, x, y, p) => {
+  const X = x * T, Y = y * T, w = p.snow ? ['#c4d0d8', '#e6eef2', '#ffffff'] : ['#7a5230', '#a87a48', '#c89a62'];
+  r(g, X, Y + 14, 16, 2, 'rgba(10,30,50,.35)');
+  r(g, X, Y + 3, 16, 11, w[1]); r(g, X, Y + 3, 16, 1, w[2]); r(g, X, Y + 13, 16, 1, '#5c3a20');
+  for (let i = 3; i < 16; i += 4) { r(g, X + i, Y + 3, 1, 11, w[0]); r(g, X + i - 2, Y + 5 + (i % 3), 1, 1, w[2]); }
+  for (const b of [0, 13]) { r(g, X, Y + b, 16, 1, '#c89a62'); r(g, X, Y + b + 1, 16, 1, '#7a5230'); }
+  r(g, X + 7, Y, 2, 4, '#8a5a32'); r(g, X + 7, Y + 12, 2, 4, '#6a4226'); r(g, X + 7, Y, 1, 4, '#c89a62');
+  if (p.snow) r(g, X, Y, 16, 1, SNOW);
+};
+export const SCENERY_ART = { 'ƃ': bush, 'ǫ': boulder, 'ƫ': stump, 'ǥ': woodpile, 'ȟ': hay, 'ȸ': barrels, 'ƥ': planter, 'ǒ': pots, 'ǚ': flowerbed, [FOOTBRIDGE]: footbridge };
+
+// ---- Cobbles (205) ----
+// The town's streets are paved (data/scenery.js PAVED): rounded stones laid in courses over the path, drawn into the
+// map's background. The courses run on from tile to tile; the path's own earth shows at the edges and in worn spots.
+const COBBLE = [['#a59c8c', '#bdb4a2', '#8c8474'], ['#b0a48c', '#c8bca2', '#968a72'], ['#9c988e', '#b4b0a6', '#84807a']];
+const ON_STREET = new Set(['P', 'E']);
+export function drawPaving(g, mapId, p, tiles = null) {
+  if (!PAVED[mapId]) return;
+  const grid = MAPS[mapId].grid, street = (x, y) => paved(mapId, x, y) && (ON_STREET.has(grid[y]?.[x]) || grid[y]?.[x] === VIGNETTE_PATH);
+  const one = (x, y) => {
+    if (!street(x, y)) return;
+    const X = x * T, Y = y * T;
+    const l = street(x - 1, y) ? 0 : 2, rr = street(x + 1, y) ? 16 : 14, t = street(x, y - 1) ? 0 : 2, bb = street(x, y + 1) ? 16 : 14;
+    r(g, X + l, Y + t, rr - l, bb - t, p.snow ? 'rgba(120,130,144,.35)' : 'rgba(110,94,72,.55)');
+    for (let row = 0; row < 4; row++) {
+      const wy = y * 4 + row, off = (wy % 2) * 3;
+      // stones five or six px wide, by their place in the whole street so they never break at a tile's edge
+      for (let i = Math.floor((X - off) / 6) - 1; i * 6 + off < X + 16; i++) {
+        const h = hash(i, wy, 41), sx = i * 6 + off, sw = h < 0.5 ? 5 : 6;
+        if (h > 0.95) continue;   // worn away
+        const a = Math.max(sx, X + l), b = Math.min(sx + sw - (sw > 5 ? 1 : 0), X + rr), sy = Y + row * 4, c = COBBLE[Math.floor(h * 97) % 3];
+        if (b - a < 1 || sy < Y + t || sy + 3 > Y + bb) continue;
+        const [m, hi, lo] = p.snow ? ['#d8e2e8', '#eef4f7', '#b4c2cc'] : c;
+        r(g, a, sy, b - a, 3, m); r(g, a, sy, b - a, 1, hi); r(g, a, sy + 2, b - a, 1, lo);
+      }
+    }
+  };
+  if (tiles) for (const [x, y] of tiles) one(x, y);
+  else for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) one(x, y);
 }
-export const SCENERY_ART = { 'ƃ': bush, 'ǫ': boulder, 'ƫ': stump, 'ǥ': woodpile, 'ȟ': hay, 'ȸ': barrels, 'ƥ': planter, 'ǒ': pots, 'ǚ': flowerbed };

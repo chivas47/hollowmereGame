@@ -110,7 +110,7 @@ export const PROPS_SHEET = {
 };
 // scenery.png (tools/sprites/scenery.py): the scenery props of render/scenery.js, 16x16 over the grass with no ground,
 // a column per prop in this order and a row per season (rows: data/seasons.js names; winter is the snowy one).
-export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', 'ƫ', 'ǥ', 'ȟ', 'ȸ', 'ƥ', 'ǒ', 'ǚ'], rows: ['Spring', 'Summer', 'Autumn', 'Winter'] };
+export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', 'ƫ', 'ǥ', 'ȟ', 'ȸ', 'ƥ', 'ǒ', 'ǚ', 'ƿ'], rows: ['Spring', 'Summer', 'Autumn', 'Winter'] };
 // pieces.png (tools/sprites/pieces.py, from tools/sprites/dump_pieces.mjs): the rest of the props of render/tiles.js
 // PROP_ART, 16x16 over the tile, one row. A prop that never changes has one frame under its own tile character. The
 // surfaces that join and vary per tile are drawn from frames named here and picked in render/tiles.js PIECE_PICK: a
@@ -118,7 +118,7 @@ export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', '
 const four = (k, end = '') => [0, 1, 2, 3].map((v) => `${k}${v}${end}`);
 export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
-  'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
+  'ħ', 'hedgeUp', 'hedgeDown', 'hedgeBoth', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
   ...four('water'), ...four('water', 'e'), ...four('flood'), ...four('flood', 'e'), 'bridgeH', 'bridgeV', 'bubbles',
   ...four('ice'), 'iceUp', 'iceDown', 'iceLeft', 'iceRight', ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
