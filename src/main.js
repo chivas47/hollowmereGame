@@ -194,7 +194,6 @@ import './ui/town.js';
 import './ui/social.js';
 import './ui/menu.js';   // v96: the pause menu
 import './ui/controls.js';   // v119: changing keys
-import './ui/offline.js';   // v121: install and play offline
 import './ui/itchNotice.js';   // v233: on itch.io, saves live in this browser
 import './ui/arrival.js';   // v122: the arrival scene
 import './ui/cutscene.js';   // v240: cutscenes' bars, lines, titles and fades

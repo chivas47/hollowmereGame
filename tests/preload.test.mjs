@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, MODULES_FILE, importsOf, moduleGraph, titleModules, gameModules, withPreload, modulesFile } from '../tools/preload.mjs';
+import { ROOT, MODULES_FILE, importsOf, moduleGraph, PRECACHE_FILE, titleModules, gameModules, withPreload, modulesFile, precacheFile } from '../tools/preload.mjs';
 
 test('index.html preloads the title modules as they are now (run node tools/preload.mjs)', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
@@ -14,6 +14,13 @@ test('index.html preloads the title modules as they are now (run node tools/prel
 
 test('src/modules.js lists the game modules as they are now (run node tools/preload.mjs)', () => {
   assert.equal(readFileSync(join(ROOT, MODULES_FILE), 'utf8'), modulesFile());
+});
+
+test('precache.json lists the files to keep on the device as they are now (run node tools/preload.mjs)', () => {
+  assert.equal(readFileSync(join(ROOT, PRECACHE_FILE), 'utf8'), precacheFile());
+  const list = JSON.parse(precacheFile());
+  for (const f of ['index.html', 'styles.css', 'src/boot.js', 'src/main.js', 'assets/sprites/monsters.png']) assert.ok(list.includes(f), f);
+  assert.ok(!list.some((f) => f.startsWith('assets/audio/')), 'sounds are kept once played, not fetched ahead');
 });
 
 test('the title loads before the game from a handful of light modules', () => {

@@ -2,7 +2,7 @@
 // Thorne and Sabine, and seven homes shared one colour scheme.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INTERIORS } from '../src/data/interiors.js';
+import { INTERIORS, PIECES, piecesOf } from '../src/data/interiors.js';
 
 const dupes = (keyOf) => {
   const seen = {};
@@ -20,4 +20,10 @@ test('no two homes share the same wallpaper and floor in every room', () => {
 
 test("Thorne's hut is one room, like the hut outside", () => {
   assert.equal(INTERIORS.thorne.rooms.length, 1);
+});
+
+test('the folding screens stand on the floor and only the picture house has the cinema screen (194)', () => {
+  assert.ok(PIECES.screen.shape === 'screen' && !PIECES.screen.wall);
+  assert.ok(PIECES.cinema.shape === 'cinema' && PIECES.cinema.wall);
+  assert.ok(piecesOf('esme').some((p) => p.k === 'screen' && !p.wall));
 });

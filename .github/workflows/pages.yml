@@ -1,0 +1,67 @@
+# The published site: joins the modules (tools/build/build.mjs), plays the result in Chromium, and publishes it to
+# GitHub Pages. Pull requests build and play it too, without publishing.
+# Publishing needs Settings > Pages > Source: GitHub Actions. While the source is still a branch, Pages serves the
+# repo as it is and the deploy here is skipped with a notice.
+name: Site
+
+on:
+  pull_request:
+    paths: ['src/**', 'assets/**', 'tools/build/**', 'tools/preload.mjs', 'index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', '.github/workflows/pages.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix tools/build
+      - run: node tools/build/build.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Play the built site
+        run: node tools/build/smoke.mjs
+      - name: Is Pages published from here?
+        id: source
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || echo unknown)
+          if [ "$type" = workflow ]; then echo "publish=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Built but not published: Pages source is '$type'. Set Settings > Pages > Source to GitHub Actions, then run this workflow again."; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.publish == 'true'
+        with:
+          path: dist/site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

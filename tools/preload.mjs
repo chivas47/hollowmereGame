@@ -3,11 +3,12 @@
 // title is not starved by the game's 4 MB:
 //   index.html     <link rel="modulepreload"> for the title's own modules (what src/boot.js imports statically)
 //   src/modules.js the rest of the game, which boot.js preloads once the title is on screen
-//   node tools/preload.mjs           rewrite both
-//   node tools/preload.mjs --check   exit 1 if either is out of date (tests/preload.test.mjs does the same in CI)
+//   precache.json  every file of the game but its sounds, which sw.js keeps on the device so later starts are instant
+//   node tools/preload.mjs           rewrite all three
+//   node tools/preload.mjs --check   exit 1 if any is out of date (tests/preload.test.mjs does the same in CI)
 // Not a build step: the page runs the same without the list, only slower. Regenerate after adding, removing or
-// renaming a module, or changing its imports.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// renaming a module, sprite, font or icon, or changing a module's imports.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,8 +48,8 @@ export const titleModules = () => moduleGraph(ENTRY, { dynamic: false });
 export const gameModules = () => { const t = new Set(titleModules()); return moduleGraph(ENTRY).filter((f) => !t.has(f)); };
 
 // The title's list as it belongs in index.html (the entry itself is already loading).
-export function preloadBlock() {
-  const links = titleModules().filter((f) => f !== ENTRY).map((f) => `<link rel="modulepreload" href="${f}">`);
+export function preloadBlock(files = titleModules().filter((f) => f !== ENTRY)) {
+  const links = files.map((f) => `<link rel="modulepreload" href="${f}">`);
   return [BEGIN, ...links, END].join('\n');
 }
 
@@ -64,17 +65,28 @@ ${list}
 `;
 }
 
-// index.html with its list replaced by the current one.
-export function withPreload(html) {
+export const PRECACHE_FILE = 'precache.json';
+// Paths only, no hashes: sw.js asks the server what changed, so the list changes (and conflicts) only when files
+// come or go. Read by tests/preload.test.mjs too.
+export function precacheFiles() {
+  const assets = ['fonts', 'icons', 'sprites'].flatMap((d) => readdirSync(join(ROOT, 'assets', d))
+    .filter((f) => /\.(png|woff2)$/.test(f)).sort().map((f) => `assets/${d}/${f}`));
+  return ['index.html', 'styles.css', 'manifest.webmanifest', ...moduleGraph(), ...assets];
+}
+export const precacheFile = () => `${JSON.stringify(precacheFiles(), null, 1)}\n`;
+
+// index.html with its list replaced by the current one (or by files: tools/build/build.mjs).
+export function withPreload(html, files) {
   const a = html.indexOf(BEGIN), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error(`index.html has no ${BEGIN} ... ${END} block`);
-  return html.slice(0, a) + preloadBlock() + html.slice(b + END.length);
+  return html.slice(0, a) + preloadBlock(files) + html.slice(b + END.length);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const files = [
     [join(ROOT, 'index.html'), (old) => withPreload(old)],
     [join(ROOT, MODULES_FILE), () => modulesFile()],
+    [join(ROOT, PRECACHE_FILE), () => precacheFile()],
   ];
   const check = process.argv.includes('--check');
   let stale = 0;
@@ -82,7 +94,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const old = existsSync(path) ? readFileSync(path, 'utf8') : '', next = make(old);
     if (next === old) continue;
     stale++;
-    if (check) console.error(`${relative(ROOT, path)}: the module list is out of date. Run node tools/preload.mjs`);
+    if (check) console.error(`${relative(ROOT, path)}: the file list is out of date. Run node tools/preload.mjs`);
     else writeFileSync(path, next);
   }
   if (check && stale) process.exit(1);

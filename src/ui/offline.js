@@ -1,17 +1,20 @@
-// v121: installs the service worker (sw.js) so the game can be installed and played offline.
-// The first visit loads before the worker runs, so the page hands it the files it already loaded to keep.
-// Browsers without service workers, or a page opened from a file, simply play online.
-// v233: not on itch.io, whose player is an iframe on an origin every itch game shares; itch serves the files.
-// The font ships in assets/fonts, so only the game's own files are kept.
+// v121: installs the service worker (sw.js), which keeps the whole game on the device: later starts load from there
+// at once, online or not, and a newer version is fetched behind the game (docs/ARCHITECTURE.md, "Loading").
+// src/boot.js calls keepOffline() when the game has started, or failed to (a broken version must still be able to
+// update). Light imports only: this loads with the title.
+// Not on itch.io (v233), whose player is an iframe on an origin every itch game shares. Not on localhost either,
+// where an edit must show on the next reload; add ?sw to the address to try it there.
 import { onItch } from '../core/host.js';
+import { titleUpdate } from './titleScreen.js';
 
-const kept = (u) => u.startsWith(location.origin);
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !new URLSearchParams(location.search).has('sw');
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:' && !onItch) {
-  addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js')
-      .then(() => navigator.serviceWorker.ready)
-      .then((reg) => reg.active.postMessage({ keep: [location.href, ...performance.getEntriesByType('resource').map((r) => r.name).filter(kept)] }))
-      .catch(() => { /* offline play unavailable */ });
-  });
+export async function keepOffline() {
+  if (!('serviceWorker' in navigator) || onItch) return;
+  try {
+    if (local) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); return; }
+    navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.update) titleUpdate(); });
+    await navigator.serviceWorker.register('sw.js');
+    (await navigator.serviceWorker.ready).active.postMessage({ check: true });
+  } catch (e) { /* offline play unavailable */ }
 }
