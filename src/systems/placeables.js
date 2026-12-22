@@ -14,7 +14,7 @@ import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
 import { houseWindowsFor } from '../data/atmosphere.js';
 import { drawPlaced, drawGlow } from '../render/sprites.js';
 import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
-import { keyName } from '../core/controls.js';
+import { PressKey } from '../core/controls.js';
 
 const TILE = 'Y';
 const SELF_DRAWN = new Set(['tree', 'fence', 'gate', 'floor', 'furniture']);
@@ -78,7 +78,7 @@ export function ensureUsefulKit() {
 
 export function announceKit() {
   const S = me(), n = S.kit[S.kitSel];
-  if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. Press ${keyName('craft')} to craft sprinklers and machines.`); return; }
+  if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. ${PressKey('craft')} to craft sprinklers and machines.`); return; }
   notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit. Press 7 again to switch.`);
 }
 

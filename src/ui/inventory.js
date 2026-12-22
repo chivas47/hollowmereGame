@@ -35,7 +35,7 @@ import { bagList, bagEntries, pinned, togglePin, describe, usedIn, needsOf, ship
 import { iconURL } from '../render/itemIcons.js';
 import { onDrop } from './drag.js';
 import { $, pressedKey, refocusIn } from './dom.js';
-import { keyName, actionOf } from '../core/controls.js';
+import { keyName, actionOf, PressKey } from '../core/controls.js';
 import { HOTBAR, ITEM_SLOTS } from '../data/hotbar.js';
 import { assignItem, clearItem, slotOf } from '../systems/hotbarItems.js';
 import { fmtGold } from '../core/format.js';
@@ -97,7 +97,7 @@ function otherTab(tab) {
     + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => pictureRow({ icon: itemIcon(k), title: `${t.name} × ${S.bag[k]}`, sub: t.desc, right: `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>` })).join('');
   const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" ${(S.bobber || 0) === i ? 'class="primary"' : ''}>${b.name}</button>`).join('');
   const kitKeys = Object.keys(PLACEABLES).filter((k) => S.kit[k] > 0);
-  const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. Press ${keyName('craft')} to craft.</p>`;
+  const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. ${PressKey('craft')} to craft.</p>`;
   return `${equipmentHTML()}
     ${books ? `<h3>Books</h3>${books}` : ''}
     <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${baits}${tackles}<div class="btns">${bobbers}</div><p class="role">A new bobber every ${BOBBER_EVERY} fish.${S.bait ? ` Bait on the rod: ${BAIT[S.bait].name}.` : ''}</p>

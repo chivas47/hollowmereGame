@@ -4,7 +4,7 @@ import { G, me } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
-import { keyName } from '../core/controls.js';
+import { PressKey } from '../core/controls.js';
 
 const inSeasonNow = (k) => CROPS[k].seasons.includes(today().season);
 
@@ -28,5 +28,5 @@ export function ensureUsefulSeed() {
 export function announce() {
   const S = me(), c = CROPS[S.seedSel];
   const when = inSeasonNow(S.seedSel) ? '' : ` Grows in ${c.seasons.join(' or ')}.`;
-  notify(`Seeds: ${c.name}, ${S.seeds[S.seedSel]} left. Press ${keyName('seeds')} to switch.${when}`);
+  notify(`Seeds: ${c.name}, ${S.seeds[S.seedSel]} left. ${PressKey('seeds')} to switch.${when}`);
 }

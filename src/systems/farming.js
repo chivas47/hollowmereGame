@@ -18,7 +18,7 @@ import { skillLevel } from './skills.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { QUALITY } from '../data/quality.js';
 import { rainWaters } from './weather.js';
-import { keyName } from '../core/controls.js';
+import { PressKey, pressKey } from '../core/controls.js';
 
 const ENERGY = { hoe: 2, wideHoe: 3, water: 2, clear: 1 };
 export const isRipe = (crop) => crop.age >= (crop.need || CROPS[crop.type].days);   // need: days after growth tonics
@@ -89,8 +89,8 @@ addInteraction(50, ({ tx, ty, tile, mapId, item }) => {
     const c = CROPS[seed], season = today().season;
     if (!s) { notify('Till the ground first.'); return true; }
     if (s.crop) { notify('Something is already growing here.'); return true; }
-    if (!indoors && !c.seasons.includes(season)) { notify(`${c.name} won't grow in ${season}. Plant it in ${c.seasons.join(' or ')}. Press ${keyName('seeds')} to switch seeds.`); return true; }
-    if (S.seeds[seed] <= 0) { notify(`No ${c.name} seeds left. The general store in town sells them, or press ${keyName('seeds')} to switch.`); return true; }
+    if (!indoors && !c.seasons.includes(season)) { notify(`${c.name} won't grow in ${season}. Plant it in ${c.seasons.join(' or ')}. ${PressKey('seeds')} to switch seeds.`); return true; }
+    if (S.seeds[seed] <= 0) { notify(`No ${c.name} seeds left. The general store in town sells them, or ${pressKey('seeds')} to switch.`); return true; }
     swingAt(tx, ty, 'seed', () => {   // v425: sown as the seed lands
       if (soil[key] !== s || s.crop || !(S.seeds[seed] > 0)) return;
       // Mixed seeds become a random crop that grows here and now.

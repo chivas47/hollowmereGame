@@ -20,7 +20,7 @@ import { strikeArea, stopFor } from './monsters.js';
 import { playAnim, shake, ring, holdSwing, quake, whirl } from './animation.js';
 import { mover } from './world.js';
 import { asThem } from './partner.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch } from '../core/controls.js';
 
 const fresh = () => ({ cooldown: 0, stabs: 0, stabT: 0, slamT: 0 });
 const state = { you: fresh(), p2: fresh() };
@@ -121,7 +121,7 @@ export const specialTip = () => !told && !!me() && !G.S.specialUsed && slotKind(
 on('state:changed', () => {
   if (!specialTip()) return;
   told = true;
-  notify(`${specialOf().name}: your weapon's special (${keyName('special')}, right click, or the Special button).`);
+  notify(`${specialOf().name}: your weapon's special (${onTouch() ? 'the Special button by Use' : `${keyName('special')} or right click`}).`);
 });
 
 // For tests: back to a fresh start.

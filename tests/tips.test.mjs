@@ -118,3 +118,9 @@ test('sell before bed: crops in the bag after 5 pm, nothing shipped; the arrow s
   S.map = 'village'; const out = Object.entries(MAPS.village.exits).find(([, e]) => e.to === 'farm')[0].split(',').map(Number);
   assert.deepEqual(aimOf(S, aim), { tx: out[0], ty: out[1] }, 'from the village: the way to the farm');
 });
+
+test('207: every tip reads without keyboard keys on a phone', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/data/tips.js', import.meta.url), 'utf8');
+  assert.ok(!/\bkeyName\(/.test(src), 'use keyHint or pressKey (core/controls.js), which know a touch screen');
+});

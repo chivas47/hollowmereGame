@@ -6,6 +6,16 @@ export function stickDirs(x, y, dead) {
   return { left: x < -dead, right: x > dead, up: y < -dead, down: y > dead };
 }
 
+// 207: the ways a thumb at (x, y) from the d-pad's centre walks: one way in each arrow's direction, two in the
+// corners between (45 degrees each), none in the middle (dead, in the same units).
+export function thumbDirs(x, y, dead) {
+  if (Math.hypot(x, y) < dead) return [];
+  const k = Math.tan(Math.PI / 8), ax = Math.abs(x), ay = Math.abs(y), out = [];
+  if (ay > ax * k) out.push(y < 0 ? 'up' : 'down');
+  if (ax > ay * k) out.push(x < 0 ? 'left' : 'right');
+  return out;
+}
+
 // 180k: whether a stick at (x, y) is pushed far enough to run (its length, so a diagonal counts like a straight push).
 export const stickRun = (x, y, full) => Math.hypot(x, y) >= full;
 

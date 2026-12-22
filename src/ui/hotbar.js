@@ -13,7 +13,7 @@ import { drawIcon } from '../render/icons.js';
 import { onSheet, ready } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch, pressKey } from '../core/controls.js';
 import { addUpdater } from '../core/registry.js';
 import { specialWait, specialOf } from '../systems/specials.js';
 import { $ } from './dom.js';
@@ -26,7 +26,7 @@ const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel
 export function selectSlot(i) {
   if (i < 0 || i >= SLOT_COUNT) return;
   if (isItemSlot(i)) {   // v300: an empty item slot says how to fill it
-    if (!heldItem(me(), i)) { const key = keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
+    if (!heldItem(me(), i)) { const key = !onTouch() && keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
     me().slot = i; changed();
     return;
   }
@@ -132,7 +132,7 @@ on('state:changed', () => {
     const text = label(kind);
     b.querySelector('span').textContent = text;
     b.setAttribute('aria-pressed', String(me().slot === i));
-    const aria = kind === 'seeds' ? `${text} seeds. Select again or press ${keyName('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
+    const aria = kind === 'seeds' ? `${text} seeds. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
     b.classList.toggle('off', (kind === 'seeds' && !CROPS[G.S.seedSel].seasons.includes(season)) || (kind === 'kit' && !selFor('kit')));
   });

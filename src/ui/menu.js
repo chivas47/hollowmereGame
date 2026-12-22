@@ -4,6 +4,8 @@
 // so the modules that drive them are unchanged.
 import { G } from '../core/game.js';
 import { emit } from '../core/events.js';
+import { addUpdater } from '../core/registry.js';
+import { cancelSiting } from '../systems/sites.js';
 import { drawMenuIcon } from '../render/menuIcons.js';
 import { $ } from './dom.js';
 
@@ -49,6 +51,8 @@ document.querySelectorAll('#menu canvas.micon').forEach((cv) => drawMenuIcon(cv,
 $('#menuHub').addEventListener('click', (e) => { const t = e.target.closest('[data-menutab]'); if (t) { emit('sfx', 'ui'); showPage(t.dataset.menutab); } });
 $('#menuBack').addEventListener('click', () => menuBack());
 $('#menuResume').addEventListener('click', closeMenu);
-$('#menuBtn').addEventListener('click', openMenu);
+// 207: while you place a building the button reads Stop and stops it, as Esc does: a phone had no other way out.
+$('#menuBtn').addEventListener('click', (e) => { e.currentTarget.blur(); if (G.siting) cancelSiting(); else openMenu(); });
+addUpdater(() => { const t = $('#menuBtn').firstChild, say = G.siting ? 'Stop ' : 'Menu '; if (t.data !== say) t.data = say; });
 $('#menuClose').addEventListener('click', closeMenu);
 $('#menu').addEventListener('click', (e) => { if (e.target.id === 'menu') closeMenu(); });   // a click outside the card

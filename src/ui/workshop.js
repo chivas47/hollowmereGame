@@ -19,7 +19,7 @@ import { SHOPS } from '../data/town.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
 import { $, esc } from './dom.js';
-import { keyName } from '../core/controls.js';
+import { PressKey } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
 
 const needsText = (needs) => Object.entries(needs || {})
@@ -82,7 +82,7 @@ function workbench(kind = shop) {
   // v403 (roadmap 128e): the way to Corvin's bench: reforge affixes, sell gear
   const bench = `<h3>Your gear</h3><div class="shoprow"><div><b>${SHOPS.smithy.keeper}'s bench</b><span>Reforge a piece's affixes for cinder shards and gold, or sell gear you do not wear.</span></div><div class="btns"><button data-bench>Open the bench</button></div></div>`;
   const body = kind === 'smithy'
-    ? `<p class="role">${s.keeper} wipes soot from his hands. "Bring the bars and I'll make your tools better." You have <b>${fmtGold(S.gold)}</b>. Press ${keyName('craft')} anywhere to craft; a furnace smelts ore into the bars upgrades need.</p>${rows}${bench}${geodes}${coal}`
+    ? `<p class="role">${s.keeper} wipes soot from his hands. "Bring the bars and I'll make your tools better." You have <b>${fmtGold(S.gold)}</b>. ${PressKey('craft')} anywhere to craft; a furnace smelts ore into the bars upgrades need.</p>${rows}${bench}${geodes}${coal}`
     : `<p class="role">Bram takes orders here and builds overnight. You have <b>${fmtGold(S.gold)}</b>.</p>${rows}${coop}${barn}${ups}${gh}${st}${placedRows}${moveRow}<h3>Farmhouse renovations</h3>${renos}<h3>Materials</h3>${mats}`;
   openModal(`<h2>${s.name}</h2>${body}`, [['Leave', closeModal, true]]);
 }

@@ -66,3 +66,12 @@ test('changed keys are kept in the browser and read back on the next visit', asy
   assert.equal(next.actionOf('KeyI'), null);
   delete globalThis.localStorage;
 });
+
+test('207: on a touch screen messages name what to tap, never a key', async () => {
+  const { keyHint, pressKey, PressKey } = await import('../src/core/controls.js');
+  assert.equal(keyHint('bag', true), '');
+  assert.match(keyHint('bag', false), /^ \(.+\)$/);
+  assert.equal(pressKey('use', true), 'tap Use');
+  assert.equal(PressKey('craft', true), 'Tap Craft');
+  assert.match(pressKey('craft', false), /^press /);
+});

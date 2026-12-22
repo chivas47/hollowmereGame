@@ -3,6 +3,7 @@
 // - Held upright, the goal and your notices move out of the field into #fieldNotes, under the hotbar, in the room
 //   above the thumb controls; they go back over the field in any other layout (and with a second farmer in).
 // - Anywhere, the goal and a farmer's notices turn see-through (.dodge) while that farmer stands under them.
+// - 207: so do the guide's line and a tip's; notices never cover a phone's field, whatever its size (#phoneNotes).
 // - v322 (roadmap 115): with the HUD over the field, so do the clock, meters, menus and hotbar.
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
@@ -11,7 +12,8 @@ import { views } from '../render/views.js';
 
 const media = typeof matchMedia === 'function' ? matchMedia('(max-width: 600px) and (orientation: portrait)') : null;
 const byId = (id) => globalThis.document?.getElementById(id);
-const back = {};   // where each element sits over the field: its parent and the sibling after it
+const back = {};   // each element's parent over the field (all are placed there by position, so their order is free)
+const LINES = ['guide', 'tip', 'goal', 'toast'];
 
 // v287: the room between the hotbar and the d-pad must hold the goal and a notice (ROOM px); short phones (640 px
 // tall) have none, so there the notes stay over the field and only turn see-through under your farmer.
@@ -24,25 +26,34 @@ function room() {
 }
 // Whether the goal (id 'goal') or the notices ('toast') live under the hotbar now.
 export const underBar = (id) => !!media?.matches && !G.P2 && room() >= (id === 'goal' ? GOAL_ROOM : ROOM);
-export const notesOn = () => underBar('toast');
+// 207: any phone, either way up (the phone layouts' breakpoints in styles.css), playing alone.
+const small = typeof matchMedia === 'function' ? matchMedia('(max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 600px)') : null;
+export const phone = () => !!small?.matches && !G.P2;
+// Where each note goes: under the hotbar where there is room; else, on any phone, notices leave the field for
+// #phoneNotes (over the clock and menus) and the lines stay over the field.
+function homeFor(id) {
+  if (underBar(id === 'toast' ? 'toast' : 'goal')) return byId('fieldNotes');
+  return id === 'toast' && phone() ? byId('phoneNotes') : null;
+}
 // Where #toast goes back to when a dialog closes (ui/toast.js), or null for its place over the field.
-export function notesHome() { const n = byId('fieldNotes'); return notesOn() && n ? { parent: n, next: null } : null; }
+export function notesHome() { const n = homeFor('toast'); return n ? { parent: n, next: null } : null; }
 
 export function placeNotes() {
   const notes = byId('fieldNotes');
   if (!notes) return;
-  for (const id of ['goal', 'toast']) {
+  for (const id of LINES) {
     const el = byId(id);
     if (!el || el.classList.contains('incard')) continue;   // a dialog has the notices for now (ui/toast.js)
-    if (!back[id] && el.parentElement !== notes) back[id] = { parent: el.parentElement, next: el.nextElementSibling };
-    const under = underBar(id);
-    if (under && el.parentElement !== notes) notes.append(el);
-    else if (!under && el.parentElement === notes) back[id].parent.insertBefore(el, back[id].next);
+    if (!back[id]) back[id] = el.parentElement;
+    const to = homeFor(id) || back[id];
+    if (el.parentElement !== to) to.append(el);
   }
-  { const g = byId('goal'), t = byId('toast'); if (g && t && g.parentElement === notes && t.parentElement === notes && g.nextElementSibling !== t) notes.prepend(g); }   // the goal first
+  const inside = LINES.map(byId).filter((el) => el?.parentElement === notes);   // notices last, under the line
+  if (inside.some((el, i) => notes.children[i] !== el)) notes.append(...inside);
 }
 media?.addEventListener?.('change', placeNotes);
 globalThis.addEventListener?.('resize', placeNotes);
+small?.addEventListener?.('change', placeNotes);
 on('state:changed', placeNotes);
 on('game:loaded', placeNotes);
 
@@ -64,6 +75,9 @@ addUpdater((dt) => {
   const over = (el, list) => !!el && !el.hidden && el.closest('.screen') && list.some((b) => overlaps(rectOf(el), b));
   const goal = byId('goal'), mine = byId('toast'), theirs = byId('toast2');
   goal?.classList.toggle('dodge', over(goal, boxes));
+  // 207: on a phone the guide's line and a tip's sit at the edge of the field away from you: faded, they could not be read.
+  const field = phone() && byId('game')?.getBoundingClientRect(), low = !!field && !!boxes[0] && boxes[0].y + boxes[0].h / 2 < field.y + field.height * 0.5;
+  for (const id of ['guide', 'tip']) byId(id)?.classList.toggle('low', low);
   mine?.classList.toggle('dodge', !!mine && !mine.classList.contains('incard') && [...mine.children].some((c) => over(c, boxes.slice(0, 1))));
   theirs?.classList.toggle('dodge', !!theirs && !theirs.classList.contains('incard') && [...theirs.children].some((c) => over(c, boxes.slice(1, 2))));
   const floating = !!globalThis.document.querySelector('.game.over');

@@ -24,6 +24,7 @@ import { turnFacing } from '../systems/house.js';
 import { undo } from '../systems/undo.js';
 import { special } from '../systems/specials.js';
 import { actionOf } from '../core/controls.js';
+import { thumbDirs } from '../core/pad.js';
 import { $, $$ } from './dom.js';
 
 const MOVES = ['up', 'down', 'left', 'right'];
@@ -99,12 +100,21 @@ export function initInput(canvas) {
   });
   addEventListener('blur', () => { G.keys = {}; G.useHeld = false; G.skipHeld = false; });
 
-  $$('[data-dir]').forEach((b) => {
-    const d = b.dataset.dir;
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); G.keys[d] = true; });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => { G.keys[d] = false; }));
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  // 207: the pad is one control, read from where the thumb is, so sliding from one arrow to the next turns you without
+  // lifting (each arrow used to keep the touch that began on it), and the corners walk diagonally.
+  const pad = $('.dpad'), arrows = $$('[data-dir]');
+  let thumb = null;   // the pointer on the pad
+  const steer = (dirs) => { for (const b of arrows) { const on = dirs.includes(b.dataset.dir); G.keys[b.dataset.dir] = on; b.classList.toggle('on', on); } };
+  const read = (e) => { const r = pad.getBoundingClientRect(); steer(G.paused ? [] : thumbDirs(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2, r.width * 0.09)); };
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (thumb !== null) return;
+    thumb = e.pointerId; try { pad.setPointerCapture(thumb); } catch (err) { /* already up */ }
+    read(e);
   });
+  pad.addEventListener('pointermove', (e) => { if (e.pointerId === thumb) read(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => pad.addEventListener(ev, (e) => { if (e.pointerId === thumb) { thumb = null; steer([]); } }));
+  pad.addEventListener('contextmenu', (e) => e.preventDefault());
   // v41: the Use button acts on press and, while held, lifts the catch bar.
   const use = $('#use');
   use.addEventListener('pointerdown', (e) => { e.preventDefault(); G.useHeld = true; act(); });
