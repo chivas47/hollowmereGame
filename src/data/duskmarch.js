@@ -2,7 +2,7 @@
 // than once, so a walk can loop back on itself and it is easy to lose your way:
 //   Gloamwood (48 x 32): old woods west of the village, winding ways through trees and thick weeds.
 //   The Tangle (40 x 32): a deeper thicket of narrow, twisting ways and dead ends, west of Gloamwood.
-//   Mournfield (48 x 32): the valley's old graveyard, west of the town, north of both woods.
+//   Mournfield (76 x 60; 48 x 32 until 204): the valley's old graveyard, west of the town: data/mournfield.js.
 // The woods are carved as a maze with loops (a fixed seed, the same in every game), roughened so they read as
 // forest, then choked with weeds (WEED) you cut with the sword, which grow back each morning (systems/duskmarch.js).
 // By day the woods have their own creatures; after dark the dead rise in Mournfield.
@@ -19,7 +19,7 @@ export const HEADSTONE = 'ɤ', CRYPT_ROOF = 'ɮ', CRYPT_FRONT = 'ɯ', RAILING = 
 // (data/catacombs.js); the chapel crypt behind the door is a dungeon of six zones, the blade at its end.
 export const CHEST = 'ʊ', CHEST_OPEN = 'ʖ', CRYPT_DOOR = 'ʞ', CRYPT_DOOR_OPEN = 'ʡ', COFFIN = 'ʚ', SARCOPHAGUS = 'ʛ', SARCOPHAGUS_OPEN = 'ʜ';
 export const DUSK_TILES = [WEED, HEADSTONE, CRYPT_ROOF, CRYPT_FRONT, RAILING, DEADTREE, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, COFFIN, SARCOPHAGUS, SARCOPHAGUS_OPEN];
-export const DUSK_SIZE = { gloamwood: { w: 48, h: 32 }, tangle: { w: 40, h: 32 }, mournfield: { w: 48, h: 32 }, briarwild: { w: 72, h: 56 } };
+export const DUSK_SIZE = { gloamwood: { w: 48, h: 32 }, tangle: { w: 40, h: 32 }, mournfield: { w: 76, h: 60 }, briarwild: { w: 72, h: 56 } };
 export const DUSK_MAPS = Object.keys(DUSK_SIZE);
 
 // Exits: [x, y] on this map -> [map, x, y] where you land (beside that map's matching exit), dir you face.
@@ -29,25 +29,27 @@ export const DUSK_EXITS = {
     { at: [47, 20], to: 'village', x: 1, y: 20, dir: 'right' },
     { at: [0, 8], to: 'tangle', x: 38, y: 8, dir: 'left' },
     { at: [0, 24], to: 'tangle', x: 38, y: 24, dir: 'left' },
-    { at: [24, 0], to: 'mournfield', x: 36, y: 30, dir: 'up' },
+    { at: [24, 0], to: 'mournfield', x: 52, y: 58, dir: 'up' },
   ],
   tangle: [
     { at: [39, 8], to: 'gloamwood', x: 1, y: 8, dir: 'right' },
     { at: [39, 24], to: 'gloamwood', x: 1, y: 24, dir: 'right' },
-    { at: [20, 0], to: 'mournfield', x: 10, y: 30, dir: 'up' },
+    { at: [20, 0], to: 'mournfield', x: 16, y: 58, dir: 'up' },
     { at: [0, 23], to: 'briarwild', x: 70, y: 28, dir: 'left' },   // 203
   ],
   briarwild: [{ at: [71, 28], to: 'tangle', x: 1, y: 23, dir: 'right' }],
   mournfield: [
-    { at: [47, 16], to: 'town', x: 1, y: 8, dir: 'right' },
-    { at: [10, 31], to: 'tangle', x: 20, y: 1, dir: 'down' },
-    { at: [36, 31], to: 'gloamwood', x: 24, y: 1, dir: 'down' },
+    { at: [75, 30], to: 'town', x: 1, y: 8, dir: 'right' },
+    { at: [16, 59], to: 'tangle', x: 20, y: 1, dir: 'down' },
+    { at: [52, 59], to: 'gloamwood', x: 24, y: 1, dir: 'down' },
+    { at: [7, 5], to: 'barrow', x: 18, y: 4, dir: 'right' },     // 204: the Founders' Court's two stairs down
+    { at: [24, 18], to: 'crypt', x: 53, y: 9, dir: 'left' },
   ],
 };
 // The other side of each join: the village's and the town's new west exits.
 export const DUSK_WAYS_IN = {
   village: [{ at: [0, 4], to: 'gloamwood', x: 46, y: 4, dir: 'left' }, { at: [0, 20], to: 'gloamwood', x: 46, y: 20, dir: 'left' }],
-  town: [{ at: [0, 8], to: 'mournfield', x: 46, y: 16, dir: 'left' }],
+  town: [{ at: [0, 8], to: 'mournfield', x: 74, y: 30, dir: 'left' }],
 };
 
 // A small seeded random (mulberry32), so the woods are the same in every game and every load.
@@ -160,53 +162,18 @@ function deepest(m, starts) {
 
 // The chapel crypt's door on Mournfield (stand: below it) and the Tangle chest's tile (set by tangleGrid). 97c: the
 // catacombs behind the door, the north tomb and the key's three pieces are in data/catacombs.js.
-export const CRYPT = { door: { x: 19, y: 15 }, stand: { x: 19, y: 16 }, chest: { x: 0, y: 0 } };
+export const CRYPT = { door: { x: 35, y: 25 }, stand: { x: 35, y: 26 }, chest: { x: 0, y: 0 } };
 
-// Mournfield: dead trees round a railed yard; rows of headstones on either side of two crossing walks; three
-// crypts; the old west end gone back to weeds and dead trees, which is where the Tangle path comes in.
 // Mournfield's crypts [x, y of the roof's left end, width]: the chapel crypt first. render/tiles.js picks each roof and
 // front tile's piece (an end, the middle, the centre with its cross) from these.
-export const CRYPTS = [[18, 14, 4], [39, 4, 3], [25, 23, 3]];
+// 204: then the north tomb, then Vault Street's other houses.
+export const CRYPTS = [[34, 24, 4], [61, 5, 3], [48, 5, 3], [55, 5, 4], [66, 5, 3], [48, 10, 4], [55, 10, 3], [61, 10, 4], [67, 10, 3], [48, 15, 3], [55, 15, 4], [61, 15, 3], [65, 15, 3], [48, 20, 3], [56, 20, 3], [61, 20, 4], [67, 20, 3]];
 export function cryptPart(x, y) {
   const c = CRYPTS.find(([cx, cy, w]) => (y === cy || y === cy + 1) && x >= cx && x < cx + w);
   if (!c) return 'M';
   const [cx, , w] = c;
   return x === cx ? 'L' : x === cx + w - 1 ? 'R' : x === cx + Math.floor(w / 2) ? 'C' : 'M';
 }
-export function mournfieldGrid() {
-  const { w, h } = DUSK_SIZE.mournfield, m = blank(w, h, 'g'), R = seeded(4409);
-  fill(m, 0, 0, w - 1, 0, 'T'); fill(m, 0, h - 1, w - 1, h - 1, 'T'); fill(m, 0, 0, 0, h - 1, 'T'); fill(m, w - 1, 0, w - 1, h - 1, 'T');
-  // the railing round the yard (x 15 to 44, y 3 to 27), its gates east, south and west
-  const [X0, Y0, X1, Y1] = [15, 3, 44, 27];
-  fill(m, X0, Y0, X1, Y0, RAILING); fill(m, X0, Y1, X1, Y1, RAILING); fill(m, X0, Y0, X0, Y1, RAILING); fill(m, X1, Y0, X1, Y1, RAILING);
-  fill(m, X1, 15, X1, 17, 'P'); fill(m, 35, Y1, 37, Y1, 'P'); fill(m, X0, 9, X0, 10, 'g');
-  // the walks: east gate to the chapel crypt, and north to south
-  fill(m, 17, 16, w - 2, 16, 'P'); fill(m, 36, 5, 36, h - 2, 'P');
-  // rows of headstones, a stone every second tile, a row every second line, gaps for the walks
-  for (let y = 5; y <= 25; y += 2) for (let x = 18; x <= 42; x += 2) {
-    if (y === 15 || y === 17 || x === 36 || (x >= 17 && x <= 23 && y >= 13 && y <= 19)) continue;
-    if (R() < 0.85) m[y][x] = HEADSTONE;
-  }
-  // crypts: a roof row and a front row with the door
-  const crypt = (x, y, wd) => { fill(m, x, y, x + wd - 1, y, CRYPT_ROOF); fill(m, x, y + 1, x + wd - 1, y + 1, CRYPT_FRONT); fill(m, x, y + 2, x + wd - 1, y + 2, 'g'); };
-  for (const [x, y, wd] of CRYPTS) crypt(x, y, wd);
-  m[CRYPT.door.y][CRYPT.door.x] = CRYPT_DOOR;   // the chapel crypt at the end of the east walk, its door
-  fill(m, 17, 16, 21, 16, 'P');   // the east walk runs right up to the crypt door
-  // the overgrown west end: weeds, dead trees, a few lost headstones
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < X0; x++) {
-    const v = R();
-    m[y][x] = v < 0.16 ? DEADTREE : v < 0.42 ? WEED : v < 0.46 ? HEADSTONE : 'g';
-  }
-  // dead trees scattered round the yard outside the railing
-  for (let y = 1; y < h - 1; y++) for (let x = X0; x < w - 1; x++) if ((y < Y0 || y > Y1 || x > X1) && m[y][x] === 'g' && R() < 0.12) m[y][x] = DEADTREE;
-  for (const e of DUSK_EXITS.mournfield) trail(m, e.at);
-  // the west gate's way out through the weeds, and the Tangle path north to it
-  fill(m, 10, 10, 10, h - 2, 'P'); fill(m, 10, 10, X0, 10, 'P');
-  fill(m, 36, Y1 + 1, 36, h - 2, 'P');
-  clearRound(m, DUSK_EXITS.mournfield);
-  return m;
-}
-
 // The woods' and graveyard's creatures (data/monsters.js MONSTERS, zone duskmarch). day: out at any hour, made each time you
 // come in (Zelda's way: they are back when you return); night: from NIGHT.from in Mournfield, a few at first and
 // more rising every NIGHT.every game minutes up to NIGHT.max. Counts are bodies (a swarm's pack counts each).
@@ -214,7 +181,7 @@ export const DUSK_CREATURES = {
   gloamwood: { day: [['bristle', 2], ['wasp', 1], ['stump', 2]], n: [4, 6] },
   tangle: { day: [['bristle', 1], ['wasp', 2], ['stump', 3]], n: [5, 7] },
 };
-export const NIGHT = { map: 'mournfield', from: 20 * 60, every: 30, first: [3, 4], rise: [1, 2], max: 10, kinds: [['rattler', 3], ['shambler', 2], ['haunt', 2]] };
+export const NIGHT = { map: 'mournfield', from: 20 * 60, every: 30, first: [6, 8], rise: [2, 3], max: 18, kinds: [['rattler', 3], ['shambler', 2], ['haunt', 2]] };
 
 // Weeds: what a cut clump gives (Stardew's weeds: fiber about half the time, mixed seeds now and then), and a
 // small chance of a little health back (the heart under the grass), foraging XP as farm weeds give.
@@ -224,10 +191,11 @@ export const WEED_DROPS = { fiber: 0.5, mixed: 0.03, heal: 0.06, healHp: 5, xp: 
 // `from` (game minutes), fading in over `fade` minutes, drifting at `speed` px a second; flecks: light through the
 // canopy until `until`.
 export const MOOD = {
-  mournfield: { wash: 'rgba(58,52,86,0.16)', mist: { from: 18 * 60, fade: 90, banks: 18, alpha: 0.24, speed: 4 } },
+  // 204: drain (how much of the ground's colour is taken out) and tint (what is left is multiplied by), so it reads as
+  // dead ground at noon; mist.day: how much of the mist lies there before dusk.
+  mournfield: { drain: 0.5, tint: 'rgb(200,197,212)', wash: 'rgba(40,40,66,0.12)', mist: { from: 18 * 60, fade: 90, banks: 34, alpha: 0.2, speed: 4, day: 0.5 } },
   tangle: { wash: 'rgba(8,34,18,0.16)', flecks: { n: 30, alpha: 0.22, until: 18 * 60 } },
   gloamwood: { wash: 'rgba(8,34,18,0.07)', flecks: { n: 22, alpha: 0.18, until: 18 * 60 } },
-  crypt: { wash: 'rgba(10,8,20,0.22)' },
   briarwild: { wash: 'rgba(6,26,20,0.24)', mist: { from: 17 * 60, fade: 120, banks: 22, alpha: 0.2, speed: 3 }, flecks: { n: 34, alpha: 0.18, until: 17 * 60 } },   // 203
 };
 
@@ -239,5 +207,6 @@ export const DUSK_SIGNS = {
   tangle: [{ x: 1, y: 22, kind: 'post', dir: 'left', text: 'West: the Briarwild. Someone has scratched under it: it dragged the chest in there.' }],   // 203
   briarwild: [{ x: 68, y: 27, kind: 'post', dir: 'right', text: 'East: the Tangle, and the way home.' },
     { x: 62, y: 29, kind: 'notice', text: 'A woodcutter\'s board: "The briar at the heart will not take an axe. It drinks from three roots. North, where the wasps are. South, over the black water: do not stand still. West, in a wood that turns you round; I lost the stone that tells the way, up in the north-west corner. Cut all three and it dies. Something big sleeps behind it."' }],
-  mournfield: [{ x: 45, y: 15, kind: 'post', dir: 'right', text: 'East: Hollowmere Town.' }, { x: 33, y: 17, kind: 'notice', text: 'Rest here, the people of the valley. Visitors: be gone by dark.' }],
+  mournfield: [{ x: 73, y: 29, kind: 'post', dir: 'right', text: 'East: Hollowmere Town.' }, { x: 71, y: 32, kind: 'notice', text: 'MOURNFIELD. West, the chapel. North, Vault Street and the open tomb at its end. South, the Rows. The Founders\' Court is bolted from within, and none living hold the bolt. Be gone by dark.' },
+    { x: 51, y: 28, kind: 'post', dir: 'up', text: 'North: Vault Street. The families like their privacy; the lanes go round.' }, { x: 14, y: 22, kind: 'notice', text: 'The Founders\' Court. A line has been added in chalk: "There are stairs under it. I have heard them."' }],
 };

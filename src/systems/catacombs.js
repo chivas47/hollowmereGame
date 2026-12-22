@@ -5,25 +5,31 @@
 // is not saved: leaving the map, or fainting, starts that step again.
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { venueMap } from '../data/venues.js';
 import { CRYPT, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, SARCOPHAGUS, SARCOPHAGUS_OPEN } from '../data/duskmarch.js';
 import { PIECES, PIECE_KEYS, STONE, TOUGH, BARROW, CATA, GATES, SCONCES, GATE, GATE_OPEN, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN,
-  PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp, OSSUARY_DARK } from '../data/catacombs.js';
+  PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp, OSSUARY_DARK, DARK, COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, seals } from '../data/catacombs.js';
+import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
+import { COFFIN } from '../data/duskmarch.js';
+import { ITEMS } from '../data/items.js';
+import { nicheAt, drawStair } from '../render/crypts.js';
+import { memoGrid } from './lighting.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { placePlayer } from './world.js';
 import { giveFind } from './gear.js';
 import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
-import { drawFlame, drawSpikes, drawGallery } from '../render/catacombs.js';
+import { burst } from './animation.js';
+import { drawFlame, drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
-  cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar() });
+  cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() });
 const D = () => G.S.dusk;
 const C = () => G.S.dusk.cata;
 
@@ -31,12 +37,21 @@ const C = () => G.S.dusk.cata;
 const CRUMBLES = MAPS.crypt.grid.flatMap((row, y) => row.flatMap((t, x) => (t === CRUMBLE ? [`${x},${y}`] : [])));
 const PLATES = MAPS.crypt.grid.flatMap((row, y) => row.flatMap((t, x) => (t === SPIKES ? [[x, y]] : [])));
 
+// 204: the coffins with someone in them, by map: they burst open as you come near.
+const COFFINS = { barrow: BARROW.rooms, crypt: CATA.zones };
+for (const [map, list] of Object.entries(COFFINS)) COFFINS[map] = list.flatMap((z) => z.dead.filter(([, x, y]) => MAPS[map].grid[y][x] === COFFIN).map(([, x, y]) => [x, y]));
+export const BURST_AT = 3.2;   // tiles
+// The great gate stands open once its three seals are broken (or the choir past it was won before 204), the bier's
+// chamber once its lamps burned together (or its piece is long since taken).
+export const greatOpen = () => C().waves || seals(C()).every(([, broken]) => broken);
+export const bierOpen = () => D().yard.lamps || D().pieces.includes('barrow') || D().key;
+
 // What is under way, never saved.
 export const run = { t: 0, zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], cracking: new Map(), fallen: new Set(),
-  guard: null, guardBeaten: false, warmed: false, boss: null };
+  guard: null, guardBeaten: false, warmed: false, boss: null, burst: new Set(), lamps: new Map() };
 function resetRun() {
   Object.assign(run, { zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], guard: null, guardBeaten: false, warmed: false, boss: null });
-  run.cracking.clear(); run.fallen.clear();
+  run.cracking.clear(); run.fallen.clear(); run.burst.clear(); run.lamps.clear();
 }
 
 // Every tile that shows a step: the chest, the doors, the tomb's chest and bier, the catacombs' sconces, levers,
@@ -53,17 +68,21 @@ export function setPieces() {
   set('crypt', CATA.brazier.x, CATA.brazier.y, c.brazier ? BRAZIER_LIT : BRAZIER);
   set('crypt', CATA.sarcophagus.x, CATA.sarcophagus.y, d.blade ? SARCOPHAGUS_OPEN : SARCOPHAGUS);
   const gate = (id, open, raised = GATE_OPEN) => GATES[id].forEach(([x, y]) => set('crypt', x, y, open ? raised : GATE));
-  gate('ossuary', c.sconces.length >= SCONCES.length);
-  gate('levers', c.levers);
-  gate('sealedIn', run.fight !== 'waves');
+  gate('sealedIn', greatOpen() && run.fight !== 'waves');
   gate('sealedOut', c.waves && !run.fight);
   gate('back', c.boss);
+  // 204: the north tomb's lamps and gate, the coffins burst this visit, the loose niche and the chest past it
+  BARROW.lamps.forEach(([x, y], i) => set('barrow', x, y, bierOpen() || run.lamps.has(i) ? LAMP_LIT : LAMP));
+  for (const [x, y] of BARROW.gate) set('barrow', x, y, bierOpen() ? GATE_OPEN : GATE);
+  for (const [map, list] of Object.entries(COFFINS)) for (const [x, y] of list) set(map, x, y, run.burst.has(`${map}:${x},${y}`) ? COFFIN_OPEN : COFFIN);
+  set('crypt', CATA.loose.x, CATA.loose.y, d.yard.loose ? 'f' : LOOSE);
+  set('crypt', CATA.hoard.x, CATA.hoard.y, d.yard.hoard ? CHEST_OPEN : CHEST);
   for (const k of CRUMBLES) { const [x, y] = k.split(',').map(Number); set('crypt', x, y, c.gallery ? 'f' : run.fallen.has(k) ? PIT : CRUMBLE); }
   emit('world:changed', ['tangle', 'mournfield', 'barrow', 'crypt']);
 }
 on('game:loaded', () => {
   const S = me(), f = freshDusk();
-  S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) }, briar: cleanBriar(S.dusk?.briar) };
+  S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) }, briar: cleanBriar(S.dusk?.briar), yard: cleanYard(S.dusk?.yard) };
   resetRun(); setPieces();
 });
 on('game:reset', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
@@ -173,17 +192,44 @@ export function openBarrowChest() {
   notify(`Grave goods: ${Object.entries(BARROW.loot).map(([k, n]) => `${n} ${k === 'boneshard' ? 'bone shards' : k === 'geode' ? 'geodes' : k}`).join(', ')}.`);
   changed();
 }
+// Three grave lamps, each burning BARROW.burn seconds: all alight at once raise the bier's gate, for good.
+export function lightLamp(i) {
+  if (bierOpen()) { notify('The grave lamp burns, though nobody tends it.'); return; }
+  run.lamps.set(i, BARROW.burn); emit('sfx', 'chime');
+  if (run.lamps.size >= BARROW.lamps.length) {
+    D().yard.lamps = true; run.lamps.clear(); setPieces(); emit('sfx', 'levelup');
+    notify('Three lamps, three families, all alight. In the middle of the tomb an iron gate grinds up.');
+  } else { setPieces(); notify(`The grave lamp catches. Its oil is nearly gone: it will not last long. ${run.lamps.size} of ${BARROW.lamps.length} burn.`); }
+  changed();
+}
+const haul = (loot) => {
+  for (const [k, n] of Object.entries(loot)) addItem(k, n);
+  return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', ');
+};
+export function pushLoose() {
+  if (D().yard.loose) return;
+  D().yard.loose = true; setPieces(); emit('sfx', 'pick');
+  notify('Nobody was ever laid in this niche. You put your shoulder to the back of it, and the slab falls away into the dark. Below, water.');
+  changed();
+}
+export function openHoard() {
+  if (D().yard.hoard) { notify('The chest is empty.'); return; }
+  D().yard.hoard = true; setPieces(); emit('sfx', 'chime');
+  notify(`What the monks hid from the flood: ${haul(CATA.loot)}.`);
+  changed();
+}
 export function takeBier() {
   if (D().pieces.includes('barrow') || D().key) { notify('An empty stone bier.'); return; }
   claim('barrow');
 }
 
 // ---- the catacombs ----
+const sealSaid = (what) => { const left = seals(C()).filter(([, b]) => !b).length; return `${what} ${left ? `A seal cracks on the great gate at the head of the nave. ${left} left.` : 'The last seal breaks, and at the head of the nave the great gate rises.'}`; };
 export function lightSconce(x, y) {
   const c = C(), i = SCONCES.findIndex(([a, b]) => a === x && b === y);
   if (i < 0 || c.sconces.includes(i)) return;
   c.sconces.push(i); setPieces(); emit('sfx', 'chime');
-  notify(c.sconces.length >= SCONCES.length ? 'The last sconce catches. Somewhere ahead, a gate grinds up.' : `The sconce catches. ${c.sconces.length} of ${SCONCES.length} burn.`);
+  notify(c.sconces.length >= SCONCES.length ? sealSaid('The last sconce catches, and the bones round you settle.') : `The sconce catches. ${c.sconces.length} of ${SCONCES.length} burn.`);
   changed();
 }
 export function pullLever(mark) {
@@ -200,7 +246,7 @@ export function pullLever(mark) {
   }
   if (run.pulled.length === CATA.order.length) {
     c.levers = true; setPieces(); emit('sfx', 'levelup');
-    notify('The last lever thunks down. To the east, the gate rises.');
+    notify(sealSaid('The last lever thunks down, and the broken bell gives one low note.'));
     changed();
     return;
   }
@@ -223,6 +269,8 @@ export function openSarcophagus() {
   changed();
 }
 
+const SEAL_SAYS = { ossuary: 'a SKULL (west)', levers: 'a BELL (east)', gallery: 'a BROKEN FLOOR (north-east)' };
+const greatSays = () => `The great gate is held by three seals of black wax. Unbroken: ${seals(C()).filter(([, b]) => !b).map(([k]) => SEAL_SAYS[k]).join(', ')}.`;
 addInteraction(64, ({ tx, ty, mapId }) => {
   const t = MAPS[mapId]?.grid[ty]?.[tx];
   if (mapId === 'tangle' && (t === CHEST || t === CHEST_OPEN) && tx === CRYPT.chest.x && ty === CRYPT.chest.y) { openChest(); return true; }
@@ -230,6 +278,8 @@ addInteraction(64, ({ tx, ty, mapId }) => {
   if (mapId === 'mournfield' && tx === CRYPT.door.x && ty === CRYPT.door.y) { useCryptDoor(); return true; }
   if (mapId === 'mournfield' && tx === BARROW.door.x && ty === BARROW.door.y) { useBarrowDoor(); return true; }
   if (mapId === 'barrow' && (t === CHEST || t === CHEST_OPEN)) { openBarrowChest(); return true; }
+  if (mapId === 'barrow' && (t === LAMP || t === LAMP_LIT)) { lightLamp(BARROW.lamps.findIndex(([x, y]) => x === tx && y === ty)); return true; }
+  if (mapId === 'barrow' && t === GATE) { notify('An iron gate, and three lamps carved over it, all alight. Yours to do, then.'); return true; }
   if (mapId === 'barrow' && (t === BIER || t === BIER_EMPTY)) { takeBier(); return true; }
   if (mapId !== 'crypt') return false;
   if (t === SCONCE) { lightSconce(tx, ty); return true; }
@@ -238,6 +288,11 @@ addInteraction(64, ({ tx, ty, mapId }) => {
   if (t === PLAQUE) { notify(CATA.verse); return true; }
   if (t === BRAZIER || t === BRAZIER_LIT) { useBrazier(); return true; }
   if (t === SARCOPHAGUS || t === SARCOPHAGUS_OPEN) { openSarcophagus(); return true; }
+  if (t === LOOSE) { pushLoose(); return true; }
+  if (t === CHEST || t === CHEST_OPEN) { openHoard(); return true; }
+  const keeper = CATA.keepers.find(({ tomb: [x, y] }) => ty === y && (tx === x || tx === x + 1));
+  if (keeper) { notify(keeper.text); return true; }
+  if (t === GATE && ty === GATES.sealedIn[0][1] && !run.fight) { notify(greatSays()); return true; }
   if (t === GATE) { notify('An iron gate, rusted fast. It will rise for something, not for you.'); return true; }
   return false;
 });
@@ -271,6 +326,24 @@ function startBoss() {
   emit('sfx', 'hurt');
   notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
 }
+// 204: walking into a place raises those who lie loose in it; the ones in coffins wait until you are close.
+const near = (x, y) => [G.S, G.P2].some((f) => f && f.map === me().map && Math.hypot(f.x / T - 0.5 - x, f.y / T - 0.5 - y) < BURST_AT);
+function wake(map, z) {
+  const here = `${map}:${z.id}`, lying = (x, y) => COFFINS[map].some(([a, b]) => a === x && b === y);
+  if (!run.zones.has(here)) { run.zones.add(here); const loose = z.dead.filter(([, x, y]) => !lying(x, y)); if (loose.length) raise(map, loose); }
+  for (const d of z.dead) {
+    const [, x, y] = d, k = `${map}:${x},${y}`;
+    if (!lying(x, y) || run.burst.has(k) || !near(x, y)) continue;
+    run.burst.add(k); MAPS[map].grid[y][x] = COFFIN_OPEN; retile(map, [[x, y]]); emit('sfx', 'hurt');
+    burst(x * T + 8, y * T + 8, ['#6e4e36', '#94704e', '#3a281c', '#c8bb98'], 14, { speed: 60, up: 50, size: 2, life: 0.5, gravity: 180, shrink: true });
+    raise(map, [d]);
+  }
+}
+function burnDown(dt) {
+  let out = 0;
+  for (const [i, t] of run.lamps) { if (t - dt > 0) run.lamps.set(i, t - dt); else { run.lamps.delete(i); out++; } }
+  if (out) { setPieces(); notify(run.lamps.size ? 'Behind you, a grave lamp gutters and goes out.' : 'The last of the grave lamps goes out.'); }
+}
 addWorldUpdater((dt) => {
   const S = me();
   if (!S?.dusk) return;
@@ -279,16 +352,13 @@ addWorldUpdater((dt) => {
   if (run.guard && !alive(run.guard)) { run.guard = null; run.guardBeaten = true; notify('The last of the dead crumbles. The stone lies loose.'); }
   if (S.map === 'barrow') {
     const room = barrowRoom(...tileOf());
-    if (room && !run.zones.has(room)) { run.zones.add(room); raise('barrow', BARROW.rooms.find((r) => r.id === room).dead); }
+    if (room) wake('barrow', BARROW.rooms.find((r) => r.id === room));
+    burnDown(dt);
     return;
   }
   if (S.map !== 'crypt') return;
   const c = C(), [x, y] = tileOf(), zone = cataZone(x, y);
-  if (zone && !run.zones.has(zone)) {
-    run.zones.add(zone);
-    const dead = CATA.zones.find((z) => z.id === zone).dead;
-    if (dead.length) raise('crypt', dead);
-  }
+  if (zone) wake('crypt', CATA.zones.find((z) => z.id === zone));
   // 4: the spikes
   if (S.map === 'crypt' && MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y, { type: 'environmental' });
   if (mapNow() !== 'crypt') return;   // fainting took you home
@@ -307,12 +377,12 @@ addWorldUpdater((dt) => {
     const [x0, y0, x1, y1] = CATA.gallery.end;
     if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
       c.gallery = true; run.cracking.clear(); run.fallen.clear(); setPieces(); emit('sfx', 'chime');
-      notify('Old timber braces drop into place under the cracked floor behind you. It will hold now.');
+      notify(sealSaid('Old timber braces drop into place under the cracked floor behind you. It will hold now.'));
       changed();
     }
   }
   // 6: the sealed hall's waves
-  if (zone === 'sealed' && !c.waves && !run.fight && x >= 31 && x <= 41) { run.fight = 'waves'; run.wave = 0; setPieces(); startWave(); }
+  if (zone === 'sealed' && !c.waves && !run.fight && y <= 29) { run.fight = 'waves'; run.wave = 0; setPieces(); startWave(); }
   if (run.fight === 'waves' && !alive(run.foes)) {
     if (!run.next) run.next = run.t + 1.5;
     else if (run.t >= run.next) {
@@ -322,12 +392,12 @@ addWorldUpdater((dt) => {
     }
   }
   // the warden's chamber
-  if (zone === 'warden' && !c.boss && !run.fight && x <= 27) { run.fight = 'boss'; setPieces(); startBoss(); }
+  if (zone === 'warden' && !c.boss && !run.fight && y <= 12) { run.fight = 'boss'; setPieces(); startBoss(); }
   if (run.fight === 'boss') {
     const m = run.boss;
     if (!slimes.includes(m)) {
       c.boss = true; run.fight = null; run.boss = null; run.foes = []; setPieces(); emit('sfx', 'levelup');
-      notify('The Gravewarden falls apart in a clatter of old bones. The sarcophagus lid shifts, and a gate opens to the west.');
+      notify('The Gravewarden falls apart in a clatter of old bones. The sarcophagus lid shifts, and a gate opens on a stair up, to the east.');
       changed();
     }
   }
@@ -336,24 +406,41 @@ addWorldUpdater((dt) => {
 for (const map of ['crypt', 'barrow']) riseOn(map, (mp, list) => raise(mp, list));
 
 // The catacombs' look: the ossuary's dark, lit sconces and the brazier, spikes, fallen floor, the warden's bar.
+const STAIRS = { mournfield: [[7, 5, 0], [24, 18, 1]], barrow: [[BARROW.up.x, BARROW.up.y, -1], [BARROW.out.x, BARROW.out.y, 0]], crypt: [[CATA.up.x, CATA.up.y, 1], [CATA.out.x, CATA.out.y, 0]] };   // 204
 addLayer(9, (c) => {
+  for (const [x, y, side] of STAIRS[mapNow()] || []) drawStair(c, x, y, side);
   if (mapNow() !== 'crypt') return;
+  if (!greatOpen()) drawSeals(c, GATES.sealedIn, seals(C()).map(([, b]) => b));
   drawSpikes(c, PLATES, (x) => spikeUp(x, run.t));
   if (run.cracking.size || run.fallen.size) drawGallery(c, run.fallen, run.cracking, run.t);
 });
 const litSconces = () => SCONCES.filter((_, i) => C().sconces.includes(i));
 addLayer(985, (c) => {   // the flames shine over the dark
+  if (mapNow() === 'barrow') for (const [x, y] of litLamps()) drawFlame(c, x, y, run.t);
   if (mapNow() !== 'crypt') return;
   for (const [x, y] of litSconces()) drawFlame(c, x, y, run.t);
   if (C().brazier) drawFlame(c, CATA.brazier.x, CATA.brazier.y, run.t, true);
 });
-// The ossuary's dark, lifted round each lit sconce and a little round you (data/catacombs.js OSSUARY_DARK).
-const O = OSSUARY_DARK, OSSUARY = CATA.zones.find((z) => z.id === 'ossuary').rect;
-addDark(({ mapId }) => (mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect: OSSUARY }] : null));
+// Both crypts are dark (data/catacombs.js DARK), the ossuary darker; lifted round you, and by whatever burns: candle
+// stands, candles in the niches, lit lamps, sconces and the brazier.
+const litLamps = () => (bierOpen() ? BARROW.lamps : BARROW.lamps.filter((_, i) => run.lamps.has(i)));
+const O = OSSUARY_DARK, OSSUARY = CATA.zones.find((z) => z.id === 'ossuary').rect, IN = { crypt: 1, barrow: 1 };
+addDark(({ mapId }) => (!IN[mapId] ? null : [{ rgb: DARK.rgb, alpha: DARK.alpha }, ...(mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect: OSSUARY }] : [])]));
+const flame = (x, y, { r, cut }, a = 0.3) => ({ x, y, r: r * T, cut, shape: SHAPES.sconce, flick: 0.12, rate: 7, ph: (x * 0.7 + y * 0.3) % 6.283,
+  glow: { rgb: O.sconce.glow.rgb, a, r: r * T * 0.7, shape: SHAPES.linear }, walls: true, fixed: true });
+const wallAt = (g, x, y) => g[y]?.[x] === 'X';
+const candles = (mapId) => memoGrid(mapId, 'candles', (g) => [
+  ...(MAPS[mapId].pieces || []).filter((p) => p.kind === 'candles').map((p) => flame(p.x * T + 8, p.y * T + 6, DARK.candles)),
+  ...g.flatMap((row, y) => row.flatMap((t, x) => (t === 'X' && !wallAt(g, x, y + 1) && wallAt(g, x, y - 1) && g[y + 1]?.[x] !== undefined
+    && [0, 1].some((s) => nicheAt(x, y, s) === 'candle') ? [flame(x * T + 8, y * T + 20, DARK.niche, 0.22)] : []))),
+  ...(STAIRS[mapId] || []).map(([x, y]) => ({ x: x * T + 8, y: y * T + 8, r: DARK.stair.r * T, cut: DARK.stair.cut, shape: SHAPES.sconce, glow: { rgb: '170,190,230', a: 0.16, r: DARK.stair.r * T * 0.7 }, walls: true, fixed: true })),
+]);
 addLight(({ mapId, viewer }) => {
-  if (mapId !== 'crypt') return null;
-  const out = litSconces().map(([x, y]) => ({ x: x * T + 8, y: y * T + 10, r: O.sconce.r * T, cut: 1, shape: SHAPES.sconce, wobble: O.sconce.wobble,
-    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, walls: true, fixed: true }));
-  out.push({ x: viewer.x, y: viewer.y - 6, r: O.you.r * T, cut: O.you.cut, shape: SHAPES.sconce });
+  if (!IN[mapId]) return null;
+  const out = [...candles(mapId), { x: viewer.x, y: viewer.y - 6, r: DARK.you.r * T, cut: DARK.you.cut, shape: SHAPES.sconce }];
+  if (mapId === 'barrow') { for (const [x, y] of litLamps()) out.push(flame(x * T + 8, y * T + 6, DARK.lamp)); return out; }
+  for (const [x, y] of litSconces()) out.push({ x: x * T + 8, y: y * T + 10, r: O.sconce.r * T, cut: 1, shape: SHAPES.sconce, wobble: O.sconce.wobble,
+    glow: { rgb: O.sconce.glow.rgb, a: O.sconce.glow.a, r: O.sconce.r * T * O.sconce.glow.r, shape: SHAPES.linear }, walls: true, fixed: true });
+  if (C().brazier) out.push(flame(CATA.brazier.x * T + 8, CATA.brazier.y * T + 6, DARK.brazier));
   return out;
 });

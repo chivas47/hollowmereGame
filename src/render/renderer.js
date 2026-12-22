@@ -16,6 +16,7 @@ import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
 import { drawCaveDecor, drawFloorPatch, drawWallFace, hasTallRock } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
 import { PIECE } from '../data/setPieces.js';
 import { moodOf } from '../data/caveMood.js';
+import { drawNiches } from './crypts.js';   // 204
 import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
@@ -101,7 +102,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave' && t === 'f') { if (map.theme) drawCaveDecor(g, x, y, map.theme, map.grid[y - 1]?.[x]); continue; }   // roadmap 161: each band's own floor litter and hangings
     if (map.base === 'cave' && map.theme && ROCKS[t]) drawFloorPatch(g, x, y, map.theme);   // roadmap 166: the floor's patch runs on under a rock
     if (map.base === 'cave' && ROCKS[t] && hasTallRock(map.theme)) continue;   // roadmap 190: a band's rocks stand among everyone (systems/caveHeight.js)
-    if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (t === 'X') continue; }   // roadmap 190: walls rise over the floor
+    if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (map.theme === 'catacomb') drawNiches(g, x, y, (a, b) => map.grid[b]?.[a]); if (t === 'X') continue; }   // roadmap 190: walls rise over the floor; 204: the dead in them
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas

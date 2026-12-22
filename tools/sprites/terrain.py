@@ -169,6 +169,7 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
     'flooded': ('moss', '#3f5a44'),
     'frost': ('ripple', '#8aa0b8'),
     'crypt': (None, None),
+    'catacomb': (None, None),   # 204: the chapel catacombs
     'magma': ('glow', '#c8501e'),
     'tomb': ('ripple', '#8c7a58'),
     'veins': ('glow', '#8a5ad8'),
@@ -186,7 +187,7 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
 PATTERN = {
     'root': 'soil', 'flooded': 'silt', 'frost': 'plates', 'crypt': 'flags', 'magma': 'basalt', 'crystal': 'facets',
     'sand': 'soil', 'tomb': 'flags', 'veins': 'fissure', 'necropolis': 'flags', 'slag': 'basalt', 'bellows': 'flags',
-    'ash': 'soil', 'crown': 'basalt', 'ember': 'basalt', 'peak': 'fissure', 'sewer': 'flags',
+    'catacomb': 'ledgers', 'ash': 'soil', 'crown': 'basalt', 'ember': 'basalt', 'peak': 'fissure', 'sewer': 'flags',
 }
 def pattern(kind, t, R, seed, base, light, dark):
     def put(x, y, c): t[y % S][x % S] = c
@@ -200,6 +201,16 @@ def pattern(kind, t, R, seed, base, light, dark):
             for i in range(1, S): put(i, 8, mix(dark, 0.8))
             for i in range(1, S): put(i, 9, mix(base, 1.06))
         for _ in range(2): put(R.randrange(2, S), R.randrange(2, S), mix(base, 0.9))
+    elif kind == 'ledgers':   # 204: grave slabs laid as a floor: big stones, worn hollow in the middle, some cut with a cross
+        for i in range(S): put(i, 0, mix(dark, 0.7)); put(0, i, mix(dark, 0.7)); put(i, 1, mix(base, 1.14)); put(1, i, mix(base, 1.1)); put(i, 15, mix(base, 0.86)); put(15, i, mix(base, 0.88))
+        for y in range(5, 12):
+            for x in range(4, 13):
+                if (x + y * 3 + v) % 5: put(x, y, mix(base, 0.95))
+        if v == 1:
+            for i in range(4, 12): put(8, i, mix(dark, 0.85)); put(9, i, mix(base, 1.12))
+            for i in range(6, 11): put(i, 6, mix(dark, 0.85))
+        if v == 3:
+            for i in range(1, S): put(i, 8, mix(dark, 0.75)); put(i, 9, mix(base, 1.1))
     elif kind == 'plates':   # old ice under rime: pale plates split by fine dark cracks
         for y in range(S):
             for x in range(S): put(x, y, mix(t[y][x], 1.06 if (x + y * 2 + v) % 11 < 6 else 0.98))
@@ -288,6 +299,7 @@ WALL = {   # theme: (top, face, accent)
     'flooded': ('lumps', 'wet', '#3f6a4c'),
     'frost': ('snow', 'ice', '#d8e8f4'),
     'crypt': ('bricks', 'bricks', None),
+    'catacomb': ('bricks', 'frieze', '#8a7f6a'),   # 204
     'magma': ('basalt', 'glow', '#e05a18'),
     'crystal': ('crystals', 'facets', '#b89aff'),
     'sand': ('strata', 'strata', '#b8925a'),

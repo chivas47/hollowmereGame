@@ -16,9 +16,14 @@ const fog = (c, x, y, w, a) => {   // a mist bank: a few soft, overlapping puffs
 export function drawMood(c, map, w, h, time, secs, still) {
   const m = MOOD[map];
   if (!m) return;
+  if (m.drain) {   // 204: the ground's colour drawn out, and what is left darkened
+    c.save(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = m.drain; c.fillStyle = '#808080'; c.fillRect(0, 0, w * T, h * T);
+    c.globalCompositeOperation = 'multiply'; c.globalAlpha = 1; c.fillStyle = m.tint; c.fillRect(0, 0, w * T, h * T); c.restore();
+  }
   c.fillStyle = m.wash; c.fillRect(0, 0, w * T, h * T);
-  if (m.mist && time >= m.mist.from) {
-    const k = Math.min(1, (time - m.mist.from) / m.mist.fade), drift = still ? 0 : secs * m.mist.speed;
+  const thick = m.mist ? Math.max(m.mist.day || 0, Math.min(1, (time - m.mist.from) / m.mist.fade)) : 0;
+  if (thick > 0) {
+    const k = thick, drift = still ? 0 : secs * m.mist.speed;
     for (let i = 0; i < m.mist.banks; i++) {
       const bw = 64 + ((i * 37) % 5) * 20, row = 2 + ((i * 7) % (h - 4)), span = w * T + bw;
       const x = ((i * 211 + drift * (1 + (i % 3) * 0.3)) % span) - bw;

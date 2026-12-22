@@ -595,9 +595,9 @@ West of the village and the town. Stardew's Secret Woods and the Wilderness farm
 | Gloamwood | 48 x 32 | village west (rows 4 and 20); Tangle (2); Mournfield (north) | Winding woods, a still pool, Brackenwood's forage (4 a day), weeds, day creatures |
 | The Tangle | 40 x 32 | Gloamwood (2); Mournfield (north) | One-tile ways and dead ends, a stone glade, Brackenwood's forage (3 a day), weeds, day creatures |
 | The Briarwild (203) | 72 x 56 | Tangle west edge (row 23) | A zone of its own (below), Brackenwood's forage (6 a day), weeds, tougher day creatures (11 to 14) |
-| Mournfield | 48 x 32 | town west (row 8); Tangle and Gloamwood (south) | About 95 headstones, three crypts, a railed yard, an overgrown west end; the dead rise after 8 pm |
-| The north tomb | 28 x 18 | Mournfield's north mausoleum (40, 5), always open | Three rooms of the dead, a chest of grave goods (once), the bier with the barrow piece of the key (97c) |
-| The chapel catacombs | 60 x 40 | Mournfield's chapel crypt door (19, 15), with the key | Six zones and the warden's chamber (97c, below) |
+| Mournfield (204) | 76 x 60 | town west (row 8); Tangle and Gloamwood (south); two stairs from the crypts | Six wards round a ruined chapel (below); the dead rise after 8 pm |
+| The north tomb (204) | 44 x 38 | Mournfield, the far end of Vault Street (62, 6), always open; a stair up to the Founders' Court | A walk round a shut chamber, three family vaults, a chest of grave goods (once), the bier with the barrow piece of the key |
+| The chapel catacombs (204) | 84 x 80 | Mournfield's chapel crypt door (35, 25), with the key; a stair up to the Founders' Court | A nave, four chapels, three wings, a drowned undercroft, the choir and the warden's apse (below) |
 
 Weeds (Stardew's weeds and scythe): solid until a weapon swing reaches them, no energy; fiber 50%, mixed seeds 3%, 5 health 6% when hurt, 1 foraging XP. They grow back each morning.
 
@@ -626,22 +626,37 @@ Weeds (Stardew's weeds and scythe): solid until a weapon swing reaches them, no 
 
 The Thornback: the Gravewarden's formula (about ten bristle hogs in one) between the Rootgnawer and the Gravewarden: 110 health before scale (1,540 in play), 16 damage, 70 XP, calls 2 hogs at 66% and 33%, dazed 2.2 s when its rush hits a standing stone; 3 to 5 bone shards, 4 to 8 hardwood, a geode half the time. The wood's creatures have 1.5 times the health and 1.25 times the damage of Gloamwood's (the Hollow's dangerous floors). Caches and the chest are Stardew's early treasure floors by role.
 
-The key chain (97a, 97c): the crypt key is in three pieces. The chest at the heart of the Briarwild gives the thicket piece (203; it was in the Tangle, guarded by an ambush). Gloamwood's mossy stone (8, 4) gives the moss piece only from 8 pm, after 5 of the dead it calls up are gone. The north tomb's bier gives the barrow piece. Corvin joins them at the Anvil (inside, not by phone). The key opens the chapel crypt door (19, 15). Leaving a map mid-fight starts that guard over.
+The key chain (97a, 97c): the crypt key is in three pieces. The chest at the heart of the Briarwild gives the thicket piece (203; it was in the Tangle, guarded by an ambush). Gloamwood's mossy stone (8, 4) gives the moss piece only from 8 pm, after 5 of the dead it calls up are gone. The north tomb's bier gives the barrow piece. Corvin joins them at the Anvil (inside, not by phone). The key opens the chapel crypt door (35, 25). Leaving a map mid-fight starts that guard over.
 
-| Catacombs zone | Challenge | Saved when |
+**Mournfield and the crypts (roadmap 204, data/mournfield.js, data/catacombs.js).** Nuno (December 2026): a unique zone, intricate and complex, with an atmosphere of its own; crypts that feel like real crypts. Built again on the same key chain and the same saved steps. The graveyard's colour is drained by day (MOOD drain), mist lies on it at every hour, and a bell tolls.
+
+| Ward | What is there |
+|---|---|
+| The chapel (middle) | roofless, its floor broken up; the crypt door in its nave |
+| Vault Street (north-east) | 16 mausolea; three rows railed across but for one gap each, so the way zigzags to the north tomb |
+| The Rows (south-east) | the town's dead, close together, a mound before each stone; the way to Gloamwood |
+| The Paupers' field (north) | crosses and mounds |
+| The Sunken Plot (south-west) | black pools, open graves, weeds; the way to the Tangle |
+| The Founders' Court (north-west) | walled, its gate bolted inside: reached only by the stairs from the two crypts; then unbolted for good |
+
+The mourners: four stone figures in the court turn a quarter when pushed. Four graves, one in each of four wards, with a candle that never goes out, say where each looked in life. Turned right, the court gives up 4 dead, then the founders' tomb opens: 5 gold ore, 5 iron ore, 3 geodes, 2 gloommotes, once (Stardew by role: a treasure room some way down its mines).
+
+The north tomb: a grave lamp in each family vault burns for 30 s; all three alight at once raise the bier's gate, for good. Coffins with someone in them burst when you come within 3.2 tiles; both crypts are dark but for candles.
+
+| Catacombs | Challenge | Saved when |
 |---|---|---|
-| 1 Entry hall | 2 rattlers and a shambler each visit | never (every visit) |
-| 2 Ossuary | a dark maze of bone walls (seeded, the same in every game), 5 dead; four sconces at far dead ends | all four lit: its gate rises |
-| 3 Lever hall | levers under an owl, a key, a bell and a crow; the plaque's verse gives bell, crow, owl, key; a wrong pull: all reset, 2 rattlers | the right order: its gate rises |
-| Brazier room | light it: full health once a visit | lit: the chapel door lands you here |
-| 4 Spike corridor | 10 x 3 plates rise in a wave (2 s cycle, 0.8 s up, 0.15 s a column), 14 damage | (always) |
-| 5 Crumbling gallery | cracked floor over a pit falls 0.45 s after you step on it; two false turns; 2 haunts; a fall: 12 damage, back to the start | the far side reached: braced for good |
-| 6 Sealed hall | gates shut on three waves (3, 4, 6 of the dead) | all three beaten |
-| Warden's chamber | the Gravewarden (v347: a creature of its own, data/monsters.js): 320 health, 18 damage, 2 rattlers at 66% and 33%, quicker below 33%; 100 combat XP and 6 to 10 bone shards, 1 to 2 iron, a gloommote half the time (ten rattlers' worth); the gate shuts behind you | it falls: the sarcophagus opens, a gate back to the entry hall |
+| Stair hall | 2 rattlers and a shambler each visit; an empty niche in its west wall is a door to the undercroft | the niche opened |
+| Drowned undercroft (optional) | a causeway over black water, dead ends, 4 dead; a chest: 4 gold ore, 4 iron ore, 5 coal, 3 geodes | the chest emptied |
+| Nave | the great gate at its head, held by three seals; the brazier: full health once a visit | brazier lit: the chapel door lands you here |
+| West: the ossuary | a darker maze of bone walls (seeded, the same in every game), 5 dead; four sconces at far dead ends | all four lit: a seal |
+| East: the bell vault | past 9 x 3 spike plates in a wave (2 s cycle, 0.8 s up, 0.15 s a column, 14 damage); levers under an owl, a key, a bell and a crow. Each keeper's tomb, in the four chapels off the nave, says which watch was theirs: bell, crow, owl, key. A wrong pull: all reset, 2 rattlers | the right order: a seal |
+| North-east: the fallen gallery | a winding way of cracked floor over a pit, falling 0.45 s after you step on it, stone to rest on at four bends, three false turns; 2 haunts; a fall: 12 damage, back to the start | the far side reached: braced for good, a seal |
+| The choir | gates shut on three waves (3, 4, 6 of the dead) | all three beaten |
+| The warden's apse | the Gravewarden (v347: a creature of its own, data/monsters.js): 320 health, 18 damage, 2 rattlers at 66% and 33%, quicker below 33%; 100 combat XP and 6 to 10 bone shards, 1 to 2 iron, a gloommote half the time (ten rattlers' worth); the gate shuts behind you | it falls: the sarcophagus opens, and a stair up to the Founders' Court |
 
 The dead below ground (the north tomb and the catacombs) have 1.6 times the health and 1.25 times the damage of Mournfield's night. The sarcophagus gives the gravewarden blade once: sword, 21 damage (Stardew's bone sword, 20 to 30, refitted like the claymore to our greatsword), 1.5 times against grave rattlers, barrow shamblers, mourning haunts, bone walkers and sand wraiths. The crusader enchantment stacks with it. Stardew by role: the Skull Key chain (a key won in one dungeon opens the next); the north tomb's chest is a treasure floor's chest (a handful of ore, coal and geodes).
 
-The woods hold 4 to 7 creatures, back each time you walk in. Mournfield: 3 to 4 at nightfall, 1 to 2 more every 30 minutes, at most 10. Strength sits beside the Hollow's floors 10 to 25 (Stardew's wilderness night monsters sit beside its early to middle mine floors).
+The woods hold 4 to 7 creatures, back each time you walk in. Mournfield: 6 to 8 at nightfall, 2 to 3 more every 30 minutes, at most 18 (204: about three times the ground; were 3 to 4, 1 to 2 and 10). Strength sits beside the Hollow's floors 10 to 25 (Stardew's wilderness night monsters sit beside its early to middle mine floors).
 
 ### The mountain lake and the quarry (v44)
 
@@ -2110,6 +2125,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 204: the north tomb's lamps (30 s) and Mournfield's larger night count are set by the size of the maps, not yet by play; the balance bot does not go there.
 - 203: the Briarwild's difficulty is set by scale, not yet by play: the balance bot does not go there. The Fen's sink time (0.55 s), the Combs' wasps and the Thornback's health are the numbers to watch.
 - 199: opening a farm in a second tab closes it in the first. Anything played in the first since its last save (the save runs when a tab is hidden, and each night) is lost only if both tabs are on screen side by side.
 - 183f: The horse has side views only, so riding up or down the screen shows it side on, facing the last way you went across. A front and back view needs new horse art.

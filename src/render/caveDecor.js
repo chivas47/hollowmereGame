@@ -155,6 +155,21 @@ export const FLOOR = {
     r(g, X + x, Y + y + 6, 9, 1, 'rgba(0,0,0,.4)'); r(g, X + x, Y + y, 8, 6, '#5a6058'); r(g, X + x, Y + y, 8, 1, '#7a8078'); r(g, X + x + 7, Y + y, 1, 6, '#40463e');
     r(g, X + x + 2, Y + y + 2, 4, 2, '#4a5048'); r(g, X + x + 1, Y + y, 3, 1, '#4a7048');
   },
+  dust(g, X, Y, R) {   // 204: grave dust swept into a drift, a dropped coin in some
+    const x = 1 + (R() * 6 | 0), y = 6 + (R() * 6 | 0);
+    r(g, X + x + 1, Y + y, 7, 1, 'rgba(200,190,165,.22)'); r(g, X + x, Y + y + 1, 9, 2, 'rgba(200,190,165,.3)'); if (R() < 0.3) r(g, X + x + 4, Y + y, 2, 1, '#c9a43a');
+  },
+  petals(g, X, Y, R) {   // 204: a bunch of flowers, long dry
+    const x = 3 + (R() * 6 | 0), y = 5 + (R() * 6 | 0);
+    for (let i = 0; i < 5; i++) r(g, X + x + i, Y + y + 4 - i, 1, 1, '#5a5a38'); r(g, X + x + 1, Y + y + 4, 3, 1, '#4a4a30');
+    for (let i = 0; i < 4; i++) r(g, X + x + 4 + (R() * 4 | 0), Y + y - 1 + (R() * 3 | 0), 1, 1, i % 2 ? '#7a4a4e' : '#a07a72');
+  },
+  waxpool(g, X, Y, R) {   // 204: three stubs of candle in a pool of their own wax, one alight
+    const x = 4 + (R() * 5 | 0), y = 6 + (R() * 4 | 0);
+    r(g, X + x - 1, Y + y + 4, 9, 2, '#b8ad8c'); r(g, X + x, Y + y + 4, 6, 1, '#e4dcc0');
+    for (const [a, h] of [[0, 3], [3, 5], [6, 2]]) { r(g, X + x + a, Y + y + 5 - h, 2, h, '#d8cfae'); r(g, X + x + a, Y + y + 5 - h, 1, h, '#f2ecd6'); }
+    r(g, X + x + 3, Y + y - 2, 1, 2, '#ffd25a'); r(g, X + x + 3, Y + y - 3, 1, 1, '#fff1b8');
+  },
   slaglump(g, X, Y, R) {   // a lump of black slag, a warm seam in it
     const x = 3 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
     r(g, X + x, Y + y + 4, 6, 1, 'rgba(0,0,0,.4)'); r(g, X + x, Y + y, 6, 4, '#1e1612'); r(g, X + x + 1, Y + y - 1, 3, 1, '#2e2420'); r(g, X + x + 2, Y + y + 2, 3, 1, '#d8601e');

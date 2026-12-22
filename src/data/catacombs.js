@@ -4,26 +4,38 @@
 //   The key: three pieces. One in the chest at the heart of the Briarwild (203, data/briarwild.js; it was in the
 //   Tangle); one under Gloamwood's mossy stone, which gives only after dark and is guarded by the dead; one on a bier
 //   at the back of the north tomb. Corvin at the Anvil puts the three back together.
-//   The north tomb (Mournfield's northern mausoleum): open to anyone, three rooms of dead, a loot chest, the bier.
-//   The chapel catacombs: six zones and the warden's chamber, every solved step saved:
-//     1 the entry hall (the dead each time), 2 the ossuary, dark but for four sconces you light (all four open its
-//     gate), 3 the lever hall (four levers pulled in the order a plaque's verse gives), the brazier (light it: next
-//     time the chapel door brings you down to it), 4 the spike corridor (spikes rise in a wave you time), 5 the
-//     crumbling gallery (cracked floor that falls a moment after you step on it, over a pit; reaching the far side
-//     braces it for good), 6 the sealed hall (its gates shut on three waves of dead), then the warden's chamber: the
-//     Gravewarden itself, and the sarcophagus behind it.
+// Roadmap 204 (Nuno, December 2026: "the crypts should feel like real crypts", "intricate, complex"): both places built
+// again, on paper first as a burial place, then as a dungeon. Their look is data/caveMood.js catacomb: coursed stone, the
+// dead in niches cut into every wall (render/crypts.js), dark but for candles.
+//   The north tomb: a stair hall, a walk all the way round a shut chamber, three family vaults off it. A grave lamp in
+//     each vault burns for BARROW.burn seconds; all three alight at once raise the chamber's gate, and the bier is in it.
+//     A stair at the back of the north vault comes up in Mournfield's Founders' Court.
+//   The chapel catacombs: a pillared nave you come back to, four keepers' chapels, and three wings, in any order, each
+//     breaking one seal on the great gate at its head (the seals: seals() below):
+//       west, the ossuary: a maze walled with bones, dark; light its four sconces
+//       east, the bell vault, past a passage of spikes: pull four levers in the order the four keepers held the watch.
+//         Each keeper's tomb, in a chapel, says when theirs was
+//       north-east, the fallen gallery: cracked floor over a pit, which reaching the far side braces for good
+//     A brazier in the nave (once lit, the chapel door brings you down to it). A hollow niche by the stair opens on the
+//     drowned undercroft. Behind the great gate: the choir (its gates shut on three waves), then the Gravewarden's apse, the
+//     sarcophagus, and a stair up to the Founders' Court.
+//   Coffins that stand in a place of the dead (dead: [kind, x, y] on a COFFIN) burst open when you come near them.
 // Stardew by role: its Skull Key chain (a key earned at the bottom of one dungeon opens the next) and the mines'
 // treasure floors for the north tomb's chest. The dead are Mournfield's night kinds made tougher (TOUGH), as the
 // Hollow's dangerous floors are. Our own maps, names and puzzles.
-import { CRYPT } from './duskmarch.js';
+import { CRYPT, COFFIN, CHEST } from './duskmarch.js';
+import { PIECE, PIECE_SIZE } from './setPieces.js';
+import { WATER } from './hollow.js';
 
 // Tiles. Solid: the gate shut, sconces, levers, the plaque, the pit, the brazier, the bier, the ossuary's bone walls.
 // Walkable: a raised gate, the spike plates (they hurt only while up), the cracked floor.
 export const GATE = 'ʩ', GATE_OPEN = 'ʪ', SCONCE = 'ʫ', SCONCE_LIT = 'ʬ', LEVER = 'ʭ', LEVER_DOWN = 'ʮ', PLAQUE = 'ʯ';
 export const SPIKES = 'ʰ', CRUMBLE = 'ʱ', PIT = 'ʲ', BRAZIER = 'ʳ', BRAZIER_LIT = 'ʴ', BIER = 'ʵ', BIER_EMPTY = 'ʶ', BONES = 'ʷ';
-export const CATA_SOLID = [GATE, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, BONES];
-export const CATA_WALL = [SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE];   // set into the wall (drawn over wall, not floor)
-export const CATA_TILES = [...CATA_SOLID, GATE_OPEN, SPIKES, CRUMBLE];
+// 204: a coffin burst open, a grave lamp (cold, lit), the niche that is a door; and the nave's rotted runner (walkable).
+export const COFFIN_OPEN = 'ᛖ', LAMP = 'ᚢ', LAMP_LIT = 'ᛈ', LOOSE = 'ᛋ', RUNNER = 'ᚠ';
+export const CATA_SOLID = [COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, GATE, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, BONES];
+export const CATA_WALL = [SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE, LOOSE];   // set into the wall (drawn over wall, not floor)
+export const CATA_TILES = [...CATA_SOLID, GATE_OPEN, SPIKES, CRUMBLE, RUNNER];
 
 // ---- the key ----
 // pieces: where each is, in the order the journal and Corvin name them.
@@ -40,81 +52,108 @@ export const STONE = { map: 'gloamwood', tiles: [[8, 4], [8, 5]], from: 20 * 60,
 // The dead underground are tougher than Mournfield's by night (the Hollow's dangerous floors make theirs 1.5x).
 export const TOUGH = { hp: 1.6, dmg: 1.25 };
 
-// ---- the north tomb ----
-// door: on Mournfield, the middle of the northern mausoleum (data/duskmarch.js CRYPTS[1]); stand: below it.
+// Set-pieces on a grid: list of [kind, x, y]; marks their tiles solid and returns them as map.pieces wants them.
+const stand = (m, list) => list.map(([kind, x, y]) => { const [w, h] = PIECE_SIZE[kind]; fill(m, x, y, x + w - 1, y + h - 1, PIECE); return { kind, x, y, w, h }; });
+
+// ---- the north tomb (44 x 38) ----
+// door: on Mournfield, the middle of its house at the end of Vault Street (data/duskmarch.js CRYPTS[1]); stand: below it.
+// up: the stair to the Founders' Court.
 export const BARROW = {
-  door: { x: 40, y: 5 }, stand: { x: 40, y: 6 }, land: { x: 6, y: 15 }, out: { x: 6, y: 16 },
-  chest: { x: 24, y: 10 }, bier: { x: 8, y: 2 },
+  w: 44, h: 38, door: { x: 62, y: 6 }, stand: { x: 62, y: 7 }, land: { x: 21, y: 35 }, out: { x: 21, y: 36 }, up: { x: 17, y: 4 },
+  chest: { x: 40, y: 17 }, bier: { x: 21, y: 16 }, gate: [[21, 22], [22, 22]],
+  lamps: [[3, 17], [24, 3], [38, 15]], burn: 30,
   rooms: [
-    { id: 'hall', rect: [2, 9, 11, 15], dead: [['rattler', 3, 11], ['rattler', 9, 10]] },
-    { id: 'store', rect: [15, 9, 25, 15], dead: [['rattler', 18, 10], ['shambler', 21, 13], ['haunt', 23, 11]] },
-    { id: 'bier', rect: [3, 2, 14, 6], dead: [['shambler', 5, 4], ['shambler', 12, 4], ['rattler', 10, 3], ['rattler', 4, 5], ['haunt', 8, 5]] },
+    { id: 'hall', rect: [16, 30, 27, 35], dead: [['rattler', 17, 31], ['rattler', 26, 31]] },
+    { id: 'walk', rect: [10, 10, 33, 25], dead: [['rattler', 11, 25], ['shambler', 32, 25], ['rattler', 15, 10], ['haunt', 28, 10]] },
+    { id: 'west', rect: [2, 15, 7, 20], dead: [['shambler', 3, 15], ['rattler', 6, 20]] },
+    { id: 'north', rect: [17, 2, 26, 6], dead: [['haunt', 19, 2], ['rattler', 26, 5]] },
+    { id: 'east', rect: [36, 15, 41, 20], dead: [['rattler', 36, 20], ['shambler', 41, 20]] },
+    { id: 'bier', rect: [16, 15, 27, 20], dead: [['shambler', 17, 16], ['rattler', 26, 16], ['haunt', 21, 19]] },
   ],
   // Stardew by role: a treasure chest on an early mine floor (a handful of ore, coal and geodes).
-  loot: { iron: 5, coal: 4, geode: 2, boneshard: 3 },
+  loot: { iron: 5, coal: 4, geode: 2, boneshard: 3 }, pieces: [],
 };
 export function barrowGrid() {
-  const m = blank(28, 18, 'X');
-  fill(m, 2, 9, 11, 15, 'f'); fill(m, 12, 11, 14, 12, 'f'); fill(m, 15, 9, 25, 15, 'f');
-  fill(m, 6, 7, 7, 8, 'f'); fill(m, 3, 2, 14, 6, 'f');
-  for (const [x, y] of [[2, 9], [11, 9], [2, 15], [11, 15], [15, 9], [25, 15], [3, 2], [14, 2]]) m[y][x] = 'X';   // pillars
-  for (const [x, y] of [[3, 13], [10, 13], [17, 14], [19, 14], [21, 9], [23, 14], [4, 2], [12, 2], [13, 6]]) m[y][x] = 'ʚ';   // coffins (data/duskmarch.js COFFIN)
-  m[BARROW.chest.y][BARROW.chest.x] = 'ʊ';   // an old chest (data/duskmarch.js CHEST)
-  m[BARROW.bier.y][BARROW.bier.x] = BIER;
-  m[BARROW.out.y][BARROW.out.x] = 'E'; m[BARROW.out.y - 1][BARROW.out.x] = 'f';
+  const B = BARROW, m = blank(B.w, B.h, 'X');
+  fill(m, 16, 30, 27, 35, 'f'); fill(m, 20, 26, 23, 29, 'f');
+  fill(m, 10, 10, 33, 25, 'f'); fill(m, 12, 12, 31, 23, 'X');   // the walk round
+  fill(m, 16, 15, 27, 20, 'f'); fill(m, 21, 21, 22, 23, 'f');
+  fill(m, 2, 15, 7, 20, 'f'); fill(m, 8, 17, 9, 18, 'f');
+  fill(m, 36, 15, 41, 20, 'f'); fill(m, 34, 17, 35, 18, 'f');
+  fill(m, 17, 2, 26, 6, 'f'); fill(m, 21, 7, 22, 9, 'f');
+  B.pieces = stand(m, [['pillar', 18, 33], ['pillar', 25, 33], ['effigy', 4, 17], ['effigy', 21, 4], ['effigy', 38, 18], ['candles', 19, 16], ['candles', 24, 16], ['saint', 16, 30], ['saint', 27, 30], ['saint', 10, 10], ['saint', 33, 10], ['candles', 20, 35]]);
+  for (const [x, y] of [[3, 20], [7, 15], [25, 6], [27, 34], [16, 34], [36, 15], [16, 20], [27, 20], [33, 18]]) m[y][x] = COFFIN;
+  for (const r of B.rooms) for (const [, x, y] of r.dead) if (r.id !== 'bier' || y !== 19) m[y][x] = COFFIN;
+  for (const [x, y] of B.lamps) m[y][x] = LAMP;
+  for (const [x, y] of B.gate) m[y][x] = GATE;
+  m[B.chest.y][B.chest.x] = CHEST; m[B.bier.y][B.bier.x] = BIER;
+  m[B.out.y][B.out.x] = 'E'; m[B.up.y][B.up.x] = 'E';
   return m;
 }
 
-// ---- the chapel catacombs (60 x 40) ----
-// land: where the chapel door brings you; out: its exit; camp: where it brings you once the brazier burns.
-// zones: [x0, y0, x1, y1] inclusive, in the order you walk them; dead: [kind, x, y] met each visit you walk in.
-// The ossuary's dark (systems/catacombs.js, through the lighting engine): nearly black over its zone, lifted round each
-// lit sconce (r tiles, its flame's size waving by wobble, a warm glow out to glow.r of its reach) and a little round you.
-export const OSSUARY_DARK = { rgb: '6,5,12', alpha: 0.94, sconce: { r: 4.5, wobble: 0.05, glow: { rgb: '255,170,80', a: 0.32, r: 0.7 } }, you: { r: 2.4, cut: 0.95 } };
+// ---- the chapel catacombs (84 x 80) ----
+// land: where the chapel door brings you; out: its exit; up: the stair behind the warden; camp: where the door brings
+// you once the brazier burns. zones: [x0, y0, x1, y1] inclusive; dead: [kind, x, y] met each visit: one on a coffin
+// bursts out of it as you come near, the rest rise as you walk in.
+// DARK (systems/catacombs.js, through the lighting engine): over all of both crypts, lifted by you, candles and lit
+// things. The ossuary's own is deeper, and lifted round each lit sconce (r tiles, its flame's size waving by wobble).
+export const DARK = { rgb: '5,6,12', alpha: 0.86, you: { r: 7, cut: 0.94 }, candles: { r: 5.5, cut: 0.9 }, niche: { r: 2.2, cut: 0.6 }, lamp: { r: 5, cut: 1 }, brazier: { r: 9, cut: 1 }, stair: { r: 5, cut: 0.8 } };
+export const OSSUARY_DARK = { rgb: '6,5,12', alpha: 0.35, sconce: { r: 5, wobble: 0.05, glow: { rgb: '255,170,80', a: 0.32, r: 0.7 } } };
 export const CATA = {
-  w: 60, h: 40, land: { x: 9, y: 36 }, out: { x: 9, y: 37 }, camp: { x: 40, y: 7 },
+  w: 84, h: 80, land: { x: 41, y: 75 }, out: { x: 41, y: 76 }, up: { x: 54, y: 9 }, camp: { x: 42, y: 51 },
   zones: [
-    { id: 'entry', rect: [3, 29, 16, 36], dead: [['rattler', 5, 30], ['rattler', 14, 31], ['shambler', 10, 30]] },
-    { id: 'ossuary', rect: [2, 2, 21, 25], dead: [['haunt', 5, 6], ['rattler', 14, 9], ['haunt', 8, 15], ['rattler', 17, 20], ['shambler', 4, 21]] },
-    { id: 'levers', rect: [22, 2, 37, 9], dead: [] },
-    { id: 'camp', rect: [38, 3, 43, 8], dead: [] },
-    { id: 'spikes', rect: [44, 4, 57, 10], dead: [] },
-    { id: 'gallery', rect: [44, 11, 57, 22], dead: [['haunt', 50, 14], ['haunt', 47, 19]] },
-    { id: 'sealed', rect: [30, 26, 42, 36], dead: [] },
-    { id: 'warden', rect: [18, 26, 28, 36], dead: [] },
+    { id: 'entry', name: 'the stair hall', rect: [36, 68, 47, 75], dead: [['rattler', 37, 69], ['shambler', 46, 69], ['rattler', 46, 73]] },
+    { id: 'nave', name: 'the nave', rect: [28, 36, 55, 63], dead: [['rattler', 28, 61], ['shambler', 55, 61], ['rattler', 28, 47], ['haunt', 42, 42], ['shambler', 55, 47], ['rattler', 28, 39]] },
+    { id: 'ossuary', name: 'the ossuary', rect: [2, 38, 18, 60], dead: [['haunt', 5, 42], ['rattler', 12, 45], ['haunt', 6, 53], ['rattler', 14, 57], ['shambler', 3, 59]] },
+    { id: 'spikes', name: 'the spiked way', rect: [57, 49, 68, 51], dead: [] },
+    { id: 'levers', name: 'the bell vault', rect: [69, 43, 81, 57], dead: [['shambler', 70, 56], ['rattler', 80, 56]] },
+    { id: 'gallery', name: 'the fallen gallery', rect: [57, 19, 81, 38], dead: [['haunt', 74, 28], ['haunt', 71, 20]] },
+    { id: 'undercroft', name: 'the drowned undercroft', rect: [4, 65, 30, 77], dead: [['haunt', 22, 67], ['shambler', 17, 71], ['haunt', 10, 75], ['shambler', 7, 67]] },
+    { id: 'sealed', name: 'the choir', rect: [33, 20, 50, 30], dead: [] },
+    { id: 'warden', name: "the warden's apse", rect: [34, 4, 49, 14], dead: [] },
   ],
-  // 2: the ossuary's four sconces are placed by the maze (ossuary()); all four lit open GATES.ossuary.
-  // 3: the levers, west to east, each under a carving; the plaque's verse gives the order (by carving).
-  levers: [{ x: 25, y: 1, mark: 'owl' }, { x: 28, y: 1, mark: 'key' }, { x: 31, y: 1, mark: 'bell' }, { x: 34, y: 1, mark: 'crow' }],
+  // The keepers' chapels off the nave: rect, the tomb you read, and what it says. order (by carving) is the watches'.
+  keepers: [
+    { mark: 'bell', rect: [20, 54, 25, 59], tomb: [22, 56], text: 'A stone man with a rope in his hands, and a BELL carved at his feet. "Brother Aldous. He held the first watch, and woke the rest to theirs."' },
+    { mark: 'crow', rect: [58, 41, 63, 45], tomb: [60, 43], text: 'A stone woman, hooded, a CROW at her shoulder. "Sister Wenna. She came when the tolling stopped, and left before the dead of night."' },
+    { mark: 'owl', rect: [20, 41, 25, 45], tomb: [22, 43], text: 'A stone man with his eyes open, an OWL on his breast. "Brother Osric. When the crow had flown he took her place, in the hour when nothing else is awake."' },
+    { mark: 'key', rect: [58, 54, 63, 59], tomb: [60, 56], text: 'A stone woman, one hand shut on a KEY. "Mother Sabeth. Until she had locked the last door at dawn, no other keeper slept."' },
+  ],
+  // the levers, west to east, each under a carving; the plaque says whose they are.
+  levers: [{ x: 70, y: 42, mark: 'owl' }, { x: 73, y: 42, mark: 'key' }, { x: 77, y: 42, mark: 'bell' }, { x: 80, y: 42, mark: 'crow' }],
   order: ['bell', 'crow', 'owl', 'key'],
-  plaque: { x: 23, y: 1 },
-  verse: 'Carved under the dust: "First the bell tolls for the dead. The crow comes to the tolling. When the crow has flown, the owl keeps the watch. And last, the key turns, and the warden sleeps behind it."',
+  plaque: { x: 75, y: 42 },
+  verse: 'Cut into the bronze: "Four keepers, four watches, one night. As they stood, so pull. They lie off the nave, each in a chapel of their own, and will tell you their hour if you read them."',
   wrong: 2,   // the dead that rise when the levers are pulled out of order
-  brazier: { x: 40, y: 5 },
-  // 4: spike plates rise in a wave from west to east: up while (time - x * lag) mod every < up. dmg: a hit's damage.
-  spikes: { rect: [46, 5, 55, 7], every: 2.0, up: 0.8, lag: 0.15, dmg: 14 },
-  // 5: cracked floor falls `fall` s after you step on it; a fall costs `dmg` and puts you back at `back`.
-  gallery: { fall: 0.45, dmg: 12, back: { x: 56, y: 11 }, end: [44, 21, 45, 22] },
-  // 6: three waves; each [kind, x, y]. The hall's gates shut until the last falls.
+  brazier: { x: 42, y: 49 },
+  // spike plates rise in a wave from west to east: up while (time - x * lag) mod every < up. dmg: a hit's damage.
+  spikes: { rect: [58, 49, 66, 51], every: 2.0, up: 0.8, lag: 0.15, dmg: 14 },
+  // cracked floor falls `fall` s after you step on it; a fall costs `dmg` and puts you back at `back`.
+  gallery: { fall: 0.45, dmg: 12, back: { x: 65, y: 37 }, end: [64, 20, 71, 22] },
+  // three waves; each [kind, x, y]. The choir's gates shut until the last falls.
   waves: [
-    [['rattler', 32, 27], ['rattler', 40, 27], ['rattler', 36, 35]],
-    [['rattler', 32, 35], ['rattler', 40, 35], ['shambler', 33, 31], ['shambler', 39, 31]],
-    [['shambler', 32, 27], ['shambler', 40, 35], ['haunt', 36, 28], ['haunt', 36, 34], ['rattler', 31, 31], ['rattler', 41, 31]],
+    [['rattler', 35, 22], ['rattler', 48, 22], ['rattler', 41, 21]],
+    [['rattler', 35, 29], ['rattler', 48, 29], ['shambler', 36, 25], ['shambler', 47, 25]],
+    [['shambler', 35, 22], ['shambler', 48, 29], ['haunt', 41, 21], ['haunt', 42, 29], ['rattler', 34, 25], ['rattler', 49, 25]],
   ],
-  // The warden's chamber's guardian and where it rises. v347: its stats, calls and rage are its own creature entry
+  // The apse's guardian and where it rises. v347: its stats, calls and rage are its own creature entry
   // (data/monsters.js MONSTERS.gravewarden boss).
-  boss: { kind: 'gravewarden', x: 23, y: 30 },
-  sarcophagus: { x: 23, y: 27 },
+  boss: { kind: 'gravewarden', x: 41, y: 8 },
+  sarcophagus: { x: 41, y: 5 },
   blade: 'gravewarden',
+  // The niche in the stair hall's west wall with nobody in it; what lies past it, once. Stardew by role: a treasure room
+  // in its mines (ore, coal and geodes).
+  loose: { x: 35, y: 71 }, hoard: { x: 6, y: 71 }, loot: { gold: 4, iron: 4, coal: 5, geode: 3 },
+  pieces: [],
 };
-// Gates: the two tiles of each, and the step that raises it (systems/catacombs.js open()).
+// Gates: the tiles of each, and the step that raises it (systems/catacombs.js setPieces()).
 export const GATES = {
-  ossuary: [[20, 2], [20, 3]],     // the ossuary's way out: all four sconces lit
-  levers: [[36, 5], [36, 6]],      // the lever hall's way out: the levers in order
-  sealedIn: [[43, 30], [43, 31]],  // the sealed hall's way in: shut while the waves come
-  sealedOut: [[29, 30], [29, 31]], // its way out to the warden: shut while the waves come, and while the warden lives once you are in
-  back: [[17, 33], [17, 34]],      // the warden's chamber back to the entry hall: once the warden falls
+  sealedIn: [[40, 33], [41, 33], [42, 33], [43, 33]],   // the great gate: all three seals broken; shut again while the waves come
+  sealedOut: [[40, 17], [41, 17], [42, 17], [43, 17]],  // the choir's way on: shut until its waves are beaten, and while the warden lives once you are in
+  back: [[51, 9], [51, 10]],                            // the apse's stair up: once the warden falls
 };
+// The great gate's three seals, by what breaks each: [zone, broken?] from the saved steps (dusk.cata).
+export const seals = (c) => [['ossuary', c.sconces.length >= SCONCES.length], ['levers', !!c.levers], ['gallery', !!c.gallery]];
 
 // A small seeded random (mulberry32), so the ossuary is the same in every game.
 function seeded(seed) {
@@ -125,9 +164,9 @@ const blank = (w, h, t) => Array.from({ length: h }, () => Array(w).fill(t));
 const fill = (m, x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m[y]?.[x] !== undefined) m[y][x] = t; };
 
 // The ossuary: a maze of two-wide ways between walls of stacked bones, cells (i, j) at (2 + 3i, 2 + 3j), 6 x 8 of
-// them. In at the bottom (cell 2, 7), out at the top right (cell 5, 0). Its four sconces sit in the wall at the end of
-// four dead ends far apart, the farthest from the way in first.
-export const OSSUARY = { ox: 2, oy: 2, cw: 6, ch: 8, seed: 9713, braid: 0.15, in: [2, 7], out: [5, 0] };
+// them. In from the nave on its east side (cell 5, 4). Its four sconces sit in the wall at the end of four dead ends
+// far apart, the farthest from the way in first.
+export const OSSUARY = { ox: 2, oy: 38, cw: 6, ch: 8, seed: 9713, braid: 0.15, in: [5, 4] };
 export const SCONCES = [];   // [x, y] of each, filled by ossuary()
 function ossuary(m) {
   const { ox, oy, cw, ch, seed, braid } = OSSUARY, R = seeded(seed), at = (i, j) => [ox + i * 3, oy + j * 3];
@@ -152,7 +191,7 @@ function ossuary(m) {
   }
   // a few dead ends opened into loops, so a lost farmer can circle
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-    if ((links.get(key(i, j))?.size || 0) > 1 || R() > braid || (i === OSSUARY.out[0] && j === OSSUARY.out[1])) continue;
+    if ((links.get(key(i, j))?.size || 0) > 1 || R() > braid) continue;
     const others = nbrs(i, j).filter(([a, b]) => !links.get(key(i, j))?.has(key(a, b)));
     if (others.length) { const [a, b] = others[Math.floor(R() * others.length)]; carve(i, j, a, b); }
   }
@@ -162,7 +201,7 @@ function ossuary(m) {
     const [i, j] = todo[n];
     for (const k of links.get(key(i, j)) || []) if (!dist.has(k)) { dist.set(k, dist.get(key(i, j)) + 1); todo.push(k.split(',').map(Number)); }
   }
-  const ends = [...dist].filter(([k]) => links.get(k).size === 1 && k !== key(...OSSUARY.in) && k !== key(...OSSUARY.out)).sort((a, b) => b[1] - a[1]).map(([k]) => k.split(',').map(Number));
+  const ends = [...dist].filter(([k]) => links.get(k).size === 1 && k !== key(...OSSUARY.in)).sort((a, b) => b[1] - a[1]).map(([k]) => k.split(',').map(Number));
   const picked = [];
   for (const c of ends) if (picked.length < 4 && picked.every((p) => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) >= 3)) picked.push(c);
   for (const c of ends) if (picked.length < 4 && !picked.includes(c)) picked.push(c);
@@ -177,48 +216,50 @@ function ossuary(m) {
 }
 
 export function cataGrid() {
-  const m = blank(CATA.w, CATA.h, 'X'), Z = Object.fromEntries(CATA.zones.map((z) => [z.id, z.rect]));
-  // 1 the entry hall, coffins along its walls, the way out at the bottom
-  fill(m, ...Z.entry, 'f');
-  for (const y of [30, 32, 34]) { m[y][4] = 'ʚ'; m[y][15] = 'ʚ'; }
-  m[CATA.out.y][CATA.out.x] = 'E'; m[CATA.out.y - 1][CATA.out.x] = 'f';
-  // 2 the ossuary, and the passage up into it from the hall
-  ossuary(m);
-  fill(m, 8, 25, 9, 28, 'f');
-  fill(m, 19, 2, 21, 3, 'f');
-  for (const [x, y] of GATES.ossuary) m[y][x] = GATE;
-  // 3 the lever hall: levers and the plaque in its north wall, the gate east
-  fill(m, 22, 2, 35, 9, 'f');
-  for (const l of CATA.levers) m[l.y][l.x] = LEVER;
-  m[CATA.plaque.y][CATA.plaque.x] = PLAQUE;
-  for (const [x, y] of [[22, 2], [35, 2], [22, 9], [35, 9], [27, 6], [32, 6]]) m[y][x] = 'X';   // pillars
-  fill(m, 36, 5, 37, 6, 'f');
-  for (const [x, y] of GATES.levers) m[y][x] = GATE;
-  // the brazier room
-  fill(m, 38, 3, 43, 8, 'f'); m[CATA.brazier.y][CATA.brazier.x] = BRAZIER;
-  // 4 the spike corridor, three wide, then down into the gallery
-  fill(m, 44, 5, 57, 7, 'f'); fill(m, ...CATA.spikes.rect, SPIKES); fill(m, 56, 8, 57, 10, 'f');
-  // 5 the gallery: a pit, a winding way of cracked floor over it, stone to rest on at the bends and false turns
-  fill(m, 44, 11, 57, 22, PIT);
-  fill(m, 56, 11, 57, 12, 'f');
+  const C = CATA, m = blank(C.w, C.h, 'X'), Z = Object.fromEntries(C.zones.map((z) => [z.id, z.rect])), mirror = (list) => list.flatMap(([k, x, y]) => [[k, x, y], [k, 83 - x - PIECE_SIZE[k][0] + 1, y]]);
+  const coffins = (list) => { for (const [x, y] of list) m[y][x] = COFFIN; };
+  // the stair hall, and the way up into the nave
+  fill(m, ...Z.entry, 'f'); fill(m, 40, 64, 43, 67, 'f'); m[C.out.y][C.out.x] = 'E';
+  coffins([[37, 73], [37, 71], [46, 71]]);
+  // the nave: a runner up its middle to the great gate, chapels and wings off its aisles
+  fill(m, ...Z.nave, 'f'); fill(m, 41, 36, 42, 67, RUNNER); fill(m, 40, 31, 43, 35, 'f'); fill(m, 41, 31, 42, 35, RUNNER);
+  m[C.brazier.y][C.brazier.x] = BRAZIER; fill(m, 40, 48, 43, 48, RUNNER); fill(m, 40, 50, 43, 50, RUNNER); fill(m, 40, 49, 41, 49, RUNNER); m[49][43] = RUNNER;
+  for (const k of C.keepers) { fill(m, ...k.rect, 'f'); const y = k.rect[1] + 2; if (k.rect[0] < 40) fill(m, 26, y, 27, y + 1, 'f'); else fill(m, 56, y, 57, y + 1, 'f'); }
+  coffins([[28, 43], [55, 43], [28, 58], [55, 58], [55, 40], [20, 59], [25, 59], [63, 59], [20, 41], [63, 41]]);
+  // west, the ossuary
+  ossuary(m); fill(m, 19, 50, 27, 51, 'f'); coffins([[21, 50], [24, 50]]);
+  // east, the spiked way and the bell vault
+  fill(m, 56, 49, 68, 51, 'f'); fill(m, ...C.spikes.rect, SPIKES); fill(m, ...Z.levers, 'f');
+  for (const l of C.levers) m[l.y][l.x] = LEVER;
+  m[C.plaque.y][C.plaque.x] = PLAQUE; coffins([[69, 45], [81, 45], [81, 51]]);
+  // north-east, the gallery: a pit, a winding way of cracked floor over it, stones to rest on at the bends, false turns; the
+  // reliquary on its far side
+  fill(m, 56, 37, 66, 38, 'f'); fill(m, 64, 19, 81, 38, PIT); fill(m, 64, 37, 66, 38, 'f');
   const way = (x0, y0, x1, y1) => fill(m, Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1) + 1, Math.max(y0, y1) + 1, CRUMBLE);
-  way(56, 13, 56, 15); way(56, 15, 49, 15); way(49, 15, 49, 18); way(49, 18, 54, 18); way(54, 18, 54, 20); way(54, 20, 46, 20);
-  way(52, 13, 52, 14); way(52, 13, 46, 13); way(46, 13, 46, 17);   // a false turn north and west: a dead end over the pit
-  way(56, 18, 56, 21);                                             // another, down the east side
-  fill(m, 49, 15, 50, 16, 'f'); fill(m, 54, 18, 55, 19, 'f');      // two stones to rest on
-  fill(m, ...CATA.gallery.end, 'f');
-  // the passage down to the sealed hall
-  fill(m, 44, 23, 45, 31, 'f'); fill(m, 43, 30, 43, 31, 'f');
-  // 6 the sealed hall and its pillars
-  fill(m, ...Z.sealed, 'f');
-  for (const [x, y] of [[33, 29], [39, 29], [33, 33], [39, 33]]) m[y][x] = 'X';
-  for (const [x, y] of GATES.sealedIn) m[y][x] = GATE_OPEN;
-  for (const [x, y] of GATES.sealedOut) m[y][x] = GATE_OPEN;
-  // the warden's chamber, its sarcophagus, coffins, and the way back to the entry hall
-  fill(m, ...Z.warden, 'f');
-  m[CATA.sarcophagus.y][CATA.sarcophagus.x] = 'ʛ';   // data/duskmarch.js SARCOPHAGUS
-  for (const [x, y] of [[19, 27], [27, 27], [19, 35], [27, 35]]) m[y][x] = 'ʚ';
-  for (const [x, y] of GATES.back) m[y][x] = GATE;
+  way(67, 37, 77, 37); way(77, 37, 77, 31); way(77, 31, 69, 31); way(69, 31, 69, 25); way(69, 25, 78, 25); way(78, 25, 78, 21); way(78, 21, 72, 21);
+  way(72, 31, 72, 34); way(69, 28, 65, 28); way(65, 28, 65, 25); way(74, 25, 74, 28);   // ways that end over the pit
+  for (const [x, y] of [[77, 31], [69, 31], [69, 25], [78, 25]]) fill(m, x, y, x + 1, y + 1, 'f');
+  fill(m, ...C.gallery.end, 'f'); fill(m, 57, 19, 63, 23, 'f'); coffins([[57, 23], [63, 23]]);
+  // the great gate, the choir, the way on, the warden's apse and its stair
+  fill(m, ...Z.sealed, 'f'); fill(m, 40, 15, 43, 19, 'f'); fill(m, 41, 15, 42, 30, RUNNER); fill(m, ...Z.warden, 'f');
+  for (const [x, y] of [[34, 4], [35, 4], [34, 5], [49, 4], [48, 4], [49, 5], [34, 14], [49, 14]]) m[y][x] = 'X';   // a rounded end
+  fill(m, 50, 9, 53, 10, 'f'); m[C.up.y][C.up.x] = 'E';
+  fill(m, 41, 11, 42, 14, RUNNER); m[C.sarcophagus.y][C.sarcophagus.x] = 'ʛ';   // data/duskmarch.js SARCOPHAGUS
+  coffins([[36, 12], [47, 12], [35, 9], [48, 7], [33, 20], [50, 20], [33, 30], [50, 30]]);
+  // the undercroft: a flooded vault behind the loose niche, a causeway over black water, two ways that end in it
+  fill(m, 31, 71, 34, 71, 'f'); fill(m, ...Z.undercroft, WATER); fill(m, 27, 69, 30, 73, 'f');
+  for (const r of [[21, 71, 26, 71], [21, 67, 22, 71], [16, 67, 22, 67], [16, 67, 17, 74], [10, 74, 17, 75], [10, 70, 11, 75], [5, 70, 11, 72], [19, 71, 20, 76], [10, 66, 16, 67], [6, 66, 10, 67]]) fill(m, ...r, 'f');
+  m[C.loose.y][C.loose.x] = LOOSE; m[C.hoard.y][C.hoard.x] = CHEST;
+  for (const g of Object.values(GATES)) for (const [x, y] of g) m[y][x] = GATE;
+  // the dead who lie in coffins (the rest rise where they are listed)
+  for (const z of C.zones) if (['entry', 'nave', 'levers'].includes(z.id)) for (const [kind, x, y] of z.dead) if (kind !== 'haunt') m[y][x] = COFFIN;
+  C.pieces = stand(m, [
+    ...mirror([...[38, 42, 46, 54, 58, 62].map((y) => ['pillar', 34, y]), ['effigy', 36, 40], ['effigy', 36, 56], ['candles', 39, 37], ['candles', 38, 47], ['candles', 38, 52], ['saint', 30, 36],
+      ['pillar', 36, 23], ['pillar', 36, 27], ['candles', 39, 20], ['saint', 38, 4], ['candles', 39, 6], ['pillar', 37, 10], ['pillar', 39, 70], ['candles', 38, 68]]),
+    ...C.keepers.flatMap(({ tomb: [x, y], rect: [x0, y0] }) => [['effigy', x, y], ['candles', x0 + 2, y0]]),
+    ['pillar', 72, 47], ['pillar', 78, 47], ['pillar', 72, 53], ['pillar', 78, 53], ['bell', 74, 49], ['candles', 71, 43], ['candles', 78, 43], ['altar', 59, 19], ['candles', 58, 19], ['candles', 62, 19], ['saint', 57, 21],
+    ['pillar', 28, 69], ['pillar', 28, 73], ['candles', 30, 73], ['saint', 5, 72], ['candles', 8, 70], ['candles', 26, 50], ['candles', 65, 38],
+  ]);
   return m;
 }
 export const cataZone = (x, y) => CATA.zones.find(({ rect: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1)?.id || null;

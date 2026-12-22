@@ -71,6 +71,8 @@ const out = await page.evaluate(async () => {
     if (n === 'sinkhole') return over(n, (x, y) => draw(SINKHOLE, x, y, SAND), (x, y) => draw(SAND, x, y));
     if ((m = n.match(/^slag(\d)$/))) return draw(COOLED, ...at(+m[1]));
     if ((m = n.match(/^tussock(\d)$/))) return draw('ᛒ', ...at(+m[1]));
+    if ((m = n.match(/^mound(\d)$/))) return draw('ᛗ', ...at(+m[1]));
+    if ((m = n.match(/^flags(\d)$/))) return draw('ᛜ', ...at(+m[1]));
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it
@@ -82,7 +84,7 @@ const out = await page.evaluate(async () => {
 await b.close();
 if (errors.length) throw new Error(errors.join('\n'));
 
-const CHARS = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=?!<>~^:;', ...Array.from({ length: 200 }, (_, i) => String.fromCodePoint(0x100 + i))].filter((c) => c !== '.' && c !== "'" && c !== '\\');
+const CHARS = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=?!<>~^:;', ...Array.from({ length: 400 }, (_, i) => String.fromCodePoint(0x100 + i))].filter((c) => c !== '.' && c !== "'" && c !== '\\');
 const pal = new Map(), tok = (px) => { if (!px[3]) return '.'; const k = px.join(','); if (!pal.has(k)) pal.set(k, CHARS[pal.size]); return pal.get(k); };
 const grids = out.frames.map((f) => Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => tok(f.slice((y * 16 + x) * 4, (y * 16 + x) * 4 + 4))).join('')));
 if (pal.size > CHARS.length) throw new Error(`too many colours: ${pal.size}`);
