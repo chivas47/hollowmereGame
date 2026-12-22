@@ -1,4 +1,5 @@
 // The saved game. Add new fields to newState(); merge() fills them in for old saves.
+import { SIGHTS, TRAIL } from '../data/sights.js';
 import { G } from './game.js';
 import { GUIDE_VERSION } from '../data/guide.js';
 import { TIPS, TIPS_GEN } from '../data/tips.js';
@@ -89,6 +90,7 @@ export function newState() {
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
       skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false } },   // 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
+    sights: { seen: [], trail: 0, find: 0 },   // 205: the town's sights read, how far along Pip's papers, the day of the last find (systems/sights.js)
     traditions: { blessed: 0, floated: [] },   // v110: the day the wishing stone was last touched, the years a lantern was floated
     status: { player: [] },   // v396 (roadmap 126): the player's active statuses, plain records (systems/status)
     shortcuts: {},      // v106: shortcuts cut open, by id (systems/shortcuts.js)
@@ -291,6 +293,8 @@ export function merge(saved) {
   for (const k of ['forged', 'weaponEnch', 'toolEnch', 'weaponTier', 'weaponKills']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};   // v282: tiers and defeats
   if (!Array.isArray(s.goalsClaimed)) s.goalsClaimed = [];
   if (!s.fridge || typeof s.fridge !== 'object') s.fridge = {};
+  { const v = saved.sights || {}, whole = (n, most) => (Number.isInteger(n) && n > 0 ? Math.min(n, most) : 0);   // 205
+    s.sights = { seen: [...new Set(Array.isArray(v.seen) ? v.seen : [])].filter((k) => SIGHTS.ids.includes(k)), trail: whole(v.trail, TRAIL.length), find: whole(v.find, Infinity) }; }
   s.traditions = { blessed: saved.traditions?.blessed || 0, floated: [...(saved.traditions?.floated || [])] };   // v110
   s.gates = Object.assign(newState().gates, saved.gates || {});   // v45
   for (const k of ['mail', 'mailRead', 'children']) if (!Array.isArray(s[k])) s[k] = [];   // v48, v53

@@ -19,6 +19,7 @@ import { PAL } from '../data/seasons.js';
 import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
+import { FOOTBRIDGE } from '../data/scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
 import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
@@ -1205,15 +1206,25 @@ function grate(g, x, y, p) {
   r(g, X + 2, Y + 2, 12, 12, '#3f4850'); for (let i = 0; i < 4; i++) r(g, X + 3 + i * 3, Y + 3, 1, 10, '#1a1f22'); r(g, X + 2, Y + 2, 12, 1, '#6f7880');
 }
 // v159 (roadmap 75c): the village's hedges, garden beds and benches.
-function hedge(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X, Y + 3, T, 12, '#3f6b33'); r(g, X, Y + 3, T, 2, '#5a8a44');
-  [[2, 6], [8, 5], [12, 9], [4, 11]].forEach(([a, b]) => r(g, X + a, Y + b, 3, 2, '#6fa052'));
+// 205: hedges run on up and down as well as along, leafier than the flat block they were, and beds have furrows.
+const HEDGE = 'ħ', HEDGE_LIGHT = [[2, 4], [7, 5], [12, 4], [4, 8], [10, 9], [14, 8], [1, 12], [7, 12], [12, 13]];
+function hedge(g, x, y, p) {
+  const X = x * T, Y = y * T, up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE;
+  const top = up ? 0 : 2, end = down ? 16 : 15;
+  if (!down) r(g, X, Y + 15, T, 1, 'rgba(0,0,0,.2)');
+  r(g, X, Y + top, T, end - top, '#3a6b32');
+  if (!up) { r(g, X, Y + 2, T, 1, '#5c9440'); r(g, X, Y + 3, T, 2, '#4f8a3a'); for (const a of [1, 6, 11]) { r(g, X + a, Y + 1, 4, 1, '#5c9440'); r(g, X + a + 1, Y + 1, 2, 1, '#8abf58'); } }
+  for (const [a, b] of HEDGE_LIGHT) if (down || b < 12) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a, Y + b, 1, 1, '#7fb552'); r(g, X + a, Y + b + 2, 2, 1, '#2a5128'); }
+  if (!down) { r(g, X, Y + 13, T, 2, '#24452a'); for (const a of [2, 7, 13]) r(g, X + a, Y + 12, 2, 1, '#24452a'); }
 }
 function gardenBed(g, x, y) {
   const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 2, 14, 12, '#6e4626'); r(g, X + 1, Y + 2, 14, 1, '#8a5a32');
-  [[3, 4, '#5d7a4a'], [8, 5, '#e2a33a'], [4, 9, '#b5452f'], [10, 10, '#5d7a4a']].forEach(([a, b, c]) => { r(g, X + a, Y + b, 3, 3, c); r(g, X + a + 1, Y + b + 3, 1, 2, '#3f6b33'); });
+  r(g, X + 1, Y + 2, 14, 13, '#5a3820'); r(g, X + 1, Y + 2, 14, 1, '#8a5a32');
+  for (const b of [7, 13]) { r(g, X + 2, Y + b - 1, 12, 1, '#7d5230'); r(g, X + 2, Y + b, 12, 1, '#6e4626'); r(g, X + 2, Y + b + 1, 12, 1, '#432818'); }
+  [[3, 6, '#e2843a'], [8, 6, null], [12, 6, '#e2843a'], [3, 12, null], [8, 12, '#c0503c'], [12, 12, null]].forEach(([a, b, c]) => {   // leafy tops, some with what is under them showing
+    r(g, X + a - 1, Y + b - 2, 3, 2, '#3f7a35'); r(g, X + a, Y + b - 3, 1, 3, '#7fb552'); r(g, X + a - 1, Y + b - 3, 1, 1, '#5c9440'); r(g, X + a + 1, Y + b - 2, 1, 1, '#5c9440');
+    if (c) r(g, X + a, Y + b, 1, 1, c);
+  });
 }
 function bench(g, x, y) {
   const X = x * T, Y = y * T;
@@ -1542,6 +1553,7 @@ export const PROP_GROUND = {
   ...Object.fromEntries(Object.keys(BRIAR_ART).map((t) => [t, 'grass:157'])),   // 203
   ...Object.fromEntries(Object.keys(YARD_ART).map((t) => [t, 'grass:163'])), ...CRYPT_GROUND,   // 204
   ...Object.fromEntries(Object.keys(SCENERY_ART).map((t, i) => [t, `grass:${101 + 2 * i}`])),   // v195
+  [FOOTBRIDGE]: 'water',   // 205
 };
 function propGround(t, g, x, y, p) {
   const k = PROP_GROUND[t];
@@ -1549,6 +1561,7 @@ function propGround(t, g, x, y, p) {
   if (k === 'wall') caveWall(g, x, y, p);
   else if (k === 'floor') drawCaveFloor(g, x, y, t === 't' ? undefined : p);   // the farm cave's crate: always rock
   else if (k === 'sand') drawSand(g, x, y, p);
+  else if (k === 'water') drawWater(g, x, y, p);
   else if (k) drawGrass(g, x, y, p, +k.split(':')[1]);
 }
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).
@@ -1576,6 +1589,7 @@ const edges = (k, j) => ['Up', 'Down', 'Left', 'Right'].filter((s) => !j[s.toLow
 const water = (x, y, p) => `water${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`;
 const sand = (x, y, p) => [`sand${y % 4}`, ...edges('sand', joins(p, x, y, SAND_SHEET))];
 export const PIECE_PICK = {
+  [HEDGE]: (x, y, p) => { const up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE; return [up && down ? 'hedgeBoth' : up ? 'hedgeUp' : down ? 'hedgeDown' : HEDGE]; },   // 205
   [WATER]: (x, y, p) => [water(x, y, p)], [BRIDGE_H]: (x, y, p) => [water(x, y, p), 'bridgeH'], [BRIDGE_V]: (x, y, p) => [water(x, y, p), 'bridgeV'],
   [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
   [ICE.tile]: (x, y, p) => [`ice${pickOf(x, y, 4)}`, ...edges('ice', joins(p, x, y, ICE_SHEET))],
@@ -1585,11 +1599,20 @@ export const PIECE_PICK = {
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
+// 205: snow on the hedges and garden beds (pieces.png has one frame for every season).
+function snowOn(g, t, x, y, p) {
+  const X = x * T, Y = y * T;
+  if (t === 'ǧ') { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } return; }
+  if (t !== HEDGE) return;
+  const side = p.grid?.[y - 1]?.[x] === HEDGE;
+  if (!side) { r(g, X, Y + 1, T, 4, '#eef4f7'); r(g, X, Y + 5, T, 1, '#c4d2dc'); for (const a of [2, 9]) r(g, X + a, Y + 5, 3, 1, '#eef4f7'); }
+  else { r(g, X + 3, Y, 10, 16, '#eef4f7'); for (const b of [2, 9]) { r(g, X + 2, Y + b, 1, 4, '#eef4f7'); r(g, X + 13, Y + b + 2, 1, 4, '#c4d2dc'); } for (const [a, b] of HEDGE_LIGHT) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a + 1, Y + b + 2, 2, 1, '#c4d2dc'); } if (p.grid?.[y + 1]?.[x] !== HEDGE) r(g, X, Y + 11, T, 5, '#24452a'); }
+}
 export function drawProp(g, t, x, y, p) {
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
   const Q = PIECES_SHEET, fr = pieceFrames(t, x, y, p);
-  if (fr && ready(Q.sheet)) { for (const f of fr) g.drawImage(sheet(Q.sheet).img, Q.names.indexOf(f) * Q.size, 0, Q.size, Q.size, x * T, y * T, Q.size, Q.size); return; }
+  if (fr && ready(Q.sheet)) { for (const f of fr) g.drawImage(sheet(Q.sheet).img, Q.names.indexOf(f) * Q.size, 0, Q.size, Q.size, x * T, y * T, Q.size, Q.size); if (p.snow) snowOn(g, t, x, y, p); return; }
   const C = SCENERY_SHEET, m = C.order.indexOf(t), row = C.rows.indexOf(p.season);
   if (m >= 0 && row >= 0 && !!p.snow === (C.rows[row] === 'Winter') && ready(C.sheet)) return g.drawImage(sheet(C.sheet).img, m * C.size, row * C.size, C.size, C.size, x * T, y * T, C.size, C.size);
   const P = PROPS_SHEET, i = P.order.indexOf(t);

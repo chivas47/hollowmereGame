@@ -9,6 +9,7 @@ import { DISHES } from '../data/cooking.js';
 import { NOTES } from '../data/museum.js';
 import { WORLD } from '../data/storage.js';
 import { STORY, LANDMARKS, PIN_MAX, PIN_LENGTH } from '../data/journal.js';
+import { SIGHTS, TRAIL } from '../data/sights.js';   // 205
 import { objectives, storyDone, track, setMarkers, markers, addPin, removePin, recap, seen, worldKey, worldLinks } from '../systems/journal.js';
 import { drawWorldMap, MAP_W, MAP_H, CW, CH, MARGIN } from '../render/worldMap.js';
 import { NPCRT, hearts, heartStr, isCandidate } from '../systems/npcs.js';
@@ -61,6 +62,7 @@ addJournalTab('story', 'Story', () => {
     <h3>Discoveries</h3><ul><li>Places found: ${J.seen.length} of ${Object.keys(WORLD).length} (the Map tab).</li>
     <li>Recipes: ${dishes.length} of ${Object.keys(DISHES).length}${dishes.length ? `: ${dishes.map((k) => esc(DISHES[k].name)).join(', ')}` : ''}.</li>
     <li>Fish kinds caught: ${fish} of ${Object.keys(FISH).length} (the Fish tab).</li>
+    <li>Town sights: ${S.sights.seen.length} of ${SIGHTS.ids.length} (Hollowmere Town).${S.sights.trail > 0 && S.sights.trail < TRAIL.length ? ` ${esc(TRAIL[S.sights.trail - 1].clue)}` : ''}</li>
     <li>Secret notes: ${S.museum.notes.length} of ${NOTES.length} (the Notes tab).</li></ul>`;
 }, true);
 

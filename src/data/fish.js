@@ -80,4 +80,5 @@ export const ICE = {
   wilds: { x: ICE_HOLE.x, y: ICE_HOLE.y, where: 'on its west edge' },
   mere: { x: 17, y: 13, where: 'off the end of the dock' },
   village: null,
+  town: null,   // 205: the park's pond
 };

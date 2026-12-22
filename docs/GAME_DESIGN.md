@@ -842,7 +842,7 @@ Homes and routines (v76, data/homes.js and data/schedules.js). Every neighbour s
 | Hob | Over the Lantern | Errands in the village 9:00 to 11:00, the Lantern from noon to midnight |
 | Maren | Over the clinic | A walk 8:00, the clinic 9:00 to 15:00, house calls on the south lane and the square to 18:00, the Lantern to 21:00 |
 | Hale | The lodge | The lodge door 8:00 to 18:00, the Lantern to 21:00 |
-| Lio | Town, north edge | Fiddling by the fountain 10:00 to 13:00, the town lane to 17:00, outside the Lantern to 22:00 |
+| Lio | Town, north edge | Fiddling by the fountain 10:00 to 13:00, the town lane and the park's bandstand (205) to 17:00, outside the Lantern to 22:00 |
 | Pell | Town, north edge | The town hall school 9:00 to 15:00, the square to 18:00, the Lantern to 21:00 (Saturday: the forest, then the town) |
 | Juno | Town, north edge | Mail: every village door 7:00 to 10:00, your farm to 12:00, the town's doors to 17:00, the Lantern to 21:00 |
 | Nell | Village, the lower lane, west (v159) | Her garden 7:00 to 10:30, the old mine mouth in the Wilds to 15:00, a seat by the square to 19:00 |
@@ -850,7 +850,7 @@ Homes and routines (v76, data/homes.js and data/schedules.js). Every neighbour s
 | Esme | Village, the east road (v159) | Painting in the forest 9:00 to 16:00, the square to 19:00, the shore at dusk to 21:00 |
 | Kit | Village, the east road (v159) | By the Anvil 8:00 to 12:00, the square to 17:00, outside home to 21:00 (Saturday: the beach) |
 | Garrow (v161) | Over the mere's boathouse | Lines out from the dock 6:00 to 8:30, the boathouse counter 9:00 to 17:00 (bait and tackle; shut Thursdays: the dock, lunch at the Lantern, the square), the Lantern with Rook 18:00 to 21:00 |
-| Ysolde (v161) | The mere, west plot | Cutting reeds on the north shore 7:00 to 10:00, weaving on her step to 12:00, lunch at home, town 13:00 to 15:00, the square to 18:00 (Sundays with Esme); Mondays and Thursdays evenings at Nell's |
+| Ysolde (v161) | The mere, west plot | Cutting reeds on the north shore 7:00 to 10:00, weaving on her step to 12:00, lunch at home, the town's park (205) 13:00 to 15:00, the square to 18:00 (Sundays with Esme); Mondays and Thursdays evenings at Nell's |
 | Thorne (v178) | A hut on Cragmoor's east shelf | Foraging the mountain 6:00 to 12:00, carving by his hut 13:00 to 17:00; Wednesdays outside the Wardens' Lodge with Hale, Saturdays to town |
 | Sabine (v178) | The railway halt house, with Emmet | The halt 7:00 to 17:00 (Sundays the hot spring); the Lantern Tuesdays and Fridays |
 | Emmet (v178) | The same house | Along the line 8:00 to 12:00, Kit's on Tuesdays and Thursdays or the Anvil 13:00 to 16:00; Saturdays the Lantern |
@@ -1736,11 +1736,15 @@ Nothing here is saved or touches the economy.
 | Clotheslines (v103) | village (2), town (1), beside the farmhouse (your shirt and trousers) | hems flap up to 2 px |
 | Seasonal motion (v104) | open-air maps, from the map's tree tiles (fluff from open grass) | spring petals 2.5 a second, summer fluff 0.6, autumn leaves 4, winter snow clumps 0.5 (none on snow days); halved in rain, storms and mist; up to 40 at once; they rest 1.5 to 4 s on the ground |
 | Lit windows (v105) | farmhouse, cottages, shops, guild lodge (glass on the building art) | from 6:30 pm; homes dark at midnight less up to 90 min (per building and day), shops 9:30 pm, hall 8 pm, picture house 11 pm, tavern 2 am, all less up to 90 min |
-| Lamp posts (v105) | village (4), town (3) | 6:30 pm to dawn, light 3.5 tiles |
+| Lamp posts (v105) | village (4), town (9) | 6:30 pm to dawn, light 3.5 tiles |
 | Lantern light (v105) | placed lanterns on any open-air map | after 6:30 pm, light 3 tiles |
 | Footsteps (v109) | under the player: grass, path, sand, stone (quarry, caves, stone paths), wood (indoors, the pier, wood paths), snow (winter outdoors), wet (rain outdoors); hooves on horseback | a step every 15 px walked (about 4 a second), the horse every 20 px; at the Effects volume (v342; Ambience before); Steps in the menu |
 | Ground cover (v195) | every open-air map but the farm (and the island's plot), data/scenery.js COVER | in patches over 10 to 32% of open ground by map: flowers, clover, tall grass, pebbles (village, town, Wilds, mere, railway); ferns, mushrooms, fallen leaves, mossy stones (forest, grove); heather (mountain); shells, seaweed, driftwood (beach); dry scrub, small cacti, bones (Dunes, dig site); cracks (quarry); tropical blooms (island). By season: autumn turns half the flowers to leaves, winter leaves twigs in the snow. Walkable, drawn only |
 | Scenery props (v195) | village, town, mere, grove, Wilds, forest, railway, mountain (data/scenery.js PROPS) | bushes, mossy boulders, stumps, woodpiles, hay, barrels and crates, flower planters, and small stands of trees on the widest open ground. Solid, never on anyone's spot (tests/scenery.test.mjs); blossom in spring, berries in summer, russet in autumn, snow in winter |
+| Great trees (206) | every open-air map edged with trees but the maze (data/elders.js) | every other border tree, and the heart of deep thickets, 54 x 62 or 40 x 48 px (a small tree is 16 x 16); a glow colour per zone, faint by day, full after dark with a light of about 4 tiles; none beside a way out |
+| Town sights (205) | town (data/vignettes.js, data/sights.js) | 24 things to look at; all of them read: 1 prize ticket, once (as for a finished request). Pip's papers: seven sights in the order of the riddles, from the book cupboard: 1 Hollow amber (80g), once, the counterpart of a secret note's buried treasure |
+| Daily find (205) | town, behind one of its props, another each day | glints every 2.4 s; 20g (5 in 14), 50g (2), coal (3), hollow quartz (2), tarnished spoon (1), geode (1). Counterpart: the town bins searched each day |
+| Looking at props (205) | town and village (data/scenery.js PROP_WORDS, PROP_NOTES) | every prop but trees has words, by season for its kind; 19 in the town have their own |
 | Ambience volume (v100) | the menu's Ambience slider, 0 to 100% | Sound off still mutes it |
 | Volume groups (v342) | Master, Music, Ambience (weather, wildlife, water, fire), Effects (tools, steps, fishing, fights), Interface (menu clicks), 0 to 100% each | Sound off mutes Ambience, Effects and Interface; Music off the music; per browser |
 | Ambience layers (v342) | rain 70% (storm 100%, 25% indoors); wind 80% desert and quarry, 50% storm, 40% winter, 25% rain, 15% at night outdoors; surf 20 to 100% on the shore; cave hum 70%; waterfall and hearth by nearness | calls checked 4 times a second: birds 12% (wild) or 6% (town) by day out of winter and rain, crickets 50% on dry nights out of winter, an owl 0.8% on dry nights in the wild, gulls 5%, drips 8%, a far bell 0.4%, gusts 3% |
@@ -2125,6 +2129,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 205: the town's daily find is worth about 25g in coins and goods a day, small change beside the farm; the balance bot takes it on days it shops (the report moved a few percent either way, mostly the dice falling differently).
 - 204: the north tomb's lamps (30 s) and Mournfield's larger night count are set by the size of the maps, not yet by play; the balance bot does not go there.
 - 203: the Briarwild's difficulty is set by scale, not yet by play: the balance bot does not go there. The Fen's sink time (0.55 s), the Combs' wasps and the Thornback's health are the numbers to watch.
 - 199: opening a farm in a second tab closes it in the first. Anything played in the first since its last save (the save runs when a tab is hidden, and each night) is lost only if both tabs are on screen side by side.

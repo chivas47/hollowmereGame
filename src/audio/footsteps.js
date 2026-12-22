@@ -9,6 +9,7 @@ import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { STEPS, STEP_EVERY, HOOF_EVERY } from '../data/atmosphere.js';
 import { noise, settings, stats } from './engine.js';
+import { FOOTBRIDGE, paved } from '../data/scenery.js';
 import { STEP_FILES } from '../data/audio.js';
 import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
@@ -28,10 +29,11 @@ export function surfaceAt(mapId, x, y) {
   if ((t === 'P' || t === 'E') && mapId === 'beach' && y >= 10) return 'wood';   // the pier
   if (t === 'z' || (map.ground === 'z' && t !== 'P' && t !== 'E')) return 'sand';
   if (t === 'q' || map.ground === 'q') return 'stone';
+  if (t === FOOTBRIDGE) return 'wood';   // 205
   const soft = t === 'P' || t === 'E' ? 'path' : 'grass';
   if (today().season === 'Winter') return 'snow';
   if (G.S.weather === 'rain' || G.S.weather === 'storm') return 'wet';
-  return soft;
+  return soft === 'path' && paved(mapId, x, y) ? 'stone' : soft;   // 205: the town's cobbles
 }
 
 export function stepSound(kind) {   // v317: also recorded by tools/render_audio.mjs (assets/audio/footsteps)

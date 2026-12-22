@@ -105,7 +105,10 @@ src/
     atmosphere.js     LIGHT keyframes, WATERFALLS, WILDLIFE, AMBIENCE by area (v72); indoor LIGHTS, HOUSE_WINDOWS, CRACKLE_RANGE (v100); WATER (v102); WIND, CLOTHESLINES (v103); SEASONAL, SEASONAL_MAX (v104); STEPS, STEP_EVERY, HOOF_EVERY (v109); NIGHT_LIGHTS (v105; 175: each kind's flicker, cut and glow); 175: INDOOR (a room's dark colour and cap, glow, flame wobble, the light round your feet)
     lighting.js       175: the lighting engine's numbers: LIGHT_Z (the one light pass), SHAPES and ramp() (falloffs), strengthAt(); 179: SHADOW_Z, SHADOW (pools and thrown shadows)
     casters.js        179: what casts a shadow and how big it stands: CASTERS (by kind), creatureCaster(footprint), DEBRIS_CASTERS, TILE_CASTERS and tileCastersOf(map), pieceCaster(piece), flicker(), wobble(), SKY (the night round you outdoors), WALLS (which tiles stop light per map base, rim: how deep a lit wall face shows), SPREAD (177: how light spreads past walls), CAVE_GLOW, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER, STAMP_BUDGET
-    vignettes.js      v111: VIGNETTES, the small stories outdoors per map (tile, art key, text, words by season), VIGNETTE (the tile)
+    vignettes.js      v111: VIGNETTES, the small stories outdoors per map (tile, art key, text, words by season; 205: w or feet for more tiles, on: 'P' to stand on a path, night, lines with by day, week or hour, use and does), VIGNETTE and VIGNETTE_PATH (the tiles), feetOf(v)
+    park.js           205: PARK, the boxes of the town's park (ring, pond, island, bridges, links) and its walled garden, read by data/maps.js
+    sights.js         205: SIGHTS (the town's stories, counted), TRAIL and TREASURE (Pip's papers), FINDS and HIDES (the daily find), BOWLS
+    elders.js         206: the great trees at the maps' edges: ELDER (sizes), ELDER_GLOW (colours by map), ELDER_SHINE, eldersIn(mapId, map, covered) (where they stand)
     traditions.js     v110: the wishing stone (STONE, STONE_TILE, BLESSINGS) and the Lantern Float (FLOAT: day, hours, the neighbours' spots on the beach, lines), floatOn()
     hints.js          HINTS (id, when(S, facts), text) most pressing first, TOOL_TIPS, STUCK_PRESSES (v101)
     animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SLAM (v420 the club's slam: when it lands, its cracks and dust), WHIRL (v421 the staff's spin and Sweep), DASH (v422 the sword spin's slide), TOOL_CONTACT and IMPACT_FX (v424 when and how a tool lands), SWINGS overhead (v424), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
@@ -296,6 +299,8 @@ src/
     wind.js           lean(x): how far things lean in the wind now, by weather and the day (v103; no drawing, safe for the balance bot)
     wing.js           the town reacts to the old wing (boards, planter, flowers, fountain, smoke, bunting, plaque; the Ashgrove look) and the cart line; solid Ž and Ç tiles placed as rooms are done (v108)
     vignettes.js      small stories outdoors: solid Ѫ tiles set on open ground at load, drawn per art key with the season, Use reads them (v111)
+    sights.js         205: looking round the town: propWords(map, x, y, season), findToday(day), takeFind(); G.S.sights = { seen, trail, find }; the counting and the treasure hunt on sight:read
+    elders.js         206: draws the great trees among everyone (see-through over a farmer), their glow and motes, their light; eldersOf(mapId), which render/renderer.js leaves out of the background
     stalls.js         Saturday stalls on the town green (stallsOpen, sellerOf weekly rotation, buyStall at twice sell; raises ʂ once funded) (v165)
     traditions.js     the wishing stone (solid Ӂ in the village at load, bless() sets G.S.blessing, read by buffs.js) and the Lantern Float on the beach (setLantern(), floatLights() for nightlights.js; npcs.js walks neighbours there) (v110, G.S.traditions)
     signs.js          signposts and notices outdoors: solid Ş tiles set on open ground at load, Use reads them (v107)
@@ -317,6 +322,9 @@ src/
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)
   render/
     shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
+    brush.js          205: Brush, a pixel buffer for prop art (dots, leaves, blooms, outline, snow) that also runs in Node, for tools/sprites/dump_scenery.mjs
+    curios.js         205: CURIOS, the art of the town's sights (WIDE: more than a tile), play(art, value) for the ones that move
+    elders.js         206: elderBrushes (the tree, and what glows in it), elderStamp, drawLeaning, drawHalo
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
     setPieces.js      roadmap 167: PIECE_ART and drawWholePiece() (190), a set-piece whole, grown past its footprint
@@ -454,7 +462,7 @@ Rules that keep this sound:
 | Function | Purpose | Notes |
 |---|---|---|
 | `addInteraction(priority, fn)` | What Use does. `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
-| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
+| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (205: sights.js at 60, the glint on the day's find. 206: elders.js at 97, the great trees' glow and motes, over the dark. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
@@ -483,6 +491,7 @@ Rules that keep this sound:
 | 72 | salon.js | 180i: Esme's mirror in her cottage, while she is home (ui:salon) |
 | 73 | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
 | 73 | vignettes.js | Facing a small story outdoors Ѫ (reads it) (v111) |
+| 69 | sights.js | Facing a scenery prop in the town or the village (its words, or the day's find); only the tile straight ahead, so nearby things keep the press (205) |
 | 73 | traditions.js | Facing the wishing stone Ӂ in the village (today's blessing) (v110) |
 | 67 | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110); 137c: its prompt, "Set your lantern on the water", over "Cast your line" |
 | 73 | storage.js | Facing a chest, sign or farm computer (its own dialog, ahead of placed objects at 72) (v71) |
@@ -648,6 +657,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `map:changed` | map id (v138: `mover()` in world.js says whether you or the second farmer moved; v140: fishing, the horse, combat, effects and queued Use act only for the mover) | player.js, days.js, mine.js, partner.js (their exits) | fishing, monsters, partner, stable, animation, interact |
 | `world:changed` | v298: optional map id or list of ids | coop.js, mine.js | renderer (drop the background cache of those maps, or of every map when none is named) |
 | `tiles:changed` | v381: `{ map, tiles: [[x, y], ...] }`, sent by `retile(map, tiles)` (core/events.js) | mine.js, floorKit.js, treasure.js, rifts.js, crystals.js, ice.js, nuts.js, quarry.js, duskmarch.js, floortypes/ | renderer (paints those tiles and the tiles round them again on the cached background of any map, pixel for pixel as a whole redraw; a tree grown or felled draws the map again whole, its crowns sway on their own canvases); sway, falling, lively (forget what they worked out for that map) |
+| `sight:read` | 205: `{ v, mapId, say }`; `say(text)` adds to the words shown | vignettes.js | sights.js |
 | `day:closing` | report | days.js (142, before day:end) | systems/recap.js (report.recap: the day as played) |
 | `day:end` | report | days.js | weather (lightning, next forecast), farming (growth), economy (payout), coop (eggs) |
 | `season:changed` | {from, to, report} | days.js | farming (wither), trees (drop fruit), renderer |
@@ -751,6 +761,8 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | r, c, i | stone, copper, iron rock | yes |
 | U, L | ladder up, ladder down | yes |
 | Ѫ | a small story outdoors (v111; written at load on open grass or sand) | yes |
+| ѫ | the same, standing on a path (205) | yes |
+| ƿ | the park's footbridge, over water (205, data/scenery.js FOOTBRIDGE; art in render/scenery.js) | no |
 | Ӂ | the wishing stone in the village (v110; written at load on open grass) | yes |
 | ʂ | a Saturday market stall on the town green (v165; written at load once the project is funded) | yes |
 | ɲ | Tamsin's pens on the village's east road, fence and her animals drawn (v166) | yes |
@@ -773,7 +785,7 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | ʋ, β | reeds, the boathouse's walls (v160: the mere; systems/mere.js answers its door) | yes |
 | ƃ, ǫ, ƫ, ǥ, ȟ, ȸ, ƥ, ǒ, ǚ | scenery props: bush, boulder, stump, woodpile, hay, barrels, planter, flower pots, flower bed (v195, v356 pots and beds; data/scenery.js PROPS, written when the maps are built; art in render/scenery.js; tree stands use T) | yes |
 
-Ground cover (v195, data/scenery.js COVER) is drawn into each open-air map's cached background by render/scenery.js `drawCover`, after the ground and before props; it is never a tile. `objects` on a map draw building art from `OBJECT_ART` in render/tiles.js. Maps with `base: 'cave'` use cave floor art and skip the night tint; `home_<id>` maps (v76) are the neighbours' cottages, `base: 'house'` with a `home` owner id; `base: 'greenhouse'` uses plank floor and soil-bed art.
+Ground cover (v195, data/scenery.js COVER) is drawn into each open-air map's cached background by render/scenery.js `drawCover`, after the ground and before props; it is never a tile. Cobbles (205, PAVED boxes) are drawn over the path tiles by `drawPaving`, before the cover. Scenery props are painted with render/brush.js (a pixel buffer that also runs in Node), the town's larger sights in render/curios.js. `objects` on a map draw building art from `OBJECT_ART` in render/tiles.js. Maps with `base: 'cave'` use cave floor art and skip the night tint; `home_<id>` maps (v76) are the neighbours' cottages, `base: 'house'` with a `home` owner id; `base: 'greenhouse'` uses plank floor and soil-bed art.
 
 Soil is per map: `soilOf(mapId)` returns `G.S.soil` (farm) or `G.S.greenSoil` (greenhouse). Placed objects are keyed by `placeKey(map, x, y)`: plain `"x,y"` on the farm (so old saves keep working), `"greenhouse:x,y"` inside.
 

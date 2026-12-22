@@ -57,6 +57,10 @@ const out = await page.evaluate(async () => {
   const side = (n) => n.match(/(Up|Down|Left|Right)$/)[1].toLowerCase();
   const recipe = (n) => {
     let m;
+    if (n === 'ħ') return draw(n, 5, 5, '.');
+    if (n === 'hedgeBoth') return draw('ħ', 5, 5);
+    if (n === 'hedgeUp') return draw('ħ', 5, 5, 'ħ', 'down');
+    if (n === 'hedgeDown') return draw('ħ', 5, 5, 'ħ', 'up');
     if (PROP_ART[n]) return draw(n, 5, 5);
     if ((m = n.match(/^water(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(WATER, x, y, WATER, m[2] ? 'up' : null); }
     if ((m = n.match(/^flood(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(FLOOD, x, y, FLOOD, m[2] ? 'up' : null); }

@@ -20,6 +20,7 @@ const along = (from, to, map, leader, ...path) => ({ from: from * H, to: to * H,
 const SQUARE = [[9, 7], [14, 7], [14, 10], [9, 10]];               // around the fountain
 const BOARD = [11, 6];                                              // in front of the quest board
 const LANE = [[3, 8], [12, 8], [30, 8], [12, 8]];                   // the town's upper lane (v159: longer)
+const ROUND_POND = [[20, 14], [36, 14], [36, 22], [20, 22]], ISLAND = [28, 18];   // 205: the park's walk, and the spot before its bandstand
 const LOWER = [[3, 12], [12, 12], [20, 12], [12, 12]];              // the town's lower lane
 const PENS = [[27, 11], [32, 11], [27, 10], [32, 12]];              // v166: round Tamsin's pens on the village's east road
 const GREEN = [[6, 13], [4, 11], [8, 13]];                          // v166: the green by the benches, south of the square
@@ -66,8 +67,8 @@ const DAYS = {
   maren: () => [go(8, 9, 'town', ...LANE), at(9, 15, ...KEEP('clinic')), go(15, 18, 'village', [3, 14], [7, 14], ...SQUARE), at(18, 21, LANTERN, TAVERN.maren)],
   // Warden Hale keeps the lodge all day and walks into town for the evening.
   hale: () => [at(8, 18, ...KEEP('lodge')), at(18, 21, LANTERN, TAVERN.hale)],
-  // Lio fiddles by the fountain, wanders the town, then plays outside the Lantern.
-  lio: () => [at(10, 13, 'village', [12, 10]), go(13, 17, 'town', ...LANE), at(17, 22, LANTERN, TAVERN.lio)],
+  // Lio fiddles by the fountain, wanders the town with a stop at the park's bandstand (205), then plays outside the Lantern.
+  lio: () => [at(10, 13, 'village', [12, 10]), go(13, 17, 'town', ISLAND, [30, 8], [12, 8], [5, 14]), at(17, 22, LANTERN, TAVERN.lio)],
   // Pell teaches at the town hall, shut Saturdays; Saturdays are for the forest.
   pell: (wd) => (wd === 5
     ? [go(9, 16, 'forest', [4, 4], [16, 6], [3, 10]), go(16, 19, 'town', ...LOWER)]
@@ -86,7 +87,7 @@ const DAYS = {
     : [{ ...at(6, 8.5, 'mere', [17, 15]), face: 'up' }, go(17, 18, 'village', [33, 20], [20, 20], [11, 12]), at(18, 21, LANTERN, TAVERN.garrow)]),
   // Ysolde cuts reeds on the north shore at dawn, weaves on her step, takes baskets into town, then the square;
   // Sundays she walks the shore with Esme.
-  ysolde: (wd) => [go(7, 10, 'mere', [12, 3], [20, 3], [28, 3]), { ...at(10, 12, 'mere', [7, 20]), face: 'up' }, go(13, 15, 'town', ...LANE),
+  ysolde: (wd) => [go(7, 10, 'mere', [12, 3], [20, 3], [28, 3]), { ...at(10, 12, 'mere', [7, 20]), face: 'up' }, go(13, 15, 'town', ...ROUND_POND),
     wd === 6 ? along(16, 19, 'village', 'esme', ...SQUARE) : go(15, 18, 'village', ...SQUARE)],
   // Ferran lifts his eel traps on the east shore before dawn, mends them by Rook's boat, fishes the Wilds pond with
   // Odile on Tuesdays and Fridays (otherwise sleeps after lunch), then races Kit along the east road.

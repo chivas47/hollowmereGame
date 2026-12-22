@@ -19,7 +19,7 @@ export const STORY = [
 export const LANDMARKS = {
   farm: 'Your farmhouse, the shipping bin, the farm cave',
   village: 'The quest board, the square, the wishing stone',
-  town: 'Fenn\'s Provisions, the Anvil, the carpentry, the town hall, the Lantern, the clinic, the museum',
+  town: 'Fenn\'s Provisions, the Anvil, the carpentry, the town hall, the Lantern, the clinic, the museum, the market square, the park',
   wilds: 'The Hollow (mine), the pond, the guild cabin, the shrine',
   mountain: 'The mountain lake and its fish',
   quarry: 'Rocks and ore to break',
