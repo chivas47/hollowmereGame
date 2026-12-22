@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "What tools/build/build.mjs needs to make the published site. The game itself needs nothing installed.",
+  "devDependencies": { "esbuild": "0.25.12" }
+}

@@ -5,10 +5,11 @@
 // Usage (from the repo root, Node 22+):
 //   node tools/release.mjs                         writes dist/hollowmere-itch.zip
 //   node tools/release.mjs --out other.zip
+//   node tools/release.mjs --site dist/site        the built site, which starts much faster (tools/build/build.mjs)
 //
 // Then on itch.io: Kind of project HTML, upload the zip, tick "This file will be played in the browser".
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
-import { join, dirname, relative, sep } from 'node:path';
+import { join, dirname, relative, resolve, sep } from 'node:path';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
@@ -66,7 +67,8 @@ export function checkRelease(files, bytes) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const at = process.argv.indexOf('--out'), out = at > 0 ? process.argv[at + 1] : join(ROOT, 'dist', 'hollowmere-itch.zip');
-  const files = releaseFiles(), entries = files.map((name) => ({ name, data: readFileSync(join(ROOT, name)) }));
+  const from = process.argv.indexOf('--site'), root = from > 0 ? resolve(process.argv[from + 1]) : ROOT;
+  const files = releaseFiles(root).filter((f) => !f.endsWith('.map')), entries = files.map((name) => ({ name, data: readFileSync(join(root, name)) }));
   const bytes = entries.reduce((s, e) => s + e.data.length, 0), problems = checkRelease(files, bytes);
   if (problems.length) { console.error(`Not written:\n- ${problems.join('\n- ')}`); process.exit(1); }
   const z = zip(entries);

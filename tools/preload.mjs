@@ -48,8 +48,8 @@ export const titleModules = () => moduleGraph(ENTRY, { dynamic: false });
 export const gameModules = () => { const t = new Set(titleModules()); return moduleGraph(ENTRY).filter((f) => !t.has(f)); };
 
 // The title's list as it belongs in index.html (the entry itself is already loading).
-export function preloadBlock() {
-  const links = titleModules().filter((f) => f !== ENTRY).map((f) => `<link rel="modulepreload" href="${f}">`);
+export function preloadBlock(files = titleModules().filter((f) => f !== ENTRY)) {
+  const links = files.map((f) => `<link rel="modulepreload" href="${f}">`);
   return [BEGIN, ...links, END].join('\n');
 }
 
@@ -75,11 +75,11 @@ export function precacheFiles() {
 }
 export const precacheFile = () => `${JSON.stringify(precacheFiles(), null, 1)}\n`;
 
-// index.html with its list replaced by the current one.
-export function withPreload(html) {
+// index.html with its list replaced by the current one (or by files: tools/build/build.mjs).
+export function withPreload(html, files) {
   const a = html.indexOf(BEGIN), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error(`index.html has no ${BEGIN} ... ${END} block`);
-  return html.slice(0, a) + preloadBlock() + html.slice(b + END.length);
+  return html.slice(0, a) + preloadBlock(files) + html.slice(b + END.length);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

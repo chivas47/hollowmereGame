@@ -1,6 +1,6 @@
 # Hollowmere Farm
 
-An original farming game in plain JavaScript modules. No build step, no framework, no server. Open it from GitHub Pages or any static host.
+An original farming game in plain JavaScript modules. No framework, no server, and nothing to build to run or change it: any static host serves the repo as it is. Only publishing joins the modules into a few files, so phones start it faster.
 
 ## Run it locally
 
@@ -14,7 +14,11 @@ Then open http://localhost:8000.
 
 ## Deploy to GitHub Pages
 
-Push this folder to a repo, then Settings → Pages → Deploy from branch → `main` / root.
+Settings → Pages → Source → **GitHub Actions**. Every push to `main` then builds the site, plays it in Chromium and publishes it (`.github/workflows/pages.yml`). To publish without a push, run the Site workflow from the Actions tab.
+
+With the source on Deploy from branch → `main` / root the game works too, unbuilt and slower to start; the workflow then only builds and checks. Switching back to that is the way out if the built site ever misbehaves.
+
+To build it yourself: `npm ci --prefix tools/build`, `node tools/build/build.mjs`, `node tools/build/smoke.mjs`. For itch.io, `node tools/release.mjs --site dist/site` zips the built site.
 
 Once the page has loaded online, it installs from the browser (the install button in the address bar, or Add to Home Screen on a phone) and plays offline: `sw.js` keeps the whole game on the device (sounds once played) and starts from that copy, online or not. A new version is fetched behind the game; the title screen offers it when it is ready, and otherwise it loads the next time the game opens.
 

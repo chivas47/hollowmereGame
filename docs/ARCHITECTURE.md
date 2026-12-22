@@ -1,6 +1,6 @@
 # Hollowmere Farm: architecture
 
-Plain ES modules, no build step. `index.html` loads `styles.css` and `src/boot.js`, which shows the title screen from a dozen light modules and then imports `src/main.js` (the whole game) behind it. Generated module lists (`node tools/preload.mjs`) let the browser fetch every module at once: index.html preloads the title's modules and `src/modules.js` lists the game's, which boot.js preloads once the title is up. A test fails when either is stale. See Loading below. ES modules do not load from `file://`; serve the folder (`python3 -m http.server 8000`).
+Plain ES modules, nothing to build to run or change them (only publishing joins them, see Loading). `index.html` loads `styles.css` and `src/boot.js`, which shows the title screen from a dozen light modules and then imports `src/main.js` (the whole game) behind it. Generated module lists (`node tools/preload.mjs`) let the browser fetch every module at once: index.html preloads the title's modules and `src/modules.js` lists the game's, which boot.js preloads once the title is up. A test fails when either is stale. See Loading below. ES modules do not load from `file://`; serve the folder (`python3 -m http.server 8000`).
 
 ## Folder map
 
@@ -409,6 +409,7 @@ tools/
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
+  build/              193: build.mjs (the published site, into dist/site), smoke.mjs (plays it), and the only installed dependency, esbuild
   preload.mjs         the file lists: index.html (title modules), src/modules.js (game modules) and precache.json (what sw.js keeps); --check fails if stale. Run after adding, removing or renaming a module, sprite, font or icon, or changing a module's imports
   release.mjs         v233: dist/hollowmere-itch.zip for itch.io: only the game's files, index.html at the root, itch's limits checked
   render_audio.mjs    v317: records the generated sounds into assets/audio/ (v342: a pool's first file only)
@@ -431,6 +432,8 @@ Systems must stay importable without a DOM (and without audio: systems only emit
 2. **The copy on the device.** Three seconds after the game starts, ui/offline.js registers sw.js and asks it to `check`: every file in precache.json is kept in one cache, a *version*. Sounds (17 MB) are kept once played.
 3. **Later visits** come from the live version without waiting for the network, online or not.
 4. **Updates.** Each start checks for a newer version behind the game: unchanged files cost a "not modified". It is fetched into its own cache and becomes live only when complete, and only when the page opens, so modules never mix two versions. If it arrives while the title is up, a corner button offers it; otherwise it is what loads next time.
+
+5. **Publishing (193).** `tools/build/build.mjs` writes dist/site: the same page with its modules joined and minified by esbuild (pinned in tools/build/package-lock.json), file names carrying a hash, and its own precache.json. `tools/build/smoke.mjs` plays it online and offline before `.github/workflows/pages.yml` publishes it. Source maps are published, so errors from a phone point at the real files.
 
 Rules that keep this sound:
 
