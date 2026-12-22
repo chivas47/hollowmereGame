@@ -44,7 +44,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## monsters.png
 
-Built from the editable art in `art/monsters/` (`art/README.md`) by `tools/sprites/monsters.py`; never edited by hand. Frames are 24 x 24, the monster's feet at the bottom centre (x 12, y 24); flyers are drawn at their resting height and bobbed in code.
+Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/sprites/monsters.py`; never edited by hand. Frames are 24 x 24, the monster's feet at the bottom centre (x 12, y 24); flyers are drawn at their resting height and bobbed in code.
 
 - **Columns (4):** the animation frames (v265; for the slime and moss slime: resting, landing, taking off, mid-hop). v268, v269 (87c2, 87c3): every kind has four frames and a shape of its own; a mimic asleep draws its kind's `sleep` shape (the gourd lurker's pumpkin), else the pebble crab's rock.
 - **Line bands (v265):** each shape's outline is its own band, drawn white and tinted in code: a dark shade of the body colour, or the kind's `rim` (a lighter outline for dark kinds). The band order is generated with the sheet into `src/data/monsterSheet.js`.

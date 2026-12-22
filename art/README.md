@@ -4,7 +4,7 @@ The people (the farmer, every neighbour, the child) and the monsters are drawn h
 
 ## The loop
 
-1. Monsters: load `art/monsters.gpl` into your editor (or pick colours from `monsters-palette.png`). People are full colour, with no palette.
+1. People and monsters are full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`.
 2. Edit a PNG and save it as PNG, without changing its size. Zoom in a lot; one pixel is one game pixel.
 3. Rebuild the sheet, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
 
@@ -41,7 +41,9 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 - **Done for you:** the hair's second colour (highlights, roots, tips, two-tone), short sleeves and mittens (from each frame's hands), hair trimmed under a hat, where the hands, eyes, mouth and portrait crop are (`PERSON.anchors`, `PERSON.hands`), and what a raised arm lifts above the collar (`reach`, drawn over the head).
 - **A new style:** draw it in its file, rebuild, and label it so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: '<name>'`.
 
-## Monsters: `art/monsters/`
+## Monsters: `art/monsters3/`
+
+Every monster is full colour since 186f: see "Full colour" below. The key-colour form described first (`art/monsters/`, `art/monsters.gpl`) still builds, but no monster uses it.
 
 One file per shape, `<shape>.png`: a strip of four 24 x 24 frames, the animation played left to right (walk cycles, wing beats, a slime's hop). Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
 
@@ -58,17 +60,19 @@ Unlike people, monsters are drawn with their **outlines**, exactly as they look.
 
 One shape can serve several monsters, tinted differently (the beetle shape is also the scuttler). The colours, glow and rim of each monster are in `src/data/sprites.js` (`MONSTERS.kinds`).
 
-**A new monster:** save `art/monsters/<shape>.png`, rebuild, and give it an entry in `MONSTERS.kinds`, plus the monster's own data.
+**A new monster:** save `art/monsters3/<shape>.png`, rebuild, and give it an entry in `MONSTERS.kinds`, plus the monster's own data.
 
 ### Full colour: `art/monsters3/` (roadmap 186)
 
-Monsters are being repainted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: four 24 x 24 frames, feet on the bottom row, no shadow.
+Monsters are painted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: four 24 x 24 frames, feet on the bottom row, no shadow.
 
 - **Paint the body in one hue family**, outline included: light and shade are brightness. The build stores each body pixel as a grey, by where its brightness falls among the body's (the darkest 0, the tone used most 204, the brightest 255). The game then recolours it per monster with the people's gradient map, so the darkest tone becomes the colour's own outline and shading turns cool in shadow and warm in light. Paint most of the body in the one tone that should be the colour each monster is given: the tone used most becomes that colour.
 - **Everything else is drawn exactly as painted:** black, white, and any colour more than 45 degrees of hue from the body (eyes, a mouth, cheeks, a shine, moss).
 - **A glow** (sparks, a lit eye, a glob) is painted in violet to magenta (hue 280 to 320 degrees, saturated) and tinted to the kind's glow colour; its dimmer tones stay dimmer light. Keep that hue for glows only (186b).
 - **The outline is the body's darkest tone** (186c). The build moves it to the outline band, and the game draws it in the kind's rim if it has one (the dark kinds' lighter outline on the Hollow's floor), or else in the outline tone of the monster's colour. Paint the outline in one darkest tone and nothing else inside the body that dark.
-- **Starting from the old art:** `python3 tools/sprites/monster3_from_key.py <shape>` repaints a key-colour strip in the ramp's tones, with the same pixels, and moves it to `art/monsters3/`. It paints the body in a hue far from the strip's own colours, so a moss cap stays moss. The slimes (186a, 186b), the dark kinds (186c), the beasts and chargers (186d) and the undead and spirits (186e) were done this way; each is the same drawing. From then on the PNG is the source: edit it by hand.
+- **Starting from the old art:** `python3 tools/sprites/monster3_from_key.py <shape>` repaints a key-colour strip in the ramp's tones, with the same pixels, and moves it to `art/monsters3/`. It paints the body in a hue far from the strip's own colours, so a moss cap stays moss. The slimes (186a, 186b), the dark kinds (186c), the beasts and chargers (186d), the undead and spirits (186e) and the rest (186f) were done this way; each is the same drawing. From then on the PNG is the source: edit it by hand.
+
+- **Eyes and volume** (186f): give an eye 2 x 2 pixels with a glint, or a lit eye with a dark pupil, never one dot. Round a body with a step of light round its highlight and a step of shade along its underside. Keep the main tone the one used most: the build takes the most used tone as the monster's colour, so thinning it out shifts every shade.
 
 ## For whoever works on the scripts
 

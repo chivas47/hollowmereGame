@@ -10,7 +10,7 @@ Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pil
 | birds.png | `python3 tools/sprites/wildlife.py assets/sprites [preview.png]` (creates only if missing; pass `--rebuild-birds` to replace; v276 fallback: letter grids, outlines worked out) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
 | (check) | `python3 tools/sprites/check_art.py`: person3.png and monsters.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
-| monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
+| monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |

@@ -40,46 +40,53 @@ const STATES = ['standing', 'tell', 'hurt', 'falling'];
 await mkdir(OUT, { recursive: true });
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 3 });
-const page = await ctx.newPage();
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(BASE);
-await page.waitForTimeout(1500);
-// v271: the title screen: Continue a seeded save, else New farm (into an empty slot).
-const cont = page.locator('#titleButtons [data-title="continue"]');
-if (await cont.isVisible().catch(() => false)) await cont.click();
-else if (await page.locator('#titleButtons [data-title="new"]').isVisible().catch(() => false)) await page.locator('#titleButtons [data-title="new"]').click();
-await page.waitForTimeout(400);
-for (let i = 0; i < 12; i++) {   // farmer creation and the arrival pages, then skip the opening
-  const btn = page.getByRole('button', { name: /^(Start farming|Next)$/ }).first();
-  if (!(await btn.isVisible().catch(() => false))) break;
-  await btn.click(); await page.waitForTimeout(250);
+// A game of its own, ready to stage creatures in (186f: several at once, each its share of the kinds).
+async function newGame() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 3 });
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(BASE);
+  await page.waitForTimeout(1500);
+  // v271: the title screen: Continue a seeded save, else New farm (into an empty slot).
+  const cont = page.locator('#titleButtons [data-title="continue"]');
+  if (await cont.isVisible().catch(() => false)) await cont.click();
+  else if (await page.locator('#titleButtons [data-title="new"]').isVisible().catch(() => false)) await page.locator('#titleButtons [data-title="new"]').click();
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 12; i++) {   // farmer creation and the arrival pages, then skip the opening
+    const btn = page.getByRole('button', { name: /^(Start farming|Next)$/ }).first();
+    if (!(await btn.isVisible().catch(() => false))) break;
+    await btn.click(); await page.waitForTimeout(250);
+  }
+  await page.keyboard.down('Escape'); await page.waitForTimeout(2000); await page.keyboard.up('Escape');
+  await page.addStyleTag({ content: '#toast, #toast2, #goal, .goal { display: none !important; }' });   // notices (level-ups, floor names) would cover the close-ups
+  return page;
 }
-await page.keyboard.down('Escape'); await page.waitForTimeout(2000); await page.keyboard.up('Escape');
-await page.addStyleTag({ content: '#toast, #toast2, #goal, .goal { display: none !important; }' });   // notices (level-ups, floor names) would cover the close-ups
 
 // Puts one creature of a kind in an open part of a floor where it lives, held still, and returns where it is on
 // the page. state: what to show (see STATES).
-async function stage(kind, state) {
+async function stage(page, kind, state) {
   return page.evaluate(async ([kind, state]) => {
     const { G } = await import('/src/core/game.js');
     const { T } = await import('/src/core/constants.js');
     const { MAPS, SOLID } = await import('/src/data/maps.js');
     const { MONSTERS } = await import('/src/data/monsters.js');
-    const { enterMine } = await import('/src/systems/mine.js');
+    const { enterMine, MINE } = await import('/src/systems/mine.js');
     const { slimes, hitMonster } = await import('/src/systems/monsters.js');
     const { views } = await import('/src/render/views.js');
     const d = MONSTERS[kind];
     const zone = ['hollow', 'cavern', 'vent'].find((z) => d.zones.includes(z)) || 'hollow';
     G.S.hp = G.S.maxHp = 99999; G.S.brazier = false;
+    G.S.skills.combat = 0;   // 186f: falls add up to a combat level, whose profession dialog covered every shot after it (find 78)
     enterMine(zone === 'hollow' ? Math.max(1, d.from || 1, Math.min(d.to || 999, (d.from || 1) + 2)) : 3, zone);
+    const light = () => { MINE.dark = null; };   // 186f: a dark floor hid what lives on it (find 78)
+    light();
     const g = MAPS.mine.grid;
     for (let y = 1; y <= 6; y++) for (let x = 1; x <= 9; x++) if (g[y][x] !== 'U' && SOLID.has(g[y][x]) && g[y][x] !== 'X') g[y][x] = 'f';   // a clear patch by the stairs
     for (let y = 1; y <= 6; y++) for (let x = 1; x <= 9; x++) if (g[y][x] === 'X') g[y][x] = 'f';
     // The floor's own first creature, made into this kind (spawning only places creatures on grass).
-    if (!slimes.length) enterMine(3, zone);
+    if (!slimes.length) { enterMine(3, zone); light(); }
     slimes.length = 1;
     const m = slimes[0];
     for (const f of ['cs', 'ct', 'aim', 'st', 'hidden', 'shell', 'bs', 'bt', 'ph', 'pt', 'small', 'elite', 'face']) delete m[f];
@@ -103,22 +110,27 @@ async function stage(kind, state) {
 }
 
 const shots = [];
-for (const kind of KINDS) {
+async function shoot(page, kind) {
   const row = [];
   for (const state of STATES) {
-    const at = await stage(kind, state);
+    const at = await stage(page, kind, state);
     await page.waitForTimeout(state === 'falling' ? 60 : 160);
     const w = 36 * at.k, h = 36 * at.k, file = `${kind}-${state}.png`;
     await page.screenshot({ path: join(OUT, file), clip: { x: at.x - w / 2, y: at.y - h + 6 * at.k, width: w, height: h } });
     row.push(file);
   }
-  shots.push([kind, row]);
+  shots[KINDS.indexOf(kind)] = [kind, row];
 }
+const queue = [...KINDS];
+await Promise.all(Array.from({ length: Math.min(3, KINDS.length) }, async () => {
+  const page = await newGame();
+  while (queue.length) await shoot(page, queue.shift());
+}));
 
 // The contact sheet: a row per kind (its name, then the four states), drawn by the browser itself.
 const cells = shots.map(([kind, row]) => `<tr><th>${MONSTERS[kind].name}<br><small>${kind}, ${MONSTERS[kind].move}</small></th>${row.map((f) => `<td><img src="${f}"></td>`).join('')}</tr>`).join('');
 await writeFile(join(OUT, 'index.html'), `<!doctype html><meta charset="utf-8"><style>body{background:#2b2620;color:#f4ead2;font:14px sans-serif;margin:8px}td,th{padding:2px 6px;text-align:left}img{width:108px;height:108px;image-rendering:pixelated;background:#000}</style><table><tr><th></th>${STATES.map((s) => `<th>${s}</th>`).join('')}</tr>${cells}</table>`);
-const sheet = await ctx.newPage();
+const sheet = await browser.newPage();
 await sheet.setViewportSize({ width: 700, height: 400 });
 await sheet.goto(`file://${join(OUT, 'index.html')}`);
 await sheet.waitForTimeout(300);

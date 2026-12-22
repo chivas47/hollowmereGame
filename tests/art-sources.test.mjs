@@ -13,7 +13,8 @@ const gpl = (path) => readFileSync(path, 'utf8').split('\n').filter((l) => /^\s*
 
 test('every monster shape has its art, a strip of four 24 px frames', () => {
   const shapes = [...new Set(MONSTER_LAYERS.map((l) => l.split('.')[0]))];
-  const names = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4));
+  const names = (dir) => (existsSync(dir) ? readdirSync(dir) : [])   // 186f: every shape is full colour now, so art/monsters/ is gone
+    .filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4));
   const keyed = names('art/monsters'), full = names('art/monsters3');   // 186a: full-colour shapes in art/monsters3/
   assert.deepEqual([...keyed, ...full].sort(), [...shapes].sort(), 'each shape drawn once, in one of the two folders');
   assert.deepEqual(full.sort(), [...MONSTER_FULL].sort(), 'the sheet knows which shapes are full colour');

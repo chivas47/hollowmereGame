@@ -203,10 +203,10 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },   // v368: the Mossmother wears the moss slime's bands, drawn 2.5 times as big
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },   // v388: the Drowned Regent wears the tomb shade's shape, drawn twice as big
-    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], sway: 2, rim: '#ffe08a' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big, its rim gold
-    prismgolem: { code: 'golem', shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff', rim: '#e0d8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big
+    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], sway: 2, rim: '#5a3412' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big; 186f: its rim dark bronze (gold on its gold body did not stand off the sand)
+    prismgolem: { code: 'golem', shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big; 186f: a dark outline (its pale rim matched its body)
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },   // v371: the Ember Wyrm wears the serpent's shape, drawn twice as big
-    boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton', rim: '#f0e8d8' },   // v370: the Bone Abbot wears the bone walker's shape, drawn twice as big
+    boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton' },   // v370: the Bone Abbot wears the bone walker's shape, drawn twice as big; 186f: its dark outline too (a pale rim on pale bone hid its ribs and jaw)
     rimehorn: { code: 'charger', shape: 'ram', shadow: [-8, 16, 0.35], glow: '#d8e8f0', rim: '#e8f0f8' },   // v369: the Rimehorn wears the ram's shape, drawn twice as big
     rootgnawer: { code: 'charger', shape: 'beetle', shadow: [-6, 12, 0.35], rim: '#d8b88a' },   // v367: the Rootgnawer wears the beetle's shape, drawn twice as big
     shambler: { code: 'skeleton', shadow: [-5, 10, 0.35] }, haunt: { code: 'wisp', shadow: [-3, 6, 0.2], bob: 3, glow: '#8ae0d0' },   // v347: the Gravewarden wears the rattler's shape, drawn twice as big
