@@ -11,8 +11,9 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { venueMap } from '../data/venues.js';
 import { CRYPT, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, SARCOPHAGUS, SARCOPHAGUS_OPEN } from '../data/duskmarch.js';
-import { PIECES, PIECE_KEYS, AMBUSH, STONE, TOUGH, BARROW, CATA, GATES, SCONCES, GATE, GATE_OPEN, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN,
+import { PIECES, PIECE_KEYS, STONE, TOUGH, BARROW, CATA, GATES, SCONCES, GATE, GATE_OPEN, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN,
   PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp, OSSUARY_DARK } from '../data/catacombs.js';
+import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { placePlayer } from './world.js';
 import { giveFind } from './gear.js';
 import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
@@ -22,7 +23,7 @@ import { drawFlame, drawSpikes, drawGallery } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
-  cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false } });
+  cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar() });
 const D = () => G.S.dusk;
 const C = () => G.S.dusk.cata;
 
@@ -32,9 +33,9 @@ const PLATES = MAPS.crypt.grid.flatMap((row, y) => row.flatMap((t, x) => (t === 
 
 // What is under way, never saved.
 export const run = { t: 0, zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], cracking: new Map(), fallen: new Set(),
-  ambush: null, ambushBeaten: false, guard: null, guardBeaten: false, warmed: false, boss: null };
+  guard: null, guardBeaten: false, warmed: false, boss: null };
 function resetRun() {
-  Object.assign(run, { zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], ambush: null, ambushBeaten: false, guard: null, guardBeaten: false, warmed: false, boss: null });
+  Object.assign(run, { zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], guard: null, guardBeaten: false, warmed: false, boss: null });
   run.cracking.clear(); run.fallen.clear();
 }
 
@@ -42,7 +43,7 @@ function resetRun() {
 // gates, brazier, cracked floor and sarcophagus.
 export function setPieces() {
   const d = D(), c = d.cata, set = (map, x, y, t) => { MAPS[map].grid[y][x] = t; };
-  set('tangle', CRYPT.chest.x, CRYPT.chest.y, d.pieces.includes('tangle') ? CHEST_OPEN : CHEST);
+  set('tangle', CRYPT.chest.x, CRYPT.chest.y, CHEST_OPEN);   // 203: what it held is in the Briarwild
   set('mournfield', CRYPT.door.x, CRYPT.door.y, d.door ? CRYPT_DOOR_OPEN : CRYPT_DOOR);
   set('mournfield', BARROW.door.x, BARROW.door.y, CRYPT_DOOR_OPEN);   // the north tomb stands open
   set('barrow', BARROW.chest.x, BARROW.chest.y, d.barrowChest ? CHEST_OPEN : CHEST);
@@ -62,13 +63,13 @@ export function setPieces() {
 }
 on('game:loaded', () => {
   const S = me(), f = freshDusk();
-  S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) } };
+  S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) }, briar: cleanBriar(S.dusk?.briar) };
   resetRun(); setPieces();
 });
 on('game:reset', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
 
 // ---- helpers ----
-const tileOf = (who = me()) => [Math.floor(who.x / T), Math.floor(who.y / T)];
+export const tileOf = (who = me()) => [Math.floor(who.x / T), Math.floor(who.y / T)];
 // The open tile nearest (x, y) on the map that is not solid, not an exit, not a trap; and, if given, at least `away`
 // tiles from the farmer.
 function openNear(map, x, y, away = 0) {
@@ -78,10 +79,11 @@ function openNear(map, x, y, away = 0) {
   }
   return [x, y];
 }
-// Creatures at set spots, made tougher underground.
-function raise(map, list, tough = true) {
+// Creatures at set spots, made tougher underground (tough: false, or { hp, dmg } of a place's own).
+export function raise(map, list, tough = true) {
   const made = spawnAt(map, list.map(([kind, x, y]) => { const [a, b] = openNear(map, x, y, 2); return { kind, x: a, y: b }; }));
-  if (tough) for (const m of made) { m.hp = Math.ceil(m.hp * TOUGH.hp); m.dmg = Math.round(m.dmg * TOUGH.dmg); }
+  const k = tough === true ? TOUGH : tough;
+  if (k) for (const m of made) { m.hp = Math.ceil(m.hp * k.hp); m.dmg = Math.round(m.dmg * k.dmg); }
   return made;
 }
 // `n` creatures of weighted `kinds` in a ring round (x, y), out to `r` tiles.
@@ -95,10 +97,10 @@ function ring(map, x, y, kinds, n, r) {
   }
   return list;
 }
-const alive = (foes) => foes.some((m) => slimes.includes(m));
+export const alive = (foes) => foes.some((m) => slimes.includes(m));
 
 // ---- the three pieces ----
-function claim(k) {
+export function claim(k) {
   const d = D();
   if (d.pieces.includes(k)) return;
   d.pieces.push(k); setPieces(); emit('sfx', 'chime');
@@ -108,18 +110,10 @@ function claim(k) {
     : `You found ${PIECES[k].name}. All three pieces of the chapel key! Corvin at the Anvil in town could make them one key again.`);
   changed();
 }
-// The Tangle's chest: the thicket wakes the first time you lift its lid; once they are gone, the piece is yours.
+// The Tangle's old chest, broken open: its piece was dragged off into the Briarwild (203, systems/briarwild.js).
 export function openChest() {
-  const d = D();
-  if (d.pieces.includes('tangle') || d.key) { notify('The old chest is empty.'); return; }
-  if (run.ambush && alive(run.ambush)) { notify('The thicket\'s creatures will not let you near the chest.'); return; }
-  if (!run.ambushBeaten && !run.ambush) {
-    run.ambush = raise('tangle', ring('tangle', CRYPT.chest.x, CRYPT.chest.y, AMBUSH.kinds, AMBUSH.n, AMBUSH.r), false);
-    emit('sfx', 'rustle');
-    notify('The moss heaves as you lift the lid. The thicket wakes around the chest!');
-    return;
-  }
-  claim('tangle');
+  notify(D().pieces.includes('tangle') || D().key ? 'The old chest is empty.'
+    : 'The old chest is smashed in and empty. Hoof prints as wide as your hand, and a trail of torn briar, lead off to the west.');
 }
 // Gloamwood's mossy stone: fast in the ground by day; after dark the dead come up round it.
 export function tryStone() {
@@ -152,7 +146,7 @@ export function useCryptDoor() {
     if (!d.key) {
       const n = d.pieces.length;
       notify(n ? `The crypt door is locked. You have ${n} of the 3 pieces of its key; Corvin at the Anvil could join them once you have them all.`
-        : 'The crypt door is locked. Its keyhole is green with age. They say the sexton\'s key was broken in three and lost across the Duskmarch: the Tangle, Gloamwood, and the north tomb.');
+        : 'The crypt door is locked. Its keyhole is green with age. They say the sexton\'s key was broken in three and lost across the Duskmarch: the Briarwild past the Tangle, Gloamwood, and the north tomb.');
       return;
     }
     d.door = true; setPieces();
@@ -251,9 +245,9 @@ addInteraction(64, ({ tx, ty, mapId }) => {
 // Each visit starts over: the rooms' dead, a fight under way, levers half pulled, fallen floor.
 on('map:changed', (id) => {
   if (!G.S?.dusk) return;
-  const was = { fight: run.fight, ambush: run.ambush, guard: run.guard, pulled: run.pulled.length, fallen: run.fallen.size };
+  const was = { fight: run.fight, guard: run.guard, pulled: run.pulled.length, fallen: run.fallen.size };
   if (id === 'crypt' || id === 'barrow' || id === 'tangle' || id === 'gloamwood') resetRun();
-  else if (was.fight || was.ambush || was.guard) resetRun();
+  else if (was.fight || was.guard) resetRun();
   if (was.fight || was.pulled || was.fallen || id === 'crypt') setPieces();
 });
 on('day:start', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
@@ -281,8 +275,7 @@ addWorldUpdater((dt) => {
   const S = me();
   if (!S?.dusk) return;
   run.t += dt;
-  // the Tangle's ambush and the stone's guard, once beaten
-  if (run.ambush && !alive(run.ambush)) { run.ambush = null; run.ambushBeaten = true; notify('The thicket falls quiet. The chest lies open to you.'); }
+  // the stone's guard, once beaten
   if (run.guard && !alive(run.guard)) { run.guard = null; run.guardBeaten = true; notify('The last of the dead crumbles. The stone lies loose.'); }
   if (S.map === 'barrow') {
     const room = barrowRoom(...tileOf());

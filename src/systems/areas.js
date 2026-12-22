@@ -15,6 +15,7 @@ import { luck } from './buffs.js';
 
 // ground: the tile forage grows on; perDay: spots each morning (Stardew's beach and forest both have a handful).
 export const AREAS = { beach: { ground: 'z', perDay: 5 }, forest: { ground: 'g', perDay: 5 }, mountain: { ground: 'g', perDay: 4 }, grove: { ground: 'g', perDay: 3 }, railway: { ground: 'g', perDay: 3 },
+  briarwild: { ground: 'g', perDay: 6, from: 'forest' },   // 203
   gloamwood: { ground: 'g', perDay: 4, from: 'forest' }, tangle: { ground: 'g', perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
 
 export function spawnAreaForage() {

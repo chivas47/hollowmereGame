@@ -33,6 +33,7 @@ export const LANDMARKS = {
   digsite: 'Fresh dig spots every morning',
   gloamwood: 'Old woods full of weeds to cut, a still pool, creatures by day',   // v303
   tangle: 'A thicket of narrow ways and dead ends, easy to get lost in',
+  briarwild: 'A deep wood of its own: the Combs, the Fen, the Turnabout, and a heart walled in briar',   // 203
   mournfield: 'The old graveyard, its crypts, and the dead who rise after dark',
 };
 

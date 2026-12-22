@@ -70,6 +70,7 @@ const out = await page.evaluate(async () => {
     if (n === 'giving') return over(n, (x, y) => draw(SINKING, x, y, SAND), (x, y) => draw(SAND, x, y));
     if (n === 'sinkhole') return over(n, (x, y) => draw(SINKHOLE, x, y, SAND), (x, y) => draw(SAND, x, y));
     if ((m = n.match(/^slag(\d)$/))) return draw(COOLED, ...at(+m[1]));
+    if ((m = n.match(/^tussock(\d)$/))) return draw('ᛒ', ...at(+m[1]));
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it

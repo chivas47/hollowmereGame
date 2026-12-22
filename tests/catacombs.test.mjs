@@ -1,4 +1,4 @@
-// 97c: the crypt key in three pieces (the Tangle's chest wakes the thicket, Gloamwood's stone gives only after dark
+// 97c: the crypt key in three pieces (203: one at the heart of the Briarwild, Gloamwood's stone gives only after dark
 // and is guarded, the north tomb's bier), Corvin joining them at the Anvil, the north tomb open to anyone, and the
 // chapel catacombs: six zones and the warden's chamber, every solved step saved, a step under way starting over.
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ import { BARROW, CATA, GATES, SCONCES, STONE, TOUGH, GATE, GATE_OPEN, SPIKES, CR
 import { slimes } from '../src/systems/monsters.js';
 import { MONSTERS, HP_SCALE } from '../src/data/monsters.js';
 const WARDEN = MONSTERS.gravewarden;   // v347: the boss is its own creature entry
-import { run, openChest, tryStone, takeBier, openBarrowChest, useCryptDoor, useBarrowDoor, lightSconce, pullLever, useBrazier, openSarcophagus } from '../src/systems/catacombs.js';
+import { run, claim, openChest, tryStone, takeBier, openBarrowChest, useCryptDoor, useBarrowDoor, lightSconce, pullLever, useBrazier, openSarcophagus } from '../src/systems/catacombs.js';
 import { placePlayer } from '../src/systems/world.js';
 import { owns } from '../src/systems/gear.js';
 import { freshFarm } from './setup.mjs';
@@ -29,17 +29,13 @@ const tick = (dt = 0.05, n = 1) => { for (let i = 0; i < n; i++) runUpdaters(dt)
 const tile = (map, [x, y]) => MAPS[map].grid[y][x];
 const kill = () => { slimes.length = 0; };
 
-test('the key is in three pieces: the thicket guards the chest, the stone gives only after dark, the bier in the north tomb', () => {
+test('the key is in three pieces: one was in the Tangle chest, the stone gives only after dark, the bier in the north tomb', () => {
   start();
   go('tangle', CRYPT.chest.x, CRYPT.chest.y + 1);
-  openChest();
-  assert.ok(slimes.length >= 5, `the thicket wakes: ${slimes.length}`);
+  slimes.length = 0; openChest(); openChest();
+  assert.equal(slimes.length, 0, "203: the Tangle's chest is broken open and empty");
   assert.deepEqual(G.S.dusk.pieces, []);
-  openChest();
-  assert.deepEqual(G.S.dusk.pieces, [], 'not while they live');
-  kill(); tick();
-  openChest();
-  assert.deepEqual(G.S.dusk.pieces, ['tangle']);
+  claim('tangle');   // its piece is at the heart of the Briarwild (tests/briarwild.test.mjs)
 
   go('gloamwood', 8, 6, 14 * 60);
   tryStone();
@@ -213,7 +209,7 @@ test('the Gravewarden: shuts you in, calls the dead as it weakens, and once fall
 });
 
 test('saves: the new fields load clean, junk is dropped; an old farm keeps its key, its blade opens every gate, and it steps out of the old crypt', () => {
-  assert.deepEqual(merge({}).dusk, { key: false, door: false, blade: false, barrowChest: false, pieces: [], cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false } });
+  assert.deepEqual(merge({}).dusk, { key: false, door: false, blade: false, barrowChest: false, pieces: [], cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: { fire: false, roots: [], boss: false, chest: false, caches: [] } });
   const junk = merge({ dusk: { pieces: ['tangle', 'tangle', 'moon', 3], cata: { sconces: [0, 9, 'x', 2, 2], levers: 'yes' } } }).dusk;
   assert.deepEqual(junk.pieces, ['tangle']); assert.deepEqual(junk.cata.sconces, [0, 2]); assert.equal(junk.cata.levers, true);
   const step = MIGRATIONS.find((m) => m.v === 12);

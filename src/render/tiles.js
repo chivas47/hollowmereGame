@@ -19,6 +19,7 @@ import { PAL } from '../data/seasons.js';
 import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
+import { BRIAR_ART } from './briarwild.js';   // 203
 
 const SNOW = '#f2f6f8';
 
@@ -1520,6 +1521,7 @@ export const PROP_ART = {
   'ʊ': oldChest, 'ʖ': oldChestOpen, 'ʞ': cryptDoor, 'ʡ': cryptDoorOpen, 'ʚ': coffin, 'ʛ': sarcophagus, 'ʜ': (g, x, y, p) => sarcophagus(g, x, y, p, true),   // 97a
   'ʩ': gate, 'ʪ': (g, x, y, p) => gate(g, x, y, p, true), 'ʫ': sconce, 'ʬ': (g, x, y, p) => sconce(g, x, y, p, true), 'ʭ': lever, 'ʮ': (g, x, y, p) => lever(g, x, y, p, true),   // 97c
   'ʯ': plaque, 'ʰ': spikePlate, 'ʱ': crumble, 'ʲ': pit, 'ʳ': brazier, 'ʴ': (g, x, y, p) => brazier(g, x, y, p, true), 'ʵ': bier, 'ʶ': (g, x, y, p) => bier(g, x, y, p, true), 'ʷ': bones,
+  ...BRIAR_ART,   // 203
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
@@ -1533,6 +1535,7 @@ export const PROP_GROUND = {
   'ʊ': 'grass:149', 'ʖ': 'grass:149', 'ʞ': 'grass:151', 'ʡ': 'grass:151', 'ʚ': 'floor', 'ʛ': 'floor', 'ʜ': 'floor',   // 97a
   'ʩ': 'floor', 'ʪ': 'floor', 'ʫ': 'wall', 'ʬ': 'wall', 'ʭ': 'wall', 'ʮ': 'wall', 'ʯ': 'wall', 'ʰ': 'floor', 'ʱ': 'floor', 'ʲ': 'floor',   // 97c
   'ʳ': 'floor', 'ʴ': 'floor', 'ʵ': 'floor', 'ʶ': 'floor', 'ʷ': 'floor',
+  ...Object.fromEntries(Object.keys(BRIAR_ART).map((t) => [t, 'grass:157'])),   // 203
   ...Object.fromEntries(Object.keys(SCENERY_ART).map((t, i) => [t, `grass:${101 + 2 * i}`])),   // v195
 };
 function propGround(t, g, x, y, p) {
@@ -1572,7 +1575,7 @@ export const PIECE_PICK = {
   [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
   [ICE.tile]: (x, y, p) => [`ice${pickOf(x, y, 4)}`, ...edges('ice', joins(p, x, y, ICE_SHEET))],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
-  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
+  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ᛒ': (x, y) => [`tussock${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], 'ʲ': (x, y) => [`pit${x % 3}${y % 2}`],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);

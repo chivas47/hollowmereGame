@@ -721,6 +721,22 @@ ART = {
     '..UttttttttttU..',
     '..UUUUUUUUUUUU..',
   ],
+  # 203: the Thornback: a boar on its plinth, thorns down its back, moss on its shoulder.
+  'statue_thornback': [
+    '...t..t..t......',
+    '..tut.t.tut.....',
+    '..tuuuuuuuut....',
+    '.tuggTTTTTTuut..',
+    '.tTTTTTTTTuZut..',
+    '.tTTTTTTTTuuuut.',
+    '.tTTTTTTTTtuutu.',
+    '..tTTttttTTt....',
+    '..tTt....tTt....',
+    '...UttttttttU...',
+    '..UTTTTTTTTTTU..',
+    '..UttttttttttU..',
+    '..UUUUUUUUUUUU..',
+  ],
   # v41: the recycler: a grey grinder with a hopper, the green mark of things made new and its gear.
   'recycler': [
     '...nmmmmmmmmn...',
@@ -741,7 +757,7 @@ ORDER = ['emberbomb', 'blastbomb', 'greatbomb', 'slimepress', 'chest', 'bigchest
          'sprinkler2', 'sprinkler3', 'crock', 'churn', 'vat', 'brewbarrel', 'eggpress', 'loom', 'oilpress', 'beebox', 'gemcopier', 'dryer',
          'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
          'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',
-         'statue_rootgnawer', 'statue_drownedregent', 'statue_tombking', 'statue_prismgolem', 'statue_emberwyrm', 'statue_boneabbot', 'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'recycler']
+         'statue_rootgnawer', 'statue_drownedregent', 'statue_tombking', 'statue_prismgolem', 'statue_emberwyrm', 'statue_boneabbot', 'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'statue_thornback', 'recycler']
 BOTTOM = 29   # each object's last row; its outline is on row 30 and its shadow on row 31
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
