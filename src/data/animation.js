@@ -98,17 +98,43 @@ export const HIT_STOPS = { crit: 0.09, finisher: 0.08, defeat: 0.1 };
 // `up` px off the ground, both over its 0.25 s hurt time. A defeat shakes the screen by `defeatShake`.
 export const STRUCK = { x: 0.3, y: 0.25, up: 3, defeatShake: 1.2 };
 // v280: swing trails by weapon kind (render/animation.js drawHeld): tail: degrees of arc behind the blade; fin: the
-// finisher's colour; spark: a bright dot at the blade's tip while it moves.
+// finisher's colour; mid and rim: the tones beside the white core (189).
 // v412: the trail is a filled crescent, a smear (thick at the blade, tapering behind it, like a hand-drawn smear
 // frame); width: its thickness at the blade in px; rim: the soft outer edge's colour. v419: the dagger's too (it had
 // three thin stroked streaks), a thin, short, sharp one, so every weapon's trail is a smear.
 export const TRAILS = {
-  sword:  { tail: 110, width: 9, rim: '#a9bfff', fin: '#ffe08a', spark: true },
-  dagger: { tail: 75, width: 4, rim: '#c9d6ff', fin: '#ffe08a', spark: true },
-  club:   { tail: 110, width: 8, rim: '#c8b88f', fin: '#ffd36a', spark: false },
-  staff:  { tail: 140, width: 6, rim: '#8fc8e8', fin: '#9fe8f0', spark: false },   // v402
-  tool:   { tail: 80, width: 3, rim: '#e8e0cc', fin: '#e8e0cc', spark: false, faint: 0.45 },   // v424: hoe, pick and axe, a faint smear (faint: its opacity)
+  sword:  { tail: 110, width: 8, mid: '#dbe6ff', rim: '#8fa8f0', fin: '#ffc94a' },
+  dagger: { tail: 75, width: 5, mid: '#e6eeff', rim: '#a9bfff', fin: '#ffc94a' },
+  club:   { tail: 100, width: 10, chop: 15, mid: '#f4e6c0', rim: '#c8a868', fin: '#ffb84a' },   // chop: how wide its slam's light is, end on
+  staff:  { tail: 140, width: 6, mid: '#d8f0ff', rim: '#8fc8e8', fin: '#7fd8e8' },   // v402
+  tool:   { tail: 80, width: 3, mid: '#f4eedd', rim: '#e8e0cc', fin: '#e8e0cc', faint: 0.45 },   // v424: hoe, pick and axe, a faint smear (faint: its opacity)
 };
+// 189: weapons with a character of their own: mid and rim colour their trail (a temper tier's glow takes the rim, a
+// finisher is gold for all), motes come off the point as they swing, `rate` a second, and `spray` of them fly from a
+// hit. drift: how fast motes rise (negative: they fall, as petals and splinters).
+export const WEAPON_LOOK = {
+  cutlass:      { mid: '#e0ffe8', rim: '#57c094', motes: ['#8cca9e', '#c4ebbc'], drift: 14 },
+  duneblade:    { mid: '#f4d8ff', rim: '#a85ae0', motes: ['#a85ae0', '#e88cf0', '#ffdcff'], drift: -40 },
+  gravewarden:  { mid: '#e4ffe0', rim: '#50c880', motes: ['#80f090', '#c8ffc0'], drift: 26 },
+  mitefang:     { mid: '#fff0b8', rim: '#f6a03c', motes: ['#94c044', '#c4e070'], drift: -60 },
+  ashstaff:     { motes: ['#98c4f0', '#d4ecff'], drift: 16 },
+  thornstaff:   { mid: '#f4ffd0', rim: '#94c044', motes: ['#f04440', '#ff8060', '#94c044'], drift: -30 },
+  crystalstaff: { mid: '#d4fcff', rim: '#48b0f4', motes: ['#8ce4fc', '#ffffff', '#48b0f4'], drift: 18 },
+};
+export const WEAPON_MOTES = { rate: 45, spray: 5 };
+// 189: how a blow lands, by weapon kind, so you can tell a cut from a crack on the head. mark: gash, a cut across the
+// creature; pierce, a thin line in the way it was struck and out the far side; pow, a blunt burst with a ring of dust.
+// len: its size in px; life: seconds; sparks: bright ones thrown; shake: the screen's, on every hit. A finisher's mark
+// is `big` times the size.
+export const BLOWS = {
+  sword:  { mark: 'gash', len: 18, life: 0.18, sparks: 4 },
+  dagger: { mark: 'pierce', len: 20, life: 0.14, sparks: 3 },
+  club:   { mark: 'pow', len: 9, life: 0.2, sparks: 3, dust: 5, shake: 1.2 },
+  staff:  { mark: 'pow', len: 7, life: 0.18, sparks: 3, dust: 3 },
+  big: 1.4,
+};
+// 189: a weapon swung into rock: sparks and chips where they meet.
+export const CLINK = { sparks: 5, chips: 3 };
 // v280: the mark a blade leaves where it lands: a bright line `len` px across the creature for `life` s; a
 // critical hit leaves two, crossed, in `critCol`.
 // v281 (roadmap 93b): getting hit. low: the share of top health under which the screen's edges pulse red and, in a
@@ -127,7 +153,7 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // up to 8 px either side, and with a sword about 34 px ahead (v418, Nuno: the stab needed you too close; v414's
 // 1.1x gave 31, v412's 1.3x gave 36). The streak is that line
 // drawn at the hand's height, lowered `drop` px.
-export const CHOP = { back: 0.7, reach: 16, width: 7, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
+export const CHOP = { back: 0.7, reach: 16, width: 9, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
 // v419: the dagger's lunging stab (COMBO step with stab). It is judged on the ground like the chop (CHOP.hit's
 // margins): a line from CHOP.hit.from px out to the weapon's reach times the step's reach plus CHOP.hit.tip, so a
 // dagger's reaches about 37 px ahead, as far as the circle it replaced (12 + 13 px, times 1.5), but 8 px either

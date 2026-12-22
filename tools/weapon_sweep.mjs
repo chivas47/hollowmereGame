@@ -71,7 +71,7 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
   Object.assign(G.S, { map: 'farm', x: 12 * 16 + 8, y: 9 * 16 + 12, time: 12 * 60, weather: 'sun', debris: {} });
   G.S.firstWeek.guide.off = G.S.firstWeek.over = true;
   const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  const DIRS = ['right', 'down', 'left', 'up'], CUT = [0.12, 0.3, 1], W = 60, H = 64, Z = 3, LEFT = 150, TOP = 20;
+  const DIRS = ['right', 'down', 'left', 'up'], CUT = [0.12, 0.3, 1], W = 84, H = 74, Z = 3, LEFT = 150, TOP = 20;
   const cols = DIRS.length * (CUT.length + 1), cv = document.createElement('canvas');
   cv.width = LEFT + cols * W * Z; cv.height = TOP + keys.length * H * Z;
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -83,7 +83,7 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
     Object.assign(G.anim, { key: art, t: G.anim.dur * Math.min(p, 0.999), hold: 1e9 });
     await frame();
     const v = views()[0];
-    c.drawImage(game, Math.round(G.S.x - v.cam - W / 2), Math.round(G.S.y - v.camY - 42), W, H, x, y, W * Z - 2, H * Z - 2);
+    c.drawImage(game, Math.round(G.S.x - v.cam - W / 2), Math.round(G.S.y - v.camY - 46), W, H, x, y, W * Z - 2, H * Z - 2);
   };
   for (const [n, k] of keys.entries()) {
     const { kind, name } = WEAPONS[k], steps = COMBO[kind], art = weaponArt(k, tier), y = TOP + n * H * Z;
@@ -94,7 +94,7 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
       if (!n) c.fillText(dir, x + 4, 14);
       for (const [i, p] of CUT.entries()) await shoot(kind, steps[0], false, art, dir, p, x + i * W * Z, y);
       const st = steps.find((s) => s.chop || s.stab || s.slam) || steps[1];
-      await shoot(kind, st, st === steps[steps.length - 1], art, dir, st.stab ? 0.5 : 0.75, x + CUT.length * W * Z, y);
+      await shoot(kind, st, st === steps[steps.length - 1], art, dir, st.slam ? 0.65 : 0.5, x + CUT.length * W * Z, y);
     }
   }
   G.anim = null;

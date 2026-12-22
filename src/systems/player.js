@@ -141,14 +141,14 @@ function drawBody(c, x, y, moving) {
   const held = a && SWUNG.has(a.kind);
   const behind = held && heldBehind(a);
   const trails = behind && trailBehind(a);
-  if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: trails });
+  if (behind) drawHeld(c, a, x + ox, y + oy, null, { drawEffects: trails, look: pal });
   if (mine() && a?.kind !== 'rod' && me().dir === 'up') drawRod(c, x, y, me().dir, rodBend());
   const tail = !a && M.tail, still = !a && !moving && !tail && !mine() && M.idle > 0.4;
   const idle = still ? idleOf(ME) : null, pose = idle ? idlePose(idle.kind, idle.k, me().dir) : null;
   const dir = a ? a.dir : tail ? tail.a.dir : pose ? pose.dir : shown();
   const body = still ? standing(pose || { rise: 0, step: 0, tilt: 0 }, leanOf(ME), breathOf(MY_BREATH, performance.now() / 1000)) : {};
   const tailBehind = !!tail && tail.a.kind === 'sword' && heldBehind(tail.a);
-  if (tailBehind) { c.save(); c.globalAlpha = tail.t / MOTION.lower; drawHeld(c, tail.a, x, y, null, { drawEffects: false }); c.restore(); }   // 187: a weapon that ended behind you fades there
+  if (tailBehind) { c.save(); c.globalAlpha = tail.t / MOTION.lower; drawHeld(c, tail.a, x, y, null, { drawEffects: false, look: pal }); c.restore(); }   // 187: a weapon that ended behind you fades there
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
   drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
   if (face) drawFace(c, hx, hy, dir, pal, face.kind, face.k);
@@ -163,7 +163,7 @@ function drawBody(c, x, y, moving) {
   if (a?.kind === 'crafted') drawCrafted(c, x, y, a.item, a.t / a.dur);
 }
 function drawCarried(c, a, x, y, look, drawItem = true, drawEffects = true) {
-  drawHeldPose(c, { px: x, py: y, dir: a.dir, look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects }));
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects, look }));
 }
 function drawRodCarried(c, x, y, dir, bend, look, drawPole = true) {
   let tip;

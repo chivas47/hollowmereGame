@@ -459,6 +459,7 @@ export const GAME_MODULES = [
   './data/music.js',
   './data/personSheet3.js',
   './render/heldArt.js',
+  './render/smear.js',
   './data/surfaces.js',
   './data/bands.js',
   './data/topics.js',

@@ -262,7 +262,7 @@ function drawPartnerBody(c) {
   const rod = G.fishing?.p2 && a?.kind !== 'rod';   // their line is out: the rod held out over the water
   const behind = held && heldBehind(a);
   const trails = behind && trailBehind(a);
-  if (behind) drawHeld(c, a, p.x, p.y, null, { drawEffects: trails });
+  if (behind) drawHeld(c, a, p.x, p.y, null, { drawEffects: trails, look: G.S.partner.look });
   if (rod && dir === 'up') drawRod(c, p.x, p.y, dir, rodBend());
   drawPerson(c, p.x, p.y, dir, p.moving && !a, p.walkT, G.S.partner.look, lean(p.x));
   if (held) drawPartnerCarried(c, a, p.x, p.y, !behind, !trails);
@@ -270,7 +270,7 @@ function drawPartnerBody(c) {
   if (a?.kind === 'rod') p.rodTip = handPoint(p.x, p.y, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
 }
 function drawPartnerCarried(c, a, x, y, drawItem = true, drawEffects = true) {
-  drawHeldPose(c, { px: x, py: y, dir: a.dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects }));
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look: G.S.partner.look, pose: 'oneHanded' }, (_, grip) => drawHeld(c, a, x, y, grip, { drawItem, drawEffects, look: G.S.partner.look }));
 }
 function drawPartnerRod(c, x, y, dir, drawPole = true) {
   let tip;

@@ -1,0 +1,67 @@
+// 189: the hand rides a weapon's swing on an arm, both hands hold a two-handed weapon, and each kind of blow lands its own way.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { G } from '../src/core/game.js';
+import { COMBO, BLOWS, WEAPON_LOOK } from '../src/data/animation.js';
+import { SECOND_HAND } from '../src/data/holding.js';
+import { GEAR_BASES } from '../src/data/gear.js';
+import { WEAPONS } from '../src/data/weapons.js';
+import { swingHand } from '../src/render/animation.js';
+import { armsOf, drawArm, drawFist, foldArm } from '../src/render/holding.js';
+import { crescent, tongue, gash, pow } from '../src/render/smear.js';
+import { swingLook, strikeArea, spawnSlimes, slimes } from '../src/systems/monsters.js';
+import { placePlayer } from '../src/systems/world.js';
+import { freshFarm } from './setup.mjs';
+
+const DIRS = ['down', 'up', 'left', 'right'], LOOK = { skin: '#d9a37e', shirt: '#5d7a4a' };
+const swings = () => Object.entries(COMBO).filter(([, s]) => Array.isArray(s)).flatMap(([kind, steps]) => steps.flatMap((st, i) => DIRS.map((dir) => ({ kind: 'sword', dir, ...swingLook(kind, st, i === steps.length - 1, 1) }))));
+const recorder = () => { const out = []; return { out, fillRect(x, y, w, h) { out.push([x, y, w, h, this.fillStyle]); } }; };
+
+test('the hand moves with every swing, never further from the body than an arm', () => {
+  for (const a of swings()) {
+    const at = [0, 0.25, 0.5, 0.75, 1].map((p) => swingHand(a, p)), far = Math.max(...at.map((q) => Math.hypot(q.x - at[0].x, q.y - at[0].y)));
+    assert.ok(far >= 3, `${a.weapon} ${a.dir}: the hand travels (${far.toFixed(1)} px)`);
+    const max = 9 + (a.thrust || 0);
+    for (const q of at) assert.ok(Math.abs(q.x) <= max + 2 && Math.abs(q.y + 8) <= max, `${a.weapon} ${a.dir}: in arm's reach (${q.x}, ${q.y})`);
+  }
+});
+
+test('facing left is the mirror of facing right', () => {
+  const all = swings();
+  for (const [i, a] of all.entries()) if (a.dir === 'left') for (const p of [0, 0.4, 1]) {
+    const l = swingHand(a, p), r = swingHand(all[i + 1], p);
+    assert.equal(all[i + 1].dir, 'right');
+    assert.ok(Math.abs(l.x + r.x) < 1e-9 && Math.abs(l.y - r.y) < 1e-9);
+  }
+});
+
+test('both hands are on exactly the weapons that take both hands', () => {
+  for (const [k, w] of Object.entries(WEAPONS)) assert.equal(!!(SECOND_HAND[k] ?? SECOND_HAND[w.kind]), GEAR_BASES[k].hands === 2, k);
+});
+
+test('arms, folded hands and light are whole pixels', () => {
+  const c = recorder(), cols = { core: '#ffffff', mid: '#eeeeee', rim: '#aaaaff' };
+  for (const dir of DIRS) for (const arm of Object.values(armsOf(LOOK, dir))) { foldArm(c, 50, 50, arm, LOOK); drawArm(c, 50 + arm.shoulder[0], 50 + arm.shoulder[1], 58, 41, LOOK); }
+  drawFist(c, 58, 41, LOOK);
+  const n = c.out.length;
+  crescent(c, { cx: 50, cy: 50, squash: 0.6, tail: -1, tip: 1, R: 24, w: 8, cols });
+  tongue(c, { x0: 50, y0: 50, ang: 0.2, L: 20, w: 6, cols });
+  gash(c, { x: 50, y: 50, ang: 1, len: 18, w: 3, cols });
+  pow(c, { x: 50, y: 50, len: 9, k: 1, cols });
+  assert.ok(c.out.length > n + 40, 'the light is drawn');
+  for (const q of c.out) assert.ok(q.slice(0, 4).every(Number.isInteger), `${q}`);
+});
+
+test('a blade leaves a cut and a blunt weapon a burst, in the weapon\'s own colour', () => {
+  for (const k of Object.keys(WEAPONS)) {
+    freshFarm({ weapon: k });
+    G.paused = false; placePlayer('farm', 6, 9, 'right'); spawnSlimes('farm', 1); slimes.length = 1;
+    Object.assign(slimes[0], { x: G.S.x + 12, y: G.S.y, hp: 1000, frozen: 0 });
+    G.fx.parts.length = 0;
+    strikeArea(G.S.x + 12, G.S.y - 4, 30, 1);
+    const blunt = BLOWS[WEAPONS[k].kind].mark === 'pow';
+    assert.equal(G.fx.parts.some((q) => q.pow), blunt, `${k}: a burst only if blunt`);
+    assert.equal(G.fx.parts.some((q) => q.slash), !blunt, `${k}: a cut only if a blade`);
+  }
+  for (const k of Object.keys(WEAPON_LOOK)) assert.ok(WEAPONS[k], `${k} is a weapon`);
+});
