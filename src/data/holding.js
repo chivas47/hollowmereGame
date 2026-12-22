@@ -26,5 +26,6 @@ export const SWING_ARMS = {
   up:    { pivot: [0, -9], reach: 7, raised: [-6, -9], struck: [-4, -13], guard: [0, -1] },
 };
 // 189: weapons swung with both hands: where the second is, px along the weapon from the first (behind it, towards the
-// pommel). By weapon, else by kind (the two-handed ones of data/gear.js).
-export const SECOND_HAND = { greatsword: -4, club: -4, staff: -7 };
+// pommel). By weapon, else by kind (the two-handed ones of data/gear.js). Tools: the first holds the haft's end, the
+// second is further up it.
+export const SECOND_HAND = { greatsword: -4, club: -4, staff: -7, hoe: 5, pick: 5, axe: 5 };

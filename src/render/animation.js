@@ -51,7 +51,7 @@ export function contactAt(a) {
   return a.strike + (1 - Math.cbrt(1 - TOOL_CONTACT)) / 1.6 * (1 - a.strike);
 }
 // v424: a swing's trail: its weapon's; the sword used as a sickle keeps the sword's, tools a faint one of their own.
-const tipOf = (a) => (a.kind === 'sword' && heldFlat(a.key)?.tip) || 0;   // 187: how far the weapon in hand reaches, so its trail starts at its point
+const tipOf = (a) => (HAFTED.has(a.kind) ? HAFT : (a.kind === 'sword' && heldFlat(a.key)?.tip) || 0);   // 187: how far the weapon in hand reaches, so its trail starts at its point
 const trailOf = (a) => TRAILS[a.weapon] || (a.kind === 'sword' ? TRAILS.sword : TRAILS.tool);
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
@@ -86,7 +86,7 @@ export function bladePose(a, p) {
 // behind you); a chop is raised over the back first, behind you unless we see your back.
 export function heldBehind(a) {
   const away = a.dir === 'up';
-  if (a.kind !== 'sword') return away;
+  if (a.kind !== 'sword' && !HAFTED.has(a.kind)) return away;
   const pose = bladePose(a, Math.min(1, a.t / a.dur));
   if (a.chop) return pose.len < 0 ? !away : away;
   if (a.sweep) return Math.sin((FACE[a.dir] + pose.ang) * RAD) < -0.05;
@@ -98,6 +98,7 @@ export function heldBehind(a) {
 // round the shoulder with a sweep (on the ground's ellipse) or an upright swing, from over the shoulder to out in front
 // with a chop, and out along the thrust with a stab. pivot: what the hand circles (null when it goes in a line).
 export function swingHand(a, p) {
+  if (UPRIGHT.has(a.kind)) return { x: HAND_ANCHORS[a.dir][0], y: HAND_ANCHORS[a.dir][1], pivot: null };   // a can or a pan is tipped, not swung
   const m = a.dir === 'left' ? -1 : 1, arm = SWING_ARMS[a.dir === 'left' ? 'right' : a.dir], [ax, ay] = HAND_ANCHORS[a.dir];
   if (a.thrust) { const out = Math.sin(p * Math.PI) * a.thrust, [ux, uy] = REACH[a.dir]; return { x: ax + ux * m * out, y: ay + uy * out, pivot: null }; }
   if (a.from === a.to) return { x: ax + arm.guard[0] * m, y: ay + arm.guard[1], pivot: null };   // held up: the sword's block
@@ -117,34 +118,36 @@ export function weaponTip(a, p) {
 // 187: how a frame's two passes share the trail: a cut that starts behind you trails there too, not across your face. A
 // spin's circles you and a swing away from you would hide behind your head, so those stay in front.
 // 189: a chop or a stab away from you comes out past your head, light and all.
-export const trailBehind = (a) => a.kind === 'sword' && (a.dir === 'up' ? !!(a.chop || a.thrust) : !!a.sweep && !a.spin) && heldBehind(a);
+export const trailBehind = (a) => (a.kind === 'sword' || HAFTED.has(a.kind)) && (a.dir === 'up' ? !!(a.chop || a.thrust) : !!a.sweep && !a.spin) && heldBehind(a);
 
 // The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail, sweep, chop}.
 // look: whose hands it is in, for a weapon's arms (189).
 export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true, look = null } = {}) {
-  if (a.kind === 'sword' && heldFlat(a.key)) { drawWeapon(c, a, Math.round(px), Math.round(py), { drawItem, drawEffects, look }); return true; }   // true: its hands are drawn
+  if (armed(a, look)) { drawWeapon(c, a, Math.round(px), Math.round(py), { drawItem, drawEffects, look }); return true; }   // true: its hands are drawn
   const p = Math.min(1, a.t / a.dur);
-  const pose = bladePose(a, p), ang = pose.ang;
+  const pose = bladePose(a, p);
   if (drawEffects && a.trail && p > a.strike) drawLight(c, a, p, Math.round(px), Math.round(py));
   c.save();
   handFrame(c, px, py, a.dir);
   if (a.thrust) c.translate(Math.sin(p * Math.PI) * a.thrust, 0);
-  if (UPRIGHT.has(a.kind)) {
-    c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); drawGrip?.();
-    c.restore(); return;
-  }   // held level and tilted
-  if (pose.len !== 1) { c.rotate(ang * RAD); c.scale(pose.len, 1); c.rotate(45 * RAD); }   // v412: foreshortened
-  else c.rotate((ang + 45) * RAD);
-  if (drawItem) c.drawImage(sprite(artOf(a), a.key), -4, -12);
+  drawTool(c, a, pose, drawItem);
   drawGrip?.();
   c.restore();
 }
+// A tool's picture in the hand's frame, turned to pose.
+function drawTool(c, a, { ang, len }, drawItem = true) {
+  if (UPRIGHT.has(a.kind)) { c.rotate(ang * RAD); if (drawItem) c.drawImage(sprite(a.kind, a.key), -3, -10); return; }   // held level and tilted
+  if (len !== 1) { c.rotate(ang * RAD); c.scale(len, 1); c.rotate(45 * RAD); }   // v412: foreshortened
+  else c.rotate((ang + 45) * RAD);
+  if (drawItem) c.drawImage(sprite(artOf(a), a.key), -4, -12);
+}
+// 189: and the tools, from their hotbar pictures.
 // 187: a weapon from its own in-hand drawing, turned pixel by pixel (heldArt.js). 189: with the arms that swing it, a
 // sleeve from each shoulder to a fist closed on the grip; a two-handed weapon (SECOND_HAND) has the other hand on it
 // too. The sprite's own arms hang still, so the hand of each arm in use is folded into its sleeve, after the body.
 function drawWeapon(c, a, x, y, { drawItem, drawEffects, look }) {
-  const p = Math.min(1, a.t / a.dur), pose = bladePose(a, p), h = swingHand(a, p), hx = x + Math.round(h.x), hy = y + Math.round(h.y);
-  const grip = SECOND_HAND[String(a.key).split(':')[0]] ?? SECOND_HAND[a.weapon], arms = look ? armsOf(look, a.dir) : null;
+  const p = Math.min(1, a.t / a.dur), flat = a.kind === 'sword', pose = bladePose(a, p), h = swingHand(a, p), hx = x + Math.round(h.x), hy = y + Math.round(h.y);
+  const grip = flat ? SECOND_HAND[String(a.key).split(':')[0]] ?? SECOND_HAND[a.weapon] : SECOND_HAND[a.kind], arms = look ? armsOf(look, a.dir) : null;
   const behind = heldBehind(a);
   if (arms && !behind) { foldArm(c, x, y, arms.main, look); if (grip) foldArm(c, x, y, arms.off, look); }
   if (drawEffects && a.trail && p > a.strike) drawLight(c, a, p, x, y);
@@ -157,7 +160,8 @@ function drawWeapon(c, a, x, y, { drawItem, drawEffects, look }) {
   const ox = hx + Math.round(Math.cos(t) * (grip || 0) * pose.len * m), oy = hy + Math.round(Math.sin(t) * (grip || 0) * pose.len);
   if (arms && grip) drawArm(c, x + arms.off.shoulder[0], y + arms.off.shoulder[1], ox, oy, look);
   c.save(); c.translate(hx, hy); if (m < 0) c.scale(-1, 1);
-  c.drawImage(heldPicture(a.key, FACE[a.dir] + pose.ang, pose.len), -HELD_C, -HELD_C);
+  if (flat) c.drawImage(heldPicture(a.key, FACE[a.dir] + pose.ang, pose.len), -HELD_C, -HELD_C);
+  else { c.rotate(FACE[a.dir] * RAD); drawTool(c, a, pose); }
   c.restore();
   if (!arms) return;
   drawArm(c, x + arms.main.shoulder[0], y + arms.main.shoulder[1], hx, hy, look);
@@ -170,6 +174,10 @@ function drawWeapon(c, a, x, y, { drawItem, drawEffects, look }) {
 export const artOf = (a) => (a.chop && a.endOn && ready(TOOLS_SHEET.sheet) ? a.endOn : a.weapon || a.kind);
 const REACH = { right: [1, 0], left: [1, 0], down: [0, 1], up: [0, -1] };   // the way an arm goes out, left mirrored
 const UPRIGHT = new Set(['can', 'pan']);
+const HAFTED = new Set(['hoe', 'pick', 'axe']);   // 189: swung overhead in both hands
+// Whether a's hands are drawn on arms: a weapon once its drawing has loaded, and the tools when we know whose hands.
+const armed = (a, look) => (a.kind === 'sword' ? !!heldFlat(a.key) : !!look && (HAFTED.has(a.kind) || UPRIGHT.has(a.kind)));
+const HAFT = 13;   // px from the hand to a hafted tool's head
 export function heldAngle(a, p) {
   return bladePose(a, p).ang;
 }
@@ -188,8 +196,8 @@ const trailCols = (a) => {
 };
 // The light of animation a at progress p, for a farmer standing at (x, y).
 function drawLight(c, a, p, x, y) {
-  const tr = trailOf(a), flat = a.kind === 'sword' && heldFlat(a.key), m = a.dir === 'left' ? -1 : 1, k = (p - a.strike) / (1 - a.strike);
-  const h = flat ? swingHand(a, p) : { x: HAND_ANCHORS[a.dir][0], y: HAND_ANCHORS[a.dir][1] }, cols = trailCols(a);
+  const tr = trailOf(a), swung = HAFTED.has(a.kind) || (a.kind === 'sword' && heldFlat(a.key)), m = a.dir === 'left' ? -1 : 1, k = (p - a.strike) / (1 - a.strike);
+  const h = swung ? swingHand(a, p) : { x: HAND_ANCHORS[a.dir][0], y: HAND_ANCHORS[a.dir][1] }, cols = trailCols(a);
   c.save(); c.globalAlpha = tr.faint ?? 1;
   const pose = bladePose(a, p);
   if (a.chop) {   // v412: the chop, a tongue of light along the blade as it comes over from behind the head

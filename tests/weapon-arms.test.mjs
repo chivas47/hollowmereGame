@@ -65,3 +65,14 @@ test('a blade leaves a cut and a blunt weapon a burst, in the weapon\'s own colo
   }
   for (const k of Object.keys(WEAPON_LOOK)) assert.ok(WEAPONS[k], `${k} is a weapon`);
 });
+
+test('the hoe, pick and axe start over the shoulder and come down in front, behind the farmer until they do', async () => {
+  const { SWINGS, CHOP } = await import('../src/data/animation.js');
+  const { heldBehind } = await import('../src/render/animation.js');
+  for (const kind of ['hoe', 'pick', 'axe']) for (const dir of DIRS) {
+    const end = dir === 'up' || dir === 'down', a = { kind, ...SWINGS[kind], dir, ...(end ? { chop: true, from: CHOP.arc[0], to: CHOP.arc[1] } : {}) };
+    const up = swingHand(a, a.strike), down = swingHand(a, 1);
+    assert.ok(Math.hypot(up.x - down.x, up.y - down.y) >= 4, `${kind} ${dir}: the hands travel`);
+    if (dir !== 'up') { assert.ok(up.y < down.y, `${kind} ${dir}: downwards`); assert.equal(heldBehind({ ...a, t: a.strike * a.dur }), true); assert.equal(heldBehind({ ...a, t: a.dur }), false); }
+  }
+});
