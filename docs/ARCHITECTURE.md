@@ -108,6 +108,7 @@ src/
     vignettes.js      v111: VIGNETTES, the small stories outdoors per map (tile, art key, text, words by season; 205: w or feet for more tiles, on: 'P' to stand on a path, night, lines with by day, week or hour, use and does), VIGNETTE and VIGNETTE_PATH (the tiles), feetOf(v)
     park.js           205: PARK, the boxes of the town's park (ring, pond, island, bridges, links) and its walled garden, read by data/maps.js
     sights.js         205: SIGHTS (the town's stories, counted), TRAIL and TREASURE (Pip's papers), FINDS and HIDES (the daily find), BOWLS
+    elders.js         206: the great trees at the maps' edges: ELDER (sizes), ELDER_GLOW (colours by map), ELDER_SHINE, eldersIn(mapId, map, covered) (where they stand)
     traditions.js     v110: the wishing stone (STONE, STONE_TILE, BLESSINGS) and the Lantern Float (FLOAT: day, hours, the neighbours' spots on the beach, lines), floatOn()
     hints.js          HINTS (id, when(S, facts), text) most pressing first, TOOL_TIPS, STUCK_PRESSES (v101)
     animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SLAM (v420 the club's slam: when it lands, its cracks and dust), WHIRL (v421 the staff's spin and Sweep), DASH (v422 the sword spin's slide), TOOL_CONTACT and IMPACT_FX (v424 when and how a tool lands), SWINGS overhead (v424), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
@@ -299,6 +300,7 @@ src/
     wing.js           the town reacts to the old wing (boards, planter, flowers, fountain, smoke, bunting, plaque; the Ashgrove look) and the cart line; solid Ž and Ç tiles placed as rooms are done (v108)
     vignettes.js      small stories outdoors: solid Ѫ tiles set on open ground at load, drawn per art key with the season, Use reads them (v111)
     sights.js         205: looking round the town: propWords(map, x, y, season), findToday(day), takeFind(); G.S.sights = { seen, trail, find }; the counting and the treasure hunt on sight:read
+    elders.js         206: draws the great trees among everyone (see-through over a farmer), their glow and motes, their light; eldersOf(mapId), which render/renderer.js leaves out of the background
     stalls.js         Saturday stalls on the town green (stallsOpen, sellerOf weekly rotation, buyStall at twice sell; raises ʂ once funded) (v165)
     traditions.js     the wishing stone (solid Ӂ in the village at load, bless() sets G.S.blessing, read by buffs.js) and the Lantern Float on the beach (setLantern(), floatLights() for nightlights.js; npcs.js walks neighbours there) (v110, G.S.traditions)
     signs.js          signposts and notices outdoors: solid Ş tiles set on open ground at load, Use reads them (v107)
@@ -322,6 +324,7 @@ src/
     shadows.js        roadmap 138c: drawShadow(c, s, a): the watcher, creeper and lunger, our own smoke art
     brush.js          205: Brush, a pixel buffer for prop art (dots, leaves, blooms, outline, snow) that also runs in Node, for tools/sprites/dump_scenery.mjs
     curios.js         205: CURIOS, the art of the town's sights (WIDE: more than a tile), play(art, value) for the ones that move
+    elders.js         206: elderBrushes (the tree, and what glows in it), elderStamp, drawLeaning, drawHalo
     pixel.js          r() rectangle primitive, rng(seed), blink()
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
     setPieces.js      roadmap 167: PIECE_ART and drawWholePiece() (190), a set-piece whole, grown past its footprint
@@ -459,7 +462,7 @@ Rules that keep this sound:
 | Function | Purpose | Notes |
 |---|---|---|
 | `addInteraction(priority, fn)` | What Use does. `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
-| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (205: sights.js at 60, the glint on the day's find. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
+| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (205: sights.js at 60, the glint on the day's find. 206: elders.js at 97, the great trees' glow and motes, over the dark. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |

@@ -28,6 +28,7 @@ import { drawCover, drawPaving } from './scenery.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
+import { eldersOf } from '../systems/elders.js';   // 206
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -70,7 +71,7 @@ function renderBackground(mapId, season) {
     for (const [x, y] of trees) bg.drawImage(crowns, x * T, y * T + y0, T, y1 - y0, x * T, y * T + y0, T, y1 - y0);
     return bc;
   });
-  return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))], trees: new Set(trees.map(([x, y]) => `${x},${y}`)) };
+  return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))], trees: new Set(trees.map(([x, y]) => `${x},${y}`)), elders: eldersOf(mapId).key };
 }
 
 // v381: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
@@ -97,7 +98,7 @@ function paint(g, mapId, season, area, crownCtx) {
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
-  const under = underBuildings(map), trees = [];
+  const under = underBuildings(map), trees = [], elders = eldersOf(mapId).on;
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
@@ -107,7 +108,8 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave' && ROCKS[t] && hasTallRock(map.theme)) continue;   // roadmap 190: a band's rocks stand among everyone (systems/caveHeight.js)
     if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (map.theme === 'catacomb') drawNiches(g, x, y, (a, b) => map.grid[b]?.[a]); if (t === 'X') continue; }   // roadmap 190: walls rise over the floor; 204: the dead in them
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
-    else if (art === drawTree && under.has(`${x},${y}`)) continue;   // v226: the building stands in front of it
+    else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
+    // v226: a building stands in front of its tree
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
       if (crownCtx) art(crownCtx(), x, y, p);   // being drawn stalled it, 258 times in town, polish 76d); v297: it is the
       g.drawImage(treeStamp(x, y, p), 0, CROWN, T, T - CROWN, x * T, y * T + CROWN, T, T - CROWN);   // lower rows of the tree's stamp
@@ -145,8 +147,9 @@ function paintGround(g, mapId, season, only) {
 // or felled moves the swaying crowns too, so that map is drawn again whole.
 function patch(e, mapId, season, cells) {
   const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
-  const under = underBuildings(map);
-  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`)) !== e.trees.has(`${x},${y}`))) return false;
+  const under = underBuildings(map), { on: elders, key } = eldersOf(mapId);
+  if (key !== e.elders) return false;   // 206
+  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`) && !elders.has(`${x},${y}`)) !== e.trees.has(`${x},${y}`))) return false;
   const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
   const J = map.plan || map.base === 'cave' ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down)
   for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);
