@@ -28,9 +28,9 @@ export const VENT_BANDS = [
   // vents (VENT_GRATE). vents: how many lines a floor has, each line's beat (`period` seconds, a little different line to
   // line), the `warn` seconds it glows before it blasts, the `blast` seconds the fire lasts, and the share of your
   // health it costs to stand in it (systems/vents.js). Cross between beats.
-  { id: 'bellows', name: 'The Bellows', from: 5, to: 9, look: 'bellows', shape: 'halls', size: { w: 30, h: 20 }, rocks: 0.6,   // the halls hold few tiles: 0.6 keeps a run's cinder and ore (tools/delve.mjs)
+  { id: 'bellows', name: 'The Bellows', from: 5, to: 9, look: 'bellows', shape: 'halls', size: { w: 36, h: 24 }, rocks: 0.38,   // (191: 0.6 to 0.38 as the halls widened) it keeps a run's cinder and ore (tools/delve.mjs)
    
-    halls: [7, 10], width: [2, 3], rooms: [1, 3], ice: 0, stoppers: 0, kinds: ['golem', 'magmaram', 'hound'],
+    halls: [7, 10], width: [3, 4], rooms: [1, 3], ice: 0, stoppers: 0, kinds: ['golem', 'magmaram', 'hound'],
     vents: { lines: [3, 5], period: [2.6, 3.6], warn: 0.8, blast: 0.6, hurt: 0.12 },
     arrive: 'Brass-red halls, and lines of grates across them that breathe fire on a beat. Watch the glow; cross between blasts.',
     // floor 5, the Bellows Rest: a camp the forge-goers kept: safe; its fire gives back half your health once a day (as

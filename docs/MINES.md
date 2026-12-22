@@ -19,6 +19,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
 | Set-pieces | `src/data/setPieces.js`, `src/systems/setPieces.js`, `src/render/setPieces.js` | Each look's large solid pieces on plain floors (roadmap 167), placed in `genFloor` after the floor's type, map.pieces for the art |
+| Height | `src/data/caveHeight.js`, `src/systems/caveHeight.js`, `src/render/caveDecor.js` drawWallFace | Roadmap 190: how tall rocks, wall faces and set-pieces stand beside the farmer. Rocks and set-pieces are entities, sorted with everyone; a set-piece goes see-through while it hides someone or something to use. Wall faces are painted on the wall's own tiles. Drawn only: footprints and routes are the grid's |
 | Mood | `src/data/caveMood.js`, `src/data/caveFloor.js` (166: floor patches), `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks (165: shapes and stone colour), floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 | Lights | `src/data/caveMood.js` LIGHTS, `src/systems/caveLight.js` (through the lighting engine: ARCHITECTURE.md Lighting; walls hold the light back, 175, 177) | What glows (a tile, or a litter or hanging kind) and how: colour, reach, flicker, how much dark it lifts (roadmap 164); share, a part of a tile kind's tiles, and beam, a shaft from above (168). A new glowing tile or piece gets a row there |
 
@@ -53,6 +54,10 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 **A zone's bands and floor types (v382: the Sunken Cavern has them).** In its `data/zones.js` entry: `bands: { list, of, special }` (with `bandIn` and `specialAt` from data/bands.js), `types: true`, `lift` and `modifiers` if they apply, `beaten(S)` once it has guardians, and a `from[zone]` on each floor type it offers. Its band list can reuse shapes with its own numbers, or add shapes (the Cavern's Drifts: `dunes`). A band's `kinds` limits its creatures. The engine, ladders, signs, rewards and the way-down rule then work there unchanged. A door placed on a built floor never seals ground off (`sealCutOff`). A shape may return `features` (the Buried Streets' tombs) for its band's systems: `MINE.features`. A zone's deepest band may borrow the bands above it (`borrow`, `doubleFrom`, `overlays`: data/bands.js `deepIn`, through the zone's `bands.deep`), as the Hollow's Deep and the Cavern's Abyss do. A zone without a lift lists its earned starts with `starts: true` and its guardians in its `record(S)` (data/zones.js `startsIn`).
 
 **A floor modifier.** `MODIFIERS` and `modifierOf` in `data/hollow.js`, applied in `genFloor` stage 3.
+
+## Room to stand in (roadmap 191)
+
+A band's `size` and its shape's own numbers (`caverns`, `radius`, `width`, `chamber`) set how big its rooms are; `rocks` is a share of the open floor, so a larger floor needs a smaller share to keep its rocks and ore. `tests/cave-rooms.test.mjs` holds each widened band to a great chamber and to the rocks it had. Every extra step costs a run time: compare `node tools/delve.mjs` before and after.
 
 ## Rules
 

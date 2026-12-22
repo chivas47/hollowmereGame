@@ -30,7 +30,7 @@ test('every Necropolis floor is islands in black water joined by causeways, noth
     go(day); enterMine(f, 'cavern', 'plain');
     assert.equal(MINE.band, 'necropolis'); assert.ok(MINE.flood);
     const g = MAPS.mine.grid, d = distances(g, 2, 1);
-    assert.equal(g[0].length, 30); assert.ok(count(WATER) > 100, 'mostly water');
+    assert.equal(g[0].length, NEC.size.w); assert.ok(count(WATER) > 100, 'mostly water');
     g.forEach((row, y) => row.forEach((t, x) => assert.ok(!isOpen(t) || d[y][x] >= 0, `floor ${f} day ${day}: (${x}, ${y}) cut off`)));
     for (const m of slimes) assert.ok(NEC.kinds.includes(m.kind), m.kind);
   }

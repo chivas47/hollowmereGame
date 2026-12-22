@@ -10,6 +10,7 @@ import { MINE_TILES, tileKind } from '../src/data/mineTiles.js';
 import { FLOORS, offered } from '../src/data/floors.js';
 import { BANDS, bandOf } from '../src/data/hollow.js';
 import { distances, standOn } from '../src/systems/hollowGen.js';
+import { state } from '../src/systems/floorKit.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { openChest } from '../src/systems/treasure.js';
 import { floorTypes, defineFloor } from '../src/systems/floorTypes.js';
@@ -78,9 +79,8 @@ test('a type with its own way down always has one: if its pieces will not fit, a
 test('a caving floor\'s second ladder stands in the safe end, where the fall never reaches', () => {
   for (let day = 1; day <= 10; day++) {
     go(); G.S.day = day; enterMine(18, 'hollow', 'collapse');
-    const steps = distances(MAPS.mine.grid, 2, 1), [a, b] = MINE.exits;
-    if (!b) continue;
-    assert.ok(Math.abs(steps[b.y][b.x] - steps[a.y][a.x]) <= FLOORS.collapse.safe + 1 || steps[b.y][b.x] >= steps[a.y][a.x] - FLOORS.collapse.safe, `day ${day}`);
+    const { hold } = state().cave;   // the tiles that never fall
+    for (const e of MINE.exits) assert.ok(hold.has(`${e.x},${e.y}`), `day ${day}`);
   }
 });
 

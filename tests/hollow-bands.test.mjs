@@ -28,12 +28,13 @@ test('Rootways floors are tunnels larger than the screen, every rock and the lad
   freshFarm();
   each((f) => {
     const g = grid(), d = distances(g, 2, 1);
-    assert.equal(g.length, 24); assert.equal(g[0].length, 36);
+    const { w, h } = bandOf(f).size;
+    assert.equal(g.length, h); assert.equal(g[0].length, w);
     assert.equal(MAPS.mine.theme, 'root');
     assert.match(MAPS.mine.name, /^The Rootways, floor \d+$/);
     for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) assert.notEqual(g[y][x], 'X', 'the landing is open');
     const open = g.flat().filter((t) => t !== 'X' && t !== CRACK).length;
-    assert.ok(open > 0.3 * 34 * 22 && open < 0.7 * 34 * 22, `floor ${f}: tunnels, not one room (${open} open)`);
+    assert.ok(open > 0.3 * (w - 2) * (h - 2) && open < 0.7 * (w - 2) * (h - 2), `floor ${f}: tunnels, not one room (${open} open)`);
     if (MINE.ladder) { const [x, y] = MINE.ladder.split(',').map(Number); assert.ok(d[y][x] >= 0, `floor ${f}: the ladder rock is reachable`); }
     for (const k of Object.keys(MINE.rocks)) {
       const [x, y] = k.split(',').map(Number);

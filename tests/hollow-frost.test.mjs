@@ -32,7 +32,7 @@ test('Frost floors are long halls with ice across them, everything reachable', (
     if (f === 50) continue;
     G.S.day = day; enterMine(f);
     const g = grid(), d = distances(g, 2, 1), open = g.flat().filter((t) => t !== 'X');
-    assert.equal(g[0].length, 36); assert.equal(MAPS.mine.theme, 'frost');
+    assert.equal(g[0].length, bandOf(f).size.w); assert.equal(MAPS.mine.theme, 'frost');
     assert.match(MAPS.mine.name, /^The Frost Halls, floor \d+$/);
     const ice = open.filter((t) => t === ICE.tile).length;
     assert.ok(ice > 0.12 * open.length && ice < 0.55 * open.length, `floor ${f}: ice ${ice} of ${open.length}`);

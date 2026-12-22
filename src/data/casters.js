@@ -33,10 +33,11 @@ export const creatureCaster = ([dx, w, a]) => ({ w, h: Math.round(w * 1.7), a: a
 // Tiles painted into a map's picture that stand, by the map's base (open: no base, outdoors): { w, h, sw, sh (the
 // body's size, kept clear of its own shadow), dy (feet down from the tile's top) }. Mine rocks (data/minerals.js
 // ROCKS) stand like boulders. Rooms have none: their furniture is drawn with its own shading.
-const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
+const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 },   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
+  DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
 export const TILE_CASTERS = {
   open: { T: TREE, R: ROCK, [DEADTREE]: DEAD },
-  cave: { T: TREE, R: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, ROCK])) },
+  cave: { T: TREE, R: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
 };
 export const tileCastersOf = (map) => (map?.plan || map?.base === 'house' ? null : map?.base === 'cave' ? TILE_CASTERS.cave : !map?.base ? TILE_CASTERS.open : null);
 // A set-piece (data/setPieces.js, on map.pieces: { x, y, w, h } in tiles) stands on its bottom row.

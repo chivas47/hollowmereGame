@@ -42,6 +42,7 @@ import './systems/upgrades.js';
 import './systems/livestock.js';
 import './systems/coop.js';
 import './systems/mine.js';
+import './systems/caveHeight.js';   // roadmap 190: rocks and set-pieces taller than you
 import './systems/caveMood.js';   // roadmap 161: each cave band's air and light
 import './systems/lighting.js';   // the lighting engine: one pass for every dark and light, light spreading past walls
 import './systems/castshadows.js';   // roadmap 179: shadows on the ground, from the casters and the lights

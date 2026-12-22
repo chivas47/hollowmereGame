@@ -6,7 +6,7 @@
 //   rock    the rocks you mine, drawn for the band (roadmap 165): base, the stone's colour (its outline, shade and light
 //           are worked from it); shapes, the outlines a rock of this band may take (render/caveDecor.js ROCK_SHAPES:
 //           boulder, wide, twin, slab, heap, angular, shard), picked by the tile; dress adds a touch on the rock's own
-//           pixels (moss, rime, glowing cracks, crystal points...). Ore flecks keep the ore's colour. dressRock.
+//           pixels (moss, rime, glowing cracks, crystal points...). Ore flecks keep the ore's colour. drawTallRock.
 //   decor   small things lying on plain floor ('f'): rate, the share of floor tiles with one; kinds, picked by
 //           position (render/caveDecor.js FLOOR). Never on sand, ice, water or any piece.
 //   hang    what hangs from the rock face over the floor tile under a wall (roots, icicles, cobwebs...): rate, kinds

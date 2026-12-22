@@ -8,7 +8,7 @@ import { T } from '../src/core/constants.js';
 import { emit } from '../src/core/events.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { CAVERN } from '../src/data/cavern.js';
-import { BANDS, CRYPT } from '../src/data/hollow.js';
+import { BANDS, bandOf, CRYPT } from '../src/data/hollow.js';
 import { distances } from '../src/systems/hollowGen.js';
 import { buff } from '../src/systems/buffs.js';
 import { MINE, enterMine, lightBrazier, prayAtAltar } from '../src/systems/mine.js';
@@ -27,7 +27,7 @@ test('Crypt floors are dark chambers joined by doorways, everything reachable, b
     if (f === 70) continue;
     G.S.day = day; enterMine(f);
     const g = grid(), d = distances(g, 2, 1);
-    assert.equal(g[0].length, 36); assert.equal(MAPS.mine.theme, 'crypt');
+    assert.equal(g[0].length, bandOf(f).size.w); assert.equal(MAPS.mine.theme, 'crypt');
     assert.match(MAPS.mine.name, /^The Bone Crypts, floor \d+$/);
     assert.deepEqual(MINE.dark, B.dark, 'dark');
     g.forEach((row, y) => row.forEach((t, x) => { if (t !== 'X' && t !== 'U' && t !== CRYPT.brazier && t !== CRYPT.bones) assert.ok(d[y][x] >= 0, `floor ${f} day ${day}: ${x},${y} reachable`); }));
