@@ -54,6 +54,18 @@ export function tunnels(R, band, rockFor) {
   const dig = (x, y) => { if (inside(x, y) && g[y][x] === 'X') { g[y][x] = 'f'; dug.push([x, y]); } };
   for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) dig(x, y);
   g[0][SPAWN.x] = 'U';
+  // roadmap 191: great chambers first, apart from each other, each joined to the one before by a passage two wide; the
+  // diggers below then branch from all of them
+  const K = band.caverns, halls = [[3, 3, 2]], pick = ([a, b]) => a + R() * (b - a);
+  for (let n = K ? K.count[0] + Math.floor(R() * (K.count[1] - K.count[0] + 1)) : 0, tries = 0; halls.length <= n && tries < 200; tries++) {
+    const rx = pick(K.rx), ry = pick(K.ry), cx = Math.floor(rx + 2 + R() * (w - 2 * rx - 4)), cy = Math.floor(ry + 2 + R() * (h - 2 * ry - 4));
+    if (halls.some(([x, y, r]) => Math.hypot(x - cx, (y - cy) * 1.3) < rx + r + 2)) continue;
+    for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 + (R() - 0.5) * 0.35) dig(x, y);
+    const [px, py] = halls[halls.length - 1];
+    for (let x = Math.min(px, cx); x <= Math.max(px, cx); x++) { dig(x, py); dig(x, py + 1); }
+    for (let y = Math.min(py, cy); y <= Math.max(py, cy); y++) { dig(cx, y); dig(cx + 1, y); }
+    halls.push([cx, cy, rx]);
+  }
   const target = Math.round(band.open * (w - 2) * (h - 2));
   for (let guard = 0; dug.length < target && guard < 400; guard++) {
     // a digger starts from a tunnel already dug (the first from the landing), heading a random way
@@ -63,7 +75,7 @@ export function tunnels(R, band, rockFor) {
       if (R() < 0.25) [dx, dy] = DIRS[Math.floor(R() * 4)];   // it mostly keeps its heading: long passages
       if (!inside(x + dx, y + dy)) { [dx, dy] = [-dx, -dy]; continue; }
       x += dx; y += dy; dig(x, y);
-      if (R() < 0.3) dig(x + (dy ? 1 : 0), y + (dx ? 1 : 0));   // now and then two wide
+      if (R() < (K ? 0.6 : 0.3)) dig(x + (dy ? 1 : 0), y + (dx ? 1 : 0));   // now and then two wide
     }
   }
   // round off: a wall tile with six or more open neighbours (of eight) is opened, so tunnels bulge into small caves
@@ -233,18 +245,18 @@ export function halls(R, band, rockFor) {
   return { grid: g, pockets: [], shortcuts: [], noLadder };
 }
 
-// v370 (roadmap 120e): the Bone Crypts: a grid of chambers (7 x 6 inside a wall of one), joined by two-wide doorways
+// v370 (roadmap 120e): the Bone Crypts: a grid of chambers (band.chamber, inside a wall of one), joined by two-wide doorways
 // along a random spanning tree and a few more for loops. Each chamber's outer ring stays open, so every doorway joins
 // every other through it; pillar rows, bones and a cold brazier stand inside. Rocks on the open floor.
 export function crypt(R, band, rockFor) {
   const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
-  const [cols, rows] = band.cells, CW = 8, CH = 7, room = (c, r) => ({ x0: 1 + c * CW, y0: 1 + r * CH, x1: 1 + c * CW + 6, y1: 1 + r * CH + 5 });
+  const [cols, rows] = band.cells, [RW, RH] = band.chamber, CW = RW + 1, CH = RH + 1, room = (c, r) => ({ x0: 1 + c * CW, y0: 1 + r * CH, x1: c * CW + RW, y1: r * CH + RH });
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const m = room(c, r); for (let y = m.y0; y <= m.y1; y++) for (let x = m.x0; x <= m.x1; x++) g[y][x] = 'f'; }
   g[0][SPAWN.x] = 'U';
   const door = (c, r, c2, r2) => {   // a two-wide gap in the wall between two neighbouring chambers
     const a = room(c, r), b = room(c2, r2);   // the wall is just past the nearer chamber's far edge
-    if (c2 !== c) { const x = Math.min(a.x1, b.x1) + 1, y = a.y0 + 1 + Math.floor(R() * 3); g[y][x] = 'f'; g[y + 1][x] = 'f'; }
-    else { const y = Math.min(a.y1, b.y1) + 1, x = a.x0 + 1 + Math.floor(R() * 4); g[y][x] = 'f'; g[y][x + 1] = 'f'; }
+    if (c2 !== c) { const x = Math.min(a.x1, b.x1) + 1, y = a.y0 + 1 + Math.floor(R() * (RH - 3)); g[y][x] = 'f'; g[y + 1][x] = 'f'; }
+    else { const y = Math.min(a.y1, b.y1) + 1, x = a.x0 + 1 + Math.floor(R() * (RW - 3)); g[y][x] = 'f'; g[y][x + 1] = 'f'; }
   };
   const seen = new Set(['0,0']), stack = [[0, 0]], N = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   while (stack.length) {   // a random depth-first tree over the chambers
@@ -262,9 +274,9 @@ export function crypt(R, band, rockFor) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     if (!c && !r) continue;
     const m = room(c, r);
-    if (R() < band.pillars) for (const x of [m.x0 + 2, m.x0 + 4]) for (const y of [m.y0 + 2, m.y0 + 3]) g[y][x] = 'X';
-    if (R() < band.braziers) g[m.y0 + 1][m.x0 + 3] = CRYPT.brazier;
-    if (R() < band.bones) g[m.y0 + 4][m.x0 + (R() < 0.5 ? 1 : 5)] = CRYPT.bones;
+    if (R() < band.pillars) for (const x of [m.x0 + 2, m.x1 - 2]) for (const y of [m.y0 + 2, m.y0 + 3]) g[y][x] = 'X';
+    if (R() < band.braziers) g[m.y0 + 1][m.x0 + (RW >> 1)] = CRYPT.brazier;
+    if (R() < band.bones) g[m.y1 - 1][m.x0 + (R() < 0.5 ? 1 : RW - 2)] = CRYPT.bones;
   }
   const reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++)

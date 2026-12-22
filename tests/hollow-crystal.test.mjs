@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { MAPS } from '../src/data/maps.js';
-import { BANDS, CRYSTAL } from '../src/data/hollow.js';
+import { BANDS, bandOf, CRYSTAL } from '../src/data/hollow.js';
 import { distances } from '../src/systems/hollowGen.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { slimes, hitMonster } from '../src/systems/monsters.js';
@@ -25,7 +25,7 @@ test('Crystal floors are geode chambers; everything reachable but the sealed vau
     if (f === 110) continue;
     G.S.day = day; enterMine(f);
     const g = grid(), d = distances(g, 2, 1);
-    assert.equal(g[0].length, 36); assert.equal(MAPS.mine.theme, 'crystal');
+    assert.equal(g[0].length, bandOf(f).size.w); assert.equal(MAPS.mine.theme, 'crystal');
     assert.match(MAPS.mine.name, /^The Crystal Hollows, floor \d+$/);
     pillars += g.flat().filter((t) => t === CRYSTAL.pillar).length;
     if (MINE.ladder) { const [x, y] = MINE.ladder.split(',').map(Number); assert.ok(d[y][x] >= 0, 'the ladder is never in the vault'); }

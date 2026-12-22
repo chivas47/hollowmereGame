@@ -55,6 +55,10 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 
 **A floor modifier.** `MODIFIERS` and `modifierOf` in `data/hollow.js`, applied in `genFloor` stage 3.
 
+## Room to stand in (roadmap 191)
+
+A band's `size` and its shape's own numbers (`caverns`, `radius`, `width`, `chamber`) set how big its rooms are; `rocks` is a share of the open floor, so a larger floor needs a smaller share to keep its rocks and ore. `tests/cave-rooms.test.mjs` holds each widened band to a great chamber and to the rocks it had. Every extra step costs a run time: compare `node tools/delve.mjs` before and after.
+
 ## Rules
 
 - Floors are rebuilt every visit: nothing about a floor is saved except what the player keeps (`G.S.hollow`: guardians beaten, the camp's fire, the ward, the smelter, the anvil).

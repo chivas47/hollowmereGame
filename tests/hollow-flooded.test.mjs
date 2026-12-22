@@ -8,7 +8,7 @@ import { MAPS } from '../src/data/maps.js';
 import { ROCKS } from '../src/data/minerals.js';
 import { FISH } from '../src/data/fish.js';
 import { HOTBAR } from '../src/data/hotbar.js';
-import { BANDS, WATER, BRIDGE_H, BRIDGE_V } from '../src/data/hollow.js';
+import { BANDS, bandOf, WATER, BRIDGE_H, BRIDGE_V } from '../src/data/hollow.js';
 import { distances } from '../src/systems/hollowGen.js';
 import { runInteractions } from '../src/core/registry.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
@@ -27,11 +27,11 @@ test('Flooded floors are islands over water, every island and bridge reachable, 
     if (f === 30) continue;
     G.S.day = day; enterMine(f);
     const g = grid(), d = distances(g, 2, 1);
-    assert.equal(g[0].length, 36); assert.equal(g.length, 24);
+    assert.equal(g[0].length, bandOf(f).size.w); assert.equal(g.length, bandOf(f).size.h);
     assert.equal(MAPS.mine.theme, 'flooded');
     assert.match(MAPS.mine.name, /^The Flooded Galleries, floor \d+$/);
     const water = tiles().filter((t) => t === WATER).length;
-    assert.ok(water > 0.35 * 34 * 22, `floor ${f}: mostly water (${water})`);
+    assert.ok(water > 0.35 * (g.length - 2) * (g[0].length - 2), `floor ${f}: mostly water (${water})`);
     assert.ok(tiles().some((t) => t === BRIDGE_H || t === BRIDGE_V), 'bridges');
     g.forEach((row, y) => row.forEach((t, x) => {
       if (t === 'f' || t === BRIDGE_H || t === BRIDGE_V || ROCKS[t]) assert.ok(d[y][x] >= 0, `floor ${f} day ${day}: ${t} at ${x},${y} reachable`);
@@ -84,5 +84,5 @@ test('floor 40, the Mossmother: alone, no ladder; she falls, the ladder opens, h
   assert.equal(G.S.bag.ironbar, bars + F.guardian.hoard.ironbar);
   enterMine(40);
   assert.equal(MINE.special, null);
-  assert.equal(grid()[0].length, 36);
+  assert.equal(grid()[0].length, bandOf(40).size.w);
 });

@@ -109,8 +109,8 @@ export const CAVERN_BANDS = [
   // step of ground further from the water floods every `every` seconds, up to `most` steps; floodwater (FLOOD) slows
   // everyone who wades it (data/surfaces.js wade), and with chill (a flooding floor's) it costs that share of your
   // health a second. The landing never floods. The faster you find the ladder, the drier it is (systems/floods.js).
-  { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: 'necropolis', shape: 'islands', size: { w: 30, h: 20 }, rocks: 0.3,
-    islands: [6, 8], radius: [2, 3.5], water: 'cave', kinds: ['rex', 'shade', 'serpent'],
+  { id: 'necropolis', name: 'The Drowned Necropolis', from: 31, to: 40, look: 'necropolis', shape: 'islands', size: { w: 36, h: 24 }, rocks: 0.14,
+    islands: [6, 8], radius: [3, 5], water: 'cave', kinds: ['rex', 'shade', 'serpent'],
     flood: { start: 6, every: 8, most: 6, chill: 0 },
     arrive: 'Tombs stand on islands in black water, joined by old causeways. The water is rising.',
     // floor 40, the Sunken Throne: a pillared hall half under water, where the Drowned Regent waits. Beaten once, the

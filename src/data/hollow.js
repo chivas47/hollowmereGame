@@ -13,9 +13,10 @@ export { LANDMARK_AT };
 export const BAND_SIZE = 20;
 
 export const BANDS = [
-  { id: 'rootways', name: 'The Rootways', from: 1, to: 20, look: 'root', shape: 'tunnels', size: { w: 36, h: 24 }, rocks: 0.15,
+  { id: 'rootways', name: 'The Rootways', from: 1, to: 20, look: 'root', shape: 'tunnels', size: { w: 40, h: 26 }, rocks: 0.12,   // roadmap 191: larger floors, about the rocks they had
     // v384 (roadmap 122d): rocks 0.22 to 0.15, with Stardew's ladder rule (data/minerals.js LADDER_CHANCE): a first-day floor
     // no longer eats most of a day's energy (worst tenth of floors: 62 rocks to find the ladder, now about 35: tools/delve.mjs)
+    caverns: { count: [2, 2], rx: [6.5, 8], ry: [5, 6] },   // roadmap 191: two great chambers the tunnels run between
     open: 0.42, cracks: { hp: 3, shortcuts: 3, far: 18, pockets: 2, pocketChance: 0.6, pocketRocks: [3, 5] },
     arrive: 'Roots thread the walls here. Cracked rock gives way to a pickaxe.',
     // v367 (roadmap 120b): floor 10, a camp the old miners left: no creatures, the ladder in sight, a campfire, a seam.
@@ -61,8 +62,8 @@ export const BANDS = [
       arrive: 'The tunnels open into a gnawed hollow. Something huge shifts in the roots.' } },
   // v368 (roadmap 120c): islands joined by plank bridges over still water you can fish (the cave fish, data/fish.js).
   // islands: how many besides the landing, their radius; water: the fish that bite here (systems/fishing.js).
-  { id: 'flooded', name: 'The Flooded Galleries', from: 21, to: 40, look: 'flooded', shape: 'islands', size: { w: 36, h: 24 }, rocks: 0.25,
-    islands: [8, 11], radius: [2, 4], water: 'cave',
+  { id: 'flooded', name: 'The Flooded Galleries', from: 21, to: 40, look: 'flooded', shape: 'islands', size: { w: 40, h: 27 }, rocks: 0.18,
+    islands: [6, 8], radius: [3, 4.7], water: 'cave',
     arrive: 'Still water fills the galleries here. Fish move in it, pale and blind.',
     // floor 30: a flooded shrine; its pool is the only water where the pearlgill bites
     landmark: { name: 'The Sunken Shrine', water: 'shrine', plan: [
@@ -108,8 +109,8 @@ export const BANDS = [
   // v369 (roadmap 120d): long halls crossing the floor, ice sheets across them (ICE below): on ice you slide until
   // something stops you; creatures drift and chargers skid. halls: how many (each crosses one already dug), their
   // width; ice: the share of each hall's length that freezes; stoppers: rocks standing on the ice.
-  { id: 'frost', name: 'The Frost Halls', from: 41, to: 60, look: 'frost', shape: 'halls', size: { w: 36, h: 24 }, rocks: 0.2,
-    halls: [10, 13], width: [2, 3], rooms: [2, 4], ice: 0.3, stoppers: 0.05,
+  { id: 'frost', name: 'The Frost Halls', from: 41, to: 60, look: 'frost', shape: 'halls', size: { w: 40, h: 27 }, rocks: 0.13,
+    halls: [9, 12], width: [3, 5], rooms: [2, 4], ice: 0.3, stoppers: 0.03,
     arrive: 'Ice sheets the halls here. Step onto it and you slide until something stops you.',
     // floor 50: a frozen lake; the old miners' ice cleats hang on a peg by it (found once: they stop you sliding)
     landmark: { name: 'The Frozen Lake', plan: [
@@ -155,7 +156,7 @@ export const BANDS = [
   // v370 (roadmap 120e): a grid of crypt chambers joined by doorways (a spanning tree and a few loops), pillar rows
   // in some; darkness (dark: your light's inner and outer reach, px) and braziers in half the chambers that a piece
   // of coal lights for the visit (brazier: its light's reach; Stardew's torch costs coal too).
-  { id: 'crypts', name: 'The Bone Crypts', from: 61, to: 80, look: 'crypt', shape: 'crypt', size: { w: 36, h: 24 }, rocks: 0.2,
+  { id: 'crypts', name: 'The Bone Crypts', from: 61, to: 80, look: 'crypt', shape: 'crypt', size: { w: 41, h: 25 }, chamber: [9, 7], rocks: 0.13,
     cells: [4, 3], loops: [2, 3], pillars: 0.5, braziers: 0.5, bones: 0.4, dark: { inner: 10, outer: 64, brazier: 92 },
     arrive: 'The dark presses close here. Braziers stand cold in the chambers; a piece of coal would light one.',
     // floor 70: the ossuary chapel; pray at its altar for the dead's ward (+3 defense for the day, once a day)
@@ -248,8 +249,8 @@ export const BANDS = [
   // v372 (roadmap 120g): round geode chambers joined by short tunnels, crystal pillars in them; a vault of gold rock
   // sealed behind a crystal seal on most floors (vault: the chance), opened by striking the three singing crystals
   // from the highest note to the deepest (CRYSTAL below).
-  { id: 'crystal', name: 'The Crystal Hollows', from: 101, to: 120, look: 'crystal', shape: 'geodes', size: { w: 36, h: 24 }, rocks: 0.2,
-    chambers: [7, 9], radius: [3, 5], pillars: [1, 3], vault: 0.7, vaultRocks: [4, 6],
+  { id: 'crystal', name: 'The Crystal Hollows', from: 101, to: 120, look: 'crystal', shape: 'geodes', size: { w: 42, h: 28 }, rocks: 0.14,
+    chambers: [7, 9], radius: [4, 6.5], pillars: [1, 3], vault: 0.7, vaultRocks: [4, 6],
     arrive: 'Crystal grows through the rock here. Some of it sings when struck: highest note first, deepest last.',
     // floor 110: a cathedral of crystal; its anvil cracks your geodes for nothing (CRYSTAL.crack a day)
     landmark: { name: 'The Geode Cathedral', plan: [
