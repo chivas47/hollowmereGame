@@ -194,11 +194,11 @@ const BASKET = [
 // ground (the easel), so it stays put and the arm reaches. worn: a part of the look instead (data/people.js gear).
 // 183f: a column further out where the head is wider than the 16 x 20 one (its right column +3), so what is raised
 // beside it (the hammer, the wrench's jaws) clears the face; 0 on the 16 x 20 sheet.
-const OUT = PERSON.anchors.head[1] > 3 ? 1 : 0;
+const OUT = PERSON.anchors.head[1] > 7 ? 3 : PERSON.anchors.head[1] > 3 ? 1 : 0;
 const HAMMER = (R, t, grip) => {
   const s = step(t, 3, 3);
   grip(4, -5);
-  if (s === 0) { line(R, 5, -6, 8 + OUT, -9, PAL.w); R.spr(6 + OUT, -11, HAMMER_HEAD); }   // raised, up and away from the face (183f: OUT further beside a wider head)
+  if (s === 0) { line(R, 5, -6, 8 + OUT, -9, PAL.w); R.spr(6 + OUT, -11, HAMMER_HEAD); }   // raised, up and away from the face (183f, 205: OUT further beside a wider head)
   else if (s === 1) { R(5, -6, 5, 1, PAL.w); R.spr(10, -8, ['ij', 'Ij', 'Ij', 'ij']); }
   else {
     line(R, 5, -5, 7, -3, PAL.w); R.spr(6, -2, HAMMER_HEAD);
@@ -206,8 +206,8 @@ const HAMMER = (R, t, grip) => {
   }
 };
 const WRENCHING = (R, t, grip, { view } = {}) => {   // 183f: facing you, two columns out beside a wider head, so the raised jaws clear it
-  const k = step(t, 1.5, 2), o = view === 'side' ? 0 : 2 * OUT;
-  R.spr(4 + o, -9 - k, WRENCH); grip(4 + o, -5 - k);
+  const k = step(t, 1.5, 2), o = view === 'side' ? 0 : Math.min(2 * OUT, 4), d = OUT > 1 && view !== 'side' ? 1 : 0;   // 205: beside the painted hair, lower too, under the chin
+  R.spr(4 + o, -9 - k + d, WRENCH); grip(4 + o, -5 - k + d);
 };
 // The front art moved by (dx, dy), its grips with it.
 const moved = (f, dx, dy = 0) => (R, t, grip, at = {}) => {
@@ -292,11 +292,13 @@ const ART = {
       const k = step(t, 3, 2);
       if (e && view === 'side') {   // 183f: side on, the hand stays within reach, low, the brush angled up past the nose
         grip(5, -8);
-        R(6, -9, 1, 1, PAL.d); R(7, -9, 1, 1, PAL.w); R(8, -10 - k, 1, 1, PAL.k); R(9, -11 - k, 1, 1, PAL.b);
+        const n = PERSON.anchors.head[1] + 1;                                           // 205: past the head, however wide
+        R(6, -9, n - 6, 1, PAL.d); R(n, -9, 1, 1, PAL.w); R(n + 1, -10 - k, 1, 1, PAL.k); R(n + 2, -11 - k, 1, 1, PAL.b);
         return;
       }
-      grip(6 + e, -8);
-      R(6 + e, -9, 1, 1, PAL.d); R(7 + e, -10, 1, 1, PAL.w); R(7 + e, -11 - k, 1, 1, PAL.k); R(8 + e, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
+      const h = Math.min(6 + e, 10);   // 205: the hand no further out than the arm reaches, the brush's handle longer instead
+      grip(h, -8);
+      R(h, -9, 7 + e - h, 1, PAL.d); R(7 + e, -10, 1, 1, PAL.w); R(7 + e, -11 - k, 1, 1, PAL.k); R(8 + e, -12 - k, 1, 1, PAL.b);   // the brush, dabbing
     } },
   },
   sketch: { held: {

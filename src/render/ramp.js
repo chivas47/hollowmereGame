@@ -5,6 +5,9 @@
 // same family: the hue-shifted shading of hand-made pixel art, still one colour picked per part.
 const TONES = [240, 255, 205, 160, 105];
 const STEP = { 255: [0, 1, 1], 205: [10, 0.82, 1], 160: [20, 0.62, 0.95], 105: [30, 0, 0] };   // hue turn (deg), lightness x, saturation x
+// 205: hair, as Nuno painted it (art/person3/body.png): gold in the light, its shadows turning through red to maroon,
+// further than cloth's and lighter, so a lock's shade is another colour and not only darker.
+const HAIR = { 205: [14, 0.86, 0.95], 160: [36, 0.62, 0.6], 105: [24, 0, 0] };
 const WARM = 55;   // 240, the lit tone, turns the other way, towards yellow, and lighter
 const COOL = 250;
 
@@ -36,16 +39,17 @@ const chroma = (s, l) => s * (1 - Math.abs(2 * l - 1));
 // { tone: [r, g, b] } for a '#rrggbb' colour. 185b: soft (skin) keeps the shade and deep shade no more colourful than
 // the colour picked: darkening a pale colour at the same saturation doubles its colour, so pale skin shaded red-orange
 // at the ears, hands and shins. Mid and dark skins come out the same.
+// 205: soft 'hair' takes the HAIR steps.
 export function ramp(hex, soft = false) {
-  const key = soft ? hex + 's' : hex;
+  const hair = soft === 'hair', key = hair ? hex + 'h' : soft ? hex + 's' : hex;
   if (cache.has(key)) return cache.get(key);
   const n = parseInt(hex.slice(1), 16), [h, s, l] = hsl(n >> 16, (n >> 8) & 255, n & 255), out = {}, C = chroma(s, l);
   for (const t of TONES) {
     if (t === 255) { out[t] = [n >> 16, (n >> 8) & 255, n & 255]; continue; }   // the colour picked, exactly
     if (t === 240) { out[t] = rgb(towardWarm(h, 8), Math.min(0.85, s), l + (1 - l) * 0.32); continue; }
-    const [turn, lx, sp] = STEP[t];   // sp: saturation, times
+    const [turn, lx, sp] = (hair && HAIR[t]) || STEP[t];   // sp: saturation, times
     out[t] = t === 105 ? rgb(towardCool(h, turn), Math.min(1, s * 0.55 + 0.15), Math.min(0.16, l * 0.35))
-      : rgb(towardCool(h, turn), Math.min(0.85, s * sp, soft ? C / (1 - Math.abs(2 * l * lx - 1)) : 1), l * lx);
+      : rgb(towardCool(h, turn), Math.min(0.85, s * sp, soft && !hair ? C / (1 - Math.abs(2 * l * lx - 1)) : 1), l * lx);
   }
   cache.set(key, out);
   return out;
@@ -60,7 +64,7 @@ export const toneOf = (g) => (g >= 250 ? 255 : g >= 230 ? 240 : g >= 183 ? 205 :
 const STOPS = [[0, 105], [80, 160], [150, 205], [204, 255], [255, 240]];
 const grads = new Map();
 export function gradient(hex, soft = false) {   // 185b: soft, as ramp()
-  const key = soft ? hex + 's' : hex;
+  const key = soft === 'hair' ? hex + 'h' : soft ? hex + 's' : hex;
   if (grads.has(key)) return grads.get(key);
   const R = ramp(hex, soft), out = new Uint8ClampedArray(256 * 3);
   for (let g = 0; g < 256; g++) {

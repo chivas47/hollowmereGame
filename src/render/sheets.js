@@ -125,7 +125,7 @@ export function tinted(name, layerNames, layers, size) {
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
     t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
     if (colour && name === 'monsters' && MONSTER_BODIES.has(layer) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, true, true);   // 186a; 186e: soft, as skin (185b): a pale bone or ghost does not shade red
-    else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), layer.endsWith('|skin'));
+    else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), layer.endsWith('|skin') || (/\|(hair2?|beard|brow)$/.test(layer) && 'hair'));
     else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);

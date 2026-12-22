@@ -211,7 +211,7 @@ WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt':
               'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
               'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
               'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
-RANGE = {**{k: (65, 167, 233) for k in ('hair', 'hair2', 'brow', 'beard')},   # 205: hair.png's tones: its line, the colour picked (between its shade and its main tone), lit
+RANGE = {**{k: (40, 168, 228) for k in ('hair', 'hair2', 'brow', 'beard')},   # 205: the painted hair's: its line, the colour picked, lit
          'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
 
 def anchors(st):
