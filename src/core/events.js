@@ -13,6 +13,7 @@
 //   day:end (report)     before the date advances (growth, payouts, eggs)
 //   season:changed ({from, to, report})
 //   day:start (report)   after the date advances (spawns, resets, buildings)
+//   menu:page (name)     a page of the pause menu opened (195)
 //   day:report (report)  UI shows the morning summary
 //   mine:floor ({floor, rng})  a mine floor was generated
 //   mine:faint           health hit zero

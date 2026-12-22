@@ -5,7 +5,9 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { today, fmtTime } from '../core/time.js';
 import { recapHTML } from './recap.js';
 import { hoursOf } from '../data/festivals.js';
-import { newState, save } from '../core/state.js';
+import { newState, save, keepReplaced } from '../core/state.js';
+import { downloadSave } from './saveFile.js';
+import { offerFile } from './keepSaves.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { bedtime } from '../systems/partner.js';   // v142: with farmer two in, you may wait for them in bed
@@ -223,16 +225,22 @@ function morning(r) {
   if (hintsOn()) { const [tip] = hintsNow(1); if (tip && tip.id !== 'idle') html += `<p class="role">Tip: ${tip.text}</p>`; }   // v101
   html += `<p>${r.passedOut ? 'You woke up at home, shaken, with half your energy. ' : r.awake ? 'The night went by without sleep. Only sleep will bring your energy back, and tonight the dark will come for you faster. ' : ''}`;
   html += `${r.payout ? `The shipping bin paid out ${fmtGold(r.payout)}.` : 'Nothing was shipped yesterday.'} ${plural(r.grown, 'crop')} grew overnight.</p>`;
-  openModal(html, [['Start the day', () => { closeModal(); emit('report:closed'); }, true]]);   // v128: ui/reckoning.js waits for it
+  const actions = [['Start the day', () => { closeModal(); emit('report:closed'); }, true]];
+  if (offerFile()) {   // 195: once a season
+    html += '<p class="role">Your farm is kept in this browser only. A copy saved as a file is safe whatever happens to it.</p>';
+    actions.push(['Save a copy as a file', () => downloadSave()]);
+  }
+  openModal(html, actions);   // v128: ui/reckoning.js waits for it
 }
 
 on('ui:message', ({ title, text }) => openModal(`<h2>${title}</h2><p>${text}</p>`, [['OK', closeModal, true]]));
 
 export function confirmReset() {
-  openModal('<h2>Start a new farm?</h2><p>Your current farm, gold, crops and friendships will be replaced.</p>', [
+  openModal('<h2>Start a new farm?</h2><p>Your current farm, gold, crops and friendships will be replaced. The old farm is kept for a while: Menu, Saves, Earlier copies.</p>', [
     ['Keep playing', closeModal, true],
     ['Start over', () => {
       closeModal();   // v270 (89a): first, or it would close the new game screen game:loaded opens
+      save(); keepReplaced();
       G.S = newState(); G.S.time = START;
       emit('game:reset'); emit('game:loaded');
       save({ night: true }); changed();   // v118: this morning is the new farm's

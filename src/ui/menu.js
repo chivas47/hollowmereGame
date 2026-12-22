@@ -19,6 +19,7 @@ export function showPage(name = null) {
   document.querySelectorAll('#menu .mpage').forEach((s) => { s.hidden = s.dataset.page !== name; });
   $('#menuBack').classList.toggle('gone', !name);   // kept in the header's grid, so the title stays centred
   $('#menuTitle').textContent = name ? TITLES[name] : 'Menu';
+  if (name) emit('menu:page', name);
   $('#menu .card').scrollTop = 0;
   if (name) (document.querySelector(`#menu .mpage[data-page="${name}"] button:not([hidden]), #menu .mpage[data-page="${name}"] input`) || $('#menuBack')).focus({ preventScroll: true });
   else (last && document.querySelector(`#menu [data-menutab="${last}"]`) || $('#menuHub button'))?.focus({ preventScroll: true });

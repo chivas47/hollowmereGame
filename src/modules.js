@@ -271,6 +271,7 @@ export const GAME_MODULES = [
   './audio/engine.js',
   './data/babble.js',
   './audio/music.js',
+  './ui/keepSaves.js',
   './data/person.js',
   './data/people.js',
   './render/ramp.js',
