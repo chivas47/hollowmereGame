@@ -33,6 +33,7 @@ import { moodOf, ringOf } from '../data/caveMood.js';
 import { placeSetPieces } from './setPieces.js';   // roadmap 167
 import { memoGrid } from './lighting.js';
 import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js';
+import { addItem } from './quality.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -175,7 +176,7 @@ on('monster:slain', ({ kind, map }) => {
   openWay(gd.ladder.x, gd.ladder.y);   // v376
   if (first) {
     const got = Object.entries(gd.hoard).map(([k, n]) => {
-      if (PLACEABLES[k]) G.S.kit[k] = (G.S.kit[k] || 0) + n; else G.S.bag[k] = (G.S.bag[k] || 0) + n;
+      if (PLACEABLES[k]) G.S.kit[k] = (G.S.kit[k] || 0) + n; else addItem(k, n);
       return `${n} ${(PLACEABLES[k] || ITEMS[k]).name}`;
     });
     notify(`${MONSTERS[kind].name} falls! ${gd.hoardLine || 'In its lair'}: ${got.join(', ')}. A ladder leads down.`);   // v380: each guardian's own line
@@ -300,15 +301,15 @@ export function breakRock(tx, ty, quiet = false) {
   const key = `${tx},${ty}`, rock = ROCKS[MAPS.mine.grid[ty]?.[tx]];
   if (!rock || !MINE.rocks[key]) return false;
   const n = rock.amount[0] + Math.floor(Math.random() * (rock.amount[1] - rock.amount[0] + 1)) + (rock.item !== 'stone' && has('miner') ? 1 : 0) + (rock.item !== 'stone' && G.S.mastery.claimed.includes('mining') ? 1 : 0);   // v34: miner; v40: mining mastery
-  G.S.bag[rock.item] += n;
+  addItem(rock.item, n);
   const lucky = 1 + 2 * luck();   // v35: the day's luck shifts coal and gem chances by up to a fifth
   const coal = rock.item === 'stone' && Math.random() < COAL_FROM_STONE * (has('prospector') ? 2 : 1) * lucky;   // v34: prospector
-  if (coal) G.S.bag.coal = (G.S.bag.coal || 0) + 1;
+  if (coal) addItem('coal');
   // v34: the excavator doubles the chance of a gem or egg; the geologist finds gems in pairs half the time.
   const gr = Math.random() / (has('excavator') ? 2 : 1) / lucky, gem = GEM_DROPS.find(([, c], i) => gr < GEM_DROPS.slice(0, i + 1).reduce((a, [, x]) => a + x, 0))?.[0];
-  if (gem) { G.S.bag[gem] = (G.S.bag[gem] || 0) + (has('geologist') && MINERALS[gem]?.gem && Math.random() < 0.5 ? 2 : 1); notify(`You found ${ITEMS[gem].name.toLowerCase()}!`); }
+  if (gem) { addItem(gem, has('geologist') && MINERALS[gem]?.gem && Math.random() < 0.5 ? 2 : 1); notify(`You found ${ITEMS[gem].name.toLowerCase()}!`); }
   // v37: geodes, twice as often for the excavator (Stardew's excavator doubles geode finds).
-  if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); G.S.bag[k] = (G.S.bag[k] || 0) + 1; notify(`You found a ${ITEMS[k].name.toLowerCase()}!`); }
+  if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); addItem(k); notify(`You found a ${ITEMS[k].name.toLowerCase()}!`); }
   const ground = MINE.rocks[key].under || 'f';   // v382: what the rock sat on (sand in the Drifts)
   delete MINE.rocks[key];
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });

@@ -3,7 +3,7 @@
 // the slots hold, and one that needs the game is remembered until it is ready (titleReady, from ui/title.js), under
 // "Waking the valley…". Another tap changes the choice. Imports only light modules (no game data, systems or other
 // screens): keep it that way.
-import { SLOTS } from '../core/constants.js';
+import { SLOTS, MOVED_KEY } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
 import { slotInfo, currentSlot } from '../core/slots.js';
 import { drawTitleScene } from '../render/title.js';
@@ -11,6 +11,9 @@ import { fmtGold } from '../core/format.js';
 import { $, esc } from './dom.js';
 
 let raf = 0, t0 = 0, season = 'Spring', view = 'main', onAction = null;
+// 199: said once, when this tab's farm was opened in another one (ui/otherTab.js).
+let moved = false;
+try { moved = !!sessionStorage.getItem(MOVED_KEY); sessionStorage.removeItem(MOVED_KEY); } catch (e) { /* storage unavailable */ }
 let chosen = null;   // [what, slot, mode] tapped before the game was ready
 export const titleOpen = () => !$('#title').hidden;
 
@@ -30,7 +33,7 @@ export function showView(v = 'main') {
   view = v;
   const here = slotInfo(currentSlot()), box = $('#titleButtons');
   if (v === 'main') {
-    box.innerHTML = `${here ? `<button class="primary" data-title="continue">Continue<small>${describe(here)}</small></button>` : ''}
+    box.innerHTML = `${moved ? '<p class="titlenote" role="status">Your farm was opened in another tab, so it closed here. Continue brings it back to this one.</p>' : ''}${here ? `<button class="primary" data-title="continue">Continue<small>${describe(here)}</small></button>` : ''}
       <button ${here ? '' : 'class="primary"'} data-title="new">New farm</button>
       <button data-title="farms">Farms</button>
       <button data-title="settings">Settings and controls</button>

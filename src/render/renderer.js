@@ -3,7 +3,7 @@
 import { G, mapNow } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
-import { drawLayers, collectEntities } from '../core/registry.js';
+import { drawLayers, collectEntities, drawEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES } from '../data/seasons.js';
@@ -269,7 +269,7 @@ function drawWorld(c) {
   const outline = () => { if (t && !G.cut && OUTLINE.has(slotKind(who)) && !['T', 'X', 'w', 'I', '.'].includes(t))   // v240: no facing outline in a cutscene
     { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); } };
   if (!tallRock) outline();
-  entities.sort((a, b) => a.y - b.y).forEach((e) => e.draw(c));
+  drawEntities(c, entities.sort((a, b) => a.y - b.y));
   if (tallRock) outline();
   drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();

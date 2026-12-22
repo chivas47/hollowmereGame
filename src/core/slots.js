@@ -17,6 +17,21 @@ export function setSlot(n) {
   try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) { /* storage unavailable */ }
 }
 
+// 199: one tab plays a farm at a time. The tab that opened it last writes its mark beside the save; any other tab that
+// had it open finds the mark changed, stops saving (it would write an older farm over the newer one) and goes back to
+// the title (ui/otherTab.js).
+const TAB = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+export const tabKey = (n) => `${saveKey(n)}-tab`;
+let mine = 0;   // the slot this tab has marked
+export function claimFarm(tab = TAB) {
+  mine = 0;
+  try { localStorage.setItem(tabKey(slot), tab); mine = slot; } catch (e) { /* storage unavailable or full: no guard, but the farm still plays */ }
+}
+export function playedElsewhere() {
+  if (mine !== slot) return false;
+  try { const t = localStorage.getItem(tabKey(slot)); return !!t && t !== TAB; } catch (e) { return false; }
+}
+
 // v127: what a slot holds, for the slot list: { farm, name, day, gold } or null when empty. Read without merging.
 export function slotInfo(n) {
   const d = savedFarm(n), p = d?.profile === undefined ? DEFAULT_PROFILE : d.profile;   // v271: a save from before names loads with the default ones (merge)

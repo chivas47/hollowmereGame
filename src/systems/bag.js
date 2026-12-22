@@ -83,6 +83,7 @@ export function describe(id) {
   if (base) {
     const p = MADE_FROM.find((x) => k.startsWith(x)), m = MAKER[p];
     const what = p === 'aged_' && ITEMS[`roe_${base}`] ? ITEMS[`roe_${base}`] : ITEMS[base];
+    if (p === 'honey_') return `Honey from a bee box near a ripe ${what.name.toLowerCase()}.`;   // 197
     return p === 'roe_' ? `Roe from a pond of ${what.name.toLowerCase()}.` : `Made from ${what.name.toLowerCase()} in the ${PLACEABLES[m].name.toLowerCase()}.`;
   }
   if (k === 'wishfruit') return `Eat it to raise your max energy by ${WISHFRUIT.energy}.`;

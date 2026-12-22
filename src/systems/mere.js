@@ -5,6 +5,7 @@ import { G, me } from '../core/game.js';
 import { notify, emit, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { MERE } from '../data/mere.js';
+import { addItem } from './quality.js';
 
 export const BOATHOUSE = 'β';   // the boathouse's grid letter (solid, drawn by render/tiles.js boathouse)
 
@@ -16,7 +17,7 @@ export function buyBoathouse(i) {
   if (!o || S.gold < o.price) return false;
   S.gold -= o.price;
   if (o.kit) S.kit[o.item] = (S.kit[o.item] || 0) + o.n;
-  else S.bag[o.item] = (S.bag[o.item] || 0) + o.n;
+  else addItem(o.item, o.n);
   if (o.item === 'bait' && !S.bait) S.bait = 'bait';
   emit('sfx', 'coin'); changed();
   return true;

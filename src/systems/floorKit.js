@@ -14,6 +14,7 @@ import { distances } from './hollowGen.js';
 import { MINE } from './mine.js';
 import { placeChest } from './treasure.js';
 import { giveFind, owns } from './gear.js';
+import { addItem } from './quality.js';
 
 // This floor's type and its own state (a fresh object each floor; floors are rebuilt every visit, nothing is saved).
 export const here = { type: null, state: {} };
@@ -92,7 +93,7 @@ export function giveLoot() {
   const S = me(), loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));
   const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = a + Math.floor(Math.random() * (b - a + 1));
   if (WEAPONS[k]) { giveFind(k, 'Among the spoils you found'); return; }
-  if (PLACEABLES[k]) S.kit[k] = (S.kit[k] || 0) + n; else S.bag[k] = (S.bag[k] || 0) + n;
+  if (PLACEABLES[k]) S.kit[k] = (S.kit[k] || 0) + n; else addItem(k, n);
   notify(`Among the spoils: ${n} ${PLACEABLES[k]?.name || ITEMS[k].name}.`);
   changed();
 }

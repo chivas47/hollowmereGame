@@ -7,7 +7,7 @@ import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '..
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
-import { shopRow, itemIcon, glyph } from './picture.js';
+import { shopRow, snackIcon, glyph } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
@@ -25,7 +25,7 @@ function theatre() {
     seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${pick.guest === d.id ? 'disabled' : ''}>${pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
   if (pick.guest) {
     html += `<h3>A snack for ${name(pick.guest)} <span class="role">optional</span></h3>${row('No snack', '', `<button data-tsnack="" ${pick.snack ? '' : 'disabled'}>${pick.snack ? 'Choose' : 'Chosen'}</button>`)}`;
-    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`, itemIcon(k), s.cost)).join('');
+    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`, snackIcon(k), s.cost)).join('');
   }
   const cost = showCost(pick.guest, pick.snack);
   html += `<p>Total: <b>${g(cost)}</b>.${S.gold < cost ? ' You need more gold.' : ''}</p>`;

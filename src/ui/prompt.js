@@ -54,7 +54,7 @@ function update() {
   const useKey = usingPad() ? PAD_LABELS.use : keyName('use');   // v126: the pad's A once a controller is in use
   const [mine, theirs] = views(), where = (v, x, y) => `${figureTop(v?.map, x, y)}|${Math.floor((v?.farmer.x || 0) / T)},${Math.floor((v?.farmer.y || 0) / T)}`;   // 184a: who stands there, where you stand
   const key = text && `${text}|${tx},${ty}|${touch.matches}|${useKey}|${mine.cam},${mine.camY}|${where(mine, tx, ty)}`;
-  const p2 = on ? partnerPrompt() : null, key2 = p2?.text && `${p2.text}|${p2.tx},${p2.ty}|${theirs?.cam},${theirs?.camY}|${where(theirs, p2.tx, p2.ty)}`;   // v131: the second farmer's, always A
+  const p2 = on && theirs ? partnerPrompt() : null, key2 = p2?.text && `${p2.text}|${p2.tx},${p2.ty}|${theirs?.cam},${theirs?.camY}|${where(theirs, p2.tx, p2.ty)}`;   // v131: the second farmer's, always A; none while a scene has the whole screen (201)
   if (key2 !== shown2) { shown2 = key2; place($('#prompt2'), theirs, p2?.tx, p2?.ty, key2 && `<kbd>${PAD_LABELS.use}</kbd> ${p2.text}`); }
   if (key === shown) return;
   shown = key;

@@ -6,6 +6,7 @@ import { G } from '../src/core/game.js';
 import { on } from '../src/core/events.js';
 import { SAVE_KEY } from '../src/core/constants.js';
 import { newState, merge, save, load, slotInfo, useSlot, restoreMorning, earlierCopies, restoreCopy, keepReplaced } from '../src/core/state.js';
+import { claimFarm, playedElsewhere, tabKey } from '../src/core/slots.js';
 import { KEEP, fileDue } from '../src/core/copies.js';
 
 const toasts = [];
@@ -107,4 +108,21 @@ test('a file is offered from day 8, then once a season since the last file or of
   assert.equal(fileDue(36, { asked: 8 }), true);
   assert.equal(fileDue(36, { asked: 8, saved: 20 }), false);
   assert.equal(fileDue(8, { saved: 90 }), true, 'a file of a later day was another farm\'s');
+});
+
+// 199: the farm open in two tabs.
+test('a tab whose farm was opened in another does not save over it', () => {
+  let told = 0;
+  on('farm:elsewhere', () => { told++; });
+  G.S.gold = 10; claimFarm(); save();
+  assert.equal(playedElsewhere(), false);
+  store.set(tabKey(1), 'another tab'); store.set(SAVE_KEY, JSON.stringify({ ...G.S, gold: 999 }));
+  assert.equal(playedElsewhere(), true);
+  save(); save({ night: true });
+  assert.equal(JSON.parse(store.get(SAVE_KEY)).gold, 999);
+  assert.equal(told, 2);
+  useSlot(2);   // another slot is this tab's to play
+  assert.equal(playedElsewhere(), false);
+  useSlot(1); claimFarm(); save();   // opened here again
+  assert.equal(JSON.parse(store.get(SAVE_KEY)).gold, 10);
 });

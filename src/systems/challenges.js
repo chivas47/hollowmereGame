@@ -4,6 +4,7 @@ import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { CHALLENGES, CHALLENGE_FROM, MOON_SHOP } from '../data/challenges.js';
 import { grangeKind } from './festivals.js';
+import { addItem } from './quality.js';
 
 const C = () => G.S.challenge;
 export const sableHere = () => G.S.day >= CHALLENGE_FROM;
@@ -50,7 +51,7 @@ export function buyMoon(key) {
   if (!o || C().gems < o.gems || (o.once && C().bought.includes(key))) return false;
   C().gems -= o.gems;
   for (const [k, n] of Object.entries(o.kit || {})) S.kit[k] = (S.kit[k] || 0) + n;
-  for (const [k, n] of Object.entries(o.bag || {})) S.bag[k] = (S.bag[k] || 0) + n;
+  for (const [k, n] of Object.entries(o.bag || {})) addItem(k, n);
   if (o.hat) S.wardrobe[o.hat] = true;
   if (o.once) C().bought.push(key);
   notify(`Sable hands over ${o.label.toLowerCase()}.`);

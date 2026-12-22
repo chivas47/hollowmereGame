@@ -16,8 +16,11 @@ export function counts(k) {
   return [total - q[0] - q[1] - q[2], q[0], q[1], q[2]];
 }
 
+// The one way to give an item (197; tests/items.test.mjs holds the code to it). Marks left by items that went without
+// asking are trimmed first: before, five heirloom turnips handed in made the next five plain ones heirloom.
 export function addItem(k, n = 1, tier = 0) {
   if (GEAR_BASES[k]?.kind === 'ring' || GEAR_BASES[k]?.kind === 'trinket') { for (let i = 0; i < n; i++) giveGear(k); return; }   // v398: rings and trinkets are gear (systems/gear.js)
+  if (G.S.qbag[k]) counts(k);
   G.S.bag[k] = (G.S.bag[k] || 0) + n;
   if (tier > 0) { const q = (G.S.qbag[k] ||= [0, 0, 0]); q[tier - 1] += n; }
 }

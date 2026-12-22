@@ -191,6 +191,18 @@ export const MIGRATIONS = [
     fix(s.outfit); fix(s.talks?.wore?.outfit);
     for (const p of Object.values(s.placed || {})) fix(p?.outfit);
   } },
+  // roadmap 197: a crafted umbrite band and a tide ring from a fishing chest went to the bag, where nothing could wear
+  // them: each becomes the gear piece it should have been.
+  { v: 21, run(s) {
+    for (const [k, n] of Object.entries(s.bag || {})) {
+      if (!(n > 0) || !['ring', 'trinket'].includes(GEAR_BASES[k]?.kind)) continue;
+      for (let i = 0, c = 2; i < n; i++) {
+        let uid = k; for (; s.gear.items[uid]; c++) uid = `${k}#${c}`;
+        s.gear.items[uid] = { base: k, rarity: 'common', level: 1, affixes: [] };
+      }
+      s.bag[k] = 0; if (s.qbag) delete s.qbag[k];
+    }
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;

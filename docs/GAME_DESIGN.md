@@ -2095,6 +2095,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 199: opening a farm in a second tab closes it in the first. Anything played in the first since its last save (the save runs when a tab is hidden, and each night) is lost only if both tabs are on screen side by side.
 - 183f: The horse has side views only, so riding up or down the screen shows it side on, facing the last way you went across. A front and back view needs new horse art.
 - 183f: Seated facing you or away, a person's lowest rows are their shirt (as body.png draws them), so a light shirt shows a pale band at the lap.
 - 183f: The village bench facing down (the one by the vegetable beds) is not drawn under whoever sits on it; seen on the old sheet too.

@@ -15,6 +15,7 @@ import { PATTERNS, GLASSES, EARRINGS, NECKLACES } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
 import { placeKey, parsePlaceKey } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { addItem } from './quality.js';
 
 export const pieceColor = (k) => G.S.dyes?.[k] || CLOTHES[k].color;
 // 180e2: a piece's pattern (G.S.patterns: piece key -> PATTERNS key), put on at the dye pots for one cloth.
@@ -56,7 +57,7 @@ on('game:loaded', () => {
 export function weaveCloth(n = 1) {
   const S = me(), need = CLOTH.fiber * n;
   if (S.bag.fiber < need) { notify(`Cloth takes ${CLOTH.fiber} fiber. Cut weeds for more.`); return false; }
-  S.bag.fiber -= need; S.bag.cloth = (S.bag.cloth || 0) + n;
+  S.bag.fiber -= need; addItem('cloth', n);
   emit('sfx', 'place');
   notify(`Wove ${n} cloth.`);
   changed();

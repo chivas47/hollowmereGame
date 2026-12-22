@@ -21,7 +21,7 @@ src/
     game.js           G: shared runtime object (G.S is the save; keys, useHeld, paused, lock, swing, fishing, hurtT); 176: mapNow() (the map in play: the view's while a view draws, else yours); 178: me() (the farmer acting), actAs(place, stats, fn), PLACE, OWN_STATS; G.anim is farmer two's while they act
     state.js          newState(), merge(saved), load(), save({ night }) (localStorage), restoreMorning(), exportSave(), importSave(text); v127: useSlot(n); currentSlot() and slotInfo(n) re-exported from slots.js
     copies.js         195: a slot's earlier copies in localStorage (KEEP: mornings, replaced farms), writeSafely() (copies give way when storage is full), fileDue(); no imports, as the title reads slots through it
-    slots.js          the save slots without game data, for the title before the game loads: saveKey, morningKey, currentSlot(), setSlot(n), slotInfo(n)
+    slots.js          the save slots without game data, for the title before the game loads: saveKey, morningKey, currentSlot(), setSlot(n), slotInfo(n); 199: claimFarm(), playedElsewhere() (this tab's mark on the farm; save() stops without it)
     migrations.js     v118: MIGRATIONS (ordered save upgrades), SAVE_VERSION, migrate(s, saved); merge() runs it
     stage.js          v319: farmStage(s) ('new', 'learning', 'settled'), LEARNING_DAYS, catchUp(seen, catalogue, fromGen, stage): how old farms meet teaching added later
     events.js         on(event, fn), emit(event, data), changed(), notify(msg); v332: holdChanges(fn) sends one state:changed when fn ends; v400 onAny(fn) after every event (main.js redraws a paused world only when something happened)
@@ -312,7 +312,7 @@ src/
     pen.js            v276: the village pen's sheep and cows graze, walk, chew and call inside the rails (scenery)
     indoors.js        a room's dark and its lights through the lighting engine (addDark, addLight; walls hold the light back, 175, 177), the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
     clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), the farm's grass registered with rustle.js, axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
-    quality.js        item quality: counts(), addItem(), valueOf(), takeBest(), quality rolls
+    quality.js        item quality: counts(), addItem() (197: the only way to give an item: never write to S.bag to add), valueOf(), takeBest(), quality rolls
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)
   render/
@@ -397,6 +397,7 @@ src/
     debugPanel.js     v237: on itch.io (core/host.js onItch) the Debug tools button and panel are removed and ` does nothing
     itchNotice.js     v233: on itch.io, one dismissible notice that saves live in this browser, with Export save now
     slots.js          v127: the menu's Farms dialog (three save slots)
+    otherTab.js       199: one tab plays a farm at a time: marks the farm on game:loaded; when another tab has marked it, back to the title with a note
     titleScreen.js    the title's light half (art, buttons, Farms list), shown by boot.js; a button that needs the game is remembered until titleReady(); titleUpdate() offers a newer version; light imports only
     title.js          v271: the title's game half: runs Continue, New farm, Settings, Credits; openTitle(then), closeTitle(), titleOpen() for input and pad
     reckoning.js      v128: the reckoning dialog after the morning report (waits for report:closed)
@@ -408,6 +409,8 @@ tools/
   bundle.py           CODEBASE.md for a Claude Project
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
+  play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers or a stuck player
+  browser.mjs         200: Chromium and a small web server for tools that play the game
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
@@ -616,6 +619,8 @@ One engine draws every dark and every light; no system draws its own shade.
 
 ## Events (`core/events.js`)
 
+198: a listener that throws does not stop the others: they all hear the event first, then the error is thrown on its own (once a listener), so tests, the simulator and the play bot fail on it.
+
 | Event | Payload | Emitted by | Typical listener |
 |---|---|---|---|
 | `cutscene:start` / `cutscene:end` | scene id | systems/cutscene.js | ui/cutscene.js; tools/balance.mjs ends each at once |
@@ -644,6 +649,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `day:end` | report | days.js | weather (lightning, next forecast), farming (growth), economy (payout), coop (eggs) |
 | `season:changed` | {from, to, report} | days.js | farming (wither), trees (drop fruit), renderer |
 | `day:start` | report | days.js | forage, npcs, coop (build), health, fishing, monsters, trees (age, fruit), giants (merge), clearing (creep, alder growth), weather (rain waters soil) |
+| `farm:elsewhere` | none | core/state.js save() | ui/otherTab.js (199: another tab has the farm: back to the title) |
 | `day:report` | report | days.js | ui/dialogs.js morning summary (142: after the Yesterday page, ui/recap.js, when report.recap has anything) |
 | `mine:floor` | {floor, rng, zone, eff, busy} (v259: busy) | mine.js | monsters (spawn), treasure (chest) |
 | `geode:cracked` | {kind} | treasure.js | museum.js (artifact chance, v68) |

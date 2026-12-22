@@ -12,6 +12,7 @@ import { MACHINES } from '../data/crafting.js';
 import { LAVA } from '../data/hollow.js';
 import { playerTile, placePlayer } from './world.js';
 import { hurtPlayer } from './health.js';
+import { addItem } from './quality.js';
 
 const falling = new Map();   // "x,y" -> seconds left before that bridge falls
 let safe = null;             // the last solid ground you stood on: [x, y]
@@ -55,7 +56,7 @@ export function smelt() {
     const need = F.takes(ore);
     while (n < left && Object.entries(need).every(([k, m]) => (S.bag[k] || 0) >= m)) {
       for (const [k, m] of Object.entries(need)) S.bag[k] -= m;
-      const bar = F.product(ore); S.bag[bar] = (S.bag[bar] || 0) + 1; made[bar] = (made[bar] || 0) + 1; n++;
+      const bar = F.product(ore); addItem(bar); made[bar] = (made[bar] || 0) + 1; n++;
     }
   }
   if (!n) { notify('The smelter is hot, but you have nothing to smelt: 5 ore and 1 coal make a bar.'); return 0; }

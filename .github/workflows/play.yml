@@ -1,0 +1,41 @@
+# Play bot (tools/play_bot.mjs): plays the game in Chromium with random keys and clicks on a new farm, old saves, a
+# phone, every shop, the mines and two-player, and fails on errors, broken numbers or a player who is stuck. On pull
+# requests the dice are always the same, so a change is what makes the difference; each Monday they are new.
+name: Play bot
+
+on:
+  pull_request:
+    paths: ['src/**', 'tools/play_bot.mjs', 'tools/browser.mjs', 'index.html', 'styles.css', '.github/workflows/play.yml']
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Seed for the dice (any number)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '47 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runs: ['new,shops', 'farm,phone', 'mine,coop']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Play
+        env:
+          SEED: ${{ inputs.seed || (github.event_name == 'schedule' && github.run_number) || '1' }}
+        run: node tools/play_bot.mjs --only "${{ matrix.runs }}" --seed "$SEED" --secs 60

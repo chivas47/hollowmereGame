@@ -209,6 +209,7 @@ export const GAME_MODULES = [
   './systems/restore.js',
   './ui/gamepad.js',
   './ui/slots.js',
+  './ui/otherTab.js',
   './ui/reckoning.js',
   './ui/credits.js',
   './ui/family.js',

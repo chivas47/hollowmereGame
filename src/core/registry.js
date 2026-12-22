@@ -55,8 +55,21 @@ export const collectLights = (ctx) => gather(lights, ctx);
 // Entities: things drawn sorted by their y (player, NPCs, animals later). An entity that stands on the ground carries
 // its shadow's caster as `shadow` (one or a list; systems/castshadows.js casterOf, data/casters.js).
 const entityProviders = [];
-export function addEntities(fn) { entityProviders.push(fn); }
-export function collectEntities() { return entityProviders.flatMap((fn) => fn()); }
+export function addEntities(fn) { entityProviders.push({ fn }); }
+export const collectEntities = () => gather(entityProviders, undefined);
+// 198: draws them in the order given. One that throws is skipped (reported once an error), and what it left moved or
+// faded on the canvas is put back for the next.
+const badDraws = new Set();
+export function drawEntities(c, list) {
+  const at = c.getTransform();
+  for (const e of list) {
+    try { e.draw(c); }
+    catch (err) {
+      c.setTransform(at); c.globalAlpha = 1;
+      if (!badDraws.has(err.message)) { badDraws.add(err.message); console.error('Something could not be drawn and was skipped:', err); }
+    }
+  }
+}
 // Roadmap 179: casters of what a layer draws standing on the ground (the birds on the grass), for the map being drawn:
 // fn() returns a list of casters (data/casters.js) or null.
 const casterProviders = [];

@@ -10,6 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { today, fmtTime } from '../core/time.js';
 import { buy } from './economy.js';
+import { addItem } from './quality.js';
 
 export const coachOpen = () => !!G.S.restore?.done;
 export const coachRunning = () => G.S.time >= COACH.from && G.S.time < COACH.to;
@@ -50,7 +51,7 @@ export const buySeeds = (k, n) => buy(k, n, 'oasis');   // v335: buy() checks th
 export function buyOasis(key) {
   const S = me(), o = OASIS.goods.find((x) => x.key === key);
   if (!o || S.gold < o.cost) return false;
-  S.gold -= o.cost; S.bag[key] = (S.bag[key] || 0) + 1;
+  S.gold -= o.cost; addItem(key);
   changed();
   return true;
 }

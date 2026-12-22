@@ -11,6 +11,7 @@ import { today } from '../core/time.js';
 import { adopt, animalDef, homeOf } from './livestock.js';
 import { addSlime } from './ponds.js';
 import { has } from './professions.js';
+import { addItem } from './quality.js';
 
 const machine = (x, y) => {
   const p = G.S.placed[placeKey(mapNow(), x, y)];
@@ -82,7 +83,7 @@ export function collectMachine(x, y) {
     changed();
     return item;
   }
-  G.S.bag[item]++;
+  addItem(item);
   p.item = null; p.nights = 0;
   if (MACHINES[p.kind].repeat && p.copy) { p.item = MACHINES[p.kind].product(p.copy); p.nights = nightsFor(p.kind, p.copy); }   // the gem copier starts again
   notify(`Collected ${ITEMS[item].name}.`);

@@ -15,6 +15,7 @@ import { has } from './professions.js';
 import { roomDone } from './restoration.js';
 import { playCutscene } from './cutscene.js';
 import { BRIDGE_TILE, MENDED_TILE, QUARRY_BRIDGE as B } from '../data/bridge.js';
+import { addItem } from './quality.js';
 
 // v238: stone, copper and iron only (was 8% gold); the old shares kept their ratio.
 export const QUARRY = { rocks: 16, mix: [['r', 0.54], ['c', 0.27], ['i', 0.19]], geode: 0.04, energy: 2 };
@@ -82,11 +83,11 @@ function breakQuarryRock(x, y, r) {
   if (r.hp > 0) { changed(); return; }
   const rock = ROCKS[r.t];
   const n = rock.amount[0] + Math.floor(Math.random() * (rock.amount[1] - rock.amount[0] + 1)) + (rock.item !== 'stone' && has('miner') ? 1 : 0) + (rock.item !== 'stone' && S.mastery.claimed.includes('mining') ? 1 : 0);
-  S.bag[rock.item] = (S.bag[rock.item] || 0) + n;
+  addItem(rock.item, n);
   const coal = rock.item === 'stone' && Math.random() < COAL_FROM_STONE;
-  if (coal) S.bag.coal = (S.bag.coal || 0) + 1;
+  if (coal) addItem('coal');
   let geode = null;
-  if (Math.random() < QUARRY.geode * (has('excavator') ? 2 : 1)) { geode = Math.random() < 0.7 ? 'geode' : 'frostgeode'; S.bag[geode] = (S.bag[geode] || 0) + 1; }
+  if (Math.random() < QUARRY.geode * (has('excavator') ? 2 : 1)) { geode = Math.random() < 0.7 ? 'geode' : 'frostgeode'; addItem(geode); }
   delete S.quarryRocks[k];
   MAPS[MAP].grid[y][x] = 'q';
   retile(MAP, [[x, y]]);   // v381
