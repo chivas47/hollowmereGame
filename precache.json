@@ -223,6 +223,7 @@
  "src/ui/gamepad.js",
  "src/ui/slots.js",
  "src/ui/otherTab.js",
+ "src/ui/morningUpdate.js",
  "src/ui/reckoning.js",
  "src/ui/credits.js",
  "src/ui/family.js",

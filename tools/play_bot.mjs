@@ -1,6 +1,6 @@
 // Play bot (roadmap 200): plays the real game in Chromium with random keys, clicks and trips, on a new farm and on
 // old saves, and fails when something breaks: an error, a number that is not one, a negative count, "undefined" on
-// screen, a dialog with no way out, a farmer inside a wall. It finds what nobody thought to test; it cannot say
+// screen, a night without a new day or a report, a dialog with no way out, a farmer inside a wall. It finds what nobody thought to test; it cannot say
 // whether the game is fun, clear or fair.
 //
 //   node tools/play_bot.mjs                      the standard runs (RUNS below), two at a time
@@ -48,8 +48,8 @@ async function counters() {
 // Runs in the page: the bot's hands (window.BOT) on the game's own modules.
 async function hands(name) {
   const at = (p) => import(new URL(`src/${p}`, document.baseURI).href);
-  const [{ G }, { emit }, W, { MAPS, SOLID }, { ITEMS }, { PLACEABLES }, { runUpdaters }, { sleep }] = await Promise.all(
-    ['core/game.js', 'core/events.js', 'systems/world.js', 'data/maps.js', 'data/items.js', 'data/crafting.js', 'core/registry.js', 'systems/days.js'].map(at));
+  const [{ G }, { emit }, W, { MAPS, SOLID }, { ITEMS }, { PLACEABLES }, { runUpdaters }, { sleep }, { dateParts }] = await Promise.all(
+    ['core/game.js', 'core/events.js', 'systems/world.js', 'data/maps.js', 'data/items.js', 'data/crafting.js', 'core/registry.js', 'systems/days.js', 'core/time.js'].map(at));
   const any = (list) => list[Math.floor(Math.random() * list.length)], $ = (s) => document.querySelector(s);
   const mine = name === 'mine' ? await at('systems/mine.js') : null, partner = name === 'coop' ? await at('systems/partner.js') : null;
   const busy = () => G.paused || G.cut, places = Object.keys(MAPS).filter((k) => !['mine', 'maze'].includes(k) && MAPS[k].grid);
@@ -73,7 +73,18 @@ async function hands(name) {
       for (const k of Object.keys(PLACEABLES)) if (Math.random() < 0.4) S.kit[k] = Math.max(S.kit[k] || 0, 2);
     },
     clock() { if (!G.cut) G.S.time = any([360, 540, 720, 1000, 1140, 1320, 1500]); },
-    sleep() { if (!busy()) sleep(Math.random() < 0.2, Math.random() < 0.15 ? { awake: true } : {}); },
+    // A night, and what a player must see after it: the next day on screen, the farm saved and the morning report (202).
+    sleep() {
+      if (busy()) return null;
+      const day = G.S.day + 1, out = [];
+      try { sleep(Math.random() < 0.2, Math.random() < 0.15 ? { awake: true } : {}); } catch (e) { out.push(`The night failed: ${e.message}`); }
+      const d = dateParts(day), date = $('#date').textContent, saved = JSON.parse(localStorage.getItem('hollowmere-farm-v1'))?.day;
+      if (G.S.day !== day) out.push('The night did not turn the day');
+      if (!date.includes(`${d.season} ${d.d}`)) out.push(`After the night the screen says "${date}", not ${d.season} ${d.d}`);
+      if (saved !== day) out.push(`After the night the farm saved is day ${saved}, not ${day}`);
+      if ($('#modal').hidden || !/Good morning|Yesterday|Your mind gave out|Dawn, and no sleep/.test($('#mbody h2')?.textContent)) out.push('No morning report after the night');
+      return out;
+    },
     delve() {
       if (busy()) return '-';
       const zone = any(['hollow', 'cavern']), n = 1 + Math.floor(Math.random() * 110);
@@ -157,7 +168,7 @@ async function play(browser, base, name, events) {
 
   const tap = async (key, ms = 20) => { trail.push(key); await page.keyboard.press(key, { delay: ms }); };
   const does = async (what) => { const got = await page.evaluate((w) => window.BOT[w](), what); trail.push(got ? `${what} ${got}` : what); return got; };
-  let turns = 0, deck = [];   // deck: the counters still to open, so each has its turn
+  let turns = 0, nights = 0, deck = [];   // deck: the counters still to open, so each has its turn
   for (const end = Date.now() + SECS * 1000; Date.now() < end; turns++) {
     const r = dice();
     if (await page.evaluate(() => !!document.querySelector('#credits') || !!window.BOT.G.cut)) { trail.push('skip'); await page.keyboard.press('Escape', { delay: 700 }); }
@@ -165,10 +176,13 @@ async function play(browser, base, name, events) {
     if (open && r < 0.93) {
       if (!open.length || r < 0.12) await tap('Escape');
       else { const b = pick(open); pressed.add(b.text); trail.push(`[${b.text}]`); await page.evaluate((x) => window.BOT.press(x), b); }
+    } else if ((r >= 0.16 && r < 0.20) || (!nights && turns > 15)) {   // every run sees a night, whatever the dice say
+      trail.push('sleep');
+      const bad = await page.evaluate(() => window.BOT.sleep());
+      if (bad) { nights++; bad.forEach(find); }
     } else if (r < 0.10) maps.add(await does('go'));
     else if (r < 0.13) await does('clock');
     else if (r < 0.16) await does('rich');
-    else if (r < 0.20) await does('sleep');
     else if (name === 'shops' && r < 0.60) { if (!deck.length) deck = [...events].sort(() => dice() - 0.5); const e = deck.pop(); pressed.add(e); trail.push(`ui:${e}`); await page.evaluate((x) => { window.BOT.rich(); window.BOT.emit(`ui:${x}`); }, e); }
     else if (name === 'mine' && r < 0.32) maps.add(await does('delve'));
     else if (name === 'coop' && r < 0.45) await does('two');
@@ -179,9 +193,9 @@ async function play(browser, base, name, events) {
     now.wrong.forEach(find);
   }
   await context.close();
-  console.log(`${finds.size ? 'FOUND' : 'ok   '} ${name}: ${turns} actions, ${days.size} days, ${maps.size} places, ${pressed.size} different buttons and dialogs`);
+  console.log(`${finds.size ? 'FOUND' : 'ok   '} ${name}: ${turns} actions, ${nights} nights, ${days.size} days, ${maps.size} places, ${pressed.size} different buttons and dialogs`);
   for (const [what, how] of finds) console.log(`  - ${what}\n    after: ${how}`);
-  return { finds: finds.size, stuck: turns < 50 || days.size < 2 || maps.size < 3 };
+  return { finds: finds.size, stuck: turns < 50 || !nights || maps.size < 3 };
 }
 
 const { base, close } = await serve(), events = await counters(), browser = await chromium.launch(), queue = [...names];

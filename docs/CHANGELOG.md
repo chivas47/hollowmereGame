@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Updates reach you while you play (roadmap 202). The game looks for a new version whenever you come back to it, and takes it up in the morning, right after the farm is saved: a short reload, then you carry on. Before, a phone that kept the game open could stay on an old version for days, old bugs included. Not while a second farmer is in; it waits for a morning without one. No save change.
 - Items and pictures put right (roadmap 197). Choosing a guest at the picture house shows the snacks and the right price again; before, the dialog stopped half way and could charge for two tickets while it said one. Flower honeys can be looked at in the bag. Plain crops no longer pass for heirloom ones after you hand better ones in, so a few sales pay what they should. The umbrite band you craft and the tide ring from a fishing chest can be worn; ones already in your bag become wearable when you load your farm.
 - One slip no longer stops the rest (roadmap 198). When one part of the game fails on an event, or cannot draw one thing, the others carry on, so a small mistake cannot leave a night half done again.
 - One tab plays a farm at a time (roadmap 199). Opening your farm in a second tab sends the first back to the title, and Continue there picks it up where the other left it. Before, whichever tab saved last won and could undo days of play.

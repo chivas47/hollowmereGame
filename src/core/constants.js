@@ -11,6 +11,7 @@ export const SAVE_KEY = 'hollowmere-farm-v1';
 // each slot's morning copy (v118) adds -morning. SLOT_KEY remembers which slot is in play.
 export const SLOTS = 3;
 export const SLOT_KEY = 'hollowmere-slot';
+export const RESUME_KEY = 'hollowmere-resume';   // 202: this tab reloaded itself into a newer version and goes straight on (sessionStorage, ui/morningUpdate.js)
 export const MOVED_KEY = 'hollowmere-moved';   // 199: this tab's farm was opened in another (sessionStorage, ui/otherTab.js)
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
