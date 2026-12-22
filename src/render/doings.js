@@ -9,7 +9,7 @@
 // Front views are drawn for the hands at (4, -5) and (-5, -5), side views (`side`, else the front art) for the near
 // hand at (1, -5): an adult standing. Nothing held passes in front of the head. Juno's satchel is worn (her look's bag).
 import { r } from './pixel.js';
-import { handsOf } from './holding.js';
+import { handsOf, sleeveOf } from './holding.js';
 import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 
@@ -442,7 +442,6 @@ export const WORN_DOINGS = Object.fromEntries(DOING_KINDS.filter((kind) => ART[k
 
 const FRONT = [4, -5], SIDE = [1, -5];
 const viewOf = (dir) => (dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side');
-const sleeveOf = (look) => (look?.outfit === 'cardigan' || look?.jacket === 'cardigan' || (look?.jacket === 'coat' && look.acc) ? look.acc : look?.shirt) || '#7a6a58';   // 180e1: a cardigan as a jacket
 
 // What a doing draws for one person in one frame, facing right (mirror for left): rects [dx, dy, w, h, colour] from
 // the feet, the grips, the hands they close from and the arms that reach. behind: drawn before the person.

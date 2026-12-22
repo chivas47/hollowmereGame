@@ -6,6 +6,7 @@
 //   node tools/weapon_sweep.mjs                        every weapon as forged, output in polish/weapons/
 //   node tools/weapon_sweep.mjs --weapons saber,club   only these
 //   node tools/weapon_sweep.mjs --tier 3               at a temper tier (0 to 3)
+//   node tools/weapon_sweep.mjs --tools                the hoe, pick, axe, can and pan instead (tools.png), at an upgrade --tier
 //   node tools/weapon_sweep.mjs --out /tmp/w
 //
 // Exit code 1 if anything errored. Needs Playwright with Chromium, like tools/polish_sweep.mjs.
@@ -17,7 +18,7 @@ import { createRequire } from 'node:module';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? dflt : process.argv[i + 1]; };
 const OUT = resolve(arg('out', join(ROOT, 'polish', 'weapons')));
-const ONLY = arg('weapons', '').split(',').filter(Boolean), TIER = +arg('tier', 0);
+const ONLY = arg('weapons', '').split(',').filter(Boolean), TIER = +arg('tier', 0), TOOLS = process.argv.includes('--tools');
 
 let chromium;
 try { ({ chromium } = await import('playwright')); }
@@ -35,7 +36,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const { WEAPONS } = await import(join(ROOT, 'src/data/weapons.js'));
-const KEYS = Object.keys(WEAPONS).filter((k) => !ONLY.length || ONLY.includes(k));
+const KEYS = TOOLS ? ['hoe', 'pick', 'axe', 'can', 'pan'] : Object.keys(WEAPONS).filter((k) => !ONLY.length || ONLY.includes(k));
 await mkdir(OUT, { recursive: true });
 
 const browser = await chromium.launch();
@@ -71,7 +72,7 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
   Object.assign(G.S, { map: 'farm', x: 12 * 16 + 8, y: 9 * 16 + 12, time: 12 * 60, weather: 'sun', debris: {} });
   G.S.firstWeek.guide.off = G.S.firstWeek.over = true;
   const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  const DIRS = ['right', 'down', 'left', 'up'], CUT = [0.12, 0.3, 1], W = 60, H = 64, Z = 3, LEFT = 150, TOP = 20;
+  const DIRS = ['right', 'down', 'left', 'up'], CUT = [0.12, 0.3, 1], W = 84, H = 74, Z = 3, LEFT = 150, TOP = 20;
   const cols = DIRS.length * (CUT.length + 1), cv = document.createElement('canvas');
   cv.width = LEFT + cols * W * Z; cv.height = TOP + keys.length * H * Z;
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -83,9 +84,18 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
     Object.assign(G.anim, { key: art, t: G.anim.dur * Math.min(p, 0.999), hold: 1e9 });
     await frame();
     const v = views()[0];
-    c.drawImage(game, Math.round(G.S.x - v.cam - W / 2), Math.round(G.S.y - v.camY - 42), W, H, x, y, W * Z - 2, H * Z - 2);
+    c.drawImage(game, Math.round(G.S.x - v.cam - W / 2), Math.round(G.S.y - v.camY - 46), W, H, x, y, W * Z - 2, H * Z - 2);
   };
   for (const [n, k] of keys.entries()) {
+    if (!WEAPONS[k]) {   // 189: a tool: raised, coming down, landed, done
+      const y = TOP + n * H * Z; c.fillStyle = '#f4ead2'; c.fillText(k, 8, y + 20); G.S.upgrades = { ...G.S.upgrades, [k]: tier };
+      for (const [d, dir] of DIRS.entries()) for (const [i, p] of [0.35, 0.55, 0.72, 1].entries()) {
+        G.S.dir = dir; G.fx.parts.length = 0; playAnim(k, { hit: true }); Object.assign(G.anim, { t: G.anim.dur * Math.min(p, 0.999), hold: 1e9 });
+        await frame(); const v = views()[0];
+        c.drawImage(game, Math.round(G.S.x - v.cam - W / 2), Math.round(G.S.y - v.camY - 46), W, H, LEFT + (d * 4 + i) * W * Z, y, W * Z - 2, H * Z - 2);
+      }
+      continue;
+    }
     const { kind, name } = WEAPONS[k], steps = COMBO[kind], art = weaponArt(k, tier), y = TOP + n * H * Z;
     const icon = document.createElement('canvas'); icon.width = icon.height = 32; drawIcon(icon.getContext('2d'), 'sword', art);
     c.fillStyle = '#6a5038'; c.fillRect(8, y + 8, 96, 96); c.drawImage(icon, 8, y + 8, 96, 96); c.fillStyle = '#f4ead2'; c.fillText(name, 8, y + 124);
@@ -94,13 +104,13 @@ const sheet = await page.evaluate(async ([keys, tier]) => {
       if (!n) c.fillText(dir, x + 4, 14);
       for (const [i, p] of CUT.entries()) await shoot(kind, steps[0], false, art, dir, p, x + i * W * Z, y);
       const st = steps.find((s) => s.chop || s.stab || s.slam) || steps[1];
-      await shoot(kind, st, st === steps[steps.length - 1], art, dir, st.stab ? 0.5 : 0.75, x + CUT.length * W * Z, y);
+      await shoot(kind, st, st === steps[steps.length - 1], art, dir, st.slam ? 0.65 : 0.5, x + CUT.length * W * Z, y);
     }
   }
   G.anim = null;
   return cv.toDataURL();
 }, [KEYS, TIER]);
-await writeFile(join(OUT, 'weapons.png'), Buffer.from(sheet.split(',')[1], 'base64'));
+await writeFile(join(OUT, TOOLS ? 'tools.png' : 'weapons.png'), Buffer.from(sheet.split(',')[1], 'base64'));
 await writeFile(join(OUT, 'errors.txt'), errors.join('\n') || 'none\n');
 console.log(`${KEYS.length} weapons in ${OUT}; ${errors.length} errors`);
 await browser.close();

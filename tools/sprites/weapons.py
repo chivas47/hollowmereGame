@@ -191,6 +191,7 @@ def scratches(worn, lines, on):
     return f
 
 # ---- The sixteen weapons: worn, tier -> (layers, wear) ----
+IN_HAND = False   # 189: drawing for the hand, about half the icon's size: the saber's curve and the shank's teeth are drawn bigger there, or they vanish
 F = lambda v: (lambda a: v)
 def oldblade(w, t):   # snapped off short, rust in its bites, one arm of its guard gone, a rag for a grip
     top, bot = curve((13, -3.3), (31, -3.3), (36.4, 2.4)), curve((13, 3.3), (36.4, 3.3))
@@ -203,7 +204,7 @@ def shortsword(w, t):   # a leaf blade, swelling before the point
             blade('M', 13, 40.4, top, bot, 'both', 1.42, (0.8, 13, 32), bites(w, [(26, 't', 1.4, 1.2)]), 24)], \
            [rust(w, [(14, 2, 2), (26, -2.8, 1.4)], 8, 'MF'), patina(w, 'G', 0.3, 4, 'G')]
 def saber(w, t):   # slim and deeply curved, a knuckle bow
-    c = lambda a: 3.2 * math.sin(clamp((a - 12) / 29) * math.pi * 0.92) - 2.2 * clamp((a - 30) / 11) ** 2
+    c = lambda a: (1.35 if IN_HAND else 1) * 3.2 * math.sin(clamp((a - 12) / 29) * math.pi * 0.92) - 2.2 * clamp((a - 30) / 11) ** 2
     top, bot = (lambda a: c(a) - 2.2 * (1 if a < 34 else (41.5 - a) / 7.5)), (lambda a: c(a) + 2.3 * (1 if a < 36 else (41.5 - a) / 5.5))
     return [ball('J', 11.4, 0, 1.4, facet=True), bar('G', 11.2, 2.4, 5, 3.6, 1.2, 0.2), line('G', [(11.5, 3.4), (9.8, 5.2), (6.4, 5.2), (3.8, 3.4), (3, 1)], 1.6, 0.62), grip('linen', 4, 10.2, 1.8, 2.2, 0.5, 0.7), ball('G', 3.2, 0, 2),
             blade('M', 12, 41.4, top, bot, 'b', 1.42, (0.75, 13, 30), bites(w, [(27, 'b', 1.3, 1.1)]), 20)], \
@@ -250,7 +251,7 @@ def dirk(w, t):   # a narrow spike with a ring pommel
 def shank(w, t):   # a file broken and ground: saw teeth along the back, twine round a bone
     top, bot = curve((13, -4), (31.6, -4), (37, 1.4)), curve((13, 3), (31, 3.4), (37, 1.6))
     return [ball('J', 12, 0, 1.1, facet=True), line('linen', [(11.4, 1.8), (13.6, 4.8), (11.6, 7)], (1.3, 0.9), 0.7), grip('plum', 9.8, 13.4, 2.5, 1.5, 0.3, 0.6), pole('B', 4, 10, lambda a: 1.8 + 0.5 * abs(a - 7) / 3, seed=9), ball('B', 3.4, -1.4, 1.9), ball('B', 3.4, 1.4, 1.9),
-            blade('M', 13, 37, top, bot, 'b', 1.42, (0.75, 15, 28), bites(w, [(23, 'b', 1.4, 1.2)]), 40, ('t', 4.4, 2.5, 14, 31.6))], \
+            blade('M', 13, 37, top, bot, 'b', 1.42, (0.75, 15, 28), bites(w, [(23, 'b', 1.4, 1.2)]), 40, ('t', 5.6, 4.6, 14, 33) if IN_HAND else ('t', 4.4, 2.5, 14, 31.6))], \
            [rust(w, [(15, -1.4, 2.6), (24, -1.6, 1.9)], 17, 'MF')]
 def mitefang(w, t):   # the fang itself, ridged and hooked, venom at the point
     cx, cy = 23.5, 5.6
@@ -372,6 +373,10 @@ def icon(name, tier):
             if q not in px and 0 <= q[0] < SIZE and 0 <= q[1] < SIZE: out.setdefault(q, mix(r[m][0], (12, 6, 14), 0.35) + (255,))
     return out
 def held(name, tier):
+    global IN_HAND; IN_HAND = True
+    try: return held_px(name, tier)
+    finally: IN_HAND = False
+def held_px(name, tier):
     _, _, _, _, at, reach = LOOK[name]; fat = FAT.get(name, 1)
     tip = {'shortsword': 40.4, 'greatsword': 40.8, 'oldblade': 36.4, 'cutlass': 39.6, 'knife': 35.6, 'dirk': 39.6, 'shank': 37, 'mitefang': 34.5, 'club': 39, 'mallet': 36, 'ashstaff': 39.5, 'thornstaff': 40, 'crystalstaff': 41.4}.get(name, 41.6)
     k, r = (tip - at) / (reach + 0.5), ramps(name, tier)

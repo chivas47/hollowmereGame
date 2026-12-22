@@ -4,19 +4,20 @@
 // v333 (roadmap 116b): every effect knows the map it happened on (map), and a pickup whose it is (who), so each half
 // of split screen draws its own map's effects and farmer two's gains fly to them. An effect takes mapNow() when made
 // (farmer two's map during their Use, systems/partner.js), or the map given to onMap() for one made outside a Use.
-import { heldWeapon, tierOf } from './gear.js';   // v398
+import { heldWeapon, tierOf, weapon } from './gear.js';   // v398
 import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL, CHOP, IMPACT_FX } from '../data/animation.js';
+import { TRAILS, SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL, CHOP, IMPACT_FX, WEAPON_LOOK, WEAPON_MOTES, BLOWS, CLINK } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { drawFx, contactAt } from '../render/animation.js';
+import { drawFx, contactAt, weaponTip } from '../render/animation.js';
 import { rng } from '../render/pixel.js';
-import { facing, mover } from './world.js';
+import { facing, mover, tileAt } from './world.js';
+import { ROCKS } from '../data/minerals.js';
 import { land } from '../core/landing.js';
 
 // Cosmetic randomness has its own generator, so effects never shift the game's rolls (tools/balance.mjs seeds Math.random).
@@ -61,7 +62,9 @@ export function burst(x, y, cols, n, o = {}) {
 }
 export const ring = (x, y, col, rad = 12, life = 0.3) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), ring: true, x, y, col, rad, life, max: life }); };
 // v280 (roadmap 93a): a blade's mark, a bright line across (x, y) at angle ang (radians), shrinking as it fades.
-export const slash = (x, y, ang, col = SLASH.col, len = SLASH.len) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), slash: true, x, y, ang, len, col, life: SLASH.life, max: SLASH.life }); };
+export const slash = (x, y, ang, col = SLASH.col, len = SLASH.len, life = SLASH.life) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), slash: true, x, y, ang, len, col, life, max: life }); };
+// 189: a blunt blow's burst of light at (x, y), rays len px long (render/smear.js pow).
+export const pow = (x, y, col, len, life) => { if (G.fx.parts.length < MOTION_LEVELS[motion.particles].cap) G.fx.parts.push({ map: here(), pow: true, x, y, col, len, life, max: life }); };
 // v420: a blow into the ground at (x, y), its shockwave rad px across (the club's slam and Ground slam, data SLAM):
 // a ring, stone chips, cracks running out from the point (each ray [angle, length, kink], drawn on the ground plane)
 // and dust rolling outward. chips: how many stone chips (a bigger blow throws more).
@@ -166,13 +169,35 @@ on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade }) => {
     burst(x, y - 5, m.cols, crit ? 8 : 5, { speed: 45, up: m.up * 0.6, size: 2, life: 0.4, gravity: m.gravity, angle: a, spread: Math.PI * 0.7, shrink: true });
     ring(x, y - 5, 'rgba(255,255,255,.85)', crit ? 9 : 6, 0.12);
   }
-  if (blade) {   // v280: the mark the blade leaves, across the way it pushed; two crossed and gold on a critical hit
-    const tilt = (rand() - 0.5) * 0.6;
-    slash(x, y - 6, a + Math.PI / 2 + tilt, crit ? SLASH.critCol : SLASH.col, crit ? SLASH.len * 1.3 : SLASH.len);
-    if (crit) slash(x, y - 6, a + tilt, SLASH.critCol, SLASH.len * 1.3);
+  if (blade) blowMark(x, y, a, crit);
+  if (crit) shake(2, 0.15);
+});
+// The mark a weapon leaves on what it strikes at (x, y), pushing along angle a: v280 a slash, two crossed and gold on a
+// critical hit; 189 by the kind of weapon (data BLOWS) and in its own colours (WEAPON_LOOK), bigger on a finisher. It
+// runs in the hands of whoever struck, so the weapon and G.anim are theirs.
+function blowMark(x, y, a, crit) {
+  const kind = weapon().kind, b = BLOWS[kind] || BLOWS.sword, own = WEAPON_LOOK[heldWeapon()], tilt = (rand() - 0.5) * 0.6;
+  const len = b.len * (G.anim?.fin ? BLOWS.big : 1) * (crit ? 1.25 : 1), col = crit ? SLASH.critCol : own?.rim || TRAILS[kind]?.rim || SLASH.col;
+  if (b.mark === 'pow') {
+    pow(x - Math.cos(a) * 3, y - 6, col, len, b.life);
+    burst(x, y, ['rgba(232,224,208,.65)', 'rgba(200,188,166,.6)'], b.dust, { speed: 34, up: 5, size: 3, life: 0.4, gravity: 0, drag: 4, shrink: true });
+  } else {
+    slash(x, y - 6, b.mark === 'pierce' ? a : a + Math.PI / 2 + tilt, col, len, b.life);
+    if (crit) slash(x, y - 6, b.mark === 'pierce' ? a + Math.PI / 2 : a + tilt, col, len, b.life);
     star(x - Math.cos(a) * 4, y - 7, crit ? HIT_STAR.critCol : HIT_STAR.col);   // v412: where the blade met it
   }
-  if (crit) shake(2, 0.15);
+  burst(x, y - 6, IMPACT.hit, b.sparks, { speed: 95, up: 8, size: 1, life: 0.22, gravity: 60, angle: b.mark === 'gash' ? a + tilt : a, spread: b.mark === 'pierce' ? 0.5 : 1.6 });
+  if (own?.motes) burst(x, y - 6, own.motes, WEAPON_MOTES.spray, { speed: 45, up: 12, size: 1, life: 0.5, gravity: -own.drift, drag: 2 });
+  if (b.shake) shake(b.shake, 0.1);
+}
+// 189: a swing into rock throws sparks off its face, where the weapon meets it.
+on('swing', ({ map }) => {
+  const f = facing();
+  if (map !== mapNow() || !ROCKS[tileAt(f.tx, f.ty)]) return;
+  const [dx, dy] = DIRS[me().dir], x = f.tx * T + 8 - dx * 7, y = f.ty * T + 8 - dy * 6;
+  burst(x, y, IMPACT.hit, CLINK.sparks, { speed: 80, up: 25, size: 1, life: 0.2, gravity: 120, angle: Math.atan2(-dy, -dx), spread: 2.2 });
+  burst(x, y, IMPACT.stone, CLINK.chips, { speed: 35, up: 30, size: 1, life: 0.35, shrink: true });
+  star(x, y);
 });
 // v397 (roadmap 127): a swing that missed (a debuff's miss chance).
 on('combat:miss', ({ x, y }) => floatText(x, y - 14, 'Miss', '#c9b68e', { life: 0.6, rise: 10 }));
@@ -204,11 +229,19 @@ on('crafted', ({ key, kit }) => { crafted = { key, kit }; });
 let fishing = false;
 const AT = (a, who = me()) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x + dx * 14, y: who.y - 3 + dy * 12 }; };
 
+// 189: a weapon with a light of its own sheds motes from its point as it swings (data WEAPON_LOOK).
+function motes(a, dt, who) {
+  const own = a.kind === 'sword' && a.trail && WEAPON_LOOK[String(a.key).split(':')[0]], p = Math.min(1, a.t / a.dur);
+  if (!own?.motes || p < a.strike || p > 0.85 || rand() > dt * WEAPON_MOTES.rate) return;
+  const tip = weaponTip(a, p);
+  onMap(who.map ?? null, () => burst(who.x + tip.x, who.y + tip.y, own.motes, 1, { speed: 8, up: 0, size: 1, life: 0.55, gravity: -own.drift, z: 0, drag: 1 }));
+}
+
 // Advances an action pose by dt (held still during hit-stop) and lands its impact; null once it is over.
 // who: whose hands it is in (v129: the second farmer's swings run through here too, systems/partner.js).
 export function stepAnim(a, dt, who = me()) {
   if (a.hold > 0) a.hold -= dt;
-  else a.t += dt;
+  else { a.t += dt; motes(a, dt, who); }
   if (!a.hit && a.t >= a.dur * contactAt(a)) {   // v424: when the head lands
     a.hit = true;
     if (a.impact) { const p = a.at || AT(a, who); impact(a.impact, p.x, p.y); }
@@ -240,7 +273,7 @@ addUpdater((dt) => {
   const fdt = dt * motion.speed;   // v125: particles, labels, pickups and the crop perk run at the motion speed
   for (const q of G.fx.parts) {
     q.life -= fdt;
-    if (q.ring || q.slash || q.star || q.crack) continue;
+    if (q.ring || q.slash || q.star || q.crack || q.pow) continue;
     q.x += q.vx * fdt; q.y += q.vy * fdt;
     if (q.drag) { q.vx *= 1 - Math.min(1, q.drag * fdt); q.vy *= 1 - Math.min(1, q.drag * fdt); }
     q.vz -= q.g * fdt; q.z += q.vz * fdt;
