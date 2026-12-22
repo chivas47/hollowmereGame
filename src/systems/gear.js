@@ -18,6 +18,7 @@ import { ATTRIBUTES } from '../data/attributes.js';
 import { SLOT_NAMES, RARITY_NAMES } from '../data/gear.js';
 import { SALVAGE } from '../data/affixes.js';
 import { DAMAGE_TYPES } from '../data/damage.js';
+import { addItem } from './quality.js';
 
 // ---- Pieces and slots ----
 const gear = () => G.S.gear;
@@ -166,7 +167,7 @@ export function salvage(uid) {
   if (!p || isWorn(uid)) return 0;
   const n = SALVAGE[p.rarity] || 1, S = me();
   removePiece(uid);
-  S.bag.cinder = (S.bag.cinder || 0) + n;
+  addItem('cinder', n);
   changed();
   return n;
 }

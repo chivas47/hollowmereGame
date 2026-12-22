@@ -13,7 +13,7 @@ import { MONSTERS, livesIn } from '../src/data/monsters.js';
 import { CLOTHES } from '../src/data/clothing.js';
 import { craft, learnt } from '../src/systems/crafting.js';
 import { knows } from '../src/systems/cooking.js';
-import { wearing } from '../src/systems/gear.js';
+import { wearing, owns } from '../src/systems/gear.js';
 import { freshFarm, wearRings } from './setup.mjs';
 
 test('every recipe and dish needs real items', () => {
@@ -54,7 +54,7 @@ test('the umbrite band is learnt at combat 9 and counts as the ember and glow ri
   assert.equal(learnt(RECIPES.umbriteband), true);
   Object.assign(G.S.bag, { umbritebar: 5, sunmote: 50, gloommote: 50 });
   assert.equal(craft('umbriteband'), 1);
-  assert.equal(G.S.bag.umbriteband, 1);
+  assert.ok(owns('umbriteband') && !G.S.bag.umbriteband, 'a gear piece, not a loose item (197)');
   assert.ok(ITEMS.umbriteband.ring);
   wearRings('umbriteband');
   assert.ok(wearing('umbriteband') && wearing('emberring') && wearing('glowring'));

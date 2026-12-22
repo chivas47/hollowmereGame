@@ -26,6 +26,8 @@ Since the second sweep it also opens the Bag, Craft, Journal, Friends and Menu p
 People too (188): after any change to people's art or looks, `node tools/people_sweep.mjs --against main` (or `--only hair,beards`, `--zoom 8`) draws every style from all four sides into `polish/people/`. No test can tell that a moustache reads as a nose, so look at the sheets.
 Weapons in the hand too (187): `node tools/weapon_sweep.mjs` (or `--weapons saber,club`, `--tier 3`, `--tools` for the tools) freezes every weapon's swings facing each way into `polish/weapons/weapons.png`.
 
+The play bot (200): `node tools/play_bot.mjs` plays with random keys and clicks for about 45 seconds a run (new farm, old saves, phone, shops, mine, two-player; `--only shops`, `--seed 7`, `--secs 120`) and prints what broke and what it did just before. It runs on every pull request and, with new dice, each Monday. It finds crashes, not whether something looks or plays well.
+
 Creatures have a sweep of their own (roadmap 87b): `node tools/creature_sweep.mjs` (or `--kinds bat,crab`) photographs every kind close up, standing, telling, hurt and falling, into a contact sheet `polish/creatures/creatures.png` with `errors.txt`; exit code 1 on any error. Use it for before and after shots of creature art and effects.
 
 ## 2. Log

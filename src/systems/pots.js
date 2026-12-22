@@ -15,6 +15,7 @@ import { TRASH, POT_CATCH, PAN } from '../data/angling.js';
 import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
 import { useEnergy } from './world.js';
+import { addItem } from './quality.js';
 
 const MAP = 'wilds';
 const key = (x, y) => `${x},${y}`;
@@ -36,7 +37,7 @@ export function usePot(x, y, item) {
   const S = me(), k = key(x, y), p = S.pots[k];
   if (!p) return false;
   if (p.catch) {
-    S.bag[p.catch] = (S.bag[p.catch] || 0) + 1;
+    addItem(p.catch);
     if (FISH[p.catch]) { S.fishLog[p.catch] = (S.fishLog[p.catch] || 0) + 1; emit('gather', { skill: 'fishing', item: p.catch, xp: 5 }); }
     notify(`From the pot: ${ITEMS[p.catch].name.toLowerCase()}.`);
     p.catch = null; changed();
@@ -91,7 +92,7 @@ export function panAt(x, y) {
   const got = [];
   for (let i = 0; i < tier(S, 'pan').rolls; i++) {
     const [k, , a, b] = roll(PAN.loot), n = a + Math.floor(Math.random() * (b - a + 1));
-    S.bag[k] = (S.bag[k] || 0) + n; got.push(`${n} ${ITEMS[k].name}`);
+    addItem(k, n); got.push(`${n} ${ITEMS[k].name}`);
   }
   S.shimmer = null;
   if (Math.random() < PAN.again) newSpot();

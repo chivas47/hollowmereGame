@@ -6,7 +6,7 @@
 // runs the buttons once it has. main.js holds the game's start until begin() is called.
 import { G } from '../core/game.js';
 import { START, SLOTS } from '../core/constants.js';
-import { save, slotInfo, useSlot, newState, keepReplaced } from '../core/state.js';
+import { save, slotInfo, useSlot, currentSlot, newState, keepReplaced } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { openMenu, menuOpen } from './menu.js';
 import { rollCredits } from './credits.js';
@@ -34,7 +34,7 @@ function newFarm(n) {
 
 function act(what, n, mode) {
   emit('sfx', 'ui');
-  if (what === 'continue') begin();
+  if (what === 'continue') { G.S = useSlot(currentSlot()); begin(); }   // 199: read again: another tab may have played on since this title opened
   else if (what === 'new') {
     const empty = Array.from({ length: SLOTS }, (_, i) => i + 1).find((k) => !slotInfo(k));
     if (empty) newFarm(empty); else showView('replace');

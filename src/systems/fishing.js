@@ -21,6 +21,7 @@ import { drawBubble } from '../render/sprites.js';
 import { useEnergy, mover } from './world.js';
 import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
+import { addItem } from './quality.js';
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set(['O', 'ȶ', 'ʗ']);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
@@ -62,7 +63,7 @@ const tackle = () => (tackleOk() ? G.S.tackle : null);
 export function fixTackle(k) {
   const S = me();
   if (!TACKLE[k] || !(S.bag[k] > 0) || !tackleOk()) return false;
-  if (S.tackle && S.tackleUses >= TACKLE_USES) S.bag[S.tackle] = (S.bag[S.tackle] || 0) + 1;
+  if (S.tackle && S.tackleUses >= TACKLE_USES) addItem(S.tackle);
   S.bag[k]--; S.tackle = k; S.tackleUses = TACKLE_USES;
   changed();
   return true;
@@ -71,7 +72,7 @@ export function fixTackle(k) {
 export function buyBait(n) {
   const S = me();
   if (S.gold < BAIT_PRICE * n) return false;
-  S.gold -= BAIT_PRICE * n; S.bag.bait = (S.bag.bait || 0) + n;
+  S.gold -= BAIT_PRICE * n; addItem('bait', n);
   if (!S.bait) S.bait = 'bait';
   emit('sfx', 'coin'); changed();
   return true;
@@ -96,7 +97,7 @@ function giveTreasure() {
   let roll = Math.random() * FISH_TREASURE.reduce((a, [, c]) => a + c, 0), pick = FISH_TREASURE[0];
   for (const row of FISH_TREASURE) { roll -= row[1]; if (roll <= 0) { pick = row; break; } }
   const [k, , a, b] = pick, n = a + Math.floor(Math.random() * (b - a + 1));
-  G.S.bag[k] = (G.S.bag[k] || 0) + n;
+  addItem(k, n);
   emit('gather', { skill: 'fishing', xp: 6 });
   return `${n} ${ITEMS[k].name}`;
 }
@@ -105,7 +106,7 @@ function land(f) {
   const S = me(), fish = FISH[f.fish], first = !S.fishLog[f.fish];
   const n = !fish.legendary && BAIT[f.bait]?.double && Math.random() < BAIT[f.bait].double ? 2 : 1;   // v41: wild bait
   if (fish.legendary) S.legends.push(f.fish);   // v42: one of a kind
-  S.bag[f.fish] += n;
+  addItem(f.fish, n);
   S.fishLog[f.fish] = (S.fishLog[f.fish] || 0) + n;
   const loot = f.treasure?.got ? giveTreasure() : null;
   if (fish.legendary) { emit('sfx', 'levelup'); notify(`A legend! You caught ${fish.name}.`); }
@@ -118,7 +119,7 @@ function land(f) {
   changed();
 }
 function landTrash(f) {
-  G.S.bag[f.trash] = (G.S.bag[f.trash] || 0) + 1;
+  addItem(f.trash);
   notify(`You reeled in ${ITEMS[f.trash].name.toLowerCase()}. A recycler could use it.`);
   end();
   emit('gather', { skill: 'fishing', xp: 1 });

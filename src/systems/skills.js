@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { SKILLS, LEVEL_XP, BONUS_PER_LEVEL, MILESTONES, ENERGY_PER_MILESTONE, levelFor } from '../data/skills.js';
 import { recalcStats } from './upgrades.js';
 import { buff } from './buffs.js';
+import { addItem } from './quality.js';
 
 // v35: food buffs add skill levels while they last.
 export const skillLevel = (key) => levelFor(me().skills[key] || 0) + buff(key);
@@ -35,7 +36,7 @@ on('gather', ({ skill, xp = 0, item, n = 1 }) => {
   if (item && ITEMS[item] && before > 0) {
     let extra = 0;
     for (let i = 0; i < n; i++) if (Math.random() < before * BONUS_PER_LEVEL) extra++;
-    if (extra) { S.bag[item] += extra; notify(`${SKILLS[skill].name} bonus: +${extra} ${ITEMS[item].name}`); }
+    if (extra) { addItem(item, extra); notify(`${SKILLS[skill].name} bonus: +${extra} ${ITEMS[item].name}`); }
   }
 
   S.skills[skill] = (S.skills[skill] || 0) + xp * value('xpMult');   // v402: a tome in the off hand

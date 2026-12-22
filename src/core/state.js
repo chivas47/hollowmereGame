@@ -4,9 +4,9 @@ import { GUIDE_VERSION } from '../data/guide.js';
 import { TIPS, TIPS_GEN } from '../data/tips.js';
 import { farmStage, catchUp } from './stage.js';
 import { T, START, MAXW, SLOTS } from './constants.js';
-import { saveKey, morningKey, currentSlot, setSlot, savedFarm } from './slots.js';
+import { saveKey, morningKey, currentSlot, setSlot, savedFarm, playedElsewhere } from './slots.js';
 import { copiesOf, readCopy, keepCopy, writeSafely } from './copies.js';
-import { notify } from './events.js';
+import { notify, emit } from './events.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
@@ -407,6 +407,7 @@ export function importSave(text) {
 export function save({ night = false } = {}) {
   try {
     if (!globalThis.localStorage) return;   // Node (tools/balance.mjs, tests) has no storage
+    if (playedElsewhere()) { emit('farm:elsewhere'); return; }   // 199: another tab has a newer one
     const text = JSON.stringify(G.S), here = currentSlot(), base = saveKey(here);
     const bases = [base, ...Array.from({ length: SLOTS }, (_, i) => saveKey(i + 1)).filter((b) => b !== base)];
     writeSafely(base, text, bases);

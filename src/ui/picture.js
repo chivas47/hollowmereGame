@@ -6,6 +6,7 @@ import { esc } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
+import { SNACKS } from '../data/theatre.js';
 import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
 import { iconURL } from '../render/itemIcons.js';
 import { drawIcon } from '../render/icons.js';
@@ -23,6 +24,8 @@ import { outfitPal } from '../systems/clothing.js';
 export const itemIcon = (k) => iconURL(k, ITEM_KIND[k]);
 export const seedIcon = (crop) => iconURL(`seed:${crop}`, 'seed');
 export const kitIcon = (k) => iconURL(`kit:${k}`, 'kit');
+// 197: a snack from the picture house's counter: eaten there, never a bag item, so its kind says plate or bottle.
+export const snackIcon = (k) => iconURL(k, SNACKS[k].kind === 'drink' ? 'drink' : 'food');
 export const fishIcon = (k, known = true) => iconURL(k, ITEM_KIND[k], { dark: !known });   // not caught: its silhouette (Nuno)
 // 125d: any item as its dark silhouette until found (museum pieces), the same way.
 export const itemSilhouette = (k) => iconURL(k, ITEM_KIND[k], { dark: true });

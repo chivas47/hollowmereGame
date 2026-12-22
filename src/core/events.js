@@ -27,8 +27,20 @@ export function on(event, fn) {
 }
 
 export function emit(event, data) {
-  (handlers[event] || []).forEach((fn) => fn(data));
-  for (let i = 0; i < any.length; i++) any[i](event, data);
+  (handlers[event] || []).forEach((fn) => heard(fn, data));
+  for (let i = 0; i < any.length; i++) heard(any[i], event, data);
+}
+// 198: one listener that throws must not stop the rest (196: a slip in one system left the night half done and the
+// farm unsaved). The others hear the event first; then the error is thrown on its own, once a listener, so the
+// console, the tests, the balance simulator and the play bot still see it.
+const failed = new WeakSet();
+function heard(fn, ...args) {
+  try { fn(...args); }
+  catch (e) {
+    if (failed.has(fn)) return;
+    failed.add(fn);
+    queueMicrotask(() => { throw e; });
+  }
 }
 // v400: fn(event, data) after every event (main.js redraws a paused world only when something happened).
 const any = [];

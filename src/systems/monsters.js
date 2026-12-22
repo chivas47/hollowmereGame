@@ -38,6 +38,7 @@ import { r } from '../render/pixel.js';   // v260: the elite's ring
 import { drawBandRockAt } from '../render/caveDecor.js';   // a cave mimic asleep looks like its band's rocks
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { creatureCaster } from '../data/casters.js';
+import { addItem } from './quality.js';
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
@@ -418,14 +419,14 @@ function defeat(m) {
   if (d.move === 'split' && !m.small) splitUp(m);   // v256: a big slime falls into smaller ones
   const got = rollLoot(m.kind || 'slime', Math.random, times);   // 85a: each kind's loot table
   if (m.elite) { const e = ELITE.essences[Math.floor(Math.random() * ELITE.essences.length)]; got[e] = (got[e] || 0) + times; }   // v260: an elite's sure essence
-  for (const [k, n] of Object.entries(got)) G.S.bag[k] = (G.S.bag[k] || 0) + n;
+  for (const [k, n] of Object.entries(got)) addItem(k, n);
   if (Object.keys(got).length) notify(Object.entries(got).map(([k, n]) => `+${n} ${ITEMS[k].name}`).join(', '));
   const pool = DROP_POOL(m.floor || 1, m.zone);
   if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `The ${d.name.toLowerCase()} dropped`);
   if (wearing('leechring')) me().hp = Math.min(me().maxHp, me().hp + 2);
   if (wearing('savagering')) applyStatus('player', 'savage');   // v230 (v396: a status)
   if (weaponEnchant() === 'vampiric') me().hp = Math.min(me().maxHp, me().hp + 3);   // v39
-  if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; G.S.bag[k] = (G.S.bag[k] || 0) + 1; }
+  if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; addItem(k); }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
   emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, floor: m.floor, zone: m.zone, boss: !!m.boss, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
   if (slimeMap === mapNow()) shake(STRUCK.defeatShake, 0.12);   // v280: a defeat lands with a thump

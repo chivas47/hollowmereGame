@@ -27,7 +27,7 @@ const pickWeighted = (rows) => {
   for (const [k, w] of rows) { roll -= w; if (roll < 0) return k; }
   return rows[rows.length - 1][0];
 };
-const give = (k, n = 1) => { G.S.bag[k] = (G.S.bag[k] || 0) + n; };
+const give = (k, n = 1) => { addItem(k, n); };
 
 // ---- Secret notes ----
 function findNote() {

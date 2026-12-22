@@ -55,6 +55,7 @@ export const ICON_COLOURS = {
   heartstone: '#e2707a', starstone: '#f4ead2', geode: '#9a8f80', frostgeode: '#a9c4d6', magmageode: '#a5503a',
   egg: '#f4ead2', duckegg: '#d8e6c0', mossegg: '#86b86a', bigegg: '#efe0c0', cowmilk: '#f4f4f0', goatmilk: '#ece8dc', feather: '#e8e0d0', wool: '#efe6d6',
   chitin: '#8a6a3a', leatherwing: '#5a4a6a', boneshard: '#e8e0d0', wispsilk: '#cfe6f0', sunmote: '#f2c94c', gloommote: '#4a3a6a',   // 85a
+  popcorn: '#f2dc9a', pretzel: '#a5642f', floss: '#e88fb4', toffee: '#c23f35', icedtea: '#8fc06a', fizz: '#e2a63c', fruitcup: '#e2784a', nutmix: '#9a6a3a',   // 197: the picture house's snacks
   luckypaw: '#c98c42', truffle: '#5c4030', stormcell: '#69aedb', bouquet: '#e2707a', pendant: '#7fc8c0', gildedgourd: '#e9b44c',
 };
 

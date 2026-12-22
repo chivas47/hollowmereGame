@@ -23,7 +23,7 @@ function colourOf(k, kind) {
   if (ICON_COLOURS[k]) return ICON_COLOURS[k];
   const base = ITEMS[k] && madeFrom(k);
   if (base) return colourOf(base, ITEM_KIND[base]);
-  return shade(BAG_KINDS[kind].tint, ((hash(k) % 7) - 3) * 0.09);   // a nearby shade so neighbours in the grid differ
+  return shade((BAG_KINDS[kind] || BAG_KINDS.other).tint, ((hash(k) % 7) - 3) * 0.09);   // a nearby shade so neighbours in the grid differ
 }
 
 // A shape as letter rows, centred: M the colour, L its light, D its dark, W a glint, plus fixed letters.
@@ -186,6 +186,7 @@ const BOTTLE = (g, c) => grid(g, [
   '....GMMMDg....',
   '....gggggg....',
 ], c);
+SHAPES.drink = BOTTLE;   // 197: a drink that is not a bag item (the picture house's counter)
 
 // v210: a one-pixel outline in a darker version of whatever it borders, as on every sprite sheet.
 function outline(g) {

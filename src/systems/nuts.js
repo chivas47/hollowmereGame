@@ -9,7 +9,7 @@ import { addInteraction, addLayer } from '../core/registry.js';
 import { placePlayer, useEnergy } from './world.js';
 import { enterMine } from './mine.js';
 import { swingAt } from './effects.js';
-import { takeBest } from './quality.js';
+import { takeBest, addItem } from './quality.js';
 import { NUT, BEACH_DIGS, NUT_CROPS, NUT_FISH, BRIDGE, DIG_SITE, ISLAND_SHOP, PEAK, PUZZLE_NUTS, CHIMES, STONES, ALTAR, LANTERN } from '../data/nuts.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
@@ -39,7 +39,7 @@ addInteraction(55, ({ tx, ty, mapId, item }) => {
     N().digs = N().digs.filter((d) => d !== k);
     let roll = Math.random(), pick = DIG_SITE.loot[0][0];
     for (const [it, p] of DIG_SITE.loot) { roll -= p; if (roll < 0) { pick = it; break; } }
-    G.S.bag[pick] = (G.S.bag[pick] || 0) + 1;
+    addItem(pick);
     notify(`You dig up ${ITEMS[pick].name.toLowerCase()}.`);
     if (N().siteDigs < DIG_SITE.nutDigs) { N().siteDigs++; giveNuts(1, 'Under it, wrapped in old cloth...'); }
     changed();

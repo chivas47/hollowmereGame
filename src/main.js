@@ -203,6 +203,7 @@ import './ui/shadows.js';   // roadmap 138c: shadows and the Shadows setting (Fa
 import './systems/restore.js';   // roadmap 138d: farm life restores sanity
 import './ui/gamepad.js';   // v126: controller support
 import './ui/slots.js';   // v127: save slots
+import './ui/otherTab.js';   // 199: one tab plays a farm at a time
 import './ui/reckoning.js';   // v128: Bram's reckoning
 import './ui/credits.js';     // 137g: the credits roll
 import './ui/family.js';

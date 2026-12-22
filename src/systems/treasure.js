@@ -23,6 +23,7 @@ import { giveFind, wearing, owns, describePiece, LOST } from './gear.js';
 import { dropGear } from './gearRolls.js';
 import { GEAR_DROPS } from '../data/affixes.js';
 import { giveKey } from './hidden.js';
+import { addItem } from './quality.js';
 
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
@@ -131,7 +132,7 @@ export function openChest(tx, ty) {
     const loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));   // v38: a weapon only once
     const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = roll(a, b);
     if (WEAPONS[k]) { giveFind(k, 'In the chest you found'); changed(); return WEAPONS[k].name; }
-    if (PLACEABLES[k]) S.kit[k] += n; else S.bag[k] = (S.bag[k] || 0) + n;
+    if (PLACEABLES[k]) S.kit[k] += n; else addItem(k, n);
     got = `${n} ${PLACEABLES[k]?.name || ITEMS[k].name}`;
     notify(`In the chest: ${got}!`);
   }
@@ -157,7 +158,7 @@ export function crackGeode(kind, free = false) {   // v372: free at the Geode Ca
   let r = Math.random(), pick = table[table.length - 1];
   for (const row of table) { if (r < row[1]) { pick = row; break; } r -= row[1]; }
   const [item, , min = 1, max = 1] = pick, n = roll(min, max);
-  S.bag[item] = (S.bag[item] || 0) + n;
+  addItem(item, n);
   emit('geode:cracked', { kind });   // v68: the museum's artifact chance
   emit('gather', { skill: 'mining', xp: 3 });   // no item: the mining bonus does not copy what is inside
   emit('sfx', 'pickup');

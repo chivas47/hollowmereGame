@@ -24,7 +24,7 @@ import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
 import { hoursOf, festivalOn } from '../data/festivals.js';
 import { drawBunting, drawGlow } from '../render/sprites.js';
-import { takeBest, unitValue, counts } from './quality.js';
+import { takeBest, unitValue, counts, addItem } from './quality.js';
 import { QUALITY } from '../data/quality.js';
 import { r } from '../render/pixel.js';
 import { keyName } from '../core/controls.js';
@@ -79,7 +79,7 @@ export function buyStall(key) {
   if (it.placeable) S.kit[it.key]++;
   if (it.seeds) S.seeds[it.seeds] = (S.seeds[it.seeds] || 0) + (it.pack || 1);   // v335: a festival's seeds
   if (it.energy) S.energy = Math.min(S.maxEnergy, S.energy + it.energy);
-  if (it.item) { S.bag[it.item] = (S.bag[it.item] || 0) + 1; if (it.once) S.wish[it.once] = true; }   // v35: the wishfruit
+  if (it.item) { addItem(it.item); if (it.once) S.wish[it.once] = true; }   // v35: the wishfruit
   notify(it.seeds ? `Bought ${it.label.toLowerCase()}. They are in your seed slot.` : it.placeable ? `Bought a ${it.label}. Place it on the farm from slot 7.` : it.item ? `Bought the ${it.label.toLowerCase()}. It is in your bag.` : `You drink the ${it.label.toLowerCase()}. Warmth spreads to your fingers.`);
   changed();
   return true;
@@ -207,7 +207,7 @@ export function openMazeChest() {
   if (!f || f.kind !== 'maze' || !festivalOpen()) { notify('The chest is locked until next Maze Night.'); return null; }
   if (entry(f)) { notify('The chest is empty. You already found this year\'s prize.'); return null; }
   S.festivals[entryKey(f)] = { prize: f.maze.prize };
-  S.bag[f.maze.prize] = (S.bag[f.maze.prize] || 0) + 1;
+  addItem(f.maze.prize);
   emit('sfx', 'pickup');
   emit('ui:message', { title: 'The heart of the maze', text: `Inside the chest, wrapped in straw: a ${ITEMS[f.maze.prize].name.toLowerCase()}. Everyone in the valley would love one.` });
   changed();
@@ -249,7 +249,7 @@ export function giveExchange(item) {
   const tier = giftTier(def, item), pts = GIFT_POINTS[tier] * f.exchange.mult;
   addPoints(id, pts);
   const back = f.exchange.presents[(today().year * 5 + S.day) % f.exchange.presents.length];
-  S.bag[back] = (S.bag[back] || 0) + 1;
+  addItem(back);
   S.festivals[entryKey(f)] = { to: id, item, tier, got: back };
   changed();
   return { to: def.name, tier, pts, got: back };

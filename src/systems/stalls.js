@@ -7,6 +7,7 @@ import { addInteraction, addPrompt } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { STALLS } from '../data/stalls.js';
+import { addItem } from './quality.js';
 
 export const STALL = 'ʂ';   // the stall's grid letter (solid, drawn by render/tiles.js stall)
 
@@ -26,7 +27,7 @@ on('game:loaded', raise); on('state:changed', raise);
 export function buyStall(item) {
   const S = me(), price = stallPrice(item);
   if (!stallsOpen() || !sellerOf(S.day).items.includes(item) || S.gold < price) return false;
-  S.gold -= price; S.bag[item] = (S.bag[item] || 0) + 1;
+  S.gold -= price; addItem(item);
   emit('sfx', 'coin'); changed();
   return true;
 }

@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { playCutscene } from './cutscene.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { fmtGold } from '../core/format.js';
+import { addItem } from './quality.js';
 
 export const BUNDLES = Object.fromEntries(ROOMS.flatMap((r) => r.bundles.map((b) => [b.key, { ...b, room: r.key }])));
 const R = () => G.S.restore;
@@ -24,7 +25,7 @@ function grant(reward) {
   const S = me(), got = [];
   for (const [k, n] of Object.entries(reward.kit || {})) { S.kit[k] = (S.kit[k] || 0) + n; got.push(`${n} ${PLACEABLES[k]?.name || k}`); }
   for (const [k, n] of Object.entries(reward.seeds || {})) { S.seeds[k] = (S.seeds[k] || 0) + n; got.push(`${n} ${ITEMS[k]?.name || k}`); }
-  for (const [k, n] of Object.entries(reward.bag || {})) { S.bag[k] = (S.bag[k] || 0) + n; got.push(`${n} ${ITEMS[k]?.name || k}`); }
+  for (const [k, n] of Object.entries(reward.bag || {})) { addItem(k, n); got.push(`${n} ${ITEMS[k]?.name || k}`); }
   if (reward.gold) { S.gold += reward.gold; got.push(`${fmtGold(reward.gold)}`); }
   return got.join(', ');
 }

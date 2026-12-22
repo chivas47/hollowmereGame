@@ -5,6 +5,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
 import { buff } from './buffs.js';   // v396
+import { addItem } from './quality.js';
 
 // Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
 export function recalcStats() {
@@ -47,7 +48,7 @@ export function buyUpgrade(key) {
 export function buyCoal(n) {
   const S = me(), cost = COAL_COST * n;
   if (S.gold < cost) return false;
-  S.gold -= cost; S.bag.coal = (S.bag.coal || 0) + n;
+  S.gold -= cost; addItem('coal', n);
   notify(`Bought ${n} coal.`);
   changed();
   return true;
@@ -57,7 +58,7 @@ export function buyCoal(n) {
 export function buyMaterial(k, n) {
   const S = me(), cost = (MATERIAL_COST[k] || 0) * n;
   if (!cost || S.gold < cost) return false;
-  S.gold -= cost; S.bag[k] = (S.bag[k] || 0) + n;
+  S.gold -= cost; addItem(k, n);
   notify(`Bought ${n} ${ITEMS[k].name.toLowerCase()}.`);
   changed();
   return true;
