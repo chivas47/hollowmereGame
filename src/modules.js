@@ -210,6 +210,7 @@ export const GAME_MODULES = [
   './ui/gamepad.js',
   './ui/slots.js',
   './ui/otherTab.js',
+  './ui/morningUpdate.js',
   './ui/reckoning.js',
   './ui/credits.js',
   './ui/family.js',

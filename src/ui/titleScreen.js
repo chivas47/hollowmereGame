@@ -3,7 +3,7 @@
 // the slots hold, and one that needs the game is remembered until it is ready (titleReady, from ui/title.js), under
 // "Waking the valley…". Another tap changes the choice. Imports only light modules (no game data, systems or other
 // screens): keep it that way.
-import { SLOTS, MOVED_KEY } from '../core/constants.js';
+import { SLOTS, MOVED_KEY, RESUME_KEY } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
 import { slotInfo, currentSlot } from '../core/slots.js';
 import { drawTitleScene } from '../render/title.js';
@@ -14,6 +14,9 @@ let raf = 0, t0 = 0, season = 'Spring', view = 'main', onAction = null;
 // 199: said once, when this tab's farm was opened in another one (ui/otherTab.js).
 let moved = false;
 try { moved = !!sessionStorage.getItem(MOVED_KEY); sessionStorage.removeItem(MOVED_KEY); } catch (e) { /* storage unavailable */ }
+// 202: the page reloaded itself into a newer version: Continue, without asking (ui/morningUpdate.js).
+export let resumed = false;
+try { resumed = !!sessionStorage.getItem(RESUME_KEY); sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* storage unavailable */ }
 let chosen = null;   // [what, slot, mode] tapped before the game was ready
 export const titleOpen = () => !$('#title').hidden;
 
@@ -50,7 +53,7 @@ export function showView(v = 'main') {
 }
 
 // A newer version is on the device: offer it in the corner, so no button moves under a finger. Left alone, or found
-// while playing, it is what loads next time.
+// while playing, it is taken up the next morning (ui/morningUpdate.js) or the next time the game opens.
 export const titleUpdate = () => { $('#titleUpdate').hidden = false; };
 $('#titleUpdate').addEventListener('click', () => location.reload());
 
@@ -72,6 +75,8 @@ export function showTitle() {
   showView(view);
   t0 = t0 || performance.now();
   raf = requestAnimationFrame(paint);
+  const go = resumed && $('#titleButtons [data-title="continue"]');
+  if (go) hold(go, ['continue']);
 }
 
 // The game is ready: act(what, slot, mode) runs the buttons that need it, starting with one already tapped.

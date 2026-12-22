@@ -112,7 +112,7 @@ function toKeep(res) {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
-// Brings the newest version in as next. Resolves true when a version other than the live one is waiting. Stopped at
+// Brings the newest version in as next. Resolves true when a version other than the one in play is waiting. Stopped at
 // any point (offline, the page closed, a file missing mid-deploy) the version kept stays as it was, and the next
 // check goes on from the files already fetched.
 async function check() {
@@ -153,5 +153,5 @@ async function check() {
   const wanted = new Set(urls);
   for (const r of await fresh.keys()) if (!wanted.has(r.url)) await fresh.delete(r);
   await setSlot('next', name);
-  return !!liveName;
+  return !!newest;   // 202: also on a first visit, played from the network with its own copy already kept
 }

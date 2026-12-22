@@ -71,6 +71,18 @@ test('after one visit the game opens without asking the network for anything, an
   assert.deepEqual(w.site.asked, []);
 });
 
+// 202: played from the network, with its own copy kept: the page must still hear of a newer version.
+test('a newer version is announced during the very first visit too', async () => {
+  const w = world(V1);
+  await w.open(); await w.check(); await w.check();
+  assert.deepEqual(w.told, [], 'the same version again is not an update');
+  w.deploy({ 'src/main.js': 'main 2' });
+  await w.check();
+  assert.equal(w.told.length, 1);
+  await w.open();
+  assert.equal(await w.get('src/main.js'), 'main 2');
+});
+
 test('an update waits for the page to open again, then every file is the new one', async () => {
   const w = world(V1);
   await w.check(); await w.open();
