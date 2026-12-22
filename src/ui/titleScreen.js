@@ -41,7 +41,7 @@ export function showView(v = 'main') {
       const label = v === 'replace' ? `Replace Farm ${n}` : s ? `Play Farm ${n}` : `Start Farm ${n}`;
       return `<button data-title-slot="${n}" data-mode="${v}">${label}<small>${s ? describe(s) : 'Empty'}</small></button>`;
     }).join('');
-    box.innerHTML = `${v === 'replace' ? `<p class="titlenote">All ${SLOTS} farms are in use. Which one should the new farm replace? It cannot be undone.</p>` : ''}${rows}<button data-title="back">Back</button>`;
+    box.innerHTML = `${v === 'replace' ? `<p class="titlenote">All ${SLOTS} farms are in use. Which one should the new farm replace? The old one is kept for a while: Menu, Saves, Earlier copies.</p>` : ''}${rows}<button data-title="back">Back</button>`;
   }
   box.querySelector('button')?.focus({ preventScroll: true });
 }

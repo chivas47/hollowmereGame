@@ -42,8 +42,8 @@ export function clearShadows(who) {
   for (let i = shades.length - 1; i >= 0; i--) if (!who || shades[i].who === who) shades.splice(i, 1);
 }
 on('map:changed', () => clearShadows(mover()));   // 138g: only the farmer who moved
-on('game:loaded', clearShadows);
-on('day:start', clearShadows);
+on('game:loaded', () => clearShadows());   // no argument: an event's data is not a farmer
+on('day:start', () => clearShadows());
 
 const stage = (f) => (f?.sanity ? stageOf(f.sanity.v).id : 'steady');
 // A kind belongs while the farmer is at its stage or worse (and, for the lunger, under its line).

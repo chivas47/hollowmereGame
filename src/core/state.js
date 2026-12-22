@@ -3,8 +3,9 @@ import { G } from './game.js';
 import { GUIDE_VERSION } from '../data/guide.js';
 import { TIPS, TIPS_GEN } from '../data/tips.js';
 import { farmStage, catchUp } from './stage.js';
-import { T, START, MAXW } from './constants.js';
-import { saveKey, morningKey, currentSlot, setSlot } from './slots.js';
+import { T, START, MAXW, SLOTS } from './constants.js';
+import { saveKey, morningKey, currentSlot, setSlot, savedFarm } from './slots.js';
+import { copiesOf, readCopy, keepCopy, writeSafely } from './copies.js';
 import { notify } from './events.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -351,9 +352,9 @@ export function merge(saved) {
 // v127: the save slots live in core/slots.js, light enough for the title screen to read before the game loads.
 export { currentSlot, slotInfo } from './slots.js';
 
-// v118: the live save, or this morning's copy if the live one is missing or cannot be read.
+// The slot's farm (core/slots.js savedFarm: the newest save that can be read), or a new one.
 export function load() {
-  return readSave(saveKey(currentSlot())) || readSave(morningKey(currentSlot())) || newState();
+  return savedFarm(currentSlot(), merge) || newState();
 }
 
 // v127: makes slot n the one in play and returns its farm (a new one if the slot is empty).
@@ -362,16 +363,26 @@ export function useSlot(n) {
   return load();
 }
 
-function readSave(key) {
+function farmFrom(read) {
   try {
-    const d = JSON.parse(localStorage.getItem(key));
+    const d = JSON.parse(read());
     if (d && d.day) return merge(d);
   } catch (e) { /* storage unavailable or a damaged save */ }
   return null;
 }
 
 // v118: the farm as it was when you woke, saved each night beside the live save.
-export const restoreMorning = () => readSave(morningKey(currentSlot()));
+export const restoreMorning = () => farmFrom(() => localStorage.getItem(morningKey(currentSlot())));
+
+// 195: the earlier copies of the farm in play (core/copies.js), newest first, and one of them loaded.
+export const earlierCopies = () => copiesOf(saveKey(currentSlot()));
+export const restoreCopy = (id) => farmFrom(() => readCopy(saveKey(currentSlot()), id));
+// Before a farm is replaced by another: keeps the slot's farm as last saved.
+export function keepReplaced() {
+  const base = saveKey(currentSlot());
+  try { keepCopy(base, 'replaced', localStorage.getItem(base) || localStorage.getItem(morningKey(currentSlot()))); }
+  catch (e) { /* no room or no storage: the replacing goes on */ }
+}
 
 // Save files: a small envelope around the state, so a file says what it is.
 export const SAVE_FILE_TAG = 'hollowmere-farm';
@@ -390,15 +401,26 @@ export function importSave(text) {
   return merge(S);
 }
 
-// Saves the farm; night: true (from bed) also keeps it as this morning's copy. v118: a save that fails
+// Saves the farm; night: true (from bed) also keeps it as this morning's copy, and (195) the morning before joins the
+// earlier copies, which make room when storage is full. v118: a save that fails
 // (storage full or blocked) says so, since the farm would be lost on closing.
 export function save({ night = false } = {}) {
   try {
     if (!globalThis.localStorage) return;   // Node (tools/balance.mjs, tests) has no storage
-    const text = JSON.stringify(G.S);
-    localStorage.setItem(saveKey(currentSlot()), text);
-    if (night) localStorage.setItem(morningKey(currentSlot()), text);
+    const text = JSON.stringify(G.S), here = currentSlot(), base = saveKey(here);
+    const bases = [base, ...Array.from({ length: SLOTS }, (_, i) => saveKey(i + 1)).filter((b) => b !== base)];
+    writeSafely(base, text, bases);
+    if (!night) return;
+    const before = localStorage.getItem(morningKey(here));
+    writeSafely(morningKey(here), text, bases);
+    if (before && earlierDay(before, G.S)) try { keepCopy(base, 'morning', before); } catch (e) { /* full: the farm itself is saved */ }
   } catch (e) {
     notify('Your farm could not be saved: this browser\'s storage is full or blocked. Export a save file from the menu to keep it.');
   }
+}
+
+// Whether a saved farm is an earlier day of S, not another farm (which keepReplaced has already kept).
+function earlierDay(text, S) {
+  try { const d = JSON.parse(text); return d.day < S.day && d.profile?.farm === S.profile?.farm && d.profile?.name === S.profile?.name; }
+  catch (e) { return false; }
 }

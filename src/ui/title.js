@@ -6,7 +6,7 @@
 // runs the buttons once it has. main.js holds the game's start until begin() is called.
 import { G } from '../core/game.js';
 import { START, SLOTS } from '../core/constants.js';
-import { save, slotInfo, useSlot, newState } from '../core/state.js';
+import { save, slotInfo, useSlot, newState, keepReplaced } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { openMenu, menuOpen } from './menu.js';
 import { rollCredits } from './credits.js';
@@ -23,9 +23,10 @@ function begin() {
   onBegin?.();
 }
 
-// A new farm in slot n: the slot's old farm, if any, is replaced at once.
+// A new farm in slot n: the slot's old farm, if any, is replaced at once (195: and kept as an earlier copy).
 function newFarm(n) {
   useSlot(n);
+  keepReplaced();
   G.S = newState(); G.S.time = START;
   begin();
   save({ night: true });

@@ -48,6 +48,7 @@ function fakeStorage({ full = false } = {}) {
   const m = new Map();
   return {
     getItem: (k) => (m.has(k) ? m.get(k) : null),
+    removeItem: (k) => { m.delete(k); },
     setItem: (k, v) => { if (full) throw new Error('QuotaExceededError'); m.set(k, String(v)); },
   };
 }

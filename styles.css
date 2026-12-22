@@ -605,6 +605,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #menu .mpage h3{margin:12px 0 6px;font-size:20px;color:#8a2a1a;border-bottom:2px dashed #b8986a;padding-bottom:2px}
 #menu .mpage h3:first-child{margin-top:0}
 #menu .mpage .hint,#menu .mpage p{color:var(--ink2)}
+#menu .mpage .mrows+.hint{margin-top:10px}
 #menu .mpage .keys dt{color:var(--ink)}#menu .mpage .keys dd{color:var(--ink2)}
 #menu .mpage kbd{background:#fff7e4;color:var(--ink);border:1px solid #a07a4a;border-bottom-width:3px;border-radius:4px;padding:0 5px}
 #menu .mrows{display:flex;flex-direction:column;gap:8px}
@@ -644,7 +645,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card .bagline,#modal2 .card .bagline{background:linear-gradient(180deg,#fbf2dc,#ead6a8);color:var(--cream);border-color:#a07a4a;box-shadow:0 2px 0 #8a6436}
 #modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea{background:#fff7e4;color:var(--cream);border:2px solid #a07a4a;border-radius:6px}
 #modal .card kbd,#modal2 .card kbd{background:#fff7e4;color:var(--cream);border:1px solid #a07a4a;border-bottom-width:3px;border-radius:4px;padding:0 5px}
-#modal #mact,#modal2 .actions{margin-top:10px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px;padding:10px 4px 4px}
+#modal #mact,#modal2 .actions{margin-top:10px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px;padding:10px 4px 14px}   /* 195: 14 px below: with 4 the card's edge cut the last row of buttons on a phone */
 #modal .bagside,#modal2 .bagside{background:#efe0bc;box-shadow:0 -10px 12px -8px rgba(90,60,20,.35)}
 #modal .toasts.incard,#modal2 .toasts.incard{background:none}
 #modal .toasts.incard .toast,#modal2 .toasts.incard .toast{color:#f4ead2;background:rgba(42,28,16,.92)}
