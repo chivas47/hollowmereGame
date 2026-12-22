@@ -791,6 +791,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 198 | One slip does not stop the rest | fix | done ([#599](https://github.com/chivas47/hollowmereGame/pull/599)) | 196 showed one listener's error ending the whole night. `emit` now lets every listener hear the event and throws the error on its own after; one entity that cannot be drawn is skipped. Errors stay loud: tests, the simulator and the bot still fail on them. |
 | 199 | One tab plays a farm at a time | fix | done ([#599](https://github.com/chivas47/hollowmereGame/pull/599)) | Two tabs on one farm overwrote each other. The tab that opened it last keeps it; the other goes back to the title and says why. |
 | 200 | A bot that plays before each change ships | tooling | done ([#599](https://github.com/chivas47/hollowmereGame/pull/599)) | `tools/play_bot.mjs` and the Play bot check: the same dice on every pull request, new ones each Monday. |
+| 201 | A scene in two-player lost the prompts | fix | done ([#599](https://github.com/chivas47/hollowmereGame/pull/599)) | The play bot's first find, on its first run in CI: when a scene took the whole screen, the second farmer's prompt looked for a half that was not there and failed. |
 
 ## The walk and the side view (December 2026)
 
