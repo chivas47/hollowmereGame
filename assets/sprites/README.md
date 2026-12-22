@@ -4,7 +4,7 @@ PNG pixel art loaded by `src/render/sheets.js`, laid out as described in `src/da
 
 Rules (PROJECT_INSTRUCTIONS rule 3): original art or a permissive licence (CC0, CC-BY), credited below. Never Stardew Valley sprites or edits of them, not even as placeholders.
 
-## person3-0.png to person3-3.png
+## person3-0.png to person3-2.png
 
 One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so no image is over 4096 px tall for a phone's GPU; `render/sheets.js` loads them as one sheet and `band()` finds a band's page. The only person sheet (183f retired the 16 x 20 `person.png` and 16 x 32 `person2.png`). 183b: the chibi people, 24 x 32 frames, the feet at (12, 32), built from Nuno's full-colour `art/person3/body.png` by `tools/sprites/person_full.py` into `src/data/personSheet3.js`. Bands hold greys (where each pixel's brightness falls in its part's range) recoloured by gradient map (render/ramp.js `gradient`); the ink band is drawn as it is. Columns: four views by four walking steps, then a seated frame per view (183c). 183c adds a band per face style and layer (`eyes:wide|eye`, `brows:thick|brow`, `mark:mole|skin`...), from `art/person3/faces.png`.
 

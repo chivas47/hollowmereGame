@@ -12,6 +12,8 @@ CODE = {'white': (255, 255, 255), 'hair': (240, 200, 40), 'skin': (255, 160, 190
 PAINT = {(163, 226, 214): ('L', 'shirt'), (136, 186, 185): ('C', 'shirt'), (107, 153, 141): ('c', 'shirt'), (57, 83, 97): ('d', 'shirt'),
          (250, 208, 206): ('S', 'skin'), (218, 146, 128): ('s', 'skin'),
          (148, 82, 70): ('P', 'pants'), (98, 48, 52): ('p', 'pants'),
+         (22, 46, 50): ('o', 'shirt'),   # 205: the shirt's line: round the arms, and between them and the chest
+         (138, 102, 76): ('Q', 'shoes'),   # 205: a boot's lit top, so it stands off the trousers
          (112, 80, 58): ('B', 'shoes'), (74, 52, 40): ('b', 'shoes'),
          (0, 0, 160): ('U', 'eye'), (60, 80, 230): ('E', 'eye'), (150, 170, 255): ('e', 'eye'),   # an iris: pupil, the colour picked, its lit part
          (255, 255, 255): ('W', 'white'), (198, 196, 218): ('w', 'white'),   # an eye's white and its shade under the lid; a glint is white too

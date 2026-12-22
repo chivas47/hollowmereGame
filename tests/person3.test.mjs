@@ -186,7 +186,7 @@ function drawnAt(band, dir, step) {   // [x, y, tone] of every pixel a band draw
 test('188: shoes stay shoes on every walking step, and trousers show in every frame', () => {
   for (const d of ['down', 'up', 'left', 'right']) for (let s = 0; s < PERSON3.steps; s++) {
     assert.ok(drawnAt('body|shoes', d, s).length >= 5, `${d} step ${s}: shoes`);
-    assert.ok(drawnAt('body|pants', d, s).length >= 10, `${d} step ${s}: trousers`);
+    assert.ok(drawnAt('body|pants', d, s).length >= 8, `${d} step ${s}: trousers`);   // 205: boots are two rows, so a front step shows one row of trousers
   }
 });
 
