@@ -20,6 +20,8 @@ import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
+import { YARD_ART } from './graveyard.js';   // 204
+import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
 
 const SNOW = '#f2f6f8';
 
@@ -883,6 +885,7 @@ const CAVE_COLS = {
   tomb:  { floor: ['#6e5e44', '#7e6c50', '#5e5038'], wall: ['#2a2218', '#3a2e20', '#4a3c2a'] },   // v386: the Buried Streets (data/sunken.js): old sandstone paving
   crystal: { floor: ['#2e2a3a', '#3a3448', '#242030'], wall: ['#141220', '#1e1a2c', '#2a2440'] },   // v372: the Crystal Hollows
   magma: { floor: ['#2e2422', '#3a2c28', '#241c1a'], wall: ['#140e0d', '#201614', '#2c1c18'] },   // v371: the Magma Rifts
+  catacomb: { floor: ['#565146', '#676153', '#423e35'], wall: ['#1d1b18', '#37322b', '#443e34'] },   // 204: the chapel catacombs: worn limestone
   crypt: { floor: ['#3a3634', '#46413e', '#2e2a28'], wall: ['#181514', '#24201e', '#302a27'] },   // v370: the Bone Crypts
   frost: { floor: ['#3a4250', '#465060', '#30384a'], wall: ['#181c24', '#232a36', '#30384a'] },   // v369: the Frost Halls
   flooded: { floor: ['#2c3a3a', '#364646', '#243030'], wall: ['#141c1d', '#1e2a2b', '#2a3838'] },   // v368: the Flooded Galleries (161: greener, wetter)
@@ -1522,6 +1525,7 @@ export const PROP_ART = {
   'ʩ': gate, 'ʪ': (g, x, y, p) => gate(g, x, y, p, true), 'ʫ': sconce, 'ʬ': (g, x, y, p) => sconce(g, x, y, p, true), 'ʭ': lever, 'ʮ': (g, x, y, p) => lever(g, x, y, p, true),   // 97c
   'ʯ': plaque, 'ʰ': spikePlate, 'ʱ': crumble, 'ʲ': pit, 'ʳ': brazier, 'ʴ': (g, x, y, p) => brazier(g, x, y, p, true), 'ʵ': bier, 'ʶ': (g, x, y, p) => bier(g, x, y, p, true), 'ʷ': bones,
   ...BRIAR_ART,   // 203
+  ...YARD_ART, ...CRYPT_ART,   // 204
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
@@ -1536,6 +1540,7 @@ export const PROP_GROUND = {
   'ʩ': 'floor', 'ʪ': 'floor', 'ʫ': 'wall', 'ʬ': 'wall', 'ʭ': 'wall', 'ʮ': 'wall', 'ʯ': 'wall', 'ʰ': 'floor', 'ʱ': 'floor', 'ʲ': 'floor',   // 97c
   'ʳ': 'floor', 'ʴ': 'floor', 'ʵ': 'floor', 'ʶ': 'floor', 'ʷ': 'floor',
   ...Object.fromEntries(Object.keys(BRIAR_ART).map((t) => [t, 'grass:157'])),   // 203
+  ...Object.fromEntries(Object.keys(YARD_ART).map((t) => [t, 'grass:163'])), ...CRYPT_GROUND,   // 204
   ...Object.fromEntries(Object.keys(SCENERY_ART).map((t, i) => [t, `grass:${101 + 2 * i}`])),   // v195
 };
 function propGround(t, g, x, y, p) {
@@ -1575,7 +1580,7 @@ export const PIECE_PICK = {
   [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
   [ICE.tile]: (x, y, p) => [`ice${pickOf(x, y, 4)}`, ...edges('ice', joins(p, x, y, ICE_SHEET))],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
-  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ᛒ': (x, y) => [`tussock${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
+  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ᛒ': (x, y) => [`tussock${pickOf(x, y, 4)}`], 'ᛗ': (x, y) => [`mound${pickOf(x, y, 4)}`], 'ᛜ': (x, y) => [`flags${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], 'ʲ': (x, y) => [`pit${x % 3}${y % 2}`],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);

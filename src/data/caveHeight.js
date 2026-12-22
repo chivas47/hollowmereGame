@@ -8,5 +8,6 @@ export const WALL_FACE = { tall: 29, thin: 12 };      // px of rock face over th
 export const PIECE_GROW = {
   trunk: [1.06, 1.3], stump: [1.12, 1.35], head: [1.15, 1.45], column: [1.1, 1.8], icefall: [1.1, 1.75],
   sarcophagus: [1.06, 1.45], forge: [1.15, 1.45], geode: [1.15, 1.45], basalt: [1.12, 1.8], cairn: [1.1, 1.5],
+  pillar: [1.3, 2.9], effigy: [1.06, 1.5], candles: [1, 1.7], saint: [1.15, 2.2], altar: [1, 1.5], bell: [1.1, 1.5],   // 204
 };
 export const SEE_THROUGH = 0.45;   // a set-piece's opacity while it hides someone, or something to use, behind it

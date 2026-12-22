@@ -103,6 +103,36 @@ export const PIECE_ART = {
     body(g, X + 1, Y + top, 14, 30 - top, (x, y) => !(y < 3 && (x < 2 - y || x > 11 + y)), k);
     r(g, X + 3, Y + top + 1, 10, 3, k.h); r(g, X + 7, Y + top + 5, 1, 24 - top, k.d); r(g, X + 3, Y + top + 5, 1, 24 - top, k.l);
   },
+  // 204: the catacombs'
+  pillar(g, X, Y, k, R) {   // a round pier holding up the vault: base, shaft, spreading capital
+    body(g, X + 1, Y + 13, 14, 3, box(0, 0, 13, 2), k); body(g, X + 3, Y + 3, 10, 11, box(0, 0, 9, 10), k); body(g, X, Y, 16, 4, (x, y) => x >= y / 2 && x <= 15 - y / 2, k);
+    r(g, X + 6, Y + 4, 1, 9, k.l); r(g, X + 10, Y + 4, 1, 9, k.d); if (R() < 0.6) { r(g, X + 5 + (R() * 4 | 0), Y + 6 + (R() * 3 | 0), 3, 1, k.o); }
+    r(g, X + 3, Y + 12, 4, 1, '#4e5a40');
+  },
+  effigy(g, X, Y, k) {   // a tomb with its owner carved lying on it, hands together
+    body(g, X + 1, Y + 5, 30, 11, box(0, 0, 29, 10), k);
+    for (let i = 0; i < 5; i++) { r(g, X + 4 + i * 5, Y + 10, 4, 4, k.d); r(g, X + 5 + i * 5, Y + 10, 2, 4, k.o); }   // an arcade along its side
+    body(g, X + 3, Y + 1, 26, 7, any(ell(4, 3.5, 3.5, 3.5), (x, y) => x > 6 && x < 24 && y > 0 && y < 6), { ...k, m: k.l, l: k.h });
+    r(g, X + 12, Y + 3, 4, 2, k.h); r(g, X + 17, Y + 4, 10, 1, k.d); r(g, X + 5, Y + 4, 1, 1, k.o); r(g, X + 27, Y + 2, 2, 4, k.d);
+  },
+  candles(g, X, Y) {   // an iron stand of candles, wax run down it
+    r(g, X + 7, Y + 6, 2, 8, '#3a393f'); r(g, X + 4, Y + 14, 8, 1, '#2b2a2e'); r(g, X + 2, Y + 7, 12, 1, '#56555c');
+    for (const [a, h] of [[2, 3], [5, 4], [7, 5], [10, 4], [13, 3]]) { r(g, X + a, Y + 7 - h, 1, h, '#e8e0c4'); r(g, X + a, Y + 5 - h, 1, 2, '#ffb84a'); r(g, X + a, Y + 5 - h, 1, 1, '#fff1b8'); }
+    r(g, X + 5, Y + 8, 1, 2, '#d8cfae'); r(g, X + 10, Y + 8, 1, 3, '#d8cfae');
+  },
+  saint(g, X, Y, k) {   // a stone figure in a cowl, its face worn off
+    body(g, X + 2, Y + 13, 12, 3, box(0, 0, 11, 2), k); body(g, X + 3, Y + 4, 10, 10, (x, y) => x >= 2 - y / 4 && x <= 7 + y / 4, k); body(g, X + 5, Y, 6, 5, ell(3, 2.5, 3, 2.7), k);
+    r(g, X + 6, Y + 2, 4, 2, k.o); r(g, X + 6, Y + 7, 4, 1, k.h); r(g, X + 7, Y + 8, 1, 5, k.d); r(g, X + 10, Y + 8, 1, 5, k.d);
+  },
+  altar(g, X, Y, k) {   // a stone table under a rotted cloth, a cup on it
+    body(g, X + 3, Y + 7, 42, 9, box(0, 0, 41, 8), k); body(g, X + 1, Y + 3, 46, 5, box(0, 0, 45, 4), k);
+    r(g, X + 12, Y + 3, 24, 9, '#5a2430'); r(g, X + 12, Y + 3, 24, 1, '#8a3a48'); for (let i = 0; i < 6; i++) r(g, X + 13 + i * 4, Y + 11 + (i % 2), 2, 1, '#c9a43a');
+    r(g, X + 22, Y, 4, 2, '#d9a43a'); r(g, X + 23, Y + 2, 2, 2, '#946a1e');
+  },
+  bell(g, X, Y) {   // the vault's great bell, fallen, sunk a little into the floor, its side split
+    const b = inks('#8a6a32'); body(g, X + 3, Y + 6, 26, 24, (x, y) => Math.abs(x - 12.5) <= 5 + y * 0.32 + (y > 19 ? 2 : 0), b); body(g, X + 13, Y + 2, 6, 6, ell(3, 3, 3, 3), b);
+    r(g, X + 6, Y + 24, 20, 1, b.o); r(g, X + 9, Y + 13, 14, 1, b.h); for (let i = 0; i < 9; i++) r(g, X + 20 + (i % 3) - 1, Y + 14 + i, 1, 1, b.o); r(g, X + 6, Y + 27, 5, 2, '#5f8a72');
+  },
   cairn(g, X, Y, k, R) {   // stones stacked by someone long gone
     [[0, 23, 16, 8], [2, 16, 12, 8], [3, 10, 10, 7], [5, 4, 7, 7]].forEach(([x, y, w, h], i) => body(g, X + x + (i % 2 ? (R() * 2 | 0) : 0), Y + y, w, h, ell(w / 2, h / 2, w / 2, h / 2), k));
   },
@@ -110,7 +140,7 @@ export const PIECE_ART = {
 
 // Set-piece p (map.pieces) whole, drawn on g where it stands, in the stone of its look. Painted once and kept: it is
 // drawn every frame, sorted with everyone (systems/caveHeight.js).
-const kept = new Map(), KEEP = 40, PAD = 40;   // PAD: px kept free round the footprint for what grows past it
+const kept = new Map(), KEEP = 120, PAD = 40;   // PAD: px kept free round the footprint for what grows past it
 export function drawWholePiece(g, p, look) {
   const key = `${look}|${p.kind}|${p.x}|${p.y}`, w = p.w * T, h = p.h * T;
   let cv = kept.get(key);

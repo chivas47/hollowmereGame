@@ -34,8 +34,9 @@ import { INTERIORS, interiorGrid, doorOf } from './interiors.js';
 import { VENUES, venueMap } from './venues.js';
 import { MERE } from './mere.js';
 import { PROPS, PROP_TILES } from './scenery.js';
-import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid, mournfieldGrid } from './duskmarch.js';   // v303
+import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './duskmarch.js';   // v303
 import { BRIAR_SOLID, briarwildGrid } from './briarwild.js';   // 203
+import { YARD, YARD_SOLID, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA_SOLID, CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
 import { NIGHT_LIGHTS } from './atmosphere.js';
 
@@ -43,7 +44,7 @@ import { NIGHT_LIGHTS } from './atmosphere.js';
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
 export const LAMP_POST = 'Ɩ';
-export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
+export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, ...YARD_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
 
 // v158: w and h for a map larger than the screen (roadmap 75i); the camera follows you across it.
 function emptyGrid(w = W, h = H) {
@@ -541,11 +542,12 @@ export const MAPS = {
   tangle: { name: 'The Tangle', salt: 103, grid: tangleGrid(), objects: [], exits: duskExits('tangle') },
   mournfield: { name: 'Mournfield', salt: 107, grid: mournfieldGrid(), objects: [], exits: duskExits('mournfield') },
   briarwild: { name: 'The Briarwild', salt: 113, grid: briarwildGrid(), objects: [], exits: duskExits('briarwild') },   // 203
-  // 97c: the chapel catacombs (six zones and the warden's chamber) and the north tomb; their doors are faced (systems/catacombs.js)
-  crypt: { name: 'The chapel catacombs', salt: 109, base: 'cave', grid: cataGrid(), objects: [],
-    exits: { [`${CATA.out.x},${CATA.out.y}`]: { to: 'mournfield', x: CRYPT.stand.x, y: CRYPT.stand.y, dir: 'down' } } },
-  barrow: { name: 'The north tomb', salt: 111, base: 'cave', grid: barrowGrid(), objects: [],
-    exits: { [`${BARROW.out.x},${BARROW.out.y}`]: { to: 'mournfield', x: BARROW.stand.x, y: BARROW.stand.y, dir: 'down' } } },
+  // 97c, 204: the chapel catacombs and the north tomb, in the catacombs' own look (data/caveMood.js catacomb); their doors
+  // are faced (systems/catacombs.js), and each has a stair up into Mournfield's Founders' Court.
+  crypt: { name: 'The chapel catacombs', salt: 109, base: 'cave', theme: 'catacomb', grid: cataGrid(), pieces: CATA.pieces, objects: [],
+    exits: { [`${CATA.out.x},${CATA.out.y}`]: { to: 'mournfield', x: CRYPT.stand.x, y: CRYPT.stand.y, dir: 'down' }, [`${CATA.up.x},${CATA.up.y}`]: { to: 'mournfield', x: YARD.stairs.crypt.x - 1, y: YARD.stairs.crypt.y, dir: 'left' } } },
+  barrow: { name: 'The north tomb', salt: 111, base: 'cave', theme: 'catacomb', grid: barrowGrid(), pieces: BARROW.pieces, objects: [],
+    exits: { [`${BARROW.out.x},${BARROW.out.y}`]: { to: 'mournfield', x: BARROW.stand.x, y: BARROW.stand.y, dir: 'down' }, [`${BARROW.up.x},${BARROW.up.y}`]: { to: 'mournfield', x: YARD.stairs.barrow.x, y: YARD.stairs.barrow.y + 1, dir: 'down' } } },
   ...homeMaps(),   // v76: the neighbours' cottages
   ...venueMaps(),   // v98: shops, halls and farm buildings
 };

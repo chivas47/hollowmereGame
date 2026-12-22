@@ -44,6 +44,8 @@ addEntities(() => {
   if (map.pieces?.length) {
     const feet = [G.S, G.P2, ...(monstersOn() === id ? slimes : [])].filter((f) => f && (f.map || id) === id);
     for (const p of map.pieces) {
+      const b = coverOf(p);
+      if (b.x1 < v.x - T || b.x0 > v.x + v.w + T || b.y0 > v.y + v.h + T || (p.y + p.h) * T < v.y - T) continue;   // 204: only what is in view (the catacombs hold ninety)
       const a = hides(p, map.grid, feet) ? SEE_THROUGH : 1;
       out.push({ y: (p.y + p.h) * T - 3, draw: (c) => { c.save(); c.globalAlpha *= a; drawWholePiece(c, p, look); c.restore(); } });
     }

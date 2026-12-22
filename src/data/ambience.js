@@ -27,6 +27,7 @@ export const BED_RULES = [
   { bed: 'wind', level: 0.4,  when: { sky: true, season: 'Winter' } },
   { bed: 'wind', level: 0.25, when: { sky: true, weather: 'rain' } },
   { bed: 'wind', level: 0.15, when: { sky: true, time: 'night' } },
+  { bed: 'wind', level: 0.4,  swell: 0.3, when: { area: 'grave' } },   // 204: Mournfield
   { bed: 'surf', level: 0.6,  swell: 0.4, when: { area: 'shore' } },
   { bed: 'hum',  level: 0.7,  when: { area: 'cave' } },
   // Roadmap 161: each cave band sounds like itself
@@ -34,7 +35,7 @@ export const BED_RULES = [
   { bed: 'lava', level: 0.35, when: { area: 'cave', look: ['crown', 'peak'] } },
   { bed: 'lap',  level: 0.7,  swell: 0.25, when: { area: 'cave', look: ['flooded', 'necropolis', 'sewer'] } },
   { bed: 'wind', level: 0.45, when: { area: 'cave', look: ['frost', 'ash', 'crown'] } },
-  { bed: 'wind', level: 0.3,  when: { area: 'cave', look: ['sand', 'peak'] } },
+  { bed: 'wind', level: 0.3,  when: { area: 'cave', look: ['sand', 'peak', 'catacomb'] } },
   { bed: 'falls', level: 1,   near: 'waterfall' },
   { bed: 'fire',  level: 0.5, near: 'hearth' },
 ];
@@ -53,6 +54,11 @@ export const CALL_RULES = [
   { call: 'creak',   chance: 0.02, when: { area: 'cave', look: 'root' } },
   { call: 'chime',   chance: 0.03, when: { area: 'cave', look: 'crystal' } },
   { call: 'moan',    chance: 0.006, when: { area: 'cave', look: 'crypt' } },
+  { call: 'moan',    chance: 0.01, when: { area: 'cave', look: 'catacomb' } },   // 204: the catacombs, and Mournfield over them
+  { call: 'creak',   chance: 0.012, when: { area: 'cave', look: 'catacomb' } },
+  { call: 'moan',    chance: 0.006, when: { area: 'grave', time: 'night' } },
+  { call: 'owl',     chance: 0.01, when: { area: 'grave', time: ['evening', 'night'], wet: false } },
+  { call: 'bell',    chance: 0.008, when: { area: 'grave' } },
   { call: 'icecrack', chance: 0.015, when: { area: 'cave', look: 'frost' } },
   { call: 'bubble',  chance: 0.06, when: { area: 'cave', look: ['magma', 'ember', 'slag'] } },
   { call: 'pebble',  chance: 0.02, when: { area: 'cave', look: ['tomb', 'sand'] } },

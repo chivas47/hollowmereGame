@@ -34,7 +34,7 @@ export const LANDMARKS = {
   gloamwood: 'Old woods full of weeds to cut, a still pool, creatures by day',   // v303
   tangle: 'A thicket of narrow ways and dead ends, easy to get lost in',
   briarwild: 'A deep wood of its own: the Combs, the Fen, the Turnabout, and a heart walled in briar',   // 203
-  mournfield: 'The old graveyard, its crypts, and the dead who rise after dark',
+  mournfield: 'The old graveyard: its wards, its vaults, the crypts under them, and the dead who rise after dark',
 };
 
 // Roadmap 141: links the drawn world map shows that no exit makes: [from, to, kind]. A road is a path; the boat and

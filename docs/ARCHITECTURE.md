@@ -454,7 +454,7 @@ Rules that keep this sound:
 | Function | Purpose | Notes |
 |---|---|---|
 | `addInteraction(priority, fn)` | What Use does. `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
-| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the ossuary's dark is the lighting engine's.) |
+| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
@@ -532,7 +532,8 @@ Rules that keep this sound:
 | 62 | shortcuts.js | Any tool aimed at the fallen trunk on a shortcut (the axe chops, others read the hint) (v106) |
 | 62 | quarry.js | Anything aimed at the broken quarry bridge on the mountain (reads what mends it) (v238) |
 | 64 | briarwild.js | In the Briarwild: the fire ring, the rhyme stone, the caches and the heart's chest; the briar, roots and nests read how to deal with them (with the weapon in hand the swing answers, 203) |
-| 64 | catacombs.js | The Tangle's chest, Gloamwood's mossy stone, the chapel crypt and north tomb doors, the tomb's chest and bier, and in the catacombs the sconces, levers, plaque, brazier, gates and sarcophagus (97a, 97c) |
+| 64 | graveyard.js | In Mournfield: the mourners, the founders' tomb, the court's gate, the candle-lit graves; plain headstones and open graves read, but not with the weapon in hand (204) |
+| 64 | catacombs.js | The Tangle's chest, Gloamwood's mossy stone, the chapel crypt and north tomb doors, the tomb's chest and bier, and in the catacombs the sconces, levers, plaque, brazier, gates and sarcophagus (97a, 97c); the north tomb's lamps, the keepers' tombs, the loose niche and the undercroft's chest (204) |
 | 62 | duskmarch.js | Any tool but the weapon aimed at the Duskmarch's thick weeds (reads how to cut them; the weapon's swing cuts them, v303) |
 | 61 | forage.js | Any tool aimed at a weed in the Wilds (fiber) |
 | 59 | giants.js | Any tool aimed at a giant crop (chop with hoe, pickaxe or sword) |
@@ -761,6 +762,10 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | ψ | thick weeds in the Duskmarch's woods, cut by a weapon swing, back each morning (v303, systems/duskmarch.js) | yes, until cut |
 | ɤ, ɮ, ɯ, ɸ, ʇ | Mournfield's headstone, crypt roof, crypt front, railing, dead tree (v303, data/duskmarch.js) | yes |
 | ʊ, ʖ, ʞ, ʡ, ʚ, ʛ, ʜ | the Tangle's and the north tomb's chest (shut, open), the crypt door (locked, open; the north tomb's always open), a coffin, the great sarcophagus (shut, open) (97a, set from G.S.dusk by systems/catacombs.js) | yes |
+| ᛇ, ᛉ, ᚺ, ᛊ, ᚾ, ᛟ, ᛁ, ᛚ, ᛞ, ᚷ | Mournfield's yew, chapel wall, court wall, stone mourner, grave lamp, open grave, court gate (shut), founders' tomb (shut, open), candle-lit grave (204, data/mournfield.js; art in render/graveyard.js, the tall ones drawn by systems/graveyard.js) | yes |
+| ᛗ, ᛜ, ᛃ | a grave mound, old flagstones, the court's gate open (204) | no |
+| ᛖ, ᚢ, ᛈ, ᛋ | the crypts' burst coffin, grave lamp (cold, lit), loose niche (204, data/catacombs.js; art in render/crypts.js) | yes |
+| ᚠ | the nave's runner (204) | no |
 | ʩ, ʫ, ʬ, ʭ, ʮ, ʯ, ʲ, ʳ, ʴ, ʵ, ʶ, ʷ | the catacombs' gate (shut), sconce (unlit, lit), lever (up, down), plaque, pit, brazier (unlit, lit), bier (with its piece, empty), bone wall (97c, data/catacombs.js) | yes |
 | ᚦ, ᚱ, ᚲ, ᚹ, ᚨ, ᚴ, ᛏ | the Briarwild's briar, root, cut root, wasp nest, fire ring (unlit, lit), rhyme stone (203, data/briarwild.js; set from G.S.dusk.briar by systems/briarwild.js; art in render/briarwild.js) | yes |
 | ᛒ | a tussock in the Fen (turns to O a moment after you step on it, then back) (203) | no |

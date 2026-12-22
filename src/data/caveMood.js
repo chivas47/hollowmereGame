@@ -49,6 +49,13 @@ export const CAVE_MOOD = {
     motes: { kind: 'drift', n: 18, colors: ['#9aa8c8', '#c8d0e8'], speed: [2, -3], life: [5, 9], glow: true },
     dark: '6,6,12', wash: { rgb: '110,120,170', a: 0.03, pulse: 9 }, steps: 'stone',
   },
+  catacomb: {   // 204: the chapel catacombs and the north tomb: grave dust, webs, wax, cold air
+    rock: { base: '#9c9180', shapes: ['slab', 'heap'], dress: 'cracked' },
+    decor: { rate: 0.11, kinds: ['bones', 'skull', 'urn', 'dust', 'petals', 'waxpool'] },
+    hang: { rate: 0.3, kinds: ['cobweb', 'cobweb', 'chain'] },
+    motes: { kind: 'drift', n: 26, colors: ['#c8bfa8', '#8a94b0', '#e0d8c0'], speed: [1, -2], life: [6, 11], glow: false },
+    dark: '5,6,12', wash: { rgb: '96,112,150', a: 0.05, pulse: 11 }, steps: 'stone', ring: { inner: 56, outer: 210, alpha: 0.8 },
+  },
   magma: {   // the Magma Rifts: glowing cracks, obsidian, rising embers
     rock: { base: '#4e3a36', shapes: ['angular', 'twin'], dress: 'embers' },
     decor: { rate: 0.13, kinds: ['emberCrack', 'emberCrack', 'obsidian', 'cinders'] },
@@ -196,6 +203,7 @@ export const LIGHTS = {
   },
   decor: {
     candle: { rgb: '255,190,110', r: 22, a: 0.3, cut: 0.55, flick: 0.4, rate: 9 },
+    waxpool: { rgb: '255,180,90', r: 26, a: 0.3, cut: 0.6, flick: 0.4, rate: 8 },   // 204
     mushroom: { rgb: '150,230,200', r: 16, a: 0.16, cut: 0.3, flick: 0.1, rate: 0.8 },
     emberCrack: { rgb: '255,110,30', r: 22, a: 0.22, cut: 0.45, flick: 0.25, rate: 1.6 },
     cinders: { rgb: '255,100,30', r: 12, a: 0.14, cut: 0.2, flick: 0.35, rate: 2.5 },

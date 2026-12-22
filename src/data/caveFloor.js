@@ -13,6 +13,7 @@ export const FLOOR_PATCH = {
   flooded: { ink: '#1e4c54', a: 0.38, speck: ['#5a9aa0', 0.06], scale: 4, cover: 0.4, jitter: 0.04 },   // wet sheen
   frost: { ink: '#d8ecfa', a: 0.26, speck: ['#ffffff', 0.08], scale: 6, cover: 0.35, jitter: 0.04 },   // frost glaze
   crypt: { ink: '#7a7468', a: 0.22, speck: ['#a8a090', 0.06], scale: 4, cover: 0.3, jitter: 0.06 },   // grave dust
+  catacomb: { ink: '#2c3428', a: 0.34, speck: ['#6a7a5a', 0.05], scale: 5, cover: 0.35, jitter: 0.07 },   // 204: damp and lichen
   magma: { ink: '#0e0604', a: 0.5, speck: ['#6a2a10', 0.05], scale: 4, cover: 0.3, jitter: 0.05 },   // scorch
   crystal: { ink: '#a48ae8', a: 0.18, speck: ['#e0d4ff', 0.08], scale: 5, cover: 0.3, jitter: 0.04 },   // crystal dust
   sand: { ink: '#8a6a40', a: 0.26, speck: ['#b08a58', 0.06], scale: 6, cover: 0.35, jitter: 0.04 },   // damp sand

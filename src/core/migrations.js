@@ -203,6 +203,18 @@ export const MIGRATIONS = [
       s.bag[k] = 0; if (s.qbag) delete s.qbag[k];
     }
   } },
+  // roadmap 204: Mournfield, the north tomb and the catacombs were built again: either farmer saved in one steps out
+  // before the door of the tomb they were in (from the graveyard itself, before the chapel's). Things that lay there go.
+  { v: 22, run(s) {
+    const out = (p) => {
+      if (!p || !['mournfield', 'barrow', 'crypt'].includes(p.map)) return;
+      const [x, y] = p.map === 'barrow' ? [62, 7] : [35, 26];
+      Object.assign(p, { map: 'mournfield', x: x * T + 8, y: y * T + 12, dir: 'down' });
+    };
+    out(s); out(s.partner?.at);
+    if (s.areaForage) delete s.areaForage.mournfield;
+    if (s.cutWeeds) delete s.cutWeeds.mournfield;
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;

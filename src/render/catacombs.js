@@ -36,3 +36,14 @@ export function drawGallery(c, fallen, cracking, now) {
     if (t < 0.2) r(c, X + 2, Y + 2, 12, 12, 'rgba(0,0,0,.35)');
   }
 }
+
+// 204: the great gate's three seals, a disc of black wax on each of its middle bars' plate, grey and split once broken.
+export function drawSeals(c, gate, broken) {
+  const x0 = gate[0][0] * T, y = gate[0][1] * T, w = gate.length * T;
+  r(c, x0 + 2, y + 5, w - 4, 6, '#2b2a2e'); r(c, x0 + 2, y + 5, w - 4, 1, '#5e5d66');
+  broken.forEach((b, i) => {
+    const x = Math.round(x0 + (w * (i + 0.5)) / broken.length);
+    r(c, x - 3, y + 4, 7, 8, b ? '#4a4844' : '#5e1420'); r(c, x - 4, y + 5, 9, 6, b ? '#4a4844' : '#7e1c2a');
+    if (b) { r(c, x, y + 4, 1, 8, '#16151a'); r(c, x - 1, y + 8, 1, 4, '#16151a'); } else { r(c, x - 2, y + 5, 3, 1, '#c04a56'); r(c, x - 1, y + 7, 3, 2, '#3a0a12'); }
+  });
+}

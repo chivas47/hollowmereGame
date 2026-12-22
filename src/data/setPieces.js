@@ -10,6 +10,7 @@ export const PIECE = 'ʢ';   // a tile of a set-piece
 export const PIECE_SIZE = {
   trunk: [3, 2], stump: [2, 2], head: [2, 2], column: [1, 2], icefall: [2, 2], sarcophagus: [2, 1],
   forge: [2, 2], geode: [2, 2], basalt: [1, 2], cairn: [1, 2],
+  pillar: [1, 1], effigy: [2, 1], candles: [1, 1], saint: [1, 1], altar: [3, 1], bell: [2, 2],   // 204: the catacombs', placed by hand (data/catacombs.js)
 };
 // By look: n, how many a floor has [least, most]; kinds, picked in turn; stone, the colour its stone is worked from;
 // onRocks, a piece may stand where rocks lay (a floor mostly rock: the rocks under it are gone).
@@ -18,6 +19,7 @@ export const SET_PIECES = {
   flooded: { n: [1, 3], kinds: ['head', 'column', 'column'], stone: '#6a8a84' },
   frost: { n: [1, 3], kinds: ['icefall', 'icefall', 'column'], stone: '#a8c4dc' },
   crypt: { n: [1, 3], kinds: ['sarcophagus', 'sarcophagus', 'column'], stone: '#a8a294' },
+  catacomb: { n: [0, 0], kinds: ['pillar', 'effigy', 'candles', 'saint', 'altar', 'bell'], stone: '#a39a88' },   // 204
   magma: { n: [1, 3], kinds: ['forge', 'basalt', 'basalt'], stone: '#4e3a36' },
   crystal: { n: [1, 3], kinds: ['geode', 'geode', 'column'], stone: '#8a76c4' },
   sand: { n: [1, 2], kinds: ['head', 'cairn', 'column'], stone: '#c49a62' },

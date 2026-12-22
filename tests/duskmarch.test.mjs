@@ -81,7 +81,7 @@ test('the woods have their own creatures whenever you walk in, by day', () => {
 
 test("Mournfield is quiet by day; after dark the dead rise, more as the night goes on, up to a cap (the morning clears every creature, systems/monsters.js)", () => {
   freshFarm(); emit('game:loaded'); slimes.length = 0;
-  enter('mournfield', 46, 16, 14 * 60);
+  enter('mournfield', 74, 30, 14 * 60);
   runUpdaters(0.01);
   assert.equal(slimes.length, 0, 'nothing by day');
   G.S.time = NIGHT.from + 1; runUpdaters(0.01);
