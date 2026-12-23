@@ -805,7 +805,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 212 | The wild birds redrawn | polish | done ([#609](https://github.com/chivas47/hollowmereGame/pull/609)) | Nuno (23 December 2026): "Upgrade bird art". A row per species on birds.png, 24 px frames in full colour (tools/sprites/birds.py), with a bend into each peck and a preen. Wild birds only: the lake ducks, chickens and other farm birds are as they were. |
 | 213 | Phone menus: readable, reachable | polish | done ([#611](https://github.com/chivas47/hollowmereGame/pull/611)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 99 to 103 and 113 in docs/POLISH.md. |
 | 217 | The sweep's false errors | polish | done ([#612](https://github.com/chivas47/hollowmereGame/pull/612)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 112 (tool). |
-| 214 | Winter trees and pond walkers | polish | in progress | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 104, 105. |
+| 214 | Winter trees and pond walkers | polish | done ([#613](https://github.com/chivas47/hollowmereGame/pull/613)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 104, 105. |
 | 215 | Water's edge: the mere's pier, hot spring, sewer and lake ducks | polish | next | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 106 to 108. |
 | 216 | Shop pictures and the casino's plant | polish | next | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 109 to 111. |
 
