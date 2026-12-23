@@ -351,7 +351,8 @@ src/
     animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons; 187: weapons from heldArt.js, heldBehind: drawn before the body; 189: swingHand, where the hand is in a swing), the rod (drawRod), the crafted pose, item pictures, particles and labels (drawFx)
     title.js          v271: the title screen's living valley (drawn in code, scaled up pixelated)
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
-    wildlife.js       v276: drawBird, drawPenAnimal from birds.png and penstock.png (code art until they load)
+    wildlife.js       v276: drawBird, drawPenAnimal, drawLakeDuck (215) from birds.png, penstock.png and ducks.png (code art until they load)
+    banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
     renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js
     views.js          v139: split screen: views() (one alone, two halves side by side with a second farmer), camera(), onScreen(), toWorld() for prompts and taps; v156: the camera moves both ways over each farmer's own map (sizeOf() in data/maps.js), and visible() is the world rectangle a frame draws (G.drawing), for layers that cover the screen; v289: screen {w, h, kind} is the view's size in world px, set by setCamera(kind) from the Camera setting (data/camera.js: far 24 x 16, near 18 x 12), which also resizes the #game canvas; code that covers the screen reads visible() or screen, never W * T
@@ -769,7 +770,7 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | Ѫ | a small story outdoors (v111; written at load on open grass or sand) | yes |
 | ѫ | the same, standing on a path (205) | yes |
 | ƿ | the park's footbridge, over water (205, data/scenery.js FOOTBRIDGE; art in render/scenery.js) | no |
-| Ɓ | the pier's planks, over water: the beach and the island's jetty (210, data/beach.js PIER; art in render/shore.js) | no |
+| Ɓ | the pier's planks, over water: the beach, the island's jetty and the mere's dock (215) (210, data/beach.js PIER; art in render/shore.js) | no |
 | Ƃ | a rock standing in the sea (210, SEA_ROCK) | yes |
 | Ӂ | the wishing stone in the village (v110; written at load on open grass) | yes |
 | ʂ | a Saturday market stall on the town green (v165; written at load once the project is funded) | yes |

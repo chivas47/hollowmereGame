@@ -85,7 +85,7 @@ export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 
 const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === 'O';
 const isBirdGround = (x, y) => ['g', 'z'].includes(MAPS[mapNow()].grid[y]?.[x]);
 function spawn() {
-  const S = me(), map = MAPS[S.map], R = rng(S.day * 31 + map.saalt), tiles = [], water = [], shore = [];
+  const S = me(), map = MAPS[S.map], R = rng(S.day * 31 + map.salt), tiles = [], water = [], shore = [];
   map.grid.forEach((row, y) => [...row].forEach((t, x) => { if ((t === 'g' || t === 'z') && !S.soil?.[`${x},${y}`] && !S.placed?.[`${x},${y}`]) tiles.push([x, y]); }));
   const { w, h } = sizeOf(S.map), many = (n) => Math.round(n * Math.max(1, (w * h) / (W * H)));   // v195: more on maps larger than the screen
   const pick = () => tiles[(R() * tiles.length) | 0] || [sizeOf(mapNow()).w / 2, sizeOf(mapNow()).h / 2];   // v157: the middle of the map
@@ -98,7 +98,7 @@ function spawn() {
   const D = WILDLIFE.ducks;
   if (water.length && D.maps.includes(S.map)) for (let i = 0; i < D.n[S.map]; i++) {
     const [x, y] = water[(R() * water.length) | 0], a = R() * Math.PI * 2;
-    fauna.ducks.push({ x: x * T + 8, y: y * T + 8, vx: Math.cos(a), vy: Math.sin(a), turn: 2 + R() * 4, bob: R() * 6, young: i > 0 && i % 3 === 2, female: i % 2 === 1 });
+    fauna.ducks.push({ x: x * T + 8, y: y * T + 8, vx: Math.cos(a), vy: Math.sin(a), turn: 2 + R() * 4, bob: R() * DUCK_BEATS.every, young: i > 0 && i % 3 === 2, female: i % 2 === 1 });
   }
   if (shore.length && WILDLIFE.frogs.maps.includes(S.map)) for (let i = 0; i < WILDLIFE.frogs.n; i++) {
     const [x, y] = shore[(R() * shore.length) | 0]; fauna.frogs.push({ x: x * T + 8, y: y * T + 11, hop: 0, next: 2 + R() * 8 });
@@ -189,9 +189,11 @@ addUpdater((dt) => {
   for (const f of [...fauna.bugs, ...fauna.flies]) f.p += dt;
   // v162: ducks paddle and turn back at the bank; a fish jumps now and then; frogs hop
   for (const d of fauna.ducks) {
-    d.bob += dt; d.turn -= dt;
+    d.bob += dt;
+    if (duckFrame(d) > 1) continue;   // 215: it feeds and preens where it is
+    d.turn -= dt;
     const nx = d.x + d.vx * WILDLIFE.ducks.speed * dt, ny = d.y + d.vy * WILDLIFE.ducks.speed * dt;
-    if (d.turn <= 0 || !isWater(Math.floor((nx + d.vx * 6) / T), Math.floor((ny + d.vy * 6) / T))) {
+    if (d.turn <= 0 || !isWater(Math.floor((nx + d.vx * 11) / T), Math.floor((ny + d.vy * 6) / T))) {
       const a = Math.atan2(-d.vy, -d.vx) + (Math.random() - 0.5) * 1.5; d.vx = Math.cos(a); d.vy = Math.sin(a); d.turn = 2 + Math.random() * 4;
     } else { d.x = nx; d.y = ny; }
   }
@@ -211,7 +213,7 @@ addLayer(9, (c) => {
   if (!underSky(mapNow())) return;
   if (open('ducks')) for (const d of fauna.ducks) {
     const x = d.x | 0, y = (d.y + Math.sin(d.bob * 2) * 0.6) | 0, left = d.vx < 0;
-    drawLakeDuck(c, x, y, left, d.young, d.female);
+    drawLakeDuck(c, x, y, left, d.young, d.female, duckFrame(d));
   }
   const j = fauna.jump;
   if (j) {
@@ -229,6 +231,13 @@ addLayer(9, (c) => {
     c.restore();
   }
 });
+
+// 215: which frame of the duck sheet (data/sprites.js DUCKS_SHEET) a duck shows: it swims, tips up to feed, swims, preens.
+export const DUCK_BEATS = { every: 16, feed: [5, 7], preen: [11, 14], stroke: 0.7 };   // seconds
+export function duckFrame(d) {
+  const { every, feed, preen, stroke } = DUCK_BEATS, p = d.bob % every;
+  return p >= feed[0] && p < feed[1] ? 2 : p >= preen[0] && p < preen[1] ? 3 : Math.floor(p / stroke) % 2;
+}
 
 // v278 (92c): a peck: the head goes down for `down` s every `every` s (it was swapping five times a second).
 export const PECK = { every: 1.1, down: 0.35, bend: 0.07 };   // bend: the part of `down` spent bending, each way

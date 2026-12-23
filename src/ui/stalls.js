@@ -11,12 +11,12 @@ import { fmtGold } from '../core/format.js';
 function stall() {
   const S = me(), s = sellerOf(S.day);
   const rows = s.items.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, price: stallPrice(k),   // 125b
-    btns: `<button data-stall="${k}" ${S.gold < stallPrice(k) ? 'disabled' : ''}>Buy</button>` })).join('');
+    btns: `<button data-goods="${k}" ${S.gold < stallPrice(k) ? 'disabled' : ''}>Buy</button>` })).join('');
   openModal(`<h2>${s.name}</h2><p class="role">Saturday on the green. You have <b>${fmtGold(S.gold)}</b>.</p>${rows}`, [['Leave', closeModal, true]]);
 }
 on('ui:stalls', stall);
 
 $('#mbody').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-stall]');
-  if (b && !b.disabled && buyStall(b.dataset.stall)) stall();
+  const b = e.target.closest('[data-goods]');
+  if (b && !b.disabled && buyStall(b.dataset.goods)) stall();
 });

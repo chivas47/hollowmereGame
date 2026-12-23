@@ -443,6 +443,7 @@ export const GAME_MODULES = [
   './data/reckoning.js',
   './render/wildlife.js',
   './data/ranch.js',
+  './render/banks.js',
   './render/villageWeather.js',
   './data/elders.js',
   './render/elders.js',

@@ -5,16 +5,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
-import { collectEntities } from '../src/core/registry.js';
+import { collectEntities, runUpdaters } from '../src/core/registry.js';
 import { emit } from '../src/core/events.js';
-import { BIRDS_SHEET, PENSTOCK } from '../src/data/sprites.js';
+import { BIRDS_SHEET, DUCKS_SHEET, PENSTOCK } from '../src/data/sprites.js';
 import { MAPS } from '../src/data/maps.js';
 import { drawLakeDuck } from '../src/render/wildlife.js';
 import '../src/render/tiles.js';
 import { WILDLIFE } from '../src/data/atmosphere.js';
 import { RANCH_PEN } from '../src/data/ranch.js';
 import { penHerd, penBounds, stepPen, penFrame } from '../src/systems/pen.js';
-import { birdFrame } from '../src/systems/atmosphere.js';
+import { birdFrame, duckFrame, faunaNow, DUCK_BEATS } from '../src/systems/atmosphere.js';
 import { BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../src/data/atmosphere.js';
 import { freshFarm } from './setup.mjs';
 
@@ -22,7 +22,19 @@ const size = (name) => { const b = readFileSync(new URL(`../assets/sprites/${nam
 
 test('the sheets have the frames and bands the code draws', () => {
   assert.deepEqual(size('birds'), [BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length]);
+  assert.deepEqual(size('ducks'), [DUCKS_SHEET.size * DUCKS_SHEET.columns, DUCKS_SHEET.size * DUCKS_SHEET.rows.length]);
   assert.deepEqual(size('penstock'), [PENSTOCK.size * 8, PENSTOCK.size * PENSTOCK.rows.length]);
+});
+
+test('215: a duck swims, feeds and preens in turn, one frame of its sheet at a time', () => {
+  const seen = new Set();
+  for (let t = 0; t < DUCK_BEATS.every; t += 0.1) { const f = duckFrame({ bob: t }); assert.ok(f >= 0 && f < DUCKS_SHEET.columns); seen.add(f); }
+  assert.equal(seen.size, DUCKS_SHEET.columns);
+});
+
+test('215: the ducks are somewhere else tomorrow (a typo seeded every map and day alike)', () => {
+  const at = (day) => { freshFarm({ day, map: 'mere', weather: 'sun', time: 600 }); runUpdaters(0); return faunaNow().ducks.map((d) => [d.x, d.y].join()).join(' '); };
+  assert.ok(at(33).length); assert.notEqual(at(33), at(34)); assert.equal(at(33), at(33));
 });
 
 test('lake ducks have distinct mallard drake, hen and young palettes', () => {

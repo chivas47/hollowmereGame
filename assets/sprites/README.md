@@ -35,6 +35,13 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 - **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
 - **Rows (10):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail.
 
+## ducks.png
+
+96 x 72 (roadmap 215). Frames are 24 x 24, facing right (mirrored in code), the last row of the duck (row 16) on the waterline; colours drawn in. Built by `tools/sprites/ducks.py`. The hull under the water and the ripples are drawn in code (`src/render/wildlife.js`).
+
+- **Columns (4):** two of swimming (the head pushes forward), tail up to feed, preen.
+- **Rows:** drake, hen, duckling (`DUCKS_SHEET.rows`).
+
 ## penstock.png
 
 192 x 48 (v276). Frames are 24 x 24, facing right (mirrored in code), the animal's feet at (12, 23); colours drawn in. Built by `tools/sprites/wildlife.py`. The village pen's animals (Tamsin's), not the player's barn animals (animals.png).
@@ -234,6 +241,7 @@ Lit bombs use the bomb frames of placed.png.
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
 | birds.png, penstock.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
+| ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |

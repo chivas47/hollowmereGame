@@ -1,6 +1,6 @@
 // v276 (roadmap 92a): the ground birds and the village pen's sheep and cows, from their sheets (data/sprites.js
 // BIRDS_SHEET, PENSTOCK; tools/sprites/birds.py, wildlife.py), with the old code art until the sheets load.
-import { BIRDS_SHEET, PENSTOCK } from '../data/sprites.js';
+import { BIRDS_SHEET, DUCKS_SHEET, PENSTOCK } from '../data/sprites.js';
 import { ready, sheet, frame } from './sheets.js';
 import { r } from './pixel.js';
 
@@ -26,8 +26,17 @@ export function drawBird(c, px, py, f, left, kind, sp, lift = 0) {
   r(c, x + 3 * s, yy - 4 + down * 2, 1, 1, '#e0a030'); r(c, x - 1, yy, 1, 1, '#5a3a20'); r(c, x + 1, yy, 1, 1, '#5a3a20');
 }
 
-export function drawLakeDuck(c, px, py, left, young, female) {
-  const x = Math.round(px), y = Math.round(py), scale = young ? 0.7 : 1;
+// A duck on the water at (px, py). f: the frame (see DUCKS_SHEET).
+export function drawLakeDuck(c, px, py, left, young, female, f = 0) {
+  const x = Math.round(px), y = Math.round(py), scale = young ? 0.7 : 1, D = DUCKS_SHEET;
+  if (ready(D.sheet)) {   // 215
+    const half = (young ? 5 : 9) - (f === 2 ? (young ? 1 : 3) : 0), s = left ? -1 : 1;
+    r(c, x - half, y + 2, half * 2, 1, 'rgba(14,44,62,.5)'); r(c, x - half + 2, y + 3, half * 2 - 4, 1, 'rgba(14,44,62,.28)');   // the hull, under the water
+    if (f === 2) { r(c, x - half - 3, y + 3, 4, 1, 'rgba(220,239,247,.55)'); r(c, x + half - 1, y + 3, 4, 1, 'rgba(220,239,247,.55)'); }   // rings where it went under
+    else { r(c, x - s * (half + 3) - 1, y + 2, 3, 1, 'rgba(220,239,247,.5)'); r(c, x - s * (half + 6) - 1, y + 4, 4, 1, 'rgba(220,239,247,.3)'); }   // its wake
+    flipped(c, x, left, () => frame(c, sheet(D.sheet).img, f, D.size, x + D.origin[0], y + D.origin[1], D.rows.indexOf(young ? 'duckling' : female ? 'hen' : 'drake')));
+    return;
+  }
   const pixel = (dx, dy, w, h, color) => r(c, x + (left ? -dx - w : dx) * scale, y + dy * scale, w * scale, h * scale, color);
   const waterline = () => {
     const dy = young ? 0 : 1;
