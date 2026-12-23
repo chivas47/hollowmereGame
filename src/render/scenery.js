@@ -105,8 +105,16 @@ const COVER_ART = {
     for (let i = 0; i < 7; i++) r(g, bx + at(R, 0, 7), by + at(R, -1, 2), 1, 1, c[i % 2]);
   },
   twigs(g, X, Y, R) {
-    const bx = X + at(R, 3, 10), by = Y + 13;
-    r(g, bx - 2, by, 8, 2, '#ffffff'); r(g, bx, by - 5, 1, 5, '#6a4a32'); r(g, bx - 1, by - 4, 1, 1, '#6a4a32'); r(g, bx + 2, by - 4, 1, 4, '#7a5a3a'); r(g, bx + 3, by - 5, 1, 1, '#7a5a3a');
+    // 235: a clump of dead stalks fanning out of a low drift, some bent over, some with a seed head; no two alike
+    const bx = X + at(R, 6, 9), by = Y + 13, lean = R() < 0.5 ? -1 : 1, n = at(R, 4, 6);
+    r(g, bx - 4, by + 1, 9, 1, '#c6d4dd'); r(g, bx - 3, by, 7, 1, '#dde7ec');
+    for (let i = 0; i < n; i++) {
+      const out = i - (n - 1) / 2, h = at(R, 4, 9), c = ['#6a4c34', '#8a6a48', '#a88a5e'][i % 3], bent = R() < 0.35;
+      let sx = bx, sy = by;
+      for (let k = 1; k <= h; k++) { sx = bx + Math.round((out * 1.7 + lean * 0.8) * Math.min(1, h / 7) * (k / h) * (0.5 + k / h / 2)); sy = by - (bent && k > h - 2 ? h - 2 : k); r(g, sx + (bent && k > h - 2 ? Math.sign(out || lean) * (k - h + 2) : 0), sy, 1, 1, c); }
+      if (!bent && h > 6) { r(g, sx, sy - 1, 1, 2, '#c2a470'); r(g, sx, sy - 2, 1, 1, '#f2f6f8'); }
+    }
+    r(g, bx - 2, by, 2, 1, '#f6fafb'); r(g, bx + 1, by, 2, 1, '#f6fafb');
   },
   shells(g, X, Y, R) {
     for (let i = at(R, 1, 2); i > 0; i--) {

@@ -2,6 +2,7 @@
 // (systems/lightspread.js). What a player would notice breaking: a light shining through a wall, a hard black wedge
 // behind a pillar, a lit wall face going black, two systems darkening one map, a lit brazier not lighting a dark
 // floor, a brazier lit and its light not showing.
+import { tileCastersOf } from '../src/data/casters.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
@@ -159,4 +160,12 @@ test('a value kept per grid is worked out again when a tile changes, not every f
   retile('mine', [[1, 1]]);
   get();
   assert.equal(runs, 2);
+});
+
+// 235: the quarry's border is drawn as its rock wall, so no boulder shadows lie along it.
+test('the quarry border casts no boulder shadows, a boulder elsewhere still does', () => {
+  const at = MAPS.quarry.grid;
+  assert.ok(at[0].every((t) => t === 'R') && MAPS.quarry.walled);
+  assert.equal(tileCastersOf(MAPS.quarry).R, undefined);
+  assert.ok(tileCastersOf(MAPS.mountain).R);
 });

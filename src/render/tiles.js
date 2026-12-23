@@ -13,6 +13,7 @@ import { DECOR_SHEETS, BUILDING_SHEETS, PROPS_SHEET, SCENERY_SHEET, PIECES_SHEET
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { BUILDINGS } from '../data/buildings.js';
+import { drawFountain } from './fountain.js';
 import { RANCH_PEN } from '../data/ranch.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { PAL } from '../data/seasons.js';
@@ -511,22 +512,7 @@ function board(g, p, o) {
   if (p.snow) r(g, X + 1, Y - 3, 30, 2, SNOW);
 }
 
-function fountain(g, p, o) {
-  const X = o.x * T, Y = o.y * T, water = p.snow ? '#cfe3ee' : p.water, hi = p.snow ? '#ffffff' : p.ripple;
-  r(g, X + 1, Y + 30, 30, 1, 'rgba(0,0,0,.25)');
-  // A basin of dressed stone with a lit rim, water with ripples, a two-tier column and a spout.
-  r(g, X, Y + 5, 32, 26, '#5f5c57'); r(g, X + 1, Y + 6, 30, 24, '#9a958e');
-  for (let x = X + 1; x < X + 31; x += 6) r(g, x, Y + 24, 1, 6, '#7f7a74');
-  r(g, X + 1, Y + 24, 30, 1, '#7f7a74');
-  r(g, X + 1, Y + 4, 30, 3, '#b4b0aa'); r(g, X + 2, Y + 4, 28, 1, '#d4d0c8'); r(g, X + 1, Y + 29, 30, 2, '#6f6c68');
-  r(g, X + 4, Y + 8, 24, 15, water); r(g, X + 4, Y + 8, 24, 2, 'rgba(0,0,0,.18)');
-  r(g, X + 7, Y + 12, 6, 1, hi); r(g, X + 18, Y + 19, 6, 1, hi); r(g, X + 6, Y + 17, 3, 1, hi); r(g, X + 22, Y + 13, 4, 1, hi);
-  r(g, X + 13, Y + 3, 6, 16, '#6f6c68'); r(g, X + 14, Y + 2, 4, 16, '#b4b0aa'); r(g, X + 14, Y + 2, 1, 16, '#d4d0c8');
-  r(g, X + 11, Y + 9, 10, 2, '#9a958e'); r(g, X + 11, Y + 9, 10, 1, '#c9c5be');
-  r(g, X + 12, Y, 8, 3, '#c9c5be'); r(g, X + 12, Y, 8, 1, '#e4e0d8');
-  if (!p.snow) { r(g, X + 15, Y - 2, 2, 2, '#bfe6f6'); r(g, X + 12, Y + 3, 1, 5, 'rgba(191,230,246,.8)'); r(g, X + 19, Y + 3, 1, 5, 'rgba(191,230,246,.8)'); r(g, X + 10, Y + 11, 1, 6, 'rgba(191,230,246,.7)'); r(g, X + 21, Y + 11, 1, 6, 'rgba(191,230,246,.7)'); }
-  else { r(g, X + 12, Y - 1, 8, 1, SNOW); r(g, X + 1, Y + 3, 30, 1, SNOW); r(g, X + 11, Y + 8, 10, 1, SNOW); }
-}
+function fountain(g, p, o) { drawFountain(g, o.x * T, o.y * T, p.snow); }   // 235
 
 function table(g, p, o) {
   const X = o.x * T, Y = o.y * T;
@@ -809,6 +795,7 @@ export function coveredTiles(o) {
 // v88: a building from the building sheets (winter's in winter) once they have loaded, else drawn in code.
 export function drawBuilding(g, p, o) {
   if (o.art === 'boat') return;   // 210: afloat, drawn moving (systems/shore.js)
+  if (o.art === 'fountain') return fountain(g, p, o);   // 235: drawn in code (render/fountain.js)
   if (o.art === 'mill') return mill(g, { ...p, noSails: true }, o);   // v302: drawn in code so its sails can turn (systems/lively.js)
   const name = p.snow ? BUILDING_SHEETS.winter : BUILDING_SHEETS.summer, b = BUILDINGS[buildingKey(o)];
   if (!b || !ready(name)) return OBJECT_ART[o.art](g, p, o);

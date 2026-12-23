@@ -539,7 +539,7 @@ export const MAPS = {
     exits: { '21,15': { to: 'wilds', x: 21, y: 1, dir: 'down' } },   // v238: the quarry exit opens with the bridge (systems/quarry.js)
   },
   quarry: {
-    name: 'The quarry', salt: 59, grid: quarryGrid(), objects: [], ground: 'q',
+    name: 'The quarry', salt: 59, grid: quarryGrid(), objects: [], ground: 'q', walled: true,
     exits: { '0,7': { to: 'mountain', x: W - 3, y: 7, dir: 'left' } },   // v238: lands west of the bridge
   },
   shrine: {
