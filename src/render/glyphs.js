@@ -1,4 +1,4 @@
-// v405 (roadmap 125a): the tabs' little pictures (the Bag's, the Journal's), 16x16 letter art in the menu icons'
+// v405 (roadmap 125a): the tabs' little pictures (the Bag's, the Journal's; 216: and the ranch counter's goods), 16x16 letter art in the menu icons'
 // palette (render/menuIcons.js), so a tab is found by its shape as well as its word.
 import { paintLetters } from './menuIcons.js';
 
@@ -22,6 +22,12 @@ export const GLYPHS = {
   creatures: pad(['', '', '', '......kkkk', '....kkGGGGkk', '...kGGGGGGGGk', '..kGGwkGGwkGGk', '..kGGkkGGkkGGk', '..kGGGGGGGGGGk', '..kgGGGGGGGGgk', '...kkkkkkkkkk']),
   calendar: pad(['', '..k.k...k.k', '.kkkkkkkkkkkk', '.krrrrrrrrrrk', '.kkkkkkkkkkkk', '.kckckckckcck', '.kcccccccccck', '.kckckckckcck', '.kcccccccrcck', '.kckckckckcck', '.kkkkkkkkkkkk']),
   animals: pad(['', '......kk', '.....krrk', '....kwwwwk', '...kwwkwwwk.kk', '...kwwwwwwkkwk', '....kwwwwwwwwk', '....kwwwwwwwk', '.....kwwwwwk', '......koko', '......kk.kk']),
+  // 216: the ranch counter's goods, which are no bag items
+  feed: pad(['', '.....kk..kk', '.....knkknk', '......kookk', '.....kccnnk', '....kcccccnk', '...kccccccnnk', '...kcckkkccnk', '...kckyYykcnk', '...kckYyYkcnk', '...kcckkkccnk', '...kccccccnnk.y', '...kccccccnnky.y', '....kkkkkkkk.y.y']),
+  hay: pad(['', '', '...y..Y....y', '..kkkkkkkkkkkk', '.kYYyYYYyYYYyYk', '.kyRyyyyyyyyRyk', '.kYRYYyYYYyYRYk', '.kyRyoyyyoyyRyk', '.kYRyYYyYYyYRYk', '.kyRyyyoyyyyRok', '.kYRYyYYYyYYRYk', '.kyRoyyyyyoyRyk', '.kooooooooooook', '..kkkkkkkkkkkk', '...y....y..y']),
+  pail: pad(['.....kkkkkk', '...kk......kk', '..k..........k', '..k..........k', '.kkkkkkkkkkkkkk', '.kswwwwwwwwwwSk', '.kSswwwwwwwwSSk', '.kkSSSSSSSSSSkk', '.kskkkkkkkkkkSk', '..kswssssssSSk', '..kswssssssSSk', '..kkkkkkkkkkkk', '...kswssssSSk', '...kswssssSSk', '...kssssssSSk', '....kkkkkkkk']),
+  shears: pad(['', '..kk........kk', '..kwk......kwk', '..kwsk....kswk', '...kwsk..kswk', '...kwsk..kswk', '....kwskkswk', '.....kwsswk', '......kyyk', '.....krkkrk', '....krk..krk', '...krk....krk', '...krk....krk', '...krk....krk', '....krk..krk', '.....kk..kk']),
+  petter: pad(['', '...kkkkkkk', '..kssssssSk', '..kskkkkksk', '..ksk...ksk', '..ksk..kkkkkkk', '.kkSkk.knnnnnnk', '.krrrk.kkkkkkkk', '.krRrk..ycycyc', '.krrrk..ycycyc', '.kkSkk', '..ksk', '..ksk', '.kkkkkkk', 'kSSSSSSSk', 'kkkkkkkkk']),
 };
 const cache = {};
 // A tab's picture as a data URL (null for a name without one).

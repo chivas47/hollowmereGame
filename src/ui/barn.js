@@ -17,7 +17,7 @@ function barnDialog() {
   let html = `<h2>${BARN.levels[level('barn')].label}</h2><p class="role">Each animal eats 1 hay a night, or grazes a tuft of grass in the yard outside winter and rain. Pet a fed animal on the day it is due and it gives its product the next morning; a loved animal gives better ones. You have <b>${fmtGold(S.gold)}</b>.</p>${herdRows('barn')}`;
   html += `<p style="margin-top:12px">Hay in the loft: <b>${S.hay}</b>${need ? ` (${days} night${days === 1 ? '' : 's'} for ${need} animal${need === 1 ? '' : 's'})` : ''}.</p>`;
   html += `<div class="btns"><button data-barn="hay1" ${S.gold < BARN.hayCost ? 'disabled' : ''}>Buy 1 hay (${fmtGold(BARN.hayCost)})</button><button data-barn="hay10" ${S.gold < BARN.hayCost * 10 ? 'disabled' : ''}>Buy 10 (${fmtGold(BARN.hayCost * 10)})</button></div>`;
-  html += Object.entries(BARN.tools).map(([k, t]) => shopRow({ icon: glyph('tools'), title: t.name, detail: S.ranch[k] ? 'You have it.' : t.desc, price: S.ranch[k] ? null : t.cost,
+  html += Object.entries(BARN.tools).map(([k, t]) => shopRow({ icon: glyph(k), title: t.name, detail: S.ranch[k] ? 'You have it.' : t.desc, price: S.ranch[k] ? null : t.cost,
     btns: S.ranch[k] ? '' : `<button data-tool="${k}" ${S.gold < t.cost ? 'disabled' : ''}>Buy</button>` })).join('');
   html += goodsGrid(S.barnGoods, 'Waiting', 'Nothing waiting.');
   if (waiting.length) html += '<div class="btns"><button data-barn="collect">Collect</button></div>';

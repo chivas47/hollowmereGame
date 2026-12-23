@@ -807,7 +807,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 217 | The sweep's false errors | polish | done ([#612](https://github.com/chivas47/hollowmereGame/pull/612)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 112 (tool). |
 | 214 | Winter trees and pond walkers | polish | done ([#613](https://github.com/chivas47/hollowmereGame/pull/613)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 104, 105. |
 | 215 | Water's edge: the mere's pier, hot spring, sewer and lake ducks | polish | done ([#614](https://github.com/chivas47/hollowmereGame/pull/614)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 106 to 108. |
-| 216 | Shop pictures and the casino's plant | polish | next | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 109 to 111. |
+| 216 | Shop pictures and the casino's plant | polish | done ([#615](https://github.com/chivas47/hollowmereGame/pull/615)) | Nuno (23 December 2026): next. Sweep of 23 December 2026: finds 109 to 111, and 114 (Nuno: "add the font fix to 216"). |
 
 ## The walk and the side view (December 2026)
 

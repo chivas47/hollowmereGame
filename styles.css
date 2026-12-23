@@ -685,6 +685,9 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card button:focus-visible,#modal2 .card button:focus-visible{outline:3px solid #b8402c;outline-offset:1px}
 #modal .card .bagcell,#modal2 .card .bagcell,#modal .card .swatch,#modal2 .card .swatch{background:linear-gradient(180deg,#fbf2dc,#ead6a8);border-color:#a07a4a;color:var(--cream);box-shadow:0 2px 0 #8a6436}
 #modal .card .bagline,#modal2 .card .bagline{background:linear-gradient(180deg,#fbf2dc,#ead6a8);color:var(--cream);border-color:#a07a4a;box-shadow:0 2px 0 #8a6436}
+/* 216: a dialog's text boxes and lists are in the game's font, at a size to tap (they fell back to the browser's) */
+#modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea{font:inherit;font-size:18px}
+:where(.card) :is(input:not([type=range]),select){min-height:40px;max-width:100%;padding:4px 10px}
 #modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea{background:#fff7e4;color:var(--cream);border:2px solid #a07a4a;border-radius:6px}
 #modal .card kbd,#modal2 .card kbd{background:#fff7e4;color:var(--cream);border:1px solid #a07a4a;border-bottom-width:3px;border-radius:4px;padding:0 5px}
 #modal #mact,#modal2 .actions{margin-top:10px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px;padding:10px 4px 14px}   /* 195: 14 px below: with 4 the card's edge cut the last row of buttons on a phone */

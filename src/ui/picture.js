@@ -5,6 +5,7 @@ import { G, me } from '../core/game.js';
 import { esc } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
+import { CLOTHES } from '../data/clothing.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { SNACKS } from '../data/theatre.js';
 import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
@@ -66,6 +67,16 @@ export function outfitIcon(o) {
   looks.set(key, url);
   return url;
 }
+// 216: a piece of clothing for sale, on your own farmer in a square: a hat by its head, the rest from the brow down, bareheaded.
+export function wearIcon(k) {
+  const slot = CLOTHES[k].slot, pal = outfitPal(G.S.profile, { ...G.S.outfit, hat: null, [slot]: k }), key = `wear:${slot === 'hat'}:${JSON.stringify(pal)}`;
+  if (looks.has(key)) return looks.get(key);
+  const cv = document.createElement('canvas'), n = 16; cv.width = cv.height = n;
+  drawPerson(cv.getContext('2d'), n / 2, slot === 'hat' ? 26 : 16, 'down', false, 0, pal);
+  const url = cv.toDataURL();
+  if (ready(PERSON.sheet)) looks.set(key, url);
+  return url;
+}
 export const glyph = (name) => glyphURL(name);
 
 // ---- Pieces (HTML) ----
@@ -107,6 +118,7 @@ export function offerIcon(o, fallback = 'items') {
   if (o.seeds) return seedIcon(first(o.seeds));
   if (o.placeable) return kitIcon(o.key);
   if (o.bag) return itemIcon(first(o.bag));
+  if (CLOTHES[o.hat || o.wear]) return wearIcon(o.hat || o.wear);
   if (ITEMS[o.key]) return itemIcon(o.key);
   return glyph(fallback);
 }

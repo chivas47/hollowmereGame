@@ -38,12 +38,12 @@ function ranch() {
   shown = ranch;
   const S = me(), s = SHOPS.ranch;
   let html = `<h2>${s.name}</h2><p class="role">${s.keeper} brushes straw off an apron. "Feed, tools and stock. Build bigger and I'll have more to sell you." You have <b>${g(S.gold)}</b>.</p>`;
-  html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('animals'), COOP.feedCost)}`;
-  html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('animals'), BARN.hayCost);
-  html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph('tools'), S.ranch[k] ? null : t.cost)).join('')}`;
+  html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('feed'), COOP.feedCost)}`;
+  html += row('Hay', `Each. You have ${S.hay}.`, buy('rhay', 1, BARN.hayCost, 'Buy 1') + buy('rhay', 10, BARN.hayCost * 10, 'Buy 10'), glyph('hay'), BARN.hayCost);
+  html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph(k), S.ranch[k] ? null : t.cost)).join('')}`;
   html += ['coop', 'barn'].map((home) => {   // 149: the auto-petters, once the building stands
     const d = AUTOPETTER[home], have = hasAutoPetter(home), up = S.built[home] === true;
-    return row(d.name, have ? 'You have it. It pets them every morning.' : up ? d.desc : `In stock once you have a ${home}.`, have || !up ? '' : buy('rauto', home, AUTOPETTER.cost), glyph('tools'), have ? null : AUTOPETTER.cost);
+    return row(d.name, have ? 'You have it. It pets them every morning.' : up ? d.desc : `In stock once you have a ${home}.`, have || !up ? '' : buy('rauto', home, AUTOPETTER.cost), glyph('petter'), have ? null : AUTOPETTER.cost);
   }).join('');
   html += `<h3>Animals</h3>${ranchAnimals().map(([k, a]) => {
     if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', animalIcon(k), a.cost);
