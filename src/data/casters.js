@@ -37,8 +37,9 @@ const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 1
   DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
 export const TILE_CASTERS = {
   open: { T: TREE, R: ROCK, [DEADTREE]: DEAD },
+  walled: { T: TREE },   // 235: the quarry's border is its rock wall, not boulders
   cave: { T: TREE, R: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
 };
-export const tileCastersOf = (map) => (map?.plan || map?.base === 'house' ? null : map?.base === 'cave' ? TILE_CASTERS.cave : !map?.base ? TILE_CASTERS.open : null);
+export const tileCastersOf = (map) => (map?.plan || map?.base === 'house' ? null : map?.base === 'cave' ? TILE_CASTERS.cave : !map?.base ? (map?.walled ? TILE_CASTERS.walled : TILE_CASTERS.open) : null);
 // A set-piece (data/setPieces.js, on map.pieces: { x, y, w, h } in tiles) stands on its bottom row.
 export const pieceCaster = (p, T) => ({ x: (p.x + p.w / 2) * T, y: (p.y + p.h) * T - 3, w: p.w * T * 0.8, h: p.h * T * 0.9, sw: p.w * T, sh: p.h * T, still: true });

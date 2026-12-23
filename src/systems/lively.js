@@ -2,6 +2,7 @@
 // better moving get a small animated layer over it, on the map you are on only: smoke from chimneys, the fountain's
 // water, the mill's sails, the clock tower's hands (the time of day), rings on the fish pond, sprinklers at work in
 // the morning, surf on the sand. (Lamps flicker through the lighting engine: data/atmosphere.js NIGHT_LIGHTS.) Drawn only, never saved.
+import { BASIN, SPILLS } from '../render/fountain.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer } from '../core/registry.js';
@@ -53,24 +54,24 @@ addLayer(62, (c) => {
 });
 
 // ---- The fountain: water running down the column and rings spreading in the basin (frozen in winter) ----
-// render/tiles.js fountain: the basin's water is X+4..X+28, Y+8..Y+23; streams fall at x 10, 12, 19 and 21.
+// render/fountain.js: BASIN is the water, SPILLS the streams from the upper bowl.
 addLayer(30, (c) => {
   if (winter()) return;
   const t = now();
   for (const o of objects('fountain')) {
     const X = o.x * T, Y = o.y * T;
-    for (const [sx, y0, y1] of [[12, 3, 8], [19, 3, 8], [10, 11, 17], [21, 11, 17]]) {   // drops sliding down the streams
-      const k = (t * 2.2 + sx * 0.37) % 1;
-      r(c, X + sx, Y + y0 + Math.round(k * (y1 - y0)), 1, 1, '#e6f6ff');
+    for (const [sx, y0, y1] of SPILLS) for (let i = 0; i < 2; i++) {   // drops sliding down the streams
+      const k = (t * 1.8 + sx * 0.37 + i / 2) % 1;
+      r(c, X + sx, Y + y0 + Math.round(k * (y1 - y0 - 1)), 1, 2, '#f2fbff');
     }
-    for (let i = 0; i < 3; i++) {   // rings where the water lands, growing and fading
-      const k = (t * 0.6 + i / 3) % 1, cx = X + [11, 20, 16][i], cy = Y + [18, 18, 21][i], rad = 1 + Math.round(k * 4);
-      c.fillStyle = `rgba(214,238,250,${(0.7 * (1 - k)).toFixed(2)})`;
-      c.fillRect(cx - rad, cy, rad * 2 + 1, 1); c.fillRect(cx - rad + 1, cy - 1, rad * 2 - 1, 1); c.fillRect(cx - rad + 1, cy + 1, rad * 2 - 1, 1);
-    }
-    for (let i = 0; i < 4; i++) {   // the glints on the surface drift
-      const x = X + 5 + Math.round(((t * 3 + i * 6.5) % 21)), y = Y + 10 + i * 3;
-      r(c, x, y, 2, 1, 'rgba(255,255,255,.45)');
+    SPILLS.forEach(([sx, , y1], i) => {   // rings where the water lands, growing and fading
+      const k = (t * 0.6 + i * 0.27) % 1, rad = 1 + Math.round(k * 2.4);
+      c.fillStyle = `rgba(214,238,250,${(0.75 * (1 - k)).toFixed(2)})`;
+      c.fillRect(X + sx - rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx + rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx - rad + 1, Y + y1 + 2, rad * 2 - 1, 1);
+    });
+    for (let i = 0; i < 3; i++) {   // glints drifting across the water, dimming at either side
+      const k = (t * 0.12 + i / 3) % 1, x = BASIN.x - 9 + Math.round(k * 16);
+      c.fillStyle = `rgba(255,255,255,${(0.6 * Math.sin(k * Math.PI)).toFixed(2)})`; c.fillRect(X + x, Y + BASIN.y + [-1, 3, 5][i] - (i === 2 ? 1 : 0), 2, 1);
     }
   }
 });

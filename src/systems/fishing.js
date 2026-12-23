@@ -222,7 +222,15 @@ addLayer(12, (c) => {
   const hole = ICE[mapNow()];
   if (!hole || !frozen()) return;
   const X = hole.x * T, Y = hole.y * T;
-  r(c, X + 3, Y + 4, 10, 8, '#e8f3f8'); r(c, X + 4, Y + 5, 8, 6, '#1f4f70'); r(c, X + 5, Y + 6, 3, 1, '#3f7fb0');
+  // 235: cut through thick ice: a broken pale rim, the ice's own depth on the far side, dark water that stirs, and the
+  // blocks that came out of it
+  const t = performance.now() / 1000, wob = Math.round(Math.sin(t * 1.3) * 1.5);
+  r(c, X + 3, Y + 3, 10, 10, '#eef6fa'); r(c, X + 1, Y + 5, 14, 6, '#eef6fa'); r(c, X + 2, Y + 4, 12, 8, '#eef6fa');
+  r(c, X + 4, Y + 4, 8, 8, '#16405c'); r(c, X + 2, Y + 6, 12, 4, '#16405c'); r(c, X + 3, Y + 5, 10, 6, '#16405c');
+  r(c, X + 4, Y + 4, 8, 1, '#8fb6cc'); r(c, X + 3, Y + 5, 10, 1, '#6d9ab4'); r(c, X + 2, Y + 6, 2, 1, '#6d9ab4'); r(c, X + 12, Y + 6, 2, 1, '#6d9ab4');
+  r(c, X + 5, Y + 8, 7, 3, '#1f5475'); r(c, X + 6 + wob, Y + 8, 3, 1, '#4f8fb4'); r(c, X + 8 - wob, Y + 10, 2, 1, '#3f7a9e');
+  r(c, X + 1, Y + 12, 4, 1, '#c3dbe7'); r(c, X + 11, Y + 13, 4, 1, 'rgba(40,80,110,.3)');
+  r(c, X + 11, Y + 9, 4, 4, '#a9cbdc'); r(c, X + 11, Y + 9, 4, 2, '#f6fbfd'); r(c, X + 13, Y + 12, 3, 2, '#bcd8e5'); r(c, X + 13, Y + 12, 3, 1, '#ffffff');
 });
 
 // Line and bobber, drawn over the player.

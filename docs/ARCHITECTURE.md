@@ -358,6 +358,8 @@ src/
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawPenAnimal, drawLakeDuck (215) from birds.png, penstock.png and ducks.png (code art until they load)
     banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js; 220: pool, the round bank of the `O` water on a map with `pool` ('oasis', 'still')
+    fountain.js       235: the village fountain, built once per look (running, frozen); BASIN and SPILLS are where systems/lively.js draws its moving water
+    quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
     rails.js          220: drawRails, the railway's track on the rows of data/train.js TRAIN, painted into the background
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
     renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js

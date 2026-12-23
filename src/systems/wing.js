@@ -115,10 +115,10 @@ addLayer(31, (c) => {
   if (!here(f) || !room('tank') || snow()) return;
   const X = f.x * T, Y = f.y * T, t = performance.now() / 1000;
   for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
-    const k = ((t * 1.6 + i / 8) % 1), x = X + 16 + side * Math.round(k * 9), y = Y + 1 - Math.round(Math.sin(k * Math.PI) * 5) + Math.round(k * 10);
+    const k = ((t * 1.6 + i / 8) % 1), x = X + 16 + side * Math.round(k * 9), y = Y - 4 - Math.round(Math.sin(k * Math.PI) * 4) + Math.round(k * 21);
     r(c, x, y, 1, 1, i % 2 ? '#cfe6f6' : '#8fc0e2');
   }
-  r(c, X + 15, Y - 2, 2, 3, '#cfe6f6');
+  r(c, X + 15, Y - 7, 1, 3, '#cfe6f6');   // 235: from the new finial
 });
 
 // ---- Props on the ground: rubble, the planter or Ashgrove's crates, the plaque, the carts ----
