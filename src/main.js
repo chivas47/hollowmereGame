@@ -159,6 +159,7 @@ import './systems/nightlights.js';   // v105: lit windows, lamp posts and lanter
 import './systems/shortcuts.js';   // v106: the ridge path between the town and the mountain, behind a fallen trunk
 import './systems/signs.js';   // v107: signposts and handmade notices outdoors
 import './systems/wing.js';   // v108: the town reacts to the old wing; the cart line
+import './systems/shore.js';   // 210: the beach: Rook's boat afloat, the light on the point, the driftwood fire
 import './systems/vignettes.js';   // v111: small stories outdoors
 import './systems/sights.js';   // 205: looking round the town
 import './systems/traditions.js';   // v110: the wishing stone and the Lantern Float

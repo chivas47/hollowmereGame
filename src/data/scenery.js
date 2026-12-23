@@ -14,7 +14,7 @@ export const BIOMES = {
   garden:   { kinds: [['flowers', 7], ['clover', 2], ['tall', 1], ['pebbles', 1]], on: 'g' },   // v356: the town's tended verges
   woods:    { kinds: [['fern', 5], ['mushrooms', 2], ['leaves', 3], ['moss', 2], ['flowers', 1]], on: 'g' },
   highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: 'g' },
-  shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2]], on: 'z' },
+  shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: 'z' },
   dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: 'z' },
   stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: 'q' },
   tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: 'g' },
@@ -78,6 +78,12 @@ export const PROPS = {
     ['tree', 38, 16], ['tree', 38, 20], ['tree', 38, 18], ['tree', 18, 16], ['tree', 28, 21], ['boulder', 35, 15], ['bush', 21, 15], ['bush', 35, 21],
     ['flowerbed', 27, 15], ['flowerbed', 28, 15], ['flowerbed', 29, 15], ['planter', 24, 21], ['planter', 32, 21], ['pots', 26, 17], ['pots', 30, 17],
   ],
+  beach: [   // 210: rocks on the old strand, the bank's trees and shrubs, Rook's stores, the point
+    ['boulder', 2, 8], ['boulder', 15, 6], ['boulder', 20, 8], ['boulder', 19, 2], ['boulder', 32, 10], ['boulder', 31, 13], ['boulder', 37, 17],
+    ['barrels', 5, 5], ['woodpile', 25, 4],
+    ['bush', 5, 1], ['bush', 16, 1], ['bush', 23, 1], ['bush', 30, 3], ['bush', 34, 11], ['bush', 34, 6], ['bush', 38, 15], ['stump', 32, 5],
+    ['tree', 20, 1], ['tree', 27, 1], ['tree', 31, 1], ['tree', 34, 2], ['tree', 36, 4], ['tree', 37, 6], ['tree', 38, 3], ['tree', 38, 8], ['tree', 36, 8],
+  ],
   mere: [
     ['bush', 2, 6], ['boulder', 9, 2], ['bush', 16, 2], ['stump', 30, 2], ['boulder', 34, 4], ['bush', 37, 8],
     ['bush', 2, 14], ['woodpile', 8, 19], ['boulder', 11, 16], ['bush', 34, 18], ['stump', 37, 23], ['bush', 14, 24],
@@ -124,6 +130,12 @@ export const PROP_WORDS = {
   flowerbed: { any: ['A flower bed edged with river stones, no two alike.', 'The bed is planted in rows by height, like a school photograph.'], Winter: ['The bed is dug over and asleep. Little sticks mark where everything will be.'] },
 };
 export const PROP_NOTES = {
+  beach: {
+    '2,8': 'The rock by the water. Its seaward side is a city of limpets, and one of them has just moved.',
+    '5,5': 'Rook\'s stores: tar in the barrel, nails in the crate, a sandwich on the lid from some time ago.',
+    '25,4': 'Driftwood stacked to dry for the fire. It is an unwritten rule that you bring one and burn one.',
+    '37,17': 'Someone has cut names into this rock, each with a year. The oldest is only a bird now, and a 4.',
+  },
   town: {
     '2,6': 'Fenn\'s deliveries. The crate is stamped THIS WAY UP on all six sides.',
     '36,5': 'Corvin\'s forge wood, sorted by how angry it burns.',

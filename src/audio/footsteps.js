@@ -10,6 +10,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { STEPS, STEP_EVERY, HOOF_EVERY } from '../data/atmosphere.js';
 import { noise, settings, stats } from './engine.js';
 import { FOOTBRIDGE, paved } from '../data/scenery.js';
+import { PIER } from '../data/beach.js';
 import { STEP_FILES } from '../data/audio.js';
 import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
@@ -26,7 +27,7 @@ export function surfaceAt(mapId, x, y) {
   const placed = G.S.placed?.[placeKey(mapId, x, y)]?.kind;   // a path laid on the farm
   if (PLACEABLES[placed]?.kind === 'floor') return placed === 'stonepath' ? 'stone' : 'wood';
   const t = map.grid[y]?.[x];
-  if ((t === 'P' || t === 'E') && mapId === 'beach' && y >= 10) return 'wood';   // the pier
+  if (t === PIER) return 'wood';   // the pier
   if (t === 'z' || (map.ground === 'z' && t !== 'P' && t !== 'E')) return 'sand';
   if (t === 'q' || map.ground === 'q') return 'stone';
   if (t === FOOTBRIDGE) return 'wood';   // 205

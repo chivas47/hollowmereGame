@@ -32,6 +32,7 @@ export function coverKind(mapId, x, y, season) {
   if (c.keepOff?.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return null;
   const s = map.salt * 31, chance = c.rate * (1 - c.patch + c.patch * 2 * patchiness(x, y, s));
   if (hash(x, y, s) >= chance) return null;
+  if (map.ground === 'z' && map.grid[y][x] === 'g') return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass
   const kinds = BIOMES[c.biome].kinds, total = kinds.reduce((n, [, w]) => n + w, 0);
   let roll = hash(y, x, s + 3) * total, kind = kinds[kinds.length - 1][0];
   for (const [k, w] of kinds) { if ((roll -= w) < 0) { kind = k; break; } }
@@ -117,6 +118,11 @@ const COVER_ART = {
     const sx = X + at(R, 1, 6), sy = Y + at(R, 6, 11);
     for (let i = 0; i < 8; i++) r(g, sx + i, sy + ((i * 3) % 4 === 0 ? 1 : 0) + (i > 4 ? 1 : 0), 1, 1, i % 2 ? '#4a6a3a' : '#3a5a2e');
     r(g, sx + 2, sy - 1, 1, 1, '#5a7a3a');
+  },
+  marram(g, X, Y, R, season, p) {   // 210: dune grass, a tuft bent by the sea wind
+    const bx = X + at(R, 4, 9), by = Y + 14, [d, m, l] = p.snow ? ['#8a8a6a', '#b0ae8c', '#e6eae4'] : ['#6f7a3a', '#97a04c', '#c4c470'];
+    r(g, bx - 4, by, 10, 1, SHADE);
+    for (let i = 0; i < 7; i++) { const h = at(R, 5, 9), b = i - 3; for (let k = 0; k < h; k++) r(g, bx + Math.round(b * 0.6 + (b + 2) * (k / h) * (k / h) * 1.2), by - k, 1, 1, k > h - 3 ? l : i % 2 ? m : d); }
   },
   driftwood(g, X, Y, R) {
     const sx = X + at(R, 1, 4), sy = Y + at(R, 7, 11);

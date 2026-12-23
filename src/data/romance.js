@@ -22,7 +22,7 @@ export const DATE_LINES = {
 // v52: marriage. Stardew: the Mermaid's Pendant, 5,000g from the Old Mariner on the beach on rainy days, given to a
 // partner at 10 hearts once the house has its first upgrade; the wedding follows three days later; a spouse can reach
 // 14 hearts and each morning may do a chore (water the crops, feed the animals, fill the pet's bowl) or make breakfast.
-export const PENDANT = { cost: 5000, hearts: 10, houseTier: 1, seller: { map: 'beach', x: 6, y: 12 } };
+export const PENDANT = { cost: 5000, hearts: 10, houseTier: 1, seller: { map: 'beach', x: 7, y: 15 } };
 export const WEDDING_DAYS = 3;
 export const SPOUSE_CAP = 1400;   // 14 hearts
 export const CHORE_CHANCE = 0.4;  // a morning chore, one at random among those that apply

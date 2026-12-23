@@ -229,6 +229,7 @@ src/
     bag.js            v113: the Bag screen's logic: bagEntries() (items, seeds as seed:<crop>, kit as kit:<piece>), bagList() (search, kind, sort, pins first), pins (G.S.bagFav), describe(), usedIn(), needsOf(), prices(), facedChest() and stash() into the chest you face
     theatre.js        the picture house Þ once the old wing is whole: today's film, watch() with a guest and snack; arcade best scores and prize tickets (v70)
     arcade.js         the two cabinet games' rules, pure state steps (newCrows/stepCrows, newRunner/stepRunner) (v70)
+    shore.js          210: what moves on the beach: Rook's boat on the swell (render/boat.js, mended or not), the light on the point and its beam, the driftwood fire (fireLit()); drawn only. The sea's depth and wet sand are painted into the background of maps with `sea: true` (render/shore.js drawSea)
     island.js         Rook's boat (beach and island tile 4): repairBoat(), sail(), sailHome() (G.S.boatFixed); the island farm soil is G.S.islandSoil (v65)
     desert.js         the dunes: the coach (town tile 0), the Oasis (1), the casino (2) and its slot machine, the desert trader (3) (G.S.casino, G.S.desertTraded) (v64)
     challenges.js     Sable in the Lantern: challenges, moonstones (G.S.challenge), buyMoon() (v62)
@@ -767,6 +768,8 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | Ѫ | a small story outdoors (v111; written at load on open grass or sand) | yes |
 | ѫ | the same, standing on a path (205) | yes |
 | ƿ | the park's footbridge, over water (205, data/scenery.js FOOTBRIDGE; art in render/scenery.js) | no |
+| Ɓ | the pier's planks, over water: the beach and the island's jetty (210, data/beach.js PIER; art in render/shore.js) | no |
+| Ƃ | a rock standing in the sea (210, SEA_ROCK) | yes |
 | Ӂ | the wishing stone in the village (v110; written at load on open grass) | yes |
 | ʂ | a Saturday market stall on the town green (v165; written at load once the project is funded) | yes |
 | ɲ | Tamsin's pens on the village's east road, fence and her animals drawn (v166) | yes |

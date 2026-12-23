@@ -551,6 +551,8 @@ Stardew's bobber bar by role: after a bite, hold Use to lift your bar (it falls 
 
 ### The beach and the forest (v43)
 
+210: the beach is a bay of 40 x 26 (data/beach.js), grown east and south so the old strand keeps its tiles: the strand, pier and Rook's shed in the west, the wreck and rock pool along the bending shore, the grassed point with its light in the east. The light turns all night; the driftwood fire burns from 18:30 to midnight unless it rains, storms or snows. Forage stays at 5 a morning (Stardew's beach, a similar size, has a handful too), so finds lie farther apart.
+
 v164 (roadmap 75f): Pudding, the village cat (data/atmosphere.js CAT): a new warm spot every hour and a half from 7:00 to 20:00, seeded by the day; asleep 13:00 to 16:00; in during rain, storms and snow. Use pets her.
 
 v163 (roadmap 75f): winter water: the mere and the village pond freeze in winter like the Wilds pond; fish the mere through its ice hole off the end of the dock; the village pond has no hole. Rivers and the sea never freeze.
@@ -1682,7 +1684,7 @@ Stardew counterpart: the large log in front of the hidden woods (a tougher axe, 
 | Town | south to the village, east to the ridge path (changes once cut) | a lost cat |
 | The Wilds | west to the farm, north to Cragmoor, east to the railway | the Hollow |
 | Brackenwood | north to the farm, west (worn away: the hidden grove) | mushrooms |
-| Saltreach Beach | north to the village | the tide |
+| Saltreach Beach | north to the village, east to the point (210) | the tide |
 | Railway, hidden grove | back the way you came | |
 | Cragmoor | south to the Wilds, east to the quarry, west to the ridge path (changes once cut) | thin ice |
 
@@ -1692,7 +1694,7 @@ Stardew counterpart: the large log in front of the hidden woods (a tougher axe, 
 |---|---|
 | Village | a go-cart (Kit), a wheelbarrow and marrow (Nell; under sacking in winter), the fountain bucket planted with geraniums |
 | Town | saucers for the lost cat by the tavern, the smith's quenching barrel (Corvin), school slates on a bench (Pell) |
-| Saltreach Beach | a sandcastle (washed down in autumn, frozen in winter), a half-painted rowboat (Rook) |
+| Saltreach Beach | a sandcastle (washed down in autumn, frozen in winter), a half-painted rowboat (Rook); 210: Rook's shed, the nets, a parasol, the driftwood fire, the wreck of the Patience, a rock pool (six lines, one a day), the light on the point, a spyglass (by the hour), a bottle (one letter a week) |
 | The Wilds | a cold campfire and a pot marked H (Hale), a straw beehive (Ines; wrapped in winter) |
 | Brackenwood | an unfinished painting on an easel (Esme), a survey stake (Tavi) |
 | Cragmoor | a stool and flask by the lake (mittens by the ice hole in winter), an old ore cart (Nell) |
@@ -1909,7 +1911,7 @@ Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridg
 
 ## The island (v65)
 
-Rook's old boat is moored at the end of the beach pier. Repair it with 200 hardwood, 5 umbrite bars and 5 storm cells (Stardew's boat: 200 hardwood, 5 iridium bars, 5 battery packs), then Rook sails you to the island and back for 1,000g, 9:00 am to 5:00 pm. The island's grass can all be tilled, and crops there ignore the seasons (Stardew's island farm); a pond fills the can. The nut currency, trader and dig site come in 27c, the dungeon and puzzles in 27d.
+Rook's old boat is moored along the beach pier (three tiles, any of them answers; 210: she looks derelict until mended). Repair it with 200 hardwood, 5 umbrite bars and 5 storm cells (Stardew's boat: 200 hardwood, 5 iridium bars, 5 battery packs), then Rook sails you to the island and back for 1,000g, 9:00 am to 5:00 pm. The island's grass can all be tilled, and crops there ignore the seasons (Stardew's island farm); a pond fills the can. The nut currency, trader and dig site come in 27c, the dungeon and puzzles in 27d.
 
 ## The dunes (v64)
 

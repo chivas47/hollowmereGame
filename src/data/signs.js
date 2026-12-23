@@ -32,6 +32,7 @@ export const SIGNS = {
   ],
   beach: [
     { x: 12, y: 1, kind: 'post', dir: 'up', text: 'North: the village.' },
+    { x: 31, y: 12, kind: 'post', dir: 'right', text: 'East: the point and the light. Mind the edge after dark.' },   // 210
     { x: 3, y: 1, kind: 'notice', text: 'No swimming past the rocks. The tide is quicker than you are.' },
   ],
   railway: [{ x: 1, y: 4, kind: 'post', dir: 'left', text: 'West: the Wilds.' }],

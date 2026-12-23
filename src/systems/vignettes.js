@@ -11,6 +11,7 @@ import { MAPS } from '../data/maps.js';
 import { VIGNETTES, VIGNETTE, VIGNETTE_PATH, feetOf } from '../data/vignettes.js';
 import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
+import { fireLit } from './shore.js';
 
 // Only on open ground, so a story never covers a door, a path or anything placed.
 function apply() {
@@ -29,7 +30,7 @@ const isTile = (t) => t === VIGNETTE || t === VIGNETTE_PATH;
 const here = (mapId, x, y) => (isTile(MAPS[mapId]?.grid[y]?.[x]) ? (VIGNETTES[mapId] || []).find((v) => feetOf(v).some(([a, b]) => a === x && b === y)) : null);
 const DAWN = 6 * 60, DUSK = 20 * 60;
 export function words(v, season = today().season, { day = G.S?.day || 1, time = G.S?.time ?? DAWN } = {}) {
-  if (v.night && (time >= DUSK || time < DAWN)) return v.night;
+  if (v.night && (time >= DUSK || time < DAWN)) return v.out && !fireLit(time) ? v.out : v.night;   // 210: out: when the beach's fire is not burning
   const text = v.seasons?.[season] || v.text, n = v.lines?.length;
   if (!n) return text;
   const i = v.by === 'hour' ? Math.min(n - 1, Math.floor(((time - DAWN) / (DUSK - DAWN)) * n)) : v.by === 'week' ? Math.floor((day - 1) / 7) : day - 1;
@@ -97,25 +98,6 @@ const ART = {
     for (const sx of [2, 6, 10]) { r(c, X + sx, Y + 4, 4, 6, '#8a6a48'); r(c, X + sx + 1, Y + 5, 2, 4, '#3a4040'); r(c, X + sx + 1, Y + 6, 2, 1, '#d8d8d0'); }
     r(c, X + 11, Y + 5, 1, 1, '#e9b44c');   // the gold star
     if (s === 'Winter') r(c, X + 1, Y + 9, 14, 1, snowC);
-  },
-  castle: (c, X, Y, s) => {
-    const sand = s === 'Winter' ? '#d8dce0' : '#e2c98a', edge = s === 'Winter' ? '#b8bcc4' : '#c8ac6a';
-    r(c, X + 1, Y + 13, 14, 2, '#5a8aaa');   // the moat
-    if (s === 'Autumn') { r(c, X + 4, Y + 9, 8, 4, sand); r(c, X + 4, Y + 12, 8, 1, edge); r(c, X + 7, Y + 5, 1, 4, dark); r(c, X + 8, Y + 5, 2, 2, '#f2a0c0'); return; }
-    r(c, X + 2, Y + 8, 12, 5, sand); r(c, X + 2, Y + 12, 12, 1, edge);
-    for (const tx of [2, 7, 11]) { r(c, X + tx, Y + 5, 3, 4, sand); r(c, X + tx, Y + 4, 1, 1, sand); r(c, X + tx + 2, Y + 4, 1, 1, sand); }
-    r(c, X + 8, Y + 1, 1, 4, dark); r(c, X + 9, Y + 1, 2, 2, '#f2a0c0');   // the shell flag
-    r(c, X + 12, Y + 9, 2, 3, '#5a8aaa');   // the wall the tide took
-    if (s === 'Winter') r(c, X + 2, Y + 8, 12, 1, snowC);
-  },
-  rowboat: (c, X, Y, s) => {
-    shadow(c, X, Y, 16);
-    r(c, X + 2, Y + 11, 1, 4, dark); r(c, X + 13, Y + 11, 1, 4, dark);   // the trestles
-    r(c, X, Y + 6, 16, 5, '#4a6a8a'); r(c, X + 1, Y + 5, 14, 1, '#5a7a9a'); r(c, X + 8, Y + 6, 8, 5, '#7a5a32');   // half painted
-    r(c, X, Y + 8, 16, 1, '#3a5a7a');
-    r(c, X + 5, Y + 12, 3, 3, '#e9b44c'); r(c, X + 5, Y + 12, 3, 1, '#c09030');   // a paint pot, a brush across it
-    r(c, X + 4, Y + 12, 5, 1, '#8a6a48');
-    if (s === 'Winter') r(c, X + 1, Y + 5, 14, 1, snowC);
   },
   campfire: (c, X, Y, s) => {
     for (const [sx, sy] of [[3, 10], [7, 8], [11, 10], [3, 13], [11, 13], [7, 14]]) { r(c, X + sx, Y + sy, 3, 2, '#8a8a84'); r(c, X + sx, Y + sy, 3, 1, '#a8a8a0'); }

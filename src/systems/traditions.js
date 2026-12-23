@@ -108,7 +108,8 @@ function lanterns() {
   const one = (x0, at, i) => {
     const p = Math.min(1, Math.max(0, (t - at) / 150));
     if (t < at || p >= 1) return;
-    out.push({ x: x0 - p * 4 * T + Math.sin(wob + i) * 2, y: 10 * T + 4 + p * 5 * T + Math.cos(wob * 0.7 + i) * 1.5 });
+    const x = x0 - p * 4 * T + Math.sin(wob + i) * 2, y = 10 * T + 4 + p * 5 * T + Math.cos(wob * 0.7 + i) * 1.5;
+    if (MAPS[FLOAT.map].grid[Math.floor(y / T)]?.[Math.floor(x / T)] === 'O') out.push({ x, y });   // 210: out of sight while one drifts under the pier or behind a rock
   };
   for (let i = 0; i < FLOAT.drift; i++) one((3 + i * 2) * T + 8, FLOAT.hours.from + i * 5, i);
   if (mine) one(mine.x, mine.at, 99);
