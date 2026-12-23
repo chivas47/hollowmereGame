@@ -42,7 +42,7 @@ function chest() {
   const inCells = inside.map(([k, q]) => cell(k, sum(q), q, 'data-ctake')).join('');
   const bagCells = bag.filter((k) => !needle || ITEMS[k].name.toLowerCase().includes(needle)).map((k) => cell(k, G.S.bag[k], counts(k), 'data-cput')).join('');
   const sc = $('#modal .card').scrollTop, same = !$('#modal').hidden && $('#mbody [data-drop="chest"]');
-  openModal(`<h2>${PLACEABLES[p.kind].name}</h2><p class="role">Holds ${inside.length} of ${roomOf(p)} kinds. What is inside stays out of gifts, orders, machines and the bin. Click an item to move it across, or drag it.</p>
+  openModal(`<h2>${PLACEABLES[p.kind].name}</h2><p class="role">Holds ${inside.length} of ${roomOf(p)} kinds. What is inside stays out of gifts, orders, machines and the bin. Pick an item to move it across, or drag it.</p>
     <h3>Inside</h3><div class="baggrid bagzone" data-drop="chest">${inCells || '<p class="role">Empty.</p>'}</div>
     <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(needle)}"></p>
     <div class="baggrid bagzone" data-drop="bag">${bagCells || `<p class="role">${bag.length ? 'Nothing matches.' : 'Your bag is empty.'}</p>`}</div>`,

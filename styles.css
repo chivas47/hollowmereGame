@@ -381,7 +381,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (hover:hover){.card button:hover:not(:disabled){border-color:var(--frame-hi)}}   /* v235: no hover border left under a finger after a tap */
 .card button.primary{background:var(--harvest);color:var(--soil);border-color:#b8862b;font-weight:600;box-shadow:0 3px 0 #8a6420}
 .card button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;position:sticky;bottom:-16px;padding:10px 0 4px;background:var(--bark)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;position:sticky;bottom:-16px;z-index:3;padding:10px 0 4px;background:var(--bark)}   /* 222: over a sticky preview, which hid Done */
 /* v113: the Bag screen and chests */
 .bagtabs{margin:4px 0 8px}
 .bagbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -686,9 +686,10 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card .bagcell,#modal2 .card .bagcell,#modal .card .swatch,#modal2 .card .swatch{background:linear-gradient(180deg,#fbf2dc,#ead6a8);border-color:#a07a4a;color:var(--cream);box-shadow:0 2px 0 #8a6436}
 #modal .card .bagline,#modal2 .card .bagline{background:linear-gradient(180deg,#fbf2dc,#ead6a8);color:var(--cream);border-color:#a07a4a;box-shadow:0 2px 0 #8a6436}
 /* 216: a dialog's text boxes and lists are in the game's font, at a size to tap (they fell back to the browser's) */
-#modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea{font:inherit;font-size:18px}
+#modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea,#menu .card select{font:inherit;font-size:18px}   /* 222: the Menu's too (Birthday) */
 :where(.card) :is(input:not([type=range]),select){min-height:40px;max-width:100%;padding:4px 10px}
-#modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea{background:#fff7e4;color:var(--cream);border:2px solid #a07a4a;border-radius:6px}
+#modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea,#menu .card select{background:#fff7e4;color:var(--cream);border:2px solid #a07a4a;border-radius:6px}
+#menu .card select{color:var(--ink)}   /* 222: --cream is dark in a dialog, pale in the Menu */
 #modal .card kbd,#modal2 .card kbd{background:#fff7e4;color:var(--cream);border:1px solid #a07a4a;border-bottom-width:3px;border-radius:4px;padding:0 5px}
 #modal #mact,#modal2 .actions{margin-top:10px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px;padding:10px 4px 14px}   /* 195: 14 px below: with 4 the card's edge cut the last row of buttons on a phone */
 #modal .bagside,#modal2 .bagside{background:#efe0bc;box-shadow:0 -10px 12px -8px rgba(90,60,20,.35)}
