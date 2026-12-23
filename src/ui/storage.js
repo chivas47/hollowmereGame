@@ -8,7 +8,7 @@ import { today } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { FESTIVALS } from '../data/festivals.js';
-import { floatOn } from '../data/traditions.js';
+import { floatOn, shellTideOn } from '../data/traditions.js';
 import { SEASON_LENGTH, WEEKDAYS } from '../data/seasons.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { SIGN_LENGTH } from '../data/storage.js';
@@ -104,7 +104,7 @@ addJournalTab('cal', 'Calendar', () => {
   const t = today(), events = [];
   const cells = Array.from({ length: SEASON_LENGTH }, (_, i) => {
     const d = i + 1, f = FESTIVALS.find((x) => x.season === t.season && x.day === d), b = NPCS.filter((n) => n.birthday?.season === t.season && n.birthday.d === d);
-    const fl = floatOn({ season: t.season, d }), fest = [f?.name, fl?.name].filter(Boolean), born = b.map((n) => `${n.name}'s birthday`);
+    const fl = floatOn({ season: t.season, d }), fest = [f?.name, fl?.name, shellTideOn({ season: t.season, d })?.title].filter(Boolean), born = b.map((n) => `${n.name}'s birthday`);
     if (fest.length || born.length) events.push([d, fest, born, b]);
     const what = [...fest, ...born].join(', '), marks = `${fest.length ? '<b>★</b>' : ''}${b.map((n) => `<img class="calface" src="${faceIcon(n.id)}" alt="">`).join('')}`;   // 125e: a birthday as the face
     return `<div class="cal${d === t.d ? ' now' : ''}${d < t.d ? ' past' : ''}"${what ? ` title="${esc(what)}" aria-label="${d}: ${esc(what)}"` : ''}><span>${d}</span>${marks}</div>`;

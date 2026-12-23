@@ -17,6 +17,12 @@ export const FORAGE = {
   coral:      { name: 'Sea coral',      sell: 80,  season: 'all', area: 'beach' },
   urchin:     { name: 'Purple urchin',  sell: 160, season: 'Summer', area: 'beach' },
   spiralshell:{ name: 'Spiral shell',   sell: 120, season: 'Winter', area: 'beach' },
+  // 211: what the tide leaves on the bay's far shore (tide; data/beach.js TIDE): Stardew's oyster 40g and mussel 30g.
+  oyster:     { name: 'Bay oyster',     sell: 40,  season: 'all', area: 'beach', tide: true },
+  mussel:     { name: 'Rock mussel',    sell: 30,  season: 'all', area: 'beach', tide: true },
+  // Only on the shell tide (data/traditions.js). Stardew's rainbow shell, 300g. No season, so no request, pet or farm
+  // wood asks for it or brings it; the brine crock will not take it (whole).
+  moonshell:  { name: 'Moonbow shell',  sell: 300, season: null, area: 'beach', whole: true },
   morel:      { name: 'Honeycomb morel', sell: 150, season: 'Spring', area: 'forest' },
   fiddlehead: { name: 'Curled fern',    sell: 90,  season: 'Summer', area: 'forest' },
   chanterelle:{ name: 'Gold chanterelle', sell: 160, season: 'Autumn', area: 'forest' },

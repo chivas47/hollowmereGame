@@ -13,7 +13,7 @@ S = 16
 ORDER = ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral',
          'urchin', 'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch',
          'frostberry', 'dandelion', 'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble',
-         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily']
+         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell']
 BASE = {'G': '#8fd06a', 'g': '#5da34a', 'd': '#3f7a3a', 'T': '#9a6a3c', 't': '#6b4a2b', 'W': '#f6eedc', 'w': '#d8ccb0'}
 
 LEEK = [
@@ -121,6 +121,37 @@ ART = {
     '.KKkKKkKk.',
     '..kkkkkk..',
     '....kk....',
+  ]),
+  'oyster': ({'O': '#a9a7a0', 'o': '#7b7a78', 'N': '#efeae2', 'n': '#cfc6cf', 'H': '#ffffff'}, 2, 6, [
+    '...ooOOO....',
+    '..oOONNNOo..',
+    '.oONNHNNNOo.',
+    'oOONHNNnNNOo',
+    'oONNNNnnNNOo',
+    'oOONNnnNNOo.',
+    '.ooOONNOOo..',
+    '...ooooo....',
+  ]),
+  'mussel': ({'M': '#4a5a8c', 'm': '#2c3560', 'H': '#8fa4d6', 'g': '#5a8a4a'}, 2, 6, [
+    '......mmMM..',
+    '....mMMMHMM.',
+    '..mMMMHHMMM.',
+    '.mMMHHMMMMm.',
+    'mMMHMMMMMm..',
+    'mMMMMMMmm...',
+    '.mmmmmm.g...',
+    '..g..g......',
+  ]),
+  'moonshell': ({'P': '#f4b8d8', 'B': '#a8d8f4', 'Y': '#f8e8a0', 'V': '#c0a8f0', 'v': '#8a70c0', 'H': '#ffffff'}, 2, 4, [
+    '....PPYY....',
+    '..PPHYYBBB..',
+    '.PPHPYYBBVV.',
+    '.PHPPYBBBVVv',
+    'PPPPYYBBVVVv',
+    'PPPYYBBVVVvv',
+    '.PPYYBBVVvv.',
+    '...YYBVVv...',
+    '....vvvv....',
   ]),
   'coral': ({'P': '#e9767f', 'p': '#c2525d', 'H': '#f8bcc2'}, 2, 4, [
     '.Hp.......pp',

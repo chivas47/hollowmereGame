@@ -187,7 +187,7 @@ const COPY_NIGHTS = { violet: 2, ambergem: 2, emberquartz: 2, tidestone: 3, hear
 
 // Machines: accepts(itemKey) -> bool, product(itemKey) -> item key, nights to finish.
 export const MACHINES = {
-  crock: { accepts: (k) => k in PRESERVABLE || k in FRUIT || k in FORAGE || k.startsWith('roe_'), product: (k) => (k.startsWith('roe_') ? `aged_${k.slice(4)}` : JAR_PREFIX + k), nights: 3, hint: 'a crop, fruit, forage item or roe' },
+  crock: { accepts: (k) => k in PRESERVABLE || k in FRUIT || (k in FORAGE && !FORAGE[k].whole) || k.startsWith('roe_'), product: (k) => (k.startsWith('roe_') ? `aged_${k.slice(4)}` : JAR_PREFIX + k), nights: 3, hint: 'a crop, fruit, forage item or roe' },
   churn: { accepts: (k) => k === 'cowmilk', product: () => 'butter', nights: 1, hint: 'milk' },
   vat:   { accepts: (k) => k === 'goatmilk', product: () => 'cheese', nights: 1, hint: 'goat milk' },
   // Nothing goes in: a storm's lightning fills it (systems/weather.js).

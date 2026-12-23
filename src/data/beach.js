@@ -25,3 +25,9 @@ export const BONFIRE = { x: 26, y: 6, heart: [24, 6], until: 24 * 60, r: 5, rgb:
 
 // How the sea deepens: tints laid over the water by how far (px) it is from land, and the wet strip of sand.
 export const SEA = { wet: 7, bands: [[9, 'rgba(150,232,214,.34)'], [22, 'rgba(120,212,214,.17)'], [52, null], [96, 'rgba(18,48,104,.13)'], [Infinity, 'rgba(14,38,92,.24)']] };
+
+// 211: what the sea leaves each morning, over and above the beach's five finds (systems/areas.js). Stardew's tide pools,
+// the far end of its beach, where coral and urchins are found: a find or two on the wet sand from the wreck round to
+// the point, and one catch in the rock pool (its left tile; the sight itself is data/vignettes.js).
+export const TIDE = { perDay: 2, from: 21, near: 2 };   // from: the first column; near: tiles from the sea
+export const ROCKPOOL = { x: 28, y: 13, w: 2, catch: ['coral', 'urchin'] };

@@ -11,7 +11,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities, addLayer, addPrompt } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { STONE, STONE_TILE, BLESSINGS, STONE_LINES, FLOAT, floatOn } from '../data/traditions.js';
+import { STONE, STONE_TILE, BLESSINGS, STONE_LINES, FLOAT, floatOn, shellTideOn } from '../data/traditions.js';
 import { r } from '../render/pixel.js';
 import { addPoints, illNow } from './npcs.js';   // 137c
 
@@ -41,6 +41,8 @@ export function bless() {
 on('day:start', (report) => {
   const f = floatOn(today());
   if (f) report.tradition = f;
+  const s = shellTideOn(today());   // 211
+  if (s) report.shellTide = s;
 });
 
 // Priority 73, with the signs.
