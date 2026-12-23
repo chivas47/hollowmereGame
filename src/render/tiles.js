@@ -23,7 +23,7 @@ import { FOOTBRIDGE } from '../data/scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
 import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
-import { SPRING, hotSpring, sewerChannel } from './banks.js';   // 215
+import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 
 const SNOW = '#f2f6f8';
 
@@ -202,6 +202,7 @@ function paintTree(g, X, Y, crown, flip, p) {
 
 export function drawWater(g, x, y, p) {
   if (p.theme === 'sewer') return sewerChannel(g, x, y, p);   // 215
+  if (p.pool) return pool(g, x, y, p);   // 220
   const X = x * T, Y = y * T, R = rng(x * 17 + y * 29);
   r(g, X, Y, T, T, p.water);
   for (let i = 0; i < 2; i++) r(g, X + 2 + (R() * 9 | 0), Y + 3 + (R() * 10 | 0), 4, 1, p.ripple);

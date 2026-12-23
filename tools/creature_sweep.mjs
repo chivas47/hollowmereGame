@@ -7,31 +7,15 @@
 //   node tools/creature_sweep.mjs --kinds bat,crab   only these kinds
 //   node tools/creature_sweep.mjs --out /tmp/c
 //
-// Exit code 1 if anything errored. Needs Playwright with Chromium, like tools/polish_sweep.mjs.
-import { createServer } from 'node:http';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
-import { createRequire } from 'node:module';
+// Exit code 1 if anything errored, the game did not start or something covered it (224). Needs Playwright with Chromium, like tools/polish_sweep.mjs.
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { ROOT, arg, chromium, serve, intoGame, inTheWay } from './browser.mjs';
 
-const ROOT = resolve(new URL('..', import.meta.url).pathname);
-const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? dflt : process.argv[i + 1]; };
 const OUT = resolve(arg('out', join(ROOT, 'polish', 'creatures')));
 const ONLY = arg('kinds', '')?.split(',').filter(Boolean);
 
-let chromium;
-try { ({ chromium } = await import('playwright')); }
-catch { ({ chromium } = createRequire(join(process.execPath, '../../lib/node_modules/'))('playwright')); }
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-  try {
-    const file = path.endsWith('/') ? path + 'index.html' : path;
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(await readFile(join(ROOT, file)));
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const BASE = `http://127.0.0.1:${server.address().port}/`;
+const { base: BASE, close } = await serve();
 
 const { MONSTERS } = await import(join(ROOT, 'src/data/monsters.js'));
 const { BESTIARY_ORDER } = await import(join(ROOT, 'src/data/bestiary.js'));
@@ -48,18 +32,7 @@ async function newGame() {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE);
-  await page.waitForTimeout(1500);
-  // v271: the title screen: Continue a seeded save, else New farm (into an empty slot).
-  const cont = page.locator('#titleButtons [data-title="continue"]');
-  if (await cont.isVisible().catch(() => false)) await cont.click();
-  else if (await page.locator('#titleButtons [data-title="new"]').isVisible().catch(() => false)) await page.locator('#titleButtons [data-title="new"]').click();
-  await page.waitForTimeout(400);
-  for (let i = 0; i < 12; i++) {   // farmer creation and the arrival pages, then skip the opening
-    const btn = page.getByRole('button', { name: /^(Start farming|Next)$/ }).first();
-    if (!(await btn.isVisible().catch(() => false))) break;
-    await btn.click(); await page.waitForTimeout(250);
-  }
-  await page.keyboard.down('Escape'); await page.waitForTimeout(2000); await page.keyboard.up('Escape');
+  await intoGame(page);
   await page.addStyleTag({ content: '#toast, #toast2, #goal, .goal { display: none !important; }' });   // notices (level-ups, floor names) would cover the close-ups
   return page;
 }
@@ -115,6 +88,8 @@ async function shoot(page, kind) {
   for (const state of STATES) {
     const at = await stage(page, kind, state);
     await page.waitForTimeout(state === 'falling' ? 60 : 160);
+    const what = await inTheWay(page);   // 224: a picture of a dialog is not a picture of a creature
+    if (what) throw new Error(`${kind}, ${state}: ${what} is in the way`);
     const w = 36 * at.k, h = 36 * at.k, file = `${kind}-${state}.png`;
     await page.screenshot({ path: join(OUT, file), clip: { x: at.x - w / 2, y: at.y - h + 6 * at.k, width: w, height: h } });
     row.push(file);
@@ -123,12 +98,16 @@ async function shoot(page, kind) {
 }
 const queue = [...KINDS];
 await Promise.all(Array.from({ length: Math.min(3, KINDS.length) }, async () => {
-  const page = await newGame();
-  while (queue.length) await shoot(page, queue.shift());
+  try {
+    const page = await newGame();
+    while (queue.length) await shoot(page, queue.shift());
+  } catch (e) { errors.push(e.message); }
 }));
+const missing = KINDS.filter((k, i) => !shots[i]);
+if (missing.length) errors.push(`Not photographed: ${missing.join(', ')}`);
 
 // The contact sheet: a row per kind (its name, then the four states), drawn by the browser itself.
-const cells = shots.map(([kind, row]) => `<tr><th>${MONSTERS[kind].name}<br><small>${kind}, ${MONSTERS[kind].move}</small></th>${row.map((f) => `<td><img src="${f}"></td>`).join('')}</tr>`).join('');
+const taken = shots.filter(Boolean), cells = taken.map(([kind, row]) => `<tr><th>${MONSTERS[kind].name}<br><small>${kind}, ${MONSTERS[kind].move}</small></th>${row.map((f) => `<td><img src="${f}"></td>`).join('')}</tr>`).join('');
 await writeFile(join(OUT, 'index.html'), `<!doctype html><meta charset="utf-8"><style>body{background:#2b2620;color:#f4ead2;font:14px sans-serif;margin:8px}td,th{padding:2px 6px;text-align:left}img{width:108px;height:108px;image-rendering:pixelated;background:#000}</style><table><tr><th></th>${STATES.map((s) => `<th>${s}</th>`).join('')}</tr>${cells}</table>`);
 const sheet = await browser.newPage();
 await sheet.setViewportSize({ width: 700, height: 400 });
@@ -136,7 +115,7 @@ await sheet.goto(`file://${join(OUT, 'index.html')}`);
 await sheet.waitForTimeout(300);
 await sheet.screenshot({ path: join(OUT, 'creatures.png'), fullPage: true });
 await writeFile(join(OUT, 'errors.txt'), errors.join('\n') || 'none\n');
-console.log(`${shots.length} kinds, ${shots.length * STATES.length} shots in ${OUT}; ${errors.length} errors`);
+console.log(`${taken.length} of ${KINDS.length} kinds, ${taken.length * STATES.length} shots in ${OUT}; ${errors.length} errors${errors.length ? `:\n${errors.join('\n')}` : ''}`);
 await browser.close();
-server.close();
+close();
 process.exit(errors.length ? 1 : 0);

@@ -27,6 +27,8 @@ import { views, visible } from './views.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
 import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
+import { TRAIN } from '../data/train.js';   // 220
+import { drawRails } from './rails.js';
 import { drawSea, SHORE_ART } from './shore.js';   // 210
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
@@ -99,6 +101,7 @@ function paint(g, mapId, season, area, crownCtx) {
     else drawGrass(g, x, y, p, map.salt);
   }
   if (map.sea) drawSea(g, mapId, (x, y) => kindAt(map, x, y), MW, MH);   // 210: the sea deepens, the sand is wet at its edge
+  drawRails(g, mapId, p, MW, area ? tiles : null);   // 220
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
@@ -119,7 +122,7 @@ function paint(g, mapId, season, area, crownCtx) {
       g.drawImage(treeStamp(x, y, p), 0, CROWN, T, T - CROWN, x * T, y * T + CROWN, T, T - CROWN);   // lower rows of the tree's stamp
       trees.push([x, y]);
     }
-    else if (art && !(sheetGround && (map.base === 'cave' ? t === 'X' : t === 'O'))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
+    else if (art && !(sheetGround && (map.base === 'cave' ? t === 'X' : t === 'O' && !map.pool))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
   }
   (map.objects || []).forEach((o) => drawBuilding(g, p, o));   // v88: from the building sheets (a patch's clip keeps the rest)
   return trees;
@@ -134,7 +137,7 @@ const caveWall = (map, x, y) => { const t = map.grid[y]?.[x]; return t === undef
 // below), else all of them.
 function paintGround(g, mapId, season, only) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
-  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
+  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}), ...(map.pool ? { pool: map.pool } : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
   const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
@@ -190,6 +193,8 @@ function groundOf(map, t) {
 const BARE = new Set(['g', 'z', 'P', 'T', 'O', 'E']);
 function kindAt(map, x, y) {
   const t = map.grid[y][x];
+  if (map === MAPS[TRAIN.map] && TRAIN.rows.includes(y)) return 'quarry';   // 220: the line's ballast
+  if (t === 'O' && map.pool) return map.ground === 'z' ? 'sand' : 'grass';   // 220: a pool with a bank of its own (render/banks.js)
   if (map.sea && map.ground === 'z' && !BARE.has(t) && groundOf(map, t) === 'sand') {
     let n = 0;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === 'g' || u === 'T' ? 1 : u === 'z' ? -1 : 0; }

@@ -46,6 +46,48 @@ export function hotSpring(g, x, y, p) {
   b.paint(g, X - 2, Y - 2);
 }
 
+// 220: a pool (a map's `pool`): water rounded at its corners, its edge never quite straight, pale at the rim and deep in
+// the middle. The Dunes' oasis lies in damp sand with green rushes round it, Gloamwood's in dark earth and moss, with
+// stones and lily pads. The ground under it is the map's own.
+const POOLS = {
+  oasis: { bank: ['#cdb17a', '#a98a58'], water: ['#a5e0cf', '#62c0bd', '#3a9cae', '#2b7f9c', '#246c8c'], blades: ['#3f7a3a', '#5fa04a', '#8cc460'], tufts: 0.75, stones: 0.12, stone: ['#8a7252', '#b0966a', '#cdb68a', '#e6d4aa'], pads: 0 },
+  still: { bank: ['#4a5a30', '#2e3a26'], water: ['#4f8a86', '#356e78', '#27566a', '#1e455a', '#19394c'], blades: ['#2c5a34', '#417a3c', '#639a4a'], tufts: 0.45, stones: 0.45, stone: ['#39443c', '#566254', '#75806a', '#98a284'], pads: 0.5 },
+};
+const CORNER = 14, STEPS = [3.4, 5.4, 8, 11.5];   // px: how round its corners are; where each tone gives way to the next
+// How far in from the pool's edge a pixel of the map is: the pool is the whole rectangle of water round tile (x, y).
+export function poolDepth(p, x, y) {
+  const wet = (a, b) => p?.grid?.[b]?.[a] === 'O';
+  let l = x, e = x, t = y, b = y;
+  while (wet(l - 1, y)) l--; while (wet(e + 1, y)) e++; while (wet(x, t - 1)) t--; while (wet(x, b + 1)) b++;
+  return (px, py) => {
+    const dx = Math.min(px + 0.5 - l * T, (e + 1) * T - px - 0.5), dy = Math.min(py + 0.5 - t * T, (b + 1) * T - py - 0.5);
+    const d = dx < CORNER && dy < CORNER ? CORNER - Math.hypot(CORNER - dx, CORNER - dy) : Math.min(dx, dy);
+    return d - 0.6 - Math.sin(px * 0.31 + py * 0.17) * 0.7 - Math.sin(px * 0.13 - py * 0.29) * 0.7;
+  };
+}
+export function pool(g, x, y, p) {
+  const look = POOLS[p.pool], X = x * T, Y = y * T, deep = poolDepth(p, x, y), o = openSides(p, x, y, 'O'), R = rng(x * 47 + y * 31 + 3), b = new Brush(T + 8, T + 8);   // 4 px over each edge
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+    const d = deep(X + i, Y + j);
+    if (d < 0) continue;
+    const north = deep(X + i, Y + j - 3) < 0.9;   // the far bank shows its face
+    if (d < 0.9 || (north && d < 3.6)) { b.dot(i + 4, j + 4, d < 0.9 && p.snow ? '#e6eef2' : look.bank[d < 0.9 ? 0 : 1]); continue; }
+    const k = STEPS.findIndex((to) => d + ((i + j) % 2 ? 0.5 : -0.5) < to);
+    b.dot(i + 4, j + 4, look.water[k < 0 ? STEPS.length : k]);
+  }
+  for (let n = 0; n < 2; n++) { const i = (R() * 11) | 0, j = 2 + ((R() * 12) | 0); if (deep(X + i, Y + j) > 6 && deep(X + i + 4, Y + j) > 6) b.r(i + 4, j + 4, 4, 1, look.water[1]); }   // glints
+  if (!p.snow && R() < look.pads && !o.up && deep(X + 5, Y + 7) > 5) b.r(7, 10, 5, 3, '#4f8a3e').r(8, 9, 3, 1, '#6aa84e').r(7, 11, 1, 1, look.water[2]).r(8, 12, 3, 1, '#35662f').dot(10, 9, '#f2d6e4');
+  // round the edge: stones in the bank and rushes growing up from it
+  const edge = [];
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const d = deep(X + i, Y + j); if (d >= 0 && d < 1) edge.push([i + 4, j + 4]); }
+  for (let n = 0; n < 2 && edge.length; n++) {
+    const [i, j] = edge[(R() * edge.length) | 0], roll = R();
+    if (roll < look.stones) b.ball(i, j, 2.6 + R(), 2 + R() * 0.8, look.stone);
+    else if (roll < look.stones + look.tufts) for (const [a, h] of [[-2, 3], [-1, 5], [0, 4], [1, 6], [2, 3]]) { const c = p.snow ? ['#8a7a52', '#a8966a', '#c8b88a'] : look.blades; b.r(i + a, j - h + 1, 1, h, c[(a + 3) % 2]).dot(i + a + (a < 0 ? -1 : a > 0 ? 1 : 0), j - h, c[2]); }
+  }
+  b.paint(g, X - 4, Y - 4);
+}
+
 const MURK = { deep: '#26382f', mid: '#2f463a', scum: '#4c6443', foam: '#6f8560', ripple: '#6d8a6a' };
 const KERB = { top: '#8b917f', lit: '#abb09b', low: '#5c6255', seam: '#454a40', face: '#3f443b', faceLo: '#2c302a', moss: '#5d7a3e' };
 export const MURK_RIPPLE = MURK.ripple;

@@ -352,7 +352,8 @@ src/
     title.js          v271: the title screen's living valley (drawn in code, scaled up pixelated)
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawPenAnimal, drawLakeDuck (215) from birds.png, penstock.png and ducks.png (code art until they load)
-    banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js
+    banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js; 220: pool, the round bank of the `O` water on a map with `pool` ('oasis', 'still')
+    rails.js          220: drawRails, the railway's track on the rows of data/train.js TRAIN, painted into the background
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
     renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js
     views.js          v139: split screen: views() (one alone, two halves side by side with a second farmer), camera(), onScreen(), toWorld() for prompts and taps; v156: the camera moves both ways over each farmer's own map (sizeOf() in data/maps.js), and visible() is the world rectangle a frame draws (G.drawing), for layers that cover the screen; v289: screen {w, h, kind} is the view's size in world px, set by setCamera(kind) from the Camera setting (data/camera.js: far 24 x 16, near 18 x 12), which also resizes the #game canvas; code that covers the screen reads visible() or screen, never W * T
@@ -425,7 +426,7 @@ tools/
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
   play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers or a stuck player
-  browser.mjs         200: Chromium and a small web server for tools that play the game
+  browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
@@ -770,7 +771,7 @@ Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
 | Ѫ | a small story outdoors (v111; written at load on open grass or sand) | yes |
 | ѫ | the same, standing on a path (205) | yes |
 | ƿ | the park's footbridge, over water (205, data/scenery.js FOOTBRIDGE; art in render/scenery.js) | no |
-| Ɓ | the pier's planks, over water: the beach, the island's jetty and the mere's dock (215) (210, data/beach.js PIER; art in render/shore.js) | no |
+| Ɓ | the pier's planks, over water: the beach, the island's jetty, the mere's dock (215) and Brackenwood's bridge (220) (210, data/beach.js PIER; art in render/shore.js) | no |
 | Ƃ | a rock standing in the sea (210, SEA_ROCK) | yes |
 | Ӂ | the wishing stone in the village (v110; written at load on open grass) | yes |
 | ʂ | a Saturday market stall on the town green (v165; written at load once the project is funded) | yes |

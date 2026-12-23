@@ -145,6 +145,7 @@ function shoreOf(id) {
   if (shores[id]) return shores[id];
   const m = MAPS[id], g = m.grid, out = [];
   const sand = (t) => t !== undefined && t !== 'O' && !AFLOAT.has(t) && (t === 'z' || (m.ground === 'z' && t !== 'T'));
+  if (m.pool) return (shores[id] = out);   // 220: a pool's bank is round, and still
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
     if (g[y][x] !== 'O') continue;
     for (const [dx, dy, side] of [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']]) if (sand(g[y + dy]?.[x + dx])) out.push([x, y, side]);
