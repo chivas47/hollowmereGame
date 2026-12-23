@@ -736,6 +736,21 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .letterpad .padrow{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .letterpad .padkey{min-width:40px;min-height:40px;padding:0 6px;font-size:16px}
 .letterpad .padkey.wide{min-width:84px}
+/* 236: in a narrow dialog the letters fill even rows of seven, and the keys the last one */
+@container (max-width:520px){
+  .letterpad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .letterpad .pick{grid-column:1/-1}
+  .letterpad .padrow{display:contents}
+  .letterpad .padkey,.letterpad .padkey.wide{min-width:0;min-height:44px;padding:0}
+  .letterpad .padkey.wide{grid-column:span 2}
+  .letterpad .padkey[data-k="back"]{grid-column:span 3}
+}
+/* 236: air under the journal's tabs */
+.card .jtabs{margin-bottom:14px}
+/* 236: the Controls page, touch first where that is what you hold */
+.ctls{display:flex;flex-direction:column;gap:14px}
+.ctls .touchctl dt{font-weight:600}
+@media (pointer:coarse){.ctls .touchctl{order:-1}}
 
 /* v399 (roadmap 128c): the equipment screen (ui/equipment.js), in the bag's Gear tab: Diablo IV's shape in Hollowmere's
    look, a dark oak armoury board on the parchment page, brass-framed slots that glow in their rarity's colour. */

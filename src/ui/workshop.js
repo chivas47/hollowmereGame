@@ -34,22 +34,23 @@ let shop = 'smithy';   // the dialog open: 'smithy' (tools, geodes, coal) or 'ca
 function workbench(kind = shop) {
   const S = me();
   shop = kind;
+  const finished = [], done = (name) => { finished.push(name); return ''; };   // 236: what is finished is one line at the end, not a row each before what you can buy
   const rows = Object.keys(UPGRADES).filter((k) => (k === 'house') === (kind === 'carpenter')).map((k) => {
     const next = nextTier(k);
     return next
       ? offer(next.label, `${next.desc} ${fmtGold(next.cost)}`, `data-upgrade="${k}"`, next.cost, next.needs)
-      : offer(tier(S, k).label, 'Fully upgraded');
+      : done(tier(S, k).label);
   }).join('');
-  const coop = S.built.coop === true ? offer('Chicken coop', 'Built')
+  const coop = S.built.coop === true ? ''   // its upgrade row, or its last level below, speaks for it
     : S.built.coop === 'pending' ? offer('Chicken coop', 'Bram builds it tonight')
       : offer('Chicken coop', `${COOP.desc} ${fmtGold(COOP.cost)}`, 'data-upgrade="coop"', COOP.cost, COOP.needs);
-  const barn = S.built.barn === true ? offer('Barn', 'Built')
+  const barn = S.built.barn === true ? ''
     : S.built.barn === 'pending' ? offer('Barn', 'Bram builds it tonight')
       : offer('Barn', `${BARN.desc} ${fmtGold(BARN.cost)}`, 'data-upgrade="barn"', BARN.cost, BARN.needs);
-  const gh = S.built.greenhouse === true ? offer('Greenhouse', 'Built')
+  const gh = S.built.greenhouse === true ? done('Greenhouse')
     : S.built.greenhouse === 'pending' ? offer('Greenhouse', 'Bram builds it tonight')
       : offer('Greenhouse', `${GREENHOUSE.desc} ${fmtGold(GREENHOUSE.cost)}`, 'data-upgrade="greenhouse"', GREENHOUSE.cost, GREENHOUSE.needs);
-  const st = S.built.stable === true ? offer('Stable', 'Built')
+  const st = S.built.stable === true ? done('Stable')
     : S.built.stable === 'pending' ? offer('Stable', 'Bram builds it tonight')
       : offer('Stable', `${STABLE.desc} ${fmtGold(STABLE.cost)}`, 'data-upgrade="stable"', STABLE.cost, STABLE.needs);
   // v28: big and deluxe coop and barn, once the building stands.
@@ -57,19 +58,19 @@ function workbench(kind = shop) {
     if (S.built[H.place] !== true) return '';
     const next = nextLevel(home);
     if (S.levelUp[home]) return offer(next.label, 'Bram builds it tonight');
-    if (!next) return offer(H.def.levels[level(home)].label, 'Fully upgraded');
+    if (!next) return done(H.def.levels[level(home)].label);
     return offer(next.label, `${next.desc} ${fmtGold(next.cost)}`, `data-level="${home}"`, next.cost, next.needs);
   }).join('');
   // v30: buildings you place yourself, and moving any building that stands.
   const placedRows = Object.entries(SITES).filter(([, s]) => s.placed).map(([k, s]) => {
     const st = S.built[k];
     if (st === 'pending') return offer(s.name, 'Bram builds it tonight');
-    if (st === true) return '';
+    if (st === true) return done(s.name);
     return `<div class="shoprow"><div><b>${s.name}</b><span>${s.def.desc} ${fmtGold(s.def.cost)}. You choose the spot (${s.def.footprint.w} by ${s.def.footprint.h} tiles).${Object.keys(s.def.needs).length ? `<br>Needs ${needsText(s.def.needs)}` : ''}</span></div><div class="btns"><button data-site="new:${k}" ${affordable(s.def.cost, s.def.needs) ? '' : 'disabled'}>Choose a spot</button></div></div>`;
   }).join('');
   const movable = Object.entries(SITES).filter(([k]) => S.built[k] === true);
   const moveRow = movable.length ? `<div class="shoprow"><div><b>Move a building</b><span>Free. Choose the new spot on the farm; animals and the horse come along.</span></div><div class="btns">${movable.map(([k, s]) => `<button data-site="move:${k}">${s.name}</button>`).join('')}</div></div>` : '';
-  const renos = Object.entries(RENOVATIONS).map(([k, r]) => (S.house.renos.includes(k) ? offer(r.name, 'Done')
+  const renos = Object.entries(RENOVATIONS).map(([k, r]) => (S.house.renos.includes(k) ? done(r.name)
     : offer(r.name, `${r.desc} ${fmtGold(r.cost)}`, `data-reno="${k}"`, r.cost))).join('');
   const mats = Object.entries(MATERIAL_COST).map(([k, c]) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `Each. You have ${S.bag[k] || 0}.`, price: c,   // 125b
     btns: [10, 50].map((n) => `<button data-mat="${k}:${n}" ${S.gold < c * n ? 'disabled' : ''}>Buy ${n}</button>`).join('') })).join('');
@@ -83,8 +84,8 @@ function workbench(kind = shop) {
   const bench = `<h3>Your gear</h3><div class="shoprow"><div><b>${SHOPS.smithy.keeper}'s bench</b><span>Reforge a piece's affixes for cinder shards and gold, or sell gear you do not wear.</span></div><div class="btns"><button data-bench>Open the bench</button></div></div>`;
   const body = kind === 'smithy'
     ? `<p class="role">${s.keeper} wipes soot from his hands. "Bring the bars and I'll make your tools better." You have <b>${fmtGold(S.gold)}</b>. ${PressKey('craft')} anywhere to craft; a furnace smelts ore into the bars upgrades need.</p>${rows}${bench}${geodes}${coal}`
-    : `<p class="role">Bram takes orders here and builds overnight. You have <b>${fmtGold(S.gold)}</b>.</p>${rows}${coop}${barn}${ups}${gh}${st}${placedRows}${moveRow}<h3>Farmhouse renovations</h3>${renos}<h3>Materials</h3>${mats}`;
-  openModal(`<h2>${s.name}</h2>${body}`, [['Leave', closeModal, true]]);
+    : `<p class="role">Bram takes orders here and builds overnight. You have <b>${fmtGold(S.gold)}</b>.</p>${rows}${coop}${barn}${ups}${gh}${st}${placedRows}${moveRow}${renos ? `<h3>Farmhouse renovations</h3>${renos}` : ''}<h3>Materials</h3>${mats}`;
+  openModal(`<h2>${s.name}</h2>${body}${finished.length ? `<h3>Finished</h3><p class="role">${finished.join(', ')}.</p>` : ''}`, [['Leave', closeModal, true]]);
 }
 
 // Shared by the coop and barn dialogs: the animals living there, with hearts, and what can be bought.
