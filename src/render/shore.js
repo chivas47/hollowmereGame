@@ -1,10 +1,9 @@
-// 210: the sea's edge (data/beach.js). The pier's planks and the rocks that stand in the water, drawn over the sea; and
-// the sea itself, laid over a map's background: pale over the shallows, darker the farther it is from land, with a
-// strip of wet sand where it has just been.
+// 210: the sea's edge (data/beach.js). The pier's planks and the rocks that stand in the water, drawn over the sea
+// (render/sea.js), and the two measures its shore and the ponds' banks are made with.
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { Brush } from './brush.js';
-import { PIER, SEA_ROCK, SEA } from '../data/beach.js';
+import { PIER, SEA_ROCK } from '../data/beach.js';
 
 const is = (p, x, y, t) => p.grid?.[y]?.[x] === t;
 const onLand = (p, x, y) => ['P', 'g', 'z'].includes(p.grid?.[y]?.[x]);   // 215: the mere's dock comes ashore at its south end
@@ -57,26 +56,18 @@ export function distances(w, h, to) {
   for (let y = h - 1, i = w * h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--, i--) { min(i, x, y, 1, 0, 1); min(i, x, y, 0, 1, 1); min(i, x, y, 1, 1, D); min(i, x, y, -1, 1, D); }
   return d;
 }
-const rgba = (s) => { const [a, b, c, d] = s.slice(5, -1).split(',').map(Number); return [a, b, c, Math.round(d * 255)]; };
-const seas = new Map();   // map id -> { key (its ground), cv }
-export function drawSea(g, mapId, kind, w, h) {
-  let key = '';
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) key += kind(x, y)[0];
-  let e = seas.get(mapId);
-  if (e?.key !== key) {
-    const W = w * T, H = h * T, at = (x, y) => key[((y / T) | 0) * w + ((x / T) | 0)];
-    const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), c = cv.getContext('2d'), img = c.createImageData(W, H);
-    const land = distances(W, H, (x, y) => at(x, y) !== 'w'), sea = distances(W, H, (x, y) => at(x, y) === 'w');
-    const bands = SEA.bands.map(([to, col]) => [to, col && rgba(col)]), wet = rgba('rgba(122,88,46,.3)'), damp = rgba('rgba(122,88,46,.15)');
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
-      const wave = Math.sin(x * 0.11 + y * 0.05) * 1.6 + Math.sin(x * 0.043 - y * 0.09) * 2.4, t = at(x, y);
-      let col = null;
-      if (t === 'w') { const d = land[i] + wave * (1 + land[i] / 40) + ((x + y) % 2 ? 1.5 : -1.5); col = bands.find(([to]) => d < to)[1]; }
-      else if (t === 's') { const d = sea[i] + wave; col = d < SEA.wet ? wet : d < SEA.wet + 5 && (x + y) % 2 ? damp : null; }
-      if (col) img.data.set(col, i * 4);
+// How much of a map w x h px round each spot is set (0 to 1), its steps smoothed away: three passes of a running mean,
+// `reach` px either side. What makes a round bank (render/ponds.js) or a bending shore (render/sea.js) out of tiles.
+export function smooth(m, w, h, reach = 8) {
+  const n = reach * 2 + 1, blur = (src, step, len, lines, across) => {   // a running mean along each line
+    const to = new Float32Array(src.length);
+    for (let l = 0; l < lines; l++) {
+      const o = l * across, at = (k) => src[o + Math.max(0, Math.min(len - 1, k)) * step];
+      let sum = 0; for (let k = -reach; k <= reach; k++) sum += at(k);
+      for (let k = 0; k < len; k++) { to[o + k * step] = sum / n; sum += at(k + reach + 1) - at(k - reach); }
     }
-    c.putImageData(img, 0, 0);
-    seas.set(mapId, (e = { key, cv }));
-  }
-  g.drawImage(e.cv, 0, 0);
+    return to;
+  };
+  for (let k = 0; k < 3; k++) m = blur(blur(m, 1, w, h, w), w, h, w, 1);
+  return m;
 }

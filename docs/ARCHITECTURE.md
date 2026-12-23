@@ -230,7 +230,7 @@ src/
     bag.js            v113: the Bag screen's logic: bagEntries() (items, seeds as seed:<crop>, kit as kit:<piece>), bagList() (search, kind, sort, pins first), pins (G.S.bagFav), describe(), usedIn(), needsOf(), prices(), facedChest() and stash() into the chest you face
     theatre.js        the picture house Þ once the old wing is whole: today's film, watch() with a guest and snack; arcade best scores and prize tickets (v70)
     arcade.js         the two cabinet games' rules, pure state steps (newCrows/stepCrows, newRunner/stepRunner) (v70)
-    shore.js          210: what moves on the beach: Rook's boat on the swell (render/boat.js, mended or not), the light on the point and its beam, the driftwood fire (fireLit()); drawn only. The sea's depth and wet sand are painted into the background of maps with `sea: true` (render/shore.js drawSea)
+    shore.js          210: what moves on the beach: Rook's boat on the swell (render/boat.js, mended or not), the light on the point and its beam, the driftwood fire (fireLit()); drawn only. The sea's depth and wet sand are painted into the background of maps with `sea: true` (render/sea.js drawSea)
     island.js         Rook's boat (beach and island tile 4): repairBoat(), sail(), sailHome() (G.S.boatFixed); the island farm soil is G.S.islandSoil (v65)
     desert.js         the dunes: the coach (town tile 0), the Oasis (1), the casino (2) and its slot machine, the desert trader (3) (G.S.casino, G.S.desertTraded) (v64)
     challenges.js     Sable in the Lantern: challenges, moonstones (G.S.challenge), buyMoon() (v62)
@@ -360,6 +360,7 @@ src/
     banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js; 220: pool, the round bank of the `O` water on a map with `pool` ('oasis', 'still')
     fountain.js       235: the village fountain, built once per look (running, frozen); BASIN and SPILLS are where systems/lively.js draws its moving water
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
+    sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
     rails.js          220: drawRails, the railway's track on the rows of data/train.js TRAIN, painted into the background
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
     renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js

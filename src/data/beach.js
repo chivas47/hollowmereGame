@@ -24,7 +24,8 @@ export const LIGHTHOUSE = { x: 36, y: 14, lamp: [16, -69], r: 4, rgb: '255,226,1
 export const BONFIRE = { x: 26, y: 6, heart: [24, 6], until: 24 * 60, r: 5, rgb: '255,150,60', flick: 0.18, rate: 9 };
 
 // How the sea deepens: tints laid over the water by how far (px) it is from land, and the wet strip of sand.
-export const SEA = { wet: 7, bands: [[9, 'rgba(150,232,214,.34)'], [22, 'rgba(120,212,214,.17)'], [52, null], [96, 'rgba(18,48,104,.13)'], [Infinity, 'rgba(14,38,92,.24)']] };
+// strand: the wet sand, then the damp; foam: the water's first pixel at the shore, then the next (233).
+export const SEA = { wet: 7, strand: ['rgba(122,88,46,.3)', 'rgba(122,88,46,.15)'], foam: ['rgba(236,248,250,.8)', 'rgba(198,236,240,.45)'], bands: [[9, 'rgba(150,232,214,.34)'], [22, 'rgba(120,212,214,.17)'], [52, null], [96, 'rgba(18,48,104,.13)'], [Infinity, 'rgba(14,38,92,.24)']] };
 
 // 211: what the sea leaves each morning, over and above the beach's five finds (systems/areas.js). Stardew's tide pools,
 // the far end of its beach, where coral and urchins are found: a find or two on the wet sand from the wreck round to

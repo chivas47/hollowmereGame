@@ -12,6 +12,7 @@ import { underSky } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
 import { openWater, isPond } from '../render/ponds.js';   // 227
+import { seaRuns } from '../render/sea.js';   // 233
 import { r, rng } from '../render/pixel.js';
 
 
@@ -52,11 +53,12 @@ addUpdater((dt) => {
 // two-pixel strips that sway, clipped to the water ----
 let off = null;
 // 227: what is open water to draw on: a round pond or pool by its own shape, any other water by its tiles.
-const round = () => !!(MAPS[mapNow()].ponds || MAPS[mapNow()].pool);
+const round = () => !!(MAPS[mapNow()].ponds || MAPS[mapNow()].pool || MAPS[mapNow()].sea);
 function pathOf(wd) {
   if (wd.path) return wd.path;
   const id = mapNow(), path = (wd.path = new Path2D());
   if (round()) for (const [x, y, n] of openWater(id)) path.rect(x, y, n, 1);
+  if (MAPS[id].sea) { for (const [x, y, n] of seaRuns(id, 1.5, Infinity, true)) path.rect(x, y, n, 1); return path; }   // 233: the sea by its own shore
   for (const { x, y } of wd.tiles) if (!MAPS[id].pool && !isPond(id, x, y)) path.rect(x * T, y * T, T, T);
   return path;
 }

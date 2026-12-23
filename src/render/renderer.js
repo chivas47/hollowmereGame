@@ -30,7 +30,8 @@ import { FOOTBRIDGE } from '../data/scenery.js';
 import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { TRAIN } from '../data/train.js';   // 220
 import { drawRails } from './rails.js';
-import { drawSea, SHORE_ART } from './shore.js';   // 210
+import { SHORE_ART } from './shore.js';
+import { drawSea, isSea } from './sea.js';   // 210, 233
 import { drawPonds, isPond } from './ponds.js';   // 227
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
@@ -102,7 +103,9 @@ function paint(g, mapId, season, area, crownCtx) {
     else if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
   }
-  if (map.sea) drawSea(g, mapId, (x, y) => kindAt(map, x, y, mapId), MW, MH);   // 210: the sea deepens, the sand is wet at its edge
+  if (map.sea) drawSea(g, mapId, `${season}${sheetGround ? '' : '-code'}`,   // 210, 233: the sea, its bending shore, the sand wet at its edge
+    (c) => { if (sheetGround) drawTerrain(c, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, () => 'water', 'water', MW, MH); else for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) drawWater(c, x, y, p); },
+    (x, y) => groundAt(map, x, y, mapId) === 'sand');
   if (map.ponds) drawPonds(g, mapId, season);   // 227
   drawRails(g, mapId, p, MW, area ? tiles : null);   // 220
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
@@ -147,7 +150,7 @@ function paintGround(g, mapId, season, only) {
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
   else if (sheetGround) {
-    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => kindAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
       (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
   }
   return { p, sheetGround };
@@ -196,6 +199,8 @@ function groundOf(map, t) {
 // 210: on the beach, whatever stands on the grass bank has grass under it, not a square of sand: what most of the open
 // ground beside it is.
 const BARE = new Set(['g', 'z', 'P', 'T', 'O', 'E']);
+// 233: under the sea lies sand, for the shore to bend over (render/sea.js).
+const groundAt = (map, x, y, mapId) => (map.sea && isSea(mapId, x, y) ? 'sand' : kindAt(map, x, y, mapId));
 function kindAt(map, x, y, mapId) {
   const t = map.grid[y][x];
   if (map === MAPS[TRAIN.map] && TRAIN.rows.includes(y)) return 'quarry';   // 220: the line's ballast

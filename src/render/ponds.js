@@ -10,7 +10,7 @@ import { PIER } from '../data/beach.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
 import { rng } from './pixel.js';
 import { Brush } from './brush.js';
-import { distances } from './shore.js';
+import { distances, smooth } from './shore.js';
 import { poolDepth } from './banks.js';
 
 const LOOKS = {
@@ -52,16 +52,7 @@ export function pondShape(tiles, falls = []) {
   const poured = (x, y) => falls.some((f) => x >= f.x && x < f.x + f.w && y < f.y + f.h);
   let m = new Float32Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = Math.floor((X + i) / T), y = Math.floor((Y + j) / T); m[j * w + i] = on.has(`${x},${y}`) || poured(x, y) ? 1 : 0; }
-  const n = ROUND * 2 + 1, blur = (src, step, len, lines, across) => {   // a running mean along each line
-    const to = new Float32Array(src.length);
-    for (let l = 0; l < lines; l++) {
-      const o = l * across, at = (k) => src[o + Math.max(0, Math.min(len - 1, k)) * step];
-      let sum = 0; for (let k = -ROUND; k <= ROUND; k++) sum += at(k);
-      for (let k = 0; k < len; k++) { to[o + k * step] = sum / n; sum += at(k + ROUND + 1) - at(k - ROUND); }
-    }
-    return to;
-  };
-  for (let k = 0; k < 3; k++) m = blur(blur(m, 1, w, h, w), w, h, w, 1);
+  m = smooth(m, w, h, ROUND);
   const wet = (i, j) => {
     const px = X + i, py = Y + j, x = Math.floor(px / T), y = Math.floor(py / T);
     if (poured(x, y)) return on.has(`${x},${y}`);
