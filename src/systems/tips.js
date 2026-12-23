@@ -59,6 +59,9 @@ export function aimOf(S, aim) {
   return aim.route ? exitToward(S.map, aim.map) : null;   // v316: the way there from elsewhere
 }
 
+// 207: on a phone the card is a line with Read, which opens the words in a dialog (ui/tips.js). Once read, the line
+// goes but the tip's arrow and pulse lead on for the rest of its time.
+export function readTip() { if (shown) shown.read = true; return shown; }
 export function dismissTip() { shown = null; left = 0; G.tip = null; }
 
 let t = 0;

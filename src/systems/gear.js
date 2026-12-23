@@ -10,7 +10,7 @@ import { WEAPONS, WEAPON_KINDS, RINGS } from '../data/weapons.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { CLOTHES } from '../data/clothing.js';
 import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND, GEAR_BAG, slotsFor, isGear } from '../data/gear.js';
-import { keyName } from '../core/controls.js';
+import { keyHint } from '../core/controls.js';
 import { addModifierSource, value } from './status/index.js';
 import { has } from './professions.js';
 import { TRINKETS } from '../data/forge.js';
@@ -133,10 +133,10 @@ export function giveFind(key, how = 'You found') {
     const got = giveGear(key);
     if (!got) return false;
     if (got === LOST) return true;   // the lost and found has it, and said so
-    notify(`${how} a ${b.name.toLowerCase()}! ${b.kind === 'weapon' ? 'Choose your weapon' : 'Wear it'} in the bag (${keyName('bag')}).`);
+    notify(`${how} a ${b.name.toLowerCase()}! ${b.kind === 'weapon' ? 'Choose your weapon' : 'Wear it'} in the bag${keyHint('bag')}.`);
   } else if (CLOTHES[key]) {
     if (!gainClothes(key)) return false;
-    notify(`${how} ${CLOTHES[key].name.toLowerCase()}! Wear them from the bag (${keyName('bag')}).`);
+    notify(`${how} ${CLOTHES[key].name.toLowerCase()}! Wear them from the bag${keyHint('bag')}.`);
   } else return false;
   changed();
   return true;

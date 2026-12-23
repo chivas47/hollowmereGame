@@ -10,7 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { fmtGold } from '../core/format.js';
 import { giveFind, tierOf, weaponLabel, owns as ownsGear, giveGear, gainClothes, mainUid, piece } from './gear.js';
 import { isGear } from '../data/gear.js';
-import { keyName } from '../core/controls.js';
+import { keyHint } from '../core/controls.js';
 
 export const lodgeOpen = () => G.S.mineDeepest >= LODGE.opensAt;
 export const owns = (key) => (isGear(key) ? ownsGear(key) : !!G.S.wardrobe[key]);   // v398: weapons and boots are gear
@@ -25,7 +25,7 @@ export function buyGear(key) {
   S.gold -= o.cost;
   if (WEAPONS[key]) giveGear(key); else gainClothes(key);   // v398
   emit('sfx', 'coin');
-  notify(`You bought the ${itemName(key).toLowerCase()}. ${WEAPONS[key] ? 'Choose your weapon in' : 'Wear them from'} the bag (${keyName('bag')}).`);
+  notify(`You bought the ${itemName(key).toLowerCase()}. ${WEAPONS[key] ? 'Choose your weapon in' : 'Wear them from'} the bag${keyHint('bag')}.`);
   changed();
   return true;
 }

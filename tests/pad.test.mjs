@@ -49,3 +49,12 @@ test('180k: the stick pushed all the way runs, a diagonal too; a lean only walks
   assert.equal(stickRun(0.7, -0.7, PAD.run), true);   // a full diagonal, each axis only 0.7
   assert.ok(!Object.values(PAD_BUTTONS).includes('run'), 'no button moved for it');
 });
+
+test('207: a thumb on the d-pad walks the way it lies from the centre, two ways in a corner, none in the middle', async () => {
+  const { thumbDirs } = await import('../src/core/pad.js');
+  assert.deepEqual(thumbDirs(0, -50, 12), ['up']);
+  assert.deepEqual(thumbDirs(50, 10, 12), ['right'], 'a little off straight is still straight');
+  assert.deepEqual(thumbDirs(40, -40, 12), ['up', 'right']);
+  assert.deepEqual(thumbDirs(-40, 40, 12), ['down', 'left']);
+  assert.deepEqual(thumbDirs(5, 5, 12), []);
+});

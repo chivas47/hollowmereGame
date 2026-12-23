@@ -27,7 +27,7 @@ import { drawBunting, drawGlow } from '../render/sprites.js';
 import { takeBest, unitValue, counts, addItem } from './quality.js';
 import { QUALITY } from '../data/quality.js';
 import { r } from '../render/pixel.js';
-import { keyName } from '../core/controls.js';
+import { keyHint } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
 
 const ACCEPTS = {
@@ -154,7 +154,7 @@ export function endHunt() {
   else if (won) { S.gold += f.hunt.gold; prize = `${fmtGold(f.hunt.gold)}`; }
   S.festivals[entryKey(f)] = { found: hunt.found, won };
   hunt.eggs = [];
-  emit('ui:message', { title: won ? 'You won the egg hunt!' : 'Time!', text: won ? `You found ${hunt.found} eggs. The prize: ${prize}.${prize === CLOTHES[f.hunt.prize].name ? ` Wear it from the bag (${keyName('bag')}).` : ''}` : `You found ${hunt.found} of the ${f.hunt.need} eggs needed. Maybe next year.` });
+  emit('ui:message', { title: won ? 'You won the egg hunt!' : 'Time!', text: won ? `You found ${hunt.found} eggs. The prize: ${prize}.${prize === CLOTHES[f.hunt.prize].name ? ` Wear it from the bag${keyHint('bag')}.` : ''}` : `You found ${hunt.found} of the ${f.hunt.need} eggs needed. Maybe next year.` });
   changed();
   return { found: hunt.found, won, prize };
 }

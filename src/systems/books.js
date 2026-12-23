@@ -10,7 +10,7 @@ import { SKILLS, levelFor } from '../data/skills.js';
 import { DISHES } from '../data/cooking.js';
 import { ITEMS } from '../data/items.js';
 import { placePlayer } from './world.js';
-import { keyName } from '../core/controls.js';
+import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
 
 export const hasRead = (k) => G.S.read.includes(k);
@@ -52,7 +52,7 @@ on('gather', ({ skill, xp = 0 }) => {
   }
   if (!reading && xp > 0 && Math.random() < BOOK_FIND) {
     const k = `bk_${skill}`;
-    if (BOOKS[k]) { addItem(k); notify(`You found a book: ${ITEMS[k].name}! Read it from the bag (${keyName('bag')}).`); }
+    if (BOOKS[k]) { addItem(k); notify(`You found a book: ${ITEMS[k].name}! Read it from the bag${keyHint('bag')}.`); }
   }
 });
 

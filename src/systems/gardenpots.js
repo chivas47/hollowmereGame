@@ -20,7 +20,7 @@ import { useEnergy, placeKey, parsePlaceKey } from './world.js';
 import { swingAt } from './effects.js';
 import { rainWaters } from './weather.js';
 import { has } from './professions.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch } from '../core/controls.js';
 
 export const isPot = (p) => PLACEABLES[p?.kind]?.kind === 'planter';
 const potAt = (mapId, x, y) => { const p = G.S.placed[placeKey(mapId, x, y)]; return isPot(p) ? p : null; };
@@ -132,4 +132,4 @@ addLayer(21, (c) => {
   }
 });
 
-export const potHint = () => `Face it with seeds (${keyName('seeds')} picks them) to plant, then water it each day.`;
+export const potHint = () => `Face it with seeds ${onTouch() ? '' : `(${keyName('seeds')} picks them) `}to plant, then water it each day.`;

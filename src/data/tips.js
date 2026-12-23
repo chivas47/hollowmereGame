@@ -5,7 +5,7 @@
 // newer ones seen on load, core/stage.js catchUp, so a tip added later never teaches a veteran: give a new tip the
 // next number), when(S, f) with the facts systems/tips.js works out (f.got(k): k came into the bag just
 // now; f.gotAny(test)), title, text (a function, so keys show as bound), aim. Plain words, no walls of text.
-import { keyName } from '../core/controls.js';
+import { keyHint, pressKey } from '../core/controls.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { SHOPS } from './town.js';
@@ -22,17 +22,17 @@ export const TIPS = [
   { id: 'geodeTown', since: 1, title: 'The Anvil', when: (S, f) => S.map === 'town' && f.has((k) => ITEMS[k]?.geode) && S.time < 16 * 60,
     text: () => `${smith()} cracks your geodes here. Walk in and pick Crack one.`, aim: { map: 'town', tile: ')' } },
   { id: 'food', since: 1, title: 'You can eat this', when: (S, f) => f.gotAny((k) => f.energy(k) > 0),
-    text: (S, f) => `${ITEMS[f.food]?.name || 'It'} gives ${f.energy(f.food)} energy. Open the Bag (${keyName('bag')}) and press Eat, or put it on a slot (${keyName('slot10')}) and press ${keyName('use')}.` },
+    text: (S, f) => `${ITEMS[f.food]?.name || 'It'} gives ${f.energy(f.food)} energy. Open the Bag${keyHint('bag')} and press Eat, or put it on a slot${keyHint('slot10')} and ${pressKey('use')}.` },
   { id: 'energy', since: 1, title: 'Energy', when: (S) => S.energy <= S.maxEnergy * 0.6,
-    text: () => `Each swing of a tool uses some. Food gives it back; a night in bed fills it. Eat from the Bag (${keyName('bag')}).` },
+    text: () => `Each swing of a tool uses some. Food gives it back; a night in bed fills it. Eat from the Bag${keyHint('bag')}.` },
   { id: 'tired', since: 1, title: 'Nearly out of energy', when: (S, f) => S.energy <= S.maxEnergy * 0.15 && !f.bestFood,   // v316: with food in the bag, eatNow says what to eat
-    text: () => `At zero you cannot use tools. Eat something from the Bag (${keyName('bag')}), or go to bed.` },
+    text: () => `At zero you cannot use tools. Eat something from the Bag${keyHint('bag')}, or go to bed.` },
   { id: 'ship', since: 1, title: 'Selling', when: (S, f) => f.gotAny((k) => CROPS[k] && ITEMS[k]),
     text: () => 'Drop crops in the shipping bin by your house. The money comes overnight.', aim: { map: 'farm', tile: 'B', route: true } },
   { id: 'craft', since: 1, title: 'Wood and stone', when: (S, f) => f.got('wood') || f.got('stone'),
-    text: () => `They build things: fences, chests, sprinklers, a furnace. Open Craft (${keyName('craft')}) to see what you can make.` },
+    text: () => `They build things: fences, chests, sprinklers, a furnace. Open Craft${keyHint('craft')} to see what you can make.` },
   { id: 'ore', since: 1, title: 'Ore', when: (S, f) => f.gotAny((k) => /ore$/.test(ITEMS[k]?.name || '') && ITEMS[k]?.material),
-    text: () => `A furnace turns 5 ore and 1 coal into a bar. Craft one (${keyName('craft')}); bars upgrade your tools at the Anvil.` },
+    text: () => `A furnace turns 5 ore and 1 coal into a bar. Craft one${keyHint('craft')}; bars upgrade your tools at the Anvil.` },
   { id: 'artifact', since: 1, title: 'An old find', when: (S, f) => f.gotAny((k) => ITEMS[k]?.artifact),
     text: () => 'The museum in town takes finds like this, and rewards you as the collection grows.' },
   { id: 'late', since: 1, title: 'Getting late', when: (S) => S.time >= 22 * 60,
@@ -40,10 +40,10 @@ export const TIPS = [
   // 138e: the first time you reach Shaken (sanity under 35), pointing home. since 1, as 'late' is: sanity is new to
   // every farm, veterans too, so no farm should have it marked seen before it has happened.
   { id: 'shaken', since: 1, title: 'Your mind is slipping', when: (S) => !!S.sanity?.shown && S.sanity.v < 35,
-    text: () => `Shadows come for a tired mind. Go home: light slows them, sleep sends them off. Lamplighter's broth, a friend or your pet steadies you. More: Journal, Hints (${keyName('journal')}).`,
+    text: () => `Shadows come for a tired mind. Go home: light slows them, sleep sends them off. Lamplighter's broth, a friend or your pet steadies you. More: Journal, Hints${keyHint('journal')}.`,
     aim: { map: 'farm', tile: 'D', route: true } },
   { id: 'hurt', since: 1, title: 'Health', when: (S) => S.hp < S.maxHp * 0.5,
-    text: () => `Monsters hurt you. Food heals as well as giving energy (${keyName('bag')}). At zero you wake up at the clinic.` },
+    text: () => `Monsters hurt you. Food heals as well as giving energy${keyHint('bag')}. At zero you wake up at the clinic.` },
   { id: 'rain', since: 1, title: 'Rain', when: (S) => S.weather === 'rain' || S.weather === 'storm',
     text: () => 'Rain waters every crop outdoors today. No need for the can.' },
   { id: 'season', since: 1, title: 'The season ends soon', when: (S, f) => f.seasonLeft <= 4 && f.dying > 0,
@@ -66,9 +66,9 @@ TIPS.push(
 const ORES = ['copper', 'iron', 'gold', 'umbrite'];
 TIPS.push(
   { id: 'furnaceKit', since: 3, title: 'Your furnace', when: (S, f) => (S.kit?.furnace || 0) > 0 && !f.placed('furnace'),
-    text: () => `It waits in your kit. Pick the kit (${keyName('slot7')}), face open farm grass and press ${keyName('use')} to set it down.` },
+    text: () => `It waits in your kit. Pick the kit${keyHint('slot7')}, face open farm grass and ${pressKey('use')} to set it down.` },
   { id: 'furnace', since: 3, title: 'Smelting', when: (S, f) => f.placed('furnace'),
-    text: () => `Face the furnace, press ${keyName('use')} and pick Put in (${MACHINES.furnace.hint}). The bar is ready at once: pick Collect to take it.`, aim: { placed: 'furnace' } },
+    text: () => `Face the furnace, ${pressKey('use')} and pick Put in (${MACHINES.furnace.hint}). The bar is ready at once: pick Collect to take it.`, aim: { placed: 'furnace' } },
   { id: 'coal', since: 3, title: 'Coal', when: (S, f) => f.placed('furnace') && !(S.bag.coal > 0) && ORES.some((k) => (S.bag[k] || 0) >= 5),
     text: () => `Each bar takes 1 coal. Break stone in the Hollow (some hold coal), or buy it at the Anvil for ${fmtGold(COAL_COST)}.` },
 );
@@ -77,7 +77,7 @@ TIPS.push(
 // shows the way to the map from anywhere else (systems/wayfind.js).
 TIPS.push(
   { id: 'eatNow', since: 4, title: 'Eat something', when: (S, f) => S.energy <= S.maxEnergy * 0.3 && !!f.bestFood,
-    text: (S, f) => `You have ${ITEMS[f.bestFood].name.toLowerCase()} (+${f.energy(f.bestFood)} energy). Open the Bag (${keyName('bag')}) and press Eat.`, pulse: 'bag', food: (S, f) => f.bestFood },
+    text: (S, f) => `You have ${ITEMS[f.bestFood].name.toLowerCase()} (+${f.energy(f.bestFood)} energy). Open the Bag${keyHint('bag')} and press Eat.`, pulse: 'bag', food: (S, f) => f.bestFood },
   { id: 'shipNow', since: 4, title: 'Sell before bed', when: (S, f) => S.time >= 17 * 60 && !(S.bin > 0) && f.has((k) => CROPS[k] && ITEMS[k]) && !f.guiding,
     text: () => 'You are carrying crops. Drop them in the shipping bin by your house tonight; the money comes in the morning.', aim: { map: 'farm', tile: 'B', route: true } },
 );

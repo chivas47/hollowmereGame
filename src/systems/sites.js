@@ -5,6 +5,7 @@
 // COOP.footprint or BARN.yard follow along. It writes every building's tiles into the farm grid.
 // Siting: G.siting = { key, mode: 'new' | 'move' } while the player picks a spot; Use places the building
 // with its top-left corner on the facing tile. Imported right after systems/layouts.js in main.js.
+import { onTouch } from '../core/controls.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -144,7 +145,7 @@ export function startSiting(key, mode) {
   if (mode === 'new' && (G.S.built[key] || !affordable(s.def.cost, s.def.needs))) return false;
   if (mode === 'move' && !built(key)) return false;
   G.siting = { key, mode };
-  notify(`${mode === 'new' ? 'Placing' : 'Moving'} the ${s.name.toLowerCase()}: on the farm, face where its top-left corner goes and press Use. Press Escape to stop.`);
+  notify(`${mode === 'new' ? 'Placing' : 'Moving'} the ${s.name.toLowerCase()}: on the farm, face where its top-left corner goes and press Use. ${onTouch() ? 'Tap Stop (where Menu was)' : 'Press Escape'} to stop.`);
   return true;
 }
 export function cancelSiting() { if (!G.siting) return; G.siting = null; notify('Put that off for now.'); }

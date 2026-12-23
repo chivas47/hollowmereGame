@@ -25,6 +25,14 @@ export const actionOf = (code) => Object.keys(bound).find((id) => bound[id].incl
 export const nameOfKey = (code) => (!code ? '' : KEY_NAMES[code] || code.replace(/^(Key|Digit|Numpad)/, (p) => (p === 'Numpad' ? 'Num ' : '')));   // v300: '' for an action left with no key
 export const keyName = (id) => nameOfKey(bound[id][0]);
 
+// 207: on a phone or tablet a message names what to tap, never a key that is not there.
+const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer:coarse)') : null;
+const TAPS = { use: 'Use', bag: 'Bag', craft: 'Craft', journal: 'Journal', friends: 'Friends', special: 'Special', whistle: 'Whistle', seeds: 'the seeds again' };
+export const onTouch = () => !!coarse?.matches;
+export const keyHint = (id, touch = onTouch()) => (touch ? '' : ` (${keyName(id)})`);   // " (I)" after a button's name, or nothing
+export const pressKey = (id, touch = onTouch()) => (touch && TAPS[id] ? `tap ${TAPS[id]}` : `press ${keyName(id)}`);
+export const PressKey = (id, touch) => { const s = pressKey(id, touch); return s[0].toUpperCase() + s.slice(1); };
+
 // Puts code in slot (0 or 1) of action id. A key another action used moves over, and that action takes
 // this slot's old key in its place. Returns what to tell the player (why it cannot, or what moved), or null.
 export function bind(id, slot, code) {

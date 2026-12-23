@@ -110,7 +110,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @keyframes hurtpulse{0%,100%{opacity:.25}30%{opacity:.7}}
 .goal{position:absolute;z-index:8;left:8px;top:8px;max-width:min(60%,420px);background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:3px 8px;font-size:calc(16px * var(--hud,1));line-height:1.3;color:var(--cream);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .goal b{color:var(--harvest);font-weight:600;margin-right:4px}
-.fieldnotes{display:none}   /* v287 (95a): only upright phones use it */
+.fieldnotes,.phonenotes{display:none}   /* v287 (95a): only upright phones use it */
 .goal,.toasts{transition:opacity .2s}
 .goal.dodge,.toasts.dodge{opacity:.15}   /* v287 (95a): see-through while your farmer is under it */
 .goal span{color:var(--straw)}
@@ -142,7 +142,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (pointer:coarse){.menubar kbd{display:none}}
 .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;touch-action:none}
 .dpad button{background:var(--panel);border:2px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 1px var(--frame-hi);color:var(--cream);font-size:22px;touch-action:none;cursor:pointer}
-.dpad button:active{background:var(--seam)}
+.dpad button.on{background:var(--seam);border-color:var(--harvest)}
 [data-dir=up]{grid-column:2;grid-row:1}[data-dir=left]{grid-column:1;grid-row:2}[data-dir=right]{grid-column:3;grid-row:2}[data-dir=down]{grid-column:2;grid-row:3}
 #use{width:96px;height:96px;border-radius:50%;border:3px solid #b8862b;background:radial-gradient(circle at 35% 30%,#f6cf74,var(--harvest));box-shadow:0 4px 0 #8a6420;color:var(--soil);font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #use:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6420}
@@ -235,6 +235,31 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
   #use{width:84px;height:84px}
 }
+/* 207: notices on a phone leave the field: over the clock and menus held upright (a few seconds; taps go through),
+   and held sideways. ui/fieldnotes.js picks. */
+@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  .phonenotes{display:block;pointer-events:none;z-index:8;align-self:start;min-width:0}
+  .phonenotes .toasts{position:static;transform:none;width:100%}
+  .phonenotes .toast{max-width:100%;padding:6px 10px}
+  /* The guide and a tip: one line each, and only the first of tip (a few seconds), guide and goal shows. */
+  .game .guide{width:max-content;font-size:16px;gap:6px;padding:3px 4px 3px 10px;white-space:normal;line-height:1.15}
+  .game .guide button,.tip.line button{flex:none;min-height:32px;min-width:36px;margin-left:auto;pointer-events:auto}
+  .game .guide i{white-space:nowrap}
+  .tip.line{display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:3px 4px 3px 10px;line-height:1.15}
+  .tip.line button + button{margin-left:0}
+  :is(.screen,.fieldnotes):has(> .tip:not([hidden])) > :is(.guide,.goal),:is(.screen,.fieldnotes):has(> .guide:not([hidden])) > .goal{display:none}
+  .screen .guide.low,.screen .tip.line.low{top:auto;bottom:8px}   /* your farmer is in the top half */
+  .fieldnotes .guide,.fieldnotes .tip.line{position:static;transform:none;max-width:100%}
+}
+@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px) and (max-width:740px){.game .screen .guide i{display:none}}   /* no room for the count over a small field */
+/* 207: the Bag on a phone starts with your items: search, sort, the drop zones and your farm's line come after them
+   (they pushed the first item off every phone's screen). */
+@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  #mbody:has(> .bagmain){display:flex;flex-direction:column}
+  #mbody:has(> .bagmain) > :is(.role,.bagbar,.bagdrops){order:2}
+  .bagside:has(> .role:only-child){display:none}   /* "Pick an item": its strip covered a row of them */
+}
+@media (max-width:600px){.phonenotes{grid-area:clock-start/clock-start/meters-end/clock-end}}
 /* Phones held sideways */
 @media (pointer:coarse) and (orientation:landscape) and (max-height:600px){
   .game{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 8px;
@@ -258,6 +283,12 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .slot{width:60px;padding:14px 0 2px}.slot canvas,.slot img{width:26px;height:26px}.slot span{display:none}.slot.item.empty{display:none}
   .basket{display:none}
   .toast{font-size:16px;max-width:96%;padding:5px 10px}   /* v287 (95a): smaller notices on a phone held sideways */
+  .phonenotes{grid-area:top;height:0}   /* 207: over the row of menus, one long line; never taller than it for the grid */
+  .phonenotes .toast{margin:0 auto;width:max-content}
+  .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
+  .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
+  .card .bagtabs,.card .bagcats,.card .jtabs{flex-wrap:nowrap;overflow-x:auto}
+  .card .bagtabs button,.card .bagcats button,.card .jtabs button{flex:none}
 }
 /* v290 (roadmap 95c): on a wide phone held sideways (19:10 or wider: most phones; a squarer one would lose field
    width to the extra column) the hotbar stands in a column beside the field instead of a row under it, so the field
@@ -271,6 +302,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .slot canvas,.slot img{width:24px;height:24px}
   .slot.item.empty{display:none}
 }
+
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px) and (max-width:740px){.pill{padding:2px 6px}.menubar{gap:4px}.clock{gap:8px;padding:2px 8px}}   /* 207: small phones: the clock ran under Menu */
 
 /* Dialogs */
 .modal{position:fixed;inset:0;background:rgba(10,8,6,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -530,10 +563,13 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 
 /* v227: the weapon special: a bar under the weapon slot while it cools down, and a smaller round button by Use (touch). */
 .slot.cooling::after{content:'';position:absolute;left:4px;bottom:2px;height:3px;width:calc((100% - 8px) * var(--cd));background:var(--straw);border-radius:2px;opacity:.85}
-#special{grid-area:use;justify-self:end;align-self:end;margin:0 100px 64px 0;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #6a7a8a;background:radial-gradient(circle at 35% 30%,#d8e2ea,#9aa8b4);box-shadow:0 3px 0 #4a5864;color:var(--soil);font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#special{grid-area:use;justify-self:end;align-self:end;margin:0 100px 64px 0;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #6a7a8a;background:radial-gradient(circle at 35% 30%,#d8e2ea,#9aa8b4);box-shadow:0 3px 0 #4a5864;color:var(--soil);font-size:16px;letter-spacing:-.03em;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #special.cooling{opacity:.5}
 #special[hidden]{display:none}
-@media (hover:hover) and (pointer:fine){#special{display:none}}
+/* 208: Whistle, left of Use and under Special; held sideways, above the pad (below). Out of the grid's sizing. */
+#whistle{grid-area:use;justify-self:end;align-self:end;margin:0 110px 0 0;width:72px;height:44px;padding:0;border-radius:22px;border:2px solid var(--frame);background:var(--panel);box-shadow:inset 0 0 0 1px var(--frame-hi),0 3px 0 rgba(0,0,0,.35);color:var(--cream);font-size:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#whistle:active{background:var(--seam)}
+@media (hover:hover) and (pointer:fine){#special,#whistle{display:none}}
 
 /* v240 (roadmap 84a): cutscenes (ui/cutscene.js): bars, fade, title card, the spoken line, how to go on or skip */
 .cut{position:absolute;inset:0;z-index:20;line-height:1.35;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}

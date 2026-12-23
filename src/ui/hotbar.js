@@ -13,8 +13,9 @@ import { drawIcon } from '../render/icons.js';
 import { onSheet, ready } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch, pressKey } from '../core/controls.js';
 import { addUpdater } from '../core/registry.js';
+import { canWhistle } from '../systems/stable.js';
 import { specialWait, specialOf } from '../systems/specials.js';
 import { $ } from './dom.js';
 
@@ -26,7 +27,7 @@ const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel
 export function selectSlot(i) {
   if (i < 0 || i >= SLOT_COUNT) return;
   if (isItemSlot(i)) {   // v300: an empty item slot says how to fill it
-    if (!heldItem(me(), i)) { const key = keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
+    if (!heldItem(me(), i)) { const key = !onTouch() && keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
     me().slot = i; changed();
     return;
   }
@@ -112,6 +113,8 @@ addUpdater(() => {
   if (b) { b.style.setProperty('--cd', k); b.classList.toggle('cooling', k > 0); }
   const sp = $('#special'); if (sp) sp.classList.toggle('cooling', k > 0);
 });
+let horseWait = 0;   // 208: as you walk away from the horse the Whistle button comes up
+addUpdater((dt) => { if ((horseWait -= dt) > 0) return; horseWait = 0.2; const b = $('#whistle'), hide = !canWhistle(); if (b && b.hidden !== hide) b.hidden = hide; });
 on('state:changed', () => { const sp = $('#special'); if (sp) sp.hidden = slotKind(me()) !== 'sword'; });
 
 // v119: a rebound key shows in its slot's corner and label.
@@ -132,7 +135,7 @@ on('state:changed', () => {
     const text = label(kind);
     b.querySelector('span').textContent = text;
     b.setAttribute('aria-pressed', String(me().slot === i));
-    const aria = kind === 'seeds' ? `${text} seeds. Select again or press ${keyName('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
+    const aria = kind === 'seeds' ? `${text} seeds. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
     b.classList.toggle('off', (kind === 'seeds' && !CROPS[G.S.seedSel].seasons.includes(season)) || (kind === 'kit' && !selFor('kit')));
   });
