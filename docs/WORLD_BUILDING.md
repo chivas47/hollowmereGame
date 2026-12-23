@@ -55,6 +55,7 @@ makes this one different. All of them live in `src/render/decor/`.
 | `top: ['kettle', 'cup']` | things on or in a piece, left to right, two to a tile at most. A list of lists is rows: each shelf of a pantry, or back to front on a deep table | `things.js` |
 | `quilt: 'hexagons'` | what lies on a bed | `quilts.js` |
 | `hang: 'thyme'` | what dries on a rail of herbs or hangs on nets | `hangs.js` |
+| `books: 'atlases'` | whose books a bookcase holds | `books.js` |
 | `pic: 'wedding'` | a picture of its own: paintings, maps, trophies, blackboards, signs, and things that are one of a kind | `paintings.js`, `charts.js`, `trophies.js`, `boards.js`, `hung.js`, `stands.js` (on the floor) |
 | `plain: true` | the kind's own drawing already shows what the note says, or the note promises nothing to see | |
 

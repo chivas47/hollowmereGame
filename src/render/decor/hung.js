@@ -22,7 +22,12 @@ export const HANGING = {
     b.r(6, 4, 4, 6, '#7a4c28').dot(6, 3, '#7a4c28').dot(9, 3, '#7a4c28').r(7, 7, 2, 3, '#b07c48').dot(6, 5, GOLD).dot(9, 5, GOLD).dot(7, 6, '#e3bc84');
     b.r(12, 6, 2, 2, '#e3bc84').r(12, 5, 2, 1, '#8d8a84').r(12, 8, 2, 2, '#4f6b3a').dot(11, 8, '#4f6b3a').dot(14, 8, '#4f6b3a');
   },
-  gardentools(b, w, h) { pegboard(b, w, h); stick(b, 3, 4, 4); b.r(3, 8, 2, 4, IRON[2]).r(3, 8, 1, 4, IRON[3]).dot(3, 12, IRON[2]); stick(b, 7, 4, 3); b.r(7, 7, 2, 5, IRON[1]).dot(7, 12, IRON[3]); stick(b, 12, 4, 4); b.r(11, 8, 4, 1, IRON[2]).r(11, 9, 1, 3, IRON[3]).r(13, 9, 1, 3, IRON[3]); },
+  gardentools(b, w, h) {   // two trowels, a dibber, a hand fork, every blade bright
+    pegboard(b, w, h);
+    for (const [x, k] of [[4, 5], [11, 3]]) { stick(b, x, 3, 4); b.r(x - 1, 7, 4, k, IRON[2]).r(x - 1, 7, 1, k, IRON[3]).r(x, 7 + k, 2, 1, IRON[2]); }
+    b.r(17, 3, 4, 1, '#b08050').r(18, 4, 2, 6, '#8a5a32').r(18, 4, 1, 6, '#c9955a').r(18, 10, 2, 2, IRON[3]);
+    stick(b, 26, 3, 4); b.r(24, 7, 6, 1, IRON[1]); for (const x of [24, 26, 29]) b.r(x, 8, 1, 5, IRON[3]);
+  },
   farmtools(b, w, h) {   // hoes, cans and picks, each with its paper tag
     pegboard(b, w, h); const tag = (x, y) => b.r(x, y, 3, 4, '#fffaf0').dot(x + 1, y, RED).r(x, y + 2, 2, 1, '#8a8078');
     for (const x of [6, 14]) { stick(b, x, 5, 21); b.r(x - 3, 4, 6, 2, IRON[2]).r(x - 3, 4, 6, 1, IRON[3]).r(x - 3, 6, 2, 3, IRON[1]); tag(x + 2, 14); }

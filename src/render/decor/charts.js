@@ -1,6 +1,6 @@
 // 229: maps, plans and notices, pinned up on paper: (b, w, h), b the inside of the sheet.
 import { rng } from '../pixel.js';
-import { CREAM, GOLD, INK, RED, SEPIA, blue, box, hill, route, sheet, writing } from './parts.js';
+import { CREAM, GOLD, INK, PAPER, RED, SEPIA, blue, box, hill, route, sheet, writing } from './parts.js';
 
 // ---- Maps, plans and notices: on paper, pinned up ----
 const flag = (b, x, y, c = RED) => b.r(x, y - 3, 1, 4, INK).r(x + 1, y - 3, 2, 2, c);
@@ -20,7 +20,14 @@ export const CHARTS = {
     LEVELS.slice(0, 3).forEach(([c, l], i) => { const y = 3 + i * 5; b.r(4, y, 20, 4, c).r(5, y + 1, 7, 2, INK).r(15, y + 1, 8, 2, INK).r(12, y + 2, 3, 1, INK).dot(20, y + 2, l).dot(7, y + 1, l).r(i % 2 ? 6 : 21, y + 3, 1, 2, GOLD); });
     for (let x = 4; x < 24; x += 2) b.dot(x, 19, '#a08a68'); b.r(12, 21, 3, 1, RED).r(14, 22, 1, 1, RED).r(13, 23, 1, 1, RED).dot(13, 25, RED);
   },
-  farm(b, w, h) { sheet(b, w, h); box(b, 1, 1, 10, 10, SEPIA).r(2, 7, 3, 3, '#a5793f').r(2, 8, 3, 1, '#7a5228').r(7, 8, 3, 2, '#5f8fb5').r(3, 5, 6, 1, '#c8a870'); b.r(6, 2, 1, 3, '#e8a81e').r(5, 3, 3, 1, '#e8a81e').r(2, 2, 2, 2, RED); },
+  farm(b, w, h) {   // the farmhouse with a gold star over it, crops in rows, the pond, the fence and the gate
+    sheet(b, w, h); box(b, 1, 1, w - 2, h - 2, SEPIA).r(9, h - 2, 3, 1, PAPER);
+    b.r(10, 8, 1, h - 10, '#c8a870').r(10, 8, 6, 1, '#c8a870');
+    b.r(4, 6, 5, 4, CREAM).r(3, 5, 7, 1, RED).r(4, 4, 5, 1, RED).r(5, 3, 3, 1, RED).r(6, 8, 1, 2, INK).r(4, 9, 5, 1, SEPIA);
+    b.r(12, 2, 1, 5, '#d89410').r(10, 4, 5, 1, '#d89410').r(11, 3, 3, 3, '#ffc030').dot(12, 4, '#fff4c0');
+    for (const y of [3, 5, 7]) { b.r(17, y, 6, 1, '#a5793f'); for (let x = 17; x < 23; x += 2) b.dot(x, y - 1, '#4c8a3a'); }
+    b.r(w - 6, 5, 3, 1, '#5f8fb5').r(w - 7, 6, 5, 3, '#5f8fb5').r(w - 6, 9, 3, 1, '#5f8fb5').r(w - 6, 6, 2, 1, '#a8d0e8');
+  },
   coast(b, w, h) { sheet(b, w, h, '#bcd8e2'); hill(b, w, h, 7, 5, 6, '#e4d4a0'); hill(b, w, h, 9, 5, 5, '#a4b878'); route(b, [[12, 3], [18, 5], [24, 2]], RED, 1); flag(b, 25, 6); b.ball(20, 9, 2, 1.2, ['#e4d4a0']); },
   soundings(b, w, h) { sheet(b, w, h); b.ball(6, 6, 5, 4, ['#8ab8d4']).ball(6, 6, 3.4, 2.4, ['#5f8fb5']).ball(6, 6, 1.6, 1, ['#3a6a94']).dot(2, 1, INK).dot(6, 6, '#ffffff').dot(9, 10, INK).dot(1, 10, INK).dot(10, 1, RED); },
   watering(b, w, h) {   // a tank on legs, pipes and three spraying arms

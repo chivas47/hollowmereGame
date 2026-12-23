@@ -4,7 +4,7 @@
 //   node tools/decor_sheet.mjs                    every piece with a note, room by room
 //   node tools/decor_sheet.mjs --rooms nell,lodge only these
 //   node tools/decor_sheet.mjs --only plain       only those that say their kind's own art is enough
-//   node tools/decor_sheet.mjs --only things      the parts to build with: every thing, quilt and hanging, by name
+//   node tools/decor_sheet.mjs --only things      the parts to build with: every thing, quilt, hanging and shelf of books, by name
 //   node tools/decor_sheet.mjs --out dir          where the pictures go (default decor/)
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -17,7 +17,7 @@ const page = await browser.newPage({ viewport: { width: 1500, height: 900 } }), 
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${base}icon-sheet`);   // no such page: an empty one the game's modules can be loaded into, with no game running
 const sheets = await page.evaluate(async ({ rooms, only }) => {
-  const [{ INTERIORS, PIECES, piecesOf }, { VENUES }, { drawPiece }, { THINGS, QUILTS, HANGS }] = await Promise.all(['/src/data/interiors.js', '/src/data/venues.js', '/src/render/interiors.js', '/src/render/decor/index.js'].map((f) => import(f)));
+  const [{ INTERIORS, PIECES, piecesOf }, { VENUES }, { drawPiece }, { THINGS, QUILTS, HANGS, BOOKS }] = await Promise.all(['/src/data/interiors.js', '/src/data/venues.js', '/src/render/interiors.js', '/src/render/decor/index.js'].map((f) => import(f)));
   document.body.innerHTML = '<style>html,body{overflow:visible!important;height:auto!important}body{display:block!important;background:#e9e2d2;margin:0;font:15px/1.35 sans-serif;color:#2b211a}.s{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:10px;width:1480px}.s h2{grid-column:1/-1;margin:4px 0;font-size:18px}.p{background:#fffaf0;padding:6px;border-radius:4px}.p canvas{image-rendering:pixelated;display:block;max-width:100%;margin-bottom:4px}</style>';
   const Z = 4, sheet = (id) => { const s = document.createElement('div'); s.className = 's'; s.id = id; document.body.append(s); return s; };
   const card = (s, w, h, draw, words) => {
@@ -32,6 +32,7 @@ const sheets = await page.evaluate(async ({ rooms, only }) => {
     for (const k of Object.keys(THINGS)) card(s, 16, 16, (c) => drawPiece(c, { k: 'crate', x: 0, y: 0, w: 1, h: 1, top: [k] }), `top: ${k}`);
     for (const k of Object.keys(QUILTS)) card(s, 16, 32, (c) => drawPiece(c, { k: 'bed', x: 0, y: 0, w: 1, h: 2, quilt: k }), `quilt: ${k}`);
     for (const k of Object.keys(HANGS)) card(s, 32, 16, (c) => drawPiece(c, { k: 'herbs', x: 0, y: 0, w: 2, h: 1, hang: k }), `hang: ${k}`);
+    for (const k of Object.keys(BOOKS)) card(s, 32, 16, (c) => drawPiece(c, { k: 'bookcase', x: 0, y: 0, w: 2, h: 1, books: k }), `books: ${k}`);
     return ids;
   }
   const all = [...Object.keys(INTERIORS), ...Object.keys(VENUES)].filter((id) => !rooms.length || rooms.includes(id)); let s = null, n = 0;

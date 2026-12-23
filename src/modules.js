@@ -530,4 +530,5 @@ export const GAME_MODULES = [
   './render/decor/things.js',
   './render/decor/quilts.js',
   './render/decor/hangs.js',
+  './render/decor/books.js',
 ];
