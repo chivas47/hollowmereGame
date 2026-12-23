@@ -38,6 +38,10 @@ export const LEAD_KNOCK = 0.35;
 // end, eased as it is drawn (render/animation.js contactAt): the head meeting the ground or the rock. Before, it
 // came at strike + 0.12 of the swing, with the hoe still about 26 degrees above level.
 export const TOOL_CONTACT = 0.9;
+// 218 (Nuno: the sword's arc was backwards): a spin winds up from beside the farmer, goes round behind first and comes
+// across the front as it lands, finishing there, so its light hangs ahead of the farmer. Before, it went from overhead
+// ([-90, 270]): it crossed the front at once, and both the blow and the light were behind the farmer's back.
+export const SPIN_ARC = [-270, 90];
 export const COMBO = {
   window: 0.45,
   queue: 2,
@@ -48,7 +52,7 @@ export const COMBO = {
   sword: [
     { arc: [-115, 85], mult: 1, lunge: 3, sweep: true, knock: LEAD_KNOCK },
     { arc: [-135, 45], mult: 1, lunge: 3, chop: true, knock: LEAD_KNOCK },
-    { arc: [-90, 270], mult: 1.5, lunge: 2, dash: 10, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
+    { arc: SPIN_ARC, mult: 1.5, lunge: 2, dash: 10, spin: true, sweep: true, knock: 1.5, recover: 0.15, shake: 1.5 },   // spin slash: hits all around
   ],
   // v419: two quick cuts across the front, forehand then backhand, lying on the ground like the sword's sweep (sweep),
   // then the lunging stab (stab: a narrow line ahead, judged on the ground like the sword's chop, STAB).
@@ -67,7 +71,7 @@ export const COMBO = {
   // exactly how far it reaches (whirl, WHIRL).
   staff: [   // v402: two wide sweeps, the second turning right round
     { arc: [-120, 70], mult: 1, lunge: 1, sweep: true, knock: LEAD_KNOCK },
-    { arc: [-90, 270], mult: 1.3, lunge: 1, spin: true, sweep: true, whirl: true, knock: 1.5, recover: 0.2, shake: 1.5 },
+    { arc: SPIN_ARC, mult: 1.3, lunge: 1, spin: true, sweep: true, whirl: true, knock: 1.5, recover: 0.2, shake: 1.5 },
   ],
 };
 // v421: the staff's spin (a COMBO step with whirl) and its Sweep special raise a whirl round the farmer
@@ -153,7 +157,9 @@ export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 
 // up to 8 px either side, and with a sword about 34 px ahead (v418, Nuno: the stab needed you too close; v414's
 // 1.1x gave 31, v412's 1.3x gave 36). The streak is that line
 // drawn at the hand's height, lowered `drop` px.
-export const CHOP = { back: 0.7, reach: 16, width: 9, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
+// 218: over: side on, how many degrees above level the blade points back over the shoulder while raised (before, it
+// hung back and down at the waist).
+export const CHOP = { back: 0.7, over: 50, reach: 16, width: 9, arc: [-12, 8], hit: { from: 10, tip: 10, drop: 3, half: 2, foot: 6 }, land: 0.5 };
 // v419: the dagger's lunging stab (COMBO step with stab). It is judged on the ground like the chop (CHOP.hit's
 // margins): a line from CHOP.hit.from px out to the weapon's reach times the step's reach plus CHOP.hit.tip, so a
 // dagger's reaches about 37 px ahead, as far as the circle it replaced (12 + 13 px, times 1.5), but 8 px either

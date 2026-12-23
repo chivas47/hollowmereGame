@@ -14,7 +14,7 @@ import { addUpdater, addEntities } from '../core/registry.js';
 import { drawCooldownBar } from '../render/sprites.js';
 import { slotKind } from '../data/hotbar.js';
 import { SPECIALS } from '../data/weapons.js';
-import { HIT_STOP } from '../data/animation.js';
+import { HIT_STOP, SPIN_ARC } from '../data/animation.js';
 import { weapon, wearing } from './gear.js';
 import { strikeArea, stopFor } from './monsters.js';
 import { playAnim, shake, ring, holdSwing, quake, whirl } from './animation.js';
@@ -45,7 +45,7 @@ export function special(who = 'you') {
     G.S.specialUsed = true;   // v286 (94c): its tip has done its job (G.S is shared; inside run('p2') too)
     if (kind === 'dagger') { st.stabs = sp.stabs; st.stabT = 0; }
     else if (kind === 'staff') {   // v402: the sweep: everything round you takes a blow and is thrown back
-      playAnim('sword', { gate: false, dur: 0.35, from: -90, to: 270, strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true, sweep: true });   // v421: on the ground
+      playAnim('sword', { gate: false, dur: 0.35, from: SPIN_ARC[0], to: SPIN_ARC[1], strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true, sweep: true });   // v421: on the ground
       strikeArea(me().x, me().y - 4, sp.radius, sp.mult, sp.knock); blow(me().x, me().y - 4, sp.radius);
       whirl(me().x, me().y, sp.radius);   // v421: as the combo's spin
     } else if (kind === 'club') {

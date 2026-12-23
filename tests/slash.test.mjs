@@ -143,3 +143,23 @@ test('the spin slides only as far as it takes to reach the nearest creature ahea
   assert.equal(dashFor(x, y, 'right', [{ x: x + 10, y: y + 25 }], r, cap), 0, 'nor one off to the side');
   assert.ok(Math.abs(dashFor(x, y, 'down', [{ x, y: y + 24 }], r, cap) - 4) < 1e-9, 'the same facing down');
 });
+
+test('a spin comes across the front as it lands and finishes there, not behind the farmer (218)', async () => {
+  const { swingLook } = await import('../src/systems/monsters.js');
+  for (const kind of ['sword', 'staff']) {
+    const st = COMBO[kind].find((s) => s.spin), a = { kind: 'sword', dir: 'right', ...swingLook(kind, st, true, 1) };
+    const ahead = (deg) => Math.cos(deg * Math.PI / 180);
+    assert.equal(a.to - a.from, 360, `${kind}: all the way round`);
+    if (st.dash) assert.ok(ahead(swingAngle(a, DASH.share)) > 0.7, `${kind}: the blade is ahead when the blow lands`);
+    for (const p of [0.45, 0.6, 0.8, 1]) assert.ok(ahead(swingAngle(a, p) - 45) > 0.6, `${kind}: the bright end of its light is ahead at ${p}`);
+  }
+});
+
+test('side on, the chop is raised up over the shoulder, not hung at the waist (218)', () => {
+  for (const dir of ['left', 'right']) {
+    const a = { kind: 'sword', dur: 1, strike: 0.3, from: CHOP.arc[0], to: CHOP.arc[1], dir, chop: true };
+    const { ang, len } = bladePose(a, 0.2), t = ang * Math.PI / 180;   // in the facing's own frame: x ahead, y down
+    assert.ok(Math.cos(t) * len < 0 && Math.sin(t) * len < 0, `${dir}: back and up`);
+    assert.ok(bladePose(a, 1).len === 1 && Math.abs(bladePose(a, 1).ang) < 45, `${dir}: out in front at the end`);
+  }
+});
