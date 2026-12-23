@@ -196,7 +196,7 @@ export function newState() {
     quests: [],                                         // open board requests, see systems/quests.js
     questsDone: 0, questDay: 0,                         // requests completed, last day one was posted
     festivals: {},                                      // "key-year" -> { item, rank } once entered
-    npcs: Object.fromEntries(NPCS.map((d) => [d.id, { pts: 0, talked: 0, gifted: 0, reward: false, scenes: [], known: {}, dating: false }])),
+    npcs: Object.fromEntries(NPCS.map((d) => [d.id, { pts: 0, talked: 0, gifted: 0, reward: false, scenes: [], known: {}, dating: false, shown: null }])),
   };
 }
 
@@ -225,6 +225,8 @@ export function merge(saved) {
   s.binLast = bl && ITEMS[bl.k] && bl.n > 0 && bl.t >= 0 && bl.t <= 3 ? { k: bl.k, t: bl.t, n: bl.n, value: bl.value || 0 } : null;
   s.npcs = Object.assign(newState().npcs, saved.npcs || {});
   for (const st of Object.values(s.npcs)) if (!st.known || typeof st.known !== 'object') st.known = {};   // v48: gift tastes learned
+  // 232: the gift on their shelf; an older save starts with one it remembers they loved
+  for (const st of Object.values(s.npcs)) if (!Object.hasOwn(ITEMS, st.shown ?? '')) st.shown = Object.keys(st.known).filter((k) => st.known[k] === 'loved' && Object.hasOwn(ITEMS, k)).pop() || null;
   if (!MAPS[s.map]) s.map = 'farm';
   s.upgrades = Object.assign(newState().upgrades, saved.upgrades || {});
   s.built = Object.assign(newState().built, saved.built || {});

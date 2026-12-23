@@ -58,7 +58,7 @@ test('every note on a wall can be read from somewhere you can stand', () => {
       for (const p of inView(id, x, y - 1)) read.add(p);
       for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + i},${y + j}`; if (!reach.has(k) && g[y + j]?.[x + i] === 'h') { reach.add(k); q.push([x + i, y + j]); } }
     }
-    for (const p of piecesOf(id)) if (p.wall && p.note) assert.ok(read.has(p), `${id}: ${p.pic || p.k} at ${p.x},${p.y} can be read`);
+    for (const p of piecesOf(id)) if (p.wall && (p.note || p.by)) assert.ok(read.has(p), `${id}: ${p.pic || p.k} at ${p.x},${p.y} can be read`);
   }
 });
 

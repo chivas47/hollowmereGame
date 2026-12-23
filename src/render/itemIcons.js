@@ -216,6 +216,14 @@ export function iconURL(id, kind, { dark = false } = {}) {
   if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
   return url;
 }
+// 232: the same icon as a canvas, to draw into the world. Kept once its sheet has loaded.
+const pictures = {};
+export function iconCanvas(id, kind) {
+  if (pictures[id]) return pictures[id];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  if (drawItem(cv.getContext('2d'), id, kind) !== null) pictures[id] = cv;
+  return cv;
+}
 // Draws an item's icon into a 16x16 context; returns what ownArt returned (null: its sheet has not loaded yet).
 function drawItem(g, id, kind) {
   const key = id.replace(/^(seed|kit):/, ''), it = ITEMS[key] || CROPS[key];

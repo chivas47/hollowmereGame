@@ -79,6 +79,11 @@ the tests fail without one. Rooms are dressed from `DRESS_DAYS` before the festi
 farmhouse and the desert. A sill's plant goes by the window's column: every third column stays bare.
 `node tools/decor_sheet.mjs --only seasons` draws every season and festival on one sheet.
 
+**The shelf for your gift (roadmap 232).** Each neighbour whose home has an inside gets one `keepsake` piece:
+`1: ['keepsake', { by: 'ines' }]`, on the lower wall face over open floor, clear of windows. It shows the latest gift they
+loved (`systems/keepsakes.js`), with the item's own icon and words. **A new neighbour's home needs one**; the tests fail
+without it.
+
 ## The pass for each change
 
 1. **Sketch the place first, in words and a grid.** Before code: what the map is for, who lives or works

@@ -14,6 +14,7 @@ import { PIECES, piecesOf, planOf, doorOf, inView } from '../data/interiors.js';
 import { HALL } from '../data/family.js';
 import { THEATRE } from '../data/theatre.js';
 import { LODGE } from '../data/guild.js';
+import { shelfWords } from './keepsakes.js';
 import { drawPiece, drawRug } from '../render/interiors.js';
 import { drawPerson } from '../render/sprites.js';
 import { closedWhy } from './town.js';
@@ -88,10 +89,11 @@ addInteraction(71, ({ tx, ty, mapId }) => {
   const [p, ...above] = inView(id, tx, ty, me().dir === 'up');   // 229: and the pictures over it
   if (!p || (p.k === 'attendant' && venueShut(id))) return false;
   const who = ownerName(id), name = PIECES[p.k].name;
-  if (p.note) notify(p.note);
+  if (p.by) notify(shelfWords(p.by));   // 232
+  else if (p.note) notify(p.note);
   else if (p.k === 'bed' && who) notify(`${who}'s bed. Best leave it made.`);
   else notify(who ? `${who}'s ${name}.` : `A ${name}.`);
-  for (const q of above) notify(q.note);
+  for (const q of above) notify(q.by ? shelfWords(q.by) : q.note);
   return true;
 });
 

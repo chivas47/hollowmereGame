@@ -319,6 +319,7 @@ src/
     water.js          moving water: ripples, sunny glints, rain rings, reflections of entities at the bank (v102, drawn only)
     atmosphere.js     waterfalls, rain splashes, storm bolts and thunder, birds, butterflies, fireflies (v72, drawn only); v276: birds peck, look, hop and take off (birdFrame)
     pen.js            v276: the village pen's sheep and cows graze, walk, chew and call inside the rails (scenery)
+    keepsakes.js      232: the shelf in each neighbour's home for the latest gift they loved (npcs[id].shown): keep() after a gift, shelfWords() when you look
     indoors.js        a room's dark and its lights through the lighting engine (addDark, addLight; walls hold the light back, 175, 177), the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
     clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), the farm's grass registered with rustle.js, axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
     quality.js        item quality: counts(), addItem() (197: the only way to give an item: never write to S.bag to add), valueOf(), takeBest(), quality rolls
