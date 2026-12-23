@@ -427,6 +427,7 @@
  "src/data/products.js",
  "src/data/trees.js",
  "src/data/cooking.js",
+ "src/render/trainArt.js",
  "src/data/gamepad.js",
  "src/data/professions.js",
  "src/data/food.js",

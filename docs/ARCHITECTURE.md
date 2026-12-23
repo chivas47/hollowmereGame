@@ -201,6 +201,7 @@ src/
     birthday.js       v174: the farmer's birthday (G.S.birthday, set in the Menu by ui/birthday.js) and the birthday dinner's hearts and gifts; npcs.js seats the guests (data/birthday.js dinnerSeat)
     train.js          v179: the goods train on the railway (trainOn(day), seeded; drops by the line in G.S.trainDrops, Use picks one up)
     ponds.js          the fish pond (stock, breed, roe, requests) and the slime pen (trough, slime balls, addSlime)
+    trainArt.js       226: the goods train's cars (CARS), wheels and smoke; when it runs is systems/train.js
     buildings.js      door (sleep), stall (shop), bin and mini bins (ship), well/pond refill
     economy.js        buy(), overnight payout; 138f: buyGrocery(k, n), canBuyGrocery (into the bag); v236: the bin's stacks (shipStacks), shipItems, shipAll (not pinned items; ship() for the simulator), takeBack of the last stack (G.S.binLast); materials are never shipped
     npcs.js           134k: doingNow(n) exported (what they hold, as drawn; the week test reads it). schedules across farm and village (v146: rain days; v149: follow() for `with` blocks; v151: homeNow(id), walking a friend home), talk (v146: RAIN_LINES from data/npcs.js), gifts, hearts, 3-heart rewards, heart scenes
