@@ -74,7 +74,8 @@ export function bladePose(a, p) {
   if (a.chop) {
     const s = a.strike, e = p < s ? 0 : easeOut(Math.min(1, ((p - s) / (1 - s)) * 1.8));
     const len = p < s ? -CHOP.back * (0.8 + 0.2 * p / s) : -CHOP.back + (1 + CHOP.back) * e;
-    return { ang: raw, len: Math.abs(len) < 0.2 ? Math.sign(len || 1) * 0.2 : len };
+    const side = a.dir === 'left' || a.dir === 'right';   // 218: seen side on, raised means up over the shoulder (a negative length points the other way, so a positive angle is up)
+    return { ang: side && len < 0 ? CHOP.over : raw, len: Math.abs(len) < 0.2 ? Math.sign(len || 1) * 0.2 : len };
   }
   if (!a.sweep) return { ang: raw, len: 1 };
   const t = (FACE[a.dir] + raw) * RAD, x = Math.cos(t), y = Math.sin(t) * SWEEP_SQUASH;
