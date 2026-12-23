@@ -10,30 +10,14 @@
 //   node tools/weapon_sweep.mjs --out /tmp/w
 //
 // Exit code 1 if anything errored. Needs Playwright with Chromium, like tools/polish_sweep.mjs.
-import { createServer } from 'node:http';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
-import { createRequire } from 'node:module';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { ROOT, arg, chromium, serve, intoGame } from './browser.mjs';
 
-const ROOT = resolve(new URL('..', import.meta.url).pathname);
-const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? dflt : process.argv[i + 1]; };
 const OUT = resolve(arg('out', join(ROOT, 'polish', 'weapons')));
 const ONLY = arg('weapons', '').split(',').filter(Boolean), TIER = +arg('tier', 0), TOOLS = process.argv.includes('--tools');
 
-let chromium;
-try { ({ chromium } = await import('playwright')); }
-catch { ({ chromium } = createRequire(join(process.execPath, '../../lib/node_modules/'))('playwright')); }
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-  try {
-    const file = path.endsWith('/') ? path + 'index.html' : path;
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(await readFile(join(ROOT, file)));
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const BASE = `http://127.0.0.1:${server.address().port}/`;
+const { base: BASE, close } = await serve();
 
 const { WEAPONS } = await import(join(ROOT, 'src/data/weapons.js'));
 const KEYS = TOOLS ? ['hoe', 'pick', 'axe', 'can', 'pan'] : Object.keys(WEAPONS).filter((k) => !ONLY.length || ONLY.includes(k));
@@ -46,18 +30,7 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(BASE);
-await page.waitForTimeout(1500);
-// v271: the title screen: Continue a seeded save, else New farm (into an empty slot).
-const cont = page.locator('#titleButtons [data-title="continue"]');
-if (await cont.isVisible().catch(() => false)) await cont.click();
-else if (await page.locator('#titleButtons [data-title="new"]').isVisible().catch(() => false)) await page.locator('#titleButtons [data-title="new"]').click();
-await page.waitForTimeout(400);
-for (let i = 0; i < 12; i++) {   // farmer creation and the arrival pages, then skip the opening
-  const btn = page.getByRole('button', { name: /^(Start farming|Next)$/ }).first();
-  if (!(await btn.isVisible().catch(() => false))) break;
-  await btn.click(); await page.waitForTimeout(250);
-}
-await page.keyboard.down('Escape'); await page.waitForTimeout(2000); await page.keyboard.up('Escape');
+await intoGame(page);
 await page.addStyleTag({ content: '#toast, #toast2, #goal, .goal { display: none !important; }' });   // notices (level-ups, floor names) would cover the close-ups
 
 const sheet = await page.evaluate(async ([keys, tier]) => {
@@ -114,5 +87,5 @@ await writeFile(join(OUT, TOOLS ? 'tools.png' : 'weapons.png'), Buffer.from(shee
 await writeFile(join(OUT, 'errors.txt'), errors.join('\n') || 'none\n');
 console.log(`${KEYS.length} weapons in ${OUT}; ${errors.length} errors`);
 await browser.close();
-server.close();
+close();
 process.exit(errors.length ? 1 : 0);
