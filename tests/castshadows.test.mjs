@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { SHADOW, SHAPES } from '../src/data/lighting.js';
 import { CASTERS, TILE_CASTERS, DEBRIS_CASTERS, creatureCaster, tileCastersOf } from '../src/data/casters.js';
-import { MONSTERS } from '../src/data/sprites.js';
+import { MONSTERS, ALDERS_SHEET, TREES_SHEET } from '../src/data/sprites.js';
 import { MAPS } from '../src/data/maps.js';
 import { castsOf, liftAt, darkAt, fieldAt, casterOf, stillCasters } from '../src/systems/castshadows.js';
 import { retile } from '../src/core/events.js';
@@ -165,4 +165,11 @@ test('no sheet of something that casts has a shadow painted under it', () => {
     for (let i = 0; i < w * h; i++) { const o = i * 4; if (px[o] < 20 && px[o + 1] < 20 && px[o + 2] < 20 && px[o + 3] > 0 && px[o + 3] < 255) n++; }
     assert.equal(n, 0, `${name}.png: ${n} see-through black pixels (a painted shadow)`);
   }
+});
+// 214: bare trees hung above their shadows: the trunk ended up to 6 px higher than the leafy one's.
+test('a bare winter tree stands where it stood in leaf', () => {
+  const foot = ({ w, px }, x0, y0, fw, fh) => { for (let y = y0 + fh - 1; y >= y0; y--) for (let x = x0; x < x0 + fw; x++) if (px[(y * w + x) * 4 + 3]) return y - y0; return -1; };
+  const alders = png('assets/sprites/alders.png'), A = ALDERS_SHEET, F = TREES_SHEET, trees = png('assets/sprites/trees.png');
+  for (let st = 1; st < A.bare; st++) assert.equal(foot(alders, (A.bare + st - 1) * A.w, 0, A.w, A.h), foot(alders, st * A.w, 0, A.w, A.h), `alder stage ${st}`);
+  assert.equal(foot(trees, F.bare * F.w, F.h, F.w, F.h), foot(trees, 4 * F.w, F.h, F.w, F.h), 'a grown fruit tree');   // the ink band
 });

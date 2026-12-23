@@ -158,8 +158,8 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 101 | 3 | The Bag's Fish log, touch screens | It says "hover for where", which a touch screen cannot do. | ui-phone-bagBtn-fish.png (sweep, 23 December 2026) | fixed in 213 |
 | 102 | 3 | Menu pages taller than the screen (Controls; Sound on phones) | The page runs off the bottom with no frame and Undo and Resume out of sight; the dialogs pin theirs. | ui-menuBtn-controls.png, ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | fixed in 213 |
 | 103 | 3 | Menu, Sound and Display, phones | The "100%" of most sliders wraps onto a line of its own. | ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | fixed in 213 |
-| 104 | 2 | Farm trees, winter | Grown trees float: the bare trunk ends several pixels above its shadow. In the other seasons it stands on it. | farm-Winter.png, farm-snow.png (sweep, 23 December 2026) | open |
-| 105 | 2 | The Wilds, night | Bramble sprites, which walk and do not fly, can stand on the pond (6 of 160 positions sampled over 6 s). Cause not traced. | wilds-night.png (sweep, 23 December 2026) | open |
+| 104 | 2 | Farm trees, winter | Grown trees float: the bare trunk ends several pixels above its shadow. In the other seasons it stands on it. | farm-Winter.png, farm-snow.png (sweep, 23 December 2026) | fixed in 214 |
+| 105 | 2 | The Wilds, night | Bramble sprites, which walk and do not fly, can stand on the pond (6 of 160 positions sampled over 6 s). Cause not traced. | wilds-night.png (sweep, 23 December 2026) | fixed in 214 |
 | 106 | 3 | The mere | The pier is a strip of dirt path over the water, as the beach's was before 210. | mere-morning.png (sweep, 23 December 2026) | open |
 | 107 | 3 | The railway and the sewer | The hot spring is a flat teal rectangle with a repeating pattern and no bank; the sewer's channel is bright pond blue with no edge. | railway-morning.png, sewer-morning.png (sweep, 23 December 2026) | open |
 | 108 | 3 | The mere and village pond | The lake ducks are drawn in code at 12 px and look plain beside the wild birds of 212. | mere-morning.png (sweep, 23 December 2026) | open |

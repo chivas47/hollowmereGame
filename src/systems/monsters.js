@@ -20,7 +20,7 @@ import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, drawShot, drawBossBar } from '../render/sprites.js';
 import { MONSTERS as SHEET } from '../data/sprites.js';
-import { moveBox, occupied, mover } from './world.js';
+import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
@@ -80,6 +80,12 @@ on('map:changed', (id) => { if (id !== slimeMap && !occupied(slimeMap)) slimes.l
 
 // n first-floor slimes on open grass of a map, away from the player.
 // v261: kind: what comes out (the night creatures); keep: add to the creatures already on this map.
+// 214: where creature i of a pack stands about (x, y), in px: beside the first, but never over a tile's edge into water
+// or rock. Whoever overlaps a solid tile may walk through it (world.js moveBox), so a pack by a pond waded in.
+export function packSpot(map, x, y, i) {
+  const px = x + (i % 3 - 1) * 6, py = y + (Math.floor(i / 3) - 0.5) * 6;
+  return solidUnder(px, py, BOX, map) ? { x, y } : { x: px, y: py };
+}
 export function spawnSlimes(map, n, kind = 'slime', keep = false) {
   if (!keep || slimeMap !== map) slimes.length = 0;
   slimeMap = map;
@@ -89,7 +95,7 @@ export function spawnSlimes(map, n, kind = 'slime', keep = false) {
     if (g[y][x] !== (MAPS[map].base === 'cave' ? 'f' : 'g') || Math.hypot(x * T - me().x, y * T - me().y) < 5 * T) continue;
     const px = x * T + 8, py = y * T + 12, pack = MONSTERS[kind]?.pack;
     const k = pack ? Math.min(pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)), goal - slimes.length) : 1;   // v303: a swarm comes as a pack
-    for (let i = 0; i < k; i++) slimes.push({ ...make(kind, 1, px + (i % 3 - 1) * 6, py + (Math.floor(i / 3) - 0.5) * 6, Math.random), color });
+    for (let i = 0; i < k; i++) { const at = packSpot(map, px, py, i); slimes.push({ ...make(kind, 1, at.x, at.y, Math.random), color }); }
   }
 }
 on('day:start', () => { slimes.length = 0; });
@@ -131,7 +137,7 @@ export function spawnAt(map, list) {
   for (const { kind, x, y } of list) {
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
-      const m = { ...make(kind, 1, x * T + 8 + (i % 3 - 1) * 6, y * T + 12 + (Math.floor(i / 3) - 0.5) * 6, Math.random), color: MONSTERS[kind].color };
+      const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, 1, at.x, at.y, Math.random), color: MONSTERS[kind].color };
       slimes.push(m); made.push(m);
     }
   }
