@@ -72,12 +72,14 @@ async function update() {
   const after = await date();
   if (after === before) throw new Error(`the day on screen did not change after a night (${after})`);
   if (!await buttons.count()) throw new Error('no morning report after a night');
-  // The report, then Bram's reckoning and the credits, which fall on this morning, until the page has reloaded into
+  // The report, then Bram's reckoning and the credits and Tavi's scene (209), which fall on this morning, until the page has reloaded into
   // release 2. That can happen between any two steps here, so a step cut off by it is not a failure.
   for (const end = Date.now() + 30000; ;) {
     try {
       if (await release2()) break;
       if (await page.locator('#credits').count()) await page.keyboard.press('Escape');   // they hold for a moment
+      else if (await page.locator('.cut-choice:not([hidden]) button').count()) await page.locator('.cut-choice button').last().click({ timeout: 5000 });
+      else if (await page.locator('.cut:not([hidden])').count()) await page.keyboard.press('Escape', { delay: 1300 });   // 209: a scene: held to skip to its question
       else await through();
     } catch (e) { if (!/context was destroyed|navigat|detached|Timeout 5000ms/i.test(e.message)) throw e; }
     if (Date.now() > end) throw new Error('the morning reload did not bring the new version');
