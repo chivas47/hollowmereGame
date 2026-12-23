@@ -3,7 +3,7 @@
 // v210: crops, forage, seeds and kit show their own art from the sprite sheets (the ripe crop, the forage find, the
 // seed packet, the object itself); every other kind is a shaded shape (a fish, an egg, a jar, a plate, a gem, an
 // ingot, a ring, a fruit, a sack, a book, a bottle) in the item's colour, and every icon gets the same darker outline
-// as the rest of the art. An icon drawn before its sheet has loaded is not kept, so it is drawn again once it has.
+// as the rest of the art. 223: dishes, snacks, tackle and books each have their own drawing (render/goodsArt.js). An icon drawn before its sheet has loaded is not kept, so it is drawn again once it has.
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
@@ -11,6 +11,7 @@ import { CROPS_SHEET, FORAGE_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted, frame } from './sheets.js';
 import { drawIcon } from './icons.js';
 import { r } from './pixel.js';
+import { goodsPicture } from './goodsArt.js';   // 223
 
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 function shade(hex, f) {
@@ -139,19 +140,7 @@ SHAPES.crop = SHAPES.fruit;
 SHAPES.forage = SHAPES.fruit;
 SHAPES.seed = SHAPES.other;
 SHAPES.kit = SHAPES.other;
-const BOOK = (g, c) => grid(g, [
-  '..MMMMMMMMMM..',
-  '..DLLLLLLLLME.',
-  '..DMMMMMMMMME.',
-  '..DMWEEEEMMME.',
-  '..DMMMMMMMMME.',
-  '..DMMEEEMMMME.',
-  '..DMMMMMMMMME.',
-  '..DMMMMMMMMME.',
-  '..DMMMMMMMMMe.',
-  '..DDDDDDDDDDD.',
-], c);
-// v210: bait in a tin with a worm over the rim; tackle a float, red over white, on its line.
+// v210: bait in a tin with a worm over the rim.
 const BAIT = (g, c) => grid(g, [
   '....kkk.....',
   '...k...k....',
@@ -162,18 +151,6 @@ const BAIT = (g, c) => grid(g, [
   '..MMMMMMMDD.',
   '..DDDDDDDDD.',
 ], c, { k: '#d98a8a' });
-const TACKLE = (g, c) => grid(g, [
-  '......Z.....',
-  '......Z.....',
-  '.....MMM....',
-  '....MWMMM...',
-  '....MMMMD...',
-  '....EEEEe...',
-  '....EEEEe...',
-  '.....eee....',
-  '......Z.....',
-  '......Z.....',
-], c);
 const BOTTLE = (g, c) => grid(g, [
   '......vv......',
   '......Gg......',
@@ -186,7 +163,7 @@ const BOTTLE = (g, c) => grid(g, [
   '....GMMMDg....',
   '....gggggg....',
 ], c);
-SHAPES.drink = BOTTLE;   // 197: a drink that is not a bag item (the picture house's counter)
+SHAPES.drink = BOTTLE;   // 197: a drink with no picture of its own
 
 // v210: a one-pixel outline in a darker version of whatever it borders, as on every sprite sheet.
 function outline(g) {
@@ -245,8 +222,9 @@ function drawItem(g, id, kind) {
   const own = ownArt(g, id, key, kind);
   if (!own) {
     g.clearRect(0, 0, 16, 16);
-    const draw = ITEMS[key]?.book ? BOOK : ITEMS[key]?.bait ? BAIT : ITEMS[key]?.tackle ? TACKLE : /^(wine|juice)_/.test(key) ? BOTTLE : SHAPES[kind] || SHAPES.other;
-    draw(g, colourOf(key, kind), it);
+    const draw = ITEMS[key]?.bait ? BAIT : /^(wine|juice)_/.test(key) ? BOTTLE : SHAPES[kind] || SHAPES.other;
+    const picture = goodsPicture(key);   // 223: a dish, a tackle or a book has a drawing of its own
+    if (picture) picture.paint(g, 0, 0); else draw(g, colourOf(key, kind), it);
     outline(g);
   }
   return own;

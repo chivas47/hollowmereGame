@@ -500,6 +500,7 @@
  "src/data/buildings.js",
  "src/data/caveFloor.js",
  "src/render/brush.js",
+ "src/render/goodsArt.js",
  "src/audio/mixer.js",
  "src/data/music.js",
  "src/data/personSheet3.js",
