@@ -4,6 +4,7 @@
 //   top:   the things on or in it, by name (things.js), a row or a list of rows; they work on every kind SURFACE has a place for
 //   quilt: what lies on a bed (quilts.js)
 //   hang:  what dries on a rail of herbs (hangs.js)
+//   books: whose books are in a bookcase (books.js)
 // A piece with a note uses one of them, or says `plain: true`: its kind's own drawing already shows the note.
 // tests/decor.test.mjs checks that; tools/decor_sheet.mjs shows every piece beside its note. How to add one: docs/WORLD_BUILDING.md.
 import { topRows } from '../../data/interiors.js';
@@ -18,8 +19,9 @@ import { FLOOR, UP } from './stands.js';
 import { THINGS } from './things.js';
 import { QUILTS } from './quilts.js';
 import { HANGS } from './hangs.js';
+import { BOOKS } from './books.js';
 
-export { THINGS, QUILTS, HANGS, UP };
+export { THINGS, QUILTS, HANGS, BOOKS, UP };
 
 // ---- Things on a surface: where each kind of piece holds them: [px below its top edge, inset left, inset right] ----
 const table = (W, H) => [(H > 16 ? 3 : 4) + Math.min(H - (H > 16 ? 8 : 9), 9), 0, 0];

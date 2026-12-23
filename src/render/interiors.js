@@ -8,7 +8,7 @@ import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
 import { PIECES, roomAt, topRows } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
-import { drawPicture, THINGS, HANGS, QUILTS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
+import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -144,7 +144,8 @@ const ART = {
     for (let i = 0; i < rows; i++) {
       const y0 = Y - 11 + i * hh, list = all[i] || all[0] || [];
       r(c, X + 2, y0, W - 4, hh - 2, '#3f2a1a');
-      if (P.books || !list.length) for (let x = X + 3; x < X + W - 4; x += 2) r(c, x, y0 + 1 + ((x * 7 + i) % 3), 2, hh - 4 - ((x * 7 + i) % 3), ['#b5452f', '#5f8fb5', '#e9c46a', '#5d8a4a', '#8a5aa8', '#c9b68e'][(x + i * 3) % 6]);
+      if (p.books) BOOKS[p.books](c, X + 2, Math.round(y0 + hh - 2), W - 4, i);   // 230: whose they are
+      else if (P.books || !list.length) for (let x = X + 3; x < X + W - 4; x += 2) r(c, x, y0 + 1 + ((x * 7 + i) % 3), 2, hh - 4 - ((x * 7 + i) % 3), ['#b5452f', '#5f8fb5', '#e9c46a', '#5d8a4a', '#8a5aa8', '#c9b68e'][(x + i * 3) % 6]);
       else list.forEach((k, j) => THINGS[k](c, X + 2 + Math.round(((j + 0.5) * (W - 4)) / list.length), y0 + hh - 2));
       r(c, X + 2, y0 + hh - 2, W - 4, 1, b);
     }

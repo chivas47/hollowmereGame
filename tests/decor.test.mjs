@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INTERIORS, PIECES, doorOf, inView, interiorGrid, piecesOf, topRows } from '../src/data/interiors.js';
 import { VENUES } from '../src/data/venues.js';
-import { HANGS, PICS, QUILTS, SURFACE, THINGS, UP, picture } from '../src/render/decor/index.js';
+import { BOOKS, HANGS, PICS, QUILTS, SURFACE, THINGS, UP, picture } from '../src/render/decor/index.js';
 import { drawPiece } from '../src/render/interiors.js';
 
 const placed = [...Object.keys(INTERIORS), ...Object.keys(VENUES)].flatMap((id) => piecesOf(id).map((p) => ({ id, ...p })));
@@ -64,13 +64,14 @@ function strokes(p) {
 }
 
 test('every piece with a note shows it: a picture, things, a quilt, something hung, or its own art by choice', () => {
-  for (const p of placed) if (p.note) assert.ok(p.pic || p.top || p.quilt || p.hang || p.plain, `${p.id}: ${p.k} at ${p.x},${p.y} says "${p.note}". Give it pic, top, quilt or hang, or plain: true if its own art already shows that (docs/WORLD_BUILDING.md)`);
+  for (const p of placed) if (p.note) assert.ok(p.pic || p.top || p.quilt || p.hang || p.books || p.plain, `${p.id}: ${p.k} at ${p.x},${p.y} says "${p.note}". Give it pic, top, quilt or hang, or plain: true if its own art already shows that (docs/WORLD_BUILDING.md)`);
 });
 
 test('every thing, quilt and hanging named in a floor plan has been drawn', () => {
   for (const p of placed) {
     for (const t of topRows(p).flat()) assert.ok(THINGS[t], `${p.id}: ${p.k} holds "${t}", which render/decor/things.js does not have`);
     if (p.quilt) assert.ok(QUILTS[p.quilt], `${p.id}: no quilt ${p.quilt}`);
+    if (p.books) assert.ok(BOOKS[p.books], `${p.id}: no books ${p.books}`);
     if (p.hang) assert.ok(HANGS[p.hang], `${p.id}: no hanging ${p.hang}`);
   }
 });
@@ -85,14 +86,21 @@ test('things sit on their piece: no more rows than it has room for, and none cra
 });
 
 test('nothing named in a floor plan is quietly ignored: taking it away changes the drawing', () => {
-  for (const p of placed) for (const o of ['pic', 'top', 'quilt', 'hang']) {
+  for (const p of placed) for (const o of ['pic', 'top', 'quilt', 'hang', 'books']) {
     if (!p[o]) continue;
     assert.notDeepEqual(strokes(p), strokes({ ...p, [o]: undefined }), `${p.id}: a ${p.k} does not draw its ${o}; add the kind to SURFACE in render/decor/index.js, or use another option`);
   }
 });
 
+test('every bed and bookcase says whose it is', () => {
+  for (const p of placed) {
+    if (p.k === 'bed') assert.ok(p.quilt || p.pic, `${p.id}: a bed with the plain cover. Give it a quilt (render/decor/quilts.js)`);
+    if (p.k === 'bookcase') assert.ok(p.books || p.pic || p.top, `${p.id}: a bookcase of nobody's books. Give it books (render/decor/books.js)`);
+  }
+});
+
 test('no two things, quilts or hangings are the same drawing', () => {
-  for (const [what, table, args] of [['thing', THINGS, [20, 20]], ['quilt', QUILTS, [0, 0, 14, 14, '#b5452f']], ['hanging', HANGS, [0, 0, 16, 12]]]) {
+  for (const [what, table, args] of [['thing', THINGS, [20, 20]], ['quilt', QUILTS, [0, 0, 14, 14, '#b5452f']], ['hanging', HANGS, [0, 0, 16, 12]], ['books', BOOKS, [0, 6, 12, 0]]]) {
     const seen = new Map();
     for (const [name, draw] of Object.entries(table)) {
       const out = [], g = { set fillStyle(c) { this.c = c; }, fillRect(...a) { out.push([this.c, ...a].join()); } };
