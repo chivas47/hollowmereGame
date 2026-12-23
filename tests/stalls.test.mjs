@@ -37,4 +37,5 @@ test('a different neighbour each week, their goods at twice the sell price', () 
   assert.ok(buyStall(item)); assert.equal(G.S.bag[item], before + 1); assert.equal(G.S.gold, 10000 - ITEMS[item].sell * 2);
   const other = STALLS.sellers.find((x) => x !== s).items.find((k) => !s.items.includes(k));
   assert.ok(!buyStall(other), 'not this week\'s goods');
+  assert.ok(!buyStall('card_pigtails'), 'a festival stall\'s goods, not an item at all: refused, not a crash');
 });

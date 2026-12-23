@@ -25,8 +25,9 @@ on('game:loaded', raise); on('state:changed', raise);
 
 // Buys one of the week's goods: false when it is not for sale today or costs more than you have.
 export function buyStall(item) {
-  const S = me(), price = stallPrice(item);
-  if (!stallsOpen() || !sellerOf(S.day).items.includes(item) || S.gold < price) return false;
+  const S = me();
+  if (!stallsOpen() || !sellerOf(S.day).items.includes(item) || S.gold < stallPrice(item)) return false;
+  const price = stallPrice(item);
   S.gold -= price; addItem(item);
   emit('sfx', 'coin'); changed();
   return true;
