@@ -370,6 +370,9 @@ Short scenes played on the map for important moments (Stardew plays its events t
 | The opening | A new farm, after the new game screen (v241; replaces v122's arrival pages) | The village's east road, then the farm; Bram. Ends at the farmhouse door, watched or skipped |
 | The wedding | The morning of the wedding, three days after the proposal (v242; not for a roommate) | The village square: Bram leads it, your spouse beside you, nine neighbours round the fountain (one who is your spouse stands with you instead). v248: each candidate says their own vow (data/romance.js WEDDING_VOWS) |
 | The old wing restored | The last room of the old wing is done (v243): bundles, or bought from Ashgrove (a shorter scene of their own) | The town hall; Aurel, Bram and neighbours, then the coach stop |
+| The pencil marks | The first morning from day 8 with a hope still open (209); a short visit the morning after one comes true | The farm with Tavi, then the town, the Dunes, the beach, the island and the Wilds, seen but not visited |
+| Rook's old boat | The first time you look at the boat (209) | The pier; Rook says what the island is, then the list opens |
+| The boat is mended | The day you repair it (209) | The pier; Rook |
 | The first harvest | The first crop picked from soil, a pot or a giant crop (v244) | Wherever you stand; the narrator names the crop |
 | Floor 100 | The first time you reach floor 100 of the Hollow (v244) | The mine; Nell's chalk mark, the end of the old maps |
 | The greenhouse | The morning it is rebuilt (v244) | Its door, wherever it stands; Bram |
@@ -1808,6 +1811,22 @@ Stardew's evaluation by role, Nuno's choices: Bram judges, on Stardew's categori
 | 2 | The Sunken Cavern opened, Rook's boat mended (Stardew's two keys; the boat stands in for the rusty key) |
 
 Lamps: under 4 points 1, 4 to 7 two, 8 to 11 three, 12 or more four. Four lamps carve the bin lid: a gleamfruit (750g) in the bag every morning from then on. Below four, give Bram a starstone (the 750g gem, Stardew's diamond) and he looks again the next morning. The balance bot does not load the reckoning: it needs the museum system, which the bot leaves out (v68), so loading it would change the bot's rolls without telling us anything. Played by hand with the museum loaded, the bot's farm scores 8 points, three lamps, on day 225, which earns no lid.
+
+## The valley's hopes (roadmap 209)
+A sense of direction the player chooses, not a list of instructions. Data in `data/hopes.js`; logic in `systems/hopes.js`. Stardew's counterparts: the Junimo note and Willy's letter, which show a big goal and leave the rest to you. No prices or rewards change.
+
+| Hope | Opens | Progress on the Goal line |
+|---|---|---|
+| Bring the old wing back | The coach to the Dunes and the picture house; the workroom mends the quarry bridge, the boiler room opens the mine carts | bundles of 20 (rooms of 5 on Ashgrove's route) |
+| Mend Rook's boat | The island | the first of hardwood, umbrite bars and storm cells still short |
+| Open the sealed door | The Sunken Cavern | deepest floor of 80 |
+| Raise the old greenhouse | Any crop in any season | gold of 35,000g |
+
+- Tavi's scene, *The pencil marks*, plays the first morning from day 8, once, with the hopes still open (not the greenhouse). It shows each place and what lies behind it, then asks; skipping stops at the question. "No hurry" is an answer.
+- The one chosen is the tracked objective (`G.S.journal.track`, `hope:<id>`). It can be changed in the journal, at the old wing and at the boat.
+- The morning after the wing, the boat or the door comes true, and with nothing tracked, Tavi asks again (the greenhouse included).
+- Places shown in a scene do not count as found, and a farm saved meanwhile is saved where you stand.
+- In the Quests tab the hopes stand in for the story steps they cover; the Story tab still lists all ten.
 
 ## Journal, quests and map (v114)
 The journal (J) opens on Quests. Data in `data/journal.js`; logic in `systems/journal.js`; tabs in `ui/journal.js`. Mechanics after Stardew's journal and map; the main line, landmarks and wording are ours. No prices, energy or keys change.

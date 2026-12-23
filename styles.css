@@ -321,6 +321,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .card p{margin:0 0 10px}
 .card .role{color:var(--straw);font-size:16px}
 .card .gift{color:var(--leaf)}
+.shoprow.hope span.gift{color:var(--leaf)}   /* 209 */
+.shoprow.hope ul{margin:4px 0 0;padding-left:18px;font-size:16px}
+.shoprow.hope li.done{color:var(--leaf)}
 /* 134b: the talk box's portrait (the neighbour's sprite, large) and their words typing out */
 .talkhead{display:flex;align-items:center;gap:14px;margin-bottom:8px}
 .talkhead h2{margin-bottom:2px}

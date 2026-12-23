@@ -122,8 +122,8 @@ export const CUTSCENES = {
     ],
   },
   // v243 (roadmap 84d): the old wing whole (systems/restoration.js, the last room): in front of the town hall, Aurel the
-  // stonemason hands it over with the neighbours round, then the camera goes to the coach stop: the coach road and
-  // the harbour reopen. On the Ashgrove route (wingRival) their crew finishes it, more coolly.
+  // stonemason hands it over with the neighbours round, then the camera goes to the coach stop: the coach road
+  // reopens. On the Ashgrove route (wingRival) their crew finishes it, more coolly.
   wing: {
     name: 'The old wing restored',
     at: { map: 'town', x: 10, y: 8, dir: 'up' },
@@ -147,8 +147,8 @@ export const CUTSCENES = {
       { do: 'emote', id: 'hob', kind: 'happy' },
       { do: 'say', who: 'aurel', text: 'There is a plaque by the door. Read it when you have a moment. Your name is spelled right. I checked twice.' },
       { do: 'pan', x: 21, y: 8, secs: 2.4 },
-      { do: 'say', who: null, text: 'Word goes down the valley before supper: the coach road to the dunes is open again, and so is the harbour.' },
-      { do: 'title', text: 'The old wing is restored', sub: 'The coach road and the harbour reopen', secs: 3 },
+      { do: 'say', who: null, text: 'Word goes down the valley before supper: the coach to the Dunes runs again from tomorrow, and there is talk of a picture house on the lower lane.' },
+      { do: 'title', text: 'The old wing is restored', sub: 'The coach to the Dunes runs again', secs: 3 },
       { do: 'fade', to: 1, secs: 1 },
     ],
   },
@@ -166,7 +166,7 @@ export const CUTSCENES = {
       { do: 'face', id: 'you', dir: 'right' },
       { do: 'say', who: 'aurel', text: 'It stands. I would have set the stones another way, but it stands, and the roads open all the same.' },
       { do: 'pan', x: 21, y: 8, secs: 2.4 },
-      { do: 'title', text: 'The old wing is finished', sub: 'The coach road and the harbour reopen', secs: 3 },
+      { do: 'title', text: 'The old wing is finished', sub: 'The coach to the Dunes runs again', secs: 3 },
       { do: 'fade', to: 1, secs: 1 },
     ],
   },
@@ -209,6 +209,41 @@ export const CUTSCENES = {
       { do: 'say', who: 'bram', text: 'Glass all the way round, and a stove for the cold months. Whatever you plant in there will not know what season it is.' },
       { do: 'say', who: 'bram', text: 'Do not let it go to weeds again. I am too old to reglaze it twice.' },
       { do: 'title', text: 'The greenhouse', sub: 'Any crop, any season', secs: 2.6 },
+      { do: 'fade', to: 1, secs: 0.8 },
+    ],
+  },
+  // 209: Rook's boat (systems/island.js): the first look at it, which shows what it is for, and the day it floats.
+  boat: {
+    name: 'Rook\'s old boat',
+    at: { map: 'beach', x: 6, y: 12, dir: 'left' },
+    steps: [
+      { do: 'bars', on: true },
+      { do: 'actor', id: 'rook', x: 6, y: 10, dir: 'down' },
+      { do: 'pan', x: 13, y: 13, secs: 2.2 },
+      { do: 'say', who: null, text: 'Past the pier the water goes green, then blue. Far out, on a clear day, there is a line of hills.' },
+      { do: 'say', who: 'rook', text: 'That is the island. My father ran trips there. Warm ground: put any seed in it, any month, and it grows.' },
+      { do: 'pan', x: 6, y: 11, secs: 1.4 },
+      { do: 'say', who: 'rook', text: 'She is the only boat that knows the way, and she needs mending. Find me what is on the list and I will take you over myself.' },
+      { do: 'title', text: 'Rook\'s old boat', sub: 'Mended, she sails to the island', secs: 2.4 },
+    ],
+  },
+  boatMended: {
+    name: 'The boat is mended',
+    at: { map: 'beach', x: 6, y: 11, dir: 'left' },
+    steps: [
+      { do: 'fade', to: 1, secs: 0 },
+      { do: 'cam', x: 6, y: 11 },
+      { do: 'actor', id: 'rook', x: 6, y: 10, dir: 'left' },
+      { do: 'fade', to: 0, secs: 1 },
+      { do: 'wait', secs: 1.4 },   // the boat, before the words cover it
+      { do: 'bars', on: true },
+      { do: 'say', who: null, text: 'New planks, a new engine, and one long cough of smoke. Then a steady knocking, like a heart.' },
+      { do: 'face', id: 'rook', dir: 'down' },
+      { do: 'say', who: 'rook', text: 'Hear that? She remembers how. I said you would be the first one in her, {name}, and I meant it.' },
+      { do: 'emote', id: 'rook', kind: 'happy' },
+      { do: 'pan', x: 13, y: 13, secs: 2.4 },
+      { do: 'say', who: 'rook', text: 'Bring seeds. You will see why.' },
+      { do: 'title', text: 'The way to the island is open', sub: 'Rook sails 9 am to 5 pm', secs: 3 },
       { do: 'fade', to: 1, secs: 0.8 },
     ],
   },
@@ -485,8 +520,8 @@ export const CUTSCENES = {
       { do: 'pan', x: 5, y: 6, secs: 1.4 },
       { do: 'walk', id: 'you', path: [[5, 7]] },
       { do: 'face', id: 'you', dir: 'up' },
-      { do: 'say', who: null, text: 'The clerk looks up. "Births, deaths and weddings, all written here. And behind me, the old wing: shut up for years, and the coach road and the harbour with it."' },
-      { do: 'say', who: null, text: '"Each of its rooms asks for things the valley grows, catches and digs. Bring them, and the rooms come back to life, and the roads open again."' },
+      { do: 'say', who: null, text: 'The clerk looks up. "Births, deaths and weddings, all written here. And behind me, the old wing: shut up for years, and the coach to the Dunes with it."' },
+      { do: 'say', who: null, text: '"Each of its rooms asks for things the valley grows, catches and digs. Bring them, and the rooms come back to life. One mends the quarry bridge, one runs the mine carts. All five, and the coach comes back."' },
       { do: 'title', text: 'Town hall', sub: 'The old wing: what you give it, it gives back', secs: 2.4 },
     ],
   },

@@ -1,11 +1,13 @@
 // v60: restoring the old wing of the town hall (Stardew's Community Center), or paying a rival company to do it
 // (Stardew's Joja route). Stardew has six rooms and 30 bundles; ours has five rooms and 19 bundles, each asking one
 // of every item listed (or the amounts given). A bundle gives its reward when it is complete; a room adds 5,000g.
-// When every room is done, the coach road and the harbour reopen (G.S.restore.done), the way to item 27.
+// When every room is done, the coach road reopens and the picture house is built (G.S.restore.done).
+// opens (209): what restoring the room changes in the valley, told before and after; looks: only by bundles, not by the rival.
 // reward: { kit } placeables, { seeds } seed packets, { bag } items, { gold }.
 export const ROOMS = [
   {
     key: 'larder', name: 'The larder', desc: 'Shelves for the valley\'s harvest.',
+    opens: 'A planter of the valley\'s vegetables by the hall.', looks: true,
     bundles: [
       // Stardew's Spring Crops bundle (parsnip, green bean, cauliflower, potato): 20 speed-gro.
       { key: 'springcrops', name: 'Spring crops', items: { turnip: 1, lettuce: 1, fava: 1, carrot: 1 }, reward: { kit: { tonic: 20 } } },
@@ -19,6 +21,7 @@ export const ROOMS = [
   },
   {
     key: 'crafts', name: 'The workroom', desc: 'Benches and baskets for what grows wild.',
+    opens: 'A crew mends the bridge to the quarry.',
     bundles: [
       // Stardew's forage bundles give 30 seasonal wild seeds each.
       { key: 'springforage', name: 'Spring forage', items: { leek: 1, sorrel: 1, dandelion: 1, narcissus: 1 }, reward: { seeds: { wildspring: 30 } } },
@@ -31,6 +34,7 @@ export const ROOMS = [
   },
   {
     key: 'tank', name: 'The fish tank', desc: 'A great cracked tank, waiting for water.',
+    opens: 'The village fountain runs again.',
     bundles: [
       // Stardew's River and Lake fish bundles give 30 bait; Ocean fish, 5 dressed spinners (ours: one spinner);
       // Specialty fish, a dish o' the sea (ours: 15 bait).
@@ -42,6 +46,7 @@ export const ROOMS = [
   },
   {
     key: 'boiler', name: 'The boiler room', desc: 'A cold boiler and a wall of pipes.',
+    opens: 'Free mine carts between the town, the Hollow and the quarry.',
     bundles: [
       // Blacksmith's (copper, iron, gold bar): a furnace. Geologist's (quartz, earth crystal, frozen tear, fire quartz):
       // 5 omni geodes. Adventurer's (slime, bat wing, solar essence, void essence): a small magnet ring (ours: bombs).
@@ -52,6 +57,7 @@ export const ROOMS = [
   },
   {
     key: 'vault', name: 'The vault', desc: 'An empty strongroom. Gold buys the repairs.',
+    opens: 'Bunting along the hall, for the whole town.', looks: true,
     bundles: [
       // Stardew's vault: 2,500g (3 chocolate cakes), 5,000g (30 quality fertilizer), 10,000g (a lightning rod),
       // 25,000g (a crystalarium).

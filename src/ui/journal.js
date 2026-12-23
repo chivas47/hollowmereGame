@@ -12,6 +12,8 @@ import { STORY, LANDMARKS, PIN_MAX, PIN_LENGTH } from '../data/journal.js';
 import { SIGHTS, TRAIL } from '../data/sights.js';   // 205
 import { objectives, storyDone, track, setMarkers, markers, addPin, removePin, recap, seen, worldKey, worldLinks } from '../systems/journal.js';
 import { drawWorldMap, MAP_W, MAP_H, CW, CH, MARGIN } from '../render/worldMap.js';
+import { hopeParts, partText } from '../systems/hopes.js';   // 209
+import { HOPES } from '../data/hopes.js';
 import { NPCRT, hearts, heartStr, isCandidate } from '../systems/npcs.js';
 import { addJournalTab, redrawJournal } from './museum.js';
 import { $, esc } from './dom.js';
@@ -41,12 +43,22 @@ function objRow(o) {
     `<button data-jtrack="${esc(o.id)}" aria-pressed="${on}">${on ? 'Stop tracking' : 'Track'}</button>`);
 }
 
+// 209: a hope: what it opens first, then its parts with how far along each is.
+function hopeRow(o) {
+  const h = HOPES.find((x) => x.id === o.hope), on = G.S.journal.track === o.id;
+  const parts = hopeParts(h.id).map((p) => `<li${p.have >= p.need ? ' class="done"' : ''}><b>${esc(p.name[0].toUpperCase() + p.name.slice(1))}</b> ${partText(p)}${p.note ? `. ${esc(p.note)}` : ''}</li>`).join('');
+  return `<div class="shoprow hope${on ? ' on' : ''}"><div><b>${esc(h.name)}</b><span class="gift">Opens: ${esc(h.gives)}</span><span>${esc(h.where)}</span>
+    ${on ? `<ul>${parts}</ul>` : `<span>${esc(o.progress.replace(/^./, (c) => c.toUpperCase()))}.</span>`}</div>
+    <div class="btns"><button data-jtrack="${esc(o.id)}" aria-pressed="${on}">${on ? 'Set aside' : 'Aim for this'}</button></div></div>`;
+}
+
 addJournalTab('quests', 'Quests', () => {
-  const S = me(), list = objectives(), main = list.filter((o) => !o.optional), side = list.filter((o) => o.optional);
+  const S = me(), list = objectives(), hopes = list.filter((o) => o.hope), main = list.filter((o) => !o.optional && !o.hope), side = list.filter((o) => o.optional);
   const done = S.journal.log.map((l) => `<li>${esc(l.text)} <span class="role">${when(l.day)}</span></li>`).join('');
   const totals = `Board requests: ${S.questsDone || 0}. Special orders: ${S.orders.done || 0}. Sable's challenges: ${S.challenge.done || 0}.`;
   return `<p class="role">Track one objective to keep it on the HUD's Goal line. With none tracked it shows the most pressing.</p>
-    <h3>Main</h3>${main.map(objRow).join('') || '<p class="role">The story is told, for now.</p>'}
+    ${hopes.length ? `<h3>What the valley could have again</h3>${hopes.map(hopeRow).join('')}` : ''}
+    ${main.length || !hopes.length ? `<h3>Main</h3>${main.map(objRow).join('') || '<p class="role">The story is told, for now.</p>'}` : ''}
     <h3>Optional</h3>${side.map(objRow).join('') || '<p class="role">Nothing taken. The quest board in the village has requests and, from autumn, special orders.</p>'}
     <h3>Completed</h3><p>${totals}</p>${done ? `<ul>${done}</ul>` : '<p class="role">Nothing finished since this journal began.</p>'}`;
 }, true);

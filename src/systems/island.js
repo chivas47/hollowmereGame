@@ -6,6 +6,7 @@ import { addInteraction } from '../core/registry.js';
 import { placePlayer } from './world.js';
 import { BOAT } from '../data/island.js';
 import { fmtTime } from '../core/time.js';
+import { playCutscene } from './cutscene.js';
 
 export const canRepair = () => !G.S.boatFixed && Object.entries(BOAT.repair).every(([k, n]) => (G.S.bag[k] || 0) >= n);
 export function repairBoat() {
@@ -13,7 +14,8 @@ export function repairBoat() {
   if (!canRepair()) return false;
   for (const [k, n] of Object.entries(BOAT.repair)) S.bag[k] -= n;
   S.boatFixed = true;
-  notify('Rook helps you caulk the hull and wire up the old engine. The boat floats, and it even runs.');
+  const told = () => notify('Rook helps you caulk the hull and wire up the old engine. The boat floats, and it even runs.');
+  if (!playCutscene('boatMended', { then: told })) told();   // 209
   changed();
   return true;
 }
@@ -38,6 +40,7 @@ addInteraction(72, ({ tile, mapId }) => {
   if (mapId === 'island') { sailHome(); return true; }
   if (mapId !== 'beach') return false;
   if (G.S.boatFixed && !boatRunning()) { notify(`Rook takes the boat out ${fmtTime(BOAT.from)} to ${fmtTime(BOAT.to)}.`); return true; }
+  if (!G.S.boatFixed && playCutscene('boat', { then: () => emit('ui:boat') })) return true;   // 209: first what it is for, then the list
   emit('ui:boat');
   return true;
 });

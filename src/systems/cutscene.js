@@ -119,7 +119,7 @@ function run(raw) {
     case 'choice': c.choice = { options: s.options, sel: 0, t: 0 }; return true;   // v245: waits for pick()
     case 'goto': {   // v241: the scene moves on to another map
       const from = mapNow();
-      c.actors = {}; c.walkers = []; c.cam = null; c.pan = null;
+      c.actors = {}; c.walkers = []; c.cam = null; c.pan = null; c.unseen = !!s.unseen;   // 209: unseen: a place shown to you, not visited
       placePlayer(s.map, s.x, s.y, s.dir || me().dir);
       if (s.map !== from) emit('map:changed', s.map);
       changed(); return false;

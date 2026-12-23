@@ -16,7 +16,7 @@ function render() {
   G.goalArrow = hud.goal;   // v312: the first week's arrow follows the Objective setting (systems/firstweek.js)
   el.hidden = !list.length;
   if (!list.length) return;
-  const more = list.length > 1 ? `<span> +${list.length - 1} in the journal</span>` : '';
+  const more = list.length > 1 && !list[0].hope ? `<span> +${list.length - 1} in the journal</span>` : '';
   const html = `<b>${list[0].id === G.S.journal.track ? 'Tracking' : 'Goal'}</b> ${esc(list[0].text)}${more}`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
