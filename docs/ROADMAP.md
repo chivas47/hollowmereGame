@@ -826,7 +826,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 233 | The shore and the river | polish | done ([#628](https://github.com/chivas47/hollowmereGame/pull/628)) | From the full sweep of 23 December 2026 (docs/POLISH.md, finds 132 and 133). A curved shoreline at Saltreach Beach, and Brackenwood's river running off under the trees at both ends. You fish from the same places. Drawing only. |
 | 234 | Lava and ice underground | polish | next | From the full sweep of 23 December 2026 (docs/POLISH.md, finds 134 and 135). Lava that varies from tile to tile, with a cooling rim, and ice sheets with a broken edge. Drawing only. |
 | 235 | Winter and the village square | polish | done ([#627](https://github.com/chivas47/hollowmereGame/pull/627)) | From the full sweep of 23 December 2026 (docs/POLISH.md, finds 136 to 139). Dead stalks in the snow, a cut ice hole, the fountain redrawn, and quarry walls of rock. Drawing only. |
-| 236 | Tidier dialogs | polish | in progress | From the full sweep of 23 December 2026 (docs/POLISH.md, finds 140 to 144). Space under the journal's tabs, a Completion icon you can see, touch first on phones, even letter rows, and what you can still build at the top of Bram's list. |
+| 236 | Tidier dialogs | polish | done ([#629](https://github.com/chivas47/hollowmereGame/pull/629)) | From the full sweep of 23 December 2026 (docs/POLISH.md, finds 140 to 144). Space under the journal's tabs, a Completion icon you can see, touch first on phones, even letter rows, and what you can still build at the top of Bram's list. |
 
 ## The walk and the side view (December 2026)
 
