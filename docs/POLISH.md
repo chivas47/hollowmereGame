@@ -163,9 +163,9 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 106 | 3 | The mere | The pier is a strip of dirt path over the water, as the beach's was before 210. | mere-morning.png (sweep, 23 December 2026) | fixed in 215 |
 | 107 | 3 | The railway and the sewer | The hot spring is a flat teal rectangle with a repeating pattern and no bank; the sewer's channel is bright pond blue with no edge. | railway-morning.png, sewer-morning.png (sweep, 23 December 2026) | fixed in 215 |
 | 108 | 3 | The mere and village pond | The lake ducks are drawn in code at 12 px and look plain beside the wild birds of 212. | mere-morning.png (sweep, 23 December 2026) | fixed in 215 |
-| 109 | 3 | Tamsin's Ranch Supply | Hay has the chicken's picture, and the milk pail, shears and auto-petters all share one tool picture. | dlg-ranch.png (sweep, 23 December 2026) | open |
-| 110 | 3 | The Gilded Dune, prize counter | The Dealer's hat is pictured as a shirt. | dlg-casino.png (sweep, 23 December 2026) | open |
-| 111 | 3 | The Gilded Dune | Of the two plants either side of the rug, one stands on it and one beside it. | inside_casino-morning.png (sweep, 23 December 2026) | open |
+| 109 | 3 | Tamsin's Ranch Supply | Hay has the chicken's picture, and the milk pail, shears and auto-petters all share one tool picture. | dlg-ranch.png (sweep, 23 December 2026) | fixed in 216 |
+| 110 | 3 | The Gilded Dune, prize counter | The Dealer's hat is pictured as a shirt. | dlg-casino.png (sweep, 23 December 2026) | fixed in 216 |
+| 111 | 3 | The Gilded Dune | Of the two plants either side of the rug, one stands on it and one beside it. | inside_casino-morning.png (sweep, 23 December 2026) | fixed in 216 |
 | 112 | 4 | The polish sweep (tool) | Since 198 an event's error is thrown on its own, so the 13 dialogs that need a target (chest, sign, tailor...) count as page errors on desktop and again on phone, and the sweep always exits 1. Tool fix. | report.md (sweep, 23 December 2026) | fixed in 217 |
 | 113 | 3 | Menu, touch screens | "Undo U" and "HUD: full V" name keyboard keys (as find 94 did elsewhere). | ui-phone-menuBtn-display.png (sweep, 23 December 2026) | fixed in 213 |
-| 114 | 3 | The wood sign and the baby's name | The text field is in the browser's own small font, not the game's: about 13 px, under rule 8's 16. | dlg-sign.png, dlg-birth.png (217, 23 December 2026) | open |
+| 114 | 3 | The wood sign and the baby's name | The text field is in the browser's own small font, not the game's: about 13 px, under rule 8's 16. | dlg-sign.png, dlg-birth.png (217, 23 December 2026) | fixed in 216 |
