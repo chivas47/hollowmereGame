@@ -297,6 +297,7 @@
  "src/data/train.js",
  "src/render/rails.js",
  "src/render/shore.js",
+ "src/render/sea.js",
  "src/render/ponds.js",
  "src/data/vignettes.js",
  "src/data/bag.js",

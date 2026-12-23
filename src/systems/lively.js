@@ -2,6 +2,7 @@
 // better moving get a small animated layer over it, on the map you are on only: smoke from chimneys, the fountain's
 // water, the mill's sails, the clock tower's hands (the time of day), rings on the fish pond, sprinklers at work in
 // the morning, surf on the sand. (Lamps flicker through the lighting engine: data/atmosphere.js NIGHT_LIGHTS.) Drawn only, never saved.
+import { seaRuns } from '../render/sea.js';
 import { BASIN, SPILLS } from '../render/fountain.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
@@ -146,6 +147,7 @@ function shoreOf(id) {
   if (shores[id]) return shores[id];
   const m = MAPS[id], g = m.grid, out = [];
   const sand = (t) => t !== undefined && t !== 'O' && !AFLOAT.has(t) && (t === 'z' || (m.ground === 'z' && t !== 'T'));
+  if (m.sea) return (shores[id] = out);   // 233: it has a shore of its own, below
   if (m.pool) return (shores[id] = out);   // 220: a pool's bank is round, and still
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
     if (g[y][x] !== 'O') continue;
@@ -164,5 +166,29 @@ addLayer(7, (c) => {
     else if (side === 's') { c.fillRect(X, Y + T - 1 - reach, T, 1 + reach); }
     else if (side === 'w') { c.fillRect(X, Y, 1 + reach, T); }
     else c.fillRect(X + T - 1 - reach, Y, 1 + reach, T);
+  }
+});
+
+// ---- 233: the sea's surf: foam running up to a bending shore and back, a stretch of it at a time ----
+const REACH = 4, STRETCH = 24, surfs = new Map();   // px it reaches out; px of shore that move together
+function surfOf(id) {
+  if (!surfs.has(id)) {
+    const at = new Map();   // stretch -> the foam at each reach, a path
+    for (let k = 0; k < REACH; k++) for (const [x, y, n] of seaRuns(id, k + 0.5, k + 1.5, true)) for (let a = x; a < x + n;) {
+      const s = Math.floor(a / STRETCH), end = Math.min(x + n, (s + 1) * STRETCH);
+      if (!at.has(s)) at.set(s, Array.from({ length: REACH }, () => new Path2D()));
+      at.get(s)[k].rect(a, y, end - a, 1); a = end;
+    }
+    surfs.set(id, at);
+  }
+  return surfs.get(id);
+}
+addLayer(7, (c) => {
+  const id = mapNow();
+  if (!MAPS[id].sea || winter()) return;
+  const t = now();
+  for (const [s, reach] of surfOf(id)) {
+    const k = (Math.sin(t * 1.1 + s * 0.7) + 1) / 2;
+    reach.forEach((path, i) => { const a = Math.min(1, k * REACH + 0.6 - i) * (0.75 - i * 0.13); if (a > 0.05) { c.fillStyle = `rgba(240,248,252,${a.toFixed(2)})`; c.fill(path); } });
   }
 });

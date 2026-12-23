@@ -192,7 +192,7 @@ function beachGrid() {
 function forestGrid() {
   const m = emptyGrid();
   m[0][10] = 'E';
-  fill(m, 1, 8, W - 2, 9, 'O');
+  fill(m, 0, 8, W - 1, 9, 'O');                    // 233: through the trees at both ends
   fill(m, 10, 1, 10, 13, 'P');                     // the path over the river
   fill(m, 10, 8, 10, 9, PIER);                     // 220: its bridge, planks as the piers are
   m[12][0] = 'E'; m[12][1] = '|';                  // v45: a fallen log hides the way west to the grove
