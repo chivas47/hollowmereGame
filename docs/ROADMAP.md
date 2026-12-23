@@ -813,9 +813,11 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 220 | Rails, a bridge and banks | polish | done ([#618](https://github.com/chivas47/hollowmereGame/pull/618)) | Nuno (23 December 2026): next. Second sweep of 23 December 2026: finds 116 to 118. docs/POLISH.md. |
 | 221 | Edge trees and weeds in season | polish | done ([#617](https://github.com/chivas47/hollowmereGame/pull/617)) | Second sweep of 23 December 2026: finds 119, 120. docs/POLISH.md. |
 | 222 | Small screens and wording | polish | done ([#618](https://github.com/chivas47/hollowmereGame/pull/618)) | Nuno (23 December 2026): next. Second sweep of 23 December 2026: finds 122 to 124. docs/POLISH.md. |
-| 223 | Pictures for food, bobbers and books | polish | done (PRLINK) | Nuno (23 December 2026): start 223. Second sweep of 23 December 2026: find 125. The largest batch: about 40 small drawings. docs/POLISH.md. |
+| 223 | Pictures for food, bobbers and books | polish | done ([#619](https://github.com/chivas47/hollowmereGame/pull/619)) | Nuno (23 December 2026): start 223. Second sweep of 23 December 2026: find 125. The largest batch: about 40 small drawings. docs/POLISH.md. |
 | 224 | The creature sweep fails loudly | polish | done ([#618](https://github.com/chivas47/hollowmereGame/pull/618)) | Nuno (23 December 2026): next. Second sweep of 23 December 2026: find 126 (tool). docs/POLISH.md. |
 | 225 | The HUD over small rooms | polish | done ([#617](https://github.com/chivas47/hollowmereGame/pull/617)) | Second sweep of 23 December 2026: find 121. Needs a choice: fade the panels when they cover a room, or shift the room. docs/POLISH.md. Shifting the room was Claude's pick: the panels already fade when your farmer is under them. |
+| 226 | The goods train redrawn | polish | needs decision | Find 127: an engine and wagons drawn to match the rails of 220. docs/POLISH.md. |
+| 227 | Round banks for the other ponds | polish | needs decision | Find 128: the ponds of the Wilds, the grove, the mountain and the island, as 220 did for the oasis. docs/POLISH.md. |
 
 ## The walk and the side view (December 2026)
 
