@@ -11,6 +11,7 @@ import { ICE } from '../data/fish.js';
 import { underSky } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
+import { openWater, isPond } from '../render/ponds.js';   // 227
 import { r, rng } from '../render/pixel.js';
 
 
@@ -50,6 +51,15 @@ addUpdater((dt) => {
 // ---- Reflections: entities near the water, mirrored about their feet into an offscreen canvas, copied back in
 // two-pixel strips that sway, clipped to the water ----
 let off = null;
+// 227: what is open water to draw on: a round pond or pool by its own shape, any other water by its tiles.
+const round = () => !!(MAPS[mapNow()].ponds || MAPS[mapNow()].pool);
+function pathOf(wd) {
+  if (wd.path) return wd.path;
+  const id = mapNow(), path = (wd.path = new Path2D());
+  if (round()) for (const [x, y, n] of openWater(id)) path.rect(x, y, n, 1);
+  for (const { x, y } of wd.tiles) if (!MAPS[id].pool && !isPond(id, x, y)) path.rect(x * T, y * T, T, T);
+  return path;
+}
 function reflect(c, wd, t, calm) {
   const near = collectEntities().filter((e) => e.y > wd.top - WATER.reach * T && e.y < wd.bottom);
   if (!near.length) return;
@@ -59,8 +69,7 @@ function reflect(c, wd, t, calm) {
   const o = off.getContext('2d');
   o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false;
   for (const e of near) { o.save(); o.translate(0, 2 * e.y); o.scale(1, -1); e.draw(o); o.restore(); }
-  if (!wd.path) { wd.path = new Path2D(); for (const { x, y } of wd.tiles) wd.path.rect(x * T, y * T, T, T); }
-  c.save(); c.clip(wd.path); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
+  c.save(); c.clip(pathOf(wd)); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
   for (const ty of wd.rows) for (let y = ty * T; y < (ty + 1) * T; y += 2) {
     const dx = calm ? 0 : Math.round(Math.sin(t * 2.2 + y * 0.45) * WATER.wobble);
     c.drawImage(off, 0, y, w, 2, dx, y, w, 2);
@@ -113,6 +122,8 @@ addLayer(6, (c) => {
   if (!wd.tiles.length) return;
   const t = performance.now() / 1000, calm = still();
   reflect(c, wd, t, calm);
+  if (round()) { c.save(); c.clip(pathOf(wd)); }   // 227: nothing ripples over a round bank
   if (!calm) ripples(c, wd, t);
   drawRings(c);
+  if (round()) c.restore();
 });
