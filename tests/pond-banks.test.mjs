@@ -9,8 +9,8 @@ import { pondsIn, shapesOf, isPond, openWater } from '../src/render/ponds.js';
 const T = 16, WITH = Object.keys(MAPS).filter((id) => MAPS[id].ponds);
 const depthAt = (s, px, py) => (px < s.x || py < s.y || px >= s.x + s.w || py >= s.y + s.h ? 0 : s.depth[(py - s.y) * s.w + px - s.x]);
 
-test('the Wilds, the village, the island, the grove and Cragmoor have ponds; the island\'s sea is not one', () => {
-  assert.deepEqual(WITH.sort(), ['grove', 'island', 'mountain', 'village', 'wilds']);
+test('the Wilds, the village, the island, the grove, Cragmoor, the mere and the town have ponds; the island\'s sea is not one', () => {
+  assert.deepEqual(WITH.sort(), ['grove', 'island', 'mere', 'mountain', 'town', 'village', 'wilds']);
   assert.equal(shapesOf('grove').length, 2);
   const g = MAPS.island.grid, low = g.length - 1;
   assert.ok(isPond('island', 20, 4)); assert.ok(!isPond('island', 0, low));
@@ -40,4 +40,14 @@ test('ripples keep to the water, and the ice hole lies in it', () => {
   const s = shapesOf('wilds')[0];
   assert.ok(depthAt(s, ICE_HOLE.x * T + 6, ICE_HOLE.y * T + 8) > 1);
   assert.ok(openWater('desert').length && openWater('gloamwood').length);
+});
+
+test('228: the mere runs under its dock and the park\'s pond under its bridges, and nothing ripples over the planks', () => {
+  for (const [id, plank] of [['mere', 'Ɓ'], ['town', 'ƿ']]) {
+    const grid = MAPS[id].grid, on = [];
+    grid.forEach((r, y) => [...r].forEach((t, x) => t === plank && on.push(`${x},${y}`)));
+    assert.ok(on.length > 3 && on.every((k) => isPond(id, ...k.split(',').map(Number))), id);
+    for (const [x, y, n] of openWater(id)) for (const px of [x, x + n - 1]) assert.ok(!on.includes(`${Math.floor(px / T)},${Math.floor(y / T)}`), `${id} ${px},${y}`);
+    assert.equal(shapesOf(id).length, 1, id);
+  }
 });

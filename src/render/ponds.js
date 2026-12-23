@@ -6,6 +6,8 @@ import { T } from '../core/constants.js';
 import { MAPS } from '../data/maps.js';
 import { WATERFALLS } from '../data/atmosphere.js';
 import { ICE } from '../data/fish.js';
+import { PIER } from '../data/beach.js';
+import { FOOTBRIDGE } from '../data/scenery.js';
 import { rng } from './pixel.js';
 import { Brush } from './brush.js';
 import { distances } from './shore.js';
@@ -15,6 +17,8 @@ const LOOKS = {
   meadow: { stones: 0.1, tufts: 0.4, pads: 0.12 },
   tarn: { stones: 0.4, tufts: 0.12, pads: 0 },
   wooded: { stones: 0.16, tufts: 0.45, pads: 0.22 },
+  mere: { stones: 0.16, tufts: 0.3, pads: 0.08 },   // 228
+  park: { stones: 0.5, tufts: 0.12, pads: 0.16 },
   green: { stones: 0.2, tufts: 0.25, pads: 0.1 },
 };
 const BLUE = { bank: ['#7b6040', '#54402c'], water: ['#93cfdd', '#64acd0', '#4b92c2', '#3f7fb0', '#38719f'], stone: ['#4c5258', '#6c747a', '#929a9c', '#bcc2be'], blades: ['#2f6a38', '#47883f', '#74aa50'] };
@@ -23,7 +27,9 @@ const DRY = ['#6a6a34', '#8c8440', '#b8a656'];   // autumn's rushes
 const STEPS = [2.5, 6, 12, 20];   // px from the bank where each tone of water gives way to the next
 const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners are smoothed (three passes of this)
 
-// The ponds of a grid, each a list of its tiles: water that never reaches the map's edge.
+// 228: a dock and a footbridge stand in a pond, which runs on under them.
+const OVER = new Set([PIER, FOOTBRIDGE]), wetTile = (t) => t === 'O' || OVER.has(t);
+// The ponds of a grid, each a list of its tiles (those under a dock or a bridge too): water that never reaches the map's edge.
 export function pondsIn(grid) {
   const seen = new Set(), out = [];
   grid.forEach((row, y) => [...row].forEach((t, x) => {
@@ -31,7 +37,7 @@ export function pondsIn(grid) {
     const list = [[x, y]]; let edge = false; seen.add(`${x},${y}`);
     for (const [a, b] of list) {
       if (!a || !b || a === row.length - 1 || b === grid.length - 1) edge = true;
-      for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (grid[j]?.[i] === 'O' && !seen.has(`${i},${j}`)) { seen.add(`${i},${j}`); list.push([i, j]); }
+      for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (wetTile(grid[j]?.[i]) && !seen.has(`${i},${j}`)) { seen.add(`${i},${j}`); list.push([i, j]); }
     }
     if (!edge) out.push(list);
   }));
@@ -84,7 +90,7 @@ export function openWater(mapId) {
   const row = (x0, x1, y, wet) => { for (let x = x0, from = -1; x <= x1; x++) { const w = x < x1 && wet(x, y); if (w && from < 0) from = x; if (!w && from >= 0) { out.push([from, y, x - from]); from = -1; } } };
   if (map?.pool) {
     for (const tiles of pondsIn(map.grid)) for (const [x, y] of tiles) { const deep = poolDepth(map, x, y); for (let j = 0; j < T; j++) row(x * T, (x + 1) * T, y * T + j, (a, b) => deep(a, b) >= 0.9); }
-  } else for (const s of shapesOf(mapId)) for (let j = 0; j < s.h; j++) row(s.x, s.x + s.w, s.y + j, (a) => s.depth[j * s.w + a - s.x] > 1.5);
+  } else for (const s of shapesOf(mapId)) for (let j = 0; j < s.h; j++) row(s.x, s.x + s.w, s.y + j, (a, b) => s.depth[j * s.w + a - s.x] > 1.5 && !OVER.has(map.grid[Math.floor(b / T)][Math.floor(a / T)]));
   return out;
 }
 

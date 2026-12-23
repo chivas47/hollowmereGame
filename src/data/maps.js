@@ -518,11 +518,11 @@ export const MAPS = {
     exits: { '0,3': { to: 'wilds', x: W - 2, y: 3, dir: 'left' } },
   },
   mere: {   // v160 (roadmap 75d)
-    name: 'The mere', salt: 79, grid: mereGrid(), objects: [{ art: 'boathouse', x: MERE.boathouse.x, y: MERE.boathouse.y }, { art: 'cottage', x: 4, y: 18, roof: '#a0a45a' }, { art: 'cottage', x: 30, y: 19, roof: '#5a6a3a' }],   // v161: Ysolde, Ferran
+    name: 'The mere', salt: 79, ponds: 'mere', grid: mereGrid(), objects: [{ art: 'boathouse', x: MERE.boathouse.x, y: MERE.boathouse.y }, { art: 'cottage', x: 4, y: 18, roof: '#a0a45a' }, { art: 'cottage', x: 30, y: 19, roof: '#5a6a3a' }],   // v161: Ysolde, Ferran
     exits: { '0,20': { to: 'village', x: VILLAGE_SIZE.w - 2, y: 20, dir: 'left' } },
   },
   town: {
-    name: 'Hollowmere Town', salt: 83, grid: townGrid(),
+    name: 'Hollowmere Town', salt: 83, ponds: 'park', grid: townGrid(),
     objects: [{ art: 'cottage', x: 14, y: 14, roof: '#6e7a8a' }, { art: 'board', x: 35, y: 7 }, ...Object.entries(SHOP_SPOTS).map(([kind, s]) => ({ art: 'storefront', kind, x: s.x, y: s.y })), { art: 'cottage', x: 13, y: 1, roof: '#7a4a8a' }, { art: 'cottage', x: 4, y: 1, roof: '#5f8fb5' }, { art: 'cottage', x: 18, y: 1, roof: '#a5432f' }, { art: 'storefront', kind: 'hall', x: 9, y: 1 }],
     exits: { [`10,${TOWN_SIZE.h - 1}`]: { to: 'village', x: 10, y: 1, dir: 'down' } },
   },
