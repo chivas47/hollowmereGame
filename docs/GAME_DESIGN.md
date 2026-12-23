@@ -1766,9 +1766,9 @@ Nothing here is saved or touches the economy.
 | Ambience layers (v342) | rain 70% (storm 100%, 25% indoors); wind 80% desert and quarry, 50% storm, 40% winter, 25% rain, 15% at night outdoors; surf 20 to 100% on the shore; cave hum 70%; waterfall and hearth by nearness | calls checked 4 times a second: birds 12% (wild) or 6% (town) by day out of winter and rain, crickets 50% on dry nights out of winter, an owl 0.8% on dry nights in the wild, gulls 5%, drips 8%, a far bell 0.4%, gusts 3% |
 
 
-v276 (roadmap 92a): birds are drawn from birds.png (body and wing tinted to the map's colours) and live a little: on the ground they peck in bursts, look up, turn and hop; within 2.5 tiles they take off and fly away through a full wing beat. Tamsin's two sheep and two cows in the village pen (data/ranch.js RANCH_PEN) are drawn from penstock.png and move (systems/pen.js, PEN_LIFE): they graze (head down, chewing) 3 to 7 s, stand 1 to 2.5 s, walk at 7 px/s to a free spot inside the rails, and now and then call out for about a second. Scenery only: no friendship, produce or touch.
+v276 (roadmap 92a): birds are drawn from birds.png and live a little: on the ground they peck in bursts, look up, turn and hop; within 2.5 tiles they take off and fly away through a full wing beat. Tamsin's two sheep and two cows in the village pen (data/ranch.js RANCH_PEN) are drawn from penstock.png and move (systems/pen.js, PEN_LIFE): they graze (head down, chewing) 3 to 7 s, stand 1 to 2.5 s, walk at 7 px/s to a free spot inside the rails, and now and then call out for about a second. Scenery only: no friendship, produce or touch.
 
-v277 (roadmap 92b): ten species in five shapes (data/atmosphere.js BIRD_SPECIES; birds.png has a block of body, wing, accent and ink bands per shape). Who is out (BIRD_PLACES, birdsFor) depends on the map's biome, the season and the weather:
+v277 (roadmap 92b): ten species of five builds (data/atmosphere.js BIRD_SPECIES). Who is out (BIRD_PLACES, birdsFor) depends on the map's biome, the season and the weather:
 
 | Where | Birds |
 |---|---|
@@ -1781,7 +1781,7 @@ v277 (roadmap 92b): ten species in five shapes (data/atmosphere.js BIRD_SPECIES;
 | Dig site | parrot, quail |
 | Dunes | quail (the dunes keep clear weather) |
 
-Storms keep every bird in; in rain and silvermist only the hardy ones (crows, gulls) stay out. Gulls glide between wing beats when they fly off. v278 (92c): a peck every 1.1 s (head down 0.35 s), in bouts of 2.5 to 5 s; birds land only on bare ground or low cover (no ferns, tall grass, heather, blooms, scrub, cactus, driftwood, bones, twigs or mushrooms). v279 (92d): wildlife is made for each map and day and then changes gradually: each bird flies off at its own moment between 18:30 and 19:00 (BIRD_DAY), none are out if you arrive later; when the weather turns, birds it does not suit fly off and, before dusk, new ones fly in and land; butterflies, fireflies and frogs fade in and out over 1.5 s with the hour and the weather.
+Storms keep every bird in; in rain and silvermist only the hardy ones (crows, gulls) stay out. Gulls glide between wing beats when they fly off. v278 (92c): a peck every 1.1 s (head down 0.35 s), in bouts of 2.5 to 5 s; birds land only on bare ground or low cover (no ferns, tall grass, heather, blooms, scrub, cactus, driftwood, bones, twigs or mushrooms). v279 (92d): wildlife is made for each map and day and then changes gradually: each bird flies off at its own moment between 18:30 and 19:00 (BIRD_DAY), none are out if you arrive later; when the weather turns, birds it does not suit fly off and, before dusk, new ones fly in and land; butterflies, fireflies and frogs fade in and out over 1.5 s with the hour and the weather. Roadmap 212: each species has its own drawing (birds.png, a row each, in full colour) in place of five tinted shapes; a peck bends for 0.07 s on the way down and up, and about one pause in ten a bird preens.
 
 ## Management tools (v71)
 Data in `data/storage.js` and `data/crafting.js`; logic in `systems/storage.js`; dialogs and journal tabs in `ui/storage.js`.

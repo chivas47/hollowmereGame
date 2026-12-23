@@ -30,10 +30,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## birds.png
 
-128 x 320 (v276; v277 five shapes). Frames are 16 x 16, facing right (mirrored in code), the bird's feet at (8, 15). The fallback generator is `tools/sprites/wildlife.py`; it preserves this PNG unless `--rebuild-birds` is passed.
+240 x 240 (roadmap 212). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
 
-- **Columns (8):** stand, look up, peck (head down), hop (crouched), take off, wings up, wings level, wings down.
-- **Rows (v277):** a block of four bands per shape (`BIRDS_SHEET.shapes`: song, crow, gull, parrot, quail): body, wing and accent, tinted to the species' colours (`BIRD_SPECIES` in `src/data/atmosphere.js`); ink (beak, eye, legs, outline) drawn as is.
+- **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
+- **Rows (10):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail.
 
 ## penstock.png
 
@@ -233,7 +233,7 @@ Lit bombs use the bomb frames of placed.png.
 | ranch-fence.png | Hollowmere Farm (original) | same as the game |
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
-| birds.png, penstock.png | Hollowmere Farm (original, v276) | same as the game |
+| birds.png, penstock.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |

@@ -180,7 +180,7 @@ addUpdater((dt) => {
     }
     if (b.t <= 0) {
       const k = Math.random();
-      b.mode = k < 0.45 ? 'peck' : k < 0.7 ? 'look' : k < 0.9 ? 'hop' : 'stand';
+      b.mode = k < 0.42 ? 'peck' : k < 0.64 ? 'look' : k < 0.82 ? 'hop' : k < 0.92 ? 'preen' : 'stand';   // roadmap 212: preens now and then
       b.t = b.mode === 'hop' ? 0.3 : b.mode === 'peck' ? 2.5 + Math.random() * 2.5 : 0.9 + Math.random() * 1.4;   // v278: calmer
       if ((b.mode === 'look' || b.mode === 'hop') && Math.random() < 0.35) b.left = !b.left;
     }
@@ -231,7 +231,7 @@ addLayer(9, (c) => {
 });
 
 // v278 (92c): a peck: the head goes down for `down` s every `every` s (it was swapping five times a second).
-export const PECK = { every: 1.1, down: 0.35 };
+export const PECK = { every: 1.1, down: 0.35, bend: 0.07 };   // bend: the part of `down` spent bending, each way
 // v276: which frame of the bird sheet (data/sprites.js BIRDS_SHEET) a bird shows now.
 export function birdFrame(b) {
   if (b.land) return [5, 6, 7, 6][Math.floor(b.age * 12) % 4];   // v279: flying in
@@ -239,7 +239,11 @@ export function birdFrame(b) {
     if (b.age < 0.12) return 4;
     return BIRD_SPECIES[b.sp]?.shape === 'gull' ? [5, 6, 6, 6, 7, 6, 6, 6][Math.floor(b.age * 10) % 8] : [5, 6, 7, 6][Math.floor(b.age * 14) % 4];   // v277: a gull glides between beats
   }
-  if (b.mode === 'peck') return (b.peck % PECK.every) < PECK.down ? 2 : 0;   // v278: about one peck a second, not five
+  if (b.mode === 'peck') {   // v278: about one peck a second, not five; roadmap 212: it bends on the way down and up
+    const p = b.peck % PECK.every;
+    return p >= PECK.down ? 0 : p < PECK.bend || p >= PECK.down - PECK.bend ? 8 : 2;
+  }
+  if (b.mode === 'preen') return 9;
   return b.mode === 'look' ? 1 : b.mode === 'hop' ? 3 : 0;
 }
 const birdsHere = () => underSky(mapNow()) || !!BIRD_PLACES[mapNow()];
@@ -248,7 +252,7 @@ addCasters(() => (!birdsHere() ? null : fauna.birds.filter((b) => !(b.flee || b.
 addLayer(40, (c) => {
   if (!birdsHere()) return;   // v279: no hour cut-off: they fly off at dusk instead
   for (const b of fauna.birds) {   // v276 (92a): from the bird sheet (render/wildlife.js)
-    drawBird(c, b.x, b.y, birdFrame(b), b.left, BIRD_SPECIES[b.sp], b.flee || b.land ? 4 : b.mode === 'hop' ? 2 : 0);
+    drawBird(c, b.x, b.y, birdFrame(b), b.left, b.sp, BIRD_SPECIES[b.sp], b.flee || b.land ? 4 : b.mode === 'hop' ? 2 : 0);
   }
 });
 addLayer(70, (c) => {

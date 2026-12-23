@@ -21,7 +21,7 @@ import { freshFarm } from './setup.mjs';
 const size = (name) => { const b = readFileSync(new URL(`../assets/sprites/${name}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 test('the sheets have the frames and bands the code draws', () => {
-  assert.deepEqual(size('birds'), [BIRDS_SHEET.size * 8, BIRDS_SHEET.size * BIRDS_SHEET.layers.length]);
+  assert.deepEqual(size('birds'), [BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length]);
   assert.deepEqual(size('penstock'), [PENSTOCK.size * 8, PENSTOCK.size * PENSTOCK.rows.length]);
 });
 
@@ -80,16 +80,18 @@ test('the pen front fence sorts in front of animals inside and behind people out
 test('a bird pecks, looks and hops on the ground, and flaps through its wing frames when it flies off', () => {
   const ground = new Set(['peck', 'look', 'hop', 'stand'].flatMap((mode) => [0, 0.2, 0.4, 0.6].map((peck) => birdFrame({ mode, peck, flee: false }))));
   assert.ok(ground.has(0) && ground.has(1) && ground.has(2) && ground.has(3));
+  assert.deepEqual([0.02, 0.17, 0.31, 0.5].map((peck) => birdFrame({ mode: 'peck', peck })), [8, 2, 8, 0], 'it bends on the way down and back up');
+  assert.equal(birdFrame({ mode: 'preen', peck: 0 }), 9);
   const air = new Set([0, 0.05, 0.2, 0.27, 0.34, 0.41].map((age) => birdFrame({ flee: true, age })));
   assert.ok(air.has(4) && air.has(5) && air.has(6) && air.has(7), [...air].join());
 });
 
 // Roadmap 92b (Nuno): different birds on the island and in each biome, season and weather.
 const kinds = (...a) => birdsFor(...a).map(([k]) => k).sort();
-test('every species is drawn from a shape on the sheet, in three colours', () => {
+test('every species has a row of its own on the sheet, and colours for the code art', () => {
   for (const [k, sp] of Object.entries(BIRD_SPECIES)) {
-    assert.ok(BIRDS_SHEET.shapes.includes(sp.shape), `${k}'s shape is on the sheet`);
-    assert.equal(sp.colors.length, 3, k);
+    assert.equal(BIRDS_SHEET.rows.filter((row) => row === k).length, 1, `${k} is on the sheet`);
+    assert.equal(sp.colors.length, 2, k);
   }
   for (const list of Object.values(BIRD_PLACES)) for (const [k] of list) assert.ok(BIRD_SPECIES[k], k);
   assert.ok(new Set(Object.values(BIRD_SPECIES).map((s) => s.shape)).size >= 5, 'five shapes, not one recoloured');
@@ -117,10 +119,10 @@ test('weather: no birds in a storm, only crows and gulls in rain and mist', () =
 // Roadmap 92c (Nuno): birds pecked like they were on speed, and sat on top of ferns and other tall plants.
 test('a bird pecks about once a second, not five times', async () => {
   const { PECK } = await import('../src/systems/atmosphere.js');
-  let changes = 0, last = null;
-  for (let t = 0; t < 10; t += 0.01) { const f = birdFrame({ mode: 'peck', peck: t, flee: false }); if (f !== last) changes++; last = f; }
-  assert.ok(changes <= 2 * Math.ceil(10 / PECK.every) + 1, `${changes} head moves in 10 s`);
-  assert.ok(changes >= 10, 'it still pecks');
+  let pecks = 0, last = null;   // roadmap 212: it bends between standing and the ground, so count the pecks themselves
+  for (let t = 0; t < 10; t += 0.01) { const f = birdFrame({ mode: 'peck', peck: t, flee: false }); if (f === 2 && last !== 2) pecks++; last = f; }
+  assert.ok(pecks <= Math.ceil(10 / PECK.every), `${pecks} pecks in 10 s`);
+  assert.ok(pecks >= 5, 'it still pecks');
 });
 test('birds land on bare ground or low cover, never in a fern or tall grass', async () => {
   const { faunaNow, TALL_COVER } = await import('../src/systems/atmosphere.js');

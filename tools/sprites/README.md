@@ -1,13 +1,13 @@
 # Sprite sheet generators
 
-Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pillow). Pixel art PNGs are definitive; the wildlife generator preserves an existing `birds.png` unless its explicit rebuild flag is passed. Keep the layout in `assets/sprites/README.md`.
+Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pillow). Pixel art PNGs are definitive; the bird generator preserves an existing `birds.png` unless its explicit rebuild flag is passed. Keep the layout in `assets/sprites/README.md`.
 
 | Sheet | Build |
 | --- | --- |
 | person3.png | `python3 tools/sprites/people.py` (188: refits the outfits and poses to `body.png`, keeping any painted by hand, then runs `person_full.py`; from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
 | animals.png | `python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]` (v196: letter grids, outlines worked out) |
 | pets.png, horse.png | `python3 tools/sprites/pets.py assets/sprites` (v196: letter grids, outlines worked out) |
-| birds.png | `python3 tools/sprites/wildlife.py assets/sprites [preview.png]` (creates only if missing; pass `--rebuild-birds` to replace; v276 fallback: letter grids, outlines worked out) |
+| birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
 | (check) | `python3 tools/sprites/check_art.py`: person3.png and monsters.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |

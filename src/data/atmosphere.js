@@ -48,19 +48,20 @@ export const CAT = {
   spots: [[4, 14], [7, 14], [7, 7], [16, 7], [26, 5], [31, 5], [12, 10], [2, 4], [17, 4]],
   pet: ['Pudding opens one eye, then closes it again. She purrs.', 'Pudding leans into your hand and purrs like a kettle.', 'Pudding allows it, this once.'],
 };
-// v277 (roadmap 92b, Nuno): birds by place, season and weather. Each species is one of the bird sheet's shapes
-// (data/sprites.js BIRDS_SHEET) in its own colours: body, wing, accent (a breast, a beak, a cheek and tail, a plume).
+// v277 (roadmap 92b, Nuno): birds by place, season and weather. Each species has a row of its own on the
+// bird sheet (data/sprites.js BIRDS_SHEET, roadmap 212). shape: its build, which sets how it flies and its shadow;
+// colors: body and wing, for the code art shown until the sheet loads.
 export const BIRD_SPECIES = {
-  sparrow:   { name: 'Sparrow', shape: 'song', colors: ['#8a6a48', '#5a3e28', '#e8d8b8'] },
-  robin:     { name: 'Robin', shape: 'song', colors: ['#7a6a52', '#5a4a38', '#d8582a'] },
-  bluetit:   { name: 'Blue tit', shape: 'song', colors: ['#d8c850', '#4a78c0', '#f4f0e0'] },
-  finch:     { name: 'Goldfinch', shape: 'song', colors: ['#e8c840', '#3a3a32', '#c84a2a'] },
-  bullfinch: { name: 'Bullfinch', shape: 'song', colors: ['#8a8a92', '#2a2a30', '#e06a6a'] },
-  crow:      { name: 'Crow', shape: 'crow', colors: ['#2e2a34', '#24212a', '#5a5a8a'], hardy: true },
-  gull:      { name: 'Gull', shape: 'gull', colors: ['#f4f4f0', '#9aa4ac', '#f0c040'], hardy: true },
-  parrot:    { name: 'Parrot', shape: 'parrot', colors: ['#4aa84a', '#d8402a', '#3a7ad8'] },
-  lorikeet:  { name: 'Lorikeet', shape: 'parrot', colors: ['#3a7ad8', '#e8c840', '#d8402a'] },
-  quail:     { name: 'Quail', shape: 'quail', colors: ['#b89868', '#7a5a3a', '#2a2420'] },
+  sparrow:   { name: 'Sparrow', shape: 'song', colors: ['#8a6a48', '#5a3e28'] },
+  robin:     { name: 'Robin', shape: 'song', colors: ['#7a6a52', '#5a4a38'] },
+  bluetit:   { name: 'Blue tit', shape: 'song', colors: ['#d8c850', '#4a78c0'] },
+  finch:     { name: 'Goldfinch', shape: 'song', colors: ['#e8c840', '#3a3a32'] },
+  bullfinch: { name: 'Bullfinch', shape: 'song', colors: ['#8a8a92', '#2a2a30'] },
+  crow:      { name: 'Crow', shape: 'crow', colors: ['#2e2a34', '#24212a'], hardy: true },
+  gull:      { name: 'Gull', shape: 'gull', colors: ['#f4f4f0', '#9aa4ac'], hardy: true },
+  parrot:    { name: 'Parrot', shape: 'parrot', colors: ['#4aa84a', '#d8402a'] },
+  lorikeet:  { name: 'Lorikeet', shape: 'parrot', colors: ['#3a7ad8', '#e8c840'] },
+  quail:     { name: 'Quail', shape: 'quail', colors: ['#b89868', '#7a5a3a'] },
 };
 // Who lives where: [species, the seasons it is about (null: all year), how common]. By biome: the settled farmland,
 // the woods, the hills, the shore, the mere, the island and the dunes.
