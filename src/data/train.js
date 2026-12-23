@@ -10,3 +10,5 @@ export const TRAIN = {
   coming: 'A whistle from the railway: the goods train is coming through.',
   shed: 'The goods train has gone. Something fell off the back by the line.',
 };
+// 220: whether a tile is on the line: ballast, sleepers and rails (render/rails.js), running on under the trees at both ends.
+export const onLine = (mapId, y) => mapId === TRAIN.map && TRAIN.rows.includes(y);

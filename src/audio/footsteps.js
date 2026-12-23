@@ -11,6 +11,7 @@ import { STEPS, STEP_EVERY, HOOF_EVERY } from '../data/atmosphere.js';
 import { noise, settings, stats } from './engine.js';
 import { FOOTBRIDGE, paved } from '../data/scenery.js';
 import { PIER } from '../data/beach.js';
+import { onLine } from '../data/train.js';
 import { STEP_FILES } from '../data/audio.js';
 import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
@@ -31,6 +32,7 @@ export function surfaceAt(mapId, x, y) {
   if (t === 'z' || (map.ground === 'z' && t !== 'P' && t !== 'E')) return 'sand';
   if (t === 'q' || map.ground === 'q') return 'stone';
   if (t === FOOTBRIDGE) return 'wood';   // 205
+  if (onLine(mapId, y)) return 'stone';   // 220: ballast
   const soft = t === 'P' || t === 'E' ? 'path' : 'grass';
   if (today().season === 'Winter') return 'snow';
   if (G.S.weather === 'rain' || G.S.weather === 'storm') return 'wet';

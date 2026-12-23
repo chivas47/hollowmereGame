@@ -193,7 +193,8 @@ function forestGrid() {
   const m = emptyGrid();
   m[0][10] = 'E';
   fill(m, 1, 8, W - 2, 9, 'O');
-  fill(m, 10, 1, 10, 13, 'P');                     // the path and the bridge over the river
+  fill(m, 10, 1, 10, 13, 'P');                     // the path over the river
+  fill(m, 10, 8, 10, 9, PIER);                     // 220: its bridge, planks as the piers are
   m[12][0] = 'E'; m[12][1] = '|';                  // v45: a fallen log hides the way west to the grove
   put(m, [[3, 2], [6, 3], [14, 2], [17, 4], [20, 2], [2, 5], [8, 5], [13, 6], [19, 6], [4, 11], [7, 13], [12, 11], [15, 12], [18, 11], [21, 13], [2, 13]], 'T');
   return m;
@@ -496,7 +497,7 @@ export const MAPS = {
     exits: {},
   },
   desert: {   // v64
-    name: 'The Dunes', salt: 29, grid: desertGrid(), ground: 'z', dry: true,
+    name: 'The Dunes', salt: 29, grid: desertGrid(), ground: 'z', dry: true, pool: 'oasis',   // 220: pool (render/banks.js)
     objects: [{ art: 'storefront', kind: 'oasis', x: 4, y: 2 }, { art: 'storefront', kind: 'casino', x: 15, y: 2 }, { art: 'board', x: 1, y: 7 }, { art: 'table', x: 12, y: 10 }],
     exits: {},
   },
@@ -564,7 +565,7 @@ export const MAPS = {
     exits: { [`12,${H - 1}`]: { to: 'farm', x: 10, y: 3, dir: 'down' } },
   },
   // v303: the Duskmarch, west of the village and the town (data/duskmarch.js)
-  gloamwood: { name: 'Gloamwood', salt: 101, grid: gloamwoodGrid(), objects: [], exits: duskExits('gloamwood') },
+  gloamwood: { name: 'Gloamwood', salt: 101, pool: 'still', grid: gloamwoodGrid(), objects: [], exits: duskExits('gloamwood') },
   tangle: { name: 'The Tangle', salt: 103, grid: tangleGrid(), objects: [], exits: duskExits('tangle') },
   mournfield: { name: 'Mournfield', salt: 107, grid: mournfieldGrid(), objects: [], exits: duskExits('mournfield') },
   briarwild: { name: 'The Briarwild', salt: 113, grid: briarwildGrid(), objects: [], exits: duskExits('briarwild') },   // 203
