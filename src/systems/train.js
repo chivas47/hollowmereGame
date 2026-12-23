@@ -5,7 +5,10 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater, addLayer, addEntities } from '../core/registry.js';
+import { today } from '../core/time.js';
 import { rng, r } from '../render/pixel.js';
+import { drawGoodsTrain, LONG } from '../render/trainArt.js';
+import { NEAR } from '../render/rails.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
 import { TRAIN } from '../data/train.js';
@@ -68,15 +71,10 @@ addLayer(11, (c) => {
 
 // v180 (roadmap 75y): the train itself is an entity, sorted by the line's lower edge, so whoever stands on or above
 // the line is drawn behind it and whoever stands below it in front.
+// 226: its art is render/trainArt.js.
 function drawTrain(c, t) {
-  const w = MAPS[TRAIN.map].grid[0].length * T, len = 6 * 2 * T, p = (G.S.time - t.at) / TRAIN.pass, x0 = -len + p * (w + len), Y = TRAIN.rows[0] * T;
-  for (let k = 0; k < 6; k++) {
-    const X = x0 + (5 - k) * 2 * T;
-    r(c, X + 1, Y + 2, 2 * T - 2, 2 * T - 6, k === 0 ? '#3a3f46' : ['#8a3f2a', '#5d7a4a', '#6e5a3a'][k % 3]);
-    r(c, X + 1, Y + 2, 2 * T - 2, 2, 'rgba(255,255,255,.18)');
-    r(c, X + 4, Y + 2 * T - 5, 4, 4, '#2b211a'); r(c, X + 2 * T - 8, Y + 2 * T - 5, 4, 4, '#2b211a');
-    if (k === 0) { r(c, X + 2 * T - 8, Y - 4, 5, 6, '#2b211a'); r(c, X + 2 * T - 9, Y - 10, 6, 5, 'rgba(220,220,220,.5)'); }
-  }
+  const w = MAPS[TRAIN.map].grid[0].length * T, p = (G.S.time - t.at) / TRAIN.pass;
+  drawGoodsTrain(c, -LONG + p * (w + LONG), TRAIN.rows[0] * T + NEAR + 1, today().season === 'Winter', performance.now() / 1000);
 }
 addEntities(() => {
   if (mapNow() !== TRAIN.map) return [];

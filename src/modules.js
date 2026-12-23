@@ -409,6 +409,7 @@ export const GAME_MODULES = [
   './data/products.js',
   './data/trees.js',
   './data/cooking.js',
+  './render/trainArt.js',
   './data/gamepad.js',
   './data/professions.js',
   './data/food.js',

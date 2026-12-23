@@ -6,7 +6,7 @@ import { TRAIN } from '../data/train.js';
 
 const WOOD = [['#4a3324', '#6e4f38', '#8a684a'], ['#46362c', '#655044', '#80695a']];
 const RAIL = { shade: 'rgba(24,18,16,.45)', side: '#4c5058', top: '#a9b0b8', shine: '#dfe5ea' };
-const FAR = 8, NEAR = 26;   // px down from the top of the line to each rail
+export const FAR = 8, NEAR = 26;   // px down from the top of the line to each rail
 // The line on the map's background; tiles: only these ([x, y], a patch), else all of it.
 export function drawRails(g, mapId, p, w, tiles = null) {
   if (mapId !== TRAIN.map) return;
