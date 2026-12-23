@@ -38,6 +38,10 @@ export const LEAD_KNOCK = 0.35;
 // end, eased as it is drawn (render/animation.js contactAt): the head meeting the ground or the rock. Before, it
 // came at strike + 0.12 of the swing, with the hoe still about 26 degrees above level.
 export const TOOL_CONTACT = 0.9;
+// 219: where a tool's hit is drawn, from the farmer's feet, by facing. The farmer stands about 24 px tall, so facing up
+// the tile ahead is mostly behind their head: the hit shows over it, where the tool's head comes down. Before, 15 px
+// up, it was a splash or a spark on the back of the head.
+export const HIT_AT = { right: [14, -3], left: [-14, -3], down: [0, 9], up: [0, -26] };
 // 218 (Nuno: the sword's arc was backwards): a spin winds up from beside the farmer, goes round behind first and comes
 // across the front as it lands, finishing there, so its light hangs ahead of the farmer. Before, it went from overhead
 // ([-90, 270]): it crossed the front at once, and both the blow and the light were behind the farmer's back.

@@ -86,3 +86,21 @@ test('a new game drops what waits: it belonged to the world being replaced', () 
   assert.equal(S.soil[t.key], undefined);
   G.anim = null;
 });
+
+// 219: facing up, the splash and the sparks used to show on the back of the farmer's head.
+test('a tool\'s hit shows on the tile ahead, clear of the farmer, whichever way they face', () => {
+  const HEAD = 24;   // the farmer's height over their feet, px
+  for (const dir of ['up', 'down', 'left', 'right']) {
+    const { x, y } = hoeAt();
+    placePlayer('farm', x, y, dir);
+    const fx = G.fx.parts.length, a = { kind: 'pick', t: 0, dur: 0.3, from: 0, to: 0, strike: 0.3, dir, impact: 'stone', hit: false }, me = G.S;
+    stepAnim(a, 0.3);
+    const star = G.fx.parts.slice(fx).find((q) => q.star);
+    assert.ok(star, `${dir}: it landed`);
+    const dx = star.x - me.x, dy = star.y - me.y;
+    if (dir === 'up') assert.ok(dy < -HEAD, `up: over the head (${dy})`);
+    if (dir === 'down') assert.ok(dy > 0, `down: before the feet (${dy})`);
+    if (dir === 'left') assert.ok(dx <= -8, `left (${dx})`);
+    if (dir === 'right') assert.ok(dx >= 8, `right (${dx})`);
+  }
+});

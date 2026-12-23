@@ -8,7 +8,7 @@
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
-import { views } from '../render/views.js';
+import { views, past } from '../render/views.js';
 
 const media = typeof matchMedia === 'function' ? matchMedia('(max-width: 600px) and (orientation: portrait)') : null;
 const byId = (id) => globalThis.document?.getElementById(id);
@@ -66,6 +66,13 @@ function farmerBox(v) {
 export const overlaps = (a, b) => !!a && !!b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const rectOf = (el) => { const r = el.getBoundingClientRect(); return r.width && r.height ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; };
 
+// 225: how much of the field's right side the clock and meters cover, in world px (field: the canvas on the page, panels:
+// their boxes, k: page px per world px). render/views.js lets a room scroll that far out from under them.
+export function covered(field, panels, k) {
+  const on = panels.filter((p) => overlaps(field, p));
+  return on.length ? Math.max(0, Math.ceil((field.x + field.w - Math.min(...on.map((p) => p.x))) / k)) : 0;
+}
+
 const HUD_PANELS = ['.game > .clock', '.game > .meters', '.game > .menubar', '.game > .bottom'];   // v322: the panels that float over the field (children only: the cutscene has a .bottom bar too)
 let wait = 0;
 addUpdater((dt) => {
@@ -81,6 +88,8 @@ addUpdater((dt) => {
   mine?.classList.toggle('dodge', !!mine && !mine.classList.contains('incard') && [...mine.children].some((c) => over(c, boxes.slice(0, 1))));
   theirs?.classList.toggle('dodge', !!theirs && !theirs.classList.contains('incard') && [...theirs.children].some((c) => over(c, boxes.slice(1, 2))));
   const floating = !!globalThis.document.querySelector('.game.over');
+  const cv = byId('game'), shown = cv && rectOf(cv);
+  past.right = floating && shown ? covered(shown, HUD_PANELS.slice(0, 2).map((s) => globalThis.document.querySelector(s)).map((el) => el && rectOf(el)).filter(Boolean), shown.w / cv.width) : 0;
   for (const sel of HUD_PANELS) {
     const el = globalThis.document.querySelector(sel);
     el?.classList.toggle('dodge', floating && boxes.some((b) => overlaps(rectOf(el), b)));

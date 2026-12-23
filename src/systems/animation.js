@@ -9,7 +9,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { TRAILS, SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL, CHOP, IMPACT_FX, WEAPON_LOOK, WEAPON_MOTES, BLOWS, CLINK } from '../data/animation.js';
+import { TRAILS, SWINGS, PICKUP, CRAFTED, PLACE, IMPACT, PERK, MOTION_LEVELS, MATERIAL, MATERIALS, SLASH, HURT, HIT_STAR, SLAM, WHIRL, CHOP, IMPACT_FX, WEAPON_LOOK, WEAPON_MOTES, BLOWS, CLINK, HIT_AT } from '../data/animation.js';
 import { motion } from '../core/motion.js';
 import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
@@ -227,7 +227,7 @@ on('crafted', ({ key, kit }) => { crafted = { key, kit }; });
 
 // ---- tool impacts and the rod ----
 let fishing = false;
-const AT = (a, who = me()) => { const [dx, dy] = DIRS[a.dir]; return { x: who.x + dx * 14, y: who.y - 3 + dy * 12 }; };
+const AT = (a, who = me()) => { const [dx, dy] = HIT_AT[a.dir]; return { x: who.x + dx, y: who.y + dy }; };
 
 // 189: a weapon with a light of its own sheds motes from its point as it swings (data WEAPON_LOOK).
 function motes(a, dt, who) {
