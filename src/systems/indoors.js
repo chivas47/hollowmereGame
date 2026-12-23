@@ -8,7 +8,7 @@ import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { underSky } from '../data/weather.js';
-import { PIECES, piecesOf } from '../data/interiors.js';
+import { PIECES, piecesOf, topRows } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
 import { LIGHTS, INDOOR, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, houseWindowsFor } from '../data/atmosphere.js';
 import { drawPiece } from '../render/interiors.js';
@@ -28,7 +28,7 @@ function lightsHere() {
   const add = (shape, x, y) => { if (LIGHTS[shape]) out.push({ x, y, ...LIGHTS[shape] }); };
   if (map.plan) for (const p of piecesOf(map.plan)) {
     add(shapeOf(p.k), (p.x + p.w / 2) * T, (p.y + p.h / 2) * T + (p.wall ? T / 2 : 0));
-    (p.top || []).forEach((k, i, all) => add(k, (p.x + ((i + 0.5) * p.w) / all.length) * T, p.y * T + 4));
+    topRows(p).forEach((row, j) => row.forEach((k, i) => add(k, (p.x + ((i + 0.5) * p.w) / row.length) * T, p.y * T + 4 + j * 11)));
   }
   for (const [k, p] of Object.entries(G.S.placed)) {
     const at = parsePlaceKey(k);

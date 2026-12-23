@@ -6,9 +6,9 @@ import { T } from '../core/constants.js';
 import { r, blink } from './pixel.js';
 import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
-import { PIECES, roomAt } from '../data/interiors.js';
+import { PIECES, roomAt, topRows } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
-import { drawWallPicture } from './wallArt.js';   // 229
+import { drawPicture, THINGS, HANGS, QUILTS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -39,67 +39,6 @@ export function drawHomeTile(g, x, y, map) {
   if (m[y - 1]?.[x] === 'I') r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
 }
 
-// ---- Small things on surfaces: drawn centred at (x, y), the bottom of the thing ----
-const TOPS = {
-  jar: (c, x, y) => { r(c, x - 2, y - 5, 4, 5, '#e9a43a'); r(c, x - 2, y - 6, 4, 1, '#f4ead2'); r(c, x - 1, y - 4, 1, 2, '#f6cf74'); },
-  honeypot: (c, x, y) => { r(c, x - 3, y - 5, 6, 5, '#c98a3a'); r(c, x - 2, y - 6, 4, 1, '#8a5a32'); r(c, x + 1, y - 9, 1, 4, '#a5753f'); },
-  pumpkin: (c, x, y) => { r(c, x - 4, y - 6, 8, 6, '#e8862a'); r(c, x - 1, y - 6, 1, 6, '#c96a1a'); r(c, x, y - 8, 1, 2, '#5d8a4a'); },
-  bread: (c, x, y) => { r(c, x - 4, y - 3, 8, 3, '#c98a4a'); r(c, x - 3, y - 4, 6, 1, '#e0a862'); },
-  cup: (c, x, y) => { r(c, x - 2, y - 3, 3, 3, CREAM); r(c, x + 1, y - 2, 1, 1, CREAM); },
-  candle: (c, x, y) => { r(c, x - 1, y - 5, 2, 5, '#f4e3a4'); r(c, x - 1, y - 7, 1, 2, blink(300, 2) ? '#ffd46a' : '#ff9a3a'); },
-  lamp: (c, x, y) => { r(c, x - 1, y - 4, 2, 4, '#6e4626'); r(c, x - 4, y - 9, 8, 5, '#e9c46a'); r(c, x - 3, y - 8, 6, 3, '#fff3c4'); },
-  book: (c, x, y) => { r(c, x - 3, y - 2, 6, 2, '#5f8fb5'); r(c, x - 3, y - 3, 6, 1, '#b5452f'); },
-  books: (c, x, y) => { ['#b5452f', '#5f8fb5', '#5d8a4a', '#e9c46a'].forEach((k, i) => r(c, x - 4 + i * 2, y - 6 + (i % 2), 2, 6 - (i % 2), k)); },
-  smoker: (c, x, y) => { r(c, x - 2, y - 6, 4, 6, '#8d939a'); r(c, x - 1, y - 8, 2, 2, '#5c6268'); r(c, x + 2, y - 3, 3, 2, '#8a5a32'); },
-  plate: (c, x, y) => { r(c, x - 3, y - 2, 6, 2, CREAM); r(c, x - 2, y - 3, 4, 1, '#c96a4a'); },
-  vase: (c, x, y) => { r(c, x - 1, y - 5, 3, 5, '#5f8fb5'); r(c, x - 2, y - 8, 2, 2, '#e2707a'); r(c, x + 1, y - 9, 2, 2, '#e9c46a'); r(c, x, y - 7, 1, 2, '#5d8a4a'); },
-  inkpot: (c, x, y) => { r(c, x - 2, y - 3, 3, 3, INK); r(c, x + 1, y - 7, 1, 5, CREAM); },
-  paper: (c, x, y) => { r(c, x - 4, y - 2, 7, 2, CREAM); r(c, x - 3, y - 2, 5, 1, '#c9b68e'); },
-  scroll: (c, x, y) => { r(c, x - 4, y - 2, 8, 2, '#e8dcc0'); r(c, x - 4, y - 3, 1, 3, '#a5753f'); r(c, x + 3, y - 3, 1, 3, '#a5753f'); },
-  compass: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#c9a35a'); r(c, x - 1, y - 2, 2, 1, '#b5452f'); },
-  gears: (c, x, y) => { r(c, x - 4, y - 4, 4, 4, '#b87333'); r(c, x - 3, y - 3, 2, 2, '#6a4a2a'); r(c, x + 1, y - 3, 3, 3, '#8d939a'); },
-  clockface: (c, x, y) => { r(c, x - 3, y - 6, 6, 6, '#c9a35a'); r(c, x - 2, y - 5, 4, 4, CREAM); r(c, x, y - 4, 1, 2, INK); },
-  slates: (c, x, y) => { r(c, x - 4, y - 3, 8, 3, '#3f4850'); r(c, x - 4, y - 3, 8, 1, '#a5753f'); r(c, x - 3, y - 2, 4, 1, '#c9ccd6'); },
-  apple: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#c8352f'); r(c, x, y - 4, 1, 1, '#5d8a4a'); },
-  fish: (c, x, y) => { r(c, x - 4, y - 3, 7, 3, '#8fb0c0'); r(c, x + 3, y - 4, 2, 5, '#6f909f'); r(c, x - 3, y - 2, 1, 1, INK); },
-  bottle: (c, x, y) => { r(c, x - 1, y - 6, 3, 6, '#5d7a4a'); r(c, x, y - 8, 1, 2, '#3f5a32'); },
-  letters: (c, x, y) => { r(c, x - 4, y - 3, 7, 3, CREAM); r(c, x - 3, y - 4, 7, 2, '#e8dcc0'); r(c, x - 1, y - 3, 2, 1, '#b5452f'); },
-  plant: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#b5452f'); r(c, x - 3, y - 7, 6, 4, '#5da34a'); },
-  rope: (c, x, y) => { r(c, x - 3, y - 4, 6, 4, '#c9b68e'); r(c, x - 1, y - 3, 2, 2, '#a5935e'); },
-  knife: (c, x, y) => { r(c, x - 3, y - 1, 5, 1, '#c9ccd6'); r(c, x + 2, y - 1, 2, 1, '#6e4626'); },
-  pot: (c, x, y) => { r(c, x - 3, y - 4, 6, 4, '#3f3226'); r(c, x - 4, y - 4, 8, 1, '#5c4632'); },
-  radish: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#d9446a'); r(c, x - 1, y - 5, 1, 2, '#5d8a4a'); r(c, x + 1, y - 6, 1, 3, '#6fae52'); },
-  mushroom: (c, x, y) => { r(c, x - 3, y - 5, 6, 3, '#a5753f'); r(c, x - 1, y - 2, 2, 2, '#e8dcc0'); },
-  teapot: (c, x, y) => { r(c, x - 3, y - 5, 6, 5, '#5f8fb5'); r(c, x + 3, y - 4, 2, 1, '#5f8fb5'); r(c, x - 5, y - 4, 2, 2, '#5f8fb5'); r(c, x - 1, y - 6, 2, 1, '#3d6a8f'); },
-  heartstone: (c, x, y) => { r(c, x - 2, y - 4, 4, 3, '#d9446a'); r(c, x - 1, y - 1, 2, 1, '#d9446a'); r(c, x - 1, y - 4, 1, 1, '#ffc0d0'); },
-  photo: (c, x, y) => { r(c, x - 3, y - 7, 6, 7, '#8a5a32'); r(c, x - 2, y - 6, 4, 5, '#d9caa6'); r(c, x - 1, y - 5, 2, 2, '#8a6a4a'); },
-  boat: (c, x, y) => { r(c, x - 5, y - 3, 10, 3, '#b5452f'); r(c, x - 4, y - 1, 8, 1, '#7a2f22'); r(c, x, y - 9, 1, 6, '#6e4626'); r(c, x + 1, y - 8, 3, 4, CREAM); },
-  crystal: (c, x, y) => { r(c, x - 1, y - 6, 3, 6, '#bfe0f2'); r(c, x - 2, y - 4, 5, 2, '#9fc0d8'); r(c, x, y - 5, 1, 1, '#ffffff'); },
-  pizza: (c, x, y) => { r(c, x - 4, y - 3, 8, 3, '#e9b44c'); r(c, x - 3, y - 2, 1, 1, '#c8352f'); r(c, x + 1, y - 3, 1, 1, '#c8352f'); r(c, x - 4, y - 3, 8, 1, '#c98a4a'); },
-  carrot: (c, x, y) => { r(c, x - 3, y - 2, 6, 2, '#e8862a'); r(c, x + 3, y - 3, 2, 2, '#5d8a4a'); },
-  beet: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#8a2f4a'); r(c, x - 1, y - 6, 1, 3, '#5d8a4a'); },
-  plum: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#6a3a7a'); r(c, x - 1, y - 3, 1, 1, '#9a6aaa'); },
-  cake: (c, x, y) => { r(c, x - 4, y - 4, 8, 4, '#e9c46a'); r(c, x - 4, y - 4, 8, 1, '#f4ead2'); r(c, x - 4, y - 2, 8, 1, '#c98a3a'); },
-  packet: (c, x, y) => { r(c, x - 2, y - 5, 4, 5, '#f4ead2'); r(c, x - 1, y - 4, 2, 2, ['#5d8a4a', '#e8862a', '#c8352f', '#8a5aa8'][(x * 3) % 4]); },
-  till: (c, x, y) => { r(c, x - 4, y - 6, 8, 6, '#c9a35a'); r(c, x - 3, y - 8, 6, 2, '#a5753f'); r(c, x - 3, y - 5, 6, 2, '#3f3226'); r(c, x - 2, y - 2, 1, 1, CREAM); r(c, x + 1, y - 2, 1, 1, CREAM); },
-  bars: (c, x, y) => { r(c, x - 4, y - 2, 4, 2, '#e9c46a'); r(c, x, y - 2, 4, 2, '#c9ccd6'); r(c, x - 2, y - 4, 4, 2, '#d9844a'); },
-  ore: (c, x, y) => { r(c, x - 3, y - 3, 6, 3, '#8d8a84'); r(c, x - 2, y - 3, 2, 1, '#d9844a'); r(c, x + 1, y - 2, 1, 1, '#c9ccd6'); },
-  coal: (c, x, y) => { r(c, x - 3, y - 3, 6, 3, '#2b2a28'); r(c, x - 1, y - 3, 1, 1, '#5c5a58'); },
-  tool: (c, x, y) => { r(c, x - 4, y - 1, 7, 1, '#6e4626'); r(c, x + 3, y - 3, 2, 3, '#c9ccd6'); },
-  gem: (c, x, y) => { r(c, x - 1, y - 5, 3, 5, '#8a5aa8'); r(c, x - 2, y - 3, 5, 2, '#aa7ac8'); r(c, x, y - 4, 1, 1, '#ffffff'); },
-  shard: (c, x, y) => { r(c, x - 3, y - 3, 5, 3, '#c98a5a'); r(c, x - 2, y - 4, 3, 1, '#a5703f'); r(c, x - 2, y - 2, 2, 1, '#6e4626'); },
-  pail: (c, x, y) => { r(c, x - 2, y - 4, 5, 4, '#c9ccd6'); r(c, x - 2, y - 5, 5, 1, '#8d939a'); r(c, x - 1, y - 4, 3, 1, '#f4ead2'); },
-  popcorn: (c, x, y) => { r(c, x - 2, y - 4, 4, 4, '#c8352f'); r(c, x - 1, y - 4, 1, 4, CREAM); r(c, x - 3, y - 6, 6, 2, '#f4e3a4'); },
-  coins: (c, x, y) => { r(c, x - 3, y - 2, 3, 2, '#e9c46a'); r(c, x, y - 3, 3, 3, '#e9c46a'); r(c, x, y - 3, 3, 1, '#f6cf74'); },
-  cards: (c, x, y) => { r(c, x - 3, y - 3, 3, 3, CREAM); r(c, x + 1, y - 3, 3, 3, CREAM); r(c, x - 2, y - 2, 1, 1, '#c8352f'); r(c, x + 2, y - 2, 1, 1, INK); },
-  dice: (c, x, y) => { r(c, x - 3, y - 3, 3, 3, CREAM); r(c, x + 1, y - 3, 3, 3, CREAM); r(c, x - 2, y - 2, 1, 1, INK); r(c, x + 2, y - 2, 1, 1, INK); },
-  yarn: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#e2707a'); r(c, x - 1, y - 2, 2, 1, '#f4a0a8'); },
-};
-function tops(c, p, X, y, W) {
-  const list = p.top || [];
-  list.forEach((k, i) => TOPS[k]?.(c, X + Math.round(((i + 0.5) * W) / list.length), y));
-}
-
 // A wooden box with a lit top edge, the base of many pieces.
 const box = (c, x, y, w, h, a, b) => { r(c, x, y, w, h, a); r(c, x, y, w, 1, GLINT); r(c, x, y + h - 1, w, 1, b); };
 
@@ -114,7 +53,6 @@ const ART = {
     r(c, X + 2, Y + 4, 12, 3, ak); r(c, X + 3, Y + 4, 10, 1, al); r(c, X + 3, Y + 5, 10, 1, a);
     for (const dy of [7, 10]) { r(c, X + 4, Y + dy + 2, 7, 1, ak); r(c, X + 7, Y + dy, 2, 1, '#e9c46a'); r(c, X + 7, Y + dy + 1, 2, 1, '#a57a2a'); }
     r(c, X + 4, Y + 14, 1, 1, ak); r(c, X + 11, Y + 14, 1, 1, ak);
-    tops(c, p, X, Y + 5, W);
   },
   // v299: a tall wardrobe: a moulded crown, two panelled doors meeting in the middle, brass handles, a plinth with feet
   wardrobe: (c, X, Y, W, H, a, b) => {
@@ -167,7 +105,6 @@ const ART = {
       r(c, X + i + 11, Y + 9, 1, 2, '#e9c46a'); r(c, X + i + 11, Y + 10, 1, 1, '#a57a2a'); r(c, X + i + 15, Y + 5, 1, 9, ak);
     }
     r(c, X, Y + 14, W, 2, '#3f2a1a');   // toe kick
-    tops(c, p, X, Y + 3, W);
   },
   sink: (c, X, Y, W, H, a, b) => {
     ART.counter(c, X, Y, W, H, a, b, {});
@@ -175,7 +112,7 @@ const ART = {
     r(c, X + W / 2 - 1, Y - 4, 2, 6, '#5c6268'); r(c, X + W / 2 - 1, Y - 4, 5, 2, '#5c6268');   // pump spout
   },
   // v299: a cast-iron wood stove: its pipe up the wall, a lit top with a pot steaming, a firebox door with a glowing grate, feet
-  stove: (c, X, Y, W, H, a, b) => {
+  stove: (c, X, Y, W, H, a, b, p) => {
     const al = sh(a, 1.4), ad = sh(a, 0.8);
     r(c, X + 10, Y - 14, 3, 17, '#2b2f33'); r(c, X + 10, Y - 14, 1, 17, '#4a5058'); r(c, X + 9, Y - 6, 5, 1, '#1f2428');   // pipe and collar
     shadow(c, X, Y, W, H);
@@ -186,7 +123,7 @@ const ART = {
     for (let x = X + 4; x < X + 11; x += 2) r(c, x, Y + 9, 1, 2, f ? '#e8862a' : '#d9644a');   // the grate glowing between bars
     r(c, X + 5, Y + 8, 5, 1, f ? '#ffd46a' : '#e8862a'); r(c, X + 11, Y + 8, 1, 2, '#c9a35a');   // flame, latch
     r(c, X + 2, Y + 14, 2, 1, '#1f2428'); r(c, X + 12, Y + 14, 2, 1, '#1f2428');   // feet
-    r(c, X + 3, Y - 2, 7, 4, b); r(c, X + 3, Y - 2, 7, 1, sh(b, 1.25)); r(c, X + 2, Y - 2, 9, 1, '#3f3226'); r(c, X + 2, Y, 1, 1, '#3f3226'); r(c, X + 10, Y, 1, 1, '#3f3226');   // a pot with handles
+    if (!p.top) { r(c, X + 3, Y - 2, 7, 4, b); r(c, X + 3, Y - 2, 7, 1, sh(b, 1.25)); r(c, X + 2, Y - 2, 9, 1, '#3f3226'); r(c, X + 2, Y, 1, 1, '#3f3226'); r(c, X + 10, Y, 1, 1, '#3f3226'); }   // a pot with handles
     if (blink(400, 2)) r(c, X + 5, Y - 5, 1, 2, 'rgba(255,255,255,.5)'); else r(c, X + 7, Y - 6, 1, 2, 'rgba(255,255,255,.5)');
   },
   // v299: a cast-iron range: hob plates with rings, oven doors with brass handles, the firebox glowing, its flue
@@ -203,12 +140,12 @@ const ART = {
   shelf: (c, X, Y, W, H, a, b, p, P) => {
     shadow(c, X, Y, W, H);
     box(c, X + 1, Y - 12, W - 2, H + 11, a, b);
-    const rows = 3, hh = (H + 9) / rows, list = p.top || [];
+    const rows = 3, hh = (H + 9) / rows, all = topRows(p);
     for (let i = 0; i < rows; i++) {
-      const y0 = Y - 11 + i * hh;
+      const y0 = Y - 11 + i * hh, list = all[i] || all[0] || [];
       r(c, X + 2, y0, W - 4, hh - 2, '#3f2a1a');
       if (P.books || !list.length) for (let x = X + 3; x < X + W - 4; x += 2) r(c, x, y0 + 1 + ((x * 7 + i) % 3), 2, hh - 4 - ((x * 7 + i) % 3), ['#b5452f', '#5f8fb5', '#e9c46a', '#5d8a4a', '#8a5aa8', '#c9b68e'][(x + i * 3) % 6]);
-      else list.forEach((k, j) => TOPS[k]?.(c, X + Math.round(((j + 0.5) * W) / list.length), y0 + hh - 2));
+      else list.forEach((k, j) => THINGS[k](c, X + 2 + Math.round(((j + 0.5) * (W - 4)) / list.length), y0 + hh - 2));
       r(c, X + 2, y0 + hh - 2, W - 4, 1, b);
     }
   },
@@ -223,7 +160,6 @@ const ART = {
     for (let y = top + 2; y < top + th - 1; y += 3) for (let x = X + 3 + (y % 2) * 4; x < X + W - 5; x += 8) r(c, x, y, 4, 1, ad);   // grain
     r(c, X + 2, top + th, W - 4, 1, b); r(c, X + 2, top + th + 1, W - 4, 1, bk);   // the front edge and apron
     if (p.cloth) { r(c, X + W / 2 - 5, top, 10, th + 3, p.cloth); r(c, X + W / 2 - 5, top, 10, 1, sh(p.cloth, 1.15)); r(c, X + W / 2 - 5, top + th + 2, 10, 1, 'rgba(0,0,0,.14)'); r(c, X + W / 2 - 1, top, 1, th + 2, 'rgba(0,0,0,.06)'); }
-    tops(c, p, X, top + Math.min(th, 9), W);
   },
   // v299: a chair with a spindled back, a cushioned seat and legs, facing down, up, left or right
   chair: (c, X, Y, W, H, a, b, p) => {
@@ -314,7 +250,6 @@ const ART = {
     r(c, X + 2, Y + 7, W - 4, 6, bk); r(c, X + 3, Y + 7, W - 6, 4, a); r(c, X + 3, Y + 7, W - 6, 1, al);
     for (let x = X + 5; x < X + W - 6; x += 7) r(c, x, Y + 9, 4, 1, ad);
     r(c, X + 3, Y + 11, W - 6, 1, b);
-    tops(c, p, X, Y + 10, W);
   },
   // v299: a stone fireplace up the wall: coursed stones with lit tops, a wooden mantel, a sooty firebox, logs and a fire
   hearth: (c, X, Y, W, H, a, b, p) => {
@@ -327,7 +262,6 @@ const ART = {
     const f = blink(180, 3);
     r(c, X + 8, Y + H - 8, W - 16, 4, '#e8862a'); r(c, X + 10 + (f ? 1 : 0), Y + H - 11, W - 20, 4, '#ffd46a'); r(c, X + W / 2 - 1, Y + H - 13 + (f ? 1 : 0), 2, 3, '#fff3c4');
     r(c, X - 1, Y + H - 2, W + 2, 2, '#6a6e72'); r(c, X - 1, Y + H - 2, W + 2, 1, '#8d9196');   // the hearthstone
-    tops(c, p, X, Y - 3, W);
   },
   // v299: a slatted crate: planks with dark gaps, nail heads, corner posts and a lit rim
   crate: (c, X, Y, W, H, a, b, p) => {
@@ -337,14 +271,13 @@ const ART = {
     for (const py of [Y + 8, Y + 11]) r(c, X + 3, py, W - 6, 1, ad);
     r(c, X + 3, Y + 6, W - 6, 1, al);
     for (const px of [X + 3, X + W - 5]) { r(c, px, Y + 6, 2, 8, ad); r(c, px, Y + 6, 1, 8, al); r(c, px + 1, Y + 7, 1, 1, '#2b211a'); r(c, px + 1, Y + 12, 1, 1, '#2b211a'); }
-    tops(c, p, X, Y + 6, W);
   },
   // v299: a woven basket: over-and-under rows, a lit rim, a bent handle, a cloth tucked in
-  basket: (c, X, Y, W, H, a, b) => {
+  basket: (c, X, Y, W, H, a, b, p) => {
     const al = sh(a, 1.2), ad = sh(a, 0.75), ak = sh(a, 0.55), H1 = '#8a6a3a';
     shadow(c, X, Y, W, H);
     r(c, X + 4, Y + 3, 1, 5, H1); r(c, X + 11, Y + 3, 1, 5, H1); r(c, X + 5, Y + 2, 6, 1, H1); r(c, X + 5, Y + 2, 6, 1, sh(H1, 1.2));   // the handle
-    r(c, X + 5, Y + 6, 6, 3, b === H1 ? '#e2707a' : b); r(c, X + 6, Y + 6, 2, 1, 'rgba(255,255,255,.3)');   // the cloth
+    if (!p.top) r(c, X + 5, Y + 6, 6, 3, b === H1 ? '#e2707a' : b); if (!p.top) r(c, X + 6, Y + 6, 2, 1, 'rgba(255,255,255,.3)');   // the cloth
     r(c, X + 3, Y + 8, 10, 7, ak); r(c, X + 4, Y + 9, 8, 5, a); r(c, X + 4, Y + 14, 8, 1, ak);
     for (let y = Y + 9; y < Y + 14; y++) for (let x = X + 4 + ((y - Y) % 2); x < X + 12; x += 2) r(c, x, y, 1, 1, ad);   // the weave
     r(c, X + 3, Y + 8, 10, 1, al); r(c, X + 3, Y + 9, 10, 1, a);   // the rim
@@ -372,7 +305,6 @@ const ART = {
     r(c, X + 2, Y + 13, W - 4, 1, SHADE);
     r(c, X + 1, Y + 10, W - 2, 3, sh(a, 0.6)); r(c, X + 1, Y + 10, W - 2, 1, sh(a, 1.25)); r(c, X + 1, Y + 11, W - 2, 1, a);
     for (const bx of [X + 3, X + W - 5]) { r(c, bx, Y + 13, 2, 1, b); r(c, bx, Y + 14, 1, 1, b); }
-    tops(c, p, X, Y + 10, W);
   },
   // v299: a wall cupboard: a cornice, a pair of panelled doors per tile with brass knobs, a shadow under it
   cupboard: (c, X, Y, W, H, a, b) => {
@@ -393,8 +325,9 @@ const ART = {
     if (W >= T) { const hc = a === CREAM ? '#e9c46a' : '#6e4626'; r(c, X + 9, Y + 5, 5, 3, hc); r(c, X + 9, Y + 5, 5, 1, sh(hc, 1.25)); r(c, X + 8, Y + 8, 7, 1, sh(hc, 0.7)); r(c, X + 9, Y + 7, 5, 1, '#b5452f'); }   // a hat with a band
   },
   // v299: herbs drying from a rail: bunches tied with twine, leaves in two greens, a lavender bunch among them
-  herbs: (c, X, Y, W, H, a, b) => {
+  herbs: (c, X, Y, W, H, a, b, p) => {
     r(c, X + 1, Y + 2, W - 2, 1, b); r(c, X + 1, Y + 1, 1, 2, b); r(c, X + W - 2, Y + 1, 1, 2, b);
+    if (p.hang) { HANGS[p.hang](c, X, Y + 3, W, H - 4); return; }   // 229: something else on the rail
     for (let i = 2; i < W - 2; i += 4) {
       const col = i % 8 ? a : '#9a7ab5', h = 6 + (i % 3);
       r(c, X + i + 1, Y + 3, 1, 3, '#a5935e'); r(c, X + i, Y + 5, 3, 1, '#c9a35a');   // stems, twine
@@ -478,21 +411,23 @@ const ART = {
     r(c, X + 1, Y + 3, W - 2, 6, ak); r(c, X + 2, Y + 3, W - 4, 4, a); r(c, X + 2, Y + 3, W - 4, 1, al); r(c, X + 2, Y + 7, W - 4, 1, ad);
     for (let x = X + 4; x < X + W - 8; x += 7) r(c, x, Y + 5, 4, 1, ad);   // grain
     r(c, X + W - 8, Y + 1, 6, 3, '#3f4850'); r(c, X + W - 8, Y + 1, 6, 1, '#8d939a'); r(c, X + W - 7, Y + 4, 4, 3, '#5c6268'); r(c, X + W - 3, Y + 2, 2, 1, '#c9a35a');   // vise and handle
-    tops(c, p, X, Y + 5, W - 8);
   },
   // v299: a pair of sawhorses, legs splayed and lit on one side, with a chair upside down on them or a half-carved oar
   sawhorse: (c, X, Y, W, H, a, b, p) => {
     const al = sh(a, 1.2), ak = sh(a, 0.6);
     shadow(c, X, Y, W, H);
     [X + 3, X + W - 7].forEach((x) => { r(c, x, Y + 7, 4, 2, ak); r(c, x, Y + 7, 4, 1, al); r(c, x, Y + 9, 1, 6, a); r(c, x + 3, Y + 9, 1, 6, ak); r(c, x + 1, Y + 12, 2, 1, ak); });
-    if (p.oar) { r(c, X + 1, Y + 4, W - 2, 3, sh(b, 0.7)); r(c, X + 1, Y + 4, W - 2, 1, sh(b, 1.2)); r(c, X + W - 9, Y + 2, 8, 6, b); r(c, X + W - 8, Y + 3, 6, 4, '#d9b98a'); r(c, X + W - 7, Y + 4, 3, 1, '#c9a35a'); return; }   // an oar, half carved
-    r(c, X + 4, Y - 1, W - 8, 4, ak); r(c, X + 4, Y - 1, W - 8, 1, al); r(c, X + 5, Y - 6, 2, 6, b); r(c, X + W - 7, Y - 6, 2, 6, b); r(c, X + 5, Y - 6, 1, 6, sh(b, 1.25)); r(c, X + W - 7, Y - 6, 1, 6, sh(b, 1.25)); r(c, X + 4, Y + 3, W - 8, 2, sh(b, 0.6));   // a chair, upside down
+    if (p.oar) { r(c, X + 1, Y + 4, W - 2, 3, sh(b, 0.7)); r(c, X + 1, Y + 4, W - 2, 1, sh(b, 1.2)); r(c, X + W - 9, Y + 2, 8, 6, b); r(c, X + W - 8, Y + 3, 6, 4, '#d9b98a'); r(c, X + W - 7, Y + 4, 3, 1, '#c9a35a'); for (let i = 5; i < W - 8; i += 5) { r(c, X + i, Y + 13 + (i % 3), 2, 1, '#f0d8a4'); r(c, X + i + 1, Y + 12 + (i % 3), 1, 1, '#f0d8a4'); } return; }   // an oar, half carved
+    Y += 2;   // a rocking chair, upside down: its rockers in the air, the seat across the horses
+    r(c, X + 4, Y - 1, W - 8, 4, ak); r(c, X + 4, Y - 1, W - 8, 1, al); r(c, X + 4, Y + 3, W - 8, 2, sh(b, 0.6));
+    for (const x of [X + 7, X + W - 9]) { r(c, x, Y - 7, 2, 6, b); r(c, x, Y - 7, 1, 6, sh(b, 1.25)); }
+    r(c, X + 5, Y - 8, W - 10, 2, sh(b, 0.75)); r(c, X + 5, Y - 8, W - 10, 1, sh(b, 1.25)); r(c, X + 2, Y - 7, 3, 2, sh(b, 0.75)); r(c, X + W - 5, Y - 7, 3, 2, sh(b, 0.75));
   },
   // v299: a stack of planks, ends showing their rings, each board lit along the top and shaded underneath
   lumber: (c, X, Y, W, H, a, b) => {
     shadow(c, X, Y, W, H);
-    for (let j = 0; j < 4; j++) {
-      const col = j % 2 ? b : a, x = X + 1 + (j % 2) * 2, y = Y + 4 + j * 3;
+    for (let j = 0, n = Math.floor((H - 4) / 3) - (H > 16 ? 3 : 0); j < n; j++) {   // up from the floor
+      const col = j % 2 ? b : a, x = X + 1 + (j % 2) * 2, y = Y + H - 3 * (n - j);
       r(c, x, y, W - 4, 3, sh(col, 0.65)); r(c, x, y, W - 5, 2, col); r(c, x, y, W - 5, 1, sh(col, 1.2));
       r(c, x + W - 6, y, 2, 3, '#d9b98a'); r(c, x + W - 5, y + 1, 1, 1, '#a5753f');   // the end grain
     }
@@ -623,13 +558,13 @@ const ART = {
     });
   },
   // v299: a school desk: a slanted lid with a lit edge and an inkwell, a slate on it, iron legs with a footbar
-  schooldesk: (c, X, Y, W, H, a, b) => {
+  schooldesk: (c, X, Y, W, H, a, b, p) => {
     const al = sh(a, 1.2), ak = sh(a, 0.6);
     shadow(c, X, Y, W, H);
     for (const lx of [X + 3, X + 11]) { r(c, lx, Y + 8, 2, 7, b); r(c, lx, Y + 8, 1, 7, sh(b, 1.3)); }
     r(c, X + 3, Y + 12, 10, 1, b);   // the footbar
     r(c, X + 2, Y + 4, 12, 5, ak); r(c, X + 2, Y + 4, 12, 3, a); r(c, X + 2, Y + 4, 12, 1, al); r(c, X + 2, Y + 7, 12, 1, sh(a, 0.8));   // the lid
-    r(c, X + 4, Y + 2, 6, 3, '#3f4850'); r(c, X + 4, Y + 2, 6, 1, '#a5753f'); r(c, X + 5, Y + 3, 3, 1, '#c9ccd6');   // a slate with chalk
+    if (!p.top) r(c, X + 4, Y + 2, 6, 3, '#3f4850'); if (!p.top) r(c, X + 4, Y + 2, 6, 1, '#a5753f'); if (!p.top) r(c, X + 5, Y + 3, 3, 1, '#c9ccd6');   // a slate with chalk
     r(c, X + 11, Y + 4, 2, 2, '#1f1812'); r(c, X + 11, Y + 4, 1, 1, '#5f8fb5');   // the inkwell
   },
   // ---- v98: shops, halls and farm buildings ----
@@ -707,10 +642,12 @@ const ART = {
     r(c, X + 1, Y + 4, 13, 4, ak); r(c, X + 3, Y + 4, 11, 3, a); r(c, X + 3, Y + 4, 11, 1, al);   // the face
     r(c, X, Y + 5, 3, 2, a); r(c, X, Y + 5, 3, 1, al); r(c, X, Y + 6, 1, 1, ak);   // the horn
     r(c, X + 11, Y + 5, 1, 1, ak);   // the hardy hole
+    r(c, X, Y + 7, 1, 1, '#c9ccd6'); r(c, X - 1, Y + 8, 3, 1, '#c9ccd6'); r(c, X - 1, Y + 9, 1, 3, '#aeb6bc'); r(c, X + 1, Y + 9, 1, 3, '#6a747c');   // 229: a horseshoe on the horn
     r(c, X + 6, Y + 2, 6, 2, '#5c6268'); r(c, X + 6, Y + 2, 6, 1, '#8d939a'); r(c, X + 11, Y + 1, 3, 1, '#a5753f'); r(c, X + 12, Y + 1, 3, 1, '#c9a35a');   // a hammer
   },
   // v299: a grain sack: a slumped, creased body, the neck tied with twine, a stencilled mark
   sack: (c, X, Y, W, H, a, b) => {
+    if (W > 16) { for (let i = 0; i < W; i += 16) ART.sack(c, X + i, Y, 16, H, a, b); return; }   // one to a tile
     const al = sh(a, 1.15), ad = sh(a, 0.82), ak = sh(a, 0.62);
     shadow(c, X, Y, W, H);
     r(c, X + 3, Y + 6, 10, 9, ak); r(c, X + 2, Y + 9, 12, 5, ak);
@@ -737,7 +674,6 @@ const ART = {
     r(c, X + 4, Y + 11, W - 8, 2, sh(a, 0.75));   // the base's panel
     r(c, X + 2, Y + 1, W - 4, 9, '#6a7a86'); r(c, X + 3, Y + 2, W - 6, 7, b); r(c, X + 3, Y + 7, W - 6, 2, '#7a2f3a');   // glass and velvet
     r(c, X + 2, Y + 1, W - 4, 1, '#ffffff'); r(c, X + 4, Y + 2, 1, 5, 'rgba(255,255,255,.6)'); r(c, X + 6, Y + 2, 1, 2, 'rgba(255,255,255,.4)');   // glints
-    tops(c, p, X, Y + 9, W);
   },
   // v299: a fluted stone pedestal: a moulded cap and base, shaded flutes up the column
   pedestal: (c, X, Y, W, H, a, b, p) => {
@@ -746,7 +682,6 @@ const ART = {
     r(c, X + 4, Y + 7, 8, 7, ad); r(c, X + 5, Y + 7, 6, 7, a); r(c, X + 5, Y + 7, 1, 7, al); for (const fx of [7, 9]) r(c, X + fx, Y + 7, 1, 7, ad);   // the column
     r(c, X + 3, Y + 5, 10, 2, bk); r(c, X + 3, Y + 5, 10, 1, bl);   // cap
     r(c, X + 3, Y + 13, 10, 2, bk); r(c, X + 4, Y + 13, 8, 1, bl);   // base
-    tops(c, p, X, Y + 5, W);
   },
   // v299: the fossil skeleton on its plinth: each bone lit along its top and shaded under, ribs, a skull with a socket
   fossil: (c, X, Y, W, H, a, b) => {
@@ -824,7 +759,8 @@ const ART = {
     for (const [u, v] of [[13, 5], [3, 12], [12, 14]]) r(c, X + u, Y + v, 1, 1, a);
   },
   // v299: papers on the floor: two sheets fanned out, lines of writing, a curled corner and a shadow
-  papers: (c, X, Y, W, H, a, b) => {
+  papers: (c, X, Y, W, H, a, b, p) => {
+    if (p.top) return;   // 229: these sheets are something: a list, a rota, an open book
     r(c, X + 3, Y + 11, 9, 1, SHADE); r(c, X + 7, Y + 13, 8, 1, SHADE);
     r(c, X + 2, Y + 4, 9, 7, sh(a, 0.85)); r(c, X + 2, Y + 4, 9, 6, a); [6, 8].forEach((o) => r(c, X + 3, Y + o, o === 8 ? 4 : 6, 1, b));
     r(c, X + 6, Y + 7, 8, 6, '#cfc2a4'); r(c, X + 6, Y + 7, 8, 5, '#e8dcc0'); [9, 11].forEach((o) => r(c, X + 7, Y + o, o === 11 ? 3 : 6, 1, b));
@@ -852,12 +788,16 @@ export function drawRug(c, [x, y, w, h, [a, b], pat]) {
   for (let i = X + 3; i < X + W - 3; i += 3) { r(c, i, Y, 1, 2, a); r(c, i, Y + H - 2, 1, 2, a); }   // fringe
 }
 
+// 229: the piece as its kind draws it, then what its floor plan adds to it: a picture of its own (pic), a bed's quilt,
+// the things on it (top). render/decor/ has them all.
 export function drawPiece(c, p) {
-  const P = PIECES[p.k], [a, b] = p.c || P.c, X = p.x * T, Y = p.y * T;
-  if (p.pic) { drawWallPicture(c, p, p.w * T, p.h * T, b); return; }   // 229: a picture of its own (render/wallArt.js)
-  if (P.furn) {   // the farmhouse furniture art, one tile, centred along the block
-    for (let i = 0; i < p.w; i++) drawFurniture(c, X + i * T, Y + (p.h - 1) * T, { shape: P.furn, colors: [a, b] });
-    return;
+  const P = PIECES[p.k], [a, b] = p.c || P.c, X = p.x * T, Y = p.y * T, W = p.w * T, H = p.h * T;
+  if (p.pic) drawPicture(c, p, W, H, b);
+  else if (P.furn) for (let i = 0; i < p.w; i++) drawFurniture(c, X + i * T, Y + (p.h - 1) * T, { shape: P.furn, colors: [a, b] });   // the farmhouse furniture art, one tile, along the block
+  else {
+    ART[P.shape](c, X, Y, W, H, a, b, p, P);
+    if (p.hang && p.k === 'nets') HANGS[p.hang](c, X, Y + 3, W, H - 4);
   }
-  ART[P.shape](c, X, Y, p.w * T, p.h * T, a, b, p, P);
+  if (p.quilt) QUILTS[p.quilt](c, X + 1, Y + 14, W - 2, H - 18, a);
+  if (p.top && SURFACE[p.k]) drawTops(c, p, X, Y, W, H);
 }

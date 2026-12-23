@@ -17,6 +17,7 @@ New content (a crop, a neighbour, a building) is never polish: it goes on `ROADM
 
 ```bash
 node tools/polish_sweep.mjs
+node tools/decor_sheet.mjs      # every piece of decor indoors beside its note (WORLD_BUILDING.md, "Decor indoors")
 ```
 
 It plays the real game in Chromium: every map at morning and night, every season on the farm and in town, a phone-sized screen, and every save in `tests/saves/`. It writes `polish/report.md` (errors, failed loads, slow frames, layout spills) and a screenshot per stop in `polish/shots/`. It exits 1 on any error. `--quick` does one stop per map; `--maps farm,town` limits it. The `Polish sweep` GitHub workflow runs it on demand and every Monday and uploads the report.

@@ -1,0 +1,105 @@
+// 229: decor indoors shows what its note says (render/decor/). Every piece with a note uses a picture, things, a quilt or
+// something hung, or says its kind's own art is enough; and every one of those really changes what is drawn.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { INTERIORS, PIECES, doorOf, inView, interiorGrid, piecesOf, topRows } from '../src/data/interiors.js';
+import { VENUES } from '../src/data/venues.js';
+import { HANGS, PICS, QUILTS, SURFACE, THINGS, UP, picture } from '../src/render/decor/index.js';
+import { drawPiece } from '../src/render/interiors.js';
+
+const placed = [...Object.keys(INTERIORS), ...Object.keys(VENUES)].flatMap((id) => piecesOf(id).map((p) => ({ id, ...p })));
+const drawn = (p) => picture(p.pic, p.w * 16, p.h * 16, (p.c || PIECES[p.k].c)[1]);
+const PICTURED = ['painting', 'chart', 'plaque', 'board', 'sign'];
+
+test('every painting, map, trophy, board and sign has a picture of its own', () => {
+  for (const p of placed) if (PICTURED.includes(p.k)) assert.equal(PICS[p.pic], p.k, `${p.id}: ${p.k} at ${p.x},${p.y} (${p.pic})`);
+});
+
+test('every pic named in a floor plan exists, and none is left over', () => {
+  const used = new Set(placed.filter((p) => p.pic).map((p) => p.pic));
+  for (const p of placed) if (p.pic) assert.ok(PICS[p.pic], `${p.id}: no picture ${p.pic}`);
+  assert.deepEqual(Object.keys(PICS).filter((k) => !used.has(k)), []);
+  for (const p of placed) if (p.pic) assert.equal(PICS[p.pic] === 'floor', !p.wall, `${p.pic} is on the ${p.wall ? 'wall' : 'floor'}`);
+});
+
+test('pictures fill their piece, in real colours, and no two are alike', () => {
+  const seen = new Map();
+  for (const p of placed) {
+    if (!p.pic) continue;
+    const b = drawn(p), px = b.px.filter(Boolean);
+    assert.equal(b.w, p.w * 16); assert.equal(b.h, p.h * 16 + (p.wall ? 0 : UP));
+    assert.ok(px.every((c) => /^#[0-9a-f]{6}$/i.test(c)), `${p.pic} has a colour that is not one`);
+    assert.ok(new Set(px).size >= 5 && px.length > b.w * b.h * 0.2, `${p.pic} is nearly blank`);
+    const key = b.px.join();
+    assert.ok(!seen.has(key) || seen.get(key) === p.pic, `${p.pic} looks the same as ${seen.get(key)}`);
+    seen.set(key, p.pic);
+  }
+});
+
+test("the Wardens' Lodge shows its trophies whole: a slime, a bat, a crab and a ram, two tiles wide", () => {
+  const trophies = placed.filter((p) => p.id === 'lodge' && p.k === 'plaque');
+  assert.deepEqual(trophies.map((p) => p.pic).sort(), ['bat', 'crab', 'ram', 'slime']);
+  for (const p of trophies) { assert.equal(p.w, 2, p.pic); assert.ok(p.note, p.pic); }
+});
+
+test('every note on a wall can be read from somewhere you can stand', () => {
+  for (const id of [...Object.keys(INTERIORS), ...Object.keys(VENUES)]) {
+    const g = interiorGrid(id), [ex, ey] = doorOf(id).entry, reach = new Set([`${ex},${ey}`]), q = [[ex, ey]], read = new Set();
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const p of inView(id, x, y - 1)) read.add(p);
+      for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + i},${y + j}`; if (!reach.has(k) && g[y + j]?.[x + i] === 'h') { reach.add(k); q.push([x + i, y + j]); } }
+    }
+    for (const p of piecesOf(id)) if (p.wall && p.note) assert.ok(read.has(p), `${id}: ${p.pic || p.k} at ${p.x},${p.y} can be read`);
+  }
+});
+
+// What drawPiece paints, as a list of strokes: a stand-in for the canvas, with the clock stopped so nothing flickers.
+function strokes(p) {
+  const out = [], g = { fillStyle: '', globalAlpha: 1, save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, fillRect(...a) { out.push([this.fillStyle, ...a].join()); }, drawImage(cv, ...a) { out.push([cv.name || 'img', ...a].join()); } };
+  const was = [globalThis.document, performance.now];
+  globalThis.document = { createElement: () => ({ name: p.pic, getContext: () => ({ fillRect() {} }) }) }; performance.now = () => 0;
+  try { drawPiece(g, p); } finally { [globalThis.document, performance.now] = was; }
+  return out;
+}
+
+test('every piece with a note shows it: a picture, things, a quilt, something hung, or its own art by choice', () => {
+  for (const p of placed) if (p.note) assert.ok(p.pic || p.top || p.quilt || p.hang || p.plain, `${p.id}: ${p.k} at ${p.x},${p.y} says "${p.note}". Give it pic, top, quilt or hang, or plain: true if its own art already shows that (docs/WORLD_BUILDING.md)`);
+});
+
+test('every thing, quilt and hanging named in a floor plan has been drawn', () => {
+  for (const p of placed) {
+    for (const t of topRows(p).flat()) assert.ok(THINGS[t], `${p.id}: ${p.k} holds "${t}", which render/decor/things.js does not have`);
+    if (p.quilt) assert.ok(QUILTS[p.quilt], `${p.id}: no quilt ${p.quilt}`);
+    if (p.hang) assert.ok(HANGS[p.hang], `${p.id}: no hanging ${p.hang}`);
+  }
+});
+
+test('things sit on their piece: no more rows than it has room for, and none crammed', () => {
+  for (const p of placed) {
+    const rows = topRows(p); if (!rows.length) continue;
+    const at = `${p.id}: ${p.k} "${p.note || ''}"`, room = PIECES[p.k].shape === 'shelf' ? 3 : 1 + Math.floor((p.h * 16 - 6 - SURFACE[p.k](p.w * 16, p.h * 16)[0]) / 11);
+    assert.ok(rows.length <= Math.max(1, room), `${at} has ${rows.length} rows, room for ${room}`);
+    for (const row of rows) assert.ok(row.length <= p.w * 2, `${at}: ${row.length} things on ${p.w} tiles; two to a tile fit`);
+  }
+});
+
+test('nothing named in a floor plan is quietly ignored: taking it away changes the drawing', () => {
+  for (const p of placed) for (const o of ['pic', 'top', 'quilt', 'hang']) {
+    if (!p[o]) continue;
+    assert.notDeepEqual(strokes(p), strokes({ ...p, [o]: undefined }), `${p.id}: a ${p.k} does not draw its ${o}; add the kind to SURFACE in render/decor/index.js, or use another option`);
+  }
+});
+
+test('no two things, quilts or hangings are the same drawing', () => {
+  for (const [what, table, args] of [['thing', THINGS, [20, 20]], ['quilt', QUILTS, [0, 0, 14, 14, '#b5452f']], ['hanging', HANGS, [0, 0, 16, 12]]]) {
+    const seen = new Map();
+    for (const [name, draw] of Object.entries(table)) {
+      const out = [], g = { set fillStyle(c) { this.c = c; }, fillRect(...a) { out.push([this.c, ...a].join()); } };
+      draw(g, ...args);
+      assert.ok(out.length > 1, `${what} ${name} is empty`);
+      assert.ok(!seen.has(out.join(';')), `${what} ${name} is the same as ${seen.get(out.join(';'))}`);
+      seen.set(out.join(';'), name);
+    }
+  }
+});
