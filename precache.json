@@ -356,6 +356,7 @@
  "src/data/traditions.js",
  "src/data/homes.js",
  "src/data/scenes.js",
+ "src/systems/keepsakes.js",
  "src/data/gifts.js",
  "src/data/romance.js",
  "src/render/doings.js",

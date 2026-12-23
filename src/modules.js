@@ -338,6 +338,7 @@ export const GAME_MODULES = [
   './data/traditions.js',
   './data/homes.js',
   './data/scenes.js',
+  './systems/keepsakes.js',
   './data/gifts.js',
   './data/romance.js',
   './render/doings.js',

@@ -55,6 +55,7 @@ export const PIECES = {
   // on the walls
   window:     { name: 'window', shape: 'window', c: ['#e2707a', '#e8dcc0'], wall: true },
   painting:   { name: 'painting', shape: 'painting', c: ['#5d8a4a', '#c9a35a'], wall: true },
+  keepsake:   { name: 'shelf', shape: 'keepsake', c: ['#a5753f', '#6e4626'], wall: true },   // 232: by: whose; shows the latest gift they loved
   wallshelf:  { name: 'shelf', shape: 'wallshelf', c: ['#8a5a32', '#5c371e'], wall: true },
   cupboard:   { name: 'cupboard', shape: 'cupboard', c: ['#a5753f', '#6e4626'], wall: true },
   pegs:       { name: 'coat pegs', shape: 'pegs', c: ['#5f8fb5', '#6e4626'], wall: true },
@@ -124,7 +125,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ##w#uu###pp#w###w###  ',
-      '  ##w#uu######w##iw###  ',
+      '  ##w#uu##1###w##iw###  ',
       '  #csoccc#.HHf.#Bng.D#  ',
       '  #......#.....#B....#  ',
       '  #.rTTl.#Aqq..#t....#  ',
@@ -139,6 +140,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'ines' }],
       w: ['window', { c: ['#e9c46a', '#e8dcc0'] }],
       u: ['cupboard', { pic: 'cups', c: ['#c9955a', '#8a5a32'], note: 'Every cup in the cupboard is a different shape. None of them match, and Ines likes it that way.' }],
       c: ['counter', { c: ['#c9955a', '#e8dcc0'], top: ['bread', 'jar'] }],
@@ -184,7 +186,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w##FF#w###KKKK#w#  ',
-      '  ###wo####w###KKKK#w#  ',
+      '  ###wo###1w###KKKK#w#  ',
       '  #Rcsc.HH.xq#.BBB.LL#  ',
       '  #..........#..u..LL#  ',
       '  #.h...An........z..#  ',
@@ -199,6 +201,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'bram' }],
       w: ['window', { c: ['#5d7a4a', '#8a5a32'] }],
       F: ['plaque', { pic: 'pike', c: ['#7a8a5a', '#5c371e'], note: 'A pike, mounted on oak. The brass plate says only: Big one.' }],
       o: ['wallclock', { plain: true, note: 'He made the clock too. It runs two minutes fast, on purpose. "Early is on time."' }],
@@ -242,7 +245,7 @@ export const INTERIORS = {
       '                        ',
       '   ##################   ',
       '   ##w#NNNN#w####w###   ',
-      '   #Pw#NNNNuwh##iw###   ',
+      '   #Pw1NNNNuwh##iw###   ',
       '   #.......csRR#.nBB#   ',
       '   #.rMMMMl....#..BB#   ',
       '   #..MMMM....b.....#   ',
@@ -256,6 +259,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'odile' }],
       w: ['window', { c: ['#3f5f6e', '#e8eef2'] }],
       N: ['nets', { hang: 'boattags', note: 'Half-mended nets hang from hooks along the wall, each tagged with the name of a boat down south.' }],
       P: ['plaque', { pic: 'grayling', c: ['#8a7ab5', '#5c371e'], note: 'A grayling, mounted. The plate reads: First light, Summer 9. Her birthday fish.' }],
@@ -295,7 +299,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  #MMM#w#NN#wOO#RQQw##  ',
-      '  #MMM#w#NN#w######w##  ',
+      '  #MMM#w1NN#w######w##  ',
       '  #K..GS.DD.pJJ#Bn..t#  ',
       '  #......u.....#B....#  ',
       '  #..................#  ',
@@ -310,6 +314,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'tavi' }],
       M: ['chart', { pic: 'valley', c: ['#e8dcc0', '#b5452f'], note: 'The valley, drawn and redrawn. Some paths are in ink, most are still in pencil.' }],
       w: ['window', { c: ['#86b86a', '#e8dcc0'] }],
       N: ['chart', { pic: 'halfhollow', c: ['#f4ead2', '#5f8fb5'], note: 'The Hollow, as far down as anyone has charted. The bottom of the page is blank. "I want that page."' }],
@@ -350,7 +355,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ##w##w##w########w##  ',
-      '  ##wJ#wu#wh##ii###w##  ',
+      '  ##wJ#wu1wh##ii###w##  ',
       '  #SSScsc..RR#.nBBo.W#  ',
       '  #..........#..BB...#  ',
       '  #..........#......D#  ',
@@ -365,6 +370,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'nell' }],
       w: ['window', { c: ['#e2707a', '#f4ead2'] }],
       J: ['wallshelf', { top: ['heartstone', 'photo'], note: "A heartstone the size of a walnut, beside a photograph of a man with a miner's lamp and an enormous grin." }],
       u: ['cupboard', { c: ['#c9955a', '#8a5a32'] }],
@@ -410,7 +416,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#ppw######w#####  ',
-      '  ###w###wJ#####w#i###  ',
+      '  ###w1##wJ#####w#i###  ',
       '  #ocs......#.bn..D.W#  ',
       '  #.....h..A#.b......#  ',
       '  #....TT...#.t......#  ',
@@ -425,6 +431,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'rook' }],
       w: ['window', { c: ['#5f8fb5', '#c9b68e'] }],
       p: ['painting', { pic: 'redstripe', c: ['#3d6a8f', '#c9a35a'], note: "A fishing boat with a red stripe: his father's, and his grandfather's before that." }],
       J: ['wallshelf', { top: ['bottle', 'cup'], note: 'Nectarine wine, homemade, and a tin cup. No glass in this house but the windows.' }],
@@ -466,7 +473,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ##w#p#w#qq#w#i#w####  ',
-      '  ##w#p#w#JJ#w#M#w#I##  ',
+      '  ##w#p#w1JJ#w#M#w#I##  ',
       '  #C..........D..SS.g#  ',
       '  #..X...Q.TT........#  ',
       '  #........u.........#  ',
@@ -481,6 +488,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'esme' }],
       w: ['window', { c: ['#f4ead2', '#e8dcc0'] }],
       p: ['painting', { pic: 'spring', c: ['#5d8a4a', '#c9a35a'], note: 'The forest in spring, all new green.' }],
       q: ['painting', { pic: 'autumn', c: ['#e8862a', '#c9a35a'], note: 'The forest in autumn. She says it took three autumns to finish.' }],
@@ -526,7 +534,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#hh###w######w##  ',
-      '  ###w#hh###w#o####w##  ',
+      '  ###w#hh#1#w#o####w##  ',
       '  #BBB.kk....nbX#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....r...Y......qT.#  ',
@@ -541,6 +549,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'ysolde' }],
       w: ['window', { c: ['#a0a45a', '#f4ead2'] }],
       h: ['herbs', { hang: 'reeds', note: 'Reeds hung in bundles to dry, cut at dawn on the north shore.' }],
       o: ['wallclock', {}],
@@ -575,7 +584,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#hh###w######w##  ',
-      '  ###w#hh###w#o####w##  ',
+      '  ###w#hh#1#w#o####w##  ',
       '  #xxx.......nbX#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....r...Y......qT.#  ',
@@ -590,6 +599,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'ferran' }],
       w: ['window', { c: ['#5a6a3a', '#c9ccd6'] }],
       h: ['nets', { plain: true, note: 'Nets hung to dry from the rafters. They smell of the mere.' }],
       o: ['wallclock', { plain: true, note: 'Set twenty minutes fast, so he is only ten minutes late.' }],
@@ -625,7 +635,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#KK###w######w##  ',
-      '  ###w#pp###w#o####w##  ',
+      '  ###w#pp#1#w#o####w##  ',
       '  #HH..ss....nbW#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....r...Y......qT.#  ',
@@ -640,6 +650,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'tamsin' }],
       w: ['window', { c: ['#8a5a32', '#e8dcc0'] }],
       K: ['pegs', { pic: 'showbridle', c: ['#8a5a32', '#5c371e'], note: 'Halters, a lead rope and her mother\'s old show bridle.' }],
       p: ['painting', { pic: 'ribbons', c: ['#e2707a', '#c9a35a'], note: 'Ribbons from the coast fairs, before she came home.' }],
@@ -678,7 +689,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#tt###w######w##  ',
-      '  ###w#ii###w#o####w##  ',
+      '  ###w1ii2#3w#o####w##  ',
       '  #KKK.......nbW#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....r...Y......qT.#  ',
@@ -693,6 +704,9 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'aurel' }],
+      2: ['keepsake', { by: 'bryn' }],
+      3: ['keepsake', { by: 'pip' }],
       w: ['window', { c: ['#6e7a8a', '#e8dcc0'] }],
       t: ['tools', { pic: 'chisels', note: 'Chisels, a mallet and a level, each in its own loop. Aurel cleans them every evening.' }],
       i: ['painting', { pic: 'halfbridge', c: ['#8d8a84', '#c9a35a'], note: 'A drawing of a bridge, half built. The other half is still a question.' }],
@@ -733,7 +747,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#el###w######w##  ',
-      '  ###w#pp###w#o####w##  ',
+      '  ###w#pp1#2w#o####w##  ',
       '  #KKK.......nbW#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....r...Y......qT.#  ',
@@ -748,6 +762,8 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'hester' }],
+      2: ['keepsake', { by: 'wilmot' }],
       w: ['window', { c: ['#9a5a6a', '#f4ead2'] }],
       e: ['wallclock', { plain: true, note: 'A clock Wilmot built the year they married. It has never been a second out.' }],
       l: ['wallclock', { plain: true, note: 'Another clock. And, through the door, another. They all strike together.' }],
@@ -787,7 +803,7 @@ export const INTERIORS = {
       '                        ',
       '        ##########      ',
       '        ##w####pl#      ',
-      '        ###h##e###      ',
+      '        ###h##e1##      ',
       '        #b..HH...#      ',
       '        #b......x#      ',
       '        #D...A..x#      ',
@@ -802,6 +818,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'thorne' }],
       w: ['window', { c: ['#6e5a3a', '#f4ead2'] }],
       p: ['painting', { pic: 'hut', c: ['#7a8a6a', '#a5753f'], note: 'A painting of the hut by Esme. He says it flatters the roof.' }],
       l: ['wallshelf', { pic: 'carvings', note: 'Carvings: a hare, an owl, a very small Hale.' }],
@@ -826,7 +843,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#######w#####w##  ',
-      '  ######p#############  ',
+      '  ######p#1#2#########  ',
       '  #Qc....A.#..nb#DD.B#  ',
       '  #........#...b#...B#  ',
       '  #..TT....#....#....#  ',
@@ -841,6 +858,8 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'sabine' }],
+      2: ['keepsake', { by: 'emmet' }],
       w: ['window', { c: ['#5a6a7a', '#f4ead2'] }],
       p: ['painting', { pic: 'stationmaster', c: ['#3f4850', '#c9a35a'], note: 'Sabine\'s father in his stationmaster\'s cap, very serious.' }],
       Q: ['stove', {}],
@@ -875,7 +894,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ###w#MM###w#o####w##  ',
-      '  ###w#MM###w######w##  ',
+      '  ###w#MM#1#w######w##  ',
       '  #BBB.CC....nbX#cc.Q#  ',
       '  #.u.........b.#....#  ',
       '  #....h...Y......qT.#  ',
@@ -890,6 +909,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'kit' }],
       w: ['window', { c: ['#5f8fb5', '#c9ccd6'] }],
       M: ['chart', { pic: 'watering', c: ['#3d6a8f', '#f4ead2'], note: 'Blueprints for a machine that waters plants. You might need one, actually.' }],
       o: ['wallclock', { pic: 'openclock', note: 'A clock with its back off, ticking anyway.' }],
@@ -929,7 +949,7 @@ export const INTERIORS = {
       '                        ',
       '     ##############     ',
       '     ###w#pp##w#QQ#     ',
-      '     ###w#pp##w#QQ#     ',
+      '     ###w1pp##w#QQ#     ',
       '     #g.....Y....K#     ',
       '     #.A...M......#     ',
       '     #..F....qq.Y.#     ',
@@ -943,6 +963,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'lio' }],
       w: ['window', { c: ['#b5452f', '#e8dcc0'] }],
       p: ['painting', { pic: 'lanternnight', c: ['#e9c46a', '#3f3226'], note: 'A poster for a night at the Lantern. His name is at the bottom, very small.' }],
       Q: ['painting', { pic: 'patchwork', c: ['#e2707a', '#a5753f'], note: 'A patchwork quilt nailed over the wall, for the echo. It helps a little.' }],
@@ -976,7 +997,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  ##w#######w#CC####w#  ',
-      '  #hwuu#####w#CC##i#w#  ',
+      '  #hwuu####1w#CC##i#w#  ',
       '  #oscc#KKK.DD.G#Wbn.#  ',
       '  #....#....a...#.b..#  ',
       '  #....#............Q#  ',
@@ -991,6 +1012,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'pell' }],
       w: ['window', { c: ['#5d8a4a', '#e8dcc0'] }],
       u: ['cupboard', {}],
       h: ['herbs', { hang: 'lavender', c: ['#8a7ab5', '#6e4626'], note: 'Thyme and lavender, drying. Thyme for tea, lavender for the drawers.' }],
@@ -1033,7 +1055,7 @@ export const INTERIORS = {
       '                        ',
       '  ####################  ',
       '  #w#pp#w#MM####w#####  ',
-      '  #w####w#MMv#uuw#h###  ',
+      '  #w1###w#MMv#uuw#h###  ',
       '  #g.HHf.#.ee#ccs.RRP#  ',
       '  #......#...#.......#  ',
       '  #.............rttl.#  ',
@@ -1048,6 +1070,7 @@ export const INTERIORS = {
       '                        ',
     ],
     key: {
+      1: ['keepsake', { by: 'juno' }],
       w: ['window', { c: ['#c96a4a', '#e8dcc0'] }],
       p: ['painting', { pic: 'city', c: ['#7d8590', '#c9a35a'], note: 'A postcard of the city, blown up and framed. "Someday."' }],
       M: ['chart', { pic: 'mailroutes', c: ['#e8dcc0', '#b5452f'], note: 'Every mail route in the valley. The long way past your farm is marked twice.' }],
@@ -1114,7 +1137,7 @@ export function inView(id, tx, ty, up = true) {
   const first = at(ty), seen = first ? [first] : [], g = interiorGrid(id);
   let y = ty;
   if (up) while (!at(y)?.wall && at(y)) y--;   // past the furniture standing against it
-  if (up) for (; g[y]?.[tx] === 'I' && y > 1; y--) { const p = at(y); if (p?.wall && p.note && !seen.includes(p)) seen.push(p); }
+  if (up) for (; g[y]?.[tx] === 'I' && y > 1; y--) { const p = at(y); if (p?.wall && (p.note || p.by) && !seen.includes(p)) seen.push(p); }
   return seen;
 }
 

@@ -16,6 +16,7 @@ import { TRASH } from '../data/angling.js';
 import { addPoints, giftTier, hearts } from './npcs.js';
 import { CANDIDATES } from '../data/romance.js';
 import { GIFT_POINTS } from '../data/gifts.js';
+import { keep } from './keepsakes.js';
 import { today, dateParts, fmtTime } from '../core/time.js';
 import { PRODUCE } from '../data/crops.js';
 import { FORAGE } from '../data/forage.js';
@@ -248,6 +249,7 @@ export function giveExchange(item) {
   S.bag[item]--;
   const tier = giftTier(def, item), pts = GIFT_POINTS[tier] * f.exchange.mult;
   addPoints(id, pts);
+  keep(id, item, tier);   // 232
   const back = f.exchange.presents[(today().year * 5 + S.day) % f.exchange.presents.length];
   addItem(back);
   S.festivals[entryKey(f)] = { to: id, item, tier, got: back };

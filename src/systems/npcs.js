@@ -28,6 +28,7 @@ import { floatOn } from '../data/traditions.js';
 import { buff } from './buffs.js';
 import { HOMES, homeMap, SPOUSE_HOME } from '../data/homes.js';
 import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
+import { keep } from './keepsakes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
 import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
 import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShift, SEATED_HEAD } from '../render/sprites.js';
@@ -511,7 +512,7 @@ export function giveGift(n, item) {
   emit('gift:given', { id: n.id, item, kind });   // 180h: your face falls at a hated one (systems/faces.js)
   gain(n.id, GIFT_POINTS[kind] * (bday ? BIRTHDAY_MULT : 1));
   st.known = { ...(st.known || {}), [item]: kind };   // v48: shown in the social menu
-  const extra = applyReward(n);
+  const extra = [applyReward(n), keep(n.id, item, kind)].filter(Boolean).join(' ');   // 232: a loved one goes on their shelf
   changed();
   const name = ITEMS[item].name.toLowerCase(), an = /^[aeiou]/.test(name);
   const said = d.react[kind].replace(/\b([Aa]) \{item\}/g, (_, a) => `${an ? `${a}n` : a} ${name}`).replace('{item}', name);   // v48: a/an

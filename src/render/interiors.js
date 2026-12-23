@@ -6,6 +6,8 @@ import { T } from '../core/constants.js';
 import { r, blink } from './pixel.js';
 import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
+import { ITEM_KIND } from '../data/bag.js';
+import { iconCanvas } from './itemIcons.js';
 import { PIECES, roomAt, topRows } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
@@ -306,6 +308,15 @@ const ART = {
     r(c, X + 2, y, W - 4, h, b); r(c, X + 3, y + 1, W - 6, h - 2, '#bcd4e6');
     r(c, X + 3, y + h - 6, W - 6, 5, a); r(c, X + 5, y + h - 9, 4, 4, a); r(c, X + W - 7, y + 3, 3, 3, '#f6cf74');
     r(c, X + 2, y + h, W - 4, 1, SHADE);
+  },
+  // 232: a small box shelf with a cloth on it, for the latest gift its owner loved (systems/keepsakes.js)
+  keepsake: (c, X, Y, W, H, a, b, p) => {
+    r(c, X - 1, Y - 2, 18, 18, sh(b, 0.7)); r(c, X, Y - 1, 16, 15, '#2e221a'); r(c, X, Y - 1, 16, 2, '#1f1610');
+    r(c, X - 1, Y - 2, 18, 1, sh(a, 1.25)); r(c, X - 1, Y - 1, 1, 15, a); r(c, X + 16, Y - 1, 1, 15, b);
+    r(c, X + 2, Y + 13, 12, 1, '#f4ead2'); r(c, X - 2, Y + 14, 20, 2, a); r(c, X - 2, Y + 14, 20, 1, sh(a, 1.25)); for (let i = 2; i < 14; i += 2) r(c, X + i, Y + 14, 1, 1, '#f4ead2');
+    r(c, X - 1, Y + 16, 18, 1, SHADE);
+    const gift = G.S?.npcs?.[p.by]?.shown;
+    if (gift) c.drawImage(iconCanvas(gift, ITEM_KIND[gift]), X, Y - 1);
   },
   // v299: a wall shelf: a lit board on two carved brackets, its shadow on the wall
   wallshelf: (c, X, Y, W, H, a, b, p) => {
