@@ -17,7 +17,7 @@ export const GLYPHS = {
   museum: pad(['', '......kk', '....kkwwkk', '..kkwwwwwwkk', '.kkkkkkkkkkkk', '..ksk.ksk.ksk', '..ksk.ksk.ksk', '..ksk.ksk.ksk', '..ksk.ksk.ksk', '.kkkkkkkkkkkk', 'kkkkkkkkkkkkkk']),
   notes: pad(['', '...kkkkkkkk', '...kcccccckk', '...kckkkckcck', '...kccccckkkk', '...kckkkkkcck', '...kccccccccck', '...kckkkkkkcck', '...kccccccccck', '...kkkkkkkkkk']),
   achievements: pad(['', '....kk...kk', '....krk.krk', '.....krkrk', '......kkk', '.....kYYYk', '....kYYyYYk', '....kYyYyYk', '....kYYyYYk', '.....kYYYk', '......kkk']),
-  completion: pad(['', '', '.............kk', '............kGk', '...........kGk', '..kk......kGk', '..kGk....kGk', '...kGk..kGk', '....kGkkGk', '.....kGGk', '......kk']),
+  completion: pad(['', '..kkkkkkkkkkkk', '..kcccccccccck', '..kccccccccggk', '..kcccccccggck', '..kcggccccggck', '..kccggccggcck', '..kcccggggccck', '..kccccggcccck', '..kcccccccccck', '..kkkkkkkkkkkk']),   // 236: on paper, so it shows on a brown tab
   hints: pad(['', '.....kkkkk', '....kYYYYYk', '...kYYwYYYYk', '...kYYYYYYYk', '...kYYYYYYYk', '....kYYYYYk', '.....kYYYk', '.....kkkkk', '.....ksssk', '.....kkkkk']),
   creatures: pad(['', '', '', '......kkkk', '....kkGGGGkk', '...kGGGGGGGGk', '..kGGwkGGwkGGk', '..kGGkkGGkkGGk', '..kGGGGGGGGGGk', '..kgGGGGGGGGgk', '...kkkkkkkkkk']),
   calendar: pad(['', '..k.k...k.k', '.kkkkkkkkkkkk', '.krrrrrrrrrrk', '.kkkkkkkkkkkk', '.kckckckckcck', '.kcccccccccck', '.kckckckckcck', '.kcccccccrcck', '.kckckckckcck', '.kkkkkkkkkkkk']),

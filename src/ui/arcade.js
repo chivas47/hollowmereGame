@@ -1,10 +1,11 @@
 // v70: the arcade cabinets in the tavern. A canvas in the dialog, its own keys while a game runs.
 import { on, emit } from '../core/events.js';
-import { ARCADE } from '../data/theatre.js';
+import { ARCADE, howToPlay } from '../data/theatre.js';
 import { SCREEN, newCrows, stepCrows, newRunner, stepRunner, padKeys } from '../systems/arcade.js';
 import { best, prized, arcadeScore } from '../systems/theatre.js';
 import { drawCrows, drawRunner } from '../render/arcade.js';
 import { openModal, closeModal, modalOpen } from './modal.js';
+import { onTouch } from '../core/controls.js';
 import { $ } from './dom.js';
 
 const GAMES = { crows: { make: newCrows, step: stepCrows, draw: drawCrows }, runner: { make: newRunner, step: stepRunner, draw: drawRunner } };
@@ -13,13 +14,13 @@ let run = null;   // { key, s, keys, canvas, last, done }
 
 function cabinets() {
   stop();
-  const rows = Object.entries(ARCADE).map(([k, a]) => `<div class="shoprow"><div><b>${a.name}</b><span>${a.text} Best ${best(k)}. ${prized(k) ? 'Prize ticket won.' : `Beat ${a.target} for a prize ticket.`}</span></div><div class="btns"><button data-arcade="${k}">Play</button></div></div>`).join('');
+  const rows = Object.entries(ARCADE).map(([k, a]) => `<div class="shoprow"><div><b>${a.name}</b><span>${howToPlay(a, onTouch())} Best ${best(k)}. ${prized(k) ? 'Prize ticket won.' : `Beat ${a.target} for a prize ticket.`}</span></div><div class="btns"><button data-arcade="${k}">Play</button></div></div>`).join('');
   openModal(`<h2>The arcade cabinets</h2><p class="role">Two painted cabinets hum in the corner of the tavern. Free to play.</p>${rows}`, [['Back', () => { stop(); emit('ui:tavern'); }], ['Leave', () => { stop(); closeModal(); }, true]]);
 }
 
 function play(key) {
   const a = ARCADE[key];
-  openModal(`<h2>${a.name}</h2><canvas id="arcade" width="${SCREEN.w}" height="${SCREEN.h}" style="width:100%;max-width:${SCREEN.w * 2}px;image-rendering:pixelated;touch-action:none;display:block;margin:0 auto"></canvas><p class="role">${a.text}</p>`,
+  openModal(`<h2>${a.name}</h2><canvas id="arcade" width="${SCREEN.w}" height="${SCREEN.h}" style="width:100%;max-width:${SCREEN.w * 2}px;image-rendering:pixelated;touch-action:none;display:block;margin:0 auto"></canvas><p class="role">${howToPlay(a, onTouch())}</p>`,
     [['Cabinets', cabinets], ['Leave', () => { stop(); closeModal(); }, true]]);
   document.activeElement?.blur();   // Space throws seeds, not the focused button
   const canvas = $('#arcade');
