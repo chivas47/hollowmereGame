@@ -71,6 +71,14 @@ To add decor:
 5. `node --test tests/decor.test.mjs`. It fails when a note has nothing to show it, a name is not drawn, an option is
    ignored by the piece it is on, things are crammed or fall off, or two pictures are the same.
 
+**The year (roadmap 231).** Windows, hearths, `flowers` pots and vases follow the date by themselves, with nothing to set in
+the plan: `systems/indoors.js` works out `G.outlook` for each view and `render/decor/seasons.js` draws from it. The view
+outside is by season (sand and a cactus in the desert), `SILLS`, `POTS` and `POSY` hold a season's plants, and `DRESS` holds
+one entry per festival: what hangs on its garland and what stands on the sill. **A new festival needs an entry in `DRESS`**;
+the tests fail without one. Rooms are dressed from `DRESS_DAYS` before the festival (`data/festivals.js`), except the
+farmhouse and the desert. A sill's plant goes by the window's column: every third column stays bare.
+`node tools/decor_sheet.mjs --only seasons` draws every season and festival on one sheet.
+
 ## The pass for each change
 
 1. **Sketch the place first, in words and a grid.** Before code: what the map is for, who lives or works

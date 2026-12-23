@@ -7,6 +7,8 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
+import { dateParts } from '../core/time.js';
+import { dressedFor } from '../data/festivals.js';
 import { underSky } from '../data/weather.js';
 import { PIECES, piecesOf, topRows } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
@@ -42,6 +44,15 @@ addUpdater(() => {
   G.indoorRain = inside && (S.weather === 'rain' || S.weather === 'storm') && underSky(outside(S.map));
   G.fires = inside ? lightsHere().filter((l) => l.fire) : [];
 });
+
+// 231: what a room shows of the year (render/decor/seasons.js). Your own house you dress yourself; the desert has no
+// seasons, and nobody there keeps the village's festivals.
+export function outlookOf(map, { day, weather }) {
+  if (MAPS[map]?.base !== 'house') return null;
+  const date = dateParts(day), out = outside(map), dry = out === 'desert', own = map === 'house';
+  return { season: date.season, dry, snowing: weather === 'snow' && underSky(out), festival: own || dry ? null : dressedFor(date)?.key || null, own };
+}
+addLayer(8, () => { G.outlook = outlookOf(mapNow(), G.S); });   // for each view, before anything indoors is drawn: two farmers can be in two rooms
 
 // The farmhouse windows hang on its wall like a cottage's.
 addLayer(9, (c) => {

@@ -8,6 +8,7 @@ import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
 import { PIECES, roomAt, topRows } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
+import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
 import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
@@ -263,6 +264,7 @@ const ART = {
     const f = blink(180, 3);
     r(c, X + 8, Y + H - 8, W - 16, 4, '#e8862a'); r(c, X + 10 + (f ? 1 : 0), Y + H - 11, W - 20, 4, '#ffd46a'); r(c, X + W / 2 - 1, Y + H - 13 + (f ? 1 : 0), 2, 3, '#fff3c4');
     r(c, X - 1, Y + H - 2, W + 2, 2, '#6a6e72'); r(c, X - 1, Y + H - 2, W + 2, 1, '#8d9196');   // the hearthstone
+    if (G.outlook?.festival) drawGarland(c, X - 1, Y - 1, W + 2, G.outlook.festival);   // 231
   },
   // v299: a slatted crate: planks with dark gaps, nail heads, corner posts and a lit rim
   crate: (c, X, Y, W, H, a, b, p) => {
@@ -284,16 +286,20 @@ const ART = {
     r(c, X + 3, Y + 8, 10, 1, al); r(c, X + 3, Y + 9, 10, 1, a);   // the rim
   },
   // ---- on the walls ----
-  window: (c, X, Y, W, H, a, b) => {
+  // 231: the season outside (decor/seasons.js); in a room that is not yours, something on the sill and a festival's garland
+  window: (c, X, Y, W, H, a, b, p) => {
     const t = G.S?.time ?? 720, night = t < 360 || t >= 1170, dusk = t >= 1080 && t < 1170;
     const wet = G.indoorRain, sky = night ? '#1e2a44' : wet ? (dusk ? '#8a7a7e' : '#7f93a3') : dusk ? '#e89a6a' : '#a3cfe6';
     r(c, X + 2, Y + 2, W - 4, H - 5, b); r(c, X + 3, Y + 3, W - 6, H - 7, sky);
-    if (!night) { if (!wet) r(c, X + 4, Y + 4, 3, 2, 'rgba(255,255,255,.55)'); r(c, X + 3, Y + H - 9, W - 6, 3, wet ? '#5f7a5a' : dusk ? '#c97a4a' : '#86b86a'); }
-    else if (!wet && blink(900, 4)) r(c, X + W - 7, Y + 5, 1, 1, '#fffbe8');
+    const out = G.outlook || {};
+    if (!night && !wet) r(c, X + 4, Y + 4, 3, 2, 'rgba(255,255,255,.55)');
+    drawView(c, X + 3, Y + 3, W - 6, H - 7, out, night ? 'night' : dusk ? 'dusk' : wet ? 'wet' : 'day');
+    if (night && !wet && blink(900, 4)) r(c, X + W - 7, Y + 5, 1, 1, '#fffbe8');
     if (wet) rainOnGlass(c, X + 3, Y + 3, W - 6, H - 7, night);   // v100
     r(c, X + W / 2 - 1, Y + 3, 2, H - 7, b); r(c, X + 3, Y + Math.floor(H / 2) - 2, W - 6, 2, b);
     r(c, X + 1, Y + H - 4, W - 2, 3, b); r(c, X + 1, Y + H - 4, W - 2, 1, GLINT);   // sill
     r(c, X, Y + 1, 3, H - 6, a); r(c, X + W - 3, Y + 1, 3, H - 6, a); r(c, X, Y, W, 2, '#6e4626');   // curtains on a rail
+    if (!out.own) { if (H > T) drawSill(c, p, X + 8, Y + H - 4, out); if (out.festival) drawGarland(c, X, Y + 1, W, out.festival); }
   },
   painting: (c, X, Y, W, H, a, b) => {
     const y = Y + (H > T ? 3 : 2), h = H - (H > T ? 7 : 5);
@@ -794,6 +800,7 @@ export function drawRug(c, [x, y, w, h, [a, b], pat]) {
 export function drawPiece(c, p) {
   const P = PIECES[p.k], [a, b] = p.c || P.c, X = p.x * T, Y = p.y * T, W = p.w * T, H = p.h * T;
   if (p.pic) drawPicture(c, p, W, H, b);
+  else if (p.k === 'flowers' && POTS[G.outlook?.season]) POTS[G.outlook.season](c, X, Y, a, b);   // 231
   else if (P.furn) for (let i = 0; i < p.w; i++) drawFurniture(c, X + i * T, Y + (p.h - 1) * T, { shape: P.furn, colors: [a, b] });   // the farmhouse furniture art, one tile, along the block
   else {
     ART[P.shape](c, X, Y, W, H, a, b, p, P);

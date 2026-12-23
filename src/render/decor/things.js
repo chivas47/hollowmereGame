@@ -1,7 +1,9 @@
 // 229: small things: on tables and shelves, in baskets and crates. (c, x, y): c the canvas, drawn centred on x, its foot at y,
 // about 8 px wide and up to 10 tall. A floor plan names them in a piece's `top`; they work in every piece that SURFACE
 // (render/decor/index.js) gives a place to, so one drawing here serves every room.
+import { G } from '../../core/game.js';
 import { r, blink } from '../pixel.js';
+import { POSY } from './seasons.js';
 
 const spice = (k, l) => (c, x, y) => { r(c, x - 2, y - 5, 5, 5, '#c8dce4'); r(c, x - 2, y - 4, 5, 4, k); r(c, x - 2, y - 4, 1, 3, l); r(c, x - 2, y - 6, 5, 1, '#8a5a32'); };   // a jar of it
 const INK = '#2b211a', CREAM = '#f4ead2';
@@ -17,7 +19,7 @@ export const THINGS = {
   books: (c, x, y) => { ['#b5452f', '#5f8fb5', '#5d8a4a', '#e9c46a'].forEach((k, i) => r(c, x - 4 + i * 2, y - 6 + (i % 2), 2, 6 - (i % 2), k)); },
   smoker: (c, x, y) => { r(c, x - 2, y - 6, 4, 6, '#8d939a'); r(c, x - 1, y - 8, 2, 2, '#5c6268'); r(c, x + 2, y - 3, 3, 2, '#8a5a32'); },
   plate: (c, x, y) => { r(c, x - 3, y - 2, 6, 2, CREAM); r(c, x - 2, y - 3, 4, 1, '#c96a4a'); },
-  vase: (c, x, y) => { r(c, x - 1, y - 5, 3, 5, '#5f8fb5'); r(c, x - 2, y - 8, 2, 2, '#e2707a'); r(c, x + 1, y - 9, 2, 2, '#e9c46a'); r(c, x, y - 7, 1, 2, '#5d8a4a'); },
+  vase: (c, x, y) => { const [k, l, g] = POSY[G.outlook?.season] || POSY.Summer; r(c, x - 1, y - 5, 3, 5, '#5f8fb5'); r(c, x - 2, y - 8, 2, 2, k); r(c, x + 1, y - 9, 2, 2, l); r(c, x, y - 7, 1, 2, g); },
   inkpot: (c, x, y) => { r(c, x - 2, y - 3, 3, 3, INK); r(c, x + 1, y - 7, 1, 5, CREAM); },
   paper: (c, x, y) => { r(c, x - 4, y - 2, 7, 2, CREAM); r(c, x - 3, y - 2, 5, 1, '#c9b68e'); },
   scroll: (c, x, y) => { r(c, x - 4, y - 2, 8, 2, '#e8dcc0'); r(c, x - 4, y - 3, 1, 3, '#a5753f'); r(c, x + 3, y - 3, 1, 3, '#a5753f'); },
