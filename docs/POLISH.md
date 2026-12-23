@@ -153,11 +153,11 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 96 | 2 | Top row, phones held sideways under 740 px | The clock ran under the Menu button. | phone review, 22 December 2026 | fixed in 207 |
 | 97 | 2 | The Bag, phones | The first item was below the screen: y 778 of 560 upright, 434 of 390 sideways. | phone review, 22 December 2026 | fixed in 207 |
 | 98 | 1 | Placing a building, phones | No way to stop: the notice said to press Escape, and Menu opened the menu. | phone review, 22 December 2026 | fixed in 207 |
-| 99 | 2 | Journal, Map tab, phones | The place buttons' second lines ("6 here", "! 4 quests") are dark green and dark orange on brown, all but unreadable. | ui-phone-journalBtn-map.png (sweep, 23 December 2026) | open |
-| 100 | 2 | The Bag, phones | The tab row does not scroll to the open tab: on Tools, Wardrobe and Fish log no tab looks open. The Journal's does (ui/museum.js scrollIntoView). | ui-phone-bagBtn-fish.png (sweep, 23 December 2026) | open |
-| 101 | 3 | The Bag's Fish log, touch screens | It says "hover for where", which a touch screen cannot do. | ui-phone-bagBtn-fish.png (sweep, 23 December 2026) | open |
-| 102 | 3 | Menu pages taller than the screen (Controls; Sound on phones) | The page runs off the bottom with no frame and Undo and Resume out of sight; the dialogs pin theirs. | ui-menuBtn-controls.png, ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | open |
-| 103 | 3 | Menu, Sound and Display, phones | The "100%" of most sliders wraps onto a line of its own. | ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | open |
+| 99 | 2 | Journal, Map tab, phones | The place buttons' second lines ("6 here", "! 4 quests") are dark green and dark orange on brown, all but unreadable. | ui-phone-journalBtn-map.png (sweep, 23 December 2026) | fixed in 213 |
+| 100 | 2 | The Bag, phones | The tab row does not scroll to the open tab: on Tools, Wardrobe and Fish log no tab looks open. The Journal's does (ui/museum.js scrollIntoView). | ui-phone-bagBtn-fish.png (sweep, 23 December 2026) | fixed in 213 |
+| 101 | 3 | The Bag's Fish log, touch screens | It says "hover for where", which a touch screen cannot do. | ui-phone-bagBtn-fish.png (sweep, 23 December 2026) | fixed in 213 |
+| 102 | 3 | Menu pages taller than the screen (Controls; Sound on phones) | The page runs off the bottom with no frame and Undo and Resume out of sight; the dialogs pin theirs. | ui-menuBtn-controls.png, ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | fixed in 213 |
+| 103 | 3 | Menu, Sound and Display, phones | The "100%" of most sliders wraps onto a line of its own. | ui-phone-menuBtn-sound.png (sweep, 23 December 2026) | fixed in 213 |
 | 104 | 2 | Farm trees, winter | Grown trees float: the bare trunk ends several pixels above its shadow. In the other seasons it stands on it. | farm-Winter.png, farm-snow.png (sweep, 23 December 2026) | open |
 | 105 | 2 | The Wilds, night | Bramble sprites, which walk and do not fly, can stand on the pond (6 of 160 positions sampled over 6 s). Cause not traced. | wilds-night.png (sweep, 23 December 2026) | open |
 | 106 | 3 | The mere | The pier is a strip of dirt path over the water, as the beach's was before 210. | mere-morning.png (sweep, 23 December 2026) | open |
@@ -167,3 +167,4 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 110 | 3 | The Gilded Dune, prize counter | The Dealer's hat is pictured as a shirt. | dlg-casino.png (sweep, 23 December 2026) | open |
 | 111 | 3 | The Gilded Dune | Of the two plants either side of the rug, one stands on it and one beside it. | inside_casino-morning.png (sweep, 23 December 2026) | open |
 | 112 | 4 | The polish sweep (tool) | Since 198 an event's error is thrown on its own, so the 13 dialogs that need a target (chest, sign, tailor...) count as page errors on desktop and again on phone, and the sweep always exits 1. Tool fix. | report.md (sweep, 23 December 2026) | open |
+| 113 | 3 | Menu, touch screens | "Undo U" and "HUD: full V" name keyboard keys (as find 94 did elsewhere). | ui-phone-menuBtn-display.png (sweep, 23 December 2026) | fixed in 213 |

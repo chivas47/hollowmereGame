@@ -139,7 +139,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 
 /* Thumb controls, only on touch screens */
 .dpad,#use{user-select:none;-webkit-user-select:none}
-@media (pointer:coarse){.menubar kbd{display:none}}
+@media (pointer:coarse){.menubar kbd,#menu .ghost kbd{display:none}}
 .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;touch-action:none}
 .dpad button{background:var(--panel);border:2px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 1px var(--frame-hi);color:var(--cream);font-size:22px;touch-action:none;cursor:pointer}
 .dpad button.on{background:var(--seam);border-color:var(--harvest)}
@@ -656,9 +656,12 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #menu .mpage .ghost[aria-pressed="false"]{background:linear-gradient(180deg,#8a7a68,#6a5a4a)}
 #menu .mpage .ghost:focus-visible,#menu .mfoot button:focus-visible,#menu .cardhead button:focus-visible{outline:3px solid #ffe08a;outline-offset:1px}
 #menu .mfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+/* 213: Undo and Resume stay in sight on a page taller than the screen, as a dialog's buttons do (14 px: the card's padding) */
+#menu .card.board{scroll-padding-bottom:84px}
+#menu .card.board > .mfoot{position:sticky;bottom:-14px;z-index:1;margin:12px -8px -14px;padding:10px 8px 14px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px}
 #menu .mfoot button.primary{background:linear-gradient(180deg,#f0c860,#d9a43a);color:var(--ink);border-color:#8a6420;font-weight:600;text-align:center;min-width:120px}
 #menu .mpage section.debug button{background:var(--wood2)}
-@media (max-width:560px){#menu .mhub{grid-template-columns:repeat(2,1fr)}#menu .mtile{min-height:88px}#menu h2.ribbon{font-size:22px;padding:6px 24px}}
+@media (max-width:560px){#menu .mpage .ghost.slider input{flex-basis:60px}#menu .mhub{grid-template-columns:repeat(2,1fr)}#menu .mtile{min-height:88px}#menu h2.ribbon{font-size:22px;padding:6px 24px}}
 /* v273: notices that arrive while the menu is open sit under its header as small dark notes (ui/toast.js). */
 #menu .toasts.incard{position:static;margin:0 0 8px;padding:0;background:none;width:auto}
 #menu .toasts.incard .toast{color:var(--cream);background:rgba(42,28,16,.92);border-color:#b8986a}
@@ -688,6 +691,13 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .bagside,#modal2 .bagside{background:#efe0bc;box-shadow:0 -10px 12px -8px rgba(90,60,20,.35)}
 #modal .toasts.incard,#modal2 .toasts.incard{background:none}
 #modal .toasts.incard .toast,#modal2 .toasts.incard .toast{color:#f4ead2;background:rgba(42,28,16,.92)}
+/* 213: the map's list of places on wooden plaques: its second lines light enough to read, and the place you are in gold */
+#modal .card .wm span,#modal2 .card .wm span{color:#cdeb9a}
+#modal .card .wm em,#modal2 .card .wm em{color:#ffd98a}
+#modal .card .wm.here,#modal2 .card .wm.here{background:linear-gradient(180deg,#f0c860,#d9a43a);color:#3a2a1a;border-color:#8a6420}
+#modal .card .wm.here span,#modal2 .card .wm.here span,#modal .card .wm.here em,#modal2 .card .wm.here em{color:#3a2a1a}
+/* 213: the fish log's line about the fish you pick, in view above the grid */
+.fishsay{position:sticky;top:-12px;z-index:1;min-height:1.4em;padding:4px 0;background:#efe0bc}
 /* v274: the journal marks its open tab by disabling it; read it as the chosen tab, not a switched-off one. */
 #modal .card button[data-jtab]:disabled,#modal2 .card button[data-jtab]:disabled{opacity:1;cursor:default;background:linear-gradient(180deg,#f0c860,#d9a43a);color:#3a2a1a;border-color:#8a6420}
 /* v308 (roadmap 100): the guided first day: one line at the top of the field, the key to press, a pulsing slot */
