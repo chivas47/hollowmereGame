@@ -811,7 +811,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 218 | Weapon arcs ahead of you | polish | done ([#616](https://github.com/chivas47/hollowmereGame/pull/616)) | Nuno (23 December 2026): "polish weapon effects, make no sense that the sword has an arch backwards". The spin's arc (SPIN_ARC) and the side-on chop's wind-up (CHOP.over). |
 | 219 | Tool hits land on the tile, facing up | polish | done | Second sweep of 23 December 2026: find 115. docs/POLISH.md. |
 | 220 | Rails, a bridge and banks | polish | needs decision | Second sweep of 23 December 2026: finds 116 to 118. docs/POLISH.md. |
-| 221 | Edge trees and weeds in season | polish | needs decision | Second sweep of 23 December 2026: finds 119, 120. docs/POLISH.md. |
+| 221 | Edge trees and weeds in season | polish | done | Second sweep of 23 December 2026: finds 119, 120. docs/POLISH.md. |
 | 222 | Small screens and wording | polish | needs decision | Second sweep of 23 December 2026: finds 122 to 124. docs/POLISH.md. |
 | 223 | Pictures for food, bobbers and books | polish | needs decision | Second sweep of 23 December 2026: find 125. The largest batch: about 40 small drawings. docs/POLISH.md. |
 | 224 | The creature sweep fails loudly | polish | needs decision | Second sweep of 23 December 2026: find 126 (tool). docs/POLISH.md. |

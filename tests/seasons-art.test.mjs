@@ -26,3 +26,8 @@ test('the desert and dig site are dry; the beach keeps its green border', () => 
   assert.ok(MAPS.desert.dry && MAPS.digsite.dry && !MAPS.beach.dry);
   for (const k of ['tr', 'trd', 'trl']) assert.match(DRY_TREES[k], /^#[0-9a-f]{6}$/i);
 });
+
+// 221: weeds stayed summer green on autumn's tan ground.
+test('weeds and grass turn in autumn and winter', () => {
+  for (const kind of ['weeds', 'grass']) for (const s of ['Autumn', 'Winter']) assert.ok(SEASON_WASH[kind][s], `${kind}: ${s}`);
+});

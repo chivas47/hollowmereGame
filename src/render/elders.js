@@ -31,7 +31,10 @@ export function elderBrushes(size, look, p, shine) {
   // crown
   const tones = [mix(p.trd, '#101c26', 0.5), mix(p.trd, '#101c26', 0.2), p.tr, mix(p.trl, shine.leaf, 0.15), mix(p.trl, shine.leaf, 0.6)];
   const clumps = CROWNS[look].map(([x, y, r]) => [x * w, y * h * 0.94 + 1, r * w * 0.86]);
-  for (const [i, c] of clumps.entries()) b.leaves([[c[0], c[1] + 1.4, c[2] + 0.4]], tones.slice(0, 2), look * 17 + i).leaves([c], tones, look * 29 + i + 3);
+  for (const [i, c] of clumps.entries()) {
+    b.leaves([[c[0], c[1] + 1.4, c[2] + 0.4]], tones.slice(0, 2), look * 17 + i).leaves([c], tones, look * 29 + i + 3);
+    if (p.snow) b.drift(c, look * 29 + i + 3);   // 221: on every clump, as on the small trees beside them; before, only a line along the top
+  }
   b.outline(0.5);
   if (p.snow) b.snow(2);
   // what glows: buds among the leaves, each with a soft cross of light

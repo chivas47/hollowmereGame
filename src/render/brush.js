@@ -61,6 +61,15 @@ export class Brush {
     }
     return this;
   }
+  // 221: snow lying on the upper side of each clump of leaves ([cx, cy, r]), its lower edge broken and in shadow.
+  drift([cx, cy, rad], seed = 1) {
+    const R = rng(seed * 6007 + 29);
+    for (let x = Math.floor(cx - rad * 0.8); x <= cx + rad * 0.8; x++) {
+      const a = (x - cx) / rad, top = cy - rad * Math.sqrt(1 - a * a) * 0.92, deep = rad * 0.62 * (1 - a * a * 0.9) + (R() - 0.5) * 3;
+      for (let y = Math.floor(top) - 1; y <= top + deep; y++) if (this.at(x, y)) this.dot(x, y, y > top + deep - 1.6 ? SNOW_LOW : SNOW);
+    }
+    return this;
+  }
   // Paints it with its top left at (X, Y), a run of one colour at a time.
   paint(g, X, Y) {
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w;) {

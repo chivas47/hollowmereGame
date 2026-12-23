@@ -173,8 +173,8 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 116 | 3 | The railway | There are no rails: the line is a strip of plain dirt path, though the Journal map draws a railway. | railway-morning.png (sweep 2, 23 December 2026) | proposed |
 | 117 | 3 | Brackenwood | The path crosses the river as a strip of dirt with no bridge (as the mere's pier was, find 106). | forest-morning.png (sweep 2, 23 December 2026) | proposed |
 | 118 | 3 | The Dunes and Gloamwood | The oasis and the pond are flat blue rectangles with no bank (as the hot spring was, find 107). | desert-morning.png, gloamwood-morning.png (sweep 2, 23 December 2026) | proposed |
-| 119 | 2 | Farm, autumn | Weeds stay bright summer green on tan ground: their tint has a winter entry only (data/sprites.js). | farm-Autumn.png (sweep 2, 23 December 2026) | proposed |
-| 120 | 3 | Farm and Wilds, winter | The great trees at the map edges stay mostly green beside snow-laden small trees. | farm-Winter.png, wilds-snow.png (sweep 2, 23 December 2026) | proposed |
+| 119 | 2 | Farm, autumn | Weeds stay bright summer green on tan ground: their tint has a winter entry only (data/sprites.js). | farm-Autumn.png (sweep 2, 23 December 2026) | fixed in 221 |
+| 120 | 3 | Farm and Wilds, winter | The great trees at the map edges stay mostly green beside snow-laden small trees. | farm-Winter.png, wilds-snow.png (sweep 2, 23 December 2026) | fixed in 221 |
 | 121 | 2 | Homes and shops, HUD over the field | The clock and energy panels cover the top right room (Aurel's stove), and the room cannot scroll out from under them. | home_aurel-morning.png (sweep 2, 23 December 2026) | proposed |
 | 122 | 3 | Farmer two, phones | The sticky preview overlaps the top of the Done button until you scroll (it still takes taps). The new farm's own dialog is fine. | dlg-phone-partnerLook.png (sweep 2, 23 December 2026) | proposed |
 | 123 | 3 | Menu, Birthday page | The Season and Day pickers are in the browser's own small dark style (as find 114). | ui-menuBtn-birthday.png (sweep 2, 23 December 2026) | proposed |

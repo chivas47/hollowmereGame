@@ -53,3 +53,12 @@ test('every look has a crown, a trunk and a glow in every season, in the colour 
   }
   for (const id of Object.keys(ELDER_GLOW)) assert.ok(MAPS[id], id);
 });
+
+// 221: only the crown's top edge was white, so in winter the maps were edged in green.
+test('in winter a great tree carries snow through its crown, and in no other season', () => {
+  const white = new Set(['#f2f6f8', '#cfdde6']);
+  for (const size of ['grand', 'tall']) for (let look = 0; look < LOOKS; look++) for (const [s, p] of Object.entries(PAL)) {
+    const { tree } = elderBrushes(size, look, p, glowOf('forest')), all = tree.px.filter(Boolean), part = all.filter((c) => white.has(c)).length / all.length;
+    if (s === 'Winter') assert.ok(part > 0.15 && part < 0.7, `${size} ${look}: ${part}`); else assert.equal(part, 0, s);
+  }
+});
