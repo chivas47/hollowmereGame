@@ -1,7 +1,7 @@
 // v276 (roadmap 92a): the ground birds and the village pen's sheep and cows, from their sheets (data/sprites.js
-// BIRDS_SHEET, PENSTOCK; tools/sprites/wildlife.py), with the old code art until the sheets load.
+// BIRDS_SHEET, PENSTOCK; tools/sprites/birds.py, wildlife.py), with the old code art until the sheets load.
 import { BIRDS_SHEET, PENSTOCK } from '../data/sprites.js';
-import { ready, sheet, tinted, frame } from './sheets.js';
+import { ready, sheet, frame } from './sheets.js';
 import { r } from './pixel.js';
 
 // Draws frame f facing left when flip (mirrored about px).
@@ -11,16 +11,16 @@ function flipped(c, px, flip, draw) {
 }
 
 // A bird at its feet (px, py); its shadow is the engine's (systems/atmosphere.js casters, roadmap 179). f: the frame (see BIRDS_SHEET); left: facing left; lift: px above the ground.
-// v277: sp is its species (data/atmosphere.js BIRD_SPECIES): its shape and colours.
-export function drawBird(c, px, py, f, left, sp, lift = 0) {
-  const B = BIRDS_SHEET, x = Math.round(px), y = Math.round(py), [body, wing, accent] = sp.colors;
-  if (ready(B.sheet)) {
-    const s = sp.shape, src = tinted(B.sheet, B.layers, [[`${s}.body`, body], [`${s}.wing`, wing], [`${s}.accent`, accent], [`${s}.ink`, null]], B.size);
-    flipped(c, x, left, () => frame(c, src, f, B.size, x + B.origin[0], y + B.origin[1] - lift));
+// kind: its species, a row of the sheet; sp: its entry in data/atmosphere.js BIRD_SPECIES (the colours are the code art's).
+export function drawBird(c, px, py, f, left, kind, sp, lift = 0) {
+  const B = BIRDS_SHEET, x = Math.round(px), y = Math.round(py), row = B.rows.indexOf(kind);
+  if (row >= 0 && ready(B.sheet)) {
+    flipped(c, x, left, () => frame(c, sheet(B.sheet).img, f, B.size, x + B.origin[0], y + B.origin[1] - lift, row));
     return;
   }
+  const [body, wing] = sp.colors;
   const s = left ? -1 : 1, yy = y - lift;   // before the sheet loads: the old shapes
-  if (f >= 4) { const up = f === 5 || f === 4; r(c, x - 2, yy - 3, 5, 2, body); r(c, x - 4, yy - (up ? 5 : 2), 3, 1, wing); r(c, x + 2, yy - (up ? 5 : 2), 3, 1, wing); return; }
+  if (f >= 4 && f <= 7) { const up = f === 5 || f === 4; r(c, x - 2, yy - 3, 5, 2, body); r(c, x - 4, yy - (up ? 5 : 2), 3, 1, wing); r(c, x + 2, yy - (up ? 5 : 2), 3, 1, wing); return; }
   const down = f === 2 ? 1 : 0;
   r(c, x - 3, yy - 3, 5, 3, body); r(c, x - 2, yy - 2, 3, 1, wing); r(c, x + s - (s < 0 ? 1 : 0), yy - 5 + down * 2, 2, 2, body);
   r(c, x + 3 * s, yy - 4 + down * 2, 1, 1, '#e0a030'); r(c, x - 1, yy, 1, 1, '#5a3a20'); r(c, x + 1, yy, 1, 1, '#5a3a20');

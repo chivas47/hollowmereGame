@@ -153,13 +153,12 @@ export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'secon
 // on the corners of every tilled tile, watered over it on the corners of watered ones.
 export const SOIL_SHEET = { sheet: 'soil', size: 16 };
 
-// v276 (roadmap 92a) birds.png: 16x16 frames facing right (mirrored in code), feet at (8, 15); bands body, wing (tinted
-// to the map's bird colours) and ink. Frames: stand, look up, peck, hop, take off, wings up, level, down. v277: five
-// shapes, each a block of body, wing, accent and ink bands, tinted per species (data/atmosphere.js BIRD_SPECIES).
-// penstock.png: 24x24 frames facing right, feet at (12, 23); a row each for the village pen's sheep and cows, colours
-// drawn in. Frames: stand, four walk beats, graze, chew, call. Both built by tools/sprites/wildlife.py.
-export const BIRDS_SHEET = { sheet: 'birds', size: 16, origin: [-8, -15], shapes: ['song', 'crow', 'gull', 'parrot', 'quail'], bands: ['body', 'wing', 'accent', 'ink'] };   // v277: a block of bands per shape
-BIRDS_SHEET.layers = BIRDS_SHEET.shapes.flatMap((s) => BIRDS_SHEET.bands.map((b) => `${s}.${b}`));
+// Roadmap 212 birds.png (tools/sprites/birds.py): 24x24 frames facing right (mirrored in code), feet at (12, 23); a row
+// per species (data/atmosphere.js BIRD_SPECIES), colours drawn in. Frames: stand, look up, peck, hop, take off, wings
+// up, level, down, bending (on the way to a peck and back), preen. rev: raise it when the layout changes.
+export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 2, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail'] };
+// v276 penstock.png (tools/sprites/wildlife.py): 24x24 frames facing right, feet at (12, 23); a row each for the
+// village pen's sheep and cows, colours drawn in. Frames: stand, four walk beats, graze, chew, call.
 export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows: ['sheep', 'cow'] };
 
 export const MONSTERS = {

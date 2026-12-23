@@ -23,7 +23,7 @@ const sheets = {};
 // cached old PNG with the new layout, and a PNG of the wrong size counts as not loaded (code art) rather than
 // drawing blank or wrong frames. [revision, width, height]
 const CHECK = {
-  [BIRDS_SHEET.sheet]: [null, BIRDS_SHEET.size * 8, BIRDS_SHEET.size * BIRDS_SHEET.layers.length],
+  [BIRDS_SHEET.sheet]: [BIRDS_SHEET.rev, BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length],
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';
