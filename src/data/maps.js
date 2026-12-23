@@ -460,12 +460,12 @@ export const MAPS = {
     spawn: { x: 3, y: 4, dir: 'down' },
   },
   wilds: {
-    name: 'Ashgrove Wilds', salt: 23, grid: wildsGrid(),
+    name: 'Ashgrove Wilds', salt: 23, ponds: 'meadow', grid: wildsGrid(),   // 227: ponds (render/ponds.js)
     objects: [{ art: 'cave', x: 11, y: 0 }, { art: 'lodge', x: 15, y: 2 }],
     exits: { '0,4': { to: 'farm', x: W - 2, y: 4, dir: 'left' }, '21,0': { to: 'mountain', x: 21, y: 14, dir: 'up' }, [`${W - 1},3`]: { to: 'railway', x: 1, y: 3, dir: 'right' } },   // v44: the mountain; v45: the railway
   },
   village: {
-    name: 'Hollowmere Village', salt: 37, grid: villageGrid(),
+    name: 'Hollowmere Village', salt: 37, ponds: 'green', grid: villageGrid(),
     objects: [
       { art: 'cottage', x: 1, y: 2, roof: '#a5432f' }, { art: 'cottage', x: 5, y: 2, roof: '#5d7a4a' },
       { art: 'cottage', x: 16, y: 2, roof: '#3f5f6e' }, { art: 'cottage', x: 20, y: 2, roof: '#8b6a9e' },
@@ -489,7 +489,7 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, grid: islandGrid(), sea: true, objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
+    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
     exits: {},
   },
   digsite: {   // v66
@@ -510,7 +510,7 @@ export const MAPS = {
     exits: { '10,0': { to: 'farm', x: 10, y: 14, dir: 'up' }, '0,12': { to: 'grove', x: GROVE_SIZE.w - 2, y: 12, dir: 'left' } },   // v45: the grove
   },
   grove: {
-    name: 'The hidden grove', salt: 61, grid: groveGrid(), objects: [],
+    name: 'The hidden grove', salt: 61, ponds: 'wooded', grid: groveGrid(), objects: [],
     exits: { [`${GROVE_SIZE.w - 1},12`]: { to: 'forest', x: 1, y: 12, dir: 'right' } },
   },
   railway: {
@@ -535,7 +535,7 @@ export const MAPS = {
     exits: { '3,1': { to: 'village', x: 2, y: 10, dir: 'up' } },   // v155: beside the grate (2,12 is Nell's wall since v50)
   },
   mountain: {
-    name: 'Cragmoor', salt: 53, grid: mountainGrid(), objects: [{ art: 'cottage', x: 14, y: 8, roof: '#6e5a3a' }],   // v178: Thorne's hut
+    name: 'Cragmoor', salt: 53, ponds: 'tarn', grid: mountainGrid(), objects: [{ art: 'cottage', x: 14, y: 8, roof: '#6e5a3a' }],   // v178: Thorne's hut
     exits: { '21,15': { to: 'wilds', x: 21, y: 1, dir: 'down' } },   // v238: the quarry exit opens with the bridge (systems/quarry.js)
   },
   quarry: {

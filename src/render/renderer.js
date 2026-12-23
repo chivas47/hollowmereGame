@@ -30,6 +30,7 @@ import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { TRAIN } from '../data/train.js';   // 220
 import { drawRails } from './rails.js';
 import { drawSea, SHORE_ART } from './shore.js';   // 210
+import { drawPonds, isPond } from './ponds.js';   // 227
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
@@ -100,7 +101,8 @@ function paint(g, mapId, season, area, crownCtx) {
     else if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
   }
-  if (map.sea) drawSea(g, mapId, (x, y) => kindAt(map, x, y), MW, MH);   // 210: the sea deepens, the sand is wet at its edge
+  if (map.sea) drawSea(g, mapId, (x, y) => kindAt(map, x, y, mapId), MW, MH);   // 210: the sea deepens, the sand is wet at its edge
+  if (map.ponds) drawPonds(g, mapId, season);   // 227
   drawRails(g, mapId, p, MW, area ? tiles : null);   // 220
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
@@ -114,6 +116,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave' && map.theme && ROCKS[t]) drawFloorPatch(g, x, y, map.theme);   // roadmap 166: the floor's patch runs on under a rock
     if (map.base === 'cave' && ROCKS[t] && hasTallRock(map.theme)) continue;   // roadmap 190: a band's rocks stand among everyone (systems/caveHeight.js)
     if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (map.theme === 'catacomb') drawNiches(g, x, y, (a, b) => map.grid[b]?.[a]); if (t === 'X') continue; }   // roadmap 190: walls rise over the floor; 204: the dead in them
+    if (t === 'O' && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
     // v226: a building stands in front of its tree
@@ -142,7 +145,7 @@ function paintGround(g, mapId, season, only) {
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
   else if (sheetGround) {
-    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => kindAt(map, x, y), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => kindAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
       (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
   }
   return { p, sheetGround };
@@ -191,10 +194,11 @@ function groundOf(map, t) {
 // 210: on the beach, whatever stands on the grass bank has grass under it, not a square of sand: what most of the open
 // ground beside it is.
 const BARE = new Set(['g', 'z', 'P', 'T', 'O', 'E']);
-function kindAt(map, x, y) {
+function kindAt(map, x, y, mapId) {
   const t = map.grid[y][x];
   if (map === MAPS[TRAIN.map] && TRAIN.rows.includes(y)) return 'quarry';   // 220: the line's ballast
   if (t === 'O' && map.pool) return map.ground === 'z' ? 'sand' : 'grass';   // 220: a pool with a bank of its own (render/banks.js)
+  if (t === 'O' && map.ponds && isPond(mapId, x, y)) return 'grass';   // 227
   if (map.sea && map.ground === 'z' && !BARE.has(t) && groundOf(map, t) === 'sand') {
     let n = 0;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === 'g' || u === 'T' ? 1 : u === 'z' ? -1 : 0; }

@@ -278,6 +278,7 @@ export const GAME_MODULES = [
   './data/train.js',
   './render/rails.js',
   './render/shore.js',
+  './render/ponds.js',
   './data/vignettes.js',
   './data/bag.js',
   './render/itemIcons.js',
