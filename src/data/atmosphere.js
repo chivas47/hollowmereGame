@@ -142,6 +142,7 @@ export const WATER = {
   glints: 6, glintFrom: 8 * 60, glintTo: 18 * 60,
   rings: { perSecond: 14, life: 0.6, max: 40 },
   reflect: 0.32, reflectIce: 0.22, reach: 3, wobble: 1,
+  steam: { life: 4, rise: 18, alpha: 0.16 },   // 215: off the hot spring: seconds a puff lasts, px it climbs
 };
 
 // v103: wind. Outdoors (every map without a roof, the Dunes too) things lean downwind in a wave that rolls across

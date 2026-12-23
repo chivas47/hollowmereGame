@@ -23,6 +23,7 @@ import { FOOTBRIDGE } from '../data/scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
 import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
+import { SPRING, hotSpring, sewerChannel } from './banks.js';   // 215
 
 const SNOW = '#f2f6f8';
 
@@ -200,6 +201,7 @@ function paintTree(g, X, Y, crown, flip, p) {
 }
 
 export function drawWater(g, x, y, p) {
+  if (p.theme === 'sewer') return sewerChannel(g, x, y, p);   // 215
   const X = x * T, Y = y * T, R = rng(x * 17 + y * 29);
   r(g, X, Y, T, T, p.water);
   for (let i = 0; i < 2; i++) r(g, X + 2 + (R() * 9 | 0), Y + 3 + (R() * 10 | 0), 4, 1, p.ripple);
@@ -1299,10 +1301,6 @@ function reeds(g, x, y) {
   const X = x * T, Y = y * T;
   [[2, 3], [5, 1], [8, 4], [11, 2], [13, 5]].forEach(([a, b]) => { r(g, X + a, Y + b, 1, 14 - b, '#7a8a3a'); r(g, X + a, Y + b, 2, 3, '#8a5a32'); });
 }
-function hotSpring(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X, Y, T, T, '#4f9aa8'); r(g, X + 2, Y + 3, 4, 1, '#bfe6ec'); r(g, X + 9, Y + 9, 5, 1, '#bfe6ec'); r(g, X + 6, Y + 1, 1, 3, 'rgba(255,255,255,.4)');
-}
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
 // v67: the Smoke Peak's mouth, the shell chimes, the dry basins, the altar (the summit's nut cache in the peak) and the lantern.
@@ -1515,7 +1513,7 @@ export const PROP_ART = {
   '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
   '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
   '@': shrineDoor, '+': pedestal,
-  '|': fallenLog, '}': rubble, ';': grate, '{': hotSpring, '?': traderSpot,
+  '|': fallenLog, '}': rubble, ';': grate, [SPRING]: hotSpring, '?': traderSpot,
   '7': peakMouth, '8': shell, '9': basin, '<': altar, '`': lantern,
   'ħ': hedge, 'ǧ': gardenBed, 'ƀ': bench, 'ɓ': (g, x, y) => sideBench(g, x, y, true), 'ɗ': (g, x, y) => sideBench(g, x, y, false), 'ɲ': pen,   // v159; v166 the pens; v356 side benches
   'ʋ': reeds,   // v160
@@ -1598,6 +1596,7 @@ function snowOn(g, t, x, y, p) {
   else { r(g, X + 3, Y, 10, 16, '#eef4f7'); for (const b of [2, 9]) { r(g, X + 2, Y + b, 1, 4, '#eef4f7'); r(g, X + 13, Y + b + 2, 1, 4, '#c4d2dc'); } for (const [a, b] of HEDGE_LIGHT) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a + 1, Y + b + 2, 2, 1, '#c4d2dc'); } if (p.grid?.[y + 1]?.[x] !== HEDGE) r(g, X, Y + 11, T, 5, '#24452a'); }
 }
 export function drawProp(g, t, x, y, p) {
+  if (t === SPRING) return hotSpring(g, x, y, p);   // 215: it joins its neighbours, so no one frame of props.png fits
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
   const Q = PIECES_SHEET, fr = pieceFrames(t, x, y, p);

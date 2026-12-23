@@ -10,6 +10,7 @@ import { PAL } from '../data/seasons.js';
 import { ICE } from '../data/fish.js';
 import { underSky } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
+import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
 import { r, rng } from '../render/pixel.js';
 
 
@@ -19,14 +20,15 @@ on('world:changed', () => { waters = {}; });
 on('game:reset', () => { waters = {}; });
 function waterOf(mapId) {
   if (waters[mapId]) return waters[mapId];
-  const grid = MAPS[mapId]?.grid || [], tiles = [], rows = new Set(), R = rng(31 + (MAPS[mapId]?.salt || 0));
+  const grid = MAPS[mapId]?.grid || [], tiles = [], springs = [], rows = new Set(), R = rng(31 + (MAPS[mapId]?.salt || 0));
   grid.forEach((row, y) => [...row].forEach((t, x) => {
+    if (t === SPRING) springs.push({ x, y, seed: R() * 100 });
     if (t !== 'O') return;
     tiles.push({ x, y, seed: R() * 100, glint: R() < WATER.glints / 100 });
     rows.add(y);
   }));
   const ys = [...rows];
-  return (waters[mapId] = { tiles, path: null, rows: ys.sort((a, b) => a - b), top: Math.min(...ys) * T, bottom: (Math.max(...ys) + 1) * T });
+  return (waters[mapId] = { tiles, springs, path: null, rows: ys.sort((a, b) => a - b), top: Math.min(...ys) * T, bottom: (Math.max(...ys) + 1) * T });
 }
 const still = () => today().season === 'Winter' && mapNow() in ICE;   // v163: every water that freezes
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
@@ -68,7 +70,7 @@ function reflect(c, wd, t, calm) {
 
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
-  const p = PAL[today().season], sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
+  const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[today().season].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     for (let i = 0; i < WATER.ripples; i++) {
@@ -76,7 +78,7 @@ function ripples(c, wd, t) {
       if (a < 0.15) continue;
       const k = (tile.seed * 7 + i * 5) | 0, len = 3 + (k % 3);
       const x = X + 2 + ((k * 3) % (T - len - 4)) + Math.round(Math.sin(t * 0.9 + tile.seed) * WATER.drift);
-      c.globalAlpha = a * 0.8; r(c, x, Y + 3 + ((k * 5 + i * 6) % 10), len, 1, p.ripple);
+      c.globalAlpha = a * 0.8; r(c, x, Y + 3 + ((k * 5 + i * 6) % 10), len, 1, ink);
     }
     if (sun && tile.glint) {
       const g = Math.sin(t * 3 + tile.seed * 5);
@@ -92,6 +94,19 @@ function drawRings(c) {
     r(c, g.x - d, g.y, 1, 1, col); r(c, g.x + d, g.y, 1, 1, col); r(c, g.x - d + 1, g.y - 1, 2 * d - 1, 1, col); r(c, g.x - d + 1, g.y + 1, 2 * d - 1, 1, col);
   }
 }
+
+// 215: a hot spring's steam: a puff off each of its tiles in turn, rising, drifting and thinning out.
+addLayer(11, (c) => {
+  const S = WATER.steam, t = performance.now() / 1000;
+  for (const { x, y, seed } of waterOf(mapNow()).springs) {
+    const k = (t / S.life + seed) % 1, s = 2 + Math.round(k * 2), X = x * T + 7 + Math.round(Math.sin(t * 0.8 + seed) * 2 + k * 4), Y = y * T + 8 - Math.round(k * S.rise);
+    c.globalAlpha = S.alpha * Math.sin(k * Math.PI);
+    for (const [a, b, m] of [[0, 0, s], [-s, 1, s - 1], [s - 1, -1, s - 2]]) for (let j = -m; j <= m; j++) {   // three soft lobes
+      const w = Math.round(Math.sqrt(m * m + m - j * j)); r(c, X + a - w, Y + b + j, w * 2 + 1, 1, '#ffffff');
+    }
+  }
+  c.globalAlpha = 1;
+});
 
 addLayer(6, (c) => {
   const wd = waterOf(mapNow());

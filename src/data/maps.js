@@ -154,7 +154,8 @@ function mereGrid() {
   }
   m[20][0] = 'E'; fill(m, 1, 20, MERE.dock.x, 20, 'P');   // the lane from the village
   const { x: bx, y: by } = MERE.boathouse; fill(m, bx, by, bx + 2, by + 1, 'β');
-  fill(m, MERE.dock.x, MERE.dock.from, MERE.dock.x, MERE.dock.to, 'P');   // the dock, out over the water
+  fill(m, MERE.dock.x, MERE.dock.from, MERE.dock.x, MERE.dock.to, PIER);   // the dock, out over the water (215: planks, as the beach's)
+  fill(m, MERE.dock.x, MERE.dock.land, MERE.dock.x, MERE.dock.to, 'P');
   // v161 (roadmap 75e): Ysolde's cottage on the west plot, onto the lane; Ferran's on the east plot, its own path
   for (const [x, y] of MERE.cottages) fill(m, x, y, x + 2, y + 1, 'V');
   fill(m, MERE.dock.x, 21, 31, 21, 'P');

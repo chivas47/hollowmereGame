@@ -7,10 +7,11 @@ import { Brush } from './brush.js';
 import { PIER, SEA_ROCK, SEA } from '../data/beach.js';
 
 const is = (p, x, y, t) => p.grid?.[y]?.[x] === t;
+const onLand = (p, x, y) => ['P', 'g', 'z'].includes(p.grid?.[y]?.[x]);   // 215: the mere's dock comes ashore at its south end
 // Planks laid across, a beam and mooring posts along each open side, piles standing in the water at the seaward end.
 function pier(g, x, y, p) {
   const X = x * T, Y = y * T, w = p.snow ? ['#a9b6c0', '#d6e0e6', '#eef4f7', '#ffffff'] : ['#5e4028', '#96704a', '#ab845a', '#cba678'];
-  const west = !is(p, x - 1, y, PIER), east = !is(p, x + 1, y, PIER), south = !is(p, x, y + 1, PIER);
+  const west = !is(p, x - 1, y, PIER), east = !is(p, x + 1, y, PIER), south = !is(p, x, y + 1, PIER) && !onLand(p, x, y + 1), north = is(p, x, y - 1, 'O');
   for (let j = 0; j < 4; j++) {
     const h = ((x >> 1) * 5 + y * 7 + j * 3) % 4, sy = Y + j * 4;
     if (p.snow && h === 1) { r(g, X, sy, T, 3, '#96704a'); r(g, X, sy, T, 1, '#cba678'); r(g, X, sy + 3, T, 1, '#5e4028'); r(g, X + ((x * 5 + y * 3) % 9), sy, 6, 2, w[2]); continue; }   // swept by boots
@@ -21,6 +22,7 @@ function pier(g, x, y, p) {
   const post = (bx) => { r(g, bx - 1, Y + 2, 5, 8, '#33231a'); r(g, bx, Y + 2, 3, 7, '#7c5636'); r(g, bx, Y + 2, 1, 7, '#a87c50'); r(g, bx, Y + 2, 3, 2, p.snow ? '#ffffff' : '#c8a070'); r(g, bx, Y + 6, 3, 1, '#e0d0a8'); };
   if (west) { beam(X); if (y % 2) post(X - 1); }
   if (east) { beam(X + 14); if (y % 2) post(X + 14); }
+  if (north) { r(g, X, Y, T, 2, '#6e4c30'); r(g, X, Y, T, 1, w[3]); r(g, X, Y - 1, T, 1, 'rgba(8,28,58,.3)'); }
   if (south) {
     r(g, X, Y + 13, T, 3, '#4a3220'); r(g, X, Y + 13, T, 1, w[3]);
     r(g, X, Y + 16, T, 5, 'rgba(8,28,58,.42)');

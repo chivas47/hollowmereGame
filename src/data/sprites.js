@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -102,7 +102,7 @@ export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 16 };
 export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter' };
 
 // v89 props.png: things on cave and special tiles (render/tiles.js PROP_ART) without their ground, 16x16 over the tile,
-// one row in this order (props not listed, the ones that change with the place or season, are drawn in code).
+// one row in this order ('{' is drawn in code since 215, render/banks.js, and keeps its column; props not listed, the ones that change with the place or season, are drawn in code).
 // greenhouse.png: the greenhouse floor: its soil bed, then the boards on even and odd columns.
 export const PROPS_SHEET = {
   sheet: 'props', size: 16,
@@ -157,6 +157,9 @@ export const SOIL_SHEET = { sheet: 'soil', size: 16 };
 // per species (data/atmosphere.js BIRD_SPECIES), colours drawn in. Frames: stand, look up, peck, hop, take off, wings
 // up, level, down, bending (on the way to a peck and back), preen. rev: raise it when the layout changes.
 export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 2, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail'] };
+// 215 ducks.png (tools/sprites/ducks.py): 24x24 frames facing right, the last row of a duck (row 16) on the waterline; a
+// row each for the drake, the hen and the duckling, colours drawn in. Frames: two of swimming, tail up to feed, preen.
+export const DUCKS_SHEET = { sheet: 'ducks', size: 24, columns: 4, origin: [-12, -15], rows: ['drake', 'hen', 'duckling'] };
 // v276 penstock.png (tools/sprites/wildlife.py): 24x24 frames facing right, feet at (12, 23); a row each for the
 // village pen's sheep and cows, colours drawn in. Frames: stand, four walk beats, graze, chew, call.
 export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows: ['sheep', 'cow'] };
