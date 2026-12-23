@@ -23,6 +23,7 @@ import { orderLeft } from './orders.js';
 import { challengeLeft } from './challenges.js';
 import { hearts } from './npcs.js';
 import { weekGoal } from './firstweek.js';
+import { hopeObjectives } from './hopes.js';   // 209
 import { fmtGold } from '../core/format.js';
 
 const J = () => G.S.journal;
@@ -55,7 +56,7 @@ const DONE = {
   island: () => seen('island'),
 };
 export const storyDone = (id) => J().story[id] !== undefined;
-export const storyNext = () => STORY.find((s) => !storyDone(s.id)) || null;
+export const storyNext = (skip = new Set()) => STORY.find((s) => !storyDone(s.id) && !skip.has(s.id)) || null;
 
 function log(text) {
   J().log.unshift({ text, day: G.S.day });
@@ -76,7 +77,7 @@ function checkStory(quiet) {
 
 function discover(map, quiet) {
   const k = worldKey(map);
-  if (!WORLD[k] || seen(k)) return;
+  if (!WORLD[k] || seen(k) || G.cut?.unseen) return;   // 209: a place only shown in a scene is not found
   J().seen.push(k);
   if (!quiet) { notify(`New place on your map: ${MAPS[k].name}.`); emit('place:found', k); }   // v318: the discovery stinger
 }
@@ -96,9 +97,12 @@ export function objectives() {
       text: `${nameOf(q.npc)} wants ${what} (${have}/${q.n}), ${due(q.due)}`, how: `Bring them to the quest board in the village. You have ${have}. Pays ${fmtGold(q.reward)}.` });
   });
   // v122: during the first week an open goal leads, and the story waits while one is open.
-  const w = weekGoal(), s = w ? null : storyNext();
+  // 209: the hopes stand in for the story steps they cover.
+  const hopes = hopeObjectives(S), covered = new Set(hopes.flatMap((h) => h.covers));
+  const w = weekGoal(), s = w ? null : storyNext(covered);
   if (w) out.unshift({ id: `week:${w.id}`, name: w.name, map: w.map, optional: false, text: `First week: ${w.name}`, how: w.how });
   if (s) out.push({ id: `story:${s.id}`, name: s.name, map: s.map, optional: false, text: `Story: ${s.name}`, how: s.how });
+  out.push(...hopes);
   return out;
 }
 

@@ -143,6 +143,7 @@ import './systems/museum.js';
 import './systems/market.js';   // v69
 import './systems/theatre.js';   // v70
 import './systems/storage.js';   // v71: chests, signs, the farm computer, the lost and found
+import './systems/hopes.js';   // 209: the valley's hopes: what to aim for, and Tavi's scene
 import './systems/journal.js';   // v114: story, quest log, places found, map pins
 import './systems/firstweek.js';   // v122: the first week's goals
 import './systems/reckoning.js';   // v128: Bram's reckoning

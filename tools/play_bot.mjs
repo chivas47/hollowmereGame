@@ -172,6 +172,15 @@ async function play(browser, base, name, events) {
   for (const end = Date.now() + SECS * 1000; Date.now() < end; turns++) {
     const r = dice();
     if (await page.evaluate(() => !!document.querySelector('#credits') || !!window.BOT.G.cut)) { trail.push('skip'); await page.keyboard.press('Escape', { delay: 700 }); }
+    // 209: a scene is played out before anything else, as for a player, who can open nothing over one: Esc held skips to
+    // its question, which is never skipped (systems/cutscene.js), so that is answered with the keys.
+    if (await page.evaluate(() => !!window.BOT.G.cut && !window.BOT.G.paused)) {
+      if (await page.evaluate(() => !!window.BOT.G.cut.choice)) {
+        for (let n = Math.floor(dice() * 4); n > 0; n--) await tap('ArrowDown');
+        await page.waitForTimeout(400); await tap('Space'); trail.push('answer');
+      } else await page.keyboard.press('Escape', { delay: 1500 });
+      continue;
+    }
     const open = await page.evaluate((alone) => window.BOT.open(alone), LEAVE_ALONE);
     if (open && r < 0.93) {
       if (!open.length || r < 0.12) await tap('Escape');

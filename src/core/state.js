@@ -415,7 +415,8 @@ export function save({ night = false } = {}) {
   try {
     if (!globalThis.localStorage) return;   // Node (tools/balance.mjs, tests) has no storage
     if (playedElsewhere()) { emit('farm:elsewhere'); return; }   // 199: another tab has a newer one
-    const text = JSON.stringify(G.S), here = currentSlot(), base = saveKey(here);
+    // 209: while a scene shows a place you are not in (G.cut.unseen), you are saved where you really stand
+    const text = JSON.stringify(G.cut?.unseen ? { ...G.S, ...G.cut.back } : G.S), here = currentSlot(), base = saveKey(here);
     const bases = [base, ...Array.from({ length: SLOTS }, (_, i) => saveKey(i + 1)).filter((b) => b !== base)];
     writeSafely(base, text, bases);
     if (!night) return;

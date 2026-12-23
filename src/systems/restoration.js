@@ -35,14 +35,14 @@ function checkRoom(roomKey) {
   if (roomDone(roomKey) || !room.bundles.every((b) => bundleDone(b.key))) return;
   R().rooms[roomKey] = true;
   G.S.gold += ROOM_GOLD;
-  emit('ui:message', { title: `${room.name[0].toUpperCase()}${room.name.slice(1)} is restored`, text: `Workers fill the room with light and noise, and the mayor's office sends ${fmtGold(ROOM_GOLD)} with a thank-you note.` });
+  emit('ui:message', { title: `${room.name[0].toUpperCase()}${room.name.slice(1)} is restored`, text: `Workers fill the room with light and noise, and the mayor's office sends ${fmtGold(ROOM_GOLD)} with a thank-you note. ${room.opens}` });
   checkAll();
 }
 function checkAll() {
   if (restored() || !ROOMS.every((r) => roomDone(r.key))) return;
   R().done = true;
   // v243 (84d): a cutscene in front of the hall, then the notice.
-  const told = () => notify('The old wing is whole again. Word comes that the coach road and the harbour will reopen.');
+  const told = () => notify('The old wing is whole again. Word comes that the coach to the Dunes will run again, and a picture house is going up in town.');
   if (!playCutscene(R().rival ? 'wingRival' : 'wing', { then: told })) told();
 }
 
@@ -92,7 +92,8 @@ export function buyRoom(key) {
   if (!R().rival || roomDone(key) || !cost || S.gold < cost) return false;
   S.gold -= cost;
   R().rooms[key] = true;
-  notify(`${RIVAL.name} sends a crew. By evening, ${ROOMS.find((r) => r.key === key).name} is rebuilt in their colours.`);
+  const room = ROOMS.find((r) => r.key === key);
+  notify(`${RIVAL.name} sends a crew. By evening, ${room.name} is rebuilt in their colours.${room.looks ? '' : ` ${room.opens}`}`);
   checkAll();
   changed();
   return true;

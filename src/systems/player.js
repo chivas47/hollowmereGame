@@ -193,7 +193,7 @@ function drawSeated(c, s) {
   if (face) drawFace(c, s.x, s.y + SEATED_HEAD, s.dir, pal, face.kind, face.k);   // 180l: a face on a seat too (no hop)
 }
 
-addEntities(() => (mapNow() !== G.S.map ? [] : [{   // v140: not drawn in their half when you are elsewhere
+addEntities(() => (mapNow() !== G.S.map || G.cut?.unseen ? [] : [{   // v140: not drawn in their half when you are elsewhere
   y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : me().y,
   shadow: seated() ? null : casterOf(G.riding ? 'horse' : 'person', me().x, me().y),   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
   draw: (c) => {

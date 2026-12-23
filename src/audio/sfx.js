@@ -1,4 +1,5 @@
 // Sound effects. Systems emit 'sfx' (name) and a few other events; this file turns them into sound.
+import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { tone, noise, stats, audio, atLevel } from './engine.js';
 import { SFX_FILES, HEARING } from '../data/audio.js';
@@ -85,5 +86,5 @@ export function play(name) {
 on('sfx', play);
 on('gather', ({ item }) => { if (item) play('pickup'); });
 on('placed', () => play('place'));
-on('map:changed', () => play('door'));
+on('map:changed', () => { if (!G.cut?.unseen) play('door'); });   // 209: no door to a place only shown
 on('day:report', () => play('morning'));

@@ -5,6 +5,7 @@ import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { BUNDLES, stillNeeds, bundleDone, roomDone, restored, donate, payVault, joinRival, buyRoom } from '../systems/restoration.js';
+import { aiming, aimFor, roomOpens } from '../systems/hopes.js';   // 209
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
@@ -32,19 +33,22 @@ function bundleRow(b) {
 function wing() {
   const S = me(), rs = S.restore;
   let html = `<h2>The old wing</h2>`;
-  if (restored()) html += `<p class="gift">Every room is restored. The coach road and the harbour are open again.</p>`;
+  if (restored()) html += `<p class="gift">Every room is restored. The coach to the Dunes runs from town, and the picture house is open.</p>`;
   else if (rs.rival) html += `<p class="role">The bundles are gone. ${RIVAL.name} will rebuild each room for a price. You have ${g(S.gold)}.</p>`;
-  else html += `<p class="role">Dust, cobwebs and a row of empty baskets. Fill a bundle and something is left for you; finish a room and the mayor's office sends ${g(ROOM_GOLD)}. Restore every room to reopen the coach road and the harbour.</p>`;
+  else html += `<p class="role">Dust, cobwebs and a row of empty baskets. Fill a bundle and something is left for you; finish a room and the mayor's office sends ${g(ROOM_GOLD)}. </p>`;
+  if (!restored()) html += `<p class="gift">All five rooms bring back the coach to the Dunes and open a picture house in town.</p>`;   // 209
   for (const room of ROOMS) {
     html += `<h3>${room.name[0].toUpperCase()}${room.name.slice(1)}${roomDone(room.key) ? ' (restored)' : ''}</h3>`;
-    if (roomDone(room.key)) continue;
+    const opens = roomOpens(room);   // 209: what it changes in the valley, before you give anything
+    if (roomDone(room.key)) { if (opens) html += `<p class="role">${opens}</p>`; continue; }
+    if (opens) html += `<p class="gift">For the valley: ${opens}</p>`;
     if (rs.rival) html += `<div class="shoprow"><div><b>Rebuild it</b><span>${room.desc} ${g(RIVAL.rooms[room.key])}.</span></div><div class="btns"><button data-rbuy="${room.key}" ${S.gold < RIVAL.rooms[room.key] ? 'disabled' : ''}>Buy</button></div></div>`;
     else html += `<p class="role">${room.desc}</p>` + room.bundles.map(bundleRow).join('');
   }
   if (!rs.rival && !restored()) {
     html += `<h3>${RIVAL.name}</h3><div class="shoprow"><div><b>Membership</b><span>A man in a sharp coat says his company would rebuild the wing for gold, room by room, if you join. ${g(RIVAL.membership)}. The bundles would close for good, and their rewards with them.</span></div><div class="btns"><button data-rival ${S.gold < RIVAL.membership ? 'disabled' : ''}>Join</button></div></div>`;
   }
-  openModal(html, [['Leave', closeModal, true]]);
+  openModal(html, [...(restored() || aiming('wing') ? [] : [['Aim for this', () => { aimFor('wing'); wing(); }]]), ['Leave', closeModal, true]]);
 }
 on('ui:restore', wing);
 
