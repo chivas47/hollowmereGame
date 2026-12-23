@@ -345,6 +345,7 @@ src/
     bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act, rise, step, tilt }, standing(pose, lean, breath) (drawPerson's upper/rise/step) (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes; 180h a whistle), waveAct(k); 180h drawFace(c, px, py, dir, look, kind, k), faceLift
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
+    goodsArt.js       223: a 16 x 16 picture for every dish, snack, tackle and book (goodsPicture); a new one needs its own, or tests/goods-pictures.test.mjs fails
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle
