@@ -102,7 +102,7 @@ export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 16 };
 export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter' };
 
 // v89 props.png: things on cave and special tiles (render/tiles.js PROP_ART) without their ground, 16x16 over the tile,
-// one row in this order ('{' is drawn in code since 215, render/banks.js, and keeps its column; props not listed, the ones that change with the place or season, are drawn in code).
+// one row in this order ('{' is drawn in code since 215, render/banks.js, and '~' since 234, render/caveSheets.js: they keep their columns; props not listed, the ones that change with the place or season, are drawn in code).
 // greenhouse.png: the greenhouse floor: its soil bed, then the boards on even and odd columns.
 export const PROPS_SHEET = {
   sheet: 'props', size: 16,
@@ -120,7 +120,7 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
   'ħ', 'hedgeUp', 'hedgeDown', 'hedgeBoth', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
   ...four('water'), ...four('water', 'e'), ...four('flood'), ...four('flood', 'e'), 'bridgeH', 'bridgeV', 'bubbles',
-  ...four('ice'), 'iceUp', 'iceDown', 'iceLeft', 'iceRight', ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
+  ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',

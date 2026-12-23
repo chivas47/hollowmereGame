@@ -8,6 +8,7 @@ import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, SHEET_FILES } f
 import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/tiles.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
+import { ICE } from '../src/data/hollow.js';
 import { SFX } from '../src/audio/sfx.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -30,7 +31,7 @@ test('every scenery prop has a frame for each season in scenery.png', () => {
 });
 
 test('every prop has its frames in a sheet; the code art is only the fallback', () => {
-  const drawnElsewhere = new Set(['ɲ']);   // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass
+  const drawnElsewhere = new Set(['ɲ', ICE.tile]);   // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass; the ice: render/caveSheets.js
   const code = Object.keys(PROP_ART).filter((t) => !PROPS_SHEET.order.includes(t) && !SCENERY_SHEET.order.includes(t) && !PROP_VARIANT[t]
     && duskFrame(t, 0, 0) < 0 && !pieceFrames(t, 0, 0, { grid: [] }) && !drawnElsewhere.has(t));
   assert.deepEqual(code, [], 'drawn in code only');

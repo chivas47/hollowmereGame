@@ -189,8 +189,8 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 131 | 3 | Beds and bookcases indoors | Eight beds share the plain cover and all the bookcases one drawing of books, so Lio's songbooks look like the clinic's. Tavi's map of your farm and Nell's garden tools are too small at one tile to make out. Nell's table has one cup where the words say two (a slip in 229). | the decor sheet, 23 December 2026 | fixed in 230 ([#624](https://github.com/chivas47/hollowmereGame/pull/624)) |
 | 132 | 3 | Saltreach Beach | The shoreline runs in square, tile-sized steps, beside the round ponds of 227 and 228. | beach-morning.png (full sweep, 23 December 2026) | fixed: 233 |
 | 133 | 3 | Brackenwood | The river ends in a squared edge just short of the trees on both sides, with grass showing past it. | forest-morning.png (full sweep, 23 December 2026) | fixed: 233 |
-| 134 | 3 | Smoke Peak vents, Slag Galleries | Lava repeats one small tile, so a lake of it reads as rows of dots. | mine-vent-2.png (full sweep, 23 December 2026) | next: 234 |
-| 135 | 3 | The Hollow, Frost Halls | Sheets of ice end in straight, square edges with no rim. | mine-hollow-45.png (full sweep, 23 December 2026) | next: 234 |
+| 134 | 3 | Smoke Peak vents, Slag Galleries | Lava repeats one small tile, so a lake of it reads as rows of dots. | mine-vent-2.png (full sweep, 23 December 2026) | fixed: 234 |
+| 135 | 3 | The Hollow, Frost Halls | Sheets of ice end in straight, square edges with no rim. | mine-hollow-45.png (full sweep, 23 December 2026) | fixed: 234 |
 | 136 | 3 | Every snowy map | Dead stalks stand on a flat white bar and look like the characters "1r". | wilds-snow.png (full sweep, 23 December 2026) | fixed: 235 |
 | 137 | 3 | Frozen ponds and the mere | The ice hole, the only place to fish in winter, is a plain blue rectangle. | wilds-snow.png (full sweep, 23 December 2026) | fixed: 235 |
 | 138 | 3 | Village square | The fountain is flat, with few tones, beside newer props; it is the middle of every festival. | village-morning.png (full sweep, 23 December 2026) | fixed: 235 |
