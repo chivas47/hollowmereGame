@@ -201,4 +201,7 @@ export const hoursOf = (f) => f?.hours || FESTIVAL_HOURS;   // v56: a festival m
 
 // v145: where neighbours go during a festival is data/crowd.js.
 
+// 231: homes and shops are dressed for a festival from two days before it, through the day itself.
+export const DRESS_DAYS = 2;
+export const dressedFor = ({ season, d }) => FESTIVALS.find((f) => f.season === season && d <= f.day && d >= f.day - DRESS_DAYS) || null;
 export const festivalOn = ({ season, d }) => FESTIVALS.find((f) => f.season === season && f.day === d) || null;

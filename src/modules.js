@@ -483,6 +483,7 @@ export const GAME_MODULES = [
   './data/park.js',
   './data/buildings.js',
   './data/caveFloor.js',
+  './render/decor/seasons.js',
   './render/decor/index.js',
   './render/brush.js',
   './render/goodsArt.js',

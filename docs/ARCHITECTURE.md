@@ -347,7 +347,7 @@ src/
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
     goodsArt.js       223: a 16 x 16 picture for every dish, snack, tackle and book (goodsPicture); a new one needs its own, or tests/goods-pictures.test.mjs fails
-    decor/           229: what makes one piece of decor indoors differ from the next (docs/WORLD_BUILDING.md, "Decor indoors"). index.js: the tables and SURFACE (where things sit on each kind of piece), picture(); paintings, charts, trophies, boards (and shop signs), hung, stands.js: the `pic` drawings; things.js: `top`; quilts.js: `quilt`; hangs.js: `hang`; books.js: `books` (230); parts.js: letters, skies, trees they share. tests/decor.test.mjs fails when a note has nothing to show it; tools/decor_sheet.mjs draws them all beside their notes
+    decor/           229: what makes one piece of decor indoors differ from the next (docs/WORLD_BUILDING.md, "Decor indoors"). index.js: the tables and SURFACE (where things sit on each kind of piece), picture(); paintings, charts, trophies, boards (and shop signs), hung, stands.js: the `pic` drawings; things.js: `top`; quilts.js: `quilt`; hangs.js: `hang`; books.js: `books` (230); seasons.js (231): the view through windows, sills, pots and vases by season, garlands by festival, from `G.outlook` (set per view by systems/indoors.js); parts.js: letters, skies, trees they share. tests/decor.test.mjs fails when a note has nothing to show it; tools/decor_sheet.mjs draws them all beside their notes
     ponds.js          227: the open country's round ponds (a map's `ponds`: its look); openWater(map) is where ripples may go
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
@@ -575,7 +575,7 @@ Rules that keep this sound:
 | 5 | sway.js | Grass tufts (v103) |
 | 6 | water.js | Reflections, ripples, glints, rain rings on open water |
 | 7 | lively.js | Surf lapping where water meets sand (v302) |
-| 8 | atmosphere.js | Waterfalls |
+| 8 | atmosphere.js, indoors.js | Waterfalls; sets `G.outlook`, the season and festival a room shows (231) |
 | 9 | clearing.js, house.js | Paths, rugs, pieces hung on walls (137b) |
 | 10 | farming.js, forage.js | Soil, crops, forage (soil of the current map) |
 | 11 | atmosphere.js | Rain splashes |

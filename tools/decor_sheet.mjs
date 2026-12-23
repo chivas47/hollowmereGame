@@ -5,6 +5,7 @@
 //   node tools/decor_sheet.mjs --rooms nell,lodge only these
 //   node tools/decor_sheet.mjs --only plain       only those that say their kind's own art is enough
 //   node tools/decor_sheet.mjs --only things      the parts to build with: every thing, quilt, hanging and shelf of books, by name
+//   node tools/decor_sheet.mjs --only seasons     a window, hearth, pot and vase in every season and dressed for every festival
 //   node tools/decor_sheet.mjs --out dir          where the pictures go (default decor/)
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -33,6 +34,16 @@ const sheets = await page.evaluate(async ({ rooms, only }) => {
     for (const k of Object.keys(QUILTS)) card(s, 16, 32, (c) => drawPiece(c, { k: 'bed', x: 0, y: 0, w: 1, h: 2, quilt: k }), `quilt: ${k}`);
     for (const k of Object.keys(HANGS)) card(s, 32, 16, (c) => drawPiece(c, { k: 'herbs', x: 0, y: 0, w: 2, h: 1, hang: k }), `hang: ${k}`);
     for (const k of Object.keys(BOOKS)) card(s, 32, 16, (c) => drawPiece(c, { k: 'bookcase', x: 0, y: 0, w: 2, h: 1, books: k }), `books: ${k}`);
+    return ids;
+  }
+  if (only === 'seasons') {
+    const [{ G }, { DRESS }] = await Promise.all(['/src/core/game.js', '/src/render/decor/seasons.js'].map((f) => import(f)));
+    const s = sheet('seasons'); s.style.gridTemplateColumns = 'repeat(4,1fr)'; ids.push('seasons');
+    const wall = { k: 'window', y: 0, w: 1, h: 2, wall: true, c: ['#e2707a', '#f4ead2'] };
+    const show = (words, outlook, time = 720) => { G.S = { time }; G.outlook = outlook; card(s, 80, 32, (c) => { for (const x of [0, 1, 2]) drawPiece(c, { ...wall, x }); c.translate(48, 0); drawPiece(c, { k: 'hearth', x: 0, y: 0, w: 2, h: 1 }); drawPiece(c, { k: 'flowers', x: 0, y: 1, w: 1, h: 1 }); drawPiece(c, { k: 'nightstand', x: 1, y: 1, w: 1, h: 1, top: ['vase'] }); }, words); };
+    for (const season of ['Spring', 'Summer', 'Autumn', 'Winter']) show(season, { season });
+    show('Winter, dusk, snowing', { season: 'Winter', snowing: true }, 1100); show('Autumn, night', { season: 'Autumn' }, 1300); show('The desert', { season: 'Winter', dry: true }); show('Your own house, for a festival', { season: 'Winter', own: true });
+    for (const festival of Object.keys(DRESS)) show(festival, { season: 'Summer', festival });
     return ids;
   }
   const all = [...Object.keys(INTERIORS), ...Object.keys(VENUES)].filter((id) => !rooms.length || rooms.includes(id)); let s = null, n = 0;

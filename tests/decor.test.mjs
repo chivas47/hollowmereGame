@@ -6,6 +6,14 @@ import { INTERIORS, PIECES, doorOf, inView, interiorGrid, piecesOf, topRows } fr
 import { VENUES } from '../src/data/venues.js';
 import { BOOKS, HANGS, PICS, QUILTS, SURFACE, THINGS, UP, picture } from '../src/render/decor/index.js';
 import { drawPiece } from '../src/render/interiors.js';
+import { DRESS, POSY, POTS, SILLS } from '../src/render/decor/seasons.js';
+import { FESTIVALS, dressedFor } from '../src/data/festivals.js';
+import { SEASONS } from '../src/data/seasons.js';
+import { MAPS } from '../src/data/maps.js';
+import { G } from '../src/core/game.js';
+import { outlookOf } from '../src/systems/indoors.js';
+import { emit } from '../src/core/events.js';
+import '../src/systems/venues.js';   // gives each building its way out, once a game is loaded
 
 const placed = [...Object.keys(INTERIORS), ...Object.keys(VENUES)].flatMap((id) => piecesOf(id).map((p) => ({ id, ...p })));
 const drawn = (p) => picture(p.pic, p.w * 16, p.h * 16, (p.c || PIECES[p.k].c)[1]);
@@ -110,4 +118,42 @@ test('no two things, quilts or hangings are the same drawing', () => {
       seen.set(out.join(';'), name);
     }
   }
+});
+
+// ---- 231: rooms that follow the year ----
+const under = (outlook, p) => { G.outlook = outlook; try { return strokes(p).join(';'); } finally { G.outlook = null; } };
+const SHOWS = [{ k: 'window', x: 4, y: 0, w: 1, h: 2, wall: true }, { k: 'flowers', x: 0, y: 1, w: 1, h: 1 }, { k: 'nightstand', x: 0, y: 1, w: 1, h: 1, top: ['vase'] }];
+
+test('a window, a flowerpot and a vase look different in every season', () => {
+  assert.deepEqual([Object.keys(SILLS), Object.keys(POSY)], [SEASONS, SEASONS]);
+  assert.deepEqual(Object.keys(POTS), SEASONS.filter((s) => s !== 'Summer'));   // summer's are the furniture sheet's
+  for (const p of SHOWS) {
+    const seen = SEASONS.filter((s) => p.k !== 'flowers' || s !== 'Summer').map((season) => under({ season }, p));
+    assert.equal(new Set(seen).size, seen.length, p.k);
+  }
+});
+
+test('every festival dresses the windows and the hearth, each its own way', () => {
+  assert.deepEqual(Object.keys(DRESS).sort(), FESTIVALS.map((f) => f.key).sort());
+  for (const p of [SHOWS[0], { k: 'hearth', x: 0, y: 0, w: 2, h: 1 }]) {
+    const seen = [null, ...Object.keys(DRESS)].map((festival) => under({ season: 'Spring', festival }, p));
+    assert.equal(new Set(seen).size, seen.length, p.k);
+  }
+});
+
+test('rooms are dressed from two days before a festival to the day itself, never for two at once', () => {
+  for (const f of FESTIVALS) for (const [d, on] of [[f.day - 3, false], [f.day - 2, true], [f.day, true], [f.day + 1, false]]) {
+    if (on) assert.equal(dressedFor({ season: f.season, d })?.key, f.key, `${f.key}, day ${d}`);
+    else assert.notEqual(dressedFor({ season: f.season, d })?.key, f.key, `${f.key}, day ${d}`);
+  }
+});
+
+test('the desert keeps no seasons or festivals, your own house no garlands, and only a room has an outlook', () => {
+  emit('world:changed');
+  const eve = { day: 3 * 28 + 24, weather: 'snow' };   // two days into dressing for Longnight
+  assert.deepEqual(outlookOf('home_nell', eve), { season: 'Winter', dry: false, snowing: true, festival: 'longnight', own: false });
+  assert.deepEqual(outlookOf('house', eve), { season: 'Winter', dry: false, snowing: true, festival: null, own: true });
+  assert.deepEqual([outlookOf('inside_oasis', eve).dry, outlookOf('inside_oasis', eve).snowing, outlookOf('inside_oasis', eve).festival], [true, false, null]);
+  assert.equal(outlookOf('village', eve), null);
+  for (const id of Object.keys(MAPS)) if (/^(home|inside)_/.test(id)) assert.ok(outlookOf(id, eve), id);
 });
