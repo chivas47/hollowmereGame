@@ -285,6 +285,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .toast{font-size:16px;max-width:96%;padding:5px 10px}   /* v287 (95a): smaller notices on a phone held sideways */
   .phonenotes{grid-area:top;height:0}   /* 207: over the row of menus, one long line; never taller than it for the grid */
   .phonenotes .toast{margin:0 auto;width:max-content}
+  .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
   .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
   .card .bagtabs,.card .bagcats,.card .jtabs{flex-wrap:nowrap;overflow-x:auto}
   .card .bagtabs button,.card .bagcats button,.card .jtabs button{flex:none}
@@ -565,7 +566,10 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 #special{grid-area:use;justify-self:end;align-self:end;margin:0 100px 64px 0;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #6a7a8a;background:radial-gradient(circle at 35% 30%,#d8e2ea,#9aa8b4);box-shadow:0 3px 0 #4a5864;color:var(--soil);font-size:16px;letter-spacing:-.03em;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #special.cooling{opacity:.5}
 #special[hidden]{display:none}
-@media (hover:hover) and (pointer:fine){#special{display:none}}
+/* 208: Whistle, left of Use and under Special; held sideways, above the pad (below). Out of the grid's sizing. */
+#whistle{grid-area:use;justify-self:end;align-self:end;margin:0 110px 0 0;width:72px;height:44px;padding:0;border-radius:22px;border:2px solid var(--frame);background:var(--panel);box-shadow:inset 0 0 0 1px var(--frame-hi),0 3px 0 rgba(0,0,0,.35);color:var(--cream);font-size:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#whistle:active{background:var(--seam)}
+@media (hover:hover) and (pointer:fine){#special,#whistle{display:none}}
 
 /* v240 (roadmap 84a): cutscenes (ui/cutscene.js): bars, fade, title card, the spoken line, how to go on or skip */
 .cut{position:absolute;inset:0;z-index:20;line-height:1.35;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}

@@ -15,6 +15,7 @@ import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
 import { keyName, onTouch, pressKey } from '../core/controls.js';
 import { addUpdater } from '../core/registry.js';
+import { canWhistle } from '../systems/stable.js';
 import { specialWait, specialOf } from '../systems/specials.js';
 import { $ } from './dom.js';
 
@@ -112,6 +113,8 @@ addUpdater(() => {
   if (b) { b.style.setProperty('--cd', k); b.classList.toggle('cooling', k > 0); }
   const sp = $('#special'); if (sp) sp.classList.toggle('cooling', k > 0);
 });
+let horseWait = 0;   // 208: as you walk away from the horse the Whistle button comes up
+addUpdater((dt) => { if ((horseWait -= dt) > 0) return; horseWait = 0.2; const b = $('#whistle'), hide = !canWhistle(); if (b && b.hidden !== hide) b.hidden = hide; });
 on('state:changed', () => { const sp = $('#special'); if (sp) sp.hidden = slotKind(me()) !== 'sword'; });
 
 // v119: a rebound key shows in its slot's corner and label.

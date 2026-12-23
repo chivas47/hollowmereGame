@@ -64,7 +64,16 @@ addUpdater(() => {
   last = { map: mapNow(), x: r.x, y: r.y };
 });
 
-// Whistle (H): the horse trots over to you, outdoors only.
+// 208: whether a whistle would bring it: you have one, you are outdoors, nobody rides it and it is not beside you
+// already. The touch screen's Whistle button shows only then (ui/hotbar.js).
+const BESIDE = 3 * T;
+export function canWhistle() {
+  const S = me(), h = S?.horse;
+  if (!h || !OUTDOORS.includes(S.map) || rider()) return false;
+  return h.map !== S.map || Math.hypot(h.x - S.x, h.y - S.y) > BESIDE;
+}
+
+// Whistle (H, or the Whistle button on a touch screen): the horse trots over to you, outdoors only.
 export function whistle() {
   const S = me();
   if (!S.horse) { notify('You have no horse yet. Bram can build a stable.'); return false; }

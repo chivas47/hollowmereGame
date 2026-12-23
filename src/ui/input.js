@@ -124,6 +124,9 @@ export function initInput(canvas) {
   const sp = $('#special');   // v227: shown while the weapon is in hand (ui/hotbar.js)
   sp?.addEventListener('pointerdown', (e) => { e.preventDefault(); special(); });
   sp?.addEventListener('contextmenu', (e) => e.preventDefault());
+  const wh = $('#whistle');   // 208: on pointerdown, not click, so it works while the other thumb walks
+  wh?.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!G.paused && !G.cut) whistle(); });
+  wh?.addEventListener('contextmenu', (e) => e.preventDefault());
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());   // v227: right click is the weapon special
   canvas.addEventListener('pointerdown', (e) => {

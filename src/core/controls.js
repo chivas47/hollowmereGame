@@ -27,7 +27,7 @@ export const keyName = (id) => nameOfKey(bound[id][0]);
 
 // 207: on a phone or tablet a message names what to tap, never a key that is not there.
 const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer:coarse)') : null;
-const TAPS = { use: 'Use', bag: 'Bag', craft: 'Craft', journal: 'Journal', friends: 'Friends', special: 'Special', seeds: 'the seeds again' };
+const TAPS = { use: 'Use', bag: 'Bag', craft: 'Craft', journal: 'Journal', friends: 'Friends', special: 'Special', whistle: 'Whistle', seeds: 'the seeds again' };
 export const onTouch = () => !!coarse?.matches;
 export const keyHint = (id, touch = onTouch()) => (touch ? '' : ` (${keyName(id)})`);   // " (I)" after a button's name, or nothing
 export const pressKey = (id, touch = onTouch()) => (touch && TAPS[id] ? `tap ${TAPS[id]}` : `press ${keyName(id)}`);
