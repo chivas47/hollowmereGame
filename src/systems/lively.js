@@ -7,6 +7,7 @@ import { T } from '../core/constants.js';
 import { addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
+import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
@@ -136,14 +137,14 @@ addLayer(21, (c) => {
 });
 
 // ---- Surf: foam lapping in and out along water that meets sand ----
-const shores = {};
+const shores = {}, AFLOAT = new Set([PIER, SEA_ROCK, BOAT_TILE]);   // 210: no surf round what stands in the sea
 // v320: worked out again when a map changes (a farm of another layout or size: water and sand move).
 on('world:changed', (ids) => { for (const id of ids ? [].concat(ids) : Object.keys(shores)) delete shores[id]; });
 on('tiles:changed', ({ map }) => { delete shores[map]; });   // v381
 function shoreOf(id) {
   if (shores[id]) return shores[id];
   const m = MAPS[id], g = m.grid, out = [];
-  const sand = (t) => t !== undefined && t !== 'O' && (t === 'z' || (m.ground === 'z' && t !== 'T'));
+  const sand = (t) => t !== undefined && t !== 'O' && !AFLOAT.has(t) && (t === 'z' || (m.ground === 'z' && t !== 'T'));
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
     if (g[y][x] !== 'O') continue;
     for (const [dx, dy, side] of [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']]) if (sand(g[y + dy]?.[x + dx])) out.push([x, y, side]);

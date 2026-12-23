@@ -26,6 +26,8 @@ import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
+import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
+import { drawSea, SHORE_ART } from './shore.js';   // 210
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
@@ -51,7 +53,7 @@ on('world:changed', (ids) => {
 // backgrounds, so a sheet arriving no longer sends every visited map back to be drawn again.
 onSheet((name) => { let gone = false; for (const [key, e] of cache) if (e.missing.has(name)) { forget(key); gone = true; } if (gone) ahead(); });
 
-const TILE_ART = { b: drawBowl, O: drawWater, T: drawTree, R: drawRock, w: drawGlassWall, 'ǀ': drawRavine, 'ǂ': drawBrokenBridge, 'ǃ': drawBridge, ...CAVE_ART };   // 77q: the quarry ravine and bridge
+const TILE_ART = { b: drawBowl, O: drawWater, T: drawTree, R: drawRock, w: drawGlassWall, 'ǀ': drawRavine, 'ǂ': drawBrokenBridge, 'ǃ': drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
 
 // v103: a map's tree tiles keep only their trunk foot in the background; their crowns go to a canvas of their own
 // drawn every frame below, leaning in the wind (systems/wind.js).
@@ -90,11 +92,13 @@ function paint(g, mapId, season, area, crownCtx) {
     if (sheetGround) continue;
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== 'E') drawGreenhouseFloor(g, x, y, t); }
+    else if (SHORE_ART[t] || (map.sea && t === BOAT_TILE)) drawWater(g, x, y, p);   // 210: what stands in the sea
     else if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
     else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
-    else if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
+    else if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
   }
+  if (map.sea) drawSea(g, mapId, (x, y) => kindAt(map, x, y), MW, MH);   // 210: the sea deepens, the sand is wet at its edge
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
@@ -135,7 +139,7 @@ function paintGround(g, mapId, season, only) {
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === 'X' || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
   else if (sheetGround) {
-    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundOf(map, map.grid[y][x]), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+    drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => kindAt(map, x, y), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
       (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
   }
   return { p, sheetGround };
@@ -175,10 +179,23 @@ on('tiles:changed', ({ map: mapId, tiles }) => {
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
   if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) return 'path';   // v229: the village fountain stands on the plaza's path
-  if (t === 'O' || t === FOOTBRIDGE) return 'water';   // 205: the pond runs on under its bridges
+  if (t === 'O' || t === FOOTBRIDGE || t === PIER || t === SEA_ROCK || (map.sea && t === BOAT_TILE)) return 'water';   // 205: the pond runs on under its bridges
   if (t === 'q' || (map.ground === 'q' && t !== 'T')) return 'quarry';
-  if (t === 'z' || (map.ground === 'z' && (t !== 'T' || map.dry)) || PROP_GROUND[t] === 'sand') return 'sand';   // v181: dry maps' trees stand on sand
+  if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry)) || PROP_GROUND[t] === 'sand') return 'sand';   // v181: dry maps' trees stand on sand
   return 'grass';
+}
+
+// 210: on the beach, whatever stands on the grass bank has grass under it, not a square of sand: what most of the open
+// ground beside it is.
+const BARE = new Set(['g', 'z', 'P', 'T', 'O', 'E']);
+function kindAt(map, x, y) {
+  const t = map.grid[y][x];
+  if (map.sea && map.ground === 'z' && !BARE.has(t) && groundOf(map, t) === 'sand') {
+    let n = 0;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === 'g' || u === 'T' ? 1 : u === 'z' ? -1 : 0; }
+    if (n > 0) return 'grass';
+  }
+  return groundOf(map, t);
 }
 
 const keyOf = (mapId, season) => mapId + '-' + season + (MAPS[mapId].theme || '');

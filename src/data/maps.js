@@ -34,6 +34,7 @@ import { INTERIORS, interiorGrid, doorOf } from './interiors.js';
 import { VENUES, venueMap } from './venues.js';
 import { MERE } from './mere.js';
 import { PROPS, PROP_TILES, FOOTBRIDGE } from './scenery.js';
+import { BAY, SEA_FROM, PIER, PIERS, SEA_ROCK, SEA_ROCKS, POINT, MOORED, BOAT_TILE } from './beach.js';   // 210
 import { PARK } from './park.js';   // 205
 import { DUSK_TILES, DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './duskmarch.js';   // v303
 import { BRIAR_SOLID, briarwildGrid } from './briarwild.js';   // 203
@@ -45,7 +46,7 @@ import { NIGHT_LIGHTS } from './atmosphere.js';
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
 export const LAMP_POST = 'Ɩ';
-export const SOLID = new Set([...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, ...YARD_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
+export const SOLID = new Set([SEA_ROCK, ...Object.values(PROP_TILES), LAMP_POST, 'ʢ', ...DUSK_TILES, ...CATA_SOLID, ...BRIAR_SOLID, ...YARD_SOLID, 'ǩ', 'ȵ', 'ȶ', 'ȼ', 'Ʉ', 'ȿ', 'ɀ', 'Ɍ', 'ʄ', 'ɦ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɫ', 'ʗ', 'ʙ', 'ħ', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'β', 'ʋ', 'ʂ', 'ɲ', 'ʘ', 'ʌ', 'ŧ', 'Ѫ', 'ѫ', 'Ӂ', 'Ž', 'Ç', 'Ş', 'Ŧ', 'ǂ', 'ǀ', 'Þ', '¢', '§', '¤', '£', ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '`', '-', '[', '/', '_', '(', ')', ']', '|', '}', ';', '{', '?', '@', '+', '#', '~', '>', '=', '%', '*', '^', '!', '&', '$', 'a', 'e', 'd', 'y', 't', 'u', 'j', 's', 'm', 'k', '.', 'I', 'Z', 'l', 'n', 'o', 'x', 'v', 'b', 'N', 'T', 'H', 'D', 'B', 'W', 'S', 'O', 'R', 'K', 'C', 'M', 'X', 'r', 'c', 'i', 'U', 'L', 'A', 'Y', 'V', 'Q', 'F', 'J', 'G', 'w']);
 
 // v158: w and h for a map larger than the screen (roadmap 75i); the camera follows you across it.
 function emptyGrid(w = W, h = H) {
@@ -170,12 +171,20 @@ function greenhouseGrid() {
 }
 
 // v43: the beach south of the village: sand, a short pier and the sea along the bottom.
+// The boat fills three tiles and the row behind them, where her cabin stands, so Use beside any part of her finds her.
+const moor = (m, { x, y }) => fill(m, x, y - 1, x + 2, y, BOAT_TILE);
+// 210: the bay (data/beach.js): sand down to a bending shore, wooded banks, the pier, the grassed point.
 function beachGrid() {
-  const m = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y === 0 ? 'T' : y >= 10 ? 'O' : x === 0 || x === W - 1 ? 'R' : 'z')));
+  const { w, h } = BAY, m = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => (y >= SEA_FROM[x] ? 'O' : y === 0 || x === 0 || x === w - 1 ? 'T' : 'z')));
+  // the bank: grass spilling over the top of the sand, deeper toward the point
+  for (let x = 14; x < w - 1; x++) for (let y = 1; y <= (x > 28 ? 3 : 1) - (x % 5 === 2 ? 1 : 0) + (x % 7 === 3 ? 1 : 0); y++) m[y][x] = 'g';
+  for (const x of [5, 6, 8]) m[1][x] = 'g';
+  for (let x = POINT.from; x < w - 1; x++) for (let y = POINT.top; y < SEA_FROM[x] - 1; y++) m[y][x] = 'g';
+  fill(m, ...POINT.thicket, 'T'); put(m, POINT.path, 'P');
   m[0][11] = 'E';
-  fill(m, 6, 9, 6, 12, 'P');                      // the pier
-  m[12][5] = '4';                                  // v65: Rook's old boat, moored at the end of the pier
-  put(m, [[3, 3], [19, 2], [15, 6], [21, 8], [2, 8]], 'R');
+  for (const p of PIERS) fill(m, ...p, PIER);
+  put(m, SEA_ROCKS, SEA_ROCK);
+  moor(m, MOORED.beach);   // v65: Rook's old boat, alongside the pier
   return m;
 }
 // v43: the forest south of the farm: trees, a river across it and a footbridge.
@@ -273,7 +282,7 @@ function islandGrid() {
   const m = emptyGrid();
   fill(m, 0, 0, W - 1, 0, 'T'); fill(m, 0, 0, 0, H - 1, 'T'); fill(m, W - 1, 0, W - 1, H - 1, 'T');
   fill(m, 0, 12, W - 1, 13, 'z'); fill(m, 0, 14, W - 1, H - 1, 'O');
-  fill(m, 11, 12, 11, 14, 'P'); m[14][10] = '4';
+  fill(m, 11, 12, 11, 13, 'P'); fill(m, 11, 14, 11, 15, PIER); moor(m, MOORED.island);
   fill(m, 4, 3, 17, 8, 'g');
   fill(m, 19, 3, 21, 5, 'O');
   fill(m, 4, 10, 18, 10, 'P'); fill(m, 11, 9, 11, 11, 'P');
@@ -478,7 +487,7 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, grid: islandGrid(), objects: [{ art: 'boat', x: 10, y: 14 }, { art: 'table', x: 14, y: 9 }],
+    name: 'The island', salt: 31, grid: islandGrid(), sea: true, objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
     exits: {},
   },
   digsite: {   // v66
@@ -491,7 +500,7 @@ export const MAPS = {
     exits: {},
   },
   beach: {
-    name: 'Saltreach Beach', salt: 41, grid: beachGrid(), objects: [{ art: 'boat', x: 5, y: 12 }], ground: 'z',
+    name: 'Saltreach Beach', salt: 41, grid: beachGrid(), objects: [{ art: 'boat', ...MOORED.beach }], ground: 'z', sea: true,
     exits: { '11,0': { to: 'village', x: 11, y: VILLAGE_SIZE.h - 2, dir: 'up' } },
   },
   forest: {
@@ -586,7 +595,7 @@ for (const [id, list] of Object.entries(PROPS)) for (const [kind, x, y] of list)
 // v275 (roadmap 91a, Nuno): objects drawn two tiles wide (boards, boats, tables) were solid and usable only on
 // their left tile; you walked through their right half and Use did nothing there. Their second tile now takes the
 // first's tile, so both halves block and both answer Use. Only open ground is taken.
-export const WIDE_OBJECTS = { board: 2, boat: 2, table: 2 };
+export const WIDE_OBJECTS = { board: 2, boat: 3, table: 2 };   // 210: the boat is three
 for (const m of Object.values(MAPS)) for (const o of m.objects || []) {
   const w = WIDE_OBJECTS[o.art], row = m.grid[o.y];
   if (!w || !row || !SOLID.has(row[o.x])) continue;

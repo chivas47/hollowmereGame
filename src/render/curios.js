@@ -186,6 +186,111 @@ export const CURIOS = {
   } },
 };
 
+// ---- 210: Saltreach Beach ----
+const SALT = ['#4e4a44', '#7c766c', '#a49c8e', '#c8c0ae'], SEA = ['#1f5f86', '#3f8fb8', '#8fd4e0'], NAVY = ['#22384e', '#36587a', '#5a82a8'];
+Object.assign(CURIOS, {
+  castle: { tall: 26, draw(b, s) {
+    const sand = s === 'Winter' ? ['#9aa2ac', '#c4ccd4', '#e4eaee'] : ['#a8843e', '#dcb868', '#f4dc9c'];
+    b.ball(20, 21, 16, 4, [SEA[1], SEA[1], SEA[2]]).ball(20, 20, 13.5, 3.6, sand);   // the moat, the mound
+    if (s === 'Autumn') { b.ball(18, 16, 8, 5, sand).ball(27, 18, 4, 3, sand).line(19, 5, 18, 12, WOOD[2]).r(20, 5, 4, 3, '#f2a0c0'); return; }
+    const tower = (x, y, w, h) => { b.r(x, y, w, h, sand[1]).r(x, y, 1, h, sand[2]).r(x + w - 1, y, 1, h, sand[0]); for (let i = 0; i < w; i += 2) b.dot(x + i, y - 1, sand[2]); };
+    b.r(10, 14, 18, 6, sand[1]).r(10, 14, 18, 1, sand[2]).r(10, 19, 18, 1, sand[0]);
+    tower(8, 10, 6, 10); tower(25, 11, 6, 9); tower(16, 6, 7, 14);
+    b.r(18, 15, 3, 5, '#6a4e22').r(18, 14, 3, 1, sand[0]).dots([[10, 13], [28, 14], [19, 9]], '#6a4e22');
+    b.r(19, 1, 1, 5, WOOD[1]).r(20, 1, 4, 3, '#f2a0c0').dot(23, 2, '#d86a94').dots([[12, 17], [23, 17], [14, 21], [29, 19]], '#fff2ea');   // the shell flag, shells in the walls
+    b.r(31, 16, 3, 4, sand[0]).r(35, 18, 4, 4, RED[1]).r(35, 18, 4, 1, RED[2]).line(35, 17, 38, 16, PAPER);   // the wall the tide took, a bucket
+  }, snow: 1 },
+  boatshed: { tall: 44, draw(b, s) {
+    b.r(6, 14, 60, 26, '#2c2218').r(6, 14, 60, 3, '#1c1610');   // inside
+    for (let x = 9; x < 64; x += 6) b.r(x, 17, 1, 20, '#3e3022');
+    for (let i = 0; i < 6; i++) b.r(12 + i * 4, 18, 2, 4 + (i % 2), [RED[1], '#e9b44c', '#6a9a5a', '#4a7aa8', PAPER, '#d070b0'][i]).dot(12 + i * 4, 17, IRON[2]);
+    b.dot(37, 17, IRON[2]);   // the seventh peg
+    b.r(56, 17, 6, 1, WOOD[1]).r(57, 18, 1, 5, IRON[2]).r(60, 18, 1, 6, WOOD[2]).r(59, 24, 3, 2, IRON[1]);   // a saw, a mallet
+    for (let y = 0; y < 9; y++) { const a = 13 + Math.round(y * 0.9), e = 57 - Math.round(y * 0.5); b.r(a, 26 + y, e - a, 1, y === 0 ? HI : y % 3 === 2 ? WOOD[0] : y < 4 ? '#c09058' : WOOD[2]); }   // the hull, bare planks
+    b.r(34, 27, 9, 2, '#2c2218').r(34, 30, 6, 2, '#2c2218').r(20, 35, 32, 2, WOOD[0]);   // two still to fit
+    for (const x of [22, 36, 49]) b.r(x, 37, 6, 4, WOOD[1]).r(x, 37, 6, 1, WOOD[2]);
+    for (const x of [4, 65]) b.r(x, 12, 3, 30, WOOD[1]).r(x, 12, 1, 30, HI).r(x + 2, 12, 1, 30, WOOD[0]);
+    const roof = ['#2e4c54', '#467078', '#6a969c'];
+    for (let y = 0; y < 13; y++) b.r(4 - Math.floor(y / 4) + 1, 1 + y, 64 + Math.floor(y / 4) * 2 - 2, 1, y === 0 ? roof[2] : y % 4 === 3 ? roof[0] : roof[1]);
+    for (let y = 0; y < 3; y++) for (let x = 5 + (y % 2) * 4; x < 66; x += 8) b.r(x, 1 + y * 4, 1, 3, roof[0]).dot(x + 1, 1 + y * 4, roof[2]);
+    b.r(1, 13, 70, 1, WOOD[0]).r(29, 11, 14, 6, PAPER).r(29, 11, 14, 1, '#ffffff').r(31, 13, 4, 2, INK).r(37, 13, 4, 2, INK);   // his board
+    b.r(46, 14, 1, 3, IRON[1]).r(45, 17, 3, 4, '#ffd98a').r(45, 17, 3, 1, IRON[1]).r(45, 21, 3, 1, IRON[1]);   // the lantern
+    b.r(8, 36, 5, 5, IRON[1]).r(8, 36, 5, 1, '#1a1a1e').r(60, 38, 5, 3, '#e0d0a8').r(60, 38, 5, 1, PAPER).dots([[27, 42], [31, 41], [40, 42], [44, 41], [18, 42]], '#e0bc84');   // tar, rope, shavings
+  }, snow: 2 },
+  nets: { tall: 32, draw(b) {
+    for (const x of [6, 33]) b.r(x, 3, 2, 27, WOOD[1]).r(x, 3, 1, 27, WOOD[2]);
+    b.r(4, 5, 33, 1, HI);
+    for (let x = 8; x < 33; x++) { const d = 17 + Math.round(Math.sin((x - 8) / 25 * Math.PI) * 4 + Math.sin(x) * 0.8); for (let y = 6; y < d; y++) if ((x + y) % 4 === 0 || (x - y + 64) % 4 === 0) b.dot(x, y, y > d - 4 ? '#6a8a7a' : '#8fb09a'); }
+    for (const [x, y, c] of [[10, 17, RED[2]], [16, 20, '#e9b44c'], [23, 21, RED[2]], [29, 18, '#e9b44c']]) b.r(x, y, 3, 2, c).dot(x, y, '#fff2d0');
+    b.r(17, 8, 6, 5, PAPER).r(18, 9, 4, 1, INK).r(18, 11, 3, 1, INK);
+    for (const [x, y] of [[9, 23], [21, 24]]) { b.r(x, y, 11, 6, '#3a2c1e').r(x, y, 11, 1, HI).r(x, y + 5, 11, 1, WOOD[1]); for (let i = 0; i < 11; i += 2) b.r(x + i, y, 1, 6, WOOD[2]); b.r(x + 4, y + 2, 3, 2, RED[1]); }
+  }, snow: 1 },
+  rowboat: { tall: 26, draw(b) {
+    for (const x of [9, 28]) b.line(x, 16, x - 3, 24, WOOD[0]).line(x + 1, 16, x + 4, 24, WOOD[1]).r(x - 2, 16, 6, 1, WOOD[2]);
+    for (let y = 0; y < 11; y++) { const k = Math.round(Math.sqrt(1 - ((10 - y) / 11) ** 2) * 17), x0 = 20 - k, half = 21 + (y % 3); b.r(x0, 6 + y, k * 2, 1, y % 4 === 3 ? WOOD[0] : y < 4 ? '#c09058' : WOOD[1]).r(x0, 6 + y, Math.max(0, half - x0), 1, y % 4 === 3 ? NAVY[0] : y < 4 ? NAVY[2] : NAVY[1]); }
+    b.r(5, 5, 30, 1, WOOD[1]).r(4, 16, 32, 1, HI);   // the keel, the gunwale
+    b.r(18, 20, 5, 5, '#e9b44c').r(18, 20, 5, 1, NAVY[1]).r(18, 24, 5, 1, '#a87a28').line(20, 20, 25, 17, WOOD[2]).dots([[22, 22], [21, 18]], NAVY[2]);
+  }, snow: 2 },
+  parasol: { tall: 40, draw(b, s) {
+    b.r(4, 34, 18, 4, '#d8604e').r(4, 34, 18, 1, '#f0907a').r(8, 34, 2, 4, PAPER).r(15, 34, 2, 4, PAPER);   // the towel
+    b.r(17, 32, 6, 3, NAVY[1]).r(17, 32, 6, 1, PAPER).r(20, 31, 1, 4, NAVY[0]);   // the book, face down
+    b.r(26, 8, 2, 30, WOOD[1]).r(26, 8, 1, 30, HI);
+    if (s === 'Autumn' || s === 'Winter') { for (let y = 0; y < 22; y++) b.r(27 - Math.min(4, 1 + (y >> 2)), 4 + y, Math.min(4, 1 + (y >> 2)) * 2, 1, y > 14 && y < 17 ? WOOD[0] : (y >> 1) % 3 ? '#e2705a' : PAPER); return; }
+    for (let y = 0; y < 13; y++) { const k = Math.round(Math.sqrt(1 - ((12 - y) / 13) ** 2) * 16); for (let x = -k; x < k; x++) { const p = Math.floor((x / Math.max(1, k)) * 3 + 3); b.dot(24 + x, 3 + y, p % 2 ? (x > k * 0.5 ? '#d8ccb0' : '#fff8e8') : x > k * 0.5 ? '#b84a3a' : '#e86c54'); } }
+    for (let x = 8; x < 40; x += 4) b.r(x, 16, 3, 1, (x >> 2) % 2 ? '#e86c54' : '#e8dcc0');
+    b.r(23, 1, 2, 2, BRASS[1]);
+  }, snow: 2 },
+  bonfire: { tall: 22, draw(b) {
+    b.ball(28, 15, 11, 5, ['#4a4038', '#5a4e42', '#6a5c4c']).ball(28, 15, 7, 3, ['#2a2422', '#3a302c']);
+    for (const [x, y] of [[18, 13], [21, 10], [26, 9], [31, 9], [35, 11], [37, 14], [34, 18], [28, 19], [22, 18], [18, 16]]) b.r(x, y, 4, 3, STONE[1]).r(x, y, 4, 1, STONE[3]).r(x, y + 2, 4, 1, STONE[0]);
+    b.line(23, 16, 32, 11, SALT[1]).line(23, 15, 32, 10, SALT[3]).line(24, 11, 33, 16, SALT[0]).line(24, 10, 33, 15, SALT[2]).dots([[27, 14], [29, 15], [26, 15]], '#c8502a');
+    for (const [x, y] of [[3, 14], [42, 13]]) b.r(x, y, 11, 5, SALT[2]).r(x, y, 11, 1, SALT[3]).r(x, y + 4, 11, 1, SALT[0]).r(x + 9, y, 2, 5, '#dcd2bc').dot(x + 10, y + 2, SALT[0]).r(x + 3, y + 2, 4, 1, SALT[1]);
+  }, snow: 1 },
+  wreck: { tall: 46, draw(b) {
+    const W = ['#40342a', '#66543f', '#8e7758', '#b49c78'];
+    const rib = (x, h, dir) => { for (let i = 0; i < h; i++) { const d = Math.round(((i / h) ** 2) * 6) * dir; b.r(x + d, 42 - i, 3, 1, W[1]).dot(x + d, 42 - i, W[3]).dot(x + d + 2, 42 - i, W[0]); } };
+    for (const [x, h] of [[13, 25], [23, 32], [57, 31], [67, 22]]) rib(x + 3, h - 4, -1);   // the far side
+    b.r(8, 39, 26, 3, W[1]).r(8, 39, 26, 1, W[2]).r(53, 39, 24, 3, W[1]).r(53, 39, 24, 1, W[2]);   // the keel, broken in the middle
+    for (let i = 0; i < 38; i++) { const x = 9 - Math.round((i / 38) ** 1.6 * 6) + 2; b.r(x, 43 - i, 4, 1, W[2]).dot(x, 43 - i, W[3]).dot(x + 3, 43 - i, W[0]); }   // the stem post
+    for (const [x, h, d] of [[19, 28, 1], [28, 36, 1], [53, 34, 1], [62, 27, 1], [71, 15, 1]]) rib(x - 2, h, d);
+    for (const [x, y, w] of [[9, 30, 17], [8, 34, 24], [57, 33, 18], [60, 28, 9]]) b.r(x, y, w, 3, W[2]).r(x, y, w, 1, W[3]).r(x, y + 2, w, 1, W[0]).dots([[x + 3, y + 1], [x + w - 3, y + 1]], IRON[0]);
+    b.r(3, 8, 9, 5, W[2]).r(3, 8, 9, 1, W[3]).r(4, 10, 6, 1, PAPER);   // what is left of her name
+    b.dots([[12, 41], [13, 40], [24, 41], [56, 40], [57, 41], [66, 41], [75, 40]], '#5a8a4a').dots([[20, 36], [21, 37], [59, 36], [64, 35], [27, 37]], '#dcd4c4');
+    for (const [x, w] of [[5, 12], [18, 9], [28, 8], [52, 10], [66, 12]]) b.r(x, 43, w, 2, '#d8c088').r(x + 1, 42, w - 2, 1, '#ecd8a4');   // sand banked against her
+  }, snow: 1 },
+  rockpool: { tall: 22, draw(b, s) {
+    const R = ['#4c5058', '#6a7078', '#8c929a', '#b0b6bc'];
+    b.ball(20, 13, 18, 8, R).ball(8, 11, 6, 5, R).ball(33, 12, 5.5, 6, R);
+    b.ball(20, 13, 13, 5, [SEA[0], SEA[0], SEA[1]]).r(11, 11, 8, 1, SEA[2]).r(23, 15, 6, 1, SEA[1]).r(26, 10, 4, 1, '#d8f4f4');
+    b.r(12, 14, 3, 2, '#e0505a').dots([[11, 13], [13, 13], [15, 13]], '#f59a9a').r(28, 13, 2, 2, '#e0505a').dots([[27, 12], [29, 12]], '#f59a9a');   // anemones
+    b.dots([[20, 13], [19, 14], [20, 14], [21, 14], [18, 14], [22, 14], [19, 15], [21, 15]], '#f0943c').dots([[5, 9], [7, 8], [34, 9], [36, 12]], '#dcd8cc');   // a starfish, limpets
+    b.dots([[9, 15], [8, 16], [10, 16], [30, 17], [31, 18], [29, 18]], s === 'Winter' ? '#5a7a6a' : '#5a9a4a');
+  }, snow: 1 },
+  lighthouse: { tall: 98, draw(b, s) {
+    const wall = ['#a8a294', '#d8d2c2', '#f0ebde', '#fffdf4'];
+    b.ball(20, 90, 18, 6, STONE).r(5, 88, 30, 4, STONE[1]).r(5, 88, 30, 1, STONE[3]);
+    for (let y = 26; y < 90; y++) {   // the tower, wider at its foot, in bands
+      const half = 7 + ((y - 26) / 64) * 5, x0 = Math.round(20 - half), x1 = Math.round(20 + half), red = Math.floor((y - 26) / 13) % 2 === 1;
+      for (let x = x0; x < x1; x++) { const a = (x - x0) / (x1 - x0), k = a < 0.14 ? 2 : a < 0.45 ? 3 : a < 0.75 ? 2 : a < 0.9 ? 1 : 0; b.dot(x, y, red ? [RED[0], '#9c3830', RED[1], RED[2]][k] : wall[k]); }
+    }
+    for (const [x, y] of [[19, 34], [16, 60]]) b.r(x, y, 4, 6, WARM[0]).r(x + 1, y + 1, 2, 4, '#2c4656').dot(x + 1, y + 1, '#8ac0d0');
+    b.r(15, 76, 10, 14, WARM[0]).r(16, 77, 8, 13, '#2e6a78').r(16, 77, 1, 13, '#4a94a0').r(20, 77, 1, 13, '#1e4a56').dot(22, 84, BRASS[2]).r(14, 90, 12, 2, STONE[2]).r(14, 90, 12, 1, STONE[3]);
+    b.r(9, 24, 22, 3, IRON[1]).r(9, 24, 22, 1, IRON[2]).r(9, 19, 22, 1, IRON[2]);   // the gallery
+    for (let x = 9; x < 32; x += 3) b.r(x, 19, 1, 5, IRON[1]);
+    b.r(14, 11, 12, 13, IRON[0]).r(15, 12, 10, 11, '#7aa8b4').r(15, 12, 3, 11, '#b8dce0').r(18, 14, 4, 7, BRASS[1]).r(19, 14, 1, 7, BRASS[2]).r(18, 12, 1, 11, IRON[0]).r(22, 12, 1, 11, IRON[0]);   // the lamp
+    for (let y = 0; y < 7; y++) b.r(19 - y, 4 + y, 2 + y * 2, 1, y === 6 ? RED[0] : RED[1]).r(19 - y, 4 + y, 1 + (y >> 1), 1, RED[2]);
+    b.r(19, 0, 2, 4, IRON[2]).leaves([[6, 91, 3], [34, 91, 3.4], [29, 93, 2.6]], GREEN[s], 5);
+  }, snow: 2 },
+  spyglass: { tall: 26, draw(b) {
+    b.r(11, 12, 2, 12, IRON[1]).r(11, 12, 1, 12, IRON[2]).r(8, 23, 8, 2, STONE[1]).r(8, 23, 8, 1, STONE[3]).r(10, 10, 4, 3, IRON[0]);
+    b.line(5, 5, 19, 11, BRASS[1]).line(5, 4, 19, 10, BRASS[2]).line(5, 6, 19, 12, BRASS[0]).r(17, 9, 4, 5, BRASS[1]).r(17, 9, 4, 1, BRASS[2]).r(20, 10, 1, 3, '#a8dce8').r(3, 3, 3, 4, BRASS[0]);
+  }, snow: 1 },
+  bottle: { tall: 16, draw(b) {
+    b.r(6, 8, 10, 5, '#4a9a7a').r(6, 8, 10, 1, '#a8e0c4').r(6, 12, 10, 1, '#2a6a54').r(16, 9, 3, 3, '#6ab896').r(19, 9, 2, 3, '#b8844a').r(8, 9, 6, 3, PAPER).r(9, 10, 4, 1, INK);
+    b.r(4, 13, 7, 1, '#ecd8a4').r(13, 13, 8, 1, '#d8c088');
+  }, snow: 1 },
+});
+
 // ---- What moves ----
 const started = {};   // art -> { at, value }: when each was last used
 export function play(art, value = 1) { started[art] = { at: performance.now(), value }; }
@@ -231,7 +336,7 @@ function stamp(art, season) {
   return cv;
 }
 // How many tiles wide each picture is (as data/vignettes.js w).
-const WIDE = { bone: 3, wall: 2, coach: 3, swing: 2, longtable: 3, skittles: 2, arch: 3, bandstand: 3 };
+const WIDE = { bone: 3, wall: 2, coach: 3, swing: 2, longtable: 3, skittles: 2, arch: 3, bandstand: 3, castle: 2, boatshed: 4, nets: 2, rowboat: 2, parasol: 2, bonfire: 3, wreck: 5, rockpool: 2, lighthouse: 2 };
 export function curioBrush(art, season) {
   const d = CURIOS[art], b = new Brush((WIDE[art] || 1) * T + 8, d.tall);
   d.draw(b, season);

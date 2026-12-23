@@ -791,18 +791,6 @@ function storefront(g, p, o) {
   if (o.kind === 'clinic') { r(g, X + 23, Y + 12, 2, 4, '#4f9a6a'); r(g, X + 22, Y + 13, 4, 2, '#4f9a6a'); }
 }
 
-// v65: a small wooden boat on the water.
-function boat(g, p, o) {
-  const X = o.x * T, Y = o.y * T;
-  r(g, X + 1, Y + 12, 30, 2, 'rgba(0,0,0,.25)');
-  for (let j = 0; j < 5; j++) r(g, X + 2 + j, Y + 6 + j, 28 - 2 * j, 1, j === 0 ? '#c9a06a' : j === 4 ? '#5a3a20' : j % 2 ? '#8a5a32' : '#7a4e2c');
-  r(g, X + 1, Y + 5, 30, 1, '#3f2a18'); r(g, X + 4, Y + 7, 2, 1, '#e0bc84');
-  r(g, X + 15, Y - 9, 2, 15, '#3f2a18'); r(g, X + 15, Y - 8, 1, 14, '#8a5a32');
-  // A sail, filled with the breeze: shaded toward the mast, a seam across it, a little pennant at the top.
-  for (let j = 0; j < 10; j++) { const w = 9 - Math.floor(j / 3); r(g, X + 17, Y - 8 + j, w, 1, j % 4 === 3 ? '#e8d9b5' : '#f4ead2'); r(g, X + 17, Y - 8 + j, 1, 1, '#d6ccb4'); }
-  r(g, X + 17, Y - 8, 8, 1, '#ffffff'); r(g, X + 17, Y + 2, 7, 1, '#c9b48a');
-  r(g, X + 17, Y - 10, 4, 1, '#c0443a'); r(g, X + 17, Y - 11, 2, 1, '#c0443a');
-}
 // v88: the name of a building's picture on the building sheets: its art and whatever changes how it looks.
 export const buildingKey = (o) => [o.art, o.kind, o.roof, o.site, o.w && o.h ? `${o.w}x${o.h}` : null].filter(Boolean).join('.');
 // v226: the tiles a building's picture covers whole ("x,y"). A tree on one of them is not drawn: tree crowns are a layer
@@ -817,6 +805,7 @@ export function coveredTiles(o) {
 
 // v88: a building from the building sheets (winter's in winter) once they have loaded, else drawn in code.
 export function drawBuilding(g, p, o) {
+  if (o.art === 'boat') return;   // 210: afloat, drawn moving (systems/shore.js)
   if (o.art === 'mill') return mill(g, { ...p, noSails: true }, o);   // v302: drawn in code so its sails can turn (systems/lively.js)
   const name = p.snow ? BUILDING_SHEETS.winter : BUILDING_SHEETS.summer, b = BUILDINGS[buildingKey(o)];
   if (!b || !ready(name)) return OBJECT_ART[o.art](g, p, o);
@@ -843,7 +832,7 @@ addEntities(() => {
   });
 });
 
-export const OBJECT_ART = { boathouse, boat, storefront, lodge, helperhut, waystone, pond, slimepen, shed, mill, clocktower, statue, scaffold, stable, house, bin, well, shop, workbench, coop, cave, barn, cottage, board, fountain, table, greenhouse, trough };
+export const OBJECT_ART = { boathouse, storefront, lodge, helperhut, waystone, pond, slimepen, shed, mill, clocktower, statue, scaffold, stable, house, bin, well, shop, workbench, coop, cave, barn, cottage, board, fountain, table, greenhouse, trough };
 
 // ---- Greenhouse interior (ignores seasons) ----
 export function drawGreenhouseFloor(g, x, y, t) {

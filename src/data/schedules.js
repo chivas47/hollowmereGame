@@ -54,10 +54,10 @@ const DAYS = {
     ? [go(10, 16, 'village', ...SQUARE)]
     : wd % 2 === 0
       ? [go(8, 11, 'village', [1, 5], [22, 5], [22, 10], [17, 11]), go(11, 15, 'farm', ...def.path), go(15, 18, 'forest', [3, 3], [20, 5], [12, 13])]
-      : [go(8, 12, 'town', [2, 9], [21, 9], [21, 13], [2, 13]), go(12, 16, 'beach', [2, 2], [21, 4], [12, 8]), go(16, 18, 'village', ...SQUARE)]),
+      : [go(8, 12, 'town', [2, 9], [21, 9], [21, 13], [2, 13]), go(12, 16, 'beach', [21, 4], [35, 16], [12, 8]), go(16, 18, 'village', ...SQUARE)]),
   // Wren keeps the store 9 to 5 (shut Wednesdays), then a stroll through the village and the Lantern.
   wren: (wd) => (wd === 2
-    ? [go(10, 16, 'village', ...SQUARE, [8, 13], [8, 20], [26, 20]), go(16, 19, 'beach', [10, 3], [18, 6])]
+    ? [go(10, 16, 'village', ...SQUARE, [8, 13], [8, 20], [26, 20]), go(16, 19, 'beach', [10, 3], [24, 7])]
     : [at(9, 17, ...KEEP('store')), go(17, 19, 'village', ...SQUARE), at(19, 21, LANTERN, TAVERN.wren)]),   // v149: then the Lantern, beside Rook
   // Corvin at his anvil, then the Lantern.
   corvin: () => [at(9, 16, ...KEEP('smithy')), at(16, 20, LANTERN, TAVERN.corvin)],
@@ -154,7 +154,7 @@ const DAYS = {
   esme: () => [go(9, 16, 'forest', [4, 4], [16, 6], [6, 11]), go(16, 19, 'village', ...SQUARE), at(19, 21, 'beach', [12, 4])],
   // Kit hangs about the Anvil in the morning and the square after; Saturdays at the beach.
   kit: (wd) => (wd === 5
-    ? [go(9, 17, 'beach', [4, 6], [18, 6])]
+    ? [go(9, 17, 'beach', [4, 6], [25, 7], [30, 13])]
     : wd === 6   // v149: Sundays Kit tags along on Tavi's round
       ? [at(8, 12, 'town', [12, 8]), along(13, 16, 'village', 'tavi', [12, 8]), at(16, 21, 'village', [29, 9])]
       : [at(8, 12, 'town', [12, 8]), go(12, 15, 'village', ...SQUARE), { ...along(15, 16, 'village', 'pip', GREEN[0]), tag: true },   // 134g: tag with Pip on the green

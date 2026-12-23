@@ -60,9 +60,29 @@ export const VIGNETTES = {
       'This week Hester has the better of it.', 'This week a bishop is missing. An acorn is standing in for him.', 'This week Wilmot has moved a pawn, and left a note: I AM THINKING.', 'This week it is a draw, says one note. IT IS NOT, says the other.'] },
   ],
   beach: [
-    { x: 16, y: 3, art: 'castle', text: 'A sandcastle with a moat, three towers and a shell flag. The tide has taken one wall. Whoever built it built the wall back twice.',
+    { x: 16, y: 3, w: 2, art: 'castle', text: 'A sandcastle with a moat, three towers and a shell flag. The tide has taken one wall. Whoever built it built the wall back twice.',
       seasons: { Autumn: 'What is left of a sandcastle after the autumn storms: a lump, a shell flag, and footprints that came back to look.', Winter: 'A sandcastle frozen solid. It will last longer than any summer one ever did.' } },
-    { x: 19, y: 4, art: 'rowboat', text: 'An upturned rowboat on trestles, half painted. Rook paints one plank a day and talks to the boat while he does it.' },
+    // 210: Rook's end of the strand
+    { x: 1, y: 5, w: 4, art: 'boatshed', text: 'Rook\'s shed, open to the sea. The hull on the blocks is the seventh. Six pegs on the wall hold six launching ribbons, and there is a seventh peg.',
+      night: 'Rook\'s shed, a lantern still burning under the roof. The hull creaks on its blocks, as if it can hear the water.' },
+    { x: 9, y: 6, w: 2, art: 'nets', text: 'Nets hung to dry over two poles, and crab pots under them. A tag in Odile\'s hand says MENDED. Under it, in Ferran\'s: MENDED PROPERLY.' },
+    { x: 19, y: 4, w: 2, art: 'rowboat', text: 'An upturned rowboat on trestles, half painted. Rook paints one plank a day and talks to the boat while he does it.' },
+    { x: 18, y: 7, w: 2, art: 'parasol', text: 'A striped parasol, a towel and a book left face down. Chapter nine: THE TIDE. You move the book up the beach a little.',
+      seasons: { Autumn: 'A parasol, tied shut and leaning into the wind. The book is still here, twice as thick as it used to be.', Winter: 'A parasol under snow. Nobody has come back for it. Nobody has given up on it either.' } },
+    // the bay
+    { x: 26, y: 6, w: 3, art: 'bonfire', text: 'A ring of stones and two driftwood logs, pulled up for sitting. The ashes are still warm. Someone lights it every dry evening, and nobody has ever seen who.',
+      night: 'The driftwood fire. Salt in the wood makes the flames burn green and blue at the edges. There is room on the log.',
+      out: 'The driftwood fire is out, and the stones are cold. Tomorrow evening, if it is dry, somebody will light it again.' },
+    { x: 22, y: 10, w: 5, feet: [[22, 10], [23, 10], [25, 10], [26, 10]], art: 'wreck', text: 'The ribs of the PATIENCE, driven ashore before the pier was built. You can walk through her where the cargo went. Children have. So have their grandparents.',
+      seasons: { Winter: 'The ribs of the PATIENCE, each one iced on its seaward side. When the wind is right she hums.' } },
+    { x: 28, y: 13, w: 2, art: 'rockpool', by: 'day', text: 'A rock pool, clear to the bottom.', lines: ['A crab the size of a coin is guarding a pebble from you.', 'Three red anemones, open like flowers. You put a finger near one and it shakes hands.',
+      'A hermit crab is trying on a new shell. It does not fit. It goes back to the old one.', 'A starfish has moved a full inch since yesterday.', 'A small green fish looks at you, thinks it over, and becomes a small green weed.', 'Your own face, and behind it the whole sky, and a shrimp swimming through both.'] },
+    // the point
+    { x: 36, y: 14, w: 2, art: 'lighthouse', text: 'The light on the point. No keeper has lived in it for thirty years. Rook oils the gears on Mondays and says the light does the rest.',
+      night: 'The light on the point, turning. Nine seconds, dark, nine seconds, dark. Out past the rocks a boat you cannot see answers with one short blast.' },
+    { x: 37, y: 19, art: 'spyglass', by: 'hour', text: 'A brass spyglass on a post, pointed at the sea.', lines: ['Mist on the water, and the island floating on top of it with nothing underneath.', 'The island: a green hump, a white beach, a thread of smoke that may be a cloud.', 'A gull, very close, looking the other way down the glass.', 'The sun is on the water and the island has gone. Only its birds are left.'],
+      night: 'A brass spyglass on a post. Through it the stars are no bigger, but there are a great many more of them.' },
+    { x: 33, y: 18, art: 'bottle', by: 'week', text: 'A bottle in the tide line with a paper in it.', lines: ['"IF FOUND PLEASE WRITE BACK. I am seven. Do you have dogs there?"', '"Lost overboard: one hat, brown. Reward: the other hat."', '"To whoever finds this: I counted nineteen days of waves and then I stopped counting, and it was better."', '"This is the fourth bottle. Did you get the other three?"'] },
   ],
   wilds: [
     { x: 4, y: 10, art: 'campfire', text: 'A ring of stones round cold ashes, and a dented pot. Scratched on the pot: H. Somebody sat here a long time before going down into the Hollow.' },
