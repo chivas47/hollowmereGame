@@ -5,7 +5,7 @@
 // (W x H tiles) scrolls with them and stops at its edges. A map the size of the screen draws exactly as before.
 import { G } from '../core/game.js';
 import { T, W, H } from '../core/constants.js';
-import { sizeOf } from '../data/maps.js';
+import { MAPS, sizeOf } from '../data/maps.js';
 import { CAMERAS } from '../data/camera.js';
 
 // v289 (roadmap 95d): the screen's size in world px follows the Camera setting (data/camera.js); far is 24 x 16 tiles.
@@ -20,14 +20,21 @@ export function setCamera(kind) {
 
 // Where a camera of width `view` sits over a world `world` wide to keep `x` centred, held inside the world.
 // A world narrower than the view is centred in it.
-export function camera(x, view, world) {
-  if (world <= view) return Math.round((world - view) / 2);
-  return Math.round(Math.max(0, Math.min(world - view, x - view / 2)));
+// past: how far beyond the world's right edge it may go as x nears it (225).
+export function camera(x, view, world, past = 0) {
+  const from = world <= view ? (world - view) / 2 : 0, to = Math.max(from, world - view) + past;
+  return Math.round(Math.max(from, Math.min(to, x - view / 2)));
 }
+
+// 225: with the HUD over the field, the clock and meters hide a room's top right corner, and a room the size of the
+// screen could not scroll out from under them. Indoors the camera now goes this far (world px) past the right wall as
+// you walk that way. Set from the panels' place on the page (ui/fieldnotes.js); 0 when nothing covers the field.
+export const past = { right: 0 };
+const pastOf = (map, x0, w) => (!G.cut && MAPS[map]?.base === 'house' && x0 + w >= screen.w ? past.right : 0);
 
 function viewOf(who, farmer, x0, w) {
   const at = (who === 'you' && G.cut?.cam) || farmer;   // v240: a cutscene holds the camera (systems/cutscene.js)
-  const map = farmer.map || G.S.map, s = sizeOf(map), cam = camera(at.x, w, s.w * T), camY = camera(at.y, screen.h, s.h * T);
+  const map = farmer.map || G.S.map, s = sizeOf(map), cam = camera(at.x, w, s.w * T, pastOf(map, x0, w)), camY = camera(at.y, screen.h, s.h * T);
   return { who, farmer, map, x0, w, h: screen.h, cam, camY };
 }
 

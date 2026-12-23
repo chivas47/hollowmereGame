@@ -256,6 +256,7 @@ addLayer(4, (c) => {
 
 // v139: one view per farmer (render/views.js); G.view is the farmer a view follows while it draws, so the light
 // after dark, the dark of the mine and the facing outline open around them.
+const BEYOND = '#14100c';   // the dark round a room
 export function draw(c) {
   c.imageSmoothingEnabled = false;
   const list = views();
@@ -265,6 +266,8 @@ export function draw(c) {
     c.translate(v.x0 - v.cam, -v.camY);   // v156: the camera moves both ways over a map larger than the screen
     // 176: their half draws their map through mapNow() (core/game.js); the save is never touched to draw.
     G.view = v.farmer; G.drawing = v;
+    const end = sizeOf(v.map).w * T;
+    if (v.cam + v.w > end) { c.fillStyle = BEYOND; c.fillRect(end, v.camY, v.cam + v.w - end, v.h); }   // 225: past a room's right wall there is no picture, so last frame's would show
     try { drawWorld(c); } finally { G.view = null; G.drawing = null; c.restore(); }
   }
   if (list.length > 1) { c.fillStyle = '#1c1612'; c.fillRect(list[1].x0 - 1, 0, 2, list[1].h); }   // the line between the halves

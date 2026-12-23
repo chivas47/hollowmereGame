@@ -815,7 +815,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 222 | Small screens and wording | polish | needs decision | Second sweep of 23 December 2026: finds 122 to 124. docs/POLISH.md. |
 | 223 | Pictures for food, bobbers and books | polish | needs decision | Second sweep of 23 December 2026: find 125. The largest batch: about 40 small drawings. docs/POLISH.md. |
 | 224 | The creature sweep fails loudly | polish | needs decision | Second sweep of 23 December 2026: find 126 (tool). docs/POLISH.md. |
-| 225 | The HUD over small rooms | polish | needs decision | Second sweep of 23 December 2026: find 121. Needs a choice: fade the panels when they cover a room, or shift the room. docs/POLISH.md. |
+| 225 | The HUD over small rooms | polish | done | Second sweep of 23 December 2026: find 121. Needs a choice: fade the panels when they cover a room, or shift the room. docs/POLISH.md. Shifting the room was Claude's pick: the panels already fade when your farmer is under them. |
 
 ## The walk and the side view (December 2026)
 

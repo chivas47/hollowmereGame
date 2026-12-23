@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Every corner of a room can be seen with the HUD over the field (roadmap 225). The clock and energy covered the top right room in homes and shops, such as Aurel's stove. As you walk to the right side of a room the view now slides over until that corner is clear. Outdoors, with the HUD beside the field and on phones nothing changes. No save change.
 - Weeds and edge trees keep to the season (roadmap 221). On the farm, weeds and long grass turn tan and gold in autumn instead of staying summer green, and the weeds in the Wilds follow the seasons too: they were bright green on the snow. In winter the great trees round the maps carry snow all through their crowns, not only along the top. No save change.
 - Tools hit the tile ahead when you face up (roadmap 219). The sparks, dirt and splashes of the hoe, pickaxe, axe, watering can and pan showed on the back of your head; now they show over it, where the tool comes down. No save change.
 - The sword's arc sweeps ahead of you (roadmap 218). The finishing spin used to cross the front at once and leave its gold arc hanging behind your back, with the blade behind you as the blow landed. It now winds round behind first and comes across the front as it lands, and the light stays there. The staff's spin and its Sweep special do the same. Facing left or right, the sword's second blow is raised over the shoulder instead of pointing back at the waist. Damage, reach and timings are unchanged. No save change.

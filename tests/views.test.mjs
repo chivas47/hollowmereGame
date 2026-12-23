@@ -3,7 +3,8 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { T, W, H } from '../src/core/constants.js';
-import { camera, views, onScreen, toWorld } from '../src/render/views.js';
+import { camera, views, onScreen, toWorld, past } from '../src/render/views.js';
+import { covered } from '../src/ui/fieldnotes.js';
 import { MAPS, sizeOf } from '../src/data/maps.js';
 import { join } from '../src/systems/partner.js';
 import { freshFarm } from './setup.mjs';
@@ -81,4 +82,26 @@ test('in split screen each half follows its own farmer over its own map', () => 
     assert.deepEqual([a.cam, a.camY], [W * T / 2, 0]);                     // the farm: across only, as before
     assert.deepEqual([b.cam, b.camY], [W * T - W * T / 4, H * T]);        // the big map: both ways
   } finally { delete MAPS.big; }
+});
+
+// 225: with the HUD over the field, a kitchen in a home's top right corner sat under the clock with no way to see it.
+test('indoors the camera slides past the right wall by what the HUD covers, and only there', () => {
+  assert.equal(camera(100, 384, 384, 70), 0, 'on the left the room stays put');
+  assert.equal(camera(230, 384, 384, 70), 38, 'it follows you');
+  assert.equal(camera(370, 384, 384, 70), 70, 'and stops when the corner is clear');
+  assert.equal(camera(380, 192, 384), 192, 'no panel, no change');
+  past.right = 70;
+  try {
+    const at = (map, x) => { Object.assign(G.S, { map, x, y: 100 }); return views()[0].cam; };
+    assert.equal(at('home_aurel', 370), 70);
+    assert.equal(at('home_aurel', 40), 0);
+    assert.equal(at('railway', 370), 0, 'outdoors the map still ends at its edge');
+  } finally { past.right = 0; }
+});
+
+test('what the panels cover is measured on the field itself', () => {
+  const field = { x: 60, y: 10, w: 1152, h: 768 };
+  assert.equal(covered(field, [{ x: 1050, y: 12, w: 220, h: 130 }], 3), 54);
+  assert.equal(covered(field, [{ x: 1230, y: 12, w: 40, h: 130 }], 3), 0, 'beside the field');
+  assert.equal(covered(field, [], 3), 0);
 });
