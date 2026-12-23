@@ -20,7 +20,7 @@ await page.waitForTimeout(1500);
 const out = await page.evaluate(async () => {
   const { PROP_ART } = await import('/src/render/tiles.js');
   const { PIECES_SHEET } = await import('/src/data/sprites.js');
-  const { WATER, BRIDGE_H, BRIDGE_V, ICE } = await import('/src/data/hollow.js');
+  const { WATER, BRIDGE_H, BRIDGE_V } = await import('/src/data/hollow.js');
   const { POOL } = await import('/src/data/floors.js');
   const { SAND, SINKING, SINKHOLE, FLOOD } = await import('/src/data/sunken.js');
   const { COOLED, LEDGE } = await import('/src/data/climbs.js');
@@ -67,8 +67,6 @@ const out = await page.evaluate(async () => {
     if (n === 'bridgeH') return over(n, (x, y) => draw(BRIDGE_H, x, y, WATER), (x, y) => draw(WATER, x, y));
     if (n === 'bridgeV') return over(n, (x, y) => draw(BRIDGE_V, x, y, WATER), (x, y) => draw(WATER, x, y));
     if (n === 'bubbles') return over(n, (x, y) => draw(POOL, x, y, WATER), (x, y) => draw(WATER, x, y));
-    if ((m = n.match(/^ice(\d)$/))) { const [x, y] = at(+m[1]); return draw(ICE.tile, x, y); }
-    if (/^ice[A-Z]/.test(n)) return over(n, (x, y) => draw(ICE.tile, x, y, ICE.tile, side(n)), (x, y) => draw(ICE.tile, x, y));
     if ((m = n.match(/^sand(\d)$/))) return draw(SAND, 5, 8 + +m[1]);
     if (/^sand[A-Z]/.test(n)) return over(n, (x, y) => draw(SAND, x, y, SAND, side(n)), (x, y) => draw(SAND, x, y));
     if (n === 'giving') return over(n, (x, y) => draw(SINKING, x, y, SAND), (x, y) => draw(SAND, x, y));

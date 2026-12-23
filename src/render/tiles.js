@@ -3,7 +3,7 @@ import { T } from '../core/constants.js';
 import { G, mapNow } from '../core/game.js';
 import { addEntities } from '../core/registry.js';
 import { r, rng } from './pixel.js';
-import { WATER, BRIDGE_H, BRIDGE_V, ICE } from '../data/hollow.js';
+import { WATER, BRIDGE_H, BRIDGE_V, ICE, LAVA } from '../data/hollow.js';
 import { POOL } from '../data/floors.js';
 import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
@@ -24,6 +24,7 @@ import { FOOTBRIDGE } from '../data/scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
 import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
+import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 
 const SNOW = '#f2f6f8';
@@ -883,11 +884,10 @@ function caveWall(g, x, y, p) {
   for (let i = 0; i < 3; i++) r(g, X + (R() * 13 | 0), Y + (R() * 10 | 0), 3, 1, c[2]);
 }
 // v39: lava, the vent's door and the forge.
-function lava(g, x, y) {
-  const X = x * T, Y = y * T, R = rng(x * 17 + y * 29);
-  r(g, X, Y, T, T, '#c8352f');
-  for (let i = 0; i < 4; i++) r(g, X + (R() * 12 | 0), Y + (R() * 12 | 0), 4, 2, R() < 0.5 ? '#e9862a' : '#ffd98a');
-}
+// 234: lava and ice run up to a cave's walls; a bridge that will fall has lava under it (render/caveSheets.js).
+const runsOn = (p, same) => (x, y) => { const t = p?.grid?.[y]?.[x]; return t === undefined || t === 'X' || same.has(t) || PROP_GROUND[t] === 'wall'; };
+const LAVA_SHEET = new Set([LAVA.tile, LAVA.crumble]), ICE_SHEET = new Set([ICE.tile]);
+const lava = (g, x, y, p) => lavaSheet(g, x, y, runsOn(p, LAVA_SHEET)), ice = (g, x, y, p) => iceSheet(g, x, y, runsOn(p, ICE_SHEET));
 function ventDoor(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 2, Y + 1, 12, 15, '#3f3226'); r(g, X + 4, Y + 3, 8, 13, '#1a0f0e');
@@ -929,7 +929,7 @@ export function joins(p, x, y, same) {
   const at = (a, b) => same.has(p?.grid?.[b]?.[a]);
   return { up: at(x, y - 1), down: at(x, y + 1), left: at(x - 1, y), right: at(x + 1, y) };
 }
-const WATER_SHEET = new Set([WATER, BRIDGE_H, BRIDGE_V, POOL, FLOOD]), ICE_SHEET = new Set([ICE.tile]);   // v380: from the data, not typed in
+const WATER_SHEET = new Set([WATER, BRIDGE_H, BRIDGE_V, POOL, FLOOD]);   // v380: from the data, not typed in
 function caveWater(g, x, y, p) {
   const X = x * T, Y = y * T, R = rng(x * 397 + y * 131 + 5), j = joins(p, x, y, WATER_SHEET);
   r(g, X, Y, T, T, '#1d3438');
@@ -984,16 +984,7 @@ function bridge(across) {
     else for (let i = 0; i < 4; i++) { r(g, X + 3, Y + i * 4, 10, 3, wood[i % 2]); r(g, X + 3, Y + i * 4 + 2, 10, 1, wood[2]); }
   };
 }
-// v369: the Frost Halls' ice, pale and glassy with scratches and a glint; the cleats' peg by the Frozen Lake.
-function ice(g, x, y, p) {
-  const X = x * T, Y = y * T, R = rng(x * 211 + y * 389 + 9), j = joins(p, x, y, ICE_SHEET);
-  r(g, X, Y, T, T, '#a8c8d8');
-  for (let i = 0; i < 2; i++) { const sx = X + 1 + Math.floor(R() * 10), sy = Y + 2 + Math.floor(R() * 11); r(g, sx, sy, 4, 1, '#d8ecf2'); r(g, sx + 4, sy + 1, 2, 1, '#d8ecf2'); }
-  if (R() < 0.4) r(g, X + 2 + Math.floor(R() * 11), Y + 2 + Math.floor(R() * 11), 1, 1, '#ffffff');
-  // lit and shaded only at the sheet's edges; drawn last, as pieces.png lays its edge frames over the ice
-  if (!j.up) r(g, X, Y, T, 1, '#c8e0ea'); if (!j.down) r(g, X, Y + 15, T, 1, '#8aaabb');
-  if (!j.left) r(g, X, Y, 1, T, '#c0d8e4'); if (!j.right) r(g, X + 15, Y, 1, T, '#94b4c4');
-}
+// v369: the cleats' peg by the Frozen Lake.
 function cleatPeg(g, x, y, p, taken = false) {
   const X = x * T, Y = y * T;
   r(g, X + 7, Y + 2, 2, 13, '#6a5038'); r(g, X + 7, Y + 2, 1, 13, '#8a6a48'); r(g, X + 4, Y + 4, 8, 2, '#6a5038');
@@ -1567,7 +1558,6 @@ export const PIECE_PICK = {
   [HEDGE]: (x, y, p) => { const up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE; return [up && down ? 'hedgeBoth' : up ? 'hedgeUp' : down ? 'hedgeDown' : HEDGE]; },   // 205
   [WATER]: (x, y, p) => [water(x, y, p)], [BRIDGE_H]: (x, y, p) => [water(x, y, p), 'bridgeH'], [BRIDGE_V]: (x, y, p) => [water(x, y, p), 'bridgeV'],
   [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
-  [ICE.tile]: (x, y, p) => [`ice${pickOf(x, y, 4)}`, ...edges('ice', joins(p, x, y, ICE_SHEET))],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ᛒ': (x, y) => [`tussock${pickOf(x, y, 4)}`], 'ᛗ': (x, y) => [`mound${pickOf(x, y, 4)}`], 'ᛜ': (x, y) => [`flags${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], 'ʲ': (x, y) => [`pit${x % 3}${y % 2}`],
@@ -1584,6 +1574,7 @@ function snowOn(g, t, x, y, p) {
   else { r(g, X + 3, Y, 10, 16, '#eef4f7'); for (const b of [2, 9]) { r(g, X + 2, Y + b, 1, 4, '#eef4f7'); r(g, X + 13, Y + b + 2, 1, 4, '#c4d2dc'); } for (const [a, b] of HEDGE_LIGHT) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a + 1, Y + b + 2, 2, 1, '#c4d2dc'); } if (p.grid?.[y + 1]?.[x] !== HEDGE) r(g, X, Y + 11, T, 5, '#24452a'); }
 }
 export function drawProp(g, t, x, y, p) {
+  if (t === LAVA.tile || t === ICE.tile) return PROP_ART[t](g, x, y, p);   // 234: drawn whole, like the hot spring
   if (t === SPRING) return hotSpring(g, x, y, p);   // 215: it joins its neighbours, so no one frame of props.png fits
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
