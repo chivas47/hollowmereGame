@@ -156,35 +156,60 @@ const layoutIssues = (page, scope = 'body') => page.evaluate((scope) => {
   return [...new Set(out)].slice(0, 12);
 }, scope);
 
-// Every dialog the game opens with a ui:* event (found in src/ui/), for the dialog pass. Those that need arguments
-// (who you talk to, which chest) throw or stay shut with none and are skipped, except talking, given a neighbour.
+// Every dialog the game opens with a ui:* event (found in src/ui/), for the dialog pass. Those about something (who you
+// talk to, which chest) get it from TARGETS. 217: a dialog that needs one and is not there shows in the report as a
+// page error (events.js throws a listener's error on its own since 198): add its target. One with a target must open.
 const DIALOGS = [...new Set((await Promise.all((await readdir(join(ROOT, 'src/ui'))).filter((f) => f.endsWith('.js'))
-  .map((f) => readFile(join(ROOT, 'src/ui', f), 'utf8')))).flatMap((s) => [...s.matchAll(/on\('ui:([a-z]+)'/g)].map((m) => m[1])))].sort();
+  .map((f) => readFile(join(ROOT, 'src/ui', f), 'utf8')))).flatMap((s) => [...s.matchAll(/on\('ui:(\w+)'/g)].map((m) => m[1])))].sort();
+// In the page: each gives what its event carries. put(kind) stands one on the map beside you until the next dialog.
+const TARGETS = () => {
+  const load = (f) => import(`/src/${f}.js`);
+  let undo = () => {};
+  const put = async (kind, more = {}) => {
+    const { G, mapNow } = await load('core/game'), { placeKey } = await load('systems/world'), x = 1, y = 1, map = mapNow(), key = placeKey(map, x, y), was = G.S.placed[key];
+    G.S.placed[key] = { kind, item: null, nights: 0, ...more };
+    undo = () => { if (was) G.S.placed[key] = was; else delete G.S.placed[key]; };
+    return { x, y, map };
+  };
+  const neighbour = async () => (await load('systems/npcs')).NPCRT.find((n) => n.def.id === 'ines');
+  window.dialogTargets = {
+    clear: () => { undo(); undo = () => {}; },
+    // a neighbour, with a long line, to see how dialog text wraps
+    talk: async () => ({ npc: await neighbour(), text: 'The almanac says the rain will hold until the harvest moon, and the almanac is never wrong, except about Tuesdays.', extra: '' }),
+    scene: async () => { const [at, scene] = Object.entries((await load('data/scenes')).SCENES.ines)[0]; return { npc: await neighbour(), at, scene, extra: '' }; },
+    message: async () => ({ title: 'The rhyme stone', text: (await load('data/briarwild')).BRIARWILD.rhyme.text }),
+    birth: async () => { const { G } = await load('core/game'); G.S.children.push({ name: 'Wren', born: G.S.day, hug: 0, love: 0 }); undo = () => G.S.children.pop(); return G.S.children.length - 1; },
+    carts: async () => ({ from: Object.keys((await load('data/wing')).CART_STOPS)[0] }),
+    shrine: async () => 'farming',
+    chest: () => put('chest', { store: { stone: [40, 0, 0, 0], turnip: [3, 2, 1, 1] } }),
+    sign: () => put('sign', { text: 'Turnip field' }),
+    computer: () => put('farmcomputer'), placed: () => put('furnace'),
+    tailor: () => put('sewing'), dye: () => put('dyepots'), mannequin: () => put('mannequin'), outfits: () => put('oakwardrobe'),
+  };
+};
 async function dialogStops(page, prefix, ref) {
   let shown = 0;
-  for (const ev of [...DIALOGS, 'talk']) {
+  await page.evaluate(TARGETS);
+  for (const ev of DIALOGS) {
     const stop = `${prefix}-${ev}`;
     ref.stop = stop;
     const open = await page.evaluate(async (ev) => {
       const { emit } = await import('/src/core/events.js'); (await import('/src/ui/modal.js')).closeModal();
       (await import('/src/ui/menu.js')).closeMenu();   // 140c: the menu (also a .modal) stayed open behind every dialog
-      try {
-        if (ev === 'talk') {   // a neighbour, with a long line, to see how dialog text wraps
-          const { NPCRT } = await import('/src/systems/npcs.js');
-          emit('ui:talk', { npc: NPCRT[0], text: 'The almanac says the rain will hold until the harvest moon, and the almanac is never wrong, except about Tuesdays.', extra: '' });
-        } else emit('ui:' + ev);
-      } catch (e) { return false; }
+      const T = window.dialogTargets; T.clear();
+      emit('ui:' + ev, await T[ev]?.());
       await new Promise((ok) => setTimeout(ok, 150));
       (await import('/src/ui/talkbox.js')).finishTyping();   // 184b: the whole line, so its wrapping and spills are checked
       return !!document.querySelector('#modal:not([hidden])');   // 140c: the dialog, not the menu, so one that stays shut is skipped
-    }, ev).catch(() => false);
+    }, ev).catch((e) => { note(stop, 'page error', e.message); return false; });
+    if (!open && await page.evaluate((ev) => ev in window.dialogTargets, ev)) note(stop, 'dialog', 'stayed shut although it was given a target');
     if (!open) continue;
     shown++;
     (await layoutIssues(page, '#modal:not([hidden])')).forEach((t) => note(stop, 'layout', t));
     await page.screenshot({ path: join(OUT, 'shots', `${stop}.png`) });
     rows.push({ stop, avg: NaN, worst: NaN });
   }
-  await page.evaluate(async () => (await import('/src/ui/modal.js')).closeModal());
+  await page.evaluate(async () => { (await import('/src/ui/modal.js')).closeModal(); window.dialogTargets.clear(); });
   return shown;
 }
 
