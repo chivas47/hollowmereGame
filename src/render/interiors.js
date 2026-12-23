@@ -8,6 +8,7 @@ import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
 import { PIECES, roomAt } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
+import { drawWallPicture } from './wallArt.js';   // 229
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -853,6 +854,7 @@ export function drawRug(c, [x, y, w, h, [a, b], pat]) {
 
 export function drawPiece(c, p) {
   const P = PIECES[p.k], [a, b] = p.c || P.c, X = p.x * T, Y = p.y * T;
+  if (p.pic) { drawWallPicture(c, p, p.w * T, p.h * T, b); return; }   // 229: a picture of its own (render/wallArt.js)
   if (P.furn) {   // the farmhouse furniture art, one tile, centred along the block
     for (let i = 0; i < p.w; i++) drawFurniture(c, X + i * T, Y + (p.h - 1) * T, { shape: P.furn, colors: [a, b] });
     return;

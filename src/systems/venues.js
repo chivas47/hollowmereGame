@@ -2,7 +2,7 @@
 // not; inside, the counter (the coop's and barn's hoppers) opens the dialog the door used to. Floor plans are in
 // data/venues.js and are drawn like the cottages; this module also draws every floor plan's pieces (cottages too)
 // and gives each its line when you look at it.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
@@ -10,7 +10,7 @@ import { fmtTime } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
 import { VENUES, venueMap, venueFront, venueDoor } from '../data/venues.js';
-import { PIECES, piecesOf, planOf, doorOf } from '../data/interiors.js';
+import { PIECES, piecesOf, planOf, doorOf, inView } from '../data/interiors.js';
 import { HALL } from '../data/family.js';
 import { THEATRE } from '../data/theatre.js';
 import { LODGE } from '../data/guild.js';
@@ -85,12 +85,13 @@ const ownerName = (id) => NPCS.find((d) => d.id === id)?.name;
 addInteraction(71, ({ tx, ty, mapId }) => {
   const id = MAPS[mapId]?.plan;
   if (!id) return false;
-  const p = piecesOf(id).find((q) => !q.walk && tx >= q.x && tx < q.x + q.w && ty >= q.y && ty < q.y + q.h);
+  const [p, ...above] = inView(id, tx, ty, me().dir === 'up');   // 229: and the pictures over it
   if (!p || (p.k === 'attendant' && venueShut(id))) return false;
   const who = ownerName(id), name = PIECES[p.k].name;
   if (p.note) notify(p.note);
   else if (p.k === 'bed' && who) notify(`${who}'s bed. Best leave it made.`);
   else notify(who ? `${who}'s ${name}.` : `A ${name}.`);
+  for (const q of above) notify(q.note);
   return true;
 });
 
