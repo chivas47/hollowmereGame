@@ -17,6 +17,7 @@ New content (a crop, a neighbour, a building) is never polish: it goes on `ROADM
 
 ```bash
 node tools/polish_sweep.mjs
+node tools/decor_sheet.mjs      # every piece of decor indoors beside its note (WORLD_BUILDING.md, "Decor indoors")
 ```
 
 It plays the real game in Chromium: every map at morning and night, every season on the farm and in town, a phone-sized screen, and every save in `tests/saves/`. It writes `polish/report.md` (errors, failed loads, slow frames, layout spills) and a screenshot per stop in `polish/shots/`. It exits 1 on any error. `--quick` does one stop per map; `--maps farm,town` limits it. The `Polish sweep` GitHub workflow runs it on demand and every Monday and uploads the report.
@@ -184,3 +185,4 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 127 | 3 | The railway, a day the goods train runs | The train is six flat coloured boxes with a stub of a chimney, plain beside the new rails (220). | seen while checking 220, 23 December 2026 | fixed in 226 ([#621](https://github.com/chivas47/hollowmereGame/pull/621)) |
 | 128 | 3 | Ponds in the Wilds, the grove, the mountain and the island | They keep square, stepped corners and one flat blue, plain beside the banked pools of 220. | wilds-morning.png, grove-morning.png, mountain-morning.png, island-morning.png (full sweep, 23 December 2026) | fixed in 227 ([#620](https://github.com/chivas47/hollowmereGame/pull/620)) |
 | 129 | 3 | The mere and the town park's pond | They still have square, stepped corners, plainer beside the round ponds of 227. The mere has reed inlets and a dock, the park's pond footbridges and a bandstand, so each needs its own banks. | mere-morning.png, town-morning.png (full sweep, 23 December 2026) | fixed in 228 ([#622](https://github.com/chivas47/hollowmereGame/pull/622)) |
+| 130 | 2 | Decor indoors | Notes describe a trophy, a map, a portrait; the art was one drawing per kind in other colours, so nobody could see it. Pictures on the upper wall row, and over furniture, could not be read at all. | Nuno, and home_*/inside_*-morning.png (full sweep, 23 December 2026) | fixed in 229 ([#623](https://github.com/chivas47/hollowmereGame/pull/623)) |

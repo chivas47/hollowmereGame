@@ -347,6 +347,7 @@ src/
     icons.js          16x16 hotbar icons
     itemIcons.js      v113: 16x16 item icons for the Bag and chests, one shape per kind coloured per item, cached as data URLs (iconURL); v405 iconURL(id, kind, { dark }) draws an item's silhouette from the same drawing (a fish not caught yet)
     goodsArt.js       223: a 16 x 16 picture for every dish, snack, tackle and book (goodsPicture); a new one needs its own, or tests/goods-pictures.test.mjs fails
+    decor/           229: what makes one piece of decor indoors differ from the next (docs/WORLD_BUILDING.md, "Decor indoors"). index.js: the tables and SURFACE (where things sit on each kind of piece), picture(); paintings, charts, trophies, boards (and shop signs), hung, stands.js: the `pic` drawings; things.js: `top`; quilts.js: `quilt`; hangs.js: `hang`; parts.js: letters, skies, trees they share. tests/decor.test.mjs fails when a note has nothing to show it; tools/decor_sheet.mjs draws them all beside their notes
     ponds.js          227: the open country's round ponds (a map's `ponds`: its look); openWater(map) is where ripples may go
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow

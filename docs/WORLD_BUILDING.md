@@ -44,6 +44,32 @@ A place feels real when:
 6. **It is ours.** Original names, layouts and art, drawn in code (PROJECT_INSTRUCTIONS rule 1). Stardew is
    the counterpart for roles and scale (how many villagers, how far a walk), never for a map's shape.
 
+## Decor indoors
+
+A note ("A wedding photograph, in a frame he made") is a promise: the art has to show it (roadmap 229). A piece in a
+floor plan (`data/interiors.js`, `data/venues.js`) has a kind, which says how it is built, and one of these says what
+makes this one different. All of them live in `src/render/decor/`.
+
+| Option | For | Add a new one in |
+|---|---|---|
+| `top: ['kettle', 'cup']` | things on or in a piece, left to right, two to a tile at most. A list of lists is rows: each shelf of a pantry, or back to front on a deep table | `things.js` |
+| `quilt: 'hexagons'` | what lies on a bed | `quilts.js` |
+| `hang: 'thyme'` | what dries on a rail of herbs or hangs on nets | `hangs.js` |
+| `pic: 'wedding'` | a picture of its own: paintings, maps, trophies, blackboards, signs, and things that are one of a kind | `paintings.js`, `charts.js`, `trophies.js`, `boards.js`, `hung.js`, `stands.js` (on the floor) |
+| `plain: true` | the kind's own drawing already shows what the note says, or the note promises nothing to see | |
+
+To add decor:
+
+1. Look for what you need: `node tools/decor_sheet.mjs --only things` draws every thing, quilt and hanging by name. Reach
+   for `top`, `quilt` or `hang` before a `pic`: they work in every room and in every colour.
+2. If it is not there, add one function to the table above. No other code changes. `parts.js` has letters, skies, hills
+   and trees to share. A kind of piece that never held anything needs a line in `SURFACE` (`decor/index.js`).
+3. Name it in the floor plan, with the note.
+4. `node tools/decor_sheet.mjs --rooms nell` (seconds) draws every piece of the room beside its note. Cover the words:
+   if you cannot tell what it is, it is not done.
+5. `node --test tests/decor.test.mjs`. It fails when a note has nothing to show it, a name is not drawn, an option is
+   ignored by the piece it is on, things are crammed or fall off, or two pictures are the same.
+
 ## The pass for each change
 
 1. **Sketch the place first, in words and a grid.** Before code: what the map is for, who lives or works
