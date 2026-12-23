@@ -96,7 +96,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== 'E') drawGreenhouseFloor(g, x, y, t); }
     else if (SHORE_ART[t] || (map.sea && t === BOAT_TILE)) drawWater(g, x, y, p);   // 210: what stands in the sea
-    else if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) drawPath(g, x, y, p);   // v229: the fountain stands on the plaza
+    else if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) drawPath(g, x, y, p);   // v228: the fountain stands on the plaza
     else if (t === 'q' || (map.ground === 'q' && t !== 'T')) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
     else if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
@@ -184,7 +184,7 @@ on('tiles:changed', ({ map: mapId, tiles }) => {
 
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
-  if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) return 'path';   // v229: the village fountain stands on the plaza's path
+  if (t === 'P' || t === 'E' || t === 'F' || t === VIGNETTE_PATH) return 'path';   // v228: the village fountain stands on the plaza's path
   if (t === 'O' || t === FOOTBRIDGE || t === PIER || t === SEA_ROCK || (map.sea && t === BOAT_TILE)) return 'water';   // 205: the pond runs on under its bridges
   if (t === 'q' || (map.ground === 'q' && t !== 'T')) return 'quarry';
   if (t === 'z' || (map.ground === 'z' && ((t !== 'T' && t !== 'g') || map.dry)) || PROP_GROUND[t] === 'sand') return 'sand';   // v181: dry maps' trees stand on sand
@@ -198,7 +198,7 @@ function kindAt(map, x, y, mapId) {
   const t = map.grid[y][x];
   if (map === MAPS[TRAIN.map] && TRAIN.rows.includes(y)) return 'quarry';   // 220: the line's ballast
   if (t === 'O' && map.pool) return map.ground === 'z' ? 'sand' : 'grass';   // 220: a pool with a bank of its own (render/banks.js)
-  if (t === 'O' && map.ponds && isPond(mapId, x, y)) return 'grass';   // 227
+  if (map.ponds && isPond(mapId, x, y)) return 'grass';   // 227 (228: under its dock and bridges too)
   if (map.sea && map.ground === 'z' && !BARE.has(t) && groundOf(map, t) === 'sand') {
     let n = 0;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === 'g' || u === 'T' ? 1 : u === 'z' ? -1 : 0; }
