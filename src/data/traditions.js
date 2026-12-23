@@ -63,3 +63,12 @@ export const FLOAT = {
   gift: 'Bram hands you one of his lantern frames with fresh paper on it. "For your porch. So you remember the way down here." A paper lantern is in your kit.',
 };
 export const floatOn = ({ season, d }) => (season === FLOAT.season && d === FLOAT.day ? FLOAT : null);
+
+// 211: the shell tide: three mornings in summer when the sea leaves far more on Saltreach Beach. Stardew's beach has
+// the same three days of extra shells (Summer 12 to 14). more: shells over the whole beach; rare: one a morning.
+export const SHELL_TIDE = {
+  key: 'shelltide', name: 'shell tide', title: 'Shell tide', season: 'Summer', days: [12, 14], map: 'beach',
+  more: 8, pool: ['clam', 'cockle', 'coral', 'oyster', 'mussel'], rare: 'moonshell',
+  morning: 'The shell tide is in. Until Summer 14 the sea leaves far more shells on Saltreach Beach, and one a morning that is worth the walk.',
+};
+export const shellTideOn = ({ season, d }) => (season === SHELL_TIDE.season && d >= SHELL_TIDE.days[0] && d <= SHELL_TIDE.days[1] ? SHELL_TIDE : null);

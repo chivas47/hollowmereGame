@@ -110,7 +110,7 @@ src/
     park.js           205: PARK, the boxes of the town's park (ring, pond, island, bridges, links) and its walled garden, read by data/maps.js
     sights.js         205: SIGHTS (the town's stories, counted), TRAIL and TREASURE (Pip's papers), FINDS and HIDES (the daily find), BOWLS
     elders.js         206: the great trees at the maps' edges: ELDER (sizes), ELDER_GLOW (colours by map), ELDER_SHINE, eldersIn(mapId, map, covered) (where they stand)
-    traditions.js     v110: the wishing stone (STONE, STONE_TILE, BLESSINGS) and the Lantern Float (FLOAT: day, hours, the neighbours' spots on the beach, lines), floatOn()
+    traditions.js     v110: the wishing stone (STONE, STONE_TILE, BLESSINGS) and the Lantern Float (FLOAT: day, hours, the neighbours' spots on the beach, lines), floatOn(); 211: the shell tide (SHELL_TIDE), shellTideOn()
     hints.js          HINTS (id, when(S, facts), text) most pressing first, TOOL_TIPS, STUCK_PRESSES (v101)
     animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SLAM (v420 the club's slam: when it lands, its cracks and dust), WHIRL (v421 the staff's spin and Sweep), DASH (v422 the sword spin's slide), TOOL_CONTACT and IMPACT_FX (v424 when and how a tool lands), SWINGS overhead (v424), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
     holding.js        HAND_ANCHORS and HOLDING_POSES: shared directional hand anchors and data-driven grip stamps (poses can add more hands)
@@ -184,7 +184,7 @@ src/
     cooking.js        recipes, cooking at the stove, the fridge, eating (v300: edible() and energyOf() take raw food too), buffs on G.S.buff and G.S.drink, daily luck, the TV show, wishfruit sources
     buffs.js          buff() and luck() for the systems that read them (kept import-free of cooking.js)
     gear.js           v398 (roadmap 128a): gear pieces and slots (G.S.gear): giveGear, equip (rings, two hands), unequip, wornIn, carried, owns, mainUid, heldWeapon, wearing, hasRing, trinketWorn, grips, gainClothes, giveFind; worn gear as a modifier source; the forge's gems and enchantments by piece; v399 critChance, critPower, describePiece, compareWith (the equipment screen); v401 LOST (a full bag sends pieces to G.S.gear.lost), salvage, lostGear, claimLostGear
-    areas.js          the beach, the forest and the mountain: their daily forage (G.S.areaForage)
+    areas.js          the beach, the forest and the mountain: their daily forage (G.S.areaForage); 211: what the sea leaves on the beach besides (washUp(): data/beach.js TIDE and ROCKPOOL, the shell tide), the rock pool's catch as an entry with pool: true
     quarry.js         the quarry's daily rocks (G.S.quarryRocks) and breaking them; v238: its bridge (G.S.quarryBridge)
     hidden.js         the grove, railway and sewer gates (G.S.gates), grove stumps (G.S.groveStumps), the hot spring, the sewer trader (G.S.trader)
     pots.js           crab pots on the Wilds pond (G.S.pots), the gold pan and its shimmer spot (G.S.shimmer)
@@ -490,6 +490,7 @@ Rules that keep this sound:
 | 95 | coop.js | Facing a coop animal (pet), in the yard or, on a wet or winter day, on the coop floor (137e; with a prompt) |
 | 94 | barn.js | Facing a barn animal (pet), in the yard or on the barn floor (137e; with a prompt) |
 | 73 | clothing.js | Facing a sewing machine, dye pots or mannequin in the farmhouse |
+| 74 | areas.js | Facing the beach's rock pool while it holds the day's catch (takes it; above the sight's words at 73) (211) |
 | 74 | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
 | 73 | trees.js | Facing a fruit tree (pick fruit) |
 | 72 | wing.js | Facing a cart stop Ç (opens the cart line, ui:carts), the plaque, rubble or planter Ž (v108) |

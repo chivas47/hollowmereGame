@@ -15,7 +15,7 @@ const flowerHoney = Object.fromEntries(Object.entries(FLOWERS).map(([k, c]) =>
   [HONEY_PREFIX + k, { name: `${c.name} honey`, sell: flowerHoneyValue(c.sell), artisan: true, as: 'honey' }]));
 export const jarValue = (sell) => sell * 2 + 50;
 
-const jars = Object.fromEntries(Object.entries({ ...PRESERVABLE, ...FRUIT, ...FORAGE }).map(([k, it]) =>
+const jars = Object.fromEntries(Object.entries({ ...PRESERVABLE, ...FRUIT, ...FORAGE }).filter(([, it]) => !it.whole).map(([k, it]) =>
   [JAR_PREFIX + k, { name: `Jarred ${it.name.toLowerCase()}`, sell: jarValue(it.sell), artisan: true }]));
 
 // v27, Stardew's multipliers: wine 3x the fruit, juice 2.25x the vegetable, dried fruit 7.5x + 25 for five,

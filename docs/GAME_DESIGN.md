@@ -589,6 +589,16 @@ Stardew's beach and Cindersap forest by role. The farm's new path south (10, 14)
 | Mud catfish | 200g | spring, autumn, rain only | 5 | catfish |
 
 - Beach forage (Stardew's): ridge clam 50g, sand cockle 50g, sea coral 80g all year; purple urchin 160g (summer); spiral shell 120g (winter).
+- What the sea leaves besides (211; Stardew's tide pools and its shell days, Summer 12 to 14), over and above the five:
+
+| Find | Where and when | How many | Sell | Stardew counterpart |
+|---|---|---|---|---|
+| Bay oyster, rock mussel | The far shore, from the wreck to the point, within 2 tiles of the sea; all year | 2 a morning | 40g, 30g | Oyster 40g, mussel 30g |
+| Sea coral or purple urchin | The rock pool (Use it); all year | 1 a day | 80g, 160g | Tide pool coral 80g, urchin 160g |
+| Shell tide: clams, cockles, coral, oysters, mussels | The whole beach, Summer 12 to 14 | 8 more a morning | as above | Extra beach shells, Summer 12 to 14 |
+| Moonbow shell | The whole beach, Summer 12 to 14 | 1 a morning | 300g | Rainbow shell 300g |
+
+  The moonbow shell cannot be jarred, and no request asks for it. The balance bot, which picks up everything, earns about 300g a day more in forage (about 12%).
 - Forest forage (Stardew's): wood narcissus 30g, honeycomb morel 150g (spring); curled fern 90g, sweet vetch 50g (summer); gold chanterelle 160g, wild hazelnut 90g (autumn); winter holly 80g, frost berry 150g (winter).
 
 ### The Duskmarch (v303)
@@ -1536,6 +1546,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 | Tradition | When and where | What happens | Stardew counterpart |
 |---|---|---|---|
 | The wishing stone | Every day, east of the village square | Touch it for one blessing until bed, at random: luck +2, speed +1, attack +2, defense +2, talks count double, or +60 energy now | The Statue of Blessings (one random blessing a day, free), refitted to our buffs at a good dish's strength; the energy one matches warm cider |
+| The shell tide (211) | Summer 12 to 14, Saltreach Beach | 8 more shells each morning and one moonbow shell (300g); told in the morning report and the calendar | The beach's extra shells, Summer 12 to 14 |
 | The Lantern Float | Summer 28, 22:00 to 24:00, Saltreach Beach | The village gathers on the sand after its usual day; face the sea and press Use to set your lantern, once a year. Talks count double (40), with a line for the night. 137c: setting your lantern gives each neighbour there 20 friendship (not one ill at home); the first year Bram gives a paper lantern, a decoration that glows after dark | The Dance of the Moonlight Jellies (a gathering to watch, no prize; ours stays small: a festival talk's worth and a decoration) |
 
 ### Gold sinks
