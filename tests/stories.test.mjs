@@ -12,8 +12,12 @@ import { MANNERS } from '../src/data/personality.js';
 import { QUESTIONS } from '../src/data/conversations.js';
 import { replyOf } from '../src/systems/conversations.js';
 import { storyFor, tellStory, storyTold, talkOfStories, cleanStory } from '../src/systems/stories.js';
-import { TURNS, DEEDS } from '../src/data/storyTurns.js';
+import { TURNS, DEEDS, ASK } from '../src/data/storyTurns.js';
 import { ITEMS } from '../src/data/items.js';
+import { TAVERN } from '../src/data/town.js';
+import { CROPS } from '../src/data/crops.js';
+import { FISH } from '../src/data/fish.js';
+import { FORAGE } from '../src/data/forage.js';
 import { storyToday, storyNeeds, helpStory, fits } from '../src/systems/stories.js';
 import { GIFT_POINTS } from '../src/data/gifts.js';
 import { NPCRT, startTalk, giveGift, giftTier } from '../src/systems/npcs.js';
@@ -151,4 +155,51 @@ test('a gift that helps is thanked in their own words and never costs hearts, wh
   giveGift(n, 'stone'); assert.equal(said.at(-1), TURNS.tavi.thanks); assert.equal(st.pts, 450 + GIFT_POINTS.liked);
   assert.equal(st.known.stone, 'disliked', 'their taste is what it was');
   giveGift(n, 'stone'); assert.notEqual(said.at(-1), TURNS.tavi.thanks); assert.equal(st.pts, 450 + GIFT_POINTS.liked + GIFT_POINTS.disliked);
+});
+
+// 250: the design holds without anybody having to play it to find out
+const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+test('requests are spread out: never two in two days, never more than a few waiting, whoever you talk to', () => {
+  for (const helps of [true, false]) {
+    const S = newState(), asks = [], deeds = {}; let most = 0;
+    Object.assign(S, { boatFixed: true, cavernOpen: true, quarryBridge: true, earned: 1e6, questsDone: 50, mineDeepest: 60, spouse: 'x' });
+    for (let day = 1; day < 224; day++) {
+      for (const { id } of NPCS) {
+        const st = S.npcs[id], was = { ...st.story }; storyToday(id, st, 10, day, S)?.tell();
+        if (st.story?.asked !== was.asked) asks.push(day);
+        if (st.story?.deed !== was.deed) deeds[day] = (deeds[day] || 0) + 1;
+        if (helps && st.story?.asked && day - st.story.asked > 3) helpStory(id, st, Object.keys(ITEMS).find((k) => fits(TURNS[id], k)));
+      }
+      most = Math.max(most, NPCS.filter(({ id }) => storyNeeds(id, S.npcs[id]) && day - S.npcs[id].story.asked < ASK.fresh).length);
+    }
+    assert.equal(asks.length, NPCS.length, 'everyone gets to ask'); assert.ok(most <= ASK.most, `${most}`);
+    for (let i = 1; i < asks.length; i++) assert.ok(asks[i] - asks[i - 1] >= ASK.gap, `${asks[i - 1]} ${asks[i]}`);
+    assert.equal(Math.max(...Object.values(deeds)), 1);
+    assert.ok(NPCS.every(({ id }) => storyTold(id, S.npcs[id])), 'and every story still ends');
+  }
+});
+
+test('whatever is missing can be had in every season, from ordinary work or a shop', () => {
+  // made or gathered all year by a farm that has got this far, or bought (data/town.js, the Lantern's menu)
+  const always = new Set([...TAVERN.menu, 'stone', 'wood', 'hardwood', 'fiber', 'gel', 'quartz', 'geode', 'copperbar', 'ironbar', 'egg', 'wool', 'cloth', 'honey', 'seaglass', 'claysherd', 'minnow']);
+  const now = (k, s) => always.has(k) || k.startsWith('jar_') || [CROPS[k]?.seasons || CROPS[k]?.season, FISH[k]?.seasons, FORAGE[k]?.season].flat().some((x) => x === s || x === 'all');
+  for (const [id, t] of Object.entries(TURNS)) for (const s of SEASONS) assert.ok(Object.keys(ITEMS).some((k) => fits(t, k) && now(k, s)), `${id} in ${s}`);
+});
+
+test('helping shows: every changed line is about you, and the friend brings it up on the next quiet talk', () => {
+  for (const [id, t] of Object.entries(TURNS)) {
+    for (const k of ['end', 'after', 'heard']) assert.match(t[k], /\b(you|your|yours|friend brings)\b/i, `${id} ${k}`);
+    const S = newState(), friend = STORIES[id].heard[0]; S.npcs[id].story = { n: 5, day: 10, asked: 2, helped: 'stone' };
+    assert.equal(storyToday(friend, S.npcs[friend], 0, 10, S), null, 'not the same day');
+    const s = storyToday(friend, S.npcs[friend], 0, 11, S); assert.equal(s.line, t.heard); s.tell();
+    assert.notEqual(storyToday(friend, S.npcs[friend], 0, 12, S)?.line, t.heard, 'once');
+    assert.equal(merge(JSON.parse(JSON.stringify(S))).npcs[id].story.spread, 11);
+  }
+});
+
+test('turning up with it in your bag never ends the story before you can give it, and never stalls it for good', () => {
+  const S = newState(), st = S.npcs.bram; st.story = { n: 4, day: 1, asked: 6 };
+  assert.equal(storyToday('bram', st, 10, 12, S).line, STORIES.bram.beats[4], 'empty handed: it goes on');
+  S.bag.hardwood = 1; assert.equal(storyToday('bram', st, 10, 12, S), null);
+  assert.equal(storyToday('bram', st, 10, 6 + ASK.fresh, S).line, STORIES.bram.beats[4]);
 });

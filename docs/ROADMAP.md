@@ -839,6 +839,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 246 | Neighbours: more general chat, more for a wet day | polish | done ([#640](https://github.com/chivas47/hollowmereGame/pull/640)) | Nuno (24 December 2026), asked what was left to upgrade after 244: "start on the general chat and rainy day lines now". data/voices.js more[0] and rain, rain dealt like other small talk in systems/topics.js. |
 | 247 | Neighbours meet on purpose | polish | done ([#641](https://github.com/chivas47/hollowmereGame/pull/641)) | Nuno (24 December 2026), asked what came next after 246: "start on the neighbours meeting on purpose now". data/meetings.js, systems/meetings.js; built on 134g's chats (systems/neighbourTalk.js). |
 | 248 | Neighbours: your part in their stories | polish | done ([#642](https://github.com/chivas47/hollowmereGame/pull/642)) | Nuno (24 December 2026), offered after 247: "start on the stories that react to what you do". data/storyTurns.js, systems/stories.js; what is missing shows on the Neighbours page and in the gift list. |
+| 250 | Neighbours: requests spaced out, gettable, noticed | polish | done (PRLINK) | Nuno (24 December 2026), asked to playtest 248 for three risks: "this shouldn't need testing, the design should be already designed for those things to be successful". Measured instead; two failed and one half. data/storyTurns.js ASK; each is now a test in tests/stories.test.mjs. |
 
 ## The walk and the side view (December 2026)
 
