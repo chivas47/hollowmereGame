@@ -6,7 +6,7 @@ import { drawFurniture, drawTap, drawDebris } from './sprites.js';
 import { FURNITURE } from '../data/furniture.js';
 import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } from './sprites.js';
 import { TREES, FRUIT } from '../data/trees.js';
-import { TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
+import { TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
 
 function rodPole(g) {
@@ -80,6 +80,22 @@ export function drawIcon(g, kind, sel) {
   r(g, 3, 2, 10, 12, '#e8d9b5'); r(g, 3, 2, 10, 2, '#c9b083'); r(g, 6, 7, 4, 4, c.color);
   if (c.top) r(g, 6, 7, 4, 1, c.top);
   r(g, 7, 5, 2, 2, '#6fb552'); r(g, 3, 13, 10, 1, '#c9b083');
+}
+
+// 254: a piece of gear's own picture (gear.png), whole on the canvas: true when drawn, null until the sheet has loaded,
+// false for a key it does not hold.
+export const hasGearArt = (key) => GEAR_SHEET.order.includes(key);
+export function drawGear(g, key) {
+  const i = GEAR_SHEET.order.indexOf(key), z = GEAR_SHEET.size, w = g.canvas?.width || 16;
+  if (i < 0) return false;
+  if (!ready(GEAR_SHEET.sheet)) return null;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(sheet(GEAR_SHEET.sheet).img, i % GEAR_SHEET.per * z, Math.floor(i / GEAR_SHEET.per) * z, z, z, 0, 0, w, w);
+  return true;
+}
+export function gearIconURL(key) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = GEAR_SHEET.size;
+  return drawGear(cv.getContext('2d'), key) ? cv.toDataURL() : null;
 }
 
 // A weapon's picture at a tier as a data URL (the Lodge's tempering rows), or null until weapons.png has loaded.

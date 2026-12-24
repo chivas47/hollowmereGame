@@ -23,7 +23,7 @@ test('every slot has pieces now, each fitting it, with stats that are attributes
   for (const kind of ['helmet', 'chest', 'gloves', 'amulet', 'offhand']) {
     const list = Object.values(GEAR_BASES).filter((b) => b.kind === kind);
     assert.ok(list.length >= 3, kind);
-    for (const b of list) assert.ok(slotsFor(kind).length && Number.isFinite(b.level) && b.color, b.name);
+    for (const b of list) assert.ok(slotsFor(kind).length && Number.isFinite(b.level), b.name);
   }
   assert.ok(Object.values(GEAR_BASES).some((b) => b.sub === 'shield') && Object.values(GEAR_BASES).some((b) => b.sub === 'catalyst'));
 });

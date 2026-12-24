@@ -1426,7 +1426,7 @@ Item level: the strength of the depth where a piece dropped (Hollow floor n: n; 
 | Rare | 2 | 9 | 18 | 4 |
 | Epic | 3 | 1 | 4.75 | 8 |
 
-An elite draws twice and keeps the better; a boss never drops less than rare. Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
+An elite draws twice and keeps the better; a boss never drops less than rare. Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Item level is the floor's strength in the mines, 70 in the Briarwild, 100 in the catacombs and 10 anywhere else (254: MAP_LEVEL). Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
 
 ### Creatures' debuffs (v397, roadmap 127)
 

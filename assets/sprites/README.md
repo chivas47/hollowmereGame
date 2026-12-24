@@ -163,6 +163,8 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 **weapons-held.png**, 160 x 304: the same paintings in the farmer's hand, 40 x 19 (`HELD_SHEET`), a row per weapon and a column per tier. Each lies flat, pointing right, at its true length, with the hand's pixel at (13, 9) and no outline: `src/render/heldArt.js` turns it to each angle of a swing and outlines it after. Until it loads, the icon is turned instead.
 
+**gear.png**, 288 x 192: the pictures of all other gear (rings, boots, trinkets, helmets, chest armor, gloves, amulets, off hands), 32 x 32, nine to a row in the order of `GEAR_SHEET.order` (every base in `src/data/gear.js` that is not a weapon), built by `tools/sprites/gear.py` from the weapons' materials: one drawing function per piece.
+
 **packet.png**, 16 x 48: the seed packet in three 16 px bands like furniture.png: main (tinted to the crop's colour), second (its top colour, or its colour), ink.
 
 The placeholder sheets are built by the scripts in `tools/sprites/`.
@@ -261,6 +263,7 @@ Lit bombs use the bomb frames of placed.png.
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |
 | tools.png | Hollowmere Farm (original, v90; redrawn v211) | same as the game |
 | weapons.png, weapons-held.png | Hollowmere Farm (original, v293; redrawn in 187) | same as the game |
+| gear.png | Hollowmere Farm (original, roadmap 254) | same as the game |
 | packet.png | Hollowmere Farm (original, v90; redrawn v213) | same as the game |
 | alders.png | Hollowmere Farm (original, v91; redrawn v199) | same as the game |
 | fences.png, fixtures.png | Hollowmere Farm (original, v91; redrawn v205) | same as the game |

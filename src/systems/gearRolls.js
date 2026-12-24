@@ -6,7 +6,7 @@ import { on, notify } from '../core/events.js';
 import { WEAPONS, RINGS } from '../data/weapons.js';
 import { CLOTHES } from '../data/clothing.js';
 import { GEAR_BASES } from '../data/gear.js';
-import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP } from '../data/affixes.js';
+import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP, GROUND_LEVEL, MAP_LEVEL } from '../data/affixes.js';
 import { ATTRIBUTES } from '../data/attributes.js';
 import { zoneOf } from '../data/zones.js';
 import { giveGear, describePiece, LOST } from './gear.js';
@@ -77,10 +77,10 @@ export function dropGear(opts, how, roll = Math.random) {
   return uid;
 }
 
-// A creature's defeat: its depth's item level (outside the mines, a low one), its chance (elites thrice, bosses always).
+// A creature's defeat: its depth's item level (outside the mines, its map's: MAP_LEVEL), its chance (elites thrice, bosses always).
 on('monster:slain', ({ kind, map, floor, zone, elite, boss }) => {
   if (!G.S?.gear) return;
-  const level = map === 'mine' && floor ? zoneOf(zone || 'hollow').eff(floor) : 10;
+  const level = map === 'mine' && floor ? zoneOf(zone || 'hollow').eff(floor) : MAP_LEVEL[map] ?? GROUND_LEVEL;
   const chance = boss ? GEAR_DROPS.boss : GEAR_DROPS.creature * (elite ? GEAR_DROPS.elite : 1);
   if (Math.random() < chance) dropGear({ level, elite, boss }, `The ${(kind || 'creature').replace(/^the /i, '')} dropped`);
 });
