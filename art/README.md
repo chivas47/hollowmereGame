@@ -5,7 +5,7 @@ The people (the farmer, every neighbour, the child) and the monsters are drawn h
 ## The loop
 
 1. People and monsters are full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`.
-2. Edit a PNG and save it as PNG, without changing its size. Zoom in a lot; one pixel is one game pixel.
+2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames). Zoom in a lot; one pixel is one game pixel.
 3. Rebuild the sheet, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
 
 ```bash
@@ -45,7 +45,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 
 Every monster is full colour since 186f: see "Full colour" below. The key-colour form described first (`art/monsters/`, `art/monsters.gpl`) still builds, but no monster uses it.
 
-One file per shape, `<shape>.png`: a strip of four 24 x 24 frames, the animation played left to right (walk cycles, wing beats, a slime's hop). Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
+One file per shape, `<shape>.png`: a strip of 24 x 24 frames, as many as you like up to 16 (242; the slimes' are always four: resting, landing, taking off, mid-hop), the animation played left to right (walk cycles, wing beats). To add frames, make the strip wider by 24 px each; the build measures the rest. Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
 
 Unlike people, monsters are drawn with their **outlines**, exactly as they look. The palette has keys for the parts the game colours:
 
@@ -64,7 +64,9 @@ One shape can serve several monsters, tinted differently (the beetle shape is al
 
 ### Full colour: `art/monsters3/` (roadmap 186)
 
-Monsters are painted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: four 24 x 24 frames, feet on the bottom row, no shadow.
+Monsters are painted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: a strip of 24 x 24 frames, feet on the bottom row, no shadow.
+
+- **Walking undead** (242; any kind with a `gait` in `src/data/monsters.js`): the strip is one whole walk cycle, two steps, and the first frame is also how it stands still. Do not paint the lurch, the lean or the pauses: the game adds them to whatever you draw (`src/data/gaits.js`), and turns the frames by the ground covered, so the feet keep up. If you draw much longer or shorter steps and the feet slide, set `stride` on the kind in `src/data/sprites.js` to the px one cycle should cover (12 if you leave it out).
 
 - **Paint the body in one hue family**, outline included: light and shade are brightness. The build stores each body pixel as a grey, by where its brightness falls among the body's (the darkest 0, the tone used most 204, the brightest 255). The game then recolours it per monster with the people's gradient map, so the darkest tone becomes the colour's own outline and shading turns cool in shadow and warm in light. Paint most of the body in the one tone that should be the colour each monster is given: the tone used most becomes that colour.
 - **Everything else is drawn exactly as painted:** black, white, and any colour more than 45 degrees of hue from the body (eyes, a mouth, cheeks, a shine, moss).

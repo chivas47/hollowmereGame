@@ -35,6 +35,7 @@ import { slotKind } from '../data/hotbar.js';
 import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './animation.js';
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
+import { walk, pose, rest, push } from './gait.js';   // 242: how each kind walks (data/gaits.js)
 import { r } from '../render/pixel.js';   // v260: the elite's ring
 import { drawBandRockAt } from '../render/caveDecor.js';   // a cave mimic asleep looks like its band's rocks
 import { casterOf } from './castshadows.js';   // roadmap 179
@@ -356,7 +357,8 @@ addWorldUpdater((dt) => {
     if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; } }
     else {
       const wx = m.tx - m.x, wy = m.ty - m.y, wd = Math.hypot(wx, wy);
-      if (wd < 2) { m.tx = m.x + (Math.random() - 0.5) * 64; m.ty = m.y + (Math.random() - 0.5) * 64; }
+      if (m.wait > 0) m.wait -= dt;   // 242: it stands a while where it got to
+      else if (wd < 2) { m.wait = rest(m); m.tx = m.x + (Math.random() - 0.5) * 64; m.ty = m.y + (Math.random() - 0.5) * 64; }
       else { vx = wx / wd; vy = wy / wd; }
     }
     const move = MONSTERS[m.kind || 'slime'].move;
@@ -376,11 +378,15 @@ addWorldUpdater((dt) => {
     else if (move === 'hop' || move === 'split') { if (active) step(m, vx, vy, m.speed * 1.6 * dt); }   // v256: splitters hop
     else if (move === 'shoot') { const v = shootTurn(m, d, dx, dy, dt, f); if (v) step(m, v[0], v[1], m.speed * dt); else step(m, vx, vy, m.speed * dt); }   // v255
     else if (move === 'swarm') step(m, vx + Math.sin(m.hop * 7) * 0.8, vy + Math.cos(m.hop * 6) * 0.8, m.speed * dt);   // v253: weaving
-    else step(m, vx + (move === 'fly' ? Math.sin(m.hop * 5) * 0.6 : 0), vy + (move === 'fly' ? Math.cos(m.hop * 4) * 0.6 : 0), m.speed * dt);
+    else if (move === 'fly') step(m, vx + Math.sin(m.hop * 5) * 0.6, vy + Math.cos(m.hop * 4) * 0.6, m.speed * dt);
+    else {   // 242: on foot, in its own gait
+      const { pace, turn } = walk(m, !!(vx || vy), dt), cos = Math.cos(turn), sin = Math.sin(turn);
+      step(m, vx * cos - vy * sin, vx * sin + vy * cos, m.speed * pace * dt);
+    }
     if (m.kx || m.ky) {
-      step(m, Math.sign(m.kx), 0, Math.abs(m.kx) * dt); step(m, 0, Math.sign(m.ky), Math.abs(m.ky) * dt);
-      m.kx *= 0.85; m.ky *= 0.85;
-      if (Math.abs(m.kx) < 1) m.kx = 0; if (Math.abs(m.ky) < 1) m.ky = 0;
+      const x = push(m.kx, dt), y = push(m.ky, dt);   // 242: as far at any frame rate
+      step(m, Math.sign(x.px), 0, Math.abs(x.px)); step(m, 0, Math.sign(y.px), Math.abs(y.px));
+      m.kx = x.left; m.ky = y.left;
     }
     if (untouchable(m)) { if (mapNow() !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
     if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
@@ -656,7 +662,7 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
     : m.hidden ? drawMonster(c, m.x, m.y, SHEET.kinds[m.kind]?.sleep || 'crabrock', MONSTERS[m.kind].disguise || ROCK_GREY, false, 0)   // v269: its own sleeping shape (the gourd's pumpkin)   // v253: a mimic asleep looks like a rock (v261: the gourd lurker a pumpkin)
     : m.bs === 'sink' ? drawSinking(c, m)   // v267
     : m.bs && m.bs !== 'up' ? drawMound(c, m.x + (m.bs === 'rise' ? (Math.floor(m.bt * 30) % 2 ? 1 : -1) : 0), m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m))   // v253: a burrower's mound (shaking: the tell); v254: a lava ripple
-    : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face)))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
+    : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face, pose(m))))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
 })).concat(shots.map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) })))));
 const ROCK_GREY = '#8a8580';
 // 97c: a creature drawn bigger (the Gravewarden, m.scale), from its feet.

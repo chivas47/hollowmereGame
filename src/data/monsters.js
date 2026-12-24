@@ -16,6 +16,7 @@
 //
 // zones: where it spawns (ZONES below). from / to: the Hollow floors it lives on (only with 'hollow').
 // move: how it fights (systems/monsters.js; the Bestiary's data/bestiary.js HOW). xp: combat XP a defeat gives.
+// gait: how it carries itself on foot (data/gaits.js): a zombie lurches, a skeleton rattles. None: an even walk.
 // color: its body colour (slimes take theirs from the floor); glow: a second colour (a spitter's glob, a wisp's light).
 // weight: how often it is picked among the kinds of a floor (default 1, all equal; 2 is twice as often, 0.25 a
 //   quarter as often). A number, or one per zone ({ hollow: 1, vent: 0.3 }; zones left out count 1). v353: any of
@@ -113,10 +114,10 @@ export const MONSTERS = {
     loot: [['chitin', 0.5, 1, 1], ['fiber', 0.2, 1, 1]] },
   bat:      { name: 'Cave bat', zones: ['hollow', 'cavern'], tags: [], voice: 'beast', knockback: 1.3, notice: 160, from: 12, move: 'fly', hp: [4, 4], dmg: [6, 8, 10], speed: [34, 1, 16], xp: 6, color: '#4a3b5a',
     loot: [['leatherwing', 0.5, 1, 1], ['coal', 0.15, 1, 1]] },
-  skeleton: { name: 'Bone walker', zones: ['hollow', 'cavern'], tags: ['undead'], voice: 'bone', weight: { hollow: [[30, 0.6], [45, 1]] }, from: 30, move: 'walk', hp: [12, 3], dmg: [10, 15, 6], speed: 22, xp: 15, color: '#e8e0d0',
+  skeleton: { name: 'Bone walker', zones: ['hollow', 'cavern'], tags: ['undead'], voice: 'bone', weight: { hollow: [[30, 0.6], [45, 1]] }, from: 30, move: 'walk', gait: 'rattle', hp: [12, 3], dmg: [10, 15, 6], speed: 22, xp: 15, color: '#e8e0d0',
     loot: [['boneshard', 0.6, 1, 2], ['iron', 0.2, 1, 1]] },
   // v38: the Sunken Cavern's own (Stardew's mummies and pepper rex). v39: the Ember Vent's (magma sprites and golems).
-  wraith:   { name: 'Sand wraith', zones: ['cavern'], tags: ['undead'], voice: 'bone', knockback: 0.7, move: 'walk', hp: [30, 3], dmg: [0, 5, 30], speed: 18, xp: 25, color: '#d9c39a',
+  wraith:   { name: 'Sand wraith', zones: ['cavern'], tags: ['undead'], voice: 'bone', knockback: 0.7, move: 'walk', gait: 'sway', hp: [30, 3], dmg: [0, 5, 30], speed: 18, xp: 25, color: '#d9c39a',
     loot: [['boneshard', 0.4, 1, 1], ['cloth', 0.1, 1, 1], ['wispsilk', 0.05, 1, 1]] },
   rex:      { name: 'Scorch rex', zones: ['cavern', 'peak'], tags: [], voice: 'beast', weight: 0.7, notice: 160, move: 'fly', hp: [22, 4], dmg: [0, 7, 24], speed: 40, xp: 30, color: '#c8352f',
     loot: [['sunmote', 0.25, 1, 1], ['coal', 0.4, 1, 1]] },
@@ -207,9 +208,9 @@ export const MONSTERS = {
     loot: [['chitin', 0.5, 1, 1], ['honey', 0.05, 1, 1]] },
   stump:    { name: 'Stump lurker', zones: ['duskmarch'], tags: [], voice: 'plant', lives: WOODS_LINE, move: 'mimic', disguise: '#7a5a3a', hp: 12, dmg: 7, speed: 18, xp: 6, color: '#8a6a44',
     loot: [['wood', 0.8, 2, 4], ['hardwood', 0.1, 1, 1], ['mushroom', 0.1, 1, 1]] },
-  rattler:  { name: 'Grave rattler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', lives: GRAVE_LINE, move: 'walk', hp: 18, dmg: 12, speed: 22, xp: 10, color: '#ddd4bc',
+  rattler:  { name: 'Grave rattler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', lives: GRAVE_LINE, move: 'walk', gait: 'rattle', hp: 18, dmg: 12, speed: 22, xp: 10, color: '#ddd4bc',
     loot: [['boneshard', 0.6, 1, 2], ['iron', 0.1, 1, 1]] },
-  shambler: { name: 'Barrow shambler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', knockback: 0.5, notice: 80, lives: GRAVE_LINE, move: 'walk', hp: 30, dmg: 15, speed: 12, xp: 14, color: '#7a9a6a',
+  shambler: { name: 'Barrow shambler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', knockback: 0.5, notice: 80, lives: GRAVE_LINE, move: 'walk', gait: 'lurch', hp: 30, dmg: 15, speed: 12, xp: 14, color: '#7a9a6a',
     loot: [['boneshard', 0.3, 1, 1], ['cloth', 0.12, 1, 1], ['gloommote', 0.05, 1, 1]] },
   haunt:    { name: 'Mourning haunt', zones: ['duskmarch'], statuses: ['gravethirst'], tags: ['undead'], voice: 'ghost', notice: 140, lives: GRAVE_LINE, move: 'phase', hp: 16, dmg: 10, speed: 26, xp: 12, color: '#b8c8e0', glow: '#8ae0d0',
     loot: [['wispsilk', 0.08, 1, 1], ['gloommote', 0.1, 1, 1], ['sunmote', 0.04, 1, 1]] },
@@ -227,7 +228,7 @@ export const MONSTERS = {
   // past the Tomb King's 140, so tougher again). A tomb shade grown huge and dripping; it calls two tomb shades at each
   // health mark. Beaten once, the Cavern offers floor 41 as a start.
   drownedregent: { name: 'The Drowned Regent', zones: ['lair'], tags: ['undead'], voice: 'ghost', knockback: 0.1, notice: 220, lives: 'Guards the end of the Drowned Necropolis, Sunken Cavern floor 40, until it falls.',
-    move: 'walk', hp: 1100, dmg: 30, speed: 20, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
+    move: 'walk', gait: 'sway', hp: 1100, dmg: 30, speed: 20, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 30, callLine: 'The Drowned Regent sinks into the water, and shades rise where it was!' },
     loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['magmageode', 0.5, 1, 2]] },
 
@@ -235,7 +236,7 @@ export const MONSTERS = {
   // Ember Wyrm's 100 and the Prism Golem's 120 in the Hollow and past both, so a little tougher than either). A crowned
   // sand wraith; it calls two sand wraiths at each health mark. Beaten once, the Cavern offers floor 21 as a start.
   tombking: { name: 'The Tomb King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 220, lives: 'Guards the end of the Buried Streets, Sunken Cavern floor 20, until it falls.',
-    move: 'walk', hp: 900, dmg: 26, speed: 18, xp: 240, color: '#e8c870',
+    move: 'walk', gait: 'sway', hp: 900, dmg: 26, speed: 18, xp: 240, color: '#e8c870',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLine: 'The Tomb King raises its sceptre, and the dead of its court climb out of the sand!' },
     loot: [['umbrite', 1, 4, 8], ['gold', 1, 6, 10], ['boneshard', 0.5, 4, 8]] },
 
@@ -259,7 +260,7 @@ export const MONSTERS = {
   // height in a rotted robe. Stardew by role: a named guardian, about ten of its band's creatures in one, hitting a
   // little harder than they do; it raises two bone walkers at each health mark.
   boneabbot: { name: 'The Bone Abbot', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.2, notice: 200, lives: 'Guards the bottom of the Bone Crypts, Hollow floor 80, until it falls.',
-    move: 'walk', hp: 500, dmg: 20, speed: 18, xp: 150, color: '#d8ccb0',
+    move: 'walk', gait: 'sway', hp: 500, dmg: 20, speed: 18, xp: 150, color: '#d8ccb0',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['skeleton', 2], rage: 0.33, rageSpeed: 30, callLine: 'The Bone Abbot strikes its staff down, and the dead climb out of the floor!' },
     loot: [['boneshard', 1, 8, 12], ['iron', 1, 4, 8], ['gold', 0.5, 2, 4]] },
 
@@ -293,7 +294,7 @@ export const MONSTERS = {
   // rattler's XP and bone shards, with a void essence's chance (its ghosts' drop); the sarcophagus behind it holds the
   // gravewarden blade.
   gravewarden: { name: 'The Gravewarden', zones: ['lair'], tags: ['undead'], voice: 'bone', notice: 200, lives: 'Guards the sarcophagus at the heart of the chapel catacombs, under Mournfield\'s chapel.',
-    move: 'walk', hp: 320, dmg: 18, speed: 20, xp: 100, color: '#cfc4a8',
+    move: 'walk', gait: 'sway', hp: 320, dmg: 18, speed: 20, xp: 100, color: '#cfc4a8',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['rattler', 2], rage: 0.33, rageSpeed: 30, callLine: 'The Gravewarden strikes the floor, and the dead answer!' },
     loot: [['boneshard', 1, 6, 10], ['iron', 1, 1, 2], ['gloommote', 0.5, 1, 1]] },
 };
