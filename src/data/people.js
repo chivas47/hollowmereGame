@@ -47,7 +47,7 @@ export const jacketSleeve = (p, jacket) => (['cardigan', 'downcoat', 'frostcoat'
 // legs (its plain trousers are the body's own; the last three are sewn or won).
 export const DRESSES = ['dress', 'sundress', 'ribbondress'];
 export const STARTER_LEGS = ['dress', 'overalls', 'skirt', 'shorts'];
-export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
+export const OPEN_HATS = ['garland', 'wreath'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
 // body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
 // (x within the 16-wide frame, so every frame and the mirrored left agree; y on the sheet's rows). Shorts are bare legs.

@@ -1,8 +1,8 @@
 # 183e: what the person3 sheet's people wear, read from Nuno's sheets for tools/sprites/person_full.py:
 #   art/person3/hats.png      one hat per row (hat_draft.ROWS), columns down, up, right, left, each over the short hair
 #                             with the hair inside the hat trimmed to the scalp. A hat's pixels are what differs from the
-#                             short hair, less that trim; by colour (hat_draft.COLOURS): the outline is ink, the band's
-#                             two shades the band (the look's band colour), the rest the hat (its hat colour).
+#                             short hair, less that trim; by colour (hat_draft.HATS): its ramp is the hat (the look's
+#                             hat colour), its band's shades the band (the band colour), the rest ink.
 #   art/person3/extras.png    one extra, jewel or the satchel per row (extras_draft.ROWS), drawn the same way. Frames,
 #                             lenses, gems, buckles and the painted beads are kept as drawn (ink); a scarf's wool is the
 #                             scarf colour, gold the jewel colour, the satchel's leather the bag colour.
@@ -22,7 +22,7 @@ import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt
 W, H = P.W, P.H
 ART = os.path.join(P.ROOT, 'art', 'person3')
 HAT_LINE = 16   # under a hat the hair keeps only its rows from here down (no hat on this sheet shows hair above it)
-OPEN_HATS = ['garland', 'hood']   # drawn over the whole hair: a wreath sits on it, a hood shows the fringe
+OPEN_HATS = ['garland', 'wreath', 'hood']   # drawn over the whole hair: a wreath sits on it, a hood shows the fringe
 # each outfit's cloth: the look colour its band is tinted to (data/people.js personParts: a coat's shirt band takes acc)
 OUTFIT_LAYER = {'dress': 'shirt', 'coat': 'shirt', 'cardigan': 'acc', 'apron': 'acc',
                 **{n: s['layer'] for n, s in LEGWEAR.LEGWEAR.items()}, 'vest': 'acc', 'downcoat': 'acc', 'frostcoat': 'acc'}
@@ -49,12 +49,10 @@ def hats():
     short = P.HAIR_ROWS.index('short')
     out = {}
     for r, name in enumerate(HATS.ROWS):
-        ink = HATS.ink(name); band = {ink['r'], ink['R']}
         for view in P.VIEWS:
             c = P.ART_ROW[view]
             px = diff(P.cell(sheet, c, r), P.cell(hair, c, short), P.cell(hair, c, 0))
-            out.setdefault(f'hat:{name}', {})[view] = {q: ('ink' if p[:3] == HATS.OUTLINE or P.lum(p) < 26 else
-                                                          'band' if p[:3] in band else 'hat', p) for q, p in px.items()}
+            out.setdefault(f'hat:{name}', {})[view] = {q: (HATS.layer(name, p[:3]), p) for q, p in px.items()}
     return out
 
 def under_hat(hairs):
