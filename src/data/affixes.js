@@ -45,6 +45,8 @@ export const rarityWeights = (level) => ({ common: 64, uncommon: 24 + level * 0.
 export const GROUND_LEVEL = 10;
 export const MAP_LEVEL = Object.freeze({ briarwild: 70, crypt: 100 });
 export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3, boss: 1 });
+// 261: what a boss drops is no weaker than this share of the best of its line (data/gear.js lineOf) its depth allows.
+export const BOSS_FIT = 2 / 3;
 // 255: the gear that suits each mine band, by its id (data/hollow.js, sunken.js, climbs.js): BAND_SHARE of a band's
 // drops are one of these (those its depth allows), the rest anything the depth allows. The Deep and the Abyss go by the
 // band they borrow that floor. How often gear drops, its rarity and its affixes do not change.

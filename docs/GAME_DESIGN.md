@@ -1445,7 +1445,7 @@ Bands (255): a third of the gear dropped in a mine band is drawn evenly from its
 | Ash Slopes | Ember ring, Ember boots, Ember core, Blast ring |
 | Smoke Crown | Storm glass, Moon pendant, Lantern moth, Magpie charm |
 
-An elite draws twice and keeps the better; a boss never drops less than rare. Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Item level is the floor's strength in the mines, 70 in the Briarwild, 100 in the catacombs and 10 anywhere else (254: MAP_LEVEL). Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
+An elite draws twice and keeps the better; a boss never drops less than rare, and (261) no weapon, helmet, chest armor, boots, shield or tome under two thirds of the strongest of its type its depth allows (BOSS_FIT; swords, daggers, clubs and staffs each by their own best). Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Item level is the floor's strength in the mines, 70 in the Briarwild, 100 in the catacombs and 10 anywhere else (254: MAP_LEVEL). Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
 
 ### Creatures' debuffs (v397, roadmap 127)
 

@@ -68,6 +68,15 @@ export const GEAR_BASES = Object.freeze({
   ...Object.fromEntries(Object.entries(TRINKETS).map(([k, t]) => [k, own({ kind: 'trinket', name: t.name, hands: 0, trinket: k, stats: own([]) })])),
   ...Object.fromEntries(Object.entries(ARMOR).map(([k, a]) => [k, own({ hands: 0, ...a, ...(a.adds ? { adds: own({ ...a.adds }) } : {}), stats: own(a.stats.map(own)) })])),
 });
+// 261: the line a base belongs to, whose pieces only differ in strength, and its strength there (its damage, defense or
+// skill XP). null: a base that does something of its own (rings, gloves, amulets, trinkets, catalysts, the parrying
+// dirk), which no other piece outgrows.
+export function lineOf(base) {
+  const b = GEAR_BASES[base];
+  if (b.kind === 'weapon') return { line: WEAPONS[b.weapon].kind, strength: WEAPONS[b.weapon].damage };
+  const by = { helmet: 'defense', chest: 'defense', boots: 'defense', shield: 'defense', tome: 'xpMult' }[b.sub || b.kind];
+  return by ? { line: b.sub || b.kind, strength: b.stats.find(([attr]) => attr === by)?.[2] || 0 } : null;
+}
 export const isGear = (k) => Object.prototype.hasOwnProperty.call(GEAR_BASES, k);
 // 257: a piece in a sentence: "a leather vest", "an iron helm", "a rare pair of iron gauntlets". Every notice that
 // gives a piece asks here, so a new base reads right without a word written for it.

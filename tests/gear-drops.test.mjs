@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { emit, on } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
-import { GEAR_BASES, GEAR_BAG, aPiece } from '../src/data/gear.js';
+import { GEAR_BASES, GEAR_BAG, aPiece, lineOf } from '../src/data/gear.js';
 import { AFFIXES, RARITY_AFFIXES, SALVAGE, NO_DROP, rarityWeights } from '../src/data/affixes.js';
 import { MONSTERS, theCreature } from '../src/data/monsters.js';
 import { ATTRIBUTES } from '../src/data/attributes.js';
@@ -111,6 +111,28 @@ test('rolled pieces and the lost and found survive a save; broken affixes are dr
   assert.deepEqual(s2.gear.items[uid], G.S.gear.items[uid]);
   assert.deepEqual(s2.gear.lost[0].affixes, [{ attr: 'moveSpeed', op: 'addPct', value: 0.03 }]);
   assert.equal(merge({ ...newState(), gear: { items: { x: { base: 'boots', rarity: 'mythic' } }, worn: { mainHand: 'oldblade' } } }).gear.items.x.rarity, 'common');
+});
+
+// 261: a level 100 guardian left a paring knife with 2 damage.
+test('a boss drops nothing its depth has outgrown, and still every type and every piece with a power of its own', () => {
+  for (const level of [10, 20, 40, 60, 70, 80, 100, 120, 140, 180]) {
+    const all = droppable(level), boss = droppable(level, true), lines = (d) => [...new Set(Object.keys(d).map((k) => lineOf(k)?.line || k))].sort();
+    assert.deepEqual(lines(boss), lines(all), `level ${level}: every type of weapon and armor, every ring and charm`);
+    for (const k of Object.keys(boss)) if (lineOf(k)) {
+      const best = Math.max(...Object.keys(all).filter((x) => lineOf(x)?.line === lineOf(k).line).map((x) => lineOf(x).strength));
+      assert.ok(lineOf(k).strength >= best * 0.66, `level ${level}: ${k}, ${lineOf(k).strength} of ${best}`);
+    }
+    const total = (d) => Object.values(d).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(total(boss) - total(all)) < 1e-9, 'each kind is as likely as before');
+  }
+  assert.ok(droppable(100).knife && !droppable(100, true).knife && droppable(100, true).greatsword);
+  s = 5; const real = Math.random; Math.random = rng;
+  try {
+    for (let i = 0; i < 400; i++) {
+      freshFarm(); emit('monster:slain', { kind: 'emberwyrm', map: 'mine', floor: 100, zone: 'hollow', boss: true });
+      const got = carried().find((u) => u !== 'oldblade'); assert.ok(droppable(piece(got).level, true)[piece(got).base], piece(got).base);
+    }
+  } finally { Math.random = real; }
 });
 
 // 257: "The skeleton dropped a rare iron gauntlets!" was a bone walker's.
