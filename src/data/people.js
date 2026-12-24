@@ -47,6 +47,7 @@ export const jacketSleeve = (p, jacket) => (['cardigan', 'downcoat', 'frostcoat'
 // legs (its plain trousers are the body's own; the last three are sewn or won).
 export const DRESSES = ['dress', 'sundress', 'ribbondress'];
 export const STARTER_LEGS = ['dress', 'overalls', 'skirt', 'shorts'];
+export const TUCKED_HATS = ['veil'];   // 253: hats with all the hair inside: long or wide hair is drawn as short, so none pokes out
 export const OPEN_HATS = ['garland', 'wreath'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
 // body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
@@ -139,6 +140,7 @@ function raisedSleeve(p, L) {
 }
 export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
+  if (TUCKED_HATS.includes(L.hat) && !['bald', 'buzz', 'crop'].includes(L.hair)) L.hair = 'short';
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
     hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, sleeve: TOPS[L.top]?.sleeve || p.shirt, coat: p.acc, scarf: p.scarf, bag: p.bag, ink: null,
     eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair, jewel: p.jewelColour || JEWEL };   // 180e3: jewel   // 180b; 180c: hair2

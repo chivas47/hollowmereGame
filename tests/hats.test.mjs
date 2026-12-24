@@ -47,3 +47,10 @@ test("the neighbours' hats are all on the sheet", () => {
     if (p.hat) assert.ok(PERSON.styles.hat.includes(p.hatStyle || 'straw'), `${n.id} ${p.hatStyle}`);
   }
 });
+
+test('the desert veil fits the head, with every hairstyle tucked inside it', () => {
+  for (const hairStyle of ['long', 'curly', 'ponytail', 'bald']) {
+    const hair = personLayers({ ...wearing('veilhat'), hairStyle }).map(([b]) => b).filter((b) => b.startsWith('hair:'));
+    assert.ok(hair.every((b) => b.startsWith(`hair:${hairStyle === 'bald' ? 'bald' : 'short'}@hat`)), `${hairStyle}: ${hair}`);
+  }
+});
