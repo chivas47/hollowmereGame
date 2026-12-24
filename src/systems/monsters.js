@@ -12,7 +12,7 @@ import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { SLIME } from '../data/minerals.js';
 import { RARE_DROP, DROP_POOL, SPECIALS, MOURN } from '../data/weapons.js';
-import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf, HP_SCALE } from '../data/monsters.js';
+import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf, theCreature, HP_SCALE } from '../data/monsters.js';
 import { heard, MONSTER_SOUNDS } from '../data/audio.js';
 import { CAVERN } from '../data/cavern.js';
 import { VENT } from '../data/forge.js';
@@ -437,7 +437,7 @@ function defeat(m) {
   for (const [k, n] of Object.entries(got)) addItem(k, n);
   if (Object.keys(got).length) notify(Object.entries(got).map(([k, n]) => `+${n} ${ITEMS[k].name}`).join(', '));
   const pool = DROP_POOL(m.floor || 1, m.zone);
-  if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `The ${d.name.toLowerCase()} dropped`);
+  if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `${theCreature(m.kind || 'slime')} dropped`);
   if (wearing('leechring')) me().hp = Math.min(me().maxHp, me().hp + 2);
   if (wearing('savagering')) applyStatus('player', 'savage');   // v230 (v396: a status)
   if (weaponEnchant() === 'vampiric') me().hp = Math.min(me().maxHp, me().hp + 3);   // v39

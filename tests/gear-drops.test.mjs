@@ -3,13 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
-import { emit } from '../src/core/events.js';
+import { emit, on } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
-import { GEAR_BASES, GEAR_BAG } from '../src/data/gear.js';
+import { GEAR_BASES, GEAR_BAG, aPiece } from '../src/data/gear.js';
 import { AFFIXES, RARITY_AFFIXES, SALVAGE, NO_DROP, rarityWeights } from '../src/data/affixes.js';
+import { MONSTERS, theCreature } from '../src/data/monsters.js';
 import { ATTRIBUTES } from '../src/data/attributes.js';
 import { droppable, rollRarity, rollAffixes, rollPiece, dropGear } from '../src/systems/gearRolls.js';
-import { giveGear, equip, carried, piece, salvage, claimLostGear, lostGear, LOST, describePiece, critChance } from '../src/systems/gear.js';
+import { giveGear, giveFind, equip, carried, piece, salvage, claimLostGear, lostGear, LOST, describePiece, critChance } from '../src/systems/gear.js';
 import { value } from '../src/systems/status/index.js';
 import { freshFarm, withRolls } from './setup.mjs';
 
@@ -110,4 +111,30 @@ test('rolled pieces and the lost and found survive a save; broken affixes are dr
   assert.deepEqual(s2.gear.items[uid], G.S.gear.items[uid]);
   assert.deepEqual(s2.gear.lost[0].affixes, [{ attr: 'moveSpeed', op: 'addPct', value: 0.03 }]);
   assert.equal(merge({ ...newState(), gear: { items: { x: { base: 'boots', rarity: 'mythic' } }, worn: { mainHand: 'oldblade' } } }).gear.items.x.rarity, 'common');
+});
+
+// 257: "The skeleton dropped a rare iron gauntlets!" was a bone walker's.
+test('a drop is said with the name you know the creature by, and the right words for the piece', () => {
+  for (const [k, m] of Object.entries(MONSTERS)) {
+    assert.equal(theCreature(k).toLowerCase(), `the ${m.name.replace(/^The /, '').toLowerCase()}`, k);
+    if (m.boss) assert.equal(theCreature(k), m.name, `${k}: a boss keeps its capitals`);
+  }
+  for (const [k, b] of Object.entries(GEAR_BASES)) for (const r of [null, 'common', 'uncommon', 'rare', 'epic']) {
+    const said = aPiece(k, r);
+    assert.match(said, /^(an [aeiou]|a [^aeiou])/, said);
+    assert.equal(said.includes(' pair of '), b.kind === 'boots' || b.kind === 'gloves', said);
+  }
+  assert.equal(aPiece('ironfists', 'rare'), 'a rare pair of iron gauntlets');
+  assert.equal(aPiece('emberring'), 'an ember ring');
+  freshFarm();
+  const heard = []; let live = true; on('toast', (t) => live && heard.push(t));
+  emit('monster:slain', { kind: 'thornback', map: 'briarwild', floor: 1, boss: true });
+  withRolls(seq(12, () => 0), () => emit('monster:slain', { kind: 'skeleton', map: 'farm', floor: 1 }));
+  giveFind('emberring');
+  while (carried().length < GEAR_BAG) giveGear('ironhelm');
+  giveGear('ironfists'); live = false;
+  assert.ok(heard.some((t) => t.includes('the pair of iron gauntlets waits for you')), heard.join(' | '));
+  assert.ok(heard.some((t) => /^The Thornback dropped an? (rare|epic) /.test(t)), heard.join(' | '));
+  assert.ok(heard.some((t) => t.startsWith('The bone walker dropped a')), heard.join(' | '));
+  assert.ok(heard.some((t) => t.startsWith('You found an ember ring!')), heard.join(' | '));
 });
