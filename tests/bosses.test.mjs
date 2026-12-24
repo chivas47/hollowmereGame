@@ -11,7 +11,8 @@ import { slimes, spawnBoss, hitMonster } from '../src/systems/monsters.js';
 import { musicContext } from '../src/systems/musicDirector.js';
 import '../src/systems/guild.js';   // counts defeats by kind
 import { placePlayer, solidAt } from '../src/systems/world.js';
-import { MAPS } from '../src/data/maps.js';
+import { MAPS, SOLID } from '../src/data/maps.js';
+import { ZONES } from '../src/data/zones.js';
 import { enterMine } from '../src/systems/mine.js';
 import { T } from '../src/core/constants.js';
 import { freshFarm } from './setup.mjs';
@@ -53,6 +54,20 @@ test('a boss near you plays the boss music, and its fall is a defeat like any ot
   hitMonster(m, 1e9);
   assert.ok(!slimes.includes(m));
   assert.equal(G.S.slain.gravewarden, 1, 'counted as itself, not as a rattler');
+});
+
+// 262: the Drowned Regent, slow in a hall with no pillars, never touched a farmer who stepped back between swings.
+test('a guardian that just comes at you can reach you: its lair has pillars to back into, or it is quick', () => {
+  let open = 0;
+  for (const Z of Object.values(ZONES)) for (const { guardian } of (Z.bands?.list || []).filter((b) => b.guardian)) {
+    const m = MONSTERS[guardian.kind], g = guardian.plan, solid = (x, y) => SOLID.has(g[y]?.[x]);
+    if (m.move !== 'walk' && m.move !== 'fly') continue;   // the others rush or leap at you
+    let pillars = 0;   // solid tiles you can walk all round
+    for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (solid(x, y) && !solid(x - 1, y) && !solid(x + 1, y) && !solid(x, y - 1) && !solid(x, y + 1)) pillars++;
+    if (pillars < 4) { open++; assert.ok(m.speed >= 28, `${m.name}: ${pillars} pillars, speed ${m.speed}`); }
+    assert.ok(m.boss.rageSpeed > m.speed, m.name);
+  }
+  assert.equal(open, 2, 'the Ember Wyrm and the Drowned Regent');
 });
 
 // 260: with a guardian near a wall or lava, one in four of its creatures rose inside it.

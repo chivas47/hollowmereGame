@@ -226,10 +226,11 @@ export const MONSTERS = {
 
   // v388 (roadmap 122h): the Drowned Regent, guardian of the Drowned Necropolis (Sunken Cavern floor 40, strength 180:
   // past the Tomb King's 140, so tougher again). A tomb shade grown huge and dripping; it calls two tomb shades at each
-  // health mark. Beaten once, the Cavern offers floor 41 as a start.
+  // health mark. Beaten once, the Cavern offers floor 41 as a start. 262: near the Ember Wyrm's pace (20 before, 30 in its
+  // rage): its hall has no pillars to back into, and at 20 it did not touch a farmer who stepped back between swings.
   drownedregent: { name: 'The Drowned Regent', zones: ['lair'], tags: ['undead'], voice: 'ghost', knockback: 0.1, notice: 220, lives: 'Guards the end of the Drowned Necropolis, Sunken Cavern floor 40, until it falls.',
-    move: 'walk', gait: 'sway', hp: 1100, dmg: 30, speed: 20, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
-    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 30, callLine: 'The Drowned Regent sinks into the water, and shades rise where it was!' },
+    move: 'walk', gait: 'sway', hp: 1100, dmg: 30, speed: 28, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 39, callLine: 'The Drowned Regent sinks into the water, and shades rise where it was!' },
     loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['magmageode', 0.5, 1, 2]] },
 
   // v386 (roadmap 122f): the Tomb King, guardian of the Buried Streets (Sunken Cavern floor 20, strength 140: between the
