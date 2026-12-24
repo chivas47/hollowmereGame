@@ -87,7 +87,7 @@ def worn_styles(order):
         part = band.split('|')[0]
         if ':' not in part: continue
         kind, name = part.split(':', 1)
-        if kind in ('outfit', 'gear', 'arms', 'extra', 'jewel', 'hat'):
+        if kind in ('top', 'outfit', 'gear', 'arms', 'extra', 'jewel', 'hat'):
             out.setdefault(kind, set()).add(re.split(r'[\^@~]', name)[0])
     return {k: sorted(v) for k, v in out.items()}
 
@@ -359,7 +359,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
     under.update({k.replace('~', '@hat~', 1): {view: {q: v for q, v in px.items() if q[1] >= WORN.HAT_LINE} for view, px in views.items()}
                   for k, views in hairs.items() if k.startswith('tone:')})   # 183f: the second colours, trimmed under a hat as the hair is
-    dressed = WORN.outfits(body.convert('RGBA'))
+    dressed = {**WORN.shirts(body.convert('RGBA')), **WORN.outfits(body.convert('RGBA'))}   # 248: shirts
     tint = lambda part, k: k if k in ('ink', 'skin', 'eye') else f'{part}~{k}'   # each worn part's grey from its own range
     seen = {}
     for part, views in {**hats, **worn}.items():
@@ -369,6 +369,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             seen[f'{part}|{view}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in cols[0].items()}   # 188: the stand alone, so another frame of the walk never shifts a coat's shades
     grey.update({k: f for k, f in greys(seen).items() if '~' in k})
     grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
+    for name, s in WORN.SHIRTS.SHIRTS.items():   # 248: a shirt's range is its own ramp's: its line, its colour, its highlight
+        grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
+    grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
     def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
         for k, got in arm_parts(px, moved).items():
@@ -456,7 +459,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             put_arms(px, column, '', moved)
             for (x, y), (k, rgba) in WORN.child(stand_px, stand_px, view, 0, False).items():
                 if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
-    WORN_SUB = ['eye', 'skin', 'shirt', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
+    WORN_SUB = ['eye', 'skin', 'shirt', 'sleeve', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
     bodies = [b.replace('body|', f'body{t}|') for t in [f'^{t}' for t in TYPES] + [':child'] for b in BODY.values()]
     worn_parts = [*dressed, *[f'{p}^{t}' for p in dressed for t in TYPES], 'gear:bag', *[f'gear:bag^{t}' for t in TYPES],
                   *[p for p in worn if not p.startswith('gear:')], *hats]

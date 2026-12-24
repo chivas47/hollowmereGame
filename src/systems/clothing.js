@@ -33,8 +33,7 @@ export const defense = () => buff('defense');   // v35: food buffs add defense; 
 export function outfitPal(profile, outfit = {}) {
   const pal = playerPal(profile), hat = CLOTHES[outfit.hat];
   const shirt = CLOTHES[outfit.shirt];
-  if (shirt?.style) Object.assign(pal, { outfit: shirt.style, acc: pieceColor(outfit.shirt) });   // v224: a cardigan over your shirt
-  else if (shirt) Object.assign(pal, { shirt: pieceColor(outfit.shirt), shirtPattern: piecePattern(outfit.shirt) });
+  if (shirt) Object.assign(pal, { shirt: pieceColor(outfit.shirt), shirtPattern: piecePattern(outfit.shirt), top: shirt.style });   // 248: its own cut
   const jacket = CLOTHES[outfit.jacket], pants = CLOTHES[outfit.pants];   // 180e1
   if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket), accPattern: piecePattern(outfit.jacket) });
   const legs = pants?.style === 'dress' ? 'shirt' : 'pants';   // a dress colours (and patterns) the shirt too

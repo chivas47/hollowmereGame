@@ -4,7 +4,7 @@
 // sheet, so a new one is on it by itself.
 //
 //   node tools/people_sweep.mjs                     every sheet, output in polish/people/
-//   node tools/people_sweep.mjs --only hair,beards  neighbours, hair, beards, faces, hats, outfits, bodies, children, walk
+//   node tools/people_sweep.mjs --only hair,beards  neighbours, hair, beards, faces, hats, shirts, outfits, bodies, children, walk
 //   node tools/people_sweep.mjs --against main      each sheet with the same one from that revision above it
 //   node tools/people_sweep.mjs --zoom 8            larger (4 unless given)
 //   node tools/people_sweep.mjs --out /tmp/p
@@ -42,6 +42,7 @@ async function serve(read) {
 async function draw({ only, title, z }) {
   const { drawPerson } = await import('/src/render/sprites.js'), { ready } = await import('/src/render/sheets.js');
   const { NPCS } = await import('/src/data/npcs.js'), { PERSON } = await import('/src/data/person.js');
+  const { CLOTHES } = await import('/src/data/clothing.js');
   const { playerPal, DEFAULT_PROFILE } = await import('/src/data/profile.js');
   for (let i = 0; i < 100 && !ready(PERSON.sheet); i++) await new Promise((r) => setTimeout(r, 100));
   if (!ready(PERSON.sheet)) throw new Error('the person sheet did not load');
@@ -56,6 +57,9 @@ async function draw({ only, title, z }) {
     beards: () => each(st.beard, (beard) => ({ beard }), all),
     faces: () => ['eyes', 'brows', 'nose', 'mouth', 'face', 'mark'].flatMap((k) => each(st[k] || [], (v) => ({ [k]: v }))),
     hats: () => each(st.hat, (hatStyle) => ({ hat: '#c8352f', hatStyle }), ['', 'fair']),
+    shirts: () => Object.entries(CLOTHES).filter(([, d]) => d.slot === 'shirt').flatMap(([k, d]) => [['', {}], ...bodies.filter(([b, B]) => B.bodyType).map(([b, B]) => [b, B]), ['dyed', { shirt: '#5f8fb5' }],
+      ['check', { shirtPattern: 'check' }], ['overalls', { outfit: 'overalls', pants: '#3f5a7a' }], ['cardigan', { jacket: 'cardigan', acc: '#a5753f' }], ['short sleeves', { sleeves: 'short' }]]
+      .map(([n, B]) => [`${k} ${n}`, { ...you, hat: null, shirt: d.color, top: d.style, ...B }])),   // 248
     outfits: () => bodies.filter(([, B]) => !B.small).flatMap(([b, B]) => st.outfit.map((outfit) => [`${outfit} ${b}`, { ...you, ...B, outfit, acc: '#a5753f' }])),
     bodies: () => bodies.map(([b, B]) => [b, { ...you, ...B }]),
     children: () => each(st.hair, (hairStyle) => ({ hairStyle, small: true })),

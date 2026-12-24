@@ -3,7 +3,7 @@
 // it from wool; sheep come later). Shirts and trousers can be dyed at the dye pots with any item that
 // has a colour. Shoes give defense (Stardew's boots: 1 to 4): each point takes 1 off a hit, to a minimum of 1.
 // slot: shirt, pants, hat or shoes. color: the piece's own colour. style: hat shape (render/sprites.js drawPerson);
-// v224: on a shirt, an outfit (data/people.js OUTFITS) worn over the look's own shirt in the piece's colour.
+// 248: on a shirt, its cut (data/people.js TOPS), drawn in the piece's colour.
 // v225: accessories (slot accessory): kind is the look field the piece fills in its colour (scarf or bag, data/people.js).
 // 180e1: jackets (slot jacket) are worn over the shirt and whatever is on the legs, style a data/people.js JACKETS key.
 // On trousers, style is a garment in their place (overalls, a skirt, shorts) in the piece's colour; a dress colours the
@@ -13,15 +13,15 @@ export const CLOTH_ITEMS = { cloth: { name: 'Cloth', sell: 470, material: true }
 
 export const CLOTHES = {
   // Shirts
-  linen:     { name: 'Linen shirt',      slot: 'shirt', color: '#e8e0d0', from: 'cloth' },
-  smock:     { name: 'Berry smock',      slot: 'shirt', color: '#8a5aa8', from: 'berry' },
-  jumper:    { name: 'Harvest jumper',   slot: 'shirt', color: '#e8862a', from: 'pumpkin' },
-  greenshirt:{ name: 'Fern-green shirt', slot: 'shirt', color: '#5d8a4a', from: 'leek' },
-  sailor:    { name: 'Sailor shirt',     slot: 'shirt', color: '#3d6a8f', from: 'carp' },
-  frostknit: { name: 'Frost knit',       slot: 'shirt', color: '#bfe0f2', from: 'icemoss' },
-  blouse:    { name: 'Rose blouse',      slot: 'shirt', color: '#c8352f', from: 'rosehip' },
-  vest:      { name: 'Honey vest',       slot: 'shirt', color: '#e9c46a', from: 'melon' },
-  wispsilk:  { name: 'Wisp-silk shirt',  slot: 'shirt', color: '#cfe6f0', from: 'wispsilk' },   // v257 (85f): the lantern wisp's silk
+  linen:     { name: 'Linen shirt',      slot: 'shirt', color: '#e2c89a', style: 'linen', from: 'cloth' },
+  smock:     { name: 'Berry smock',      slot: 'shirt', color: '#aa4a8a', style: 'smock', from: 'berry' },
+  jumper:    { name: 'Harvest jumper',   slot: 'shirt', color: '#a6542c', style: 'jumper', from: 'pumpkin' },
+  greenshirt:{ name: 'Fern-green shirt', slot: 'shirt', color: '#5a8046', style: 'greenshirt', from: 'leek' },
+  sailor:    { name: 'Sailor shirt',     slot: 'shirt', color: '#384a78', style: 'sailor', from: 'carp' },
+  frostknit: { name: 'Frost knit',       slot: 'shirt', color: '#b8d4e4', style: 'frostknit', from: 'icemoss' },
+  blouse:    { name: 'Rose blouse',      slot: 'shirt', color: '#be3a4c', style: 'blouse', from: 'rosehip' },
+  vest:      { name: 'Honey vest',       slot: 'shirt', color: '#e8ac4e', style: 'vest', from: 'melon' },
+  wispsilk:  { name: 'Wisp-silk shirt',  slot: 'shirt', color: '#eee0d0', style: 'wispsilk', from: 'wispsilk' },   // v257 (85f): the lantern wisp's silk
   // Jackets (180e1: the cardigan was a shirt worn over your own; old saves move it, core/migrations.js v20)
   cardigan:  { name: 'Wool cardigan',    slot: 'jacket', color: '#a5753f', style: 'cardigan', from: 'wool' },
   downcoat:  { name: 'Down coat',        slot: 'jacket', color: '#6e5a46', style: 'coat', from: 'feather' },
