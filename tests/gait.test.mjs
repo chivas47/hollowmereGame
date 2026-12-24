@@ -13,7 +13,7 @@ import { walk, pose, rest, push } from '../src/systems/gait.js';
 import { leanSlices } from '../src/render/sprites.js';
 import { slimes, spawnSlimes, spawnAt } from '../src/systems/monsters.js';
 import { placePlayer } from '../src/systems/world.js';
-import { freshFarm } from './setup.mjs';
+import { freshFarm, withRolls } from './setup.mjs';
 
 const geared = Object.keys(MONSTERS).filter((k) => MONSTERS[k].gait);
 const creature = (kind, speed = 20) => ({ kind, speed });
@@ -126,12 +126,23 @@ function field(kind, gap) {
   return Object.assign(m, { x: G.S.x + gap, y: G.S.y, tx: G.S.x + gap, ty: G.S.y });
 }
 
-test('in the game: a zombie still reaches you in about the time its speed says', () => {
+// 256: how long a creature takes to reach you, against an even walk at its speed. Timed over a round and a half of its
+// gait or more: in less, a rex that starts in its dive is all dive. What floats starts anywhere in its round
+// (gait.js walk), so it is timed from starts spread evenly over it, never from one drawn at random.
+test('in the game: a creature reaches you in about the time its speed says, wherever in its gait it starts', () => {
   for (const kind of ['shambler', 'skeleton', 'wraith', 'golem', 'crab', 'haunt', 'serpent', 'rex']) {
-    const m = field(kind, 74); m.hidden = false; let t = 0;
-    while (Math.hypot(m.x - G.S.x, m.y - G.S.y) > 14 && t < 30) { runUpdaters(1 / 60); t += 1 / 60; }
-    const even = 60 / m.speed;
-    assert.ok(t > even * 0.6 && t < even * 1.45, `${kind}: ${t.toFixed(1)} s, an even walk ${even.toFixed(1)} s`);
+    const g = GAITS[MONSTERS[kind].gait], way = Math.max(60, 1.5 * (g.strides || 1) * (SHEET.kinds[kind].stride || STRIDE));
+    assert.ok(way + 14 < (MONSTERS[kind].notice || Infinity), `${kind} sees you from there`);
+    const starts = g.air ? 8 : 1, took = [];
+    for (let i = 0; i < starts; i++) {
+      const m = field(kind, way + 14); m.hidden = false; let t = 0;
+      withRolls([(i + 0.5) / starts, 0.5], () => walk(m, true, 1e-6));   // where it starts, and steps of the usual length
+      while (Math.hypot(m.x - G.S.x, m.y - G.S.y) > 14 && t < 30) { runUpdaters(1 / 60); t += 1 / 60; }
+      took.push(t / (way / m.speed));
+    }
+    for (const k of took) assert.ok(k > 0.65 && k < 1.35, `${kind}: ${took.map((x) => x.toFixed(2))} of an even walk's time`);
+    const mean = took.reduce((a, b) => a + b) / starts;
+    assert.ok(Math.abs(mean - 1) < 0.12, `${kind}: ${mean.toFixed(2)} of an even walk's time on average`);
   }
 });
 
