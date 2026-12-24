@@ -5,6 +5,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { TREES, FRUIT, TREE_DAYS, TREE_HOLD, TREE_YEAR } from '../data/trees.js';
 import { QUALITY } from '../data/quality.js';
@@ -40,8 +41,8 @@ on('season:changed', ({ to }) => {
   for (const [k, p] of trees()) if (!indoors(k) && TREES[p.kind].season !== to) p.fruit = 0;
 });
 
-// Priority 73: just above opening placed objects (72), so facing a tree picks it instead.
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+// USE.ownUse: just above opening placed objects (fixture), so facing a tree picks it instead.
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (!soilOf(mapId) || tile !== 'Y') return false;
   const p = G.S.placed[placeKey(mapId, tx, ty)], t = TREES[p?.kind];
   if (!t) return false;

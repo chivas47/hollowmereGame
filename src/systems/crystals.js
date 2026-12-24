@@ -5,6 +5,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { CRYSTAL } from '../data/hollow.js';
@@ -50,11 +51,11 @@ export function crackHere() {
   return n;
 }
 
-addInteraction(73, ({ tile, mapId }) => {
+addInteraction(USE.ownUse, ({ tile, mapId }) => {
   if (mapId !== 'mine') return false;
   if (CRYSTAL.song.includes(tile)) { strike(tile); return true; }
   if (tile === CRYSTAL.seal) { notify('A wall of crystal, too hard for any pickaxe. It seems to be listening.'); return true; }
   if (tile === CRYSTAL.anvil) { crackHere(); return true; }
   return false;
 });
-addPrompt(73, ({ tile, mapId }) => (mapId !== 'mine' ? null : CRYSTAL.song.includes(tile) ? 'Strike the crystal' : tile === CRYSTAL.anvil ? 'Crack geodes on the anvil' : null));
+addPrompt(USE.ownUse, ({ tile, mapId }) => (mapId !== 'mine' ? null : CRYSTAL.song.includes(tile) ? 'Strike the crystal' : tile === CRYSTAL.anvil ? 'Crack geodes on the anvil' : null));

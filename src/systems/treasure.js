@@ -8,6 +8,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
@@ -82,8 +83,8 @@ on('monster:slain', ({ x, y, map }) => {
   if (map === 'mine' && mapNow() === 'mine' && wearing('blastring')) explode(x, y - 4, BLAST_RING.radius, BLAST_RING.damage, true);
 });
 
-// Priority 57, with the home charm: the kit throws a bomb at the tile you face.
-addInteraction(57, ({ tx, ty, item }) => {
+// USE.thrown, with the home charm: the kit throws a bomb at the tile you face.
+addInteraction(USE.thrown, ({ tx, ty, item }) => {
   if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'bomb' || !(G.S.kit[G.S.kitSel] > 0)) return false;
   throwBomb(tx, ty);
   return true;
@@ -140,7 +141,7 @@ export function openChest(tx, ty) {
   return got;
 }
 
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'mine' || tile !== '$') return false;
   openChest(tx, ty);
   return true;

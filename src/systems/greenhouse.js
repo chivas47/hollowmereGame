@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { GREENHOUSE } from '../data/upgrades.js';
 import { affordable } from './upgrades.js';
 import { placePlayer } from './world.js';
@@ -45,7 +46,7 @@ export function enterGreenhouse() {
   changed();
 }
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'farm' || tile !== 'G') return false;
   enterGreenhouse();
   return true;

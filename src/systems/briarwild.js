@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
 import { CHEST, CHEST_OPEN } from '../data/duskmarch.js';
@@ -121,7 +122,7 @@ export function useFire() {
   notify('You rest at the fire until your wounds stop aching. It will do that once each time you come.');
   changed();
 }
-addInteraction(64, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.landmark, ({ tx, ty, mapId, item }) => {
   if (mapId !== ID) return false;
   const t = MAPS[ID].grid[ty]?.[tx];
   if (t === FIRE || t === FIRE_LIT) { useFire(); return true; }
@@ -140,7 +141,7 @@ addInteraction(64, ({ tx, ty, mapId, item }) => {
   if (t === ROOT_CUT) { notify('The cut root is dry and grey.'); return true; }
   return false;
 });
-addPrompt(64, ({ tile, mapId }) => (mapId !== ID ? null : tile === FIRE ? 'Light the fire' : tile === FIRE_LIT ? 'Rest by the fire' : tile === RHYME ? 'Read the stone' : tile === CHEST ? 'Open the chest' : null));
+addPrompt(USE.landmark, ({ tile, mapId }) => (mapId !== ID ? null : tile === FIRE ? 'Light the fire' : tile === FIRE_LIT ? 'Rest by the fire' : tile === RHYME ? 'Read the stone' : tile === CHEST ? 'Open the chest' : null));
 
 // ---- the Turnabout ----
 function leave(side) {

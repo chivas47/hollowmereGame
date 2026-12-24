@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { placePlayer, useEnergy } from './world.js';
 import { enterMine } from './mine.js';
 import { swingAt } from './effects.js';
@@ -25,7 +26,7 @@ export function giveNuts(n, why) {
 }
 
 // The island's beach digs and the dig site's spots, both dug with the hoe on sand.
-addInteraction(55, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   if (item !== 'hoe') return false;
   const k = `${tx},${ty}`;
   if (mapId === 'island') {
@@ -93,7 +94,7 @@ export function buyIsland(key) {
   changed();
   return true;
 }
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile === '5' && mapId === 'island') { emit('ui:islandshop'); return true; }
   if (tile !== '6') return false;
   if (mapId === 'digsite') { placePlayer('island', 22, 10, 'left'); emit('map:changed', 'island'); changed(); return true; }
@@ -116,7 +117,7 @@ on('mine:ladder', ({ floor, zone }) => {
   N().peakNuts.push(floor);
   giveNuts(1, 'A nut rolls out of the broken rock.');
 });
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile === '7' && mapId === 'island') { if (N().peak) enterMine(1, 'peak'); else emit('ui:peak'); return true; }
   if (tile === '<' && mapId === 'mine') {
     N().summit = true; MAPS.mine.grid[6][12] = 'f'; retile('mine', [[12, 6]]);
@@ -130,7 +131,7 @@ addInteraction(72, ({ tile, mapId }) => {
 const solved = (k) => N().puzzles.includes(k);
 function solve(k, why) { N().puzzles.push(k); giveNuts(PUZZLE_NUTS, why); }
 const at = (list, tx, ty) => list.findIndex(([x, y]) => x === tx && y === ty);
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'island') return false;
   if (tile === '8') {   // the shell chimes, smallest to largest
     if (solved('chimes')) { notify('The shells hum softly.'); return true; }
@@ -159,7 +160,7 @@ addInteraction(72, ({ tx, ty, tile, mapId }) => {
   }
   return false;
 });
-addInteraction(56, ({ tx, ty, tile, mapId, item }) => {   // the dry basins, filled with the watering can on one day
+addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {   // the dry basins, filled with the watering can on one day
   if (mapId !== 'island' || tile !== '9' || item !== 'can') return false;
   if (solved('stones')) { notify('The basins are full.'); return true; }
   if (G.S.water <= 0) { notify('The can is empty.'); return true; }

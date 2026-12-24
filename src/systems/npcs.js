@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, OPPOSITE, START } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today, dateParts } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -344,7 +345,7 @@ export function personAt(x, y) {
   return best;
 }
 
-addInteraction(100, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
+addInteraction(USE.neighbour, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   const n = npcAt(tx, ty);
   if (!n) return false;
   startTalk(n);
@@ -614,4 +615,4 @@ addUpdater((dt) => {
   }
 });
 
-addPrompt(100, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty } = ctx; const n = npcAt(tx, ty); return n ? `Talk to ${n.def.name}` : null; });   // v112: the HUD's prompt
+addPrompt(USE.neighbour, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty } = ctx; const n = npcAt(tx, ty); return n ? `Talk to ${n.def.name}` : null; });   // v112: the HUD's prompt

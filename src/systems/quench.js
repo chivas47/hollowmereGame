@@ -5,6 +5,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { LAVA } from '../data/hollow.js';
 import { COOLED, QUENCH } from '../data/climbs.js';
@@ -30,8 +31,8 @@ export function quench(x, y) {
   });
   return true;
 }
-addPrompt(51, ({ tx, ty, tile, mapId, item }) => (mapId === 'mine' && item === 'can' && tile === LAVA.tile && canQuench() ? 'Cool the lava' : null));
-addInteraction(51, ({ tx, ty, tile, mapId, item }) => {   // above the farm's watering (50)
+addPrompt(USE.quench, ({ tx, ty, tile, mapId, item }) => (mapId === 'mine' && item === 'can' && tile === LAVA.tile && canQuench() ? 'Cool the lava' : null));
+addInteraction(USE.quench, ({ tx, ty, tile, mapId, item }) => {   // above the farm's watering (soil)
   if (mapId !== 'mine' || item !== 'can' || tile !== LAVA.tile || !canQuench()) return false;
   quench(tx, ty);
   return true;

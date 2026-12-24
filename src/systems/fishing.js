@@ -11,6 +11,7 @@ import { has } from './professions.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { FISH, ICE } from '../data/fish.js';
 import { ITEMS } from '../data/items.js';
@@ -140,7 +141,7 @@ export function finishReel(won, treasure = false) {
 }
 
 // While a line is out, Use always goes to fishing.
-addInteraction(200, () => {
+addInteraction(USE.fishing, () => {
   const f = G.fishing;
   if (!f || !!f.p2 !== !!G.partnerActing) return false;   // the other farmer's line: theirs to work
   if (f.phase === 'wait') { notify('You reeled in too early.'); emit('sfx', 'miss'); end(); }
@@ -148,8 +149,8 @@ addInteraction(200, () => {
   return true;   // while reeling, holding Use lifts the bar (the updater reads G.useHeld)
 });
 
-// Casting. Priority 65 beats the can refill (60) on the same water.
-addInteraction(65, ({ tx, ty, tile, item, mapId }) => {
+// Casting. USE.cast beats the can refill (refill) on the same water.
+addInteraction(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   if (item !== 'rod' || !WATER.has(tile)) return false;
   if (G.fishing) { notify('One line in the water at a time.'); return true; }
   const S = me(), ice = iced(mapId) && atHole(tx, ty, mapId);   // v43: the pond freezes; v163: the mere and the village pond too
@@ -165,8 +166,8 @@ addInteraction(65, ({ tx, ty, tile, item, mapId }) => {
 });
 
 // v135: the HUD's prompt, as the two interactions above: hook a bite on your own line, or cast where a cast would go.
-addPrompt(200, () => { const f = G.fishing; return f?.phase === 'bite' && !!f.p2 === !!G.partnerActing ? 'Hook it' : null; });
-addPrompt(65, ({ tx, ty, tile, item, mapId }) => {
+addPrompt(USE.fishing, () => { const f = G.fishing; return f?.phase === 'bite' && !!f.p2 === !!G.partnerActing ? 'Hook it' : null; });
+addPrompt(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   if (item !== 'rod' || !WATER.has(tile) || G.fishing) return null;
   return iced(mapId) && !atHole(tx, ty, mapId) ? null : 'Cast your line';
 });

@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addWorldUpdater, addInteraction, addEntities, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { iceAt } from './ice.js';
 import { ICE } from '../data/hollow.js';
 import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice move by momentum too
@@ -387,7 +388,7 @@ addWorldUpdater((dt) => {
   }
 });
 
-// The weapon: swings anywhere, only hurts monsters. Priority 58 sits below neighbours, chickens, buildings and
+// The weapon: swings anywhere, only hurts monsters. USE.weapon sits below neighbours, chickens, buildings and
 // ladders, so holding it never blocks talking or opening things. Daggers swing fast, clubs slowly and hit hard.
 // v74: combos (data/animation.js COMBO). Pressing again within the window chains the next step; a press late in a
 // swing is buffered. The last step is the finisher: a spin (sword), a lunging stab (dagger) or a slam (club).
@@ -629,7 +630,7 @@ function blocked(m, f) {
   if (m.cs === 'charge') daze(m, MONSTERS[m.kind].stun);   // v228: a blocked charge leaves it dazed
   emit('player:blocked', { x: m.x, y: m.y, who: f === G.S ? 'you' : 'p2' });
 }
-addInteraction(58, ({ item }) => {
+addInteraction(USE.weapon, ({ item }) => {
   if (item !== 'sword') return false;
   const f = fighter();
   if (f.cooldown > 0) { f.queued = Math.min(COMBO.queue, f.queued + 1); return true; }   // v417: kept from any point of the swing

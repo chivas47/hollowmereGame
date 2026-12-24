@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { on, notify, emit, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { STALLS } from '../data/stalls.js';
@@ -34,9 +35,9 @@ export function buyStall(item) {
 }
 
 const atStall = (tile, mapId) => mapId === STALLS.map && tile === STALL;
-addInteraction(71, ({ tile, mapId }) => {
+addInteraction(USE.furnishing, ({ tile, mapId }) => {
   if (!atStall(tile, mapId)) return false;
   if (stallsOpen()) emit('ui:stalls'); else notify(STALLS.shut);
   return true;
 });
-addPrompt(71, ({ tile, mapId }) => (atStall(tile, mapId) ? (stallsOpen() ? `Browse ${sellerOf(G.S.day).name}` : 'Look at the stall') : null));
+addPrompt(USE.furnishing, ({ tile, mapId }) => (atStall(tile, mapId) ? (stallsOpen() ? `Browse ${sellerOf(G.S.day).name}` : 'Look at the stall') : null));

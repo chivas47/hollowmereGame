@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { CROPS } from '../data/crops.js';
 import { PLACEABLES, MACHINES } from '../data/crafting.js';
 import { CHEST_ROOM, SIGN_LENGTH } from '../data/storage.js';
@@ -104,8 +105,8 @@ export function farmReport(mapId) {
   return r;
 }
 
-// Facing a chest, sign or farm computer opens its own dialog. Priority 73, just above placed objects (72).
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+// Facing a chest, sign or farm computer opens its own dialog. USE.ownUse, just above placed objects (fixture).
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (tile !== 'Y') return false;
   const p = placedAt(tx, ty), ev = p && OPENS[PLACEABLES[p.kind].kind];
   if (!ev) return false;
@@ -113,7 +114,7 @@ addInteraction(73, ({ tx, ty, tile, mapId }) => {
   return true;
 });
 
-addPrompt(73, ({ tx, ty, tile }) => {   // v112: the HUD's prompt
+addPrompt(USE.ownUse, ({ tx, ty, tile }) => {   // v112: the HUD's prompt
   const p = tile === 'Y' && placedAt(tx, ty), k = p && PLACEABLES[p.kind].kind;
   return k && OPENS[k] ? (k === 'sign' ? 'Read the sign' : `Open the ${PLACEABLES[p.kind].name.toLowerCase()}`) : null;
 });

@@ -4,6 +4,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MILL, SHED } from '../data/upgrades.js';
 import { ITEMS } from '../data/items.js';
 import { placePlayer } from './world.js';
@@ -51,8 +52,8 @@ export function enterShed() {
 
 on('game:loaded', () => { if (mapNow() === 'shed' && !built('shed')) placePlayer('farm', 3, 5, 'down'); });
 
-// Priority 72, the band for things you open.
-addInteraction(72, ({ tile, mapId }) => {
+// USE.fixture, the band for things you open.
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'farm') return false;
   if (tile === 'm') { if (built('mill')) emit('ui:mill'); else notify('Bram is still building the mill.'); return true; }
   if (tile === 's') { if (built('shed')) enterShed(); else notify('Bram is still building the shed.'); return true; }

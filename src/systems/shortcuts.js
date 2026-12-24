@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { SHORTCUTS, TRUNK } from '../data/shortcuts.js';
@@ -34,10 +35,10 @@ on('game:reset', apply);
 // The shortcut whose trunk is on this tile, if it is still uncut.
 const trunkAt = (mapId, x, y) => Object.entries(SHORTCUTS).find(([id, s]) => !cut(id) && s.trunks.some((t) => t.map === mapId && t.x === x && t.y === y));
 
-// Facing a trunk: any tool reads the hint; the copper axe chops. Priority 62, with farm debris (clearing.js).
+// Facing a trunk: any tool reads the hint; the copper axe chops. USE.debris, with farm debris (clearing.js).
 let wear = {};   // hits taken today, by shortcut (forgotten overnight like a half-chopped stump's)
 on('day:start', () => { wear = {}; });
-addInteraction(62, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   const found = trunkAt(mapId, tx, ty);
   if (!found) return false;
   const [id, s] = found;

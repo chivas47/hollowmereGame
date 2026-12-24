@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
@@ -55,7 +56,7 @@ on('day:start', () => {
 });
 const noteDigs = (map) => NOTES.filter((n) => n.dig && n.dig.map === map && M().notes.includes(n.id) && !M().dug.includes(n.id));
 
-addInteraction(55, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   if (item !== 'hoe') return false;
   const k = `${tx},${ty}`;
   const note = noteDigs(mapId).find((n) => n.dig.x === tx && n.dig.y === ty);

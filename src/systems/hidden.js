@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { tier } from '../data/upgrades.js';
@@ -34,7 +35,7 @@ on('day:start', () => { checkGates(); growStumps(); });
 // The key: in the chest on Hollow floor 40 (systems/treasure.js gives the floor's find; this adds the key).
 export function giveKey() { const g = gates(); if (g.key) return; g.key = true; notify('Under the find lies a rusty key. It might open the grate in the village.'); changed(); }
 
-addInteraction(72, ({ tile, mapId, item }) => {
+addInteraction(USE.fixture, ({ tile, mapId, item }) => {
   const S = me(), g = gates();
   if (tile === '|' && mapId === 'forest') {
     if (item !== 'axe') { notify('A fallen log blocks a way west. An axe could clear it.'); return true; }
@@ -93,7 +94,7 @@ export function chopStump(x, y) {
   });
   return true;
 }
-addInteraction(63, ({ tx, ty, mapId, item }) => mapId === 'grove' && item === 'axe' && chopStump(tx, ty));
+addInteraction(USE.stump, ({ tx, ty, mapId, item }) => mapId === 'grove' && item === 'axe' && chopStump(tx, ty));
 addLayer(11, (c) => { if (mapNow() !== 'grove') return; for (const k of Object.keys(G.S.groveStumps || {})) { const [x, y] = k.split(',').map(Number); drawDebris(c, x * T, y * T, 'stump'); } });
 
 // ---- The hot spring ----

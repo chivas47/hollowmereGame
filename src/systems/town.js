@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { SHOPS, DAY_NAMES, TAVERN, CLINIC } from '../data/town.js';
 import { DISHES, TV_RECIPES } from '../data/cooking.js';
 import { ITEMS } from '../data/items.js';
@@ -28,7 +29,7 @@ export function closedWhy(k) {
 // v98: each shop's door takes you inside and its counter opens the dialog (systems/venues.js).
 
 // The farm's workbench: its trade moved to town (v294: the empty stall beside it is gone).
-addInteraction(70, ({ tile, mapId }) => {
+addInteraction(USE.building, ({ tile, mapId }) => {
   if (mapId !== 'farm') return false;
   if (tile === 'K') { notify(`Bram works from ${SHOPS.carpenter.name} in town now; tools go to ${SHOPS.smithy.keeper} at ${SHOPS.smithy.name}.`); return true; }
   return false;
@@ -37,7 +38,7 @@ addInteraction(70, ({ tile, mapId }) => {
 // v49: the keepers are villagers now (data/npcs.js, data/schedules.js) and stand by their doors while open.
 
 // ---- v47: the phone on the farmhouse wall ----
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'house' || tile !== '_') return false;
   emit('ui:phone');
   return true;

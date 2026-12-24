@@ -8,6 +8,7 @@ import { T } from '../core/constants.js';
 import { dayEnd } from '../core/time.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
@@ -117,8 +118,8 @@ export function putBack(mapId, tx, ty, p) {
 const isTreeAt = (map, x, y) => PLACEABLES[G.S.placed[placeKey(map, x, y)]?.kind]?.kind === 'tree';
 const treeNear = (map, x, y) => [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => (dx || dy) && isTreeAt(map, x + dx, y + dy)));
 
-// Priority 55: above farming (50) so the kit claims plain grass; below the sword (58).
-addInteraction(55, ({ tx, ty, tile, mapId, item }) => {
+// USE.put: above farming (soil) so the kit claims plain grass; below the sword (weapon).
+addInteraction(USE.put, ({ tx, ty, tile, mapId, item }) => {
   if (item !== 'kit') return false;
   const S = me(), key = placeKey(mapId, tx, ty), def = PLACEABLES[S.kitSel];
   if (INDOORS.has(mapId)) {   // furniture in the house; furniture, machines and decorations in the shed
@@ -176,8 +177,8 @@ addInteraction(55, ({ tx, ty, tile, mapId, item }) => {
   return true;
 });
 
-// Facing a placed object opens it. Priority 72, the band for things you open.
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+// Facing a placed object opens it. USE.fixture, the band for things you open.
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (!canPlaceOn(mapId)) return false;
   const p = placedAt(tx, ty);
   if (!p || (tile !== TILE && !PLACEABLES[p.kind].walk && !hangs(p.kind))) return false;   // 137b: or on a wall

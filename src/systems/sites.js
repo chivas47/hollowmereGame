@@ -10,6 +10,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { DEBRIS } from '../data/clearing.js';
 import { COOP, BARN, GREENHOUSE, STABLE, SHED, MILL, CLOCK } from '../data/upgrades.js';
@@ -181,8 +182,8 @@ export function findSite(key) {
   return null;
 }
 
-// Priority 300: while siting, Use on the farm places the building. Facing the workbench or the carpentry stops.
-addInteraction(300, ({ tx, ty, tile, mapId }) => {
+// USE.placing: while siting, Use on the farm places the building. Facing the workbench or the carpentry stops.
+addInteraction(USE.placing, ({ tx, ty, tile, mapId }) => {
   const g = G.siting;
   if (!g) return false;
   if (tile === 'K' || tile === ']') { cancelSiting(); return true; }   // v46: or the carpentry door

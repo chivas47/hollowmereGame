@@ -18,7 +18,7 @@ const RUNS = {
   new:   { save: null },
   farm:  { save: 'v117.json' },
   phone: { save: 'v50.json', phone: true },
-  shops: { save: 'v117.json' },   // opens every counter and dialog by its event
+  shops: { save: 'r22.json' },   // opens every counter and dialog by its event
   mine:  { save: 'v90.json' },
   coop:  { save: 'v90.json' },
 };

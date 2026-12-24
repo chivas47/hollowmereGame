@@ -9,6 +9,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed } from '../core/events.js';
 import { addInteraction, addPrompt, addLayer, addWorldUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { FLOORS } from '../data/floors.js';
 import { zoneOf } from '../data/zones.js';
@@ -48,14 +49,14 @@ on('fish:landed', (ev) => { if (ev.map === 'mine') current()?.onFish?.(ev); });
 on('mine:cleared', () => current()?.onCleared?.());
 addWorldUpdater((dt) => current()?.update?.(dt));   // a floor's clock (the fall, rune fades, waves) holds in a cutscene
 
-addInteraction(74, (ctx) => {
+addInteraction(USE.onTop, (ctx) => {
   if (ctx.mapId !== 'mine') return false;
   const t = current()?.tiles?.[ctx.tile];
   if (!t) return false;
   t.use(ctx);
   return true;
 });
-addPrompt(74, (ctx) => {
+addPrompt(USE.onTop, (ctx) => {
   if (ctx.mapId !== 'mine') return null;
   if (ctx.tile === 'L' && zoneOf(MINE.zone).types) {
     const e = MINE.exits.find((x) => x.x === ctx.tx && x.y === ctx.ty);

@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { piecesOf } from '../data/interiors.js';
 import { NPCS } from '../data/npcs.js';
@@ -36,7 +37,7 @@ export function keepLook(S, look) {
 const esmeHome = (mapId) => NPCRT.some((n) => n.id === SALON.who && n.visible && n.map === mapId);
 const who = () => NPCS.find((d) => d.id === SALON.who)?.name || 'Esme';
 
-addInteraction(72, ({ tx, ty, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, mapId }) => {
   const m = MAPS[mapId];
   if (m?.plan !== SALON.who) return false;
   const p = piecesOf(SALON.who).find((q) => q.salon && tx >= q.x && tx < q.x + q.w && ty >= q.y && ty < q.y + q.h);

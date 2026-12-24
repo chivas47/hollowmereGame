@@ -9,6 +9,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, END } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { STONE, STONE_TILE, BLESSINGS, STONE_LINES, FLOAT, floatOn, shellTideOn } from '../data/traditions.js';
@@ -45,8 +46,8 @@ on('day:start', (report) => {
   if (s) report.shellTide = s;
 });
 
-// Priority 73, with the signs.
-addInteraction(73, ({ tile, mapId }) => {
+// USE.ownUse, with the signs.
+addInteraction(USE.ownUse, ({ tile, mapId }) => {
   if (tile !== STONE_TILE || mapId !== STONE.map) return false;
   const b = bless();
   notify(b ? `${STONE_LINES.touch} ${b.name}. ${b.text}` : STONE_LINES.done);
@@ -93,7 +94,7 @@ export function setLantern() {
   return first ? 'first' : true;
 }
 // Above casting (fishing.js, 65) only while the float is on and your lantern is still in hand.
-addInteraction(67, ({ tile, mapId }) => {
+addInteraction(USE.beforeTool, ({ tile, mapId }) => {
   if (mapId !== FLOAT.map || tile !== 'O' || !floatTonight()) return false;
   if (!floatOpen()) { if (G.S.time >= FLOAT.hours.from - 120 && G.S.time < FLOAT.hours.from) { notify(FLOAT.early); return true; } return false; }
   if (floatedThisYear()) return false;
@@ -126,6 +127,6 @@ const drawLantern = (c, x, y) => {
 addLayer(12, (c) => { for (const l of lanterns()) drawLantern(c, l.x, l.y); });
 addLayer(1001, (c) => { for (const l of lanterns()) r(c, l.x - 1, l.y - 2, 2, 2, '#fff6d0'); });   // over the dark
 
-addPrompt(73, ({ tile, mapId }) => (tile === STONE_TILE && mapId === STONE.map ? 'Touch the wishing stone' : null));   // v112
+addPrompt(USE.ownUse, ({ tile, mapId }) => (tile === STONE_TILE && mapId === STONE.map ? 'Touch the wishing stone' : null));   // v112
 // 137c: facing the sea on the float night, over fishing's 'Cast your line' (as the interaction at 67 is over casting).
-addPrompt(67, ({ tile, mapId }) => (mapId === FLOAT.map && tile === 'O' && floatOpen() && !floatedThisYear() ? 'Set your lantern on the water' : null));
+addPrompt(USE.beforeTool, ({ tile, mapId }) => (mapId === FLOAT.map && tile === 'O' && floatOpen() && !floatedThisYear() ? 'Set your lantern on the water' : null));

@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { PIECES, piecesOf } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
@@ -47,11 +48,11 @@ export function stand() { if (!seat) return false; seat = null; return true; }
 const moving = () => !!(G.keys.up || G.keys.down || G.keys.left || G.keys.right);
 
 // Any Use while seated stands you up (above everything but riding and a line out).
-addInteraction(198, () => stand());
-addPrompt(198, () => (seat ? 'Stand up' : null));
+addInteraction(USE.seated, () => stand());
+addPrompt(USE.seated, () => (seat ? 'Stand up' : null));
 // Use on a seat sits you. 72: above looking at a piece (venues.js, 71); your own furniture opens its dialog (placeables, 72) first.
-addInteraction(72, ({ tx, ty, mapId }) => (mapId === mapNow() && !placedSeat(mapId, tx, ty) ? sit(tx, ty) : false));
-addPrompt(72, ({ tx, ty, mapId }) => (!placedSeat(mapId, tx, ty) && seatAt(mapId, tx, ty) ? 'Sit down' : null));
+addInteraction(USE.fixture, ({ tx, ty, mapId }) => (mapId === mapNow() && !placedSeat(mapId, tx, ty) ? sit(tx, ty) : false));
+addPrompt(USE.fixture, ({ tx, ty, mapId }) => (!placedSeat(mapId, tx, ty) && seatAt(mapId, tx, ty) ? 'Sit down' : null));
 const placedSeat = (mapId, tx, ty) => !!G.S.placed[placeKey(mapId, tx, ty)];
 
 // Walking into a seat for a beat sits you; a step (once the key that sat you is let go) or anything that moves

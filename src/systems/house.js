@@ -9,6 +9,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { FURNITURE, WALLPAPERS, FLOORS, DECOR_COST, CATALOGUE_COST, RENOVATIONS, SETS, WEEKLY, turnsOf } from '../data/furniture.js';
 import { drawFurniture } from '../render/sprites.js';
@@ -109,8 +110,8 @@ const LINES = {
   x: 'An empty crib, freshly painted.',
   v: 'Old oak casks, waiting for something worth ageing.',
 };
-// Priority 70, with the farm's door, stall and bin.
-addInteraction(70, ({ tile, mapId }) => {
+// USE.building, with the farm's door, stall and bin.
+addInteraction(USE.building, ({ tile, mapId }) => {
   if (tile === 'D' && mapId === 'farm') { enterHouse(); return true; }
   if (mapId !== 'house') return false;
   if (tile === 'Z') { emit('ui:sleep'); return true; }
@@ -144,7 +145,7 @@ export function turnFacing() {
   return turnFurniture(f.tx, f.ty);
 }
 
-addPrompt(70, ({ tile, mapId }) => {   // v112: the HUD's prompt
+addPrompt(USE.building, ({ tile, mapId }) => {   // v112: the HUD's prompt
   if (tile === 'D' && mapId === 'farm') return 'Go inside';
   if (mapId !== 'house') return null;
   return { Z: 'Sleep', l: 'Browse the catalogue' }[tile] || (LINES[tile] ? 'Look' : null);

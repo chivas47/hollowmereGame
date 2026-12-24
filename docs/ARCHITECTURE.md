@@ -36,6 +36,7 @@ src/
   data/               content only, no logic
     crops.js forage.js fish.js minerals.js products.js artisan.js items.js
     npcs.js maps.js seasons.js hotbar.js upgrades.js (incl. COOP, BARN)
+    useOrder.js       237: USE, who answers the Use button first: the named levels every addInteraction and addPrompt registers at
     hotbar.js         HOTBAR (the 9 tool slots); v300: ITEM_SLOTS (3 more on keys 0, - and =, G.S.itemSlots), SLOT_COUNT, slotKind(S) ('item' in an item slot), heldItem(S)
     food.js           v300: RAW_FOOD, the energy of each raw crop, fruit, forage, fish and animal product (Stardew counterpart by role), fishEnergy()
     controls.js       v119: CONTROLS (each action, its label and default keys), FIXED_KEYS, KEY_NAMES
@@ -180,7 +181,7 @@ src/
     fishing.js        cast, bite, the catch bar (v41: hold Use, G.useHeld), bait, tackle, treasure, trash, fish log; v134: G.fishing.p2 is the second farmer's line (their A, G.P2.useHeld)
     sites.js          where every farm building stands: moving and placing buildings, writing their tiles
     mill.js           the mill (wheat and beets overnight) and the shed door
-    hotbarItems.js    v300: the item slots: assignItem(n, k), clearItem(n), slotOf(k); Use with food held eats it (priority 44) and its prompt
+    hotbarItems.js    v300: the item slots: assignItem(n, k), clearItem(n), slotOf(k); Use with food held eats it (USE.eat) and its prompt
     cooking.js        recipes, cooking at the stove, the fridge, eating (v300: edible() and energyOf() take raw food too), buffs on G.S.buff and G.S.drink, daily luck, the TV show, wishfruit sources
     buffs.js          buff() and luck() for the systems that read them (kept import-free of cooking.js)
     gear.js           v398 (roadmap 128a): gear pieces and slots (G.S.gear): giveGear, equip (rings, two hands), unequip, wornIn, carried, owns, mainUid, heldWeapon, wearing, hasRing, trinketWorn, grips, gainClothes, giveFind; worn gear as a modifier source; the forge's gems and enchantments by piece; v399 critChance, critPower, describePiece, compareWith (the equipment screen); v401 LOST (a full bag sends pieces to G.S.gear.lost), salvage, lostGear, claimLostGear
@@ -444,6 +445,7 @@ tools/
   release.mjs         v233: dist/hollowmere-itch.zip for itch.io: only the game's files, index.html at the root, itch's limits checked
   render_audio.mjs    v317: records the generated sounds into assets/audio/ (v342: a pool's first file only)
   audio_list.mjs      v342: every sound slot and its files (ok, missing, not listed); --readme writes assets/audio/README.md's tables
+  full_save.mjs       237: writes tests/saves/r<version>.json, a late farm with something in every part of the save; run it when core/migrations.js gets a step (tests/saves.test.mjs asks)
   monster_stats.mjs   v345: every creature's stats on sample floors, XP and drops per defeat; --fixture rewrites tests/fixtures/monster-stats.json after an intended stat change
   check_interiors.mjs v97: checks every cottage (v98: and building) floor plan (size, rectangles, wall pieces on a wall face, every tile and piece reachable from the door, the owner's spot); run by CI
   sprites/          v82: scripts that build the placeholder sheets in assets/sprites/ (see its README.md)
@@ -477,99 +479,101 @@ Rules that keep this sound:
 
 | Function | Purpose | Notes |
 |---|---|---|
-| `addInteraction(priority, fn)` | What Use does. `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
+| `addInteraction(USE.level, fn)` | What Use does (levels: `data/useOrder.js`). `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
 | `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (205: sights.js at 60, the glint on the day's find. 206: elders.js at 97, the great trees' glow and motes, over the dark. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
 | `addHold(fn)` | A reason the farmer cannot act; `fn()` returns true while it lasts. systems/cutscene.js holds while `G.cut`. | While any hold is on, world updaters stand still and health.js refuses harm; for `HURT.grace` s after a cutscene ends, harm is still refused (`G.graceT`). |
-| `addPrompt(priority, fn)` | The HUD's Use prompt (v112). `fn({tx, ty, tile, mapId, item})` returns a short phrase ("Talk to Ines") or null; it must not change anything. v306: systems/reach.js also uses prompts to pick which nearby tile Use acts on, so anything Use can do on a tile should have a prompt, or it is only reached when it is in front. | Use the same priority as the matching `addInteraction`, so the prompt names what Use would actually do. |
+| `addPrompt(USE.level, fn)` | The HUD's Use prompt (v112). `fn({tx, ty, tile, mapId, item})` returns a short phrase ("Talk to Ines") or null; it must not change anything. v306: systems/reach.js also uses prompts to pick which nearby tile Use acts on, so anything Use can do on a tile should have a prompt, or it is only reached when it is in front. | Use the same priority as the matching `addInteraction`, so the prompt names what Use would actually do. |
 | `addDark(fn)` | What darkens the map being drawn (175, the Lighting section). `fn(ctx)` returns `[{ rgb, alpha, rect?, deep? }]` or null. | One whole-map dark per map (a second is reported and left out); a rect is a zone's own dark. |
 | `addLight(fn)` | What lights it (175). `fn(ctx)` returns lights `[{ x, y, r, cut, shape, glow, flick, rate, ph, wobble, walls, fixed, pierce, beam }]` or null. | Answer only for the maps you know; a light that never moves sets `fixed` so its shadowed stamp is kept. |
 
-### Interaction priorities in use
+### Who answers Use first
 
-| Priority | Owner | Claims |
+The levels are named in `data/useOrder.js` (`USE`), highest first; a system registers at one by name. Two systems at one level must never claim the same press: tests/use-order.test.mjs tries every tile and fails when two do.
+
+| Level | Owner | Claims |
 |---|---|---|
-| 300 | sites.js | Any Use while placing or moving a building |
-| 200 | fishing.js | Any Use while a line is out, by whoever cast it (v134) |
-| 198 | seats.js | Any Use while seated (stand up) (v305) |
-| 199 | stable.js | Any Use while riding (get off) |
-| 100 | npcs.js | Facing a neighbour. Neighbours, the horse, the pet, coop and barn animals and the cat (64) all pass when a hoe, the can or seeds is held over tilled soil (world.js tendsSoil), so the tool is used on the tile they stand on |
-| 97 | stable.js | Facing the horse (get on) |
-| 96 | pets.js | Facing the pet (pat, then its dialog) |
-| 95 | coop.js | Facing a coop animal (pet), in the yard or, on a wet or winter day, on the coop floor (137e; with a prompt) |
-| 94 | barn.js | Facing a barn animal (pet), in the yard or on the barn floor (137e; with a prompt) |
-| 73 | clothing.js | Facing a sewing machine, dye pots or mannequin in the farmhouse |
-| 74 | areas.js | Facing the beach's rock pool while it holds the day's catch (takes it; above the sight's words at 73) (211) |
-| 74 | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
-| 73 | trees.js | Facing a fruit tree (pick fruit) |
-| 72 | wing.js | Facing a cart stop Ç (opens the cart line, ui:carts), the plaque, rubble or planter Ž (v108) |
-| 72 | salon.js | 180i: Esme's mirror in her cottage, while she is home (ui:salon) |
-| 73 | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
-| 73 | vignettes.js | Facing a small story outdoors Ѫ (reads it) (v111) |
-| 69 | sights.js | Facing a scenery prop in the town or the village (its words, or the day's find); only the tile straight ahead, so nearby things keep the press (205) |
-| 73 | traditions.js | Facing the wishing stone Ӂ in the village (today's blessing) (v110) |
-| 67 | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110); 137c: its prompt, "Set your lantern on the water", over "Cast your line" |
-| 73 | storage.js | Facing a chest, sign or farm computer (its own dialog, ahead of placed objects at 72) (v71) |
-| 73 | buildings.js | Facing a mini shipping bin (opens the bin's picker, ui:bin; axe or pickaxe takes it up) |
-| 72 | pets.js | The water bowl b (the can fills it) |
-| 72 | mill.js | Mill m, shed s (enter), clock tower k |
-| 72 | ponds.js | Fish pond u, slime pen j (the can fills its trough) |
-| 59 | areas.js, forage.js | Picking forage on the beach, in the forest, the mountain, the grove, the railway and in the Wilds (above the weapon at 58, so a weapon in hand picks it up) |
-| 72 | hidden.js | Fallen log \| in the forest, rubble } in the Wilds, sewer grate ; in the village, hot spring { on the railway, trader ? in the sewer |
-| 63 | hidden.js | Axe on a grove stump |
-| 72 | books.js | Shrine door @ in the Wilds, pedestals + in the shrine |
-| 68 | pots.js | Facing a crab pot on the pond (collect, bait, take back) |
-| 66 | pots.js | The gold pan in slot 9 on pond water |
-| 66 | quarry.js | Pickaxe on a quarry rock |
-| 64 | pots.js | Kit slot with a crab pot on pond water (set it) |
-| 64 | cat.js | Facing Pudding, the village cat (pet her; v164) |
-| 72 | treasure.js | Treasure chest $ in the Hollow |
-| 72 | guild.js | Wardens' Lodge & in the Wilds (dialog, or a barred door before floor 1) |
-| 72 | nuts.js | Smoke Peak gate 7 and shells 8, altar <, lantern ` on the island; the summit cache < in the mine (v67) |
-| 55 | museum.js | The hoe on an artifact spot or a read note's treasure (Wilds, beach, forest, mountain) (v68) |
-| 56 | nuts.js | Dry basins 9 on the island, with the can (v67) |
-| 57 | treasure.js | Kit slot with a bomb (throws it at the faced tile, Hollow only) |
-| 72 | helpers.js | Helper hut a, waystones e and d (warp), cave mouth y, the cave's crate t |
-| 72 | statue.js | The fortune statue ʘ on the farm (takes today's birthday gift) (v169) |
-| 73 | train.js | A parcel the goods train left beside the railway line (pick it up) (v179) |
-| 72 | attic.js | The attic ladder ʌ in the farmhouse (up) and the attic's hatch ʌ (down) (v172) |
-| 57 | helpers.js | Kit slot with a home charm (warp home) |
-| 72 | market.js | The travelling cart ¢ in the forest, the bookseller § and the prize machine ¤ in the town (v69) |
-| 72 | theatre.js | The picture house Þ on the town's lower lane (dialog, or its hours) (v70) |
-| 72 | town.js | Shop doors ( ) ] [ / £ and the museum : in the town (dialog, or the hours and closing day); the phone _ in the farmhouse |
-| 70 | town.js | The farm's old stall S and workbench K (a note pointing to town) |
-| 72 | coop.js / barn.js / greenhouse.js / mine.js / placeables.js / quests.js / festivals.js | Coop C, barn A, greenhouse G, mine entrance M, ladders U/L, the cavern door ^, shafts !, the vent door > and the forge =, placed object Y, quest board Q, festival table J |
-| 73 | venues.js | Any tile of a building with an inside: go in, or why it is shut (v98) |
-| 72 | homes.js | Cottage V front row (enter the owner's cottage, or why it is locked) (v76) |
-| 72 | venues.js | The counter or hopper inside a building: its dialog (v98) |
-| 72 | seats.js | A seat in a floor plan or a bench tile ƀ (ɓ, ɗ side on, v356): sit (your own placed seats go to placeables' dialog, which has Sit) (v305) |
-| 71 | venues.js | Any piece inside a cottage or building, on the floor or on a wall (its own line, v97, v98) (v76) |
-| 71 | stalls.js | The Saturday stalls ʂ on the town green (buy from this week's seller, ui:stalls) (v165) |
-| 71 | village.js | Fountain F, cottage V away from its front (where the door is) |
-| 71 | mail.js | The mailbox on the farmhouse front (farm H tile at 5,3) |
-| 71 | cooking.js | Farmhouse stove o (cook) and counters n (fridge) |
-| 70 | buildings.js, house.js | Bin B (the picker, ui:bin, v236); farm door D (enter), bed Z, lectern l, kitchen and cellar fittings |
-| 66 | mine.js | Pickaxe on mine rocks |
-| 65 | fishing.js | Rod on water O (cast) |
-| 60 | buildings.js | Well W or pond O (refill can) |
-| 62 | clearing.js | Any tool aimed at farm debris or an alder |
-| 62 | shortcuts.js | Any tool aimed at the fallen trunk on a shortcut (the axe chops, others read the hint) (v106) |
-| 62 | quarry.js | Anything aimed at the broken quarry bridge on the mountain (reads what mends it) (v238) |
-| 64 | briarwild.js | In the Briarwild: the fire ring, the rhyme stone, the caches and the heart's chest; the briar, roots and nests read how to deal with them (with the weapon in hand the swing answers, 203) |
-| 64 | graveyard.js | In Mournfield: the mourners, the founders' tomb, the court's gate, the candle-lit graves; plain headstones and open graves read, but not with the weapon in hand (204) |
-| 64 | catacombs.js | The Tangle's chest, Gloamwood's mossy stone, the chapel crypt and north tomb doors, the tomb's chest and bier, and in the catacombs the sconces, levers, plaque, brazier, gates and sarcophagus (97a, 97c); the north tomb's lamps, the keepers' tombs, the loose niche and the undercroft's chest (204) |
-| 62 | duskmarch.js | Any tool but the weapon aimed at the Duskmarch's thick weeds (reads how to cut them; the weapon's swing cuts them, v303) |
-| 61 | forage.js | Any tool aimed at a weed in the Wilds (fiber) |
-| 59 | giants.js | Any tool aimed at a giant crop (chop with hoe, pickaxe or sword) |
-| 58 | monsters.js | The weapon in slot 5 (claims every press while held) |
-| 56 | clearing.js | Kit slot with an alder cone (plant) |
-| 55 | placeables.js | Kit slot on untilled farm grass (place); indoors on the floor, or a wall's lowest row for a Gallery piece (137b) |
-| 59 | farmPerks.js | Forage in the woodland farm's wood (above farming and the weapon) |
-| 50 | farming.js | Grass on the farm |
-| 45 | forage.js | The hoe on the Wilds' grass (too rooty to farm) |
-| 44 | hotbarItems.js | Food in an item slot (eat it; v300). farming.js (50), clearing.js (62) and giants.js (59) let an item slot through when they would only name a tool |
+| `placing` (300) | sites.js | Any Use while placing or moving a building |
+| `fishing` (200) | fishing.js | Any Use while a line is out, by whoever cast it (v134) |
+| `riding` (199) | stable.js | Any Use while riding (get off) |
+| `seated` (198) | seats.js | Any Use while seated (stand up) (v305) |
+| `neighbour` (100) | npcs.js | Facing a neighbour. Neighbours, the horse, the pet, coop and barn animals and the cat (64) all pass when a hoe, the can or seeds is held over tilled soil (world.js tendsSoil), so the tool is used on the tile they stand on |
+| `horse` (97) | stable.js | Facing the horse (get on) |
+| `pet` (96) | pets.js | Facing the pet (pat, then its dialog) |
+| `coopAnimal` (95) | coop.js | Facing a coop animal (pet), in the yard or, on a wet or winter day, on the coop floor (137e; with a prompt) |
+| `barnAnimal` (94) | barn.js | Facing a barn animal (pet), in the yard or on the barn floor (137e; with a prompt) |
+| `onTop` (74) | areas.js | Facing the beach's rock pool while it holds the day's catch (takes it; above the sight's words at 73) (211) |
+| `onTop` (74) | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
+| `ownUse` (73) | clothing.js | Facing a sewing machine, dye pots or mannequin in the farmhouse |
+| `ownUse` (73) | trees.js | Facing a fruit tree (pick fruit) |
+| `ownUse` (73) | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
+| `ownUse` (73) | vignettes.js | Facing a small story outdoors Ѫ (reads it) (v111) |
+| `ownUse` (73) | traditions.js | Facing the wishing stone Ӂ in the village (today's blessing) (v110) |
+| `ownUse` (73) | storage.js | Facing a chest, sign or farm computer (its own dialog, ahead of placed objects at 72) (v71) |
+| `ownUse` (73) | buildings.js | Facing a mini shipping bin (opens the bin's picker, ui:bin; axe or pickaxe takes it up) |
+| `ownUse` (73) | train.js | A parcel the goods train left beside the railway line (pick it up) (v179) |
+| `ownUse` (73) | venues.js | Any tile of a building with an inside: go in, or why it is shut (v98) |
+| `fixture` (72) | wing.js | Facing a cart stop Ç (opens the cart line, ui:carts), the plaque, rubble or planter Ž (v108) |
+| `fixture` (72) | salon.js | 180i: Esme's mirror in her cottage, while she is home (ui:salon) |
+| `fixture` (72) | pets.js | The water bowl b (the can fills it) |
+| `fixture` (72) | mill.js | Mill m, shed s (enter), clock tower k |
+| `fixture` (72) | ponds.js | Fish pond u, slime pen j (the can fills its trough) |
+| `fixture` (72) | hidden.js | Fallen log \| in the forest, rubble } in the Wilds, sewer grate ; in the village, hot spring { on the railway, trader ? in the sewer |
+| `fixture` (72) | books.js | Shrine door @ in the Wilds, pedestals + in the shrine |
+| `fixture` (72) | treasure.js | Treasure chest $ in the Hollow |
+| `fixture` (72) | guild.js | Wardens' Lodge & in the Wilds (dialog, or a barred door before floor 1) |
+| `fixture` (72) | nuts.js | Smoke Peak gate 7 and shells 8, altar <, lantern ` on the island; the summit cache < in the mine (v67) |
+| `fixture` (72) | helpers.js | Helper hut a, waystones e and d (warp), cave mouth y, the cave's crate t |
+| `fixture` (72) | statue.js | The fortune statue ʘ on the farm (takes today's birthday gift) (v169) |
+| `fixture` (72) | attic.js | The attic ladder ʌ in the farmhouse (up) and the attic's hatch ʌ (down) (v172) |
+| `fixture` (72) | market.js | The travelling cart ¢ in the forest, the bookseller § and the prize machine ¤ in the town (v69) |
+| `fixture` (72) | theatre.js | The picture house Þ on the town's lower lane (dialog, or its hours) (v70) |
+| `fixture` (72) | town.js | Shop doors ( ) ] [ / £ and the museum : in the town (dialog, or the hours and closing day); the phone _ in the farmhouse |
+| `fixture` (72) | coop.js / barn.js / greenhouse.js / mine.js / placeables.js / quests.js / festivals.js | Coop C, barn A, greenhouse G, mine entrance M, ladders U/L, the cavern door ^, shafts !, the vent door > and the forge =, placed object Y, quest board Q, festival table J |
+| `fixture` (72) | homes.js | Cottage V front row (enter the owner's cottage, or why it is locked) (v76) |
+| `fixture` (72) | venues.js | The counter or hopper inside a building: its dialog (v98) |
+| `fixture` (72) | seats.js | A seat in a floor plan or a bench tile ƀ (ɓ, ɗ side on, v356): sit (your own placed seats go to placeables' dialog, which has Sit) (v305) |
+| `furnishing` (71) | venues.js | Any piece inside a cottage or building, on the floor or on a wall (its own line, v97, v98) (v76) |
+| `furnishing` (71) | stalls.js | The Saturday stalls ʂ on the town green (buy from this week's seller, ui:stalls) (v165) |
+| `furnishing` (71) | village.js | Fountain F, cottage V away from its front (where the door is) |
+| `furnishing` (71) | mail.js | The mailbox on the farmhouse front (farm H tile at 5,3) |
+| `furnishing` (71) | cooking.js | Farmhouse stove o (cook) and counters n (fridge) |
+| `building` (70) | town.js | The farm's old stall S and workbench K (a note pointing to town) |
+| `building` (70) | buildings.js, house.js | Bin B (the picker, ui:bin, v236); farm door D (enter), bed Z, lectern l, kitchen and cellar fittings |
+| `scenery` (69) | sights.js | Facing a scenery prop in the town or the village (its words, or the day's find); only the tile straight ahead, so nearby things keep the press (205) |
+| `crabPot` (68) | pots.js | Facing a crab pot on the pond (collect, bait, take back) |
+| `beforeTool` (67) | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110); 137c: its prompt, "Set your lantern on the water", over "Cast your line" |
+| `mineRock` (66) | pots.js | The gold pan in slot 9 on pond water |
+| `mineRock` (66) | quarry.js | Pickaxe on a quarry rock |
+| `mineRock` (66) | mine.js | Pickaxe on mine rocks |
+| `cast` (65) | fishing.js | Rod on water O (cast) |
+| `landmark` (64) | pots.js | Kit slot with a crab pot on pond water (set it) |
+| `landmark` (64) | cat.js | Facing Pudding, the village cat (pet her; v164) |
+| `landmark` (64) | briarwild.js | In the Briarwild: the fire ring, the rhyme stone, the caches and the heart's chest; the briar, roots and nests read how to deal with them (with the weapon in hand the swing answers, 203) |
+| `landmark` (64) | graveyard.js | In Mournfield: the mourners, the founders' tomb, the court's gate, the candle-lit graves; plain headstones and open graves read, but not with the weapon in hand (204) |
+| `landmark` (64) | catacombs.js | The Tangle's chest, Gloamwood's mossy stone, the chapel crypt and north tomb doors, the tomb's chest and bier, and in the catacombs the sconces, levers, plaque, brazier, gates and sarcophagus (97a, 97c); the north tomb's lamps, the keepers' tombs, the loose niche and the undercroft's chest (204) |
+| `stump` (63) | hidden.js | Axe on a grove stump |
+| `debris` (62) | clearing.js | Any tool aimed at farm debris or an alder |
+| `debris` (62) | shortcuts.js | Any tool aimed at the fallen trunk on a shortcut (the axe chops, others read the hint) (v106) |
+| `debris` (62) | quarry.js | Anything aimed at the broken quarry bridge on the mountain (reads what mends it) (v238) |
+| `debris` (62) | duskmarch.js | Any tool but the weapon aimed at the Duskmarch's thick weeds (reads how to cut them; the weapon's swing cuts them, v303) |
+| `weed` (61) | forage.js | Any tool aimed at a weed in the Wilds (fiber) |
+| `refill` (60) | buildings.js | Well W or pond O (refill can) |
+| `gather` (59) | areas.js, forage.js | Picking forage on the beach, in the forest, the mountain, the grove, the railway and in the Wilds (above the weapon at 58, so a weapon in hand picks it up) |
+| `gather` (59) | giants.js | Any tool aimed at a giant crop (chop with hoe, pickaxe or sword) |
+| `gather` (59) | farmPerks.js | Forage in the woodland farm's wood (above farming and the weapon) |
+| `weapon` (58) | monsters.js | The weapon in slot 5 (claims every press while held) |
+| `thrown` (57) | treasure.js | Kit slot with a bomb (throws it at the faced tile, Hollow only) |
+| `thrown` (57) | helpers.js | Kit slot with a home charm (warp home) |
+| `sow` (56) | nuts.js | Dry basins 9 on the island, with the can (v67) |
+| `sow` (56) | clearing.js | Kit slot with an alder cone (plant) |
+| `put` (55) | museum.js | The hoe on an artifact spot or a read note's treasure (Wilds, beach, forest, mountain) (v68) |
+| `put` (55) | placeables.js | Kit slot on untilled farm grass (place); indoors on the floor, or a wall's lowest row for a Gallery piece (137b) |
+| `soil` (50) | farming.js | Grass on the farm |
+| `noSoil` (45) | forage.js | The hoe on the Wilds' grass (too rooty to farm) |
+| `eat` (44) | hotbarItems.js | Food in an item slot (eat it; v300). farming.js (50), clearing.js (62) and giants.js (59) let an item slot through when they would only name a tool |
 
 ### Render layers in use
 
@@ -831,4 +835,4 @@ Soil is per map: `soilOf(mapId)` returns `G.S.soil` (farm) or `G.S.greenSoil` (g
 - **Walkable debris:** `walk: true` in DEBRIS (grass) keeps the tile walkable; clearing.js skips the 'Y' and draws it on layer 9.
 - **Skill XP source:** `emit('gather', { skill, xp, item, n })` where the player gathers. Pass `item` only if a bonus copy makes sense.
 - **Festival:** entry in data/festivals.js (contest or market). The table, decorations and NPC gathering pick it up.
-- **Minigame:** follow systems/fishing.js: a priority 200 interaction while active, `G.lock = true`, an updater, and a layer above 80 for its UI.
+- **Minigame:** follow systems/fishing.js: a `USE.fishing` interaction while active, `G.lock = true`, an updater, and a layer above 80 for its UI.

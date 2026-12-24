@@ -1,10 +1,11 @@
 // v164 (roadmap 75f): Pudding, the village cat (data/atmosphere.js CAT). Drawn only and worked out from the date and
 // the hour, so nothing is saved: where she is, where she is walking to, and whether she is asleep. Facing her and
-// pressing Use pets her (priority 64: above the sword, below casting).
+// pressing Use pets her (USE.landmark: above the sword, below casting).
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { notify } from '../core/events.js';
 import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { CAT } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -43,9 +44,9 @@ function drawCat(c, p) {
 addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawCat(c, p) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
-addInteraction(64, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
+addInteraction(USE.landmark, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;
   if (!facingCat(tx, ty)) return false;
   notify(CAT.pet[(G.S.day + G.S.time) % CAT.pet.length]);
   return true;
 });
-addPrompt(64, (ctx) => (!tendsSoil(ctx) && facingCat(ctx.tx, ctx.ty) ? `Pet ${CAT.name}` : null));
+addPrompt(USE.landmark, (ctx) => (!tendsSoil(ctx) && facingCat(ctx.tx, ctx.ty) ? `Pet ${CAT.name}` : null));

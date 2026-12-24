@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { ITEMS } from '../data/items.js';
 import { HOTBAR, ITEM_SLOTS, heldItem } from '../data/hotbar.js';
 import { edible, eat, energyOf } from './cooking.js';
@@ -28,9 +29,9 @@ export function clearItem(n) {
 }
 export const slotOf = (k) => slots().indexOf(k);
 
-// Priority 44: under harvesting, forage, doors, neighbours and machines, so those still answer first; on open
+// USE.eat: under harvesting, forage, doors, neighbours and machines, so those still answer first; on open
 // ground, food in hand is eaten (systems/farming.js lets an item slot through when there is nothing to pick).
-addInteraction(44, ({ item }) => {
+addInteraction(USE.eat, ({ item }) => {
   if (item !== 'item') return false;
   const k = heldItem(me());
   if (!k) return false;
@@ -38,7 +39,7 @@ addInteraction(44, ({ item }) => {
   if (!(G.S.bag[k] > 0)) { notify(`No ${ITEMS[k].name.toLowerCase()} left.`); return true; }
   return eat(k);
 });
-addPrompt(44, ({ item }) => {
+addPrompt(USE.eat, ({ item }) => {
   if (item !== 'item') return null;
   const k = heldItem(me());
   return k && edible(k) && G.S.bag[k] > 0 ? `Eat ${ITEMS[k].name.toLowerCase()} (+${energyOf(k)} energy)` : null;

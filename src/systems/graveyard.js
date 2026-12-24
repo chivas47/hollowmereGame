@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addEntities, addLight } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { HEADSTONE } from '../data/duskmarch.js';
 import { YARD, SIDES, YEW, RUIN, MOURNER, COURT_GATE, COURT_GATE_OPEN, TOMB, TOMB_OPEN, OPEN_GRAVE, NAMED, epitaphAt } from '../data/mournfield.js';
@@ -60,7 +61,7 @@ export function tryGate() {
   changed();
 }
 
-addInteraction(64, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.landmark, ({ tx, ty, mapId, item }) => {
   if (mapId !== ID) return false;
   const t = MAPS[ID].grid[ty]?.[tx];
   if (t === MOURNER) { turnMourner(YARD.mourners.findIndex((m) => m.x === tx && m.y === ty)); return true; }

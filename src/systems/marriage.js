@@ -5,6 +5,7 @@ import { playCutscene } from './cutscene.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { NPCS } from '../data/npcs.js';
 import { PENDANT, CHORE_CHANCE, BREAKFASTS, BOATMAN, WEDDING_VOWS, WEDDING_VOW } from '../data/romance.js';
 import { drawPerson } from '../render/sprites.js';
@@ -26,7 +27,7 @@ export function buyPendant() {
   changed();
   return true;
 }
-addInteraction(99, ({ tx, ty, mapId }) => {
+addInteraction(USE.mariner, ({ tx, ty, mapId }) => {
   const at = PENDANT.seller;
   if (mapId !== at.map || tx !== at.x || ty !== at.y || !rainy()) return false;
   emit('ui:boatman');

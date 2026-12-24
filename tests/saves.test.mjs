@@ -1,15 +1,18 @@
-// Saves from earlier versions, made by playing each version's own balance simulator (tests/saves/),
+// Saves from earlier versions (tests/saves/): v15 to v117 were made by playing each game version's own balance
+// simulator; r22 and on, one per save version, by tools/full_save.mjs, with something in every part of the save.
 // and how the game writes and reads the browser's storage.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { G } from '../src/core/game.js';
 import { on } from '../src/core/events.js';
 import { SAVE_KEY } from '../src/core/constants.js';
 import { newState, merge, save, load, restoreMorning, slotInfo, useSlot, currentSlot } from '../src/core/state.js';
 import { SAVE_VERSION } from '../src/core/migrations.js';
 
-const OLD = ['v15', 'v50', 'v90', 'v117'];
+// every save in the folder, the newest last
+const FULL = readdirSync(new URL('saves/', import.meta.url)).map((f) => /^r(\d+)\.json$/.exec(f)).filter(Boolean).map((m) => +m[1]).sort((a, b) => a - b);
+const OLD = ['v15', 'v50', 'v90', 'v117', ...FULL.map((n) => `r${n}`)];
 const saved = (name) => JSON.parse(readFileSync(new URL(`saves/${name}.json`, import.meta.url)));
 
 for (const name of OLD) {
@@ -27,6 +30,25 @@ for (const name of OLD) {
     assert.deepEqual(merge(JSON.parse(JSON.stringify(once))), once);
   });
 }
+
+// 237: today's saves are tomorrow's old ones.
+test('there is a full save of the current version', () => {
+  assert.equal(FULL.at(-1), SAVE_VERSION, `core/migrations.js is at version ${SAVE_VERSION}: add what it changed to tools/full_save.mjs, then run node tools/full_save.mjs`);
+  assert.equal(saved(`r${SAVE_VERSION}`).v, SAVE_VERSION);
+});
+
+test('the newest full save keeps everything it holds when it loads', () => {
+  const s = saved(`r${FULL.at(-1)}`), now = JSON.parse(JSON.stringify(merge(saved(`r${FULL.at(-1)}`))));
+  if (s.v === SAVE_VERSION) for (const k of Object.keys(s)) assert.deepEqual(now[k], s[k], k);
+});
+
+// Not things you do (tipsGen), and parts a farm rarely has something in, or that a farm cannot have at once.
+const EMPTY = ['tipsGen', 'eggs', 'layout', 'bigFarm', 'grownFrom', 'waterBonus', 'wedding', 'roommate', 'tackle', 'tackleUses', 'shimmer'];
+test('the newest full save has something in every part it knows', () => {
+  const s = saved(`r${FULL.at(-1)}`), fresh = JSON.parse(JSON.stringify(newState())), bare = [];
+  for (const k of Object.keys(s)) if (k !== 'v' && k in fresh && JSON.stringify(s[k]) === JSON.stringify(fresh[k])) bare.push(k);
+  assert.deepEqual(bare.filter((k) => !EMPTY.includes(k)), [], 'fill these in tools/full_save.mjs');
+});
 
 test('a v15 save gets the upgrades it predates', () => {
   const old = saved('v15'), s = merge(old);

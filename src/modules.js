@@ -300,6 +300,7 @@ export const GAME_MODULES = [
   './data/monsterSheet.js',
   './systems/routes.js',
   './data/upgrades.js',
+  './data/useOrder.js',
   './data/clearing.js',
   './data/ponds.js',
   './data/helpers.js',

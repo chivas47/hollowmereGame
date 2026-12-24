@@ -5,6 +5,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addInteraction, addPrompt, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { PROPS, PROP_TILES, PROP_WORDS, PROP_NOTES } from '../data/scenery.js';
@@ -45,16 +46,16 @@ export function takeFind() {
   return f;
 }
 
-// Below everything that opens or talks (73), above tools (66 and under). Only the tile right in front answers, so a
+// Below everything that opens or talks (ownUse), above tools (mineRock and under). Only the tile right in front answers, so a
 // prop never takes a press meant for something beside it (systems/reach.js).
-addInteraction(69, ({ tx, ty, mapId }) => {
+addInteraction(USE.scenery, ({ tx, ty, mapId }) => {
   const text = propWords(mapId, tx, ty);
   if (!text) return false;
   const f = mapId === SIGHTS.map && findLeft() ? findToday() : null;
   notify(f && f.x === tx && f.y === ty ? takeFind().text : text);
   return true;
 });
-addPrompt(69, ({ tx, ty, mapId }) => {
+addPrompt(USE.scenery, ({ tx, ty, mapId }) => {
   if (!propWords(mapId, tx, ty)) return null;
   const f = facing();
   return f.tx === tx && f.ty === ty ? 'Look' : null;

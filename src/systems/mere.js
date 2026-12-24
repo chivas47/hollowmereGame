@@ -4,6 +4,7 @@
 import { G, me } from '../core/game.js';
 import { notify, emit, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MERE } from '../data/mere.js';
 import { addItem } from './quality.js';
 
@@ -23,10 +24,10 @@ export function buyBoathouse(i) {
   return true;
 }
 
-// Priority 71: with the other shut doors, below anything you talk to.
-addInteraction(71, ({ tile, mapId }) => {
+// USE.furnishing: with the other shut doors, below anything you talk to.
+addInteraction(USE.furnishing, ({ tile, mapId }) => {
   if (mapId !== 'mere' || tile !== BOATHOUSE) return false;
   if (boathouseOpen()) emit('ui:boathouse'); else notify(MERE.shut);
   return true;
 });
-addPrompt(71, ({ tile, mapId }) => (mapId === 'mere' && tile === BOATHOUSE ? (boathouseOpen() ? 'Bait and tackle' : 'Try the boathouse door') : null));
+addPrompt(USE.furnishing, ({ tile, mapId }) => (mapId === 'mere' && tile === BOATHOUSE ? (boathouseOpen() ? 'Bait and tackle' : 'Try the boathouse door') : null));

@@ -4,6 +4,7 @@
 import { G, mapNow } from '../core/game.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
 
 export const ATTIC = { tile: 'ʌ', up: { map: 'attic', x: 11, y: 9, dir: 'up' }, down: { map: 'house', x: 9, y: 3, dir: 'down' } };
@@ -16,14 +17,14 @@ function climb(to) {
   notify(to.map === 'attic' ? 'Attic' : 'Farmhouse');
 }
 
-// Priority 72, with the other things you open or enter.
-addInteraction(72, ({ tile, mapId }) => {
+// USE.fixture, with the other things you open or enter.
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile !== ATTIC.tile) return false;
   if (mapId === 'house' && hasAttic()) { climb(ATTIC.up); return true; }
   if (mapId === 'attic') { climb(ATTIC.down); return true; }
   return false;
 });
-addPrompt(72, ({ tile, mapId }) => (tile !== ATTIC.tile ? null : mapId === 'house' ? 'Climb to the attic' : mapId === 'attic' ? 'Climb down' : null));
+addPrompt(USE.fixture, ({ tile, mapId }) => (tile !== ATTIC.tile ? null : mapId === 'house' ? 'Climb to the attic' : mapId === 'attic' ? 'Climb down' : null));
 
 // A save left in the attic without the renovation (it cannot happen in play) wakes in the farmhouse.
 on('game:loaded', () => { if (mapNow() === 'attic' && !hasAttic()) placePlayer('house', ATTIC.down.x, ATTIC.down.y, 'down'); });

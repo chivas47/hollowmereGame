@@ -49,7 +49,7 @@ A neighbour feels real when:
    when a place cannot be reached, and to the nearest open tile when an outdoor place is blocked (routes.js
    openNear). A place on a solid tile outdoors is still a data bug to fix, but it no longer shows.
 8. **Keep the player's way clear.** Nobody stands in front of the festival table, a shop counter, a door or the
-   quest board. Talking to a neighbour (priority 100) must not steal a press meant for something else.
+   quest board. Talking to a neighbour (`USE.neighbour`) must not steal a press meant for something else.
 
 ## What a festival looks like (v145, roadmap 74a)
 

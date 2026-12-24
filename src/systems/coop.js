@@ -4,6 +4,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { COOP } from '../data/upgrades.js';
 import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
 import { pick } from './livestock.js';
@@ -77,8 +78,8 @@ addEntities(() => (!built() || mapNow() !== pen?.map ? [] : flock.map((c, i) => 
   },
 }))));
 
-// Petting. Priority 95: below neighbours (100), above everything on the ground.
-addInteraction(95, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
+// Petting. USE.coopAnimal: below neighbours, above everything on the ground.
+addInteraction(USE.coopAnimal, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (!built() || mapId !== pen?.map) return false;
   const i = pick(flock, G.S.chickens, tx, ty);
   if (i < 0) return false;
@@ -93,7 +94,7 @@ addInteraction(95, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, 
 });
 
 // 137e: what Use does, so an animal beside a nest box or the trough is petted, not the box looked at (systems/reach.js).
-addPrompt(95, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
+addPrompt(USE.coopAnimal, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
   if (!built() || mapId !== pen?.map) return null;
   const hen = G.S.chickens[pick(flock, G.S.chickens, tx, ty)];
   return hen && !handPetted(hen) ? `Pet ${hen.name}` : null;

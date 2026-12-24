@@ -5,6 +5,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { CART, BOOKSELLER, PRIZES, MYSTERY } from '../data/market.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -124,7 +125,7 @@ export function openBox() {
 }
 
 // ---- Tiles ----
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile === '¢' && mapId === CART.map) {
     if (!hereNow(CART, cartToday())) notify(`${CART.keeper}'s wagon trades ${fmtTime(CART.open)} to ${fmtTime(CART.close)}.`);
     else emit('ui:cart');

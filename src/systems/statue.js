@@ -3,6 +3,7 @@
 import { G } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { NPCS } from '../data/npcs.js';
 import { ITEMS } from '../data/items.js';
@@ -34,11 +35,11 @@ export function collectStatue() {
   return true;
 }
 
-// Priority 72, with the other farm buildings you open.
-addInteraction(72, ({ tile, mapId }) => {
+// USE.fixture, with the other farm buildings you open.
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'farm' || tile !== STATUE_TILE) return false;
   if (!built('statue')) { notify('Bram is still setting the statue.'); return true; }
   collectStatue();
   return true;
 });
-addPrompt(72, ({ tile, mapId }) => (mapId === 'farm' && tile === STATUE_TILE && built('statue') && G.S.statue?.day === G.S.day ? 'Take the statue\'s gift' : null));
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId === 'farm' && tile === STATUE_TILE && built('statue') && G.S.statue?.day === G.S.day ? 'Take the statue\'s gift' : null));

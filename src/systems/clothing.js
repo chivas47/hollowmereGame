@@ -7,6 +7,7 @@ import { buff } from './buffs.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, DYEABLE } from '../data/clothing.js';
 import { FURNITURE } from '../data/furniture.js';
@@ -122,8 +123,8 @@ export function dressMannequin(x, y) {
   return true;
 }
 
-// Facing a station opens it. Priority 73: above the pick-up dialog for placed things (72).
-addInteraction(73, ({ tx, ty, mapId }) => {
+// Facing a station opens it. USE.ownUse: above the pick-up dialog for placed things (fixture).
+addInteraction(USE.ownUse, ({ tx, ty, mapId }) => {
   if (mapId !== 'house') return false;
   const p = G.S.placed[placeKey('house', tx, ty)], st = FURNITURE[p?.kind]?.station;
   if (!st) return false;

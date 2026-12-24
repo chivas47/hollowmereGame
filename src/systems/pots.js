@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -61,10 +62,10 @@ on('day:start', () => {
   }
 });
 
-// Priority 68, above casting (65) and the can (60): a pot claims its tile.
-addInteraction(68, ({ tx, ty, mapId, item }) => mapId === MAP && !!G.S.pots[key(tx, ty)] && usePot(tx, ty, item));
-// Priority 64, above the pond's can refill (60, which claims water for any item): setting a pot on the water.
-addInteraction(64, ({ tx, ty, mapId, item }) => {
+// USE.crabPot, above casting (cast) and the can (refill): a pot claims its tile.
+addInteraction(USE.crabPot, ({ tx, ty, mapId, item }) => mapId === MAP && !!G.S.pots[key(tx, ty)] && usePot(tx, ty, item));
+// USE.landmark, above the pond's can refill (refill, which claims water for any item): setting a pot on the water.
+addInteraction(USE.landmark, ({ tx, ty, mapId, item }) => {
   if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'pot' || !(G.S.kit.crabpot > 0)) return false;
   if (mapId !== MAP || !water(tx, ty)) { notify('Crab pots go on the Wilds pond.'); return true; }
   if (!placePot(tx, ty)) notify('Something is already there.');
@@ -102,7 +103,7 @@ export function panAt(x, y) {
   changed();
   return true;
 }
-addInteraction(66, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.mineRock, ({ tx, ty, mapId, item }) => {
   if (item !== 'pan') return false;
   if (mapId !== MAP || !water(tx, ty)) { notify('Pan the shimmering water in the Wilds pond.'); return true; }
   panAt(tx, ty);

@@ -8,9 +8,10 @@ export function addInteraction(priority, fn) {
   interactions.sort((a, b) => b.priority - a.priority);
 }
 export function runInteractions(ctx) {
-  for (const i of interactions) if (i.fn(ctx)) return true;
+  for (const i of interactions) if (guarded(i, ctx)) return true;
   return false;
 }
+export const interactionList = () => [...interactions];   // 237: in the order they are asked (tests/use-order.test.mjs)
 
 // Render layers: z below 50 draws under characters, 50 and above draws over them.
 const layers = [];
@@ -23,14 +24,16 @@ export function drawLayers(c, minZ, maxZ) {
 }
 
 // One system that throws must not stop the rest, or the frame loop with them (a touch-only slip in the guide's line
-// froze the game for good). Each failing updater or layer is reported once, with its error, and skipped that frame.
+// froze the game for good). Each failing updater, layer, interaction or prompt is reported once, with its error, and
+// skipped that time; what the others return is passed on.
 const failed = new WeakSet();
 export function guarded(u, arg) {
-  try { u.fn(arg); }
+  try { return u.fn(arg); }
   catch (e) {
-    if (failed.has(u)) return;
+    if (failed.has(u)) return undefined;
     failed.add(u);
     console.error('A game system failed and was skipped:', e);
+    return undefined;
   }
 }
 
@@ -99,6 +102,6 @@ export function addPrompt(priority, fn) {
   prompts.sort((a, b) => b.priority - a.priority);
 }
 export function promptFor(ctx) {
-  for (const p of prompts) { const s = p.fn(ctx); if (s) return s; }
+  for (const p of prompts) { const s = guarded(p, ctx); if (s) return s; }
   return null;
 }

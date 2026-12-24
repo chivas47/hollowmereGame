@@ -7,6 +7,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -48,8 +49,8 @@ export function plantPot(mapId, p, seed) {
   return '';
 }
 
-// Priority 74: just above opening a placed object (72), so a pot with something to do is tended, not opened.
-addInteraction(74, ({ tx, ty, mapId, item }) => {
+// USE.onTop: just above opening a placed object (fixture), so a pot with something to do is tended, not opened.
+addInteraction(USE.onTop, ({ tx, ty, mapId, item }) => {
   const p = potAt(mapId, tx, ty);
   if (!p) return false;
   const S = me();
@@ -90,7 +91,7 @@ addInteraction(74, ({ tx, ty, mapId, item }) => {
   return false;   // anything else opens the pot (its dialog says what is growing)
 });
 
-addPrompt(74, ({ tx, ty, mapId }) => {
+addPrompt(USE.onTop, ({ tx, ty, mapId }) => {
   const p = potAt(mapId, tx, ty);
   if (!p?.crop) return null;
   if (p.crop.dead) return 'Clear the withered crop';

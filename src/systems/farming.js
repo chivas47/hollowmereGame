@@ -3,6 +3,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -39,7 +40,7 @@ export function harvest(s) {
   return { item, n: n + extra, q };
 }
 
-addInteraction(50, ({ tx, ty, tile, mapId, item }) => {
+addInteraction(USE.soil, ({ tx, ty, tile, mapId, item }) => {
   const soil = soilOf(mapId);
   if (!soil || tile !== 'g') return false;
   const S = me(), key = `${tx},${ty}`, s = soil[key], indoors = mapId === 'greenhouse' || mapId === 'island';   // v65: the island ignores seasons too
@@ -135,7 +136,7 @@ export function ripenAll() {
   for (const s of [...Object.values(G.S.soil), ...Object.values(G.S.greenSoil), ...Object.values(G.S.islandSoil)]) if (s.crop && !s.crop.dead) s.crop.age = s.crop.need || CROPS[s.crop.type].days;
 }
 
-addPrompt(50, ({ tx, ty, tile, mapId }) => {   // v112: the HUD's prompt
+addPrompt(USE.soil, ({ tx, ty, tile, mapId }) => {   // v112: the HUD's prompt
   const s = soilOf(mapId)?.[`${tx},${ty}`];
   if (tile !== 'g' || !s?.crop) return null;
   if (s.crop.dead) return 'Clear the withered crop';

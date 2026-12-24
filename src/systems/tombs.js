@@ -5,6 +5,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TOMB } from '../data/sunken.js';
 import { MINE } from './mine.js';
@@ -40,8 +41,8 @@ export function pullLever(x, y) {
   changed();
   return t;
 }
-addPrompt(73, ({ tile, mapId }) => (mapId !== 'mine' ? null : tile === TOMB.lever ? 'Pull the lever' : tile === TOMB.seal ? 'A sealed tomb' : null));
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+addPrompt(USE.ownUse, ({ tile, mapId }) => (mapId !== 'mine' ? null : tile === TOMB.lever ? 'Pull the lever' : tile === TOMB.seal ? 'A sealed tomb' : null));
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'mine') return false;
   if (tile === TOMB.lever) { pullLever(tx, ty); return true; }
   if (tile === TOMB.pulled) { notify('The lever is down. Its tomb stands open.'); return true; }

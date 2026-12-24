@@ -7,6 +7,7 @@
 import { G, me } from '../core/game.js';
 import { changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { ROCKS } from '../data/minerals.js';
 import { MAPS } from '../data/maps.js';
 import { MINE, breakRock, openWay } from './mine.js';
@@ -55,7 +56,7 @@ addUpdater(() => { if (G.cheat && me()) topUp(me()); });
 // where it stood: in the Hollow the two marked ladders (systems/floors.js), elsewhere a ladder; you still choose which
 // to take (above systems/mine.js's pickaxe at 66).
 const wayOpen = () => MAPS.mine.grid.some((row) => row.includes('L') || row.includes('!'));
-addInteraction(67, ({ tx, ty, tile, item, mapId }) => {
+addInteraction(USE.beforeTool, ({ tx, ty, tile, item, mapId }) => {
   if (!G.cheat || mapId !== 'mine' || item !== 'pick' || !ROCKS[tile] || !MINE.rocks[`${tx},${ty}`]) return false;
   const rocks = MINE.rocks;
   swingAt(tx, ty, 'pick', () => {   // v425: as the pick lands, on the floor it was swung on

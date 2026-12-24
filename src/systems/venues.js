@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { fmtTime } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
@@ -52,8 +53,8 @@ const venueAt = (mapId, tile, tx, ty) => Object.keys(VENUES).find((id) => {
   return d && d[0] === tx && d[1] === ty;
 }) || null;
 
-// Priority 73: above the band for things you open, so the door wins over anything else on the building's tiles.
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+// USE.ownUse: above the band for things you open, so the door wins over anything else on the building's tiles.
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   const id = venueAt(mapId, tile, tx, ty);
   if (!id) return false;
   const why = venueShut(id);
@@ -70,7 +71,7 @@ addInteraction(73, ({ tx, ty, tile, mapId }) => {
 });
 
 // The counter: the dialog, if they are still open.
-addInteraction(72, ({ tx, ty, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, mapId }) => {
   const id = MAPS[mapId]?.venue;
   if (!id) return false;
   const p = piecesOf(id).find((q) => q.opens && tx >= q.x && tx < q.x + q.w && ty >= q.y && ty < q.y + q.h);
@@ -83,7 +84,7 @@ addInteraction(72, ({ tx, ty, mapId }) => {
 
 // Looking at things in any floor plan (cottages and buildings): its own line, or what it is.
 const ownerName = (id) => NPCS.find((d) => d.id === id)?.name;
-addInteraction(71, ({ tx, ty, mapId }) => {
+addInteraction(USE.furnishing, ({ tx, ty, mapId }) => {
   const id = MAPS[mapId]?.plan;
   if (!id) return false;
   const [p, ...above] = inView(id, tx, ty, me().dir === 'up');   // 229: and the pictures over it
@@ -118,8 +119,8 @@ addEntities(() => piecesHere().filter((p) => !p.walk && !p.wall).map((p) => ({
 })));
 
 // v112: the HUD's prompts for doors and counters.
-addPrompt(73, ({ tx, ty, tile, mapId }) => { const id = venueAt(mapId, tile, tx, ty); return id ? `Enter ${VENUES[id].name}` : null; });
-addPrompt(72, ({ tx, ty, mapId }) => {
+addPrompt(USE.ownUse, ({ tx, ty, tile, mapId }) => { const id = venueAt(mapId, tile, tx, ty); return id ? `Enter ${VENUES[id].name}` : null; });
+addPrompt(USE.fixture, ({ tx, ty, mapId }) => {
   const id = MAPS[mapId]?.venue;
   return id && piecesOf(id).some((q) => q.opens && tx >= q.x && tx < q.x + q.w && ty >= q.y && ty < q.y + q.h) ? 'Ask at the counter' : null;
 });

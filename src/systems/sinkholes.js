@@ -6,6 +6,7 @@
 import { G, mapNow } from '../core/game.js';
 import { on, emit, notify, retile, changed } from '../core/events.js';
 import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { SAND, SINKING, SINKHOLE, SINK } from '../data/sunken.js';
 import { playerTile } from './world.js';
@@ -46,8 +47,8 @@ export function sandTurn(dt) {
 }
 addWorldUpdater((dt) => { if (!G.paused) sandTurn(dt); });
 
-addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === SINKHOLE ? `Drop through the sinkhole (${SINK.drop[0]} to ${SINK.drop[1]} floors)` : null));
-addInteraction(72, ({ tile, mapId }) => {
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId === 'mine' && tile === SINKHOLE ? `Drop through the sinkhole (${SINK.drop[0]} to ${SINK.drop[1]} floors)` : null));
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'mine' || tile !== SINKHOLE) return false;
   drop(false);
   return true;

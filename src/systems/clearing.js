@@ -7,6 +7,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -191,8 +192,8 @@ function drop(drops) {
 const XP = { weeds: ['foraging', 1], stone: ['mining', 1], twig: ['foraging', 1], stump: ['foraging', 25], alder: ['foraging', 12], alderstump: ['foraging', 2],
   copperrock: ['mining', 5], ironrock: ['mining', 10], crate: ['foraging', 2], grass: ['foraging', 0], meteorite: ['mining', 25], boulder: ['mining', 15] };   // v218
 
-// Priority 62: above the sword (58) and the well (60), so any tool aimed at debris reaches it.
-addInteraction(62, ({ tx, ty, mapId, item }) => {
+// USE.debris: above the sword (weapon) and the well (refill), so any tool aimed at debris reaches it.
+addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   if (mapId !== 'farm') return false;
   const k = `${tx},${ty}`, d = G.S.debris[k];
   if (!d) return false;
@@ -255,8 +256,8 @@ function clearBlow(tx, ty, d, young, power) {
   changed();
 }
 
-// Planting an alder cone or a grass starter from the kit. Priority 56: just above placing crafted objects (55).
-addInteraction(56, ({ tx, ty, tile, mapId, item }) => {
+// Planting an alder cone or a grass starter from the kit. USE.sow: just above placing crafted objects (put).
+addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {
   if (item === 'kit' && PLACEABLES[G.S.kitSel]?.kind === 'grass' && G.S.kit[G.S.kitSel] > 0 && tile === 'g') {
     if (mapId !== 'farm' || !grassTile(tx, ty)) { notify('Grass grows on open farm grass and in the animal yards.'); return true; }
     G.S.kit[G.S.kitSel]--;
@@ -276,9 +277,9 @@ addInteraction(56, ({ tx, ty, tile, mapId, item }) => {
   return true;
 });
 
-// Fences, gates and paths. Priority 74: above opening placed objects (72) and fruit trees (73).
+// Fences, gates and paths. USE.onTop: above opening placed objects (fixture) and fruit trees (ownUse).
 const builtKind = (map, x, y) => PLACEABLES[G.S.placed[placeKey(map, x, y)]?.kind]?.kind;
-addInteraction(74, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.onTop, ({ tx, ty, mapId, item }) => {
   const key = placeKey(mapId, tx, ty), p = G.S.placed[key], kind = PLACEABLES[p?.kind]?.kind;
   if (!['fence', 'gate', 'floor'].includes(kind)) return false;
   if (item === 'axe' || item === 'pick') { if (!useEnergy(SWING)) return true; swingAt(tx, ty, item, () => { if (G.S.placed[key] === p) pickUp(tx, ty); }); return true; }   // v425: knocked loose as the tool lands
