@@ -78,7 +78,7 @@ src/
     personality.js    241: PERSONALITY, one entry a neighbour (word, manner, pace, pause, sit, chat, lean, idle, mood lines), bearing(id) (with defaults), MANNERS, NOTED (soaked, tired, early, late, by manner)
     stops.js          244: ROUNDS, the stops of each neighbour's round (tile, face, prop, what they say there, seasons), roundOf(key, day, season): a day's few, stopAt()
     stories.js        244: STORIES, a story each in five parts (after: later, heard: a friend's word on it), STORY (hearts, gap)
-    storyTurns.js     248: TURNS, your part in each story: what is missing and when (from, to, needs, items), their words for it, how the story ends then, and a deed they notice; DEEDS, the tests on the save
+    storyTurns.js     248: TURNS, your part in each story: what is missing and when (from, to, needs, items), their words for it, how the story ends then, and a deed they notice; DEEDS, the tests on the save; 250: ASK, how often the valley asks
     placeTalk.js      244: PLACE_TALK, what they say at work and at the Lantern
     villageWeather.js 134j: WASHING, SMOKE (cold hours, puffs, colour), SHUTTERS, PUDDLES, WATERING (who, until), WET_AFTERNOON (Lantern spots)
     neighbourTalk.js  134g: MEET (friends stop to chat), GREET (hello in passing), OVERHEAR, TOPIC_WEIGHTS, TALK_LINES (per topic; news lines), SHIPPED_NEWS, TAG

@@ -429,7 +429,7 @@ export function startTalk(n) {
   // 244: the next part of their own story, 248: or your part in it (systems/stories.js), when nothing else is on their mind, or on a second talk;
   // then what they are doing at this stop of their round (data/stops.js), once a day.
   const story = you || nth === 1 ? !festLine && !topic && !(partner && !nth) && storyToday(d.id, st, h, G.S.day, G.S) : null;
-  if (story) { story.tell(); changed(); emit('ui:talk', { npc: n, text: first + story.line, extra, mood: voice }); return; }
+  if (story) { story.tell(); markSaid(st, story.line); changed(); emit('ui:talk', { npc: n, text: first + story.line, extra, mood: voice }); return; }
   const here = stop && !c.stop && !topic && !festLine && !(partner && !nth) && (nth === 1 || (!nth && pick(G.S.day, d.seed, 31) < STOP_SAYS)) ? unsaid(stop.say, lately, pick(G.S.day, d.seed, 32)) : null;
   if (here) c.stop = true;
   // or, on a second talk, something about where they are (data/placeTalk.js)
