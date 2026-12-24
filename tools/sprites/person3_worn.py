@@ -19,7 +19,7 @@ import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, body_
 
 W, H = P.W, P.H
 ART = os.path.join(P.ROOT, 'art', 'person3')
-HAT_LINE = 15   # under a hat the hair keeps only its rows from here down (no hat on this sheet shows hair above it)
+HAT_LINE = 16   # under a hat the hair keeps only its rows from here down (no hat on this sheet shows hair above it)
 OPEN_HATS = ['garland', 'hood']   # drawn over the whole hair: a wreath sits on it, a hood shows the fringe
 # each outfit's cloth: the look colour its band is tinted to (data/people.js personParts: a coat's shirt band takes acc)
 OUTFIT_LAYER = {'dress': 'shirt', 'coat': 'shirt', 'overalls': 'pants', 'cardigan': 'acc', 'apron': 'acc',
