@@ -7,9 +7,9 @@
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
-import { CROPS_SHEET, FORAGE_SHEET } from '../data/sprites.js';
+import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted, frame } from './sheets.js';
-import { drawIcon } from './icons.js';
+import { drawIcon, drawGear, hasGearArt } from './icons.js';
 import { r } from './pixel.js';
 import { goodsPicture } from './goodsArt.js';   // 223
 
@@ -183,6 +183,7 @@ function outline(g) {
 // Returns true when drawn, false to fall back to a shape, or null when the sheet has not loaded yet.
 function ownArt(g, id, key, kind) {
   const crop = CROPS[key];
+  if (hasGearArt(key)) return drawGear(g, key);   // 254: rings, trinkets and the lodge's boots, as on the Gear tab
   if (id.startsWith('seed:') || kind === 'seed') { if (!crop && !CROPS[key.replace(/seeds?$/, '')]) return false; drawIcon(g, 'seeds', crop ? key : key.replace(/seeds?$/, '')); return ready('packet') || null; }
   if (id.startsWith('kit:') || kind === 'kit') { drawIcon(g, 'kit', key); return true; }
   if (crop && !crop.packet) {
@@ -209,9 +210,10 @@ const cache = {};
 export function iconURL(id, kind, { dark = false } = {}) {
   const key = dark ? `${id}|dark` : id;
   if (cache[key]) return cache[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  const size = hasGearArt(id) ? GEAR_SHEET.size : 16;
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const own = drawItem(cv.getContext('2d'), id, kind);
-  if (dark) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, 16, 16); }
+  if (dark) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, size, size); }
   const url = cv.toDataURL();
   if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
   return url;

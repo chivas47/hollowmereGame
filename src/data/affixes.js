@@ -40,6 +40,10 @@ export const rarityWeights = (level) => ({ common: 64, uncommon: 24 + level * 0.
 
 // Drops (Stardew: a mine creature rarely drops a ring or boots; floor chests hold weapons, boots and rings):
 // creature: the share of defeats that drop a piece (an elite's three times); chest: of reward and treasure chests.
+// 254: the item level of drops outside the mines: a low one, but where a boss guards the way (239's measured runs) as
+// strong as the gear it takes to get there: the Hollow's floor 70 for the Briarwild, the Cavern for the catacombs.
+export const GROUND_LEVEL = 10;
+export const MAP_LEVEL = Object.freeze({ briarwild: 70, crypt: 100 });
 export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3, boss: 1 });
 // What a piece salvages into (cinder shards: the forge's and, in 128e, the reforge's currency).
 export const SALVAGE = Object.freeze({ common: 1, uncommon: 2, rare: 4, epic: 8 });
