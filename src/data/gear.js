@@ -69,3 +69,10 @@ export const GEAR_BASES = Object.freeze({
   ...Object.fromEntries(Object.entries(ARMOR).map(([k, a]) => [k, own({ hands: 0, ...a, ...(a.adds ? { adds: own({ ...a.adds }) } : {}), stats: own(a.stats.map(own)) })])),
 });
 export const isGear = (k) => Object.prototype.hasOwnProperty.call(GEAR_BASES, k);
+// 257: a piece in a sentence: "a leather vest", "an iron helm", "a rare pair of iron gauntlets". Every notice that
+// gives a piece asks here, so a new base reads right without a word written for it.
+const PAIRS = ['boots', 'gloves'];
+export function aPiece(base, rarity = null) {
+  const b = GEAR_BASES[base], words = `${rarity ? `${RARITY_NAMES[rarity].toLowerCase()} ` : ''}${PAIRS.includes(b.kind) ? 'pair of ' : ''}${b.name.toLowerCase()}`;
+  return `${/^[aeiou]/.test(words) ? 'an' : 'a'} ${words}`;
+}

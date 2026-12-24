@@ -5,11 +5,12 @@ import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { WEAPONS, RINGS } from '../data/weapons.js';
 import { CLOTHES } from '../data/clothing.js';
-import { GEAR_BASES } from '../data/gear.js';
+import { GEAR_BASES, aPiece } from '../data/gear.js';
 import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP, GROUND_LEVEL, MAP_LEVEL, BAND_GEAR, BAND_SHARE } from '../data/affixes.js';
 import { ATTRIBUTES } from '../data/attributes.js';
+import { theCreature } from '../data/monsters.js';
 import { MINE, floorBand } from './mine.js';
-import { giveGear, describePiece, LOST } from './gear.js';
+import { giveGear, LOST } from './gear.js';
 
 const pick = (weights, roll) => {
   const list = Object.entries(weights).filter(([, w]) => w > 0), total = list.reduce((t, [, w]) => t + w, 0);
@@ -77,10 +78,7 @@ export function rollPiece({ level = 1, elite = false, boss = false, base = null,
 // Rolls a piece and gives it (to the gear bag, or the lost and found if it is full); says so. Returns its uid.
 export function dropGear(opts, how, roll = Math.random) {
   const p = rollPiece(opts, roll), uid = giveGear(p.base, p);
-  if (uid && uid !== LOST) {
-    const d = describePiece(uid), a = /^[aeiou]/i.test(d.rarityName) ? 'an' : 'a', pair = GEAR_BASES[p.base].kind === 'boots' ? ' pair of' : '';
-    notify(`${how} ${a} ${d.rarityName.toLowerCase()}${pair} ${d.name.toLowerCase()}!`);
-  }
+  if (uid && uid !== LOST) notify(`${how} ${aPiece(p.base, p.rarity)}!`);
   return uid;
 }
 
@@ -91,5 +89,5 @@ on('monster:slain', ({ kind, map, floor, elite, boss }) => {
   if (!G.S?.gear) return;
   const level = map === 'mine' ? MINE.eff || floor || GROUND_LEVEL : MAP_LEVEL[map] ?? GROUND_LEVEL;
   const chance = boss ? GEAR_DROPS.boss : GEAR_DROPS.creature * (elite ? GEAR_DROPS.elite : 1);
-  if (Math.random() < chance) dropGear({ level, elite, boss, band: map === 'mine' ? floorBand() : null }, `The ${(kind || 'creature').replace(/^the /i, '')} dropped`);
+  if (Math.random() < chance) dropGear({ level, elite, boss, band: map === 'mine' ? floorBand() : null }, `${theCreature(kind)} dropped`);
 });

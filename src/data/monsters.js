@@ -318,6 +318,9 @@ export function statAt(kind, stat, floor) {
 }
 export const statsAt = (kind, floor) => ({ hp: statAt(kind, 'hp', floor), dmg: statAt(kind, 'dmg', floor), speed: statAt(kind, 'speed', floor) });
 
+// 257: a creature as a sentence about it starts: "The bone walker"; one with a name of its own keeps it: "The Tomb King".
+export const theCreature = (kind) => { const n = MONSTERS[kind]?.name || 'creature'; return /^The /.test(n) ? n : `The ${n.toLowerCase()}`; };
+
 export const livesIn = (kind, zone) => MONSTERS[kind].zones.includes(zone);
 // The Smoke Peak shares the Ember Vent's creatures.
 const zoneOf = (zone) => zone;   // v390: the Smoke Peak has its own kinds (it shared the Vent's until roadmap 123a)
