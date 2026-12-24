@@ -107,8 +107,8 @@ export function drawFace(c, px, py, dir, look, kind, k) {
   const mouth = side ? [at(MR)] : MD.map((d) => X + d);
   if (kind === 'happy') {   // eyes creased up into arcs (the top a pixel up, its outer foot down), a smile, pink cheeks
     const out = side ? [at(ER[0] - 1)] : [X + ED[0] - 1, X + ED[ED.length - 1] + 1];
-    for (const ex of eyes) { shutEye(c, ex, Y, side, look.skin); r(c, ex, Y + E, 1, 1, LID); }
-    for (const ox of out) r(c, ox, Y + E + 1, 1, 1, LID);
+    for (const ex of eyes) { shutEye(c, ex, Y, side, look.skin); r(c, ex, Y + E + 1, 1, 1, LID); }   // 242: a row under the fringe, or the lids are lost in it
+    for (const ox of out) r(c, ox, Y + E + 2, 1, 1, LID);
     for (const mx of mouth) r(c, mx, Y + M, 1, 1, MOUTH);
     for (const cx of side ? [at(CR)] : CD.map((d) => X + d)) r(c, cx, Y + C, 1, 1, BLUSH);
   } else if (kind === 'sad') {   // lids heavy, the mouth dropped to the chin's row, a tear sliding from the eye

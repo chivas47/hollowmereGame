@@ -114,6 +114,7 @@ def frames_of(body, hair):
 # touching the iris is the iris too, and takes a darker shade of the eye colour. The lid line (near-black, or violet
 # like the left eye's) stays ink.
 def maroon(c):
+    if tuple(c[:3]) in SPLIT.PAINT: return False   # 242: paint with a part of its own (the face's outline beside a side view's iris)
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return (h * 360 >= 300 or h * 360 < 20) and 0.15 <= l < 0.45 and s > 0.3
 
@@ -227,8 +228,9 @@ def anchors(st):
     ed, er, el = ([x - CX for x in eyes(px, side)] for px, side in ((d, False), (r, True), (st['left'], True)))   # the left view is drawn, not mirrored
     eye, n = rows[0] - H, len(rows)
     return {'eye': eye, 'eyeRows': n, 'eyes': {'down': ed, 'right': er, 'left': el, 'up': []},
-            'mouth': eye + n + 1, 'mouths': {'down': [-1, 0], 'right': [max(er) + 1], 'left': [min(el) - 1], 'up': []},
-            'cheek': eye + n, 'cheeks': {'down': [min(ed) - 1, max(ed) + 1], 'right': [max(er)], 'left': [min(el)], 'up': []},
+            'mouth': eye + n,   # 242: the new head's chin is a row nearer the eyes
+             'mouths': {'down': [-1, 0], 'right': [max(er) + 1], 'left': [min(el) - 1], 'up': []},
+            'cheek': eye + n - 1, 'cheeks': {'down': [min(ed) - 1, max(ed) + 1], 'right': [max(er)], 'left': [min(el)], 'up': []},
             'head': [min(hair) - CX, max(hair) - CX], 'hem': max(shirt) - H, 'shoulders': min(shirt), 'hips': min(pants), 'seat': 2}
 
 def hand_points(px, side=False):

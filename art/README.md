@@ -28,6 +28,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `fitted-body.png`, `fitted.json` | written by the build, not to paint: the body the outfits and poses were last fitted to, and which of them are still as their script drew them |
 | `body-child.png`, `body-<type>.png` | the child, and the body types (slim, broad, round, tall, petite) |
 | `hair.png` | the bald scalp, then one row per hair style and beard |
+| `hair-reference.png` | 242: Nuno's hair sheet at its own pixels; `tools/sprites/head_from_reference.py` draws `hair.png` and the head and torso of `body.png` from it (running it again overwrites paint on those) |
 | `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
 | `hats.png`, `extras.png` | hats; glasses, the scarf, jewels and the satchel |
 | `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats |
