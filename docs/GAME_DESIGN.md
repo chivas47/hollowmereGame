@@ -1426,6 +1426,25 @@ Item level: the strength of the depth where a piece dropped (Hollow floor n: n; 
 | Rare | 2 | 9 | 18 | 4 |
 | Epic | 3 | 1 | 4.75 | 8 |
 
+Bands (255): a third of the gear dropped in a mine band is drawn evenly from its own list, as far as the depth allows it; the rest is anything the depth allows (data/affixes.js BAND_GEAR; the Deep and the Abyss go by the band they borrow).
+
+| Band | Favours |
+|---|---|
+| Rootways | Moss ring, Slime ward, Leather cap, Wooden buckler, Ash staff, Amber tooth |
+| Flooded Galleries | Tide ring, Shell ring, Shell charm, Venom gland, Serpent fang |
+| Frost Halls | Work gloves, Field boots, Frost shard, Frost rod |
+| Bone Crypts | Mourner's ring, Leech ring, Guardian ring, Scholar's tome |
+| Magma Rifts | Ember ring, Ember boots, Ember locket, Ember core, Blast ring |
+| Crystal Hollows | Glow ring, Crystal staff, Storm glass, Moon pendant |
+| Drifts | Savage ring, Thief's ring, Amber tooth, Dune blade |
+| Buried Streets | Mourner's ring, Guardian ring, Thief's ring, Scholar's tome |
+| Umbrite Veins | Umbrite cuirass, Deepstone helm, Deepstone boots, Storm glass |
+| Drowned Necropolis | Tide ring, Shell ring, Mourner's ring, Leech ring |
+| Slag Galleries | Ember ring, Ember boots, Ember locket, Ember core |
+| Bellows | Iron gauntlets, Iron cuirass, Tower shield, Stone mallet, Ember core |
+| Ash Slopes | Ember ring, Ember boots, Ember core, Blast ring |
+| Smoke Crown | Storm glass, Moon pendant, Lantern moth, Magpie charm |
+
 An elite draws twice and keeps the better; a boss never drops less than rare. Drops: 1.5% of creature defeats (elites 4.5%), every boss, 30% of mine chests. Item level is the floor's strength in the mines, 70 in the Briarwild, 100 in the catacombs and 10 anywhere else (254: MAP_LEVEL). Affix tiers by item level (1: from 0, 2: from 40, 3: from 100), e.g. attack +3-5% / 5-8% / 8-12%, critical chance +2-3% / 3-5% / 5-8%, defense +1 / 1-2 / 2-3, speed +2-3% / 3-5% / 5-7%, resistances 8-12% / 12-18% / 18-25%, a skill +1 / +1 / +1-2 (data/affixes.js has them all). A full gear bag sends new pieces to the lost and found at the town hall.
 
 ### Creatures' debuffs (v397, roadmap 127)
