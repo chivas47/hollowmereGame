@@ -10,6 +10,7 @@ import { MAPS, sizeOf } from '../data/maps.js';
 import { SEASONAL, SEASONAL_MAX } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { lean } from './wind.js';
+import { TILE } from '../data/tiles.js';
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 let bits = [], src = { key: null, trees: [], grass: [] };
@@ -20,7 +21,7 @@ on('tiles:changed', () => { src.key = null; });   // v381
 function sources() {
   if (src.key === mapNow()) return src;
   const trees = [], grass = [];
-  MAPS[mapNow()].grid.forEach((row, y) => [...row].forEach((t, x) => { if (t === 'T') trees.push([x, y]); else if (t === 'g') grass.push([x, y]); }));
+  MAPS[mapNow()].grid.forEach((row, y) => [...row].forEach((t, x) => { if (t === TILE.tree) trees.push([x, y]); else if (t === TILE.grass) grass.push([x, y]); }));
   return (src = { key: mapNow(), trees, grass });
 }
 

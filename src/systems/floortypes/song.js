@@ -8,17 +8,18 @@ import { CRYSTAL } from '../../data/hollow.js';
 import { standOn } from '../hollowGen.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, along, openExits, finish } from '../floorKit.js';
+import { TILE } from '../../data/tiles.js';
 
 const NOTE = ['the small, high crystal', 'the middle one', 'the large, deep one'];
 defineFloor('song', {
   layout({ g, spots, roll }) {
     if (spots.length < 10) return;
-    g.forEach((row) => row.forEach((t, x) => { if (CRYSTAL.song.includes(t)) row[x] = 'f'; }));   // the band's vault song gives way to this one
+    g.forEach((row) => row.forEach((t, x) => { if (CRYSTAL.song.includes(t)) row[x] = TILE.caveFloor; }));   // the band's vault song gives way to this one
     let tablet = null;
     for (let i = 0; i < 20 && !tablet; i++) { const s = along(spots, 0.25, roll); if (standOn(g, s[0], s[1], TABLET)) tablet = s; }
     let placed = 0;
     for (const share of [0.45, 0.7, 0.92]) for (let i = 0; i < 20; i++) { const s = along(spots, share, roll); if (standOn(g, s[0], s[1], CRYSTAL.song[placed])) { placed++; break; } }
-    if (!tablet || placed < 3) { const [x, y] = along(spots, 0.8, roll); if (g[y][x] === 'f') openExits(x, y, roll); return; }   // no room: a plain way down
+    if (!tablet || placed < 3) { const [x, y] = along(spots, 0.8, roll); if (g[y][x] === TILE.caveFloor) openExits(x, y, roll); return; }   // no room: a plain way down
     state().song = { order: [0, 1, 2].map((i) => [i, roll()]).sort((a, b) => a[1] - b[1]).map(([i]) => i), at: 0, tablet };
   },
   tiles: { [TABLET]: { use: () => { const s = state().song; notify(s ? `Carved in the stone, three crystals one after another: ${s.order.map((i) => NOTE[i]).join(', then ')}.` : 'The carving is worn away.'); }, prompt: () => 'Read the tablet' } },
@@ -34,7 +35,7 @@ export function songStrike(i) {
   s.at++; emit('sfx', 'chime');
   if (s.at < 3) { notify(`The crystal rings and holds its note (${s.at} of 3).`); return false; }
   s.done = true;
-  grid().forEach((row) => row.forEach((t, x) => { if (t === CRYSTAL.seal) row[x] = 'f'; }));   // a vault on the floor opens with the song too
+  grid().forEach((row) => row.forEach((t, x) => { if (t === CRYSTAL.seal) row[x] = TILE.caveFloor; }));   // a vault on the floor opens with the song too
   finish(s.tablet[0], s.tablet[1], 'The three notes ring out together, and the floor by the tablet opens onto a ladder down!');
   return true;
 }

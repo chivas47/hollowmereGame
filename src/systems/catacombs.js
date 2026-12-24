@@ -28,6 +28,7 @@ import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
 import { drawFlame, drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
+import { TILE } from '../data/tiles.js';
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
   cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() });
@@ -76,9 +77,9 @@ export function setPieces() {
   BARROW.lamps.forEach(([x, y], i) => set('barrow', x, y, bierOpen() || run.lamps.has(i) ? LAMP_LIT : LAMP));
   for (const [x, y] of BARROW.gate) set('barrow', x, y, bierOpen() ? GATE_OPEN : GATE);
   for (const [map, list] of Object.entries(COFFINS)) for (const [x, y] of list) set(map, x, y, run.burst.has(`${map}:${x},${y}`) ? COFFIN_OPEN : COFFIN);
-  set('crypt', CATA.loose.x, CATA.loose.y, d.yard.loose ? 'f' : LOOSE);
+  set('crypt', CATA.loose.x, CATA.loose.y, d.yard.loose ? TILE.caveFloor : LOOSE);
   set('crypt', CATA.hoard.x, CATA.hoard.y, d.yard.hoard ? CHEST_OPEN : CHEST);
-  for (const k of CRUMBLES) { const [x, y] = k.split(',').map(Number); set('crypt', x, y, c.gallery ? 'f' : run.fallen.has(k) ? PIT : CRUMBLE); }
+  for (const k of CRUMBLES) { const [x, y] = k.split(',').map(Number); set('crypt', x, y, c.gallery ? TILE.caveFloor : run.fallen.has(k) ? PIT : CRUMBLE); }
   emit('world:changed', ['tangle', 'mournfield', 'barrow', 'crypt']);
 }
 on('game:loaded', () => {
@@ -93,7 +94,7 @@ export const tileOf = (who = me()) => [Math.floor(who.x / T), Math.floor(who.y /
 // The open tile nearest (x, y) on the map that is not solid, not an exit, not a trap; and, if given, at least `away`
 // tiles from the farmer.
 function openNear(map, x, y, away = 0) {
-  const g = MAPS[map].grid, [px, py] = tileOf(), ok = (a, b) => { const t = g[b]?.[a]; return t !== undefined && !SOLID.has(t) && t !== 'E' && t !== CRUMBLE && t !== SPIKES && Math.hypot(a - px, b - py) >= away; };
+  const g = MAPS[map].grid, [px, py] = tileOf(), ok = (a, b) => { const t = g[b]?.[a]; return t !== undefined && !SOLID.has(t) && t !== TILE.exit && t !== CRUMBLE && t !== SPIKES && Math.hypot(a - px, b - py) >= away; };
   for (let rad = 0; rad < 8; rad++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) === rad && ok(x + dx, y + dy)) return [x + dx, y + dy];
   }
@@ -429,10 +430,10 @@ const O = OSSUARY_DARK, OSSUARY = CATA.zones.find((z) => z.id === 'ossuary').rec
 addDark(({ mapId }) => (!IN[mapId] ? null : [{ rgb: DARK.rgb, alpha: DARK.alpha }, ...(mapId === 'crypt' ? [{ rgb: O.rgb, alpha: O.alpha, rect: OSSUARY }] : [])]));
 const flame = (x, y, { r, cut }, a = 0.3) => ({ x, y, r: r * T, cut, shape: SHAPES.sconce, flick: 0.12, rate: 7, ph: (x * 0.7 + y * 0.3) % 6.283,
   glow: { rgb: O.sconce.glow.rgb, a, r: r * T * 0.7, shape: SHAPES.linear }, walls: true, fixed: true });
-const wallAt = (g, x, y) => g[y]?.[x] === 'X';
+const wallAt = (g, x, y) => g[y]?.[x] === TILE.caveWall;
 const candles = (mapId) => memoGrid(mapId, 'candles', (g) => [
   ...(MAPS[mapId].pieces || []).filter((p) => p.kind === 'candles').map((p) => flame(p.x * T + 8, p.y * T + 6, DARK.candles)),
-  ...g.flatMap((row, y) => row.flatMap((t, x) => (t === 'X' && !wallAt(g, x, y + 1) && wallAt(g, x, y - 1) && g[y + 1]?.[x] !== undefined
+  ...g.flatMap((row, y) => row.flatMap((t, x) => (t === TILE.caveWall && !wallAt(g, x, y + 1) && wallAt(g, x, y - 1) && g[y + 1]?.[x] !== undefined
     && [0, 1].some((s) => nicheAt(x, y, s) === 'candle') ? [flame(x * T + 8, y * T + 20, DARK.niche, 0.22)] : []))),
   ...(STAIRS[mapId] || []).map(([x, y]) => ({ x: x * T + 8, y: y * T + 8, r: DARK.stair.r * T, cut: DARK.stair.cut, shape: SHAPES.sconce, glow: { rgb: '170,190,230', a: 0.16, r: DARK.stair.r * T * 0.7 }, walls: true, fixed: true })),
 ]);

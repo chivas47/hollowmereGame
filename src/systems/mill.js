@@ -10,6 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { placePlayer } from './world.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 export function millIn(k, n) {
   const S = me();
@@ -55,8 +56,8 @@ on('game:loaded', () => { if (mapNow() === 'shed' && !built('shed')) placePlayer
 // USE.fixture, the band for things you open.
 addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'farm') return false;
-  if (tile === 'm') { if (built('mill')) emit('ui:mill'); else notify('Bram is still building the mill.'); return true; }
-  if (tile === 's') { if (built('shed')) enterShed(); else notify('Bram is still building the shed.'); return true; }
-  if (tile === 'k') { notify(built('clocktower') ? 'The clock tower keeps perfect time. Nothing creeps onto the farm any more.' : 'Bram is still building the clock tower.'); return true; }
+  if (tile === TILE.mill) { if (built('mill')) emit('ui:mill'); else notify('Bram is still building the mill.'); return true; }
+  if (tile === TILE.shed) { if (built('shed')) enterShed(); else notify('Bram is still building the shed.'); return true; }
+  if (tile === TILE.clockTower) { notify(built('clocktower') ? 'The clock tower keeps perfect time. Nothing creeps onto the farm any more.' : 'Bram is still building the clock tower.'); return true; }
   return false;
 });

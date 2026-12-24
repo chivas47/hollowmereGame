@@ -12,6 +12,7 @@ import { CRYSTAL } from '../data/hollow.js';
 import { crackGeode, GEODES } from './treasure.js';
 import { MINE } from './mine.js';
 import { songStrike } from './floortypes/song.js';   // v379: a great song's floor (v380: its own module)
+import { TILE } from '../data/tiles.js';
 
 let song = 0;   // how many of the song's notes are struck in order
 on('mine:floor', () => { song = 0; });
@@ -30,7 +31,7 @@ export function strike(tile) {
   if (song < CRYSTAL.song.length) { notify(`The crystal rings ${CRYSTAL.notes[i]}, and keeps ringing.`); return false; }
   song = 0;
   const seals = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === CRYSTAL.seal) { row[x] = 'f'; seals.push([x, y]); } }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === CRYSTAL.seal) { row[x] = TILE.caveFloor; seals.push([x, y]); } }));
   emit('sfx', 'levelup'); retile('mine', seals);
   notify('The three notes ring together, and somewhere a crystal seal shatters!');
   changed();

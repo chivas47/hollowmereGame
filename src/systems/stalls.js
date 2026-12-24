@@ -9,8 +9,9 @@ import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { STALLS } from '../data/stalls.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
-export const STALL = 'ʂ';   // the stall's grid letter (solid, drawn by render/tiles.js stall)
+export const STALL = TILE.marketStall;   // the stall's tile (drawn by render/tiles.js stall)
 
 export const stallsBuilt = (S = me()) => !!S.projects?.stalls;
 export const stallsOpen = (S = me()) => stallsBuilt(S) && (S.day - 1) % 7 === STALLS.wd && S.time >= STALLS.open && S.time < STALLS.close;

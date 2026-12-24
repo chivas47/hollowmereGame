@@ -24,6 +24,7 @@ import { hpCap } from './afflictions.js';
 import { buff } from './buffs.js';
 import { skillLevel } from './skills.js';
 import { SKILLS } from '../data/skills.js';
+import { TILE } from '../data/tiles.js';
 export { buff, luck, speedMult, attackMult } from './buffs.js';
 
 export const knows = (k) => G.S.recipes.includes(k);
@@ -114,8 +115,8 @@ export const fortune = (l) => (l > 0.07 ? 'The spirits are very happy today.' : 
 
 // Stove and fridge. USE.furnishing: above the farmhouse's flavour lines (building).
 addInteraction(USE.furnishing, ({ tile, mapId }) => {
-  if (mapId !== 'house' || (tile !== 'o' && tile !== 'n')) return false;
-  emit(tile === 'o' ? 'ui:cook' : 'ui:fridge');
+  if (mapId !== 'house' || (tile !== TILE.stove && tile !== TILE.fridge)) return false;
+  emit(tile === TILE.stove ? 'ui:cook' : 'ui:fridge');
   return true;
 });
 

@@ -3,10 +3,11 @@
 // pieces: floor plan pieces (data/interiors.js) you sit on; shapes: your own furniture (data/furniture.js) by shape;
 // tiles: outdoor seat tiles (the village green's benches). A piece's dir says which way it faces; a stool has none,
 // so you keep facing the way you came. rot: a placed seat's facing by its turn (render/sprites.js drawFurniture).
+import { TILE } from './tiles.js';
 export const SEATS = {
   pieces: ['chair', 'stool', 'bench', 'sofa', 'armchair'],
   shapes: ['chair', 'stool', 'sofa', 'armchair'],
-  tiles: { 'ƀ': 'down', 'ɓ': 'right', 'ɗ': 'left' },   // v356: side-on benches either side of the village square
+  tiles: { [TILE.bench]: 'down', [TILE.benchRight]: 'right', [TILE.benchLeft]: 'left' },   // v356: side-on benches either side of the village square
   rot: ['down', 'right', 'up', 'left'],
   push: 0.3,     // seconds walking into a seat before you sit (Stardew sits you on the bump; a beat avoids sitting by accident)
   drop: 3,       // pixels the body sits lower than standing

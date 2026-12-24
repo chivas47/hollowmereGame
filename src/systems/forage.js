@@ -16,6 +16,7 @@ import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
 import { luck } from './buffs.js';
+import { TILE } from '../data/tiles.js';
 
 const AREA = 'wilds';
 
@@ -26,7 +27,7 @@ export function spawnForage() {
   const spots = FORAGE_PER_DAY + lilies + (has('tracker') ? 2 : 0);   // v34: tracker
   for (let guard = 0; pool.length && out.length < spots && guard < 600; guard++) {
     const x = 1 + (Math.random() * (grid[0].length - 2) | 0), y = 1 + (Math.random() * (grid.length - 2) | 0);
-    if (grid[y][x] !== 'g' || out.some((f) => f.x === x && f.y === y)) continue;
+    if (grid[y][x] !== TILE.grass || out.some((f) => f.x === x && f.y === y)) continue;
     out.push({ x, y, type: out.length < lilies ? 'mistlily' : pool[Math.random() * pool.length | 0] });
   }
   G.S.forage = out; G.S.forageDay = G.S.day;
@@ -48,20 +49,20 @@ export function spawnForage() {
 const marked = new Set();
 function unmarkWeeds() {
   const g = MAPS[AREA].grid;
-  marked.forEach((k) => { const [x, y] = k.split(',').map(Number); if (g[y]?.[x] === 'Y') g[y][x] = 'g'; });
+  marked.forEach((k) => { const [x, y] = k.split(',').map(Number); if (g[y]?.[x] === TILE.placed) g[y][x] = TILE.grass; });
   marked.clear();
 }
 function markWeeds() {
   unmarkWeeds();
   const g = MAPS[AREA].grid;
-  for (const w of G.S.wildWeeds || []) if (g[w.y]?.[w.x] === 'g') { g[w.y][w.x] = 'Y'; marked.add(`${w.x},${w.y}`); }
+  for (const w of G.S.wildWeeds || []) if (g[w.y]?.[w.x] === TILE.grass) { g[w.y][w.x] = TILE.placed; marked.add(`${w.x},${w.y}`); }
   emit('world:changed', AREA);
 }
 
 // A solid weed may not grow where it would get in anyone's way: not on a neighbour's spot, not beside anything but
 // open grass and scenery (so never beside a path, an exit, a door, a building or something you placed, like the two
 // tiles either side of the Hollow's mouth path), and never where it would cut any open ground off from the exits.
-const BESIDE_OK = new Set(['g', 'T', 'R', 'O', ...Object.values(PROP_TILES)]);
+const BESIDE_OK = new Set([TILE.grass, TILE.tree, TILE.rock, TILE.water, ...Object.values(PROP_TILES)]);
 let spots = null;   // neighbours' spots in the Wilds over a year of schedules, worked out once
 function npcSpots() {
   if (spots) return spots;
@@ -72,7 +73,7 @@ function npcSpots() {
 // Open tiles reachable from the Wilds' exits with these weeds standing (the grid with no weeds marked).
 function reachable(g, weeds) {
   const stop = new Set(weeds.map((w) => `${w.x},${w.y}`)), seen = new Set(), q = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'E') { seen.add(`${x},${y}`); q.push([x, y]); } }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.exit) { seen.add(`${x},${y}`); q.push([x, y]); } }));
   for (let i = 0; i < q.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const x = q[i][0] + a, y = q[i][1] + b, k = `${x},${y}`, t = g[y]?.[x];
     if (t === undefined || seen.has(k) || stop.has(k) || (SOLID.has(t) && !marked.has(k))) continue;
@@ -82,7 +83,7 @@ function reachable(g, weeds) {
 }
 export function weedMayGrow(x, y, weeds = []) {
   const g = MAPS[AREA].grid, k = `${x},${y}`;
-  if ((g[y]?.[x] !== 'g' && !marked.has(k)) || weeds.some((w) => w.x === x && w.y === y) || npcSpots().has(k)) return false;
+  if ((g[y]?.[x] !== TILE.grass && !marked.has(k)) || weeds.some((w) => w.x === x && w.y === y) || npcSpots().has(k)) return false;
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const t = g[y + b]?.[x + a];
     if (!BESIDE_OK.has(t) && !marked.has(`${x + a},${y + b}`)) return false;
@@ -127,7 +128,7 @@ addInteraction(USE.gather, ({ tx, ty, mapId }) => {
   return true;
 });
 addInteraction(USE.noSoil, ({ tile, mapId, item }) => {
-  if (mapId === AREA && tile === 'g' && item === 'hoe') { notify('The ground here is too rooty to farm.'); return true; }
+  if (mapId === AREA && tile === TILE.grass && item === 'hoe') { notify('The ground here is too rooty to farm.'); return true; }
   return false;
 });
 

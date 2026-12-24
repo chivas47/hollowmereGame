@@ -5,7 +5,8 @@
 // seed (systems/mine.js genFloor), each tile through standOn, so nothing is ever cut off from the landing; solid, an
 // object to the route checks (data/mineTiles.js). Never on a landmark or a lair (they are hand-built). Drawn by
 // render/setPieces.js; nothing is saved (floors are rebuilt every visit).
-export const PIECE = 'ʢ';   // a tile of a set-piece
+import { TILE } from './tiles.js';
+export const PIECE = TILE.setPiece;   // a tile of a set-piece
 // Each kind's size in tiles [w, h].
 export const PIECE_SIZE = {
   trunk: [3, 2], stump: [2, 2], head: [2, 2], column: [1, 2], icefall: [2, 2], sarcophagus: [2, 1],

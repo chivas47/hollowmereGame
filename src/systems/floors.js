@@ -18,6 +18,7 @@ import { MINE, onLayout, onWayDown } from './mine.js';
 import { floorType } from './floorTypes.js';
 import { here, state, grid, walkable, along, openExits } from './floorKit.js';
 import './floortypes/index.js';
+import { TILE } from '../data/tiles.js';
 
 const typed = () => mapNow() === 'mine' && zoneOf(MINE.zone).types && here.type;
 const current = () => (typed() ? floorType(here.type) : null);
@@ -31,7 +32,7 @@ onLayout(({ g, zone, type, roll }) => {
   if (!zoneOf(zone).types) return;
   floorType(type)?.layout?.({ g, spots: walkable(g), roll });
   const standing = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'L' && !MINE.exits.some((e) => e.x === x && e.y === y)) standing.push([x, y]); }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.ladderDown && !MINE.exits.some((e) => e.x === x && e.y === y)) standing.push([x, y]); }));
   for (const [x, y] of standing) openExits(x, y, roll);
 });
 // After the creatures come: the type's own setup, then the rule that every floor has a way down.
@@ -58,7 +59,7 @@ addInteraction(USE.onTop, (ctx) => {
 });
 addPrompt(USE.onTop, (ctx) => {
   if (ctx.mapId !== 'mine') return null;
-  if (ctx.tile === 'L' && zoneOf(MINE.zone).types) {
+  if (ctx.tile === TILE.ladderDown && zoneOf(MINE.zone).types) {
     const e = MINE.exits.find((x) => x.x === ctx.tx && x.y === ctx.ty);
     return e ? `Climb down: ${e.type ? FLOORS[e.type].name : zoneOf(MINE.zone).bands?.of(MINE.floor + 1)[e.special]?.name || 'down'}` : null;
   }
@@ -79,7 +80,7 @@ export const hasKey = () => !!state().key;
 addLayer(96, (c) => {
   if (mapNow() !== 'mine' || !zoneOf(MINE.zone).types) return;
   for (const e of MINE.exits || []) {
-    if (MAPS.mine.grid[e.y]?.[e.x] !== 'L') continue;
+    if (MAPS.mine.grid[e.y]?.[e.x] !== TILE.ladderDown) continue;
     drawSign(c, e.x * T + 8, e.y * T - 9, floorType(e.type)?.icon || STAR, !!(e.type && FLOORS[e.type].reward));
   }
 });

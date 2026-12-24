@@ -6,6 +6,7 @@
 // Nothing here is saved.
 import { ROCKS } from './minerals.js';
 import { DEADTREE } from './duskmarch.js';
+import { TILE } from './tiles.js';
 
 // Things that move or are placed, by kind: { w, h, a?, dx? (feet right of the point drawn at), dy? (below it) }.
 export const CASTERS = {
@@ -36,9 +37,9 @@ export const creatureCaster = ([dx, w, a]) => ({ w, h: Math.round(w * 1.7), a: a
 const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 },   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
   DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
 export const TILE_CASTERS = {
-  open: { T: TREE, R: ROCK, [DEADTREE]: DEAD },
-  walled: { T: TREE },   // 235: the quarry's border is its rock wall, not boulders
-  cave: { T: TREE, R: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
+  open: { [TILE.tree]: TREE, [TILE.rock]: ROCK, [DEADTREE]: DEAD },
+  walled: { [TILE.tree]: TREE },   // 235: the quarry's border is its rock wall, not boulders
+  cave: { [TILE.tree]: TREE, [TILE.rock]: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
 };
 export const tileCastersOf = (map) => (map?.plan || map?.base === 'house' ? null : map?.base === 'cave' ? TILE_CASTERS.cave : !map?.base ? (map?.walled ? TILE_CASTERS.walled : TILE_CASTERS.open) : null);
 // A set-piece (data/setPieces.js, on map.pieces: { x, y, w, h } in tiles) stands on its bottom row.

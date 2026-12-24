@@ -17,6 +17,7 @@ import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT, WEED_DROPS } from '../data/dusk
 import { spawnSlimes, slimes, monstersOn } from './monsters.js';
 import { addItem } from './quality.js';
 import { burst } from './animation.js';
+import { TILE } from '../data/tiles.js';
 
 // Every weed tile as the maps were built, so they can be put back each morning.
 const SOWN = Object.fromEntries(DUSK_MAPS.map((id) => [id, MAPS[id].grid.flatMap((row, y) => row.flatMap((t, x) => (t === WEED ? [`${x},${y}`] : [])))]));
@@ -26,7 +27,7 @@ function apply() {
   const S = me(), cut = S?.cutWeeds || {};
   for (const id of DUSK_MAPS) {
     const g = MAPS[id].grid, gone = new Set(cut[id] || []);
-    for (const k of SOWN[id]) { const [x, y] = k.split(',').map(Number); g[y][x] = gone.has(k) ? 'g' : WEED; }
+    for (const k of SOWN[id]) { const [x, y] = k.split(',').map(Number); g[y][x] = gone.has(k) ? TILE.grass : WEED; }
     // forage never sits under a clump that grew back
     if (S?.areaForage?.[id]) S.areaForage[id] = S.areaForage[id].filter((f) => g[f.y][f.x] !== WEED);
   }
@@ -41,7 +42,7 @@ on('day:start', regrow);
 export function cutWeed(id, x, y) {
   const g = MAPS[id]?.grid, S = me();
   if (g?.[y]?.[x] !== WEED) return false;
-  g[y][x] = 'g';
+  g[y][x] = TILE.grass;
   (S.cutWeeds[id] ||= []).push(`${x},${y}`);
   const px = x * T + 8, py = y * T + 10;
   burst(px, py, ['#3f7a33', '#6aa64a', '#2f5a2a', '#a8c070'], 12, { speed: 55, up: 45, size: 2, life: 0.5, gravity: 160, shrink: true });

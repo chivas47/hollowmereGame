@@ -4,13 +4,14 @@ import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { Brush } from './brush.js';
 import { PIER, SEA_ROCK } from '../data/beach.js';
+import { TILE } from '../data/tiles.js';
 
 const is = (p, x, y, t) => p.grid?.[y]?.[x] === t;
-const onLand = (p, x, y) => ['P', 'g', 'z'].includes(p.grid?.[y]?.[x]);   // 215: the mere's dock comes ashore at its south end
+const onLand = (p, x, y) => [TILE.path, TILE.grass, TILE.sand].includes(p.grid?.[y]?.[x]);   // 215: the mere's dock comes ashore at its south end
 // Planks laid across, a beam and mooring posts along each open side, piles standing in the water at the seaward end.
 function pier(g, x, y, p) {
   const X = x * T, Y = y * T, w = p.snow ? ['#a9b6c0', '#d6e0e6', '#eef4f7', '#ffffff'] : ['#5e4028', '#96704a', '#ab845a', '#cba678'];
-  const west = !is(p, x - 1, y, PIER), east = !is(p, x + 1, y, PIER), south = !is(p, x, y + 1, PIER) && !onLand(p, x, y + 1), north = is(p, x, y - 1, 'O');
+  const west = !is(p, x - 1, y, PIER), east = !is(p, x + 1, y, PIER), south = !is(p, x, y + 1, PIER) && !onLand(p, x, y + 1), north = is(p, x, y - 1, TILE.water);
   for (let j = 0; j < 4; j++) {
     const h = ((x >> 1) * 5 + y * 7 + j * 3) % 4, sy = Y + j * 4;
     if (p.snow && h === 1) { r(g, X, sy, T, 3, '#96704a'); r(g, X, sy, T, 1, '#cba678'); r(g, X, sy + 3, T, 1, '#5e4028'); r(g, X + ((x * 5 + y * 3) % 9), sy, 6, 2, w[2]); continue; }   // swept by boots

@@ -10,8 +10,9 @@ import { ITEMS } from '../data/items.js';
 import { STATUE } from '../data/statue.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
-export const STATUE_TILE = 'ʘ';
+export const STATUE_TILE = TILE.statue;
 
 // Whose birthday it is on a date ({ season, d }), and the gift the statue would hold (null if none).
 export function statueGift(date) {

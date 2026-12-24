@@ -15,6 +15,7 @@ import { NUT, BEACH_DIGS, NUT_CROPS, NUT_FISH, BRIDGE, DIG_SITE, ISLAND_SHOP, PE
 import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
 import { r } from '../render/pixel.js';
+import { TILE } from '../data/tiles.js';
 
 const N = () => G.S.nuts;
 const nutWord = (n) => (n === 1 ? NUT.name : NUT.plural);
@@ -52,7 +53,7 @@ addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
 on('day:start', () => {
   if (!N().bridge || N().digDay === G.S.day) return;
   const grid = MAPS.digsite.grid, open = [];
-  for (let y = 2; y < 14; y++) for (let x = 2; x < 22; x++) if (grid[y][x] === 'g') open.push(`${x},${y}`);
+  for (let y = 2; y < 14; y++) for (let x = 2; x < 22; x++) if (grid[y][x] === TILE.grass) open.push(`${x},${y}`);
   const digs = [];
   for (let i = 0; i < DIG_SITE.spots && open.length; i++) digs.push(open.splice((G.S.day * 7 + i * 13) % open.length, 1)[0]);
   N().digs = digs; N().digDay = G.S.day;
@@ -95,8 +96,8 @@ export function buyIsland(key) {
   return true;
 }
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (tile === '5' && mapId === 'island') { emit('ui:islandshop'); return true; }
-  if (tile !== '6') return false;
+  if (tile === TILE.islandTrader && mapId === 'island') { emit('ui:islandshop'); return true; }
+  if (tile !== TILE.islandBridge) return false;
   if (mapId === 'digsite') { placePlayer('island', 22, 10, 'left'); emit('map:changed', 'island'); changed(); return true; }
   if (mapId !== 'island') return false;
   if (N().bridge) { placePlayer('digsite', 1, 10, 'right'); emit('map:changed', 'digsite'); changed(); return true; }
@@ -118,9 +119,9 @@ on('mine:ladder', ({ floor, zone }) => {
   giveNuts(1, 'A nut rolls out of the broken rock.');
 });
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (tile === '7' && mapId === 'island') { if (N().peak) enterMine(1, 'peak'); else emit('ui:peak'); return true; }
-  if (tile === '<' && mapId === 'mine') {
-    N().summit = true; MAPS.mine.grid[6][12] = 'f'; retile('mine', [[12, 6]]);
+  if (tile === TILE.peakMouth && mapId === 'island') { if (N().peak) enterMine(1, 'peak'); else emit('ui:peak'); return true; }
+  if (tile === TILE.altar && mapId === 'mine') {
+    N().summit = true; MAPS.mine.grid[6][12] = TILE.caveFloor; retile('mine', [[12, 6]]);
     giveNuts(PEAK.summitNuts, 'The cache at the summit is full of old nuts.');
     return true;
   }
@@ -133,7 +134,7 @@ function solve(k, why) { N().puzzles.push(k); giveNuts(PUZZLE_NUTS, why); }
 const at = (list, tx, ty) => list.findIndex(([x, y]) => x === tx && y === ty);
 addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'island') return false;
-  if (tile === '8') {   // the shell chimes, smallest to largest
+  if (tile === TILE.shell) {   // the shell chimes, smallest to largest
     if (solved('chimes')) { notify('The shells hum softly.'); return true; }
     const i = at(CHIMES, tx, ty);
     N().chime = i === N().chime ? N().chime + 1 : i === 0 ? 1 : 0;
@@ -143,14 +144,14 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
     changed();
     return true;
   }
-  if (tile === '<') {   // the altar takes an island crop
+  if (tile === TILE.altar) {   // the altar takes an island crop
     if (solved('altar')) { notify('The altar is bare, and somehow content.'); return true; }
     if (!(G.S.bag[ALTAR.item] > 0)) { notify(`An old stone altar. Carved fruit circle its rim, round and bright like ${ITEMS[ALTAR.item].name.toLowerCase()}.`); return true; }
     takeBest(ALTAR.item);
     solve('altar', `You leave the ${ITEMS[ALTAR.item].name.toLowerCase()} on the altar. When you look again it is gone.`);
     return true;
   }
-  if (tile === '`') {   // the lantern, lit with coal after dark
+  if (tile === TILE.stoneLantern) {   // the lantern, lit with coal after dark
     if (solved('lantern')) { notify('The lantern burns steady.'); return true; }
     if (G.S.time < LANTERN.from) { notify('A cold stone lantern facing the sea. It must be meant for the night.'); return true; }
     if ((G.S.bag.coal || 0) < LANTERN.coal) { notify('A cold stone lantern. A lump of coal would light it.'); return true; }
@@ -161,7 +162,7 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   return false;
 });
 addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {   // the dry basins, filled with the watering can on one day
-  if (mapId !== 'island' || tile !== '9' || item !== 'can') return false;
+  if (mapId !== 'island' || tile !== TILE.basin || item !== 'can') return false;
   if (solved('stones')) { notify('The basins are full.'); return true; }
   if (G.S.water <= 0) { notify('The can is empty.'); return true; }
   if (!useEnergy(2)) return true;

@@ -2,13 +2,14 @@
 // Rook's shed and the pier; the shore bending south past a wreck and the rock pools; the point in the east, grassed
 // over, with the light at its end. Grown east and south, so everything saved on the old beach keeps its tile.
 
+import { TILE } from './tiles.js';
 export const BAY = { w: 40, h: 26 };
 // The first row of sea in each column. The strand under the pier is straight (the Lantern Float lines up on row 9).
 export const SEA_FROM = [...Array(21).fill(10), 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 17, 19, 20, 21, 21, 21, 19, 16];
 
-export const PIER = 'Ɓ';       // planks on piles, walkable, the sea running on under them (the island's jetty too)
-export const SEA_ROCK = 'Ƃ';   // a rock standing in the sea, solid
-export const BOAT_TILE = '4';  // Rook's boat, moored: solid, 3 x 2 tiles
+export const PIER = TILE.pier;       // planks on piles, walkable, the sea running on under them (the island's jetty too)
+export const SEA_ROCK = TILE.seaRock;   // a rock standing in the sea, solid
+export const BOAT_TILE = TILE.boat;  // Rook's boat, moored: solid, 3 x 2 tiles
 export const PIERS = [[6, 10, 7, 13], [5, 14, 8, 15]];   // the walk out, then the wide end
 export const SEA_ROCKS = [[1, 15], [11, 17], [12, 17], [18, 20], [24, 16], [28, 18], [31, 20], [32, 20], [25, 23], [38, 21], [35, 23], [14, 23], [20, 14], [3, 21]];
 // The point: grass from this column on, down to two rows above the sea; the thicket behind the light; the trodden path.

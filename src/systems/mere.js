@@ -7,8 +7,9 @@ import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MERE } from '../data/mere.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
-export const BOATHOUSE = 'β';   // the boathouse's grid letter (solid, drawn by render/tiles.js boathouse)
+export const BOATHOUSE = TILE.boathouse;   // the boathouse's tile (drawn by render/tiles.js boathouse)
 
 export const boathouseOpen = (S = me()) => (S.day - 1) % 7 !== MERE.shop.closedDay && S.time >= MERE.shop.open && S.time < MERE.shop.close;
 

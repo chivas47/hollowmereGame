@@ -9,6 +9,7 @@ import { today } from '../core/time.js';
 import { LETTERS, MAILBOX } from '../data/mail.js';
 import { hearts } from './npcs.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 export function checkMail() {
   const S = me(), d = today(), ctx = { ...d, hearts: (id) => hearts(S.npcs[id]) };
@@ -31,7 +32,7 @@ export function readLetter() {
 }
 
 addInteraction(USE.furnishing, ({ tile, tx, ty, mapId }) => {
-  if (mapId !== 'farm' || tile !== 'H' || tx !== MAILBOX.x || ty !== MAILBOX.y) return false;
+  if (mapId !== 'farm' || tile !== TILE.house || tx !== MAILBOX.x || ty !== MAILBOX.y) return false;
   if (!G.S.mail.length) { notify('The mailbox is empty.'); return true; }
   emit('ui:mail', readLetter());
   return true;

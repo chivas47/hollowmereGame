@@ -7,6 +7,7 @@ import { SHOPS } from './town.js';
 import { THEATRE } from './theatre.js';
 import { LODGE } from './guild.js';
 import { OASIS, CASINO } from './desert.js';
+import { TILE } from './tiles.js';
 
 export const venueMap = (id) => `inside_${id}`;
 
@@ -32,7 +33,7 @@ export const VENUES = {
   // Fenn's Provisions (Wren): seed bins and produce crates on the shop floor, shelves of goods behind the counter,
   // sacks and crates in the storeroom. Wren stands behind the counter while the shop is open.
   store: {
-    name: SHOPS.store.name, map: 'town', tiles: '(', ui: SHOPS.store.ui,
+    name: SHOPS.store.name, map: 'town', tiles: TILE.store, ui: SHOPS.store.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -86,7 +87,7 @@ export const VENUES = {
   // The Anvil (Corvin): the forge, anvil and quench barrel behind the counter, tools for sale on the wall, bars and ore
   // in crates; Corvin's own room at the back.
   smithy: {
-    name: SHOPS.smithy.name, map: 'town', tiles: ')', ui: SHOPS.smithy.ui,
+    name: SHOPS.smithy.name, map: 'town', tiles: TILE.smithy, ui: SHOPS.smithy.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -139,7 +140,7 @@ export const VENUES = {
   // Bram's Carpentry: a showroom of his own furniture (nothing wobbles), the order counter with blueprints over it, and
   // the workshop through the door, where the building orders are made.
   carpenter: {
-    name: SHOPS.carpenter.name, map: 'town', tiles: ']', ui: SHOPS.carpenter.ui,
+    name: SHOPS.carpenter.name, map: 'town', tiles: TILE.carpentry, ui: SHOPS.carpenter.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -188,7 +189,7 @@ export const VENUES = {
   // The Lantern (Hob): the bar along the north wall with stools, tables, a fire with armchairs, a little stage where
   // Lio plays, the kitchen behind. In the evening the regulars are inside at the tables.
   tavern: {
-    name: SHOPS.tavern.name, map: 'town', tiles: '[', ui: SHOPS.tavern.ui,
+    name: SHOPS.tavern.name, map: 'town', tiles: TILE.tavern, ui: SHOPS.tavern.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -245,7 +246,7 @@ export const VENUES = {
   // Hollowmere Clinic (Doctor Maren): a waiting room with benches and the desk, an examining room, and a ward with two
   // beds, where you wake up if you faint.
   clinic: {
-    name: SHOPS.clinic.name, map: 'town', tiles: '/', ui: SHOPS.clinic.ui,
+    name: SHOPS.clinic.name, map: 'town', tiles: TILE.clinic, ui: SHOPS.clinic.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -294,7 +295,7 @@ export const VENUES = {
   // Hollowmere Museum (Curator Aldous): one long gallery of glass cases, pedestals and pictures, the fossil in the
   // middle, and the donation desk by the door with the curator behind it.
   museum: {
-    name: SHOPS.museum.name, map: 'town', tiles: ':', ui: SHOPS.museum.ui,
+    name: SHOPS.museum.name, map: 'town', tiles: TILE.museum, ui: SHOPS.museum.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -339,7 +340,7 @@ export const VENUES = {
   },
   // Tamsin's Ranch Supply: hay and feed by the door, the counter, ribbons from the fair, and a tack room.
   ranch: {
-    name: SHOPS.ranch.name, map: 'town', tiles: '£', ui: SHOPS.ranch.ui,
+    name: SHOPS.ranch.name, map: 'town', tiles: TILE.ranchCounter, ui: SHOPS.ranch.ui,
     plan: [
       '                        ',
       '  ####################  ',
@@ -387,7 +388,7 @@ export const VENUES = {
   // The town hall: the clerk's office with the counter and the notice board, and the schoolroom through the door,
   // where Pell teaches at the front by the chalkboard.
   hall: {
-    name: 'Town hall', map: 'town', tiles: '-', ui: 'ui:hall',
+    name: 'Town hall', map: 'town', tiles: TILE.townHall, ui: 'ui:hall',
     plan: [
       '                        ',
       '  ####################  ',
@@ -432,7 +433,7 @@ export const VENUES = {
   },
   // The Starlight Picture House: a lobby with the snack counter and posters, and the screen with rows of seats.
   theatre: {
-    name: THEATRE.name, map: 'town', tiles: 'Þ', ui: 'ui:theatre', dir: 'up',
+    name: THEATRE.name, map: 'town', tiles: TILE.theatre, ui: 'ui:theatre', dir: 'up',
     plan: [
       '                        ',
       '  ####################  ',
@@ -476,7 +477,7 @@ export const VENUES = {
   // The Wardens' Lodge (Hale): trophies of the Hollow on the walls, a map of the floors, the counter, a table by the
   // fire, and Hale's bunk room behind.
   lodge: {
-    name: LODGE.name, map: 'wilds', tiles: '&', ui: 'ui:lodge',
+    name: LODGE.name, map: 'wilds', tiles: TILE.lodge, ui: 'ui:lodge',
     plan: [
       '                        ',
       '  ####################  ',
@@ -527,7 +528,7 @@ export const VENUES = {
   },
   // The Oasis (Salma): a shaded shop of seed baskets and fruit, spices on the shelves, cushions round a low table.
   oasis: {
-    name: OASIS.name, map: 'desert', tiles: '1', ui: 'ui:oasis',
+    name: OASIS.name, map: 'desert', tiles: TILE.oasis, ui: 'ui:oasis',
     plan: [
       '                        ',
       '  ####################  ',
@@ -571,7 +572,7 @@ export const VENUES = {
   },
   // The Gilded Dune: machines along the wall, a card table and a dice table with their dealers, the cashier's counter.
   casino: {
-    name: CASINO.name, map: 'desert', tiles: '2', ui: 'ui:casino',
+    name: CASINO.name, map: 'desert', tiles: TILE.casino, ui: 'ui:casino',
     plan: [
       '                        ',
       '  ####################  ',
@@ -622,7 +623,7 @@ export const VENUES = {
   },
   // The coop: nest boxes along the wall, the feed hopper, a water trough, perches, sacks of feed, a basket for eggs.
   coop: {
-    name: 'The coop', map: 'farm', tiles: 'C', ui: 'ui:coop',
+    name: 'The coop', map: 'farm', tiles: TILE.coop, ui: 'ui:coop',
     plan: [
       '                        ',
       '  ##############        ',
@@ -659,7 +660,7 @@ export const VENUES = {
   },
   // The barn: hay racks along the wall with the hopper between them, stalls, hay bales, the milking corner, the loft ladder.
   barn: {
-    name: 'The barn', map: 'farm', tiles: 'A', ui: 'ui:barn',
+    name: 'The barn', map: 'farm', tiles: TILE.barn, ui: 'ui:barn',
     plan: [
       '                        ',
       '  ##################    ',

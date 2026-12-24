@@ -15,6 +15,7 @@ import { ITEMS } from '../data/items.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
 import { has } from './professions.js';
+import { TILE } from '../data/tiles.js';
 
 const spawnEvery = (sell) => Math.max(1, POND.spawnEvery(sell) - (has('pondkeeper') ? 1 : 0));   // v34: pondkeeper
 
@@ -95,8 +96,8 @@ on('day:end', (report) => {
 
 // USE.fixture, the band for things you open. The watering can fills the slime pen's trough.
 addInteraction(USE.fixture, ({ tile, mapId, item }) => {
-  if (mapId !== 'farm' || (tile !== 'u' && tile !== 'j')) return false;
-  const key = tile === 'u' ? 'pond' : 'slimepen';
+  if (mapId !== 'farm' || (tile !== TILE.fishPond && tile !== TILE.slimePen)) return false;
+  const key = tile === TILE.fishPond ? 'pond' : 'slimepen';
   if (!built(key)) { notify(`Bram is still building the ${key === 'pond' ? 'fish pond' : 'slime pen'}.`); return true; }
   if (key === 'slimepen' && item === 'can') {
     if (G.S.water <= 0) { notify('The can is empty.'); return true; }

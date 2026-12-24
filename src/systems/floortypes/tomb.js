@@ -7,6 +7,7 @@ import { TOMB } from '../../data/sunken.js';
 import { MINE } from '../mine.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, placeExits } from '../floorKit.js';
+import { TILE } from '../../data/tiles.js';
 
 defineFloor('tomb', {
   layout({ g, roll }) {
@@ -15,7 +16,7 @@ defineFloor('tomb', {
     const far = tombs.sort((a, b) => (b.seal.x + b.seal.y) - (a.seal.x + a.seal.y))[0];
     const spots = far.cells.filter(([x, y]) => (x !== far.chest.x || y !== far.chest.y) && Math.hypot(x - far.seal.x, y - far.seal.y) > 1.5)
       .sort((A, B) => Math.hypot(A[0] - far.seal.x, A[1] - far.seal.y) - Math.hypot(B[0] - far.seal.x, B[1] - far.seal.y));
-    for (const [x, y] of spots.slice(0, 2)) { delete MINE.rocks[`${x},${y}`]; g[y][x] = 'f'; }   // room for the ladders
+    for (const [x, y] of spots.slice(0, 2)) { delete MINE.rocks[`${x},${y}`]; g[y][x] = TILE.caveFloor; }   // room for the ladders
     placeExits(spots.slice(0, 2), roll);
     state().tomb = far;
   },

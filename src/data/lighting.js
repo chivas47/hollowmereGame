@@ -14,6 +14,7 @@
 // Nothing here is saved.
 import { CRACK } from './hollow.js';
 import { TOMB } from './sunken.js';
+import { TILE } from './tiles.js';
 
 // The one light pass, between the layers it lights and the ones that shine on their own. Below: the ground, everyone,
 // weather and the world's effects. Above: embers and motes that glow, signs and bars, lantern halos, the HUD's
@@ -50,8 +51,8 @@ export const SKY = { lift: 0.45, inner: 1.5, outer: 7, around: (T) => ({ r: SKY.
 // (rim: its face and the top above it, in tiles, through those tiles only). A map kind with no entry has no walls that
 // stop light (outdoors: the hour's light falls everywhere). Water, lava and rocks you mine do not stop light.
 export const WALLS = {
-  cave: { block: ['X', CRACK, TOMB.seal], rim: { depth: 2, tiles: ['X', CRACK, TOMB.seal] } },
-  house: { block: ['I', '_', 'ʌ', '.'], rim: { depth: 2, tiles: ['I', '_', 'ʌ'] } },
+  cave: { block: [TILE.caveWall, CRACK, TOMB.seal], rim: { depth: 2, tiles: [TILE.caveWall, CRACK, TOMB.seal] } },
+  house: { block: [TILE.wall, TILE.phone, TILE.atticLadder, TILE.outside], rim: { depth: 2, tiles: [TILE.wall, TILE.phone, TILE.atticLadder] } },
 };
 // How light spreads past walls (systems/lightspread.js): worked out on `cells` cells to a tile, stretched smoothly over
 // the world; what the light sees straight on is lit in full, what stands round a corner fades out over `bend` tiles of

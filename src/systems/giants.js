@@ -15,16 +15,17 @@ import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { TILE } from '../data/tiles.js';
 
 const BLOCK = [0, 1, 2].flatMap((dy) => [0, 1, 2].map((dx) => [dx, dy]));
 const tiles = (k) => { const [x, y] = k.split(',').map(Number); return BLOCK.map(([dx, dy]) => [x + dx, y + dy]); };
 const mark = (k, t) => tiles(k).forEach(([x, y]) => { MAPS.farm.grid[y][x] = t; });
 const written = new Set();
 function syncGrid() {
-  written.forEach((k) => mark(k, 'g')); written.clear();
-  for (const k of Object.keys(G.S.giants)) { mark(k, 'Y'); written.add(k); }
+  written.forEach((k) => mark(k, TILE.grass)); written.clear();
+  for (const k of Object.keys(G.S.giants)) { mark(k, TILE.placed); written.add(k); }
 }
-on('game:reset', () => { written.forEach((k) => mark(k, 'g')); written.clear(); });
+on('game:reset', () => { written.forEach((k) => mark(k, TILE.grass)); written.clear(); });
 on('game:loaded', syncGrid);
 
 const ripe = (s, type) => s?.crop && !s.crop.dead && s.crop.type === type && s.crop.age >= (s.crop.need || CROPS[type].days);
@@ -48,7 +49,7 @@ on('day:start', (report) => {
     const [x, y] = k.split(',').map(Number);
     if (!BLOCK.every(([dx, dy]) => ripe(soil[`${x + dx},${y + dy}`], type)) || Math.random() >= GIANT.chance) continue;
     BLOCK.forEach(([dx, dy]) => { soil[`${x + dx},${y + dy}`].crop = null; });
-    G.S.giants[k] = type; mark(k, 'Y'); written.add(k); made++;
+    G.S.giants[k] = type; mark(k, TILE.placed); written.add(k); made++;
   }
   report.giants = made;
 });
@@ -65,7 +66,7 @@ addInteraction(USE.gather, ({ tx, ty, mapId, item }) => {
   swingAt(tx, ty, 'hoe', () => {   // v425: it falls as the blade lands
     if (G.S.giants[k] !== type) return;
     const n = GIANT.min + Math.floor(Math.random() * (GIANT.max - GIANT.min + 1));
-    delete G.S.giants[k]; mark(k, 'g'); written.delete(k);
+    delete G.S.giants[k]; mark(k, TILE.grass); written.delete(k);
     addItem(type, n);
     notify(`Chopped the giant ${name}: ${ITEMS[type].name} x${n}.`);
     emit('gather', { skill: 'farming', item: type, n, xp: Math.max(3, Math.round(ITEMS[type].sell / 10)) * 3 });

@@ -10,12 +10,13 @@ import { MAPS } from '../data/maps.js';
 import { SIGNS, SIGN } from '../data/signs.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
+import { TILE } from '../data/tiles.js';
 
 // Only on open ground, so a sign never covers a door, a path or anything placed.
 function apply() {
   for (const [id, list] of Object.entries(SIGNS)) for (const s of list) {
     const row = MAPS[id]?.grid[s.y];
-    if (row && (row[s.x] === 'g' || row[s.x] === 'z')) { s.ground = row[s.x]; row[s.x] = SIGN; }
+    if (row && (row[s.x] === TILE.grass || row[s.x] === TILE.sand)) { s.ground = row[s.x]; row[s.x] = SIGN; }
   }
   emit('world:changed');
 }

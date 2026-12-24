@@ -19,6 +19,7 @@ import { placePlayer } from './world.js';
 import { built } from './sites.js';
 import { harvest, isRipe } from './farming.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 // ---- Helper hut ----
 on('day:start', (report) => {
@@ -76,7 +77,7 @@ addInteraction(USE.thrown, ({ item }) => {
 // ---- Farm cave ----
 function openMouth() {
   const m = CAVE.mouth;
-  if (G.S.cave.open && MAPS.farm.grid[m.y][m.x] === 'T') MAPS.farm.grid[m.y][m.x] = 'y';
+  if (G.S.cave.open && MAPS.farm.grid[m.y][m.x] === TILE.tree) MAPS.farm.grid[m.y][m.x] = TILE.farmCave;
   emit('world:changed', 'farm');
 }
 on('game:loaded', () => {
@@ -115,14 +116,14 @@ addLayer(25, (c) => {
 
 // USE.fixture, the band for things you open.
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId === 'farm' && (tile === 'e' || tile === 'd')) {
-    const key = tile === 'e' ? 'wayhollow' : 'wayvillage';
+  if (mapId === 'farm' && (tile === TILE.waystoneHollow || tile === TILE.waystoneVillage)) {
+    const key = tile === TILE.waystoneHollow ? 'wayhollow' : 'wayvillage';
     if (!built(key)) { notify('Bram is still raising the waystone.'); return true; }
     warp(WAYSTONES[key].to, key === 'wayhollow' ? 'Ashgrove Wilds' : 'Hollowmere Village');
     return true;
   }
-  if (mapId === 'farm' && tile === 'a') { if (built('helperhut')) emit('ui:hut'); else notify('Bram is still building the helper hut.'); return true; }
-  if (mapId === 'farm' && tile === 'y') { warp({ map: 'cave', ...CAVE.inside }, 'Farm cave'); if (!G.S.cave.choice) emit('ui:cave'); return true; }
-  if (mapId === 'cave' && tile === 't') { emit('ui:cave'); return true; }
+  if (mapId === 'farm' && tile === TILE.helperHut) { if (built('helperhut')) emit('ui:hut'); else notify('Bram is still building the helper hut.'); return true; }
+  if (mapId === 'farm' && tile === TILE.farmCave) { warp({ map: 'cave', ...CAVE.inside }, 'Farm cave'); if (!G.S.cave.choice) emit('ui:cave'); return true; }
+  if (mapId === 'cave' && tile === TILE.crate) { emit('ui:cave'); return true; }
   return false;
 });

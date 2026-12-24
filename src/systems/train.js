@@ -14,6 +14,7 @@ import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
 import { TRAIN } from '../data/train.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 // The train today, or null: { at } its start minute.
 export function trainOn(day) {
@@ -28,7 +29,7 @@ export function trainDrops(day) {
   const n = TRAIN.drops.min + Math.floor(rand() * (TRAIN.drops.max - TRAIN.drops.min + 1));
   for (let guard = 0; out.length < n && guard < 100; guard++) {
     const y = TRAIN.dropRows[Math.floor(rand() * TRAIN.dropRows.length)], x = 2 + Math.floor(rand() * (grid[0].length - 4));
-    if (grid[y][x] !== 'g' || out.some((d) => d.x === x && d.y === y)) continue;
+    if (grid[y][x] !== TILE.grass || out.some((d) => d.x === x && d.y === y)) continue;
     const [item, count] = TRAIN.pool[Math.floor(rand() * TRAIN.pool.length)];
     out.push({ x, y, item, n: count });
   }

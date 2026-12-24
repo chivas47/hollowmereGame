@@ -23,9 +23,10 @@ import { useEnergy, mover } from './world.js';
 import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
-const WATER = new Set(['O', 'ȶ', 'ʗ']);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
+const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
 
 function end() { G.fishing = null; G.lock = false; }
 on('map:changed', () => { if (G.fishing && !!G.fishing.p2 === (mover() === 'p2')) end(); });   // v140: only the line of whoever left

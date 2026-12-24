@@ -10,15 +10,16 @@
 // out in the lava (pockets: the ladder never hides there) hold ore. quench: the watering can cools a lava tile to
 // slag (COOLED, walkable) for the visit, one charge of water a tile (systems/quench.js): your own bridge, a short cut,
 // a way out to the islands.
-export const COOLED = 'ɉ';   // quenched lava, cooled to black slag (walkable)
+import { TILE } from './tiles.js';
+export const COOLED = TILE.cooledLava;   // quenched lava, cooled to black slag (walkable)
 // A tile quenched costs a charge of the can's water and the energy of a watering (Stardew's: 2).
 export const QUENCH = { water: 1, energy: 2 };
 // v391 (roadmap 123b): a fire vent's grate in the Bellows (walkable; it blasts on its line's beat).
-export const VENT_GRATE = 'Ɋ';
+export const VENT_GRATE = TILE.ventGrate;
 // v392 (roadmap 123c): the edge of an Ash Slopes terrace: open (nothing stops you), and a drop back a floor.
-export const LEDGE = 'ɋ';
+export const LEDGE = TILE.ledge;
 // v393 (roadmap 123d): a fumarole in the Smoke Crown: a vent in the rock breathing smoke (solid).
-export const FUMAROLE = 'Ɍ';
+export const FUMAROLE = TILE.fumarole;
 
 export const VENT_BANDS = [
   { id: 'slag', name: 'The Slag Galleries', from: 1, to: 4, look: 'slag', shape: 'slag', size: { w: 30, h: 20 }, rocks: 0.28,

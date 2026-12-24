@@ -7,9 +7,10 @@ import { USE } from '../data/useOrder.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { placeKey } from './world.js';
 import { pickUp } from './placeables.js';
+import { TILE } from '../data/tiles.js';
 
 addInteraction(USE.building, ({ tile }) => {
-  if (tile === 'B') { emit('ui:bin'); return true; }   // v236: the picker (ui/shipbin.js)
+  if (tile === TILE.shippingBin) { emit('ui:bin'); return true; }   // v236: the picker (ui/shipbin.js)
   return false;
 });
 
@@ -23,7 +24,7 @@ addInteraction(USE.ownUse, ({ tx, ty, mapId, item }) => {
 });
 
 addInteraction(USE.refill, ({ tile, item }) => {
-  if (tile !== 'W' && tile !== 'O' && tile !== WATER) return false;   // v391: and the mines' still water (the Bellows Rest's pool)
+  if (tile !== TILE.well && tile !== TILE.water && tile !== WATER) return false;   // v391: and the mines' still water (the Bellows Rest's pool)
   if (item !== 'can') { notify('Select the watering can to refill it here.'); return true; }
   G.S.water = G.S.maxw; notify('Watering can refilled.'); changed();
   return true;
@@ -31,5 +32,5 @@ addInteraction(USE.refill, ({ tile, item }) => {
 
 // v112: the HUD's prompts for the bin, mini bins and water.
 addPrompt(USE.ownUse, ({ tx, ty, mapId }) => (PLACEABLES[G.S.placed[placeKey(mapId, tx, ty)]?.kind]?.kind === 'bin' ? 'Open the shipping bin' : null));
-addPrompt(USE.building, ({ tile }) => (tile === 'B' ? 'Open the shipping bin' : null));
-addPrompt(USE.refill, ({ tile, item }) => ((tile === 'W' || tile === 'O' || tile === WATER) && item === 'can' && G.S.water < G.S.maxw ? 'Refill the can' : null));
+addPrompt(USE.building, ({ tile }) => (tile === TILE.shippingBin ? 'Open the shipping bin' : null));
+addPrompt(USE.refill, ({ tile, item }) => ((tile === TILE.well || tile === TILE.water || tile === WATER) && item === 'can' && G.S.water < G.S.maxw ? 'Refill the can' : null));

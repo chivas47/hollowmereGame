@@ -9,6 +9,7 @@
 // v383 (roadmap 122b): drop: the ladder to it is a shaft, falling `floors` [fewest, most] at `hurt` of your health onto a
 // plain floor (systems/mine.js fallDown); such a type is never a floor itself.
 import { CAVERN } from './cavern.js';
+import { TILE } from './tiles.js';
 export const FLOORS = {
   plain:  { name: 'a plain floor', goal: 'Find the ladder under a rock.', from: { hollow: 1, cavern: 1, vent: 1, peak: 1 }, weight: 5, reward: false },
   clear:  { name: 'a busy floor', goal: 'Defeat every creature.', from: { hollow: 10, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true },
@@ -20,7 +21,7 @@ export const FLOORS = {
   // `speed` steps a second, the tiles cracking `warn` steps ahead; caught, you lose `hurt` of your health and scramble
   // ahead of it. The shortest way to the ladder is kept clear of rocks, so it can always be won.
   collapse: { name: 'a caving floor', goal: 'Roof falling! Reach the ladder!', soon: 'Cave-in in {s} s! Reach the ladder!', from: { hollow: 15 }, weight: 2, reward: true, own: true,
-    start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2, fill: 'X', begin: 'The roof gives way behind you! Run!', caught: 'Rock crashes down on you! You stagger clear, bruised.' },
+    start: 3, speed: 2.2, warn: 2, hurt: 0.15, safe: 2, fill: TILE.caveWall, begin: 'The roof gives way behind you! Run!', caught: 'Rock crashes down on you! You stagger clear, bruised.' },
   // runes: `count` runes spread across the floor light when you step on them and fade after `lasts` seconds; all lit at
   // once opens the way down.
   runes: { name: 'a rune floor', goal: 'Light every rune at once.', from: { hollow: 12 }, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
@@ -40,7 +41,7 @@ export const FLOORS = {
   lightless: { band: 'crypts', name: 'a lightless floor', goal: 'Light the braziers.', from: { hollow: 62 }, weight: 3, reward: true, own: true, need: 3 },
   // eruption (the Magma Rifts' lava): as a caving floor, but lava floods from the landing on
   eruption: { band: 'magma', name: 'an eruption', goal: 'Lava flooding! Reach the ladder!', soon: 'Lava in {s} s! Reach the ladder!', from: { hollow: 82 }, weight: 3, reward: true, own: true,
-    start: 3, speed: 1.9, warn: 2, hurt: 0.2, safe: 2, fill: '~', begin: 'The ground splits behind you and lava pours through! Run!', caught: 'Lava licks at your boots! You leap clear, burned.' },
+    start: 3, speed: 1.9, warn: 2, hurt: 0.2, safe: 2, fill: TILE.lava, begin: 'The ground splits behind you and lava pours through! Run!', caught: 'Lava licks at your boots! You leap clear, burned.' },
   // song (the Crystal Hollows' singing crystals): no ladder rock; strike the three crystals in the order the tablet shows
   // v383 (roadmap 122b): the Sunken Cavern's own, about speed against greed (docs/sketches/122-cavern-by-depth.md)
   // shaft: a marked ladder that is a shaft: the Cavern's usual drop and cost, now chosen in sight (the hidden one under
@@ -86,13 +87,13 @@ export const FLOORS = {
   song: { band: 'crystal', name: 'a great song', goal: 'Strike crystals in tablet order.', from: { hollow: 102 }, weight: 3, reward: true, own: true },
 };
 export const EXITS = 2;
-export const KEY = { hatch: 'ʓ', glow: '#ffd98a' };   // the locked hatch (solid until opened); the key's glow over its bearer
-export const CURSED = 'ʔ';                            // the cursed chest (solid; Use to open it)
-export const RUNE = { off: 'ɩ', on: 'ɪ' };            // v378: a rune in the floor, dark and lit (walked on)
-export const CRACKING = 'ɬ';                          // v378: ground about to fall on a caving floor (walkable)
-export const MINER = 'ɫ';                             // v378: where the lost miner stands (solid; Use to talk)
-export const POOL = 'ʗ';                              // v379: the bubbling pool over the sunken ladder (water: the rod fishes it)
-export const TABLET = 'ʙ';                            // v379: the carved tablet that shows a great song's order (solid; Use to read)
+export const KEY = { hatch: TILE.hatch, glow: '#ffd98a' };   // the locked hatch (solid until opened); the key's glow over its bearer
+export const CURSED = TILE.cursedChest;                            // the cursed chest (solid; Use to open it)
+export const RUNE = { off: TILE.rune, on: TILE.runeLit };            // v378: a rune in the floor, dark and lit (walked on)
+export const CRACKING = TILE.crackingFloor;                          // v378: ground about to fall on a caving floor (walkable)
+export const MINER = TILE.miner;                             // v378: where the lost miner stands (solid; Use to talk)
+export const POOL = TILE.pool;                              // v379: the bubbling pool over the sunken ladder (water: the rod fishes it)
+export const TABLET = TILE.tablet;                            // v379: the carved tablet that shows a great song's order (solid; Use to read)
 
 // The types a ladder can lead to from floor `next` (the floor below) of a zone: zone, its id; band, the id of the band
 // `next` is in; lift: whether the zone has a lift (its stops, every fifth floor, are never busy).

@@ -14,6 +14,7 @@ import { CANDIDATES, BOUQUET } from '../data/romance.js';
 import { today, fmtTime } from '../core/time.js';
 import { festivalToday } from './festivals.js';
 import { orderDishes } from './orders.js';   // 145
+import { TILE } from '../data/tiles.js';
 
 // Whether a shop opens at all today: not on its closing day or a festival day.
 export const openToday = (k) => !festivalToday() && !SHOPS[k].closed.includes(today().wd);
@@ -31,7 +32,7 @@ export function closedWhy(k) {
 // The farm's workbench: its trade moved to town (v294: the empty stall beside it is gone).
 addInteraction(USE.building, ({ tile, mapId }) => {
   if (mapId !== 'farm') return false;
-  if (tile === 'K') { notify(`Bram works from ${SHOPS.carpenter.name} in town now; tools go to ${SHOPS.smithy.keeper} at ${SHOPS.smithy.name}.`); return true; }
+  if (tile === TILE.workbench) { notify(`Bram works from ${SHOPS.carpenter.name} in town now; tools go to ${SHOPS.smithy.keeper} at ${SHOPS.smithy.name}.`); return true; }
   return false;
 });
 
@@ -39,7 +40,7 @@ addInteraction(USE.building, ({ tile, mapId }) => {
 
 // ---- v47: the phone on the farmhouse wall ----
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId !== 'house' || tile !== '_') return false;
+  if (mapId !== 'house' || tile !== TILE.phone) return false;
   emit('ui:phone');
   return true;
 });

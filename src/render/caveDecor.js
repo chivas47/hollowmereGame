@@ -10,6 +10,7 @@ import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roa
 import { moodOf, decorAt, tileRoll } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';
 import { ROCK_SIZE, ROCK_BODY, WALL_FACE } from '../data/caveHeight.js';   // roadmap 190
+import { TILE } from '../data/tiles.js';
 
 const px = (g, X, Y, pts, c) => { for (const [a, b] of pts) r(g, X + a, Y + b, 1, 1, c); };
 // A wandering line of pixels from (x, y), steps chosen by R.
@@ -292,7 +293,7 @@ const HANG_UP = 9;   // roadmap 190: hangings start up the wall's face, over its
 export function drawCaveDecor(g, x, y, look, above) {
   const X = x * T, Y = y * T;
   drawFloorPatch(g, x, y, look);   // roadmap 166: under the litter
-  const hang = above === 'X' ? decorAt(look, x, y, 'hang') : null;
+  const hang = above === TILE.caveWall ? decorAt(look, x, y, 'hang') : null;
   if (hang) HANG[hang]?.(g, X, Y - HANG_UP, rng(x * 7919 + y * 104729 + 17));
   const lie = decorAt(look, x, y, 'decor');
   if (lie && !(hang && y > 0)) FLOOR[lie]?.(g, X, Y, rng(x * 3571 + y * 7727 + 29));   // one piece a tile: hangings win under a wall

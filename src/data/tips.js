@@ -14,13 +14,14 @@ import { QUEST } from './quests.js';
 import { UPGRADES, COAL_COST } from './upgrades.js';
 import { MACHINES } from './crafting.js';
 import { fmtGold } from '../core/format.js';
+import { TILE } from './tiles.js';
 
 const smith = () => SHOPS.smithy.keeper;
 export const TIPS = [
   { id: 'geode', since: 1, title: 'A geode', when: (S, f) => f.gotAny((k) => ITEMS[k]?.geode),
     text: () => `Something is inside. ${smith()} at the Anvil in town cracks one open for ${CRACK_COST}g (9 am to 4 pm).` },
   { id: 'geodeTown', since: 1, title: 'The Anvil', when: (S, f) => S.map === 'town' && f.has((k) => ITEMS[k]?.geode) && S.time < 16 * 60,
-    text: () => `${smith()} cracks your geodes here. Walk in and pick Crack one.`, aim: { map: 'town', tile: ')' } },
+    text: () => `${smith()} cracks your geodes here. Walk in and pick Crack one.`, aim: { map: 'town', tile: TILE.smithy } },
   { id: 'food', since: 1, title: 'You can eat this', when: (S, f) => f.gotAny((k) => f.energy(k) > 0),
     text: (S, f) => `${ITEMS[f.food]?.name || 'It'} gives ${f.energy(f.food)} energy. Open the Bag${keyHint('bag')} and press Eat, or put it on a slot${keyHint('slot10')} and ${pressKey('use')}.` },
   { id: 'energy', since: 1, title: 'Energy', when: (S) => S.energy <= S.maxEnergy * 0.6,
@@ -28,7 +29,7 @@ export const TIPS = [
   { id: 'tired', since: 1, title: 'Nearly out of energy', when: (S, f) => S.energy <= S.maxEnergy * 0.15 && !f.bestFood,   // v316: with food in the bag, eatNow says what to eat
     text: () => `At zero you cannot use tools. Eat something from the Bag${keyHint('bag')}, or go to bed.` },
   { id: 'ship', since: 1, title: 'Selling', when: (S, f) => f.gotAny((k) => CROPS[k] && ITEMS[k]),
-    text: () => 'Drop crops in the shipping bin by your house. The money comes overnight.', aim: { map: 'farm', tile: 'B', route: true } },
+    text: () => 'Drop crops in the shipping bin by your house. The money comes overnight.', aim: { map: 'farm', tile: TILE.shippingBin, route: true } },
   { id: 'craft', since: 1, title: 'Wood and stone', when: (S, f) => f.got('wood') || f.got('stone'),
     text: () => `They build things: fences, chests, sprinklers, a furnace. Open Craft${keyHint('craft')} to see what you can make.` },
   { id: 'ore', since: 1, title: 'Ore', when: (S, f) => f.gotAny((k) => /ore$/.test(ITEMS[k]?.name || '') && ITEMS[k]?.material),
@@ -41,7 +42,7 @@ export const TIPS = [
   // every farm, veterans too, so no farm should have it marked seen before it has happened.
   { id: 'shaken', since: 1, title: 'Your mind is slipping', when: (S) => !!S.sanity?.shown && S.sanity.v < 35,
     text: () => `Shadows come for a tired mind. Go home: light slows them, sleep sends them off. Lamplighter's broth, a friend or your pet steadies you. More: Journal, Hints${keyHint('journal')}.`,
-    aim: { map: 'farm', tile: 'D', route: true } },
+    aim: { map: 'farm', tile: TILE.houseDoor, route: true } },
   { id: 'hurt', since: 1, title: 'Health', when: (S) => S.hp < S.maxHp * 0.5,
     text: () => `Monsters hurt you. Food heals as well as giving energy${keyHint('bag')}. At zero you wake up at the clinic.` },
   { id: 'rain', since: 1, title: 'Rain', when: (S) => S.weather === 'rain' || S.weather === 'storm',
@@ -55,11 +56,11 @@ const FIRST = UPGRADES.hoe.tiers[1], FIRST_BARS = Object.values(FIRST.needs)[0],
 const upgraded = (S) => Object.values(S.upgrades || {}).some((n) => n > 0);
 TIPS.push(
   { id: 'board', since: 2, title: 'The quest board', when: (S, f) => S.map === 'village' && S.day >= 2 && (S.quests || []).length > 0 && !f.guiding,
-    text: () => `Neighbours pin requests here. Bring what one asks within ${QUEST.lasts} days: you are paid at once and they like you more.`, aim: { map: 'village', tile: 'Q' } },
+    text: () => `Neighbours pin requests here. Bring what one asks within ${QUEST.lasts} days: you are paid at once and they like you more.`, aim: { map: 'village', tile: TILE.questBoard } },
   { id: 'bars', since: 2, title: 'Bars', when: (S, f) => f.gotAny((k) => /bar$/.test(k) && ITEMS[k]?.material !== false && UPGRADES.hoe.tiers.some((t) => t.needs?.[k])),
     text: () => `Bars make tools better at the Anvil in town: ${FIRST_BARS} ${ITEMS[FIRST_BAR].name.toLowerCase()}s and ${fmtGold(FIRST.cost)} for a wide hoe, a bigger can, or a stronger axe or pickaxe.` },
   { id: 'upgrade', since: 2, title: 'A better tool', when: (S) => S.map === 'town' && !upgraded(S) && (S.bag[FIRST_BAR] || 0) >= FIRST_BARS && S.gold >= FIRST.cost && S.time < 16 * 60,
-    text: () => `You can afford your first upgrade. ${SHOPS.smithy.keeper} at the Anvil does it while you wait.`, aim: { map: 'town', tile: ')' } },
+    text: () => `You can afford your first upgrade. ${SHOPS.smithy.keeper} at the Anvil does it while you wait.`, aim: { map: 'town', tile: TILE.smithy } },
 );
 // v315 (roadmap 107): the furnace, from the kit to the first bar. f.placed(kind): one is set down somewhere; aim
 // { placed: kind }: the arrow at yours when you are on its map. The hint comes from MACHINES so it stays true.
@@ -79,7 +80,7 @@ TIPS.push(
   { id: 'eatNow', since: 4, title: 'Eat something', when: (S, f) => S.energy <= S.maxEnergy * 0.3 && !!f.bestFood,
     text: (S, f) => `You have ${ITEMS[f.bestFood].name.toLowerCase()} (+${f.energy(f.bestFood)} energy). Open the Bag${keyHint('bag')} and press Eat.`, pulse: 'bag', food: (S, f) => f.bestFood },
   { id: 'shipNow', since: 4, title: 'Sell before bed', when: (S, f) => S.time >= 17 * 60 && !(S.bin > 0) && f.has((k) => CROPS[k] && ITEMS[k]) && !f.guiding,
-    text: () => 'You are carrying crops. Drop them in the shipping bin by your house tonight; the money comes in the morning.', aim: { map: 'farm', tile: 'B', route: true } },
+    text: () => 'You are carrying crops. Drop them in the shipping bin by your house tonight; the money comes in the morning.', aim: { map: 'farm', tile: TILE.shippingBin, route: true } },
 );
 export const TIPS_GEN = Math.max(...TIPS.map((t) => t.since));   // v319: the newest generation (G.S.tipsGen: the newest a farm was offered)
 export const TIP_SHOW = 18;   // seconds a card stays up, unless dismissed sooner

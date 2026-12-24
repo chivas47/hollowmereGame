@@ -50,6 +50,7 @@ import { syncEnergyBonus } from './skills.js';
 import { syncHealth, pending } from './professions.js';
 import { recalcStats } from './upgrades.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { TILE } from '../data/tiles.js';
 
 G.P2 = null;   // { map, x, y, dir, moving, walkT, keys, slot, anim } (energy lives in G.S.partner, saved)
 G.bed = { you: false, p2: false };   // v142: who lies in bed waiting for the other
@@ -93,15 +94,15 @@ const keep = () => { const p = G.P2; if (p) Object.assign(G.S.partner, { at: { m
 let bed2 = null;
 export function placeBed() {
   const g = MAPS.house.grid;
-  if (bed2) bed2.forEach(([x, y]) => { if (g[y][x] === 'Z') g[y][x] = 'h'; });   // one bed for them, never a second
+  if (bed2) bed2.forEach(([x, y]) => { if (g[y][x] === TILE.bed) g[y][x] = TILE.boards; });   // one bed for them, never a second
   bed2 = null;
   if (!G.S?.partner?.picked) return null;
-  const free = ([x, y]) => g[y]?.[x] === 'h' && !G.S.placed[placeKey('house', x, y)];
+  const free = ([x, y]) => g[y]?.[x] === TILE.boards && !G.S.placed[placeKey('house', x, y)];
   bed2 = PARTNER.beds.find((pair) => pair.every(free)) || null;
-  if (bed2) bed2.forEach(([x, y]) => { g[y][x] = 'Z'; });
+  if (bed2) bed2.forEach(([x, y]) => { g[y][x] = TILE.bed; });
   return bed2;
 }
-on('game:loaded', placeBed); on('world:changed', () => { if (bed2 && MAPS.house.grid[bed2[0][1]][bed2[0][0]] !== 'Z') placeBed(); });
+on('game:loaded', placeBed); on('world:changed', () => { if (bed2 && MAPS.house.grid[bed2[0][1]][bed2[0][0]] !== TILE.bed) placeBed(); });
 
 // v142: your Sleep. With farmer two in and not yet in bed you lie down and wait; otherwise the night comes.
 export function bedtime() {
@@ -159,7 +160,7 @@ export function asPartnerStats(fn) {
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
 export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
 
-const atBed = () => { const { tx, ty } = facing(); return mapNow() === 'house' && tileAt(tx, ty) === 'Z'; };
+const atBed = () => { const { tx, ty } = facing(); return mapNow() === 'house' && tileAt(tx, ty) === TILE.bed; };
 
 // What their A would do where they stand, and the tile it is over: { tx, ty, text } (text null for nothing).
 export function partnerPrompt() {

@@ -8,6 +8,7 @@ import { placePlayer } from './world.js';
 import { BOAT } from '../data/island.js';
 import { fmtTime } from '../core/time.js';
 import { playCutscene } from './cutscene.js';
+import { TILE } from '../data/tiles.js';
 
 export const canRepair = () => !G.S.boatFixed && Object.entries(BOAT.repair).every(([k, n]) => (G.S.bag[k] || 0) >= n);
 export function repairBoat() {
@@ -37,7 +38,7 @@ export function sailHome() {
   return true;
 }
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (tile !== '4') return false;
+  if (tile !== TILE.boat) return false;
   if (mapId === 'island') { sailHome(); return true; }
   if (mapId !== 'beach') return false;
   if (G.S.boatFixed && !boatRunning()) { notify(`Rook takes the boat out ${fmtTime(BOAT.from)} to ${fmtTime(BOAT.to)}.`); return true; }

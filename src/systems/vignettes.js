@@ -13,14 +13,15 @@ import { VIGNETTES, VIGNETTE, VIGNETTE_PATH, feetOf } from '../data/vignettes.js
 import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
 import { fireLit } from './shore.js';
+import { TILE } from '../data/tiles.js';
 
 // Only on open ground, so a story never covers a door, a path or anything placed.
 function apply() {
   for (const [id, list] of Object.entries(VIGNETTES)) for (const v of list) {
     for (const [x, y] of feetOf(v)) {
       const row = MAPS[id]?.grid[y], t = row?.[x];
-      if (t === 'g' || t === 'z') row[x] = VIGNETTE;
-      else if (t === 'P' && v.on === 'P') row[x] = VIGNETTE_PATH;
+      if (t === TILE.grass || t === TILE.sand) row[x] = VIGNETTE;
+      else if (t === TILE.path && v.on === TILE.path) row[x] = VIGNETTE_PATH;
     }
   }
   emit('world:changed');

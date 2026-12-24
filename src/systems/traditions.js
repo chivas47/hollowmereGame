@@ -15,11 +15,12 @@ import { MAPS } from '../data/maps.js';
 import { STONE, STONE_TILE, BLESSINGS, STONE_LINES, FLOAT, floatOn, shellTideOn } from '../data/traditions.js';
 import { r } from '../render/pixel.js';
 import { addPoints, illNow } from './npcs.js';   // 137c
+import { TILE } from '../data/tiles.js';
 
 // ---- The wishing stone ----
 function apply() {
   const row = MAPS[STONE.map]?.grid[STONE.y];
-  if (row && row[STONE.x] === 'g') row[STONE.x] = STONE_TILE;
+  if (row && row[STONE.x] === TILE.grass) row[STONE.x] = STONE_TILE;
   emit('world:changed', STONE.map);
 }
 on('game:loaded', apply);
@@ -95,7 +96,7 @@ export function setLantern() {
 }
 // Above casting (fishing.js, 65) only while the float is on and your lantern is still in hand.
 addInteraction(USE.beforeTool, ({ tile, mapId }) => {
-  if (mapId !== FLOAT.map || tile !== 'O' || !floatTonight()) return false;
+  if (mapId !== FLOAT.map || tile !== TILE.water || !floatTonight()) return false;
   if (!floatOpen()) { if (G.S.time >= FLOAT.hours.from - 120 && G.S.time < FLOAT.hours.from) { notify(FLOAT.early); return true; } return false; }
   if (floatedThisYear()) return false;
   const set = setLantern();
@@ -112,7 +113,7 @@ function lanterns() {
     const p = Math.min(1, Math.max(0, (t - at) / 150));
     if (t < at || p >= 1) return;
     const x = x0 - p * 4 * T + Math.sin(wob + i) * 2, y = 10 * T + 4 + p * 5 * T + Math.cos(wob * 0.7 + i) * 1.5;
-    if (MAPS[FLOAT.map].grid[Math.floor(y / T)]?.[Math.floor(x / T)] === 'O') out.push({ x, y });   // 210: out of sight while one drifts under the pier or behind a rock
+    if (MAPS[FLOAT.map].grid[Math.floor(y / T)]?.[Math.floor(x / T)] === TILE.water) out.push({ x, y });   // 210: out of sight while one drifts under the pier or behind a rock
   };
   for (let i = 0; i < FLOAT.drift; i++) one((3 + i * 2) * T + 8, FLOAT.hours.from + i * 5, i);
   if (mine) one(mine.x, mine.at, 99);
@@ -129,4 +130,4 @@ addLayer(1001, (c) => { for (const l of lanterns()) r(c, l.x - 1, l.y - 2, 2, 2,
 
 addPrompt(USE.ownUse, ({ tile, mapId }) => (tile === STONE_TILE && mapId === STONE.map ? 'Touch the wishing stone' : null));   // v112
 // 137c: facing the sea on the float night, over fishing's 'Cast your line' (as the interaction at 67 is over casting).
-addPrompt(USE.beforeTool, ({ tile, mapId }) => (mapId === FLOAT.map && tile === 'O' && floatOpen() && !floatedThisYear() ? 'Set your lantern on the water' : null));
+addPrompt(USE.beforeTool, ({ tile, mapId }) => (mapId === FLOAT.map && tile === TILE.water && floatOpen() && !floatedThisYear() ? 'Set your lantern on the water' : null));

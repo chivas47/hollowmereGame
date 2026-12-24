@@ -300,6 +300,7 @@
  "src/render/sea.js",
  "src/render/ponds.js",
  "src/data/vignettes.js",
+ "src/data/tiles.js",
  "src/data/bag.js",
  "src/render/itemIcons.js",
  "src/render/icons.js",

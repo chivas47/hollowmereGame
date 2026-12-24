@@ -13,6 +13,7 @@ import { visible } from '../render/views.js';
 import { hasTallRock, drawTallRock } from '../render/caveDecor.js';
 import { drawWholePiece } from '../render/setPieces.js';
 import { slimes, monstersOn } from './monsters.js';
+import { TILE } from '../data/tiles.js';
 
 // The world px a piece covers above its own footprint: { x0, x1, y0, y1 }.
 export function coverOf(p) {
@@ -25,7 +26,7 @@ export function hides(p, grid, feet) {
   if (feet.some((f) => f.x > c.x0 - 4 && f.x < c.x1 + 4 && f.y > c.y0 && f.y < c.y1 + 4)) return true;
   for (let y = Math.floor(c.y0 / T); y < p.y; y++) for (let x = p.x; x < p.x + p.w; x++) {
     const t = grid[y]?.[x];
-    if (t && t !== PIECE && (tileKind(t) === 'object' || t === '$')) return true;
+    if (t && t !== PIECE && (tileKind(t) === 'object' || t === TILE.chest)) return true;
   }
   return false;
 }

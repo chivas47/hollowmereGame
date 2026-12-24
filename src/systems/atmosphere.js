@@ -13,6 +13,7 @@ import { WATERFALLS, WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../da
 import { r, rng } from '../render/pixel.js';
 import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
+import { TILE } from '../data/tiles.js';
 
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
 const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(today().season));
@@ -82,18 +83,18 @@ const skyHere = () => (underSky(mapNow()) ? G.S.weather : 'sun');
 const faunaKey = () => `${mapNow()}-${G.S.day}`;
 export const faunaNow = () => fauna;
 export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 'cactus', 'driftwood', 'bones', 'twigs', 'mushrooms']);   // v278   // v276: for tools and tests (the birds on this map)
-const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === 'O';
-const isBirdGround = (x, y) => ['g', 'z'].includes(MAPS[mapNow()].grid[y]?.[x]);
+const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === TILE.water;
+const isBirdGround = (x, y) => [TILE.grass, TILE.sand].includes(MAPS[mapNow()].grid[y]?.[x]);
 function spawn() {
   const S = me(), map = MAPS[S.map], R = rng(S.day * 31 + map.salt), tiles = [], water = [], shore = [];
-  map.grid.forEach((row, y) => [...row].forEach((t, x) => { if ((t === 'g' || t === 'z') && !S.soil?.[`${x},${y}`] && !S.placed?.[`${x},${y}`]) tiles.push([x, y]); }));
+  map.grid.forEach((row, y) => [...row].forEach((t, x) => { if ((t === TILE.grass || t === TILE.sand) && !S.soil?.[`${x},${y}`] && !S.placed?.[`${x},${y}`]) tiles.push([x, y]); }));
   const { w, h } = sizeOf(S.map), many = (n) => Math.round(n * Math.max(1, (w * h) / (W * H)));   // v195: more on maps larger than the screen
   const pick = () => tiles[(R() * tiles.length) | 0] || [sizeOf(mapNow()).w / 2, sizeOf(mapNow()).h / 2];   // v157: the middle of the map
   fauna = { key: faunaKey(), birds: [], flies: [], bugs: [], ducks: [], frogs: [], water, jump: null, nextJump: 2 + R() * 4 };
   // v162: open water (water on three sides or more, so a narrow river counts) for ducks and jumps; grass beside water for frogs
   map.grid.forEach((row, y) => [...row].forEach((t, x) => {
-    if (t === 'O' && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => isWater(x + a, y + b)).length >= 3) water.push([x, y]);
-    if (t === 'g' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => isWater(x + a, y + b))) shore.push([x, y]);
+    if (t === TILE.water && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => isWater(x + a, y + b)).length >= 3) water.push([x, y]);
+    if (t === TILE.grass && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => isWater(x + a, y + b))) shore.push([x, y]);
   }));
   const D = WILDLIFE.ducks;
   if (water.length && D.maps.includes(S.map)) for (let i = 0; i < D.n[S.map]; i++) {

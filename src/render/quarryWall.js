@@ -4,6 +4,7 @@
 import { T } from '../core/constants.js';
 import { rng } from './pixel.js';
 import { Brush } from './brush.js';
+import { TILE } from '../data/tiles.js';
 
 const FACE = ['#4b4640', '#635d55', '#7a736a', '#938b80', '#b0a89b', '#cdc5b6'], SNOWY = ['#c3d0d9', '#dce6ec', '#f2f6f8'];
 // How far the rock's edge wanders at a place along it, 0 to 3 px: smooth, and the same from either side of a tile seam.
@@ -32,7 +33,7 @@ function face(x, d, snow) {
 export function drawQuarryWall(g, x, y, p, w, h) {
   const b = new Brush(T, T), X = x * T, Y = y * T, R = rng(x * 71 + y * 131 + 5), snow = !!p.snow;
   const north = y === 0, south = y === h - 1, west = x === 0, east = x === w - 1;
-  const open = (a, c) => ['E', 'P'].includes(p.grid?.[y + c]?.[x + a]);   // the way in, cut through the rock
+  const open = (a, c) => [TILE.exit, TILE.path].includes(p.grid?.[y + c]?.[x + a]);   // the way in, cut through the rock
   for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
     const wx = X + i, wy = Y + j;
     // px of rock left between here and the pit, from each wall it could belong to

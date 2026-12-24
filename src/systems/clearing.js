@@ -32,6 +32,7 @@ import { pickUp, tileFor } from './placeables.js';
 import { giantAt } from './giants.js';
 import { has } from './professions.js';
 import { DEBRIS_CASTERS } from '../data/casters.js';   // roadmap 179
+import { TILE } from '../data/tiles.js';
 
 const grid = () => MAPS.farm.grid;
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
@@ -42,13 +43,13 @@ const kept = (x, y) => y < 6 || (Math.abs(x - 6) <= 1 && y <= 7) ||   // the pat
 // Open farm grass where debris may appear: not tilled, built on, placed on or kept clear for buildings.
 export function freeTile(x, y) {
   const k = `${x},${y}`;
-  return grid()[y]?.[x] === 'g' && !kept(x, y) && !G.S.soil[k] && !G.S.placed[k] && !G.S.debris[k] && !giantAt(x, y);
+  return grid()[y]?.[x] === TILE.grass && !kept(x, y) && !G.S.soil[k] && !G.S.placed[k] && !G.S.debris[k] && !giantAt(x, y);
 }
 // v28: grass may also grow in the animal yards, where the animals graze it.
 export function grassTile(x, y) {
   const k = `${x},${y}`;
   if (freeTile(x, y)) return true;
-  return grid()[y]?.[x] === 'g' && (inYard(x, y, COOP.yard) || inYard(x, y, BARN.yard)) && ![COOP, BARN].some((b) => inRect(x, y, b.footprint))
+  return grid()[y]?.[x] === TILE.grass && (inYard(x, y, COOP.yard) || inYard(x, y, BARN.yard)) && ![COOP, BARN].some((b) => inRect(x, y, b.footprint))
     && !G.S.soil[k] && !G.S.placed[k] && !G.S.debris[k];
 }
 const walkable = (d) => !!DEBRIS[d.kind]?.walk;
@@ -68,13 +69,13 @@ function randomFree(near = null, only = null) {
 // ---- Keeping the grid in step with G.S.debris ----
 // written: "x,y" -> the tile under it (grass, or quarry floor and sand on some farm layouts).
 const written = new Map();
-const GROUND = new Set(['g', 'q', 'z']);
+const GROUND = new Set([TILE.grass, TILE.stoneFloor, TILE.sand]);
 function put(x, y, d) {
   const k = `${x},${y}`;
   G.S.debris[k] = d;
   if (walkable(d)) return;   // grass leaves the tile as it is
-  if (!written.has(k)) written.set(k, grid()[y][x] === 'Y' ? 'g' : grid()[y][x]);
-  grid()[y][x] = 'Y';
+  if (!written.has(k)) written.set(k, grid()[y][x] === TILE.placed ? TILE.grass : grid()[y][x]);
+  grid()[y][x] = TILE.placed;
 }
 function remove(k) {
   const [x, y] = k.split(',').map(Number);
@@ -93,7 +94,7 @@ function scatter(counts, only = null) {
 
 // Undo this module's tiles before another save loads (other modules check the grid on game:loaded).
 function unmark() {
-  written.forEach((t, k) => { const [x, y] = k.split(',').map(Number); if (grid()[y]?.[x] === 'Y') grid()[y][x] = t; });   // v321: ?. a larger farm loaded before
+  written.forEach((t, k) => { const [x, y] = k.split(',').map(Number); if (grid()[y]?.[x] === TILE.placed) grid()[y][x] = t; });   // v321: ?. a larger farm loaded before
   written.clear();
 }
 on('game:reset', unmark);
@@ -103,9 +104,9 @@ on('game:reset', unmark);
 function settleBoulders(S) {
   const g = grid();
   g.forEach((row, y) => row.forEach((t, x) => {
-    if (t !== 'R') return;
+    if (t !== TILE.rock) return;
     const k = `${x},${y}`, near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => g[y + b]?.[x + a]);
-    row[x] = near.includes('q') ? 'q' : near.includes('z') ? 'z' : 'g';
+    row[x] = near.includes(TILE.stoneFloor) ? TILE.stoneFloor : near.includes(TILE.sand) ? TILE.sand : TILE.grass;
     if (S.boulders.includes(k)) return;
     S.boulders.push(k);
     if (!S.debris[k] && !S.soil[k] && !S.placed[k]) S.debris[k] = { kind: 'boulder' };
@@ -131,7 +132,7 @@ on('game:loaded', () => {
     const [x, y] = k.split(',').map(Number);
     if (!GROUND.has(grid()[y]?.[x]) || S.soil[k] || S.placed[k]) { delete S.debris[k]; continue; }
     if (walkable(S.debris[k])) continue;
-    written.set(k, grid()[y][x]); grid()[y][x] = 'Y';
+    written.set(k, grid()[y][x]); grid()[y][x] = TILE.placed;
   }
   // v341 (roadmap 118c): a farm saved small has grown to its layout's big size (core/migrations.js step 11). The new
   // land, east and south of the old edges, starts as wild as a new big farm's (Nuno: the same clutter, not cleared).
@@ -258,7 +259,7 @@ function clearBlow(tx, ty, d, young, power) {
 
 // Planting an alder cone or a grass starter from the kit. USE.sow: just above placing crafted objects (put).
 addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {
-  if (item === 'kit' && PLACEABLES[G.S.kitSel]?.kind === 'grass' && G.S.kit[G.S.kitSel] > 0 && tile === 'g') {
+  if (item === 'kit' && PLACEABLES[G.S.kitSel]?.kind === 'grass' && G.S.kit[G.S.kitSel] > 0 && tile === TILE.grass) {
     if (mapId !== 'farm' || !grassTile(tx, ty)) { notify('Grass grows on open farm grass and in the animal yards.'); return true; }
     G.S.kit[G.S.kitSel]--;
     put(tx, ty, { kind: 'grass' });
@@ -267,7 +268,7 @@ addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {
     changed();
     return true;
   }
-  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'sprout' || !(G.S.kit[G.S.kitSel] > 0) || tile !== 'g') return false;
+  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'sprout' || !(G.S.kit[G.S.kitSel] > 0) || tile !== TILE.grass) return false;
   if (mapId !== 'farm' || !freeTile(tx, ty)) { notify('Alder cones grow on open farm grass, away from buildings and the path.'); return true; }
   G.S.kit[G.S.kitSel]--;
   put(tx, ty, { kind: 'alder', stage: 0 });

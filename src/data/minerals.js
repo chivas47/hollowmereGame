@@ -1,4 +1,5 @@
 // Mine drops. material: true means the shipping bin keeps it for upgrades instead of selling it.
+import { TILE } from './tiles.js';
 export const MINERALS = {
   stone:  { name: 'Stone',      sell: 2,  material: true },
   copper: { name: 'Copper ore', sell: 5, material: true },
@@ -42,12 +43,12 @@ export const COAL_FROM_STONE = 0.06;
 // term) the ladder always turns up, and on a big floor much sooner than half its rocks.
 export const LADDER_CHANCE = { base: 0.02, luck: 0.2, cleared: 0.04 };
 export const ROCKS = {
-  r: { item: 'stone',  hp: 1, amount: [1, 2], ore: null },
-  c: { item: 'copper', hp: 2, amount: [1, 2], ore: '#d0874a' },
-  i: { item: 'iron',   hp: 3, amount: [1, 2], ore: '#c9ccd6' },
-  '%': { item: 'gold',    hp: 4, amount: [1, 2], ore: '#e9c46a' },   // v38
-  '*': { item: 'umbrite', hp: 6, amount: [1, 2], ore: '#9a7ae0' },   // v38
-  '#': { item: 'cinder',  hp: 5, amount: [1, 3], ore: '#e9862a' },   // v39: cinder rock
+  [TILE.stoneRock]: { item: 'stone',  hp: 1, amount: [1, 2], ore: null },
+  [TILE.copperRock]: { item: 'copper', hp: 2, amount: [1, 2], ore: '#d0874a' },
+  [TILE.ironRock]: { item: 'iron',   hp: 3, amount: [1, 2], ore: '#c9ccd6' },
+  [TILE.goldRock]: { item: 'gold',    hp: 4, amount: [1, 2], ore: '#e9c46a' },   // v38
+  [TILE.umbriteRock]: { item: 'umbrite', hp: 6, amount: [1, 2], ore: '#9a7ae0' },   // v38
+  [TILE.cinderRock]: { item: 'cinder',  hp: 5, amount: [1, 3], ore: '#e9862a' },   // v39: cinder rock
 };
 
 // Slimes get tougher every floor; colour changes at floors 6 and 11.

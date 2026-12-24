@@ -16,16 +16,17 @@ import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
 import { luck } from './buffs.js';
+import { TILE } from '../data/tiles.js';
 
 // ground: the tile forage grows on; perDay: spots each morning (Stardew's beach and forest both have a handful).
-export const AREAS = { beach: { ground: 'z', perDay: 5 }, forest: { ground: 'g', perDay: 5 }, mountain: { ground: 'g', perDay: 4 }, grove: { ground: 'g', perDay: 3 }, railway: { ground: 'g', perDay: 3 },
-  briarwild: { ground: 'g', perDay: 6, from: 'forest' },   // 203
-  gloamwood: { ground: 'g', perDay: 4, from: 'forest' }, tangle: { ground: 'g', perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
+export const AREAS = { beach: { ground: TILE.sand, perDay: 5 }, forest: { ground: TILE.grass, perDay: 5 }, mountain: { ground: TILE.grass, perDay: 4 }, grove: { ground: TILE.grass, perDay: 3 }, railway: { ground: TILE.grass, perDay: 3 },
+  briarwild: { ground: TILE.grass, perDay: 6, from: 'forest' },   // 203
+  gloamwood: { ground: TILE.grass, perDay: 4, from: 'forest' }, tangle: { ground: TILE.grass, perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
 
 // 211: what the sea leaves on the beach besides (data/beach.js TIDE, ROCKPOOL; data/traditions.js SHELL_TIDE). Adds to out.
 function washUp(out) {
   const grid = MAPS.beach.grid, any = (list) => list[Math.floor(Math.random() * list.length)];
-  const sand = [], sea = (x, y) => { for (let dy = -TIDE.near; dy <= TIDE.near; dy++) for (let dx = -TIDE.near; dx <= TIDE.near; dx++) if (grid[y + dy]?.[x + dx] === 'O') return true; return false; };
+  const sand = [], sea = (x, y) => { for (let dy = -TIDE.near; dy <= TIDE.near; dy++) for (let dx = -TIDE.near; dx <= TIDE.near; dx++) if (grid[y + dy]?.[x + dx] === TILE.water) return true; return false; };
   grid.forEach((row, y) => row.forEach((t, x) => { if (t === AREAS.beach.ground) sand.push([x, y]); }));
   const lay = (spots, types) => {
     const free = spots.filter(([x, y]) => !out.some((f) => f.x === x && f.y === y));

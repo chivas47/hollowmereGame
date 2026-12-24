@@ -1,7 +1,8 @@
 // v106: shortcuts. A fallen trunk blocks an old path between two maps until the copper axe cuts it (Stardew's large
 // log: a tougher axe, 2 energy a swing, 8 hardwood, foraging XP). Once cut it stays open from both sides; the trunk
 // lies across the tile next to the path's map edge on each map. Arrivals land just inside the far edge.
-export const TRUNK = 'Ŧ';   // the grid letter of an uncut trunk (solid; drawn by systems/shortcuts.js)
+import { TILE } from './tiles.js';
+export const TRUNK = TILE.trunk;   // the grid letter of an uncut trunk (solid; drawn by systems/shortcuts.js)
 
 export const SHORTCUTS = {
   ridge: {

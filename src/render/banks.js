@@ -4,8 +4,9 @@
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { Brush } from './brush.js';
+import { TILE } from '../data/tiles.js';
 
-export const SPRING = '{';
+export const SPRING = TILE.hotSpring;
 // Which sides of tile (x, y) meet something else: up, down, left, right (all of them with no map to look at).
 export function openSides(p, x, y, t) {
   const same = (a, b) => p?.grid?.[y + b]?.[x + a] === t;
@@ -56,7 +57,7 @@ const POOLS = {
 const CORNER = 14, STEPS = [3.4, 5.4, 8, 11.5];   // px: how round its corners are; where each tone gives way to the next
 // How far in from the pool's edge a pixel of the map is: the pool is the whole rectangle of water round tile (x, y).
 export function poolDepth(p, x, y) {
-  const wet = (a, b) => p?.grid?.[b]?.[a] === 'O';
+  const wet = (a, b) => p?.grid?.[b]?.[a] === TILE.water;
   let l = x, e = x, t = y, b = y;
   while (wet(l - 1, y)) l--; while (wet(e + 1, y)) e++; while (wet(x, t - 1)) t--; while (wet(x, b + 1)) b++;
   return (px, py) => {
@@ -66,7 +67,7 @@ export function poolDepth(p, x, y) {
   };
 }
 export function pool(g, x, y, p) {
-  const look = POOLS[p.pool], X = x * T, Y = y * T, deep = poolDepth(p, x, y), o = openSides(p, x, y, 'O'), R = rng(x * 47 + y * 31 + 3), b = new Brush(T + 8, T + 8);   // 4 px over each edge
+  const look = POOLS[p.pool], X = x * T, Y = y * T, deep = poolDepth(p, x, y), o = openSides(p, x, y, TILE.water), R = rng(x * 47 + y * 31 + 3), b = new Brush(T + 8, T + 8);   // 4 px over each edge
   for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
     const d = deep(X + i, Y + j);
     if (d < 0) continue;
@@ -93,7 +94,7 @@ const KERB = { top: '#8b917f', lit: '#abb09b', low: '#5c6255', seam: '#454a40', 
 export const MURK_RIPPLE = MURK.ripple;
 // The sewer's channel. The north bank shows its stone face down to the water, the others only their kerb.
 export function sewerChannel(g, x, y, p) {
-  const X = x * T, Y = y * T, o = openSides(p, x, y, 'O'), R = rng(x * 17 + y * 29);
+  const X = x * T, Y = y * T, o = openSides(p, x, y, TILE.water), R = rng(x * 17 + y * 29);
   r(g, X, Y, T, T, MURK.mid);
   for (let i = 0; i < 3; i++) r(g, X + ((R() * 10) | 0), Y + ((R() * 15) | 0), 5 + ((R() * 6) | 0), 1, MURK.deep);
   if (R() < 0.5) { const a = X + 2 + ((R() * 7) | 0), b = Y + 7 + ((R() * 4) | 0); r(g, a, b, 5, 2, MURK.scum); r(g, a + 1, b - 1, 3, 1, MURK.scum); r(g, a + 1, b, 2, 1, MURK.foam); }

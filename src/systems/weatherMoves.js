@@ -3,6 +3,7 @@
 import { MAPS, SOLID } from '../data/maps.js';
 import { PACE, COVER, SWEEP } from '../data/weatherMoves.js';
 import { rng } from '../render/pixel.js';
+import { TILE } from '../data/tiles.js';
 
 // How fast someone walks now, as a multiple of the usual pace.
 export function paceOf(id, weather, hour) {
@@ -24,7 +25,7 @@ export function coverOn(mapId) {
   if (cache.has(mapId)) return cache.get(mapId);
   const g = MAPS[mapId]?.grid || [], open = (x, y) => { const t = g[y]?.[x]; return t !== undefined && !SOLID.has(t); }, out = [];
   for (let y = 1; y < g.length; y++) for (let x = 1; x < (g[y]?.length || 0) - 1; x++) {
-    if (g[y - 1][x] === 'T' && open(x, y) && (open(x, y + 1) || open(x - 1, y) || open(x + 1, y))) out.push([x, y]);
+    if (g[y - 1][x] === TILE.tree && open(x, y) && (open(x, y + 1) || open(x - 1, y) || open(x + 1, y))) out.push([x, y]);
   }
   cache.set(mapId, out);
   return out;

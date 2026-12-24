@@ -8,16 +8,17 @@
 
 // Biomes: which cover each map grows. Each kind is [name, weight]; rate is the share of open tiles that get
 // something, patch how strongly it gathers into patches (0 even, 1 only in patches).
+import { TILE } from './tiles.js';
 export const BIOMES = {
-  meadow:   { kinds: [['flowers', 5], ['clover', 3], ['tall', 3], ['pebbles', 1]], on: 'g' },
-  lane:     { kinds: [['flowers', 4], ['clover', 2], ['tall', 1], ['pebbles', 2]], on: 'g' },
-  garden:   { kinds: [['flowers', 7], ['clover', 2], ['tall', 1], ['pebbles', 1]], on: 'g' },   // v356: the town's tended verges
-  woods:    { kinds: [['fern', 5], ['mushrooms', 2], ['leaves', 3], ['moss', 2], ['flowers', 1]], on: 'g' },
-  highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: 'g' },
-  shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: 'z' },
-  dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: 'z' },
-  stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: 'q' },
-  tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: 'g' },
+  meadow:   { kinds: [['flowers', 5], ['clover', 3], ['tall', 3], ['pebbles', 1]], on: TILE.grass },
+  lane:     { kinds: [['flowers', 4], ['clover', 2], ['tall', 1], ['pebbles', 2]], on: TILE.grass },
+  garden:   { kinds: [['flowers', 7], ['clover', 2], ['tall', 1], ['pebbles', 1]], on: TILE.grass },   // v356: the town's tended verges
+  woods:    { kinds: [['fern', 5], ['mushrooms', 2], ['leaves', 3], ['moss', 2], ['flowers', 1]], on: TILE.grass },
+  highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: TILE.grass },
+  shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: TILE.sand },
+  dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: TILE.sand },
+  stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: TILE.stoneFloor },
+  tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: TILE.grass },
 };
 
 // Per map: the biome, rate (share of open tiles with cover) and patch. keepOff: [x0, y0, x1, y1] boxes left bare
@@ -45,7 +46,7 @@ export const COVER = {
 // Props, solid, each on an open tile of its map ([kind, x, y]). Tile letters are in PROP_TILES; the art is in
 // render/scenery.js. Kept clear of paths' edges where people walk, doors, exits, signs and every neighbour's spots
 // (tests/scenery.test.mjs). Trees are the maps' own trees (T), planted in small stands on the widest open ground.
-export const PROP_TILES = { tree: 'T', bush: 'ƃ', boulder: 'ǫ', stump: 'ƫ', woodpile: 'ǥ', hay: 'ȟ', barrels: 'ȸ', planter: 'ƥ', pots: 'ǒ', flowerbed: 'ǚ' };   // v356: pots and flower beds
+export const PROP_TILES = { tree: TILE.tree, bush: TILE.bush, boulder: TILE.boulder, stump: TILE.stump, woodpile: TILE.woodpile, hay: TILE.hay, barrels: TILE.barrels, planter: TILE.planter, pots: TILE.pots, flowerbed: TILE.flowerbed };   // v356: pots and flower beds
 export const PROPS = {
   village: [
     // shrubs along the north row's gardens and the east road's hedge end, a woodpile by Kit's, hay by Tamsin's pens
@@ -103,7 +104,7 @@ export const PROPS = {
 };
 
 // 205: the footbridge over the park's pond (walkable; the water runs under it).
-export const FOOTBRIDGE = 'ƿ';
+export const FOOTBRIDGE = TILE.footbridge;
 
 // 205: streets paved with cobbles, boxes [x0, y0, x1, y1] by map: the paths inside them get stones (render/scenery.js).
 // The park's walks, the yard and the back lane stay earth and gravel.

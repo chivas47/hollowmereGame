@@ -13,6 +13,7 @@ import { HALL, WING_SPOTS as SPOT, PLAQUE, WING, CART, CART_ROOM, CART_STOPS } f
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
 import { placePlayer } from './world.js';
+import { TILE } from '../data/tiles.js';
 
 const R = () => G.S.restore || {};
 const room = (k) => !!R().rooms?.[k];
@@ -37,7 +38,7 @@ function apply() {
   applied = [];
   for (const [s, t] of wanted()) {
     const row = MAPS[s.map].grid[s.y], was = row[s.x];
-    if (was === 'g' || was === 'q' || was === 'z') { row[s.x] = t; applied.push([s, t, was]); }
+    if (was === TILE.grass || was === TILE.stoneFloor || was === TILE.sand) { row[s.x] = t; applied.push([s, t, was]); }
   }
   emit('world:changed');
 }

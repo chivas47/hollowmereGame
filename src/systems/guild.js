@@ -11,6 +11,7 @@ import { fmtGold } from '../core/format.js';
 import { giveFind, tierOf, weaponLabel, owns as ownsGear, giveGear, gainClothes, mainUid, piece } from './gear.js';
 import { isGear } from '../data/gear.js';
 import { keyHint } from '../core/controls.js';
+import { TILE } from '../data/tiles.js';
 
 export const lodgeOpen = () => G.S.mineDeepest >= LODGE.opensAt;
 export const owns = (key) => (isGear(key) ? ownsGear(key) : !!G.S.wardrobe[key]);   // v398: weapons and boots are gear
@@ -56,7 +57,7 @@ on('monster:slain', ({ kind }) => {
 
 // v37: wild weeds and forage written before the lodge stood may sit under it; they go.
 on('game:loaded', () => {
-  const g = MAPS.wilds.grid, free = (o) => g[o.y]?.[o.x] !== '&';
+  const g = MAPS.wilds.grid, free = (o) => g[o.y]?.[o.x] !== TILE.lodge;
   if (Array.isArray(G.S.wildWeeds)) G.S.wildWeeds = G.S.wildWeeds.filter(free);
   if (Array.isArray(G.S.forage)) G.S.forage = G.S.forage.filter(free);
 });

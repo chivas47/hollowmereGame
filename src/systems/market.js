@@ -23,6 +23,7 @@ import { addItem } from './quality.js';
 import { festivalToday } from './festivals.js';
 import { hasRead } from './books.js';
 import { animalDef, level } from './livestock.js';
+import { TILE } from '../data/tiles.js';
 
 const M = () => {
   const S = me();
@@ -39,8 +40,8 @@ const hereNow = (v, day) => day && G.S.time >= v.open && G.S.time < v.close;
 
 // Their tiles: the wagon and the bookseller's stall stand only on their days.
 function writeVisitors() {
-  MAPS[CART.map].grid[CART.at.y][CART.at.x] = cartToday() ? '¢' : 'g';
-  MAPS[BOOKSELLER.map].grid[BOOKSELLER.at.y][BOOKSELLER.at.x] = booksToday() ? '§' : 'g';
+  MAPS[CART.map].grid[CART.at.y][CART.at.x] = cartToday() ? TILE.travellingCart : TILE.grass;
+  MAPS[BOOKSELLER.map].grid[BOOKSELLER.at.y][BOOKSELLER.at.x] = booksToday() ? TILE.bookseller : TILE.grass;
   emit('world:changed', [CART.map, BOOKSELLER.map]);
 }
 on('game:loaded', writeVisitors);
@@ -126,16 +127,16 @@ export function openBox() {
 
 // ---- Tiles ----
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (tile === '¢' && mapId === CART.map) {
+  if (tile === TILE.travellingCart && mapId === CART.map) {
     if (!hereNow(CART, cartToday())) notify(`${CART.keeper}'s wagon trades ${fmtTime(CART.open)} to ${fmtTime(CART.close)}.`);
     else emit('ui:cart');
     return true;
   }
-  if (tile === '§' && mapId === BOOKSELLER.map) {
+  if (tile === TILE.bookseller && mapId === BOOKSELLER.map) {
     if (!hereNow(BOOKSELLER, booksToday())) notify(`${BOOKSELLER.name} is open ${fmtTime(BOOKSELLER.open)} to ${fmtTime(BOOKSELLER.close)} today.`);
     else emit('ui:bookseller');
     return true;
   }
-  if (tile === '¤' && mapId === 'town') { emit('ui:prizes'); return true; }
+  if (tile === TILE.prizeMachine && mapId === 'town') { emit('ui:prizes'); return true; }
   return false;
 });

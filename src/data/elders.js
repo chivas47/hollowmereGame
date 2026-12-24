@@ -4,6 +4,7 @@
 // Each zone's have a glow of their own: buds in the crown, a vein in the bark, a mote or two adrift, and after dark
 // a soft light round them (systems/elders.js; art in render/elders.js). Drawn only, nothing saved.
 import { T } from '../core/constants.js';
+import { TILE } from './tiles.js';
 
 // The two sizes: w, h (px, feet at the bottom middle) and how far in a side tree stands off the map's edge.
 export const ELDER = {
@@ -38,10 +39,10 @@ export function eldersIn(mapId, map, covered = new Set()) {
   const g = map?.grid;
   if (!g?.length || map.base || map.plan || LEFT_OUT.has(mapId)) return [];
   const h = g.length, w = g[0].length, out = [];
-  const at = (x, y) => g[y]?.[x], tree = (x, y) => at(x, y) === 'T' || at(x, y) === undefined;
-  const clear = (x, y) => at(x, y) !== 'E' && !covered.has(`${x},${y}`);
+  const at = (x, y) => g[y]?.[x], tree = (x, y) => at(x, y) === TILE.tree || at(x, y) === undefined;
+  const clear = (x, y) => at(x, y) !== TILE.exit && !covered.has(`${x},${y}`);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (at(x, y) !== 'T') continue;
+    if (at(x, y) !== TILE.tree) continue;
     const south = y === h - 1, north = y === 0, side = x === 0 || x === w - 1, edge = south || north || side;
     if (edge ? (x + y) % 2 : x % 2 || y % 2) continue;
     // every tile its picture can reach: a way out or a building there and it is a smaller one, or none

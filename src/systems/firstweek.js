@@ -12,6 +12,7 @@ import { exitToward, doorOf } from './wayfind.js';
 import { aimAt, guideOn, outward } from './guide.js';
 import { NPCRT } from './npcs.js';
 import { tileOf } from './world.js';
+import { TILE } from '../data/tiles.js';
 
 const W = () => G.S.firstWeek;
 
@@ -75,8 +76,8 @@ const HERE = {
   // v313 (roadmap 105): one neighbour, kept (chosen), so the arrow does not jump between passers-by
   npc: (S) => { const n = chosenNeighbour(S); return !n ? null : n.map === S.map ? tileOf(n.x, n.y) : exitToward(S.map, n.map); },
   forage: (S) => nearestOf(S, (S.forage || []).map((f) => ({ tx: f.x, ty: f.y }))) || aimAt('well', S),
-  bin: (S) => doorOf(S.map, 'B'),
-  cave: (S) => doorOf(S.map, 'M'),
+  bin: (S) => doorOf(S.map, TILE.shippingBin),
+  cave: (S) => doorOf(S.map, TILE.mineEntrance),
   town: () => null,
 };
 export function weekAim(S = me()) {

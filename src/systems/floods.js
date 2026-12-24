@@ -15,6 +15,7 @@ import { MINE, onLayout } from './mine.js';
 import { isOpen } from './hollowGen.js';
 import { playerTile } from './world.js';
 import { hurtPlayer } from './health.js';
+import { TILE } from '../data/tiles.js';
 
 let reach = null, t = 0, level = -1, cold = 0;   // reach: steps from the water for each tile (-1: never floods)
 on('game:loaded', () => { reach = null; });   // worked out again as each floor is laid out (onLayout below)
@@ -40,7 +41,7 @@ function rise(to) {
   g.forEach((row, y) => row.forEach((c, x) => {
     const d = reach?.[y]?.[x];
     if (d < 0 || d > to) return;
-    if (c === 'f') { row[x] = FLOOD; cells.push([x, y]); }
+    if (c === TILE.caveFloor) { row[x] = FLOOD; cells.push([x, y]); }
     else if (MINE.rocks[`${x},${y}`] && !MINE.rocks[`${x},${y}`].under) MINE.rocks[`${x},${y}`].under = FLOOD;
   }));
   retile('mine', cells);

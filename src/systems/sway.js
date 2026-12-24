@@ -13,6 +13,7 @@ import { lean, shiftOf } from './wind.js';
 import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { washingOut } from './villageWeather.js';
+import { TILE } from '../data/tiles.js';
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 // Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.
@@ -25,7 +26,7 @@ export function tuftsOn(key) {
   // v181: none on sand or stone ground (the desert, dig site, beach and quarry)
   if (map && key !== 'farm' && !map.base && !map.ground) map.grid.forEach((row, y) => [...row].forEach((t, x) => {
     const below = map.grid[y + 1]?.[x];
-    if (t === 'g' && (!SOLID.has(below) || below === 'T') && R() < WIND.tufts / 100) list.push({ x, y, ox: 2 + ((R() * 9) | 0), oy: 6 + ((R() * 7) | 0) });
+    if (t === TILE.grass && (!SOLID.has(below) || below === TILE.tree) && R() < WIND.tufts / 100) list.push({ x, y, ox: 2 + ((R() * 9) | 0), oy: 6 + ((R() * 7) | 0) });
   }));
   const out = { list, at: new Set(list.map((f) => `${f.x},${f.y}`)) };
   tufts.set(key, out);
@@ -52,7 +53,7 @@ function washOf(line) {
   const pal = outfitPal(G.S.profile, G.S.outfit);
   return [pal.shirt, pal.pants, '#f2f2ee'];
 }
-const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === 'g'
+const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === TILE.grass
   && !G.S.placed?.[`${line.x + d},${line.y}`] && !G.S.soil?.[`${line.x + d},${line.y}`] && !G.S.debris?.[`${line.x + d},${line.y}`]);
 function drawLine(c, line) {
   const X0 = line.x * T + 7, X1 = (line.x + line.w) * T + 7, Y = line.y * T;

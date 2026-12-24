@@ -15,6 +15,7 @@ import { MINE } from './mine.js';
 import { placeChest } from './treasure.js';
 import { giveFind, owns } from './gear.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 // This floor's type and its own state (a fresh object each floor; floors are rebuilt every visit, nothing is saved).
 export const here = { type: null, state: {} };
@@ -24,7 +25,7 @@ export const grid = () => MAPS.mine.grid;
 // Open floor tiles you can walk to from the landing (past its first four steps), nearest first: [x, y, steps].
 export function walkable(g) {
   const d = distances(g, 2, 1), out = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && d[y][x] > 4) out.push([x, y, d[y][x]]); }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && d[y][x] > 4) out.push([x, y, d[y][x]]); }));
   return out.sort((a, b) => a[2] - b[2]);
 }
 // A tile some way along a walkable list: share 0 is the nearest to the landing, 1 the farthest (a little spread).
@@ -33,7 +34,7 @@ export const along = (list, share, roll) => list[Math.min(list.length - 1, Math.
 export function nearOpen(x, y, from = 1, to = 4, fits = null) {
   const g = grid(), d = distances(g, x, y);
   let best = null;
-  g.forEach((row, b) => row.forEach((t, a) => { if (t === 'f' && d[b][a] >= from && d[b][a] <= to && (!fits || fits(a, b)) && (!best || d[b][a] < best[2])) best = [a, b, d[b][a]]; }));
+  g.forEach((row, b) => row.forEach((t, a) => { if (t === TILE.caveFloor && d[b][a] >= from && d[b][a] <= to && (!fits || fits(a, b)) && (!best || d[b][a] < best[2])) best = [a, b, d[b][a]]; }));
   return best;
 }
 
@@ -46,7 +47,7 @@ export function clearWay(g, x, y) {
     if (!next) break;
     [a, b] = next;
     const k = `${a},${b}`, rock = MINE.rocks[k];
-    if (rock) { g[b][a] = rock.under || 'f'; delete MINE.rocks[k]; }   // a rock leaves its ground (sand, ice)
+    if (rock) { g[b][a] = rock.under || TILE.caveFloor; delete MINE.rocks[k]; }   // a rock leaves its ground (sand, ice)
   }
 }
 
@@ -60,14 +61,14 @@ const below = (roll) => {
 // out of the fall).
 export function openExits(x, y, roll = Math.random, fits = null) {
   const g = grid(), { special, types } = below(roll), spots = [[x, y]], first = !MINE.exits.length;
-  g[y][x] = 'L';
+  g[y][x] = TILE.ladderDown;
   if (!special && EXITS > 1) {
     const d = distances(g, x, y), near = [];
-    g.forEach((row, b) => row.forEach((t, a) => { if (t === 'f' && d[b][a] >= 2 && d[b][a] <= 5 && (!fits || fits(a, b))) near.push([a, b]); }));
+    g.forEach((row, b) => row.forEach((t, a) => { if (t === TILE.caveFloor && d[b][a] >= 2 && d[b][a] <= 5 && (!fits || fits(a, b))) near.push([a, b]); }));
     const pick = near[Math.floor(roll() * near.length)];
-    if (pick) { g[pick[1]][pick[0]] = 'L'; spots.push(pick); }
+    if (pick) { g[pick[1]][pick[0]] = TILE.ladderDown; spots.push(pick); }
   }
-  MINE.exits = [...MINE.exits.filter((e) => grid()[e.y]?.[e.x] === 'L' && !spots.some(([a, b]) => a === e.x && b === e.y)),
+  MINE.exits = [...MINE.exits.filter((e) => grid()[e.y]?.[e.x] === TILE.ladderDown && !spots.some(([a, b]) => a === e.x && b === e.y)),
     ...spots.map(([a, b], i) => ({ x: a, y: b, type: types[i] || null, special: types[i] ? undefined : special }))];
   retile('mine', spots);
   if (first) emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v390: any floor's first way down (the Smoke Peak's tide nuts follow it)
@@ -76,7 +77,7 @@ export function openExits(x, y, roll = Math.random, fits = null) {
 // Ladders at chosen tiles (a sealed seam's), one before a landmark or a lair.
 export function placeExits(cells, roll) {
   const { special, types } = below(roll);
-  MINE.exits = cells.slice(0, types.length).map(([x, y], i) => { grid()[y][x] = 'L'; return { x, y, type: types[i] || null, special: types[i] ? undefined : special }; });
+  MINE.exits = cells.slice(0, types.length).map(([x, y], i) => { grid()[y][x] = TILE.ladderDown; return { x, y, type: types[i] || null, special: types[i] ? undefined : special }; });
 }
 
 // A chest of the floor's depth on the nearest open floor within four steps of (x, y); with nowhere to stand it, its

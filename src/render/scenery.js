@@ -7,6 +7,7 @@ import { MAPS } from '../data/maps.js';
 import { BIOMES, COVER, FOOTBRIDGE, PAVED, paved } from '../data/scenery.js';
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { Brush } from './brush.js';
+import { TILE } from '../data/tiles.js';
 
 const SNOW = '#f2f6f8', SHADE = 'rgba(0,0,0,.2)';
 
@@ -25,14 +26,14 @@ function patchiness(x, y, s) {
 }
 // Winter: nothing flowers; ferns, heather and the rest die back to twigs poking out of the snow.
 const WINTER = { flowers: null, clover: null, bloom: null, mushrooms: null, fern: 'twigs', heather: 'twigs', tall: 'twigs', leaves: null };
-const OPEN = new Set(['g', 'z', 'q']);
+const OPEN = new Set([TILE.grass, TILE.sand, TILE.stoneFloor]);
 export function coverKind(mapId, x, y, season) {
   const c = COVER[mapId], map = MAPS[mapId];
   if (!c || !map || !OPEN.has(map.grid[y]?.[x])) return null;
   if (c.keepOff?.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return null;
   const s = map.salt * 31, chance = c.rate * (1 - c.patch + c.patch * 2 * patchiness(x, y, s));
   if (hash(x, y, s) >= chance) return null;
-  if (map.ground === 'z' && map.grid[y][x] === 'g') return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass
+  if (map.ground === TILE.sand && map.grid[y][x] === TILE.grass) return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass
   const kinds = BIOMES[c.biome].kinds, total = kinds.reduce((n, [, w]) => n + w, 0);
   let roll = hash(y, x, s + 3) * total, kind = kinds[kinds.length - 1][0];
   for (const [k, w] of kinds) { if ((roll -= w) < 0) { kind = k; break; } }
@@ -272,13 +273,13 @@ const footbridge = (g, x, y, p) => {
   r(g, X + 7, Y, 2, 4, '#8a5a32'); r(g, X + 7, Y + 12, 2, 4, '#6a4226'); r(g, X + 7, Y, 1, 4, '#c89a62');
   if (p.snow) r(g, X, Y, 16, 1, SNOW);
 };
-export const SCENERY_ART = { 'ƃ': bush, 'ǫ': boulder, 'ƫ': stump, 'ǥ': woodpile, 'ȟ': hay, 'ȸ': barrels, 'ƥ': planter, 'ǒ': pots, 'ǚ': flowerbed, [FOOTBRIDGE]: footbridge };
+export const SCENERY_ART = { [TILE.bush]: bush, [TILE.boulder]: boulder, [TILE.stump]: stump, [TILE.woodpile]: woodpile, [TILE.hay]: hay, [TILE.barrels]: barrels, [TILE.planter]: planter, [TILE.pots]: pots, [TILE.flowerbed]: flowerbed, [FOOTBRIDGE]: footbridge };
 
 // ---- Cobbles (205) ----
 // The town's streets are paved (data/scenery.js PAVED): rounded stones laid in courses over the path, drawn into the
 // map's background. The courses run on from tile to tile; the path's own earth shows at the edges and in worn spots.
 const COBBLE = [['#a59c8c', '#bdb4a2', '#8c8474'], ['#b0a48c', '#c8bca2', '#968a72'], ['#9c988e', '#b4b0a6', '#84807a']];
-const ON_STREET = new Set(['P', 'E']);
+const ON_STREET = new Set([TILE.path, TILE.exit]);
 export function drawPaving(g, mapId, p, tiles = null) {
   if (!PAVED[mapId]) return;
   const grid = MAPS[mapId].grid, street = (x, y) => paved(mapId, x, y) && (ON_STREET.has(grid[y]?.[x]) || grid[y]?.[x] === VIGNETTE_PATH);

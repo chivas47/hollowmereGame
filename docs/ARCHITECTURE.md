@@ -99,7 +99,8 @@ src/
     climbs.js         v390 (roadmap 123a): VENT_BANDS, PEAK_BANDS (two bands of four each; kinds: each climb's six), COOLED (ɉ), QUENCH (water, energy); v391 the Bellows (shape halls without ice, look bellows, vents; the Bellows Rest camp on 5), VENT_GRATE (Ɋ); v392 the Ash Slopes (shape slopes, look ash, terraces, ledge, gust), the Lookout camp on 5, LEDGE (ɋ); v393 the Smoke Crown (shape dunes without sand, look crown, ridges, smoke), FUMAROLE (Ɍ); docs/sketches/123-vent-and-peak.md
     sunken.js         v382 (roadmap 122a): CAVERN_BANDS, the Sunken Cavern by depth (bands of 10: the Drifts built, the rest one-room until their items; kinds: a band's creatures; v383 the Drifts' landmark, the Ember Gate, with heal 0.5), SAND (ȷ), SINKING (ȹ), SINKHOLE (ȼ), SINK (still, warn, drop, hurt); v386 the Buried Streets (shape streets, look tomb, tombs, kinds; the Tomb King's lair on 20), TOMB (seal Ʉ, open Ʌ, lever ȿ, pulled ɀ); v387 the Umbrite Veins (shape veins, look veins, vein: extra umbrite, tremor; the Veinheart camp on 30); v388 the Drowned Necropolis (shape islands, look necropolis, flood; the Drowned Regent's lair on 40), FLOOD (Ɂ); v389 the Abyss (borrow, doubleFrom 41, overlays tremor and sand, overlayNote); docs/sketches/122-cavern-by-depth.md
     zones.js          v380 (roadmap 121d): ZONES, each mine zone as data (name, eff, salt, walls, lava, rocks, rock(roll, n, ore), theme, doors, top, deepest, bands, types, busy, chest, finds; v382 lift, modifiers, beaten(S); v386 record(S) (the zone's save record: rested, beaten; was v383's camp), starts; v394 sky (open air: the Peak; genFloor sets MAPS.mine.sky, and the renderer tints it by the hour instead of the cave ring)), v386 startsIn(zone, S) (a liftless zone's starts: 1 and below each fallen guardian), zoneOf(id), specialIn(zone, n, S); docs/MINES.md
-    mineTiles.js      v380: MINE_TILES, how every mine tile stands for routes (floor, rock, object, wall), tileKind(t); hollowGen.js distances and standOn read it
+    tiles.js          238: TILES, every tile once (letter, what it is, solid, its route in a mine, the ground under its art); TILE (name -> letter), TILE_AT (letter -> row), SOLID, tilesWith(field)
+    mineTiles.js      v380: MINE_TILES (from tiles.js route), how every mine tile stands for routes (floor, rock, object, wall), tileKind(t); hollowGen.js distances and standOn read it
     hollow.js         v366 (roadmap 120a): BANDS, the Hollow by depth (20 floors each: name, look (cave theme), shape (systems/hollowGen.js), size, rocks, cracks, arrive), bandOf(floor), CRACK (the cracked wall tile ǩ); v367 (120b): each band's landmark { name, plan, arrive } (its 10th floor, LANDMARK_AT) and guardian { kind, at, ladder, plan, hoard, arrive } (its last floor), specialOf(floor, beaten), CAMPFIRE (tile ȵ, minutes); v368 (120c): the Flooded Galleries (shape islands, water 'cave', the shrine's 'shrine'), WATER (ȶ), BRIDGE_H (ɕ), BRIDGE_V (ɟ); v369 (120d): the Frost Halls (shape halls), ICE (tile ɠ, slide, grip, drift, skid, cleats, peg ʄ, pegEmpty ɦ); v370 (120e): the Bone Crypts (shape crypt, dark), CRYPT (the catacombs' brazier ʳ / lit ʴ, bones ʷ, altar ʵ, ward, coal); v371 (120f): the Magma Rifts (shape rifts), LAVA (tile ~, crumble ʱ, delay, burn, smelter ɧ, smelt); v372 (120g): the Crystal Hollows (shape geodes), CRYSTAL (pillar ʉ, song ʏ ʐ ʒ, seal ʑ, anvil ʎ, crack, notes); v373 (120h): the Deep (borrow, doubleFrom, overlays, freeze), deepFloor(floor, roll) ({ band, overlay }); v374 (120i): MODIFIERS (dark, rich), modifierOf(floor, roll, { special, dark }), richOre(floor)
     loot.js           v250 (roadmap 85a): LOOT_ITEMS (the six monster materials), LOOT (v345: each kind's loot rows, read from data/monsters.js), rollLoot(), lootPerDefeat()
     bestiary.js       v252 (roadmap 85c): HOW each way of moving fights, whereLives(kind), BESTIARY_ORDER; v351 strengthRange(kind), strengthLine(kind) (health and damage on its card)
@@ -742,71 +743,9 @@ The `report` object collects overnight results: `passedOut, grown, payout, withe
 
 ## Maps
 
-Maps are 24 x 16 character grids in `data/maps.js`. Tile legend:
+Maps are grids of one letter a tile in `data/maps.js` (24 x 16 unless a map says larger). What each letter is, and whether it is solid, is one line of the tile table, `data/tiles.js` (238); code names a tile (`TILE.phone`) and never types its letter (`tests/tiles.test.mjs`).
 
-| Code | Meaning | Solid |
-|---|---|---|
-| g | grass (farmable on the farm) | no |
-| P | path; also crafted paths and open gates, written at runtime from `G.S.placed` | no |
-| E | exit to another map (paired with an `exits` entry) | no |
-| T | tree | yes |
-| q | quarry floor (farm layouts) | no |
-| ǂ | the broken bridge to the quarry (mountain 22,7, systems/quarry.js; drawn by render/tiles.js) | yes |
-| ǃ | the mended quarry bridge (v239) | no |
-| ǀ | the ravine down the mountain's east edge, under the bridge (v239) | yes |
-| h, I, . | farmhouse floor, wall, nothing (houseGrid in data/maps.js) | no, yes, yes |
-| Z, l, n, o, x, v | farmhouse bed, catalogue lectern, counter, stove, crib, cask | yes |
-| b | pet water bowl (farm, 6,5) | yes |
-| N | stable (written at runtime by stable.js) | yes |
-| z | sand (farm layouts) | no |
-| R | boulder (overworld) | yes |
-| O | pond water | yes |
-| H, D | house, door | yes |
-| S | seed stall | yes |
-| B | shipping bin | yes |
-| W | well | yes |
-| K | Bram's old workbench (a note since v46) | yes |
-| - | the town hall (v53) | yes |
-| : | the museum in town (v68) | yes |
-| ¢, §, ¤, £ | the travelling cart (forest, Fri and Sun), the bookseller (town, two days a season), the prize machine, the ranch counter (v69; the cart and bookseller written at runtime) | yes |
-| (, ), ], [, / | the town's general store, smithy, carpentry, tavern and clinic, each with its keeper's spot (v46, v47) | yes |
-| _ | the phone on the farmhouse wall (v47; drawn as a wall face) | yes |
-| C | chicken coop (written at runtime) | yes |
-| A | barn (written at runtime) | yes |
-| G | greenhouse building on the farm (written at runtime) | yes |
-| w, p | greenhouse glass wall, greenhouse floor | yes, no |
-| Y | crafted object, fruit tree, fence or closed gate (written at runtime from `G.S.placed`), giant crop (from `G.S.giants`), debris or alder (from `G.S.debris`) | yes |
-| V, Q, F, J | village cottage (also Lio's in the town, v49), quest board, fountain, festival table | yes |
-| M | mine entrance | yes |
-| f, X | cave floor, cave wall | no, yes |
-| r, c, i | stone, copper, iron rock | yes |
-| U, L | ladder up, ladder down | yes |
-| Ѫ | a small story outdoors (v111; written at load on open grass or sand) | yes |
-| ѫ | the same, standing on a path (205) | yes |
-| ƿ | the park's footbridge, over water (205, data/scenery.js FOOTBRIDGE; art in render/scenery.js) | no |
-| Ɓ | the pier's planks, over water: the beach, the island's jetty, the mere's dock (215) and Brackenwood's bridge (220) (210, data/beach.js PIER; art in render/shore.js) | no |
-| Ƃ | a rock standing in the sea (210, SEA_ROCK) | yes |
-| Ӂ | the wishing stone in the village (v110; written at load on open grass) | yes |
-| ʂ | a Saturday market stall on the town green (v165; written at load once the project is funded) | yes |
-| ɲ | Tamsin's pens on the village's east road, fence and her animals drawn (v166) | yes |
-| ʘ | the fortune statue on the farm (v169; a placed building, systems/sites.js) | yes |
-| ʌ | the attic ladder on the farmhouse's bed corner wall, and the hatch in the attic (v172; house tile, drawn on the wall face) | yes |
-| ŧ | the dining room's long table in the farmhouse (v173; house tile) | yes |
-| \|, }, ;, {, ? | fallen log, rubble, sewer grate, hot spring, sewer trader (v45; the gates become P once open) | yes |
-| ħ, ǧ, ƀ, ɓ, ɗ | hedge, garden bed, bench (v159: the village and the town; v356 ɓ, ɗ: side-on benches facing right and left; props drawn on grass, render/tiles.js) | yes |
-| ψ | thick weeds in the Duskmarch's woods, cut by a weapon swing, back each morning (v303, systems/duskmarch.js) | yes, until cut |
-| ɤ, ɮ, ɯ, ɸ, ʇ | Mournfield's headstone, crypt roof, crypt front, railing, dead tree (v303, data/duskmarch.js) | yes |
-| ʊ, ʖ, ʞ, ʡ, ʚ, ʛ, ʜ | the Tangle's and the north tomb's chest (shut, open), the crypt door (locked, open; the north tomb's always open), a coffin, the great sarcophagus (shut, open) (97a, set from G.S.dusk by systems/catacombs.js) | yes |
-| ᛇ, ᛉ, ᚺ, ᛊ, ᚾ, ᛟ, ᛁ, ᛚ, ᛞ, ᚷ | Mournfield's yew, chapel wall, court wall, stone mourner, grave lamp, open grave, court gate (shut), founders' tomb (shut, open), candle-lit grave (204, data/mournfield.js; art in render/graveyard.js, the tall ones drawn by systems/graveyard.js) | yes |
-| ᛗ, ᛜ, ᛃ | a grave mound, old flagstones, the court's gate open (204) | no |
-| ᛖ, ᚢ, ᛈ, ᛋ | the crypts' burst coffin, grave lamp (cold, lit), loose niche (204, data/catacombs.js; art in render/crypts.js) | yes |
-| ᚠ | the nave's runner (204) | no |
-| ʩ, ʫ, ʬ, ʭ, ʮ, ʯ, ʲ, ʳ, ʴ, ʵ, ʶ, ʷ | the catacombs' gate (shut), sconce (unlit, lit), lever (up, down), plaque, pit, brazier (unlit, lit), bier (with its piece, empty), bone wall (97c, data/catacombs.js) | yes |
-| ᚦ, ᚱ, ᚲ, ᚹ, ᚨ, ᚴ, ᛏ | the Briarwild's briar, root, cut root, wasp nest, fire ring (unlit, lit), rhyme stone (203, data/briarwild.js; set from G.S.dusk.briar by systems/briarwild.js; art in render/briarwild.js) | yes |
-| ᛒ | a tussock in the Fen (turns to O a moment after you step on it, then back) (203) | no |
-| ʪ, ʰ, ʱ | a raised gate, a spike plate (hurts while its spikes are up), cracked floor (falls to ʲ a moment after you step on it) (97c) | no |
-| ʋ, β | reeds, the boathouse's walls (v160: the mere; systems/mere.js answers its door) | yes |
-| ƃ, ǫ, ƫ, ǥ, ȟ, ȸ, ƥ, ǒ, ǚ | scenery props: bush, boulder, stump, woodpile, hay, barrels, planter, flower pots, flower bed (v195, v356 pots and beds; data/scenery.js PROPS, written when the maps are built; art in render/scenery.js; tree stands use T) | yes |
+A new tile: a line in `TILES` with a letter not in use (`solid` if nobody walks through it, `route` if it stands in a mine, `under` for the ground beneath its art), its art in `render/tiles.js`, and a Use interaction in its system. Never change a letter that is there: the art sheets name frames by them (`data/sprites.js`).
 
 Ground cover (v195, data/scenery.js COVER) is drawn into each open-air map's cached background by render/scenery.js `drawCover`, after the ground and before props; it is never a tile. Cobbles (205, PAVED boxes) are drawn over the path tiles by `drawPaving`, before the cover. Scenery props are painted with render/brush.js (a pixel buffer that also runs in Node), the town's larger sights in render/curios.js. `objects` on a map draw building art from `OBJECT_ART` in render/tiles.js. Maps with `base: 'cave'` use cave floor art and skip the night tint; `home_<id>` maps (v76) are the neighbours' cottages, `base: 'house'` with a `home` owner id; `base: 'greenhouse'` uses plank floor and soil-bed art.
 

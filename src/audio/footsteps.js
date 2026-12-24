@@ -16,6 +16,7 @@ import { STEP_FILES } from '../data/audio.js';
 import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
 import { moodOf } from '../data/caveMood.js';
+import { TILE } from '../data/tiles.js';
 
 stats.steps = 0;
 
@@ -29,11 +30,11 @@ export function surfaceAt(mapId, x, y) {
   if (PLACEABLES[placed]?.kind === 'floor') return placed === 'stonepath' ? 'stone' : 'wood';
   const t = map.grid[y]?.[x];
   if (t === PIER) return 'wood';   // the pier
-  if (t === 'z' || (map.ground === 'z' && t !== 'P' && t !== 'E')) return 'sand';
-  if (t === 'q' || map.ground === 'q') return 'stone';
+  if (t === TILE.sand || (map.ground === TILE.sand && t !== TILE.path && t !== TILE.exit)) return 'sand';
+  if (t === TILE.stoneFloor || map.ground === TILE.stoneFloor) return 'stone';
   if (t === FOOTBRIDGE) return 'wood';   // 205
   if (onLine(mapId, y)) return 'stone';   // 220: ballast
-  const soft = t === 'P' || t === 'E' ? 'path' : 'grass';
+  const soft = t === TILE.path || t === TILE.exit ? 'path' : 'grass';
   if (today().season === 'Winter') return 'snow';
   if (G.S.weather === 'rain' || G.S.weather === 'storm') return 'wet';
   return soft === 'path' && paved(mapId, x, y) ? 'stone' : soft;   // 205: the town's cobbles

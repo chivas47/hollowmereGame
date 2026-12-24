@@ -10,12 +10,13 @@
 // and how long. Sinking sand slows every walker (data/surfaces.js sand); stand still on it `still` seconds and it
 // starts to give (SINKING) and opens `warn` seconds later into a sinkhole: drop through, on purpose or caught in it,
 // `drop` floors at a cost of `hurt` of your health (a shaft's role, CAVERN.shaftHurt), or step off in time.
-export const SAND = 'ȷ', SINKING = 'ȹ', SINKHOLE = 'ȼ';
+import { TILE } from './tiles.js';
+export const SAND = TILE.sinkSand, SINKING = TILE.sinkSandGiving, SINKHOLE = TILE.sinkhole;
 // v386 (roadmap 122f): the Buried Streets' tombs. seal: a tomb's slab (solid); open: the slab rolled aside (walkable);
 // lever: set in a wall, and pulled (both solid; Use pulls it). systems/tombs.js.
-export const TOMB = { seal: 'Ʉ', open: 'Ʌ', lever: 'ȿ', pulled: 'ɀ' };
+export const TOMB = { seal: TILE.tombSeal, open: TILE.tombOpen, lever: TILE.tombLever, pulled: TILE.tombLeverPulled };
 // v388 (roadmap 122h): the Drowned Necropolis' floodwater: shallow, walkable, slow (data/surfaces.js wade).
-export const FLOOD = 'Ɂ';
+export const FLOOD = TILE.flood;
 export const SINK = { still: 0.8, warn: 1.2, drop: [2, 4], hurt: 0.1 };   // v384 (roadmap 122d): still was 1.5 s, longer than mining a rock takes, so the sand never caught anyone mining (tools/delve.mjs)
 
 export const CAVERN_BANDS = [
@@ -50,7 +51,7 @@ export const CAVERN_BANDS = [
   // how many a floor seals, the share of a tomb's floor that is umbrite: TOMB below). Each tomb's lever is set in a wall
   // somewhere else in the town; pulling it rolls the tomb's slab aside: a chest and an umbrite seam inside. Time for loot.
   { id: 'streets', name: 'The Buried Streets', from: 11, to: 20, look: 'tomb', shape: 'streets', size: { w: 30, h: 20 }, rocks: 0.22,
-    tombs: { count: [2, 3], seam: 0.35, ore: '*', far: 8 }, kinds: ['wraith', 'shade', 'skeleton'],
+    tombs: { count: [2, 3], seam: 0.35, ore: TILE.umbriteRock, far: 8 }, kinds: ['wraith', 'shade', 'skeleton'],
     arrive: 'Lanes and doorways under the sand: a buried town. Some of its tombs are still sealed, and their levers are set in the walls nearby.',
     // floor 20, the Street of Kings: a long hall of pillars where the Tomb King waits. Beaten once, the Cavern's door
     // offers floor 21 as a start (data/zones.js startsIn).
@@ -80,7 +81,7 @@ export const CAVERN_BANDS = [
   // before it lands; a stone that lands on you costs `hurt` of your health. A fallen stone is a rock, new ore to mine
   // (systems/tremors.js). Warned, so moving is the answer: standing still to mine is the gamble.
   { id: 'veins', name: 'The Umbrite Veins', from: 21, to: 30, look: 'veins', shape: 'veins', size: { w: 30, h: 20 }, rocks: 0.35,
-    chambers: { count: [5, 7], radius: [2.5, 4.5] }, kinds: ['bull', 'sandspitter', 'serpent'], vein: { share: 0.25, ore: '*' },   // vein: of the rocks, this share umbrite besides the floor's own
+    chambers: { count: [5, 7], radius: [2.5, 4.5] }, kinds: ['bull', 'sandspitter', 'serpent'], vein: { share: 0.25, ore: TILE.umbriteRock },   // vein: of the rocks, this share umbrite besides the floor's own
     tremor: { every: [10, 16], rocks: [3, 5], near: 6, warn: 1.5, hurt: 0.12 },
     arrive: 'Violet veins run through the rock, and the whole cavern trembles now and then. Watch for shadows: stone falls here.',
     // floor 30, the Veinheart: a camp in a cave of glowing umbrite, safe; its fire gives back half your health once a day

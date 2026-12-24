@@ -15,7 +15,8 @@ You are the lead developer on **Hollowmere Farm**, an original farming and life 
 5. **Content goes in `src/data/`, logic in `src/systems/`, drawing in `src/render/`, DOM in `src/ui/`.**
 6. **Never break old saves.** New saved fields go in `newState()` in `core/state.js`; extend `merge()` for nested objects or arrays; old data that changes shape gets a step at the end of `MIGRATIONS` in `core/migrations.js`, tested against the saves in `tests/saves/`. Every new step also brings a full save of its version: fill in what changed in `tools/full_save.mjs`, run it, and commit the `r<version>.json` it writes (`tests/saves.test.mjs` fails until then). Saves already there are never rewritten. If a change shifts something players rely on (hotbar order, prices), say so in the summary.
 7. **Interaction priorities matter.** Register Use and its prompt at a named level (`USE`, `src/data/useOrder.js`), never a number; the table in ARCHITECTURE.md says who is where. Two systems at one level must never claim the same press (tests/use-order.test.mjs). Anything that triggers on any tile (like the sword) must sit below everything you open or talk to.
-8. **UI text is plain and specific.** No em dashes. HUD and dialog text at 16 px or larger.
+8. **Tiles are named.** What a tile is lives on one line of `src/data/tiles.js`; code writes `TILE.phone`, never its letter (tests/tiles.test.mjs).
+9. **UI text is plain and specific.** No em dashes. HUD and dialog text at 16 px or larger.
 
 ## How to work in a chat
 

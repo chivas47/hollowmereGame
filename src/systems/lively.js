@@ -20,6 +20,7 @@ import { ownerOf } from './nightlights.js';
 import { homeNow } from './npcs.js';
 import { cold } from './villageWeather.js';
 import { SMOKE } from '../data/villageWeather.js';
+import { TILE } from '../data/tiles.js';
 
 const now = () => performance.now() / 1000;
 const winter = () => today().season === 'Winter';
@@ -146,11 +147,11 @@ on('tiles:changed', ({ map }) => { delete shores[map]; });   // v381
 function shoreOf(id) {
   if (shores[id]) return shores[id];
   const m = MAPS[id], g = m.grid, out = [];
-  const sand = (t) => t !== undefined && t !== 'O' && !AFLOAT.has(t) && (t === 'z' || (m.ground === 'z' && t !== 'T'));
+  const sand = (t) => t !== undefined && t !== TILE.water && !AFLOAT.has(t) && (t === TILE.sand || (m.ground === TILE.sand && t !== TILE.tree));
   if (m.sea) return (shores[id] = out);   // 233: it has a shore of its own, below
   if (m.pool) return (shores[id] = out);   // 220: a pool's bank is round, and still
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
-    if (g[y][x] !== 'O') continue;
+    if (g[y][x] !== TILE.water) continue;
     for (const [dx, dy, side] of [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']]) if (sand(g[y + dy]?.[x + dx])) out.push([x, y, side]);
   }
   return (shores[id] = out);

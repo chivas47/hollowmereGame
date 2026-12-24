@@ -4,6 +4,7 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { HOMES, homeMap, HOME_ENTRY, homeEntry, SPOUSE_HOME } from '../data/homes.js';
 import { VENUES, venueMap, venueFront } from '../data/venues.js';
 import { doorOf } from '../data/interiors.js';
+import { TILE } from '../data/tiles.js';
 
 const OUTDOORS = ['farm', 'village', 'town', 'beach', 'forest', 'wilds', 'sewer'];
 const COST = { P: 1, z: 1, h: 1, f: 1, E: 1 };   // anything else walkable (grass) costs 3, so they keep to paths
@@ -64,7 +65,7 @@ export function tilePath(mapId, [sx, sy], [gx, gy], { extra = null, nearest = fa
       const x = cx + dx, y = cy + dy;
       if (x < 0 || y < 0 || x >= w || y >= h) continue;
       const i = y * w + x, t = g[y][x];
-      if (i !== goal && (SOLID.has(t) || t === 'E')) continue;   // never wander onto another exit
+      if (i !== goal && (SOLID.has(t) || t === TILE.exit)) continue;   // never wander onto another exit
       const d = dist[cur] + (COST[t] || 3) + (!extra || i === goal ? 0 : typeof extra === 'function' ? extra(x, y) : extra[i]);
       if (d < dist[i]) { dist[i] = d; prev[i] = cur; open.push(i); }
     }
@@ -87,7 +88,7 @@ export function tilePath(mapId, [sx, sy], [gx, gy], { extra = null, nearest = fa
 export const OUTDOOR = new Set([...OUTDOORS, 'mere', 'grove', 'railway', 'mountain', 'quarry', 'island', 'desert', 'digsite', 'gloamwood', 'tangle', 'mournfield', 'briarwild']);   // v303
 export function openNear(mapId, [x, y], bad = () => false) {
   const g = MAPS[mapId].grid, free = (tx, ty) => { const t = g[ty]?.[tx]; return t !== undefined && !SOLID.has(t) && !bad(tx, ty); };
-  const open = (tx, ty) => free(tx, ty) && g[ty][tx] !== 'E';   // never a stand-in on a door or a map exit
+  const open = (tx, ty) => free(tx, ty) && g[ty][tx] !== TILE.exit;   // never a stand-in on a door or a map exit
   if (!OUTDOOR.has(mapId) || free(x, y)) return [x, y];   // a door or exit itself is a fine place to head for
   for (let r = 1; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.abs(dx) + Math.abs(dy) !== r) continue;

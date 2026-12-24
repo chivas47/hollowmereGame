@@ -32,19 +32,20 @@ import { BANDS, bandOf, specialOf, deepFloor } from './hollow.js';
 import { CAVERN_BANDS } from './sunken.js';
 import { VENT_BANDS, PEAK_BANDS } from './climbs.js';
 import { bandIn, specialAt, deepIn } from './bands.js';
+import { TILE } from './tiles.js';
 
 // The rock a share of rolls gives, from a list of [tile, share] tried in order, else plain stone.
-const pick = (roll, list) => { let acc = 0; for (const [t, p] of list) { acc += p; if (roll < acc) return t; } return 'r'; };
+const pick = (roll, list) => { let acc = 0; for (const [t, p] of list) { acc += p; if (roll < acc) return t; } return TILE.stoneRock; };
 
 export const ZONES = {
   hollow: {
     name: 'The Hollow', eff: (n) => n, salt: 13, walls: 0.05, lava: 0, rocks: 0.3, theme: null,
     rock: (roll, n, ore) => {
-      if (n >= HOLLOW_GOLD.from && roll < HOLLOW_GOLD.chance) return '%';
-      if (ore) return n >= 6 && roll < 0.35 ? 'i' : 'c';
-      return n >= 6 && roll < 0.1 ? 'i' : roll < 0.1 + Math.min(0.3, 0.1 + n * 0.02) ? 'c' : 'r';
+      if (n >= HOLLOW_GOLD.from && roll < HOLLOW_GOLD.chance) return TILE.goldRock;
+      if (ore) return n >= 6 && roll < 0.35 ? TILE.ironRock : TILE.copperRock;
+      return n >= 6 && roll < 0.1 ? TILE.ironRock : roll < 0.1 + Math.min(0.3, 0.1 + n * 0.02) ? TILE.copperRock : TILE.stoneRock;
     },
-    doors: { [CAVERN.doorFloor]: { ...CAVERN.door, tile: '^' } },
+    doors: { [CAVERN.doorFloor]: { ...CAVERN.door, tile: TILE.cavernDoor } },
     deepest: (S, n) => { S.mineDeepest = Math.max(S.mineDeepest, n); },
     bands: { list: BANDS, of: bandOf, special: specialOf, deep: deepFloor }, types: true, lift: true, modifiers: true, record: (S) => S.hollow, beaten: (S) => S.hollow?.beaten || [],
     busy: true, chest: CHEST_CHANCE,
@@ -52,8 +53,8 @@ export const ZONES = {
   },
   cavern: {
     name: CAVERN.name, eff: CAVERN.eff, salt: 31337, walls: 0.08, lava: 0, rocks: 0.4, theme: 'sand',
-    rock: (roll, n) => { const um = CAVERN.umbrite(n); return pick(roll, [['*', um], ['%', CAVERN.gold], ['i', CAVERN.iron]]); },
-    doors: { [VENT.doorFloor]: { ...CAVERN.door, tile: '>' } },
+    rock: (roll, n) => { const um = CAVERN.umbrite(n); return pick(roll, [[TILE.umbriteRock, um], [TILE.goldRock, CAVERN.gold], [TILE.ironRock, CAVERN.iron]]); },
+    doors: { [VENT.doorFloor]: { ...CAVERN.door, tile: TILE.ventDoor } },
     deepest: (S, n) => { S.cavernDeepest = Math.max(S.cavernDeepest || 0, n); },
     // v382 (roadmap 122a): bands of 10 (data/sunken.js) and floor types; no lift, no modifiers yet (their numbers are the Hollow's)
     bands: { list: CAVERN_BANDS, of: (n) => bandIn(CAVERN_BANDS, n), special: (n, beaten) => specialAt(CAVERN_BANDS, n, beaten), deep: (n, roll) => deepIn(CAVERN_BANDS, n, roll) }, types: true,
@@ -62,7 +63,7 @@ export const ZONES = {
   },
   vent: {
     name: VENT.name, eff: VENT.eff, salt: 77777, walls: 0.08, lava: VENT.lava, rocks: 0.3, theme: 'ember',
-    rock: (roll, n, ore) => { const list = [['#', VENT.cinder], ['*', VENT.umbrite], ['%', VENT.gold]]; return pick(ore ? roll * list.reduce((t, [, p]) => t + p, 0) : roll, list); },   // v390: ore, never plain stone (the Slag Galleries' islands)
+    rock: (roll, n, ore) => { const list = [[TILE.cinderRock, VENT.cinder], [TILE.umbriteRock, VENT.umbrite], [TILE.goldRock, VENT.gold]]; return pick(ore ? roll * list.reduce((t, [, p]) => t + p, 0) : roll, list); },   // v390: ore, never plain stone (the Slag Galleries' islands)
     doors: {}, top: { from: VENT.floors, room: 'forge' },
     deepest: (S, n) => { S.ventDeepest = Math.max(S.ventDeepest || 0, n); },
     // v390 (roadmap 123a): bands of four (data/climbs.js) and floor types
@@ -71,7 +72,7 @@ export const ZONES = {
   },
   peak: {
     name: PEAK.name, eff: PEAK.eff, salt: 55555, walls: 0.08, lava: PEAK.lava, rocks: 0.3, theme: 'peak',
-    rock: (roll) => pick(roll, [['#', PEAK.cinder], ['*', PEAK.umbrite], ['%', PEAK.gold]]),
+    rock: (roll) => pick(roll, [[TILE.cinderRock, PEAK.cinder], [TILE.umbriteRock, PEAK.umbrite], [TILE.goldRock, PEAK.gold]]),
     doors: {}, top: { from: PEAK.floors, room: 'summit' },
     deepest: (S, n) => { S.nuts.peakDeepest = Math.max(S.nuts.peakDeepest, n); },
     bands: { list: PEAK_BANDS, of: (n) => bandIn(PEAK_BANDS, n), special: (n, beaten) => specialAt(PEAK_BANDS, n, beaten) }, types: true, busy: false, chest: CAVERN.chest,   // v390
