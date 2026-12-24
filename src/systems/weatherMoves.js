@@ -2,6 +2,7 @@
 // a storm. Pure, no drawing; systems/npcs.js walks them by these, systems/snowballs.js throws the snowballs.
 import { MAPS, SOLID } from '../data/maps.js';
 import { PACE, COVER, SWEEP } from '../data/weatherMoves.js';
+import { bearing } from '../data/personality.js';
 import { rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
 
@@ -9,7 +10,7 @@ import { TILE } from '../data/tiles.js';
 export function paceOf(id, weather, hour) {
   let k = PACE.weather[weather] || 1;
   if (weather === 'sun' && hour >= PACE.evening.from) k *= PACE.evening.mult;
-  return k * (PACE.people[id] || 1);
+  return k * bearing(id).pace;
 }
 
 // Why a stop might be spent under a tree now: 'rain', 'shade' (a hot summer afternoon) or null.

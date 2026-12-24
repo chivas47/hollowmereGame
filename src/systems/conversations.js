@@ -2,6 +2,7 @@
 // up days later, what they notice about you, and the small saved record of your answers (G.S.talks). systems/npcs.js
 // startTalk asks these on the day's first talk; answering is npcs.js answerQuestion (it moves the hearts).
 // Pure where it can be: everything about you comes in a `you` context, so tests need no game.
+import { NOTED, bearing } from '../data/personality.js';
 import { QUESTIONS, QUESTION, LATER, NOTICE, NOTICES } from '../data/conversations.js';
 import { RAIN_WEATHERS } from '../data/schedules.js';
 import { underSky } from '../data/weather.js';
@@ -50,7 +51,7 @@ export function noticeFor(def, day, you) {
   const kind = you.soaked ? 'soaked' : you.tired ? 'tired' : you.early ? 'early' : you.late ? 'late' : you.dressed ? 'dressed'
     : you.holding && NOTICES[you.holding] ? you.holding : null;
   if (!kind) return null;
-  const pool = NOTICES[kind], line = pool[Math.floor(pick(day, def.seed, 24) * pool.length)];
+  const pool = NOTED[bearing(def.id).manner]?.[kind] || NOTICES[kind], line = pool[Math.floor(pick(day, def.seed, 24) * pool.length)];
   return { kind, line: line.replace('{item}', kind === 'dressed' ? you.dressed : you.item || '') };
 }
 

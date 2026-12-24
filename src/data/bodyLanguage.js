@@ -33,19 +33,7 @@ export const IDLE = {
 // and then, and feels the weather. Weights: how often each comes up for everyone, and for some, more of one thing,
 // from who they are (a clockmaker with a watch, the mail carrier on the clock, a restless child).
 export const IDLE_WEIGHTS = { look: 3, stretch: 1, yawn: 1, scratch: 1, rock: 1, shiver: 3, stamp: 2, fan: 2, whistle: 1, tap: 1 };
-export const IDLE_PEOPLE = {
-  wilmot: { watch: 4 },   // the town hall clock is his
-  juno:   { watch: 2, tap: 1 },   // the round runs to time
-  sabine: { watch: 3 },   // the trains
-  emmet:  { watch: 1 },
-  aldous: { watch: 1, scratch: 2 },   // turning over a puzzle
-  maren:  { watch: 1 },
-  hob:    { yawn: 2 },    // late nights at the Lantern
-  lio:    { stretch: 2, rock: 2, whistle: 3, tap: 2 },   // keeping time
-  pip:    { look: 5, rock: 4 },      // never still
-  kit:    { rock: 2, scratch: 2 },   // working something out
-  tavi:   { look: 2, scratch: 1 },   // always taking in the lie of the land
-};
+// (241: whose, data/personality.js idle.)
 
 // A hot afternoon for fanning the face: a sunny summer day, from `from` to `to` o'clock.
 export const HOT = { from: 11, to: 17 };
@@ -66,9 +54,9 @@ export const PLAYER_IDLE = { after: 9, every: [7, 13], not: ['look', 'watch'] };
 export const NOTICE = { near: 2, wave: 4 };
 
 // Breaks on a bench: walking a round (not standing at a place) on a map with benches (data/seats.js tiles), at each
-// stop they sit on a free bench within `reach` tiles with this `chance` (seeded by who, the day and the stop), for
-// `sit` [min, max] seconds. Not in rain or snow.
-export const BENCH = { chance: 0.35, reach: 8, sit: [18, 32] };
+// stop they sit on a free bench within `reach` tiles with their own chance (data/personality.js sit; seeded by who, the
+// day and the stop), for `sit` [min, max] seconds. Not in rain or snow.
+export const BENCH = { reach: 8, sit: [18, 32] };
 
 // Stepping aside: someone walking whose next tile is the one you stand on goes round you; with no way round they wait,
 // and after `wait` seconds walk on (as before).

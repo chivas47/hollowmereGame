@@ -2,7 +2,8 @@
 // and yesterday's) and the hour, so a reload shows the same day and tests need no game. systems/npcs.js uses it for
 // their pace, their hello, their voice, a word about how they are and the emotes they make; and an ill neighbour stays
 // home while Maren calls on them (houseCall).
-import { MOODS, BASE, WEATHER_PULL, LIFE, LIFT, FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL, ILL_LINES, SAID_CHANCE, MOOD_LINES } from '../data/moods.js';
+import { MOODS, BASE, WEATHER_PULL, LIFE, LIFT, FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL, ILL_LINES, SAID_CHANCE } from '../data/moods.js';
+import { bearing } from '../data/personality.js';   // 241: their own words for a mood, and which way they lean
 import { festivalOn } from '../data/festivals.js';
 import { HOMES } from '../data/homes.js';
 import { dateParts } from '../core/time.js';
@@ -26,10 +27,11 @@ export function illToday(day, weather, last, not = null) {
 export function moodOf(def, { day, weather, last, hour, ill = null }) {
   const id = def.id;
   if (ill === id) return { kind: 'ill', line: oneOf(ILL_LINES, pick(day, def.seed, 35)), first: true };
-  if (afterFestival(day) && hour < AFTER_FESTIVAL.until) return { kind: 'tired', line: AFTER_FESTIVAL.line };
-  if (FIRST_SNOW.who.includes(id) && freshSnow(weather, last)) return { kind: 'wild', line: FIRST_SNOW.line };
+  if (afterFestival(day) && hour < AFTER_FESTIVAL.until) return { kind: 'tired', line: bearing(id).tired || null };
+  if (FIRST_SNOW.who.includes(id) && freshSnow(weather, last)) return { kind: 'wild', line: bearing(id).wild || null };
   if (id === BUSY.who && coldSnap(day, weather, last)) return { kind: 'tired', line: BUSY.line, first: true };
-  const w = { ...BASE }, life = LIFE[id] || {};
+  const w = { ...BASE }, life = LIFE[id] || {}, who = bearing(id);
+  for (const [k, v] of Object.entries(who.lean)) w[k] += v;
   for (const [k, v] of Object.entries(WEATHER_PULL[weather] || {})) w[k] = (w[k] || 0) + v;
   const up = life.up?.includes(weather), down = life.down?.includes(weather);
   if (up) w.bright += LIFT;
@@ -37,7 +39,7 @@ export function moodOf(def, { day, weather, last, hour, ill = null }) {
   let r = pick(day, def.seed, 31) * Object.values(w).reduce((a, b) => a + b, 0), kind = 'fine';
   for (const [k, v] of Object.entries(w)) { if (r < v) { kind = k; break; } r -= v; }
   const own = (kind === 'bright' && up) || (kind === 'low' && down) ? life[kind] : null;
-  return { kind, line: kind === 'fine' ? null : own || oneOf(MOOD_LINES[kind], pick(day, def.seed, 36)) };
+  return { kind, line: kind === 'fine' ? null : own || (who[kind] ? oneOf(who[kind], pick(day, def.seed, 36)) : null) };
 }
 
 // Whether def says something about their mood on the day's first talk (always when ill).

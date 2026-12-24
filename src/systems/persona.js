@@ -58,23 +58,18 @@ export function giveBackground(S, key) {
 // A plural for a flower crop ("primroses", "dahlias").
 const flowers = (k) => { const n = CROPS[k]?.name.toLowerCase() || k; return /s$/.test(n) ? n : `${n}s`; };
 
-// Something a neighbour says about you, or null: r a 0 to 1 roll (whether they say anything), r2 which thing.
-export function remarkAbout(profile, r, r2) {
+// Something neighbour id says about you, or null: r a 0 to 1 roll (whether they say anything), r2 which thing. 241: each
+// thing about you is one neighbour's to notice (data/persona.js who).
+export function remarkAbout(profile, id, r, r2) {
   if (!profile || r >= REMARK_CHANCE) return null;
-  const pool = [...(profile.traits || []).map((t) => TRAITS[t]?.remark), BACKGROUNDS[profile.background]?.remark];
-  const L = profile.likes || {};
-  if (L.colour) pool.push(LIKE_REMARKS.colour.replace('{colour}', L.colour));
-  if (L.flower) pool.push(LIKE_REMARKS.flower.replace('{flower}', flowers(L.flower)));
-  if (L.hobby) pool.push(LIKE_REMARKS.hobby.replace('{hobby}', L.hobby));
-  const lines = pool.filter(Boolean);
+  const L = profile.likes || {}, fill = { colour: L.colour, flower: L.flower && flowers(L.flower), hobby: L.hobby };
+  const lines = [...(profile.traits || []).map((t) => TRAITS[t]), BACKGROUNDS[profile.background]].filter((x) => x?.who === id).map((x) => x.remark);
+  for (const [k, v] of Object.entries(fill)) if (v && LIKE_REMARKS[k].who === id) lines.push(LIKE_REMARKS[k].remark.replace(`{${k}}`, v));
   return lines.length ? lines[Math.floor(r2 * lines.length) % lines.length] : null;
 }
 
-// The first day of your favourite season: a neighbour's line for it, or null. r: whether they say it, r2: which.
-export function yourSeasonLine(profile, season, r, r2) {
-  if (profile?.likes?.season !== season || r >= YOUR_SEASON.chance) return null;
-  return YOUR_SEASON.lines[Math.floor(r2 * YOUR_SEASON.lines.length) % YOUR_SEASON.lines.length].replace('{season}', season.toLowerCase());
-}
+// The first day of your favourite season: neighbour id's line for it, or null.
+export const yourSeasonLine = (profile, season, id) => (profile?.likes?.season === season && YOUR_SEASON.by[id]?.replace('{season}', season.toLowerCase())) || null;
 
 // Overheard: what neighbours say about you to each other, from your traits and background.
 export const gossipAbout = (profile) => [...(profile?.traits || []).map((t) => TRAITS[t]?.gossip), BACKGROUNDS[profile?.background]?.gossip].filter(Boolean);

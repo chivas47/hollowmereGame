@@ -79,19 +79,20 @@ test('a background brings a small gift, about 150g at Stardew prices', () => {
 
 test('neighbours remark on you now and then, and greet your favourite season', () => {
   const p = who('they', { traits: ['tidy'], background: 'cook', likes: { colour: 'green', season: 'Summer', flower: 'dahlia', hobby: 'knitting' } });
-  assert.equal(remarkAbout(p, 0.99, 0), null, 'most days, nothing');
-  const said = new Set(Array.from({ length: 50 }, (_, i) => remarkAbout(p, 0, i / 50)));
+  assert.equal(remarkAbout(p, 'aurel', 0.99, 0), null, 'most days, nothing');
+  const said = new Set(NPCS.map((n) => remarkAbout(p, n.id, 0, 0)));
   assert.ok(said.has(TRAITS.tidy.remark) && said.has(BACKGROUNDS.cook.remark));
   assert.ok(said.has('I saw dahlias by the path this morning and thought of you.'));
-  assert.ok(said.has(LIKE_REMARKS.hobby.replace('{hobby}', 'knitting')));
-  assert.equal(remarkAbout(who('they'), 0, 0), null, 'nothing picked: nothing to say');
-  assert.ok(YOUR_SEASON.lines.map((l) => l.replace('{season}', 'summer')).includes(yourSeasonLine(p, 'Summer', 0, 0)));
-  assert.equal(yourSeasonLine(p, 'Winter', 0, 0), null);
+  assert.ok(said.has(LIKE_REMARKS.hobby.remark.replace('{hobby}', 'knitting')));
+  assert.equal(NPCS.map((n) => remarkAbout(who('they'), n.id, 0, 0)).find(Boolean), undefined, 'nothing picked: nothing to say');
+  for (const id of Object.keys(YOUR_SEASON.by)) { assert.ok(yourSeasonLine(p, 'Summer', id), id); assert.equal(yourSeasonLine(p, 'Winter', id), null); }
+  assert.equal(yourSeasonLine(p, 'Summer', 'corvin'), null, 'nobody else says it');
+  for (const x of [...Object.values(TRAITS), ...Object.values(BACKGROUNDS), ...Object.values(LIKE_REMARKS)]) assert.ok(NPCS.some((n) => n.id === x.who), `241: one neighbour says it: ${x.remark}`);
   // in a neighbour's day: the first of Summer, someone greets your season
   const ctx = (day, d) => ({ day, date: { season: 'Summer', d }, weather: 'sun', tomorrow: null, npcs: NPCS, you: p });
   const firsts = NPCS.map((n) => topicFor(n, ctx(29, 1)));
-  assert.ok(firsts.some((l) => YOUR_SEASON.lines.some((y) => y.replace('{season}', 'summer') === l)));
-  const later = NPCS.flatMap((n) => Array.from({ length: 20 }, (_, i) => topicFor(n, ctx(40 + i, 12 + (i % 10)))));
+  assert.ok(firsts.some((l) => Object.values(YOUR_SEASON.by).some((y) => y.replace('{season}', 'summer') === l)));
+  const later = NPCS.flatMap((n) => Array.from({ length: 60 }, (_, i) => topicFor(n, ctx(40 + i, 12 + (i % 10)))));
   assert.ok(later.includes(TRAITS.tidy.remark), 'a trait comes up on an ordinary day');
 });
 

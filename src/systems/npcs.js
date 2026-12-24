@@ -13,6 +13,7 @@ import { dressFor, breathes, holdsHat } from './wardrobe.js';
 import { underSky } from '../data/weather.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS, sharedWalks } from '../data/schedules.js';
+import { bearing } from '../data/personality.js';
 import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
 import { topicFor, ownLine, againLine, tierFor } from './topics.js';
@@ -53,6 +54,8 @@ import { recalcStats } from './upgrades.js';
 import { talkedOfAnimals } from './show.js';   // 147
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own random numbers, so a pause never shifts the game's
+
+const pauseFor = (id) => { const [lo, hi] = bearing(id).pause; return lo + pauseRoll() * (hi - lo); };   // 241: how long they linger
 
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
@@ -142,7 +145,12 @@ const active = (blocks, t) => blocks.find((b) => t >= b.from && t < b.to) || nul
 const keyOf = (b) => (b ? `${b.map}@${b.from}` : 'home');   // blocks are built fresh, so compare by key
 // The block they are in, or the next one when it is on another map and starts within LEAD minutes (null: home).
 // 134e: lead, more for a slow walker (they set off earlier, LEAD / pace).
-function goalOf(blocks, t, lead = LEAD) {
+function goalOf(blocks, t, lead = LEAD, stood = null) {
+  // 241: a call at your farm (data/schedules.js CALLS): set off in good time, stay for all of it, then go. stood: { key,
+  // at }, the call they are standing at and since when.
+  const call = blocks.find((b) => b.lead && t >= b.from - b.lead && t < b.to);
+  if (call && !(stood?.key === keyOf(call) && t >= stood.at + call.stop)) return call;
+  if (call) blocks = blocks.filter((b) => b !== call);
   const now = active(blocks, t), soon = active(blocks, t + lead);
   return keyOf(soon) !== keyOf(now) && (soon?.map || 'home') !== (now?.map || 'home') ? soon : now;
 }
@@ -151,7 +159,7 @@ const place = (n, map, [x, y]) => Object.assign(n, { map, x: x * T + 8, y: y * T
 
 function settle(n, b) {
   const h = homeOf(n), house = houseOf(n);
-  n.snap = false; n.goal = keyOf(b); n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.resting = false; n.visible = true; n.dir = b?.face || 'down';
+  n.snap = false; n.goal = keyOf(b); n.stood = b?.stay ? { key: n.goal, at: G.S.time } : null; n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.resting = false; n.visible = true; n.dir = b?.face || 'down';
   if (b) { place(n, b.map, b.stay ? b.path[b.path.length - 1] : b.path[0]); n.wi = b.stay ? b.path.length : 1; return; }
   n.wi = 1;   // home and settled
   if (house) place(n, house, h.spot); else { place(n, h.map, h.door); n.inside = true; n.visible = false; }
@@ -255,7 +263,7 @@ addUpdater((dt) => {
     let pace = paceOf(n.id, G.S.weather, hour) * paceFor(moodNow(n));   // 134e: hurrying in rain, strolling of an evening; 134i: their mood
     if (G.talking === n.id) { n.moving = false; continue; }
     const blocks = blocksOf(n);
-    let b = goalOf(blocks, t, LEAD / Math.min(1, pace));
+    let b = goalOf(blocks, t, LEAD / Math.min(1, pace), n.stood);
     if (b && t > b.from && (b.stay ? n.wi <= b.path.length - 1 : n.map !== b.map)) pace = Math.max(pace, 1);   // late for it: no dawdling (a round too, until they reach its map)
     const step = SPEED * dt * pace;
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
@@ -280,11 +288,11 @@ addUpdater((dt) => {
     const last = b.path.length - 1;
     if (b.stay && n.wi > last) { n.moving = false; continue; }   // standing at their place
     if (travel(n, b.map, b.path[Math.min(n.wi, last)], step, dt * pace)) {   // the legs keep time with the pace
-      if (b.stay) { n.wi++; if (n.wi > last) n.dir = b.face || 'down'; }
+      if (b.stay) { n.wi++; if (n.wi > last) { n.dir = b.face || 'down'; n.stood = { key: keyOf(b), at: t }; } }
       else {   // v154: someone already stands here: walk on (v262: still moving, passing through, not stopped on them)
         n.wi = (n.wi + 1) % b.path.length;
         const taken = standingOn(n);
-        n.wait = taken ? 0 : 2 + pauseRoll() * 3;
+        n.wait = taken ? 0 : pauseFor(n.id);
         if (taken) n.moving = true;
         else takeBreak(n, b);   // 134f: or sit a while on a bench nearby
       }

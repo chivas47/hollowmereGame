@@ -4,7 +4,8 @@
 import { T } from '../core/constants.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { SEATS } from '../data/seats.js';
-import { IDLE, IDLE_WEIGHTS, IDLE_PEOPLE, NOTICE, BENCH, BREATH, SHIFT } from '../data/bodyLanguage.js';
+import { IDLE, IDLE_WEIGHTS, NOTICE, BENCH, BREATH, SHIFT } from '../data/bodyLanguage.js';
+import { bearing } from '../data/personality.js';
 import { rng } from '../render/pixel.js';
 
 const roll = rng(0xb0d1);
@@ -12,7 +13,7 @@ const roll = rng(0xb0d1);
 // The idles a neighbour can do at this clock hour, each with its weight. ctx: what holds for them now: { cold, snow,
 // hot, tired } (a kind's `when`; tired lets a yawn come at any hour), and `not`: kinds left out.
 export function idlesFor(id, hour, ctx = {}) {
-  const w = { ...IDLE_WEIGHTS, ...(IDLE_PEOPLE[id] || {}) };
+  const w = { ...IDLE_WEIGHTS, ...bearing(id).idle };
   return Object.entries(w).filter(([k, n]) => {
     const kind = IDLE.kinds[k];
     if (!(n > 0) || !kind || ctx.not?.includes(k) || (kind.when && !ctx[kind.when])) return false;
@@ -103,6 +104,6 @@ export function benchNear(mapId, [x, y], taken) {
   return best;
 }
 // Whether this stop is a break: seeded by who, the day and the stop, so it is the same after a reload.
-export const breakHere = (id, day, stop) => rng(hashOf(`${id}:${day}:${stop}`))() < BENCH.chance;
+export const breakHere = (id, day, stop) => rng(hashOf(`${id}:${day}:${stop}`))() < bearing(id).sit;
 export const sitFor = (id, day, stop) => BENCH.sit[0] + rng(hashOf(`${id}:${day}:${stop}:s`))() * (BENCH.sit[1] - BENCH.sit[0]);
 function hashOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }

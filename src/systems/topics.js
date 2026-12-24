@@ -29,7 +29,7 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   const bday = npcs.find((n) => n.id !== def.id && born(n));
   if (bday) {
     const loved = areFriends(def.id, bday.id) && bday.loves?.[0] && ITEMS[bday.loves[0]];
-    return (loved ? said(BIRTHDAY.friend, def) : v.bday || said(BIRTHDAY.other, def)).replace('{loved}', loved ? loved.name.toLowerCase() : '').replace(/\{name\}/g, bday.name);
+    return (loved ? said(BIRTHDAY.friend, def).replace(/\ba \{loved\}/, /^[aeiou]/i.test(loved.name) ? 'an {loved}' : 'a {loved}') : v.bday || said(BIRTHDAY.other, def)).replace('{loved}', loved ? loved.name.toLowerCase() : '').replace(/\{name\}/g, bday.name);
   }
   const met = news?.milestones?.length && milestoneLine(def, news.milestones, 'news', valley?.fill);   // 143: first, it is the bigger news
   if (met) return met;
@@ -37,7 +37,7 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   if (heard) return heard;
   if (tomorrow) return v.eve ? `${v.eve.replace('{festival}', tomorrow.name)} ${tomorrow.intro}` : EVE.replace('{name}', tomorrow.name).replace('{intro}', tomorrow.intro);
   const season = oneOf(v.season?.[date.season], day, def.seed, 8);   // v323: a line or a list of them
-  if (date.d === 1) return yourSeasonLine(you, date.season, pick(day, def.seed, 16), pick(day, def.seed, 17)) || season || SEASON_START[date.season];   // 180g
+  if (date.d === 1) return yourSeasonLine(you, date.season, def.id) || season || SEASON_START[date.season];   // 180g
   if (weather === 'rain' || weather === 'storm') { const r = oneOf(v.rain, day, def.seed, 9) || RAIN_LINES[def.id]; if (r) return r; }   // v323: their own rain lines
   if (weather === 'snow') return v.snow || SNOW[Math.floor(pick(day, def.seed, 2) * SNOW.length)];
   if (valley?.neglected && NEGLECT[def.id] && pick(day, def.seed, 12) < VALLEY.neglectChance) return NEGLECT[def.id];   // 143: the old wing
@@ -45,7 +45,7 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
     const ids = valley.memories, start = Math.floor(pick(day, def.seed, 13) * ids.length);
     for (let i = 0; i < ids.length; i++) { const l = milestoneLine(def, [ids[(start + i) % ids.length]], 'memory', valley.fill); if (l) return l; }
   }
-  const remark = remarkAbout(you, pick(day, def.seed, 18), pick(day, def.seed, 19));   // 180g: about you
+  const remark = remarkAbout(you, def.id, pick(day, def.seed, 18), pick(day, def.seed, 19));   // 180g: about you
   if (remark) return remark;
   if (animals.length && ANIMAL_TALK.who.includes(def.id) && pick(day, def.seed, 14) < ANIMAL_TALK.chance) {   // 147: one of your animals, by name
     const a = animals[Math.floor(pick(day, def.seed, 15) * animals.length)], l = (ANIMAL_TALK[def.id] || ANIMAL_TALK.shared)[a.temper];

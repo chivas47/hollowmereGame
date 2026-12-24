@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { NPCS } from '../src/data/npcs.js';
-import { IDLE, IDLE_PEOPLE, IDLE_WEIGHTS, SHIFT } from '../src/data/bodyLanguage.js';
+import { IDLE, IDLE_WEIGHTS, SHIFT } from '../src/data/bodyLanguage.js';
+import { PERSONALITY } from '../src/data/personality.js';
 import { idlesFor, pickIdle, tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave, shouldWave, benchesOn, benchNear, breakHere, sitFor } from '../src/systems/bodyLanguage.js';
 import { idlePose, waveAct, standing } from '../src/render/bodyLanguage.js';
 import { PERSON } from '../src/data/person.js';   // 183f: the sheet the game draws
@@ -24,7 +25,7 @@ test('they feel the weather: a shiver in the cold, stamping in snow, fanning on 
   assert.ok(kinds('bram', 14, { hot: true }).includes('fan') && !kinds('bram', 14).includes('fan'));
   assert.ok(kinds('bram', 14, { tired: true }).includes('yawn') && !kinds('bram', 14).includes('yawn'));
   assert.ok(!kinds('bram', 7, { not: ['stretch'] }).includes('stretch'), 'left out when asked');
-  for (const k of Object.keys(IDLE.kinds)) assert.ok(IDLE_WEIGHTS[k] > 0 || Object.values(IDLE_PEOPLE).some((w) => w[k] > 0), `${k} comes up for someone`);
+  for (const k of Object.keys(IDLE.kinds)) assert.ok(IDLE_WEIGHTS[k] > 0 || Object.values(PERSONALITY).some((p) => p.idle?.[k] > 0), `${k} comes up for someone`);
 });
 
 test('still, but alive: breathing out of step, the weight from foot to foot, the feet never move', () => {
@@ -70,7 +71,7 @@ test('only some carry a watch, and the clockmaker checks his most', () => {
   assert.ok(kinds('wilmot', 14).includes('watch'));
   const n = 4000, count = (id) => { let w = 0; for (let i = 0; i < n; i++) if (pickIdle(id, 14, i / n) === 'watch') w++; return w; };
   assert.ok(count('wilmot') > count('juno'));
-  for (const id of Object.keys(IDLE_PEOPLE)) assert.ok(NPCS.some((d) => d.id === id), id);
+  for (const [id, p] of Object.entries(PERSONALITY)) for (const k of Object.keys(p.idle || {})) assert.ok(IDLE.kinds[k], `${id} ${k}`);
 });
 
 test('an idle plays for its length while they stand still, and stops when they move', () => {

@@ -15,10 +15,17 @@ function links() {
   for (const [id, h] of Object.entries(HOMES)) if (h.cottage) open.add(homeMap(id));
   const fronts = Object.entries(VENUES).map(([id, V]) => [id, V, venueFront(V, MAPS[V.map].grid)]).filter(([, V, f]) => f && open.has(V.map));   // v98
   for (const [id] of fronts) open.add(venueMap(id));
-  for (const id of open) for (const [k, e] of Object.entries(MAPS[id].exits)) if (open.has(e.to)) out.push({ from: id, at: k.split(',').map(Number), to: e.to, arrive: [e.x, e.y] });
+  for (const id of open) for (const [k, e] of Object.entries(MAPS[id].exits)) if (open.has(e.to) && !(id === 'farm' && e.to === 'forest')) out.push({ from: id, at: k.split(',').map(Number), to: e.to, arrive: [e.x, e.y] });
   for (const [id, h] of Object.entries(HOMES)) if (h.cottage) out.push({ from: h.map, at: h.door, to: homeMap(id), arrive: homeEntry(id) });
   for (const [id, V, f] of fronts) out.push({ from: V.map, at: f, to: venueMap(id), arrive: doorOf(id).entry }, { from: venueMap(id), at: doorOf(id).door, to: V.map, arrive: f });
   out.push({ from: SPOUSE_HOME.map, at: SPOUSE_HOME.door, to: SPOUSE_HOME.house, arrive: HOME_ENTRY });
+  // 241: the road round the back of your farm, theirs only: neighbours going between the village, the Wilds and the
+  // forest leave by the same edges as ever but do not cross your land. Yours still has its own way to all three. Callers
+  // leave by the lane, never by the south gate, which is across your field.
+  for (const [a, b] of [['village', 'wilds'], ['village', 'forest'], ['wilds', 'forest']]) {
+    const to = (m) => Object.entries(MAPS[m].exits).find(([, e]) => e.to === 'farm')[0].split(',').map(Number), into = (m) => { const e = Object.values(MAPS.farm.exits).find((x) => x.to === m); return [e.x, e.y]; };
+    out.push({ from: a, at: to(a), to: b, arrive: into(b) }, { from: b, at: to(b), to: a, arrive: into(a) });
+  }
   out.push({ from: 'village', at: [2, 10], to: 'sewer', arrive: [3, 2] });   // v157: beside the grate (2,12 is Nell's wall since v50)
   return out;
 }

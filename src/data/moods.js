@@ -41,9 +41,9 @@ export const LIFE = {
 export const LIFT = 4;
 
 // The children on the first snow of a winter (today snow, yesterday not): wild all day.
-export const FIRST_SNOW = { who: ['pip', 'kit'], line: 'It is SNOWING!' };
+export const FIRST_SNOW = { who: ['pip', 'kit'] };
 // The morning after a festival everyone is slow until `until` o'clock: tired, then their day's mood.
-export const AFTER_FESTIVAL = { until: 12, line: 'Late night. My feet are still dancing, the rest of me is not.' };
+export const AFTER_FESTIVAL = { until: 12 };
 // Maren in a cold snap (two snow days running): run off her feet all day. Ill or run off their feet, they say so before
 // anything else, even before remarking on you (systems/npcs.js startTalk).
 export const BUSY = { who: 'maren', line: 'Half the valley has a chill. I have not sat down since six.' };
@@ -54,11 +54,5 @@ export const ILL = { chance: 0.35, who: ['bram', 'nell', 'hester', 'wilmot', 'od
 export const ILL_LINES = ['Caught a chill. Maren says bed, so bed it is.', 'Do not come too close. I would not wish this on anyone.', 'Soup and blankets. Do not tell me to get up.'];
 
 // A word about how they are, before their usual line, on the day's first talk when nothing else comes first, with this
-// chance. Their own words (LIFE) where they have them.
+// chance: about the weather where it moved them (LIFE), else one of their own (241: data/personality.js).
 export const SAID_CHANCE = 0.5;
-export const MOOD_LINES = {
-  bright: ['What a day to be up and about.', 'I have been smiling since breakfast, and I do not know why.', 'Some days just go right.'],
-  low: ['Do not mind me. One of those days.', 'I got up on the wrong side of the bed. Both sides, really.', 'Nothing is wrong. Nothing is right, either.'],
-  tired: ['I could sleep standing up.', 'Do not ask me anything hard today.'],
-  wild: ['I cannot stand still today!'],
-};

@@ -349,6 +349,7 @@
  "src/data/town.js",
  "src/systems/wardrobe.js",
  "src/data/festivals.js",
+ "src/data/personality.js",
  "src/data/wardrobe.js",
  "src/data/birthday.js",
  "src/systems/topics.js",

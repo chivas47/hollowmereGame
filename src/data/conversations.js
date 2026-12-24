@@ -421,11 +421,8 @@ const WORDS = {
 for (const [q, words] of Object.entries(WORDS)) Object.assign(QUESTIONS[q].ask, words);
 
 // What they notice about you, as a first sentence before what they meant to say. {item}: what you hold.
+// Soaked, tired, early and late are said in each one's own manner (241: data/personality.js NOTED).
 export const NOTICES = {
-  soaked: ['You are soaked through, {name}.', 'Did you swim here?', 'Look at you, dripping on the path.', 'You need a coat. And a towel.'],
-  tired: ['You look done in.', 'Go home and sleep, {name}. I mean it.', 'You are grey round the eyes. Rest.', 'When did you last sit down?'],
-  early: ['Up before the bakery? Good for you.', 'Up already? The dew is still on everything.', 'An early start, {name}.'],
-  late: ['Out this late?', 'Should you not be in bed?', 'Late for a walk, {name}.'],
   dressed: ['New {item}? It suits you.', 'Is that a new {item}? Very smart.', 'I like the {item}, {name}.'],
   hoe: ['Breaking new ground?', 'Off to dig some rows?'],
   can: ['Watering round today?', 'That can looks heavy.'],
