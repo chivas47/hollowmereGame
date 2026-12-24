@@ -109,7 +109,24 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @keyframes hurtflash{0%{opacity:1}100%{opacity:0}}
 @keyframes hurtpulse{0%,100%{opacity:.25}30%{opacity:.7}}
 .goal{position:absolute;z-index:8;left:8px;top:8px;max-width:min(60%,420px);background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:3px 8px;font-size:calc(16px * var(--hud,1));line-height:1.3;color:var(--cream);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.goal.lair{white-space:normal}   /* 263: how to beat a guardian is read whole */
+.goal.lair{white-space:normal;width:min(60%,420px);padding:5px 10px 6px}   /* 263: how to beat a guardian is read whole; 264: its panel (ui/bossCard.js) */
+.bossname{color:var(--harvest);font-weight:600}
+.bossbar{position:relative;height:12px;margin:3px 0 4px;background:#120e0b;border:2px solid #120e0b;border-radius:3px;overflow:hidden}
+.bossbar i,.bossbar u{position:absolute;left:0;top:0;bottom:0;width:100%}
+.bossbar i{background:linear-gradient(#e9862a 0 2px,#c8352f 2px)}
+.bossbar u{background:#f4ead2;transition:width .6s .15s ease-out}   /* what it has just lost drains after the blow */
+.bossbar[data-stage="2"] i{background:linear-gradient(#ffb04a 0 2px,#d8481e 2px)}
+.bossbar[data-stage="3"] i{background:linear-gradient(#ffe08a 0 2px,#ee6a1e 2px)}
+.bossbar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--cream)}
+.bossbar s.past{opacity:.3}
+.goal.lair.dodge{opacity:.35}
+/* 264: a guardian's name over the field as it comes in, and as it falls */
+.bosscard{position:absolute;z-index:8;left:0;right:0;top:24%;text-align:center;line-height:1.25;color:var(--cream);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;padding:10px 8px;background:linear-gradient(90deg,transparent,rgba(12,9,7,.78) 25% 75%,transparent)}
+.bosscard.show{opacity:1;transform:none}
+.bosscard.left{right:50%}.bosscard.right{left:50%}
+.bosscard b{display:block;font-size:calc(32px * var(--hud,1));font-weight:600;color:var(--harvest);letter-spacing:.02em}
+.bosscard span{font-size:calc(18px * var(--hud,1))}
+.bosscard.fell b{color:var(--cream)}
 .goal b{color:var(--harvest);font-weight:600;margin-right:4px}
 .fieldnotes,.phonenotes{display:none}   /* v287 (95a): only upright phones use it */
 .goal,.toasts{transition:opacity .2s}
@@ -530,7 +547,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 /* v112: HUD size (the menu's slider sets --hud) and how much of it shows (V): minimal keeps the essentials,
    hidden leaves the field, notifications, the Menu button and touch controls */
 .menubar,.meters,.clock,.bottom{zoom:var(--hud,1)}
-@media (max-width:600px){.menubar{zoom:1}.goal{max-width:calc(100% - 16px)}}   /* five buttons only just fit a phone */
+@media (max-width:600px){.menubar{zoom:1}.goal{max-width:calc(100% - 16px)}.goal.lair{width:auto}.fieldnotes .goal.lair{width:100%}.bosscard b{font-size:24px}.bosscard span{font-size:16px}}   /* five buttons only just fit a phone */
 .hud-minimal .basket,.hud-minimal .binrow,.hud-minimal .clock h1,.hud-minimal .goal,.hud-minimal .menubar .pill:not(#menuBtn){display:none}
 .hud-hidden .meters,.hud-hidden .clock,.hud-hidden .bottom,.hud-hidden .goal,.hud-hidden .prompt,.hud-hidden .menubar .pill:not(#menuBtn){display:none!important}
 /* v114: the journal's map: found places are buttons; quest markers and pins */
@@ -591,7 +608,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 .cut-line em{visibility:hidden;font-style:inherit}
 .cut-skip{position:absolute;right:8px;bottom:2%;font-size:16px;color:rgba(255,246,214,.75);white-space:pre;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .cut-skip i{display:block;height:3px;width:0;background:var(--harvest);border-radius:2px;align-self:stretch}
-body.in-cut .goal,body.in-cut .prompt,body.in-cut .toasts{visibility:hidden}
+body.in-cut .goal,body.in-cut .bosscard,body.in-cut .prompt,body.in-cut .toasts{visibility:hidden}
 .cut-choice{position:absolute;left:8%;right:8%;bottom:13%;display:flex;flex-direction:column;gap:6px}
 .cut-choice button{font:inherit;font-size:clamp(16px,2.1cqw,20px);text-align:left;color:var(--cream);background:rgba(28,23,18,.94);border:2px solid var(--seam);border-radius:8px;padding:8px 12px;cursor:pointer}
 .cut-choice button.sel,.cut-choice button:hover{border-color:var(--harvest);color:var(--harvest)}

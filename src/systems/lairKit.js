@@ -9,7 +9,7 @@
 //   bump(F, at)       the boss ran into something solid (a charger)
 //   slain(F, event)   another creature fell in the fight
 //   opened(F), closed(F)   the boss was just thrown open; it is back on its guard
-// F, the fight: { m: the boss, kind, map, D: its data, t: seconds so far, pieces, timers, own: the module's own state }.
+// F, the fight: { m: the boss, kind, map, stage (1 to 3), D: its data at this stage, t: seconds so far, pieces, timers, own: the module's own state }.
 import { CRASH } from '../data/lairs.js';
 import { G, mapNow } from '../core/game.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -88,6 +88,7 @@ export function throwOpen(F, secs) {
   const dmg = Math.min(m.hp - 1, m.maxHp * CRASH);
   if (dmg > 0) { m.hp -= dmg; m.hurt = 0.25; emit('monster:hit', { x: m.x, y: m.y, dmg, crit: false, kx: 0, ky: 0, kind: m.kind, color: m.color, blade: false }); }
   liftAll(F, (k) => !k.down && !k.keep);
+  F.opens = (F.opens || 0) + 1;
   lairOf(F.kind).opened?.(F);
   emit('boss:open', { kind: F.kind, x: m.x, y: m.y, secs });
   return true;
@@ -96,6 +97,9 @@ export function throwOpen(F, secs) {
 export const hold = (F, secs) => { F.m.still = Math.max(F.m.still || 0, secs); F.m.kx = F.m.ky = 0; };
 // fn in `secs` seconds, unless it is thrown open or falls first.
 export const later = (F, secs, fn) => F.timers.push({ t: secs, fn });
+
+// 264: fn(0), then fn(1) to fn(n - 1), each `gap` seconds after the last: how an attack grows with the stages.
+export const volley = (F, n, gap, fn) => { fn(0); for (let i = 1; i < n; i++) later(F, i * gap, () => fn(i)); };
 
 // ---- the room's pieces ----
 export const spend = (F, p) => { for (const q of F.D.piece.shared ? F.pieces : [p]) q.rest = F.D.piece.rest; };

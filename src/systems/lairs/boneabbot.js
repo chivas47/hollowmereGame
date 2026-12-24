@@ -3,18 +3,20 @@
 import { emit } from '../../core/events.js';
 import { T } from '../../core/constants.js';
 import { hasTag, statAt } from '../../data/monsters.js';
-import { defineLair, mark, marks, throwOpen, hold, inside, lift, mid } from '../lairKit.js';
+import { defineLair, mark, marks, throwOpen, hold, volley, inside, lift, mid } from '../lairKit.js';
 import { slimes, hitMonster, rise } from '../monsters.js';
 
 const lights = (F) => marks.filter((k) => k.F === F && k.look === 'light');
 defineLair('boneabbot', {
   attack(F, f) {
-    const m = F.m, M = F.D.move, a = Math.atan2(f.y - m.y, f.x - m.x);
-    hold(F, M.cast); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
-    for (const i of [-1, 0, 1]) {
-      const b = a + i * M.spread;
-      mark(F, { shape: { line: [m.x, m.y, m.x + Math.cos(b) * M.length, m.y + Math.sin(b) * M.length, M.half] }, warn: M.warn + Math.abs(i) * 0.15, dmg: M.dmg, stay: 0.25, look: 'bone', land: () => emit('sfx', 'shellCrack') });
-    }
+    const m = F.m, M = F.D.move, a = Math.atan2(f.y - m.y, f.x - m.x), n = M.lines || 3, fans = M.fans || 1;
+    hold(F, M.cast + (fans - 1) * 0.9); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
+    volley(F, fans, 0.9, (fan) => {   // 264: the second fan comes up between the lines of the first
+      for (let i = 0; i < n - fan; i++) {
+        const off = i - (n - fan - 1) / 2, b = a + off * M.spread;
+        mark(F, { shape: { line: [m.x, m.y, m.x + Math.cos(b) * M.length, m.y + Math.sin(b) * M.length, M.half] }, warn: M.warn + Math.abs(off) * 0.12, dmg: M.dmg, stay: 0.25, look: 'bone', land: () => emit('sfx', 'shellCrack') });
+      }
+    });
   },
   slain(F, ev) {
     if (!hasTag(ev.kind, 'undead')) return;

@@ -2203,6 +2203,21 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 ## Known issues and open questions
 
+- 264: the same duels with the fights' stages (`--n 14`; 278 of 280 won). Seconds a win takes / health lost. The stages change the pattern, never the blow's strength; where a figure moved from 263's it is mostly the longer volleys at the end.
+
+  | Guardian | How its attack grows (stage 2; stage 3) | Working the room | Ignoring it |
+  |---|---|---|---|
+  | The Rootgnawer | two bursts; three, and the roof falls | 54 / 143 | 71 / 189 |
+  | The Mossmother | two leaps; three, and wider slicks | 84 / 101 | 119 / 76 |
+  | The Rimehorn | more ice; two stamps | 64 / 84 | 84 / 262 |
+  | The Bone Abbot | five lines; a second fan between them | 51 / 72 | 115 / 97 |
+  | The Ember Wyrm | two lines; three, burning longer | 45 / 194 | 76 / 336 |
+  | The Prism Golem | two beams; three, each quicker | 81 / 190 | 81 / 290 |
+  | The Tomb King | two judgements; three | 80 / 130 | 93 / 107 |
+  | The Drowned Regent | a faster wall; a second from the other side | 83 / 196 | 125 / 332 |
+  | The Thornback | two rings; three, and more briar | 70 / 252 | 101 / 406 |
+  | The Gravewarden | four graves; one on each side of you too | 57 / 137 | 77 / 114 |
+
 - 263: the guardians by duel (`node tools/lair_duel.mjs --n 14`; a farmer dressed for the depth, on Normal, who misses one mark in four). Seconds a win takes / health lost, dishes eaten on the way. Working the room is the quicker way in all ten; for the Mossmother (twice as much), the Gravewarden and the Tomb King it costs more health, for the walk to the piece. The Gravewarden asks far more than it did, when it hardly touched you.
 
   | Guardian | Its attack | What throws it open | Working the room | Ignoring it | Before 263 |

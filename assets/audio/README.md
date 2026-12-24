@@ -528,7 +528,7 @@ Gloamwood, the old woods west of the village: winding paths, easy to get lost, w
 #### The Tangle
 
 - File: `music/duskmarch/tangle_01.ogg` (id `tangle_01`)
-- Plays: at The Tangle
+- Plays: at The Tangle, The Briarwild
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: G phrygian, 80 bpm
 
@@ -754,6 +754,96 @@ A second fight track to rotate with Teeth in the Dark. Different colour: faster,
 - Placeholder: C phrygian, 152 bpm
 
 Elite and boss monsters. The biggest, most dramatic piece: full drums, brass or heavy synths, a strong motif.
+
+#### Under the Root
+
+- File: `music/combat/boss_rootgnawer.ogg` (id `boss_rootgnawer`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: G dorian, 132 bpm
+
+The fight with the guardian of the Hollow floor. Earthy and lurching: low toms, a grinding bass, a stubborn four-note motif that digs down and comes back up. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### Still Water, Deep
+
+- File: `music/combat/boss_mossmother.ogg` (id `boss_mossmother`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: A# dorian, 104 bpm
+
+The fight with the guardian of the flooded galleries. Heavy and swaying: a wet, rolling bass, soft mallets, a lullaby gone wrong. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### The Winter That Stayed
+
+- File: `music/combat/boss_rimehorn.ogg` (id `boss_rimehorn`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: D minor pentatonic, 118 bpm
+
+The fight with the guardian of the frozen deep. Vast and cold: horn calls over a stamping march, glassy high strings. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### The Last Vigil
+
+- File: `music/combat/boss_boneabbot.ogg` (id `boss_boneabbot`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: A phrygian, 108 bpm
+
+The fight with the guardian of the ossuary. A requiem with a pulse: low choir, a tolling bell, dry bone percussion. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### White Heat
+
+- File: `music/combat/boss_emberwyrm.ogg` (id `boss_emberwyrm`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: E phrygian, 160 bpm
+
+The fight with the guardian of the burning rifts. Fast and furious: driving drums, snarling brass, a melody that climbs like flame. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### Light Given Weight
+
+- File: `music/combat/boss_prismgolem.ogg` (id `boss_prismgolem`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: C lydian, 126 bpm
+
+The fight with the guardian of the crystal deep. Bright and strange: chiming arpeggios over a slow colossal beat, never quite settling. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### Lord of the Buried Streets
+
+- File: `music/combat/boss_tombking.ogg` (id `boss_tombking`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: C phrygian, 122 bpm
+
+The fight with the guardian of the sunken tombs. Regal and menacing: a brazen processional, hand drums, a proud ornamented theme. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### Crowned by the Tide
+
+- File: `music/combat/boss_drownedregent.ogg` (id `boss_drownedregent`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: F minor pentatonic, 100 bpm
+
+The fight with the guardian of the drowned hall. Slow, huge and swelling: waves of low strings, a far bell, a mournful court dance. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### Heart of the Briar
+
+- File: `music/combat/boss_thornback.ogg` (id `boss_thornback`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: G blues, 148 bpm
+
+The fight with the guardian of the Briarwild heart. Wild and rough: fiddle snarls, stamping feet, a hunting rhythm that keeps tripping forward. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
+
+#### It Lets Nothing Leave
+
+- File: `music/combat/boss_gravewarden.ogg` (id `boss_gravewarden`)
+- Plays: when an elite or boss is near in a fight
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: E minor pentatonic, 112 bpm
+
+The fight with the guardian of the crypt. Grim and patient: funeral drum, iron, a low theme that closes in as it repeats. It plays through all three stages (a little faster in the last), so it needs drive from the first bar and a loop of a minute or more.
 
 ### Fishing (`music/fishing/`)
 
@@ -1188,6 +1278,96 @@ A fish caught. A short rising fanfare, 0.4 to 0.6 s, bright plucked or bell tone
 - Volume: Effects
 
 A fish getting away. A soft falling slide or 'aww' plunk, 0.3 to 0.4 s. Disappointed, not punishing.
+
+### `sfx/guardians/`
+
+#### The Rootgnawer's cry
+
+- File: `sfx/guardians/rootgnawer_roar_01.wav` (id `rootgnawerRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a huge burrowing beetle: a grinding of shell on stone under a low rasping growl, earth falling. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Mossmother's cry
+
+- File: `sfx/guardians/mossmother_roar_01.wav` (id `mossmotherRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, an enormous wet mother slime: a deep bubbling bellow that swells and sinks. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Rimehorn's cry
+
+- File: `sfx/guardians/rimehorn_roar_01.wav` (id `rimehornRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a great horned beast of ice: a long cold horn-like bellow with ice cracking through it. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Bone Abbot's cry
+
+- File: `sfx/guardians/bone_abbot_roar_01.wav` (id `boneabbotRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a dead abbot: a low droning chant of several hollow voices, bones rattling, a small cracked bell. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Ember Wyrm's cry
+
+- File: `sfx/guardians/ember_wyrm_roar_01.wav` (id `emberwyrmRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a fire serpent: a roaring furnace breath that rises to a harsh shriek and falls. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Prism Golem's cry
+
+- File: `sfx/guardians/prism_golem_roar_01.wav` (id `prismgolemRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a golem of crystal: a chord of glass singing and swelling over a deep stone grind. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Tomb King's cry
+
+- File: `sfx/guardians/tomb_king_roar_01.wav` (id `tombkingRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a buried king: a brazen horn call of two notes from deep in a tomb, with sand pouring. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Drowned Regent's cry
+
+- File: `sfx/guardians/drowned_regent_roar_01.wav` (id `drownedregentRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a drowned king: a groaning moan heard through deep water, a far bell, bubbles rising. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Thornback's cry
+
+- File: `sfx/guardians/thornback_roar_01.wav` (id `thornbackRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a beast grown through with briar: a deep wooden creak that breaks into a snarling roar, twigs snapping. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### The Gravewarden's cry
+
+- File: `sfx/guardians/gravewarden_roar_01.wav` (id `gravewardenRoar`)
+- Form: one-shot
+- Volume: Effects
+
+The cry of a guardian, a warden of the dead: an iron gate groaning open, then a hollow breath and one deep toll. 0.9 to 1.5 s. Heard as it comes in and twice more as its fight turns, so it must be unmistakable and big, but not shrill.
+
+#### A guardian falling
+
+- File: `sfx/guardians/guardian_fall_01.wav` (id `guardianFall`)
+- Form: one-shot
+- Volume: Effects
+
+A guardian coming down for the last time: a long heavy collapse that rolls away, with a slow falling line of soft notes over it, 1.8 to 2.4 s. Grave rather than triumphant; the victory stinger follows.
 
 ### `sfx/items/`
 

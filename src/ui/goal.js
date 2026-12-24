@@ -7,13 +7,14 @@ import { tracked } from '../systems/journal.js';
 import { guideOn } from '../systems/guide.js';
 import { hud } from './hudPrefs.js';
 import { floorGoal } from '../systems/floors.js';
-import { lairGoal } from '../systems/lairs.js';
+import { panel } from './bossCard.js';
 import { $, esc } from './dom.js';
 
+let lairHtml = null;
 function render() {
-  const el = $('#goal'), lair = hud.goal ? lairGoal() : null;   // 263: a guardian's fight comes before everything
-  if (lair) { const html = `<b>Guardian</b> ${esc(lair)}`; el.hidden = false; el.classList.add('lair'); if (el.innerHTML !== html) el.innerHTML = html; return; }
-  el.classList.remove('lair');
+  const el = $('#goal'), boss = panel();   // 263: a guardian's fight comes before everything
+  if (boss) { el.hidden = false; el.classList.add('lair'); if (lairHtml !== boss) { lairHtml = boss; el.innerHTML = boss; } return; }
+  el.classList.remove('lair'); lairHtml = null;
   const floor = hud.goal ? floorGoal() : null;   // v376: in the Hollow, the floor's own goal comes first
   if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html; return; }
   const list = hud.goal && !guideOn() ? tracked() : [];   // v308: the guide's line stands in for it

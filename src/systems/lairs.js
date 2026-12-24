@@ -10,14 +10,14 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { MONSTERS, noticeOf } from '../data/monsters.js';
-import { LAIRS, RAGE } from '../data/lairs.js';
+import { LAIRS, RAGE, ENTER, TURN, atStage } from '../data/lairs.js';
 import { slimes, untouchable } from './monsters.js';
 import { occupied } from './world.js';
 import { apply, has } from './status/index.js';
 import { burst } from './animation.js';
 import { casterOf } from './castshadows.js';
 import { drawPiece, drawMark, drawOpen, drawGuard } from '../render/lairArt.js';
-import { lairOf, marks, runMarks, liftAll, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
+import { lairOf, marks, runMarks, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
 import './lairs/index.js';
 
 export const fights = [];
@@ -42,8 +42,17 @@ on('boss:rise', ({ m, map }) => {
   const pieces = map !== home ? [] : map === 'mine' ? place(map, m.kind) : placed[map].pieces;   // a boss set anywhere else fights without its room
   for (const p of pieces) p.rest = 0;
   if (map === 'mine' && pieces.length) retile(map, pieces.map((p) => [p.x, p.y]));
-  fights.push({ m, kind: m.kind, map, D, t: 0, next: D.move.first, pieces, timers: [], own: {}, was: false });
+  const F = { m, kind: m.kind, map, stage: 1, D: atStage(m.kind, 1), t: 0, next: D.move.first, pieces, timers: [], own: {}, was: false, opens: 0 };
+  fights.push(F); hold(F, ENTER); m.stand = () => {};   // 264: unseen until a farmer is there to see it come in (below)
   changed();
+});
+// 264: its health passed a mark: the next stage. It gathers itself for a moment, then its attack comes grown.
+on('boss:call', ({ m, stage }) => {
+  const F = fights.find((o) => o.m === m);
+  if (!F) return;
+  F.stage = stage; F.D = atStage(F.kind, stage);
+  if (!isOpen(F)) { hold(F, TURN); F.next = Math.max(TURN, Math.min(F.next, TURN + 0.6)); }
+  emit('boss:stage', { F, stage }); changed();
 });
 function end(test) {
   for (const F of fights.filter(test)) { liftAll(F); fights.splice(fights.indexOf(F), 1); for (const p of F.pieces) p.rest = 0; }
@@ -58,6 +67,7 @@ addWorldUpdater((dt) => {
   for (const F of [...fights]) {
     if (!slimes.includes(F.m)) { end((o) => o === F); changed(); continue; }   // it fell, or the floor was left
     if (!farmersOn(F.map).length) continue;
+    if (!F.in) { F.in = true; hold(F, ENTER); emit('boss:enter', { F }); }   // 264: on the map's first moment, not as it is built: the scene, or the way in, is over
     const impl = lairOf(F.kind), m = F.m, open = isOpen(F);
     F.t += dt;
     for (const p of F.pieces) if (p.rest > 0) p.rest = Math.max(0, p.rest - dt);
@@ -94,7 +104,9 @@ addPrompt(USE.onTop, (ctx) => {
   const at = pieceAt(ctx), P = at?.F.D.piece;
   return at && ready(at.p) && (P.verb || ctx.item !== 'sword') ? `${P.verb || 'Look at'} the ${P.name}` : null;
 });
-export const lairGoal = (map = mapNow()) => fightOn(map)?.D.goal || null;
+// The HUD's line: what the room is for, and once you have used it, what is new at this stage.
+export const lairGoal = (map = mapNow()) => { const F = fightOn(map); return !F ? null : F.opens && F.D.hint ? `${MONSTERS[F.kind].name}: ${F.D.hint}` : F.D.goal; };
+export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 
 // ---- drawn ----
 const readyShare = (P, p) => 1 - Math.min(1, p.rest / P.rest);

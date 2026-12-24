@@ -1,0 +1,48 @@
+// Roadmap 264: a guardian on the HUD. The panel (in the goal line's place, ui/goal.js): its name, its health notched
+// where each stage of the fight begins, and the line that tells you how its room helps. And the card: its name and the
+// words under it, large over the field as it comes in and once more as it falls.
+import { G, mapNow } from '../core/game.js';
+import { on } from '../core/events.js';
+import { addUpdater, addLayer } from '../core/registry.js';
+import { MONSTERS } from '../data/monsters.js';
+import { drawBossBar } from '../render/sprites.js';
+import { fightOn, lairGoal } from '../systems/lairs.js';
+import { slimes, monstersOn } from '../systems/monsters.js';
+import { hud } from './hudPrefs.js';
+import { $, esc } from './dom.js';
+
+const shownIn = () => hud.goal && hud.mode !== 'minimal' && hud.mode !== 'hidden';
+// The panel's contents for the fight on this map, or null. Built once a line; only its bar moves after that.
+export function panel() {
+  const F = shownIn() ? fightOn(mapNow()) : null;
+  if (!F) return null;
+  const notches = MONSTERS[F.kind].boss.marks.map((k, i) => `<s style="left:${k * 100}%"${F.stage > i + 1 ? ' class="past"' : ''}></s>`).join('');
+  return `<div class="bossname">${esc(MONSTERS[F.kind].name)}</div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(hintOf(F.kind))}</div>`;
+}
+// The room's line without the name the panel already carries.
+const hintOf = (kind) => { const s = lairGoal().replace(`${MONSTERS[kind].name}: `, ''); return s[0].toUpperCase() + s.slice(1); };
+let last = -1;
+addUpdater(() => {
+  const F = fightOn(mapNow()), bar = F && $('#goal .bossbar');
+  if (!bar) { last = -1; return; }
+  const k = Math.max(0, Math.min(1, F.m.hp / F.m.maxHp));
+  if (k === last && bar.dataset.set) return;
+  last = k; bar.dataset.set = '1';
+  for (const el of bar.querySelectorAll('i,u')) el.style.width = `${(k * 100).toFixed(1)}%`;
+});
+// With the panel off (or a boss that has no fight of its own), its health is the small bar over it, as before.
+addLayer(986, (c) => { if (mapNow() === monstersOn()) for (const m of slimes) if (m.boss && !(shownIn() && fightOn(mapNow())?.m === m)) drawBossBar(c, m); });
+
+const STAY = 2800;
+let timer = null;
+on('boss:card', ({ map, name, line, fell }) => {
+  const el = $('#bossCard');
+  if (!el || hud.mode === 'hidden') return;
+  const seen = [G.S, G.P2].map((f) => f?.map === map);
+  if (!seen[0] && !seen[1]) return;
+  el.className = `bosscard${fell ? ' fell' : ''}${G.P2 && !(seen[0] && seen[1]) ? (seen[0] ? ' left' : ' right') : ''}`;
+  el.innerHTML = `<b>${esc(name)}</b><span>${esc(line)}</span>`;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  clearTimeout(timer); timer = setTimeout(() => { el.classList.remove('show'); timer = setTimeout(() => { el.hidden = true; }, 600); }, STAY);
+});
+on('map:changed', () => { const el = $('#bossCard'); if (el && !fightOn(mapNow())) el.hidden = true; });   // a floor's guardian names itself just before the floor is shown

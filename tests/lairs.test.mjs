@@ -20,6 +20,12 @@ import { enterMine } from '../src/systems/mine.js';
 import { placePlayer } from '../src/systems/world.js';
 import { emit } from '../src/core/events.js';
 import { PIECES, LOOKS } from '../src/render/lairArt.js';
+import { moods, falls, air, updateAir } from '../src/systems/lairMood.js';
+import { ROOM, FALL, ENTER, atStage } from '../src/data/lairs.js';
+import { TRACKS } from '../src/data/musicTracks.js';
+import { SFX_FILES } from '../src/data/audio.js';
+import { musicContext, pickTrack } from '../src/systems/musicDirector.js';
+import { on } from '../src/core/events.js';
 import '../src/systems/briarwild.js';
 import '../src/systems/catacombs.js';
 import { freshFarm } from './setup.mjs';
@@ -41,7 +47,7 @@ function lair(kind) {
   G.cut = null; G.S.hp = G.S.maxHp = 1e6; G.hurtT = 0;
   const F = fights[0];
   assert.equal(F?.kind, kind, `${kind}'s fight starts where it is met`);
-  F.next = 1e9; F.m.speed = 0; F.m.rest = 1e9;
+  F.next = 1e9; F.m.speed = 0; F.m.rest = 1e9; run(0.02); F.m.still = 0;   // 264: past its entrance
   return F;
 }
 const pin = (F, x, y) => Object.assign(F.m, { x, y, tx: x, ty: y });
@@ -177,7 +183,7 @@ test('nothing of a fight outlives it: marks, goal, guard; and a boss set anywher
     assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(lairGoal(F.map), null);
   }
   lair('rootgnawer'); enterMine(3, 'hollow'); assert.equal(fights.length, 0, 'leaving the floor ends it');
-  freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12);
+  freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
   assert.equal(fightOn('farm').pieces.length, 0); fightOn('farm').next = 0; run(0.1); assert.ok(marks.length);
 });
 
@@ -196,11 +202,100 @@ function placed(draw) {
 }
 test('every guardian is drawn where it stands, and lifted when it leaps', () => {
   for (const kind of BOSSES) {
-    const F = lair(kind); Object.assign(F.m, { bs: undefined, hidden: false, lift: 0 });
+    const F = lair(kind); run(ENTER + 0.1); Object.assign(F.m, { bs: undefined, hidden: false, lift: 0 });
     const body = () => { slimes.length = 0; slimes.push(F.m); const e = collectEntities().filter((o) => o.y === F.m.y); assert.ok(e.length, `${kind} is in the scene`); return placed((c) => e.forEach((o) => o.draw(c))); };
     const a = body(), avg = (l, i) => l.reduce((s, p) => s + p[i], 0) / l.length;
     assert.ok(a.length > 4 && a.every(([x, y]) => Math.abs(x - F.m.x) < 60 && y - F.m.y < 24 && F.m.y - y < 90), `${kind} is drawn at its own spot`);
     const low = avg(a, 1); F.m.lift = 20;
     assert.ok(low - avg(body(), 1) > 10, `${kind} rises when lifted`);
   }
+});
+
+// ---- roadmap 264: how each fight grows, and how its room feels ----
+const wound = (F, share) => { F.m.bs = undefined; F.m.hp = F.m.maxHp * share; hitMonster(F.m, 1); };
+
+test('every boss has a title, last words, two stages that change its own attack, a mood, a cry and music of its own', () => {
+  for (const k of BOSSES) {
+    const L = LAIRS[k], B = MONSTERS[k].boss;
+    assert.ok(L.title && L.title.length <= 40 && L.last && L.last.length <= 48, `${k}: the words under its name`);
+    assert.equal(L.stages.length, B.marks.length, `${k}: a stage for each mark`); assert.equal(B.callLines.length, B.marks.length, `${k}: words for each`);
+    for (const [i, s] of L.stages.entries()) {
+      const was = atStage(k, i + 1).move, now = atStage(k, i + 2).move;
+      assert.ok(Object.entries(s.move).some(([key, v]) => was[key] !== v) && Object.keys(L.move).every((key) => key in now), `${k}: stage ${i + 2} changes its attack`);
+      assert.ok(s.hint && s.hint.length <= 60, `${k}: stage ${i + 2} is told`);
+      assert.ok(now.dmg <= L.move.dmg, 'it grows by pattern, never by a harder blow');
+    }
+    assert.ok(/^\d+,\d+,\d+$/.test(L.mood.rgb) && ['dig', 'drop', 'gather'].includes(L.mood.enter) && ['sink', 'burst', 'fade'].includes(L.mood.end) && L.mood.stuff.length && ['rise', 'fall', 'blow', 'drift'].includes(L.mood.air.way), `${k}: a mood`);
+    assert.ok(SFX_FILES[`${k}Roar`], `${k}: a cry`);
+    assert.equal(TRACKS.filter((t) => t.guardian === k).length, 1, `${k}: music`);
+  }
+  for (const what of [(L) => L.title, (L) => L.last, (L) => L.mood.rgb]) assert.equal(new Set(BOSSES.map((k) => what(LAIRS[k]))).size, BOSSES.length, 'no two alike');
+});
+
+test('it comes in before it fights: it neither moves nor strikes, and its name is told', () => {
+  for (const k of BOSSES) {
+    const cards = []; on('boss:card', (c) => cards.push(c));
+    const F = lair(k); F.m.still = ENTER; F.next = 0; F.m.speed = 60;
+    assert.ok(F.m.stand, `${k} is seen coming in`);
+    const x = F.m.x, y = F.m.y; run(ENTER * 0.8);
+    assert.ok(!marks.length && F.m.x === x && F.m.y === y && !untouchable(F.m), `${k} waits`);
+    run(0.6); assert.equal(F.m.stand, null, 'then it is itself');
+    assert.equal(cards.at(-1).line, LAIRS[k].title);
+  }
+});
+
+test('it waits for a farmer to be there before it comes in, so its name and cry are never lost to the way in', () => {
+  const where = []; on('boss:enter', ({ F }) => where.push([F.map, G.S.map]));
+  lair('rootgnawer'); assert.equal(where.length, 1, 'once'); assert.deepEqual(where[0], ['mine', 'mine']);
+});
+
+test('each mark begins a stage once: its attack grows, it gathers itself first, and the room deepens', () => {
+  for (const k of BOSSES) {
+    const F = lair(k); run(ENTER + 0.1);
+    assert.equal(F.stage, 1); assert.equal(lairGoal(F.map), LAIRS[k].goal);
+    let deep = moods[F.map].k;
+    for (const [i, share] of [0.6, 0.3].entries()) {
+      wound(F, share); run(0.05);
+      assert.equal(F.stage, i + 2, `${k}: stage ${i + 2}`); assert.deepEqual(F.D, atStage(k, i + 2));
+      assert.ok(F.m.still > 0 && F.next >= 0.9, `${k} gathers itself before it strikes`);
+      F.next = 1e9; run(2.5); assert.ok(moods[F.map].k > deep, `${k}: the room deepens`); deep = moods[F.map].k;
+      assert.equal(F.stage, i + 2, 'once each');
+    }
+    assert.ok(Math.abs(deep - ROOM.depth.at(-1)) < 1e-6);
+    F.opens = 1; assert.ok(lairGoal(F.map).endsWith(F.D.hint), 'once you know its room, the line tells what is new');
+  }
+});
+
+test('a grown attack still shows itself first and can be got away from, stage by stage', () => {
+  for (const k of BOSSES) for (const share of [0.6, 0.3]) {
+    const F = lair(k); wound(F, share); run(1.2); slimes.length = 0; slimes.push(F.m); F.m.speed = 0; F.m.rest = 1e9; marks.length = 0;
+    const f = G.S; if (F.map === 'mine') at(12, 11);
+    let least = Infinity; const seen = new Set(), first = f.hp;
+    F.next = 0;
+    for (let t = 0; t < 5; t += 1 / 60) {
+      G.hurtT = 0; runUpdaters(1 / 60); F.next = Math.max(F.next, 0.5);
+      for (const m of marks) if (m.dmg > 0 && !seen.has(m)) { seen.add(m); least = Math.min(least, m.warn ?? Infinity); }
+    }
+    assert.ok(least >= 0.35, `${k}: nothing lands within a step's time (${least})`);
+    assert.ok(seen.size || shots.length || f.hp <= first, k);
+  }
+});
+
+test('it falls in its own way and leaves the room clear; its music starts with it and ends with it', () => {
+  for (const k of BOSSES) {
+    const F = lair(k), map = F.map; run(ENTER + 1);
+    const c = musicContext(G.S); assert.equal(c.guardian, k); assert.equal(pickTrack(c, {}, () => 0).track.guardian, k, `${k}: its own music`);
+    falls.length = 0; slimes.length = 0; slimes.push(F.m); wound(F, 0.001); hitMonster(F.m, 1e9);
+    assert.equal(falls.length, 1, `${k} is seen to fall`); assert.ok(!musicContext(G.S).combat, 'and no fight music follows');
+    const drawn = collectEntities().filter((e) => Math.abs(e.y - falls[0].y) < 1); assert.ok(drawn.length); for (const e of drawn) placed(e.draw);
+    run(FALL + ROOM.out + 0.2); assert.equal(falls.length, 0); assert.equal(moods[map], undefined, `${k}: the room is its own again`);
+  }
+  assert.equal(pickTrack({ combat: true, boss: true, place: 'hollow', region: 'mines', floor: 12 }, {}, () => 0).track.id, 'boss_01', 'an elite keeps the track it had');
+});
+
+test('the air thickens with the mood and is gone with it', () => {
+  air.length = 0; const v = { x: 0, y: 0, w: 384, h: 256 };
+  for (let i = 0; i < 600; i++) updateAir(1 / 60, { kind: 'emberwyrm', k: 1 }, v);
+  const full = air.length; assert.ok(full > 10 && full <= ROOM.air);
+  updateAir(1 / 60, null, v); assert.equal(air.length, 0);
 });
