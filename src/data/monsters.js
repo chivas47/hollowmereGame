@@ -119,14 +119,14 @@ export const MONSTERS = {
   // v38: the Sunken Cavern's own (Stardew's mummies and pepper rex). v39: the Ember Vent's (magma sprites and golems).
   wraith:   { name: 'Sand wraith', zones: ['cavern'], tags: ['undead'], voice: 'bone', knockback: 0.7, move: 'walk', gait: 'sway', hp: [30, 3], dmg: [0, 5, 30], speed: 18, xp: 25, color: '#d9c39a',
     loot: [['boneshard', 0.4, 1, 1], ['cloth', 0.1, 1, 1], ['wispsilk', 0.05, 1, 1]] },
-  rex:      { name: 'Scorch rex', zones: ['cavern', 'peak'], tags: [], voice: 'beast', weight: 0.7, notice: 160, move: 'fly', hp: [22, 4], dmg: [0, 7, 24], speed: 40, xp: 30, color: '#c8352f',
+  rex:      { name: 'Scorch rex', zones: ['cavern', 'peak'], tags: [], voice: 'beast', weight: 0.7, notice: 160, move: 'fly', gait: 'swoop', hp: [22, 4], dmg: [0, 7, 24], speed: 40, xp: 30, color: '#c8352f',
     loot: [['sunmote', 0.25, 1, 1], ['coal', 0.4, 1, 1]] },
   sprite:   { name: 'Magma sprite', zones: ['vent'], tags: [], voice: 'ember', notice: 160, move: 'fly', hp: [30, 4], dmg: [0, 8, 22], speed: 46, xp: 35, color: '#e9862a',
     loot: [['cinder', 0.5, 1, 1], ['sunmote', 0.1, 1, 1]] },
-  golem:    { name: 'Ember golem', zones: ['vent'], tags: [], voice: 'ember', knockback: 0.3, weight: 0.6, notice: 80, move: 'walk', hp: [60, 2], dmg: [0, 7, 26], speed: 14, xp: 45, color: '#5a3a30',
+  golem:    { name: 'Ember golem', zones: ['vent'], tags: [], voice: 'ember', knockback: 0.3, weight: 0.6, notice: 80, move: 'walk', gait: 'stomp', hp: [60, 2], dmg: [0, 7, 26], speed: 14, xp: 45, color: '#5a3a30',
     loot: [['cinder', 0.8, 1, 2], ['gold', 0.1, 1, 1]] },
   // v251: sunmote too, so the Hollow has one (Stardew: solar essence from its mines' ghosts).
-  serpent:  { name: 'Hollow serpent', zones: ['hollow', 'cavern', 'peak'], tags: [], voice: 'beast', weight: { hollow: [[50, 0.4], [70, 0.7]], cavern: 0.6, peak: 0.5 }, notice: 160, from: 50, move: 'fly', hp: [20, 2], dmg: [12, 12, 12], speed: 44, xp: 20, color: '#5f8a4a',
+  serpent:  { name: 'Hollow serpent', zones: ['hollow', 'cavern', 'peak'], tags: [], voice: 'beast', weight: { hollow: [[50, 0.4], [70, 0.7]], cavern: 0.6, peak: 0.5 }, notice: 160, from: 50, move: 'fly', gait: 'slither', hp: [20, 2], dmg: [12, 12, 12], speed: 44, xp: 20, color: '#5f8a4a',
     loot: [['gloommote', 0.1, 1, 1], ['sunmote', 0.1, 1, 1], ['violet', 0.05, 1, 1]] },
 
   // v228: chargers, their stats beside the walkers of the same floors.
@@ -148,7 +148,7 @@ export const MONSTERS = {
     loot: [['cinder', 0.8, 1, 1], ['umbrite', 0.03, 1, 1]] },
 
   // v253 (85d1): mimic, burrow and swarm, kept to bands of floors (Stardew's rock crabs, duggies and dust sprites).
-  crab:  { name: 'Pebble crab', zones: ['hollow'], tags: [], voice: 'bug', knockback: 0.7, weight: 0.5, from: 1, to: 40, move: 'mimic', hp: [6, 3], dmg: [5, 15, 3], speed: 16, xp: 4, color: '#8a7a6a',
+  crab:  { name: 'Pebble crab', zones: ['hollow'], tags: [], voice: 'bug', knockback: 0.7, weight: 0.5, from: 1, to: 40, move: 'mimic', gait: 'sidle', hp: [6, 3], dmg: [5, 15, 3], speed: 16, xp: 4, color: '#8a7a6a',
     loot: [['chitin', 0.4, 1, 1], ['stone', 0.6, 2, 4], ['copper', 0.15, 1, 1]] },
   mole:  { name: 'Burrow mole', zones: ['hollow'], tags: [], voice: 'beast', weight: 0.7, notice: 96, from: 8, to: 35, move: 'burrow', hp: [5, 4], dmg: [6, 15, 3], speed: 34, xp: 5, color: '#6a5040',
     loot: [['fiber', 0.3, 1, 1], ['copper', 0.25, 1, 1], ['geode', 0.03, 1, 1]] },
@@ -177,9 +177,9 @@ export const MONSTERS = {
     loot: [['gel', 0.6, 1, 2], ['cinder', 0.3, 1, 1]] },
 
   // v257 (85f): phasers and the armored. The lantern wisp is wisp silk's own source.
-  wisp:      { name: 'Lantern wisp', zones: ['hollow'], tags: [], voice: 'ghost', weight: 0.5, notice: 140, from: 50, to: 80, move: 'phase', hp: [16, 4], dmg: [9, 15, 4], speed: 26, xp: 16, color: '#cfe6f0', glow: '#ffe08a',
+  wisp:      { name: 'Lantern wisp', zones: ['hollow'], tags: [], voice: 'ghost', weight: 0.5, notice: 140, from: 50, to: 80, move: 'phase', gait: 'drift', hp: [16, 4], dmg: [9, 15, 4], speed: 26, xp: 16, color: '#cfe6f0', glow: '#ffe08a',
     loot: [['wispsilk', 0.15, 1, 1], ['sunmote', 0.05, 1, 1]] },
-  shade:     { name: 'Tomb shade', zones: ['cavern'], tags: [], voice: 'ghost', weight: 0.5, notice: 140, move: 'phase', hp: [28, 4], dmg: [0, 6, 24], speed: 28, xp: 28, color: '#5a5070', glow: '#b07ae0',
+  shade:     { name: 'Tomb shade', zones: ['cavern'], tags: [], voice: 'ghost', weight: 0.5, notice: 140, move: 'phase', gait: 'drift', hp: [28, 4], dmg: [0, 6, 24], speed: 28, xp: 28, color: '#5a5070', glow: '#b07ae0',
     loot: [['gloommote', 0.25, 1, 1], ['boneshard', 0.3, 1, 1]] },
   shellback: { name: 'Shellback', zones: ['hollow'], tags: ['bug'], voice: 'bug', knockback: 0.5, weight: [[85, 0.3], [100, 0.5]], notice: 80, from: 85, move: 'armored', armored: true, hp: [30, 3], dmg: [12, 15, 6], speed: 14, xp: 24, color: '#7a8a6a',
     loot: [['chitin', 0.6, 2, 3], ['umbrite', 0.05, 1, 1]] },
@@ -196,7 +196,7 @@ export const MONSTERS = {
     loot: [['leatherwing', 0.3, 1, 1], ['sunmote', 0.05, 1, 1]] },
   gourd:     { name: 'Gourd lurker', zones: ['night'], tags: [], voice: 'plant', season: 'Autumn', move: 'mimic', disguise: '#e8862a', hp: 10, dmg: 6, speed: 16, xp: 5, color: '#c86a2a',
     loot: [['chitin', 0.3, 1, 1], ['pumpkin', 0.1, 1, 1]] },
-  frostwisp: { name: 'Frost wisp', zones: ['night'], tags: [], voice: 'ghost', notice: 140, season: 'Winter', move: 'phase', hp: 8, dmg: 7, speed: 22, xp: 6, color: '#bfe0f2', glow: '#9fd8f0',
+  frostwisp: { name: 'Frost wisp', zones: ['night'], tags: [], voice: 'ghost', notice: 140, season: 'Winter', move: 'phase', gait: 'drift', hp: 8, dmg: 7, speed: 22, xp: 6, color: '#bfe0f2', glow: '#9fd8f0',
     loot: [['wispsilk', 0.1, 1, 1], ['gloommote', 0.05, 1, 1]] },
 
   // v303: the Duskmarch. By day the woods: a charger, a flying swarm and a mimic that sleeps as a stump. After dark in
@@ -212,7 +212,7 @@ export const MONSTERS = {
     loot: [['boneshard', 0.6, 1, 2], ['iron', 0.1, 1, 1]] },
   shambler: { name: 'Barrow shambler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', knockback: 0.5, notice: 80, lives: GRAVE_LINE, move: 'walk', gait: 'lurch', hp: 30, dmg: 15, speed: 12, xp: 14, color: '#7a9a6a',
     loot: [['boneshard', 0.3, 1, 1], ['cloth', 0.12, 1, 1], ['gloommote', 0.05, 1, 1]] },
-  haunt:    { name: 'Mourning haunt', zones: ['duskmarch'], statuses: ['gravethirst'], tags: ['undead'], voice: 'ghost', notice: 140, lives: GRAVE_LINE, move: 'phase', hp: 16, dmg: 10, speed: 26, xp: 12, color: '#b8c8e0', glow: '#8ae0d0',
+  haunt:    { name: 'Mourning haunt', zones: ['duskmarch'], statuses: ['gravethirst'], tags: ['undead'], voice: 'ghost', notice: 140, lives: GRAVE_LINE, move: 'phase', gait: 'drift', hp: 16, dmg: 10, speed: 26, xp: 12, color: '#b8c8e0', glow: '#8ae0d0',
     loot: [['wispsilk', 0.08, 1, 1], ['gloommote', 0.1, 1, 1], ['sunmote', 0.04, 1, 1]] },
 
   // v367 (roadmap 120b): the Rootgnawer, guardian of the Rootways (Hollow floor 20, data/hollow.js). A burrow beetle
@@ -244,7 +244,7 @@ export const MONSTERS = {
   // maps' Hollow). A golem of crystal, light moving inside it. Stardew by role: a named guardian, about ten of its
   // band's creatures in one, hitting a little harder; it calls two shellbacks at each health mark.
   prismgolem: { name: 'The Prism Golem', zones: ['lair'], statuses: ['prismsheen'], tags: [], voice: 'ember', knockback: 0.1, notice: 220, lives: 'Guards the bottom of the Crystal Hollows, Hollow floor 120, until it falls.',
-    move: 'walk', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
+    move: 'walk', gait: 'stomp', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['shellback', 2], rage: 0.33, rageSpeed: 28, callLine: 'The Prism Golem flares, and shellbacks crawl out of the crystal!' },
     loot: [['gold', 1, 4, 8], ['magmageode', 1, 1, 2], ['heartstone', 0.3, 1, 1]] },
 
@@ -252,7 +252,7 @@ export const MONSTERS = {
   // and burning, flying over the lava you must walk round. Stardew by role: a named guardian, about ten of its band's
   // creatures in one, hitting a little harder than they do; it calls two spitters at each health mark.
   emberwyrm: { name: 'The Ember Wyrm', zones: ['lair'], tags: [], voice: 'ember', knockback: 0.2, notice: 220, lives: 'Guards the bottom of the Magma Rifts, Hollow floor 100, until it falls.',
-    move: 'fly', hp: 650, dmg: 22, speed: 30, xp: 180, color: '#d8552a', glow: '#ffd98a',
+    move: 'fly', gait: 'slither', hp: 650, dmg: 22, speed: 30, xp: 180, color: '#d8552a', glow: '#ffd98a',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['spitter', 2], rage: 0.33, rageSpeed: 42, callLine: 'The Ember Wyrm shrieks, and spitters crawl up out of the cracks!' },
     loot: [['cinder', 1, 4, 8], ['gold', 1, 3, 6], ['magmageode', 0.5, 1, 1]] },
 
