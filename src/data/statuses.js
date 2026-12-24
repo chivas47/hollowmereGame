@@ -41,10 +41,11 @@ export const STATUSES = {
   // soaks up 20 damage, or fades after 10 seconds.
   guarded: { name: 'Guarded', icon: 'ward', kind: 'buff', category: 'magical', duration: 10, stack: { policy: 'refresh' }, save: false,
     behaviors: [{ type: 'shield', amount: 20 }] },
-  // Born with it (data/monsters.js statuses): the Prism Golem's crystal sends a quarter of a blow back; a Mourning haunt
-  // drinks half of what it takes from you. Ours; Stardew has neither.
+  // Born with it (data/monsters.js statuses): the Prism Golem's crystal sends a twentieth of a blow back; a Mourning haunt
+  // drinks half of what it takes from you. Ours; Stardew has neither. 258: a share of every blow is that share of its whole
+  // health by the end, whatever your weapon, and armor does not stop it: at a quarter, 1,400 health for a farmer with 165.
   prismsheen: { name: 'Prism sheen', icon: 'P', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
-    behaviors: [{ type: 'reflect', fraction: 0.25 }] },
+    behaviors: [{ type: 'reflect', fraction: 0.05 }] },
   gravethirst: { name: 'Grave thirst', icon: 'D', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
     behaviors: [{ type: 'lifesteal', fraction: 0.5 }] },
 };
