@@ -10,7 +10,10 @@ import { LOOT, lootPerDefeat } from '../src/data/loot.js';
 import { slimes, spawnBoss, hitMonster } from '../src/systems/monsters.js';
 import { musicContext } from '../src/systems/musicDirector.js';
 import '../src/systems/guild.js';   // counts defeats by kind
-import { placePlayer } from '../src/systems/world.js';
+import { placePlayer, solidAt } from '../src/systems/world.js';
+import { MAPS } from '../src/data/maps.js';
+import { enterMine } from '../src/systems/mine.js';
+import { T } from '../src/core/constants.js';
 import { freshFarm } from './setup.mjs';
 
 const W = MONSTERS.gravewarden;
@@ -50,4 +53,24 @@ test('a boss near you plays the boss music, and its fall is a defeat like any ot
   hitMonster(m, 1e9);
   assert.ok(!slimes.includes(m));
   assert.equal(G.S.slain.gravewarden, 1, 'counted as itself, not as a rattler');
+});
+
+// 260: with a guardian near a wall or lava, one in four of its creatures rose inside it.
+test('what a guardian calls rises on open floor it can reach you from, wherever in its lair the guardian stands', () => {
+  for (const [zone, floor] of [['hollow', 20], ['hollow', 40], ['hollow', 60], ['hollow', 80], ['hollow', 100], ['hollow', 120], ['cavern', 20], ['cavern', 40]]) {
+    freshFarm(); G.paused = false; G.P2 = null; enterMine(floor, zone); G.cut = null; G.S.hp = G.S.maxHp = 1e6;
+    const boss = slimes.find((m) => m.boss), g = MAPS.mine.grid, fly = MONSTERS[boss.kind].move === 'fly';
+    const open = (x, y) => g[y]?.[x] !== undefined && !solidAt(x * T + 8, y * T + 8, 'mine');
+    const lair = new Set(['2,1']); for (const k of lair) { const [x, y] = k.split(',').map(Number); for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (open(a, b)) lair.add(`${a},${b}`); }
+    assert.ok(lair.size > 100, `${boss.kind}'s lair is walked from its ladder`);
+    for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) {
+      if (!lair.has(`${x},${y}`) && !(fly && lair.has(`${x - 2},${y}`))) continue;   // a flier over the lava too
+      slimes.length = 0; slimes.push(boss); G.cut = null; G.paused = false;   // floor 100 opens on a scene
+      Object.assign(boss, { x: x * T + 8, y: y * T + 12, marks: [0.66], hp: boss.maxHp * 0.6, cs: undefined });
+      runUpdaters(0.001);
+      const called = slimes.filter((m) => m !== boss);
+      assert.ok(called.length >= MONSTERS[boss.kind].boss.calls[1]);
+      for (const m of called) assert.ok(lair.has(`${Math.floor(m.x / T)},${Math.floor((m.y - 2) / T)}`), `${boss.kind} at ${x},${y}: a ${m.kind} at ${Math.floor(m.x / T)},${Math.floor(m.y / T)}`);
+    }
+  }
 });

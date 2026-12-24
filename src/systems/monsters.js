@@ -111,17 +111,35 @@ export function spawnBoss(map, kind, x, y) {
   return Object.assign(m, { maxHp: m.hp, scale: b.scale, boss: true, marks: [...b.marks] });
 }
 // v347: how creatures rise on a map when a boss calls them: a place can set its own (where they may stand, how tough
-// its dead are; systems/catacombs.js); elsewhere they rise round the boss. fn(map, [[kind, x, y]]) returns them.
+// its dead are; systems/catacombs.js); elsewhere they rise round the boss (260: on open floor). fn(map, [[kind, x, y]]) returns them.
 const risers = {};
 export const riseOn = (map, fn) => { risers[map] = fn; };
-const rise = (map, list) => (risers[map] || ((mp, l) => spawnAt(mp, l.map(([kind, x, y]) => ({ kind, x, y })))))(map, list);
+const rise = (map, list, from) => (risers[map] || ((mp, l) => spawnAt(mp, standing(mp, l, from))))(map, list);
+// 260: where they rise: the open tile nearest each spot asked for that you can walk to from the boss (from, its tile),
+// so none comes up in a wall, a pool or lava, or in a pocket cut off from the fight; each its own tile, a step from the
+// farmer when there is room.
+const RISE_REACH = 8;
+function standing(map, list, [bx, by]) {
+  const g = MAPS[map].grid, open = (x, y) => { const t = g[y]?.[x]; return t !== undefined && !SOLID.has(t); };
+  let start = null;   // a boss that flies may hang over lava: from the open tile nearest it
+  for (let r = 0; r <= RISE_REACH && !start; r++) for (let y = by - r; y <= by + r && !start; y++) for (let x = bx - r; x <= bx + r && !start; x++) if (Math.max(Math.abs(x - bx), Math.abs(y - by)) === r && open(x, y)) start = [x, y];
+  if (!start) return list.map(([kind, x, y]) => ({ kind, x, y }));
+  const spots = [start], seen = new Set([start.join()]), taken = new Set(), S = me(), px = Math.floor(S.x / T), py = Math.floor((S.y - 2) / T);
+  for (const [x, y] of spots) for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!seen.has(`${a},${b}`) && open(a, b) && Math.max(Math.abs(a - bx), Math.abs(b - by)) <= RISE_REACH) { seen.add(`${a},${b}`); spots.push([a, b]); }
+  return list.map(([kind, x, y]) => {
+    const far = ([a, b]) => Math.hypot(a - x, b - y) + (taken.has(`${a},${b}`) ? 100 : 0) + (Math.max(Math.abs(a - px), Math.abs(b - py)) < 2 ? 50 : 0);
+    const at = spots.reduce((p, q) => (far(q) < far(p) ? q : p));
+    taken.add(at.join());
+    return { kind, x: at[0], y: at[1] };
+  });
+}
 // A boss's turn: past each health mark it calls up its creatures round it; below its rage it moves faster.
 function bossTurn(m) {
   const b = MONSTERS[m.kind].boss;
   if (m.marks.length && m.hp / m.maxHp <= m.marks[0]) {
     m.marks.shift();
     const [kind, n] = b.calls, bx = Math.floor(m.x / T), by = Math.floor(m.y / T);
-    rise(slimeMap, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]));
+    rise(slimeMap, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]), [bx, by]);
     if (b.callLine && mapNow() === slimeMap) notify(b.callLine);
     emit('boss:call', { kind: m.kind, x: m.x, y: m.y });
   }
