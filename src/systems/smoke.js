@@ -14,6 +14,7 @@ import { drawVeil } from '../render/lighting.js';
 import { ramp } from '../data/lighting.js';
 import { MINE } from './mine.js';
 import { distances, standOn } from './hollowGen.js';
+import { TILE } from '../data/tiles.js';
 
 let VENTS = [], BANKS = [], wind = [1, 0];
 export const fumaroles = () => VENTS;
@@ -29,7 +30,7 @@ export function laySmoke(g, roll) {
   const S = MINE.smoke;
   if (!S) return;
   const d = distances(g, 2, 1), open = [];
-  g.forEach((row, y) => row.forEach((c, x) => { if (c === 'f' && d[y][x] > 8) open.push([x, y]); }));
+  g.forEach((row, y) => row.forEach((c, x) => { if (c === TILE.caveFloor && d[y][x] > 8) open.push([x, y]); }));
   for (let k = 0, want = Math.round(span(S.fumaroles, roll)); k < 200 && VENTS.length < want && open.length; k++) {
     const [x, y] = open.splice(Math.min(open.length - 1, Math.floor(roll() * open.length)), 1)[0];
     if (VENTS.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 6)) continue;

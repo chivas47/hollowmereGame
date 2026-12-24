@@ -12,6 +12,7 @@ import { rng } from './pixel.js';
 import { Brush } from './brush.js';
 import { distances, smooth } from './shore.js';
 import { poolDepth } from './banks.js';
+import { TILE } from '../data/tiles.js';
 
 const LOOKS = {
   meadow: { stones: 0.1, tufts: 0.4, pads: 0.12 },
@@ -28,12 +29,12 @@ const STEPS = [2.5, 6, 12, 20];   // px from the bank where each tone of water g
 const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners are smoothed (three passes of this)
 
 // 228: a dock and a footbridge stand in a pond, which runs on under them.
-const OVER = new Set([PIER, FOOTBRIDGE]), wetTile = (t) => t === 'O' || OVER.has(t);
+const OVER = new Set([PIER, FOOTBRIDGE]), wetTile = (t) => t === TILE.water || OVER.has(t);
 // The ponds of a grid, each a list of its tiles (those under a dock or a bridge too): water that never reaches the map's edge.
 export function pondsIn(grid) {
   const seen = new Set(), out = [];
   grid.forEach((row, y) => [...row].forEach((t, x) => {
-    if (t !== 'O' || seen.has(`${x},${y}`)) return;
+    if (t !== TILE.water || seen.has(`${x},${y}`)) return;
     const list = [[x, y]]; let edge = false; seen.add(`${x},${y}`);
     for (const [a, b] of list) {
       if (!a || !b || a === row.length - 1 || b === grid.length - 1) edge = true;

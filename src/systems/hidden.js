@@ -13,14 +13,15 @@ import { drawDebris } from '../render/sprites.js';
 import { useEnergy, placePlayer } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const gates = () => (G.S.gates ||= { log: false, rubble: false, key: false });
 
 // The gates' tiles follow the save: an opened gate is a path.
 function writeGates() {
   const g = gates();
-  MAPS.forest.grid[12][1] = g.log ? 'P' : '|';
-  MAPS.wilds.grid[3][22] = g.rubble ? 'P' : '}';
+  MAPS.forest.grid[12][1] = g.log ? TILE.path : TILE.fallenLog;
+  MAPS.wilds.grid[3][22] = g.rubble ? TILE.path : TILE.rubble;
   emit('world:changed', ['forest', 'wilds']);
 }
 function checkGates() {
@@ -37,7 +38,7 @@ export function giveKey() { const g = gates(); if (g.key) return; g.key = true; 
 
 addInteraction(USE.fixture, ({ tile, mapId, item }) => {
   const S = me(), g = gates();
-  if (tile === '|' && mapId === 'forest') {
+  if (tile === TILE.fallenLog && mapId === 'forest') {
     if (item !== 'axe') { notify('A fallen log blocks a way west. An axe could clear it.'); return true; }
     if (S.upgrades.axe < GATES.logAxe) { notify('The log is too thick for this axe. The copper axe would cut through.'); return true; }
     if (!useEnergy(4)) return true;
@@ -48,14 +49,14 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
     });
     return true;
   }
-  if (tile === '}' && mapId === 'wilds') { notify('Fallen rocks block the way east. Folk say it will be cleared by early summer.'); return true; }
-  if (tile === ';' && mapId === 'village') {
+  if (tile === TILE.rubble && mapId === 'wilds') { notify('Fallen rocks block the way east. Folk say it will be cleared by early summer.'); return true; }
+  if (tile === TILE.sewerGrate && mapId === 'village') {
     if (!g.key) { notify('A rusted grate with a keyhole. Something below drips in the dark.'); return true; }
     placePlayer('sewer', 3, 2, 'down'); emit('map:changed', 'sewer'); changed();   // below the ladder up
     return true;
   }
-  if (tile === '{' && mapId === 'railway') { soak(); return true; }
-  if (tile === '?' && mapId === 'sewer') {
+  if (tile === TILE.hotSpring && mapId === 'railway') { soak(); return true; }
+  if (tile === TILE.sewerTrader && mapId === 'sewer') {
     if (S.time < TRADER.opens) { notify('An empty corner, a cold lamp. Come back after dark.'); return true; }
     emit('ui:trader');
     return true;
@@ -66,7 +67,7 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 // ---- The grove's stumps ----
 function writeStumps() {
   const grid = MAPS.grove.grid;
-  for (const [x, y] of GROVE.stumps) grid[y][x] = G.S.groveStumps[`${x},${y}`] ? 'Y' : 'g';
+  for (const [x, y] of GROVE.stumps) grid[y][x] = G.S.groveStumps[`${x},${y}`] ? TILE.placed : TILE.grass;
   emit('world:changed', 'grove');
 }
 function growStumps() {
@@ -85,7 +86,7 @@ export function chopStump(x, y) {
     S.groveStumps[k] -= tier(S, 'axe').power + (S.toolEnch.axe === 'powerful' ? 1 : 0);
     if (S.groveStumps[k] > 0) { changed(); return; }
     delete S.groveStumps[k];
-    MAPS.grove.grid[y][x] = 'g';
+    MAPS.grove.grid[y][x] = TILE.grass;
     addItem('hardwood', GROVE.hardwood);
     emit('gather', { skill: 'foraging', xp: 25 });
     emit('world:changed', 'grove');

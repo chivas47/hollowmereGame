@@ -5,8 +5,9 @@
 // ground is the player's.
 // 205: one may be wider than a tile (w), or stand only on the tiles it names (feet: an arch you walk under); on: 'P'
 // stands it on a path. lines: more to read, one at a time, by: 'day', 'week' or 'hour' (parts of the daylight). night: its words after dark. does: what it does when used (systems/sights.js); use: its prompt, else Look.
-export const VIGNETTE = 'Ѫ';
-export const VIGNETTE_PATH = 'ѫ';   // 205: the same, on a path
+import { TILE } from './tiles.js';
+export const VIGNETTE = TILE.vignette;
+export const VIGNETTE_PATH = TILE.vignettePath;   // 205: the same, on a path
 export const feetOf = (v) => v.feet || Array.from({ length: v.w || 1 }, (_, i) => [v.x + i, v.y]);
 
 export const VIGNETTES = {
@@ -21,7 +22,7 @@ export const VIGNETTES = {
     { x: 36, y: 6, art: 'barrel', text: 'The smith\'s quenching barrel. A horseshoe at the bottom, cracked clean through. Corvin keeps it there to remember to be patient.' },
     { x: 16, y: 3, art: 'slates', text: 'A row of school slates drying on a bench. One says: WHEN I GROW UP I WILL BE A SHIP. Pell has given it a gold star.' },
     // 205: the sights of the town. The market square, the lanes and the back lane:
-    { x: 12, y: 10, on: 'P', art: 'cross', text: 'The market cross. Its steps are worn into bowls by four hundred years of people sitting down for just a minute.',
+    { x: 12, y: 10, on: TILE.path, art: 'cross', text: 'The market cross. Its steps are worn into bowls by four hundred years of people sitting down for just a minute.',
       seasons: { Winter: 'The market cross, with a knitted scarf round it. Nobody has owned up. It is a very good scarf.' } },
     { x: 17, y: 11, art: 'tinydoor', text: 'In the gap by the museum wall, a door four inches high, with a brass knob and a swept step. Aldous says it is a vent. Vents do not have doormats.',
       night: 'The tiny door by the museum wall. There is a light on inside. As you bend down, it goes out.' },

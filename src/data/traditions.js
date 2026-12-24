@@ -4,7 +4,8 @@
 // Stardew 1.6's Statue of Blessings (one random blessing a day, free), refitted to our own buffs: a blessing is
 // a buff (data/cooking.js BUFF) at a good dish's strength, or energy back like warm cider, or talks that count double
 // like a festival's. Its tile turns solid when a game loads, only on open grass.
-export const STONE_TILE = 'Ӂ';
+import { TILE } from './tiles.js';
+export const STONE_TILE = TILE.wishingStone;
 export const STONE = { map: 'village', x: 20, y: 6 };
 export const BLESSINGS = [
   { id: 'luck', name: 'the hare', buff: { luck: 2 }, text: 'Luck +2 until bed.' },

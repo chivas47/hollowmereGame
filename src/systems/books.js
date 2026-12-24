@@ -13,6 +13,7 @@ import { ITEMS } from '../data/items.js';
 import { placePlayer } from './world.js';
 import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 export const hasRead = (k) => G.S.read.includes(k);
 export const mastered = (skill) => G.S.mastery.claimed.includes(skill);
@@ -69,14 +70,14 @@ export function claimPerk(skill) {
 
 // The shrine door in the Wilds opens with mastery; facing a pedestal claims its perk.
 addInteraction(USE.fixture, ({ tx, tile, mapId }) => {
-  if (mapId === 'wilds' && tile === '@') {
+  if (mapId === 'wilds' && tile === TILE.shrineDoor) {
     if (!masteryOpen()) { notify('A stone door with six carvings: a sprout, a leaf, a fish, a pick, a blade and a horn. It will not move until every skill is at its peak.'); return true; }
     placePlayer('shrine', 11, 11, 'up');
     emit('map:changed', 'shrine');
     changed();
     return true;
   }
-  if (mapId !== 'shrine' || tile !== '+') return false;
+  if (mapId !== 'shrine' || tile !== TILE.pedestal) return false;
   const skill = Object.keys(SHRINE.pedestals).find((k) => SHRINE.pedestals[k] === tx);
   if (mastered(skill)) { notify(`${SKILLS[skill].name} mastery is yours: ${PERKS[skill]}`); return true; }
   emit('ui:shrine', skill);

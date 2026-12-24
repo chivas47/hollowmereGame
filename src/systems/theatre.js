@@ -13,6 +13,7 @@ import { restored } from './restoration.js';
 import { addPoints } from './npcs.js';
 import { addItem } from './quality.js';
 import { festivalToday } from './festivals.js';
+import { TILE } from '../data/tiles.js';
 
 const T = () => (G.S.theatre ||= { day: 0, seen: {} });
 const week = () => Math.floor((G.S.day - 1) / 7);
@@ -27,7 +28,7 @@ function writeTheatre() {
   const m = MAPS.town, up = theatreBuilt(), { x, y } = THEATRE.at;
   for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) {
     const tile = m.grid[y + j][x + i];
-    m.grid[y + j][x + i] = up ? 'Þ' : tile === LAMP_POST ? LAMP_POST : 'g';
+    m.grid[y + j][x + i] = up ? TILE.theatre : tile === LAMP_POST ? LAMP_POST : TILE.grass;
   }
   m.objects = m.objects.filter((o) => o.kind !== 'theatre');
   if (up) m.objects.push(SPOT);

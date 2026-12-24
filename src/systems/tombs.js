@@ -10,6 +10,7 @@ import { MAPS } from '../data/maps.js';
 import { TOMB } from '../data/sunken.js';
 import { MINE } from './mine.js';
 import { placeChest } from './treasure.js';
+import { TILE } from '../data/tiles.js';
 
 const tombs = () => (mapNow() === 'mine' && MINE.features?.tombs) || [];
 export const tombAt = (x, y) => tombs().find((t) => t.lever && t.lever.x === x && t.lever.y === y) || null;
@@ -24,7 +25,7 @@ function way(x, y) {
 // Each tomb's chest, once the floor's creatures are placed (a floor's chests are cleared as it is built).
 on('mine:floor', () => {
   const g = MAPS.mine.grid;
-  for (const t of MINE.features?.tombs || []) if (g[t.chest.y]?.[t.chest.x] === 'f') placeChest(t.chest.x, t.chest.y);
+  for (const t of MINE.features?.tombs || []) if (g[t.chest.y]?.[t.chest.x] === TILE.caveFloor) placeChest(t.chest.x, t.chest.y);
 });
 
 // Pulls a tomb's lever: the slab rolls aside. Returns the tomb, or null.

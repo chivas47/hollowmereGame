@@ -26,16 +26,15 @@
 import { CRYPT, COFFIN, CHEST } from './duskmarch.js';
 import { PIECE, PIECE_SIZE } from './setPieces.js';
 import { WATER } from './hollow.js';
+import { TILE } from './tiles.js';
 
 // Tiles. Solid: the gate shut, sconces, levers, the plaque, the pit, the brazier, the bier, the ossuary's bone walls.
 // Walkable: a raised gate, the spike plates (they hurt only while up), the cracked floor.
-export const GATE = 'ʩ', GATE_OPEN = 'ʪ', SCONCE = 'ʫ', SCONCE_LIT = 'ʬ', LEVER = 'ʭ', LEVER_DOWN = 'ʮ', PLAQUE = 'ʯ';
-export const SPIKES = 'ʰ', CRUMBLE = 'ʱ', PIT = 'ʲ', BRAZIER = 'ʳ', BRAZIER_LIT = 'ʴ', BIER = 'ʵ', BIER_EMPTY = 'ʶ', BONES = 'ʷ';
+export const GATE = TILE.gate, GATE_OPEN = TILE.gateOpen, SCONCE = TILE.sconce, SCONCE_LIT = TILE.sconceLit, LEVER = TILE.lever, LEVER_DOWN = TILE.leverDown, PLAQUE = TILE.plaque;
+export const SPIKES = TILE.spikes, CRUMBLE = TILE.crumble, PIT = TILE.pit, BRAZIER = TILE.brazier, BRAZIER_LIT = TILE.brazierLit, BIER = TILE.bier, BIER_EMPTY = TILE.bierEmpty, BONES = TILE.bones;
 // 204: a coffin burst open, a grave lamp (cold, lit), the niche that is a door; and the nave's rotted runner (walkable).
-export const COFFIN_OPEN = 'ᛖ', LAMP = 'ᚢ', LAMP_LIT = 'ᛈ', LOOSE = 'ᛋ', RUNNER = 'ᚠ';
-export const CATA_SOLID = [COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, GATE, SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, BONES];
+export const COFFIN_OPEN = TILE.coffinOpen, LAMP = TILE.barrowLamp, LAMP_LIT = TILE.barrowLampLit, LOOSE = TILE.looseWall, RUNNER = TILE.runner;
 export const CATA_WALL = [SCONCE, SCONCE_LIT, LEVER, LEVER_DOWN, PLAQUE, LOOSE];   // set into the wall (drawn over wall, not floor)
-export const CATA_TILES = [...CATA_SOLID, GATE_OPEN, SPIKES, CRUMBLE, RUNNER];
 
 // ---- the key ----
 // pieces: where each is, in the order the journal and Corvin name them.
@@ -74,20 +73,20 @@ export const BARROW = {
   loot: { iron: 5, coal: 4, geode: 2, boneshard: 3 }, pieces: [],
 };
 export function barrowGrid() {
-  const B = BARROW, m = blank(B.w, B.h, 'X');
-  fill(m, 16, 30, 27, 35, 'f'); fill(m, 20, 26, 23, 29, 'f');
-  fill(m, 10, 10, 33, 25, 'f'); fill(m, 12, 12, 31, 23, 'X');   // the walk round
-  fill(m, 16, 15, 27, 20, 'f'); fill(m, 21, 21, 22, 23, 'f');
-  fill(m, 2, 15, 7, 20, 'f'); fill(m, 8, 17, 9, 18, 'f');
-  fill(m, 36, 15, 41, 20, 'f'); fill(m, 34, 17, 35, 18, 'f');
-  fill(m, 17, 2, 26, 6, 'f'); fill(m, 21, 7, 22, 9, 'f');
+  const B = BARROW, m = blank(B.w, B.h, TILE.caveWall);
+  fill(m, 16, 30, 27, 35, TILE.caveFloor); fill(m, 20, 26, 23, 29, TILE.caveFloor);
+  fill(m, 10, 10, 33, 25, TILE.caveFloor); fill(m, 12, 12, 31, 23, TILE.caveWall);   // the walk round
+  fill(m, 16, 15, 27, 20, TILE.caveFloor); fill(m, 21, 21, 22, 23, TILE.caveFloor);
+  fill(m, 2, 15, 7, 20, TILE.caveFloor); fill(m, 8, 17, 9, 18, TILE.caveFloor);
+  fill(m, 36, 15, 41, 20, TILE.caveFloor); fill(m, 34, 17, 35, 18, TILE.caveFloor);
+  fill(m, 17, 2, 26, 6, TILE.caveFloor); fill(m, 21, 7, 22, 9, TILE.caveFloor);
   B.pieces = stand(m, [['pillar', 18, 33], ['pillar', 25, 33], ['effigy', 4, 17], ['effigy', 21, 4], ['effigy', 38, 18], ['candles', 19, 16], ['candles', 24, 16], ['saint', 16, 30], ['saint', 27, 30], ['saint', 10, 10], ['saint', 33, 10], ['candles', 20, 35]]);
   for (const [x, y] of [[3, 20], [7, 15], [25, 6], [27, 34], [16, 34], [36, 15], [16, 20], [27, 20], [33, 18]]) m[y][x] = COFFIN;
   for (const r of B.rooms) for (const [, x, y] of r.dead) if (r.id !== 'bier' || y !== 19) m[y][x] = COFFIN;
   for (const [x, y] of B.lamps) m[y][x] = LAMP;
   for (const [x, y] of B.gate) m[y][x] = GATE;
   m[B.chest.y][B.chest.x] = CHEST; m[B.bier.y][B.bier.x] = BIER;
-  m[B.out.y][B.out.x] = 'E'; m[B.up.y][B.up.x] = 'E';
+  m[B.out.y][B.out.x] = TILE.exit; m[B.up.y][B.up.x] = TILE.exit;
   return m;
 }
 
@@ -175,15 +174,15 @@ function ossuary(m) {
   const link = (a, b) => { (links.get(a) || links.set(a, new Set()).get(a)).add(b); (links.get(b) || links.set(b, new Set()).get(b)).add(a); };
   const carve = (i, j, ni, nj) => {
     const [x, y] = at(i, j);
-    if (ni > i) fill(m, x + 2, y, x + 2, y + 1, 'f'); if (ni < i) fill(m, x - 1, y, x - 1, y + 1, 'f');
-    if (nj > j) fill(m, x, y + 2, x + 1, y + 2, 'f'); if (nj < j) fill(m, x, y - 1, x + 1, y - 1, 'f');
+    if (ni > i) fill(m, x + 2, y, x + 2, y + 1, TILE.caveFloor); if (ni < i) fill(m, x - 1, y, x - 1, y + 1, TILE.caveFloor);
+    if (nj > j) fill(m, x, y + 2, x + 1, y + 2, TILE.caveFloor); if (nj < j) fill(m, x, y - 1, x + 1, y - 1, TILE.caveFloor);
     link(key(i, j), key(ni, nj));
   };
   const nbrs = (i, j) => [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < cw && b < ch);
   const seen = new Set([key(...OSSUARY.in)]), stack = [OSSUARY.in];
   while (stack.length) {
     const [i, j] = stack[stack.length - 1], [x, y] = at(i, j);
-    fill(m, x, y, x + 1, y + 1, 'f');
+    fill(m, x, y, x + 1, y + 1, TILE.caveFloor);
     const next = nbrs(i, j).filter(([a, b]) => !seen.has(key(a, b)));
     if (!next.length) { stack.pop(); continue; }
     const [ni, nj] = next[Math.floor(R() * next.length)];
@@ -216,39 +215,39 @@ function ossuary(m) {
 }
 
 export function cataGrid() {
-  const C = CATA, m = blank(C.w, C.h, 'X'), Z = Object.fromEntries(C.zones.map((z) => [z.id, z.rect])), mirror = (list) => list.flatMap(([k, x, y]) => [[k, x, y], [k, 83 - x - PIECE_SIZE[k][0] + 1, y]]);
+  const C = CATA, m = blank(C.w, C.h, TILE.caveWall), Z = Object.fromEntries(C.zones.map((z) => [z.id, z.rect])), mirror = (list) => list.flatMap(([k, x, y]) => [[k, x, y], [k, 83 - x - PIECE_SIZE[k][0] + 1, y]]);
   const coffins = (list) => { for (const [x, y] of list) m[y][x] = COFFIN; };
   // the stair hall, and the way up into the nave
-  fill(m, ...Z.entry, 'f'); fill(m, 40, 64, 43, 67, 'f'); m[C.out.y][C.out.x] = 'E';
+  fill(m, ...Z.entry, TILE.caveFloor); fill(m, 40, 64, 43, 67, TILE.caveFloor); m[C.out.y][C.out.x] = TILE.exit;
   coffins([[37, 73], [37, 71], [46, 71]]);
   // the nave: a runner up its middle to the great gate, chapels and wings off its aisles
-  fill(m, ...Z.nave, 'f'); fill(m, 41, 36, 42, 67, RUNNER); fill(m, 40, 31, 43, 35, 'f'); fill(m, 41, 31, 42, 35, RUNNER);
+  fill(m, ...Z.nave, TILE.caveFloor); fill(m, 41, 36, 42, 67, RUNNER); fill(m, 40, 31, 43, 35, TILE.caveFloor); fill(m, 41, 31, 42, 35, RUNNER);
   m[C.brazier.y][C.brazier.x] = BRAZIER; fill(m, 40, 48, 43, 48, RUNNER); fill(m, 40, 50, 43, 50, RUNNER); fill(m, 40, 49, 41, 49, RUNNER); m[49][43] = RUNNER;
-  for (const k of C.keepers) { fill(m, ...k.rect, 'f'); const y = k.rect[1] + 2; if (k.rect[0] < 40) fill(m, 26, y, 27, y + 1, 'f'); else fill(m, 56, y, 57, y + 1, 'f'); }
+  for (const k of C.keepers) { fill(m, ...k.rect, TILE.caveFloor); const y = k.rect[1] + 2; if (k.rect[0] < 40) fill(m, 26, y, 27, y + 1, TILE.caveFloor); else fill(m, 56, y, 57, y + 1, TILE.caveFloor); }
   coffins([[28, 43], [55, 43], [28, 58], [55, 58], [55, 40], [20, 59], [25, 59], [63, 59], [20, 41], [63, 41]]);
   // west, the ossuary
-  ossuary(m); fill(m, 19, 50, 27, 51, 'f'); coffins([[21, 50], [24, 50]]);
+  ossuary(m); fill(m, 19, 50, 27, 51, TILE.caveFloor); coffins([[21, 50], [24, 50]]);
   // east, the spiked way and the bell vault
-  fill(m, 56, 49, 68, 51, 'f'); fill(m, ...C.spikes.rect, SPIKES); fill(m, ...Z.levers, 'f');
+  fill(m, 56, 49, 68, 51, TILE.caveFloor); fill(m, ...C.spikes.rect, SPIKES); fill(m, ...Z.levers, TILE.caveFloor);
   for (const l of C.levers) m[l.y][l.x] = LEVER;
   m[C.plaque.y][C.plaque.x] = PLAQUE; coffins([[69, 45], [81, 45], [81, 51]]);
   // north-east, the gallery: a pit, a winding way of cracked floor over it, stones to rest on at the bends, false turns; the
   // reliquary on its far side
-  fill(m, 56, 37, 66, 38, 'f'); fill(m, 64, 19, 81, 38, PIT); fill(m, 64, 37, 66, 38, 'f');
+  fill(m, 56, 37, 66, 38, TILE.caveFloor); fill(m, 64, 19, 81, 38, PIT); fill(m, 64, 37, 66, 38, TILE.caveFloor);
   const way = (x0, y0, x1, y1) => fill(m, Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1) + 1, Math.max(y0, y1) + 1, CRUMBLE);
   way(67, 37, 77, 37); way(77, 37, 77, 31); way(77, 31, 69, 31); way(69, 31, 69, 25); way(69, 25, 78, 25); way(78, 25, 78, 21); way(78, 21, 72, 21);
   way(72, 31, 72, 34); way(69, 28, 65, 28); way(65, 28, 65, 25); way(74, 25, 74, 28);   // ways that end over the pit
-  for (const [x, y] of [[77, 31], [69, 31], [69, 25], [78, 25]]) fill(m, x, y, x + 1, y + 1, 'f');
-  fill(m, ...C.gallery.end, 'f'); fill(m, 57, 19, 63, 23, 'f'); coffins([[57, 23], [63, 23]]);
+  for (const [x, y] of [[77, 31], [69, 31], [69, 25], [78, 25]]) fill(m, x, y, x + 1, y + 1, TILE.caveFloor);
+  fill(m, ...C.gallery.end, TILE.caveFloor); fill(m, 57, 19, 63, 23, TILE.caveFloor); coffins([[57, 23], [63, 23]]);
   // the great gate, the choir, the way on, the warden's apse and its stair
-  fill(m, ...Z.sealed, 'f'); fill(m, 40, 15, 43, 19, 'f'); fill(m, 41, 15, 42, 30, RUNNER); fill(m, ...Z.warden, 'f');
-  for (const [x, y] of [[34, 4], [35, 4], [34, 5], [49, 4], [48, 4], [49, 5], [34, 14], [49, 14]]) m[y][x] = 'X';   // a rounded end
-  fill(m, 50, 9, 53, 10, 'f'); m[C.up.y][C.up.x] = 'E';
-  fill(m, 41, 11, 42, 14, RUNNER); m[C.sarcophagus.y][C.sarcophagus.x] = 'ʛ';   // data/duskmarch.js SARCOPHAGUS
+  fill(m, ...Z.sealed, TILE.caveFloor); fill(m, 40, 15, 43, 19, TILE.caveFloor); fill(m, 41, 15, 42, 30, RUNNER); fill(m, ...Z.warden, TILE.caveFloor);
+  for (const [x, y] of [[34, 4], [35, 4], [34, 5], [49, 4], [48, 4], [49, 5], [34, 14], [49, 14]]) m[y][x] = TILE.caveWall;   // a rounded end
+  fill(m, 50, 9, 53, 10, TILE.caveFloor); m[C.up.y][C.up.x] = TILE.exit;
+  fill(m, 41, 11, 42, 14, RUNNER); m[C.sarcophagus.y][C.sarcophagus.x] = TILE.sarcophagus;   // data/duskmarch.js SARCOPHAGUS
   coffins([[36, 12], [47, 12], [35, 9], [48, 7], [33, 20], [50, 20], [33, 30], [50, 30]]);
   // the undercroft: a flooded vault behind the loose niche, a causeway over black water, two ways that end in it
-  fill(m, 31, 71, 34, 71, 'f'); fill(m, ...Z.undercroft, WATER); fill(m, 27, 69, 30, 73, 'f');
-  for (const r of [[21, 71, 26, 71], [21, 67, 22, 71], [16, 67, 22, 67], [16, 67, 17, 74], [10, 74, 17, 75], [10, 70, 11, 75], [5, 70, 11, 72], [19, 71, 20, 76], [10, 66, 16, 67], [6, 66, 10, 67]]) fill(m, ...r, 'f');
+  fill(m, 31, 71, 34, 71, TILE.caveFloor); fill(m, ...Z.undercroft, WATER); fill(m, 27, 69, 30, 73, TILE.caveFloor);
+  for (const r of [[21, 71, 26, 71], [21, 67, 22, 71], [16, 67, 22, 67], [16, 67, 17, 74], [10, 74, 17, 75], [10, 70, 11, 75], [5, 70, 11, 72], [19, 71, 20, 76], [10, 66, 16, 67], [6, 66, 10, 67]]) fill(m, ...r, TILE.caveFloor);
   m[C.loose.y][C.loose.x] = LOOSE; m[C.hoard.y][C.hoard.x] = CHEST;
   for (const g of Object.values(GATES)) for (const [x, y] of g) m[y][x] = GATE;
   // the dead who lie in coffins (the rest rise where they are listed)

@@ -18,12 +18,12 @@
 //   [  Sunken Plot  ]                  [   the Rows   ]
 //        | the Tangle                       | Gloamwood
 import { DUSK_SIZE, DUSK_EXITS, CRYPT, CRYPTS, CRYPT_ROOF, CRYPT_FRONT, CRYPT_DOOR, CRYPT_DOOR_OPEN, HEADSTONE, RAILING, DEADTREE, WEED, clearRound } from './duskmarch.js';
+import { TILE } from './tiles.js';
 
 // Tiles. Solid: yews, the chapel's broken walls, the court's wall, mourners, grave lamps, open graves, the court's gate
 // shut, the founders' tomb (shut, open), a grave with a candle. Walkable: a grave mound, old flagstones, the gate open.
-export const YEW = 'ᛇ', RUIN = 'ᛉ', YARD_WALL = 'ᚺ', MOURNER = 'ᛊ', GRAVE_LAMP = 'ᚾ', OPEN_GRAVE = 'ᛟ', COURT_GATE = 'ᛁ', TOMB = 'ᛚ', TOMB_OPEN = 'ᛞ', NAMED = 'ᚷ';
-export const MOUND = 'ᛗ', FLAGS = 'ᛜ', COURT_GATE_OPEN = 'ᛃ';
-export const YARD_SOLID = [YEW, RUIN, YARD_WALL, MOURNER, GRAVE_LAMP, OPEN_GRAVE, COURT_GATE, TOMB, TOMB_OPEN, NAMED];
+export const YEW = TILE.yew, RUIN = TILE.ruin, YARD_WALL = TILE.yardWall, MOURNER = TILE.mourner, GRAVE_LAMP = TILE.graveLamp, OPEN_GRAVE = TILE.openGrave, COURT_GATE = TILE.courtGate, TOMB = TILE.tomb, TOMB_OPEN = TILE.tombOpened, NAMED = TILE.namedGrave;
+export const MOUND = TILE.mound, FLAGS = TILE.flags, COURT_GATE_OPEN = TILE.courtGateOpen;
 
 export const SIDES = ['north', 'east', 'south', 'west'];
 export const YARD = {
@@ -68,42 +68,42 @@ function seeded(seed) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 export function mournfieldGrid() {
-  const { w, h } = DUSK_SIZE.mournfield, m = Array.from({ length: h }, () => Array(w).fill('g')), R = seeded(2040), W = YARD.wards;
+  const { w, h } = DUSK_SIZE.mournfield, m = Array.from({ length: h }, () => Array(w).fill(TILE.grass)), R = seeded(2040), W = YARD.wards;
   const fill = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m[y]?.[x] !== undefined) m[y][x] = t; };
   const ring = (x0, y0, x1, y1, t) => { fill(x0, y0, x1, y0, t); fill(x0, y1, x1, y1, t); fill(x0, y0, x0, y1, t); fill(x1, y0, x1, y1, t); };
-  const grave = (x, y) => { m[y][x] = HEADSTONE; if (m[y + 1][x] === 'g') m[y + 1][x] = MOUND; };
+  const grave = (x, y) => { m[y][x] = HEADSTONE; if (m[y + 1][x] === TILE.grass) m[y + 1][x] = MOUND; };
   // rough ground first: dead trees and weeds thick in the west, thin in the east
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const v = R(), k = x < 28 ? 1 : 0.35; if (v < 0.06 * k) m[y][x] = DEADTREE; else if (v < 0.2 * k) m[y][x] = WEED; }
   ring(0, 0, w - 1, h - 1, YEW);
   // the walks: the avenue from the town to the chapel; one north into Vault Street, south through the Rows; the Tangle's road
-  fill(44, 30, w - 2, 31, 'P'); fill(52, 27, 53, h - 2, 'P'); fill(16, 33, 28, 34, 'P'); fill(16, 33, 17, h - 2, 'P');
+  fill(44, 30, w - 2, 31, TILE.path); fill(52, 27, 53, h - 2, TILE.path); fill(16, 33, 28, 34, TILE.path); fill(16, 33, 17, h - 2, TILE.path);
   for (let x = 46; x < w - 2; x += 4) if (x < 50 || x > 55) { m[28][x] = YEW; m[33][x] = YEW; }
 
   // the chapel: broken walls round a floor of old flags, the crypt house in its nave
   { const [x0, y0, x1, y1] = W.chapel;
     fill(x0, y0, x1, y1, FLAGS); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, RUIN);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = R(); if (v < 0.2) m[y][x] = 'g'; else if (v < 0.24) m[y][x] = WEED; }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = R(); if (v < 0.2) m[y][x] = TILE.grass; else if (v < 0.24) m[y][x] = WEED; }
     fill(x1 + 1, 29, x1 + 1, 32, FLAGS); fill(x0 - 1, 33, x0 - 1, 34, FLAGS);   // its door, and the breach to the west
-    for (const [x, y] of [[33, 20], [34, 20], [40, 38], [44, 25], [28, 26], [28, 27], [36, 38]]) m[y][x] = R() < 0.5 ? 'g' : FLAGS;   // gaps
-    for (const y of [23, 27, 31, 35]) for (const x of [31, 41]) m[y][x] = 'R';   // where its pillars stood
+    for (const [x, y] of [[33, 20], [34, 20], [40, 38], [44, 25], [28, 26], [28, 27], [36, 38]]) m[y][x] = R() < 0.5 ? TILE.grass : FLAGS;   // gaps
+    for (const y of [23, 27, 31, 35]) for (const x of [31, 41]) m[y][x] = TILE.rock;   // where its pillars stood
     fill(32, 26, 43, 26, FLAGS); fill(35, 26, 36, 31, FLAGS); fill(35, 30, 44, 31, FLAGS); fill(28, 33, 36, 34, FLAGS); }
 
   // Vault Street: three lanes of mausolea, each row railed across but for one gap, so the way zigzags to the north tomb
   { const [x0, y0, x1, y1] = W.vaults;
-    fill(x0, y0, x1, y1, 'g'); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, RAILING); fill(52, y1 + 1, 53, y1 + 1, 'P');
+    fill(x0, y0, x1, y1, TILE.grass); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, RAILING); fill(52, y1 + 1, 53, y1 + 1, TILE.path);
     for (const [row, gap] of [[20, [52, 54]], [15, [69, 71]], [10, [59, 60]]]) for (let x = x0; x <= x1; x++) if (x < gap[0] || x > gap[1]) m[row + 1][x] = RAILING;
     for (const [x, y] of [[49, 24], [58, 24], [63, 24], [68, 24], [49, 18], [62, 18], [66, 18], [49, 13], [56, 13], [66, 13], [70, 13], [50, 8], [55, 8], [70, 8]]) grave(x, y);
     for (const [x, y] of [[71, 25], [48, 17], [48, 7], [71, 7], [48, 25], [60, 23]]) m[y][x] = YEW;
-    fill(52, 17, 53, 26, 'P'); }
+    fill(52, 17, 53, 26, TILE.path); }
   // the Paupers' field: crosses and mounds, never quite in line
   { const [x0, y0, x1, y1] = W.paupers;
-    fill(x0, y0, x1, y1, 'g');
+    fill(x0, y0, x1, y1, TILE.grass);
     for (let y = y0 + 2; y < y1; y += 3) for (let x = x0 + 2 + (y % 2); x <= x1 - 1; x += 3) if (R() < 0.85) grave(x, y);
     for (const [x, y] of [[29, 3], [45, 3], [37, 10], [29, 16]]) m[y][x] = DEADTREE; }
   // the Rows
   { const [x0, y0, x1, y1] = W.rows;
-    fill(x0, y0, x1, y1, 'g'); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, RAILING);
-    fill(52, y0 - 1, 53, y1 + 1, 'P'); fill(x0 - 1, 45, x0 - 1, 46, 'g');
+    fill(x0, y0, x1, y1, TILE.grass); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, RAILING);
+    fill(52, y0 - 1, 53, y1 + 1, TILE.path); fill(x0 - 1, 45, x0 - 1, 46, TILE.grass);
     for (let y = y0 + 1; y < y1; y += 3) for (let x = x0 + 1 + (R() < 0.5 ? 1 : 0); x <= x1; x += 2) {
       if ((x >= 51 && x <= 54) || R() < 0.14) continue;
       if (R() < 0.04) m[y][x] = OPEN_GRAVE; else grave(x, y);
@@ -112,25 +112,25 @@ export function mournfieldGrid() {
   // the Sunken Plot: black pools the graves went into, open pits
   { const [x0, y0] = W.sunken;
     for (const [x, y, a, b] of [[4, 38, 5, 3], [20, 38, 6, 4], [4, 51, 7, 4], [21, 50, 6, 5], [9, 43, 4, 2]]) {
-      fill(x, y, x + a - 1, y + b - 1, 'O'); for (const [i, j] of [[x, y], [x + a - 1, y], [x, y + b - 1], [x + a - 1, y + b - 1]]) m[j][i] = 'g'; }
-    for (let y = y0 + 1; y < 56; y += 3) for (let x = x0 + 1; x < 28; x += 3) if (m[y][x] === 'g' && m[y + 1][x] === 'g' && R() < 0.75) { if (R() < 0.18) m[y][x] = OPEN_GRAVE; else grave(x, y); } }
+      fill(x, y, x + a - 1, y + b - 1, TILE.water); for (const [i, j] of [[x, y], [x + a - 1, y], [x, y + b - 1], [x + a - 1, y + b - 1]]) m[j][i] = TILE.grass; }
+    for (let y = y0 + 1; y < 56; y += 3) for (let x = x0 + 1; x < 28; x += 3) if (m[y][x] === TILE.grass && m[y + 1][x] === TILE.grass && R() < 0.75) { if (R() < 0.18) m[y][x] = OPEN_GRAVE; else grave(x, y); } }
   // the Founders' Court
   { const [x0, y0, x1, y1] = W.court;
-    fill(x0, y0, x1, y1, 'g'); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, YARD_WALL);
+    fill(x0, y0, x1, y1, TILE.grass); ring(x0 - 1, y0 - 1, x1 + 1, y1 + 1, YARD_WALL);
     fill(10, 7, 21, 15, FLAGS); fill(15, 16, 16, y1, FLAGS); fill(7, 6, 7, 11, FLAGS); fill(8, 11, 9, 11, FLAGS); fill(22, 12, 23, 12, FLAGS); fill(23, 12, 23, 18, FLAGS);
     for (const [x, y] of [[6, 4], [25, 4], [6, 20], [25, 20], [12, 5], [19, 5], [12, 18], [19, 18], [9, 16], [9, 5], [22, 5]]) m[y][x] = YEW;
     for (const [x, y] of [[8, 13], [8, 16], [22, 8], [22, 15], [14, 4], [17, 4]]) grave(x, y);
     m[YARD.tomb.y][YARD.tomb.x] = TOMB;
     for (const q of YARD.mourners) m[q.y][q.x] = MOURNER;
-    for (const s of Object.values(YARD.stairs)) m[s.y][s.x] = 'E';
-    for (const [x, y] of YARD.gate) { m[y][x] = COURT_GATE; m[y + 1][x] = 'P'; }
-    fill(15, 23, 16, 34, 'P'); }
+    for (const s of Object.values(YARD.stairs)) m[s.y][s.x] = TILE.exit;
+    for (const [x, y] of YARD.gate) { m[y][x] = COURT_GATE; m[y + 1][x] = TILE.path; }
+    fill(15, 23, 16, 34, TILE.path); }
 
-  for (const [x, y, wd] of CRYPTS) { fill(x, y, x + wd - 1, y, CRYPT_ROOF); fill(x, y + 1, x + wd - 1, y + 1, CRYPT_FRONT); for (let i = x; i < x + wd; i++) if (m[y + 2][i] !== 'P' && m[y + 2][i] !== FLAGS) m[y + 2][i] = 'g'; }
+  for (const [x, y, wd] of CRYPTS) { fill(x, y, x + wd - 1, y, CRYPT_ROOF); fill(x, y + 1, x + wd - 1, y + 1, CRYPT_FRONT); for (let i = x; i < x + wd; i++) if (m[y + 2][i] !== TILE.path && m[y + 2][i] !== FLAGS) m[y + 2][i] = TILE.grass; }
   m[CRYPT.door.y][CRYPT.door.x] = CRYPT_DOOR;
-  for (const q of YARD.mourners) { const [x, y] = q.grave; m[y][x] = NAMED; for (const [a, b] of [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]]) if (m[b][a] !== 'P') m[b][a] = a === x && b === y + 1 ? MOUND : 'g'; }
+  for (const q of YARD.mourners) { const [x, y] = q.grave; m[y][x] = NAMED; for (const [a, b] of [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]]) if (m[b][a] !== TILE.path) m[b][a] = a === x && b === y + 1 ? MOUND : TILE.grass; }
   for (const [x, y] of YARD.lamps) m[y][x] = GRAVE_LAMP;
-  for (const e of DUSK_EXITS.mournfield) m[e.at[1]][e.at[0]] = 'E';
+  for (const e of DUSK_EXITS.mournfield) m[e.at[1]][e.at[0]] = TILE.exit;
   clearRound(m, DUSK_EXITS.mournfield);
 
   // Nothing walled off by chance: a pocket of ground behind stones or pools opens into the rest (the court is shut on purpose).
@@ -145,7 +145,7 @@ export function mournfieldGrid() {
       if (n.some((p) => seen.has(p.join())) && n.some((p) => !seen.has(p.join()))) fix = [x, y];
     }
     if (!fix) break;
-    m[fix[1]][fix[0]] = 'g';
+    m[fix[1]][fix[0]] = TILE.grass;
   }
   return m;
 }

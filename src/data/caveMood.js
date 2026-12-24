@@ -19,6 +19,7 @@
 //   ring    roadmap 163: the ring of dark round you, { inner, outer, alpha } (px, before the glow ring and a lit room
 //           widen it), over RING; open-air looks have none (the Peak is lit by the hour).
 // Sound by look: data/ambience.js rules on `look`.
+import { TILE } from './tiles.js';
 export const CAVE_MOOD = {
   // The Hollow
   root: {   // the Rootways: roots through everything, soft soil, pale spores
@@ -185,21 +186,21 @@ export function decorAt(look, x, y, list = 'decor') {
 const LAVA_LIGHT = { rgb: '255,110,30', r: 46, a: 0.2, cut: 0.85, flick: 0.16, rate: 0.9, every: 2 };
 export const LIGHTS = {
   tiles: {
-    '~': LAVA_LIGHT,
-    'ȵ': { rgb: '255,160,60', r: 60, a: 0.34, cut: 1, flick: 0.3, rate: 7 },   // a camp's fire
-    'ɧ': { rgb: '255,130,40', r: 36, a: 0.28, cut: 0.7, flick: 0.2, rate: 3 },   // the smelter
-    'ʎ': { rgb: '255,140,60', r: 28, a: 0.22, cut: 0.5, flick: 0.15, rate: 2 },   // the Geode anvil
-    'ʉ': { rgb: '170,130,255', r: 38, a: 0.24, cut: 0.7, flick: 0.12, rate: 0.6 },   // a crystal pillar
-    'ʏ': { rgb: '140,220,255', r: 26, a: 0.22, cut: 0.5, flick: 0.15, rate: 1.1 },   // the singing crystals
-    'ʐ': { rgb: '140,220,255', r: 30, a: 0.22, cut: 0.55, flick: 0.15, rate: 0.9 },
-    'ʒ': { rgb: '140,220,255', r: 34, a: 0.22, cut: 0.6, flick: 0.15, rate: 0.7 },
-    'ʑ': { rgb: '190,150,255', r: 30, a: 0.2, cut: 0.5, flick: 0.12, rate: 0.5 },   // the vault's crystal seal
-    'ʴ': { rgb: '255,170,70', r: 40, a: 0.3, cut: 0, flick: 0.3, rate: 8 },   // a lit brazier (the Crypts' dark lights it)
+    [TILE.lava]: LAVA_LIGHT,
+    [TILE.campfire]: { rgb: '255,160,60', r: 60, a: 0.34, cut: 1, flick: 0.3, rate: 7 },   // a camp's fire
+    [TILE.smelter]: { rgb: '255,130,40', r: 36, a: 0.28, cut: 0.7, flick: 0.2, rate: 3 },   // the smelter
+    [TILE.geodeAnvil]: { rgb: '255,140,60', r: 28, a: 0.22, cut: 0.5, flick: 0.15, rate: 2 },   // the Geode anvil
+    [TILE.crystalPillar]: { rgb: '170,130,255', r: 38, a: 0.24, cut: 0.7, flick: 0.12, rate: 0.6 },   // a crystal pillar
+    [TILE.songLow]: { rgb: '140,220,255', r: 26, a: 0.22, cut: 0.5, flick: 0.15, rate: 1.1 },   // the singing crystals
+    [TILE.songMiddle]: { rgb: '140,220,255', r: 30, a: 0.22, cut: 0.55, flick: 0.15, rate: 0.9 },
+    [TILE.songHigh]: { rgb: '140,220,255', r: 34, a: 0.22, cut: 0.6, flick: 0.15, rate: 0.7 },
+    [TILE.crystalSeal]: { rgb: '190,150,255', r: 30, a: 0.2, cut: 0.5, flick: 0.12, rate: 0.5 },   // the vault's crystal seal
+    [TILE.brazierLit]: { rgb: '255,170,70', r: 40, a: 0.3, cut: 0, flick: 0.3, rate: 8 },   // a lit brazier (the Crypts' dark lights it)
     // Roadmap 168: the four bands with almost nothing that glowed get a faint light of their own, sparse (share: the part
     // of these tiles that carry one) and short, so they stay cold, damp and dim: still water glowing in the flooded caves,
     // the Frost Halls' ice holding a pale light.
-    'ȶ': { rgb: '90,220,210', r: 26, a: 0.12, cut: 0.22, flick: 0.25, rate: 0.7, share: 0.14 },   // still cave water
-    'ɠ': { rgb: '170,215,255', r: 30, a: 0.12, cut: 0.25, flick: 0.08, rate: 0.4, share: 0.12 },   // ice
+    [TILE.caveWater]: { rgb: '90,220,210', r: 26, a: 0.12, cut: 0.22, flick: 0.25, rate: 0.7, share: 0.14 },   // still cave water
+    [TILE.ice]: { rgb: '170,215,255', r: 30, a: 0.12, cut: 0.25, flick: 0.08, rate: 0.4, share: 0.12 },   // ice
   },
   decor: {
     candle: { rgb: '255,190,110', r: 22, a: 0.3, cut: 0.55, flick: 0.4, rate: 9 },
@@ -234,8 +235,8 @@ export function lightsIn(grid, look, T = 16) {
   grid.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
     const t = row[x], L = LIGHTS.tiles[t];
     if (L) { if ((!L.every || (x + y) % L.every === 0) && (!L.share || tileRoll(x, y, 29) < L.share)) add(L, x, y, 8, 8); continue; }
-    if (t !== 'f' || !hasMood) continue;
-    const hang = grid[y - 1]?.[x] === 'X' ? decorAt(look, x, y, 'hang') : null;
+    if (t !== TILE.caveFloor || !hasMood) continue;
+    const hang = grid[y - 1]?.[x] === TILE.caveWall ? decorAt(look, x, y, 'hang') : null;
     if (hang) { if (LIGHTS.hang[hang]) add(LIGHTS.hang[hang], x, y, 8, 3); if (y > 0) continue; }
     const lie = decorAt(look, x, y, 'decor');
     if (lie && LIGHTS.decor[lie]) add(LIGHTS.decor[lie], x, y, 8, 9);

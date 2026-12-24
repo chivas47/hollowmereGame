@@ -14,6 +14,7 @@ import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
 import { openWater, isPond } from '../render/ponds.js';   // 227
 import { seaRuns } from '../render/sea.js';   // 233
 import { r, rng } from '../render/pixel.js';
+import { TILE } from '../data/tiles.js';
 
 
 // The water of each map: its tiles and the pixel rows it covers (the clip path is made on first draw). Rebuilt when the world changes.
@@ -25,7 +26,7 @@ function waterOf(mapId) {
   const grid = MAPS[mapId]?.grid || [], tiles = [], springs = [], rows = new Set(), R = rng(31 + (MAPS[mapId]?.salt || 0));
   grid.forEach((row, y) => [...row].forEach((t, x) => {
     if (t === SPRING) springs.push({ x, y, seed: R() * 100 });
-    if (t !== 'O') return;
+    if (t !== TILE.water) return;
     tiles.push({ x, y, seed: R() * 100, glint: R() < WATER.glints / 100 });
     rows.add(y);
   }));

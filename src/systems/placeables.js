@@ -16,30 +16,30 @@ import { houseWindowsFor } from '../data/atmosphere.js';
 import { drawPlaced, drawGlow } from '../render/sprites.js';
 import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
 import { PressKey } from '../core/controls.js';
+import { TILE } from '../data/tiles.js';
 
-const TILE = 'Y';
 const SELF_DRAWN = new Set(['tree', 'fence', 'gate', 'floor', 'furniture']);
 // Furniture goes in the farmhouse on its floor ('h'); everything else on farm grass or greenhouse beds ('g').
 const INDOORS = new Set(['house', 'shed', 'attic']);   // v172: the attic   // floors ('h') rather than grass
-const ground = (map) => (INDOORS.has(map) ? 'h' : 'g');
+const ground = (map) => (INDOORS.has(map) ? TILE.boards : TILE.grass);
 const canPlaceOn = (map) => INDOORS.has(map) || !!soilOf(map);
-export const tileFor = (p) => (PLACEABLES[p.kind].walk ? 'h' : PLACEABLES[p.kind].kind === 'floor' || p.open ? 'P' : TILE);
+export const tileFor = (p) => (PLACEABLES[p.kind].walk ? TILE.boards : PLACEABLES[p.kind].kind === 'floor' || p.open ? TILE.path : TILE.placed);
 const written = new Set();   // placeKey()s this module wrote into a grid
 // 137b: a piece that hangs (data/furniture.js wall) goes on a wall's lowest row, the one you face from the floor: a wall
 // tile with the room below it (not more wall, nothing, or what hangs on a wall already: the phone _, the attic ladder ʌ,
 // a farmhouse window).
 // It leaves the grid as it is (the wall stays solid).
-const WALLISH = new Set(['I', '.', '_', 'ʌ']);
+const WALLISH = new Set([TILE.wall, TILE.outside, TILE.phone, TILE.atticLadder]);
 export const hangs = (kind) => !!PLACEABLES[kind]?.wall;
 const windowAt = (map, x, y) => map === 'house' && houseWindowsFor(me()).some(([wx, wy]) => wx === x && wy === y);   // the farmhouse's windows
-export const onWall = (map, x, y) => { const g = MAPS[map]?.grid; return INDOORS.has(map) && g?.[y]?.[x] === 'I' && !!g[y + 1]?.[x] && !WALLISH.has(g[y + 1][x]) && !windowAt(map, x, y); };
+export const onWall = (map, x, y) => { const g = MAPS[map]?.grid; return INDOORS.has(map) && g?.[y]?.[x] === TILE.wall && !!g[y + 1]?.[x] && !WALLISH.has(g[y + 1][x]) && !windowAt(map, x, y); };
 const fitsAt = (map, x, y, kind) => (hangs(kind) ? onWall(map, x, y) : MAPS[map]?.grid[y]?.[x] === ground(map));
 
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
 const reserved = (map, x, y) => map === 'farm' && (inRect(x, y, COOP.footprint) || inRect(x, y, BARN.footprint) || inRect(x, y, GREENHOUSE.footprint) || inRect(x, y, STABLE.footprint));
 
 function syncGrid() {
-  written.forEach((k) => { const { map, x, y } = parsePlaceKey(k); const t = MAPS[map].grid[y]?.[x]; if (t === TILE || t === 'P') MAPS[map].grid[y][x] = ground(map); });   // v321: ?. a tile of a larger farm loaded before
+  written.forEach((k) => { const { map, x, y } = parsePlaceKey(k); const t = MAPS[map].grid[y]?.[x]; if (t === TILE.placed || t === TILE.path) MAPS[map].grid[y][x] = ground(map); });   // v321: ?. a tile of a larger farm loaded before
   written.clear();
   for (const k of Object.keys(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k), grid = MAPS[map]?.grid;
@@ -124,7 +124,7 @@ addInteraction(USE.put, ({ tx, ty, tile, mapId, item }) => {
   const S = me(), key = placeKey(mapId, tx, ty), def = PLACEABLES[S.kitSel];
   if (INDOORS.has(mapId)) {   // furniture in the house; furniture, machines and decorations in the shed
     if (hangs(S.kitSel) && owned(S.kitSel)) {   // 137b: on a wall
-      if (tile === 'h') { notify(`The ${def.name.toLowerCase()} hangs on a wall. Face the wall from the floor.`); return true; }
+      if (tile === TILE.boards) { notify(`The ${def.name.toLowerCase()} hangs on a wall. Face the wall from the floor.`); return true; }
       if (!onWall(mapId, tx, ty)) return false;
       if (S.placed[key]) { notify('Something already hangs there.'); return true; }
       S.kit[S.kitSel]--;
@@ -134,7 +134,7 @@ addInteraction(USE.put, ({ tx, ty, tile, mapId, item }) => {
       changed();
       return true;
     }
-    if (tile !== 'h') return false;
+    if (tile !== TILE.boards) return false;
     if (!owned(S.kitSel)) { announceKit(); return true; }
     const fits = ['furniture', 'chest', 'sign', 'computer', 'planter'].includes(def.kind) || (mapId === 'shed' && ['machine', 'decor', 'bin'].includes(def.kind));   // v217: garden pots indoors too
     if (!fits) { notify(mapId === 'shed' ? 'Machines, chests, decorations, furniture and garden pots go in the shed.' : 'That belongs outdoors.'); return true; }
@@ -148,7 +148,7 @@ addInteraction(USE.put, ({ tx, ty, tile, mapId, item }) => {
     changed();
     return true;
   }
-  if (!soilOf(mapId) || tile !== 'g') return false;
+  if (!soilOf(mapId) || tile !== TILE.grass) return false;
   const soil = soilOf(mapId)[`${tx},${ty}`];
   if (def?.kind === 'furniture' && owned(S.kitSel)) { notify('Furniture goes inside the farmhouse.'); return true; }
   if (def?.kind === 'tap' && owned(S.kitSel)) { notify('Face a grown alder to fix the tap to it.'); return true; }
@@ -181,7 +181,7 @@ addInteraction(USE.put, ({ tx, ty, tile, mapId, item }) => {
 addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (!canPlaceOn(mapId)) return false;
   const p = placedAt(tx, ty);
-  if (!p || (tile !== TILE && !PLACEABLES[p.kind].walk && !hangs(p.kind))) return false;   // 137b: or on a wall
+  if (!p || (tile !== TILE.placed && !PLACEABLES[p.kind].walk && !hangs(p.kind))) return false;   // 137b: or on a wall
   emit('ui:placed', { x: tx, y: ty });
   return true;
 });

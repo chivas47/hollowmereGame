@@ -10,7 +10,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Zones | `src/data/zones.js` | One entry per zone: strength, seed salt, rocks, theme, doors, top room, deepest floor, and whether it has bands, floor types, busy floors, finds |
 | Bands | `src/data/hollow.js`, `src/data/sunken.js`, `src/data/bands.js` | A zone's depth bands (the Hollow's, the Sunken Cavern's): look, floor shape, size, creatures, mechanic numbers, landmark and guardian rooms; the Deep; modifiers. bands.js: the rules every band list shares |
 | Floor shapes | `src/systems/hollowGen.js` | Pure generators (tunnels, islands, halls, crypt, rifts, geodes), `distances`, `standOn`, `freeze` |
-| Mine tiles | `src/data/mineTiles.js` | How every mine tile stands for routes: floor, rock (clearable), object (reached, not passed), wall |
+| Mine tiles | `src/data/tiles.js` (`route`), read by `src/data/mineTiles.js` | How every mine tile stands for routes: floor, rock (clearable), object (reached, not passed), wall |
 | Floor types | `src/data/floors.js` | Each type's words and numbers (name on its ladder, goal, from each zone's floor, weight, reward, own way down, band) |
 | Floor type modules | `src/systems/floortypes/*.js` | One module per type, registered with `defineFloor` (`src/systems/floorTypes.js` lists what a type can define) |
 | Floor kit | `src/systems/floorKit.js` | What types build with: the floor's state, walkable spots, the marked ladders, reward chests, `finish()` |
@@ -45,7 +45,7 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 
 ## Adding things
 
-**A tile.** Its character (unused: check with a search), its art in `render/tiles.js` (`PROP_ART` and `PROP_GROUND`), `SOLID` in `data/maps.js` if it blocks bodies, and its kind in `data/mineTiles.js`. Never add a solid mine tile without its kind: reachability checks read the table.
+**A tile.** Its line in `data/tiles.js` (a letter not in use, `solid` if it blocks bodies, `route` for how it stands in a mine, `under` for the ground beneath it) and its art in `render/tiles.js` (`PROP_ART`). Never add a solid mine tile without its `route`: reachability checks read it.
 
 **A floor type.** Its row in `data/floors.js` (name, goal, `from: { zone: floor }` for each zone that offers it, weight, reward, `own`, `band` if it belongs to one); a module in `systems/floortypes/` calling `defineFloor(key, { layout, onFloor, update, onSlain, onFish, onCleared, tiles, ready, goal, openGoal, icon })`; a line in `systems/floortypes/index.js`; a test in `tests/floors.test.mjs`. `tests/mines-engine.test.mjs` fails until the type has words, a module and its own icon. Place solid pieces with `standOn` so nothing is cut off; end a goal with `finish(x, y, line)`.
 

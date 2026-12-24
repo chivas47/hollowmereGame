@@ -16,6 +16,7 @@ import { MINE } from './mine.js';
 import { playerTile, placePlayer } from './world.js';
 import { hurtPlayer } from './health.js';
 import { shake } from './animation.js';
+import { TILE } from '../data/tiles.js';
 
 const falling = [];   // [{ x, y, t, of }]: stones on their way down, seconds left (of: the warning's length)
 let next = null;      // seconds to the next tremor
@@ -26,14 +27,14 @@ const span = ([a, b]) => a + Math.random() * (b - a);
 // Where stones may land: open floor (not the landing), nothing on it. Near (x, y), within `near` tiles.
 function spots(x, y, near) {
   const g = MAPS.mine.grid, out = [];
-  for (let b = y - near; b <= y + near; b++) for (let a = x - near; a <= x + near; a++) if (g[b]?.[a] === 'f' && !(a <= 4 && b <= 4)) out.push([a, b]);
+  for (let b = y - near; b <= y + near; b++) for (let a = x - near; a <= x + near; a++) if (g[b]?.[a] === TILE.caveFloor && !(a <= 4 && b <= 4)) out.push([a, b]);
   return out;
 }
 // The cavern shakes: stones start to fall, one on your tile (if it is open floor) and the rest near it.
 export function tremor() {
   const P = MINE.tremor, { tx, ty } = playerTile(), near = spots(tx, ty, P.near);
   const n = Math.round(span(P.rocks)), pick = [];
-  if (MAPS.mine.grid[ty]?.[tx] === 'f' && !(tx <= 4 && ty <= 4)) pick.push([tx, ty]);
+  if (MAPS.mine.grid[ty]?.[tx] === TILE.caveFloor && !(tx <= 4 && ty <= 4)) pick.push([tx, ty]);
   while (pick.length < n && near.length) pick.push(near.splice(Math.floor(Math.random() * near.length), 1)[0]);
   for (const [x, y] of pick) if (!falling.some((f) => f.x === x && f.y === y)) falling.push({ x, y, t: P.warn, of: P.warn });
   shake(2, 0.5);   // the screen shakes (unless motion is turned down)
@@ -43,7 +44,7 @@ export function tremor() {
 // A stone lands: a rock there (its ore by the floor's own rule), and you hurt and thrown clear if you stood on it.
 function land(f) {
   const g = MAPS.mine.grid, { tx, ty } = playerTile();
-  if (g[f.y]?.[f.x] !== 'f') return;   // something took the tile meanwhile (a ladder opened there)
+  if (g[f.y]?.[f.x] !== TILE.caveFloor) return;   // something took the tile meanwhile (a ladder opened there)
   const Z = zoneOf(MINE.zone), t = Z.rock(Math.random(), MINE.floor, false);
   g[f.y][f.x] = t; MINE.rocks[`${f.x},${f.y}`] = { hp: ROCKS[t].hp };
   retile('mine', [[f.x, f.y]]);

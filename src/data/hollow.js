@@ -9,6 +9,7 @@
 // many cracked walls may join two tunnels at least `far` steps apart; pockets, how many sealed ore pockets a floor may
 // hide (chance each), their rocks and `hp`, the pickaxe hits a cracked wall takes.
 import { LANDMARK_AT, bandIn, specialAt, deepIn } from './bands.js';
+import { TILE } from './tiles.js';
 export { LANDMARK_AT };
 export const BAND_SIZE = 20;
 
@@ -307,31 +308,31 @@ export const BANDS = [
 export const specialOf = (floor, beaten = []) => specialAt(BANDS, floor, beaten);
 // v367: the campfire at a band's camp: health back to full once a day, for half an hour (the hot spring's role,
 // Stardew's spa: data/hidden.js SPRING).
-export const CAMPFIRE = { tile: 'ȵ', minutes: 30 };
+export const CAMPFIRE = { tile: TILE.campfire, minutes: 30 };
 // v368: still cave water (solid; the rod fishes it) and plank bridges over it, east-west and north-south.
-export const WATER = 'ȶ', BRIDGE_H = 'ɕ', BRIDGE_V = 'ɟ';
+export const WATER = TILE.caveWater, BRIDGE_H = TILE.caveBridgeH, BRIDGE_V = TILE.caveBridgeV;
 // v369: ice (walkable, slippery; v375: its traction is in data/surfaces.js). skid: seconds a charger's rush runs on past
 // its end on ice. cleats: the shoes that grip (data/clothing.js grip), on their peg by the Frozen Lake.
-export const ICE = { tile: 'ɠ', skid: 0.5, cleats: 'icecleats', peg: 'ʄ', pegEmpty: 'ɦ' };
+export const ICE = { tile: TILE.ice, skid: 0.5, cleats: 'icecleats', peg: TILE.icePeg, pegEmpty: TILE.icePegEmpty };
 // v370: the Bone Crypts' braziers (the catacombs' own tiles, data/catacombs.js), bones, and the chapel's altar: the
 // dead's ward, +3 defense until the day ends, once a day (Stardew's defense food buffs: +3).
 // v371: the Magma Rifts. lava: the tile (solid, as the Ember Vent's); crumble: a bridge that falls `delay` seconds
 // after you first step on it, burning you for `burn` of your health and throwing you back to safe ground if you are
 // still on it; smelter: the Forge Ruin's, `smelt` bars a day at once on the furnace's recipe (data/crafting.js).
-export const LAVA = { tile: '~', crumble: 'ʱ', delay: 2.5, burn: 0.15, smelter: 'ɧ', smelt: 5 };
+export const LAVA = { tile: TILE.lava, crumble: TILE.crumble, delay: 2.5, burn: 0.15, smelter: TILE.smelter, smelt: 5 };
 // v372: the Crystal Hollows. pillar: a crystal pillar (solid); singing crystals small, medium, large (struck in that
 // order: highest note to deepest); seal: the vault's crystal wall (only the song opens it); anvil: the Geode
 // Cathedral's, cracking `crack` geodes a day for free (Bram charges, data/guild.js CRACK_COST).
-export const CRYSTAL = { pillar: 'ʉ', song: ['ʏ', 'ʐ', 'ʒ'], seal: 'ʑ', anvil: 'ʎ', crack: 5,
+export const CRYSTAL = { pillar: TILE.crystalPillar, song: [TILE.songLow, TILE.songMiddle, TILE.songHigh], seal: TILE.crystalSeal, anvil: TILE.geodeAnvil, crack: 5,
   notes: ['a high, thin note', 'a clear middle note', 'a deep, low note'] };
-export const CRYPT = { brazier: 'ʳ', lit: 'ʴ', bones: 'ʷ', altar: 'ʵ', ward: { defense: 3 }, coal: 1 };
+export const CRYPT = { brazier: TILE.brazier, lit: TILE.brazierLit, bones: TILE.bones, altar: TILE.bier, ward: { defense: 3 }, coal: 1 };
 
 // v374 (roadmap 120i): rare floor modifiers beside busy and treasure floors (Stardew's dark and treasure floors by role),
 // never on a landmark or a lair. dark: no light past a few steps, from floor `from`, where the floor is not already
 // dark; rich: a seam, `share` of the floor's rocks turned to one ore, by depth (ore: [below floor, rock tile]).
 export const MODIFIERS = {
   dark: { chance: 0.05, from: 21, note: 'A dark floor. Your light reaches only a few steps here.' },
-  rich: { chance: 0.06, from: 1, share: 0.5, ore: [[41, 'c'], [81, 'i'], [Infinity, '%']], note: 'A rich seam runs through this floor!' },
+  rich: { chance: 0.06, from: 1, share: 0.5, ore: [[41, TILE.copperRock], [81, TILE.ironRock], [Infinity, TILE.goldRock]], note: 'A rich seam runs through this floor!' },
 };
 // The modifier a floor has, from its own roll (so a floor's shape and rocks are the same either way): 'dark', 'rich' or null.
 export function modifierOf(floor, roll, { special = null, dark = false } = {}) {
@@ -350,4 +351,4 @@ export const deepFloor = (floor, roll) => deepIn(BANDS, floor, roll);
 // The band a Hollow floor belongs to.
 export const bandOf = (floor) => bandIn(BANDS, floor);
 // The cracked wall tile (solid; the pickaxe breaks it).
-export const CRACK = 'ǩ';
+export const CRACK = TILE.crackedWall;

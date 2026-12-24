@@ -15,10 +15,10 @@
 //     [Turnabout]      [=heart=]briar        [camp]== the Tangle
 //     [root's hollow]      [   the Fen   ]
 import { DUSK_SIZE, DUSK_EXITS, CHEST, DEADTREE, WEED, woods, trail, weeds, clearRound } from './duskmarch.js';
+import { TILE } from './tiles.js';
 
 // Tiles. Solid but the tussock: the briar (never cut), a root and its stump, a wasp nest, the fire ring, the rhyme stone.
-export const BRIAR = 'ᚦ', ROOT = 'ᚱ', ROOT_CUT = 'ᚲ', NEST = 'ᚹ', TUSSOCK = 'ᛒ', FIRE = 'ᚨ', FIRE_LIT = 'ᚴ', RHYME = 'ᛏ';
-export const BRIAR_SOLID = [BRIAR, ROOT, ROOT_CUT, NEST, FIRE, FIRE_LIT, RHYME];
+export const BRIAR = TILE.briar, ROOT = TILE.root, ROOT_CUT = TILE.rootCut, NEST = TILE.nest, TUSSOCK = TILE.tussock, FIRE = TILE.campAshes, FIRE_LIT = TILE.campAshesLit, RHYME = TILE.rhymeStone;
 
 export const BRIARWILD = {
   map: 'briarwild', land: { x: 70, y: 28 },
@@ -92,38 +92,38 @@ export function briarwildGrid() {
   const shut = [grow(B.heart.rect, 2), grow(B.turn.rect, 3), grow(B.turn.hollow, 1), [31, 43, 59, 54], [35, 40, 59, 42], [38, 1, 58, 14], [36, 1, 37, 5], [36, 10, 37, 14]];   // walls of trees and water nothing may be carved through
   const kept = (x, y) => shut.some((r) => within(r, x, y));
 
-  for (const r of shut) fill(r, 'T');
+  for (const r of shut) fill(r, TILE.tree);
   // (the Combs open only to the west and the Fen's bank only at its west end, so both are a walk round)
-  fill(B.camp, 'g'); fill(B.combs.rect, 'g'); fill(B.rhyme.rect, 'g');
+  fill(B.camp, TILE.grass); fill(B.combs.rect, TILE.grass); fill(B.rhyme.rect, TILE.grass);
   // the heart: trampled ground, four standing stones to bait a charge into, the briar in its east side
-  fill(B.heart.rect, 'P');
-  for (const [x, y] of B.heart.stones) m[y][x] = 'R';
-  for (const [x, y] of B.heart.corners) m[y][x] = 'T';
+  fill(B.heart.rect, TILE.path);
+  for (const [x, y] of B.heart.stones) m[y][x] = TILE.rock;
+  for (const [x, y] of B.heart.corners) m[y][x] = TILE.tree;
   for (const [x, y] of B.heart.dead) m[y][x] = DEADTREE;
   m[B.heart.chest.y][B.heart.chest.x] = CHEST;
   for (const row of B.heart.gate) for (const [x, y] of row) m[y][x] = BRIAR;
-  fill([45, 26, 48, 26], 'g'); fill([46, 27, 48, 29], 'g');
+  fill([45, 26, 48, 26], TILE.grass); fill([46, 27, 48, 29], TILE.grass);
   // the Fen: black water, a bank along its north, tussocks out to the island
-  fill(B.fen.water, 'O'); fill(B.fen.bank, 'P');
+  fill(B.fen.water, TILE.water); fill(B.fen.bank, TILE.path);
   const run = ([x0, y0, x1, y1]) => fill([x0, y0, x1 + 1, y1 + 1], TUSSOCK);
   B.fen.false.forEach(run); B.fen.way.forEach(run);
-  for (const [x, y] of B.fen.rest) fill([x, y, x + 1, y + 1], 'P');
-  fill(B.fen.island, 'P');
+  for (const [x, y] of B.fen.rest) fill([x, y, x + 1, y + 1], TILE.path);
+  fill(B.fen.island, TILE.path);
   // the Turnabout: a round clearing the same from every side, a gap in each, and its root's hollow
-  fill(B.turn.rect, 'P');
+  fill(B.turn.rect, TILE.path);
   const [tx0, ty0, tx1, ty1] = B.turn.rect;
-  for (const [x, y] of [[tx0, ty0], [tx1, ty0], [tx0, ty1], [tx1, ty1]]) m[y][x] = 'T';
-  for (const [x, y] of [[tx0 + 2, ty0 + 2], [tx1 - 2, ty0 + 2], [tx0 + 2, ty1 - 2], [tx1 - 2, ty1 - 2]]) m[y][x] = 'R';
-  fill([14, 22, 15, 23], 'P'); fill([14, 33, 15, 34], 'P'); fill([8, 28, 9, 29], 'P'); fill([19, 28, 21, 29], 'P'); fill([22, 27, 24, 30], 'g');
-  fill(B.turn.hollow, 'P');
-  for (const [x, y] of [[4, 40], [13, 40], [4, 47], [13, 47], [5, 40], [12, 47]]) m[y][x] = 'T';
+  for (const [x, y] of [[tx0, ty0], [tx1, ty0], [tx0, ty1], [tx1, ty1]]) m[y][x] = TILE.tree;
+  for (const [x, y] of [[tx0 + 2, ty0 + 2], [tx1 - 2, ty0 + 2], [tx0 + 2, ty1 - 2], [tx1 - 2, ty1 - 2]]) m[y][x] = TILE.rock;
+  fill([14, 22, 15, 23], TILE.path); fill([14, 33, 15, 34], TILE.path); fill([8, 28, 9, 29], TILE.path); fill([19, 28, 21, 29], TILE.path); fill([22, 27, 24, 30], TILE.grass);
+  fill(B.turn.hollow, TILE.path);
+  for (const [x, y] of [[4, 40], [13, 40], [4, 47], [13, 47], [5, 40], [12, 47]]) m[y][x] = TILE.tree;
   for (const [x, y] of B.turn.gate) m[y][x] = BRIAR;
-  fill([15, 42, 17, 45], 'g');
+  fill([15, 42, 17, 45], TILE.grass);
   for (const e of DUSK_EXITS.briarwild) trail(m, e.at);
 
   // Every way joined: a pocket of the maze cut off by the places above gets a way through the trees; a scrap goes back
   // to trees.
-  const walk = (t) => t === 'g' || t === 'P';
+  const walk = (t) => t === TILE.grass || t === TILE.path;
   const closed = (x, y) => within(B.heart.rect, x, y) || within(B.turn.hollow, x, y) || within(B.fen.water, x, y) || within(grow(B.turn.rect, 2), x, y);
   for (let guard = 0; guard < 200; guard++) {
     const { dist } = flood(m, [[B.land.x, B.land.y]], walk);
@@ -131,14 +131,14 @@ export function briarwildGrid() {
     for (let y = 1; y < h - 1 && !lost; y++) for (let x = 1; x < w - 1; x++) if (walk(m[y][x]) && !dist.has(`${x},${y}`) && !closed(x, y)) { lost = [x, y]; break; }
     if (!lost) break;
     const own = flood(m, [lost], walk);
-    if (own.todo.length < 6) { for (const [x, y] of own.todo) m[y][x] = 'T'; continue; }
+    if (own.todo.length < 6) { for (const [x, y] of own.todo) m[y][x] = TILE.tree; continue; }
     const from = new Map(own.todo.map((p) => [p.join(), null])), todo = [...own.todo];
     for (let i = 0; i < todo.length; i++) {
       const [x, y] = todo[i];
-      if (dist.has(`${x},${y}`)) { for (let p = todo[i]; p; p = from.get(p.join())) if (m[p[1]][p[0]] === 'T') m[p[1]][p[0]] = 'g'; break; }
+      if (dist.has(`${x},${y}`)) { for (let p = todo[i]; p; p = from.get(p.join())) if (m[p[1]][p[0]] === TILE.tree) m[p[1]][p[0]] = TILE.grass; break; }
       for (const [a, b] of NEAR) {
         const n = [x + a, y + b];
-        if (n[0] < 1 || n[1] < 1 || n[0] > w - 2 || n[1] > h - 2 || from.has(n.join()) || kept(...n) || !(m[n[1]][n[0]] === 'T' || walk(m[n[1]][n[0]]))) continue;
+        if (n[0] < 1 || n[1] < 1 || n[0] > w - 2 || n[1] > h - 2 || from.has(n.join()) || kept(...n) || !(m[n[1]][n[0]] === TILE.tree || walk(m[n[1]][n[0]]))) continue;
         from.set(n.join(), [x, y]); todo.push(n);
       }
     }
@@ -148,7 +148,7 @@ export function briarwildGrid() {
   // parts of the wood, the farthest from the camp there.
   const { dist } = flood(m, [[B.land.x, B.land.y]], walk), open = (x, y) => walk(m[y][x]);
   const nooks = [...dist].map(([k, d]) => [...k.split(',').map(Number), d])
-    .filter(([x, y]) => m[y][x] === 'g' && !closed(x, y) && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(grow(r, 1), x, y))
+    .filter(([x, y]) => m[y][x] === TILE.grass && !closed(x, y) && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(grow(r, 1), x, y))
       && NEAR.filter(([a, b]) => open(x + a, y + b)).length === 2 && blind(m, x, y, open)).sort((a, b) => b[2] - a[2]);
   B.caches.length = 0;
   for (const part of [[1, 1, 26, 20], [1, 36, 30, 54], [48, 33, 70, 54]]) B.caches.push(nooks.find(([x, y]) => within(part, x, y)).slice(0, 2));   // the north-west, the south-west, the south-east

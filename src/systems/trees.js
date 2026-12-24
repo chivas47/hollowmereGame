@@ -17,6 +17,7 @@ import { drawSwaying } from '../render/sway.js';
 import { WIND } from '../data/atmosphere.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { CASTERS } from '../data/casters.js';
+import { TILE } from '../data/tiles.js';
 
 const trees = () => Object.entries(G.S.placed).filter(([, p]) => TREES[p.kind]);
 const indoors = (k) => parsePlaceKey(k).map === 'greenhouse';
@@ -43,7 +44,7 @@ on('season:changed', ({ to }) => {
 
 // USE.ownUse: just above opening placed objects (fixture), so facing a tree picks it instead.
 addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
-  if (!soilOf(mapId) || tile !== 'Y') return false;
+  if (!soilOf(mapId) || tile !== TILE.placed) return false;
   const p = G.S.placed[placeKey(mapId, tx, ty)], t = TREES[p?.kind];
   if (!t) return false;
   const f = FRUIT[t.fruit];

@@ -10,6 +10,7 @@ import { HOMES, homeMap, homeEntry, HOME_OPEN, livesWith } from '../data/homes.j
 import { NPCS } from '../data/npcs.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { placePlayer } from './world.js';
+import { TILE } from '../data/tiles.js';
 
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || id;
 const heartsWith = (id) => Math.floor((G.S.npcs[id]?.pts || 0) / 100);
@@ -35,7 +36,7 @@ function shutWhy(id) {
 
 // USE.fixture, the band for things you open.
 addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
-  if (tile !== 'V') return false;
+  if (tile !== TILE.cottage) return false;
   if (!cottageDoorAt(mapId, tx, ty)) { if (cottageAt(mapId, tx, ty)) { notify('The door is in the middle.'); return true; } return false; }
   const id = cottageDoorAt(mapId, tx, ty);
   const why = shutWhy(id);
@@ -52,4 +53,4 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
 
 // v98: their rooms are drawn, and looked at, by systems/venues.js with every other floor plan.
 
-addPrompt(USE.fixture, ({ tx, ty, tile, mapId }) => { const id = tile === 'V' && cottageDoorAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112
+addPrompt(USE.fixture, ({ tx, ty, tile, mapId }) => { const id = tile === TILE.cottage && cottageDoorAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112

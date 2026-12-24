@@ -6,6 +6,7 @@ import { r } from './pixel.js';
 import { WALL_FACE } from '../data/caveHeight.js';
 import { tileRoll } from '../data/caveMood.js';
 import { COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, RUNNER } from '../data/catacombs.js';
+import { TILE } from '../data/tiles.js';
 
 const at = (f) => (g, x, y) => f((a, b, w, h, c) => r(g, x * T + a, y * T + b, w, h, c), x, y);
 const BONE = ['#efe4c8', '#c8bb98', '#8f8468'], DARK = '#0c0a0c';
@@ -28,7 +29,7 @@ export const nicheAt = (x, foot, shelf) => (x % PIER === 0 ? null : KINDS[Math.f
 
 // The niches of wall tile (x, y), whose face may run over two tiles. t(x, y): the map's tile there.
 export function drawNiches(g, x, y, t) {
-  const plain = (a, b) => { const c = t(a, b); return c === undefined || c === 'X'; };
+  const plain = (a, b) => { const c = t(a, b); return c === undefined || c === TILE.caveWall; };
   if (!plain(x, y)) return;
   const foot = !plain(x, y + 1) ? y : !plain(x, y + 2) ? y + 1 : -1;
   if (foot < 0 || !plain(x, foot) || !plain(x, foot - 1) || t(x, foot + 1) === undefined || [LOOSE].includes(t(x, foot + 1))) return;
@@ -69,7 +70,6 @@ const runner = at((d) => {   // the nave's carpet, trodden thin
   d(10, 11, 2, 1, '#6a6354');
 });
 export const CRYPT_ART = { [COFFIN_OPEN]: coffinOpen, [LAMP]: lamp(false), [LAMP_LIT]: lamp(true), [LOOSE]: loose, [RUNNER]: runner };
-export const CRYPT_GROUND = { [COFFIN_OPEN]: 'floor', [LAMP]: 'floor', [LAMP_LIT]: 'floor', [LOOSE]: 'wall', [RUNNER]: 'floor' };
 
 // A stair up into daylight or the night: steps, over the exit tile (systems/catacombs.js).
 export function drawStair(c, x, y, sideways) {

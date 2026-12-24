@@ -16,6 +16,7 @@ import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
 import { spawnSlimes } from './monsters.js';
+import { TILE } from '../data/tiles.js';
 
 const perks = () => plan().perks;
 const tilesOf = (t) => { const out = [], g = MAPS.farm.grid; g.forEach((row, y) => row.forEach((v, x) => { if (v === t) out.push([x, y]); })); return out; };
@@ -23,7 +24,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const debrisOn = (kinds) => Object.values(G.S.debris || {}).filter((d) => kinds.includes(d.kind)).length;
 // The layout's own quarry floor, rocks or not (the live grid shows a rock as 'Y').
 // v321: built at the layout's own size (roadmap 112b)
-function quarryTiles() { const p = plan(), { w, h } = p.size, base = farmGrid(w, h); p.apply(base); const out = []; base.forEach((row, y) => row.forEach((t, x) => { if (t === 'q') out.push([x, y]); })); return out; }
+function quarryTiles() { const p = plan(), { w, h } = p.size, base = farmGrid(w, h); p.apply(base); const out = []; base.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.stoneFloor) out.push([x, y]); })); return out; }
 
 on('day:start', (report) => {
   const p = perks(), S = me();
@@ -33,7 +34,7 @@ on('day:start', (report) => {
     let n = 0;
     const floor = quarryTiles(), rocks = () => floor.filter(([x, y]) => S.debris[`${x},${y}`]).length;
     for (let i = 0; i < p.quarry.perNight && rocks() < p.quarry.cap; i++) {
-      const spots = tilesOf('q'); if (!spots.length) break;
+      const spots = tilesOf(TILE.stoneFloor); if (!spots.length) break;
       const r = Math.random(), kind = r < 0.1 ? 'ironrock' : r < 0.4 ? 'copperrock' : 'stone';
       addDebris(...pick(spots), { kind }); n++;
     }
@@ -41,7 +42,7 @@ on('day:start', (report) => {
   }
   // Beach: a crate of supplies washes up on the sand.
   if (p.crates && debrisOn(['crate']) < p.crates.cap && Math.random() < p.crates.chance) {
-    const spots = tilesOf('z');
+    const spots = tilesOf(TILE.sand);
     if (spots.length) {
       const [item, [lo, hi]] = Object.entries(pick(CRATE))[0];
       addDebris(...pick(spots), { kind: 'crate', drops: { [item]: [lo, hi] } });

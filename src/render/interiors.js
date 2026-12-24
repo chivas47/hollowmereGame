@@ -12,6 +12,7 @@ import { PIECES, roomAt, topRows } from '../data/interiors.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
 import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
+import { TILE } from '../data/tiles.js';
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -19,18 +20,18 @@ const sh = (c, k) => (/^#[0-9a-f]{6}$/i.test(c) ? tone(c, k) : c);
 const shadow = (c, X, Y, W, H) => r(c, X + 1, Y + H - 2, W - 2, 2, SHADE);
 
 // ---- Walls and floors, each room in its own wallpaper and floor ----
-const isRoom = (t) => t && t !== 'I' && t !== '.';
+const isRoom = (t) => t && t !== TILE.wall && t !== TILE.outside;
 export function drawHomeTile(g, x, y, map) {
   const m = map.grid, t = m[y][x], below = m[y + 1]?.[x];
   const room = (rx, ry) => roomAt(map.plan, rx, ry);
-  if (t === 'I') {
+  if (t === TILE.wall) {
     // the lower face sits right above a room; a north wall has a second, upper face above that
     // (only on a wall that runs east to west: the end of a wall between two rooms has one face, not two)
-    const across = (yy) => m[yy]?.[x - 1] === 'I' || m[yy]?.[x + 1] === 'I';
-    const lower = isRoom(below), upper = !lower && below === 'I' && isRoom(m[y + 2]?.[x]) && m[y - 1]?.[x] === 'I' && across(y + 1);
+    const across = (yy) => m[yy]?.[x - 1] === TILE.wall || m[yy]?.[x + 1] === TILE.wall;
+    const lower = isRoom(below), upper = !lower && below === TILE.wall && isRoom(m[y + 2]?.[x]) && m[y - 1]?.[x] === TILE.wall && across(y + 1);
     if (lower || upper) {
       const rm = room(x, y + (lower ? 1 : 2));
-      drawHouseTile(g, x, y, t, 'h', WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
+      drawHouseTile(g, x, y, t, TILE.boards, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
       if (upper) { r(g, x * T, y * T, T, 2, '#3f3226'); r(g, x * T, y * T + 14, T, 2, 'rgba(0,0,0,.12)'); }   // cornice; no skirting
       return;
     }
@@ -39,7 +40,7 @@ export function drawHomeTile(g, x, y, map) {
   }
   const rm = room(x, y) || room(x - 1, y) || room(x + 1, y) || room(x, y - 1) || room(x, y + 1);   // doorways take a neighbour's floor
   drawHouseTile(g, x, y, t, below, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
-  if (m[y - 1]?.[x] === 'I') r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
+  if (m[y - 1]?.[x] === TILE.wall) r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
 }
 
 // A wooden box with a lit top edge, the base of many pieces.

@@ -20,6 +20,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { QUALITY } from '../data/quality.js';
 import { rainWaters } from './weather.js';
 import { PressKey, pressKey } from '../core/controls.js';
+import { TILE } from '../data/tiles.js';
 
 const ENERGY = { hoe: 2, wideHoe: 3, water: 2, clear: 1 };
 export const isRipe = (crop) => crop.age >= (crop.need || CROPS[crop.type].days);   // need: days after growth tonics
@@ -42,7 +43,7 @@ export function harvest(s) {
 
 addInteraction(USE.soil, ({ tx, ty, tile, mapId, item }) => {
   const soil = soilOf(mapId);
-  if (!soil || tile !== 'g') return false;
+  if (!soil || tile !== TILE.grass) return false;
   const S = me(), key = `${tx},${ty}`, s = soil[key], indoors = mapId === 'greenhouse' || mapId === 'island';   // v65: the island ignores seasons too
   const seed = item === 'seeds' ? S.seedSel : null;
 
@@ -67,7 +68,7 @@ addInteraction(USE.soil, ({ tx, ty, tile, mapId, item }) => {
     const reach = tier(S, 'hoe').reach, [dx, dy] = DIRS[S.dir], targets = [];
     for (let i = 0; i < reach; i++) {
       const x = tx + dx * i, y = ty + dy * i;
-      if (tileAt(x, y) === 'g' && !soil[`${x},${y}`]) targets.push(`${x},${y}`);
+      if (tileAt(x, y) === TILE.grass && !soil[`${x},${y}`]) targets.push(`${x},${y}`);
     }
     if (!targets.length) { notify(reach > 1 ? 'Nothing left to till there.' : 'That soil is already tilled.'); return true; }
     if (!useEnergy(reach > 1 ? ENERGY.wideHoe : ENERGY.hoe)) return true;
@@ -138,7 +139,7 @@ export function ripenAll() {
 
 addPrompt(USE.soil, ({ tx, ty, tile, mapId }) => {   // v112: the HUD's prompt
   const s = soilOf(mapId)?.[`${tx},${ty}`];
-  if (tile !== 'g' || !s?.crop) return null;
+  if (tile !== TILE.grass || !s?.crop) return null;
   if (s.crop.dead) return 'Clear the withered crop';
   return isRipe(s.crop) ? `Harvest ${CROPS[s.crop.type].name}` : null;
 });

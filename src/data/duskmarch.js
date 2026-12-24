@@ -13,12 +13,12 @@
 //   [ Tangle ]==2==[ Gloamwood ]==2==> Village (west edge, rows 4 and 20)
 // Stardew by role: its Secret Woods and the Wilderness farm's night monsters; their maps are not copied.
 
-export const WEED = 'ψ';                   // thick weeds: solid until cut
-export const HEADSTONE = 'ɤ', CRYPT_ROOF = 'ɮ', CRYPT_FRONT = 'ɯ', RAILING = 'ɸ', DEADTREE = 'ʇ';
+import { TILE } from './tiles.js';
+export const WEED = TILE.weeds;                   // thick weeds: solid until cut
+export const HEADSTONE = TILE.headstone, CRYPT_ROOF = TILE.cryptRoof, CRYPT_FRONT = TILE.cryptFront, RAILING = TILE.railing, DEADTREE = TILE.deadTree;
 // v303 (roadmap 97a): the key chain's tiles. 97c: the Tangle's chest holds one of three pieces of the crypt key
 // (data/catacombs.js); the chapel crypt behind the door is a dungeon of six zones, the blade at its end.
-export const CHEST = 'ʊ', CHEST_OPEN = 'ʖ', CRYPT_DOOR = 'ʞ', CRYPT_DOOR_OPEN = 'ʡ', COFFIN = 'ʚ', SARCOPHAGUS = 'ʛ', SARCOPHAGUS_OPEN = 'ʜ';
-export const DUSK_TILES = [WEED, HEADSTONE, CRYPT_ROOF, CRYPT_FRONT, RAILING, DEADTREE, CHEST, CHEST_OPEN, CRYPT_DOOR, CRYPT_DOOR_OPEN, COFFIN, SARCOPHAGUS, SARCOPHAGUS_OPEN];
+export const CHEST = TILE.oldChest, CHEST_OPEN = TILE.oldChestOpen, CRYPT_DOOR = TILE.cryptDoor, CRYPT_DOOR_OPEN = TILE.cryptDoorOpen, COFFIN = TILE.coffin, SARCOPHAGUS = TILE.sarcophagus, SARCOPHAGUS_OPEN = TILE.sarcophagusOpen;
 export const DUSK_SIZE = { gloamwood: { w: 48, h: 32 }, tangle: { w: 40, h: 32 }, mournfield: { w: 76, h: 60 }, briarwild: { w: 72, h: 56 } };
 export const DUSK_MAPS = Object.keys(DUSK_SIZE);
 
@@ -64,17 +64,17 @@ const inner = (m, x, y) => x > 0 && y > 0 && y < m.length - 1 && x < m[0].length
 // Woods: a maze of `cell`-wide ways between one-tile walls of trees, with `braid` of its dead ends opened into
 // loops and `rough` of the remaining wall tiles knocked out (only ever opening, so every way stays joined).
 export function woods(w, h, { seed, cell, braid, rough }) {
-  const R = seeded(seed), m = blank(w, h, 'T'), step = cell + 1;
+  const R = seeded(seed), m = blank(w, h, TILE.tree), step = cell + 1;
   const cw = Math.floor((w - 1) / step), ch = Math.floor((h - 1) / step);
   const at = (i, j) => [1 + i * step, 1 + j * step];
   const open = new Set(), links = new Map();
   const link = (a, b) => { (links.get(a) || links.set(a, new Set()).get(a)).add(b); (links.get(b) || links.set(b, new Set()).get(b)).add(a); };
   const carveLink = (i, j, ni, nj) => {
     const [x, y] = at(i, j);
-    if (ni > i) fill(m, x + cell, y, x + cell, y + cell - 1, 'g');
-    if (ni < i) fill(m, x - 1, y, x - 1, y + cell - 1, 'g');
-    if (nj > j) fill(m, x, y + cell, x + cell - 1, y + cell, 'g');
-    if (nj < j) fill(m, x, y - 1, x + cell - 1, y - 1, 'g');
+    if (ni > i) fill(m, x + cell, y, x + cell, y + cell - 1, TILE.grass);
+    if (ni < i) fill(m, x - 1, y, x - 1, y + cell - 1, TILE.grass);
+    if (nj > j) fill(m, x, y + cell, x + cell - 1, y + cell, TILE.grass);
+    if (nj < j) fill(m, x, y - 1, x + cell - 1, y - 1, TILE.grass);
     link(`${i},${j}`, `${ni},${nj}`);
   };
   const nbrs = (i, j) => [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < cw && b < ch);
@@ -82,7 +82,7 @@ export function woods(w, h, { seed, cell, braid, rough }) {
   open.add(stack[0].join());
   while (stack.length) {
     const [i, j] = stack[stack.length - 1], [x, y] = at(i, j);
-    fill(m, x, y, x + cell - 1, y + cell - 1, 'g');
+    fill(m, x, y, x + cell - 1, y + cell - 1, TILE.grass);
     const next = nbrs(i, j).filter(([a, b]) => !open.has(`${a},${b}`));
     if (!next.length) { stack.pop(); continue; }
     const [ni, nj] = next[Math.floor(R() * next.length)];
@@ -94,9 +94,9 @@ export function woods(w, h, { seed, cell, braid, rough }) {
     if (others.length) { const [a, b] = others[Math.floor(R() * others.length)]; carveLink(i, j, a, b); }
   }
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (m[y][x] !== 'T' || R() > rough) continue;
-    const ns = [m[y][x - 1], m[y][x + 1], m[y - 1][x], m[y + 1][x]].filter((t) => t === 'g').length;
-    if (ns >= 2) m[y][x] = 'g';   // a gap between two ways, never a lone hole in the trees
+    if (m[y][x] !== TILE.tree || R() > rough) continue;
+    const ns = [m[y][x - 1], m[y][x + 1], m[y - 1][x], m[y + 1][x]].filter((t) => t === TILE.grass).length;
+    if (ns >= 2) m[y][x] = TILE.grass;   // a gap between two ways, never a lone hole in the trees
   }
   return { m, R };
 }
@@ -104,23 +104,23 @@ export function woods(w, h, { seed, cell, braid, rough }) {
 // A way in from a map edge: path tiles from the edge inward until they meet open ground.
 export function trail(m, [x, y]) {
   const w = m[0].length, h = m.length, dx = x === 0 ? 1 : x === w - 1 ? -1 : 0, dy = y === 0 ? 1 : y === h - 1 ? -1 : 0;
-  m[y][x] = 'E';
+  m[y][x] = TILE.exit;
   let cx = x + dx, cy = y + dy, n = 0;
-  while (inner(m, cx, cy) && (n < 3 || m[cy][cx] !== 'g')) { m[cy][cx] = 'P'; cx += dx; cy += dy; n++; }
+  while (inner(m, cx, cy) && (n < 3 || m[cy][cx] !== TILE.grass)) { m[cy][cx] = TILE.path; cx += dx; cy += dy; n++; }
 }
 // Clear ground round each way in, so you never land facing a wall of weeds.
 export const clearRound = (m, exits, r = 2) => exits.forEach(({ at: [x, y] }) => {
-  for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) if (inner(m, i, j) && m[j][i] === WEED) m[j][i] = 'g';
+  for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) if (inner(m, i, j) && m[j][i] === WEED) m[j][i] = TILE.grass;
 });
 export function weeds(m, R, share, keep = () => false) {
-  for (let y = 1; y < m.length - 1; y++) for (let x = 1; x < m[0].length - 1; x++) if (m[y][x] === 'g' && !keep(x, y) && R() < share) m[y][x] = WEED;
+  for (let y = 1; y < m.length - 1; y++) for (let x = 1; x < m[0].length - 1; x++) if (m[y][x] === TILE.grass && !keep(x, y) && R() < share) m[y][x] = WEED;
 }
-const glade = (m, x0, y0, x1, y1) => fill(m, x0, y0, x1, y1, 'g');
+const glade = (m, x0, y0, x1, y1) => fill(m, x0, y0, x1, y1, TILE.grass);
 
 export function gloamwoodGrid() {
   const { w, h } = DUSK_SIZE.gloamwood, { m, R } = woods(w, h, { seed: 3031, cell: 2, braid: 0.5, rough: 0.14 });
-  glade(m, 20, 13, 27, 18); fill(m, 22, 15, 25, 16, 'O');   // the still pool at its heart
-  glade(m, 6, 3, 10, 6); fill(m, 8, 4, 8, 5, 'R');          // a mossy stone in a clearing to the north-west
+  glade(m, 20, 13, 27, 18); fill(m, 22, 15, 25, 16, TILE.water);   // the still pool at its heart
+  glade(m, 6, 3, 10, 6); fill(m, 8, 4, 8, 5, TILE.rock);          // a mossy stone in a clearing to the north-west
   glade(m, 37, 25, 41, 28);                                  // a quiet glade near the south road
   for (const e of DUSK_EXITS.gloamwood) trail(m, e.at);
   weeds(m, R, 0.2, (x, y) => (x >= 19 && x <= 28 && y >= 12 && y <= 19));
@@ -130,7 +130,7 @@ export function gloamwoodGrid() {
 
 export function tangleGrid() {
   const { w, h } = DUSK_SIZE.tangle, { m, R } = woods(w, h, { seed: 7717, cell: 1, braid: 0.12, rough: 0.05 });
-  glade(m, 8, 13, 13, 17); m[15][10] = 'R';   // a ring of old ground round a single stone, deep in the thicket
+  glade(m, 8, 13, 13, 17); m[15][10] = TILE.rock;   // a ring of old ground round a single stone, deep in the thicket
   glade(m, 27, 3, 30, 5);
   const west = DUSK_EXITS.tangle.filter((e) => e.to === 'briarwild'), old = DUSK_EXITS.tangle.filter((e) => !west.includes(e));
   for (const e of old) trail(m, e.at);
@@ -145,7 +145,7 @@ export function tangleGrid() {
 // The dead end farthest on foot (weeds count as open) from every way in: where the old chest lies (203: broken open, its
 // key piece dragged off west into the Briarwild).
 function deepest(m, starts) {
-  const open = (x, y) => inner(m, x, y) && (m[y][x] === 'g' || m[y][x] === 'P' || m[y][x] === WEED);
+  const open = (x, y) => inner(m, x, y) && (m[y][x] === TILE.grass || m[y][x] === TILE.path || m[y][x] === WEED);
   const dist = new Map(), todo = [];
   for (const [x, y] of starts) for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (open(a, b)) { dist.set(`${a},${b}`, 0); todo.push([a, b]); }
   for (let i = 0; i < todo.length; i++) {

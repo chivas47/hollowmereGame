@@ -22,6 +22,7 @@ import { piecesOf } from '../data/interiors.js';
 import { exitToward, doorOf } from './wayfind.js';
 import { openToday } from './town.js';
 import { fmtTime } from '../core/time.js';
+import { TILE } from '../data/tiles.js';
 
 const state = (S = me()) => S.firstWeek.guide;
 export const guideOn = (S = me()) => !!S?.firstWeek?.arrived && !state(S).off;
@@ -55,7 +56,7 @@ function nearest(S, test) {
   return best;
 }
 const soilAt = (S, x, y) => S.soil[`${x},${y}`];
-const grass = (S, x, y, c) => c === 'g' && !soilAt(S, x, y) && !S.placed[`${x},${y}`];
+const grass = (S, x, y, c) => c === TILE.grass && !soilAt(S, x, y) && !S.placed[`${x},${y}`];
 const byField = (S, x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => soilAt(S, x + a, y + b));
 // Polish 65: the way out of the map from an exit on its edge (an angle for render/guide.js), or null for any other tile.
 export function outward(map, tx, ty) {
@@ -69,9 +70,9 @@ const AIMS = {
   till: (S) => nearest(S, (x, y, c) => grass(S, x, y, c) && byField(S, x, y)) || AIMS.grass(S),
   soil: (S) => nearest(S, (x, y) => soilAt(S, x, y) && !soilAt(S, x, y).crop),
   dry: (S) => nearest(S, (x, y) => { const t = soilAt(S, x, y); return t?.crop && !t.w && !t.crop.dead; }),
-  well: (S) => nearest(S, (x, y, c) => c === 'W' || c === 'O'),
+  well: (S) => nearest(S, (x, y, c) => c === TILE.well || c === TILE.water),
   village: (S) => { const e = Object.entries(MAPS[S.map].exits || {}).find(([, x]) => x.to === 'village'); if (!e) return null; const [tx, ty] = e[0].split(',').map(Number); return { tx, ty }; },
-  bed: (S) => nearest(S, (x, y, c) => (S.map === 'farm' ? c === 'D' : S.map === 'house' && c === 'Z')),
+  bed: (S) => nearest(S, (x, y, c) => (S.map === 'farm' ? c === TILE.houseDoor : S.map === 'house' && c === TILE.bed)),
   // 136c: Fenn's: inside, its counter; in town, its door; anywhere else, the exit that starts the way to town
   fenn: (S) => {
     if (S.map === venueMap('store')) { const p = piecesOf('store').find((q) => q.opens); return p ? { tx: p.x + Math.floor(p.w / 2), ty: p.y + p.h - 1 } : null; }

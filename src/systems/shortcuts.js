@@ -14,13 +14,14 @@ import { r } from '../render/pixel.js';
 import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const cut = (id) => !!G.S.shortcuts?.[id];
 
 // Puts each shortcut's trunks and exits on the maps to match the save.
 function apply() {
   for (const [id, s] of Object.entries(SHORTCUTS)) {
-    for (const t of s.trunks) MAPS[t.map].grid[t.y][t.x] = cut(id) ? 'P' : TRUNK;
+    for (const t of s.trunks) MAPS[t.map].grid[t.y][t.x] = cut(id) ? TILE.path : TRUNK;
     for (const e of s.exits) {
       const k = e.at.join();
       if (cut(id)) MAPS[e.map].exits[k] = { to: e.to, x: e.x, y: e.y, dir: e.dir };

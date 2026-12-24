@@ -6,8 +6,9 @@ import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
+import { TILE } from '../data/tiles.js';
 
-export const ATTIC = { tile: 'ʌ', up: { map: 'attic', x: 11, y: 9, dir: 'up' }, down: { map: 'house', x: 9, y: 3, dir: 'down' } };
+export const ATTIC = { tile: TILE.atticLadder, up: { map: 'attic', x: 11, y: 9, dir: 'up' }, down: { map: 'house', x: 9, y: 3, dir: 'down' } };
 export const hasAttic = () => !!G.S.house?.renos?.includes('attic');
 
 function climb(to) {

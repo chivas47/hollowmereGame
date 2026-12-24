@@ -9,6 +9,7 @@ import { GREENHOUSE } from '../data/upgrades.js';
 import { affordable } from './upgrades.js';
 import { placePlayer } from './world.js';
 import { placeBuilding } from './sites.js';
+import { TILE } from '../data/tiles.js';
 
 export const greenhouseBuilt = () => G.S.built.greenhouse === true;
 const placeGreenhouse = () => placeBuilding('greenhouse');   // systems/sites.js writes the tiles
@@ -47,7 +48,7 @@ export function enterGreenhouse() {
 }
 
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId !== 'farm' || tile !== 'G') return false;
+  if (mapId !== 'farm' || tile !== TILE.greenhouse) return false;
   enterGreenhouse();
   return true;
 });

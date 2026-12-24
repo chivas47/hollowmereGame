@@ -13,6 +13,7 @@ import { NPCS } from '../data/npcs.js';
 import { QUEST } from '../data/quests.js';
 import { addPoints } from './npcs.js';
 import { fmtGold } from '../core/format.js';
+import { TILE } from '../data/tiles.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -77,7 +78,7 @@ export function deliver(id) {
 }
 
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId !== 'village' || tile !== 'Q') return false;
+  if (mapId !== 'village' || tile !== TILE.questBoard) return false;
   emit('ui:board');
   return true;
 });

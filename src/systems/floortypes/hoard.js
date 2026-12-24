@@ -14,9 +14,10 @@ import { MINE } from '../mine.js';
 import { slimes } from '../monsters.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, nearOpen, openExits, rewardChest } from '../floorKit.js';
+import { TILE } from '../../data/tiles.js';
 
 const crown = (c, x, y) => { r(c, x - 3, y - 1, 7, 3, '#e9c46a'); r(c, x - 3, y - 3, 1, 2, '#e9c46a'); r(c, x, y - 3, 1, 2, '#e9c46a'); r(c, x + 3, y - 3, 1, 2, '#e9c46a'); r(c, x - 1, y, 1, 1, '#c8352f'); };
-const GOLD = '%', UMBRITE = '*';
+const GOLD = TILE.goldRock, UMBRITE = TILE.umbriteRock;
 
 defineFloor('hoard', {
   // v385: the hoard leans to umbrite: each rock not already umbrite turns to it at the chance that brings umbrite to

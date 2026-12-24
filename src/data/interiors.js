@@ -11,6 +11,7 @@
 // wallpaper. rugs: [x, y, w, h, colours, pattern] under everything. spot: where the owner stands while home.
 // Pieces are decor only: never sold, never moved.
 import { VENUES } from './venues.js';
+import { TILE } from './tiles.js';
 
 export const PIECES = {
   // sleeping and dressing
@@ -1137,7 +1138,7 @@ export function inView(id, tx, ty, up = true) {
   const first = at(ty), seen = first ? [first] : [], g = interiorGrid(id);
   let y = ty;
   if (up) while (!at(y)?.wall && at(y)) y--;   // past the furniture standing against it
-  if (up) for (; g[y]?.[tx] === 'I' && y > 1; y--) { const p = at(y); if (p?.wall && (p.note || p.by) && !seen.includes(p)) seen.push(p); }
+  if (up) for (; g[y]?.[tx] === TILE.wall && y > 1; y--) { const p = at(y); if (p?.wall && (p.note || p.by) && !seen.includes(p)) seen.push(p); }
   return seen;
 }
 
@@ -1145,11 +1146,11 @@ export function inView(id, tx, ty, up = true) {
 export function interiorGrid(id) {
   const I = planOf(id);
   return I.plan.map((row) => [...row].map((ch) => {
-    if (ch === ' ') return '.';
-    if (ch === '#') return 'I';
-    if (ch === '.' || ch === 'E') return ch === 'E' ? 'E' : 'h';
+    if (ch === ' ') return TILE.outside;
+    if (ch === '#') return TILE.wall;
+    if (ch === '.' || ch === 'E') return ch === 'E' ? TILE.exit : TILE.boards;
     const P = PIECES[I.key[ch][0]];
-    return P.wall ? 'I' : P.walk ? 'h' : 'Y';
+    return P.wall ? TILE.wall : P.walk ? TILE.boards : TILE.placed;
   }));
 }
 

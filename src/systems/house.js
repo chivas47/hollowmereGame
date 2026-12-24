@@ -16,6 +16,7 @@ import { drawFurniture } from '../render/sprites.js';
 import { placePlayer, parsePlaceKey, placeKey } from './world.js';
 import { reachTiles } from './reach.js';
 import { rebuildHouse } from './layouts.js';
+import { TILE } from '../data/tiles.js';
 
 const free = () => G.S.house.catalogue;
 // v331: the full catalogue makes the pieces always on sale free; collector's pieces keep their price.
@@ -107,15 +108,15 @@ export function buyRenovation(k) {
 on('upgraded', (key) => { if (key === 'house') rebuildHouse(true); });
 
 const LINES = {
-  x: 'An empty crib, freshly painted.',
-  v: 'Old oak casks, waiting for something worth ageing.',
+  [TILE.crib]: 'An empty crib, freshly painted.',
+  [TILE.casks]: 'Old oak casks, waiting for something worth ageing.',
 };
 // USE.building, with the farm's door, stall and bin.
 addInteraction(USE.building, ({ tile, mapId }) => {
-  if (tile === 'D' && mapId === 'farm') { enterHouse(); return true; }
+  if (tile === TILE.houseDoor && mapId === 'farm') { enterHouse(); return true; }
   if (mapId !== 'house') return false;
-  if (tile === 'Z') { emit('ui:sleep'); return true; }
-  if (tile === 'l') { emit('ui:catalogue'); return true; }
+  if (tile === TILE.bed) { emit('ui:sleep'); return true; }
+  if (tile === TILE.catalogue) { emit('ui:catalogue'); return true; }
   if (LINES[tile]) { notify(LINES[tile]); return true; }
   return false;
 });
@@ -146,7 +147,7 @@ export function turnFacing() {
 }
 
 addPrompt(USE.building, ({ tile, mapId }) => {   // v112: the HUD's prompt
-  if (tile === 'D' && mapId === 'farm') return 'Go inside';
+  if (tile === TILE.houseDoor && mapId === 'farm') return 'Go inside';
   if (mapId !== 'house') return null;
   return { Z: 'Sleep', l: 'Browse the catalogue' }[tile] || (LINES[tile] ? 'Look' : null);
 });

@@ -17,14 +17,15 @@ import { roomDone } from './restoration.js';
 import { playCutscene } from './cutscene.js';
 import { BRIDGE_TILE, MENDED_TILE, QUARRY_BRIDGE as B } from '../data/bridge.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 // v238: stone, copper and iron only (was 8% gold); the old shares kept their ratio.
-export const QUARRY = { rocks: 16, mix: [['r', 0.54], ['c', 0.27], ['i', 0.19]], geode: 0.04, energy: 2 };
+export const QUARRY = { rocks: 16, mix: [[TILE.stoneRock, 0.54], [TILE.copperRock, 0.27], [TILE.ironRock, 0.19]], geode: 0.04, energy: 2 };
 const MAP = 'quarry';
 
 function writeRocks() {
   const g = MAPS[MAP].grid;
-  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (ROCKS[g[y][x]]) g[y][x] = 'q';
+  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (ROCKS[g[y][x]]) g[y][x] = TILE.stoneFloor;
   for (const [k, r] of Object.entries(G.S.quarryRocks || {})) { const [x, y] = k.split(',').map(Number); g[y][x] = r.t; }
   emit('world:changed', MAP);
 }
@@ -33,7 +34,7 @@ export function refillQuarry() {
   for (let guard = 0; Object.keys(out).length < QUARRY.rocks && guard < 600; guard++) {
     const x = 2 + Math.floor(Math.random() * (g[0].length - 4)), y = 2 + Math.floor(Math.random() * (g.length - 4));
     if (y === 7 || out[`${x},${y}`]) continue;   // keep the way in clear
-    let v = Math.random(), t = 'r';
+    let v = Math.random(), t = TILE.stoneRock;
     for (const [k, c] of QUARRY.mix) { if (v < c) { t = k; break; } v -= c; }
     out[`${x},${y}`] = { t, hp: ROCKS[t].hp };
   }
@@ -90,7 +91,7 @@ function breakQuarryRock(x, y, r) {
   let geode = null;
   if (Math.random() < QUARRY.geode * (has('excavator') ? 2 : 1)) { geode = Math.random() < 0.7 ? 'geode' : 'frostgeode'; addItem(geode); }
   delete S.quarryRocks[k];
-  MAPS[MAP].grid[y][x] = 'q';
+  MAPS[MAP].grid[y][x] = TILE.stoneFloor;
   retile(MAP, [[x, y]]);   // v381
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
   if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, a ${ITEMS[geode].name.toLowerCase()}` : ''}`);

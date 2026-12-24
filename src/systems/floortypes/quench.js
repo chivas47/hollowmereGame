@@ -7,6 +7,7 @@ import { LAVA } from '../../data/hollow.js';
 import { defineFloor } from '../floorTypes.js';
 import { along, rewardChest } from '../floorKit.js';
 import { placeChest } from '../treasure.js';
+import { TILE } from '../../data/tiles.js';
 
 const ring = (g, x, y) => [-1, 0, 1].every((b) => [-1, 0, 1].every((a) => (a === 0 && b === 0) || g[y + b]?.[x + a] === LAVA.tile));
 defineFloor('quench', {
@@ -15,7 +16,7 @@ defineFloor('quench', {
     g.forEach((row, y) => row.forEach((t, x) => { if (t === LAVA.tile && ring(g, x, y)) deep.push([x, y]); }));
     if (deep.length) {
       const [x, y] = deep.sort((A, B) => (B[0] + B[1]) - (A[0] + A[1]))[Math.floor(roll() * Math.min(3, deep.length))];
-      g[y][x] = 'f'; placeChest(x, y);
+      g[y][x] = TILE.caveFloor; placeChest(x, y);
       return;
     }
     if (spots.length) { const [x, y] = along(spots, 0.8, roll); rewardChest(x, y); }

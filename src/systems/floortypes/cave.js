@@ -15,6 +15,7 @@ import { playerTile, placePlayer } from '../world.js';
 import { hurtPlayer } from '../health.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, along, openExits, rewardChest, clearWay } from '../floorKit.js';
+import { TILE } from '../../data/tiles.js';
 
 function layout({ g, spots, roll }) {
   if (!spots.length) return;
@@ -44,9 +45,9 @@ function update(dt) {
   const moved = [];
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
-    if (s < 0 || t === 'X' || t === C.fill || t === 'U' || t === 'L' || t === '$' || safe(x, y)) return;
+    if (s < 0 || t === TILE.caveWall || t === C.fill || t === TILE.ladderUp || t === TILE.ladderDown || t === TILE.chest || safe(x, y)) return;
     if (s < front) { row[x] = C.fill; delete MINE.rocks[`${x},${y}`]; moved.push([x, y]); }
-    else if (s < front + C.warn && t === 'f') { row[x] = CRACKING; moved.push([x, y]); }
+    else if (s < front + C.warn && t === TILE.caveFloor) { row[x] = CRACKING; moved.push([x, y]); }
   }));
   if (!moved.length) return;
   if (!c.started) { c.started = true; emit('sfx', 'boom'); notify(C.begin); }
@@ -57,7 +58,7 @@ function update(dt) {
   let best = null;   // the nearest standing tile ahead of the fall that leads on to the ladder, else the safe end
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];
-    if ((t !== 'f' && t !== CRACKING) || s < 0 || (!safe(x, y) && s < front + 1)) return;
+    if ((t !== TILE.caveFloor && t !== CRACKING) || s < 0 || (!safe(x, y) && s < front + 1)) return;
     if (!best || s < best[2]) best = [x, y, s];
   }));
   if (best) placePlayer('mine', best[0], best[1], me().dir);

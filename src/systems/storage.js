@@ -11,6 +11,7 @@ import { CHEST_ROOM, SIGN_LENGTH } from '../data/storage.js';
 import { placedAt } from './placeables.js';
 import { counts, addItem, clearQuality } from './quality.js';
 import { isRipe } from './farming.js';
+import { TILE } from '../data/tiles.js';
 
 const OPENS = { chest: 'ui:chest', sign: 'ui:sign', computer: 'ui:computer' };
 const total = (q) => q.reduce((a, b) => a + b, 0);
@@ -107,7 +108,7 @@ export function farmReport(mapId) {
 
 // Facing a chest, sign or farm computer opens its own dialog. USE.ownUse, just above placed objects (fixture).
 addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
-  if (tile !== 'Y') return false;
+  if (tile !== TILE.placed) return false;
   const p = placedAt(tx, ty), ev = p && OPENS[PLACEABLES[p.kind].kind];
   if (!ev) return false;
   emit(ev, { x: tx, y: ty, map: mapId });
@@ -115,6 +116,6 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
 });
 
 addPrompt(USE.ownUse, ({ tx, ty, tile }) => {   // v112: the HUD's prompt
-  const p = tile === 'Y' && placedAt(tx, ty), k = p && PLACEABLES[p.kind].kind;
+  const p = tile === TILE.placed && placedAt(tx, ty), k = p && PLACEABLES[p.kind].kind;
   return k && OPENS[k] ? (k === 'sign' ? 'Read the sign' : `Open the ${PLACEABLES[p.kind].name.toLowerCase()}`) : null;
 });

@@ -3,7 +3,8 @@
 // (dir), notices are handmade boards with a paper pinned on. {farm} is the player's farm name. A sign with `after`
 // changes its words once that shortcut is cut (data/shortcuts.js). None on the farm: that ground is the player's.
 import { DUSK_SIGNS } from './duskmarch.js';
-export const SIGN = 'Ş';
+import { TILE } from './tiles.js';
+export const SIGN = TILE.sign;
 
 export const SIGNS = {
   village: [

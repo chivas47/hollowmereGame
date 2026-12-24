@@ -40,6 +40,7 @@ import { drawBandRockAt } from '../render/caveDecor.js';   // a cave mimic aslee
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { creatureCaster } from '../data/casters.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
@@ -71,7 +72,7 @@ on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian,
   if (busy) count = Math.min(BUSY.max, Math.round(count * BUSY.mult));
   for (let guard = 0; slimes.length < count && guard < 500; guard++) {
     const x = 1 + Math.floor(R() * (g[0].length - 2)), y = 1 + Math.floor(R() * (g.length - 2));   // v157: the floor's own size
-    if (g[y][x] !== 'f' || (x < 7 && y < 6)) continue;
+    if (g[y][x] !== TILE.caveFloor || (x < 7 && y < 6)) continue;
     const kind = theme || pickKind(kinds, zone, R, depth), pack = D[kind].pack;
     const n = Math.min(pack ? pack[0] + Math.floor(R() * (pack[1] - pack[0] + 1)) : 1, busy ? count - slimes.length : Infinity);   // v253: a swarm is a pack in one slot; v259: a busy floor stops at its count
     for (let i = 0; i < n; i++) slimes.push(challenge({ ...make(kind, floor, x * T + 8 + (i % 3 - 1) * 6, y * T + 12 + (Math.floor(i / 3) - 0.5) * 6, R), zone }));
@@ -93,7 +94,7 @@ export function spawnSlimes(map, n, kind = 'slime', keep = false) {
   const g = MAPS[map].grid, color = kind === 'slime' ? SLIME.colors[0] : MONSTERS[kind].color, { w: MW, h: MH } = sizeOf(map), goal = slimes.length + n;   // v157: the map's own size
   for (let guard = 0; slimes.length < goal && guard < 500; guard++) {
     const x = 1 + Math.floor(Math.random() * (MW - 2)), y = 5 + Math.floor(Math.random() * (MH - 6));
-    if (g[y][x] !== (MAPS[map].base === 'cave' ? 'f' : 'g') || Math.hypot(x * T - me().x, y * T - me().y) < 5 * T) continue;
+    if (g[y][x] !== (MAPS[map].base === 'cave' ? TILE.caveFloor : TILE.grass) || Math.hypot(x * T - me().x, y * T - me().y) < 5 * T) continue;
     const px = x * T + 8, py = y * T + 12, pack = MONSTERS[kind]?.pack;
     const k = pack ? Math.min(pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)), goal - slimes.length) : 1;   // v303: a swarm comes as a pack
     for (let i = 0; i < k; i++) { const at = packSpot(map, px, py, i); slimes.push({ ...make(kind, 1, at.x, at.y, Math.random), color }); }

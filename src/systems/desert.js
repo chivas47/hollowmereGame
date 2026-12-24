@@ -12,6 +12,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { today, fmtTime } from '../core/time.js';
 import { buy } from './economy.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 export const coachOpen = () => !!G.S.restore?.done;
 export const coachRunning = () => G.S.time >= COACH.from && G.S.time < COACH.to;
@@ -32,7 +33,7 @@ export function rideHome() {
 }
 
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (tile !== '0') return false;
+  if (tile !== TILE.coachStop) return false;
   if (mapId === 'desert') { rideHome(); return true; }
   if (mapId !== 'town') return false;
   if (!coachOpen()) { notify('A faded timetable: "Coach to the dunes. Service suspended until the road is mended." The old wing, perhaps.'); return true; }
@@ -42,7 +43,7 @@ addInteraction(USE.fixture, ({ tile, mapId }) => {
 });
 addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'desert') return false;
-  if (tile === '3') { emit('ui:dtrader'); return true; }
+  if (tile === TILE.desertTrader) { emit('ui:dtrader'); return true; }
   return false;
 });
 

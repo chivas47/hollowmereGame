@@ -15,6 +15,7 @@ import { MINE } from './mine.js';
 import { distances } from './hollowGen.js';
 import { playerTile } from './world.js';
 import { hurtPlayer } from './health.js';
+import { TILE } from '../data/tiles.js';
 
 let LINES = [], t = 0;
 export const lines = () => LINES;
@@ -25,7 +26,7 @@ export function phaseOf(line, at = t) {
   return k < line.period - V.warn - V.blast ? 'rest' : k < line.period - V.blast ? 'warn' : 'blast';
 }
 // Narrow runs across a hall: two to five tiles of floor (or rocks on it) with wall at both ends, across or down.
-const across = (t) => t === 'f' || !!ROCKS[t];
+const across = (t) => t === TILE.caveFloor || !!ROCKS[t];
 function runsAt(g, x, y) {
   const out = [];
   for (const [dx, dy] of [[1, 0], [0, 1]]) {
@@ -33,7 +34,7 @@ function runsAt(g, x, y) {
     while (across(g[y - dy * (a + 1)]?.[x - dx * (a + 1)])) a++;
     while (across(g[y + dy * (b + 1)]?.[x + dx * (b + 1)])) b++;
     const len = a + b + 1, end1 = g[y - dy * (a + 1)]?.[x - dx * (a + 1)], end2 = g[y + dy * (b + 1)]?.[x + dx * (b + 1)];
-    if (len >= 2 && len <= 5 && end1 === 'X' && end2 === 'X') out.push(Array.from({ length: len }, (_, i) => [x + dx * (i - a), y + dy * (i - a)]));
+    if (len >= 2 && len <= 5 && end1 === TILE.caveWall && end2 === TILE.caveWall) out.push(Array.from({ length: len }, (_, i) => [x + dx * (i - a), y + dy * (i - a)]));
   }
   return out;
 }

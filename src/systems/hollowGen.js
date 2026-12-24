@@ -5,6 +5,7 @@ import { CRACK, WATER, BRIDGE_H, BRIDGE_V, ICE, CRYPT, LAVA, CRYSTAL } from '../
 import { tileKind } from '../data/mineTiles.js';
 import { SAND, TOMB } from '../data/sunken.js';
 import { LEDGE } from '../data/climbs.js';
+import { TILE } from '../data/tiles.js';
 
 const SPAWN = { x: 2, y: 1 };   // the ladder up sits just above, at (2, 0); the landing is x 1-4, y 1-4
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -36,11 +37,11 @@ const reachable = (g) => { const d = distances(g, SPAWN.x, SPAWN.y); let k = 0; 
 // Stands a solid piece (an object or a wall) on an open floor tile only if it cuts nothing off from the landing;
 // returns whether it did. Every placement that must not strand anything goes through here.
 export function standOn(g, x, y, t) {
-  if (g[y]?.[x] !== 'f' || inLanding(x, y)) return false;
+  if (g[y]?.[x] !== TILE.caveFloor || inLanding(x, y)) return false;
   const before = reachable(g);
   g[y][x] = t;
   if (reachable(g) === before - 1) return true;
-  g[y][x] = 'f';
+  g[y][x] = TILE.caveFloor;
   return false;
 }
 
@@ -48,12 +49,12 @@ export function standOn(g, x, y, t) {
 // the landing), rounded off; cracked walls where two tunnels pass close but are far apart by foot (shortcuts), and
 // small sealed pockets of ore behind a cracked wall.
 export function tunnels(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
   const dug = [];
-  const dig = (x, y) => { if (inside(x, y) && g[y][x] === 'X') { g[y][x] = 'f'; dug.push([x, y]); } };
+  const dig = (x, y) => { if (inside(x, y) && g[y][x] === TILE.caveWall) { g[y][x] = TILE.caveFloor; dug.push([x, y]); } };
   for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) dig(x, y);
-  g[0][SPAWN.x] = 'U';
+  g[0][SPAWN.x] = TILE.ladderUp;
   // roadmap 191: great chambers first, apart from each other, each joined to the one before by a passage two wide; the
   // diggers below then branch from all of them
   const K = band.caverns, halls = [[3, 3, 2]], pick = ([a, b]) => a + R() * (b - a);
@@ -81,12 +82,12 @@ export function tunnels(R, band, rockFor) {
   // round off: a wall tile with six or more open neighbours (of eight) is opened, so tunnels bulge into small caves
   const round = [];
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'X') continue;
+    if (g[y][x] !== TILE.caveWall) continue;
     let n = 0;
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((i || j) && isOpen(g[y + j][x + i])) n++;
     if (n >= 6) round.push([x, y]);
   }
-  round.forEach(([x, y]) => { g[y][x] = 'f'; });
+  round.forEach(([x, y]) => { g[y][x] = TILE.caveFloor; });
 
   const C = band.cracks, pockets = [], shortcuts = [];
   // pockets: a small room sealed in solid rock, a single cracked wall between it and a tunnel
@@ -95,18 +96,18 @@ export function tunnels(R, band, rockFor) {
     for (let tries = 0; tries < 60; tries++) {
       const pw = 2 + Math.floor(R() * 2), ph = 2, px = 2 + Math.floor(R() * (w - pw - 4)), py = 2 + Math.floor(R() * (h - ph - 4));
       let solid = true;   // the room and a ring of one round it are all wall
-      for (let y = py - 1; y <= py + ph && solid; y++) for (let x = px - 1; x <= px + pw && solid; x++) if (!inside(x, y) || g[y][x] !== 'X' || inLanding(x, y)) solid = false;
+      for (let y = py - 1; y <= py + ph && solid; y++) for (let x = px - 1; x <= px + pw && solid; x++) if (!inside(x, y) || g[y][x] !== TILE.caveWall || inLanding(x, y)) solid = false;
       if (!solid) continue;
       // a door: a ring tile (not a corner) with tunnel just beyond it
       const doors = [];
       for (let x = px; x < px + pw; x++) { doors.push([x, py - 1, x, py - 2]); doors.push([x, py + ph, x, py + ph + 1]); }
       for (let y = py; y < py + ph; y++) { doors.push([px - 1, y, px - 2, y]); doors.push([px + pw, y, px + pw + 1, y]); }
-      const ok = doors.filter(([, , bx, by]) => g[by]?.[bx] === 'f');
+      const ok = doors.filter(([, , bx, by]) => g[by]?.[bx] === TILE.caveFloor);
       if (!ok.length) continue;
       const [cx, cy] = ok[Math.floor(R() * ok.length)];
       g[cy][cx] = CRACK;
       const cells = [];
-      for (let y = py; y < py + ph; y++) for (let x = px; x < px + pw; x++) { g[y][x] = 'f'; cells.push([x, y]); }
+      for (let y = py; y < py + ph; y++) for (let x = px; x < px + pw; x++) { g[y][x] = TILE.caveFloor; cells.push([x, y]); }
       const [a, b] = C.pocketRocks, n = Math.min(cells.length, a + Math.floor(R() * (b - a + 1)));
       for (let i = 0; i < n; i++) { const [x, y] = cells.splice(Math.floor(R() * cells.length), 1)[0]; g[y][x] = rockFor(R(), true); }
       pockets.push({ door: [cx, cy], x: px, y: py, w: pw, h: ph });
@@ -116,9 +117,9 @@ export function tunnels(R, band, rockFor) {
   // shortcuts: a single wall between two tunnels that are at least `far` steps apart on foot
   const cands = [];
   for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
-    if (g[y][x] !== 'X') continue;
-    if (g[y][x - 1] === 'f' && g[y][x + 1] === 'f') cands.push([x, y, x - 1, y, x + 1, y]);
-    else if (g[y - 1][x] === 'f' && g[y + 1][x] === 'f') cands.push([x, y, x, y - 1, x, y + 1]);
+    if (g[y][x] !== TILE.caveWall) continue;
+    if (g[y][x - 1] === TILE.caveFloor && g[y][x + 1] === TILE.caveFloor) cands.push([x, y, x - 1, y, x + 1, y]);
+    else if (g[y - 1][x] === TILE.caveFloor && g[y + 1][x] === TILE.caveFloor) cands.push([x, y, x, y - 1, x, y + 1]);
   }
   for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
   for (const [x, y, ax, ay, bx, by] of cands) {
@@ -132,7 +133,7 @@ export function tunnels(R, band, rockFor) {
   // rocks on the open tunnel floor (pockets already hold theirs), never on the landing
   const reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'f' || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
+    if (g[y][x] !== TILE.caveFloor || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
     g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets, shortcuts };
@@ -142,10 +143,10 @@ export function tunnels(R, band, rockFor) {
 // joined by plank bridges along a spanning tree (every island reachable, a single way between any two, so bridges
 // are choke points), each bridge an L: across, then down. Rocks only on the islands.
 export function islands(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = WATER;
-  g[0][SPAWN.x] = 'U';
-  const land = (x, y) => { if (x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2) g[y][x] = 'f'; };
+  g[0][SPAWN.x] = TILE.ladderUp;
+  const land = (x, y) => { if (x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2) g[y][x] = TILE.caveFloor; };
   for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) land(x, y);
   const centres = [[3, 3]], [a, b] = band.islands, n = a + Math.floor(R() * (b - a + 1));
   for (let tries = 0; centres.length <= n && tries < 400; tries++) {
@@ -155,7 +156,7 @@ export function islands(R, band, rockFor) {
       const d = Math.hypot((x - cx) / 1.25, y - cy);   // a little wider than tall
       if (d <= rad + (R() - 0.5) * 0.8) land(x, y);
     }
-    if (rad > 3 && R() < 0.5) g[cy][cx] = 'X';   // a rock pillar on a big island
+    if (rad > 3 && R() < 0.5) g[cy][cx] = TILE.caveWall;   // a rock pillar on a big island
     centres.push([cx, cy]);
   }
   // Prim's tree over the island centres, nearest first; each edge an L of plank (across on row ay, then down column bx)
@@ -170,17 +171,17 @@ export function islands(R, band, rockFor) {
     const [i, j] = best, [ax, ay] = centres[i], [bx, by] = centres[j];
     for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) plank(x, ay, BRIDGE_H);
     for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) plank(bx, y, BRIDGE_V);
-    if (g[ay][bx] === BRIDGE_H || g[ay][bx] === BRIDGE_V) g[ay][bx] = 'f';   // the turn: a little landing stage
-    if (g[ay][bx] === 'X') g[ay][bx] = 'f';
-    for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) if (g[ay][x] === 'X') g[ay][x] = 'f';   // a pillar in the way gives
-    for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) if (g[y][bx] === 'X') g[y][bx] = 'f';
+    if (g[ay][bx] === BRIDGE_H || g[ay][bx] === BRIDGE_V) g[ay][bx] = TILE.caveFloor;   // the turn: a little landing stage
+    if (g[ay][bx] === TILE.caveWall) g[ay][bx] = TILE.caveFloor;
+    for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) if (g[ay][x] === TILE.caveWall) g[ay][x] = TILE.caveFloor;   // a pillar in the way gives
+    for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) if (g[y][bx] === TILE.caveWall) g[y][bx] = TILE.caveFloor;
     joined.push(j); left.splice(left.indexOf(j), 1);
   }
   let reach = distances(g, SPAWN.x, SPAWN.y);
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (g[y][x] === 'f' && reach[y][x] < 0) g[y][x] = WATER;   // a ragged edge cut off from its island
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (g[y][x] === TILE.caveFloor && reach[y][x] < 0) g[y][x] = WATER;   // a ragged edge cut off from its island
   reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'f' || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
+    if (g[y][x] !== TILE.caveFloor || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
     g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets: [], shortcuts: [] };
@@ -190,11 +191,11 @@ export function islands(R, band, rockFor) {
 // a few side rooms off them, then ice across whole stretches of each hall; a few rocks stand on the ice and stop a
 // slide, and they never hide the ladder (noLadder). Plain rocks only on dry floor.
 export function halls(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
-  const carve = (x0, y0, x1, y1, t = 'f') => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inside(x, y)) g[y][x] = t; };
+  const carve = (x0, y0, x1, y1, t = TILE.caveFloor) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inside(x, y)) g[y][x] = t; };
   carve(1, 1, 4, 4);
-  g[0][SPAWN.x] = 'U';
+  g[0][SPAWN.x] = TILE.ladderUp;
   const list = [], [ha, hb] = band.halls, n = ha + Math.floor(R() * (hb - ha + 1)), [wa, wb] = band.width;
   const span = (size, lo, hi) => {   // a long run along one axis that covers lo..hi, inside the walls
     const len = Math.max(hi - lo + 4, Math.floor((size - 2) * (0.55 + R() * 0.4))), most = size - 2 - len;
@@ -233,14 +234,14 @@ export function halls(R, band, rockFor) {
     const from = (hl.across ? hl.x0 : hl.y0) + Math.floor(R() * Math.max(1, len - run));
     for (let k = from; k < from + run; k++) for (let j = hl.across ? hl.y0 : hl.x0; j <= (hl.across ? hl.y1 : hl.x1); j++) {
       const [x, y] = hl.across ? [k, j] : [j, k];
-      if (inside(x, y) && g[y][x] === 'f' && !(x <= 5 && y <= 5)) g[y][x] = ICE.tile;
+      if (inside(x, y) && g[y][x] === TILE.caveFloor && !(x <= 5 && y <= 5)) g[y][x] = ICE.tile;
     }
   }
   const noLadder = [], reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (reach[y][x] < 0) { if (g[y][x] !== 'X') g[y][x] = 'X'; continue; }   // nothing is ever cut off
+    if (reach[y][x] < 0) { if (g[y][x] !== TILE.caveWall) g[y][x] = TILE.caveWall; continue; }   // nothing is ever cut off
     if (g[y][x] === ICE.tile && R() < band.stoppers) { g[y][x] = rockFor(R(), false); noLadder.push(`${x},${y}`); }
-    else if (g[y][x] === 'f' && !inLanding(x, y) && R() < band.rocks) g[y][x] = rockFor(R(), false);
+    else if (g[y][x] === TILE.caveFloor && !inLanding(x, y) && R() < band.rocks) g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets: [], shortcuts: [], noLadder };
 }
@@ -249,14 +250,14 @@ export function halls(R, band, rockFor) {
 // along a random spanning tree and a few more for loops. Each chamber's outer ring stays open, so every doorway joins
 // every other through it; pillar rows, bones and a cold brazier stand inside. Rocks on the open floor.
 export function crypt(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const [cols, rows] = band.cells, [RW, RH] = band.chamber, CW = RW + 1, CH = RH + 1, room = (c, r) => ({ x0: 1 + c * CW, y0: 1 + r * CH, x1: c * CW + RW, y1: r * CH + RH });
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const m = room(c, r); for (let y = m.y0; y <= m.y1; y++) for (let x = m.x0; x <= m.x1; x++) g[y][x] = 'f'; }
-  g[0][SPAWN.x] = 'U';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const m = room(c, r); for (let y = m.y0; y <= m.y1; y++) for (let x = m.x0; x <= m.x1; x++) g[y][x] = TILE.caveFloor; }
+  g[0][SPAWN.x] = TILE.ladderUp;
   const door = (c, r, c2, r2) => {   // a two-wide gap in the wall between two neighbouring chambers
     const a = room(c, r), b = room(c2, r2);   // the wall is just past the nearer chamber's far edge
-    if (c2 !== c) { const x = Math.min(a.x1, b.x1) + 1, y = a.y0 + 1 + Math.floor(R() * (RH - 3)); g[y][x] = 'f'; g[y + 1][x] = 'f'; }
-    else { const y = Math.min(a.y1, b.y1) + 1, x = a.x0 + 1 + Math.floor(R() * (RW - 3)); g[y][x] = 'f'; g[y][x + 1] = 'f'; }
+    if (c2 !== c) { const x = Math.min(a.x1, b.x1) + 1, y = a.y0 + 1 + Math.floor(R() * (RH - 3)); g[y][x] = TILE.caveFloor; g[y + 1][x] = TILE.caveFloor; }
+    else { const y = Math.min(a.y1, b.y1) + 1, x = a.x0 + 1 + Math.floor(R() * (RW - 3)); g[y][x] = TILE.caveFloor; g[y][x + 1] = TILE.caveFloor; }
   };
   const seen = new Set(['0,0']), stack = [[0, 0]], N = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   while (stack.length) {   // a random depth-first tree over the chambers
@@ -274,13 +275,13 @@ export function crypt(R, band, rockFor) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     if (!c && !r) continue;
     const m = room(c, r);
-    if (R() < band.pillars) for (const x of [m.x0 + 2, m.x1 - 2]) for (const y of [m.y0 + 2, m.y0 + 3]) g[y][x] = 'X';
+    if (R() < band.pillars) for (const x of [m.x0 + 2, m.x1 - 2]) for (const y of [m.y0 + 2, m.y0 + 3]) g[y][x] = TILE.caveWall;
     if (R() < band.braziers) g[m.y0 + 1][m.x0 + (RW >> 1)] = CRYPT.brazier;
     if (R() < band.bones) g[m.y1 - 1][m.x0 + (R() < 0.5 ? 1 : RW - 2)] = CRYPT.bones;
   }
   const reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++)
-    if (g[y][x] === 'f' && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
+    if (g[y][x] === TILE.caveFloor && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
   return { grid: g, pockets: [], shortcuts: [] };
 }
 
@@ -289,8 +290,8 @@ export function crypt(R, band, rockFor) {
 // bridges (shortcuts that fall); then, counting crumbling bridges as gone, any ground still cut off from the landing
 // gets a causeway dug to it, so nothing can ever be stranded.
 export function rifts(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = R() < 0.05 ? 'X' : 'f';
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = R() < 0.05 ? TILE.caveWall : TILE.caveFloor;
   const [ra, rb] = band.rivers, n = ra + Math.floor(R() * (rb - ra + 1)), rivers = [];
   for (let i = 0; i < n; i++) {
     const across = i % 2 === 0, cells = [];
@@ -301,29 +302,29 @@ export function rifts(R, band, rockFor) {
     }
     rivers.push({ across, cells });
   }
-  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = 'f';
-  g[0][SPAWN.x] = 'U';
-  const cross = (rv, k, t) => { for (const [x, y, kk] of rv.cells) if (kk === k || (t === 'f' && kk === k + 1)) g[y][x] = t; };
+  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = TILE.caveFloor;
+  g[0][SPAWN.x] = TILE.ladderUp;
+  const cross = (rv, k, t) => { for (const [x, y, kk] of rv.cells) if (kk === k || (t === TILE.caveFloor && kk === k + 1)) g[y][x] = t; };
   for (const rv of rivers) {
     const len = rv.across ? w - 2 : h - 2, [ca, cb] = band.causeways, [ka, kb] = band.crumbles;
-    for (let i = 0, m = ca + Math.floor(R() * (cb - ca + 1)); i < m; i++) cross(rv, 2 + Math.floor(R() * (len - 4)), 'f');   // a causeway, two wide
+    for (let i = 0, m = ca + Math.floor(R() * (cb - ca + 1)); i < m; i++) cross(rv, 2 + Math.floor(R() * (len - 4)), TILE.caveFloor);   // a causeway, two wide
     for (let i = 0, m = ka + Math.floor(R() * (kb - ka + 1)); i < m; i++) cross(rv, 2 + Math.floor(R() * (len - 4)), LAVA.crumble);
   }
   // nothing stranded: dig a causeway from each cut-off piece of ground to the nearest ground you can reach
   const solidOnly = new Set([LAVA.crumble]);
   for (let guard = 0; guard < 30; guard++) {
     const d = distances(g, SPAWN.x, SPAWN.y, solidOnly), cut = [], ok = [];
-    g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f') (d[y][x] < 0 ? cut : ok).push([x, y]); }));
+    g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor) (d[y][x] < 0 ? cut : ok).push([x, y]); }));
     if (!cut.length) break;
     const [ux, uy] = cut[0];
     let best = ok[0];
     for (const p of ok) if (Math.abs(p[0] - ux) + Math.abs(p[1] - uy) < Math.abs(best[0] - ux) + Math.abs(best[1] - uy)) best = p;
-    for (let x = Math.min(ux, best[0]); x <= Math.max(ux, best[0]); x++) if (g[uy][x] !== 'U') g[uy][x] = 'f';
-    for (let y = Math.min(uy, best[1]); y <= Math.max(uy, best[1]); y++) if (g[y][best[0]] !== 'U') g[y][best[0]] = 'f';
+    for (let x = Math.min(ux, best[0]); x <= Math.max(ux, best[0]); x++) if (g[uy][x] !== TILE.ladderUp) g[uy][x] = TILE.caveFloor;
+    for (let y = Math.min(uy, best[1]); y <= Math.max(uy, best[1]); y++) if (g[y][best[0]] !== TILE.ladderUp) g[y][best[0]] = TILE.caveFloor;
   }
   const reach = distances(g, SPAWN.x, SPAWN.y, solidOnly);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++)
-    if (g[y][x] === 'f' && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
+    if (g[y][x] === TILE.caveFloor && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
   return { grid: g, pockets: [], shortcuts: [] };
 }
 
@@ -332,7 +333,7 @@ export function rifts(R, band, rockFor) {
 // gold rock sealed in solid rock behind a crystal seal, and the three singing crystals that open it, each in a
 // different chamber (never cutting anything off either).
 export function geodes(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
   const chambers = [{ x: 3, y: 3, r: 3 }], [ca, cb] = band.chambers, n = ca + Math.floor(R() * (cb - ca + 1)), [ra, rb] = band.radius;
   for (let tries = 0; chambers.length < n + 1 && tries < 500; tries++) {
@@ -341,10 +342,10 @@ export function geodes(R, band, rockFor) {
     chambers.push({ x, y, r });
   }
   for (const c of chambers) for (let y = Math.floor(c.y - c.r - 1); y <= c.y + c.r + 1; y++) for (let x = Math.floor(c.x - c.r * 1.3 - 1); x <= c.x + c.r * 1.3 + 1; x++)
-    if (inside(x, y) && ((x - c.x) / 1.3) ** 2 + (y - c.y) ** 2 <= c.r * c.r + (R() - 0.5)) g[y][x] = 'f';
-  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = 'f';
-  g[0][SPAWN.x] = 'U';
-  const joined = [0], left = chambers.map((_, i) => i).slice(1), dig = (x, y) => { if (inside(x, y) && g[y][x] === 'X') g[y][x] = 'f'; };
+    if (inside(x, y) && ((x - c.x) / 1.3) ** 2 + (y - c.y) ** 2 <= c.r * c.r + (R() - 0.5)) g[y][x] = TILE.caveFloor;
+  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = TILE.caveFloor;
+  g[0][SPAWN.x] = TILE.ladderUp;
+  const joined = [0], left = chambers.map((_, i) => i).slice(1), dig = (x, y) => { if (inside(x, y) && g[y][x] === TILE.caveWall) g[y][x] = TILE.caveFloor; };
   while (left.length) {
     let best = null;
     for (const i of joined) for (const j of left) { const d = Math.hypot(chambers[i].x - chambers[j].x, chambers[i].y - chambers[j].y); if (!best || d < best[2]) best = [i, j, d]; }
@@ -362,19 +363,19 @@ export function geodes(R, band, rockFor) {
     for (let tries = 0; tries < 80 && !pockets.length; tries++) {
       const pw = 3, ph = 2, px = 2 + Math.floor(R() * (w - pw - 4)), py = 2 + Math.floor(R() * (h - ph - 4));
       let solid = true;
-      for (let y = py - 1; y <= py + ph && solid; y++) for (let x = px - 1; x <= px + pw && solid; x++) if (!inside(x, y) || g[y][x] !== 'X') solid = false;
+      for (let y = py - 1; y <= py + ph && solid; y++) for (let x = px - 1; x <= px + pw && solid; x++) if (!inside(x, y) || g[y][x] !== TILE.caveWall) solid = false;
       if (!solid) continue;
       const doors = [];
       for (let x = px; x < px + pw; x++) { doors.push([x, py - 1, x, py - 2]); doors.push([x, py + ph, x, py + ph + 1]); }
       for (let y = py; y < py + ph; y++) { doors.push([px - 1, y, px - 2, y]); doors.push([px + pw, y, px + pw + 1, y]); }
-      const reach = distances(g, SPAWN.x, SPAWN.y), ok = doors.filter(([, , bx, by]) => g[by]?.[bx] === 'f' && reach[by][bx] >= 0);
+      const reach = distances(g, SPAWN.x, SPAWN.y), ok = doors.filter(([, , bx, by]) => g[by]?.[bx] === TILE.caveFloor && reach[by][bx] >= 0);
       if (!ok.length) continue;
       const [sx, sy] = ok[Math.floor(R() * ok.length)];
       g[sy][sx] = CRYSTAL.seal;
       const cells = [];
-      for (let y = py; y < py + ph; y++) for (let x = px; x < px + pw; x++) { g[y][x] = 'f'; cells.push([x, y]); }
+      for (let y = py; y < py + ph; y++) for (let x = px; x < px + pw; x++) { g[y][x] = TILE.caveFloor; cells.push([x, y]); }
       const [va, vb] = band.vaultRocks;
-      for (let i = 0, m = Math.min(cells.length, va + Math.floor(R() * (vb - va + 1))); i < m; i++) { const [x, y] = cells.splice(Math.floor(R() * cells.length), 1)[0]; g[y][x] = '%'; }
+      for (let i = 0, m = Math.min(cells.length, va + Math.floor(R() * (vb - va + 1))); i < m; i++) { const [x, y] = cells.splice(Math.floor(R() * cells.length), 1)[0]; g[y][x] = TILE.goldRock; }
       pockets.push({ door: [sx, sy], x: px, y: py, w: pw, h: ph });
     }
     // the song: one crystal in each of three chambers (not the landing's)
@@ -386,16 +387,16 @@ export function geodes(R, band, rockFor) {
         for (let t = 0; t < 12; t++) if (stand(Math.round(c.x + (R() - 0.5) * c.r), Math.round(c.y + (R() - 0.5) * c.r * 0.8), CRYSTAL.song[placed])) { placed++; break; }
       }
       if (placed < 3) {   // not room for the song: the vault stays solid rock
-        g.forEach((row, y) => row.forEach((t, x) => { if (CRYSTAL.song.includes(t)) row[x] = 'f'; }));
-        const p = pockets.pop(); g[p.door[1]][p.door[0]] = 'X';
-        for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) g[y][x] = 'X';
+        g.forEach((row, y) => row.forEach((t, x) => { if (CRYSTAL.song.includes(t)) row[x] = TILE.caveFloor; }));
+        const p = pockets.pop(); g[p.door[1]][p.door[0]] = TILE.caveWall;
+        for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) g[y][x] = TILE.caveWall;
       }
     }
   }
   const reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] === 'f' && reach[y][x] < 0 && !pockets.some((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)) g[y][x] = 'X';
-    else if (g[y][x] === 'f' && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
+    if (g[y][x] === TILE.caveFloor && reach[y][x] < 0 && !pockets.some((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)) g[y][x] = TILE.caveWall;
+    else if (g[y][x] === TILE.caveFloor && !inLanding(x, y) && reach[y][x] >= 0 && R() < band.rocks) g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets, shortcuts: [] };
 }
@@ -404,14 +405,14 @@ export function geodes(R, band, rockFor) {
 // the landing. Ice can be walked, so nothing is cut off.
 export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }, tile = ICE.tile) {   // v389: tile, what the patches are (ice, or the Abyss' sinking sand)
   const open = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !inLanding(x, y)) open.push([x, y]); }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && !inLanding(x, y)) open.push([x, y]); }));
   for (let i = 0, n = pa + Math.floor(R() * (pb - pa + 1)); i < n && open.length; i++) {
     const front = [open[Math.floor(R() * open.length)]];
     for (let k = 0, m = sa + Math.floor(R() * (sb - sa + 1)); k < m && front.length; k++) {
       const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
-      if (g[y][x] !== 'f' || inLanding(x, y)) continue;
+      if (g[y][x] !== TILE.caveFloor || inLanding(x, y)) continue;
       g[y][x] = tile;
-      for (const [dx, dy] of DIRS) if (g[y + dy]?.[x + dx] === 'f') front.push([x + dx, y + dy]);
+      for (const [dx, dy] of DIRS) if (g[y + dy]?.[x + dx] === TILE.caveFloor) front.push([x + dx, y + dy]);
     }
   }
   return g;
@@ -423,17 +424,17 @@ export function freeze(g, R, { patches: [pa, pb], size: [sa, sb] }, tile = ICE.t
 // ground off is broken through toward the landing, so nothing is ever cut off. Rocks stand on floor and sand alike; a
 // rock on sand leaves sand when it breaks (under).
 export function dunes(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2, near = (x, y) => x <= 6 && y <= 5;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
-  g[0][SPAWN.x] = 'U';
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = TILE.caveFloor;
+  g[0][SPAWN.x] = TILE.ladderUp;
   const pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
   for (let i = 0, n = pick(band.ridges.count); i < n; i++) {
     let x = 3 + Math.floor(R() * (w - 6)), y = 3 + Math.floor(R() * (h - 6)), [dx, dy] = DIRS[Math.floor(R() * 4)];
     for (let k = 0, len = pick(band.ridges.length); k < len; k++) {
       if (inside(x, y) && !near(x, y)) {
-        g[y][x] = 'X';
-        if (R() < 0.3 && inside(x + dy, y + dx) && !near(x + dy, y + dx)) g[y + dx][x + dy] = 'X';   // a thicker stretch
+        g[y][x] = TILE.caveWall;
+        if (R() < 0.3 && inside(x + dy, y + dx) && !near(x + dy, y + dx)) g[y + dx][x + dy] = TILE.caveWall;   // a thicker stretch
       }
       if (R() < 0.3) [dx, dy] = R() < 0.5 ? [dy, dx] : [-dy, -dx];   // turns, but mostly runs on
       x += dx; y += dy;
@@ -442,30 +443,30 @@ export function dunes(R, band, rockFor) {
   for (let guard = 0; guard < 40; guard++) {   // break through to any sealed ground, toward the landing
     const d = distances(g, SPAWN.x, SPAWN.y);
     let cut = null;
-    for (let y = 1; y < h - 1 && !cut; y++) for (let x = 1; x < w - 1; x++) if (g[y][x] === 'f' && d[y][x] < 0) { cut = [x, y]; break; }
+    for (let y = 1; y < h - 1 && !cut; y++) for (let x = 1; x < w - 1; x++) if (g[y][x] === TILE.caveFloor && d[y][x] < 0) { cut = [x, y]; break; }
     if (!cut) break;
     let [x, y] = cut;
     while (d[y][x] < 0) {
       if (x !== SPAWN.x && (R() < 0.5 || y === SPAWN.y)) x += Math.sign(SPAWN.x - x); else y += Math.sign(SPAWN.y - y);
-      if (inside(x, y) && g[y][x] === 'X') g[y][x] = 'f';
+      if (inside(x, y) && g[y][x] === TILE.caveWall) g[y][x] = TILE.caveFloor;
     }
   }
   const open = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !near(x, y)) open.push([x, y]); }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && !near(x, y)) open.push([x, y]); }));
   let budget = Math.floor(open.length * band.sand.most);
   for (let i = 0, n = pick(band.sand.patches); i < n && budget > 0; i++) {   // the sinking sand, grown in patches
     const front = [open[Math.floor(R() * open.length)]];
     for (let k = 0, m = pick(band.sand.size); k < m && front.length && budget > 0; k++) {
       const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
-      if (g[y][x] !== 'f' || near(x, y)) continue;
+      if (g[y][x] !== TILE.caveFloor || near(x, y)) continue;
       g[y][x] = SAND; budget--;
-      for (const [ex, ey] of DIRS) if (g[y + ey]?.[x + ex] === 'f') front.push([x + ex, y + ey]);
+      for (const [ex, ey] of DIRS) if (g[y + ey]?.[x + ex] === TILE.caveFloor) front.push([x + ex, y + ey]);
     }
   }
   const under = {};
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     const t = g[y][x];
-    if ((t !== 'f' && t !== SAND) || inLanding(x, y) || R() > band.rocks) continue;
+    if ((t !== TILE.caveFloor && t !== SAND) || inLanding(x, y) || R() > band.rocks) continue;
     if (t === SAND) under[`${x},${y}`] = SAND;
     g[y][x] = rockFor(R(), false);
   }
@@ -477,7 +478,7 @@ export function dunes(R, band, rockFor) {
 export function sealCutOff(g) {
   const d = distances(g, SPAWN.x, SPAWN.y);
   let n = 0;
-  g.forEach((row, y) => row.forEach((t, x) => { if (isOpen(t) && d[y][x] < 0) { row[x] = 'X'; n++; } }));
+  g.forEach((row, y) => row.forEach((t, x) => { if (isOpen(t) && d[y][x] < 0) { row[x] = TILE.caveWall; n++; } }));
   return n;
 }
 
@@ -487,22 +488,22 @@ export function sealCutOff(g) {
 // an umbrite seam and a spot for its chest; its lever is set in a wall of another block, on a lane, at least `far`
 // steps away. Tombs are pockets (the ladder never hides in one). Blocks by the landing stay open.
 export function streets(R, band, rockFor) {
-  const { w, h } = band.size, T2 = band.tombs, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, T2 = band.tombs, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
   const lanes = (size) => { const at = [1]; for (;;) { const next = at[at.length - 1] + 2 + 5 + Math.floor(R() * 2); if (next + 2 > size - 2) break; at.push(next); } return at; };
   const cols = lanes(w), rows = lanes(h);
-  for (const x of cols) for (let y = 1; y < h - 1; y++) { g[y][x] = 'f'; g[y][x + 1] = 'f'; }
-  for (const y of rows) for (let x = 1; x < w - 1; x++) { g[y][x] = 'f'; g[y + 1][x] = 'f'; }
-  g[0][SPAWN.x] = 'U';
+  for (const x of cols) for (let y = 1; y < h - 1; y++) { g[y][x] = TILE.caveFloor; g[y][x + 1] = TILE.caveFloor; }
+  for (const y of rows) for (let x = 1; x < w - 1; x++) { g[y][x] = TILE.caveFloor; g[y + 1][x] = TILE.caveFloor; }
+  g[0][SPAWN.x] = TILE.ladderUp;
   const blocks = [];
   for (let i = 0; i < cols.length; i++) for (let j = 0; j < rows.length; j++) {
     const x0 = cols[i] + 2, y0 = rows[j] + 2, x1 = (cols[i + 1] ?? w - 1) - 1, y1 = (rows[j + 1] ?? h - 1) - 1;
     if (x1 >= x0 && y1 >= y0) blocks.push({ x0, y0, x1, y1 });
   }
-  const open = (b) => { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = 'f'; };
+  const open = (b) => { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = TILE.caveFloor; };
   const ring = (b) => { const out = []; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (x === b.x0 || x === b.x1 || y === b.y0 || y === b.y1) out.push([x, y]); return out; };
   const within = (bl, x, y) => x >= bl.x0 && x <= bl.x1 && y >= bl.y0 && y <= bl.y1;
-  const onLane = (x, y, bl) => DIRS.some(([a, b]) => inside(x + a, y + b) && !within(bl, x + a, y + b) && g[y + b][x + a] === 'f');   // a lane just outside the block
+  const onLane = (x, y, bl) => DIRS.some(([a, b]) => inside(x + a, y + b) && !within(bl, x + a, y + b) && g[y + b][x + a] === TILE.caveFloor);   // a lane just outside the block
   const sides = (b) => ring(b).filter(([x, y]) => !((x === b.x0 || x === b.x1) && (y === b.y0 || y === b.y1)));   // no corners
   const big = (b) => b.x1 - b.x0 >= 4 && b.y1 - b.y0 >= 3;
   const tombs = [], pockets = [], [ta, tb] = T2.count, want = ta + Math.floor(R() * (tb - ta + 1));
@@ -510,9 +511,9 @@ export function streets(R, band, rockFor) {
   for (const b of order) {
     if (b.x0 <= 5 && b.y0 <= 5) { open(b); b.kind = 'yard'; continue; }   // by the landing: open
     if (big(b) && tombs.length < want) {
-      open(b); for (const [x, y] of ring(b)) g[y][x] = 'X';
+      open(b); for (const [x, y] of ring(b)) g[y][x] = TILE.caveWall;
       const doors = sides(b).filter(([x, y]) => onLane(x, y, b));
-      if (!doors.length) { b.kind = 'rubble'; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = 'X'; continue; }
+      if (!doors.length) { b.kind = 'rubble'; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = TILE.caveWall; continue; }
       const [sx, sy] = doors[Math.floor(R() * doors.length)];
       g[sy][sx] = TOMB.seal;
       const cells = []; for (let y = b.y0 + 1; y < b.y1; y++) for (let x = b.x0 + 1; x < b.x1; x++) cells.push([x, y]);
@@ -525,9 +526,9 @@ export function streets(R, band, rockFor) {
     }
     const roll = R();
     if (big(b) && roll < 0.65) {   // a house: walls, a doorway onto a lane, now and then a wall knocked through
-      open(b); for (const [x, y] of ring(b)) g[y][x] = 'X';
+      open(b); for (const [x, y] of ring(b)) g[y][x] = TILE.caveWall;
       const doors = sides(b).filter(([x, y]) => onLane(x, y, b));
-      for (let k = 0, n = 1 + (R() < 0.35 ? 1 : 0); k < n && doors.length; k++) { const [x, y] = doors.splice(Math.floor(R() * doors.length), 1)[0]; g[y][x] = 'f'; }
+      for (let k = 0, n = 1 + (R() < 0.35 ? 1 : 0); k < n && doors.length; k++) { const [x, y] = doors.splice(Math.floor(R() * doors.length), 1)[0]; g[y][x] = TILE.caveFloor; }
       b.kind = 'house';
     } else if (roll < 0.85) { open(b); b.kind = 'yard'; }
     else b.kind = 'rubble';
@@ -537,17 +538,17 @@ export function streets(R, band, rockFor) {
     const spots = [];
     for (const b of blocks) {
       if (b === t.block || b.kind === 'yard' || b.kind === 'tomb') continue;
-      for (const [x, y] of sides(b)) if (g[y][x] === 'X' && onLane(x, y, b) && Math.abs(x - t.seal.x) + Math.abs(y - t.seal.y) >= T2.far && !(x <= 4 && y <= 4)) spots.push([x, y]);
+      for (const [x, y] of sides(b)) if (g[y][x] === TILE.caveWall && onLane(x, y, b) && Math.abs(x - t.seal.x) + Math.abs(y - t.seal.y) >= T2.far && !(x <= 4 && y <= 4)) spots.push([x, y]);
     }
     if (!spots.length) { g[t.seal.y][t.seal.x] = TOMB.open; t.lever = null; continue; }   // nowhere for a lever: the tomb stands open
     const [lx, ly] = spots[Math.floor(R() * spots.length)];
     g[ly][lx] = TOMB.lever; t.lever = { x: lx, y: ly };
   }
-  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = 'f';
+  for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) g[y][x] = TILE.caveFloor;
   // rocks on the lanes, in the houses and the yards (never inside a tomb: its seam is its own)
   const inTomb = (x, y) => tombs.some((t) => x > t.block.x0 && x < t.block.x1 && y > t.block.y0 && y < t.block.y1);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'f' || inLanding(x, y) || inTomb(x, y) || R() > band.rocks) continue;
+    if (g[y][x] !== TILE.caveFloor || inLanding(x, y) || inTomb(x, y) || R() > band.rocks) continue;
     g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets, shortcuts: [], features: { tombs: tombs.map(({ seal, chest, lever, cells }) => ({ seal, chest, lever, cells })) } };
@@ -557,11 +558,11 @@ export function streets(R, band, rockFor) {
 // seams, one tile wide, that wind from chamber to chamber along a spanning tree (nearest first), so every chamber joins
 // the landing. Rocks in the chambers and, more thinly, in the seams.
 export function veins(R, band, rockFor) {
-  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill('X'));
+  const { w, h } = band.size, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
-  const dig = (x, y) => { if (inside(x, y)) g[y][x] = 'f'; };
+  const dig = (x, y) => { if (inside(x, y)) g[y][x] = TILE.caveFloor; };
   for (let y = 1; y <= 4; y++) for (let x = 1; x <= 4; x++) dig(x, y);
-  g[0][SPAWN.x] = 'U';
+  g[0][SPAWN.x] = TILE.ladderUp;
   const [ca, cb] = band.chambers.count, [ra, rb] = band.chambers.radius, n = ca + Math.floor(R() * (cb - ca + 1)), centres = [[3, 3]];
   for (let tries = 0; centres.length <= n && tries < 500; tries++) {
     const rad = ra + R() * (rb - ra), cx = 3 + Math.floor(R() * (w - 6)), cy = 3 + Math.floor(R() * (h - 6));
@@ -590,8 +591,8 @@ export function veins(R, band, rockFor) {
   }
   sealCutOff(g);   // a ragged chamber edge cut off from the rest
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'f' || inLanding(x, y)) continue;
-    const seam = DIRS.filter(([a, b]) => g[y + b]?.[x + a] === 'f').length <= 2;   // a seam tile: open on two sides at most
+    if (g[y][x] !== TILE.caveFloor || inLanding(x, y)) continue;
+    const seam = DIRS.filter(([a, b]) => g[y + b]?.[x + a] === TILE.caveFloor).length <= 2;   // a seam tile: open on two sides at most
     if (R() < band.rocks * (seam ? 0.4 : 1)) g[y][x] = R() < (band.vein?.share || 0) ? band.vein.ore : rockFor(R(), false);   // a vein: umbrite
   }
   return { grid: g, pockets: [], shortcuts: [] };
@@ -602,27 +603,27 @@ export function veins(R, band, rockFor) {
 // on them, the ladder never there; reached by quenching the lava, systems/quench.js) or is joined back by a winding way
 // on dry ground broken through the lava toward the landing, so the floor always has a walk round.
 export function slag(R, band, rockFor) {
-  const { w, h } = band.size, L = band.lakes, g = Array.from({ length: h }, () => Array(w).fill('X'));
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
-  g[0][SPAWN.x] = 'U';
+  const { w, h } = band.size, L = band.lakes, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = TILE.caveFloor;
+  g[0][SPAWN.x] = TILE.ladderUp;
   const near = (x, y) => x <= 6 && y <= 5, pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
-  const open = []; g.forEach((row, y) => row.forEach((t, x) => { if (t === 'f' && !near(x, y)) open.push([x, y]); }));
+  const open = []; g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && !near(x, y)) open.push([x, y]); }));
   let budget = Math.floor(open.length * L.most);
   for (let i = 0, n = pick(L.count); i < n && budget > 0; i++) {   // the lakes
     const front = [open[Math.floor(R() * open.length)]];
     for (let k = 0, m = pick(L.size); k < m && front.length && budget > 0; k++) {
       const [x, y] = front.splice(Math.floor(R() * front.length), 1)[0];
-      if (g[y][x] !== 'f' || near(x, y)) continue;
+      if (g[y][x] !== TILE.caveFloor || near(x, y)) continue;
       g[y][x] = LAVA.tile; budget--;
-      for (const [a, b] of DIRS) if (g[y + b]?.[x + a] === 'f') front.push([x + a, y + b]);
+      for (const [a, b] of DIRS) if (g[y + b]?.[x + a] === TILE.caveFloor) front.push([x + a, y + b]);
     }
   }
   // the ground the lava cut off: the biggest few pieces are islands; the rest are joined back on dry ground
   const regions = [], seen = g.map((row) => row.map(() => false));
   g.forEach((row, y) => row.forEach((t, x) => {
-    if (t !== 'f' || seen[y][x]) return;
+    if (t !== TILE.caveFloor || seen[y][x]) return;
     const cells = [[x, y]]; seen[y][x] = true;
-    for (let i = 0; i < cells.length; i++) for (const [a, b] of DIRS) { const nx = cells[i][0] + a, ny = cells[i][1] + b; if (g[ny]?.[nx] === 'f' && !seen[ny][nx]) { seen[ny][nx] = true; cells.push([nx, ny]); } }
+    for (let i = 0; i < cells.length; i++) for (const [a, b] of DIRS) { const nx = cells[i][0] + a, ny = cells[i][1] + b; if (g[ny]?.[nx] === TILE.caveFloor && !seen[ny][nx]) { seen[ny][nx] = true; cells.push([nx, ny]); } }
     regions.push(cells);
   }));
   const main = regions.find((c) => c.some(([x, y]) => x === SPAWN.x && y === SPAWN.y));
@@ -632,15 +633,15 @@ export function slag(R, band, rockFor) {
     if (islands.includes(c)) continue;
     let [x, y] = c[0];   // break through to the main ground, toward the landing
     const reach = distances(g, SPAWN.x, SPAWN.y);
-    for (let guard = 0; guard < 200 && !(reach[y]?.[x] >= 0 && g[y][x] === 'f'); guard++) {
+    for (let guard = 0; guard < 200 && !(reach[y]?.[x] >= 0 && g[y][x] === TILE.caveFloor); guard++) {
       if (x !== SPAWN.x && (R() < 0.5 || y === SPAWN.y)) x += Math.sign(SPAWN.x - x); else y += Math.sign(SPAWN.y - y);
-      if (g[y][x] === LAVA.tile) g[y][x] = 'f';
+      if (g[y][x] === LAVA.tile) g[y][x] = TILE.caveFloor;
     }
   }
   for (const c of islands) for (const [x, y] of c) { noLadder.push(`${x},${y}`); if (R() < 0.45) g[y][x] = rockFor(R(), true); }   // ore out on the islands
   const reach = distances(g, SPAWN.x, SPAWN.y);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    if (g[y][x] !== 'f' || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
+    if (g[y][x] !== TILE.caveFloor || inLanding(x, y) || reach[y][x] < 0 || R() > band.rocks) continue;
     g[y][x] = rockFor(R(), false);
   }
   return { grid: g, pockets: [], shortcuts: [], noLadder };
@@ -651,9 +652,9 @@ export function slag(R, band, rockFor) {
 // side down the slope; outcrops of rock stand on the terraces. Ledges stop routes (data/mineTiles.js), so every
 // terrace joins the landing by its ramps.
 export function slopes(R, band, rockFor) {
-  const { w, h } = band.size, Tr = band.terraces, g = Array.from({ length: h }, () => Array(w).fill('X'));
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = 'f';
-  g[0][SPAWN.x] = 'U';
+  const { w, h } = band.size, Tr = band.terraces, g = Array.from({ length: h }, () => Array(w).fill(TILE.caveWall));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = TILE.caveFloor;
+  g[0][SPAWN.x] = TILE.ladderUp;
   const pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
   let y = 5, side = R() < 0.5 ? 0 : 1;   // the first ledge under the landing's terrace (rows 1 to 4)
   const clear = new Set();   // the ramps and the tiles just above and below them: never a rock
@@ -661,18 +662,18 @@ export function slopes(R, band, rockFor) {
     for (let x = 1; x < w - 1; x++) g[y][x] = LEDGE;
     for (let k = 0, n = pick(Tr.ramps); k < n; k++, side = 1 - side) {   // ramps, switching sides
       const half = Math.floor((w - 2) / 2), x0 = 1 + side * half + Math.floor(R() * (half - 2));
-      g[y][x0] = 'f'; g[y][x0 + 1] = 'f';
+      g[y][x0] = TILE.caveFloor; g[y][x0 + 1] = TILE.caveFloor;
       for (const a of [x0, x0 + 1]) for (const b of [y - 1, y, y + 1]) clear.add(`${a},${b}`);
     }
     y += 1 + pick(Tr.height);
   }
   for (let i = 0, n = 4 + Math.floor(R() * 4); i < n; i++) {   // outcrops on the terraces
     const x = 3 + Math.floor(R() * (w - 6)), yy = 2 + Math.floor(R() * (h - 4));
-    for (const [a, b] of [[0, 0], [1, 0], [0, 1]]) if (g[yy + b]?.[x + a] === 'f' && !inLanding(x + a, yy + b) && g[yy + b + 1]?.[x + a] !== LEDGE && g[yy + b - 1]?.[x + a] !== LEDGE) g[yy + b][x + a] = 'X';
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1]]) if (g[yy + b]?.[x + a] === TILE.caveFloor && !inLanding(x + a, yy + b) && g[yy + b + 1]?.[x + a] !== LEDGE && g[yy + b - 1]?.[x + a] !== LEDGE) g[yy + b][x + a] = TILE.caveWall;
   }
   sealCutOff(g);   // an outcrop that closed off a corner
   for (let yy = 1; yy < h - 1; yy++) for (let x = 1; x < w - 1; x++) {
-    if (g[yy][x] !== 'f' || inLanding(x, yy) || R() > band.rocks) continue;
+    if (g[yy][x] !== TILE.caveFloor || inLanding(x, yy) || R() > band.rocks) continue;
     if (clear.has(`${x},${yy}`)) continue;   // a ramp, and its mouths, stay clear
     g[yy][x] = rockFor(R(), false);
   }

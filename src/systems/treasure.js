@@ -25,6 +25,7 @@ import { dropGear } from './gearRolls.js';
 import { GEAR_DROPS } from '../data/affixes.js';
 import { giveKey } from './hidden.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
@@ -99,7 +100,7 @@ addLayer(60, (c) => { if (mapNow() === 'mine') blasts.forEach((k) => drawBlast(c
 // type places while laying out its floor (systems/floors.js) is kept; any number of chests can stand on one floor.
 export function placeChest(x, y, find = null) {
   MINE.chests[`${x},${y}`] = { x, y, find };
-  MAPS.mine.grid[y][x] = '$';
+  MAPS.mine.grid[y][x] = TILE.chest;
 }
 on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
   const Z = zoneOf(zone), g = MAPS.mine.grid, find = Z.finds?.[floor];   // v38: the cavern has loot chests only, more often; v67: so does the peak (v380: data/zones.js finds, chest; v394: only the Hollow has finds)
@@ -107,7 +108,7 @@ on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
   else if (!special && eff >= 10 && R() < Z.chest) {   // v367: no random chest in a camp or lair
     for (let guard = 0; guard < 200; guard++) {
       const x = 1 + Math.floor(R() * (g[0].length - 2)), y = 1 + Math.floor(R() * (g.length - 2));   // v366: the floor's own size
-      if (g[y][x] === 'f' && !(x <= 4 && y <= 4)) { placeChest(x, y); break; }
+      if (g[y][x] === TILE.caveFloor && !(x <= 4 && y <= 4)) { placeChest(x, y); break; }
     }
   }
 });
@@ -116,7 +117,7 @@ on('mine:floor', ({ floor, rng: R, zone, eff, special }) => {
 export function openChest(tx, ty) {
   const S = me(), key = tx === undefined ? Object.keys(MINE.chests)[0] : `${tx},${ty}`, c = MINE.chests[key];
   if (!c) return null;
-  MAPS.mine.grid[c.y][c.x] = 'f';
+  MAPS.mine.grid[c.y][c.x] = TILE.caveFloor;
   delete MINE.chests[key];
   emit('sfx', 'pickup');
   retile('mine', [[c.x, c.y]]);
@@ -142,7 +143,7 @@ export function openChest(tx, ty) {
 }
 
 addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
-  if (mapId !== 'mine' || tile !== '$') return false;
+  if (mapId !== 'mine' || tile !== TILE.chest) return false;
   openChest(tx, ty);
   return true;
 });

@@ -31,6 +31,7 @@ import { QUALITY } from '../data/quality.js';
 import { r } from '../render/pixel.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold } from '../core/format.js';
+import { TILE } from '../data/tiles.js';
 
 const ACCEPTS = {
   produce: (k) => k in PRODUCE || k in FORAGE,
@@ -97,7 +98,7 @@ on('day:start', (report) => {
 });
 
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId !== 'village' || tile !== 'J') return false;
+  if (mapId !== 'village' || tile !== TILE.festivalTable) return false;
   const f = festivalToday();
   if (f && festivalOpen()) { emit('ui:festival', f); return true; }
   if (f) { notify(`The ${f.name} runs ${hoursText()}.`); return true; }
@@ -131,7 +132,7 @@ addLayer(97, (c) => {
 export const hunt = { on: false, t: 0, found: 0, eggs: [] };
 const huntSpots = () => {
   const g = MAPS.village.grid, out = [];
-  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (!SOLID.has(g[y][x]) && g[y][x] !== 'E') out.push([x, y]);
+  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (!SOLID.has(g[y][x]) && g[y][x] !== TILE.exit) out.push([x, y]);
   return out;
 };
 export function startHunt(rand = Math.random) {
@@ -216,7 +217,7 @@ export function openMazeChest() {
   return f.maze.prize;
 }
 addInteraction(USE.fixture, ({ tile, mapId }) => {
-  if (mapId !== 'maze' || tile !== '$') return false;
+  if (mapId !== 'maze' || tile !== TILE.chest) return false;
   openMazeChest();
   return true;
 });

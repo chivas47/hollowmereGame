@@ -19,12 +19,13 @@ import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
 import { ITEMS } from '../data/items.js';
 import { drawTussocks, drawMurk, drawRoot } from '../render/briarwild.js';
+import { TILE } from '../data/tiles.js';
 
 const ID = B.map, SAP = ['#8a2f3a', '#c05a5a', '#3f5a2a'];
 const S_ = () => G.S.dusk.briar, cut = (k) => S_().roots.includes(k);
 const TUSSOCKS = MAPS[ID].grid.flatMap((row, y) => row.flatMap((t, x) => (t === TUSSOCK ? [[x, y]] : [])));
 // Where the woods' creatures come out: the maze's ground, not the camp, the Combs or the rhyme stone's glade.
-const GROUND = MAPS[ID].grid.flatMap((row, y) => row.flatMap((t, x) => (t === 'g' && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(r, x, y)) ? [[x, y]] : [])));
+const GROUND = MAPS[ID].grid.flatMap((row, y) => row.flatMap((t, x) => (t === TILE.grass && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(r, x, y)) ? [[x, y]] : [])));
 
 // What is under way, never saved.
 export const run = {};
@@ -35,10 +36,10 @@ reset();
 export function setBriar() {
   const b = S_(), g = MAPS[ID].grid;
   for (const k of ROOT_KEYS) { const [x, y] = ROOTS[k].at; g[y][x] = cut(k) ? ROOT_CUT : ROOT; }
-  B.heart.gate.forEach((row, i) => row.forEach(([x, y]) => { g[y][x] = b.roots.length > i && !(run.boss && i === B.heart.gate.length - 1) ? 'P' : BRIAR; }));
-  B.turn.gate.forEach(([x, y]) => { g[y][x] = cut('turn') ? 'P' : BRIAR; });
-  B.combs.nests.forEach(([x, y], i) => { g[y][x] = cut('combs') || run.nests[i] <= 0 ? 'P' : NEST; });
-  for (const [x, y] of TUSSOCKS) g[y][x] = run.sunk.has(`${x},${y}`) ? 'O' : TUSSOCK;
+  B.heart.gate.forEach((row, i) => row.forEach(([x, y]) => { g[y][x] = b.roots.length > i && !(run.boss && i === B.heart.gate.length - 1) ? TILE.path : BRIAR; }));
+  B.turn.gate.forEach(([x, y]) => { g[y][x] = cut('turn') ? TILE.path : BRIAR; });
+  B.combs.nests.forEach(([x, y], i) => { g[y][x] = cut('combs') || run.nests[i] <= 0 ? TILE.path : NEST; });
+  for (const [x, y] of TUSSOCKS) g[y][x] = run.sunk.has(`${x},${y}`) ? TILE.water : TUSSOCK;
   g[B.fire.y][B.fire.x] = b.fire ? FIRE_LIT : FIRE;
   g[B.heart.chest.y][B.heart.chest.x] = b.chest ? CHEST_OPEN : CHEST;
   B.caches.forEach(([x, y], i) => { g[y][x] = b.caches.includes(i) ? CHEST_OPEN : CHEST; });
@@ -172,7 +173,7 @@ function leave(side) {
 function sink(k) {
   const [x, y] = k.split(',').map(Number);
   run.sinking.delete(k); run.sunk.set(k, run.t + B.fen.rise);
-  MAPS[ID].grid[y][x] = 'O'; retile(ID, [[x, y]]);
+  MAPS[ID].grid[y][x] = TILE.water; retile(ID, [[x, y]]);
 }
 function fen(x, y) {
   const S = me(), k = `${x},${y}`;

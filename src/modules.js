@@ -282,6 +282,7 @@ export const GAME_MODULES = [
   './render/sea.js',
   './render/ponds.js',
   './data/vignettes.js',
+  './data/tiles.js',
   './data/bag.js',
   './render/itemIcons.js',
   './render/icons.js',

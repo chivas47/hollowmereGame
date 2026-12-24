@@ -7,13 +7,14 @@ import { distances } from '../hollowGen.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, openExits, rewardChest } from '../floorKit.js';
 import { emit, changed, notify } from '../../core/events.js';
+import { TILE } from '../../data/tiles.js';
 
 defineFloor('sunken', {
   layout({ g, roll }) {
     const d = distances(g, 2, 1), pools = [];
     g.forEach((row, y) => row.forEach((t, x) => {
       if (t !== WATER) return;
-      const shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => g[b]?.[a] === 'f' && d[b][a] > 8);
+      const shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => g[b]?.[a] === TILE.caveFloor && d[b][a] > 8);
       if (shore) pools.push([x, y, shore, d[shore[1]][shore[0]]]);
     }));
     if (!pools.length) return;

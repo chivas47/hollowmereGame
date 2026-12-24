@@ -8,6 +8,7 @@ import { MAPS, farmGrid, houseGrid, joinFarm } from '../data/maps.js';
 import { LAYOUTS, farmPlan } from '../data/layouts.js';
 import { forgetRoutes } from './routes.js';
 import { COOP } from '../data/upgrades.js';
+import { TILE } from '../data/tiles.js';
 
 export const layout = () => LAYOUTS[G.S.layout] || LAYOUTS.open;
 // v340 (roadmap 118b): this farm's size, land and perks (small or big by G.S.bigFarm).
@@ -22,7 +23,7 @@ function copyInto(grid, fresh, keep) {
   for (let y = 0; y < grid.length; y++) {
     grid[y].length = fresh[y].length;
     for (let x = 0; x < grid[y].length; x++) {
-      if (!(keep && grid[y][x] === 'Y' && fresh[y][x] === 'h')) grid[y][x] = fresh[y][x];
+      if (!(keep && grid[y][x] === TILE.placed && fresh[y][x] === TILE.boards)) grid[y][x] = fresh[y][x];
     }
   }
 }

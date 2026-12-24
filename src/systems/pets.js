@@ -17,6 +17,7 @@ import { tileOf, solidAt, tendsSoil } from './world.js';
 import { addItem } from './quality.js';
 import { WEATHER } from '../data/weather.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { TILE } from '../data/tiles.js';
 
 export const hearts = (p) => Math.floor((p?.friend || 0) / PET.heart);
 export const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', moving: false };   // exported for tests
@@ -119,7 +120,7 @@ addInteraction(USE.pet, (ctx) => { if (tendsSoil(ctx)) return false; const { tx,
 
 // The bowl: the can fills it, anything else shows the pet. USE.fixture, the band for things you open.
 addInteraction(USE.fixture, ({ tile, mapId, item }) => {
-  if (tile !== 'b' || mapId !== 'farm' || !G.S.pet) return false;
+  if (tile !== TILE.petBowl || mapId !== 'farm' || !G.S.pet) return false;
   if (item === 'can') fillBowl(); else emit('ui:pet');
   return true;
 });

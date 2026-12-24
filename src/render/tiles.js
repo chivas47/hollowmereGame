@@ -20,12 +20,12 @@ import { PAL } from '../data/seasons.js';
 import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
-import { FOOTBRIDGE } from '../data/scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
-import { CRYPT_ART, CRYPT_GROUND } from './crypts.js';   // 204
+import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
+import { TILE, tilesWith } from '../data/tiles.js';
 
 const SNOW = '#f2f6f8';
 
@@ -828,8 +828,8 @@ export const OBJECT_ART = { boathouse, storefront, lodge, helperhut, waystone, p
 // ---- Greenhouse interior (ignores seasons) ----
 export function drawGreenhouseFloor(g, x, y, t) {
   const X = x * T, Y = y * T, R = rng(x * 37 + y * 113);
-  if (ready(GREENHOUSE_SHEET.sheet)) return g.drawImage(sheet(GREENHOUSE_SHEET.sheet).img, (t === 'g' ? 0 : 1 + (x % 2)) * T, 0, T, T, X, Y, T, T);   // v89
-  if (t === 'g') {
+  if (ready(GREENHOUSE_SHEET.sheet)) return g.drawImage(sheet(GREENHOUSE_SHEET.sheet).img, (t === TILE.grass ? 0 : 1 + (x % 2)) * T, 0, T, T, X, Y, T, T);   // v89
+  if (t === TILE.grass) {
     r(g, X, Y, T, T, '#5a3b24');
     for (let i = 0; i < 4; i++) r(g, X + (R() * 14 | 0), Y + (R() * 14 | 0), 2, 1, '#6b4a2b');
     return;
@@ -885,7 +885,7 @@ function caveWall(g, x, y, p) {
 }
 // v39: lava, the vent's door and the forge.
 // 234: lava and ice run up to a cave's walls; a bridge that will fall has lava under it (render/caveSheets.js).
-const runsOn = (p, same) => (x, y) => { const t = p?.grid?.[y]?.[x]; return t === undefined || t === 'X' || same.has(t) || PROP_GROUND[t] === 'wall'; };
+const runsOn = (p, same) => (x, y) => { const t = p?.grid?.[y]?.[x]; return t === undefined || t === TILE.caveWall || same.has(t) || PROP_GROUND[t] === 'wall'; };
 const LAVA_SHEET = new Set([LAVA.tile, LAVA.crumble]), ICE_SHEET = new Set([ICE.tile]);
 const lava = (g, x, y, p) => lavaSheet(g, x, y, runsOn(p, LAVA_SHEET)), ice = (g, x, y, p) => iceSheet(g, x, y, runsOn(p, ICE_SHEET));
 function ventDoor(g, x, y, p) {
@@ -1177,7 +1177,7 @@ function grate(g, x, y, p) {
 }
 // v159 (roadmap 75c): the village's hedges, garden beds and benches.
 // 205: hedges run on up and down as well as along, leafier than the flat block they were, and beds have furrows.
-const HEDGE = 'ħ', HEDGE_LIGHT = [[2, 4], [7, 5], [12, 4], [4, 8], [10, 9], [14, 8], [1, 12], [7, 12], [12, 13]];
+const HEDGE = TILE.hedge, HEDGE_LIGHT = [[2, 4], [7, 5], [12, 4], [4, 8], [10, 9], [14, 8], [1, 12], [7, 12], [12, 13]];
 function hedge(g, x, y, p) {
   const X = x * T, Y = y * T, up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE;
   const top = up ? 0 : 2, end = down ? 16 : 15;
@@ -1478,9 +1478,9 @@ function bones(g, x, y) {   // a wall of stacked bones: rows of long bones, thei
 // v89: the things on cave and special tiles, without their ground (PROP_GROUND says what lies under each), so a
 // tile set can draw the ground (render/renderer.js). CAVE_ART draws both, as before.
 export const PROP_ART = {
-  '¢': cartTile, '§': bookStall, '¤': prizeMachine,
-  y: caveMouth, t: caveCrate, $: chest,
-  U: ladderUp, L: ladderDown, 'ǩ': crackedWall, 'ȵ': campfire, 'ȶ': caveWater, 'ɕ': bridge(true), 'ɟ': bridge(false), 'ɠ': ice, 'ɧ': smelter, 'ʉ': crystalPillar, 'ʏ': singing(0), 'ʐ': singing(1), 'ʒ': singing(2), 'ʑ': crystalSeal, 'ʎ': crystalAnvil, 'ʓ': hatch, 'ʔ': cursedChest, 'ɩ': rune(false), 'ɪ': rune(true), 'ɬ': cracking, 'ɫ': minerSpot, 'ʗ': bubblingPool, 'ʙ': songTablet, 'ʄ': cleatPeg, 'ɦ': (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
+  [TILE.travellingCart]: cartTile, [TILE.bookseller]: bookStall, [TILE.prizeMachine]: prizeMachine,
+  [TILE.farmCave]: caveMouth, [TILE.crate]: caveCrate, [TILE.chest]: chest,
+  [TILE.ladderUp]: ladderUp, [TILE.ladderDown]: ladderDown, [TILE.crackedWall]: crackedWall, [TILE.campfire]: campfire, [TILE.caveWater]: caveWater, [TILE.caveBridgeH]: bridge(true), [TILE.caveBridgeV]: bridge(false), [TILE.ice]: ice, [TILE.smelter]: smelter, [TILE.crystalPillar]: crystalPillar, [TILE.songLow]: singing(0), [TILE.songMiddle]: singing(1), [TILE.songHigh]: singing(2), [TILE.crystalSeal]: crystalSeal, [TILE.geodeAnvil]: crystalAnvil, [TILE.hatch]: hatch, [TILE.cursedChest]: cursedChest, [TILE.rune]: rune(false), [TILE.runeLit]: rune(true), [TILE.crackingFloor]: cracking, [TILE.miner]: minerSpot, [TILE.pool]: bubblingPool, [TILE.tablet]: songTablet, [TILE.icePeg]: cleatPeg, [TILE.icePegEmpty]: (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
   [FLOOD]: floodwater,   // v388
   [COOLED]: cooledSlag,   // v390
@@ -1488,44 +1488,31 @@ export const PROP_ART = {
   [LEDGE]: ledgeEdge,   // v392
   [FUMAROLE]: fumarole,   // v393
   [TOMB.seal]: tombSeal, [TOMB.open]: tombOpen, [TOMB.lever]: tombLever, [TOMB.pulled]: (g, x, y, p) => tombLever(g, x, y, p, true),   // v386
-  r: mineRock(null), c: mineRock('#d0874a'), i: mineRock('#c9ccd6'),
-  '%': mineRock('#e9c46a'), '*': mineRock('#9a7ae0'), '^': cavernDoor, '!': shaft,
-  '#': mineRock('#e9862a'), '~': lava, '>': ventDoor, '=': forgeAnvil,
-  '@': shrineDoor, '+': pedestal,
-  '|': fallenLog, '}': rubble, ';': grate, [SPRING]: hotSpring, '?': traderSpot,
-  '7': peakMouth, '8': shell, '9': basin, '<': altar, '`': lantern,
-  'ħ': hedge, 'ǧ': gardenBed, 'ƀ': bench, 'ɓ': (g, x, y) => sideBench(g, x, y, true), 'ɗ': (g, x, y) => sideBench(g, x, y, false), 'ɲ': pen,   // v159; v166 the pens; v356 side benches
-  'ʋ': reeds,   // v160
-  'ʂ': stall,   // v165
-  'ψ': weedClump, 'ɤ': headstone, 'ɮ': cryptRoof, 'ɯ': cryptFront, 'ɸ': railing, 'ʇ': deadTree,   // v303
-  'ʊ': oldChest, 'ʖ': oldChestOpen, 'ʞ': cryptDoor, 'ʡ': cryptDoorOpen, 'ʚ': coffin, 'ʛ': sarcophagus, 'ʜ': (g, x, y, p) => sarcophagus(g, x, y, p, true),   // 97a
-  'ʩ': gate, 'ʪ': (g, x, y, p) => gate(g, x, y, p, true), 'ʫ': sconce, 'ʬ': (g, x, y, p) => sconce(g, x, y, p, true), 'ʭ': lever, 'ʮ': (g, x, y, p) => lever(g, x, y, p, true),   // 97c
-  'ʯ': plaque, 'ʰ': spikePlate, 'ʱ': crumble, 'ʲ': pit, 'ʳ': brazier, 'ʴ': (g, x, y, p) => brazier(g, x, y, p, true), 'ʵ': bier, 'ʶ': (g, x, y, p) => bier(g, x, y, p, true), 'ʷ': bones,
+  [TILE.stoneRock]: mineRock(null), [TILE.copperRock]: mineRock('#d0874a'), [TILE.ironRock]: mineRock('#c9ccd6'),
+  [TILE.goldRock]: mineRock('#e9c46a'), [TILE.umbriteRock]: mineRock('#9a7ae0'), [TILE.cavernDoor]: cavernDoor, [TILE.shaft]: shaft,
+  [TILE.cinderRock]: mineRock('#e9862a'), [TILE.lava]: lava, [TILE.ventDoor]: ventDoor, [TILE.forge]: forgeAnvil,
+  [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
+  [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
+  [TILE.peakMouth]: peakMouth, [TILE.shell]: shell, [TILE.basin]: basin, [TILE.altar]: altar, [TILE.stoneLantern]: lantern,
+  [TILE.hedge]: hedge, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
+  [TILE.reeds]: reeds,   // v160
+  [TILE.marketStall]: stall,   // v165
+  [TILE.weeds]: weedClump, [TILE.headstone]: headstone, [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront, [TILE.railing]: railing, [TILE.deadTree]: deadTree,   // v303
+  [TILE.oldChest]: oldChest, [TILE.oldChestOpen]: oldChestOpen, [TILE.cryptDoor]: cryptDoor, [TILE.cryptDoorOpen]: cryptDoorOpen, [TILE.coffin]: coffin, [TILE.sarcophagus]: sarcophagus, [TILE.sarcophagusOpen]: (g, x, y, p) => sarcophagus(g, x, y, p, true),   // 97a
+  [TILE.gate]: gate, [TILE.gateOpen]: (g, x, y, p) => gate(g, x, y, p, true), [TILE.sconce]: sconce, [TILE.sconceLit]: (g, x, y, p) => sconce(g, x, y, p, true), [TILE.lever]: lever, [TILE.leverDown]: (g, x, y, p) => lever(g, x, y, p, true),   // 97c
+  [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
-export const PROP_GROUND = {
-  U: 'wall', '^': 'wall', '>': 'wall', 'ǩ': 'wall', 'ȵ': 'floor', 'ȶ': 'floor', 'ɕ': 'floor', 'ɟ': 'floor', 'ɠ': 'floor', 'ɧ': 'floor', 'ʉ': 'floor', 'ʏ': 'floor', 'ʐ': 'floor', 'ʒ': 'floor', 'ʑ': 'wall', 'ʎ': 'floor', 'ʓ': 'floor', 'ʔ': 'floor', 'ɩ': 'floor', 'ɪ': 'floor', 'ɬ': 'floor', 'ɫ': 'floor', 'ʗ': 'floor', 'ʙ': 'floor', 'ʄ': 'floor', 'ɦ': 'floor', [SAND]: 'floor', [SINKING]: 'floor', [SINKHOLE]: 'floor', [FLOOD]: 'floor', [COOLED]: 'floor', [VENT_GRATE]: 'floor', [LEDGE]: 'floor', [FUMAROLE]: 'floor', [TOMB.seal]: 'wall', [TOMB.open]: 'floor', [TOMB.lever]: 'wall', [TOMB.pulled]: 'wall', t: 'floor', $: 'floor', '!': 'floor', '=': 'floor', '+': 'floor', '?': 'floor',
-  '|': 'grass:29', '}': 'grass:23', ';': 'grass:37', '9': 'grass:41', '<': 'grass:43', '`': 'grass:47',
-  '¢': 'grass:53', '§': 'grass:59', '¤': 'grass:61', '8': 'sand',
-  'ħ': 'grass:67', 'ǧ': 'grass:71', 'ƀ': 'grass:73', 'ɓ': 'grass:73', 'ɗ': 'grass:73', 'ʋ': 'grass:79', 'β': 'grass:83', 'ʂ': 'grass:89', 'ɲ': 'grass:97',
-  'ψ': 'grass:109', 'ɤ': 'grass:113', 'ɮ': 'grass:127', 'ɯ': 'grass:131', 'ɸ': 'grass:137', 'ʇ': 'grass:139',   // v303
-  'ʊ': 'grass:149', 'ʖ': 'grass:149', 'ʞ': 'grass:151', 'ʡ': 'grass:151', 'ʚ': 'floor', 'ʛ': 'floor', 'ʜ': 'floor',   // 97a
-  'ʩ': 'floor', 'ʪ': 'floor', 'ʫ': 'wall', 'ʬ': 'wall', 'ʭ': 'wall', 'ʮ': 'wall', 'ʯ': 'wall', 'ʰ': 'floor', 'ʱ': 'floor', 'ʲ': 'floor',   // 97c
-  'ʳ': 'floor', 'ʴ': 'floor', 'ʵ': 'floor', 'ʶ': 'floor', 'ʷ': 'floor',
-  ...Object.fromEntries(Object.keys(BRIAR_ART).map((t) => [t, 'grass:157'])),   // 203
-  ...Object.fromEntries(Object.keys(YARD_ART).map((t) => [t, 'grass:163'])), ...CRYPT_GROUND,   // 204
-  ...Object.fromEntries(Object.keys(SCENERY_ART).map((t, i) => [t, `grass:${101 + 2 * i}`])),   // v195
-  [FOOTBRIDGE]: 'water',   // 205
-};
+export const PROP_GROUND = tilesWith('under');   // 238: data/tiles.js
 function propGround(t, g, x, y, p) {
   const k = PROP_GROUND[t];
-  if (t === '<' && p.theme === 'peak') return drawCaveFloor(g, x, y, p);   // the summit's altar is a chest
+  if (t === TILE.altar && p.theme === 'peak') return drawCaveFloor(g, x, y, p);   // the summit's altar is a chest
   if (k === 'wall') caveWall(g, x, y, p);
-  else if (k === 'floor') drawCaveFloor(g, x, y, t === 't' ? undefined : p);   // the farm cave's crate: always rock
+  else if (k === 'floor') drawCaveFloor(g, x, y, t === TILE.crate ? undefined : p);   // the farm cave's crate: always rock
   else if (k === 'sand') drawSand(g, x, y, p);
   else if (k === 'water') drawWater(g, x, y, p);
   else if (k) drawGrass(g, x, y, p, +k.split(':')[1]);
@@ -1533,10 +1520,10 @@ function propGround(t, g, x, y, p) {
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).
 const snowy = (x, y, p) => (p.snow ? 'snow' : '');
 export const PROP_VARIANT = {
-  '@': snowy, y: snowy, 7: snowy,
-  '+': (x) => Object.keys(SHRINE.pedestals).find((k) => SHRINE.pedestals[k] === x) || '',
-  8: (x, y) => String(Math.max(0, CHIMES.findIndex(([a, b]) => a === x && b === y))),
-  '<': (x, y, p) => (p.theme === 'peak' ? 'peak' : ''),
+  [TILE.shrineDoor]: snowy, [TILE.farmCave]: snowy, [TILE.peakMouth]: snowy,
+  [TILE.pedestal]: (x) => Object.keys(SHRINE.pedestals).find((k) => SHRINE.pedestals[k] === x) || '',
+  [TILE.shell]: (x, y) => String(Math.max(0, CHIMES.findIndex(([a, b]) => a === x && b === y))),
+  [TILE.altar]: (x, y, p) => (p.theme === 'peak' ? 'peak' : ''),
 };
 export const variantKey = (t, x, y, p) => { const v = PROP_VARIANT[t]?.(x, y, p); return v ? `${t}:${v}` : t; };
 // v89: a prop from the props sheet once it has loaded, else drawn in code; over a ground drawn by a tile set.
@@ -1544,10 +1531,10 @@ export const variantKey = (t, x, y, p) => { const v = PROP_VARIANT[t]?.(x, y, p)
 // 97b: the Duskmarch's tiles from dusk.png: the frame for a tile (variants spread by place), or -1.
 const pickOf = (x, y, n) => (((x * 7 + y * 13) ^ (x * y)) >>> 0) % n;
 const DUSK_PICK = {
-  'ψ': (x, y) => `weeds${pickOf(x, y, 3)}`, 'ɤ': (x, y) => `stone${pickOf(x, y, 5)}`, 'ʇ': (x, y) => `tree${pickOf(x, y, 3)}`,
-  'ɮ': (x, y) => `roof${cryptPart(x, y)}`, 'ɯ': (x, y) => `front${cryptPart(x, y)}`,
-  'ʞ': () => 'door', 'ʡ': () => 'doorOpen', 'ɸ': () => 'railing', 'ʊ': () => 'chest', 'ʖ': () => 'chestOpen',
-  'ʚ': () => 'coffin', 'ʛ': () => 'sarcophagus', 'ʜ': () => 'sarcophagusOpen',
+  [TILE.weeds]: (x, y) => `weeds${pickOf(x, y, 3)}`, [TILE.headstone]: (x, y) => `stone${pickOf(x, y, 5)}`, [TILE.deadTree]: (x, y) => `tree${pickOf(x, y, 3)}`,
+  [TILE.cryptRoof]: (x, y) => `roof${cryptPart(x, y)}`, [TILE.cryptFront]: (x, y) => `front${cryptPart(x, y)}`,
+  [TILE.cryptDoor]: () => 'door', [TILE.cryptDoorOpen]: () => 'doorOpen', [TILE.railing]: () => 'railing', [TILE.oldChest]: () => 'chest', [TILE.oldChestOpen]: () => 'chestOpen',
+  [TILE.coffin]: () => 'coffin', [TILE.sarcophagus]: () => 'sarcophagus', [TILE.sarcophagusOpen]: () => 'sarcophagusOpen',
 };
 // The frames of pieces.png a joined or varying surface is drawn from, bottom first (data/sprites.js PIECES_SHEET):
 // a variant picked by place, then its edges where it meets other ground (the same sides the code art draws).
@@ -1559,15 +1546,15 @@ export const PIECE_PICK = {
   [WATER]: (x, y, p) => [water(x, y, p)], [BRIDGE_H]: (x, y, p) => [water(x, y, p), 'bridgeH'], [BRIDGE_V]: (x, y, p) => [water(x, y, p), 'bridgeV'],
   [POOL]: (x, y, p) => [water(x, y, p), 'bubbles'], [FLOOD]: (x, y, p) => [`flood${pickOf(x, y, 4)}${joins(p, x, y, WATER_SHEET).up ? '' : 'e'}`],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
-  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], 'ʱ': (x, y) => [`crumble${pickOf(x, y, 4)}`], 'ᛒ': (x, y) => [`tussock${pickOf(x, y, 4)}`], 'ᛗ': (x, y) => [`mound${pickOf(x, y, 4)}`], 'ᛜ': (x, y) => [`flags${pickOf(x, y, 4)}`], 'ʷ': (x, y) => [`bones${pickOf(x, y, 4)}`],
-  [LEDGE]: (x) => [`ledge${x % 4}`], 'ʲ': (x, y) => [`pit${x % 3}${y % 2}`],
+  [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y) => [`tussock${pickOf(x, y, 4)}`], [TILE.mound]: (x, y) => [`mound${pickOf(x, y, 4)}`], [TILE.flags]: (x, y) => [`flags${pickOf(x, y, 4)}`], [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
+  [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
 // 205: snow on the hedges and garden beds (pieces.png has one frame for every season).
 function snowOn(g, t, x, y, p) {
   const X = x * T, Y = y * T;
-  if (t === 'ǧ') { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } return; }
+  if (t === TILE.gardenBed) { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } return; }
   if (t !== HEDGE) return;
   const side = p.grid?.[y - 1]?.[x] === HEDGE;
   if (!side) { r(g, X, Y + 1, T, 4, '#eef4f7'); r(g, X, Y + 5, T, 1, '#c4d2dc'); for (const a of [2, 9]) r(g, X + a, Y + 5, 3, 1, '#eef4f7'); }
@@ -1588,7 +1575,7 @@ export function drawProp(g, t, x, y, p) {
   if (j >= 0 && ready(V.sheet)) return g.drawImage(sheet(V.sheet).img, j * V.size, 0, V.size, V.size, x * T, y * T, V.size, V.size);
   PROP_ART[t](g, x, y, p);
 }
-export const CAVE_ART = Object.fromEntries([['X', caveWall], ...Object.entries(PROP_ART).map(([t, f]) => [t, (g, x, y, p) => { propGround(t, g, x, y, p); f(g, x, y, p); }])]);
+export const CAVE_ART = Object.fromEntries([[TILE.caveWall, caveWall], ...Object.entries(PROP_ART).map(([t, f]) => [t, (g, x, y, p) => { propGround(t, g, x, y, p); f(g, x, y, p); }])]);
 
 // v22 farm layouts: quarry floor and sand.
 export function drawQuarry(g, x, y, p) {
@@ -1615,12 +1602,12 @@ function pattern(g, X, Y, d, wall) {
   else if (d.pattern === 'sprig') { r(g, X + 5, Y + 4, 1, 6, a); r(g, X + 3, Y + 5, 2, 1, a); r(g, X + 6, Y + 7, 2, 1, a); }
   else if (d.pattern === 'brick') { [0, 5, 10].forEach((o, i) => { r(g, X, Y + o + 4, T, 1, a); r(g, X + (i % 2 ? 4 : 10), Y + o, 1, 4, a); }); }
 }
-const ON_WALL = new Set(['I', '_', 'ʌ']);   // the wall and what hangs on it
+const ON_WALL = new Set([TILE.wall, TILE.phone, TILE.atticLadder]);   // the wall and what hangs on it
 export function drawHouseTile(g, x, y, t, below, walls, floors, decor) {
   const X = x * T, Y = y * T;
-  if (t === '.') { r(g, X, Y, T, T, '#14100c'); return; }
+  if (t === TILE.outside) { r(g, X, Y, T, T, '#14100c'); return; }
   if (ON_WALL.has(t)) {   // v47: the phone hangs on a wall face (v172: and the attic ladder)
-    if (below && !ON_WALL.has(below) && below !== '.') {   // v299: what hangs on a wall is wall, so the top above it stays a top   // the wall's face (v87: from the wallpaper sheet once it has loaded)
+    if (below && !ON_WALL.has(below) && below !== TILE.outside) {   // v299: what hangs on a wall is wall, so the top above it stays a top   // the wall's face (v87: from the wallpaper sheet once it has loaded)
       if (ready(DECOR_SHEETS.walls)) return g.drawImage(sheet(DECOR_SHEETS.walls).img, (walls[decor.wall] ? decor.wall : 0) * T, 0, T, T, X, Y, T, T);
       pattern(g, X, Y, walls[decor.wall] || walls[0], true); r(g, X, Y + 14, T, 2, '#3f3226'); return;
     }
@@ -1629,7 +1616,7 @@ export function drawHouseTile(g, x, y, t, below, walls, floors, decor) {
   }
   if (ready(DECOR_SHEETS.floors)) g.drawImage(sheet(DECOR_SHEETS.floors).img, (floors[decor.floor] ? decor.floor : 0) * T, 0, T, T, X, Y, T, T);   // v87
   else pattern(g, X, Y, floors[decor.floor] || floors[0], false);
-  if (t === 'E') { r(g, X + 2, Y + 3, 12, 10, '#8a5a32'); r(g, X + 3, Y + 4, 10, 8, '#b5452f'); }   // doormat
+  if (t === TILE.exit) { r(g, X + 2, Y + 3, 12, 10, '#8a5a32'); r(g, X + 3, Y + 4, 10, 8, '#b5452f'); }   // doormat
 }
 // v299: a bed seen from above and in front, readable at a glance: a panelled headboard with turned posts reaching up
 // the wall, plump pillows, the sheet folded back over a patchwork quilt that drapes over the sides, a footboard.
@@ -1672,22 +1659,22 @@ export function drawBed(c, X, Y, W, H, quilt, wood) {
 }
 export const HOUSE_ART = {
   // v173: the dining room's long table: a polished top, an edge, chairs drawn at its long sides.
-  'ŧ': (g, x, y, m) => {
-    const X = x * T, Y = y * T, top = m[y - 1]?.[x] !== 'ŧ';
+  [TILE.diningTable]: (g, x, y, m) => {
+    const X = x * T, Y = y * T, top = m[y - 1]?.[x] !== TILE.diningTable;
     r(g, X, Y + (top ? 4 : 0), T, top ? 12 : 12, '#8a5a32'); r(g, X, Y + (top ? 4 : 0), T, 2, '#b0804a');
     if (!top) r(g, X, Y + 11, T, 2, '#5c371e');
     r(g, X + 5, top ? Y : Y + 13, 6, 3, '#6e4626');
     if (top && x % 2) r(g, X + 6, Y + 7, 4, 3, '#f4ead2');
   },
   // v172: the attic ladder: rails and rungs on a wall face, or a hatch in the attic floor's edge.
-  'ʌ': (g, x, y, m) => {
+  [TILE.atticLadder]: (g, x, y, m) => {
     const X = x * T, Y = y * T;
-    if (m[y + 1]?.[x] === '.') { r(g, X + 2, Y + 3, 12, 10, '#3f3226'); r(g, X + 3, Y + 4, 10, 8, '#14100c'); for (let i = 0; i < 3; i++) r(g, X + 4, Y + 5 + i * 3, 8, 1, '#8a5a32'); return; }
+    if (m[y + 1]?.[x] === TILE.outside) { r(g, X + 2, Y + 3, 12, 10, '#3f3226'); r(g, X + 3, Y + 4, 10, 8, '#14100c'); for (let i = 0; i < 3; i++) r(g, X + 4, Y + 5 + i * 3, 8, 1, '#8a5a32'); return; }
     r(g, X + 3, Y, 2, T, '#8a5a32'); r(g, X + 11, Y, 2, T, '#8a5a32'); for (let i = 0; i < 4; i++) r(g, X + 3, Y + 2 + i * 4, 10, 1, '#a5753f');
   },
   // v299: the wall telephone: a wooden box with two brass bells, the mouthpiece, the handset on its hook and its curled
   // cord, the crank at the side and a little writing shelf.
-  _: (g, x, y) => {
+  [TILE.phone]: (g, x, y) => {
     const X = x * T, Y = y * T, K = '#1f1812', W1 = '#8a5a32', W2 = '#b0804a', W0 = '#3f2a18', BR = '#e9c46a', BD = '#a57a2a';
     r(g, X + 12, Y + 2, 1, 10, 'rgba(0,0,0,.16)');                                          // its shadow on the wall
     r(g, X + 4, Y + 1, 8, 11, W0); r(g, X + 5, Y + 2, 6, 9, W1); r(g, X + 5, Y + 2, 6, 1, W2);   // the box
@@ -1700,10 +1687,10 @@ export const HOUSE_ART = {
     r(g, X + 12, Y + 5, 1, 3, W0); r(g, X + 13, Y + 7, 1, 1, W0); r(g, X + 13, Y + 6, 1, 1, '#c9ccd6');   // the crank
     r(g, X + 4, Y + 11, 8, 2, '#6e4626'); r(g, X + 4, Y + 11, 8, 1, '#a5753f'); r(g, X + 9, Y + 10, 2, 1, '#f4ead2');   // shelf, a note
   },
-  Z: (g, x, y, m) => { if (m[y - 1]?.[x] !== 'Z') drawBed(g, x * T, y * T, T, T * 2, '#5f8fb5', '#7a4a2a'); },   // v299: the whole bed from its head
-  l: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 6, Y + 8, 4, 7, '#6e4626'); r(g, X + 2, Y + 3, 12, 6, '#8a5a32'); r(g, X + 3, Y + 3, 5, 5, '#f4ead2'); r(g, X + 8, Y + 3, 5, 5, '#e8dcc0'); r(g, X + 7, Y + 3, 1, 5, '#b5452f'); },
-  n: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#a5753f'); r(g, X, Y + 2, T, 3, '#d9caa6'); r(g, X + 3, Y + 8, 10, 6, '#8a5a32'); r(g, X + 7, Y + 10, 2, 1, '#e9c46a'); },
-  o: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#5f6870'); r(g, X + 2, Y + 3, 4, 2, '#2b211a'); r(g, X + 9, Y + 3, 4, 2, '#2b211a'); r(g, X + 3, Y + 8, 10, 6, '#3f4850'); r(g, X + 4, Y + 9, 8, 1, '#e8862a'); },
-  x: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 1, Y + 4, 14, 10, '#c9955a'); r(g, X + 3, Y + 6, 10, 6, '#f4ead2'); [3, 6, 9, 12].forEach((o) => r(g, X + o, Y + 4, 1, 10, '#a5753f')); },
-  v: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 2, Y + 3, 12, 12, '#8a5a32'); r(g, X + 1, Y + 6, 14, 6, '#8a5a32'); r(g, X + 1, Y + 5, 14, 1, '#5c371e'); r(g, X + 1, Y + 12, 14, 1, '#5c371e'); r(g, X + 7, Y + 8, 2, 2, '#3f3226'); },
+  [TILE.bed]: (g, x, y, m) => { if (m[y - 1]?.[x] !== TILE.bed) drawBed(g, x * T, y * T, T, T * 2, '#5f8fb5', '#7a4a2a'); },   // v299: the whole bed from its head
+  [TILE.catalogue]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 6, Y + 8, 4, 7, '#6e4626'); r(g, X + 2, Y + 3, 12, 6, '#8a5a32'); r(g, X + 3, Y + 3, 5, 5, '#f4ead2'); r(g, X + 8, Y + 3, 5, 5, '#e8dcc0'); r(g, X + 7, Y + 3, 1, 5, '#b5452f'); },
+  [TILE.fridge]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#a5753f'); r(g, X, Y + 2, T, 3, '#d9caa6'); r(g, X + 3, Y + 8, 10, 6, '#8a5a32'); r(g, X + 7, Y + 10, 2, 1, '#e9c46a'); },
+  [TILE.stove]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#5f6870'); r(g, X + 2, Y + 3, 4, 2, '#2b211a'); r(g, X + 9, Y + 3, 4, 2, '#2b211a'); r(g, X + 3, Y + 8, 10, 6, '#3f4850'); r(g, X + 4, Y + 9, 8, 1, '#e8862a'); },
+  [TILE.crib]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 1, Y + 4, 14, 10, '#c9955a'); r(g, X + 3, Y + 6, 10, 6, '#f4ead2'); [3, 6, 9, 12].forEach((o) => r(g, X + o, Y + 4, 1, 10, '#a5753f')); },
+  [TILE.casks]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 2, Y + 3, 12, 12, '#8a5a32'); r(g, X + 1, Y + 6, 14, 6, '#8a5a32'); r(g, X + 1, Y + 5, 14, 1, '#5c371e'); r(g, X + 1, Y + 12, 14, 1, '#5c371e'); r(g, X + 7, Y + 8, 2, 2, '#3f3226'); },
 };

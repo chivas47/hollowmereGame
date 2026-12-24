@@ -6,6 +6,7 @@
 // Artifacts. Stardew's sell prices by role: rusty spoon 25, glass shards 20, arrowhead and amphora 40, chewing
 // stick 50, ancient doll 60, nautilus fossil 80, bone flute and anchor 100, palm fossil 100, elvish jewelry 200,
 // dinosaur egg 350, golden mask 500.
+import { TILE } from './tiles.js';
 export const ARTIFACTS = {
   tinspoon:    { name: 'Tarnished spoon',  sell: 25,  artifact: true },
   seaglass:    { name: 'Sea glass',        sell: 20,  artifact: true },
@@ -35,7 +36,7 @@ export const SPOTS = {
   forest:   [['claysherd', 3], ['strawdoll', 3], ['fernfossil', 3], ['tinspoon', 2], ['geode', 3]],
   mountain: [['flintpoint', 3], ['bonewhistle', 3], ['hornedskull', 2], ['tinspoon', 2], ['frostgeode', 3]],
 };
-export const SPOT_TILES = ['g', 'z'];
+export const SPOT_TILES = [TILE.grass, TILE.sand];
 export const SPOT_ENERGY = 2;
 export const ELDER_EGG = 0.02;   // chance per dig (Stardew's dinosaur egg is a rare artifact spot find)
 // Cracking a geode at Bram's sometimes turns up an old thing too (Stardew: artifact troves and omni geodes).

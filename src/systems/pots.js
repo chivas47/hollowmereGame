@@ -17,11 +17,12 @@ import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
 import { useEnergy } from './world.js';
 import { addItem } from './quality.js';
+import { TILE } from '../data/tiles.js';
 
 const MAP = 'wilds';
 const key = (x, y) => `${x},${y}`;
 const roll = (table) => { let v = Math.random() * table.reduce((a, row) => a + row[1], 0); for (const row of table) { v -= row[1]; if (v <= 0) return row; } return table[0]; };
-const water = (x, y) => MAPS[MAP].grid[y]?.[x] === 'O';
+const water = (x, y) => MAPS[MAP].grid[y]?.[x] === TILE.water;
 
 // ---- Crab pots ----
 export function placePot(x, y) {

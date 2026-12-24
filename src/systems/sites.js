@@ -18,22 +18,23 @@ import { POND, SLIME_PEN } from '../data/ponds.js';
 import { HELPER_HUT, WAYSTONES } from '../data/helpers.js';
 import { STATUE } from '../data/statue.js';
 import { affordable } from './upgrades.js';
+import { TILE } from '../data/tiles.js';
 
 // tile: what the building writes into the grid. art: render/tiles.js OBJECT_ART. placed: the player picks the spot.
 export const SITES = {
-  coop:       { def: COOP,       tile: 'C', art: 'coop',       name: 'Chicken coop' },
-  barn:       { def: BARN,       tile: 'A', art: 'barn',       name: 'Barn' },
-  greenhouse: { def: GREENHOUSE, tile: 'G', art: 'greenhouse', name: 'Greenhouse' },
-  stable:     { def: STABLE,     tile: 'N', art: 'stable',     name: 'Stable' },
-  shed:       { def: SHED,       tile: 's', art: 'shed',       name: 'Shed', placed: true },
-  mill:       { def: MILL,       tile: 'm', art: 'mill',       name: 'Mill', placed: true },
-  clocktower: { def: CLOCK,      tile: 'k', art: 'clocktower', name: 'Clock tower', placed: true },
-  pond:       { def: POND,       tile: 'u', art: 'pond',       name: 'Fish pond', placed: true },     // v31
-  slimepen:   { def: SLIME_PEN,  tile: 'j', art: 'slimepen',   name: 'Slime pen', placed: true },
-  helperhut:  { def: HELPER_HUT, tile: 'a', art: 'helperhut',  name: 'Helper hut', placed: true },   // v32
-  wayhollow:  { def: WAYSTONES.wayhollow,  tile: 'e', art: 'waystone', name: 'Hollow waystone', placed: true },
-  wayvillage: { def: WAYSTONES.wayvillage, tile: 'd', art: 'waystone', name: 'Village waystone', placed: true },
-  statue:     { def: STATUE, tile: 'ʘ', art: 'statue', name: 'Fortune statue', placed: true },   // v169 (roadmap 75m)
+  coop:       { def: COOP,       tile: TILE.coop, art: 'coop',       name: 'Chicken coop' },
+  barn:       { def: BARN,       tile: TILE.barn, art: 'barn',       name: 'Barn' },
+  greenhouse: { def: GREENHOUSE, tile: TILE.greenhouse, art: 'greenhouse', name: 'Greenhouse' },
+  stable:     { def: STABLE,     tile: TILE.stable, art: 'stable',     name: 'Stable' },
+  shed:       { def: SHED,       tile: TILE.shed, art: 'shed',       name: 'Shed', placed: true },
+  mill:       { def: MILL,       tile: TILE.mill, art: 'mill',       name: 'Mill', placed: true },
+  clocktower: { def: CLOCK,      tile: TILE.clockTower, art: 'clocktower', name: 'Clock tower', placed: true },
+  pond:       { def: POND,       tile: TILE.fishPond, art: 'pond',       name: 'Fish pond', placed: true },     // v31
+  slimepen:   { def: SLIME_PEN,  tile: TILE.slimePen, art: 'slimepen',   name: 'Slime pen', placed: true },
+  helperhut:  { def: HELPER_HUT, tile: TILE.helperHut, art: 'helperhut',  name: 'Helper hut', placed: true },   // v32
+  wayhollow:  { def: WAYSTONES.wayhollow,  tile: TILE.waystoneHollow, art: 'waystone', name: 'Hollow waystone', placed: true },
+  wayvillage: { def: WAYSTONES.wayvillage, tile: TILE.waystoneVillage, art: 'waystone', name: 'Village waystone', placed: true },
+  statue:     { def: STATUE, tile: TILE.statue, art: 'statue', name: 'Fortune statue', placed: true },   // v169 (roadmap 75m)
 };
 const farm = MAPS.farm;
 const OFF = -99;   // a footprint that is nowhere yet
@@ -66,7 +67,7 @@ export function placeBuilding(key) {
   farm.objects = farm.objects.filter((o) => o.site !== key);
   if ((state === true || (state === 'pending' && s.placed)) && fp.x !== OFF) {
     for (let y = fp.y; y < fp.y + fp.h; y++) for (let x = fp.x; x < fp.x + fp.w; x++) {
-      written[key].push([x, y, farm.grid[y][x] === s.tile ? 'g' : farm.grid[y][x]]);
+      written[key].push([x, y, farm.grid[y][x] === s.tile ? TILE.grass : farm.grid[y][x]]);
       farm.grid[y][x] = s.tile; delete G.S.soil[`${x},${y}`];
     }
     farm.objects.push({ art: state === true ? s.art : 'scaffold', x: fp.x, y: fp.y, w: fp.w, h: fp.h, site: key });
@@ -119,7 +120,7 @@ export function noFit(key, x, y) {
   for (const [tx, ty] of tiles) {
     const k = `${tx},${ty}`, d = S.debris?.[k];
     if (mine(tx, ty)) continue;
-    if (farm.grid[ty][tx] !== 'g' && !(d && farm.grid[ty][tx] === 'Y')) return 'It needs open grass: no water, trees, paths or buildings in the way.';
+    if (farm.grid[ty][tx] !== TILE.grass && !(d && farm.grid[ty][tx] === TILE.placed)) return 'It needs open grass: no water, trees, paths or buildings in the way.';
     if (S.soil[k]?.crop) return 'Something is growing there.';   // empty tilled soil is cleared by the build (v34)
     if (S.placed[k]) return 'Something you placed is in the way.';
     if (d && !DEBRIS[d.kind]?.walk) return `Clear the ${DEBRIS[d.kind].name.toLowerCase()} first.`;
@@ -128,14 +129,14 @@ export function noFit(key, x, y) {
   for (const [tx, ty] of yard) {
     if (mine(tx, ty)) continue;
     const t = farm.grid[ty][tx];
-    if (!['g', 'q', 'z', 'P'].includes(t) && !(t === 'Y' && S.debris?.[`${tx},${ty}`])) return 'The yard in front needs open ground too.';
+    if (![TILE.grass, TILE.stoneFloor, TILE.sand, TILE.path].includes(t) && !(t === TILE.placed && S.debris?.[`${tx},${ty}`])) return 'The yard in front needs open ground too.';
     if (S.placed[`${tx},${ty}`] || S.soil[`${tx},${ty}`]) return 'The yard in front must be free of soil and placed things.';
   }
   for (const d of others(key)) {
     if (tiles.some(([tx, ty]) => inYard(tx, ty, d.yard))) return 'That is another building\'s yard.';
     if (yard.some(([tx, ty]) => inRect(tx, ty, d.footprint))) return 'Its yard would run into another building.';
   }
-  if (sh.home && !['g', 'P'].includes(farm.grid[sh.home.y]?.[sh.home.x])) return 'The horse needs open ground in front of the stable.';
+  if (sh.home && ![TILE.grass, TILE.path].includes(farm.grid[sh.home.y]?.[sh.home.x])) return 'The horse needs open ground in front of the stable.';
   const px = Math.floor(S.x / T), py = Math.floor(S.y / T);
   if (inRect(px, py, sh.fp)) return 'Step out of the way first.';
   return null;
@@ -186,7 +187,7 @@ export function findSite(key) {
 addInteraction(USE.placing, ({ tx, ty, tile, mapId }) => {
   const g = G.siting;
   if (!g) return false;
-  if (tile === 'K' || tile === ']') { cancelSiting(); return true; }   // v46: or the carpentry door
+  if (tile === TILE.workbench || tile === TILE.carpentry) { cancelSiting(); return true; }   // v46: or the carpentry door
   if (mapId !== 'farm') { notify('Go to the farm to place it.'); return true; }
   if (siteAt(g.key, g.mode, tx, ty)) G.siting = null;
   return true;

@@ -12,6 +12,7 @@ import { RAIN_WEATHERS } from '../data/schedules.js';
 import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeather.js';
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
 import { rng } from '../render/pixel.js';
+import { TILE } from '../data/tiles.js';
 
 const wet = (w) => RAIN_WEATHERS.includes(w);
 // Washing is out: a dry day, in the daytime.
@@ -38,7 +39,7 @@ export function puddlesOn(key) {
   if (map && PUDDLES.maps.includes(key)) {
     const R = rng((map.salt || 1) * 31 + 7);
     map.grid.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === 'P' && !SOLID.has(map.grid[y + 1]?.[x]) && R() < PUDDLES.per / 100) out.push({ x: x * T + 2 + ((R() * 4) | 0), y: y * T + 5 + ((R() * 6) | 0), w: 9 + ((R() * 5) | 0), beat: R() });
+      if (ch === TILE.path && !SOLID.has(map.grid[y + 1]?.[x]) && R() < PUDDLES.per / 100) out.push({ x: x * T + 2 + ((R() * 4) | 0), y: y * T + 5 + ((R() * 6) | 0), w: 9 + ((R() * 5) | 0), beat: R() });
     }));
   }
   pools.set(key, out);
