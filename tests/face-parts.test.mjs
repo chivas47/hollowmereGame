@@ -21,7 +21,7 @@ test('a look without face fields has round eyes in the old eye colour, soft brow
   assert.ok(!PERSON.layers.some((b) => b.startsWith('body') && b.endsWith('|eye')), 'the eyes left the body');
 });
 
-test('brows (242): soft unless picked, none only when None is picked, an unknown one soft', () => {
+test('brows (245): soft unless picked, none only when None is picked, an unknown one soft', () => {
   assert.equal(lookOf({}).brows, 'soft'); assert.equal(lookOf({ small: true }).brows, 'soft');
   assert.equal(lookOf({ brows: '' }).brows, null);
   assert.equal(lookOf({ brows: 'thick' }).brows, 'thick'); assert.equal(lookOf({ brows: 'wings' }).brows, 'soft');

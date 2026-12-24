@@ -19,6 +19,34 @@ export const DATE_LINES = {
   corvin: ['Made you something. Do not make a fuss.', 'The forge is too quiet when you are not around.'],
 };
 
+// 244: the two questions that matter most, answered in their own words (systems/npcs.js giveBouquet, givePendant).
+// yes, again (a second bouquet), early (not enough hearts yet); marry, notYet (hearts), noRoom (the farmhouse is too small).
+export const ANSWERS = {
+  ines: { yes: 'Oh. Clover, and the blue ones. You asked somebody what the bees like. Yes, {name}. I have been hoping, very quietly, for weeks.', again: 'More flowers? The bees will think that it is them you are courting. You have me already.', early: 'They are lovely. I am going red, look. Not yet. Let us get to know each other a little more first.',
+    marry: 'I told the bees this morning that you might ask. You have to tell them first, or they leave. They stayed. So do I. Yes.', notYet: 'It is the colour of heather honey. Oh, {name}. Slowly. The good honey is always slow. Ask me again.', noRoom: 'Yes! Yes. But where would I put my boots? There is hardly room in there for yours. Talk to Bram about the house.' },
+  odile: { yes: 'Flowers. For me. ...I am not good at this. Yes. There, I have said it. Do not make me say it twice.', again: 'I said yes the first time. I meant it. I do not need reminding.', early: 'No. Not no for ever. No for now. Keep them in water.',
+    marry: 'I had a speech. In case. I have forgotten it. Yes. That was the end of it, anyway.', notYet: 'Put it away. Not because of you. The tide is not right. You will know when.', noRoom: 'Yes. But I have eleven nets and you have one room. Get Bram. Then ask when.' },
+  tavi: { yes: 'I had this marked as "unlikely"! In PENCIL! Yes! Yes. I need to go and find some ink.', again: 'You have already discovered this one. It is on all the maps. Look, there is a flag.', early: 'Oh! I have not surveyed this at all. I need more measurements. Of us, I mean. That came out strangely.',
+    marry: 'Yes. Yes! All those maps, and I never knew what the middle was for. It is for where you live. Yes!', notYet: 'It is beautiful, and I want to say yes, and I also want to get this one right. A little further on. Please.', noRoom: 'YES. Wait, I have measured your house. It is one room, {name}. My maps are bigger than that. Bram first?' },
+  esme: { yes: 'You picked these for the colours. I can tell. That yellow next to that violet, nobody does that by accident. Yes. Of course, yes.', again: 'I am still painting the first ones. They will not sit still. You have your answer. It is a yes in oils.', early: 'I would only be saying yes to the flowers. Let me look at you a while longer.',
+    marry: 'Hold it up to the light. No, higher. That green, right there, is what I am going to remember. Yes. I will.', notYet: 'It is not finished, what we are. I never sign a thing before it is finished. Soon.', noRoom: 'Yes, my love. But I need a wall with north light and you have one with a stove against it. See Bram.' },
+  rook: { yes: 'Well, I will be... Flowers. I have tar on my hands. I will hold them anyway. Yes. Aye. Yes.', again: 'I have still got the last lot. Hung up in the boatshed. You do not launch the same boat twice.', early: 'That is a kind thing. We are still in the shallows, though, you and me. Give it time to get deep.',
+    marry: 'My father gave my mother one off this same beach. I never thought... Yes. I will come home to you. That is a promise, and I do not make them to anyone.', notYet: 'You do not launch before the paint is dry. It is close, mind. It is ever so close.', noRoom: 'Aye. Yes! But that is a dinghy of a house, and we need something with a cabin. Go and see Bram.' },
+  pell: { yes: 'I have marked nine thousand essays, and I have not got a single word. Yes. That is the one. Yes.', again: 'You have already passed, {name}. Full marks. You do not have to sit it again.', early: 'They are beautiful. We are only on chapter two, you and I. I never skip ahead. Well. I never do it twice.',
+    marry: 'I would like it noted that I am crying at a complete sentence. Yes. I will marry you. Full stop.', notYet: 'Oh. No, let me finish the chapter first. I want to enjoy it. Ask me again when we get there.', noRoom: 'Yes! With all my heart. And with four hundred and twelve books. You see the problem. Could Bram build shelves? And walls?' },
+  juno: { yes: 'I carry everybody else\'s flowers. Nobody has ever... are these addressed to ME? Yes! Signed for! Yes!', again: 'Delivered already! You cannot send the same thing twice. I mean, you can. I like it. But it is still yes.', early: 'Oh, wrong address! Not wrong wrong. Early. Like post that comes before the parcel. Hold on to them for me?',
+    marry: 'I have been to every door in this valley, {name}, and yours is the only one I ever wanted to be on the inside of. YES.', notYet: 'Oh, I want to. Look at me, I am standing still! But let us walk a bit more of the round first.', noRoom: 'Yes yes yes! But two pairs of boots will not fit in that hall. I know, I have stood in it. Go and get Bram!' },
+  corvin: { yes: 'Hm. ... Yes. Give me a minute. It is the smoke. Yes.', again: 'Had some. Pressed them. In the iron ledger. Do not tell people.', early: 'Not hot enough yet. You strike too early and it cracks. Wait.',
+    marry: 'I made a ring in spring. It has been in the drawer with the rivets. I did not know how to ask. So. Yes.', notYet: 'Good work, that. Whoever made it knew. Not yet. Few more heats. Then ask.', noRoom: 'Yes. But I have seen your hinges, and I have seen your house. Room for one and a half. Bram. Then us.' },
+};
+// Anyone else hands them back, in their own manner (data/personality.js).
+export const NOT_FOR_ME = {
+  bouquet: { warm: 'A bouquet? Oh, you sweet thing. No, these are for somebody you cannot stop thinking about. Go and find them.', gruff: 'Flowers. No. You want somebody else for that. Go on, before they wilt.',
+    lively: 'For me? Ha! No no no. I mean, thank you! But no! Who are they REALLY for?', proper: 'I am very touched, and I must decline. I believe you know perfectly well who ought to have these.' },
+  pendant: { warm: 'Oh, my dear. That is not a present, here. It is a question. I am not the one to ask.', gruff: 'Put that away. You know what it means here. It does not mean me.',
+    lively: 'Whoa! That is a PROMISE pendant! You cannot go waving that at people!', proper: 'That has a very particular meaning in this valley. I think that you should keep it safe for the right person.' },
+};
+
 // v52: marriage. Stardew: the Mermaid's Pendant, 5,000g from the Old Mariner on the beach on rainy days, given to a
 // partner at 10 hearts once the house has its first upgrade; the wedding follows three days later; a spouse can reach
 // 14 hearts and each morning may do a chore (water the crops, feed the animals, fill the pet's bowl) or make breakfast.

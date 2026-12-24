@@ -83,7 +83,7 @@ export function lookOf(p) {
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
-    face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: p.brows === '' ? null : known('brows', p.brows || 'soft') || 'soft',   // 180b; 242: everyone has brows unless they picked none ('')
+    face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: p.brows === '' ? null : known('brows', p.brows || 'soft') || 'soft',   // 180b; 245: everyone has brows unless they picked none ('')
     nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''), tone: known('tone', p.hairTone || ''),   // 180c
     marks: (Array.isArray(p.marks) ? p.marks : []).filter((k, i, a) => known('mark', k) && a.indexOf(k) === i),
   };

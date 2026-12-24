@@ -14,6 +14,8 @@ import { dateParts } from '../core/time.js';
 
 // The question's wording for this neighbour.
 export const askOf = (q, id) => (typeof q.ask === 'string' ? q.ask : q.ask[id] || q.ask.any);
+// 244: what they say back to your answer: for the questions anyone may ask, in their own manner (data/personality.js).
+export const replyOf = (r, id) => (typeof r.reply === 'string' ? r.reply : r.reply[bearing(id).manner]);
 // The questions this neighbour can ask.
 export const asksFor = (id) => Object.keys(QUESTIONS).filter((k) => !QUESTIONS[k].who || QUESTIONS[k].who.includes(id));
 

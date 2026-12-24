@@ -1,8 +1,8 @@
 # Builds assets/sprites/monsters.png and src/data/monsterSheet.js from the editable art in art/monsters/ (art/README.md):
 #   python3 tools/sprites/monsters.py [assets/sprites/monsters.png] [preview.png]
 #
-# Each art/monsters/<shape>.png is one strip of four 24x24 frames (the animation frames; the slime's are resting,
-# landing, taking off and mid-hop), painted with the key colours of art/monsters.gpl for the parts the game tints and
+# Each art/monsters/<shape>.png is one strip of 24x24 frames, as many as the drawing needs (242; the slimes' are four:
+# resting, landing, taking off and mid-hop), painted with the key colours of art/monsters.gpl for the parts the game tints and
 # any other colour for the rest, drawn as is:
 #   B b c x  the body lit, mid, deep and deepest: tinted to the monster's colour (white while hurt)
 #   G g      the glow: tinted to the kind's glow colour
@@ -13,13 +13,13 @@
 # A new shape: add its PNG and give it a kind in src/data/sprites.js MONSTERS.kinds.
 # The sheet: one band per shape and layer (body, glow if any, line, ink), shapes by name, as src/data/monsterSheet.js
 # lists them. art/monsters-palette.png is redrawn from the palette on every build.
-import colorsys, glob, json, os, sys
+import colorsys, glob, hashlib, json, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError, read_frames, read_gpl, run, swatches
 
 S = 24
-F = 4   # frames per shape
+MOST = 16   # 242: the most frames a shape may have (the sheet is as wide as the longest strip)
 ART, GPL = 'art/monsters', 'art/monsters.gpl'
 TONE = {'B': ('body', 255), 'b': ('body', 205), 'c': ('body', 160), 'x': ('body', 125), 'G': ('glow', 255), 'g': ('glow', 200)}
 SHINE = (255, 255, 255, 130)
@@ -43,11 +43,11 @@ def cells(kind, f):
     if kind not in _art:
         _pal = _pal or read_gpl(GPL, set(TONE) | {'L', 'W'})
         rows = read_frames(f'{ART}/{kind}.png', S, S, _pal, other=lambda c: other(kind, c))
-        if len(rows) != 1 or len(rows[0]) != F: raise ArtError(f'{ART}/{kind}.png: not one strip of {F} frames ({S * F}x{S})')
+        if len(rows) != 1 or not 1 <= len(rows[0]) <= MOST: raise ArtError(f'{ART}/{kind}.png: not one strip of 1 to {MOST} frames of {S}x{S}')
         _art[kind] = rows[0]
     return _art[kind][f]
 
-# 186a: a full-colour shape (art/monsters3/<shape>.png, four 24 px frames, any colours) is split as the people are
+# 186a: a full-colour shape (art/monsters3/<shape>.png, a strip of 24 px frames, any colours) is split as the people are
 # (tools/sprites/person_full.py): the body is every pixel near the shape's main hue, outline and shading included, stored
 # as a grey by where its brightness falls in the body's range (the darkest 0, its most used tone 204, the brightest 255) and
 # recoloured in the game by gradient map (render/ramp.js gradient), so the darkest tone becomes the colour's outline and
@@ -63,8 +63,8 @@ def full_cells(kind):
     """[{(x, y): ('body', grey) or ('ink', rgba)} for each frame] of a full-colour shape."""
     if kind in _full: return _full[kind]
     im = Image.open(f'{FULL_ART}/{kind}.png').convert('RGBA')
-    if im.size != (S * F, S): raise ArtError(f'{FULL_ART}/{kind}.png: not one strip of {F} frames ({S * F}x{S})')
-    px = [{(x, y): im.getpixel((f * S + x, y)) for x in range(S) for y in range(S) if im.getpixel((f * S + x, y))[3]} for f in range(F)]
+    if im.height != S or im.width % S or not 1 <= im.width // S <= MOST: raise ArtError(f'{FULL_ART}/{kind}.png: not one strip of 1 to {MOST} frames of {S}x{S}')
+    px = [{(x, y): im.getpixel((f * S + x, y)) for x in range(S) for y in range(S) if im.getpixel((f * S + x, y))[3]} for f in range(im.width // S)]
     coloured = [_hls(c)[0] for fr in px for c in fr.values() if _hls(c)[2] > 0.25 and 0.1 < _hls(c)[1] < 0.9 and not is_glow(c)]
     if not coloured: raise ArtError(f'{FULL_ART}/{kind}.png: no coloured body')
     main = max(range(0, 360, 10), key=lambda h: sum(_hue_gap(h, c) <= 30 for c in coloured))   # the body's hue
@@ -95,13 +95,20 @@ def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 def has_glow(kind):
     if kind in FULL: return any(L == 'glow' for fr in full_cells(kind) for L, _ in fr.values())   # 186b
-    return any(ch in ('G', 'g') for f in range(F) for ch in cells(kind, f).values())
+    return any(ch in ('G', 'g') for f in range(count(kind)) for ch in cells(kind, f).values())
+# 242: what the game needs to know of a drawing, measured from it so nobody has to write it down: how many frames, and
+# the row its top is on (a body that leans, leans from there; systems/gait.js).
+def count(kind):
+    if kind in FULL: return len(full_cells(kind))
+    cells(kind, 0); return len(_art[kind])
+def top(kind): return min(y for f in range(count(kind)) for _, y in (full_cells(kind)[f] if kind in FULL else cells(kind, f)))
 def layers(): return [f'{k}.{L}' for k in SHAPES for L in (['body'] + (['glow'] if has_glow(k) else []) + ['line', 'ink'])]
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monsters-palette.png'):
     LAYERS = layers()
+    F = max(count(k) for k in SHAPES)
     img = Image.new('RGBA', (S * F, S * len(LAYERS)), (0, 0, 0, 0))
     row = {L: i for i, L in enumerate(LAYERS)}
     def put(kind, layer, f, x, y, c):
@@ -111,7 +118,7 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
             for f, fr in enumerate(full_cells(kind)):
                 for (x, y), (L, v) in fr.items(): put(kind, L, f, x, y, (v, v, v, 255) if L in ('body', 'glow', 'line') else v)
             continue
-        for f in range(F):
+        for f in range(count(kind)):
             for (x, y), ch in cells(kind, f).items():
                 if ch == 'L': put(kind, 'line', f, x, y, (255, 255, 255, 255))
                 elif ch == 'W': put(kind, 'body', f, x, y, (255, 255, 255, 255)); put(kind, 'ink', f, x, y, SHINE)
@@ -126,11 +133,15 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
         f.write('export const MONSTER_LAYERS = ' + json.dumps(LAYERS) + ';\n')
         f.write('// 186a: shapes drawn in full colour (art/monsters3/): their body band is recoloured by gradient map, as people are.\n')
         f.write('export const MONSTER_FULL = ' + json.dumps(FULL) + ';\n')
+        f.write('// 242: measured from each drawing: its frames, and the row its top is on.\n')
+        f.write('export const MONSTER_ART = ' + json.dumps({k: {'frames': count(k), 'top': top(k)} for k in SHAPES}) + ';\n')
+        f.write('// 242: the sheet this layout goes with (its pixels, width and height), so a browser never pairs an old picture with it.\n')
+        f.write('export const MONSTER_SHEET = ' + json.dumps([hashlib.sha1(img.tobytes()).hexdigest()[:8], img.width, img.height]) + ';\n')
     if swatch: swatches(GPL, swatch)
     print(len(LAYERS), 'bands,', img.width, 'x', img.height)
     if preview: make_preview(img, row, preview)
 
-# The preview: each kind's four frames on the Hollow's floor, tinted like the game (rim: the dark kinds' outline).
+# The preview: each kind's frames on the Hollow's floor, tinted like the game (rim: the dark kinds' outline).
 PREVIEW = {'slime': ('#7fcf6a', None, None), 'mossslime': ('#6a9a3a', None, None), 'mite': ('#6b4a2b', None, '#b08a62'),
            'crab': ('#8a7a6a', None, None), 'crabrock': ('#8a8580', None, None), 'beetle': ('#5a4a6a', None, '#9a88b0'),
            'mole': ('#6a5040', None, None), 'bat': ('#4a3b5a', None, '#8f7aa8'), 'boar': ('#7a5a3a', None, None),
@@ -161,6 +172,7 @@ def make_preview(img, row, path):
                     if a: p[x, y] = (r_ * c[0] // 255, g_ * c[1] // 255, b_ * c[2] // 255, a)
         return b
     kinds = list(PREVIEW)
+    F = max(count(k) for k in kinds)
     out = Image.new('RGBA', ((S * F + 4) * 2, S * ((len(kinds) + 1) // 2)), (59, 52, 48, 255))
     for k, kind in enumerate(kinds):
         col, glow, rim = PREVIEW[kind]
@@ -168,7 +180,7 @@ def make_preview(img, row, path):
         if kind in FULL:   # 186a: as drawn (the game recolours it by gradient map)
             art = Image.open(f'{FULL_ART}/{kind}.png').convert('RGBA')
             out.alpha_composite(art, ((k % 2) * (S * F + 4), (k // 2) * S)); continue
-        for f in range(F):
+        for f in range(count(kind)):
             fr = Image.new('RGBA', (S, S))
             fr.alpha_composite(band(f'{kind}.body', f, col))
             if f'{kind}.glow' in row: fr.alpha_composite(band(f'{kind}.glow', f, glow))

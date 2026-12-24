@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MONSTERS, livesIn } from '../src/data/monsters.js';
 import { MONSTERS as SHEET } from '../src/data/sprites.js';
+import { MONSTER_ART, MONSTER_SHEET } from '../src/data/monsterSheet.js';
 
 const png = readFileSync(new URL('../assets/sprites/monsters.png', import.meta.url));
 const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
@@ -12,8 +13,10 @@ const hollow = Object.keys(MONSTERS).filter((k) => livesIn(k, 'hollow'));   // v
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); };
 const FLOOR = '#3b3430';   // the Hollow's floor (render/tiles.js CAVE_COLS.rock)
 
-test('the sheet has four frames and a band for every layer', () => {
-  assert.equal(width, SHEET.size * 4, 'four frames a row');
+test('the sheet is as wide as its longest strip, has a band for every layer and is the one its layout was written for', () => {
+  assert.equal(width, SHEET.size * Math.max(...Object.values(MONSTER_ART).map((a) => a.frames)));
+  assert.deepEqual(MONSTER_SHEET.slice(1), [width, height]);
+  for (const s of ['slime', 'mossslime', 'emberslime']) assert.equal(MONSTER_ART[s].frames, 4, `${s}: resting, landing, taking off, mid-hop (render/sprites.js drawSlime)`);
   assert.equal(height, SHEET.size * SHEET.layers.length, 'one band per layer');
 });
 

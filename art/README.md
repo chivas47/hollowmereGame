@@ -5,7 +5,7 @@ The people (the farmer, every neighbour, the child) and the monsters are drawn h
 ## The loop
 
 1. People and monsters are full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`.
-2. Edit a PNG and save it as PNG, without changing its size. Zoom in a lot; one pixel is one game pixel.
+2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames). Zoom in a lot; one pixel is one game pixel.
 3. Rebuild the sheet, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
 
 ```bash
@@ -28,7 +28,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `fitted-body.png`, `fitted.json` | written by the build, not to paint: the body the outfits and poses were last fitted to, and which of them are still as their script drew them |
 | `body-child.png`, `body-<type>.png` | the child, and the body types (slim, broad, round, tall, petite) |
 | `hair.png` | the bald scalp, then one row per hair style and beard |
-| `hair-reference.png` | 242: Nuno's second hair sheet at its own pixels, same rows and cells as `hair.png`. For looking at only: `hair.png` was shaded from it and finished by hand, and nothing reads it |
+| `hair-reference.png` | 245: Nuno's second hair sheet at its own pixels, same rows and cells as `hair.png`. For looking at only: `hair.png` was shaded from it and finished by hand, and nothing reads it |
 | `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
 | `hats.png`, `extras.png` | hats; glasses, the scarf, jewels and the satchel |
 | `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats |
@@ -38,7 +38,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 - **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31, except the body's own paint (188: `PAINT` in `person3_split.py`), which keeps its part wherever it stands, so a lifted shoe stays a shoe, and an eyelid's line in (30, 15, 38) stays dark; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
 - **Recolour:** each part is stored as a grey (its middle brightness at 204; the body's and each outfit's range is fixed in `RANGE` and `WORN_RANGE` in `person_full.py`, so adding a frame never shifts a shade) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
 - **Walking and seated (183c):** draw the head a pixel lower on each step and two lower seated; the builder reads how much lower from the top of the hair and moves the face with it.
-- **Faces (183c):** each cell of `faces.png` is the whole farmer with that style painted on; the builder keeps only the pixels that differ from row 1 (round eyes). Eyes are painted in exact colours (188): pupil (0, 0, 160), the colour picked (60, 80, 230), its lit part (150, 170, 255), white or a glint (255, 255, 255), the white in shade (198, 196, 218), lash or lid line (30, 15, 38); the same colours work behind glasses in `extras.png`. Brows go on rows 16 and 17, which every hair style leaves bare facing you and from the side (242, tests/brows-art.test.mjs). Brows are recoloured as hair; everything else on the face as skin, except blue in an eye (the eye colour) and white or black (kept as drawn). The face is drawn over the hair.
+- **Faces (183c):** each cell of `faces.png` is the whole farmer with that style painted on; the builder keeps only the pixels that differ from row 1 (round eyes). Eyes are painted in exact colours (188): pupil (0, 0, 160), the colour picked (60, 80, 230), its lit part (150, 170, 255), white or a glint (255, 255, 255), the white in shade (198, 196, 218), lash or lid line (30, 15, 38); the same colours work behind glasses in `extras.png`. Brows go on rows 16 and 17, which every hair style leaves bare facing you and from the side (245, tests/brows-art.test.mjs). Brows are recoloured as hair; everything else on the face as skin, except blue in an eye (the eye colour) and white or black (kept as drawn). The face is drawn over the hair.
 - **Done for you:** the hair's second colour (highlights, roots, tips, two-tone), short sleeves and mittens (from each frame's hands), hair trimmed under a hat, where the hands, eyes, mouth and portrait crop are (`PERSON.anchors`, `PERSON.hands`), and what a raised arm lifts above the collar (`reach`, drawn over the head).
 - **A new style:** draw it in its file, rebuild, and label it so the game can use it: `HAIR_STYLES`, `BEARDS`, `OUTFITS`, `EYES`, `BROWS`, `NOSES`, `MOUTHS`, `FACES` or `MARKS` in `src/data/people.js`, or a hat in `src/data/clothing.js` with `style: '<name>'`.
 
@@ -46,7 +46,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 
 Every monster is full colour since 186f: see "Full colour" below. The key-colour form described first (`art/monsters/`, `art/monsters.gpl`) still builds, but no monster uses it.
 
-One file per shape, `<shape>.png`: a strip of four 24 x 24 frames, the animation played left to right (walk cycles, wing beats, a slime's hop). Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
+One file per shape, `<shape>.png`: a strip of 24 x 24 frames, as many as you like up to 16 (242; the slimes' are always four: resting, landing, taking off, mid-hop), the animation played left to right (walk cycles, wing beats). To add frames, make the strip wider by 24 px each; the build measures the rest. Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
 
 Unlike people, monsters are drawn with their **outlines**, exactly as they look. The palette has keys for the parts the game colours:
 
@@ -65,7 +65,9 @@ One shape can serve several monsters, tinted differently (the beetle shape is al
 
 ### Full colour: `art/monsters3/` (roadmap 186)
 
-Monsters are painted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: four 24 x 24 frames, feet on the bottom row, no shadow.
+Monsters are painted in the people's manner, with no palette and no letters, so they look like the same game. A shape saved as `art/monsters3/<shape>.png` replaces its `art/monsters/` strip (keep only one of the two). It has the same layout: a strip of 24 x 24 frames, feet on the bottom row, no shadow.
+
+- **Creatures on foot with a gait** (242, 243; any kind with a `gait` in `src/data/monsters.js`): the strip is one whole walk cycle, two steps, and the first frame is also how it stands still. For the golem the second and fourth frames have a foot up. Do not paint the lurch, the lean, the climb or the pauses: the game adds them to whatever you draw (`src/data/gaits.js`), and turns the frames by the ground covered, so the feet keep up. If you draw much longer or shorter steps and the feet slide, set `stride` on the kind in `src/data/sprites.js` to the px one cycle should cover (12 if you leave it out).
 
 - **Paint the body in one hue family**, outline included: light and shade are brightness. The build stores each body pixel as a grey, by where its brightness falls among the body's (the darkest 0, the tone used most 204, the brightest 255). The game then recolours it per monster with the people's gradient map, so the darkest tone becomes the colour's own outline and shading turns cool in shadow and warm in light. Paint most of the body in the one tone that should be the colour each monster is given: the tone used most becomes that colour.
 - **Everything else is drawn exactly as painted:** black, white, and any colour more than 45 degrees of hue from the body (eyes, a mouth, cheeks, a shine, moss).

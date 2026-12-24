@@ -51,6 +51,8 @@ import { SKILLS } from '../data/skills.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { PARTNER } from '../data/partner.js';
 import { LAYOUTS } from '../data/layouts.js';
+import { cleanSaid } from '../systems/said.js';   // 244
+import { cleanStory } from '../systems/stories.js';   // 244
 import { SAVE_VERSION, migrate } from './migrations.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
@@ -225,6 +227,8 @@ export function merge(saved) {
   s.binLast = bl && ITEMS[bl.k] && bl.n > 0 && bl.t >= 0 && bl.t <= 3 ? { k: bl.k, t: bl.t, n: bl.n, value: bl.value || 0 } : null;
   s.npcs = Object.assign(newState().npcs, saved.npcs || {});
   for (const st of Object.values(s.npcs)) if (!st.known || typeof st.known !== 'object') st.known = {};   // v48: gift tastes learned
+  for (const st of Object.values(s.npcs)) if (st.said) st.said = cleanSaid(st.said);   // 244: what they said to you lately
+  for (const [id, st] of Object.entries(s.npcs)) if (st.story) st.story = cleanStory(id, st.story);   // 244: how much of their own story they have told you (none: no record)
   // 232: the gift on their shelf; an older save starts with one it remembers they loved
   for (const st of Object.values(s.npcs)) if (!Object.hasOwn(ITEMS, st.shown ?? '')) st.shown = Object.keys(st.known).filter((k) => st.known[k] === 'loved' && Object.hasOwn(ITEMS, k)).pop() || null;
   if (!MAPS[s.map]) s.map = 'farm';

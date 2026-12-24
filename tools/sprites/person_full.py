@@ -114,7 +114,7 @@ def frames_of(body, hair):
 # touching the iris is the iris too, and takes a darker shade of the eye colour. The lid line (near-black, or violet
 # like the left eye's) stays ink.
 def maroon(c):
-    if tuple(c[:3]) in SPLIT.PAINT: return False   # 242: paint with a part of its own (the face's outline beside a side view's iris)
+    if tuple(c[:3]) in SPLIT.PAINT: return False   # 245: paint with a part of its own (the face's outline beside a side view's iris)
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return (h * 360 >= 300 or h * 360 < 20) and 0.15 <= l < 0.45 and s > 0.3
 
@@ -213,7 +213,7 @@ WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt':
               'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
               'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110),   # 188: brightness: darkest, the colour picked, lit
-         **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 242: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
+         **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 245: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
 
 def anchors(st):
     d, r = st['down'], st['right']
@@ -229,7 +229,7 @@ def anchors(st):
     ed, er, el = ([x - CX for x in eyes(px, side)] for px, side in ((d, False), (r, True), (st['left'], True)))   # the left view is drawn, not mirrored
     eye, n = rows[0] - H, len(rows)
     return {'eye': eye, 'eyeRows': n, 'eyes': {'down': ed, 'right': er, 'left': el, 'up': []},
-            'mouth': eye + n,   # 242: the new head's chin is a row nearer the eyes
+            'mouth': eye + n,   # 245: the new head's chin is a row nearer the eyes
              'mouths': {'down': [-1, 0], 'right': [max(er) + 1], 'left': [min(el) - 1], 'up': []},
             'cheek': eye + n - 1, 'cheeks': {'down': [min(ed) - 1, max(ed) + 1], 'right': [max(er)], 'left': [min(el)], 'up': []},
             'head': [min(hair) - CX, max(hair) - CX], 'hem': max(shirt) - H, 'shoulders': min(shirt), 'hips': min(pants), 'seat': 2}

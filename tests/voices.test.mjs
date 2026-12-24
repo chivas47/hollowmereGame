@@ -37,7 +37,8 @@ test('plain text: no em dashes, only the placeholders the dialog fills', () => {
 
 test('a neighbour goes through their whole pool before repeating, and the two talks of a day differ', () => {
   for (const n of NPCS) for (let tier = 0; tier < VOICES[n.id].more.length; tier++) {
-    const size = (n.lines[tier]?.length || 0) + VOICES[n.id].more[tier].length + (tier === 3 ? n.lines[2].length + VOICES[n.id].more[2].length : 0);   // v323: close lines with the 5+ pool
+    const size = (n.lines[tier]?.length || 0) + VOICES[n.id].more[tier].length + (tier === 3 ? n.lines[2].length + VOICES[n.id].more[2].length : 0)   // v323: close lines with the 5+ pool
+      + [1, 0].filter((t) => t < Math.min(tier, 2)).reduce((sum, t) => sum + VOICES[n.id].more[t].length, 0);   // 244: and what they tell anybody
     const seen = new Set();
     for (let k = 0; k < size; k++) seen.add(ownLine(n, tier, 1000 * size + Math.floor(k / 2), k % 2));
     assert.equal(seen.size, size, `${n.id} tier ${tier}: every line once in ${size} talks`);

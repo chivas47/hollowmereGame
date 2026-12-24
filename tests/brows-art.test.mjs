@@ -1,4 +1,4 @@
-// 242: brows sit on bare skin. A fringe over their rows hid them, whatever was picked in the creator (Nuno: "It seems
+// 245: brows sit on bare skin. A fringe over their rows hid them, whatever was picked in the creator (Nuno: "It seems
 // missing eyebrows"). Read from the built sheet (tools/sprites/person_full.py).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
