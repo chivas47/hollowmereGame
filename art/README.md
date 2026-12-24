@@ -36,6 +36,8 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `shirts-reference.png` | 249: Nuno's sheet of the shirts at its own pixels. For looking at only |
 | `jackets-reference.png` | 251: Nuno's sheet of the jackets at its own pixels. For looking at only |
 | `hats-reference.png` | 253: Nuno's sheets of the nineteen hats at their own pixels. For looking at only |
+| `footwear/<name>.png` | 265: the farmer in each pair of shoes, in every frame, by `tools/sprites/footwear_draft.py` (`FOOTWEAR`: a few letters a pair; `FIXED` colours, the steel, embers and spikes, are kept as drawn) |
+| `footwear-reference.png` | 265: Nuno's sheet of the eight pairs. For looking at only |
 | `legwear-reference.png` | 252: Nuno's sheet of the trousers, skirt and dresses at its own pixels. For looking at only |
 | `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 

@@ -67,17 +67,17 @@ export const CLOTHES = {
   satchel:    { name: 'Canvas satchel',    slot: 'accessory', kind: 'bag', color: '#c9b68e', from: 'wheat' },
   creel:      { name: 'Angler\'s satchel', slot: 'accessory', kind: 'bag', color: '#6e5a3a', from: 'pike' },
   // Shoes (defense)
-  sandals:   { name: 'Rope sandals',     slot: 'shoes', color: '#c9b68e', def: 1, from: 'fiber' },
-  boots:     { name: 'Work boots',       slot: 'shoes', color: '#5c371e', def: 2, from: 'copper' },
-  fieldboots:{ name: 'Field boots',      slot: 'shoes', color: '#3f4850', def: 3, from: 'stone' },
-  ironboots: { name: 'Iron-toe boots',   slot: 'shoes', color: '#8d939a', def: 4, from: 'stormcell' },
+  sandals:   { name: 'Rope sandals',     slot: 'shoes', color: '#be9660', style: 'sandals', def: 1, from: 'fiber' },
+  boots:     { name: 'Work boots',       slot: 'shoes', color: '#764628', style: 'boots', def: 2, from: 'copper' },
+  fieldboots:{ name: 'Field boots',      slot: 'shoes', color: '#746e2c', style: 'fieldboots', def: 3, from: 'stone' },
+  ironboots: { name: 'Iron-toe boots',   slot: 'shoes', color: '#3e3e46', style: 'ironboots', def: 4, from: 'stormcell' },
   // v36: boots found deep in the Hollow (Stardew's mine boots: defense 3 to 5), not sewn.
-  tunnelboots: { name: 'Tunnel boots',   slot: 'shoes', color: '#6b5a48', def: 3, found: true },
-  emberboots:  { name: 'Ember boots',    slot: 'shoes', color: '#a5432f', def: 4, found: true },
-  deepboots:   { name: 'Deepstone boots', slot: 'shoes', color: '#3f4850', def: 5, found: true },
+  tunnelboots: { name: 'Tunnel boots',   slot: 'shoes', color: '#7a5e48', style: 'tunnelboots', def: 3, found: true },
+  emberboots:  { name: 'Ember boots',    slot: 'shoes', color: '#46363c', style: 'emberboots', def: 4, found: true },
+  deepboots:   { name: 'Deepstone boots', slot: 'shoes', color: '#4a5e86', style: 'deepboots', def: 5, found: true },
   // v369 (roadmap 120d): on a peg by the Frozen Lake (Hollow floor 50): grip, no sliding on ice, at the cost of defense
   // (Terraria's ice skates by role; Stardew has no ice).
-  icecleats:   { name: 'Ice cleats',      slot: 'shoes', color: '#9fc8e0', def: 1, found: true, grip: true },
+  icecleats:   { name: 'Ice cleats',      slot: 'shoes', color: '#364e62', style: 'icecleats', def: 1, found: true, grip: true },
 };
 export const SLOTS = { shirt: 'Shirt', jacket: 'Jacket', pants: 'Trousers', hat: 'Hat', shoes: 'Shoes', accessory: 'Accessory' };   // v225: accessory; 180e1: jacket
 export const DYEABLE = ['shirt', 'jacket', 'pants', 'accessory'];   // the slots the dye pots take

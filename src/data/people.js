@@ -6,6 +6,7 @@
 //   outfit     an OUTFITS key over the shirt and trousers, or none (aprons and cardigans in the acc colour)
 //   jacket     180e1: a JACKETS key worn over the outfit, in the acc colour (a coat's in the shirt colour unless acc names
 //              one). An outfit that is a jacket (old looks: outfit: 'apron') is worn as the jacket.
+//   footwear   265: a FOOTWEAR key, the pair's own cut in the shoes colour, or none (the plain shoes every body has)
 //   scarf      v224: a scarf's colour, or none
 //   bag        v224: a satchel's colour, or none (not on a child)
 //   hat, hatStyle  the hat's colour and its shape (data/clothing.js style); no hat colour, no hat
@@ -37,6 +38,8 @@ export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls'
 // belt, a sailor collar) are drawn as they are whatever the dye. sleeve: the arms' colour where it is not the shirt's.
 export const TOPS = { linen: {}, smock: {}, jumper: {}, greenshirt: {}, sailor: {}, frostknit: {}, blouse: {},
   vest: { sleeve: '#fae8c0' }, wispsilk: {} };
+// 265: shoes with a cut of their own (tools/sprites/footwear_draft.py), over trousers and under a dress.
+export const FOOTWEAR = ['sandals', 'boots', 'fieldboots', 'ironboots', 'tunnelboots', 'emberboots', 'deepboots', 'icecleats'];
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
 // drawn in shirt keys (art/person3/outfits/coat.png), tinted to the acc colour when the look names one.
 export const JACKETS = ['cardigan', 'coat', 'apron', 'vest', 'downcoat', 'frostcoat'];
@@ -93,6 +96,7 @@ export function lookOf(p) {
     top: child || DRESSES.includes(p.outfit) || !TOPS[p.top] ? null : known('top', p.top),   // 249
     outfit: child || JACKETS.includes(p.outfit) ? null : known('outfit', p.outfit || ''),
     jacket: child ? null : [p.jacket, p.outfit].map((k) => (JACKETS.includes(k) ? known('outfit', k) : null)).find(Boolean) || null,   // 180e1
+    shoes: child || !p.footwear ? null : known('shoes', p.footwear),   // 265
     extras: [p.scarf && 'scarf', p.glasses && GLASSES[p.glasses === true ? 'round' : p.glasses]?.[1]].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
     jewels: [NECKLACES[p.necklace] && known('jewel', p.necklace), EARRINGS[p.earrings] && known('jewel', p.earrings)].filter(Boolean),   // 180e3: the necklace under the earrings
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
@@ -156,9 +160,9 @@ export function personParts(p) {
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
   const h = L.hat && !(PERSON.openHats || OPEN_HATS).includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 183e: a sheet can name its own (the chibi sheet's hood shows the fringe)   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
-  const top = L.top && `top:${L.top}${t}`, worn = L.outfit && `outfit:${L.outfit}${t}`;   // 252: a shirt hangs over trousers and is tucked into the rest
+  const top = L.top && `top:${L.top}${t}`, worn = L.outfit && `outfit:${L.outfit}${t}`, feet = L.shoes && `shoes:${L.shoes}${t}`;   // 252: a shirt hangs over trousers and is tucked into the rest
   return {
-    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, ...(L.outfit === 'trousers' ? [worn, top] : [top, worn]), L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
+    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, ...(L.outfit === 'trousers' ? [worn, feet, top] : DRESSES.includes(L.outfit) ? [feet, worn] : [top, worn, feet]), L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands(headParts(L, h, PERSON.faceOver)),
     over: L.body === 'child' ? [] : bands([`reach${t}`, L.arms && `reach:${L.arms}${t}`]).map((b) => (b[0].endsWith('|shirt') ? [b[0], ...raisedSleeve(p, L)] : b)),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
