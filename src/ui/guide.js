@@ -6,6 +6,7 @@ import { keyName } from '../core/controls.js';
 import { HOTBAR, toolWord } from '../data/hotbar.js';
 import { PAD_LABELS } from '../data/gamepad.js';
 import { skipGuide } from '../systems/guide.js';
+import { lairGoal } from '../systems/lairs.js';
 import { usingPad } from './gamepad.js';
 import { hud } from './hudPrefs.js';
 import { $, esc } from './dom.js';
@@ -28,7 +29,7 @@ function how(g) {
 
 let shown = null, pulsed = null;
 addUpdater(() => {
-  const el = $('#guide'), g = hud.mode === 'hidden' ? null : G.guide;
+  const el = $('#guide'), g = hud.mode === 'hidden' || lairGoal() ? null : G.guide;   // 263: a guardian's fight has the top of the field
   const html = g ? `<b>${esc(g.say)}</b>${how(g) ? ` <span>${how(g)}</span>` : ''}${g.count ? ` <i>${esc(g.count)}</i>` : ''}<button type="button" data-skipguide aria-label="Skip the guide">Skip</button>` : '';
   if (html !== shown) { shown = html; el.innerHTML = html; el.hidden = !g; }
   const slot = g?.slot ? $(`#slot${HOTBAR.indexOf(g.slot)}`) : null;

@@ -21,6 +21,7 @@ timer or adds to a stat by hand.
 | Saves | `src/systems/status/persist.js` | Checking saved records on load |
 | Words | `src/systems/status/describe.js` | What a status tells the player (name, effects, when it ends) |
 | Creatures' debuffs | `src/data/debuffs.js`, `src/systems/afflictions.js` | v397 (roadmap 127): every creature's and boss's debuff, the share of blows that give it; the player's caps (max energy, health) kept in step |
+| A guardian's stand | `src/data/statuses.js` `lairguard`, `lairopen` | 263: on its guard it takes less (`damageTaken`), thrown open it takes more and is immobile; put on by `src/systems/lairs.js` and `lairKit.js`, numbers in `src/data/lairs.js` |
 | HUD | `src/ui/statusBar.js`, `src/render/statusIcons.js` | The icons under the meters, with tooltips; they only listen to events |
 | Public face | `src/systems/status/index.js` | Everything other systems import |
 

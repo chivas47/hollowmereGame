@@ -19,6 +19,7 @@ Plans and the reasons behind them: docs/sketches/120-hollow-by-depth.md, docs/sk
 | Chests | `src/systems/treasure.js` | `MINE.chests` (any number per floor), `placeChest`, `openChest(x, y)` |
 | Art | `src/render/mineArt.js`, `src/render/tiles.js` | Ladder signs, darkness; every tile's art |
 | Set-pieces | `src/data/setPieces.js`, `src/systems/setPieces.js`, `src/render/setPieces.js` | Each look's large solid pieces on plain floors (roadmap 167), placed in `genFloor` after the floor's type, map.pieces for the art |
+| Lairs (263) | `src/data/lairs.js`, `src/systems/lairs.js`, `src/systems/lairKit.js`, `src/systems/lairs/*.js`, `src/render/lairArt.js` | Each guardian's own attack and the piece in its room that helps you: numbers and words, engine, kit, one module a boss, art |
 | Height | `src/data/caveHeight.js`, `src/systems/caveHeight.js`, `src/render/caveDecor.js` drawWallFace | Roadmap 190: how tall rocks, wall faces and set-pieces stand beside the farmer. Rocks and set-pieces are entities, sorted with everyone; a set-piece goes see-through while it hides someone or something to use. Wall faces are painted on the wall's own tiles. Drawn only: footprints and routes are the grid's |
 | Mood | `src/data/caveMood.js`, `src/data/caveFloor.js` (166: floor patches), `src/render/caveDecor.js`, `src/systems/caveMood.js` | Each look's own rocks (165: shapes and stone colour), floor litter, hangings, motes, dark colour, light and footsteps (roadmap 161); its sounds are rules on `look` in `data/ambience.js` |
 | Lights | `src/data/caveMood.js` LIGHTS, `src/systems/caveLight.js` (through the lighting engine: ARCHITECTURE.md Lighting; walls hold the light back, 175, 177) | What glows (a tile, or a litter or hanging kind) and how: colour, reach, flicker, how much dark it lifts (roadmap 164); share, a part of a tile kind's tiles, and beam, a shaft from above (168). A new glowing tile or piece gets a row there |
@@ -54,6 +55,25 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 **A zone's bands and floor types (v382: the Sunken Cavern has them).** In its `data/zones.js` entry: `bands: { list, of, special }` (with `bandIn` and `specialAt` from data/bands.js), `types: true`, `lift` and `modifiers` if they apply, `beaten(S)` once it has guardians, and a `from[zone]` on each floor type it offers. Its band list can reuse shapes with its own numbers, or add shapes (the Cavern's Drifts: `dunes`). A band's `kinds` limits its creatures. The engine, ladders, signs, rewards and the way-down rule then work there unchanged. A door placed on a built floor never seals ground off (`sealCutOff`). A shape may return `features` (the Buried Streets' tombs) for its band's systems: `MINE.features`. A zone's deepest band may borrow the bands above it (`borrow`, `doubleFrom`, `overlays`: data/bands.js `deepIn`, through the zone's `bands.deep`), as the Hollow's Deep and the Cavern's Abyss do. A zone without a lift lists its earned starts with `starts: true` and its guardians in its `record(S)` (data/zones.js `startsIn`).
 
 **A floor modifier.** `MODIFIERS` and `modifierOf` in `data/hollow.js`, applied in `genFloor` stage 3.
+
+## Lairs: the guardians' fights (roadmap 263)
+
+Every boss calls creatures at its health marks and quickens in its rage (`systems/monsters.js` bossTurn). On top, each has a fight of its own:
+
+- **Its attack** (`move`): one no other guardian has, on a clock, always shown on the ground (a `mark`) at least half a second before it lands. In its rage it comes sooner (RAGE).
+- **Its guard and its opening.** It takes GUARD less until its room throws it open (`throwOpen`). That hurts it (CRASH of its full health, never the last of it), and for `open` seconds it stands still, does no harm by touch and takes OPEN more. Openings never overlap.
+- **Its room** (`piece`): what throws it open. Worked by hand (`verb`), walked over (`flat`), or set off by the boss itself (no verb; `look` hints at it). Each rests before it works again. A mine lair's stand there from the moment the boss rises; the Briarwild's and the crypt's (`map`) always do.
+
+The room is a help and never a lock: every guardian can be beaten without it, only more slowly. Working it must always beat ignoring it on time. Check with `node tools/lair_duel.mjs` before and after any change; `tools/delve.mjs` seldom gets as far as a guardian.
+
+**Adding a boss.** After its MONSTERS entry (ARCHITECTURE.md, Boss):
+
+1. Its entry in `LAIRS` (`data/lairs.js`): goal, tip, move, piece. Leave room round the pieces and keep the way out clear.
+2. A module in `systems/lairs/` calling `defineLair(kind, { attack, ... })`, and its line in `systems/lairs/index.js`. `lairKit.js`'s header lists everything it can define.
+3. Its piece's art in `PIECES` (`render/lairArt.js`), and a row in `LOOKS` for any new kind of mark.
+4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).
+
+`tests/lairs.test.mjs` fails until 1 to 4 (but `KIT`) are done.
 
 ## Room to stand in (roadmap 191)
 

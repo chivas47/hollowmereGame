@@ -32,7 +32,7 @@ import { speedMult } from '../src/systems/buffs.js';
 import { recalcStats } from '../src/systems/upgrades.js';
 import '../src/systems/professions.js';
 import { levelFor } from '../src/data/skills.js';
-import { MODEL, GEAR, POLICIES, farmer, oreValue, pct } from './delver.mjs';
+import { lairPace, MODEL, GEAR, POLICIES, farmer, oreValue, pct } from './delver.mjs';
 
 // What is assumed about the player beyond MODEL (game seconds; tiles).
 export const WAYS = {
@@ -81,10 +81,11 @@ function trip(place, { policy, gear, day, start }) {
     run.fought++; if (leg) leg.fought++;
     for (let t = 0; slimes.includes(m); t += 0.5) {
       if (t > 300) over('stuck');
-      if (!untouchable(m)) m.hp -= me.dpsNow() * 0.5;
+      if (!untouchable(m)) m.hp -= me.dpsNow() * lairPace(m.kind) * 0.5;
       const others = slimes.filter((o) => o !== m && !untouchable(o) && Math.hypot(o.x - S.x, o.y - S.y) < WAYS.crowd * T);
       if (m.hp <= 0) slimes.splice(slimes.indexOf(m), 1);
       if (Math.random() < MODEL.exposure * 0.5) me.blow(m);
+      me.signature(m, 0.5);   // 263
       for (const o of others) if (Math.random() < MODEL.exposure * 0.5 * WAYS.share) me.blow(o);
       check(); tick(0.5);
     }

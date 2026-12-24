@@ -1,0 +1,206 @@
+// Roadmap 263: every guardian fights in a way of its own, and its room holds something that throws it open
+// (data/lairs.js, systems/lairs.js, systems/lairs/). These keep that true for a boss added later.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { G } from '../src/core/game.js';
+import { T } from '../src/core/constants.js';
+import { runUpdaters, runInteractions, promptFor, collectEntities } from '../src/core/registry.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { LAIRS, LAIR_KINDS, GUARD, OPEN, CRASH, pace, USE_EVERY } from '../src/data/lairs.js';
+import { howToFight } from '../src/data/bestiary.js';
+import { MAPS, SOLID } from '../src/data/maps.js';
+import { ZONES } from '../src/data/zones.js';
+import { TILE } from '../src/data/tiles.js';
+import { slimes, spawnBoss, hitMonster, untouchable, shots } from '../src/systems/monsters.js';
+import { fights, fightOn, lairGoal } from '../src/systems/lairs.js';
+import { lairOf, marks, isOpen, throwOpen, inside, mid } from '../src/systems/lairKit.js';
+import { has } from '../src/systems/status/index.js';
+import { enterMine } from '../src/systems/mine.js';
+import { placePlayer } from '../src/systems/world.js';
+import { emit } from '../src/core/events.js';
+import { PIECES, LOOKS } from '../src/render/lairArt.js';
+import '../src/systems/briarwild.js';
+import '../src/systems/catacombs.js';
+import { freshFarm } from './setup.mjs';
+
+const BOSSES = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss);
+const WHERE = {};   // where each is met: a mine floor, or a map always there
+for (const [zone, Z] of Object.entries(ZONES)) for (const b of Z.bands?.list || []) if (b.guardian) WHERE[b.guardian.kind] = { zone, floor: b.to, at: b.guardian.at };
+const HOME = { thornback: { map: 'briarwild', at: { x: 34, y: 28 } }, gravewarden: { map: 'crypt', at: { x: 41, y: 8 } } };
+
+const run = (s, dt = 1 / 60) => { for (let t = 0; t < s; t += dt) { G.hurtT = 0; runUpdaters(dt); } };
+const at = (x, y) => Object.assign(G.S, { x: x * T + 8, y: y * T + 10 });
+// The boss on its feet in its own lair, the farmer out of its way; pin: held at a tile, so a fight can be posed.
+function lair(kind) {
+  slimes.length = 0; freshFarm(); fights.length = marks.length = shots.length = 0;
+  G.paused = false; G.cut = null; G.P2 = null; G.graceT = 0; G.block = 0; G.dialog = { you: false, p2: false };
+  G.S.cutscenes = new Proxy({}, { get: () => 1, has: () => true });
+  if (HOME[kind]) { const { map, at: a } = HOME[kind]; placePlayer(map, a.x + 4, a.y, 'left'); if (map === 'crypt') { emit('game:reset'); runUpdaters(0.01); } else spawnBoss(map, kind, a.x, a.y); }   // the apse wakes its own as you walk in
+  else enterMine(WHERE[kind].floor, WHERE[kind].zone);
+  G.cut = null; G.S.hp = G.S.maxHp = 1e6; G.hurtT = 0;
+  const F = fights[0];
+  assert.equal(F?.kind, kind, `${kind}'s fight starts where it is met`);
+  F.next = 1e9; F.m.speed = 0; F.m.rest = 1e9;
+  return F;
+}
+const pin = (F, x, y) => Object.assign(F.m, { x, y, tx: x, ty: y });
+const use = (F, p) => runInteractions({ mapId: F.map, tx: p.x, ty: p.y, tile: MAPS[F.map].grid[p.y][p.x], item: 'sword' });
+
+test('every boss has its numbers, its module, its words and its art, and none is left over', () => {
+  assert.deepEqual([...LAIR_KINDS].sort(), [...BOSSES].sort());
+  for (const k of BOSSES) {
+    const L = LAIRS[k];
+    assert.equal(typeof lairOf(k)?.attack, 'function', `${k}: an attack`);
+    assert.ok(L.goal.length <= 75 && L.tip, `${k}: words`);
+    assert.equal(howToFight(k), L.tip, 'its Bestiary card says how');
+    assert.ok(PIECES[k], `${k}: its piece is drawn`);
+    assert.ok(L.piece.verb || L.piece.look || L.piece.flat, `${k}: you can tell what its piece is for`);
+    assert.ok(L.move.every > 3 && L.move.warn >= 0.5, `${k}: its blow is shown in time to step away`);
+  }
+  assert.equal(new Set(BOSSES.map((k) => LAIRS[k].piece.name)).size, BOSSES.length, 'no two rooms hold the same help');
+  const files = readdirSync(new URL('../src/systems/lairs/', import.meta.url)).filter((f) => f !== 'index.js').map((f) => f.replace('.js', ''));
+  assert.deepEqual(files.sort(), [...BOSSES].sort());
+});
+
+test('its pieces stand in its lair where you can reach them, and the way out stays clear', () => {
+  for (const k of BOSSES) {
+    const F = lair(k), g = MAPS[F.map].grid, P = F.D.piece;
+    assert.equal(F.pieces.length, P.at.length);
+    const from = [Math.floor(G.S.x / T), Math.floor((G.S.y - 2) / T)], seen = new Set([from.join()]), q = [from];
+    for (const [x, y] of q) for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (g[b]?.[a] !== undefined && !SOLID.has(g[b][a]) && !seen.has(`${a},${b}`)) { seen.add(`${a},${b}`); q.push([a, b]); }
+    for (const p of F.pieces) {
+      assert.equal(g[p.y][p.x], P.flat ? TILE.lairPlate : TILE.lairPiece);
+      assert.ok(P.flat ? seen.has(`${p.x},${p.y}`) : [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen.has(`${p.x + a},${p.y + b}`)), `${k}: ${P.name} at ${p.x},${p.y} is reached`);
+    }
+    const W = WHERE[k]; if (W) { const { ladder } = ZONES[W.zone].bands.of(W.floor).guardian; assert.ok(seen.has(`${ladder.x},${ladder.y}`), `${k}: the ladder down opens on open floor`); }
+  }
+});
+
+test('on its guard it takes less, thrown open it takes more and stands still, and one opening never runs into the next', () => {
+  for (const k of BOSSES) {
+    const F = lair(k); run(0.05);
+    const blow = () => { const hp = F.m.hp; hitMonster(F.m, 10); return hp - F.m.hp; };
+    const guarded = blow();
+    const full = F.m.hp; assert.ok(throwOpen(F, 3)); assert.ok(Math.abs(full - F.m.hp - F.m.maxHp * CRASH) < 1e-6, `${k} is hurt by what is thrown at it`); assert.ok(isOpen(F)); assert.ok(!throwOpen(F, 3));
+    const open = blow();
+    assert.ok(Math.abs(open / guarded - (1 + OPEN) / (1 - GUARD)) < 1e-6, `${k}: ${guarded} then ${open}`);
+    const x = F.m.x; F.m.speed = 60; F.m.kx = 0; run(1); assert.equal(F.m.x, x, `${k} stands still`);
+    F.m.speed = 0; run(2.2); assert.ok(!isOpen(F) && has(F.m, 'lairguard'), `${k} is back on its guard`);
+    F.m.hp = 5; throwOpen(F, 1); assert.ok(slimes.includes(F.m) && F.m.hp >= 1, 'the last blow is yours');
+  }
+});
+
+test('its attack is shown first, lands on a farmer who stays, and misses one who is gone', () => {
+  for (const k of BOSSES) {
+    for (const stay of [true, false]) {
+      const F = lair(k), f = G.S;
+      if (k === 'thornback') { at(35, 28); pin(F, G.S.x - 16, G.S.y); } else if (k === 'gravewarden') { at(43, 12); } else at(12, 11);
+      if (k === 'drownedregent') F.next = 1e9;
+      const spot = { x: f.x, y: f.y }, hp = f.hp;
+      F.next = 0; run(0.1);
+      assert.ok(marks.some((m) => !m.down) || untouchable(F.m), `${k}: something shows before it lands`);
+      assert.equal(f.hp, hp, `${k}: nothing hurts yet`);
+      const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
+      for (let t = 0; t < 6; t += 0.25) {
+        if (stay) Object.assign(f, k === 'drownedregent' ? { x: spot.x, y: 60 } : spot);
+        else Object.assign(f, k === 'drownedregent' ? { x: 6 * T, y: gap }   /* in the gap, and not up against the Regent */ : k === 'thornback' ? { x: 41 * T, y: 32 * T } : { x: (k === 'gravewarden' ? 35 : 3) * T + 8, y: (k === 'gravewarden' ? 8 : 4) * T + 4 });
+        if (!stay) { F.m.bs === 'under' && (F.own.dig = 0.01); shots.length = 0; if (t < 0.3 && ['prismgolem'].includes(k)) { Object.assign(f, spot); } }
+        if (stay ? k !== 'thornback' : true) pin(F, F.m.x, F.m.y);
+        run(0.25);
+        if (stay && f.hp < hp) break;
+      }
+      if (stay) assert.ok(f.hp < hp, `${k}: it lands`);
+      else if (!['gravewarden', 'rootgnawer', 'boneabbot'].includes(k)) assert.equal(f.hp, hp, `${k}: it can be got away from`);
+    }
+  }
+});
+
+// How each room is worked, played through: [set the scene, then what happens].
+const WORK = {
+  rootgnawer(F, p) { const c = mid(p); pin(F, c.x + 18, c.y); use(F, p); run(1); },
+  mossmother(F, p) { pin(F, 10 * T, p.y * T + 8); use(F, p); run(0.7); },
+  rimehorn(F, p) { const c = mid(p); pin(F, c.x + 30, c.y + 2); Object.assign(G.S, { x: c.x - 40, y: c.y + 2 }); Object.assign(F.m, { cs: 'charge', ct: 1, cn: 1, cdx: -1, cdy: 0 }); run(0.5); },
+  boneabbot(F, p) { const c = mid(p); use(F, p); run(0.3); assert.ok(!isOpen(F), 'not until it is in the light'); pin(F, c.x + 20, c.y); run(0.1); },
+  emberwyrm(F, p) { const c = mid(p); pin(F, c.x + 30, c.y); use(F, p); run(0.05); },
+  prismgolem(F, p) { const c = mid(p); pin(F, 12 * T, c.y); Object.assign(G.S, { x: c.x + (c.x < 12 * T ? -14 : 14), y: c.y }); F.next = 0; run(2); },
+  tombking(F, p) { const c = mid(p); at(p.x, p.y); run(0.05); at(12, 13); pin(F, c.x + 5, c.y); run(1); },
+  drownedregent(F, p) { F.next = 0; run(0.1); pin(F, 20 * T, 7 * T); assert.ok(use(F, p)); run(0.05); assert.ok(!marks.some((k) => k.look === 'tide'), 'the tide is broken'); },
+  thornback(F, p) { const c = mid(p); pin(F, c.x + 20, c.y); use(F, p); run(1); },
+  gravewarden(F, p) { const S = F.D.piece.seal; pin(F, 36 * T, 8 * T); use(F, p); assert.ok(!isOpen(F) && p.rest === 0, 'an empty seal costs nothing'); pin(F, S.x, S.y); use(F, p); run(0.05); },
+};
+test('each room throws its own guardian open, then rests and comes back', () => {
+  for (const k of BOSSES) {
+    for (let i = 0; i < LAIRS[k].piece.at.length; i++) {
+      const F = lair(k), p = F.pieces[i], P = F.D.piece;
+      at(12, 13); if (F.map !== 'mine') at(k === 'thornback' ? 36 : 42, k === 'thornback' ? 27 : 13);
+      run(0.05);
+      WORK[k](F, p);
+      assert.ok(isOpen(F), `${k}: ${P.name} ${i} throws it open`);
+      assert.ok(p.rest > 0, 'and is spent');
+      if (P.verb) { assert.equal(promptFor({ mapId: F.map, tx: p.x, ty: p.y, tile: TILE.lairPiece, item: 'sword' })?.includes(P.name) || false, false, 'no prompt while it rests'); }
+      F.next = 1e9; at(12, 13); if (F.map !== 'mine') at(k === 'thornback' ? 30 : 42, k === 'thornback' ? 25 : 14);
+      run(P.rest + 0.2, 0.05);
+      assert.equal(p.rest, 0, 'it comes back');
+    }
+  }
+});
+
+test('the light keeps the Abbot\'s dead down; elsewhere they get up once', () => {
+  const fall = (lit) => {
+    const F = lair('boneabbot'), p = F.pieces[0], c = mid(p);
+    at(12, 13); pin(F, 20 * T, 8 * T); run(0.05);
+    if (lit) use(F, p);
+    emit('monster:slain', { kind: 'skeleton', x: c.x + 10, y: c.y + 10, map: 'mine' });
+    run(F.D.move.again + 0.3);
+    return { F, up: slimes.filter((m) => m !== F.m) };
+  };
+  assert.equal(fall(true).up.length, 0);
+  const { F, up } = fall(false);
+  assert.equal(up.length, 1);
+  hitMonster(up[0], 1e9); run(F.D.move.again + 0.3);
+  assert.equal(slimes.filter((m) => m !== F.m).length, 0, 'not twice');
+});
+
+test('the Prism Golem\'s sheen fails while it stands open, and a crystal is cover from the beam', () => {
+  const F = lair('prismgolem'); run(0.05);
+  assert.ok(has(F.m, 'prismsheen'));
+  const hp = G.S.hp; WORK.prismgolem(F, F.pieces[0]);
+  assert.equal(G.S.hp, hp, 'behind the crystal the beam does not reach you');
+  assert.ok(!has(F.m, 'prismsheen')); run(F.D.piece.open + 0.1); assert.ok(has(F.m, 'prismsheen'));
+});
+
+test('nothing of a fight outlives it: marks, goal, guard; and a boss set anywhere else still fights', () => {
+  for (const k of BOSSES) {
+    const F = lair(k); assert.equal(lairGoal(F.map), F.D.goal);
+    F.next = 0; run(0.1); hitMonster(Object.assign(F.m, { bs: undefined }), 1e9); run(0.05);
+    assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(lairGoal(F.map), null);
+  }
+  lair('rootgnawer'); enterMine(3, 'hollow'); assert.equal(fights.length, 0, 'leaving the floor ends it');
+  freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12);
+  assert.equal(fightOn('farm').pieces.length, 0); fightOn('farm').next = 0; run(0.1); assert.ok(marks.length);
+});
+
+test('a room worked at a fair pace fells its guardian in about the time it always took; one never worked is slower, not a wall', () => {
+  for (const k of BOSSES) { assert.ok(pace(k) > 0.95 && pace(k) < 1.25, `${k}: ${pace(k)} every ${USE_EVERY} s`); assert.ok(pace(k, Infinity) >= 0.65); }
+  for (const src of LAIR_KINDS) assert.ok(LAIRS[src].move.dmg <= 1.5);
+  assert.ok(inside({ circle: [0, 0, 5] }, { x: 3, y: 4 }) && !inside({ line: [0, 0, 10, 0, 2] }, { x: 5, y: 3 }) && LOOKS.dust);
+});
+
+// A paper that follows the canvas's moves and scales, so a drawing's true place is known.
+function placed(draw) {
+  const spots = [], stack = []; let M = { k: 1, x: 0, y: 0 };
+  const c = new Proxy({ fillStyle: '', globalAlpha: 1, save() { stack.push({ ...M }); }, restore() { M = stack.pop(); }, translate(x, y) { M.x += x * M.k; M.y += y * M.k; }, scale(k) { M.k *= k; },
+    fillRect(x, y, w, h) { spots.push([M.x + (x + w / 2) * M.k, M.y + (y + h / 2) * M.k]); } }, { get: (o, p) => (p in o ? o[p] : () => {}), set: (o, p, v) => { o[p] = v; return true; } });
+  draw(c); return spots;
+}
+test('every guardian is drawn where it stands, and lifted when it leaps', () => {
+  for (const kind of BOSSES) {
+    const F = lair(kind); Object.assign(F.m, { bs: undefined, hidden: false, lift: 0 });
+    const body = () => { slimes.length = 0; slimes.push(F.m); const e = collectEntities().filter((o) => o.y === F.m.y); assert.ok(e.length, `${kind} is in the scene`); return placed((c) => e.forEach((o) => o.draw(c))); };
+    const a = body(), avg = (l, i) => l.reduce((s, p) => s + p[i], 0) / l.length;
+    assert.ok(a.length > 4 && a.every(([x, y]) => Math.abs(x - F.m.x) < 60 && y - F.m.y < 24 && F.m.y - y < 90), `${kind} is drawn at its own spot`);
+    const low = avg(a, 1); F.m.lift = 20;
+    assert.ok(low - avg(body(), 1) > 10, `${kind} rises when lifted`);
+  }
+});

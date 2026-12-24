@@ -1,0 +1,119 @@
+// Roadmap 263: the engine of the guardians' fights (docs/MINES.md, Lairs). It knows no boss by name: each is a module in
+// systems/lairs/ registered with systems/lairKit.js, its numbers and words in data/lairs.js. Wherever a boss is spawned
+// (systems/monsters.js spawnBoss) its fight starts here: its own attack on its clock, its guard, the pieces of its room
+// (their Use, prompts, rest and art), the marks on the ground, the HUD's goal. Nothing is saved: a fight starts over.
+import { mapNow } from '../core/game.js';
+import { T } from '../core/constants.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
+import { addInteraction, addPrompt, addLayer, addEntities, addWorldUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
+import { MAPS } from '../data/maps.js';
+import { TILE } from '../data/tiles.js';
+import { MONSTERS, noticeOf } from '../data/monsters.js';
+import { LAIRS, RAGE } from '../data/lairs.js';
+import { slimes, untouchable } from './monsters.js';
+import { occupied } from './world.js';
+import { apply, has } from './status/index.js';
+import { burst } from './animation.js';
+import { casterOf } from './castshadows.js';
+import { drawPiece, drawMark, drawOpen, drawGuard } from '../render/lairArt.js';
+import { lairOf, marks, runMarks, liftAll, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
+import './lairs/index.js';
+
+export const fights = [];
+export const fightOn = (map) => fights.find((F) => F.map === map) || null;
+
+// A lair that is part of a map always there keeps its pieces standing, fight or no fight; a mine floor's are set as its
+// guardian appears (the floor is built anew every visit).
+const tileOfPiece = (P) => (P.flat ? TILE.lairPlate : TILE.lairPiece);
+const placed = {};   // map -> { kind, pieces }
+function place(map, kind) {
+  const P = LAIRS[kind].piece, g = MAPS[map].grid;
+  const pieces = P.at.map(([x, y]) => { g[y][x] = tileOfPiece(P); return { x, y, rest: 0 }; });
+  placed[map] = { kind, pieces };
+  return pieces;
+}
+for (const [kind, L] of Object.entries(LAIRS)) if (L.piece.map) place(L.piece.map, kind);
+
+on('boss:rise', ({ m, map }) => {
+  const D = LAIRS[m.kind], home = D?.piece.map || 'mine';
+  end((F) => F.map === map);
+  if (!D || !lairOf(m.kind)) return;
+  const pieces = map !== home ? [] : map === 'mine' ? place(map, m.kind) : placed[map].pieces;   // a boss set anywhere else fights without its room
+  for (const p of pieces) p.rest = 0;
+  if (map === 'mine' && pieces.length) retile(map, pieces.map((p) => [p.x, p.y]));
+  fights.push({ m, kind: m.kind, map, D, t: 0, next: D.move.first, pieces, timers: [], own: {}, was: false });
+  changed();
+});
+function end(test) {
+  for (const F of fights.filter(test)) { liftAll(F); fights.splice(fights.indexOf(F), 1); for (const p of F.pieces) p.rest = 0; }
+}
+// A new floor: heard after monsters.js, so a fight still standing on the mine whose boss is here is this floor's own.
+on('mine:floor', () => { end((F) => F.map === 'mine' && !slimes.includes(F.m)); if (!fightOn('mine')) delete placed.mine; });
+for (const ev of ['day:start', 'game:reset', 'game:loaded']) on(ev, () => end(() => true));
+on('map:changed', () => end((F) => !occupied(F.map)));
+
+const raging = (F) => F.m.hp / F.m.maxHp <= MONSTERS[F.kind].boss.rage;
+addWorldUpdater((dt) => {
+  for (const F of [...fights]) {
+    if (!slimes.includes(F.m)) { end((o) => o === F); changed(); continue; }   // it fell, or the floor was left
+    if (!farmersOn(F.map).length) continue;
+    const impl = lairOf(F.kind), m = F.m, open = isOpen(F);
+    F.t += dt;
+    for (const p of F.pieces) if (p.rest > 0) p.rest = Math.max(0, p.rest - dt);
+    if (F.was && !open) { F.was = false; impl.closed?.(F); }
+    if (!open && !has(m, 'lairguard')) apply(m, 'lairguard', { source: 'lair' });
+    for (const k of [...F.timers]) if ((k.t -= dt) <= 0 && F.timers.includes(k)) { F.timers.splice(F.timers.indexOf(k), 1); k.fn(); }
+    impl.update?.(F, dt);
+    if (F.D.piece.flat) for (const f of farmersOn(F.map)) {
+      const p = F.pieces.find((q) => ready(q) && q.x === Math.floor(f.x / T) && q.y === Math.floor((f.y - 2) / T));
+      if (p && impl.step?.(F, p, f)) spend(F, p);
+    }
+    const f = nearest(F.map, m.x, m.y);
+    if (open || !f || m.cs || m.still > 0 || untouchable(m) || dist(f, m) > noticeOf(F.kind)) continue;
+    if ((F.next -= dt) <= 0) { F.next = F.D.move.every * (raging(F) ? RAGE : 1); impl.attack(F, f); }
+  }
+  runMarks(dt);
+});
+on('monster:bump', ({ x, y }) => { for (const F of fights) if (Math.hypot(F.m.x - x, F.m.y - y) < 1) lairOf(F.kind).bump?.(F, { x, y }); });
+on('monster:slain', (ev) => { for (const F of fights) if (F.map === ev.map && slimes.includes(F.m)) lairOf(F.kind).slain?.(F, ev); });
+on('boss:open', ({ x, y }) => { emit('sfx', 'crit'); if (fights.length) burst(x, y - 14, ['#ffe08a', '#fff6d8'], 16, { speed: 70, up: 45, size: 2, life: 0.5, shrink: true }); });
+
+// ---- working a piece ----
+const pieceAt = ({ mapId, tx, ty }) => { const F = fightOn(mapId), p = F?.pieces.find((q) => q.x === tx && q.y === ty); return p ? { F, p } : null; };
+addInteraction(USE.onTop, (ctx) => {
+  if (ctx.tile !== TILE.lairPiece) return false;
+  const at = pieceAt(ctx), P = at?.F.D.piece;
+  if (!at || !ready(at.p) || (!P.verb && ctx.item === 'sword')) return false;   // spent, or not worked by hand: the press is your weapon's
+  if (!P.verb) { notify(P.look); return true; }
+  if (lairOf(at.F.kind).use(at.F, at.p)) spend(at.F, at.p);
+  return true;
+});
+addPrompt(USE.onTop, (ctx) => {
+  if (ctx.tile !== TILE.lairPiece) return null;
+  const at = pieceAt(ctx), P = at?.F.D.piece;
+  return at && ready(at.p) && (P.verb || ctx.item !== 'sword') ? `${P.verb || 'Look at'} the ${P.name}` : null;
+});
+export const lairGoal = (map = mapNow()) => fightOn(map)?.D.goal || null;
+
+// ---- drawn ----
+const readyShare = (P, p) => 1 - Math.min(1, p.rest / P.rest);
+addEntities(() => {
+  const here = placed[mapNow()];
+  if (!here) return [];
+  const P = LAIRS[here.kind].piece;
+  return P.flat ? [] : here.pieces.map((p) => { const { x, y } = mid(p); return { y: y + 5, shadow: casterOf('lairPiece', x, y + 5), draw: (c) => drawPiece(c, here.kind, x, y + 6, readyShare(P, p), performance.now() / 1000, !!fightOn(mapNow())) }; });
+});
+addLayer(8, (c) => {
+  const here = placed[mapNow()];
+  if (!here) return;
+  const P = LAIRS[here.kind].piece, F = fightOn(mapNow());
+  if (P.flat) for (const p of here.pieces) { const { x, y } = mid(p); drawPiece(c, here.kind, x, y + 6, readyShare(P, p), 0); }
+  if (P.seal) drawMark(c, { shape: { circle: [P.seal.x, P.seal.y, P.seal.r] }, look: 'seal', down: true, t: 1, stay: 1, lit: !!F && here.pieces.some(ready) });
+});
+addLayer(9, (c) => { for (const k of marks) if (k.F.map === mapNow()) drawMark(c, k); });
+addLayer(986, (c) => {   // over the dark: where a blow will land is never hidden by it, nor how the boss stands
+  const map = mapNow();
+  for (const k of marks) if (k.F.map === map && !k.down) drawMark(c, k, true);
+  for (const F of fights) if (F.map === map) (isOpen(F) ? drawOpen : drawGuard)(c, F.m, F.t);
+});

@@ -177,6 +177,8 @@ export const TILES = {
   pool: { t: 'ʗ', what: "a sunken ladder's bubbling pool", solid: true, route: 'wall', under: 'floor' },
   tablet: { t: 'ʙ', what: 'a stone tablet', solid: true, route: 'object', under: 'floor' },
   setPiece: { t: 'ʢ', what: 'a tile of a set-piece (data/setPieces.js)', solid: true, route: 'object' },
+  lairPiece: { t: 'ѯ', what: "a piece of a guardian's lair that helps you fight it (data/lairs.js)", solid: true, route: 'object', under: 'floor' },
+  lairPlate: { t: 'ѱ', what: 'the same, set flat in the floor', under: 'floor' },
   sinkSand: { t: 'ȷ', what: 'deep sand', under: 'floor' },
   sinkSandGiving: { t: 'ȹ', what: 'sand giving way', under: 'floor' },
   sinkhole: { t: 'ȼ', what: 'a sinkhole', solid: true, route: 'object', under: 'floor' },

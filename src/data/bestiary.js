@@ -4,6 +4,7 @@ import { MONSTERS, statAt } from './monsters.js';
 import { CAVERN } from './cavern.js';
 import { VENT } from './forge.js';
 import { PEAK } from './nuts.js';
+import { LAIRS } from './lairs.js';
 
 // How each way of moving fights, and what to do about it. One plain line each.
 export const HOW = {
@@ -21,6 +22,9 @@ export const HOW = {
   armored: 'Its shell turns a blade: swords and daggers do a quarter of their damage. A club or a bomb cracks it properly.',
   shoot: 'Keeps its distance and spits a glob at you after a short glow. Step aside, or block with the sword to send it back.',
 };
+
+// What its card says of fighting it: a guardian's own advice (263: data/lairs.js tip), else its way of moving's.
+export const howToFight = (kind) => LAIRS[kind]?.tip || HOW[MONSTERS[kind].burrow ? 'dig' : MONSTERS[kind].move] || '';
 
 // Where a kind turns up, in words, from its zones (the same list the spawns read). The night creatures and the
 // Duskmarch's have a sentence of their own; the others list their places.

@@ -12,6 +12,7 @@
 // turned into attribute modifiers by LEVELS below with the numbers the game has always used (data/cooking.js BUFF).
 import { BUFF } from './cooking.js';
 import { SAVAGE } from './guild.js';
+import { GUARD, OPEN } from './lairs.js';
 
 // A level of a food-style bonus as an attribute modifier: [attribute, op, value]. Keys not listed are flat levels.
 export const LEVELS = Object.freeze({
@@ -48,4 +49,9 @@ export const STATUSES = {
     behaviors: [{ type: 'reflect', fraction: 0.05 }] },
   gravethirst: { name: 'Grave thirst', icon: 'D', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
     behaviors: [{ type: 'lifesteal', fraction: 0.5 }] },
+  // 263: a guardian on its guard, and thrown open by its own room (data/lairs.js, systems/lairs.js puts them on).
+  lairguard: { name: 'On its guard', icon: 'ward', kind: 'buff', category: 'magical', stack: { policy: 'refresh' }, save: false,
+    behaviors: [{ type: 'modify', mods: [['damageTaken', 'addPct', -GUARD]] }] },
+  lairopen: { name: 'Thrown open', icon: 'stunned', kind: 'debuff', category: 'physical', duration: 4, stack: { policy: 'refresh' }, save: false,
+    behaviors: [{ type: 'modify', mods: [['damageTaken', 'addPct', OPEN]] }, { type: 'control', flags: { immobile: true } }] },
 };
