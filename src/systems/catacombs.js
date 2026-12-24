@@ -267,7 +267,7 @@ export function openSarcophagus() {
   if (!d.cata.boss) { notify('The lid will not move while its warden walks.'); return; }
   d.blade = true; setPieces(); emit('sfx', 'levelup');
   giveFind(CATA.blade, 'Beneath the lid, on the bones of the old gravewarden, you found');
-  notify(`The ${WEAPONS[CATA.blade].name.toLowerCase()} strikes the dead half again as hard.`);
+  notify(`The ${WEAPONS[CATA.blade].name.toLowerCase()} strikes the dead twice as hard.`);
   changed();
 }
 

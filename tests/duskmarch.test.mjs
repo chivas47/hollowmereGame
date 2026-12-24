@@ -125,11 +125,12 @@ test("the Tangle's old chest sits at a dead end a long walk from every way in", 
   for (const [e, to] of Object.entries(MAPS.tangle.exits)) if (to.to !== 'briarwild') assert.ok(steps(e.split(',').map(Number)) >= 30, `a long walk from ${e}: ${steps(e.split(',').map(Number))}`);
 });
 
-test('the gravewarden blade hits the dead half again as hard, and nothing else harder', async () => {
-  const { versus } = await import('../src/systems/monsters.js');
+test('the gravewarden blade hits the dead twice as hard, more than the dune blade does, and nothing else harder', async () => {
+  const { versus } = await import('../src/systems/monsters.js'), { WEAPONS } = await import('../src/data/weapons.js');
   freshFarm({ weapons: ['oldblade', 'gravewarden'], weapon: 'gravewarden' });
-  for (const k of ['rattler', 'shambler', 'haunt', 'skeleton']) assert.equal(versus(k), 1.5, k);
+  for (const k of ['rattler', 'shambler', 'haunt', 'skeleton']) assert.equal(versus(k), 2, k);
   for (const k of ['slime', 'bristle', 'wasp']) assert.equal(versus(k), 1, k);
+  assert.ok(WEAPONS.gravewarden.damage * 2 > WEAPONS.duneblade.damage && WEAPONS.gravewarden.damage < WEAPONS.duneblade.damage, 'the better blade against the dead only');
   wield('oldblade');
   assert.equal(versus('rattler'), 1);
 });
