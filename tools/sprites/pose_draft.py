@@ -13,83 +13,60 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 24, 32
 VIEWS = ['down', 'up', 'right', 'left']
 ROWS = ['stretch', 'watch', 'hathold', 'wave', 'wave2', 'scratch', 'scratch2', 'fan', 'fan2', 'hug', 'hug2', 'umbrella']
-# Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin
+# Colours from body.png: the shirt's own tones (the torso's, not the hanging arm's brighter mint), the hand's skin and
+# the head's outline
 COL = {'K': (30, 15, 38), 'C': (136, 186, 185), 'c': (107, 153, 141), 'd': (57, 83, 97),
-       'S': (233, 201, 163), 's': (202, 174, 154), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
+       'S': (250, 208, 206), 's': (218, 146, 128), 'o': (120, 62, 58), 'p': (49, 21, 30), 'g': (232, 184, 72), 'G': (150, 100, 40)}   # g, G: a brass watch
 
 def grid(y0, x0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
 def mirror(px): return {(W - 1 - x, y): c for (x, y), c in px.items()}
 
-# The arm raised tight up the side of the head, as the 32 x 40 chibi's stretch (182b): the sleeve rises from the
-# shoulder (row 24 kept) for two rows, then the bare forearm runs up over the head's outline to the hand at the ear.
-# The person's right facing you; mirrored for the other arm.
-ARM_UP = grid(15, 0, ['..KK...',
-                      '.KSS...',
-                      '.KSs...',
-                      '.KSs...',
-                      '.KSs...',
-                      '.KSs...',
-                      '.KCc...',
-                      '..KCc..',
-                      '...KCc.'])
-# The hanging arm taken off facing you: below the shoulder (rows 25-27, columns 4-6, the hand at row 26) cleared, the
-# shoulder's underside and the torso's side (column 7) outlined
-ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(25, 28)}, **{(x, 25): 'K' for x in (4, 5, 6)},
-           **{(7, y): 'K' for y in (25, 26)}}
+# 249: a raised arm is the hanging one turned up: as thick, in its long sleeve to the wrist, outlined in the shirt's and
+# the skin's own dark tones as the body is (it was a thin bare arm twice as long, in black, off the shoulder). The hand's
+# first row is top; lean moves the hand (and wrist, half as far) in or out. The person's right facing you; mirrored for
+# the other arm. sleeve() is the same arm from the wrist down to a row.
+def fist(top, x): return grid(top, x, ['.oo.', 'oSSo', 'oSso'])
+def sleeve(top, x, last): return {k: v for y in range(top, last + 1) for k, v in grid(y, x, ['dCcd']).items()}
+ELBOW = grid(22, 0, ['..dCCd.',
+                     '..dcCCC',
+                     '...dcCC',
+                     '....ddd'])
+def arm_up(top, lean=0):
+    return {**sleeve(top + 3, 1 + (lean > 1), min(top + 3, 21)), **sleeve(top + 4, 1, 21), **ELBOW, **fist(top, 1 + lean)}
+# The hanging arm taken off facing you: its cells below the shoulder cleared, the torso's side (column 7) outlined
+ARM_OFF = {**{(x, y): '-' for x in (4, 5, 6) for y in range(24, 28)}, (6, 23): '-', (7, 26): 'd', (7, 27): 'd'}
 # 188: from the side the near arm hangs over the torso (columns 11-13, the hand on rows 26-27, as in body.png): the hand
 # goes, giving way to the shirt
 SIDE_OFF = {**{(x, 26): 'C' for x in range(10, 15)}, **{(x, 27): 'c' for x in range(9, 15)}}
 
-# From the side the near arm up to the ear (the hat hold): the sleeve up from the shoulder (columns 9-10), the bare
-# forearm over the side of the head, the hand at the ear; below the shoulder the hanging sleeve is the torso's side
-SIDE_EAR = grid(15, 8, ['.KK.',
-                        'KSS.',
-                        'KSs.',
-                        'KSs.',
-                        'KSs.',
-                        '.KSs',
-                        '.KCc',
-                        '.KCc',
-                        '.KCc'])
-# The wave's two frames: the stretch's arm with the hand tipped out (wave) and in over the head's edge (wave2), a row
-# higher than the hat hold's, the fingers open
-FOREARM = {q: c for q, c in ARM_UP.items() if q[1] >= 17}
-WAVE_OUT = {**FOREARM, **grid(14, 0, ['KKK....',
-                                      'KSSK...',
-                                      'KSsK...'])}
-WAVE_IN = {**FOREARM, **grid(14, 1, ['..KK...',
-                                     '.KSSK..',
-                                     'KSsK...'])}
-# The scratch's two frames: the hand resting on the side of the head over the hair (a wide, curled hand), a row lower in
-# the second frame; from the side the same at the ear
-def scratch(y): return {**FOREARM, **grid(y, 1, ['.KKK.', 'KSSSK', 'KSsK.'])}
-def side_scratch(y): return {**{q: c for q, c in SIDE_EAR.items() if q[1] >= y + 2}, **grid(y, 7, ['.KKK.', 'KSSSK', 'KSsK.'])}
-# The fan's two frames, as the 32 x 40 chibi's (182b): below the shoulder the arm is gone (ARM_OFF), the bare forearm
-# rises straight up from the shoulder on the outside of the body to the hand beside the jaw, the hand tipped out a
-# pixel in the second frame. From behind the same (it shows beside the head). From the side the near forearm comes
-# forward and up, the hand at the front of the chest, a row higher in the second frame.
-FAN_ARM = grid(21, 3, ['KSs.', '.KSs', '.KSs'])
-def fan(dx): return {**ARM_OFF, **FAN_ARM, **grid(18, 3 + dx, ['.KK.', 'KSSK', 'KSsK'])}
-def side_fan(dy): return {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'c', (13, 26): 'K',
-                          **grid(23 - dy, 13, ['.KK.', 'KSSK', 'KSsK']), **({(13, 25): 'S', (14, 25): 's'} if dy else {})}
+# From the side the near arm goes up over the side of the head, behind the face; below the shoulder the hanging sleeve
+# is the torso's side
+def side_up(top, lean=0):
+    return {**sleeve(top + 3, 9, 22), **grid(23, 9, ['dCCC']), **fist(top, 9 + lean)}
+# and a wave is held out in front, clear of the face
+def side_wave(top): return {**grid(21, 16, ['..dCcd', 'dCCCd.']), **grid(23, 13, ['CCCCd', 'CCd..']), **fist(top, 18)}
+# The fan's forearm is up beside the jaw, the hand tipped out a pixel in the second frame. From behind the same. From
+# the side the near forearm comes forward and up, the hand at the front of the chest, a row higher in the second frame.
+def side_fan(dy): return {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'c', (13, 26): 'd',
+                          **grid(23 - dy, 13, ['.oo.', 'oSSo', 'oSso']), **({(13, 25): 'C', (14, 25): 'c'} if dy else {})}
+def raised(top, lean=0): return {**ARM_OFF, **arm_up(top, lean)}
 # The hug (shivering): both forearms folded across the chest, the hands meeting in the middle where one crosses the
 # other (an inner line), the elbows where the hands hung; the second frame a row higher, for the shake. From behind
 # both hands are hidden in front; from the side the near forearm crosses the belly, as in the watch.
 ELBOWS = {(5, 26): 'c', (6, 26): 'c', (17, 26): 'c', (18, 26): 'c'}
 def hug(y): return {**ELBOWS, **grid(y, 6, ['dSSSsKSSSsd', '.dddddddddd'])}
 def side_hug(y): return {**SIDE_OFF, **grid(y, 10, ['ccSSsK', '.dddd.'])}
-# The umbrella: as the fan's arm (the forearm up from the shoulder on the outside of the body) with the fist closed
-# at shoulder height, where the game draws the shaft (PERSON.poseHands); from the side the fist in front of the chest
-def umbrella(): return {**ARM_OFF, **grid(22, 3, ['.KSs', '.KSs']), **grid(19, 3, ['.KK.', 'KSSK', 'KSsK'])}
+# The umbrella: the forearm bent up from the elbow, the fist closed at shoulder height, where the game draws the shaft (PERSON.poseHands);
+# from the side the fist in front of the chest
 SIDE_HANG = {**{(x, y): 'C' for x in range(10, 15) for y in (24, 25)}}   # 188: the sleeve gone up: plain shirt where it hung
 
+def both(px): return {**px, **mirror(px)}
+SIDE_ARM = {**SIDE_OFF, **SIDE_HANG}   # the torso where the arm hung
+def one(top, lean=0): return {'down': mirror(raised(top, lean)), 'up': raised(top, lean)}   # the person's left facing you, on the left from behind
+
 POSES = {
-    'stretch': {   # both arms up beside the head, a morning stretch
-        'down': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
-        'up': {**ARM_OFF, **mirror(ARM_OFF), **ARM_UP, **mirror(ARM_UP)},
-        'right': SIDE_OFF,
-    },
+    'stretch': {'down': both(raised(14)), 'up': both(raised(14)), 'right': {**SIDE_ARM, **side_up(14)}},   # both arms up beside the head, a morning stretch
     'watch': {   # a glance at a pocket watch, as the old sheets: the person's left forearm folded level across the chest,
                  # the watch at the wrist; from behind that arm ends at the elbow, from the side the near forearm comes
                  # forward across the belly
@@ -99,24 +76,22 @@ POSES = {
         'right': {**SIDE_OFF, (10, 26): 'c', (11, 26): 'c', (12, 26): 'g', (13, 26): 'S', (14, 26): 'S', (15, 26): 's',
                   (16, 26): 'K', (11, 27): 'd', (12, 27): 'G', (13, 27): 'd', (14, 27): 'd', (15, 27): 'd'},
     },
-    'hathold': {   # a hand up holding the hat on in the wind, as the old sheets: one arm up beside the head, the hand at
-                   # the brim (the person's left: on your right facing you, on the left from behind)
-        'down': {**mirror(ARM_OFF), **mirror(ARM_UP)},
-        'up': {**ARM_OFF, **ARM_UP},
-        'right': {**SIDE_OFF, **SIDE_HANG, **SIDE_EAR},
-    },
-    'wave': {'down': {**mirror(ARM_OFF), **mirror(WAVE_OUT)}, 'up': {**ARM_OFF, **WAVE_OUT}, 'right': {}},   # from the side the
-    'wave2': {'down': {**mirror(ARM_OFF), **mirror(WAVE_IN)}, 'up': {**ARM_OFF, **WAVE_IN}, 'right': {}},    # old sheets stand
-    'scratch': {'down': {**mirror(ARM_OFF), **mirror(scratch(14))}, 'up': {**ARM_OFF, **scratch(14)},
-                'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(15)}},
-    'scratch2': {'down': {**mirror(ARM_OFF), **mirror(scratch(15))}, 'up': {**ARM_OFF, **scratch(15)},
-                 'right': {**SIDE_OFF, **SIDE_HANG, **side_scratch(16)}},
-    'fan': {'down': mirror(fan(0)), 'up': fan(0), 'right': side_fan(0)},
-    'fan2': {'down': mirror(fan(-1)), 'up': fan(-1), 'right': side_fan(1)},
+    'hathold': {**one(13, 2), 'right': {**SIDE_ARM, **side_up(14, 1)}},   # a hand up holding the hat on in the wind, at the brim
+    'wave': {**one(15, -1), 'right': {**SIDE_ARM, **side_wave(18)}},
+    'wave2': {**one(15, 1), 'right': {**SIDE_ARM, **side_wave(19)}},
+    'scratch': {**one(14, 3), 'right': {**SIDE_ARM, **side_up(15)}},   # the hand on the side of the head, over the hair
+    'scratch2': {**one(15, 3), 'right': {**SIDE_ARM, **side_up(16)}},
+    'fan': {**one(18), 'right': side_fan(0)},
+    'fan2': {**one(18, -1), 'right': side_fan(1)},
     'hug': {'down': hug(25), 'up': ELBOWS, 'right': side_hug(26)},
     'hug2': {'down': hug(24), 'up': ELBOWS, 'right': side_hug(25)},
-    'umbrella': {'down': mirror(umbrella()), 'up': umbrella(), 'right': side_fan(0)},
+    'umbrella': {**one(20, 1), 'right': side_fan(0)},
 }
+
+LETTER = {c: k for k, c in COL.items()}
+def torso_side(q, letter):
+    """from the side (the right view), whether a pose's shirt pixel is the torso the arm hung over, not the arm"""
+    return SIDE_ARM.get(q) == letter and not (q[1] == 26 and letter == 'c')
 
 def build(path, force=False):
     if os.path.exists(path) and not force:
