@@ -1,12 +1,13 @@
 // Roadmap 137i: the shield, reflection and lifesteal effects in play. The guardian ring sometimes raises a guard that
-// soaks up damage; the Prism Golem sends a quarter of a blow back; a Mourning haunt heals by half of what it takes.
+// soaks up damage; the Prism Golem sends a twentieth of a blow back; a Mourning haunt heals by half of what it takes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { resolveHit, has as hasStatus } from '../src/systems/status/index.js';
 import { slimes, innate } from '../src/systems/monsters.js';
 import { hurtPlayer } from '../src/systems/health.js';
-import { MONSTERS } from '../src/data/monsters.js';
+import { MONSTERS, statAt } from '../src/data/monsters.js';
+import { sentBack } from '../tools/delver.mjs';
 import { RINGS, GUARD, DROP_POOL } from '../src/data/weapons.js';
 import { STATUSES } from '../src/data/statuses.js';
 import { freshFarm } from './setup.mjs';
@@ -33,12 +34,18 @@ test('without the ring, or when the dice say no, there is no guard', () => {
   assert.ok(!hasStatus('player', GUARD.status));
 });
 
-test('the Prism Golem sends a quarter of your blow back at you', () => {
+test('the Prism Golem sends a twentieth of your blow back at you', () => {
   const S = go(); S.hp = 100; S.maxHp = 100;
   const m = creature('prismgolem', 500);
   const hit = resolveHit({ amount: 40, target: m, source: 'player' });
-  assert.equal(hit.reflect, 10);
-  assert.equal(S.hp, 90);
+  assert.equal(hit.reflect, 2);
+  assert.equal(S.hp, 98);
+});
+
+// 258: at a quarter, beating it by sword cost 1,400 health: more than any farmer has, with any sword.
+test('nothing that sends blows back costs more than about two bars of health to beat', () => {
+  assert.equal(sentBack('prismgolem'), 0.05); assert.equal(sentBack('boneabbot'), 0);
+  for (const k of Object.keys(MONSTERS)) assert.ok(sentBack(k) * statAt(k, 'hp', 120) <= 300, `${k}: ${sentBack(k) * statAt(k, 'hp', 120)} health`);
 });
 
 test('a Mourning haunt heals by half of what it takes from you, never past full', () => {

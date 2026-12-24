@@ -37,7 +37,7 @@ import { slimes } from '../src/systems/monsters.js';
 import { tileKind } from '../src/data/mineTiles.js';
 import { here, walkable, along, openExits } from '../src/systems/floorKit.js';
 import '../src/systems/floors.js';
-import { MODEL, GEAR, POLICIES, farmer, oreValue, pct } from './delver.mjs';
+import { MODEL, GEAR, POLICIES, farmer, sentBack, oreValue, pct } from './delver.mjs';
 import { openChest } from '../src/systems/treasure.js';
 import '../src/systems/sinkholes.js';
 import '../src/systems/tombs.js';
@@ -88,6 +88,8 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     const secs = m.hp / dpsNow(), hits = Math.floor(secs * MODEL.exposure + Math.random());
     clock(secs); busy += secs;
     for (let i = 0; i < hits && S.hp > 0; i++) blow(m);
+    const back = m.hp * sentBack(m.kind);   // 258: what your own blows cost you, over the whole fight
+    for (let i = 0; i < 20 && back && S.hp > 0; i++) hurt(back / 20);
     const i = slimes.indexOf(m); if (i >= 0) slimes.splice(i, 1);
     if (S.hp > 0 && secs >= SINK.still + SINK.warn && Math.random() < sandShare()) { run.caught++; fell = true; fallDown(SINK.drop, SINK.hurt); eat(); }
     return m;

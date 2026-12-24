@@ -5,6 +5,8 @@ import { AFFLICTIONS } from '../src/data/debuffs.js';
 import { ITEMS } from '../src/data/items.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { apply as applyStatus, value as statusValue, resolveHit } from '../src/systems/status/index.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { STATUSES } from '../src/data/statuses.js';
 import { blowType, hpCap } from '../src/systems/afflictions.js';
 
 // ---- What is assumed about the player (game seconds; the clock runs 10 minutes a 5 real seconds: core/constants TICK) ----
@@ -47,6 +49,9 @@ export const POLICIES = {
 // What a bag is worth at sell prices: ore, gems, coal, and what chests give (bars, geodes).
 export const oreValue = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
 export const pct = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+
+// 258: the share of a blow a creature born with a reflecting status sends back (the Prism Golem's sheen).
+export const sentBack = (kind) => (MONSTERS[kind]?.statuses || []).flatMap((id) => STATUSES[id].behaviors || []).reduce((n, b) => n + (b.type === 'reflect' ? b.fraction : 0), 0);
 
 // P: what they carry (GEAR); S: the farm; run: { food, afflicted }, changed as they eat and are hurt.
 export function farmer(P, S, run) {
