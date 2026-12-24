@@ -45,3 +45,23 @@ test('a creature on a floor drops by that floor\'s band; the Deep goes by the ba
   assert.equal(drop('mine'), BAND_GEAR[MINE.borrowed][0]);
   assert.notEqual(drop('gloamwood'), BAND_GEAR[MINE.borrowed][0], 'outside the mines the last floor\'s band does not count');
 });
+
+test('guardians and creatures drop at the level of the floor you are on, as its chests do', async () => {
+  const { slimes, hitMonster } = await import('../src/systems/monsters.js');
+  const slay = (pickOne) => {   // a real creature of the floor, really defeated
+    const m = slimes.find(pickOne), had = new Set(carried()); assert.ok(m, `someone on ${MINE.zone} ${MINE.floor}`);
+    withRolls(Array(60).fill(0), () => hitMonster(m, 1e6)); const got = Object.keys(G.S.gear.items).filter((x) => !had.has(x)); assert.ok(got.length, 'it dropped');
+    return piece(got[got.length - 1]).level;   // the rolled piece comes last: these dice also give the plain find (DROP_POOL), always common
+  };
+  freshFarm(); G.S.day = 2;
+  for (const Z of ['hollow', 'cavern']) for (const b of ZONES[Z].bands.list.filter((x) => x.guardian)) {
+    G.S.gear.items = Object.fromEntries(Object.entries(G.S.gear.items).filter(([k]) => k === 'oldblade'));
+    enterMine(b.to, Z);
+    assert.equal(slay((m) => m.boss), ZONES[Z].eff(b.to), `${b.name}'s guardian`);
+  }
+  for (const [Z, n] of [['hollow', 13], ['cavern', 4], ['vent', 2], ['peak', 2]]) {
+    const open = (m) => !m.boss && !m.hidden && !m.shell && !m.bs && !m.ph;   // one a blow can reach
+    let day = 2; do { G.S.day = day++; enterMine(n, Z); } while (!slimes.some(open) && day < 40);
+    assert.equal(slay(open), ZONES[Z].eff(n), `${Z} ${n}`);
+  }
+});
