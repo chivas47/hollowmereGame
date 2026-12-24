@@ -19,7 +19,7 @@ export const DATE_LINES = {
   corvin: ['Made you something. Do not make a fuss.', 'The forge is too quiet when you are not around.'],
 };
 
-// 242: the two questions that matter most, answered in their own words (systems/npcs.js giveBouquet, givePendant).
+// 244: the two questions that matter most, answered in their own words (systems/npcs.js giveBouquet, givePendant).
 // yes, again (a second bouquet), early (not enough hearts yet); marry, notYet (hearts), noRoom (the farmhouse is too small).
 export const ANSWERS = {
   ines: { yes: 'Oh. Clover, and the blue ones. You asked somebody what the bees like. Yes, {name}. I have been hoping, very quietly, for weeks.', again: 'More flowers? The bees will think that it is them you are courting. You have me already.', early: 'They are lovely. I am going red, look. Not yet. Let us get to know each other a little more first.',

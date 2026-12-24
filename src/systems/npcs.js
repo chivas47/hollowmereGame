@@ -14,7 +14,7 @@ import { underSky } from '../data/weather.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS, sharedWalks } from '../data/schedules.js';
 import { bearing } from '../data/personality.js';
-import { stopAt } from '../data/stops.js';   // 242
+import { stopAt } from '../data/stops.js';   // 244
 import { PLACE_TALK, PLACE_TALK_CHANCE } from '../data/placeTalk.js';
 import { saidLately, unsaid, markSaid } from './said.js';
 import { storyFor, tellStory, talkOfStories } from './stories.js';
@@ -61,9 +61,9 @@ const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own r
 
 const pauseFor = (id) => { const [lo, hi] = bearing(id).pause; return lo + pauseRoll() * (hi - lo); };   // 241: how long they linger
 
-const FARM_PACE = 1.15;   // 242: the least a caller hurries on your lane, there and back
-const STOP_SAYS = 1 / 2;   // 242: how often, met at a stop, they start with what they are doing there
-const STOP_LINGER = 1.6;   // 242: a stop with a reason takes a little longer than a pause for breath
+const FARM_PACE = 1.15;   // 244: the least a caller hurries on your lane, there and back
+const STOP_SAYS = 1 / 2;   // 244: how often, met at a stop, they start with what they are doing there
+const STOP_LINGER = 1.6;   // 244: a stop with a reason takes a little longer than a pause for breath
 const atStop = (n) => (n.stop && !n.moving && !n.sitting && !n.resting && !n.bench ? n.stop : null);
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
@@ -273,7 +273,7 @@ addUpdater((dt) => {
     const blocks = blocksOf(n);
     let b = goalOf(blocks, t, LEAD / Math.min(1, pace), n.stood);
     if (b && t > b.from && (b.stay ? n.wi <= b.path.length - 1 : n.map !== b.map)) pace = Math.max(pace, 1);   // late for it: no dawdling (a round too, until they reach its map)
-    if (n.map === 'farm' && spouse() !== n.id) pace = Math.max(pace, FARM_PACE);   // 242: nobody dawdles across your farm
+    if (n.map === 'farm' && spouse() !== n.id) pace = Math.max(pace, FARM_PACE);   // 244: nobody dawdles across your farm
     const step = SPEED * dt * pace;
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
     n.block = b;   // v145: for systems/chatter.js (a festival place's mood)
@@ -299,7 +299,7 @@ addUpdater((dt) => {
     if (travel(n, b.map, b.path[Math.min(n.wi, last)], step, dt * pace)) {   // the legs keep time with the pace
       if (b.stay) { n.wi++; if (n.wi > last) { n.dir = b.face || 'down'; n.stood = { key: keyOf(b), at: t }; } }
       else {   // v154: someone already stands here: walk on (v262: still moving, passing through, not stopped on them)
-        const stop = stopAt(n.id, b.map, b.path[Math.min(n.wi, last)]);   // 242: what they have come here to do
+        const stop = stopAt(n.id, b.map, b.path[Math.min(n.wi, last)]);   // 244: what they have come here to do
         n.wi = (n.wi + 1) % b.path.length;
         const taken = standingOn(n);
         n.wait = taken ? 0 : pauseFor(n.id) * (stop ? STOP_LINGER : 1);
@@ -392,7 +392,7 @@ const chats = {};   // v295: id -> { day, n }, talks so far today
 export function startTalk(n) {
   const st = G.S.npcs[n.id], d = n.def, fest = festival() || gathering();
   G.talking = n.id;
-  const stop = atStop(n);   // 242
+  const stop = atStop(n);   // 244
   if (!n.sitting) n.dir = OPPOSITE[me().dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
@@ -409,7 +409,7 @@ export function startTalk(n) {
   const c = chats[n.id]?.day === G.S.day ? chats[n.id] : (chats[n.id] = { day: G.S.day, n: 0 }), nth = c.n++;
   const partner = st.married ? SPOUSE_LINES[d.id] : st.dating && DATE_LINES[d.id] ? DATE_LINES[d.id] : null;   // v51: partners talk like partners; v52: and spouses like spouses
   // v146 the weather, v152 what is going on (systems/topics.js), on the day's first talk; partners and spouses keep their own words
-  const lately = saidLately(st);   // 242
+  const lately = saidLately(st);   // 244
   const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map, valley: valleyTalk(), animals: talkedOfAnimals(), you: G.S.profile, stories: talkOfStories(d.id, G.S.npcs), lately });   // 143; 147 animals; 180g you
   const own = partner ? (st.married && !nth && spouseHomeLine(d, G.S, G.S.day, yesterday())) || partner[(G.S.day + d.seed + nth) % partner.length]   // 137a: the house you share
     : nth >= 2 ? againLine(d, G.S.day, nth) || ownLine(d, tierFor(d, h), G.S.day, nth)
@@ -421,7 +421,7 @@ export function startTalk(n) {
   const first = you && mood.first ? `${mood.line} ` : '';   // 134i follow-up: ill or run off their feet in a cold snap, they say so first
   if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: first + later.line, extra, mood: voice }); return; }
   const seen = you && noticeFor(d, G.S.day, you), felt = you && !first && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
-  // 242: the next part of their own story (systems/stories.js), when nothing else is on their mind, or on a second talk;
+  // 244: the next part of their own story (systems/stories.js), when nothing else is on their mind, or on a second talk;
   // then what they are doing at this stop of their round (data/stops.js), once a day.
   const story = you || nth === 1 ? !festLine && !topic && !(partner && !nth) && storyFor(d.id, st, h, G.S.day) : null;
   if (story) { tellStory(st, G.S.day); changed(); emit('ui:talk', { npc: n, text: first + story, extra, mood: voice }); return; }

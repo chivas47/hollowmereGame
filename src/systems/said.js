@@ -1,4 +1,4 @@
-// 242: what a neighbour has said to you lately, so small talk does not come round again while you still remember it.
+// 244: what a neighbour has said to you lately, so small talk does not come round again while you still remember it.
 // Kept on their record as said: the last SAID.keep lines, each as a short number (a line's hash), newest last; no
 // record until they have said something. Pure: systems/npcs.js marks, systems/topics.js asks.
 export const SAID = { keep: 30 };

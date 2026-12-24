@@ -1,4 +1,4 @@
-// 242: what neighbours say where you mostly meet them: at work, at the Lantern, wherever their day has them for hours.
+// 244: what neighbours say where you mostly meet them: at work, at the Lantern, wherever their day has them for hours.
 // Data for systems/npcs.js startTalk, on top of data/voices.js places (a line or two about somewhere they visit) and
 // data/stops.js (what they are doing at a stop of their round). Keyed neighbour, then map (a venue by its own name,
 // data/venues.js). Written about the place and the moment, so it only ever makes sense there. Two people never share

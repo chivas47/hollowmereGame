@@ -76,9 +76,9 @@ src/
     conversations.js  134h: QUESTION (chance, gap), TONE_POINTS, LATER (days an answer is brought up), NOTICE, QUESTIONS (ask, who, replies: label, tone, reply, later { line, when }), NOTICES
     moods.js          134i: MOODS (pace, voice, hello, emote, every), BASE, WEATHER_PULL, LIFE (per neighbour: up, down, lines), FIRST_SNOW, AFTER_FESTIVAL, BUSY, ILL (chance, who, call), ILL_LINES, SAID_CHANCE
     personality.js    241: PERSONALITY, one entry a neighbour (word, manner, pace, pause, sit, chat, lean, idle, mood lines), bearing(id) (with defaults), MANNERS, NOTED (soaked, tired, early, late, by manner)
-    stops.js          242: ROUNDS, the stops of each neighbour's round (tile, face, prop, what they say there, seasons), roundOf(key, day, season): a day's few, stopAt()
-    stories.js        242: STORIES, a story each in five parts (after: later, heard: a friend's word on it), STORY (hearts, gap)
-    placeTalk.js      242: PLACE_TALK, what they say at work and at the Lantern
+    stops.js          244: ROUNDS, the stops of each neighbour's round (tile, face, prop, what they say there, seasons), roundOf(key, day, season): a day's few, stopAt()
+    stories.js        244: STORIES, a story each in five parts (after: later, heard: a friend's word on it), STORY (hearts, gap)
+    placeTalk.js      244: PLACE_TALK, what they say at work and at the Lantern
     villageWeather.js 134j: WASHING, SMOKE (cold hours, puffs, colour), SHUTTERS, PUDDLES, WATERING (who, until), WET_AFTERNOON (Lantern spots)
     neighbourTalk.js  134g: MEET (friends stop to chat), GREET (hello in passing), OVERHEAR, TOPIC_WEIGHTS, TALK_LINES (per topic; news lines), SHIPPED_NEWS, TAG
     gamepad.js        v126: PAD_BUTTONS (standard layout to actions), PAD_LABELS, PAD (dead zone, menu repeat, 180k: run, the push that runs)
@@ -120,7 +120,7 @@ src/
     hints.js          HINTS (id, when(S, facts), text) most pressing first, TOOL_TIPS, STUCK_PRESSES (v101)
     animation.js      SWINGS (tool arcs and timings), COMBO (weapon combo steps; v412 sweep and chop flags), TRAILS (v412 smear crescents; v419 every weapon's), CHOP, STAB (v419 the dagger's stab), SLAM (v420 the club's slam: when it lands, its cracks and dust), WHIRL (v421 the staff's spin and Sweep), DASH (v422 the sword spin's slide), TOOL_CONTACT and IMPACT_FX (v424 when and how a tool lands), SWINGS overhead (v424), SWEEP_SQUASH, HIT_STAR, PICKUP, CRAFTED, PLACE, IMPACT colours (v74); MOTION (v115: easing, turns, idling)
     holding.js        HAND_ANCHORS and HOLDING_POSES: shared directional hand anchors and data-driven grip stamps (poses can add more hands)
-    schedules.js      neighbour daily routines by weekday (go: walk a loop of spots, at: walk there and stay), spouse and festival days; v146: rainDay() (RAIN shelters), spouseRainDay(), RAIN_WEATHERS; v148: dailyLife() (LUNCH, errandOf(), SHOPPERS) inside scheduleFor(); v149: along() blocks (with: follow a friend), evening VISITS; v150: vary(id, day, blocks) (FAVOURITE detours, seeded by the date), applied before dailyLife(); 242: rounds from stops.js; 241: CALLS and callOf() (short calls at your farm; lead, stop on the block, systems/npcs.js goalOf)
+    schedules.js      neighbour daily routines by weekday (go: walk a loop of spots, at: walk there and stay), spouse and festival days; v146: rainDay() (RAIN shelters), spouseRainDay(), RAIN_WEATHERS; v148: dailyLife() (LUNCH, errandOf(), SHOPPERS) inside scheduleFor(); v149: along() blocks (with: follow a friend), evening VISITS; v150: vary(id, day, blocks) (FAVOURITE detours, seeded by the date), applied before dailyLife(); 244: rounds from stops.js; 241: CALLS and callOf() (short calls at your farm; lead, stop on the block, systems/npcs.js goalOf)
     topics.js         v152: ABOUT (a line about a friend), SEASON_START, SNOW, BIRTHDAY, EVE (the festival tomorrow); v153: NEWS (lines about what you did)
     valley.js         143: VALLEY, MILESTONES (title, test, news, memory, by), BOSSES, STATUES (Aurel's guardian statues, decor), NEGLECT
     history.js        144: LORE (a line per artifact), ERAS (items, scene, page), SCENES (Aldous's era scenes, spread into cutscenes.js CUTSCENES)

@@ -19,7 +19,7 @@ export const NOTICE = { chance: 0.5, tired: 0.25, early: 7 * 60 + 30, late: 22 *
 
 // Each question: `ask` (a line, or { any: line, [neighbour]: their own wording }), `who` (only these neighbours ask
 // it; everyone if absent) and 2 or 3 `replies`: { label (what you say), tone, reply (what they say back; { warm, gruff,
-// lively, proper }, by manner, for the questions anyone asks: 242), later:
+// lively, proper }, by manner, for the questions anyone asks: 244), later:
 // { line, when } }. `when`: a condition on the day they bring it up (systems/conversations.js WHEN); absent: any
 // day. {name}: your name.
 export const QUESTIONS = {

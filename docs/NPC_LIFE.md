@@ -147,7 +147,7 @@ and goodbyes for when you keep talking. Rules a new neighbour or line must keep 
 - **A round of their own.** `ROUNDS` in `data/stops.js` gives each neighbour stops with a reason. Nobody shares one, and "the square" is not a reason. Each also has lines about a place they go (`places` in `data/voices.js`).
 - **Your farm is a place of work.** Nobody walks a round there. A visit is a `CALLS` entry: half an hour, on the lane, one caller at a time, never on Sunday, with a line that says why they came. Everyone else goes round.
 - **Shared sentences are the exception.** Something said by two people is news with several wordings; everything else belongs to one person.
-- **A stop is a small scene (242).** Write where they stand, what they face, what is in their hands and what they would say if you walked up. Look at the map first: the line has to be true of what the player sees there.
-- **Something is going on (242).** `data/stories.js`: five parts, small and specific, that nobody else in the valley could be living. It must hold in any season and whatever the player has built, and never contradict a heart scene.
+- **A stop is a small scene (244).** Write where they stand, what they face, what is in their hands and what they would say if you walked up. Look at the map first: the line has to be true of what the player sees there.
+- **Something is going on (244).** `data/stories.js`: five parts, small and specific, that nobody else in the valley could be living. It must hold in any season and whatever the player has built, and never contradict a heart scene.
 - **Measure what is heard, not what is written.** Before adding lines, simulate talking to everyone twice a day and see which pool repeats: that is where new lines go.
 - `tests/personality.test.mjs`, `tests/stops.test.mjs` and `tests/stories.test.mjs` check all of it and walks a week on the farm.

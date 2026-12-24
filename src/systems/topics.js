@@ -12,7 +12,7 @@ import { VOICES, SEASON_CHANCE, PLACE_CHANCE } from '../data/voices.js';
 import { MILESTONES, VALLEY, NEGLECT } from '../data/valley.js';   // 143
 import { MONSTERS } from '../data/monsters.js';
 import { ANIMAL_TALK, SHOW_NEWS } from '../data/temperament.js';   // 147
-import { STORY_CHANCE } from '../data/stories.js';   // 242
+import { STORY_CHANCE } from '../data/stories.js';   // 244
 import { remarkAbout, yourSeasonLine } from './persona.js';   // 180g
 
 // The same 0 to 1 for a neighbour on a day (which line, whether they mention a friend).
@@ -22,7 +22,7 @@ export const pick = (day, seed, salt) => { let h = Math.imul(day * 31 + seed * 9
 // npcs (all of data/npcs.js), news (v153: systems/news.js yesterday(), or null), map (v323: where you meet them),
 // valley (143: systems/valley.js valleyTalk(), or null), animals (147: your coop and barn animals, { name, kind, temper }),
 // you (180g: your profile, for your favourite season and a word about your traits, background or favourites),
-// stories (242: systems/stories.js talkOfStories()), lately (242: line => was it said to you lately (systems/said.js); small
+// stories (244: systems/stories.js talkOfStories()), lately (244: line => was it said to you lately (systems/said.js); small
 // talk does not come round again that soon, news, birthdays and the weather still do) }.
 // Returns a line, or null.
 const never = () => false;
@@ -51,14 +51,14 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   }
   const remark = remarkAbout(you, def.id, pick(day, def.seed, 18), pick(day, def.seed, 19));   // 180g: about you
   if (remark && !lately(remark)) return remark;
-  const fresh = (lines, salt) => { const l = (Array.isArray(lines) ? lines : [lines]).filter((x) => x && !lately(x)); return l[Math.floor(pick(day, def.seed, salt) * l.length)] || null; };   // 242
+  const fresh = (lines, salt) => { const l = (Array.isArray(lines) ? lines : [lines]).filter((x) => x && !lately(x)); return l[Math.floor(pick(day, def.seed, salt) * l.length)] || null; };   // 244
   if (animals.length && ANIMAL_TALK.who.includes(def.id) && pick(day, def.seed, 14) < ANIMAL_TALK.chance) {   // 147: one of your animals, by name
     const a = animals[Math.floor(pick(day, def.seed, 15) * animals.length)], l = (ANIMAL_TALK[def.id] || ANIMAL_TALK.shared)[a.temper];
     if (l) return fillAnimal(l, a);
   }
   // small talk, the first of these that comes up today and has something you have not just heard
   const talk = (chance, salt, lines, which) => (lines && pick(day, def.seed, salt) < chance ? fresh(lines, which) : null);
-  return talk(STORY_CHANCE, 33, stories, 34)   // 242: a story that has been told, their own or a friend's
+  return talk(STORY_CHANCE, 33, stories, 34)   // 244: a story that has been told, their own or a friend's
     || talk(PLACE_CHANCE, 7, v.places?.[map], 10)   // v323: one of their own places
     || talk(ABOUT_CHANCE, 3, ABOUT[def.id] && Object.values(ABOUT[def.id]), 5)   // v295: any of their friends
     || talk(SEASON_CHANCE, 6, v.season?.[date.season], 8);
@@ -122,10 +122,10 @@ function newsLine(def, n, npcs, some) {
 // v295: the line a neighbour says from their own pool (data/npcs.js lines plus data/voices.js more) for a friendship
 // tier. Each day has two slots, the first talk and the second; the pool is dealt out in a shuffled order that changes
 // every time through, so nothing repeats until everything has been said. nth: 0 the day's first talk, 1 the second.
-// 242: a line said lately (another tier's shuffle, or a pool that has just grown) is passed over for the next in the deal.
+// 244: a line said lately (another tier's shuffle, or a pool that has just grown) is passed over for the next in the deal.
 export function ownLine(def, tier, day, nth = 0, lately = never) {
   const tierPool = (t) => [...(def.lines?.[t] || []), ...(VOICES[def.id]?.more?.[t] || [])];
-  // v323: close lines join the 5+ pool. 242: and a friend still hears about the things a neighbour tells anybody
+  // v323: close lines join the 5+ pool. 244: and a friend still hears about the things a neighbour tells anybody
   // (data/voices.js more; not data/npcs.js lines, which speak to a stranger), so a pool grows with every tier.
   const pool = [...(tier === 3 ? [...tierPool(3), ...tierPool(2)] : tierPool(tier)), ...[1, 0].filter((t) => t < Math.min(tier, 2)).flatMap((t) => VOICES[def.id]?.more?.[t] || [])];
   if (!pool.length) return '';

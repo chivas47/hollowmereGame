@@ -35,7 +35,7 @@ const KEEP = (id) => [venueMap(id), VENUES[id].spot];
 // Every front door in the village, for Juno's round.
 const DOORS = [[2, 4], [6, 4], [17, 4], [21, 4], [25, 8], [31, 8], [14, 20], [5, 20]];   // v159: Esme and Kit on the east road, Rook and Nell on the lower lane
 
-// 241: everyone's round of the village or the town is their own. 242: its stops, with what they do and say at each, are
+// 241: everyone's round of the village or the town is their own. 244: its stops, with what they do and say at each, are
 // data/stops.js ROUNDS; a day's walk is a few of them.
 
 // 241: calling at your farm. It is your place of work, so nobody walks a round there: each caller comes on set

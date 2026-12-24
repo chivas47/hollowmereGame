@@ -1,4 +1,4 @@
-// 242: a story each (data/stories.js, systems/stories.js): told in order as hearts grow, a few days apart, kept in the
+// 244: a story each (data/stories.js, systems/stories.js): told in order as hearts grow, a few days apart, kept in the
 // save, and talked of afterwards by them and a friend. And the bouquet and the pendant, answered in their own words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

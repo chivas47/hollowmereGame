@@ -1,4 +1,4 @@
-// 242: a round is a set of stops with a reason (data/stops.js): somewhere to stand, something to face, something in
+// 244: a round is a set of stops with a reason (data/stops.js): somewhere to stand, something to face, something in
 // hand and something to say; a day's walk is a few of them, and never the same few two days running.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

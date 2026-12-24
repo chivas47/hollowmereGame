@@ -1,4 +1,4 @@
-// 242: what is going on in each neighbour's life: one story each, told to you a part at a time as you become friends
+// 244: what is going on in each neighbour's life: one story each, told to you a part at a time as you become friends
 // (systems/stories.js). beats: the parts, in order; each waits for its hearts (STORY.hearts) and at least STORY.gap
 // days after the one before. after: what they say about it now and then once it is all told. heard: [a friend, what
 // that friend says about it then]. Written so it holds in any season and whatever you have done in the valley;

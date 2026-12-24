@@ -1,4 +1,4 @@
-// 242: a neighbour's own story, told a part at a time as you become friends (data/stories.js). Saved on the neighbour's
+// 244: a neighbour's own story, told a part at a time as you become friends (data/stories.js). Saved on the neighbour's
 // record as story: { n: the parts told, day: when the last one was }, from the first part on. Pure: systems/npcs.js startTalk asks and marks.
 import { STORIES, STORY } from '../data/stories.js';
 

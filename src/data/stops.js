@@ -1,4 +1,4 @@
-// 242: the stops on each neighbour's round: where they stop, what they face, what is in their hands, and what they
+// 244: the stops on each neighbour's round: where they stop, what they face, what is in their hands, and what they
 // say about it if you ask them there (systems/npcs.js startTalk). A round is a handful of these; each day they make
 // WALK of them, a different few and in a different order (roundOf, seeded by the day), so the same day never comes
 // twice in a row and where you find someone says something about them. No two people share a stop
