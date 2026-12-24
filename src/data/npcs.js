@@ -21,7 +21,7 @@ export const NPCS = [
     id: 'bram', name: 'Bram', role: 'Retired carpenter, built your shipping bin', seed: 0,
     loves: ['radish', 'hardwood'], likes: ['pumpkin', 'mushroom', 'frostroot', 'trout', 'pike', 'iron'], dislikes: ['syrup', 'sugar'], hates: ['honey'],
     birthday: { season: 'Autumn', d: 6 },
-    pal: { hat: '#6b5a48', band: '#4a3d30', hair: '#cfcac2', shirt: '#5d7a4a', pants: '#3f3a33', skin: '#d9a37e', eyeColour: '#5a3a22', beard: true, outfit: 'overalls' },
+    pal: { hat: '#6b5a48', band: '#4a3d30', hair: '#cfcac2', shirt: '#5d7a4a', pants: '#766e60', skin: '#d9a37e', eyeColour: '#5a3a22', beard: true, outfit: 'overalls' },
     lines: [
       ["Built that shipping bin myself, thirty years back. Still holds, doesn't it?", "Hmph. Another young farmer. We'll see if you last the season."],
       ["Your rows are straighter than the last fellow's. Small thing, but it counts.", 'Radishes. Sharp and honest. Best crop there is.', "{name}. Heard you're partial to {fav}. Can't say I see the appeal, but good for you."],
@@ -160,7 +160,7 @@ export const NPCS = [
     id: 'nell', name: 'Nell', role: 'Retired miner who keeps a garden by the south lane', seed: 12,
     loves: ['jar_pumpkin', 'heartstone'], likes: ['carrot', 'beet', 'cheese', 'quartz', 'tidestone'], dislikes: ['pizza', 'triplebrew'], hates: ['mayo'],
     birthday: { season: 'Summer', d: 14 },
-    pal: { hat: '#a07a4a', band: '#6b4a2b', hair: '#e8e4dc', shirt: '#7a8a5a', pants: '#4a3a2a', skin: '#d9a37e', eyeColour: '#6a6a7a', long: true, outfit: 'overalls' },
+    pal: { hat: '#a07a4a', band: '#6b4a2b', hair: '#e8e4dc', shirt: '#7a8a5a', pants: '#866a4c', skin: '#d9a37e', eyeColour: '#6a6a7a', long: true, outfit: 'overalls' },
     lines: [
       ['Forty years down the Hollow. Now I dig in softer dirt.', 'Mind the beets, they are just coming up.'],
       ['You remind me of myself at your age. Stubborn, early riser.', 'I found my first heartstone on floor 52. Gave it to my husband. He cried.', 'Morning, {name}. Hands dirty yet?'],
@@ -172,7 +172,7 @@ export const NPCS = [
     id: 'rook', name: 'Rook', role: 'Boatwright who works on the beach', seed: 13,
     loves: ['bluefin', 'wine_nectarine'], likes: ['hardwood', 'wood', 'pilchard', 'sprat', 'coral'], dislikes: ['lettuce', 'frostkale'], hates: ['glass'],
     birthday: { season: 'Spring', d: 12 },
-    pal: { hat: null, hair: '#2b2018', shirt: '#4a6a7a', pants: '#3a3a3a', skin: '#b5835a', eyeColour: '#2b211a', beard: true, outfit: 'overalls' },
+    pal: { hat: null, hair: '#2b2018', shirt: '#4a6a7a', pants: '#6e7074', skin: '#b5835a', eyeColour: '#2b211a', beard: true, outfit: 'overalls' },
     lines: [
       ['That hull will float by summer. Or I will.', 'The sea takes what it wants. You learn to build around that.'],
       ['You have steady hands. Ever thought about boats?', 'Odile and I argue about knots. She is usually right.', '{name}. Fair wind today.'],
@@ -258,7 +258,7 @@ export const NPCS = [
     id: 'aurel', name: 'Aurel', role: 'Stonemason mending the old wing and the valley\'s bridges', seed: 21,
     loves: ['ambergem', 'netstew'], likes: ['stone', 'copperbar', 'ironbar', 'bread', 'quartz'], dislikes: ['honeycake', 'seaglass'], hates: ['glass'],
     birthday: { season: 'Summer', d: 17 },
-    pal: { hat: '#8d8a84', band: '#5a5048', hair: '#3a2a1e', shirt: '#8a6a4a', pants: '#4a4038', skin: '#b07a52', eyeColour: '#2b211a', beard: true, outfit: 'overalls' },
+    pal: { hat: '#8d8a84', band: '#5a5048', hair: '#3a2a1e', shirt: '#8a6a4a', pants: '#86766a', skin: '#b07a52', eyeColour: '#2b211a', beard: true, outfit: 'overalls' },
     lines: [
       ['The town paid me to mend the old wing. I keep finding more of it to mend.', 'Stone is honest. If it is going to crack, it tells you first.'],
       ['Corvin and I eat lunch together and do not talk. It is the best part of my day.', 'Pip wants to be a mason. Last week he wanted to be a cat.', 'Morning, {name}. Watch the loose step by the bridge; I have not got to it yet.'],
@@ -356,7 +356,7 @@ export const NPCS = [
     id: 'emmet', name: 'Emmet', role: 'Mends the railway line; Sabine\'s son', seed: 29,
     loves: ['goldbar', 'ironbar'], likes: ['copperbar', 'quartz', 'thymetea', 'lakebass'], dislikes: ['honeycake', 'mistlily'], hates: ['glass'],
     birthday: { season: 'Summer', d: 6 },
-    pal: { hat: '#5a4a3a', band: '#3a3028', hair: '#3a2a1e', shirt: '#7a5a3a', pants: '#3f4a5a', skin: '#e0ac7e', eyeColour: '#2b211a', outfit: 'overalls' },
+    pal: { hat: '#5a4a3a', band: '#3a3028', hair: '#3a2a1e', shirt: '#7a5a3a', pants: '#6c8098', skin: '#e0ac7e', eyeColour: '#2b211a', outfit: 'overalls' },
     lines: [
       ['I keep the line in good order for the goods train. One day I will be on it.', 'Kit and I are building a cart that runs on the rails. Do not tell my mother.'],
       ['Corvin sells me bolts. He looks at me like I am going to do something stupid with them. He is usually right.', 'The tunnel at the east end goes somewhere. I have been in thirty paces. Next spring I will go further.', 'Oi, {name}. Seen a train?'],

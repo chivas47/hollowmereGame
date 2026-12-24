@@ -20,9 +20,6 @@ COLS = P.SEAT_COL + 1
 COLOURS = {
     'dress': [(70, 28, 52), (128, 52, 92), (186, 84, 132), (232, 136, 176)],   # rose
     'coat': [(44, 30, 22), (86, 58, 38), (128, 88, 56), (176, 126, 82)],      # brown wool
-    'skirt': [(64, 24, 20), (120, 44, 36), (170, 70, 56), (214, 110, 90)],   # brick red
-    'shorts': [(70, 60, 34), (134, 116, 70), (180, 160, 104), (220, 204, 150)],   # khaki
-    'overalls': [(24, 34, 60), (44, 66, 110), (70, 104, 160), (112, 150, 204)],   # denim
 }
 BRASS = (232, 184, 72)
 CREAM = (250, 238, 214)   # collars and trims, kept as drawn
@@ -141,93 +138,11 @@ def coat(im, pt, view, col, tone, dy):
     if view == 'up':
         for y in range(w, w + 2): put(im, (11, y), cols[0])
 
-def overalls(im, pt, view, col, tone, dy):
-    """denim trousers with a bib over the chest on two straps (brass buttons where they meet it), a stitched pocket on
-    the bib; from behind the straps cross the back to the waistband"""
-    cols = COLOURS['overalls']; n = NECK + dy
-    shirt = {q for q, k in pt.items() if k == 'shirt'}
-    legs = [y for (x, y), k in pt.items() if k == 'pants']
-    w = min(legs) if legs else H
-    den = lambda q, t=None: put(im, q, ramp(cols, tone(im.getpixel(q)) if t is None else t))
-    for q, k in pt.items():
-        if k == 'pants': put(im, q, ramp(cols, PANTS(im.getpixel(q))))
-    band = [q for q in shirt if q[1] == w - 1]
-    if view == 'down':
-        for q in shirt:
-            if 8 <= q[0] <= 15 and q[1] >= n + 2: den(q)
-        for q in band: den(q, .3)
-        for x in (8, 15):
-            for y in (n, n + 1):
-                if (x, y) in shirt: den((x, y), .55)
-            if (x, n + 2) in shirt: put(im, (x, n + 2), BRASS)
-        for x in range(10, 14):   # the pocket's stitched top and sides
-            if (x, n + 3) in shirt: put(im, (x, n + 3), cols[1])
-        for x in (10, 13):
-            if (x, n + 4) in shirt: put(im, (x, n + 4), cols[1])
-    elif view == 'up':
-        for q in band: den(q, .3)
-        for y in range(n, w - 1):
-            for x in (9, 14):
-                if (x, y) in shirt: den((x, y), .55)
-        for x in range(10, 14):
-            if (x, n + 2) in shirt: den((x, n + 2), .45)
-    else:
-        sgn = 1 if view == 'right' else -1
-        fx = {y: (max if view == 'right' else min)(x for x, yy in shirt if yy == y) for _, y in shirt}
-        for y in range(n + 2, w):
-            for d in range(3):
-                q = (fx[y] - sgn * d, y) if y in fx else None
-                if q and q in shirt: den(q)
-        for q in band: den(q, .3)
-        if n in fx:
-            for y in (n, n + 1):
-                q = (fx[n] - sgn * 2, y)
-                if q in shirt: den(q, .55)
-            q = (fx.get(n + 2, fx[n]) - sgn * 2, n + 2)
-            if q in shirt: put(im, q, BRASS)
-
-def skirt_outfit(im, pt, view, col, tone, dy):
-    """a pleated skirt to above the feet under the shirt (tucked in at a waistband), its trim in its own colour (185c)"""
-    cols = COLOURS['skirt']
-    legs = [y for (x, y), k in pt.items() if k == 'pants']
-    if not legs: return
-    w = min(legs)
-    skirt(im, pt, cols, view, col == P.SEAT_COL)
-    for (x, y), k in pt.items():   # the waistband over the shirt's last row
-        if y == w - 1 and k in ('shirt', 'ink') and 6 <= x <= 17: put(im, (x, y), cols[1])
-
-def shorts(im, pt, view, col, tone, dy):
-    """khaki shorts: the trousers' top two rows in the shorts' ramp (a darker turned-up hem), the legs below bare,
-    shaded from the trousers' own shading in the skin's tones; the line between the legs kept"""
-    cols = COLOURS['shorts']
-    legs = [(x, y) for (x, y), k in pt.items() if k == 'pants']
-    if not legs: return
-    w = min(y for _, y in legs)
-    lit, dark = (246, 196, 180), (222, 158, 140)   # the body's hand and shin tones
-    # the trousers are drawn dark with black lines between and round the legs: the black inside a leg row becomes
-    # the shorts' crease or the shin's shade, the black at its ends stays the outline
-    rows = {}
-    for (x, y), k in pt.items():
-        if y >= w and k in ('pants', 'ink'): rows.setdefault(y, []).append(x)
-    for y, xs in rows.items():
-        x0, x1 = min(xs), max(xs)
-        for x in xs:
-            k = pt[(x, y)]
-            if k == 'ink' and x in (x0, x1): continue
-            if y <= w + 1:
-                put(im, (x, y), ramp(cols, .3 if (y == w + 1 or k == 'ink') else PANTS(im.getpixel((x, y))) * .6 + .4))
-            else:
-                put(im, (x, y), dark if k == 'ink' else lit)
-        if y > w + 1 and view in ('down', 'up') and all(x in xs for x in range(10, 14)):
-            for x in (11, 12): put(im, (x, y), (176, 104, 96))   # the gap between the shins
-
-OUTFITS = {'dress': dress, 'coat': coat, 'overalls': overalls,
-           'skirt': skirt_outfit, 'shorts': shorts}
+OUTFITS = {'dress': dress, 'coat': coat}
 
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
-    global PANTS
-    tone, PANTS = shirt_tone(), shirt_tone('pants')
+    tone = shirt_tone()
     out = Image.new('RGBA', body.size)
     for r, view in enumerate(ROWS):
         for c in range(COLS):

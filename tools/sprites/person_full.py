@@ -208,10 +208,7 @@ def fitted(lo, mid, hi):
     return lambda L: round(204 * (L - lo) / (mid - lo or 1)) if L <= mid else round(204 + 51 * (L - mid) / (hi - mid or 1))
 # 188: the same for each outfit in its own colour (darkest, the colour picked, lit). One not listed is measured on its
 # standing frames; list it once its look is settled.
-WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16),
-              'outfit:overalls~pants': (64.24, 96.15, 144.54), 
-              'outfit:skirt~pants': (35.56, 65.92, 126.92),
-              'outfit:shorts~pants': (100, 166, 203)}
+WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16)}
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110),   # 188: brightness: darkest, the colour picked, lit
          **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 245: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
 
@@ -386,6 +383,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
         grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     for name, s in WORN.JACKETS.JACKETS.items():   # 251
         grey[f'outfit:{name}~acc'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
+    for name, s in WORN.LEGWEAR.LEGWEAR.items():   # 252
+        grey[f"outfit:{name}~{s['layer']}"] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
     def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
@@ -461,7 +460,13 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                 opx = {q: kc for q, kc in was.items() if q not in moved}
                 covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
                 spec, cloth = (WORN.SHIRTS.SHIRTS.get(part[4:]), 'shirt') if part.startswith('top:') else (WORN.JACKETS.JACKETS.get(part[7:]), 'acc')
-                if spec and spec.get('bare'):   # 251: no sleeves: the arm is the shirt's; the body it hung over is the jacket's
+                legwear = WORN.LEGWEAR.LEGWEAR.get(part[7:])
+                if legwear:   # 252: nothing on the legs has a sleeve: a dress bares the arm, the rest leave it the shirt's
+                    for q in moved:
+                        if q in was and (q[0] in (7, 16) if view in ('down', 'up') else q in torso): opx[q] = was[q]
+                        elif q in letter and 'arms' in legwear:
+                            k, c = WORN.LEGWEAR.moved(legwear, letter[q], q in torso); opx[q] = (k, c + (255,))
+                elif spec and spec.get('bare'):   # 251: no sleeves: the arm is the shirt's; the body it hung over is the jacket's
                     for q in moved:
                         if q in was and (q[0] in (7, 16) if view in ('down', 'up') else q in torso): opx[q] = was[q]
                         elif q in torso and not spec.get('bib'): opx[q] = (cloth, WORN.SHIRTS.moved_colour(spec, letter[q], False) + (255,))

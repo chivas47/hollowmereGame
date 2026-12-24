@@ -28,22 +28,22 @@ export const CLOTHES = {
   workapron: { name: 'Work apron',       slot: 'jacket', color: '#b88c58', style: 'apron', from: 'potato' },
   waistcoat: { name: 'Plum waistcoat',   slot: 'jacket', color: '#64366a', style: 'vest', from: 'plum' },
   // Trousers
-  canvas:    { name: 'Canvas trousers',  slot: 'pants', color: '#8a7a5a', from: 'wood' },
-  denim:     { name: 'Blue work trousers', slot: 'pants', color: '#2f3f5a', from: 'cucumber' },
-  mossy:     { name: 'Moss trousers',    slot: 'pants', color: '#4f6b3a', from: 'thyme' },
-  rust:      { name: 'Rust trousers',    slot: 'pants', color: '#8a3f2a', from: 'iron' },
-  cream:     { name: 'Cream trousers',   slot: 'pants', color: '#e3d8be', from: 'egg' },
-  overalls:  { name: 'Kale overalls',    slot: 'pants', color: '#3f5a7a', style: 'overalls', from: 'kale' },   // 180e1: garments on the legs
-  sundress:  { name: 'Cream sundress',   slot: 'pants', color: '#f0e6d2', style: 'dress', from: 'goatmilk' },
-  skirt:     { name: 'Hazel skirt',      slot: 'pants', color: '#8a6a4a', style: 'skirt', from: 'hazelnut' },
-  shorts:    { name: 'Corn shorts',      slot: 'pants', color: '#c9b68e', style: 'shorts', from: 'corn' },
+  canvas:    { name: 'Canvas trousers',  slot: 'pants', color: '#be9460', style: 'trousers', from: 'wood' },
+  denim:     { name: 'Blue work trousers', slot: 'pants', color: '#3a68a8', style: 'trousers', from: 'cucumber' },
+  mossy:     { name: 'Moss trousers',    slot: 'pants', color: '#556d44', style: 'trousers', from: 'thyme' },
+  rust:      { name: 'Rust trousers',    slot: 'pants', color: '#9d4b34', style: 'trousers', from: 'iron' },
+  cream:     { name: 'Cream trousers',   slot: 'pants', color: '#e6d6b8', style: 'trousers', from: 'egg' },
+  overalls:  { name: 'Kale overalls',    slot: 'pants', color: '#486a44', style: 'overalls', from: 'kale' },   // 180e1: garments on the legs
+  sundress:  { name: 'Cream sundress',   slot: 'pants', color: '#e8dcc2', style: 'sundress', from: 'goatmilk' },
+  skirt:     { name: 'Hazel skirt',      slot: 'pants', color: '#825638', style: 'skirt', from: 'hazelnut' },
+  shorts:    { name: 'Corn shorts',      slot: 'pants', color: '#e0a830', style: 'shorts', from: 'corn' },
   // Hats (you start with the straw hat)
   straw:     { name: 'Straw hat',        slot: 'hat', color: '#d9a441', band: '#b5452f', style: 'straw' },
   cap:       { name: 'Red cap',          slot: 'hat', color: '#c8352f', style: 'cap', from: 'radish' },
   // 180i: festival looks, bought at a festival's stall (data/festivals.js stall wear), never sewn.
   beret:       { name: 'Wool beret',       slot: 'hat', color: '#b5452f', style: 'beret', found: true },
   lanternhat:  { name: 'Lantern hat',      slot: 'hat', color: '#3f3a5a', band: '#e9c46a', style: 'pointed', found: true },
-  ribbondress: { name: 'Ribbon dress',     slot: 'pants', color: '#e48aa8', style: 'dress', found: true },
+  ribbondress: { name: 'Ribbon dress',     slot: 'pants', color: '#ceb6d4', style: 'ribbondress', found: true },
   frostcoat:   { name: 'Frostlight coat',  slot: 'jacket', color: '#c6dae8', style: 'frostcoat', found: true },
   beanie:    { name: 'Hollow beanie',    slot: 'hat', color: '#7a4a2a', style: 'beanie', from: 'mushroom' },
   eggwreath: { name: 'Egg-hunt wreath',  slot: 'hat', color: '#f2a0c0', band: '#f4ead2', style: 'garland' },   // v54: the egg hunt's prize

@@ -11,7 +11,7 @@ import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
 const MONSTER_BODIES = new Set(MONSTER_FULL.flatMap((s) => [`${s}.body`, `${s}.glow`]));   // 186a: full-colour monster shapes' bodies, the same way; 186b: and glows
-const SOFT = /\|(skin|shirt|sleeve|acc)$/;   // 251: cloth as skin: a cream cardigan shaded orange, a pale blue coat royal blue
+const SOFT = /\|(skin|shirt|sleeve|acc|pants)$/;   // 251: cloth as skin: a cream cardigan shaded orange, a pale blue coat royal blue
 function rampBand(t, colour, w, h, full, soft) {   // 185b: soft for skin (render/ramp.js)
   const d = t.getImageData(0, 0, w, h), px = d.data;
   if (full) { const G = gradient(colour, soft); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const g = px[i] * 3; px[i] = G[g]; px[i + 1] = G[g + 1]; px[i + 2] = G[g + 2]; } }
