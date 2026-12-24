@@ -45,6 +45,26 @@ export const rarityWeights = (level) => ({ common: 64, uncommon: 24 + level * 0.
 export const GROUND_LEVEL = 10;
 export const MAP_LEVEL = Object.freeze({ briarwild: 70, crypt: 100 });
 export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3, boss: 1 });
+// 255: the gear that suits each mine band, by its id (data/hollow.js, sunken.js, climbs.js): BAND_SHARE of a band's
+// drops are one of these (those its depth allows), the rest anything the depth allows. The Deep and the Abyss go by the
+// band they borrow that floor. How often gear drops, its rarity and its affixes do not change.
+export const BAND_SHARE = 1 / 3;
+export const BAND_GEAR = Object.freeze({
+  rootways: ['mossring', 'slimeward', 'leathercap', 'woodshield', 'ashstaff', 'ambertooth'],   // wood, moss and amber
+  flooded: ['tidering', 'shellring', 'shellcharm', 'venomgland', 'serpentfang'],   // shells, and what lives in the water
+  frost: ['workgloves', 'fieldboots', 'frostshard', 'frostrod'],   // dressed for the cold, and the cold itself
+  crypts: ['mournring', 'leechring', 'guardring', 'scholarstome'],   // what the dead were buried with
+  magma: ['emberring', 'emberboots', 'emberlocket', 'embercore', 'blastring'],
+  crystal: ['glowring', 'crystalstaff', 'stormglass', 'moonpendant'],
+  drifts: ['savagering', 'thiefring', 'ambertooth', 'duneblade'],   // the desert's
+  streets: ['mournring', 'guardring', 'thiefring', 'scholarstome'],   // the tombs'
+  veins: ['umbriteplate', 'deephelm', 'deepboots', 'stormglass'],   // umbrite and deep stone
+  necropolis: ['tidering', 'shellring', 'mournring', 'leechring'],   // the drowned dead's
+  slag: ['emberring', 'emberboots', 'emberlocket', 'embercore'],
+  bellows: ['ironfists', 'ironplate', 'towershield', 'mallet', 'embercore'],   // forge work
+  ash: ['emberring', 'emberboots', 'embercore', 'blastring'],
+  crown: ['stormglass', 'moonpendant', 'lanternmoth', 'magpie'],   // the open sky's
+});
 // What a piece salvages into (cinder shards: the forge's and, in 128e, the reforge's currency).
 export const SALVAGE = Object.freeze({ common: 1, uncommon: 2, rare: 4, epic: 8 });
 // Bases that never drop at random: the old blade, a boss's own blade, the crafted band, the cleats on their peg.

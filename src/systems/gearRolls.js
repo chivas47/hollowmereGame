@@ -6,9 +6,9 @@ import { on, notify } from '../core/events.js';
 import { WEAPONS, RINGS } from '../data/weapons.js';
 import { CLOTHES } from '../data/clothing.js';
 import { GEAR_BASES } from '../data/gear.js';
-import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP, GROUND_LEVEL, MAP_LEVEL } from '../data/affixes.js';
+import { AFFIXES, RARITY_AFFIXES, TIER_FROM, rarityWeights, GEAR_DROPS, NO_DROP, GROUND_LEVEL, MAP_LEVEL, BAND_GEAR, BAND_SHARE } from '../data/affixes.js';
 import { ATTRIBUTES } from '../data/attributes.js';
-import { zoneOf } from '../data/zones.js';
+import { MINE, floorBand } from './mine.js';
 import { giveGear, describePiece, LOST } from './gear.js';
 
 const pick = (weights, roll) => {
@@ -34,6 +34,13 @@ export function droppable(level) {
   const out = {};
   for (const [kind, keys] of Object.entries(by)) for (const k of keys) out[k] = KIND_WEIGHT[kind] / keys.length;
   return out;
+}
+
+// Which base drops: 255: in a mine band, BAND_SHARE of the time one of the pieces that suit it, else any the level allows.
+export function rollBase(level, band = null, roll = Math.random) {
+  const all = droppable(level), suits = (BAND_GEAR[band] || []).filter((k) => all[k]);
+  if (suits.length && roll() < BAND_SHARE) return suits[Math.floor(roll() * suits.length)];
+  return pick(all, roll);
 }
 
 export function rollRarity(level, { elite = false, boss = false } = {}, roll = Math.random) {
@@ -62,9 +69,9 @@ export function rollAffixes(kind, rarity, level, roll = Math.random) {
   return out;
 }
 
-// A whole piece: { base, rarity, level, affixes }. base may be given (a chest's weapon); otherwise drawn by level.
-export function rollPiece({ level = 1, elite = false, boss = false, base = null } = {}, roll = Math.random) {
-  const lv = Math.max(1, Math.round(level)), b = base || pick(droppable(lv), roll), rarity = rollRarity(lv, { elite, boss }, roll);
+// A whole piece: { base, rarity, level, affixes }. base may be given (a chest's weapon); otherwise drawn by level and band.
+export function rollPiece({ level = 1, elite = false, boss = false, base = null, band = null } = {}, roll = Math.random) {
+  const lv = Math.max(1, Math.round(level)), b = base || rollBase(lv, band, roll), rarity = rollRarity(lv, { elite, boss }, roll);
   return { base: b, rarity, level: lv, affixes: rollAffixes(GEAR_BASES[b].kind, rarity, lv, roll) };
 }
 // Rolls a piece and gives it (to the gear bag, or the lost and found if it is full); says so. Returns its uid.
@@ -78,9 +85,11 @@ export function dropGear(opts, how, roll = Math.random) {
 }
 
 // A creature's defeat: its depth's item level (outside the mines, its map's: MAP_LEVEL), its chance (elites thrice, bosses always).
-on('monster:slain', ({ kind, map, floor, zone, elite, boss }) => {
+// 255: in the mines the level is the strength of the floor you are on, as for a chest. The creature's own floor will not
+// do: a guardian's is always 1, and any other's is that strength already (floor: only when no floor was entered).
+on('monster:slain', ({ kind, map, floor, elite, boss }) => {
   if (!G.S?.gear) return;
-  const level = map === 'mine' && floor ? zoneOf(zone || 'hollow').eff(floor) : MAP_LEVEL[map] ?? GROUND_LEVEL;
+  const level = map === 'mine' ? MINE.eff || floor || GROUND_LEVEL : MAP_LEVEL[map] ?? GROUND_LEVEL;
   const chance = boss ? GEAR_DROPS.boss : GEAR_DROPS.creature * (elite ? GEAR_DROPS.elite : 1);
-  if (Math.random() < chance) dropGear({ level, elite, boss }, `The ${(kind || 'creature').replace(/^the /i, '')} dropped`);
+  if (Math.random() < chance) dropGear({ level, elite, boss, band: map === 'mine' ? floorBand() : null }, `The ${(kind || 'creature').replace(/^the /i, '')} dropped`);
 });

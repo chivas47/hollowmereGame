@@ -42,6 +42,8 @@ const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
 const CHECKPOINT_EVERY = 5, PICK_ENERGY = 2;
 
 // zone: 'hollow', 'cavern' (v38: the Sunken Cavern reuses the mine map), 'vent' (v39) or 'peak' (v67); eff: the Hollow-floor strength of this floor.
+// 255: the band this floor is, by what it looks like: the one the Deep or the Abyss borrowed, else its own (null: none).
+export const floorBand = () => MINE.borrowed || MINE.band || null;
 export const MINE = { floor: 0, rocks: {}, ladder: null, zone: 'hollow', eff: 0, chests: {} };
 
 // Mine floors are one screen (W x H) by design (v157): a floor is a single room you clear, not a place to travel.

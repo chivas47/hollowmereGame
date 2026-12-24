@@ -10,11 +10,11 @@ import { MAPS } from '../data/maps.js';
 import { LAVA } from '../data/hollow.js';
 import { COOLED, QUENCH } from '../data/climbs.js';
 import { zoneOf } from '../data/zones.js';
-import { MINE } from './mine.js';
+import { MINE, floorBand } from './mine.js';
 import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 
-export const canQuench = () => mapNow() === 'mine' && !!zoneOf(MINE.zone).bands?.list.find((b) => b.id === (MINE.borrowed || MINE.band))?.quench;
+export const canQuench = () => mapNow() === 'mine' && !!zoneOf(MINE.zone).bands?.list.find((b) => b.id === floorBand())?.quench;
 // Pours the can on the lava at (x, y), which cools as the water reaches it (v425); returns whether it poured.
 export function quench(x, y) {
   const S = me(), g = MAPS.mine.grid;

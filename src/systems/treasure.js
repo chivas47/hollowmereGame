@@ -16,7 +16,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { GATES } from '../data/hidden.js';
 import { BOMBS, FUSE, BLAST_RING, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
 import { drawBomb, drawBlast } from '../render/sprites.js';
-import { MINE, breakRock, breakCrack } from './mine.js';
+import { MINE, breakRock, breakCrack, floorBand } from './mine.js';
 import { zoneOf } from '../data/zones.js';
 import { slimes, hitMonster, monstersOn } from './monsters.js';
 import { hurtPlayer } from './health.js';
@@ -128,7 +128,7 @@ export function openChest(tx, ty) {
     got = ITEMS[c.find]?.name || c.find;
     if (MINE.floor === GATES.keyFloor) giveKey();   // v45: the sewer key lies with floor 40's find
   } else if (Math.random() < GEAR_DROPS.chest) {   // v401 (roadmap 128b): a piece of gear, rolled at the floor's depth
-    const uid = dropGear({ level: MINE.eff }, 'In the chest:');
+    const uid = dropGear({ level: MINE.eff, band: floorBand() }, 'In the chest:');
     got = uid && uid !== LOST ? describePiece(uid).name : 'gear for the lost and found';
   } else {
     const loot = chestLoot(MINE.eff).filter(([k]) => !(WEAPONS[k] && owns(k)));   // v38: a weapon only once
