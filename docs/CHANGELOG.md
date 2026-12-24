@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Your weapon swings when you face water or a well (roadmap 259). Before, the press went to "Select the watering can to refill it here" and nothing swung, which cost you blows by the Mossmother's pools, and beside any pond with a creature on you.
 - The Prism Golem can be beaten with a sword (roadmap 258). It sent a quarter of every blow back at you, and armor did not help, so beating it cost about 1,400 health whatever your sword. It now sends back a twentieth: about 280 over the fight.
 - What a creature drops is said properly (roadmap 257). The notice used the game's own word for the creature, so a bone walker's drop came from "the skeleton", and 46 of the 53 were wrong like that; now it is the name you know, and a boss keeps its capitals. Gloves are "a pair of", as boots were, and it is "an ember ring", not "a ember ring".
 - A test that failed at random no longer does (roadmap 256): how long a creature takes to reach you is now timed over its whole way of moving, from set starting points. Nothing in the game changes.
