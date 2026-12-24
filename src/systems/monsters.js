@@ -108,13 +108,15 @@ on('day:start', () => { slimes.length = 0; });
 // and calls (bossTurn below). Returns it.
 export function spawnBoss(map, kind, x, y) {
   const b = MONSTERS[kind].boss, [m] = spawnAt(map, [{ kind, x, y }]);
-  return Object.assign(m, { maxHp: m.hp, scale: b.scale, boss: true, marks: [...b.marks] });
+  Object.assign(m, { maxHp: m.hp, scale: b.scale, boss: true, marks: [...b.marks] });
+  emit('boss:rise', { m, map });   // 263: its own fight starts (systems/lairs.js)
+  return m;
 }
 // v347: how creatures rise on a map when a boss calls them: a place can set its own (where they may stand, how tough
 // its dead are; systems/catacombs.js); elsewhere they rise round the boss (260: on open floor). fn(map, [[kind, x, y]]) returns them.
 const risers = {};
 export const riseOn = (map, fn) => { risers[map] = fn; };
-const rise = (map, list, from) => (risers[map] || ((mp, l) => spawnAt(mp, standing(mp, l, from))))(map, list);
+export const rise = (map, list, from) => (risers[map] || ((mp, l) => spawnAt(mp, standing(mp, l, from))))(map, list);
 // 260: where they rise: the open tile nearest each spot asked for that you can walk to from the boss (from, its tile),
 // so none comes up in a wall, a pool or lava, or in a pocket cut off from the fight; each its own tile, a step from the
 // farmer when there is room.
@@ -368,6 +370,7 @@ addWorldUpdater((dt) => {
     if (m.frozen > 0) { m.frozen -= dt; continue; }   // v125: hit-stop
     if (statusFlag(m, 'immobile')) continue;   // v396: frozen by the frost rod, stunned by a slam (systems/status)
     m.hop += dt;
+    if (m.still > 0) { m.still -= dt; continue; }   // 263: a boss at its own attack; its fight moves it (systems/lairs.js)
     const active = m.hop % HOP < HOP_ACTIVE;
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
     const dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy);
@@ -687,7 +690,7 @@ const ROCK_GREY = '#8a8580';
 // 97c: a creature drawn bigger (the Gravewarden, m.scale), from its feet.
 function grown(c, m, draw) {
   if (!m.scale) return draw();
-  c.save(); c.translate(m.x, m.y); c.scale(m.scale, m.scale); c.translate(-m.x, -m.y);
+  c.save(); c.translate(m.x, m.y - (m.lift || 0)); c.scale(m.scale, m.scale); c.translate(-m.x, -m.y);   // 263: lift, in the air
   draw();
   c.restore();
 }

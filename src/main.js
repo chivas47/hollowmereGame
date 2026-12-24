@@ -66,6 +66,7 @@ import './systems/afflictions.js';   // v397 (roadmap 127): creatures' debuffs
 import './systems/health.js';
 import './systems/gear.js';
 import './systems/monsters.js';
+import './systems/lairs.js';   // 263: each guardian's own fight and what helps you in its room
 import './systems/specials.js';   // v227: weapon specials
 import './systems/placeables.js';
 import './systems/crafting.js';

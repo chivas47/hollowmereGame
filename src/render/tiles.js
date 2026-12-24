@@ -886,7 +886,7 @@ function caveWall(g, x, y, p) {
 // v39: lava, the vent's door and the forge.
 // 234: lava and ice run up to a cave's walls; a bridge that will fall has lava under it (render/caveSheets.js).
 const runsOn = (p, same) => (x, y) => { const t = p?.grid?.[y]?.[x]; return t === undefined || t === TILE.caveWall || same.has(t) || PROP_GROUND[t] === 'wall'; };
-const LAVA_SHEET = new Set([LAVA.tile, LAVA.crumble]), ICE_SHEET = new Set([ICE.tile]);
+const LAVA_SHEET = new Set([LAVA.tile, LAVA.crumble]), ICE_SHEET = new Set([ICE.tile, TILE.lairPiece]);
 const lava = (g, x, y, p) => lavaSheet(g, x, y, runsOn(p, LAVA_SHEET)), ice = (g, x, y, p) => iceSheet(g, x, y, runsOn(p, ICE_SHEET));
 function ventDoor(g, x, y, p) {
   const X = x * T, Y = y * T;

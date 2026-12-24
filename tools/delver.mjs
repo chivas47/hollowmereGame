@@ -7,6 +7,7 @@ import { WEAPONS } from '../src/data/weapons.js';
 import { apply as applyStatus, value as statusValue, resolveHit } from '../src/systems/status/index.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { STATUSES } from '../src/data/statuses.js';
+import { LAIRS, pace } from '../src/data/lairs.js';
 import { blowType, hpCap } from '../src/systems/afflictions.js';
 
 // ---- What is assumed about the player (game seconds; the clock runs 10 minutes a 5 real seconds: core/constants TICK) ----
@@ -53,6 +54,9 @@ export const pct = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[
 // 258: the share of a blow a creature born with a reflecting status sends back (the Prism Golem's sheen).
 export const sentBack = (kind) => (MONSTERS[kind]?.statuses || []).flatMap((id) => STATUSES[id].behaviors || []).reduce((n, b) => n + (b.type === 'reflect' ? b.fraction : 0), 0);
 
+// 263: the share of a farmer's damage that lands on a guardian, its room worked at a fair pace (data/lairs.js); 1 for others.
+export const lairPace = (kind) => pace(kind);
+
 // P: what they carry (GEAR); S: the farm; run: { food, afflicted }, changed as they eat and are hurt.
 export function farmer(P, S, run) {
   const eat = () => {   // a dish gives health and energy (Stardew's food by role)
@@ -72,5 +76,12 @@ export function farmer(P, S, run) {
     const a = AFFLICTIONS[m.kind || 'slime'];
     if (a && !a.charge && Math.random() < a.chance) { applyStatus('player', a.status, { source: m.kind }); run.afflicted++; }
   };
-  return { eat, hurt, dpsNow, blow };
+  // 263: a guardian's own attack over `secs` of fighting it: on its clock, at its share of the boss's blow, and as often
+  // seen and stepped away from as any other shown danger. (What its room does to the fight's length is lairPace.)
+  const signature = (m, secs) => {
+    const M = LAIRS[m.kind]?.move;
+    if (!M) return;
+    for (let i = 0, n = Math.floor(secs / M.every + Math.random()); i < n && S.hp > 0; i++) if (Math.random() > MODEL.dodge) hurt(Math.max(1, Math.round(m.dmg * M.dmg) - P.def));
+  };
+  return { eat, hurt, dpsNow, blow, signature };
 }

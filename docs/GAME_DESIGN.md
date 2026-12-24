@@ -778,7 +778,7 @@ Five fish per season. Bite odds are weighted toward easy fish (weight 6 minus di
   | 81-100 | The Magma Rifts | open basalt (5% boulders) cut by 2 to 3 lava rivers two wide, wandering, alternately across and down; 1 to 2 solid causeways and 2 to 3 crumbling bridges a river; any ground cut off (counting crumbling bridges as gone) gets a causeway dug to it; rocks on 22% | crumbling bridges (data/hollow.js LAVA): fall 2.5 s after you first step on one; on it then, burned for 15% of your health and back to the last solid ground (systems/rifts.js) | v371 |
   | 101-120 | The Crystal Hollows | 7 to 9 round geode chambers (radius 4 to 6.5; 191, were 3 to 5) besides the landing's, joined by two-wide tunnels along a spanning tree; 1 to 3 crystal pillars each where one cuts nothing off; rocks on 14% | resonance vaults (data/hollow.js CRYSTAL): on 70% of floors a 3 x 2 vault of 4 to 6 gold rocks behind an unbreakable crystal seal; three singing crystals (small, middle, large) in three chambers, struck small to large to shatter it, a wrong note resets (systems/crystals.js); the ladder is never in the vault | v372 |
 
-  v367 (120b): landmarks and guardians (one-screen plan rooms; data/hollow.js).
+  v367 (120b): landmarks and guardians (one-screen plan rooms; data/hollow.js). 263: each guardian also has its own attack and a piece in its room that throws it open (data/lairs.js; the table under Known issues).
 
   | Floor | What | Details |
   |---|---|---|
@@ -2202,6 +2202,21 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Ranching | animal products one quality higher |
 
 ## Known issues and open questions
+
+- 263: the guardians by duel (`node tools/lair_duel.mjs --n 14`; a farmer dressed for the depth, on Normal, who misses one mark in four). Seconds a win takes / health lost, dishes eaten on the way. Working the room is the quicker way in all ten; for the Mossmother (twice as much), the Gravewarden and the Tomb King it costs more health, for the walk to the piece. The Gravewarden asks far more than it did, when it hardly touched you.
+
+  | Guardian | Its attack | What throws it open | Working the room | Ignoring it | Before 263 |
+  |---|---|---|---|---|---|
+  | The Rootgnawer | digs, bursts up under you | hanging root (stones) | 43 / 115 | 69 / 217 | 55 / 180 |
+  | The Mossmother | leaps, leaves a slick | sluice wheel | 82 / 107 | 114 / 49 | 78 / 66 |
+  | The Rimehorn | falling ice | its rush into an icicle pillar | 52 / 60 | 86 / 273 | 84 / 261 |
+  | The Bone Abbot | three lines of bone; its dead rise once more | vigil candle's light | 55 / 92 | 110 / 89 | 80 / 100 |
+  | The Ember Wyrm | a line of fire that burns on | cistern (longer as it draws breath) | 44 / 156 | 72 / 321 | 54 / 266 |
+  | The Prism Golem | a beam that follows you | clear crystal between you | 85 / 216 | 89 / 357 | 67 / 414 |
+  | The Tomb King | spears along your row and column | spear plate | 75 / 122 | 86 / 106 | 72 / 131 |
+  | The Drowned Regent | a wall of water with one gap | drowned bell while it is up | 81 / 220 | 117 / 443 | 87 / 273 |
+  | The Thornback | a ring of thorns; briar behind its rushes | wasp nest | 70 / 277 | 94 / 376 | 75 / 337 |
+  | The Gravewarden | three graves in a row | chain winch, while it is on the seal | 57 / 101 | 76 / 88 | 51 / 9 |
 
 - 205: the town's daily find is worth about 25g in coins and goods a day, small change beside the farm; the balance bot takes it on days it shops (the report moved a few percent either way, mostly the dice falling differently).
 - 239: the Duskmarch measured (`tools/delve.mjs --zone duskmarch`; 20 visits of the fast player by gear, share that finish). Early is floor 40's cutlass, mid floor 70's greatsword, late the Cavern's dune blade. The simulated player neither dodges a rush nor turns back, so read these as low, and against each other.
