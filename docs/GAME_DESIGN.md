@@ -2162,8 +2162,18 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 ## Known issues and open questions
 
 - 205: the town's daily find is worth about 25g in coins and goods a day, small change beside the farm; the balance bot takes it on days it shops (the report moved a few percent either way, mostly the dice falling differently).
-- 204: the north tomb's lamps (30 s) and Mournfield's larger night count are set by the size of the maps, not yet by play; the balance bot does not go there.
-- 203: the Briarwild's difficulty is set by scale, not yet by play: the balance bot does not go there. The Fen's sink time (0.55 s), the Combs' wasps and the Thornback's health are the numbers to watch.
+- 239: the Duskmarch measured (`tools/delve.mjs --zone duskmarch`; 20 visits of the fast player by gear, share that finish). Early is floor 40's cutlass, mid floor 70's greatsword, late the Cavern's dune blade. The simulated player neither dodges a rush nor turns back, so read these as low, and against each other.
+
+  | Place | Early | Mid | Late | Where the rest end |
+  |---|---|---|---|---|
+  | Gloamwood's stone | 19 | 20 | | its five dead |
+  | the Tangle, end to end | 20 | 20 | | |
+  | the north tomb | 12 | 20 | | spread over its rooms |
+  | the Founders' Court | 16 | 20 | 20 | the guard |
+  | the Briarwild | 0 | 20 | 20 | all three roots are cut every time; the Thornback ends the visit |
+  | the chapel catacombs | 0 | 1 | 19 | the choir's waves, then the Gravewarden |
+
+  So: the lamps' 30 s is enough (1.1 rounds on average), and the Fen costs a fall or two, not the visit. The two questions left for Nuno: the Thornback is a wall for a player whose gear suits the rest of the way there; and the catacombs want a better weapon than the one they give (the gravewarden blade's 21 damage, 31 against the dead, beside the dune blade's 32).
 - 199: opening a farm in a second tab closes it in the first. Anything played in the first since its last save (the save runs when a tab is hidden, and each night) is lost only if both tabs are on screen side by side.
 - 183f: The horse has side views only, so riding up or down the screen shows it side on, facing the last way you went across. A front and back view needs new horse art.
 - 183f: Seated facing you or away, a person's lowest rows are their shirt (as body.png draws them), so a light shirt shows a pale band at the lap.

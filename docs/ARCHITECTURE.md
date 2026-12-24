@@ -439,6 +439,8 @@ tools/
   play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers or a stuck player
   browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
+  delver.mjs          239: the player both simulators play: MODEL (timings, chances), GEAR, POLICIES, and farmer(P, S, run): eating, hurting, damage a second, a creature's blow
+  venture.mjs         239: the Duskmarch for the delve simulator (delve.mjs --zone briarwild, or duskmarch for all): PLACES are lists of legs walked tile by tile while the game's own updaters run; WAYS: what is assumed about the player there. A new place in the open is one more entry in PLACE
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
   build/              193: build.mjs (the published site, into dist/site), smoke.mjs (plays it), and the only installed dependency, esbuild

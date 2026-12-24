@@ -12,6 +12,7 @@
 //
 //   node tools/delve.mjs                         the Sunken Cavern from floor 1: 40 runs each of the fast and the greedy player
 //   node tools/delve.mjs --zone hollow --from 41 --runs 20 --policy greedy --gear late
+//   node tools/delve.mjs --zone briarwild         a place of the Duskmarch (tools/venture.mjs), or --zone duskmarch for them all
 //   node tools/delve.mjs --out delve.md --json delve.json
 import { writeFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
@@ -19,69 +20,31 @@ import { newState } from '../src/core/state.js';
 import { END } from '../src/core/constants.js';
 import { runInteractions } from '../src/core/registry.js';
 import { emit, on } from '../src/core/events.js';
-import { apply as applyStatus, tick as statusTick, value as statusValue, resolveHit } from '../src/systems/status/index.js';
-import { AFFLICTIONS } from '../src/data/debuffs.js';
-import { blowType, hpCap } from '../src/systems/afflictions.js';
+import { tick as statusTick } from '../src/systems/status/index.js';
 import { speedMult } from '../src/systems/buffs.js';
 import { MAPS } from '../src/data/maps.js';
 import { ITEMS } from '../src/data/items.js';
 import { ROCKS } from '../src/data/minerals.js';
-import { WEAPONS } from '../src/data/weapons.js';
 import { FLOORS, KEY, MINER } from '../src/data/floors.js';
 import { CAMPFIRE, WATER } from '../src/data/hollow.js';
 import { SAND, SINKHOLE, SINK, TOMB, FLOOD } from '../src/data/sunken.js';
 import { surfaceOf } from '../src/data/surfaces.js';
 import { floodTurn } from '../src/systems/floods.js';
 import { lines as ventLines } from '../src/systems/vents.js';
-import { zoneOf } from '../src/data/zones.js';
+import { ZONES, zoneOf } from '../src/data/zones.js';
 import { MINE, enterMine, breakRock, fallDown } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
 import { tileKind } from '../src/data/mineTiles.js';
 import { here, walkable, along, openExits } from '../src/systems/floorKit.js';
 import '../src/systems/floors.js';
+import { MODEL, GEAR, POLICIES, farmer, oreValue, pct } from './delver.mjs';
 import { openChest } from '../src/systems/treasure.js';
 import '../src/systems/sinkholes.js';
 import '../src/systems/tombs.js';
 
-// ---- What is assumed about the player (game seconds; the clock runs 10 minutes a 5 real seconds: core/constants TICK) ----
-export const MODEL = {
-  walk: 0.36,          // s a tile: 62 px a second (systems/player.js), times 1.4 for the turns a real route takes
-  sandSlow: 1 / 0.6,   // sinking sand's pace (data/surfaces.js sand)
-  hit: 0.45,           // s a pick swing and the step between (data/animation.js pick: 0.34 s)
-  swingDps: 3.33,      // sword damage a second per point of weapon damage, combos included (data/animation.js COMBO)
-  aim: 0.75,           // share of swings that land
-  exposure: 0.35,      // hits a creature lands per second of fighting it (at most 1: systems/health.js INVULNERABLE)
-  passBy: 0.25,        // chance a creature you do not fight lands one hit as you pass it
-  eatBelow: 0.35,      // eats when health or energy falls below this share
-  foodEnergy: 1 / 0.45, // energy a dish gives per point of health (Stardew: health is 0.45 of a dish's energy)
-  restBelow: 0.6,      // rests at a camp's fire below this share
-  climb: 2,            // s to take a ladder
-  stepOff: 0.6,        // chance a player sees the sand give (SINK.warn to react) and steps off before it opens
-  smokeSlow: 1.25,     // v393: how much longer a way takes through the Smoke Crown's smoke (you see little, and feel your way)
-  nearEdge: 0.3,       // v392: share of the Ash Slopes' standing time spent near enough a ledge for a gust to push you over
-  ventWait: 1.2,       // v391: seconds a player waits at a line of vents for the gap between blasts (it crosses about half the floor's lines)
-  dodge: 0.75,         // v387: chance a player busy mining or fighting sees a tremor's shadow (its warn) and steps out from under it
-  puzzle: 90,          // s a floor type it does not play takes to solve (the Hollow's runes, races, songs, seams): then its way opens
-};
-// What each player carries (Stardew's gear by role at that point of the game).
-export const GEAR = {
-  start: { weapon: 'oldblade', pick: 1, def: 0, combat: 0, food: 2, foodHeal: 20, energy: 270 },     // the first days in the Hollow: the starting pickaxe and blade
-  early: { weapon: 'cutlass', pick: 3, def: 2, combat: 6, food: 4, foodHeal: 60, energy: 270 },      // just through the Cavern's door
-  mid:   { weapon: 'greatsword', pick: 4, def: 4, combat: 8, food: 6, foodHeal: 80, energy: 270 },
-  late:  { weapon: 'duneblade', pick: 6, def: 5, combat: 10, food: 8, foodHeal: 100, energy: 270 },
-};
-// How each player plays: which ladder it takes, first choice first (types not listed: last); the share of a floor's
-// creatures it ends up fighting; and how many ore rocks in reach it takes on a floor once the way down shows, the most
-// valuable first (ore: 0, it leaves at once), only those whose ore sells for at least `worth`.
-export const POLICIES = {
-  fast: { prefer: ['shaft', 'sinkhole', 'quake', 'flood', 'bellows', 'gale', 'smoke', 'plain', 'quench', 'ambush', 'clear', 'miner', 'key', 'hoard'], fight: 0.35, ore: 0 },
-  // v385: greed is ore and rich floors (a hoard first, then floors with loot or a chest), not fighting every creature for
-  // one chest: a busy floor is a fighter's choice
-  greedy: { prefer: ['hoard', 'tomb', 'plain', 'ambush', 'miner', 'key', 'clear', 'quake', 'flood', 'bellows', 'gale', 'smoke', 'quench', 'sinkhole', 'shaft'], fight: 0.5, ore: 10, worth: 25 },   // v385: ten rocks a floor (more cost more time than they are worth: tools/delve.mjs)
-};
+export { MODEL, GEAR, POLICIES };
 const PLAYED = new Set(['plain', 'clear', 'hoard', 'key', 'ambush', 'miner', 'sinkhole', 'shaft', 'tomb', 'quake', 'flood', 'quench', 'bellows', 'gale', 'smoke']);
-// v385: what a run carries out, at sell prices: ore, gems, coal, and what chests give (bars, geodes)
-const ORE_VALUE = (bag) => Object.entries(bag).reduce((s, [k, n]) => s + (ITEMS[k]?.sell || 0) * (n || 0), 0);
+const ORE_VALUE = oreValue;
 const ROCKS_ITEMS = new Set(Object.values(ROCKS).map((r) => r.item));
 const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 // Steps on foot from (sx, sy) over ground you can walk on (rocks, objects and walls stop you; you reach a rock by
@@ -118,23 +81,7 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
     else if (zoneOf(zone).top && MINE.floor >= zoneOf(zone).top.from) run.end = 'top';   // v390: a climb's top room (the forge, the summit): the climb is done
     return !!run.end;
   };
-  const eat = () => {   // a dish gives health and energy (Stardew's food by role)
-    while ((S.hp < S.maxHp * MODEL.eatBelow || S.energy < P.energy * MODEL.eatBelow) && run.food > 0) {
-      S.hp = Math.min(hpCap(), S.hp + Math.round(P.foodHeal * statusValue('healReceived')));   // v397: haunted, rot, curses
-      S.energy = Math.min(P.energy, S.energy + Math.round(P.foodHeal * MODEL.foodEnergy)); run.food--;
-    }
-  };
-  const hurt = (n) => { S.hp -= n; eat(); };
-  const dps0 = WEAPONS[P.weapon].damage * MODEL.swingDps * MODEL.aim;
-  // v397 (roadmap 127): slower hands, misses and fright cut damage a second; a landed blow goes through the damage
-  // pipeline (defense down, death mark) and may give the creature's debuff, as systems/afflictions.js does.
-  const dpsNow = () => dps0 * statusValue('attackSpeed') * (1 - Math.min(0.95, statusValue('missChance'))) * statusValue('attackMult');
-  const blow = (m) => {
-    const raw = Math.max(1, Math.round(m.dmg) - P.def - (statusValue('defense', 'player', 0)));
-    hurt(Math.max(1, Math.round(resolveHit({ amount: raw, type: blowType(m.kind || 'slime'), target: 'player' }).amount)));
-    const a = AFFLICTIONS[m.kind || 'slime'];
-    if (a && !a.charge && Math.random() < a.chance) { applyStatus('player', a.status, { source: m.kind }); run.afflicted++; }
-  };
+  const { eat, hurt, dpsNow, blow } = farmer(P, S, run);   // tools/delver.mjs
   // A fight where it stands: on sinking sand as often as the floor is sand; a fight that holds you there past the sand's
   // warning (SINK.still and SINK.warn) drops you through, as the game's sand would (systems/sinkholes.js).
   function fight(m) {
@@ -291,7 +238,6 @@ export function delve({ zone = 'cavern', from = 1, policy = 'fast', gear = 'mid'
 }
 
 // ---- Many runs, and the report ----
-const pct = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 export function summarise(runs) {
   const deep = runs.map((r) => r.deepest), ends = {}, bands = {};
   for (const r of runs) {
@@ -318,11 +264,13 @@ export function report(results, { zone, from, gear }) {
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
 if (isMain) {
   const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : argv[i + 1]; };
-  const zone = opt('zone', 'cavern'), from = +opt('from', 1), runs = +opt('runs', 40), gear = opt('gear', 'mid'), start = +opt('start', 540);
-  const policies = opt('policy', 'both') === 'both' ? ['fast', 'greedy'] : [opt('policy')];
-  const results = {};
-  for (const policy of policies) results[policy] = summarise(Array.from({ length: runs }, (_, i) => delve({ zone, from, policy, gear, start, day: 1 + (i % 28) })));
-  const md = report(results, { zone, from, gear });
+  const zone = opt('zone', 'cavern'), from = +opt('from', 1), policies = opt('policy', 'both') === 'both' ? ['fast', 'greedy'] : [opt('policy')];
+  let md, results = {};
+  if (zone in ZONES) {
+    const runs = +opt('runs', 40), gear = opt('gear', 'mid'), start = +opt('start', 540);
+    for (const policy of policies) results[policy] = summarise(Array.from({ length: runs }, (_, i) => delve({ zone, from, policy, gear, start, day: 1 + (i % 28) })));
+    md = report(results, { zone, from, gear });
+  } else ({ md, json: results } = (await import('./venture.mjs')).reports({ zone, runs: +opt('runs', 20), gear: opt('gear', 'early'), policies, start: opt('start') ? +opt('start') : null }));   // 239: the Duskmarch's places
   if (opt('out')) writeFileSync(opt('out'), md); else console.log(md);
   if (opt('json')) writeFileSync(opt('json'), JSON.stringify(results, null, 1));
 }
