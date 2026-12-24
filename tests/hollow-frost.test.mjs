@@ -112,7 +112,8 @@ test('the cleats hang on a peg by the Frozen Lake, once', () => {
   assert.equal(grid()[y][x], ICE.pegEmpty, 'still empty on the next visit');
 });
 
-test('creatures drift on ice; a charger\'s rush skids on', () => {
+test('creatures drift on ice; a charger\'s rush skids on', (t) => {
+  t.mock.method(Math, 'random', () => 0.5);   // each creature has its own pace (systems/gait.js): the middle one
   freshFarm(); G.S.day = 2; enterMine(50); G.paused = false; G.dialog = { you: false, p2: false };
   placePlayer('mine', 2, 7, 'right'); G.S.hp = G.S.maxHp = 1e6;
   const [m] = spawnAt('mine', [{ kind: 'skeleton', x: 12, y: 7 }]);
