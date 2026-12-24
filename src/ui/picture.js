@@ -67,12 +67,12 @@ export function outfitIcon(o) {
   looks.set(key, url);
   return url;
 }
-// 216: a piece of clothing for sale, on your own farmer in a square: a hat by its head, the rest from the brow down, bareheaded.
+// 216: a piece of clothing for sale, on your own farmer in a square: a hat whole, on its head (253: 24 across, for a wide brim or a tall crown), the rest from the brow down, bareheaded.
 export function wearIcon(k) {
   const slot = CLOTHES[k].slot, pal = outfitPal(G.S.profile, { ...G.S.outfit, hat: null, [slot]: k }), key = `wear:${slot === 'hat'}:${JSON.stringify(pal)}`;
   if (looks.has(key)) return looks.get(key);
-  const cv = document.createElement('canvas'), n = 16; cv.width = cv.height = n;
-  drawPerson(cv.getContext('2d'), n / 2, slot === 'hat' ? 26 : 16, 'down', false, 0, pal);
+  const cv = document.createElement('canvas'), n = slot === 'hat' ? 24 : 16; cv.width = cv.height = n;
+  drawPerson(cv.getContext('2d'), n / 2, slot === 'hat' ? 32 : 16, 'down', false, 0, pal);
   const url = cv.toDataURL();
   if (ready(PERSON.sheet)) looks.set(key, url);
   return url;

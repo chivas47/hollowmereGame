@@ -38,28 +38,28 @@ export const CLOTHES = {
   skirt:     { name: 'Hazel skirt',      slot: 'pants', color: '#825638', style: 'skirt', from: 'hazelnut' },
   shorts:    { name: 'Corn shorts',      slot: 'pants', color: '#e0a830', style: 'shorts', from: 'corn' },
   // Hats (you start with the straw hat)
-  straw:     { name: 'Straw hat',        slot: 'hat', color: '#d9a441', band: '#b5452f', style: 'straw' },
-  cap:       { name: 'Red cap',          slot: 'hat', color: '#c8352f', style: 'cap', from: 'radish' },
+  straw:     { name: 'Straw hat',        slot: 'hat', color: '#d9a052', band: '#cf5020', style: 'straw' },
+  cap:       { name: 'Red cap',          slot: 'hat', color: '#d0302c', band: '#be2828', style: 'cap', from: 'radish' },
   // 180i: festival looks, bought at a festival's stall (data/festivals.js stall wear), never sewn.
-  beret:       { name: 'Wool beret',       slot: 'hat', color: '#b5452f', style: 'beret', found: true },
-  lanternhat:  { name: 'Lantern hat',      slot: 'hat', color: '#3f3a5a', band: '#e9c46a', style: 'pointed', found: true },
+  beret:       { name: 'Wool beret',       slot: 'hat', color: '#b64a3c', band: '#702824', style: 'beret', found: true },
+  lanternhat:  { name: 'Lantern hat',      slot: 'hat', color: '#4a4880', band: '#e9b65c', style: 'pointed', found: true },
   ribbondress: { name: 'Ribbon dress',     slot: 'pants', color: '#ceb6d4', style: 'ribbondress', found: true },
   frostcoat:   { name: 'Frostlight coat',  slot: 'jacket', color: '#c6dae8', style: 'frostcoat', found: true },
-  beanie:    { name: 'Hollow beanie',    slot: 'hat', color: '#7a4a2a', style: 'beanie', from: 'mushroom' },
-  eggwreath: { name: 'Egg-hunt wreath',  slot: 'hat', color: '#f2a0c0', band: '#f4ead2', style: 'garland' },   // v54: the egg hunt's prize
-  garland:   { name: 'Sorrel garland',   slot: 'hat', color: '#8fd06a', band: '#e9b44c', style: 'garland', from: 'sorrel' },
-  tophat:    { name: 'Gel top hat',      slot: 'hat', color: '#3f4850', band: '#7fbf5a', style: 'top', from: 'gel' },
-  bucket:    { name: 'Bucket hat',       slot: 'hat', color: '#5d8a4a', style: 'bucket', from: 'snappea' },
-  ranger:    { name: 'Ranger hat',       slot: 'hat', color: '#6e4626', band: '#3f3226', style: 'straw', from: 'hardwood' },
-  fishhat:   { name: 'Angler hat',       slot: 'hat', color: '#c9b68e', band: '#3d6a8f', style: 'bucket', from: 'trout' },
-  veilhat:   { name: 'Desert veil',      slot: 'hat', color: '#d9c39a', band: '#a5432f', style: 'bucket', found: true },   // v38: 100 sand wraiths
-  crestedhelm: { name: 'Crested helm',   slot: 'hat', color: '#8d939a', band: '#c8352f', style: 'beanie', found: true },   // v38: 50 scorch rex
-  islandhat: { name: 'Palm-leaf hat',    slot: 'hat', color: '#7fae5a', band: '#c9a06a', style: 'straw', found: true },   // v66: the island trader, 10 tide nuts
-  dealerhat: { name: 'Dealer\'s hat',    slot: 'hat', color: '#5a3a5a', band: '#c9a43a', style: 'bucket', found: true },   // v64: the casino, 8,000 coins
-  sablemask: { name: 'Sable\'s mask',     slot: 'hat', color: '#3a3f4a', band: '#c9b083', style: 'beanie', found: true },   // v62: Sable's shop, 25 moonstones
-  hornhelm:  { name: 'Horned helm',      slot: 'hat', color: '#c9a36a', band: '#f4ead2', style: 'beanie', found: true },   // v230: the lodge's reward for 60 cavern chargers
-  diggercap: { name: "Digger's cap",     slot: 'hat', color: '#e9c46a', band: '#5a4632', style: 'cap', found: true },   // v258: Stardew's hard hat, the lodge's reward for 30 burrowers
-  bonemask:  { name: 'Bone helm',        slot: 'hat', color: '#e8e0d0', band: '#2b211a', style: 'beanie', found: true },   // v37: the lodge's reward for 50 bone walkers
+  beanie:    { name: 'Hollow beanie',    slot: 'hat', color: '#a66a40', band: '#925a36', style: 'beanie', from: 'mushroom' },
+  eggwreath: { name: 'Egg-hunt wreath',  slot: 'hat', color: '#ec96b2', band: '#f0c454', style: 'wreath' },   // v54: the egg hunt's prize
+  garland:   { name: 'Sorrel garland',   slot: 'hat', color: '#5ca436', band: '#e2602c', style: 'garland', from: 'sorrel' },
+  tophat:    { name: 'Gel top hat',      slot: 'hat', color: '#3c5258', band: '#76c23a', style: 'top', from: 'gel' },
+  bucket:    { name: 'Bucket hat',       slot: 'hat', color: '#6c924e', band: '#4a6c38', style: 'bucket', from: 'snappea' },
+  ranger:    { name: 'Ranger hat',       slot: 'hat', color: '#704a2a', band: '#3a2820', style: 'ranger', from: 'hardwood' },
+  fishhat:   { name: 'Angler hat',       slot: 'hat', color: '#ceb282', band: '#9c7a50', style: 'fishing', from: 'trout' },
+  veilhat:   { name: 'Desert veil',      slot: 'hat', color: '#d6bc8e', band: '#967240', style: 'veil', found: true },   // v38: 100 sand wraiths
+  crestedhelm: { name: 'Crested helm',   slot: 'hat', color: '#8e9298', band: '#b2262a', style: 'crested', found: true },   // v38: 50 scorch rex
+  islandhat: { name: 'Palm-leaf hat',    slot: 'hat', color: '#80a24a', band: '#ceaa6e', style: 'palm', found: true },   // v66: the island trader, 10 tide nuts
+  dealerhat: { name: 'Dealer\'s hat',    slot: 'hat', color: '#804a96', band: '#409e54', style: 'visor', found: true },   // v64: the casino, 8,000 coins
+  sablemask: { name: 'Sable\'s mask',     slot: 'hat', color: '#505260', band: '#707282', style: 'mask', found: true },   // v62: Sable's shop, 25 moonstones
+  hornhelm:  { name: 'Horned helm',      slot: 'hat', color: '#7a6c66', band: '#decea6', style: 'horned', found: true },   // v230: the lodge's reward for 60 cavern chargers
+  diggercap: { name: "Digger's cap",     slot: 'hat', color: '#e9b238', band: '#4a4442', style: 'hardhat', found: true },   // v258: Stardew's hard hat, the lodge's reward for 30 burrowers
+  bonemask:  { name: 'Bone helm',        slot: 'hat', color: '#e2d4b0', band: '#4a3a2c', style: 'skull', found: true },   // v37: the lodge's reward for 50 bone walkers
   // v225: accessories, one at a time: scarves and satchels, sewn like the rest and dyeable
   beetscarf:  { name: 'Beet scarf',        slot: 'accessory', kind: 'scarf', color: '#a03050', from: 'beet' },
   emberscarf: { name: 'Ember scarf',       slot: 'accessory', kind: 'scarf', color: '#c8452f', from: 'pepper' },

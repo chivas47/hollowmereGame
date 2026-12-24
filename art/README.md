@@ -30,11 +30,12 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `hair.png` | the bald scalp, then one row per hair style and beard |
 | `hair-reference.png` | 245: Nuno's second hair sheet at its own pixels, same rows and cells as `hair.png`. For looking at only: `hair.png` was shaded from it and finished by hand, and nothing reads it |
 | `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
-| `hats.png`, `extras.png` | hats; glasses, the scarf, jewels and the satchel |
+| `hats.png`, `extras.png` | hats (253: one a row, `tools/sprites/hat_draft.py`: its `HATS` give each hat's shades, its band's and what is kept as drawn); glasses, the scarf, jewels and the satchel |
 | `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats. 251: the five jackets you can wear are drawn by `tools/sprites/jacket_draft.py`, 252: what is worn on the legs, the two sewn dresses included, by `tools/sprites/legwear_draft.py`, the rest by `outfit_draft.py`; the ribbon (`RIBBON`) and the Frostlight coat's fur (`F`, `f` of `FIXED`) are kept as drawn |
 | `shirts/<name>.png` | 249: the nine shirts you can sew. Trims in the exact colours of `FIXED` in `tools/sprites/shirt_draft.py` are kept as drawn, the vest's sleeves (`SLEEVE`) are a layer of their own, the rest takes the shirt's colour |
 | `shirts-reference.png` | 249: Nuno's sheet of the shirts at its own pixels. For looking at only |
 | `jackets-reference.png` | 251: Nuno's sheet of the jackets at its own pixels. For looking at only |
+| `hats-reference.png` | 253: Nuno's sheets of the nineteen hats at their own pixels. For looking at only |
 | `legwear-reference.png` | 252: Nuno's sheet of the trousers, skirt and dresses at its own pixels. For looking at only |
 | `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 

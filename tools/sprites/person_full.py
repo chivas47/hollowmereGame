@@ -385,6 +385,9 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
         grey[f'outfit:{name}~acc'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     for name, s in WORN.LEGWEAR.LEGWEAR.items():   # 252
         grey[f"outfit:{name}~{s['layer']}"] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
+    for name, s in WORN.HATS.HATS.items():   # 253: the hood keeps the range measured on it
+        if s['ramp']:
+            grey[f'hat:{name}~hat'], grey[f'hat:{name}~band'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4))), fitted(*map(lum, s['band']))
     grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
     def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
