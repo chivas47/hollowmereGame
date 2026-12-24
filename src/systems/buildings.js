@@ -25,6 +25,7 @@ addInteraction(USE.ownUse, ({ tx, ty, mapId, item }) => {
 
 addInteraction(USE.refill, ({ tile, item }) => {
   if (tile !== TILE.well && tile !== TILE.water && tile !== WATER) return false;   // v391: and the mines' still water (the Bellows Rest's pool)
+  if (item === 'sword') return false;   // 259: a weapon swings, beside water as anywhere: a creature may be on you
   if (item !== 'can') { notify('Select the watering can to refill it here.'); return true; }
   G.S.water = G.S.maxw; notify('Watering can refilled.'); changed();
   return true;
