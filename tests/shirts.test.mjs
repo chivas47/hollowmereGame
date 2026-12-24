@@ -43,3 +43,12 @@ test('overalls and jackets go over a shirt; a dress and no shirt show none', () 
   assert.ok(at('body') < at('top:sailor') && at('top:sailor') < at('outfit:overalls') && at('outfit:overalls') < at('outfit:cardigan'), order.join());
   for (const o of [{ shirt: 'sailor', pants: 'sundress' }, {}]) assert.ok(!personLayers(wearing(o)).some(([b]) => b.startsWith('top:')));
 });
+
+test('a raised arm wears the sleeve of what is on it, on every body', () => {
+  const raised = (outfit, more = {}) => bandsOf({ ...wearing(outfit), ...more });
+  assert.equal(raised({ shirt: 'sailor', jacket: 'cardigan' })['reach|shirt'].colour, CLOTHES.cardigan.color);
+  assert.equal(raised({ shirt: 'sailor', jacket: 'downcoat' })['reach|shirt'].colour, CLOTHES.downcoat.color);
+  assert.equal(raised({ shirt: 'sailor' })['reach|shirt'].colour, CLOTHES.sailor.color);
+  for (const t of Object.keys(BODY_TYPES)) assert.ok(raised({ shirt: 'sailor' }, { bodyType: t })[`reach^${t}|shirt`], t);
+  assert.ok(raised({ shirt: 'sailor' }, { sleeves: 'short' })['reach:short|skin'], 'short sleeves bare the wrist');
+});

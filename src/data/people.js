@@ -120,6 +120,14 @@ export function headParts(L, h = '', faceOver = false) {
   return [...(faceOver ? [...hair, ...face] : [...face, ...hair]), L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`),
     ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`].filter(Boolean);
 }
+// 248: the sleeve of an arm raised over the head: [colour, pattern] of the outermost cloth on the arm; a dress bares it.
+function raisedSleeve(p, L) {
+  const pat = (k) => (PATTERNS[k] ? [k] : []);
+  if (L.jacket === 'cardigan' || (L.jacket === 'coat' && p.acc)) return [p.acc || APRON, ...pat(p.accPattern)];
+  if (L.outfit === 'dress') return [p.skin];
+  const own = TOPS[L.top]?.sleeve;
+  return own ? [own] : [p.shirt, ...pat(p.shirtPattern)];
+}
 export function personParts(p) {
   const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
@@ -140,7 +148,7 @@ export function personParts(p) {
   return {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.top && `top:${L.top}${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands(headParts(L, h, PERSON.faceOver)),
-    over: bands([L.body === 'child' ? 'reach:child' : `reach${t}`]).map(([b, c, ...pat]) => (b.endsWith('|shirt') && TOPS[L.top]?.sleeve ? [b, col.sleeve] : [b, c, ...pat])),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
+    over: L.body === 'child' ? [] : bands([`reach${t}`, L.arms && `reach:${L.arms}${t}`]).map((b) => (b[0].endsWith('|shirt') ? [b[0], ...raisedSleeve(p, L)] : b)),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
 }

@@ -104,6 +104,11 @@ def draw(name, im, view, dy, seated):
     if not seated:
         for i, x in enumerate(sorted(x for x, y in legs if y == w)): put((x, w), s.get('hem', 'lh')[i % 2])
 
+def moved_colour(name, letter, sleeve):
+    """a pose's shirt pixel (pose_draft's letter) on this shirt; sleeve: on the arm, which on the vest is another cloth"""
+    s = SHIRTS[name]
+    return SLEEVE[SLEEVED[letter]] if sleeve and s.get('sleeves') else s['ramp']['odmlh'.index(SHADE[letter])]
+
 def build(name, force=False):
     body = Image.open(os.path.join(ROOT, 'art', 'person3', 'body.png')).convert('RGBA')
     out = Image.new('RGBA', body.size)
