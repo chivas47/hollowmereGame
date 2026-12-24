@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The Drowned Regent fights back (roadmap 262). The Cavern's last guardian was so slow in its open hall that if you stepped back between swings it did not touch you until its last third of health. It is quicker now (28, and 39 in its rage; it was 20 and 30), so it asks a little more of you than the Tomb King. Its health and damage have not changed.
 - A guardian's gear is worth the fight (roadmap 261). A boss could leave a level 100 paring knife with 2 damage. Now a weapon, helmet, chest armor, boots, shield or tome from a boss is at least two thirds as strong as the best of its type that depth gives: from floor 100 a greatsword, never a knife. How often gear drops, its rarity and what other creatures and chests give have not changed.
 - What a guardian calls comes up where it can fight (roadmap 260). With the guardian near a wall, a pool or lava, one in four of its creatures rose inside it, and many never got out, the Ember Wyrm's spitters worst. Now each rises on open floor, the nearest you can walk to from the guardian, and not on top of you.
 - Your weapon swings when you face water or a well (roadmap 259). Before, the press went to "Select the watering can to refill it here" and nothing swung, which cost you blows by the Mossmother's pools, and beside any pond with a creature on you.
