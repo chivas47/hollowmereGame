@@ -1,4 +1,4 @@
-# 250: the five jackets of data/clothing.js, from Nuno's sheet (art/person3/jackets-reference.png: that sheet at its own
+# 251: the five jackets of data/clothing.js, from Nuno's sheet (art/person3/jackets-reference.png: that sheet at its own
 # pixels), redrawn at our size in shirt_draft.py's rows of letters and laid over every frame of art/person3/body.png.
 # Writes art/person3/outfits/<name>.png. The long coat neighbours wear (and their raincoat) is outfit_draft's own.
 #   python3 tools/sprites/jacket_draft.py [name ...] [--force]

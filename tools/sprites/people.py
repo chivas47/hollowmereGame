@@ -26,7 +26,7 @@ def worn():
     """{file: (draw it again, the body cell each of its cells is drawn over)}"""
     out = {f'outfits/{n}.png': (lambda n=n: OUTFITS.build(n, True), lambda c, r: (c, r)) for n in OUTFITS.OUTFITS}
     out.update({f'shirts/{n}.png': (lambda n=n: SHIRTS.build(n, True), lambda c, r: (c, r)) for n in SHIRTS.SHIRTS})   # 249
-    out.update({f'outfits/{n}.png': (lambda n=n: JACKETS.build(n, True), lambda c, r: (c, r)) for n in JACKETS.JACKETS})   # 250
+    out.update({f'outfits/{n}.png': (lambda n=n: JACKETS.build(n, True), lambda c, r: (c, r)) for n in JACKETS.JACKETS})   # 251
     out['poses.png'] = (lambda: POSES.build(os.path.join(ART, 'poses.png'), True), lambda c, r: (0, c))
     return out
 

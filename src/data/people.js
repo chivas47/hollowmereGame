@@ -39,8 +39,8 @@ export const TOPS = { linen: {}, smock: {}, jumper: {}, greenshirt: {}, sailor: 
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
 // drawn in shirt keys (art/person3/outfits/coat.png), tinted to the acc colour when the look names one.
 export const JACKETS = ['cardigan', 'coat', 'apron', 'vest', 'downcoat', 'frostcoat'];
-export const STARTER_JACKETS = JACKETS.slice(0, 4);   // 250: what the farmer creator offers; the last two are sewn or won
-// 250: the colour of a jacket's sleeves, or null when the arms are the shirt's (none, no sleeves, an old coat in the shirt's colour).
+export const STARTER_JACKETS = JACKETS.slice(0, 4);   // 251: what the farmer creator offers; the last two are sewn or won
+// 251: the colour of a jacket's sleeves, or null when the arms are the shirt's (none, no sleeves, an old coat in the shirt's colour).
 export const jacketSleeve = (p, jacket) => (['cardigan', 'downcoat', 'frostcoat'].includes(jacket) ? p.acc || APRON : jacket === 'coat' ? p.acc || null : null);
 export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,

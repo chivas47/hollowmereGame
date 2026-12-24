@@ -384,7 +384,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
     for name, s in WORN.SHIRTS.SHIRTS.items():   # 249: a shirt's range is its own ramp's: its line, its colour, its highlight
         grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
-    for name, s in WORN.JACKETS.JACKETS.items():   # 250
+    for name, s in WORN.JACKETS.JACKETS.items():   # 251
         grey[f'outfit:{name}~acc'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
@@ -461,7 +461,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                 opx = {q: kc for q, kc in was.items() if q not in moved}
                 covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
                 spec, cloth = (WORN.SHIRTS.SHIRTS.get(part[4:]), 'shirt') if part.startswith('top:') else (WORN.JACKETS.JACKETS.get(part[7:]), 'acc')
-                if spec and spec.get('bare'):   # 250: no sleeves: the arm is the shirt's; the body it hung over is the jacket's
+                if spec and spec.get('bare'):   # 251: no sleeves: the arm is the shirt's; the body it hung over is the jacket's
                     for q in moved:
                         if q in was and (q[0] in (7, 16) if view in ('down', 'up') else q in torso): opx[q] = was[q]
                         elif q in torso and not spec.get('bib'): opx[q] = (cloth, WORN.SHIRTS.moved_colour(spec, letter[q], False) + (255,))

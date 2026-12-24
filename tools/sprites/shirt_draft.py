@@ -81,7 +81,7 @@ def draw(s, im, view, dy, seated):
         if letter != '.': im.putpixel(q, colour[letter] + (255,))
     facing = view in ('down', 'up')
     arm = {q for q in cloth if not 7 <= q[0] <= 16} if facing else side_arm(cloth)
-    bare, long = s.get('bare'), s.get('long')   # 250: a jacket with no sleeves; one to the knee
+    bare, long = s.get('bare'), s.get('long')   # 251: a jacket with no sleeves; one to the knee
     if not (bare and (facing or s.get('bib'))):
         for q, k in cloth.items():
             if not (bare and q in arm): put(q, SLEEVED[k] if s.get('sleeves') and q in arm else 'd' if not facing and k != 'd' and q[1] - n in s.get('quilt', ()) else SHADE[k])

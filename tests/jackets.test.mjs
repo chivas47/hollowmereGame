@@ -1,4 +1,4 @@
-// 250: the jackets are drawn from Nuno's sheet: a cut each, their own sleeves or the shirt's, pale cloth shaded pale.
+// 251: the jackets are drawn from Nuno's sheet: a cut each, their own sleeves or the shirt's, pale cloth shaded pale.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
