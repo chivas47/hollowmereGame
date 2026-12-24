@@ -73,5 +73,5 @@ export const RAINWEAR = {
 };
 // In snow, anyone without a scarf winds one on (in their trousers' colour unless they own one). Breath shows on
 // every Winter day out of doors. In wind, a hat that can blow off is held on (WIND_HATS) past WEATHERWEAR.holdHat of lean.
-export const WIND_HATS = ['straw', 'top', 'bucket', 'cap'];
+export const WIND_HATS = ['straw', 'top', 'bucket', 'cap', 'ranger', 'fishing', 'palm', 'visor'];   // 253: the last four were drawn as a straw or a bucket hat
 export const WEATHERWEAR = { holdHat: 0.8, breathEvery: 3.2, breathFor: 1.1, drops: 3 };
