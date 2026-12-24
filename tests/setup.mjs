@@ -39,3 +39,16 @@ export function withRolls(rolls, fn) {
   Math.random = () => rolls[i++];
   try { return fn(); } finally { Math.random = real; }
 }
+
+// 239: every roll the same for one call: luck(0, ...) is the best of luck where low rolls win, luck(0.999, ...) none.
+export function luck(roll, fn) {
+  const real = Math.random;
+  Math.random = () => roll;
+  try { return fn(); } finally { Math.random = real; }
+}
+
+// What the game told the player during fn, and what came of it: { said: [...], got }.
+import { on } from '../src/core/events.js';
+let ears = null;
+on('toast', (msg) => ears?.push(msg));
+export function hear(fn) { ears = []; try { const got = fn(); return { said: ears, got }; } finally { ears = null; } }

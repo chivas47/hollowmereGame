@@ -38,11 +38,14 @@ export function enchantWeapon(weapon) {
   changed();
   return e;
 }
+// What a tool could still get. 239: only one enchantment fits the hoe; once it has it, the forge took the starstone and
+// the enchantment with it.
+export const toolEnchantsLeft = (tool) => Object.keys(TOOL_ENCHANTS).filter((k) => TOOL_ENCHANTS[k].tools.includes(tool) && k !== G.S.toolEnch[tool]);
 export function enchantTool(tool) {
-  const S = me();
-  if (!ENCHANT_TOOLS.includes(tool) || !canPay(ENCHANT_COST)) return null;
+  const S = me(), left = toolEnchantsLeft(tool);
+  if (!ENCHANT_TOOLS.includes(tool) || !left.length || !canPay(ENCHANT_COST)) return null;
   pay(ENCHANT_COST);
-  const e = pick(Object.keys(TOOL_ENCHANTS).filter((k) => TOOL_ENCHANTS[k].tools.includes(tool) && k !== S.toolEnch[tool]));
+  const e = pick(left);
   S.toolEnch[tool] = e;
   emit('sfx', 'levelup');
   notify(`${TOOL_ENCHANTS[e].name}: ${TOOL_ENCHANTS[e].desc}`);

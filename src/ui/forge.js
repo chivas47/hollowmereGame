@@ -6,7 +6,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { FORGE_GEMS, FORGE_MAX, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS } from '../data/forge.js';
 import { gemsOn, gemCount, weaponLabel, weaponPieces, mainUid } from '../systems/gear.js';
-import { forgeGem, enchantWeapon, enchantTool, gemCost, canPay } from '../systems/forge.js';
+import { forgeGem, enchantWeapon, enchantTool, toolEnchantsLeft, gemCost, canPay } from '../systems/forge.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon } from './picture.js';
 import { $ } from './dom.js';
@@ -24,7 +24,7 @@ function forge() {
     btns: `<button data-fg="${k}" ${n < FORGE_MAX && canPay(gemCost(sel, k)) ? '' : 'disabled'}>Forge</button>` })).join('');
   const we = S.weaponEnch[sel];
   const toolRows = ENCHANT_TOOLS.map((t) => { const e = S.toolEnch[t]; return `<div class="shoprow"><div><b>${UPGRADES[t]?.name || 'Pickaxe'}</b><span>${e ? `${TOOL_ENCHANTS[e].name}: ${TOOL_ENCHANTS[e].desc}` : 'No enchantment.'}</span></div>
-    <div class="btns"><button data-ft="${t}" ${canPay(ENCHANT_COST) ? '' : 'disabled'}>Enchant</button></div></div>`; }).join('');
+    <div class="btns"><button data-ft="${t}" ${toolEnchantsLeft(t).length && canPay(ENCHANT_COST) ? '' : 'disabled'}>${toolEnchantsLeft(t).length ? 'Enchant' : 'Nothing else fits'}</button></div></div>`; }).join('');
   openModal(`<h2>The forge</h2><p class="role">Heat rises from the vent below. Cinder shards: <b>${S.bag.cinder || 0}</b>. Starstones: <b>${S.bag.starstone || 0}</b>.</p>
     <h3>Weapon</h3><div class="btns">${picker}</div>
     <p>${weaponLabel(sel)}: ${has} (${n} of ${FORGE_MAX}). ${we ? `Enchanted: <b>${WEAPON_ENCHANTS[we].name}</b>, ${WEAPON_ENCHANTS[we].desc.toLowerCase()}` : 'Not enchanted.'}</p>

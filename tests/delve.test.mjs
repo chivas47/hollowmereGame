@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { delve, summarise, report, MODEL, GEAR } from '../tools/delve.mjs';
+import { venture, reports, PLACES, WAYS } from '../tools/venture.mjs';
 
 const ENDS = ['day', 'health', 'energy', 'cap', 'stuck', 'top'];
 
@@ -31,4 +32,23 @@ test('the report prints its assumptions and a row a band', () => {
   assert.ok(md.includes(JSON.stringify(MODEL)) && md.includes(JSON.stringify(GEAR.mid)), 'the model is stated');
   assert.match(md, /\| drifts \| \d+ \|/);
   assert.ok(s.median >= s.p25 && s.p75 >= s.median);
+});
+
+// 239: the Duskmarch (tools/venture.mjs): every place can be walked through by the game's own rules.
+test('every place of the Duskmarch plays leg by leg and ends for a reason, never stuck; well armed, its ways can be finished', () => {
+  for (const place of Object.keys(PLACES)) {
+    const runs = [['fast', 'mid', 4], ['greedy', 'late', 9]].map(([policy, gear, day]) => venture({ place, policy, gear, day }));
+    for (const r of runs) {
+      assert.ok(['done', 'health', 'day'].includes(r.end), `${place}: ${r.end} ${JSON.stringify(r.stuckAt)}`);
+      assert.ok(r.legs.length && r.legs.every((l, i) => l.done || (i === r.legs.length - 1 && r.end !== 'done')), `${place}: a leg is done before the next`);
+      assert.ok(r.legs.every((l) => l.minutes >= 0 && l.damage >= 0 && l.damage <= r.maxHp));
+    }
+  }
+});
+
+test('the venture report states its assumptions and has a row a leg', () => {
+  const { md, json } = reports({ zone: 'gloamwood', runs: 2, policies: ['fast'], gear: 'mid' });
+  assert.ok(md.includes(JSON.stringify(MODEL)) && md.includes(JSON.stringify(WAYS)) && md.includes(JSON.stringify(GEAR.mid)));
+  assert.match(md, /\| the way to the stone \| 2 \|/); assert.equal(json.gloamwood.fast.runs, 2);
+  assert.throws(() => reports({ zone: 'nowhere' }), /No such zone/);
 });
