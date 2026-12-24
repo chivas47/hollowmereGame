@@ -167,12 +167,13 @@ export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows:
 export const MONSTERS = {
   sheet: 'monsters', size: 24, origin: [-12, -24],
   layers: MONSTER_LAYERS,   // generated with the sheet by tools/sprites/monsters.py from art/monsters/
+  // stride (242): px of ground one walk cycle of the kind's art covers, if not data/gaits.js STRIDE; only a kind with a gait uses it.
   // v349: code: the drawing in code (render/sprites.js CODE_ART) a kind shows until this sheet loads, or if it never
   // does: its own, or one it grew from (the sand bull a boar's). Every creature names one (tests/creature-sprites.test.mjs).
   kinds: {
     mite: { code: 'mite', shadow: [-5, 10, 0.35], rim: '#a8845a' }, bat: { code: 'bat', shadow: [-3, 6, 0.25], bob: 6, rim: '#8f7aa8' }, skeleton: { code: 'skeleton', shadow: [-4, 8, 0.35] },
-    wraith: { code: 'wraith', shadow: [-4, 8, 0.35], sway: 3 }, rex: { code: 'rex', shadow: [-4, 8, 0.25], bob: 5 },
-    sprite: { code: 'sprite', shadow: [-3, 6, 0.25], bob: 7, glow: '#ffd98a' }, golem: { code: 'golem', shadow: [-6, 12, 0.35], glow: '#e9862a', rim: '#a8786a' },
+    wraith: { code: 'wraith', shadow: [-4, 8, 0.35] }, rex: { code: 'rex', shadow: [-4, 8, 0.25], bob: 5 },
+    sprite: { code: 'sprite', shadow: [-3, 6, 0.25], bob: 7, glow: '#ffd98a' }, golem: { code: 'golem', stride: 18, shadow: [-6, 12, 0.35], glow: '#e9862a', rim: '#a8786a' },
     serpent: { code: 'serpent', shadow: [-4, 8, 0.25], bob: 3 }, slime: { code: 'slime', shadow: [-4, 9, 0.35] },
     // v228: the chargers, four shapes drawn once (shape) and tinted per kind; they face the way they go.
     beetle: { code: 'charger', shape: 'beetle', shadow: [-6, 12, 0.35], rim: '#9a88b0' }, scuttler: { code: 'charger', shadow: [-6, 12, 0.35] },
@@ -207,8 +208,8 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },   // v368: the Mossmother wears the moss slime's bands, drawn 2.5 times as big
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },   // v388: the Drowned Regent wears the tomb shade's shape, drawn twice as big
-    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], sway: 2, rim: '#5a3412' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big; 186f: its rim dark bronze (gold on its gold body did not stand off the sand)
-    prismgolem: { code: 'golem', shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big; 186f: a dark outline (its pale rim matched its body)
+    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big; 186f: its rim dark bronze (gold on its gold body did not stand off the sand)
+    prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big; 186f: a dark outline (its pale rim matched its body)
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },   // v371: the Ember Wyrm wears the serpent's shape, drawn twice as big
     boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton' },   // v370: the Bone Abbot wears the bone walker's shape, drawn twice as big; 186f: its dark outline too (a pale rim on pale bone hid its ribs and jaw)
     rimehorn: { code: 'charger', shape: 'ram', shadow: [-8, 16, 0.35], glow: '#d8e8f0', rim: '#e8f0f8' },   // v369: the Rimehorn wears the ram's shape, drawn twice as big

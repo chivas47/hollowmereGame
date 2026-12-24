@@ -7,7 +7,7 @@ import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
-import { MONSTER_FULL } from '../data/monsterSheet.js';   // 186c
+import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
 import { PERSON, ANIMALS, PETS, HORSE, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 
@@ -785,7 +785,7 @@ export function drawFlag(c, x, y, col) {
 // phase: 0 at rest, 0..1 through a hop.
 // v36: the Hollow's other monsters. t: a running clock for wing beats and legs.
 // v80: from the monster sheet tinted to color once it has loaded (false until then: callers draw in code).
-// f: the frame (0 to 3, v265), lift: px above the kind's rest height.
+// f: the frame (v265), lift: px above the kind's rest height; lean (242): px the top of the body is ahead of its feet.
 // v265 (87c1): the outline is its own band: a dark shade of the body (as drawn before), or the kind's lighter rim.
 const LINE_HURT = '#5f5f5f';
 const lines = new Map();
@@ -800,7 +800,7 @@ function lineOf(color) {
 // 186c: a full-colour shape's outline (its line band, white) in the ramp's outline tone of its colour, as people's are.
 const FULL_SHAPES = new Set(MONSTER_FULL);
 const outlineOf = (color) => { const [r, g, b] = ramp(color)[105]; return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`; };
-function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false) {
+function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false, lean = 0) {
   const M = MONSTERS, k = M.kinds[kind];
   if (!k || !ready(M.sheet)) return false;
   const x = Math.round(px), base = Math.round(py), shape = k.shape || kind;   // v228: kinds sharing a shape
@@ -809,9 +809,25 @@ function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false) {
   const line = hurt ? LINE_HURT : k.rim || (FULL_SHAPES.has(shape) ? outlineOf(color) : lineOf(color));   // 186c: a full-colour shape's own outline tone
   layers.push([`${shape}.line`, line], [`${shape}.ink`, null]);   // v265: the outline
   const src = tinted(M.sheet, M.layers, layers, M.size);
-  if (!flip) frame(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift);
-  else { c.save(); c.translate(x * 2, 0); c.scale(-1, 1); frame(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift); c.restore(); }   // v228: facing left
+  const put = () => leaning(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift, lean, MONSTER_ART[shape].top);
+  if (!flip) put();
+  else { c.save(); c.translate(x * 2, 0); c.scale(-1, 1); put(); c.restore(); }   // v228: facing left
   return true;
+}
+
+// 242: a frame whose body leans: rows from `top` (the drawing's own) down to the feet slide sideways by whole pixels, all
+// of lean at the top and none at the feet, so any drawing leans without being painted that way.
+export function leanSlices(size, top, lean) {
+  const out = [];
+  for (let y = 0; y < size; y++) {
+    const dx = Math.round(lean * Math.min(1, (size - 1 - y) / Math.max(1, size - 1 - top))) || 0, last = out.at(-1);
+    if (last?.dx === dx) last.h++; else out.push({ y, h: 1, dx });
+  }
+  return out;
+}
+function leaning(c, src, f, size, x, y, lean, top) {
+  if (Math.abs(lean) < 0.5) return frame(c, src, f, size, x, y);
+  for (const s of leanSlices(size, top, lean)) c.drawImage(src, f * size, s.y, size, s.h, x + s.dx, y + s.y, size, s.h);
 }
 
 // v232: a cooldown bar under a farmer's feet (farmer two's weapon special), k from 1 (just used) to 0 (ready).
@@ -856,12 +872,12 @@ function halo(c, px, py, color, t) {
 }
 // v228: flip faces it left (chargers face the way they go). Until the sheet loads (or if it never does) a kind is
 // drawn in code: v349, the drawing its sheet entry names (data/sprites.js MONSTERS.kinds code, CODE_ART below).
-export function drawMonster(c, px, py, kind, color, hurt, t, flip = false) {
-  const k = MONSTERS.kinds[kind] || {};
+// 242: pose: how a creature with a gait stands (systems/gait.js pose()): its frame follows the ground it covers, not t.
+export function drawMonster(c, px, py, kind, color, hurt, t, flip = false, pose = null) {
+  const k = MONSTERS.kinds[kind] || {}, n = MONSTER_ART[k.shape || kind]?.frames || 1, nth = (of) => (pose && pose.cycle !== null ? Math.floor(pose.cycle * of) : Math.floor(t * 8) % of), rise = Math.round(pose?.rise || 0);   // 243: rise, px above its usual height
   if (k.halo) halo(c, px, py - 12 + (k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0), k.halo, t);   // v269: the firefly moth's light
-  if (sheetMonster(c, px + (k.sway ? Math.round(Math.sin(t * k.sway)) : 0), py, kind, color, hurt, Math.floor(t * 8) % 4,
-    k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0, flip)) return;
-  (CODE_ART[k.code] || CODE_ART.serpent)({ c, px, py, x: Math.round(px), base: Math.round(py), color, col: hurt ? '#ffffff' : color, hurt, t, f: Math.floor(t * 8) % 2, flip, k });
+  if (sheetMonster(c, px, py, kind, color, hurt, nth(n), (k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0) + rise, flip, pose?.lean || 0)) return;
+  (CODE_ART[k.code] || CODE_ART.serpent)({ c, px, py: py - rise, x: Math.round(px), base: Math.round(py) - rise, color, col: hurt ? '#ffffff' : color, hurt, t, f: nth(4) % 2, flip, k });
 }
 // v349: the creatures drawn in code, by name (a kind's sheet entry names its own in `code`). Each gets
 // { c, px, py, x, base (rounded px, py), color, col (white while hurt), hurt, t, f (the two-step frame), flip, k (its sheet entry) }.
