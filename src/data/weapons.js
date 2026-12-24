@@ -37,7 +37,7 @@ export const WEAPONS = {
   mallet:     { name: 'Stone mallet',     kind: 'club',   damage: 17 },   // wood mallet 15-24
   duneblade:  { name: 'Dune blade',       kind: 'sword',  damage: 32 },   // v38: obsidian edge 30-45, from cavern chests and monsters
   mitefang:   { name: 'Mite fang',        kind: 'dagger', damage: 13 },   // v37: insect head 10-20, the lodge's reward for 80 mites
-  gravewarden: { name: 'Gravewarden blade', kind: 'sword', damage: 21, undead: 1.5 },   // 97a: bone sword 20-30, from Mournfield's crypt; half again against the dead
+  gravewarden: { name: 'Gravewarden blade', kind: 'sword', damage: 21, undead: 2 },   // 97a: bone sword 20-30, from Mournfield's crypt; 240: twice as hard against the dead (was half again), as the bug killer is against bugs, so it beats the dune blade there and nowhere else
 };
 
 // Each kill: a small chance of a weapon or ring from the floor's pool (Stardew: monsters rarely drop rings and weapons).
