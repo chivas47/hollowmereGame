@@ -88,6 +88,7 @@ export function throwOpen(F, secs) {
   const dmg = Math.min(m.hp - 1, m.maxHp * CRASH);
   if (dmg > 0) { m.hp -= dmg; m.hurt = 0.25; emit('monster:hit', { x: m.x, y: m.y, dmg, crit: false, kx: 0, ky: 0, kind: m.kind, color: m.color, blade: false }); }
   liftAll(F, (k) => !k.down && !k.keep);
+  F.left = secs;
   F.opens = (F.opens || 0) + 1;
   lairOf(F.kind).opened?.(F);
   emit('boss:open', { kind: F.kind, x: m.x, y: m.y, secs });

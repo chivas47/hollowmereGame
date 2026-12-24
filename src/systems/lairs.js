@@ -71,7 +71,11 @@ addWorldUpdater((dt) => {
     const impl = lairOf(F.kind), m = F.m, open = isOpen(F);
     F.t += dt;
     for (const p of F.pieces) if (p.rest > 0) p.rest = Math.max(0, p.rest - dt);
-    if (F.was && !open) { F.was = false; impl.closed?.(F); }
+    if (open && (F.left -= dt) > 0 && F.D.piece.binds) for (const o of slimes) if (o !== m && !has(o, 'lairopen')) apply(o, 'lairopen', { duration: F.left, source: 'lair' });   // 264: what holds it holds the creatures it called, and any it calls meanwhile
+    if (F.was && !open) {   // 264: some reel a moment before they are on their guard for good: time to get clear
+      F.was = false; impl.closed?.(F);
+      const reel = F.D.piece.reel || 0; if (reel) { hold(F, reel); F.next = Math.max(F.next, reel + 1); }
+    }
     if (!open && !has(m, 'lairguard')) apply(m, 'lairguard', { source: 'lair' });
     for (const k of [...F.timers]) if ((k.t -= dt) <= 0 && F.timers.includes(k)) { F.timers.splice(F.timers.indexOf(k), 1); k.fn(); }
     impl.update?.(F, dt);

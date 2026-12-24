@@ -12,6 +12,9 @@
 //   flat        you walk over it (a plate); the others are solid
 //   open        seconds the boss stands open when it works; rest: seconds until the piece can be used again
 //   shared      one use rests them all
+//   walk        seconds of an opening gone on getting back to it, where you must stand away from it to work the room
+//   reel        seconds it stands harmless as an opening ends, so you can get clear; binds: the creatures it called
+//               are held with it while it stands open
 // 264, how the fight grows and how it feels:
 // title, last: the words under its name as it comes in, and as it falls (ui/bossCard.js).
 // stages:  what changes as its health passes each of its marks (data/monsters.js boss.marks): move, numbers laid over
@@ -46,7 +49,7 @@ export const LAIRS = {
     goal: 'The Mossmother: open a sluice while she is in line with it',
     tip: 'She leaps at you and leaves a slick of moss where she lands: watch for her shadow. Turn a sluice wheel while she is in line with it: the current strips the moss off her and drags her to you, and it is hard on her young.',
     move: { first: 4, every: 8, warn: 0.95, dmg: 1.1, r: 26, slick: 5, slickR: 20 },
-    piece: { name: 'sluice wheel', verb: 'Turn', at: [[1, 5], [19, 8], [1, 11]], open: 5, rest: 13, gush: 0.5, half: 24, flow: 1.4, pull: 230, stop: 38, reach: [16, 320], wash: 0.5 },
+    piece: { name: 'sluice wheel', verb: 'Turn', at: [[1, 5], [19, 8], [1, 11]], open: 6, reel: 2, rest: 13, gush: 0.5, half: 36, flow: 1.4, pull: 230, stop: 38, reach: [16, 320], wash: 0.5 },
     stages: [{ move: { leaps: 2 }, hint: 'she leaps twice, so keep moving' }, { move: { leaps: 3, slickR: 24 }, hint: 'three leaps, and the slicks spread' }],
     mood: { rgb: '96,190,70', enter: 'drop', end: 'burst', stuff: ['#7aaa4a', '#4a7030', '#b0d870'], air: { colors: ['#a8e070', '#6aa84a', '#d8f0a0'], way: 'rise' } },
   },
@@ -82,7 +85,7 @@ export const LAIRS = {
     goal: 'The Prism Golem: stand so its beam strikes a clear crystal',
     tip: 'It gathers light and looses it in a beam at where you stand. Put a clear crystal between you, and the beam bends back into it: its sheen fails, and your blows stop coming back at you.',
     move: { first: 4, every: 8, warn: 1.5, lock: 0.45, dmg: 1.2, half: 5, length: 280 },
-    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 6], [18, 6], [6, 10], [18, 10]], open: 5, rest: 14 },
+    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 6], [18, 6], [6, 10], [18, 10]], open: 8, walk: 2, reel: 1.5, rest: 12 },
     stages: [{ move: { beams: 2 }, hint: 'a second beam follows the first' }, { move: { beams: 3 }, hint: 'three beams, each quicker than the last' }],
     mood: { rgb: '190,130,255', enter: 'gather', end: 'burst', stuff: ['#ffffff', '#d8c8ff', '#ffd0f0'], air: { colors: ['#ffffff', '#ffd0f0', '#c8d8ff'], way: 'drift' } },
   },
@@ -118,7 +121,7 @@ export const LAIRS = {
     goal: 'The Gravewarden: haul a chain while it stands on the seal',
     tip: 'Graves open under your feet, three in a row: keep walking. Lead it across the seal in the middle of the apse and haul on a winch, and the old chains take hold of it.',
     move: { first: 4, every: 8, warn: 0.8, dmg: 1, r: 15, graves: 3, apart: 0.45, cast: 0.6 },
-    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 5, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 40 } },
+    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 6, reel: 2, binds: true, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 52 } },
     stages: [{ move: { graves: 4 }, hint: 'four graves in a row' }, { move: { graves: 3, flank: 38 }, hint: 'graves open on both sides of you too' }],
     mood: { rgb: '110,210,150', enter: 'dig', end: 'fade', stuff: ['#4a4030', '#8a8078', '#96dcaa'], air: { colors: ['#96dcaa', '#c8f0d0', '#5a9a72'], way: 'rise' } },
   },
@@ -140,6 +143,6 @@ export const LAIR_KINDS = Object.keys(LAIRS);
 export function pace(kind, each = USE_EVERY) {
   const L = LAIRS[kind];
   if (!L) return 1;
-  const open = Number.isFinite(each) ? L.piece.open / Math.max(each, L.piece.open) : 0;
+  const { open: secs, walk = 0 } = L.piece, open = Number.isFinite(each) ? (secs - walk) / Math.max(each, secs) : 0;
   return open * (1 + OPEN) + (1 - open) * (1 - GUARD) + (open && CRASH * FIGHT / each);
 }

@@ -299,3 +299,14 @@ test('the air thickens with the mood and is gone with it', () => {
   const full = air.length; assert.ok(full > 10 && full <= ROOM.air);
   updateAir(1 / 60, null, v); assert.equal(air.length, 0);
 });
+
+test('the chains hold the dead with the Gravewarden, those it raises meanwhile too; three rooms leave time to get clear', () => {
+  const F = lair('gravewarden'), S = F.D.piece.seal; pin(F, S.x, S.y); use(F, F.pieces[0]); run(0.05);
+  wound(F, 0.6); run(0.1);   // it calls while it is held
+  const dead = slimes.filter((o) => o !== F.m); assert.ok(dead.length && dead.every((o) => has(o, 'lairopen')), 'all held');
+  run(F.D.piece.open + 0.1); assert.ok(!isOpen(F) && slimes.every((o) => !has(o, 'lairopen')), 'and let go with it');
+  for (const k of ['mossmother', 'prismgolem', 'gravewarden']) {
+    const R = lair(k); R.next = 0.01; throwOpen(R, 1); run(1.05);
+    assert.ok(!isOpen(R) && R.m.still > 0.5 && R.next > R.D.piece.reel, `${k} reels before it strikes`);
+  }
+});
