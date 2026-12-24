@@ -12,7 +12,7 @@ import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, DYEABLE } from '../data/clothing.js';
 import { FURNITURE } from '../data/furniture.js';
 import { playerPal, LOOKS } from '../data/profile.js';
-import { PATTERNS, GLASSES, EARRINGS, NECKLACES } from '../data/people.js';
+import { PATTERNS, GLASSES, EARRINGS, NECKLACES, DRESSES } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
 import { placeKey, parsePlaceKey } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -36,7 +36,7 @@ export function outfitPal(profile, outfit = {}) {
   if (shirt) Object.assign(pal, { shirt: pieceColor(outfit.shirt), shirtPattern: piecePattern(outfit.shirt), top: shirt.style });   // 249: its own cut
   const jacket = CLOTHES[outfit.jacket], pants = CLOTHES[outfit.pants];   // 180e1
   if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket), accPattern: piecePattern(outfit.jacket) });
-  const legs = pants?.style === 'dress' ? 'shirt' : 'pants';   // a dress colours (and patterns) the shirt too
+  const legs = DRESSES.includes(pants?.style) ? 'shirt' : 'pants';   // a dress colours (and patterns) the shirt too
   if (pants) Object.assign(pal, { [legs]: pieceColor(outfit.pants), [`${legs}Pattern`]: piecePattern(outfit.pants) }, pants.style ? { outfit: pants.style } : {});
   if (CLOTHES[outfit.shoes]) pal.shoes = pieceColor(outfit.shoes);
   const acc = CLOTHES[outfit.accessory];

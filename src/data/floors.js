@@ -27,7 +27,7 @@ export const FLOORS = {
   runes: { name: 'a rune floor', goal: 'Light every rune at once.', from: { hollow: 12 }, weight: 2, reward: true, own: true, count: 4, lasts: 30 },
   // miner: no ladder rock; a lost miner somewhere far off knows the way down and gives you something for finding them.
   miner: { name: 'a lost miner', goal: 'Someone is lost on this floor.', from: { hollow: 6, cavern: 2, vent: 2, peak: 2 }, weight: 2, reward: true, own: true,
-    look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#4a4038', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
+    look: { hat: '#c8a040', band: '#6a5030', hair: '#5a4a3a', shirt: '#7a6a4a', pants: '#86766a', skin: '#d9a37e', beard: true, outfit: 'overalls' } },
   // v379 (roadmap 121c): one for each band, built on its mechanic
   // seam (the Rootways' cracked walls): the ladders and a chest sealed in behind cracked rock; dig through
   seam: { band: 'rootways', name: 'a sealed seam', goal: 'Dig through the cracked rock.', from: { hollow: 3 }, weight: 3, reward: true, own: true },

@@ -31,7 +31,8 @@ export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goa
 // 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person_full.py (tone parts).
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron',
-  skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat', downcoat: 'Down coat', frostcoat: 'Frostlight coat' };   // 180e1: the last three
+  skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat', downcoat: 'Down coat', frostcoat: 'Frostlight coat',
+  trousers: 'Trousers', sundress: 'Sundress', ribbondress: 'Ribbon dress' };   // 180e1, 251, 252
 // 249: shirts with a cut of their own (tools/sprites/shirt_draft.py), under the outfits; a dress replaces them. Trims (the
 // belt, a sailor collar) are drawn as they are whatever the dye. sleeve: the arms' colour where it is not the shirt's.
 export const TOPS = { linen: {}, smock: {}, jumper: {}, greenshirt: {}, sailor: {}, frostknit: {}, blouse: {},
@@ -42,6 +43,10 @@ export const JACKETS = ['cardigan', 'coat', 'apron', 'vest', 'downcoat', 'frostc
 export const STARTER_JACKETS = JACKETS.slice(0, 4);   // 251: what the farmer creator offers; the last two are sewn or won
 // 251: the colour of a jacket's sleeves, or null when the arms are the shirt's (none, no sleeves, an old coat in the shirt's colour).
 export const jacketSleeve = (p, jacket) => (['cardigan', 'downcoat', 'frostcoat'].includes(jacket) ? p.acc || APRON : jacket === 'coat' ? p.acc || null : null);
+// 252: the outfits that are one piece with the shirt, in its colour and with bare arms; what the farmer creator offers for the
+// legs (its plain trousers are the body's own; the last three are sewn or won).
+export const DRESSES = ['dress', 'sundress', 'ribbondress'];
+export const STARTER_LEGS = ['dress', 'overalls', 'skirt', 'shorts'];
 export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
 // body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
@@ -84,7 +89,7 @@ export function lookOf(p) {
     body: child ? 'child' : known('body', p.bodyType || '') || 'adult',   // 180d
     hair: known('hair', p.hairStyle || (p.long ? 'long' : 'short')) || 'short',
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
-    top: child || p.outfit === 'dress' || !TOPS[p.top] ? null : known('top', p.top),   // 249
+    top: child || DRESSES.includes(p.outfit) || !TOPS[p.top] ? null : known('top', p.top),   // 249
     outfit: child || JACKETS.includes(p.outfit) ? null : known('outfit', p.outfit || ''),
     jacket: child ? null : [p.jacket, p.outfit].map((k) => (JACKETS.includes(k) ? known('outfit', k) : null)).find(Boolean) || null,   // 180e1
     extras: [p.scarf && 'scarf', p.glasses && GLASSES[p.glasses === true ? 'round' : p.glasses]?.[1]].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
@@ -128,7 +133,7 @@ function raisedSleeve(p, L) {
   const pat = (k) => (PATTERNS[k] ? [k] : []);
   const over = jacketSleeve(p, L.jacket);
   if (over) return [over, ...pat(p.accPattern)];
-  if (L.outfit === 'dress') return [p.skin];
+  if (DRESSES.includes(L.outfit)) return [p.skin];
   const own = TOPS[L.top]?.sleeve;
   return own ? [own] : [p.shirt, ...pat(p.shirtPattern)];
 }
@@ -149,8 +154,9 @@ export function personParts(p) {
   };
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
   const h = L.hat && !(PERSON.openHats || OPEN_HATS).includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 183e: a sheet can name its own (the chibi sheet's hood shows the fringe)   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
+  const top = L.top && `top:${L.top}${t}`, worn = L.outfit && `outfit:${L.outfit}${t}`;   // 252: a shirt hangs over trousers and is tucked into the rest
   return {
-    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, L.top && `top:${L.top}${t}`, L.outfit && `outfit:${L.outfit}${t}`, L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
+    body: bands([L.body === 'child' ? 'body:child' : `body${t}`, ...(L.outfit === 'trousers' ? [worn, top] : [top, worn]), L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands(headParts(L, h, PERSON.faceOver)),
     over: L.body === 'child' ? [] : bands([`reach${t}`, L.arms && `reach:${L.arms}${t}`]).map((b) => (b[0].endsWith('|shirt') ? [b[0], ...raisedSleeve(p, L)] : b)),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
