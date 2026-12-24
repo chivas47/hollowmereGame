@@ -18,56 +18,57 @@ export const LATER = { from: 2, to: 14 };
 export const NOTICE = { chance: 0.5, tired: 0.25, early: 7 * 60 + 30, late: 22 * 60, fresh: 2 };
 
 // Each question: `ask` (a line, or { any: line, [neighbour]: their own wording }), `who` (only these neighbours ask
-// it; everyone if absent) and 2 or 3 `replies`: { label (what you say), tone, reply (what they say back), later:
+// it; everyone if absent) and 2 or 3 `replies`: { label (what you say), tone, reply (what they say back; { warm, gruff,
+// lively, proper }, by manner, for the questions anyone asks: 242), later:
 // { line, when } }. `when`: a condition on the day they bring it up (systems/conversations.js WHEN); absent: any
 // day. {name}: your name.
 export const QUESTIONS = {
   rain: {
     ask: { any: 'Do you mind the rain, out on that farm?', odile: 'Rain on the pond this morning. Do you mind it, farming?', ysolde: 'The reeds love the rain. Do you?' },
     replies: [
-      { label: 'I love it. Free watering.', tone: 'kind', reply: 'Ha! A practical soul. The valley will suit you.', later: { line: 'Rain again, {name}. Your crops are drinking for free, like you said.', when: 'rain' } },
-      { label: 'I hate it. It gets into everything.', tone: 'plain', reply: 'It does. Boots by the fire, that is my advice.', later: { line: 'You said you hate the rain. Bad luck this week, then.', when: 'rain' } },
-      { label: 'I never think about it.', tone: 'curt', reply: 'Oh. Well. Some of us have to.', later: { line: 'Still not thinking about the rain? It is thinking about you.', when: 'rain' } },
+      { label: 'I love it. Free watering.', tone: 'kind', reply: { warm: 'Oh good. I always feel sorry for rain. Nobody ever says thank you to it.', gruff: 'Ha! A practical soul. The valley will suit you.', lively: 'Free watering! I am telling people that. I will say that I thought of it.', proper: 'A sensible answer. One should always be on good terms with the weather.' }, later: { line: 'Rain again, {name}. Your crops are drinking for free, like you said.', when: 'rain' } },
+      { label: 'I hate it. It gets into everything.', tone: 'plain', reply: { warm: 'Poor thing. Dry socks. Two pairs. Promise me.', gruff: 'It does. Boots by the fire, that is my advice.', lively: 'It gets in my EARS. How does it get in my ears?', proper: 'Quite so. A good coat is not an expense. It is a policy.' }, later: { line: 'You said you hate the rain. Bad luck this week, then.', when: 'rain' } },
+      { label: 'I never think about it.', tone: 'curt', reply: { warm: 'Oh. Well, I will think about it for the both of us.', gruff: 'Oh. Well. Some of us have to.', lively: 'Never? Not even when it is going down your neck?', proper: 'I see. I had hoped for rather more of an opinion.' }, later: { line: 'Still not thinking about the rain? It is thinking about you.', when: 'rain' } },
     ],
   },
   season: {
     ask: { any: 'Which time of year do you like best?', hester: 'I keep the almanac, so I must ask: which season is yours?', esme: 'If you had to paint one season, which would it be?' },
     replies: [
-      { label: 'Spring, when it all starts.', tone: 'kind', reply: 'Mine too. The first green on the hedges.', later: { line: 'Spring at last, {name}. Your season.', when: 'season:Spring' } },
-      { label: 'Summer. Long days.', tone: 'kind', reply: 'Long days and short nights. You will need both, out there.', later: { line: 'Your long days are here. Do not work through all of them.', when: 'season:Summer' } },
-      { label: 'Winter. Everything goes quiet.', tone: 'kind', reply: 'Quiet. Yes. I can see that in you.', later: { line: 'Your quiet season, {name}. Enjoy it.', when: 'season:Winter' } },
+      { label: 'Spring, when it all starts.', tone: 'kind', reply: { warm: 'Mine too. The first green on the hedges.', gruff: 'Mud and lambs. Could be worse.', lively: 'YES. Everything is starting! I run everywhere in spring!', proper: 'A fine choice. It rewards anyone who planned ahead.' }, later: { line: 'Spring at last, {name}. Your season.', when: 'season:Spring' } },
+      { label: 'Summer. Long days.', tone: 'kind', reply: { warm: 'All that light. I sit on the step till ten and call it work.', gruff: 'Long days and short nights. You will need both, out there.', lively: 'No bedtime! I mean, I do not have a bedtime. But no bedtime!', proper: 'I approve. One can read out of doors until nine.' }, later: { line: 'Your long days are here. Do not work through all of them.', when: 'season:Summer' } },
+      { label: 'Winter. Everything goes quiet.', tone: 'kind', reply: { warm: 'Quiet. Yes. I can see that in you.', gruff: 'Good. Not many say winter. They should.', lively: 'Quiet? Winter? With all that sliding about to be done?', proper: 'How refreshing. It is the only season that lets one finish a thought.' }, later: { line: 'Your quiet season, {name}. Enjoy it.', when: 'season:Winter' } },
     ],
   },
   mornings: {
     ask: { any: 'Are you an early riser?', wren: 'I open at nine, but I am up at five. Are you a morning person?', juno: 'I start the round before light. Do you get up early?' },
     replies: [
-      { label: 'Up with the sun.', tone: 'kind', reply: 'Good. The best hours of the day are the ones nobody sees.', later: { line: 'Up with the sun, like you said. I am impressed.', when: 'early' } },
-      { label: 'Only when I have to.', tone: 'plain', reply: 'An honest answer. Farms do make you, though.', later: { line: 'Only when you have to, you said. And yet here you are.', when: 'early' } },
-      { label: 'Mornings should be banned.', tone: 'plain', reply: 'Ha! Do not let the cockerels hear you.', later: { line: 'Up this early? I thought mornings should be banned.', when: 'early' } },
+      { label: 'Up with the sun.', tone: 'kind', reply: { warm: 'Then we will wave to each other. I like to know who else is up.', gruff: 'Good. The best hours of the day are the ones nobody sees.', lively: 'Race you! To the sunrise! It is not a real race. I would win, though.', proper: 'Excellent. I have always said that you can tell a person by their mornings.' }, later: { line: 'Up with the sun, like you said. I am impressed.', when: 'early' } },
+      { label: 'Only when I have to.', tone: 'plain', reply: { warm: 'Oh, me too, some days. The bed is always warmest at the wrong moment.', gruff: 'Honest. Farm will not care, mind.', lively: 'Same! My feet get up first and then I have to go and find them.', proper: 'An honest answer. Farms do make you, though.' }, later: { line: 'Only when you have to, you said. And yet here you are.', when: 'early' } },
+      { label: 'Mornings should be banned.', tone: 'plain', reply: { warm: 'Bless you. I will keep my voice down until noon.', gruff: 'Ha! Do not let the cockerels hear you.', lively: 'I will sign that! Where do I sign that?', proper: 'I shall put it to the council. I do not like its chances.' }, later: { line: 'Up this early? I thought mornings should be banned.', when: 'early' } },
     ],
   },
   farm: {
     ask: { any: 'How is the farm treating you?', bram: 'How is the old place holding up? Any boards loose?', tamsin: 'Farm life wearing you down yet?' },
     replies: [
-      { label: 'Better every day.', tone: 'kind', reply: 'That is good to hear. It was a sorry sight before you came.', later: { line: 'Still better every day, out there? It looks it.' } },
-      { label: 'It is hard work.', tone: 'kind', reply: 'It is. Anyone who says otherwise has never held a hoe.', later: { line: 'Hard work still, {name}? Do not forget to eat.' } },
-      { label: 'Some days I want to sell up.', tone: 'curt', reply: 'Sell? Oh, do not say that. Give it a season.', later: { line: 'You are still here. Good. I worried, after what you said.' } },
+      { label: 'Better every day.', tone: 'kind', reply: { warm: 'That is good to hear. It was a sorry sight before you came.', gruff: 'Hm. Looks it. That is you, that is not luck.', lively: 'I KNEW it. I told everyone. I had a bet on, actually. I have won a pie.', proper: 'I am glad. I had noticed an improvement, and I do not say so lightly.' }, later: { line: 'Still better every day, out there? It looks it.' } },
+      { label: 'It is hard work.', tone: 'kind', reply: { warm: 'I know, love. Sit down for a minute. It will all still be there.', gruff: 'It is. Anyone who says otherwise has never held a hoe.', lively: 'Can I help? I would be no use, but I would be very keen.', proper: 'The worthwhile things are. That is not much comfort by evening, I admit.' }, later: { line: 'Hard work still, {name}? Do not forget to eat.' } },
+      { label: 'Some days I want to sell up.', tone: 'curt', reply: { warm: 'Sell? Oh, do not say that. Give it a season.', gruff: 'Some days, aye. Do not decide anything on one of those.', lively: 'What? No! You CANNOT! Who would I wave at?', proper: 'Then I would ask you to sleep on it. And to eat something first.' }, later: { line: 'You are still here. Good. I worried, after what you said.' } },
     ],
   },
   before: {
     ask: { any: 'Do you miss where you lived before?', sabine: 'Every train brings someone who misses somewhere. Do you miss where you came from?', hob: 'Do you ever miss your old life? Be honest, I pour drinks for a living.' },
     replies: [
-      { label: 'Not one bit.', tone: 'kind', reply: 'Then the valley has you already.', later: { line: 'Not one bit, you said. I keep thinking about that. It made me glad.' } },
-      { label: 'Sometimes, at night.', tone: 'kind', reply: 'Nights are the hardest. Come by the Lantern on those.', later: { line: 'Sleeping better, {name}? You said the nights were hard.' } },
-      { label: 'I would rather not talk about it.', tone: 'plain', reply: 'Of course. I will not ask again.', later: { line: 'I will not pry. But the door is open, if you ever want to talk.' } },
+      { label: 'Not one bit.', tone: 'kind', reply: { warm: 'Oh, that makes me happy. We will not let you go now, you know.', gruff: 'Good. Neither would I.', lively: 'Then the valley has you already.', proper: 'I am pleased. It suits you here, if I may say so.' }, later: { line: 'Not one bit, you said. I keep thinking about that. It made me glad.' } },
+      { label: 'Sometimes, at night.', tone: 'kind', reply: { warm: 'Nights are the hardest. Come by the Lantern on those.', gruff: 'Aye. It eases. Does not stop. Eases.', lively: 'Then knock on my door! I am always up. Ask anybody. They complain about it.', proper: 'That is only natural. I find that a lamp and a good book are some help.' }, later: { line: 'Sleeping better, {name}? You said the nights were hard.' } },
+      { label: 'I would rather not talk about it.', tone: 'plain', reply: { warm: 'Oh, forgive me. Come and tell me about your turnips instead.', gruff: 'Fair. Not my business.', lively: 'Oops. Sorry. I ask too much. Everyone says so. Do I? Sorry!', proper: 'Of course. I will not ask again.' }, later: { line: 'I will not pry. But the door is open, if you ever want to talk.' } },
     ],
   },
   food: {
     ask: { any: 'What do you like to eat, when you get the time?', hob: 'If I put one dish on just for you, what would it be?', pip: 'What is your best food? Mine is jam.' },
     replies: [
-      { label: 'Anything I grew myself.', tone: 'kind', reply: 'That is the best seasoning there is.', later: { line: 'Eaten anything from your own rows lately? You said it tastes better.' } },
-      { label: 'Good bread and butter.', tone: 'kind', reply: 'You and everyone else in the valley. Get to Wren early.', later: { line: 'Did you get any of Wren\'s bread? You said you love it.' } },
-      { label: 'Whatever is quickest.', tone: 'plain', reply: 'That is not eating, that is fuelling. Sit down sometimes.', later: { line: 'Sit down and eat properly today, {name}. You promised. Well, nearly.' } },
+      { label: 'Anything I grew myself.', tone: 'kind', reply: { warm: "Doesn't it taste of something? The shop never tastes of all that weather.", gruff: 'Right answer.', lively: 'That is the best seasoning there is.', proper: 'Quite right. One appreciates a carrot more after an argument with it.' }, later: { line: 'Eaten anything from your own rows lately? You said it tastes better.' } },
+      { label: 'Good bread and butter.', tone: 'kind', reply: { warm: 'You and everyone else in the valley. Get to Wren early.', gruff: 'Cannot better it. People try.', lively: 'With the crust! The END bit! Do you save the end bit?', proper: 'Simple things, done properly. I could not agree more.' }, later: { line: 'Did you get any of Wren\'s bread? You said you love it.' } },
+      { label: 'Whatever is quickest.', tone: 'plain', reply: { warm: 'Oh, no. No, no. I am bringing you a pie, and I will watch you eat it.', gruff: 'That is not eating, that is fuelling. Sit down sometimes.', lively: 'I once ate a whole supper while running! I do not recommend soup.', proper: 'I am obliged to disapprove. A plate. A chair. Ten minutes. I insist.' }, later: { line: 'Sit down and eat properly today, {name}. You promised. Well, nearly.' } },
     ],
   },
   water: {

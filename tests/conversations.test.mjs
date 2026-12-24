@@ -8,7 +8,7 @@ import { newState, merge } from '../src/core/state.js';
 import { NPCS } from '../src/data/npcs.js';
 import { HOTBAR } from '../src/data/hotbar.js';
 import { QUESTIONS, QUESTION, TONE_POINTS, LATER, NOTICE, NOTICES } from '../src/data/conversations.js';
-import { questionFor, laterFor, noticeFor, youNow, askOf, asksFor, remember, holds, WHEN, newPiece, cleanTalks } from '../src/systems/conversations.js';
+import { questionFor, laterFor, noticeFor, youNow, askOf, replyOf, asksFor, remember, holds, WHEN, newPiece, cleanTalks } from '../src/systems/conversations.js';
 import { NPCRT, startTalk, answerQuestion } from '../src/systems/npcs.js';
 import { freshFarm } from './setup.mjs';
 
@@ -54,7 +54,7 @@ test('replies are never a trap: every question has a kind answer, and none costs
 });
 
 test('no em dashes, and every line is plain text', () => {
-  const all = [...Object.values(QUESTIONS).flatMap((q) => [...(typeof q.ask === 'string' ? [q.ask] : Object.values(q.ask)), ...q.replies.flatMap((r) => [r.label, r.reply, r.later.line])]), ...Object.values(NOTICES).flat()];
+  const all = [...Object.values(QUESTIONS).flatMap((q) => [...(typeof q.ask === 'string' ? [q.ask] : Object.values(q.ask)), ...q.replies.flatMap((r) => [r.label, ...(typeof r.reply === 'string' ? [r.reply] : Object.values(r.reply)), r.later.line])]), ...Object.values(NOTICES).flat()];
   for (const s of all) assert.ok(!/[—<>]/.test(s), s);
 });
 
@@ -138,7 +138,7 @@ test('in a talk: asked, answered, a little heart up, remembered, and brought up 
   const before = G.S.npcs.wren.pts;
   answerQuestion(n, q, kind);
   assert.equal(G.S.npcs.wren.pts, before + TONE_POINTS.kind);
-  assert.equal(said.at(-1).text, QUESTIONS[q].replies[kind].reply);
+  assert.equal(said.at(-1).text, replyOf(QUESTIONS[q].replies[kind], n.id));
   assert.equal(G.S.talks.asked.wren[q].a, kind);
   // a save and a load keep it
   const back = merge(JSON.parse(JSON.stringify(G.S)));

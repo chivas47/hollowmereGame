@@ -14,13 +14,17 @@ import { underSky } from '../data/weather.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATHERS, sharedWalks } from '../data/schedules.js';
 import { bearing } from '../data/personality.js';
+import { stopAt } from '../data/stops.js';   // 242
+import { PLACE_TALK, PLACE_TALK_CHANCE } from '../data/placeTalk.js';
+import { saidLately, unsaid, markSaid } from './said.js';
+import { storyFor, tellStory, talkOfStories } from './stories.js';
 import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
-import { topicFor, ownLine, againLine, tierFor } from './topics.js';
+import { pick, topicFor, ownLine, againLine, tierFor } from './topics.js';
 import { spouseHomeLine } from './homeTalk.js';
 import { yesterday } from './news.js';
 import { valleyTalk } from './valley.js';   // 143: what the valley remembers
-import { questionFor, laterFor, noticeFor, youNow, askOf, remember } from './conversations.js';
+import { questionFor, laterFor, noticeFor, youNow, askOf, replyOf, remember } from './conversations.js';
 import { QUESTIONS, TONE_POINTS } from '../data/conversations.js';
 import { moodOf, illToday, houseCall, paceFor, voiceFor, helloFor, saysMood } from './moods.js';
 import { MOODS } from '../data/moods.js';
@@ -32,7 +36,7 @@ import { HOMES, homeMap, SPOUSE_HOME } from '../data/homes.js';
 import { SCENES, SCENE_HEARTS, HEART_STAGED } from '../data/scenes.js';
 import { keep } from './keepsakes.js';
 import { GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL } from '../data/gifts.js';
-import { CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
+import { ANSWERS, NOT_FOR_ME, CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, PENDANT, WEDDING_DAYS, SPOUSE_CAP, SPOUSE_LINES } from '../data/romance.js';
 import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShift, SEATED_HEAD } from '../render/sprites.js';
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
 import { drawUmbrella, drawBreath, drawSplash } from '../render/weatherwear.js';
@@ -57,6 +61,10 @@ const pauseRoll = rng(0x9a05);   // walk pauses (follow-up to 134i): their own r
 
 const pauseFor = (id) => { const [lo, hi] = bearing(id).pause; return lo + pauseRoll() * (hi - lo); };   // 241: how long they linger
 
+const FARM_PACE = 1.15;   // 242: the least a caller hurries on your lane, there and back
+const STOP_SAYS = 1 / 2;   // 242: how often, met at a stop, they start with what they are doing there
+const STOP_LINGER = 1.6;   // 242: a stop with a reason takes a little longer than a pause for breath
+const atStop = (n) => (n.stop && !n.moving && !n.sitting && !n.resting && !n.bench ? n.stop : null);
 const SPEED = 28, LEAD = 30;   // minutes before a block on another map that they set off for it
 const TALK_POINTS = 20, MAX_POINTS = 1000;
 
@@ -159,7 +167,7 @@ const place = (n, map, [x, y]) => Object.assign(n, { map, x: x * T + 8, y: y * T
 
 function settle(n, b) {
   const h = homeOf(n), house = houseOf(n);
-  n.snap = false; n.goal = keyOf(b); n.stood = b?.stay ? { key: n.goal, at: G.S.time } : null; n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.resting = false; n.visible = true; n.dir = b?.face || 'down';
+  n.snap = false; n.goal = keyOf(b); n.stop = null; n.stood = b?.stay ? { key: n.goal, at: G.S.time } : null; n.wait = 0; n.inside = false; n.bench = null; n.sitting = false; n.resting = false; n.visible = true; n.dir = b?.face || 'down';
   if (b) { place(n, b.map, b.stay ? b.path[b.path.length - 1] : b.path[0]); n.wi = b.stay ? b.path.length : 1; return; }
   n.wi = 1;   // home and settled
   if (house) place(n, house, h.spot); else { place(n, h.map, h.door); n.inside = true; n.visible = false; }
@@ -265,11 +273,12 @@ addUpdater((dt) => {
     const blocks = blocksOf(n);
     let b = goalOf(blocks, t, LEAD / Math.min(1, pace), n.stood);
     if (b && t > b.from && (b.stay ? n.wi <= b.path.length - 1 : n.map !== b.map)) pace = Math.max(pace, 1);   // late for it: no dawdling (a round too, until they reach its map)
+    if (n.map === 'farm' && spouse() !== n.id) pace = Math.max(pace, FARM_PACE);   // 242: nobody dawdles across your farm
     const step = SPEED * dt * pace;
     if (b?.home && leftFor(b.with)) b = null;   // v151: seen them to their door: home too
     n.block = b;   // v145: for systems/chatter.js (a festival place's mood)
     if (n.snap) settle(n, t <= START ? null : b);
-    if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null, resting: false }); }
+    if (n.goal !== keyOf(b)) { standUp(n); Object.assign(n, { goal: keyOf(b), wi: 0, wait: 0, bench: null, resting: false, stop: null }); }
     if (n.bench && onBench(n, dt, step)) continue;   // 134f: a break on a bench
     if (n.hold > 0) { n.hold -= dt; n.moving = false; if (n.holdDir) n.dir = n.holdDir; continue; }   // 134g: stopped to chat (systems/neighbourTalk.js)
     if (n.wait > 0 && standingOn(n)) n.wait = 0;   // 134e: pausing on a round where someone has come to stand: move on
@@ -290,11 +299,13 @@ addUpdater((dt) => {
     if (travel(n, b.map, b.path[Math.min(n.wi, last)], step, dt * pace)) {   // the legs keep time with the pace
       if (b.stay) { n.wi++; if (n.wi > last) { n.dir = b.face || 'down'; n.stood = { key: keyOf(b), at: t }; } }
       else {   // v154: someone already stands here: walk on (v262: still moving, passing through, not stopped on them)
+        const stop = stopAt(n.id, b.map, b.path[Math.min(n.wi, last)]);   // 242: what they have come here to do
         n.wi = (n.wi + 1) % b.path.length;
         const taken = standingOn(n);
-        n.wait = taken ? 0 : pauseFor(n.id);
+        n.wait = taken ? 0 : pauseFor(n.id) * (stop ? STOP_LINGER : 1);
+        n.stop = taken ? null : stop;
         if (taken) n.moving = true;
-        else takeBreak(n, b);   // 134f: or sit a while on a bench nearby
+        else { if (stop) n.dir = stop.face; takeBreak(n, b); if (n.bench) n.stop = null; }   // 134f: or sit a while on a bench nearby
       }
     }
   }
@@ -381,6 +392,7 @@ const chats = {};   // v295: id -> { day, n }, talks so far today
 export function startTalk(n) {
   const st = G.S.npcs[n.id], d = n.def, fest = festival() || gathering();
   G.talking = n.id;
+  const stop = atStop(n);   // 242
   if (!n.sitting) n.dir = OPPOSITE[me().dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
@@ -397,10 +409,11 @@ export function startTalk(n) {
   const c = chats[n.id]?.day === G.S.day ? chats[n.id] : (chats[n.id] = { day: G.S.day, n: 0 }), nth = c.n++;
   const partner = st.married ? SPOUSE_LINES[d.id] : st.dating && DATE_LINES[d.id] ? DATE_LINES[d.id] : null;   // v51: partners talk like partners; v52: and spouses like spouses
   // v146 the weather, v152 what is going on (systems/topics.js), on the day's first talk; partners and spouses keep their own words
-  const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map, valley: valleyTalk(), animals: talkedOfAnimals(), you: G.S.profile });   // 143; 147 animals; 180g you
+  const lately = saidLately(st);   // 242
+  const topic = !partner && !nth && topicFor(d, { day: G.S.day, date: today(), weather: G.S.weather, tomorrow: festivalOn(dateParts(G.S.day + 1)), npcs: NPCS, news: yesterday(), map: n.map, valley: valleyTalk(), animals: talkedOfAnimals(), you: G.S.profile, stories: talkOfStories(d.id, G.S.npcs), lately });   // 143; 147 animals; 180g you
   const own = partner ? (st.married && !nth && spouseHomeLine(d, G.S, G.S.day, yesterday())) || partner[(G.S.day + d.seed + nth) % partner.length]   // 137a: the house you share
     : nth >= 2 ? againLine(d, G.S.day, nth) || ownLine(d, tierFor(d, h), G.S.day, nth)
-    : ownLine(d, tierFor(d, h), G.S.day, nth);   // v295: their own pool, dealt so nothing repeats for weeks
+    : ownLine(d, tierFor(d, h), G.S.day, nth, lately);   // v295: their own pool, dealt so nothing repeats for weeks
   const festLine = !nth && fest?.lines?.[d.id];
   // 134h: on the day's first talk, an answer they remember, or a question, and something they notice about you
   const you = !nth ? youNow(me(), d.id) : null, asked = G.S.talks.asked;
@@ -408,11 +421,21 @@ export function startTalk(n) {
   const first = you && mood.first ? `${mood.line} ` : '';   // 134i follow-up: ill or run off their feet in a cold snap, they say so first
   if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: first + later.line, extra, mood: voice }); return; }
   const seen = you && noticeFor(d, G.S.day, you), felt = you && !first && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
+  // 242: the next part of their own story (systems/stories.js), when nothing else is on their mind, or on a second talk;
+  // then what they are doing at this stop of their round (data/stops.js), once a day.
+  const story = you || nth === 1 ? !festLine && !topic && !(partner && !nth) && storyFor(d.id, st, h, G.S.day) : null;
+  if (story) { tellStory(st, G.S.day); changed(); emit('ui:talk', { npc: n, text: first + story, extra, mood: voice }); return; }
+  const here = stop && !c.stop && !topic && !festLine && !(partner && !nth) && (nth === 1 || (!nth && pick(G.S.day, d.seed, 31) < STOP_SAYS)) ? unsaid(stop.say, lately, pick(G.S.day, d.seed, 32)) : null;
+  if (here) c.stop = true;
+  // or, on a second talk, something about where they are (data/placeTalk.js)
+  const about = nth === 1 && !here && !partner && pick(G.S.day, d.seed, 35) < PLACE_TALK_CHANCE ? unsaid(PLACE_TALK[d.id]?.[n.map], lately, pick(G.S.day, d.seed, 36)) : null;
   const lead = first + (seen ? `${seen.line} ` : felt ? `${mood.line} ` : '');
   if (seen?.kind === 'dressed') G.S.talks.wore.seen.push(d.id);
-  const q = you && met && !partner && !festLine && !topic && questionFor(d, asked, G.S.day);
+  const q = you && met && !partner && !festLine && !topic && !here && questionFor(d, asked, G.S.day);
   if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) }, mood: voice }); return; }
-  emit('ui:talk', { npc: n, text: lead + (festLine || topic || own), extra, mood: voice });
+  const line = festLine || topic || here || about || own;
+  if (line) markSaid(st, line);
+  emit('ui:talk', { npc: n, text: lead + line, extra, mood: voice });
 }
 
 // 134h: your reply to a neighbour's question (data/conversations.js): remembered, a little heart up or down by its
@@ -424,7 +447,7 @@ export function answerQuestion(n, q, i) {
   remember(me(), n.id, q, i);
   if (pts) { gain(n.id, pts); emote(n.id, pts > 0 ? 'happy' : 'frown'); }
   changed();
-  emit('ui:talk', { npc: n, text: r.reply, mood: pts > 0 ? 'happy' : pts < 0 ? 'glum' : null });
+  emit('ui:talk', { npc: n, text: replyOf(r, n.id), mood: pts > 0 ? 'happy' : pts < 0 ? 'glum' : null });
 }
 
 // The first heart scene reached and not yet seen, if any.
@@ -452,12 +475,12 @@ export function giftOptions(n) {
 function giveBouquet(n) {
   const st = G.S.npcs[n.id], d = n.def;
   let text;
-  if (!isCandidate(n.id)) text = 'A bouquet? Oh, you are sweet. But no, keep it for someone else.';
-  else if (st.dating) text = 'Another one? You already have my answer.';
-  else if (hearts(st) < BOUQUET.hearts) text = 'Flowers? I... I do not know you well enough for that yet. Keep them.';
+  if (!isCandidate(n.id)) text = NOT_FOR_ME.bouquet[bearing(n.id).manner];
+  else if (st.dating) text = ANSWERS[n.id].again;
+  else if (hearts(st) < BOUQUET.hearts) text = ANSWERS[n.id].early;
   else {
     G.S.bag.bouquet--; st.dating = true; emote(n.id, 'love');
-    text = 'Flowers? For me? Oh. Yes. Yes, I would like that very much.';
+    text = ANSWERS[n.id].yes;
     changed();
   }
   emit('ui:talk', { npc: n, text, extra: st.dating ? `You are dating ${d.name}.` : '' });
@@ -469,12 +492,12 @@ function givePendant(n) {
   const S = me(), st = S.npcs[n.id];
   let text, extra = '';
   if (S.spouse || S.wedding) text = 'A pendant? You are already spoken for. Keep it.';
-  else if (!st.dating) text = 'A pendant? That means something here. I do not think it is meant for me.';
-  else if (hearts(st) < PENDANT.hearts) text = 'Oh. It is beautiful. But it is too soon. Ask me again, one day.';
-  else if ((S.upgrades.house || 0) < PENDANT.houseTier) text = 'Yes. Yes! But where would we live? That little farmhouse has no room for two. Bram could fix that.';
+  else if (!st.dating) text = NOT_FOR_ME.pendant[bearing(n.id).manner];
+  else if (hearts(st) < PENDANT.hearts) text = ANSWERS[n.id].notYet;
+  else if ((S.upgrades.house || 0) < PENDANT.houseTier) text = ANSWERS[n.id].noRoom;
   else {
     S.bag.pendant--; S.wedding = { id: n.id, day: S.day + WEDDING_DAYS }; emote(n.id, 'love');
-    text = 'Is this... yes. Yes! I will marry you.';
+    text = ANSWERS[n.id].marry;
     extra = `The wedding is in ${WEDDING_DAYS} days.`;
     changed();
   }
@@ -538,7 +561,7 @@ export function lookOf(def, n = NPCRT.find((r) => r.id === def.id), busy = false
 
 // 134j: what they do on their block now: the watering can on a dry morning (systems/villageWeather.js), else their own.
 // 134k: exported, so the week test checks the prop each neighbour really holds.
-export const doingNow = (n) => wateringFor(n.id, n.block, { season: today().season, weather: G.S.weather, last: G.S.lastWeather, time: G.S.time }) || doingFor(n.id, n.block);
+export const doingNow = (n) => wateringFor(n.id, n.block, { season: today().season, weather: G.S.weather, last: G.S.lastWeather, time: G.S.time }) || (atStop(n)?.does ? { does: n.stop.does } : doingFor(n.id, n.block));
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
 
