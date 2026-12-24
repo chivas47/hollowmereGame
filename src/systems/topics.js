@@ -30,6 +30,7 @@ const never = () => false;
 export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null, animals = [], you = null, stories = [], lately = never }) {
   const born = (n) => n.birthday?.season === date.season && n.birthday.d === date.d, v = VOICES[def.id] || {};
   if (born(def)) return v.birthday || BIRTHDAY.mine[Math.floor(pick(day, def.seed, 1) * BIRTHDAY.mine.length)];
+  const fresh = (lines, salt) => { const l = [lines].flat().filter((x) => x && !lately(x)); return l[Math.floor(pick(day, def.seed, salt) * l.length)] || null; };   // 244
   const bday = npcs.find((n) => n.id !== def.id && born(n));
   if (bday) {
     const loved = areFriends(def.id, bday.id) && bday.loves?.[0] && ITEMS[bday.loves[0]];
@@ -42,7 +43,7 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   if (tomorrow) return v.eve ? `${v.eve.replace('{festival}', tomorrow.name)} ${tomorrow.intro}` : EVE.replace('{name}', tomorrow.name).replace('{intro}', tomorrow.intro);
   const season = oneOf(v.season?.[date.season], day, def.seed, 8);   // v323: a line or a list of them
   if (date.d === 1) return yourSeasonLine(you, date.season, def.id) || season || SEASON_START[date.season];   // 180g
-  if (weather === 'rain' || weather === 'storm') { const r = oneOf(v.rain, day, def.seed, 9) || RAIN_LINES[def.id]; if (r) return r; }   // v323: their own rain lines
+  if (weather === 'rain' || weather === 'storm') { const r = fresh(v.rain, 9) || oneOf(v.rain, day, def.seed, 9) || RAIN_LINES[def.id]; if (r) return r; }   // v323: their own rain lines; 246: not one from the last wet day
   if (weather === 'snow') return v.snow || SNOW[Math.floor(pick(day, def.seed, 2) * SNOW.length)];
   if (valley?.neglected && NEGLECT[def.id] && pick(day, def.seed, 12) < VALLEY.neglectChance) return NEGLECT[def.id];   // 143: the old wing
   if (valley?.memories?.length && pick(day, def.seed, 11) < VALLEY.memoryChance) {   // 143: something you did, remembered
@@ -51,7 +52,6 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
   }
   const remark = remarkAbout(you, def.id, pick(day, def.seed, 18), pick(day, def.seed, 19));   // 180g: about you
   if (remark && !lately(remark)) return remark;
-  const fresh = (lines, salt) => { const l = (Array.isArray(lines) ? lines : [lines]).filter((x) => x && !lately(x)); return l[Math.floor(pick(day, def.seed, salt) * l.length)] || null; };   // 244
   if (animals.length && ANIMAL_TALK.who.includes(def.id) && pick(day, def.seed, 14) < ANIMAL_TALK.chance) {   // 147: one of your animals, by name
     const a = animals[Math.floor(pick(day, def.seed, 15) * animals.length)], l = (ANIMAL_TALK[def.id] || ANIMAL_TALK.shared)[a.temper];
     if (l) return fillAnimal(l, a);
