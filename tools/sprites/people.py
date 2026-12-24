@@ -25,7 +25,7 @@ def pixels(path):
 def worn():
     """{file: (draw it again, the body cell each of its cells is drawn over)}"""
     out = {f'outfits/{n}.png': (lambda n=n: OUTFITS.build(n, True), lambda c, r: (c, r)) for n in OUTFITS.OUTFITS}
-    out.update({f'shirts/{n}.png': (lambda n=n: SHIRTS.build(n, True), lambda c, r: (c, r)) for n in SHIRTS.SHIRTS})   # 248
+    out.update({f'shirts/{n}.png': (lambda n=n: SHIRTS.build(n, True), lambda c, r: (c, r)) for n in SHIRTS.SHIRTS})   # 249
     out['poses.png'] = (lambda: POSES.build(os.path.join(ART, 'poses.png'), True), lambda c, r: (0, c))
     return out
 

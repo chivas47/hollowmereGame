@@ -1,4 +1,4 @@
-// 248: every shirt you can sew has a cut of its own, in the colour it is dyed, under whatever is worn over it.
+// 249: every shirt you can sew has a cut of its own, in the colour it is dyed, under whatever is worn over it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';

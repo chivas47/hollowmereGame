@@ -496,6 +496,7 @@ export const GAME_MODULES = [
   './systems/ambienceDirector.js',
   './data/park.js',
   './data/stories.js',
+  './data/storyTurns.js',
   './render/brush.js',
   './data/buildings.js',
   './render/caveSheets.js',

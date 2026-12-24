@@ -22,7 +22,7 @@ def grid(y0, x0, rows):
     return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
 def mirror(px): return {(W - 1 - x, y): c for (x, y), c in px.items()}
 
-# 248: a raised arm is the hanging one turned up: as thick, in its long sleeve to the wrist, outlined in the shirt's and
+# 249: a raised arm is the hanging one turned up: as thick, in its long sleeve to the wrist, outlined in the shirt's and
 # the skin's own dark tones as the body is (it was a thin bare arm twice as long, in black, off the shoulder). The hand's
 # first row is top; lean moves the hand (and wrist, half as far) in or out. The person's right facing you; mirrored for
 # the other arm. sleeve() is the same arm from the wrist down to a row.

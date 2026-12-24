@@ -317,7 +317,7 @@ def arm_parts(px, moved=()):
     if up:
         hands |= set(up)
     short = {}
-    if up:   # 248: a raised arm wears its sleeve to the wrist: a short one bares the two rows under the hand
+    if up:   # 249: a raised arm wears its sleeve to the wrist: a short one bares the two rows under the hand
         low = max(y for x, y in up)
         bare = {'C': 'S', 'c': 's', 'd': 'o'}
         import pose_draft as PD
@@ -329,7 +329,7 @@ def arm_parts(px, moved=()):
     return {'short': {q: ('skin', c) for q, c in short.items()}, 'mittens': {q: ('scarf', px[q][1]) for q in hands}}
 
 def raise_typed(px, t, lines, view, WORN):
-    """248: what a pose raises above the collar on a body type: out or in with that type's shoulders, up with a tall one"""
+    """249: what a pose raises above the collar on a body type: out or in with that type's shoulders, up with a tall one"""
     if t in ('slim', 'broad') and view in ('down', 'up'):
         out = 1 if t == 'broad' else -1
         return {(x - out if x < CX else x + out, y): v for (x, y), v in px.items()}
@@ -372,7 +372,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
     under.update({k.replace('~', '@hat~', 1): {view: {q: v for q, v in px.items() if q[1] >= WORN.HAT_LINE} for view, px in views.items()}
                   for k, views in hairs.items() if k.startswith('tone:')})   # 183f: the second colours, trimmed under a hat as the hair is
-    dressed = {**WORN.shirts(body.convert('RGBA')), **WORN.outfits(body.convert('RGBA'))}   # 248: shirts
+    dressed = {**WORN.shirts(body.convert('RGBA')), **WORN.outfits(body.convert('RGBA'))}   # 249: shirts
     tint = lambda part, k: k if k in ('ink', 'skin', 'eye') else f'{part}~{k}'   # each worn part's grey from its own range
     seen = {}
     for part, views in {**hats, **worn}.items():
@@ -382,7 +382,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             seen[f'{part}|{view}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in cols[0].items()}   # 188: the stand alone, so another frame of the walk never shifts a coat's shades
     grey.update({k: f for k, f in greys(seen).items() if '~' in k})
     grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
-    for name, s in WORN.SHIRTS.SHIRTS.items():   # 248: a shirt's range is its own ramp's: its line, its colour, its highlight
+    for name, s in WORN.SHIRTS.SHIRTS.items():   # 249: a shirt's range is its own ramp's: its line, its colour, its highlight
         grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
@@ -458,7 +458,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                 was = views[view][0]
                 opx = {q: kc for q, kc in was.items() if q not in moved}
                 covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
-                if part.startswith('top:'):   # 248: a shirt goes by the pose's own shading
+                if part.startswith('top:'):   # 249: a shirt goes by the pose's own shading
                     # the torso where the arm hung is painted in the body's own colour, so it is no change to the body, but
                     # the shirt's cuff was there
                     bared = {} if view in ('down', 'up') else {(x if view == 'right' else W - 2 - x, y): k for (x, y), k in PD.POSES[p]['right'].items()
@@ -470,13 +470,13 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                         opx[q] = ('sleeve' if c in WORN.SHIRTS.SLEEVE.values() else 'shirt', c + (255,))
                 elif covered:   # the outfit had the arm: its sleeve goes where the arm went, in its own tones
                     tones = sorted((kc[1] for kc in was.values() if kc[0] == covered[0][0]), key=lum)
-                    tone = {'d': tones[0], 'c': tones[len(tones) // 4], 'C': tones[len(tones) // 2]}   # 248: its own line, shade and middle
+                    tone = {'d': tones[0], 'c': tones[len(tones) // 4], 'C': tones[len(tones) // 2]}   # 249: its own line, shade and middle
                     for q in sleeve: opx[q] = (covered[0][0], tone[letter[q]])
                 for t in [''] + TYPES:
                     tpx = opx if not t else WORN.typed(opx, t, lines, view, False)
                     for (x, y), (k, rgba) in tpx.items(): put(f'{part}{"^" + t if t else ""}|{k}', column, x, y, rgba, tint(part, k))
             up = {q for q in moved if q in px and q[1] < NECK}
-            for t in [''] + TYPES:   # 248: each body type raises its own arm, over the head, from where its shoulder is
+            for t in [''] + TYPES:   # 249: each body type raises its own arm, over the head, from where its shoulder is
                 T, low = f'^{t}' if t else '', {q: v for q, v in px.items() if q not in up}
                 place = lambda part: raise_typed(part, t, lines, view, WORN) if t else part
                 if t:

@@ -1,4 +1,4 @@
-# 248: the nine shirts of data/clothing.js, from Nuno's sheet (art/person3/shirts-reference.png: that sheet at its own
+# 249: the nine shirts of data/clothing.js, from Nuno's sheet (art/person3/shirts-reference.png: that sheet at its own
 # pixels). The sheet's farmer is 24 px wide in a frame where ours is 16, so each shirt is redrawn at our size by hand,
 # as rows of letters below, and laid over every frame of art/person3/body.png. Writes art/person3/shirts/<name>.png in
 # body.png's layout, the farmer wearing the shirt in the sheet's colours; the game recolours the cloth by brightness.
@@ -39,7 +39,7 @@ SHIRTS = {
     'sailor': {'ramp': [(24, 32, 66), (34, 46, 88), (56, 74, 120), (72, 92, 140), (94, 116, 164)], 'cuff': 'W', 'collar': 'W', 'hem': 'dd', 'flap': True,
         'front': ['mmW....Wmm', 'mlmW..Wmlm', 'dmllWWllmd', 'dmmWddWmmd', 'dmmmmmmmmd', '.dddddddd.'],
         'back':  ['mWmmmmmmWm', 'mWmllllmWm', 'dWmmmmmmWd', 'dWWWWWWWWd', 'dmmmmmmmmd', '.dddddddd.']},
-    'frostknit': {'ramp': [(98, 130, 168), (138, 170, 206), (184, 212, 228), (204, 226, 236), (234, 244, 248)], 'cuff': 'h', 'collar': 'h', 'hem': 'hd',
+    'frostknit': {'ramp': [(98, 130, 168), (138, 170, 206), (184, 212, 228), (204, 226, 236), (234, 244, 249)], 'cuff': 'h', 'collar': 'h', 'hem': 'hd',
         'front': ['mlh....hlm', 'mlmhmmhmlm', 'dmllhhllmd', 'dmlmllmlmd', 'dmmlmmlmmd', '.hdhdhdhd.'],
         'back':  ['mlhhhhhhlm', 'mmllllllmm', 'dmlmllmlmd', 'dmmlmmlmmd', 'dmlmmmmlmd', '.hdhdhdhd.']},
     'blouse': {'ramp': [(98, 22, 40), (142, 34, 54), (190, 58, 76), (210, 82, 98), (238, 128, 140)], 'cuff': 'h', 'collar': 'h', 'hem': 'dd',

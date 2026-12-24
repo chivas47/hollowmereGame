@@ -3,7 +3,7 @@
 // it from wool; sheep come later). Shirts and trousers can be dyed at the dye pots with any item that
 // has a colour. Shoes give defense (Stardew's boots: 1 to 4): each point takes 1 off a hit, to a minimum of 1.
 // slot: shirt, pants, hat or shoes. color: the piece's own colour. style: hat shape (render/sprites.js drawPerson);
-// 248: on a shirt, its cut (data/people.js TOPS), drawn in the piece's colour.
+// 249: on a shirt, its cut (data/people.js TOPS), drawn in the piece's colour.
 // v225: accessories (slot accessory): kind is the look field the piece fills in its colour (scarf or bag, data/people.js).
 // 180e1: jackets (slot jacket) are worn over the shirt and whatever is on the legs, style a data/people.js JACKETS key.
 // On trousers, style is a garment in their place (overalls, a skirt, shorts) in the piece's colour; a dress colours the

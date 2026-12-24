@@ -2,7 +2,7 @@
 // layout). A look is a palette (skin, hair, shirt, pants, shoes, hat, band, acc colours) plus one style per part:
 //   hairStyle  a HAIR_STYLES key (old looks: long: true is 'long', otherwise 'short')
 //   beard      a BEARDS key (old looks: beard: true is 'full')
-//   top        248: a TOPS key, the shirt's own cut in the shirt colour, or none (the plain shirt every body has)
+//   top        249: a TOPS key, the shirt's own cut in the shirt colour, or none (the plain shirt every body has)
 //   outfit     an OUTFITS key over the shirt and trousers, or none (aprons and cardigans in the acc colour)
 //   jacket     180e1: a JACKETS key worn over the outfit, in the acc colour (a coat's in the shirt colour unless acc names
 //              one). An outfit that is a jacket (old looks: outfit: 'apron') is worn as the jacket.
@@ -32,7 +32,7 @@ export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goa
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron',
   skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat' };   // 180e1: the last three
-// 248: shirts with a cut of their own (tools/sprites/shirt_draft.py), under the outfits; a dress replaces them. Trims (the
+// 249: shirts with a cut of their own (tools/sprites/shirt_draft.py), under the outfits; a dress replaces them. Trims (the
 // belt, a sailor collar) are drawn as they are whatever the dye. sleeve: the arms' colour where it is not the shirt's.
 export const TOPS = { linen: {}, smock: {}, jumper: {}, greenshirt: {}, sailor: {}, frostknit: {}, blouse: {},
   vest: { sleeve: '#fae8c0' }, wispsilk: {} };
@@ -81,7 +81,7 @@ export function lookOf(p) {
     body: child ? 'child' : known('body', p.bodyType || '') || 'adult',   // 180d
     hair: known('hair', p.hairStyle || (p.long ? 'long' : 'short')) || 'short',
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
-    top: child || p.outfit === 'dress' || !TOPS[p.top] ? null : known('top', p.top),   // 248
+    top: child || p.outfit === 'dress' || !TOPS[p.top] ? null : known('top', p.top),   // 249
     outfit: child || JACKETS.includes(p.outfit) ? null : known('outfit', p.outfit || ''),
     jacket: child ? null : [p.jacket, p.outfit].map((k) => (JACKETS.includes(k) ? known('outfit', k) : null)).find(Boolean) || null,   // 180e1
     extras: [p.scarf && 'scarf', p.glasses && GLASSES[p.glasses === true ? 'round' : p.glasses]?.[1]].filter((k) => k && known('extra', k)),   // v224: the scarf under the glasses
@@ -120,7 +120,7 @@ export function headParts(L, h = '', faceOver = false) {
   return [...(faceOver ? [...hair, ...face] : [...face, ...hair]), L.beard && `beard:${L.beard}`, ...L.jewels.map((k) => `jewel:${k}`),
     ...L.extras.map((k) => `extra:${k}`), L.hat && `hat:${L.hat}`].filter(Boolean);
 }
-// 248: the sleeve of an arm raised over the head: [colour, pattern] of the outermost cloth on the arm; a dress bares it.
+// 249: the sleeve of an arm raised over the head: [colour, pattern] of the outermost cloth on the arm; a dress bares it.
 function raisedSleeve(p, L) {
   const pat = (k) => (PATTERNS[k] ? [k] : []);
   if (L.jacket === 'cardigan' || (L.jacket === 'coat' && p.acc)) return [p.acc || APRON, ...pat(p.accPattern)];

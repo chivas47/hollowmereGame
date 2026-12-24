@@ -38,6 +38,7 @@ const WEATHER_LINES = {
 import { hearts, heartStr, giftOptions, giveGift, chooseScene, answerQuestion, lookOf as todaysLook } from '../systems/npcs.js';
 import { drawPortrait, portraitSize, typeOut } from './talkbox.js';
 import { TIER_NAMES } from '../data/gifts.js';
+import { storyNeeds, fits } from '../systems/stories.js';   // 248
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
 import { shopRow, coinsFit, itemIcon, seedIcon, kitIcon, glyph } from './picture.js';
@@ -131,10 +132,11 @@ $('#mbody').addEventListener('click', (e) => {
 let talking = null;   // the conversation the picker goes back to
 const TASTE_ORDER = ['loved', 'liked', 'neutral', 'disliked', 'hated'];
 function giftPicker(npc) {
-  const st = G.S.npcs[npc.id], known = st.known || {}, rank = (k) => (known[k] ? TASTE_ORDER.indexOf(known[k]) : 2.5);
+  const st = G.S.npcs[npc.id], known = st.known || {}, needs = storyNeeds(npc.id, st);   // 248
+  const rank = (k) => (needs && fits(needs, k) ? -1 : known[k] ? TASTE_ORDER.indexOf(known[k]) : 2.5);
   const keys = giftOptions(npc).sort((a, b) => rank(a) - rank(b) || ITEMS[a].name.localeCompare(ITEMS[b].name));
   const rows = keys.map((k) => `<div class="shoprow giftrow"><div><b><img src="${iconURL(k, ITEM_KIND[k])}" alt="" width="32" height="32"> ${esc(ITEMS[k].name)}</b>`
-    + `<span>You have ${G.S.bag[k]}.${known[k] ? ` ${npc.def.name} ${TIER_NAMES[known[k]].toLowerCase()} it.` : ''}</span></div>`
+    + `<span>You have ${G.S.bag[k]}.${needs && fits(needs, k) ? ` ${npc.def.name} is looking for this.` : known[k] ? ` ${npc.def.name} ${TIER_NAMES[known[k]].toLowerCase()} it.` : ''}</span></div>`
     + `<div class="btns"><button data-gift="${k}">Give</button></div></div>`).join('');
   openModal(`<h2>A gift for ${npc.def.name}</h2><p class="role">One gift a day. What you have learned they like is at the top.</p>${rows}`,
     [['Back', () => emit('ui:talk', talking)], ['Goodbye', closeModal, true]]);

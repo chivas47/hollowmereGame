@@ -32,8 +32,8 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `faces.png` | one row per face style (eyes, brows, nose, mouth, face shape, mark) |
 | `hats.png`, `extras.png` | hats; glasses, the scarf, jewels and the satchel |
 | `outfits/<style>.png` | dresses, coats, overalls, aprons, cardigans, skirts, shorts, waistcoats |
-| `shirts/<name>.png` | 248: the nine shirts you can sew. Trims in the exact colours of `FIXED` in `tools/sprites/shirt_draft.py` are kept as drawn, the vest's sleeves (`SLEEVE`) are a layer of their own, the rest takes the shirt's colour |
-| `shirts-reference.png` | 248: Nuno's sheet of the shirts at its own pixels. For looking at only |
+| `shirts/<name>.png` | 249: the nine shirts you can sew. Trims in the exact colours of `FIXED` in `tools/sprites/shirt_draft.py` are kept as drawn, the vest's sleeves (`SLEEVE`) are a layer of their own, the rest takes the shirt's colour |
+| `shirts-reference.png` | 249: Nuno's sheet of the shirts at its own pixels. For looking at only |
 | `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 
 - **Build:** `python3 tools/sprites/people.py`, the one command after any change here (188). It first refits the outfits, shirts and poses to `body.png`: those you never painted are drawn again; those you painted keep your paint, and only the pixels still showing the old body follow the new one. `body-child.png` and `body-<type>.png` are previews, always drawn again. Then it writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks that they match and that the outfits fit the body.

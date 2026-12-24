@@ -8,7 +8,7 @@
 #                             scarf colour, gold the jewel colour, the satchel's leather the bag colour.
 #   art/person3/outfits/<name>.png   the farmer wearing it in every frame (body.png's layout): what differs from body.png.
 #                             Trims and buttons (cream, brass) are ink, bare skin is skin, the cloth its outfit's layer.
-#   art/person3/shirts/<name>.png    248: the same for a shirt (shirt_draft.SHIRTS): trims ink, the vest's sleeves a layer
+#   art/person3/shirts/<name>.png    249: the same for a shirt (shirt_draft.SHIRTS): trims ink, the vest's sleeves a layer
 #                             of their own (sleeve), the rest the shirt colour. Drawn under the outfits.
 #   the child and the body types: the adult's bald frames cut and reshaped by child_draft and body_types_draft's rules,
 #                             so whatever is worn on the body (outfits, the satchel) follows a body type the same way.
@@ -99,7 +99,7 @@ def outfits(body):
     return out
 
 def shirts(body):
-    """248: {f'top:{name}': {view: [px per column]}} from art/person3/shirts/<name>.png"""
+    """249: {f'top:{name}': {view: [px per column]}} from art/person3/shirts/<name>.png"""
     fixed, sleeve, out = set(SHIRTS.FIXED.values()), set(SHIRTS.SLEEVE.values()), {}
     for name in SHIRTS.SHIRTS:
         sheet = Image.open(os.path.join(ART, 'shirts', f'{name}.png')).convert('RGBA')

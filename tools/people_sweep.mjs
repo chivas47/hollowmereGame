@@ -59,11 +59,11 @@ async function draw({ only, title, z }) {
     hats: () => each(st.hat, (hatStyle) => ({ hat: '#c8352f', hatStyle }), ['', 'fair']),
     shirts: () => Object.entries(CLOTHES).filter(([, d]) => d.slot === 'shirt').flatMap(([k, d]) => [['', {}], ...bodies.filter(([b, B]) => B.bodyType).map(([b, B]) => [b, B]), ['dyed', { shirt: '#5f8fb5' }],
       ['check', { shirtPattern: 'check' }], ['overalls', { outfit: 'overalls', pants: '#3f5a7a' }], ['cardigan', { jacket: 'cardigan', acc: '#a5753f' }], ['short sleeves', { sleeves: 'short' }]]
-      .map(([n, B]) => [`${k} ${n}`, { ...you, hat: null, shirt: d.color, top: d.style, ...B }])),   // 248
+      .map(([n, B]) => [`${k} ${n}`, { ...you, hat: null, shirt: d.color, top: d.style, ...B }])),   // 249
     outfits: () => bodies.filter(([, B]) => !B.small).flatMap(([b, B]) => st.outfit.map((outfit) => [`${outfit} ${b}`, { ...you, ...B, outfit, acc: '#a5753f' }])),
     poses: () => [...bodies, ['cardigan', { jacket: 'cardigan', acc: '#a5753f' }], ['coat', { jacket: 'coat', acc: '#6e5a46' }], ['dress', { outfit: 'dress' }], ['short sleeves', { sleeves: 'short' }],
       ['mittens', { mittens: true, scarf: '#c8352f' }], ['vest', { top: 'vest', shirt: '#e8ac4e' }], ['sailor', { top: 'sailor', shirt: '#384a78' }], ['sailor short', { top: 'sailor', shirt: '#384a78', sleeves: 'short' }]]
-      .flatMap(([b, B]) => Object.keys(PERSON.poses).map((act) => [`${act} ${b}`, { ...you, hat: null, ...B }, undefined, act])),   // 248
+      .flatMap(([b, B]) => Object.keys(PERSON.poses).map((act) => [`${act} ${b}`, { ...you, hat: null, ...B }, undefined, act])),   // 249
     bodies: () => bodies.map(([b, B]) => [b, { ...you, ...B }]),
     children: () => each(st.hair, (hairStyle) => ({ hairStyle, small: true })),
     walk: () => bodies.flatMap(([b, B]) => PERSON.walk.map((s, i) => [`${b} step ${i + 1}`, { ...you, ...B }, i])),
