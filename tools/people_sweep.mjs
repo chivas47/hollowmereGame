@@ -4,7 +4,7 @@
 // sheet, so a new one is on it by itself.
 //
 //   node tools/people_sweep.mjs                     every sheet, output in polish/people/
-//   node tools/people_sweep.mjs --only hair,beards  neighbours, hair, beards, faces, hats, outfits, bodies, children, walk
+//   node tools/people_sweep.mjs --only hair,beards  neighbours, hair, beards, faces, hats, shirts, outfits, poses, bodies, children, walk
 //   node tools/people_sweep.mjs --against main      each sheet with the same one from that revision above it
 //   node tools/people_sweep.mjs --zoom 8            larger (4 unless given)
 //   node tools/people_sweep.mjs --out /tmp/p
@@ -42,6 +42,7 @@ async function serve(read) {
 async function draw({ only, title, z }) {
   const { drawPerson } = await import('/src/render/sprites.js'), { ready } = await import('/src/render/sheets.js');
   const { NPCS } = await import('/src/data/npcs.js'), { PERSON } = await import('/src/data/person.js');
+  const { CLOTHES } = await import('/src/data/clothing.js');
   const { playerPal, DEFAULT_PROFILE } = await import('/src/data/profile.js');
   for (let i = 0; i < 100 && !ready(PERSON.sheet); i++) await new Promise((r) => setTimeout(r, 100));
   if (!ready(PERSON.sheet)) throw new Error('the person sheet did not load');
@@ -56,7 +57,13 @@ async function draw({ only, title, z }) {
     beards: () => each(st.beard, (beard) => ({ beard }), all),
     faces: () => ['eyes', 'brows', 'nose', 'mouth', 'face', 'mark'].flatMap((k) => each(st[k] || [], (v) => ({ [k]: v }))),
     hats: () => each(st.hat, (hatStyle) => ({ hat: '#c8352f', hatStyle }), ['', 'fair']),
+    shirts: () => Object.entries(CLOTHES).filter(([, d]) => d.slot === 'shirt').flatMap(([k, d]) => [['', {}], ...bodies.filter(([b, B]) => B.bodyType).map(([b, B]) => [b, B]), ['dyed', { shirt: '#5f8fb5' }],
+      ['check', { shirtPattern: 'check' }], ['overalls', { outfit: 'overalls', pants: '#3f5a7a' }], ['cardigan', { jacket: 'cardigan', acc: '#a5753f' }], ['short sleeves', { sleeves: 'short' }]]
+      .map(([n, B]) => [`${k} ${n}`, { ...you, hat: null, shirt: d.color, top: d.style, ...B }])),   // 249
     outfits: () => bodies.filter(([, B]) => !B.small).flatMap(([b, B]) => st.outfit.map((outfit) => [`${outfit} ${b}`, { ...you, ...B, outfit, acc: '#a5753f' }])),
+    poses: () => [...bodies, ['cardigan', { jacket: 'cardigan', acc: '#a5753f' }], ['coat', { jacket: 'coat', acc: '#6e5a46' }], ['dress', { outfit: 'dress' }], ['short sleeves', { sleeves: 'short' }],
+      ['mittens', { mittens: true, scarf: '#c8352f' }], ['vest', { top: 'vest', shirt: '#e8ac4e' }], ['sailor', { top: 'sailor', shirt: '#384a78' }], ['sailor short', { top: 'sailor', shirt: '#384a78', sleeves: 'short' }]]
+      .flatMap(([b, B]) => Object.keys(PERSON.poses).map((act) => [`${act} ${b}`, { ...you, hat: null, ...B }, undefined, act])),   // 249
     bodies: () => bodies.map(([b, B]) => [b, { ...you, ...B }]),
     children: () => each(st.hair, (hairStyle) => ({ hairStyle, small: true })),
     walk: () => bodies.flatMap(([b, B]) => PERSON.walk.map((s, i) => [`${b} step ${i + 1}`, { ...you, ...B }, i])),
@@ -64,14 +71,14 @@ async function draw({ only, title, z }) {
   const out = {};
   for (const [name, items] of Object.entries(sheets)) {
     if (only.length && !only.includes(name)) continue;
-    const list = items(), step = PERSON.w + 2, w = 4 * step + 6, h = PERSON.h + 16, per = name === 'walk' ? PERSON.walk.length : name === 'outfits' ? st.outfit.length : 6;
+    const list = items(), step = PERSON.w + 2, w = 4 * step + 6, h = PERSON.h + 16, per = name === 'walk' ? PERSON.walk.length : name === 'outfits' ? st.outfit.length : name === 'poses' ? Object.keys(PERSON.poses).length : 6;
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = per * w * z; cv.height = (Math.ceil(list.length / per) * h + 10) * z;
     g.imageSmoothingEnabled = false; g.scale(z, z); g.fillStyle = '#7a9a5a'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = '#1e1a14'; g.font = '6px sans-serif'; g.fillText(`${name}, ${title}`, 3, 7);
-    list.forEach(([label, look, frame], i) => {
+    list.forEach(([label, look, frame, act], i) => {
       const x = (i % per) * w, y = Math.floor(i / per) * h + 10, moving = frame !== undefined;
-      ['down', 'right', 'left', 'up'].forEach((d, k) => drawPerson(g, x + 3 + PERSON.w / 2 + k * step, y + PERSON.h + 5, d, moving, moving ? (frame + 0.5) / 12 : 0, look));
+      ['down', 'right', 'left', 'up'].forEach((d, k) => drawPerson(g, x + 3 + PERSON.w / 2 + k * step, y + PERSON.h + 5, d, moving, moving ? (frame + 0.5) / 12 : 0, look, 0, { act }));
       g.fillStyle = '#1e1a14'; g.fillText(label, x + 3, y + PERSON.h + 12);
     });
     out[name] = cv.toDataURL('image/png');

@@ -8,6 +8,8 @@
 #                             scarf colour, gold the jewel colour, the satchel's leather the bag colour.
 #   art/person3/outfits/<name>.png   the farmer wearing it in every frame (body.png's layout): what differs from body.png.
 #                             Trims and buttons (cream, brass) are ink, bare skin is skin, the cloth its outfit's layer.
+#   art/person3/shirts/<name>.png    249: the same for a shirt (shirt_draft.SHIRTS): trims ink, the vest's sleeves a layer
+#                             of their own (sleeve), the rest the shirt colour. Drawn under the outfits.
 #   the child and the body types: the adult's bald frames cut and reshaped by child_draft and body_types_draft's rules,
 #                             so whatever is worn on the body (outfits, the satchel) follows a body type the same way.
 # Hats, extras and jewels are drawn at the stand and placed in every frame where the head is (its bob and seat); the
@@ -15,7 +17,7 @@
 import os
 from PIL import Image
 import person_full as P
-import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, body_types_draft as TYPES, child_draft as CHILD
+import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt_draft as SHIRTS, body_types_draft as TYPES, child_draft as CHILD
 
 W, H = P.W, P.H
 ART = os.path.join(P.ROOT, 'art', 'person3')
@@ -94,6 +96,16 @@ def outfits(body):
                 cols.append({q: ('ink' if p[:3] in (OUTFITS.CREAM, OUTFITS.BRASS) or P.lum(p) < 26 else
                                  'skin' if p[:3] in skin | SKIN_ADDED else main, p) for q, p in px.items()})
             out.setdefault(f'outfit:{name}', {})[view] = cols
+    return out
+
+def shirts(body):
+    """249: {f'top:{name}': {view: [px per column]}} from art/person3/shirts/<name>.png"""
+    fixed, sleeve, out = set(SHIRTS.FIXED.values()), set(SHIRTS.SLEEVE.values()), {}
+    for name in SHIRTS.SHIRTS:
+        sheet = Image.open(os.path.join(ART, 'shirts', f'{name}.png')).convert('RGBA')
+        out[f'top:{name}'] = {view: [{q: ('ink' if p[:3] in fixed or P.lum(p) < 26 else 'sleeve' if p[:3] in sleeve else 'shirt', p)
+                                      for q, p in diff(P.cell(sheet, c, P.ART_ROW[view]), P.cell(body, c, P.ART_ROW[view])).items()}
+                                     for c in range(P.SEAT_COL + 1)] for view in P.VIEWS}
     return out
 
 def frame_lines(px, dy):
