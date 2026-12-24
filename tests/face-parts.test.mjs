@@ -12,13 +12,20 @@ test('every face part the creator offers is drawn on the sheet, and nothing on t
   for (const [kind, labels] of Object.entries(LABELS)) assert.deepEqual([...PERSON.styles[kind]].sort(), Object.keys(labels).sort(), kind);
 });
 
-test('a look without face fields has round eyes in the old eye colour and nothing else', () => {
+test('a look without face fields has round eyes in the old eye colour, soft brows and nothing else', () => {
   const L = lookOf({ skin: '#f0c8a0', hair: '#5a3a22' });
-  assert.deepEqual([L.face, L.eyes, L.brows, L.nose, L.mouth, L.marks], [null, 'round', null, null, null, []]);
+  assert.deepEqual([L.face, L.eyes, L.brows, L.nose, L.mouth, L.marks], [null, 'round', 'soft', null, null, []]);
   const head = personParts({ skin: '#f0c8a0', hair: '#5a3a22' }).head.map(([b]) => b.split('|')[0]);
-  assert.deepEqual([...new Set(head)], PERSON.faceOver ? ['hair:short', 'eyes:round'] : ['eyes:round', 'hair:short']);   // 183c: over the hair where the sheet says
+  assert.deepEqual([...new Set(head)], PERSON.faceOver ? ['hair:short', 'eyes:round', 'brows:soft'] : ['eyes:round', 'brows:soft', 'hair:short']);   // 183c: over the hair where the sheet says
   assert.equal(personLayers({ hair: '#5a3a22' }).find(([b]) => b === 'eyes:round|eye')[1], EYE_INK);
   assert.ok(!PERSON.layers.some((b) => b.startsWith('body') && b.endsWith('|eye')), 'the eyes left the body');
+});
+
+test('brows (242): soft unless picked, none only when None is picked, an unknown one soft', () => {
+  assert.equal(lookOf({}).brows, 'soft'); assert.equal(lookOf({ small: true }).brows, 'soft');
+  assert.equal(lookOf({ brows: '' }).brows, null);
+  assert.equal(lookOf({ brows: 'thick' }).brows, 'thick'); assert.equal(lookOf({ brows: 'wings' }).brows, 'soft');
+  assert.ok(!personParts({ hair: '#5a3a22', brows: '' }).head.some(([b]) => b.startsWith('brows:')));
 });
 
 test('face parts are drawn under the hair (over it on a faceOver sheet), the beard and hat, brows in the hair colour unless chosen', () => {

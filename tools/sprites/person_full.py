@@ -212,7 +212,8 @@ WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt':
               'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
               'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
               'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
-RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110)}   # 188: brightness: darkest, the colour picked, lit
+RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110),   # 188: brightness: darkest, the colour picked, lit
+         **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 242: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
 
 def anchors(st):
     d, r = st['down'], st['right']
@@ -329,8 +330,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     fr = frames_of(body, hair)
     stand = {view: fr[view][0][0] for view in VIEWS}
     hairs = hair_styles(hair)
-    grey = greys({**stand, 'short': hairs['hair:short']['down']})   # the hair's range: the short hair, as Nuno drew it
-    grey['brow'] = grey['beard'] = grey['hair2'] = grey['hair']   # brows and beards are hair-coloured unless a look names their colour
+    grey = greys(stand)
     # 188: fixed ranges, so repainting one view does not shift another's shades. The shirt's and the iris's are those of
     # Nuno's body.png of 183f (the iris's from its paint in person3_split.py: pupil, the colour picked, its lit part);
     # the trousers' and shoes' put the lit paint of body.png at the colour picked, its shade halfway to the line.

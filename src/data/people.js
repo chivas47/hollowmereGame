@@ -13,7 +13,7 @@
 //   sleeves    134c: 'short' for bare forearms (summer)
 //   mittens    134c: true for mittens, in the scarf's colour (a knitted set); short sleeves win if both
 //   eyes, eyeColour   180b: an EYES key (round by default: the eyes everyone always had) and its colour (#2b211a)
-//   brows, browColour 180b: a BROWS key or none, in the hair colour unless browColour names one
+//   brows, browColour 180b: a BROWS key (soft by default), or '' for none, in the hair colour unless browColour names one
 //   nose, mouth, face 180b: a NOSES, MOUTHS or FACES key, or none (the face every body had)
 //   marks      180b: a list of MARKS keys (freckles, a mole...), drawn in that order
 //   hairTone, hairColour2  180c: a HAIR_TONES key or none, and the second colour (the hair's own if none)
@@ -83,7 +83,7 @@ export function lookOf(p) {
     gear: !child && p.bag && known('gear', 'bag') ? 'bag' : null,
     arms: child ? null : known('arms', p.sleeves === 'short' ? 'short' : p.mittens ? 'mittens' : ''),   // 134c
     hat: p.hat ? known('hat', p.hatStyle || 'straw') || 'straw' : null,
-    face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: known('brows', p.brows || ''),   // 180b
+    face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: p.brows === '' ? null : known('brows', p.brows || 'soft') || 'soft',   // 180b; 242: everyone has brows unless they picked none ('')
     nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''), tone: known('tone', p.hairTone || ''),   // 180c
     marks: (Array.isArray(p.marks) ? p.marks : []).filter((k, i, a) => known('mark', k) && a.indexOf(k) === i),
   };
