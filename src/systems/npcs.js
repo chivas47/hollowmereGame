@@ -18,7 +18,7 @@ import { stopAt } from '../data/stops.js';   // 244
 import { PLACE_TALK, PLACE_TALK_CHANCE } from '../data/placeTalk.js';
 import { withMeetings, meetingNow } from './meetings.js';   // 247
 import { saidLately, unsaid, markSaid } from './said.js';
-import { storyFor, tellStory, talkOfStories } from './stories.js';
+import { storyToday, helpStory, talkOfStories } from './stories.js';
 import { RAINWEAR } from '../data/wardrobe.js';
 import { DINNER, dinnerSeat } from '../data/birthday.js';
 import { pick, topicFor, ownLine, againLine, tierFor } from './topics.js';
@@ -426,10 +426,10 @@ export function startTalk(n) {
   const first = you && mood.first ? `${mood.line} ` : '';   // 134i follow-up: ill or run off their feet in a cold snap, they say so first
   if (later) { asked[d.id][later.q].told = true; changed(); emit('ui:talk', { npc: n, text: first + later.line, extra, mood: voice }); return; }
   const seen = you && noticeFor(d, G.S.day, you), felt = you && !first && !seen && !festLine && saysMood(d, G.S.day, mood);   // 134i: how they are, when nothing else leads
-  // 244: the next part of their own story (systems/stories.js), when nothing else is on their mind, or on a second talk;
+  // 244: the next part of their own story, 248: or your part in it (systems/stories.js), when nothing else is on their mind, or on a second talk;
   // then what they are doing at this stop of their round (data/stops.js), once a day.
-  const story = you || nth === 1 ? !festLine && !topic && !(partner && !nth) && storyFor(d.id, st, h, G.S.day) : null;
-  if (story) { tellStory(st, G.S.day); changed(); emit('ui:talk', { npc: n, text: first + story, extra, mood: voice }); return; }
+  const story = you || nth === 1 ? !festLine && !topic && !(partner && !nth) && storyToday(d.id, st, h, G.S.day, G.S) : null;
+  if (story) { story.tell(); changed(); emit('ui:talk', { npc: n, text: first + story.line, extra, mood: voice }); return; }
   const here = stop && !c.stop && !topic && !festLine && !(partner && !nth) && (nth === 1 || (!nth && pick(G.S.day, d.seed, 31) < STOP_SAYS)) ? unsaid(stop.say, lately, pick(G.S.day, d.seed, 32)) : null;
   if (here) c.stop = true;
   // or, on a second talk, something about where they are (data/placeTalk.js)
@@ -547,15 +547,16 @@ export function giveGift(n, item) {
   G.S.bag[item]--; st.gifted = G.S.day;
   // v51: giving a gift to one partner while dating others upsets the others
   if (st.dating) for (const id of CANDIDATES) if (id !== n.id && dating(id)) gain(id, -JEALOUSY);
-  const kind = giftTier(d, item), bday = isBirthday(d);
+  const taste = giftTier(d, item), bday = isBirthday(d), helped = helpStory(d.id, st, item);
+  const kind = helped && GIFT_POINTS[taste] < GIFT_POINTS.liked ? 'liked' : taste;   // 248: what their story was missing (data/storyTurns.js) is never a bad gift
   if (GIFT_EMOTE[kind]) emote(n.id, GIFT_EMOTE[kind]);   // v124: delight, a frown or worse
   emit('gift:given', { id: n.id, item, kind });   // 180h: your face falls at a hated one (systems/faces.js)
   gain(n.id, GIFT_POINTS[kind] * (bday ? BIRTHDAY_MULT : 1));
-  st.known = { ...(st.known || {}), [item]: kind };   // v48: shown in the social menu
+  st.known = { ...(st.known || {}), [item]: taste };   // v48: shown in the social menu
   const extra = [applyReward(n), keep(n.id, item, kind)].filter(Boolean).join(' ');   // 232: a loved one goes on their shelf
   changed();
   const name = ITEMS[item].name.toLowerCase(), an = /^[aeiou]/.test(name);
-  const said = d.react[kind].replace(/\b([Aa]) \{item\}/g, (_, a) => `${an ? `${a}n` : a} ${name}`).replace('{item}', name);   // v48: a/an
+  const said = helped || d.react[kind].replace(/\b([Aa]) \{item\}/g, (_, a) => `${an ? `${a}n` : a} ${name}`).replace('{item}', name);   // v48: a/an
   const mood = GIFT_POINTS[kind] > 0 ? 'happy' : GIFT_POINTS[kind] < 0 ? 'glum' : null;   // 134b: heard in their voice
   emit('ui:talk', { npc: n, text: bday && GIFT_POINTS[kind] > 0 ? `${d.react.birthday} ${said}` : said, extra, mood });
 }

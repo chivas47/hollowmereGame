@@ -5,6 +5,7 @@ import { NPCS } from '../data/npcs.js';
 import { personalityOf } from '../data/personality.js';
 import { ITEMS } from '../data/items.js';
 import { TIER_NAMES } from '../data/gifts.js';
+import { storyNeeds } from '../systems/stories.js';   // 248
 import { hearts, heartStr, isBirthday, isCandidate } from '../systems/npcs.js';
 import { readLetter } from '../systems/mail.js';
 import { stageOf, ageOf } from '../systems/family.js';
@@ -18,10 +19,11 @@ function social() {
     const st = S.npcs[d.id], known = Object.entries(st.known || {});
     const tastes = Object.keys(TIER_NAMES).map((t) => [t, known.filter(([, k]) => k === t).map(([i]) => ITEMS[i]?.name || i)]).filter(([, l]) => l.length)
       .map(([t, l]) => `${TIER_NAMES[t]}: ${l.join(', ')}`).join('. ');
+    const needs = storyNeeds(d.id, st)?.needs;   // 248: what they told you their story is missing
     const today = [st.talked === S.day ? 'talked today' : 'not talked to today', st.gifted === S.day ? 'gift given' : 'no gift yet'].join(', ');
     const love = d.id === G.S.spouse && G.S.roommate ? ' <span class="role">roommate</span>' : isCandidate(d.id) ? ` <span class="role">${st.married ? 'married' : G.S.wedding?.id === d.id ? 'engaged' : st.dating ? 'dating' : 'single'}</span>` : '';   // v51, v52
     return `<div class="shoprow pshop"><img class="pic" src="${faceIcon(d.id)}" alt=""><div><b>${d.name}</b>${love} <span class="hearts" aria-label="${hearts(st)} of ${st.married ? 14 : 10} hearts">${heartStr(st)}</span>
-      <span>${d.role}. ${personalityOf(d.id).word}. Birthday: ${d.birthday.season} ${d.birthday.d}${isBirthday(d) ? ' (today!)' : ''}. ${today[0].toUpperCase()}${today.slice(1)}.<br>${tastes ? `${tastes}.` : 'Give gifts to learn what they like.'}</span></div></div>`;
+      <span>${d.role}. ${personalityOf(d.id).word}. Birthday: ${d.birthday.season} ${d.birthday.d}${isBirthday(d) ? ' (today!)' : ''}. ${today[0].toUpperCase()}${today.slice(1)}.<br>${needs ? `<b>Looking for ${needs}.</b> ` : ''}${tastes ? `${tastes}.` : 'Give gifts to learn what they like.'}</span></div></div>`;
   }).join('');
   const kids = G.S.children.length ? `<h3>Family</h3>${G.S.children.map((c) => `<p>${esc(c.name)}, ${stageOf(c)} (${ageOf(c)} days old)${c.hug === G.S.day ? ', hugged today' : ''}.</p>`).join('')}` : '';   // v53
   openModal(`<h2>Neighbours</h2><p class="role">A gift a day each: loved, liked and neutral gifts raise friendship; disliked and hated ones lower it. Birthday gifts count eight times. Someone single stops at 8 hearts until you give them a bouquet (the general store).</p>${rows}${kids}`, [['Close', closeModal, true]]);
