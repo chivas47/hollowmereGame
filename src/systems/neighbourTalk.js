@@ -16,7 +16,9 @@ import { NPCS } from '../data/npcs.js';
 import { SKILLS } from '../data/skills.js';
 import { rng } from '../render/pixel.js';
 import { drawSaying } from '../render/neighbourTalk.js';
-import { NPCRT, lookOf } from './npcs.js';
+import { NPCRT, lookOf, meetingOf } from './npcs.js';
+import { MEETING, MEETINGS } from '../data/meetings.js';
+import { talkFor, lineTime } from './meetings.js';
 import { emote, emoteOf } from './emotes.js';
 import { tileOf, farmerMaps, playerTile } from './world.js';
 import { yesterday } from './news.js';
@@ -71,10 +73,11 @@ export const sociable = (x, y) => (bearing(x).chat + bearing(y).chat) / 2;
 
 // The chats going on: key -> { a, b (ids), left (seconds), topic, line, speaker, next }.
 export const chats = new Map();
+const held = new Map();   // 247: meeting id -> { day, next }: the day it was last talked through, and the next picture bubble
 const lastMet = new Map(), greeted = new Map();   // key -> seconds since the game started; key -> day
 let clock = 0;
 export const chatOf = (id) => [...chats.values()].find((c) => c.a === id || c.b === id) || null;
-export function clearTalk() { chats.clear(); lastMet.clear(); greeted.clear(); for (const n of NPCRT) n.hold = 0; }
+export function clearTalk() { chats.clear(); lastMet.clear(); greeted.clear(); held.clear(); for (const n of NPCRT) n.hold = 0; }
 on('game:loaded', clearTalk);
 
 function context() {
@@ -82,12 +85,44 @@ function context() {
   return { weather: S.weather, fest: festivalOn(today()) || festivalOn(dateParts(S.day + 1)), news: yesterday(S), farmer: S.profile?.name || 'the farmer', profile: S.profile };
 }
 function say(c, ctx) {
+  if (c.script) {   // 247: a meeting's conversation, a line at a time
+    const [who, line] = c.script.shift() || [];
+    if (!who) { c.left = 0; return; }
+    c.speaker = who; c.line = line; c.next = lineTime(line); c.left = c.next + c.script.reduce((s, [, l]) => s + lineTime(l), 0) + 0.1;
+    return;
+  }
   c.topic = pickTopic(topicsFor(ctx), roll());
   c.line = lineFor(c.topic, roll(), ctx);
   c.speaker = c.speaker === c.a ? c.b : c.a;
   c.next = MEET.talk;
   emote(c.speaker, BUBBLE[c.topic]);
 }
+
+// 247: two who have met on purpose (data/meetings.js) face each other. They talk it through once a day, from the top,
+// when a farmer comes near enough to hear; until then, and after, a picture bubble now and then.
+function meetings(dt, on, ctx) {
+  for (const m of MEETINGS) {
+    if (!on.has(m.map)) continue;
+    const A = NPCRT.find((n) => n.id === m.a), B = NPCRT.find((n) => n.id === m.b), k = pairKey(m.a, m.b);
+    if (chats.has(k) || A?.hold || B?.hold || G.talking === m.a || G.talking === m.b || meetingOf(A) !== m) continue;
+    const a = tileOf(A.x, A.y), b = tileOf(B.x, B.y), f = mapNow() === m.map ? playerTile() : null;
+    if (!A.sitting) A.dir = faceTo(a, b);
+    if (!B.sitting) B.dir = faceTo(b, a);
+    let h = held.get(m.id);
+    if (!h) held.set(m.id, h = { day: 0, next: 1 });
+    if (h.day !== S0() && f && [a, b].some((t) => Math.max(Math.abs(t.tx - f.tx), Math.abs(t.ty - f.ty)) <= MEETING.near)) {
+      h.day = S0();
+      const c = { a: m.a, b: m.b, script: talkFor(m, h.day).slice(), speaker: m.b, next: 0.4, left: 1, near: MEETING.near };
+      chats.set(k, c);
+      Object.assign(A, { hold: c.left, holdDir: A.dir }); Object.assign(B, { hold: c.left, holdDir: B.dir });
+    } else if ((h.next -= dt) <= 0) {
+      h.next = MEETING.idle[0] + roll() * (MEETING.idle[1] - MEETING.idle[0]);
+      const who = roll() < 0.5 ? m.a : m.b;
+      if (!emoteOf(who)) emote(who, BUBBLE[pickTopic(topicsFor(ctx), roll())]);
+    }
+  }
+}
+const S0 = () => me().day;
 
 // One frame. Exported for tests.
 export function tick(dt) {
@@ -96,6 +131,7 @@ export function tick(dt) {
   const on = farmerMaps(), ctx = context();
   for (const [k, c] of chats) {   // chats under way
     const A = NPCRT.find((n) => n.id === c.a), B = NPCRT.find((n) => n.id === c.b);
+    if (c.script && (G.talking === c.a || G.talking === c.b)) continue;   // 247: they pick it up where they left it
     if ((c.left -= dt) <= 0 || !A?.visible || !B?.visible || A.map !== B.map || G.talking === c.a || G.talking === c.b) {
       chats.delete(k); lastMet.set(k, clock); if (A) A.hold = 0; if (B) B.hold = 0; continue;
     }
@@ -119,6 +155,7 @@ export function tick(dt) {
       if (roll() < sociable(a.n.id, b.n.id) && !emoteOf(a.n.id)) emote(roll() < 0.5 && !emoteOf(b.n.id) ? b.n.id : a.n.id, 'hello');
     }
   }
+  meetings(dt, on, ctx);
   // Tag: Kit after Pip on the green (a `with` block); a catch, a laugh from both.
   const kit = NPCRT.find((n) => n.id === 'kit'), pip = NPCRT.find((n) => n.id === 'pip');
   if (kit?.block?.tag && pip && on.has(kit.map) && kit.map === pip.map) {
@@ -138,6 +175,6 @@ addLayer(1005, (c) => {
     const s = NPCRT.find((n) => n.id === ch.speaker);
     if (!s || s.map !== mapNow() || !ch.line) continue;
     const t = tileOf(s.x, s.y);
-    if (Math.max(Math.abs(t.tx - meTile.tx), Math.abs(t.ty - meTile.ty)) <= OVERHEAR.near) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
+    if (Math.max(Math.abs(t.tx - meTile.tx), Math.abs(t.ty - meTile.ty)) <= (ch.near || OVERHEAR.near)) drawSaying(c, s.x, s.y - 30 - (lookOf(s.def, s).umbrella ? 8 : 0), ch.line);   // over an umbrella's canopy
   }
 });

@@ -16,6 +16,7 @@ import { scheduleFor, spouseDay, festivalDay, rainDay, spouseRainDay, RAIN_WEATH
 import { bearing } from '../data/personality.js';
 import { stopAt } from '../data/stops.js';   // 244
 import { PLACE_TALK, PLACE_TALK_CHANCE } from '../data/placeTalk.js';
+import { withMeetings, meetingNow } from './meetings.js';   // 247
 import { saidLately, unsaid, markSaid } from './said.js';
 import { storyFor, tellStory, talkOfStories } from './stories.js';
 import { RAINWEAR } from '../data/wardrobe.js';
@@ -144,6 +145,7 @@ function blocksOf(n) {
   const wet = rainy();
   let day = spouse() === n.id ? (wet ? spouseRainDay() : spouseDay()) : wet ? rainDay(n.id, scheduleFor(n.def, G.S.day), walksToday()) : scheduleFor(n.def, G.S.day), fl = floatOn(today());
   if (ill && n.id === 'maren') day = houseCall(day, ill);   // 134i: Maren calls on them
+  if (spouse() !== n.id) day = withMeetings(n.id, G.S.day, day, { wet, away: (id) => id === spouse() || id === ill || (!!ill && id === 'maren') });   // 247
   const seat = dinnerSeat(me(), today(), n.id);   // v174: your birthday dinner comes first that evening
   const sweep = !wet && sweepBlock(n.id, G.S.lastWeather);   // 134e: the morning after a storm, sweeping the step
   const out = seat ? [...festivalDay(seat, DINNER, 'house'), ...day] : sweep ? [sweep, ...day] : day;
@@ -388,11 +390,14 @@ export function addPoints(id, pts) {
   changed();
 }
 
+// 247: the meeting a neighbour is at now, with the other one there too (data/meetings.js).
+export const meetingOf = (n) => meetingNow(n.id, { day: G.S.day, time: G.S.time, npcs: NPCRT, tile: (q) => tileOf(q.x, q.y) });
+
 const chats = {};   // v295: id -> { day, n }, talks so far today
 export function startTalk(n) {
   const st = G.S.npcs[n.id], d = n.def, fest = festival() || gathering();
   G.talking = n.id;
-  const stop = atStop(n);   // 244
+  const stop = atStop(n), meet = meetingOf(n);   // 244, 247
   if (!n.sitting) n.dir = OPPOSITE[me().dir];   // 134f: on a bench they stay facing its way
   let extra = '';
   const met = st.talked > 0 || st.pts > 0;   // 134h: no questions at a first meeting
@@ -431,9 +436,12 @@ export function startTalk(n) {
   const about = nth === 1 && !here && !partner && pick(G.S.day, d.seed, 35) < PLACE_TALK_CHANCE ? unsaid(PLACE_TALK[d.id]?.[n.map], lately, pick(G.S.day, d.seed, 36)) : null;
   const lead = first + (seen ? `${seen.line} ` : felt ? `${mood.line} ` : '');
   if (seen?.kind === 'dressed') G.S.talks.wore.seen.push(d.id);
-  const q = you && met && !partner && !festLine && !topic && !here && questionFor(d, asked, G.S.day);
+  const q = you && met && !partner && !festLine && !topic && !here && !meet && questionFor(d, asked, G.S.day);
   if (q) { emit('ui:talk', { npc: n, text: lead + askOf(QUESTIONS[q], d.id), extra, question: { id: q, replies: QUESTIONS[q].replies.map((r) => r.label) }, mood: voice }); return; }
-  const line = festLine || topic || here || about || own;
+  // 247: talked to in the middle of a meeting, what they say about it, once a day: before anything else on a second talk
+  const aside = meet && !c.meet && !festLine && !partner && (nth === 1 || (!nth && !topic)) ? meet.aside[d.id] : null;
+  if (aside) c.meet = true;
+  const line = festLine || topic || aside || here || about || own;
   if (line) markSaid(st, line);
   emit('ui:talk', { npc: n, text: lead + line, extra, mood: voice });
 }

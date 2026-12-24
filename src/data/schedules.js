@@ -189,7 +189,7 @@ const DAYS = {
 // neighbour's shelter instead: 'home' (their cottage, or out of sight over their shop), a place indoors, or 'out'
 // for the two who go out anyway (Juno's mail does not wait; Kit tests the go-cart). Blocks already indoors stay.
 export const RAIN_WEATHERS = ['rain', 'storm'];
-const OUTDOORS = new Set(['farm', 'village', 'town', 'beach', 'forest', 'wilds', 'mountain', 'railway', 'grove', 'desert', 'mere']);
+export const OUTDOORS = new Set(['farm', 'village', 'town', 'beach', 'forest', 'wilds', 'mountain', 'railway', 'grove', 'desert', 'mere']);
 const RAIN = {
   ines: 'home',                      // jars honey in the kitchen
   bram: 'home',                      // his rest day by the stove
@@ -217,6 +217,7 @@ const RAIN = {
   wilmot: 'home',
   thorne: 'home', sabine: 'home', emmet: 'home',   // v178
 };
+export const staysOut = (id) => RAIN[id] === 'out';
 // 134g: walks: a light rain's walks with a friend (sharedWalks); those go ahead, both under one umbrella.
 export function rainDay(id, blocks, walks = []) {
   const shelter = RAIN[id] || 'home';
@@ -327,7 +328,7 @@ const outOrHome = (blocks, t) => { const b = covering(blocks, t); return !b || O
 const cut = (blocks, from, to) => blocks.flatMap((b) => (b.to <= from || b.from >= to ? [b] : [
   ...(b.from < from ? [{ ...b, to: from }] : []), ...(b.to > to ? [{ ...b, from: to }] : []),
 ])).filter((b) => b.to - b.from >= MIN_BLOCK);
-const visit = (blocks, v) => [...cut(blocks, v.from, v.to), v].sort((a, b) => a.from - b.from);
+export const visit = (blocks, v) => [...cut(blocks, v.from, v.to), v].sort((a, b) => a.from - b.from);
 
 // The store visit on this weekday, or null.
 export function errandOf(id, wd) {

@@ -81,6 +81,7 @@ src/
     placeTalk.js      244: PLACE_TALK, what they say at work and at the Lantern
     villageWeather.js 134j: WASHING, SMOKE (cold hours, puffs, colour), SHUTTERS, PUDDLES, WATERING (who, until), WET_AFTERNOON (Lantern spots)
     neighbourTalk.js  134g: MEET (friends stop to chat), GREET (hello in passing), OVERHEAR, TOPIC_WEIGHTS, TALK_LINES (per topic; news lines), SHIPPED_NEWS, TAG
+    meetings.js       247: MEETINGS, who meets whom on purpose (day, hours, place, conversations, asides), MEETING (hearing distance, time a line stays up), LINE_MAX
     gamepad.js        v126: PAD_BUTTONS (standard layout to actions), PAD_LABELS, PAD (dead zone, menu repeat, 180k: run, the push that runs)
     bag.js            v113: BAG_KINDS (the Bag's category tabs and icon tints), ITEM_KIND (every item's kind), ICON_COLOURS, MADE_FROM and madeFrom() (wine_plum -> plum), BAG_SORTS, BAG_VIEWS
     theatre.js        THEATRE, FILMS, SNACKS, TASTES (guests' film and snack kinds), ARCADE (v70)
@@ -229,6 +230,7 @@ src/
     moods.js          134i: moodOf(def, { day, weather, last, hour, ill }) -> { kind, line }, illToday, houseCall (Maren's hour at the door), paceFor, voiceFor, helloFor, saysMood; pure, nothing saved. npcs.js moodNow(n), illNow()
     villageWeather.js 134j: washingOut (sway.js), cold (lively.js chimney smoke, with homeNow), shuttered, puddly, puddlesOn, dryMorning, wateringFor (npcs.js doingNow); puddles layer 6, shutters as entities; drawn only
     neighbourTalk.js  134g: friends meeting on their rounds stop (n.hold, npcs.js) and chat in topic bubbles (BUBBLE, topicsFor, pickTopic, lineFor, newsLine from G.S.news); hellos in passing; Kit and Pip's tag; tick(dt), chats, chatOf; farmer maps only, nothing saved
+    meetings.js       247: withMeetings() puts them in the day (npcs.js blocksOf), isOn() calls one off, meetingNow(), talkFor(): which conversation; neighbourTalk.js plays it
     upgrades.js       smithy and carpentry purchases, material costs, recalcStats()
     family.js         children (G.S.children, G.S.baby, G.S.childAsk), growing up, hugs; divorce at the town hall (v53)
     nuts.js           tide nuts (G.S.nuts): beach digs, first island harvests and catches, the dig site bridge (tile 6) and its daily dig spots, the island trader (tile 5) (v66); the Smoke Peak gate (tile 7), its nut floors and summit cache (tile < in the mine), the puzzles: shells 8, basins 9, altar <, lantern ` (v67)
