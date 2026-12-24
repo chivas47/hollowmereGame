@@ -32,6 +32,7 @@ test('the person art is whole 24 x 32 frames', () => {
     assert.ok(w % 24 === 0 && h % 32 === 0 && w && h, `${path} is ${w}x${h}`);
   }
   for (const t of PERSON.styles.top) assert.deepEqual(size(`art/person3/shirts/${t}.png`), size('art/person3/body.png'), t);   // 249
+  for (const o of PERSON.styles.outfit) assert.deepEqual(size(`art/person3/outfits/${o}.png`), size('art/person3/body.png'), o);   // 251
   assert.ok(readdirSync('art/person3/outfits').some((f) => f.endsWith('.png')));
 });
 

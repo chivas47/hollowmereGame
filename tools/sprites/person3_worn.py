@@ -17,7 +17,7 @@
 import os
 from PIL import Image
 import person_full as P
-import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt_draft as SHIRTS, body_types_draft as TYPES, child_draft as CHILD
+import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt_draft as SHIRTS, jacket_draft as JACKETS, body_types_draft as TYPES, child_draft as CHILD
 
 W, H = P.W, P.H
 ART = os.path.join(P.ROOT, 'art', 'person3')
@@ -25,7 +25,7 @@ HAT_LINE = 16   # under a hat the hair keeps only its rows from here down (no ha
 OPEN_HATS = ['garland', 'hood']   # drawn over the whole hair: a wreath sits on it, a hood shows the fringe
 # each outfit's cloth: the look colour its band is tinted to (data/people.js personParts: a coat's shirt band takes acc)
 OUTFIT_LAYER = {'dress': 'shirt', 'coat': 'shirt', 'overalls': 'pants', 'cardigan': 'acc', 'apron': 'acc',
-                'skirt': 'pants', 'shorts': 'pants', 'vest': 'acc'}
+                'skirt': 'pants', 'shorts': 'pants', 'vest': 'acc', 'downcoat': 'acc', 'frostcoat': 'acc'}
 EXTRA_PART = {'glasses': 'extra', 'glasses-square': 'extra', 'sunglasses': 'extra', 'monocle': 'extra', 'scarf': 'extra',
               'studs': 'jewel', 'drops': 'jewel', 'hoops': 'jewel', 'chain': 'jewel', 'pendant': 'jewel', 'beads': 'jewel',
               'satchel': 'gear'}
@@ -84,7 +84,7 @@ def outfits(body):
             for p, k in [(P.cell(body, c, P.ART_ROW[v]).getpixel(q), k) for q, (k, _) in
                          P.split_frame(P.cell(body, c, P.ART_ROW[v]), v, 0).items()] if k == 'skin'}
     out = {}
-    for name in OUTFITS.OUTFITS:
+    for name in [*OUTFITS.OUTFITS, *JACKETS.JACKETS]:
         path = os.path.join(ART, 'outfits', f'{name}.png')
         if not os.path.exists(path): continue
         sheet, main = Image.open(path).convert('RGBA'), OUTFIT_LAYER[name]
@@ -93,7 +93,7 @@ def outfits(body):
             cols = []
             for c in range(P.SEAT_COL + 1):
                 px = diff(P.cell(sheet, c, r), P.cell(body, c, r))
-                cols.append({q: ('ink' if p[:3] in (OUTFITS.CREAM, OUTFITS.BRASS) or P.lum(p) < 26 else
+                cols.append({q: ('ink' if p[:3] in (OUTFITS.CREAM, OUTFITS.BRASS, *SHIRTS.FIXED.values()) or P.lum(p) < 26 else
                                  'skin' if p[:3] in skin | SKIN_ADDED else main, p) for q, p in px.items()})
             out.setdefault(f'outfit:{name}', {})[view] = cols
     return out

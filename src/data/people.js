@@ -31,14 +31,17 @@ export const BEARDS = { full: 'Full beard', moustache: 'Moustache', goatee: 'Goa
 // 180c: a second hair colour (hairColour2), picked out of the style's own pixels by tools/sprites/person_full.py (tone parts).
 export const HAIR_TONES = { highlights: 'Highlights', roots: 'Roots', tips: 'Tips', split: 'Two-tone' };
 export const OUTFITS = { dress: 'Dress', coat: 'Long coat', overalls: 'Overalls', cardigan: 'Cardigan', apron: 'Apron',
-  skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat' };   // 180e1: the last three
+  skirt: 'Skirt', shorts: 'Shorts', vest: 'Waistcoat', downcoat: 'Down coat', frostcoat: 'Frostlight coat' };   // 180e1: the last three
 // 249: shirts with a cut of their own (tools/sprites/shirt_draft.py), under the outfits; a dress replaces them. Trims (the
 // belt, a sailor collar) are drawn as they are whatever the dye. sleeve: the arms' colour where it is not the shirt's.
 export const TOPS = { linen: {}, smock: {}, jumper: {}, greenshirt: {}, sailor: {}, frostknit: {}, blouse: {},
   vest: { sleeve: '#fae8c0' }, wispsilk: {} };
 // 180e1: the outfits worn over the others (a jacket over a dress, a skirt or overalls), in the acc colour. The coat is
 // drawn in shirt keys (art/person3/outfits/coat.png), tinted to the acc colour when the look names one.
-export const JACKETS = ['cardigan', 'coat', 'apron', 'vest'];
+export const JACKETS = ['cardigan', 'coat', 'apron', 'vest', 'downcoat', 'frostcoat'];
+export const STARTER_JACKETS = JACKETS.slice(0, 4);   // 251: what the farmer creator offers; the last two are sewn or won
+// 251: the colour of a jacket's sleeves, or null when the arms are the shirt's (none, no sleeves, an old coat in the shirt's colour).
+export const jacketSleeve = (p, jacket) => (['cardigan', 'downcoat', 'frostcoat'].includes(jacket) ? p.acc || APRON : jacket === 'coat' ? p.acc || null : null);
 export const OPEN_HATS = ['garland'];   // 181e: hat styles drawn over the whole hair (no @hat trim)
 // 180e2: patterns, worked out over a garment's own pixels when it is drawn (render/sheets.js tinted), so every garment,
 // body type and future outfit takes them with no new art. at(x, y): whether the pattern marks that pixel of the sheet
@@ -123,7 +126,8 @@ export function headParts(L, h = '', faceOver = false) {
 // 249: the sleeve of an arm raised over the head: [colour, pattern] of the outermost cloth on the arm; a dress bares it.
 function raisedSleeve(p, L) {
   const pat = (k) => (PATTERNS[k] ? [k] : []);
-  if (L.jacket === 'cardigan' || (L.jacket === 'coat' && p.acc)) return [p.acc || APRON, ...pat(p.accPattern)];
+  const over = jacketSleeve(p, L.jacket);
+  if (over) return [over, ...pat(p.accPattern)];
   if (L.outfit === 'dress') return [p.skin];
   const own = TOPS[L.top]?.sleeve;
   return own ? [own] : [p.shirt, ...pat(p.shirtPattern)];

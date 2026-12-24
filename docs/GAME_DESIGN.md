@@ -304,7 +304,7 @@ Tailoring as in Stardew: at the sewing machine one cloth plus one item makes the
 | Slot | Pieces (item that makes it) |
 |---|---|
 | Shirts | Linen shirt (cloth), berry smock (sunberry), harvest jumper (pumpkin), fern-green shirt (wild leek), sailor shirt (carp), frost knit (ice moss), rose blouse (rosehip), honey vest (melon), wisp-silk shirt (wisp silk). 249: each its own cut; dye and pattern leave the trims |
-| Jacket (180e1, worn over the shirt and the legs) | Wool cardigan (wool; v224, worn open over your own shirt; a shirt before 180e1), down coat (duck feather), work apron (potato), plum waistcoat (plum) |
+| Jacket (180e1, worn over the shirt and the legs) | Wool cardigan (wool; v224, worn open over your own shirt; a shirt before 180e1), down coat (duck feather), work apron (potato), plum waistcoat (plum). 251: each its own cut; an apron and a waistcoat show the shirt's sleeves; dye and pattern leave the Frostlight coat's fur |
 | Trousers | Canvas (wood), blue work (cucumber), moss (wild thyme), rust (iron ore), cream (egg); 180e1, in their place: kale overalls (kale), cream sundress (goat milk; colours the shirt too, as one piece), hazel skirt (wild hazelnut), corn shorts (sweet corn) |
 | Hats | Straw hat (you start with it), red cap (radish), Hollow beanie (Hollow cap), sorrel garland (wood sorrel), gel top hat (slime gel), bucket hat (snap pea), ranger hat (hardwood), angler hat (trout) |
 | Shoes (defense) | Rope sandals 1 (fiber), work boots 2 (copper ore), field boots 3 (stone), iron-toe boots 4 (storm cell) |

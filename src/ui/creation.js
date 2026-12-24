@@ -12,7 +12,7 @@ import { letterPadHtml, wireLetterPad } from './letterpad.js';
 import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
-import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, EYE_INK, JEWEL, lookOf } from '../data/people.js';
+import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, JACKETS, STARTER_JACKETS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, EYE_INK, JEWEL, lookOf } from '../data/people.js';
 import { drawPerson, drawPet } from '../render/sprites.js';
 import { onSheet } from '../render/sheets.js';
 import { PERSON } from '../data/person.js';   // 182a: the preview fits the sheet's frame
@@ -30,7 +30,7 @@ export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', yo
 const FACE_PARTS = { eyes: ['Eyes', EYES], brows: ['Brows', BROWS], nose: ['Nose', NOSES], mouth: ['Mouth', MOUTHS], face: ['Face shape', FACES] };
 const NONE = { eyes: null, brows: 'None', nose: 'None', mouth: 'None', face: 'Oval' };   // eyes always have a style
 const LEGS = Object.keys(OUTFITS).filter((k) => !JACKETS.includes(k));   // 180e1: dress, overalls, skirt, shorts
-const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: JACKETS, legs: LEGS, patterns: Object.keys(PATTERNS), glasses: Object.keys(GLASSES), earrings: Object.keys(EARRINGS), necklaces: Object.keys(NECKLACES) };   // 180c: tones; 180d: bodies; 180e1: clothes
+const FACE_KEYS = { eyes: Object.keys(EYES), brows: Object.keys(BROWS), nose: Object.keys(NOSES), mouth: Object.keys(MOUTHS), face: Object.keys(FACES), marks: Object.keys(MARKS), tones: Object.keys(HAIR_TONES), bodies: Object.keys(BODY_TYPES), jackets: STARTER_JACKETS, legs: LEGS, patterns: Object.keys(PATTERNS), glasses: Object.keys(GLASSES), earrings: Object.keys(EARRINGS), necklaces: Object.keys(NECKLACES) };   // 180c: tones; 180d: bodies; 180e1: clothes
 const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Right side', up: 'Back', left: 'Left side' };
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
@@ -192,7 +192,7 @@ export function openCreation(atMirror = false, partner = false) {
         <div data-cpanel="clothes">
           ${swatches('shirt', 'Shirt')}${patterns('shirtPattern')}${swatches('pants', 'Trousers')}${patterns('pantsPattern')}${swatches('shoes', 'Shoes')}
           <div class="pick"><span>On your legs</span><button data-look="outfit" data-v="">Trousers</button>${LEGS.map((k) => `<button data-look="outfit" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
-          <div class="pick"><span>Over your shirt</span><button data-look="jacket" data-v="">Nothing</button>${JACKETS.map((k) => `<button data-look="jacket" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
+          <div class="pick"><span>Over your shirt</span><button data-look="jacket" data-v="">Nothing</button>${STARTER_JACKETS.map((k) => `<button data-look="jacket" data-v="${k}">${OUTFITS[k]}</button>`).join('')}</div>
           ${swatches('acc', 'Jacket colour')}${patterns('accPattern')}
           <p class="role">A dress takes the shirt's colour; overalls, a skirt or shorts the trousers'.${p2 ? '' : ' You own a straw hat; put it on from the Wardrobe tab of your bag. More clothes are sewn at a sewing machine.'}</p>
         </div>

@@ -45,8 +45,8 @@ test('a dress colours the shirt as one piece; a coat takes its own colour, or th
   wear('pants', 'sundress'); wear('jacket', 'downcoat');
   const pal = outfitPal(S.profile, S.outfit);
   assert.equal(pal.shirt, CLOTHES.sundress.color);
-  const coat = Object.fromEntries(personParts(pal).body)['outfit:coat|shirt'];
-  assert.equal(coat, CLOTHES.downcoat.color);
+  assert.equal(Object.fromEntries(personParts(pal).body)['outfit:downcoat|acc'], CLOTHES.downcoat.color);   // 251: a drawing of its own
+  assert.equal(Object.fromEntries(personParts({ ...base, jacket: 'coat', acc: '#6e5a46' }).body)['outfit:coat|shirt'], '#6e5a46', 'the creator\'s long coat');
   assert.equal(Object.fromEntries(personParts({ ...base, outfit: 'coat' }).body)['outfit:coat|shirt'], base.shirt, 'an old coat, as it was');
 });
 

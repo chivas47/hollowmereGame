@@ -1,7 +1,7 @@
 import { r } from './pixel.js';
 import { HOLDING_POSES } from '../data/holding.js';
 import { PERSON } from '../data/person.js';
-import { lookOf, TOPS } from '../data/people.js';
+import { lookOf, TOPS, jacketSleeve } from '../data/people.js';
 
 // 134a: where a person's hands are in this frame, from the feet ([dx, dy], left to right): two facing you or away,
 // the near one from the side. Taken from the sheet itself (tools/sprites/person_full.py writes PERSON.hands), on the same
@@ -54,7 +54,7 @@ function drawPixels(c, x, y, pixels, look) {
 // ---- 189: the arms that swing a weapon ----
 const LINE = '#1c1712', SHADE = 'rgba(28,23,18,.32)', SKIN = '#e8b88f';
 // A person's sleeve: the shirt's colour, or a cardigan's or coat's worn over it.
-export const sleeveOf = (look) => (look?.outfit === 'cardigan' || look?.jacket === 'cardigan' || (look?.jacket === 'coat' && look.acc) ? look.acc : TOPS[look?.top]?.sleeve || look?.shirt) || '#7a6a58';
+export const sleeveOf = (look) => (look && jacketSleeve(look, look.jacket || look.outfit)) || TOPS[look?.top]?.sleeve || look?.shirt || '#7a6a58';
 // Both arms standing still facing dir, from the sheet's hands: { main, off }, each { shoulder: [x, y], hand: [x, y, w, h],
 // the box its resting hand fills (null out of sight) } in px from the feet. main is the one that holds things (HAND_ANCHORS' side).
 export function armsOf(look, dir) {
