@@ -5,6 +5,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { BARN } from '../data/upgrades.js';
 import { drawAnimal, drawHeart } from '../render/sprites.js';
 import { placeBuilding } from './sites.js';
@@ -75,8 +76,8 @@ addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) 
   },
 }))));
 
-// Petting. Priority 94: just below chickens (95), above everything on the ground.
-addInteraction(94, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
+// Petting. USE.barnAnimal: just below chickens (coopAnimal), above everything on the ground.
+addInteraction(USE.barnAnimal, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (!barnBuilt() || mapId !== pen?.map) return false;
   const i = pick(herd, G.S.animals, tx, ty);
   if (i < 0) return false;
@@ -94,7 +95,7 @@ addInteraction(94, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, 
 });
 
 // 137e: what Use does, so an animal beside a stall or the trough is petted, not the stall looked at (systems/reach.js).
-addPrompt(94, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
+addPrompt(USE.barnAnimal, (ctx) => { if (tendsSoil(ctx)) return null; const { tx, ty, mapId } = ctx;
   if (!barnBuilt() || mapId !== pen?.map) return null;
   const st = G.S.animals[pick(herd, G.S.animals, tx, ty)];
   return st && !handPetted(st) ? `Pet ${st.name}` : null;

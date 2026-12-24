@@ -5,7 +5,7 @@ import { runUpdaters } from './core/registry.js';
 import { load, merge } from './core/state.js';
 import { draw } from './render/renderer.js';
 
-// Systems (order of import does not matter; priorities live in each file)
+// Systems (order of import does not matter: who answers Use first is data/useOrder.js)
 import './systems/layouts.js';   // first: rebuilds the farm grid before other systems write into it
 import './systems/sites.js';     // second: moves building footprints and writes building tiles
 import './systems/player.js';

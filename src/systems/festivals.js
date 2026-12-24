@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID, MAZE } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
 import { playerTile, placePlayer } from './world.js';
@@ -95,7 +96,7 @@ on('day:start', (report) => {
   }
 });
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'village' || tile !== 'J') return false;
   const f = festivalToday();
   if (f && festivalOpen()) { emit('ui:festival', f); return true; }
@@ -214,7 +215,7 @@ export function openMazeChest() {
   changed();
   return f.maze.prize;
 }
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'maze' || tile !== '$') return false;
   openMazeChest();
   return true;

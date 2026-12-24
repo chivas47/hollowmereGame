@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
@@ -107,8 +108,8 @@ export function buyHat(k) {
   return true;
 }
 
-// Facing the pet: a pat, or its dialog once patted. Priority 96: just above chickens (95).
-addInteraction(96, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
+// Facing the pet: a pat, or its dialog once patted. USE.pet: just above chickens (coopAnimal).
+addInteraction(USE.pet, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (mapId !== 'farm' || !G.S.pet) return false;
   const t = tileOf(pos.x, pos.y);
   if (t.tx !== tx || t.ty !== ty) return false;
@@ -116,8 +117,8 @@ addInteraction(96, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, 
   return true;
 });
 
-// The bowl: the can fills it, anything else shows the pet. Priority 72, the band for things you open.
-addInteraction(72, ({ tile, mapId, item }) => {
+// The bowl: the can fills it, anything else shows the pet. USE.fixture, the band for things you open.
+addInteraction(USE.fixture, ({ tile, mapId, item }) => {
   if (tile !== 'b' || mapId !== 'farm' || !G.S.pet) return false;
   if (item === 'can') fillBowl(); else emit('ui:pet');
   return true;

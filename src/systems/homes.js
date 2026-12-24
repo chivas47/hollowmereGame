@@ -3,6 +3,7 @@
 import { G } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { fmtTime, today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { HOMES, homeMap, homeEntry, HOME_OPEN, livesWith } from '../data/homes.js';
@@ -32,8 +33,8 @@ function shutWhy(id) {
   return `The door is locked. ${nameOf(id)} keeps it open from ${fmtTime(HOME_OPEN.from)} to ${fmtTime(HOME_OPEN.to)}.`;
 }
 
-// Priority 72, the band for things you open.
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+// USE.fixture, the band for things you open.
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (tile !== 'V') return false;
   if (!cottageDoorAt(mapId, tx, ty)) { if (cottageAt(mapId, tx, ty)) { notify('The door is in the middle.'); return true; } return false; }
   const id = cottageDoorAt(mapId, tx, ty);
@@ -51,4 +52,4 @@ addInteraction(72, ({ tx, ty, tile, mapId }) => {
 
 // v98: their rooms are drawn, and looked at, by systems/venues.js with every other floor plan.
 
-addPrompt(72, ({ tx, ty, tile, mapId }) => { const id = tile === 'V' && cottageDoorAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112
+addPrompt(USE.fixture, ({ tx, ty, tile, mapId }) => { const id = tile === 'V' && cottageDoorAt(mapId, tx, ty); return id ? `Knock at ${nameOf(id)}'s` : null; });   // v112

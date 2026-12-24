@@ -6,6 +6,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { VIGNETTES, VIGNETTE, VIGNETTE_PATH, feetOf } from '../data/vignettes.js';
@@ -37,8 +38,8 @@ export function words(v, season = today().season, { day = G.S?.day || 1, time = 
   return `${text} ${v.lines[i % n]}`;
 }
 
-// Priority 73, with the signs.
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+// USE.ownUse, with the signs.
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (!isTile(tile)) return false;
   const v = here(mapId, tx, ty);
   if (!v) return false;
@@ -177,4 +178,4 @@ addEntities(() => {
   }));
 });
 
-addPrompt(73, ({ tx, ty, tile, mapId }) => (isTile(tile) && here(mapId, tx, ty) ? here(mapId, tx, ty).use || 'Look' : null));   // v112
+addPrompt(USE.ownUse, ({ tx, ty, tile, mapId }) => (isTile(tile) && here(mapId, tx, ty) ? here(mapId, tx, ty).use || 'Look' : null));   // v112

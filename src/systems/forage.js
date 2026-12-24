@@ -2,6 +2,7 @@
 import { G, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { FORAGE, FORAGE_PER_DAY, WILD_WEEDS } from '../data/forage.js';
 import { MIST } from '../data/weather.js';
@@ -112,8 +113,8 @@ on('game:loaded', () => {
   markWeeds();
 });
 
-// Picking up forage. Priority 59: above the sword (58), so a weapon in hand picks a wild plant up instead of swinging at it.
-addInteraction(59, ({ tx, ty, mapId }) => {
+// Picking up forage. USE.gather: above the sword (weapon), so a weapon in hand picks a wild plant up instead of swinging at it.
+addInteraction(USE.gather, ({ tx, ty, mapId }) => {
   if (mapId !== AREA) return false;
   const i = G.S.forage.findIndex((f) => f.x === tx && f.y === ty);
   if (i < 0) return false;
@@ -125,13 +126,13 @@ addInteraction(59, ({ tx, ty, mapId }) => {
   changed();
   return true;
 });
-addInteraction(45, ({ tile, mapId, item }) => {
+addInteraction(USE.noSoil, ({ tile, mapId, item }) => {
   if (mapId === AREA && tile === 'g' && item === 'hoe') { notify('The ground here is too rooty to farm.'); return true; }
   return false;
 });
 
-// Priority 61: above the sword (58), so any tool cuts a weed in the Wilds.
-addInteraction(61, ({ tx, ty, mapId, item }) => {
+// USE.weed: above the sword (weapon), so any tool cuts a weed in the Wilds.
+addInteraction(USE.weed, ({ tx, ty, mapId, item }) => {
   if (mapId !== AREA || !['hoe', 'sword', 'axe', 'pick'].includes(item) || !cutWildWeed(tx, ty)) return false;
   notify('Cut the weeds: +1 fiber.');
   return true;
@@ -139,7 +140,7 @@ addInteraction(61, ({ tx, ty, mapId, item }) => {
 
 addLayer(10, (c) => { if (mapNow() === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds', SEASON_WASH.weeds[today().season])); G.S.forage.forEach((f) => drawForage(c, f)); } });
 
-addPrompt(59, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
+addPrompt(USE.gather, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
   const f = mapId === AREA && G.S.forage.find((q) => q.x === tx && q.y === ty);
   return f ? `Pick up ${FORAGE[f.type].name}` : null;
 });

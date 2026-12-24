@@ -3,6 +3,7 @@
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
 import { COACH, OASIS, DESERT_TRADES, CASINO } from '../data/desert.js';
 import { CROPS } from '../data/crops.js';
@@ -30,7 +31,7 @@ export function rideHome() {
   return true;
 }
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile !== '0') return false;
   if (mapId === 'desert') { rideHome(); return true; }
   if (mapId !== 'town') return false;
@@ -39,7 +40,7 @@ addInteraction(72, ({ tile, mapId }) => {
   emit('ui:coach');
   return true;
 });
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'desert') return false;
   if (tile === '3') { emit('ui:dtrader'); return true; }
   return false;

@@ -6,6 +6,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { CROPS, GIANT } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -52,8 +53,8 @@ on('day:start', (report) => {
   report.giants = made;
 });
 
-// Priority 59: above the sword (58), so any tool aimed at a giant reaches it.
-addInteraction(59, ({ tx, ty, mapId, item }) => {
+// USE.gather: above the sword (weapon), so any tool aimed at a giant reaches it.
+addInteraction(USE.gather, ({ tx, ty, mapId, item }) => {
   if (mapId !== 'farm') return false;
   const k = giantAt(tx, ty);
   if (!k) return false;

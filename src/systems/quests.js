@@ -3,6 +3,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { PRODUCE } from '../data/crops.js';
 import { FORAGE } from '../data/forage.js';
@@ -75,7 +76,7 @@ export function deliver(id) {
   return true;
 }
 
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'village' || tile !== 'Q') return false;
   emit('ui:board');
   return true;

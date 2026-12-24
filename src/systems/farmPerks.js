@@ -4,6 +4,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS, farmGrid } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
@@ -69,8 +70,8 @@ on('season:changed', () => {
   }
 });
 
-// Farm forage. Priority 59: above farming (50), which would till the grass under it, and the sword (58), which would swing.
-addInteraction(59, ({ tx, ty, mapId }) => {
+// Farm forage. USE.gather: above farming (soil), which would till the grass under it, and the sword (weapon), which would swing.
+addInteraction(USE.gather, ({ tx, ty, mapId }) => {
   if (mapId !== 'farm' || !G.S.farmForage?.length) return false;
   const i = G.S.farmForage.findIndex((f) => f.x === tx && f.y === ty);
   if (i < 0) return false;

@@ -4,6 +4,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
 import { addInteraction, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { SIGNS, SIGN } from '../data/signs.js';
@@ -23,8 +24,8 @@ on('game:loaded', apply);
 const signAt = (mapId, x, y) => (SIGNS[mapId] || []).find((s) => s.x === x && s.y === y && MAPS[mapId].grid[y][x] === SIGN);
 const words = (s) => (s.after && G.S.shortcuts?.[s.after.shortcut] ? s.after.text : s.text).replaceAll('{farm}', G.S.profile?.farm || DEFAULT_PROFILE.farm);
 
-// Priority 73, with chests and the player's own signs (storage.js).
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+// USE.ownUse, with chests and the player's own signs (storage.js).
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (tile !== SIGN) return false;
   const s = signAt(mapId, tx, ty);
   if (!s) return false;
@@ -60,4 +61,4 @@ addEntities(() => {
   }));
 });
 
-addPrompt(73, ({ tx, ty, tile, mapId }) => (tile === SIGN && signAt(mapId, tx, ty) ? 'Read the sign' : null));   // v112
+addPrompt(USE.ownUse, ({ tx, ty, tile, mapId }) => (tile === SIGN && signAt(mapId, tx, ty) ? 'Read the sign' : null));   // v112

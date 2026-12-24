@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
@@ -186,7 +187,7 @@ on('monster:slain', ({ kind, map }) => {
   changed();
 });
 
-addPrompt(72, ({ tile, mapId }) => (mapId === 'mine' && tile === CAMPFIRE.tile ? 'Rest by the fire' : null));   // v367
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId === 'mine' && tile === CAMPFIRE.tile ? 'Rest by the fire' : null));   // v367
 // v367: the campfire at a band's camp: health back to full once a day, for half an hour. v383: each zone keeps its own
 // day (data/zones.js camp), and a camp gives back its landmark's heal of your health (the Cavern's: half).
 export function restAtFire() {
@@ -278,7 +279,7 @@ export function fallDown(drop = CAVERN.shaftDrop, hurt = CAVERN.shaftHurt) {
   notify(`You drop ${n} floors, to ${MAPS.mine.name}.`);
 }
 
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (tile === 'M') { emit('ui:mineEntrance'); return true; }
   if (mapId !== 'mine') return false;
   if (tile === CAMPFIRE.tile) { restAtFire(); return true; }   // v367
@@ -329,7 +330,7 @@ export function breakRock(tx, ty, quiet = false) {
   return true;
 }
 
-addInteraction(66, ({ tx, ty, tile, item, mapId }) => {
+addInteraction(USE.mineRock, ({ tx, ty, tile, item, mapId }) => {
   if (mapId !== 'mine' || item !== 'pick') return false;
   if (tile === CRACK) return hitCrack(tx, ty);   // v366: the Rootways' cracked walls
   if (!ROCKS[tile]) { notify('Nothing to break there.'); return true; }
@@ -388,14 +389,14 @@ export function prayAtAltar() {
   changed();
   return true;
 }
-addInteraction(73, ({ tx, ty, tile, mapId }) => {
+addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (mapId !== 'mine') return false;
   if (tile === CRYPT.brazier) { lightBrazier(tx, ty); return true; }
   if (tile === CRYPT.lit) { notify('The brazier burns steadily.'); return true; }
   if (tile === CRYPT.altar && MINE.special === 'landmark') { prayAtAltar(); return true; }
   return false;
 });
-addPrompt(73, ({ tile, mapId }) => (mapId !== 'mine' ? null : tile === CRYPT.brazier ? 'Light the brazier (1 coal)' : tile === CRYPT.altar && MINE.special === 'landmark' ? 'Pray at the altar' : null));
+addPrompt(USE.ownUse, ({ tile, mapId }) => (mapId !== 'mine' ? null : tile === CRYPT.brazier ? 'Light the brazier (1 coal)' : tile === CRYPT.altar && MINE.special === 'landmark' ? 'Pray at the altar' : null));
 
 // The mine's dark, through the lighting engine (systems/lighting.js). Roadmap 163: the ring of dark round you, its
 // reach and colour by band (data/caveMood.js RING, dark), lifted round what glows (systems/caveLight.js). v370: a dark

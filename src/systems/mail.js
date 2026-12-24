@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { LETTERS, MAILBOX } from '../data/mail.js';
 import { hearts } from './npcs.js';
@@ -29,7 +30,7 @@ export function readLetter() {
   return l || null;
 }
 
-addInteraction(71, ({ tile, tx, ty, mapId }) => {
+addInteraction(USE.furnishing, ({ tile, tx, ty, mapId }) => {
   if (mapId !== 'farm' || tile !== 'H' || tx !== MAILBOX.x || ty !== MAILBOX.y) return false;
   if (!G.S.mail.length) { notify('The mailbox is empty.'); return true; }
   emit('ui:mail', readLetter());

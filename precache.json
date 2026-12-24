@@ -318,6 +318,7 @@
  "src/data/monsterSheet.js",
  "src/systems/routes.js",
  "src/data/upgrades.js",
+ "src/data/useOrder.js",
  "src/data/clearing.js",
  "src/data/ponds.js",
  "src/data/helpers.js",

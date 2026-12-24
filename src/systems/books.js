@@ -5,6 +5,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { BOOKS, BOOK_XP, BOOK_FIND, MASTERY_XP, PERKS, SHRINE } from '../data/books.js';
 import { SKILLS, levelFor } from '../data/skills.js';
 import { DISHES } from '../data/cooking.js';
@@ -67,7 +68,7 @@ export function claimPerk(skill) {
 }
 
 // The shrine door in the Wilds opens with mastery; facing a pedestal claims its perk.
-addInteraction(72, ({ tx, tile, mapId }) => {
+addInteraction(USE.fixture, ({ tx, tile, mapId }) => {
   if (mapId === 'wilds' && tile === '@') {
     if (!masteryOpen()) { notify('A stone door with six carvings: a sprout, a leaf, a fish, a pick, a blade and a horn. It will not move until every skill is at its peak.'); return true; }
     placePlayer('shrine', 11, 11, 'up');

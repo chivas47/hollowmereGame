@@ -6,6 +6,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { HALL, WING_SPOTS as SPOT, PLAQUE, WING, CART, CART_ROOM, CART_STOPS } from '../data/wing.js';
@@ -49,7 +50,7 @@ on('game:loaded', () => { key = null; });
 
 // ---- Facing things: the plaque reads, the rubble and crates describe themselves, a cart offers a ride ----
 const at = (s, mapId, x, y) => s.map === mapId && s.x === x && s.y === y;
-addInteraction(72, ({ tx, ty, tile, mapId }) => {
+addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   if (tile === CART) {
     const from = Object.entries(CART_STOPS).find(([, s]) => at(s, mapId, tx, ty));
     if (!from) return false;

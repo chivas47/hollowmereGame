@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
@@ -72,14 +73,14 @@ export function pickAreaForage(map, x, y) {
   return true;
 }
 
-addInteraction(59, ({ tx, ty, mapId }) => !!AREAS[mapId] && pickAreaForage(mapId, tx, ty));   // 59: above the sword (58), so a weapon in hand picks forage up
+addInteraction(USE.gather, ({ tx, ty, mapId }) => !!AREAS[mapId] && pickAreaForage(mapId, tx, ty));   // 59: above the sword (weapon), so a weapon in hand picks forage up
 addLayer(10, (c) => { const list = G.S.areaForage?.[mapNow()]; if (list) list.forEach((f) => { if (!f.pool) drawForage(c, f); }); });
 
-// 211: the rock pool's catch, above the sight itself (73), from either of its tiles; then the pool reads as it did.
+// 211: the rock pool's catch, above the sight itself (ownUse), from either of its tiles; then the pool reads as it did.
 const inPool = () => G.S.areaForage?.beach?.find((f) => f.pool);
 const atPool = (mapId, x, y) => mapId === 'beach' && y === ROCKPOOL.y && x >= ROCKPOOL.x && x < ROCKPOOL.x + ROCKPOOL.w && inPool();
-addInteraction(74, ({ tx, ty, mapId }) => !!atPool(mapId, tx, ty) && pickAreaForage('beach', ROCKPOOL.x, ROCKPOOL.y));
-addPrompt(74, ({ tx, ty, mapId }) => (atPool(mapId, tx, ty) ? 'Reach into the pool' : null));
+addInteraction(USE.onTop, ({ tx, ty, mapId }) => !!atPool(mapId, tx, ty) && pickAreaForage('beach', ROCKPOOL.x, ROCKPOOL.y));
+addPrompt(USE.onTop, ({ tx, ty, mapId }) => (atPool(mapId, tx, ty) ? 'Reach into the pool' : null));
 addEntities(() => {
   const f = mapNow() === 'beach' && inPool();
   return f ? [{ y: ROCKPOOL.y * T + 14.5, draw: (c) => drawForageArt(c, ROCKPOOL.x * T + 4, ROCKPOOL.y * T - 2, f.type) }] : [];

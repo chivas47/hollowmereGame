@@ -6,6 +6,7 @@ import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addWorldUpdater } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { MACHINES } from '../data/crafting.js';
@@ -66,5 +67,5 @@ export function smelt() {
   changed();
   return n;
 }
-addInteraction(73, ({ tile, mapId }) => { if (mapId !== 'mine' || tile !== LAVA.smelter) return false; smelt(); return true; });
-addPrompt(73, ({ tile, mapId }) => (mapId === 'mine' && tile === LAVA.smelter ? 'Use the smelter' : null));
+addInteraction(USE.ownUse, ({ tile, mapId }) => { if (mapId !== 'mine' || tile !== LAVA.smelter) return false; smelt(); return true; });
+addPrompt(USE.ownUse, ({ tile, mapId }) => (mapId === 'mine' && tile === LAVA.smelter ? 'Use the smelter' : null));

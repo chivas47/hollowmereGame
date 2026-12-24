@@ -5,6 +5,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater, addLayer, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { rng, r } from '../render/pixel.js';
 import { drawGoodsTrain, LONG } from '../render/trainArt.js';
@@ -56,9 +57,9 @@ export function pickDrop(tx, ty) {
   return true;
 }
 
-// Priority 73, ahead of the tools' Use on open grass.
-addInteraction(73, ({ tx, ty, mapId }) => mapId === TRAIN.map && pickDrop(tx, ty));
-addPrompt(73, ({ tx, ty, mapId }) => (mapId === TRAIN.map && dropAt(tx, ty) >= 0 ? 'Pick up what fell off the train' : null));
+// USE.ownUse, ahead of the tools' Use on open grass.
+addInteraction(USE.ownUse, ({ tx, ty, mapId }) => mapId === TRAIN.map && pickDrop(tx, ty));
+addPrompt(USE.ownUse, ({ tx, ty, mapId }) => (mapId === TRAIN.map && dropAt(tx, ty) >= 0 ? 'Pick up what fell off the train' : null));
 
 // The parcels by the track (v180: the train is drawn with the people, below).
 addLayer(11, (c) => {

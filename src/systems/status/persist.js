@@ -3,6 +3,7 @@
 // moment: a stun, a burst of speed) or one with broken numbers is dropped, never guessed at.
 import { statusDef, behavior } from './registry.js';
 import { seenSeq } from './statusSet.js';
+import './behaviors.js';   // 237: a saved record needs them, and core/state.js may load a save before systems/status/index.js runs
 
 const num = (v) => (v === null ? null : Number.isFinite(v) ? v : undefined);
 export function loadRecords(list) {

@@ -8,6 +8,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { STABLE } from '../data/upgrades.js';
 import { OUTDOORS } from '../data/weather.js';
 import { drawHorse } from '../render/sprites.js';
@@ -86,8 +87,8 @@ export function whistle() {
   return true;
 }
 
-// Getting off: any Use while riding. Priority 199, just below a fishing line (200).
-addInteraction(199, () => {
+// Getting off: any Use while riding. USE.riding, just below a fishing line.
+addInteraction(USE.riding, () => {
   if (!mine()) return false;
   setMine(false);
   const S = me(); Object.assign(S.horse, { map: S.map, x: S.x, y: S.y + 2, dir: S.dir });
@@ -96,8 +97,8 @@ addInteraction(199, () => {
   return true;
 });
 
-// Getting on: face the horse. Priority 97, above pets and chickens.
-addInteraction(97, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
+// Getting on: face the horse. USE.horse, above pets and chickens.
+addInteraction(USE.horse, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   const h = G.S.horse;
   if (!h || h.map !== mapId || rider()) return false;
   const t = tileOf(h.x, h.y);

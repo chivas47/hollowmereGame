@@ -4,6 +4,7 @@
 import { G } from '../core/game.js';
 import { changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
 import { ICE } from '../data/hollow.js';
@@ -16,7 +17,7 @@ export const iceAt = (map, px, py) => { const { tx, ty } = tileOf(px, py); retur
 export { grips } from './gear.js';   // v398: the boots worn as gear (systems/gear.js)
 
 // The cleats' peg by the Frozen Lake: take them once; after that it hangs empty.
-addInteraction(73, ({ tile, mapId }) => {
+addInteraction(USE.ownUse, ({ tile, mapId }) => {
   if (mapId !== 'mine' || (tile !== ICE.peg && tile !== ICE.pegEmpty)) return false;
   if (tile === ICE.pegEmpty || G.S.wardrobe[ICE.cleats]) { notify('The peg is empty. The cleats are yours now.'); return true; }
   giveFind(ICE.cleats, 'On the old miners\' peg you found');
@@ -27,4 +28,4 @@ addInteraction(73, ({ tile, mapId }) => {
   changed();
   return true;
 });
-addPrompt(73, ({ tile, mapId }) => (mapId === 'mine' && tile === ICE.peg && !G.S.wardrobe[ICE.cleats] ? 'Take the cleats' : null));
+addPrompt(USE.ownUse, ({ tile, mapId }) => (mapId === 'mine' && tile === ICE.peg && !G.S.wardrobe[ICE.cleats] ? 'Take the cleats' : null));

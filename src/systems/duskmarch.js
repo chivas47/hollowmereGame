@@ -8,6 +8,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { drawMood } from '../render/dusk.js';
 import { MAPS, sizeOf } from '../data/maps.js';
@@ -62,9 +63,9 @@ on('swing', ({ map, x, y, reach }) => {
   if (cut.length) { emit('sfx', 'rustle'); retile(map, cut); changed(); }   // v381: repaints the cut clumps only
 });
 
-// Facing a clump without a weapon in hand: say how to get through. Sits with farm debris (62), above the sword (58),
+// Facing a clump without a weapon in hand: say how to get through. Sits with farm debris, above the sword (weapon),
 // which it lets through.
-addInteraction(62, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   if (item === 'sword' || MAPS[mapId]?.grid[ty]?.[tx] !== WEED) return false;
   notify('Thick weeds block the way. Swing your weapon (slot 5) to cut through.');
   return true;

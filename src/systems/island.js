@@ -3,6 +3,7 @@
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
 import { BOAT } from '../data/island.js';
 import { fmtTime } from '../core/time.js';
@@ -35,7 +36,7 @@ export function sailHome() {
   changed();
   return true;
 }
-addInteraction(72, ({ tile, mapId }) => {
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile !== '4') return false;
   if (mapId === 'island') { sailHome(); return true; }
   if (mapId !== 'beach') return false;

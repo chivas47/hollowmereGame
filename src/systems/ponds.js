@@ -6,6 +6,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { T } from '../core/constants.js';
 import { drawPondLife, drawSlimes } from '../render/sprites.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
@@ -92,8 +93,8 @@ on('day:end', (report) => {
   emit('world:changed', 'farm');
 });
 
-// Priority 72, the band for things you open. The watering can fills the slime pen's trough.
-addInteraction(72, ({ tile, mapId, item }) => {
+// USE.fixture, the band for things you open. The watering can fills the slime pen's trough.
+addInteraction(USE.fixture, ({ tile, mapId, item }) => {
   if (mapId !== 'farm' || (tile !== 'u' && tile !== 'j')) return false;
   const key = tile === 'u' ? 'pond' : 'slimepen';
   if (!built(key)) { notify(`Bram is still building the ${key === 'pond' ? 'fish pond' : 'slime pen'}.`); return true; }

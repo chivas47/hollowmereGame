@@ -5,6 +5,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE } from '../data/minerals.js';
@@ -61,8 +62,8 @@ on('game:loaded', applyBridge);
 on('game:reset', applyBridge);
 // v240: the morning it is mended, a cutscene shows the crew finishing (data/cutscenes.js); the notice follows it.
 on('day:start', () => { if (mendBridge()) { applyBridge(); changed(); if (!playCutscene('bridge', { then: () => notify(B.done) })) notify(B.done); } });
-// Facing the broken bridge, with anything: what would mend it. Priority 62, beside the shortcut trunks.
-addInteraction(62, ({ tx, ty, mapId }) => {
+// Facing the broken bridge, with anything: what would mend it. USE.debris, beside the shortcut trunks.
+addInteraction(USE.debris, ({ tx, ty, mapId }) => {
   if (mapId !== B.map || tx !== B.x || ty !== B.y || bridgeOpen()) return false;
   notify(roomDone(B.room) ? 'A crew has started on the bridge. It should be mended by morning.' : B.hint);
   return true;
@@ -96,7 +97,7 @@ function breakQuarryRock(x, y, r) {
   changed();
 }
 
-addInteraction(66, ({ tx, ty, mapId, item }) => {
+addInteraction(USE.mineRock, ({ tx, ty, mapId, item }) => {
   if (mapId !== MAP || item !== 'pick') return false;
   if (!hitQuarryRock(tx, ty)) notify('Nothing to break there.');
   return true;

@@ -8,6 +8,7 @@
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { DISHES, TV_RECIPES, HEALTH_PER_ENERGY, LUCK, WISHFRUIT } from '../data/cooking.js';
 import { RAW_FOOD } from '../data/food.js';
 import { ITEMS } from '../data/items.js';
@@ -111,8 +112,8 @@ export function tvShow() {
 }
 export const fortune = (l) => (l > 0.07 ? 'The spirits are very happy today.' : l > 0.02 ? 'The spirits are in good humour today.' : l >= -0.02 ? 'The spirits feel neutral today.' : l >= -0.07 ? 'The spirits are somewhat annoyed today.' : 'The spirits are very displeased today.');
 
-// Stove and fridge. Priority 71: above the farmhouse's flavour lines (70).
-addInteraction(71, ({ tile, mapId }) => {
+// Stove and fridge. USE.furnishing: above the farmhouse's flavour lines (building).
+addInteraction(USE.furnishing, ({ tile, mapId }) => {
   if (mapId !== 'house' || (tile !== 'o' && tile !== 'n')) return false;
   emit(tile === 'o' ? 'ui:cook' : 'ui:fridge');
   return true;

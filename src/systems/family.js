@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addEntities } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { NPCS } from '../data/npcs.js';
 import { CHILD, CHILD_NAMES, DIVORCE } from '../data/family.js';
 import { drawChild } from '../render/sprites.js';
@@ -52,7 +53,7 @@ export function childAt(i) {
 addEntities(() => (mapNow() !== 'house' ? [] : G.S.children.map((c, i) => { const p = childAt(i); const st = stageOf(c); return { y: p.y * T + 13, shadow: st === 'baby' ? null : casterOf(st === 'crawler' ? 'crawler' : 'child', p.x * T + 8, p.y * T + 13), draw: (g) => drawChild(g, p.x * T + 8, p.y * T + 13, stageOf(c), i) }; })));
 
 // A daily hug (Stardew: talk to a child each day).
-addInteraction(98, ({ tx, ty, mapId }) => {
+addInteraction(USE.child, ({ tx, ty, mapId }) => {
   if (mapId !== 'house') return false;
   const i = G.S.children.findIndex((c, k) => { const p = childAt(k); return p.x === tx && p.y === ty; });
   if (i < 0) return false;

@@ -7,6 +7,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { venueMap } from '../data/venues.js';
@@ -271,7 +272,7 @@ export function openSarcophagus() {
 
 const SEAL_SAYS = { ossuary: 'a SKULL (west)', levers: 'a BELL (east)', gallery: 'a BROKEN FLOOR (north-east)' };
 const greatSays = () => `The great gate is held by three seals of black wax. Unbroken: ${seals(C()).filter(([, b]) => !b).map(([k]) => SEAL_SAYS[k]).join(', ')}.`;
-addInteraction(64, ({ tx, ty, mapId }) => {
+addInteraction(USE.landmark, ({ tx, ty, mapId }) => {
   const t = MAPS[mapId]?.grid[ty]?.[tx];
   if (mapId === 'tangle' && (t === CHEST || t === CHEST_OPEN) && tx === CRYPT.chest.x && ty === CRYPT.chest.y) { openChest(); return true; }
   if (mapId === 'gloamwood' && STONE.tiles.some(([x, y]) => x === tx && y === ty)) { tryStone(); return true; }

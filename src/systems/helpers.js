@@ -7,6 +7,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
 import { drawCaveLife } from '../render/sprites.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
@@ -65,8 +66,8 @@ export function useCharm() {
   return true;
 }
 
-// Priority 57: above planting cones (56) and placing (55), so the kit uses a charm wherever you face.
-addInteraction(57, ({ item }) => {
+// USE.thrown: above planting cones and placing, so the kit uses a charm wherever you face.
+addInteraction(USE.thrown, ({ item }) => {
   if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'charm' || !(G.S.kit[G.S.kitSel] > 0)) return false;
   useCharm();
   return true;
@@ -112,8 +113,8 @@ addLayer(25, (c) => {
   drawCaveLife(c, G.S.cave.choice, Object.values(G.S.cave.items).reduce((a, b) => a + b, 0), 11, 4);
 });
 
-// Priority 72, the band for things you open.
-addInteraction(72, ({ tile, mapId }) => {
+// USE.fixture, the band for things you open.
+addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId === 'farm' && (tile === 'e' || tile === 'd')) {
     const key = tile === 'e' ? 'wayhollow' : 'wayvillage';
     if (!built(key)) { notify('Bram is still raising the waystone.'); return true; }
