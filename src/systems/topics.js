@@ -12,6 +12,7 @@ import { VOICES, SEASON_CHANCE, PLACE_CHANCE } from '../data/voices.js';
 import { MILESTONES, VALLEY, NEGLECT } from '../data/valley.js';   // 143
 import { MONSTERS } from '../data/monsters.js';
 import { ANIMAL_TALK, SHOW_NEWS } from '../data/temperament.js';   // 147
+import { STORY_CHANCE } from '../data/stories.js';   // 244
 import { remarkAbout, yourSeasonLine } from './persona.js';   // 180g
 
 // The same 0 to 1 for a neighbour on a day (which line, whether they mention a friend).
@@ -20,10 +21,13 @@ export const pick = (day, seed, salt) => { let h = Math.imul(day * 31 + seed * 9
 // def: the speaker (data/npcs.js). ctx: { day, date: { season, d }, weather, tomorrow (a festival or null),
 // npcs (all of data/npcs.js), news (v153: systems/news.js yesterday(), or null), map (v323: where you meet them),
 // valley (143: systems/valley.js valleyTalk(), or null), animals (147: your coop and barn animals, { name, kind, temper }),
-// you (180g: your profile, for your favourite season and a word about your traits, background or favourites) }.
+// you (180g: your profile, for your favourite season and a word about your traits, background or favourites),
+// stories (244: systems/stories.js talkOfStories()), lately (244: line => was it said to you lately (systems/said.js); small
+// talk does not come round again that soon, news, birthdays and the weather still do) }.
 // Returns a line, or null.
+const never = () => false;
 // v295: their own words where they have them (data/voices.js), the shared ones otherwise.
-export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null, animals = [], you = null }) {
+export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null, animals = [], you = null, stories = [], lately = never }) {
   const born = (n) => n.birthday?.season === date.season && n.birthday.d === date.d, v = VOICES[def.id] || {};
   if (born(def)) return v.birthday || BIRTHDAY.mine[Math.floor(pick(day, def.seed, 1) * BIRTHDAY.mine.length)];
   const bday = npcs.find((n) => n.id !== def.id && born(n));
@@ -46,17 +50,18 @@ export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null,
     for (let i = 0; i < ids.length; i++) { const l = milestoneLine(def, [ids[(start + i) % ids.length]], 'memory', valley.fill); if (l) return l; }
   }
   const remark = remarkAbout(you, def.id, pick(day, def.seed, 18), pick(day, def.seed, 19));   // 180g: about you
-  if (remark) return remark;
+  if (remark && !lately(remark)) return remark;
+  const fresh = (lines, salt) => { const l = (Array.isArray(lines) ? lines : [lines]).filter((x) => x && !lately(x)); return l[Math.floor(pick(day, def.seed, salt) * l.length)] || null; };   // 244
   if (animals.length && ANIMAL_TALK.who.includes(def.id) && pick(day, def.seed, 14) < ANIMAL_TALK.chance) {   // 147: one of your animals, by name
     const a = animals[Math.floor(pick(day, def.seed, 15) * animals.length)], l = (ANIMAL_TALK[def.id] || ANIMAL_TALK.shared)[a.temper];
     if (l) return fillAnimal(l, a);
   }
-  const here = v.places?.[map];   // v323: one of their own places
-  if (here?.length && pick(day, def.seed, 7) < PLACE_CHANCE) return oneOf(here, day, def.seed, 10);
-  const about = ABOUT[def.id];
-  if (about && pick(day, def.seed, 3) < ABOUT_CHANCE) { const lines = Object.values(about); return lines[Math.floor(pick(day, def.seed, 5) * lines.length)]; }   // v295: any of their friends
-  if (season && pick(day, def.seed, 6) < SEASON_CHANCE) return season;
-  return null;
+  // small talk, the first of these that comes up today and has something you have not just heard
+  const talk = (chance, salt, lines, which) => (lines && pick(day, def.seed, salt) < chance ? fresh(lines, which) : null);
+  return talk(STORY_CHANCE, 33, stories, 34)   // 244: a story that has been told, their own or a friend's
+    || talk(PLACE_CHANCE, 7, v.places?.[map], 10)   // v323: one of their own places
+    || talk(ABOUT_CHANCE, 3, ABOUT[def.id] && Object.values(ABOUT[def.id]), 5)   // v295: any of their friends
+    || talk(SEASON_CHANCE, 6, v.season?.[date.season], 8);
 }
 
 // v323: a single line as it is, or one of a list, the same all day.
@@ -117,19 +122,22 @@ function newsLine(def, n, npcs, some) {
 // v295: the line a neighbour says from their own pool (data/npcs.js lines plus data/voices.js more) for a friendship
 // tier. Each day has two slots, the first talk and the second; the pool is dealt out in a shuffled order that changes
 // every time through, so nothing repeats until everything has been said. nth: 0 the day's first talk, 1 the second.
-export function ownLine(def, tier, day, nth = 0) {
+// 244: a line said lately (another tier's shuffle, or a pool that has just grown) is passed over for the next in the deal.
+export function ownLine(def, tier, day, nth = 0, lately = never) {
   const tierPool = (t) => [...(def.lines?.[t] || []), ...(VOICES[def.id]?.more?.[t] || [])];
-  const pool = tier === 3 ? [...tierPool(3), ...tierPool(2)] : tierPool(tier);   // v323: close lines join the 5+ pool
+  // v323: close lines join the 5+ pool. 244: and a friend still hears about the things a neighbour tells anybody
+  // (data/voices.js more; not data/npcs.js lines, which speak to a stranger), so a pool grows with every tier.
+  const pool = [...(tier === 3 ? [...tierPool(3), ...tierPool(2)] : tierPool(tier)), ...[1, 0].filter((t) => t < Math.min(tier, 2)).flatMap((t) => VOICES[def.id]?.more?.[t] || [])];
   if (!pool.length) return '';
   const at = (k) => {
     const round = Math.floor(k / pool.length), order = pool.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(pick(round, def.seed, 100 + i) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     return order[k % pool.length];
   };
-  const first = at(day * 2);
-  if (!nth) return pool[first];
-  const second = at(day * 2 + 1);
-  return pool[second === first ? (first + 1) % pool.length : second];   // a new shuffle can deal the same line twice in a day
+  const first = at(day * 2), second = nth && at(day * 2 + 1);
+  const dealt = !nth ? first : second === first ? (first + 1) % pool.length : second;   // a new shuffle can deal the same line twice in a day
+  for (let i = 0; i < pool.length; i++) { const l = pool[(dealt + i) % pool.length]; if (!lately(l)) return l; }
+  return pool[dealt];
 }
 
 // v323: which pool a neighbour talks from at h hearts: 0 strangers, 1 from 2 hearts, 2 from 5, 3 from 8 for those
