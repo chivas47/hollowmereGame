@@ -19,7 +19,10 @@ test('in the rain nobody but Juno, Kit, Ferran and Pip has a block outdoors', ()
 
 test('blocks already indoors stay as they were', () => {
   const corvin = NPCS.find((x) => x.id === 'corvin');
-  assert.deepEqual(rainDay('corvin', scheduleFor(corvin, 1)), scheduleFor(corvin, 1));
+  const inside = (list) => list.filter((b) => !OUT.has(b.map));
+  const dry = rainDay('corvin', scheduleFor(corvin, 1));
+  for (const b of inside(scheduleFor(corvin, 1))) assert.ok(dry.some((w) => JSON.stringify(w) === JSON.stringify(b)));
+  assert.ok(dry.every((b) => !OUT.has(b.map)), 'his walk to cool off waits for a dry day');
   const maren = NPCS.find((x) => x.id === 'maren'), wet = rainDay('maren', scheduleFor(maren, 1));
   const clinic = wet.find((b) => b.from === 9 * 60).map;
   assert.ok(wet.some((b) => b.map === clinic && b.from === 15 * 60 && b.to === 18 * 60), 'the clinic stays open for the colds');

@@ -1,4 +1,4 @@
-// Neighbours. path: tile waypoints walked x-first then y, so keep each leg clear of obstacles.
+// Neighbours. Where they go: data/schedules.js; who they are: data/personality.js; more of what they say: data/voices.js.
 // lines: [strangers, 2+ hearts, 5+ hearts]; {name} and {fav} come from the farmer profile. reward fires once at 3 hearts.
 // v48: gift tastes in five tiers (loves, likes, dislikes, hates; anything else is neutral, after data/gifts.js UNIVERSAL),
 // a birthday, and a reaction per tier.
@@ -9,7 +9,6 @@ export const NPCS = [
     loves: ['pumpkin', 'honey'], likes: ['turnip', 'berry', 'melon', 'carp', 'egg', 'jar_berry'], dislikes: ['quartz', 'coal'], hates: ['pepper'],
     birthday: { season: 'Spring', d: 20 },
     pal: { hat: null, hair: '#d9a441', shirt: '#e2a33a', pants: '#7a5a2e', skin: '#e8b88f', eyeColour: '#8a5a2a', long: true, hairStyle: 'bun', outfit: 'apron' },
-    path: [[14, 4], [14, 9], [19, 9], [19, 4], [10, 4]],
     lines: [
       ["Oh, you're the one who took over the old Hollowmere plot. Mind the bees, they're shy.", 'My hives are past the east road. The clover has been good this year.'],
       ["The bees have been visiting your field. From them, that's a compliment.", 'If you ever have a spare pumpkin, I make a soup that could wake the dead.', "Morning, {name}. I saw something that reminded me of you today: {fav}. Silly, I know."],
@@ -23,7 +22,6 @@ export const NPCS = [
     loves: ['radish', 'hardwood'], likes: ['pumpkin', 'mushroom', 'frostroot', 'trout', 'pike', 'iron'], dislikes: ['syrup', 'sugar'], hates: ['honey'],
     birthday: { season: 'Autumn', d: 6 },
     pal: { hat: '#6b5a48', band: '#4a3d30', hair: '#cfcac2', shirt: '#5d7a4a', pants: '#3f3a33', skin: '#d9a37e', eyeColour: '#5a3a22', beard: true, outfit: 'overalls' },
-    path: [[6, 4], [6, 11], [11, 11], [11, 6], [16, 6], [16, 4]],
     lines: [
       ["Built that shipping bin myself, thirty years back. Still holds, doesn't it?", "Hmph. Another young farmer. We'll see if you last the season."],
       ["Your rows are straighter than the last fellow's. Small thing, but it counts.", 'Radishes. Sharp and honest. Best crop there is.', "{name}. Heard you're partial to {fav}. Can't say I see the appeal, but good for you."],
@@ -37,7 +35,6 @@ export const NPCS = [
     loves: ['grayling', 'smoked_grayling'], likes: ['dace', 'rudd', 'char', 'pepper', 'thyme', 'cucumber'], dislikes: ['frostkale', 'flour'], hates: ['oil'],
     birthday: { season: 'Summer', d: 9 },
     pal: { hat: '#3f5f6e', band: '#2c4450', hair: '#2b211a', shirt: '#4f8a8b', pants: '#36404a', skin: '#c99272', eyeColour: '#6a6a7a' },
-    path: [[9, 4], [9, 13], [15, 13], [15, 7], [21, 7], [21, 4]],
     lines: [
       ['Morning. The pond is quiet before six, if you ever want it to yourself.', "I mend nets for the boats down south. Here I just fish for supper."],
       ['The grayling only rise when the light turns purple. Patience, mostly.', 'You cast like someone who has been practising. Keep the wrist loose.', "{name}! You said you like {fav}, didn't you? I keep meaning to ask why."],
@@ -51,7 +48,6 @@ export const NPCS = [
     loves: ['rosehip', 'trailbun'], likes: ['sorrel', 'fava', 'celeriac', 'melon', 'copper', 'egg'], dislikes: ['cheese', 'butter'], hates: ['mayo'],
     birthday: { season: 'Winter', d: 17 },
     pal: { hat: null, hair: '#a5432f', shirt: '#c9b68e', pants: '#5c4a3a', skin: '#f0c8a0', eyeColour: '#4a7a4a', long: true, hairStyle: 'ponytail', bag: '#6e4626' },
-    path: [[2, 4], [2, 8], [8, 8], [8, 12], [13, 12], [13, 4]],
     lines: [
       ["Don't mind me, I'm pacing out your fence line. The old map says it's crooked.", 'Every path in this valley is drawn wrong somewhere. I am fixing them one by one.'],
       ['I added your field to my map. In ink, not pencil. That means it stays.', 'Did you know the Hollow goes deeper than anyone has charted? I want that page.', "I wrote '{fav}' next to your name on my map, {name}. For reference."],

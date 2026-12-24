@@ -9,6 +9,7 @@ import { today, dateParts } from '../core/time.js';
 import { MEET, GREET, OVERHEAR, TOPIC_WEIGHTS, TALK_LINES, SHIPPED_NEWS, TAG } from '../data/neighbourTalk.js';
 import { GOSSIP } from '../data/persona.js';
 import { aboutFarmer, gossipAbout } from './persona.js';   // 180g
+import { bearing } from '../data/personality.js';
 import { areFriends } from '../data/friends.js';
 import { festivalOn } from '../data/festivals.js';
 import { NPCS } from '../data/npcs.js';
@@ -65,6 +66,9 @@ export const close = (a, b, reach) => a.map === b.map && Math.max(Math.abs(a.tx 
 const faceTo = (a, b) => { const dx = b.tx - a.tx, dy = b.ty - a.ty; return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
 export const pairKey = (x, y) => (x < y ? `${x}|${y}` : `${y}|${x}`);
 
+// 241: how likely these two stop, or say hello: what the two of them are like, met half way.
+export const sociable = (x, y) => (bearing(x).chat + bearing(y).chat) / 2;
+
 // The chats going on: key -> { a, b (ids), left (seconds), topic, line, speaker, next }.
 export const chats = new Map();
 const lastMet = new Map(), greeted = new Map();   // key -> seconds since the game started; key -> day
@@ -105,14 +109,14 @@ export function tick(dt) {
     if (areFriends(a.n.id, b.n.id) && close(a, b, MEET.reach)) {
       if (clock - (lastMet.get(k) ?? -Infinity) < MEET.again) continue;
       lastMet.set(k, clock);
-      if (roll() >= MEET.chance) continue;
+      if (roll() >= sociable(a.n.id, b.n.id)) continue;
       const c = { a: a.n.id, b: b.n.id, left: MEET.stop[0] + roll() * (MEET.stop[1] - MEET.stop[0]), speaker: b.n.id, next: 0.4 };
       chats.set(k, c);
       Object.assign(a.n, { hold: c.left, holdDir: faceTo(a, b), moving: false });
       Object.assign(b.n, { hold: c.left, holdDir: faceTo(b, a), moving: false });
     } else if (greeted.get(k) !== G.S.day) {
       greeted.set(k, G.S.day);
-      if (roll() < GREET.chance && !emoteOf(a.n.id)) emote(roll() < 0.5 && !emoteOf(b.n.id) ? b.n.id : a.n.id, 'hello');
+      if (roll() < sociable(a.n.id, b.n.id) && !emoteOf(a.n.id)) emote(roll() < 0.5 && !emoteOf(b.n.id) ? b.n.id : a.n.id, 'hello');
     }
   }
   // Tag: Kit after Pip on the green (a `with` block); a catch, a laugh from both.

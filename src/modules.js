@@ -331,6 +331,7 @@ export const GAME_MODULES = [
   './data/town.js',
   './systems/wardrobe.js',
   './data/festivals.js',
+  './data/personality.js',
   './data/wardrobe.js',
   './data/birthday.js',
   './systems/topics.js',

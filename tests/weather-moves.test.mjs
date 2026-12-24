@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { NPCS } from '../src/data/npcs.js';
-import { PACE, SWEEP, SNOWBALL } from '../src/data/weatherMoves.js';
+import { PERSONALITY } from '../src/data/personality.js';
+import { SWEEP, SNOWBALL } from '../src/data/weatherMoves.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, sweepBlock } from '../src/systems/weatherMoves.js';
 import { snowPair, arcAt } from '../src/systems/snowballs.js';
 import { newState, merge } from '../src/core/state.js';
@@ -13,14 +14,13 @@ import { newState, merge } from '../src/core/state.js';
 const open = (map, [x, y]) => { const t = MAPS[map].grid[y]?.[x]; return t !== undefined && !SOLID.has(t); };
 
 test('pace: quicker in rain and a storm, careful in snow, a stroll on a fine evening; elders slower, Pip quicker', () => {
-  assert.equal(paceOf('lio', 'sun', 10), 1);
-  assert.ok(paceOf('lio', 'rain', 10) > 1 && paceOf('lio', 'storm', 10) > paceOf('lio', 'rain', 10));
-  assert.ok(paceOf('lio', 'snow', 10) < 1);
-  assert.ok(paceOf('lio', 'sun', 19) < 1 && paceOf('lio', 'rain', 19) > 1);
+  assert.equal(paceOf('sabine', 'sun', 10), 1);
+  assert.ok(paceOf('sabine', 'rain', 10) > 1 && paceOf('sabine', 'storm', 10) > paceOf('sabine', 'rain', 10));
+  assert.ok(paceOf('sabine', 'snow', 10) < 1);
+  assert.ok(paceOf('sabine', 'sun', 19) < 1 && paceOf('sabine', 'rain', 19) > 1);
   assert.ok(paceOf('hester', 'sun', 10) < 1 && paceOf('pip', 'sun', 10) > 1);
-  for (const id of Object.keys(PACE.people)) assert.ok(NPCS.some((n) => n.id === id), id);
   // nobody is so slow they cannot keep their day (week.test walks it): the slowest walk is at least 0.65
-  for (const id of Object.keys(PACE.people)) for (const w of ['sun', 'rain', 'storm', 'snow']) assert.ok(paceOf(id, w, 20) >= 0.65, `${id} ${w}`);
+  for (const id of Object.keys(PERSONALITY)) for (const w of ['sun', 'rain', 'storm', 'snow']) assert.ok(paceOf(id, w, 20) >= 0.65, `${id} ${w}`);
 });
 
 test('cover: rain on a wet day, shade on a summer afternoon only, nothing otherwise', () => {

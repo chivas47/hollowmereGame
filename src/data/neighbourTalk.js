@@ -2,12 +2,12 @@
 // on the maps a farmer is on (as systems/chatter.js), so the rest of the valley keeps its day exactly.
 //
 // Meeting: two friends (data/friends.js) walking within `reach` tiles of each other stop, face each other and chat for
-// `stop` [min, max] seconds, with this `chance` (their own roll) and not again for `again` seconds. `talk`: seconds
+// `stop` [min, max] seconds, as readily as the two of them are (data/personality.js chat; their own roll) and not again for `again` seconds. `talk`: seconds
 // between topic bubbles, the two taking turns.
-export const MEET = { reach: 2, stop: [7, 11], chance: 0.75, again: 300, talk: 1.7 };
+export const MEET = { reach: 2, stop: [7, 11], again: 300, talk: 1.7 };
 // Greeting in passing: anyone else walking by within `reach` tiles says hello (a bubble with a raised hand), once a day
-// for each two, with this `chance`.
-export const GREET = { reach: 2, chance: 0.6 };
+// for each two, as readily (chat again).
+export const GREET = { reach: 2 };
 // Overheard: stand within `near` tiles of a chat and the topic's line shows over whoever is speaking.
 export const OVERHEAR = { near: 2 };
 

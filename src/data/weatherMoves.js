@@ -3,11 +3,10 @@
 // yesterday's weather (G.S.lastWeather, systems/weather.js).
 //
 // Pace: walking speed, as a multiple, from the weather, a fine evening, and the person. Hurrying in rain, a dash
-// between doors in a storm, careful steps in snow, a stroll on a fair evening; older neighbours slower, Pip at a run.
+// between doors in a storm, careful steps in snow, a stroll on a fair evening; each person's own pace is in data/personality.js.
 export const PACE = {
   weather: { rain: 1.25, storm: 1.5, snow: 0.8 },
   evening: { from: 18, mult: 0.85 },   // on a sunny day
-  people: { bram: 0.85, nell: 0.85, hester: 0.85, wilmot: 0.85, aldous: 0.85, pip: 1.3, kit: 1.15 },
 };
 
 // Cover: walking a round out of doors, a stop may be spent under the nearest tree (the open tile below a tree's

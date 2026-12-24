@@ -141,3 +141,10 @@ and goodbyes for when you keep talking. Rules a new neighbour or line must keep 
 - **Depth (v323, roadmap 113).** `more[3]` close lines (8+ hearts, dealt with the 5+ pool), `season` as a list, `rain` (a list, replaces their line in `RAIN_LINES`) and `places` ({ map: [lines] }) are optional. `voiceLines(v)` lists every line for the tests; `tests/depth.test.mjs` holds the list of neighbours written up to it (`DEEP`) and checks each has scenes at 2 to 10, at least 4 close lines, 3 rain lines, 3 lines a season and places that are real maps.
 - **Write the person, not the topic.** A season line from Tamsin is about calving, from Wilmot about brass in the cold.
 
+## Personality, a round, and your farm (241)
+
+- **One entry in `data/personality.js`** says who they are and every system reads it: pace, pauses, benches, chats, moods, small movements, how they remark on you. Do not add a table of ids to another file for something that is a matter of character; add a field there.
+- **A round of their own.** `ROUND` in `data/schedules.js` gives each neighbour stops with a reason. Nobody shares one, and "the square" is not a reason. Each also has lines about a place they go (`places` in `data/voices.js`).
+- **Your farm is a place of work.** Nobody walks a round there. A visit is a `CALLS` entry: half an hour, on the lane, one caller at a time, never on Sunday, with a line that says why they came. Everyone else goes round.
+- **Shared sentences are the exception.** Something said by two people is news with several wordings; everything else belongs to one person.
+- `tests/personality.test.mjs` checks all of it and walks a week on the farm.
