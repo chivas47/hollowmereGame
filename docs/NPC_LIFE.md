@@ -79,6 +79,7 @@ A neighbour feels real when:
   blocks: an `along()` block follows the friend (Sunday walks), a VISITS entry puts the visitor beside the host at
   home, and Lantern tables seat them side by side. The festival crowd weights a place beside a friend highest.
 - A new friendship needs at least one place in the week where you can see it, or it is only a line in a table.
+- **They meet on purpose (247).** Every pair in FRIENDS has an entry in `data/meetings.js`: a day, an hour, a place, at least three conversations and an aside each. A new friendship needs one too (the test asks for it). Write a conversation as two people who have had it before: short lines, somebody wrong, no explaining for the player. Two meetings at the same time stay out of earshot of each other.
 
 ## Variety (v150)
 
