@@ -13,7 +13,7 @@ import hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
-import person_full as P, outfit_draft as OUTFITS, shirt_draft as SHIRTS, pose_draft as POSES, child_draft as CHILD, body_types_draft as TYPES
+import person_full as P, outfit_draft as OUTFITS, shirt_draft as SHIRTS, jacket_draft as JACKETS, pose_draft as POSES, child_draft as CHILD, body_types_draft as TYPES
 
 ART = os.path.join(ROOT, 'art', 'person3')
 BODY, FITTED, SUMS = (os.path.join(ART, f) for f in ('body.png', 'fitted-body.png', 'fitted.json'))
@@ -26,6 +26,7 @@ def worn():
     """{file: (draw it again, the body cell each of its cells is drawn over)}"""
     out = {f'outfits/{n}.png': (lambda n=n: OUTFITS.build(n, True), lambda c, r: (c, r)) for n in OUTFITS.OUTFITS}
     out.update({f'shirts/{n}.png': (lambda n=n: SHIRTS.build(n, True), lambda c, r: (c, r)) for n in SHIRTS.SHIRTS})   # 249
+    out.update({f'outfits/{n}.png': (lambda n=n: JACKETS.build(n, True), lambda c, r: (c, r)) for n in JACKETS.JACKETS})   # 250
     out['poses.png'] = (lambda: POSES.build(os.path.join(ART, 'poses.png'), True), lambda c, r: (0, c))
     return out
 

@@ -209,9 +209,9 @@ def fitted(lo, mid, hi):
 # 188: the same for each outfit in its own colour (darkest, the colour picked, lit). One not listed is measured on its
 # standing frames; list it once its look is settled.
 WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16),
-              'outfit:overalls~pants': (64.24, 96.15, 144.54), 'outfit:cardigan~acc': (64.3, 116.62, 144.4),
-              'outfit:apron~acc': (86.28, 194.21, 246.1), 'outfit:skirt~pants': (35.56, 65.92, 126.92),
-              'outfit:shorts~pants': (100, 166, 203), 'outfit:vest~acc': (59.1, 107.65, 137.76)}
+              'outfit:overalls~pants': (64.24, 96.15, 144.54), 
+              'outfit:skirt~pants': (35.56, 65.92, 126.92),
+              'outfit:shorts~pants': (100, 166, 203)}
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110),   # 188: brightness: darkest, the colour picked, lit
          **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 245: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
 
@@ -384,6 +384,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
     for name, s in WORN.SHIRTS.SHIRTS.items():   # 249: a shirt's range is its own ramp's: its line, its colour, its highlight
         grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
+    for name, s in WORN.JACKETS.JACKETS.items():   # 250
+        grey[f'outfit:{name}~acc'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     grey.update({f'top:{name}~sleeve': fitted(*(lum(WORN.SHIRTS.SLEEVE[k]) for k in 'eCC')) for name in WORN.SHIRTS.SHIRTS})
     TYPES = WORN.TYPES.TYPES
     def put_arms(px, column, t='', moved=()):   # the skin's grey for both: the mitten takes the scarf colour by gradient map
@@ -458,16 +460,21 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                 was = views[view][0]
                 opx = {q: kc for q, kc in was.items() if q not in moved}
                 covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
-                if part.startswith('top:'):   # 249: a shirt goes by the pose's own shading
+                spec, cloth = (WORN.SHIRTS.SHIRTS.get(part[4:]), 'shirt') if part.startswith('top:') else (WORN.JACKETS.JACKETS.get(part[7:]), 'acc')
+                if spec and spec.get('bare'):   # 250: no sleeves: the arm is the shirt's; the body it hung over is the jacket's
+                    for q in moved:
+                        if q in was and (q[0] in (7, 16) if view in ('down', 'up') else q in torso): opx[q] = was[q]
+                        elif q in torso and not spec.get('bib'): opx[q] = (cloth, WORN.SHIRTS.moved_colour(spec, letter[q], False) + (255,))
+                elif spec:   # 249: a shirt goes by the pose's own shading
                     # the torso where the arm hung is painted in the body's own colour, so it is no change to the body, but
                     # the shirt's cuff was there
                     bared = {} if view in ('down', 'up') else {(x if view == 'right' else W - 2 - x, y): k for (x, y), k in PD.POSES[p]['right'].items()
                              if k in 'Ccd' and y >= NECK and art.getpixel((x, y)) == base.getpixel((x, y)) == PD.COL[k] + (255,)}
                     for q, k in bared.items():
-                        if px.get(q, ('',))[0] == 'shirt': opx[q] = ('shirt', WORN.SHIRTS.moved_colour(part[4:], k, False) + (255,))
+                        if px.get(q, ('',))[0] == 'shirt': opx[q] = (cloth, WORN.SHIRTS.moved_colour(spec, k, False) + (255,))
                     for q in sleeve:
-                        c = WORN.SHIRTS.moved_colour(part[4:], letter[q], q not in torso)
-                        opx[q] = ('sleeve' if c in WORN.SHIRTS.SLEEVE.values() else 'shirt', c + (255,))
+                        c = WORN.SHIRTS.moved_colour(spec, letter[q], q not in torso)
+                        opx[q] = ('sleeve' if c in WORN.SHIRTS.SLEEVE.values() else cloth, c + (255,))
                 elif covered:   # the outfit had the arm: its sleeve goes where the arm went, in its own tones
                     tones = sorted((kc[1] for kc in was.values() if kc[0] == covered[0][0]), key=lum)
                     tone = {'d': tones[0], 'c': tones[len(tones) // 4], 'C': tones[len(tones) // 2]}   # 249: its own line, shade and middle

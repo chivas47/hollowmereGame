@@ -23,10 +23,10 @@ export const CLOTHES = {
   vest:      { name: 'Honey vest',       slot: 'shirt', color: '#e8ac4e', style: 'vest', from: 'melon' },
   wispsilk:  { name: 'Wisp-silk shirt',  slot: 'shirt', color: '#eee0d0', style: 'wispsilk', from: 'wispsilk' },   // v257 (85f): the lantern wisp's silk
   // Jackets (180e1: the cardigan was a shirt worn over your own; old saves move it, core/migrations.js v20)
-  cardigan:  { name: 'Wool cardigan',    slot: 'jacket', color: '#a5753f', style: 'cardigan', from: 'wool' },
-  downcoat:  { name: 'Down coat',        slot: 'jacket', color: '#6e5a46', style: 'coat', from: 'feather' },
-  workapron: { name: 'Work apron',       slot: 'jacket', color: '#f4ead2', style: 'apron', from: 'potato' },
-  waistcoat: { name: 'Plum waistcoat',   slot: 'jacket', color: '#6a3a5a', style: 'vest', from: 'plum' },
+  cardigan:  { name: 'Wool cardigan',    slot: 'jacket', color: '#e4c89c', style: 'cardigan', from: 'wool' },
+  downcoat:  { name: 'Down coat',        slot: 'jacket', color: '#be6834', style: 'downcoat', from: 'feather' },
+  workapron: { name: 'Work apron',       slot: 'jacket', color: '#b88c58', style: 'apron', from: 'potato' },
+  waistcoat: { name: 'Plum waistcoat',   slot: 'jacket', color: '#64366a', style: 'vest', from: 'plum' },
   // Trousers
   canvas:    { name: 'Canvas trousers',  slot: 'pants', color: '#8a7a5a', from: 'wood' },
   denim:     { name: 'Blue work trousers', slot: 'pants', color: '#2f3f5a', from: 'cucumber' },
@@ -44,7 +44,7 @@ export const CLOTHES = {
   beret:       { name: 'Wool beret',       slot: 'hat', color: '#b5452f', style: 'beret', found: true },
   lanternhat:  { name: 'Lantern hat',      slot: 'hat', color: '#3f3a5a', band: '#e9c46a', style: 'pointed', found: true },
   ribbondress: { name: 'Ribbon dress',     slot: 'pants', color: '#e48aa8', style: 'dress', found: true },
-  frostcoat:   { name: 'Frostlight coat',  slot: 'jacket', color: '#b5452f', style: 'coat', found: true },
+  frostcoat:   { name: 'Frostlight coat',  slot: 'jacket', color: '#c6dae8', style: 'frostcoat', found: true },
   beanie:    { name: 'Hollow beanie',    slot: 'hat', color: '#7a4a2a', style: 'beanie', from: 'mushroom' },
   eggwreath: { name: 'Egg-hunt wreath',  slot: 'hat', color: '#f2a0c0', band: '#f4ead2', style: 'garland' },   // v54: the egg hunt's prize
   garland:   { name: 'Sorrel garland',   slot: 'hat', color: '#8fd06a', band: '#e9b44c', style: 'garland', from: 'sorrel' },
