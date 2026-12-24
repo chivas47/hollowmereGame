@@ -12,7 +12,11 @@ import { MANNERS } from '../src/data/personality.js';
 import { QUESTIONS } from '../src/data/conversations.js';
 import { replyOf } from '../src/systems/conversations.js';
 import { storyFor, tellStory, storyTold, talkOfStories, cleanStory } from '../src/systems/stories.js';
-import { NPCRT, startTalk, giveGift } from '../src/systems/npcs.js';
+import { TURNS, DEEDS } from '../src/data/storyTurns.js';
+import { ITEMS } from '../src/data/items.js';
+import { storyToday, storyNeeds, helpStory, fits } from '../src/systems/stories.js';
+import { GIFT_POINTS } from '../src/data/gifts.js';
+import { NPCRT, startTalk, giveGift, giftTier } from '../src/systems/npcs.js';
 import { SAID, saidLately, markSaid, cleanSaid } from '../src/systems/said.js';
 import { ownLine } from '../src/systems/topics.js';
 import { freshFarm } from './setup.mjs';
@@ -87,4 +91,64 @@ test('a question anyone may ask is answered in their own manner', () => {
   for (const [k, q] of Object.entries(QUESTIONS)) for (const r of q.replies) for (const n of NPCS) assert.equal(typeof replyOf(r, n.id), 'string', k);
   const r = QUESTIONS.rain.replies[0];
   assert.equal(new Set(['ines', 'bram', 'pip', 'hester'].map((id) => replyOf(r, id))).size, 4);
+});
+
+// 248: your part in each story (data/storyTurns.js)
+test('everyone has a way for you to help and something you did to talk about, in words nobody else uses', () => {
+  assert.deepEqual(Object.keys(TURNS).sort(), Object.keys(STORIES).sort());
+  const lines = new Set(Object.values(STORIES).flatMap((s) => [...s.beats, s.after, s.heard[1]])), needs = new Set();
+  for (const [id, t] of Object.entries(TURNS)) {
+    assert.ok(t.from >= 1 && t.from <= t.to && t.to < STORIES[id].beats.length, id);
+    for (const l of [t.wish, t.thanks, t.end, t.after, t.heard, t.deed.line]) { assert.ok(l && !lines.has(l), `${id}: ${l}`); lines.add(l); assert.ok(!l.includes('\u2014') && l.length <= 200, `${id} ${l.length}: ${l}`); }
+    assert.ok(t.needs && !needs.has(t.needs), id); needs.add(t.needs);
+    for (const k of t.items) assert.ok(Object.keys(ITEMS).some((i) => fits({ items: [k] }, i)), `${id}: ${k}`);
+    assert.equal(typeof DEEDS[t.deed.when], 'function', id); assert.ok(t.deed.from >= 1 && t.deed.from < STORIES[id].beats.length, id);
+    assert.equal(DEEDS[t.deed.when](newState()), false, `${id}: ${t.deed.when} is true on a new farm`);
+  }
+  for (const [k, f] of Object.entries(DEEDS)) { assert.doesNotThrow(() => f({}), k); assert.ok(Object.values(TURNS).some((t) => t.deed.when === k), k); }
+});
+
+test('they say what is missing before the story goes on, and give you days to bring it', () => {
+  for (const [id, t] of Object.entries(TURNS)) {
+    const st = {}, S = newState(), heard = [];
+    for (let day = 1; day < 90; day++) { const s = storyToday(id, st, 10, day, S); if (s) { s.tell(); heard.push([day, s.line]); } }
+    const at = (l) => heard.find((x) => x[1] === l)?.[0];
+    assert.deepEqual(heard.map((x) => x[1]).filter((l) => l !== t.wish), STORIES[id].beats, `${id}: whole without your help`);
+    assert.equal(heard.filter((x) => x[1] === t.wish).length, 1, id);
+    assert.ok(at(t.wish) > at(STORIES[id].beats[t.from - 1]), id);
+    assert.ok(at(STORIES[id].beats[t.to]) - at(t.wish) >= STORY.gap, id);
+  }
+});
+
+test('what you brought is remembered in the end, afterwards, by a friend, and in the save', () => {
+  const S = newState(), st = S.npcs.bram; st.story = { n: 2, day: 1 };
+  assert.equal(helpStory('bram', st, 'hardwood'), null, 'too early');
+  st.story = { n: 4, day: 1 }; assert.equal(storyNeeds('bram', st), null, 'not told yet');
+  storyToday('bram', st, 10, 2, S).tell(); assert.equal(storyNeeds('bram', st), TURNS.bram);
+  assert.deepEqual(talkOfStories('bram', S.npcs), [TURNS.bram.wish]);
+  assert.equal(helpStory('bram', st, 'stone'), null); assert.equal(helpStory('bram', st, 'hardwood'), TURNS.bram.thanks);
+  assert.equal(helpStory('bram', st, 'hardwood'), null, 'once'); assert.equal(storyNeeds('bram', st), null);
+  const s = storyToday('bram', st, 10, 6, S); assert.equal(s.line, TURNS.bram.end); s.tell();
+  assert.deepEqual(talkOfStories('bram', S.npcs), [TURNS.bram.after]); assert.deepEqual(talkOfStories('tamsin', S.npcs), [TURNS.bram.heard]);
+  assert.deepEqual(merge(JSON.parse(JSON.stringify(S))).npcs.bram.story, { n: 5, day: 6, asked: 2, helped: 'hardwood' });
+  assert.deepEqual(cleanStory('bram', { n: 3, day: 2, asked: 'x', helped: 'nonsense', deed: -4 }), { n: 3, day: 2 });
+});
+
+test('something you did comes up once, whenever you did it, even after the story is over', () => {
+  const S = newState(), st = S.npcs.tamsin; st.story = { n: 5, day: 10 };
+  assert.equal(storyToday('tamsin', st, 10, 20, S), null);
+  S.animals.push({ kind: 'cow', name: 'Moss' });
+  assert.equal(storyToday('tamsin', st, 10, 10, S), null, 'not the day of a part');
+  const s = storyToday('tamsin', st, 10, 20, S); assert.equal(s.line, TURNS.tamsin.deed.line); s.tell();
+  assert.equal(storyToday('tamsin', st, 10, 30, S), null);
+});
+
+test('a gift that helps is thanked in their own words and never costs hearts, whatever their taste', () => {
+  freshFarm(); const said = []; on('ui:talk', (e) => said.push(e.text));
+  const n = NPCRT.find((r) => r.id === 'tavi'), st = G.S.npcs.tavi;
+  Object.assign(st, { pts: 450, story: { n: 2, day: 1, asked: 2 }, gifted: 0, reward: true }); G.S.day = 3; G.S.bag.stone = 2;
+  assert.equal(giftTier(n.def, 'stone'), 'disliked');
+  giveGift(n, 'stone'); assert.equal(said.at(-1), TURNS.tavi.thanks); assert.equal(st.pts, 450 + GIFT_POINTS.liked);
+  assert.equal(st.known.stone, 'disliked', 'their taste is what it was');
+  giveGift(n, 'stone'); assert.notEqual(said.at(-1), TURNS.tavi.thanks); assert.equal(st.pts, 450 + GIFT_POINTS.liked + GIFT_POINTS.disliked);
 });
