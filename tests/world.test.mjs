@@ -32,12 +32,14 @@ const WAYS = [
   { from: 'mountain', stand: [22, 7], to: 'quarry', land: [1, 7], why: 'the quarry bridge, once mended (systems/quarry.js)' },   // v238
   { from: 'town', stand: [21, 8], to: 'desert', land: [2, 8], why: 'the coach (systems/desert.js)' },
   { from: 'desert', stand: [2, 8], to: 'town', land: [21, 8], why: 'the coach home (systems/desert.js)' },
+  { from: 'desert', stand: [37, 20], to: 'sunvault', land: [17, 27], why: 'the Buried Gate, once its discs are found (systems/dunes.js)' },   // 276
+  { from: 'sunvault', stand: [21, 3], to: 'sunstair', land: [11, 13], why: 'the stair behind the hoard (systems/sunstair.js)' },   // 279
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [41, 75], why: 'the chapel crypt door, once unlocked (systems/catacombs.js)' },   // 97a
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [42, 51], why: 'the chapel crypt door, once the brazier burns (systems/catacombs.js)' },   // 97c
   { from: 'mournfield', stand: [62, 7], to: 'barrow', land: [21, 35], why: 'the north tomb, always open (systems/catacombs.js)' },   // 97c
 ];
 // Solid tiles that open in play (cleared, cut or unlocked), so a walk may pass them.
-const GATES = new Set(['}', '|', 'Ŧ', 'ǂ', 'ψ', 'ʩ', 'ᛁ', 'ᛋ']);   // v303: the Duskmarch's weeds, cut with the sword; 97c: the catacombs' gates
+const GATES = new Set(['}', '|', 'Ŧ', 'ǂ', 'ψ', 'ʩ', 'ᛁ', 'ᛋ', 'ᚐ']);   // v303: the Duskmarch's weeds, cut with the sword; 97c: the catacombs' gates; 279: the Sun Vault's doors, sunk by the light
 // Maps whose way out is set when you go in (systems/venues.js, systems/sites.js), or that have none on purpose.
 const SET_ON_ENTRY = (id) => id.startsWith('inside_') || id === 'shed';
 

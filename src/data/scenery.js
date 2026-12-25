@@ -17,7 +17,7 @@ export const BIOMES = {
   highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: TILE.grass },
   shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: TILE.sand },
   dig:      { kinds: [['pebbles', 5], ['bones', 2], ['driftwood', 1]], on: TILE.sand },   // 271
-  dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: TILE.sand },
+  dunes:    { kinds: [['scrub', 7], ['chips', 4], ['thorn', 2], ['cactus', 1], ['bones', 1]], on: TILE.sand },
   stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: TILE.stoneFloor },
   tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: TILE.grass },
 };
@@ -34,7 +34,7 @@ export const COVER = {
   grove:    { biome: 'woods', rate: 0.32, patch: 0.5 },
   mountain: { biome: 'highland', rate: 0.26, patch: 0.5 },
   beach:    { biome: 'shore', rate: 0.12, patch: 0.4 },
-  desert:   { biome: 'dunes', rate: 0.1, patch: 0.4 },
+  desert:   { biome: 'dunes', rate: 0.06, patch: 0.95, keepOff: [[8, 32, 18, 32]] },   // 277: the beast's backbone
   digsite:  { biome: 'dig', rate: 0.07, patch: 0.4 },
   quarry:   { biome: 'stone', rate: 0.12, patch: 0.3 },
   gloamwood: { biome: 'woods', rate: 0.3, patch: 0.5 },   // v303

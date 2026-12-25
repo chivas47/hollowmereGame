@@ -9,6 +9,7 @@ import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/ti
 import { ISLE_ART, ISLE_FRAMES } from '../src/render/isle.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
+import { TILE } from '../src/data/tiles.js';
 import { ICE } from '../src/data/hollow.js';
 import { SFX } from '../src/audio/sfx.js';
 
@@ -32,7 +33,7 @@ test('every scenery prop has a frame for each season in scenery.png', () => {
 });
 
 test('every prop has its frames in a sheet; the code art is only the fallback', () => {
-  const drawnElsewhere = new Set(['ɲ', ICE.tile, ...Object.keys(ISLE_ART)]);   // 274: the island's stand on isle.png, below
+  const drawnElsewhere = new Set(['ɲ', ICE.tile, TILE.sandstone, ...Object.keys(ISLE_ART)]);   // 274: the island's stand on isle.png, below; 273: the Dunes' ridges, dunes-rock.png
     // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass; the ice: render/caveSheets.js
   const code = Object.keys(PROP_ART).filter((t) => !PROPS_SHEET.order.includes(t) && !SCENERY_SHEET.order.includes(t) && !PROP_VARIANT[t]
     && duskFrame(t, 0, 0) < 0 && !pieceFrames(t, 0, 0, { grid: [] }) && !drawnElsewhere.has(t));

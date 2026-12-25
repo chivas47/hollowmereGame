@@ -56,7 +56,7 @@ export async function intoGame(page, secs = 90) {
   throw new Error(`The game had not started after ${secs} seconds: ${what} is still open`);
 }
 
-// Watches a page for a freeze (276). A script that never ends leaves every later call to the page waiting for good, and
+// Watches a page for a freeze (280). A script that never ends leaves every later call to the page waiting for good, and
 // says nothing. This asks the page for an answer all the time; when none comes for `secs`, it stops the script where it
 // is and `frozen` rejects with an error whose message is where that was, innermost call first. stop() ends the watch.
 export async function watchFreeze(page, base, secs = 20) {

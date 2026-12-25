@@ -240,6 +240,11 @@ def gravewarden(w, t):   # a blade ground from one long bone, a jagged back, a s
             line('emerald', [(17, 0.6), (20, -0.6), (23, 1), (26, 0)], 0.9, 0.7), line('emerald', [(29, 0.6), (31.4, -0.8), (34, 0.4)], 0.9, 0.7),
             blade('M', 13, 41.8, top, bot, 'b', 1.42, None, bites(w, [(30, 'b', 1.42, 1.3), (20.5, 'b', 1.2, 1)]), 2, ('t', 4.4, 2.6, 15, 33))], \
            [patina(w, 'M', 0.26, 15, 'MB', 'bark')]
+def sunbrand(w, t):   # a king's blade of gold, broad past the hand and drawn to a long point, a sun for a guard, light down its middle
+    top, bot = curve((13, -2.6), (22, -4.2), (32, -3), (42, 0)), curve((13, 2.6), (22, 4.2), (32, 3), (42, 0))
+    rays = [line('G', [(11.6, 0), (11.6 + 5.4 * math.cos(a), 6.6 * math.sin(a))], (2.2, 0.8), 0.8) for a in (math.pi * k / 4 for k in (1.4, 2, 2.6, 5.4, 6, 6.6))]
+    return [ball('J', 11.6, 0, 2.4, facet=True), ball('G', 11.6, 0, 3.6)] + rays + [grip('plum', 4.6, 10, 1.8, 2.2), ball('G', 3, 0, 2),
+            line('amber', [(16, 0), (37, 0)], 1.1, 0.95), blade('M', 13, 42, top, bot, 'both', 1.3, None, (), 2)], []
 def knife(w, t):   # out of a kitchen: a deep belly, a riveted handle
     top, bot = curve((15, -1.8), (29, -2.4), (35.6, 0.6)), curve((15, 3.8), (17, 4.2), (27, 4), (32, 2.8), (35.6, 0.8))
     return [ball('G', 7.6, 0.4, 0.75), ball('G', 11.6, 0.4, 0.75), pole('brown', 4.6, 14.6, 2.3, lambda a: 0.4 + 0.8 * clamp((7 - a) / 3), 4), ball('brown', 5, 1.2, 2.2), bar('G', 14.8, 1.6, 2.2, 3),
@@ -315,16 +320,17 @@ LOOK = {
   'club':        (club, None, 'iron', None, 7.5, 18), 'mallet': (mallet, None, 'iron', None, 7.5, 18),
   'ashstaff':    (ashstaff, None, 'iron', 'crystal', 14.5, 21), 'thornstaff': (thornstaff, None, 'iron', None, 10, 22),
   'crystalstaff': (crystalstaff, None, 'silver', 'crystal', 13.5, 22), 'gravewarden': (gravewarden, 'bone', 'bone', 'emerald', 8, 21),
+  'sunbrand':    (sunbrand, 'gold', 'gold', 'ruby', 7.5, 21),   # 279
 }
 ORDER, TIERS, SIZE = list(LOOK), 4, 32
 HELD_W, HELD_H, HAND = 40, 19, (13, 9)   # src/data/sprites.js HELD_SHEET
 WORN = [1, 0.5, 0.2, 0]   # by tier, of the weapon's own condition below
 # How worn each is as forged, by its damage (src/data/weapons.js): 3 or less 1, to 8 0.6, to 11 0.3, to 17 0.12, better none.
 CONDITION = dict(oldblade=1, knife=1, dirk=1, shortsword=0.6, ashstaff=0.6, shank=0.6, saber=0.3, cutlass=0.3, club=0.3,
-                 mitefang=0.12, thornstaff=0.12, mallet=0.12, gravewarden=0, greatsword=0, crystalstaff=0, duneblade=0)
+                 mitefang=0.12, thornstaff=0.12, mallet=0.12, gravewarden=0, sunbrand=0, greatsword=0, crystalstaff=0, duneblade=0)
 BETTER = {'iron': 'brass', 'brass': 'gold', 'gold': 'gold', 'bone': 'gold', 'silver': 'gold'}
 
-FAT = dict(oldblade=0.8, shortsword=0.78, saber=0.78, cutlass=0.85, duneblade=0.85, gravewarden=0.85, knife=0.75, dirk=0.62, shank=0.75)   # in the hand, thin blades keep more of their width
+FAT = dict(oldblade=0.8, shortsword=0.78, saber=0.78, cutlass=0.85, duneblade=0.85, gravewarden=0.85, sunbrand=0.85, knife=0.75, dirk=0.62, shank=0.75)   # in the hand, thin blades keep more of their width
 
 def ramps(name, tier):
     """What a painting's shorthand materials are for one weapon at one tier."""

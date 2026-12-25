@@ -7,6 +7,7 @@ import { MAPS } from '../data/maps.js';
 import { BIOMES, COVER, FOOTBRIDGE, PAVED, paved } from '../data/scenery.js';
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { Brush } from './brush.js';
+import { bitsReady, drawBit } from './dunesLand.js';   // 273
 import { TILE } from '../data/tiles.js';
 
 const SNOW = '#f2f6f8', SHADE = 'rgba(0,0,0,.2)';
@@ -41,6 +42,7 @@ export function coverKind(mapId, x, y, season) {
 const FLOWERS = { Spring: ['#f4ead2', '#e9b44c', '#c9a0e8', '#f2a0b8'], Summer: ['#e2707a', '#e9b44c', '#7aa8e8', '#f4ead2'], Autumn: ['#d9644a', '#e8862a', '#c99a3a'] };
 const LEAVES = { Spring: ['#7a9a3a', '#5e8d45'], Summer: ['#8a8a3a', '#6e7a34'], Autumn: ['#d9644a', '#e8862a', '#c9a03a', '#a8582a'], Winter: ['#8a6a4a'] };
 const at = (R, lo, hi) => lo + ((R() * (hi - lo + 1)) | 0);
+const bit = (g, names, X, Y, R) => { if (!bitsReady()) return false; const k = names[(R() * names.length) | 0]; if (k !== 'chips' && k !== 'bones') r(g, X + 4, Y + 13, 8, 2, SHADE); drawBit(g, k, X + at(R, -1, 1), Y + at(R, -1, 1)); return true; };
 const COVER_ART = {
   flowers(g, X, Y, R, season, p) {
     const cols = FLOWERS[season] || FLOWERS.Spring, c = cols[(R() * cols.length) | 0], n = at(R, 3, 5);
@@ -132,18 +134,24 @@ const COVER_ART = {
     const sx = X + at(R, 1, 4), sy = Y + at(R, 7, 11);
     r(g, sx, sy + 2, 11, 1, SHADE); r(g, sx, sy, 10, 2, '#b8a88e'); r(g, sx, sy, 10, 1, '#d8ccb4'); r(g, sx + 7, sy - 2, 1, 2, '#b8a88e'); r(g, sx + 3, sy + 1, 2, 1, '#8a7a62');
   },
+  // 273: the dry country's, from dunes-bits.png (data/dunesLand.js), in code until it has loaded
+  chips(g, X, Y, R) { if (!bit(g, ['chips'], X, Y, R)) COVER_ART.pebbles(g, X, Y, R); },
+  thorn(g, X, Y, R) { if (!bit(g, ['thorn'], X, Y, R)) COVER_ART.scrub(g, X, Y, R); },
   scrub(g, X, Y, R) {
+    if (bit(g, ['scrub', 'scrub', 'scrub2'], X, Y, R)) return;
     const bx = X + at(R, 3, 9), by = Y + 13;
     r(g, bx - 2, by + 1, 9, 1, SHADE);
     for (let i = 0; i < 6; i++) { const h = at(R, 3, 6); r(g, bx + i - 1, by - h + 1, 1, h, i % 2 ? '#a8945a' : '#c9b47a'); }
   },
   cactus(g, X, Y, R) {
+    if (bit(g, ['cactus'], X, Y, R)) return;
     const cx = X + at(R, 5, 9), cy = Y + 5;
     r(g, cx - 2, cy + 9, 8, 1, SHADE); r(g, cx, cy, 3, 9, '#4f8a4a'); r(g, cx + 2, cy, 1, 9, '#3a6a3a'); r(g, cx, cy, 1, 8, '#6faa5a');
     r(g, cx - 2, cy + 3, 2, 1, '#4f8a4a'); r(g, cx - 2, cy + 1, 1, 2, '#4f8a4a'); r(g, cx + 3, cy + 5, 2, 1, '#4f8a4a'); r(g, cx + 4, cy + 3, 1, 2, '#4f8a4a');
     r(g, cx + 1, cy - 1, 1, 1, '#e2707a');
   },
   bones(g, X, Y, R) {
+    if (bit(g, ['bones'], X, Y, R)) return;
     const sx = X + at(R, 2, 8), sy = Y + at(R, 7, 11);
     r(g, sx, sy + 2, 7, 1, SHADE); r(g, sx + 1, sy, 5, 1, '#f0e8d8'); r(g, sx, sy - 1, 1, 3, '#f0e8d8'); r(g, sx + 6, sy - 1, 1, 3, '#f0e8d8'); r(g, sx + 1, sy + 1, 5, 1, '#c8bca8');
   },

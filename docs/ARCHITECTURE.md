@@ -60,6 +60,10 @@ src/
     orders.js         ORDERS, ORDER_POINTS, ORDERS_FROM, ORDERS_OFFERED (v61)
     challenges.js     CHALLENGES, CHALLENGE_FROM, MOON_SHOP (v62)
     desert.js         COACH, OASIS, DESERT_TRADES, CASINO (v64)
+    dunes.js          roadmap 276: DUNES (the places, discs, nooks, digs, creatures), VAULT, DUNE_SIGNS, dunesGrid(settle), vaultGrid(), beam(puzzle, turns, open) (a beam from mirror to mirror), freshDunes(), cleanDunes(v)
+    dunesLand.js      273: LAND (where each part stands on the Dunes' four pictures), RIDGE (how a ridge is cut from its tiles); 277, 278: MARKS (the landmarks' and sun pieces' cells, feet and sockets); 278: ROOMS (a cave with painted floor and wall faces, by theme)
+    sunstair.js       279: STAIR (the Sunless Stair's numbers, landings, King), hallPlan(n), hallOf(week, n) (a hall built from its answer), hallGrid, hallBeam, allLit, startsOf(best), freshStair(), cleanStair(v)
+    dunewinds.js      279: WIND (the windy day, the wagon), windy(day), windDay(week), wagonAt(day), PAGES (the surveyor's), TRUTH
     museum.js         ARTIFACTS, MUSEUM_ITEMS, SPOTS, GEODE_ARTIFACT, REWARDS, NOTES, ACHIEVEMENTS, COMPLETION (v68)
     market.js         CART, BOOKSELLER, MACHINE, PRIZES, MYSTERY, the ticket and box items (v69)
     storage.js        CHEST_ROOM, SIGN_LENGTH, WORLD (the journal's map grid), WORLD_PARENT (v71)
@@ -247,6 +251,10 @@ src/
     island.js         Rook's boat (beach and island tile 4): repairBoat(), sail(), sailHome() (G.S.boatFixed); the island farm soil is G.S.islandSoil (v65)
     isle.js           274: the island to explore: setTide(), turnBird() and openCache() (the Pilots' Court), the log and the island's sights (sight:read), buildCamp() (sets the map's `bed`, where days.js wakes you), the daily trail (routeOf, nextPerch), Tuppence (withYou), and what stands there drawn
     desert.js         the dunes: the coach (town tile 0), the Oasis (1), the casino (2) and its slot machine, the desert trader (3) (G.S.casino, G.S.desertTraded) (v64)
+    dunes.js          276: the open sands and the Sun Vault (G.S.dunes): mirrors and their beams, the discs, the gate, the vault's eyes, doors and chests, waves, daily digs, the week's cache, day and night creatures, rumour() (what Salma and the trader tell you next); art in render/dunes.js
+    sunstair.js       279: the halls (G.S.sunstair; the hall under way is `here`, not saved), eyes, landings, what a beam does to the dead on any map that has one, the Sunless King (`shade`: hitMonster passes him by)
+    sunPieces.js      278: the mirrors, eyes, light slot, doors, chests, stair and hoard, drawn among everyone from the tiles (piecesOf); a mirror the beam is on shows its lit cell
+    dunewinds.js      279: the wind over the Dunes, the wagon, the pages (heard on `dunes:found`), forecast()
     challenges.js     Sable in the Lantern: challenges, moonstones (G.S.challenge), buyMoon() (v62)
     orders.js         special orders on the quest board: the weekly offer, takeOrder(), handIn() (G.S.orders) (v61)
     restoration.js    the town hall's old wing: donate(), payVault(), joinRival(), buyRoom() (G.S.restore) (v60)
@@ -377,6 +385,9 @@ src/
     goodsArt.js       223: a 16 x 16 picture for every dish, snack, tackle and book (goodsPicture); a new one needs its own, or tests/goods-pictures.test.mjs fails
     decor/           229: what makes one piece of decor indoors differ from the next (docs/WORLD_BUILDING.md, "Decor indoors"). index.js: the tables and SURFACE (where things sit on each kind of piece), picture(); paintings, charts, trophies, boards (and shop signs), hung, stands.js: the `pic` drawings; things.js: `top`; quilts.js: `quilt`; hangs.js: `hang`; books.js: `books` (230); seasons.js (231): the view through windows, sills, pots and vases by season, garlands by festival, from `G.outlook` (set per view by systems/indoors.js); parts.js: letters, skies, trees they share. tests/decor.test.mjs fails when a note has nothing to show it; tools/decor_sheet.mjs draws them all beside their notes
     ponds.js          227: the open country's round ponds (a map's `ponds`: its look); openWater(map) is where ripples may go
+    dunesLand.js      273: the land of a map with `land` (the Dunes): sandGround, drawRidges (one shape cut from the sandstone tiles, kept once cut), drawPalm, drawBit; ridgeShape(grid) needs no canvas (tests/dunes-land.test.mjs)
+    dunesMarks.js     277: the Dunes' landmarks from their pictures: drawMark, drawGate (each disc in its socket), columnOf, hides (is someone behind the paint; read off the picture); systems/dunes.js `mark` stands one among everyone
+    sunVault.js       278: the rooms of ROOMS over the map's background: roomFloor (paving, the border along the walls, the sun in the floor), roomWall (the carved faces), edgesAt (which border pieces a tile takes; no canvas)
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle
@@ -464,12 +475,12 @@ tools/
   bundle.py           CODEBASE.md for a Claude Project
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
-  play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers, a freeze (276: names the line it was in) or a stuck player
+  play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers, a freeze (280: names the line it was in) or a stuck player
   browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   delver.mjs          239: the player both simulators play: MODEL (timings, chances), GEAR, POLICIES, and farmer(P, S, run): eating, hurting, damage a second, a creature's blow
   lair_duel.mjs       263: every guardian fought through the real combat, working its room and not (--n, --kinds, --root another copy): wins, seconds, health lost; run it before and after a change to a boss
-  venture.mjs         239: the Duskmarch for the delve simulator (delve.mjs --zone briarwild, or duskmarch for all): PLACES are lists of legs walked tile by tile while the game's own updaters run; WAYS: what is assumed about the player there. A new place in the open is one more entry in PLACE
+  venture.mjs         239: the Duskmarch for the delve simulator (delve.mjs --zone briarwild, or duskmarch for all; 276: dunes, sunvault): PLACES are lists of legs walked tile by tile while the game's own updaters run; WAYS: what is assumed about the player there. A new place in the open is one more entry in PLACE
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
   build/              193: build.mjs (the published site, into dist/site), smoke.mjs (plays it), and the only installed dependency, esbuild
@@ -513,7 +524,7 @@ Rules that keep this sound:
 | Function | Purpose | Notes |
 |---|---|---|
 | `addInteraction(USE.level, fn)` | What Use does (levels: `data/useOrder.js`). `fn({tx, ty, tile, mapId, item})` returns `true` to claim the press. | Highest priority runs first. |
-| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (263: lairs.js at 8, plates and the seal; 9, marked ground; 986, its edges over the dark and how a boss stands. 205: sights.js at 60, the glint on the day's find. 206: elders.js at 97, the great trees' glow and motes, over the dark. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
+| `addLayer(z, fn)` | Draw something every frame. `fn(ctx)`. | z < 50 under characters, z >= 50 over. (279: sunstair.js at 12, the beam; dunewinds.js at 61, the wind. 276: dunes.js at 12, dig marks and the beam; 60, blown sand. 263: lairs.js at 8, plates and the seal; 9, marked ground; 986, its edges over the dark and how a boss stands. 205: sights.js at 60, the glint on the day's find. 206: elders.js at 97, the great trees' glow and motes, over the dark. 97b: duskmarch.js at 8, the Duskmarch's wash, mist and light flecks. 203: briarwild.js at 9, the Fen's murk, the roots' arms and sinking tussocks. 97c: catacombs.js at 9, spikes and fallen floor; at 985, flames and the Gravewarden's bar; the crypts' dark is the lighting engine's. 204: its stairs and the great gate's seals at 9.) |
 | `addEntities(fn)` | Return `[{ y, draw(ctx) }]` for y-sorted things. | Player, NPCs, chickens, slimes; outdoor buildings too, by the foot of their walls (171), so the roof covers whoever is behind. |
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
@@ -587,6 +598,9 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | `landmark` (64) | cat.js | Facing Pudding, the village cat (pet her; v164) |
 | `landmark` (64) | briarwild.js | In the Briarwild: the fire ring, the rhyme stone, the caches and the heart's chest; the briar, roots and nests read how to deal with them (with the weapon in hand the swing answers, 203) |
 | `landmark` (64) | graveyard.js | In Mournfield: the mourners, the founders' tomb, the court's gate, the candle-lit graves; plain headstones and open graves read, but not with the weapon in hand (204) |
+| `landmark` (64) | dunes.js | In the Dunes and the Sun Vault: mirrors, the skull, the gate, the well's stone, chests, the Sisters, eyes and doors (276) |
+| `landmark` (64) | sunstair.js, dunewinds.js | The Stair's mirrors, eyes, slab, stair and chests; the lost wagon (279) |
+| `put` (55) | dunes.js | The hoe on a dig mark, or anywhere among the Three Sisters until their disc is found (276) |
 | `landmark` (64) | catacombs.js | The Tangle's chest, Gloamwood's mossy stone, the chapel crypt and north tomb doors, the tomb's chest and bier, and in the catacombs the sconces, levers, plaque, brazier, gates and sarcophagus (97a, 97c); the north tomb's lamps, the keepers' tombs, the loose niche and the undercroft's chest (204) |
 | `stump` (63) | hidden.js | Axe on a grove stump |
 | `debris` (62) | clearing.js | Any tool aimed at farm debris or an alder |

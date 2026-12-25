@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MONSTERS, livesIn } from '../src/data/monsters.js';
+import { GUARDIAN_ART } from '../src/data/guardianSheet.js';
 import { MONSTERS as SHEET } from '../src/data/sprites.js';
 import { MONSTER_ART, MONSTER_SHEET } from '../src/data/monsterSheet.js';
 
@@ -64,7 +65,7 @@ test('every creature has a shape of its own now', () => {
   const night = Object.keys(MONSTERS).filter((k) => livesIn(k, 'night'));
   assert.deepEqual(night.sort(), ['bramble', 'frostwisp', 'gourd', 'moth']);
   for (const k of night) assert.ok(!SHEET.kinds[k].shape && SHEET.layers.includes(`${k}.body`), `${k} has its own bands`);
-  const all = Object.keys(MONSTERS).filter((k) => !MONSTERS[k].boss).map((k) => SHEET.kinds[k].shape || k);
+  const all = Object.keys(MONSTERS).filter((k) => !GUARDIAN_ART[k]).map((k) => SHEET.kinds[k].shape || k);
   assert.deepEqual(all.filter((s, i) => all.indexOf(s) !== i), [], 'no two kinds share a shape (polish find 41)');
   // 266: a boss has its own art (tests/guardian-art.test.mjs). Until its sheet loads it wears its kin's shape, bigger and in its own colour (v347).
   for (const k of Object.keys(MONSTERS).filter((x) => MONSTERS[x].boss)) {

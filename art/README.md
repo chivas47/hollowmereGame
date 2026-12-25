@@ -105,6 +105,57 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `small`: details too fine to survive (the Rootgnawer's axes), drawn in game pixels, and where they stand in each pose.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
 
+## The Dunes' land (roadmap 273)
+
+Four ordinary pictures in `assets/sprites/`, full colour and drawn as painted. Paint over them, keep the canvas size, run `build_art.py`. No code to touch: the game cuts the ridges' shape from the map and only fills it from here.
+
+| File | What it is |
+| --- | --- |
+| `dunes-sand.png` | 256 x 256, the open sand. Laid end to end, so its left edge must meet its right and its top its bottom (most editors have a "tiled" view) |
+| `dunes-rock.png` | rows 0 to 255: the top of a ridge, joining itself the same way. Rows 256 to 283: its cliff, lip at the top, foot at the bottom, joining itself left to right (a ridge too thin for all of it shows the lip and the foot). Rows 284 to 295: the low cliff of a second storey. Rows 296 to 303: eight squares of colour, for the outline, the sunlit rim (2), the shaded side (2), the shade on the rock, the shade on the sand, the sand at the foot |
+| `dunes-palms.png` | three palms, 56 x 64 each, the foot at the bottom middle. No shadow |
+| `dunes-bits.png` | 16 x 16 each. On the sand: dry grass (2), stones, a cactus, a bone, a thornbush. On the rock: boulders, a slab, a crack, sand in a hollow (and the thornbush) |
+
+`tools/sprites/dunes_land.py` drew the first ones and keeps any you have painted since. How round the ridges are, how tall their storeys stand and what lies on them: `src/data/dunesLand.js`.
+
+## The Dunes' landmarks (roadmap 277)
+
+Five more pictures of the same kind. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+| File | What it is |
+| --- | --- |
+| `dunes-gate.png` | the Buried Gate, 208 x 128, shut and then open. Under them three discs, 12 x 12 (day, bone, deep), laid in the door's sockets as they are found |
+| `dunes-ruins.png` | old columns, 24 x 48 each: three broken ones and a fallen one for the open sand, then a whole one and a stump for the halls below |
+| `dunes-ribs.png` | ten ribs, 48 x 80 each: the far five, then the near five. Under them the skull, 112 x 96, with the disc in its eye and without, and three knobs of backbone, 24 x 16 |
+| `dunes-sisters.png` | the eldest (looks east), the middle one (at her feet), the youngest (north), 40 x 72 each; bottom right, the Far Well's stone, 40 x 32 |
+| `dunes-wagon.png` | the lost wagon, 72 x 64 each: laden, laden with its rags blown, searched, searched and blown |
+
+Each stands on one point of its cell, `foot` in `MARKS` (`src/data/dunesLand.js`): keep its base there, or move the number with it. The sand against its foot is part of the picture; the shadow on the ground is not. Whoever walks behind one is seen through it, read off the painted pixels themselves. `tools/sprites/dunes_marks.py` drew the first ones and keeps any you have painted since.
+
+## The Sun Vault (roadmap 278)
+
+Two pictures of the same kind: the rooms of the Sun Vault and the Sunless Stair, and what stands in them and in the Mirror Court. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+`dunes-vault.png`, 256 x 176:
+
+| Where (x, y, size) | What it is |
+| --- | --- |
+| 0, 0, 128 x 128 | the floor, laid end to end: each edge must meet the opposite one |
+| 128, 0, 80 x 80 | the sun set in the floor, clear outside its circle |
+| 128, 96, eight of 16 x 16 | the inlaid border beside a wall to the north, south, west, east; then the turn where a wall only touches the north-west, north-east, south-west, south-east corner |
+| 0, 128, 128 x 29 | a wall's face, joining itself left to right |
+| 0, 160, 128 x 12 | the same where the wall is one tile thick |
+
+`dunes-sun.png`, 320 x 120, cells of 32 x 40 unless said:
+
+| Row | Cells |
+| --- | --- |
+| 1 | mirror set as `/`, as `\`, then both with the sun in them; the eye shut, open; the glass eye dark, lit; the light slot dark, lit |
+| 2 | a wide door's left half, its right half, a narrow door (16 x 40 each); the chest shut, open; the stair down; the plaque |
+| 3 | the hoard, 128 x 40; what is left of it once taken |
+
+The beam meets a mirror 6 px above its foot, at the middle of the cell. Keep the two turns easy to tell apart: every puzzle rests on it. `tools/sprites/dunes_vault.py` drew the first ones and keeps any you have painted since. The dark tops of the walls are `cave-sun.png`, like any cave.
+
 ## Buildings: `art/buildings/` (roadmap 271)
 
 One picture per building, drawn exactly as painted: `cottage.<neighbour>.png`, `storefront.<shop>.png`, `house.png` (the farmhouse), `barn.barn.4x2.png` and so on; `scaffold.*` is each farm building going up. This is the only place a building is drawn: repaint it, run the build, and everything about it follows.

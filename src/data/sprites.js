@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -48,7 +48,7 @@ export const FORAGE_SHEET = {
   order: ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral', 'urchin',
     'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch', 'frostberry', 'dandelion',
     'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble', 'woodear', 'glademint', 'trackpoppy',
-    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'milkhusk', 'firewort', 'moonorchid'],
+    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'milkhusk', 'firewort', 'moonorchid', 'pricklefruit', 'dunedate'],
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
 // from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
@@ -163,7 +163,7 @@ export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 
 export const weaponArt = (key, tier = 0) => `${key}:${tier}`;
 // v411: a tool's row on the tool sheet: its upgrade tier (data/upgrades.js), so a copper axe looks copper. 0 for the rest.
 export const toolTier = (S, kind) => (TOOLS_SHEET.order.includes(kind) ? S.upgrades?.[kind] || 0 : 0);
-export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
+export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden', 'sunbrand'] };   // 97a: gravewarden; v402: staffs
 export const HELD_SHEET = { sheet: 'weapons-held', w: 40, h: 19, hand: [13, 9] };
 // Roadmap 254, gear.png (tools/sprites/gear.py): a 32 px picture for every piece of gear that is not a weapon
 // (data/gear.js GEAR_BASES), per to a row. tests/gear-art.test.mjs keeps the list whole.
@@ -174,6 +174,7 @@ export const GEAR_SHEET = { sheet: 'gear', size: 32, per: 9, order: [
   'leathercap', 'ironhelm', 'deephelm', 'jerkin', 'leathervest', 'chainmail', 'ironplate', 'umbriteplate', 'workgloves',
   'grippers', 'ironfists', 'deftgloves', 'shellcharm', 'ambertooth', 'serpentfang', 'emberlocket', 'moonpendant', 'woodshield',
   'ironshield', 'towershield', 'fieldguide', 'scholarstome', 'venomgland', 'embercore', 'frostshard', 'stormglass', 'parryingdirk',
+  'noonring',   // 279
 ] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
@@ -250,6 +251,7 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },
+    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 279
     tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },
     prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },

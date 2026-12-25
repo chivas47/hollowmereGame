@@ -18,6 +18,7 @@ import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
+import { DUNE_ART } from './dunes.js';   // 276
 import { YARD_ART, YARD_PICK } from './graveyard.js';   // 204
 import { ISLE_ART } from './isle.js';   // 271
 import { THICKET_ART } from './thicket.js';   // 272
@@ -59,7 +60,7 @@ export function drawFlowers(g, x, y, p, salt) {
 // for each corner chosen by which of its four neighbours have that terrain. Full tiles pick a variant by position.
 // decorate(x, y), if given, then runs on every tile (the flowers on grass).
 // v381: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
-export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null) {
+export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null, ground = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles
   const s = S.size, at = (x, y) => kind(Math.min(w - 1, Math.max(0, x)), Math.min(h - 1, Math.max(0, y)));
   const tile = (b, i, X, Y) => g.drawImage(img, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, s, s, X, Y, s, s);
   const full = (b, x, y, X, Y) => { const v = (x * 7 + y * 13) % 5; tile(b, v === 4 ? 15 : 16 + v, X, Y); };
@@ -67,7 +68,7 @@ export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null) 
   if (only) for (const [x, y] of only) { cells.push([x, y]); for (const [a, b] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(`${a},${b}`, [a, b]); }
   else { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push([x, y]); for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) corners.set(`${x},${y}`, [x, y]); }
   const order = [...corners.values()];
-  for (const [x, y] of cells) full(S.order.indexOf(base), x, y, x * s, y * s);
+  for (const [x, y] of cells) if (ground) ground(x, y); else full(S.order.indexOf(base), x, y, x * s, y * s);
   for (const t of S.over) {
     if (t === base) continue;
     const b = S.order.indexOf(t);
@@ -318,6 +319,7 @@ const CAVE_COLS = {
   necropolis: { floor: ['#3e403a', '#4a4c44', '#343630'], wall: ['#181a18', '#242622', '#30322c'] },   // v388: the Drowned Necropolis: wet old stone
   veins: { floor: ['#2a2630', '#34303c', '#221e28'], wall: ['#121016', '#1c1824', '#282234'] },   // v387: the Umbrite Veins: dark rock, violet light in the cracks
   tomb:  { floor: ['#6e5e44', '#7e6c50', '#5e5038'], wall: ['#2a2218', '#3a2e20', '#4a3c2a'] },   // v386: the Buried Streets (data/sunken.js): old sandstone paving
+  sun:   { floor: ['#6d5340', '#7a5f49', '#5f4736'], wall: ['#2b1a15', '#3c251c', '#553725'] },   // 278: the Sun Vault: red-brown stone (its floor and faces are pictures: render/sunVault.js)
   crystal: { floor: ['#2e2a3a', '#3a3448', '#242030'], wall: ['#141220', '#1e1a2c', '#2a2440'] },   // v372: the Crystal Hollows
   magma: { floor: ['#2e2422', '#3a2c28', '#241c1a'], wall: ['#140e0d', '#201614', '#2c1c18'] },   // v371: the Magma Rifts
   catacomb: { floor: ['#565146', '#676153', '#423e35'], wall: ['#1d1b18', '#37322b', '#443e34'] },   // 204: the chapel catacombs: worn limestone
@@ -913,6 +915,7 @@ export const PROP_ART = {
   [TILE.gate]: gate, [TILE.gateOpen]: (g, x, y, p) => gate(g, x, y, p, true), [TILE.sconce]: sconce, [TILE.sconceLit]: (g, x, y, p) => sconce(g, x, y, p, true), [TILE.lever]: lever, [TILE.leverDown]: (g, x, y, p) => lever(g, x, y, p, true),   // 97c
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
+  ...DUNE_ART,   // 276
   ...YARD_ART, ...CRYPT_ART,   // 204
   ...THICKET_ART,   // 272
   ...ISLE_ART,   // 271
@@ -961,6 +964,10 @@ export const PIECE_PICK = {
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y) => [`tussock${pickOf(x, y, 4)}`], ...Object.fromEntries(Object.entries(YARD_PICK).map(([t, f]) => [t, (x, y, p) => f(x, y, joins(p, x, y, new Set([t])))])),   // 272
   [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
+  // 276: the standing things outdoors are drawn by systems/dunes.js (273: the ridges by render/dunesLand.js)
+  [TILE.duneRuin]: () => [], [TILE.restStone]: () => [], [TILE.palm]: () => [],
+  ...Object.fromEntries(['sunWell', 'sunMirror', 'sunMirrorTurned', 'sunEye', 'sunEyeLit', 'glassEye', 'glassEyeLit', 'duneChest', 'duneChestOpen', 'vaultDoor', 'sunStair', 'hoard', 'sister'].map((k) => [TILE[k], () => []])),   // 278: systems/sunPieces.js
+  [TILE.sunGate]: () => [], [TILE.rib]: () => [], [TILE.beastSkull]: () => [], [TILE.wagon]: () => [],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);

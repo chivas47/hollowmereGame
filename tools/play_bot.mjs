@@ -18,7 +18,7 @@ const RUNS = {
   new:   { save: null },
   farm:  { save: 'v117.json' },
   phone: { save: 'v50.json', phone: true },
-  shops: { save: 'r22.json' },   // opens every counter and dialog by its event
+  shops: { save: 'r23.json' },   // opens every counter and dialog by its event
   mine:  { save: 'v90.json' },
   coop:  { save: 'v90.json' },
 };
@@ -144,7 +144,7 @@ async function hands(name) {
 
 const within = (job, ms) => Promise.race([job, new Promise((done) => setTimeout(done, ms))]);   // a frozen page may never close
 
-// Plays one run, and gives up on it if the page freezes (276): what the bot did last is told with where the code was.
+// Plays one run, and gives up on it if the page freezes (280): what the bot did last is told with where the code was.
 async function play(browser, base, name, events) {
   const trail = [], live = {}, froze = new Promise((_, no) => { live.froze = no; });
   try {

@@ -9,6 +9,7 @@
 //   node tools/delve.mjs --zone briarwild                    20 visits each of the fast and the greedy player
 //   node tools/delve.mjs --zone crypt --runs 40 --gear mid
 //   node tools/delve.mjs --zone duskmarch                    every place in turn
+//   node tools/delve.mjs --zone dunes --gear mid             276: the three discs in one ride; or --zone sunvault, or sunstair (279)
 import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
 import { END, T } from '../src/core/constants.js';
@@ -28,6 +29,10 @@ import { cutWeed } from '../src/systems/duskmarch.js';
 import * as briar from '../src/systems/briarwild.js';
 import * as cata from '../src/systems/catacombs.js';
 import * as yard from '../src/systems/graveyard.js';
+import * as dunes from '../src/systems/dunes.js';
+import { DUNES, VAULT } from '../src/data/dunes.js';
+import * as stair from '../src/systems/sunstair.js';   // 279
+import { STAIR } from '../src/data/sunstair.js';
 import { speedMult } from '../src/systems/buffs.js';
 import { recalcStats } from '../src/systems/upgrades.js';
 import '../src/systems/professions.js';
@@ -47,6 +52,7 @@ export const WAYS = {
   falseWay: 0.5,   // chance of trying each false way before the true one
   misread: 0.15,   // chance of getting one step of a riddle (the rhyme, the watches) wrong, the first time
   look: 3,         // s to read a stone or a tomb
+  lure: 4,         // 279: s to turn the light back on and draw the Sunless King over it
   use: 0.6,        // s to use a thing: a lamp, a lever, a chest
 };
 const DT = 0.1, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -81,6 +87,7 @@ function trip(place, { policy, gear, day, start }) {
     run.fought++; if (leg) leg.fought++;
     for (let t = 0; slimes.includes(m); t += 0.5) {
       if (t > 300) over('stuck');
+      if (m.shade) return;   // 279
       if (!untouchable(m)) m.hp -= me.dpsNow() * lairPace(m.kind) * 0.5;
       const others = slimes.filter((o) => o !== m && !untouchable(o) && Math.hypot(o.x - S.x, o.y - S.y) < WAYS.crowd * T);
       if (m.hp <= 0) slimes.splice(slimes.indexOf(m), 1);
@@ -252,7 +259,47 @@ const PLACE = {
     doLeg('warden', 'the Gravewarden', () => { to(41, 12); tick(0.3); const m = cata.run.boss; if (m) beat(() => [m]); tick(0.3); });
     doLeg('blade', 'the sarcophagus', () => { beside(CATA.sarcophagus.x, CATA.sarcophagus.y); use(cata.openSarcophagus); });
   } },
+  // 276: the Dunes on one coach ride (10:00), its three discs, then the vault under them on another
+  dunes: { name: 'the Dunes, all three discs', start: 10 * 60, play({ S, enter, to, beside, inside, doLeg, use, beat, tick, roll }) {
+    enter('desert', 2, 8);
+    const P = DUNES.places, C = DUNES.court;
+    doLeg('court', 'the Mirror Court', () => {
+      inside(P.court.rect, { lost: true }); tick(WAYS.look);
+      const aim = [0, 0, 1, 0, 0]; C.mirrors.forEach(([x, y], i) => { for (let n = roll(WAYS.misread) ? 3 : 1; n && !S.dunes.discs.includes('court') && S.dunes.court[i] !== aim[i]; n--) { beside(x, y); use(() => dunes.turnMirror('desert', i)); } });
+    });
+    doLeg('sisters', 'the Three Sisters', () => { for (const s of DUNES.sisters.stones) { beside(...s.at, { lost: s === DUNES.sisters.stones[0] }); tick(WAYS.look); } const [x, y] = DUNES.sisters.dig; if (roll(WAYS.falseWay)) { beside(55, 38); use(() => dunes.dig(55, 39)); } beside(x, y); use(() => dunes.dig(x, y)); });
+    doLeg('well', 'the Far Well', () => { beside(...DUNES.rest, { lost: true }); use(dunes.rest); });
+    doLeg('ribs', "the Ribs' three waves", () => { beside(...DUNES.ribs.skull[0], { lost: true }); use(dunes.useSkull); while (!S.dunes.discs.includes('ribs')) { beat(() => dunes.run.fight?.foes || []); tick(0.5); } });
+    doLeg('gate', 'the Buried Gate', () => { to(DUNES.gate.stand.x, DUNES.gate.stand.y, { lost: true }); use(dunes.useGate); });
+  } },
+  sunvault: { name: 'the Sun Vault', start: 10 * 60, play({ S, enter, to, beside, doLeg, use, beat, tick, fightAll }) {
+    Object.assign(S.dunes, { discs: Object.keys(DUNES.discs), gate: true }); enter('sunvault', VAULT.land.x, VAULT.land.y);
+    const aim = (id, name, turns) => doLeg(id, name, () => { VAULT.mirrors.forEach(([x, y], i) => { if (S.dunes.mirrors[i] !== turns[i] && !S.dunes.eyes.includes(id)) { beside(x, y); use(() => dunes.turnMirror('sunvault', i)); tick(WAYS.look); } }); if (!S.dunes.eyes.includes(id)) throw new Error(`the ${id} eye is shut`); });
+    const chest = (k) => { beside(...VAULT.chests[k]); use(() => dunes.openVaultChest(k)); };
+    for (const k of ['west', 'east', 'north']) { aim(k, `the ${k} eye`, SUN_WAYS[k]); if (k !== 'north') doLeg(`${k}Room`, `the ${k} room and its chest`, () => { chest(k); fightAll(8); }); }
+    doLeg('hall', "the last hall's three waves", () => { to(17, 7); tick(0.3); while (!S.dunes.beaten) { beat(() => dunes.run.fight?.foes || []); tick(0.5); } });
+    doLeg('hoard', 'the hoard', () => chest('hoard'));
+  } },
+  // 279: the Sunless Stair from the top on one ride, every hall lit, then the King. The burning sun is the game's own;
+  // the King is held to the beam as a player who has learnt him would: lured across it, lookFor s at a time.
+  sunstair: { name: 'the Sunless Stair, halls 1 to 12', start: 10 * 60, play({ S, beside, doLeg, use, beat, tick, fightAll, meet }) {
+    Object.assign(S.dunes, { discs: Object.keys(DUNES.discs), gate: true, eyes: ['west', 'east', 'north'], beaten: true, chests: ['west', 'east', 'hoard'] });
+    for (let n = 1; n < STAIR.halls; n++) doLeg(`hall${n}`, `hall ${n}`, () => {
+      stair.enterHall(n); fightAll(9);
+      stair.here.hall.answer.forEach((t, i) => { if (!stair.here.solved && stair.here.turns[i] !== t) { beside(...stair.here.hall.mirrors[i]); tick(WAYS.look); use(() => stair.turnHere(i)); } });
+      if (Object.hasOwn(STAIR.chests, n)) { beside(...STAIR.chest); use(stair.openLanding); }
+      beside(...STAIR.down);
+    });
+    doLeg('king', 'the Sunless King', () => {
+      stair.enterHall(STAIR.halls); const m = stair.here.king;
+      while (!stair.here.solved) {
+        tick(WAYS.lure); meet(); if (m.shade) { const [x, y] = stair.here.hall.sun; Object.assign(m, { x: (x + 1) * T + 8, y: y * T + 12 }); Object.assign(S, { x: m.x + 14, y: m.y }); tick(0.1); }
+        beat(() => (m.shade ? slimes.filter((o) => o.called) : [m])); tick(0.1);
+      }
+    });
+  } },
 };
+const SUN_WAYS = { west: [1, 0, 1, 0, 0], east: [0, 0, 1, 1, 0], north: [0, 0, 0, 0, 0] };   // how the vault's mirrors stand for each eye
 export const PLACES = Object.fromEntries(Object.entries(PLACE).map(([id, p]) => [id, { id, ...p }]));
 
 export function venture({ place = 'briarwild', policy = 'fast', gear = 'early', day = 3, start = null } = {}) { return trip(PLACES[place], { policy, gear, day, start }); }
@@ -283,7 +330,7 @@ export function reportTrips(results, { place, gear }) {
 
 // The command line's part (tools/delve.mjs hands over for a zone that is a place): one report a place.
 export function reports({ zone, runs = 20, policies = ['fast', 'greedy'], gear = 'early', start = null }) {
-  const ids = zone === 'duskmarch' ? Object.keys(PLACES) : [zone];
+  const ids = zone === 'duskmarch' ? Object.keys(PLACES).filter((k) => !['dunes', 'sunvault', 'sunstair'].includes(k)) : [zone];
   if (!PLACES[ids[0]]) throw new Error(`No such zone: ${zone}. Places: duskmarch, ${Object.keys(PLACES).join(', ')}.`);
   const json = {}, md = ids.map((place) => { json[place] = Object.fromEntries(policies.map((policy) => [policy, summariseTrips(Array.from({ length: runs }, (_, i) => venture({ place, policy, gear, start, day: 1 + (i % 28) })))])); return reportTrips(json[place], { place, gear }); }).join('\n');
   return { md, json };

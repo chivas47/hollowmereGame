@@ -215,6 +215,16 @@ export const MIGRATIONS = [
     if (s.areaForage) delete s.areaForage.mournfield;
     if (s.cutWeeds) delete s.cutWeeds.mournfield;
   } },
+  // roadmap 276: the Dunes grew from one screen to a wide map with the old one in its corner. Whoever was saved where a
+  // ridge or a palm stands now steps to the coach; what was cut there grows back, as it would on a new map.
+  { v: 23, run(s) {
+    for (const p of [s, s.partner?.at]) {
+      if (p?.map !== 'desert') continue;
+      const t = MAPS.desert.grid[Math.floor((p.y - 2) / T)]?.[Math.floor(p.x / T)];
+      if (t === undefined || SOLID.has(t)) Object.assign(p, { x: 2 * T + 8, y: 8 * T + 12, dir: 'right' });
+    }
+    if (s.cutWeeds) delete s.cutWeeds.desert;
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;
