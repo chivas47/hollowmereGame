@@ -6,7 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
-import { fightOn } from './lairs.js';
+import { bossFight } from './bossFights.js';
 import { doorOf, exitToward } from './wayfind.js';
 import { parsePlaceKey } from './world.js';
 import { CROPS } from '../data/crops.js';
@@ -70,7 +70,7 @@ addUpdater((dt) => {
   const S = me();
   if (!S?.tips || !S.firstWeek?.arrived) return;
   G.tipPulse = shown?.pulse ? { pulse: shown.pulse, food: shown.food } : null;   // v316: kept while the Bag is open, so its Eat button can pulse
-  if (G.cut || G.dialog?.you || fightOn(S.map)) { G.tip = null; return; }   // wait, without counting down; 264: nor over a guardian's fight
+  if (G.cut || G.dialog?.you || bossFight(S.map)) { G.tip = null; return; }   // wait, without counting down; 264: nor over a guardian's fight
   if ((t -= dt) <= 0) {
     t = 0.3;
     const f = tipFacts(S, last);

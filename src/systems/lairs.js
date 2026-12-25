@@ -18,6 +18,7 @@ import { burst } from './animation.js';
 import { casterOf } from './castshadows.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { drawPiece, drawMark, drawOpen, drawGuard, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
+import { addBossFight } from './bossFights.js';
 import { lairOf, marks, runMarks, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
 import './lairs/index.js';
 
@@ -111,6 +112,7 @@ addPrompt(USE.onTop, (ctx) => {
 });
 // The HUD's line: what the room is for, and once you have used it, what is new at this stage.
 export const lairGoal = (map = mapNow()) => { const F = fightOn(map); return !F ? null : F.opens && F.D.hint ? `${MONSTERS[F.kind].name}: ${F.D.hint}` : F.D.goal; };
+addBossFight((map) => { const F = fightOn(map); return F && { m: F.m, stage: F.stage, marks: MONSTERS[F.kind].boss.marks, hint: lairGoal(map).replace(`${MONSTERS[F.kind].name}: `, '') }; });
 export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 
 // ---- drawn ----

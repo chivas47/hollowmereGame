@@ -23,7 +23,7 @@ import { TRACKS, LAYERS, MUSIC, placeOf, regionOf, timeOf } from '../data/musicT
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { slimes, monstersOn } from './monsters.js';
 import { MINE } from './mine.js';
-import { fightOn } from './lairs.js';
+import { bossFight } from './bossFights.js';
 
 const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 export const categoriesOf = (t) => asList(t.category);
@@ -34,8 +34,8 @@ export const inFloors = (range, floor) => floor != null && floor >= range[0] && 
 // --- Context -------------------------------------------------------------------------------------------------------
 let calmAt = 0;   // when combat last had a monster in range (for the calm-down delay)
 function fight(S, now) {
-  const lair = fightOn(S.map);   // 264: a guardian's own music, from the moment it comes in to its fall
-  if (lair && slimes.includes(lair.m)) { calmAt = now; return { combat: true, boss: true, guardian: lair.kind }; }
+  const own = bossFight(S.map);   // 264: a guardian's own music, from the moment it comes in to its fall
+  if (own && slimes.includes(own.m)) { calmAt = now; return { combat: true, boss: true, guardian: own.m.kind }; }   // one without a track of its own gets the elites'
   if (monstersOn() !== S.map) return { combat: false, boss: false };
   const near = slimes.filter((m) => m.hp > 0 && !m.hidden && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * T);
   if (near.length) calmAt = now;
@@ -156,7 +156,9 @@ on('music:looped', (id) => {
 for (const ev of ['map:changed', 'day:start', 'cutscene:start', 'cutscene:end', 'game:loaded', 'season:changed']) on(ev, () => updateMusic(ev));
 on('player:fainted', () => sting('gameover', 'fainted'));
 on('monster:slain', ({ elite } = {}) => { if (elite) sting('victory', 'an elite defeated'); });
-on('monster:slain', ({ boss } = {}) => { if (boss) { calmAt = -Infinity; sting('victory', 'a guardian fallen'); } });   // 264: its music ends as it falls, with no fight track after it
+const fallen = () => { calmAt = -Infinity; sting('victory', 'a guardian fallen'); };
+on('monster:slain', ({ boss } = {}) => { if (boss) fallen(); });   // 264: its music ends as it falls, with no fight track after it
+on('boss:fell', fallen);   // 294: one that is no `boss` (the Sunless King)
 on('boss:enter', ({ F }) => { if (F.map === me()?.map) updateMusic('a guardian comes'); });
 on('boss:stage', ({ F, stage }) => { if (F.map === me()?.map) emit('music:pace', stage > 2 ? MUSIC.lastStage : 1); });
 on('place:found', (k) => sting('discovery', `found ${k}`));

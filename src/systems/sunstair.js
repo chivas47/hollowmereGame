@@ -9,7 +9,6 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { ITEMS } from '../data/items.js';
-import { UNDEAD } from '../data/monsters.js';
 import { STAIR, hallOf, hallGrid, hallBeam, hallPlan, startsOf } from '../data/sunstair.js';
 import { motion } from '../core/motion.js';
 import { placePlayer, occupied } from './world.js';
@@ -19,7 +18,8 @@ import { giveFind } from './gear.js';
 import { addItem } from './quality.js';
 import { courtBeam, vaultBeam, sunUp } from './dunes.js';
 import { drawBeam, drawKing } from '../render/dunes.js';
-import { drawBossBar } from '../render/sprites.js';
+import { MONSTERS, UNDEAD } from '../data/monsters.js';
+import { addBossFight } from './bossFights.js';
 import { headOf } from '../render/guardianArt.js';
 
 const HERE = STAIR.map, S_ = () => G.S.sunstair, weekNow = () => Math.floor((G.S.day - 1) / 7);
@@ -60,8 +60,15 @@ export function enterHall(n) {
 function crown() {
   const K = STAIR.king, [m] = raise(HERE, [[K.kind, ...K.at]], { floor: 1, hp: 1, dmg: 1 });   // his numbers are his own, not the depth's
   Object.assign(m, { maxHp: m.hp, scale: 2, stage: 1, cloak: 0, shade: true, open: 0, calls: K.calls - 1, hunts: true });
-  here.king = m; here.foes = [m];
+  here.king = m; here.foes = [m]; card(K.title);
 }
+const card = (line, fell = false) => emit('boss:card', { map: HERE, name: MONSTERS[STAIR.king.kind].name, line, fell });
+// 294: his fight, as the HUD and the music know every guardian's.
+addBossFight((map) => {
+  const m = here.king, K = STAIR.king;
+  if (map !== HERE || !m || !slimes.includes(m)) return null;
+  return { m, stage: m.stage, marks: Array.from({ length: K.calls - 1 }, (_, i) => 1 - (i + 1) / K.calls), hint: K.hints[!m.shade ? 'open' : m.cloak > 0 ? 'cloak' : 'dark'] };
+});
 
 // ---- mirrors and eyes ----
 export function turnHere(i) {
@@ -112,25 +119,29 @@ function reign(dt) {
   if (!m || here.solved) return;
   if (!slimes.includes(m)) {
     here.king = null; for (const o of [...slimes]) if (o.called) slimes.splice(slimes.indexOf(o), 1);
-    const first = !S_().king; S_().king = true;
+    const first = !S_().king; S_().king = true; emit('boss:fell', { kind: K.kind, map: HERE }); card(K.last, true);
     solve('He lies down in the light, and for the first time in a very long while, sleeps.');
     if (first) giveFind(K.blade, 'Laid across the bed, still warm, you found');
     changed(); return;
   }
   const pts = beamNow().pts;
   if (m.shade) {
-    if ((m.cloak -= dt) <= 0 && nearLine(pts, m)) { m.shade = false; m.open = K.open; emit('sfx', 'crit'); if (!here.told) { here.told = true; notify('The sun finds him, and the dark comes off him like a coat. NOW.'); } }
+    const was = m.cloak > 0;
+    if ((m.cloak -= dt) <= 0 && was) changed();
+    if (m.cloak <= 0 && nearLine(pts, m)) { m.shade = false; m.open = K.open; emit('sfx', 'crit'); changed(); if (!here.told) { here.told = true; notify('The sun finds him, and the dark comes off him like a coat. NOW.'); } }
   } else if ((m.open -= dt) <= 0) {   // he puts out the light: a mirror on the beam's way is turned
     m.shade = true; m.cloak = K.cloak; m.still = 0.8;
     const on_ = here.hall.mirrors.flatMap(([x, y], i) => (pts.some(([a, b]) => a === x && b === y) ? [i] : []));
     if (on_.length) { const i = on_[Math.floor(Math.random() * on_.length)]; here.turns[i] = here.turns[i] ? 0 : 1; draw(); emit('sfx', 'chime'); notify('He strikes a mirror round, and the dark closes on him again.'); }
+    changed();
   }
   if (m.calls > 0 && m.hp <= m.maxHp * (m.calls / K.calls)) {
     m.calls--; m.stage++; m.still = 0.8;   // it stands and lifts its hands
     const up = raise(HERE, [[5, 5], [18, 11], [5, 11]].map(([x, y]) => ['wraith', x, y]), hallPlan(9).tough);
     for (const o of up) o.called = true;
-    notify('"UP," he says, and the floor obeys.');
+    notify('"UP," he says, and the floor obeys.'); changed();
   }
+  if (!m.shade) { m.still = Math.max(m.still || 0, m.open); m.kx = m.ky = 0; }   // 294: on his knees he neither follows nor hurts, nor is he thrown out of the light
 }
 addWorldUpdater((dt) => {
   const id = mapNow();
@@ -169,7 +180,7 @@ addPrompt(USE.landmark, ({ tile, mapId }) => (mapId !== HERE && !(mapId === 'sun
 
 // ---- drawing ----
 addLayer(12, (c) => { if (mapNow() === HERE && here.hall) drawBeam(c, beamNow().pts, motion.shake ? here.t : 0); });
-addEntities(() => (mapNow() !== HERE || !here.king || !slimes.includes(here.king) ? [] : [{ y: here.king.y + 0.5, draw: (c) => { drawKing(c, here.king, headOf(here.king), motion.shake ? here.t : 0); drawBossBar(c, here.king); } }]));
+addEntities(() => (mapNow() !== HERE || !here.king || !slimes.includes(here.king) ? [] : [{ y: here.king.y + 0.5, draw: (c) => { drawKing(c, here.king, headOf(here.king), motion.shake ? here.t : 0); } }]));
 addDark(({ mapId }) => (mapId === HERE ? [{ rgb: '5,6,12', alpha: 0.72 }] : null));
 addLight(({ mapId, viewer }) => {
   if (mapId !== HERE || !here.hall) return null;

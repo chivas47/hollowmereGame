@@ -250,6 +250,7 @@ export const MONSTERS = {
   // the dead he calls). Not a `boss`: he has no lair, statue or gear roll; what he leaves is the Sunbrand and a chest.
   // About half a guardian's health, because he can be struck only while the light is on him (data/sunstair.js king.open).
   sunlessking: { name: 'The Sunless King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 260, lives: 'Lies at the foot of the Sunless Stair, under the Dunes. Not still.',
+    tip: 'No blade touches him in the dark. Turn the mirrors until the sun finds him: he sinks to his knees, and for a few seconds he can be struck. Then he strikes a mirror round, so find him another way.',
     move: 'walk', gait: 'sway', hp: 450, dmg: 25, speed: 27, xp: 300, color: '#443888', loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['boneshard', 0.5, 4, 8]] },
 
   // v372 (roadmap 120g): the Prism Golem, guardian of the Crystal Hollows (Hollow floor 120, the bottom of the old
