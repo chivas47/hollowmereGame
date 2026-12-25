@@ -8,7 +8,8 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { GUARDIANS } from '../src/data/sprites.js';
 import { GUARDIAN_ART, GUARDIAN_SHEET } from '../src/data/guardianSheet.js';
 import { guardianPose, headOf, stageOf } from '../src/render/guardianArt.js';
-import { slimes, spawnBoss, strikeArea, bodyAt } from '../src/systems/monsters.js';
+import { slimes, spawnBoss, strikeArea } from '../src/systems/monsters.js';
+import { bodyAt } from '../src/systems/bodies.js';
 import { placePlayer } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
 

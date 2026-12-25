@@ -438,6 +438,7 @@ export const GAME_MODULES = [
   './data/loot.js',
   './render/guardianArt.js',
   './systems/chase.js',
+  './systems/bodies.js',
   './data/holding.js',
   './systems/gait.js',
   './data/lairs.js',
@@ -592,4 +593,5 @@ export const GAME_MODULES = [
   './render/decor/quilts.js',
   './render/decor/hangs.js',
   './render/decor/books.js',
+  './data/weaponSheet.js',
 ];

@@ -171,6 +171,9 @@ export const CHOP = { back: 0.7, over: 50, reach: 16, width: 9, arc: [-12, 8], h
 // side instead of 19 (Nuno, v413: a stab strikes along its line). It lands at `land` of the swing, when the thrust
 // is furthest out. The art: a thin tongue of light `reach` px from the hand, `width` px across, as the blade goes out.
 export const STAB = { reach: 18, width: 4, land: 0.5 };
+// 283: how high above its feet a creature can be struck, in px: about your own height, so a taller one is struck at its legs
+// and body, not at a head drawn far behind where it stands.
+export const BLOW_TOP = 24;
 export const SWEEP_SQUASH = 0.6;   // a ground-plane arc's height on screen, as a share of its width
 // v412: a blade's hit flashes a four-pointed star (`len` px arms) for `life` s, Zelda-style.
 export const HIT_STAR = { len: 6, life: 0.12, col: '#ffffff', critCol: '#ffe08a' };

@@ -14,7 +14,13 @@ import { TILE } from '../src/data/tiles.js';
 import { act } from '../src/systems/interact.js';
 import { enterMine } from '../src/systems/mine.js';
 import '../src/systems/floors.js';
-import { slimes, spawnAt, bodyAt, hitMonster, inSight, shove, strikeArea, stabLine } from '../src/systems/monsters.js';
+import { slimes, spawnAt, hitMonster, inSight, shove, strikeArea, stabLine } from '../src/systems/monsters.js';
+import { bodyAt, bodyBox, giveWay } from '../src/systems/bodies.js';
+import { WEAPON_SIZES } from '../src/data/weaponSheet.js';
+import { HELD_SHEET, WEAPONS_SHEET } from '../src/data/sprites.js';
+import { BLOW_TOP } from '../src/data/animation.js';
+import { bladeLine, weaponTip } from '../src/render/animation.js';
+import { png } from './png.mjs';
 import { blocked, nearestOpen, placePlayer, CREATURE_BOX } from '../src/systems/world.js';
 import { special, resetSpecials } from '../src/systems/specials.js';
 import { WEAPONS, WEAPON_KINDS } from '../src/data/weapons.js';
@@ -144,4 +150,50 @@ test('a stab does not count a creature\'s width twice: it reaches a slime where 
   const m = slime(0, 0), strike = (d) => { Object.assign(m, { x: G.S.x + d, y: G.S.y, face: true, hp: 1e6 }); return strikeArea(G.S.x, G.S.y - 4, 0, 1, 1, [1, 0], 0, seg); };
   assert.equal(strike(end + front), 1);
   assert.equal(strike(end + front + 1), 0);
+});
+
+// 283 (Nuno: slimes stacked into one, and something better than judging a blow by the feet alone).
+test('a blow strikes what the blade is seen to pass over, however tall, and not what is only behind it', () => {
+  room('right'); wield('oldblade');
+  const struck = (kind, dx, dy) => {
+    slimes.length = 0; runUpdaters(1); runUpdaters(1);
+    Object.assign(G.S, { x: 10 * T + 8, y: 8 * T + 8, dir: 'right' });
+    const [m] = spawnAt('mine', [{ kind, x: 12, y: 10 }]); Object.assign(m, { x: G.S.x + dx, y: G.S.y + dy, hp: 1e6, still: 9, face: true });
+    if (m.ph) { m.ph = 'solid'; m.pt = 99; }
+    act(); for (let i = 0; i < 10; i++) runUpdaters(1 / 60);
+    return m.hp < 1e6;
+  };
+  assert.ok(struck('skeleton', 12, 20), 'its head and chest are in the way of the sweep, its feet are not');
+  assert.ok(!struck('skeleton', 12, 34), 'its feet and its head are both out of the way');
+  assert.ok(!struck('slime', -26, 0), 'nor what is behind you');
+});
+
+test('a guardian is not struck on a head drawn far behind where it stands', () => {
+  for (const kind of ['tombking', 'emberwyrm']) { const [, top, , low] = bodyBox({ kind, x: 0, y: 0, boss: true }); assert.ok(top >= -BLOW_TOP && low <= 0 && top < low, kind); }
+  const [l, t, r, b] = bodyBox({ kind: 'mossslime', x: 0, y: 0 }), [sl, st, sr] = bodyBox({ kind: 'mossslime', x: 0, y: 0, small: true });
+  assert.ok(l < sl && r > sr && t < st && b <= 0, 'a big slime is bigger every way');
+});
+
+test('each weapon is as long and as thick to a blow as it is drawn', () => {
+  const { w, h, px } = png('assets/sprites/weapons-held.png'), { w: W, h: H, hand: [hx] } = HELD_SHEET;
+  assert.equal(w * h * 4, px.length);
+  WEAPONS_SHEET.order.forEach((key, n) => WEAPON_SIZES[key].forEach((size, tier) => {
+    const col = (x) => { let k = 0; for (let y = 0; y < H; y++) if (px[((n * H + y) * w + tier * W + x) * 4 + 3]) k++; return k; };
+    const cols = Array.from({ length: W - hx }, (_, i) => col(hx + i));
+    assert.deepEqual(size, [cols.findLastIndex((c) => c > 0), Math.max(...cols)], `${key} ${tier}: run tools/sprites/weapons.py`);
+  }));
+  const a = { kind: 'sword', key: 'greatsword:0', dir: 'right', t: 0, from: -115, to: 85, strike: 0.1, sweep: true, trail: true, reach: 12 }, tip = weaponTip(a, 0.4), line = bladeLine(a, 0.4);
+  assert.ok(Math.hypot(line[2] - tip.x, line[3] - tip.y) < 3, 'the line ends where the point is drawn');
+});
+
+test('creatures that chase you stand apart, and still reach you', () => {
+  for (const kind of ['slime', 'bat', 'skeleton']) {
+    room(); slimes.length = 0;
+    spawnAt('mine', Array.from({ length: 5 }, () => ({ kind, x: 14, y: 8 })));
+    run(5, () => { G.hurtT = 9; });
+    run(2, () => { G.hurtT = 9; for (const [i, a] of slimes.entries()) for (const b of slimes.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, (a.y - b.y) / 0.6) > 4, `two ${kind}s in one place`); });
+    assert.ok(slimes.some((m) => Math.hypot(m.x - G.S.x, m.y - G.S.y) < 11), `a ${kind} is on you`);
+    assert.equal(stuck().length, 0, 'none pushed into a wall');
+  }
+  assert.deepEqual(giveWay({ kind: 'tombking', x: 0, y: 0, boss: true }, [{ kind: 'slime', x: 1, y: 0 }], 1), [0, 0], 'a guardian makes room for nobody');
 });

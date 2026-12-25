@@ -70,6 +70,9 @@ export const SHOOT = { near: 48, far: 96, every: 2.4, tell: 0.45, speed: 95, lif
 // v256 (85e2): splitters (Stardew's big slimes) hop like slimes, drawn SPLIT.scale times as big; a defeat splits one into
 // SPLIT.n small ones with SPLIT.hp of its health and SPLIT.xp of its XP, which do not split again. Each rolls its loot.
 export const SPLIT = { n: 2, hp: 0.4, xp: 0.5, scale: 1.5, spread: 8 };
+// 283: the room creatures leave each other (systems/bodies.js giveWay): share of their two bodies' widths side by side,
+// deep: how much of that one behind the other (they overlap on screen as they would on the ground), speed: px a second.
+export const CROWD = { share: 0.9, deep: 0.6, speed: 60 };
 // v257 (85f): phase (Stardew's ghosts): drifts through walls, PHASE.solid s solid then PHASE.faint s faded, when nothing
 // touches it either way; it flickers in the last PHASE.flicker s. armored (Stardew's armored bug): swords and daggers do
 // ARMOR of their damage (Nuno: a quarter); clubs, bombs, the blast ring and globs sent back do it all.

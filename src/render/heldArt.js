@@ -3,6 +3,7 @@
 // every pixel takes the colour most of it lies over, and the outline goes on after the turn, always one clean pixel.
 // Pictures are made as a swing first needs them and kept (angles and lengths are rounded to steps).
 import { HELD_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
+import { WEAPON_SIZES } from '../data/weaponSheet.js';
 import { ready, sheet, onSheet } from './sheets.js';
 
 const TURNS = 64, LENGTHS = 10, SS = 4, KEPT = 600;   // angles in a full turn, lengths up to full, samples a side, pictures kept
@@ -21,8 +22,10 @@ export function heldFlat(key) {
   const g = cv.getContext('2d', { willReadFrequently: true });
   g.drawImage(sheet(HELD_SHEET.sheet).img, Math.min(WEAPONS_SHEET.tiers - 1, +t || 0) * W, row * H, W, H, 0, 0, W, H);
   const px = g.getImageData(0, 0, W, H).data;
-  return (flats[key] = { px, tip: tipOf(px) });
+  return (flats[key] = { px, tip: heldSize(key)[0] });
 }
+// [long, wide] of a weapon in the hand, in px (data/weaponSheet.js), known before its sheet has loaded.
+export function heldSize(key) { const [k, t] = String(key).split(':'), at = WEAPON_SIZES[k]; return at ? at[Math.min(at.length - 1, +t || 0)] : [0, 0]; }
 export function tipOf(px) {
   for (let x = W - 1; x > HX; x--) for (let y = 0; y < H; y++) if (px[(y * W + x) * 4 + 3]) return x - HX;
   return 0;

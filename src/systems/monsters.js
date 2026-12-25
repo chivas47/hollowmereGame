@@ -21,17 +21,17 @@ import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
 import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
-import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
-import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
-import { MONSTER_ART } from '../data/monsterSheet.js';     // 282: and every other creature's
+import { MONSTERS as SHEET, GUARDIANS, weaponArt } from '../data/sprites.js';
 import { moveBox, nearestOpen, blocked as solidUnder, occupied, mover, boxOf, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
 import { wayTo } from './chase.js';   // 268
+import { bodyAt, touches, giveWay } from './bodies.js';   // 282, 283
+import { bladeLine } from '../render/animation.js';
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
-import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
+import { weapon, heldWeapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
 import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
 import { COMBO, CHOP, STAB, SLAM, DASH, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
@@ -163,7 +163,7 @@ export function spawnAt(map, list) {
   for (const { kind, x, y, floor = 1 } of list) {   // 276: floor: the strength of a kind whose stats grow with depth
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
-      const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, floor, at.x, at.y, Math.random), color: MONSTERS[kind].color };
+      const at = packSpot(map, x * T + 8, y * T + 12, i), m = make(kind, floor, at.x, at.y, Math.random);   // 283: make() colours it; a slime has no colour of its own in MONSTERS, and came up invisible here
       slimes.push(m); made.push(m);
     }
   }
@@ -428,6 +428,7 @@ addWorldUpdater((dt) => {
       step(m, Math.sign(x.px), 0, Math.abs(x.px)); step(m, 0, Math.sign(y.px), Math.abs(y.px));
       m.kx = x.left; m.ky = y.left;
     }
+    if (!m.cs && (active || !(move === 'hop' || move === 'split'))) { const [px, py] = giveWay(m, slimes.filter((o) => !o.hidden && !untouchable(o) && flies(o) === flies(m)), dt); if (px || py) shove(m, px, py); }   // 283: nobody stands inside another; a hopper makes room in the air
     if (untouchable(m)) { if (mapNow() !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
     if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
     else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1)), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
@@ -555,7 +556,7 @@ function strike() {
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   const blow = () => {
     if (f.dash) { moveBox(me(), f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame
-    if (mapNow() === map) land(st, dir, wk.reach * (st.reach || 1), last, from);
+    if (mapNow() === map) land(st, dir, wk.reach * (st.reach || 1), last, from, { ...swingLook(kind, st, last, base), dir });
   };
   // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
   if (landAt) f.landing = { t: dur * landAt, fn: blow }; else blow();
@@ -576,7 +577,7 @@ export function dashFor(x, y, dir, creatures, r, cap) {
   return best <= cap ? best : 0;
 }
 // Where a combo step's blow lands, for the farmer in G.S facing dir: reach is the weapon's reach times the step's.
-function land(st, dir, reach, last, from) {
+function land(st, dir, reach, last, from, blade) {
   const map = mapNow(), [dx, dy] = DIRS[dir];
   if (st.shake) shake(st.shake, 0.15);
   if (st.chop || st.stab) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit); v419: the dagger's stab too
@@ -584,7 +585,7 @@ function land(st, dir, reach, last, from) {
     // v415: the streak runs along the blade, at the blade's height (v417: the ground line it strikes, lifted).
     slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
     emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
-    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg, from)) holdSwing(stopFor(last));
+    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg, from, blade)) holdSwing(stopFor(last));
     return;
   }
   const k = st.reach || 1, px = me().x + dx * 12 * k, py = me().y - 4 + dy * 12 * k;
@@ -592,7 +593,7 @@ function land(st, dir, reach, last, from) {
   const cx = st.spin ? me().x : px, cy = st.spin ? me().y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
   if (st.whirl) whirl(me().x, me().y, r);   // v421: the staff's spin shows how far it reaches
   emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
-  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy], 0, null, from)) holdSwing(stopFor(last));
+  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy], 0, null, from, blade)) holdSwing(stopFor(last));
 }
 // v280 (roadmap 93a): the swing's sound by weapon kind (audio/sfx.js), and how long a blow that landed holds.
 const BLUNT = new Set(['club', 'staff']);
@@ -629,8 +630,8 @@ function clearLine(g, x0, y0, x1, y1) {
 export let lastStrike = { crit: false, defeats: 0 };
 let blading = false;   // v280: a weapon's blow is landing (monster:hit's blade)
 // v417 (roadmap 152 review): a stab's line on the ground (the sword's chop, v419 the dagger's stab), [x0, y0, x1, y1],
-// for a farmer standing at (x, y) facing dir with a reach of r px (data/animation.js CHOP.hit). Hits are judged on the ground, feet to feet, as every
-// other swing's are; the streak is this line drawn lifted to the blade's height (stabLift), so a creature a little
+// for a farmer standing at (x, y) facing dir with a reach of r px (data/animation.js CHOP.hit). This is the blow's reach on the ground, feet to feet, as every
+// other swing has (283: what the blade is seen to touch is struck besides, bladeLines); the streak is this line drawn lifted to the blade's height (stabLift), so a creature a little
 // further back or nearer than the farmer is judged by where it stands, not by where its sprite is drawn. It runs
 // from `from` to reach + `tip` px out from the feet, the same on every side; facing up or down it lies under the
 // hand (HAND_ANCHORS' sideways offset), facing left or right through the feet (the hand's offset there is height).
@@ -648,24 +649,21 @@ export function onSegment(seg, mx, my) {
   return Math.hypot(mx - (x0 + vx * k), my - (y0 + vy * k)) <= CHOP.hit.foot + CHOP.hit.half;
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
-// 266 (282: every creature, not only a guardian): it is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
-// 270: before and behind it, whichever way it faces (GUARDIAN_ART body, or its boss entry's own: [front, back] in px).
-function bodyOf(m) {
-  const kind = m.kind || 'slime', own = MONSTERS[kind].boss?.body ?? GUARDIAN_ART[kind]?.body;
-  if (own) return own;
-  const k = MONSTERS[kind].move === 'split' && !m.small ? SPLIT.scale : m.scale || 1;
-  return (MONSTER_ART[SHEET.kinds[kind]?.shape || kind]?.body ?? [0, 0]).map((n) => n * k);
+// 283 (Nuno: something better than judging by the feet alone). A blow lands two ways: on the ground, within its reach of a
+// creature's feet, which is the generous one; and wherever the weapon or its light passes over the creature as both are
+// drawn. The first alone missed a tenth to a third of what the blade was seen to touch, a tall creature's head above all.
+// swing: how the blow is drawn (swingLook and the way it faces). Its line at even steps of the strike, on the map.
+const BLADE_STEPS = 48;
+function bladeLines(swing) {
+  const { x, y } = me(), a = { kind: 'sword', key: weaponArt(heldWeapon(), tierOf()), ...swing };
+  return Array.from({ length: BLADE_STEPS + 1 }, (_, i) => bladeLine(a, a.strike + (1 - a.strike) * i / BLADE_STEPS)).map(([x0, y0, x1, y1, half]) => [x + x0, y + y0, x + x1, y + y1, half]);
 }
-// less: px of its width already counted (a stab's line allows CHOP.hit.foot round its feet).
-export const bodyAt = (m, x, x1 = x, less = 0) => {
-  const [front, back] = bodyOf(m).map((n) => Math.max(0, n - less)), [left, right] = m.face ? [front, back] : [back, front];
-  return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
-};
-export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null, from = me()) {
+export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null, from = me(), blade = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
+  const lines = blade ? bladeLines(blade) : [];
   for (const m of [...slimes]) {
     const ox = m.x - cx, oy = m.y - 4 - cy, behind = dir && (m.x - me().x) * dir[0] + (m.y - me().y) * dir[1] < 0,
       d = Math.hypot((behind ? m.x : bodyAt(m, cx)) - cx, oy), od = Math.hypot(ox, oy) || 1;
@@ -673,7 +671,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0,
     // a stab's line starts ahead of you, so a slime on top of you went unhit. from: where you
     // pressed, before the swing's own step forward left behind what was on you.
     const onYou = [me(), from].some((f) => Math.hypot(m.x - f.x, m.y - f.y) < TOUCH);
-    if (!(onYou || (seg ? onSegment(seg, bodyAt(m, seg[0], seg[2], m.boss ? 0 : CHOP.hit.foot), m.y) : d <= reach)) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
+    if (!(onYou || lines.some((l) => touches(m, l)) || (seg ? onSegment(seg, bodyAt(m, seg[0], seg[2], m.boss ? 0 : CHOP.hit.foot), m.y) : d <= reach)) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / od, oy / od];   // spins and slams push outward

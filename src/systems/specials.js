@@ -45,8 +45,9 @@ export function special(who = 'you') {
     G.S.specialUsed = true;   // v286 (94c): its tip has done its job (G.S is shared; inside run('p2') too)
     if (kind === 'dagger') { st.stabs = sp.stabs; st.stabT = 0; }
     else if (kind === 'staff') {   // v402: the sweep: everything round you takes a blow and is thrown back
-      playAnim('sword', { gate: false, dur: 0.35, from: SPIN_ARC[0], to: SPIN_ARC[1], strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true, sweep: true });   // v421: on the ground
-      strikeArea(me().x, me().y - 4, sp.radius, sp.mult, sp.knock); blow(me().x, me().y - 4, sp.radius);
+      const look = { gate: false, dur: 0.35, from: SPIN_ARC[0], to: SPIN_ARC[1], strike: 0.1, root: 0.2, weapon: 'staff', trail: true, reach: 14, spin: true, sweep: true };
+      playAnim('sword', look);   // v421: on the ground
+      strikeArea(me().x, me().y - 4, sp.radius, sp.mult, sp.knock, null, 0, null, me(), { ...look, dir: me().dir }); blow(me().x, me().y - 4, sp.radius);
       whirl(me().x, me().y, sp.radius);   // v421: as the combo's spin
     } else if (kind === 'club') {
       st.slamT = sp.windup;
@@ -66,8 +67,9 @@ const blow = (x, y, reach) => emit('special:blow', { map: mapNow(), x, y, reach 
 
 function stab(sp) {
   const [dx, dy] = DIRS[me().dir], px = me().x + dx * 12, py = me().y - 4 + dy * 12;
-  playAnim('sword', { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: 8, reach: 14, sweep: false });
-  if (strikeArea(px, py, sp.reach, sp.mult, 0.5, [dx, dy])) holdSwing(HIT_STOP / 2);
+  const look = { gate: false, dur: sp.every, from: 0, to: 0, strike: 0.5, root: sp.every, weapon: 'dagger', trail: false, thrust: 8, reach: 14, sweep: false };
+  playAnim('sword', look);
+  if (strikeArea(px, py, sp.reach, sp.mult, 0.5, [dx, dy], 0, null, me(), { ...look, dir: me().dir })) holdSwing(HIT_STOP / 2);
   blow(px, py, sp.reach);
   emit('sfx', 'swingDagger');   // v280
 }

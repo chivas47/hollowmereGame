@@ -90,7 +90,7 @@ Monsters are painted in the people's manner, with no palette and no letters, so 
 
 - **Eyes and volume** (186f): give an eye 2 x 2 pixels with a glint, or a lit eye with a dark pupil, never one dot. Round a body with a step of light round its highlight and a step of shade along its underside. Keep the main tone the one used most: the build takes the most used tone as the monster's colour, so thinning it out shifts every shade.
 
-How wide a creature is to a blow is measured from its frames (282: three quarters of what is drawn either side of its middle), so a redrawn creature needs no numbers changed.
+How wide a creature is to a blow is measured from its frames (282: three quarters of what is drawn either side of its middle), so a redrawn creature needs no numbers changed. Its height is too, and how much room others leave it (283). A weapon's length and thickness in the hand are measured by tools/sprites/weapons.py into src/data/weaponSheet.js, and its light and its blows follow them.
 
 ## Guardians: `art/guardians/` (roadmap 266)
 
