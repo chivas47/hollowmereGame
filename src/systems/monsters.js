@@ -27,7 +27,7 @@ import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
 import { wayTo } from './chase.js';   // 268
-import { bodyAt, touches, giveWay } from './bodies.js';   // 282, 283
+import { bodyAt, touches, giveWay, touchGap } from './bodies.js';   // 282, 283
 import { bladeLine } from '../render/animation.js';
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
@@ -430,8 +430,9 @@ addWorldUpdater((dt) => {
     }
     if (!m.cs && (active || !(move === 'hop' || move === 'split'))) { const [px, py] = giveWay(m, slimes.filter((o) => !o.hidden && !untouchable(o) && flies(o) === flies(m)), dt); if (px || py) shove(m, px, py); }   // 283: nobody stands inside another; a hopper makes room in the air
     if (untouchable(m)) { if (mapNow() !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
-    if (d < TOUCH && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
-    else if (d < TOUCH && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1)), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
+    const on = touchGap(m, f.x, f.y, TOUCH) < TOUCH;   // 296
+    if (on && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
+    else if (on && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1)), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
     if (mapNow() !== slimeMap) return;   // fainting moved us out
   }
 });

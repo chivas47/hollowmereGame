@@ -105,10 +105,11 @@ test('its attack is shown first, lands on a farmer who stays, and misses one who
   for (const k of BOSSES) {
     for (const stay of [true, false]) {
       const F = lair(k), f = G.S;
-      if (k === 'thornback') { at(35, 28); pin(F, G.S.x - 16, G.S.y); } else if (k === 'gravewarden') { at(43, 12); } else at(12, 11);
+      if (k === 'thornback') { at(35, 28); pin(F, G.S.x - 32, G.S.y); }   /* 296: clear of its body */ else if (k === 'gravewarden') { at(43, 12); } else at(12, 11);
       if (k === 'drownedregent') F.next = 1e9;
       const spot = { x: f.x, y: f.y }, hp = f.hp;
-      F.next = 0; run(0.1);
+      const chance = Math.random; if (k === 'thornback') Math.random = () => 0;   // a thorn of its ring comes straight at the farmer
+      F.next = 0; run(0.1); Math.random = chance;
       assert.ok(marks.some((m) => !m.down) || untouchable(F.m), `${k}: something shows before it lands`);
       assert.equal(f.hp, hp, `${k}: nothing hurts yet`);
       const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
