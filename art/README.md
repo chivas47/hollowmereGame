@@ -99,7 +99,6 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
 - **Frames:** 1 to 4 a step (a hopper's: resting, breathing, crouched, springing), 5 gathering itself or crying out, 6 and 8 the strike's two halves (a charger's gallop; a leaper's flight, and where it lands), 7 thrown open.
 - **Rows:** its body; what glows on it (eyes, flames, a lit heart), alone on a clear row; then both again as it is in its last stage. Paint the glow's pixels dimmer on the body row: the game lays the bright ones over them, and fades them while it stands open.
 - **Where blows land** follows the drawing: before and behind its middle, as far as holds three quarters of what is painted on that side of it standing, so the tip of a staff or a tail does not count, and it turns as the guardian does. `body: [front, back]` in its `boss` entry (`src/data/monsters.js`) overrules it.
-- **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It keeps a strip you have painted.
 - **From a big painting** (269): `python3 tools/sprites/guardian_fit.py <kind>`, then `build_art.py`. The painting and its recipe stand in `art/guardians/source/`: `<kind>.jpg` or `.png`, six poses in a grid of 3 x 2 on plain magenta (standing, gathering, striking; the strike's end, thrown open, standing in its last stage), all facing right, and `<kind>.json`:
   - `cells`: which place in the grid holds which pose; `wide`: px across its widest pose; `colours`: how many the strip has.
   - `legs`: each leg's hip and foot (its lowest px) in the standing and last-stage poses, in px of the painting's cell, and its `beat` in the step (0 to 3); a leg's `near`: how far to either side of its line it goes, when a coat or a lantern hangs beside it; `stride`: how far feet reach and lift, how far the body rises.
@@ -116,7 +115,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `cracks`: glowing cracks drawn over the last stage, where the painting's are too fine to last: `lines` on the last stage's picture, `wide` at their start, a dark `rim`, colours `core` and `edge`. `marks` carries them to the other poses, in place of `wounds`.
     It can be a list, when an arm and a chest move apart: each entry has `lines`, `wide` and `marks` of its own, and `crack` holds what they share. Where a body changes shape (a gown), an entry's `lines` can be given by pose instead, each on that pose's own picture, with no `marks`.
   - `bare`: per pose, outlines of what the last stage no longer carries (a sceptre), taken out of that stage only. `closed`: outlines of the hand where it was, filled with the colour `fist`.
-  - `worn`: a part of the last stage's picture that its other poses wear too (a bared head): `cut` it out, `clear` what it replaces, both outlined on the last stage's picture, and how far to move it `at` each pose. In place of `wounds`. It can be a list. With `marks` (two points of the part in each pose) in place of `at` it turns with the pose too; `within` outlines the most of it a pose shows, where an arm is in front.
+  - `worn`: a part of the last stage's picture that its other poses wear too (a bared head): `cut` it out, `clear` what it replaces, both outlined on the last stage's picture, and how far to move it `at` each pose. In place of `wounds`. It can be a list. With `marks` (two points of the part in each pose) in place of `at` it turns with the pose too; `within` outlines the most of it a pose shows, where an arm is in front. `shining` takes only what shines in the outline (flames, and not the hem behind them).
   - `burns`: the colour that what shines takes on in the last stage. In a `small` item's `at`, `last gather` is that pose in the last stage only.
   - `middle`: per pose, the x that goes over the frame's middle, when the picture's own middle is not the creature's (a long staff).
   - `step` can be `sway`: the body leans `sway` px of the painting to one side and the other, its hem where it was.
@@ -124,7 +123,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `step` can be `wave`: `wave` is how far, in px of the painting, a wave lifts a long body as it runs down it, and how long the wave is.
   - `contrast`: how far light and dark are pushed apart, and how much light is added ([0.18, 8]; less for a white creature).
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
-  A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
+  A new painting of the same kind needs its places read off again.
 
 ## The Dunes' land (roadmap 273)
 

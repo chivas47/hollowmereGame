@@ -200,11 +200,12 @@ def brought(part, a, b):
     k = complex(bx - ax, by - ay) / complex(dx - cx, dy - cy)
     return part.transform(part.size, Image.AFFINE, (k.real, -k.imag, ax - k.real * cx + k.imag * cy, k.imag, k.real, ay - k.imag * cx - k.real * cy), Image.NEAREST)
 
-def dressed(img, last, worn, name):
+def dressed(img, last, worn, name, lit):
     """A pose with a part of the last stage's picture (a bared head) in place of its own, moved to where the pose has it: `at`,
-    how far, or `marks`, two points of it in each pose, when it turns as well. `within`: the most of it a pose shows."""
+    how far, or `marks`, two points of it in each pose, when it turns as well. `within`: the most of it a pose shows.
+    `shining`: only what shines in it (flames, and not the hem behind them)."""
     def patch(points, by=(0, 0)): m = Image.new('L', img.size, 0); ImageDraw.Draw(m).polygon([(x + by[0], y + by[1]) for x, y in points], fill=255); return m
-    none = Image.new('RGBA', img.size, (0, 0, 0, 0)); out = img.copy(); part = Image.composite(last, none, patch(worn['cut']))
+    none = Image.new('RGBA', img.size, (0, 0, 0, 0)); out = img.copy(); part = Image.composite(layer(last, lit) if worn.get('shining') else last, none, patch(worn['cut']))
     if 'clear' in worn: out = Image.composite(none, out, patch(worn['clear'], worn['at'][name]))
     if 'marks' in worn: part = brought(part, worn['marks']['last'], worn['marks'][name])
     else: moved = none.copy(); moved.paste(part, tuple(worn['at'][name])); part = moved
@@ -266,7 +267,7 @@ def fit(kind):
         return moved(art['last'], place)
     def wearing(name):   # one part of the last stage's picture, or several
         img = art[name]
-        for part in recipe['worn'] if isinstance(recipe['worn'], list) else [recipe['worn']]: img = dressed(img, art['last'], part, name)
+        for part in recipe['worn'] if isinstance(recipe['worn'], list) else [recipe['worn']]: img = dressed(img, art['last'], part, name, lit)
         return img
     for last in (False, True):
         base = 'last' if last else 'stand'
@@ -338,6 +339,13 @@ def fit(kind):
                     strip.putpixel(at, (tuple(round(v * DIM) for v in c) if lamp else c) + (255,)); strip.putpixel((at[0], at[1] + H), c + (255,) if lamp else (0, 0, 0, 0))
     return strip
 
+def preview(kinds, path, zoom=2):
+    out = Image.new('RGBA', (W * COLS, H * 2 * len(kinds)), (59, 52, 48, 255))
+    for i, k in enumerate(kinds):
+        art = Image.open(f'{ART}/{k}.png').convert('RGBA')
+        for r in range(ROWS): out.alpha_composite(art.crop((0, r * H, W * COLS, r * H + H)), (0, (i * 2 + r // 2) * H))
+    out.resize((out.width * zoom, out.height * zoom), Image.NEAREST).save(path)
+
 def main():
     args = sys.argv[1:]; path = None; os.chdir(ROOT)
     if '--preview' in args: i = args.index('--preview'); path = args[i + 1]; del args[i:i + 2]
@@ -345,8 +353,6 @@ def main():
     for kind in kinds:
         if not os.path.exists(f'{SOURCE}/{kind}.json'): raise ArtError(f'{kind} has no recipe in {SOURCE}/')
         save_sheet(fit(kind), f'{ART}/{kind}.png')
-    if path:
-        from guardian_draft import preview
-        preview(kinds, path)
+    if path: preview(kinds, path)
 
 if __name__ == '__main__': run(main)
