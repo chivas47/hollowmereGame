@@ -1,4 +1,4 @@
-// 272: the island's own art (data/isle.js), on isle.png. What lies on the ground as tiles (render/tiles.js PROP_ART), what
+// 274: the island's own art (data/isle.js), on isle.png. What lies on the ground as tiles (render/tiles.js PROP_ART), what
 // stands in the sea (render/shore.js SHORE_ART), and what stands taller than its tile, drawn sorted with everyone
 // (systems/isle.js): the jungle (render/jungle.js), the court, the stone birds, the great fig, the falls, the landing's
 // old stones, the camp, the dig.

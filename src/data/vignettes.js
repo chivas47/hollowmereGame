@@ -4,7 +4,7 @@
 // pressing Use reads it. `seasons` swaps the words (and art draws its own season look). None on the farm: that
 // ground is the player's.
 // 205: one may be wider than a tile (w), or stand only on the tiles it names (feet: an arch you walk under); on: 'P'
-// stands it on a path. lines: more to read, one at a time, by: 'day', 'week' or 'hour' (parts of the daylight). night: its words after dark. does: what it does when used (systems/sights.js); use: its prompt, else Look. log: a page of the old pilot's log (272).
+// stands it on a path. lines: more to read, one at a time, by: 'day', 'week' or 'hour' (parts of the daylight). night: its words after dark. does: what it does when used (systems/sights.js); use: its prompt, else Look. log: a page of the old pilot's log (274).
 import { TILE } from './tiles.js';
 export const VIGNETTE = TILE.vignette;
 export const VIGNETTE_PATH = TILE.vignettePath;   // 205: the same, on a path
@@ -60,7 +60,7 @@ export const VIGNETTES = {
     { x: 26, y: 21, art: 'chess', by: 'week', text: 'Two stools and a chessboard, a game in progress. Hester and Wilmot make one move a week each.', lines: [
       'This week Hester has the better of it.', 'This week a bishop is missing. An acorn is standing in for him.', 'This week Wilmot has moved a pawn, and left a note: I AM THINKING.', 'This week it is a draw, says one note. IT IS NOT, says the other.'] },
   ],
-  // 272: the island (data/isle.js). log: which page of the old pilot's log lies in this tin (systems/isle.js); it is not a sight.
+  // 274: the island (data/isle.js). log: which page of the old pilot's log lies in this tin (systems/isle.js); it is not a sight.
   island: [
     { x: 29, y: 8, w: 2, art: 'stonehead', text: 'A stone face as tall as you, half swallowed by roots, a little way off the road. It is smiling. Whatever the joke was, it has kept for a thousand years.',
       night: 'The stone face in the roots. There are fireflies in both its eyes, and it seems to be enjoying it.' },

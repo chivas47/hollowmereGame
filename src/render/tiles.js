@@ -735,7 +735,7 @@ function reeds(g, x, y) {
 }
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
-// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 273).
+// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 275).
 function altar(g, x, y, p) { if (p.theme === 'peak') { chest(g, x, y, p); r(g, x * T + 6, y * T + 2, 4, 2, '#c9a06a'); } }
 
 // v69: the travelling cart, the bookseller's stall and the prize machine.

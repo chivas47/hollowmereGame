@@ -9,7 +9,7 @@ import { T } from '../core/constants.js';
 import { mapNow } from '../core/game.js';
 import { addEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
-import { seasonIn } from '../data/weather.js';   // 272
+import { seasonIn } from '../data/weather.js';   // 274
 import { ready, sheet } from './sheets.js';
 
 // Drawn in code, as it is never still: Rook's boat, afloat (systems/shore.js).
@@ -54,7 +54,7 @@ const outdoors = () => { const map = MAPS[mapNow()]; return map?.objects?.length
 addEntities(() => {
   const map = outdoors();
   if (!map) return [];
-  const season = seasonIn(mapNow(), today().season), p = { ...PAL[season], season, grid: map.grid };   // 272: a warm map never leaves summer
+  const season = seasonIn(mapNow(), today().season), p = { ...PAL[season], season, grid: map.grid };   // 274: a warm map never leaves summer
   return map.objects.flatMap((o) => {
     const y = buildingBase(o, map.grid);
     return y === null ? [] : [{ y, draw: (g) => drawBuilding(g, p, o) }];

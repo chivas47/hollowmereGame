@@ -114,7 +114,7 @@ function paint(g, mapId, season, area, crownCtx) {
   if (map.ponds) drawPonds(g, mapId, season);   // 227
   drawRails(g, mapId, p, MW, area ? tiles : null);   // 220
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
-  if (map.palms) for (const [x, y] of tiles) drawGround(g, mapId, map, x, y);   // 273: the landing's old garden, grass over the beach's edge
+  if (map.palms) for (const [x, y] of tiles) drawGround(g, mapId, map, x, y);   // 275: the landing's old garden, grass over the beach's edge
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), trees = [], elders = eldersOf(mapId).on;
@@ -130,7 +130,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.walled && t === TILE.rock) { drawQuarryWall(g, x, y, p, MW, MH); continue; }   // 235: the quarry's rock
     if (t === TILE.water && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
-    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 272: its plants stand among everyone (systems/jungle.js)
+    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 274: its plants stand among everyone (systems/jungle.js)
     else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
     // v226: a building stands in front of its tree
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
@@ -219,7 +219,7 @@ function kindAt(map, x, y, mapId) {
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === TILE.grass || u === TILE.tree ? 1 : u === TILE.sand ? -1 : 0; }
     if (n > 0) return 'grass';
   }
-  if (map.palms && !map.dry && (t === TILE.tree || (!BARE.has(t) && groundOf(map, t) === 'grass'))) {   // 272: a palm, or anything set down, out on the beach stands in sand
+  if (map.palms && !map.dry && (t === TILE.tree || (!BARE.has(t) && groundOf(map, t) === 'grass'))) {   // 274: a palm, or anything set down, out on the beach stands in sand
     let sand = 0;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.grid[y + b]?.[x + a] === TILE.sand) sand++;
     if (sand > 1) return 'sand';

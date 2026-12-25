@@ -1,4 +1,4 @@
-// 272: the island as a place to explore (data/maps.js islandGrid, digsiteGrid). The old landing (the farm plot, the pond,
+// 274: the island as a place to explore (data/maps.js islandGrid, digsiteGrid). The old landing (the farm plot, the pond,
 // the jetty, the puzzles) keeps every tile it had, in the north-west; the land now runs on east into a jungle and bends
 // south round a harbour, to a long strand and a ruined court. All here is places and words; systems/isle.js runs them.
 import { TILE } from './tiles.js';
@@ -83,7 +83,7 @@ const PALMS = [[27, 14], [29, 21], [30, 18], [29, 26], [27, 29], [16, 21], [18, 
   [32, 5], [45, 3], [40, 27], [54, 21], [36, 5], [44, 5], [26, 31], [20, 33], [31, 33], [48, 33]];
 
 // Old stones and diggers' things, each solid: [picture (render/isle.js DECOR_ART), column, row]; how many tiles wide each is.
-// 273: the pilots' old garden, which the landing's farm plot is (render/isle.js drawGround): its beds as boxes of tiles, the
+// 275: the pilots' old garden, which the landing's farm plot is (render/isle.js drawGround): its beds as boxes of tiles, the
 // stepping stones between them up to the Smoke Peak, and what has sown itself (a name twice comes up twice as often).
 // It is only drawn: none of it is a tile, so it is in no one's way and nothing of it is saved.
 export const GARDEN = { map: 'island', beds: [[4, 3, 10, 8], [12, 3, 17, 8]], steps: [[11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8]],

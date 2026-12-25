@@ -27,7 +27,7 @@ export const FISH = {
   inkfish:   { name: 'Inkfish',         sell: 80,  difficulty: 3, color: '#e8e0d0', seasons: ['Winter'], water: 'sea' },
   blowfish:  { name: 'Spiny blowfish',  sell: 200, difficulty: 5, color: '#e9c46a', seasons: ['Summer'], water: 'sea' },
   octopus:   { name: 'Rock octopus',    sell: 150, difficulty: 5, color: '#a5432f', seasons: ['Summer'], water: 'sea' },
-  // 272: only in the island's warm water, any time of year (map). Stardew's island: lionfish 100g, stingray 180g.
+  // 274: only in the island's warm water, any time of year (map). Stardew's island: lionfish 100g, stingray 180g.
   firefin:    { name: 'Firefin',        sell: 100, difficulty: 3, color: '#e2643a', seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], water: 'sea', map: 'island' },
   lanternray: { name: 'Lantern ray',    sell: 180, difficulty: 5, color: '#6a7ad0', seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], water: 'sea', map: 'island' },
   // v64: the dunes' oasis pond (Stardew's desert: sandfish 75g, scorpion carp 150g; any season).

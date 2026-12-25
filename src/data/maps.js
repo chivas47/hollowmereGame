@@ -257,7 +257,7 @@ function townGrid() {
 }
 
 // v65: the island: a beach and dock in the south, a farm plot (tillable g) in the middle, a pond to fill the can.
-// 272: this is its landing, the north-west corner; data/isle.js grows the rest from it, east and south.
+// 274: this is its landing, the north-west corner; data/isle.js grows the rest from it, east and south.
 function islandGrid() {
   const m = emptyGrid(ISLE.w, ISLE.h), E = 22;   // the landing's last column
   fill(m, 0, 0, ISLE.w - 1, 0, TILE.tree); fill(m, 0, 0, 0, 13, TILE.tree);
@@ -276,7 +276,7 @@ function islandGrid() {
   return m;
 }
 
-// v66: the dig site east of the island: sand, old trenches, the bridge back west (6). 272: grown east and south.
+// v66: the dig site east of the island: sand, old trenches, the bridge back west (6). 274: grown east and south.
 function digsiteGrid() {
   const { w, h } = DIGS, m = emptyGrid(w, h);
   m[10][0] = TILE.islandBridge; fill(m, 1, 10, 4, 10, TILE.path);
@@ -461,7 +461,7 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 272: warm: its season is always summer (data/weather.js seasonIn)
+    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 274: warm: its season is always summer (data/weather.js seasonIn)
     objects: [{ art: 'boat', ...MOORED.island }],
     exits: {},
   },

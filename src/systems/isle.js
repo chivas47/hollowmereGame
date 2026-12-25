@@ -1,4 +1,4 @@
-// 272: the island as a place to explore (data/isle.js): the tide over the stepping stones, the four stone birds and the
+// 274: the island as a place to explore (data/isle.js): the tide over the stepping stones, the four stone birds and the
 // court they open, the old pilot's log, the island's own sights, the daily trail a scarlet parrot flies, the camp you can
 // sleep at, and Tuppence, who keeps count. Saved in G.S.isle (data/isle.js freshIsle); the nuts are G.S.nuts.
 import { G, mapNow } from '../core/game.js';

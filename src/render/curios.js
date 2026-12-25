@@ -298,7 +298,7 @@ Object.assign(CURIOS, {
   }, snow: 1 },
 });
 
-for (const [k, [, tall]] of Object.entries(ISLE_CURIOS)) CURIOS[k] = { tall, picture: true };   // 272: the island's, on isle.png
+for (const [k, [, tall]] of Object.entries(ISLE_CURIOS)) CURIOS[k] = { tall, picture: true };   // 274: the island's, on isle.png
 
 // ---- What moves ----
 const started = {};   // art -> { at, value }: when each was last used

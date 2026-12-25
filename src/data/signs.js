@@ -36,7 +36,7 @@ export const SIGNS = {
     { x: 31, y: 12, kind: 'post', dir: 'right', text: 'East: the point and the light. Mind the edge after dark.' },   // 210
     { x: 3, y: 1, kind: 'notice', text: 'No swimming past the rocks. The tide is quicker than you are.' },
   ],
-  island: [   // 272: past the old landing, where the farm's things may stand
+  island: [   // 274: past the old landing, where the farm's things may stand
     { x: 23, y: 11, kind: 'post', dir: 'right', text: 'East: the falls, the fig, the old bridge. South, by the sand: the long strand.' },
     { x: 28, y: 21, kind: 'notice', text: 'The stones to the islet are bare from 1 pm to 6 pm. The rest of the day, admire it from here.' },
     { x: 42, y: 13, kind: 'post', dir: 'down', text: 'South: the Pilots\' Court. Shut. Ask the birds.' },

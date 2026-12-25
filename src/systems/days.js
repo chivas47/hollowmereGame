@@ -34,7 +34,7 @@ export function sleep(passedOut, { awake = false } = {}) {
 
   if (stay) save({ night: true });
   else {
-    const bed = !passedOut && !awake && MAPS[keep.map]?.bed, id = bed ? keep.map : 'house', sp = bed || MAPS.house.spawn;   // you wake by the bed you lay down in (272: a map's `bed`, the island's hammock)
+    const bed = !passedOut && !awake && MAPS[keep.map]?.bed, id = bed ? keep.map : 'house', sp = bed || MAPS.house.spawn;   // you wake by the bed you lay down in (274: a map's `bed`, the island's hammock)
     placePlayer(id, sp.x, sp.y, sp.dir);
     save({ night: true });
     emit('map:changed', id);
