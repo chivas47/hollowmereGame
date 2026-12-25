@@ -1,4 +1,4 @@
-// 269: shaded shapes for the brush (render/brush.js), for things that grow or were cut from rock: leaves with a rib and a
+// 272: shaded shapes for the brush (render/brush.js), for things that grow or were cut from rock: leaves with a rib and a
 // lit side, limbs with bark, rock in facets, cut stone. All light comes from the upper left, as everywhere.
 import { rng } from './pixel.js';
 

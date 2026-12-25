@@ -1,4 +1,4 @@
-// 269: what grows between the island's great palms, on isle.png with the rest of its art (render/isle.js): real plants of
+// 272: what grows between the island's great palms, on isle.png with the rest of its art (render/isle.js): real plants of
 // many sizes, each larger than its tile, so the jungle is one thick mass and never a row of copies. growthOf() says
 // which stands on a tile: tall ones deep in, low ones where you walk past, palms and scrub out on the sand.
 import { leaf, limb } from './shapes.js';

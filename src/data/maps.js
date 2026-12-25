@@ -16,7 +16,7 @@ import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
 import { NIGHT_LIGHTS } from './atmosphere.js';
-import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 269
+import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 271
 import { TILE, SOLID } from './tiles.js';
 
 // v156 (roadmap 75g): a map's size in tiles, read from its grid, so a map can be larger than the screen (W x H).
@@ -257,7 +257,7 @@ function townGrid() {
 }
 
 // v65: the island: a beach and dock in the south, a farm plot (tillable g) in the middle, a pond to fill the can.
-// 269: this is its landing, the north-west corner; data/isle.js grows the rest from it, east and south.
+// 271: this is its landing, the north-west corner; data/isle.js grows the rest from it, east and south.
 function islandGrid() {
   const m = emptyGrid(ISLE.w, ISLE.h), E = 22;   // the landing's last column
   fill(m, 0, 0, ISLE.w - 1, 0, TILE.tree); fill(m, 0, 0, 0, 13, TILE.tree);
@@ -276,7 +276,7 @@ function islandGrid() {
   return m;
 }
 
-// v66: the dig site east of the island: sand, old trenches, the bridge back west (6). 269: grown east and south.
+// v66: the dig site east of the island: sand, old trenches, the bridge back west (6). 271: grown east and south.
 function digsiteGrid() {
   const { w, h } = DIGS, m = emptyGrid(w, h);
   m[10][0] = TILE.islandBridge; fill(m, 1, 10, 4, 10, TILE.path);
@@ -465,7 +465,7 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 269: warm: its season is always summer (data/weather.js seasonIn)
+    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 271: warm: its season is always summer (data/weather.js seasonIn)
     objects: [{ art: 'boat', ...MOORED.island }],
     exits: {},
   },

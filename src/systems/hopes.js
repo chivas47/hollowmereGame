@@ -74,7 +74,7 @@ export function askHopes(done = null) {
 
 on('day:start', () => {
   const S = G.S;
-  if (!S.firstWeek?.arrived || S.day < HOPES_DAY || MAPS[S.map]?.bed) return;   // 269: not on a morning you wake away from home
+  if (!S.firstWeek?.arrived || S.day < HOPES_DAY || MAPS[S.map]?.bed) return;   // 271: not on a morning you wake away from home
   if (!seen('hopes')) { askHopes(); return; }
   // Came true yesterday (the story's log keeps the day): ask what next, unless you are already after something else.
   const h = HOPES.find((x) => S.journal.story[x.id] === S.day - 1);

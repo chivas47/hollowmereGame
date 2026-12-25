@@ -1936,7 +1936,7 @@ Stardew by role, original names. Data in `data/museum.js`.
 
 The wishfruit from the museum is a sixth source (Stardew has seven stardrops).
 
-## The island grown (269)
+## The island grown (271)
 
 Role: Stardew's island as a whole, a late area worth going back to. Map 60 x 44 (was 24 x 16; the landing kept in its corner), dig site 36 x 24. It is Summer there all year: no snow, summer music of the leaves, palms (data/maps.js `warm`, `palms`; data/weather.js `seasonIn`, `skyIn`).
 
@@ -1966,18 +1966,18 @@ Hidden puzzles, 2 nuts each, once (Stardew's island puzzles give 1 to 5 walnuts)
 | The altar | east of the pond | leave a gleamfruit on it |
 | The lantern | south of the path | light it with 1 coal after 8:00 pm |
 
-269: 44 nuts are found once (the table under The island grown); the bridge takes 10, the peak 5, the camp 20, and the daily trail gives one more a day.
+271: 44 nuts are found once (the table under The island grown); the bridge takes 10, the peak 5, the camp 20, and the daily trail gives one more a day.
 
 ## Tide nuts (v66)
 
 The island's own currency, found and never bought (Stardew's golden walnuts; Nuno chose a found nut). Each source gives its nuts once:
 
-- 8 hidden dig spots on the island's sand (269; was 4) (a small cross in the sand): dig with the hoe, 1 nut each.
+- 8 hidden dig spots on the island's sand (271; was 4) (a small cross in the sand): dig with the hoe, 1 nut each.
 - The first harvest of each of 5 different crops on the island farm, 1 nut each.
 - The first 3 fish caught in the island's waters (sea fish), 1 nut each.
 - The dig site's first 3 digs, 1 nut each.
 
-Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 6 fresh dig spots each morning (269; was 4) give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
+Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 6 fresh dig spots each morning (271; was 4) give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
 
 ## The island (v65)
 
@@ -2235,7 +2235,8 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
   | The Thornback | two rings; three, and more briar | 70 / 252 | 101 / 406 |
   | The Gravewarden | four graves; one on each side of you too | 54 / 77 | 77 / 110 |
 
-- 266: the guardians in their own art. They are drawn 56 to 94 px wide (they were about 48), so your blows land 10 to 19 px either side of a guardian's middle, measured from its art (267; `boss.body` overrules it); its touch is still 11 px. By duel (6 fights each way, before and after) a win takes about 8% less time, and none is lost that was won. Aurel's statues keep their old, plainer figures.
+- 270: blows land on a guardian as far from its middle as holds three quarters of what is drawn of it on that side, front and back apart (15 to 31 px; the Rootgnawer 30 before it, 25 behind), `boss.body` `[front, back]` overrules it. By duel (10 fights each way, all ten guardians, before and after) every fight is won and a win takes from 9% less to 6% more time.
+- 266: the guardians in their own art. They are drawn 56 to 94 px wide (they were about 48), so your blows landed 10 to 19 px either side of a guardian's middle, measured from its art (267; wider since 270); its touch is still 11 px. By duel (6 fights each way, before and after) a win takes about 8% less time, and none is lost that was won. Aurel's statues keep their old, plainer figures.
 - 263: the guardians by duel (`node tools/lair_duel.mjs --n 14`; a farmer dressed for the depth, on Normal, who misses one mark in four). Seconds a win takes / health lost, dishes eaten on the way. Working the room is the quicker way in all ten; for the Mossmother (twice as much), the Gravewarden and the Tomb King it costs more health, for the walk to the piece. The Gravewarden asks far more than it did, when it hardly touched you.
 
   | Guardian | Its attack | What throws it open | Working the room | Ignoring it | Before 263 |

@@ -1,4 +1,4 @@
-// 269: the island as an expansion (data/isle.js, systems/isle.js): everything on it can be reached, its nuts always cover
+// 271: the island as an expansion (data/isle.js, systems/isle.js): everything on it can be reached, its nuts always cover
 // its gates, the birds, the log, the tide, the trail and the camp do what their words say, and it is warm in winter.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';

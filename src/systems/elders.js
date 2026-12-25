@@ -13,7 +13,7 @@ import { elderStamp, drawLeaning, drawHalo, LOOKS } from '../render/elders.js';
 import { visible, views } from '../render/views.js';
 import { lean, shiftOf } from './wind.js';
 import { memoGrid, lightAt } from './lighting.js';
-import { seasonIn } from '../data/weather.js';   // 269
+import { seasonIn } from '../data/weather.js';   // 271
 
 // A map's great trees, kept until its grid changes: { list, on (their tiles), key (the same trees, the same key) }.
 export const eldersOf = (mapId) => memoGrid(mapId, 'elders', () => {

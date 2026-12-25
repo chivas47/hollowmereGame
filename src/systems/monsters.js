@@ -627,7 +627,11 @@ export function onSegment(seg, mx, my) {
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
 // 266: a guardian is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
-export const bodyAt = (m, x, x1 = x) => { const b = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? 0; return Math.max(m.x - b, Math.min(m.x + b, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x)))); };
+// 270: before and behind it, whichever way it faces (GUARDIAN_ART body, or its boss entry's own: [front, back] in px).
+export const bodyAt = (m, x, x1 = x) => {
+  const [front, back] = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? [0, 0], [left, right] = m.face ? [front, back] : [back, front];
+  return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
+};
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;

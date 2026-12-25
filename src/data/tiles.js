@@ -122,7 +122,7 @@ export const TILES = {
   basin: { t: '9', what: 'a dry stone basin', solid: true, under: 'grass:41' },
   altar: { t: '<', what: "the island's altar; at the Smoke Peak's summit, its cache", solid: true, route: 'object', under: 'grass:43' },
   stoneLantern: { t: '`', what: 'the stone lantern facing the sea', solid: true, under: 'grass:47' },
-  // 269: the island grown (data/isle.js)
+  // 271: the island grown (data/isle.js)
   parrotPerch: { t: 'ᚣ', what: "Tuppence's post, standing in the water by the island's jetty", solid: true },
   tideStone: { t: 'ᚤ', what: 'a stepping stone to the islet, bare at low tide' },
   tideStoneWet: { t: 'ᚥ', what: 'the same, under water', solid: true },

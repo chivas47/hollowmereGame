@@ -39,7 +39,7 @@ test('there is a full save of the current version', () => {
 
 test('the newest full save keeps everything it holds when it loads', () => {
   const s = saved(`r${FULL.at(-1)}`), now = JSON.parse(JSON.stringify(merge(saved(`r${FULL.at(-1)}`))));
-  // 269: what it holds, not only what it holds: a crop, fish or field added since starts at its own default beside them.
+  // 271: what it holds, not only what it holds: a crop, fish or field added since starts at its own default beside them.
   const kept = (a, b) => (b && typeof b === 'object' && !Array.isArray(b) && a && typeof a === 'object' ? Object.fromEntries(Object.keys(b).filter((k) => k in a).map((k) => [k, kept(a[k], b[k])])) : a);
   if (s.v === SAVE_VERSION) for (const k of Object.keys(s)) assert.deepEqual(kept(now[k], s[k]), s[k], k);
 });

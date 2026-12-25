@@ -14,7 +14,7 @@ import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
 import { fireLit } from './shore.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 269
+import { seasonIn } from '../data/weather.js';   // 271
 
 // Only on open ground, so a story never covers a door, a path or anything placed.
 function apply() {

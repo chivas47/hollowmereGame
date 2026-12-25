@@ -16,7 +16,7 @@ const CROWNS = [
   [[0.52, 0.44, 0.33], [0.27, 0.38, 0.24], [0.74, 0.36, 0.24], [0.54, 0.22, 0.22], [0.22, 0.58, 0.17], [0.78, 0.58, 0.17]],
 ];
 
-// 269: a tall palm: a ringed trunk leaning into its curve, long fronds arching out and down, blossom at the heart.
+// 271: a tall palm: a ringed trunk leaning into its curve, long fronds arching out and down, blossom at the heart.
 function palmBrushes(size, look, p, shine) {
   const { w, h } = ELDER[size], b = new Brush(w, h), glow = new Brush(w, h), side = look ? -1 : 1, foot = h - 2;
   const cx = w / 2 + side * (size === 'grand' ? 3 : 2), cy = Math.round(h * 0.34), bark = ['#4a3620', '#7a5e3c', '#a08258', '#c4a878'], half = size === 'grand' ? 3 : 2;

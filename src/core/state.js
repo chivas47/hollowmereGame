@@ -59,7 +59,7 @@ import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
 import { PIECE_KEYS } from '../data/catacombs.js';   // 97c
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 import { SHADOWS } from '../data/sanity.js';
-import { freshIsle, cleanIsle } from '../data/isle.js';   // 269
+import { freshIsle, cleanIsle } from '../data/isle.js';   // 271
 
 const STARTING_SEEDS = { turnip: 6, radish: 3 };
 
@@ -104,7 +104,7 @@ export function newState() {
     theatre: { day: 0, seen: {} }, arcade: { best: {}, prized: [] },   // v70: last film day, neighbours' week seen; cabinet best scores, prizes won
     market: { day: 0, bought: {}, pulls: 0 },   // v69: the cart's sales today, prize machine turns (systems/market.js)
     museum: { donated: [], rewards: [], notes: [], dug: [], spots: {}, spotDay: 0, ach: [] },   // v68: donations, rewards claimed, secret notes, note treasures dug, artifact spots, achievements
-    isle: freshIsle(),   // 269: the island's log, statues, court, camp and trail (data/isle.js)
+    isle: freshIsle(),   // 271: the island's log, statues, court, camp and trail (data/isle.js)
     islandSoil: {}, boatFixed: false, nuts: { have: 0, found: [], crops: [], fish: 0, digDay: 0, digs: [], siteDigs: 0, bridge: false, bought: [], peak: false, peakDeepest: 0, peakNuts: [], summit: false, puzzles: [], chime: 0, stones: [], stonesDay: 0 },   // v66: tide nuts; v67: the peak and puzzles
       // v65: the island farm's soil; Rook's boat repaired
     forage: [], forageDay: 0,
@@ -258,7 +258,7 @@ export function merge(saved) {
   s.museum = { donated: [...(mu.donated || [])], rewards: [...(mu.rewards || [])], notes: [...(mu.notes || [])], dug: [...(mu.dug || [])], spots: { ...(mu.spots || {}) }, spotDay: mu.spotDay || 0, ach: [...(mu.ach || [])] };
   s.nuts = { ...newState().nuts, ...(saved.nuts || {}) };   // v66
   for (const k of ['found', 'crops', 'digs', 'bought', 'peakNuts', 'puzzles', 'stones']) s.nuts[k] = [...(s.nuts[k] || [])];
-  s.isle = cleanIsle(saved.isle);   // 269
+  s.isle = cleanIsle(saved.isle);   // 271
   if (!s.qbag || typeof s.qbag !== 'object') s.qbag = {};
   s.kit = Object.assign(newState().kit, saved.kit || {});
   const sj = saved.journal || {};   // v114

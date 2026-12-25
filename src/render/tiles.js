@@ -22,12 +22,12 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
-import { ISLE_ART } from './isle.js';   // 269
+import { ISLE_ART } from './isle.js';   // 271
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 import { TILE, tilesWith } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 269
+import { seasonIn } from '../data/weather.js';   // 271
 
 const SNOW = '#f2f6f8';
 
@@ -1284,7 +1284,7 @@ function reeds(g, x, y) {
 }
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
-// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 269).
+// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 272).
 function altar(g, x, y, p) { if (p.theme === 'peak') { chest(g, x, y, p); r(g, x * T + 6, y * T + 2, 4, 2, '#c9a06a'); } }
 
 // v69: the travelling cart, the bookseller's stall and the prize machine.
@@ -1485,7 +1485,7 @@ export const PROP_ART = {
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
-  ...ISLE_ART,   // 269
+  ...ISLE_ART,   // 271
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.

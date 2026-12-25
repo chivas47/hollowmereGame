@@ -154,7 +154,7 @@ ART = {
     '...YYBVVv...',
     '....vvvv....',
   ]),
-  # 269: the island
+  # 271: the island
   'milkhusk': ({'B': '#9a6a3c', 'b': '#6e4826', 'H': '#c89a62', 'k': '#33200f'}, 3, 3, [
     '...HHBB...',
     '.HHHBBBBb.',

@@ -47,7 +47,7 @@ export const FORAGE = {
   glademint:  { name: 'Glade mint',     sell: 60,  season: 'all', area: 'grove' },
   trackpoppy: { name: 'Track poppy',    sell: 45,  season: 'all', area: 'railway' },
   cinderberry:{ name: 'Cinder berry',   sell: 60,  season: 'Summer', area: 'railway' },
-  // 269: the island's jungle, all year (Stardew's island: coconut 100g, ginger 60g; the orchid by its summer flowers, 80g).
+  // 271: the island's jungle, all year (Stardew's island: coconut 100g, ginger 60g; the orchid by its summer flowers, 80g).
   milkhusk:   { name: 'Milk husk',      sell: 100, season: 'all', area: 'island' },
   firewort:   { name: 'Firewort root',  sell: 60,  season: 'all', area: 'island' },
   moonorchid: { name: 'Moon orchid',    sell: 80,  season: 'all', area: 'island' },

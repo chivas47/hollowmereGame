@@ -1,4 +1,4 @@
-// 269: the island as a place to explore (data/maps.js islandGrid, digsiteGrid). The old landing (the farm plot, the pond,
+// 271: the island as a place to explore (data/maps.js islandGrid, digsiteGrid). The old landing (the farm plot, the pond,
 // the jetty, the puzzles) keeps every tile it had, in the north-west; the land now runs on east into a jungle and bends
 // south round a harbour, to a long strand and a ruined court. All here is places and words; systems/isle.js runs them.
 import { TILE } from './tiles.js';

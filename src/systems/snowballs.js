@@ -9,7 +9,7 @@ import { rng, r } from '../render/pixel.js';
 import { NPCRT } from './npcs.js';
 import { emote, emoteOf } from './emotes.js';
 import { tileOf, playerTile } from './world.js';
-import { skyIn } from '../data/weather.js';   // 269
+import { skyIn } from '../data/weather.js';   // 271
 
 const roll = rng(0x5b011);
 const flying = [];   // { x0, y0, x1, y1, t, at: id | 'farmer' }

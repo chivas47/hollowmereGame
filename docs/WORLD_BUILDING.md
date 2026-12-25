@@ -13,7 +13,7 @@ through `docs/NPC_LIFE.md`. The items are the "A real world" track in `ROADMAP.m
   `data/maps.js`). Never use `W` and `H` for a map's size; they are the screen's. Mine floors were one screen by
   design until v366 (roadmap 120a): each Hollow band now sets its own floor size (data/hollow.js; the Rootways 36 x 24),
   so its floor shape has room for tunnels, islands and halls (docs/sketches/120-hollow-by-depth.md). The hidden grove (40 x 24, v158) is the first larger map; the village (40 x 28) and the town (40 x 24)
-  followed in v159 (roadmap 75c, docs/sketches/75c-village.md), and the mere (40 x 28) in v160 (75d). Saltreach Beach is a bay of 40 x 26 since roadmap 210 (data/beach.js), and the island 60 x 44 with a 36 x 24 dig site since roadmap 269 (data/isle.js, grown in code round the old landing). The farm is
+  followed in v159 (roadmap 75c, docs/sketches/75c-village.md), and the mere (40 x 28) in v160 (75d). Saltreach Beach is a bay of 40 x 26 since roadmap 210 (data/beach.js), and the island 60 x 44 with a 36 x 24 dig site since roadmap 271 (data/isle.js, grown in code round the old landing). The farm is
   64 x 48 for every layout (roadmap 118b, data/layouts.js `big`); farms from before grew east and south to it in v341 (118c).
 - **Grow east and south when you can.** Tiles keep their coordinates, so saved things (stumps, forage, placed
   objects, a farmer standing there) stay put and no migration is needed. Growing west or north shifts every

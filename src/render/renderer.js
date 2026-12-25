@@ -36,10 +36,10 @@ import { drawPonds, isPond } from './ponds.js';   // 227
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
-import { drawJungleFloor } from './isle.js';   // 269
+import { drawJungleFloor } from './isle.js';   // 271
 import { lone } from './jungle.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 269
+import { seasonIn } from '../data/weather.js';   // 271
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -128,7 +128,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.walled && t === TILE.rock) { drawQuarryWall(g, x, y, p, MW, MH); continue; }   // 235: the quarry's rock
     if (t === TILE.water && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
-    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 269: its plants stand among everyone (systems/jungle.js)
+    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 271: its plants stand among everyone (systems/jungle.js)
     else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
     // v226: a building stands in front of its tree
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
@@ -217,7 +217,7 @@ function kindAt(map, x, y, mapId) {
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === TILE.grass || u === TILE.tree ? 1 : u === TILE.sand ? -1 : 0; }
     if (n > 0) return 'grass';
   }
-  if (map.palms && !map.dry && (t === TILE.tree || (!BARE.has(t) && groundOf(map, t) === 'grass'))) {   // 269: a palm, or anything set down, out on the beach stands in sand
+  if (map.palms && !map.dry && (t === TILE.tree || (!BARE.has(t) && groundOf(map, t) === 'grass'))) {   // 271: a palm, or anything set down, out on the beach stands in sand
     let sand = 0;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.grid[y + b]?.[x + a] === TILE.sand) sand++;
     if (sand > 1) return 'sand';

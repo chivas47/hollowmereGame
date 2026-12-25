@@ -12,5 +12,5 @@ export const PAL = {
 
 // v181: trees on dry maps (MAPS[id].dry: the desert, the dig site) are dusty scrub, not forest green, all year.
 export const DRY_TREES = { tr: '#8a8a4a', trd: '#77773e', trl: '#a8a35e' };
-// 269: maps with `palms` (the island, the dig site): palms and broad jungle trees, a warmer green (render/tiles.js, render/elders.js).
+// 271: maps with `palms` (the island, the dig site): palms and broad jungle trees, a warmer green (render/tiles.js, render/elders.js).
 export const PALM_TREES = { palm: true, tr: '#2f7a3c', trd: '#1f5a34', trl: '#6cb44a' };

@@ -3,12 +3,12 @@
 import { STATUES, COURT_NUTS, LOG, LOG_NUTS, SIGHT_NUTS } from './isle.js';
 export const NUT = { name: 'tide nut', plural: 'tide nuts' };
 // Hidden dig spots on the island beach (sand): dig with the hoe, one nut each, once.
-export const BEACH_DIGS = [[3, 13], [8, 12], [16, 13], [21, 12], [28, 20], [20, 23], [31, 38], [57, 26]];   // 269: and round the harbour, on the islet, the strand, the far shore
+export const BEACH_DIGS = [[3, 13], [8, 12], [16, 13], [21, 12], [28, 20], [20, 23], [31, 38], [57, 26]];   // 271: and round the harbour, on the islet, the strand, the far shore
 export const NUT_CROPS = 5;     // the first harvest of each of this many different crops on the island gives a nut
 export const NUT_FISH = 3;      // so do the first fish caught in the island's waters
 // The old bridge to the dig site, east of the island (Stardew: a parrot fixes the dig site bridge for 10 walnuts).
 export const BRIDGE = { nuts: 10 };
-// The dig site (Stardew's island dig site, its artifact troves and bone nodes): fresh dig spots each morning (269: six, on the grown site).
+// The dig site (Stardew's island dig site, its artifact troves and bone nodes): fresh dig spots each morning (271: six, on the grown site).
 export const DIG_SITE = { spots: 6, loot: [['geode', 0.35], ['frostgeode', 0.2], ['quartz', 0.2], ['ambergem', 0.15], ['frosttear', 0.1]], nutDigs: 3 };
 // The island trader takes tide nuts (Stardew's island trader barters island goods; Nuno: nuts buy here too).
 export const ISLAND_SHOP = [
@@ -36,7 +36,7 @@ export const STONES = [[2, 4], [2, 6], [2, 8]];          // dry basins: water al
 export const ALTAR = { x: 22, y: 6, item: 'gleamfruit' };  // leave an island crop on it
 export const LANTERN = { x: 9, y: 11, from: 20 * 60, coal: 1 };   // light it with coal after 8pm
 
-// 269: every nut that is found once, by where it hides: Tuppence's count (ui/isle.js). got(S), of; hint: what she says while
+// 271: every nut that is found once, by where it hides: Tuppence's count (ui/isle.js). got(S), of; hint: what she says while
 // some are left. sights: how many sights there are to read (data/vignettes.js, counted by systems/isle.js).
 export const NUT_SOURCES = [
   { id: 'digs', name: 'Crosses in the beach sand', of: BEACH_DIGS.length, got: (S) => S.nuts.found.length, hint: 'Look for small crosses in the sand, all the way round the harbour. Bring a hoe.' },

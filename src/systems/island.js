@@ -23,7 +23,7 @@ export function repairBoat() {
   return true;
 }
 export const boatRunning = () => G.S.time >= BOAT.from && G.S.time < BOAT.to;
-// 269: Rook's father never charged the ones he liked; with his whole log found, neither does Rook.
+// 271: Rook's father never charged the ones he liked; with his whole log found, neither does Rook.
 export const fare = () => (G.S.isle.log.length >= LOG.length ? 0 : BOAT.fare);
 export function sail() {
   const S = me();

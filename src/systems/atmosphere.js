@@ -14,7 +14,7 @@ import { r, rng } from '../render/pixel.js';
 import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
 import { TILE } from '../data/tiles.js';
-import { drawFalls, FALLS } from '../render/isle.js';   // 269
+import { drawFalls, FALLS } from '../render/isle.js';   // 271
 
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
 const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(seasonIn(mapNow(), today().season)));
@@ -24,7 +24,7 @@ addLayer(8, (c) => {
   const falls = WATERFALLS[mapNow()]; if (!falls) return;
   const t = performance.now() / 1000, winter = seasonIn(mapNow(), today().season) === 'Winter';
   for (const f of falls) {
-    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 269: out of a rock face of its own
+    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 271: out of a rock face of its own
     const X = f.x * T, Y = f.y * T, fw = f.w * T, fh = f.h * T;
     r(c, X - 2, Y, 2, fh, '#5a5a62'); r(c, X + fw, Y, 2, fh, '#5a5a62');
     r(c, X, Y, fw, fh, winter ? '#9fc2d8' : '#4f8fc0');

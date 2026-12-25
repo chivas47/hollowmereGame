@@ -1,4 +1,4 @@
-// 269: writes assets/sprites/isle.png from the island's code art (render/isle.js ISLE_FRAMES), and the place of each
+// 271: writes assets/sprites/isle.png from the island's code art (render/isle.js ISLE_FRAMES), and the place of each
 // picture into data/sprites.js ISLE_SHEET:  node tools/sprites/isle.mjs   then   python3 tools/sprites/build_art.py --resized
 // The PNG is the art the game shows and may be painted over, so this never writes over one that is there unless told:
 //   --rebuild (every picture drawn anew from code: loses anything painted by hand)
