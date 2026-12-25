@@ -24,7 +24,7 @@ export function hides(k, n, X, Y, fx, fy) {
   if (fy >= Y || x0 < -5 || x0 > M.w + 5 || y0 < 0 || !ready(M.sheet)) return false;
   const P = paintOf(M.sheet); let hit = 0;
   for (let j = 2; j <= 20; j += 6) for (let i = -4; i <= 4; i += 4) { const x = x0 + i, y = y0 - j; if (x >= 0 && x < M.w && y >= 0 && y < M.h && P.a[((M.y || 0) + y) * P.w + (M.x || 0) + n * M.w + x]) hit++; }
-  return hit >= 5;   // of 12 places on a body
+  return hit >= 4;   // of 12 places on a body
 }
 // The Buried Gate: open, or shut with the discs you have found each in its own socket.
 export function drawGate(c, X, Y, open, discs) {
