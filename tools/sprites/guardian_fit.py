@@ -83,7 +83,10 @@ def cells(recipe):
     for s in recipe.get('swaps', []):   # a part one pose has wrong, from a pose that has it right
         mask = Image.new('L', (w, h), 0); ImageDraw.Draw(mask).polygon([tuple(q) for q in s['cut']], fill=255)
         part = Image.composite(art[s['from']], Image.new('RGBA', (w, h), (0, 0, 0, 0)), mask); moved = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-        moved.paste(part, tuple(t - m for t, m in zip(s['at'], s['middle']))); art[s['to']].alpha_composite(moved)
+        moved.paste(part, tuple(t - m for t, m in zip(s['at'], s['middle']))); onto = art[s['to']]
+        if 'clear' in s: gone = Image.new('L', (w, h), 0); ImageDraw.Draw(gone).polygon([tuple(q) for q in s['clear']], fill=255); onto = Image.composite(Image.new('RGBA', (w, h), (0, 0, 0, 0)), onto, gone)
+        if s.get('under'): moved.alpha_composite(onto); art[s['to']] = moved   # behind the figure
+        else: onto.alpha_composite(moved); art[s['to']] = onto
     for name, spots in recipe.get('stars', {}).get('at', {}).items():   # a painted star and its halo, taken out so that `small` can set a crisp one there
         p = art[name].load(); dark = tuple(int(recipe['stars']['behind'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
         for cx, cy, r, rim in spots:   # above the rim there is air behind it, under it the hollow it stands in
@@ -135,6 +138,7 @@ def step(img, legs, stride, n):
     along = lambda l, y: max(0, min(1, (y - l['hip'][1]) / (l['foot'][1] - l['hip'][1])))
     def owner(x, y):
         near = [(abs(x - (l['hip'][0] + (l['foot'][0] - l['hip'][0]) * along(l, y))), i) for i, l in enumerate(legs) if l['hip'][1] < y <= l['foot'][1] + 2]
+        near = [(d, i) for d, i in near if d <= legs[i].get('near', d)]   # farther off it is no leg: a coat, a lantern, a spade
         return min(near)[1] if near else None
     own = {(x, y): owner(x, y) for y in range(img.height) for x in range(img.width) if p[x, y][3]}
     joint = lambda x, y: own[x, y] is None or along(legs[own[x, y]], y) < 0.4   # what must not come apart: the body, the tops of its legs
@@ -189,11 +193,22 @@ def warmed(cold, hot):
         return out
     return warm
 
-def dressed(img, last, worn, by):
-    """A pose with a part of the last stage's picture (a bared head) in place of its own, moved by `by`."""
-    def patch(points, moved): m = Image.new('L', img.size, 0); ImageDraw.Draw(m).polygon([(x + moved[0], y + moved[1]) for x, y in points], fill=255); return m
-    none = Image.new('RGBA', img.size, (0, 0, 0, 0)); out = Image.composite(none, img, patch(worn['clear'], by))
-    part = none.copy(); part.paste(Image.composite(last, none, patch(worn['cut'], (0, 0))), tuple(by)); out.alpha_composite(part)
+def brought(part, a, b):
+    """A part moved, turned and sized so that the marks a on its own picture come to b."""
+    (ax, ay), (bx, by) = a; (cx, cy), (dx, dy) = b
+    k = complex(bx - ax, by - ay) / complex(dx - cx, dy - cy)
+    return part.transform(part.size, Image.AFFINE, (k.real, -k.imag, ax - k.real * cx + k.imag * cy, k.imag, k.real, ay - k.imag * cx - k.real * cy), Image.NEAREST)
+
+def dressed(img, last, worn, name):
+    """A pose with a part of the last stage's picture (a bared head) in place of its own, moved to where the pose has it: `at`,
+    how far, or `marks`, two points of it in each pose, when it turns as well. `within`: the most of it a pose shows."""
+    def patch(points, by=(0, 0)): m = Image.new('L', img.size, 0); ImageDraw.Draw(m).polygon([(x + by[0], y + by[1]) for x, y in points], fill=255); return m
+    none = Image.new('RGBA', img.size, (0, 0, 0, 0)); out = img.copy(); part = Image.composite(last, none, patch(worn['cut']))
+    if 'clear' in worn: out = Image.composite(none, out, patch(worn['clear'], worn['at'][name]))
+    if 'marks' in worn: part = brought(part, worn['marks']['last'], worn['marks'][name])
+    else: moved = none.copy(); moved.paste(part, tuple(worn['at'][name])); part = moved
+    if name in worn.get('within', {}): part = Image.composite(part, none, patch(worn['within'][name]))
+    out.alpha_composite(part)
     return out
 
 def without(img, outlines, closed, colour):
@@ -215,9 +230,7 @@ def recoloured(img, lit, colour):
 
 def laid(wounds, a, b, onto):
     """The wounds moved, turned and sized so that the marks a on their own picture come to b on this one."""
-    (ax, ay), (bx, by) = a; (cx, cy), (dx, dy) = b
-    k = complex(bx - ax, by - ay) / complex(dx - cx, dy - cy)
-    moved = wounds.transform(onto.size, Image.AFFINE, (k.real, -k.imag, ax - k.real * cx + k.imag * cy, k.imag, k.real, ay - k.imag * cx - k.real * cy), Image.NEAREST)
+    moved = brought(wounds, a, b)
     out, p, m = onto.copy(), onto.load(), moved.load(); q = out.load()
     for y in range(onto.height):
         for x in range(onto.width):
@@ -250,6 +263,10 @@ def fit(kind):
         def place(n, x, y):
             return (0, (ground - 24 - y) * (1 - fall)) if fall is not None else ((x - mx) * (sx - 1), (y - my) * (sy - 1))
         return moved(art['last'], place)
+    def wearing(name):   # one part of the last stage's picture, or several
+        img = art[name]
+        for part in recipe['worn'] if isinstance(recipe['worn'], list) else [recipe['worn']]: img = dressed(img, art['last'], part, name)
+        return img
     for last in (False, True):
         base = 'last' if last else 'stand'
         for f, name in enumerate(ORDER):
@@ -261,7 +278,7 @@ def fit(kind):
             elif name == 'wave': frames.append((base, waving(art[base], *recipe['wave'], f)))
             elif last and name in recipe.get('heated', []): frames.append((name, warm(art[name])))
             elif last and 'heated' in recipe: frames.append((name, art[name]))
-            elif last and 'worn' in recipe: frames.append((name, dressed(art[name], art['last'], recipe['worn'], recipe['worn']['at'][name])))
+            elif last and 'worn' in recipe and name != 'step': frames.append((name, wearing(name)))
             elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
             elif last and 'wounds' in recipe: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
