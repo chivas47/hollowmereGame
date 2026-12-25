@@ -32,6 +32,7 @@ export function solidAt(px, py, mapId = mapNow()) {
 // being dropped, a walk into a corner is nudged around it, and a solid tile the box already
 // overlaps (something placed or spawned underneath you) never blocks, so you can always walk out.
 export const BOX = { l: 5, r: 5, t: 4, b: 2 };
+export const CREATURE_BOX = { l: 4, r: 4, t: 3, b: 1 };   // a monster's
 const SUB = 4;     // longest sub-step in px, so a slow frame or the horse cannot skip a wall
 const NUDGE = 6;   // how far off a corner the player still slides around it
 
