@@ -45,9 +45,8 @@ def both(*edits):
     return f
 
 PERSON, BOSS, HOUSE, CLEAR = 'art/person3/', 'art/guardians/', 'art/buildings/cottage.', (0, 0, 0, 0)
-# Which guardians still have a script that drew them, and which are fitted from a painting: read off, for the first become the second.
 named = lambda d, end: sorted(f[:-len(end)] for f in os.listdir(f'{ROOT}/{d}') if f.endswith(end))
-DRAFTED, FITTED = [k for k in named('tools/sprites/guardians', '.py') if k in named(BOSS, '.png')], named(BOSS + 'source', '.json')
+FITTED = named(BOSS + 'source', '.json')   # the guardians, each fitted from a painting
 FW = 96   # a cottage's frame
 CASES = [
     ('nothing changed', {}, True, 'Nothing needed rebuilding'),
@@ -75,7 +74,6 @@ CASES = [
     ('the Dunes repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('sand', 'rock', 'palms', 'bits')}, True, 'kept assets/sprites/dunes-rock.png', 'dunes_land.py'),
     ('the landmarks repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('gate', 'ruins', 'ribs', 'sisters', 'wagon')}, True, 'kept assets/sprites/dunes-gate.png', 'dunes_marks.py'),   # 273
     ('the vault repainted, then its draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('vault', 'sun')}, True, 'kept assets/sprites/dunes-sun.png', 'dunes_vault.py'),   # 278
-    *((f'the {k} repainted, then its draft run', {f'{BOSS}{k}.png': shade}, True, f'kept {BOSS}{k}.png', 'guardian_draft.py', (k,)) for k in DRAFTED[:1]),
     *((f'the {k} repainted, then fitted again', {f'{BOSS}{k}.png': shade}, True, f'kept {BOSS}{k}.png', 'guardian_fit.py', (k,)) for k in FITTED[:1]),
 ]
 

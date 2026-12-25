@@ -1,4 +1,4 @@
-# The brush the guardians are drafted with (tools/sprites/guardian_draft.py): solid shapes lit from the upper left in a
+# The brush the Dunes' landmarks and vault are drafted with (dunes_marks.py, dunes_vault.py): solid shapes lit from the upper left in a
 # few flat tones, each part lined where it lies over another, and the whole outlined. Plain Python and Pillow.
 #
 # A frame is W x H px, one game pixel each, the feet at FEET. Parts are painted back to front. A ramp is a part's tones,
@@ -113,13 +113,3 @@ class Canvas:
                 if (k not in self.px or (k in self.free and k not in self.lit)) and 0 <= k[0] < W and 0 <= k[1] < H: edge[k] = self.line
         for k, c in edge.items(): self.px[k] = c; self.lit.pop(k, None)
         return self.px, self.lit
-
-# How a frame stands: f 0 to 3 a step, 4 gathering itself, 5 and 7 striking (its two halves: a charger's gallop), 6 thrown
-# open; last: its last stage. s, c: the swing of a step; step: its legs are moving.
-class Pose:
-    def __init__(self, f, last):
-        self.f, self.last, self.walk = f, last, f < 4
-        a = f * math.pi / 2 if f < 4 else 0
-        self.s, self.c = {5: 1, 7: -1}.get(f, math.sin(a)), math.cos(a) if f < 4 else 0
-        self.cast, self.hit, self.open, self.step = f == 4, f in (5, 7), f == 6, f not in (4, 6)
-        self.bob = 1 if f in (1, 3) else 0

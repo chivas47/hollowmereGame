@@ -177,6 +177,7 @@ addLight(({ mapId, viewer }) => {
   if (viewer) out.push({ x: viewer.x, y: viewer.y - 8, r: 3.6 * T, cut: 0.6, flick: 0, rate: 1 });
   const { pts } = beamNow();
   for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 2)); for (let k = 0; k <= n; k++) out.push(at((ax + (bx - ax) * k / n) * T + 8, (ay + (by - ay) * k / n) * T + 8, 2.6)); }
+  const K = here.king; if (K?.stage >= 3 && slimes.includes(K)) out.push({ x: K.x, y: K.y - 30, r: 6 * T, cut: 0.95, flick: 0.12, rate: 5, glow: { rgb: '255,150,50', a: 0.22, r: 4.5 * T } });   // 293: on fire at the last
   for (const k of here.lit) out.push(at(here.hall.eyes[k][0] * T + 8, here.hall.eyes[k][1] * T + 8, 3.4));
   return out;
 });

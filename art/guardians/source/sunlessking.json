@@ -1,0 +1,25 @@
+{
+  "picture": "sunlessking.jpg",
+  "grid": [3, 2],
+  "backdrop": "green",
+  "fringe": "all",
+  "wide": 94,
+  "line": "#0a0614",
+  "colours": 150,
+  "soft": 3,
+  "specks": 5,
+  "cells": {"stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5},
+  "middle": {"stand": 225, "gather": 234, "strike": 229, "strike2": 225, "open": 225, "last": 225},
+  "step": ["sway", "sway", "sway", "sway"],
+  "sway": 8,
+  "shine": {"least": [165, 70, 0], "most": [255, 255, 190], "over": [["r", "b", 105]]},
+  "worn": [
+    {"cut": [[205, 18], [295, 18], [295, 60], [284, 77], [250, 74], [216, 77], [205, 60]], "marks": {"last": [[213, 43], [287, 42]], "gather": [[175, 53], [245, 34]], "strike": [[209, 58], [280, 58]], "strike2": [[230, 58], [303, 61]], "open": [[219, 50], [291, 59]]}, "within": {"open": [[205, 25], [310, 25], [310, 82], [288, 82], [276, 78], [262, 80], [252, 90], [205, 90]]}},
+    {"cut": [[75, 280], [310, 280], [310, 365], [75, 365]], "shining": true, "at": {"gather": [13, 0], "strike": [-27, 0], "strike2": [-14, 0], "open": [-7, 0]}}
+  ],
+  "contrast": [0.16, 12],
+  "small": [
+    {"shines": true, "pixels": {"any": ["wc"], "last": ["ww", "ww"]}, "middle": {"any": [1, 0]}, "colours": {"c": "#ffb63c", "w": "#ffe88a"}, "at": {"stand": [[253, 103], [272, 104]], "gather": [[219, 87], [241, 87]], "strike": [[244, 118], [263, 119]], "strike2": [[264, 120], [283, 123]], "last": [[252, 103], [272, 103]]}},
+    {"shines": true, "pixels": {"any": ["ww", "ww"]}, "middle": {"any": [1, 0]}, "colours": {"w": "#ffe88a"}, "at": {"last gather": [[219, 85], [241, 85]], "last strike": [[244, 116], [263, 117]], "last strike2": [[264, 118], [283, 121]]}}
+  ]
+}
