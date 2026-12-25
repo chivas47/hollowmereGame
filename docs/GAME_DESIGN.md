@@ -83,7 +83,7 @@ What you have done stays in the save (`G.S.valley.got`, milestone to day) and th
 
 From year two (day 113) an old wing with no bundle done is noticed by Aurel, Bram, Hester, Wilmot and Pell, one day in four each.
 
-Aurel's statues: every guardian you beat is carved once, left in your kit the next morning (a decoration, never sold or crafted): a stone plinth and the guardian's figure with one touch of its colour (render/sprites.js STATUE_FIG).
+Aurel's statues: every guardian you beat is carved once, left in your kit the next morning (a decoration, never sold or crafted): a stone plinth and the guardian's figure with one touch of its colour (tools/sprites/placed.py; redraw a guardian's statue there when its art changes).
 
 ## The day's recap (roadmap 142)
 

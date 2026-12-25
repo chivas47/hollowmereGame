@@ -887,6 +887,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 294 | The Sunless King fights like a guardian | polish | done ([#680](https://github.com/chivas47/hollowmereGame/pull/680)) | Finds 160 to 162 (POLISH.md): still and harmless while the sun holds him, his own Bestiary advice, name card, panel, hint and boss music. Standing still did not measurably change how often he is beaten. |
 | 295 | Guardians' hints and marks read right | polish | done ([#680](https://github.com/chivas47/hollowmereGame/pull/680)) | Finds 163 to 168: the open and guard marks without a bar, the panel clear of where you arrive, four hints reworded, words that match the art, the tide over the landing, fire and beam from the mouth and star. |
 | 296 | A guardian's touch as wide as its body | balance | done ([#681](https://github.com/chivas47/hollowmereGame/pull/681)) | Find 169. Harder fights: measure with tools/lair_duel.mjs before and after. |
+| 297 | Aurel's Rimehorn and Mossmother statues match their guardians | polish | next | Find 170: one horn of ice, and a toad with a water lily. Each statue is drawn in placed.png only; the drawing in code is one plain figure for all ten. |
 
 ## The walk and the side view (December 2026)
 
