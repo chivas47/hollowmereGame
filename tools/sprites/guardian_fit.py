@@ -154,6 +154,28 @@ def breath(img, k):
     out = Image.new('RGBA', img.size, (0, 0, 0, 0)); out.paste(img.crop((x0, y0, x1, y1)).resize((x1 - x0, h), Image.NEAREST), (x0, y1 - h))
     return out
 
+def leaning(img, reach):
+    """The same pose swayed `reach` px to one side at its top, its feet where they were."""
+    _, y0, _, y1 = img.getbbox(); out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    for y in range(y0, y1): out.paste(img.crop((0, y, img.width, y + 1)), (round(reach * (y1 - y) / (y1 - y0)), y))
+    return out
+
+def dressed(img, last, worn, by):
+    """A pose with a part of the last stage's picture (a bared head) in place of its own, moved by `by`."""
+    def patch(points, moved): m = Image.new('L', img.size, 0); ImageDraw.Draw(m).polygon([(x + moved[0], y + moved[1]) for x, y in points], fill=255); return m
+    none = Image.new('RGBA', img.size, (0, 0, 0, 0)); out = Image.composite(none, img, patch(worn['clear'], by))
+    part = none.copy(); part.paste(Image.composite(last, none, patch(worn['cut'], (0, 0))), tuple(by)); out.alpha_composite(part)
+    return out
+
+def recoloured(img, lit, colour):
+    """The picture with what shines in it in another colour, as bright as it was."""
+    out = img.copy(); p = out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            c = p[x, y]
+            if c[3] and lit(c[:3]): k = max(c[:3]) / 255; p[x, y] = tuple(round(v * k) for v in colour) + (255,)
+    return out
+
 def laid(wounds, a, b, onto):
     """The wounds moved, turned and sized so that the marks a on their own picture come to b on this one."""
     (ax, ay), (bx, by) = a; (cx, cy), (dx, dy) = b
@@ -198,11 +220,14 @@ def fit(kind):
             if name == 'drift': frames.append((base, drifting(art[base], f, recipe['drift'], lambda n, x, y: n == 0 and not last)))
             elif last and parts: frames.append((f'last {name}', scattered(parts[name])))
             elif name == 'stand': frames.append((base, art[base]))
+            elif name == 'sway': frames.append((base, leaning(art[base], recipe['sway'] * [0, 1, 0, -1][f])))
+            elif last and 'worn' in recipe: frames.append((name, dressed(art[name], art['last'], recipe['worn'], recipe['worn']['at'][name])))
             elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
             elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
             else: frames.append((name, art[name]))
     if 'cracks' in recipe: frames = [(n, cracked(img, recipe['cracks'], marks['last'], marks[n]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
+    if 'burns' in recipe: frames = [(n, recoloured(img, lit, [int(recipe['burns'][k:k + 2], 16) for k in (1, 3, 5)]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     dull = recipe.get('dull', 1)   # thrown open, it goes dark
     frames = [(n, Image.merge('RGBA', [c.point(lambda v: round(v * dull)) for c in img.split()[:3]] + [img.getchannel('A')]) if n.endswith('open') and dull != 1 else img) for n, img in frames]
     boxes = {n: art[n].getbbox() for n in art}; boxes.update({n: boxes['last'] for n, _ in frames if n not in boxes})   # about one middle, on one ground
@@ -210,10 +235,12 @@ def fit(kind):
     bodies, lights, small = [], [], []
     for name, img in frames:   # every pose at one scale, its middle over the frame's, its nearest foot on one line
         x0, _, x1, y1 = boxes[name]; w, h = round((W - 2) / scale), round((FOOT + NEAR) / scale)
-        left, top = (x0 + x1 - w) // 2, y1 - h
+        left, top = (recipe['middle'][name] * 2 - w if 'middle' in recipe else x0 + x1 - w) // 2, y1 - h
         up = recipe['stride']['bob'] * (len(small) % 2) if name in ('stand', 'last') and 'stride' in recipe else 0
         sunk = recipe['breath'] if recipe.get('step', ORDER)[len(small) % COLS % 4] == 'breath' and len(small) % COLS < 4 else 1
-        small.append([(item, name, round((x - left) * scale), round((y1 - (y1 - y) * sunk - up - top) * scale)) for item in recipe.get('small', []) for x, y in item['at'].get(name, [])])
+        f = len(small) % COLS; sway = recipe['sway'] * [0, 1, 0, -1][f] / (y1 - boxes[name][1]) if f < 4 and recipe.get('step', ORDER)[f] == 'sway' else 0
+        spots = lambda item: item['at'].get(f'last {name}' if len(small) >= COLS else name, item['at'].get(name, []))   # 'last gather': only so in the last stage
+        small.append([(item, name, round((x + sway * (y1 - y) - left) * scale), round((y1 - (y1 - y) * sunk - up - top) * scale)) for item in recipe.get('small', []) for x, y in spots(item)])
         view = Image.new('RGBA', (w, h), (0, 0, 0, 0)); view.paste(img, (-left, -top))
         soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(recipe.get('soft', 5))).split(), view.getchannel('A')))
         size = (W - 2, FOOT + NEAR)

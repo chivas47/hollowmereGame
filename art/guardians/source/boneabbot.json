@@ -1,0 +1,29 @@
+{
+  "picture": "boneabbot.jpg",
+  "grid": [3, 2],
+  "backdrop": "green",
+  "pad": 60,
+  "fringe": "all",
+  "wide": 94,
+  "line": "#140c1a",
+  "colours": 56,
+  "soft": 3,
+  "specks": 6,
+  "cells": {"stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5},
+  "middle": {"stand": 381, "gather": 277, "strike": 149, "strike2": 378, "open": 278, "last": 175},
+  "step": ["sway", "sway", "sway", "sway"],
+  "sway": 10,
+  "shine": {"least": [232, 120, 0], "most": [255, 240, 120], "over": [["r", "b", 130]]},
+  "burns": "#b878ff",
+  "worn": {"cut": [[164, 96], [182, 92], [188, 82], [210, 78], [230, 88], [236, 118], [228, 152], [212, 172], [188, 168], [172, 150], [164, 125]], "clear": [[167, 98], [183, 82], [209, 78], [231, 90], [241, 112], [243, 150], [239, 164], [203, 172], [183, 165], [171, 150]], "at": {"gather": [79, 1], "strike": [6, 38], "strike2": [220, 28], "open": [113, 38]}},
+  "small": [
+    {"pixels": {"any": ["  kkkkk  ", " kiiiiik ", "kiikkkijk", "kik   kjk", "kik   kjk", "kik   kjk", "kjjkkkjjk", " kjjjjjk ", "  kkkkk  "]}, "middle": {"any": [4, 4]}, "colours": {"k": "#0c0c12", "i": "#6a717a", "j": "#434852"}, "at": {"stand": [[484, 45]], "gather": [[272, 33]], "strike": [[293, 92]], "strike2": [[499, 74]], "open": [[343, 47]], "last": [[278, 38]]}},
+    {"pixels": {"any": ["kk", "kk"]}, "middle": {"any": [1, 1]}, "colours": {"k": "#1a1024"}, "at": {"last open": [[322, 151], [338, 151]]}},
+    {"pixels": {"any": ["   kk   ", "  kiik  ", " kiiiik ", "kjiiiijk", " kggggk ", " kggggk ", " kggggk ", " kggggk ", "kjiiiijk", " kjiijk ", "  kkkk  "]}, "middle": {"any": [4, 5]}, "colours": {"k": "#0c0c12", "i": "#5a6068", "j": "#363a42", "g": "#22202a"}, "at": {"stand": [[493, 98]], "gather": [[317, 64]], "strike": [[303, 144]], "strike2": [[510, 124]], "open": [[369, 94]], "last": [[287, 93]]}},
+    {"shines": true, "pixels": {"any": [" yy ", "yyyy", "ywwy", " ww "]}, "middle": {"any": [2, 2]}, "colours": {"w": "#fff6c8", "y": "#ffc848", "o": "#f07818"}, "at": {"stand": [[493, 98]], "last stand": [], "gather": [[317, 64]], "last gather": [], "strike": [[303, 144]], "last strike": [], "strike2": [[510, 124]], "last strike2": []}},
+    {"shines": true, "pixels": {"any": [" yy ", "yyyy", "ywwy", " ww "]}, "middle": {"any": [2, 2]}, "colours": {"w": "#f6e8ff", "y": "#c890ff", "o": "#8a3cf0"}, "at": {"last": [[287, 93]], "last gather": [[317, 64]], "last strike": [[303, 144]], "last strike2": [[510, 124]]}},
+    {"shines": true, "pixels": {"any": [" o ", "oyo", "ywy", " w "], "gather": ["  o  ", " oo  ", "ooyo ", "oywyo", " ywy ", "  w  "]}, "middle": {"any": [1, 2], "gather": [2, 4]}, "colours": {"w": "#fff6c8", "y": "#ffc848", "o": "#f07818"}, "at": {"stand": [[322, 117], [339, 87], [357, 69], [377, 84], [359, 113]], "last stand": [], "gather": [[199, 141], [203, 110], [217, 89], [241, 93], [233, 125]], "last gather": [], "strike": [[121, 139], [139, 110], [160, 97], [178, 110], [160, 139]], "last strike": [], "strike2": [[335, 133], [353, 105], [373, 90], [392, 105], [373, 131]], "last strike2": []}},
+    {"shines": true, "pixels": {"any": [" o ", "oyo", "ywy", " w "], "gather": ["  o  ", " oo  ", "ooyo ", "oywyo", " ywy ", "  w  "]}, "middle": {"any": [1, 2], "gather": [2, 4]}, "colours": {"w": "#f6e8ff", "y": "#c890ff", "o": "#8a3cf0"}, "at": {"last": [[116, 107], [131, 79], [151, 61], [169, 75], [153, 105]], "last gather": [[199, 141], [203, 110], [217, 89], [241, 93], [233, 125]], "last strike": [[121, 139], [139, 110], [160, 97], [178, 110], [160, 139]], "last strike2": [[335, 133], [353, 105], [373, 90], [392, 105], [373, 131]]}},
+    {"shines": true, "pixels": {"any": ["yy", "wy"]}, "middle": {"any": [1, 1]}, "colours": {"w": "#ffffff", "y": "#b060ff"}, "at": {"last": [[209, 113], [225, 113]], "last gather": [[288, 114], [304, 114]], "last strike": [[215, 151], [231, 151]], "last strike2": [[429, 141], [445, 141]]}}
+  ]
+}
