@@ -7,7 +7,7 @@ import { T } from '../core/constants.js';
 import { addLayer, addEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, SOLID } from '../data/maps.js';
-import { NIGHT_LIGHTS } from '../data/atmosphere.js';
+import { windowsOf } from '../data/houses.js';
 import { RAIN_WEATHERS } from '../data/schedules.js';
 import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeather.js';
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
@@ -61,8 +61,8 @@ const cottages = () => (MAPS[mapNow()]?.objects || []).filter((o) => SHUTTERS.ar
 // Shutters closed in a storm, sorted with the cottage's front wall so people walk in front of them.
 addEntities(() => {
   if (!outdoors() || !shuttered(G.S.weather)) return [];
-  return cottages().filter((o) => SHUTTERS.arts.includes(o.art) && NIGHT_LIGHTS.windows[o.art]).map((o) => ({
-    y: o.y * T + 30,
-    draw: (c) => { for (const [x, y, w, h] of NIGHT_LIGHTS.windows[o.art].glass) drawShutters(c, o.x * T + x, o.y * T + y, w, h); },
+  return cottages().map((o) => ({
+    y: (o.y + 2) * T + 0.1,   // just over the house itself, which is sorted by the foot of its walls (171)
+    draw: (c) => { for (const w of windowsOf(o)) drawShutters(c, o.x * T + w.x, o.y * T + w.y, w.w, w.h); },
   }));
 });

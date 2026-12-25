@@ -6,14 +6,16 @@ import { seaRuns } from '../render/sea.js';
 import { BASIN, SPILLS } from '../render/fountain.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { addLayer } from '../core/registry.js';
+import { addEntities, addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
-import { millSails } from '../render/tiles.js';
+import { buildingBase, millSails } from '../render/tiles.js';
+import { clockHands } from '../render/houses.js';
+import { HOUSES } from '../data/houses.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
 import { ownerOf } from './nightlights.js';
@@ -27,9 +29,15 @@ const winter = () => today().season === 'Winter';
 const wet = () => ['rain', 'storm'].includes(G.S.weather);
 const objects = (art) => (MAPS[mapNow()]?.objects || []).filter((o) => o.art === art);   // a farm building still going up is art 'scaffold'
 const built = () => true;
+// 268: what moves on a building, drawn just over the building itself, which stands among the people (171): a layer
+// under them would be painted over by it. draw(c, o, X, Y): the building and its corner in pixels.
+const onBuilding = (which, draw) => addEntities(() => (MAPS[mapNow()]?.objects || []).filter(which).map((o) => ({
+  y: (buildingBase(o, MAPS[mapNow()].grid) ?? o.y * T) + 0.1, draw: (c) => draw(c, o, o.x * T, o.y * T),
+})));
 
 // ---- Chimney smoke: where each building's chimney top is (render/tiles.js chimneyArt), from its tile ----
-const CHIMNEYS = { house: [61, -4], cottage: [36, -5], lodge: [38, -10], smithy: [40, -10] };
+// A neighbour's own is in data/houses.js.
+const CHIMNEYS = { house: [61, -4], lodge: [38, -10], smithy: [40, -10] };
 // The smithy's forge burns while it works; homes light the fire in the morning and evening, all day when it is cold.
 function smoking(kind) {
   const t = G.S.time;
@@ -40,7 +48,7 @@ addLayer(62, (c) => {
   const t = now();
   for (const o of MAPS[mapNow()]?.objects || []) {
     const kind = o.art === 'storefront' ? (o.kind === 'smithy' ? 'smithy' : null) : o.art;
-    const at = CHIMNEYS[kind];
+    const at = kind === 'cottage' ? HOUSES[o.kind].smoke : CHIMNEYS[kind];
     if (!at || !smoking(kind)) continue;
     const owner = kind === 'cottage' && ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) continue;   // 134j: no fire in a cottage whose owner is out
@@ -57,35 +65,29 @@ addLayer(62, (c) => {
 
 // ---- The fountain: water running down the column and rings spreading in the basin (frozen in winter) ----
 // render/fountain.js: BASIN is the water, SPILLS the streams from the upper bowl.
-addLayer(30, (c) => {
-  if (winter()) return;
+onBuilding((o) => o.art === 'fountain' && !winter(), (c, o, X, Y) => {
   const t = now();
-  for (const o of objects('fountain')) {
-    const X = o.x * T, Y = o.y * T;
-    for (const [sx, y0, y1] of SPILLS) for (let i = 0; i < 2; i++) {   // drops sliding down the streams
-      const k = (t * 1.8 + sx * 0.37 + i / 2) % 1;
-      r(c, X + sx, Y + y0 + Math.round(k * (y1 - y0 - 1)), 1, 2, '#f2fbff');
-    }
-    SPILLS.forEach(([sx, , y1], i) => {   // rings where the water lands, growing and fading
-      const k = (t * 0.6 + i * 0.27) % 1, rad = 1 + Math.round(k * 2.4);
-      c.fillStyle = `rgba(214,238,250,${(0.75 * (1 - k)).toFixed(2)})`;
-      c.fillRect(X + sx - rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx + rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx - rad + 1, Y + y1 + 2, rad * 2 - 1, 1);
-    });
-    for (let i = 0; i < 3; i++) {   // glints drifting across the water, dimming at either side
-      const k = (t * 0.12 + i / 3) % 1, x = BASIN.x - 9 + Math.round(k * 16);
-      c.fillStyle = `rgba(255,255,255,${(0.6 * Math.sin(k * Math.PI)).toFixed(2)})`; c.fillRect(X + x, Y + BASIN.y + [-1, 3, 5][i] - (i === 2 ? 1 : 0), 2, 1);
-    }
+  for (const [sx, y0, y1] of SPILLS) for (let i = 0; i < 2; i++) {   // drops sliding down the streams
+    const k = (t * 1.8 + sx * 0.37 + i / 2) % 1;
+    r(c, X + sx, Y + y0 + Math.round(k * (y1 - y0 - 1)), 1, 2, '#f2fbff');
+  }
+  SPILLS.forEach(([sx, , y1], i) => {   // rings where the water lands, growing and fading
+    const k = (t * 0.6 + i * 0.27) % 1, rad = 1 + Math.round(k * 2.4);
+    c.fillStyle = `rgba(214,238,250,${(0.75 * (1 - k)).toFixed(2)})`;
+    c.fillRect(X + sx - rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx + rad, Y + y1 + 1, 1, 1); c.fillRect(X + sx - rad + 1, Y + y1 + 2, rad * 2 - 1, 1);
+  });
+  for (let i = 0; i < 3; i++) {   // glints drifting across the water, dimming at either side
+    const k = (t * 0.12 + i / 3) % 1, x = BASIN.x - 9 + Math.round(k * 16);
+    c.fillStyle = `rgba(255,255,255,${(0.6 * Math.sin(k * Math.PI)).toFixed(2)})`; c.fillRect(X + x, Y + BASIN.y + [-1, 3, 5][i] - (i === 2 ? 1 : 0), 2, 1);
   }
 });
 
 // ---- The mill's sails turn with the wind (still in a calm) ----
 let sailAngle = 0, lastT = 0;
-addLayer(30, (c) => {
-  const mills = objects('mill').filter(built);
-  if (!mills.length) return;
-  const t = now(), dt = Math.min(0.1, t - lastT || 0); lastT = t;
-  sailAngle += dt * (0.35 + Math.min(1.2, Math.abs(lean(mills[0].x * T)) * 2));
-  for (const o of mills) millSails(c, o.x * T, o.y * T, 0.4 + sailAngle);
+onBuilding((o) => o.art === 'mill', (c, o, X, Y) => {
+  const t = now(), dt = Math.max(0, Math.min(0.1, t - lastT || 0)); lastT = t;   // a second mill in the same frame adds nothing
+  sailAngle += dt * (0.35 + Math.min(1.2, Math.abs(lean(X)) * 2));
+  millSails(c, X, Y, 0.4 + sailAngle);
 });
 
 // ---- The clock tower tells the time of day ----
@@ -93,16 +95,16 @@ addLayer(30, (c) => {
 function hand(c, x0, y0, ang, len, col) {
   for (let i = 1; i <= len; i++) r(c, x0 + Math.round(Math.sin(ang) * i), y0 - Math.round(Math.cos(ang) * i), 1, 1, col);
 }
-addLayer(30, (c) => {
-  for (const o of objects('clocktower').filter(built)) {
-    const X = o.x * T, Y = o.y * T, mins = G.S.time % (24 * 60);
-    r(c, X + 11, Y + 9, 10, 10, '#fffbe8'); r(c, X + 12, Y + 9, 8, 1, '#fff');
-    [[16, 10], [16, 18], [12, 14], [20, 14]].forEach(([a, b]) => r(c, X + a, Y + b, 1, 1, '#8a6a3a'));
-    hand(c, X + 16, Y + 14, ((mins % 720) / 720) * Math.PI * 2, 2, '#2b211a');   // hours
-    hand(c, X + 16, Y + 14, ((mins % 60) / 60) * Math.PI * 2, 3, '#5c4632');     // minutes
-    r(c, X + 16, Y + 14, 1, 1, '#2b211a');
-  }
+onBuilding((o) => o.art === 'clocktower', (c, o, X, Y) => {
+  const mins = G.S.time % (24 * 60);
+  r(c, X + 11, Y + 9, 10, 10, '#fffbe8'); r(c, X + 12, Y + 9, 8, 1, '#fff');
+  [[16, 10], [16, 18], [12, 14], [20, 14]].forEach(([a, b]) => r(c, X + a, Y + b, 1, 1, '#8a6a3a'));
+  hand(c, X + 16, Y + 14, ((mins % 720) / 720) * Math.PI * 2, 2, '#2b211a');   // hours
+  hand(c, X + 16, Y + 14, ((mins % 60) / 60) * Math.PI * 2, 3, '#5c4632');     // minutes
+  r(c, X + 16, Y + 14, 1, 1, '#2b211a');
 });
+// 268: so does the one in Wilmot's gable (render/houses.js).
+onBuilding((o) => o.kind === 'hester', (c, o, X, Y) => clockHands((x, y, w, h, col) => r(c, X + x, Y + y, w, h, col), G.S.time % (24 * 60)));
 
 // ---- Rings on the farm's fish pond (not when it is iced over) ----
 addLayer(24, (c) => {

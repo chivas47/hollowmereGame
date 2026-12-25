@@ -190,7 +190,7 @@ export const NIGHT_LIGHTS = {
   from: 18 * 60 + 30,
   windows: {
     house: { glass: [[9, 30, 10, 8], [61, 30, 10, 8]], until: 24 * 60 },
-    cottage: { glass: [[8, 19, 6, 5], [34, 19, 6, 5]], until: 24 * 60 },
+    cottage: { until: 24 * 60 },   // 268: each has its own (data/houses.js)
     storefront: { glass: [[6, 18, 7, 5], [35, 18, 7, 5]], until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
     lodge: { glass: [[7, 18, 6, 4], [35, 18, 6, 4]], until: 24 * 60 },
   },

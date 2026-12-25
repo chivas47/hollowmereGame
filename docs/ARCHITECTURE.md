@@ -134,6 +134,7 @@ src/
     holding.js        shared hand anchors and data-driven directional grip poses for carried objects
     crowd.js          v145: the festival crowd (v151: EARLY, SETUP, CLOSE): STATIONS (places in the square, the way they face, festival kinds, a mood), ROLES (jobs by festival kind), CROWD (minutes per place), CHAT
     homes.js          where each neighbour lives: door, cottage, door hours (v76); homeEntry() inside the front door (v97); shares: a home of more than one, its owner's door and inside, a spot each from the plan's spots (v166)
+    houses.js         268: HOUSES: each neighbour's house front, by owner: its windows (lit at night, shuttered in a storm) and the top of its chimney; windowsOf(o) for any building (the picture is render/houses.js)
     homeTalk.js       137a: HOME (tier thresholds, how often a spouse talks of the house), SPOUSE_HOME (each spouse's and the roommate's line per tier), NEW_PIECE, DINNER_HOME
     ranch.js          Tamsin's pens on the village map and where her cows and sheep stand (v166)
     tips.js           v311: TIPS (id, when(S, f), title, text, aim: a map and a tile character), TIP_SHOW
@@ -328,7 +329,7 @@ src/
     cutscene.js       209: goto with unseen: true shows a place without you in it (G.cut.unseen: not found on the map, no door sound, saved where you stand); v240: plays a scene (G.cut): playCutscene(id, { replay, then, cast }) (v242: cast fills roles, '$spouse'; v244: vars fills words, {crop}; plays the first harvest and floor 100 itself; v245: script, choose, a choice step: pick(i), moveChoice(d)), advance(), finish(), seen(id); stops the clock, you and farmer two, holds the camera (render/views.js), draws its actors; G.S.cutscenes[id] = the day seen
     heartScenes.js    v245: heart scenes as cutscenes for HEART_STAGED neighbours: heartScript(n, at, scene), stageOf(id, at) (data/scenes.js HEART_STAGES, else their door); listens to heart:stage from npcs.js, chooseScene gives the points
     shortcuts.js      fallen trunks across shortcuts, cut with the copper axe; then trunk tiles turn to path and the maps get exits (v106, G.S.shortcuts)
-    lively.js         v302: the world in motion over the cached background: chimney smoke, the fountain, mill sails, the clock tower's hands, pond rings, sprinklers at work, surf (layers 7, 21, 24, 30, 62); lamps flicker through the lighting engine (175)
+    lively.js         v302: the world in motion over the cached background: chimney smoke, the fountain, mill sails, the clock tower's hands, pond rings, sprinklers at work, surf (layers 7, 21, 24, 62; what moves on a building is an entity just over it, onBuilding(), 268); lamps flicker through the lighting engine (175)
     nightlights.js    outdoorLights(): lit windows (v151: a cottage only while homeNow(owner), ownerOf()), lamp posts and lanterns after dusk, lit through the lighting engine (addLight); lit glass and lamp posts (v105, drawn only)
     falling.js        seasonal motion: petals, fluff, leaves, snow clumps from tree crowns, drifting with wind.js (v104, drawn only)
     sway.js           grass tufts off the farm (tuftsOn) and clotheslines, bending with wind.js (v103, drawn only); tufts rustle
@@ -355,6 +356,8 @@ src/
     mineArt.js        v380 (roadmap 121d): drawSign() (a marked ladder's board and icon), drawBig(), STAR (175: a dark floor's dark moved to the lighting engine)
     caveSheets.js     234: lavaSheet, iceSheet: the mines' lava and ice, a pixel at a time and joined from tile to tile (sheetDepth: px in from the sheet's edge); a tile reads only the eight round it
     tiles.js          static art: grass, path, trees, water, rocks, buildings, cave tiles; v297: treeStamp(); v299: drawBed() (the farmhouse bed and every neighbour's), the wall phone; v375: joins(p, x, y, same) (which sides meet the same surface, from p.grid, which renderer.js passes), so a sheet of ice or water draws its edges only round its outside
+    buildingParts.js  268: what building pictures are made of: roofGable, boardWall, plankWall, windowArt, doorArt, braceDoor, chimneyArt, tone, SNOW
+    houses.js         268: HOUSE_ART: the front of each neighbour's home, by owner; cottage() draws it; clockHands() for Wilmot's gable (docs/WORLD_BUILDING.md, "The front of a home")
     anchors.js        181a: where the game draws on a person, from the sheet (PERSON.anchors, written by tools/sprites/person.py ANCHORS and checked against the art): A (eye and mouth rows, eyes and mouths columns per view, hem, shoulders, hips, seat), TOP (the frame's top), headDy(look); faces, blinks, idles, breath, wind, emotes, the umbrella, seated heads and the walking split read these, never a row of their own (tests/anchors.test.mjs); 181c: cheek and cheeks (blush), head (the head's outer columns: what is drawn just off it), eyes listing every column of an eye
     ramp.js           181b: ramp(colour), a colour's tones for the 16 x 32 and (183b) chibi person sheets; gradient(colour), a 256-step gradient map for the full-colour chibi sheet (shades turned towards blue-violet, a near-black outline); sheets.js tints the sheets in RAMPED with it instead of multiplying; 185b: soft (skin bands) keeps the shades no more colourful than the colour (tests/person3.test.mjs)
     guardianArt.js    266: the bosses in their own art: guardianPose(m, { open, cycle, hop }) (its frame and how bright its light is, from how it stands), stageOf(m), headOf(m, open) (px to its top: its bar and stars), drawGuardian() (body, breathing glow, last-stage body, flashes; false until guardians.png loads, when the kin's shape is drawn bigger), guardianReady(), hasArt()
@@ -469,6 +472,7 @@ tools/
   full_save.mjs       237: writes tests/saves/r<version>.json, a late farm with something in every part of the save; run it when core/migrations.js gets a step (tests/saves.test.mjs asks)
   monster_stats.mjs   v345: every creature's stats on sample floors, XP and drops per defeat; --fixture rewrites tests/fixtures/monster-stats.json after an intended stat change
   check_interiors.mjs v97: checks every cottage (v98: and building) floor plan (size, rectangles, wall pieces on a wall face, every tile and piece reachable from the door, the owner's spot); run by CI
+  homes_sheet.mjs     268: contact sheets of every neighbour's home: outside in summer and winter, as played at night and in a storm, and inside (--homes, --only, --code)
   sprites/          v82: scripts that build the placeholder sheets in assets/sprites/ (see its README.md)
 tests/                v117: unit tests, node --test 'tests/*.test.mjs' (run by CI)
   setup.mjs           freshFarm() (a new G.S) and withRolls() (fixed Math.random rolls)
@@ -617,7 +621,6 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 24 | lively.js | Rings on the farm's fish pond (v302) |
 | 30 | festivals.js | Bunting on festival days |
 | 30 | wing.js | The hall: boards, flower boxes, the Ashgrove paint and board, bunting (v108) |
-| 30 | lively.js | The fountain's running water (always; the jets at 31 stay the tank's reward), the mill's turning sails (the background draws the mill without them), the clock tower's hands at the time of day (v302) |
 | 31 | wing.js | The village fountain jets once the fish tank is restored (v108) |
 | 40 | atmosphere.js | Birds |
 | (entities) | player (with the tool in hand, v74), npcs, coop, barn, monsters, treasure (lit bombs), guild (Warden Hale), trees, giants, clearing, house (furniture) | y-sorted characters, fruit trees, giant crops, debris, alders, fences, gates |

@@ -15,6 +15,7 @@ import { parsePlaceKey } from './world.js';
 import { floatLights } from './traditions.js';
 import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
+import { windowsOf } from '../data/houses.js';
 import { lightAt } from './lighting.js';
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
@@ -25,7 +26,7 @@ const hash = (n) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n 
 // v151: whose cottage this map object is (data/homes.js), or null (shops, the farmhouse, an empty cottage).
 export const ownerOf = (mapId, o) => (o.art === 'cottage' ? Object.keys(HOMES).find((id) => HOMES[id].map === mapId && HOMES[id].cottage?.[0] === o.x && HOMES[id].cottage?.[1] === o.y) || null : null);
 
-// The lit windows on this map now: { x, y, w, h } glass rects in pixels.
+// The lit windows on this map now: { x, y, w, h, panes } in pixels (data/houses.js windowsOf).
 function litWindows() {
   const out = [];
   MAPS[mapNow()].objects.forEach((o, i) => {
@@ -35,7 +36,8 @@ function litWindows() {
     if (G.S.time >= off) return;
     const owner = ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) return;   // v151: a neighbour's cottage is dark while they are out
-    for (const [x, y, w, h] of win.glass) out.push({ x: o.x * T + x, y: o.y * T + y, w, h });
+    const X = o.x * T, Y = o.y * T;
+    for (const g of windowsOf(o)) out.push({ x: X + g.x, y: Y + g.y, w: g.w, h: g.h, panes: g.panes.map((q) => ({ x: X + q.x, y: Y + q.y, w: q.w, h: q.h })) });
   });
   return out;
 }
@@ -67,7 +69,7 @@ addLight(({ minute }) => {
 // Lit glass, drawn over the dark so it shines (the dark itself is systems/skylight.js).
 addLayer(1001, (c) => {
   if (!outdoors() || !night()) return;
-  for (const g of litWindows()) { r(c, g.x, g.y, g.w, g.h, '#ffd98a'); r(c, g.x, g.y + g.h - 1, g.w, 1, '#f0b050'); }
+  for (const g of litWindows()) { for (const q of g.panes) r(c, q.x, q.y, q.w, q.h, '#ffd98a'); const q = g.panes.at(-1); r(c, q.x, q.y + q.h - 1, q.w, 1, '#f0b050'); }
   for (const [x, y] of lampsHere()) { r(c, x * T + 6, y * T - 10, 4, 4, '#fff0c0'); }
 });
 

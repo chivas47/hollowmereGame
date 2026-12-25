@@ -7,7 +7,7 @@ import { freshFarm, luck } from './setup.mjs';
 import '../src/systems/layouts.js';   // first, as main.js has it
 import { G } from '../src/core/game.js';
 import { emit, on } from '../src/core/events.js';
-import { runUpdaters, collectLights } from '../src/core/registry.js';
+import { runUpdaters, collectEntities, collectLights } from '../src/core/registry.js';
 import { MAPS } from '../src/data/maps.js';
 import { TILE } from '../src/data/tiles.js';
 import { SEASONAL_MAX, WATER } from '../src/data/atmosphere.js';
@@ -20,6 +20,7 @@ import '../src/systems/lively.js';
 import '../src/systems/caveLight.js';
 import '../src/systems/mine.js';
 import { lean, shiftOf } from '../src/systems/wind.js';
+import { buildingBase } from '../src/render/tiles.js';
 import { swingAt } from '../src/systems/effects.js';
 import { eldersOf } from '../src/systems/elders.js';
 
@@ -58,7 +59,9 @@ test('smoke rises from the farmhouse in the cold and the morning, not on a warm 
 });
 
 test('the fountain runs but in winter; sprinklers spray on a dry early morning only', () => {
-  at('village'); assert.ok(layer(30).length > 0); at('village', { day: WINTER }); assert.equal(layer(30).length, 0);
+  // 268: over the fountain, which is drawn among the people: a layer would be hidden under it
+  const o = MAPS.village.objects.find((q) => q.art === 'fountain'), base = buildingBase(o, MAPS.village.grid), over = () => collectEntities().filter((e) => e.y > base && e.y < base + 0.5).length;
+  at('village'); assert.equal(over(), 1); at('village', { day: WINTER }); assert.equal(over(), 0);
   const spray = (o) => { const S = at('farm', o); S.placed['12,12'] = { kind: Object.keys(PLACEABLES).find((k) => PLACEABLES[k].kind === 'sprinkler'), item: null, nights: 0 }; return layer(21).length; };
   assert.ok(spray({ time: 6 * 60 + 10 }) > 0); assert.equal(spray({ time: 9 * 60 }), 0); assert.equal(spray({ time: 6 * 60 + 10, weather: 'rain' }), 0);
 });
@@ -90,5 +93,5 @@ test('a swing shows for a moment, sounds once, and lands what it was for', () =>
 
 test('none of it touches the save', () => {
   const S = at('farm', { day: AUTUMN, weather: 'rain' }); const was = JSON.stringify(S);
-  for (const z of [6, 7, 11, 14, 21, 24, 30, 62, 65]) layer(z); assert.equal(JSON.stringify(S), was);
+  for (const z of [6, 7, 11, 14, 21, 24, 62, 65]) layer(z); assert.equal(JSON.stringify(S), was);
 });

@@ -84,6 +84,16 @@ farmhouse and the desert. A sill's plant goes by the window's column: every thir
 loved (`systems/keepsakes.js`), with the item's own icon and words. **A new neighbour's home needs one**; the tests fail
 without it.
 
+## The front of a home
+
+Each neighbour's house (roadmap 268) says who lives there from the lane. The test: cover the name and see if you can still tell (`node tools/homes_sheet.mjs --only outside`).
+
+- **Three things carry it**: a roofline no neighbour shares, walls of what they work with, and one large sign of their trade over or beside the door. Small props alone do not read at 16 px a tile.
+- **Fixed**: three by two tiles, the door in the middle of the bottom row, no more than about 14 px of roof over the top, nothing in front of the door. The map, the door and the paths do not change with the picture.
+- **Where it goes**: windows and chimney top in `data/houses.js`, the picture in `render/houses.js` (parts from `render/buildingParts.js`), both by the owner's id. Draw the windows from that list: the night light and the storm shutters use it too. Take the season's palette for snow and planting.
+- **Onto the sheets**: `node tools/sprites/buildings.mjs` adds a new one, `--redraw cottage.<id>` replaces one after a change to its code. Every other building stays as it is on the sheet, hand work included.
+- **What moves on a building** (clock hands, sails, water) is an entity just over it: `onBuilding()` in `systems/lively.js`. A layer under 50 is drawn beneath the building.
+
 ## The pass for each change
 
 1. **Sketch the place first, in words and a grid.** Before code: what the map is for, who lives or works

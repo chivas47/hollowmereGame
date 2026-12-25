@@ -145,10 +145,10 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## buildings.png, buildings-winter.png
 
-512 x 179 each, the same layout in both. Every building drawn at its full size, packed in rows; the winter sheet is the same building in snow. `src/data/buildings.js` says where each one is: its name, `[x, y, w, h]` on the sheets, and `[dx, dy]`, where its top-left sits from the building's tile in pixels.
+512 x 234 each, the same layout in both. Every building drawn at its full size, packed in rows; the winter sheet is the same building in snow. `src/data/buildings.js` says where each one is: its name, `[x, y, w, h]` on the sheets, and `[dx, dy]`, where its top-left sits from the building's tile in pixels.
 
-- Names come from what changes a building's look: its art, then any shop kind, roof colour, farm site and footprint (for example `storefront.smithy`, `cottage.#3f6b8a`, `coop.coop.4x2`, `scaffold.barn.4x2`).
-- To redraw a building, paint over its region in both sheets. To make it bigger or move it, change its entry in `src/data/buildings.js` (and keep both sheets in step). Once buildings are hand-drawn, stop running the generator for them: it overwrites both sheets and that file.
+- Names come from what changes a building's look: its art, then any shop kind, owner, farm site and footprint (for example `storefront.smithy`, `cottage.ines`, `coop.coop.4x2`, `scaffold.barn.4x2`).
+- To redraw a building, paint over its region in both sheets. To make it bigger or move it, change its entry in `src/data/buildings.js` (and keep both sheets in step). The generator (`node tools/sprites/buildings.mjs`) keeps every building already on the sheets as it is; it only adds missing ones and redraws those you name with `--redraw`.
 - A building the game has that is missing from the file is drawn in code.
 
 ## props.png
