@@ -7,13 +7,16 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { dayEnd } from '../core/time.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer } from '../core/registry.js';
+import { addInteraction, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
 import { houseWindowsFor } from '../data/atmosphere.js';
 import { drawPlaced, drawGlow } from '../render/sprites.js';
+import { drawStatue, statueTall } from '../render/statues.js';
+import { views } from '../render/views.js';
+import { SEE_THROUGH } from '../data/caveHeight.js';
 import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
 import { PressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
@@ -189,9 +192,22 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
 addLayer(20, (c) => {
   for (const [k, p] of Object.entries(G.S.placed)) {
     const { map, x, y } = parsePlaceKey(k);
-    if (map !== mapNow() || SELF_DRAWN.has(PLACEABLES[p.kind].kind)) continue;
+    if (map !== mapNow() || SELF_DRAWN.has(PLACEABLES[p.kind].kind) || PLACEABLES[p.kind].boss) continue;
     drawPlaced(c, x * T, y * T, p.kind, PLACEABLES[p.kind].kind === 'machine' ? p : null);
   }
+});
+
+// 143, 297: a guardian's statue stands taller than its tile, so it is sorted with everyone, and see-through while it hides a farmer.
+addEntities(() => {
+  const here = mapNow(), out = [];
+  for (const [k, p] of Object.entries(G.S.placed)) {
+    const boss = PLACEABLES[p.kind].boss, at = boss && parsePlaceKey(k);
+    if (!at || at.map !== here) continue;
+    const X = at.x * T, Y = at.y * T, tall = statueTall(boss), foot = Y + 14;
+    const hid = views().some((v) => v.map === here && Math.abs(v.farmer.x - X - 8) < 16 && v.farmer.y < foot && v.farmer.y > foot - tall);
+    out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: (c) => { c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; drawStatue(c, X, Y, boss); c.restore(); } });
+  }
+  return out;
 });
 
 // Lanterns glow after 6 pm.

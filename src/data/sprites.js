@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -64,13 +64,12 @@ export const GIANTS_SHEET = { sheet: 'giants', size: 48, layers: ['fruit', 'line
 // (origin: the frame's top-left from the tile's), one row in this order (kinds not listed are drawn in code).
 // placed.png colours are drawn in; furniture.png bands: main (tinted to its first colour), second (its second), ink.
 export const PLACED_SHEET = {
-  sheet: 'placed', w: 16, h: 32, origin: [0, -16],
+  sheet: 'placed', w: 16, h: 32, origin: [0, -16], rev: '297',   // rev: a new one whenever the order changes (render/sheets.js CHECK)
   order: ['emberbomb', 'blastbomb', 'greatbomb', 'slimepress', 'chest', 'bigchest', 'sign', 'farmcomputer', 'minibin', 'sprinkler',
     'sprinkler2', 'sprinkler3', 'crock', 'churn', 'vat', 'brewbarrel', 'eggpress', 'loom', 'oilpress', 'beebox', 'gemcopier', 'dryer',
     'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
     'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',   // 137c, 145: the lantern and order keepsakes
-    'statue_rootgnawer', 'statue_drownedregent', 'statue_tombking', 'statue_prismgolem', 'statue_emberwyrm', 'statue_boneabbot',   // 143: Aurel's statues
-    'statue_rimehorn', 'statue_mossmother', 'statue_gravewarden', 'statue_thornback', 'recycler'],   // the recycler had no art (drawn as a crock)
+    'recycler'],   // the recycler had no art (drawn as a crock)
 };
 export const FURN_SHEET = {
   sheet: 'furniture', w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],

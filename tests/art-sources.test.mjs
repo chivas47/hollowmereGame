@@ -38,7 +38,7 @@ test('the person art is whole 24 x 32 frames', () => {
 
 // 267: a sheet is cut up by place, so one saved at another size shows the wrong pictures. art/sheets.json holds the sizes.
 test('every painted sheet is the size the game cuts it up by', () => {
-  const known = JSON.parse(readFileSync('art/sheets.json', 'utf8')), built = /^(person3-\d+|monsters|guardians|buildings(-\w+)?)\.png$/;   // these have their own checks
+  const known = JSON.parse(readFileSync('art/sheets.json', 'utf8')), built = /^(person3-\d+|monsters|guardians|statues|buildings(-\w+)?)\.png$/;   // these have their own checks
   const sheets = readdirSync('assets/sprites').filter((f) => f.endsWith('.png') && !built.test(f)).map((f) => `assets/sprites/${f}`);
   for (const p of sheets) assert.deepEqual(size(p), known[p]?.size, `${p}: run python3 tools/sprites/build_art.py`);
   for (const p of Object.keys(known)) assert.ok(existsSync(p), `${p} is gone`);

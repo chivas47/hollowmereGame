@@ -686,16 +686,6 @@ Object.assign(PLACED_ART, {
   },
 });
 
-// 143: Aurel's statues of the guardians (data/valley.js STATUES), until placed.png has loaded: one plain figure on the
-// plinth for them all, so each is drawn in one place only (tools/sprites/placed.py) and keeps up with its guardian.
-function statueArt(c, X, Y) {
-  r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)');
-  r(c, X + 2, Y + 11, 12, 4, '#8d8a84'); r(c, X + 2, Y + 11, 12, 1, '#b8b4ac'); r(c, X + 3, Y + 13, 10, 1, '#6b6862');
-  r(c, X + 4, Y + 9, 8, 2, '#a5a199');
-  r(c, X + 4, Y + 1, 8, 8, '#9f9a90'); r(c, X + 5, Y - 3, 6, 5, '#c9c4ba'); r(c, X + 5, Y + 3, 1, 6, '#c9c4ba');
-}
-for (const k of PLACED_SHEET.order) if (k.startsWith('statue_')) PLACED_ART[k] = statueArt;
-
 export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tests/asset-coverage.test.mjs
 
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.

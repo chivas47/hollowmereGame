@@ -9,6 +9,7 @@ import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/ti
 import { ISLE_ART, ISLE_FRAMES } from '../src/render/isle.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
+import { STATUE_ART } from '../src/data/guardianSheet.js';
 import { TILE } from '../src/data/tiles.js';
 import { ICE } from '../src/data/hollow.js';
 import { SFX } from '../src/audio/sfx.js';
@@ -18,7 +19,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 test('every placed object has a frame in placed.png, and the sheet holds exactly the listed frames', () => {
   const missing = PLACED_KINDS.filter((k) => !PLACED_SHEET.order.includes(k));
   assert.deepEqual(missing, [], 'drawn in code only');
-  for (const [k, d] of Object.entries(PLACEABLES)) if (d.kind === 'decor' || d.kind === 'machine') assert.ok(PLACED_SHEET.order.includes(k), `${k}: no frame in placed.png`);
+  for (const [k, d] of Object.entries(PLACEABLES)) if (d.kind === 'decor' || d.kind === 'machine') assert.ok(d.boss ? STATUE_ART.order.includes(d.boss) : PLACED_SHEET.order.includes(k), `${k}: no frame in ${d.boss ? 'statues.png' : 'placed.png'}`);
   const png = readFileSync(`${ROOT}assets/sprites/placed.png`);
   assert.equal(png.readUInt32BE(16), PLACED_SHEET.order.length * PLACED_SHEET.w, 'sheet width');
   assert.equal(png.readUInt32BE(20), PLACED_SHEET.h, 'sheet height');

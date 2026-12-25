@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { GUARDIANS } from '../src/data/sprites.js';
-import { GUARDIAN_ART, GUARDIAN_SHEET } from '../src/data/guardianSheet.js';
+import { GUARDIAN_ART, GUARDIAN_SHEET, STATUE_ART, STATUE_SHEET } from '../src/data/guardianSheet.js';
 import { guardianPose, headOf, stageOf } from '../src/render/guardianArt.js';
 import { slimes, spawnBoss, strikeArea } from '../src/systems/monsters.js';
 import { bodyAt, touchGap } from '../src/systems/bodies.js';
@@ -25,6 +25,13 @@ test('every guardian has a strip of its own, and the sheet is the one its layout
   assert.deepEqual(size('assets/sprites/guardians.png'), GUARDIAN_SHEET.slice(1));
   assert.equal(new Set(Object.values(GUARDIAN_ART).map((a) => a.row)).size, BOSSES.length + 1);
   for (const f of Object.values(F).flat()) assert.ok(f < GUARDIANS.columns);
+});
+
+test('every guardian has a statue carved from its art, no wider than two tiles and a bit, its plinth under it', () => {   // 297
+  assert.deepEqual(STATUE_ART.order, Object.keys(GUARDIAN_ART));
+  assert.deepEqual(size('assets/sprites/statues.png'), STATUE_SHEET.slice(1));
+  assert.deepEqual(STATUE_SHEET.slice(1), [STATUE_ART.w * STATUE_ART.order.length, STATUE_ART.h]);
+  assert.ok(STATUE_ART.w <= 36 && STATUE_ART.tall.every((t) => t > 24 && t <= STATUE_ART.foot));
 });
 
 test('a guardian shows what it is doing: gathering, striking, thrown open', () => {

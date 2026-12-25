@@ -7,7 +7,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ROOT, ArtError, looks, record, remember, undoing
 
-BUILT = ('person3-', 'monsters.png', 'guardians.png', 'buildings')   # from art/: never painted directly
+BUILT = ('person3-', 'monsters.png', 'guardians.png', 'statues.png', 'buildings')   # from art/: never painted directly
 painted = lambda: sorted(p for p in glob.glob('assets/sprites/*.png') if not os.path.basename(p).startswith(BUILT))
 
 def pictures(pattern):
