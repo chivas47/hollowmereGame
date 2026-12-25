@@ -48,13 +48,17 @@ test('its light grows with the stages', () => {
 test('a blow lands on a guardian where it is drawn, and no other creature is wider for it', () => {
   for (const kind of BOSSES) {
     freshFarm(); placePlayer('farm', 12, 9, 'right'); slimes.length = 0;
-    const m = spawnBoss('farm', kind, 16, 9), b = GUARDIAN_ART[kind].body, hp = m.hp;
-    assert.ok(b > 0 && b <= GUARDIANS.w / 2, `${kind} has a body`);
-    G.S.x = m.x - b - 30; G.S.y = m.y;
+    const m = spawnBoss('farm', kind, 16, 9), [front, back] = GUARDIAN_ART[kind].body;
+    G.S.y = m.y;
     const r = Math.random; Math.random = () => 0.99;
     try {
-      assert.equal(strikeArea(m.x - b - 20, m.y - 4, 16, 1), 0, `${kind}: short of it`); assert.equal(m.hp, hp);
-      assert.equal(strikeArea(m.x - b - 12, m.y - 4, 16, 1), 1, `${kind}: its flank`); assert.ok(m.hp < hp);
+      for (const face of [true, false]) for (const side of [-1, 1]) {   // 270: facing left or right, struck from the left and the right
+        const b = (side < 0) === face ? front : back, hp = m.hp, how = `${kind}, facing ${face ? 'left' : 'right'}, from the ${side < 0 ? 'left' : 'right'}`;
+        assert.ok(b > 0 && b <= GUARDIANS.w / 2, `${kind} has a body`);
+        m.face = face; m.hurt = 0; G.S.x = m.x + side * (b + 30);
+        assert.equal(strikeArea(m.x + side * (b + 20), m.y - 4, 16, 1), 0, `${how}: short of it`); assert.equal(m.hp, hp);
+        assert.equal(strikeArea(m.x + side * (b + 12), m.y - 4, 16, 1), 1, `${how}: its flank`); assert.ok(m.hp < hp);
+      }
     } finally { Math.random = r; }
   }
   assert.equal(bodyAt({ kind: 'beetle', x: 50 }, 10), 50);
