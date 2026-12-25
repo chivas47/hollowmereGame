@@ -69,6 +69,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 The bosses at their own size (roadmap 266): 96 x 80 frames, 8 across, 4 rows a boss (body, glow, both again for its last stage), facing right, the feet on row 76. Colours drawn in. Built from `art/guardians/` by `tools/sprites/guardian_sheet.py`; layout in `src/data/sprites.js` GUARDIANS and `src/data/guardianSheet.js`.
 
+## statues.png
+
+Aurel's statues of the guardians (roadmap 297): 36 x 50 frames side by side, the foot of the plinth on row 48. Carved from the first frame of each painting in `art/guardians/` by `tools/sprites/statues.py` when the guardians' sheet is built; never edited by hand. Layout in `src/data/guardianSheet.js` STATUE_ART.
+
 ## monsters.png
 
 Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/sprites/monsters.py`; never edited by hand. Frames are 24 x 24, the monster's feet at the bottom centre (x 12, y 24); flyers are drawn at their resting height and bobbed in code.
@@ -278,6 +282,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | dunes-*.png | Hollowmere Farm (original, roadmap 273) | same as the game |
 | ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
+| statues.png | Hollowmere Farm (original, 297) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |

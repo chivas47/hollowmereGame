@@ -8,6 +8,7 @@ import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } 
 import { TREES, FRUIT } from '../data/trees.js';
 import { TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
+import { drawStatueIcon, statuesReady, STATUE_ICON } from './statues.js';
 
 function rodPole(g) {
   for (let i = 0; i < 11; i++) r(g, 2 + i, 14 - i, 1, 1, '#8a5a32');
@@ -44,6 +45,11 @@ const TOOL_ICONS = {
 };
 
 // sel: the crop for the 'seeds' slot, the placeable for the 'kit' slot, the weapon (data/weapons.js) for the weapon slot, or a tool's tier.
+// px across the canvas an icon wants: 32 for the pictures that are that big (187: weapons; 297: statues), once they have loaded.
+export function iconSize(kind, sel) {
+  if (kind === 'sword' && ready(WEAPONS_SHEET.sheet)) return WEAPONS_SHEET.size;
+  return kind === 'kit' && PLACEABLES[sel]?.boss && statuesReady() ? STATUE_ICON : 16;
+}
 export function drawIcon(g, kind, sel) {
   g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16);
   const [wk, wt] = String(sel).split(':'), wi = WEAPONS_SHEET.order.indexOf(wk);   // each weapon its own picture, at its tier (weaponArt)
@@ -65,7 +71,8 @@ export function drawIcon(g, kind, sel) {
     if (d?.kind === 'grass') return drawDebris(g, 0, 0, 'grass');
     if (d?.kind === 'tap') return drawTap(g, -4, 0, false);
     if (d?.kind === 'furniture') return drawFurniture(g, 0, 2, FURNITURE[sel]);
-    if (d?.tall) {   // 143: a piece that rises above its tile (a statue) is drawn smaller, so its top shows in the icon
+    if (d?.boss) return drawStatueIcon(g, d.boss, g.canvas?.width || 16);   // 143: a statue
+    if (d?.tall) {   // a keepsake that rises above its tile is drawn smaller, so its top shows in the icon
       const k = 16 / (16 + d.tall);
       g.save(); g.translate(8 - 8 * k, 0); g.scale(k, k); drawPlaced(g, 0, d.tall, sel, null); g.restore(); return;
     }

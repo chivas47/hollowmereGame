@@ -15,9 +15,10 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | dunes-vault, -sun .png | `python3 tools/sprites/dunes_vault.py [vault sun]` (roadmap 278: first drafts; painted by hand after, `art/README.md`) |
 | ducks.png | `python3 tools/sprites/ducks.py assets/sprites/ducks.png [preview.png]` (roadmap 215: letter grids, shaded and outlined as the birds) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
-| (check) | `python3 tools/sprites/check_art.py`: person3.png, monsters.png and guardians.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
+| (check) | `python3 tools/sprites/check_art.py`: person3.png, monsters.png, guardians.png and statues.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
 | guardians.png | `python3 tools/sprites/guardian_sheet.py` (from `art/guardians/`, see `art/README.md`; writes `src/data/guardianSheet.js`). The strips themselves are fitted from a big painting by `python3 tools/sprites/guardian_fit.py <kind> [--preview out.png]` |
+| statues.png | the same command (`tools/sprites/statues.py`, 297): a statue carved from each guardian's first frame, nothing drawn by hand |
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |

@@ -8,9 +8,9 @@ import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { weaponArt, toolTier, WEAPONS_SHEET } from '../data/sprites.js';
-import { drawIcon } from '../render/icons.js';
-import { onSheet, ready } from '../render/sheets.js';
+import { weaponArt, toolTier } from '../data/sprites.js';
+import { drawIcon, iconSize } from '../render/icons.js';
+import { onSheet } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
 import { keyName, onTouch, pressKey } from '../core/controls.js';
@@ -44,9 +44,9 @@ export function selectSlot(i) {
   me().slot = i; changed();
 }
 
-// 187: the weapon's picture is 32 px (data/sprites.js WEAPONS_SHEET), every other icon 16; code art stands in at 16.
+// 187: a weapon's picture is 32 px, and a statue's (297); every other icon 16 (render/icons.js iconSize).
 function fit(c, kind) {
-  const n = kind === 'sword' && ready(WEAPONS_SHEET.sheet) ? WEAPONS_SHEET.size : 16;
+  const n = iconSize(kind, selFor(kind));
   if (c.width !== n) c.width = c.height = n;
   c.classList.toggle('fine', n > 16);
 }

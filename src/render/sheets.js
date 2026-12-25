@@ -3,11 +3,11 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
-import { GUARDIAN_SHEET } from '../data/guardianSheet.js';
+import { GUARDIAN_SHEET, STATUE_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
@@ -30,6 +30,8 @@ const CHECK = {
   [BIRDS_SHEET.sheet]: [BIRDS_SHEET.rev, BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length],
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
+  statues: STATUE_SHEET,   // 297
+  [PLACED_SHEET.sheet]: [PLACED_SHEET.rev, PLACED_SHEET.w * PLACED_SHEET.order.length, PLACED_SHEET.h],   // 297: the statues left it
   ...BUILDING_REVS,   // 271
 };
 const tints = new Map();
