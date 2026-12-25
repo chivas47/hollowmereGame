@@ -38,6 +38,9 @@ export const GAITS = {
   // ghosts: long slow curves, swelling forward and up, then sinking back
   drift: { air: true, strides: 4, veer: 0.95, idle: { chance: 0.3, time: [0.8, 2] }, beats: [
     { t: 0.5, go: 0.62, lean: 1, rise: 3 }, { t: 0.5, go: 0.38, lean: -1, rise: 0 }] },
+  // the Prism Golem (285): hangs over the ground and comes straight on, rising and settling
+  hover: { air: true, strides: 2, idle: { chance: 0.5, time: [1, 2.5] }, beats: [
+    { t: 0.5, go: 0.5, rise: 2 }, { t: 0.5, go: 0.5, rise: 0 }] },
   // serpents: an even S from side to side
   slither: { air: true, strides: 3, veer: 1, beats: [{ t: 1, go: 1 }] },
   // the rex: beats its way up and hangs there, then swoops

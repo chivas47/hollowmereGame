@@ -11,7 +11,7 @@ from guardians.paint import Canvas, Pose, W, H
 from artsrc import save_sheet
 
 COLS, OUT = 8, 'art/guardians'
-KINDS = ['rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden', 'sunlessking']
+KINDS = ['rimehorn', 'boneabbot', 'emberwyrm', 'tombking', 'drownedregent', 'thornback', 'gravewarden', 'sunlessking']
 
 def draft(kind):
     M = importlib.import_module(f'guardians.{kind}'); img = Image.new('RGBA', (W * COLS, H * 4), (0, 0, 0, 0))
