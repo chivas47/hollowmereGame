@@ -112,6 +112,9 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `stars`: painted stars and their halos to take out (`at`: per pose, centre, radius, and the y under which the hollow `behind` it shows), for `small` to set a crisp one there. A `small` item with `shines` is part of the light.
   - `step` can be `drift`: the picture's loose parts rise and sink `drift` px of the painting, each in its own time. `float`: px each pose hangs over the ground. `dull`: how bright the thrown-open pose is kept (1).
   - `pieces`: a last stage that is all loose parts and has one picture: how far each pose spreads them from its `middle`, or how far they `fall`. It needs no `wounds` or `marks`.
+  - `pad`: px of the painting kept on either side of each cell, for figures that reach into the next one; every x in the recipe counts from there.
+  - `cracks`: glowing cracks drawn over the last stage, where the painting's are too fine to last: `lines` on the last stage's picture, `wide` at their start, a dark `rim`, colours `core` and `edge`. `marks` carries them to the other poses, in place of `wounds`.
+  - `contrast`: how far light and dark are pushed apart, and how much light is added ([0.18, 8]; less for a white creature).
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
 

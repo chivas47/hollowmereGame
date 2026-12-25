@@ -58,7 +58,7 @@ export const LAIRS = {
     goal: 'The Rimehorn: bait its rush into an icicle pillar',
     tip: 'It stamps, and ice falls from the roof. Its frozen hide only cracks when its own rush carries it into a pillar still hung with icicles; a bare one just dazes it.',
     move: { first: 6, every: 10, warn: 0.95, dmg: 1, r: 15, falls: 6, near: 4, stamp: 0.5 },
-    piece: { name: 'icicle pillar', look: 'The pillar is heavy with icicles. One good knock, from something with horns, would bring them all down.', at: [[6, 7], [16, 7], [6, 10], [16, 10]], open: 5.5, rest: 18, reach: 26 },
+    piece: { name: 'icicle pillar', look: 'The pillar is heavy with icicles. One good knock, from something with a horn, would bring them all down.', at: [[6, 7], [16, 7], [6, 10], [16, 10]], open: 5.5, rest: 18, reach: 26 },
     stages: [{ move: { falls: 8 }, hint: 'more of the roof comes down' }, { move: { falls: 6, stamps: 2 }, hint: 'it stamps twice: the second fall finds you' }],
     mood: { rgb: '120,180,255', enter: 'drop', end: 'sink', stuff: ['#e8f4ff', '#b8d8f0', '#88b0d8'], air: { colors: ['#ffffff', '#d0e8ff', '#a8ccf0'], way: 'blow' } },
   },
