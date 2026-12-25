@@ -215,7 +215,7 @@ export const MIGRATIONS = [
     if (s.areaForage) delete s.areaForage.mournfield;
     if (s.cutWeeds) delete s.cutWeeds.mournfield;
   } },
-  // roadmap 269: the Dunes grew from one screen to a wide map with the old one in its corner. Whoever was saved where a
+  // roadmap 271: the Dunes grew from one screen to a wide map with the old one in its corner. Whoever was saved where a
   // ridge or a palm stands now steps to the coach; what was cut there grows back, as it would on a new map.
   { v: 23, run(s) {
     for (const p of [s, s.partner?.at]) {

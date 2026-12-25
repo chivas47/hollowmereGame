@@ -31,7 +31,7 @@ test('every kind is well formed', () => {
     else assert.equal(d.from, undefined, `${k}: from only means something in the Hollow`);
     assert.equal(!!d.season, livesIn(k, 'night'), `${k}: a night creature has a season, and only it`);
     assert.equal(!!d.lives, livesIn(k, 'duskmarch') || livesIn(k, 'lair'), `${k}: a Duskmarch creature or a boss has its Bestiary line, and only they`);
-    assert.equal(!!d.boss || k === 'sunlessking', livesIn(k, 'lair'), `${k}: a boss lives in its lair, and only a boss`);   // 270: the Sunless King's fight is his hall's own
+    assert.equal(!!d.boss || k === 'sunlessking', livesIn(k, 'lair'), `${k}: a boss lives in its lair, and only a boss`);   // 272: the Sunless King's fight is his hall's own
     if (d.boss) {
       assert.ok(d.boss.scale >= 1 && d.boss.rage > 0 && d.boss.rageSpeed > 0, `${k}: boss size and rage`);
       assert.ok(d.boss.marks.every((x, i, a) => x > 0 && x < 1 && (!i || x < a[i - 1])), `${k}: marks fall from full health`);

@@ -159,7 +159,7 @@ addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
 export function spawnAt(map, list) {
   if (slimeMap !== map) { slimes.length = 0; slimeMap = map; }
   const made = [];
-  for (const { kind, x, y, floor = 1 } of list) {   // 269: floor: the strength of a kind whose stats grow with depth
+  for (const { kind, x, y, floor = 1 } of list) {   // 271: floor: the strength of a kind whose stats grow with depth
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
       const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, floor, at.x, at.y, Math.random), color: MONSTERS[kind].color };
@@ -478,7 +478,7 @@ function defeat(m) {
 // v396: resolved, the hit has been through systems/status/combat.js already (damage over time, reflection).
 export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = false) {
   if (!slimes.includes(m) || untouchable(m)) return;   // v253: a burrower under the floor
-  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 270: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
+  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 272: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
   if (m.hidden || m.shell) {   // v253: the first hit only cracks a mimic's shell
     wake(m); m.shell = false; m.hurt = 0.25;
     emit('monster:crack', { x: m.x, y: m.y });
@@ -628,7 +628,11 @@ export function onSegment(seg, mx, my) {
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
 // 266: a guardian is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
-export const bodyAt = (m, x, x1 = x) => { const b = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? 0; return Math.max(m.x - b, Math.min(m.x + b, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x)))); };
+// 270: before and behind it, whichever way it faces (GUARDIAN_ART body, or its boss entry's own: [front, back] in px).
+export const bodyAt = (m, x, x1 = x) => {
+  const [front, back] = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? [0, 0], [left, right] = m.face ? [front, back] : [back, front];
+  return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
+};
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;

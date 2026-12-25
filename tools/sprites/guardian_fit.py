@@ -1,0 +1,149 @@
+# Fits a big painting of a guardian to the game's strip, art/guardians/<kind>.png (art/README.md "Guardians"):
+#   python3 tools/sprites/guardian_fit.py <kind> [--preview out.png] [--overwrite-painted]
+# The painting and its recipe stand in art/guardians/source/ (<kind>.json). One picture holds six poses on magenta:
+# standing, gathering, striking, the strike's other half, thrown open, and standing in its last stage. From those come the
+# strip's eight frames, twice: a step is the standing pose with its legs moved, the last stage's other poses are the first
+# stage's with the wounds of its last body laid on, and what shines (amber, embers) goes on the light's own layer.
+# Then `python3 tools/sprites/build_art.py`.
+import json, math, os, sys
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from artsrc import ROOT, ArtError, run, save_sheet
+from guardian_sheet import W, H, COLS, ROWS, FOOT, ART
+
+SOURCE = f'{ART}/source'
+ORDER = ['step', 'step', 'step', 'step', 'gather', 'strike', 'open', 'strike2']
+NEAR = 2          # px the nearest foot stands below the middle of its feet
+DIM = 0.7         # what shines, on the body under its light
+SHINE = dict(red=185, green=95, blue=120, warmth=105)
+
+def shines(r, g, b): return r > SHINE['red'] and g > SHINE['green'] and b < SHINE['blue'] and r - b > SHINE['warmth']
+
+def cut(img):
+    """Clears the magenta, and takes its tinge off the edges it touched."""
+    img = img.convert('RGBA'); p = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, _ = p[x, y]; tinge = min(r, b) - g
+            if tinge > 62: p[x, y] = (0, 0, 0, 0)
+            elif tinge > 34: p[x, y] = (r - tinge // 2, g, b - tinge // 2, 255)
+    return img
+
+def cells(recipe):
+    img = Image.open(f'{SOURCE}/{recipe["picture"]}'); cols, rows = recipe['grid']; w, h = img.width // cols, img.height // rows
+    return {name: cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h))) for name, n in recipe['cells'].items()}
+
+def layer(img, inside=lambda x, y: True):
+    """What shines in a picture, alone."""
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0)); p, q = img.load(), out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = p[x, y]
+            if a and shines(r, g, b) and inside(x, y): q[x, y] = (r, g, b, 255)
+    return out
+
+def step(img, legs, stride, n):
+    """The nth frame of four of a step: each foot goes back along the ground, then is lifted forward, the far legs drawn
+    first; the body rises between. A leg is what lies nearest the line from its hip to its foot (its lowest px)."""
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0)); p, q = img.load(), out.load(); up = stride['bob'] * (n % 2)
+    along = lambda l, y: max(0, min(1, (y - l['hip'][1]) / (l['foot'][1] - l['hip'][1])))
+    def owner(x, y):
+        near = [(abs(x - (l['hip'][0] + (l['foot'][0] - l['hip'][0]) * along(l, y))), i) for i, l in enumerate(legs) if l['hip'][1] < y <= l['foot'][1] + 2]
+        return min(near)[1] if near else None
+    own = {(x, y): owner(x, y) for y in range(img.height) for x in range(img.width) if p[x, y][3]}
+    joint = lambda x, y: own[x, y] is None or along(legs[own[x, y]], y) < 0.4   # what must not come apart: the body, the tops of its legs
+    for (x, y) in own:
+        if joint(x, y) and y >= up: q[x, y - up] = p[x, y]
+    for i in sorted(range(len(legs)), key=lambda i: legs[i]['foot'][1]):
+        l = legs[i]; beat = (n + l['beat']) % 4; dx, dy = [1, 0, -1, 0][beat] * stride['reach'], stride['lift'] if beat == 3 else 0
+        for y in range(max(0, l['hip'][1] - 30), img.height):
+            for x in range(img.width):
+                k = along(l, y); k = k * k * (3 - 2 * k); at = (round(x - dx * k), round(y + dy * k + up * (1 - k)))
+                if own.get(at, None) == i: q[x, y] = p[at]
+    return out
+
+def laid(wounds, a, b, onto):
+    """The wounds moved, turned and sized so that the marks a on their own picture come to b on this one."""
+    (ax, ay), (bx, by) = a; (cx, cy), (dx, dy) = b
+    k = complex(bx - ax, by - ay) / complex(dx - cx, dy - cy)
+    moved = wounds.transform(onto.size, Image.AFFINE, (k.real, -k.imag, ax - k.real * cx + k.imag * cy, k.imag, k.real, ay - k.imag * cx - k.real * cy), Image.NEAREST)
+    out, p, m = onto.copy(), onto.load(), moved.load(); q = out.load()
+    for y in range(onto.height):
+        for x in range(onto.width):
+            if m[x, y][3] and p[x, y][3]: q[x, y] = m[x, y]
+    return out
+
+def shrink(img, size, box):
+    """One game pixel from the picture's pixels under it: what is clear is left out, so no backdrop bleeds in."""
+    a = img.getchannel('A'); w, h = box
+    small = [c.resize(size, Image.BOX) for c in Image.composite(img, Image.new('RGBA', img.size, (0, 0, 0, 0)), a).split()]
+    r, g, b, a = [c.load() for c in small]; out = {}
+    for y in range(size[1]):
+        for x in range(size[0]):
+            if a[x, y] >= 118: out[x, y] = tuple(min(255, round(c[x, y] * 255 / a[x, y])) for c in (r, g, b))
+    return out
+
+def fit(kind):
+    with open(f'{SOURCE}/{kind}.json') as f: recipe = json.load(f)
+    art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
+    for w in recipe['wounds']: ImageDraw.Draw(poly).polygon([tuple(p) for p in w], fill=1)
+    held = poly.load(); wounds = layer(art['last'], lambda x, y: held[x, y]); marks = recipe['marks']
+    frames = []
+    for last in (False, True):
+        base = 'last' if last else 'stand'
+        for f, name in enumerate(ORDER):
+            if name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
+            elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
+            else: frames.append((name, art[name]))
+    boxes = {n: art[n].getbbox() for n in art}
+    scale = min(recipe['wide'] / max(b[2] - b[0] for b in boxes.values()), (FOOT + NEAR - 1) / max(b[3] - b[1] for b in boxes.values()))
+    bodies, lights, small = [], [], []
+    for name, img in frames:   # every pose at one scale, its middle over the frame's, its nearest foot on one line
+        x0, _, x1, y1 = boxes[name]; w, h = round((W - 2) / scale), round((FOOT + NEAR) / scale)
+        left, top = (x0 + x1 - w) // 2, y1 - h
+        up = recipe['stride']['bob'] * (len(small) % 2) if name in ('stand', 'last') else 0
+        small.append([(round((x - left) * scale), round((y - up - top) * scale)) for x, y in recipe.get('small', {}).get('at', {}).get(name, [])])
+        view = Image.new('RGBA', (w, h), (0, 0, 0, 0)); view.paste(img, (-left, -top))
+        soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(5)).split(), view.getchannel('A')))
+        size = (W - 2, FOOT + NEAR)
+        bodies.append(shrink(soft, size, (w, h))); lit = shrink(layer(view), size, (w, h)); lights.append({k: c for k, c in lit.items() if k in bodies[-1]})
+    # one palette for the whole strip, so that nothing flickers from frame to frame
+    n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
+    for i, body in enumerate(bodies):
+        for (x, y), c in body.items():
+            g = sum(c) / 3; up = (g - 80) * 0.18 + 8; p[i * (W - 2) + x, y] = tuple(max(0, min(255, round((v - g) * 1.1 + g + up))) for v in c)   # light and dark further apart, the hue kept
+    flat = flat.filter(ImageFilter.UnsharpMask(1, 45, 0)).quantize(recipe['colours'], method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); p = flat.load()
+    line = tuple(int(recipe['line'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    strip = Image.new('RGBA', (W * COLS, H * ROWS), (0, 0, 0, 0))
+    for i in range(n):
+        ox, oy = i % COLS * W + 1, i // COLS * 2 * H
+        for (x, y), c in bodies[i].items():
+            c = p[i * (W - 2) + x, y]
+            if (x, y) in lights[i]:
+                strip.putpixel((ox + x, oy + H + y), c + (255,)); c = tuple(round(v * DIM) for v in c)
+            strip.putpixel((ox + x, oy + y), c + (255,))
+        for x in range(-1, W - 1):
+            for y in range(0, H):
+                if (x, y) not in bodies[i] and any((x + u, y + v) in bodies[i] for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1))): strip.putpixel((ox + x, oy + y), line)
+        # what the shrinking loses, set back in game pixels
+        how = lambda key: recipe['small'][key].get(frames[i][0], recipe['small'][key]['any'])
+        for sx, sy in small[i]:
+            for v, row in enumerate(how('pixels')):
+                for u, ch in enumerate(row):
+                    at = (ox + sx + u - how('middle')[0], oy + sy + v - how('middle')[1])
+                    if ch != ' ':
+                        strip.putpixel(at, tuple(int(recipe['small']['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)) + (255,)); strip.putpixel((at[0], at[1] + H), (0, 0, 0, 0))
+    return strip
+
+def main():
+    args = sys.argv[1:]; path = None; os.chdir(ROOT)
+    if '--preview' in args: i = args.index('--preview'); path = args[i + 1]; del args[i:i + 2]
+    kinds = [a for a in args if not a.startswith('--')]
+    for kind in kinds:
+        if not os.path.exists(f'{SOURCE}/{kind}.json'): raise ArtError(f'{kind} has no recipe in {SOURCE}/')
+        save_sheet(fit(kind), f'{ART}/{kind}.png')
+    if path:
+        from guardian_draft import preview
+        preview(kinds, path)
+
+if __name__ == '__main__': run(main)

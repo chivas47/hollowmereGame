@@ -1,4 +1,4 @@
-// Roadmap 270: what lies past the hoard (systems/sunstair.js): the Sunless Stair, twelve dark halls under the Sun Vault,
+// Roadmap 272: what lies past the hoard (systems/sunstair.js): the Sunless Stair, twelve dark halls under the Sun Vault,
 // laid out anew each week. Nuno (25 December 2026): "Make it even better, upgrade it further, create more depth".
 // In each hall a beam of sun comes in at the west wall. Bronze mirrors carry it to the stone eyes, and the way down opens
 // once every eye is lit at the same time. What makes it more than the vault's puzzle again:

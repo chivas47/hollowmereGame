@@ -320,7 +320,7 @@ LOOK = {
   'club':        (club, None, 'iron', None, 7.5, 18), 'mallet': (mallet, None, 'iron', None, 7.5, 18),
   'ashstaff':    (ashstaff, None, 'iron', 'crystal', 14.5, 21), 'thornstaff': (thornstaff, None, 'iron', None, 10, 22),
   'crystalstaff': (crystalstaff, None, 'silver', 'crystal', 13.5, 22), 'gravewarden': (gravewarden, 'bone', 'bone', 'emerald', 8, 21),
-  'sunbrand':    (sunbrand, 'gold', 'gold', 'ruby', 7.5, 21),   # 270
+  'sunbrand':    (sunbrand, 'gold', 'gold', 'ruby', 7.5, 21),   # 272
 }
 ORDER, TIERS, SIZE = list(LOOK), 4, 32
 HELD_W, HELD_H, HAND = 40, 19, (13, 9)   # src/data/sprites.js HELD_SHEET

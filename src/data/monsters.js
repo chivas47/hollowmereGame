@@ -223,7 +223,7 @@ export const MONSTERS = {
   // two beetles at each health mark.
   rootgnawer: { name: 'The Rootgnawer', zones: ['lair'], tags: ['bug'], voice: 'bug', knockback: 0.2, notice: 200, lives: 'Guards the bottom of the Rootways, Hollow floor 20, until it falls.',
     ...charger({ windup: 0.6, rush: 150, time: 0.6, recover: 1.1, stun: 2 }), hp: 90, dmg: 12, speed: 18, xp: 60, color: '#9a7050',
-    boss: { scale: 2, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLines: ['The Rootgnawer shrieks, and beetles burrow up through the floor!', 'The Rootgnawer\'s shell splits, and it digs in a frenzy! More beetles burrow up!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLines: ['The Rootgnawer shrieks, and beetles burrow up through the floor!', 'The Rootgnawer splits from end to end, amber pouring out, and it digs in a frenzy! More beetles burrow up!'] },
     loot: [['chitin', 1, 3, 5], ['copper', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
   // v388 (roadmap 122h): the Drowned Regent, guardian of the Drowned Necropolis (Sunken Cavern floor 40, strength 180:
@@ -243,7 +243,7 @@ export const MONSTERS = {
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Tomb King raises its sceptre, and the dead of its court climb out of the sand!', 'The Tomb King casts down its sceptre, and the whole tomb wakes!'] },
     loot: [['umbrite', 1, 4, 8], ['gold', 1, 6, 10], ['boneshard', 0.5, 4, 8]] },
 
-  // 270: the Sunless King, at the foot of the Sunless Stair (systems/sunstair.js runs his fight: the light, the mirrors,
+  // 272: the Sunless King, at the foot of the Sunless Stair (systems/sunstair.js runs his fight: the light, the mirrors,
   // the dead he calls). Not a `boss`: he has no lair, statue or gear roll; what he leaves is the Sunbrand and a chest.
   // About half a guardian's health, because he can be struck only while the light is on him (data/sunstair.js king.open).
   sunlessking: { name: 'The Sunless King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 260, lives: 'Lies at the foot of the Sunless Stair, under the Dunes. Not still.',

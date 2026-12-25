@@ -139,9 +139,9 @@ import './systems/restoration.js';
 import './systems/orders.js';
 import './systems/challenges.js';
 import './systems/desert.js';
-import './systems/dunewinds.js';   // 270: the wind, the lost wagon and the surveyor's pages
-import './systems/sunstair.js';   // 270: the twelve halls under the vault
-import './systems/dunes.js';   // 269: the sands beyond the coach's end, the three discs and the Sun Vault
+import './systems/dunewinds.js';   // 272: the wind, the lost wagon and the surveyor's pages
+import './systems/sunstair.js';   // 272: the twelve halls under the vault
+import './systems/dunes.js';   // 271: the sands beyond the coach's end, the three discs and the Sun Vault
 import './systems/island.js';
 import './systems/nuts.js';
 import './systems/museum.js';

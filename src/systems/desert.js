@@ -15,7 +15,7 @@ import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 
 export const coachOpen = () => !!G.S.restore?.done;
-// 269: the driver's token, from the Sun Vault (systems/dunes.js): any hour, no fare.
+// 271: the driver's token, from the Sun Vault (systems/dunes.js): any hour, no fare.
 const token = () => !!G.S.dunes?.token;
 export const coachFare = () => (token() ? 0 : COACH.cost);
 export const coachRunning = () => token() || (G.S.time >= COACH.from && G.S.time < COACH.to);

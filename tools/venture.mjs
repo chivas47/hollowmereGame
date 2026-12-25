@@ -9,7 +9,7 @@
 //   node tools/delve.mjs --zone briarwild                    20 visits each of the fast and the greedy player
 //   node tools/delve.mjs --zone crypt --runs 40 --gear mid
 //   node tools/delve.mjs --zone duskmarch                    every place in turn
-//   node tools/delve.mjs --zone dunes --gear mid             269: the three discs in one ride; or --zone sunvault, or sunstair (270)
+//   node tools/delve.mjs --zone dunes --gear mid             271: the three discs in one ride; or --zone sunvault, or sunstair (272)
 import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
 import { END, T } from '../src/core/constants.js';
@@ -31,7 +31,7 @@ import * as cata from '../src/systems/catacombs.js';
 import * as yard from '../src/systems/graveyard.js';
 import * as dunes from '../src/systems/dunes.js';
 import { DUNES, VAULT } from '../src/data/dunes.js';
-import * as stair from '../src/systems/sunstair.js';   // 270
+import * as stair from '../src/systems/sunstair.js';   // 272
 import { STAIR } from '../src/data/sunstair.js';
 import { speedMult } from '../src/systems/buffs.js';
 import { recalcStats } from '../src/systems/upgrades.js';
@@ -52,7 +52,7 @@ export const WAYS = {
   falseWay: 0.5,   // chance of trying each false way before the true one
   misread: 0.15,   // chance of getting one step of a riddle (the rhyme, the watches) wrong, the first time
   look: 3,         // s to read a stone or a tomb
-  lure: 4,         // 270: s to turn the light back on and draw the Sunless King over it
+  lure: 4,         // 272: s to turn the light back on and draw the Sunless King over it
   use: 0.6,        // s to use a thing: a lamp, a lever, a chest
 };
 const DT = 0.1, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -87,7 +87,7 @@ function trip(place, { policy, gear, day, start }) {
     run.fought++; if (leg) leg.fought++;
     for (let t = 0; slimes.includes(m); t += 0.5) {
       if (t > 300) over('stuck');
-      if (m.shade) return;   // 270
+      if (m.shade) return;   // 272
       if (!untouchable(m)) m.hp -= me.dpsNow() * lairPace(m.kind) * 0.5;
       const others = slimes.filter((o) => o !== m && !untouchable(o) && Math.hypot(o.x - S.x, o.y - S.y) < WAYS.crowd * T);
       if (m.hp <= 0) slimes.splice(slimes.indexOf(m), 1);
@@ -259,7 +259,7 @@ const PLACE = {
     doLeg('warden', 'the Gravewarden', () => { to(41, 12); tick(0.3); const m = cata.run.boss; if (m) beat(() => [m]); tick(0.3); });
     doLeg('blade', 'the sarcophagus', () => { beside(CATA.sarcophagus.x, CATA.sarcophagus.y); use(cata.openSarcophagus); });
   } },
-  // 269: the Dunes on one coach ride (10:00), its three discs, then the vault under them on another
+  // 271: the Dunes on one coach ride (10:00), its three discs, then the vault under them on another
   dunes: { name: 'the Dunes, all three discs', start: 10 * 60, play({ S, enter, to, beside, inside, doLeg, use, beat, tick, roll }) {
     enter('desert', 2, 8);
     const P = DUNES.places, C = DUNES.court;
@@ -280,7 +280,7 @@ const PLACE = {
     doLeg('hall', "the last hall's three waves", () => { to(17, 7); tick(0.3); while (!S.dunes.beaten) { beat(() => dunes.run.fight?.foes || []); tick(0.5); } });
     doLeg('hoard', 'the hoard', () => chest('hoard'));
   } },
-  // 270: the Sunless Stair from the top on one ride, every hall lit, then the King. The burning sun is the game's own;
+  // 272: the Sunless Stair from the top on one ride, every hall lit, then the King. The burning sun is the game's own;
   // the King is held to the beam as a player who has learnt him would: lured across it, lookFor s at a time.
   sunstair: { name: 'the Sunless Stair, halls 1 to 12', start: 10 * 60, play({ S, beside, doLeg, use, beat, tick, fightAll, meet }) {
     Object.assign(S.dunes, { discs: Object.keys(DUNES.discs), gate: true, eyes: ['west', 'east', 'north'], beaten: true, chests: ['west', 'east', 'hoard'] });

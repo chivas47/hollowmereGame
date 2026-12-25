@@ -125,8 +125,8 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
   ...four('ridgeTop'), ...four('ridgeFace'), 'ridgeUp', 'ridgeLeft', 'ridgeRight', ...four('ruin'), 'palm0', 'palm1',
-  'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚉ', 'ᚌ', 'ᚍ', 'ᚏ', 'ᚐ',   // 269
-  'ᚋ', 'ᚑ', 'ᚓ',   // 270
+  'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚉ', 'ᚌ', 'ᚍ', 'ᚏ', 'ᚐ',   // 271
+  'ᚋ', 'ᚑ', 'ᚓ',   // 272
 ] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
 // winter. names: the columns in order. Weeds, headstones and dead trees have variants, picked per tile; crypt roofs
@@ -159,7 +159,7 @@ export const GEAR_SHEET = { sheet: 'gear', size: 32, per: 9, order: [
   'leathercap', 'ironhelm', 'deephelm', 'jerkin', 'leathervest', 'chainmail', 'ironplate', 'umbriteplate', 'workgloves',
   'grippers', 'ironfists', 'deftgloves', 'shellcharm', 'ambertooth', 'serpentfang', 'emberlocket', 'moonpendant', 'woodshield',
   'ironshield', 'towershield', 'fieldguide', 'scholarstome', 'venomgland', 'embercore', 'frostshard', 'stormglass', 'parryingdirk',
-  'noonring',   // 270
+  'noonring',   // 272
 ] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
@@ -236,7 +236,7 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },
-    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 270
+    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 272
     tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },
     prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },

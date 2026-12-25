@@ -5,7 +5,7 @@ import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { canBuy } from '../systems/economy.js';
 import { rumour } from '../systems/dunes.js';
-import { forecast, pagesFound } from '../systems/dunewinds.js';   // 270
+import { forecast, pagesFound } from '../systems/dunewinds.js';   // 272
 import { enterHall } from '../systems/sunstair.js';
 import { PAGES } from '../data/dunewinds.js';
 import { OASIS, CASINO, coachFare, rideOut, oasisSeeds, buySeeds, buyOasis, todaysTrade, canTrade, trade, tradeName, buyCoins, spin, buyCoinItem } from '../systems/desert.js';
@@ -46,7 +46,7 @@ function casino() {
     + '<h3>Prize counter</h3>' + CASINO.shop.map((o) => { const owned = o.once && c.bought.includes(o.key); return row(o.label, owned ? 'You have it.' : '', `<button data-cprize="${o.key}" ${owned || c.coins < o.coins ? 'disabled' : ''}>Buy</button>`, offerIcon(o, 'wardrobe'), null, owned ? '' : `${o.coins.toLocaleString('en-US')} coins`); }).join(''),
     [['Leave', () => { lastSpin = null; closeModal(); }, true]]);
 }
-// 270: the surveyor's pages, kept at the Oasis; and where on the Sunless Stair to start.
+// 272: the surveyor's pages, kept at the Oasis; and where on the Sunless Stair to start.
 function pages() {
   const found = pagesFound();
   openModal(`<h2>The surveyor's pages</h2><p class="role">${found.length} of ${PAGES.length}. They turn up where the Dunes give something up: dig marks, the week's cache, a wagon in the wind, chests.</p>${found.map((p, i) => `<p><b>${i + 1}.</b> ${p}</p>`).join('')}`, [['Back', oasis]]);

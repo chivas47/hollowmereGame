@@ -1,4 +1,4 @@
-// Roadmap 269: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
+// Roadmap 271: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
 // G.S.dunes: found (places named), discs, gate (open), court and mirrors (how each mirror stands), eyes (lit), beaten
 // (the last hall), chests, token (the driver's: free rides at any hour), digs of digDay, and the week's cache (week,
 // nook, taken). A fight under way is not saved: leaving starts it again.
@@ -11,7 +11,7 @@ import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
 import { DUNES as D, VAULT as V, DISC_KEYS, EYE_KEYS, CHEST_KEYS, beam, within } from '../data/dunes.js';
 import { SOLID, TILE } from '../data/tiles.js';
-import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 270
+import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 272
 import { STAIR } from '../data/sunstair.js';
 import { ITEMS } from '../data/items.js';
 import { placePlayer, useEnergy } from './world.js';
@@ -47,7 +47,7 @@ export function setDunes() {
   V.mirrors.forEach(([x, y], i) => { v[y][x] = face(s.mirrors[i]); });
   for (const k of EYE_KEYS) { const lit = s.eyes.includes(k), [x, y] = V.eyes[k]; v[y][x] = lit ? TILE.sunEyeLit : TILE.sunEye; for (const [a, b] of V.doors[k]) v[b][a] = lit ? TILE.caveFloor : TILE.vaultDoor; }
   for (const k of CHEST_KEYS) { const [x, y] = V.chests[k]; v[y][x] = s.chests.includes(k) ? TILE.duneChestOpen : TILE.duneChest; }
-  for (const [x, y] of WIND.wagons) o[y][x] = o[y][x + 1] = windy(G.S.day) && wagonAt(G.S.day).join() === `${x},${y}` ? TILE.wagon : TILE.grass;   // 270
+  for (const [x, y] of WIND.wagons) o[y][x] = o[y][x + 1] = windy(G.S.day) && wagonAt(G.S.day).join() === `${x},${y}` ? TILE.wagon : TILE.grass;   // 272
   v[STAIR.from[1]][STAIR.from[0]] = s.chests.includes('hoard') ? TILE.sunStair : TILE.caveFloor;
   emit('world:changed', [OUT, IN]);
 }
@@ -59,7 +59,7 @@ const SANDS = grid(OUT).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.gr
 export function newDay() {
   const S = G.S, s = S?.dunes;
   if (!s) return;
-  setDunes();   // 270: the day's wagon first, so no mark lies under it
+  setDunes();   // 272: the day's wagon first, so no mark lies under it
   if (s.digDay !== S.day) {
     const free = SANDS.filter(([x, y]) => grid(OUT)[y][x] === TILE.grass);
     s.digs = []; s.digDay = S.day;
@@ -78,7 +78,7 @@ export const cacheHint = () => `Word is the wind has laid something bare ${D.noo
 // What the coach's end has heard: the next thing to do out there (Salma and the trader say it, ui/desert.js).
 export function rumour() {
   const s = S_();
-  if (s.chests.includes('hoard') && !G.S.sunstair.king) return `The hoard sat in front of a stair, you say? Then it goes on down. ${G.S.sunstair.best ? `Hall ${G.S.sunstair.best} of ${STAIR.halls}, and the last is the King's.` : 'Nobody told me that part.'} ${s.taken ? '' : cacheHint()}`.trim();   // 270
+  if (s.chests.includes('hoard') && !G.S.sunstair.king) return `The hoard sat in front of a stair, you say? Then it goes on down. ${G.S.sunstair.best ? `Hall ${G.S.sunstair.best} of ${STAIR.halls}, and the last is the King's.` : 'Nobody told me that part.'} ${s.taken ? '' : cacheHint()}`.trim();   // 272
   if (s.token) return s.taken ? 'You have had this week\'s cache. Look for dig marks.' : cacheHint();
   if (s.gate) return 'They say you opened the Gate. Nobody has seen the last hall under it in living memory.';
   const left = DISC_KEYS.filter((k) => !has(k));
@@ -99,7 +99,7 @@ on('map:changed', (id) => {
   const was = run.rested;
   reset(); run.rested = was;
   if (id !== OUT) return;
-  newDay(); out(D.day); if (windy(G.S.day)) { run.night = true; out(D.night); }   // 270: they walk in the wind
+  newDay(); out(D.day); if (windy(G.S.day)) { run.night = true; out(D.night); }   // 272: they walk in the wind
   const s = S_();
   if (s.found.length && !s.taken) notify(cacheHint());
 });
@@ -155,13 +155,13 @@ export function dig(x, y) {
     notify(`You dig up ${ITEMS[it].name.toLowerCase()}.`); emit('dunes:found', {}); changed();
     return;
   }
-  if (truthAt(x, y)) { s.truth = true; emit('sfx', 'levelup'); emit('dunes:truth'); changed(); return; }   // 270
+  if (truthAt(x, y)) { s.truth = true; emit('sfx', 'levelup'); emit('dunes:truth'); changed(); return; }   // 272
   if (has('sisters')) return;
   const [a, b] = D.sisters.dig, d = Math.max(Math.abs(a - x), Math.abs(b - y));
   if (d === 0) claim('sisters', 'The hoe rings on bronze.');
   else notify(d <= 2 ? 'Loose, soft sand. Somebody has dug very near here before.' : D.sisters.stones.some((q) => Math.max(Math.abs(q.at[0] - x), Math.abs(q.at[1] - y)) <= 1) ? 'Hard ground, never dug. She has had you on.' : 'Sand, and under it, sand.');
 }
-const truthAt = (x, y) => { const s = S_(); return has('sisters') && s.pages >= PAGES.length && !s.truth && x === TRUTH.at[0] && y === TRUTH.at[1]; };   // 270: what the middle sister hid
+const truthAt = (x, y) => { const s = S_(); return has('sisters') && s.pages >= PAGES.length && !s.truth && x === TRUTH.at[0] && y === TRUTH.at[1]; };   // 272: what the middle sister hid
 const canDig = (x, y) => truthAt(x, y) || S_().digs.includes(`${x},${y}`) || (!has('sisters') && within(D.places.sisters.rect, x, y) && grid(OUT)[y][x] === TILE.grass);
 addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   if (item !== 'hoe' || mapId !== OUT || !canDig(tx, ty)) return false;

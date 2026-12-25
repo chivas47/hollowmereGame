@@ -36,7 +36,7 @@ export const WEAPONS = {
   club:       { name: 'Oak club',         kind: 'club',   damage: 11 },   // wood club 9-16
   mallet:     { name: 'Stone mallet',     kind: 'club',   damage: 17 },   // wood mallet 15-24
   duneblade:  { name: 'Dune blade',       kind: 'sword',  damage: 32 },   // v38: obsidian edge 30-45, from cavern chests and monsters
-  sunbrand:   { name: 'Sunbrand',         kind: 'sword',  damage: 40 },   // 270: the Sunless King's, at the foot of the Sunless Stair: between Stardew's obsidian edge (30-45) and its lava katana (55-64)
+  sunbrand:   { name: 'Sunbrand',         kind: 'sword',  damage: 40 },   // 272: the Sunless King's, at the foot of the Sunless Stair: between Stardew's obsidian edge (30-45) and its lava katana (55-64)
   mitefang:   { name: 'Mite fang',        kind: 'dagger', damage: 13 },   // v37: insect head 10-20, the lodge's reward for 80 mites
   gravewarden: { name: 'Gravewarden blade', kind: 'sword', damage: 21, undead: 2 },   // 97a: bone sword 20-30, from Mournfield's crypt; 240: twice as hard against the dead (was half again), as the bug killer is against bugs, so it beats the dune blade there and nowhere else
 };
@@ -59,12 +59,12 @@ export const RINGS = {
   savagering: { name: 'Savage ring', sell: 1000, desc: 'After each monster you defeat, you move faster for 3 seconds.' },   // v230: Stardew's savage ring, the lodge's reward for 150 Hollow chargers
   bracering:  { name: 'Brace ring',  sell: 750,  desc: 'Your sword holds a block twice as long.' },   // v230: the lodge's reward for 60 vent chargers
   shellring:   { name: 'Shell ring',  sell: 400,  desc: '3 more defense.' },   // v258: Stardew's crabshell ring (+5; ours fitted to the stone ring's +1), the lodge's reward for 60 shellbacks
-  noonring:    { name: 'Noon ring',   sell: 1000, desc: 'From 6 am to 6 pm, your weapons hit 15% harder.' },   // 270: what the middle sister hid; Stardew's ruby ring (10%), more of it for half the day
+  noonring:    { name: 'Noon ring',   sell: 1000, desc: 'From 6 am to 6 pm, your weapons hit 15% harder.' },   // 272: what the middle sister hid; Stardew's ruby ring (10%), more of it for half the day
   mournring:   { name: "Mourner's ring", sell: 500, desc: 'Your hits on the dead do a quarter more.' },   // 137d: the lodge's reward for 150 Duskmarch creatures; Stardew's crusader enchantment (half again on the undead) at half strength, as a ring
   guardring:   { name: 'Guardian ring', sell: 750, desc: 'Now and then when you are hit, a guard settles round you and soaks up the next 20 damage.' },   // 137i: Stardew's Yoba ring (sometimes shields the wearer), a deep rare drop
   umbriteband: { name: 'Umbrite band', sell: 1000, counts: ['emberring', 'glowring'], desc: 'Works as an ember ring and a glow ring at once.' },   // v251 (85b): Stardew's iridium band; counts: the rings it stands for
 };
-export const NOON = { from: 6 * 60, to: 18 * 60, mult: 1.15 };   // 270: the noon ring
+export const NOON = { from: 6 * 60, to: 18 * 60, mult: 1.15 };   // 272: the noon ring
 export const MOURN = 1.25;   // 137d: the mourner's ring on the dead
 export const GUARD = { chance: 0.1, status: 'guarded' };   // 137i: the guardian ring: a hit's chance to raise its guard (data/statuses.js)
 export const RING_ITEMS = Object.fromEntries(Object.entries(RINGS).map(([k, r]) => [k, { name: r.name, sell: r.sell, material: true, ring: true }]));

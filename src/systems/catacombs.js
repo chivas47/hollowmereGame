@@ -101,7 +101,7 @@ function openNear(map, x, y, away = 0) {
   return [x, y];
 }
 // Creatures at set spots, made tougher underground (tough: false, or { hp, dmg } of a place's own,
-// with the floor strength of kinds from the mines: 269).
+// with the floor strength of kinds from the mines: 271).
 export function raise(map, list, tough = true) {
   const made = spawnAt(map, list.map(([kind, x, y]) => { const [a, b] = openNear(map, x, y, 2); return { kind, x: a, y: b, floor: tough?.floor }; }));
   const k = tough === true ? TOUGH : tough;

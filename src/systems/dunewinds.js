@@ -1,4 +1,4 @@
-// Roadmap 270: the wind over the Dunes, the wagon it lays bare, and the surveyor's pages (data/dunewinds.js).
+// Roadmap 272: the wind over the Dunes, the wagon it lays bare, and the surveyor's pages (data/dunewinds.js).
 // G.S.dunes: wagon (the day the last one was gone through), pages (how many are found, in order), truth (the middle
 // sister's ground is dug). systems/dunes.js sets the wagon's tiles and the day's dig marks, and digs.
 import { G, mapNow, me } from '../core/game.js';

@@ -1,4 +1,4 @@
-// Roadmap 270: the Sunless Stair (data/sunstair.js): twelve dark halls under the Sun Vault, and what a beam of sun does
+// Roadmap 272: the Sunless Stair (data/sunstair.js): twelve dark halls under the Sun Vault, and what a beam of sun does
 // to the dead wherever one is laid. G.S.sunstair: best (the deepest hall lit), chests (landings opened this week, by hall),
 // week, king (he has fallen once). The hall you are in is not saved: leaving, or fainting, is out.
 import { G, mapNow } from '../core/game.js';

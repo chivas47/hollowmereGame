@@ -15,8 +15,8 @@ import { DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './du
 import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
-import { DUNES, VAULT, dunesGrid, vaultGrid } from './dunes.js';   // 269
-import { STAIR, hallOf, hallGrid } from './sunstair.js';   // 270
+import { DUNES, VAULT, dunesGrid, vaultGrid } from './dunes.js';   // 271
+import { STAIR, hallOf, hallGrid } from './sunstair.js';   // 272
 import { NIGHT_LIGHTS } from './atmosphere.js';
 import { TILE, SOLID } from './tiles.js';
 
@@ -287,7 +287,7 @@ function digsiteGrid() {
 
 // v64: the dunes, a coach ride from town once the old wing is restored. 0 the coach stop, 1 the Oasis, 2 the casino,
 // 3 the desert trader's table; a pond with desert fish.
-// 269: the coach's end, drawn into the north-west corner of the wide sands (data/dunes.js).
+// 271: the coach's end, drawn into the north-west corner of the wide sands (data/dunes.js).
 function coachEnd(m) {
   fill(m, 1, 1, 22, 14, TILE.grass);
   m[7][1] = TILE.coachStop; fill(m, 1, 8, 20, 8, TILE.path);
@@ -478,10 +478,10 @@ export const MAPS = {
     objects: [{ art: 'storefront', kind: 'oasis', x: 4, y: 2 }, { art: 'storefront', kind: 'casino', x: 15, y: 2 }, { art: 'board', x: 1, y: 7 }, { art: 'table', x: 12, y: 10 }],
     exits: {},
   },
-  // 269: under the Buried Gate, whose door you face (systems/dunes.js)
+  // 271: under the Buried Gate, whose door you face (systems/dunes.js)
   sunvault: { name: 'The Sun Vault', salt: 127, base: 'cave', theme: 'tomb', grid: vaultGrid(), objects: [],
     exits: { [VAULT.out.join()]: { to: 'desert', ...DUNES.gate.stand, dir: 'down' } } },
-  // 270: laid out hall by hall as you go down (systems/sunstair.js)
+  // 272: laid out hall by hall as you go down (systems/sunstair.js)
   sunstair: { name: 'The Sunless Stair', salt: 131, base: 'cave', theme: 'tomb', grid: hallGrid(hallOf(0, 1), hallOf(0, 1).turns), objects: [],
     exits: { [STAIR.out.join()]: { to: 'sunvault', ...STAIR.back, dir: 'down' } } },
   beach: {

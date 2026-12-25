@@ -263,7 +263,7 @@ export const TILES = {
   duneChestOpen: { t: 'ᚍ', what: 'the same, open', solid: true },
   palm: { t: 'ᚎ', what: 'a palm', solid: true },
   restStone: { t: 'ᚏ', what: 'the flat stone at the Far Well', solid: true },
-  glassEye: { t: 'ᚋ', what: 'an eye of glass: light goes through it (270)', solid: true },
+  glassEye: { t: 'ᚋ', what: 'an eye of glass: light goes through it (272)', solid: true },
   glassEyeLit: { t: 'ᚑ', what: 'the same, lit', solid: true },
   sunStair: { t: 'ᚓ', what: 'a stair down into the dark', solid: true },
   wagon: { t: 'ᚔ', what: 'a lost wagon, on a windy day (drawn by systems/dunewinds.js)', solid: true },

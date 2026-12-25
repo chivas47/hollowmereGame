@@ -1,4 +1,4 @@
-// Roadmap 269: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
+// Roadmap 271: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
 // so it is a game expansion, expand area if needed, does it have fun exploration, does it bring appeal to go there".
 // It was one screen with five things to press. The coach's end stays as it was, tile for tile, in the north-west
 // corner; the sands run on east and south of it, and hold:
@@ -16,7 +16,7 @@
 //                          [Buried Gate]       |
 //   [ the Ribs ]---[Far Well]         \---[ Three Sisters ]
 import { TILE } from './tiles.js';
-import { PAGES } from './dunewinds.js';   // 270
+import { PAGES } from './dunewinds.js';   // 272
 
 export const DUNES_SIZE = { w: 72, h: 48 };
 const DAY = [6 * 60, 18 * 60];   // when the sun stands high enough for the court
@@ -88,7 +88,7 @@ export const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 
 
 // Follows a beam from its sun, going right, mirror to mirror. open(x, y): light passes there. Returns the corners it
 // turns at (first the sun, last where it stops), the eye it lands on, or null, and every eye it lights: light goes through
-// those named in glass (270: data/sunstair.js).
+// those named in glass (272: data/sunstair.js).
 export function beam({ sun, mirrors, eyes, glass = [] }, turns, open) {
   let [x, y] = sun, dx = 1, dy = 0;
   const pts = [[x, y]], lit = [];
