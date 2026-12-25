@@ -97,8 +97,8 @@ test('copies do not share a walk, and a rest is within its gait\'s time', () => 
 // 243: batch two
 const kinds = (g) => geared.filter((k) => MONSTERS[k].gait === g);
 test('a golem stomps twice a walk cycle, a crab goes from side to side, ghosts and serpents bend both ways', () => {
-  assert.deepEqual([kinds('stomp'), kinds('sidle'), kinds('drift'), kinds('slither'), kinds('swoop')],
-    [['golem', 'prismgolem'], ['crab'], ['wisp', 'shade', 'frostwisp', 'haunt'], ['serpent', 'emberwyrm'], ['rex']]);
+  assert.deepEqual([kinds('stomp'), kinds('hover'), kinds('sidle'), kinds('drift'), kinds('slither'), kinds('swoop')],
+    [['golem'], ['prismgolem'], ['crab'], ['wisp', 'shade', 'frostwisp', 'haunt'], ['serpent', 'emberwyrm'], ['rex']]);
   const g = creature('golem', 14); let feet = 0, ground = 0;
   for (let i = 0; i < 60 * 60; i++) { const w = walk(g, true, 1 / 60); feet += w.stomp; ground += 14 * w.pace / 60; }
   assert.ok(Math.abs(feet / (ground / SHEET.kinds.golem.stride * 2) - 1) < OWN + 0.05, `${feet} feet down in ${ground.toFixed(0)} px`);
@@ -156,4 +156,10 @@ test('a blow pushes as far at any frame rate, and as far as it did at 60', () =>
   }
   const far = [30, 120].map((fps) => { const m = field('mite', 50), x = m.x; m.speed = 0; m.kx = 120; for (let i = 0; i < fps; i++) runUpdaters(1 / fps); return m.x - x; });
   assert.ok(Math.abs(far[0] - far[1]) < 0.5, `in the game: ${far}`);
+});
+
+test('a guardian drawn hanging in the air does not stamp the ground (285)', () => {
+  const m = { kind: 'prismgolem', speed: MONSTERS.prismgolem.speed, scale: 2 }; let high = 0;
+  for (let t = 0; t < 20; t += 1 / 60) { assert.ok(!walk(m, true, 1 / 60).stomp); high = Math.max(high, pose(m).rise); assert.equal(pose(m).cycle, null, 'its shards go on circling'); }
+  assert.ok(high > 1, 'it rises and settles');
 });

@@ -107,6 +107,11 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `step`: for one that hops or has no legs to move, the four frames by name instead of `legs` and `stride`: a pose, or `breath` (standing, let down to `breath` of its height).
   - `shine`: which colours are light: at `least` and at `most` so much red, green and blue, and one `over` another by so much.
   - `small`: details too fine to survive (the Rootgnawer's axes, the Mossmother's lilies), drawn in game pixels, and where they stand in each pose.
+  - `backdrop`: `magenta` (the default) or `green`, for one with violet or rose in it. `fringe` can be `all`: that tinge comes out of the whole picture.
+  - `swaps`: a part one pose has wrong, cut from a pose that has it right (`from`, `cut`, a polygon, `middle`) and set down on it (`to`, `at`).
+  - `stars`: painted stars and their halos to take out (`at`: per pose, centre, radius, and the y under which the hollow `behind` it shows), for `small` to set a crisp one there. A `small` item with `shines` is part of the light.
+  - `step` can be `drift`: the picture's loose parts rise and sink `drift` px of the painting, each in its own time. `float`: px each pose hangs over the ground. `dull`: how bright the thrown-open pose is kept (1).
+  - `pieces`: a last stage that is all loose parts and has one picture: how far each pose spreads them from its `middle`, or how far they `fall`. It needs no `wounds` or `marks`.
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
 

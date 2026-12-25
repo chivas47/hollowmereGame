@@ -1,0 +1,55 @@
+{
+  "picture": "prismgolem.jpg",
+  "grid": [3, 2],
+  "backdrop": "green",
+  "fringe": "all",
+  "wide": 94,
+  "line": "#1a1038",
+  "colours": 56,
+  "soft": 3,
+  "specks": 4,
+  "cells": { "stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5 },
+  "step": ["drift", "drift", "drift", "drift"],
+  "drift": 11,
+  "dull": 0.84,
+  "float": { "step": 4, "gather": 6, "strike": 4, "strike2": 3 },
+  "shine": { "least": [120, 238, 240], "most": [255, 255, 255], "over": [] },
+  "stars": { "behind": "#2a2048", "at": { "stand": [[226, 76, 44, 90]], "gather": [[229, 77, 44, 91]], "strike": [[231, 91, 44, 104]], "strike2": [[235, 79, 44, 93]], "open": [[246, 126, 44, 138]], "last": [[224, 171, 54, 999]] } },
+  "swaps": [
+    { "from": "stand", "cut": [[24, 240], [46, 182], [78, 206], [100, 203], [128, 218], [154, 210], [164, 258], [146, 318], [80, 340], [32, 308]], "middle": [93, 258], "to": "gather", "at": [136, 164] },
+    { "from": "stand", "cut": [[335, 256], [337, 222], [350, 205], [392, 207], [431, 248], [397, 315], [332, 309]], "middle": [381, 260], "to": "gather", "at": [376, 146] },
+    { "from": "stand", "cut": [[335, 256], [337, 222], [350, 205], [392, 207], [431, 248], [397, 315], [332, 309]], "middle": [381, 260], "to": "strike", "at": [391, 180] },
+    { "from": "stand", "cut": [[335, 256], [337, 222], [350, 205], [392, 207], [431, 248], [397, 315], [332, 309]], "middle": [381, 260], "to": "open", "at": [374, 296] }
+  ],
+  "pieces": {
+    "middle": [224, 171],
+    "gather": { "spread": [0.68, 0.68] },
+    "strike": { "spread": [1.3, 1.02] },
+    "strike2": { "spread": [1.15, 1.0] },
+    "open": { "fall": 0.3 }
+  },
+  "small": [
+    {
+      "pixels": { "any": ["  k  ", " kyk ", "kyhgk", "kyygk", "kygok", "kggok", " kok ", "  k  "] },
+      "middle": { "any": [2, 4] },
+      "colours": { "k": "#4a3410", "y": "#e0b040", "h": "#f6dc8a", "g": "#c08a28", "o": "#8f621c" },
+      "at": { "open": [[234, 218]] }
+    },
+    {
+      "shines": true,
+      "pixels": {
+        "any": ["       w       ", "       w       ", "       w       ", "   c   w   c   ", "    c cwc c    ", "     cwwwc     ", "    cwwwwwc    ", "wwwwwwwwwwwwwww", "    cwwwwwc    ", "     cwwwc     ", "    c cwc c    ", "   c   w   c   ", "       w       ", "       w       ", "       w       "],
+        "last": ["          w          ", "          w          ", "          w          ", "          w          ", "    c     w     c    ", "     c   cwc   c     ", "      c  cwc  c      ", "       ccwwwcc       ", "       cwwwwwc       ", "     ccwwwwwwwcc     ", "wwwwwwwwwwwwwwwwwwwww", "     ccwwwwwwwcc     ", "       cwwwwwc       ", "       ccwwwcc       ", "      c  cwc  c      ", "     c   cwc   c     ", "    c     w     c    ", "          w          ", "          w          ", "          w          ", "          w          "]
+      },
+      "middle": { "any": [7, 7], "last": [10, 10] },
+      "colours": { "w": "#ffffff", "c": "#9ff0ff" },
+      "at": { "stand": [[226, 76]], "gather": [[229, 77]], "strike": [[231, 91]], "strike2": [[235, 79]], "last": [[224, 171]], "last gather": [[224, 171]], "last strike": [[224, 171]], "last strike2": [[224, 171]] }
+    },
+    {
+      "pixels": { "any": ["     g     ", "     g     ", " k   g   k ", "  g kgk g  ", "   ggggg   ", "  kgglggk  ", "gggglhlgggg", "  kgglggk  ", "   ggggg   ", "  g kgk g  ", " k   g   k ", "     g     ", "     g     "] },
+      "middle": { "any": [5, 6] },
+      "colours": { "k": "#2a2636", "g": "#77748a", "l": "#a9a7b8", "h": "#c9c8d4" },
+      "at": { "open": [[246, 126]], "last open": [[224, 270]] }
+    }
+  ]
+}

@@ -16,34 +16,80 @@ ORDER = ['step', 'step', 'step', 'step', 'gather', 'strike', 'open', 'strike2']
 NEAR = 2          # px the nearest foot stands below the middle of its feet
 DIM = 0.7         # what shines, on the body under its light
 
-def shines(rule):
-    """Whether a colour is light, by the recipe: at least and at most so much of each, and one more than another by so much."""
-    lo, hi, over = rule['least'], rule['most'], [('rgb'.index(a), 'rgb'.index(b), n) for a, b, n in rule['over']]
-    return lambda c: all(l <= v <= h for l, v, h in zip(lo, c, hi)) and all(c[a] - c[b] >= n for a, b, n in over)
+def shines(rules):
+    """Whether a colour is light, by any of the recipe's rules: at least and at most so much of each, and one more than another by so much."""
+    rules = [(r['least'], r['most'], [('rgb'.index(a), 'rgb'.index(b), n) for a, b, n in r['over']]) for r in (rules if isinstance(rules, list) else [rules])]
+    return lambda c: any(all(l <= v <= h for l, v, h in zip(lo, c, hi)) and all(c[a] - c[b] >= n for a, b, n in over) for lo, hi, over in rules)
 
-def cut(img):
-    """Clears the magenta, and takes its tinge off the edges it touched."""
-    img = img.convert('RGBA'); p = img.load()
+# The backdrops: how much of one is in a colour, and that colour with so much taken out.
+BACKDROPS = {
+    'magenta': (lambda r, g, b: min(r, b) - g, lambda r, g, b, n: (r - n, g, b - n, 255)),
+    'green': (lambda r, g, b: g - max(r, b), lambda r, g, b, n: (r, g - n, b, 255)),
+}
+
+def cut(img, backdrop):
+    """Clears the backdrop, and takes its tinge off the edges it touched."""
+    img = img.convert('RGBA'); p = img.load(); tinge_of, less = backdrop
     for y in range(img.height):
         for x in range(img.width):
-            r, g, b, _ = p[x, y]; tinge = min(r, b) - g
+            r, g, b, _ = p[x, y]; tinge = tinge_of(r, g, b)
             if tinge > 62: p[x, y] = (0, 0, 0, 0)
-            elif tinge > 34: p[x, y] = (r - tinge // 2, g, b - tinge // 2, 255)
+            elif tinge > 34: p[x, y] = less(r, g, b, tinge // 2)
     return img
 
-def unfringed(img, near):
-    """Takes what is left of the magenta out of the outermost `near` px: a painting saved as JPEG bleeds it that far in."""
+def unfringed(img, near, backdrop):
+    """Takes what is left of the backdrop out of the outermost `near` px ('all': the whole of it): a painting saved as JPEG
+    bleeds it that far in."""
     if not near: return img
-    a = img.getchannel('A').point(lambda v: 255 if v else 0); inner = a.filter(ImageFilter.MinFilter(near * 2 + 1)).load(); p = img.load()
+    p = img.load(); tinge_of, less = backdrop
+    inner = None if near == 'all' else img.getchannel('A').point(lambda v: 255 if v else 0).filter(ImageFilter.MinFilter(near * 2 + 1)).load()
     for y in range(img.height):
         for x in range(img.width):
-            r, g, b, on = p[x, y]; tinge = min(r, b) - g
-            if on and not inner[x, y] and tinge > 0: p[x, y] = (r - tinge, g, b - tinge, 255)
+            r, g, b, on = p[x, y]; tinge = tinge_of(r, g, b)
+            if on and not (inner and inner[x, y]) and tinge > 0: p[x, y] = less(r, g, b, tinge)
     return img
 
 def cells(recipe):
-    img = Image.open(f'{SOURCE}/{recipe["picture"]}'); cols, rows = recipe['grid']; w, h = img.width // cols, img.height // rows
-    return {name: unfringed(cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h))), recipe.get('fringe', 0)) for name, n in recipe['cells'].items()}
+    img = Image.open(f'{SOURCE}/{recipe["picture"]}'); cols, rows = recipe['grid']; w, h = img.width // cols, img.height // rows; back = BACKDROPS[recipe.get('backdrop', 'magenta')]
+    art = {name: unfringed(cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h)), back), recipe.get('fringe', 0), back) for name, n in recipe['cells'].items()}
+    for s in recipe.get('swaps', []):   # a part one pose has wrong, from a pose that has it right
+        mask = Image.new('L', (w, h), 0); ImageDraw.Draw(mask).polygon([tuple(q) for q in s['cut']], fill=255)
+        part = Image.composite(art[s['from']], Image.new('RGBA', (w, h), (0, 0, 0, 0)), mask); moved = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        moved.paste(part, tuple(t - m for t, m in zip(s['at'], s['middle']))); art[s['to']].alpha_composite(moved)
+    for name, spots in recipe.get('stars', {}).get('at', {}).items():   # a painted star and its halo, taken out so that `small` can set a crisp one there
+        p = art[name].load(); dark = tuple(int(recipe['stars']['behind'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+        for cx, cy, r, rim in spots:   # above the rim there is air behind it, under it the hollow it stands in
+            for y in range(max(0, cy - r), min(h, cy + r + 1)):
+                for x in range(max(0, cx - r), min(w, cx + r + 1)):
+                    c = p[x, y]
+                    if c[3] and math.hypot(x - cx, y - cy) <= r and c[1] > 110 and c[1] >= c[0] - 12: p[x, y] = dark if y > rim else (0, 0, 0, 0)
+    return art
+
+def groups(at):
+    """The parts of a picture (its drawn places) that do not touch, the biggest first."""
+    left, out = set(at), []
+    while left:
+        group, todo = [], [left.pop()]
+        while todo:
+            x, y = spot = todo.pop(); group.append(spot)
+            for n in [(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)]:
+                if n in left: left.remove(n); todo.append(n)
+        out.append(group)
+    return sorted(out, key=lambda g: (-len(g), min(g)))
+
+def moved(img, place):
+    """The picture with each of its loose parts moved: place(n, middle x, middle y) -> (dx, dy)."""
+    p = img.load(); out = Image.new('RGBA', img.size, (0, 0, 0, 0)); q = out.load()
+    for n, group in enumerate(groups((x, y) for y in range(img.height) for x in range(img.width) if p[x, y][3])):
+        xs, ys = [x for x, _ in group], [y for _, y in group]; by = place(n, (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        dx, dy = round(by[0]), round(by[1])
+        for x, y in group:
+            if 0 <= x + dx < img.width and 0 <= y + dy < img.height: q[x + dx, y + dy] = p[x, y]
+    return out
+
+def drifting(img, f, reach, still):
+    """The fth frame of four of loose parts that hang in the air: each rises and sinks in its own time, all but the still one."""
+    return moved(img, lambda n, x, y: (0, 0) if still(n, x, y) else (0, reach * math.sin(math.pi / 2 * (f + n))))
 
 def layer(img, lit, inside=lambda x, y: True):
     """What shines in a picture, alone."""
@@ -103,32 +149,34 @@ def shrink(img, size, box):
 
 def tidied(body, least):
     """Without the scraps: what holds together in fewer than `least` px (a blown leaf, the bits of a reed)."""
-    left, kept = set(body), {}
-    while left:
-        group, todo = [], [left.pop()]
-        while todo:
-            x, y = at = todo.pop(); group.append(at)
-            for n in [(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)]:
-                if n in left: left.remove(n); todo.append(n)
-        if len(group) >= least: kept.update((at, body[at]) for at in group)
-    return kept
+    return {at: body[at] for group in groups(body) if len(group) >= least for at in group}
 
 def fit(kind):
     with open(f'{SOURCE}/{kind}.json') as f: recipe = json.load(f)
     lit = shines(recipe['shine']); art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
-    for w in recipe['wounds']: ImageDraw.Draw(poly).polygon([tuple(p) for p in w], fill=1)
-    held = poly.load(); wounds = layer(art['last'], lit, lambda x, y: held[x, y]); marks = recipe['marks']
-    frames = []
+    for w in recipe.get('wounds', []): ImageDraw.Draw(poly).polygon([tuple(p) for p in w], fill=1)
+    held = poly.load(); wounds = layer(art['last'], lit, lambda x, y: held[x, y]); marks = recipe.get('marks')
+    frames = []; parts = recipe.get('pieces')
+    ground = art['last'].getbbox()[3]
+    def scattered(how):   # the last stage, in loose parts about its heart: spread from it, or fallen to the ground
+        (mx, my), (sx, sy), fall = parts['middle'], how.get('spread', (1, 1)), how.get('fall')
+        def place(n, x, y):
+            return (0, (ground - 24 - y) * (1 - fall)) if fall is not None else ((x - mx) * (sx - 1), (y - my) * (sy - 1))
+        return moved(art['last'], place)
     for last in (False, True):
         base = 'last' if last else 'stand'
         for f, name in enumerate(ORDER):
             if name == 'step' and 'step' in recipe: name = recipe['step'][f]
-            if name == 'stand': frames.append((base, art[base]))
+            if name == 'drift': frames.append((base, drifting(art[base], f, recipe['drift'], lambda n, x, y: n == 0 and not last)))
+            elif last and parts: frames.append((f'last {name}', scattered(parts[name])))
+            elif name == 'stand': frames.append((base, art[base]))
             elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
             elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
             else: frames.append((name, art[name]))
-    boxes = {n: art[n].getbbox() for n in art}
+    dull = recipe.get('dull', 1)   # thrown open, it goes dark
+    frames = [(n, Image.merge('RGBA', [c.point(lambda v: round(v * dull)) for c in img.split()[:3]] + [img.getchannel('A')]) if n.endswith('open') and dull != 1 else img) for n, img in frames]
+    boxes = {n: art[n].getbbox() for n in art}; boxes.update({n: boxes['last'] for n, _ in frames if n not in boxes})   # about one middle, on one ground
     scale = min(recipe['wide'] / max(b[2] - b[0] for b in boxes.values()), (FOOT + NEAR - 1) / max(b[3] - b[1] for b in boxes.values()))
     bodies, lights, small = [], [], []
     for name, img in frames:   # every pose at one scale, its middle over the frame's, its nearest foot on one line
@@ -150,23 +198,25 @@ def fit(kind):
     line = tuple(int(recipe['line'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     strip = Image.new('RGBA', (W * COLS, H * ROWS), (0, 0, 0, 0))
     for i in range(n):
-        ox, oy = i % COLS * W + 1, i // COLS * 2 * H
+        ox, oy = i % COLS * W + 1, i // COLS * 2 * H; up = recipe.get('float', {}).get(ORDER[i % COLS], 0); up = up[i % COLS] if isinstance(up, list) else up
+        oy -= up   # one that hangs in the air
         for (x, y), c in bodies[i].items():
             c = p[i * (W - 2) + x, y]
             if (x, y) in lights[i]:
                 strip.putpixel((ox + x, oy + H + y), c + (255,)); c = tuple(round(v * DIM) for v in c)
             strip.putpixel((ox + x, oy + y), c + (255,))
         for x in range(-1, W - 1):
-            for y in range(0, H):
+            for y in range(up, H):
                 if (x, y) not in bodies[i] and any((x + u, y + v) in bodies[i] for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1))): strip.putpixel((ox + x, oy + y), line)
         # what the shrinking loses, set back in game pixels
         for item, name, sx, sy in small[i]:
-            how = lambda key: item[key].get(name, item[key]['any'])
+            how = lambda key: item[key].get(name) or item[key].get(name.split()[0]) or item[key]['any']   # 'last strike' as 'last', if it has no own
             for v, row in enumerate(how('pixels')):
                 for u, ch in enumerate(row):
                     at = (ox + sx + u - how('middle')[0], oy + sy + v - how('middle')[1])
-                    if ch != ' ':
-                        strip.putpixel(at, tuple(int(item['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)) + (255,)); strip.putpixel((at[0], at[1] + H), (0, 0, 0, 0))
+                    if ch == ' ' or not i // COLS * 2 * H <= at[1] < i // COLS * 2 * H + H: continue
+                    c = tuple(int(item['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)); lamp = item.get('shines')
+                    strip.putpixel(at, (tuple(round(v * DIM) for v in c) if lamp else c) + (255,)); strip.putpixel((at[0], at[1] + H), c + (255,) if lamp else (0, 0, 0, 0))
     return strip
 
 def main():

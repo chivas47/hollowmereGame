@@ -256,7 +256,7 @@ export const MONSTERS = {
   // maps' Hollow). A golem of crystal, light moving inside it. Stardew by role: a named guardian, about ten of its
   // band's creatures in one, hitting a little harder; it calls two shellbacks at each health mark.
   prismgolem: { name: 'The Prism Golem', zones: ['lair'], statuses: ['prismsheen'], tags: [], voice: 'ember', knockback: 0.1, notice: 220, lives: 'Guards the bottom of the Crystal Hollows, Hollow floor 120, until it falls.',
-    move: 'walk', gait: 'stomp', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
+    move: 'walk', gait: 'hover', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['shellback', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Prism Golem flares, and shellbacks crawl out of the crystal!', 'Cracks of light run through the Prism Golem! Shellbacks crawl out of the crystal!'] },
     loot: [['gold', 1, 4, 8], ['magmageode', 1, 1, 2], ['heartstone', 0.3, 1, 1]] },
 
