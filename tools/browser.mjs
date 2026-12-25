@@ -55,3 +55,28 @@ export async function intoGame(page, secs = 90) {
   }
   throw new Error(`The game had not started after ${secs} seconds: ${what} is still open`);
 }
+
+// Watches a page for a freeze (276). A script that never ends leaves every later call to the page waiting for good, and
+// says nothing. This asks the page for an answer all the time; when none comes for `secs`, it stops the script where it
+// is and `frozen` rejects with an error whose message is where that was, innermost call first. stop() ends the watch.
+export async function watchFreeze(page, base, secs = 20) {
+  const cdp = await page.context().newCDPSession(page), files = new Map(), line = (f) => `${f.functionName || '(unnamed)'} ${(f.url || files.get(f.location.scriptId) || '?').replace(base, '')}:${f.location.lineNumber + 1}`;
+  cdp.on('Debugger.scriptParsed', ({ scriptId, url }) => files.set(scriptId, url));
+  await cdp.send('Debugger.enable');
+  let asked = 0, over = false, timer;
+  const frozen = new Promise((_, no) => {
+    const tell = (where) => { if (over) return; over = true; clearInterval(timer); no(new Error(`Froze: the page did not answer for ${secs} s\n${where}`)); };
+    cdp.on('Debugger.paused', (e) => { if (!asked) { cdp.send('Debugger.resume').catch(() => {}); return; }   // it answered after all
+      tell(e.callFrames.slice(0, 12).map((f) => `    at ${line(f)}`).join('\n'));
+    });
+    timer = setInterval(() => {
+      if (!asked) { asked = Date.now(); page.evaluate(() => 1).catch(() => {}).then(() => { asked = 0; }); return; }
+      if (Date.now() - asked < secs * 1000) return;
+      clearInterval(timer);
+      cdp.send('Debugger.pause').catch(() => {});
+      setTimeout(() => tell('    no script was running: the browser itself stalled'), 5000);
+    }, 500);
+  });
+  frozen.catch(() => {});   // it may come when nobody waits for it any more
+  return { frozen, stop() { over = true; clearInterval(timer); } };
+}
