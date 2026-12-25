@@ -90,6 +90,8 @@ Monsters are painted in the people's manner, with no palette and no letters, so 
 
 - **Eyes and volume** (186f): give an eye 2 x 2 pixels with a glint, or a lit eye with a dark pupil, never one dot. Round a body with a step of light round its highlight and a step of shade along its underside. Keep the main tone the one used most: the build takes the most used tone as the monster's colour, so thinning it out shifts every shade.
 
+How wide a creature is to a blow is measured from its frames (282: three quarters of what is drawn either side of its middle), so a redrawn creature needs no numbers changed.
+
 ## Guardians: `art/guardians/` (roadmap 266)
 
 Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as painted (nothing is tinted): 8 frames of 96 x 80 across, 4 rows down. The feet stand on row 76 at the middle; it faces right; leave out the shadow. Keep each pixel fully opaque or clear.

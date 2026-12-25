@@ -54,6 +54,7 @@ def cells(kind, f):
 # every shade drawn survives. A glow is painted in violet to magenta (is_glow) and tinted to the kind's glow colour.
 # The darkest body tone is the outline (186c), drawn in the kind's rim if it has one. Black, white and any other hue
 # (eyes, a mouth, cheeks, a shine) are drawn as they are.
+BODY = 0.75   # 282: the share of a creature's drawing, either side of its middle, that blows land on
 def _hls(c):
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c[:3]])
     return h * 360, l, s
@@ -102,6 +103,13 @@ def count(kind):
     if kind in FULL: return len(full_cells(kind))
     cells(kind, 0); return len(_art[kind])
 def top(kind): return min(y for f in range(count(kind)) for _, y in (full_cells(kind)[f] if kind in FULL else cells(kind, f)))
+def body(kind):
+    """[front, back]: px from its middle that hold three quarters of what is drawn of it on that side, standing or moving:
+    where a blow lands on it. The guardians' rule (guardian_sheet.py), so a wing tip or a horn makes nothing easier to hit."""
+    at = [0] * S
+    for f in range(count(kind)):
+        for x, _ in (full_cells(kind)[f] if kind in FULL else cells(kind, f)): at[x] += 1
+    return [next(b for b in range(1, S // 2 + 1) if sum(side[:b]) >= sum(side) * BODY) for side in (at[S // 2:], at[:S // 2][::-1])]
 def layers(): return [f'{k}.{L}' for k in SHAPES for L in (['body'] + (['glow'] if has_glow(k) else []) + ['line', 'ink'])]
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -133,8 +141,8 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
         f.write('export const MONSTER_LAYERS = ' + json.dumps(LAYERS) + ';\n')
         f.write('// 186a: shapes drawn in full colour (art/monsters3/): their body band is recoloured by gradient map, as people are.\n')
         f.write('export const MONSTER_FULL = ' + json.dumps(FULL) + ';\n')
-        f.write('// 242: measured from each drawing: its frames, and the row its top is on.\n')
-        f.write('export const MONSTER_ART = ' + json.dumps({k: {'frames': count(k), 'top': top(k)} for k in SHAPES}) + ';\n')
+        f.write('// 242: measured from each drawing: its frames, the row its top is on, and (282) where blows land on it: px from its middle to the front, and to the back.\n')
+        f.write('export const MONSTER_ART = ' + json.dumps({k: {'frames': count(k), 'top': top(k), 'body': body(k)} for k in SHAPES}) + ';\n')
         f.write('// 242: the sheet this layout goes with (its pixels, width and height), so a browser never pairs an old picture with it.\n')
         f.write('export const MONSTER_SHEET = ' + json.dumps([hashlib.sha1(img.tobytes()).hexdigest()[:8], img.width, img.height]) + ';\n')
     if swatch: swatches(GPL, swatch)

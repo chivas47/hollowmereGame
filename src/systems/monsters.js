@@ -23,7 +23,8 @@ import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../rende
 import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
 import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
-import { moveBox, blocked as solidUnder, occupied, mover, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
+import { MONSTER_ART } from '../data/monsterSheet.js';     // 282: and every other creature's
+import { moveBox, nearestOpen, blocked as solidUnder, occupied, mover, boxOf, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
@@ -78,7 +79,7 @@ on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian,
     if (g[y][x] !== TILE.caveFloor || (x < 7 && y < 6)) continue;
     const kind = theme || pickKind(kinds, zone, R, depth), pack = D[kind].pack;
     const n = Math.min(pack ? pack[0] + Math.floor(R() * (pack[1] - pack[0] + 1)) : 1, busy ? count - slimes.length : Infinity);   // v253: a swarm is a pack in one slot; v259: a busy floor stops at its count
-    for (let i = 0; i < n; i++) slimes.push(challenge({ ...make(kind, floor, x * T + 8 + (i % 3 - 1) * 6, y * T + 12 + (Math.floor(i / 3) - 0.5) * 6, R), zone }));
+    for (let i = 0; i < n; i++) { const at = packSpot('mine', x * T + 8, y * T + 12, i); slimes.push(challenge({ ...make(kind, floor, at.x, at.y, R), zone })); }   // 282: a quarter of them came up over a wall's edge
   }
 });
 on('map:changed', (id) => { if (id !== slimeMap && !occupied(slimeMap)) slimes.length = 0; });   // v138: kept while either farmer is there
@@ -89,7 +90,7 @@ on('map:changed', (id) => { if (id !== slimeMap && !occupied(slimeMap)) slimes.l
 // or rock. Whoever overlaps a solid tile may walk through it (world.js moveBox), so a pack by a pond waded in.
 export function packSpot(map, x, y, i) {
   const px = x + (i % 3 - 1) * 6, py = y + (Math.floor(i / 3) - 0.5) * 6;
-  return solidUnder(px, py, BOX, map) ? { x, y } : { x: px, y: py };
+  return nearestOpen(px, py, BOX, map) || { x, y };
 }
 export function spawnSlimes(map, n, kind = 'slime', keep = false) {
   if (!keep || slimeMap !== map) slimes.length = 0;
@@ -172,6 +173,18 @@ export function spawnAt(map, list) {
 // v364: how much of a creature's way must be sideways before it turns (no flicker on straight up or down).
 export const FACE_TURN = 0.2;
 
+// 282: whether something solid holds it: not what flies or fades, is under the floor, or is in the air (a lair's leap).
+const grounded = (m) => !flies(m) && !m.lift && (!m.bs || m.bs === 'up');
+// 282: the one rule that keeps creatures out of walls, whatever put them there (a chest that landed on it, a system that
+// moved it, a map that changed under it): it stands clear of what it overlaps before it does anything else.
+function stepClear(m) {
+  if (!grounded(m) || !solidUnder(m.x, m.y, boxOf(m), slimeMap)) return;
+  const at = nearestOpen(m.x, m.y, boxOf(m), slimeMap);
+  if (at) { m.x = m.tx = at.x; m.y = m.ty = at.y; }
+}
+// Pushes a creature by (dx, dy) px from outside its own walk (the wind), stopping as its own steps do.
+export const shove = (m, dx, dy) => { if (flies(m)) { m.x += dx; m.y += dy; inBounds(m); } else moveBox(m, dx, dy, boxOf(m), slimeMap); };
+function inBounds(m) { const s = sizeOf(slimeMap); m.x = Math.max(8, Math.min(s.w * T - 8, m.x)); m.y = Math.max(8, Math.min(s.h * T - 4, m.y)); }
 const flies = (m) => { const D = MONSTERS[m.kind || 'slime']; return D.move === 'fly' || D.move === 'phase' || !!D.fly; };
 let stepDt = 0;   // v375: this frame's seconds, for creatures' momentum on ice (set by the movement updater)
 function step(m, vx, vy, dist) {
@@ -179,11 +192,11 @@ function step(m, vx, vy, dist) {
   const fly = flies(m), s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
   const surf = !fly && surfaceUnder(m, slimeMap);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
   if (surf && stepDt > 0) {
-    const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, BOX);
+    const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, boxOf(m), slimeMap);
     if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y;
     return;
   }
-  if (!fly) { const hit = moveBox(m, vx * dist, vy * dist, BOX); if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y; return; }
+  if (!fly) { const hit = moveBox(m, vx * dist, vy * dist, boxOf(m), slimeMap); if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y; return; }
   const nx = m.x + vx * dist; if (inside(nx, m.y)) m.x = nx; else m.tx = m.x;
   const ny = m.y + vy * dist; if (inside(m.x, ny)) m.y = ny; else m.ty = m.y;
 }
@@ -209,7 +222,7 @@ export function chargeTurn(m, d, dx, dy, dt) {
   if (m.cs === 'charge') {
     if (d > 1) steer(m, dx / d, dy / d, CHARGE.turn * dt);   // v266: it bends toward you as it rushes
     if (Math.random() < dt * 30 && mapNow() === slimeMap) burst(m.x - m.cdx * 5, m.y - 1, IMPACT.stone, 1, { speed: 8, up: 6, size: 2, life: 0.35, gravity: 0, shrink: true });   // v264: a dust trail
-    const hit = moveBox(m, m.cdx * k.rush * dt, m.cdy * k.rush * dt, BOX);
+    const hit = moveBox(m, m.cdx * k.rush * dt, m.cdy * k.rush * dt, boxOf(m), slimeMap);
     if (hit.x || hit.y) { daze(m, k.stun); emit('monster:bump', { x: m.x, y: m.y }); return true; }
     if (m.ct <= 0 && !m.skid && iceAt(slimeMap, m.x, m.y)) { m.skid = true; m.ct = ICE.skid; }   // v369: on ice the rush skids on
     if (m.ct <= 0) {
@@ -241,7 +254,7 @@ function beetleTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * 2 * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bt > 0) return true;
@@ -262,7 +275,7 @@ function burrowTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bs === 'rise') { if (m.bt <= 0) { m.bs = 'up'; m.bt = BURROW.up; emit('monster:surface', { x: m.x, y: m.y, kind: m.kind }); } return true; }
@@ -352,8 +365,8 @@ function splitUp(m) {
   const hp = Math.max(1, Math.ceil(statAt(m.kind, 'hp', m.floor || 1) * SPLIT.hp));
   for (let i = 0; i < SPLIT.n; i++) {
     const a = (i / SPLIT.n) * Math.PI * 2 + Math.random(), ux = Math.cos(a), uy = Math.sin(a);
-    const x = m.x + ux * SPLIT.spread, y = m.y + uy * SPLIT.spread, into = solidUnder(x, y, BOX, slimeMap);   // 268: never into a wall, which it could then walk through
-    slimes.push({ ...m, x: into ? m.x : x, y: into ? m.y : y, tx: m.x, ty: m.y, hp, small: true, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
+    const at = nearestOpen(m.x + ux * SPLIT.spread, m.y + uy * SPLIT.spread, boxOf(m), slimeMap) || m;   // 268: never into a wall, which it could then walk through
+    slimes.push({ ...m, x: at.x, y: at.y, tx: m.x, ty: m.y, hp, small: true, key: false, keeper: false, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
   }
   emit('monster:split', { x: m.x, y: m.y });
 }
@@ -375,6 +388,7 @@ addWorldUpdater((dt) => {
     if (statusFlag(m, 'immobile')) continue;   // v396: frozen by the frost rod, stunned by a slam (systems/status)
     m.hop += dt;
     if (m.still > 0) { m.still -= dt; continue; }   // 263: a boss at its own attack; its fight moves it (systems/lairs.js)
+    stepClear(m);   // 282
     const active = m.hop % HOP < HOP_ACTIVE;
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
     const dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy);
@@ -523,6 +537,7 @@ function strike() {
   const base = wk.cooldown * (weapon().slow ? 1.5 : 1) * fb.speed / Math.max(0.25, statusValue('attackSpeed'));   // v39: ember quartz; v397: off balance, mossbound
   f.cooldown = base + (st.recover || 0);
   const map = mapNow(), dir = me().dir, [dx, dy] = DIRS[dir];
+  const from = { x: me().x, y: me().y };   // 282: where the press was made
   moveBox(me(), dx * st.lunge, dy * st.lunge);   // a short step into the swing (v73: stops at walls)
   // v412: the chop is drawn foreshortened, a stab along the facing (v413: on every side). v420: so is the club's
   // overhead slam facing up or down, seen end on (v424: playAnim's overhead, shared with the tools).
@@ -540,7 +555,7 @@ function strike() {
   emit('sfx', SWING_SFX[kind] || 'sword');   // v280: each weapon kind sounds its own
   const blow = () => {
     if (f.dash) { moveBox(me(), f.dash.dx * f.dash.left, f.dash.dy * f.dash.left); f.dash = null; }   // the rest of the slide, to the frame
-    if (mapNow() === map) land(st, dir, wk.reach * (st.reach || 1), last);
+    if (mapNow() === map) land(st, dir, wk.reach * (st.reach || 1), last, from);
   };
   // v417: a later landing runs as the farmer who swung (the updater's asFarmer), with their place and stats.
   if (landAt) f.landing = { t: dur * landAt, fn: blow }; else blow();
@@ -561,7 +576,7 @@ export function dashFor(x, y, dir, creatures, r, cap) {
   return best <= cap ? best : 0;
 }
 // Where a combo step's blow lands, for the farmer in G.S facing dir: reach is the weapon's reach times the step's.
-function land(st, dir, reach, last) {
+function land(st, dir, reach, last, from) {
   const map = mapNow(), [dx, dy] = DIRS[dir];
   if (st.shake) shake(st.shake, 0.15);
   if (st.chop || st.stab) {   // v412 (roadmap 152): a narrow line from the farmer (data/animation.js CHOP.hit); v419: the dagger's stab too
@@ -569,7 +584,7 @@ function land(st, dir, reach, last) {
     // v415: the streak runs along the blade, at the blade's height (v417: the ground line it strikes, lifted).
     slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
     emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
-    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg)) holdSwing(stopFor(last));
+    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg, from)) holdSwing(stopFor(last));
     return;
   }
   const k = st.reach || 1, px = me().x + dx * 12 * k, py = me().y - 4 + dy * 12 * k;
@@ -577,7 +592,7 @@ function land(st, dir, reach, last) {
   const cx = st.spin ? me().x : px, cy = st.spin ? me().y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
   if (st.whirl) whirl(me().x, me().y, r);   // v421: the staff's spin shows how far it reaches
   emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
-  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy])) holdSwing(stopFor(last));
+  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy], 0, null, from)) holdSwing(stopFor(last));
 }
 // v280 (roadmap 93a): the swing's sound by weapon kind (audio/sfx.js), and how long a blow that landed holds.
 const BLUNT = new Set(['club', 'staff']);
@@ -595,8 +610,14 @@ export function inSight(m, from = me()) {
   if (overRocks(m)) return true;
   const g = MAPS[slimeMap]?.grid;
   if (!g) return true;
-  const x0 = from.x, y0 = from.y - 6, x1 = m.x, y1 = m.y - 6, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4);
-  const a = [Math.floor(x0 / T), Math.floor(y0 / T)], b = [Math.floor(x1 / T), Math.floor(y1 / T)];
+  // 282: from where you stand to its middle or either side of its body (as wide as it is drawn, so a pillar does not hide
+  // a guardian three times as wide; a side that lies over a wall does not count), along the ground: 6 px up, the line ran through the
+  // wall above whenever you or it stood close under one, and creatures there could not be struck.
+  const y = m.y - 2, open = (x) => !SOLID.has(g[Math.floor(y / T)]?.[Math.floor(x / T)]);
+  return [m.x, bodyAt(m, -Infinity), bodyAt(m, Infinity)].some((x, i) => (!i || open(x)) && clearLine(g, from.x, from.y - 2, x, y));
+}
+function clearLine(g, x0, y0, x1, y1) {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4), a = [Math.floor(x0 / T), Math.floor(y0 / T)], b = [Math.floor(x1 / T), Math.floor(y1 / T)];
   for (let i = 1; i < n; i++) {
     const tx = Math.floor((x0 + (x1 - x0) * i / n) / T), ty = Math.floor((y0 + (y1 - y0) * i / n) / T);
     if ((tx === a[0] && ty === a[1]) || (tx === b[0] && ty === b[1])) continue;
@@ -627,20 +648,31 @@ export function onSegment(seg, mx, my) {
   return Math.hypot(mx - (x0 + vx * k), my - (y0 + vy * k)) <= CHOP.hit.foot + CHOP.hit.half;
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
-// 266: a guardian is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
+// 266 (282: every creature, not only a guardian): it is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
 // 270: before and behind it, whichever way it faces (GUARDIAN_ART body, or its boss entry's own: [front, back] in px).
+function bodyOf(m) {
+  const kind = m.kind || 'slime', own = MONSTERS[kind].boss?.body ?? GUARDIAN_ART[kind]?.body;
+  if (own) return own;
+  const k = MONSTERS[kind].move === 'split' && !m.small ? SPLIT.scale : m.scale || 1;
+  return (MONSTER_ART[SHEET.kinds[kind]?.shape || kind]?.body ?? [0, 0]).map((n) => n * k);
+}
 export const bodyAt = (m, x, x1 = x) => {
-  const [front, back] = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? [0, 0], [left, right] = m.face ? [front, back] : [back, front];
+  const [front, back] = bodyOf(m), [left, right] = m.face ? [front, back] : [back, front];
   return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
 };
-export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
+export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null, from = me()) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   for (const m of [...slimes]) {
-    const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(bodyAt(m, cx) - cx, oy), od = Math.hypot(ox, oy) || 1;
-    if (!(seg ? onSegment(seg, bodyAt(m, seg[0], seg[2]), m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
+    const ox = m.x - cx, oy = m.y - 4 - cy, behind = dir && (m.x - me().x) * dir[0] + (m.y - me().y) * dir[1] < 0,
+      d = Math.hypot((behind ? m.x : bodyAt(m, cx)) - cx, oy), od = Math.hypot(ox, oy) || 1;
+    // 282: a blow struck forward does not reach further back for a wide body (behind); but whatever is close enough to hurt you is close enough to strike, whichever way you face and whatever the blow:
+    // a stab's line starts ahead of you, so a slime on top of you went unhit. from: where you
+    // pressed, before the swing's own step forward left behind what was on you.
+    const onYou = [me(), from].some((f) => Math.hypot(m.x - f.x, m.y - f.y) < TOUCH);
+    if (!(onYou || (seg ? onSegment(seg, bodyAt(m, seg[0], seg[2]), m.y) : d <= reach)) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / od, oy / od];   // spins and slams push outward
