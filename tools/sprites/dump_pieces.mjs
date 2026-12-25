@@ -81,13 +81,7 @@ const out = await page.evaluate(async () => {
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it
     if ((m = n.match(/^pit(\d)(\d)$/))) return draw('ʲ', 6 + +m[1], 6 + +m[2]);   // the dot moves with x % 3 and y % 2
-    if ((m = n.match(/^ridge(Top|Face)(\d)$/))) {   // 271: the rock alone, its lit and shaded sides laid over
-      const [x, y] = at(+m[2]);
-      return draw(TILE.sandstone, x, y, TILE.sandstone, m[1] === 'Face' ? 'down' : null);
-    }
-    if (/^ridge[A-Z]/.test(n)) return over(n, (x, y) => draw(TILE.sandstone, x, y, TILE.sandstone, side(n)), (x, y) => draw(TILE.sandstone, x, y));
     if ((m = n.match(/^ruin(\d)$/))) return draw(TILE.duneRuin, ...at(+m[1]));   // its courses move with y % 2
-    if ((m = n.match(/^palm(\d)$/))) return draw(TILE.palm, 6 + +m[1], 5);   // it leans with x % 2
     throw new Error(`no recipe for ${n}`);
   };
   return { names: PIECES_SHEET.names, frames: PIECES_SHEET.names.map(recipe) };

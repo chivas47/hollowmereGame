@@ -125,7 +125,7 @@ export function drawFlowers(g, x, y, p, salt) {
 // for each corner chosen by which of its four neighbours have that terrain. Full tiles pick a variant by position.
 // decorate(x, y), if given, then runs on every tile (the flowers on grass).
 // v381: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
-export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null) {
+export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null, ground = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles
   const s = S.size, at = (x, y) => kind(Math.min(w - 1, Math.max(0, x)), Math.min(h - 1, Math.max(0, y)));
   const tile = (b, i, X, Y) => g.drawImage(img, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, s, s, X, Y, s, s);
   const full = (b, x, y, X, Y) => { const v = (x * 7 + y * 13) % 5; tile(b, v === 4 ? 15 : 16 + v, X, Y); };
@@ -133,7 +133,7 @@ export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null) 
   if (only) for (const [x, y] of only) { cells.push([x, y]); for (const [a, b] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(`${a},${b}`, [a, b]); }
   else { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push([x, y]); for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) corners.set(`${x},${y}`, [x, y]); }
   const order = [...corners.values()];
-  for (const [x, y] of cells) full(S.order.indexOf(base), x, y, x * s, y * s);
+  for (const [x, y] of cells) if (ground) ground(x, y); else full(S.order.indexOf(base), x, y, x * s, y * s);
   for (const t of S.over) {
     if (t === base) continue;
     const b = S.order.indexOf(t);
@@ -1082,7 +1082,6 @@ function shaft(g, x, y, p) {
 // v382 (roadmap 122a): the Drifts' sinking sand, paler than the cave floor, in soft ripples; a sheet of it draws its
 // rim only round its outside (joins). Giving way, it caves toward a dark middle; opened, a sinkhole.
 const SAND_SHEET = new Set([SAND, SINKING]);
-const RIDGE = new Set([TILE.sandstone, undefined]);   // 271: past the map's edge there is more of it
 function sinkSand(g, x, y, p) {
   const X = x * T, Y = y * T, j = joins(p, x, y, SAND_SHEET);
   r(g, X, Y, T, T, '#c9a66c');
@@ -1551,9 +1550,8 @@ export const PIECE_PICK = {
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y) => [`tussock${pickOf(x, y, 4)}`], [TILE.mound]: (x, y) => [`mound${pickOf(x, y, 4)}`], [TILE.flags]: (x, y) => [`flags${pickOf(x, y, 4)}`], [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
-  // 271: a ridge shows its face where open ground lies south of it; the standing things outdoors are drawn by systems/dunes.js
-  [TILE.sandstone]: (x, y, p) => { const j = joins(p, x, y, RIDGE), k = pickOf(x, y, 4); return [`ridge${j.down ? 'Top' : 'Face'}${k}`, ...edges('ridge', { ...j, down: true })]; },
-  [TILE.duneRuin]: (x, y) => [`ruin${pickOf(x, y >> 1, 2) * 2 + y % 2}`], [TILE.palm]: (x) => [`palm${x % 2}`],
+  // 271: the standing things outdoors are drawn by systems/dunes.js (273: the ridges by render/dunesLand.js)
+  [TILE.duneRuin]: (x, y) => [`ruin${pickOf(x, y >> 1, 2) * 2 + y % 2}`], [TILE.palm]: () => [],
   [TILE.sister]: (x, y, p) => (p?.theme ? [TILE.sister] : []), [TILE.sunGate]: () => [], [TILE.rib]: () => [], [TILE.beastSkull]: () => [], [TILE.wagon]: () => [],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);

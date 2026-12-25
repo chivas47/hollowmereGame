@@ -19,6 +19,10 @@ import { slimes, monstersOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
+import { drawPalm } from '../render/dunesLand.js';   // 273
+import { lean, shiftOf } from './wind.js';
+import { casterOf } from './castshadows.js';
+import { views } from '../render/views.js';
 import { drawBeam, drawRib, drawSkull, drawSister, drawGate, drawDig, drawBlown } from '../render/dunes.js';
 
 const S_ = () => G.S.dunes, has = (k) => S_().discs.includes(k), grid = (id) => MAPS[id].grid;
@@ -258,7 +262,11 @@ addLayer(12, (c) => {
     if (sunUp()) drawBeam(c, courtBeam().pts, still() ? 0 : run.t);
   } else if (id === IN) drawBeam(c, vaultBeam().pts, still() ? 0 : run.t);
 });
+// 273: the palms stand among everyone, their crowns leaning in the wind, and turn see-through over whoever walks behind.
+const palms = grid(OUT).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.palm ? [[x, y]] : [])));
+const behind = (x, y) => views().some(({ map, farmer: f }) => map === OUT && f.y < (y + 1) * T - 2 && f.y > y * T - 34 && Math.abs(f.x - x * T - 8) < 26);
 addEntities(() => (mapNow() !== OUT ? [] : [
+  ...palms.map(([x, y]) => ({ y: (y + 1) * T - 2, shadow: casterOf('palm', x * T, y * T), draw: (c) => { const l = lean(x * T + 8); if (behind(x, y)) c.globalAlpha = 0.55; drawPalm(c, x, y, [shiftOf(l, 2), shiftOf(l, 1)]); c.globalAlpha = 1; } })),
   ...D.ribs.bones.flatMap((x, i) => [{ y: 30 * T - 2, draw: (c) => drawRib(c, x, 29, i) }, { y: 36 * T - 2, draw: (c) => drawRib(c, x, 35, i) }]),
   { y: 34 * T - 2, draw: (c) => drawSkull(c, ...D.ribs.skull[0], !has('ribs')) },
   ...D.sisters.stones.map(({ at: [x, y] }, i) => ({ y: (y + 1) * T - 2, draw: (c) => drawSister(c, x, y, i) })),

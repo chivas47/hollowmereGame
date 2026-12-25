@@ -105,6 +105,19 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `small`: details too fine to survive (the Rootgnawer's axes), drawn in game pixels, and where they stand in each pose.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
 
+## The Dunes' land (roadmap 273)
+
+Four ordinary pictures in `assets/sprites/`, full colour and drawn as painted. Paint over them, keep the canvas size, run `build_art.py`. No code to touch: the game cuts the ridges' shape from the map and only fills it from here.
+
+| File | What it is |
+| --- | --- |
+| `dunes-sand.png` | 256 x 256, the open sand. Laid end to end, so its left edge must meet its right and its top its bottom (most editors have a "tiled" view) |
+| `dunes-rock.png` | rows 0 to 255: the top of a ridge, joining itself the same way. Rows 256 to 283: its cliff, lip at the top, foot at the bottom, joining itself left to right (a ridge too thin for all of it shows the lip and the foot). Rows 284 to 295: the low cliff of a second storey. Rows 296 to 303: eight squares of colour, for the outline, the sunlit rim (2), the shaded side (2), the shade on the rock, the shade on the sand, the sand at the foot |
+| `dunes-palms.png` | three palms, 56 x 64 each, the foot at the bottom middle. No shadow |
+| `dunes-bits.png` | 16 x 16 each. On the sand: dry grass (2), stones, a cactus, a bone, a thornbush. On the rock: boulders, a slab, a crack, sand in a hollow (and the thornbush) |
+
+`tools/sprites/dunes_land.py` drew the first ones and keeps any you have painted since. How round the ridges are, how tall their storeys stand and what lies on them: `src/data/dunesLand.js`.
+
 ## For whoever works on the scripts
 
 `tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.

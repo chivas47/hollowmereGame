@@ -61,6 +61,7 @@ src/
     challenges.js     CHALLENGES, CHALLENGE_FROM, MOON_SHOP (v62)
     desert.js         COACH, OASIS, DESERT_TRADES, CASINO (v64)
     dunes.js          roadmap 271: DUNES (the places, discs, nooks, digs, creatures), VAULT, DUNE_SIGNS, dunesGrid(settle), vaultGrid(), beam(puzzle, turns, open) (a beam from mirror to mirror), freshDunes(), cleanDunes(v)
+    dunesLand.js      273: LAND (where each part stands on the Dunes' four pictures), RIDGE (how a ridge is cut from its tiles)
     sunstair.js       272: STAIR (the Sunless Stair's numbers, landings, King), hallPlan(n), hallOf(week, n) (a hall built from its answer), hallGrid, hallBeam, allLit, startsOf(best), freshStair(), cleanStair(v)
     dunewinds.js      272: WIND (the windy day, the wagon), windy(day), windDay(week), wagonAt(day), PAGES (the surveyor's), TRUTH
     museum.js         ARTIFACTS, MUSEUM_ITEMS, SPOTS, GEODE_ARTIFACT, REWARDS, NOTES, ACHIEVEMENTS, COMPLETION (v68)
@@ -376,6 +377,7 @@ src/
     goodsArt.js       223: a 16 x 16 picture for every dish, snack, tackle and book (goodsPicture); a new one needs its own, or tests/goods-pictures.test.mjs fails
     decor/           229: what makes one piece of decor indoors differ from the next (docs/WORLD_BUILDING.md, "Decor indoors"). index.js: the tables and SURFACE (where things sit on each kind of piece), picture(); paintings, charts, trophies, boards (and shop signs), hung, stands.js: the `pic` drawings; things.js: `top`; quilts.js: `quilt`; hangs.js: `hang`; books.js: `books` (230); seasons.js (231): the view through windows, sills, pots and vases by season, garlands by festival, from `G.outlook` (set per view by systems/indoors.js); parts.js: letters, skies, trees they share. tests/decor.test.mjs fails when a note has nothing to show it; tools/decor_sheet.mjs draws them all beside their notes
     ponds.js          227: the open country's round ponds (a map's `ponds`: its look); openWater(map) is where ripples may go
+    dunesLand.js      273: the land of a map with `land` (the Dunes): sandGround, drawRidges (one shape cut from the sandstone tiles, kept once cut), drawPalm, drawBit; ridgeShape(grid) needs no canvas (tests/dunes-land.test.mjs)
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle

@@ -10,28 +10,13 @@ const shade = (d, y = 13) => d(2, y, 12, 2, 'rgba(60,36,16,.3)');
 
 // A ridge: a pale top where more rock lies south of it, else a banded face, lit from the top left.
 const BANDS = ['#d9a066', '#c98a52', '#d3965c', '#b87a46', '#c5854e', '#a86c3e'];
-const sandstone = at((d, x, y, p) => {
-  const g = p?.grid, rock = (a, b) => { const t = g?.[y + b]?.[x + a]; return t === undefined || t === TILE.sandstone; }, R = rng(x * 71 + y * 137 + 5);
-  if (rock(0, 1)) {
-    d(0, 0, T, T, '#e0ae74');
-    for (let i = 0; i < 5; i++) d(R() * 12 | 0, R() * 15 | 0, 2 + (R() * 3 | 0), 1, R() < 0.5 ? '#ecc08a' : '#cc985e');
-    if (R() < 0.18) { const a = 2 + (R() * 8 | 0), b = 3 + (R() * 8 | 0); d(a, b, 4, 3, '#cc985e'); d(a, b, 4, 1, '#f0ca96'); d(a, b + 3, 4, 1, '#a8713f'); }
-  } else {
-    for (let j = 0; j < 6; j++) { const k = (x >> 2) % 2; d(0, 2 + j * 2 + (j > 2 ? k : 0), T, 3, BANDS[j]); }
-    d(0, 0, T, 3, '#ecc08a'); d(0, 3, T, 1, '#a8713f'); d(0, 13, T, 1, '#8a5530');
-    for (let i = 0; i < 3; i++) d(R() * 14 | 0, 5 + (R() * 7 | 0), 1, 2 + (R() * 3 | 0), '#8f5a34');
-    d(0, 14, T, 2, '#e3cf9a'); for (let i = 0; i < 4; i++) d(i * 4 + (R() * 2 | 0), 13, 2, 1, '#e3cf9a');   // sand drifted against its foot
-  }
-  if (!rock(0, -1)) { d(0, 0, T, 1, '#f8dcae'); }
-  if (!rock(-1, 0)) { d(0, 0, 1, 14, '#f0ca96'); }
-  if (!rock(1, 0)) { d(15, 0, 1, 14, '#8a5530'); d(14, 1, 1, 12, '#b87a46'); }
-});
+const sandstone = at((d, x, y, p) => { d(0, 0, 16, 16, '#d49564'); if (p?.grid?.[y + 1]?.[x] !== TILE.sandstone) { d(0, 4, 16, 12, '#9f5c40'); d(0, 4, 16, 1, '#f5cd9b'); } });   // until its pictures load (render/dunesLand.js, 273)
 const ruin = at((d, x, y) => {
   const R = rng(x * 31 + y * 17);
   d(0, 14, 16, 2, 'rgba(60,36,16,.3)'); d(0, 0, 16, 15, '#b89a6a'); d(0, 0, 16, 2, '#dcc494'); d(0, 0, 1, 15, '#d0b484'); d(15, 1, 1, 14, '#866a42');
   d(0, 7, 16, 1, '#866a42'); d(y % 2 ? 5 : 9, 2, 1, 5, '#866a42'); d(y % 2 ? 11 : 4, 8, 1, 6, '#866a42');
   if (R() < 0.5) { d(3, 9, 5, 4, '#9a7c50'); d(4, 10, 3, 1, '#6e5430'); d(5, 11, 1, 1, '#6e5430'); }
-  if (R() < 0.4) d(R() * 11 | 0, 13, 5, 2, '#e3cf9a');
+  if (R() < 0.4) d(R() * 11 | 0, 13, 5, 2, '#ebca96');
 });
 const sunWell = at((d) => { d(0, 0, 16, 15, '#a88a5a'); d(0, 0, 16, 2, '#dcc494'); d(2, 3, 12, 10, '#7a5e38'); d(4, 5, 12, 6, '#ffe9a0'); d(6, 6, 10, 4, '#fffbe0'); d(0, 14, 16, 2, 'rgba(60,36,16,.3)'); });
 // A plate of bronze on a stone foot, seen from above, its bright side a line from corner to corner.
@@ -49,19 +34,11 @@ const sister = at((d, x) => {
   const n = x % 3; shade(d, 14);
   d(3, 1 + n, 10, 14 - n, '#a08a6c'); d(4, n, 7, 2, '#c8b28e'); d(3, 1 + n, 2, 12 - n, '#c8b28e'); d(12, 2 + n, 1, 12 - n, '#6a583e');
   for (const y of [5, 7, 9, 11]) d(6, y, y % 4 === 1 ? 5 : 4, 1, '#54442e');
-  d(2, 14, 12, 1, '#e3cf9a');
+  d(2, 14, 12, 1, '#ebca96');
 });
 const chest = (open) => at((d) => {
   shade(d, 14); d(2, 5, 12, 9, '#8a5a30'); d(2, 5, 12, 1, '#b8804a'); d(2, 9, 12, 1, '#d99a3e'); d(3, 5, 1, 9, '#d99a3e'); d(12, 5, 1, 9, '#d99a3e'); d(2, 13, 12, 1, '#5a3818');
   if (open) { d(2, 2, 12, 3, '#6e4422'); d(3, 5, 10, 4, '#1e120a'); } else { d(3, 3, 10, 2, '#a06a3a'); d(7, 8, 2, 3, '#ffe08a'); }
-});
-const palm = at((d, x) => {
-  const k = x % 2 ? 1 : -1; d(3, 14, 10, 2, 'rgba(60,36,16,.3)');
-  for (let i = 0; i < 10; i++) { const a = 7 + Math.round((k * (9 - i)) / 5); d(a, 5 + i, 3, 1, i % 3 ? '#9a6e40' : '#7a5230'); d(a, 5 + i, 1, 1, '#c0925a'); }
-  const c = 8 + k * 2;
-  for (const [a, b, w, h] of [[-8, 1, 6, 2], [-6, -1, 5, 2], [2, 1, 6, 2], [1, -1, 5, 2], [-9, 3, 3, 3], [6, 3, 3, 3], [-2, -2, 4, 3], [-4, 3, 3, 3], [2, 3, 3, 3]]) d(c + a, 3 + b, w, h, '#4a8a3a');
-  for (const [a, b, w] of [[-8, 1, 5], [-6, -1, 4], [2, 1, 5], [1, -1, 4], [-2, -2, 3]]) d(c + a, 3 + b, w, 1, '#7cba54');
-  d(c - 2, 6, 2, 2, '#b5562a'); d(c + 1, 6, 2, 2, '#8a3f1e');   // dates
 });
 const restStone = at((d) => { shade(d, 13); d(1, 6, 14, 8, '#a08a6c'); d(1, 6, 14, 2, '#d8c49e'); d(14, 7, 1, 7, '#6a583e'); d(9, 3, 3, 4, '#3f8a8a'); d(9, 3, 3, 1, '#8ad0c8'); });
 const vaultDoor = at((d) => { d(0, 0, 16, 16, '#7a6238'); d(0, 0, 16, 2, '#c2a670'); d(0, 0, 1, 16, '#a88a5a'); d(15, 0, 1, 16, '#4a3820'); d(3, 4, 10, 9, '#8f7448'); d(5, 7, 6, 3, '#4a3820'); d(5, 8, 6, 1, '#d99a3e'); });
@@ -74,7 +51,7 @@ const glassEye = (lit) => at((d) => {
 const sunStair = at((d) => { d(0, 0, 16, 16, '#7a6238'); d(0, 0, 16, 2, '#c2a670'); d(2, 2, 12, 14, '#0c0806'); for (let i = 0; i < 4; i++) { d(3 + i, 13 - i * 3, 10 - i * 2, 2, ['#8f7448', '#6e5834', '#4a3a22', '#2e2416'][i]); d(3 + i, 13 - i * 3, 10 - i * 2, 1, ['#c2a670', '#8f7448', '#6e5834', '#3e301c'][i]); } });
 const nothing = () => {}, byPlace = (cave) => (g, x, y, p) => { if (p?.theme) cave(g, x, y, p); };   // drawn whole by systems/dunes.js, among everyone
 export const DUNE_ART = { [TILE.sandstone]: sandstone, [TILE.duneRuin]: ruin, [TILE.sunWell]: sunWell, [TILE.sunMirror]: mirror(false), [TILE.sunMirrorTurned]: mirror(true), [TILE.sunEye]: eye(false), [TILE.sunEyeLit]: eye(true),
-  [TILE.sister]: byPlace(sister), [TILE.sunGate]: nothing, [TILE.duneChest]: chest(false), [TILE.duneChestOpen]: chest(true), [TILE.palm]: palm, [TILE.restStone]: restStone, [TILE.vaultDoor]: vaultDoor, [TILE.rib]: nothing, [TILE.beastSkull]: nothing,
+  [TILE.sister]: byPlace(sister), [TILE.sunGate]: nothing, [TILE.duneChest]: chest(false), [TILE.duneChestOpen]: chest(true), [TILE.palm]: nothing, [TILE.restStone]: restStone, [TILE.vaultDoor]: vaultDoor, [TILE.rib]: nothing, [TILE.beastSkull]: nothing,
   [TILE.glassEye]: glassEye(false), [TILE.glassEyeLit]: glassEye(true), [TILE.sunStair]: sunStair, [TILE.wagon]: nothing };   // 272
 
 // The beam from corner to corner, dust turning in it.
@@ -96,7 +73,7 @@ export function drawRib(c, x, y, i) {
     r(c, X + bend, base - k, w, 1, '#e9dfc4'); r(c, X + bend, base - k, 1, 1, '#fffaf0'); r(c, X + bend + w - 1, base - k, 1, 1, '#a8977a');
     if (k % 9 === 4) r(c, X + bend + 1, base - k, Math.max(1, w - 3), 1, '#cbbd9c');
   }
-  r(c, X - 2, base - 2, 10, 3, '#e3cf9a'); r(c, X, base - 3, 5, 1, '#e3cf9a');
+  r(c, X - 2, base - 2, 10, 3, '#ebca96'); r(c, X, base - 3, 5, 1, '#ebca96');
 }
 // The skull, three tiles tall, facing west, half sunk; glint: the disc still in its eye.
 export function drawSkull(c, x, y, glint) {
@@ -110,7 +87,7 @@ export function drawSkull(c, x, y, glint) {
   d(-9, 20, 4, 3, '#4a3a28'); d(-8, 23, 2, 1, '#4a3a28'); d(21, 22, 6, 1, '#b8a888'); d(23, 23, 1, 5, '#b8a888');
   if (glint) { d(11, 14, 5, 5, '#d99a3e'); d(12, 14, 2, 1, '#fffbe0'); d(12, 16, 2, 2, '#8a5a1e'); }
   for (let i = 0; i < 7; i++) { const h = 7 - (i % 2) * 2; d(-9 + i * 5, 32, 3, h, '#f6eed8'); d(-9 + i * 5, 32, 1, h, '#fffaf0'); d(-6 + i * 5, 32, 2, 3, '#6e5e44'); }
-  d(-14, 41, 54, 6, '#e3cf9a'); d(-10, 39, 16, 2, '#e3cf9a'); d(18, 38, 18, 3, '#e3cf9a'); d(-8, 41, 10, 1, '#f0e2b8'); d(20, 39, 10, 1, '#f0e2b8');
+  d(-14, 41, 54, 6, '#ebca96'); d(-10, 39, 16, 2, '#ebca96'); d(18, 38, 18, 3, '#ebca96'); d(-8, 41, 10, 1, '#f8e3b8'); d(20, 39, 10, 1, '#f8e3b8');
 }
 // The Three Sisters, each taller than you, each with a face turned the way she looks: east, at her own feet, north.
 export function drawSister(c, x, y, i) {
@@ -121,7 +98,7 @@ export function drawSister(c, x, y, i) {
   d(5 + o, f + 2, 7, 1, '#54442e');   // a brow, and eyes that look her way
   if (i === 0) { d(8 + o, f, 1, 2, '#2e2218'); d(11 + o, f, 1, 2, '#2e2218'); d(12 + o, f - 3, 2, 2, '#c8b28e'); } else if (i === 1) { d(5 + o, f - 2, 2, 1, '#2e2218'); d(9 + o, f - 2, 2, 1, '#2e2218'); d(6 + o, f - 6, 4, 1, '#54442e'); } else { d(5, f + 4, 2, 2, '#2e2218'); d(9, f + 4, 2, 2, '#2e2218'); }
   for (let k = 0; k < 4; k++) d(5, 16 - k * 3, k % 2 ? 5 : 7, 1, '#54442e');
-  d(0, 1, 16, 2, '#e3cf9a'); d(2, 3, 5, 1, '#e3cf9a');
+  d(0, 1, 16, 2, '#ebca96'); d(2, 3, 5, 1, '#ebca96');
 }
 // The Buried Gate: three tiles wide and three tall, a sun over it; a socket fills for each disc found.
 export function drawGate(c, x, y, open, discs) {
@@ -136,7 +113,7 @@ export function drawGate(c, x, y, open, discs) {
     for (let i = 0; i < 3; i++) { const a = 6 + i * 13; d(a + 1, 23, 8, 10, '#b8863e'); d(a, 24, 10, 8, '#b8863e'); d(a + 2, 25, 6, 6, i < discs ? '#ffd98a' : '#2a1a0c'); if (i < discs) d(a + 3, 26, 2, 2, '#fffbe0'); }
   }
   d(19, -6, 10, 10, '#d99a3e'); d(21, -8, 6, 14, '#d99a3e'); d(17, -4, 14, 6, '#d99a3e'); d(21, -5, 6, 7, '#ffd98a');   // the sun
-  d(-12, 44, 22, 5, '#e3cf9a'); d(-8, 41, 12, 3, '#e3cf9a'); d(36, 45, 24, 4, '#e3cf9a'); d(42, 42, 14, 3, '#e3cf9a');
+  d(-12, 44, 22, 5, '#ebca96'); d(-8, 41, 12, 3, '#ebca96'); d(36, 45, 24, 4, '#ebca96'); d(42, 42, 14, 3, '#ebca96');
 }
 export function drawDig(c, x, y) {
   const X = x * T, Y = y * T;
@@ -159,7 +136,7 @@ export function drawWagon(c, x, y, empty, t) {
   const f = Math.round(Math.sin(t * 5)); d(5, -9, 8, 7, '#e6d4aa'); d(5, -9, 8, 1, '#fbf0d2'); d(14, -8, 6 + f, 4, '#cbb384'); d(14, -4, 3 + f, 3, '#cbb384');
   if (!empty) { d(12, -1, 7, 5, '#b5562a'); d(12, -1, 7, 1, '#dc8a4a'); d(20, 0, 5, 4, '#d99a3e'); d(20, 0, 5, 1, '#ffd98a'); }
   for (const [a, b, w, h] of [[24, 3, 6, 1], [22, 4, 2, 2], [30, 4, 2, 2], [21, 6, 1, 5], [32, 6, 1, 5], [22, 11, 2, 2], [30, 11, 2, 2], [24, 13, 6, 1], [26, 4, 1, 9], [22, 8, 10, 1]]) d(a, b, w, h, '#4a2e16'); d(26, 7, 2, 2, '#b8863e');
-  d(-3, 11, 22, 5, '#e3cf9a'); d(1, 9, 12, 2, '#e3cf9a'); d(2, 9, 8, 1, '#f0e2b8');
+  d(-3, 11, 22, 5, '#ebca96'); d(1, 9, 12, 2, '#ebca96'); d(2, 9, 8, 1, '#f8e3b8');
 }
 // 272: over the whole view on a windy day: the light gone brown, and sand in sheets across it.
 export function drawStorm(c, w, h, t) {

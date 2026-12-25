@@ -182,11 +182,11 @@ export function vaultGrid() {
 export const DUNE_SIGNS = {
   desert: [
     { x: 22, y: 7, kind: 'post', dir: 'right', text: 'East: the old caravan road. The coach company takes no responsibility beyond this post.' },
-    { x: 16, y: 13, kind: 'post', dir: 'down', text: 'South: the Ribs. Do not whistle.' },
+    { x: 16, y: 11, kind: 'post', dir: 'down', text: 'South: the Ribs. Do not whistle.' },
     { x: 31, y: 6, kind: 'notice', text: 'A surveyor\'s board: "North-east, a court of mirrors: go while the sun is up. South-west, the bones, and something that minds them. South-east, three stones that cannot agree. Each keeps a bronze disc, and the Gate south of here has three round holes. I am too old to run. You look quick."' },
     { x: 36, y: 10, kind: 'post', dir: 'down', text: 'South: the Buried Gate. Someone has added: and WATER, thank heaven, beyond it to the south-west.' },
     { x: 45, y: 9, kind: 'post', dir: 'right', text: 'East: the Mirror Court.' },
     { x: 44, y: 28, kind: 'post', dir: 'right', text: 'East: the Three Sisters. Read all of them before you believe one.' },
-    { x: 24, y: 31, kind: 'notice', text: 'Scratched on a plank: "Sweet water. Sit a while, it mends you. When the lamps go down in the west the sand\'s dead walk, and there is no shame in taking the coach."' },
+    { x: 22, y: 32, kind: 'notice', text: 'Scratched on a plank: "Sweet water. Sit a while, it mends you. When the lamps go down in the west the sand\'s dead walk, and there is no shame in taking the coach."' },
   ],
 };

@@ -35,6 +35,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 - **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
 - **Rows (10):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail.
 
+## dunes-sand.png, dunes-rock.png, dunes-palms.png, dunes-bits.png
+
+256 x 256, 256 x 304, 168 x 64, 160 x 16 (roadmap 273). The Dunes' ground, ridges, palms and small things, painted directly: what each part is, `art/README.md`, "The Dunes' land". Layout: `src/data/dunesLand.js`; drawn by `src/render/dunesLand.js`; first drawn by `tools/sprites/dunes_land.py`.
+
 ## ducks.png
 
 96 x 72 (roadmap 215). Frames are 24 x 24, facing right (mirrored in code), the last row of the duck (row 16) on the waterline; colours drawn in. Built by `tools/sprites/ducks.py`. The hull under the water and the ripples are drawn in code (`src/render/wildlife.js`).
@@ -236,7 +240,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## pieces.png
 
-2592 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 271, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
+2384 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 271, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
 
 ## Credits
 
@@ -247,6 +251,7 @@ Lit bombs use the bomb frames of placed.png.
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
 | birds.png, penstock.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
+| dunes-*.png | Hollowmere Farm (original, roadmap 273) | same as the game |
 | ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |

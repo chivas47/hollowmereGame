@@ -82,7 +82,7 @@ const skyHere = () => (underSky(mapNow()) ? G.S.weather : 'sun');
 // gradually (birds fly off or in, insects and frogs fade) instead of it all being swapped or cut at once.
 const faunaKey = () => `${mapNow()}-${G.S.day}`;
 export const faunaNow = () => fauna;
-export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 'cactus', 'driftwood', 'bones', 'twigs', 'mushrooms']);   // v278   // v276: for tools and tests (the birds on this map)
+export const TALL_COVER = new Set(['fern', 'tall', 'heather', 'bloom', 'scrub', 'thorn', 'cactus', 'driftwood', 'bones', 'twigs', 'mushrooms']);   // v278   // v276: for tools and tests (the birds on this map)
 const isWater = (x, y) => MAPS[mapNow()].grid[y]?.[x] === TILE.water;
 const isBirdGround = (x, y) => [TILE.grass, TILE.sand].includes(MAPS[mapNow()].grid[y]?.[x]);
 function spawn() {

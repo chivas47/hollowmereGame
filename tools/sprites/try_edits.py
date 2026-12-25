@@ -45,6 +45,7 @@ CASES = [
     ('a painted sheet', {'assets/sprites/animals.png': shade}, True, 'Nothing needed rebuilding'),
     ('a painted sheet on a wider canvas', {'assets/sprites/animals.png': wider}, False, 'animals.png is 104 x 216'),
     ('its script run over a painted sheet', {'assets/sprites/animals.png': shade}, True, 'kept assets/sprites/animals.png', 'animals.py'),
+    ('the Dunes repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('sand', 'rock', 'palms', 'bits')}, True, 'kept assets/sprites/dunes-rock.png', 'dunes_land.py'),   # 273
     ('its draft run over a painted guardian', {BOSS + 'tombking.png': shade}, True, 'kept art/guardians/tombking.png', 'guardian_draft.py', ('tombking',)),
 ]
 

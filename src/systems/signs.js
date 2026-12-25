@@ -55,7 +55,7 @@ function drawNotice(c, X, Y, snow) {
 addEntities(() => {
   const list = SIGNS[mapNow()];
   if (!list) return [];
-  const snow = today().season === 'Winter';
+  const snow = today().season === 'Winter' && !MAPS[mapNow()].land;   // 273: none falls on the Dunes
   return list.filter((s) => MAPS[mapNow()].grid[s.y][s.x] === SIGN).map((s) => ({
     y: s.y * T + 14,
     draw: (c) => (s.kind === 'notice' ? drawNotice(c, s.x * T, s.y * T, snow) : drawPost(c, s.x * T, s.y * T, s, snow)),

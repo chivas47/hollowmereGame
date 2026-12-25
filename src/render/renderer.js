@@ -33,6 +33,7 @@ import { drawRails } from './rails.js';
 import { SHORE_ART } from './shore.js';
 import { drawSea, isSea } from './sea.js';   // 210, 233
 import { drawPonds, isPond } from './ponds.js';   // 227
+import { drawRidges, sandGround } from './dunesLand.js';   // 273
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
@@ -88,6 +89,7 @@ function renderBackground(mapId, season) {
 // crownCtx(), when given).
 function paint(g, mapId, season, area, crownCtx) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
+  if (map.land) season = 'Summer';   // 273: the Dunes have one season: no snow on their road and boards, no autumn in their grass
   let tiles = area?.more;
   if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
   const { p, sheetGround } = paintGround(g, mapId, season, area ? tiles : null);
@@ -111,6 +113,7 @@ function paint(g, mapId, season, area, crownCtx) {
   drawRails(g, mapId, p, MW, area ? tiles : null);   // 220
   if (!map.base && !map.plan) drawPaving(g, mapId, p, area ? tiles : null);   // 205: the town's cobbles
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
+  const ridges = !!map.land && drawRidges(g, mapId);   // 273: the Dunes' ridges, cut whole
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), trees = [], elders = eldersOf(mapId).on;
   for (const [x, y] of tiles) {
@@ -123,6 +126,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave' && ROCKS[t] && hasTallRock(map.theme)) continue;   // roadmap 190: a band's rocks stand among everyone (systems/caveHeight.js)
     if (map.base === 'cave' && caveWall(map, x, y)) { if (!sheetGround) art(g, x, y, p); drawWallFace(g, x, y, moodOf(map.theme)?.rock?.base || PLAIN_STONE, (a, b) => caveWall(map, a, b), !!moodOf(map.theme)?.rock?.shapes?.includes('slab')); if (map.theme === 'catacomb') drawNiches(g, x, y, (a, b) => map.grid[b]?.[a]); if (t === TILE.caveWall) continue; }   // roadmap 190: walls rise over the floor; 204: the dead in them
     if (map.walled && t === TILE.rock) { drawQuarryWall(g, x, y, p, MW, MH); continue; }   // 235: the quarry's rock
+    if (ridges && t === TILE.sandstone) continue;
     if (t === TILE.water && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
     else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
@@ -153,7 +157,7 @@ function paintGround(g, mapId, season, only) {
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === TILE.caveWall || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
   else if (sheetGround) {
     drawTerrain(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
-      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only);
+      (x, y) => { if (groundOf(map, map.grid[y][x]) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only, map.land ? sandGround(g) : null);   // 273
   }
   return { p, sheetGround };
 }

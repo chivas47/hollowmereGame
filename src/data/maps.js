@@ -474,7 +474,7 @@ export const MAPS = {
     exits: {},
   },
   desert: {   // v64
-    name: 'The Dunes', salt: 29, grid: dunesGrid(coachEnd), ground: TILE.sand, dry: true, pool: 'oasis',   // 220: pool (render/banks.js)
+    name: 'The Dunes', salt: 29, grid: dunesGrid(coachEnd), ground: TILE.sand, dry: true, land: true, pool: 'oasis',   // 220: pool (render/banks.js)
     objects: [{ art: 'storefront', kind: 'oasis', x: 4, y: 2 }, { art: 'storefront', kind: 'casino', x: 15, y: 2 }, { art: 'board', x: 1, y: 7 }, { art: 'table', x: 12, y: 10 }],
     exits: {},
   },

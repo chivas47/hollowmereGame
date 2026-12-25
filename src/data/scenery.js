@@ -16,7 +16,7 @@ export const BIOMES = {
   woods:    { kinds: [['fern', 5], ['mushrooms', 2], ['leaves', 3], ['moss', 2], ['flowers', 1]], on: TILE.grass },
   highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: TILE.grass },
   shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: TILE.sand },
-  dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: TILE.sand },
+  dunes:    { kinds: [['scrub', 7], ['chips', 4], ['thorn', 2], ['cactus', 1], ['bones', 1]], on: TILE.sand },
   stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: TILE.stoneFloor },
   tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: TILE.grass },
 };
@@ -33,7 +33,7 @@ export const COVER = {
   grove:    { biome: 'woods', rate: 0.32, patch: 0.5 },
   mountain: { biome: 'highland', rate: 0.26, patch: 0.5 },
   beach:    { biome: 'shore', rate: 0.12, patch: 0.4 },
-  desert:   { biome: 'dunes', rate: 0.05, patch: 0.7 },
+  desert:   { biome: 'dunes', rate: 0.06, patch: 0.95 },
   digsite:  { biome: 'dunes', rate: 0.1, patch: 0.4 },
   quarry:   { biome: 'stone', rate: 0.12, patch: 0.3 },
   gloamwood: { biome: 'woods', rate: 0.3, patch: 0.5 },   // v303
