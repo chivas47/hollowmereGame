@@ -14,6 +14,7 @@ from guardian_sheet import W, H, COLS, ROWS, FOOT, ART
 SOURCE = f'{ART}/source'
 ORDER = ['step', 'step', 'step', 'step', 'gather', 'strike', 'open', 'strike2']
 NEAR = 2          # px the nearest foot stands below the middle of its feet
+STILL = [[0, 0], [1, 0]]   # marks that move nothing
 DIM = 0.7         # what shines, on the body under its light
 
 def shines(rules):
@@ -286,6 +287,8 @@ def fit(kind):
     if 'bare' in recipe: frames = [(n, without(img, recipe['bare'].get(n, []), recipe.get('closed', {}).get(n, []), recipe.get('fist')) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     cracks = recipe.get('cracks', [])   # a list when parts of the body move apart (an arm, a chest), each with marks of its own
     for part in cracks if isinstance(cracks, list) else [cracks]:
+        if isinstance(part['lines'], dict):   # drawn on each pose by itself, where a body changes shape (a gown): lines by pose
+            frames = [(n, cracked(img, {**recipe.get('crack', {}), **part, 'lines': part['lines'][n]}, STILL, STILL) if i >= COLS and n in part['lines'] else img) for i, (n, img) in enumerate(frames)]; continue
         at = part.get('marks', marks); frames = [(n, cracked(img, {**recipe.get('crack', {}), **part}, at['last'], at[n]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     if 'burns' in recipe: frames = [(n, recoloured(img, lit, [int(recipe['burns'][k:k + 2], 16) for k in (1, 3, 5)]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     dull = recipe.get('dull', 1)   # thrown open, it goes dark
