@@ -23,7 +23,7 @@ test("Thorne's hut is one room, like the hut outside", () => {
 });
 
 test('the folding screens stand on the floor and only the picture house has the cinema screen (194)', () => {
-  assert.ok(PIECES.screen.shape === 'screen' && !PIECES.screen.wall);
-  assert.ok(PIECES.cinema.shape === 'cinema' && PIECES.cinema.wall);
+  assert.ok(PIECES.screen && !PIECES.screen.wall);
+  assert.ok(PIECES.cinema.wall);
   assert.ok(piecesOf('esme').some((p) => p.k === 'screen' && !p.wall));
 });

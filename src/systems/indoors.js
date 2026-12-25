@@ -2,7 +2,7 @@
 // candles, the television) cut warm pools out of the dark. The farmhouse gets windows on its north wall, and
 // every window shows rain on the glass while it rains outside. The dark and the lights go through the lighting
 // engine (core/registry.js addDark, addLight); room walls hold the light back. Drawn only, never saved.
-// Sets G.indoorRain (render/interiors.js window art, audio/ambience.js) and G.fires (ambience's crackle).
+// Sets G.indoorRain (render/interiors.js windows, audio/ambience.js) and G.fires (ambience's crackle).
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
@@ -20,7 +20,7 @@ import { parsePlaceKey } from './world.js';
 const indoors = () => MAPS[mapNow()]?.base === 'house';
 // Where its door leads: a cottage's lane, a shop's street, the farm. The Oasis and the casino open onto the dunes.
 const outside = (id) => Object.values(MAPS[id]?.exits || {})[0]?.to;
-const shapeOf = (k) => PIECES[k]?.furn || PIECES[k]?.shape || k;
+const shapeOf = (k) => PIECES[k]?.furn || k;
 
 const houseWindows = () => houseWindowsFor(me());   // the farmhouse's windows for its current rooms
 
@@ -45,7 +45,7 @@ addUpdater(() => {
   G.fires = inside ? lightsHere().filter((l) => l.fire) : [];
 });
 
-// 231: what a room shows of the year (render/decor/seasons.js). Your own house you dress yourself; the desert has no
+// 231: what a room shows of the year (render/outlook.js). Your own house you dress yourself; the desert has no
 // seasons, and nobody there keeps the village's festivals.
 export function outlookOf(map, { day, weather }) {
   if (MAPS[map]?.base !== 'house') return null;

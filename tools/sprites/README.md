@@ -32,5 +32,6 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | terrain-*.png, soil.png, cave-*.png | `python3 tools/sprites/terrain.py assets/sprites` (run from the repo root: it reads the palettes in `src/data/seasons.js` and the cave colours in `src/render/tiles.js`) |
 | wallpapers.png, floors.png, room-shell.png | `python3 tools/sprites/rooms.py assets/sprites [preview.png]` (v220; a wallpaper's three rows and the shell 272) |
 | glow.png, bunting.png, pens.png, variants.png | `python3 tools/sprites/extras.py assets/sprites [preview.png]` (v220) |
+| rooms.png, rooms-dye.png (and src/data/roomArt.js) | built from `art/rooms/` by `python3 tools/sprites/build_art.py` (273; `art/README.md`, "Rooms"): never painted directly |
 | buildings.png, buildings-winter.png, buildings-night.png (and src/data/buildings.js) | built from `art/buildings/` by `python3 tools/sprites/build_art.py` (271; `art/README.md`, "Buildings"): never painted directly |
 

@@ -1,7 +1,7 @@
 # 267: makes the edits a painter makes, in a copy of the repository, and checks that each builds or is refused with
 # nothing lost (CI's Art workflow):
 #   python3 tools/sprites/try_edits.py
-import os, shutil, subprocess, sys, tempfile
+import glob, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -34,6 +34,11 @@ def wider(im): out = Image.new('RGBA', (im.width + 8, im.height)); out.paste(im,
 def warmer(im):   # a building's summer, winter and night warmer, its marks left alone
     marks = im.width * 3 // 4; out = shade(im); out.paste(im.crop((marks, 0, im.width, im.height)), (marks, 0)); return out
 
+def warmed(path):   # something indoors a shade warmer, its map (the last frame) left alone
+    fw = (int(re.search(r'\.(\d+)x\d+\.png$', path)[1]) + 2) * 16
+    def f(im): out = shade(im); out.paste(im.crop((im.width - fw, 0, im.width, im.height)), (im.width - fw, 0)); return out
+    return f
+
 def bigger(im):   # a building's canvas a tile wider and a tile deeper in each of its four frames
     fw = im.width // 4; out = Image.new('RGBA', (im.width + 64, im.height + 16))
     for i in range(4): out.paste(im.crop((i * fw, 0, i * fw + fw, im.height)), (i * (fw + 16), 0))
@@ -44,6 +49,7 @@ def both(*edits):
         return im
     return f
 
+ROOM = 'art/rooms/furniture/'
 PERSON, BOSS, HOUSE, CLEAR = 'art/person3/', 'art/guardians/', 'art/buildings/cottage.', (0, 0, 0, 0)
 FW = 96   # a cottage's frame
 CASES = [
@@ -68,6 +74,14 @@ CASES = [
     ('two chimneys marked', {HOUSE + 'ines.png': box(3 * FW + 30, 40, 2, 1, (255, 0, 255, 255))}, False, 'mark the chimney'),
     ('a mark in the wrong colour', {HOUSE + 'ines.png': box(3 * FW + 30, 40, 1, 1, (200, 0, 0, 255))}, False, 'not one of the marks'),
     ('a building sheet painted directly', {'assets/sprites/buildings.png': shade}, False, 'Out of step with art/', 'check_art.py'),
+    ('everything indoors a shade warmer', {'art/rooms/' + os.path.relpath(f, f'{ROOT}/art/rooms'): warmed(f) for f in glob.glob(f'{ROOT}/art/rooms/**/*.png', recursive=True)}, True, 'Rebuilt'),
+    ('a soft brush on a sofa', {ROOM + 'sofa.2x1.png': soft(30, 24)}, True, 'tidied art/rooms/furniture/sofa.2x1.png: 2'),
+    ('a sofa on a wider canvas', {ROOM + 'sofa.2x1.png': wider}, False, 'has frames of 64 x 48 side by side'),
+    ('a chair rubbed out', {ROOM + 'chair.1x1.png': box(0, 0, 48, 48, CLEAR)}, False, 'nothing is drawn in frame 1'),
+    ('a wrong colour on a map', {ROOM + 'chair.1x1.png': box(48 + 20, 20, 1, 1, (200, 0, 0, 255))}, False, 'not one of red ff0000'),
+    ('a map with its swatch rubbed out', {ROOM + 'chair.1x1.png': box(48, 0, 4, 4, CLEAR)}, False, 'the first swatch'),
+    ('a room sheet painted directly', {'assets/sprites/rooms.png': shade}, False, 'Out of step with art/', 'check_art.py'),
+    ('a map filled in from its swatches', {}, True, "take a room's colours", 'room_sheet.py', ('--map', 'counter')),
     ('its script run over a painted sheet', {'assets/sprites/animals.png': shade}, True, 'kept assets/sprites/animals.png', 'animals.py'),
     ('its draft run over a painted guardian', {BOSS + 'tombking.png': shade}, True, 'kept art/guardians/tombking.png', 'guardian_draft.py', ('tombking',)),
 ]

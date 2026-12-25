@@ -153,6 +153,10 @@ One 16 x 16 swatch per floor (192 x 16) and a column of three per wallpaper (192
 - **mat**: the doormat at the way out.
 - **shade**: laid where a floor or a wall's face meets a side wall, its left half on the left, its right half on the right.
 
+## rooms.png, rooms-dye.png
+
+Built from `art/rooms/`, one picture a thing: edit those (`art/README.md`, "Rooms"), never these. They have one layout, written to `src/data/roomArt.js`: everything that stands in a room, and which of its pixels take the room's colours.
+
 ## buildings.png, buildings-winter.png, buildings-night.png
 
 Built from `art/buildings/`, one picture a building: edit those (`art/README.md`, "Buildings"), never these. The three have one layout, written to `src/data/buildings.js`: the building in summer, in snow, and the glass that is lit at night.
@@ -267,6 +271,7 @@ Lit bombs use the bomb frames of placed.png.
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |
 | cave-*.png | Hollowmere Farm (original, v87, colours from the cave themes; redrawn v221) | same as the game |
 | wallpapers.png, floors.png, room-shell.png | Hollowmere Farm (original, v87; redrawn v220; walls and shell 272) | same as the game |
+| rooms.png, rooms-dye.png | Hollowmere Farm (original, v97 to 272; painted files 273) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |

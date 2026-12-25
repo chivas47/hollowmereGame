@@ -8,7 +8,7 @@ import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES } from '../data/seasons.js';
 import { drawQuarryWall } from './quarryWall.js';
-import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
+import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawTerrain, drawFlowers, drawProp, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { drawBuilding, coveredTiles } from './buildings.js';
 import { facing, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
@@ -19,6 +19,7 @@ import { PIECE } from '../data/setPieces.js';
 import { moodOf } from '../data/caveMood.js';
 import { drawNiches } from './crypts.js';   // 204
 import { ROCKS } from '../data/minerals.js';
+import { drawFixture } from './interiors.js';   // 273
 import { drawRoomTile } from './rooms.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
@@ -113,7 +114,7 @@ function paint(g, mapId, season, area, crownCtx) {
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), trees = [], elders = eldersOf(mapId).on;
   for (const [x, y] of tiles) {
-    if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
+    if (map.base === 'house') { drawFixture(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
     if (map.base === 'cave' && t === TILE.lairPiece && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => map.grid[y + dy]?.[x + dx] === TILE.ice)) { TILE_ART[TILE.ice](g, x, y, p); continue; }   // 263: a pillar standing in a sheet of ice
     if (map.base === 'cave' && (t === PIECE || t === TILE.lairPiece || t === TILE.lairPlate)) { if (map.theme) drawFloorPatch(g, x, y, map.theme); continue; }   // roadmap 167: its band's floor under a set-piece, which stands among everyone (190: systems/caveHeight.js); 263: and under a lair's (systems/lairs.js)

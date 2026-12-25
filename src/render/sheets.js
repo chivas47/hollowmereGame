@@ -1,7 +1,7 @@
 // v77: pixel art from PNG sprite sheets in assets/sprites/. A sheet is a grid of frames; a layered sheet has one
 // row band per layer drawn in grey, tinted at runtime to a palette (white = the colour, grey = its shades).
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
-// have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
+// have any (people, creatures, buildings and what stands in a room do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
 import { BIRDS_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
@@ -9,6 +9,7 @@ import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
+import { ROOM_ART_REVS } from '../data/roomArt.js';
 import { WALLPAPERS } from '../data/furniture.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
@@ -32,6 +33,7 @@ const CHECK = {
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
   ...BUILDING_REVS,   // 271
+  ...ROOM_ART_REVS,   // 273
   wallpapers: ['272', WALLPAPERS.length * 16, 48],   // 272: three rows, so an old one kept by a browser is not used
 };
 const tints = new Map();

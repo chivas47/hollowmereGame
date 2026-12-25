@@ -1,10 +1,10 @@
-# Editable art: people, monsters, guardians and buildings
+# Editable art: people, monsters, guardians, buildings and rooms
 
 The people (the farmer, every neighbour, the child), the monsters, the guardians and every building outdoors are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit those sheets (`person3-*.png`, `monsters.png`, `guardians.png`, `buildings*.png`) directly: the next build overwrites them.
 
 ## The loop
 
-1. All of it is full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`, guardians in `art/guardians/`, buildings in `art/buildings/`.
+1. All of it is full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`, guardians in `art/guardians/`, buildings in `art/buildings/`, furniture, rugs and everything else indoors in `art/rooms/`.
 2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames, a building's by whole tiles). Zoom in a lot; one pixel is one game pixel.
 3. Rebuild, from the repository's root (needs Python 3 and Pillow, `pip install pillow`). One command, whatever you changed:
 
@@ -134,6 +134,28 @@ Each file is **four frames of the same size, side by side**:
 - **A new building** needs a picture named after its key (`buildingKey` in `src/render/buildings.js`): copy the nearest one. `tests/houses.test.mjs` says which is missing.
 - **See them all:** `node tools/homes_sheet.mjs` draws every neighbour's home in summer, in snow, at night, in a storm and inside, into `polish/homes/`.
 
+## Rooms: `art/rooms/` (roadmap 273)
+
+Everything that stands, lies or hangs indoors, in the neighbours' homes, the shops and the farmhouse. Paint one sofa and every sofa in the valley changes, each still in its room's own colours. The folders are only to find things by: `furniture/`, `rugs/`, `pictures/` (paintings, maps, trophies, signs, films) and `things/` (what stands on tables, shelves and window sills).
+
+A file is `<what>.<tiles wide>x<tiles high>.png`, as `sofa.2x1.png`. Inside it, side by side, are frames of the thing's size **plus one clear tile all round**, so set your editor's grid to 16 px. The room beyond the thing is yours to use: a wardrobe reaches up into the tile above it.
+
+| Frame | What to paint |
+|---|---|
+| all but the last | the thing, in ordinary colours. Most have one; a stove or a candle has two or more, shown in turn |
+| the last: its map | which pixels take a room's colours: **red** `#ff0000` its first colour, **blue** `#0000ff` its second, **green** `#00ff00` the glass of a window. Clear: always as painted |
+
+- **The two swatches** in the top left corner of the map (4 x 4 px each) are the colours the picture is painted in, first and second. A room's colour takes the swatch's place, and every lighter or darker shade of it follows. Repaint a sofa in another colour? Paint the swatch that colour too.
+- **To fill in the map by itself** after a repaint: `python3 tools/sprites/room_sheet.py --map sofa` marks every pixel that is a shade of a swatch. Look it over: a brass knob on a brown drawer may need rubbing out.
+- **Other sizes are made for you.** A counter seven tiles long is the three-tile one with its middle tile repeated, so the ends are always whole. If a size looks wrong, paint it: add `counter.7x1.png` and it is used from then on. Rugs too: `rug.<pattern>.<w>x<h>.png`.
+- **Names after the dot** are kinds of the same thing: `chair.up` (its back to you), `bed.cot`, `painting.wedding`. `.bare` is the thing without what a room can put there: the stove with no pot, the shelf with no jars. `flowers.*`, `thing.vase.*` and `sill.*` are by season or festival.
+- **Laid over the thing** at the same place: `quilt.*` on a bed, `books.*` in a bookcase, `hang.*` on a rail, `cloth` on a table.
+- **A film** (`film.*`) is a scene and, second, what crosses it, standing at the left edge.
+- Shadows are see-through black and shines see-through white; anything else is made solid or clear when you build.
+- **Painted elsewhere:** the furniture you can buy, which some rooms also use (`assets/sprites/furniture.png`), and walls, floors and doorways (`wallpapers.png`, `floors.png`, `room-shell.png`). **Drawn in code**, as they are never still: the view through a window, rain on it, festival garlands.
+
+Then `python3 tools/sprites/build_art.py`. A frame of another size, an empty frame or a wrong colour on a map is refused, with the file and the pixel named. `node tools/decor_sheet.mjs` shows everything beside the words a player reads.
+
 ## For whoever works on the scripts
 
-`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py`, `monsters.py`, `guardian_sheet.py` and `building_sheet.py` build the sheets and write their layouts to `src/data/` (`personSheet3.js`, `monsterSheet.js`, `guardianSheet.js`, `buildings.js`). `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.
+`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py`, `monsters.py`, `guardian_sheet.py`, `building_sheet.py` and `room_sheet.py` build the sheets and write their layouts to `src/data/` (`personSheet3.js`, `monsterSheet.js`, `guardianSheet.js`, `buildings.js`). `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.

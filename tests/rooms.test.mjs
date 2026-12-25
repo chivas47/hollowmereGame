@@ -10,7 +10,6 @@ import { TILE } from '../src/data/tiles.js';
 import { WALLPAPERS, FLOORS } from '../src/data/furniture.js';
 import { DECOR_SHEETS } from '../src/data/sprites.js';
 import { drawRoomTile, wallFace } from '../src/render/rooms.js';
-import { drawRug } from '../src/render/interiors.js';
 import '../src/systems/venues.js';
 
 const size = (name) => { const b = readFileSync(new URL(`../assets/sprites/${name}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -55,15 +54,4 @@ test('every tile of every room is painted, sheets or no sheets, inside its own s
     assert.ok(g.rects.length, `${id} ${x},${y} is left bare`);
     for (const [a, b, w, h] of g.rects) assert.ok(a >= x * 16 && b >= y * 16 && a + w <= x * 16 + 16 && b + h <= y * 16 + 16, `${id} ${x},${y} paints over a neighbour`);
   }));
-});
-
-test('every rug keeps to its tiles, in both its colours, at whole pixels', () => {
-  for (const [id, plan] of Object.entries({ ...INTERIORS, ...VENUES })) for (const rug of plan.rugs || []) {
-    const g = recorder(), [x, y, w, h, [a, b]] = rug; drawRug(g, rug);
-    for (const [u, v, rw, rh] of g.rects) {
-      assert.ok([u, v, rw, rh].every(Number.isInteger) && rw > 0 && rh > 0, `${id}: rug at ${x},${y} paints ${[u, v, rw, rh]}`);
-      assert.ok(u >= x * 16 && v >= y * 16 && u + rw <= (x + w) * 16 && v + rh <= (y + h) * 16, `${id}: rug at ${x},${y} spills over`);
-    }
-    for (const col of [a, b]) assert.ok(g.rects.some((q) => q[4] === col), `${id}: rug at ${x},${y} lost ${col}`);
-  }
 });

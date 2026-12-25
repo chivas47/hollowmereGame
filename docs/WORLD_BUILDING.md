@@ -41,40 +41,41 @@ A place feels real when:
    neighbour away).
 5. **It changes.** Seasons, weather, time of day and the player's work show on the map: lit windows at night,
    snow on roofs, a bridge you rebuilt, a shop that opens after a town project.
-6. **It is ours.** Original names, layouts and art, drawn in code (PROJECT_INSTRUCTIONS rule 1). Stardew is
+6. **It is ours.** Original names, layouts and art (PROJECT_INSTRUCTIONS rule 1). Stardew is
    the counterpart for roles and scale (how many villagers, how far a walk), never for a map's shape.
 
 ## Decor indoors
 
 A note ("A wedding photograph, in a frame he made") is a promise: the art has to show it (roadmap 229). A piece in a
 floor plan (`data/interiors.js`, `data/venues.js`) has a kind, which says how it is built, and one of these says what
-makes this one different. All of them live in `src/render/decor/`.
+makes this one different. Each is a picture in `art/rooms/` (roadmap 273; how to paint one: `art/README.md`, "Rooms").
 
-| Option | For | Add a new one in |
+| Option | For | Its picture |
 |---|---|---|
-| `top: ['kettle', 'cup']` | things on or in a piece, left to right, two to a tile at most. A list of lists is rows: each shelf of a pantry, or back to front on a deep table | `things.js` |
-| `quilt: 'hexagons'` | what lies on a bed | `quilts.js` |
-| `hang: 'thyme'` | what dries on a rail of herbs or hangs on nets | `hangs.js` |
-| `books: 'atlases'` | whose books a bookcase holds | `books.js` |
-| `pic: 'wedding'` | a picture of its own: paintings, maps, trophies, blackboards, signs, and things that are one of a kind | `paintings.js`, `charts.js`, `trophies.js`, `boards.js`, `hung.js`, `stands.js` (on the floor) |
+| `top: ['kettle', 'cup']` | things on or in a piece, left to right, two to a tile at most. A list of lists is rows: each shelf of a pantry, or back to front on a deep table | `thing.kettle.1x1.png` |
+| `quilt: 'hexagons'` | what lies on a bed | `quilt.hexagons.1x2.png` |
+| `hang: 'thyme'` | what dries on a rail of herbs or hangs on nets | `hang.thyme.1x1.png` |
+| `books: 'atlases'` | whose books a bookcase holds | `books.atlases.2x1.png` |
+| `pic: 'wedding'` | a picture of its own: paintings, maps, trophies, blackboards, signs, and things that are one of a kind | `<kind>.wedding.1x1.png` |
 | `plain: true` | the kind's own drawing already shows what the note says, or the note promises nothing to see | |
 
 To add decor:
 
 1. Look for what you need: `node tools/decor_sheet.mjs --only things` draws every thing, quilt and hanging by name. Reach
    for `top`, `quilt` or `hang` before a `pic`: they work in every room and in every colour.
-2. If it is not there, add one function to the table above. No other code changes. `parts.js` has letters, skies, hills
-   and trees to share. A kind of piece that never held anything needs a line in `SURFACE` (`decor/index.js`).
+2. If it is not there, paint one: copy the nearest file in `art/rooms/`, name it as in the table above and run
+   `python3 tools/sprites/build_art.py`. No code changes. A kind of piece that never held anything needs a line in
+   `SURFACE` (`render/interiors.js`); a new kind of furniture needs a picture and a line in `PIECES` (`data/interiors.js`).
 3. Name it in the floor plan, with the note.
 4. `node tools/decor_sheet.mjs --rooms nell` (seconds) draws every piece of the room beside its note. Cover the words:
    if you cannot tell what it is, it is not done.
-5. `node --test tests/decor.test.mjs`. It fails when a note has nothing to show it, a name is not drawn, an option is
-   ignored by the piece it is on, things are crammed or fall off, or two pictures are the same.
+5. `node --test tests/decor.test.mjs`. It fails when a note has nothing to show it, a picture is missing, an option is
+   ignored by the piece it is on, or things are crammed or fall off.
 
 **The year (roadmap 231).** Windows, hearths, `flowers` pots and vases follow the date by themselves, with nothing to set in
-the plan: `systems/indoors.js` works out `G.outlook` for each view and `render/decor/seasons.js` draws from it. The view
-outside is by season (sand and a cactus in the desert), `SILLS`, `POTS` and `POSY` hold a season's plants, and `DRESS` holds
-one entry per festival: what hangs on its garland and what stands on the sill. **A new festival needs an entry in `DRESS`**;
+the plan: `systems/indoors.js` works out `G.outlook` for each view. The view outside is by season (sand and a cactus in the
+desert) and drawn by `render/outlook.js`; plants are pictures named for the season (`sill.spring.1`, `flowers.autumn`,
+`thing.vase.winter`). **A new festival needs a garland in `DRESS`** (`render/outlook.js`) **and a picture for the sill**, `sill.<festival>`;
 the tests fail without one. Rooms are dressed from `DRESS_DAYS` before the festival (`data/festivals.js`), except the
 farmhouse and the desert. A sill's plant goes by the window's column: every third column stays bare.
 `node tools/decor_sheet.mjs --only seasons` draws every season and festival on one sheet.
