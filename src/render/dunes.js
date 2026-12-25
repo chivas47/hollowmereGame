@@ -34,7 +34,7 @@ export function drawBlown(c, w, h, t) {
     r(c, Math.round(x), Math.round(y + Math.sin(t * 0.8 + i) * 4), n, 1, `rgba(255,240,200,${0.16 + (i % 3) * 0.07})`);
   }
 }
-// 272: over the whole view on a windy day: the light gone brown, and sand in sheets across it.
+// 279: over the whole view on a windy day: the light gone brown, and sand in sheets across it.
 export function drawStorm(c, w, h, t) {
   r(c, 0, 0, w * T, h * T, 'rgba(176,116,54,.36)');
   for (let i = 0; i < 260; i++) {
@@ -42,7 +42,7 @@ export function drawStorm(c, w, h, t) {
     r(c, Math.round(x), Math.round(y + Math.sin(t * 1.4 + i) * 6), n, i % 4 ? 1 : 2, `rgba(255,232,180,${0.16 + (i % 3) * 0.09})`);
   }
 }
-// 272: the dark the Sunless King wears until the sun finds him, coming off him in rags.
+// 279: the dark the Sunless King wears until the sun finds him, coming off him in rags.
 export function drawKing(c, m, top, t) {
   if (!m.shade) return;
   for (let i = 0; i < 34; i++) { const a = i * 2.4 + t * (0.6 + (i % 3) * 0.2), q = 16 + (i % 4) * 5, u = (i * 0.37 + t * 0.5) % 1, n = 6 - (i % 3); r(c, Math.round(m.x + Math.cos(a) * q) - 3, Math.round(m.y - top * 0.45 + Math.sin(a) * q * 1.1 - u * 10) - 3, n, n, `rgba(8,5,18,${0.8 - u * 0.5})`); }

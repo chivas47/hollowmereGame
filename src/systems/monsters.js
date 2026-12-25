@@ -478,7 +478,7 @@ function defeat(m) {
 // v396: resolved, the hit has been through systems/status/combat.js already (damage over time, reflection).
 export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = false) {
   if (!slimes.includes(m) || untouchable(m)) return;   // v253: a burrower under the floor
-  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 272: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
+  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 279: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
   if (m.hidden || m.shell) {   // v253: the first hit only cracks a mimic's shell
     wake(m); m.shell = false; m.hurt = 0.25;
     emit('monster:crack', { x: m.x, y: m.y });

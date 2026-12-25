@@ -19,6 +19,7 @@ await page.goto('http://game.local/index.html');
 await page.waitForTimeout(1500);
 const out = await page.evaluate(async () => {
   const { PROP_ART } = await import('/src/render/tiles.js');
+  const { YARD_PARTS } = await import('/src/render/graveyard.js');
   const { PIECES_SHEET } = await import('/src/data/sprites.js');
   const { WATER, BRIDGE_H, BRIDGE_V } = await import('/src/data/hollow.js');
   const { POOL } = await import('/src/data/floors.js');
@@ -75,8 +76,7 @@ const out = await page.evaluate(async () => {
     if (n === 'sinkhole') return over(n, (x, y) => draw(SINKHOLE, x, y, SAND), (x, y) => draw(SAND, x, y));
     if ((m = n.match(/^slag(\d)$/))) return draw(COOLED, ...at(+m[1]));
     if ((m = n.match(/^tussock(\d)$/))) return draw('ᛒ', ...at(+m[1]));
-    if ((m = n.match(/^mound(\d)$/))) return draw('ᛗ', ...at(+m[1]));
-    if ((m = n.match(/^flags(\d)$/))) return draw('ᛜ', ...at(+m[1]));
+    if (YARD_PARTS[n]) { g.clearRect(0, 0, 16, 16); YARD_PARTS[n](g, 0, 0); return Array.from(g.getImageData(0, 0, 16, 16).data); }   // 272
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it

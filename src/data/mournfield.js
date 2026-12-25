@@ -53,6 +53,19 @@ const YARD_KEYS = ['gate', 'tomb', 'lamps', 'loose', 'hoard'];
 export const cleanYard = (y) => Object.fromEntries(YARD_KEYS.map((k) => [k, !!y?.[k]]));
 export const freshYard = () => cleanYard();
 export const inWard = (ward, x, y) => { const [a, b, c, d] = YARD.wards[ward]; return x >= a && x <= c && y >= b && y <= d; };
+// 272: each ward buries in its own way: the stones its graves have (names in data/sprites.js GRAVE_SHEET) and what lies over
+// them (render/graveyard.js: 0 turned earth, 1 grown green, 2 kerb and gravel, 3 a ledger stone). A name twice is met twice as often.
+export const BURIALS = {
+  rows: { stones: ['slab', 'slabCross', 'slabSkull', 'slabTwin', 'slabLean', 'crossStone', 'slab', 'crossCeltic', 'slabBroken'], plots: [0, 1, 1, 2] },
+  vaults: { stones: ['obelisk', 'urn', 'angel', 'crossCeltic', 'slabSkull'], plots: [2, 3] },
+  paupers: { stones: ['crossWood', 'crossWoodLean', 'fieldstone', 'crossWood', 'fieldstone', 'crossStone'], plots: [0, 1] },
+  sunken: { stones: ['slabLean', 'slabBroken', 'crossWoodLean', 'fieldstone', 'slabLean', 'crossStone'], plots: [1, 0, 1] },
+  court: { stones: ['slabCross', 'obelisk', 'crossCeltic', 'urn'], plots: [3, 2] },
+};
+export function graveAt(x, y) {
+  const w = BURIALS[Object.keys(BURIALS).find((k) => inWard(k, x, y))] || BURIALS.rows, h = Math.imul(x * 92821 + y * 68917 + 5, 1597334677) >>> 7;
+  return { stone: w.stones[h % w.stones.length], plot: w.plots[(h >>> 9) % w.plots.length] };
+}
 // What a plain headstone says, picked by its place.
 export const EPITAPHS = [
   'The name is worn away. Under it: "Loved."', '"TAM OSGOOD, ferryman. Paid his own fare."', '"Here lie two who would not be parted." There is only one name.',

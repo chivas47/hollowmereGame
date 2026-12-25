@@ -243,7 +243,7 @@ export const MONSTERS = {
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Tomb King raises its sceptre, and the dead of its court climb out of the sand!', 'The Tomb King casts down its sceptre, and the whole tomb wakes!'] },
     loot: [['umbrite', 1, 4, 8], ['gold', 1, 6, 10], ['boneshard', 0.5, 4, 8]] },
 
-  // 272: the Sunless King, at the foot of the Sunless Stair (systems/sunstair.js runs his fight: the light, the mirrors,
+  // 279: the Sunless King, at the foot of the Sunless Stair (systems/sunstair.js runs his fight: the light, the mirrors,
   // the dead he calls). Not a `boss`: he has no lair, statue or gear roll; what he leaves is the Sunbrand and a chest.
   // About half a guardian's health, because he can be struck only while the light is on him (data/sunstair.js king.open).
   sunlessking: { name: 'The Sunless King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 260, lives: 'Lies at the foot of the Sunless Stair, under the Dunes. Not still.',

@@ -9,11 +9,12 @@ import { addWorldUpdater, addInteraction, addEntities, addLight } from '../core/
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { HEADSTONE } from '../data/duskmarch.js';
-import { YARD, SIDES, YEW, RUIN, MOURNER, COURT_GATE, COURT_GATE_OPEN, TOMB, TOMB_OPEN, OPEN_GRAVE, NAMED, epitaphAt } from '../data/mournfield.js';
+import { YARD, SIDES, MOURNER, COURT_GATE, COURT_GATE_OPEN, TOMB, TOMB_OPEN, OPEN_GRAVE, NAMED, epitaphAt } from '../data/mournfield.js';
 import { ITEMS } from '../data/items.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { visible } from '../render/views.js';
-import { drawYew, drawRuin, drawMourner } from '../render/graveyard.js';
+import { standing, drawStanding, TALL, CASTS } from '../render/graveyard.js';
+import { casterOf } from './castshadows.js';
 import { raise, alive } from './catacombs.js';
 import { addItem } from './quality.js';
 import { lightAt } from './lighting.js';
@@ -81,19 +82,21 @@ addWorldUpdater((dt) => {
   }
 });
 
-// ---- what stands ----
-const TALL = { [YEW]: 2, [RUIN]: 2, [MOURNER]: 1 };   // tiles each covers above its own
+// ---- what stands (272: graveyard.png; render/graveyard.js standing() says what a tile stands up) ----
 addEntities(() => {
   if (mapNow() !== ID) return [];
   const v = visible(), g = MAPS[ID].grid, out = [], snow = dateParts(G.S.day).season === 'Winter', feet = [G.S, G.P2].filter((f) => f?.map === ID);
-  const x1 = Math.ceil((v.x + v.w) / T), y1 = Math.ceil((v.y + v.h) / T) + 2;
+  const now = { lit: G.S.time >= YARD.lampsFrom, sides: run.sides };
+  const x1 = Math.ceil((v.x + v.w) / T), y1 = Math.ceil((v.y + v.h) / T) + 3;
   for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
-    const t = g[y]?.[x], tall = TALL[t];
-    if (!tall) continue;
-    const hid = feet.some((f) => Math.abs(f.x - x * T - 8) < 13 && f.y > (y - tall) * T && f.y < y * T + 10), k = YARD.mourners.findIndex((m) => m.x === x && m.y === y);
-    out.push({ y: y * T + 13, draw: (c) => {
+    const up = standing(g, x, y, now);
+    if (!up) continue;
+    const t = g[y][x], tall = TALL[t], X = x * T + 8, Y = y * T + 13;
+    const hid = tall && feet.some((f) => Math.abs(f.x - X) < 13 && f.y > (y - tall) * T && f.y < y * T + 10);
+    const turning = t === MOURNER ? run.turning[YARD.mourners.findIndex((m) => m.x === x && m.y === y)] : 0;
+    out.push({ y: Y, ...(CASTS[t] ? { shadow: casterOf(CASTS[t], X, Y) } : {}), draw: (c) => {
       c.save(); if (hid) c.globalAlpha *= SEE_THROUGH;
-      if (t === YEW) drawYew(c, x, y, snow); else if (t === RUIN) drawRuin(c, x, y, g[y][x - 1] === RUIN || g[y][x + 1] === RUIN, snow); else drawMourner(c, x, y, run.sides[k], run.turning[k]);
+      drawStanding(c, x, y, up, snow, turning ? Math.round(Math.sin(turning * 40)) : 0);   // it grinds as it goes round
       c.restore();
     } });
   }
@@ -102,6 +105,6 @@ addEntities(() => {
 addLight(({ mapId, minute }) => {
   if (mapId !== ID) return null;
   const { alpha } = lightAt(minute), at = (x, y, r, rgb, flick) => ({ x, y, r, cut: 0.8, flick, rate: 6, ph: (x * 0.7 + y * 0.3) % 6.283, glow: { rgb, a: 0.1 + 0.35 * alpha, r: r * 0.8 } });
-  return [...(minute >= YARD.lampsFrom ? YARD.lamps.map(([x, y]) => at(x * T + 8, y * T + 3, 58, '190,210,150', 0.08)) : []),
-    ...YARD.mourners.map(({ grave: [x, y] }) => at(x * T + 13, y * T + 8, 30, '255,190,110', 0.3))];
+  return [...(minute >= YARD.lampsFrom ? YARD.lamps.map(([x, y]) => at(x * T + 8, y * T - 14, 62, '190,210,150', 0.08)) : []),
+    ...YARD.mourners.map(({ grave: [x, y] }) => at(x * T + 13, y * T + 4, 30, '255,190,110', 0.3))];
 });

@@ -7,10 +7,15 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addLayer } from '../core/registry.js';
+import { addWorldUpdater, addInteraction, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { drawMood } from '../render/dusk.js';
+import { THICKET, thicketAt, drawThicket } from '../render/thicket.js';
+import { visible } from '../render/views.js';
+import { SEE_THROUGH } from '../data/caveHeight.js';
+import { dateParts } from '../core/time.js';
+import { casterOf } from './castshadows.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { MONSTERS } from '../data/monsters.js';
 import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT, WEED_DROPS } from '../data/duskmarch.js';
@@ -70,6 +75,22 @@ addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   if (item === 'sword' || MAPS[mapId]?.grid[ty]?.[tx] !== WEED) return false;
   notify('Thick weeds block the way. Swing your weapon (slot 5) to cut through.');
   return true;
+});
+
+// 272: the weeds and dead trees stand among everyone (thicket.png); a tree goes faint while it hides a farmer.
+addEntities(() => {
+  const id = mapNow();
+  if (!DUSK_MAPS.includes(id)) return [];
+  const v = visible(), g = MAPS[id].grid, out = [], snow = dateParts(G.S.day).season === 'Winter', feet = [G.S, G.P2].filter((f) => f?.map === id);
+  const x1 = Math.ceil((v.x + v.w) / T) + 1, y1 = Math.ceil((v.y + v.h) / T) + 3;
+  for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
+    const t = g[y]?.[x];
+    if (!THICKET.has(t)) continue;
+    const tree = t === TILE.deadTree, X = x * T + 8, Y = y * T + 13, name = thicketAt(t, x, y);
+    const hid = tree && feet.some((f) => Math.abs(f.x - X) < 14 && f.y > (y - 3) * T && f.y < y * T + 10);
+    out.push({ y: Y, shadow: casterOf(tree ? 'deadTree' : 'weeds', X, Y), draw: (c) => { c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; drawThicket(c, x, y, name, snow); c.restore(); } });
+  }
+  return out;
 });
 
 // ---- creatures ----

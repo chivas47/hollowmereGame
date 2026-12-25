@@ -1,131 +1,177 @@
-// Roadmap 263: the art of the guardians' lairs (systems/lairs.js): the pieces that help you, the ground marked for a blow,
-// and how a guardian stands. In code, 16 px tiles, as the mines' other pieces are. PIECES by boss, LOOKS by mark: a new
-// fight adds a row to each (tests/lairs.test.mjs fails until its piece has one).
+// Roadmap 263, redrawn in 272: the art of the guardians' lairs (systems/lairs.js): the pieces that help you, the ground
+// marked for a blow and what the blow leaves, the chains, and how a guardian stands. The pictures are painted sheets,
+// lair.png and lair-fx.png (data/sprites.js LAIR_SHEET, LAIR_FX; tools/sprites/lairs.py); here is which one is shown and
+// where. A new fight adds a row to lair.png and, for a mark of its own, one to LOOKS (tests/lairs.test.mjs).
 import { r } from './pixel.js';
 import { drawDazed } from './sprites.js';
 import { headOf } from './guardianArt.js';
+import { sheet, ready } from './sheets.js';
+import { LAIR_SHEET, LAIR_FX } from '../data/sprites.js';
 
 const now = () => performance.now() / 1000;
 const O = '#1a1410';
 // A glint over a piece that can be used: a small gold spark, so it reads across a dark room.
 const glint = (c, x, y, t) => { const p = Math.round(Math.sin(t * 4)); r(c, x - 1, y - p, 2, 2, '#fff1b8'); r(c, x, y - 1 - p, 1, 4, '#ffd25a'); r(c, x - 2, y - p, 4, 1, '#ffd25a'); };
 
-// Each: (c, x, y, k, t): x the middle, y the foot, k how far it has recovered (1: ready), t seconds.
-export const PIECES = {
-  rootgnawer(c, x, y, k) {   // a thick root down from the roof, stones caught in it; cut, a stub growing back
-    const len = Math.round(6 + 24 * k), top = y - 36;
-    r(c, x - 5, top, 10, 4, '#2c1e12'); r(c, x - 3, top, 6, len, O); r(c, x - 2, top, 4, len - 1, '#6a4a30'); r(c, x - 2, top, 1, len - 1, '#8a6644');
-    for (let i = 5; i < len - 3; i += 6) { r(c, x + (i % 4 ? 2 : -5), top + i, 3, 1, '#6a4a30'); r(c, x - 1, top + i, 2, 1, '#4a3220'); }
-    if (k >= 1) { r(c, x - 7, top + 4, 6, 6, O); r(c, x - 6, top + 5, 4, 4, '#8a8078'); r(c, x - 6, top + 5, 3, 1, '#b0a69a'); r(c, x + 2, top + 9, 6, 6, O); r(c, x + 3, top + 10, 4, 4, '#7a7068'); r(c, x + 3, top + 10, 2, 1, '#b0a69a'); }
-    r(c, x - 6, y - 5, 12, 5, O); r(c, x - 5, y - 4, 10, 3, '#5a4028'); r(c, x - 4, y - 5, 3, 1, '#8a6644');   // where it goes into the floor
-  },
-  mossmother(c, x, y, k, t) {   // an iron wheel on a stone post; it creeps back round as the sluice fills
-    r(c, x - 4, y - 9, 8, 9, O); r(c, x - 3, y - 8, 6, 7, '#5a7470'); r(c, x - 3, y - 8, 6, 1, '#8aa8a0');
-    const a = (1 - k) * Math.PI * 2;
-    for (let i = 0; i < 16; i++) { const b = (i / 16) * Math.PI * 2; r(c, Math.round(x + Math.cos(b) * 7) - 1, Math.round(y - 15 + Math.sin(b) * 7) - 1, 3, 3, O); }
-    for (let i = 0; i < 16; i++) { const b = (i / 16) * Math.PI * 2; r(c, Math.round(x + Math.cos(b) * 7), Math.round(y - 15 + Math.sin(b) * 7), 1, 1, k >= 1 ? '#d89a5a' : '#8a6a4a'); }
-    for (let i = 0; i < 3; i++) for (let n = -6; n <= 6; n++) r(c, Math.round(x + Math.cos(a + i * Math.PI / 3) * n), Math.round(y - 15 + Math.sin(a + i * Math.PI / 3) * n), 1, 1, '#b0744a');
-    if (k >= 1) r(c, x - 1, y - 4 + Math.floor(t * 3) % 4, 1, 2, '#8ad0e0');   // it drips: there is water behind it
-  },
-  rimehorn(c, x, y, k) {   // a pillar of blue stone, the icicles on it growing back
-    r(c, x - 8, y - 34, 16, 35, '#1c2a3a'); r(c, x - 7, y - 33, 14, 33, '#6a86a4'); r(c, x - 7, y - 33, 3, 33, '#8aa8c4'); r(c, x + 4, y - 33, 3, 33, '#4c6480');
-    r(c, x - 8, y - 35, 16, 4, '#1c2a3a'); r(c, x - 7, y - 34, 14, 3, '#8aa8c4'); r(c, x - 8, y - 3, 16, 3, '#4c6480');
-    if (k < 1) { r(c, x - 3, y - 24, 1, 9, '#1c2a3a'); r(c, x - 2, y - 16, 3, 1, '#1c2a3a'); r(c, x + 1, y - 16, 1, 6, '#1c2a3a'); }
-    for (const [dx, n] of [[-8, 13], [-5, 18], [-2, 11], [1, 20], [4, 14], [7, 17]]) { const h = Math.round(n * k * (k < 1 ? 0.6 : 1)); if (h > 0) { r(c, x + dx - 1, y - 31, 3, Math.ceil(h * 0.5), '#b8d8f0'); r(c, x + dx, y - 31, 1, h, '#ffffff'); } }
-  },
-  boneabbot(c, x, y, k) {   // a tall candle on an iron stand
-    r(c, x - 5, y - 2, 10, 2, O); r(c, x - 1, y - 14, 2, 13, '#3a3438'); r(c, x - 4, y - 15, 8, 2, '#5a5258');
-    const h = 4 + Math.round(7 * k); r(c, x - 3, y - 15 - h, 6, h, O); r(c, x - 2, y - 14 - h, 4, h - 1, '#e8dcc0'); r(c, x - 2, y - 14 - h, 1, h - 1, '#fff8e4');
-  },
-  emberwyrm(c, x, y, k) {   // a wide stone basin, filling from a drip
-    r(c, x - 8, y - 11, 16, 11, O); r(c, x - 7, y - 10, 14, 9, '#6a4a44'); r(c, x - 7, y - 4, 14, 3, '#4e3430'); r(c, x - 8, y - 13, 16, 4, O); r(c, x - 7, y - 12, 14, 2, '#8a645a');
-    if (k > 0.15) { const w = Math.round(12 * Math.min(1, k)); r(c, x - w / 2, y - 12, w, 2, '#3a8aa8'); r(c, x - w / 2, y - 12, Math.round(w / 2), 1, k >= 1 ? '#c8f0ff' : '#5ab0c8'); }
-  },
-  prismgolem(c, x, y, k, t) {   // a clear crystal as tall as you, clouded once it has bent the light
-    const [lo, md, hi] = k >= 1 ? ['#9ab8e8', '#d8e8ff', '#ffffff'] : ['#4a4460', '#6a6088', '#8a80a8'];
-    for (let i = 0; i < 26; i++) { const w = i < 7 ? 2 + i : i > 21 ? 9 - (i - 21) : 9; r(c, x - Math.ceil(w / 2) - 1, y - 28 + i, w + 2, 1, O); r(c, x - Math.ceil(w / 2), y - 28 + i, w, 1, md); r(c, x - Math.ceil(w / 2), y - 28 + i, Math.max(1, w >> 2), 1, hi); r(c, x + Math.floor(w / 2) - 2, y - 28 + i, 2, 1, lo); }
-    r(c, x - 7, y - 3, 14, 3, '#4a3e6a'); if (k >= 1) r(c, x - 2, y - 24 + Math.floor(t * 8) % 18, 4, 1, ['#ffd0f0', '#d0ffe8', '#fff0c0'][Math.floor(t * 2) % 3]);
-  },
-  tombking(c, x, y, k) {   // a bronze plate in the floor, spear holes in it; sunk until it rises again
-    const up = k >= 1; r(c, x - 7, y - 13, 14, 13, '#5a4224'); r(c, x - 6, y - (up ? 13 : 12), 12, 11, up ? '#c89a4a' : '#8a6a3a'); if (up) { r(c, x - 6, y - 13, 12, 1, '#f0d088'); r(c, x - 6, y - 3, 12, 1, '#8a6428'); }
-    for (const [a, b] of [[-4, -10], [2, -10], [-1, -8], [-4, -5], [2, -5]]) r(c, x + a, y + b, 2, 2, '#2a1c10');
-  },
-  drownedregent(c, x, y, k, t) {   // a green bronze bell in a stone frame
-    r(c, x - 8, y - 25, 3, 25, O); r(c, x + 5, y - 25, 3, 25, O); r(c, x - 7, y - 24, 1, 24, '#7a9088'); r(c, x + 6, y - 24, 1, 24, '#7a9088'); r(c, x - 9, y - 27, 18, 4, O); r(c, x - 8, y - 26, 16, 2, '#6a7e72');
-    const s = k < 1 && k > 0 ? Math.round(Math.sin(t * 9) * 2 * (1 - k)) : 0, X = x + s, m = k >= 1 ? '#4aa890' : '#3a6a60';
-    r(c, X - 2, y - 23, 4, 2, O); r(c, X - 3, y - 21, 6, 4, m); r(c, X - 4, y - 17, 8, 5, m); r(c, X - 5, y - 12, 10, 2, O); r(c, X - 4, y - 12, 8, 1, m); r(c, X - 3, y - 20, 1, 7, k >= 1 ? '#a8f0d8' : '#5a8a80'); r(c, X - 1, y - 10, 2, 2, '#c8a860');
-  },
-  thornback(c, x, y, k, t) {   // a paper nest on a dead branch; built again a wall at a time
-    r(c, x - 1, y - 32, 3, 32, O); r(c, x, y - 32, 1, 32, '#6a5644'); r(c, x - 8, y - 31, 10, 2, O); r(c, x - 7, y - 31, 9, 1, '#6a5644'); r(c, x - 4, y - 2, 9, 2, O);
-    const n = Math.round(13 * k); for (let i = 0; i < n; i++) { const w = Math.round(Math.sin(((i + 1) / 14) * Math.PI) * 10) + 1; r(c, x - 5 - Math.ceil(w / 2), y - 29 + i, w, 1, i % 3 ? '#c8a870' : '#8a6a40'); }
-    if (k >= 1) { r(c, x - 7, y - 20, 3, 2, O); for (let i = 0; i < 3; i++) r(c, Math.round(x - 5 + Math.cos(t * 5 + i * 2.1) * 9), Math.round(y - 22 + Math.sin(t * 7 + i * 2.1) * 6), 1, 1, '#ffd25a'); }
-  },
-  gravewarden(c, x, y, k, t) {   // an iron winch, its chain going down through the floor
-    r(c, x - 7, y - 14, 3, 14, O); r(c, x + 4, y - 14, 3, 14, O); r(c, x - 6, y - 13, 1, 13, '#7a7480'); r(c, x + 5, y - 13, 1, 13, '#7a7480');
-    r(c, x - 4, y - 13, 8, 7, O); for (let i = 0; i < 3; i++) r(c, x - 3 + i * 2 + (i > 1 ? 1 : 0), y - 12, 1, 5, '#a89a88'); r(c, x - 1, y - 6, 2, 6, '#6a6470');
-    const a = k >= 1 ? -0.8 : t * 6; r(c, x + 7, y - 11, 2, 2, '#a89a88'); r(c, Math.round(x + 8 + Math.cos(a) * 3), Math.round(y - 10 + Math.sin(a) * 4), 2, 2, k >= 1 ? '#ffd25a' : '#a89a88');
-  },
-};
-const GLINT = { rootgnawer: 40, boneabbot: 32, mossmother: 28, emberwyrm: 20, drownedregent: 33, gravewarden: 20, thornback: 37 };   // those worked by hand (the others show it themselves)
-export function drawPiece(c, kind, px, py, k, t, lit = true) {   // lit: there is a fight to use it in
-  const x = Math.round(px), y = Math.round(py);
-  PIECES[kind](c, x, y, k, t);
+// ---- the pieces ----
+const GLINT = { rootgnawer: 52, boneabbot: 50, mossmother: 44, emberwyrm: 28, drownedregent: 54, gravewarden: 32, thornback: 50 };   // px over the foot; those worked by hand (the others show it themselves)
+export const pieceTop = (kind) => GLINT[kind] ?? 46;   // px it stands over its foot
+const HALF = { boneabbot: 0.75 };   // how far recovered it must be to look so (the candle burns 9 s of its 12: data/lairs.js); else 0.5
+// k: how far it has recovered (1: ready), t: seconds. The column of lair.png it is drawn from.
+export const pieceFrame = (kind, k, t) => (k >= 1 ? LAIR_SHEET.ready[Math.floor(t * 1.6) % 2] : k >= (HALF[kind] ?? 0.5) ? LAIR_SHEET.half : LAIR_SHEET.used[Math.floor(t * 5) % 2]);
+export function drawPiece(c, kind, px, py, k, t, lit = true) {   // px the middle, py the foot; lit: there is a fight to use it in
+  const S = LAIR_SHEET, x = Math.round(px), y = Math.round(py);
+  if (ready(S.sheet)) c.drawImage(sheet(S.sheet).img, pieceFrame(kind, k, t) * S.w, S.rows.indexOf(kind) * S.h, S.w, S.h, x - S.x, y - S.y, S.w, S.h);
   if (lit && k >= 1 && GLINT[kind]) glint(c, x, y - GLINT[kind], t);
 }
 
-// ---- marks (systems/lairKit.js) ----
-// warn: the colour of the ground while the blow is on its way; stay: what it leaves, [fill, specks]; art: more, over it.
-export const LOOKS = {
-  dust: { warn: '226,88,74' }, shadow: { warn: '20,30,20', edge: '226,88,74' }, stones: { warn: '255,200,90' }, ice: { warn: '30,50,90', edge: '226,88,74' }, bones: { warn: '216,204,176', small: true },
-  bone: { warn: '226,88,74', stay: ['#e8dcc0', '#fff8e4'], spikes: true }, spears: { warn: '232,200,112', stay: ['#b8955e', '#fff1c8'], spikes: true },
-  fire: { warn: '255,140,40', stay: ['#e8601e', '#ffd98a'], rise: true }, beam: { warn: '240,232,255', stay: ['#f0e8ff', '#ffffff'] },
-  moss: { warn: '122,170,74', stay: ['#4a7030', '#8aba5a'] }, water: { warn: '120,200,230', stay: ['#3a8aa8', '#e0f8ff'], flow: 3 }, tide: { warn: '90,170,190', stay: ['#2a6a78', '#c8fff0'], flow: 3 },
-  light: { warn: '255,224,138', stay: ['#ffd98a', '#fff6d8'], faint: 0.22, rise: true }, steam: { warn: '255,255,255', stay: ['#e8f0f4', '#ffffff'], faint: 0.3, rise: true },
-  briar: { warn: '90,110,50', stay: ['#3e5a24', '#a85a5a'], spikes: true }, wasps: { warn: '255,210,90', stay: ['#6a5020', '#ffd25a'], faint: 0.12, buzz: true },
-  grave: { warn: '150,220,170', stay: ['#120e16', '#4a4030'] }, chain: { warn: '180,170,190', stay: ['#5a5464', '#c8c0d0'], links: true }, seal: { warn: '170,150,210', stay: ['#8a78b8', '#d8c8ff'], hollow: true },
-};
-function trace(c, s, grow = 1) {
-  c.beginPath();
-  if (s.circle) { const [x, y, rad] = s.circle; c.ellipse(Math.round(x), Math.round(y), rad * grow, rad * grow, 0, 0, Math.PI * 2); }
-  else if (s.rect) { const [x0, y0, x1, y1] = s.rect.map(Math.round); c.rect(x0, y0, x1 - x0, y1 - y0); }
-  else { const [x0, y0, x1, y1, h] = s.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / d) * h, ny = ((x1 - x0) / d) * h; c.moveTo(x0 + nx, y0 + ny); c.lineTo(x1 + nx, y1 + ny); c.lineTo(x1 - nx, y1 - ny); c.lineTo(x0 - nx, y0 - ny); c.closePath(); }
+// One picture of lair-fx.png, its foot at x, y.
+function fx(c, name, col, px, py, flip = false) {
+  const F = LAIR_FX, n = F.size, x = Math.round(px), y = Math.round(py);
+  if (!ready(F.sheet)) return;
+  const sx = col * n, sy = F.rows.indexOf(name) * n, img = sheet(F.sheet).img;
+  if (!flip) { c.drawImage(img, sx, sy, n, n, x - F.x, y - F.y, n, n); return; }
+  c.save(); c.translate(x + F.x, y - F.y); c.scale(-1, 1); c.drawImage(img, sx, sy, n, n, 0, 0, n, n); c.restore();
 }
-// Set points inside a shape, the same every frame: [x, y, i].
-function points(s, n) {
-  const out = [], h = (i, m) => { const v = Math.sin(i * 127.1 + m * 311.7) * 43758.5453; return v - Math.floor(v); };
-  for (let i = 0; i < n; i++) {
-    const a = h(i, 1), b = h(i, 2);
-    if (s.circle) { const q = Math.sqrt(a) * s.circle[2] * 0.92, w = b * Math.PI * 2; out.push([s.circle[0] + Math.cos(w) * q, s.circle[1] + Math.sin(w) * q, i]); }
-    else if (s.rect) out.push([s.rect[0] + a * (s.rect[2] - s.rect[0]), s.rect[1] + b * (s.rect[3] - s.rect[1]), i]);
-    else { const [x0, y0, x1, y1, half] = s.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, o = (b - 0.5) * 1.6 * half; out.push([x0 + (x1 - x0) * a - ((y1 - y0) / d) * o, y0 + (y1 - y0) * a + ((x1 - x0) / d) * o, i]); }
+
+// ---- a chain from (x0, y0) to (x1, y1), px, age seconds after it was hauled ----
+// Links laid nose to tail along the line, flat on and edge on by turns, each turned to the way the chain runs there. It
+// runs out, jerks taut and shivers, and is made fast at the far end.
+const PITCH = 5, RUN = 0.18;
+export function chainLinks(x0, y0, x1, y1, age) {
+  const d = Math.hypot(x1 - x0, y1 - y0) || 1, n = Math.max(1, Math.round(d / PITCH)), out = [], ux = (x1 - x0) / d, uy = (y1 - y0) / d;
+  const sag = 3 + 7 * Math.max(0, 1 - age / 0.3), shake = age < 1 ? Math.sin(age * 55) * 1.6 * (1 - age) : 0, shown = Math.min(1, age / RUN);
+  const at = (q) => { const b = 4 * q * (1 - q), w = shake * Math.sin(q * Math.PI * 3); return [x0 + (x1 - x0) * q - uy * w, y0 + (y1 - y0) * q + sag * b + ux * w]; };
+  for (let i = 0; i <= n && i / n <= shown; i++) {
+    const q = i / n, [x, y] = at(q), a = at(Math.max(0, q - 0.02)), b = at(Math.min(1, q + 0.02));
+    out.push({ x, y, turn: ((Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) / (Math.PI / 8)) % 8) + 8) % 8, flat: i % 2 === 0 });
   }
   return out;
 }
-const area = (s) => (s.circle ? Math.PI * s.circle[2] ** 2 : s.rect ? (s.rect[2] - s.rect[0]) * (s.rect[3] - s.rect[1]) : Math.hypot(s.line[2] - s.line[0], s.line[3] - s.line[1]) * s.line[4] * 2);
-export function drawMark(c, k, over = false) {
+export function drawChain(c, x0, y0, x1, y1, age) {
+  const F = LAIR_FX, links = chainLinks(x0, y0, x1, y1, age), mid = F.size / 2;
+  c.save(); c.globalAlpha *= 0.3; for (const l of links) r(c, Math.round(l.x) - 2, Math.round(l.y) + 11, 5, 2, '#000000'); c.restore();   // on the floor under it
+  for (const flat of [true, false]) for (const l of links) if (l.flat === flat) fx(c, flat ? 'linkFlat' : 'linkEdge', l.turn, l.x + F.x - mid, l.y + F.y - mid);   // the edge on ones pass through the rest
+  if (age >= RUN) {
+    fx(c, 'shackle', 0, x1 + F.x - mid, y1 + F.y - mid);
+    if (age < 0.5) for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4, q = (age - RUN) * 40; r(c, Math.round(x1 + Math.cos(a) * q), Math.round(y1 + Math.sin(a) * q), 1, 1, i % 2 ? '#ffd25a' : '#fff1b8'); }
+  }
+}
+
+// ---- marks (systems/lairKit.js) ----
+// warn: the colour of the ground while the blow is on its way, edge: its outline's if another; stands: what stands there
+// meanwhile, falls: what comes down on it. stay: what the blow leaves: ground [colour, how solid], art (a row of
+// lair-fx.png), gap (px between two), rate (pictures a second; none: it comes up and goes down once), fade: how solid the art is.
+export const LOOKS = {
+  dust: { warn: '226,88,74' }, shadow: { warn: '20,30,20', edge: '226,88,74' }, stones: { warn: '255,200,90', falls: 'boulder' }, ice: { warn: '30,50,90', edge: '226,88,74', falls: 'icicle' }, bones: { warn: '216,204,176', stands: 'bones' },
+  bone: { warn: '226,88,74', stay: { ground: ['40,28,24', 0.4], art: 'bone', gap: 11 } }, spears: { warn: '232,200,112', stay: { ground: ['50,34,18', 0.35], art: 'spear', gap: 12 } },
+  fire: { warn: '255,140,40', stay: { ground: ['120,30,14', 0.55], art: 'flame', gap: 9, rate: 9 } }, beam: { warn: '240,232,255', stay: { ground: ['240,232,255', 0.95], glow: '#d8b8ff' } },
+  moss: { warn: '122,170,74', stay: { ground: ['58,84,38', 0.6], art: 'moss', gap: 13, rate: 3 } }, water: { warn: '120,200,230', stay: { ground: ['44,118,152', 0.5], art: 'crest', gap: 17, rate: 10, flow: 150 } }, tide: { warn: '90,170,190', stay: { ground: ['44,118,152', 0.4], art: 'tide', gap: 11, rate: 7, column: true } },
+  light: { warn: '255,224,138', stay: { ground: ['255,217,138', 0.2], art: 'light', gap: 17, rate: 4, rim: '255,240,200' } }, steam: { warn: '255,255,255', stay: { ground: ['232,240,244', 0.18], art: 'steam', gap: 24, rate: 8, fade: 0.75 } },
+  briar: { warn: '90,110,50', stay: { ground: ['34,46,24', 0.5], art: 'thorn', gap: 11 } }, wasps: { warn: '255,210,90', stay: { ground: ['106,80,32', 0.14], art: 'wasps', gap: 17, rate: 10 } },
+  grave: { warn: '150,220,170', stay: { art: 'grave', one: true } }, chain: { links: true }, seal: { seal: true },
+};
+// The rows of whole pixels a shape covers: [y, x from, x to]. Everything on the ground is filled and edged by them, so it
+// is drawn in the game's own pixels.
+export function spans(s, grow = 1) {
+  const out = [];
+  if (s.circle) { const [x, y, q] = s.circle, R = q * grow; for (let j = -Math.floor(R); j <= Math.floor(R); j++) { const w = Math.sqrt(Math.max(0, R * R - j * j)); out.push([Math.round(y) + j, Math.round(x - w), Math.round(x + w)]); } return out; }
+  if (s.rect) { const [x0, y0, x1, y1] = s.rect.map(Math.round); for (let y = y0; y < y1; y++) out.push([y, x0, x1]); return out; }
+  const [x0, y0, X1, Y1, h] = s.line, x1 = x0 + (X1 - x0) * grow, y1 = y0 + (Y1 - y0) * grow, d = Math.hypot(X1 - x0, Y1 - y0) || 1, nx = (-(Y1 - y0) / d) * h, ny = ((X1 - x0) / d) * h;
+  const P = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], ys = P.map((p) => p[1]);
+  for (let y = Math.ceil(Math.min(...ys)); y <= Math.max(...ys); y++) {
+    const xs = [];
+    P.forEach(([ax, ay], i) => { const [bx, by] = P[(i + 1) % 4]; if ((ay > y) !== (by > y)) xs.push(ax + ((bx - ax) * (y - ay)) / (by - ay)); });
+    if (xs.length > 1) out.push([y, Math.round(Math.min(...xs)), Math.round(Math.max(...xs))]);
+  }
+  return out;
+}
+function fill(c, rows, style, s) {
+  c.fillStyle = style;
+  if (s?.rect && rows.length) { c.fillRect(rows[0][1], rows[0][0], rows[0][2] - rows[0][1], rows.length); return; }
+  for (const [y, a, b] of rows) c.fillRect(a, y, b - a, 1);
+}
+function edge(c, rows, style) {
+  c.fillStyle = style;
+  rows.forEach(([y, a, b], i) => {
+    const up = rows[i - 1], down = rows[i + 1];
+    if (!up || !down) { c.fillRect(a, y, b - a, 1); return; }
+    const l = Math.max(a + 1, Math.min(b, Math.max(up[1], down[1]))), q = Math.min(b - 1, Math.max(a, Math.min(up[2], down[2])));   // as far in as its neighbours reach, so no gap shows
+    c.fillRect(a, y, l - a, 1); c.fillRect(q, y, b - q, 1);
+  });
+}
+// Where the art of a shape stands: a grid `gap` apart, each nudged off it, furthest back first. Kept per shape (a mark's never changes but the tide's, which moves whole).
+const kept = new WeakMap();
+function places(s, gap, column) {
+  if (kept.has(s) && !column) return kept.get(s);
+  const out = [], h = (i, m) => { const v = Math.sin(i * 127.1 + m * 311.7) * 43758.5453; return v - Math.floor(v); };
+  if (column) { const [x0, y0, x1, y1] = s.rect; for (let y = y0 + gap, i = 0; y < y1 + gap; y += gap, i++) out.push([(x0 + x1) / 2, Math.min(y, y1), i]); return out; }
+  if (s.line) {
+    const [x0, y0, x1, y1, half] = s.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d, n = Math.max(1, Math.floor((half * 2) / gap));
+    for (let a = gap / 2, i = 0; a < d; a += gap) for (let j = 0; j < n; j++, i++) { const o = n > 1 ? ((j + 0.5) / n - 0.5) * 2 * half : (h(i, 2) - 0.5) * half * 0.8, q = a + (h(i, 1) - 0.5) * gap * 0.5; out.push([x0 + ux * q - uy * o, y0 + uy * q + ux * o + 3, i]); }
+  } else {
+    const [x0, y0, x1, y1] = s.rect || [s.circle[0] - s.circle[2], s.circle[1] - s.circle[2], s.circle[0] + s.circle[2], s.circle[1] + s.circle[2]];
+    const nx = Math.max(1, Math.round((x1 - x0) / gap)), ny = Math.max(1, Math.round((y1 - y0) / gap));
+    for (let j = 0, i = 0; j < ny; j++) for (let k = 0; k < nx; k++, i++) {
+      const x = x0 + ((k + 0.5 + (h(i, 1) - 0.5) * 0.6) / nx) * (x1 - x0), y = y0 + ((j + 0.5 + (h(i, 2) - 0.5) * 0.6) / ny) * (y1 - y0);
+      if (!s.circle || Math.hypot(x - s.circle[0], y - s.circle[1]) < s.circle[2] * 0.92) out.push([x, y + 3, i]);
+    }
+  }
+  out.sort((a, b) => a[1] - b[1]); kept.set(s, out);
+  return out;
+}
+// The seal cut in the apse's floor: two rings, an eight-pointed star between them and a rune at each point. Drawn once.
+const seals = new Map();
+function sealArt(R) {
+  if (seals.has(R)) return seals.get(R);
+  const n = R * 2 + 3, cv = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = cv.getContext('2d'), m = R + 1;
+  const dot = (x, y) => { r(g, Math.round(x), Math.round(y) + 1, 1, 1, '#1a1626'); r(g, Math.round(x), Math.round(y), 1, 1, '#a898d8'); };
+  const ring = (q) => { for (let i = 0; i < q * 7; i++) { const a = (i / (q * 7)) * Math.PI * 2; dot(m + Math.cos(a) * q, m + Math.sin(a) * q); } };
+  ring(R); ring(R - 2); ring(R * 0.74); ring(R * 0.24);
+  const at = (i, q) => [m + Math.cos(i * Math.PI / 4 - Math.PI / 2) * q, m + Math.sin(i * Math.PI / 4 - Math.PI / 2) * q];
+  for (let i = 0; i < 8; i++) { const [a, b] = at(i, R * 0.74), [x, y] = at(i + 3, R * 0.74), d = Math.hypot(x - a, y - b); for (let k = 0; k < d; k++) dot(a + ((x - a) * k) / d, b + ((y - b) * k) / d); }
+  const RUNES = ['101111101', '010111010', '110011110', '011110011', '111010111', '100111001', '010101111', '111101010'];   // 3 x 3, each px doubled
+  RUNES.forEach((q, i) => { const [x, y] = at(i, R * 0.87); [...q].forEach((on, k) => { if (+on) r(g, Math.round(x) - 3 + (k % 3) * 2, Math.round(y) - 3 + Math.floor(k / 3) * 2, 2, 2, '#d8c8ff'); }); });
+  seals.set(R, cv);
+  return cv;
+}
+
+export function drawMark(c, k, over = false) {   // over: once more over the dark, only what must never be missed
   const L = LOOKS[k.look] || LOOKS.dust, s = k.shape, t = now();
+  if (L.links) return;   // stands up with everyone: drawChainMark
   c.save();
-  if (!k.down) {   // on its way: the shape filling from its middle, its edge plain to see (over the dark, the edge alone)
-    const p = Math.max(0, Math.min(1, 1 - k.t / k.of)), rgb = L.edge || L.warn;
-    if (!over) { c.fillStyle = `rgba(${L.warn},${L.small ? 0.1 : 0.16 + 0.2 * p})`; trace(c, s); c.fill(); if (s.circle) { trace(c, s, p); c.fill(); } }
-    c.strokeStyle = `rgba(${rgb},${over ? 0.35 + 0.3 * p : 0.5 + 0.5 * p})`; c.lineWidth = 1; trace(c, s); c.stroke();
-    if (L.small && !over) { const [x, y] = s.circle.map(Math.round), j = p > 0.75 ? Math.floor(t * 20) % 2 : 0; r(c, x - 4 + j, y - 2, 8, 2, '#e8dcc0'); r(c, x - 2 - j, y - 5, 4, 3, '#fff8e4'); r(c, x - 1 - j, y - 4, 1, 1, O); r(c, x + 1 - j, y - 4, 1, 1, O); }
+  if (L.seal) { const [x, y, R] = s.circle; c.globalAlpha = k.lit ? 0.6 + 0.2 * Math.sin(t * 3) : 0.3; c.drawImage(sealArt(R), Math.round(x) - R - 1, Math.round(y) - R - 1); c.restore(); return; }
+  if (!k.down) {   // on its way: the shape filling, its edge plain to see (over the dark, the edge alone)
+    const p = Math.max(0, Math.min(1, 1 - k.t / k.of)), rows = spans(s), [mx, my] = s.circle || [0, 0];
+    if (!over) { fill(c, rows, `rgba(${L.warn},${L.stands ? 0.1 : 0.14 + 0.14 * p})`, s); if (!s.rect) fill(c, spans(s, p), `rgba(${L.warn},${L.stands ? 0.08 : 0.2})`); }
+    edge(c, rows, `rgba(${L.edge || L.warn},${over ? 0.35 + 0.3 * p : 0.5 + 0.5 * p})`);
+    if (L.stands && !over) fx(c, L.stands, Math.floor(t * (p > 0.75 ? 16 : 3)) % 4 + (p > 0.75 ? 4 : 0), mx, my + 3);
+    if (L.falls && over && p > 0.6) fx(c, L.falls, Math.floor(t * 12) % 4, mx, my + 6 - ((1 - p) / 0.4) * 110);
     c.restore(); return;
   }
-  if (L.links) { const [x0, y0, x1, y1] = s.line, n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 4)); for (const dark of [true, false]) for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 - 4 + (y1 - y0) * i / n), [w, h] = i % 2 ? [5, 3] : [4, 5]; if (dark) r(c, x - 3, y - 3, w + 2, h + 2, O); else { r(c, x - 2, y - 2, w, h, L.stay[0]); r(c, x - 2, y - 2, w - 1, 1, L.stay[1]); } } c.restore(); return; }
   if (!L.stay) { c.restore(); return; }
-  const [fill, spec] = L.stay, last = Math.min(1, k.t / 0.6);   // it fades in its last moments
-  if (L.hollow) { c.globalAlpha = k.lit ? 0.55 + 0.2 * Math.sin(t * 3) : 0.3; c.strokeStyle = fill; c.lineWidth = 2; trace(c, s); c.stroke(); trace(c, s, 0.8); c.lineWidth = 1; c.stroke(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; r(c, Math.round(s.circle[0] + Math.cos(a) * s.circle[2] * 0.9) - 1, Math.round(s.circle[1] + Math.sin(a) * s.circle[2] * 0.9) - 1, 3, 3, spec); } c.restore(); return; }
-  c.globalAlpha = (L.faint ?? 0.55) * last; c.fillStyle = fill; trace(c, s); c.fill();
-  c.globalAlpha = 0.9 * last;
-  for (const [x, y, i] of points(s, Math.min(90, Math.ceil(area(s) / (L.spikes ? 45 : 90))))) {
-    if (L.spikes) { r(c, Math.round(x), Math.round(y) - 6, 1, 6, spec); r(c, Math.round(x) - 1, Math.round(y) - 3, 3, 3, fill); continue; }
-    if (L.buzz) { r(c, Math.round(x + Math.sin(t * 9 + i) * 5), Math.round(y - 6 + Math.cos(t * 11 + i * 2) * 5), 2, 1, i % 3 ? spec : O); continue; }
-    const lift = L.rise ? ((t * 18 + i * 5) % 12) : 0, along = L.flow ? ((t * 140 + i * 17) % 24) * (k.right ? 1 : -1) : 0;
-    r(c, Math.round(x + along), Math.round(y - lift), L.flow || 1, L.rise ? 2 : 1, i % 3 ? spec : fill);
+  const A = L.stay, age = 1 - k.t / (k.stay || 1), solid = Math.min(1, k.t / Math.min(0.6, (k.stay || 1) * 0.4));   // it fades in its last moments
+  if (A.ground) {
+    const rows = spans(s), [rgb, a] = A.ground;
+    if (A.glow) { c.globalAlpha = 0.45 * solid; const [x0, y0, x1, y1, h] = s.line; fill(c, spans({ line: [x0, y0, x1, y1, h * 1.8] }), A.glow); c.globalAlpha = 1; }
+    fill(c, rows, `rgba(${rgb},${a * solid})`, s);
+    if (!A.glow && !A.column) edge(c, rows, `rgba(${A.rim || rgb},${Math.min(1, a + 0.25) * solid})`);
+  }
+  c.globalAlpha = (A.fade ?? 1) * solid;
+  if (A.one) fx(c, A.art, Math.min(3, Math.floor(age * 4)), s.circle[0], s.circle[1] + 8);
+  else if (A.art) {
+    const [w0, , w1] = s.rect || [], wide = w1 - w0;
+    for (const [x, y, i] of places(s, A.gap, A.column)) {
+      const f = A.rate ? Math.floor(t * A.rate + i * 1.7) % 4 : age < 0.15 ? 0 : age < 0.3 ? 1 : age < 0.85 ? 2 : 3;
+      const X = A.flow ? w0 + ((((x - w0 + t * A.flow * (k.right ? 1 : -1)) % wide) + wide) % wide) : x;
+      fx(c, A.art, f + (i % 2) * 4, X, y, (A.flow || A.column) && !k.right);
+    }
   }
   c.restore();
 }
+// A mark that is a chain: it stands up among the creatures, its near half before them and its far half behind.
+export const isChain = (k) => !!LOOKS[k.look]?.links;
+export const drawChainMark = (c, k) => { const [x0, y0, x1, y1] = k.shape.line; drawChain(c, x0, y0 - 14, x1, y1 - 14, (k.stay || 1) - k.t); };
 
 // ---- how a guardian stands, over its health bar ----
 const barTop = (m, open) => Math.round(m.y - headOf(m, open) - (open ? 4 : 7));   // 266: over its own art

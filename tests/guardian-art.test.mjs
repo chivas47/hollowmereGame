@@ -16,7 +16,7 @@ const BOSSES = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), F = GUARDI
 const size = (p) => { const b = readFileSync(new URL(`../${p}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 test('every guardian has a strip of its own, and the sheet is the one its layout was written for', () => {
-  assert.deepEqual(Object.keys(GUARDIAN_ART).sort(), [...BOSSES, 'sunlessking'].sort());   // 272: he has no lair of his own to be a boss of
+  assert.deepEqual(Object.keys(GUARDIAN_ART).sort(), [...BOSSES, 'sunlessking'].sort());   // 279: he has no lair of his own to be a boss of
   for (const k of Object.keys(GUARDIAN_ART)) assert.deepEqual(size(`art/guardians/${k}.png`), [GUARDIANS.w * GUARDIANS.columns, GUARDIANS.h * GUARDIANS.rows], k);
   assert.deepEqual(size('assets/sprites/guardians.png'), GUARDIAN_SHEET.slice(1));
   assert.equal(new Set(Object.values(GUARDIAN_ART).map((a) => a.row)).size, BOSSES.length + 1);

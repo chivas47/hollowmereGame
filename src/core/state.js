@@ -56,7 +56,7 @@ import { cleanStory } from '../systems/stories.js';   // 244
 import { SAVE_VERSION, migrate } from './migrations.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { freshDunes, cleanDunes } from '../data/dunes.js';   // 276
-import { freshStair, cleanStair } from '../data/sunstair.js';   // 272
+import { freshStair, cleanStair } from '../data/sunstair.js';   // 279
 import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
 import { PIECE_KEYS } from '../data/catacombs.js';   // 97c
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
@@ -115,7 +115,7 @@ export function newState() {
     cutWeeds: {}, cutDay: 0,
     dusk: { key: false, door: false, blade: false, pieces: [], barrowChest: false,   // 97a: the crypt key whole, its door unlocked, the blade taken; 97c: its pieces found, the north tomb's chest
       cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() },   // 204: yard: Mournfield's own steps (data/mournfield.js); 203: briar: the Briarwild's steps (data/briarwild.js)   // 97c: each step of the catacombs solved (systems/catacombs.js)   // v303: the Duskmarch's weeds cut today, by map (systems/duskmarch.js)
-    sunstair: freshStair(),   // 272: the halls under the Sun Vault (systems/sunstair.js)
+    sunstair: freshStair(),   // 279: the halls under the Sun Vault (systems/sunstair.js)
     dunes: freshDunes(),   // 276: what is found, solved and laid out for the day in the Dunes (systems/dunes.js)
     fishLog: {},        // fish key -> number caught
     upgrades: { can: 0, hoe: 0, axe: 0, rod: 0, house: 0, pick: 0, pan: 0 },   // tier index per upgrade line
@@ -249,7 +249,7 @@ export function merge(saved) {
       cata: { sconces: [...new Set((Array.isArray(c.sconces) ? c.sconces : []).filter((i) => Number.isInteger(i) && i >= 0 && i < 4))],
         ...Object.fromEntries(['levers', 'brazier', 'gallery', 'waves', 'boss'].map((k) => [k, !!c[k]])) },
       briar: cleanBriar(d.briar), yard: cleanYard(d.yard) }; }   // 203
-  s.sunstair = cleanStair(saved.sunstair);   // 272
+  s.sunstair = cleanStair(saved.sunstair);   // 279
   s.dunes = cleanDunes(saved.dunes);   // 276
   s.cutWeeds = Object.fromEntries(Object.entries(saved.cutWeeds && typeof saved.cutWeeds === 'object' ? saved.cutWeeds : {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter((t) => typeof t === 'string')]));   // v303
   if (!Array.isArray(s.chickens)) s.chickens = [];

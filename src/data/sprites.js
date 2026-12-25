@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -124,13 +124,31 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
+  'ɤ', 'flagsEdge1', 'flagsEdge2', 'flagsEdge3', 'flagsEdge4', 'flagsEdge5', 'flagsEdge6', 'flagsEdge7', 'flagsEdge8', 'flagsEdge9', 'flagsEdge10', 'flagsEdge11', 'flagsEdge12', 'flagsEdge13', 'flagsEdge14', 'flagsEdge15', 'railUp', 'railDown', 'railLeft', 'railRight', 'railPost', 'ψ', 'ʇ',   // 272
 ] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
-// winter. names: the columns in order. Weeds, headstones and dead trees have variants, picked per tile; crypt roofs
+// winter. names: the columns in order. Its weeds, headstones, railing and dead trees are idle since 272; crypt roofs
 // and fronts a piece by their place along the crypt (data/duskmarch.js cryptPart).
 export const DUSK_SHEET = { sheet: 'dusk', size: 16, names: ['weeds0', 'weeds1', 'weeds2', 'stone0', 'stone1', 'stone2', 'stone3', 'stone4',
   'roofL', 'roofM', 'roofC', 'roofR', 'frontL', 'frontM', 'frontC', 'frontR', 'door', 'doorOpen', 'railing', 'tree0', 'tree1', 'tree2',
   'chest', 'chestOpen', 'coffin', 'sarcophagus', 'sarcophagusOpen'] };
+// 272 graveyard.png: what stands in Mournfield (tools/sprites/graveyard.py; render/graveyard.js): 32 x 64 cells, the thing's own
+// tile at (dx, dy) in each; row 0 as drawn, row 1 winter. names: the columns in order.
+export const GRAVE_SHEET = { sheet: 'graveyard', w: 32, h: 64, dx: 8, dy: 48, names: [
+  'slab', 'slabCross', 'slabSkull', 'slabTwin', 'slabBroken', 'slabLean', 'crossStone', 'crossCeltic', 'crossWood', 'crossWoodLean', 'fieldstone', 'obelisk', 'urn', 'angel', 'named',
+  'soldierS', 'soldierN', 'soldierE', 'motherS', 'motherN', 'motherE', 'childS', 'childN', 'childE', 'monkS', 'monkN', 'monkE', 'lamp', 'lampLit', 'tomb', 'tombOpen', 'gateL', 'gateR',
+  'gateOpenL', 'gateOpenR', 'wallA0', 'wallA1', 'wallA2', 'wallV0', 'wallV1', 'ruinA0', 'ruinA1', 'ruinA2', 'ruinA3', 'ruinA4', 'ruinA5', 'ruinV0', 'ruinV1', 'ruinV2', 'ruinV3', 'pillar0',
+  'pillar1', 'pillar2', 'cryptL', 'cryptM', 'cryptC', 'cryptR', 'cryptDoor', 'cryptDoorOpen', 'yew0', 'yew1', 'yew2', 'yew3'] };
+// 272 thicket.png: the Duskmarch's dead trees and thick weeds (tools/sprites/thicket.py; render/thicket.js), laid out as graveyard.png.
+export const THICKET_SHEET = { sheet: 'thicket', w: 48, h: 64, dx: 16, dy: 48, names: [
+  'dead0', 'dead1', 'dead2', 'dead3', 'dead4', 'dead5', 'weeds0', 'weeds1', 'weeds2', 'weeds3', 'weeds4', 'weeds5'] };
+// 272 lair.png: what stands in a guardian's room to help you (tools/sprites/lairs.py; render/lairArt.js): a row per guardian, feet at
+// (x, y) in each cell; columns: just used (two, turn about), coming back, ready (two, turn about). lair-fx.png: what blows
+// leave: a row per effect, four pictures moving and the four again a little changed; a chain link in eighths of a half turn.
+export const LAIR_SHEET = { sheet: 'lair', w: 48, h: 64, x: 24, y: 60, used: [0, 1], half: 2, ready: [3, 4], rows: [
+  'rootgnawer', 'mossmother', 'rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden'] };
+export const LAIR_FX = { sheet: 'lair-fx', size: 32, x: 16, y: 28, columns: 8, rows: [
+  'flame', 'steam', 'crest', 'tide', 'bone', 'spear', 'thorn', 'grave', 'moss', 'wasps', 'light', 'bones', 'icicle', 'boulder', 'linkFlat', 'linkEdge', 'shackle'] };
 export const GREENHOUSE_SHEET = { sheet: 'greenhouse', size: 16 };
 
 // v90 tools.png: hotbar tools and the extra weapons held in hand, 16x16, one row in this order, colours drawn in.
@@ -156,7 +174,7 @@ export const GEAR_SHEET = { sheet: 'gear', size: 32, per: 9, order: [
   'leathercap', 'ironhelm', 'deephelm', 'jerkin', 'leathervest', 'chainmail', 'ironplate', 'umbriteplate', 'workgloves',
   'grippers', 'ironfists', 'deftgloves', 'shellcharm', 'ambertooth', 'serpentfang', 'emberlocket', 'moonpendant', 'woodshield',
   'ironshield', 'towershield', 'fieldguide', 'scholarstome', 'venomgland', 'embercore', 'frostshard', 'stormglass', 'parryingdirk',
-  'noonring',   // 272
+  'noonring',   // 279
 ] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
@@ -233,7 +251,7 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },
-    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 272
+    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 279
     tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },
     prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },

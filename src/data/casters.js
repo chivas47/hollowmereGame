@@ -5,7 +5,6 @@
 // on the ground: a new thing that stands gets an entry here and a caster where it is drawn.
 // Nothing here is saved.
 import { ROCKS } from './minerals.js';
-import { DEADTREE } from './duskmarch.js';
 import { TILE } from './tiles.js';
 
 // Things that move or are placed, by kind: { w, h, a?, dx? (feet right of the point drawn at), dy? (below it) }.
@@ -15,10 +14,11 @@ export const CASTERS = {
   chicken: { w: 7, h: 9 }, coop: { w: 7, h: 10 }, animal: { w: 13, h: 18 }, horse: { w: 14, h: 22 },
   pet: { w: 8, h: 10 }, cat: { w: 7, h: 8 }, penAnimal: { w: 15, h: 18 },
   bird: { w: 8, h: 6, a: 0.55, dy: 1 }, bigBird: { w: 10, h: 7, a: 0.55, dy: 1 }, hoppingBird: { w: 6, h: 6, a: 0.35, dy: 1 },
-  slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 }, lairPiece: { w: 11, h: 16 },   // 263: what helps you in a guardian's lair
+  slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 }, lairPiece: { w: 18, h: 34 },   // 263: what helps you in a guardian's lair
   palm: { w: 10, h: 44, dx: 8, dy: 14 },   // 273
   column: { w: 16, h: 26 }, stele: { w: 20, h: 46 }, rib: { w: 12, h: 50 }, skull: { w: 44, h: 40 }, wagon: { w: 48, h: 26 }, bench: { w: 24, h: 10 },   // 277: the Dunes' landmarks
   mirror: { w: 18, h: 20 }, sunStone: { w: 24, h: 26 }, lens: { w: 14, h: 22 }, duneChest: { w: 22, h: 14 },   // 278
+  gravestone: { w: 13, h: 20 }, statue: { w: 16, h: 40 }, yew: { w: 16, h: 46 }, lampPost: { w: 5, h: 34 }, deadTree: { w: 9, h: 42 }, weeds: { w: 15, h: 9 },   // 272: Mournfield's (render/graveyard.js CASTS), the woods' (systems/duskmarch.js)
   fruitTree: { w: 12, h: 30, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
 };
 
@@ -37,10 +37,9 @@ export const creatureCaster = ([dx, w, a]) => ({ w, h: Math.round(w * 1.7), a: a
 // Tiles painted into a map's picture that stand, by the map's base (open: no base, outdoors): { w, h, sw, sh (the
 // body's size, kept clear of its own shadow), dy (feet down from the tile's top) }. Mine rocks (data/minerals.js
 // ROCKS) stand like boulders. Rooms have none: their furniture is drawn with its own shading.
-const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 },   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
-  DEAD = { w: 9, h: 16, sw: 10, sh: 13, dy: 14 };
+const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 };   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
 export const TILE_CASTERS = {
-  open: { [TILE.tree]: TREE, [TILE.rock]: ROCK, [DEADTREE]: DEAD },
+  open: { [TILE.tree]: TREE, [TILE.rock]: ROCK },
   walled: { [TILE.tree]: TREE },   // 235: the quarry's border is its rock wall, not boulders
   cave: { [TILE.tree]: TREE, [TILE.rock]: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
 };

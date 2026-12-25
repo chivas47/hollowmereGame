@@ -16,7 +16,7 @@ import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
 import { DUNES, VAULT, dunesGrid, vaultGrid } from './dunes.js';   // 276
-import { STAIR, hallOf, hallGrid } from './sunstair.js';   // 272
+import { STAIR, hallOf, hallGrid } from './sunstair.js';   // 279
 import { NIGHT_LIGHTS } from './atmosphere.js';
 import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 271
 import { TILE, SOLID } from './tiles.js';
@@ -478,7 +478,7 @@ export const MAPS = {
   // 276: under the Buried Gate, whose door you face (systems/dunes.js)
   sunvault: { name: 'The Sun Vault', salt: 127, base: 'cave', theme: 'sun', grid: vaultGrid(), objects: [],
     exits: { [VAULT.out.join()]: { to: 'desert', ...DUNES.gate.stand, dir: 'down' } } },
-  // 272: laid out hall by hall as you go down (systems/sunstair.js)
+  // 279: laid out hall by hall as you go down (systems/sunstair.js)
   sunstair: { name: 'The Sunless Stair', salt: 131, base: 'cave', theme: 'sun', grid: hallGrid(hallOf(0, 1), hallOf(0, 1).turns), objects: [],
     exits: { [STAIR.out.join()]: { to: 'sunvault', ...STAIR.back, dir: 'down' } } },
   beach: {

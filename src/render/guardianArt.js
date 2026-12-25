@@ -13,7 +13,7 @@ export const guardianReady = (kind) => hasArt(kind) && ready(GUARDIANS.sheet);
 // px from its feet to its top: what hangs over it (its bar, the stars) goes there. A boss without art: its size's.
 export const headOf = (m, open = false) => GUARDIAN_ART[m.kind]?.[open ? 'open' : 'top'] ?? 22 * (m.scale || 1);
 // Which stage of its fight it is in (1 to 3), by the health marks it has passed.
-export const stageOf = (m) => { if (m.stage) return m.stage;   // 272: one that keeps its own count
+export const stageOf = (m) => { if (m.stage) return m.stage;   // 279: one that keeps its own count
    const n = MONSTERS[m.kind]?.boss?.marks.length || 0; return m.marks ? n - m.marks.length + 1 : 1; };
 
 // How it stands now: a frame, and how bright its light is (0 to 1). open: thrown open; cycle: how far through a step it

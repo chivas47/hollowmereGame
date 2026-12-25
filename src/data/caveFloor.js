@@ -18,7 +18,7 @@ export const FLOOR_PATCH = {
   crystal: { ink: '#a48ae8', a: 0.18, speck: ['#e0d4ff', 0.08], scale: 5, cover: 0.3, jitter: 0.04 },   // crystal dust
   sand: { ink: '#8a6a40', a: 0.26, speck: ['#b08a58', 0.06], scale: 6, cover: 0.35, jitter: 0.04 },   // damp sand
   tomb: { ink: '#d4b484', a: 0.34, speck: ['#e8d0a0', 0.08], scale: 5, cover: 0.35, jitter: 0.06 },   // drifted sand
-  sun: { ink: '#d9b27c', a: 0.13, speck: ['#e8d0a0', 0.05], scale: 5, cover: 0.24, jitter: 0.03 },   // 278: a dusting of sand over the paving
+  sun: { ink: '#d9b27c', a: 0.13, speck: ['#a98a62', 0.012], scale: 5, cover: 0.24, jitter: 0.03 },   // 278: a dusting of sand over the paving
   veins: { ink: '#24143c', a: 0.34, speck: ['#7a50c0', 0.05], scale: 4, cover: 0.3, jitter: 0.05 },   // umbrite stain
   necropolis: { ink: '#2e4a34', a: 0.4, speck: ['#5a7a50', 0.08], scale: 4, cover: 0.4, jitter: 0.05 },   // moss
   ember: { ink: '#0e0604', a: 0.48, speck: ['#7a3010', 0.05], scale: 4, cover: 0.3, jitter: 0.05 },   // scorch

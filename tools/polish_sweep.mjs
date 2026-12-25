@@ -181,7 +181,7 @@ const TARGETS = () => {
     birth: async () => { const { G } = await load('core/game'); G.S.children.push({ name: 'Wren', born: G.S.day, hug: 0, love: 0 }); undo = () => G.S.children.pop(); return G.S.children.length - 1; },
     carts: async () => ({ from: Object.keys((await load('data/wing')).CART_STOPS)[0] }),
     shrine: async () => 'farming',
-    sunstair: async () => ({ starts: [1, 4, 7] }),   // 272: the landings lit so far
+    sunstair: async () => ({ starts: [1, 4, 7] }),   // 279: the landings lit so far
     chest: () => put('chest', { store: { stone: [40, 0, 0, 0], turnip: [3, 2, 1, 1] } }),
     sign: () => put('sign', { text: 'Turnip field' }),
     computer: () => put('farmcomputer'), placed: () => put('furnace'),
