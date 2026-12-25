@@ -135,7 +135,7 @@ export const CAVERN_BANDS = [
       'XXXXXXXXXXXXXXXXXXXXXXXX',
     ],
       hoard: { umbritebar: 4, goldbar: 5, magmageode: 4, heartstone: 3 },
-      arrive: 'A throne room, black water pooled between its flagstones. Something drifts up out of a pool, shrouded and dripping, and turns to face you.' } },
+      arrive: 'A throne room, black water pooled between its flagstones. Something drifts up out of a pool, crowned in coral and dripping, and turns to face you.' } },
   // v389 (roadmap 122i): the Abyss, below the last guardian: each floor borrows one of the four bands above (its shape,
   // look, creatures' place and mechanic, not its camp or guardian), picked by floor and day, and from its first floor
   // adds a second mechanic that suits any shape (the Hollow's Deep waits until 141; the Cavern is the harder descent):

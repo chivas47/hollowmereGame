@@ -396,6 +396,7 @@ export const GAME_MODULES = [
   './data/guild.js',
   './render/guide.js',
   './systems/wayfind.js',
+  './systems/bossFights.js',
   './data/musicTracks.js',
   './data/fish.js',
   './data/angling.js',

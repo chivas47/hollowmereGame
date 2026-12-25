@@ -18,7 +18,7 @@ function gather(F, f, warn) {
     const m = F.m, M = F.D.move;
     hold(F, warn + 0.4); emit('monster:aim', { x: m.x, y: m.y, kind: F.kind });
     const at = beam(F, f.x, f.y);
-    F.own.aim = { f, end: at.end, k: mark(F, { shape: { line: at.line }, warn, dmg: M.dmg, type: 'arcane', stay: 0.25, look: 'beam', land() {
+    F.own.aim = { f, end: at.end, k: mark(F, { shape: { line: at.line }, warn, dmg: M.dmg, type: 'arcane', stay: 0.25, look: 'beam', jet: true, land() {
       const [x, y] = F.own.aim.end, p = F.pieces.find((q) => q.x === x && q.y === y && ready(q));
       F.own.aim = null; shake(2, 0.2); emit('sfx', 'crit');
       if (!p) {   // 264: it gathers again, quicker each time

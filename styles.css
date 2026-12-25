@@ -119,6 +119,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .bossbar[data-stage="3"] i{background:linear-gradient(#ffe08a 0 2px,#ee6a1e 2px)}
 .bossbar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--cream)}
 .bossbar s.past{opacity:.3}
+.bossname b{float:right;margin:0;font-weight:400;color:var(--straw)}   /* 295: how it stands */
+.bossname:has(+ .bossbar[data-open="true"]) b{color:var(--harvest);font-weight:600}
+.bossbar[data-open="true"]{border-color:#ffd25a}
 .goal.lair.dodge{opacity:.35}
 /* 264: a guardian's name over the field as it comes in, and as it falls */
 .bosscard{position:absolute;z-index:8;left:0;right:0;top:24%;text-align:center;line-height:1.25;color:var(--cream);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;padding:10px 8px;background:linear-gradient(90deg,transparent,rgba(12,9,7,.78) 25% 75%,transparent)}

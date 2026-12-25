@@ -6,7 +6,8 @@ import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { MONSTERS } from '../data/monsters.js';
 import { drawBossBar } from '../render/sprites.js';
-import { fightOn, lairGoal } from '../systems/lairs.js';
+import { drawOpen } from '../render/lairArt.js';
+import { bossFight } from '../systems/bossFights.js';
 import { slimes, monstersOn } from '../systems/monsters.js';
 import { hud } from './hudPrefs.js';
 import { $, esc } from './dom.js';
@@ -14,24 +15,28 @@ import { $, esc } from './dom.js';
 const shownIn = () => hud.goal && hud.mode !== 'minimal' && hud.mode !== 'hidden';
 // The panel's contents for the fight on this map, or null. Built once a line; only its bar moves after that.
 export function panel() {
-  const F = shownIn() ? fightOn(mapNow()) : null;
+  const F = shownIn() ? bossFight() : null;
   if (!F) return null;
-  const notches = MONSTERS[F.kind].boss.marks.map((k, i) => `<s style="left:${k * 100}%"${F.stage > i + 1 ? ' class="past"' : ''}></s>`).join('');
-  return `<div class="bossname">${esc(MONSTERS[F.kind].name)}</div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(hintOf(F.kind))}</div>`;
+  const notches = F.marks.map((k, i) => `<s style="left:${k * 100}%"${F.stage > i + 1 ? ' class="past"' : ''}></s>`).join('');
+  return `<div class="bossname">${esc(MONSTERS[F.m.kind].name)}<b></b></div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(F.hint[0].toUpperCase() + F.hint.slice(1))}</div>`;
 }
-// The room's line without the name the panel already carries.
-const hintOf = (kind) => { const s = lairGoal().replace(`${MONSTERS[kind].name}: `, ''); return s[0].toUpperCase() + s.slice(1); };
 let last = -1;
 addUpdater(() => {
-  const F = fightOn(mapNow()), bar = F && $('#goal .bossbar');
+  const F = bossFight(), bar = F && $('#goal .bossbar');
   if (!bar) { last = -1; return; }
+  if (bar.dataset.open !== `${F.open}`) { bar.dataset.open = `${F.open}`; $('#goal .bossname b').textContent = F.open ? 'Open' : 'On guard'; }   // 295: how it stands, beside its health
   const k = Math.max(0, Math.min(1, F.m.hp / F.m.maxHp));
   if (k === last && bar.dataset.set) return;
   last = k; bar.dataset.set = '1';
   for (const el of bar.querySelectorAll('i,u')) el.style.width = `${(k * 100).toFixed(1)}%`;
 });
 // With the panel off (or a boss that has no fight of its own), its health is the small bar over it, as before.
-addLayer(986, (c) => { if (mapNow() === monstersOn()) for (const m of slimes) if (m.boss && !(shownIn() && fightOn(mapNow())?.m === m)) drawBossBar(c, m); });
+addLayer(986, (c) => {
+  if (mapNow() !== monstersOn()) return;
+  const F = bossFight(), own = F?.m, t = performance.now() / 1000;
+  for (const m of slimes) if (m === own ? !shownIn() : m.boss) drawBossBar(c, m, m === own ? { open: F.open, guard: !F.open, t } : {});
+  if (F?.open) drawOpen(c, own, t);
+});
 
 const STAY = 2800;
 let timer = null;
@@ -45,4 +50,4 @@ on('boss:card', ({ map, name, line, fell }) => {
   el.hidden = false; void el.offsetWidth; el.classList.add('show');
   clearTimeout(timer); timer = setTimeout(() => { el.classList.remove('show'); timer = setTimeout(() => { el.hidden = true; }, 600); }, STAY);
 });
-on('map:changed', () => { const el = $('#bossCard'); if (el && !fightOn(mapNow())) el.hidden = true; });   // a floor's guardian names itself just before the floor is shown
+on('map:changed', () => { const el = $('#bossCard'); if (el && !bossFight()) el.hidden = true; });   // a floor's guardian names itself just before the floor is shown

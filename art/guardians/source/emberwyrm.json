@@ -1,5 +1,6 @@
 {
   "picture": "emberwyrm.jpg",
+  "from": {"strike": [[84, 47], [84, 48]], "last": [[81, 51], [82, 49]]},
   "grid": [3, 2],
   "fringe": "all",
   "wide": 92,

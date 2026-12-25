@@ -414,6 +414,7 @@
  "src/data/guild.js",
  "src/render/guide.js",
  "src/systems/wayfind.js",
+ "src/systems/bossFights.js",
  "src/data/musicTracks.js",
  "src/data/fish.js",
  "src/data/angling.js",

@@ -12,6 +12,14 @@ export const hasArt = (kind) => !!GUARDIAN_ART[kind];
 export const guardianReady = (kind) => hasArt(kind) && ready(GUARDIANS.sheet);
 // px from its feet to its top: what hangs over it (its bar, the stars) goes there. A boss without art: its size's.
 export const headOf = (m, open = false) => GUARDIAN_ART[m.kind]?.[open ? 'open' : 'top'] ?? 22 * (m.scale || 1);
+// 295: where on its art a blow leaves it (a mouth, a star), on the field, as it is drawn now; null: its art names none, or
+// it stands open. From the painting's own recipe (art/guardians/source/<kind>.json from), so it goes with the art.
+export function blowFrom(m) {
+  const at = GUARDIAN_ART[m.kind]?.from, f = guardianPose(m).frame;
+  if (!at || f === AT.open) return null;
+  const [x, up] = at[stageOf(m) >= 3 ? 1 : 0][Math.max(0, AT.strike.indexOf(f))];
+  return [m.x + (m.face ? -x : x), m.y - up - (m.lift || 0)];
+}
 // Which stage of its fight it is in (1 to 3), by the health marks it has passed.
 export const stageOf = (m) => { if (m.stage) return m.stage;   // 279: one that keeps its own count
    const n = MONSTERS[m.kind]?.boss?.marks.length || 0; return m.marks ? n - m.marks.length + 1 : 1; };

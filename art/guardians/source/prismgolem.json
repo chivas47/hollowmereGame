@@ -1,5 +1,6 @@
 {
   "picture": "prismgolem.jpg",
+  "from": {"strike": [[50, 17], [50, 16]], "last": [[49, 36], [49, 37]]},
   "grid": [3, 2],
   "backdrop": "green",
   "fringe": "all",

@@ -23,8 +23,8 @@ export const HOW = {
   shoot: 'Keeps its distance and spits a glob at you after a short glow. Step aside, or block with the sword to send it back.',
 };
 
-// What its card says of fighting it: a guardian's own advice (263: data/lairs.js tip), else its way of moving's.
-export const howToFight = (kind) => LAIRS[kind]?.tip || HOW[MONSTERS[kind].burrow ? 'dig' : MONSTERS[kind].move] || '';
+// What its card says of fighting it: a guardian's own advice (263: data/lairs.js tip), its own `tip` (294), else its way of moving's.
+export const howToFight = (kind) => LAIRS[kind]?.tip || MONSTERS[kind].tip || HOW[MONSTERS[kind].burrow ? 'dig' : MONSTERS[kind].move] || '';
 
 // Where a kind turns up, in words, from its zones (the same list the spawns read). The night creatures and the
 // Duskmarch's have a sentence of their own; the others list their places.

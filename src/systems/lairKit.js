@@ -42,7 +42,7 @@ export function inside(s, { x, y }) {
 // mark(F, o): o.shape; warn: seconds shown first; dmg: a share of the boss's own blow (0: none), type (data/damage.js);
 // look: how it is drawn (render/lairArt.js LOOKS); land(k): as it lands; then it stays `stay` seconds, hurting stayDmg
 // (whoever is in it, as often as they can be hurt) and giving `status`; during(k, dt): each frame it stays; keep: it
-// lands though the boss was thrown open meanwhile (the room's own, not the boss's).
+// lands though the boss was thrown open meanwhile (the room's own, not the boss's); jet: it leaves the boss's art where that says (295: render/lairArt.js drawJet).
 export const marks = [];
 export function mark(F, o) {
   const k = { F, t: o.warn || 0, of: o.warn || 0.001, down: false, type: 'physical', look: 'dust', dmg: 0, stay: 0, stayDmg: 0, ...o };
@@ -54,6 +54,15 @@ export function hurtIn(F, shape, share, type = 'physical') {
   for (const f of farmersOn(F.map)) if (inside(shape, f)) hit(F, f, share, type);
 }
 export function hit(F, f, share, type = 'physical', from = F.m) { (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(F.m.dmg * share), from.x, from.y, { type }); }
+// 295: the room a guardian fights in, read off its map: rows: for each row of tiles, the px its floor reaches from and to
+// ([0, 0]: none); box: round all of it; wide: the rows that run (nearly) its whole width, from and to in px. A shape's
+// `room` (rows) keeps a blow across the room off its walls, whatever the room's shape (render/lairArt.js spans).
+export function roomOf(map) {
+  const rows = MAPS[map].grid.map((row) => { const f = [...row].map((v, x) => (SOLID.has(v) ? -1 : x)).filter((x) => x >= 0); return f.length ? [f[0] * T, (f.at(-1) + 1) * T] : [0, 0]; });
+  const width = ([a, b]) => b - a, most = Math.max(...rows.map(width)), span = (test) => { const ys = rows.flatMap((r, y) => (test(r) ? [y] : [])); return [ys[0] * T, (ys.at(-1) + 1) * T]; };
+  const floor = rows.filter(width), [y0, y1] = span(width);
+  return { rows, box: [Math.min(...floor.map((r) => r[0])), y0, Math.max(...floor.map((r) => r[1])), y1], wide: span((r) => width(r) >= most * 0.75) };
+}
 export function runMarks(dt) {
   for (const k of [...marks]) {
     if (!marks.includes(k)) continue;   // a mark that landed took it away

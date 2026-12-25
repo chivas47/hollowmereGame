@@ -21,9 +21,12 @@ export const STAIR = {
   chests: { 3: { goldbar: 3, ambergem: 3 }, 6: { goldbar: 4, emberquartz: 2, frostgeode: 3 }, 9: { umbritebar: 1, heartstone: 1, emberquartz: 2 }, 12: { umbritebar: 3, heartstone: 2 } },
   // the King (data/monsters.js sunlessking). shade: nothing hurts him until the beam finds him; then for `open` seconds he
   // can be struck, and at the end of it he turns one of the mirrors that lit him and for `cloak` seconds the light does not
-  // take. The first mirror stands beside the sun, so he cannot be held in the beam without one. At each third of his health
+  // take. The first mirror stands beside the sun, so he cannot be held in the beam without one. While he can be struck he kneels where he is and harms nobody (294), as
+  // the guardians do. At each third of his health
   // more of the dead get up.
-  king: { kind: 'sunlessking', at: [18, 6], open: 8, cloak: 3, calls: 3, blade: 'sunbrand', grid: { xs: [3, 9, 15], ys: [5, 8, 11] }, sun: [1, 8] },
+  king: { kind: 'sunlessking', at: [18, 6], open: 8, cloak: 3, calls: 3, blade: 'sunbrand', grid: { xs: [3, 9, 15], ys: [5, 8, 11] }, sun: [1, 8],
+    title: 'King of the dark under the Dunes', last: 'The sun comes down to him.',   // 294: under his name, as he gets up and as he falls
+    hints: { dark: 'Turn the mirrors until the sun finds him', cloak: 'The light will not take. Keep away from him', open: 'The sun holds him down: strike now' } },
 };
 export const tierOf = (n) => n / STAIR.landing;
 // How hard hall n is: mirrors on the way, glass eyes, mirrors that are not, pillars, the dead and their strength.

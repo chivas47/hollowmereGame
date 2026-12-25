@@ -19,6 +19,9 @@ import { useWagon, findPage, forecast } from '../src/systems/dunewinds.js';
 import { dig, newDay, setDunes, sunUp } from '../src/systems/dunes.js';
 import { owns, giveGear, equip } from '../src/systems/gear.js';
 import { placePlayer } from '../src/systems/world.js';
+import { bossFight } from '../src/systems/bossFights.js';
+import { howToFight, HOW } from '../src/data/bestiary.js';
+import { musicContext, pickTrack } from '../src/systems/musicDirector.js';
 import { freshFarm, hear, landed, luck } from './setup.mjs';
 
 const tick = (n = 1, dt = 0.05) => { for (let i = 0; i < n; i++) { G.hurtT = 9; runUpdaters(dt); } };
@@ -82,6 +85,22 @@ test('the Sunless King: no blade touches him till the sun does; he puts it out, 
   assert.ok(here.solved && G.S.sunstair.king); assert.ok(owns('sunbrand')); assert.equal(slimes.filter((o) => o.called).length, 0, 'the called lie down too');
   openLanding(); assert.equal(G.S.bag.umbritebar, 3);
   enterHall(12); hitMonster(Object.assign(here.king, { shade: false }), 1e6); tick(); assert.equal(Object.values(G.S.gear.items).filter((p) => p.base === 'sunbrand').length, 1);
+});
+
+test('the Sunless King fights like a guardian (294): held still and harmless by the sun, with a panel, a card, music and advice of his own', () => {
+  start(); const cards = [], fell = []; on('boss:card', (c) => cards.push(c)); on('boss:fell', (e) => fell.push(e.kind));
+  enterHall(12); const m = here.king, H = STAIR.king.hints, hint = () => bossFight('sunstair').hint;
+  assert.equal(cards.at(-1).name, 'The Sunless King'); assert.equal(bossFight('farm'), null);
+  assert.equal(hint(), H.dark); assert.equal(bossFight('sunstair').marks.length, STAIR.king.calls - 1);
+  const c = musicContext(); assert.ok(c.boss); assert.equal(pickTrack(c).layer, 'boss');
+  const [x, y] = here.hall.sun; Object.assign(m, { x: (x + 1) * 16 + 8, y: y * 16 + 10, still: 0 }); tick(); assert.equal(m.shade, false); assert.equal(hint(), H.open);
+  Object.assign(G.S, { x: m.x + 40, y: m.y, hp: 100, maxHp: 100 }); const at = [m.x, m.y];
+  for (let i = 0; i < 100; i++) { if (i === 50) { G.S.x = m.x + 4; hitMonster(m, 5, 200, 0); } G.hurtT = 0; runUpdaters(0.05); }
+  assert.deepEqual([m.x, m.y], at, 'he stays on his knees where the sun found him, struck or not'); assert.equal(G.S.hp, 100, 'and hurts nobody');
+  G.S.x = 20 * 16; m.open = 0.01; tick(); assert.equal(hint(), H.cloak); Object.assign(m, { x: 20 * 16, y: 12 * 16, still: 0 }); tick(70); assert.ok(m.x !== 20 * 16 || m.y !== 12 * 16, 'then he comes on');
+  assert.equal(hint(), H.dark);
+  assert.notEqual(howToFight('sunlessking'), HOW.walk); assert.match(howToFight('sunlessking'), /mirror/);
+  Object.assign(m, { shade: false, open: 5 }); hitMonster(m, 1e6); tick(); assert.deepEqual(fell, ['sunlessking']); assert.ok(cards.at(-1).fell); assert.equal(bossFight('sunstair'), null);
 });
 
 test('the wind: one day a week, foretold; no sun, more marks, and a wagon that is only there that day', () => {

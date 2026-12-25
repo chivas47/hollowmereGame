@@ -73,6 +73,24 @@ export function covered(field, panels, k) {
   return on.length ? Math.max(0, Math.ceil((field.x + field.w - Math.min(...on.map((p) => p.x))) / k)) : 0;
 }
 
+// 295: a guardian's panel over a farmer (you arrive under it in every mine lair) steps aside instead of fading, up to the
+// clock. home: its box where it belongs, boxes: the farmers', limit: how far right it may reach. The x it moves to, or
+// null: it stays (nobody is under it, or somebody would be there too, and then it fades).
+export function stepAside(home, boxes, limit) {
+  if (!home || !boxes.some((b) => overlaps(home, b))) return null;
+  const x = limit - home.w;
+  return x > home.x && !boxes.some((b) => overlaps({ ...home, x }, b)) ? x : null;
+}
+let homeX = 0;   // px from the field's edge
+function panelAside(goal, boxes) {
+  const box = goal.closest('.screen')?.getBoundingClientRect(), at = rectOf(goal);
+  if (!goal.classList.contains('lair') || goal.hidden || !box || !at || G.P2) { goal.style.left = ''; return; }
+  if (!goal.style.left) homeX = at.x - box.x;
+  const home = { ...at, x: box.x + homeX }, clock = rectOf(globalThis.document.querySelector('.game > .clock')), over = clock && overlaps({ x: box.x, y: box.y, w: box.width, h: box.height }, clock);
+  const x = stepAside(home, boxes, (over ? clock.x : box.right) - homeX);
+  goal.style.left = x === null ? '' : `${Math.round(x - box.x)}px`;
+}
+
 const HUD_PANELS = ['.game > .clock', '.game > .meters', '.game > .menubar', '.game > .bottom'];   // v322: the panels that float over the field (children only: the cutscene has a .bottom bar too)
 let wait = 0;
 addUpdater((dt) => {
@@ -81,6 +99,7 @@ addUpdater((dt) => {
   const boxes = views().map(farmerBox);
   const over = (el, list) => !!el && !el.hidden && el.closest('.screen') && list.some((b) => overlaps(rectOf(el), b));
   const goal = byId('goal'), mine = byId('toast'), theirs = byId('toast2');
+  if (goal) panelAside(goal, boxes);
   goal?.classList.toggle('dodge', over(goal, boxes));
   // 207: on a phone the guide's line and a tip's sit at the edge of the field away from you: faded, they could not be read.
   const field = phone() && byId('game')?.getBoundingClientRect(), low = !!field && !!boxes[0] && boxes[0].y + boxes[0].h / 2 < field.y + field.height * 0.5;

@@ -1306,7 +1306,10 @@ export function drawForageArt(c, X, Y, type) {
 }
 
 // v347: a boss's health over its head (any MONSTERS entry with `boss`), raised with its size (266: over its own art).
-export function drawBossBar(c, m) {
+// 295: open: thrown open, its edges in gold; guard: on its guard, a small shield beside it.
+export function drawBossBar(c, m, { open = false, guard = false, t = 0 } = {}) {
   const w = 40, x = Math.round(m.x - w / 2), y = Math.round(m.y - headOf(m) - 8), k = Math.max(0, m.hp / m.maxHp);
   r(c, x - 1, y - 1, w + 2, 6, '#120e0b'); r(c, x, y, w, 4, '#3a2a2a'); r(c, x, y, Math.round(w * k), 4, '#c8352f'); r(c, x, y, Math.round(w * k), 1, '#e9862a');
+  if (open && Math.floor(t * 6) % 2) { r(c, x - 1, y - 2, w + 2, 1, '#ffd25a'); r(c, x - 1, y + 5, w + 2, 1, '#ffd25a'); }
+  if (guard) { const X = x - 8, Y = y - 1; r(c, X, Y, 6, 4, '#1a1410'); r(c, X + 1, Y + 4, 4, 1, '#1a1410'); r(c, X + 2, Y + 5, 2, 1, '#1a1410'); r(c, X + 1, Y + 1, 4, 2, '#9ab0c8'); r(c, X + 2, Y + 3, 2, 1, '#9ab0c8'); r(c, X + 1, Y + 1, 1, 2, '#e0ecf8'); }
 }
