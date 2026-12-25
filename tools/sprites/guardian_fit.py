@@ -160,6 +160,35 @@ def leaning(img, reach):
     for y in range(y0, y1): out.paste(img.crop((0, y, img.width, y + 1)), (round(reach * (y1 - y) / (y1 - y0)), y))
     return out
 
+def waving(img, reach, length, f):
+    """The fth frame of four of a wave that runs down a long body, from its head to its tail, up from where it lies."""
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    for x in range(img.width): out.paste(img.crop((x, 0, x + 1, img.height)), (x, round(reach * (math.sin(2 * math.pi * (x / length + f / 4)) - 1))))
+    return out
+
+def warmed(cold, hot):
+    """How the last stage's picture colours what the first stage's has: a function that does it to any pose. The darkest of the
+    one becomes the darkest of the other and so on up, by how much of each picture is as dark, first what is grey (stone, hide)
+    and then what is warm, so the shading holds."""
+    light = lambda c: (c[0] * 3 + c[1] * 6 + c[2]) // 10; grey = lambda c: c[0] - c[2] < 60
+    drawn = lambda img: [c for _, row in ((y, [img.getpixel((x, y)) for x in range(img.width)]) for y in range(img.height)) for c in row if c[3]]
+    after = sorted(drawn(hot), key=lambda c: (light(c), c)); was = drawn(cold); parts = [[c for c in was if grey(c)], [c for c in was if not grey(c)]]; tables, start = [], 0
+    for part in parts:
+        n = [0] * 256; done = 0; table = []
+        for c in part: n[light(c)] += 1
+        for i in range(256):
+            at = int((start + done + n[i] / 2) / len(was) * len(after)); done += n[i]; near = after[max(0, min(at, len(after) - 1) - 300):at + 300]
+            table.append(tuple(round(sum(c[k] for c in near) / len(near)) for k in range(3)))
+        tables.append(table); start += len(part)
+    def warm(img):
+        out = img.copy(); p = out.load()
+        for y in range(img.height):
+            for x in range(img.width):
+                c = p[x, y]
+                if c[3]: p[x, y] = tables[0 if grey(c) else 1][light(c)] + (255,)
+        return out
+    return warm
+
 def dressed(img, last, worn, by):
     """A pose with a part of the last stage's picture (a bared head) in place of its own, moved by `by`."""
     def patch(points, moved): m = Image.new('L', img.size, 0); ImageDraw.Draw(m).polygon([(x + moved[0], y + moved[1]) for x, y in points], fill=255); return m
@@ -207,7 +236,7 @@ def fit(kind):
     for w in recipe.get('wounds', []): ImageDraw.Draw(poly).polygon([tuple(p) for p in w], fill=1)
     held = poly.load(); wounds = layer(art['last'], lit, lambda x, y: held[x, y]); marks = recipe.get('marks')
     frames = []; parts = recipe.get('pieces')
-    ground = art['last'].getbbox()[3]
+    ground = art['last'].getbbox()[3]; warm = warmed(art['stand'], art['last']) if 'heated' in recipe else None
     def scattered(how):   # the last stage, in loose parts about its heart: spread from it, or fallen to the ground
         (mx, my), (sx, sy), fall = parts['middle'], how.get('spread', (1, 1)), how.get('fall')
         def place(n, x, y):
@@ -221,6 +250,9 @@ def fit(kind):
             elif last and parts: frames.append((f'last {name}', scattered(parts[name])))
             elif name == 'stand': frames.append((base, art[base]))
             elif name == 'sway': frames.append((base, leaning(art[base], recipe['sway'] * [0, 1, 0, -1][f])))
+            elif name == 'wave': frames.append((base, waving(art[base], *recipe['wave'], f)))
+            elif last and name in recipe.get('heated', []): frames.append((name, warm(art[name])))
+            elif last and 'heated' in recipe: frames.append((name, art[name]))
             elif last and 'worn' in recipe: frames.append((name, dressed(art[name], art['last'], recipe['worn'], recipe['worn']['at'][name])))
             elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
