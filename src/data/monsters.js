@@ -235,7 +235,7 @@ export const MONSTERS = {
   // rage): its hall has no pillars to back into, and at 20 it did not touch a farmer who stepped back between swings.
   drownedregent: { name: 'The Drowned Regent', zones: ['lair'], tags: ['undead'], voice: 'ghost', knockback: 0.1, notice: 220, lives: 'Guards the end of the Drowned Necropolis, Sunken Cavern floor 40, until it falls.',
     move: 'walk', gait: 'sway', hp: 1100, dmg: 30, speed: 28, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
-    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 39, callLines: ['The Drowned Regent sinks into the water, and shades rise where it was!', 'The Drowned Regent lifts its arms, and the black water climbs the walls!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 39, callLines: ['The Drowned Regent lifts its pearl, and shades rise out of the water!', 'The Drowned Regent lifts its arms, and the black water climbs the walls!'] },
     loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['magmageode', 0.5, 1, 2]] },
 
   // v386 (roadmap 122f): the Tomb King, guardian of the Buried Streets (Sunken Cavern floor 20, strength 140: between the
@@ -282,7 +282,7 @@ export const MONSTERS = {
   // they do; on its rink its rushes skid, so baiting it into a pillar dazes it. It calls two bats at each health mark.
   rimehorn: { name: 'The Rimehorn', zones: ['lair'], tags: [], voice: 'beast', knockback: 0.1, notice: 200, lives: 'Guards the bottom of the Frost Halls, Hollow floor 60, until it falls.',
     ...charger({ windup: 0.8, rush: 160, time: 0.7, recover: 1.2, stun: 2.4 }), hp: 200, dmg: 18, speed: 16, xp: 120, color: '#b8c8d8',
-    boss: { scale: 2, marks: [0.66, 0.33], calls: ['bat', 2], rage: 0.33, rageSpeed: 24, callLines: ['The Rimehorn bellows, and bats pour down from the frozen roof!', 'The Rimehorn rears up, and the frozen roof begins to give way!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['bat', 2], rage: 0.33, rageSpeed: 24, callLines: ['The Rimehorn bellows, and bats pour down from the frozen roof!', 'The Rimehorn lowers its horn and stamps, and the frozen roof begins to give way!'] },
     loot: [['iron', 1, 5, 10], ['frostgeode', 1, 1, 2], ['coal', 1, 3, 6]] },
 
   // v368 (roadmap 120c): the Mossmother, guardian of the Flooded Galleries (Hollow floor 40). A moss slime grown as big

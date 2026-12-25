@@ -29,6 +29,7 @@ import { musicContext, pickTrack } from '../src/systems/musicDirector.js';
 import { on } from '../src/core/events.js';
 import '../src/systems/briarwild.js';
 import '../src/systems/catacombs.js';
+import { stepAside } from '../src/ui/fieldnotes.js';
 import { freshFarm } from './setup.mjs';
 
 const BOSSES = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss);
@@ -108,7 +109,7 @@ test('its attack is shown first, lands on a farmer who stays, and misses one who
       F.next = 0; run(0.1);
       assert.ok(marks.some((m) => !m.down) || untouchable(F.m), `${k}: something shows before it lands`);
       assert.equal(f.hp, hp, `${k}: nothing hurts yet`);
-      const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
+      const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).filter((r) => r[2] - r[0] > 200 /* the walls across the hall, not the landing's (295) */).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
       for (let t = 0; t < 6; t += 0.25) {
         if (stay) Object.assign(f, k === 'drownedregent' ? { x: spot.x, y: 60 } : spot);
         else Object.assign(f, k === 'drownedregent' ? { x: 6 * T, y: gap }   /* in the gap, and not up against the Regent */ : k === 'thornback' ? { x: 41 * T, y: 32 * T } : { x: (k === 'gravewarden' ? 35 : 3) * T + 8, y: (k === 'gravewarden' ? 8 : 4) * T + 4 });
@@ -340,4 +341,33 @@ test('what is drawn of a mark is the ground it covers', () => {
       if (drawn) assert.ok(inside(s, { x, y }) || sure.some(Boolean), `${JSON.stringify(s)} not at ${x},${y}`);
     }
   }
+});
+
+test('the tide wets every floor of its hall but the gap, the landing by the ladder too (295)', () => {
+  const F = lair('drownedregent'), M = F.D.move, map = MAPS.mine; at(12, 11);
+  for (const right of [true, false]) {
+    marks.length = 0; lairOf('drownedregent').wall(F, right);
+    const gap = marks.map((m) => m.shape.rect).filter((r) => r[2] - r[0] > 200).sort((p, q) => p[1] - q[1]), lo = gap[0][3], hi = gap[1][1];
+    const floor = []; map.grid.forEach((row, y) => row.forEach((v, x) => { if (!SOLID.has(v)) floor.push([x * T + 8, y * T + 8]); }));
+    const wet = new Set(), warned = marks.map((m) => m.shape), inside = (r, [x, y]) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+    for (const c of floor) if (c[1] < lo || c[1] > hi || c[0] < M.hall[0]) assert.ok(warned.some((s) => inside(s.rect, c)), `${c} is marked before the wave`);
+    Object.assign(G.S, { x: 12 * T, y: (lo + hi) / 2 }); pin(F, 12 * T, 4 * T);
+    for (let i = 0; i < 200; i++) { run(0.05); for (const m of marks) if (m.down && m.stayDmg) for (const c of floor) if (inside(m.shape.rect, c)) wet.add(`${c}`); }
+    for (const c of floor) if (c[1] < lo || c[1] > hi) assert.ok(wet.has(`${c}`), `${c} is washed, ${right ? 'from the left' : 'from the right'}`);
+  }
+});
+
+test('fire leaves the Wyrm\'s mouth and a beam the Golem\'s star; the ground they strike is as it was (295)', () => {
+  for (const k of ['emberwyrm', 'prismgolem']) {
+    const F = lair(k); at(12, 11); pin(F, 12 * T, 6 * T); marks.length = 0; F.next = 0; run(0.1);
+    const m = marks.find((q) => q.from); assert.ok(m, k); assert.ok(m.from[1] > 20, 'from up its body');
+    assert.deepEqual(m.shape.line.slice(0, 2), [F.m.x, F.m.y], 'struck from its feet, as before');
+  }
+});
+
+test('a panel over the farmer steps aside, unless somebody is there too (295)', () => {
+  const home = { x: 8, y: 8, w: 300, h: 60 }, me = { x: 40, y: 20, w: 16, h: 24 };
+  assert.equal(stepAside(home, [], 900), null); assert.equal(stepAside(home, [{ ...me, y: 300 }], 900), null);
+  assert.equal(stepAside(home, [me], 900), 600); assert.equal(stepAside(home, [me, { ...me, x: 700 }], 900), null);
+  assert.equal(stepAside(home, [me], 300), null, 'no room');
 });

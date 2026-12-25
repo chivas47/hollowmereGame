@@ -302,6 +302,7 @@ src/
     bodies.js         282, 283: a creature's size, measured from its art: bodyAt() (its width to a blow), bodyBox() and touches() (its body as drawn, against a blade's line), giveWay() (the room creatures leave each other, data/monsters.js CROWD)
     chase.js          268: how a guardian comes at you: straight, or round what stands between (routes.js tilePath)
     lairs/*.js        263: one module a boss (index.js imports them)
+    bossFights.js     294: addBossFight(fn), bossFight(map): the fight with a named foe under way, whoever runs it (lairs.js, sunstair.js); the HUD panel, music, guide and tips ask here, so a new kind of boss gets them all by registering
     lairMood.js       264: how a guardian's room feels: its entrance, the shudder as a stage begins, its fall, the room's light, wash (92) and air (96); draws and sounds only, from data/lairs.js mood
     gait.js           242: a kind's gait in play, pure but for a WeakMap (never saved): walk(m, moving, dt) (its pace, turn and v243 stomp this step; it always gains its speed on its goal, however it bends), pose(m) (walk cycle by distance covered, lean, rise; read by the drawing), rest(m) (a pause while wandering), push(k, dt) (knockback, the same at any frame rate)
     placeables.js     kit slot, placing/picking up crafted objects ('Y' tiles), drawing, lantern glow; 137b: hangs(kind), onWall(map, x, y), pieces that hang on a wall (the grid keeps its wall; back to the kit when a renovation opens it)
@@ -456,8 +457,8 @@ src/
     social.js         the social menu (F, or the Friends button) and letters (v48)
     menu.js           the pause menu (Esc or the Menu button): settings, save files, debug tools, controls (v96); v273: a hub of tiles, each a page (showPage, menuBack)
     dom.js toast.js modal.js (openModal(html, actions, {wide}); wide 'xl' the Bag's 960 px card (v235); v141: over the owner's half in two-player, no pause; v144: one dialog each, #modal yours and #modal2 farmer two's, G.dialog.{you,p2}; dom.js $ and $$ search only the acting farmer's box (G.partnerActing); listeners on #mbody/#mact serve both; clicks, input and change in #modal2 run through asThem; 134b: onDialogEnd(fn), called when a dialog's words go away) hud.js hudPrefs.js goal.js prompt.js (184a: promptSpot.js, pure, says above or under the tile so it covers no one) hotbar.js dialogs.js fieldnotes.js (v287: on an upright phone with room under the hotbar, #goal and #toast move into #fieldNotes there; anywhere, the goal and a farmer's notices turn see-through, .dodge, while that farmer stands under them)
-    bossCard.js       264: a guardian on the HUD: the panel in the goal line's place (name, health notched at its stages, hint) and its name across the field as it comes in and falls
-    fieldnotes.js     v287: where the goal, guide, tip and notices sit on a phone (207: phone(), homeFor(): #fieldNotes under the hotbar where there is room, else notices in #phoneNotes over the clock); see-through over your farmer
+    bossCard.js       264: a guardian on the HUD: the panel in the goal line's place (name, health notched at its stages, on guard or open (295), hint) and its name across the field as it comes in and falls
+    fieldnotes.js     v287: where the goal, guide, tip and notices sit on a phone (207: phone(), homeFor(): #fieldNotes under the hotbar where there is room, else notices in #phoneNotes over the clock); see-through over your farmer; 295: stepAside(), a guardian's panel moves off you instead
                       Messages that name a control use keyHint(), pressKey() or PressKey() (core/controls.js, 207), never keyName(): on touch screens they name the button to tap
     workshop.js mine.js input.js (keys go through core/controls.js actionOf; v126: runAction(), escape() for the pad too) debugPanel.js
     offline.js        v121: registers sw.js and asks it for a newer version once the game has started (boot.js calls it), on coming back to the game and every half hour (202); updateWaiting(); not on itch.io, nor on localhost without ?sw
@@ -751,7 +752,8 @@ One engine draws every dark and every light; no system draws its own shade.
 | `monster:split` | {x, y} | monsters.js (v256: a big splitter falls into pieces) | monsters.js (a burst) |
 | `boss:call` | {kind, x, y, m, stage} | monsters.js (v347: a boss's health fell past a mark and it called its creatures; it tells that mark's `callLines`) | lairs.js (264: the fight's next stage) |
 | `boss:enter`, `boss:stage` | {F}, {F, stage} | lairs.js (264: a guardian comes in; a stage begins) | lairMood.js (how it looks and sounds), musicDirector.js |
-| `boss:card` | {map, name, line, fell} | lairMood.js (264) | ui/bossCard.js |
+| `boss:card` | {map, name, line, fell} | lairMood.js (264), sunstair.js (294) | ui/bossCard.js |
+| `boss:fell` | {kind, map} | sunstair.js (294: a boss that is no `boss` creature has fallen) | musicDirector.js |
 | `music:pace` | rate | musicDirector.js (264: a guardian's last stage) | audio/music.js |
 | `boss:rise` | {m, map} | monsters.js spawnBoss (263: a boss stands up) | lairs.js (starts its fight, sets its room) |
 | `boss:open` | {kind, x, y, secs} | lairKit.js throwOpen (263: its room threw a boss open) | lairs.js (sound, sparks), tools/lair_duel.mjs |

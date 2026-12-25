@@ -6,6 +6,7 @@ import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { MONSTERS } from '../data/monsters.js';
 import { drawBossBar } from '../render/sprites.js';
+import { drawOpen } from '../render/lairArt.js';
 import { bossFight } from '../systems/bossFights.js';
 import { slimes, monstersOn } from '../systems/monsters.js';
 import { hud } from './hudPrefs.js';
@@ -17,12 +18,13 @@ export function panel() {
   const F = shownIn() ? bossFight() : null;
   if (!F) return null;
   const notches = F.marks.map((k, i) => `<s style="left:${k * 100}%"${F.stage > i + 1 ? ' class="past"' : ''}></s>`).join('');
-  return `<div class="bossname">${esc(MONSTERS[F.m.kind].name)}</div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(F.hint[0].toUpperCase() + F.hint.slice(1))}</div>`;
+  return `<div class="bossname">${esc(MONSTERS[F.m.kind].name)}<b></b></div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(F.hint[0].toUpperCase() + F.hint.slice(1))}</div>`;
 }
 let last = -1;
 addUpdater(() => {
   const F = bossFight(), bar = F && $('#goal .bossbar');
   if (!bar) { last = -1; return; }
+  if (bar.dataset.open !== `${F.open}`) { bar.dataset.open = `${F.open}`; $('#goal .bossname b').textContent = F.open ? 'Open' : 'On guard'; }   // 295: how it stands, beside its health
   const k = Math.max(0, Math.min(1, F.m.hp / F.m.maxHp));
   if (k === last && bar.dataset.set) return;
   last = k; bar.dataset.set = '1';
@@ -31,8 +33,9 @@ addUpdater(() => {
 // With the panel off (or a boss that has no fight of its own), its health is the small bar over it, as before.
 addLayer(986, (c) => {
   if (mapNow() !== monstersOn()) return;
-  const own = bossFight()?.m;
-  for (const m of slimes) if (m === own ? !shownIn() : m.boss) drawBossBar(c, m);
+  const F = bossFight(), own = F?.m, t = performance.now() / 1000;
+  for (const m of slimes) if (m === own ? !shownIn() : m.boss) drawBossBar(c, m, m === own ? { open: F.open, guard: !F.open, t } : {});
+  if (F?.open) drawOpen(c, own, t);
 });
 
 const STAY = 2800;

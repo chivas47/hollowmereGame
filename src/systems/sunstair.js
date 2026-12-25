@@ -67,7 +67,7 @@ const card = (line, fell = false) => emit('boss:card', { map: HERE, name: MONSTE
 addBossFight((map) => {
   const m = here.king, K = STAIR.king;
   if (map !== HERE || !m || !slimes.includes(m)) return null;
-  return { m, stage: m.stage, marks: Array.from({ length: K.calls - 1 }, (_, i) => 1 - (i + 1) / K.calls), hint: K.hints[!m.shade ? 'open' : m.cloak > 0 ? 'cloak' : 'dark'] };
+  return { m, stage: m.stage, open: !m.shade, marks: Array.from({ length: K.calls - 1 }, (_, i) => 1 - (i + 1) / K.calls), hint: K.hints[!m.shade ? 'open' : m.cloak > 0 ? 'cloak' : 'dark'] };
 });
 
 // ---- mirrors and eyes ----

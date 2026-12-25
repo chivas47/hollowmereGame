@@ -2,7 +2,8 @@
 // module in systems/lairs/ (systems/lairKit.js defineLair says what one can do); tests/lairs.test.mjs fails until a new
 // boss has both. This file holds the numbers and the words, never code.
 //
-// goal:    the HUD's line while you fight it (short; ui/goal.js). tip: its Bestiary card's advice.
+// goal:    the HUD's line while you fight it (short; ui/goal.js). Its name is taken off the front, so call it by a name
+//          wherever "it" could be the piece (295). tip: its Bestiary card's advice.
 // move:    its own attack, which no other guardian has. first / every: seconds to its first and between the next (RAGE
 //          times as often once it rages); warn: seconds the ground shows where it will land; dmg: its blow, as a share
 //          of the boss's own; the rest are its module's.
@@ -24,7 +25,9 @@
 //          comes in (dig, drop, gather); end, how it goes (sink, burst, fade); stuff, what flies off it; air, what
 //          floats about the room and which way (rise, fall, blow, drift).
 // Its voice is the sound "<kind>Roar" (data/audio.js) and its music the track with `boss: '<kind>'` (data/musicTracks.js).
-// Lengths (r, half, reach, speed...) are px, as the creatures' are; hall, reach and seal are places on the lair's map.
+// Lengths (r, half, reach, speed...) are px, as the creatures' are; hall, nooks (floor outside the hall that the wave
+// reaches too, 295), reach and seal are places on the lair's map. from: where on its art the blow leaves it, px toward its
+// face and up from its feet (295; the ground it strikes starts at its feet all the same).
 export const GUARD = 0.2;    // while it is on its guard, a boss takes this much less of every blow (status `lairguard`)
 export const OPEN = 1;       // while it stands open, this much more, and it neither moves nor strikes (status `lairopen`)
 export const CRASH = 0.04;   // and what its room throws at it takes this share of its full health (never the last of it: the fight ends on
@@ -37,7 +40,7 @@ export const USE_EVERY = 24, FIGHT = 75;
 export const LAIRS = {
   rootgnawer: {
     title: 'What eats the roots of the world', last: 'The roots can grow again.',
-    goal: 'The Rootgnawer: cut a hanging root while it is under the stones',
+    goal: 'The Rootgnawer: cut a hanging root while the beast is beside it',
     tip: 'It digs under and bursts up beneath you: keep moving when the mound comes. Cut a hanging root while it is close, step away, and the stones the root held come down on its shell.',
     move: { first: 5, every: 9, warn: 0.7, dmg: 1.1, r: 22, dig: 2.4, speed: 78 },
     piece: { name: 'hanging root', verb: 'Cut', at: [[10, 5], [15, 5], [10, 11], [15, 11]], open: 4.5, rest: 14, fall: 0.8, r: 30, hurt: 0.8 },
@@ -64,7 +67,7 @@ export const LAIRS = {
   },
   boneabbot: {
     title: 'Keeper of the last vigil', last: 'The vigil is over.',
-    goal: 'The Bone Abbot: light a vigil candle and draw it into the light',
+    goal: 'The Bone Abbot: light a vigil candle, then draw the Abbot into its light',
     tip: 'Its staff splits the floor toward you, and the dead you fell get up again. Light a vigil candle and draw it in: the light breaks its ward, and whoever falls in the light stays down.',
     move: { first: 4, every: 7, warn: 0.75, dmg: 1, half: 7, length: 150, spread: 0.45, cast: 0.8, again: 6 },
     piece: { name: 'vigil candle', verb: 'Light', at: [[9, 6], [14, 6], [9, 11], [14, 11]], open: 4.5, rest: 12, burns: 9, r: 38, scorch: 0.12 },
@@ -73,9 +76,9 @@ export const LAIRS = {
   },
   emberwyrm: {
     title: 'The fire under the mountain', last: 'The mountain cools a little.',
-    goal: 'The Ember Wyrm: tip a cistern under it as it draws breath',
+    goal: 'The Ember Wyrm: tip a cistern beside the Wyrm as it draws breath',
     tip: 'It breathes a line of fire that goes on burning. Tip a cistern when it is near: the steam puts the fires out and brings it down, for longest while it is drawing breath.',
-    move: { first: 4, every: 8, warn: 1, dmg: 1.1, half: 10, length: 130, burn: 3, burnDmg: 0.5 },
+    move: { first: 4, every: 8, warn: 1, dmg: 1.1, half: 10, length: 130, from: [37, 29], burn: 3, burnDmg: 0.5 },
     piece: { name: 'cistern', verb: 'Tip', at: [[4, 8], [19, 8], [12, 4], [9, 12]], open: 3.5, rest: 15, r: 62, caught: 6 },
     stages: [{ move: { breaths: 2 }, hint: 'its breath forks: stand between the flames' }, { move: { breaths: 3, burn: 4 }, hint: 'three lines of fire, and they burn longer' }],
     mood: { rgb: '255,96,30', enter: 'drop', end: 'burst', stuff: ['#ffd98a', '#ff8c28', '#e8481e'], air: { colors: ['#ffd98a', '#ff8c28', '#ff5a1e'], way: 'rise' } },
@@ -84,9 +87,9 @@ export const LAIRS = {
     title: 'Light given weight', last: 'The light goes back into the stone.',
     goal: 'The Prism Golem: stand so its beam strikes a clear crystal',
     tip: 'It gathers light and looses it in a beam at where you stand. Put a clear crystal between you, and the beam bends back into it: its sheen fails, and your blows stop coming back at you.',
-    move: { first: 4, every: 8, warn: 1.5, lock: 0.45, dmg: 1.2, half: 5, length: 280 },
+    move: { first: 4, every: 8, warn: 1.5, lock: 0.45, dmg: 1.2, half: 5, length: 280, from: [2, 58] },
     piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 6], [18, 6], [6, 10], [18, 10]], open: 8, walk: 2, reel: 1.5, rest: 12 },
-    stages: [{ move: { beams: 2 }, hint: 'a second beam follows the first' }, { move: { beams: 3 }, hint: 'three beams, each quicker than the last' }],
+    stages: [{ move: { beams: 2 }, hint: 'a second beam follows the first' }, { move: { beams: 3, from: [2, 40] }, hint: 'three beams, each quicker than the last' }],
     mood: { rgb: '190,130,255', enter: 'gather', end: 'burst', stuff: ['#ffffff', '#d8c8ff', '#ffd0f0'], air: { colors: ['#ffffff', '#ffd0f0', '#c8d8ff'], way: 'drift' } },
   },
   tombking: {
@@ -102,14 +105,14 @@ export const LAIRS = {
     title: 'Crowned by the rising water', last: 'The tide goes out.',
     goal: 'The Drowned Regent: ring a bell to break the tide',
     tip: 'It calls a wall of water across the hall, with one gap in it: be in the gap. A drowned bell rung while the tide is up breaks the tide and the Regent with it, wherever it stands; at other times only from close by.',
-    move: { first: 5, every: 11, warn: 1.5, dmg: 1.1, gap: 44, speed: 88, deep: 14, hall: [32, 48, 352, 224] },
+    move: { first: 5, every: 11, warn: 1.5, dmg: 1.1, gap: 44, speed: 88, deep: 14, hall: [32, 48, 352, 224], nooks: [[16, 16, 80, 48], [16, 48, 32, 64]] },
     piece: { name: 'drowned bell', verb: 'Ring', at: [[8, 5], [15, 5], [8, 11], [15, 11]], open: 3.5, rest: 16, shared: true, r: 48, broken: 6 },
     stages: [{ move: { speed: 104 }, hint: 'the tide comes faster' }, { move: { speed: 104, walls: 2 }, hint: 'a second wall follows from the other side' }],
     mood: { rgb: '40,170,180', enter: 'gather', end: 'fade', stuff: ['#c8fff0', '#5ab0b8', '#2a6a78'], air: { colors: ['#c8fff0', '#7ad0d8', '#4a98a8'], way: 'rise' } },
   },
   thornback: {
     title: 'The heart of the Briarwild', last: 'Something green stirs in the briar.',
-    goal: 'The Thornback: knock a wasp nest down as it comes close',
+    goal: 'The Thornback: knock down a wasp nest when the boar is close to it',
     tip: 'Its rushes sow briar that tears at you, and it shakes thorns off in a ring, which a sword\'s block turns back. Knock down a wasp nest when it is close and get away: the wasps go for whoever is near.',
     move: { first: 5, every: 11, warn: 0.8, dmg: 0.5, thorns: 9, speed: 80, life: 1.2, sow: 0.24, briar: 4, briarR: 7, briarDmg: 0.2 },
     piece: { name: 'wasp nest', verb: 'Knock down', map: 'briarwild', at: [[35, 23], [31, 28], [35, 32], [39, 25]], open: 4.5, rest: 15, swarm: 4, grace: 0.8, r: 36, sting: 0.2 },
@@ -118,7 +121,7 @@ export const LAIRS = {
   },
   gravewarden: {
     title: 'It lets nothing leave', last: 'The way out is open.',
-    goal: 'The Gravewarden: haul a chain while it stands on the seal',
+    goal: 'The Gravewarden: haul a chain while the Warden stands on the seal',
     tip: 'Graves open under your feet, three in a row: keep walking. Lead it across the seal in the middle of the apse and haul on a winch, and the old chains take hold of it.',
     move: { first: 4, every: 8, warn: 0.8, dmg: 1, r: 15, graves: 3, apart: 0.45, cast: 0.6 },
     piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 6, reel: 2, binds: true, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 52 } },

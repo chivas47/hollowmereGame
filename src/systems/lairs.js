@@ -17,7 +17,7 @@ import { apply, has } from './status/index.js';
 import { burst } from './animation.js';
 import { casterOf } from './castshadows.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { drawPiece, drawMark, drawOpen, drawGuard, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
+import { drawPiece, drawMark, drawJet, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
 import { addBossFight } from './bossFights.js';
 import { lairOf, marks, runMarks, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
 import './lairs/index.js';
@@ -112,7 +112,7 @@ addPrompt(USE.onTop, (ctx) => {
 });
 // The HUD's line: what the room is for, and once you have used it, what is new at this stage.
 export const lairGoal = (map = mapNow()) => { const F = fightOn(map); return !F ? null : F.opens && F.D.hint ? `${MONSTERS[F.kind].name}: ${F.D.hint}` : F.D.goal; };
-addBossFight((map) => { const F = fightOn(map); return F && { m: F.m, stage: F.stage, marks: MONSTERS[F.kind].boss.marks, hint: lairGoal(map).replace(`${MONSTERS[F.kind].name}: `, '') }; });
+addBossFight((map) => { const F = fightOn(map); return F && { m: F.m, stage: F.stage, open: isOpen(F), marks: MONSTERS[F.kind].boss.marks, hint: lairGoal(map).replace(`${MONSTERS[F.kind].name}: `, '') }; });
 export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 
 // ---- drawn ----
@@ -137,8 +137,8 @@ addLayer(8, (c) => {
   if (P.seal) drawMark(c, { shape: { circle: [P.seal.x, P.seal.y, P.seal.r] }, look: 'seal', down: true, t: 1, stay: 1, lit: !!F && here.pieces.some(ready) });
 });
 addLayer(9, (c) => { for (const k of marks) if (k.F.map === mapNow()) drawMark(c, k); });
-addLayer(986, (c) => {   // over the dark: where a blow will land is never hidden by it, nor how the boss stands
+addLayer(986, (c) => {   // over the dark: where a blow will land is never hidden by it
   const map = mapNow();
   for (const k of marks) if (k.F.map === map && !k.down) drawMark(c, k, true);
-  for (const F of fights) if (F.map === map) (isOpen(F) ? drawOpen : drawGuard)(c, F.m, F.t);
+  for (const k of marks) if (k.F.map === map) drawJet(c, k);   // 295
 });

@@ -19,6 +19,13 @@ defineLair('drownedregent', {
       mark(F, { shape: { rect: right ? [x0, a, x0 + M.deep, b] : [x1 - M.deep, a, x1, b] }, stay: (x1 - x0 - M.deep) / M.speed, stayDmg: M.dmg, type: 'frost', look: 'tide', right,
         during(k, dt) { const s = (right ? 1 : -1) * M.speed * dt; k.shape.rect[0] += s; k.shape.rect[2] += s; } });
     } });
+    // 295: the floor beside the hall (the landing by the ladder): the same wave, as it passes there. No gap reaches it.
+    for (const [a, b, c, d] of M.nooks) mark(F, { shape: { rect: [a, b, c, d] }, warn: M.warn, look: 'tide', land() {
+      let x = right ? x0 : x1 - M.deep;
+      if (right) x = Math.min(x, a);
+      const past = right ? c - x : x + M.deep - a, front = () => { const l = Math.max(a, x), r = Math.min(c, x + M.deep); return l < r ? [l, b, r, d] : [0, 0, 0, 0]; };
+      mark(F, { shape: { rect: front() }, stay: past / M.speed, stayDmg: M.dmg, type: 'frost', look: 'tide', right, during(k, dt) { x += (right ? 1 : -1) * M.speed * dt; k.shape.rect = front(); } });
+    } });
   },
   use(F, p) {
     const P = F.D.piece, at = mid(p), up = tide(F);

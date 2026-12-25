@@ -42,7 +42,7 @@ export function inside(s, { x, y }) {
 // mark(F, o): o.shape; warn: seconds shown first; dmg: a share of the boss's own blow (0: none), type (data/damage.js);
 // look: how it is drawn (render/lairArt.js LOOKS); land(k): as it lands; then it stays `stay` seconds, hurting stayDmg
 // (whoever is in it, as often as they can be hurt) and giving `status`; during(k, dt): each frame it stays; keep: it
-// lands though the boss was thrown open meanwhile (the room's own, not the boss's).
+// lands though the boss was thrown open meanwhile (the room's own, not the boss's); from: where on the boss's art it leaves it (295).
 export const marks = [];
 export function mark(F, o) {
   const k = { F, t: o.warn || 0, of: o.warn || 0.001, down: false, type: 'physical', look: 'dust', dmg: 0, stay: 0, stayDmg: 0, ...o };

@@ -9,7 +9,6 @@ import { sheet, ready } from './sheets.js';
 import { LAIR_SHEET, LAIR_FX } from '../data/sprites.js';
 
 const now = () => performance.now() / 1000;
-const O = '#1a1410';
 // A glint over a piece that can be used: a small gold spark, so it reads across a dark room.
 const glint = (c, x, y, t) => { const p = Math.round(Math.sin(t * 4)); r(c, x - 1, y - p, 2, 2, '#fff1b8'); r(c, x, y - 1 - p, 1, 4, '#ffd25a'); r(c, x - 2, y - p, 4, 1, '#ffd25a'); };
 
@@ -173,16 +172,21 @@ export function drawMark(c, k, over = false) {   // over: once more over the dar
 export const isChain = (k) => !!LOOKS[k.look]?.links;
 export const drawChainMark = (c, k) => { const [x0, y0, x1, y1] = k.shape.line; drawChain(c, x0, y0 - 14, x1, y1 - 14, (k.stay || 1) - k.t); };
 
-// ---- how a guardian stands, over its health bar ----
-const barTop = (m, open) => Math.round(m.y - headOf(m, open) - (open ? 4 : 7));   // 266: over its own art
-export function drawGuard(c, m) {   // on its guard: a small shield by its bar
-  const x = Math.round(m.x) - 28, y = barTop(m) - 1;
-  r(c, x, y, 6, 4, O); r(c, x + 1, y + 4, 4, 1, O); r(c, x + 2, y + 5, 2, 1, O); r(c, x + 1, y + 1, 4, 2, '#9ab0c8'); r(c, x + 2, y + 3, 2, 1, '#9ab0c8'); r(c, x + 1, y + 1, 1, 2, '#e0ecf8');
-}
-export function drawOpen(c, m, t) {   // thrown open: stars over it, and its bar edged in gold
-  const x = Math.round(m.x - 21), y = barTop(m, true) - 1;
-  if (Math.floor(t * 6) % 2) { r(c, x, y - 1, 42, 1, '#ffd25a'); r(c, x, y + 6, 42, 1, '#ffd25a'); }
-  drawDazed(c, m.x, y - 6, t);
+// Thrown open: stars over it (what its health bar shows of it: sprites.js drawBossBar, ui/bossCard.js).
+export const drawOpen = (c, m, t) => drawDazed(c, m.x, Math.round(m.y - headOf(m, true)) - 11, t);
+
+// 295: what a blow looks like between the guardian and the ground it strikes: from the place on its art it leaves (k.from:
+// data/lairs.js move.from) to the marked ground, for the moment it lands. Drawn over the guardian.
+const JET = 0.35, REACH = { breath: 46, beam: 26 };   // seconds it is seen; px along the ground to where it meets it: short, so it never looks like a second blow
+export function drawJet(c, k) {
+  const age = k.stay - k.t, A = LOOKS[k.look]?.stay, m = k.F.m;
+  if (!k.from || !k.down || age > JET || !A) return;
+  const [x0, y0, x1, y1] = k.shape.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, q = Math.min(1, (A.glow ? REACH.beam : REACH.breath) / d);
+  const X = m.x + (m.face ? -1 : 1) * k.from[0], Y = m.y - k.from[1], tx = x0 + (x1 - x0) * q, ty = y0 + (y1 - y0) * q;
+  c.save(); c.globalAlpha *= 1 - (age / JET) ** 2;
+  if (A.glow) { fill(c, spans({ line: [X, Y, tx, ty, 5] }), A.glow); fill(c, spans({ line: [X, Y, tx, ty, 3] }), `rgb(${A.ground[0]})`); }
+  else for (let i = 0, n = Math.max(2, Math.round(Math.hypot(tx - X, ty - Y) / 7)); i <= n; i++) fx(c, A.art, (Math.floor(now() * 14) + i) % 4 + (i % 2) * 4, X + ((tx - X) * i) / n, Y + ((ty - Y) * i) / n + 6);
+  c.restore();
 }
 
 // ---- 264: a guardian's room (systems/lairMood.js) ----
