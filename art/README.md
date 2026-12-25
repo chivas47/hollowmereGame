@@ -118,6 +118,8 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `burns`: the colour that what shines takes on in the last stage. In a `small` item's `at`, `last gather` is that pose in the last stage only.
   - `middle`: per pose, the x that goes over the frame's middle, when the picture's own middle is not the creature's (a long staff).
   - `step` can be `sway`: the body leans `sway` px of the painting to one side and the other, its hem where it was.
+  - `heated`: the poses that take the last stage's colours, learnt from `stand` and `last`, when that stage is the same body in other colours. In place of `wounds`.
+  - `step` can be `wave`: `wave` is how far, in px of the painting, a wave lifts a long body as it runs down it, and how long the wave is.
   - `contrast`: how far light and dark are pushed apart, and how much light is added ([0.18, 8]; less for a white creature).
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.

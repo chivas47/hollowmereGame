@@ -1,0 +1,17 @@
+{
+  "picture": "emberwyrm.jpg",
+  "grid": [3, 2],
+  "fringe": "all",
+  "wide": 92,
+  "line": "#1a0c0a",
+  "colours": 60,
+  "soft": 3,
+  "specks": 5,
+  "cells": {"stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5},
+  "step": ["wave", "wave", "wave", "wave"],
+  "wave": [9, 300],
+  "float": {"step": 2, "gather": 2, "strike": 2, "strike2": 2},
+  "heated": ["gather", "strike", "strike2"],
+  "shine": [{"least": [222, 112, 10], "most": [255, 255, 150], "over": [["r", "b", 85]]}, {"least": [245, 205, 110], "most": [255, 255, 255], "over": []}],
+  "swaps": [{"from": "stand", "cut": [[110, 226], [108, 190], [116, 160], [142, 160], [144, 222]], "middle": [128, 222], "to": "strike", "at": [108, 270]}, {"from": "stand", "cut": [[110, 226], [108, 190], [116, 160], [142, 160], [144, 222]], "middle": [128, 222], "to": "strike2", "at": [108, 270]}, {"from": "stand", "cut": [[187, 222], [186, 136], [220, 136], [222, 224]], "middle": [203, 222], "to": "strike", "at": [177, 266]}, {"from": "stand", "cut": [[187, 222], [186, 136], [220, 136], [222, 224]], "middle": [203, 222], "to": "strike2", "at": [177, 266]}, {"from": "stand", "cut": [[110, 226], [108, 190], [116, 160], [142, 160], [144, 222]], "middle": [128, 222], "to": "gather", "at": [126, 264]}]
+}
