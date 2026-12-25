@@ -475,7 +475,7 @@ tools/
   bundle.py           CODEBASE.md for a Claude Project
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
-  play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers or a stuck player
+  play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers, a freeze (280: names the line it was in) or a stuck player
   browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   delver.mjs          239: the player both simulators play: MODEL (timings, chances), GEAR, POLICIES, and farmer(P, S, run): eating, hurting, damage a second, a creature's blow

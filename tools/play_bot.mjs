@@ -1,6 +1,6 @@
 // Play bot (roadmap 200): plays the real game in Chromium with random keys, clicks and trips, on a new farm and on
 // old saves, and fails when something breaks: an error, a number that is not one, a negative count, "undefined" on
-// screen, a night without a new day or a report, a dialog with no way out, a farmer inside a wall. It finds what nobody thought to test; it cannot say
+// screen, a night without a new day or a report, a dialog with no way out, a farmer inside a wall, a freeze (it says in which line of code). It finds what nobody thought to test; it cannot say
 // whether the game is fun, clear or fair.
 //
 //   node tools/play_bot.mjs                      the standard runs (RUNS below), two at a time
@@ -12,7 +12,7 @@
 // (preinstalled in Claude Code cloud sessions; in CI, see play.yml, with new dice each Monday).
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, arg, chromium, serve } from './browser.mjs';
+import { ROOT, arg, chromium, serve, watchFreeze } from './browser.mjs';
 
 const RUNS = {
   new:   { save: null },
@@ -142,14 +142,30 @@ async function hands(name) {
   return bad;
 }
 
+const within = (job, ms) => Promise.race([job, new Promise((done) => setTimeout(done, ms))]);   // a frozen page may never close
+
+// Plays one run, and gives up on it if the page freezes (280): what the bot did last is told with where the code was.
 async function play(browser, base, name, events) {
-  const run = RUNS[name], seed = SEED * 1000 + Object.keys(RUNS).indexOf(name), dice = mulberry(seed), pick = (list) => list[Math.floor(dice() * list.length)];
-  const finds = new Map(), trail = [], days = new Set(), maps = new Set(), pressed = new Set();
+  const trail = [], live = {}, froze = new Promise((_, no) => { live.froze = no; });
+  try {
+    const job = run(browser, base, name, events, trail, live);
+    job.catch(() => {});   // once given up on, however it ends
+    return await Promise.race([job, froze]);
+  } catch (e) {
+    if (e.message.startsWith('Froze')) e.trail = trail.slice(-8).join(' > ');
+    throw e;
+  } finally { live.watch?.stop(); if (live.context) await within(live.context.close(), 5000); }
+}
+
+async function run(browser, base, name, events, trail, live) {
+  const how = RUNS[name], seed = SEED * 1000 + Object.keys(RUNS).indexOf(name), dice = mulberry(seed), pick = (list) => list[Math.floor(dice() * list.length)];
+  const finds = new Map(), days = new Set(), maps = new Set(), pressed = new Set();
   const find = (what) => {
     const key = what.replaceAll(base, '/').slice(0, 300);
     if (!finds.has(key)) finds.set(key, trail.slice(-6).join(' > '));
   };
-  const context = await browser.newContext(run.phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 800 } });
+  const context = await browser.newContext(how.phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 800 } });
+  live.context = context;
   const page = await context.newPage();
   page.on('pageerror', (e) => find(`Error: ${e.message} ${(e.stack || '').split('\n').slice(1, 3).map((s) => s.trim()).join(' | ')}`));
   page.on('console', (m) => { if (m.type() === 'error') find(`Console: ${m.text()}`); });
@@ -158,11 +174,13 @@ async function play(browser, base, name, events) {
     let a = n;   // the game's own dice, seeded
     Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     if (farm && !localStorage.getItem('hollowmere-farm-v1')) localStorage.setItem('hollowmere-farm-v1', farm);
-  }, [run.save && await readFile(join(ROOT, 'tests/saves', run.save), 'utf8'), seed]);
+  }, [how.save && await readFile(join(ROOT, 'tests/saves', how.save), 'utf8'), seed]);
   await page.goto(base);
-  await page.click(`[data-title="${run.save ? 'continue' : 'new'}"]`);
+  live.watch = await watchFreeze(page, base);
+  live.watch.frozen.catch(live.froze);
+  await page.click(`[data-title="${how.save ? 'continue' : 'new'}"]`);
   await page.waitForFunction(() => document.querySelector('#title').hidden, null, { timeout: 30000 });
-  if (!run.save) await page.click('#mact button.primary');   // the creator, as it comes
+  if (!how.save) await page.click('#mact button.primary');   // the creator, as it comes
   await page.waitForTimeout(1000);
   for (const bad of await page.evaluate(hands, name)) find(bad);
 
@@ -201,9 +219,8 @@ async function play(browser, base, name, events) {
     days.add(now.day); maps.add(now.map);
     now.wrong.forEach(find);
   }
-  await context.close();
   console.log(`${finds.size ? 'FOUND' : 'ok   '} ${name}: ${turns} actions, ${nights} nights, ${days.size} days, ${maps.size} places, ${pressed.size} different buttons and dialogs`);
-  for (const [what, how] of finds) console.log(`  - ${what}\n    after: ${how}`);
+  for (const [what, after] of finds) console.log(`  - ${what}\n    after: ${after}`);
   return { finds: finds.size, stuck: turns < 50 || !nights || maps.size < 3 };
 }
 
@@ -216,9 +233,9 @@ await Promise.all([0, 1].map(async () => {
       const got = await play(browser, base, name, events);
       finds += got.finds;
       if (got.stuck) { broken++; console.log(`  - ${name}: the bot hardly played, so this run says little. Look at why it was stuck.`); }
-    } catch (e) { broken++; console.log(`STOPPED ${name}: ${e.message.split('\n')[0]}`); }
+    } catch (e) { broken++; console.log(`STOPPED ${name}: ${e.trail === undefined ? e.message.split('\n')[0] : `${e.message}\n    after: ${e.trail}`}`); }
   }
 }));
-await browser.close(); close();
+await within(browser.close(), 5000); close();
 console.log(finds || broken ? `${finds} find${finds === 1 ? '' : 's'}, ${broken} run${broken === 1 ? '' : 's'} that did not play through.` : 'Nothing broke.');
 process.exit(finds || broken ? 1 : 0);
