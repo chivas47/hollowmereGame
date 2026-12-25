@@ -20,11 +20,13 @@ import { PEAK } from '../data/nuts.js';
 import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
-import { MONSTERS as SHEET } from '../data/sprites.js';
+import { drawGuardian, guardianPose, guardianReady, headOf, stageOf } from '../render/guardianArt.js';   // 266
+import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
+import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
 import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
-import { apply as applyStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
+import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
@@ -464,7 +466,7 @@ function defeat(m) {
   if (weaponEnchant() === 'vampiric') me().hp = Math.min(me().maxHp, me().hp + 3);   // v39
   if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; addItem(k); }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
-  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, floor: m.floor, zone: m.zone, boss: !!m.boss, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
+  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, floor: m.floor, zone: m.zone, boss: !!m.boss, face: !!m.face, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
   if (slimeMap === mapNow()) shake(STRUCK.defeatShake, 0.12);   // v280: a defeat lands with a thump
   if (busyFloor && slimeMap === 'mine' && !slimes.length) { busyFloor = false; emit('mine:cleared'); }   // v259: the ladder opens   // 85c: drops for the Bestiary   // v37: the lodge's goals, the blast ring
   changed();
@@ -527,7 +529,7 @@ function strike() {
   const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : st.dash ? DASH.share : 0;
   const dur = swingLook(kind, st, last, base).dur;
   if (st.dash) {   // v423: only as far as it takes, so the slide never carries the farmer into what it can already reach
-    const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)) : [];
+    const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)).map((m) => ({ x: bodyAt(m, me().x), y: m.y })) : [];
     const go = dashFor(me().x, me().y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
     f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
   }
@@ -622,17 +624,19 @@ export function onSegment(seg, mx, my) {
   return Math.hypot(mx - (x0 + vx * k), my - (y0 + vy * k)) <= CHOP.hit.foot + CHOP.hit.half;
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
+// 266: a guardian is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
+export const bodyAt = (m, x, x1 = x) => { const b = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? 0; return Math.max(m.x - b, Math.min(m.x + b, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x)))); };
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   for (const m of [...slimes]) {
-    const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(ox, oy);
-    if (!(seg ? onSegment(seg, m.x, m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
+    const ox = m.x - cx, oy = m.y - 4 - cy, d = Math.hypot(bodyAt(m, cx) - cx, oy), od = Math.hypot(ox, oy) || 1;
+    if (!(seg ? onSegment(seg, bodyAt(m, seg[0], seg[2]), m.y) : d <= reach) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
-    const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / (d || 1), oy / (d || 1)];   // spins and slams push outward
+    const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / od, oy / od];   // spins and slams push outward
     if (motion.hitstop) m.frozen = Math.max(m.frozen || 0, HIT_STOP);   // v125: hit-stop can be turned off
     if (stun) applyStatus(m, 'stunned', { duration: stun, source: 'player' });   // v396
     const armor = MONSTERS[m.kind || 'slime'].armored && !BLUNT.has(weapon().kind) ? ARMOR : 1;   // v257: blades glance off a shell (v402: a staff is blunt too)
@@ -676,7 +680,7 @@ function casterOfMonster(m) {
   return { x: m.x + k.dx * g, y: m.y, w: k.w * g, h: k.h * g, a: k.a };
 }
 addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
-  y: m.y, shadow: casterOfMonster(m), draw: (c) => grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
+  y: m.y, shadow: casterOfMonster(m), draw: (c) => (ownArt(m) ? guardian(c, m) : grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
     : MONSTERS[m.kind].move === 'split' ? drawSplitter(c, m)
     : m.ph ? drawPhaser(c, m)
     : m.cs ? drawCharger(c, m)
@@ -684,9 +688,19 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
     : m.hidden ? drawMonster(c, m.x, m.y, SHEET.kinds[m.kind]?.sleep || 'crabrock', MONSTERS[m.kind].disguise || ROCK_GREY, false, 0)   // v269: its own sleeping shape (the gourd's pumpkin)   // v253: a mimic asleep looks like a rock (v261: the gourd lurker a pumpkin)
     : m.bs === 'sink' ? drawSinking(c, m)   // v267
     : m.bs && m.bs !== 'up' ? drawMound(c, m.x + (m.bs === 'rise' ? (Math.floor(m.bt * 30) % 2 ? 1 : -1) : 0), m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m))   // v253: a burrower's mound (shaking: the tell); v254: a lava ripple
-    : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face, pose(m))))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
+    : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face, pose(m)))))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
 })).concat(shots.map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) })))));
 const ROCK_GREY = '#8a8580';
+// 266: a guardian in its own art (render/guardianArt.js), at its own size; under the ground it is its mound, as before.
+const ownArt = (m) => m.boss && !(m.bs && m.bs !== 'up') && guardianReady(m.kind);
+function guardian(c, m) {
+  const g = pose(m), open = hasStatus(m, 'lairopen'), windup = m.cs === 'windup', phase = m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0;
+  const shake = windup ? (Math.floor(m.ct * 30) % 2 ? 1 : -1) : 0, bob = SHEET.kinds[m.kind]?.bob;
+  const rise = open ? 0 : (m.lift || 0) + (g?.rise || 0) + (bob ? Math.round(Math.sin(m.hop * bob) * 2) : 0) + (m.cs === 'charge' && Math.floor(m.hop * 9) % 2 ? 2 : 0);
+  const draw = () => struck(c, m, () => drawGuardian(c, m.x + shake, m.y, m.kind, { pose: guardianPose(m, { open, cycle: g ? g.cycle : null, hop: phase }), stage: stageOf(m), flip: !!m.face, flash: m.hurt > 0.25 - GUARDIANS.flash.secs ? 'hit' : windup && Math.floor(m.ct * 14) % 2 === 0 ? 'warn' : null, t: m.hop, rise }));
+  if (m.stand) m.stand(c, draw); else draw();
+  if (m.cs === 'dazed' && !open) drawDazed(c, m.x, m.y - headOf(m, true) - 4, m.hop);
+}
 // 97c: a creature drawn bigger (the Gravewarden, m.scale), from its feet.
 function grown(c, m, draw) {
   if (m.stand) return m.stand(c, () => sized(c, m, draw));   // 264: a guardian coming in (systems/lairMood.js)

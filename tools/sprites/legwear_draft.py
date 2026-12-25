@@ -46,7 +46,7 @@ LEGWEAR = {
 def draw(s, im, view, dy, seated):
     colour = {**dict(zip('odmlh', s['ramp'])), **SHIRTS.FIXED, **SKIN, **RIBBON}
     pt = OUTFITS.parts(im, view, dy)
-    cloth = {q: SHIRTS.PAINTED[im.getpixel(q)[:3]] for q, k in pt.items() if k == 'shirt'}
+    cloth = {q: P.SPLIT.letter(im.getpixel(q), 'shirt') for q, k in pt.items() if k == 'shirt'}
     legs = {q for q, k in pt.items() if k == 'pants'}
     n, w = OUTFITS.NECK + dy, min(y for _, y in legs)
     facing, sgn = view in ('down', 'up'), -1 if view == 'left' else 1
@@ -89,10 +89,10 @@ def draw(s, im, view, dy, seated):
             for x in cells:
                 ink = pt[(x, y)] == 'ink'
                 if facing: letter = letters[x - 7] if 7 <= x <= 16 else 'd'
-                elif bare: letter = 'z' if ink else 's' if im.getpixel((x, y))[:3] == (98, 48, 52) else 'S'
+                elif bare: letter = 'z' if ink else 's' if P.SPLIT.letter(im.getpixel((x, y)), 'pants') == 'p' else 'S'
                 else:
                     edge = ink or not {x - 1, x + 1} <= cells
-                    far = im.getpixel((x, y))[:3] == (98, 48, 52)
+                    far = P.SPLIT.letter(im.getpixel((x, y)), 'pants') == 'p'
                     letter = 'd' if edge or (far and i == 2) else 'm' if far else 'l'
                     if i == 1 and not edge and 'S' in s['legs'][2]: letter = 'd' if far else 'm'
                 if bare and facing and ink and x in (min(cells), max(cells)): continue
@@ -119,7 +119,7 @@ def draw(s, im, view, dy, seated):
         if s.get('shin') and not seated:
             for (x, y), k in pt.items():
                 if y <= last: continue
-                if k == 'pants': put((x, y), 's' if im.getpixel((x, y))[:3] == (98, 48, 52) and not facing else 'S')
+                if k == 'pants': put((x, y), 's' if P.SPLIT.letter(im.getpixel((x, y)), 'pants') == 'p' and not facing else 'S')
                 elif k == 'ink' and y < feet and (x - 1, y) in pt and (x + 1, y) in pt and {(x - 2, y), (x + 2, y), (x - 1, y), (x + 1, y)} & legs and 8 <= x <= 15 and facing: put((x, y), 'z')
 
 def moved(s, letter, body):

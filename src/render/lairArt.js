@@ -3,6 +3,7 @@
 // fight adds a row to each (tests/lairs.test.mjs fails until its piece has one).
 import { r } from './pixel.js';
 import { drawDazed } from './sprites.js';
+import { headOf } from './guardianArt.js';
 
 const now = () => performance.now() / 1000;
 const O = '#1a1410';
@@ -127,13 +128,13 @@ export function drawMark(c, k, over = false) {
 }
 
 // ---- how a guardian stands, over its health bar ----
-const barTop = (m) => Math.round(m.y - 22 * (m.scale || 1));
+const barTop = (m, open) => Math.round(m.y - headOf(m, open) - (open ? 4 : 7));   // 266: over its own art
 export function drawGuard(c, m) {   // on its guard: a small shield by its bar
   const x = Math.round(m.x) - 28, y = barTop(m) - 1;
   r(c, x, y, 6, 4, O); r(c, x + 1, y + 4, 4, 1, O); r(c, x + 2, y + 5, 2, 1, O); r(c, x + 1, y + 1, 4, 2, '#9ab0c8'); r(c, x + 2, y + 3, 2, 1, '#9ab0c8'); r(c, x + 1, y + 1, 1, 2, '#e0ecf8');
 }
 export function drawOpen(c, m, t) {   // thrown open: stars over it, and its bar edged in gold
-  const x = Math.round(m.x - 21), y = barTop(m) - 1;
+  const x = Math.round(m.x - 21), y = barTop(m, true) - 1;
   if (Math.floor(t * 6) % 2) { r(c, x, y - 1, 42, 1, '#ffd25a'); r(c, x, y + 6, 42, 1, '#ffd25a'); }
   drawDazed(c, m.x, y - 6, t);
 }

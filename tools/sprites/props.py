@@ -8,6 +8,7 @@
 # darker version of the colour it borders. The six rock kinds share one boulder, each with its own ore.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 PAL = {
   # stone                                                   wood
@@ -420,7 +421,7 @@ def build(path, preview=None):
     img = Image.new('RGBA', (16 * len(ORDER), 16), (0, 0, 0, 0))
     for n, key in enumerate(ORDER):
         for (x, y), c in frame(key).items(): img.putpixel((n * 16 + x, y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (70, 62, 56, 255)); bg.alpha_composite(img)
         bg.resize((img.width * 5, img.height * 5), Image.NEAREST).save(preview)

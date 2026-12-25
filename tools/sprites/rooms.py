@@ -6,6 +6,7 @@
 # Each pattern is drawn from the swatch's base and accent, with a lit and a shaded tone of each.
 import re, sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -109,7 +110,7 @@ def sheet(name, draw, path):
     img = Image.new('RGBA', (16 * len(sw), 16), (0, 0, 0, 0))
     for n, (_, base, acc, pat) in enumerate(sw):
         for (x, y), c in draw(base, acc, pat).items(): img.putpixel((n * 16 + x, y), c + (255,))
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     return img
 
 walls = sheet('WALLPAPERS', wall, f'{OUT}/wallpapers.png')

@@ -392,6 +392,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .needs li.met::before{left:5px;top:.25em;width:5px;height:10px;border:solid #4f8a3a;border-width:0 3px 3px 0;border-radius:0;transform:rotate(40deg)}
 .needs em{font-style:normal;color:var(--straw);opacity:.85}
 .beastpic{width:48px;height:48px;flex:0 0 48px;image-rendering:pixelated}   /* 85c: the Bestiary's pictures */
+.beastpic.guardian{width:96px;height:96px;flex-basis:96px}   /* 266: a guardian, at the game's own pixels */
 .beastpic.unknown{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--straw);border:2px dashed var(--seam);box-sizing:border-box}
 .giftrow b img{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* v188: the gift picker */
 .btns{display:flex;gap:6px;flex-wrap:wrap}

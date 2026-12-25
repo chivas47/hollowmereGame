@@ -24,7 +24,9 @@
 //   Cavern, Vent or Peak floor number, not the strength), w applies, so { hollow: [[1, 2], [30, 1], [60, 0.5]] } is
 //   common early and rare deep; floors above the first band take the first band's weight. spawnShare() gives the
 //   resulting odds, and tools/monster_stats.mjs prints them.
-// boss: a named guardian (systems/monsters.js spawnBoss): drawn `scale` times as big with a health bar, boss music
+// boss: a named guardian (systems/monsters.js spawnBoss): drawn in its own art (266, data/sprites.js GUARDIANS; until it loads,
+//   as `shape` `scale` times as big), with a health bar, boss music; body (267): px either side of its middle that your blows
+//   land on, only to overrule the width measured from its art (data/guardianSheet.js; what it touches is no wider for it);
 //   while it lives; each time its health falls past a share in `marks` it calls up `calls` [kind, n] round it; below
 //   `rage` of its health it moves at `rageSpeed`. callLines: what you are told at each mark (264: each begins a stage of the fight, systems/lairs.js).
 // notice: how near you come (px) before it notices you: it chases (or keeps its distance, or comes up from under

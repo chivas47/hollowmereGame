@@ -11,6 +11,8 @@ import { howToFight, whereLives, BESTIARY_ORDER, strengthLine } from '../data/be
 import { slain, itemName } from '../systems/guild.js';
 import { ready } from '../render/sheets.js';
 import { drawMonster, drawSlime } from '../render/sprites.js';
+import { drawGuardian, hasArt } from '../render/guardianArt.js';
+import { GUARDIANS } from '../data/sprites.js';
 import { addJournalTab } from './museum.js';
 import { pictureCell, pictureGrid, darken } from './picture.js';
 
@@ -19,12 +21,12 @@ function picture(kind, dark = false) {   // 125d: dark, a kind not met yet as it
   const key = dark ? `${kind}|dark` : kind;
   if (pics[key]) return pics[key];
   if (typeof document === 'undefined') return '';
-  const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+  const own = hasArt(kind) && ready(GUARDIANS.sheet), c = document.createElement('canvas'); c.width = own ? GUARDIANS.w : 24; c.height = own ? GUARDIANS.w : 24;   // 266: a guardian in its own art
   const x = c.getContext('2d'), col = MONSTERS[kind].color || SLIME.colors[0];
-  if (kind === 'slime') drawSlime(x, 12, 22, col, false, 0); else drawMonster(x, 12, 24, kind, col, false, 0);
+  if (own) drawGuardian(x, c.width / 2, c.height - 8, kind); else if (kind === 'slime') drawSlime(x, 12, 22, col, false, 0); else drawMonster(x, 12, 24, kind, col, false, 0);
   if (dark) darken(c);
   const url = c.toDataURL();
-  if (ready('monsters')) pics[key] = url;
+  if (own || (ready('monsters') && !hasArt(kind))) pics[key] = url;
   return url;
 }
 
@@ -37,7 +39,7 @@ function card(kind) {
   const drops = rows.map(([item]) => (got.includes(item) ? ITEMS[item].name : '?')).join(', ');
   const g = goalOf(kind), goal = g && GOALS[g];
   const goalLine = goal ? `<br>Lodge goal: ${Math.min(slain(g), goal.n).toLocaleString('en-US')} of ${goal.n.toLocaleString('en-US')} ${goal.label}${G.S.goalsClaimed.includes(g) ? ' (reward claimed)' : `, for ${ITEMS[goal.reward]?.name || itemName(goal.reward)}`}.` : '';
-  return `<div class="shoprow beast"><div><b>${d.name}</b><span>${whereLives(kind)} ${howToFight(kind)}<br>${strengthLine(kind)} Defeated: ${n.toLocaleString('en-US')}.${B.elites?.includes(kind) ? ' You have beaten an elite one.' : ''} Drops: ${drops}.${goalLine}</span></div><img class="beastpic" src="${picture(kind)}" alt=""></div>`;
+  return `<div class="shoprow beast"><div><b>${d.name}</b><span>${whereLives(kind)} ${howToFight(kind)}<br>${strengthLine(kind)} Defeated: ${n.toLocaleString('en-US')}.${B.elites?.includes(kind) ? ' You have beaten an elite one.' : ''} Drops: ${drops}.${goalLine}</span></div><img class="beastpic${hasArt(kind) ? ' guardian' : ''}" src="${picture(kind)}" alt=""></div>`;
 }
 
 addJournalTab('creatures', 'Creatures', () => {

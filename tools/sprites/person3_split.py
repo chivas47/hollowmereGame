@@ -18,6 +18,10 @@ PAINT = {(163, 226, 214): ('L', 'shirt'), (136, 186, 185): ('C', 'shirt'), (107,
          **{c: ('k', 'skin') for c in [(120, 62, 58), (206, 132, 116), (240, 172, 152), (255, 206, 180), (255, 222, 202)]},   # 245: the head's skin 
          **{c: ('h', 'hair') for c in [(122, 56, 8), (176, 86, 12), (214, 118, 18), (246, 158, 30), (255, 188, 52), (255, 218, 96)]},   # and its HAIR
          (30, 15, 38): ('i', 'ink')}   # an eyelid's line, drawn as is
+def letter(p, kind):
+    """which of a part's paints a pixel is: its own colour, or the nearest one once the body has been repainted (267)"""
+    near = min((c for c, v in PAINT.items() if v[1] == kind), key=lambda c: sum((u - v) ** 2 for u, v in zip(c, p[:3])))
+    return PAINT[near][0]
 def part(p, y, view, x=0):
     if tuple(p[:3]) in PAINT: return PAINT[tuple(p[:3])][1]
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in p[:3]])

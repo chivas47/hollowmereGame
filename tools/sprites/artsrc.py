@@ -4,7 +4,7 @@
 # A palette line is "R G B<tab><letter> <name>": the letter is how the build scripts know the colour (person.py's
 # letters; monsters.py's B b c x G g L W), the name is what an editor shows. Most editors (Aseprite, LibreSprite, GIMP,
 # Krita, Pixelorama, Piskel through its import) load .gpl files.
-import os
+import contextlib, hashlib, json, os, sys
 from PIL import Image
 
 class ArtError(Exception): pass
@@ -74,3 +74,54 @@ def run(main):
     """Runs a build, an art mistake printed as one line instead of a traceback."""
     try: main()
     except ArtError as e: raise SystemExit(f'art error: {e}')
+
+# 267: painted work is never lost. art/sheets.json remembers each hand-editable sheet's size and, if a script drew it, its
+# pixels then. save_sheet writes a sheet only while it is still as its script left it; one painted since is kept (or
+# replaced on purpose with --overwrite-painted, taken out of the arguments here so no script mistakes it for a path).
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+RECORD = os.path.join(ROOT, 'art', 'sheets.json')
+OVERWRITE = '--overwrite-painted' in sys.argv
+if OVERWRITE: sys.argv.remove('--overwrite-painted')
+
+def looks(img):
+    """a picture's fingerprint: its size and what can be seen (editors differ in the colour they leave on clear pixels)"""
+    img = img.convert('RGBA'); seen = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    seen.paste(img, (0, 0), img.getchannel('A').point(lambda a: 255 if a else 0))
+    return hashlib.sha1(repr(img.size).encode() + seen.tobytes()).hexdigest()[:12]
+
+def record(): return json.load(open(RECORD)) if os.path.exists(RECORD) else {}
+def remember(name, img, drawn):
+    all_ = record(); all_[name] = {'size': list(img.size), 'drawn': drawn}
+    with open(RECORD, 'w') as f: f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(all_[k])}' for k in sorted(all_)) + '\n}\n')
+
+def save_sheet(img, path, force=False):
+    """saves what a script drew; True unless the file there was painted by hand since, which is kept"""
+    name = os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, '/')
+    ours = name.startswith(('assets/sprites/', 'art/'))   # anywhere else is a trial run
+    if ours and os.path.exists(path) and not (force or OVERWRITE):
+        now = looks(Image.open(path))
+        if now != looks(img) and now != record().get(name, {}).get('drawn'):
+            print(f'kept {name}: it was painted by hand since its script drew it (--overwrite-painted replaces it)'); return False
+    img.save(path, optimize=True)
+    if ours: remember(name, img, looks(img))
+    return True
+
+@contextlib.contextmanager
+def undoing(folders):
+    """a build that fails half way leaves every file in these folders as it was; one that works leaves alone each PNG that
+    still looks the same (another Pillow packs the same picture into other bytes;
+    the people's pages go with a layout stamped with their bytes: build_art.people_pages)"""
+    files = lambda: {os.path.join(d, n) for top in folders for d, _, ns in os.walk(top) for n in ns}
+    before = {p: open(p, 'rb').read() for p in files()}
+    def put(p):
+        with open(p, 'wb') as f: f.write(before[p])
+    changed = lambda: [p for p in files() if p not in before or open(p, 'rb').read() != before[p]]
+    try: yield changed
+    except BaseException:
+        for p in files() - set(before): os.remove(p)
+        for p in before:
+            if not os.path.exists(p) or open(p, 'rb').read() != before[p]: put(p)
+        raise
+    import io
+    for p in changed():
+        if p in before and p.endswith('.png') and 'person3-' not in p and looks(Image.open(p)) == looks(Image.open(io.BytesIO(before[p]))): put(p)

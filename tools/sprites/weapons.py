@@ -15,6 +15,7 @@
 # tempering cleans the rest: `worn` runs from 1, a wreck, to 0, as good as new.
 import math, sys
 from PIL import Image
+from artsrc import save_sheet
 
 RAMPS = {k: v.split() for k, v in {
   'steel':   '1b1f3a 34406a 566a94 8298b8 b0c4d6 dde9ef ffffff',
@@ -391,7 +392,7 @@ def build(preview=None, only=None):
             for (x, y), c in icon(name, t).items(): img.putpixel((n * SIZE + x, t * SIZE + y), c)
             for (x, y), c in held(name, t).items(): hand.putpixel((t * HELD_W + x, n * HELD_H + y), c)
     if not only:
-        img.save('assets/sprites/weapons.png', optimize=True); hand.save('assets/sprites/weapons-held.png', optimize=True)
+        save_sheet(img, 'assets/sprites/weapons.png'); save_sheet(hand, 'assets/sprites/weapons-held.png')
     if preview:
         for im, path, k in ((img, preview, 6), (hand, preview.replace('.png', '-held.png'), 6)):
             bg = Image.new('RGBA', im.size, (74, 56, 42, 255)); bg.alpha_composite(im); bg.resize((im.width * k, im.height * k), Image.NEAREST).save(path)

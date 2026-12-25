@@ -2,6 +2,7 @@
 # Ten transparent 16x16 pieces: four corners, two sides, and two varied top/bottom rail tiles.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 SIZE = 16
@@ -72,4 +73,4 @@ def draw(name):
 sheet = Image.new('RGBA', (SIZE * len(FRAMES), SIZE), (0, 0, 0, 0))
 for index, name in enumerate(FRAMES):
     sheet.alpha_composite(draw(name), (index * SIZE, 0))
-sheet.save(f'{OUT}/ranch-fence.png', optimize=True)
+save_sheet(sheet, f'{OUT}/ranch-fence.png')

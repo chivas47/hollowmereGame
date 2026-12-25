@@ -9,6 +9,7 @@
 # the fruit, so under it the fruit band is painted in full (crops without a top colour still have whole roots).
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 LAYERS = ['plant', 'fruit', 'top', 'line', 'shine']
@@ -195,7 +196,7 @@ def build(path):
                 put(ci, 'fruit', x, y, (t, t, t, 255))
                 if L == 'top': put(ci, 'top', x, y, (t, t, t, 255))
         for (x, y) in shine: put(ci, 'shine', x, y, SHINE)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
 
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/crops.png')

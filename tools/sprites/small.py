@@ -8,6 +8,7 @@
 # Drawn as letters like the other generators; sprites get a one-pixel outline in a darker version of what they border.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -64,7 +65,7 @@ img = Image.new('RGBA', (48, 16), (0, 0, 0, 0))
 paint(img, 0, 0, SOIL, GH, outline=False)
 paint(img, 16, 0, boards(False), GH, outline=False)
 paint(img, 32, 0, boards(True), GH, outline=False)
-img.save(f'{OUT}/greenhouse.png', optimize=True)
+save_sheet(img, f'{OUT}/greenhouse.png')
 
 # ---- seed packet: main (crop colour), second (top colour), ink ----
 PACKET = [
@@ -101,7 +102,7 @@ for (x, y), ch in cells.items():
         img.putpixel((x, (0 if L == 'main' else 16) + y), (v, v, v, 255))
         if ch == 'W': img.putpixel((x, 32 + y), (255, 255, 255, 120))
     else: img.putpixel((x, 32 + y), INKC[ch] + (255,))
-img.save(f'{OUT}/packet.png', optimize=True)
+save_sheet(img, f'{OUT}/packet.png')
 
 # ---- children ----
 KIDS = [{'hair': '#7a4a2a', 'shirt': '#e2a33a', 'skin': '#f0c8a0'}, {'hair': '#2b2a2e', 'shirt': '#5f8fb5', 'skin': '#d9a37e'}]
@@ -172,7 +173,7 @@ for row, k in enumerate(KIDS):
            'W': hexc('#a5753f'), 'w': hexc('#6e4626'), 'E': hexc('#f4ead2'), 'e': hexc('#d8ccb0')}
     for col, rows in enumerate((BABY, CRAWL, TODDLER)):
         paint(img, col * 16, row * 16, rows, pal)
-img.save(f'{OUT}/children.png', optimize=True)
+save_sheet(img, f'{OUT}/children.png')
 
 if len(sys.argv) > 2:
     prev = Image.new('RGBA', (48 + 4 + 16 + 4 + 48, 32), (110, 96, 80, 255))

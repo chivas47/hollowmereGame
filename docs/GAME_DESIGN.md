@@ -2218,6 +2218,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
   | The Thornback | two rings; three, and more briar | 70 / 252 | 101 / 406 |
   | The Gravewarden | four graves; one on each side of you too | 54 / 77 | 77 / 110 |
 
+- 266: the guardians in their own art. They are drawn 56 to 94 px wide (they were about 48), so your blows land 10 to 19 px either side of a guardian's middle, measured from its art (267; `boss.body` overrules it); its touch is still 11 px. By duel (6 fights each way, before and after) a win takes about 8% less time, and none is lost that was won. Aurel's statues keep their old, plainer figures.
 - 263: the guardians by duel (`node tools/lair_duel.mjs --n 14`; a farmer dressed for the depth, on Normal, who misses one mark in four). Seconds a win takes / health lost, dishes eaten on the way. Working the room is the quicker way in all ten; for the Mossmother (twice as much), the Gravewarden and the Tomb King it costs more health, for the walk to the piece. The Gravewarden asks far more than it did, when it hardly touched you.
 
   | Guardian | Its attack | What throws it open | Working the room | Ignoring it | Before 263 |

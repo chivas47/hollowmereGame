@@ -1,12 +1,13 @@
 # Checks that the committed sheets are what the editable art in art/ builds (art/README.md): run from the repo root,
 #   python3 tools/sprites/check_art.py
-# It rebuilds person3.png (183f: the only person sheet) and monsters.png (and their layouts) into a temporary folder and compares them with the
+# It rebuilds person3.png (183f: the only person sheet), monsters.png and guardians.png (266) (and their layouts) into a temporary folder and compares them with the
 # committed ones pixel by pixel, not byte by byte (PNG compression differs between machines). It fails when someone
 # edited art/ without rebuilding, or edited a sheet directly: the next rebuild would undo that edit.
 import importlib.util, os, re, sys, tempfile
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError
+import build_art
 
 def module(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{name}.py'))
@@ -25,22 +26,27 @@ def same_text(a, b, ignore=None):
 def main():
     people = module('people')
     if people.pixels(people.BODY) != people.pixels(people.FITTED):   # 188: outfits and poses still drawn over an older body
-        sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/people.py')
+        sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/build_art.py')
+    build_art.sizes()   # 267
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
             module('person_full').build(f'{tmp}/person3.png', f'{tmp}/person3.js')   # 183b: the full-colour 24 x 32 sheet
             module('monsters').build(f'{tmp}/monsters.png', f'{tmp}/monsterSheet.js', swatch=None)
+            module('guardian_sheet').build(f'{tmp}/guardians.png', f'{tmp}/guardianSheet.js')   # 266
         except ArtError as e: sys.exit(f'art error: {e}')
         for page in sorted(f for f in os.listdir(tmp) if f.startswith('person3-')):   # 183f: the sheet's pages
             if not os.path.exists(f'assets/sprites/{page}') or not same_png(f'{tmp}/{page}', f'assets/sprites/{page}'): bad.append(f'assets/sprites/{page}')
         if not same_text(f'{tmp}/person3.js', 'src/data/personSheet3.js', r'"rev": "\w+"'): bad.append('src/data/personSheet3.js')
         if not same_png(f'{tmp}/monsters.png', 'assets/sprites/monsters.png'): bad.append('assets/sprites/monsters.png')
         if not same_text(f'{tmp}/monsterSheet.js', 'src/data/monsterSheet.js'): bad.append('src/data/monsterSheet.js')
+        if not same_png(f'{tmp}/guardians.png', 'assets/sprites/guardians.png'): bad.append('assets/sprites/guardians.png')
+        if not same_text(f'{tmp}/guardianSheet.js', 'src/data/guardianSheet.js'): bad.append('src/data/guardianSheet.js')
     if bad:
-        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with tools/sprites/people.py and monsters.py '
+        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with python3 tools/sprites/build_art.py '
                  '(art/README.md). If a sheet was edited directly, make the edit in art/ instead: a rebuild would undo it.')
     print('Sheets match art/.')
 
 if __name__ == '__main__':
-    main()
+    try: main()
+    except ArtError as e: sys.exit(f'art error: {e}')

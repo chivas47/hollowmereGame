@@ -6,6 +6,7 @@
 # the top of the head: x 10 to 14 from row 7 for the cat and dog, x 13 from row 10 for the turtle.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 INK = (43, 33, 26)
@@ -100,7 +101,7 @@ for kind in PETS:
                 c = v if isinstance(v, tuple) else (v, v, v, 255)
                 x = S - 1 - i if flip else i
                 img.putpixel((col * S + x, LAYERS.index(L) * S + j), c)
-img.save(f'{OUT}/pets.png', optimize=True)
+save_sheet(img, f'{OUT}/pets.png')
 
 # ---- horse: 24x24, one row, colours drawn in ----
 H = 24
@@ -155,4 +156,4 @@ for step in (0, 1):
     f = horse(step)
     img.paste(f, (step * H, 0))
     img.paste(f.transpose(Image.FLIP_LEFT_RIGHT), ((2 + step) * H, 0))
-img.save(f'{OUT}/horse.png', optimize=True)
+save_sheet(img, f'{OUT}/horse.png')

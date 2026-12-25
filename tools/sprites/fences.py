@@ -7,6 +7,7 @@
 #   wood path, the stone path. The paths repeat edge to edge.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 L, l, k, O = 255, 205, 160, 95
@@ -57,7 +58,7 @@ for m in range(16):
     for (x, y), a in shadow.items():
         if (x, y) not in px and (x, y) not in ring: img.putpixel((m * 16 + x, 18 + y), (0, 0, 0, a))
     for (x, y), a in shine.items(): img.putpixel((m * 16 + x, 18 + y), (255, 255, 255, a))
-img.save(f'{OUT}/fences.png', optimize=True)
+save_sheet(img, f'{OUT}/fences.png')
 
 # ---- fixtures ----
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
@@ -172,7 +173,7 @@ img = Image.new('RGBA', (16 * len(order), 16), (0, 0, 0, 0))
 for n, key in enumerate(order):
     px = grid(GATES[key], WOOD) if key in GATES else woodpath() if key == 'woodpath' else stonepath()
     for (x, y), c in px.items(): img.putpixel((n * 16 + x, y), c)
-img.save(f'{OUT}/fixtures.png', optimize=True)
+save_sheet(img, f'{OUT}/fixtures.png')
 
 if len(sys.argv) > 2:
     f = Image.open(f'{OUT}/fences.png'); fx = Image.open(f'{OUT}/fixtures.png')

@@ -3,6 +3,7 @@
 # and run the dump again). 16x16 frames, one row, in the order of PIECES_SHEET.names (src/data/sprites.js). Original art.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 PAL = {
@@ -2691,7 +2692,7 @@ def build(path, preview=None):
         for y, row in enumerate(rows):
             for x, ch in enumerate(row):
                 if ch != '.': img.putpixel((i * S + x, y), PAL[ch])
-    img.save(path)
+    save_sheet(img, path)
     if preview: img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(preview)
 
 if __name__ == '__main__':

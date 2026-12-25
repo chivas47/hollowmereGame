@@ -9,6 +9,7 @@
 # then a one-pixel outline in a darker version of the colour it borders (as tools/sprites/props.py). Original art.
 import sys, random
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -333,7 +334,7 @@ def build(path, preview=None):
         base = make()
         for row, px in enumerate((base, winter(base))):
             for (x, y), c in outlined(name, px).items(): img.putpixel((n * S + x, row * S + y), c + (255,))
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (96, 130, 70, 255)); bg.alpha_composite(img)
         bg.resize((img.width * 5, img.height * 5), Image.NEAREST).save(preview)

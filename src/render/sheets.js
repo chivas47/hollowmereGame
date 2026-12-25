@@ -6,6 +6,7 @@ import { BIRDS_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
+import { GUARDIAN_SHEET } from '../data/guardianSheet.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
@@ -26,6 +27,7 @@ const sheets = {};
 const CHECK = {
   [BIRDS_SHEET.sheet]: [BIRDS_SHEET.rev, BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length],
   monsters: MONSTER_SHEET,   // 242
+  guardians: GUARDIAN_SHEET,   // 266
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';

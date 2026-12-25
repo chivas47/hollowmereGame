@@ -12,6 +12,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { LAIRS, ENTER, TURN, FALL, ROOM } from '../data/lairs.js';
 import { visible } from '../render/views.js';
 import { drawMonster } from '../render/sprites.js';
+import { drawGuardian, guardianPose, headOf } from '../render/guardianArt.js';
 import { drawLanding, drawAir } from '../render/lairArt.js';
 import { fights, fightOn } from './lairs.js';
 import { cry } from './monsters.js';
@@ -74,7 +75,7 @@ addLayer(96, (c) => { if (moods[mapNow()]) drawAir(c, air); });
 const COMES = {
   dig(c, m, k, draw) {   // it climbs out: cut off at the floor, shaking as it comes
     c.save(); c.beginPath(); c.rect(m.x - 60, m.y - 120, 120, 122); c.clip();
-    c.translate(k < 1 ? Math.round(Math.sin(k * 70)) : 0, Math.round((1 - ease(k)) * 34)); draw(); c.restore();
+    c.translate(k < 1 ? Math.round(Math.sin(k * 70)) : 0, Math.round((1 - ease(k)) * headOf(m))); draw(); c.restore();
   },
   drop(c, m, k, draw) {   // a shadow that tightens, then the weight of it
     if (k < LAND) return drawLanding(c, m.x, m.y, k / LAND);
@@ -132,10 +133,10 @@ on('boss:stage', ({ F, stage }) => {
 // ---- its fall: it goes its own way, over a few seconds, where it fell ----
 const falls = [];
 export { falls, air };
-on('monster:slain', ({ kind, x, y, map, boss, color }) => {
+on('monster:slain', ({ kind, x, y, map, boss, color, face }) => {
   if (!boss || !LAIRS[kind]) return;
   const L = LAIRS[kind].mood;
-  falls.push({ kind, x, y, map, color, t: 0, scale: MONSTERS[kind].boss.scale || 1, end: L.end, stuff: L.stuff, rgb: L.rgb, done: false });
+  falls.push({ kind, x, y, map, color, face, t: 0, scale: MONSTERS[kind].boss.scale || 1, end: L.end, stuff: L.stuff, rgb: L.rgb, done: false });
   cry('guardianFall', x, y);
   if (onScreen(map)) shake(3, 0.9);
   emit('boss:card', { map, name: MONSTERS[kind].name, line: LAIRS[kind].last, fell: true });
@@ -154,13 +155,13 @@ addWorldUpdater((dt) => {
   }
 });
 const GOES = {
-  sink(c, g, k, draw) { c.beginPath(); c.rect(g.x - 60, g.y - 120, 120, 122); c.clip(); c.translate(Math.round(Math.sin(k * 50)), Math.round(k * k * 56)); draw(false); },
+  sink(c, g, k, draw) { c.beginPath(); c.rect(g.x - 60, g.y - 120, 120, 122); c.clip(); c.translate(Math.round(Math.sin(k * 50)), Math.round(k * k * headOf(g))); draw(false); },
   burst(c, g, k, draw) { if (g.done) return; const s = 1 + k * 0.3; c.translate(g.x, g.y); c.scale(s, s); c.translate(-g.x, -g.y); draw(share() === 1 && Math.floor(k * 14) % 2 === 1); },
   fade(c, g, k, draw) { c.globalAlpha *= 1 - ease(k) * 0.98; c.translate(0, -Math.round(k * 14)); draw(k < 0.1); },
 };
 addEntities(() => falls.filter((g) => onScreen(g.map)).map((g) => ({ y: g.y, draw: (c) => {
   c.save();
-  GOES[g.end](c, g, g.t / FALL, (white) => { c.save(); c.translate(g.x, g.y); c.scale(g.scale, g.scale); c.translate(-g.x, -g.y); drawMonster(c, g.x, g.y, g.kind, g.color, white, 0); c.restore(); });
+  GOES[g.end](c, g, g.t / FALL, (white) => { if (drawGuardian(c, g.x, g.y, g.kind, { pose: { ...guardianPose({ kind: g.kind }, { open: true }), light: 1 - g.t / FALL }, stage: 3, flip: g.face, flash: white ? 'hit' : null, t: g.t })) return; c.save(); c.translate(g.x, g.y); c.scale(g.scale, g.scale); c.translate(-g.x, -g.y); drawMonster(c, g.x, g.y, g.kind, g.color, white, 0); c.restore(); });
   c.restore();
 } })));
 on('game:reset', () => { falls.length = air.length = 0; for (const k of Object.keys(moods)) delete moods[k]; });

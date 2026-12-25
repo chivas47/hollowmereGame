@@ -8,6 +8,7 @@
 # the tap are letters. Outlines are worked out here.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 W, H = 32, 48
 LEAF = {'L': (78, 146, 80), 'l': (50, 111, 62), 'k': (33, 80, 46)}
@@ -134,7 +135,7 @@ def build(path, preview=None):
     img = Image.new('RGBA', (W * len(ORDER), H), (0, 0, 0, 0))
     for n, key in enumerate(ORDER):
         for (x, y), c in frame(key).items(): img.putpixel((n * W + x, y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (118, 168, 88, 255)); bg.alpha_composite(img)
         bg.resize((img.width * 4, img.height * 4), Image.NEAREST).save(preview)

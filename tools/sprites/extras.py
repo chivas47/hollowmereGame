@@ -7,6 +7,7 @@
 # Drawn as letters like the other generators; sprites get a one-pixel outline in a darker version of what they border.
 import math, re, sys
 from PIL import Image
+from artsrc import save_sheet
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites'
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -254,19 +255,19 @@ for n, k in enumerate(order):
     pal, x0, y0, rows = PEN[k]
     fish = k == 'fish'
     paint(img, n * 32, 0 if fish else 16, 4 + x0, 2 + y0, rows, pal, 32, 16, ring=GREY(95) if fish else None, shadow=not fish)
-img.save(f'{OUT}/pens.png', optimize=True)
+save_sheet(img, f'{OUT}/pens.png')
 
 # variants
 order = sheet_order('VARIANTS_SHEET')
 img = Image.new('RGBA', (16 * len(order), 16), (0, 0, 0, 0))
 for n, k in enumerate(order): variant(img, n, k)
-img.save(f'{OUT}/variants.png', optimize=True)
+save_sheet(img, f'{OUT}/variants.png')
 
 # bunting: a pennant, lit on the left, its tip at the bottom
 img = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
 paint(img, 0, 0, 1, 1, ['HWWWW', '.WWWw', '.WWw.', '..w..'], {'H': GREY(255), 'W': GREY(232), 'w': GREY(190)}, 8, 8,
       ring=GREY(95), shadow=False)
-img.save(f'{OUT}/bunting.png', optimize=True)
+save_sheet(img, f'{OUT}/bunting.png')
 
 # glow: warm light from the lamp, easing out to nothing by 26 px
 img = Image.new('RGBA', (56, 52), (0, 0, 0, 0))
@@ -276,7 +277,7 @@ for y in range(52):
         t = min(1, max(0, (d - 2) / 24))
         a = round(255 * (1 - t) ** 1.6)
         if a: img.putpixel((x, y), (255, round(217 + 30 * (1 - t) ** 3), round(138 + 70 * (1 - t) ** 3), a))
-img.save(f'{OUT}/glow.png', optimize=True)
+save_sheet(img, f'{OUT}/glow.png')
 
 if len(sys.argv) > 2:
     pens, var = Image.open(f'{OUT}/pens.png'), Image.open(f'{OUT}/variants.png')
