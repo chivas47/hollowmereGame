@@ -246,6 +246,24 @@ export const TILES = {
   namedGrave: { t: 'ᚷ', what: 'the candle-lit grave', solid: true, under: 'grass:163' },
   mound: { t: 'ᛗ', what: "a grave's mound", under: 'grass:163' },
   flags: { t: 'ᛜ', what: 'flagstones', under: 'grass:163' },
+
+  // The Dunes and the Sun Vault (data/dunes.js); no `under`: they stand on sand in one and on paving in the other
+  sandstone: { t: 'ᚁ', what: 'a ridge of sandstone', solid: true },
+  duneRuin: { t: 'ᚂ', what: 'a block of old masonry', solid: true },
+  sunWell: { t: 'ᚃ', what: 'where a beam of sun comes in', solid: true },
+  sunMirror: { t: 'ᚄ', what: 'a bronze mirror, set as /', solid: true },
+  sunMirrorTurned: { t: 'ᚅ', what: 'the same, set as \\', solid: true },
+  sunEye: { t: 'ᚆ', what: 'a stone eye waiting for the sun', solid: true },
+  sunEyeLit: { t: 'ᚇ', what: 'the same, lit', solid: true },
+  rib: { t: 'ᚈ', what: 'the foot of a great rib (drawn by systems/dunes.js)', solid: true },
+  beastSkull: { t: 'ᚒ', what: "the beast's skull (drawn by systems/dunes.js)", solid: true },
+  sister: { t: 'ᚉ', what: 'a standing stone with words on it', solid: true },
+  sunGate: { t: 'ᚊ', what: 'the Buried Gate (drawn by systems/dunes.js)', solid: true },
+  duneChest: { t: 'ᚌ', what: 'a bronze-bound chest', solid: true },
+  duneChestOpen: { t: 'ᚍ', what: 'the same, open', solid: true },
+  palm: { t: 'ᚎ', what: 'a palm', solid: true },
+  restStone: { t: 'ᚏ', what: 'the flat stone at the Far Well', solid: true },
+  vaultDoor: { t: 'ᚐ', what: "one of the vault's doors, shut", solid: true },
 };
 
 // name -> letter: what code writes into a grid and compares a grid's letter with.

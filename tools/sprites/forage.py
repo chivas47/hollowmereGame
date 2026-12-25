@@ -14,7 +14,8 @@ S = 16
 ORDER = ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral',
          'urchin', 'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch',
          'frostberry', 'dandelion', 'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble',
-         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell']
+         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell',
+         'pricklefruit', 'dunedate']
 BASE = {'G': '#8fd06a', 'g': '#5da34a', 'd': '#3f7a3a', 'T': '#9a6a3c', 't': '#6b4a2b', 'W': '#f6eedc', 'w': '#d8ccb0'}
 
 LEEK = [
@@ -34,6 +35,29 @@ LEEK = [
 ]
 
 ART = {
+  'pricklefruit': ({'P': '#d8447a', 'p': '#a02a5a', 'H': '#f68ab0', 'Y': '#f6e08a'}, 3, 3, [
+    '..PP...PP.',
+    '.PHPp.PHPp',
+    '.PPPp.PPPp',
+    '..GG...GG.',
+    '.GYGGgGGYg',
+    '.GGGGGGGGg',
+    '..GYGGYGg.',
+    '..GGGGGGg.',
+    '..GGYGGgd.',
+    '...GGGgd..',
+  ]),
+  'dunedate': ({'D': '#b5622e', 'd': '#7a3a1e', 'H': '#e6a066', 'K': '#8a6a34'}, 3, 3, [
+    '....KK....',
+    '...KKKK...',
+    '..K.KK.K..',
+    '.HD.HD.HD.',
+    '.DDdDDdDDd',
+    '.DdHDDdDd.',
+    '..HDdHDd..',
+    '..DDdDDd..',
+    '..Dd.Dd...',
+  ]),
   'leek': ({}, 5, 2, LEEK),
   'cragleek': ({'G': '#7fbf5a', 'g': '#4f8f3a', 'd': '#2f5f2a', 'W': '#ece6da', 'w': '#c2b9a8'}, 5, 2, LEEK),
   'sorrel': ({'A': '#e9b44c'}, 2, 3, [

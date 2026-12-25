@@ -15,6 +15,7 @@ import { DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './du
 import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
+import { DUNES, VAULT, dunesGrid, vaultGrid } from './dunes.js';   // 268
 import { NIGHT_LIGHTS } from './atmosphere.js';
 import { TILE, SOLID } from './tiles.js';
 
@@ -285,15 +286,14 @@ function digsiteGrid() {
 
 // v64: the dunes, a coach ride from town once the old wing is restored. 0 the coach stop, 1 the Oasis, 2 the casino,
 // 3 the desert trader's table; a pond with desert fish.
-function desertGrid() {
-  const m = emptyGrid();
-  fill(m, 0, 0, W - 1, 0, TILE.tree); fill(m, 0, H - 1, W - 1, H - 1, TILE.tree); fill(m, 0, 0, 0, H - 1, TILE.tree); fill(m, W - 1, 0, W - 1, H - 1, TILE.tree);
+// 268: the coach's end, drawn into the north-west corner of the wide sands (data/dunes.js).
+function coachEnd(m) {
+  fill(m, 1, 1, 22, 14, TILE.grass);
   m[7][1] = TILE.coachStop; fill(m, 1, 8, 20, 8, TILE.path);
   fill(m, 4, 2, 6, 3, TILE.oasis); fill(m, 5, 4, 5, 7, TILE.path);
   fill(m, 15, 2, 17, 3, TILE.casino); fill(m, 16, 4, 16, 7, TILE.path);
   m[10][12] = TILE.desertTrader; fill(m, 12, 9, 12, 9, TILE.path);
   fill(m, 3, 11, 8, 13, TILE.water);
-  return m;
 }
 
 // v56: the hedge maze for Maze Night: a fixed maze (the same every year) carved from hedges, the entrance at the
@@ -473,10 +473,13 @@ export const MAPS = {
     exits: {},
   },
   desert: {   // v64
-    name: 'The Dunes', salt: 29, grid: desertGrid(), ground: TILE.sand, dry: true, pool: 'oasis',   // 220: pool (render/banks.js)
+    name: 'The Dunes', salt: 29, grid: dunesGrid(coachEnd), ground: TILE.sand, dry: true, pool: 'oasis',   // 220: pool (render/banks.js)
     objects: [{ art: 'storefront', kind: 'oasis', x: 4, y: 2 }, { art: 'storefront', kind: 'casino', x: 15, y: 2 }, { art: 'board', x: 1, y: 7 }, { art: 'table', x: 12, y: 10 }],
     exits: {},
   },
+  // 268: under the Buried Gate, whose door you face (systems/dunes.js)
+  sunvault: { name: 'The Sun Vault', salt: 127, base: 'cave', theme: 'tomb', grid: vaultGrid(), objects: [],
+    exits: { [VAULT.out.join()]: { to: 'desert', ...DUNES.gate.stand, dir: 'down' } } },
   beach: {
     name: 'Saltreach Beach', salt: 41, grid: beachGrid(), objects: [{ art: 'boat', ...MOORED.beach }], ground: TILE.sand, sea: true,
     exits: { '11,0': { to: 'village', x: 11, y: VILLAGE_SIZE.h - 2, dir: 'up' } },

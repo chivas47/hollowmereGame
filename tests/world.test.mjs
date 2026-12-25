@@ -32,6 +32,7 @@ const WAYS = [
   { from: 'mountain', stand: [22, 7], to: 'quarry', land: [1, 7], why: 'the quarry bridge, once mended (systems/quarry.js)' },   // v238
   { from: 'town', stand: [21, 8], to: 'desert', land: [2, 8], why: 'the coach (systems/desert.js)' },
   { from: 'desert', stand: [2, 8], to: 'town', land: [21, 8], why: 'the coach home (systems/desert.js)' },
+  { from: 'desert', stand: [37, 20], to: 'sunvault', land: [17, 27], why: 'the Buried Gate, once its discs are found (systems/dunes.js)' },   // 268
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [41, 75], why: 'the chapel crypt door, once unlocked (systems/catacombs.js)' },   // 97a
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [42, 51], why: 'the chapel crypt door, once the brazier burns (systems/catacombs.js)' },   // 97c
   { from: 'mournfield', stand: [62, 7], to: 'barrow', land: [21, 35], why: 'the north tomb, always open (systems/catacombs.js)' },   // 97c

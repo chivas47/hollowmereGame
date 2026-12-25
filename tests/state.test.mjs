@@ -65,3 +65,12 @@ test('v159: a farmer saved where the new village has a bench moves to the lane; 
   const town = merge({ day: 9, gold: 0, v: 3, map: 'town', ...at(11, 6) });       // the Anvil's old spot, a bench now
   assert.deepEqual({ x: town.x, y: town.y }, at(10, 22));
 });
+
+test('v268: a farmer saved in the old Dunes stays where they stood, and steps to the coach if a ridge or palm is there now', () => {
+  const at = (x, y) => ({ x: x * 16 + 8, y: y * 16 + 12 });
+  const road = merge({ day: 90, gold: 0, v: 22, map: 'desert', ...at(12, 9), cutWeeds: { desert: ['3,3'], farm: ['1,1'] } });
+  assert.deepEqual({ map: road.map, x: road.x, y: road.y }, { map: 'desert', ...at(12, 9) });
+  assert.deepEqual(road.cutWeeds, { farm: ['1,1'] });
+  const rock = merge({ day: 90, gold: 0, v: 22, map: 'desert', ...at(23, 3) });
+  assert.deepEqual({ x: rock.x, y: rock.y }, at(2, 8));
+});

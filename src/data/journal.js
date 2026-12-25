@@ -28,7 +28,7 @@ export const LANDMARKS = {
   forest: 'The river, the woodland paths',
   grove: 'The glade pond and the big stumps',
   mere: 'The lake the valley is named for, and an old boathouse',   // v160
-  desert: 'The Oasis, the barter trader, the Gilded Dune casino',
+  desert: 'The Oasis, the barter trader and the casino; past them the Mirror Court, the Ribs, the Three Sisters and a gate under the sand',
   island: 'The island farm, the trader, the old bridge',
   digsite: 'Fresh dig spots every morning',
   gloamwood: 'Old woods full of weeds to cut, a still pool, creatures by day',   // v303

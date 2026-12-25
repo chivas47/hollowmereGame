@@ -139,6 +139,7 @@ import './systems/restoration.js';
 import './systems/orders.js';
 import './systems/challenges.js';
 import './systems/desert.js';
+import './systems/dunes.js';   // 268: the sands beyond the coach's end, the three discs and the Sun Vault
 import './systems/island.js';
 import './systems/nuts.js';
 import './systems/museum.js';

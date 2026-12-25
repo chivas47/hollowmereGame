@@ -69,6 +69,8 @@ export const RAW_FOOD = {
   trackpoppy: 45,  // poppy
   cinderberry: 38, // grape
   mistlily: 45,    // fairy rose
+  pricklefruit: 75, // cactus fruit
+  dunedate: 30,    // hazelnut (its counterpart, the coconut, is not eaten)
   // animal products
   egg: 25,         // egg
   duckegg: 38,     // duck egg

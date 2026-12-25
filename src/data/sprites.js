@@ -48,7 +48,7 @@ export const FORAGE_SHEET = {
   order: ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral', 'urchin',
     'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch', 'frostberry', 'dandelion',
     'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble', 'woodear', 'glademint', 'trackpoppy',
-    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell'],
+    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'pricklefruit', 'dunedate'],
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
 // from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
@@ -124,6 +124,8 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
+  ...four('ridgeTop'), ...four('ridgeFace'), 'ridgeUp', 'ridgeLeft', 'ridgeRight', ...four('ruin'), 'palm0', 'palm1',
+  'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚉ', 'ᚌ', 'ᚍ', 'ᚏ', 'ᚐ',   // 268
 ] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
 // winter. names: the columns in order. Weeds, headstones and dead trees have variants, picked per tile; crypt roofs

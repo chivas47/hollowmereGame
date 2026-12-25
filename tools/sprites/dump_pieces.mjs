@@ -24,6 +24,7 @@ const out = await page.evaluate(async () => {
   const { POOL } = await import('/src/data/floors.js');
   const { SAND, SINKING, SINKHOLE, FLOOD } = await import('/src/data/sunken.js');
   const { COOLED, LEDGE } = await import('/src/data/climbs.js');
+  const { TILE } = await import('/src/data/tiles.js');
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
   const g = cv.getContext('2d', { willReadFrequently: true });
   // A 40x40 map of one tile, with one side of (x, y) open if asked.
@@ -33,9 +34,10 @@ const out = await page.evaluate(async () => {
     if (open) m[y + dy][x + dx] = '.';
     return m;
   };
-  const draw = (t, x, y, ch = t, open = null) => {
+  const draw = (t, x, y, ch = t, open = null) => paint(t, x, y, grid(ch, x, y, open));
+  const paint = (t, x, y, m) => {
     g.clearRect(0, 0, 16, 16); g.save(); g.translate(-x * 16, -y * 16);
-    PROP_ART[t](g, x, y, { season: 'Summer', snow: false, grid: grid(ch, x, y, open) });
+    PROP_ART[t](g, x, y, { season: 'Summer', snow: false, grid: m, theme: t === TILE.sister ? 'vault' : undefined });
     g.restore();
     return Array.from(g.getImageData(0, 0, 16, 16).data);
   };
@@ -79,6 +81,13 @@ const out = await page.evaluate(async () => {
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it
     if ((m = n.match(/^pit(\d)(\d)$/))) return draw('ʲ', 6 + +m[1], 6 + +m[2]);   // the dot moves with x % 3 and y % 2
+    if ((m = n.match(/^ridge(Top|Face)(\d)$/))) {   // 268: the rock alone, its lit and shaded sides laid over
+      const [x, y] = at(+m[2]);
+      return draw(TILE.sandstone, x, y, TILE.sandstone, m[1] === 'Face' ? 'down' : null);
+    }
+    if (/^ridge[A-Z]/.test(n)) return over(n, (x, y) => draw(TILE.sandstone, x, y, TILE.sandstone, side(n)), (x, y) => draw(TILE.sandstone, x, y));
+    if ((m = n.match(/^ruin(\d)$/))) return draw(TILE.duneRuin, ...at(+m[1]));   // its courses move with y % 2
+    if ((m = n.match(/^palm(\d)$/))) return draw(TILE.palm, 6 + +m[1], 5);   // it leans with x % 2
     throw new Error(`no recipe for ${n}`);
   };
   return { names: PIECES_SHEET.names, frames: PIECES_SHEET.names.map(recipe) };
@@ -95,6 +104,7 @@ const py = `# Builds assets/sprites/pieces.png: python3 tools/sprites/pieces.py 
 # and run the dump again). 16x16 frames, one row, in the order of PIECES_SHEET.names (src/data/sprites.js). Original art.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 PAL = {
@@ -111,7 +121,7 @@ def build(path, preview=None):
         for y, row in enumerate(rows):
             for x, ch in enumerate(row):
                 if ch != '.': img.putpixel((i * S + x, y), PAL[ch])
-    img.save(path)
+    save_sheet(img, path)
     if preview: img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(preview)
 
 if __name__ == '__main__':

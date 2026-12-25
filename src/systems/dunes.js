@@ -1,0 +1,264 @@
+// Roadmap 268: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
+// G.S.dunes: found (places named), discs, gate (open), court and mirrors (how each mirror stands), eyes (lit), beaten
+// (the last hall), chests, token (the driver's: free rides at any hour), digs of digDay, and the week's cache (week,
+// nook, taken). A fight under way is not saved: leaving starts it again.
+import { G, mapNow, me } from '../core/game.js';
+import { T } from '../core/constants.js';
+import { on, emit, changed, notify } from '../core/events.js';
+import { addWorldUpdater, addInteraction, addPrompt, addLayer, addEntities, addLight } from '../core/registry.js';
+import { USE } from '../data/useOrder.js';
+import { motion } from '../core/motion.js';
+import { MAPS } from '../data/maps.js';
+import { DUNES as D, VAULT as V, DISC_KEYS, EYE_KEYS, CHEST_KEYS, beam, within } from '../data/dunes.js';
+import { SOLID, TILE } from '../data/tiles.js';
+import { ITEMS } from '../data/items.js';
+import { placePlayer, useEnergy } from './world.js';
+import { slimes, monstersOn } from './monsters.js';
+import { raise, alive, tileOf } from './catacombs.js';
+import { swingAt } from './effects.js';
+import { addItem } from './quality.js';
+import { drawBeam, drawRib, drawSkull, drawSister, drawGate, drawDig, drawBlown } from '../render/dunes.js';
+
+const S_ = () => G.S.dunes, has = (k) => S_().discs.includes(k), grid = (id) => MAPS[id].grid;
+const OUT = D.map, IN = D.vault;
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+function pick(list) { let t = Math.random() * list.reduce((a, [, w]) => a + w, 0); for (const [k, w] of list) if ((t -= w) < 0) return k; return list[0][0]; }
+const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
+
+// What is under way, never saved.
+export const run = {};
+function reset() { Object.assign(run, { t: 0, fight: null, night: false, rested: false }); }
+reset();
+
+// ---- the beams ----
+export const sunUp = () => G.S.time >= D.court.hours[0] && G.S.time < D.court.hours[1];
+const clear = (id) => (x, y) => { const t = grid(id)[y]?.[x]; return t !== undefined && !SOLID.has(t); };
+export const courtBeam = () => beam(D.court, S_().court, (x, y) => within(D.places.court.rect, x, y) && clear(OUT)(x, y));
+export const vaultBeam = () => beam(V, S_().mirrors, clear(IN));
+
+// Every tile that shows a step, set from the save.
+export function setDunes() {
+  const s = S_(), o = grid(OUT), v = grid(IN), face = (t) => (t ? TILE.sunMirrorTurned : TILE.sunMirror);
+  D.court.mirrors.forEach(([x, y], i) => { o[y][x] = face(s.court[i]); });
+  { const [x, y] = D.court.eyes.court; o[y][x] = has('court') ? TILE.sunEyeLit : TILE.sunEye; }
+  D.nooks.forEach(({ at: [x, y] }, i) => { o[y][x] = i !== s.nook || s.week < 0 ? TILE.grass : s.taken ? TILE.duneChestOpen : TILE.duneChest; });
+  V.mirrors.forEach(([x, y], i) => { v[y][x] = face(s.mirrors[i]); });
+  for (const k of EYE_KEYS) { const lit = s.eyes.includes(k), [x, y] = V.eyes[k]; v[y][x] = lit ? TILE.sunEyeLit : TILE.sunEye; for (const [a, b] of V.doors[k]) v[b][a] = lit ? TILE.caveFloor : TILE.vaultDoor; }
+  for (const k of CHEST_KEYS) { const [x, y] = V.chests[k]; v[y][x] = s.chests.includes(k) ? TILE.duneChestOpen : TILE.duneChest; }
+  emit('world:changed', [OUT, IN]);
+}
+
+// ---- each morning, each week ----
+// Open sand past the coach's end and outside the named places.
+const quiet = (x, y) => within(D.settled, x, y) || Object.values(D.places).some((p) => within(p.rect, x, y));
+const SANDS = grid(OUT).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.grass && !quiet(x, y) && !D.nooks.some((n) => n.at[0] === x && n.at[1] === y) ? [[x, y]] : [])));
+export function newDay() {
+  const S = G.S, s = S?.dunes;
+  if (!s) return;
+  if (s.digDay !== S.day) {
+    const free = SANDS.filter(([x, y]) => grid(OUT)[y][x] === TILE.grass);
+    s.digs = []; s.digDay = S.day;
+    while (s.digs.length < D.digs) { const k = any(free).join(); if (!s.digs.includes(k)) s.digs.push(k); }
+  }
+  const week = Math.floor((S.day - 1) / 7);
+  if (s.week !== week) { s.nook = (s.nook + 1 + Math.floor(Math.random() * (D.nooks.length - 1))) % D.nooks.length; s.week = week; s.taken = false; }
+  { const [x, y] = D.nooks[s.nook].at, f = S.areaForage; if (f?.[OUT]) f[OUT] = f[OUT].filter((q) => q.x !== x || q.y !== y); }   // nothing lies under the cache
+  setDunes();
+}
+on('game:loaded', () => { reset(); newDay(); });
+on('game:reset', () => { if (G.S?.dunes) { reset(); newDay(); } });
+on('day:start', () => { reset(); newDay(); });
+
+export const cacheHint = () => `Word is the wind has laid something bare ${D.nooks[S_().nook].say}.`;
+// What the coach's end has heard: the next thing to do out there (Salma and the trader say it, ui/desert.js).
+export function rumour() {
+  const s = S_();
+  if (s.token) return s.taken ? 'The wind has nothing more to show this week. Look for dig marks.' : cacheHint();
+  if (s.gate) return 'They say you opened the Gate. Nobody has seen the last hall under it in living memory.';
+  const left = DISC_KEYS.filter((k) => !has(k));
+  if (!left.length) return 'Three discs! Take them to the Buried Gate, south of where the road ends.';
+  const p = D.places[left[0]];
+  return `${s.discs.length ? `${s.discs.length} of 3 discs found. ` : 'Three bronze discs open the Buried Gate, and what is under it. '}Try ${p.name[0].toLowerCase()}${p.name.slice(1)}, ${p.where}.`;
+}
+
+// ---- creatures ----
+function out({ kinds, n }) {
+  const [px, py] = tileOf(), far = SANDS.filter(([x, y]) => Math.hypot(x - px, y - py) >= D.away);
+  raise(OUT, Array.from({ length: between(n) }, () => [pick(kinds), ...any(far)]), D.tough);
+}
+const dark = () => G.S.time >= D.night.from;
+on('map:changed', (id) => {
+  if (!G.S?.dunes || ![OUT, IN].includes(id)) { if (run.t) reset(); return; }
+  if (monstersOn() === id && slimes.length) return;   // the other farmer is already out here
+  const was = run.rested;
+  reset(); run.rested = was;
+  if (id !== OUT) return;
+  newDay(); out(D.day);
+  const s = S_();
+  if (s.found.length && !s.taken) notify(cacheHint());
+});
+// The coach's end is safe: what follows you in stops at its edge.
+function keepOut() {
+  const [, , x1, y1] = D.settled, X = (x1 + 1) * T, Y = (y1 + 1) * T;
+  for (const m of slimes) if (m.x < X && m.y < Y) { if (X - m.x < Y - m.y) m.x = X + 1; else m.y = Y + 4; }
+}
+
+// ---- fights: waves that rise in a place, then done() ----
+function fight(map, rect, waves, tough, done) { run.fight = { map, rect, waves: [...waves], tough, done, foes: [] }; wave(); }
+function wave() {
+  const F = run.fight, [px, py] = tileOf(), g = grid(F.map), spots = [];
+  for (let y = F.rect[1]; y <= F.rect[3]; y++) for (let x = F.rect[0]; x <= F.rect[2]; x++) if (!SOLID.has(g[y][x]) && Math.hypot(x - px, y - py) >= 3) spots.push([x, y]);
+  F.foes = raise(F.map, F.waves.shift().flatMap(([k, n]) => Array.from({ length: n }, () => [k, ...any(spots)])), F.tough);
+  emit('sfx', 'hurt');
+}
+
+// ---- discs ----
+function claim(k, how) {
+  S_().discs.push(k); setDunes(); emit('sfx', 'levelup');
+  const n = S_().discs.length;
+  notify(`${how} You have ${D.discs[k]}. ${n < DISC_KEYS.length ? `${n} of ${DISC_KEYS.length}.` : 'That is all three. The Buried Gate will open now.'}`);
+  changed();
+}
+export function turnMirror(id, i) {
+  const s = S_(), list = id === OUT ? s.court : s.mirrors;
+  if (id === OUT && has('court')) { notify('The mirrors have locked where they stand.'); return; }
+  list[i] = list[i] ? 0 : 1; setDunes(); emit('sfx', 'chime');
+  if (id === OUT) { if (!sunUp()) notify('The mirror turns, but there is no sun in it. Come back by day.'); else if (courtBeam().eye) claim('court', 'The beam strikes the stone eye, and it opens like a drawer.'); }
+  else { const { eye } = vaultBeam(); if (eye && !s.eyes.includes(eye)) openEye(eye); }
+  changed();
+}
+function openEye(k) {
+  S_().eyes.push(k); setDunes(); emit('sfx', 'levelup');
+  notify(k === 'north' ? 'The north eye fills with light, and the tall doors sink into the floor.' : `The ${k} eye fills with light. A door grinds open to the ${k}.`);
+  if (k === 'east') raise(IN, V.guard.flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => [kind, 31 + (i % 2), 14 + i])), D.vaultTough);
+}
+export function useSkull() {
+  if (has('ribs')) { notify('The skull looks past you, toward the sea it must have come from.'); return; }
+  if (run.fight) { notify('Not now!'); return; }
+  notify('Bronze, deep in the eye socket. As your fingers close on it, the sand between the ribs begins to move.');
+  fight(OUT, D.ribs.field, D.ribs.waves, D.tough, () => claim('ribs', 'The sand lies still again, and the skull lets go.'));
+}
+
+// ---- digging ----
+const haul = (loot) => { for (const [k, n] of Object.entries(loot)) addItem(k, n); return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', '); };
+export function dig(x, y) {
+  const s = S_(), k = `${x},${y}`;
+  if (s.digs.includes(k)) {
+    s.digs = s.digs.filter((d) => d !== k);
+    const it = pick(D.dig); addItem(it); emit('sfx', 'pickup');
+    notify(`You dig up ${ITEMS[it].name.toLowerCase()}.`); changed();
+    return;
+  }
+  const [a, b] = D.sisters.dig, d = Math.max(Math.abs(a - x), Math.abs(b - y));
+  if (d === 0) claim('sisters', 'The hoe rings on bronze.');
+  else notify(d <= 2 ? 'Loose, soft sand. Somebody has dug very near here before.' : D.sisters.stones.some((q) => Math.max(Math.abs(q.at[0] - x), Math.abs(q.at[1] - y)) <= 1) ? 'Hard ground, never dug. She has had you on.' : 'Sand, and under it, sand.');
+}
+const canDig = (x, y) => S_().digs.includes(`${x},${y}`) || (!has('sisters') && within(D.places.sisters.rect, x, y) && grid(OUT)[y][x] === TILE.grass);
+addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
+  if (item !== 'hoe' || mapId !== OUT || !canDig(tx, ty)) return false;
+  if (useEnergy(D.digEnergy)) swingAt(tx, ty, 'hoe', () => { if (canDig(tx, ty)) dig(tx, ty); });
+  return true;
+});
+
+// ---- the gate, the vault, the chests ----
+export function useGate() {
+  const s = S_();
+  if (!s.gate) {
+    if (s.discs.length < DISC_KEYS.length) { notify(`Three round sockets in the door, each a hand across. You have ${s.discs.length} of the discs. ${rumour()}`); return; }
+    s.gate = true; emit('sfx', 'levelup');
+    notify('The discs turn in their sockets like eyes waking. The Buried Gate opens on cool dark, and a thread of sun.');
+  }
+  placePlayer(IN, V.land.x, V.land.y, 'up'); emit('map:changed', IN); changed();
+}
+export function openVaultChest(k) {
+  const s = S_();
+  if (s.chests.includes(k)) { notify('The chest is empty.'); return; }
+  if (k === 'hoard' && !s.beaten) { notify(run.fight ? 'Not while the court is on its feet!' : 'The lid will not lift. Somewhere behind you, something breathes in.'); return; }
+  s.chests.push(k); setDunes(); emit('sfx', 'chime');
+  const got = haul(V.loot[k]);
+  if (k === 'hoard') { s.token = true; emit('sfx', 'levelup'); }
+  notify(k === 'hoard' ? `Gold, dust, and under it all: ${got}. And a brass token stamped with a coach: the driver will take you at any hour now, for nothing.` : `Bronze hinges give with a sigh: ${got}.`);
+  changed();
+}
+export function openCache() {
+  const s = S_();
+  if (s.taken) { notify('The cache is empty. The wind will show another next week.'); return; }
+  s.taken = true; setDunes(); emit('sfx', 'chime');
+  notify(`A caravan's cache, laid bare by the wind: ${haul(any(D.cache))}.`);
+  changed();
+}
+export function rest() {
+  const S = me();
+  if (run.rested) { notify('The water is cool and very still.'); return; }
+  run.rested = true; S.hp = S.maxHp;
+  notify('You drink, and sit in the palm shade until nothing aches. It will do that once each time you come.');
+  changed();
+}
+
+const mirrorAt = (id, x, y) => (id === OUT ? D.court : V).mirrors.findIndex(([a, b]) => a === x && b === y);
+addInteraction(USE.landmark, ({ tx, ty, tile, mapId }) => {
+  if (mapId !== OUT && mapId !== IN) return false;
+  const i = mirrorAt(mapId, tx, ty);
+  if (i >= 0) { turnMirror(mapId, i); return true; }
+  switch (tile) {
+    case TILE.sunGate: useGate(); return true;
+    case TILE.beastSkull: useSkull(); return true;
+    case TILE.rib: notify('A rib, smooth as a banister. The wind plays one low note in it.'); return true;
+    case TILE.restStone: rest(); return true;
+    case TILE.duneChest: case TILE.duneChestOpen: if (mapId === OUT) openCache(); else openVaultChest(CHEST_KEYS.find((k) => V.chests[k][0] === tx && V.chests[k][1] === ty)); return true;
+    case TILE.sister: { const s = D.sisters.stones.find(({ at }) => at[0] === tx && at[1] === ty); emit('ui:message', mapId === IN ? { title: 'The arch', text: V.says } : { title: `${s.name[0].toUpperCase()}${s.name.slice(1)}`, text: s.text }); return true; }
+    case TILE.sunEye: notify('A stone eye, shut. It looks as if it is waiting for the light.'); return true;
+    case TILE.sunEyeLit: notify('The stone eye is open, and warm.'); return true;
+    case TILE.sunWell: notify(mapId === OUT && !sunUp() ? 'A slot cut in the stone. No sun comes through it now.' : 'Sun pours through a slot in the stone, straight as a rule.'); return true;
+    case TILE.vaultDoor: notify('A slab with no handle. A line cut in the floor runs from it to a stone eye.'); return true;
+    default: return false;
+  }
+});
+addPrompt(USE.landmark, ({ tile, mapId }) => (mapId !== OUT && mapId !== IN ? null : { [TILE.sunMirror]: 'Turn the mirror', [TILE.sunMirrorTurned]: 'Turn the mirror', [TILE.sunGate]: S_().gate ? 'Go down' : 'Look at the gate',
+  [TILE.beastSkull]: has('ribs') ? 'Look' : 'Reach into the skull', [TILE.restStone]: 'Rest by the water', [TILE.duneChest]: 'Open the chest', [TILE.sister]: 'Read the stone' }[tile] || null));
+
+addWorldUpdater((dt) => {
+  const S = me();
+  if (!S?.dunes || (S.map !== OUT && S.map !== IN)) return;
+  run.t += dt;
+  const [x, y] = tileOf(), s = S_();
+  if (run.fight && run.fight.map === S.map && !alive(run.fight.foes)) {
+    if (run.fight.waves.length) { wave(); notify('More of them!'); }
+    else { const { done } = run.fight; run.fight = null; done(); }
+  }
+  if (S.map === IN) {
+    if (!s.beaten && !run.fight && within(V.hall, x, y)) {
+      notify('Along the walls, one after another, the court of the sun gets to its feet.');
+      fight(IN, V.hall, V.waves, D.vaultTough, () => { s.beaten = true; notify('The court lies down again, all at once. The chest at the head of the hall clicks.'); emit('sfx', 'levelup'); changed(); });
+    }
+    return;
+  }
+  keepOut();
+  if (dark() && !run.night) { run.night = true; out(D.night); notify('The heat goes out of the sand, and shapes stand up out of it. The dead walk the Dunes by night.'); }
+  const k = Object.keys(D.places).find((p) => !s.found.includes(p) && within(D.places[p].rect, x, y));
+  if (k) { s.found.push(k); emit('sfx', 'chime'); emit('gather', { skill: 'foraging', xp: 10 }); notify(`${D.places[k].name}. ${D.places[k].say}`); changed(); }
+});
+
+// ---- drawing ----
+const still = () => !motion.shake;   // the reduced-motion choice
+addLayer(12, (c) => {
+  const id = mapNow(), s = G.S?.dunes;
+  if (!s) return;
+  if (id === OUT) {
+    for (const k of s.digs) drawDig(c, ...k.split(',').map(Number));
+    if (sunUp()) drawBeam(c, courtBeam().pts, still() ? 0 : run.t);
+  } else if (id === IN) drawBeam(c, vaultBeam().pts, still() ? 0 : run.t);
+});
+addEntities(() => (mapNow() !== OUT ? [] : [
+  ...D.ribs.bones.flatMap((x, i) => [{ y: 30 * T - 2, draw: (c) => drawRib(c, x, 29, i) }, { y: 36 * T - 2, draw: (c) => drawRib(c, x, 35, i) }]),
+  { y: 34 * T - 2, draw: (c) => drawSkull(c, ...D.ribs.skull[0], !has('ribs')) },
+  ...D.sisters.stones.map(({ at: [x, y] }, i) => ({ y: (y + 1) * T - 2, draw: (c) => drawSister(c, x, y, i) })),
+  { y: 20 * T - 2, draw: (c) => drawGate(c, ...D.gate.at[0], G.S.dunes.gate, G.S.dunes.discs.length) },
+]));
+addLayer(60, (c) => { if (mapNow() === OUT) drawBlown(c, MAPS[OUT].grid[0].length, MAPS[OUT].grid.length, still() ? 0 : run.t); });
+// In the vault the beam lights what it passes, and each eye it has opened.
+addLight(({ mapId }) => {
+  if (mapId !== IN || !G.S?.dunes) return null;
+  const at = ([x, y], r) => ({ x: x * T + 8, y: y * T + 8, r: r * T, cut: 0.85, flick: 0.03, rate: 2, glow: { rgb: '255,220,130', a: 0.25, r: r * T * 0.7 } });
+  return [...vaultBeam().pts.map((p) => at(p, 3.2)), ...S_().eyes.map((k) => at(V.eyes[k], 3))];
+});

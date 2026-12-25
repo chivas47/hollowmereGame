@@ -159,10 +159,10 @@ addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
 export function spawnAt(map, list) {
   if (slimeMap !== map) { slimes.length = 0; slimeMap = map; }
   const made = [];
-  for (const { kind, x, y } of list) {
+  for (const { kind, x, y, floor = 1 } of list) {   // 268: floor: the strength of a kind whose stats grow with depth
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
-      const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, 1, at.x, at.y, Math.random), color: MONSTERS[kind].color };
+      const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, floor, at.x, at.y, Math.random), color: MONSTERS[kind].color };
       slimes.push(m); made.push(m);
     }
   }

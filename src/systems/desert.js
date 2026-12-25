@@ -15,11 +15,14 @@ import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 
 export const coachOpen = () => !!G.S.restore?.done;
-export const coachRunning = () => G.S.time >= COACH.from && G.S.time < COACH.to;
+// 268: the driver's token, from the Sun Vault (systems/dunes.js): any hour, no fare.
+const token = () => !!G.S.dunes?.token;
+export const coachFare = () => (token() ? 0 : COACH.cost);
+export const coachRunning = () => token() || (G.S.time >= COACH.from && G.S.time < COACH.to);
 export function rideOut() {
   const S = me();
-  if (!coachOpen() || !coachRunning() || S.gold < COACH.cost) return false;
-  S.gold -= COACH.cost;
+  if (!coachOpen() || !coachRunning() || S.gold < coachFare()) return false;
+  S.gold -= coachFare();
   placePlayer('desert', 2, 8, 'right'); emit('map:changed', 'desert');
   notify('A long, dusty ride. The coach sets you down at the edge of the dunes.');
   changed();

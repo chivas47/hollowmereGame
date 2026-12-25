@@ -33,7 +33,7 @@ export const COVER = {
   grove:    { biome: 'woods', rate: 0.32, patch: 0.5 },
   mountain: { biome: 'highland', rate: 0.26, patch: 0.5 },
   beach:    { biome: 'shore', rate: 0.12, patch: 0.4 },
-  desert:   { biome: 'dunes', rate: 0.1, patch: 0.4 },
+  desert:   { biome: 'dunes', rate: 0.05, patch: 0.7 },
   digsite:  { biome: 'dunes', rate: 0.1, patch: 0.4 },
   quarry:   { biome: 'stone', rate: 0.12, patch: 0.3 },
   gloamwood: { biome: 'woods', rate: 0.3, patch: 0.5 },   // v303

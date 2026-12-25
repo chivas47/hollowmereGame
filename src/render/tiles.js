@@ -21,6 +21,7 @@ import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
+import { DUNE_ART } from './dunes.js';   // 268
 import { YARD_ART } from './graveyard.js';   // 204
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
@@ -1081,6 +1082,7 @@ function shaft(g, x, y, p) {
 // v382 (roadmap 122a): the Drifts' sinking sand, paler than the cave floor, in soft ripples; a sheet of it draws its
 // rim only round its outside (joins). Giving way, it caves toward a dark middle; opened, a sinkhole.
 const SAND_SHEET = new Set([SAND, SINKING]);
+const RIDGE = new Set([TILE.sandstone, undefined]);   // 268: past the map's edge there is more of it
 function sinkSand(g, x, y, p) {
   const X = x * T, Y = y * T, j = joins(p, x, y, SAND_SHEET);
   r(g, X, Y, T, T, '#c9a66c');
@@ -1502,6 +1504,7 @@ export const PROP_ART = {
   [TILE.gate]: gate, [TILE.gateOpen]: (g, x, y, p) => gate(g, x, y, p, true), [TILE.sconce]: sconce, [TILE.sconceLit]: (g, x, y, p) => sconce(g, x, y, p, true), [TILE.lever]: lever, [TILE.leverDown]: (g, x, y, p) => lever(g, x, y, p, true),   // 97c
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
+  ...DUNE_ART,   // 268
   ...YARD_ART, ...CRYPT_ART,   // 204
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
@@ -1548,6 +1551,10 @@ export const PIECE_PICK = {
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y) => [`tussock${pickOf(x, y, 4)}`], [TILE.mound]: (x, y) => [`mound${pickOf(x, y, 4)}`], [TILE.flags]: (x, y) => [`flags${pickOf(x, y, 4)}`], [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
+  // 268: a ridge shows its face where open ground lies south of it; the standing things outdoors are drawn by systems/dunes.js
+  [TILE.sandstone]: (x, y, p) => { const j = joins(p, x, y, RIDGE), k = pickOf(x, y, 4); return [`ridge${j.down ? 'Top' : 'Face'}${k}`, ...edges('ridge', { ...j, down: true })]; },
+  [TILE.duneRuin]: (x, y) => [`ruin${pickOf(x, y >> 1, 2) * 2 + y % 2}`], [TILE.palm]: (x) => [`palm${x % 2}`],
+  [TILE.sister]: (x, y, p) => (p?.theme ? [TILE.sister] : []), [TILE.sunGate]: () => [], [TILE.rib]: () => [], [TILE.beastSkull]: () => [],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
