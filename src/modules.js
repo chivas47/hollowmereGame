@@ -420,6 +420,7 @@ export const GAME_MODULES = [
   './data/audio.js',
   './data/loot.js',
   './render/guardianArt.js',
+  './systems/chase.js',
   './data/holding.js',
   './systems/gait.js',
   './data/lairs.js',
