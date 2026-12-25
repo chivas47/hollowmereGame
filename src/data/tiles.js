@@ -115,9 +115,9 @@ export const TILES = {
   casino: { t: '2', what: 'the casino', solid: true },
   desertTrader: { t: '3', what: 'the trader in the Dunes', solid: true },
   boat: { t: '4', what: "Rook's boat, moored", solid: true },
-  islandTrader: { t: '5', what: "the island trader's table", solid: true },
+  islandTrader: { t: '5', what: "the island trader's stall", solid: true, under: 'grass:31' },
   islandBridge: { t: '6', what: 'the old bridge to the dig site, at both ends', solid: true },
-  peakMouth: { t: '7', what: 'the way up the Smoke Peak', solid: true },
+  peakMouth: { t: '7', what: 'the way up the Smoke Peak', solid: true, under: 'path' },
   shell: { t: '8', what: 'a shell chime', solid: true, under: 'sand' },
   basin: { t: '9', what: 'a dry stone basin', solid: true, under: 'grass:41' },
   altar: { t: '<', what: "the island's altar; at the Smoke Peak's summit, its cache", solid: true, route: 'object', under: 'grass:43' },
@@ -132,6 +132,8 @@ export const TILES = {
   pilotGate: { t: 'ᚫ', what: "the court's gate, shut", solid: true, under: 'grass:31' },
   pilotGateOpen: { t: 'ᚬ', what: 'the same, open', under: 'path' },
   pilotCache: { t: 'ᚭ', what: "the pilots' chest in the court", solid: true, under: 'path' },
+  isleDecor: { t: 'ᚯ', what: 'old stones in the jungle and at the dig (data/isle.js DECOR)', solid: true, under: 'grass:31' },
+  fallsCliff: { t: 'ᚰ', what: "rock round the island's falls and the Smoke Peak's foot", solid: true, under: 'grass:31' },
   isleCamp: { t: 'ᚮ', what: "Rook's father's camp: pegs and a pole, then the hut and its hammock", solid: true, under: 'grass:31' },
 
   // Indoors

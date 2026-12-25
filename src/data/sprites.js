@@ -106,7 +106,7 @@ export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter'
 // greenhouse.png: the greenhouse floor: its soil bed, then the boards on even and odd columns.
 export const PROPS_SHEET = {
   sheet: 'props', size: 16,
-  order: ['~', '>', '=', 'r', 'c', 'i', '%', '*', '#', 'U', '^', '!', 'L', 't', '$', '|', '}', ';', '{', '?', '9', '`', '¢', '§', '¤'],
+  order: ['~', '>', '=', 'r', 'c', 'i', '%', '*', '#', 'U', '^', '!', 'L', 't', '$', '|', '}', ';', '{', '?', '¢', '§', '¤'],
 };
 // scenery.png (tools/sprites/scenery.py): the scenery props of render/scenery.js, 16x16 over the grass with no ground,
 // a column per prop in this order and a row per season (rows: data/seasons.js names; winter is the snowy one).
@@ -285,10 +285,9 @@ export const PENS_SHEET = { sheet: 'pens', w: 32, h: 16, anchor: [4, 2], layers:
 // (snow; the pedestal's skill; the shell's size, small 0 to large 2; the Smoke Peak summit's altar).
 export const VARIANTS_SHEET = {
   sheet: 'variants', size: 16,
-  order: ['@', '@:snow', '+:farming', '+:foraging', '+:fishing', '+:mining', '+:combat', '+:ranching', 'y', 'y:snow', '7', '7:snow',
-    '8:0', '8:1', '8:2', '<', '<:peak'],
+  order: ['@', '@:snow', '+:farming', '+:foraging', '+:fishing', '+:mining', '+:combat', '+:ranching', 'y', 'y:snow', '<:peak'],
 };
 
 // 269: isle.png, the island's own pictures (render/isle.js: the parrot's perch, the tide stones, the Pilots' Court, the
 // stone birds, the great fig, the camp), colours drawn in: each one's top left; its size is ISLE_FRAMES'.
-export const ISLE_SHEET = { sheet: 'isle', frames: { fig: [0, 0], plot: [133, 0], hut: [0, 97], wall0: [73, 97], wall0r: [92, 97], wall0l: [111, 97], wall0lr: [130, 97], wall1: [149, 97], wall1r: [168, 97], wall1l: [187, 97], wall1lr: [206, 97], wall2: [225, 97], wall2r: [0, 154], wall2l: [19, 154], wall2lr: [38, 154], wall3: [57, 154], wall3r: [76, 154], wall3l: [95, 154], wall3lr: [114, 154], birdside: [133, 154], birdsouth: [154, 154], birdnorth: [175, 154], gate: [196, 154], perch: [213, 154], stone: [230, 154], stonewet: [0, 183], chest: [17, 183], chestopen: [32, 183], gatelamp: [47, 183] } };
+export const ISLE_SHEET = { sheet: 'isle', frames: { fig: [0, 0], totem: [149, 0], stall: [174, 0], cliff: [0, 101], plot: [129, 101], hut: [0, 160], beachpalm1: [73, 160], drypalm1: [120, 160], oldbones: [167, 160], stonehead: [0, 217], banana1: [41, 217], compass: [80, 217], landing_side: [161, 217], landing_south: [188, 217], landing_north: [215, 217], pool_side: [0, 266], pool_south: [27, 266], pool_north: [54, 266], strand_side: [81, 266], strand_south: [108, 266], strand_north: [135, 266], islet_side: [162, 266], islet_south: [189, 266], islet_north: [216, 266], pillar: [0, 311], drypillar: [25, 311], digtent: [50, 311], beachpalm2: [107, 311], drypalm2: [152, 311], banana2: [197, 311], lantern: [0, 356], lanternlit: [25, 356], outcrop: [50, 356], chest: [91, 356], chestopen: [132, 356], trench: [173, 356], trenchpots: [0, 395], trenchbone: [57, 395], torch: [114, 395], gate: [143, 395], crag: [164, 395], orchids: [0, 432], wall0: [41, 432], wall0r: [60, 432], wall0l: [79, 432], wall0lr: [98, 432], wall1: [117, 432], wall1r: [136, 432], wall1l: [155, 432], wall1lr: [174, 432], wall2: [193, 432], wall2r: [212, 432], wall2l: [231, 432], wall2lr: [0, 467], wall3: [19, 467], wall3r: [38, 467], wall3l: [57, 467], wall3lr: [76, 467], fan: [95, 467], altar: [128, 467], stub: [155, 467], drystub: [180, 467], fern2: [205, 467], ears: [0, 500], thicket: [33, 500], monstera: [64, 500], spoil: [97, 500], turtle: [138, 500], perch: [179, 500], bloom: [200, 500], urns: [231, 500], sandstone: [0, 529], fern1: [25, 529], fallen: [60, 529], blocks: [101, 529], dryfallen: [142, 529], dryblocks: [183, 529], scrub: [224, 529], wtop0: [0, 554], wtop0r: [19, 554], wtop0l: [38, 554], wtop0lr: [57, 554], wtop1: [76, 554], wtop1r: [95, 554], wtop1l: [114, 554], wtop1lr: [133, 554], wtop2: [152, 554], wtop2r: [171, 554], wtop2l: [190, 554], wtop2lr: [209, 554], basin: [228, 554], basinfull: [0, 575], shell0: [23, 575], shell1: [42, 575], shell2: [61, 575], fern3: [80, 575], seagrape: [111, 575], stone0: [140, 575], stone1: [159, 575], stone2: [178, 575], stonewet: [197, 575], logtin: [216, 575], gatelamp: [241, 575] } };

@@ -146,7 +146,7 @@ def shrine_door(snow):
     return {(x, y): pal[g[y][x]] for y in range(16) for x in range(16)}
 
 ROCK = {'H': hexc('#7a746b'), 'S': hexc('#5f5a52'), 's': hexc('#4c4842'), 'm': hexc('#3e3a35')}
-def cave_mouth(snow, peak):
+def cave_mouth(snow):
     g = [['S'] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
@@ -166,11 +166,7 @@ def cave_mouth(snow, peak):
     if snow:
         for x in range(16): g[0][x] = 'W' if x % 6 else 'w'
         for x in range(4, 12): g[2][x] = 'W'
-    if peak:   # embers glowing at its foot, a wisp of smoke over it
-        for x in range(3, 13): g[14][x] = 'e' if x % 3 else 'E'; g[15][x] = 'E' if x % 2 else 'F'
-        for x, y in ((6, 1), (7, 1), (8, 0), (9, 1)): g[y][x] = 'p'
-    pal = {**ROCK, 'r': hexc('#2a2421'), 'k': hexc('#16110e'), 'T': hexc('#5f9f43'), 't': hexc('#3f7a32'), 'W': SNOW, 'w': SNOWS,
-           'e': hexc('#7a2a14'), 'E': hexc('#c8501e'), 'F': hexc('#f0903a'), 'p': hexc('#b8b4ae')}
+    pal = {**ROCK, 'r': hexc('#2a2421'), 'k': hexc('#16110e'), 'T': hexc('#5f9f43'), 't': hexc('#3f7a32'), 'W': SNOW, 'w': SNOWS}
     return {(x, y): pal[g[y][x]] for y in range(16) for x in range(16)}
 
 PED = [
@@ -192,22 +188,6 @@ PED = [
 ]
 PEDPAL = {'H': hexc('#b4ada5'), 'S': hexc('#8d857d'), 's': hexc('#6a635c'), 'W': (255, 255, 255)}
 
-SHELL = {'P': hexc('#f0c8b8'), 'p': hexc('#d89c88'), 'L': hexc('#fbe6dc'), 'h': hexc('#c08070')}
-SHELLS = [
-  ['.LLL.', 'PpPpP', 'PpPpP', '.pPp.', '..h..'],
-  ['..LLL..', '.LPpPL.', 'PpPpPpP', 'PpPpPpP', 'PpPpPpP', '.pPpPp.', '..hhh..'],
-  ['...LLL...', '.LLPpPLL.', 'PPpPpPpPP', 'PpPpPpPpP', 'PpPpPpPpP', 'PpPpPpPpP', '.pPpPpPp.', '..pPpPp..', '...hhh...'],
-]
-ALTAR = [
-  '.HHHHHHHHHHHHHH.',
-  '.SSSSSSSSSSSSSs.',
-  '.sSSGgGGGgGGSSs.',
-  '.SSSSGSSgSSSSSs.',
-  '.SSsSSSSSSSsSSs.',
-  '.sSSSSSSSSSSSss.',
-  '.ssssssssssssss.',
-]
-ALTARPAL = {'H': hexc('#b4ada5'), 'S': hexc('#8a837c'), 's': hexc('#6a635c'), 'G': hexc('#5f9f43'), 'g': hexc('#3f7a32')}
 CHEST = [
   '....cCCc....',
   'GWWWWWWWWWWG',
@@ -228,19 +208,14 @@ def variant(img, n, key):
     ox = n * 16
     full = None
     if t == '@': full = shrine_door(v == 'snow')
-    elif t in ('y', '7'): full = cave_mouth(v == 'snow', t == '7')
+    elif t == 'y': full = cave_mouth(v == 'snow')
     if full:
         for (x, y), c in full.items(): img.putpixel((ox + x, y), c + (255,))
     elif t == '+':
         col = hexc(SHRINE[v])
         paint(img, ox, 0, 0, 0, PED, {**PEDPAL, 'G': col, 'g': tone(col, 0.7)}, 16, 16)
-    elif t == '8':
-        rows = SHELLS[int(v)]
-        paint(img, ox, 0, 8 - len(rows[0]) // 2, 13 - len(rows), rows, SHELL, 16, 16)
     elif t == '<' and v == 'peak':
         paint(img, ox, 0, 2, 3, CHEST, CHESTPAL, 16, 16)
-    elif t == '<':
-        paint(img, ox, 0, 0, 8, ALTAR, ALTARPAL, 16, 16)
     else: raise SystemExit(f'variants: no drawing for {key}')
 
 def sheet_order(name):

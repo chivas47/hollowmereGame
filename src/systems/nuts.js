@@ -182,10 +182,6 @@ addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {   // the dry basins
   });
   return true;
 });
-// Water in today's basins, and the lit lantern.
-addLayer(13, (c) => {
-  if (mapNow() !== 'island') return;
-  const wet = solved('stones') ? STONES.map(([x, y]) => `${x},${y}`) : N().stonesDay === G.S.day ? N().stones : [];
-  for (const k of wet) { const [x, y] = k.split(',').map(Number); r(c, x * T + 4, y * T + 8, 8, 3, '#5aa0c8'); }
-  if (solved('lantern')) { r(c, LANTERN.x * T + 6, LANTERN.y * T + 4, 4, 2, '#f2c14e'); r(c, LANTERN.x * T + 7, LANTERN.y * T + 4, 2, 1, '#fff2b0'); }
-});
+// Whether a basin holds today's water, and whether the lantern is lit (drawn by systems/isle.js).
+export const basinFull = (x, y) => solved('stones') || (N().stonesDay === G.S.day && N().stones.includes(`${x},${y}`));
+export const lanternLit = () => solved('lantern');

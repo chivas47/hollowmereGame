@@ -142,6 +142,7 @@ import './systems/desert.js';
 import './systems/island.js';
 import './systems/nuts.js';
 import './systems/isle.js';   // 269
+import './systems/jungle.js';
 import './systems/museum.js';
 import './systems/market.js';   // v69
 import './systems/theatre.js';   // v70

@@ -33,7 +33,7 @@ export function coverKind(mapId, x, y, season) {
   if (c.keepOff?.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return null;
   const s = map.salt * 31, chance = c.rate * (1 - c.patch + c.patch * 2 * patchiness(x, y, s));
   if (hash(x, y, s) >= chance) return null;
-  if (map.ground === TILE.sand && map.grid[y][x] === TILE.grass) return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass
+  if (map.ground === TILE.sand && !map.dry && map.grid[y][x] === TILE.grass) return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass (269: a dry map's is all sand)
   const kinds = BIOMES[c.sand && map.grid[y][x] === TILE.sand ? c.sand : c.biome].kinds, total = kinds.reduce((n, [, w]) => n + w, 0);
   let roll = hash(y, x, s + 3) * total, kind = kinds[kinds.length - 1][0];
   for (const [k, w] of kinds) { if ((roll -= w) < 0) { kind = k; break; } }

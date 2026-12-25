@@ -4,7 +4,7 @@
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addPrompt, addEntities, addUpdater, addLight } from '../core/registry.js';
+import { addInteraction, addPrompt, addEntities, addLayer, addUpdater, addLight } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
@@ -13,15 +13,15 @@ import { VIGNETTES } from '../data/vignettes.js';
 import { ISLET, LOW_TIDE, COURT, COURT_NUTS, COURT_LOOT, CAMP, PERCH, ROOST, SIDES, STATUES, LOG, LOG_NUTS, TRAIL, ROUTES, SIGHT_NUTS } from '../data/isle.js';
 import { NUTS_ONCE, nutsFound } from '../data/nuts.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { drawCourtWall, drawCourtGate, drawCache, drawStoneBird, drawFig, FIG, drawCamp } from '../render/isle.js';
+import { drawCompass, drawStand, STANDS, drawCourtWall, drawCourtGate, drawCache, drawStoneBird, drawFig, FIG, drawCamp } from '../render/isle.js';
 import { drawBird } from '../render/wildlife.js';
 import { drawPerson } from '../render/sprites.js';
 import { visible } from '../render/views.js';
 import { BIRD_SPECIES } from '../data/atmosphere.js';
 import { casterOf } from './castshadows.js';
 import { addItem } from './quality.js';
-import { addNuts, giveNuts } from './nuts.js';
-import { lightAt } from './lighting.js';
+import { addNuts, giveNuts, basinFull, lanternLit } from './nuts.js';
+import { lightAt, memoGrid } from './lighting.js';
 import { tileAt } from './world.js';
 
 const ID = 'island', I = () => G.S.isle, grid = () => MAPS[ID].grid;
@@ -154,6 +154,10 @@ const bird = (c, x, y, f, left, kind, lift) => drawBird(c, x, y, f, left, kind, 
 const FLYING = [5, 6, 7, 6];
 // A bird at rest: mostly still, now and then a look round, a peck or a preen, each in its own time.
 const idle = (seed, t = now()) => { const k = Math.floor(t * 1.6 + seed * 3.7) % 23; return k < 3 ? 1 : k === 9 || k === 10 ? 9 : k === 15 ? 2 : 0; };
+// The landing's old stones, the trader's stall and the mouth of the peak: each where its tile is (a stall is two wide).
+const HIGH = { [TILE.islandTrader]: { tall: 40, wide: 46 }, [TILE.peakMouth]: { tall: 20 }, [TILE.altar]: { tall: 16 }, [TILE.stoneLantern]: { tall: 22 }, [TILE.basin]: { tall: 8 } };
+const stands = () => memoGrid(ID, 'stands', () => grid().flatMap((row, y) => row.flatMap((tile, x) => (STANDS.has(tile) && row[x - 1] !== tile ? [{ x, y, tile, ...HIGH[tile] }] : []))));
+addLayer(8, (c) => { if (mapNow() === ID && G.S?.isle) drawCompass(c, COURT.gate[0] * T + 8 - 40, COURT.cache[1] * T + 13); });   // the court's floor
 addEntities(() => {
   if (mapNow() !== ID || !G.S?.isle) return [];
   const out = [], v = visible(), g = grid(), t = now(), feet = farmers();
@@ -162,11 +166,12 @@ addEntities(() => {
   const see = (c, on, fn) => { if (!on) return fn(); c.save(); c.globalAlpha *= SEE_THROUGH; fn(); c.restore(); };
   if (near(TRADER.x, TRADER.y)) out.push({ y: TRADER.y * T + 3, shadow: casterOf('person', TRADER.x * T + 16, TRADER.y * T + 3), draw: (c) => drawPerson(c, TRADER.x * T + 16, TRADER.y * T + 3, 'down', false, 0, TRADER.pal) });
   if (!withYou()) out.push({ y: PERCH.y * T + 12, draw: (c) => bird(c, PERCH.x * T + 7, PERCH.y * T - 3, idle(1), Math.floor(t / 5) % 2 === 0, 'parrot', 0) });
-  for (const s of STATUES) if (near(s.x, s.y)) out.push({ y: s.y * T + 13, shadow: { x: s.x * T + 8, y: s.y * T + 13, w: 12, h: 18, a: 1 }, draw: (c) => see(c, hid(s.x * T - 2, 20, s.y * T + 13, 24), () => drawStoneBird(c, s.x, s.y, sideOf(s), turning[s.id] || 0)) });
+  for (const s of STATUES) if (near(s.x, s.y)) out.push({ y: s.y * T + 13, shadow: { x: s.x * T + 8, y: s.y * T + 13, w: 14, h: 26, a: 1 }, draw: (c) => see(c, hid(s.x * T - 2, 20, s.y * T + 13, 40), () => drawStoneBird(c, s.x, s.y, s.id, sideOf(s), turning[s.id] || 0)) });
+  for (const s of stands()) if (near(s.x, s.y)) out.push({ y: s.y * T + 14, shadow: { x: s.x * T + (s.wide ? 16 : 8), y: s.y * T + 14, w: s.wide || 14, h: s.tall, a: 1 }, draw: (c) => see(c, s.tall > 24 && hid(s.x * T - 12, 56, s.y * T + 2, 40), () => drawStand(c, s.tile, s.x, s.y, s.tile === TILE.basin ? basinFull(s.x, s.y) : s.tile === TILE.stoneLantern && lanternLit())) });
   const [x0, y0, x1, y1] = COURT.box;
   if (near((x0 + x1) / 2, (y0 + y1) / 2, 9)) {
     const wall = (x, y) => { const k = g[y]?.[x]; return k === TILE.pilotWall || k === TILE.pilotGate; };
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y][x] === TILE.pilotWall) out.push({ y: y * T + 14, draw: (c) => see(c, hid(x * T - 3, 22, y * T + 14, 24), () => drawCourtWall(c, x, y, { left: wall(x - 1, y), right: wall(x + 1, y) })) });
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y][x] === TILE.pilotWall) out.push({ y: y * T + 14, draw: (c) => see(c, hid(x * T - 3, 22, y * T + 14, 24), () => drawCourtWall(c, x, y, { left: wall(x - 1, y), right: wall(x + 1, y), down: wall(x, y + 1) })) });
     if (!I().gate) out.push({ y: COURT.gate[1] * T + 14, draw: (c) => drawCourtGate(c, ...COURT.gate, rightBirds()) });
     out.push({ y: COURT.cache[1] * T + 12, draw: (c) => drawCache(c, ...COURT.cache, I().cache) });
   }

@@ -183,11 +183,11 @@ const TREE_CROWNS = [
 const stamps = new Map();
 export function treeStamp(x, y, p) {
   const R = rng(x * 71 + y * 313), c = Math.floor(R() * 3), flip = R() < 0.5;
-  const palm = p.palm && c < 2, key = `${palm ? 'p' : ''}${c}${flip ? 'f' : ''}|${p.trl}|${p.tr}|${p.trd}|${p.snow ? 1 : 0}`;
+  const key = `${c}${flip ? 'f' : ''}|${p.trl}|${p.tr}|${p.trd}|${p.snow ? 1 : 0}`;
   let cv = stamps.get(key);
   if (!cv) {
     cv = Object.assign(document.createElement('canvas'), { width: T, height: T });
-    if (palm) paintPalm(cv.getContext('2d'), c, flip, p); else paintTree(cv.getContext('2d'), 0, 0, TREE_CROWNS[c], flip, p);
+    paintTree(cv.getContext('2d'), 0, 0, TREE_CROWNS[c], flip, p);
     if (stamps.size > 96) stamps.delete(stamps.keys().next().value);
     stamps.set(key, cv);
   }
@@ -202,19 +202,6 @@ function paintTree(g, X, Y, crown, flip, p) {
   for (const [cx, cy] of crown.edge) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, line);
   r(g, X + 3, Y + 11, 10, 1, 'rgba(0,0,0,.18)');
   if (p.snow) for (const [cx, cy, v] of crown.g) if (v === 'L' && cy < 8) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, cy < 3 || (cx + cy) % 3 ? SNOW : '#d6e2ea');
-}
-
-// 269: a small palm: a leaning ringed trunk and drooping fronds, the crown in the rows that sway (0 to 11).
-const FRONDS = [[[8, 4, 2, 2, 0, 6], [8, 4, 13, 2, 15, 7], [8, 4, 4, 6, 2, 10], [8, 4, 12, 7, 13, 11], [8, 4, 7, 1, 5, 0], [8, 4, 10, 1, 12, 0]],
-  [[7, 5, 3, 2, 1, 5], [7, 5, 12, 3, 15, 6], [7, 5, 3, 6, 1, 10], [7, 5, 10, 7, 12, 11], [7, 5, 8, 2, 9, 0], [7, 5, 6, 8, 6, 11]]];
-function paintPalm(g, c, flip, p) {
-  const dot = (x, y, w, h, k) => r(g, flip ? 16 - x - w : x, y, w, h, k), line = tone(p.trd, 0.55);
-  dot(5, 14, 7, 1, 'rgba(0,0,0,.25)');
-  for (let y = 5; y < 15; y++) { const x = Math.round(8 - (y - 5) * 0.18); dot(x - 1, y, 4, 1, '#4a3620'); dot(x, y, 2, 1, y % 3 ? '#a08258' : '#7a5e3c'); }
-  const px = (x, y, k) => dot(Math.round(x), Math.round(y), 1, 1, k), arc = (f, fn) => { for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t; fn(u * u * f[0] + 2 * u * t * f[2] + t * t * f[4], u * u * f[1] + 2 * u * t * f[3] + t * t * f[5], t); } };
-  for (const f of FRONDS[c]) arc(f, (x, y) => { px(x, y + 1, line); px(x + 1, y + 1, line); px(x - 1, y, line); });
-  for (const f of FRONDS[c]) arc(f, (x, y, t) => { px(x, y + 1, p.trd); px(x + 1, y, p.tr); px(x, y, t < 0.7 ? p.trl : p.tr); });
-  dot(7, 5, 2, 2, '#8a5a30'); dot(7, 5, 1, 1, '#c08a50');
 }
 
 export function drawWater(g, x, y, p) {
@@ -1297,28 +1284,8 @@ function reeds(g, x, y) {
 }
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
-// v67: the Smoke Peak's mouth, the shell chimes, the dry basins, the altar (the summit's nut cache in the peak) and the lantern.
-function peakMouth(g, x, y, p) {
-  caveMouth(g, x, y, p); r(g, x * T + 3, y * T + 14, 10, 2, '#7a2a14'); r(g, x * T + 6, y * T + 1, 4, 2, 'rgba(200,200,200,.5)');
-}
-function shell(g, x, y, p) {
-  const X = x * T, Y = y * T, i = CHIMES.findIndex(([a, b]) => a === x && b === y), s = 4 + 2 * Math.max(0, i);
-  r(g, X + 8 - s / 2, Y + 13 - s, s, s, '#f0c8b8'); r(g, X + 8 - s / 2, Y + 13 - s, s, 1, '#fbe6dc');
-  for (let k = 1; k < s; k += 2) r(g, X + 8 - s / 2 + k, Y + 13 - s, 1, s, '#d89c88');
-}
-function basin(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 2, Y + 7, 12, 7, '#8d857d'); r(g, X + 2, Y + 7, 12, 1, '#a8a199'); r(g, X + 4, Y + 8, 8, 3, '#5f5a52');
-}
-function altar(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  if (p.theme === 'peak') { chest(g, x, y, p); r(g, X + 6, Y + 2, 4, 2, '#c9a06a'); return; }
-  r(g, X + 1, Y + 9, 14, 6, '#6f6862'); r(g, X + 1, Y + 8, 14, 2, '#a8a199'); r(g, X + 4, Y + 11, 8, 1, '#4f8f3a');
-}
-function lantern(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 6, Y + 7, 4, 8, '#8d857d'); r(g, X + 4, Y + 2, 8, 6, '#6f6862'); r(g, X + 6, Y + 4, 4, 2, '#2b2a2e'); r(g, X + 3, Y + 1, 10, 1, '#a8a199');
-}
+// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 269).
+function altar(g, x, y, p) { if (p.theme === 'peak') { chest(g, x, y, p); r(g, x * T + 6, y * T + 2, 4, 2, '#c9a06a'); } }
 
 // v69: the travelling cart, the bookseller's stall and the prize machine.
 function cartTile(g, x, y, p) {
@@ -1508,7 +1475,7 @@ export const PROP_ART = {
   [TILE.cinderRock]: mineRock('#e9862a'), [TILE.lava]: lava, [TILE.ventDoor]: ventDoor, [TILE.forge]: forgeAnvil,
   [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
   [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
-  [TILE.peakMouth]: peakMouth, [TILE.shell]: shell, [TILE.basin]: basin, [TILE.altar]: altar, [TILE.stoneLantern]: lantern,
+  [TILE.altar]: altar,
   [TILE.hedge]: hedge, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
   [TILE.marketStall]: stall,   // v165
@@ -1537,9 +1504,8 @@ function propGround(t, g, x, y, p) {
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).
 const snowy = (x, y, p) => (p.snow ? 'snow' : '');
 export const PROP_VARIANT = {
-  [TILE.shrineDoor]: snowy, [TILE.farmCave]: snowy, [TILE.peakMouth]: snowy,
+  [TILE.shrineDoor]: snowy, [TILE.farmCave]: snowy,
   [TILE.pedestal]: (x) => Object.keys(SHRINE.pedestals).find((k) => SHRINE.pedestals[k] === x) || '',
-  [TILE.shell]: (x, y) => String(Math.max(0, CHIMES.findIndex(([a, b]) => a === x && b === y))),
   [TILE.altar]: (x, y, p) => (p.theme === 'peak' ? 'peak' : ''),
 };
 export const variantKey = (t, x, y, p) => { const v = PROP_VARIANT[t]?.(x, y, p); return v ? `${t}:${v}` : t; };

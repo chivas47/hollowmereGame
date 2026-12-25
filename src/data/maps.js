@@ -268,8 +268,8 @@ function islandGrid() {
   fill(m, 19, 3, 21, 5, TILE.water);
   fill(m, 4, 10, E, 10, TILE.path); fill(m, 11, 9, 11, 11, TILE.path);
   put(m, [[2, 2], [2, 9], [20, 8]], TILE.tree);
-  m[9][14] = TILE.islandTrader;                                  // v66: the island trader's table
-  m[1][12] = TILE.peakMouth; m[2][12] = TILE.path;                  // v67: the way up the Smoke Peak
+  m[9][14] = m[9][15] = TILE.islandTrader;                                  // v66: the island trader's table
+  fill(m, 11, 1, 13, 1, TILE.fallsCliff); m[1][12] = TILE.peakMouth; m[2][12] = TILE.path;                  // v67: the way up the Smoke Peak
   put(m, [[13, 13], [18, 13], [15, 12]], TILE.shell);      // v67: the puzzles: shells, basins, the altar, the lantern
   put(m, [[2, 4], [2, 6], [2, 8]], TILE.basin);
   m[6][22] = TILE.altar; m[11][9] = TILE.stoneLantern;
@@ -280,7 +280,6 @@ function islandGrid() {
 function digsiteGrid() {
   const { w, h } = DIGS, m = emptyGrid(w, h);
   m[10][0] = TILE.islandBridge; fill(m, 1, 10, 4, 10, TILE.path);
-  put(m, [[6, 3], [12, 2], [19, 4], [17, 12], [7, 13]], TILE.rock);
   return growDigs(m);
 }
 
@@ -467,7 +466,7 @@ export const MAPS = {
   },
   island: {   // v65
     name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 269: warm: its season is always summer (data/weather.js seasonIn)
-    objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
+    objects: [{ art: 'boat', ...MOORED.island }],
     exits: {},
   },
   digsite: {   // v66

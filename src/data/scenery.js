@@ -16,6 +16,7 @@ export const BIOMES = {
   woods:    { kinds: [['fern', 5], ['mushrooms', 2], ['leaves', 3], ['moss', 2], ['flowers', 1]], on: TILE.grass },
   highland: { kinds: [['heather', 4], ['pebbles', 4], ['tall', 2], ['flowers', 1]], on: TILE.grass },
   shore:    { kinds: [['shells', 3], ['pebbles', 3], ['driftwood', 1], ['weed', 2], ['marram', 3]], on: TILE.sand },
+  dig:      { kinds: [['pebbles', 5], ['bones', 2], ['driftwood', 1]], on: TILE.sand },   // 269
   dunes:    { kinds: [['scrub', 4], ['pebbles', 3], ['cactus', 1], ['bones', 1]], on: TILE.sand },
   stone:    { kinds: [['pebbles', 5], ['cracks', 3]], on: TILE.stoneFloor },
   tropic:   { kinds: [['bloom', 4], ['fern', 3], ['tall', 2]], on: TILE.grass },
@@ -34,7 +35,7 @@ export const COVER = {
   mountain: { biome: 'highland', rate: 0.26, patch: 0.5 },
   beach:    { biome: 'shore', rate: 0.12, patch: 0.4 },
   desert:   { biome: 'dunes', rate: 0.1, patch: 0.4 },
-  digsite:  { biome: 'dunes', rate: 0.1, patch: 0.4 },
+  digsite:  { biome: 'dig', rate: 0.07, patch: 0.4 },
   quarry:   { biome: 'stone', rate: 0.12, patch: 0.3 },
   gloamwood: { biome: 'woods', rate: 0.3, patch: 0.5 },   // v303
   tangle:   { biome: 'woods', rate: 0.34, patch: 0.4 },
@@ -97,10 +98,9 @@ export const PROPS = {
     ['boulder', 3, 21], ['bush', 15, 21], ['bush', 38, 21],
     ['tree', 28, 21], ['tree', 33, 10], ['tree', 10, 7],
   ],
-  island: [   // 269: off the landing, which is the farm's
-    ['boulder', 30, 36], ['boulder', 24, 32], ['boulder', 19, 37], ['boulder', 45, 38], ['boulder', 55, 29], ['stump', 37, 17], ['bush', 32, 5], ['bush', 45, 3],
-    ['bush', 48, 8], ['boulder', 56, 6], ['bush', 40, 27], ['stump', 35, 27], ['barrels', 38, 16], ['bush', 46, 22], ['bush', 52, 22], ['bush', 54, 21], ['boulder', 57, 13], ['bush', 36, 5], ['bush', 44, 5], ['stump', 43, 27]],
-  digsite: [['boulder', 25, 4], ['barrels', 8, 7], ['boulder', 23, 19], ['boulder', 31, 20], ['stump', 14, 5]],
+  island: [   // 269: off the landing, which is the farm's; its plants and old stones: data/isle.js PALMS, DECOR
+    ['boulder', 30, 36], ['boulder', 19, 37], ['boulder', 55, 29], ['stump', 37, 17], ['barrels', 38, 16], ['boulder', 56, 6], ['stump', 35, 27], ['stump', 43, 27]],
+  digsite: [['barrels', 8, 7]],
   wilds: [['bush', 1, 2], ['stump', 4, 7], ['bush', 2, 10], ['boulder', 6, 12], ['bush', 13, 14], ['bush', 20, 14], ['stump', 22, 10]],
   forest: [['bush', 5, 2], ['stump', 16, 3], ['bush', 21, 5], ['boulder', 5, 10], ['stump', 17, 13], ['bush', 20, 12], ['bush', 3, 4]],
   railway: [['bush', 2, 1], ['woodpile', 11, 4], ['boulder', 17, 2], ['bush', 22, 4], ['bush', 2, 10], ['boulder', 12, 12], ['bush', 19, 13]],

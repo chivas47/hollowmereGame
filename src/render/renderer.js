@@ -36,6 +36,8 @@ import { drawPonds, isPond } from './ponds.js';   // 227
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
+import { drawJungleFloor } from './isle.js';   // 269
+import { lone } from './jungle.js';
 import { TILE } from '../data/tiles.js';
 import { seasonIn } from '../data/weather.js';   // 269
 
@@ -126,6 +128,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.walled && t === TILE.rock) { drawQuarryWall(g, x, y, p, MW, MH); continue; }   // 235: the quarry's rock
     if (t === TILE.water && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
+    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 269: its plants stand among everyone (systems/jungle.js)
     else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
     // v226: a building stands in front of its tree
     else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
@@ -167,7 +170,7 @@ function patch(e, mapId, season, cells) {
   const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
   const under = underBuildings(map), { on: elders, key } = eldersOf(mapId);
   if (key !== e.elders) return false;   // 206
-  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`) && !elders.has(`${x},${y}`)) !== e.trees.has(`${x},${y}`))) return false;
+  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`) && !elders.has(`${x},${y}`) && !map.palms) !== e.trees.has(`${x},${y}`))) return false;
   const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
   const J = map.plan || map.base === 'cave' ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down)
   for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);

@@ -23,7 +23,7 @@ export const NIGHT_FROM = 20 * 60;
 export const WATERFALLS = {
   mountain: [{ x: 7, y: 0, w: 2, h: 3 }],
   grove: [{ x: 6, y: 0, w: 2, h: 4 }],
-  island: [{ x: 51, y: 0, w: 2, h: 3 }],   // 269: into the pool in the jungle (data/isle.js)
+  island: [{ x: 51, y: 0, w: 2, h: 3, cliff: true }],   // 269: into the pool in the jungle (data/isle.js)
 };
 
 // Wildlife, drawn only. birds peck on open grass by day and fly off when you come near (scare, tiles);

@@ -14,6 +14,7 @@ import { SIGNS } from '../src/data/signs.js';
 import { ITEMS } from '../src/data/items.js';
 import { seasonIn, skyIn } from '../src/data/weather.js';
 import { STATUES, SIDES, COURT, CAMP, ISLET, LOG, ROUTES, TRAIL, LOW_TIDE, BRIDGE_AT, PERCH, ROOST, cleanIsle, freshIsle } from '../src/data/isle.js';
+import { DECOR, DECOR_WIDE } from '../src/data/isle.js';
 import { BEACH_DIGS, NUTS_ONCE, NUT_SOURCES, nutsFound, CHIMES, STONES, ALTAR, LANTERN, BRIDGE, PEAK, DIG_SITE } from '../src/data/nuts.js';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
@@ -138,4 +139,25 @@ test('an old save starts the island fresh, and a bent one is put right', () => {
   assert.deepEqual(merge({ v: 22, day: 9, gold: 5 }).isle, freshIsle());
   const c = cleanIsle({ log: ['log1', 'log1', 'x'], sides: { pool: 'up', islet: 'east' }, cache: true, trail: { day: 4, at: -2 } });
   assert.deepEqual([c.log, c.sides, c.cache, c.trail], [['log1'], { islet: 'east' }, false, { day: 4, at: 0 }]);
+});
+
+test('the jungle is real plants in the thick of it, low ones where somebody can stand behind them', async () => {
+  const { growthOf, lone } = await import('../src/render/jungle.js'), { ISLE_FRAMES } = await import('../src/render/isle.js'), { jungleOf } = await import('../src/systems/jungle.js');
+  const g = MAPS.island.grid, kinds = new Set(), high = [];
+  g.forEach((row, y) => row.forEach((t, x) => {
+    if (t !== TILE.tree) return;
+    const { name } = growthOf(MAPS.island, x, y); kinds.add(name);
+    assert.ok(ISLE_FRAMES[name], `${name} has a picture`);
+    if (y && !SOLID.has(g[y - 1][x]) && !lone(MAPS.island, x, y) && ISLE_FRAMES[name].h > 34) high.push(`${name} ${x},${y}`);
+  }));
+  assert.deepEqual(high, [], 'nobody is lost behind a tall one');
+  assert.ok(kinds.size >= 14, `${kinds.size} kinds`);
+  for (const m of ['island', 'digsite']) assert.ok(jungleOf(m).rows.size + jungleOf(m).single.length > 0, m);
+  assert.equal(jungleOf('farm').rows.size, 0);
+});
+
+test('every old stone stands where it was set, is solid, and has a picture', async () => {
+  const { DECOR_ART } = await import('../src/render/isle.js');
+  assert.deepEqual(Object.keys(DECOR_ART).sort(), Object.keys(DECOR_WIDE).sort());
+  for (const [m, list] of Object.entries(DECOR)) for (const [k, x, y] of list) for (let i = 0; i < DECOR_WIDE[k]; i++) assert.equal(MAPS[m].grid[y][x + i], TILE.isleDecor, `${k} at ${m} ${x + i},${y}`);
 });
