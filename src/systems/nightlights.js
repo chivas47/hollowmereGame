@@ -15,7 +15,7 @@ import { parsePlaceKey } from './world.js';
 import { floatLights } from './traditions.js';
 import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
-import { windowsOf } from '../data/houses.js';
+import { drawLit, marksOf } from '../render/buildings.js';
 import { lightAt } from './lighting.js';
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
@@ -26,20 +26,16 @@ const hash = (n) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n 
 // v151: whose cottage this map object is (data/homes.js), or null (shops, the farmhouse, an empty cottage).
 export const ownerOf = (mapId, o) => (o.art === 'cottage' ? Object.keys(HOMES).find((id) => HOMES[id].map === mapId && HOMES[id].cottage?.[0] === o.x && HOMES[id].cottage?.[1] === o.y) || null : null);
 
-// The lit windows on this map now: { x, y, w, h, panes } in pixels (data/houses.js windowsOf).
-function litWindows() {
-  const out = [];
-  MAPS[mapNow()].objects.forEach((o, i) => {
+// The buildings on this map with a light in the window now.
+function litBuildings() {
+  return MAPS[mapNow()].objects.filter((o, i) => {
     const win = N.windows[o.art];
-    if (!win) return;
+    if (!win || !marksOf(o).glass) return false;
     const until = win.kinds?.[o.kind] ?? win.until, off = until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
-    if (G.S.time >= off) return;
+    if (G.S.time >= off) return false;
     const owner = ownerOf(mapNow(), o);
-    if (owner && !homeNow(owner)) return;   // v151: a neighbour's cottage is dark while they are out
-    const X = o.x * T, Y = o.y * T;
-    for (const g of windowsOf(o)) out.push({ x: X + g.x, y: Y + g.y, w: g.w, h: g.h, panes: g.panes.map((q) => ({ x: X + q.x, y: Y + q.y, w: q.w, h: q.h })) });
+    return !owner || homeNow(owner);   // v151: a neighbour's cottage is dark while they are out
   });
-  return out;
 }
 const lampsHere = () => N.lamps[mapNow()] || [];
 
@@ -47,7 +43,7 @@ const lampsHere = () => N.lamps[mapNow()] || [];
 export function outdoorLights() {
   if (!outdoors() || !night()) return [];
   const one = (x, y, kind) => ({ x, y, r: kind.r * T, rgb: kind.rgb, flick: kind.flick, rate: kind.rate });
-  const out = litWindows().map((g) => one(g.x + g.w / 2, g.y + g.h + 4, N.window));
+  const out = litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, N.window)));
   for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
   for (const [k, p] of Object.entries(G.S.placed)) {
     if (!PLACEABLES[p.kind]?.glow) continue;   // 137c: the paper lantern too
@@ -69,7 +65,7 @@ addLight(({ minute }) => {
 // Lit glass, drawn over the dark so it shines (the dark itself is systems/skylight.js).
 addLayer(1001, (c) => {
   if (!outdoors() || !night()) return;
-  for (const g of litWindows()) { for (const q of g.panes) r(c, q.x, q.y, q.w, q.h, '#ffd98a'); const q = g.panes.at(-1); r(c, q.x, q.y + q.h - 1, q.w, 1, '#f0b050'); }
+  for (const o of litBuildings()) drawLit(c, o);
   for (const [x, y] of lampsHere()) { r(c, x * T + 6, y * T - 10, 4, 4, '#fff0c0'); }
 });
 

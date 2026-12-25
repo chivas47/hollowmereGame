@@ -4,8 +4,7 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { r, blink } from './pixel.js';
-import { drawHouseTile, drawBed } from './tiles.js';
-import { tone } from './buildingParts.js';
+import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconCanvas } from './itemIcons.js';

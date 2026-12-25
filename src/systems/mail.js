@@ -3,13 +3,14 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer } from '../core/registry.js';
+import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { LETTERS, MAILBOX } from '../data/mail.js';
 import { hearts } from './npcs.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { onBuilding } from '../render/buildings.js';
 
 export function checkMail() {
   const S = me(), d = today(), ctx = { ...d, hearts: (id) => hearts(S.npcs[id]) };
@@ -39,8 +40,7 @@ addInteraction(USE.furnishing, ({ tile, tx, ty, mapId }) => {
 });
 
 // The mailbox, with its flag up while letters wait.
-addLayer(12, (c) => {
-  if (mapNow() !== 'farm') return;
+onBuilding((o) => o.art === 'house', (c) => {   // on the farmhouse front
   const X = MAILBOX.x * T, Y = MAILBOX.y * T;
   c.fillStyle = '#3f3226'; c.fillRect(X + 7, Y + 8, 2, 8);
   c.fillStyle = '#6a7f8f'; c.fillRect(X + 4, Y + 3, 8, 6); c.fillStyle = '#4f5f6c'; c.fillRect(X + 4, Y + 8, 8, 1);

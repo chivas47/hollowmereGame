@@ -1,10 +1,9 @@
-// The homes sheet (roadmap 268): every neighbour's home, outside and in, drawn by the game's own code with the name
+// The homes sheet (roadmap 269): every neighbour's home, outside and in, drawn by the game's own code with the name
 // under it. Cover the names: if you cannot tell whose house it is, it is not done.
 //
 //   node tools/homes_sheet.mjs                     every house from the lane, in summer and in winter, and every inside
 //   node tools/homes_sheet.mjs --homes ines,kit    only these
 //   node tools/homes_sheet.mjs --only outside      or: inside, live (as played: at night with the owner in, in a storm)
-//   node tools/homes_sheet.mjs --code              the houses from the code art, not the painted sheets
 //   node tools/homes_sheet.mjs --out dir           where the pictures go (default polish/homes/)
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -15,7 +14,6 @@ await mkdir(OUT, { recursive: true });
 const { base, close } = await serve(), browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1560, height: 900 } }), errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-if (process.argv.includes('--code')) await page.route('**/assets/sprites/buildings*.png', (r) => r.abort());
 await page.goto(base); await intoGame(page);
 
 const shots = await page.evaluate(async ({ pick, only }) => {

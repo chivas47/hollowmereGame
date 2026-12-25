@@ -183,16 +183,15 @@ export const SEASONAL = {
 export const SEASONAL_MAX = 40;
 
 // v105: outdoor night lights. From FROM the dark outside (systems/skylight.js) opens around lights, each with a warm
-// glow: lit windows, lamp posts in the village and town, and placed lanterns. Windows are glass rects in pixels from
-// the building's tile (the same on the code art and the sheets); each building goes dark at its until (minutes
-// from midnight, past 24 * 60 is after midnight) less up to `early` minutes, rolled per building and day.
+// glow: lit windows, lamp posts in the village and town, and placed lanterns. Windows are painted in the building's
+// art (art/README.md); each building goes dark at its until (minutes from midnight, past 24 * 60 is after midnight) less up to `early` minutes, rolled per building and day.
 export const NIGHT_LIGHTS = {
   from: 18 * 60 + 30,
   windows: {
-    house: { glass: [[9, 30, 10, 8], [61, 30, 10, 8]], until: 24 * 60 },
-    cottage: { until: 24 * 60 },   // 268: each has its own (data/houses.js)
-    storefront: { glass: [[6, 18, 7, 5], [35, 18, 7, 5]], until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
-    lodge: { glass: [[7, 18, 6, 4], [35, 18, 6, 4]], until: 24 * 60 },
+    house: { until: 24 * 60 },
+    cottage: { until: 24 * 60 },
+    storefront: { until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
+    lodge: { until: 24 * 60 },
   },
   early: 90,
   // Each kind: r (tiles), rgb, and a flame's flicker (flick: how deep, rate: how fast; data/lighting.js flicker).

@@ -20,7 +20,7 @@ import '../src/systems/lively.js';
 import '../src/systems/caveLight.js';
 import '../src/systems/mine.js';
 import { lean, shiftOf } from '../src/systems/wind.js';
-import { buildingBase } from '../src/render/tiles.js';
+import { buildingBase } from '../src/render/buildings.js';
 import { swingAt } from '../src/systems/effects.js';
 import { eldersOf } from '../src/systems/elders.js';
 
@@ -59,7 +59,7 @@ test('smoke rises from the farmhouse in the cold and the morning, not on a warm 
 });
 
 test('the fountain runs but in winter; sprinklers spray on a dry early morning only', () => {
-  // 268: over the fountain, which is drawn among the people: a layer would be hidden under it
+  // 269: over the fountain, which is drawn among the people: a layer would be hidden under it
   const o = MAPS.village.objects.find((q) => q.art === 'fountain'), base = buildingBase(o, MAPS.village.grid), over = () => collectEntities().filter((e) => e.y > base && e.y < base + 0.5).length;
   at('village'); assert.equal(over(), 1); at('village', { day: WINTER }); assert.equal(over(), 0);
   const spray = (o) => { const S = at('farm', o); S.placed['12,12'] = { kind: Object.keys(PLACEABLES).find((k) => PLACEABLES[k].kind === 'sprinkler'), item: null, nights: 0 }; return layer(21).length; };
