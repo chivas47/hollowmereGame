@@ -228,7 +228,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## dusk.png
 
-432 x 32 (roadmap 97b). Built by `tools/sprites/dusk.py`. Frames are 16 x 16 over the tile with no ground, one column per piece in the order of `DUSK_SHEET.names` (`src/data/sprites.js`): three weed clumps, five headstones, the crypt roof and front as left end, middle, centre and right end, the crypt door shut and open, the railing, three dead trees, the Tangle's chest shut and open, a coffin, the great sarcophagus shut and open. Row 0 as drawn, row 1 winter (snow on the tops, the greens gone dull). `render/tiles.js` picks a variant per tile; every piece keeps its code-drawn fallback. Original art.
+432 x 32 (roadmap 97b). Built by `tools/sprites/dusk.py`. Frames are 16 x 16 over the tile with no ground, one column per piece in the order of `DUSK_SHEET.names` (`src/data/sprites.js`): three weed clumps, five headstones, the crypt roof and front as left end, middle, centre and right end, the crypt door shut and open, the railing, three dead trees, the Tangle's chest shut and open, a coffin, the great sarcophagus shut and open. The weeds, headstones, railing and dead trees are idle since 272 (graveyard.png, thicket.png, pieces.png). Row 0 as drawn, row 1 winter (snow on the tops, the greens gone dull). `render/tiles.js` picks a variant per tile; every piece keeps its code-drawn fallback. Original art.
 
 ## scenery.png
 
@@ -237,6 +237,18 @@ Lit bombs use the bomb frames of placed.png.
 ## pieces.png
 
 2240 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. Original art.
+
+## graveyard.png
+
+One column per name in `GRAVE_SHEET` (`src/data/sprites.js`), each 32 x 64 with its own tile at (8, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/graveyard.py` (roadmap 272): Mournfield's headstones, mourners, tomb, gates, chapel walls and pillars, vaults, lamps and yews. Drawn by `render/graveyard.js`. Original art.
+
+## thicket.png
+
+576 x 128, one column per name in `THICKET_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/thicket.py` (roadmap 272): six dead trees and six kinds of thick weeds, for Mournfield, Gloamwood, the Tangle and the Briarwild. Drawn by `render/thicket.js`. Original art.
+
+## lair.png, lair-fx.png
+
+Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each guardian's room, 48 x 64 a frame with its foot at (24, 60), one row per guardian in the order of `LAIR_SHEET`; columns: used (two frames), half ready, ready (two frames). lair-fx.png: what their blows leave on the ground, 32 x 32 a frame with its foot at (16, 28), one row of eight per name in `LAIR_FX`, the chain's links and shackle among them. Drawn by `render/lairArt.js`. Original art.
 
 ## Credits
 
@@ -263,6 +275,7 @@ Lit bombs use the bomb frames of placed.png.
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
+| graveyard.png, thicket.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |

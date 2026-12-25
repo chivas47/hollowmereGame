@@ -121,7 +121,7 @@ const bodyOf = (src, name) => {
 const CASTER_ART = {
   'src/render/sprites.js': ['childArt', 'drawPerson', 'drawChicken', 'drawCoopAnimal', 'drawBigNew', 'drawAnimal', 'drawMound', 'drawSlime', 'sheetMonster', 'drawFruitTree', 'drawGiant', 'alderArt', 'drawPet', 'drawHorse', 'charger', 'crab', 'crabrock', 'mole', 'wisp', 'shell', 'spitter', 'stump'],
   'src/render/wildlife.js': ['drawBird', 'drawPenAnimal'],
-  'src/render/tiles.js': ['paintTree', 'drawRock', 'deadTree'],
+  'src/render/tiles.js': ['paintTree', 'drawRock'],
   'src/render/setPieces.js': ['trunk', 'stump', 'head', 'column', 'icefall', 'sarcophagus', 'forge', 'geode', 'basalt', 'cairn'],
 };
 test('the art of what casts draws no dark line under its feet', () => {

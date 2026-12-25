@@ -71,8 +71,16 @@ const runner = at((d) => {   // the nave's carpet, trodden thin
 });
 export const CRYPT_ART = { [COFFIN_OPEN]: coffinOpen, [LAMP]: lamp(false), [LAMP_LIT]: lamp(true), [LOOSE]: loose, [RUNNER]: runner };
 
-// A stair up into daylight or the night: steps, over the exit tile (systems/catacombs.js).
+// A stair between the yard and the crypts, over the exit tile (systems/catacombs.js): five worn steps between two kerbs,
+// from the light into the dark (272). sideways: 0 its dark end is up, 1 left, -1 right.
+const STEPS = ['#1b1814', '#332e27', '#4d473d', '#686154', '#837b6b'], EDGE = ['#2e2a24', '#4f493f', '#6e6759', '#8d8573', '#aca28c'];
 export function drawStair(c, x, y, sideways) {
-  const X = x * T, Y = y * T;
-  for (let i = 0; i < 4; i++) { const k = ['#2e2a24', '#48423a', '#625b4e', '#7d7565'][i]; if (sideways) r(c, X + i * 4 * (sideways > 0 ? 1 : -1) + (sideways > 0 ? 0 : 12), Y, 4, T, k); else r(c, X, Y + i * 4, T, 4, k); }
+  const X = x * T, Y = y * T;   // d(along, across, ...): along runs from the dark end to the light one
+  const d = (a, b, w, h, k) => (sideways ? r(c, X + (sideways > 0 ? a : T - a - w), Y + b, w, h, k) : r(c, X + b, Y + a, h, w, k));
+  d(0, 0, 16, 16, '#0f0d0b');
+  for (let i = 0; i < 5; i++) {
+    const a = 1 + i * 3; d(a, 2, 2, 12, STEPS[i]); d(a + 1, 2, 1, 12, EDGE[i]);   // a tread, its lit nose; the riser under it stays dark
+    d(a + 1, 6 + i % 2, 1, 4, STEPS[i]); if (i > 1) d(a, 3 + (i * 5) % 9, 1, 2, '#46503a');   // worn in the middle, moss in the corners
+  }
+  for (const b of [0, 14]) { d(0, b, 16, 2, '#767066'); d(0, b, 16, 1, b ? '#514c45' : '#b3ac9c'); for (const a of [4, 10]) d(a, b, 1, 2, '#34302c'); }
 }

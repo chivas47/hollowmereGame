@@ -408,7 +408,7 @@ addWorldUpdater((dt) => {
 for (const map of ['crypt', 'barrow']) riseOn(map, (mp, list) => raise(mp, list));
 
 // The catacombs' look: the ossuary's dark, lit sconces and the brazier, spikes, fallen floor, the warden's bar.
-const STAIRS = { mournfield: [[7, 5, 0], [24, 18, 1]], barrow: [[BARROW.up.x, BARROW.up.y, -1], [BARROW.out.x, BARROW.out.y, 0]], crypt: [[CATA.up.x, CATA.up.y, 1], [CATA.out.x, CATA.out.y, 0]] };   // 204
+const STAIRS = { mournfield: [[7, 5, 0], [24, 18, -1]], barrow: [[BARROW.up.x, BARROW.up.y, -1], [BARROW.out.x, BARROW.out.y, 0]], crypt: [[CATA.up.x, CATA.up.y, 1], [CATA.out.x, CATA.out.y, 0]] };   // 204
 addLayer(9, (c) => {
   for (const [x, y, side] of STAIRS[mapNow()] || []) drawStair(c, x, y, side);
   if (mapNow() !== 'crypt') return;

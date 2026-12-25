@@ -9,6 +9,7 @@ import { merge } from '../src/core/state.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { CRYPT, CRYPTS, WEED } from '../src/data/duskmarch.js';
 import { BARROW, CATA } from '../src/data/catacombs.js';
+import { TILE } from '../src/data/tiles.js';
 import { YARD, SIDES, TOMB, TOMB_OPEN, COURT_GATE, COURT_GATE_OPEN, NAMED, inWard } from '../src/data/mournfield.js';
 import { slimes } from '../src/systems/monsters.js';
 import { run, turnMourner, openTomb, tryGate, solved } from '../src/systems/graveyard.js';
@@ -74,4 +75,22 @@ test('a farm saved in the old graveyard, tomb or catacombs loads on open ground 
     assert.ok(s.dusk.cata.waves && s.dusk.key); assert.equal(s.areaForage.mournfield, undefined);
   }
   assert.ok(!SOLID.has(MAPS.crypt.grid[CATA.up.y][CATA.up.x - 1]));
+});
+
+// 272: what stands there is painted (graveyard.png), by ward.
+test('everything that stands in Mournfield has its picture, and each ward its own kind of stone', async () => {
+  const { standing, TALL } = await import('../src/render/graveyard.js'), { GRAVE_SHEET } = await import('../src/data/sprites.js'), { graveAt, BURIALS, YEW, RUIN, YARD_WALL, MOURNER, GRAVE_LAMP } = await import('../src/data/mournfield.js');
+  start();
+  const seen = new Set(), used = {};
+  for (const lit of [false, true]) for (const side of SIDES) g().forEach((row, y) => row.forEach((t, x) => {
+    const up = standing(g(), x, y, { lit, sides: YARD.mourners.map(() => side) });
+    if (!up) return void assert.ok(![YEW, RUIN, YARD_WALL, MOURNER, GRAVE_LAMP, NAMED, TOMB, COURT_GATE].includes(t), `${t} at ${x},${y} stands`);
+    assert.ok(up.names.length, `${t} at ${x},${y}: a picture`);
+    for (const n of up.names) { assert.ok(GRAVE_SHEET.names.includes(n), n); seen.add(n); }
+  }));
+  for (const w of ['soldier', 'mother', 'child', 'monk']) for (const s of 'SNE') assert.ok(seen.has(w + s), `${w} looking ${s}`);
+  for (const { stones } of Object.values(BURIALS)) for (const s of stones) assert.ok(GRAVE_SHEET.names.includes(s), s);
+  for (const w of ['rows', 'paupers', 'vaults', 'sunken']) { const [a, b, c, d] = YARD.wards[w]; used[w] = new Set(); for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) if (at(x, y) === TILE.headstone) used[w].add(graveAt(x, y).stone); assert.ok(used[w].size >= 3, `${w}: ${[...used[w]]}`); }
+  assert.ok(!used.paupers.has('obelisk') && used.vaults.has('obelisk'));
+  assert.ok(TALL[MOURNER]);
 });

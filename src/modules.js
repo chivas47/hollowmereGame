@@ -452,6 +452,7 @@ export const GAME_MODULES = [
   './data/hidden.js',
   './systems/gearRolls.js',
   './render/dusk.js',
+  './render/thicket.js',
   './data/duskmarch.js',
   './render/graveyard.js',
   './render/briarwild.js',

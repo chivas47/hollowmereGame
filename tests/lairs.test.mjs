@@ -19,7 +19,8 @@ import { has } from '../src/systems/status/index.js';
 import { enterMine } from '../src/systems/mine.js';
 import { placePlayer } from '../src/systems/world.js';
 import { emit } from '../src/core/events.js';
-import { PIECES, LOOKS } from '../src/render/lairArt.js';
+import { LOOKS, pieceFrame, chainLinks, spans } from '../src/render/lairArt.js';
+import { LAIR_SHEET, LAIR_FX } from '../src/data/sprites.js';
 import { moods, falls, air, updateAir } from '../src/systems/lairMood.js';
 import { ROOM, FALL, ENTER, atStage } from '../src/data/lairs.js';
 import { TRACKS } from '../src/data/musicTracks.js';
@@ -60,7 +61,7 @@ test('every boss has its numbers, its module, its words and its art, and none is
     assert.equal(typeof lairOf(k)?.attack, 'function', `${k}: an attack`);
     assert.ok(L.goal.length <= 75 && L.tip, `${k}: words`);
     assert.equal(howToFight(k), L.tip, 'its Bestiary card says how');
-    assert.ok(PIECES[k], `${k}: its piece is drawn`);
+    assert.ok(LAIR_SHEET.rows.includes(k), `${k}: its piece is drawn`);
     assert.ok(L.piece.verb || L.piece.look || L.piece.flat, `${k}: you can tell what its piece is for`);
     assert.ok(L.move.every > 3 && L.move.warn >= 0.5, `${k}: its blow is shown in time to step away`);
   }
@@ -308,5 +309,35 @@ test('the chains hold the dead with the Gravewarden, those it raises meanwhile t
   for (const k of ['mossmother', 'prismgolem', 'gravewarden']) {
     const R = lair(k); R.next = 0.01; throwOpen(R, 1); run(1.05);
     assert.ok(!isOpen(R) && R.m.still > 0.5 && R.next > R.D.piece.reel, `${k} reels before it strikes`);
+  }
+});
+
+// 272: the pieces, the marks and the chains are painted pictures (lair.png, lair-fx.png).
+test('every mark shows a picture the sheet has, and a piece looks used, coming back and ready', () => {
+  for (const [name, L] of Object.entries(LOOKS)) for (const art of [L.stands, L.falls, L.stay?.art].filter(Boolean)) assert.ok(LAIR_FX.rows.includes(art), `${name}: ${art}`);
+  for (const row of ['linkFlat', 'linkEdge', 'shackle']) assert.ok(LAIR_FX.rows.includes(row), row);
+  for (const k of LAIR_SHEET.rows) {
+    assert.ok(LAIR_SHEET.used.includes(pieceFrame(k, 0, 3)) && LAIR_SHEET.ready.includes(pieceFrame(k, 1, 3)), k);
+    assert.equal(pieceFrame(k, 0.9, 3), LAIR_SHEET.half, k);
+  }
+  assert.ok(LAIR_SHEET.used.includes(pieceFrame('boneabbot', (LAIRS.boneabbot.piece.burns - 0.1) / LAIRS.boneabbot.piece.rest, 0)), 'the candle is alight for as long as its light is');
+});
+test('a chain runs link by link from one end to the other, turned the way it goes', () => {
+  const links = chainLinks(0, 0, 60, 60, 2), [a, b] = [links[0], links.at(-1)];
+  assert.ok(Math.hypot(a.x, a.y) < 1 && Math.hypot(b.x - 60, b.y - 60) < 1);
+  for (let i = 1; i < links.length; i++) { assert.notEqual(links[i].flat, links[i - 1].flat); const d = Math.hypot(links[i].x - links[i - 1].x, links[i].y - links[i - 1].y); assert.ok(d > 3 && d < 7, `links ${d} apart`); }
+  assert.ok(links.every((l) => l.turn >= 1 && l.turn <= 3), 'down to the right');
+  assert.ok(chainLinks(0, 0, 60, 60, 0.05).length < links.length, 'it runs out');
+});
+test('what is drawn of a mark is the ground it covers', () => {
+  for (const s of [{ circle: [50, 50, 15] }, { rect: [10, 20, 60, 44] }, { line: [20, 20, 90, 60, 8] }]) {
+    const rows = new Map(spans(s).map(([y, a, b]) => [y, [a, b]]));
+    for (let y = 0; y < 100; y += 3) for (let x = 0; x < 110; x += 3) {
+      if (s.line && Math.min(Math.hypot(x - 20, y - 20), Math.hypot(x - 90, y - 60)) < 12) continue;   // a line's ends are drawn square and strike round
+      const [a, b] = rows.get(y) || [0, 0], drawn = x >= a && x < b;
+      const sure = [[-2, 0], [2, 0], [0, -2], [0, 2]].map(([i, j]) => inside(s, { x: x + i, y: y + j }));
+      if (sure.every(Boolean)) assert.ok(drawn, `${JSON.stringify(s)} at ${x},${y}`);
+      if (drawn) assert.ok(inside(s, { x, y }) || sure.some(Boolean), `${JSON.stringify(s)} not at ${x},${y}`);
+    }
   }
 });

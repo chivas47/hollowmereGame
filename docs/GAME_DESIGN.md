@@ -643,7 +643,7 @@ The Thornback: the Gravewarden's formula (about ten bristle hogs in one) between
 
 The key chain (97a, 97c): the crypt key is in three pieces. The chest at the heart of the Briarwild gives the thicket piece (203; it was in the Tangle, guarded by an ambush). Gloamwood's mossy stone (8, 4) gives the moss piece only from 8 pm, after 5 of the dead it calls up are gone. The north tomb's bier gives the barrow piece. Corvin joins them at the Anvil (inside, not by phone). The key opens the chapel crypt door (35, 25). Leaving a map mid-fight starts that guard over.
 
-**Mournfield and the crypts (roadmap 204, data/mournfield.js, data/catacombs.js).** Nuno (December 2026): a unique zone, intricate and complex, with an atmosphere of its own; crypts that feel like real crypts. Built again on the same key chain and the same saved steps. The graveyard's colour is drained by day (MOOD drain), mist lies on it at every hour, and a bell tolls.
+**Mournfield and the crypts (roadmap 204, data/mournfield.js, data/catacombs.js).** Nuno (December 2026): a unique zone, intricate and complex, with an atmosphere of its own; crypts that feel like real crypts. Built again on the same key chain and the same saved steps. The graveyard's colour is drained by day (MOOD drain), mist lies on it at every hour, and a bell tolls. Each ward buries its own way (272, BURIALS): which stones it has and what lies at their feet.
 
 | Ward | What is there |
 |---|---|
