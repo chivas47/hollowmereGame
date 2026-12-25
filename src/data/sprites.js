@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -174,6 +174,20 @@ export const DUCKS_SHEET = { sheet: 'ducks', size: 24, columns: 4, origin: [-12,
 // village pen's sheep and cows, colours drawn in. Frames: stand, four walk beats, graze, chew, call.
 export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows: ['sheep', 'cow'] };
 
+// 266: guardians.png, the bosses at their own size, one game pixel each (art/guardians/, tools/sprites/guardian_sheet.py,
+// render/guardianArt.js): frames of w x h with the feet at (w / 2, foot), facing right. A kind has `rows` rows: its body,
+// its glow, and both again as it is in its last stage. Where each kind's rows start is in data/guardianSheet.js.
+// frames: the four of a step (a hopper's: resting, breathing, crouched, springing), gathering itself (or crying out),
+// the strike's two halves (a charger's gallop), thrown open. land: a strike is drawn for this many of its last seconds
+// standing at an attack. flash: a blow's white and a wind-up's red, and how much of each;
+// secs: how long the white lasts (a creature is hurt for 0.25: this big, and struck that often, it would stay white).
+export const GUARDIANS = {
+  sheet: 'guardians', w: 96, h: 80, foot: 76, columns: 8, rows: 4,
+  frames: { step: [0, 1, 2, 3], gather: 4, strike: [5, 7], open: 6 }, land: 0.3,
+  flash: { hit: ['#ffffff', 0.45], warn: ['#e2584a', 0.5], secs: 0.1 },
+};
+
+// 266: the guardians' entries here only say what each is drawn as until its own sheet has loaded, and its shadow.
 export const MONSTERS = {
   sheet: 'monsters', size: 24, origin: [-12, -24],
   layers: MONSTER_LAYERS,   // generated with the sheet by tools/sprites/monsters.py from art/monsters/
@@ -216,16 +230,16 @@ export const MONSTERS = {
     // v303: the Duskmarch's creatures; the stump lurker sleeps as a plain stump.
     bristle: { code: 'charger', shadow: [-8, 16, 0.35] }, wasp: { code: 'puff', shadow: [-2, 4, 0.25], bob: 7 },
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
-    rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },   // v368: the Mossmother wears the moss slime's bands, drawn 2.5 times as big
-    drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },   // v388: the Drowned Regent wears the tomb shade's shape, drawn twice as big
-    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },   // v386: the Tomb King wears the sand wraith's shape, drawn twice as big; 186f: its rim dark bronze (gold on its gold body did not stand off the sand)
-    prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },   // v372: the Prism Golem wears the ember golem's shape, drawn twice as big; 186f: a dark outline (its pale rim matched its body)
-    emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },   // v371: the Ember Wyrm wears the serpent's shape, drawn twice as big
-    boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton' },   // v370: the Bone Abbot wears the bone walker's shape, drawn twice as big; 186f: its dark outline too (a pale rim on pale bone hid its ribs and jaw)
-    rimehorn: { code: 'charger', shape: 'ram', shadow: [-8, 16, 0.35], glow: '#d8e8f0', rim: '#e8f0f8' },   // v369: the Rimehorn wears the ram's shape, drawn twice as big
-    rootgnawer: { code: 'charger', shape: 'beetle', shadow: [-6, 12, 0.35], rim: '#d8b88a' },   // v367: the Rootgnawer wears the beetle's shape, drawn twice as big
-    thornback: { code: 'charger', shape: 'bristle', shadow: [-8, 16, 0.35], rim: '#c05a5a' },   // 203: the Thornback wears the bristle hog's shape, drawn over twice as big
-    shambler: { code: 'skeleton', shadow: [-5, 10, 0.35] }, haunt: { code: 'wisp', shadow: [-3, 6, 0.2], bob: 3, glow: '#8ae0d0' },   // v347: the Gravewarden wears the rattler's shape, drawn twice as big
+    rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },
+    drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },
+    tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },
+    prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },
+    emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },
+    boneabbot: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'skeleton' },
+    rimehorn: { code: 'charger', shape: 'ram', shadow: [-8, 16, 0.35], glow: '#d8e8f0', rim: '#e8f0f8' },
+    rootgnawer: { code: 'charger', shape: 'beetle', shadow: [-6, 12, 0.35], rim: '#d8b88a' },
+    thornback: { code: 'charger', shape: 'bristle', shadow: [-8, 16, 0.35], rim: '#c05a5a' },
+    shambler: { code: 'skeleton', shadow: [-5, 10, 0.35] }, haunt: { code: 'wisp', shadow: [-3, 6, 0.2], bob: 3, glow: '#8ae0d0' },
   },
 };
 

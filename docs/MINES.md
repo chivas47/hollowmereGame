@@ -67,6 +67,7 @@ Every boss calls creatures at its health marks and quickens in its rage (`system
 - **What a room is worth.** Using it must beat ignoring it on time, and should not cost more health. `node tools/lair_duel.mjs --why` says what the health went to: the boss, the creatures it called, or lasting harm. Levers in `piece`: `open`, `reel` (harmless seconds as an opening ends), `binds` (its creatures are held with it), and its reach. `walk` tells `pace()` how much of an opening goes on getting back to it.
 - **Its stages** (`stages`, 264): one for each of its health marks (`boss.marks`). Each lays new numbers over `move`, so its own attack grows: twice, wider, from both sides. The first stage teaches the attack, the second adds to it, the third is the climax. Grow the pattern and never `dmg`. The boss stands still for TURN seconds as a stage begins, and `hint` tells the player what is new once they know the room. A module reads `F.D` (this stage's numbers) or `F.stage`; `volley()` repeats a blow.
 - **Its mood** (`title`, `last`, `mood`, 264; `systems/lairMood.js`): how it comes in (ENTER seconds, no blows), the light it sheds, the room's wash and air, deeper at each stage (ROOM), and how it falls. Its cry is the sound `<kind>Roar` and its music the track with `guardian: '<kind>'`. This file only draws and sounds: it never changes a fight.
+- **Its art** (266; `art/guardians/<kind>.png`, `render/guardianArt.js`): its own strip, never a lesser creature's made bigger. It shows a step, gathering itself, the strike and being thrown open, with a glow that grows with the stages and gutters while it is open, and another body for its last stage, which should show what its last `callLines` says. `boss.body` is how far either side of its middle your blows land: about as wide as it is drawn, less the 24 px a creature's middle already allows.
 
 The room is a help and never a lock: every guardian can be beaten without it, only more slowly. Working it must always beat ignoring it on time. Check with `node tools/lair_duel.mjs` before and after any change; `tools/delve.mjs` seldom gets as far as a guardian.
 
@@ -78,6 +79,7 @@ The room is a help and never a lock: every guardian can be beaten without it, on
 4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).
 
 5. Its cry `<kind>Roar` (`audio/sfx.js`, `data/audio.js`) and its track (`data/musicTracks.js`, `guardian`), recorded with `node tools/render_audio.mjs <ids>`; `callLines` in its MONSTERS entry, one a stage.
+6. Its strip `art/guardians/<kind>.png` (`art/README.md`, Guardians), `python3 tools/sprites/guardian_sheet.py`, and `body` in its MONSTERS entry's `boss` (`tests/guardian-art.test.mjs`).
 
 `tests/lairs.test.mjs` fails until all of it (but `KIT`) is done.
 

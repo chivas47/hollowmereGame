@@ -10,8 +10,9 @@ Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pil
 | birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
 | ducks.png | `python3 tools/sprites/ducks.py assets/sprites/ducks.png [preview.png]` (roadmap 215: letter grids, shaded and outlined as the birds) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
-| (check) | `python3 tools/sprites/check_art.py`: person3.png and monsters.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
+| (check) | `python3 tools/sprites/check_art.py`: person3.png, monsters.png and guardians.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
+| guardians.png | `python3 tools/sprites/guardian_sheet.py` (from `art/guardians/`, see `art/README.md`; writes `src/data/guardianSheet.js`). The strips themselves are drafted by `python3 tools/sprites/guardian_draft.py [kind ...] [--preview out.png]` from `tools/sprites/guardians/` |
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |

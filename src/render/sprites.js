@@ -10,6 +10,7 @@ import { ramp } from './ramp.js';   // 186c
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
 import { PERSON, ANIMALS, PETS, HORSE, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { headOf } from './guardianArt.js';
 
 const FERT_DOT = { booster: '#c9b68e', booster2: '#e9b44c', booster3: '#b98ae0', tonic: '#86b86a', tonic2: '#5fd36a', mulch: '#a0805a', mulch2: '#7a5a3a' };
 export function drawSoil(c, X, Y, wet, fert) {
@@ -1301,8 +1302,8 @@ export function drawForageArt(c, X, Y, type) {
   (FORAGE_ART[type] || FORAGE_ART.leek)(c, X, Y, X + 8);
 }
 
-// v347: a boss's health over its head (any MONSTERS entry with `boss`), raised with its size.
+// v347: a boss's health over its head (any MONSTERS entry with `boss`), raised with its size (266: over its own art).
 export function drawBossBar(c, m) {
-  const w = 40, x = Math.round(m.x - w / 2), y = Math.round(m.y - 22 * (m.scale || 1)), k = Math.max(0, m.hp / m.maxHp);
+  const w = 40, x = Math.round(m.x - w / 2), y = Math.round(m.y - headOf(m) - 8), k = Math.max(0, m.hp / m.maxHp);
   r(c, x - 1, y - 1, w + 2, 6, '#120e0b'); r(c, x, y, w, 4, '#3a2a2a'); r(c, x, y, Math.round(w * k), 4, '#c8352f'); r(c, x, y, Math.round(w * k), 1, '#e9862a');
 }

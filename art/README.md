@@ -84,6 +84,15 @@ Monsters are painted in the people's manner, with no palette and no letters, so 
 
 - **Eyes and volume** (186f): give an eye 2 x 2 pixels with a glint, or a lit eye with a dark pupil, never one dot. Round a body with a step of light round its highlight and a step of shade along its underside. Keep the main tone the one used most: the build takes the most used tone as the monster's colour, so thinning it out shifts every shade.
 
+## Guardians: `art/guardians/` (roadmap 266)
+
+Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as painted (nothing is tinted): 8 frames of 96 x 80 across, 4 rows down. The feet stand on row 76 at the middle; it faces right; leave out the shadow. Keep each pixel fully opaque or clear.
+
+- **Frames:** 1 to 4 a step (a hopper's: resting, breathing, crouched, springing), 5 gathering itself or crying out, 6 and 8 the strike's two halves (a charger's gallop), 7 thrown open.
+- **Rows:** its body; what glows on it (eyes, flames, a lit heart), alone on a clear row; then both again as it is in its last stage. Paint the glow's pixels dimmer on the body row: the game lays the bright ones over them, and fades them while it stands open.
+- **Rebuild** after any edit: `python3 tools/sprites/guardian_sheet.py`.
+- **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It overwrites the strip, so once you have painted one by hand, edit the PNG only.
+
 ## For whoever works on the scripts
 
 `tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.
