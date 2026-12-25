@@ -8,3 +8,9 @@ export function rng(seed) {
 }
 
 export const blink = (ms, of = 3) => Math.floor(performance.now() / ms) % of === 0;
+// A number from 0 to 1 that is always the same for tile (a, b) and seed s, and unlike its neighbours'.
+export const hash = (a, b, s) => {
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(s, 1274126177)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};

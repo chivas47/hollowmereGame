@@ -4,7 +4,7 @@
 // pressing Use reads it. `seasons` swaps the words (and art draws its own season look). None on the farm: that
 // ground is the player's.
 // 205: one may be wider than a tile (w), or stand only on the tiles it names (feet: an arch you walk under); on: 'P'
-// stands it on a path. lines: more to read, one at a time, by: 'day', 'week' or 'hour' (parts of the daylight). night: its words after dark. does: what it does when used (systems/sights.js); use: its prompt, else Look.
+// stands it on a path. lines: more to read, one at a time, by: 'day', 'week' or 'hour' (parts of the daylight). night: its words after dark. does: what it does when used (systems/sights.js); use: its prompt, else Look. log: a page of the old pilot's log (274).
 import { TILE } from './tiles.js';
 export const VIGNETTE = TILE.vignette;
 export const VIGNETTE_PATH = TILE.vignettePath;   // 205: the same, on a path
@@ -59,6 +59,31 @@ export const VIGNETTES = {
       night: 'You turn the telescope up. More stars than you were expecting. You stay longer than you meant to.' },
     { x: 26, y: 21, art: 'chess', by: 'week', text: 'Two stools and a chessboard, a game in progress. Hester and Wilmot make one move a week each.', lines: [
       'This week Hester has the better of it.', 'This week a bishop is missing. An acorn is standing in for him.', 'This week Wilmot has moved a pawn, and left a note: I AM THINKING.', 'This week it is a draw, says one note. IT IS NOT, says the other.'] },
+  ],
+  // 274: the island (data/isle.js). log: which page of the old pilot's log lies in this tin (systems/isle.js); it is not a sight.
+  island: [
+    { x: 29, y: 8, w: 2, art: 'stonehead', text: 'A stone face as tall as you, half swallowed by roots, a little way off the road. It is smiling. Whatever the joke was, it has kept for a thousand years.',
+      night: 'The stone face in the roots. There are fireflies in both its eyes, and it seems to be enjoying it.' },
+    { x: 38, y: 18, art: 'totem', by: 'hour', text: 'A carved post, five birds one on top of the other.', lines: ['The sun is on the bottom one, which looks smug.', 'The sun has got as far as the third bird. It must be some kind of clock.', 'The sun is on the top bird, and all the others look put out.', 'The whole post is in shadow. The birds have closed their eyes. Were they always like that?'],
+      night: 'The post of birds, black against the stars. From up there, somebody real says goodnight.' },
+    { x: 30, y: 3, w: 2, art: 'orchids', text: 'A fallen giant, soft with moss, and every inch of it in flower. Nobody has told you about this place. You decide to keep that up.',
+      night: 'By night the orchids shine, blue and very faint, each one lighting the next. You find that you are whispering.' },
+    { x: 39, y: 25, w: 2, art: 'swing', does: 'sway', use: 'Push the swing', text: 'A swing, hung from a bough with ship\'s rope. The knots are Rook\'s, but small, from when his hands were.' },
+    { x: 56, y: 13, art: 'spyglass', by: 'hour', text: 'A pilot\'s spyglass, fixed so that it only looks one way.', lines: ['The valley, over the water. A thread of smoke. That might be your chimney.', 'The point, the light, and something small on the pier that is probably Rook, asleep.', 'A whale, blowing, much too far out for anybody to believe you.', 'The light on the point has just come on. It winks at you.'],
+      night: 'Through the pilot\'s spyglass, the light on the point: nine seconds, dark, nine seconds, dark. Somebody stood here and waited for that.' },
+    { x: 26, y: 35, w: 2, art: 'turtle', by: 'day', text: 'An old turtle, the size of a table, asleep in the sand she was born in.', lines: ['She opens one eye, decides that you will do, and shuts it.', 'A small crab has made itself at home on her shell. She has decided that it will do.', 'She sighs. It takes nearly a minute.', 'Somebody has drawn a chalk line round her, dated last spring. She has moved four feet.'] },
+    { x: 34, y: 40, w: 5, feet: [[34, 40], [35, 40], [37, 40], [38, 40]], art: 'wreck', text: 'A ship\'s ribs, all barnacles. No name left, but there is a brass plate by the keel: PILOT REFUSED. THREE TIMES.' },
+    { x: 48, y: 37, w: 2, art: 'rockpool', by: 'day', text: 'A rock pool, as warm as a bath.', lines: ['Two blue starfish are holding hands. They have five to choose from.', 'A tiny octopus turns the exact colour of your boot.', 'Something in there is singing, very quietly. No, it has stopped.', 'A shoal of fish no longer than eyelashes, all turning at once.'] },
+    { x: 56, y: 5, art: 'logtin', log: 'log1', text: 'A tin with a page in it. "Day 1. Tied up at last, in as sweet a harbour as I ever saw. There is a stone gull at the landing, and somebody has taught it manners: face to the sea, south, as a gull should be."' },
+    { x: 33, y: 18, art: 'logtin', log: 'log2', text: 'A tin with a page in it. "Day 9. Found the pool under the falls. The heron there has eyes for nothing but the falling water, all the day long. The water is east of it. I sat down too, and lost an afternoon."' },
+    { x: 28, y: 4, art: 'logtin', log: 'log3', text: 'A tin with a page in it. "Day 23. On the long strand a stone dove looks where the sun goes down. She is waiting for somebody, and she has the patience for it. I have a boy at home who has not."' },
+    { x: 54, y: 32, art: 'logtin', log: 'log4', text: 'A tin with a page in it. "Day 40. Walked out to the islet at low water. The parrot there looks north, home, to the valley. I told it that I do too. We talked so long that I nearly swam back."' },
+  ],
+  digsite: [
+    { x: 22, y: 12, w: 5, art: 'oldbones', text: 'The bones of something enormous, laid bare rib by rib with a very small brush. The label says: LIZARD? Under it, in Maren\'s hand: LIZARD!',
+      night: 'The great bones, white in the dark. You count the ribs twice, and get one more the second time.' },
+    { x: 5, y: 6, w: 3, art: 'digtent', text: 'An awning, a trestle and a teapot, still laid for two. The day book says: MONDAY, SAND. TUESDAY, SAND. WEDNESDAY, A SPOON! THURSDAY, SAND.' },
+    { x: 28, y: 9, art: 'logtin', log: 'log5', text: 'A tin with a page in it. "Last day. My boy has asked for his own oars. I leave this log in five tins, for whoever is nosy enough. If you have read all of it, tell Rook that his father never took a penny from the passengers he liked."' },
   ],
   beach: [
     { x: 16, y: 3, w: 2, art: 'castle', text: 'A sandcastle with a moat, three towers and a shell flag. The tide has taken one wall. Whoever built it built the wall back twice.',

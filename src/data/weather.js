@@ -31,6 +31,11 @@ export const OUTDOORS = ['farm', 'wilds', 'village'];   // where the horse can g
 // v72: where weather is drawn and heard: every open-air map but the Dunes (it never rains there).
 export const underSky = (id) => !!MAPS[id] && !MAPS[id].base && id !== 'desert';
 
+// 274: a map marked `warm` (the island, the dig site) never leaves summer: its season is Summer whatever the valley's is,
+// and the valley's snow is a clear day there. Whatever draws, sounds or grows by the season of a place asks these.
+export const seasonIn = (id, season) => (MAPS[id]?.warm ? 'Summer' : season);
+export const skyIn = (id, weather) => (MAPS[id]?.warm && weather === 'snow' ? 'sun' : weather);
+
 // Items. Stardew roles: battery pack (500g) and a rare summer forage item (fiddlehead fern, 90g).
 export const WEATHER_ITEMS = {
   stormcell: { name: 'Storm cell', sell: 500 },

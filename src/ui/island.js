@@ -1,8 +1,7 @@
 // v65: Rook's boat: the repair, then the trip to the island (systems/island.js).
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
-import { BOAT } from '../data/island.js';
-import { canRepair, repairBoat, sail } from '../systems/island.js';
+import { canRepair, repairBoat, sail, fare } from '../systems/island.js';
 import { aiming, aimFor, hopeParts, partText } from '../systems/hopes.js';   // 209
 import { HOPES } from '../data/hopes.js';
 import { openModal, closeModal } from './modal.js';
@@ -19,8 +18,8 @@ function boat() {
     if (!canRepair()) $('#mact button').disabled = true;
     return;
   }
-  openModal(`<h2>Rook's boat</h2><p class="role">"The island and back, ${fmtGold(BOAT.fare)}. Fuel isn't free." You have <b>${fmtGold(S.gold)}</b>.</p>`,
+  openModal(`<h2>Rook's boat</h2><p class="role">"${fare() ? `The island and back, ${fmtGold(fare())}. Fuel isn't free.` : 'My father\'s log. All five pages." Rook looks at the sea for a while. "Get in. You ride free.'}" You have <b>${fmtGold(S.gold)}</b>.</p>`,
     [['Sail', () => { closeModal(); sail(); }], ['Not now', closeModal, true]]);
-  if (S.gold < BOAT.fare) $('#mact button').disabled = true;
+  if (S.gold < fare()) $('#mact button').disabled = true;
 }
 on('ui:boat', boat);

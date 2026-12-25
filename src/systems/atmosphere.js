@@ -8,21 +8,23 @@ import { addLayer, addUpdater, addCasters } from '../core/registry.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
-import { underSky } from '../data/weather.js';
+import { underSky, seasonIn, skyIn } from '../data/weather.js';
 import { WATERFALLS, WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
 import { TILE } from '../data/tiles.js';
+import { drawFalls, FALLS } from '../render/isle.js';   // 271
 
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
-const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(today().season));
+const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(seasonIn(mapNow(), today().season)));
 
 // ---- Waterfalls: streaks sliding down over the cliff, foam where they land ----
 addLayer(8, (c) => {
   const falls = WATERFALLS[mapNow()]; if (!falls) return;
-  const t = performance.now() / 1000, winter = today().season === 'Winter';
+  const t = performance.now() / 1000, winter = seasonIn(mapNow(), today().season) === 'Winter';
   for (const f of falls) {
+    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 274: out of a rock face of its own
     const X = f.x * T, Y = f.y * T, fw = f.w * T, fh = f.h * T;
     r(c, X - 2, Y, 2, fh, '#5a5a62'); r(c, X + fw, Y, 2, fh, '#5a5a62');
     r(c, X, Y, fw, fh, winter ? '#9fc2d8' : '#4f8fc0');
@@ -77,7 +79,7 @@ addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z), as t
 // ---- Wildlife: rebuilt when the map or day changes ----
 let fauna = { key: null, birds: [], flies: [], bugs: [], ducks: [], frogs: [], water: [], jump: null, nextJump: 3 };
 // v277: the weather where you are (the dunes are always clear) and what the wildlife was last made for.
-const skyHere = () => (underSky(mapNow()) ? G.S.weather : 'sun');
+const skyHere = () => (underSky(mapNow()) ? skyIn(mapNow(), G.S.weather) : 'sun');
 // v279 (roadmap 92d): wildlife is made fresh for each map and day; within a day, the weather and the hour change it
 // gradually (birds fly off or in, insects and frogs fade) instead of it all being swapped or cut at once.
 const faunaKey = () => `${mapNow()}-${G.S.day}`;
@@ -106,7 +108,7 @@ function spawn() {
   }
   // v278 (roadmap 92c, Nuno): birds land on bare ground or low cover, never in a fern, tall grass or a bush, where
   // they looked to sit on top of it.
-  const low = tiles.filter(([x, y]) => isBirdGround(x, y) && !TALL_COVER.has(coverKind(S.map, x, y, today().season)));
+  const low = tiles.filter(([x, y]) => isBirdGround(x, y) && !TALL_COVER.has(coverKind(S.map, x, y, seasonIn(mapNow(), today().season))));
   const perch = () => low[(R() * low.length) | 0] || pick();
   fauna.perch = perch; fauna.R = R; fauna.flock = many(WILDLIFE.birds.n); fauna.sky = skyHere();
   if (S.time < BIRD_DAY.leave[0]) for (let i = 0; i < fauna.flock; i++) addBird(false);   // none if you arrive after dusk
@@ -119,7 +121,7 @@ function spawn() {
 // flying off; when the weather turns, the ones it does not suit fly off and, if it improves, others fly in and land.
 export const BIRD_DAY = { leave: [18 * 60 + 30, 19 * 60], arrive: 60 };   // arrive: px a second, gliding in
 function pickSpecies() {
-  const kinds = birdsFor(mapNow(), today().season, skyHere()), weight = kinds.reduce((a, [, w]) => a + w, 0);
+  const kinds = birdsFor(mapNow(), seasonIn(mapNow(), today().season), skyHere()), weight = kinds.reduce((a, [, w]) => a + w, 0);
   if (!weight) return null;
   let k = fauna.R() * weight;
   for (const [key, w] of kinds) { if ((k -= w) < 0) return key; }
@@ -141,7 +143,7 @@ function depart(b, awayFrom) {
 // When the weather changes: off go the birds it does not suit; in come new ones if there is room and daylight left.
 function weatherTurned() {
   fauna.sky = skyHere();
-  const ok = new Set(birdsFor(mapNow(), today().season, fauna.sky).map(([k]) => k));
+  const ok = new Set(birdsFor(mapNow(), seasonIn(mapNow(), today().season), fauna.sky).map(([k]) => k));
   for (const b of fauna.birds) if (!b.flee && !ok.has(b.sp)) depart(b);
   const staying = fauna.birds.filter((b) => !b.flee).length;
   if (ok.size && G.S.time < BIRD_DAY.leave[0]) for (let i = staying; i < fauna.flock; i++) addBird(true);

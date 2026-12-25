@@ -8,7 +8,6 @@ import { POOL } from '../data/floors.js';
 import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
-import { CHIMES } from '../data/nuts.js';
 import { DECOR_SHEETS, PROPS_SHEET, SCENERY_SHEET, PIECES_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
@@ -20,6 +19,7 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
+import { ISLE_ART } from './isle.js';   // 271
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
@@ -735,28 +735,8 @@ function reeds(g, x, y) {
 }
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
-// v67: the Smoke Peak's mouth, the shell chimes, the dry basins, the altar (the summit's nut cache in the peak) and the lantern.
-function peakMouth(g, x, y, p) {
-  caveMouth(g, x, y, p); r(g, x * T + 3, y * T + 14, 10, 2, '#7a2a14'); r(g, x * T + 6, y * T + 1, 4, 2, 'rgba(200,200,200,.5)');
-}
-function shell(g, x, y, p) {
-  const X = x * T, Y = y * T, i = CHIMES.findIndex(([a, b]) => a === x && b === y), s = 4 + 2 * Math.max(0, i);
-  r(g, X + 8 - s / 2, Y + 13 - s, s, s, '#f0c8b8'); r(g, X + 8 - s / 2, Y + 13 - s, s, 1, '#fbe6dc');
-  for (let k = 1; k < s; k += 2) r(g, X + 8 - s / 2 + k, Y + 13 - s, 1, s, '#d89c88');
-}
-function basin(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 2, Y + 7, 12, 7, '#8d857d'); r(g, X + 2, Y + 7, 12, 1, '#a8a199'); r(g, X + 4, Y + 8, 8, 3, '#5f5a52');
-}
-function altar(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  if (p.theme === 'peak') { chest(g, x, y, p); r(g, X + 6, Y + 2, 4, 2, '#c9a06a'); return; }
-  r(g, X + 1, Y + 9, 14, 6, '#6f6862'); r(g, X + 1, Y + 8, 14, 2, '#a8a199'); r(g, X + 4, Y + 11, 8, 1, '#4f8f3a');
-}
-function lantern(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 6, Y + 7, 4, 8, '#8d857d'); r(g, X + 4, Y + 2, 8, 6, '#6f6862'); r(g, X + 6, Y + 4, 4, 2, '#2b2a2e'); r(g, X + 3, Y + 1, 10, 1, '#a8a199');
-}
+// v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 275).
+function altar(g, x, y, p) { if (p.theme === 'peak') { chest(g, x, y, p); r(g, x * T + 6, y * T + 2, 4, 2, '#c9a06a'); } }
 
 // v69: the travelling cart, the bookseller's stall and the prize machine.
 function cartTile(g, x, y, p) {
@@ -946,7 +926,7 @@ export const PROP_ART = {
   [TILE.cinderRock]: mineRock('#e9862a'), [TILE.lava]: lava, [TILE.ventDoor]: ventDoor, [TILE.forge]: forgeAnvil,
   [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
   [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
-  [TILE.peakMouth]: peakMouth, [TILE.shell]: shell, [TILE.basin]: basin, [TILE.altar]: altar, [TILE.stoneLantern]: lantern,
+  [TILE.altar]: altar,
   [TILE.hedge]: hedge, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
   [TILE.marketStall]: stall,   // v165
@@ -956,6 +936,7 @@ export const PROP_ART = {
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
+  ...ISLE_ART,   // 271
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
@@ -968,14 +949,14 @@ function propGround(t, g, x, y, p) {
   else if (k === 'floor') drawCaveFloor(g, x, y, t === TILE.crate ? undefined : p);   // the farm cave's crate: always rock
   else if (k === 'sand') drawSand(g, x, y, p);
   else if (k === 'water') drawWater(g, x, y, p);
+  else if (k === 'path') drawPath(g, x, y, p);
   else if (k) drawGrass(g, x, y, p, +k.split(':')[1]);
 }
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).
 const snowy = (x, y, p) => (p.snow ? 'snow' : '');
 export const PROP_VARIANT = {
-  [TILE.shrineDoor]: snowy, [TILE.farmCave]: snowy, [TILE.peakMouth]: snowy,
+  [TILE.shrineDoor]: snowy, [TILE.farmCave]: snowy,
   [TILE.pedestal]: (x) => Object.keys(SHRINE.pedestals).find((k) => SHRINE.pedestals[k] === x) || '',
-  [TILE.shell]: (x, y) => String(Math.max(0, CHIMES.findIndex(([a, b]) => a === x && b === y))),
   [TILE.altar]: (x, y, p) => (p.theme === 'peak' ? 'peak' : ''),
 };
 export const variantKey = (t, x, y, p) => { const v = PROP_VARIANT[t]?.(x, y, p); return v ? `${t}:${v}` : t; };

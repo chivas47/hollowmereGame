@@ -13,7 +13,7 @@ export const HOPES = [
     pick: 'The boarded windows in town',
     answer: 'Then start at the town hall, nine to five, and ask for the old wing. Some of those baskets want nothing fancier than a turnip.' },
   { id: 'boat', name: 'Mend Rook\'s boat', short: 'Rook\'s boat', map: 'beach', covers: ['boat'],
-    gives: 'The island past the bay: a second field where any crop grows in any season, and a mountain to climb.',
+    gives: 'The island past the bay: a second field where any crop grows in any season, a jungle to explore, and a mountain to climb.',
     where: 'The pier on Saltreach Beach, south of the village.',
     pick: 'The boat that never sails',
     answer: 'That is the long road, and a good one. Get yourself a copper axe first: the big stumps are where the hardwood is. The rest is written in your journal.' },

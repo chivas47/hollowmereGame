@@ -29,8 +29,8 @@ export const LANDMARKS = {
   grove: 'The glade pond and the big stumps',
   mere: 'The lake the valley is named for, and an old boathouse',   // v160
   desert: 'The Oasis, the barter trader, the Gilded Dune casino',
-  island: 'The island farm, the trader, the old bridge',
-  digsite: 'Fresh dig spots every morning',
+  island: 'The island farm, the jungle, the Pilots\' Court, the old bridge',
+  digsite: 'Fresh dig spots every morning, and some very large bones',
   gloamwood: 'Old woods full of weeds to cut, a still pool, creatures by day',   // v303
   tangle: 'A thicket of narrow ways and dead ends, easy to get lost in',
   briarwild: 'A deep wood of its own: the Combs, the Fen, the Turnabout, and a heart walled in briar',   // 203

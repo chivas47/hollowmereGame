@@ -16,15 +16,17 @@ import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
 import { r } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
+import { BRIDGE_AT } from '../data/isle.js';
 
 const N = () => G.S.nuts;
 const nutWord = (n) => (n === 1 ? NUT.name : NUT.plural);
-export function giveNuts(n, why) {
+// The words for nuts found, once they are yours: for a line of your own (274).
+export function addNuts(n) {
   N().have += n;
-  emit('sfx', 'pickup');
-  notify(`${why} You found ${n} ${nutWord(n)}! (${N().have} in all.)`);
-  changed();
+  emit('sfx', 'pickup'); changed();
+  return `You found ${n} ${nutWord(n)}! (${N().have} in all.)`;
 }
+export const giveNuts = (n, why) => notify(`${why} ${addNuts(n)}`);
 
 // The island's beach digs and the dig site's spots, both dug with the hoe on sand.
 addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
@@ -49,15 +51,17 @@ addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   }
   return false;
 });
-// New dig spots at the dig site each morning, on open sand.
-on('day:start', () => {
+// New dig spots at the dig site each morning, on open sand (274: and the day the bridge is mended, without a new day for
+// everything else: it used to send the whole farm a second day:start).
+function freshDigs() {
   if (!N().bridge || N().digDay === G.S.day) return;
   const grid = MAPS.digsite.grid, open = [];
-  for (let y = 2; y < 14; y++) for (let x = 2; x < 22; x++) if (grid[y][x] === TILE.grass) open.push(`${x},${y}`);
+  for (let y = 2; y < grid.length - 2; y++) for (let x = 2; x < grid[0].length - 2; x++) if (grid[y][x] === TILE.grass) open.push(`${x},${y}`);
   const digs = [];
   for (let i = 0; i < DIG_SITE.spots && open.length; i++) digs.push(open.splice((G.S.day * 7 + i * 13) % open.length, 1)[0]);
   N().digs = digs; N().digDay = G.S.day;
-});
+}
+on('day:start', freshDigs);
 // A small cross of disturbed sand where a dig waits.
 addLayer(12, (c) => {
   const spots = mapNow() === 'island' ? BEACH_DIGS.map(([x, y]) => `${x},${y}`).filter((k) => !N().found.includes(k)) : mapNow() === 'digsite' ? N().digs : [];
@@ -79,7 +83,7 @@ export function fixBridge() {
   if (N().bridge || N().have < BRIDGE.nuts) return false;
   N().have -= BRIDGE.nuts; N().bridge = true;
   notify('A green parrot takes the nuts, one by one, and the old bridge creaks back into shape.');
-  emit('day:start', {});   // the first dig spots, today
+  freshDigs(); retile('island', [[BRIDGE_AT.x, BRIDGE_AT.y]]);
   changed();
   return true;
 }
@@ -98,7 +102,7 @@ export function buyIsland(key) {
 addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (tile === TILE.islandTrader && mapId === 'island') { emit('ui:islandshop'); return true; }
   if (tile !== TILE.islandBridge) return false;
-  if (mapId === 'digsite') { placePlayer('island', 22, 10, 'left'); emit('map:changed', 'island'); changed(); return true; }
+  if (mapId === 'digsite') { placePlayer('island', BRIDGE_AT.x - 1, BRIDGE_AT.y, 'left'); emit('map:changed', 'island'); changed(); return true; }
   if (mapId !== 'island') return false;
   if (N().bridge) { placePlayer('digsite', 1, 10, 'right'); emit('map:changed', 'digsite'); changed(); return true; }
   emit('ui:bridge');
@@ -178,10 +182,6 @@ addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {   // the dry basins
   });
   return true;
 });
-// Water in today's basins, and the lit lantern.
-addLayer(13, (c) => {
-  if (mapNow() !== 'island') return;
-  const wet = solved('stones') ? STONES.map(([x, y]) => `${x},${y}`) : N().stonesDay === G.S.day ? N().stones : [];
-  for (const k of wet) { const [x, y] = k.split(',').map(Number); r(c, x * T + 4, y * T + 8, 8, 3, '#5aa0c8'); }
-  if (solved('lantern')) { r(c, LANTERN.x * T + 6, LANTERN.y * T + 4, 4, 2, '#f2c14e'); r(c, LANTERN.x * T + 7, LANTERN.y * T + 4, 2, 1, '#fff2b0'); }
-});
+// Whether a basin holds today's water, and whether the lantern is lit (drawn by systems/isle.js).
+export const basinFull = (x, y) => solved('stones') || (N().stonesDay === G.S.day && N().stones.includes(`${x},${y}`));
+export const lanternLit = () => solved('lantern');

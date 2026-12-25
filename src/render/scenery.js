@@ -2,7 +2,7 @@
 // else; props are drawn as tiles (render/tiles.js PROP_ART), on grass. Small sprites in three tones with a darker
 // outline in their own colour, like the props in render/doings.js. Seasons change both.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r, rng, hash } from './pixel.js';
 import { MAPS } from '../data/maps.js';
 import { BIOMES, COVER, FOOTBRIDGE, PAVED, paved } from '../data/scenery.js';
 import { VIGNETTE_PATH } from '../data/vignettes.js';
@@ -12,11 +12,6 @@ import { TILE } from '../data/tiles.js';
 const SNOW = '#f2f6f8', SHADE = 'rgba(0,0,0,.2)';
 
 // ---- Which cover a tile has: patches from smooth noise over 5-tile cells, then a weighted kind ----
-const hash = (a, b, s) => {
-  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(s, 1274126177)) >>> 0;
-  h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0;
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
 const CELL = 5;
 function patchiness(x, y, s) {
   const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), fx = (x % CELL) / CELL, fy = (y % CELL) / CELL;
@@ -33,8 +28,8 @@ export function coverKind(mapId, x, y, season) {
   if (c.keepOff?.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return null;
   const s = map.salt * 31, chance = c.rate * (1 - c.patch + c.patch * 2 * patchiness(x, y, s));
   if (hash(x, y, s) >= chance) return null;
-  if (map.ground === TILE.sand && map.grid[y][x] === TILE.grass) return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass
-  const kinds = BIOMES[c.biome].kinds, total = kinds.reduce((n, [, w]) => n + w, 0);
+  if (map.ground === TILE.sand && !map.dry && map.grid[y][x] === TILE.grass) return season === 'Winter' ? WINTER.tall : 'tall';   // 210: no shells up on the beach's grass (275: a dry map's is all sand)
+  const kinds = BIOMES[c.sand && map.grid[y][x] === TILE.sand ? c.sand : c.biome].kinds, total = kinds.reduce((n, [, w]) => n + w, 0);
   let roll = hash(y, x, s + 3) * total, kind = kinds[kinds.length - 1][0];
   for (const [k, w] of kinds) { if ((roll -= w) < 0) { kind = k; break; } }
   if (season === 'Autumn' && (kind === 'flowers' || kind === 'clover') && hash(x, y, s + 5) < 0.5) kind = 'leaves';

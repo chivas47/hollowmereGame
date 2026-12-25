@@ -9,6 +9,7 @@ import { rng, r } from '../render/pixel.js';
 import { NPCRT } from './npcs.js';
 import { emote, emoteOf } from './emotes.js';
 import { tileOf, playerTile } from './world.js';
+import { skyIn } from '../data/weather.js';   // 271
 
 const roll = rng(0x5b011);
 const flying = [];   // { x0, y0, x1, y1, t, at: id | 'farmer' }
@@ -37,7 +38,7 @@ addUpdater((dt) => {
     flying.splice(i, 1);
     if (b.at !== 'farmer' && !emoteOf(b.at)) emote(b.at, roll() < 0.5 ? 'surprise' : 'happy');
   }
-  if (G.S.weather !== 'snow' || G.cut) return;
+  if (skyIn(mapNow(), G.S.weather) !== 'snow' || G.cut) return;
   const kids = NPCRT.filter((n) => KIDS.includes(n.id) && outside(n) && G.talking !== n.id).map((n) => ({ n, map: n.map, ...tileOf(n.x, n.y) }));
   if ((next -= dt) <= 0 && kids.length > 1) {
     next = SNOWBALL.every[0] + roll() * (SNOWBALL.every[1] - SNOWBALL.every[0]);
