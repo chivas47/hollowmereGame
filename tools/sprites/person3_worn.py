@@ -10,6 +10,8 @@
 #                             Trims and buttons (cream, brass) are ink, bare skin is skin, the cloth its outfit's layer.
 #   art/person3/shirts/<name>.png    249: the same for a shirt (shirt_draft.SHIRTS): trims ink, the vest's sleeves a layer
 #                             of their own (sleeve), the rest the shirt colour. Drawn under the outfits.
+#   art/person3/footwear/<name>.png  265: the same for a pair of shoes (footwear_draft.FOOTWEAR): its ramp the shoe colour,
+#                             bare toes skin, the rest (steel, embers, spikes) ink. Drawn over trousers, under a dress.
 #   the child and the body types: the adult's bald frames cut and reshaped by child_draft and body_types_draft's rules,
 #                             so whatever is worn on the body (outfits, the satchel) follows a body type the same way.
 # Hats, extras and jewels are drawn at the stand and placed in every frame where the head is (its bob and seat); the
@@ -17,7 +19,7 @@
 import os
 from PIL import Image
 import person_full as P
-import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt_draft as SHIRTS, jacket_draft as JACKETS, legwear_draft as LEGWEAR, body_types_draft as TYPES, child_draft as CHILD
+import hat_draft as HATS, extras_draft as EXTRAS, outfit_draft as OUTFITS, shirt_draft as SHIRTS, jacket_draft as JACKETS, legwear_draft as LEGWEAR, footwear_draft as FOOTWEAR, body_types_draft as TYPES, child_draft as CHILD
 
 W, H = P.W, P.H
 ART = os.path.join(P.ROOT, 'art', 'person3')
@@ -104,6 +106,16 @@ def shirts(body):
         out[f'top:{name}'] = {view: [{q: ('ink' if p[:3] in fixed or P.lum(p) < 26 else 'sleeve' if p[:3] in sleeve else 'shirt', p)
                                       for q, p in diff(P.cell(sheet, c, P.ART_ROW[view]), P.cell(body, c, P.ART_ROW[view])).items()}
                                      for c in range(P.SEAT_COL + 1)] for view in P.VIEWS}
+    return out
+
+def footwear(body):
+    """265: {f'shoes:{name}': {view: [px per column]}} from art/person3/footwear/<name>.png"""
+    out = {}
+    for name, s in FOOTWEAR.FOOTWEAR.items():
+        sheet = Image.open(os.path.join(ART, 'footwear', f'{name}.png')).convert('RGBA')
+        kind = {**{c: 'shoes' for c in s['ramp']}, **{c: 'skin' for c in FOOTWEAR.SKIN.values()}}
+        out[f'shoes:{name}'] = {view: [{q: (kind.get(p[:3], 'ink'), p) for q, p in diff(P.cell(sheet, c, P.ART_ROW[view]), P.cell(body, c, P.ART_ROW[view])).items()}
+                                       for c in range(P.SEAT_COL + 1)] for view in P.VIEWS}
     return out
 
 def frame_lines(px, dy):

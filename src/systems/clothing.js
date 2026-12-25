@@ -38,7 +38,7 @@ export function outfitPal(profile, outfit = {}) {
   if (jacket?.style) Object.assign(pal, { jacket: jacket.style, acc: pieceColor(outfit.jacket), accPattern: piecePattern(outfit.jacket) });
   const legs = DRESSES.includes(pants?.style) ? 'shirt' : 'pants';   // a dress colours (and patterns) the shirt too
   if (pants) Object.assign(pal, { [legs]: pieceColor(outfit.pants), [`${legs}Pattern`]: piecePattern(outfit.pants) }, pants.style ? { outfit: pants.style } : {});
-  if (CLOTHES[outfit.shoes]) pal.shoes = pieceColor(outfit.shoes);
+  if (CLOTHES[outfit.shoes]) Object.assign(pal, { shoes: pieceColor(outfit.shoes), footwear: CLOTHES[outfit.shoes].style });   // 265: its own cut
   const acc = CLOTHES[outfit.accessory];
   if (acc?.kind) pal[acc.kind] = pieceColor(outfit.accessory);   // v225: a scarf or a satchel
   if (outfit.hat === null) { pal.hat = null; }
