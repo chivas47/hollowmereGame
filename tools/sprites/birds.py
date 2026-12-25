@@ -104,6 +104,8 @@ SPECIES = {
   'lorikeet':  ('parrot', dict(C='#3c74dc', X='#3c74dc', H='#4c8cec', G='#f0c838', N='#e8cc40', W='#3ca858', S='#e8cc40', F='#2a7c4c', T='#2f8c50', U='#3ca858', R='#ec5430', L='#3a60b8', B='#ee5a34', b='#c03c24', K='#77706c')),
   # sandy, a dark mask with a pale brow, speckled wings, a nodding plume
   'quail':     ('quail', dict(C='#9a5c38', X='#3a2c28', H='#f0e2c4', G='#3a2c28', N='#a88058', W='#b48c60', S='#f2e4c4', F='#80603f', T='#7a5a3c', P='#33262a', R='#bcae9c', L='#d8c098', B='#c89858', K='#a87c58')),
+  # 274: the island's trail
+  'scarlet':   ('parrot', dict(C='#d8382c', X='#d8382c', H='#e84c3a', G='#f0c838', N='#d8382c', W='#e0b83a', S='#f0c838', F='#2e6ed0', T='#b02c28', U='#c03028', R='#e84c3a', L='#f08058', B='#e8d8b8', b='#5a4c40', K='#77706c')),
 }
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))

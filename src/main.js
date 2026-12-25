@@ -141,9 +141,11 @@ import './systems/challenges.js';
 import './systems/desert.js';
 import './systems/dunewinds.js';   // 272: the wind, the lost wagon and the surveyor's pages
 import './systems/sunstair.js';   // 272: the twelve halls under the vault
-import './systems/dunes.js';   // 271: the sands beyond the coach's end, the three discs and the Sun Vault
+import './systems/dunes.js';   // 276: the sands beyond the coach's end, the three discs and the Sun Vault
 import './systems/island.js';
 import './systems/nuts.js';
+import './systems/isle.js';   // 271
+import './systems/jungle.js';   // 275
 import './systems/museum.js';
 import './systems/market.js';   // v69
 import './systems/theatre.js';   // v70
@@ -224,6 +226,7 @@ import './ui/restoration.js';
 import './ui/desert.js';
 import './ui/island.js';
 import './ui/nuts.js';
+import './ui/isle.js';   // 271
 import './ui/museum.js';
 import './ui/market.js';
 import './ui/theatre.js';

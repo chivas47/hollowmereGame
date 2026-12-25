@@ -15,3 +15,16 @@ export const LAND = {
 // storey: a second one stands back this far from the edge, where the ground of it rises (over: of 1, higher is
 // rarer), and nowhere narrow (wide: of 1, higher keeps only broader ones).
 export const RIDGE = { round: 4, wander: 0.075, storey: { back: 11, round: 6, wide: 0.62, over: 0.47, across: 46, down: 30 }, litter: 0.16 };
+// Roadmap 277: the landmarks. A cell is w x h px, its first at (x, y); foot is the point of it that stands on the ground,
+// over the middle of what stops you.
+export const MARKS = {
+  gate: { sheet: 'dunes-gate', w: 208, h: 128, foot: [104, 122], sockets: [[-15, -29], [0, -29], [15, -29]] },   // shut, open; the sockets from its foot
+  discs: { sheet: 'dunes-gate', y: 128, w: 12, h: 12, foot: [6, 6], order: ['court', 'ribs', 'sisters'] },
+  ruins: { sheet: 'dunes-ruins', w: 24, h: 48, foot: [12, 45], open: [0, 1, 2, 3], roofed: [4, 4, 5] },
+  ribs: { sheet: 'dunes-ribs', w: 48, h: 80, foot: [14, 75], each: 5 },   // the far row, then the near one
+  skull: { sheet: 'dunes-ribs', y: 80, w: 112, h: 96, foot: [69, 90] },   // the disc in its eye, then gone
+  spine: { sheet: 'dunes-ribs', x: 224, y: 80, w: 24, h: 16, foot: [12, 13], count: 3 },
+  sisters: { sheet: 'dunes-sisters', w: 40, h: 72, foot: [18, 67] },   // eldest, middle, youngest
+  rest: { sheet: 'dunes-sisters', x: 120, y: 40, w: 40, h: 32, foot: [20, 27] },
+  wagon: { sheet: 'dunes-wagon', w: 72, h: 64, foot: [34, 59] },   // laden, laden with its rags blown, searched, searched and blown
+};

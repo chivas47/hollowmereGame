@@ -905,6 +905,8 @@ Buildings (v98): every building whose door used to open a menu has an inside, la
 
 Cottages (v76): all eleven cottages can be entered from the front (the middle of the bottom row), 8:00 to 20:00 (Stardew's door hours), or at any hour with 2 hearts for the person who lives there. Shut during festival hours. Inside (v97): each cottage is a whole house laid out for the person who lives there: several rooms with their own wallpaper and floors, furniture at its real size and placed the way a home is used (beds against walls with a nightstand, chairs facing tables, seating around a hearth or a rug, kitchens along a wall under windows), and their trade and tastes in everything (Ines's honey room, Bram's workshop you enter through, Odile's nets, Tavi's maps, Nell's seedlings and cold miner's lamp, Rook's boat shop, Esme's studio, Kit's scrap, Lio's music room, Pell's books, Juno's sorting cubbies). Facing any piece, on the floor or on a wall, gives its own line. Windows go dusky and dark with the hour. The owner is home at their spot at night and before they go out. Shopkeepers live over their shops, Hale at the lodge and the Lamplighter in the sewer: no inside to visit, so they are out of sight while home.
 
+From outside (roadmap 271) each house is its owner's: a straw hive, a boat turned over, a red barn, a railway halt and so on, eighteen in all (art/buildings/). Homes of more than one have a bed for each couple; Pip has their own room.
+
 The social menu (v48, F or a click on the neighbours panel): hearts, role, birthday, whether you talked and gave a gift today, and every taste you have learned by giving gifts.
 
 Mail (v48, data/mail.js): letters arrive in the morning and wait in the mailbox on the farmhouse front (its flag is up). Bram's welcome (new farms only), Fenn's notice at the start of each season, and each neighbour writes at 4 and 7 hearts with a gift: Ines 3 honey and a honey cake, Bram 10 hardwood and 2 quarry snacks, Odile 20 bait and a wrapped fish, Tavi 2 glade mint and 2 trail buns (Stardew's neighbours mail gifts as friendship grows).
@@ -1936,6 +1938,23 @@ Stardew by role, original names. Data in `data/museum.js`.
 
 The wishfruit from the museum is a sixth source (Stardew has seven stardrops).
 
+## The island grown (274)
+
+Role: Stardew's island as a whole, a late area worth going back to. Map 60 x 44 (was 24 x 16; the landing kept in its corner), dig site 36 x 24. It is Summer there all year: no snow, summer music of the leaves, palms (data/maps.js `warm`, `palms`; data/weather.js `seasonIn`, `skyIn`).
+
+| Thing | Numbers | Stardew counterpart |
+| --- | --- | --- |
+| Tide | the islet's stones are bare 1 pm to 6 pm, and wait for anyone still out there | none; ours |
+| Pilots' Court | four stone birds, turned a quarter a press; all four right opens it: 5 nuts, 2 Hollow amber, 1 frost tear, once | the island's larger puzzles, 5 walnuts |
+| The pilot's log | 5 pages in tins: 3 nuts, and Rook's boat is free from then on | the journal scraps |
+| Sights | all 10 on the island and the dig site read: 2 nuts | small finds, 1 to 3 walnuts |
+| Daily trail | six routes, by day; 1 nut and one of firewort (4 in 14), milk husk (4), moon orchid (3), geode (2), Hollow amber (1) | repeatable walnuts for the shop |
+| Camp | 20 nuts; sleep there and wake there at 6 am. Passing out still takes you home | the island farmhouse, 20 walnuts |
+| Forage | 8 a day east of the landing: milk husk 100g, moon orchid 80g, firewort root 60g | coconut 100g, summer flowers, ginger 60g |
+| Fish | firefin 100g, lantern ray 180g, any season, only here, with the sea's summer fish | lionfish 100g, stingray 180g |
+
+Nuts found once (data/nuts.js NUT_SOURCES, which Tuppence reads out): beach digs 8, crops 5, fish 3, four puzzles 2 each, the court 5, the log 3, sights 2, the peak 7, the dig site 3: 44. What can be had before the bridge covers the bridge and the peak (tests/island.test.mjs).
+
 ## The Smoke Peak and the island's puzzles (v67)
 
 The island's dungeon (Stardew's volcano dungeon by role; Nuno chose to run it on the mine engine). A cave mouth at the top of the island; the parrot opens it for 5 nuts. Ten floors, rebuilt each visit like the Hollow's: 6% lava (solid), rocks 20% cinder, 8% umbrite, 12% gold, the rest stone; the Ember Vent's monsters at strength 100 + 3 per floor (between the cavern and the vent), 7 to 12 per floor; loot chests as in the cavern. Floors 2, 4, 6 and 8 give a nut with their first ladder; floor 10, the summit, is a quiet room with a cache of 3 nuts. The ladder up, or fainting, brings you out at the cave mouth.
@@ -1949,18 +1968,18 @@ Hidden puzzles, 2 nuts each, once (Stardew's island puzzles give 1 to 5 walnuts)
 | The altar | east of the pond | leave a gleamfruit on it |
 | The lantern | south of the path | light it with 1 coal after 8:00 pm |
 
-With 27c, the island holds 30 nuts: the bridge takes 10, the peak 5, the rest goes to the trader.
+274: 44 nuts are found once (the table under The island grown); the bridge takes 10, the peak 5, the camp 20, and the daily trail gives one more a day.
 
 ## Tide nuts (v66)
 
 The island's own currency, found and never bought (Stardew's golden walnuts; Nuno chose a found nut). Each source gives its nuts once:
 
-- 4 hidden dig spots on the island beach (a small cross in the sand): dig with the hoe, 1 nut each.
+- 8 hidden dig spots on the island's sand (274; was 4) (a small cross in the sand): dig with the hoe, 1 nut each.
 - The first harvest of each of 5 different crops on the island farm, 1 nut each.
 - The first 3 fish caught in the island's waters (sea fish), 1 nut each.
 - The dig site's first 3 digs, 1 nut each.
 
-Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 4 fresh dig spots each morning give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
+Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 6 fresh dig spots each morning (274; was 4) give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
 
 ## The island (v65)
 
@@ -1975,7 +1994,7 @@ Once the old wing is restored, a coach leaves from the east end of the town lane
 - The Gilded Dune, a casino (Stardew's Club; Nuno chose to include it): club coins at 100 for 1,000g, never bought back. The slot machine takes bets of 10 or 100: three cherries pay 4 times the bet, bells 10, stars 18, moons 40, sevens 100, and two cherries 1.5; it returns about 93% of what goes in. The prize counter: the dealer's hat (8,000 coins, once), 20 strong growth tonic (1,000), 20 heirloom boosters (1,500), a gem copier (12,000).
 - An oasis pond with two desert fish, any season: the dune darter (75g, difficulty 3) and the stinger carp (150g, difficulty 5), Stardew's sandfish and scorpion carp.
 
-### The open sands and the Sun Vault (roadmap 271)
+### The open sands and the Sun Vault (roadmap 276)
 
 The map is 72 x 48 (data/dunes.js); the old 24 x 16 screen is its north-west corner, tile for tile, and no creature comes in there. East and south of it, in any order:
 
@@ -2368,7 +2387,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 Balance warnings from tools/balance.mjs are information only since v11: values follow the Stardew scale instead of being tuned to the checks. Latest run (strategy full, 2 years, 5 runs, v12): about 989,000g at the end (+40% from the greenhouse); crops are 55% of income; the greenhouse is bought around Summer 16 of year 1.
 
 - v65: the balance bot does not repair the boat or farm the island yet; island crops are not watered by rain (only the farm's soil is).
-- v64: the coach needs the whole old wing restored (or bought from Ashgrove), which the balance bot rarely manages, so it never visits the dunes, nor (271) their forage, digs, caches or vault, so their gold is in no report (the vault once, about 5,100g; a cache, a few hundred a week); it also never buys the Oasis's seeds in town. Adding a crop shifts the simulator's random draws (mixed seeds), so its report moves by about 1% with no change in play.
+- v64: the coach needs the whole old wing restored (or bought from Ashgrove), which the balance bot rarely manages, so it never visits the dunes, nor (276) their forage, digs, caches or vault, so their gold is in no report (the vault once, about 5,100g; a cache, a few hundred a week); it also never buys the Oasis's seeds in town. Adding a crop shifts the simulator's random draws (mixed seeds), so its report moves by about 1% with no change in play.
 - v63 (simulator only): the farm has room for the full field and every building (about 175 free tiles outdoors, and the shed holds machines inside); the bot was the one running out, by putting every machine outdoors and by giving up on a building when clearing debris for one spot freed another. It now buys the shed after the greenhouse and puts its machines inside, and buildings skipped for lack of room fell from about 3 a run to 0.4.
 - v62: in the simulator the bot takes Sable's challenges when its bag holds a third of one and spends its moonstones on heirloom boosters, but by the second year its field already holds rich boosters (they stay in the soil), so the moonstones buy it nothing: the challenges cost it about 3% of its gold (crops handed in instead of sold). That is the trade a player makes for the shop's rare items.
 - v61: orders pay gold and a heart rather than Stardew's mix of gold, recipes and items; the friendship is our choice. Fixed in v61: since v49 a request from one of the twelve later villagers (no note text) crashed the quest board; they all have notes now, with a fallback line for any new villager. In the simulator the bot takes an order when its bag already holds a third of it, keeps those items back from shipping and hands them in at the board.

@@ -16,8 +16,37 @@ const CROWNS = [
   [[0.52, 0.44, 0.33], [0.27, 0.38, 0.24], [0.74, 0.36, 0.24], [0.54, 0.22, 0.22], [0.22, 0.58, 0.17], [0.78, 0.58, 0.17]],
 ];
 
+// 274: a tall palm: a ringed trunk leaning into its curve, long fronds arching out and down, blossom at the heart.
+function palmBrushes(size, look, p, shine) {
+  const { w, h } = ELDER[size], b = new Brush(w, h), glow = new Brush(w, h), side = look ? -1 : 1, foot = h - 2;
+  const cx = w / 2 + side * (size === 'grand' ? 3 : 2), cy = Math.round(h * 0.34), bark = ['#4a3620', '#7a5e3c', '#a08258', '#c4a878'], half = size === 'grand' ? 3 : 2;
+  const trunk = (y) => { const k = (y - cy) / (foot - cy); return cx - side * Math.sin(k * 1.5) * (size === 'grand' ? 5 : 4); };
+  for (let y = cy; y <= foot; y++) {
+    const x = Math.round(trunk(y)), wide = half + (y > foot - 3 ? y - foot + 3 : 0);
+    for (let i = -wide; i < wide; i++) b.dot(x + i, y, bark[y % 4 === 0 ? (i < 0 ? 1 : 0) : i < -wide + 1 ? 2 : i < 0 ? 3 : i < wide - 1 ? 2 : 1]);
+  }
+  const tones = [mix(p.trd, '#101c26', 0.35), p.trd, p.tr, p.trl, mix(p.trl, shine.leaf, 0.5)], R = rng(look * 57 + w), reach = w * 0.5 - 1;
+  const arcs = [[-0.95, 0.5], [0.95, 0.5], [-0.7, 0.8], [0.72, 0.82], [-1, 0.12], [1, 0.1], [-0.72, -0.28], [0.74, -0.3], [-0.3, -0.42], [0.28, -0.44], [-0.32, 0.86], [0.3, 0.9]];
+  arcs.forEach(([ex, ey], n) => {   // the drooping ones first, the raised ones over them
+    const tx = cx + ex * reach, ty = cy + ey * h * 0.36, mx = cx + ex * reach * 0.55, my = cy + Math.min(ey, 0.1) * h * 0.2 - h * 0.17, back = n < 4 || n > 9;
+    for (let i = 0; i <= 34; i++) {
+      const t = i / 34, u = 1 - t, x = u * u * cx + 2 * u * t * mx + t * t * tx, y = u * u * cy + 2 * u * t * my + t * t * ty, leaf = Math.round((1 - Math.abs(t - 0.45) * 1.6) * (size === 'grand' ? 6 : 4.4));
+      for (let k = 1; k <= leaf; k++) if ((i + k) % 3) b.dot(Math.round(x + (ex > 0 ? -k * 0.35 : k * 0.35)), Math.round(y + k), tones[back ? (k > leaf - 2 ? 0 : 1) : k > leaf - 2 ? 1 : k > 2 ? 2 : 3]);
+      b.dot(Math.round(x), Math.round(y), tones[back ? 2 : 4]);
+      if (!back) b.dot(Math.round(x), Math.round(y) - 1, tones[3]);
+    }
+    if (n % 3 === look) { const x = Math.round((cx + tx) / 2 + (cx - tx) * 0.1), y = Math.round(my * 0.5 + ty * 0.25 + cy * 0.25); if (b.at(x, y)) glow.dot(x, y, shine.core).dots([[x - 1, y], [x + 1, y], [x, y + 1]], shine.mid); }
+  });
+  for (const [x, y] of [[-3, 1], [0, 2], [2, 0]]) b.ball(Math.round(cx) + x, cy + y + 1, 2, 2.2, ['#4e3018', '#7a4e28', '#a87440']);
+  glow.dots([[Math.round(cx) - 3, cy], [Math.round(cx) + 2, cy]], shine.mid);
+  for (let y = foot - 4; y > cy + 6; y -= 5 + Math.floor(R() * 3)) glow.dot(Math.round(trunk(y)), y, shine.mid);
+  b.outline(0.5);
+  return { tree: b, glow };
+}
+
 // The two pictures of a look: { tree, glow } brushes. p: the season's palette; shine: the zone's glow.
 export function elderBrushes(size, look, p, shine) {
+  if (p.palm && look < 2) return palmBrushes(size, look, p, shine);
   const { w, h } = ELDER[size], b = new Brush(w, h), glow = new Brush(w, h), R = rng(look * 131 + w), cx = w / 2;
   const half = size === 'grand' ? 6 : 4, top = Math.round(h * 0.55), foot = h - 2;
   // trunk: flared at the foot, lit from the left, with roots reaching out
@@ -65,7 +94,7 @@ export function elderBrushes(size, look, p, shine) {
 const stamps = new Map();
 const canvas = (b) => { const cv = Object.assign(document.createElement('canvas'), { width: b.w, height: b.h }); b.paint(cv.getContext('2d'), 0, 0); return cv; };
 export function elderStamp(size, look, p, shine) {
-  const key = `${size}${look}|${p.tr}|${p.snow ? 1 : 0}|${shine.mid}`;
+  const key = `${size}${look}|${p.palm ? 'palm' : ''}${p.tr}|${p.snow ? 1 : 0}|${shine.mid}`;
   let s = stamps.get(key);
   if (!s) {
     const { tree, glow } = elderBrushes(size, look, p, shine);

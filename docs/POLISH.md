@@ -206,12 +206,12 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 148 | 3 | Dunes, ridges | A third of most screens is one flat tan with square, tile-sized corners and a face one tile high, with no edge on the north and west: they read as cardboard, not rock. | desert art review, 25 December 2026 | fixed: 273 |
 | 149 | 3 | Dunes, the sand | It is the beach's ground texture with the same grey scribbles and lawn-green tufts: no ripples, slopes or bare stretches, so nothing says dune, and the open sand looks empty. | desert art review, 25 December 2026 | fixed: 273 |
 | 150 | 3 | Dunes, palms | One tile tall, shorter than the farmer, a flat umbrella of leaves with no outline: they read as shrubs. | desert art review, 25 December 2026 | fixed: 273 |
-| 151 | 3 | Dunes, the Buried Gate | The biggest landmark is a black hole with a stepped edge under a blank gold disc, in a few flat tones. | desert art review, 25 December 2026 |
-| 152 | 3 | Dunes and Sun Vault, old masonry | One stamped block, chip and all, makes every ruin, wall and pillar; its courses do not line up, and a pillar is a crate. | desert art review, 25 December 2026 |
-| 153 | 3 | Dunes, the Ribs | The skull is a pale blob with a square eye and pegs for teeth; the ten ribs are one drawing at a few heights. | desert art review, 25 December 2026 |
+| 151 | 3 | Dunes, the Buried Gate | The biggest landmark is a black hole with a stepped edge under a blank gold disc, in a few flat tones. | desert art review, 25 December 2026 | fixed: 277 |
+| 152 | 3 | Dunes and Sun Vault, old masonry | One stamped block, chip and all, makes every ruin, wall and pillar; its courses do not line up, and a pillar is a crate. | desert art review, 25 December 2026 | fixed: 277 |
+| 153 | 3 | Dunes, the Ribs | The skull is a pale blob with a square eye and pegs for teeth; the ten ribs are one drawing at a few heights. | desert art review, 25 December 2026 | fixed: 277 |
 | 154 | 3 | Mirror Court, vault, Sunless Stair: the mirrors | The piece every puzzle turns on reads as a plank: no plate, no shine, and little to tell its two turns apart by. | desert art review, 25 December 2026 |
 | 155 | 3 | Mirror Court, vault, Sunless Stair: eyes and sun slot | Lit, an eye and the sun slot are nearly the same pale square; an eye does not look like an eye. | desert art review, 25 December 2026 |
 | 156 | 3 | Sun Vault and Sunless Stair | Walls and floor are the Buried Streets' own; nothing in the room speaks of the sun, and the hoard is one small chest. | desert art review, 25 December 2026 |
-| 157 | 3 | Dunes, the lost wagon | Brown on brown with no outline; the bed, load and wheel run together. | desert art review, 25 December 2026 |
-| 158 | 3 | Dunes, the Three Sisters and the Far Well's stone | Three near-identical grey posts, though the story gives each a character; the resting stone is a grey box with a teal square. | desert art review, 25 December 2026 |
+| 157 | 3 | Dunes, the lost wagon | Brown on brown with no outline; the bed, load and wheel run together. | desert art review, 25 December 2026 | fixed: 277 |
+| 158 | 3 | Dunes, the Three Sisters and the Far Well's stone | Three near-identical grey posts, though the story gives each a character; the resting stone is a grey box with a teal square. | desert art review, 25 December 2026 | fixed: 277 |
 | 159 | 2 | Dunes, a chest in a nook | It stands on a square of pale sand that does not match the ridge around it. | desert art review, 25 December 2026 | fixed: 273 |

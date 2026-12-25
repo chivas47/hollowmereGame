@@ -1,11 +1,11 @@
-# Editable art: people and monsters
+# Editable art: people, monsters, guardians and buildings
 
-The people (the farmer, every neighbour, the child) and the monsters are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit `assets/sprites/person3.png` or `monsters.png` directly: the next build overwrites them.
+The people (the farmer, every neighbour, the child), the monsters, the guardians and every building outdoors are drawn here, as ordinary PNG files you can open in any pixel editor: Aseprite, LibreSprite, Pixelorama, Piskel, GIMP, Krita or Photoshop. A build script turns them into the game's sprite sheets in `assets/sprites/`. Never edit those sheets (`person3-*.png`, `monsters.png`, `guardians.png`, `buildings*.png`) directly: the next build overwrites them.
 
 ## The loop
 
-1. People and monsters are full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`.
-2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames). Zoom in a lot; one pixel is one game pixel.
+1. All of it is full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`, guardians in `art/guardians/`, buildings in `art/buildings/`.
+2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames, a building's by whole tiles). Zoom in a lot; one pixel is one game pixel.
 3. Rebuild, from the repository's root (needs Python 3 and Pillow, `pip install pillow`). One command, whatever you changed:
 
 ```bash
@@ -18,10 +18,10 @@ python3 tools/sprites/build_art.py
 
 ## What a change can and cannot break (roadmap 267)
 
-- **Repaint anything:** any sheet in `assets/sprites/` that is not built from here (animals, buildings, terrain, gear...) is painted directly, and `build_art.py` checks it too.
+- **Repaint anything:** any sheet in `assets/sprites/` that is not built from here (animals, terrain, gear...) is painted directly, and `build_art.py` checks it too.
 - **Your painting is kept.** The scripts that first drew a sheet, a guardian's strip included, will not draw over one you have painted since: they say `kept`. `--overwrite-painted` replaces it on purpose. `art/sheets.json` is how they know; the build writes it, never edit it.
 - **Keep the canvas size.** Sheets are cut up by place. A sheet saved at another size is refused; if the game's layout changed with it, pass `--resized`.
-- **What the game needs to know of a drawing is measured from it:** how high a guardian stands, how wide it is to hit, how many frames a monster has.
+- **What the game needs to know of a drawing is measured from it:** how high a guardian stands, how wide it is to hit, how many frames a monster has, where a house's windows, chimney and clock are.
 - `tools/sprites/try_edits.py` makes these edits in a copy of the repository, in CI, so that this stays true.
 
 ## People at 24 x 32: `art/person3/` (roadmap 183)
@@ -118,6 +118,49 @@ Four ordinary pictures in `assets/sprites/`, full colour and drawn as painted. P
 
 `tools/sprites/dunes_land.py` drew the first ones and keeps any you have painted since. How round the ridges are, how tall their storeys stand and what lies on them: `src/data/dunesLand.js`.
 
+## The Dunes' landmarks (roadmap 277)
+
+Five more pictures of the same kind. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+| File | What it is |
+| --- | --- |
+| `dunes-gate.png` | the Buried Gate, 208 x 128, shut and then open. Under them three discs, 12 x 12 (day, bone, deep), laid in the door's sockets as they are found |
+| `dunes-ruins.png` | old columns, 24 x 48 each: three broken ones and a fallen one for the open sand, then a whole one and a stump for the halls below |
+| `dunes-ribs.png` | ten ribs, 48 x 80 each: the far five, then the near five. Under them the skull, 112 x 96, with the disc in its eye and without, and three knobs of backbone, 24 x 16 |
+| `dunes-sisters.png` | the eldest (looks east), the middle one (at her feet), the youngest (north), 40 x 72 each; bottom right, the Far Well's stone, 40 x 32 |
+| `dunes-wagon.png` | the lost wagon, 72 x 64 each: laden, laden with its rags blown, searched, searched and blown |
+
+Each stands on one point of its cell, `foot` in `MARKS` (`src/data/dunesLand.js`): keep its base there, or move the number with it. The sand against its foot is part of the picture; the shadow on the ground is not. Whoever walks behind one is seen through it, read off the painted pixels themselves. `tools/sprites/dunes_marks.py` drew the first ones and keeps any you have painted since.
+
+## Buildings: `art/buildings/` (roadmap 271)
+
+One picture per building, drawn exactly as painted: `cottage.<neighbour>.png`, `storefront.<shop>.png`, `house.png` (the farmhouse), `barn.barn.4x2.png` and so on; `scaffold.*` is each farm building going up. This is the only place a building is drawn: repaint it, run the build, and everything about it follows.
+
+Each file is **four frames of the same size, side by side**:
+
+| Frame | What to paint |
+| --- | --- |
+| 1 summer | the building (also spring and autumn) |
+| 2 winter | the same in snow |
+| 3 night | only the glass, in the colours it glows, everything else clear. Each separate patch is one window: it casts light on the ground after dusk, and is shuttered in a storm (homes and the lodge) |
+| 4 marks | what moves on it, in these exact colours; leave it clear if nothing does |
+
+| Mark | Colour | What the game does there |
+| --- | --- | --- |
+| one pixel | magenta `#ff00ff` | the top of the chimney: smoke rises from it |
+| an upright line | cyan `#00ffff` | a clock: the bottom pixel is its middle and the line its minute hand at twelve. Paint the dial without hands |
+| one pixel | yellow `#ffff00` | the hub a mill's sails turn on. Paint the mill without sails |
+| upright lines | green `#00ff00` | falling water, from top to bottom |
+| two pixels | blue `#0000ff` | the left and right ends of a basin's water |
+| single pixels | orange `#ff8000` | the farmhouse's four reckoning lamps: the top left corner of each (4 wide, 6 tall) |
+
+- **Where it stands:** the corner of the building's first tile is at (16, 48) of each frame, so set your editor's grid to 16 px: one clear tile to the left, three above for the roof. A cottage's walls are the three by two tiles from there, its door in the middle of the bottom row.
+- **Room to grow:** add whole tiles to the right or the bottom of all four frames. What stands in the way of people does not change with the picture: that is the map (`src/data/maps.js`).
+- **The shadow** on the ground is see-through black and is kept. Any other see-through pixel is made solid or clear.
+- **It is refused, with the pixel named,** if a frame is missing or of another size, a window is lit where the building is not, or a mark is in another colour.
+- **A new building** needs a picture named after its key (`buildingKey` in `src/render/buildings.js`): copy the nearest one. `tests/houses.test.mjs` says which is missing.
+- **See them all:** `node tools/homes_sheet.mjs` draws every neighbour's home in summer, in snow, at night, in a storm and inside, into `polish/homes/`.
+
 ## For whoever works on the scripts
 
-`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.
+`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py`, `monsters.py`, `guardian_sheet.py` and `building_sheet.py` build the sheets and write their layouts to `src/data/` (`personSheet3.js`, `monsterSheet.js`, `guardianSheet.js`, `buildings.js`). `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.

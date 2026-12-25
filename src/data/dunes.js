@@ -1,4 +1,4 @@
-// Roadmap 271: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
+// Roadmap 276: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
 // so it is a game expansion, expand area if needed, does it have fun exploration, does it bring appeal to go there".
 // It was one screen with five things to press. The coach's end stays as it was, tile for tile, in the north-west
 // corner; the sands run on east and south of it, and hold:
@@ -31,11 +31,11 @@ export const DUNES = {
     sisters: { name: 'The Three Sisters', rect: [48, 29, 66, 43], where: 'in the south-east', say: 'Three stones standing apart, as if they had argued.' },
   },
   discs: { court: 'the day disc', ribs: 'the bone disc', sisters: 'the deep disc' },
-  gate: { at: [[36, 19], [37, 19], [38, 19]], stand: { x: 37, y: 20 } },
+  gate: { at: [[36, 19], [37, 19], [38, 19]], walls: [32, 18, 42, 19], stand: { x: 37, y: 20 } },
   rest: [30, 31], pool: [26, 33, 29, 35],
   // Mirrors stand as '/' (0) or '\\' (1). start: how they stand on a new farm. sun: where the beam comes in, going right.
   court: { sun: [53, 12], hours: DAY, mirrors: [[58, 12], [58, 6], [63, 6], [63, 10], [60, 10]], start: [1, 1, 0, 1, 1], eyes: { court: [60, 13] } },
-  ribs: { skull: [[5, 31], [6, 31], [5, 32], [6, 32], [5, 33], [6, 33]], bones: [9, 11, 13, 15, 17], field: [8, 27, 19, 38],
+  ribs: { skull: [[5, 31], [6, 31], [5, 32], [6, 32], [5, 33], [6, 33], [4, 32], [3, 32]], spine: [[9, 32], [11, 32], [13, 32], [15, 32], [17, 32]], bones: [9, 11, 13, 15, 17], field: [8, 27, 19, 38],
     waves: [[['scuttler', 3]], [['scuttler', 2], ['wraith', 2]], [['bull', 1], ['wraith', 2]]] },
   sisters: { dig: [61, 33], stones: [
     { at: [51, 33], name: 'the eldest', text: 'Cut deep, and still sharp: "I am the eldest. I have looked east, straight along the sand, since before there was a road. What we buried lies somewhere on my line."' },

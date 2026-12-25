@@ -27,7 +27,7 @@ import { idlePose, drawIdle, standing, drawFace, faceLift } from '../render/body
 import { faceOf } from './faces.js';   // 180h
 import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
-import { underSky } from '../data/weather.js';
+import { underSky, seasonIn, skyIn } from '../data/weather.js';
 import { today } from '../core/time.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
@@ -114,11 +114,11 @@ function rest(dt) {
 // worn out.
 const ME = 'player', MY_BREATH = 11;
 function felt() {
-  const S = me(), out = underSky(S.map), season = today().season;
+  const S = me(), out = underSky(S.map), season = seasonIn(S.map, today().season), sky = skyIn(S.map, S.weather);
   return {
     every: PLAYER_IDLE.every, not: PLAYER_IDLE.not,
-    cold: out && cold(season, S.weather, S.time), snow: out && S.weather === 'snow',
-    hot: out && season === 'Summer' && S.weather === 'sun' && S.time >= HOT.from * 60 && S.time < HOT.to * 60,
+    cold: out && cold(season, sky, S.time), snow: out && sky === 'snow',
+    hot: out && season === 'Summer' && sky === 'sun' && S.time >= HOT.from * 60 && S.time < HOT.to * 60,
     tired: S.energy < 0.25 * S.maxEnergy,
   };
 }

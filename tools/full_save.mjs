@@ -66,7 +66,7 @@ fill(S.market.bought, { 'cart:bait': 1 }); S.museum = { donated: MUSEUM_ITEMS.sl
 S.islandSoil = { '5,6': { w: true, crop: { type: 'melon', age: 3, dead: false } } }; S.boatFixed = true;
 fill(S.nuts, { have: 7, found: ['5,6'], crops: ['melon'], fish: 3, digDay: day, digs: ['4,5'], siteDigs: 2, bridge: true, bought: ['islandhat'], peak: true, peakDeepest: 6, peakNuts: [5], summit: true, puzzles: ['chimes'], chime: 0, stones: ['2,4'], stonesDay: day });
 fill(S.dusk, { key: true, door: true, blade: true, pieces: [...PIECE_KEYS], barrowChest: true, cata: { sconces: [0, 2], levers: true, brazier: true, gallery: true, waves: true, boss: true }, briar: { fire: true, roots: ROOT_KEYS.slice(0, 2), boss: true, chest: true, caches: [0, 2] }, yard: Object.fromEntries(Object.keys(freshYard()).map((k) => [k, true])) });
-// 271, 272: the Dunes with the vault done, the Sunless Stair part way and five of the eight pages
+// 276, 272: the Dunes with the vault done, the Sunless Stair part way and five of the eight pages
 { const { freshDunes, DUNES, DISC_KEYS, EYE_KEYS, CHEST_KEYS } = await load('data/dunes'), week = Math.floor((day - 1) / 7);
   S.dunes = { ...freshDunes(), found: Object.keys(DUNES.places), discs: [...DISC_KEYS], court: [0, 0, 1, 0, 0], mirrors: [0, 0, 0, 0, 0], gate: true, eyes: [...EYE_KEYS], beaten: true, chests: [...CHEST_KEYS], token: true, truth: false, pages: 5, wagon: day - 5, digDay: day, digs: ['14,24'], week, nook: 3, taken: true };
   S.sunstair = { best: 4, week, chests: [3], king: false }; fill(S.bag, { pricklefruit: 3, dunedate: 2 }); }

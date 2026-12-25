@@ -4,15 +4,16 @@
 // functions for the tests; the drawing uses render/villageWeather.js. Drawn only, never saved.
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { addLayer, addEntities } from '../core/registry.js';
+import { addLayer } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, SOLID } from '../data/maps.js';
-import { NIGHT_LIGHTS } from '../data/atmosphere.js';
+import { marksOf, onBuilding } from '../render/buildings.js';
 import { RAIN_WEATHERS } from '../data/schedules.js';
 import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeather.js';
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
 import { rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 271
 
 const wet = (w) => RAIN_WEATHERS.includes(w);
 // Washing is out: a dry day, in the daytime.
@@ -50,19 +51,12 @@ const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 
 // Puddles, on the ground under everyone.
 addLayer(6, (c) => {
-  if (!outdoors() || today().season === 'Winter' || !puddly(G.S.weather, G.S.lastWeather, G.S.time)) return;
+  if (!outdoors() || seasonIn(mapNow(), today().season) === 'Winter' || !puddly(G.S.weather, G.S.lastWeather, G.S.time)) return;
   const t = performance.now() / 1000, raining = wet(G.S.weather);
   for (const p of puddlesOn(mapNow())) drawPuddle(c, p.x, p.y, p.w, raining ? ((t / PUDDLES.rings + p.beat) % 1) : null);
 });
 
-// Cottages on this map with whose they are.
-const cottages = () => (MAPS[mapNow()]?.objects || []).filter((o) => SHUTTERS.arts.includes(o.art));
-
-// Shutters closed in a storm, sorted with the cottage's front wall so people walk in front of them.
-addEntities(() => {
-  if (!outdoors() || !shuttered(G.S.weather)) return [];
-  return cottages().filter((o) => SHUTTERS.arts.includes(o.art) && NIGHT_LIGHTS.windows[o.art]).map((o) => ({
-    y: o.y * T + 30,
-    draw: (c) => { for (const [x, y, w, h] of NIGHT_LIGHTS.windows[o.art].glass) drawShutters(c, o.x * T + x, o.y * T + y, w, h); },
-  }));
+// Shutters closed in a storm.
+onBuilding((o) => SHUTTERS.arts.includes(o.art) && shuttered(G.S.weather), (c, o, X, Y) => {
+  for (const [x, y, w, h] of marksOf(o).glass || []) drawShutters(c, X + x, Y + y, w, h);
 });

@@ -24,7 +24,7 @@ test('every tile has a letter of its own, and says what it is', () => {
     by[d.t] = name;
     assert.ok(d.what, `${name} says what it is`);
     assert.ok(!d.route || ['wall', 'object', 'rock'].includes(d.route), `${name}: route ${d.route}`);
-    assert.ok(!d.under || /^(wall|floor|sand|water|grass:\d+)$/.test(d.under), `${name}: under ${d.under}`);
+    assert.ok(!d.under || /^(wall|floor|sand|water|path|grass:\d+)$/.test(d.under), `${name}: under ${d.under}`);
     for (const k of Object.keys(d)) assert.ok(['t', 'what', 'solid', 'route', 'under'].includes(k), `${name}: no such field, ${k}`);
   }
   assert.equal(TILE_AT[TILE.phone].name, 'phone');

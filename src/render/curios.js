@@ -4,6 +4,8 @@
 import { T } from '../core/constants.js';
 import { Brush } from './brush.js';
 import { r } from './pixel.js';
+import { limb, facets, lump } from './shapes.js';
+import { ISLE_CURIOS, ISLE_FRAMES, drawPicture } from './isle.js';
 
 const WOOD = ['#5c3a20', '#8a5a32', '#b0804a'], HI = '#d0a468', STONE = ['#5e5e64', '#84848a', '#a8a8ac', '#c8c8ca'], WARM = ['#6e6658', '#968c7a', '#b8ae98', '#d4ccb6'];
 const IRON = ['#33363e', '#4e535e', '#7c8290'], PAPER = '#f4ecd8', INK = '#5a5048', RED = ['#7e2c28', '#b8443a', '#de6a56'], BRASS = ['#8a6420', '#c8983a', '#f0cc6a'];
@@ -246,25 +248,30 @@ Object.assign(CURIOS, {
     b.line(23, 16, 32, 11, SALT[1]).line(23, 15, 32, 10, SALT[3]).line(24, 11, 33, 16, SALT[0]).line(24, 10, 33, 15, SALT[2]).dots([[27, 14], [29, 15], [26, 15]], '#c8502a');
     for (const [x, y] of [[3, 14], [42, 13]]) b.r(x, y, 11, 5, SALT[2]).r(x, y, 11, 1, SALT[3]).r(x, y + 4, 11, 1, SALT[0]).r(x + 9, y, 2, 5, '#dcd2bc').dot(x + 10, y + 2, SALT[0]).r(x + 3, y + 2, 4, 1, SALT[1]);
   }, snow: 1 },
-  wreck: { tall: 46, draw(b) {
-    const W = ['#40342a', '#66543f', '#8e7758', '#b49c78'];
-    const rib = (x, h, dir) => { for (let i = 0; i < h; i++) { const d = Math.round(((i / h) ** 2) * 6) * dir; b.r(x + d, 42 - i, 3, 1, W[1]).dot(x + d, 42 - i, W[3]).dot(x + d + 2, 42 - i, W[0]); } };
-    for (const [x, h] of [[13, 25], [23, 32], [57, 31], [67, 22]]) rib(x + 3, h - 4, -1);   // the far side
-    b.r(8, 39, 26, 3, W[1]).r(8, 39, 26, 1, W[2]).r(53, 39, 24, 3, W[1]).r(53, 39, 24, 1, W[2]);   // the keel, broken in the middle
-    for (let i = 0; i < 38; i++) { const x = 9 - Math.round((i / 38) ** 1.6 * 6) + 2; b.r(x, 43 - i, 4, 1, W[2]).dot(x, 43 - i, W[3]).dot(x + 3, 43 - i, W[0]); }   // the stem post
-    for (const [x, h, d] of [[19, 28, 1], [28, 36, 1], [53, 34, 1], [62, 27, 1], [71, 15, 1]]) rib(x - 2, h, d);
-    for (const [x, y, w] of [[9, 30, 17], [8, 34, 24], [57, 33, 18], [60, 28, 9]]) b.r(x, y, w, 3, W[2]).r(x, y, w, 1, W[3]).r(x, y + 2, w, 1, W[0]).dots([[x + 3, y + 1], [x + w - 3, y + 1]], IRON[0]);
-    b.r(3, 8, 9, 5, W[2]).r(3, 8, 9, 1, W[3]).r(4, 10, 6, 1, PAPER);   // what is left of her name
-    b.dots([[12, 41], [13, 40], [24, 41], [56, 40], [57, 41], [66, 41], [75, 40]], '#5a8a4a').dots([[20, 36], [21, 37], [59, 36], [64, 35], [27, 37]], '#dcd4c4');
-    for (const [x, w] of [[5, 12], [18, 9], [28, 8], [52, 10], [66, 12]]) b.r(x, 43, w, 2, '#d8c088').r(x + 1, 42, w - 2, 1, '#ecd8a4');   // sand banked against her
+  wreck: { tall: 50, draw(b) {   // a hull on her side in the sand: the bow whole, planking still on her, ribs open to the sky aft
+    const W = ['#33291f', '#54432f', '#7a6446', '#a08860', '#c8b288'];
+    const rail = (x) => 27 - ((40 - x) / 34) ** 2 * (x < 40 ? 15 : 0) + Math.max(0, x - 44) * 0.18, keel = (x) => 44 - Math.max(0, 16 - x) ** 1.5 * 0.55;
+    for (const [x, h] of [[46, 27], [54, 25], [62, 21], [70, 16]]) limb(b, [[x + 3, 44], [x + 7, 44 - h * 0.5], [x + 5, 44 - h]], 1.2, 0.9, [W[0], W[0], W[1], W[2]], x);   // the far side
+    for (let x = 5; x < 82; x++) { const y0 = Math.round(rail(x)), y1 = Math.round(keel(x)), torn = x > 42 ? Math.round((x - 42) * 0.42 + Math.abs(Math.sin(x * 0.9)) * 4) : 0; for (let y = y0 + torn; y <= y1; y++) { const k = y - y0 + Math.round((x - 40) * 0.04), seam = k % 5 === 4, butt = (x + Math.floor(k / 5) * 11) % 19 === 0; b.dot(x, y, W[seam || butt ? 0 : k % 5 === 0 ? 3 : y > y1 - 5 ? 1 : 2]); } }
+    for (let x = 6; x < 44; x++) b.r(x, Math.round(rail(x)) - 1, 1, 2, W[4]).dot(x, Math.round(rail(x)) + 1, W[1]);   // her rail
+    b.ball(26, 37, 5, 3.6, ['#1a1410', '#1a1410', '#241c16']).line(21, 34, 24, 35, W[4]).line(29, 40, 31, 38, W[3]);   // what sank her
+    limb(b, [[9, 43], [6, 28], [3, 9]], 1.8, 1.4, W.slice(1), 3); limb(b, [[4, 12], [0, 5]], 1.2, 0.8, W.slice(1), 4);   // the stem
+    for (const [x, h] of [[42, 30], [50, 29], [58, 25], [66, 20], [74, 13]]) limb(b, [[x, 45], [x - 3, 45 - h * 0.45], [x + 1, 45 - h]], 1.5, 1, W.slice(1), x);
+    b.line(20, 20, 32, 2, W[1]).line(21, 20, 33, 2, W[3]).line(33, 3, 41, 27, '#8a7a5a').line(32, 3, 12, 17, '#8a7a5a');   // a stump of mast, two stays
+    b.r(9, 21, 10, 4, W[4]).r(9, 24, 10, 1, W[1]).r(11, 22, 6, 1, IRON[0]);   // what is left of her name
+    b.leaves([[14, 42, 2.6], [36, 43, 3], [56, 44, 2.6]], ['#2f5a30', '#4d8040', '#7aa850'], 5).dots([[18, 40], [19, 41], [33, 41], [47, 42], [48, 41], [63, 43]], '#e8e0cc');
+    for (const [x, w] of [[2, 16], [22, 20], [46, 18], [68, 15]]) b.ball(x + w / 2, 47, w / 2, 2.6, ['#c8ac74', '#d8c088', '#ecd8a4']);
   }, snow: 1 },
-  rockpool: { tall: 22, draw(b, s) {
-    const R = ['#4c5058', '#6a7078', '#8c929a', '#b0b6bc'];
-    b.ball(20, 13, 18, 8, R).ball(8, 11, 6, 5, R).ball(33, 12, 5.5, 6, R);
-    b.ball(20, 13, 13, 5, [SEA[0], SEA[0], SEA[1]]).r(11, 11, 8, 1, SEA[2]).r(23, 15, 6, 1, SEA[1]).r(26, 10, 4, 1, '#d8f4f4');
-    b.r(12, 14, 3, 2, '#e0505a').dots([[11, 13], [13, 13], [15, 13]], '#f59a9a').r(28, 13, 2, 2, '#e0505a').dots([[27, 12], [29, 12]], '#f59a9a');   // anemones
-    b.dots([[20, 13], [19, 14], [20, 14], [21, 14], [18, 14], [22, 14], [19, 15], [21, 15]], '#f0943c').dots([[5, 9], [7, 8], [34, 9], [36, 12]], '#dcd8cc');   // a starfish, limpets
-    b.dots([[9, 15], [8, 16], [10, 16], [30, 17], [31, 18], [29, 18]], s === 'Winter' ? '#5a7a6a' : '#5a9a4a');
+  rockpool: { tall: 26, draw(b, s) {   // a ring of rocks of every size, the sea left behind in the middle of it
+    const K = ['#4a4640', '#6c665c', '#8e8778', '#b2aa96', '#d2cab4'], rocks = [[8, 9, 5, 4], [16, 6, 5, 3.6], [25, 6, 5.4, 4], [33, 9, 5, 4.4], [4, 15, 4, 4], [37, 16, 3.6, 4.4], [9, 21, 5.6, 4], [19, 22, 5, 3.4], [28, 22, 5.6, 3.8], [34, 20, 3.8, 3.6]];
+    const lay = (l) => l.forEach(([x, y, rx, ry], i) => facets(b, [0, 0, 39, 25], lump(x, y, rx, ry, i + l.length, 0.14), K, { seed: i * 3 + 4, size: 5, bias: 0.6 + (12 - y) * 0.05 }));
+    lay(rocks.slice(0, 6));
+    for (let y = 8; y < 21; y++) for (let x = 5; x < 37; x++) if (lump(20.5, 14, 14, 6, 9, 0.1)(x, y)) b.dot(x, y, y < 10 ? SEA[0] : (x + y * 2) % 11 === 0 ? SEA[2] : y > 16 ? SEA[1] : lump(20, 14, 8, 3.2, 2)(x, y) ? '#1f5c74' : SEA[0]);
+    b.r(12, 11, 6, 1, '#d8f4f4').r(24, 17, 5, 1, SEA[2]).r(27, 11, 3, 1, '#d8f4f4');
+    for (const [x, y] of [[12, 15], [28, 14]]) b.ball(x, y, 2.4, 1.8, ['#a83048', '#e0505a', '#f59a9a']).dots([[x - 2, y - 2], [x, y - 3], [x + 2, y - 2]], '#ffc0b8');   // anemones
+    b.dots([[20, 12], [20, 13], [18, 14], [19, 14], [20, 14], [21, 14], [22, 14], [19, 15], [21, 15], [18, 16], [22, 16]], '#f0943c').dot(20, 14, '#ffd08a');   // a starfish
+    lay(rocks.slice(6)); b.dots([[7, 8], [9, 9], [34, 8], [10, 20], [29, 21]], '#ece6d6');
+    b.leaves([[5, 18, 2.6], [36, 20, 2.4], [15, 23, 2]], s === 'Winter' ? ['#3f5a4a', '#5a7a6a'] : ['#2f6a34', '#4d8a40', '#7ab054'], 4);
   }, snow: 1 },
   lighthouse: { tall: 98, draw(b, s) {
     const wall = ['#a8a294', '#d8d2c2', '#f0ebde', '#fffdf4'];
@@ -290,6 +297,8 @@ Object.assign(CURIOS, {
     b.r(4, 13, 7, 1, '#ecd8a4').r(13, 13, 8, 1, '#d8c088');
   }, snow: 1 },
 });
+
+for (const [k, [, tall]] of Object.entries(ISLE_CURIOS)) CURIOS[k] = { tall, picture: true };   // 274: the island's, on isle.png
 
 // ---- What moves ----
 const started = {};   // art -> { at, value }: when each was last used
@@ -338,6 +347,7 @@ function stamp(art, season) {
 // How many tiles wide each picture is (as data/vignettes.js w).
 const WIDE = { bone: 3, wall: 2, coach: 3, swing: 2, longtable: 3, skittles: 2, arch: 3, bandstand: 3, castle: 2, boatshed: 4, nets: 2, rowboat: 2, parasol: 2, bonfire: 3, wreck: 5, rockpool: 2, lighthouse: 2 };
 export function curioBrush(art, season) {
+  if (CURIOS[art].picture) return ISLE_FRAMES[art].brush();
   const d = CURIOS[art], b = new Brush((WIDE[art] || 1) * T + 8, d.tall);
   d.draw(b, season);
   if (season === 'Winter' && d.snow !== 0) b.snow(d.snow || 2);
@@ -346,6 +356,6 @@ export function curioBrush(art, season) {
 // Draws a sight whose first tile's top left is (x, y).
 export function drawCurio(c, art, x, y, season) {
   const X = x - 4, Y = y + T - CURIOS[art].tall;
-  c.drawImage(stamp(art, season), X, Y);
+  if (CURIOS[art].picture) drawPicture(c, art, X, Y); else c.drawImage(stamp(art, season), X, Y);
   LIVE[art]?.(c, X, Y, season);
 }

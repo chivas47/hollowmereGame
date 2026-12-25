@@ -27,12 +27,12 @@ const WAYS = [
   { from: 'village', stand: [13, 13], to: 'maze', land: [MAZE.start.x, MAZE.start.y], why: 'maze night (systems/festivals.js)' },
   { from: 'beach', stand: [6, 11], to: 'island', land: [11, 13], why: 'the boat (systems/island.js)' },
   { from: 'island', stand: [11, 13], to: 'beach', land: [6, 11], why: 'the boat home (systems/island.js)' },
-  { from: 'island', stand: [22, 10], to: 'digsite', land: [1, 10], why: 'the bridge (systems/nuts.js)' },
-  { from: 'digsite', stand: [1, 10], to: 'island', land: [22, 10], why: 'the bridge back (systems/nuts.js)' },
+  { from: 'island', stand: [58, 10], to: 'digsite', land: [1, 10], why: 'the bridge (systems/nuts.js)' },
+  { from: 'digsite', stand: [1, 10], to: 'island', land: [58, 10], why: 'the bridge back (systems/nuts.js)' },
   { from: 'mountain', stand: [22, 7], to: 'quarry', land: [1, 7], why: 'the quarry bridge, once mended (systems/quarry.js)' },   // v238
   { from: 'town', stand: [21, 8], to: 'desert', land: [2, 8], why: 'the coach (systems/desert.js)' },
   { from: 'desert', stand: [2, 8], to: 'town', land: [21, 8], why: 'the coach home (systems/desert.js)' },
-  { from: 'desert', stand: [37, 20], to: 'sunvault', land: [17, 27], why: 'the Buried Gate, once its discs are found (systems/dunes.js)' },   // 271
+  { from: 'desert', stand: [37, 20], to: 'sunvault', land: [17, 27], why: 'the Buried Gate, once its discs are found (systems/dunes.js)' },   // 276
   { from: 'sunvault', stand: [21, 3], to: 'sunstair', land: [11, 13], why: 'the stair behind the hoard (systems/sunstair.js)' },   // 272
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [41, 75], why: 'the chapel crypt door, once unlocked (systems/catacombs.js)' },   // 97a
   { from: 'mournfield', stand: [35, 26], to: 'crypt', land: [42, 51], why: 'the chapel crypt door, once the brazier burns (systems/catacombs.js)' },   // 97c

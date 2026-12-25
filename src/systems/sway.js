@@ -14,6 +14,7 @@ import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { washingOut } from './villageWeather.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 271
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 // Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.
@@ -33,9 +34,9 @@ export function tuftsOn(key) {
   return out;
 }
 // Walking into a tuft rustles it (systems/rustle.js); none stand in winter.
-addRustle((mapId, x, y) => today().season !== 'Winter' && tuftsOn(mapId).at.has(`${x},${y}`));
+addRustle((mapId, x, y) => seasonIn(mapId, today().season) !== 'Winter' && tuftsOn(mapId).at.has(`${x},${y}`));
 addLayer(5, (c) => {
-  const { list } = tuftsOn(mapNow()), season = today().season;
+  const { list } = tuftsOn(mapNow()), season = seasonIn(mapNow(), today().season);
   if (!list.length || season === 'Winter') return;
   const p = PAL[season];
   for (const f of list) {

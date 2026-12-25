@@ -41,7 +41,7 @@ export const rarityWeights = (level) => ({ common: 64, uncommon: 24 + level * 0.
 // Drops (Stardew: a mine creature rarely drops a ring or boots; floor chests hold weapons, boots and rings):
 // creature: the share of defeats that drop a piece (an elite's three times); chest: of reward and treasure chests.
 // 254: the item level of drops outside the mines: a low one, but where a boss guards the way (239's measured runs) as
-// strong as the gear it takes to get there: the Hollow's floor 70 for the Briarwild, the Cavern for the catacombs (271: and the same two for the Dunes and the Sun Vault).
+// strong as the gear it takes to get there: the Hollow's floor 70 for the Briarwild, the Cavern for the catacombs (276: and the same two for the Dunes and the Sun Vault).
 export const GROUND_LEVEL = 10;
 export const MAP_LEVEL = Object.freeze({ briarwild: 70, desert: 70, crypt: 100, sunvault: 100, sunstair: 110 });
 export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3, boss: 1 });

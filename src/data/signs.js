@@ -3,7 +3,7 @@
 // (dir), notices are handmade boards with a paper pinned on. {farm} is the player's farm name. A sign with `after`
 // changes its words once that shortcut is cut (data/shortcuts.js). None on the farm: that ground is the player's.
 import { DUSK_SIGNS } from './duskmarch.js';
-import { DUNE_SIGNS } from './dunes.js';   // 271
+import { DUNE_SIGNS } from './dunes.js';   // 276
 import { TILE } from './tiles.js';
 export const SIGN = TILE.sign;
 
@@ -37,6 +37,11 @@ export const SIGNS = {
     { x: 31, y: 12, kind: 'post', dir: 'right', text: 'East: the point and the light. Mind the edge after dark.' },   // 210
     { x: 3, y: 1, kind: 'notice', text: 'No swimming past the rocks. The tide is quicker than you are.' },
   ],
+  island: [   // 274: past the old landing, where the farm's things may stand
+    { x: 23, y: 11, kind: 'post', dir: 'right', text: 'East: the falls, the fig, the old bridge. South, by the sand: the long strand.' },
+    { x: 28, y: 21, kind: 'notice', text: 'The stones to the islet are bare from 1 pm to 6 pm. The rest of the day, admire it from here.' },
+    { x: 42, y: 13, kind: 'post', dir: 'down', text: 'South: the Pilots\' Court. Shut. Ask the birds.' },
+  ],
   railway: [{ x: 1, y: 4, kind: 'post', dir: 'left', text: 'West: the Wilds.' }],
   grove: [{ x: 37, y: 11, kind: 'post', dir: 'right', text: 'East: Brackenwood.' }],
   mere: [   // v160: the plots wait for the lakeside homes (75e)
@@ -52,5 +57,5 @@ export const SIGNS = {
   ],
 };
 // v303: the Duskmarch's signs, at its ways in (data/duskmarch.js).
-for (const [id, list] of Object.entries(DUNE_SIGNS)) (SIGNS[id] ||= []).push(...list);   // 271
+for (const [id, list] of Object.entries(DUNE_SIGNS)) (SIGNS[id] ||= []).push(...list);   // 276
 for (const [id, list] of Object.entries(DUSK_SIGNS)) (SIGNS[id] ||= []).push(...list);

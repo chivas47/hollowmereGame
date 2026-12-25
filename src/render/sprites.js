@@ -152,6 +152,9 @@ const FORAGE_ART = {
   bramble: (c, X, Y) => { r(c, X + 3, Y + 7, 10, 7, '#3f6a3a'); [[5, 8], [9, 9], [7, 11], [11, 12]].forEach(([a, b]) => r(c, X + a, Y + b, 2, 2, '#2b1a3a')); },
   woodear: (c, X, Y) => { r(c, X + 4, Y + 11, 8, 3, '#6b4a2b'); r(c, X + 4, Y + 8, 4, 3, '#c9a77a'); r(c, X + 8, Y + 9, 4, 2, '#b08a5a'); r(c, X + 5, Y + 7, 2, 1, '#e0c49a'); },
   glademint: (c, X, Y, cx) => { r(c, cx, Y + 6, 1, 8, '#3f7a3a'); [[-3, 6], [1, 7], [-3, 9], [1, 10]].forEach(([a, b]) => r(c, cx + a, Y + b, 3, 2, '#7fd08a')); },
+  milkhusk: (c, X, Y) => { r(c, X + 4, Y + 6, 9, 7, '#5a3a20'); r(c, X + 5, Y + 5, 7, 9, '#5a3a20'); r(c, X + 5, Y + 6, 6, 6, '#8a5e34'); r(c, X + 6, Y + 6, 3, 2, '#b88a54'); r(c, X + 9, Y + 9, 1, 1, '#33200f'); r(c, X + 11, Y + 9, 1, 1, '#33200f'); r(c, X + 10, Y + 11, 1, 1, '#33200f'); },   // 271
+  firewort: (c, X, Y) => { r(c, X + 7, Y + 2, 1, 6, '#5da34a'); r(c, X + 9, Y + 3, 1, 5, '#7fc35f'); r(c, X + 4, Y + 8, 9, 4, '#c8863a'); r(c, X + 5, Y + 8, 7, 1, '#eab666'); r(c, X + 3, Y + 11, 4, 3, '#c8863a'); r(c, X + 10, Y + 11, 3, 3, '#a8662a'); r(c, X + 6, Y + 11, 5, 1, '#a8662a'); r(c, X + 8, Y + 9, 2, 1, '#e2504a'); },
+  moonorchid: (c, X, Y, cx) => { r(c, cx, Y + 8, 1, 6, '#4a8a4a'); r(c, cx - 3, Y + 11, 3, 2, '#5da34a'); r(c, cx + 1, Y + 10, 3, 2, '#5da34a'); r(c, cx - 3, Y + 4, 7, 3, '#b8a4f0'); r(c, cx - 1, Y + 2, 3, 7, '#dcd0ff'); r(c, cx, Y + 5, 1, 2, '#e9b44c'); r(c, cx - 1, Y + 7, 3, 1, '#8a6ad0'); },
   trackpoppy: (c, X, Y, cx) => { r(c, cx, Y + 8, 1, 6, '#5da34a'); r(c, cx - 2, Y + 4, 5, 4, '#d8402f'); r(c, cx, Y + 5, 1, 2, '#2b1a1a'); },
   cinderberry: (c, X, Y) => { r(c, X + 4, Y + 8, 8, 6, '#4f6b3a'); [[5, 8], [9, 9], [6, 11], [10, 12]].forEach(([a, b]) => r(c, X + a, Y + b, 2, 2, '#e0702f')); },
   crocus: (c, X, Y, cx) => { r(c, cx, Y + 9, 1, 5, '#5da34a'); r(c, cx - 2, Y + 5, 5, 5, '#b98ae0'); r(c, cx - 1, Y + 6, 3, 2, '#e9c46a'); },
@@ -487,7 +490,7 @@ const PEN_ART = {
 function slimeArt(c, sx, sy, b) {
   r(c, sx, sy + 2 - b, 6, 4 + b, '#7fcf6a'); r(c, sx + 1, sy + 1 - b, 4, 1, '#a6e88f'); r(c, sx + 1, sy + 3, 1, 1, '#2b211a'); r(c, sx + 4, sy + 3, 1, 1, '#2b211a');
 }
-export const PEN_PIECES = Object.keys(PEN_ART);   // for tools/sprites/dump_code_art.mjs
+export const PEN_PIECES = Object.keys(PEN_ART);   // for tests/asset-coverage.test.mjs
 export function drawPenPiece(c, kind, x, y, col) {
   const P = PENS_SHEET, i = P.order.indexOf(kind);
   if (i < 0 || !ready(P.sheet)) return PEN_ART[kind](c, x, y, col);
@@ -706,7 +709,7 @@ function statueArt(c, X, Y, boss) {
 }
 for (const k of Object.keys(STATUE_FIG)) PLACED_ART[`statue_${k}`] = (c, X, Y) => statueArt(c, X, Y, k);
 
-export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tools/sprites/dump_code_art.mjs
+export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tests/asset-coverage.test.mjs
 
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.
 const PLACED_LIVE = {
@@ -1236,7 +1239,7 @@ const FURN_ART = {
   herbs: (c, X, Y, a, b) => { r(c, X + 1, Y + 1, 14, 1, '#6e4626'); r(c, X + 2, Y + 3, 3, 4, a); r(c, X + 7, Y + 3, 3, 4, b); r(c, X + 12, Y + 3, 3, 4, a); },
   wallmirror: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 8, 10, a); r(c, X + 5, Y + 3, 6, 8, b); r(c, X + 8, Y + 4, 1, 3, '#ffffff'); },
 };
-export const FURN_SHAPES = Object.keys(FURN_ART);   // for tools/sprites/dump_code_art.mjs
+export const FURN_SHAPES = Object.keys(FURN_ART);   // for tests/asset-coverage.test.mjs
 
 // v84: from the furniture sheet tinted to its two colours once it has loaded, else drawn in code.
 // v99: rot turns a player's piece (data/furniture.js TURNS): seats show their side (1, 3 mirrored) and back (2) in code,

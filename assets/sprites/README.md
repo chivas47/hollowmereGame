@@ -30,14 +30,18 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## birds.png
 
-240 x 240 (roadmap 212). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
+240 x 264 (roadmap 212; 274 added the scarlet parrot). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
 
 - **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
-- **Rows (10):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail.
+- **Rows (11):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail, scarlet parrot.
 
 ## dunes-sand.png, dunes-rock.png, dunes-palms.png, dunes-bits.png
 
 256 x 256, 256 x 304, 168 x 64, 160 x 16 (roadmap 273). The Dunes' ground, ridges, palms and small things, painted directly: what each part is, `art/README.md`, "The Dunes' land". Layout: `src/data/dunesLand.js`; drawn by `src/render/dunesLand.js`; first drawn by `tools/sprites/dunes_land.py`.
+
+## dunes-gate.png, dunes-ruins.png, dunes-ribs.png, dunes-sisters.png, dunes-wagon.png
+
+416 x 140, 144 x 48, 480 x 176, 160 x 72, 288 x 64 (roadmap 277). The Dunes' landmarks, painted directly: what each cell is, `art/README.md`, "The Dunes' landmarks". Layout: `MARKS` in `src/data/dunesLand.js`; drawn by `src/render/dunesMarks.js`. First drafts: `tools/sprites/dunes_marks.py`.
 
 ## ducks.png
 
@@ -45,6 +49,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 - **Columns (4):** two of swimming (the head pushes forward), tail up to feed, preen.
 - **Rows:** drake, hen, duckling (`DUCKS_SHEET.rows`).
+
+## isle.png
+
+256 x 619 (roadmap 274, redrawn and grown in 275). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
 
 ## penstock.png
 
@@ -147,13 +155,9 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 192 x 16 each. One 16 x 16 swatch per wallpaper and per floor, in the order of `WALLPAPERS` and `FLOORS` in `src/data/furniture.js`. Each repeats edge to edge. A wallpaper swatch is a whole wall face: the paper on rows 0 to 12, a skirting board on rows 13 to 15. Built by `tools/sprites/rooms.py`, which reads the catalogue from `src/data/furniture.js`: a new wallpaper or floor with one of the existing patterns gets its swatch by running it again.
 
-## buildings.png, buildings-winter.png
+## buildings.png, buildings-winter.png, buildings-night.png
 
-512 x 179 each, the same layout in both. Every building drawn at its full size, packed in rows; the winter sheet is the same building in snow. `src/data/buildings.js` says where each one is: its name, `[x, y, w, h]` on the sheets, and `[dx, dy]`, where its top-left sits from the building's tile in pixels.
-
-- Names come from what changes a building's look: its art, then any shop kind, roof colour, farm site and footprint (for example `storefront.smithy`, `cottage.#3f6b8a`, `coop.coop.4x2`, `scaffold.barn.4x2`).
-- To redraw a building, paint over its region in both sheets. To make it bigger or move it, change its entry in `src/data/buildings.js` (and keep both sheets in step). Once buildings are hand-drawn, stop running the generator for them: it overwrites both sheets and that file.
-- A building the game has that is missing from the file is drawn in code.
+Built from `art/buildings/`, one picture a building: edit those (`art/README.md`, "Buildings"), never these. The three have one layout, written to `src/data/buildings.js`: the building in summer, in snow, and the glass that is lit at night.
 
 ## props.png
 
@@ -240,7 +244,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## pieces.png
 
-2384 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 271, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
+2304 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
 
 ## Credits
 
@@ -266,7 +270,7 @@ Lit bombs use the bomb frames of placed.png.
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |
 | cave-*.png | Hollowmere Farm (original, v87, colours from the cave themes; redrawn v221) | same as the game |
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
-| buildings.png, buildings-winter.png | Hollowmere Farm (original, v88, from the game's code art; redrawn v201 to v203) | same as the game |
+| buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |

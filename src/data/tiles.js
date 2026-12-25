@@ -5,7 +5,7 @@
 //   solid  nobody walks through it (SOLID)
 //   route  in the mines, how it stands for walking and reaching (data/mineTiles.js): wall nothing passes, object you
 //          stand beside it and use it, rock you can clear it; none: floor
-//   under  the ground drawn under its art (render/tiles.js PROP_GROUND): a cave's wall or floor, sand, water, or grass
+//   under  the ground drawn under its art (render/tiles.js PROP_GROUND): a cave's wall or floor, sand, water, a path, or grass
 //          with the salt its blades and flowers use; none: its art fills the tile, or the map's own ground shows
 // A new tile: a line here with a letter not in use, its art in render/tiles.js, and Use in its system. This file
 // imports nothing, so any other can import it.
@@ -115,13 +115,26 @@ export const TILES = {
   casino: { t: '2', what: 'the casino', solid: true },
   desertTrader: { t: '3', what: 'the trader in the Dunes', solid: true },
   boat: { t: '4', what: "Rook's boat, moored", solid: true },
-  islandTrader: { t: '5', what: "the island trader's table", solid: true },
+  islandTrader: { t: '5', what: "the island trader's stall", solid: true, under: 'grass:31' },
   islandBridge: { t: '6', what: 'the old bridge to the dig site, at both ends', solid: true },
-  peakMouth: { t: '7', what: 'the way up the Smoke Peak', solid: true },
+  peakMouth: { t: '7', what: 'the way up the Smoke Peak', solid: true, under: 'path' },
   shell: { t: '8', what: 'a shell chime', solid: true, under: 'sand' },
   basin: { t: '9', what: 'a dry stone basin', solid: true, under: 'grass:41' },
   altar: { t: '<', what: "the island's altar; at the Smoke Peak's summit, its cache", solid: true, route: 'object', under: 'grass:43' },
   stoneLantern: { t: '`', what: 'the stone lantern facing the sea', solid: true, under: 'grass:47' },
+  // 274: the island grown (data/isle.js)
+  parrotPerch: { t: 'ᚣ', what: "Tuppence's post, standing in the water by the island's jetty", solid: true },
+  tideStone: { t: 'ᚤ', what: 'a stepping stone to the islet, bare at low tide' },
+  tideStoneWet: { t: 'ᚥ', what: 'the same, under water', solid: true },
+  roostFig: { t: 'ᚧ', what: 'the great fig where the flock sleeps', solid: true, under: 'grass:31' },
+  pilotStone: { t: 'ᚩ', what: 'a stone bird that turns', solid: true, under: 'grass:31' },
+  pilotWall: { t: 'ᚪ', what: "the Pilots' Court's wall", solid: true, under: 'grass:31' },
+  pilotGate: { t: 'ᚫ', what: "the court's gate, shut", solid: true, under: 'grass:31' },
+  pilotGateOpen: { t: 'ᚬ', what: 'the same, open', under: 'path' },
+  pilotCache: { t: 'ᚭ', what: "the pilots' chest in the court", solid: true, under: 'path' },
+  isleDecor: { t: 'ᚯ', what: 'old stones in the jungle and at the dig (data/isle.js DECOR)', solid: true, under: 'grass:31' },
+  fallsCliff: { t: 'ᚰ', what: "rock round the island's falls and the Smoke Peak's foot", solid: true, under: 'grass:31' },
+  isleCamp: { t: 'ᚮ', what: "Rook's father's camp: pegs and a pole, then the hut and its hammock", solid: true, under: 'grass:31' },
 
   // Indoors
   outside: { t: '.', what: 'outside the rooms', solid: true },

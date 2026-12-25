@@ -20,7 +20,7 @@ import { STATUE } from '../data/statue.js';
 import { affordable } from './upgrades.js';
 import { TILE } from '../data/tiles.js';
 
-// tile: what the building writes into the grid. art: render/tiles.js OBJECT_ART. placed: the player picks the spot.
+// tile: what the building writes into the grid. art: its picture (art/buildings/, render/buildings.js). placed: the player picks the spot.
 export const SITES = {
   coop:       { def: COOP,       tile: TILE.coop, art: 'coop',       name: 'Chicken coop' },
   barn:       { def: BARN,       tile: TILE.barn, art: 'barn',       name: 'Barn' },

@@ -13,7 +13,7 @@ through `docs/NPC_LIFE.md`. The items are the "A real world" track in `ROADMAP.m
   `data/maps.js`). Never use `W` and `H` for a map's size; they are the screen's. Mine floors were one screen by
   design until v366 (roadmap 120a): each Hollow band now sets its own floor size (data/hollow.js; the Rootways 36 x 24),
   so its floor shape has room for tunnels, islands and halls (docs/sketches/120-hollow-by-depth.md). The hidden grove (40 x 24, v158) is the first larger map; the village (40 x 28) and the town (40 x 24)
-  followed in v159 (roadmap 75c, docs/sketches/75c-village.md), and the mere (40 x 28) in v160 (75d). Saltreach Beach is a bay of 40 x 26 since roadmap 210 (data/beach.js). The farm is
+  followed in v159 (roadmap 75c, docs/sketches/75c-village.md), and the mere (40 x 28) in v160 (75d). Saltreach Beach is a bay of 40 x 26 since roadmap 210 (data/beach.js), and the island 60 x 44 with a 36 x 24 dig site since roadmap 274 (data/isle.js, grown in code round the old landing). The farm is
   64 x 48 for every layout (roadmap 118b, data/layouts.js `big`); farms from before grew east and south to it in v341 (118c).
 - **Grow east and south when you can.** Tiles keep their coordinates, so saved things (stumps, forage, placed
   objects, a farmer standing there) stay put and no migration is needed. Growing west or north shifts every
@@ -83,6 +83,15 @@ farmhouse and the desert. A sill's plant goes by the window's column: every thir
 `1: ['keepsake', { by: 'ines' }]`, on the lower wall face over open floor, clear of windows. It shows the latest gift they
 loved (`systems/keepsakes.js`), with the item's own icon and words. **A new neighbour's home needs one**; the tests fail
 without it.
+
+## The front of a home
+
+Each neighbour's house (roadmap 271) says who lives there from the lane. The test: cover the name and see if you can still tell (`node tools/homes_sheet.mjs --only outside`).
+
+- **Three things carry it**: a roofline no neighbour shares, walls of what they work with, and one large sign of their trade over or beside the door. Small props alone do not read at 16 px a tile.
+- **Fixed**: three by two tiles, the door in the middle of the bottom row, no more than about 14 px of roof over the top, nothing in front of the door. The map, the door and the paths do not change with the picture.
+- **Where it goes**: `art/buildings/cottage.<id>.png`, one picture with four frames: summer, winter, the lit glass and the marks for smoke or a clock (`art/README.md`, "Buildings"). Then `python3 tools/sprites/build_art.py`. Nothing about a front is written in code.
+- **What moves on a building** (water, bunting, a mailbox) goes through `onBuilding()` in `render/buildings.js`. A layer under 50 is painted over by the building; `tests/houses.test.mjs` fails on one.
 
 ## The pass for each change
 

@@ -1,12 +1,14 @@
 // v77: pixel art from PNG sprite sheets in assets/sprites/. A sheet is a grid of frames; a layered sheet has one
 // row band per layer drawn in grey, tinted at runtime to a palette (white = the colour, grey = its shades).
-// Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art.
+// Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
+// have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
 import { BIRDS_SHEET } from '../data/sprites.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET } from '../data/guardianSheet.js';
+import { BUILDING_REVS } from '../data/buildings.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
@@ -28,6 +30,7 @@ const CHECK = {
   [BIRDS_SHEET.sheet]: [BIRDS_SHEET.rev, BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length],
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
+  ...BUILDING_REVS,   // 271
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';
@@ -58,6 +61,7 @@ export function band(name, index, size) {
   return [s.pages[Math.floor(index / P.bands)], (index % P.bands) * size];
 }
 
+const RETRY = [1000, 4000, 15000];   // ms before a sheet that failed to load is asked for again
 export function sheet(name) {
   if (sheets[name]) return sheets[name];
   const s = sheets[name] = { img: null, ok: false };
@@ -69,8 +73,12 @@ export function sheet(name) {
     if (w && (img.width !== w || img.height !== h)) return console.warn(`Sprite sheet ${name} is ${img.width} x ${img.height}, not ${w} x ${h}; using code art.`);
     s.ok = true; listeners.forEach((fn) => fn(name));
   };
-  img.onerror = () => console.warn(`Sprite sheet ${name} failed to load; using code art.`);
-  img.src = `assets/sprites/${name}.png${rev ? `?v=${rev}` : ''}`;
+  const src = `assets/sprites/${name}.png${rev ? `?v=${rev}` : ''}`, waits = [...RETRY];
+  img.onerror = () => {   // 271: a dropped connection is not the end of it: buildings have no other art
+    if (!waits.length) return console.warn(`Sprite sheet ${name} failed to load.`);
+    setTimeout(() => { img.src = src; }, waits.shift());
+  };
+  img.src = src;
   s.img = img;
   return s;
 }

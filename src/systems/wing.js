@@ -9,9 +9,10 @@ import { addInteraction, addLayer, addEntities, addUpdater } from '../core/regis
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { HALL, WING_SPOTS as SPOT, PLAQUE, WING, CART, CART_ROOM, CART_STOPS } from '../data/wing.js';
+import { WING_SPOTS as SPOT, PLAQUE, WING, CART, CART_ROOM, CART_STOPS } from '../data/wing.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
+import { marksOf, onBuilding } from '../render/buildings.js';
 import { placePlayer } from './world.js';
 import { TILE } from '../data/tiles.js';
 
@@ -80,21 +81,20 @@ export function rideCart(to) {
 }
 
 // ---- Drawing on the hall: boards, flower boxes, grey paint, the company board, bunting, smoke ----
-const HX = HALL.x * T, HY = HALL.y * T, WINDOWS = [[5, 17], [34, 17]];   // window frames on the storefront art
-addLayer(30, (c) => {
-  if (!here(HALL)) return;
+onBuilding((o) => o.kind === 'hall', (c, o, HX, HY) => {
   if (rival()) {   // Ashgrove's grey over the wall, and its board over the hall's sign
     c.fillStyle = 'rgba(120,128,138,.55)'; c.fillRect(HX + 2, HY + 10, 44, 7); c.fillRect(HX + 2, HY + 24, 17, 7); c.fillRect(HX + 29, HY + 24, 17, 7);
     r(c, HX + 15, HY + 10, 18, 8, '#1f3550'); r(c, HX + 16, HY + 11, 16, 6, '#2f4f78');
     r(c, HX + 18, HY + 12, 3, 4, '#f2f2ee'); r(c, HX + 22, HY + 12, 3, 1, '#f2f2ee'); r(c, HX + 23, HY + 12, 1, 4, '#f2f2ee');   // the company's letters
   }
-  for (const [wx, wy] of WINDOWS) {
+  for (const [gx, gy, gw, gh] of marksOf(o).glass || []) {
+    const wx = gx - 1, wy = gy - 1, w = gw + 4, sill = gh + 2;   // the window's frame
     if (!room('crafts')) {   // boarded up: two planks across each window
-      r(c, wx + HX - 1, HY + wy + 1, 11, 2, '#8a6a42'); r(c, wx + HX - 1, HY + wy + 4, 11, 2, '#7a5a32');
-      r(c, wx + HX + 1, HY + wy + 1, 1, 1, '#3a2a1a'); r(c, wx + HX + 7, HY + wy + 4, 1, 1, '#3a2a1a');
+      r(c, wx + HX - 1, HY + wy + 1, w, 2, '#8a6a42'); r(c, wx + HX - 1, HY + wy + 4, w, 2, '#7a5a32');
+      r(c, wx + HX + 1, HY + wy + 1, 1, 1, '#3a2a1a'); r(c, wx + HX + gw, HY + wy + 4, 1, 1, '#3a2a1a');
     } else if (!rival()) {   // flower boxes under the windows
-      r(c, wx + HX - 1, HY + wy + 7, 11, 2, '#7a5a32');
-      for (let i = 0; i < 5; i++) r(c, wx + HX + i * 2, HY + wy + 6, 1, 1, ['#e2707a', '#f2d14a', '#f4ead2'][i % 3]);
+      r(c, wx + HX - 1, HY + wy + sill, w, 2, '#7a5a32');
+      for (let i = 0; i * 2 < w - 2; i++) r(c, wx + HX + i * 2, HY + wy + sill - 1, 1, 1, ['#e2707a', '#f2d14a', '#f4ead2'][i % 3]);
     }
   }
   if (room('vault') && !rival()) for (let i = 0; i < 11; i++) {   // bunting along the eave
@@ -104,23 +104,23 @@ addLayer(30, (c) => {
 });
 // Chimney smoke once the boiler runs: puffs rising and fading from the hall's roof.
 addLayer(62, (c) => {
-  if (!here(HALL) || !room('boiler')) return;
+  if (!room('boiler')) return;
+  const o = MAPS[mapNow()]?.objects?.find((q) => q.kind === 'hall'), at = o && marksOf(o).smoke;
+  if (!at) return;
   const t = performance.now() / 1000;
   for (let i = 0; i < 4; i++) {
-    const k = (t * 0.35 + i / 4) % 1, x = HX + 36 + Math.round(Math.sin(t + i) * 2 + k * 6), y = HY - 8 - Math.round(k * 22);
+    const k = (t * 0.35 + i / 4) % 1, x = o.x * T + at[0] + Math.round(Math.sin(t + i) * 2 + k * 6), y = o.y * T + at[1] - Math.round(k * 22);
     c.fillStyle = `rgba(200,200,205,${(0.55 * (1 - k)).toFixed(2)})`; c.fillRect(x, y, 3 + Math.round(k * 3), 3 + Math.round(k * 2));
   }
 });
 // The village fountain runs once the fish tank is restored (or bought): jets arcing into the basin.
-addLayer(31, (c) => {
-  const f = SPOT.fountain;
-  if (!here(f) || !room('tank') || snow()) return;
-  const X = f.x * T, Y = f.y * T, t = performance.now() / 1000;
+onBuilding((o) => marksOf(o).pool && room('tank') && !snow(), (c, o, X, Y) => {
+  const [px, py, pw] = marksOf(o).pool, mid = px + pw / 2, t = performance.now() / 1000;
   for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
-    const k = ((t * 1.6 + i / 8) % 1), x = X + 16 + side * Math.round(k * 9), y = Y - 4 - Math.round(Math.sin(k * Math.PI) * 4) + Math.round(k * 21);
+    const k = ((t * 1.6 + i / 8) % 1), x = X + mid + side * Math.round(k * 9), y = Y - 4 - Math.round(Math.sin(k * Math.PI) * 4) + Math.round(k * (py + 4));
     r(c, x, y, 1, 1, i % 2 ? '#cfe6f6' : '#8fc0e2');
   }
-  r(c, X + 15, Y - 7, 1, 3, '#cfe6f6');   // 235: from the new finial
+  r(c, X + mid - 1, Y - 7, 1, 3, '#cfe6f6');   // 235: from the finial
 });
 
 // ---- Props on the ground: rubble, the planter or Ashgrove's crates, the plaque, the carts ----

@@ -55,12 +55,13 @@ import { cleanSaid } from '../systems/said.js';   // 244
 import { cleanStory } from '../systems/stories.js';   // 244
 import { SAVE_VERSION, migrate } from './migrations.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
-import { freshDunes, cleanDunes } from '../data/dunes.js';   // 271
+import { freshDunes, cleanDunes } from '../data/dunes.js';   // 276
 import { freshStair, cleanStair } from '../data/sunstair.js';   // 272
 import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
 import { PIECE_KEYS } from '../data/catacombs.js';   // 97c
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 import { SHADOWS } from '../data/sanity.js';
+import { freshIsle, cleanIsle } from '../data/isle.js';   // 271
 
 const STARTING_SEEDS = { turnip: 6, radish: 3 };
 
@@ -105,6 +106,7 @@ export function newState() {
     theatre: { day: 0, seen: {} }, arcade: { best: {}, prized: [] },   // v70: last film day, neighbours' week seen; cabinet best scores, prizes won
     market: { day: 0, bought: {}, pulls: 0 },   // v69: the cart's sales today, prize machine turns (systems/market.js)
     museum: { donated: [], rewards: [], notes: [], dug: [], spots: {}, spotDay: 0, ach: [] },   // v68: donations, rewards claimed, secret notes, note treasures dug, artifact spots, achievements
+    isle: freshIsle(),   // 274: the island's log, statues, court, camp and trail (data/isle.js)
     islandSoil: {}, boatFixed: false, nuts: { have: 0, found: [], crops: [], fish: 0, digDay: 0, digs: [], siteDigs: 0, bridge: false, bought: [], peak: false, peakDeepest: 0, peakNuts: [], summit: false, puzzles: [], chime: 0, stones: [], stonesDay: 0 },   // v66: tide nuts; v67: the peak and puzzles
       // v65: the island farm's soil; Rook's boat repaired
     forage: [], forageDay: 0,
@@ -114,7 +116,7 @@ export function newState() {
     dusk: { key: false, door: false, blade: false, pieces: [], barrowChest: false,   // 97a: the crypt key whole, its door unlocked, the blade taken; 97c: its pieces found, the north tomb's chest
       cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() },   // 204: yard: Mournfield's own steps (data/mournfield.js); 203: briar: the Briarwild's steps (data/briarwild.js)   // 97c: each step of the catacombs solved (systems/catacombs.js)   // v303: the Duskmarch's weeds cut today, by map (systems/duskmarch.js)
     sunstair: freshStair(),   // 272: the halls under the Sun Vault (systems/sunstair.js)
-    dunes: freshDunes(),   // 271: what is found, solved and laid out for the day in the Dunes (systems/dunes.js)
+    dunes: freshDunes(),   // 276: what is found, solved and laid out for the day in the Dunes (systems/dunes.js)
     fishLog: {},        // fish key -> number caught
     upgrades: { can: 0, hoe: 0, axe: 0, rod: 0, house: 0, pick: 0, pan: 0 },   // tier index per upgrade line
     waterBonus: 0, maxEnergy: 270,                      // derived stats, see systems/upgrades.js
@@ -248,7 +250,7 @@ export function merge(saved) {
         ...Object.fromEntries(['levers', 'brazier', 'gallery', 'waves', 'boss'].map((k) => [k, !!c[k]])) },
       briar: cleanBriar(d.briar), yard: cleanYard(d.yard) }; }   // 203
   s.sunstair = cleanStair(saved.sunstair);   // 272
-  s.dunes = cleanDunes(saved.dunes);   // 271
+  s.dunes = cleanDunes(saved.dunes);   // 276
   s.cutWeeds = Object.fromEntries(Object.entries(saved.cutWeeds && typeof saved.cutWeeds === 'object' ? saved.cutWeeds : {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter((t) => typeof t === 'string')]));   // v303
   if (!Array.isArray(s.chickens)) s.chickens = [];
   if (!s.projects || typeof s.projects !== 'object') s.projects = {};
@@ -262,6 +264,7 @@ export function merge(saved) {
   s.museum = { donated: [...(mu.donated || [])], rewards: [...(mu.rewards || [])], notes: [...(mu.notes || [])], dug: [...(mu.dug || [])], spots: { ...(mu.spots || {}) }, spotDay: mu.spotDay || 0, ach: [...(mu.ach || [])] };
   s.nuts = { ...newState().nuts, ...(saved.nuts || {}) };   // v66
   for (const k of ['found', 'crops', 'digs', 'bought', 'peakNuts', 'puzzles', 'stones']) s.nuts[k] = [...(s.nuts[k] || [])];
+  s.isle = cleanIsle(saved.isle);   // 271
   if (!s.qbag || typeof s.qbag !== 'object') s.qbag = {};
   s.kit = Object.assign(newState().kit, saved.kit || {});
   const sj = saved.journal || {};   // v114

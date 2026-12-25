@@ -9,7 +9,7 @@
 //   node tools/delve.mjs --zone briarwild                    20 visits each of the fast and the greedy player
 //   node tools/delve.mjs --zone crypt --runs 40 --gear mid
 //   node tools/delve.mjs --zone duskmarch                    every place in turn
-//   node tools/delve.mjs --zone dunes --gear mid             271: the three discs in one ride; or --zone sunvault, or sunstair (272)
+//   node tools/delve.mjs --zone dunes --gear mid             276: the three discs in one ride; or --zone sunvault, or sunstair (272)
 import { G } from '../src/core/game.js';
 import { newState } from '../src/core/state.js';
 import { END, T } from '../src/core/constants.js';
@@ -259,7 +259,7 @@ const PLACE = {
     doLeg('warden', 'the Gravewarden', () => { to(41, 12); tick(0.3); const m = cata.run.boss; if (m) beat(() => [m]); tick(0.3); });
     doLeg('blade', 'the sarcophagus', () => { beside(CATA.sarcophagus.x, CATA.sarcophagus.y); use(cata.openSarcophagus); });
   } },
-  // 271: the Dunes on one coach ride (10:00), its three discs, then the vault under them on another
+  // 276: the Dunes on one coach ride (10:00), its three discs, then the vault under them on another
   dunes: { name: 'the Dunes, all three discs', start: 10 * 60, play({ S, enter, to, beside, inside, doLeg, use, beat, tick, roll }) {
     enter('desert', 2, 8);
     const P = DUNES.places, C = DUNES.court;

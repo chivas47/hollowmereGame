@@ -1,4 +1,4 @@
-// Roadmap 271: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
+// Roadmap 276: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
 // G.S.dunes: found (places named), discs, gate (open), court and mirrors (how each mirror stands), eyes (lit), beaten
 // (the last hall), chests, token (the driver's: free rides at any hour), digs of digDay, and the week's cache (week,
 // nook, taken). A fight under way is not saved: leaving starts it again.
@@ -22,8 +22,11 @@ import { addItem } from './quality.js';
 import { drawPalm } from '../render/dunesLand.js';   // 273
 import { lean, shiftOf } from './wind.js';
 import { casterOf } from './castshadows.js';
+import { memoGrid } from './lighting.js';
 import { views } from '../render/views.js';
-import { drawBeam, drawRib, drawSkull, drawSister, drawGate, drawDig, drawBlown } from '../render/dunes.js';
+import { drawBeam, drawDig, drawBlown } from '../render/dunes.js';
+import { drawMark, drawGate, columnOf, hides } from '../render/dunesMarks.js';   // 277
+import { MARKS } from '../data/dunesLand.js';
 
 const S_ = () => G.S.dunes, has = (k) => S_().discs.includes(k), grid = (id) => MAPS[id].grid;
 const OUT = D.map, IN = D.vault;
@@ -265,13 +268,25 @@ addLayer(12, (c) => {
 // 273: the palms stand among everyone, their crowns leaning in the wind, and turn see-through over whoever walks behind.
 const palms = grid(OUT).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.palm ? [[x, y]] : [])));
 const behind = (x, y) => views().some(({ map, farmer: f }) => map === OUT && f.y < (y + 1) * T - 2 && f.y > y * T - 34 && Math.abs(f.x - x * T - 8) < 26);
+// 277: a landmark standing with its foot at (X, Y): it casts a shadow, and turns see-through over whoever walks behind it.
+export function mark(k, n, X, Y, caster, draw = (c) => drawMark(c, k, n, X, Y)) {
+  return { y: Y, ...(caster && { shadow: casterOf(caster, X, Y) }), draw: (c) => {
+    if (views().some(({ map, farmer: f }) => map === mapNow() && hides(k, n, X, Y, f.x, f.y))) c.globalAlpha = 0.55;
+    draw(c, X, Y); c.globalAlpha = 1;
+  } };
+}
 addEntities(() => (mapNow() !== OUT ? [] : [
   ...palms.map(([x, y]) => ({ y: (y + 1) * T - 2, shadow: casterOf('palm', x * T, y * T), draw: (c) => { const l = lean(x * T + 8); if (behind(x, y)) c.globalAlpha = 0.55; drawPalm(c, x, y, [shiftOf(l, 2), shiftOf(l, 1)]); c.globalAlpha = 1; } })),
-  ...D.ribs.bones.flatMap((x, i) => [{ y: 30 * T - 2, draw: (c) => drawRib(c, x, 29, i) }, { y: 36 * T - 2, draw: (c) => drawRib(c, x, 35, i) }]),
-  { y: 34 * T - 2, draw: (c) => drawSkull(c, ...D.ribs.skull[0], !has('ribs')) },
-  ...D.sisters.stones.map(({ at: [x, y] }, i) => ({ y: (y + 1) * T - 2, draw: (c) => drawSister(c, x, y, i) })),
-  { y: 20 * T - 2, draw: (c) => drawGate(c, ...D.gate.at[0], G.S.dunes.gate, G.S.dunes.discs.length) },
+  ...D.ribs.bones.flatMap((x, i) => [mark('ribs', i, x * T + 8, 30 * T - 2, 'rib'), mark('ribs', MARKS.ribs.each + i, x * T + 8, 36 * T - 2, 'rib')]),
+  ...D.ribs.spine.map(([x, y], i) => mark('spine', i % MARKS.spine.count, x * T + 8, (y + 1) * T - 4)),
+  mark('skull', has('ribs') ? 1 : 0, 6 * T, 34 * T - 2, 'skull'),
+  ...D.sisters.stones.map(({ at: [x, y] }, i) => mark('sisters', i, x * T + 8, (y + 1) * T - 2, 'stele')),
+  mark('rest', 0, D.rest[0] * T + 8, (D.rest[1] + 1) * T - 2, 'bench'),
+  mark('gate', 0, D.gate.at[1][0] * T + 8, 20 * T - 2, null, (c, X, Y) => drawGate(c, X, Y, G.S.dunes.gate, G.S.dunes.discs)),
 ]));
+// 277: old columns, wherever a map has them, but for the gate's own walls, which are in its picture.
+const columnsOn = (id) => memoGrid(id, 'columns', (g) => (g || []).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.duneRuin && !(id === OUT && within(D.gate.walls, x, y)) ? [[x, y]] : []))).map(([x, y], i) => [x, y, columnOf(i, id !== OUT)]));
+addEntities(() => columnsOn(mapNow()).map(([x, y, n]) => mark('ruins', n, x * T + 8, (y + 1) * T - 2, 'column')));
 addLayer(60, (c) => { if (mapNow() === OUT) drawBlown(c, MAPS[OUT].grid[0].length, MAPS[OUT].grid.length, still() ? 0 : run.t); });
 // In the vault the beam lights what it passes, and each eye it has opened.
 addLight(({ mapId }) => {
