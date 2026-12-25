@@ -23,6 +23,7 @@ export const NIGHT_FROM = 20 * 60;
 export const WATERFALLS = {
   mountain: [{ x: 7, y: 0, w: 2, h: 3 }],
   grove: [{ x: 6, y: 0, w: 2, h: 4 }],
+  island: [{ x: 51, y: 0, w: 2, h: 3, cliff: true }],   // 274: into the pool in the jungle (data/isle.js)
 };
 
 // Wildlife, drawn only. birds peck on open grass by day and fly off when you come near (scare, tiles);
@@ -60,6 +61,7 @@ export const BIRD_SPECIES = {
   crow:      { name: 'Crow', shape: 'crow', colors: ['#2e2a34', '#24212a'], hardy: true },
   gull:      { name: 'Gull', shape: 'gull', colors: ['#f4f4f0', '#9aa4ac'], hardy: true },
   parrot:    { name: 'Parrot', shape: 'parrot', colors: ['#4aa84a', '#d8402a'] },
+  scarlet:   { name: 'Scarlet parrot', shape: 'parrot', colors: ['#d8402a', '#4a7ad8'] },   // 274: the island's trail (systems/isle.js)
   lorikeet:  { name: 'Lorikeet', shape: 'parrot', colors: ['#3a7ad8', '#e8c840'] },
   quail:     { name: 'Quail', shape: 'quail', colors: ['#b89868', '#7a5a3a'] },
 };

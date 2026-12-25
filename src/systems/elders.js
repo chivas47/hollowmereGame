@@ -6,13 +6,14 @@ import { addEntities, addLayer, addLight } from '../core/registry.js';
 import { motion } from '../core/motion.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { PAL, DRY_TREES } from '../data/seasons.js';
+import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
 import { ELDER, ELDER_SHINE as SHINE, eldersIn, glowOf } from '../data/elders.js';
 import { coveredTiles } from '../render/buildings.js';
 import { elderStamp, drawLeaning, drawHalo, LOOKS } from '../render/elders.js';
 import { visible, views } from '../render/views.js';
 import { lean, shiftOf } from './wind.js';
 import { memoGrid, lightAt } from './lighting.js';
+import { seasonIn } from '../data/weather.js';   // 271
 
 // A map's great trees, kept until its grid changes: { list, on (their tiles), key (the same trees, the same key) }.
 export const eldersOf = (mapId) => memoGrid(mapId, 'elders', () => {
@@ -27,7 +28,7 @@ const inView = () => {
 };
 const stampOf = (e) => {
   const map = MAPS[mapNow()];
-  return elderStamp(e.size, Math.floor(e.v * 97) % LOOKS, { ...PAL[today().season], ...(map.dry ? DRY_TREES : {}) }, glowOf(mapNow()));
+  return elderStamp(e.size, Math.floor(e.v * 97) % LOOKS, { ...PAL[seasonIn(mapNow(), today().season)], ...(map.palms ? PALM_TREES : {}), ...(map.dry ? DRY_TREES : {}) }, glowOf(mapNow()));
 };
 const leanOf = (e) => { const l = lean(e.fx); return [shiftOf(l, 2), shiftOf(l, 1)]; };
 const clock = () => (performance.now() / 1000) * motion.speed;

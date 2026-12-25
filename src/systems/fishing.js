@@ -24,6 +24,7 @@ import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 271
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
@@ -46,10 +47,10 @@ export function legendHere(ice, water = 'pond') {
 // v43: which water a map holds: the Wilds pond, the sea at the beach, the river in the forest, the mountain lake.
 export const WATERS = { crypt: 'cave', wilds: 'pond', beach: 'sea', forest: 'river', mountain: 'lake', grove: 'grove', sewer: 'sewer', desert: 'desert', island: 'sea', village: 'river', town: 'river', mere: 'mere' };   // v44: the mountain lake; v159: the village pond has the river's fish for now (Nuno, 75c)
 function pickFish(ice, water = 'pond') {
-  const S = me(), season = today().season, legend = legendHere(ice, water);
+  const S = me(), season = seasonIn(mapNow(), today().season), legend = legendHere(ice, water);
   if (legend && Math.random() < LEGEND_CHANCE) return legend;
   const wet = S.weather === 'rain' || S.weather === 'storm';
-  const pool = Object.entries(FISH).filter(([, f]) => !f.legendary && f.seasons.includes(season) && (f.water || 'pond') === water && (!f.rain || wet)
+  const pool = Object.entries(FISH).filter(([, f]) => !f.legendary && f.seasons.includes(season) && (f.water || 'pond') === water && (!f.rain || wet) && (!f.map || f.map === mapNow())
     && (!f.spot || (ice && f.spot === 'ice')));
   const total = pool.reduce((s, [, f]) => s + (6 - f.difficulty), 0);
   let roll = Math.random() * total;

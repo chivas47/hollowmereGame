@@ -8,7 +8,7 @@ import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL } from '../data/seasons.js';
 import { ICE } from '../data/fish.js';
-import { underSky } from '../data/weather.js';
+import { underSky, seasonIn } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
 import { openWater, isPond } from '../render/ponds.js';   // 227
@@ -82,7 +82,7 @@ function reflect(c, wd, t, calm) {
 
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
-  const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[today().season].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
+  const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     for (let i = 0; i < WATER.ripples; i++) {

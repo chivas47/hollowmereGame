@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -48,7 +48,7 @@ export const FORAGE_SHEET = {
   order: ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral', 'urchin',
     'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch', 'frostberry', 'dandelion',
     'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble', 'woodear', 'glademint', 'trackpoppy',
-    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell'],
+    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'milkhusk', 'firewort', 'moonorchid'],
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
 // from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
@@ -106,7 +106,7 @@ export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter'
 // greenhouse.png: the greenhouse floor: its soil bed, then the boards on even and odd columns.
 export const PROPS_SHEET = {
   sheet: 'props', size: 16,
-  order: ['~', '>', '=', 'r', 'c', 'i', '%', '*', '#', 'U', '^', '!', 'L', 't', '$', '|', '}', ';', '{', '?', '9', '`', '¢', '§', '¤'],
+  order: ['~', '>', '=', 'r', 'c', 'i', '%', '*', '#', 'U', '^', '!', 'L', 't', '$', '|', '}', ';', '{', '?', '¢', '§', '¤'],
 };
 // scenery.png (tools/sprites/scenery.py): the scenery props of render/scenery.js, 16x16 over the grass with no ground,
 // a column per prop in this order and a row per season (rows: data/seasons.js names; winter is the snowy one).
@@ -181,7 +181,7 @@ export const SOIL_SHEET = { sheet: 'soil', size: 16 };
 // Roadmap 212 birds.png (tools/sprites/birds.py): 24x24 frames facing right (mirrored in code), feet at (12, 23); a row
 // per species (data/atmosphere.js BIRD_SPECIES), colours drawn in. Frames: stand, look up, peck, hop, take off, wings
 // up, level, down, bending (on the way to a peck and back), preen. rev: raise it when the layout changes.
-export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 2, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail'] };
+export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 3, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail', 'scarlet'] };
 // 215 ducks.png (tools/sprites/ducks.py): 24x24 frames facing right, the last row of a duck (row 16) on the waterline; a
 // row each for the drake, the hen and the duckling, colours drawn in. Frames: two of swimming, tail up to feed, preen.
 export const DUCKS_SHEET = { sheet: 'ducks', size: 24, columns: 4, origin: [-12, -15], rows: ['drake', 'hen', 'duckling'] };
@@ -300,6 +300,9 @@ export const PENS_SHEET = { sheet: 'pens', w: 32, h: 16, anchor: [4, 2], layers:
 // (snow; the pedestal's skill; the shell's size, small 0 to large 2; the Smoke Peak summit's altar).
 export const VARIANTS_SHEET = {
   sheet: 'variants', size: 16,
-  order: ['@', '@:snow', '+:farming', '+:foraging', '+:fishing', '+:mining', '+:combat', '+:ranching', 'y', 'y:snow', '7', '7:snow',
-    '8:0', '8:1', '8:2', '<', '<:peak'],
+  order: ['@', '@:snow', '+:farming', '+:foraging', '+:fishing', '+:mining', '+:combat', '+:ranching', 'y', 'y:snow', '<:peak'],
 };
+
+// 274: isle.png, the island's own pictures (render/isle.js: the parrot's perch, the tide stones, the Pilots' Court, the
+// stone birds, the great fig, the camp), colours drawn in: each one's top left; its size is ISLE_FRAMES'.
+export const ISLE_SHEET = { sheet: 'isle', frames: { fig: [0, 0], totem: [149, 0], stall: [174, 0], cliff: [0, 101], plot: [129, 101], hut: [0, 160], beachpalm1: [73, 160], drypalm1: [120, 160], oldbones: [167, 160], stonehead: [0, 217], banana1: [41, 217], compass: [80, 217], landing_side: [161, 217], landing_south: [188, 217], landing_north: [215, 217], pool_side: [0, 266], pool_south: [27, 266], pool_north: [54, 266], strand_side: [81, 266], strand_south: [108, 266], strand_north: [135, 266], islet_side: [162, 266], islet_south: [189, 266], islet_north: [216, 266], pillar: [0, 311], drypillar: [25, 311], digtent: [50, 311], beachpalm2: [107, 311], drypalm2: [152, 311], banana2: [197, 311], lantern: [0, 356], lanternlit: [25, 356], outcrop: [50, 356], chest: [91, 356], chestopen: [132, 356], trench: [173, 356], trenchpots: [0, 395], trenchbone: [57, 395], torch: [114, 395], gate: [143, 395], crag: [164, 395], orchids: [0, 432], wall0: [41, 432], wall0r: [60, 432], wall0l: [79, 432], wall0lr: [98, 432], wall1: [117, 432], wall1r: [136, 432], wall1l: [155, 432], wall1lr: [174, 432], wall2: [193, 432], wall2r: [212, 432], wall2l: [231, 432], wall2lr: [0, 467], wall3: [19, 467], wall3r: [38, 467], wall3l: [57, 467], wall3lr: [76, 467], fan: [95, 467], altar: [128, 467], stub: [155, 467], drystub: [180, 467], fern2: [205, 467], ears: [0, 500], thicket: [33, 500], monstera: [64, 500], spoil: [97, 500], turtle: [138, 500], perch: [179, 500], bloom: [200, 500], urns: [231, 500], sandstone: [0, 529], fern1: [25, 529], fallen: [60, 529], blocks: [101, 529], dryfallen: [142, 529], dryblocks: [183, 529], scrub: [224, 529], wtop0: [0, 554], wtop0r: [19, 554], wtop0l: [38, 554], wtop0lr: [57, 554], wtop1: [76, 554], wtop1r: [95, 554], wtop1l: [114, 554], wtop1lr: [133, 554], wtop2: [152, 554], wtop2r: [171, 554], wtop2l: [190, 554], wtop2lr: [209, 554], basin: [228, 554], basinfull: [0, 575], shell0: [23, 575], shell1: [42, 575], shell2: [61, 575], fern3: [80, 575], seagrape: [111, 575], stone0: [140, 575], stone1: [159, 575], stone2: [178, 575], stonewet: [197, 575], bed_plain: [216, 575], bed_sprouts: [233, 575], bed_vine: [0, 596], bed_clover: [17, 596], bed_weeds: [34, 596], bed_blooms: [51, 596], edgev0: [68, 596], step0: [75, 596], edgev1: [92, 596], step1: [99, 596], edgev2: [116, 596], step2: [123, 596], logtin: [140, 596], edgepost: [165, 596], gatelamp: [175, 596], brink0: [182, 596], brink1: [199, 596], brink2: [216, 596], edgeh0: [233, 596], edgeh1: [0, 613], edgeh2: [17, 613] } };

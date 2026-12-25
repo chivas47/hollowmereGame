@@ -87,6 +87,7 @@ src/
     bag.js            v113: BAG_KINDS (the Bag's category tabs and icon tints), ITEM_KIND (every item's kind), ICON_COLOURS, MADE_FROM and madeFrom() (wine_plum -> plum), BAG_SORTS, BAG_VIEWS
     theatre.js        THEATRE, FILMS, SNACKS, TASTES (guests' film and snack kinds), ARCADE (v70)
     island.js         BOAT: repair materials, fare and hours (v65)
+    isle.js           274: the island grown: ISLE and growIsle() (the map past the landing), DIGS and growDigs(), LOW_TIDE and ISLET, STATUES and COURT, LOG, TRAIL and ROUTES, CAMP, PERCH, ROOST; freshIsle() and cleanIsle(), its part of a save (G.S.isle)
     nuts.js           NUT, BEACH_DIGS, NUT_CROPS, NUT_FISH, BRIDGE, DIG_SITE, ISLAND_SHOP (v66); PEAK, PUZZLE_NUTS, CHIMES, STONES, ALTAR, LANTERN (v67)
     romance.js        CANDIDATES, HEART_CAP, BOUQUET, JEALOUSY, DATE_LINES, the bouquet item (v51); PENDANT, WEDDING_DAYS, SPOUSE_CAP, CHORE_CHANCE, SPOUSE_LINES, the pendant (v52)
     gifts.js          GIFT_POINTS, BIRTHDAY_MULT, UNIVERSAL tastes, TIER_NAMES (v48)
@@ -244,6 +245,7 @@ src/
     arcade.js         the two cabinet games' rules, pure state steps (newCrows/stepCrows, newRunner/stepRunner) (v70)
     shore.js          210: what moves on the beach: Rook's boat on the swell (render/boat.js, mended or not), the light on the point and its beam, the driftwood fire (fireLit()); drawn only. The sea's depth and wet sand are painted into the background of maps with `sea: true` (render/sea.js drawSea)
     island.js         Rook's boat (beach and island tile 4): repairBoat(), sail(), sailHome() (G.S.boatFixed); the island farm soil is G.S.islandSoil (v65)
+    isle.js           274: the island to explore: setTide(), turnBird() and openCache() (the Pilots' Court), the log and the island's sights (sight:read), buildCamp() (sets the map's `bed`, where days.js wakes you), the daily trail (routeOf, nextPerch), Tuppence (withYou), and what stands there drawn
     desert.js         the dunes: the coach (town tile 0), the Oasis (1), the casino (2) and its slot machine, the desert trader (3) (G.S.casino, G.S.desertTraded) (v64)
     challenges.js     Sable in the Lantern: challenges, moonstones (G.S.challenge), buyMoon() (v62)
     orders.js         special orders on the quest board: the weekly offer, takeOrder(), handIn() (G.S.orders) (v61)
@@ -322,6 +324,7 @@ src/
     wing.js           the town reacts to the old wing (boards, planter, flowers, fountain, smoke, bunting, plaque; the Ashgrove look) and the cart line; solid Ž and Ç tiles placed as rooms are done (v108)
     vignettes.js      small stories outdoors: solid Ѫ tiles set on open ground at load, drawn per art key with the season, Use reads them (v111)
     sights.js         205: looking round the town: propWords(map, x, y, season), findToday(day), takeFind(); G.S.sights = { seen, trail, find }; the counting and the treasure hunt on sight:read
+    jungle.js         275: the jungle standing among everyone: each row of plants one picture (jungleOf), lone plants and old stones (data/isle.js DECOR) one by one
     elders.js         206: draws the great trees among everyone (see-through over a farmer), their glow and motes, their light; eldersOf(mapId), which render/renderer.js leaves out of the background
     stalls.js         Saturday stalls on the town green (stallsOpen, sellerOf weekly rotation, buyStall at twice sell; raises ʂ once funded) (v165)
     traditions.js     the wishing stone (solid Ӂ in the village at load, bless() sets G.S.blessing, read by buffs.js) and the Lantern Float on the beach (setLantern(), floatLights() for nightlights.js; npcs.js walks neighbours there) (v110, G.S.traditions)
@@ -383,6 +386,9 @@ src/
     banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js; 220: pool, the round bank of the `O` water on a map with `pool` ('oasis', 'still')
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
+    isle.js           274: the island's pictures from isle.png (ISLE_FRAMES, the code art it was made from): court, stone birds, fig, camp, perch, tide stones; 275: the jungle's plants, the falls and their cliff (drawFalls), the landing's old stones and the trader's stall (drawStand), ruins and trenches (DECOR_ART), the landing's old garden and the grass over the beach's edge (drawGround, on the map's ground), its sights (ISLE_CURIOS, shown by curios.js)
+    jungle.js         275: PLANTS, the jungle's kinds, and growthOf(map, x, y), which one stands on a tree tile of a map with `palms`; lone(), whether it stands by itself
+    shapes.js         275: shaded shapes for the brush: leaf, limb (trunk, root, bone), facets and lump (rock), blocks (old masonry)
     rails.js          220: drawRails, the railway's track on the rows of data/train.js TRAIN, painted into the background
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
     renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js
@@ -430,6 +436,7 @@ src/
     theatre.js        the picture house dialog: guest, snack, the showing (ui:theatre) (v70)
     arcade.js         the cabinets (ui:arcade, from the tavern): a canvas, its own keys and touch while a game runs (v70)
     island.js         Rook's boat dialog (ui:boat, v65)
+    isle.js           274: Tuppence's count of the nuts (ui:tuppence) and the camp (ui:camp)
     nuts.js           the bridge and the island trader (ui:bridge, ui:islandshop, v66; ui:peak, v67)
     social.js         the social menu (F, or the Friends button) and letters (v48)
     menu.js           the pause menu (Esc or the Menu button): settings, save files, debug tools, controls (v96); v273: a hub of tiles, each a page (showPage, menuBack)
@@ -550,6 +557,7 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | `fixture` (72) | treasure.js | Treasure chest $ in the Hollow |
 | `fixture` (72) | guild.js | Wardens' Lodge & in the Wilds (dialog, or a barred door before floor 1) |
 | `fixture` (72) | nuts.js | Smoke Peak gate 7 and shells 8, altar <, lantern ` on the island; the summit cache < in the mine (v67) |
+| `fixture` (72) | isle.js | Tuppence's perch, the stone birds, the court's gate and chest, the fig and the camp on the island (274) |
 | `fixture` (72) | helpers.js | Helper hut a, waystones e and d (warp), cave mouth y, the cave's crate t |
 | `fixture` (72) | statue.js | The fortune statue ʘ on the farm (takes today's birthday gift) (v169) |
 | `fixture` (72) | attic.js | The attic ladder ʌ in the farmhouse (up) and the attic's hatch ʌ (down) (v172) |

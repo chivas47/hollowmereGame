@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PLACED_KINDS } from '../src/render/sprites.js';
-import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, SHEET_FILES, GRAVE_SHEET, LAIR_SHEET, LAIR_FX } from '../src/data/sprites.js';
+import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, ISLE_SHEET, SHEET_FILES, GRAVE_SHEET, LAIR_SHEET, LAIR_FX } from '../src/data/sprites.js';
 import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/tiles.js';
+import { ISLE_ART, ISLE_FRAMES } from '../src/render/isle.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
 import { ICE } from '../src/data/hollow.js';
@@ -31,7 +32,8 @@ test('every scenery prop has a frame for each season in scenery.png', () => {
 });
 
 test('every prop has its frames in a sheet; the code art is only the fallback', () => {
-  const drawnElsewhere = new Set(['ɲ', ICE.tile]);   // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass; the ice: render/caveSheets.js
+  const drawnElsewhere = new Set(['ɲ', ICE.tile, ...Object.keys(ISLE_ART)]);   // 274: the island's stand on isle.png, below
+    // the ranch pen: its fence pieces come from ranch-fence.png, the rest is plain grass; the ice: render/caveSheets.js
   const code = Object.keys(PROP_ART).filter((t) => !PROPS_SHEET.order.includes(t) && !SCENERY_SHEET.order.includes(t) && !PROP_VARIANT[t]
     && duskFrame(t, 0, 0) < 0 && !pieceFrames(t, 0, 0, { grid: [] }) && !drawnElsewhere.has(t));
   assert.deepEqual(code, [], 'drawn in code only');
@@ -48,6 +50,16 @@ test('the graveyard and lair sheets are the size their layouts say', () => {
   assert.deepEqual(size(GRAVE_SHEET.sheet), [w * names.length, h * 2]);
   assert.deepEqual(size(LAIR_SHEET.sheet), [LAIR_SHEET.w * 5, LAIR_SHEET.h * LAIR_SHEET.rows.length]);
   assert.deepEqual(size(LAIR_FX.sheet), [LAIR_FX.size * LAIR_FX.columns, LAIR_FX.size * LAIR_FX.rows.length]);
+});
+
+test("the island's pictures are all on isle.png, each inside it and clear of the others (274)", () => {
+  assert.deepEqual(Object.keys(ISLE_SHEET.frames).sort(), Object.keys(ISLE_FRAMES).sort());
+  const png = readFileSync(`${ROOT}assets/sprites/isle.png`), W = png.readUInt32BE(16), H = png.readUInt32BE(20), used = new Set();
+  for (const [k, [x, y]] of Object.entries(ISLE_SHEET.frames)) {
+    const { w, h } = ISLE_FRAMES[k];
+    assert.ok(x + w <= W && y + h <= H, `${k} is on the sheet`);
+    for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) { assert.ok(!used.has(b * W + a), `${k} overlaps`); used.add(b * W + a); }
+  }
 });
 
 test('a joined surface always picks frames the sheet has, whatever its neighbours', () => {

@@ -5,7 +5,7 @@ import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { underSky } from '../data/weather.js';
+import { underSky, seasonIn, skyIn } from '../data/weather.js';
 import { AMBIENCE, WATERFALLS, CRACKLE_RANGE } from '../data/atmosphere.js';
 import { BED_RULES, CALL_RULES } from '../data/ambience.js';
 import { timeOf } from '../data/musicTracks.js';
@@ -16,13 +16,13 @@ const applies = (rule, c) => (!rule.when || matches(rule.when, c)) && !(rule.exc
 
 // The moment, as the ambience hears it.
 export function ambienceContext(S = me(), now = performance.now()) {
-  const map = MAPS[S.map], sky = underSky(S.map), weather = S.weather || 'sun';
+  const map = MAPS[S.map], sky = underSky(S.map), weather = skyIn(S.map, S.weather || 'sun');
   const hearth = Math.max(0, ...(G.fires || []).map((f) => 1 - Math.hypot(S.x - f.x, S.y - f.y) / T / CRACKLE_RANGE));
   let waterfall = 0;
   for (const f of WATERFALLS[S.map] || []) waterfall = Math.max(waterfall, 1 - Math.hypot(S.x - (f.x + f.w / 2) * T, S.y - (f.y + f.h) * T) / T / 12);
   return {
     area: map?.base === 'cave' ? 'cave' : AMBIENCE[S.map] || null, look: map?.base === 'cave' ? map.theme || null : null, sky,   // roadmap 161: look, a cave band's own sounds weather, wet: weather === 'rain' || weather === 'storm',
-    season: today().season, time: timeOf(S.time), indoorRain: !!G.indoorRain, near: { hearth, waterfall }, now,
+    season: seasonIn(S.map, today().season), time: timeOf(S.time), indoorRain: !!G.indoorRain, near: { hearth, waterfall }, now,
   };
 }
 
