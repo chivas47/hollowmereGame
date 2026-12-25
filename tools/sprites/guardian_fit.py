@@ -196,6 +196,14 @@ def dressed(img, last, worn, by):
     part = none.copy(); part.paste(Image.composite(last, none, patch(worn['cut'], (0, 0))), tuple(by)); out.alpha_composite(part)
     return out
 
+def without(img, outlines, closed, colour):
+    """The picture with what these outlines hold taken out (what it no longer carries), and the hand closed where that was."""
+    gone = Image.new('L', img.size, 0); d = ImageDraw.Draw(gone)
+    for o in outlines: d.polygon([tuple(q) for q in o], fill=255)
+    out = Image.composite(Image.new('RGBA', img.size, (0, 0, 0, 0)), img, gone); d = ImageDraw.Draw(out)
+    for o in closed: d.polygon([tuple(q) for q in o], fill=colour)
+    return out
+
 def recoloured(img, lit, colour):
     """The picture with what shines in it in another colour, as bright as it was."""
     out = img.copy(); p = out.load()
@@ -256,9 +264,12 @@ def fit(kind):
             elif last and 'worn' in recipe: frames.append((name, dressed(art[name], art['last'], recipe['worn'], recipe['worn']['at'][name])))
             elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
-            elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
+            elif last and 'wounds' in recipe: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
             else: frames.append((name, art[name]))
-    if 'cracks' in recipe: frames = [(n, cracked(img, recipe['cracks'], marks['last'], marks[n]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
+    if 'bare' in recipe: frames = [(n, without(img, recipe['bare'].get(n, []), recipe.get('closed', {}).get(n, []), recipe.get('fist')) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
+    cracks = recipe.get('cracks', [])   # a list when parts of the body move apart (an arm, a chest), each with marks of its own
+    for part in cracks if isinstance(cracks, list) else [cracks]:
+        at = part.get('marks', marks); frames = [(n, cracked(img, {**recipe.get('crack', {}), **part}, at['last'], at[n]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     if 'burns' in recipe: frames = [(n, recoloured(img, lit, [int(recipe['burns'][k:k + 2], 16) for k in (1, 3, 5)]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     dull = recipe.get('dull', 1)   # thrown open, it goes dark
     frames = [(n, Image.merge('RGBA', [c.point(lambda v: round(v * dull)) for c in img.split()[:3]] + [img.getchannel('A')]) if n.endswith('open') and dull != 1 else img) for n, img in frames]

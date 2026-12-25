@@ -114,6 +114,8 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `pieces`: a last stage that is all loose parts and has one picture: how far each pose spreads them from its `middle`, or how far they `fall`. It needs no `wounds` or `marks`.
   - `pad`: px of the painting kept on either side of each cell, for figures that reach into the next one; every x in the recipe counts from there.
   - `cracks`: glowing cracks drawn over the last stage, where the painting's are too fine to last: `lines` on the last stage's picture, `wide` at their start, a dark `rim`, colours `core` and `edge`. `marks` carries them to the other poses, in place of `wounds`.
+    It can be a list, when an arm and a chest move apart: each entry has `lines`, `wide` and `marks` of its own, and `crack` holds what they share.
+  - `bare`: per pose, outlines of what the last stage no longer carries (a sceptre), taken out of that stage only. `closed`: outlines of the hand where it was, filled with the colour `fist`.
   - `worn`: a part of the last stage's picture that its other poses wear too (a bared head): `cut` it out, `clear` what it replaces, both outlined on the last stage's picture, and how far to move it `at` each pose. In place of `wounds`.
   - `burns`: the colour that what shines takes on in the last stage. In a `small` item's `at`, `last gather` is that pose in the last stage only.
   - `middle`: per pose, the x that goes over the frame's middle, when the picture's own middle is not the creature's (a long staff).

@@ -71,7 +71,7 @@ test('a blow lands on a guardian where it is drawn', () => {
 test('a guardian fitted from a painting keeps its painting and recipe, and no older design that would draw over it', () => {
   const at = (p) => new URL(`../${p}`, import.meta.url), dir = 'art/guardians/source/', files = readdirSync(at(dir));
   const kinds = files.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  assert.ok(['rootgnawer', 'mossmother', 'prismgolem', 'rimehorn', 'boneabbot', 'emberwyrm'].every((k) => kinds.includes(k)));
+  assert.ok(['rootgnawer', 'mossmother', 'prismgolem', 'rimehorn', 'boneabbot', 'emberwyrm', 'tombking'].every((k) => kinds.includes(k)));
   for (const kind of kinds) {
     const r = JSON.parse(readFileSync(at(`${dir}${kind}.json`), 'utf8'));
     assert.ok(BOSSES.includes(kind) && files.includes(r.picture), `${kind}: its painting`);
