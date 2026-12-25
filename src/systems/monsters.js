@@ -23,10 +23,11 @@ import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../rende
 import { drawGuardian, guardianPose, guardianReady, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
 import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
-import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
+import { moveBox, blocked as solidUnder, occupied, mover, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
+import { wayTo } from './chase.js';   // 268
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
@@ -49,7 +50,6 @@ const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
 let slimeMap = 'mine';     // the map the current slimes live on
 
-const BOX = { l: 4, r: 4, t: 3, b: 1 };   // v73: swept and sliding like the player's (world.js moveBox)
 
 function make(kind, floor, px, py, R) {
   const d = MONSTERS[kind];
@@ -172,10 +172,11 @@ export function spawnAt(map, list) {
 // v364: how much of a creature's way must be sideways before it turns (no flicker on straight up or down).
 export const FACE_TURN = 0.2;
 
+const flies = (m) => { const D = MONSTERS[m.kind || 'slime']; return D.move === 'fly' || D.move === 'phase' || !!D.fly; };
 let stepDt = 0;   // v375: this frame's seconds, for creatures' momentum on ice (set by the movement updater)
 function step(m, vx, vy, dist) {
   // v257: phasers and the storm wing pass over walls, as flyers do.
-  const D = MONSTERS[m.kind || 'slime'], fly = D.move === 'fly' || D.move === 'phase' || D.fly, s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
+  const fly = flies(m), s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
   const surf = !fly && surfaceUnder(m, slimeMap);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
   if (surf && stepDt > 0) {
     const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, BOX);
@@ -240,7 +241,7 @@ function beetleTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * 2 * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bt > 0) return true;
@@ -261,7 +262,7 @@ function burrowTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bs === 'rise') { if (m.bt <= 0) { m.bs = 'up'; m.bt = BURROW.up; emit('monster:surface', { x: m.x, y: m.y, kind: m.kind }); } return true; }
@@ -274,7 +275,7 @@ function digDown(m) {
   m.bs = 'sink'; m.bt = BURROW.sink;
   emit('monster:dig', { x: m.x, y: m.y, kind: m.kind });
 }
-// Under the floor it slides beneath rocks, kept inside the map's walls.
+// Under the floor it slides beneath rocks, kept inside the map's walls; it comes up only where the floor is open (268).
 function underStep(m, vx, vy, dist) {
   const s = sizeOf(slimeMap), nx = m.x + vx * dist, ny = m.y + vy * dist;
   if (nx > T + 8 && nx < (s.w - 1) * T - 8) m.x = nx;
@@ -351,7 +352,8 @@ function splitUp(m) {
   const hp = Math.max(1, Math.ceil(statAt(m.kind, 'hp', m.floor || 1) * SPLIT.hp));
   for (let i = 0; i < SPLIT.n; i++) {
     const a = (i / SPLIT.n) * Math.PI * 2 + Math.random(), ux = Math.cos(a), uy = Math.sin(a);
-    slimes.push({ ...m, x: m.x + ux * SPLIT.spread, y: m.y + uy * SPLIT.spread, tx: m.x, ty: m.y, hp, small: true, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
+    const x = m.x + ux * SPLIT.spread, y = m.y + uy * SPLIT.spread, into = solidUnder(x, y, BOX, slimeMap);   // 268: never into a wall, which it could then walk through
+    slimes.push({ ...m, x: into ? m.x : x, y: into ? m.y : y, tx: m.x, ty: m.y, hp, small: true, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
   }
   emit('monster:split', { x: m.x, y: m.y });
 }
@@ -377,7 +379,7 @@ addWorldUpdater((dt) => {
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
     const dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy);
     let vx = 0, vy = 0;
-    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; } }
+    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; if (m.boss && !m.cs && !flies(m)) [vx, vy] = wayTo(slimeMap, m, f); } }   // 268: a guardian comes round what stands between
     else {
       const wx = m.tx - m.x, wy = m.ty - m.y, wd = Math.hypot(wx, wy);
       if (m.wait > 0) m.wait -= dt;   // 242: it stands a while where it got to

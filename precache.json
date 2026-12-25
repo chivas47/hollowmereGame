@@ -440,6 +440,7 @@
  "src/data/audio.js",
  "src/data/loot.js",
  "src/render/guardianArt.js",
+ "src/systems/chase.js",
  "src/data/holding.js",
  "src/systems/gait.js",
  "src/data/lairs.js",
