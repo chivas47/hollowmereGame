@@ -19,6 +19,7 @@ function landing(F, x, right) {
 }
 function leap(F, f) {
     const m = F.m, M = F.D.move;
+    m.face = f.x < m.x; m.leap = 0;   // 284: how far through it she is (render/guardianArt.js), 1 as she lies where she landed
     F.own.leap = { from: [m.x, m.y], to: [f.x, f.y], t: 0 }; hold(F, M.warn + 0.4);
     emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
     mark(F, { shape: { circle: [f.x, f.y, M.r] }, warn: M.warn, dmg: M.dmg, look: 'shadow', land() {
@@ -30,8 +31,8 @@ defineLair('mossmother', {
   attack(F, f) { F.own.more = (F.D.move.leaps || 1) - 1; leap(F, f); },
   update(F, dt) {
     const L = F.own.leap, m = F.m;
-    if (!L) return;
-    const k = Math.min(1, (L.t += dt) / F.D.move.warn);
+    if (!L) { if (!(m.still > 0)) m.leap = undefined; return; }
+    const k = m.leap = Math.min(1, (L.t += dt) / F.D.move.warn);
     m.x = L.from[0] + (L.to[0] - L.from[0]) * k; m.y = L.from[1] + (L.to[1] - L.from[1]) * k; m.lift = Math.sin(k * Math.PI) * LIFT;
     if (k >= 1) { m.lift = 0; F.own.leap = null; if (F.own.more-- > 0) later(F, 0.35, () => { const f = nearest(F.map, m.x, m.y); if (f) leap(F, f); }); }
   },
@@ -48,5 +49,5 @@ defineLair('mossmother', {
     } });
     return true;
   },
-  opened(F) { F.own.leap = null; F.own.more = 0; },
+  opened(F) { F.own.leap = null; F.m.leap = undefined; F.own.more = 0; },
 });

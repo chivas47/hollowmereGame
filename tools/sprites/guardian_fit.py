@@ -2,8 +2,8 @@
 #   python3 tools/sprites/guardian_fit.py <kind> [--preview out.png] [--overwrite-painted]
 # The painting and its recipe stand in art/guardians/source/ (<kind>.json). One picture holds six poses on magenta:
 # standing, gathering, striking, the strike's other half, thrown open, and standing in its last stage. From those come the
-# strip's eight frames, twice: a step is the standing pose with its legs moved, the last stage's other poses are the first
-# stage's with the wounds of its last body laid on, and what shines (amber, embers) goes on the light's own layer.
+# strip's eight frames, twice: a step is the standing pose with its legs moved (or, for one that hops, the poses its recipe
+# names), the last stage's other poses are the first stage's with the wounds of its last body laid on, and what shines (amber, embers) goes on the light's own layer.
 # Then `python3 tools/sprites/build_art.py`.
 import json, math, os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -15,9 +15,11 @@ SOURCE = f'{ART}/source'
 ORDER = ['step', 'step', 'step', 'step', 'gather', 'strike', 'open', 'strike2']
 NEAR = 2          # px the nearest foot stands below the middle of its feet
 DIM = 0.7         # what shines, on the body under its light
-SHINE = dict(red=185, green=95, blue=120, warmth=105)
 
-def shines(r, g, b): return r > SHINE['red'] and g > SHINE['green'] and b < SHINE['blue'] and r - b > SHINE['warmth']
+def shines(rule):
+    """Whether a colour is light, by the recipe: at least and at most so much of each, and one more than another by so much."""
+    lo, hi, over = rule['least'], rule['most'], [('rgb'.index(a), 'rgb'.index(b), n) for a, b, n in rule['over']]
+    return lambda c: all(l <= v <= h for l, v, h in zip(lo, c, hi)) and all(c[a] - c[b] >= n for a, b, n in over)
 
 def cut(img):
     """Clears the magenta, and takes its tinge off the edges it touched."""
@@ -29,17 +31,27 @@ def cut(img):
             elif tinge > 34: p[x, y] = (r - tinge // 2, g, b - tinge // 2, 255)
     return img
 
+def unfringed(img, near):
+    """Takes what is left of the magenta out of the outermost `near` px: a painting saved as JPEG bleeds it that far in."""
+    if not near: return img
+    a = img.getchannel('A').point(lambda v: 255 if v else 0); inner = a.filter(ImageFilter.MinFilter(near * 2 + 1)).load(); p = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, on = p[x, y]; tinge = min(r, b) - g
+            if on and not inner[x, y] and tinge > 0: p[x, y] = (r - tinge, g, b - tinge, 255)
+    return img
+
 def cells(recipe):
     img = Image.open(f'{SOURCE}/{recipe["picture"]}'); cols, rows = recipe['grid']; w, h = img.width // cols, img.height // rows
-    return {name: cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h))) for name, n in recipe['cells'].items()}
+    return {name: unfringed(cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h))), recipe.get('fringe', 0)) for name, n in recipe['cells'].items()}
 
-def layer(img, inside=lambda x, y: True):
+def layer(img, lit, inside=lambda x, y: True):
     """What shines in a picture, alone."""
     out = Image.new('RGBA', img.size, (0, 0, 0, 0)); p, q = img.load(), out.load()
     for y in range(img.height):
         for x in range(img.width):
             r, g, b, a = p[x, y]
-            if a and shines(r, g, b) and inside(x, y): q[x, y] = (r, g, b, 255)
+            if a and lit((r, g, b)) and inside(x, y): q[x, y] = (r, g, b, 255)
     return out
 
 def step(img, legs, stride, n):
@@ -60,6 +72,12 @@ def step(img, legs, stride, n):
             for x in range(img.width):
                 k = along(l, y); k = k * k * (3 - 2 * k); at = (round(x - dx * k), round(y + dy * k + up * (1 - k)))
                 if own.get(at, None) == i: q[x, y] = p[at]
+    return out
+
+def breath(img, k):
+    """The same pose let down to k of its height, its feet where they were."""
+    x0, y0, x1, y1 = img.getbbox(); h = round((y1 - y0) * k)
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0)); out.paste(img.crop((x0, y0, x1, y1)).resize((x1 - x0, h), Image.NEAREST), (x0, y1 - h))
     return out
 
 def laid(wounds, a, b, onto):
@@ -83,16 +101,31 @@ def shrink(img, size, box):
             if a[x, y] >= 118: out[x, y] = tuple(min(255, round(c[x, y] * 255 / a[x, y])) for c in (r, g, b))
     return out
 
+def tidied(body, least):
+    """Without the scraps: what holds together in fewer than `least` px (a blown leaf, the bits of a reed)."""
+    left, kept = set(body), {}
+    while left:
+        group, todo = [], [left.pop()]
+        while todo:
+            x, y = at = todo.pop(); group.append(at)
+            for n in [(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)]:
+                if n in left: left.remove(n); todo.append(n)
+        if len(group) >= least: kept.update((at, body[at]) for at in group)
+    return kept
+
 def fit(kind):
     with open(f'{SOURCE}/{kind}.json') as f: recipe = json.load(f)
-    art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
+    lit = shines(recipe['shine']); art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
     for w in recipe['wounds']: ImageDraw.Draw(poly).polygon([tuple(p) for p in w], fill=1)
-    held = poly.load(); wounds = layer(art['last'], lambda x, y: held[x, y]); marks = recipe['marks']
+    held = poly.load(); wounds = layer(art['last'], lit, lambda x, y: held[x, y]); marks = recipe['marks']
     frames = []
     for last in (False, True):
         base = 'last' if last else 'stand'
         for f, name in enumerate(ORDER):
-            if name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
+            if name == 'step' and 'step' in recipe: name = recipe['step'][f]
+            if name == 'stand': frames.append((base, art[base]))
+            elif name == 'breath': frames.append((base, breath(art[base], recipe['breath'])))
+            elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
             elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
             else: frames.append((name, art[name]))
     boxes = {n: art[n].getbbox() for n in art}
@@ -101,12 +134,13 @@ def fit(kind):
     for name, img in frames:   # every pose at one scale, its middle over the frame's, its nearest foot on one line
         x0, _, x1, y1 = boxes[name]; w, h = round((W - 2) / scale), round((FOOT + NEAR) / scale)
         left, top = (x0 + x1 - w) // 2, y1 - h
-        up = recipe['stride']['bob'] * (len(small) % 2) if name in ('stand', 'last') else 0
-        small.append([(round((x - left) * scale), round((y - up - top) * scale)) for x, y in recipe.get('small', {}).get('at', {}).get(name, [])])
+        up = recipe['stride']['bob'] * (len(small) % 2) if name in ('stand', 'last') and 'stride' in recipe else 0
+        sunk = recipe['breath'] if recipe.get('step', ORDER)[len(small) % COLS % 4] == 'breath' and len(small) % COLS < 4 else 1
+        small.append([(item, name, round((x - left) * scale), round((y1 - (y1 - y) * sunk - up - top) * scale)) for item in recipe.get('small', []) for x, y in item['at'].get(name, [])])
         view = Image.new('RGBA', (w, h), (0, 0, 0, 0)); view.paste(img, (-left, -top))
-        soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(5)).split(), view.getchannel('A')))
+        soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(recipe.get('soft', 5))).split(), view.getchannel('A')))
         size = (W - 2, FOOT + NEAR)
-        bodies.append(shrink(soft, size, (w, h))); lit = shrink(layer(view), size, (w, h)); lights.append({k: c for k, c in lit.items() if k in bodies[-1]})
+        bodies.append(tidied(shrink(soft, size, (w, h)), recipe.get('specks', 0))); glow = shrink(layer(view, lit), size, (w, h)); lights.append({k: c for k, c in glow.items() if k in bodies[-1]})
     # one palette for the whole strip, so that nothing flickers from frame to frame
     n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
     for i, body in enumerate(bodies):
@@ -126,13 +160,13 @@ def fit(kind):
             for y in range(0, H):
                 if (x, y) not in bodies[i] and any((x + u, y + v) in bodies[i] for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1))): strip.putpixel((ox + x, oy + y), line)
         # what the shrinking loses, set back in game pixels
-        how = lambda key: recipe['small'][key].get(frames[i][0], recipe['small'][key]['any'])
-        for sx, sy in small[i]:
+        for item, name, sx, sy in small[i]:
+            how = lambda key: item[key].get(name, item[key]['any'])
             for v, row in enumerate(how('pixels')):
                 for u, ch in enumerate(row):
                     at = (ox + sx + u - how('middle')[0], oy + sy + v - how('middle')[1])
                     if ch != ' ':
-                        strip.putpixel(at, tuple(int(recipe['small']['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)) + (255,)); strip.putpixel((at[0], at[1] + H), (0, 0, 0, 0))
+                        strip.putpixel(at, tuple(int(item['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)) + (255,)); strip.putpixel((at[0], at[1] + H), (0, 0, 0, 0))
     return strip
 
 def main():

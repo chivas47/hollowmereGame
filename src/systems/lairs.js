@@ -86,7 +86,7 @@ addWorldUpdater((dt) => {
     }
     const f = nearest(F.map, m.x, m.y);
     if (open || !f || m.cs || m.still > 0 || untouchable(m) || dist(f, m) > noticeOf(F.kind)) continue;
-    if ((F.next -= dt) <= 0) { F.next = F.D.move.every * (raging(F) ? RAGE : 1); impl.attack(F, f); }
+    if ((F.next -= dt) <= 0) { F.next = F.D.move.every * (raging(F) ? RAGE : 1); m.face = f.x < m.x; impl.attack(F, f); }   // 284: turned to you, whichever way it was walking
   }
   runMarks(dt);
 });

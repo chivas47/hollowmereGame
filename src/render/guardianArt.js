@@ -22,7 +22,8 @@ export function guardianPose(m, { open = false, cycle = null, hop = 0 } = {}) {
   const t = m.hop || 0, steps = (k) => AT.step[Math.floor(k * AT.step.length) % AT.step.length], strike = AT.strike[Math.floor(t * 9) % AT.strike.length];
   const calm = [0.6, 0.8, 0.95][stageOf(m) - 1] ?? 0.95;
   if (open || m.cs === 'dazed') return { frame: AT.open, light: 0.2 };
-  if (m.lift > 0 || m.cs === 'charge' || (m.still > 0 && m.still <= GUARDIANS.land && !m.stand)) return { frame: strike, light: 1 };
+  if (m.leap !== undefined) return { frame: m.leap < GUARDIANS.pushOff ? AT.gather : AT.strike[m.leap < 1 ? 0 : 1], light: 1 };   // 284: a leap: down, up, and flat where it lands
+  if (m.lift > 0 || m.cs === 'charge' || (m.still > 0 && m.still <= GUARDIANS.land && !m.stand && MONSTERS[m.kind].move !== 'hop')) return { frame: strike, light: 1 };
   if (m.still > 0 || m.cs === 'windup') return { frame: AT.gather, light: 1 };
   if (MONSTERS[m.kind].move === 'hop') return { frame: AT.step[hop <= 0 ? (t % 1.6 < 0.8 ? 0 : 1) : hop < 0.2 || hop > 0.85 ? 2 : 3], light: calm };
   return { frame: steps(cycle ?? t * 2), light: calm };

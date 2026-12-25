@@ -206,7 +206,7 @@ export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows:
 // secs: how long the white lasts (a creature is hurt for 0.25: this big, and struck that often, it would stay white).
 export const GUARDIANS = {
   sheet: 'guardians', w: 96, h: 80, foot: 76, columns: 8, rows: 4,
-  frames: { step: [0, 1, 2, 3], gather: 4, strike: [5, 7], open: 6 }, land: 0.3,
+  frames: { step: [0, 1, 2, 3], gather: 4, strike: [5, 7], open: 6 }, land: 0.3, pushOff: 0.12,
   flash: { hit: ['#ffffff', 0.45], warn: ['#e2584a', 0.5], secs: 0.1 },
 };
 

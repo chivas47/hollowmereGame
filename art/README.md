@@ -96,7 +96,7 @@ How wide a creature is to a blow is measured from its frames (282: three quarter
 
 Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as painted (nothing is tinted): 8 frames of 96 x 80 across, 4 rows down. The feet stand on row 76 at the middle; it faces right; leave out the shadow. Keep each pixel fully opaque or clear.
 
-- **Frames:** 1 to 4 a step (a hopper's: resting, breathing, crouched, springing), 5 gathering itself or crying out, 6 and 8 the strike's two halves (a charger's gallop), 7 thrown open.
+- **Frames:** 1 to 4 a step (a hopper's: resting, breathing, crouched, springing), 5 gathering itself or crying out, 6 and 8 the strike's two halves (a charger's gallop; a leaper's flight, and where it lands), 7 thrown open.
 - **Rows:** its body; what glows on it (eyes, flames, a lit heart), alone on a clear row; then both again as it is in its last stage. Paint the glow's pixels dimmer on the body row: the game lays the bright ones over them, and fades them while it stands open.
 - **Where blows land** follows the drawing: before and behind its middle, as far as holds three quarters of what is painted on that side of it standing, so the tip of a staff or a tail does not count, and it turns as the guardian does. `body: [front, back]` in its `boss` entry (`src/data/monsters.js`) overrules it.
 - **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It keeps a strip you have painted.
@@ -104,7 +104,10 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `cells`: which place in the grid holds which pose; `wide`: px across its widest pose; `colours`: how many the strip has.
   - `legs`: each leg's hip and foot (its lowest px) in the standing and last-stage poses, in px of the painting's cell, and its `beat` in the step (0 to 3); `stride`: how far feet reach and lift, how far the body rises.
   - `wounds`: outlines, on the last stage, of what shines there and nowhere else; `marks`: the same two points of the body in each pose, so the wounds are laid where they belong.
-  - `small`: details too fine to survive (the Rootgnawer's axes), drawn in game pixels, and where they stand in each pose.
+  - `step`: for one that hops or has no legs to move, the four frames by name instead of `legs` and `stride`: a pose, or `breath` (standing, let down to `breath` of its height).
+  - `shine`: which colours are light: at `least` and at `most` so much red, green and blue, and one `over` another by so much.
+  - `small`: details too fine to survive (the Rootgnawer's axes, the Mossmother's lilies), drawn in game pixels, and where they stand in each pose.
+  - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
   A new painting of the same kind needs its places read off again. A guardian fitted this way has no design in `tools/sprites/guardians/`.
 
 ## The Dunes' land (roadmap 273)
