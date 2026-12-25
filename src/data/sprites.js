@@ -289,6 +289,6 @@ export const VARIANTS_SHEET = {
     '8:0', '8:1', '8:2', '<', '<:peak'],
 };
 
-// 268: isle.png, the island's own pictures (render/isle.js: the parrot's perch, the tide stones, the Pilots' Court, the
+// 269: isle.png, the island's own pictures (render/isle.js: the parrot's perch, the tide stones, the Pilots' Court, the
 // stone birds, the great fig, the camp), colours drawn in: each one's top left; its size is ISLE_FRAMES'.
 export const ISLE_SHEET = { sheet: 'isle', frames: { fig: [0, 0], plot: [133, 0], hut: [0, 97], wall0: [73, 97], wall0r: [92, 97], wall0l: [111, 97], wall0lr: [130, 97], wall1: [149, 97], wall1r: [168, 97], wall1l: [187, 97], wall1lr: [206, 97], wall2: [225, 97], wall2r: [0, 154], wall2l: [19, 154], wall2lr: [38, 154], wall3: [57, 154], wall3r: [76, 154], wall3l: [95, 154], wall3lr: [114, 154], birdside: [133, 154], birdsouth: [154, 154], birdnorth: [175, 154], gate: [196, 154], perch: [213, 154], stone: [230, 154], stonewet: [0, 183], chest: [17, 183], chestopen: [32, 183], gatelamp: [47, 183] } };

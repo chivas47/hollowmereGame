@@ -11,7 +11,7 @@ import { SEASONAL, SEASONAL_MAX } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { lean } from './wind.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 let bits = [], src = { key: null, trees: [], grass: [] };

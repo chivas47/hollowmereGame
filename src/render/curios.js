@@ -285,7 +285,7 @@ Object.assign(CURIOS, {
     b.r(11, 12, 2, 12, IRON[1]).r(11, 12, 1, 12, IRON[2]).r(8, 23, 8, 2, STONE[1]).r(8, 23, 8, 1, STONE[3]).r(10, 10, 4, 3, IRON[0]);
     b.line(5, 5, 19, 11, BRASS[1]).line(5, 4, 19, 10, BRASS[2]).line(5, 6, 19, 12, BRASS[0]).r(17, 9, 4, 5, BRASS[1]).r(17, 9, 4, 1, BRASS[2]).r(20, 10, 1, 3, '#a8dce8').r(3, 3, 3, 4, BRASS[0]);
   }, snow: 1 },
-  // 268: the island (data/vignettes.js island, digsite)
+  // 269: the island (data/vignettes.js island, digsite)
   stonehead: { tall: 42, draw(b) {
     b.ball(20, 24, 13, 17, WARM).r(8, 17, 24, 3, WARM[1]).r(8, 17, 24, 1, WARM[3]);   // the brow
     b.r(11, 21, 6, 3, '#3a342a').r(23, 21, 6, 3, '#3a342a').r(11, 23, 6, 1, WARM[2]).r(23, 23, 6, 1, WARM[2]);

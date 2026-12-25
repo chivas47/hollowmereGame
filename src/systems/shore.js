@@ -10,7 +10,7 @@ import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { boatBrush, SHIP } from '../render/boat.js';
 import { r } from '../render/pixel.js';
 import { lightAt } from './lighting.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 const HOME = 'beach', now = () => performance.now() / 1000;
 const night = () => G.S.time >= N.from;

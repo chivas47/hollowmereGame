@@ -24,7 +24,7 @@ import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)

@@ -21,7 +21,7 @@ import { TILE } from '../data/tiles.js';
 // ground: the tile forage grows on; perDay: spots each morning (Stardew's beach and forest both have a handful).
 export const AREAS = { beach: { ground: TILE.sand, perDay: 5 }, forest: { ground: TILE.grass, perDay: 5 }, mountain: { ground: TILE.grass, perDay: 4 }, grove: { ground: TILE.grass, perDay: 3 }, railway: { ground: TILE.grass, perDay: 3 },
   briarwild: { ground: TILE.grass, perDay: 6, from: 'forest' },   // 203
-  island: { ground: TILE.grass, perDay: 8, from: 'island', x: 23 },   // 268: x: from this column on (the landing is the farm's)
+  island: { ground: TILE.grass, perDay: 8, from: 'island', x: 23 },   // 269: x: from this column on (the landing is the farm's)
   gloamwood: { ground: TILE.grass, perDay: 4, from: 'forest' }, tangle: { ground: TILE.grass, perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
 
 // 211: what the sea leaves on the beach besides (data/beach.js TIDE, ROCKPOOL; data/traditions.js SHELL_TIDE). Adds to out.

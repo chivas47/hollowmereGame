@@ -13,7 +13,7 @@ import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeat
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
 import { rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 const wet = (w) => RAIN_WEATHERS.includes(w);
 // Washing is out: a dry day, in the daytime.

@@ -17,7 +17,7 @@ import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
 import { moodOf } from '../data/caveMood.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 stats.steps = 0;
 

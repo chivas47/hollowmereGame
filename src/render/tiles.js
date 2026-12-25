@@ -22,12 +22,12 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
-import { ISLE_ART } from './isle.js';   // 268
+import { ISLE_ART } from './isle.js';   // 269
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 import { TILE, tilesWith } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 const SNOW = '#f2f6f8';
 
@@ -204,7 +204,7 @@ function paintTree(g, X, Y, crown, flip, p) {
   if (p.snow) for (const [cx, cy, v] of crown.g) if (v === 'L' && cy < 8) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, cy < 3 || (cx + cy) % 3 ? SNOW : '#d6e2ea');
 }
 
-// 268: a small palm: a leaning ringed trunk and drooping fronds, the crown in the rows that sway (0 to 11).
+// 269: a small palm: a leaning ringed trunk and drooping fronds, the crown in the rows that sway (0 to 11).
 const FRONDS = [[[8, 4, 2, 2, 0, 6], [8, 4, 13, 2, 15, 7], [8, 4, 4, 6, 2, 10], [8, 4, 12, 7, 13, 11], [8, 4, 7, 1, 5, 0], [8, 4, 10, 1, 12, 0]],
   [[7, 5, 3, 2, 1, 5], [7, 5, 12, 3, 15, 6], [7, 5, 3, 6, 1, 10], [7, 5, 10, 7, 12, 11], [7, 5, 8, 2, 9, 0], [7, 5, 6, 8, 6, 11]]];
 function paintPalm(g, c, flip, p) {
@@ -1518,7 +1518,7 @@ export const PROP_ART = {
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
-  ...ISLE_ART,   // 268
+  ...ISLE_ART,   // 269
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.

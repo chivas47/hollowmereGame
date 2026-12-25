@@ -22,7 +22,7 @@ export const BIOMES = {
 };
 
 // Per map: the biome, rate (share of open tiles with cover) and patch. keepOff: [x0, y0, x1, y1] boxes left bare
-// (the island's farm plot). sand: the biome of its sand, where that is not its ground (268).
+// (the island's farm plot). sand: the biome of its sand, where that is not its ground (269).
 export const COVER = {
   wilds:    { biome: 'meadow', rate: 0.22, patch: 0.6 },
   village:  { biome: 'lane', rate: 0.14, patch: 0.7 },
@@ -97,7 +97,7 @@ export const PROPS = {
     ['boulder', 3, 21], ['bush', 15, 21], ['bush', 38, 21],
     ['tree', 28, 21], ['tree', 33, 10], ['tree', 10, 7],
   ],
-  island: [   // 268: off the landing, which is the farm's
+  island: [   // 269: off the landing, which is the farm's
     ['boulder', 30, 36], ['boulder', 24, 32], ['boulder', 19, 37], ['boulder', 45, 38], ['boulder', 55, 29], ['stump', 37, 17], ['bush', 32, 5], ['bush', 45, 3],
     ['bush', 48, 8], ['boulder', 56, 6], ['bush', 40, 27], ['stump', 35, 27], ['barrels', 38, 16], ['bush', 46, 22], ['bush', 52, 22], ['bush', 54, 21], ['boulder', 57, 13], ['bush', 36, 5], ['bush', 44, 5], ['stump', 43, 27]],
   digsite: [['boulder', 25, 4], ['barrels', 8, 7], ['boulder', 23, 19], ['boulder', 31, 20], ['stump', 14, 5]],
@@ -112,7 +112,7 @@ export const FOOTBRIDGE = TILE.footbridge;
 
 // 205: streets paved with cobbles, boxes [x0, y0, x1, y1] by map: the paths inside them get stones (render/scenery.js).
 // The park's walks, the yard and the back lane stay earth and gravel.
-export const PAVED = { town: [[0, 7, 39, 8], [10, 3, 10, 13], [11, 9, 13, 11], [2, 12, 30, 12], [8, 3, 9, 6]], island: [[46, 16, 52, 19], [49, 21, 49, 23]] };   // 268: the Pilots' Court
+export const PAVED = { town: [[0, 7, 39, 8], [10, 3, 10, 13], [11, 9, 13, 11], [2, 12, 30, 12], [8, 3, 9, 6]], island: [[46, 16, 52, 19], [49, 21, 49, 23]] };   // 269: the Pilots' Court
 export const paved = (mapId, x, y) => (PAVED[mapId] || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
 
 // 205: every prop in the village and the town can be looked at (systems/sights.js). PROP_NOTES says what a particular

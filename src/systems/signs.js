@@ -11,7 +11,7 @@ import { SIGNS, SIGN } from '../data/signs.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 // Only on open ground, so a sign never covers a door, a path or anything placed.
 function apply() {

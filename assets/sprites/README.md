@@ -30,7 +30,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## birds.png
 
-240 x 264 (roadmap 212; 268 added the scarlet parrot). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
+240 x 264 (roadmap 212; 269 added the scarlet parrot). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
 
 - **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
 - **Rows (11):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail, scarlet parrot.
@@ -44,7 +44,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## isle.png
 
-256 x 197 (roadmap 268). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
+256 x 197 (roadmap 269). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
 
 ## penstock.png
 

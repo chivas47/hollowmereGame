@@ -14,7 +14,7 @@ import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { washingOut } from './villageWeather.js';
 import { TILE } from '../data/tiles.js';
-import { seasonIn } from '../data/weather.js';   // 268
+import { seasonIn } from '../data/weather.js';   // 269
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 // Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.

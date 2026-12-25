@@ -141,7 +141,7 @@ import './systems/challenges.js';
 import './systems/desert.js';
 import './systems/island.js';
 import './systems/nuts.js';
-import './systems/isle.js';   // 268
+import './systems/isle.js';   // 269
 import './systems/museum.js';
 import './systems/market.js';   // v69
 import './systems/theatre.js';   // v70
@@ -222,7 +222,7 @@ import './ui/restoration.js';
 import './ui/desert.js';
 import './ui/island.js';
 import './ui/nuts.js';
-import './ui/isle.js';   // 268
+import './ui/isle.js';   // 269
 import './ui/museum.js';
 import './ui/market.js';
 import './ui/theatre.js';

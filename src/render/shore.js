@@ -47,7 +47,7 @@ function seaRock(g, x, y, p) {
   stones[k].paint(g, X, Y);
   r(g, X + 2, Y + 22, 16, 1, 'rgba(232,246,250,.85)'); r(g, X, Y + 21, 3, 1, 'rgba(232,246,250,.7)'); r(g, X + 17, Y + 21, 3, 1, 'rgba(232,246,250,.7)'); r(g, X + 5, Y + 23, 9, 1, 'rgba(232,246,250,.4)');
 }
-export const SHORE_ART = { [PIER]: pier, [SEA_ROCK]: seaRock, ...ISLE_SHORE };   // 268
+export const SHORE_ART = { [PIER]: pier, [SEA_ROCK]: seaRock, ...ISLE_SHORE };   // 269
 
 // How far (px, 0 to 255) each pixel of a w x h map is from the nearest one where `to` is true, near enough: two passes.
 export function distances(w, h, to) {
