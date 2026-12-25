@@ -9,6 +9,7 @@ import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
+import { WALLPAPERS } from '../data/furniture.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
@@ -31,6 +32,7 @@ const CHECK = {
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
   ...BUILDING_REVS,   // 271
+  wallpapers: ['272', WALLPAPERS.length * 16, 48],   // 272: three rows, so an old one kept by a browser is not used
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';

@@ -141,7 +141,17 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## wallpapers.png, floors.png
 
-192 x 16 each. One 16 x 16 swatch per wallpaper and per floor, in the order of `WALLPAPERS` and `FLOORS` in `src/data/furniture.js`. Each repeats edge to edge. A wallpaper swatch is a whole wall face: the paper on rows 0 to 12, a skirting board on rows 13 to 15. Built by `tools/sprites/rooms.py`, which reads the catalogue from `src/data/furniture.js`: a new wallpaper or floor with one of the existing patterns gets its swatch by running it again.
+One 16 x 16 swatch per floor (192 x 16) and a column of three per wallpaper (192 x 48), in the order of `WALLPAPERS` and `FLOORS` in `src/data/furniture.js`. Each repeats edge to edge. A wallpaper's three, from the top (272): a **low** wall (one tile: shade under the ceiling, the paper, a skirting board on rows 13 to 15); a tall wall's **upper** half (a cornice, then paper, no skirting); its **lower** half (paper running on from the upper one, the skirting). Built by `tools/sprites/rooms.py`, which reads the catalogue from `src/data/furniture.js`: a new wallpaper or floor with one of the existing patterns gets its swatch by running it again.
+
+## room-shell.png
+
+160 x 16 (272): what every room indoors is built of, ten 16 x 16 frames in the order of `DECOR_SHEETS.shellOrder` (`src/data/sprites.js`), laid by `src/render/rooms.js`. Built by `tools/sprites/rooms.py`; paint over it freely, the script keeps a sheet painted by hand.
+
+- **fill, sides, ends, outer, inner**: the top of a wall, seen from above. Each 8 x 8 quarter of a wall's top is the same quarter of one of these: wall all round it, a room beside it, a room above or below it, both, or a room only across the corner.
+- **jambs**: over the wallpaper above a doorway in a side wall. See-through but for the frame.
+- **sill, step**: the threshold at the foot, or at the right, of a doorway.
+- **mat**: the doormat at the way out.
+- **shade**: laid where a floor or a wall's face meets a side wall, its left half on the left, its right half on the right.
 
 ## buildings.png, buildings-winter.png, buildings-night.png
 
@@ -256,7 +266,7 @@ Lit bombs use the bomb frames of placed.png.
 | terrain-*.png | Hollowmere Farm (original, v85, colours from the season palettes; redrawn v204) | same as the game |
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |
 | cave-*.png | Hollowmere Farm (original, v87, colours from the cave themes; redrawn v221) | same as the game |
-| wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
+| wallpapers.png, floors.png, room-shell.png | Hollowmere Farm (original, v87; redrawn v220; walls and shell 272) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |

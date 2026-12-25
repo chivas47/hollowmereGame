@@ -4,12 +4,11 @@
 import { G } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { r, blink } from './pixel.js';
-import { drawHouseTile, drawBed, tone } from './tiles.js';
+import { drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconCanvas } from './itemIcons.js';
-import { PIECES, roomAt, topRows } from '../data/interiors.js';
-import { WALLPAPERS, FLOORS } from '../data/furniture.js';
+import { PIECES, topRows } from '../data/interiors.js';
 import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
 import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 import { TILE } from '../data/tiles.js';
@@ -18,30 +17,6 @@ const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
 const sh = (c, k) => (/^#[0-9a-f]{6}$/i.test(c) ? tone(c, k) : c);
 const shadow = (c, X, Y, W, H) => r(c, X + 1, Y + H - 2, W - 2, 2, SHADE);
-
-// ---- Walls and floors, each room in its own wallpaper and floor ----
-const isRoom = (t) => t && t !== TILE.wall && t !== TILE.outside;
-export function drawHomeTile(g, x, y, map) {
-  const m = map.grid, t = m[y][x], below = m[y + 1]?.[x];
-  const room = (rx, ry) => roomAt(map.plan, rx, ry);
-  if (t === TILE.wall) {
-    // the lower face sits right above a room; a north wall has a second, upper face above that
-    // (only on a wall that runs east to west: the end of a wall between two rooms has one face, not two)
-    const across = (yy) => m[yy]?.[x - 1] === TILE.wall || m[yy]?.[x + 1] === TILE.wall;
-    const lower = isRoom(below), upper = !lower && below === TILE.wall && isRoom(m[y + 2]?.[x]) && m[y - 1]?.[x] === TILE.wall && across(y + 1);
-    if (lower || upper) {
-      const rm = room(x, y + (lower ? 1 : 2));
-      drawHouseTile(g, x, y, t, TILE.boards, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
-      if (upper) { r(g, x * T, y * T, T, 2, '#3f3226'); r(g, x * T, y * T + 14, T, 2, 'rgba(0,0,0,.12)'); }   // cornice; no skirting
-      return;
-    }
-    drawHouseTile(g, x, y, t, below, WALLPAPERS, FLOORS, map.decor);
-    return;
-  }
-  const rm = room(x, y) || room(x - 1, y) || room(x + 1, y) || room(x, y - 1) || room(x, y + 1);   // doorways take a neighbour's floor
-  drawHouseTile(g, x, y, t, below, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
-  if (m[y - 1]?.[x] === TILE.wall) r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
-}
 
 // A wooden box with a lit top edge, the base of many pieces.
 const box = (c, x, y, w, h, a, b) => { r(c, x, y, w, h, a); r(c, x, y, w, 1, GLINT); r(c, x, y + h - 1, w, 1, b); };
@@ -154,17 +129,31 @@ const ART = {
       r(c, X + 2, y0 + hh - 2, W - 4, 1, b);
     }
   },
-  // v299: a table: a grained top with a lit front edge, an apron, legs lit on one side; drawers on a desk; a cloth
+  // v299: a table; 272: a top of long planks with breadboard ends, grain and a knot or two, turned legs, an apron; a desk
+  // is a leather-topped pair of pedestals with drawers; a cloth is a woven runner with a border, hanging over the edge.
   table: (c, X, Y, W, H, a, b, p, P) => {
-    const al = sh(a, 1.2), ad = sh(a, 0.82), bl = sh(b, 1.25), bk = sh(b, 0.6);
+    const al = sh(a, 1.2), am = sh(a, 1.08), ad = sh(a, 0.84), aj = sh(a, 0.68), bl = sh(b, 1.25), bk = sh(b, 0.55);
     shadow(c, X, Y, W, H);
-    const top = Y + (H > T ? 3 : 4), th = H - (H > T ? 8 : 9), lb = Y + H - 1;
-    for (const lx of [X + 2, X + W - 4]) { r(c, lx, top + th, 2, lb - top - th, b); r(c, lx, top + th, 1, lb - top - th, bl); r(c, lx, lb - 1, 2, 1, bk); }
-    if (P.desk) { r(c, X + W - 11, top + th, 8, lb - top - th, bk); r(c, X + W - 10, top + th + 1, 6, 3, b); r(c, X + W - 10, top + th + 5, 6, 3, b); r(c, X + W - 8, top + th + 2, 2, 1, '#e9c46a'); r(c, X + W - 8, top + th + 6, 2, 1, '#e9c46a'); }
-    r(c, X + 1, top, W - 2, th + 2, bk); r(c, X + 2, top, W - 4, th, a); r(c, X + 2, top, W - 4, 1, al);
-    for (let y = top + 2; y < top + th - 1; y += 3) for (let x = X + 3 + (y % 2) * 4; x < X + W - 5; x += 8) r(c, x, y, 4, 1, ad);   // grain
-    r(c, X + 2, top + th, W - 4, 1, b); r(c, X + 2, top + th + 1, W - 4, 1, bk);   // the front edge and apron
-    if (p.cloth) { r(c, X + W / 2 - 5, top, 10, th + 3, p.cloth); r(c, X + W / 2 - 5, top, 10, 1, sh(p.cloth, 1.15)); r(c, X + W / 2 - 5, top + th + 2, 10, 1, 'rgba(0,0,0,.14)'); r(c, X + W / 2 - 1, top, 1, th + 2, 'rgba(0,0,0,.06)'); }
+    const top = Y + (H > T ? 3 : 4), th = H - (H > T ? 8 : 9), lb = Y + H - 1, foot = lb - top - th;
+    if (P.desk) for (const dx of [X + 2, X + W - 12]) {   // a pedestal of drawers each side of the knees
+      r(c, dx, top + th, 10, foot, bk); r(c, dx + 1, top + th + 2, 8, foot - 3, b); r(c, dx + 1, top + th + 2, 8, 1, bl); r(c, dx + 4, top + th + 3, 2, 1, '#e9c46a');
+    } else for (const lx of [X + 2, X + W - 5]) { r(c, lx, top + th, 3, foot, bk); r(c, lx, top + th, 2, foot - 1, b); r(c, lx, top + th, 1, foot - 1, bl); }
+    r(c, X, top, W, th + 2, bk); r(c, X + 1, top, W - 2, th, a);
+    if (P.desk) { r(c, X + 3, top + 1, W - 6, th - 2, '#3f5a48'); r(c, X + 3, top + 1, W - 6, 1, '#2f4536'); r(c, X + 4, top + 2, W - 8, 1, '#c9a35a'); r(c, X + 4, top + th - 2, W - 8, 1, '#4c6b56'); }   // the leather, tooled in gold
+    else for (let y = top, k = 0; y < top + th; y += 5, k++) {
+      const h = Math.min(5, top + th - y);
+      r(c, X + 4, y, W - 8, h, k % 2 ? am : a); if (y > top) r(c, X + 4, y, W - 8, 1, aj);
+      for (let x = X + 7 + (k * 11) % 9, q = 0; x < X + W - 10; x += 13, q++) if (h > 3) { r(c, x, y + 2, 5 - (q % 2), 1, ad); r(c, x + 3, y + 3, 3, 1, ad); }
+      if (k % 2 && h > 3 && W > 32) { r(c, X + W - 13 - k * 2, y + 2, 2, 1, aj); r(c, X + W - 14 - k * 2, y + 3, 1, 1, ad); }   // a knot
+    }
+    if (!P.desk) for (const ex of [X + 1, X + W - 4]) { r(c, ex, top, 3, th, am); r(c, ex === X + 1 ? ex + 3 : ex - 1, top, 1, th, aj); }   // the breadboard ends
+    r(c, X + 1, top, W - 2, 1, al); r(c, X + 1, top + th, W - 2, 1, b); r(c, X + 1, top + th, W - 2, 1, sh(a, 0.92)); r(c, X + 1, top + th + 1, W - 2, 1, bk);
+    if (p.cloth) {
+      const k = p.cloth, kd = sh(k, 0.72), kl = sh(k, 1.18), L = X + W / 2 - 6, hh = th + 3;
+      r(c, L, top, 12, hh, k); r(c, L, top, 1, hh, kd); r(c, L + 11, top, 1, hh, kd); r(c, L + 2, top, 1, hh, kl); r(c, L + 9, top, 1, hh, kl);
+      for (let y = top + 3; y < top + th - 2; y += 6) { r(c, L + 5, y, 2, 3, kd); r(c, L + 4, y + 1, 4, 1, kd); r(c, L + 5, y + 1, 2, 1, kl); }
+      r(c, L, top + th, 12, 1, kd); r(c, L, top + th + 2, 12, 1, kd); for (let i = 0; i < 12; i += 2) r(c, L + i, top + hh, 1, 1, k);   // over the edge, its fringe
+    }
   },
   // v299: a chair with a spindled back, a cushioned seat and legs, facing down, up, left or right
   chair: (c, X, Y, W, H, a, b, p) => {
@@ -202,28 +191,37 @@ const ART = {
     for (const lx of [X + 2, X + W - 4]) { r(c, lx, Y + 11, 2, 4, bk); r(c, lx, Y + 11, 1, 4, b); }
     r(c, X + 4, Y + 13, W - 8, 1, bk);
   },
-  // v299: a woodpile: split logs stacked end-on, each showing its rings and bark, lit from the left
+  // v299: logs by the fire; 272: a willow basket of split logs, their cut ends pale with rings, bark along the top
   woodpile: (c, X, Y, W, H, a, b) => {
+    const bark = sh(b, 0.75), cut = '#dcb884', ring = '#a97c4a';
     shadow(c, X, Y, W, H);
-    r(c, X + 2, Y + 6, 12, 9, '#5c3a1e');
-    [[3, 7], [8, 7], [5, 10], [10, 10], [3, 12], [8, 12]].forEach(([u, v]) => {
-      r(c, X + u, Y + v, 4, 3, sh(a, 0.65)); r(c, X + u, Y + v, 3, 3, a); r(c, X + u + 1, Y + v + 1, 2, 1, '#d9b98a'); r(c, X + u + 1, Y + v + 1, 1, 1, '#a5753f'); r(c, X + u, Y + v, 1, 1, sh(a, 1.2));
-    });
+    r(c, X + 3, Y + 1, 9, 3, bark); r(c, X + 3, Y + 1, 9, 1, a); r(c, X + 12, Y + 1, 2, 3, cut); r(c, X + 13, Y + 2, 1, 1, ring);   // one laid across
+    for (const [u, v] of [[2, 4], [6, 3], [10, 4]]) { r(c, X + u, Y + v, 4, 5, bark); r(c, X + u, Y + v + 1, 4, 3, cut); r(c, X + u + 1, Y + v, 2, 5, cut); r(c, X + u + 1, Y + v + 1, 2, 2, ring); r(c, X + u + 1, Y + v + 1, 1, 1, '#f0d6a8'); }
+    r(c, X + 1, Y + 8, 14, 7, '#5c4020');
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 12; x += 2) r(c, X + 2 + x, Y + 9 + y, 2, 1, ((x / 2 + y) % 2) ? '#c9a35a' : '#94703a');
+    r(c, X, Y + 7, 16, 2, '#94703a'); r(c, X, Y + 7, 16, 1, '#e0bd78'); r(c, X, Y + 9, 1, 3, '#94703a'); r(c, X + 15, Y + 9, 1, 3, '#5c4020');   // the rim, its handles
   },
-  // v299: a sofa: a padded back with piping, rolled arms lit on top, a seat cushion per tile, short feet
+  // v299: a sofa; 272: a rolled, buttoned back, plump cushions with a seam between, round arms, a throw pillow at one
+  // end. From behind (dir up): the tops of the cushions over a panelled back with a welted seam and wooden feet.
   sofa: (c, X, Y, W, H, a, b, p) => {
-    const al = sh(a, 1.2), ad = sh(a, 0.8), ak = sh(a, 0.6), bk = sh(b, 0.6);
+    const al = sh(a, 1.22), ad = sh(a, 0.8), ak = sh(a, 0.6), bl = sh(b, 1.25), bd = sh(b, 0.78), bk = sh(b, 0.5), n = Math.max(2, Math.round((W - 8) / 14)), cw = (W - 8) / n;
     shadow(c, X, Y, W, H);
+    const arms = (y, h) => { for (const ax of [X, X + W - 5]) { r(c, ax, y + 1, 5, h - 1, bk); r(c, ax + 1, y, 3, 1, bk); r(c, ax + 1, y + 1, 3, 3, b); r(c, ax + 1, y + 1, 3, 1, bl); r(c, ax + 1, y + 5, 3, h - 6, bd); r(c, ax + 1, y + 5, 1, h - 6, b); } };
+    r(c, X + 2, Y + 15, 2, 1, '#2e1c10'); r(c, X + W - 4, Y + 15, 2, 1, '#2e1c10');
     if ((p.dir || 'down') === 'down') {
-      r(c, X, Y + 2, W, 8, bk); r(c, X + 1, Y + 3, W - 2, 6, b); r(c, X + 1, Y + 3, W - 2, 1, sh(b, 1.2));   // back
-      for (let i = 3; i < W - 3; i += 6) r(c, X + i, Y + 5, 1, 1, sh(b, 0.75));   // buttons
-      r(c, X, Y + 8, W, 6, ak); for (let i = 3; i < W - 3; i += T) { const w = Math.min(T - 1, W - 3 - i); r(c, X + i, Y + 8, w, 5, a); r(c, X + i, Y + 8, w, 1, al); r(c, X + i, Y + 12, w, 1, ad); }   // cushions
-      for (const ax of [X, X + W - 3]) { r(c, ax, Y + 5, 3, 9, bk); r(c, ax, Y + 5, 3, 2, sh(b, 1.2)); r(c, ax + 1, Y + 7, 1, 6, b); }   // arms
-      r(c, X + 1, Y + 14, 2, 1, bk); r(c, X + W - 3, Y + 14, 2, 1, bk);
+      r(c, X + 2, Y - 3, W - 4, 13, bk); r(c, X + 3, Y - 4, W - 6, 1, bk); r(c, X + 3, Y - 3, W - 6, 11, b); r(c, X + 3, Y - 3, W - 6, 1, bl); r(c, X + 3, Y - 2, W - 6, 1, sh(b, 1.12)); r(c, X + 3, Y + 5, W - 6, 3, bd);
+      for (let i = 7; i < W - 6; i += 6) { r(c, X + i, Y + 1, 1, 1, bk); r(c, X + i, Y, 1, 1, bd); r(c, X + i - 1, Y + 2, 1, 1, bd); r(c, X + i + 1, Y + 2, 1, 1, bd); }   // buttons, the cloth pulled in to them
+      r(c, X + 3, Y + 7, W - 6, 8, ak);
+      for (let i = 0; i < n; i++) { const u = X + 4 + Math.round(i * cw), w = Math.round((i + 1) * cw) - Math.round(i * cw) - 1; r(c, u, Y + 7, w, 5, a); r(c, u, Y + 7, w, 1, al); r(c, u + 1, Y + 8, w - 2, 1, sh(a, 1.1)); r(c, u, Y + 11, w, 1, ad); r(c, u, Y + 12, w, 2, ad); }
+      arms(Y + 3, 12);
+      const q = X + W - 13; r(c, q, Y + 2, 7, 6, sh('#e9c46a', 0.62)); r(c, q + 1, Y + 2, 5, 5, '#e9c46a'); r(c, q + 1, Y + 2, 5, 1, '#f4dc9a'); r(c, q + 3, Y + 4, 1, 1, '#b5452f');
     } else {
-      r(c, X, Y + 4, W, 6, ak); r(c, X + 3, Y + 4, W - 6, 5, a); r(c, X + 3, Y + 4, W - 6, 1, al);   // cushions, seen from behind
-      r(c, X, Y + 9, W, 6, bk); r(c, X + 1, Y + 10, W - 2, 4, b); r(c, X + 1, Y + 10, W - 2, 1, sh(b, 1.2));   // the back
-      for (const ax of [X, X + W - 3]) { r(c, ax, Y + 4, 3, 10, bk); r(c, ax, Y + 4, 3, 1, sh(b, 1.2)); }
+      r(c, X + 4, Y + 2, W - 8, 5, ak);
+      for (let i = 0; i < n; i++) { const u = X + 4 + Math.round(i * cw), w = Math.round((i + 1) * cw) - Math.round(i * cw) - 1; r(c, u, Y + 3, w, 4, a); r(c, u, Y + 2, w, 1, al); }
+      arms(Y + 1, 14);
+      r(c, X + 2, Y + 6, W - 4, 9, bk); r(c, X + 3, Y + 5, W - 6, 1, bk); r(c, X + 3, Y + 6, W - 6, 2, b); r(c, X + 3, Y + 6, W - 6, 1, bl); r(c, X + 3, Y + 9, W - 6, 5, bd);   // the roll, the back under it
+      for (let i = 0; i < n; i++) { const u = X + 4 + Math.round(i * cw), w = Math.round((i + 1) * cw) - Math.round(i * cw) - 1; r(c, u, Y + 9, w, 4, b); r(c, u, Y + 9, w, 1, sh(b, 1.12)); }
+      for (let i = 4; i < W - 4; i += 3) r(c, X + i, Y + 14, 1, 1, bl);   // tacks along the foot
     }
   },
   // v299: an upholstered armchair: a buttoned back, rolled arms lit on top, a plump seat cushion, turned feet
@@ -310,13 +308,21 @@ const ART = {
     r(c, X + 3, y + h - 6, W - 6, 5, a); r(c, X + 5, y + h - 9, 4, 4, a); r(c, X + W - 7, y + 3, 3, 3, '#f6cf74');
     r(c, X + 2, y + h, W - 4, 1, SHADE);
   },
-  // 232: a small box shelf with a cloth on it, for the latest gift its owner loved (systems/keepsakes.js)
+  // 232: a box shelf with a cloth on it, for the latest gift its owner loved (systems/keepsakes.js). 272: panelled at the
+  // back, a dried sprig in a jar on it until there is one.
   keepsake: (c, X, Y, W, H, a, b, p) => {
-    r(c, X - 1, Y - 2, 18, 18, sh(b, 0.7)); r(c, X, Y - 1, 16, 15, '#2e221a'); r(c, X, Y - 1, 16, 2, '#1f1610');
-    r(c, X - 1, Y - 2, 18, 1, sh(a, 1.25)); r(c, X - 1, Y - 1, 1, 15, a); r(c, X + 16, Y - 1, 1, 15, b);
-    r(c, X + 2, Y + 13, 12, 1, '#f4ead2'); r(c, X - 2, Y + 14, 20, 2, a); r(c, X - 2, Y + 14, 20, 1, sh(a, 1.25)); for (let i = 2; i < 14; i += 2) r(c, X + i, Y + 14, 1, 1, '#f4ead2');
-    r(c, X - 1, Y + 16, 18, 1, SHADE);
+    const al = sh(a, 1.25), bd = sh(b, 0.7), back = sh(a, 0.62);
+    r(c, X - 1, Y - 2, 18, 18, bd); r(c, X, Y - 1, 16, 15, back); r(c, X, Y - 1, 16, 2, sh(a, 0.42)); r(c, X, Y + 1, 1, 13, sh(a, 0.48));
+    for (const i of [5, 10]) r(c, X + i, Y + 1, 1, 13, sh(a, 0.52));   // the boards at the back
+    r(c, X - 1, Y - 2, 18, 1, al); r(c, X - 1, Y - 1, 1, 15, a); r(c, X + 16, Y - 1, 1, 15, b);
     const gift = G.S?.npcs?.[p.by]?.shown;
+    if (!gift) {
+      r(c, X + 6, Y + 8, 4, 5, '#8fb0b8'); r(c, X + 6, Y + 8, 1, 4, '#cfe3e6'); r(c, X + 6, Y + 7, 4, 1, '#5f7f88');
+      r(c, X + 7, Y + 3, 1, 5, '#7a8a4a'); r(c, X + 9, Y + 4, 1, 4, '#7a8a4a'); r(c, X + 5, Y + 4, 1, 3, '#7a8a4a');
+      r(c, X + 6, Y + 2, 2, 2, '#e3cf9a'); r(c, X + 9, Y + 3, 2, 2, '#d9a05a'); r(c, X + 4, Y + 3, 2, 2, '#d9a05a');
+    }
+    r(c, X + 2, Y + 13, 12, 1, '#f4ead2'); r(c, X - 2, Y + 14, 20, 2, a); r(c, X - 2, Y + 14, 20, 1, al); for (let i = 2; i < 14; i += 2) r(c, X + i, Y + 14, 1, 1, '#f4ead2');
+    r(c, X - 1, Y + 16, 18, 1, SHADE);
     if (gift) c.drawImage(iconCanvas(gift, ITEM_KIND[gift]), X, Y - 1);
   },
   // v299: a wall shelf: a lit board on two carved brackets, its shadow on the wall
@@ -585,6 +591,7 @@ const ART = {
     r(c, X + 2, Y + 4, 12, 5, ak); r(c, X + 2, Y + 4, 12, 3, a); r(c, X + 2, Y + 4, 12, 1, al); r(c, X + 2, Y + 7, 12, 1, sh(a, 0.8));   // the lid
     if (!p.top) r(c, X + 4, Y + 2, 6, 3, '#3f4850'); if (!p.top) r(c, X + 4, Y + 2, 6, 1, '#a5753f'); if (!p.top) r(c, X + 5, Y + 3, 3, 1, '#c9ccd6');   // a slate with chalk
     r(c, X + 11, Y + 4, 2, 2, '#1f1812'); r(c, X + 11, Y + 4, 1, 1, '#5f8fb5');   // the inkwell
+    r(c, X + 5, Y + 10, 6, 3, ak); r(c, X + 5, Y + 10, 6, 2, sh(b, 1.25)); r(c, X + 5, Y + 10, 6, 1, sh(b, 1.5)); r(c, X + 5, Y + 13, 1, 3, sh(b, 0.7)); r(c, X + 10, Y + 13, 1, 3, sh(b, 0.7));   // 272: the stool pushed in under it
   },
   // ---- v98: shops, halls and farm buildings ----
   // v299: a hanging shop sign: a lit board with a carved border, painted letters, chains up to its bracket
@@ -594,14 +601,37 @@ const ART = {
     r(c, X + 3, Y + 5, W - 6, 1, sh(a, 0.8)); r(c, X + 3, Y + H - 6, W - 6, 1, sh(a, 0.8));   // carved border
     for (let i = X + 5; i < X + W - 6; i += 4) { r(c, i, Y + 6, 3, H - 12, b); r(c, i, Y + 6, 1, 1, sh(b, 1.3)); }
   },
-  // v299: the picture screen: velvet curtains in folds with gold tie-backs, a framed screen showing the film
+  // v299: the picture screen; 272: swagged velvet under a gilt pelmet, curtains in folds held back with cords, and a
+  // picture on it that changes: a ship by moonlight, a house on a hill, a train crossing a bridge. Grey, with a flicker.
   cinema: (c, X, Y, W, H, a, b) => {
-    r(c, X, Y + 1, W, H - 2, sh(b, 0.6)); r(c, X, Y, W, 2, '#c9a35a'); r(c, X, Y, W, 1, '#f4d27a');   // pelmet
-    r(c, X + 5, Y + 2, W - 10, H - 5, '#2b211a'); r(c, X + 6, Y + 3, W - 12, H - 7, a);
-    const t = Math.floor(performance.now() / 1500) % 3;   // the picture changes now and then
-    r(c, X + 10, Y + H - 12, W - 20, 6, ['#86b86a', '#5f8fb5', '#e8862a'][t]); r(c, X + W / 2 - 4 + t * 3, Y + 7, 6, 6, '#3f3226');
-    for (let i = 0; i < 6; i++) { r(c, X + i, Y + 2, 1, H - 3, i % 2 ? sh(b, 0.75) : b); r(c, X + W - 1 - i, Y + 2, 1, H - 3, i % 2 ? sh(b, 0.75) : b); }   // curtain folds
-    r(c, X, Y + H / 2, 6, 1, '#c9a35a'); r(c, X + W - 6, Y + H / 2, 6, 1, '#c9a35a');   // tie-backs
+    const bl = sh(b, 1.25), bd = sh(b, 0.72), bk = sh(b, 0.45), L = X + 13, R = X + W - 13, top = Y + 6, bot = Y + H - 3, w = R - L, h = bot - top, t = performance.now();
+    r(c, X, Y, W, H, bk);
+    const G4 = ['#26282e', '#54585f', '#93979a', '#e2ded0'], px = (x, y, pw, ph, i) => { const u = Math.max(0, x), v = Math.max(0, y); r(c, L + u, top + v, Math.min(w, x + pw) - u, Math.min(h, y + ph) - v, G4[i]); };
+    const scene = Math.floor(t / 6000) % 3, s = (t % 6000) / 6000;
+    px(0, 0, w, h, scene === 1 ? 3 : 1);
+    if (scene === 0) {   // the ship
+      for (const [u, v] of [[12, 3], [30, 7], [86, 4], [104, 9], [64, 2]]) px(u, v, 1, 1, 3);
+      px(w - 26, 3, 6, 6, 3); px(w - 27, 4, 8, 4, 3); px(0, h - 7, w, 7, 0); for (let i = 0; i < 9; i++) px((i * 14 + Math.floor(s * 28)) % w, h - 6 + (i % 3) * 2, 6, 1, 1); for (let i = 0; i < 3; i++) px(w - 26 + i, h - 6 + i * 2, 6 - i * 2, 1, 2);
+      const q = 14 + Math.floor(s * 44); px(q, h - 9, 22, 3, 0); px(q + 2, h - 6, 18, 1, 0); px(q + 10, 3, 1, h - 12, 0); px(q + 11, 4, 7, 6, 3); px(q + 3, 6, 6, 5, 2);
+    } else if (scene === 1) {   // the house on the hill
+      for (let i = 0; i < w; i += 2) px(i, h - 5 - Math.round(4 * Math.sin((i / w) * Math.PI)), 2, 12, 2);
+      px(w / 2 - 8, h - 17, 16, 9, 1); px(w / 2 - 10, h - 19, 20, 2, 0); px(w / 2 - 7, h - 21, 14, 2, 0); px(w / 2 + 4, h - 23, 2, 3, 0); px(w / 2 - 5, h - 14, 3, 3, 3); px(w / 2 + 2, h - 14, 3, 6, 0);
+      const q = Math.floor(s * 50); px(10 + q, 4, 16, 2, 2); px(13 + q, 3, 8, 1, 2); px(66 + q / 2, 7, 12, 2, 2); px(w / 2 - 24, h - 16, 2, 9, 0); px(w / 2 - 27, h - 19, 8, 6, 1);
+    } else {   // the train
+      px(0, h - 7, w, 2, 0); for (let i = 4; i < w; i += 16) { px(i, h - 5, 3, 5, 0); px(i + 3, h - 5, 13, 1, 0); }
+      for (let i = 0; i < w; i += 3) px(i, 9 - Math.round(3 * Math.abs(Math.sin(i / 17))), 3, 5, 2);
+      const q = Math.floor(s * (w + 60)) - 46; px(q, h - 13, 12, 6, 0); px(q + 14, h - 13, 12, 6, 0); px(q + 28, h - 12, 14, 5, 0); px(q + 28, h - 16, 5, 5, 0); px(q + 38, h - 15, 2, 3, 0); for (const u of [2, 7, 16, 21]) px(q + u, h - 11, 2, 2, 3);
+      for (let i = 0; i < 4; i++) px(q + 36 - i * 7, h - 18 - (i % 2), 5 - i, 2, 3);
+    }
+    if (blink(140, 9)) { px((Math.floor(t / 140) * 37) % w, 0, 1, h, 2); }   // a scratch on the film
+    r(c, L, top, w, 1, G4[0]); r(c, L, bot - 1, w, 1, G4[0]);
+    for (const [u, dir] of [[X, 1], [X + W - 1, -1]]) for (let i = 0; i < 14; i++) {   // the curtains, drawn in where the cord ties them
+      const x = u + dir * i, col = [b, bl, b, bd, bk][i % 5];
+      r(c, x, Y + 3, 1, i < 9 ? H - 3 : 14 - (i - 9) * 2, col); if (i > 8 && i < 12) r(c, x, Y + H - 5, 1, 5, col);
+    }
+    for (const x of [X, X + W - 9]) { r(c, x, Y + 18, 9, 2, '#a57a2a'); r(c, x, Y + 18, 9, 1, '#f4d27a'); }
+    for (let i = 0; i < W; i += 12) { r(c, X + i, Y + 2, 12, 4, b); r(c, X + i + 2, Y + 6, 8, 2, b); r(c, X + i + 4, Y + 8, 4, 1, bd); r(c, X + i + 2, Y + 3, 8, 1, bl); r(c, X + i, Y + 2, 1, 4, bk); r(c, X + i + 3, Y + 5, 6, 1, bd); }   // the swags
+    r(c, X, Y, W, 3, '#a57a2a'); r(c, X, Y, W, 1, '#f4d27a'); for (let i = 5; i < W; i += 12) r(c, X + i, Y + 1, 2, 1, '#fff0b8');
   },
   // v299: a wooden ladder: lit rails, rungs with a shadow under each, the opening dark above it
   ladder: (c, X, Y, W, H, a, b) => {
@@ -676,14 +706,21 @@ const ART = {
     r(c, X + 5, Y + 6, 6, 1, '#8a6a3a');   // twine
     r(c, X + 6, Y + 9, 4, 2, b); r(c, X + 7, Y + 9, 2, 1, sh(b, 1.2));   // the mark
   },
-  // v299: a hay bale: tied twice with twine, straw strands catching the light, loose wisps at its foot
+  // v299: hay; 272: a bale to a tile (stacked where the block is deep, each row lapping the last), its ends cut square,
+  // straw lying every way, two turns of twine biting in, wisps on the floor
   haybale: (c, X, Y, W, H, a, b) => {
-    const al = sh(a, 1.2), ad = sh(a, 0.78);
+    const al = sh(a, 1.28), am = sh(a, 1.1), ad = sh(a, 0.82), ak = sh(a, 0.6), rows = Math.max(1, Math.round(H / T));
     shadow(c, X, Y, W, H);
-    r(c, X + 1, Y + 3, W - 2, H - 4, ad); r(c, X + 2, Y + 3, W - 4, H - 5, a); r(c, X + 2, Y + 3, W - 4, 2, al);
-    for (let i = X + 3; i < X + W - 2; i += 3) { r(c, i, Y + 6, 1, H - 8, ad); r(c, i + 1, Y + 5 + (i % 4), 1, 2, al); }
-    for (const tx of [X + 4, X + W - 6]) { r(c, tx, Y + 3, 1, H - 4, b); r(c, tx, Y + 3, 1, 1, sh(b, 1.2)); }   // twine
-    r(c, X + 2, Y + H - 1, 2, 1, a); r(c, X + W - 5, Y + H - 1, 3, 1, a);   // wisps
+    for (let j = 0; j < rows; j++) {
+      const y = Y + j * T + (rows > 1 ? 0 : 2), last = j === rows - 1, h = last ? Y + H - 1 - y : T + 1, n = Math.max(1, Math.round(W / 32)), bw = W / n;
+      for (let i = 0; i < n; i++) {
+        const x = X + Math.round(i * bw) + (j % 2 && n > 1 ? 1 : 0), w = Math.round(bw) - 1;
+        r(c, x, y + 1, w, h - 1, ak); r(c, x + 1, y, w - 2, h - 1, a); r(c, x + 1, y, w - 2, 5, am); r(c, x + 1, y, w - 2, 1, al); r(c, x + 1, y + 5, w - 2, 1, ad);   // the top, then the front
+        for (let q = 0; q < w * h / 9; q++) { const u = (q * 7 + i * 5 + j * 3) % (w - 5), v = (q * 5 + j) % (h - 3); r(c, x + 2 + u, y + 1 + v, 2 + (q % 2), 1, v < 4 ? (q % 3 ? al : ad) : (q % 3 ? ad : am)); }
+        for (const tx of [Math.round(w * 0.24), Math.round(w * 0.72)]) { r(c, x + tx, y, 1, h - 1, sh(b, 0.7)); r(c, x + tx, y, 1, 5, b); r(c, x + tx - 1, y + 5, 3, 1, ak); }
+      }
+    }
+    r(c, X + 2, Y + H - 1, 3, 1, a); r(c, X + W - 6, Y + H - 1, 4, 1, a); r(c, X + W - 9, Y + H, 2, 1, ad);
   },
   // v299: a glass display case: a dark wood base with a panel, glass sides catching the light, the find inside on velvet
   case: (c, X, Y, W, H, a, b, p) => {
@@ -702,27 +739,30 @@ const ART = {
     r(c, X + 3, Y + 5, 10, 2, bk); r(c, X + 3, Y + 5, 10, 1, bl);   // cap
     r(c, X + 3, Y + 13, 10, 2, bk); r(c, X + 4, Y + 13, 8, 1, bl);   // base
   },
-  // v299: the fossil skeleton on its plinth: each bone lit along its top and shaded under, ribs, a skull with a socket
+  // v299: the skeleton on its plinth; 272: a long-necked beast walking: a tail in tapering bones, an arched spine, ribs
+  // curving down, legs bent at the knee, a skull with its jaw open, held up on brass rods
   fossil: (c, X, Y, W, H, a, b) => {
-    r(c, X + 2, Y + H - 6, W - 4, 5, sh(b, 0.6)); r(c, X + 3, Y + H - 6, W - 6, 4, b); r(c, X + 2, Y + H - 6, W - 4, 1, sh(b, 1.25));   // the plinth
-    r(c, X + 6, Y + H - 4, W - 12, 1, sh(b, 0.75));
-    const al = sh(a, 1.15), ad = sh(a, 0.72);
+    const al = sh(a, 1.2), ad = sh(a, 0.74), rod = '#a57a2a', bl = sh(b, 1.25), y0 = Y + H - 7;
+    r(c, X, y0 + 6, W, 2, SHADE); r(c, X + 1, y0, W - 2, 6, sh(b, 0.55)); r(c, X + 2, y0, W - 4, 5, b); r(c, X + 1, y0, W - 2, 1, bl); r(c, X + 2, y0 + 3, W - 4, 1, sh(b, 0.75)); r(c, X + W / 2 - 6, y0 + 1, 12, 3, '#c9a35a'); r(c, X + W / 2 - 4, y0 + 2, 8, 1, '#6e4e1a');
     const bone = (x, y, w, h) => { r(c, X + x, Y + y, w, h, ad); r(c, X + x, Y + y, w, Math.max(1, h - 1), a); r(c, X + x, Y + y, w, 1, al); };
-    bone(14, 17, 2, 9); bone(36, 17, 2, 9); bone(12, 25, 6, 2); bone(34, 25, 6, 2);   // legs
-    for (let i = 12; i < 42; i += 4) bone(i, 10, 2, 7);   // ribs
-    bone(10, 6, 34, 4); for (let i = 12; i < 44; i += 3) r(c, X + i, Y + 6, 1, 1, ad);   // spine, vertebrae
-    bone(2, 8, 10, 2); bone(42, 2, 12, 6); bone(52, 6, 6, 3); r(c, X + 47, Y + 4, 2, 2, '#3f3226');   // tail, skull, jaw, socket
-    for (let i = 53; i < 58; i += 2) r(c, X + i, Y + 8, 1, 1, CREAM);   // teeth
+    r(c, X + 19, Y + 8, 1, H - 15, rod); r(c, X + 37, Y + 7, 1, H - 15, rod);
+    const spine = [[1, 13], [4, 12], [7, 11], [10, 9], [13, 8], [16, 6], [19, 5], [22, 4], [25, 4], [28, 4], [31, 4], [34, 5], [37, 5], [40, 4], [42, 2], [44, 0], [46, -2]];
+    spine.forEach(([x, y], i) => { const big = i > 3 && i < 13; bone(x, y, 2, big ? 3 : 2); if (big) r(c, X + x, Y + y - 1, 1, 1, a); });   // vertebrae, a spur on each along the back
+    for (let i = 0; i < 6; i++) { const x = 20 + i * 3, d = [6, 8, 9, 9, 8, 6][i]; r(c, X + x, Y + 7, 1, d, a); r(c, X + x - 1, Y + 9, 1, d - 4, al); r(c, X + x + 1, Y + 6 + d, 1, 1, ad); }   // ribs
+    for (const [x, back] of [[15, 1], [33, 0]]) { bone(x, 8, 4, 3); bone(x + (back ? 0 : 1), 11, 2, 5); bone(x + (back ? 2 : 0), 15, 2, 6); bone(x + (back ? 1 : -1), H - 9, 5, 2); }   // hip and shoulder, legs, feet
+    bone(47, -6, 9, 5); bone(55, -4, 5, 3); r(c, X + 49, Y - 4, 2, 2, '#3f3226'); r(c, X + 57, Y - 3, 1, 1, '#3f3226'); bone(49, 1, 9, 2); for (let i = 52; i < 59; i += 2) r(c, X + i, Y - 1, 1, 1, CREAM);   // the skull, its jaw
   },
-  // v299: a row of theatre seats: upholstered backs with piping, folded seats, armrests between them
+  // v299: a row of theatre seats; 272: seen from behind, as they face the screen: rounded velvet backs, a brass number on
+  // each, cast iron ends with a wooden arm
   seats: (c, X, Y, W, H, a, b) => {
-    const al = sh(a, 1.2), ak = sh(a, 0.6);
-    for (let i = 0; i < W; i += 8) {
-      r(c, X + i + 1, Y + 6, 6, 9, sh(b, 0.6)); r(c, X + i + 1, Y + 6, 6, 1, sh(b, 1.2));   // back frame
-      r(c, X + i + 2, Y + 7, 4, 4, a); r(c, X + i + 2, Y + 7, 4, 1, al); r(c, X + i + 2, Y + 10, 4, 1, ak);   // back cushion
-      r(c, X + i + 1, Y + 11, 6, 2, a); r(c, X + i + 1, Y + 11, 6, 1, al);   // seat
-      r(c, X + i + 1, Y + 13, 6, 2, '#3f1a12'); r(c, X + i, Y + 9, 1, 5, b);   // the floor under it, an armrest
+    const al = sh(a, 1.28), ad = sh(a, 0.75), ak = sh(a, 0.5), n = W / 8;
+    r(c, X, Y + 14, W, 2, SHADE);
+    for (let i = 0; i < n; i++) {
+      const x = X + i * 8;
+      r(c, x + 1, Y + 2, 6, 1, ak); r(c, x, Y + 3, 8, 9, ak); r(c, x + 1, Y + 3, 6, 8, a); r(c, x + 1, Y + 3, 6, 1, al); r(c, x + 1, Y + 4, 1, 6, sh(a, 1.12)); r(c, x + 5, Y + 5, 2, 6, ad); r(c, x + 1, Y + 10, 6, 1, ad);
+      r(c, x + 3, Y + 6, 2, 1, '#e9c46a'); r(c, x + 1, Y + 12, 6, 1, sh(b, 0.6)); r(c, x + 1, Y + 13, 1, 2, '#2b211a'); r(c, x + 6, Y + 13, 1, 2, '#2b211a');
     }
+    for (const x of [X - 1, X + W - 1]) { r(c, x, Y + 6, 2, 9, '#2b2420'); r(c, x, Y + 5, 2, 2, '#a5753f'); r(c, x, Y + 9, 1, 3, '#55483e'); }
   },
   // v299: nest boxes: a row of lit compartments, straw in each, a perch rail, an egg here and there
   nestbox: (c, X, Y, W, H, a, b) => {
@@ -755,11 +795,16 @@ const ART = {
     r(c, X + 7, Y + 4, 2, H - 8, sh(b, 0.8)); r(c, X + 9, Y + 6, 2, 2, '#8d939a'); r(c, X + 10, Y + 8, 1, 4, '#c9b68e');   // ring, rope
     r(c, X + 5, Y + H - 3, 6, 2, sh(b, 0.6)); r(c, X + 5, Y + H - 3, 6, 1, b);
   },
-  // v299: a wooden stage: boards with staggered joints and nail heads, a lit front edge, a dark skirt
+  // v299: a low stage; 272: boards running back from the edge, a worn rug where the player stands, a brass lip with
+  // footlights along it and a pleated skirt below
   stage: (c, X, Y, W, H, a, b) => {
-    r(c, X, Y, W, H, a); r(c, X, Y, W, 2, sh(a, 1.2));
-    for (let j = 4, k = 0; j < H; j += 5, k++) { r(c, X, Y + j, W, 1, b); for (let i = (k % 2) * 12 + 6; i < W; i += 24) { r(c, X + i, Y + j - 4, 1, 4, b); r(c, X + i + 2, Y + j - 2, 1, 1, sh(a, 0.6)); } }
-    r(c, X, Y + H - 3, W, 1, sh(a, 1.25)); r(c, X, Y + H - 2, W, 2, sh(b, 0.6));
+    const al = sh(a, 1.18), ad = sh(a, 0.82), bk = sh(b, 0.55), e = Y + H - 7;
+    r(c, X - 1, Y, W + 2, H, bk); r(c, X, Y, W, H - 7, a);
+    for (let i = 0, k = 0; i < W; i += 5, k++) { r(c, X + i, Y, 1, H - 7, b); r(c, X + i + 1, Y, 1, H - 7, al); const j = (k * 9 + 5) % (H - 10); r(c, X + i, Y + j, Math.min(5, W - i), 1, b); if (i + 4 < W) { r(c, X + i + 2, Y + j + 2, 1, 1, ad); r(c, X + i + 3, Y + (j + 9) % (H - 11), 1, 4, ad); } }
+    r(c, X + W / 2 - 9, Y + 6, 18, 12, '#5a2230'); r(c, X + W / 2 - 8, Y + 7, 16, 10, '#8a3a48'); r(c, X + W / 2 - 6, Y + 9, 12, 6, '#a5564e'); r(c, X + W / 2 - 4, Y + 11, 8, 2, '#e3b45a');
+    r(c, X - 1, e, W + 2, 2, '#a57a2a'); r(c, X - 1, e, W + 2, 1, '#f0cf7a');
+    for (let i = 0; i < W; i += 4) { r(c, X + i, e + 2, 4, 5, '#6e2430'); r(c, X + i, e + 2, 2, 5, '#8f3440'); r(c, X + i + 3, e + 2, 1, 5, '#4a1822'); }
+    for (let i = 5; i < W - 3; i += 7) { r(c, X + i, e - 2, 3, 2, '#7a5a22'); r(c, X + i, e - 2, 3, 1, blink(900, 2) ? '#ffe9a8' : '#ffd97a'); }
   },
   // ---- on the floor, walked over ----
   // v299: a pair of boots by the door: shafts with a turned cuff, laces, soles and a scuff of light on each toe
@@ -797,14 +842,44 @@ function rainOnGlass(c, X, Y, W, H, night) {
   }
 }
 
-// Rugs: lie under everything, walked over.
+// Rugs: lie under everything, walked over. 272: bound at the edge, woven rather than flat, tassels at the two short ends.
+// [x, y, w, h, [border, field], pattern]: rag (braided, round and round), stripe, diamond (a medallion), plain (sprigs).
 export function drawRug(c, [x, y, w, h, [a, b], pat]) {
-  const X = x * T, Y = y * T, W = w * T, H = h * T;
-  r(c, X + 2, Y + 2, W - 4, H - 4, a); r(c, X + 4, Y + 4, W - 8, H - 8, b);
-  if (pat === 'stripe') for (let i = Y + 7; i < Y + H - 6; i += 5) r(c, X + 4, i, W - 8, 2, a);
-  else if (pat === 'diamond') { const cx = X + W / 2, cy = Y + H / 2; for (let i = 0; i < Math.min(W, H) / 2 - 6; i++) { r(c, cx - i, cy - (Math.min(W, H) / 2 - 6 - i), 2 * i + 1, 1, a); r(c, cx - i, cy + (Math.min(W, H) / 2 - 6 - i), 2 * i + 1, 1, a); } }
-  else if (pat === 'rag') for (let i = 6; i < Math.min(W, H) / 2; i += 4) { r(c, X + i, Y + i, W - 2 * i, 1, a); r(c, X + i, Y + H - i - 1, W - 2 * i, 1, a); r(c, X + i, Y + i, 1, H - 2 * i, a); r(c, X + W - i - 1, Y + i, 1, H - 2 * i, a); }
-  for (let i = X + 3; i < X + W - 3; i += 3) { r(c, i, Y, 1, 2, a); r(c, i, Y + H - 2, 1, 2, a); }   // fringe
+  const X = x * T + 1, Y = y * T + 1, W = w * T - 2, H = h * T - 2, al = sh(a, 1.28), ad = sh(a, 0.72), bd = sh(b, 0.88), bl = sh(b, 1.12);
+  const wide = W >= H, ring = (d, col, t = 1) => { r(c, X + d, Y + d, W - 2 * d, t, col); r(c, X + d, Y + H - d - t, W - 2 * d, t, col); r(c, X + d, Y + d, t, H - 2 * d, col); r(c, X + W - d - t, Y + d, t, H - 2 * d, col); };
+  if (pat === 'rag') {
+    r(c, X + 2, Y + H, W - 4, 1, SHADE); r(c, X + 1, Y, W - 2, H, ad); r(c, X, Y + 1, W, H - 2, ad);
+    const cols = [a, b, al, b, ad, bl];
+    for (let d = 1, k = 0; d < Math.min(W, H) / 2; d += 3, k++) {   // a braid three wide: two strands and the seam it is sewn by
+      const col = cols[k % cols.length]; ring(d, sh(col, 0.8), Math.min(3, Math.ceil(Math.min(W, H) / 2) - d)); ring(d, col, Math.min(2, Math.ceil(Math.min(W, H) / 2) - d));
+      for (let i = d + (k % 2) * 2; i < W - d; i += 4) { r(c, X + i, Y + d, 1, 2, sh(col, 0.84)); r(c, X + i, Y + H - d - 3, 1, 2, sh(col, 0.84)); }
+      for (let i = d + 2; i < H - d - 2; i += 4) { r(c, X + d, Y + i, 2, 1, sh(col, 0.84)); r(c, X + W - d - 3, Y + i, 2, 1, sh(col, 0.84)); }
+    }
+    return;
+  }
+  for (let i = 1; i < (wide ? H : W) - 1; i += 2) for (const e of [0, 1]) { if (wide) r(c, e ? X + W - 2 : X, Y + i, 2, 1, e ? '#d9c9a0' : '#f4ead2'); else r(c, X + i, e ? Y + H - 2 : Y, 1, 2, e ? '#d9c9a0' : '#f4ead2'); }   // tassels
+  const L = X + (wide ? 2 : 0), P = Y + (wide ? 0 : 2), w2 = W - (wide ? 4 : 0), h2 = H - (wide ? 0 : 4);
+  r(c, L, P + h2, w2, 1, SHADE); r(c, L, P, w2, h2, ad); r(c, L + 1, P + 1, w2 - 2, h2 - 2, a); r(c, L + 1, P + 1, w2 - 2, 1, al);
+  const u = L + 4, v = P + 4, fw = w2 - 8, fh = h2 - 8;
+  for (let i = 3; i < w2 - 3; i += 4) { r(c, L + i, P + 2, 2, 1, b); r(c, L + i, P + h2 - 3, 2, 1, b); }   // a stitched line in the border
+  for (let i = 5; i < h2 - 4; i += 4) { r(c, L + 2, P + i, 1, 2, b); r(c, L + w2 - 3, P + i, 1, 2, b); }
+  r(c, u - 1, v - 1, fw + 2, fh + 2, ad); r(c, u, v, fw, fh, b);
+  for (let j = 1; j < fh; j += 2) for (let i = (j >> 1) % 2 * 2; i < fw; i += 4) r(c, u + i, v + j, 1, 1, bd);   // the weave
+  const put = (i, j, pw, col) => { const s0 = Math.max(0, i), s1 = Math.min(fw, i + pw); if (s1 > s0 && j >= 0 && j < fh) r(c, u + s0, v + j, s1 - s0, 1, col); };
+  const lozenge = (cx, cy, rx, ry, col) => { for (let j = -ry; j <= ry; j++) { const q = Math.round(rx * (1 - Math.abs(j) / (ry + 1))); put(cx - q, cy + j, 2 * q + 1, col); } };
+  if (pat === 'stripe') {   // bands across the short way: a broad one, a thin pair, a row of small lozenges
+    const len = wide ? fw : fh, span = wide ? fh : fw, bar = (at, t, col) => { if (at >= 0 && at + t <= len) { if (wide) r(c, u + at, v, t, span, col); else r(c, u, v + at, span, t, col); } };
+    const n = Math.max(1, Math.round(len / 18)), step = len / n;
+    for (let k = 0; k < n; k++) {
+      const m = Math.round((k + 0.5) * step); bar(m - 5, 1, a); bar(m - 3, 7, a); bar(m + 5, 1, a); bar(m - 3, 1, al); bar(m + 3, 1, ad);
+      for (let i = 3; i < span - 2; i += 6) { if (wide) lozenge(m, i, 2, 1, bl); else lozenge(i, m, 1, 2, bl); }
+    }
+  } else if (pat === 'diamond') {   // a medallion of lozenges one in another, a small one either side, the corners cut off
+    const cx = (fw - 1) >> 1, cy = (fh - 1) >> 1, ry = cy - 1, rx = Math.min(cx - 1, Math.round(ry * 1.5));
+    for (let j = 0; j < Math.min(8, cy); j++) { const q = 11 - Math.round(j * 1.5); for (const jj of [j, fh - 1 - j]) { put(0, jj, q, j === Math.min(8, cy) - 1 ? ad : a); put(fw - q, jj, q, a); } }
+    if (cx - rx > 12) for (const s1 of [-1, 1]) { const q = cx + s1 * (rx + Math.round((cx - rx) / 2)); lozenge(q, cy, 5, 7, ad); lozenge(q, cy, 4, 5, bl); lozenge(q, cy, 2, 2, a); }
+    lozenge(cx, cy, rx, ry, ad); lozenge(cx, cy, rx - 2, ry - 1, a); lozenge(cx, cy, Math.round(rx * 0.7), Math.round(ry * 0.7), bl); lozenge(cx, cy, Math.round(rx * 0.52), Math.round(ry * 0.52), a); lozenge(cx, cy, Math.max(2, Math.round(rx * 0.24)), Math.max(1, Math.round(ry * 0.24)), bl);
+  } else for (let j = 4, k = 0; j < fh - 2; j += 7, k++) for (let i = 5 + (k % 2) * 6; i < fw - 3; i += 12) { put(i, j - 1, 1, a); put(i - 1, j, 3, a); put(i, j, 1, bl); put(i, j + 1, 1, a); put(i, j + 2, 1, ad); }   // sprigs
 }
 
 // 229: the piece as its kind draws it, then what its floor plan adds to it: a picture of its own (pic), a bed's quilt,

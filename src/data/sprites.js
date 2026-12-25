@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['room-shell', 'alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -95,7 +95,10 @@ export const TERRAIN_SHEET = {
 // the floor (base, full tiles only) and walls ('X' tiles) laid over it.
 export const CAVE_SHEET = { sheet: (theme) => `cave-${theme || 'rock'}`, size: 16, order: ['floor', 'wall'], over: ['wall'] };
 // v87 wallpapers.png, floors.png: one 16x16 swatch per WALLPAPERS and FLOORS entry (data/furniture.js), in order.
-export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 16 };
+export const DECOR_SHEETS = {
+  walls: 'wallpapers', floors: 'floors', shell: 'room-shell', size: 16,
+  shellOrder: ['fill', 'sides', 'ends', 'outer', 'inner', 'jambs', 'sill', 'step', 'mat', 'shade'],   // 272: render/rooms.js
+};
 
 // v88, 271: every building at full size, as it is in summer, in snow, and its windows lit; the same layout in all three.
 // Built with data/buildings.js from art/buildings/ (tools/sprites/building_sheet.py).

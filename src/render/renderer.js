@@ -8,19 +8,18 @@ import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES } from '../data/seasons.js';
 import { drawQuarryWall } from './quarryWall.js';
-import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
+import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { drawBuilding, coveredTiles } from './buildings.js';
 import { facing, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
-import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
 import { drawCaveDecor, drawFloorPatch, drawWallFace, hasTallRock } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
 import { PIECE } from '../data/setPieces.js';
 import { moodOf } from '../data/caveMood.js';
 import { drawNiches } from './crypts.js';   // 204
 import { ROCKS } from '../data/minerals.js';
-import { drawHomeTile } from './interiors.js';
+import { drawRoomTile } from './rooms.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
 import { WIND } from '../data/atmosphere.js';
@@ -94,8 +93,7 @@ function paint(g, mapId, season, area, crownCtx) {
   const { p, sheetGround } = paintGround(g, mapId, season, area ? tiles : null);
   for (const [x, y] of tiles) {
     const t = map.grid[y][x];
-    if (map.plan) { drawHomeTile(g, x, y, map); continue; }   // v97: a cottage's own rooms (v98: or a building's)
-    if (map.base === 'house') { drawHouseTile(g, x, y, t, map.grid[y + 1]?.[x], WALLPAPERS, FLOORS, map.decor); continue; }
+    if (map.plan || map.base === 'house') { drawRoomTile(g, x, y, map); continue; }   // 272
     if (sheetGround) continue;
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== TILE.exit) drawGreenhouseFloor(g, x, y, t); }
