@@ -2,7 +2,7 @@
 // Tools reuse the hotbar icons (render/icons.js), rotated about the hand; the canvases are made on first draw (no DOM at load).
 import { r } from './pixel.js';
 import { drawIcon } from './icons.js';
-import { heldFlat, heldPicture, HELD_C } from './heldArt.js';
+import { heldFlat, heldPicture, heldSize, HELD_C } from './heldArt.js';
 import { drawForageArt } from './sprites.js';
 import { CROPS } from '../data/crops.js';
 import { FISH } from '../data/fish.js';
@@ -51,7 +51,7 @@ export function contactAt(a) {
   return a.strike + (1 - Math.cbrt(1 - TOOL_CONTACT)) / 1.6 * (1 - a.strike);
 }
 // v424: a swing's trail: its weapon's; the sword used as a sickle keeps the sword's, tools a faint one of their own.
-const tipOf = (a) => (HAFTED.has(a.kind) ? HAFT : (a.kind === 'sword' && heldFlat(a.key)?.tip) || 0);   // 187: how far the weapon in hand reaches, so its trail starts at its point
+const tipOf = (a) => (HAFTED.has(a.kind) ? HAFT : a.kind === 'sword' ? heldSize(a.key)[0] : 0);   // 187: how far the weapon in hand reaches, so its trail starts at its point
 const trailOf = (a) => TRAILS[a.weapon] || (a.kind === 'sword' ? TRAILS.sword : TRAILS.tool);
 
 // The local frame of the hand: origin at the hand, x along the facing direction (mirrored when facing left).
@@ -114,6 +114,20 @@ export function swingHand(a, p) {
 export function weaponTip(a, p) {
   const h = swingHand(a, p), pose = bladePose(a, p), t = (FACE[a.dir] + pose.ang) * RAD, L = tipOf(a) * pose.len;
   return { x: h.x + Math.cos(t) * L * (a.dir === 'left' ? -1 : 1), y: h.y + Math.sin(t) * L };
+}
+
+// 283: how far from the hand the light of a chop, a stab or a swing reaches (a swing's from its pivot), at full length.
+const chopLight = (a) => Math.max(CHOP.reach, tipOf(a) + 6);
+const stabLight = (a) => Math.max(STAB.reach, tipOf(a) + 4);
+const arcLight = (a, h) => (h.reach || 0) + Math.max((a.reach || 12) + 3 - (h.reach || 0), tipOf(a) + 1.5);
+// 283: the weapon and its light at progress p of a swing, as one line [x0, y0, x1, y1, half] in px from the feet (half: half the width of the wider of the two), as drawn: what
+// a blow is judged by (systems/monsters.js), so a hit can never part from its picture. null before it strikes.
+export function bladeLine(a, p) {
+  if (p < a.strike) return null;
+  const h = swingHand(a, p), pose = bladePose(a, p), m = a.dir === 'left' ? -1 : 1, t = (FACE[a.dir] + pose.ang) * RAD;
+  const L = (a.thrust ? stabLight(a) * Math.sin(p * Math.PI) : a.chop ? chopLight(a) : a.trail ? arcLight(a, h) - (h.reach || 0) : tipOf(a)) * pose.len;
+  const half = Math.max(CHOP.hit.half, heldSize(a.key)[1] / 2, a.thrust ? STAB.width / 2 : a.chop ? (trailOf(a).chop ?? CHOP.width) / 2 : 0);
+  return [h.x, h.y, h.x + Math.cos(t) * L * m, h.y + Math.sin(t) * L, half];
 }
 
 // 187: how a frame's two passes share the trail: a cut that starts behind you trails there too, not across your face. A
@@ -204,7 +218,7 @@ function drawLight(c, a, p, x, y) {
   if (a.chop) {   // v412: the chop, a tongue of light along the blade as it comes over from behind the head
     if (pose.len > 0.15) {
       const t = (FACE[a.dir] + pose.ang) * RAD;
-      tongue(c, { x0: x + h.x, y0: y + h.y, ang: m < 0 ? Math.PI - t : t, L: (Math.max(CHOP.reach, tipOf(a) + 6)) * pose.len, w: tr.chop ?? CHOP.width, cols, gone: Math.max(0, (k - 0.45) / 0.55) * 1.4 });
+      tongue(c, { x0: x + h.x, y0: y + h.y, ang: m < 0 ? Math.PI - t : t, L: chopLight(a) * pose.len, w: tr.chop ?? CHOP.width, cols, gone: Math.max(0, (k - 0.45) / 0.55) * 1.4 });
     }
     c.restore(); return;
   }
@@ -213,7 +227,7 @@ function drawLight(c, a, p, x, y) {
   if (span > 4) {
     const [cx, cy] = h.pivot || [h.x, h.y], at = (deg) => { const t = (FACE[a.dir] + deg) * RAD; return m < 0 ? Math.PI - t : t; };
     crescent(c, { cx: x + cx, cy: y + cy, squash: a.sweep ? SWEEP_SQUASH : 1, tail: at(now - dn * span), tip: at(now + dn * 3),
-      R: (h.reach || 0) + Math.max((a.reach || 12) + 3 - (h.reach || 0), tipOf(a) + 1.5), w: tr.width + (a.fin ? 2 : 0), cols, gone: chase * 0.5 });
+      R: arcLight(a, h), w: tr.width + (a.fin ? 2 : 0), cols, gone: chase * 0.5 });
   }
   c.restore();
 }
@@ -223,7 +237,7 @@ function drawLight(c, a, p, x, y) {
 function drawStab(c, a, p, x, y) {
   const k = Math.sin(p * Math.PI), m = a.dir === 'left' ? -1 : 1, [ux, uy] = [REACH[a.dir][0] * m, REACH[a.dir][1]], cols = trailCols(a);
   if (k <= 0.15) return;
-  tongue(c, { x0: x + ux * 2, y0: y + uy * 2, ang: Math.atan2(uy, ux), L: Math.max(STAB.reach, tipOf(a) + 4) * k, w: STAB.width, cols, gone: p > 0.6 ? (p - 0.6) * 2 : 0 });
+  tongue(c, { x0: x + ux * 2, y0: y + uy * 2, ang: Math.atan2(uy, ux), L: stabLight(a) * k, w: STAB.width, cols, gone: p > 0.6 ? (p - 0.6) * 2 : 0 });
   for (const [side, len] of [[-3, 7], [3, 5]]) for (let i = 1; i <= Math.round(len * k); i++) if (i % 4) r(c, x - ux * i + uy * side, y - uy * i + ux * side, 1, 1, i < 3 ? '#ffffff' : cols.rim);
 }
 

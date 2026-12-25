@@ -18,13 +18,13 @@ export const surfaceUnder = (b, map = b.map || mapNow()) => surfaceOf(MAPS[map]?
 
 // One step of momentum: push (ix, iy, each -1 to 1) at a body that walks at `speed` px a second, on surface s.
 // Moves it (with its collision box) and returns the hit from moveBox.
-export function slide(b, ix, iy, speed, dt, s, box) {
+export function slide(b, ix, iy, speed, dt, s, box, map) {
   const v = velocity(b), n = Math.hypot(ix, iy) || 1, push = s.accel * speed * dt;
   v.x += (ix / n) * push; v.y += (iy / n) * push;
   const keep = Math.exp(-s.drag * dt); v.x *= keep; v.y *= keep;
   const fast = Math.hypot(v.x, v.y), top = s.max * speed;
   if (fast > top) { v.x *= top / fast; v.y *= top / fast; }
-  const hit = moveBox(b, v.x * dt, v.y * dt, box);
+  const hit = moveBox(b, v.x * dt, v.y * dt, box, map);
   if (hit.x) v.x = -v.x * s.bounce;
   if (hit.y) v.y = -v.y * s.bounce;
   vel.set(b, v);

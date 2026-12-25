@@ -32,7 +32,9 @@ export function solidAt(px, py, mapId = mapNow()) {
 // being dropped, a walk into a corner is nudged around it, and a solid tile the box already
 // overlaps (something placed or spawned underneath you) never blocks, so you can always walk out.
 export const BOX = { l: 5, r: 5, t: 4, b: 2 };
-export const CREATURE_BOX = { l: 4, r: 4, t: 3, b: 1 };   // a monster's
+export const CREATURE_BOX = { l: 6, r: 6, t: 3, b: 1 };   // a creature's: 282, 12 px wide (was 8, half of what a slime is drawn, so its side lay over the wall); still fits a gap one tile wide
+export const GUARDIAN_BOX = { l: 4, r: 4, t: 3, b: 1 };   // 282: a guardian's stays narrow: its rush clips fewer corners, which its room's fight is tuned to (tools/lair_duel.mjs)
+export const boxOf = (m) => (m.boss ? GUARDIAN_BOX : CREATURE_BOX);
 const SUB = 4;     // longest sub-step in px, so a slow frame or the horse cannot skip a wall
 const NUDGE = 6;   // how far off a corner the player still slides around it
 
@@ -46,9 +48,24 @@ const hits = (x, y, box, skip, mapId) => solidTiles(x, y, box, mapId).some((k) =
 
 export function blocked(x, y, box = BOX, mapId = mapNow()) { return solidTiles(x, y, box, mapId).length > 0; }
 
-// Moves pos ({x, y}, and v138 an optional map, else yours) by (dx, dy) with sliding; returns which axes hit something.
-export function moveBox(pos, dx, dy, box = BOX) {
-  const mapId = pos.map || mapNow(), skip = new Set(solidTiles(pos.x, pos.y, box, mapId));
+// 282: the nearest place to (x, y) where a box overlaps nothing solid: inside the nearest open tile within `r` tiles, or
+// null. What spawns or is left overlapping a wall goes here, since moveBox lets whatever overlaps a tile walk through it.
+export function nearestOpen(x, y, box = CREATURE_BOX, mapId = mapNow(), r = 2) {
+  if (!blocked(x, y, box, mapId)) return { x, y };
+  const cx = Math.floor(x / T), cy = Math.floor((y - 1) / T);
+  let best = null, least = Infinity;
+  for (let ty = cy - r; ty <= cy + r; ty++) for (let tx = cx - r; tx <= cx + r; tx++) {
+    const t = tileAt(tx, ty, mapId);
+    if (!t || SOLID.has(t)) continue;
+    const px = Math.max(tx * T + box.l, Math.min((tx + 1) * T - box.r, x)), py = Math.max(ty * T + box.t, Math.min((ty + 1) * T - box.b, y)), d = Math.hypot(px - x, py - y);
+    if (d < least) { least = d; best = { x: px, y: py }; }
+  }
+  return best;
+}
+
+// Moves pos ({x, y}, on mapId: its own map if it has one, v138, else yours) by (dx, dy) with sliding; returns which axes hit something.
+export function moveBox(pos, dx, dy, box = BOX, mapId = pos.map || mapNow()) {
+  const skip = new Set(solidTiles(pos.x, pos.y, box, mapId));
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SUB));
   const hit = { x: false, y: false };
   for (let i = 0; i < n; i++) {

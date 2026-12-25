@@ -13,7 +13,7 @@ import { LEDGE } from '../data/climbs.js';
 import { zoneOf } from '../data/zones.js';
 import { MINE, enterMine, leaveMine } from './mine.js';
 import { moveBox, playerTile } from './world.js';
-import { slimes } from './monsters.js';
+import { slimes, shove } from './monsters.js';
 
 const WALK = 62;   // px a second (systems/player.js)
 const DIR = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -44,7 +44,7 @@ export function gustTurn(dt) {
   const Gu = MINE.gust;
   if (t === null) t = span(Gu.every);
   if ((t -= dt) > 0) {
-    if (phase === 'blow') { const [dx, dy] = DIR[dir], v = Gu.push * WALK * dt; moveBox(me(), dx * v, dy * v); for (const m of slimes) moveBox(m, dx * v, dy * v); }
+    if (phase === 'blow') { const [dx, dy] = DIR[dir], v = Gu.push * WALK * dt; moveBox(me(), dx * v, dy * v); for (const m of slimes) shove(m, dx * v, dy * v); }
     return;
   }
   if (phase === 'calm') { phase = 'warn'; dir = pickDir(Gu); t = Gu.warn; }
