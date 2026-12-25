@@ -23,7 +23,7 @@ def tidy():
         img.putalpha(a.point(lambda v: 255 if v >= 128 else 0)); img.save(path, optimize=True)
         print(f'tidied {path}: {soft} see-through pixels made solid or clear')
     from building_sheet import tidied
-    for path, img in pictures('art/buildings/*.png'):   # 269: these keep their shadows, which are see-through black
+    for path, img in pictures('art/buildings/*.png'):   # 271: these keep their shadows, which are see-through black
         img, soft = tidied(img)
         if soft: img.save(path, optimize=True); print(f'tidied {path}: {soft} see-through pixels made solid or clear')
 

@@ -527,7 +527,7 @@ export const INTERIORS = {
     spot: [7, 6],
   },
   // v161 (roadmap 75e): Ysolde, the reed weaver: a loom by the window, bundles of reeds drying, baskets everywhere.
-  // 269: the weaving room is the house; a small bedroom off it, the kitchen and the wash by the door.
+  // 271: the weaving room is the house; a small bedroom off it, the kitchen and the wash by the door.
   ysolde: {
     plan: [
       '                        ',
@@ -578,7 +578,7 @@ export const INTERIORS = {
     spot: [6, 5],
   },
   // v161: Ferran, the eel trapper: traps and nets everywhere, a bucket by the door, a bed he barely uses.
-  // 269: a hut: you come in through the wet store, one long room behind it under the nets.
+  // 271: a hut: you come in through the wet store, one long room behind it under the nets.
   ferran: {
     plan: [
       '                        ',
@@ -627,7 +627,7 @@ export const INTERIORS = {
     spot: [8, 11],
   },
   // v166 (roadmap 75j, docs/sketches/75j-neighbours-two.md): Tamsin's ranch house on the east road.
-  // 269: in through the feed room, a farm kitchen with a table for a crew, her mother's chair by the fire.
+  // 271: in through the feed room, a farm kitchen with a table for a crew, her mother's chair by the fire.
   tamsin: {
     plan: [
       '                        ',
@@ -684,7 +684,7 @@ export const INTERIORS = {
     spot: [14, 5],
   },
   // v166: Aurel, Bryn and Pip's cottage in town. spots: where those who share it stand (homes.js shares).
-  // 269: a room for the two of them, one for Pip, and a kitchen table with three places.
+  // 271: a room for the two of them, one for Pip, and a kitchen table with three places.
   aurel: {
     plan: [
       '                        ',
@@ -744,7 +744,7 @@ export const INTERIORS = {
     spots: [[7, 10], [17, 11]],   // Bryn, Pip
   },
   // v175 (roadmap 75s, docs/sketches/75s-neighbours-three.md): Hester and Wilmot's cottage. spots: Wilmot.
-  // 269: her library, his clocks in a workshop of their own, and a bed for two.
+  // 271: her library, his clocks in a workshop of their own, and a bed for two.
   hester: {
     plan: [
       '                        ',

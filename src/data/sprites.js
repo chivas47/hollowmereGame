@@ -97,7 +97,7 @@ export const CAVE_SHEET = { sheet: (theme) => `cave-${theme || 'rock'}`, size: 1
 // v87 wallpapers.png, floors.png: one 16x16 swatch per WALLPAPERS and FLOORS entry (data/furniture.js), in order.
 export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 16 };
 
-// v88, 269: every building at full size, as it is in summer, in snow, and its windows lit; the same layout in all three.
+// v88, 271: every building at full size, as it is in summer, in snow, and its windows lit; the same layout in all three.
 // Built with data/buildings.js from art/buildings/ (tools/sprites/building_sheet.py).
 export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter', night: 'buildings-night' };
 

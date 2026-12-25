@@ -86,7 +86,7 @@ without it.
 
 ## The front of a home
 
-Each neighbour's house (roadmap 269) says who lives there from the lane. The test: cover the name and see if you can still tell (`node tools/homes_sheet.mjs --only outside`).
+Each neighbour's house (roadmap 271) says who lives there from the lane. The test: cover the name and see if you can still tell (`node tools/homes_sheet.mjs --only outside`).
 
 - **Three things carry it**: a roofline no neighbour shares, walls of what they work with, and one large sign of their trade over or beside the door. Small props alone do not read at 16 px a tile.
 - **Fixed**: three by two tiles, the door in the middle of the bottom row, no more than about 14 px of roof over the top, nothing in front of the door. The map, the door and the paths do not change with the picture.

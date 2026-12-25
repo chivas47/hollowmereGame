@@ -1,4 +1,4 @@
-// 269: every building outdoors, drawn from its own picture in art/buildings/ (art/README.md) and from nothing else: the
+// 271: every building outdoors, drawn from its own picture in art/buildings/ (art/README.md) and from nothing else: the
 // sheets and what is measured from each drawing (its windows, chimney, clock, sails and water) are built from there by
 // tools/sprites/building_sheet.py, so repainting one moves all of that with it.
 import { BUILDINGS, BUILDING_MARKS } from '../data/buildings.js';

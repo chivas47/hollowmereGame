@@ -371,7 +371,7 @@ export function houseGrid(tier = 0, renos = []) {
   return m;
 }
 
-// 269: the neighbours' houses on a map, each with its owner's own front (art/buildings/cottage.<id>.png).
+// 271: the neighbours' houses on a map, each with its owner's own front (art/buildings/cottage.<id>.png).
 const cottagesOn = (map) => Object.entries(HOMES).filter(([, h]) => h.cottage && h.map === map).map(([id, h]) => ({ art: 'cottage', x: h.cottage[0], y: h.cottage[1], kind: id }));
 // v76: a neighbour's cottage inside. v97: built from its floor plan (data/interiors.js): rooms, furniture, its own door.
 const homeMaps = () => Object.fromEntries(Object.entries(HOMES).filter(([, h]) => h.cottage).map(([id, h]) => {

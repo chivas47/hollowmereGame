@@ -99,7 +99,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
 - **Where blows land** follows the drawing: as wide as holds half of what is painted of it standing, so a staff or a tail does not count for much. `body` in its `boss` entry (`src/data/monsters.js`) overrules it.
 - **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It keeps a strip you have painted.
 
-## Buildings: `art/buildings/` (roadmap 269)
+## Buildings: `art/buildings/` (roadmap 271)
 
 One picture per building, drawn exactly as painted: `cottage.<neighbour>.png`, `storefront.<shop>.png`, `house.png` (the farmhouse), `barn.barn.4x2.png` and so on; `scaffold.*` is each farm building going up. This is the only place a building is drawn: repaint it, run the build, and everything about it follows.
 

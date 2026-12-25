@@ -1,4 +1,4 @@
-// The homes sheet (roadmap 269): every neighbour's home, outside and in, drawn by the game's own code with the name
+// The homes sheet (roadmap 271): every neighbour's home, outside and in, drawn by the game's own code with the name
 // under it. Cover the names: if you cannot tell whose house it is, it is not done.
 //
 //   node tools/homes_sheet.mjs                     every house from the lane, in summer and in winter, and every inside

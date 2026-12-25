@@ -30,7 +30,7 @@ const CHECK = {
   [BIRDS_SHEET.sheet]: [BIRDS_SHEET.rev, BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length],
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
-  ...BUILDING_REVS,   // 269
+  ...BUILDING_REVS,   // 271
 };
 const tints = new Map();
 const hasImage = typeof Image !== 'undefined';
@@ -74,7 +74,7 @@ export function sheet(name) {
     s.ok = true; listeners.forEach((fn) => fn(name));
   };
   const src = `assets/sprites/${name}.png${rev ? `?v=${rev}` : ''}`, waits = [...RETRY];
-  img.onerror = () => {   // 269: a dropped connection is not the end of it: buildings have no other art
+  img.onerror = () => {   // 271: a dropped connection is not the end of it: buildings have no other art
     if (!waits.length) return console.warn(`Sprite sheet ${name} failed to load.`);
     setTimeout(() => { img.src = src; }, waits.shift());
   };

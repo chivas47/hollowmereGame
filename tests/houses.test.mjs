@@ -1,4 +1,4 @@
-// Buildings are drawn from art/buildings/ alone (roadmap 269): every one the game can show has its picture, each
+// Buildings are drawn from art/buildings/ alone (roadmap 271): every one the game can show has its picture, each
 // neighbour's house is its own, and nothing drawn on a building is hidden under it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
