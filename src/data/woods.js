@@ -14,7 +14,7 @@ export const WOODS = {
   beach: { tall: ['pine'], mid: ['thorn', 'spruce'], low: ['gorse', 'gorse', 'bracken'], lone: ['pine', 'thorn'] },
   // the western woods, full of creatures: their walls are often one tile thick, so what stands in them is narrow or low
   gloamwood: { tall: ['gnarl', 'yew', 'fir2', 'gnarl'], mid: ['spruce', 'sapling', 'holly'], low: ['holly', 'bracken', 'sapling', 'hazel'], lone: ['sapling', 'holly', 'spruce', 'bracken'] },
-  tangle: { tall: ['yew', 'gnarl', 'oak'], mid: ['holly', 'spruce', 'hazel'], low: ['bracken', 'holly', 'briar', 'elder'], lone: ['briar', 'holly', 'bracken'] },
+  tangle: { tall: ['spruce'], mid: ['fern', 'bilberry', 'dogrose'], low: ['dogrose', 'fern', 'bilberry'], lone: ['fern', 'dogrose', 'bilberry'] },   // its paths are one tile wide: small plants only, but for the few spruces deep in a thicket
   briarwild: { tall: ['gnarl', 'yew', 'pine'], mid: ['thorn', 'thorn', 'spruce'], low: ['briar', 'briar', 'holly', 'hazel'], lone: ['thorn', 'briar', 'holly'] },
   maze: { hedge: true, low: ['hedge', 'hedge', 'hedge2'], run: 'hedgerun' },
 };

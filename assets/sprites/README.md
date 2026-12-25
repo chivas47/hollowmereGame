@@ -256,7 +256,7 @@ One column per name in `GRAVE_SHEET` (`src/data/sprites.js`), each 32 x 64 with 
 
 ## woods.png
 
-1008 x 256, one column per name in `WOODS_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48). Rows: spring, summer, autumn, winter. Built by `tools/sprites/woods.py` (roadmap 281): seven tall trees, four middling, seven kinds of undergrowth and three clipped hedges (they fill the tile edge to edge, so they join). Which grow where: `src/data/woods.js`. Keep undergrowth low when repainting (at most 26 px): it stands where somebody can be behind it. Drawn by `render/woods.js`. Original art.
+1152 x 256, one column per name in `WOODS_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48). Rows: spring, summer, autumn, winter. Built by `tools/sprites/woods.py` (roadmap 281): seven tall trees, four middling, seven kinds of undergrowth, three clipped hedges (they fill the tile edge to edge, so they join) and three small plants, 19 to 23 px wide and under 20 high (fern, bilberry, dogrose), for the Tangle's one-tile paths. Which grow where: `src/data/woods.js`. Keep undergrowth low when repainting (at most 26 px): it stands where somebody can be behind it. Drawn by `render/woods.js`. Original art.
 
 ## thicket.png
 

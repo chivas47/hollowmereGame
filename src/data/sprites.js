@@ -145,7 +145,7 @@ export const THICKET_SHEET = { sheet: 'thicket', w: 48, h: 64, dx: 16, dy: 48, n
 // 281 woods.png: the trees and undergrowth of every other wood (tools/sprites/woods.py; render/woods.js), laid out the same way;
 // rows: spring, summer, autumn, winter.
 export const WOODS_SHEET = { sheet: 'woods', w: 48, h: 64, dx: 16, dy: 48, names: [
-  'oak', 'beech', 'fir', 'fir2', 'pine', 'gnarl', 'yew', 'birch', 'maple', 'thorn', 'spruce', 'hazel', 'holly', 'elder', 'bracken', 'sapling', 'gorse', 'briar', 'hedge', 'hedge2', 'hedgerun'] };
+  'oak', 'beech', 'fir', 'fir2', 'pine', 'gnarl', 'yew', 'birch', 'maple', 'thorn', 'spruce', 'hazel', 'holly', 'elder', 'bracken', 'sapling', 'gorse', 'briar', 'hedge', 'hedge2', 'hedgerun', 'fern', 'bilberry', 'dogrose'] };
 // 272 lair.png: what stands in a guardian's room to help you (tools/sprites/lairs.py; render/lairArt.js): a row per guardian, feet at
 // (x, y) in each cell; columns: just used (two, turn about), coming back, ready (two, turn about). lair-fx.png: what blows
 // leave: a row per effect, four pictures moving and the four again a little changed; a chain link in eighths of a half turn.

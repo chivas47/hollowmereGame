@@ -161,9 +161,9 @@ def thorn(c, s):   # hawthorn, bent over by the wind: may in spring, haws in aut
 @frame('spruce')
 def spruce(c, s): wood(c, FIRBARK, 24, 4, 10); conifer(c, FIR[s], 22, 57, 10.5, 5, 14, s)
 # ---- low: where somebody can stand behind it ----
-def bush(c, pal, clumps, s, seed, bark=OAKBARK, bare=False, gap=0.0):
-    """stems from one root under a mound of leaves; bare: only the stems in winter"""
-    for x, way, n in ((22, 118, 15), (26, 62, 15), (24, 92, 17), (23, 104, 16), (25, 76, 16)): wood(c, bark, x, 1.6, n, way, 0, ((.5, 26, .5), (.6, -28, .5)) if bare and s == WINTER else (), foot=False, seams=False)
+def bush(c, pal, clumps, s, seed, bark=OAKBARK, bare=False, gap=0.0, stem=1.0):
+    """stems from one root under a mound of leaves; bare: only the stems in winter; stem: their length, of a full bush's"""
+    for x, way, n in ((22, 118, 15), (26, 62, 15), (24, 92, 17), (23, 104, 16), (25, 76, 16)): wood(c, bark, x, 1.6, round(n * stem), way, 0, ((.5, 26, .5), (.6, -28, .5)) if bare and s == WINTER else (), foot=False, seams=False)
     if s == WINTER and bare: snowy(c, 59, 1); return
     crown(c, clumps, pal, seed, gap); s == WINTER and caps(c, clumps, seed)
 @frame('hazel')
@@ -178,20 +178,22 @@ def elder(c, s):   # its flat heads of flowers, then of berries
     if s == AUTUMN: dots(c, BIRCH[s], 12, 3, [hexc('#5a3c70'), hexc('#2c2040')])
     if heads:
         for x, y in ((14, 46), (22, 42), (31, 45), (18, 52), (28, 51), (35, 52)): c.rect(x - 2, y, 5, 2, heads[1]); c.rect(x - 1, y - 1, 3, 1, heads[0]); c.rect(x - 1, y + 2, 3, 1, heads[2])
-@frame('bracken')
-def bracken(c, s):   # ferns to the waist, rust in autumn, flat and brown under the snow
+def fronds(c, s, arcs, wide):
+    """arching fronds (from x, to x, how high), back to front; wide: px of leaf either side"""
     pal = [BIRCH[SPRING], BEECH[SUMMER], ramp('#e8b060', '#c07c3c', '#94552c', '#663824', '#40241c'), ramp('#c8a078', '#98704c', '#6e4e38', '#4c362a', '#30231e')][s]
-    for x0, x1, top in ((24, 24, 24), (22, 14, 21), (26, 34, 21), (21, 8, 13), (27, 40, 13), (23, 19, 17), (25, 30, 17), (22, 11, 7), (26, 37, 7)):
-        n = 26
+    for x0, x1, top in arcs:
+        n = 26 if wide > 4 else 18
         for i in range(n):
             k = i / (n - 1); x = x0 + (x1 - x0) * k; y = FOOT - 2 - top * (1.7 * k - .9 * k * k) * 1.2
-            z = round(4.2 * math.sin(math.pi * min(1, k * .9 + .12)))
+            z = round(wide * math.sin(math.pi * min(1, k * .9 + .12)))
             for d in (-1, 1):
                 for j in range(1, z + 1):
                     if i % 2 == 0: c.put(round(x + d * j), round(y + j * .55), pal[(1 if d < 0 else 2) + (j == z)])
                     else: c.put(round(x + d * j), round(y + j * .55), pal[3 if j < z else 4])
             c.put(round(x), round(y), pal[0 if k > .4 else 2])
     s == WINTER and snowy(c, 56, 1)
+@frame('bracken')
+def bracken(c, s): fronds(c, s, ((24, 24, 24), (22, 14, 21), (26, 34, 21), (21, 8, 13), (27, 40, 13), (23, 19, 17), (25, 30, 17), (22, 11, 7), (26, 37, 7)), 4.2)   # to the waist, rust in autumn, brown under the snow
 @frame('sapling')
 def sapling(c, s): conifer(c, FIR[s], 37, 58, 8, 4, 20, s); c.rect(23, 58, 2, 4, FIRBARK[3])
 @frame('gorse')
@@ -229,6 +231,17 @@ def hedge1(c, s): hedge(c, s, 3)
 def hedge2(c, s): hedge(c, s, 8); s != WINTER and [c.put(x, y, YEW_[s][4]) for x, y in ((21, 52), (22, 52), (21, 53), (26, 56), (27, 56))]
 @frame('hedgerun')
 def hedgerun(c, s): hedge(c, s, 5, True)
+# ---- low and no wider than its tile: for paths one tile wide ----
+@frame('fern')
+def fern(c, s): fronds(c, s, ((24, 24, 14), (23, 19, 12), (25, 29, 12), (23, 16, 7), (25, 32, 7), (24, 21, 9), (24, 27, 9)), 2.4)
+@frame('bilberry')
+def bilberry(c, s):
+    cl = [(24, 53, 6, 5), (19, 56, 4.5, 4), (29, 56, 4.5, 4), (24, 57, 7, 4)]; bush(c, HOLLY[s] if s != AUTUMN else MAPLE[s], cl, s, 47, stem=.45); s in (SUMMER, AUTUMN) and dots(c, HOLLY[s] if s != AUTUMN else MAPLE[s], 9, 3, [hexc('#8c94dc'), hexc('#3a3c7c')])
+@frame('dogrose')
+def dogrose(c, s):
+    cl = [(24, 52, 6.5, 5), (18, 56, 4.5, 4), (30, 56, 4.5, 4), (24, 57, 7, 4)]; pal = OAK[s] if s != WINTER else GNARL[SUMMER]; bush(c, pal, cl, s, 53, stem=.45)
+    if s in (SPRING, SUMMER): dots(c, pal, 4 if s == SPRING else 6, 3, ramp('#ffd8e4', '#f088ac', '#b84a78'), True)
+    else: dots(c, pal, 7, 3, BERRY)
 
 def cells():
     out = []
