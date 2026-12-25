@@ -31,6 +31,9 @@ def soft(x, y):
 def box(x, y, w, h, c): return lambda im: im.paste(c, (x, y, x + w, y + h))
 def wider(im): out = Image.new('RGBA', (im.width + 8, im.height)); out.paste(im, (0, 0)); return out
 
+def warmer(im):   # a building's summer, winter and night warmer, its marks left alone
+    marks = im.width * 3 // 4; out = shade(im); out.paste(im.crop((marks, 0, im.width, im.height)), (marks, 0)); return out
+
 def bigger(im):   # a building's canvas a tile wider and a tile deeper in each of its four frames
     fw = im.width // 4; out = Image.new('RGBA', (im.width + 64, im.height + 16))
     for i in range(4): out.paste(im.crop((i * fw, 0, i * fw + fw, im.height)), (i * (fw + 16), 0))
@@ -55,7 +58,7 @@ CASES = [
     ('the farmer with no shirt or trousers', {PERSON + 'body.png': box(0, 22, 144, 10, CLEAR)}, False, 'Nothing was changed'),
     ('a painted sheet', {'assets/sprites/animals.png': shade}, True, 'Nothing needed rebuilding'),
     ('a painted sheet on a wider canvas', {'assets/sprites/animals.png': wider}, False, 'animals.png is 104 x 216'),
-    ('every building a shade warmer', {f'art/buildings/{f}': both(shade, lambda im: im.paste(Image.open(f'{ROOT}/art/buildings/{n}').convert('RGBA').crop((im.width * 3 // 4, 0, im.width, im.height)), (im.width * 3 // 4, 0))) for f in os.listdir(f'{ROOT}/art/buildings') for n in [f]}, True, 'Rebuilt'),
+    ('every building a shade warmer', {f'art/buildings/{f}': warmer for f in os.listdir(f'{ROOT}/art/buildings') if f.endswith('.png')}, True, 'Rebuilt'),
     ('a house with a tower, on a bigger canvas', {HOUSE + 'ines.png': both(box(20, 4, 12, 60, (150, 60, 50, 255)), box(FW + 20, 4, 12, 60, (240, 240, 250, 255)), bigger)}, True, 'Rebuilt'),
     ('a soft brush on a house', {HOUSE + 'kit.png': soft(40, 60)}, True, 'tidied art/buildings/cottage.kit.png: 2'),
     ('a window and a chimney moved', {HOUSE + 'odile.png': both(box(2 * FW, 0, 2 * FW, 96, CLEAR), box(2 * FW + 40, 60, 6, 5, (255, 200, 120, 255)), box(3 * FW + 30, 40, 1, 1, (255, 0, 255, 255)))}, True, 'Rebuilt'),
