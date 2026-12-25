@@ -41,6 +41,10 @@ export const LANDMARKS = {
 // the coach are dashed, over the sea and along the top of the map.
 export const WORLD_TRIPS = [['island', 'digsite', 'road'], ['beach', 'island', 'boat'], ['town', 'desert', 'coach']];
 
+// The far places farm S has no way to yet: the coach runs once the old wing is restored, the boat once it is mended, the
+// island's bridge once its nuts are paid.
+export const shutPlaces = (S) => new Set([...(S.restore.done ? [] : ['desert']), ...(S.boatFixed ? [] : ['island', 'digsite']), ...(S.nuts?.bridge ? [] : ['digsite'])]);
+
 export const PIN_MAX = 12;       // custom pins on the world map
 export const PIN_LENGTH = 24;    // letters in a pin's note
 export const LOG_MAX = 40;       // finished quests kept in the journal, newest first

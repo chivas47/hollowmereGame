@@ -16,7 +16,7 @@ import { ROOMS } from '../data/restoration.js';
 import { SHORTCUTS } from '../data/shortcuts.js';
 import { MUSEUM_ITEMS } from '../data/museum.js';
 import { WORLD, WORLD_PARENT } from '../data/storage.js';
-import { STORY, PIN_MAX, PIN_LENGTH, LOG_MAX, WORLD_TRIPS } from '../data/journal.js';
+import { STORY, PIN_MAX, PIN_LENGTH, LOG_MAX, WORLD_TRIPS, shutPlaces } from '../data/journal.js';
 import { BACKGROUNDS } from '../data/persona.js';   // 180g
 import { aboutFarmer } from './persona.js';
 import { orderLeft } from './orders.js';
@@ -168,7 +168,7 @@ on('game:loaded', () => {
   const S = me(), j = S.journal;
   // A save from before v114 already knows its way around: every place it could have reached counts as found.
   if (!j.seen.length && S.day > 1) {
-    const shut = new Set([...(S.restore.done ? [] : ['desert']), ...(S.boatFixed ? [] : ['island', 'digsite']), ...(S.nuts?.bridge ? [] : ['digsite'])]);
+    const shut = shutPlaces(S);
     j.seen.push(...Object.keys(WORLD).filter((k) => !shut.has(k)));
   }
   discover('farm', true); discover(S.map, true);
