@@ -7,7 +7,6 @@ export const RECKONING = {
   askItem: 'starstone', // a gem for Bram to look again (Stardew: a diamond at the shrine), from the next morning
   reward: 'gleamfruit', // with four lamps, the carved bin lid leaves one each morning (Stardew's statue by role)
   lamps: [0, 4, 8, 12], // points for 1, 2, 3 and 4 lamps
-  porch: [[18, 50], [26, 50], [34, 50], [42, 50]],   // pixel spots of the four lamps on the farmhouse front, left of the door
 };
 
 export const RECKON_POINTS = [

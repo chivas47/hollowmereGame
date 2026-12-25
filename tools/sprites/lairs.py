@@ -1,4 +1,4 @@
-# Builds the guardians' rooms' art (roadmap 271; render/lairArt.js): python3 tools/sprites/lairs.py assets/sprites [preview.png]
+# Builds the guardians' rooms' art (roadmap 272; render/lairArt.js): python3 tools/sprites/lairs.py assets/sprites [preview.png]
 #   lair.png     what stands in each room to help you: 48 x 64 cells, a row per guardian in the order of LAIR_SHEET.rows
 #                (src/data/sprites.js), its feet at (24, 60). Columns: just used (two pictures, turn about), coming back,
 #                ready (two pictures, turn about).

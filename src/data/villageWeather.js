@@ -10,7 +10,7 @@ export const WASHING = { dry: ['sun', 'mist'], from: 8, to: 19 };
 // up: `puffs` instead of 4, and a darker smoke that reads against snow.
 export const SMOKE = { morning: 10, evening: 17, puffs: 7, cold: '128,126,124' };
 
-// Shutters closed over cottage windows in a storm (the glass of data/atmosphere.js NIGHT_LIGHTS windows).
+// Shutters closed over cottage windows in a storm (where the building's art lights up at night: art/README.md).
 export const SHUTTERS = { weathers: ['storm'], arts: ['cottage', 'lodge'] };
 
 // Puddles on the paths while it rains and until `dry` o'clock the morning after, `per` in 100 path tiles, on these maps.
