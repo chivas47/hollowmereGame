@@ -8,7 +8,7 @@ import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
 import { drawQuarryWall } from './quarryWall.js';
-import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
+import { drawGrass, drawPath, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { drawBuilding, coveredTiles } from './buildings.js';
 import { facing, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
@@ -23,8 +23,6 @@ import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
-import { WIND } from '../data/atmosphere.js';
-import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
@@ -39,6 +37,7 @@ import { roomFloor, roomWall } from './sunVault.js';   // 273
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
+import { drawWoodFloor, loneTree } from './woods.js';   // 281
 import { drawJungleFloor, drawGround } from './isle.js';   // 271
 import { lone } from './jungle.js';
 import { TILE } from '../data/tiles.js';
@@ -65,34 +64,19 @@ on('world:changed', (ids) => {
 // backgrounds, so a sheet arriving no longer sends every visited map back to be drawn again.
 onSheet((name) => { let gone = false; for (const [key, e] of cache) if (e.missing.has(name)) { forget(key); gone = true; } if (gone) ahead(); });
 
-const TILE_ART = { [TILE.petBowl]: drawBowl, [TILE.water]: drawWater, [TILE.tree]: drawTree, [TILE.rock]: drawRock, [TILE.glassWall]: drawGlassWall, [TILE.ravine]: drawRavine, [TILE.brokenBridge]: drawBrokenBridge, [TILE.mendedBridge]: drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
+const TILE_ART = { [TILE.petBowl]: drawBowl, [TILE.water]: drawWater, [TILE.rock]: drawRock, [TILE.glassWall]: drawGlassWall, [TILE.ravine]: drawRavine, [TILE.brokenBridge]: drawBrokenBridge, [TILE.mendedBridge]: drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
 
-// v103: a map's tree tiles keep only their trunk foot in the background; their crowns go to a canvas of their own
-// drawn every frame below, leaning in the wind (systems/wind.js).
-const CROWN = 12;   // rows of a tree tile that sway (drawTree's crown and its shadow)
 function renderBackground(mapId, season) {
   const { w: MW, h: MH } = sizeOf(mapId);   // v156: the map's own size (larger than the screen behind a camera)
   const c = document.createElement('canvas'); c.width = MW * T; c.height = MH * T;
-  // v297: the crowns canvas only for a map with trees (no room indoors needs one)
-  let crowns = null, k = null;
-  const crownCtx = () => k || (crowns = Object.assign(document.createElement('canvas'), { width: MW * T, height: MH * T }), k = crowns.getContext('2d'));
-  const trees = paint(c.getContext('2d'), mapId, season, null, crownCtx);
-  // One canvas per wind band (data/atmosphere.js WIND.tree) holding that band of every crown, so a column of
-  // trees leans with one copy per band.
-  const bands = !trees.length ? [] : WIND.tree.map(([a, b]) => {   // v297: none for a map without trees
-    const y0 = Math.round(a * CROWN), y1 = Math.round(b * CROWN), bc = document.createElement('canvas'); bc.width = MW * T; bc.height = MH * T;
-    const bg = bc.getContext('2d');
-    for (const [x, y] of trees) bg.drawImage(crowns, x * T, y * T + y0, T, y1 - y0, x * T, y * T + y0, T, y1 - y0);
-    return bc;
-  });
-  return { bg: c, bands, cols: [...new Set(trees.map(([x]) => x))], trees: new Set(trees.map(([x, y]) => `${x},${y}`)), elders: eldersOf(mapId).key };
+  paint(c.getContext('2d'), mapId, season, null);
+  return { bg: c, elders: eldersOf(mapId).key };
 }
 
 // v381: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
 // painted again, under a clip) and area.more (those and the tiles round them, whose art may reach over their edges).
-// In order: the ground, cover, every tile's art, the buildings. Returns the tree tiles drawn (their crowns go to
-// crownCtx(), when given).
-function paint(g, mapId, season, area, crownCtx) {
+// In order: the ground, cover, every tile's art, the buildings.
+function paint(g, mapId, season, area) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
   let tiles = area?.more;
   if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
@@ -120,7 +104,7 @@ function paint(g, mapId, season, area, crownCtx) {
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   const ridges = !!map.land && drawRidges(g, mapId);   // 273: the Dunes' ridges, cut whole
   paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
-  const under = underBuildings(map), trees = [], elders = eldersOf(mapId).on;
+  const under = underBuildings(map), elders = eldersOf(mapId).on;
   for (const [x, y] of tiles) {
     if (map.base === 'house') { const ha = HOUSE_ART[map.grid[y][x]]; if (ha) ha(g, x, y, map.grid); continue; }
     const t = map.grid[y][x], art = TILE_ART[t];
@@ -134,20 +118,16 @@ function paint(g, mapId, season, area, crownCtx) {
     if (ridges && t === TILE.sandstone) continue;
     if (t === TILE.water && isPond(mapId, x, y)) continue;   // 227: drawn whole, above
     if (sheetGround && PROP_ART[t]) drawProp(g, t, x, y, p);   // v89: the prop alone, its ground is in the tile set
-    else if (art === drawTree && map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); continue; }   // 274: its plants stand among everyone (systems/jungle.js)
-    else if (art === drawTree && (under.has(`${x},${y}`) || elders.has(`${x},${y}`))) continue;   // 206: a great tree stands among everyone (systems/elders.js)
-    // v226: a building stands in front of its tree
-    else if (art === drawTree) {   // v183: the trunk foot never comes back from the crowns canvas (copying out of a canvas
-      if (crownCtx) art(crownCtx(), x, y, p);   // being drawn stalled it, 258 times in town, polish 76d); v297: it is the
-      g.drawImage(treeStamp(x, y, p), 0, CROWN, T, T - CROWN, x * T, y * T + CROWN, T, T - CROWN);   // lower rows of the tree's stamp
-      trees.push([x, y]);
+    else if (t === TILE.tree) {   // 281: what grows on it stands among everyone (systems/growth.js, 206: elders.js); here only the ground of a wood
+      if (elders.has(`${x},${y}`) && !map.palms) continue;
+      if (map.palms) { if (!lone(map, x, y)) drawJungleFloor(g, map, x, y); }
+      else if (!under.has(`${x},${y}`) && !map.base && !loneTree(map, mapId, x, y)) drawWoodFloor(g, map, x, y, season);
     }
     else if (art && !(sheetGround && (map.base === 'cave' ? t === TILE.caveWall : t === TILE.water && !map.pool))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
   }
   (map.objects || []).forEach((o) => drawBuilding(g, p, o));   // v88: from the building sheets (a patch's clip keeps the rest)
-  return trees;
 }
-const underBuildings = (map) => new Set((map.objects || []).flatMap(coveredTiles));   // v226: no tree crowns over a building's picture
+const underBuildings = (map) => new Set((map.objects || []).flatMap(coveredTiles));   // v226: no wood floor under a building's picture
 
 // Roadmap 190: whether a cave's tile is rock wall (a door or a ladder set in it too, and all past the map's edge).
 const PLAIN_STONE = '#6f6862';
@@ -170,13 +150,11 @@ function paintGround(g, mapId, season, only) {
 // v381: tiles changed in place (tiles:changed { map, tiles: [[x, y], ...] }: a rock broken, weeds cut, a caving floor's
 // rubble): only they and the tiles round them (their art joins their neighbours) are painted again on the cached
 // background, in every season it is cached for, pixel for pixel as a whole redraw would. A broken rock costs a
-// fraction of a millisecond instead of the whole map (8 ms in the mine, about 35 ms on a slow phone). A tree grown
-// or felled moves the swaying crowns too, so that map is drawn again whole.
+// fraction of a millisecond instead of the whole map (8 ms in the mine, about 35 ms on a slow phone). What stands
+// (trees, 281) is not in the picture; only the great trees moving (elders.js) has the map drawn again whole.
 function patch(e, mapId, season, cells) {
   const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
-  const under = underBuildings(map), { on: elders, key } = eldersOf(mapId);
-  if (key !== e.elders) return false;   // 206
-  if (cells.some(([x, y]) => (TILE_ART[map.grid[y]?.[x]] === drawTree && !under.has(`${x},${y}`) && !elders.has(`${x},${y}`) && !map.palms) !== e.trees.has(`${x},${y}`))) return false;
+  if (eldersOf(mapId).key !== e.elders) return false;   // 206
   const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
   const J = map.plan || map.base === 'cave' ? 2 : 1;   // how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down)
   for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);
@@ -186,7 +164,7 @@ function patch(e, mapId, season, cells) {
   for (const [x, y] of ring.values()) g.rect(x * T, y * T, T, T);
   g.clip();
   const order = [...more.values()].sort((A, B) => A[1] - B[1] || A[0] - B[0]);   // the whole map's order: row by row
-  const { missing } = missingWhile(() => paint(g, mapId, season, { more: order }, null));
+  const { missing } = missingWhile(() => paint(g, mapId, season, { more: order }));
   g.restore();
   missing.forEach((n) => e.missing.add(n));
   return true;
@@ -237,7 +215,7 @@ function backgroundOf(mapId, season) {
   let e = cache.get(key);
   if (e) { cache.delete(key); cache.set(key, e); return e; }   // most recently used
   const { value, missing } = missingWhile(() => renderBackground(mapId, season));
-  e = { ...value, map: mapId, season, missing, px: value.bg.width * value.bg.height * (1 + value.bands.length) };
+  e = { ...value, map: mapId, season, missing, px: value.bg.width * value.bg.height };
   cache.set(key, e); used += e.px;
   while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return e;
@@ -277,15 +255,6 @@ function drawAhead() {
 on('map:changed', ahead);
 on('game:loaded', ahead);
 const background = () => cached().bg;
-
-// v103: the tree crowns, under everything else, each band of each column leaning with the wind there.
-addLayer(4, (c) => {
-  const { bands, cols } = cached(), h = sizeOf(mapNow()).h * T;
-  for (const x of cols) {
-    const X = x * T, l = lean(X);
-    bands.forEach((bc, i) => c.drawImage(bc, X, 0, T, h, X + shiftOf(l, WIND.tree[i][2]), 0, T, h));
-  }
-});
 
 // v139: one view per farmer (render/views.js); G.view is the farmer a view follows while it draws, so the light
 // after dark, the dark of the mine and the facing outline open around them.

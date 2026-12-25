@@ -1,7 +1,8 @@
-// 275: the island's jungle and its old stones, standing among everyone (maps with `palms`, data/maps.js). The plants of a
-// row (render/jungle.js growthOf) are drawn once into one long picture and copied after, so a screen of jungle costs a
-// copy or two a row, its tops leaning in the wind. A plant by itself, and each old stone (data/isle.js DECOR), is sorted
-// alone, casts its own shadow, and turns see-through over a farmer behind it. Drawn only, nothing saved.
+// What grows on a map's tree tiles, standing among everyone (275 on the island, 281 everywhere outdoors): a jungle on maps
+// with `palms` (render/jungle.js), else the map's woods (render/woods.js, data/woods.js). The plants of a row are drawn
+// once into one long picture and copied after, so a screen of trees costs a copy or two a row, its tops leaning in the
+// wind. A plant by itself, and each of the island's old stones (data/isle.js DECOR), is sorted alone and turns
+// see-through over a farmer, a creature or forage behind it. Drawn only, nothing saved.
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addEntities } from '../core/registry.js';
@@ -9,50 +10,60 @@ import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { DECOR, DECOR_WIDE } from '../data/isle.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { ISLE_SHEET } from '../data/sprites.js';
+import { ISLE_SHEET, WOODS_SHEET } from '../data/sprites.js';
 import { lone, growthOf } from '../render/jungle.js';
 import { drawGrowth, drawDecor, ISLE_FRAMES, DECOR_ART } from '../render/isle.js';
+import { drawTree, loneTree, treeAt } from '../render/woods.js';
+import { coveredTiles } from '../render/buildings.js';
 import { ready } from '../render/sheets.js';
 import { visible, views } from '../render/views.js';
 import { lean, shiftOf } from './wind.js';
 import { memoGrid } from './lighting.js';
 import { eldersOf } from './elders.js';
+import { slimes, monstersOn } from './monsters.js';
+import { AREA } from './forage.js';
+import { today } from '../core/time.js';
+import { seasonIn } from '../data/weather.js';
 
 const TALL = 50, CUT = 36;   // a row's picture: how high over its tiles' top edge it starts, and where the part that leans ends
 // What grows on a map, kept until its grid changes: { rows: Map(row -> its columns), single: [[x, y]], strips }.
-export const jungleOf = (mapId) => memoGrid(mapId, 'jungle', () => {
+export const growthOn = (mapId) => memoGrid(mapId, 'growth', () => {
   const map = MAPS[mapId], rows = new Map(), single = [], strips = new Map();
-  if (map?.palms) {
-    const elders = eldersOf(mapId).on;
+  if (map && !map.base && !map.plan) {
+    const elders = eldersOf(mapId).on, under = new Set((map.objects || []).flatMap(coveredTiles)), alone = map.palms ? lone : (m, x, y) => loneTree(m, mapId, x, y);
     map.grid.forEach((row, y) => [...row].forEach((t, x) => {
-      if (t !== TILE.tree || elders.has(`${x},${y}`)) return;
-      if (lone(map, x, y)) single.push([x, y]); else rows.set(y, [...(rows.get(y) || []), x]);
+      if (t !== TILE.tree || elders.has(`${x},${y}`) || under.has(`${x},${y}`)) return;   // a great tree or a building stands there instead
+      if (alone(map, x, y)) single.push([x, y]); else rows.set(y, [...(rows.get(y) || []), x]);
     }));
   }
   return { rows, single, strips };
 });
 // Every other plant first, so neighbours overlap both ways and no edge repeats along the row.
 function strip(mapId, y) {
-  const { rows, strips } = jungleOf(mapId), art = ready(ISLE_SHEET.sheet);
+  const map = MAPS[mapId], { rows, strips } = growthOn(mapId), season = seasonIn(mapId, today().season), art = map.palms ? ready(ISLE_SHEET.sheet) : ready(WOODS_SHEET.sheet) && season;
   let s = strips.get(y);
   if (s?.art === art) return s;
-  const map = MAPS[mapId], xs = rows.get(y), x0 = Math.min(...xs) * T - T, w = Math.max(...xs) * T + 2 * T - x0;
+  const xs = rows.get(y), x0 = Math.min(...xs) * T - T, w = Math.max(...xs) * T + 2 * T - x0;
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: TALL + T + 2 }), c = cv.getContext('2d');
   c.translate(-x0, TALL - y * T);
-  for (const odd of [1, 0]) for (const x of xs) if (((x * 5 + y * 3) % 7 & 1) === odd) drawGrowth(c, map, x, y);
+  for (const odd of [1, 0]) for (const x of xs) if (((x * 5 + y * 3) % 7 & 1) === odd) map.palms ? drawGrowth(c, map, x, y) : drawTree(c, map, mapId, x, y, season);
   s = { cv, x0, art }; strips.set(y, s);
   return s;
 }
+const TREE_SIZE = { low: [26, 24], lone: [34, 46] };   // px a lone tree can hide somebody in, across and tall
 const near = (v, x, y, m = 4) => x * T > v.x - m * T && x * T < v.x + v.w + m * T && y * T > v.y - T && y * T < v.y + v.h + m * T;
-// Draws it see-through when a farmer stands behind it: x0..x1 its sides, foot its lowest row, tall its height.
+// Everyone and everything on the ground that a plant must not hide on the map being drawn: farmers, creatures, forage.
+const hidden = () => [...views().filter((v) => v.map === mapNow()).map((v) => v.farmer), ...(monstersOn() === mapNow() ? slimes : []),
+  ...(mapNow() === AREA ? G.S.forage || [] : []).map((f) => ({ x: f.x * T + 8, y: f.y * T + 12 }))];
+// Draws it see-through when one of those is behind it: x0..x1 its sides, foot its lowest row, tall its height.
 function over(c, x0, x1, foot, tall, draw) {
-  const hid = views().some(({ map, farmer: f }) => map === mapNow() && f.x > x0 && f.x < x1 && f.y < foot - 2 && f.y > foot - tall);
+  const hid = hidden().some((f) => f.x > x0 && f.x < x1 && f.y < foot - 2 && f.y > foot - tall);
   c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; draw(); c.restore();
 }
 addEntities(() => {
   const id = mapNow(), map = MAPS[id];
-  if (!G.S || !map?.palms) return [];
-  const v = visible(), { rows, single } = jungleOf(id), out = [];
+  if (!G.S || !map || map.base || map.plan) return [];
+  const v = visible(), { rows, single } = growthOn(id), season = seasonIn(id, today().season), out = [];
   for (const y of rows.keys()) {
     if (y * T + T < v.y || y * T - TALL > v.y + v.h) continue;
     out.push({ y: y * T + 13, draw: (c) => {
@@ -63,6 +74,11 @@ addEntities(() => {
     } });
   }
   for (const [x, y] of single) if (near(v, x, y)) {
+    if (!map.palms) {   // its shadow is its tile's (data/casters.js)
+      const X = x * T + 8, [w, h] = TREE_SIZE[treeAt(map, id, x, y).size], foot = y * T + 14;
+      out.push({ y: foot, draw: (c) => over(c, X - w / 2, X + w / 2, foot, h, () => drawTree(c, map, id, x, y, season, shiftOf(lean(X), h > 34 ? 2 : 1))) });
+      continue;
+    }
     const { w, h } = ISLE_FRAMES[growthOf(map, x, y).name], X = x * T + 8, foot = y * T + 14;
     out.push({ y: foot, shadow: { x: X, y: foot, w: w * 0.55, h: h * 0.6, a: 1 }, draw: (c) => over(c, X - w / 2, X + w / 2, foot, h, () => drawGrowth(c, map, x, y, shiftOf(lean(X), h > 34 ? 2 : 1))) });
   }

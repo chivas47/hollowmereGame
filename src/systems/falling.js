@@ -43,10 +43,10 @@ addUpdater((dt) => {
   const { trees, grass } = sources(), from = S.kind === 'fluff' ? grass : trees;
   if (!from.length) return;
   const [tx, ty] = from[(Math.random() * from.length) | 0], fluff = S.kind === 'fluff';
-  const x = tx * T + 2 + Math.random() * 12, y = ty * T + (fluff ? 10 : 2 + Math.random() * 8);
+  const x = tx * T + (fluff ? 2 + Math.random() * 12 : -6 + Math.random() * 28), y = fluff ? ty * T + 10 : Math.max(-8, ty * T - 22 + Math.random() * 26);   // 281: out of the crown over the tile
   bits.push({
     kind: S.kind, x, y, t: 0, drift: S.drift, vx: (Math.random() - 0.5) * 4,
-    vy: S.fall[0] + Math.random() * (S.fall[1] - S.fall[0]), ground: fluff ? Infinity : y + 10 + Math.random() * 22,
+    vy: S.fall[0] + Math.random() * (S.fall[1] - S.fall[0]), ground: fluff ? Infinity : ty * T + 12 + Math.random() * 22,
     rest: S.rest, col: S.colors[(Math.random() * S.colors.length) | 0], ph: Math.random() * 6,
   });
 });
