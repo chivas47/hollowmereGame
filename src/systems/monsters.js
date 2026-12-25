@@ -19,7 +19,7 @@ import { VENT } from '../data/forge.js';
 import { PEAK } from '../data/nuts.js';
 import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
-import { drawSlime, drawMonster, drawDazed, drawMound, drawShot, drawBossBar } from '../render/sprites.js';
+import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
 import { MONSTERS as SHEET } from '../data/sprites.js';
 import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
@@ -142,8 +142,9 @@ function bossTurn(m) {
     m.marks.shift();
     const [kind, n] = b.calls, bx = Math.floor(m.x / T), by = Math.floor(m.y / T);
     rise(slimeMap, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]), [bx, by]);
-    if (b.callLine && mapNow() === slimeMap) notify(b.callLine);
-    emit('boss:call', { kind: m.kind, x: m.x, y: m.y });
+    const stage = b.marks.length - m.marks.length + 1, line = b.callLines?.[stage - 2];   // 264: each stage has its own words
+    if (line && mapNow() === slimeMap) notify(line);
+    emit('boss:call', { kind: m.kind, x: m.x, y: m.y, m, stage });
   }
   if (m.hp / m.maxHp <= b.rage) m.speed = b.rageSpeed;
 }
@@ -152,7 +153,6 @@ addWorldUpdater(() => { for (const m of slimes) if (m.boss && m.hp > 0) bossTurn
 const born = new WeakSet();
 export function innate(m) { if (born.has(m)) return; born.add(m); for (const id of MONSTERS[m.kind]?.statuses || []) applyStatus(m, id, { source: 'innate' }); }
 addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
-addLayer(986, (c) => { if (mapNow() === slimeMap) for (const m of slimes) if (m.boss) drawBossBar(c, m); });   // over the catacombs' dark (985)
 
 export function spawnAt(map, list) {
   if (slimeMap !== map) { slimes.length = 0; slimeMap = map; }
@@ -689,6 +689,10 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
 const ROCK_GREY = '#8a8580';
 // 97c: a creature drawn bigger (the Gravewarden, m.scale), from its feet.
 function grown(c, m, draw) {
+  if (m.stand) return m.stand(c, () => sized(c, m, draw));   // 264: a guardian coming in (systems/lairMood.js)
+  return sized(c, m, draw);
+}
+function sized(c, m, draw) {
   if (!m.scale) return draw();
   c.save(); c.translate(m.x, m.y - (m.lift || 0)); c.scale(m.scale, m.scale); c.translate(-m.x, -m.y);   // 263: lift, in the air
   draw();

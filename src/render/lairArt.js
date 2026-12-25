@@ -137,3 +137,22 @@ export function drawOpen(c, m, t) {   // thrown open: stars over it, and its bar
   if (Math.floor(t * 6) % 2) { r(c, x, y - 1, 42, 1, '#ffd25a'); r(c, x, y + 6, 42, 1, '#ffd25a'); }
   drawDazed(c, m.x, y - 6, t);
 }
+
+// ---- 264: a guardian's room (systems/lairMood.js) ----
+// The shadow of something coming down, tightening as it nears (k 0 to 1).
+export function drawLanding(c, x, y, k) {
+  const w = Math.round(44 - 18 * k), X = Math.round(x), Y = Math.round(y);
+  c.save(); c.globalAlpha = 0.15 + 0.45 * k;
+  r(c, X - w / 2, Y - 3, w, 6, '#0c0806'); r(c, X - w / 2 + 4, Y - 5, w - 8, 10, '#0c0806');
+  c.restore();
+}
+// What floats in the air: a small bright point with its own faint light.
+export function drawAir(c, air) {
+  c.save();
+  for (const m of air) {
+    const a = Math.max(0, Math.min(1, m.t / 0.4, (m.life - m.t) / 0.5)), x = Math.round(m.x), y = Math.round(m.y);
+    c.globalAlpha = a * 0.8; r(c, x, y, m.size, m.size, m.c);
+    c.globalAlpha = a * 0.2; r(c, x - 1, y - 1, m.size + 2, m.size + 2, m.c);
+  }
+  c.restore();
+}

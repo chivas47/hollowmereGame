@@ -5,6 +5,8 @@
 //   plain  never touching them
 //   node tools/lair_duel.mjs                        every guardian, 10 fights each way
 //   node tools/lair_duel.mjs --kinds emberwyrm --n 30
+//   node tools/lair_duel.mjs --why                  what the health went to: the boss (its touch and its blows on the ground),
+//                                                  the creatures it called, lasting harm; and how much fell while it stood open
 //   node tools/lair_duel.mjs --root ../main         the same farmer against another copy of the game (one from before
 //                                                   263 has no rooms to work: only the plain way is played)
 // Prints: fights won, seconds a win takes, health lost a fight (dishes eaten on the way), openings a fight.
@@ -29,8 +31,9 @@ const KIT = { rootgnawer: [...EARLY, 3], thornback: [...EARLY, 5], mossmother: [
 const DT = 1 / 30, WALK = 62, SEES = 0.75, CAP = 420;   // SEES: the chance it steps off a mark (tools/delver.mjs dodge)
 const WHERE = {};
 for (const [zone, Z] of Object.entries(ZONES)) for (const b of Z.bands?.list || []) if (b.guardian) WHERE[b.guardian.kind] = [zone, b.to];
-let lost = 0, fell = false, opened = 0;
-on('player:hurt', (e) => { if (e.who === 'you') lost += e.n; }); on('player:fainted', () => { fell = true; }); on('boss:open', () => { opened++; });
+let lost = 0, fell = false, opened = 0, why = {}, now = null;   // why: health lost, by what took it
+const WHY = process.argv.includes('--why');
+on('player:hurt', (e) => { if (e.who !== 'you') return; lost += e.n; const by = !e.source ? 'lasting' : e.source.boss ? 'boss' : 'called'; why[by] = (why[by] || 0) + e.n; if (now && K?.isOpen(now)) why.open = (why.open || 0) + e.n; }); on('player:fainted', () => { fell = true; }); on('boss:open', () => { opened++; });
 
 function fight(kind, work) {
   const S = (G.S = newState()), [weapon, hp, dishes, heal, def] = KIT[kind] || [...LATE, 14];
@@ -42,22 +45,30 @@ function fight(kind, work) {
   if (WHERE[kind]) { enterMine(WHERE[kind][1], WHERE[kind][0]); m = slimes.find((o) => o.boss); }
   else if (kind === 'thornback') { placePlayer('briarwild', 39, 28, 'left'); m = spawnBoss('briarwild', kind, 34, 28); }
   else { placePlayer('crypt', 42, 12, 'up'); emit('game:reset'); runUpdaters(0.01); m = slimes.find((o) => o.boss); }
-  G.cut = null; lost = opened = 0; fell = false;
-  const map = S.map, F = L?.fightOn(map), grid = MAPS[map].grid, seen = new Map();
+  G.cut = null; lost = opened = 0; fell = false; why = {};
+  const map = S.map, F = L?.fightOn(map), grid = MAPS[map].grid, seen = new Map(); now = F;
   let left = dishes, t = 0, flee = 0;
   const open = (x, y) => { const c = grid[y]?.[x]; return c !== undefined && !SOLID.has(c); };
+  // Walking somewhere, it goes round a guardian that can hurt it, as anyone would, where there is a way round.
+  const wide = (MONSTERS[kind].boss.scale || 1) * 8 + 14;
+  const clear = (x, y) => open(x, y) && (untouchable(m) || (F && K.isOpen(F)) || Math.hypot(x * T + 8 - m.x, y * T + 10 - m.y) > wide);
   // one step toward (x, y) px, round what is solid (a flood over the tiles, asked again when the way's end moves tile)
-  function go(x, y) {
+  function go(x, y, round = false) {
+    if (round && Math.hypot(S.x - m.x, S.y - m.y) > wide && Math.hypot(x - m.x, y - m.y) > wide && walk(x, y, clear)) return;
+    walk(x, y, open);
+  }
+  function walk(x, y, open) {
     const px = Math.floor(S.x / T), py = Math.floor((S.y - 2) / T), ex = Math.floor(x / T), ey = Math.floor((y - 2) / T);
     let gx = x, gy = y;
     if (px !== ex || py !== ey) {
       const d = new Map([[`${ex},${ey}`, 0]]), q = [[ex, ey]];
       for (const [a, b] of q) { if (a === px && b === py) break; for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (!d.has(`${i},${j}`) && open(i, j)) { d.set(`${i},${j}`, d.get(`${a},${b}`) + 1); q.push([i, j]); } }
       const best = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [px + a, py + b]).filter(([a, b]) => d.has(`${a},${b}`)).sort((a, b) => d.get(a.join()) - d.get(b.join()))[0];
-      if (best) { gx = best[0] * T + 8; gy = best[1] * T + 10; }
+      if (best) { gx = best[0] * T + 8; gy = best[1] * T + 10; } else if (open === clear) return false;
     }
     const dx = gx - S.x, dy = gy - S.y, l = Math.hypot(dx, dy);
     if (l > 1) { const n = Math.min(l, WALK * DT); moveBox(S, dx / l * n, dy / l * n); S.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; }
+    return true;
   }
   const face = (x, y) => { const dx = x - S.x, dy = y - S.y; S.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; };
   const sees = (o) => { if (!seen.has(o)) seen.set(o, Math.random() < SEES); return seen.get(o); };
@@ -91,14 +102,14 @@ function fight(kind, work) {
       if (Math.hypot(x - S.x, y - S.y) < 6) return true;
       go(x, y); return true;
     }
-    if (kind === 'prismgolem') { if (F.next > 1.5 && !F.own.aim) return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 17, c.y + 2 + Math.sin(a) * 17); return true; }
+    if (kind === 'prismgolem') { if (F.next > 1.5 && !F.own.aim) return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 17, c.y + 2 + Math.sin(a) * 17, true); return true; }
     if (kind === 'rimehorn') { if (m.cs === 'recover' || m.cs === 'dazed') return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 20, c.y + 2 + Math.sin(a) * 20); return true; }
     const s = beside(p), there = Math.hypot(s.x - S.x, s.y - S.y) < 5;
     const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? K.dist(m, P.seal) < P.seal.r - 6 : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide') || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
     if (kind === 'boneabbot' && there && by < 70) { use(p); return true; }
     if (there && now && !untouchable(m)) { use(p); flee = ['rootgnawer', 'thornback'].includes(kind) ? 0.9 : 0; return true; }
     if (there && Math.hypot(m.x - S.x, m.y - S.y) < 22) return false;   // it is on you: fight where you stand
-    go(s.x, s.y); return true;
+    go(s.x, s.y, true); return true;
   }
   while (slimes.includes(m) && !fell && S.hp > 0 && t < CAP) {
     if (S.hp < S.maxHp * 0.4 && left > 0) { S.hp = Math.min(S.maxHp, S.hp + heal); left--; }
@@ -113,12 +124,13 @@ function fight(kind, work) {
     }
     runUpdaters(DT); t += DT;
   }
-  return { won: !slimes.includes(m) && !fell, t, lost, opened };
+  return { won: !slimes.includes(m) && !fell, t, lost, opened, why };
 }
 const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN), f0 = (n) => (Number.isNaN(n) ? '-' : n.toFixed(0));
 console.log('| Guardian | Way | Won | Seconds to win | Health lost | Openings |\n|---|---|---|---|---|---|');
 for (const kind of Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss && (!ONLY.length || ONLY.includes(k)))) for (const way of rooms ? ['room', 'plain'] : ['plain']) {
   const runs = Array.from({ length: N }, () => fight(kind, way === 'room')), won = runs.filter((r) => r.won);
   console.log(`| ${MONSTERS[kind].name} | ${way} | ${won.length} of ${N} | ${f0(mean(won.map((r) => r.t)))} | ${f0(mean(runs.map((r) => r.lost)))} | ${mean(runs.map((r) => r.opened)).toFixed(1)} |`);
+  if (WHY) console.log(`  ${['boss', 'called', 'lasting', 'open'].map((k) => `${k} ${f0(mean(runs.map((r) => r.why[k] || 0)))}`).join(', ')}`);
 }
 process.exit(0);

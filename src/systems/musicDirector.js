@@ -23,16 +23,19 @@ import { TRACKS, LAYERS, MUSIC, placeOf, regionOf, timeOf } from '../data/musicT
 import { festivalOn, hoursOf } from '../data/festivals.js';
 import { slimes, monstersOn } from './monsters.js';
 import { MINE } from './mine.js';
+import { fightOn } from './lairs.js';
 
 const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 export const categoriesOf = (t) => asList(t.category);
-const FIELDS = ['place', 'region', 'season', 'weather', 'time', 'festival', 'cutscene'];
+const FIELDS = ['place', 'region', 'season', 'weather', 'time', 'festival', 'cutscene', 'guardian'];
 // v343: a floor range [from, to] (or [from] and deeper) matches the floor you are on.
 export const inFloors = (range, floor) => floor != null && floor >= range[0] && (range[1] == null || floor <= range[1]);
 
 // --- Context -------------------------------------------------------------------------------------------------------
 let calmAt = 0;   // when combat last had a monster in range (for the calm-down delay)
 function fight(S, now) {
+  const lair = fightOn(S.map);   // 264: a guardian's own music, from the moment it comes in to its fall
+  if (lair && slimes.includes(lair.m)) { calmAt = now; return { combat: true, boss: true, guardian: lair.kind }; }
   if (monstersOn() !== S.map) return { combat: false, boss: false };
   const near = slimes.filter((m) => m.hp > 0 && !m.hidden && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * T);
   if (near.length) calmAt = now;
@@ -69,7 +72,7 @@ export function fits(t, c, ignore = []) {
 // How specific a track is: the fields it sets, weighted so a weather variant beats a seasonal one and a time variant
 // beats a seasonal one too (rain in the spring village plays the rainy village track, not the spring one), and a
 // place's own track beats every variant of its region's (32 > 16 + 8 + 4 + 2).
-const WEIGHT = { cutscene: 64, festival: 64, place: 32, region: 16, weather: 8, time: 4, season: 2, floors: 8 };
+const WEIGHT = { guardian: 128, cutscene: 64, festival: 64, place: 32, region: 16, weather: 8, time: 4, season: 2, floors: 8 };
 const specificity = (t) => FIELDS.reduce((s, k) => s + (asList(t[k]).length ? WEIGHT[k] : 0), t.floors ? WEIGHT.floors : 0);
 
 // The pick for a context. mem: { current, history, lastFor, rotate }. Returns { track, layer, reason, candidates }
@@ -153,6 +156,9 @@ on('music:looped', (id) => {
 for (const ev of ['map:changed', 'day:start', 'cutscene:start', 'cutscene:end', 'game:loaded', 'season:changed']) on(ev, () => updateMusic(ev));
 on('player:fainted', () => sting('gameover', 'fainted'));
 on('monster:slain', ({ elite } = {}) => { if (elite) sting('victory', 'an elite defeated'); });
+on('monster:slain', ({ boss } = {}) => { if (boss) { calmAt = -Infinity; sting('victory', 'a guardian fallen'); } });   // 264: its music ends as it falls, with no fight track after it
+on('boss:enter', ({ F }) => { if (F.map === me()?.map) updateMusic('a guardian comes'); });
+on('boss:stage', ({ F, stage }) => { if (F.map === me()?.map) emit('music:pace', stage > 2 ? MUSIC.lastStage : 1); });
 on('place:found', (k) => sting('discovery', `found ${k}`));
 const timer = setInterval(() => updateMusic('check'), 500);   // a timer, not an updater: it runs on the title screen too
 timer.unref?.();

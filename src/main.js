@@ -67,6 +67,7 @@ import './systems/health.js';
 import './systems/gear.js';
 import './systems/monsters.js';
 import './systems/lairs.js';   // 263: each guardian's own fight and what helps you in its room
+import './systems/lairMood.js';   // 264: how each guardian's room feels
 import './systems/specials.js';   // v227: weapon specials
 import './systems/placeables.js';
 import './systems/crafting.js';
@@ -173,6 +174,7 @@ import './ui/hudPrefs.js';   // v112: HUD size and visibility
 import './ui/hud.js';
 import './ui/statusBar.js';   // v396 (roadmap 126): status icons
 import './ui/hurt.js';   // v281: the red edge and heartbeat when hurt
+import './ui/bossCard.js';   // 264: a guardian's name, health and hint
 import './ui/goal.js';   // v112: the objective reminder
 import './ui/prompt.js';   // v112: what Use will do
 import './ui/dialogs.js';

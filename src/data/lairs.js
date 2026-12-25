@@ -12,6 +12,18 @@
 //   flat        you walk over it (a plate); the others are solid
 //   open        seconds the boss stands open when it works; rest: seconds until the piece can be used again
 //   shared      one use rests them all
+//   walk        seconds of an opening gone on getting back to it, where you must stand away from it to work the room
+//   reel        seconds it stands harmless as an opening ends, so you can get clear; binds: the creatures it called
+//               are held with it while it stands open
+// 264, how the fight grows and how it feels:
+// title, last: the words under its name as it comes in, and as it falls (ui/bossCard.js).
+// stages:  what changes as its health passes each of its marks (data/monsters.js boss.marks): move, numbers laid over
+//          move (the attack itself grows: twice, wider, from both sides); hint, said by the HUD once you know its room.
+//          The first stage teaches the attack, the second adds to it, the third is the climax.
+// mood:    the room while it lives (systems/lairMood.js): rgb, the light it sheds and the air's colour; enter, how it
+//          comes in (dig, drop, gather); end, how it goes (sink, burst, fade); stuff, what flies off it; air, what
+//          floats about the room and which way (rise, fall, blow, drift).
+// Its voice is the sound "<kind>Roar" (data/audio.js) and its music the track with `boss: '<kind>'` (data/musicTracks.js).
 // Lengths (r, half, reach, speed...) are px, as the creatures' are; hall, reach and seal are places on the lair's map.
 export const GUARD = 0.2;    // while it is on its guard, a boss takes this much less of every blow (status `lairguard`)
 export const OPEN = 1;       // while it stands open, this much more, and it neither moves nor strikes (status `lairopen`)
@@ -24,65 +36,105 @@ export const USE_EVERY = 24, FIGHT = 75;
 
 export const LAIRS = {
   rootgnawer: {
+    title: 'What eats the roots of the world', last: 'The roots can grow again.',
     goal: 'The Rootgnawer: cut a hanging root while it is under the stones',
     tip: 'It digs under and bursts up beneath you: keep moving when the mound comes. Cut a hanging root while it is close, step away, and the stones the root held come down on its shell.',
     move: { first: 5, every: 9, warn: 0.7, dmg: 1.1, r: 22, dig: 2.4, speed: 78 },
     piece: { name: 'hanging root', verb: 'Cut', at: [[10, 5], [15, 5], [10, 11], [15, 11]], open: 4.5, rest: 14, fall: 0.8, r: 30, hurt: 0.8 },
+    stages: [{ move: { digs: 2 }, hint: 'it bursts up twice now, one after the other' }, { move: { digs: 3, loose: 3 }, hint: 'three bursts, and the roof falls where it rises' }],
+    mood: { rgb: '196,110,40', enter: 'dig', end: 'sink', stuff: ['#6a4a30', '#8a6644', '#4a3220'], air: { colors: ['#8a6644', '#c89a5a', '#6a4a30'], way: 'fall' } },
   },
   mossmother: {
+    title: 'Mother of the still water', last: 'The water runs clear.',
     goal: 'The Mossmother: open a sluice while she is in line with it',
     tip: 'She leaps at you and leaves a slick of moss where she lands: watch for her shadow. Turn a sluice wheel while she is in line with it: the current strips the moss off her and drags her to you, and it is hard on her young.',
     move: { first: 4, every: 8, warn: 0.95, dmg: 1.1, r: 26, slick: 5, slickR: 20 },
-    piece: { name: 'sluice wheel', verb: 'Turn', at: [[1, 5], [19, 8], [1, 11]], open: 5, rest: 13, gush: 0.5, half: 24, flow: 1.4, pull: 230, stop: 38, reach: [16, 320], wash: 0.5 },
+    piece: { name: 'sluice wheel', verb: 'Turn', at: [[1, 5], [19, 8], [1, 11]], open: 6, reel: 2, rest: 13, gush: 0.5, half: 36, flow: 1.4, pull: 230, stop: 38, reach: [16, 320], wash: 0.5 },
+    stages: [{ move: { leaps: 2 }, hint: 'she leaps twice, so keep moving' }, { move: { leaps: 3, slickR: 24 }, hint: 'three leaps, and the slicks spread' }],
+    mood: { rgb: '96,190,70', enter: 'drop', end: 'burst', stuff: ['#7aaa4a', '#4a7030', '#b0d870'], air: { colors: ['#a8e070', '#6aa84a', '#d8f0a0'], way: 'rise' } },
   },
   rimehorn: {
+    title: 'The winter that never left', last: 'Somewhere far above, ice begins to drip.',
     goal: 'The Rimehorn: bait its rush into an icicle pillar',
     tip: 'It stamps, and ice falls from the roof. Its frozen hide only cracks when its own rush carries it into a pillar still hung with icicles; a bare one just dazes it.',
     move: { first: 6, every: 10, warn: 0.95, dmg: 1, r: 15, falls: 6, near: 4, stamp: 0.5 },
     piece: { name: 'icicle pillar', look: 'The pillar is heavy with icicles. One good knock, from something with horns, would bring them all down.', at: [[6, 7], [16, 7], [6, 10], [16, 10]], open: 5.5, rest: 18, reach: 26 },
+    stages: [{ move: { falls: 8 }, hint: 'more of the roof comes down' }, { move: { falls: 6, stamps: 2 }, hint: 'it stamps twice: the second fall finds you' }],
+    mood: { rgb: '120,180,255', enter: 'drop', end: 'sink', stuff: ['#e8f4ff', '#b8d8f0', '#88b0d8'], air: { colors: ['#ffffff', '#d0e8ff', '#a8ccf0'], way: 'blow' } },
   },
   boneabbot: {
+    title: 'Keeper of the last vigil', last: 'The vigil is over.',
     goal: 'The Bone Abbot: light a vigil candle and draw it into the light',
     tip: 'Its staff splits the floor toward you, and the dead you fell get up again. Light a vigil candle and draw it in: the light breaks its ward, and whoever falls in the light stays down.',
     move: { first: 4, every: 7, warn: 0.75, dmg: 1, half: 7, length: 150, spread: 0.45, cast: 0.8, again: 6 },
     piece: { name: 'vigil candle', verb: 'Light', at: [[9, 6], [14, 6], [9, 11], [14, 11]], open: 4.5, rest: 12, burns: 9, r: 38, scorch: 0.12 },
+    stages: [{ move: { lines: 5 }, hint: 'five lines of bone: stand between them' }, { move: { lines: 5, fans: 2 }, hint: 'a second fan comes up where you were safe' }],
+    mood: { rgb: '150,130,220', enter: 'dig', end: 'fade', stuff: ['#e8dcc0', '#b8ac90', '#fff8e4'], air: { colors: ['#c8b8f0', '#e8dcc0', '#8a7ac0'], way: 'rise' } },
   },
   emberwyrm: {
+    title: 'The fire under the mountain', last: 'The mountain cools a little.',
     goal: 'The Ember Wyrm: tip a cistern under it as it draws breath',
     tip: 'It breathes a line of fire that goes on burning. Tip a cistern when it is near: the steam puts the fires out and brings it down, for longest while it is drawing breath.',
     move: { first: 4, every: 8, warn: 1, dmg: 1.1, half: 10, length: 130, burn: 3, burnDmg: 0.5 },
     piece: { name: 'cistern', verb: 'Tip', at: [[4, 8], [19, 8], [12, 4], [9, 12]], open: 3.5, rest: 15, r: 62, caught: 6 },
+    stages: [{ move: { breaths: 2 }, hint: 'its breath forks: stand between the flames' }, { move: { breaths: 3, burn: 4 }, hint: 'three lines of fire, and they burn longer' }],
+    mood: { rgb: '255,96,30', enter: 'drop', end: 'burst', stuff: ['#ffd98a', '#ff8c28', '#e8481e'], air: { colors: ['#ffd98a', '#ff8c28', '#ff5a1e'], way: 'rise' } },
   },
   prismgolem: {
+    title: 'Light given weight', last: 'The light goes back into the stone.',
     goal: 'The Prism Golem: stand so its beam strikes a clear crystal',
     tip: 'It gathers light and looses it in a beam at where you stand. Put a clear crystal between you, and the beam bends back into it: its sheen fails, and your blows stop coming back at you.',
     move: { first: 4, every: 8, warn: 1.5, lock: 0.45, dmg: 1.2, half: 5, length: 280 },
-    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 6], [18, 6], [6, 10], [18, 10]], open: 5, rest: 14 },
+    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 6], [18, 6], [6, 10], [18, 10]], open: 8, walk: 2, reel: 1.5, rest: 12 },
+    stages: [{ move: { beams: 2 }, hint: 'a second beam follows the first' }, { move: { beams: 3 }, hint: 'three beams, each quicker than the last' }],
+    mood: { rgb: '190,130,255', enter: 'gather', end: 'burst', stuff: ['#ffffff', '#d8c8ff', '#ffd0f0'], air: { colors: ['#ffffff', '#ffd0f0', '#c8d8ff'], way: 'drift' } },
   },
   tombking: {
+    title: 'Lord of the Buried Streets', last: 'Its court lies down to sleep.',
     goal: 'The Tomb King: lead it over a spear plate',
     tip: 'Its judgement runs along your row and your column at once: step off both. The plates still work the spears of its own tomb: step on one, walk on, and let the King follow you over it.',
     move: { first: 5, every: 8, warn: 1.05, dmg: 1.1, half: 8, cast: 0.9 },
     piece: { name: 'spear plate', flat: true, at: [[5, 6], [11, 6], [17, 6], [5, 10], [11, 10], [17, 10]], open: 4.5, rest: 13, spring: 0.85, r: 30, hurt: 0.8 },
+    stages: [{ move: { edicts: 2 }, hint: 'its judgement falls twice' }, { move: { edicts: 3 }, hint: 'three judgements in a row: never stand still' }],
+    mood: { rgb: '255,196,80', enter: 'dig', end: 'sink', stuff: ['#e8c870', '#d9c39a', '#b8955e'], air: { colors: ['#f0d890', '#d9c39a', '#c8a050'], way: 'blow' } },
   },
   drownedregent: {
+    title: 'Crowned by the rising water', last: 'The tide goes out.',
     goal: 'The Drowned Regent: ring a bell to break the tide',
     tip: 'It calls a wall of water across the hall, with one gap in it: be in the gap. A drowned bell rung while the tide is up breaks the tide and the Regent with it, wherever it stands; at other times only from close by.',
     move: { first: 5, every: 11, warn: 1.5, dmg: 1.1, gap: 44, speed: 88, deep: 14, hall: [32, 48, 352, 224] },
     piece: { name: 'drowned bell', verb: 'Ring', at: [[8, 5], [15, 5], [8, 11], [15, 11]], open: 3.5, rest: 16, shared: true, r: 48, broken: 6 },
+    stages: [{ move: { speed: 104 }, hint: 'the tide comes faster' }, { move: { speed: 104, walls: 2 }, hint: 'a second wall follows from the other side' }],
+    mood: { rgb: '40,170,180', enter: 'gather', end: 'fade', stuff: ['#c8fff0', '#5ab0b8', '#2a6a78'], air: { colors: ['#c8fff0', '#7ad0d8', '#4a98a8'], way: 'rise' } },
   },
   thornback: {
+    title: 'The heart of the Briarwild', last: 'Something green stirs in the briar.',
     goal: 'The Thornback: knock a wasp nest down as it comes close',
     tip: 'Its rushes sow briar that tears at you, and it shakes thorns off in a ring, which a sword\'s block turns back. Knock down a wasp nest when it is close and get away: the wasps go for whoever is near.',
     move: { first: 5, every: 11, warn: 0.8, dmg: 0.5, thorns: 9, speed: 80, life: 1.2, sow: 0.24, briar: 4, briarR: 7, briarDmg: 0.2 },
     piece: { name: 'wasp nest', verb: 'Knock down', map: 'briarwild', at: [[35, 23], [31, 28], [35, 32], [39, 25]], open: 4.5, rest: 15, swarm: 4, grace: 0.8, r: 36, sting: 0.2 },
+    stages: [{ move: { rings: 2 }, hint: 'two rings of thorns: the gaps move' }, { move: { rings: 3, sow: 0.18 }, hint: 'three rings, and the briar grows thick' }],
+    mood: { rgb: '200,60,70', enter: 'dig', end: 'sink', stuff: ['#5a3a2e', '#8a9a4a', '#a85a5a'], air: { colors: ['#8a9a4a', '#c87070', '#5e6e32'], way: 'blow' } },
   },
   gravewarden: {
+    title: 'It lets nothing leave', last: 'The way out is open.',
     goal: 'The Gravewarden: haul a chain while it stands on the seal',
     tip: 'Graves open under your feet, three in a row: keep walking. Lead it across the seal in the middle of the apse and haul on a winch, and the old chains take hold of it.',
     move: { first: 4, every: 8, warn: 0.8, dmg: 1, r: 15, graves: 3, apart: 0.45, cast: 0.6 },
-    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 5, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 40 } },
+    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 6, reel: 2, binds: true, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 52 } },
+    stages: [{ move: { graves: 4 }, hint: 'four graves in a row' }, { move: { graves: 3, flank: 38 }, hint: 'graves open on both sides of you too' }],
+    mood: { rgb: '110,210,150', enter: 'dig', end: 'fade', stuff: ['#4a4030', '#8a8078', '#96dcaa'], air: { colors: ['#96dcaa', '#c8f0d0', '#5a9a72'], way: 'rise' } },
   },
+};
+
+// The room: how deep its mood runs at each stage, seconds to deepen and to clear, the wash over the floor at its deepest,
+// the light round the guardian (px) and how many motes the air holds. FALL: seconds its fall takes.
+export const FALL = 2.6, ROOM = { depth: [0.45, 0.7, 1], in: 2, out: 4, wash: 0.2, light: 52, air: 40 };
+export const ENTER = 1.6, TURN = 1;   // seconds it takes to come in, and to gather itself as a stage begins (it does not strike)
+// The fight's data at a stage (1 to 3): each stage's numbers laid over the ones before.
+export const atStage = (kind, stage) => {
+  const L = LAIRS[kind], on = L.stages.slice(0, stage - 1);
+  return { ...L, move: Object.assign({}, L.move, ...on.map((s) => s.move)), hint: on.at(-1)?.hint || null };
 };
 
 export const LAIR_KINDS = Object.keys(LAIRS);
@@ -91,6 +143,6 @@ export const LAIR_KINDS = Object.keys(LAIRS);
 export function pace(kind, each = USE_EVERY) {
   const L = LAIRS[kind];
   if (!L) return 1;
-  const open = Number.isFinite(each) ? L.piece.open / Math.max(each, L.piece.open) : 0;
+  const { open: secs, walk = 0 } = L.piece, open = Number.isFinite(each) ? (secs - walk) / Math.max(each, secs) : 0;
   return open * (1 + OPEN) + (1 - open) * (1 - GUARD) + (open && CRASH * FIGHT / each);
 }

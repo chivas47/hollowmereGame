@@ -64,16 +64,22 @@ Every boss calls creatures at its health marks and quickens in its rage (`system
 - **Its guard and its opening.** It takes GUARD less until its room throws it open (`throwOpen`). That hurts it (CRASH of its full health, never the last of it), and for `open` seconds it stands still, does no harm by touch and takes OPEN more. Openings never overlap.
 - **Its room** (`piece`): what throws it open. Worked by hand (`verb`), walked over (`flat`), or set off by the boss itself (no verb; `look` hints at it). Each rests before it works again. A mine lair's stand there from the moment the boss rises; the Briarwild's and the crypt's (`map`) always do.
 
+- **What a room is worth.** Using it must beat ignoring it on time, and should not cost more health. `node tools/lair_duel.mjs --why` says what the health went to: the boss, the creatures it called, or lasting harm. Levers in `piece`: `open`, `reel` (harmless seconds as an opening ends), `binds` (its creatures are held with it), and its reach. `walk` tells `pace()` how much of an opening goes on getting back to it.
+- **Its stages** (`stages`, 264): one for each of its health marks (`boss.marks`). Each lays new numbers over `move`, so its own attack grows: twice, wider, from both sides. The first stage teaches the attack, the second adds to it, the third is the climax. Grow the pattern and never `dmg`. The boss stands still for TURN seconds as a stage begins, and `hint` tells the player what is new once they know the room. A module reads `F.D` (this stage's numbers) or `F.stage`; `volley()` repeats a blow.
+- **Its mood** (`title`, `last`, `mood`, 264; `systems/lairMood.js`): how it comes in (ENTER seconds, no blows), the light it sheds, the room's wash and air, deeper at each stage (ROOM), and how it falls. Its cry is the sound `<kind>Roar` and its music the track with `guardian: '<kind>'`. This file only draws and sounds: it never changes a fight.
+
 The room is a help and never a lock: every guardian can be beaten without it, only more slowly. Working it must always beat ignoring it on time. Check with `node tools/lair_duel.mjs` before and after any change; `tools/delve.mjs` seldom gets as far as a guardian.
 
 **Adding a boss.** After its MONSTERS entry (ARCHITECTURE.md, Boss):
 
-1. Its entry in `LAIRS` (`data/lairs.js`): goal, tip, move, piece. Leave room round the pieces and keep the way out clear.
+1. Its entry in `LAIRS` (`data/lairs.js`): title, last, goal, tip, move, piece, stages, mood. Leave room round the pieces and keep the way out clear.
 2. A module in `systems/lairs/` calling `defineLair(kind, { attack, ... })`, and its line in `systems/lairs/index.js`. `lairKit.js`'s header lists everything it can define.
 3. Its piece's art in `PIECES` (`render/lairArt.js`), and a row in `LOOKS` for any new kind of mark.
 4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).
 
-`tests/lairs.test.mjs` fails until 1 to 4 (but `KIT`) are done.
+5. Its cry `<kind>Roar` (`audio/sfx.js`, `data/audio.js`) and its track (`data/musicTracks.js`, `guardian`), recorded with `node tools/render_audio.mjs <ids>`; `callLines` in its MONSTERS entry, one a stage.
+
+`tests/lairs.test.mjs` fails until all of it (but `KIT`) is done.
 
 ## Room to stand in (roadmap 191)
 

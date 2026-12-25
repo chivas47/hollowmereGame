@@ -45,7 +45,7 @@ export function tone({ freq, dur = 0.12, type = 'square', vol = 0.12, slide = nu
 
 // A filtered noise burst for thuds, splashes and whooshes.
 let noiseBuf = null;
-export function noise({ dur = 0.15, vol = 0.15, filter = 'lowpass', freq = 800, sweep = null, at = 0, bus = 'sfx' }) {
+export function noise({ dur = 0.15, vol = 0.15, filter = 'lowpass', freq = 800, sweep = null, at = 0, bus = 'sfx', to = null }) {
   const a = audio(); if (!a) return;
   if (!noiseBuf) {
     noiseBuf = a.ctx.createBuffer(1, a.ctx.sampleRate, a.ctx.sampleRate);
@@ -55,7 +55,7 @@ export function noise({ dur = 0.15, vol = 0.15, filter = 'lowpass', freq = 800, 
   src.buffer = noiseBuf; f.type = filter; f.frequency.setValueAtTime(freq, t);
   if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
   g.gain.setValueAtTime(Math.max(0.0001, vol * level), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(a[bus]); src.start(t); src.stop(t + dur + 0.02);
+  src.connect(f); f.connect(g); g.connect(to || a[bus]); src.start(t); src.stop(t + dur + 0.02);
 }
 
 // v72: a looping noise bed (rain, wind, falling water, surf) for audio/ambience.js. Returns its gain to fade.
