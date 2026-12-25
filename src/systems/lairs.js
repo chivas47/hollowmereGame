@@ -16,7 +16,8 @@ import { occupied } from './world.js';
 import { apply, has } from './status/index.js';
 import { burst } from './animation.js';
 import { casterOf } from './castshadows.js';
-import { drawPiece, drawMark, drawOpen, drawGuard } from '../render/lairArt.js';
+import { SEE_THROUGH } from '../data/caveHeight.js';
+import { drawPiece, drawMark, drawOpen, drawGuard, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
 import { lairOf, marks, runMarks, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
 import './lairs/index.js';
 
@@ -113,13 +114,19 @@ export const lairGoal = (map = mapNow()) => { const F = fightOn(map); return !F 
 export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 
 // ---- drawn ----
+// 272: they stand as tall as a room's other furniture, and like it are seen through while they hide a farmer.
+const hides = (kind, x, y) => farmersOn(mapNow()).some((f) => Math.abs(f.x - x) < 15 && f.y < y + 5 && f.y > y - pieceTop(kind) + 6);
 const readyShare = (P, p) => 1 - Math.min(1, p.rest / P.rest);
 addEntities(() => {
   const here = placed[mapNow()];
   if (!here) return [];
   const P = LAIRS[here.kind].piece;
-  return P.flat ? [] : here.pieces.map((p) => { const { x, y } = mid(p); return { y: y + 5, shadow: casterOf('lairPiece', x, y + 5), draw: (c) => drawPiece(c, here.kind, x, y + 6, readyShare(P, p), performance.now() / 1000, !!fightOn(mapNow())) }; });
+  return P.flat ? [] : here.pieces.map((p) => { const { x, y } = mid(p); return { y: y + 5, shadow: casterOf('lairPiece', x, y + 5), draw: (c) => {
+    c.save(); if (hides(here.kind, x, y)) c.globalAlpha *= SEE_THROUGH;
+    drawPiece(c, here.kind, x, y + 6, readyShare(P, p), performance.now() / 1000, !!fightOn(mapNow())); c.restore();
+  } }; });
 });
+addEntities(() => marks.filter((k) => k.F.map === mapNow() && isChain(k)).map((k) => { const [, y0, , y1] = k.shape.line; return { y: y1 + (y0 > y1 ? 1 : -1), draw: (c) => drawChainMark(c, k) }; }));   // 272: from behind it, or before it
 addLayer(8, (c) => {
   const here = placed[mapNow()];
   if (!here) return;

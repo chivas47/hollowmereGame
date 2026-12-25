@@ -76,7 +76,7 @@ The room is a help and never a lock: every guardian can be beaten without it, on
 
 1. Its entry in `LAIRS` (`data/lairs.js`): title, last, goal, tip, move, piece, stages, mood. Leave room round the pieces and keep the way out clear.
 2. A module in `systems/lairs/` calling `defineLair(kind, { attack, ... })`, and its line in `systems/lairs/index.js`. `lairKit.js`'s header lists everything it can define.
-3. Its piece's art in `PIECES` (`render/lairArt.js`), and a row in `LOOKS` for any new kind of mark.
+3. Its piece's art (272): a row in `tools/sprites/lairs.py` (used in two frames, half ready, ready in two) and its name in `LAIR_SHEET` (`data/sprites.js`); for any new kind of mark, a row in `LOOKS` (`render/lairArt.js`), with its pictures in `LAIR_FX`.
 4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).
 
 5. Its cry `<kind>Roar` (`audio/sfx.js`, `data/audio.js`) and its track (`data/musicTracks.js`, `guardian`), recorded with `node tools/render_audio.mjs <ids>`; `callLines` in its MONSTERS entry, one a stage.

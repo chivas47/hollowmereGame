@@ -15,7 +15,8 @@ export const CASTERS = {
   chicken: { w: 7, h: 9 }, coop: { w: 7, h: 10 }, animal: { w: 13, h: 18 }, horse: { w: 14, h: 22 },
   pet: { w: 8, h: 10 }, cat: { w: 7, h: 8 }, penAnimal: { w: 15, h: 18 },
   bird: { w: 8, h: 6, a: 0.55, dy: 1 }, bigBird: { w: 10, h: 7, a: 0.55, dy: 1 }, hoppingBird: { w: 6, h: 6, a: 0.35, dy: 1 },
-  slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 }, lairPiece: { w: 11, h: 16 },   // 263: what helps you in a guardian's lair
+  slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 }, lairPiece: { w: 18, h: 34 },   // 263: what helps you in a guardian's lair
+  gravestone: { w: 13, h: 20 }, statue: { w: 16, h: 40 }, yew: { w: 16, h: 46 }, lampPost: { w: 5, h: 34 },   // 272: Mournfield's (render/graveyard.js CASTS)
   fruitTree: { w: 12, h: 30, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
 };
 

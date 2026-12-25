@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PLACED_KINDS } from '../src/render/sprites.js';
-import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, SHEET_FILES } from '../src/data/sprites.js';
+import { PLACED_SHEET, SCENERY_SHEET, PIECES_SHEET, PROPS_SHEET, SHEET_FILES, GRAVE_SHEET, LAIR_SHEET, LAIR_FX } from '../src/data/sprites.js';
 import { PROP_ART, PROP_VARIANT, duskFrame, pieceFrames } from '../src/render/tiles.js';
 import { SCENERY_ART } from '../src/render/scenery.js';
 import { PLACEABLES } from '../src/data/crafting.js';
@@ -40,6 +40,14 @@ test('every prop has its frames in a sheet; the code art is only the fallback', 
   assert.equal(png.readUInt32BE(16), PIECES_SHEET.names.length * PIECES_SHEET.size, 'sheet width');
   assert.equal(png.readUInt32BE(20), PIECES_SHEET.size, 'sheet height');
   assert.equal(new Set(PIECES_SHEET.names).size, PIECES_SHEET.names.length, 'names are unique');
+});
+
+// 272
+test('the graveyard and lair sheets are the size their layouts say', () => {
+  const size = (n) => { const b = readFileSync(`${ROOT}assets/sprites/${n}.png`); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }, { w, h, names } = GRAVE_SHEET;
+  assert.deepEqual(size(GRAVE_SHEET.sheet), [w * names.length, h * 2]);
+  assert.deepEqual(size(LAIR_SHEET.sheet), [LAIR_SHEET.w * 5, LAIR_SHEET.h * LAIR_SHEET.rows.length]);
+  assert.deepEqual(size(LAIR_FX.sheet), [LAIR_FX.size * LAIR_FX.columns, LAIR_FX.size * LAIR_FX.rows.length]);
 });
 
 test('a joined surface always picks frames the sheet has, whatever its neighbours', () => {

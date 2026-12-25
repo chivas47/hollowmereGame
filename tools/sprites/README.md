@@ -18,6 +18,8 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | crops.png | `python3 tools/sprites/crops.py assets/sprites/crops.png` (v197: letter grids, outlines worked out) |
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |
+| graveyard.png | `python3 tools/sprites/graveyard.py assets/sprites/graveyard.png [preview.png]` (roadmap 272: shaped and shaded by `carve.py`; a painted sheet is kept) |
+| lair.png, lair-fx.png | `python3 tools/sprites/lairs.py assets/sprites [preview.png]` (roadmap 272: `carve.py`; a painted sheet is kept) |
 | pieces.png | `node tools/sprites/dump_pieces.mjs` (writes `pieces.py` from the code art in `render/tiles.js`; Playwright, no server needed), then `python3 tools/sprites/pieces.py assets/sprites/pieces.png [preview.png]`. A new prop needs its name in `PIECES_SHEET.names`, plus a recipe in the dump if it is not a single frame |
 | scenery.png | `python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]` (letter grids written from `render/scenery.js` by `node tools/sprites/dump_scenery.mjs`, a row per season; a new scenery prop needs its art here and its key in `SCENERY_SHEET.order`) |
 | tools.png | `python3 tools/sprites/tools.py assets/sprites/tools.png [preview.png]` (v211: letter grids; handles run through the grip at (4, 12)) |

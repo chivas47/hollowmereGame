@@ -21,7 +21,7 @@ defineLair('gravewarden', {
     const P = F.D.piece;
     emit('sfx', 'shellClang');
     if (dist(F.m, P.seal) > P.seal.r || !throwOpen(F, P.open)) { notify('The chains drag across an empty seal. It has to be standing on it.'); return false; }
-    for (const q of F.pieces) { const at = mid(q); mark(F, { shape: { line: [at.x, at.y, F.m.x, F.m.y, 2] }, stay: P.open, look: 'chain', keep: true }); }
+    for (const q of F.pieces) { const at = mid(q); mark(F, { shape: { line: [at.x, at.y, F.m.x + Math.sign(at.x - F.m.x) * 9, F.m.y, 2] }, stay: P.open, look: 'chain', keep: true }); }
     return true;
   },
 });
