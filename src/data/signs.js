@@ -3,7 +3,7 @@
 // (dir), notices are handmade boards with a paper pinned on. {farm} is the player's farm name. A sign with `after`
 // changes its words once that shortcut is cut (data/shortcuts.js). None on the farm: that ground is the player's.
 import { DUSK_SIGNS } from './duskmarch.js';
-import { DUNE_SIGNS } from './dunes.js';   // 268
+import { DUNE_SIGNS } from './dunes.js';   // 269
 import { TILE } from './tiles.js';
 export const SIGN = TILE.sign;
 
@@ -52,5 +52,5 @@ export const SIGNS = {
   ],
 };
 // v303: the Duskmarch's signs, at its ways in (data/duskmarch.js).
-for (const [id, list] of Object.entries(DUNE_SIGNS)) (SIGNS[id] ||= []).push(...list);   // 268
+for (const [id, list] of Object.entries(DUNE_SIGNS)) (SIGNS[id] ||= []).push(...list);   // 269
 for (const [id, list] of Object.entries(DUSK_SIGNS)) (SIGNS[id] ||= []).push(...list);

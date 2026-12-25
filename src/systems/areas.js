@@ -20,7 +20,7 @@ import { TILE } from '../data/tiles.js';
 
 // ground: the tile forage grows on; perDay: spots each morning (Stardew's beach and forest both have a handful).
 export const AREAS = { beach: { ground: TILE.sand, perDay: 5 }, forest: { ground: TILE.grass, perDay: 5 }, mountain: { ground: TILE.grass, perDay: 4 }, grove: { ground: TILE.grass, perDay: 3 }, railway: { ground: TILE.grass, perDay: 3 },
-  desert: { ground: TILE.grass, perDay: 7 },   // 268: open sand is its plain ground
+  desert: { ground: TILE.grass, perDay: 7 },   // 269: open sand is its plain ground
   briarwild: { ground: TILE.grass, perDay: 6, from: 'forest' },   // 203
   gloamwood: { ground: TILE.grass, perDay: 4, from: 'forest' }, tangle: { ground: TILE.grass, perDay: 3, from: 'forest' } };   // v303: Brackenwood's finds (from: whose pool)   // v45: the grove and the railway   // v44: the mountain
 

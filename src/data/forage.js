@@ -47,7 +47,7 @@ export const FORAGE = {
   glademint:  { name: 'Glade mint',     sell: 60,  season: 'all', area: 'grove' },
   trackpoppy: { name: 'Track poppy',    sell: 45,  season: 'all', area: 'railway' },
   cinderberry:{ name: 'Cinder berry',   sell: 60,  season: 'Summer', area: 'railway' },
-  // 268: the Dunes (Stardew's desert: cactus fruit 75g, coconut 100g).
+  // 269: the Dunes (Stardew's desert: cactus fruit 75g, coconut 100g).
   pricklefruit:{ name: 'Prickle fruit', sell: 75,  season: 'all', area: 'desert' },
   dunedate:   { name: 'Dune date',      sell: 100, season: 'all', area: 'desert' },
   // Only on Silvermist days (systems/weather.js), never in the daily spawn.

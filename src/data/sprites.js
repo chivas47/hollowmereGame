@@ -125,7 +125,8 @@ export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
   ...four('ridgeTop'), ...four('ridgeFace'), 'ridgeUp', 'ridgeLeft', 'ridgeRight', ...four('ruin'), 'palm0', 'palm1',
-  'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚉ', 'ᚌ', 'ᚍ', 'ᚏ', 'ᚐ',   // 268
+  'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚉ', 'ᚌ', 'ᚍ', 'ᚏ', 'ᚐ',   // 269
+  'ᚋ', 'ᚑ', 'ᚓ',   // 270
 ] };
 // 97b dusk.png: the Duskmarch's tiles (tools/sprites/dusk.py), 16x16 over the tile, no ground; row 0 as drawn, row 1
 // winter. names: the columns in order. Weeds, headstones and dead trees have variants, picked per tile; crypt roofs
@@ -147,7 +148,7 @@ export const TOOLS_SHEET = { sheet: 'tools', size: 16, tiers: 5, order: ['hoe', 
 export const weaponArt = (key, tier = 0) => `${key}:${tier}`;
 // v411: a tool's row on the tool sheet: its upgrade tier (data/upgrades.js), so a copper axe looks copper. 0 for the rest.
 export const toolTier = (S, kind) => (TOOLS_SHEET.order.includes(kind) ? S.upgrades?.[kind] || 0 : 0);
-export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden'] };   // 97a: gravewarden; v402: staffs
+export const WEAPONS_SHEET = { sheet: 'weapons', size: 32, tiers: 4, order: ['oldblade', 'shortsword', 'saber', 'cutlass', 'greatsword', 'duneblade', 'knife', 'dirk', 'shank', 'mitefang', 'club', 'mallet', 'ashstaff', 'thornstaff', 'crystalstaff', 'gravewarden', 'sunbrand'] };   // 97a: gravewarden; v402: staffs
 export const HELD_SHEET = { sheet: 'weapons-held', w: 40, h: 19, hand: [13, 9] };
 // Roadmap 254, gear.png (tools/sprites/gear.py): a 32 px picture for every piece of gear that is not a weapon
 // (data/gear.js GEAR_BASES), per to a row. tests/gear-art.test.mjs keeps the list whole.
@@ -158,6 +159,7 @@ export const GEAR_SHEET = { sheet: 'gear', size: 32, per: 9, order: [
   'leathercap', 'ironhelm', 'deephelm', 'jerkin', 'leathervest', 'chainmail', 'ironplate', 'umbriteplate', 'workgloves',
   'grippers', 'ironfists', 'deftgloves', 'shellcharm', 'ambertooth', 'serpentfang', 'emberlocket', 'moonpendant', 'woodshield',
   'ironshield', 'towershield', 'fieldguide', 'scholarstome', 'venomgland', 'embercore', 'frostshard', 'stormglass', 'parryingdirk',
+  'noonring',   // 270
 ] };
 export const PACKET_SHEET = { sheet: 'packet', size: 16, layers: ['main', 'second', 'ink'] };
 
@@ -234,6 +236,7 @@ export const MONSTERS = {
     stump: { code: 'crab', shadow: [-6, 12, 0.35], sleep: 'stumpsleep' }, stumpsleep: { code: 'crabrock', shadow: [-6, 12, 0.35] },
     rattler: { code: 'skeleton', shadow: [-4, 8, 0.35] }, gravewarden: { code: 'skeleton', shadow: [-4, 8, 0.35], shape: 'rattler' }, mossmother: { code: 'slime', shape: 'mossslime', shadow: [-4, 9, 0.35] },
     drownedregent: { code: 'wisp', shape: 'shade', shadow: [-4, 8, 0.25], bob: 3, glow: '#8ae0d0', rim: '#a8e8e0' },
+    sunlessking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#0a0614' },   // 270
     tombking: { code: 'wraith', shape: 'wraith', shadow: [-4, 8, 0.35], rim: '#5a3412' },
     prismgolem: { code: 'golem', stride: 18, shape: 'golem', shadow: [-6, 12, 0.35], glow: '#f0e8ff' },
     emberwyrm: { code: 'serpent', shape: 'serpent', shadow: [-4, 8, 0.25], bob: 3, rim: '#ffb070' },

@@ -5,6 +5,9 @@ import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { canBuy } from '../systems/economy.js';
 import { rumour } from '../systems/dunes.js';
+import { forecast, pagesFound } from '../systems/dunewinds.js';   // 270
+import { enterHall } from '../systems/sunstair.js';
+import { PAGES } from '../data/dunewinds.js';
 import { OASIS, CASINO, coachFare, rideOut, oasisSeeds, buySeeds, buyOasis, todaysTrade, canTrade, trade, tradeName, buyCoins, spin, buyCoinItem } from '../systems/desert.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
@@ -25,7 +28,7 @@ function oasis() {
   const seeds = oasisSeeds().map((k) => row(`${CROPS[k].name} seeds`, `Each. ${CROPS[k].days} days, ${CROPS[k].seasons.join(' and ')}. You have ${S.seeds[k] || 0}.`,
     `<button data-oseed="${k}" ${canBuy(k, 1, 'oasis') ? '' : 'disabled'}>Buy 1</button><button data-oseed="${k}" data-n="5" ${canBuy(k, 5, 'oasis') ? '' : 'disabled'}>Buy 5</button>`, seedIcon(k), CROPS[k].seed)).join('');
   const goods = OASIS.goods.map((o) => row(ITEMS[o.key].name, '', `<button data-ogood="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`, itemIcon(o.key), o.cost)).join('');
-  openModal(`<h2>${OASIS.name}</h2><p class="role">${OASIS.keeper} fans herself behind the counter. "Seeds you won't find in town, and cold things for the heat." She lowers her voice. "${rumour()}" You have <b>${g(S.gold)}</b>.</p><h3>Seeds</h3>${seeds}<h3>Goods</h3>${goods}`, [['Leave', closeModal, true]]);
+  openModal(`<h2>${OASIS.name}</h2><p class="role">${OASIS.keeper} fans herself behind the counter. "Seeds you won't find in town, and cold things for the heat." She lowers her voice. "${rumour()} ${forecast()}" You have <b>${g(S.gold)}</b>.</p><h3>Seeds</h3>${seeds}<h3>Goods</h3>${goods}`, [...(pagesFound().length ? [[`The surveyor's pages (${pagesFound().length} of ${PAGES.length})`, pages, true]] : []), ['Leave', closeModal, true]]);
 }
 function dtrader() {
   const t = todaysTrade(), done = G.S.desertTraded === G.S.day;
@@ -43,6 +46,12 @@ function casino() {
     + '<h3>Prize counter</h3>' + CASINO.shop.map((o) => { const owned = o.once && c.bought.includes(o.key); return row(o.label, owned ? 'You have it.' : '', `<button data-cprize="${o.key}" ${owned || c.coins < o.coins ? 'disabled' : ''}>Buy</button>`, offerIcon(o, 'wardrobe'), null, owned ? '' : `${o.coins.toLocaleString('en-US')} coins`); }).join(''),
     [['Leave', () => { lastSpin = null; closeModal(); }, true]]);
 }
+// 270: the surveyor's pages, kept at the Oasis; and where on the Sunless Stair to start.
+function pages() {
+  const found = pagesFound();
+  openModal(`<h2>The surveyor's pages</h2><p class="role">${found.length} of ${PAGES.length}. They turn up where the Dunes give something up: dig marks, the week's cache, a wagon in the wind, chests.</p>${found.map((p, i) => `<p><b>${i + 1}.</b> ${p}</p>`).join('')}`, [['Back', oasis]]);
+}
+on('ui:sunstair', ({ starts }) => openModal('<h2>The Sunless Stair</h2><p class="role">Twelve halls, moved about each Monday. Each landing you have lit remembers you.</p>', [...starts.map((n) => [`Hall ${n}`, () => { closeModal(); enterHall(n); }]), ['Not now', closeModal, true]]));
 on('ui:coach', coach);
 on('ui:oasis', oasis);
 on('ui:dtrader', dtrader);

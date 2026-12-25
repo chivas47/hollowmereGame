@@ -1,4 +1,4 @@
-// Roadmap 268: the Dunes' own art (data/dunes.js): ridges of sandstone, old masonry, the mirrors and the beam they
+// Roadmap 269: the Dunes' own art (data/dunes.js): ridges of sandstone, old masonry, the mirrors and the beam they
 // carry, stone eyes, the standing stones, the Buried Gate, palms and chests as tiles (render/tiles.js PROP_ART); the
 // beast's ribs and skull, dig marks and blown sand over them.
 import { T } from '../core/constants.js';
@@ -65,9 +65,17 @@ const palm = at((d, x) => {
 });
 const restStone = at((d) => { shade(d, 13); d(1, 6, 14, 8, '#a08a6c'); d(1, 6, 14, 2, '#d8c49e'); d(14, 7, 1, 7, '#6a583e'); d(9, 3, 3, 4, '#3f8a8a'); d(9, 3, 3, 1, '#8ad0c8'); });
 const vaultDoor = at((d) => { d(0, 0, 16, 16, '#7a6238'); d(0, 0, 16, 2, '#c2a670'); d(0, 0, 1, 16, '#a88a5a'); d(15, 0, 1, 16, '#4a3820'); d(3, 4, 10, 9, '#8f7448'); d(5, 7, 6, 3, '#4a3820'); d(5, 8, 6, 1, '#d99a3e'); });
+// 270: a lens in a bronze hoop on a foot; the light that goes through it hangs in it
+const glassEye = (lit) => at((d) => {
+  shade(d, 14); d(5, 12, 6, 3, '#8f7448'); d(5, 12, 6, 1, '#c2a670'); d(7, 11, 2, 1, '#7a4a20');
+  for (const [a, b, w, h] of [[5, 1, 6, 1], [3, 2, 2, 1], [11, 2, 2, 1], [2, 3, 1, 6], [13, 3, 1, 6], [3, 9, 2, 1], [11, 9, 2, 1], [5, 10, 6, 1]]) d(a, b, w, h, b < 4 ? '#ffd98a' : '#b8863e');
+  d(3, 3, 10, 6, lit ? '#ffe9a0' : '#3f6f78'); d(5, 2, 6, 8, lit ? '#ffe9a0' : '#3f6f78'); d(5, 4, 4, 3, lit ? '#fffbe0' : '#5e9aa0'); d(5, 3, 2, 2, lit ? '#ffffff' : '#bfe4e4');
+});
+const sunStair = at((d) => { d(0, 0, 16, 16, '#7a6238'); d(0, 0, 16, 2, '#c2a670'); d(2, 2, 12, 14, '#0c0806'); for (let i = 0; i < 4; i++) { d(3 + i, 13 - i * 3, 10 - i * 2, 2, ['#8f7448', '#6e5834', '#4a3a22', '#2e2416'][i]); d(3 + i, 13 - i * 3, 10 - i * 2, 1, ['#c2a670', '#8f7448', '#6e5834', '#3e301c'][i]); } });
 const nothing = () => {}, byPlace = (cave) => (g, x, y, p) => { if (p?.theme) cave(g, x, y, p); };   // drawn whole by systems/dunes.js, among everyone
 export const DUNE_ART = { [TILE.sandstone]: sandstone, [TILE.duneRuin]: ruin, [TILE.sunWell]: sunWell, [TILE.sunMirror]: mirror(false), [TILE.sunMirrorTurned]: mirror(true), [TILE.sunEye]: eye(false), [TILE.sunEyeLit]: eye(true),
-  [TILE.sister]: byPlace(sister), [TILE.sunGate]: nothing, [TILE.duneChest]: chest(false), [TILE.duneChestOpen]: chest(true), [TILE.palm]: palm, [TILE.restStone]: restStone, [TILE.vaultDoor]: vaultDoor, [TILE.rib]: nothing, [TILE.beastSkull]: nothing };
+  [TILE.sister]: byPlace(sister), [TILE.sunGate]: nothing, [TILE.duneChest]: chest(false), [TILE.duneChestOpen]: chest(true), [TILE.palm]: palm, [TILE.restStone]: restStone, [TILE.vaultDoor]: vaultDoor, [TILE.rib]: nothing, [TILE.beastSkull]: nothing,
+  [TILE.glassEye]: glassEye(false), [TILE.glassEyeLit]: glassEye(true), [TILE.sunStair]: sunStair, [TILE.wagon]: nothing };   // 270
 
 // The beam from corner to corner, dust turning in it.
 export function drawBeam(c, pts, t) {
@@ -141,4 +149,28 @@ export function drawBlown(c, w, h, t) {
     const y = (i * 97.3) % (h * T), x = (i * 263 + t * (38 + (i % 5) * 9)) % (w * T + 60) - 30, n = 8 + (i % 4) * 6;
     r(c, Math.round(x), Math.round(y + Math.sin(t * 0.8 + i) * 4), n, 1, `rgba(255,240,200,${0.16 + (i % 3) * 0.07})`);
   }
+}
+// 270: the lost wagon, two tiles wide: its bed tipped into a drift, one wheel up, the cover in rags. empty: gone through.
+export function drawWagon(c, x, y, empty, t) {
+  const X = x * T, Y = y * T, d = (a, b, w, h, col) => r(c, X + a, Y + b, w, h, col);
+  d(-2, 12, 38, 4, 'rgba(60,36,16,.3)');
+  for (let i = 0; i < 28; i++) d(2 + i, 3 + (i >> 3), 1, 8, i % 7 === 0 ? '#5a3818' : '#8a5a30'); for (let i = 0; i < 28; i += 1) d(2 + i, 2 + (i >> 3), 1, 1, '#b8804a');
+  for (const a of [4, 13, 22]) { d(a, -9 + (a >> 3), 1, 12, '#5a3818'); d(a + 1, -10 + (a >> 3), 7, 1, '#5a3818'); }
+  const f = Math.round(Math.sin(t * 5)); d(5, -9, 8, 7, '#e6d4aa'); d(5, -9, 8, 1, '#fbf0d2'); d(14, -8, 6 + f, 4, '#cbb384'); d(14, -4, 3 + f, 3, '#cbb384');
+  if (!empty) { d(12, -1, 7, 5, '#b5562a'); d(12, -1, 7, 1, '#dc8a4a'); d(20, 0, 5, 4, '#d99a3e'); d(20, 0, 5, 1, '#ffd98a'); }
+  for (const [a, b, w, h] of [[24, 3, 6, 1], [22, 4, 2, 2], [30, 4, 2, 2], [21, 6, 1, 5], [32, 6, 1, 5], [22, 11, 2, 2], [30, 11, 2, 2], [24, 13, 6, 1], [26, 4, 1, 9], [22, 8, 10, 1]]) d(a, b, w, h, '#4a2e16'); d(26, 7, 2, 2, '#b8863e');
+  d(-3, 11, 22, 5, '#e3cf9a'); d(1, 9, 12, 2, '#e3cf9a'); d(2, 9, 8, 1, '#f0e2b8');
+}
+// 270: over the whole view on a windy day: the light gone brown, and sand in sheets across it.
+export function drawStorm(c, w, h, t) {
+  r(c, 0, 0, w * T, h * T, 'rgba(176,116,54,.36)');
+  for (let i = 0; i < 260; i++) {
+    const y = (i * 61.7) % (h * T), n = 26 + (i % 5) * 16, x = (i * 197 + t * (190 + (i % 7) * 34)) % (w * T + 200) - 120;
+    r(c, Math.round(x), Math.round(y + Math.sin(t * 1.4 + i) * 6), n, i % 4 ? 1 : 2, `rgba(255,232,180,${0.16 + (i % 3) * 0.09})`);
+  }
+}
+// 270: the dark the Sunless King wears until the sun finds him, coming off him in rags.
+export function drawKing(c, m, top, t) {
+  if (!m.shade) return;
+  for (let i = 0; i < 34; i++) { const a = i * 2.4 + t * (0.6 + (i % 3) * 0.2), q = 16 + (i % 4) * 5, u = (i * 0.37 + t * 0.5) % 1, n = 6 - (i % 3); r(c, Math.round(m.x + Math.cos(a) * q) - 3, Math.round(m.y - top * 0.45 + Math.sin(a) * q * 1.1 - u * 10) - 3, n, n, `rgba(8,5,18,${0.8 - u * 0.5})`); }
 }

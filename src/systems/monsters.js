@@ -11,7 +11,7 @@ import { ICE } from '../data/hollow.js';
 import { slide, surfaceUnder } from './traction.js';   // v375: creatures on ice move by momentum too
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { SLIME } from '../data/minerals.js';
-import { RARE_DROP, DROP_POOL, SPECIALS, MOURN } from '../data/weapons.js';
+import { RARE_DROP, DROP_POOL, SPECIALS, MOURN, NOON } from '../data/weapons.js';
 import { UNDEAD, MONSTERS, MONSTER_COUNT, CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR, BUSY, ELITE, statsAt, statAt, kindsFor, hasTag, pickKind, noticeOf, knockbackOf, theCreature, HP_SCALE } from '../data/monsters.js';
 import { heard, MONSTER_SOUNDS } from '../data/audio.js';
 import { CAVERN } from '../data/cavern.js';
@@ -20,13 +20,14 @@ import { PEAK } from '../data/nuts.js';
 import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
-import { drawGuardian, guardianPose, guardianReady, headOf, stageOf } from '../render/guardianArt.js';   // 266
+import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
 import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
-import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
+import { moveBox, blocked as solidUnder, occupied, mover, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
+import { wayTo } from './chase.js';   // 268
 import { blowType } from './afflictions.js';
 import { attackMult } from './buffs.js';
 import { weapon, weaponKind, wearing, giveFind, forgeBonus, weaponEnchant, tierMult, tierOf, critChance, critPower, elementalHit } from './gear.js';
@@ -49,7 +50,6 @@ const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
 let slimeMap = 'mine';     // the map the current slimes live on
 
-const BOX = { l: 4, r: 4, t: 3, b: 1 };   // v73: swept and sliding like the player's (world.js moveBox)
 
 function make(kind, floor, px, py, R) {
   const d = MONSTERS[kind];
@@ -159,7 +159,7 @@ addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
 export function spawnAt(map, list) {
   if (slimeMap !== map) { slimes.length = 0; slimeMap = map; }
   const made = [];
-  for (const { kind, x, y, floor = 1 } of list) {   // 268: floor: the strength of a kind whose stats grow with depth
+  for (const { kind, x, y, floor = 1 } of list) {   // 269: floor: the strength of a kind whose stats grow with depth
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
       const at = packSpot(map, x * T + 8, y * T + 12, i), m = { ...make(kind, floor, at.x, at.y, Math.random), color: MONSTERS[kind].color };
@@ -172,10 +172,11 @@ export function spawnAt(map, list) {
 // v364: how much of a creature's way must be sideways before it turns (no flicker on straight up or down).
 export const FACE_TURN = 0.2;
 
+const flies = (m) => { const D = MONSTERS[m.kind || 'slime']; return D.move === 'fly' || D.move === 'phase' || !!D.fly; };
 let stepDt = 0;   // v375: this frame's seconds, for creatures' momentum on ice (set by the movement updater)
 function step(m, vx, vy, dist) {
   // v257: phasers and the storm wing pass over walls, as flyers do.
-  const D = MONSTERS[m.kind || 'slime'], fly = D.move === 'fly' || D.move === 'phase' || D.fly, s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
+  const fly = flies(m), s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
   const surf = !fly && surfaceUnder(m, slimeMap);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
   if (surf && stepDt > 0) {
     const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, BOX);
@@ -240,7 +241,7 @@ function beetleTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * 2 * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bt > 0) return true;
@@ -261,7 +262,7 @@ function burrowTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, BOX, slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
     return true;
   }
   if (m.bs === 'rise') { if (m.bt <= 0) { m.bs = 'up'; m.bt = BURROW.up; emit('monster:surface', { x: m.x, y: m.y, kind: m.kind }); } return true; }
@@ -274,7 +275,7 @@ function digDown(m) {
   m.bs = 'sink'; m.bt = BURROW.sink;
   emit('monster:dig', { x: m.x, y: m.y, kind: m.kind });
 }
-// Under the floor it slides beneath rocks, kept inside the map's walls.
+// Under the floor it slides beneath rocks, kept inside the map's walls; it comes up only where the floor is open (268).
 function underStep(m, vx, vy, dist) {
   const s = sizeOf(slimeMap), nx = m.x + vx * dist, ny = m.y + vy * dist;
   if (nx > T + 8 && nx < (s.w - 1) * T - 8) m.x = nx;
@@ -351,7 +352,8 @@ function splitUp(m) {
   const hp = Math.max(1, Math.ceil(statAt(m.kind, 'hp', m.floor || 1) * SPLIT.hp));
   for (let i = 0; i < SPLIT.n; i++) {
     const a = (i / SPLIT.n) * Math.PI * 2 + Math.random(), ux = Math.cos(a), uy = Math.sin(a);
-    slimes.push({ ...m, x: m.x + ux * SPLIT.spread, y: m.y + uy * SPLIT.spread, tx: m.x, ty: m.y, hp, small: true, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
+    const x = m.x + ux * SPLIT.spread, y = m.y + uy * SPLIT.spread, into = solidUnder(x, y, BOX, slimeMap);   // 268: never into a wall, which it could then walk through
+    slimes.push({ ...m, x: into ? m.x : x, y: into ? m.y : y, tx: m.x, ty: m.y, hp, small: true, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
   }
   emit('monster:split', { x: m.x, y: m.y });
 }
@@ -377,7 +379,7 @@ addWorldUpdater((dt) => {
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
     const dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy);
     let vx = 0, vy = 0;
-    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; } }
+    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; if ((m.boss || m.hunts) && !m.cs && !flies(m)) [vx, vy] = wayTo(slimeMap, m, f); } }   // 268: a guardian comes round what stands between
     else {
       const wx = m.tx - m.x, wy = m.ty - m.y, wd = Math.hypot(wx, wy);
       if (m.wait > 0) m.wait -= dt;   // 242: it stands a while where it got to
@@ -446,7 +448,7 @@ addUpdater((dt) => {
 });
 on('map:changed', () => { Object.assign(fighter(), freshFighter()); });   // whoever went through the door
 export function damageOf() {
-  return weapon().damage * attackMult() * (has('fighter') ? 1.1 : 1) * (has('brute') ? 1.15 : 1) * (wearing('emberring') ? 1.1 : 1) * forgeBonus().damage * (G.S.mastery.claimed.includes('combat') ? 1.15 : 1) * tierMult();   // v39: heartstones; v40: combat mastery; v282: its tier
+  return weapon().damage * attackMult() * (has('fighter') ? 1.1 : 1) * (has('brute') ? 1.15 : 1) * (wearing('emberring') ? 1.1 : 1) * (wearing('noonring') && G.S.time >= NOON.from && G.S.time < NOON.to ? NOON.mult : 1) * forgeBonus().damage * (G.S.mastery.claimed.includes('combat') ? 1.15 : 1) * tierMult();   // v39: heartstones; v40: combat mastery; v282: its tier
 }
 // v39: weapon enchantments that change damage against a kind.
 export const versus = (kind) => { const e = weaponEnchant(), dead = UNDEAD.includes(kind), u = weapon().undead && dead ? weapon().undead : 1; return u * (dead && wearing('mournring') ? MOURN : 1) * (e === 'crusader' && dead ? 1.5 : e === 'bugkiller' && hasTag(kind, 'bug') ? 2 : 1); };   // 97a: the gravewarden blade; 137d: the mourner's ring
@@ -476,6 +478,7 @@ function defeat(m) {
 // v396: resolved, the hit has been through systems/status/combat.js already (damage over time, reflection).
 export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = false) {
   if (!slimes.includes(m) || untouchable(m)) return;   // v253: a burrower under the floor
+  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 270: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
   if (m.hidden || m.shell) {   // v253: the first hit only cracks a mimic's shell
     wake(m); m.shell = false; m.hurt = 0.25;
     emit('monster:crack', { x: m.x, y: m.y });
@@ -692,9 +695,9 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
 })).concat(shots.map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) })))));
 const ROCK_GREY = '#8a8580';
 // 266: a guardian in its own art (render/guardianArt.js), at its own size; under the ground it is its mound, as before.
-const ownArt = (m) => m.boss && !(m.bs && m.bs !== 'up') && guardianReady(m.kind);
+const ownArt = (m) => hasArt(m.kind) && !(m.bs && m.bs !== 'up') && guardianReady(m.kind);
 function guardian(c, m) {
-  const g = pose(m), open = hasStatus(m, 'lairopen'), windup = m.cs === 'windup', phase = m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0;
+  const g = pose(m), open = hasStatus(m, 'lairopen') || m.shade === false, windup = m.cs === 'windup', phase = m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0;
   const shake = windup ? (Math.floor(m.ct * 30) % 2 ? 1 : -1) : 0, bob = SHEET.kinds[m.kind]?.bob;
   const rise = open ? 0 : (m.lift || 0) + (g?.rise || 0) + (bob ? Math.round(Math.sin(m.hop * bob) * 2) : 0) + (m.cs === 'charge' && Math.floor(m.hop * 9) % 2 ? 2 : 0);
   const draw = () => struck(c, m, () => drawGuardian(c, m.x + shake, m.y, m.kind, { pose: guardianPose(m, { open, cycle: g ? g.cycle : null, hop: phase }), stage: stageOf(m), flip: !!m.face, flash: m.hurt > 0.25 - GUARDIANS.flash.secs ? 'hit' : windup && Math.floor(m.ct * 14) % 2 === 0 ? 'warn' : null, t: m.hop, rise }));

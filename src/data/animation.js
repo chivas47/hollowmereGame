@@ -123,6 +123,7 @@ export const TRAILS = {
 export const WEAPON_LOOK = {
   cutlass:      { mid: '#e0ffe8', rim: '#57c094', motes: ['#8cca9e', '#c4ebbc'], drift: 14 },
   duneblade:    { mid: '#f4d8ff', rim: '#a85ae0', motes: ['#a85ae0', '#e88cf0', '#ffdcff'], drift: -40 },
+  sunbrand:     { mid: '#fff6c8', rim: '#f0a030', motes: ['#ffe08a', '#fffbe0', '#f0a030'], drift: 22 },   // 270
   gravewarden:  { mid: '#e4ffe0', rim: '#50c880', motes: ['#80f090', '#c8ffc0'], drift: 26 },
   mitefang:     { mid: '#fff0b8', rim: '#f6a03c', motes: ['#94c044', '#c4e070'], drift: -60 },
   ashstaff:     { motes: ['#98c4f0', '#d4ecff'], drift: 16 },

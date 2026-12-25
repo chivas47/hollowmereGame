@@ -92,6 +92,7 @@ export const AFFLICTIONS = {
   shambler: c('rot'), haunt: c('souldrained', 0.25, { type: 'arcane' }),
   rootgnawer: c('rootinfection', 1), mossmother: c('overgrown', 1), drownedregent: c('drowning', 1), tombking: c('ancientcurse', 1, { type: 'arcane' }),
   thornback: c('thorned', 1),   // 203
+  sunlessking: c('frightened', 1, { type: 'arcane' }),   // 270
   gravewarden: c('deathmark', 1, { type: 'arcane' }), boneabbot: c('soulshackled', 1, { type: 'arcane' }), rimehorn: c('deepfreeze', 1, { type: 'frost' }),
   prismgolem: c('prismatic', 1, { type: 'arcane' }), emberwyrm: c('infernalburn', 1, { type: 'fire' }),
 };

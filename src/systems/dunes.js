@@ -1,4 +1,4 @@
-// Roadmap 268: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
+// Roadmap 269: the Dunes beyond the coach's end, and the Sun Vault under them (data/dunes.js).
 // G.S.dunes: found (places named), discs, gate (open), court and mirrors (how each mirror stands), eyes (lit), beaten
 // (the last hall), chests, token (the driver's: free rides at any hour), digs of digDay, and the week's cache (week,
 // nook, taken). A fight under way is not saved: leaving starts it again.
@@ -11,6 +11,8 @@ import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
 import { DUNES as D, VAULT as V, DISC_KEYS, EYE_KEYS, CHEST_KEYS, beam, within } from '../data/dunes.js';
 import { SOLID, TILE } from '../data/tiles.js';
+import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 270
+import { STAIR } from '../data/sunstair.js';
 import { ITEMS } from '../data/items.js';
 import { placePlayer, useEnergy } from './world.js';
 import { slimes, monstersOn } from './monsters.js';
@@ -31,7 +33,7 @@ function reset() { Object.assign(run, { t: 0, fight: null, night: false, rested:
 reset();
 
 // ---- the beams ----
-export const sunUp = () => G.S.time >= D.court.hours[0] && G.S.time < D.court.hours[1];
+export const sunUp = () => !windy(G.S.day) && G.S.time >= D.court.hours[0] && G.S.time < D.court.hours[1];
 const clear = (id) => (x, y) => { const t = grid(id)[y]?.[x]; return t !== undefined && !SOLID.has(t); };
 export const courtBeam = () => beam(D.court, S_().court, (x, y) => within(D.places.court.rect, x, y) && clear(OUT)(x, y));
 export const vaultBeam = () => beam(V, S_().mirrors, clear(IN));
@@ -45,6 +47,8 @@ export function setDunes() {
   V.mirrors.forEach(([x, y], i) => { v[y][x] = face(s.mirrors[i]); });
   for (const k of EYE_KEYS) { const lit = s.eyes.includes(k), [x, y] = V.eyes[k]; v[y][x] = lit ? TILE.sunEyeLit : TILE.sunEye; for (const [a, b] of V.doors[k]) v[b][a] = lit ? TILE.caveFloor : TILE.vaultDoor; }
   for (const k of CHEST_KEYS) { const [x, y] = V.chests[k]; v[y][x] = s.chests.includes(k) ? TILE.duneChestOpen : TILE.duneChest; }
+  for (const [x, y] of WIND.wagons) o[y][x] = o[y][x + 1] = windy(G.S.day) && wagonAt(G.S.day).join() === `${x},${y}` ? TILE.wagon : TILE.grass;   // 270
+  v[STAIR.from[1]][STAIR.from[0]] = s.chests.includes('hoard') ? TILE.sunStair : TILE.caveFloor;
   emit('world:changed', [OUT, IN]);
 }
 
@@ -55,14 +59,15 @@ const SANDS = grid(OUT).flatMap((row, y) => row.flatMap((t, x) => (t === TILE.gr
 export function newDay() {
   const S = G.S, s = S?.dunes;
   if (!s) return;
+  setDunes();   // 270: the day's wagon first, so no mark lies under it
   if (s.digDay !== S.day) {
     const free = SANDS.filter(([x, y]) => grid(OUT)[y][x] === TILE.grass);
     s.digs = []; s.digDay = S.day;
-    while (s.digs.length < D.digs) { const k = any(free).join(); if (!s.digs.includes(k)) s.digs.push(k); }
+    while (s.digs.length < D.digs + (windy(S.day) ? WIND.digs : 0)) { const k = any(free).join(); if (!s.digs.includes(k)) s.digs.push(k); }
   }
   const week = Math.floor((S.day - 1) / 7);
   if (s.week !== week) { s.nook = (s.nook + 1 + Math.floor(Math.random() * (D.nooks.length - 1))) % D.nooks.length; s.week = week; s.taken = false; }
-  { const [x, y] = D.nooks[s.nook].at, f = S.areaForage; if (f?.[OUT]) f[OUT] = f[OUT].filter((q) => q.x !== x || q.y !== y); }   // nothing lies under the cache
+  { const [x, y] = D.nooks[s.nook].at, f = S.areaForage; if (f?.[OUT]) f[OUT] = f[OUT].filter((q) => (q.x !== x || q.y !== y) && grid(OUT)[q.y][q.x] !== TILE.wagon); }   // nothing lies under the cache
   setDunes();
 }
 on('game:loaded', () => { reset(); newDay(); });
@@ -73,7 +78,8 @@ export const cacheHint = () => `Word is the wind has laid something bare ${D.noo
 // What the coach's end has heard: the next thing to do out there (Salma and the trader say it, ui/desert.js).
 export function rumour() {
   const s = S_();
-  if (s.token) return s.taken ? 'The wind has nothing more to show this week. Look for dig marks.' : cacheHint();
+  if (s.chests.includes('hoard') && !G.S.sunstair.king) return `The hoard sat in front of a stair, you say? Then it goes on down. ${G.S.sunstair.best ? `Hall ${G.S.sunstair.best} of ${STAIR.halls}, and the last is the King's.` : 'Nobody told me that part.'} ${s.taken ? '' : cacheHint()}`.trim();   // 270
+  if (s.token) return s.taken ? 'You have had this week\'s cache. Look for dig marks.' : cacheHint();
   if (s.gate) return 'They say you opened the Gate. Nobody has seen the last hall under it in living memory.';
   const left = DISC_KEYS.filter((k) => !has(k));
   if (!left.length) return 'Three discs! Take them to the Buried Gate, south of where the road ends.';
@@ -93,7 +99,7 @@ on('map:changed', (id) => {
   const was = run.rested;
   reset(); run.rested = was;
   if (id !== OUT) return;
-  newDay(); out(D.day);
+  newDay(); out(D.day); if (windy(G.S.day)) { run.night = true; out(D.night); }   // 270: they walk in the wind
   const s = S_();
   if (s.found.length && !s.taken) notify(cacheHint());
 });
@@ -123,7 +129,7 @@ export function turnMirror(id, i) {
   const s = S_(), list = id === OUT ? s.court : s.mirrors;
   if (id === OUT && has('court')) { notify('The mirrors have locked where they stand.'); return; }
   list[i] = list[i] ? 0 : 1; setDunes(); emit('sfx', 'chime');
-  if (id === OUT) { if (!sunUp()) notify('The mirror turns, but there is no sun in it. Come back by day.'); else if (courtBeam().eye) claim('court', 'The beam strikes the stone eye, and it opens like a drawer.'); }
+  if (id === OUT) { if (!sunUp()) notify(windy(G.S.day) ? 'The mirror turns, but the wind has the sun. Come back on a still day.' : 'The mirror turns, but there is no sun in it. Come back by day.'); else if (courtBeam().eye) claim('court', 'The beam strikes the stone eye, and it opens like a drawer.'); }
   else { const { eye } = vaultBeam(); if (eye && !s.eyes.includes(eye)) openEye(eye); }
   changed();
 }
@@ -146,14 +152,17 @@ export function dig(x, y) {
   if (s.digs.includes(k)) {
     s.digs = s.digs.filter((d) => d !== k);
     const it = pick(D.dig); addItem(it); emit('sfx', 'pickup');
-    notify(`You dig up ${ITEMS[it].name.toLowerCase()}.`); changed();
+    notify(`You dig up ${ITEMS[it].name.toLowerCase()}.`); emit('dunes:found', {}); changed();
     return;
   }
+  if (truthAt(x, y)) { s.truth = true; emit('sfx', 'levelup'); emit('dunes:truth'); changed(); return; }   // 270
+  if (has('sisters')) return;
   const [a, b] = D.sisters.dig, d = Math.max(Math.abs(a - x), Math.abs(b - y));
   if (d === 0) claim('sisters', 'The hoe rings on bronze.');
   else notify(d <= 2 ? 'Loose, soft sand. Somebody has dug very near here before.' : D.sisters.stones.some((q) => Math.max(Math.abs(q.at[0] - x), Math.abs(q.at[1] - y)) <= 1) ? 'Hard ground, never dug. She has had you on.' : 'Sand, and under it, sand.');
 }
-const canDig = (x, y) => S_().digs.includes(`${x},${y}`) || (!has('sisters') && within(D.places.sisters.rect, x, y) && grid(OUT)[y][x] === TILE.grass);
+const truthAt = (x, y) => { const s = S_(); return has('sisters') && s.pages >= PAGES.length && !s.truth && x === TRUTH.at[0] && y === TRUTH.at[1]; };   // 270: what the middle sister hid
+const canDig = (x, y) => truthAt(x, y) || S_().digs.includes(`${x},${y}`) || (!has('sisters') && within(D.places.sisters.rect, x, y) && grid(OUT)[y][x] === TILE.grass);
 addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   if (item !== 'hoe' || mapId !== OUT || !canDig(tx, ty)) return false;
   if (useEnergy(D.digEnergy)) swingAt(tx, ty, 'hoe', () => { if (canDig(tx, ty)) dig(tx, ty); });
@@ -184,7 +193,7 @@ export function openCache() {
   const s = S_();
   if (s.taken) { notify('The cache is empty. The wind will show another next week.'); return; }
   s.taken = true; setDunes(); emit('sfx', 'chime');
-  notify(`A caravan's cache, laid bare by the wind: ${haul(any(D.cache))}.`);
+  notify(`A caravan's cache, laid bare by the wind: ${haul(any(D.cache))}.`); emit('dunes:found', { sure: true });
   changed();
 }
 export function rest() {

@@ -1,4 +1,4 @@
-// Roadmap 268: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
+// Roadmap 269: the Dunes as a place to explore (systems/dunes.js). Nuno (25 December 2026): "Review the desert, make it
 // so it is a game expansion, expand area if needed, does it have fun exploration, does it bring appeal to go there".
 // It was one screen with five things to press. The coach's end stays as it was, tile for tile, in the north-west
 // corner; the sands run on east and south of it, and hold:
@@ -16,6 +16,7 @@
 //                          [Buried Gate]       |
 //   [ the Ribs ]---[Far Well]         \---[ Three Sisters ]
 import { TILE } from './tiles.js';
+import { PAGES } from './dunewinds.js';   // 270
 
 export const DUNES_SIZE = { w: 72, h: 48 };
 const DAY = [6 * 60, 18 * 60];   // when the sun stands high enough for the court
@@ -70,7 +71,7 @@ export const VAULT = {
 export const DISC_KEYS = Object.keys(DUNES.discs), EYE_KEYS = Object.keys(VAULT.eyes), CHEST_KEYS = Object.keys(VAULT.chests);
 
 export const freshDunes = () => ({ found: [], discs: [], gate: false, token: false, court: [...DUNES.court.start], mirrors: [...VAULT.start],
-  eyes: [], chests: [], beaten: false, digDay: 0, digs: [], week: -1, nook: 0, taken: false });
+  eyes: [], chests: [], beaten: false, digDay: 0, digs: [], week: -1, nook: 0, taken: false, pages: 0, truth: false, wagon: 0 });
 // A saved copy made safe: junk dropped, missing steps as a fresh farm's.
 export function cleanDunes(v) {
   const o = v && typeof v === 'object' ? v : {}, f = freshDunes();
@@ -79,25 +80,27 @@ export function cleanDunes(v) {
   return { found: list(o.found, (k) => Object.hasOwn(DUNES.places, k)), discs: list(o.discs, (k) => DISC_KEYS.includes(k)), gate: !!o.gate, token: !!o.token,
     court: turns(o.court, f.court), mirrors: turns(o.mirrors, f.mirrors), eyes: list(o.eyes, (k) => EYE_KEYS.includes(k)), chests: list(o.chests, (k) => CHEST_KEYS.includes(k)),
     beaten: !!o.beaten, digDay: num(o.digDay, 0), digs: list(o.digs, (k) => /^\d+,\d+$/.test(k)), week: num(o.week, -1),
-    nook: Math.max(0, Math.min(DUNES.nooks.length - 1, num(o.nook, 0))), taken: !!o.taken };
+    nook: Math.max(0, Math.min(DUNES.nooks.length - 1, num(o.nook, 0))), taken: !!o.taken,
+    pages: Math.max(0, Math.min(PAGES.length, num(o.pages, 0))), truth: !!o.truth, wagon: num(o.wagon, 0) };
 }
 
 export const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 
 // Follows a beam from its sun, going right, mirror to mirror. open(x, y): light passes there. Returns the corners it
-// turns at (first the sun, last where it stops) and the eye it lands on, or null.
-export function beam({ sun, mirrors, eyes }, turns, open) {
+// turns at (first the sun, last where it stops), the eye it lands on, or null, and every eye it lights: light goes through
+// those named in glass (270: data/sunstair.js).
+export function beam({ sun, mirrors, eyes, glass = [] }, turns, open) {
   let [x, y] = sun, dx = 1, dy = 0;
-  const pts = [[x, y]];
+  const pts = [[x, y]], lit = [];
   for (let guard = 0; guard < 400; guard++) {
     x += dx; y += dy;
     const i = mirrors.findIndex(([a, b]) => a === x && b === y);
     if (i >= 0) { pts.push([x, y]); [dx, dy] = turns[i] ? [dy, dx] : [-dy, -dx]; continue; }
     const eye = Object.keys(eyes).find((k) => eyes[k][0] === x && eyes[k][1] === y);
-    if (eye) { pts.push([x, y]); return { pts, eye }; }
+    if (eye) { if (!lit.includes(eye)) lit.push(eye); if (glass.includes(eye)) continue; pts.push([x, y]); return { pts, eye, lit }; }
     if (!open(x, y)) { pts.push([x - dx, y - dy]); break; }
   }
-  return { pts, eye: null };
+  return { pts, eye: null, lit };
 }
 
 // ---- the ground ----

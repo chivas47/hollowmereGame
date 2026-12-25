@@ -41,9 +41,9 @@ export const rarityWeights = (level) => ({ common: 64, uncommon: 24 + level * 0.
 // Drops (Stardew: a mine creature rarely drops a ring or boots; floor chests hold weapons, boots and rings):
 // creature: the share of defeats that drop a piece (an elite's three times); chest: of reward and treasure chests.
 // 254: the item level of drops outside the mines: a low one, but where a boss guards the way (239's measured runs) as
-// strong as the gear it takes to get there: the Hollow's floor 70 for the Briarwild, the Cavern for the catacombs (268: and the same two for the Dunes and the Sun Vault).
+// strong as the gear it takes to get there: the Hollow's floor 70 for the Briarwild, the Cavern for the catacombs (269: and the same two for the Dunes and the Sun Vault).
 export const GROUND_LEVEL = 10;
-export const MAP_LEVEL = Object.freeze({ briarwild: 70, desert: 70, crypt: 100, sunvault: 100 });
+export const MAP_LEVEL = Object.freeze({ briarwild: 70, desert: 70, crypt: 100, sunvault: 100, sunstair: 110 });
 export const GEAR_DROPS = Object.freeze({ creature: 0.015, elite: 3, chest: 0.3, boss: 1 });
 // 261: what a boss drops is no weaker than this share of the best of its line (data/gear.js lineOf) its depth allows.
 export const BOSS_FIT = 2 / 3;
@@ -70,7 +70,7 @@ export const BAND_GEAR = Object.freeze({
 // What a piece salvages into (cinder shards: the forge's and, in 128e, the reforge's currency).
 export const SALVAGE = Object.freeze({ common: 1, uncommon: 2, rare: 4, epic: 8 });
 // Bases that never drop at random: the old blade, a boss's own blade, the crafted band, the cleats on their peg.
-export const NO_DROP = Object.freeze(['oldblade', 'gravewarden', 'umbriteband', 'icecleats']);
+export const NO_DROP = Object.freeze(['oldblade', 'gravewarden', 'sunbrand', 'noonring', 'umbriteband', 'icecleats']);
 
 // v403 (roadmap 128e): Corvin's bench at the smithy (The Anvil). Reforging draws one affix anew (or all of them, at
 // twice the price) from the piece's own pool, in the tier of its item level; cinder shards (Stardew's forge currency:

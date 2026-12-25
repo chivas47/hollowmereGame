@@ -7,6 +7,7 @@
  "art/guardians/prismgolem.png": {"size": [768, 320], "drawn": "a81da1bdf274"},
  "art/guardians/rimehorn.png": {"size": [768, 320], "drawn": "756b4e6071f6"},
  "art/guardians/rootgnawer.png": {"size": [768, 320], "drawn": "98a8329c8a38"},
+ "art/guardians/sunlessking.png": {"size": [768, 320], "drawn": "121600ad4ee4"},
  "art/guardians/thornback.png": {"size": [768, 320], "drawn": "034c1ade099b"},
  "art/guardians/tombking.png": {"size": [768, 320], "drawn": "21263e01e0c7"},
  "assets/sprites/alders.png": {"size": [320, 48], "drawn": "791f8861c7ca"},
@@ -44,7 +45,7 @@
  "assets/sprites/floors.png": {"size": [192, 16], "drawn": "d8bae285f450"},
  "assets/sprites/forage.png": {"size": [128, 80], "drawn": "15290e90c7eb"},
  "assets/sprites/furniture.png": {"size": [912, 96], "drawn": "681406e4b4d1"},
- "assets/sprites/gear.png": {"size": [288, 192], "drawn": "27a3eb303446"},
+ "assets/sprites/gear.png": {"size": [288, 224], "drawn": "1d9547a03a76"},
  "assets/sprites/giants.png": {"size": [144, 144], "drawn": "7fe176e52993"},
  "assets/sprites/glow.png": {"size": [56, 52], "drawn": "cf47f6cba579"},
  "assets/sprites/greenhouse.png": {"size": [48, 16], "drawn": "f8e5f9f05783"},
@@ -53,7 +54,7 @@
  "assets/sprites/pens.png": {"size": [288, 32], "drawn": "666e989c155f"},
  "assets/sprites/penstock.png": {"size": [192, 48], "drawn": null},
  "assets/sprites/pets.png": {"size": [64, 160], "drawn": "133abd9e30f5"},
- "assets/sprites/pieces.png": {"size": [2544, 16], "drawn": "ff2c19e24c43"},
+ "assets/sprites/pieces.png": {"size": [2592, 16], "drawn": "13caa7e456e2"},
  "assets/sprites/placed.png": {"size": [832, 32], "drawn": "397d0160271d"},
  "assets/sprites/props.png": {"size": [400, 16], "drawn": "79001eeb02ed"},
  "assets/sprites/ranch-fence.png": {"size": [160, 16], "drawn": "27aa6c36e67e"},
@@ -67,6 +68,6 @@
  "assets/sprites/trees.png": {"size": [144, 64], "drawn": "7fc230bfc476"},
  "assets/sprites/variants.png": {"size": [272, 16], "drawn": "1c78f28fe5d8"},
  "assets/sprites/wallpapers.png": {"size": [192, 16], "drawn": "1eaa7391ec06"},
- "assets/sprites/weapons-held.png": {"size": [160, 304], "drawn": "a1781544333f"},
- "assets/sprites/weapons.png": {"size": [512, 128], "drawn": "cc583a11fd04"}
+ "assets/sprites/weapons-held.png": {"size": [160, 323], "drawn": "42e66367f821"},
+ "assets/sprites/weapons.png": {"size": [544, 128], "drawn": "9c2c5d67f85a"}
 }

@@ -1975,7 +1975,7 @@ Once the old wing is restored, a coach leaves from the east end of the town lane
 - The Gilded Dune, a casino (Stardew's Club; Nuno chose to include it): club coins at 100 for 1,000g, never bought back. The slot machine takes bets of 10 or 100: three cherries pay 4 times the bet, bells 10, stars 18, moons 40, sevens 100, and two cherries 1.5; it returns about 93% of what goes in. The prize counter: the dealer's hat (8,000 coins, once), 20 strong growth tonic (1,000), 20 heirloom boosters (1,500), a gem copier (12,000).
 - An oasis pond with two desert fish, any season: the dune darter (75g, difficulty 3) and the stinger carp (150g, difficulty 5), Stardew's sandfish and scorpion carp.
 
-### The open sands and the Sun Vault (roadmap 268)
+### The open sands and the Sun Vault (roadmap 269)
 
 The map is 72 x 48 (data/dunes.js); the old 24 x 16 screen is its north-west corner, tile for tile, and no creature comes in there. East and south of it, in any order:
 
@@ -1992,6 +1992,37 @@ The Sun Vault (36 x 30): one beam and five mirrors light three stone eyes, each 
 Why go back: 7 desert forage a day (prickle fruit 75g, dune date 100g: Stardew's cactus fruit and coconut), 5 dig marks each morning (geodes, quartz, amber, now and then a relic: Stardew's artifact spots), a cache in one of six nooks each week, 8 to 10 creatures by day, 6 to 8 wraiths more from 20:00. The token stands for Stardew's desert totem and obelisk; the discs for its Skull Key chain.
 
 Creatures are the Cavern's, whose stats grow with depth: they have floor 70's strength on the sands and floor 100's in the vault, at 0.6 of its health and 0.8 of its damage. `node tools/delve.mjs --zone dunes` and `--zone sunvault` (20 visits each, the fast player): early gear finishes the sands about half the time and never the vault; mid gear 20 of 20 and 19 of 20, on about 5 of its 6 dishes in the last hall; late gear all, on about 2.
+
+### The Sunless Stair, the wind and the pages (roadmap 270)
+
+`data/sunstair.js`, `data/dunewinds.js`; `systems/sunstair.js`, `systems/dunewinds.js`. Stardew counterparts: the Skull Cavern (a harder place behind the desert's door that is different each time), the Volcano Dungeon (a short run of floors to a prize), Lost Books and the Journal Scraps (pages found by digging that lead to treasure).
+
+**The Stair.** Down from the vault's last hall once the hoard is opened. Twelve halls, 20 x 11 of floor, the same for everyone in a week and new each Monday (`hallOf(week, n)`: built backwards from its answer, and checked: solvable, not solved as found, every piece can be walked to).
+
+| Hall | Mirrors on the way | To spare | Glass eyes | Dead | Their health, damage (of floor 100's) |
+|---|---|---|---|---|---|
+| 1 | 3 | 0 | 0 | 2 | 0.48, 0.68 |
+| 2 | 3 | 0 | 0 | 3 | 0.51, 0.71 |
+| 3 | 3 | 1 | 0 | 3 | 0.54, 0.74 |
+| 4 | 4 | 1 | 1 | 4 | 0.57, 0.77 |
+| 5 | 4 | 1 | 1 | 4 | 0.60, 0.80 |
+| 6 | 4 | 1 | 1 | 5 | 0.63, 0.83 |
+| 7 | 5 | 2 | 1 | 5 | 0.66, 0.86 |
+| 8 | 5 | 2 | 2 | 6 | 0.69, 0.89 |
+| 9 | 5 | 2 | 2 | 6 | 0.72, 0.92 |
+| 10 | 6 | 2 | 2 | 7 | 0.75, 0.95 |
+| 11 | 6 | 2 | 2 | 7 | 0.78, 0.98 |
+
+- An eye of glass lets the light through; the last eye is stone and stops it. All must be lit at once.
+- The beam hits what stands in it every half second: the dead for 14, others for 5. It does the same in the vault and in the Mirror Court.
+- Halls 3, 6, 9 and 12 are landings: a chest a week each (bars, geodes, gems, runes), and halls 4, 7 and 10 become places to start from.
+- **The Sunless King** (hall 12; in art of his own, `art/guardians/sunlessking.png`): nothing hurts him in the dark. In the beam he can be struck for 8 seconds; then he turns a mirror on the beam's way, is dark again, and for 3 seconds the light does not take. At two thirds and at one third of his health he calls three of the dead. Health 450, damage 25 (the Tomb King 900 and 26, who can be struck all the time); his touch frightens you. The first time, he leaves the **Sunbrand** (sword, damage 40, the best there is; between Stardew's obsidian edge and lava katana). It does not drop elsewhere.
+- Leaving or fainting is out: the hall you were in is not kept, only the landings.
+- `node tools/delve.mjs --zone sunstair`, all twelve on one ride (12 to 14 visits, stop and push alike): early gear ends about hall 5 or 6, mid gear about 10 or 11, late gear reaches the King every time and beats him about two times in three. Starting from a landing is easier.
+
+**The wind.** One day a week, Tuesday to Sunday, the same for everyone (`windDay(week)`); Salma foretells it. That day: no beam in the Mirror Court, the night's dead by day, you walk 10% slower past the ridge, 4 more dig marks, and a lost wagon at one of three places with goods worth about a cache.
+
+**The pages.** Eight, always found in order: every cache, wagon and landing holds the next one, a dig mark 3 times in 10. Salma keeps them to read again. With all eight, dig at the middle sister's feet for the **Noon ring** (weapons hit 15% harder from 6 am to 6 pm; Stardew's ruby ring is 10% all day).
 
 ## Sable's challenges (v62)
 
@@ -2336,7 +2367,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 Balance warnings from tools/balance.mjs are information only since v11: values follow the Stardew scale instead of being tuned to the checks. Latest run (strategy full, 2 years, 5 runs, v12): about 989,000g at the end (+40% from the greenhouse); crops are 55% of income; the greenhouse is bought around Summer 16 of year 1.
 
 - v65: the balance bot does not repair the boat or farm the island yet; island crops are not watered by rain (only the farm's soil is).
-- v64: the coach needs the whole old wing restored (or bought from Ashgrove), which the balance bot rarely manages, so it never visits the dunes, nor (268) their forage, digs, caches or vault, so their gold is in no report (the vault once, about 5,100g; a cache, a few hundred a week); it also never buys the Oasis's seeds in town. Adding a crop shifts the simulator's random draws (mixed seeds), so its report moves by about 1% with no change in play.
+- v64: the coach needs the whole old wing restored (or bought from Ashgrove), which the balance bot rarely manages, so it never visits the dunes, nor (269) their forage, digs, caches or vault, so their gold is in no report (the vault once, about 5,100g; a cache, a few hundred a week); it also never buys the Oasis's seeds in town. Adding a crop shifts the simulator's random draws (mixed seeds), so its report moves by about 1% with no change in play.
 - v63 (simulator only): the farm has room for the full field and every building (about 175 free tiles outdoors, and the shed holds machines inside); the bot was the one running out, by putting every machine outdoors and by giving up on a building when clearing debris for one spot freed another. It now buys the shed after the greenhouse and puts its machines inside, and buildings skipped for lack of room fell from about 3 a run to 0.4.
 - v62: in the simulator the bot takes Sable's challenges when its bag holds a third of one and spends its moonstones on heirloom boosters, but by the second year its field already holds rich boosters (they stay in the soil), so the moonstones buy it nothing: the challenges cost it about 3% of its gold (crops handed in instead of sold). That is the trade a player makes for the shop's rare items.
 - v61: orders pay gold and a heart rather than Stardew's mix of gold, recipes and items; the friendship is our choice. Fixed in v61: since v49 a request from one of the twelve later villagers (no note text) crashed the quest board; they all have notes now, with a fallback line for any new villager. In the simulator the bot takes an order when its bag already holds a third of it, keeps those items back from shipping and hands them in at the board.

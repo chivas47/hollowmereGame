@@ -81,7 +81,7 @@ const out = await page.evaluate(async () => {
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it
     if ((m = n.match(/^pit(\d)(\d)$/))) return draw('ʲ', 6 + +m[1], 6 + +m[2]);   // the dot moves with x % 3 and y % 2
-    if ((m = n.match(/^ridge(Top|Face)(\d)$/))) {   // 268: the rock alone, its lit and shaded sides laid over
+    if ((m = n.match(/^ridge(Top|Face)(\d)$/))) {   // 269: the rock alone, its lit and shaded sides laid over
       const [x, y] = at(+m[2]);
       return draw(TILE.sandstone, x, y, TILE.sandstone, m[1] === 'Face' ? 'down' : null);
     }
