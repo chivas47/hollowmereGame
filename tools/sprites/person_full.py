@@ -87,7 +87,7 @@ def worn_styles(order):
         part = band.split('|')[0]
         if ':' not in part: continue
         kind, name = part.split(':', 1)
-        if kind in ('top', 'outfit', 'gear', 'arms', 'extra', 'jewel', 'hat'):
+        if kind in ('top', 'outfit', 'shoes', 'gear', 'arms', 'extra', 'jewel', 'hat'):
             out.setdefault(kind, set()).add(re.split(r'[\^@~]', name)[0])
     return {k: sorted(v) for k, v in out.items()}
 
@@ -369,7 +369,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     hats, under, worn = WORN.hats(), WORN.under_hat(hairs), WORN.extras()
     under.update({k.replace('~', '@hat~', 1): {view: {q: v for q, v in px.items() if q[1] >= WORN.HAT_LINE} for view, px in views.items()}
                   for k, views in hairs.items() if k.startswith('tone:')})   # 183f: the second colours, trimmed under a hat as the hair is
-    dressed = {**WORN.shirts(body.convert('RGBA')), **WORN.outfits(body.convert('RGBA'))}   # 249: shirts
+    dressed = {**WORN.shirts(body.convert('RGBA')), **WORN.outfits(body.convert('RGBA')), **WORN.footwear(body.convert('RGBA'))}   # 249: shirts; 265: shoes
     tint = lambda part, k: k if k in ('ink', 'skin', 'eye') else f'{part}~{k}'   # each worn part's grey from its own range
     seen = {}
     for part, views in {**hats, **worn}.items():
@@ -385,6 +385,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
         grey[f'outfit:{name}~acc'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     for name, s in WORN.LEGWEAR.LEGWEAR.items():   # 252
         grey[f"outfit:{name}~{s['layer']}"] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
+    for name, s in WORN.FOOTWEAR.FOOTWEAR.items():   # 265
+        grey[f'shoes:{name}~shoes'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     for name, s in WORN.HATS.HATS.items():   # 253: the hood keeps the range measured on it
         if s['ramp']:
             grey[f'hat:{name}~hat'], grey[f'hat:{name}~band'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4))), fitted(*map(lum, s['band']))
@@ -464,7 +466,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                 covered = [kc for q, kc in was.items() if q in moved and q[1] >= NECK and kc[0] not in ('ink', 'skin')]
                 spec, cloth = (WORN.SHIRTS.SHIRTS.get(part[4:]), 'shirt') if part.startswith('top:') else (WORN.JACKETS.JACKETS.get(part[7:]), 'acc')
                 legwear = WORN.LEGWEAR.LEGWEAR.get(part[7:])
-                if legwear:   # 252: nothing on the legs has a sleeve: a dress bares the arm, the rest leave it the shirt's
+                if part.startswith('shoes:'): pass   # 265: no pose moves the feet
+                elif legwear:   # 252: nothing on the legs has a sleeve: a dress bares the arm, the rest leave it the shirt's
                     for q in moved:
                         if q in was and (q[0] in (7, 16) if view in ('down', 'up') else q in torso): opx[q] = was[q]
                         elif q in letter and 'arms' in legwear:
@@ -504,7 +507,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
                     for (x, y), (k, rgba) in place(got).items(): put(f'reach:{kind}{T}|{k}', column, x, y, rgba, 'skin')
             for (x, y), (k, rgba) in WORN.child(stand_px, stand_px, view, 0, False).items():
                 if k in BODY: put(BODY[k].replace('body|', 'body:child|'), column, x, y, rgba, k)
-    WORN_SUB = ['eye', 'skin', 'shirt', 'sleeve', 'pants', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
+    WORN_SUB = ['eye', 'skin', 'shirt', 'sleeve', 'pants', 'shoes', 'acc', 'scarf', 'jewel', 'bag', 'hat', 'band', 'ink']
     bodies = [b.replace('body|', f'body{t}|') for t in [f'^{t}' for t in TYPES] + [':child'] for b in BODY.values()]
     worn_parts = [*dressed, *[f'{p}^{t}' for p in dressed for t in TYPES], 'gear:bag', *[f'gear:bag^{t}' for t in TYPES],
                   *[p for p in worn if not p.startswith('gear:')], *hats]

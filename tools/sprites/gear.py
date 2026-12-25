@@ -25,6 +25,10 @@ RAMPS = dict(SHARED, **{k: [hexc(c) for c in v.split()] for k, v in {
   'bolt':   '4a3408 86641a c49a28 ecc83c fae868 fffaa8 ffffff',
   'toad':   '1c2412 364420 566a2c 7a9038 a2b650 cedb80 f2f6c4',
   'moth':   '34202a 5e4240 8c6c58 b89a78 dcc49c f4e6c4 fffcec',
+  'olive':  '1c1a08 34320f 5a561e 837c32 aaa24c ceca7c f0ecbc',
+  'coal':   '100a0e 1e151a 30242a 48383e 68565c 948086 d0c0c4',
+  'slateblue':'0e1424 1c2640 30406a 4c6292 7490ba a6c2de e0eefa',
+  'petrol': '0a121a 142230 223848 385468 587c92 90b4c8 d6ecf6',
   'umbrite':'160a30 321a5c 54308c 7a4fb8 a47ade d0aef6 f8ecff',
 }.items()})
 
@@ -178,11 +182,13 @@ LEG, FOOT = [(8, 3), (18, 3), (18, 15)], [(21, 17), (27, 19), (28.5, 22), (28.5,
 def boot(mat, sole='jet', top=3, thick=2):
     a = Art(); a.put(poly((8, top), (18.5, top), (18, 15), *FOOT), mat, 4, .5)
     return a.put(box(6, 26, 23, thick), sole, 1, .4, .3)
+# 265: the colours and the mark of each pair are those it has on the feet (footwear_draft.py), from Nuno's sheet.
+TOE = poly((21, 17), (27, 19), (28.5, 22), (28.5, 26), (21, 26))
 def sandals():
     a = Art(); a.put(poly((3, 24), (9, 22), (17, 23), (28, 22), (30, 25), (28, 28.5), (4, 28.5)), 'brown', 1, .5)   # a woven sole under broad straps
     a.dots('tan', .6, *[(x, 26) for x in range(5, 29, 2)])
-    a.put(poly((16, 24), (18, 17), (22, 15), (26, 18), (28, 23.5)), 'canvas', 3, .6).put(poly((5, 24), (5, 15), (9, 13), (10, 24)), 'canvas', 2, .55)
-    a.put(line(3, (6, 14.5), (13, 13)) | line(3, (12, 13), (20, 18)), 'canvas', 2, .68).put(line(2.6, (5.5, 9.5), (13.5, 8)) | line(2, (6.5, 14), (6.5, 9)) | line(2, (12.5, 13), (12.5, 8.5)), 'canvas', 1, .66)
+    a.put(poly((16, 24), (18, 17), (22, 15), (26, 18), (28, 23.5)), 'tan', 3, .6).put(poly((5, 24), (5, 15), (9, 13), (10, 24)), 'tan', 2, .55)
+    a.put(line(3, (6, 14.5), (13, 13)) | line(3, (12, 13), (20, 18)), 'tan', 2, .68).put(line(2.6, (5.5, 9.5), (13.5, 8)) | line(2, (6.5, 14), (6.5, 9)) | line(2, (12.5, 13), (12.5, 8.5)), 'tan', 1, .66)
     for x, y in ((19, 19), (21, 17), (23, 19), (25, 21), (21, 21), (23, 23), (19, 23), (25, 17), (7, 17), (7, 20), (7, 23), (8, 14), (11, 13), (15, 15), (9, 9), (12, 9)): a.tint({(x, y), (x + 1, y - 1)}, -.3)
     return a.put(ell(12.6, 13, 1.9), 'brass', 1, .7)
 def boots():
@@ -191,31 +197,33 @@ def boots():
     for y in (8, 11, 14): a.dots('canvas', .85, (15, y), (16, y), (17, y + 1), (14, y + 1))
     return a.dots('tan', .7, *[(x, 24) for x in range(8, 21, 2)])
 def fieldboots():
-    a = boot('deep', 'jet', 2, 3); a.put(box(7, 2, 12, 4), 'deep', 1, .72).put(box(8, 15, 10, 2), 'brown', 1, .5)
+    a = boot('olive', 'jet', 2, 3); a.put(box(7, 2, 12, 4), 'olive', 1, .72).put(box(8, 15, 10, 2), 'brown', 1, .5)
     a.dots('brass', .85, (15, 15), (16, 15), (15, 16)).tint(line(1, (11.5, 8), (11.5, 13)), .2)
     for x in range(8, 28, 4): a.dots('jet', .1, (x, 28), (x + 1, 28))
-    return a.dots('moss', .5, (9, 25), (12, 24), (13, 25), (18, 25), (24, 25), (25, 24), (21, 25))
+    return a.dots('bark', .4, (9, 25), (12, 24), (13, 25), (18, 25), (24, 25), (25, 24), (21, 25))
 def ironboots():
-    a = boot('brown', 'iron'); a.put(poly((20, 16.5), (27, 18.5), (29, 22), (29, 26), (20, 26)), 'iron', 3, .6)
-    a.put(poly((8, 4), (18.5, 4), (18, 13), (8, 13)), 'iron', 3, .55).dots('iron', .95, (22, 24), (25, 24), (9, 5), (16, 5), (9, 11), (16, 11))
-    return a.dots('jet', .5, *[(x, 24) for x in range(8, 19, 2)])
+    a = boot('jet', 'iron'); a.put(box(8, 3, 10, 3), 'jet', 1, .66)
+    for y in (8, 11, 14): a.dots('steel', .7, (15, y), (16, y), (17, y + 1), (14, y + 1))
+    return a.put(TOE, 'steel', 3, .66).dots('steel', 1, (23, 20), (24, 20), (23, 21))
 def tunnelboots():
-    a = boot('bark', 'jet', 3, 3)
-    for y in (7, 12, 18): a.put(line(2.2, (7.5, y), (18.6 + (3 if y == 18 else 0), y)), 'brown', 1, .55); a.dots('brass', .85, (14, y - 1), (15, y - 1), (14, y), (15, y)).dots('jet', .4, (14, y))
-    a.put(poly((23, 19), (27, 20), (28.5, 22), (28.5, 26), (23, 26)), 'stone', 2, .45); return a.dots('stone', .5, (9, 24), (12, 25), (17, 24), (20, 23), (11, 23))
+    a = boot('bark', 'jet', 3, 2); a.put(box(7, 3, 12, 3), 'brown', 1, .6)
+    for y in (8, 11, 14): a.dots('canvas', .7, (15, y), (16, y), (17, y + 1), (14, y + 1))
+    a.put(TOE, 'brown', 2, .5)
+    for x in range(6, 29, 4): a.put(box(x, 28, 2, 2), 'jet', 1, .45)   # the cleats
+    return a
 def emberboots():
-    a = boot('red', 'jet', 6); a.put(poly((7, 9), (7, 4), (9, 6), (10.5, 1.5), (13, 5.5), (15.5, 1.5), (17, 6), (19.5, 4), (19, 9)), 'ember', 2, .72)
-    a.put(poly((13, 26), (17, 22), (19, 23.5), (22, 20), (24, 22.5), (27, 21), (28.5, 26)), 'ember', 2, .68)
-    return a.dots('ember', 1, (24, 25), (25, 25), (20, 25), (11, 6), (16, 6)).dots('gold', .8, *[(x, 13) for x in range(8, 18)]).dots('gold', .35, *[(x, 14) for x in range(8, 18)])
+    a = boot('coal', 'ember', 3, 3)
+    for p in (((9, 6), (11, 9), (10, 12), (13, 15), (12, 19)), ((16, 4), (15, 8), (17, 11)), ((15, 25), (18, 21), (22, 22), (25, 20))): a.put(line(1.1, *p), 'ember', 1, .6, .1, 0, 0)
+    return a.dots('ember', .95, (10, 9), (12, 15), (16, 8), (19, 21), (22, 22)).dots('ember', .95, *[(x, 27) for x in range(8, 28, 3)])
 def deepboots():
-    a = boot('deep', 'jet', 3, 3)
-    for y in (3, 8, 13): a.put(poly((6.5, y), (19.5, y), (18.5, y + 5), (13, y + 7), (7.5, y + 5)), 'deep', 2, .6)
-    a.put(poly((17, 18), (24, 17.5), (29, 21), (29, 26), (19, 26)), 'deep', 3, .62)
+    a = boot('slateblue', 'jet', 3, 3)
+    for y in (3, 8, 13): a.put(poly((6.5, y), (19.5, y), (18.5, y + 5), (13, y + 7), (7.5, y + 5)), 'slateblue', 2, .6)
+    a.put(poly((17, 18), (24, 17.5), (29, 21), (29, 26), (19, 26)), 'slateblue', 3, .62)
     a.gem(poly((13, 6), (15.5, 9), (13, 13), (10.5, 9)), 'crystal', (12, 8)); return a.dots('crystal', .7, (23, 22), (24, 21), (25, 22), (24, 23))
 def icecleats():
-    a = boot('frost', 'steel', 5, 2); a.put(ell(9, 5, 2.5) | ell(13, 4.5, 2.8) | ell(17.3, 5, 2.5), 'linen', 2, .8)
-    a.put(line(2, (8, 15), (18, 16)) | line(2, (18, 17), (16, 26)), 'slate', 1, .5)
-    for x in (8, 13, 18, 23, 27): a.put(poly((x - 1, 28), (x + 2, 28), (x + .6, 31.2)), 'steel', 1, .75)
+    a = boot('petrol', 'steel', 5, 2); a.put(ell(9, 5, 2.5) | ell(13, 4.5, 2.8) | ell(17.3, 5, 2.5), 'linen', 2, .8)
+    a.put(line(2, (8, 15), (18, 16)) | line(2, (18, 17), (16, 26)) | line(2, (24, 18), (23, 26)), 'frost', 1, .6)
+    for x in (8, 13, 18, 23, 27): a.put(poly((x - 1, 28), (x + 2, 28), (x + .6, 31.2)), 'frost', 1, .85)
     return a
 
 # ---- Trinkets ----
