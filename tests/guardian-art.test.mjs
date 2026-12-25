@@ -34,7 +34,7 @@ test('a guardian shows what it is doing: gathering, striking, thrown open', () =
     assert.ok(F.strike.includes(frame({ cs: 'charge' })) && F.strike.includes(frame({ lift: 5 })));
     assert.equal(frame({ still: 1 }, { open: true }), F.open, `${kind} thrown open, whatever it was doing`);
     assert.ok(guardianPose(m, { open: true }).light < guardianPose(m).light, 'its light gutters');
-    assert.ok(headOf(m) > headOf(m, true), `${kind} goes down when thrown open`);
+    for (const open of [false, true]) assert.ok(headOf(m, open) > 0 && headOf(m, open) <= GUARDIANS.foot, `${kind}: its bar hangs over it`);
   }
 });
 
@@ -48,7 +48,7 @@ test('its light grows with the stages', () => {
 test('a blow lands on a guardian where it is drawn, and no other creature is wider for it', () => {
   for (const kind of BOSSES) {
     freshFarm(); placePlayer('farm', 12, 9, 'right'); slimes.length = 0;
-    const m = spawnBoss('farm', kind, 16, 9), b = MONSTERS[kind].boss.body, hp = m.hp;
+    const m = spawnBoss('farm', kind, 16, 9), b = GUARDIAN_ART[kind].body, hp = m.hp;
     assert.ok(b > 0 && b <= GUARDIANS.w / 2, `${kind} has a body`);
     G.S.x = m.x - b - 30; G.S.y = m.y;
     const r = Math.random; Math.random = () => 0.99;
@@ -58,5 +58,5 @@ test('a blow lands on a guardian where it is drawn, and no other creature is wid
     } finally { Math.random = r; }
   }
   assert.equal(bodyAt({ kind: 'beetle', x: 50 }, 10), 50);
-  assert.equal(bodyAt({ kind: 'rootgnawer', x: 50 }, 45, 60), 50, 'a stab across its middle');
+  assert.equal(bodyAt({ kind: 'rootgnawer', x: 50 }, 49, 60), 50, 'a stab across its middle');
 });

@@ -8,6 +8,7 @@
 # below its edge, and dots() adds the small things by hand. The outline comes last.
 import math, os, re, sys
 from PIL import Image
+from artsrc import save_sheet
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from weapons import RAMPS as SHARED, hexc, mix, clamp
 
@@ -440,7 +441,7 @@ def build(preview=None, only=None):
     img = Image.new('RGBA', (SIZE * PER, SIZE * -(-len(names) // PER)))
     for n, name in enumerate(names):
         for (x, y), c in globals()[name]().done().items(): img.putpixel((n % PER * SIZE + x, n // PER * SIZE + y), c)
-    if not only: img.save('assets/sprites/gear.png', optimize=True)
+    if not only: save_sheet(img, 'assets/sprites/gear.png')
     if preview:
         bg = Image.new('RGBA', img.size, (34, 25, 18, 255)); bg.alpha_composite(img); k = 5; bg.resize((img.width * k, img.height * k), Image.NEAREST).save(preview)
 if __name__ == '__main__': build(*sys.argv[1:3])

@@ -6,17 +6,23 @@ The people (the farmer, every neighbour, the child) and the monsters are drawn h
 
 1. People and monsters are full colour, with no palette: people in `art/person3/`, monsters in `art/monsters3/`.
 2. Edit a PNG and save it as PNG, without changing its size (a monster's strip may grow by whole frames). Zoom in a lot; one pixel is one game pixel.
-3. Rebuild the sheet, from the repository's root (needs Python 3 and Pillow, `pip install pillow`):
+3. Rebuild, from the repository's root (needs Python 3 and Pillow, `pip install pillow`). One command, whatever you changed:
 
 ```bash
-python3 tools/sprites/person_full.py
+python3 tools/sprites/build_art.py
 ```
 
-```bash
-python3 tools/sprites/monsters.py assets/sprites/monsters.png preview-monsters.png
-```
+   It makes see-through pixels (a soft brush) solid or clear, rebuilds the sheets, checks them, and says what it rebuilt. If something is wrong it says what and in which file, and leaves every file as you saved it. Commit what it rebuilt with your picture.
 
 4. Check it in the game, and with `node tools/people_sweep.mjs --against main` (every neighbour, hair, beard, face, hat, outfit, body and walk step, four ways, before and after, in `polish/people/`).
+
+## What a change can and cannot break (roadmap 267)
+
+- **Repaint anything:** any sheet in `assets/sprites/` that is not built from here (animals, buildings, terrain, gear...) is painted directly, and `build_art.py` checks it too.
+- **Your painting is kept.** The scripts that first drew a sheet, a guardian's strip included, will not draw over one you have painted since: they say `kept`. `--overwrite-painted` replaces it on purpose. `art/sheets.json` is how they know; the build writes it, never edit it.
+- **Keep the canvas size.** Sheets are cut up by place. A sheet saved at another size is refused; if the game's layout changed with it, pass `--resized`.
+- **What the game needs to know of a drawing is measured from it:** how high a guardian stands, how wide it is to hit, how many frames a monster has.
+- `tools/sprites/try_edits.py` makes these edits in a copy of the repository, in CI, so that this stays true.
 
 ## People at 24 x 32: `art/person3/` (roadmap 183)
 
@@ -41,7 +47,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 | `legwear-reference.png` | 252: Nuno's sheet of the trousers, skirt and dresses at its own pixels. For looking at only |
 | `poses.png` | the 12 idle poses (stretch, watch, hat hold, wave, scratch, fan, hug, umbrella...) |
 
-- **Build:** `python3 tools/sprites/people.py`, the one command after any change here (188). It first refits the outfits, shirts and poses to `body.png`: those you never painted are drawn again; those you painted keep your paint, and only the pixels still showing the old body follow the new one. `body-child.png` and `body-<type>.png` are previews, always drawn again. Then it writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks that they match and that the outfits fit the body.
+- **Build:** `build_art.py` (267; `people.py` is its part for the people, 188). It first refits the outfits, shirts and poses to `body.png`: those you never painted are drawn again; those you painted keep your paint, and only the pixels still showing the old body follow the new one. `body-child.png` and `body-<type>.png` are previews, always drawn again. Then it writes `assets/sprites/person3.png` and `src/data/personSheet3.js`; `check_art.py` checks that they match and that the outfits fit the body.
 - **Parts by colour (183b):** `tools/sprites/person3_split.py` says which part each pixel is (write a check image with `python3 tools/sprites/person3_split.py check.png`). Hair is warm yellow to brown, and pink above row 17 (the fringe line); skin is pink below it, on the face side from the side; eyes are blue, whites very light; the shirt is teal; trousers rows 28-30, shoes row 31, except the body's own paint (188: `PAINT` in `person3_split.py`), which keeps its part wherever it stands, so a lifted shoe stays a shoe, and an eyelid's line in (30, 15, 38) stays dark; black (lightness under 10%) is the line, kept as drawn. A part drawn in another colour needs a rule there, or its own layer file.
 - **Recolour:** each part is stored as a grey (its middle brightness at 204; the body's and each outfit's range is fixed in `RANGE` and `WORN_RANGE` in `person_full.py`, so adding a frame never shifts a shade) and recoloured by gradient map in the game, so draw each part in one hue family and let light and shade be brightness.
 - **Walking and seated (183c):** draw the head a pixel lower on each step and two lower seated; the builder reads how much lower from the top of the hair and moves the face with it.
@@ -90,9 +96,9 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
 
 - **Frames:** 1 to 4 a step (a hopper's: resting, breathing, crouched, springing), 5 gathering itself or crying out, 6 and 8 the strike's two halves (a charger's gallop), 7 thrown open.
 - **Rows:** its body; what glows on it (eyes, flames, a lit heart), alone on a clear row; then both again as it is in its last stage. Paint the glow's pixels dimmer on the body row: the game lays the bright ones over them, and fades them while it stands open.
-- **Rebuild** after any edit: `python3 tools/sprites/guardian_sheet.py`.
-- **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It overwrites the strip, so once you have painted one by hand, edit the PNG only.
+- **Where blows land** follows the drawing: as wide as holds half of what is painted of it standing, so a staff or a tail does not count for much. `body` in its `boss` entry (`src/data/monsters.js`) overrules it.
+- **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It keeps a strip you have painted.
 
 ## For whoever works on the scripts
 
-`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`.
+`tools/sprites/artsrc.py` reads the monsters' palette and frames. `tools/sprites/person_full.py` and `monsters.py` build the sheets and write their layouts to `src/data/personSheet3.js` and `src/data/monsterSheet.js`. `tests/art-sources.test.mjs` checks that every style and shape the game uses has its file, in the right size, and `tools/sprites/check_art.py` (CI's Art workflow) that the committed sheets are what `art/` builds: commit the rebuilt sheets with any change to `art/`. A script that draws a sheet saves it with `artsrc.save_sheet`, so that painted work is kept.

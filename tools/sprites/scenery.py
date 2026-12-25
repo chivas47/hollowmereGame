@@ -5,6 +5,7 @@
 # code art so the file and the fallback look the same; the shadow under each is see-through. Original art.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 PAL = {
@@ -938,7 +939,7 @@ def build(path, preview=None):
             for y, row in enumerate(rows):
                 for x, ch in enumerate(row):
                     if ch != '.': img.putpixel((i * S + x, j * S + y), PAL[ch])
-    img.save(path)
+    save_sheet(img, path)
     if preview: img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(preview)
 
 if __name__ == '__main__':

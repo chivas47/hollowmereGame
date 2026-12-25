@@ -8,6 +8,7 @@
 # borders, and a soft shadow under it. Berry bushes share one bush, with berries placed on it.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 ORDER = ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral',
@@ -435,7 +436,7 @@ def build(path):
     img = Image.new('RGBA', (S * 8, S * ((len(ORDER) + 7) // 8)), (0, 0, 0, 0))
     for n, kind in enumerate(ORDER):
         for (x, y), c in frame(kind).items(): img.putpixel(((n % 8) * S + x, (n // 8) * S + y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
 
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/forage.png')

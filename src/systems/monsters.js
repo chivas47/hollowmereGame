@@ -22,6 +22,7 @@ import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
 import { drawGuardian, guardianPose, guardianReady, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS } from '../data/sprites.js';
+import { GUARDIAN_ART } from '../data/guardianSheet.js';   // 267: its width, measured from its art
 import { moveBox, blocked as solidUnder, occupied, mover } from './world.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
@@ -624,7 +625,7 @@ export function onSegment(seg, mx, my) {
 }
 // seg (v416): strike the creatures a line touches instead of a circle (a stab, stabLine).
 // 266: a guardian is as wide as it is drawn: where on it a blow from x (or from anywhere between x and x1) would land.
-export const bodyAt = (m, x, x1 = x) => { const b = MONSTERS[m.kind || 'slime'].boss?.body || 0; return Math.max(m.x - b, Math.min(m.x + b, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x)))); };
+export const bodyAt = (m, x, x1 = x) => { const b = MONSTERS[m.kind || 'slime'].boss?.body ?? GUARDIAN_ART[m.kind]?.body ?? 0; return Math.max(m.x - b, Math.min(m.x + b, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x)))); };
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null) {
   lastStrike = { crit: false, defeats: 0 };
   if (mapNow() !== slimeMap) return 0;

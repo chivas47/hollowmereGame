@@ -25,8 +25,8 @@
 //   common early and rare deep; floors above the first band take the first band's weight. spawnShare() gives the
 //   resulting odds, and tools/monster_stats.mjs prints them.
 // boss: a named guardian (systems/monsters.js spawnBoss): drawn in its own art (266, data/sprites.js GUARDIANS; until it loads,
-//   as `shape` `scale` times as big), with a health bar, boss music; body (266): px either side of its middle that your blows
-//   land on, as wide as it is drawn (what it touches is no wider for it)
+//   as `shape` `scale` times as big), with a health bar, boss music; body (267): px either side of its middle that your blows
+//   land on, only to overrule the width measured from its art (data/guardianSheet.js; what it touches is no wider for it);
 //   while it lives; each time its health falls past a share in `marks` it calls up `calls` [kind, n] round it; below
 //   `rage` of its health it moves at `rageSpeed`. callLines: what you are told at each mark (264: each begins a stage of the fight, systems/lairs.js).
 // notice: how near you come (px) before it notices you: it chases (or keeps its distance, or comes up from under
@@ -223,7 +223,7 @@ export const MONSTERS = {
   // two beetles at each health mark.
   rootgnawer: { name: 'The Rootgnawer', zones: ['lair'], tags: ['bug'], voice: 'bug', knockback: 0.2, notice: 200, lives: 'Guards the bottom of the Rootways, Hollow floor 20, until it falls.',
     ...charger({ windup: 0.6, rush: 150, time: 0.6, recover: 1.1, stun: 2 }), hp: 90, dmg: 12, speed: 18, xp: 60, color: '#9a7050',
-    boss: { scale: 2, body: 22, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLines: ['The Rootgnawer shrieks, and beetles burrow up through the floor!', 'The Rootgnawer\'s shell splits, and it digs in a frenzy! More beetles burrow up!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['beetle', 2], rage: 0.33, rageSpeed: 26, callLines: ['The Rootgnawer shrieks, and beetles burrow up through the floor!', 'The Rootgnawer\'s shell splits, and it digs in a frenzy! More beetles burrow up!'] },
     loot: [['chitin', 1, 3, 5], ['copper', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
   // v388 (roadmap 122h): the Drowned Regent, guardian of the Drowned Necropolis (Sunken Cavern floor 40, strength 180:
@@ -232,7 +232,7 @@ export const MONSTERS = {
   // rage): its hall has no pillars to back into, and at 20 it did not touch a farmer who stepped back between swings.
   drownedregent: { name: 'The Drowned Regent', zones: ['lair'], tags: ['undead'], voice: 'ghost', knockback: 0.1, notice: 220, lives: 'Guards the end of the Drowned Necropolis, Sunken Cavern floor 40, until it falls.',
     move: 'walk', gait: 'sway', hp: 1100, dmg: 30, speed: 28, xp: 300, color: '#3f6a70', glow: '#8ae0d0',
-    boss: { scale: 2, body: 10, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 39, callLines: ['The Drowned Regent sinks into the water, and shades rise where it was!', 'The Drowned Regent lifts its arms, and the black water climbs the walls!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shade', 2], rage: 0.33, rageSpeed: 39, callLines: ['The Drowned Regent sinks into the water, and shades rise where it was!', 'The Drowned Regent lifts its arms, and the black water climbs the walls!'] },
     loot: [['umbrite', 1, 6, 10], ['gold', 1, 8, 12], ['magmageode', 0.5, 1, 2]] },
 
   // v386 (roadmap 122f): the Tomb King, guardian of the Buried Streets (Sunken Cavern floor 20, strength 140: between the
@@ -240,7 +240,7 @@ export const MONSTERS = {
   // sand wraith; it calls two sand wraiths at each health mark. Beaten once, the Cavern offers floor 21 as a start.
   tombking: { name: 'The Tomb King', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.15, notice: 220, lives: 'Guards the end of the Buried Streets, Sunken Cavern floor 20, until it falls.',
     move: 'walk', gait: 'sway', hp: 900, dmg: 26, speed: 18, xp: 240, color: '#e8c870',
-    boss: { scale: 2, body: 10, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Tomb King raises its sceptre, and the dead of its court climb out of the sand!', 'The Tomb King casts down its sceptre, and the whole tomb wakes!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['wraith', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Tomb King raises its sceptre, and the dead of its court climb out of the sand!', 'The Tomb King casts down its sceptre, and the whole tomb wakes!'] },
     loot: [['umbrite', 1, 4, 8], ['gold', 1, 6, 10], ['boneshard', 0.5, 4, 8]] },
 
   // v372 (roadmap 120g): the Prism Golem, guardian of the Crystal Hollows (Hollow floor 120, the bottom of the old
@@ -248,7 +248,7 @@ export const MONSTERS = {
   // band's creatures in one, hitting a little harder; it calls two shellbacks at each health mark.
   prismgolem: { name: 'The Prism Golem', zones: ['lair'], statuses: ['prismsheen'], tags: [], voice: 'ember', knockback: 0.1, notice: 220, lives: 'Guards the bottom of the Crystal Hollows, Hollow floor 120, until it falls.',
     move: 'walk', gait: 'stomp', hp: 800, dmg: 24, speed: 16, xp: 220, color: '#b8a8e8', glow: '#f0e8ff',
-    boss: { scale: 2, body: 16, marks: [0.66, 0.33], calls: ['shellback', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Prism Golem flares, and shellbacks crawl out of the crystal!', 'Cracks of light run through the Prism Golem! Shellbacks crawl out of the crystal!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['shellback', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Prism Golem flares, and shellbacks crawl out of the crystal!', 'Cracks of light run through the Prism Golem! Shellbacks crawl out of the crystal!'] },
     loot: [['gold', 1, 4, 8], ['magmageode', 1, 1, 2], ['heartstone', 0.3, 1, 1]] },
 
   // v371 (roadmap 120f): the Ember Wyrm, guardian of the Magma Rifts (Hollow floor 100). A Hollow serpent grown long
@@ -256,7 +256,7 @@ export const MONSTERS = {
   // creatures in one, hitting a little harder than they do; it calls two spitters at each health mark.
   emberwyrm: { name: 'The Ember Wyrm', zones: ['lair'], tags: [], voice: 'ember', knockback: 0.2, notice: 220, lives: 'Guards the bottom of the Magma Rifts, Hollow floor 100, until it falls.',
     move: 'fly', gait: 'slither', hp: 650, dmg: 22, speed: 30, xp: 180, color: '#d8552a', glow: '#ffd98a',
-    boss: { scale: 2, body: 20, marks: [0.66, 0.33], calls: ['spitter', 2], rage: 0.33, rageSpeed: 42, callLines: ['The Ember Wyrm shrieks, and spitters crawl up out of the cracks!', 'The Ember Wyrm burns white, and the rifts roar back! Spitters crawl out of the fire!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['spitter', 2], rage: 0.33, rageSpeed: 42, callLines: ['The Ember Wyrm shrieks, and spitters crawl up out of the cracks!', 'The Ember Wyrm burns white, and the rifts roar back! Spitters crawl out of the fire!'] },
     loot: [['cinder', 1, 4, 8], ['gold', 1, 3, 6], ['magmageode', 0.5, 1, 1]] },
 
   // v370 (roadmap 120e): the Bone Abbot, guardian of the Bone Crypts (Hollow floor 80). A bone walker grown twice your
@@ -264,7 +264,7 @@ export const MONSTERS = {
   // little harder than they do; it raises two bone walkers at each health mark.
   boneabbot: { name: 'The Bone Abbot', zones: ['lair'], tags: ['undead'], voice: 'bone', knockback: 0.2, notice: 200, lives: 'Guards the bottom of the Bone Crypts, Hollow floor 80, until it falls.',
     move: 'walk', gait: 'sway', hp: 500, dmg: 20, speed: 18, xp: 150, color: '#d8ccb0',
-    boss: { scale: 2, body: 10, marks: [0.66, 0.33], calls: ['skeleton', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Bone Abbot strikes its staff down, and the dead climb out of the floor!', 'The Bone Abbot throws back its hood, and every candle gutters! The dead climb out!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['skeleton', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Bone Abbot strikes its staff down, and the dead climb out of the floor!', 'The Bone Abbot throws back its hood, and every candle gutters! The dead climb out!'] },
     loot: [['boneshard', 1, 8, 12], ['iron', 1, 4, 8], ['gold', 0.5, 2, 4]] },
 
   // v369 (roadmap 120d): the Rimehorn, guardian of the Frost Halls (Hollow floor 60). A stone ram grown as tall as a
@@ -272,7 +272,7 @@ export const MONSTERS = {
   // they do; on its rink its rushes skid, so baiting it into a pillar dazes it. It calls two bats at each health mark.
   rimehorn: { name: 'The Rimehorn', zones: ['lair'], tags: [], voice: 'beast', knockback: 0.1, notice: 200, lives: 'Guards the bottom of the Frost Halls, Hollow floor 60, until it falls.',
     ...charger({ windup: 0.8, rush: 160, time: 0.7, recover: 1.2, stun: 2.4 }), hp: 200, dmg: 18, speed: 16, xp: 120, color: '#b8c8d8',
-    boss: { scale: 2, body: 18, marks: [0.66, 0.33], calls: ['bat', 2], rage: 0.33, rageSpeed: 24, callLines: ['The Rimehorn bellows, and bats pour down from the frozen roof!', 'The Rimehorn rears up, and the frozen roof begins to give way!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['bat', 2], rage: 0.33, rageSpeed: 24, callLines: ['The Rimehorn bellows, and bats pour down from the frozen roof!', 'The Rimehorn rears up, and the frozen roof begins to give way!'] },
     loot: [['iron', 1, 5, 10], ['frostgeode', 1, 1, 2], ['coal', 1, 3, 6]] },
 
   // v368 (roadmap 120c): the Mossmother, guardian of the Flooded Galleries (Hollow floor 40). A moss slime grown as big
@@ -280,7 +280,7 @@ export const MONSTERS = {
   // floor-40 moss slimes, their gel), hitting a little harder; it calls two moss slimes at each health mark.
   mossmother: { name: 'The Mossmother', zones: ['lair'], tags: ['slime'], voice: 'slime', knockback: 0.2, notice: 200, lives: 'Guards the bottom of the Flooded Galleries, Hollow floor 40, until it falls.',
     move: 'hop', hp: 300, dmg: 14, speed: 20, xp: 90, color: '#7aaa4a',
-    boss: { scale: 2.5, body: 12, marks: [0.66, 0.33], calls: ['mossslime', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Mossmother shudders, and moss slimes slough off her sides!', 'The Mossmother\'s sides tear open! The whole gallery shakes as she leaps!'] },
+    boss: { scale: 2.5, marks: [0.66, 0.33], calls: ['mossslime', 2], rage: 0.33, rageSpeed: 28, callLines: ['The Mossmother shudders, and moss slimes slough off her sides!', 'The Mossmother\'s sides tear open! The whole gallery shakes as she leaps!'] },
     loot: [['gel', 1, 8, 12], ['fiber', 1, 3, 6], ['tidestone', 0.25, 1, 1]] },
 
   // Roadmap 203: the Thornback, guardian of the Briarwild's heart (data/briarwild.js). A bristle hog grown old and huge,
@@ -289,7 +289,7 @@ export const MONSTERS = {
   // of the key to the Gravewarden, so it sits between the Rootgnawer and it. It calls two hogs at each health mark.
   thornback: { name: 'The Thornback', zones: ['lair'], tags: [], voice: 'beast', knockback: 0.1, notice: 220, lives: 'Sleeps at the heart of the Briarwild, west of the Tangle, until it falls.',
     ...charger({ windup: 0.65, rush: 155, time: 0.75, recover: 1.0, stun: 2.2 }), hp: 110, dmg: 16, speed: 20, xp: 70, color: '#5a3a30',
-    boss: { scale: 2.25, body: 18, marks: [0.66, 0.33], calls: ['bristle', 2], rage: 0.33, rageSpeed: 32, callLines: ['The Thornback bellows, and its young come crashing out of the briar!', 'The Thornback\'s hide bursts into thorn! The briar thrashes all round you!'] },
+    boss: { scale: 2.25, marks: [0.66, 0.33], calls: ['bristle', 2], rage: 0.33, rageSpeed: 32, callLines: ['The Thornback bellows, and its young come crashing out of the briar!', 'The Thornback\'s hide bursts into thorn! The briar thrashes all round you!'] },
     loot: [['boneshard', 1, 3, 5], ['hardwood', 1, 4, 8], ['geode', 0.5, 1, 1]] },
 
   // v347: the Gravewarden, the chapel catacombs' guardian (data/catacombs.js CATA.boss sets where). A grave rattler
@@ -298,7 +298,7 @@ export const MONSTERS = {
   // gravewarden blade.
   gravewarden: { name: 'The Gravewarden', zones: ['lair'], tags: ['undead'], voice: 'bone', notice: 200, lives: 'Guards the sarcophagus at the heart of the chapel catacombs, under Mournfield\'s chapel.',
     move: 'walk', gait: 'sway', hp: 320, dmg: 18, speed: 20, xp: 100, color: '#cfc4a8',
-    boss: { scale: 2, body: 10, marks: [0.66, 0.33], calls: ['rattler', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Gravewarden strikes the floor, and the dead answer!', 'The Gravewarden breaks its staff across its knee, and the graves open wide!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['rattler', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Gravewarden strikes the floor, and the dead answer!', 'The Gravewarden breaks its staff across its knee, and the graves open wide!'] },
     loot: [['boneshard', 1, 6, 10], ['iron', 1, 1, 2], ['gloommote', 0.5, 1, 1]] },
 };
 

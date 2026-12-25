@@ -9,6 +9,7 @@
 # the leaf band at grey 95, trunk ones a darker brown.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 W, H = 24, 32
 LEAF = {'L': 255, 'l': 200, 'k': 140}
@@ -111,7 +112,7 @@ def build(path, preview=None):
                 # A leaf over the trunk hides it: clear the ink band under the canopy.
                 img.putpixel((stage * W + x, H + y), (0, 0, 0, 0))
             else: img.putpixel((stage * W + x, H + y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         out = Image.new('RGBA', (W * 6 * 2, H), (118, 168, 88, 255))
         for k, leafc in enumerate(((79, 148, 64), (107, 138, 58))):

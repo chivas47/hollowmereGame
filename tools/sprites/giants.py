@@ -8,6 +8,7 @@
 # outline; leaves and stems are drawn in their own greens with a darker green outline.
 import sys, math
 from PIL import Image
+from artsrc import save_sheet
 
 S = 48
 FRUIT_T = {'L': 255, 'l': 205, 'k': 160}
@@ -168,7 +169,7 @@ def build(path, preview=None):
         for (x, y), c in ink.items(): put('ink', x, y, c + (255,))
         for (x, y), a in shine.items():
             if (x, y) not in ink: put('ink', x, y, (255, 255, 255, a))
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         cols = {'pod': ('#d4e594', '#d4e594'), 'round': ('#e8862a', '#c96d1c'), 'leafy': ('#9fd46a', '#6fae45')}
         out = Image.new('RGBA', (S * 4, S), (122, 86, 54, 255))

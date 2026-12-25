@@ -6,6 +6,7 @@
 # in a darker version of the colour it borders. No ground shadow: the game's lighting engine casts it (roadmap 179).
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 S = 16
 ORDER = ['grass', 'weeds', 'stone', 'twig', 'stump', 'copperrock', 'ironrock', 'crate', 'alderstump', 'meteorite']
@@ -155,7 +156,7 @@ def build(path):
     img = Image.new('RGBA', (S * len(ORDER), S), (0, 0, 0, 0))
     for n, kind in enumerate(ORDER):
         for (x, y), c in frame(kind).items(): img.putpixel((n * S + x, y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
 
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/debris.png')

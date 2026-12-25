@@ -9,6 +9,7 @@
 # of the colour for ink. Floor pieces end on row 30 (outline on row 31); rugs are flat and get no shadow.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 W, H = 16, 32
 TONE = {'M': ('main', 255), 'm': ('main', 210), 'n': ('main', 165), 'S': ('second', 255), 's': ('second', 210), 't': ('second', 165)}
@@ -851,7 +852,7 @@ def build(path, preview=None):
     img = Image.new('RGBA', (W * len(ORDER), H * 3), (0, 0, 0, 0))
     for n, shape in enumerate(ORDER):
         for (x, y), (L, c) in frame(shape).items(): img.putpixel((n * W + x, BANDS[L] * H + y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         import re
         src = open('src/data/furniture.js').read()

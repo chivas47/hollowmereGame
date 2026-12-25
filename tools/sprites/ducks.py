@@ -9,6 +9,7 @@
 #   R breast  L flank  T tail  D under the tail  B bill  b its tip  K a foot
 import sys
 from PIL import Image
+from artsrc import save_sheet
 from birds import DEEP, EYE, LIGHT, hexc, mix
 
 S, BASE = 24, 16
@@ -73,7 +74,7 @@ def build(path, preview=None):
     for row, name in enumerate(DUCKS):
         for f in range(4):
             for (x, y), c in paint(name, f).items(): img.putpixel((f * S + x, row * S + y), c + (255,))
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (58, 127, 184, 255)); bg.alpha_composite(img)
         bg.resize((img.width * 8, img.height * 8), Image.NEAREST).save(preview)

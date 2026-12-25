@@ -14,6 +14,7 @@
 import sys
 from pathlib import Path
 from PIL import Image
+from artsrc import save_sheet
 
 S = 24
 SHAPES = {
@@ -158,7 +159,7 @@ def bird_sheet():
 
 def build(out_dir, preview=None, rebuild=False):
     birds, path = bird_sheet(), Path(out_dir) / 'birds.png'
-    if rebuild or not path.exists(): birds.save(path, optimize=True)
+    if rebuild or not path.exists(): save_sheet(birds, path, force=rebuild)
     else: print(f'Preserving existing {path}; pass --rebuild-birds to replace it.')
     if preview:
         p = Image.new('RGBA', birds.size, (122, 154, 82, 255)); p.alpha_composite(birds)

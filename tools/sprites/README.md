@@ -2,6 +2,8 @@
 
 Scripts that build fallback sheets in `assets/sprites/` (needs Python 3 with Pillow). Pixel art PNGs are definitive; the bird generator preserves an existing `birds.png` unless its explicit rebuild flag is passed. Keep the layout in `assets/sprites/README.md`.
 
+After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `art/README.md`): it tidies, rebuilds and checks everything, or changes nothing. The scripts below keep a sheet painted by hand since they drew it, unless given `--overwrite-painted`. `try_edits.py` checks all this on a copy (CI).
+
 | Sheet | Build |
 | --- | --- |
 | person3.png | `python3 tools/sprites/people.py` (188: refits the outfits and poses to `body.png`, keeping any painted by hand, then runs `person_full.py`; from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |

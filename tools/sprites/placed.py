@@ -9,6 +9,7 @@
 # bottom row; it gets a one-pixel outline in a darker version of the colour it borders and a soft shadow.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 W, H = 16, 32
 PAL = {
@@ -786,7 +787,7 @@ def build(path, preview=None):
     img = Image.new('RGBA', (W * len(ORDER), H), (0, 0, 0, 0))
     for n, kind in enumerate(ORDER):
         for (x, y), c in frame(kind).items(): img.putpixel((n * W + x, y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (118, 168, 88, 255)); bg.alpha_composite(img)
         out = Image.new('RGBA', (W * 16, H * 2))

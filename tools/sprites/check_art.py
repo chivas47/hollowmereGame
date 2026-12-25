@@ -7,6 +7,7 @@ import importlib.util, os, re, sys, tempfile
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ArtError
+import build_art
 
 def module(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{name}.py'))
@@ -25,7 +26,8 @@ def same_text(a, b, ignore=None):
 def main():
     people = module('people')
     if people.pixels(people.BODY) != people.pixels(people.FITTED):   # 188: outfits and poses still drawn over an older body
-        sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/people.py')
+        sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/build_art.py')
+    build_art.sizes()   # 267
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -41,9 +43,10 @@ def main():
         if not same_png(f'{tmp}/guardians.png', 'assets/sprites/guardians.png'): bad.append('assets/sprites/guardians.png')
         if not same_text(f'{tmp}/guardianSheet.js', 'src/data/guardianSheet.js'): bad.append('src/data/guardianSheet.js')
     if bad:
-        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with tools/sprites/people.py, monsters.py and guardian_sheet.py '
+        sys.exit('Out of step with art/: ' + ', '.join(bad) + '.\nRebuild with python3 tools/sprites/build_art.py '
                  '(art/README.md). If a sheet was edited directly, make the edit in art/ instead: a rebuild would undo it.')
     print('Sheets match art/.')
 
 if __name__ == '__main__':
-    main()
+    try: main()
+    except ArtError as e: sys.exit(f'art error: {e}')

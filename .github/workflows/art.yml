@@ -1,15 +1,15 @@
-# The people and monster sheets match the editable art they are built from (art/README.md). Fails when art/ was
+# The people, monster and guardian sheets match the editable art they are built from (art/README.md). Fails when art/ was
 # changed without rebuilding, or a sheet was edited directly (the next rebuild would undo that edit).
 name: Art
 
 on:
   pull_request:
-    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3-*.png', 'assets/sprites/monsters.png', 'assets/sprites/guardians.png',
-            'src/data/personSheet3.js', 'src/data/monsterSheet.js', 'src/data/guardianSheet.js', '.github/workflows/art.yml']
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/**', 'src/data/personSheet3.js', 'src/data/monsterSheet.js',
+            'src/data/guardianSheet.js', '.github/workflows/art.yml']
   push:
     branches: [main]
-    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/person3-*.png', 'assets/sprites/monsters.png', 'assets/sprites/guardians.png',
-            'src/data/personSheet3.js', 'src/data/monsterSheet.js', 'src/data/guardianSheet.js', '.github/workflows/art.yml']
+    paths: ['art/**', 'tools/sprites/**', 'assets/sprites/**', 'src/data/personSheet3.js', 'src/data/monsterSheet.js',
+            'src/data/guardianSheet.js', '.github/workflows/art.yml']
 
 permissions:
   contents: read
@@ -24,3 +24,4 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow
       - run: python3 tools/sprites/check_art.py
+      - run: python3 tools/sprites/try_edits.py   # 267: ordinary edits still build

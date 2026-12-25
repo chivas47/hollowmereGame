@@ -9,6 +9,7 @@
 # colour. Outlines are worked out, darker than the colour they edge.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 INK = {'K': '#2b211a', 'O': '#e0a030', 'o': '#b07020', 'L': '#a06a3a', 'E': '#f4ead2', 'P': '#e2a0a0', 'p': '#c07878',
        'G': '#6aa444', 'g': '#4f8a34', 'H': '#d9c9a0', 'R': '#c8505a', 'F': '#3b3430', 'f': '#5a4e46',
@@ -114,5 +115,5 @@ def pen_sheet():
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '--rebuild-penstock']
-    if '--rebuild-penstock' in sys.argv: pen_sheet().save(f"{args[0] if args else 'assets/sprites'}/penstock.png", optimize=True)
+    if '--rebuild-penstock' in sys.argv: save_sheet(pen_sheet(), f"{args[0] if args else 'assets/sprites'}/penstock.png", force=True)
     else: print('Preserving penstock.png; pass --rebuild-penstock to replace it.')

@@ -9,6 +9,7 @@
 import sys
 from functools import lru_cache
 from PIL import Image
+from artsrc import save_sheet
 
 S = 24
 KINDS = ['chicken', 'duck', 'rabbit', 'mossback', 'cow', 'goat', 'sheep', 'pig', 'strider']
@@ -257,7 +258,7 @@ def build(path, preview=None):
             f = frame(kind, step)
             sheet.paste(f, (step * S, row * S))
             sheet.paste(f.transpose(Image.FLIP_LEFT_RIGHT), ((2 + step) * S, row * S))
-    sheet.save(path, optimize=True)
+    save_sheet(sheet, path)
     if preview:
         bg = Image.new('RGBA', sheet.size, (118, 168, 88, 255)); bg.alpha_composite(sheet)
         bg.resize((sheet.width * 6, sheet.height * 6), Image.NEAREST).save(preview)

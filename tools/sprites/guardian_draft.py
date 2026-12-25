@@ -1,12 +1,13 @@
 # Drafts the guardians' art, art/guardians/<kind>.png (art/README.md "Guardians"), from the designs in guardians/:
 #   python3 tools/sprites/guardian_draft.py [kind ...] [--preview out.png]
 # Each strip is COLS frames wide (four of a step, gathering, striking, thrown open, the strike's other half) and four rows deep: the body, its
-# glow, then both again as it is in its last stage. A strip painted by hand since is overwritten: name the kinds to draw.
+# glow, then both again as it is in its last stage. A strip painted by hand since is kept (artsrc.save_sheet).
 import importlib, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guardians.paint import Canvas, Pose, W, H
+from artsrc import save_sheet
 
 COLS, OUT = 8, 'art/guardians'
 KINDS = ['rootgnawer', 'mossmother', 'rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden']
@@ -18,8 +19,7 @@ def draft(kind):
             c = Canvas(M.LINE); M.draw(c, Pose(f, bool(last))); body, lit = c.done()
             for row, layer in enumerate((body, lit)):
                 for (x, y), col in layer.items(): img.putpixel((f * W + x, (last * 2 + row) * H + y), col + (255,))
-    os.makedirs(OUT, exist_ok=True); img.save(f'{OUT}/{kind}.png', optimize=True)
-    return kind
+    return kind, img
 
 def preview(kinds, path, zoom=2):
     out = Image.new('RGBA', (W * COLS, H * 2 * len(kinds)), (59, 52, 48, 255))
@@ -33,5 +33,7 @@ if __name__ == '__main__':
     if '--preview' in args: i = args.index('--preview'); path = args[i + 1]; del args[i:i + 2]
     kinds = args or KINDS
     if set(kinds) - set(KINDS): sys.exit(f'no such guardian: {set(kinds) - set(KINDS)}')
-    with ProcessPoolExecutor() as pool: print(*pool.map(draft, kinds))
+    with ProcessPoolExecutor() as pool: strips = list(pool.map(draft, kinds))
+    os.makedirs(OUT, exist_ok=True)
+    for kind, img in strips: save_sheet(img, f'{OUT}/{kind}.png')
     if path: preview(kinds, path)

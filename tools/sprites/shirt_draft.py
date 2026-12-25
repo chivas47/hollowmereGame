@@ -52,7 +52,7 @@ SHIRTS = {
         'front': ['mhl....lhm', 'mlhm..mhlm', 'dhlmhlmlhd', 'dlhlmhhhld', 'dmlhmhlmld', '.mhl..lhm.'],
         'back':  ['mhllllllhm', 'mlhhmmlhlm', 'dmlhhmmlhd', 'dhmlhhmmld', 'dlhmllhhmd', '.mlhmmhlm.']},
 }
-PAINTED = {c: v[0] for c, v in P.SPLIT.PAINT.items() if v[1] == 'shirt'}   # the body's shirt by letter: d line, c dark, C the colour, L lit
+# the body's shirt by letter (person3_split.letter): d line, c dark, C the colour, L lit
 SHADE = {'d': 'o', 'c': 'd', 'C': 'm', 'L': 'l'}
 SLEEVED = {'d': 'e', 'c': 'c', 'C': 'C', 'L': 'C'}
 
@@ -73,7 +73,7 @@ def draw(s, im, view, dy, seated):
     """a shirt's rows (SHIRTS) or a jacket's (jacket_draft.JACKETS) laid over one frame"""
     colour = {**dict(zip('odmlh', s['ramp'])), **FIXED, **SLEEVE}
     pt = OUTFITS.parts(im, view, dy)
-    cloth = {q: PAINTED[im.getpixel(q)[:3]] for q, k in pt.items() if k == 'shirt'}
+    cloth = {q: P.SPLIT.letter(im.getpixel(q), 'shirt') for q, k in pt.items() if k == 'shirt'}
     hand = {q for q, k in pt.items() if k == 'skin' and q[1] >= OUTFITS.NECK + dy + 2}
     legs = [q for q, k in pt.items() if k == 'pants']
     n, w = OUTFITS.NECK + dy, min(y for _, y in legs)

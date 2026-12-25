@@ -8,6 +8,7 @@
 # can's blue, L leather. Every silhouette gets an outline in a darker version of the colour it borders.
 import sys
 from PIL import Image
+from artsrc import save_sheet
 
 PAL = {'H': '#d9a46a', 'W': '#a5753f', 'w': '#8a5a32', 'V': '#5c371e',
        'S': '#f4f7fa', 'M': '#c9d0d7', 'm': '#9aa3ab', 'n': '#6f7a84',
@@ -268,7 +269,7 @@ def build(path, preview=None):
     for n, kind in enumerate(ORDER):
         for t in range(ROWS):
             for (x, y), c in frame(kind, t).items(): img.putpixel((n * 16 + x, t * 16 + y), c)
-    img.save(path, optimize=True)
+    save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (90, 74, 60, 255)); bg.alpha_composite(img)
         bg.resize((img.width * 8, img.height * 8), Image.NEAREST).save(preview)

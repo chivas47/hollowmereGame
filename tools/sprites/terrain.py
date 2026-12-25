@@ -5,6 +5,7 @@
 # Colours come from PAL in src/data/seasons.js. Usage: python3 tools/sprites/terrain.py assets/sprites
 import re, sys, random
 from PIL import Image
+from artsrc import save_sheet
 S = 16
 OUT = sys.argv[1]
 src = open('src/data/seasons.js').read()
@@ -124,7 +125,7 @@ for season in ['Spring', 'Summer', 'Autumn', 'Winter']:
             tex = ground(name, base, p, 1000 + v * 13 + b)
             for x in range(S):
                 for y in range(S): img.putpixel((b * 64 + v * S + x, 64 + y), tex[y][x])
-    img.save(f'{OUT}/terrain-{season.lower()}.png', optimize=True)
+    save_sheet(img, f'{OUT}/terrain-{season.lower()}.png')
 
 # soil.png (v221): tilled soil, the same layout as a terrain block: dry (block 0) and watered (block 1), not seasonal.
 # Ridges every 4 rows (a lit crest, the soil, a furrow in shadow) so the tiles join at any offset, clods with a lit top,
@@ -155,7 +156,7 @@ for b, (base, crest, furrow, edge, wet) in enumerate(SOIL):
     for v in range(4):
         for x in range(S):
             for y in range(S): img.putpixel((b * 64 + v * S + x, 64 + y), tex(x, y, v + 1))
-img.save(f'{OUT}/soil.png', optimize=True)
+save_sheet(img, f'{OUT}/soil.png')
 
 # cave-<theme>.png (v221): cave ground per theme, full colour, two blocks in the terrain layout: floor (the base: only
 # its full tiles are used) and wall (16 corner tiles over the floor). Colours come from CAVE_COLS in src/render/tiles.js
@@ -450,4 +451,4 @@ for theme, fl, wl in re.findall(r"(\w+): +\{ floor: \[([^\]]*)\], wall: \[([^\]]
         t = wall_tex(theme, wall, 4000 + v)
         for x in range(S):
             for y in range(S): img.putpixel((64 + v * S + x, 64 + y), t[y][x])
-    img.save(f'{OUT}/cave-{theme}.png', optimize=True)
+    save_sheet(img, f'{OUT}/cave-{theme}.png')
