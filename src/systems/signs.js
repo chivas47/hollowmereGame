@@ -11,6 +11,7 @@ import { SIGNS, SIGN } from '../data/signs.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 // Only on open ground, so a sign never covers a door, a path or anything placed.
 function apply() {
@@ -55,7 +56,7 @@ function drawNotice(c, X, Y, snow) {
 addEntities(() => {
   const list = SIGNS[mapNow()];
   if (!list) return [];
-  const snow = today().season === 'Winter';
+  const snow = seasonIn(mapNow(), today().season) === 'Winter';
   return list.filter((s) => MAPS[mapNow()].grid[s.y][s.x] === SIGN).map((s) => ({
     y: s.y * T + 14,
     draw: (c) => (s.kind === 'notice' ? drawNotice(c, s.x * T, s.y * T, snow) : drawPost(c, s.x * T, s.y * T, s, snow)),

@@ -13,6 +13,7 @@ import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeat
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
 import { rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 const wet = (w) => RAIN_WEATHERS.includes(w);
 // Washing is out: a dry day, in the daytime.
@@ -50,7 +51,7 @@ const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 
 // Puddles, on the ground under everyone.
 addLayer(6, (c) => {
-  if (!outdoors() || today().season === 'Winter' || !puddly(G.S.weather, G.S.lastWeather, G.S.time)) return;
+  if (!outdoors() || seasonIn(mapNow(), today().season) === 'Winter' || !puddly(G.S.weather, G.S.lastWeather, G.S.time)) return;
   const t = performance.now() / 1000, raining = wet(G.S.weather);
   for (const p of puddlesOn(mapNow())) drawPuddle(c, p.x, p.y, p.w, raining ? ((t / PUDDLES.rings + p.beat) % 1) : null);
 });

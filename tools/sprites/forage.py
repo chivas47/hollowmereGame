@@ -14,7 +14,7 @@ S = 16
 ORDER = ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral',
          'urchin', 'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch',
          'frostberry', 'dandelion', 'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble',
-         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell']
+         'woodear', 'glademint', 'trackpoppy', 'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'milkhusk', 'firewort', 'moonorchid']
 BASE = {'G': '#8fd06a', 'g': '#5da34a', 'd': '#3f7a3a', 'T': '#9a6a3c', 't': '#6b4a2b', 'W': '#f6eedc', 'w': '#d8ccb0'}
 
 LEEK = [
@@ -153,6 +153,47 @@ ART = {
     '.PPYYBBVVvv.',
     '...YYBVVv...',
     '....vvvv....',
+  ]),
+  # 268: the island
+  'milkhusk': ({'B': '#9a6a3c', 'b': '#6e4826', 'H': '#c89a62', 'k': '#33200f'}, 3, 3, [
+    '...HHBB...',
+    '.HHHBBBBb.',
+    '.HHBBbBBb.',
+    'HHBBBBBBbb',
+    'HBBbBBkBkb',
+    'BBBBBBBBbb',
+    'BbBBBBBkbb',
+    '.BBBbBBbb.',
+    '.BBBBBbbb.',
+    '...bbbb...',
+  ]),
+  'firewort': ({'R': '#dca25a', 'r': '#b0713a', 'H': '#f2cc8a', 'P': '#e2705a'}, 2, 2, [
+    '.....g......',
+    '...G.g..G...',
+    '...gGg.Gg...',
+    '....ggGg....',
+    '.PHHRgRRP...',
+    'PHRRRRRRRr..',
+    '.RrRRrRRRRP.',
+    '..RRRRRrRRr.',
+    '.RRr..RRRr..',
+    '.HRr...RRRP.',
+    '..rr....rr..',
+  ]),
+  'moonorchid': ({'P': '#dcd0ff', 'p': '#a894e4', 'H': '#ffffff', 'Y': '#f0c860', 'V': '#8a6ad0'}, 3, 1, [
+    '....PP....',
+    '.pP.HP.Pp.',
+    'pPPPHPPPPp',
+    'pPPPYYPPPp',
+    '.pPPYVPPp.',
+    '..pPVVPp..',
+    '...PPPp...',
+    '....pg....',
+    '....g.....',
+    '.GG.g..Gg.',
+    '..GGg.Gg..',
+    '...Gggg...',
+    '....gd....',
   ]),
   'coral': ({'P': '#e9767f', 'p': '#c2525d', 'H': '#f8bcc2'}, 2, 4, [
     '.Hp.......pp',

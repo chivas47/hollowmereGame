@@ -16,6 +16,7 @@ import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
 import { CATA, BARROW, cataGrid, barrowGrid } from './catacombs.js';   // 97c
 import { NIGHT_LIGHTS } from './atmosphere.js';
+import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 268
 import { TILE, SOLID } from './tiles.js';
 
 // v156 (roadmap 75g): a map's size in tiles, read from its grid, so a map can be larger than the screen (W x H).
@@ -256,17 +257,18 @@ function townGrid() {
 }
 
 // v65: the island: a beach and dock in the south, a farm plot (tillable g) in the middle, a pond to fill the can.
+// 268: this is its landing, the north-west corner; data/isle.js grows the rest from it, east and south.
 function islandGrid() {
-  const m = emptyGrid();
-  fill(m, 0, 0, W - 1, 0, TILE.tree); fill(m, 0, 0, 0, H - 1, TILE.tree); fill(m, W - 1, 0, W - 1, H - 1, TILE.tree);
-  fill(m, 0, 12, W - 1, 13, TILE.sand); fill(m, 0, 14, W - 1, H - 1, TILE.water);
+  const m = emptyGrid(ISLE.w, ISLE.h), E = 22;   // the landing's last column
+  fill(m, 0, 0, ISLE.w - 1, 0, TILE.tree); fill(m, 0, 0, 0, 13, TILE.tree);
+  growIsle(m);
+  fill(m, 0, 12, E, 13, TILE.sand);
   fill(m, 11, 12, 11, 13, TILE.path); fill(m, 11, 14, 11, 15, PIER); moor(m, MOORED.island);
   fill(m, 4, 3, 17, 8, TILE.grass);
   fill(m, 19, 3, 21, 5, TILE.water);
-  fill(m, 4, 10, 18, 10, TILE.path); fill(m, 11, 9, 11, 11, TILE.path);
-  put(m, [[2, 2], [2, 9], [20, 8], [3, 11]], TILE.tree);
+  fill(m, 4, 10, E, 10, TILE.path); fill(m, 11, 9, 11, 11, TILE.path);
+  put(m, [[2, 2], [2, 9], [20, 8]], TILE.tree);
   m[9][14] = TILE.islandTrader;                                  // v66: the island trader's table
-  fill(m, 19, 10, 22, 10, TILE.path); m[10][23] = TILE.islandBridge;   // v66: the old bridge east to the dig site
   m[1][12] = TILE.peakMouth; m[2][12] = TILE.path;                  // v67: the way up the Smoke Peak
   put(m, [[13, 13], [18, 13], [15, 12]], TILE.shell);      // v67: the puzzles: shells, basins, the altar, the lantern
   put(m, [[2, 4], [2, 6], [2, 8]], TILE.basin);
@@ -274,13 +276,12 @@ function islandGrid() {
   return m;
 }
 
-// v66: the dig site east of the island: sand, old trenches, the bridge back west (6).
+// v66: the dig site east of the island: sand, old trenches, the bridge back west (6). 268: grown east and south.
 function digsiteGrid() {
-  const m = emptyGrid();
-  fill(m, 0, 0, W - 1, 0, TILE.tree); fill(m, 0, H - 1, W - 1, H - 1, TILE.tree); fill(m, W - 1, 0, W - 1, H - 1, TILE.tree); fill(m, 0, 0, 0, H - 1, TILE.tree);
+  const { w, h } = DIGS, m = emptyGrid(w, h);
   m[10][0] = TILE.islandBridge; fill(m, 1, 10, 4, 10, TILE.path);
   put(m, [[6, 3], [12, 2], [19, 4], [17, 12], [7, 13]], TILE.rock);
-  return m;
+  return growDigs(m);
 }
 
 // v64: the dunes, a coach ride from town once the old wing is restored. 0 the coach stop, 1 the Oasis, 2 the casino,
@@ -465,11 +466,12 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
+    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 268: warm: its season is always summer (data/weather.js seasonIn)
+    objects: [{ art: 'boat', ...MOORED.island }, { art: 'table', x: 14, y: 9 }],
     exits: {},
   },
   digsite: {   // v66
-    name: 'The dig site', salt: 37, grid: digsiteGrid(), ground: TILE.sand, dry: true, objects: [],
+    name: 'The dig site', salt: 37, grid: digsiteGrid(), ground: TILE.sand, dry: true, warm: true, palms: true, objects: [],
     exits: {},
   },
   desert: {   // v64

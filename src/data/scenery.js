@@ -22,7 +22,7 @@ export const BIOMES = {
 };
 
 // Per map: the biome, rate (share of open tiles with cover) and patch. keepOff: [x0, y0, x1, y1] boxes left bare
-// (the island's farm plot).
+// (the island's farm plot). sand: the biome of its sand, where that is not its ground (268).
 export const COVER = {
   wilds:    { biome: 'meadow', rate: 0.22, patch: 0.6 },
   village:  { biome: 'lane', rate: 0.14, patch: 0.7 },
@@ -40,7 +40,7 @@ export const COVER = {
   tangle:   { biome: 'woods', rate: 0.34, patch: 0.4 },
   briarwild: { biome: 'woods', rate: 0.36, patch: 0.4 },   // 203
   mournfield: { biome: 'highland', rate: 0.14, patch: 0.6 },
-  island:   { biome: 'tropic', rate: 0.25, patch: 0.5, keepOff: [[4, 3, 17, 8]] },
+  island:   { biome: 'tropic', rate: 0.25, patch: 0.5, sand: 'shore', keepOff: [[4, 3, 17, 8], [1, 11, 22, 13]] },
 };
 
 // Props, solid, each on an open tile of its map ([kind, x, y]). Tile letters are in PROP_TILES; the art is in
@@ -97,6 +97,10 @@ export const PROPS = {
     ['boulder', 3, 21], ['bush', 15, 21], ['bush', 38, 21],
     ['tree', 28, 21], ['tree', 33, 10], ['tree', 10, 7],
   ],
+  island: [   // 268: off the landing, which is the farm's
+    ['boulder', 30, 36], ['boulder', 24, 32], ['boulder', 19, 37], ['boulder', 45, 38], ['boulder', 55, 29], ['stump', 37, 17], ['bush', 32, 5], ['bush', 45, 3],
+    ['bush', 48, 8], ['boulder', 56, 6], ['bush', 40, 27], ['stump', 35, 27], ['barrels', 38, 16], ['bush', 46, 22], ['bush', 52, 22], ['bush', 54, 21], ['boulder', 57, 13], ['bush', 36, 5], ['bush', 44, 5], ['stump', 43, 27]],
+  digsite: [['boulder', 25, 4], ['barrels', 8, 7], ['boulder', 23, 19], ['boulder', 31, 20], ['stump', 14, 5]],
   wilds: [['bush', 1, 2], ['stump', 4, 7], ['bush', 2, 10], ['boulder', 6, 12], ['bush', 13, 14], ['bush', 20, 14], ['stump', 22, 10]],
   forest: [['bush', 5, 2], ['stump', 16, 3], ['bush', 21, 5], ['boulder', 5, 10], ['stump', 17, 13], ['bush', 20, 12], ['bush', 3, 4]],
   railway: [['bush', 2, 1], ['woodpile', 11, 4], ['boulder', 17, 2], ['bush', 22, 4], ['bush', 2, 10], ['boulder', 12, 12], ['bush', 19, 13]],
@@ -108,7 +112,7 @@ export const FOOTBRIDGE = TILE.footbridge;
 
 // 205: streets paved with cobbles, boxes [x0, y0, x1, y1] by map: the paths inside them get stones (render/scenery.js).
 // The park's walks, the yard and the back lane stay earth and gravel.
-export const PAVED = { town: [[0, 7, 39, 8], [10, 3, 10, 13], [11, 9, 13, 11], [2, 12, 30, 12], [8, 3, 9, 6]] };
+export const PAVED = { town: [[0, 7, 39, 8], [10, 3, 10, 13], [11, 9, 13, 11], [2, 12, 30, 12], [8, 3, 9, 6]], island: [[46, 16, 52, 19], [49, 21, 49, 23]] };   // 268: the Pilots' Court
 export const paved = (mapId, x, y) => (PAVED[mapId] || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
 
 // 205: every prop in the village and the town can be looked at (systems/sights.js). PROP_NOTES says what a particular
@@ -131,6 +135,13 @@ export const PROP_WORDS = {
   flowerbed: { any: ['A flower bed edged with river stones, no two alike.', 'The bed is planted in rows by height, like a school photograph.'], Winter: ['The bed is dug over and asleep. Little sticks mark where everything will be.'] },
 };
 export const PROP_NOTES = {
+  island: {
+    '38,16': 'Barrels marked ROOK AND SON, SALT PORK. Something with a beak has been at the lids, and thought better of it.',
+    '55,29': 'A black boulder thrown here by the mountain, a very long time ago. You look up at the smoke, just to check.',
+  },
+  digsite: {
+    '8,7': 'A barrel of brushes, all sizes, and a crate of labels. Every label says: PROBABLY A PLATE.',
+  },
   beach: {
     '2,8': 'The rock by the water. Its seaward side is a city of limpets, and one of them has just moved.',
     '5,5': 'Rook\'s stores: tar in the barrel, nails in the crate, a sandwich on the lid from some time ago.',

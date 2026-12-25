@@ -5,6 +5,7 @@ import { r, rng } from './pixel.js';
 import { Brush } from './brush.js';
 import { PIER, SEA_ROCK } from '../data/beach.js';
 import { TILE } from '../data/tiles.js';
+import { ISLE_SHORE } from './isle.js';
 
 const is = (p, x, y, t) => p.grid?.[y]?.[x] === t;
 const onLand = (p, x, y) => [TILE.path, TILE.grass, TILE.sand].includes(p.grid?.[y]?.[x]);   // 215: the mere's dock comes ashore at its south end
@@ -46,7 +47,7 @@ function seaRock(g, x, y, p) {
   stones[k].paint(g, X, Y);
   r(g, X + 2, Y + 22, 16, 1, 'rgba(232,246,250,.85)'); r(g, X, Y + 21, 3, 1, 'rgba(232,246,250,.7)'); r(g, X + 17, Y + 21, 3, 1, 'rgba(232,246,250,.7)'); r(g, X + 5, Y + 23, 9, 1, 'rgba(232,246,250,.4)');
 }
-export const SHORE_ART = { [PIER]: pier, [SEA_ROCK]: seaRock };
+export const SHORE_ART = { [PIER]: pier, [SEA_ROCK]: seaRock, ...ISLE_SHORE };   // 268
 
 // How far (px, 0 to 255) each pixel of a w x h map is from the nearest one where `to` is true, near enough: two passes.
 export function distances(w, h, to) {

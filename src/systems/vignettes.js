@@ -14,6 +14,7 @@ import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
 import { fireLit } from './shore.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 // Only on open ground, so a story never covers a door, a path or anything placed.
 function apply() {
@@ -46,7 +47,7 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   if (!v) return false;
   const more = [];
   emit('sight:read', { v, mapId, say: (s) => more.push(s) });   // 205: what the town's sights add
-  notify([words(v), ...more].join(' '));
+  notify([words(v, seasonIn(mapId, today().season)), ...more].join(' '));
   return true;
 });
 
@@ -171,7 +172,7 @@ const ART = {
 addEntities(() => {
   const list = VIGNETTES[mapNow()];
   if (!list) return [];
-  const s = today().season;
+  const s = seasonIn(mapNow(), today().season);
   return list.filter((v) => isTile(MAPS[mapNow()].grid[feetOf(v)[0][1]][feetOf(v)[0][0]])).map((v) => ({
     y: v.y * T + 14,
     ...(CURIOS[v.art] ? { shadow: feetOf(v).length === (v.w || 1) ? { x: v.x * T + (v.w || 1) * 8, y: v.y * T + 14, w: (v.w || 1) * 14, h: CURIOS[v.art].tall * 0.7, a: 1 } : feetOf(v).map(([x, y]) => ({ x: x * T + 8, y: y * T + 14, w: 12, h: 26, a: 1 })) } : {}),

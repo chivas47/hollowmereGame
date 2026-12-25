@@ -9,7 +9,7 @@ import { addLayer } from '../core/registry.js';
 import { dateParts } from '../core/time.js';
 import { FESTIVALS } from '../data/festivals.js';
 import { MAPS } from '../data/maps.js';
-import { WEATHER, ODDS, LIGHTNING, MIST, underSky } from '../data/weather.js';
+import { WEATHER, ODDS, LIGHTNING, MIST, underSky, skyIn } from '../data/weather.js';
 import { r } from '../render/pixel.js';
 
 export const weatherNow = () => WEATHER[G.S.weather] || WEATHER.sun;
@@ -75,7 +75,7 @@ const MIST_BANK = [[22, 0.06], [36, 0.1], [45, 0.14], [45, 0.16], [38, 0.12], [2
 // Drop places over the far view's 384 x 256 px, wrapped to the view's own size as they fall (v289).
 const drops = Array.from({ length: 140 }, (_, i) => ({ x: (i * 97) % 384, y: (i * 53) % 256, s: 0.8 + ((i * 37) % 10) / 20 }));
 addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z): the night darkens the rain
-  const S = me(), kind = S.weather;
+  const S = me(), kind = skyIn(mapNow(), S.weather);
   if (!underSky(mapNow()) || kind === 'sun' || !WEATHER[kind]) return;
   const v = visible(), t = performance.now() / 1000, w = v.w, h = v.h;   // v289: the view's size (the near camera is smaller)
   c.save(); c.translate(v.x, v.y);   // v156: weather falls over the screen, wherever the camera is

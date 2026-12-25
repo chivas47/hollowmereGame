@@ -47,6 +47,10 @@ export const FORAGE = {
   glademint:  { name: 'Glade mint',     sell: 60,  season: 'all', area: 'grove' },
   trackpoppy: { name: 'Track poppy',    sell: 45,  season: 'all', area: 'railway' },
   cinderberry:{ name: 'Cinder berry',   sell: 60,  season: 'Summer', area: 'railway' },
+  // 268: the island's jungle, all year (Stardew's island: coconut 100g, ginger 60g; the orchid by its summer flowers, 80g).
+  milkhusk:   { name: 'Milk husk',      sell: 100, season: 'all', area: 'island' },
+  firewort:   { name: 'Firewort root',  sell: 60,  season: 'all', area: 'island' },
+  moonorchid: { name: 'Moon orchid',    sell: 80,  season: 'all', area: 'island' },
   // Only on Silvermist days (systems/weather.js), never in the daily spawn.
   mistlily:  { name: 'Mist lily',   sell: 90,  season: null },
 };

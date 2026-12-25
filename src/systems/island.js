@@ -6,6 +6,7 @@ import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
 import { BOAT } from '../data/island.js';
+import { LOG } from '../data/isle.js';
 import { fmtTime } from '../core/time.js';
 import { playCutscene } from './cutscene.js';
 import { TILE } from '../data/tiles.js';
@@ -22,10 +23,12 @@ export function repairBoat() {
   return true;
 }
 export const boatRunning = () => G.S.time >= BOAT.from && G.S.time < BOAT.to;
+// 268: Rook's father never charged the ones he liked; with his whole log found, neither does Rook.
+export const fare = () => (G.S.isle.log.length >= LOG.length ? 0 : BOAT.fare);
 export function sail() {
   const S = me();
-  if (!S.boatFixed || !boatRunning() || S.gold < BOAT.fare) return false;
-  S.gold -= BOAT.fare;
+  if (!S.boatFixed || !boatRunning() || S.gold < fare()) return false;
+  S.gold -= fare();
   placePlayer('island', 11, 13, 'up'); emit('map:changed', 'island');
   notify('Spray, gulls and a long green coast. Rook ties up at the island dock. "I\'ll be here when you want to go back."');
   changed();

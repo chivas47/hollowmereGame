@@ -2,6 +2,7 @@
 // Tavi shows you what the valley has lost and asks which you would bring back; that one becomes the journal's tracked
 // objective, with how far along it is. The morning after one comes true Tavi asks again. Nothing new is saved: the scene is
 // in G.S.cutscenes, the choice in G.S.journal.track ('hope:<id>'), progress is read from the save.
+import { MAPS } from '../data/maps.js';
 import { G, me } from '../core/game.js';
 import { on, changed } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
@@ -73,7 +74,7 @@ export function askHopes(done = null) {
 
 on('day:start', () => {
   const S = G.S;
-  if (!S.firstWeek?.arrived || S.day < HOPES_DAY) return;
+  if (!S.firstWeek?.arrived || S.day < HOPES_DAY || MAPS[S.map]?.bed) return;   // 268: not on a morning you wake away from home
   if (!seen('hopes')) { askHopes(); return; }
   // Came true yesterday (the story's log keeps the day): ask what next, unless you are already after something else.
   const h = HOPES.find((x) => S.journal.story[x.id] === S.day - 1);

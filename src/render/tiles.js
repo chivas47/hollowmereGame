@@ -22,10 +22,12 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART } from './graveyard.js';   // 204
+import { ISLE_ART } from './isle.js';   // 268
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 import { TILE, tilesWith } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 const SNOW = '#f2f6f8';
 
@@ -181,11 +183,11 @@ const TREE_CROWNS = [
 const stamps = new Map();
 export function treeStamp(x, y, p) {
   const R = rng(x * 71 + y * 313), c = Math.floor(R() * 3), flip = R() < 0.5;
-  const key = `${c}${flip ? 'f' : ''}|${p.trl}|${p.tr}|${p.trd}|${p.snow ? 1 : 0}`;
+  const palm = p.palm && c < 2, key = `${palm ? 'p' : ''}${c}${flip ? 'f' : ''}|${p.trl}|${p.tr}|${p.trd}|${p.snow ? 1 : 0}`;
   let cv = stamps.get(key);
   if (!cv) {
     cv = Object.assign(document.createElement('canvas'), { width: T, height: T });
-    paintTree(cv.getContext('2d'), 0, 0, TREE_CROWNS[c], flip, p);
+    if (palm) paintPalm(cv.getContext('2d'), c, flip, p); else paintTree(cv.getContext('2d'), 0, 0, TREE_CROWNS[c], flip, p);
     if (stamps.size > 96) stamps.delete(stamps.keys().next().value);
     stamps.set(key, cv);
   }
@@ -200,6 +202,19 @@ function paintTree(g, X, Y, crown, flip, p) {
   for (const [cx, cy] of crown.edge) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, line);
   r(g, X + 3, Y + 11, 10, 1, 'rgba(0,0,0,.18)');
   if (p.snow) for (const [cx, cy, v] of crown.g) if (v === 'L' && cy < 8) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, cy < 3 || (cx + cy) % 3 ? SNOW : '#d6e2ea');
+}
+
+// 268: a small palm: a leaning ringed trunk and drooping fronds, the crown in the rows that sway (0 to 11).
+const FRONDS = [[[8, 4, 2, 2, 0, 6], [8, 4, 13, 2, 15, 7], [8, 4, 4, 6, 2, 10], [8, 4, 12, 7, 13, 11], [8, 4, 7, 1, 5, 0], [8, 4, 10, 1, 12, 0]],
+  [[7, 5, 3, 2, 1, 5], [7, 5, 12, 3, 15, 6], [7, 5, 3, 6, 1, 10], [7, 5, 10, 7, 12, 11], [7, 5, 8, 2, 9, 0], [7, 5, 6, 8, 6, 11]]];
+function paintPalm(g, c, flip, p) {
+  const dot = (x, y, w, h, k) => r(g, flip ? 16 - x - w : x, y, w, h, k), line = tone(p.trd, 0.55);
+  dot(5, 14, 7, 1, 'rgba(0,0,0,.25)');
+  for (let y = 5; y < 15; y++) { const x = Math.round(8 - (y - 5) * 0.18); dot(x - 1, y, 4, 1, '#4a3620'); dot(x, y, 2, 1, y % 3 ? '#a08258' : '#7a5e3c'); }
+  const px = (x, y, k) => dot(Math.round(x), Math.round(y), 1, 1, k), arc = (f, fn) => { for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t; fn(u * u * f[0] + 2 * u * t * f[2] + t * t * f[4], u * u * f[1] + 2 * u * t * f[3] + t * t * f[5], t); } };
+  for (const f of FRONDS[c]) arc(f, (x, y) => { px(x, y + 1, line); px(x + 1, y + 1, line); px(x - 1, y, line); });
+  for (const f of FRONDS[c]) arc(f, (x, y, t) => { px(x, y + 1, p.trd); px(x + 1, y, p.tr); px(x, y, t < 0.7 ? p.trl : p.tr); });
+  dot(7, 5, 2, 2, '#8a5a30'); dot(7, 5, 1, 1, '#c08a50');
 }
 
 export function drawWater(g, x, y, p) {
@@ -816,7 +831,7 @@ export function buildingBase(o, grid) {
 addEntities(() => {
   const map = MAPS[mapNow()];
   if (!map?.objects?.length || map.base || map.plan) return [];   // outdoors only: rooms have no roofs to pass behind
-  const p = { ...PAL[today().season], season: today().season, grid: map.grid };
+  const season = seasonIn(mapNow(), today().season), p = { ...PAL[season], season, grid: map.grid };
   return map.objects.flatMap((o) => {
     const y = buildingBase(o, map.grid);
     return y === null ? [] : [{ y, draw: (g) => drawBuilding(g, p, o) }];
@@ -1503,6 +1518,7 @@ export const PROP_ART = {
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
+  ...ISLE_ART,   // 268
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
 // The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
@@ -1515,6 +1531,7 @@ function propGround(t, g, x, y, p) {
   else if (k === 'floor') drawCaveFloor(g, x, y, t === TILE.crate ? undefined : p);   // the farm cave's crate: always rock
   else if (k === 'sand') drawSand(g, x, y, p);
   else if (k === 'water') drawWater(g, x, y, p);
+  else if (k === 'path') drawPath(g, x, y, p);
   else if (k) drawGrass(g, x, y, p, +k.split(':')[1]);
 }
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).

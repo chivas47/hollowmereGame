@@ -6,7 +6,7 @@ import { on } from '../core/events.js';
 import { drawLayers, collectEntities, drawEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
-import { PAL, DRY_TREES } from '../data/seasons.js';
+import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
 import { drawQuarryWall } from './quarryWall.js';
 import { drawGrass, drawPath, drawTree, treeStamp, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawBuilding, drawProp, coveredTiles, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { facing, tileAt } from '../systems/world.js';
@@ -27,7 +27,7 @@ import { lean, shiftOf } from '../systems/wind.js';
 import { views, visible } from './views.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
-import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
+import { BOAT_TILE } from '../data/beach.js';
 import { TRAIN } from '../data/train.js';   // 220
 import { drawRails } from './rails.js';
 import { SHORE_ART } from './shore.js';
@@ -37,6 +37,7 @@ import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 // v297: drawn backgrounds by map and season, most recently used last (a Map keeps insertion order). Their canvases
 // hold at most BUDGET pixels (4 bytes each: about 48 MB, room for most of the world); past that the least recently
@@ -99,7 +100,7 @@ function paint(g, mapId, season, area, crownCtx) {
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== TILE.exit) drawGreenhouseFloor(g, x, y, t); }
     else if (SHORE_ART[t] || (map.sea && t === BOAT_TILE)) drawWater(g, x, y, p);   // 210: what stands in the sea
-    else if (t === TILE.path || t === TILE.exit || t === TILE.fountain || t === VIGNETTE_PATH || t === TILE.lairPiece || t === TILE.lairPlate) drawPath(g, x, y, p);   // v228: the fountain stands on the plaza
+    else if (t === TILE.path || t === TILE.exit || t === TILE.fountain || t === VIGNETTE_PATH || t === TILE.lairPiece || t === TILE.lairPlate || PROP_GROUND[t] === 'path') drawPath(g, x, y, p);   // v228: the fountain stands on the plaza
     else if (t === TILE.stoneFloor || (map.ground === TILE.stoneFloor && t !== TILE.tree)) drawQuarry(g, x, y, p);   // v44: the quarry's rocks sit on stone
     else if (t === TILE.sand || (map.ground === TILE.sand && ((t !== TILE.tree && t !== TILE.grass) || map.dry))) drawSand(g, x, y, p);   // v43: the beach's rocks sit on sand
     else drawGrass(g, x, y, p, map.salt);
@@ -147,7 +148,7 @@ const caveWall = (map, x, y) => { const t = map.grid[y]?.[x]; return t === undef
 // below), else all of them.
 function paintGround(g, mapId, season, only) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
-  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.dry ? DRY_TREES : {}), ...(map.pool ? { pool: map.pool } : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
+  const p = { ...PAL[season], season, grid: map.grid, ...(map.theme ? { theme: map.theme } : {}), ...(map.palms ? PALM_TREES : {}), ...(map.dry ? DRY_TREES : {}), ...(map.pool ? { pool: map.pool } : {}) };   // v38: theme (the cavern's sand); v181: dry scrub; v375: grid, so a tile can see its neighbours (render/tiles.js joins)
   const ground = map.base === 'cave' ? CAVE_SHEET.sheet(map.theme) : TERRAIN_SHEET.sheet(season);
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') drawTerrain(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === TILE.caveWall || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only);
@@ -191,8 +192,8 @@ on('tiles:changed', ({ map: mapId, tiles }) => {
 
 // v85: the terrain each outdoor tile shows on the terrain sheet (the same choice as the code art above).
 function groundOf(map, t) {
-  if (t === TILE.path || t === TILE.exit || t === TILE.fountain || t === VIGNETTE_PATH || t === TILE.lairPiece || t === TILE.lairPlate) return 'path';   // v228: the village fountain stands on the plaza's path
-  if (t === TILE.water || t === FOOTBRIDGE || t === PIER || t === SEA_ROCK || (map.sea && t === BOAT_TILE)) return 'water';   // 205: the pond runs on under its bridges
+  if (t === TILE.path || t === TILE.exit || t === TILE.fountain || t === VIGNETTE_PATH || t === TILE.lairPiece || t === TILE.lairPlate || PROP_GROUND[t] === 'path') return 'path';   // v228: the village fountain stands on the plaza's path
+  if (t === TILE.water || t === FOOTBRIDGE || SHORE_ART[t] || (map.sea && t === BOAT_TILE)) return 'water';   // 205: the pond runs on under its bridges
   if (t === TILE.stoneFloor || (map.ground === TILE.stoneFloor && t !== TILE.tree)) return 'quarry';
   if (t === TILE.sand || (map.ground === TILE.sand && ((t !== TILE.tree && t !== TILE.grass) || map.dry)) || PROP_GROUND[t] === 'sand') return 'sand';   // v181: dry maps' trees stand on sand
   return 'grass';
@@ -213,6 +214,11 @@ function kindAt(map, x, y, mapId) {
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = map.grid[y + b]?.[x + a]; n += u === TILE.grass || u === TILE.tree ? 1 : u === TILE.sand ? -1 : 0; }
     if (n > 0) return 'grass';
   }
+  if (map.palms && !map.dry && (t === TILE.tree || (!BARE.has(t) && groundOf(map, t) === 'grass'))) {   // 268: a palm, or anything set down, out on the beach stands in sand
+    let sand = 0;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.grid[y + b]?.[x + a] === TILE.sand) sand++;
+    if (sand > 1) return 'sand';
+  }
   return groundOf(map, t);
 }
 
@@ -227,9 +233,9 @@ function backgroundOf(mapId, season) {
   while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return e;
 }
-const cached = () => backgroundOf(mapNow(), today().season);
+const cached = () => backgroundOf(mapNow(), seasonIn(mapNow(), today().season));
 // v381: a map's cached background as it stands (tools and browser checks compare a patched one with a fresh one).
-export const backgroundCanvas = (mapId) => backgroundOf(mapId, today().season).bg;
+export const backgroundCanvas = (mapId) => backgroundOf(mapId, seasonIn(mapId, today().season)).bg;
 
 // v297: the maps one step from where the farmer stands are drawn while the browser is idle, so walking through a
 // door or off an edge finds its background ready instead of drawing it in that frame. Neighbours: where this map's
@@ -247,15 +253,15 @@ function ahead() {
   if (!mapNow() || !MAPS[mapNow()]) return;
   const season = today().season;
   queue.length = 0;
-  for (const id of neighbours(mapNow())) if (!cache.has(keyOf(id, season))) queue.push(id);
+  for (const id of neighbours(mapNow())) if (!cache.has(keyOf(id, seasonIn(id, season)))) queue.push(id);
   if (queue.length && !pending) { pending = true; setTimeout(() => idle(drawAhead), SETTLE); }   // not in the frames you arrive in
 }
 function drawAhead() {
   pending = false;
   const id = queue.shift();
   if (!id || !mapNow()) return;
-  const here = keyOf(mapNow(), today().season);
-  backgroundOf(id, today().season);
+  const here = keyOf(mapNow(), seasonIn(mapNow(), today().season));
+  backgroundOf(id, seasonIn(id, today().season));
   if (cache.has(here)) { const e = cache.get(here); cache.delete(here); cache.set(here, e); }   // the map you stand on stays newest
   if (queue.length) { pending = true; idle(drawAhead); }
 }

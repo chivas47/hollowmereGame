@@ -11,6 +11,7 @@ import { SEASONAL, SEASONAL_MAX } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { lean } from './wind.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 let bits = [], src = { key: null, trees: [], grass: [] };
@@ -35,7 +36,7 @@ addUpdater((dt) => {
     if (b.y >= b.ground) { b.y = b.ground; b.land = true; }
   }
   bits = bits.filter((b) => (b.land ? b.rest > 0 : b.y > -20 && b.t < 30) && b.x > -10 && b.x < sizeOf(mapNow()).w * T + 10);   // v157: the map's own width
-  const S = SEASONAL[today().season];
+  const S = SEASONAL[seasonIn(mapNow(), today().season)];
   if (!S || !outdoors() || (S.kind === 'clump' && G.S.weather === 'snow')) return;
   const calm = G.S.weather === 'sun' || G.S.weather === 'snow' ? 1 : 0.5;
   if (bits.length >= SEASONAL_MAX || Math.random() > S.rate * calm * dt) return;

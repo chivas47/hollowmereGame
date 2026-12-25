@@ -10,6 +10,7 @@ import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { boatBrush, SHIP } from '../render/boat.js';
 import { r } from '../render/pixel.js';
 import { lightAt } from './lighting.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 const HOME = 'beach', now = () => performance.now() / 1000;
 const night = () => G.S.time >= N.from;
@@ -36,7 +37,7 @@ addEntities(() => {
     const bob = ride(), t = now();
     r(c, X + 9, line - 1, 50, 4, 'rgba(8,28,58,.34)');
     const cut = SHIP.waterline - Math.max(0, bob);   // down in the swell, that much more of her is under
-    c.drawImage(stamp(mended(), today().season === 'Winter'), 0, 0, SHIP.w, cut, X, line - SHIP.waterline + bob, SHIP.w, cut);
+    c.drawImage(stamp(mended(), seasonIn(mapNow(), today().season) === 'Winter'), 0, 0, SHIP.w, cut, X, line - SHIP.waterline + bob, SHIP.w, cut);
     for (let i = 0; i < 9; i++) { const w = 3 + Math.round((Math.sin(t * 1.3 + i * 2.1) + 1) * 1.5); r(c, X + 11 + i * 5, line - (i % 3 ? 0 : 1), w, 1, 'rgba(230,246,250,.75)'); }
     for (let i = 0; i <= 10; i++) r(c, X + 55 + i, line - 18 + bob + Math.round(i * 0.4 + Math.sin((i / 10) * Math.PI) * 9), 1, 2, i % 3 ? '#e0d0a4' : '#a08c60');   // her line to the pier
   } }];

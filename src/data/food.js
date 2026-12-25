@@ -69,6 +69,9 @@ export const RAW_FOOD = {
   trackpoppy: 45,  // poppy
   cinderberry: 38, // grape
   mistlily: 45,    // fairy rose
+  milkhusk: 38,    // by its milk (Stardew's coconut is not eaten)
+  firewort: 25,    // ginger
+  moonorchid: 45,  // fairy rose
   // animal products
   egg: 25,         // egg
   duckegg: 38,     // duck egg

@@ -8,10 +8,10 @@ import { distances, smooth } from './shore.js';
 import { isPond } from './ponds.js';
 import { TILE } from '../data/tiles.js';
 
-const AFLOAT = new Set([PIER, SEA_ROCK, BOAT_TILE]);   // what stands in the sea, which runs on under it
+const AFLOAT = new Set([PIER, SEA_ROCK, BOAT_TILE, TILE.parrotPerch, TILE.tideStone, TILE.tideStoneWet]);   // what stands in the sea, which runs on under it
 export const isSea = (mapId, x, y) => { const t = MAPS[mapId].grid[y]?.[x]; return !!MAPS[mapId].sea && (AFLOAT.has(t) || (t === TILE.water && !isPond(mapId, x, y))); };
 
-const seas = new Map();   // map id -> its shape (its tiles never change)
+const seas = new Map();   // map id -> its shape (which of its tiles are sea never changes)
 // { w, h (px), land: px from each spot of sea to the shore (0 on land), sea: px from each spot of land to the water }
 export function seaShape(mapId) {
   if (seas.has(mapId)) return seas.get(mapId);

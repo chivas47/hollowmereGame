@@ -73,11 +73,11 @@ addLayer(60, (c) => {
 });
 
 on('sight:read', ({ v, mapId, say }) => {
-  if (mapId !== SIGHTS.map) return;
   const S = G.S.sights;
   if (v.does === 'sway') { playCurio(v.art); emit('sfx', 'brush'); }
   if (v.does === 'tune') { playCurio(v.art); emit('sfx', 'chime'); }
   if (v.does === 'bowl') { const n = Math.floor(Math.random() * 10); playCurio(v.art, n); emit('sfx', 'place'); say(BOWLS[n]); }
+  if (mapId !== SIGHTS.map) return;   // the island counts its own (systems/isle.js)
   // Pip's papers: the next one is only where the last one said
   const step = TRAIL[S.trail];
   if (step?.at === v.art) {

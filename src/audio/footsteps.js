@@ -17,6 +17,7 @@ import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
 import { moodOf } from '../data/caveMood.js';
 import { TILE } from '../data/tiles.js';
+import { seasonIn } from '../data/weather.js';   // 268
 
 stats.steps = 0;
 
@@ -35,7 +36,7 @@ export function surfaceAt(mapId, x, y) {
   if (t === FOOTBRIDGE) return 'wood';   // 205
   if (onLine(mapId, y)) return 'stone';   // 220: ballast
   const soft = t === TILE.path || t === TILE.exit ? 'path' : 'grass';
-  if (today().season === 'Winter') return 'snow';
+  if (seasonIn(mapId, today().season) === 'Winter') return 'snow';
   if (G.S.weather === 'rain' || G.S.weather === 'storm') return 'wet';
   return soft === 'path' && paved(mapId, x, y) ? 'stone' : soft;   // 205: the town's cobbles
 }

@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -48,7 +48,7 @@ export const FORAGE_SHEET = {
   order: ['leek', 'sorrel', 'berry', 'thyme', 'mushroom', 'rosehip', 'frostroot', 'icemoss', 'clam', 'cockle', 'coral', 'urchin',
     'spiralshell', 'morel', 'fiddlehead', 'chanterelle', 'hazelnut', 'holly', 'narcissus', 'vetch', 'frostberry', 'dandelion',
     'fireberry', 'wildplum', 'snowyam', 'crocus', 'cragleek', 'hillgrape', 'bramble', 'woodear', 'glademint', 'trackpoppy',
-    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell'],
+    'cinderberry', 'mistlily', 'oyster', 'mussel', 'moonshell', 'milkhusk', 'firewort', 'moonorchid'],
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
 // from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
@@ -166,7 +166,7 @@ export const SOIL_SHEET = { sheet: 'soil', size: 16 };
 // Roadmap 212 birds.png (tools/sprites/birds.py): 24x24 frames facing right (mirrored in code), feet at (12, 23); a row
 // per species (data/atmosphere.js BIRD_SPECIES), colours drawn in. Frames: stand, look up, peck, hop, take off, wings
 // up, level, down, bending (on the way to a peck and back), preen. rev: raise it when the layout changes.
-export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 2, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail'] };
+export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 3, origin: [-12, -23], rows: ['sparrow', 'robin', 'bluetit', 'finch', 'bullfinch', 'crow', 'gull', 'parrot', 'lorikeet', 'quail', 'scarlet'] };
 // 215 ducks.png (tools/sprites/ducks.py): 24x24 frames facing right, the last row of a duck (row 16) on the waterline; a
 // row each for the drake, the hen and the duckling, colours drawn in. Frames: two of swimming, tail up to feed, preen.
 export const DUCKS_SHEET = { sheet: 'ducks', size: 24, columns: 4, origin: [-12, -15], rows: ['drake', 'hen', 'duckling'] };
@@ -288,3 +288,7 @@ export const VARIANTS_SHEET = {
   order: ['@', '@:snow', '+:farming', '+:foraging', '+:fishing', '+:mining', '+:combat', '+:ranching', 'y', 'y:snow', '7', '7:snow',
     '8:0', '8:1', '8:2', '<', '<:peak'],
 };
+
+// 268: isle.png, the island's own pictures (render/isle.js: the parrot's perch, the tide stones, the Pilots' Court, the
+// stone birds, the great fig, the camp), colours drawn in: each one's top left; its size is ISLE_FRAMES'.
+export const ISLE_SHEET = { sheet: 'isle', frames: { fig: [0, 0], plot: [133, 0], hut: [0, 97], wall0: [73, 97], wall0r: [92, 97], wall0l: [111, 97], wall0lr: [130, 97], wall1: [149, 97], wall1r: [168, 97], wall1l: [187, 97], wall1lr: [206, 97], wall2: [225, 97], wall2r: [0, 154], wall2l: [19, 154], wall2lr: [38, 154], wall3: [57, 154], wall3r: [76, 154], wall3l: [95, 154], wall3lr: [114, 154], birdside: [133, 154], birdsouth: [154, 154], birdnorth: [175, 154], gate: [196, 154], perch: [213, 154], stone: [230, 154], stonewet: [0, 183], chest: [17, 183], chestopen: [32, 183], gatelamp: [47, 183] } };
