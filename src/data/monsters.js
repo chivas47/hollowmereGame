@@ -276,7 +276,7 @@ export const MONSTERS = {
     boss: { scale: 2, marks: [0.66, 0.33], calls: ['skeleton', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Bone Abbot strikes its staff down, and the dead climb out of the floor!', 'The Bone Abbot throws back its hood, and every candle gutters! The dead climb out!'] },
     loot: [['boneshard', 1, 8, 12], ['iron', 1, 4, 8], ['gold', 0.5, 2, 4]] },
 
-  // v369 (roadmap 120d): the Rimehorn, guardian of the Frost Halls (Hollow floor 60). A stone ram grown as tall as a
+  // v369 (roadmap 120d): the Rimehorn, guardian of the Frost Halls (Hollow floor 60). A horned beast of frost (286) as tall as a
   // door. Stardew by role: a named guardian, about ten of its band's creatures in one, hitting a little harder than
   // they do; on its rink its rushes skid, so baiting it into a pillar dazes it. It calls two bats at each health mark.
   rimehorn: { name: 'The Rimehorn', zones: ['lair'], tags: [], voice: 'beast', knockback: 0.1, notice: 200, lives: 'Guards the bottom of the Frost Halls, Hollow floor 60, until it falls.',

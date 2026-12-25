@@ -153,7 +153,7 @@ export const BANDS = [
       'XXXXXXXXXXXXXXXXXXXXXXXX',
     ],
       hoard: { ironbar: 5, frostgeode: 4, heartstone: 1, blastbomb: 3 },
-      arrive: 'Frost cracks under hooves. A ram as tall as a door lowers its horns across the ice.' } },
+      arrive: 'Frost cracks under great feet. A beast as tall as a door lowers its one long horn across the ice.' } },
   // v370 (roadmap 120e): a grid of crypt chambers joined by doorways (a spanning tree and a few loops), pillar rows
   // in some; darkness (dark: your light's inner and outer reach, px) and braziers in half the chambers that a piece
   // of coal lights for the visit (brazier: its light's reach; Stardew's torch costs coal too).

@@ -1,0 +1,19 @@
+{
+  "picture": "rimehorn.jpg",
+  "grid": [3, 2],
+  "pad": 24,
+  "fringe": "all",
+  "wide": 94,
+  "line": "#101a2c",
+  "colours": 52,
+  "soft": 3,
+  "specks": 9,
+  "cells": {"stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5},
+  "shine": {"least": [0, 165, 215], "most": [165, 255, 255], "over": [["b", "r", 85]]},
+  "stride": {"reach": 17, "lift": 14, "bob": 5},
+  "legs": {"stand": [{"hip": [144, 240], "foot": [151, 316], "beat": 2}, {"hip": [292, 262], "foot": [302, 320], "beat": 3}, {"hip": [99, 235], "foot": [86, 322], "beat": 0}, {"hip": [224, 235], "foot": [227, 328], "beat": 1}], "last": [{"hip": [126, 240], "foot": [133, 318], "beat": 2}, {"hip": [274, 262], "foot": [281, 322], "beat": 3}, {"hip": [80, 235], "foot": [65, 325], "beat": 0}, {"hip": [204, 235], "foot": [206, 330], "beat": 1}]},
+  "cracks": {"core": "#5ce8ff", "edge": "#1c5a8c", "wide": 12, "rim": 15, "lines": [[[230, 70], [243, 98], [227, 108], [248, 140], [235, 148], [244, 174]], [[227, 108], [204, 122]], [[148, 110], [163, 138], [151, 146], [171, 184]], [[96, 152], [112, 180], [100, 188], [114, 224]], [[200, 212], [221, 232], [208, 242], [222, 278]]]},
+  "marks": {"stand": [[236, 182], [158, 132]], "gather": [[229, 192], [156, 143]], "strike": [[239, 193], [161, 148]], "strike2": [[255, 187], [179, 138]], "open": [[245, 237], [167, 194]], "last": [[219, 182], [139, 133]]},
+  "contrast": [0.1, -14],
+  "small": [{"pixels": {"any": ["  kkkkk    ", " khhmmmkk  ", "  kkkwbmmk ", "    kwbkmmk", "   kwbk kmk", "   kwbk  kk", "  kwbk     ", "  kwbk     ", " kwbk      ", " kkk       "]}, "middle": {"any": [6, 2]}, "colours": {"k": "#151a26", "h": "#c4cfd6", "m": "#76858f", "w": "#b8763e", "b": "#7a4524"}, "at": {"stand": [[184, 183]], "gather": [[179, 192]], "strike": [[188, 194]], "strike2": [[203, 186]], "open": [[194, 236]], "last": [[166, 182]]}}, {"shines": true, "pixels": {"any": ["cw", "cc"]}, "middle": {"any": [0, 1]}, "colours": {"w": "#e8ffff", "c": "#35d6ff"}, "at": {"stand": [[331, 197]], "strike": [[331, 205]], "strike2": [[347, 201]], "last": [[313, 198]]}}, {"shines": true, "pixels": {"any": [" cc ", "cwwc", "cwwc", " cc "]}, "middle": {"any": [1, 2]}, "colours": {"w": "#e8ffff", "c": "#35d6ff"}, "at": {"gather": [[313, 214]]}}]
+}

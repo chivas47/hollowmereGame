@@ -49,9 +49,37 @@ def unfringed(img, near, backdrop):
             if on and not (inner and inner[x, y]) and tinge > 0: p[x, y] = less(r, g, b, tinge)
     return img
 
+def whole(img, recipe, w, h):
+    """Each cell's figure with `pad` px more on either side: what reaches over into the next cell stays with the figure it is
+    part of, which is the cell that holds most of it."""
+    pad, cols = recipe['pad'], recipe['grid'][0]; p = img.load()
+    art = {name: Image.new('RGBA', (w + pad * 2, h), (0, 0, 0, 0)) for name in recipe['cells']}; names = {n: name for name, n in recipe['cells'].items()}
+    for group in groups((x, y) for y in range(img.height) for x in range(img.width) if p[x, y][3]):
+        held = {}
+        for x, y in group: n = y // h * cols + x // w; held[n] = held.get(n, 0) + 1
+        n = max(held, key=held.get); left, top = n % cols * w - pad, n // cols * h; out = art[names[n]]
+        for x, y in group:
+            if 0 <= x - left < out.width and 0 <= y - top < h: out.putpixel((x - left, y - top), p[x, y])
+    return art
+
+def cracked(img, cracks, a, b):
+    """The picture with glowing cracks across it: lines given on the last stage's picture, moved so that its marks a come to b."""
+    k = complex(b[1][0] - b[0][0], b[1][1] - b[0][1]) / complex(a[1][0] - a[0][0], a[1][1] - a[0][1])
+    at = lambda q: (lambda z: (b[0][0] + z.real, b[0][1] + z.imag))(k * complex(q[0] - a[0][0], q[1] - a[0][1]))
+    over = Image.new('RGBA', img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(over)
+    for colour, wide in ((cracks['edge'], cracks['rim']), (cracks['core'], 0)):
+        for line in cracks['lines']:
+            path = [at(q) for q in line]; n = len(path) - 1
+            for i in range(n):   # each runs out to a point
+                t = (cracks['wide'] * (1 - 0.75 * i / n)) + wide; d.line([path[i], path[i + 1]], fill=colour, width=max(1, round(t)))
+    out = img.copy(); out.paste(over, (0, 0), Image.composite(img.getchannel('A'), Image.new('L', img.size, 0), over.getchannel('A')))
+    return out
+
 def cells(recipe):
     img = Image.open(f'{SOURCE}/{recipe["picture"]}'); cols, rows = recipe['grid']; w, h = img.width // cols, img.height // rows; back = BACKDROPS[recipe.get('backdrop', 'magenta')]
-    art = {name: unfringed(cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h)), back), recipe.get('fringe', 0), back) for name, n in recipe['cells'].items()}
+    if recipe.get('pad'): art = whole(unfringed(cut(img, back), recipe.get('fringe', 0), back), recipe, w, h)
+    else: art = {name: unfringed(cut(img.crop(((n % cols) * w, n // cols * h, (n % cols) * w + w, n // cols * h + h)), back), recipe.get('fringe', 0), back) for name, n in recipe['cells'].items()}
+    w += recipe.get('pad', 0) * 2
     for s in recipe.get('swaps', []):   # a part one pose has wrong, from a pose that has it right
         mask = Image.new('L', (w, h), 0); ImageDraw.Draw(mask).polygon([tuple(q) for q in s['cut']], fill=255)
         part = Image.composite(art[s['from']], Image.new('RGBA', (w, h), (0, 0, 0, 0)), mask); moved = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -174,6 +202,7 @@ def fit(kind):
             elif name == 'step': frames.append((base, step(art[base], recipe['legs'][base], recipe['stride'], f)))
             elif last: frames.append((name, laid(wounds, marks['last'], marks[name], art[name])))
             else: frames.append((name, art[name]))
+    if 'cracks' in recipe: frames = [(n, cracked(img, recipe['cracks'], marks['last'], marks[n]) if i >= COLS else img) for i, (n, img) in enumerate(frames)]
     dull = recipe.get('dull', 1)   # thrown open, it goes dark
     frames = [(n, Image.merge('RGBA', [c.point(lambda v: round(v * dull)) for c in img.split()[:3]] + [img.getchannel('A')]) if n.endswith('open') and dull != 1 else img) for n, img in frames]
     boxes = {n: art[n].getbbox() for n in art}; boxes.update({n: boxes['last'] for n, _ in frames if n not in boxes})   # about one middle, on one ground
@@ -190,10 +219,10 @@ def fit(kind):
         size = (W - 2, FOOT + NEAR)
         bodies.append(tidied(shrink(soft, size, (w, h)), recipe.get('specks', 0))); glow = shrink(layer(view, lit), size, (w, h)); lights.append({k: c for k, c in glow.items() if k in bodies[-1]})
     # one palette for the whole strip, so that nothing flickers from frame to frame
-    n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
+    more, base = recipe.get('contrast', [0.18, 8]); n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
     for i, body in enumerate(bodies):
         for (x, y), c in body.items():
-            g = sum(c) / 3; up = (g - 80) * 0.18 + 8; p[i * (W - 2) + x, y] = tuple(max(0, min(255, round((v - g) * 1.1 + g + up))) for v in c)   # light and dark further apart, the hue kept
+            g = sum(c) / 3; up = (g - 80) * more + base; p[i * (W - 2) + x, y] = tuple(max(0, min(255, round((v - g) * 1.1 + g + up))) for v in c)   # light and dark further apart, the hue kept
     flat = flat.filter(ImageFilter.UnsharpMask(1, 45, 0)).quantize(recipe['colours'], method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); p = flat.load()
     line = tuple(int(recipe['line'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     strip = Image.new('RGBA', (W * COLS, H * ROWS), (0, 0, 0, 0))
