@@ -61,15 +61,25 @@ export function distances(w, h, to) {
 // How much of a map w x h px round each spot is set (0 to 1), its steps smoothed away: three passes of a running mean,
 // `reach` px either side. What makes a round bank (render/ponds.js) or a bending shore (render/sea.js) out of tiles.
 export function smooth(m, w, h, reach = 8) {
-  const n = reach * 2 + 1, blur = (src, step, len, lines, across) => {   // a running mean along each line
+  const n = reach * 2 + 1, held = (k, len) => (k < 0 ? 0 : k >= len ? len - 1 : k);
+  const along = (src) => {   // a running mean along each row
     const to = new Float32Array(src.length);
-    for (let l = 0; l < lines; l++) {
-      const o = l * across, at = (k) => src[o + Math.max(0, Math.min(len - 1, k)) * step];
-      let sum = 0; for (let k = -reach; k <= reach; k++) sum += at(k);
-      for (let k = 0; k < len; k++) { to[o + k * step] = sum / n; sum += at(k + reach + 1) - at(k - reach); }
+    for (let y = 0; y < h; y++) {
+      const o = y * w; let sum = 0;
+      for (let k = -reach; k <= reach; k++) sum += src[o + held(k, w)];
+      for (let x = 0; x < w; x++) { to[o + x] = sum / n; sum += src[o + held(x + reach + 1, w)] - src[o + held(x - reach, w)]; }
     }
     return to;
   };
-  for (let k = 0; k < 3; k++) m = blur(blur(m, 1, w, h, w), w, h, w, 1);
+  const down = (src) => {   // and down each column, all of them a row at a time (the order memory is laid in)
+    const to = new Float32Array(src.length), sum = new Float64Array(w);
+    for (let k = -reach; k <= reach; k++) { const o = held(k, h) * w; for (let x = 0; x < w; x++) sum[x] += src[o + x]; }
+    for (let y = 0; y < h; y++) {
+      const o = y * w, a = held(y + reach + 1, h) * w, b = held(y - reach, h) * w;
+      for (let x = 0; x < w; x++) { to[o + x] = sum[x] / n; sum[x] += src[a + x] - src[b + x]; }
+    }
+    return to;
+  };
+  for (let k = 0; k < 3; k++) m = down(along(m));
   return m;
 }

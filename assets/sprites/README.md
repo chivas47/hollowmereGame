@@ -35,6 +35,18 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 - **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
 - **Rows (11):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail, scarlet parrot.
 
+## dunes-sand.png, dunes-rock.png, dunes-palms.png, dunes-bits.png
+
+256 x 256, 256 x 304, 168 x 64, 160 x 16 (roadmap 273). The Dunes' ground, ridges, palms and small things, painted directly: what each part is, `art/README.md`, "The Dunes' land". Layout: `src/data/dunesLand.js`; drawn by `src/render/dunesLand.js`; first drawn by `tools/sprites/dunes_land.py`.
+
+## dunes-gate.png, dunes-ruins.png, dunes-ribs.png, dunes-sisters.png, dunes-wagon.png
+
+416 x 140, 144 x 48, 480 x 176, 160 x 72, 288 x 64 (roadmap 277). The Dunes' landmarks, painted directly: what each cell is, `art/README.md`, "The Dunes' landmarks". Layout: `MARKS` in `src/data/dunesLand.js`; drawn by `src/render/dunesMarks.js`. First drafts: `tools/sprites/dunes_marks.py`.
+
+## dunes-vault.png, dunes-sun.png
+
+256 x 176, 320 x 120 (roadmap 278). The Sun Vault's floor, border, floor sun and carved walls; and the mirrors, eyes, doors, chests and hoard. What each cell is: `art/README.md`, "The Sun Vault". Layout: `ROOMS` and `MARKS` in `src/data/dunesLand.js`. First drafts: `tools/sprites/dunes_vault.py`.
+
 ## ducks.png
 
 96 x 72 (roadmap 215). Frames are 24 x 24, facing right (mirrored in code), the last row of the duck (row 16) on the waterline; colours drawn in. Built by `tools/sprites/ducks.py`. The hull under the water and the ripples are drawn in code (`src/render/wildlife.js`).
@@ -163,11 +175,11 @@ Built from `art/buildings/`, one picture a building: edit those (`art/README.md`
 
 **tools.png**, 176 x 80: tool and weapon icons, 16 x 16, a column per tool in the order of `TOOLS_SHEET.order` and a row per upgrade tier (`TOOLS_SHEET.tiers`, data/upgrades.js order), built by `tools/sprites/tools.py`: each tier recolours the metal (copper, steel, gold, umbrite) or the rod's wood (bamboo, ashwood, ironwood); a tool past its last tier repeats it. The hotbar, the Bag and the hand draw the tier you own (`toolTier`). Draw the handle at the bottom left and the head at the top right: the same picture is held in the hand and rotated when swinging. v426: the last two columns, `pickEnd` and `axeEnd`, are the pick and the axe seen end on, their heads in line with the handle, drawn while they come down facing up or down (data/animation.js SWINGS `endOn`); they never show in the hotbar.
 
-**weapons.png**, 512 x 128: the weapons' icons, 32 x 32, a column per weapon in the order of `WEAPONS_SHEET.order` (the keys of `WEAPONS` in `src/data/weapons.js`) and a row per temper tier (as forged, Honed, Tempered, Wardsteel), built by `tools/sprites/weapons.py`: one painting per weapon (shapes, materials with seven-tone hue-shifted colours, wear that tempering cleans off).
+**weapons.png**, 544 x 128: the weapons' icons, 32 x 32, a column per weapon in the order of `WEAPONS_SHEET.order` (the keys of `WEAPONS` in `src/data/weapons.js`) and a row per temper tier (as forged, Honed, Tempered, Wardsteel), built by `tools/sprites/weapons.py`: one painting per weapon (shapes, materials with seven-tone hue-shifted colours, wear that tempering cleans off).
 
-**weapons-held.png**, 160 x 304: the same paintings in the farmer's hand, 40 x 19 (`HELD_SHEET`), a row per weapon and a column per tier. Each lies flat, pointing right, at its true length, with the hand's pixel at (13, 9) and no outline: `src/render/heldArt.js` turns it to each angle of a swing and outlines it after. Until it loads, the icon is turned instead.
+**weapons-held.png**, 160 x 323: the same paintings in the farmer's hand, 40 x 19 (`HELD_SHEET`), a row per weapon and a column per tier. Each lies flat, pointing right, at its true length, with the hand's pixel at (13, 9) and no outline: `src/render/heldArt.js` turns it to each angle of a swing and outlines it after. Until it loads, the icon is turned instead.
 
-**gear.png**, 288 x 192: the pictures of all other gear (rings, boots, trinkets, helmets, chest armor, gloves, amulets, off hands), 32 x 32, nine to a row in the order of `GEAR_SHEET.order` (every base in `src/data/gear.js` that is not a weapon), built by `tools/sprites/gear.py` from the weapons' materials: one drawing function per piece.
+**gear.png**, 288 x 224: the pictures of all other gear (rings, boots, trinkets, helmets, chest armor, gloves, amulets, off hands), 32 x 32, nine to a row in the order of `GEAR_SHEET.order` (every base in `src/data/gear.js` that is not a weapon), built by `tools/sprites/gear.py` from the weapons' materials: one drawing function per piece.
 
 **packet.png**, 16 x 48: the seed packet in three 16 px bands like furniture.png: main (tinted to the crop's colour), second (its top colour, or its colour), ink.
 
@@ -236,7 +248,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## pieces.png
 
-2240 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. Original art.
+2480 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
 
 ## graveyard.png
 
@@ -259,6 +271,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
 | pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
 | birds.png, penstock.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
+| dunes-*.png | Hollowmere Farm (original, roadmap 273) | same as the game |
 | ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |

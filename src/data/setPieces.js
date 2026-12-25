@@ -25,6 +25,7 @@ export const SET_PIECES = {
   crystal: { n: [1, 3], kinds: ['geode', 'geode', 'column'], stone: '#8a76c4' },
   sand: { n: [1, 2], kinds: ['head', 'cairn', 'column'], stone: '#c49a62' },
   tomb: { n: [1, 3], kinds: ['sarcophagus', 'column', 'head'], stone: '#b8955e' },
+  sun: { n: [1, 3], kinds: ['sarcophagus', 'column', 'head'], stone: '#b98852' },   // 278
   veins: { n: [1, 2], kinds: ['geode', 'basalt'], stone: '#5a4c78' },
   necropolis: { n: [1, 3], kinds: ['head', 'sarcophagus', 'column'], stone: '#6a7e72' },
   ember: { n: [1, 2], kinds: ['basalt', 'forge'], stone: '#5a4038' },

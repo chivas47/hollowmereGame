@@ -72,6 +72,8 @@ export const RAW_FOOD = {
   milkhusk: 38,    // by its milk (Stardew's coconut is not eaten)
   firewort: 25,    // ginger
   moonorchid: 45,  // fairy rose
+  pricklefruit: 75, // cactus fruit
+  dunedate: 30,    // hazelnut (its counterpart, the coconut, is not eaten)
   // animal products
   egg: 25,         // egg
   duckegg: 38,     // duck egg

@@ -51,6 +51,9 @@ export const FORAGE = {
   milkhusk:   { name: 'Milk husk',      sell: 100, season: 'all', area: 'island' },
   firewort:   { name: 'Firewort root',  sell: 60,  season: 'all', area: 'island' },
   moonorchid: { name: 'Moon orchid',    sell: 80,  season: 'all', area: 'island' },
+  // 276: the Dunes (Stardew's desert: cactus fruit 75g, coconut 100g).
+  pricklefruit:{ name: 'Prickle fruit', sell: 75,  season: 'all', area: 'desert' },
+  dunedate:   { name: 'Dune date',      sell: 100, season: 'all', area: 'desert' },
   // Only on Silvermist days (systems/weather.js), never in the daily spawn.
   mistlily:  { name: 'Mist lily',   sell: 90,  season: null },
 };

@@ -162,6 +162,10 @@ def shellring():
     a = band('brass'); a.put(poly((13, 14), (6.5, 9), (7, 5), (11, 2.2), (16, 1.2), (21, 2.2), (25, 5), (25.5, 9), (19, 14)), 'pink', 3, .66, .3)
     for x, y in ((9, 5), (12, 3), (16, 2), (20, 3), (23, 5)): a.tint(line(.9, (x + .3, y + .5), (16, 13.5)), -.24)
     return a.put(box(13, 13, 6, 2), 'pink', 1, .5)
+def noonring():   # 279: a small gold sun on a gold band, its rays all round
+    a = band('brass')
+    for k in range(8): q = math.pi * k / 4; a.put(line(1.6, (16 + 5 * math.cos(q), 8.4 + 5 * math.sin(q)), (16 + 7.6 * math.cos(q), 8.4 + 7.6 * math.sin(q))), 'bolt', 1, .7)
+    a.put(ell(16, 8.4, 5, 5), 'bolt', 2, .75, .25); return a.put(ell(16, 8.4, 2.6, 2.6), 'ember', 1, .8).dots('bolt', 1, (15, 7), (14, 6))
 def mournring():
     a = claws(band('jet'), 'silver'); a.put(ell(16, 8, 6.6, 6.8), 'silver', 1, .5).put(ell(16, 8, 5, 5.2), 'jet', 4, .3, .4)
     a.put(poly((16, 4), (18.2, 8.4), (17.6, 10.6), (16, 11.4), (14.4, 10.6), (13.8, 8.4)), 'plum', 1, .75, .2)

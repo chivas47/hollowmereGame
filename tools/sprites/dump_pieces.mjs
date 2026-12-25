@@ -25,6 +25,7 @@ const out = await page.evaluate(async () => {
   const { POOL } = await import('/src/data/floors.js');
   const { SAND, SINKING, SINKHOLE, FLOOD } = await import('/src/data/sunken.js');
   const { COOLED, LEDGE } = await import('/src/data/climbs.js');
+  const { TILE } = await import('/src/data/tiles.js');
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
   const g = cv.getContext('2d', { willReadFrequently: true });
   // A 40x40 map of one tile, with one side of (x, y) open if asked.
@@ -34,9 +35,10 @@ const out = await page.evaluate(async () => {
     if (open) m[y + dy][x + dx] = '.';
     return m;
   };
-  const draw = (t, x, y, ch = t, open = null) => {
+  const draw = (t, x, y, ch = t, open = null) => paint(t, x, y, grid(ch, x, y, open));
+  const paint = (t, x, y, m) => {
     g.clearRect(0, 0, 16, 16); g.save(); g.translate(-x * 16, -y * 16);
-    PROP_ART[t](g, x, y, { season: 'Summer', snow: false, grid: grid(ch, x, y, open) });
+    PROP_ART[t](g, x, y, { season: 'Summer', snow: false, grid: m, theme: t === TILE.sister ? 'vault' : undefined });
     g.restore();
     return Array.from(g.getImageData(0, 0, 16, 16).data);
   };

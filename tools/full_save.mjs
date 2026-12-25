@@ -66,6 +66,11 @@ fill(S.market.bought, { 'cart:bait': 1 }); S.museum = { donated: MUSEUM_ITEMS.sl
 S.islandSoil = { '5,6': { w: true, crop: { type: 'melon', age: 3, dead: false } } }; S.boatFixed = true;
 fill(S.nuts, { have: 7, found: ['5,6'], crops: ['melon'], fish: 3, digDay: day, digs: ['4,5'], siteDigs: 2, bridge: true, bought: ['islandhat'], peak: true, peakDeepest: 6, peakNuts: [5], summit: true, puzzles: ['chimes'], chime: 0, stones: ['2,4'], stonesDay: day });
 fill(S.dusk, { key: true, door: true, blade: true, pieces: [...PIECE_KEYS], barrowChest: true, cata: { sconces: [0, 2], levers: true, brazier: true, gallery: true, waves: true, boss: true }, briar: { fire: true, roots: ROOT_KEYS.slice(0, 2), boss: true, chest: true, caches: [0, 2] }, yard: Object.fromEntries(Object.keys(freshYard()).map((k) => [k, true])) });
+// 276, 279: the Dunes with the vault done, the Sunless Stair part way and five of the eight pages
+{ const { freshDunes, DUNES, DISC_KEYS, EYE_KEYS, CHEST_KEYS } = await load('data/dunes'), week = Math.floor((day - 1) / 7);
+  S.dunes = { ...freshDunes(), found: Object.keys(DUNES.places), discs: [...DISC_KEYS], court: [0, 0, 1, 0, 0], mirrors: [0, 0, 0, 0, 0], gate: true, eyes: [...EYE_KEYS], beaten: true, chests: [...CHEST_KEYS], token: true, truth: false, pages: 5, wagon: day - 5, digDay: day, digs: ['14,24'], week, nook: 3, taken: true };
+  S.sunstair = { best: 4, week, chests: [3], king: false }; fill(S.bag, { pricklefruit: 3, dunedate: 2 }); }
+if (!S.read.length) S.read = ['pw_tailwind'];   // a power book the bot had no luck finding
 S.cutWeeds = { gloamwood: ['4,5'] }; S.climbs = { vent: { rested: day - 8 }, peak: { rested: day - 7 } }; S.sunken = { rested: day - 6, beaten: ['streets'] };
 S.hollow = { beaten: BANDS.slice(0, 2).map((b) => b.id), rested: day - 5, prayed: day - 4, smeltDay: day - 3, smelted: 2, crackDay: day - 2, cracked: 1 };
 S.bestiary = { seen: pick(MONSTERS, 6), drops: { [pick(MONSTERS, 1)[0]]: ['gel'] }, elites: pick(MONSTERS, 2) }; S.brazier = true; S.goalsClaimed = [pick(MONSTERS, 1)[0]]; S.specialUsed = true; S.difficulty = 'hard'; S.shadows = 'full';
