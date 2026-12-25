@@ -656,8 +656,9 @@ function bodyOf(m) {
   const k = MONSTERS[kind].move === 'split' && !m.small ? SPLIT.scale : m.scale || 1;
   return (MONSTER_ART[SHEET.kinds[kind]?.shape || kind]?.body ?? [0, 0]).map((n) => n * k);
 }
-export const bodyAt = (m, x, x1 = x) => {
-  const [front, back] = bodyOf(m), [left, right] = m.face ? [front, back] : [back, front];
+// less: px of its width already counted (a stab's line allows CHOP.hit.foot round its feet).
+export const bodyAt = (m, x, x1 = x, less = 0) => {
+  const [front, back] = bodyOf(m).map((n) => Math.max(0, n - less)), [left, right] = m.face ? [front, back] : [back, front];
   return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
 };
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null, from = me()) {
@@ -672,7 +673,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0,
     // a stab's line starts ahead of you, so a slime on top of you went unhit. from: where you
     // pressed, before the swing's own step forward left behind what was on you.
     const onYou = [me(), from].some((f) => Math.hypot(m.x - f.x, m.y - f.y) < TOUCH);
-    if (!(onYou || (seg ? onSegment(seg, bodyAt(m, seg[0], seg[2]), m.y) : d <= reach)) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
+    if (!(onYou || (seg ? onSegment(seg, bodyAt(m, seg[0], seg[2], m.boss ? 0 : CHOP.hit.foot), m.y) : d <= reach)) || !inSight(m)) continue;   // v263: not through a rock; v416: or a stab's line
     if (Math.random() < statusValue('missChance')) { emit('combat:miss', { x: m.x, y: m.y }); continue; }   // v397: disoriented, sandblind, dazzled
     const crit = Math.random() < critChance() ? critPower() : 1;   // v34 scout, desperado; v36 rings; v39 forge (v399: systems/gear.js, shown on the equipment screen)
     const kn = wk.knock * fb.knock * knock, [ux, uy] = dir || [ox / od, oy / od];   // spins and slams push outward

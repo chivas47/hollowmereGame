@@ -14,9 +14,12 @@ import { TILE } from '../src/data/tiles.js';
 import { act } from '../src/systems/interact.js';
 import { enterMine } from '../src/systems/mine.js';
 import '../src/systems/floors.js';
-import { slimes, spawnAt, bodyAt, hitMonster, inSight, shove } from '../src/systems/monsters.js';
+import { slimes, spawnAt, bodyAt, hitMonster, inSight, shove, strikeArea, stabLine } from '../src/systems/monsters.js';
 import { blocked, nearestOpen, placePlayer, CREATURE_BOX } from '../src/systems/world.js';
-import { freshFarm } from './setup.mjs';
+import { special, resetSpecials } from '../src/systems/specials.js';
+import { WEAPONS, WEAPON_KINDS } from '../src/data/weapons.js';
+import { COMBO, CHOP } from '../src/data/animation.js';
+import { freshFarm, wield } from './setup.mjs';
 
 const walks = (m) => !['fly', 'phase'].includes(MONSTERS[m.kind].move) && !MONSTERS[m.kind].fly && (!m.bs || m.bs === 'up');
 const stuck = () => slimes.filter((m) => walks(m) && blocked(m.x, m.y, CREATURE_BOX, 'mine'));
@@ -109,4 +112,36 @@ test('the pieces of a slime that carried the key do not carry it too', () => {
   hitMonster(m, 1e6);
   assert.equal(slimes.length, 2);
   assert.ok(slimes.every((o) => o.small && !o.key && !o.keeper));
+});
+
+test('every creature that is on you is struck by every blow of every weapon, specials too, whichever way you face', () => {
+  room();
+  const X = G.S.x, Y = G.S.y;
+  for (const key of ['oldblade', 'dirk', 'club', 'ashstaff']) {
+    wield(key);
+    const { kind } = WEAPONS[key], blows = [...COMBO[kind].keys(), ...(kind === 'sword' ? [] : ['special'])];   // the sword's special is its block
+    for (const k of Object.keys(MONSTERS)) for (const [dir, dx, dy] of [['right', -8, 7], ['left', 8, -7], ['up', 0, 9], ['down', 0, -9]]) {   // on you, a little behind: the hardest place to strike
+      slimes.length = 0; resetSpecials(); runUpdaters(1); runUpdaters(1);
+      const [m] = spawnAt('mine', [{ kind: k, x: 12, y: 10 }]); slimes.length = 1;
+      const pin = () => {
+        Object.assign(G.S, { x: X, y: Y, dir, hp: G.S.maxHp }); G.hurtT = 9;
+        Object.assign(m, { x: X + dx, y: Y + dy, kx: 0, ky: 0, hp: 1e6, frozen: 0, still: 99, hidden: false, shell: false });
+        if (m.bs) { m.bs = 'up'; m.bt = 99; } if (m.ph) { m.ph = 'solid'; m.pt = 99; }
+      };
+      for (const blow of blows) {
+        pin();
+        if (blow === 'special') { runUpdaters(1); pin(); special(); } else act();
+        for (let t = 0; t < Math.ceil(WEAPON_KINDS[kind].cooldown * 20) + 1; t++) runUpdaters(1 / 20);
+        assert.ok(m.hp < 1e6, `${key}, blow ${blow}, facing ${dir}: ${k} at ${dx},${dy}`);
+      }
+    }
+  }
+});
+
+test('a stab does not count a creature\'s width twice: it reaches a slime where its line and footprint end', () => {
+  room();
+  const seg = stabLine(G.S.x, G.S.y, 'right', 16), end = 16 + CHOP.hit.tip + CHOP.hit.half, front = Math.max(CHOP.hit.foot, MONSTER_ART.slime.body[0]);
+  const m = slime(0, 0), strike = (d) => { Object.assign(m, { x: G.S.x + d, y: G.S.y, face: true, hp: 1e6 }); return strikeArea(G.S.x, G.S.y - 4, 0, 1, 1, [1, 0], 0, seg); };
+  assert.equal(strike(end + front), 1);
+  assert.equal(strike(end + front + 1), 0);
 });
