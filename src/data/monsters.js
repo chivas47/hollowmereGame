@@ -307,7 +307,7 @@ export const MONSTERS = {
   // gravewarden blade.
   gravewarden: { name: 'The Gravewarden', zones: ['lair'], tags: ['undead'], voice: 'bone', notice: 200, lives: 'Guards the sarcophagus at the heart of the chapel catacombs, under Mournfield\'s chapel.',
     move: 'walk', gait: 'sway', hp: 320, dmg: 18, speed: 20, xp: 100, color: '#cfc4a8',
-    boss: { scale: 2, marks: [0.66, 0.33], calls: ['rattler', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Gravewarden strikes the floor, and the dead answer!', 'The Gravewarden breaks its staff across its knee, and the graves open wide!'] },
+    boss: { scale: 2, marks: [0.66, 0.33], calls: ['rattler', 2], rage: 0.33, rageSpeed: 30, callLines: ['The Gravewarden strikes the floor, and the dead answer!', 'The Gravewarden breaks its spade across its knee, and the graves open wide!'] },
     loot: [['boneshard', 1, 6, 10], ['iron', 1, 1, 2], ['gloommote', 0.5, 1, 1]] },
 };
 

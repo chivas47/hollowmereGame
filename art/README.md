@@ -102,13 +102,13 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
 - **The drafts** come from `tools/sprites/guardian_draft.py <kind>`, a design each in `tools/sprites/guardians/` (its colours at the top). It keeps a strip you have painted.
 - **From a big painting** (269): `python3 tools/sprites/guardian_fit.py <kind>`, then `build_art.py`. The painting and its recipe stand in `art/guardians/source/`: `<kind>.jpg` or `.png`, six poses in a grid of 3 x 2 on plain magenta (standing, gathering, striking; the strike's end, thrown open, standing in its last stage), all facing right, and `<kind>.json`:
   - `cells`: which place in the grid holds which pose; `wide`: px across its widest pose; `colours`: how many the strip has.
-  - `legs`: each leg's hip and foot (its lowest px) in the standing and last-stage poses, in px of the painting's cell, and its `beat` in the step (0 to 3); `stride`: how far feet reach and lift, how far the body rises.
+  - `legs`: each leg's hip and foot (its lowest px) in the standing and last-stage poses, in px of the painting's cell, and its `beat` in the step (0 to 3); a leg's `near`: how far to either side of its line it goes, when a coat or a lantern hangs beside it; `stride`: how far feet reach and lift, how far the body rises.
   - `wounds`: outlines, on the last stage, of what shines there and nowhere else; `marks`: the same two points of the body in each pose, so the wounds are laid where they belong.
   - `step`: for one that hops or has no legs to move, the four frames by name instead of `legs` and `stride`: a pose, or `breath` (standing, let down to `breath` of its height).
   - `shine`: which colours are light: at `least` and at `most` so much red, green and blue, and one `over` another by so much.
   - `small`: details too fine to survive (the Rootgnawer's axes, the Mossmother's lilies), drawn in game pixels, and where they stand in each pose.
   - `backdrop`: `magenta` (the default) or `green`, for one with violet or rose in it. `fringe` can be `all`: that tinge comes out of the whole picture.
-  - `swaps`: a part one pose has wrong, cut from a pose that has it right (`from`, `cut`, a polygon, `middle`) and set down on it (`to`, `at`).
+  - `swaps`: a part one pose has wrong, cut from a pose that has it right (`from`, `cut`, a polygon, `middle`) and set down on it (`to`, `at`). `clear`: what is taken out first; `under`: the part goes behind the figure.
   - `stars`: painted stars and their halos to take out (`at`: per pose, centre, radius, and the y under which the hollow `behind` it shows), for `small` to set a crisp one there. A `small` item with `shines` is part of the light.
   - `step` can be `drift`: the picture's loose parts rise and sink `drift` px of the painting, each in its own time. `float`: px each pose hangs over the ground. `dull`: how bright the thrown-open pose is kept (1).
   - `pieces`: a last stage that is all loose parts and has one picture: how far each pose spreads them from its `middle`, or how far they `fall`. It needs no `wounds` or `marks`.
@@ -116,7 +116,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `cracks`: glowing cracks drawn over the last stage, where the painting's are too fine to last: `lines` on the last stage's picture, `wide` at their start, a dark `rim`, colours `core` and `edge`. `marks` carries them to the other poses, in place of `wounds`.
     It can be a list, when an arm and a chest move apart: each entry has `lines`, `wide` and `marks` of its own, and `crack` holds what they share.
   - `bare`: per pose, outlines of what the last stage no longer carries (a sceptre), taken out of that stage only. `closed`: outlines of the hand where it was, filled with the colour `fist`.
-  - `worn`: a part of the last stage's picture that its other poses wear too (a bared head): `cut` it out, `clear` what it replaces, both outlined on the last stage's picture, and how far to move it `at` each pose. In place of `wounds`.
+  - `worn`: a part of the last stage's picture that its other poses wear too (a bared head): `cut` it out, `clear` what it replaces, both outlined on the last stage's picture, and how far to move it `at` each pose. In place of `wounds`. It can be a list. With `marks` (two points of the part in each pose) in place of `at` it turns with the pose too; `within` outlines the most of it a pose shows, where an arm is in front.
   - `burns`: the colour that what shines takes on in the last stage. In a `small` item's `at`, `last gather` is that pose in the last stage only.
   - `middle`: per pose, the x that goes over the frame's middle, when the picture's own middle is not the creature's (a long staff).
   - `step` can be `sway`: the body leans `sway` px of the painting to one side and the other, its hem where it was.
