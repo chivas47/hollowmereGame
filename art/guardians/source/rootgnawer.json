@@ -5,6 +5,7 @@
   "line": "#1c100a",
   "colours": 44,
   "cells": { "stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5 },
+  "shine": { "least": [186, 96, 0], "most": [255, 255, 119], "over": [["r", "b", 106]] },
   "stride": { "reach": 17, "lift": 15, "bob": 5 },
   "legs": {
     "stand": [
@@ -37,7 +38,7 @@
     "strike2": [[161, 165], [392, 194]],
     "open": [[155, 207], [377, 212]]
   },
-  "small": {
+  "small": [{
     "pixels": {
       "any": ["kkk          ", "kbbkk        ", "kabbbkk      ", " kkabbbkk    ", "   kkabbbkkk ", "     kkabkhhk", "      kkhhmmk", "     khhhmmdk", "    kllhmmdk ", "     kkllhk  ", "       kkk   "],
       "gather": ["kkkkkkkk     ", "kbbbbbbbkkkk ", "kaaaaaabkhhhk", " kkkkkkkhhmmk", "      khhmmdk", "     kllhmdk ", "      kkllk  ", "        kk   "]
@@ -52,5 +53,5 @@
       "open": [[132, 215], [178, 201]],
       "last": [[129, 157], [174, 141]]
     }
-  }
+  }]
 }

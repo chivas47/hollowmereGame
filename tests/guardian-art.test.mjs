@@ -11,6 +11,9 @@ import { guardianPose, headOf, stageOf } from '../src/render/guardianArt.js';
 import { slimes, spawnBoss, strikeArea } from '../src/systems/monsters.js';
 import { bodyAt } from '../src/systems/bodies.js';
 import { placePlayer } from '../src/systems/world.js';
+import { runUpdaters } from '../src/core/registry.js';
+import { enterMine } from '../src/systems/mine.js';
+import { fights } from '../src/systems/lairs.js';
 import { freshFarm } from './setup.mjs';
 
 const BOSSES = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), F = GUARDIANS.frames;
@@ -29,7 +32,7 @@ test('a guardian shows what it is doing: gathering, striking, thrown open', () =
     const m = { kind, hop: 0, marks: [...MONSTERS[kind].boss.marks] }, frame = (o, s) => guardianPose({ ...m, ...o }, s).frame;
     assert.ok(F.step.includes(frame({})), `${kind} at ease`);
     assert.equal(frame({ still: 1 }), F.gather, `${kind} rooted at its attack`);
-    assert.ok(F.strike.includes(frame({ still: GUARDIANS.land / 2 })), `${kind} as it lands`);
+    assert.equal(F.strike.includes(frame({ still: GUARDIANS.land / 2 })), MONSTERS[kind].move !== 'hop', `${kind} as it lands (one that leaps shows it by its leap, below, and not as it comes round)`);
     assert.equal(frame({ still: 0.1, stand: () => {} }), F.gather, `${kind} crying out as it comes in`);
     assert.equal(frame({ cs: 'windup' }), F.gather);
     assert.ok(F.strike.includes(frame({ cs: 'charge' })) && F.strike.includes(frame({ lift: 5 })));
@@ -68,11 +71,29 @@ test('a blow lands on a guardian where it is drawn', () => {
 test('a guardian fitted from a painting keeps its painting and recipe, and no older design that would draw over it', () => {
   const at = (p) => new URL(`../${p}`, import.meta.url), dir = 'art/guardians/source/', files = readdirSync(at(dir));
   const kinds = files.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  assert.ok(kinds.includes('rootgnawer'));
+  assert.ok(kinds.includes('rootgnawer') && kinds.includes('mossmother'));
   for (const kind of kinds) {
     const r = JSON.parse(readFileSync(at(`${dir}${kind}.json`), 'utf8'));
     assert.ok(BOSSES.includes(kind) && files.includes(r.picture), `${kind}: its painting`);
     assert.deepEqual(Object.keys(r.cells).sort(), ['gather', 'last', 'open', 'stand', 'strike', 'strike2'], kind);
     assert.ok(!existsSync(at(`tools/sprites/guardians/${kind}.py`)), `${kind}: guardian_draft.py would draw it again`);
   }
+});
+
+test('a leap is one leap: down, up, flat where she lands, and always toward you (284)', () => {
+  const kind = 'mossmother', at = (leap, more = {}) => guardianPose({ kind, hop: 0.13, marks: [], leap, ...more }).frame;
+  assert.deepEqual([at(0), at(0.05), at(0.3, { lift: 20 }), at(0.9, { lift: 9 }), at(1, { still: 0.4 }), at(1, { still: 0.1 })], [F.gather, F.gather, F.strike[0], F.strike[0], F.strike[1], F.strike[1]]);
+  assert.equal(guardianPose({ kind, hop: 0, marks: [], leap: 0.5 }, { open: true }).frame, F.open, 'thrown open in the air');
+  freshFarm(); G.paused = false; G.cut = null; G.P2 = null; G.S.cutscenes = new Proxy({}, { get: () => 1, has: () => true });
+  enterMine(40, 'hollow'); G.cut = null; G.S.hp = G.S.maxHp = 1e6;
+  const L = fights[0], m = L.m; m.hp = m.maxHp * 0.3; m.marks = [];
+  const frames = new Set(); let leaps = 0, was;
+  for (let t = 0; t < 40; t += 1 / 60) {
+    G.cut = null; runUpdaters(1 / 60);
+    if (m.leap === 0) { leaps++; assert.equal(m.face, G.S.x < m.x, 'she faces where she leaps'); }
+    if (m.leap !== undefined) frames.add(guardianPose(m).frame);
+    if (was === 1 && m.leap === undefined) { assert.ok(!(m.still > 0)); G.S.x = m.x + (leaps % 2 ? 50 : -50); }   // the other side of her each time
+    was = m.leap;
+  }
+  assert.ok(leaps >= 3, `${leaps} leaps`); assert.deepEqual([...frames].sort(), [F.gather, ...F.strike].sort());
 });
