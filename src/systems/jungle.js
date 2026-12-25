@@ -1,4 +1,4 @@
-// 272: the island's jungle and its old stones, standing among everyone (maps with `palms`, data/maps.js). The plants of a
+// 273: the island's jungle and its old stones, standing among everyone (maps with `palms`, data/maps.js). The plants of a
 // row (render/jungle.js growthOf) are drawn once into one long picture and copied after, so a screen of jungle costs a
 // copy or two a row, its tops leaning in the wind. A plant by itself, and each old stone (data/isle.js DECOR), is sorted
 // alone, casts its own shadow, and turns see-through over a farmer behind it. Drawn only, nothing saved.

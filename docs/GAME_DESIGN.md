@@ -905,6 +905,8 @@ Buildings (v98): every building whose door used to open a menu has an inside, la
 
 Cottages (v76): all eleven cottages can be entered from the front (the middle of the bottom row), 8:00 to 20:00 (Stardew's door hours), or at any hour with 2 hearts for the person who lives there. Shut during festival hours. Inside (v97): each cottage is a whole house laid out for the person who lives there: several rooms with their own wallpaper and floors, furniture at its real size and placed the way a home is used (beds against walls with a nightstand, chairs facing tables, seating around a hearth or a rug, kitchens along a wall under windows), and their trade and tastes in everything (Ines's honey room, Bram's workshop you enter through, Odile's nets, Tavi's maps, Nell's seedlings and cold miner's lamp, Rook's boat shop, Esme's studio, Kit's scrap, Lio's music room, Pell's books, Juno's sorting cubbies). Facing any piece, on the floor or on a wall, gives its own line. Windows go dusky and dark with the hour. The owner is home at their spot at night and before they go out. Shopkeepers live over their shops, Hale at the lodge and the Lamplighter in the sewer: no inside to visit, so they are out of sight while home.
 
+From outside (roadmap 271) each house is its owner's: a straw hive, a boat turned over, a red barn, a railway halt and so on, eighteen in all (art/buildings/). Homes of more than one have a bed for each couple; Pip has their own room.
+
 The social menu (v48, F or a click on the neighbours panel): hearts, role, birthday, whether you talked and gave a gift today, and every taste you have learned by giving gifts.
 
 Mail (v48, data/mail.js): letters arrive in the morning and wait in the mailbox on the farmhouse front (its flag is up). Bram's welcome (new farms only), Fenn's notice at the start of each season, and each neighbour writes at 4 and 7 hearts with a gift: Ines 3 honey and a honey cake, Bram 10 hardwood and 2 quarry snacks, Odile 20 bait and a wrapped fish, Tavi 2 glade mint and 2 trail buns (Stardew's neighbours mail gifts as friendship grows).
@@ -1936,7 +1938,7 @@ Stardew by role, original names. Data in `data/museum.js`.
 
 The wishfruit from the museum is a sixth source (Stardew has seven stardrops).
 
-## The island grown (271)
+## The island grown (272)
 
 Role: Stardew's island as a whole, a late area worth going back to. Map 60 x 44 (was 24 x 16; the landing kept in its corner), dig site 36 x 24. It is Summer there all year: no snow, summer music of the leaves, palms (data/maps.js `warm`, `palms`; data/weather.js `seasonIn`, `skyIn`).
 
@@ -1966,18 +1968,18 @@ Hidden puzzles, 2 nuts each, once (Stardew's island puzzles give 1 to 5 walnuts)
 | The altar | east of the pond | leave a gleamfruit on it |
 | The lantern | south of the path | light it with 1 coal after 8:00 pm |
 
-271: 44 nuts are found once (the table under The island grown); the bridge takes 10, the peak 5, the camp 20, and the daily trail gives one more a day.
+272: 44 nuts are found once (the table under The island grown); the bridge takes 10, the peak 5, the camp 20, and the daily trail gives one more a day.
 
 ## Tide nuts (v66)
 
 The island's own currency, found and never bought (Stardew's golden walnuts; Nuno chose a found nut). Each source gives its nuts once:
 
-- 8 hidden dig spots on the island's sand (271; was 4) (a small cross in the sand): dig with the hoe, 1 nut each.
+- 8 hidden dig spots on the island's sand (272; was 4) (a small cross in the sand): dig with the hoe, 1 nut each.
 - The first harvest of each of 5 different crops on the island farm, 1 nut each.
 - The first 3 fish caught in the island's waters (sea fish), 1 nut each.
 - The dig site's first 3 digs, 1 nut each.
 
-Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 6 fresh dig spots each morning (271; was 4) give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
+Nuts open the old bridge east to the dig site (10 nuts, Stardew's dig site bridge), where 6 fresh dig spots each morning (272; was 4) give a geode (35%), a frost geode (20%), Hollow quartz (20%), Hollow amber (15%) or a frost tear (10%). The island trader takes nuts: 10 heirloom boosters 3, 10 strong growth tonic 2, 5 gleamfruit seeds 2, a steel sprinkler 5, the palm-leaf hat 10 (once). That is 15 nuts from this part; the dungeon and puzzles (27d) add more.
 
 ## The island (v65)
 

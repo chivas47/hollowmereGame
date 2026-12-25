@@ -8,7 +8,7 @@ import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
 import { ELDER, ELDER_SHINE as SHINE, eldersIn, glowOf } from '../data/elders.js';
-import { coveredTiles } from '../render/tiles.js';
+import { coveredTiles } from '../render/buildings.js';
 import { elderStamp, drawLeaning, drawHalo, LOOKS } from '../render/elders.js';
 import { visible, views } from '../render/views.js';
 import { lean, shiftOf } from './wind.js';

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from '../src/core/constants.js';
 import { MAPS } from '../src/data/maps.js';
-import { buildingBase } from '../src/render/tiles.js';
+import { buildingBase } from '../src/render/buildings.js';
 
 const find = (map, pick) => MAPS[map].objects.find(pick);
 

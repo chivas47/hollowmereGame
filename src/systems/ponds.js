@@ -5,9 +5,10 @@
 // trough was filled (face the pen with the watering can) each slime may leave a slime ball of gel.
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer } from '../core/registry.js';
+import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { T } from '../core/constants.js';
+import { onBuilding } from '../render/buildings.js';
 import { drawPondLife, drawSlimes } from '../render/sprites.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
 import { FISH } from '../data/fish.js';
@@ -110,11 +111,7 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 });
 
 // What lives there, drawn over the buildings' static art.
-addLayer(25, (c) => {
-  if (mapNow() !== 'farm') return;
-  const P = G.S.pond, fp = POND.footprint, sp = SLIME_PEN.footprint;
-  if (built('pond') && P.fish) drawPondLife(c, fp.x * T, fp.y * T, fp.w * T, fp.h * T, P.n, FISH[P.fish].color, P.roe > 0);
-  if (built('slimepen')) drawSlimes(c, sp.x * T, sp.y * T, sp.w * T, sp.h * T, G.S.slimes.n, G.S.slimes.balls, G.S.slimes.trough === G.S.day);
-});
+onBuilding((o) => o.art === 'pond' && G.S.pond.fish, (c, o, X, Y) => drawPondLife(c, X, Y, o.w * T, o.h * T, G.S.pond.n, FISH[G.S.pond.fish].color, G.S.pond.roe > 0));
+onBuilding((o) => o.art === 'slimepen', (c, o, X, Y) => drawSlimes(c, X, Y, o.w * T, o.h * T, G.S.slimes.n, G.S.slimes.balls, G.S.slimes.trough === G.S.day));
 
 export const askText = (a) => Object.entries(a).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(' and ');

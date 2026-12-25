@@ -160,7 +160,7 @@ export function asPartnerStats(fn) {
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
 export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
 
-const atBed = () => { const { tx, ty } = facing(), t = tileAt(tx, ty); return mapNow() === 'house' ? t === TILE.bed : t === TILE.isleCamp && G.S.isle.camp; };   // 271: or the island's hammock
+const atBed = () => { const { tx, ty } = facing(), t = tileAt(tx, ty); return mapNow() === 'house' ? t === TILE.bed : t === TILE.isleCamp && G.S.isle.camp; };   // 272: or the island's hammock
 
 // What their A would do where they stand, and the tile it is over: { tx, ty, text } (text null for nothing).
 export function partnerPrompt() {

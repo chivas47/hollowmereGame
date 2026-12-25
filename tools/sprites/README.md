@@ -19,7 +19,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |
 | pieces.png | `node tools/sprites/dump_pieces.mjs` (writes `pieces.py` from the code art in `render/tiles.js`; Playwright, no server needed), then `python3 tools/sprites/pieces.py assets/sprites/pieces.png [preview.png]`. A new prop needs its name in `PIECES_SHEET.names`, plus a recipe in the dump if it is not a single frame |
-| isle.png | `node tools/sprites/isle.mjs` (271: from `render/isle.js`; creates only if missing, pass `--rebuild` to replace), then `build_art.py --resized` |
+| isle.png | `node tools/sprites/isle.mjs` (272: from `render/isle.js`; creates only if missing, pass `--rebuild` to replace), then `build_art.py --resized` |
 | scenery.png | `python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]` (letter grids written from `render/scenery.js` by `node tools/sprites/dump_scenery.mjs`, a row per season; a new scenery prop needs its art here and its key in `SCENERY_SHEET.order`) |
 | tools.png | `python3 tools/sprites/tools.py assets/sprites/tools.png [preview.png]` (v211: letter grids; handles run through the grip at (4, 12)) |
 | furniture.png | `python3 tools/sprites/furniture.py assets/sprites/furniture.png [preview.png]` (v207: letter grids in the main, second and ink bands; a new shape needs its art here and its name in `FURN_SHEET.order`) |
@@ -31,7 +31,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | debris.png | `python3 tools/sprites/debris.py assets/sprites/debris.png` (v198: letter grids; a new debris kind needs its art here and its name in `DEBRIS_SHEET.order`) |
 | forage.png | `python3 tools/sprites/forage.py assets/sprites/forage.png` (v197: letter grids; a new forage kind needs its art here and its name in `FORAGE_SHEET.order`) |
 | terrain-*.png, soil.png, cave-*.png | `python3 tools/sprites/terrain.py assets/sprites` (run from the repo root: it reads the palettes in `src/data/seasons.js` and the cave colours in `src/render/tiles.js`) |
-| wallpapers.png, floors.png, buildings.png, buildings-winter.png (and src/data/buildings.js), glow.png, bunting.png, pens.png, variants.png | serve the repo (`python3 -m http.server 8123`), then `node tools/sprites/dump_code_art.mjs art.json` (Playwright) and `python3 tools/sprites/outline.py art.json assets/sprites` from the repo root |
-
-These come from the game's own code art (rendered in a browser, then outlined), so they follow any change to `drawFloor`, `drawGlow`, `drawFlag` or `PEN_ART`. A new variant needs its key added to `VARIANTS_SHEET.order` (the dump fails if a key draws as a different variant). The dump blocks the sheets themselves, so it always captures the code art. A new furniture kind also needs its name added to its sheet's `order` in `src/data/sprites.js`.
+| wallpapers.png, floors.png | `python3 tools/sprites/rooms.py assets/sprites [preview.png]` (v220) |
+| glow.png, bunting.png, pens.png, variants.png | `python3 tools/sprites/extras.py assets/sprites [preview.png]` (v220) |
+| buildings.png, buildings-winter.png, buildings-night.png (and src/data/buildings.js) | built from `art/buildings/` by `python3 tools/sprites/build_art.py` (271; `art/README.md`, "Buildings"): never painted directly |
 

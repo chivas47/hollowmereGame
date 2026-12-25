@@ -20,7 +20,7 @@ import { BRIDGE_AT } from '../data/isle.js';
 
 const N = () => G.S.nuts;
 const nutWord = (n) => (n === 1 ? NUT.name : NUT.plural);
-// The words for nuts found, once they are yours: for a line of your own (271).
+// The words for nuts found, once they are yours: for a line of your own (272).
 export function addNuts(n) {
   N().have += n;
   emit('sfx', 'pickup'); changed();
@@ -51,7 +51,7 @@ addInteraction(USE.put, ({ tx, ty, mapId, item }) => {
   }
   return false;
 });
-// New dig spots at the dig site each morning, on open sand (271: and the day the bridge is mended, without a new day for
+// New dig spots at the dig site each morning, on open sand (272: and the day the bridge is mended, without a new day for
 // everything else: it used to send the whole farm a second day:start).
 function freshDigs() {
   if (!N().bridge || N().digDay === G.S.day) return;

@@ -1,4 +1,4 @@
-// 271: the island as an expansion (data/isle.js, systems/isle.js): everything on it can be reached, its nuts always cover
+// 272: the island as an expansion (data/isle.js, systems/isle.js): everything on it can be reached, its nuts always cover
 // its gates, the birds, the log, the tide, the trail and the camp do what their words say, and it is warm in winter.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -160,4 +160,12 @@ test('every old stone stands where it was set, is solid, and has a picture', asy
   const { DECOR_ART } = await import('../src/render/isle.js');
   assert.deepEqual(Object.keys(DECOR_ART).sort(), Object.keys(DECOR_WIDE).sort());
   for (const [m, list] of Object.entries(DECOR)) for (const [k, x, y] of list) for (let i = 0; i < DECOR_WIDE[k]; i++) assert.equal(MAPS[m].grid[y][x + i], TILE.isleDecor, `${k} at ${m} ${x + i},${y}`);
+});
+
+test('the old garden is only drawn: its beds are the open farm plot, and its pictures are on isle.png (273)', async () => {
+  const { GARDEN } = await import('../src/data/isle.js'), { ISLE_FRAMES } = await import('../src/render/isle.js');
+  const { MAPS } = await import('../src/data/maps.js'), { TILE } = await import('../src/data/tiles.js'), grid = MAPS[GARDEN.map].grid;
+  for (const [x0, y0, x1, y1] of GARDEN.beds) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) assert.equal(grid[y][x], TILE.grass, `${x},${y} can be tilled`);
+  for (const [x, y] of GARDEN.steps) assert.equal(grid[y][x], TILE.grass, `the stepping stone at ${x},${y} is in no one's way`);
+  for (const k of GARDEN.sown) assert.ok(ISLE_FRAMES[`bed_${k}`], `${k} has a picture`);
 });

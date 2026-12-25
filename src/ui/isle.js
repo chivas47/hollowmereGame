@@ -1,4 +1,4 @@
-// 271: Tuppence at her post by the jetty, who keeps the count of every nut, and the camp in the jungle (systems/isle.js).
+// 272: Tuppence at her post by the jetty, who keeps the count of every nut, and the camp in the jungle (systems/isle.js).
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { NUT, NUT_SOURCES, NUTS_ONCE, nutsFound } from '../data/nuts.js';

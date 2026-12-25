@@ -24,7 +24,7 @@ addLayer(8, (c) => {
   const falls = WATERFALLS[mapNow()]; if (!falls) return;
   const t = performance.now() / 1000, winter = seasonIn(mapNow(), today().season) === 'Winter';
   for (const f of falls) {
-    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 271: out of a rock face of its own
+    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 272: out of a rock face of its own
     const X = f.x * T, Y = f.y * T, fw = f.w * T, fh = f.h * T;
     r(c, X - 2, Y, 2, fh, '#5a5a62'); r(c, X + fw, Y, 2, fh, '#5a5a62');
     r(c, X, Y, fw, fh, winter ? '#9fc2d8' : '#4f8fc0');

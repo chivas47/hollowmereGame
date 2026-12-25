@@ -4,12 +4,10 @@
 // The boiler room, restored or bought, opens the cart line (Stardew's minecarts): free rides between three stops.
 // Positions are tiles; the hall is the town's storefront.hall object.
 import { TILE } from './tiles.js';
-export const HALL = { map: 'town', x: 9, y: 1 };
 export const WING_SPOTS = {
   rubble: { map: 'town', x: 7, y: 1 },      // until the workroom
   planter: { map: 'town', x: 12, y: 1 },    // the larder (or Ashgrove's crates there)
   plaque: { map: 'town', x: 13, y: 3 },     // all five rooms, restored
-  fountain: { map: 'village', x: 11, y: 8 },   // the fish tank: the fountain runs
 };
 export const PLAQUE = 'The old wing of Hollowmere Hall, restored by the people of the valley and {name} of {farm} Farm.';
 

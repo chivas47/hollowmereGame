@@ -1,15 +1,15 @@
-// 271: the island's own art (data/isle.js), on isle.png. What lies on the ground as tiles (render/tiles.js PROP_ART), what
+// 272: the island's own art (data/isle.js), on isle.png. What lies on the ground as tiles (render/tiles.js PROP_ART), what
 // stands in the sea (render/shore.js SHORE_ART), and what stands taller than its tile, drawn sorted with everyone
 // (systems/isle.js): the jungle (render/jungle.js), the court, the stone birds, the great fig, the falls, the landing's
 // old stones, the camp, the dig.
 import { T } from '../core/constants.js';
 import { Brush } from './brush.js';
-import { r, rng } from './pixel.js';
+import { r, rng, hash } from './pixel.js';
 import { leaf, limb, facets, lump, blocks } from './shapes.js';
 import { PLANTS, growthOf } from './jungle.js';
 import { TILE } from '../data/tiles.js';
 import { CHIMES } from '../data/nuts.js';
-import { DECOR_WIDE } from '../data/isle.js';
+import { DECOR_WIDE, GARDEN } from '../data/isle.js';
 import { ISLE_SHEET } from '../data/sprites.js';
 import { ready, sheet } from './sheets.js';
 
@@ -67,6 +67,52 @@ for (const [name, [w, h, draw]] of Object.entries(PLANTS)) art(name, w, h, draw)
 export function drawGrowth(c, map, x, y, lean = 0) {
   const { name, dx, flip } = growthOf(map, x, y), { w, h } = ISLE_FRAMES[name], X = x * T + 8 - w / 2 + dx, Y = y * T + 17 - h, cut = Math.round(h * 0.6);
   put(c, name, X, Y, [cut, h - cut], flip); put(c, name, X + lean, Y, [0, cut], flip);
+}
+
+// ---- the old garden at the landing ----
+// The pilots' vegetable beds, long gone to grass (data/isle.js GARDEN): all of it lies on the ground, so it can be tilled,
+// built on and walked over as before, and a turned tile's soil covers it.
+const TURF = ['#4f7a34', '#618a3a', '#83b04e', '#a3cb64'], EDGE = [S[1], S[2], S[3], S[4], S[5]];
+const furrows = (b, seed) => { const R = rng(seed * 71 + 5); for (const y of [3, 8, 13]) for (let x = 0; x < 16;) { const w = 2 + (R() * 4 | 0); if (R() < 0.72) b.r(x, y, Math.min(w, 16 - x), 1, TURF[1]).r(x, y - 1, Math.min(w, 16 - x), 1, TURF[2]); x += w + (R() * 2 | 0); } };
+const BEDS = {
+  plain() {},
+  sprouts(b) { for (const [x, y] of [[3, 6], [10, 5], [6, 12], [13, 11]]) b.r(x, y, 1, 3, TURF[0]).dots([[x - 1, y - 1], [x + 1, y - 1]], TURF[3]).dots([[x - 2, y - 2], [x + 2, y - 2]], TURF[2]); },
+  vine(b) { let y = 9; for (let x = 0; x < 16; x++) { y = 8 + Math.round(Math.sin(x * 0.6) * 3); b.dot(x, y, '#3f6a30'); if (x % 4 === 1) b.r(x - 1, y - 3, 4, 3, '#3f7a34').r(x - 1, y - 3, 3, 1, '#6aa648').dot(x, y - 2, '#8cc860'); } b.r(9, 4, 3, 3, '#e8b83a').dot(10, 5, '#fff0a8').dot(11, 6, '#b8801e'); },
+  clover(b) { for (const [x, y] of [[2, 4], [7, 2], [12, 5], [4, 10], [9, 9], [13, 12], [6, 13]]) b.r(x, y, 2, 2, '#4f8a3c').dot(x - 1, y + 1, '#3f6f30').dot(x + 2, y + 1, '#3f6f30').dot(x, y, '#8cc06a'); for (const [x, y] of [[5, 6], [11, 11]]) b.r(x, y, 2, 2, '#f4ead2').dot(x + 1, y + 1, '#d0bfa0'); },
+  weeds(b) { for (const [x, y] of [[4, 8], [11, 13]]) for (const [a, h] of [[-3, 3], [-1, 5], [1, 6], [3, 3]]) b.line(x, y, x + a, y - h, a % 3 ? TURF[0] : TURF[1]).dot(x + a, y - h, TURF[3]); },
+  blooms(b) { for (const [x, y, c, d] of [[4, 5, '#ee86c0', '#fff0b0'], [11, 4, '#f4ead2', '#e9b44c'], [7, 11, '#e2707a', '#ffe08a'], [13, 11, '#ee86c0', '#fff0b0']]) b.r(x, y + 1, 1, 3, TURF[0]).r(x - 1, y, 3, 1, c).r(x, y - 1, 1, 3, c).dot(x, y, d).dot(x + 1, y + 3, TURF[3]); },
+};
+Object.entries(BEDS).forEach(([k, draw], i) => art(`bed_${k}`, 16, 16, (b) => { furrows(b, i + 1); draw(b); }, false));
+// Its edging, stones set on end and mostly still there: along a side (h, v) and the post at a corner; the stones of its path.
+const kerb = (b, x, y, w, h, seed) => { b.r(x, y, w, h, EDGE[3]).r(x, y, w, 1, EDGE[4]).r(x, y + h - 1, w, 1, EDGE[2]).r(x + w - 1, y, 1, h, EDGE[2]).dot(x + (seed % w), y + 1, EDGE[2]); if (seed % 3 === 0) b.r(x, y, 2, 1, MOSS[2]).dot(x, y + 1, MOSS[1]); };
+for (const i of [0, 1, 2]) {
+  art(`edgeh${i}`, 16, 6, (b) => [[1, 4], [7, 4], [12, 3]].forEach(([x, w], n) => { if ((i * 3 + n) % 4 !== 1) kerb(b, x, 1 + ((i + n) % 2), w, 3, i * 3 + n); }));
+  art(`edgev${i}`, 6, 16, (b) => [[1, 3], [6, 4], [12, 3]].forEach(([y, h], n) => { if ((i * 3 + n) % 4 !== 2) kerb(b, 1 + ((i + n) % 2), y, 3, h, i * 3 + n + 1); }));
+  art(`step${i}`, 16, 16, (b) => {
+    for (const [x, y, rx, ry] of [[[5, 5, 4, 3], [11, 11, 4, 3]], [[10, 4, 4.4, 2.8], [5, 11, 3.8, 3.2]], [[7, 4, 4.6, 3], [9, 12, 4.4, 2.8]]][i]) { b.ball(x, y + 0.6, rx, ry, [EDGE[0], EDGE[1], EDGE[1]]).ball(x, y, rx, ry - 0.4, [EDGE[2], EDGE[3], EDGE[4]]); b.dot(x + 1, y + 1, EDGE[1]).dot(x - 2, y, EDGE[2]); }
+  });
+  // where grass meets the beach: blades hanging over the sand, so no lawn ends in a ruled line
+  art(`brink${i}`, 16, 7, (b) => { const R = rng(i * 37 + 11); for (let x = 0; x < 16; x++) { const h = 1 + Math.round(1.6 + Math.sin(x * 0.785 + i * 2) * 1.2 + R() * 1.6); b.r(x, 0, 1, h, x % 3 ? TURF[1] : TURF[2]).dot(x, h, TURF[0]); if (R() < 0.2) b.dot(x, h - 1, TURF[3]); } }, false);
+}
+art('edgepost', 9, 11, (b) => { b.r(1, 2, 7, 8, S[2]).r(1, 2, 2, 8, S[3]).r(6, 3, 2, 7, S[1]).r(1, 1, 7, 2, S[4]).r(2, 1, 4, 1, S[5]); moss(b, [[2, 2, 2.4], [6, 9, 2]], 9); });
+const pick = (x, y, n, s = 0) => (hash(x, y, 273 + s) * n) | 0;
+// What lies on the ground of tile (x, y) of a map with `palms`, over its grass or sand and under everything else.
+export function drawGround(g, mapId, map, x, y) {
+  const t = map.grid[y][x], X = x * T, Y = y * T, at = (a, b) => map.grid[y + b]?.[x + a];
+  if (t === TILE.sand && !map.dry && at(0, -1) === TILE.grass) put(g, `brink${pick(x, y, 3)}`, X, Y);
+  if (t !== TILE.grass || GARDEN.map !== mapId) return;
+  if (GARDEN.steps.some(([a, b]) => a === x && b === y)) { put(g, `step${(x + y) % 3}`, X, Y); return; }
+  const bed = GARDEN.beds.findIndex(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+  if (bed >= 0) put(g, `bed_${GARDEN.sown[pick(x, y, GARDEN.sown.length, bed)]}`, X, Y);
+  // the edging lies on the tiles round a bed, so it is still there when the whole bed is turned
+  for (const [x0, y0, x1, y1] of GARDEN.beds) {
+    const inX = x >= x0 && x <= x1, inY = y >= y0 && y <= y1, i = pick(x, y, 4, 2);
+    if (i < 3 && inX && y === y0 - 1) put(g, `edgeh${i}`, X, Y + 9);
+    if (i < 3 && inX && y === y1 + 1) put(g, `edgeh${i}`, X, Y);
+    if (i < 3 && inY && x === x0 - 1) put(g, `edgev${i}`, X + 10, Y);
+    if (i < 3 && inY && x === x1 + 1) put(g, `edgev${i}`, X, Y);
+    if ((x === x0 - 1 || x === x1 + 1) && (y === y0 - 1 || y === y1 + 1)) put(g, 'edgepost', x < x0 ? X + 8 : X - 1, y < y0 ? Y + 5 : Y - 3);
+  }
 }
 
 // The shade under it, over the ground of a tree tile: deep in the middle, ragged where the open begins.
@@ -148,8 +194,38 @@ const plinth = (b) => {
   moss(b, [[5, 41, 4], [21, 31, 3.6]], 4);
 };
 const STONE = S.slice(1);
+// The heron from the front and from behind: a small flat head on a neck folded down into its breast, the long bill laid
+// along it, plumes hanging from its nape and breast. Nothing stands up from the head, or it reads as ears.
+function heron(b, side) {
+  const F = [S[0], S[1], S[2], S[4], S[3]], N = S.slice(1, 5), BILL = [S[1], S[2], S[4], S[5], S[5]];
+  if (side === 'side') {   // looking east
+    b.r(11, 21, 1, 8, S[2]).r(14, 21, 1, 8, S[3]).r(11, 28, 3, 1, S[3]).r(14, 28, 3, 1, S[4]);
+    leaf(b, [9, 16], [5, 19], [2, 23], 2, F); b.ball(11, 16.5, 6.4, 4.4, STONE);
+    for (let i = 0; i < 3; i++) leaf(b, [15, 14 + i * 1.3], [10, 15 + i * 1.8], [4 + i * 1.6, 20 + i], 1.7, F);
+    limb(b, [[15, 15], [17.4, 12], [14.4, 8.5], [15.4, 5]], 1.9, 1.2, N, 2);   // the neck, an S
+    for (const [x, y] of [[16, 20], [18, 19]]) leaf(b, [16, 14], [x + 0.6, 16], [x, y], 0.8, F);   // breast plumes
+    b.line(13, 5, 9, 9, S[3]).line(13, 4, 10, 6, S[4]);   // its crest, drooping behind
+    b.r(14, 2, 4, 1, S[5]).r(13, 3, 6, 1, S[4]).r(13, 4, 6, 1, S[3]).r(14, 5, 5, 1, S[2]).dot(17, 3, S[0]).r(14, 3, 3, 1, S[1]);
+    b.r(19, 4, 3, 1, S[5]).r(22, 5, 3, 1, S[4]).r(19, 5, 3, 1, S[3]);   // the bill
+    return;
+  }
+  const back = side === 'north';
+  b.r(10, 21, 1, 8, S[3]).r(15, 21, 1, 8, S[2]).r(9, 28, 3, 1, S[4]).r(14, 28, 3, 1, S[3]);
+  b.ball(13, 16.5, 5, 5.8, STONE);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) leaf(b, [13 + s * (4 - i), 12 + i], [13 + s * (6 - i * 1.2), 17], [13 + s * (back ? 1 + i : 3.8 - i * 0.6), 23 - i], 1.6, F);   // wings folded, their tips crossed behind
+  if (back) {
+    leaf(b, [13, 18], [13, 22], [13, 26], 2, F); limb(b, [[13, 13], [13, 6]], 2, 1.2, N, 2); b.ball(13, 4, 2.1, 2.2, STONE);
+    for (const s of [-1, 1]) b.line(13, 4, 13 + s * 2, 12, S[1]); b.line(13, 3, 13, 12, S[5]);   // its crest, down over its neck
+    return;
+  }
+  for (const [x, h] of [[10, 5], [13, 8], [16, 5]]) leaf(b, [x * 0.6 + 5.2, 13], [x, 14], [x, 13 + h], 1, [S[1], S[2], S[3], S[5], S[4]]);   // its breast plumes
+  limb(b, [[13, 14], [14.6, 11], [13, 6]], 1.9, 1.2, N, 2);   // the neck, bent back on itself
+  b.r(11, 1, 4, 1, S[5]).r(10, 2, 6, 2, S[4]).r(10, 4, 6, 2, S[3]).r(14, 2, 2, 4, S[2]).r(11, 6, 4, 1, S[2]).r(10, 3, 2, 1, S[1]).r(14, 3, 2, 1, S[1]).dots([[10, 4], [15, 4]], S[0]);   // a dark stripe and an eye either side
+  b.r(12, 4, 2, 3, S[5]).r(12, 7, 1, 7, S[5]).r(13, 7, 1, 5, S[4]).r(11, 7, 1, 6, S[0]).r(14, 7, 1, 5, S[0]).dot(13, 12, S[0]).dot(12, 14, S[0]);   // the bill, laid down along the neck
+}
 for (const [id, B] of Object.entries(BIRDS)) for (const side of ['side', 'south', 'north']) art(`${id}_${side}`, 26, 44, (b) => {
   plinth(b);
+  if (id === 'pool') { heron(b, side); return; }
   const legs = B.legs || 2, [rx, ry] = B.body, head = B.head || 3.6, by = 28 - legs - ry, hy = by - ry - B.long - head * 0.35, F = [S[0], S[1], S[2], S[4], S[3]];
   if (side === 'side') {   // drawn looking east; west is its mirror
     const bx = 12, hx = bx + rx * 0.55 + (B.long ? 1.5 : 1);

@@ -4,7 +4,7 @@
 // G.S.reckoning = { done: day first judged | 0, points, lamps, pending: to show, again: day to look again | 0, lid }.
 import { G, mapNow, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
-import { addLayer } from '../core/registry.js';
+import { marksOf, onBuilding } from '../render/buildings.js';
 import { ITEMS } from '../data/items.js';
 import { FISH } from '../data/fish.js';
 import { DISHES } from '../data/cooking.js';
@@ -49,11 +49,11 @@ export function askAgain(npcId, item) {
 }
 addGiftHook(askAgain);
 
-// The porch lamps, left of the farmhouse door, once Bram has judged the farm: lit ones glow, the rest stay dark.
-addLayer(20, (c) => {
+// The porch lamps, where the farmhouse's art hangs them, once Bram has judged the farm: lit ones glow, the rest stay dark.
+onBuilding((o) => marksOf(o).lamps && R().done, (c, o, X, Y) => {
   const r = R();
-  if (mapNow() !== 'farm' || !r.done) return;
-  RECKONING.porch.forEach(([x, y], i) => {
+  marksOf(o).lamps.forEach(([lx, ly], i) => {
+    const x = X + lx, y = Y + ly;
     const lit = i < r.lamps;
     px(c, x, y, 4, 1, '#3f3226'); px(c, x, y + 1, 1, 4, '#3f3226'); px(c, x + 3, y + 1, 1, 4, '#3f3226'); px(c, x, y + 5, 4, 1, '#3f3226');
     px(c, x + 1, y + 1, 2, 4, lit ? '#ffd36a' : '#5a4a3a');
