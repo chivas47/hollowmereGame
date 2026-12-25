@@ -21,6 +21,9 @@ export const bodyAt = (m, x, x1 = x, less = 0) => {
   const [front, back] = bodyOf(m).map((n) => Math.max(0, n - less)), [left, right] = m.face ? [front, back] : [back, front];
   return Math.max(m.x - left, Math.min(m.x + right, Math.max(Math.min(x, x1), Math.min(Math.max(x, x1), m.x))));
 };
+// 296: how far (x, y) is from what of it hurts to touch, px: `reach` or less is a touch. A creature is touched round its
+// middle; one drawn in art of its own (the guardians) along its whole body, from tail to jaws, and no deeper than before.
+export const touchGap = (m, x, y, reach) => Math.hypot(x - (GUARDIAN_ART[m.kind] ? bodyAt(m, x, x, reach) : m.x), y - m.y);
 // Its body as drawn, [left, top, right, bottom] on the map. Only as high as a blow reaches (BLOW_TOP), so a guardian's head
 // is not struck by someone standing well behind it.
 export function bodyBox(m) {

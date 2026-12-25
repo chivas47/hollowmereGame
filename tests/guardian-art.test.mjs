@@ -9,7 +9,7 @@ import { GUARDIANS } from '../src/data/sprites.js';
 import { GUARDIAN_ART, GUARDIAN_SHEET } from '../src/data/guardianSheet.js';
 import { guardianPose, headOf, stageOf } from '../src/render/guardianArt.js';
 import { slimes, spawnBoss, strikeArea } from '../src/systems/monsters.js';
-import { bodyAt } from '../src/systems/bodies.js';
+import { bodyAt, touchGap } from '../src/systems/bodies.js';
 import { placePlayer } from '../src/systems/world.js';
 import { runUpdaters } from '../src/core/registry.js';
 import { enterMine } from '../src/systems/mine.js';
@@ -66,6 +66,23 @@ test('a blow lands on a guardian where it is drawn', () => {
     } finally { Math.random = r; }
   }
   assert.equal(bodyAt({ kind: 'rootgnawer', x: 50 }, 49, 60), 50, 'a stab across its middle');
+});
+
+test('a guardian hurts to touch as far as its body is drawn, on either side, and no deeper than before (296)', () => {
+  for (const kind of Object.keys(GUARDIAN_ART)) {
+    freshFarm(); placePlayer('farm', 12, 9, 'right'); slimes.length = 0;
+    Object.assign(G, { paused: false, cut: null, P2: null, graceT: 0, block: 0, dialog: { you: false, p2: false } });
+    const m = MONSTERS[kind].boss ? spawnBoss('farm', kind, 16, 9) : { kind, x: 264, y: 154 }, [front, back] = GUARDIAN_ART[kind].body, x = m.x, y = m.y;
+    const hurts = (dx, dy, face = false) => {
+      Object.assign(m, { x, y, tx: x, ty: y, speed: 0, face, still: 0, cs: undefined, bs: undefined, ph: undefined, shade: undefined, kx: 0, ky: 0, hop: 0 });
+      Object.assign(G.S, { x: x + dx, y: y + dy, hp: 1e6, maxHp: 1e6 }); G.hurtT = 0; runUpdaters(1e-4); return G.S.hp < 1e6;
+    };
+    const wide = (n) => Math.max(11, n);
+    m.face = false; assert.ok(touchGap(m, x + wide(front) - 1, y, 11) < 11, `${kind}: its jaws`); assert.ok(touchGap(m, x + wide(front) + 1, y, 11) > 11);
+    assert.ok(touchGap(m, x - wide(back) + 1, y, 11) < 11, `${kind}: its tail`); assert.ok(touchGap(m, x, y + 12, 11) > 11, `${kind}: no deeper`);
+    if (kind === 'rootgnawer') { assert.ok(hurts(front - 2, 0)); assert.ok(!hurts(0, 13)); assert.ok(!hurts(front + 4, 0)); assert.ok(hurts(-front + 2, 0, true), 'turned round, its jaws are on the other side'); }
+  }
+  assert.equal(touchGap({ kind: 'boar', x: 0, y: 0 }, 14, 0, 11), 14, 'other creatures as before');
 });
 
 test('every guardian keeps the painting and recipe it is fitted from', () => {

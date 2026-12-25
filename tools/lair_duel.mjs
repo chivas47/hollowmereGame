@@ -23,6 +23,7 @@ const { MONSTERS } = await load('src/data/monsters.js'), { ZONES } = await load(
 const { slimes, spawnBoss, untouchable, shots } = await load('src/systems/monsters.js'), { moveBox, placePlayer } = await load('src/systems/world.js');
 const { enterMine } = await load('src/systems/mine.js'), { giveGear, equip } = await load('src/systems/gear.js'), { apply } = await load('src/systems/status/index.js');
 await load('src/systems/animation.js'); await load('src/systems/briarwild.js'); await load('src/systems/catacombs.js');
+const { touchGap } = await load('src/systems/bodies.js').catch(() => ({}));   // 296: a copy from before it is touched round its middle
 const { LAIRS = {} } = rooms ? await load('src/data/lairs.js') : {}, L = rooms ? await load('src/systems/lairs.js') : null, K = rooms ? await load('src/systems/lairKit.js') : null;
 
 // What the farmer has by the time they meet each: weapon, armor, health, dishes and what a dish heals.
@@ -83,6 +84,8 @@ function fight(kind, work) {
     if (best) go(best.x, best.y);
     return !!best;
   }
+  // How far a creature is from hurting by touch: the farmer keeps clear of its body, not of its middle.
+  const gap = (o) => (touchGap ? touchGap(o, S.x, S.y, 11) : Math.hypot(o.x - S.x, o.y - S.y));
   const beside = (p) => [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [p.x + a, p.y + b]).filter(([a, b]) => open(a, b)).map(([a, b]) => ({ x: a * T + 8, y: b * T + 10 })).sort((a, b) => Math.hypot(a.x - S.x, a.y - S.y) - Math.hypot(b.x - S.x, b.y - S.y))[0];
   const use = (p) => { face(p.x * T + 8, p.y * T + 8); return runInteractions({ mapId: map, tx: p.x, ty: p.y, tile: grid[p.y][p.x], item: 'sword' }); };
   // The farmer's way with each room; true when that is what they are doing this moment.
@@ -108,7 +111,7 @@ function fight(kind, work) {
     const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? K.dist(m, P.seal) < P.seal.r - 6 : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide') || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
     if (kind === 'boneabbot' && there && by < 70) { use(p); return true; }
     if (there && now && !untouchable(m)) { use(p); flee = ['rootgnawer', 'thornback'].includes(kind) ? 0.9 : 0; return true; }
-    if (there && Math.hypot(m.x - S.x, m.y - S.y) < 22) return false;   // it is on you: fight where you stand
+    if (there && gap(m) < 22) return false;   // it is on you: fight where you stand
     go(s.x, s.y, true); return true;
   }
   while (slimes.includes(m) && !fell && S.hp > 0 && t < CAP) {
@@ -117,9 +120,9 @@ function fight(kind, work) {
     else if (!dodge() && !working()) {
       const foe = slimes.filter((o) => !untouchable(o)).sort((a, b) => Math.hypot(a.x - S.x, a.y - S.y) - (a.boss && F && K.isOpen(F) ? 200 : 0) - Math.hypot(b.x - S.x, b.y - S.y) + (b.boss && F && K.isOpen(F) ? 200 : 0))[0];
       if (foe) {
-        const d = Math.hypot(foe.x - S.x, foe.y - S.y);
-        if (d > 22) go(foe.x, foe.y);
-        else { face(foe.x, foe.y); const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T); runInteractions({ mapId: map, tx, ty, tile: grid[ty][tx], item: 'sword' }); if (d < 15 && !(F && K.isOpen(F) && foe === m)) moveBox(S, (S.x - foe.x) / d * WALK * DT, (S.y - foe.y) / d * WALK * DT); }   // it steps back between swings
+        const d = Math.hypot(foe.x - S.x, foe.y - S.y) || 1, near = gap(foe);
+        if (near > 22) go(foe.x, foe.y);
+        else { face(foe.x, foe.y); const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T); runInteractions({ mapId: map, tx, ty, tile: grid[ty][tx], item: 'sword' }); if (near < 15 && !(F && K.isOpen(F) && foe === m)) moveBox(S, (S.x - foe.x) / d * WALK * DT, (S.y - foe.y) / d * WALK * DT); }   // it steps back between swings
       }
     }
     runUpdaters(DT); t += DT;
