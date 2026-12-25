@@ -7,18 +7,25 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ROOT, ArtError, looks, record, remember, undoing
 
-BUILT = ('person3-', 'monsters.png', 'guardians.png')   # from art/: never painted directly
+BUILT = ('person3-', 'monsters.png', 'guardians.png', 'buildings')   # from art/: never painted directly
 painted = lambda: sorted(p for p in glob.glob('assets/sprites/*.png') if not os.path.basename(p).startswith(BUILT))
+
+def pictures(pattern):
+    for path in sorted(glob.glob(pattern, recursive=True)):
+        try: yield path, Image.open(path).convert('RGBA')
+        except OSError: raise ArtError(f'{path} is not a picture that can be read: save it again as PNG')
 
 def tidy():
     """An editor's soft brush leaves see-through pixels, which the game would draw as a halo: each becomes solid or clear."""
-    for path in sorted(glob.glob('art/person3/**/*.png', recursive=True) + glob.glob('art/monsters3/*.png') + glob.glob('art/guardians/*.png')):
-        try: img = Image.open(path).convert('RGBA')
-        except OSError: raise ArtError(f'{path} is not a picture that can be read: save it again as PNG')
+    for path, img in [q for p in ('art/person3/**/*.png', 'art/monsters3/*.png', 'art/guardians/*.png') for q in pictures(p)]:
         a = img.getchannel('A'); soft = sum(a.histogram()[1:255])
         if not soft: continue
         img.putalpha(a.point(lambda v: 255 if v >= 128 else 0)); img.save(path, optimize=True)
         print(f'tidied {path}: {soft} see-through pixels made solid or clear')
+    from building_sheet import tidied
+    for path, img in pictures('art/buildings/*.png'):   # 271: these keep their shadows, which are see-through black
+        img, soft = tidied(img)
+        if soft: img.save(path, optimize=True); print(f'tidied {path}: {soft} see-through pixels made solid or clear')
 
 def sizes(resized=False):
     """Painted sheets are cut up by place, so one of another size would show the wrong pictures (or none) in the game."""
@@ -41,9 +48,9 @@ def people_pages(make):
             with open(p, 'wb') as f: f.write(b)
 
 def build(resized=False):
-    import people, monsters, guardian_sheet   # here, as they read the art when loaded: after it is tidied
+    import people, monsters, guardian_sheet, building_sheet   # here, as they read the art when loaded: after it is tidied
     kept = people.refit()
-    people_pages(people.P.build); monsters.build('assets/sprites/monsters.png'); guardian_sheet.build()
+    people_pages(people.P.build); monsters.build('assets/sprites/monsters.png'); guardian_sheet.build(); building_sheet.build()
     if kept: print('kept as painted by hand:', ', '.join(kept))
     sizes(resized)
 

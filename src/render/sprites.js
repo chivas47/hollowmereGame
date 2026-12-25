@@ -487,7 +487,7 @@ const PEN_ART = {
 function slimeArt(c, sx, sy, b) {
   r(c, sx, sy + 2 - b, 6, 4 + b, '#7fcf6a'); r(c, sx + 1, sy + 1 - b, 4, 1, '#a6e88f'); r(c, sx + 1, sy + 3, 1, 1, '#2b211a'); r(c, sx + 4, sy + 3, 1, 1, '#2b211a');
 }
-export const PEN_PIECES = Object.keys(PEN_ART);   // for tools/sprites/dump_code_art.mjs
+export const PEN_PIECES = Object.keys(PEN_ART);   // for tests/asset-coverage.test.mjs
 export function drawPenPiece(c, kind, x, y, col) {
   const P = PENS_SHEET, i = P.order.indexOf(kind);
   if (i < 0 || !ready(P.sheet)) return PEN_ART[kind](c, x, y, col);
@@ -706,7 +706,7 @@ function statueArt(c, X, Y, boss) {
 }
 for (const k of Object.keys(STATUE_FIG)) PLACED_ART[`statue_${k}`] = (c, X, Y) => statueArt(c, X, Y, k);
 
-export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tools/sprites/dump_code_art.mjs
+export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tests/asset-coverage.test.mjs
 
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.
 const PLACED_LIVE = {
@@ -1236,7 +1236,7 @@ const FURN_ART = {
   herbs: (c, X, Y, a, b) => { r(c, X + 1, Y + 1, 14, 1, '#6e4626'); r(c, X + 2, Y + 3, 3, 4, a); r(c, X + 7, Y + 3, 3, 4, b); r(c, X + 12, Y + 3, 3, 4, a); },
   wallmirror: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 8, 10, a); r(c, X + 5, Y + 3, 6, 8, b); r(c, X + 8, Y + 4, 1, 3, '#ffffff'); },
 };
-export const FURN_SHAPES = Object.keys(FURN_ART);   // for tools/sprites/dump_code_art.mjs
+export const FURN_SHAPES = Object.keys(FURN_ART);   // for tests/asset-coverage.test.mjs
 
 // v84: from the furniture sheet tinted to its two colours once it has loaded, else drawn in code.
 // v99: rot turns a player's piece (data/furniture.js TURNS): seats show their side (1, 3 mirrored) and back (2) in code,

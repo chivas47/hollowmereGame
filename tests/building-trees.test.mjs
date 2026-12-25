@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS } from '../src/data/maps.js';
-import { coveredTiles } from '../src/render/tiles.js';
+import { coveredTiles } from '../src/render/buildings.js';
 
 test('the Hollow\'s mouth covers the border trees on the Wilds\' top row', () => {
   const cave = MAPS.wilds.objects.find((o) => o.art === 'cave');

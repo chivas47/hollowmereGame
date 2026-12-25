@@ -12,8 +12,6 @@
  "assets/sprites/alders.png": {"size": [320, 48], "drawn": "791f8861c7ca"},
  "assets/sprites/animals.png": {"size": [96, 216], "drawn": "f57919dd8b05"},
  "assets/sprites/birds.png": {"size": [240, 240], "drawn": "2fca10f3a247"},
- "assets/sprites/buildings-winter.png": {"size": [512, 222], "drawn": null},
- "assets/sprites/buildings.png": {"size": [512, 222], "drawn": null},
  "assets/sprites/bunting.png": {"size": [8, 8], "drawn": "b828f2b887f9"},
  "assets/sprites/cave-ash.png": {"size": [128, 80], "drawn": "54455baa0af9"},
  "assets/sprites/cave-bellows.png": {"size": [128, 80], "drawn": "1e35f150dd8e"},
