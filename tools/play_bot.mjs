@@ -48,11 +48,14 @@ async function counters() {
 // Runs in the page: the bot's hands (window.BOT) on the game's own modules.
 async function hands(name) {
   const at = (p) => import(new URL(`src/${p}`, document.baseURI).href);
-  const [{ G }, { emit }, W, { MAPS, SOLID }, { ITEMS }, { PLACEABLES }, { runUpdaters }, { sleep }, { dateParts }] = await Promise.all(
-    ['core/game.js', 'core/events.js', 'systems/world.js', 'data/maps.js', 'data/items.js', 'data/crafting.js', 'core/registry.js', 'systems/days.js', 'core/time.js'].map(at));
+  const [{ G }, { emit }, W, { MAPS, SOLID }, { ITEMS }, { PLACEABLES }, { runUpdaters }, { sleep }, { dateParts }, { TILE }] = await Promise.all(
+    ['core/game.js', 'core/events.js', 'systems/world.js', 'data/maps.js', 'data/items.js', 'data/crafting.js', 'core/registry.js', 'systems/days.js', 'core/time.js', 'data/tiles.js'].map(at));
   const any = (list) => list[Math.floor(Math.random() * list.length)], $ = (s) => document.querySelector(s);
   const mine = name === 'mine' ? await at('systems/mine.js') : null, partner = name === 'coop' ? await at('systems/partner.js') : null;
   const busy = () => G.paused || G.cut, places = Object.keys(MAPS).filter((k) => !['mine', 'maze'].includes(k) && MAPS[k].grid);
+  // Behind a gate still shut (the railway's rubble, the grove's log): nobody can be there yet, and the way back out ends in
+  // the gate. Only those two tiles: a way out that ends in any other wall is still a find.
+  const shut = (id) => Object.values(MAPS[id].exits || {}).some((e) => [TILE.rubble, TILE.fallenLog].includes(MAPS[e.to]?.grid?.[e.y]?.[e.x]));
   if (partner) { G.S.partner.picked = true; partner.join(); }
   window.BOT = {
     G,
@@ -60,7 +63,7 @@ async function hands(name) {
     fast(n) { for (let i = 0; i < n && !G.paused; i++) runUpdaters(0.05); },
     go() {
       if (busy()) return '-';
-      const id = any(places), open = [];
+      const id = any(places.filter((k) => !shut(k))), open = [];
       MAPS[id].grid.forEach((row, y) => [...row].forEach((ch, x) => { if (!SOLID.has(ch)) open.push([x, y]); }));
       if (!open.length) return '-';
       W.placePlayer(id, ...any(open), 'down'); emit('map:changed', id);
