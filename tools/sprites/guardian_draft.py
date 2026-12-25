@@ -2,6 +2,7 @@
 #   python3 tools/sprites/guardian_draft.py [kind ...] [--preview out.png]
 # Each strip is COLS frames wide (four of a step, gathering, striking, thrown open, the strike's other half) and four rows deep: the body, its
 # glow, then both again as it is in its last stage. A strip painted by hand since is kept (artsrc.save_sheet).
+# The Rootgnawer is fitted from a painting instead: guardian_fit.py.
 import importlib, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
@@ -10,7 +11,7 @@ from guardians.paint import Canvas, Pose, W, H
 from artsrc import save_sheet
 
 COLS, OUT = 8, 'art/guardians'
-KINDS = ['rootgnawer', 'mossmother', 'rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden']
+KINDS = ['mossmother', 'rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden']
 
 def draft(kind):
     M = importlib.import_module(f'guardians.{kind}'); img = Image.new('RGBA', (W * COLS, H * 4), (0, 0, 0, 0))
