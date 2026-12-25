@@ -2,7 +2,7 @@
 // struck where it is drawn. A boss added later fails here until it has its strip (art/README.md, Guardians).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { GUARDIANS } from '../src/data/sprites.js';
@@ -59,4 +59,16 @@ test('a blow lands on a guardian where it is drawn, and no other creature is wid
   }
   assert.equal(bodyAt({ kind: 'beetle', x: 50 }, 10), 50);
   assert.equal(bodyAt({ kind: 'rootgnawer', x: 50 }, 49, 60), 50, 'a stab across its middle');
+});
+
+test('a guardian fitted from a painting keeps its painting and recipe, and no older design that would draw over it', () => {
+  const at = (p) => new URL(`../${p}`, import.meta.url), dir = 'art/guardians/source/', files = readdirSync(at(dir));
+  const kinds = files.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  assert.ok(kinds.includes('rootgnawer'));
+  for (const kind of kinds) {
+    const r = JSON.parse(readFileSync(at(`${dir}${kind}.json`), 'utf8'));
+    assert.ok(BOSSES.includes(kind) && files.includes(r.picture), `${kind}: its painting`);
+    assert.deepEqual(Object.keys(r.cells).sort(), ['gather', 'last', 'open', 'stand', 'strike', 'strike2'], kind);
+    assert.ok(!existsSync(at(`tools/sprites/guardians/${kind}.py`)), `${kind}: guardian_draft.py would draw it again`);
+  }
 });
