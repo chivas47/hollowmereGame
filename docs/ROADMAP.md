@@ -886,7 +886,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 293 | The Sunless King from Nuno's painting | polish | done ([#679](https://github.com/chivas47/hollowmereGame/pull/679)) | Nuno (25 December 2026) painted the Sunless King in six poses. Fitted by tools/sprites/guardian_fit.py like 290 to 292; the painting's burning crown and hem are on every pose of his last stage, and he sheds light in it as the other guardians do. All eleven guardians now come from paintings, so the script that drafted the old ones is gone. |
 | 294 | The Sunless King fights like a guardian | polish | done ([#680](https://github.com/chivas47/hollowmereGame/pull/680)) | Finds 160 to 162 (POLISH.md): still and harmless while the sun holds him, his own Bestiary advice, name card, panel, hint and boss music. Standing still did not measurably change how often he is beaten. |
 | 295 | Guardians' hints and marks read right | polish | done ([#680](https://github.com/chivas47/hollowmereGame/pull/680)) | Finds 163 to 168: the open and guard marks without a bar, the panel clear of where you arrive, four hints reworded, words that match the art, the tide over the landing, fire and beam from the mouth and star. |
-| 296 | A guardian's touch as wide as its body | balance | needs decision | Find 169. Harder fights: measure with tools/lair_duel.mjs before and after. |
+| 296 | A guardian's touch as wide as its body | balance | done ([#681](https://github.com/chivas47/hollowmereGame/pull/681)) | Find 169. Harder fights: measure with tools/lair_duel.mjs before and after. |
 
 ## The walk and the side view (December 2026)
 
