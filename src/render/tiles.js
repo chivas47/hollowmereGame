@@ -20,6 +20,7 @@ import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART } from './briarwild.js';   // 203
 import { YARD_ART, YARD_PICK } from './graveyard.js';   // 204
 import { ISLE_ART } from './isle.js';   // 271
+import { THICKET_ART } from './thicket.js';   // 272
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet } from './caveSheets.js';   // 234
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
@@ -763,12 +764,6 @@ function prizeMachine(g, x, y, p) {
 
 // v303: the Duskmarch (data/duskmarch.js): thick weeds you cut, and Mournfield's headstones, crypts, railing and
 // dead trees. Drawn in code; winter dulls the weeds.
-function weedClump(g, x, y, p) {
-  const X = x * T, Y = y * T, R = rng(x * 331 + y * 719 + 5), dark = p.snow ? '#6a6a4a' : '#2f5a2a', mid = p.snow ? '#8a8660' : '#3f7a33', lit = p.snow ? '#aaa47c' : '#6aa64a';
-  r(g, X + 1, Y + 14, 14, 2, 'rgba(0,0,0,.25)'); r(g, X + 1, Y + 6, 14, 9, dark); r(g, X + 2, Y + 4, 12, 4, mid);
-  for (let i = 0; i < 7; i++) { const a = 1 + (R() * 13 | 0), h = 4 + (R() * 6 | 0); r(g, X + a, Y + 12 - h, 2, h, i % 2 ? mid : lit); }
-  r(g, X + 4, Y + 3, 1, 3, lit); r(g, X + 10, Y + 2, 1, 4, lit);
-}
 function cryptRoof(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X, Y + 6, T, 10, '#5a5650'); r(g, X, Y + 6, T, 2, p.snow ? '#e8eef0' : '#77726a'); r(g, X, Y + 10, T, 1, '#46423d');
@@ -779,12 +774,6 @@ function cryptFront(g, x, y, p) {
   r(g, X, Y, T, 15, '#6e6a63'); r(g, X, Y + 15, T, 1, 'rgba(0,0,0,.35)');
   r(g, X, Y + 4, T, 1, '#5a5650'); r(g, X, Y + 9, T, 1, '#5a5650'); r(g, X + 7, Y, 1, 4, '#5a5650'); r(g, X + 3, Y + 5, 1, 4, '#5a5650'); r(g, X + 11, Y + 5, 1, 4, '#5a5650');
   r(g, X + 5, Y + 6, 6, 9, '#55514b'); r(g, X + 6, Y + 5, 4, 1, '#55514b'); r(g, X + 5, Y + 10, 6, 1, '#47433e'); r(g, X + 7, Y + 6, 1, 4, '#47433e');   // 97a: a sealed arch
-}
-function deadTree(g, x, y, p) {
-  const X = x * T, Y = y * T, R = rng(x * 53 + y * 151), bark = '#4a3a2e', hi = '#6a5644', f = R() < 0.5 ? 1 : -1;
-  r(g, X + 6, Y + 4, 4, 11, bark); r(g, X + 6, Y + 4, 1, 11, hi);
-  r(g, X + 8 + f * 2, Y + 2, 2, 4, bark); r(g, X + 3, Y + 6, 3, 2, bark); r(g, X + 1, Y + 4, 2, 2, bark); r(g, X + 10, Y + 8, 4, 2, bark); r(g, X + 13, Y + 6, 2, 2, bark);
-  r(g, X + 5, Y + 1, 2, 3, bark); if (p.snow) { r(g, X + 6, Y + 4, 4, 1, '#e8eef0'); r(g, X + 10, Y + 8, 4, 1, '#e8eef0'); }
 }
 
 // 97a: the key chain's pieces: the Tangle's mossy chest (shut, open), the crypt door (barred, open), coffins and
@@ -919,12 +908,13 @@ export const PROP_ART = {
   [TILE.hedge]: hedge, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
   [TILE.marketStall]: stall,   // v165
-  [TILE.weeds]: weedClump, [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront, [TILE.deadTree]: deadTree,   // v303
+  [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront,   // v303
   [TILE.oldChest]: oldChest, [TILE.oldChestOpen]: oldChestOpen, [TILE.cryptDoor]: cryptDoor, [TILE.cryptDoorOpen]: cryptDoorOpen, [TILE.coffin]: coffin, [TILE.sarcophagus]: sarcophagus, [TILE.sarcophagusOpen]: (g, x, y, p) => sarcophagus(g, x, y, p, true),   // 97a
   [TILE.gate]: gate, [TILE.gateOpen]: (g, x, y, p) => gate(g, x, y, p, true), [TILE.sconce]: sconce, [TILE.sconceLit]: (g, x, y, p) => sconce(g, x, y, p, true), [TILE.lever]: lever, [TILE.leverDown]: (g, x, y, p) => lever(g, x, y, p, true),   // 97c
   [TILE.plaque]: plaque, [TILE.spikes]: spikePlate, [TILE.crumble]: crumble, [TILE.pit]: pit, [TILE.brazier]: brazier, [TILE.brazierLit]: (g, x, y, p) => brazier(g, x, y, p, true), [TILE.bier]: bier, [TILE.bierEmpty]: (g, x, y, p) => bier(g, x, y, p, true), [TILE.bones]: bones,
   ...BRIAR_ART,   // 203
   ...YARD_ART, ...CRYPT_ART,   // 204
+  ...THICKET_ART,   // 272
   ...ISLE_ART,   // 271
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
@@ -954,7 +944,6 @@ export const variantKey = (t, x, y, p) => { const v = PROP_VARIANT[t]?.(x, y, p)
 // 97b: the Duskmarch's tiles from dusk.png: the frame for a tile (variants spread by place), or -1.
 const pickOf = (x, y, n) => (((x * 7 + y * 13) ^ (x * y)) >>> 0) % n;
 const DUSK_PICK = {
-  [TILE.weeds]: (x, y) => `weeds${pickOf(x, y, 3)}`, [TILE.deadTree]: (x, y) => `tree${pickOf(x, y, 3)}`,
   [TILE.cryptRoof]: (x, y) => `roof${cryptPart(x, y)}`, [TILE.cryptFront]: (x, y) => `front${cryptPart(x, y)}`,
   [TILE.cryptDoor]: () => 'door', [TILE.cryptDoorOpen]: () => 'doorOpen', [TILE.oldChest]: () => 'chest', [TILE.oldChestOpen]: () => 'chestOpen',
   [TILE.coffin]: () => 'coffin', [TILE.sarcophagus]: () => 'sarcophagus', [TILE.sarcophagusOpen]: () => 'sarcophagusOpen',

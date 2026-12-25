@@ -10,6 +10,9 @@ import { merge } from '../src/core/state.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { MONSTERS, livesIn } from '../src/data/monsters.js';
 import { whereLives } from '../src/data/bestiary.js';
+import { TILE } from '../src/data/tiles.js';
+import { thicketAt } from '../src/render/thicket.js';
+import { THICKET_SHEET } from '../src/data/sprites.js';
 import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT } from '../src/data/duskmarch.js';
 import { slimes } from '../src/systems/monsters.js';
 import { weedsOn, cutWeed, regrow } from '../src/systems/duskmarch.js';
@@ -133,4 +136,14 @@ test('the gravewarden blade hits the dead twice as hard, more than the dune blad
   assert.ok(WEAPONS.gravewarden.damage * 2 > WEAPONS.duneblade.damage && WEAPONS.gravewarden.damage < WEAPONS.duneblade.damage, 'the better blade against the dead only');
   wield('oldblade');
   assert.equal(versus('rattler'), 1);
+});
+
+test('every weed and dead tree has a picture of its own kind, and the woods show them all (272)', () => {
+  const seen = new Set();
+  for (const id of DUSK_MAPS) MAPS[id].grid.forEach((row, y) => row.forEach((t, x) => {
+    const n = thicketAt(t, x, y), kind = t === WEED ? 'weeds' : t === TILE.deadTree ? 'dead' : null;
+    if (!kind) return assert.equal(n, null);
+    assert.ok(n.startsWith(kind) && THICKET_SHEET.names.includes(n), `${id} ${x},${y}: ${n}`); seen.add(n);
+  }));
+  assert.deepEqual([...seen].sort(), [...THICKET_SHEET.names].sort());
 });

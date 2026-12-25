@@ -228,7 +228,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## dusk.png
 
-432 x 32 (roadmap 97b). Built by `tools/sprites/dusk.py`. Frames are 16 x 16 over the tile with no ground, one column per piece in the order of `DUSK_SHEET.names` (`src/data/sprites.js`): three weed clumps, five headstones, the crypt roof and front as left end, middle, centre and right end, the crypt door shut and open, the railing, three dead trees, the Tangle's chest shut and open, a coffin, the great sarcophagus shut and open. Row 0 as drawn, row 1 winter (snow on the tops, the greens gone dull). `render/tiles.js` picks a variant per tile; every piece keeps its code-drawn fallback. Original art.
+432 x 32 (roadmap 97b). Built by `tools/sprites/dusk.py`. Frames are 16 x 16 over the tile with no ground, one column per piece in the order of `DUSK_SHEET.names` (`src/data/sprites.js`): three weed clumps, five headstones, the crypt roof and front as left end, middle, centre and right end, the crypt door shut and open, the railing, three dead trees, the Tangle's chest shut and open, a coffin, the great sarcophagus shut and open. The weeds, headstones, railing and dead trees are idle since 272 (graveyard.png, thicket.png, pieces.png). Row 0 as drawn, row 1 winter (snow on the tops, the greens gone dull). `render/tiles.js` picks a variant per tile; every piece keeps its code-drawn fallback. Original art.
 
 ## scenery.png
 
@@ -241,6 +241,10 @@ Lit bombs use the bomb frames of placed.png.
 ## graveyard.png
 
 One column per name in `GRAVE_SHEET` (`src/data/sprites.js`), each 32 x 64 with its own tile at (8, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/graveyard.py` (roadmap 272): Mournfield's headstones, mourners, tomb, gates, chapel walls and pillars, vaults, lamps and yews. Drawn by `render/graveyard.js`. Original art.
+
+## thicket.png
+
+576 x 128, one column per name in `THICKET_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/thicket.py` (roadmap 272): six dead trees and six kinds of thick weeds, for Mournfield, Gloamwood, the Tangle and the Briarwild. Drawn by `render/thicket.js`. Original art.
 
 ## lair.png, lair-fx.png
 
@@ -271,7 +275,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
-| graveyard.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |
+| graveyard.png, thicket.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |
