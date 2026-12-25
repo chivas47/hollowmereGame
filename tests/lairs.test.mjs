@@ -13,12 +13,14 @@ import { MAPS, SOLID } from '../src/data/maps.js';
 import { ZONES } from '../src/data/zones.js';
 import { TILE } from '../src/data/tiles.js';
 import { slimes, spawnBoss, hitMonster, untouchable, shots } from '../src/systems/monsters.js';
-import { fights, fightOn, lairGoal } from '../src/systems/lairs.js';
+import { fights, fightOn } from '../src/systems/lairs.js';
+import { bossFight } from '../src/systems/bossFights.js';
 import { lairOf, marks, isOpen, throwOpen, inside, mid } from '../src/systems/lairKit.js';
 import { has } from '../src/systems/status/index.js';
 import { enterMine } from '../src/systems/mine.js';
 import { placePlayer } from '../src/systems/world.js';
 import { emit } from '../src/core/events.js';
+import { blowFrom } from '../src/render/guardianArt.js';
 import { LOOKS, pieceFrame, chainLinks, spans } from '../src/render/lairArt.js';
 import { LAIR_SHEET, LAIR_FX } from '../src/data/sprites.js';
 import { moods, falls, air, updateAir } from '../src/systems/lairMood.js';
@@ -109,7 +111,7 @@ test('its attack is shown first, lands on a farmer who stays, and misses one who
       F.next = 0; run(0.1);
       assert.ok(marks.some((m) => !m.down) || untouchable(F.m), `${k}: something shows before it lands`);
       assert.equal(f.hp, hp, `${k}: nothing hurts yet`);
-      const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).filter((r) => r[2] - r[0] > 200 /* the walls across the hall, not the landing's (295) */).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
+      const gap = k === 'drownedregent' && (() => { const [a, b] = marks.map((m) => m.shape.rect).sort((p, q) => p[1] - q[1]); return (a[3] + b[1]) / 2; })();
       for (let t = 0; t < 6; t += 0.25) {
         if (stay) Object.assign(f, k === 'drownedregent' ? { x: spot.x, y: 60 } : spot);
         else Object.assign(f, k === 'drownedregent' ? { x: 6 * T, y: gap }   /* in the gap, and not up against the Regent */ : k === 'thornback' ? { x: 41 * T, y: 32 * T } : { x: (k === 'gravewarden' ? 35 : 3) * T + 8, y: (k === 'gravewarden' ? 8 : 4) * T + 4 });
@@ -180,9 +182,9 @@ test('the Prism Golem\'s sheen fails while it stands open, and a crystal is cove
 
 test('nothing of a fight outlives it: marks, goal, guard; and a boss set anywhere else still fights', () => {
   for (const k of BOSSES) {
-    const F = lair(k); assert.equal(lairGoal(F.map), F.D.goal);
+    const F = lair(k); assert.equal(bossFight(F.map).hint, F.D.goal);
     F.next = 0; run(0.1); hitMonster(Object.assign(F.m, { bs: undefined }), 1e9); run(0.05);
-    assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(lairGoal(F.map), null);
+    assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(bossFight(F.map), null);
   }
   lair('rootgnawer'); enterMine(3, 'hollow'); assert.equal(fights.length, 0, 'leaving the floor ends it');
   freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
@@ -254,7 +256,7 @@ test('it waits for a farmer to be there before it comes in, so its name and cry 
 test('each mark begins a stage once: its attack grows, it gathers itself first, and the room deepens', () => {
   for (const k of BOSSES) {
     const F = lair(k); run(ENTER + 0.1);
-    assert.equal(F.stage, 1); assert.equal(lairGoal(F.map), LAIRS[k].goal);
+    assert.equal(F.stage, 1); assert.equal(bossFight(F.map).hint, LAIRS[k].goal);
     let deep = moods[F.map].k;
     for (const [i, share] of [0.6, 0.3].entries()) {
       wound(F, share); run(0.05);
@@ -264,7 +266,7 @@ test('each mark begins a stage once: its attack grows, it gathers itself first, 
       assert.equal(F.stage, i + 2, 'once each');
     }
     assert.ok(Math.abs(deep - ROOM.depth.at(-1)) < 1e-6);
-    F.opens = 1; assert.ok(lairGoal(F.map).endsWith(F.D.hint), 'once you know its room, the line tells what is new');
+    F.opens = 1; assert.ok(bossFight(F.map).hint.endsWith(F.D.hint), 'once you know its room, the line tells what is new');
   }
 });
 
@@ -344,13 +346,14 @@ test('what is drawn of a mark is the ground it covers', () => {
 });
 
 test('the tide wets every floor of its hall but the gap, the landing by the ladder too (295)', () => {
-  const F = lair('drownedregent'), M = F.D.move, map = MAPS.mine; at(12, 11);
+  const F = lair('drownedregent'), map = MAPS.mine; at(12, 11);
   for (const right of [true, false]) {
     marks.length = 0; lairOf('drownedregent').wall(F, right);
-    const gap = marks.map((m) => m.shape.rect).filter((r) => r[2] - r[0] > 200).sort((p, q) => p[1] - q[1]), lo = gap[0][3], hi = gap[1][1];
+    const gap = marks.map((m) => m.shape.rect).sort((p, q) => p[1] - q[1]), lo = gap[0][3], hi = gap[1][1];
     const floor = []; map.grid.forEach((row, y) => row.forEach((v, x) => { if (!SOLID.has(v)) floor.push([x * T + 8, y * T + 8]); }));
     const wet = new Set(), warned = marks.map((m) => m.shape), inside = (r, [x, y]) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
-    for (const c of floor) if (c[1] < lo || c[1] > hi || c[0] < M.hall[0]) assert.ok(warned.some((s) => inside(s.rect, c)), `${c} is marked before the wave`);
+    for (const c of floor) if (c[1] < lo || c[1] > hi) assert.ok(warned.some((s) => inside(s.rect, c)), `${c} is marked before the wave`);
+    for (const s of warned) for (const [y, a, b] of spans(s)) for (const x of [a, b - 1]) assert.ok(!SOLID.has(map.grid[Math.floor(y / T)][Math.floor(x / T)]) , 'and no wall is');
     Object.assign(G.S, { x: 12 * T, y: (lo + hi) / 2 }); pin(F, 12 * T, 4 * T);
     for (let i = 0; i < 200; i++) { run(0.05); for (const m of marks) if (m.down && m.stayDmg) for (const c of floor) if (inside(m.shape.rect, c)) wet.add(`${c}`); }
     for (const c of floor) if (c[1] < lo || c[1] > hi) assert.ok(wet.has(`${c}`), `${c} is washed, ${right ? 'from the left' : 'from the right'}`);
@@ -360,8 +363,11 @@ test('the tide wets every floor of its hall but the gap, the landing by the ladd
 test('fire leaves the Wyrm\'s mouth and a beam the Golem\'s star; the ground they strike is as it was (295)', () => {
   for (const k of ['emberwyrm', 'prismgolem']) {
     const F = lair(k); at(12, 11); pin(F, 12 * T, 6 * T); marks.length = 0; F.next = 0; run(0.1);
-    const m = marks.find((q) => q.from); assert.ok(m, k); assert.ok(m.from[1] > 20, 'from up its body');
+    const m = marks.find((q) => q.jet); assert.ok(m, k);
     assert.deepEqual(m.shape.line.slice(0, 2), [F.m.x, F.m.y], 'struck from its feet, as before');
+    F.m.still = 0.1; F.m.face = false; const [x, y] = blowFrom(F.m); assert.ok(F.m.y - y > 20, 'from up its body');
+    F.m.face = true; assert.equal(blowFrom(F.m)[0] - F.m.x, F.m.x - x, 'turned with it');
+    throwOpen(F, 3); F.m.cs = 'dazed'; assert.equal(blowFrom(F.m), null);
   }
 });
 

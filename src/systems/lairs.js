@@ -111,8 +111,8 @@ addPrompt(USE.onTop, (ctx) => {
   return at && ready(at.p) && (P.verb || ctx.item !== 'sword') ? `${P.verb || 'Look at'} the ${P.name}` : null;
 });
 // The HUD's line: what the room is for, and once you have used it, what is new at this stage.
-export const lairGoal = (map = mapNow()) => { const F = fightOn(map); return !F ? null : F.opens && F.D.hint ? `${MONSTERS[F.kind].name}: ${F.D.hint}` : F.D.goal; };
-addBossFight((map) => { const F = fightOn(map); return F && { m: F.m, stage: F.stage, open: isOpen(F), marks: MONSTERS[F.kind].boss.marks, hint: lairGoal(map).replace(`${MONSTERS[F.kind].name}: `, '') }; });
+// 295: how you beat it, until you have thrown it open once; then what its stage has new.
+addBossFight((map) => { const F = fightOn(map); return F && { m: F.m, stage: F.stage, open: isOpen(F), marks: MONSTERS[F.kind].boss.marks, hint: (F.opens && F.D.hint) || F.D.goal }; });
 export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 
 // ---- drawn ----
@@ -140,5 +140,5 @@ addLayer(9, (c) => { for (const k of marks) if (k.F.map === mapNow()) drawMark(c
 addLayer(986, (c) => {   // over the dark: where a blow will land is never hidden by it
   const map = mapNow();
   for (const k of marks) if (k.F.map === map && !k.down) drawMark(c, k, true);
-  for (const k of marks) if (k.F.map === map) drawJet(c, k);   // 295
+  for (const k of marks) if (k.F.map === map && !isOpen(k.F)) drawJet(c, k);   // 295
 });

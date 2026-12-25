@@ -4,7 +4,8 @@
 // where. A new fight adds a row to lair.png and, for a mark of its own, one to LOOKS (tests/lairs.test.mjs).
 import { r } from './pixel.js';
 import { drawDazed } from './sprites.js';
-import { headOf } from './guardianArt.js';
+import { T } from '../core/constants.js';
+import { headOf, blowFrom } from './guardianArt.js';
 import { sheet, ready } from './sheets.js';
 import { LAIR_SHEET, LAIR_FX } from '../data/sprites.js';
 
@@ -75,7 +76,7 @@ export const LOOKS = {
 export function spans(s, grow = 1) {
   const out = [];
   if (s.circle) { const [x, y, q] = s.circle, R = q * grow; for (let j = -Math.floor(R); j <= Math.floor(R); j++) { const w = Math.sqrt(Math.max(0, R * R - j * j)); out.push([Math.round(y) + j, Math.round(x - w), Math.round(x + w)]); } return out; }
-  if (s.rect) { const [x0, y0, x1, y1] = s.rect.map(Math.round); for (let y = y0; y < y1; y++) out.push([y, x0, x1]); return out; }
+  if (s.rect) { const [x0, y0, x1, y1] = s.rect.map(Math.round); for (let y = y0; y < y1; y++) { const [a, b] = s.room ? s.room[Math.floor(y / T)] || [0, 0] : [x0, x1], l = Math.max(x0, a), q = Math.min(x1, b); if (l < q) out.push([y, l, q]); } return out; }   // room: only as far as its floor goes (295)
   const [x0, y0, X1, Y1, h] = s.line, x1 = x0 + (X1 - x0) * grow, y1 = y0 + (Y1 - y0) * grow, d = Math.hypot(X1 - x0, Y1 - y0) || 1, nx = (-(Y1 - y0) / d) * h, ny = ((X1 - x0) / d) * h;
   const P = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], ys = P.map((p) => p[1]);
   for (let y = Math.ceil(Math.min(...ys)); y <= Math.max(...ys); y++) {
@@ -87,7 +88,7 @@ export function spans(s, grow = 1) {
 }
 function fill(c, rows, style, s) {
   c.fillStyle = style;
-  if (s?.rect && rows.length) { c.fillRect(rows[0][1], rows[0][0], rows[0][2] - rows[0][1], rows.length); return; }
+  if (s?.rect && !s.room && rows.length) { c.fillRect(rows[0][1], rows[0][0], rows[0][2] - rows[0][1], rows.length); return; }
   for (const [y, a, b] of rows) c.fillRect(a, y, b - a, 1);
 }
 function edge(c, rows, style) {
@@ -104,7 +105,7 @@ const kept = new WeakMap();
 function places(s, gap, column) {
   if (kept.has(s) && !column) return kept.get(s);
   const out = [], h = (i, m) => { const v = Math.sin(i * 127.1 + m * 311.7) * 43758.5453; return v - Math.floor(v); };
-  if (column) { const [x0, y0, x1, y1] = s.rect; for (let y = y0 + gap, i = 0; y < y1 + gap; y += gap, i++) out.push([(x0 + x1) / 2, Math.min(y, y1), i]); return out; }
+  if (column) { const [x0, y0, x1, y1] = s.rect; for (let y = y0 + gap, i = 0; y < y1 + gap; y += gap, i++) { const Y = Math.min(y, y1), X = (x0 + x1) / 2, on = s.room?.[Math.floor((Y - 1) / T)]; if (!on || (X >= on[0] && X <= on[1])) out.push([X, Y, i]); } return out; }
   if (s.line) {
     const [x0, y0, x1, y1, half] = s.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d, n = Math.max(1, Math.floor((half * 2) / gap));
     for (let a = gap / 2, i = 0; a < d; a += gap) for (let j = 0; j < n; j++, i++) { const o = n > 1 ? ((j + 0.5) / n - 0.5) * 2 * half : (h(i, 2) - 0.5) * half * 0.8, q = a + (h(i, 1) - 0.5) * gap * 0.5; out.push([x0 + ux * q - uy * o, y0 + uy * q + ux * o + 3, i]); }
@@ -175,14 +176,16 @@ export const drawChainMark = (c, k) => { const [x0, y0, x1, y1] = k.shape.line; 
 // Thrown open: stars over it (what its health bar shows of it: sprites.js drawBossBar, ui/bossCard.js).
 export const drawOpen = (c, m, t) => drawDazed(c, m.x, Math.round(m.y - headOf(m, true)) - 11, t);
 
-// 295: what a blow looks like between the guardian and the ground it strikes: from the place on its art it leaves (k.from:
-// data/lairs.js move.from) to the marked ground, for the moment it lands. Drawn over the guardian.
+// 295: what a blow looks like between the guardian and the ground it strikes: from the place on its art it leaves
+// (guardianArt.js blowFrom) to the marked ground, for the moment it lands. Drawn over the guardian.
 const JET = 0.35, REACH = { breath: 46, beam: 26 };   // seconds it is seen; px along the ground to where it meets it: short, so it never looks like a second blow
 export function drawJet(c, k) {
   const age = k.stay - k.t, A = LOOKS[k.look]?.stay, m = k.F.m;
-  if (!k.from || !k.down || age > JET || !A) return;
+  if (!k.jet || !k.down || age > JET || !A) return;
+  const at = blowFrom(m);
+  if (!at) return;
   const [x0, y0, x1, y1] = k.shape.line, d = Math.hypot(x1 - x0, y1 - y0) || 1, q = Math.min(1, (A.glow ? REACH.beam : REACH.breath) / d);
-  const X = m.x + (m.face ? -1 : 1) * k.from[0], Y = m.y - k.from[1], tx = x0 + (x1 - x0) * q, ty = y0 + (y1 - y0) * q;
+  const [X, Y] = at, tx = x0 + (x1 - x0) * q, ty = y0 + (y1 - y0) * q;
   c.save(); c.globalAlpha *= 1 - (age / JET) ** 2;
   if (A.glow) { fill(c, spans({ line: [X, Y, tx, ty, 5] }), A.glow); fill(c, spans({ line: [X, Y, tx, ty, 3] }), `rgb(${A.ground[0]})`); }
   else for (let i = 0, n = Math.max(2, Math.round(Math.hypot(tx - X, ty - Y) / 7)); i <= n; i++) fx(c, A.art, (Math.floor(now() * 14) + i) % 4 + (i % 2) * 4, X + ((tx - X) * i) / n, Y + ((ty - Y) * i) / n + 6);
