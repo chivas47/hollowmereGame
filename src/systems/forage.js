@@ -18,7 +18,7 @@ import { has } from './professions.js';
 import { luck } from './buffs.js';
 import { TILE } from '../data/tiles.js';
 
-const AREA = 'wilds';
+export const AREA = 'wilds';
 
 export function spawnForage() {
   const grid = MAPS[AREA].grid, season = today().season;

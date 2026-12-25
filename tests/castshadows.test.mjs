@@ -121,7 +121,7 @@ const bodyOf = (src, name) => {
 const CASTER_ART = {
   'src/render/sprites.js': ['childArt', 'drawPerson', 'drawChicken', 'drawCoopAnimal', 'drawBigNew', 'drawAnimal', 'drawMound', 'drawSlime', 'sheetMonster', 'drawFruitTree', 'drawGiant', 'alderArt', 'drawPet', 'drawHorse', 'charger', 'crab', 'crabrock', 'mole', 'wisp', 'shell', 'spitter', 'stump'],
   'src/render/wildlife.js': ['drawBird', 'drawPenAnimal'],
-  'src/render/tiles.js': ['paintTree', 'drawRock'],
+  'src/render/tiles.js': ['drawRock'],
   'src/render/setPieces.js': ['trunk', 'stump', 'head', 'column', 'icefall', 'sarcophagus', 'forge', 'geode', 'basalt', 'cairn'],
 };
 test('the art of what casts draws no dark line under its feet', () => {
@@ -159,7 +159,7 @@ function png(path) {
   return { w, h, px: out };
 }
 test('no sheet of something that casts has a shadow painted under it', () => {
-  for (const name of [...PERSON3.pages, 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'monsters', 'penstock', 'birds']) {
+  for (const name of [...PERSON3.pages, 'animals', 'pets', 'horse', 'children', 'trees', 'alders', 'giants', 'debris', 'woods', 'thicket', 'monsters', 'penstock', 'birds']) {
     const { w, h, px } = png(`assets/sprites/${name}.png`);
     let n = 0;
     for (let i = 0; i < w * h; i++) { const o = i * 4; if (px[o] < 20 && px[o + 1] < 20 && px[o + 2] < 20 && px[o + 3] > 0 && px[o + 3] < 255) n++; }

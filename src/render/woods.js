@@ -1,0 +1,52 @@
+// The trees and undergrowth on the tree tiles of every outdoor map without palms (281), painted in assets/sprites/woods.png
+// (data/sprites.js WOODS_SHEET, tools/sprites/woods.py) and drawn sorted with everyone by systems/growth.js. Which kinds
+// grow where is data/woods.js; treeAt() says which stands on a tile: tall ones deep in, low ones where you walk past.
+import { T } from '../core/constants.js';
+import { r, rng } from './pixel.js';
+import { sheet, ready } from './sheets.js';
+import { WOODS_SHEET as W } from '../data/sprites.js';
+import { TILE } from '../data/tiles.js';
+import { WOODS } from '../data/woods.js';
+
+const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]], PLAIN = new Set([TILE.grass, TILE.sand]);
+const roll = (x, y, s) => ((Math.imul(x * 374761 + y * 668265 + s, 1274126177) >>> 9) % 1000) / 1000;
+const wild = (t) => t === undefined || t === TILE.tree;
+export const mixOf = (mapId) => WOODS[mapId] || WOODS.village;
+// Standing by itself: drawn alone, so it can turn see-through over a farmer behind it. A hedge never does.
+export const loneTree = (map, mapId, x, y) => !mixOf(mapId).hedge && AROUND.filter(([a, b]) => wild(map.grid[y + b]?.[x + a])).length < 2;
+
+// The tree on a tree tile: { size, name, dx }. How tall it may be depends on what its crown would cover: open ground right
+// behind it, a low one; open ground two rows back or at its side, a middling one. The map's top edge counts as open, or
+// only trunks would show there.
+export function treeAt(map, mapId, x, y) {
+  const mix = mixOf(mapId), at = (a, b) => map.grid[y + b]?.[x + a], tree = (a, b) => at(a, b) === TILE.tree || (y + b >= 0 && at(a, b) === undefined);
+  const size = mix.hedge ? 'low'
+    : loneTree(map, mapId, x, y) ? (PLAIN.has(at(0, -1)) && (PLAIN.has(at(0, -2)) || wild(at(0, -2))) ? 'lone' : 'low')
+      : !tree(0, -1) ? 'low'
+        : [-1, 0, 1].every((a) => tree(a, -1) && tree(a, -2)) && roll(x, y, 5) < 0.8 ? 'tall' : 'mid';
+  if (mix.hedge && at(0, 1) === TILE.tree) return { size, name: mix.run, dx: 0 };
+  const list = mix[size], stand = roll(x, y, 3) < 0.5;   // half of those near each other are one kind
+  return { size, name: list[Math.floor((stand ? roll(x >> 2, y >> 2, 7) : roll(x, y, 11)) * list.length)], dx: mix.hedge ? 0 : Math.floor(roll(x, y, 13) * 5) - 2 };
+}
+const ROWS = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 }, TOP = 36;   // TOP: the rows of a cell that lean in the wind
+// lean: px its top is pushed by the wind.
+export function drawTree(c, map, mapId, x, y, season, lean = 0) {
+  if (!ready(W.sheet)) return;
+  const { name, dx } = treeAt(map, mapId, x, y), sx = W.names.indexOf(name) * W.w, sy = ROWS[season] * W.h, X = x * T - W.dx + dx, Y = y * T - W.dy, { img } = sheet(W.sheet);
+  c.drawImage(img, sx, sy + TOP, W.w, W.h - TOP, X, Y + TOP, W.w, W.h - TOP);
+  c.drawImage(img, sx, sy, W.w, TOP, X + lean, Y, W.w, TOP);
+}
+
+// The shade and litter on the ground of a wood, ragged where the open begins.
+const LITTER = { Spring: ['#5e8d45', '#8a7a4c'], Summer: ['#547c38', '#7a6a42'], Autumn: ['#c8782e', '#a8582a', '#d8a040'], Winter: ['#ffffff', '#c3ced3'] };
+const SHADE = { Winter: 'rgba(70,96,124,.24)' };
+export function drawWoodFloor(g, map, x, y, season) {
+  const R = rng(x * 57 + y * 911), X = x * T, Y = y * T, [right, left, down, up] = AROUND.map(([a, b]) => wild(map.grid[y + b]?.[x + a]));
+  for (let j = 0; j < T; j += 2) {
+    const a = left ? 0 : 1 + (R() * 4 | 0), b = right ? 0 : 1 + (R() * 4 | 0);
+    if ((!up && j < 4) || (!down && j > 11 + R() * 4)) continue;
+    r(g, X + a, Y + j, T - a - b, 2, SHADE[season] || 'rgba(18,40,26,.34)');
+  }
+  const L = LITTER[season];
+  for (let i = 0; i < 5; i++) r(g, X + (R() * 14 | 0), Y + 2 + (R() * 12 | 0), 2, 1, L[i % L.length]);
+}

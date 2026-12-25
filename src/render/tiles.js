@@ -87,57 +87,6 @@ export function drawPath(g, x, y, p) {
   for (let i = 0; i < 4; i++) r(g, X + 1 + (R() * 13 | 0), Y + 2 + (R() * 11 | 0), 2, 1, p.pathd);
 }
 
-// v204: border and field trees, one tile each: a crown of leaf clumps in rows 0 to 11 (the rows that sway, renderer
-// CROWN) over a barked trunk with a root flare. Each clump is lit from the top left in the palette's three greens
-// (light trl, mid tr, dark trd) inside a darker outline; three crown shapes, picked by position, so a row of trees
-// is not a row of copies. In winter snow sits on the lit tops of the clumps.
-const TREE_CROWNS = [
-  [[8, 4, 4.6], [4.5, 7, 3.6], [11.5, 7, 3.6], [8, 8.2, 3.6]],
-  [[7, 4, 4.2], [10.5, 5, 3.8], [5, 7.5, 3.6], [11, 8.2, 3.4], [8, 8.5, 3.4]],
-  [[8, 3.5, 3.6], [5, 6, 3.6], [11, 6, 3.6], [8, 7.5, 4.2]],
-].map((clumps) => {
-  const g = [];
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
-    let v = null;
-    for (const [cx, cy, rad] of clumps) {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = dx * dx + dy * dy;
-      if (d > rad * rad) continue;
-      const lit = (-dx - dy * 1.2) / rad;
-      v = lit > 0.5 ? 'L' : (lit < -0.55 || (d > (rad - 1) ** 2 && dy > 0.3 * rad)) ? 'k' : 'l';
-    }
-    if (v) g.push([x, y, v]);
-  }
-  const on = new Set(g.map(([x, y]) => x + ',' + y)), edge = [];
-  for (const [x, y] of g)
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !on.has((x + i) + ',' + (y + j)))) edge.push([x, y]);
-  return { g, edge };
-});
-// v297: a tree is one of three crowns, flipped or not, in the palette's colours: six pictures a palette, each drawn
-// once into a stamp and copied after, instead of some 150 one-pixel rectangles for every tree on the map.
-const stamps = new Map();
-export function treeStamp(x, y, p) {
-  const R = rng(x * 71 + y * 313), c = Math.floor(R() * 3), flip = R() < 0.5;
-  const key = `${c}${flip ? 'f' : ''}|${p.trl}|${p.tr}|${p.trd}|${p.snow ? 1 : 0}`;
-  let cv = stamps.get(key);
-  if (!cv) {
-    cv = Object.assign(document.createElement('canvas'), { width: T, height: T });
-    paintTree(cv.getContext('2d'), 0, 0, TREE_CROWNS[c], flip, p);
-    if (stamps.size > 96) stamps.delete(stamps.keys().next().value);
-    stamps.set(key, cv);
-  }
-  return cv;
-}
-export function drawTree(g, x, y, p) { g.drawImage(treeStamp(x, y, p), x * T, y * T); }
-function paintTree(g, X, Y, crown, flip, p) {
-  const col = { L: p.trl, l: p.tr, k: p.trd }, line = tone(p.trd, 0.55);
-  r(g, X + 6, Y + 9, 4, 6, '#3f2a18'); r(g, X + 7, Y + 9, 2, 6, '#6b4a2b'); r(g, X + 7, Y + 9, 1, 6, '#8a6440');
-  r(g, X + 5, Y + 14, 6, 1, '#3f2a18'); r(g, X + 6, Y + 14, 4, 1, '#6b4a2b'); r(g, X + 8, Y + 12, 1, 1, '#4e3420');
-  for (const [cx, cy, v] of crown.g) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, col[v]);
-  for (const [cx, cy] of crown.edge) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, line);
-  r(g, X + 3, Y + 11, 10, 1, 'rgba(0,0,0,.18)');
-  if (p.snow) for (const [cx, cy, v] of crown.g) if (v === 'L' && cy < 8) r(g, X + (flip ? 15 - cx : cx), Y + cy, 1, 1, cy < 3 || (cx + cy) % 3 ? SNOW : '#d6e2ea');
-}
-
 export function drawWater(g, x, y, p) {
   if (p.theme === 'sewer') return sewerChannel(g, x, y, p);   // 215
   if (p.pool) return pool(g, x, y, p);   // 220

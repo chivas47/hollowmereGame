@@ -22,6 +22,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | greenhouse.png, packet.png, children.png | `python3 tools/sprites/small.py assets/sprites [preview.png]` (v213: letter grids) |
 | props.png | `python3 tools/sprites/props.py assets/sprites/props.png [preview.png]` (v212: letter grids; a new prop needs its art here and its key in `PROPS_SHEET.order`) |
 | graveyard.png | `python3 tools/sprites/graveyard.py assets/sprites/graveyard.png [preview.png]` (roadmap 272: shaped and shaded by `carve.py`; a painted sheet is kept) |
+| woods.png | `python3 tools/sprites/woods.py assets/sprites/woods.png [preview.png]` (roadmap 281: `carve.py`, limbs from `thicket.py`; a painted sheet is kept) |
 | thicket.png | `python3 tools/sprites/thicket.py assets/sprites/thicket.png [preview.png]` (roadmap 272: `carve.py`; a painted sheet is kept) |
 | lair.png, lair-fx.png | `python3 tools/sprites/lairs.py assets/sprites [preview.png]` (roadmap 272: `carve.py`; a painted sheet is kept) |
 | pieces.png | `node tools/sprites/dump_pieces.mjs` (writes `pieces.py` from the code art in `render/tiles.js`; Playwright, no server needed), then `python3 tools/sprites/pieces.py assets/sprites/pieces.png [preview.png]`. A new prop needs its name in `PIECES_SHEET.names`, plus a recipe in the dump if it is not a single frame |

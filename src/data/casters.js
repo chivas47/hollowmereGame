@@ -37,7 +37,7 @@ export const creatureCaster = ([dx, w, a]) => ({ w, h: Math.round(w * 1.7), a: a
 // Tiles painted into a map's picture that stand, by the map's base (open: no base, outdoors): { w, h, sw, sh (the
 // body's size, kept clear of its own shadow), dy (feet down from the tile's top) }. Mine rocks (data/minerals.js
 // ROCKS) stand like boulders. Rooms have none: their furniture is drawn with its own shading.
-const TREE = { w: 11, h: 18, sw: 14, sh: 16, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 };   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
+const TREE = { w: 11, h: 28, sw: 14, sh: 24, dy: 14 }, CAVE_ROCK = { w: 16, h: 18, sw: 18, sh: 18, dy: 14 };   // roadmap 190: as tall as they are drawn (data/caveHeight.js)
 export const TILE_CASTERS = {
   open: { [TILE.tree]: TREE, [TILE.rock]: ROCK },
   walled: { [TILE.tree]: TREE },   // 235: the quarry's border is its rock wall, not boulders

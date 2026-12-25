@@ -254,6 +254,10 @@ Lit bombs use the bomb frames of placed.png.
 
 One column per name in `GRAVE_SHEET` (`src/data/sprites.js`), each 32 x 64 with its own tile at (8, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/graveyard.py` (roadmap 272): Mournfield's headstones, mourners, tomb, gates, chapel walls and pillars, vaults, lamps and yews. Drawn by `render/graveyard.js`. Original art.
 
+## woods.png
+
+1152 x 256, one column per name in `WOODS_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48). Rows: spring, summer, autumn, winter. Built by `tools/sprites/woods.py` (roadmap 281): seven tall trees, four middling, seven kinds of undergrowth, three clipped hedges (they fill the tile edge to edge, so they join) and three small plants, 19 to 23 px wide and under 20 high (fern, bilberry, dogrose), for the Tangle's one-tile paths. Which grow where: `src/data/woods.js`. Keep undergrowth low when repainting (at most 26 px): it stands where somebody can be behind it. Drawn by `render/woods.js`. Original art.
+
 ## thicket.png
 
 576 x 128, one column per name in `THICKET_SHEET` (`src/data/sprites.js`), each 48 x 64 with its own tile at (16, 48); row 0 as drawn, row 1 winter. Built by `tools/sprites/thicket.py` (roadmap 272): six dead trees and six kinds of thick weeds, for Mournfield, Gloamwood, the Tangle and the Briarwild. Drawn by `render/thicket.js`. Original art.
@@ -288,6 +292,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
+| woods.png | Hollowmere Farm (original, roadmap 281) | same as the game |
 | graveyard.png, thicket.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |
 | pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |

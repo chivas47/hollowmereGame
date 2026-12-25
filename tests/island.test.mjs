@@ -142,7 +142,7 @@ test('an old save starts the island fresh, and a bent one is put right', () => {
 });
 
 test('the jungle is real plants in the thick of it, low ones where somebody can stand behind them', async () => {
-  const { growthOf, lone } = await import('../src/render/jungle.js'), { ISLE_FRAMES } = await import('../src/render/isle.js'), { jungleOf } = await import('../src/systems/jungle.js');
+  const { growthOf, lone } = await import('../src/render/jungle.js'), { ISLE_FRAMES } = await import('../src/render/isle.js'), { growthOn } = await import('../src/systems/growth.js');
   const g = MAPS.island.grid, kinds = new Set(), high = [];
   g.forEach((row, y) => row.forEach((t, x) => {
     if (t !== TILE.tree) return;
@@ -152,8 +152,7 @@ test('the jungle is real plants in the thick of it, low ones where somebody can 
   }));
   assert.deepEqual(high, [], 'nobody is lost behind a tall one');
   assert.ok(kinds.size >= 14, `${kinds.size} kinds`);
-  for (const m of ['island', 'digsite']) assert.ok(jungleOf(m).rows.size + jungleOf(m).single.length > 0, m);
-  assert.equal(jungleOf('farm').rows.size, 0);
+  for (const m of ['island', 'digsite']) assert.ok(growthOn(m).rows.size + growthOn(m).single.length > 0, m);
 });
 
 test('every old stone stands where it was set, is solid, and has a picture', async () => {
