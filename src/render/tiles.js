@@ -318,6 +318,7 @@ const CAVE_COLS = {
   necropolis: { floor: ['#3e403a', '#4a4c44', '#343630'], wall: ['#181a18', '#242622', '#30322c'] },   // v388: the Drowned Necropolis: wet old stone
   veins: { floor: ['#2a2630', '#34303c', '#221e28'], wall: ['#121016', '#1c1824', '#282234'] },   // v387: the Umbrite Veins: dark rock, violet light in the cracks
   tomb:  { floor: ['#6e5e44', '#7e6c50', '#5e5038'], wall: ['#2a2218', '#3a2e20', '#4a3c2a'] },   // v386: the Buried Streets (data/sunken.js): old sandstone paving
+  sun:   { floor: ['#6d5340', '#7a5f49', '#5f4736'], wall: ['#2b1a15', '#3c251c', '#553725'] },   // 278: the Sun Vault: red-brown stone (its floor and faces are pictures: render/sunVault.js)
   crystal: { floor: ['#2e2a3a', '#3a3448', '#242030'], wall: ['#141220', '#1e1a2c', '#2a2440'] },   // v372: the Crystal Hollows
   magma: { floor: ['#2e2422', '#3a2c28', '#241c1a'], wall: ['#140e0d', '#201614', '#2c1c18'] },   // v371: the Magma Rifts
   catacomb: { floor: ['#565146', '#676153', '#423e35'], wall: ['#1d1b18', '#37322b', '#443e34'] },   // 204: the chapel catacombs: worn limestone
@@ -986,7 +987,8 @@ export const PIECE_PICK = {
   [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
   // 276: the standing things outdoors are drawn by systems/dunes.js (273: the ridges by render/dunesLand.js)
   [TILE.duneRuin]: () => [], [TILE.restStone]: () => [], [TILE.palm]: () => [],
-  [TILE.sister]: (x, y, p) => (p?.theme ? [TILE.sister] : []), [TILE.sunGate]: () => [], [TILE.rib]: () => [], [TILE.beastSkull]: () => [], [TILE.wagon]: () => [],
+  ...Object.fromEntries(['sunWell', 'sunMirror', 'sunMirrorTurned', 'sunEye', 'sunEyeLit', 'glassEye', 'glassEyeLit', 'duneChest', 'duneChestOpen', 'vaultDoor', 'sunStair', 'hoard', 'sister'].map((k) => [TILE[k], () => []])),   // 278: systems/sunPieces.js
+  [TILE.sunGate]: () => [], [TILE.rib]: () => [], [TILE.beastSkull]: () => [], [TILE.wagon]: () => [],
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);

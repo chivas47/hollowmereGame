@@ -86,6 +86,13 @@ export const CAVE_MOOD = {
     motes: { kind: 'drift', n: 20, colors: ['#e0c8a0', '#c8b088'], speed: [3, 2], life: [5, 9], glow: false },
     dark: '12,8,3', wash: { rgb: '230,170,90', a: 0.035, pulse: 0 }, steps: 'stone',
   },
+  sun: {   // 278: the Sun Vault and the Sunless Stair: carved walls, sand let in at the joints, gold dust in the air
+    rock: { base: '#b98852', shapes: ['slab', 'heap'], dress: 'cracked' },
+    decor: { rate: 0.04, kinds: ['pebbles', 'shards'] },
+    hang: { rate: 0.1, kinds: ['sandfall'] },
+    motes: { kind: 'drift', n: 22, colors: ['#ffe2a0', '#d8b070'], speed: [3, 2], life: [5, 9], glow: false },
+    dark: '14,8,4', wash: { rgb: '240,180,90', a: 0.04, pulse: 0 }, steps: 'stone',
+  },
   veins: {   // the Umbrite Veins: violet light pulsing through the rock
     rock: { base: '#5a4c78', shapes: ['angular', 'twin'], dress: 'vein' },
     decor: { rate: 0.13, kinds: ['veinline', 'veinline', 'glowcap', 'pebbles'] },

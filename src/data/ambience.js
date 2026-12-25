@@ -61,7 +61,7 @@ export const CALL_RULES = [
   { call: 'bell',    chance: 0.008, when: { area: 'grave' } },
   { call: 'icecrack', chance: 0.015, when: { area: 'cave', look: 'frost' } },
   { call: 'bubble',  chance: 0.06, when: { area: 'cave', look: ['magma', 'ember', 'slag'] } },
-  { call: 'pebble',  chance: 0.02, when: { area: 'cave', look: ['tomb', 'sand'] } },
+  { call: 'pebble',  chance: 0.02, when: { area: 'cave', look: ['tomb', 'sun', 'sand'] } },
   { call: 'rumble',  chance: 0.008, when: { area: 'cave', look: 'veins' } },
   { call: 'hiss',    chance: 0.02, when: { area: 'cave', look: ['bellows', 'crown'] } },
   { call: 'gust',    chance: 0.03, when: { area: 'wind', wet: false } },

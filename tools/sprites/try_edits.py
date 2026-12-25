@@ -71,6 +71,7 @@ CASES = [
     ('its script run over a painted sheet', {'assets/sprites/animals.png': shade}, True, 'kept assets/sprites/animals.png', 'animals.py'),
     ('the Dunes repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('sand', 'rock', 'palms', 'bits')}, True, 'kept assets/sprites/dunes-rock.png', 'dunes_land.py'),
     ('the landmarks repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('gate', 'ruins', 'ribs', 'sisters', 'wagon')}, True, 'kept assets/sprites/dunes-gate.png', 'dunes_marks.py'),   # 273
+    ('the vault repainted, then its draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('vault', 'sun')}, True, 'kept assets/sprites/dunes-sun.png', 'dunes_vault.py'),   # 278
     ('its draft run over a painted guardian', {BOSS + 'tombking.png': shade}, True, 'kept art/guardians/tombking.png', 'guardian_draft.py', ('tombking',)),
 ]
 

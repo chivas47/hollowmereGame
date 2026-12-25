@@ -280,6 +280,7 @@ export const TILES = {
   glassEyeLit: { t: 'ᚑ', what: 'the same, lit', solid: true },
   sunStair: { t: 'ᚓ', what: 'a stair down into the dark', solid: true },
   wagon: { t: 'ᚔ', what: 'a lost wagon, on a windy day (drawn by systems/dunewinds.js)', solid: true },
+  hoard: { t: 'ᚖ', what: 'the hoard, heaped along the wall (278: drawn by systems/sunPieces.js)', solid: true },
   vaultDoor: { t: 'ᚐ', what: "one of the vault's doors, shut", solid: true },
 };
 

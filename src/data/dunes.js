@@ -66,6 +66,7 @@ export const VAULT = {
   loot: { west: { runetablet: 1, ambergem: 3 }, east: { umbritebar: 1, emberquartz: 2 }, hoard: { sunmask: 1, umbritebar: 3 } },
   guard: [['wraith', 3]], hall: [10, 3, 25, 8],
   waves: [[['wraith', 4]], [['scuttler', 3], ['wraith', 2]], [['bull', 2], ['wraith', 3]]],
+  heap: { from: 13, to: 20, y: 2 },   // 278: the hoard itself, along the back wall behind its chest
   plaque: [15, 24], says: 'Over the arch: "One sun, three doors. It goes where it is sent. The court beyond the north door rises for nobody but thieves and kings."',
 };
 export const DISC_KEYS = Object.keys(DUNES.discs), EYE_KEYS = Object.keys(VAULT.eyes), CHEST_KEYS = Object.keys(VAULT.chests);
@@ -176,6 +177,7 @@ export function vaultGrid() {
   for (const k of EYE_KEYS) { const [x, y] = V.eyes[k]; m[y][x] = TILE.sunEye; for (const [a, b] of V.doors[k]) m[b][a] = TILE.vaultDoor; }
   for (const k of CHEST_KEYS) { const [x, y] = V.chests[k]; m[y][x] = TILE.duneChest; }
   m[V.plaque[1]][V.plaque[0]] = TILE.sister;
+  for (let x = V.heap.from; x <= V.heap.to; x++) m[V.heap.y][x] = TILE.hoard;
   return m;
 }
 

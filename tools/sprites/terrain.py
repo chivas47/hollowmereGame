@@ -173,6 +173,7 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
     'catacomb': (None, None),   # 204: the chapel catacombs
     'magma': ('glow', '#c8501e'),
     'tomb': ('ripple', '#8c7a58'),
+    'sun': (None, None),   # 278: the Sun Vault
     'veins': ('glow', '#8a5ad8'),
     'necropolis': ('moss', '#2f4a44'),
     'slag': ('glow', '#d8601e'),
@@ -187,7 +188,7 @@ THEME = {   # the floor's extra: sand ripples, ember glow in the cracks, damp mo
 # Every line stays inside its tile or runs along its edge, so tiles join at any offset.
 PATTERN = {
     'root': 'soil', 'flooded': 'silt', 'frost': 'plates', 'crypt': 'flags', 'magma': 'basalt', 'crystal': 'facets',
-    'sand': 'soil', 'tomb': 'flags', 'veins': 'fissure', 'necropolis': 'flags', 'slag': 'basalt', 'bellows': 'flags',
+    'sand': 'soil', 'tomb': 'flags', 'sun': 'flags', 'veins': 'fissure', 'necropolis': 'flags', 'slag': 'basalt', 'bellows': 'flags',
     'catacomb': 'ledgers', 'ash': 'soil', 'crown': 'basalt', 'ember': 'basalt', 'peak': 'fissure', 'sewer': 'flags',
 }
 def pattern(kind, t, R, seed, base, light, dark):
@@ -305,6 +306,7 @@ WALL = {   # theme: (top, face, accent)
     'crystal': ('crystals', 'facets', '#b89aff'),
     'sand': ('strata', 'strata', '#b8925a'),
     'tomb': ('bricks', 'frieze', '#a89070'),
+    'sun': ('bricks', 'frieze', '#b98852'),   # 278
     'veins': ('veins', 'glow', '#a070f0'),
     'necropolis': ('mossbricks', 'wet', '#3f6a4c'),
     'slag': ('slag', 'glow', '#d8601e'),

@@ -43,6 +43,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 416 x 140, 144 x 48, 480 x 176, 160 x 72, 288 x 64 (roadmap 277). The Dunes' landmarks, painted directly: what each cell is, `art/README.md`, "The Dunes' landmarks". Layout: `MARKS` in `src/data/dunesLand.js`; drawn by `src/render/dunesMarks.js`. First drafts: `tools/sprites/dunes_marks.py`.
 
+## dunes-vault.png, dunes-sun.png
+
+256 x 176, 320 x 120 (roadmap 278). The Sun Vault's floor, border, floor sun and carved walls; and the mirrors, eyes, doors, chests and hoard. What each cell is: `art/README.md`, "The Sun Vault". Layout: `ROOMS` and `MARKS` in `src/data/dunesLand.js`. First drafts: `tools/sprites/dunes_vault.py`.
+
 ## ducks.png
 
 96 x 72 (roadmap 215). Frames are 24 x 24, facing right (mirrored in code), the last row of the duck (row 16) on the waterline; colours drawn in. Built by `tools/sprites/ducks.py`. The hull under the water and the ripples are drawn in code (`src/render/wildlife.js`).
@@ -244,7 +248,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## pieces.png
 
-2304 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
+2112 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
 
 ## Credits
 

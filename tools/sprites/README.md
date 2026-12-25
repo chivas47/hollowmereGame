@@ -12,6 +12,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
 | dunes-sand, -rock, -palms, -bits .png | `python3 tools/sprites/dunes_land.py [sand rock palms bits]` (roadmap 273: first drafts; painted by hand after, `art/README.md`) |
 | dunes-gate, -ruins, -ribs, -sisters, -wagon .png | `python3 tools/sprites/dunes_marks.py [gate ruins ribs sisters wagon]` (roadmap 277: first drafts; painted by hand after, `art/README.md`) |
+| dunes-vault, -sun .png | `python3 tools/sprites/dunes_vault.py [vault sun]` (roadmap 278: first drafts; painted by hand after, `art/README.md`) |
 | ducks.png | `python3 tools/sprites/ducks.py assets/sprites/ducks.png [preview.png]` (roadmap 215: letter grids, shaded and outlined as the birds) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
 | (check) | `python3 tools/sprites/check_art.py`: person3.png, monsters.png and guardians.png are what `art/` builds, pixel for pixel (CI's Art workflow) |

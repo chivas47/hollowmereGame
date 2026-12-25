@@ -132,6 +132,30 @@ Five more pictures of the same kind. Paint over them, keep the canvas size, run 
 
 Each stands on one point of its cell, `foot` in `MARKS` (`src/data/dunesLand.js`): keep its base there, or move the number with it. The sand against its foot is part of the picture; the shadow on the ground is not. Whoever walks behind one is seen through it, read off the painted pixels themselves. `tools/sprites/dunes_marks.py` drew the first ones and keeps any you have painted since.
 
+## The Sun Vault (roadmap 278)
+
+Two pictures of the same kind: the rooms of the Sun Vault and the Sunless Stair, and what stands in them and in the Mirror Court. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+`dunes-vault.png`, 256 x 176:
+
+| Where (x, y, size) | What it is |
+| --- | --- |
+| 0, 0, 128 x 128 | the floor, laid end to end: each edge must meet the opposite one |
+| 128, 0, 80 x 80 | the sun set in the floor, clear outside its circle |
+| 128, 96, eight of 16 x 16 | the inlaid border beside a wall to the north, south, west, east; then the turn where a wall only touches the north-west, north-east, south-west, south-east corner |
+| 0, 128, 128 x 29 | a wall's face, joining itself left to right |
+| 0, 160, 128 x 12 | the same where the wall is one tile thick |
+
+`dunes-sun.png`, 320 x 120, cells of 32 x 40 unless said:
+
+| Row | Cells |
+| --- | --- |
+| 1 | mirror set as `/`, as `\`, then both with the sun in them; the eye shut, open; the glass eye dark, lit; the light slot dark, lit |
+| 2 | a wide door's left half, its right half, a narrow door (16 x 40 each); the chest shut, open; the stair down; the plaque |
+| 3 | the hoard, 128 x 40; what is left of it once taken |
+
+The beam meets a mirror 6 px above its foot, at the middle of the cell. Keep the two turns easy to tell apart: every puzzle rests on it. `tools/sprites/dunes_vault.py` drew the first ones and keeps any you have painted since. The dark tops of the walls are `cave-sun.png`, like any cave.
+
 ## Buildings: `art/buildings/` (roadmap 271)
 
 One picture per building, drawn exactly as painted: `cottage.<neighbour>.png`, `storefront.<shop>.png`, `house.png` (the farmhouse), `barn.barn.4x2.png` and so on; `scaffold.*` is each farm building going up. This is the only place a building is drawn: repaint it, run the build, and everything about it follows.

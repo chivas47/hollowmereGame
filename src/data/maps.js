@@ -476,10 +476,10 @@ export const MAPS = {
     exits: {},
   },
   // 276: under the Buried Gate, whose door you face (systems/dunes.js)
-  sunvault: { name: 'The Sun Vault', salt: 127, base: 'cave', theme: 'tomb', grid: vaultGrid(), objects: [],
+  sunvault: { name: 'The Sun Vault', salt: 127, base: 'cave', theme: 'sun', grid: vaultGrid(), objects: [],
     exits: { [VAULT.out.join()]: { to: 'desert', ...DUNES.gate.stand, dir: 'down' } } },
   // 272: laid out hall by hall as you go down (systems/sunstair.js)
-  sunstair: { name: 'The Sunless Stair', salt: 131, base: 'cave', theme: 'tomb', grid: hallGrid(hallOf(0, 1), hallOf(0, 1).turns), objects: [],
+  sunstair: { name: 'The Sunless Stair', salt: 131, base: 'cave', theme: 'sun', grid: hallGrid(hallOf(0, 1), hallOf(0, 1).turns), objects: [],
     exits: { [STAIR.out.join()]: { to: 'sunvault', ...STAIR.back, dir: 'down' } } },
   beach: {
     name: 'Saltreach Beach', salt: 41, grid: beachGrid(), objects: [{ art: 'boat', ...MOORED.beach }], ground: TILE.sand, sea: true,

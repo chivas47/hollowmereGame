@@ -93,8 +93,8 @@ const nearLine = (pts, m) => pts.some((p, i) => {
   const [ax, ay] = pts[i - 1].map((v) => v * T + 8), [bx, by] = p.map((v) => v * T + 8), y = m.y - 4, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((m.x - ax) * dx + (y - ay) * dy) / L)) : 0;
   return Math.hypot(m.x - ax - dx * k, y - ay - dy * k) <= STAIR.burn.near * (m.scale || 1);
 });
-// The beam laid on a map right now, or null.
-const beamOn = (id) => (id === HERE ? here.hall && beamNow().pts : id === 'sunvault' ? vaultBeam().pts : id === 'desert' && sunUp() ? courtBeam().pts : null);
+// The beam laid on a map right now; null: none just now; undefined: a map that never has one.
+export const beamOn = (id) => (id === HERE ? (here.hall ? beamNow().pts : null) : id === 'sunvault' ? vaultBeam().pts : id === 'desert' ? (sunUp() ? courtBeam().pts : null) : undefined);
 let clock = 0, warned = false;
 function burn(id, dt) {
   if ((clock += dt) < STAIR.burn.every || monstersOn() !== id || !slimes.length) return;

@@ -61,7 +61,7 @@ src/
     challenges.js     CHALLENGES, CHALLENGE_FROM, MOON_SHOP (v62)
     desert.js         COACH, OASIS, DESERT_TRADES, CASINO (v64)
     dunes.js          roadmap 276: DUNES (the places, discs, nooks, digs, creatures), VAULT, DUNE_SIGNS, dunesGrid(settle), vaultGrid(), beam(puzzle, turns, open) (a beam from mirror to mirror), freshDunes(), cleanDunes(v)
-    dunesLand.js      273: LAND (where each part stands on the Dunes' four pictures), RIDGE (how a ridge is cut from its tiles); 277: MARKS (the landmarks' cells, feet and sockets)
+    dunesLand.js      273: LAND (where each part stands on the Dunes' four pictures), RIDGE (how a ridge is cut from its tiles); 277, 278: MARKS (the landmarks' and sun pieces' cells, feet and sockets); 278: ROOMS (a cave with painted floor and wall faces, by theme)
     sunstair.js       272: STAIR (the Sunless Stair's numbers, landings, King), hallPlan(n), hallOf(week, n) (a hall built from its answer), hallGrid, hallBeam, allLit, startsOf(best), freshStair(), cleanStair(v)
     dunewinds.js      272: WIND (the windy day, the wagon), windy(day), windDay(week), wagonAt(day), PAGES (the surveyor's), TRUTH
     museum.js         ARTIFACTS, MUSEUM_ITEMS, SPOTS, GEODE_ARTIFACT, REWARDS, NOTES, ACHIEVEMENTS, COMPLETION (v68)
@@ -253,6 +253,7 @@ src/
     desert.js         the dunes: the coach (town tile 0), the Oasis (1), the casino (2) and its slot machine, the desert trader (3) (G.S.casino, G.S.desertTraded) (v64)
     dunes.js          276: the open sands and the Sun Vault (G.S.dunes): mirrors and their beams, the discs, the gate, the vault's eyes, doors and chests, waves, daily digs, the week's cache, day and night creatures, rumour() (what Salma and the trader tell you next); art in render/dunes.js
     sunstair.js       272: the halls (G.S.sunstair; the hall under way is `here`, not saved), eyes, landings, what a beam does to the dead on any map that has one, the Sunless King (`shade`: hitMonster passes him by)
+    sunPieces.js      278: the mirrors, eyes, light slot, doors, chests, stair and hoard, drawn among everyone from the tiles (piecesOf); a mirror the beam is on shows its lit cell
     dunewinds.js      272: the wind over the Dunes, the wagon, the pages (heard on `dunes:found`), forecast()
     challenges.js     Sable in the Lantern: challenges, moonstones (G.S.challenge), buyMoon() (v62)
     orders.js         special orders on the quest board: the weekly offer, takeOrder(), handIn() (G.S.orders) (v61)
@@ -383,6 +384,7 @@ src/
     ponds.js          227: the open country's round ponds (a map's `ponds`: its look); openWater(map) is where ripples may go
     dunesLand.js      273: the land of a map with `land` (the Dunes): sandGround, drawRidges (one shape cut from the sandstone tiles, kept once cut), drawPalm, drawBit; ridgeShape(grid) needs no canvas (tests/dunes-land.test.mjs)
     dunesMarks.js     277: the Dunes' landmarks from their pictures: drawMark, drawGate (each disc in its socket), columnOf, hides (is someone behind the paint; read off the picture); systems/dunes.js `mark` stands one among everyone
+    sunVault.js       278: the rooms of ROOMS over the map's background: roomFloor (paving, the border along the walls, the sun in the floor), roomWall (the carved faces), edgesAt (which border pieces a tile takes; no canvas)
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle

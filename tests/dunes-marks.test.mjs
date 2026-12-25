@@ -11,7 +11,7 @@ import { columnOf } from '../src/render/dunesMarks.js';
 import { PIECE_PICK } from '../src/render/tiles.js';
 
 const sizeOf = (name) => { const b = readFileSync(new URL(`../assets/sprites/${name}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-const CELLS = { gate: 2, discs: 3, ruins: 6, ribs: 10, skull: 2, spine: 3, sisters: 3, rest: 1, wagon: 4 };
+const CELLS = { gate: 2, discs: 3, ruins: 6, ribs: 10, skull: 2, spine: 3, sisters: 3, rest: 1, wagon: 4, mirror: 4, eye: 2, glass: 2, well: 2, door: 3, chest: 2, stair: 1, plaque: 1, hoard: 2 };
 
 test('every cell of every landmark is on its picture, its foot inside it', () => {
   assert.deepEqual(Object.keys(MARKS).sort(), Object.keys(CELLS).sort());
