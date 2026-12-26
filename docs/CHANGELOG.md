@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Staying up all night in the quarry no longer ends with a new rock on top of you (roadmap 311): you step aside to open ground.
 - Walking up and down is redrawn (roadmap 310): the feet lift clearly, the arms swing, and no frame is standing still any more. It is the same for you, every neighbour and every child, in all clothes, shoes and body shapes.
 - You keep walking when you cross into another map (roadmap 309). With a thumb held still on the touch pad, or a controller's stick held, you stopped dead at every map's edge and door until you let go and pressed again.
 - The greenhouse, the farm cave, the shrine, the attic and the shed are rooms now, not empty boxes (roadmap 304). The greenhouse has tall glass walls, a potting bench, worn flagstones and kerbs round its beds, and the sun falls through its roof. The farm cave is a hollow in the earth with roots down its wall and daylight at its mouth: the bats hang there, or the six logs stand and bear a mushroom for each one waiting, and the crate shows whether there is anything in it. The shrine is a hall of cut stone with fires, the sun of six in its floor and a tall pedestal for each skill, whose sign lights up once its mastery is yours. The attic has its roof, its windows and what was put away under the eaves; the shed its workbench, tools and firewood. The windows show the weather outside. You keep every tile you could build or plant on, and what you hung or placed stays where it was.

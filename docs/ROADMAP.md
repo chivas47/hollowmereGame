@@ -905,6 +905,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 308 | Smooth on phones with weak graphics | polish | done ([#691](https://github.com/chivas47/hollowmereGame/pull/691)) | Nuno (26 December 2026): make it even more efficient for phones without the greatest GPUs. An even frame rate on every screen, a Graphics setting that steps down by itself, small art drawn once. |
 | 309 | Walk on through a map's edge | polish | done ([#693](https://github.com/chivas47/hollowmereGame/pull/693)) | Nuno (26 December 2026): does the walk make the character stop while you keep walking? It did, at every map's edge and door, on the touch pad and a controller. |
 | 310 | A clearer walk up and down | polish | done ([#693](https://github.com/chivas47/hollowmereGame/pull/693)) | Nuno (26 December 2026): redraw the up and down walk. Every second frame was the stand again and a foot rose one pixel, so people seemed to glide or hesitate. |
+| 311 | No rock lands on you at dawn | polish | done ([#693](https://github.com/chivas47/hollowmereGame/pull/693)) | Found by the play bot (26 December 2026): stay up all night in the quarry and a morning rock could land where you stood. |
 
 ## The walk and the side view (December 2026)
 
