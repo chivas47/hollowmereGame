@@ -119,7 +119,7 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## placed.png
 
-Crafted objects. Frames are 16 x 32 with the object's tile in the bottom 16 rows, one row, in the order of `PLACED_SHEET.order`. Colours are drawn in, and no shadow (298: the game lays it, from sizes read off this picture into `src/data/placedSizes.js`; run `build_art.py` after painting). A `.lit` frame is the same thing alight: a lantern after dark, a furnace, kiln or smoker at work. Blinks, the incubator's egg and the working and ready marks are drawn in code.
+Crafted objects. Frames are 16 x 48 (300) with the object's tile in the bottom 16 rows and its last row of colour on row 45, one row, in the order of `PLACED_SHEET.order`. Colours are drawn in, and no shadow (298: the game lays it, from sizes read off this picture into `src/data/placedSizes.js`; run `build_art.py` after painting). A `.lit` frame is the same thing alight: a lantern after dark, a furnace, kiln or smoker at work. Blinks, the incubator's egg and the working and ready marks are drawn in code.
 
 ## furniture.png
 
@@ -291,7 +291,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | trees.png | Hollowmere Farm (original, v82; redrawn v198) | same as the game |
 | debris.png | Hollowmere Farm (original, v83; redrawn v198) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
-| placed.png | Hollowmere Farm (original, v84; redrawn v206) | same as the game |
+| placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
 | furniture.png | Hollowmere Farm (original, v84; redrawn v207) | same as the game |
 | terrain-*.png | Hollowmere Farm (original, v85, colours from the season palettes; redrawn v204) | same as the game |
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |

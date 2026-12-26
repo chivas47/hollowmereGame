@@ -31,7 +31,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | scenery.png | `python3 tools/sprites/scenery.py assets/sprites/scenery.png [preview.png]` (letter grids written from `render/scenery.js` by `node tools/sprites/dump_scenery.mjs`, a row per season; a new scenery prop needs its art here and its key in `SCENERY_SHEET.order`) |
 | tools.png | `python3 tools/sprites/tools.py assets/sprites/tools.png [preview.png]` (v211: letter grids; handles run through the grip at (4, 12)) |
 | furniture.png | `python3 tools/sprites/furniture.py assets/sprites/furniture.png [preview.png]` (v207: letter grids in the main, second and ink bands; a new shape needs its art here and its name in `FURN_SHEET.order`) |
-| placed.png | `python3 tools/sprites/placed.py assets/sprites/placed.png [preview.png]` (v206: letter grids from one palette; a new placed kind needs its art here and its name in `PLACED_SHEET.order`) |
+| placed.png | `python3 tools/sprites/placed.py assets/sprites/placed.png [preview.png]` (300: lit shapes in shared materials of six tones; a new placed kind needs a function here, its line in `ART`, and its name in `PLACED_SHEET.order`. Its size and top are read off the picture into `src/data/placedSizes.js`, which its shadow, smoke, marks, icon and see-through use) |
 | fences.png, fixtures.png | `python3 tools/sprites/fences.py assets/sprites [preview.png]` (v205: fences as grey tones, gates as letters, paths worked out) |
 | giants.png | `python3 tools/sprites/giants.py assets/sprites/giants.png [preview.png]` (v200: shapes worked out and lit from the top left) |
 | alders.png | `python3 tools/sprites/alders.py assets/sprites/alders.png [preview.png]` (v199: leaf clumps worked out, all leaf pixels green for the season shift) |

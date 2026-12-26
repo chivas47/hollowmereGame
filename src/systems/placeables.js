@@ -210,6 +210,13 @@ export function placedLights() {
 // What a kind holds, drawn with it so it is sorted with it (a garden pot's crop): { kind: (c, X, Y, p) }.
 export const HOLDS = {};
 
+// What is taller than a farmer's waist goes see-through while it hides one (300: machines and the rest, as statues do).
+const WAIST = 20;
+function seen(X, foot, tall, reach, draw) {
+  if (tall <= WAIST || !views().some((w) => w.map === mapNow() && Math.abs(w.farmer.x - X - 8) < reach && w.farmer.y < foot && w.farmer.y > foot - tall)) return draw;
+  return (c) => { c.save(); c.globalAlpha *= SEE_THROUGH; draw(c); c.restore(); };
+}
+
 // 298: what is placed stands: it is sorted with everyone and casts a shadow as big as its art (data/placedSizes.js),
 // as a guardian's statue does (143, 297), which is tall enough to go see-through while it hides a farmer.
 addEntities(() => {
@@ -220,12 +227,12 @@ addEntities(() => {
     const { map, x, y } = parsePlaceKey(k), X = x * T, Y = y * T, foot = Y + 14;
     if (map !== here || X < v.x - EDGE || X > v.x + v.w + EDGE || Y < v.y - EDGE || Y > v.y + v.h + EDGE) continue;
     if (d.boss) {
-      const tall = statueTall(d.boss), hid = views().some((w) => w.map === here && Math.abs(w.farmer.x - X - 8) < 16 && w.farmer.y < foot && w.farmer.y > foot - tall);
-      out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: (c) => { c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; drawStatue(c, X, Y, d.boss); c.restore(); } });
+      const tall = statueTall(d.boss);
+      out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: seen(X, foot, tall, 16, (c) => drawStatue(c, X, Y, d.boss)) });
       continue;
     }
     const [w, h] = PLACED_SIZES[p.kind] || [12, 14];
-    out.push({ y: foot, shadow: { x: X + 8, y: foot, w, h, a: 1 }, draw: (c) => { drawPlaced(c, X, Y, p.kind, d.kind === 'machine' ? p : null, alight(p)); HOLDS[p.kind]?.(c, X, Y, p); } });
+    out.push({ y: foot, shadow: { x: X + 8, y: foot, w, h, a: 1 }, draw: seen(X, foot, h, 12, (c) => { drawPlaced(c, X, Y, p.kind, d.kind === 'machine' ? p : null, alight(p)); HOLDS[p.kind]?.(c, X, Y, p); }) });
   }
   return out;
 });

@@ -35,7 +35,7 @@ test('a lantern is lit after dark, a furnace only while it works', () => {
 
 test('what burns lights the ground at night, and only on its own map', () => {
   freshFarm();
-  placePlayer('farm', 10 * T, 9 * T, 'down');
+  placePlayer('farm', 10, 9, 'down');
   G.S.placed = { '8,9': { kind: 'lantern' }, '12,9': { kind: 'furnace', item: 'copperbar', nights: 1 }, '14,9': { kind: 'kiln', item: null, nights: 0 }, 'greenhouse:3,3': { kind: 'lantern' } };
   G.S.time = 22 * 60;
   assert.deepEqual(placedLights().map((l) => [Math.floor(l.x / T), l.fire]), [[8, false], [12, true]]);
@@ -45,7 +45,7 @@ test('what burns lights the ground at night, and only on its own map', () => {
 
 test('a lantern in the greenhouse lights it at night', () => {
   freshFarm();
-  placePlayer('greenhouse', 5 * T, 6 * T, 'up');
+  placePlayer('greenhouse', 5, 6, 'up');
   G.S.placed = { 'greenhouse:3,3': { kind: 'lantern' }, '8,9': { kind: 'lantern' } };
   G.S.time = 22 * 60;
   assert.deepEqual(outdoorLights().map((l) => [l.x, l.y]), [[3 * T + 8, 3 * T + 10]]);
@@ -53,7 +53,7 @@ test('a lantern in the greenhouse lights it at night', () => {
 
 test('a silo is drawn over whoever is behind it and under whoever is in front', () => {
   freshFarm();
-  placePlayer('farm', 10 * T, 9 * T, 'down');
+  placePlayer('farm', 10, 9, 'down');
   G.S.placed = { '10,9': { kind: 'silo' } };
   const silo = collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.shadow.h === PLACED_SIZES.silo[1]);
   assert.ok(silo, 'it is one of those who stand');
@@ -63,9 +63,21 @@ test('a silo is drawn over whoever is behind it and under whoever is in front', 
 // Drawn on its own layer the crop went under its pot, and the damp line that says it is watered was hidden.
 test("a pot's crop and its damp soil are drawn with the pot, over it", () => {
   const calls = [], c = new Proxy({}, { get: (_, k) => (k === 'canvas' ? { width: 1, height: 1 } : (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }), set: () => true });
-  const drawn = (p) => { calls.length = 0; freshFarm(); placePlayer('farm', 10 * T, 9 * T, 'down'); G.S.placed = { '10,9': p }; collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.y === 9 * T + 14).draw(c); return calls.map((q) => JSON.stringify(q)); };
+  const drawn = (p) => { calls.length = 0; freshFarm(); placePlayer('farm', 10, 9, 'down'); G.S.placed = { '10,9': p }; collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.y === 9 * T + 14).draw(c); return calls.map((q) => JSON.stringify(q)); };
   const bare = drawn({ kind: 'gardenpot' }), wet = drawn({ kind: 'gardenpot', w: true });
   assert.deepEqual(wet.slice(0, bare.length), bare, 'the pot first');
   assert.equal(wet.length, bare.length + 1, 'then its damp soil');
   assert.ok(drawn({ kind: 'gardenpot', w: true, crop: { type: Object.keys(CROPS)[0], age: 2 } }).length > wet.length, 'then its crop');
+});
+
+test('a tall machine goes see-through while the farmer is behind it, a low one and one behind the farmer do not', () => {
+  const fade = (kind, y) => {
+    freshFarm(); placePlayer('farm', 10, y, 'down'); G.S.placed = { '10,9': { kind } };
+    let least = 1; const c = new Proxy({ globalAlpha: 1 }, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; if (k === 'globalAlpha') least = Math.min(least, v); return true; } });
+    collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.y === 9 * T + 14).draw(c);
+    return least < 1;
+  };
+  assert.equal(fade('loom', 8), true);
+  assert.equal(fade('loom', 10), false);
+  assert.equal(fade('sprinkler', 8), false);
 });

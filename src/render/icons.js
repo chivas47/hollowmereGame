@@ -6,7 +6,8 @@ import { drawFurniture, drawTap, drawDebris } from './sprites.js';
 import { FURNITURE } from '../data/furniture.js';
 import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } from './sprites.js';
 import { TREES, FRUIT } from '../data/trees.js';
-import { TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
+import { PLACED_SIZES } from '../data/placedSizes.js';
+import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
 import { drawStatueIcon, statuesReady, STATUE_ICON } from './statues.js';
 
@@ -45,10 +46,12 @@ const TOOL_ICONS = {
 };
 
 // sel: the crop for the 'seeds' slot, the placeable for the 'kit' slot, the weapon (data/weapons.js) for the weapon slot, or a tool's tier.
-// px across the canvas an icon wants: 32 for the pictures that are that big (187: weapons; 297: statues), once they have loaded.
+// px across the canvas an icon wants: 32 for the pictures that are that big (187: weapons; 297: statues; 300: as big as a placed object stands, up to 32), once they have loaded.
 export function iconSize(kind, sel) {
   if (kind === 'sword' && ready(WEAPONS_SHEET.sheet)) return WEAPONS_SHEET.size;
-  return kind === 'kit' && PLACEABLES[sel]?.boss && statuesReady() ? STATUE_ICON : 16;
+  if (kind !== 'kit') return 16;
+  if (PLACEABLES[sel]?.boss) return statuesReady() ? STATUE_ICON : 16;
+  return PLACED_SIZES[sel] && ready(PLACED_SHEET.sheet) ? Math.min(32, Math.max(16, PLACED_SIZES[sel][1] + (PLACED_SIZES[sel][1] & 1))) : 16;   // 300: what is placed fills its icon
 }
 export function drawIcon(g, kind, sel) {
   g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16);
@@ -72,11 +75,10 @@ export function drawIcon(g, kind, sel) {
     if (d?.kind === 'tap') return drawTap(g, -4, 0, false);
     if (d?.kind === 'furniture') return drawFurniture(g, 0, 2, FURNITURE[sel]);
     if (d?.boss) return drawStatueIcon(g, d.boss, g.canvas?.width || 16);   // 143: a statue
-    if (d?.tall) {   // a keepsake that rises above its tile is drawn smaller, so its top shows in the icon
-      const k = 16 / (16 + d.tall);
-      g.save(); g.translate(8 - 8 * k, 0); g.scale(k, k); drawPlaced(g, 0, d.tall, sel, null); g.restore(); return;
+    if (d) {   // 300: the whole of it, in the middle, a pixel for a pixel unless it is taller than the icon; 298: a lantern or a furnace alight
+      const z = g.canvas?.width || 16, tall = PLACED_SIZES[sel]?.[1] || 14, k = Math.min(1, z / tall);
+      g.save(); g.translate(z / 2 - 8 * k, Math.floor((z - tall * k) / 2)); g.scale(k, k); drawPlaced(g, 0, tall - 15, sel, null, true); g.restore(); return;
     }
-    if (d) return drawPlaced(g, 0, 0, sel, null, true);   // 298: a lantern or a furnace shows itself alight
     r(g, 2, 6, 12, 8, '#8a5a32'); r(g, 2, 6, 12, 1, '#a5753f'); r(g, 2, 9, 12, 1, '#6e4626'); r(g, 7, 6, 2, 8, '#6e4626');   // empty crate
     return;
   }
