@@ -16,8 +16,9 @@ import { tileOfKey } from '../core/tilekey.js';
 // Drawn in code, as it is never still: Rook's boat, afloat (systems/shore.js).
 const MOVING = new Set(['boat']);
 
-// v88: the name of a building's picture, art/buildings/<key>.png: its art and whatever changes how it looks.
-export const buildingKey = (o) => [o.art, o.kind, o.site, o.w && o.h ? `${o.w}x${o.h}` : null].filter(Boolean).join('.');
+// v88: the name of a building's picture, art/buildings/<key>.png: its art and whatever changes how it looks
+// (look, 303: the same building in another's hands, set by the system that knows: systems/wing.js).
+export const buildingKey = (o) => [o.art, o.kind, o.look, o.site, o.w && o.h ? `${o.w}x${o.h}` : null].filter(Boolean).join('.');
 // What is measured from its drawing (data/buildings.js), in px from its first tile.
 const NONE = {};
 export const marksOf = (o) => BUILDING_MARKS[buildingKey(o)] || NONE;

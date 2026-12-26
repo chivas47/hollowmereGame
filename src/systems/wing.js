@@ -43,6 +43,8 @@ function apply() {
     const row = MAPS[s.map].grid[s.y], was = row[s.x];
     if (was === TILE.grass || was === TILE.stoneFloor || was === TILE.sand) { row[s.x] = t; applied.push([s, t, was]); }
   }
+  const hall = MAPS.town.objects.find((o) => o.kind === 'hall'), look = rival() ? 'ashgrove' : undefined;   // 303: a picture of its own (art/buildings/)
+  if (hall && hall.look !== look) { hall.look = look; maps.add('town'); }
   if (maps.size) emit('world:changed', [...maps]);   // 307: only the maps it stands on
 }
 // Re-placed whenever the restoration changes (a room done mid-game), and on every load.
@@ -82,26 +84,23 @@ export function rideCart(to) {
   return true;
 }
 
-// ---- Drawing on the hall: boards, flower boxes, grey paint, the company board, bunting, smoke ----
+// ---- Drawing on the hall: boards, flower boxes, bunting, smoke; measured from its picture (marksOf) ----
 onBuilding((o) => o.kind === 'hall', (c, o, HX, HY) => {
-  if (rival()) {   // Ashgrove's grey over the wall, and its board over the hall's sign
-    c.fillStyle = 'rgba(120,128,138,.55)'; c.fillRect(HX + 2, HY + 10, 44, 7); c.fillRect(HX + 2, HY + 24, 17, 7); c.fillRect(HX + 29, HY + 24, 17, 7);
-    r(c, HX + 15, HY + 10, 18, 8, '#1f3550'); r(c, HX + 16, HY + 11, 16, 6, '#2f4f78');
-    r(c, HX + 18, HY + 12, 3, 4, '#f2f2ee'); r(c, HX + 22, HY + 12, 3, 1, '#f2f2ee'); r(c, HX + 23, HY + 12, 1, 4, '#f2f2ee');   // the company's letters
-  }
   for (const [gx, gy, gw, gh] of marksOf(o).glass || []) {
     const wx = gx - 1, wy = gy - 1, w = gw + 4, sill = gh + 2;   // the window's frame
     if (!room('crafts')) {   // boarded up: two planks across each window
-      r(c, wx + HX - 1, HY + wy + 1, w, 2, '#8a6a42'); r(c, wx + HX - 1, HY + wy + 4, w, 2, '#7a5a32');
-      r(c, wx + HX + 1, HY + wy + 1, 1, 1, '#3a2a1a'); r(c, wx + HX + gw, HY + wy + 4, 1, 1, '#3a2a1a');
+      const high = HY + gy + Math.round(gh * 0.1), low = HY + gy + Math.round(gh * 0.6);
+      r(c, wx + HX - 1, high, w, 2, '#8a6a42'); r(c, wx + HX - 1, low, w, 2, '#7a5a32');
+      r(c, wx + HX + 1, high, 1, 1, '#3a2a1a'); r(c, wx + HX + gw, low, 1, 1, '#3a2a1a');
     } else if (!rival()) {   // flower boxes under the windows
       r(c, wx + HX - 1, HY + wy + sill, w, 2, '#7a5a32');
       for (let i = 0; i * 2 < w - 2; i++) r(c, wx + HX + i * 2, HY + wy + sill - 1, 1, 1, ['#e2707a', '#f2d14a', '#f4ead2'][i % 3]);
     }
   }
-  if (room('vault') && !rival()) for (let i = 0; i < 11; i++) {   // bunting along the eave
-    const x = HX + 3 + i * 4, sag = Math.round(Math.sin((i / 10) * Math.PI) * 2);
-    r(c, x, HY + 8 + sag, 4, 1, '#6b5a48'); r(c, x + 1, HY + 9 + sag, 2, 2, ['#c0443a', '#e9b44c', '#3f7fb0', '#7fbf5a'][i % 4]);
+  const [ex, ey, ew] = marksOf(o).eave || [0, 0, 0], flags = Math.floor(ew / 4);
+  if (room('vault') && !rival()) for (let i = 0; i < flags; i++) {   // bunting along the eave
+    const x = HX + ex + i * 4, y = HY + ey + Math.round(Math.sin((i / (flags - 1)) * Math.PI) * 2);
+    r(c, x, y, 4, 1, '#6b5a48'); r(c, x + 1, y + 1, 2, 2, ['#c0443a', '#e9b44c', '#3f7fb0', '#7fbf5a'][i % 4]);
   }
 });
 // Chimney smoke once the boiler runs: puffs rising and fading from the hall's roof.
