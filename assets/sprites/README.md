@@ -431,7 +431,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | statues.png | Hollowmere Farm (original, 297) | same as the game |
-| monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
+| monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269; the nine weakest redrawn, roadmap 305) | same as the game |
 | goods.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | items.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |

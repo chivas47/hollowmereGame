@@ -67,6 +67,9 @@ async function stage(page, kind, state) {
     if (d.move === 'burrow') { m.bs = 'up'; m.bt = 1e9; }
     if (d.move === 'phase') { m.ph = 'solid'; m.pt = 1e9; }
     Object.assign(m, { x: 6 * T + 8, y: 4 * T + 12, tx: 6 * T + 8, ty: 4 * T + 12, frozen: 1e9, hp: 1e9, hurt: 0, kx: 0, ky: 0 });
+    // 305: the floor is painted, and the dark between two maps cleared, before the creature does anything (312: render/veil.js)
+    const { arriving } = await import('/src/render/renderer.js'), { veiled } = await import('/src/render/veil.js');
+    do await new Promise(requestAnimationFrame); while (arriving() || veiled());
     if (state === 'tell') {
       if (d.move === 'charge') { m.cs = 'windup'; m.ct = 1e9; m.cdx = -1; m.cdy = 0; }
       else if (d.move === 'shoot') { m.aim = true; m.st = 1e9; }
