@@ -105,74 +105,76 @@ for (x, y), ch in cells.items():
 save_sheet(img, f'{OUT}/packet.png')
 
 # ---- children ----
-KIDS = [{'hair': '#7a4a2a', 'shirt': '#e2a33a', 'skin': '#f0c8a0'}, {'hair': '#2b2a2e', 'shirt': '#5f8fb5', 'skin': '#d9a37e'}]
-def tone(hexs, k):
-    c = hexc(hexs)
-    return tuple(max(0, min(255, round(v * k if k < 1 else v + (255 - v) * (k - 1)))) for v in c)
-# v214: rounder heads, small eyes and rosy cheeks and no mouth, like the person sheet; the baby asleep (closed eyes),
-# the crawler on two hands and two knees.
+# 306: drawn as the neighbours are (the seven-year-old's head and eyes, a size smaller): a dark line round each part in
+# its own colour, light from the top left, eyes with a lid, a white and an iris, and no mouth. The baby is asleep.
+# 1-4 hair, light to outline; S s t skin; D lid, V white, I iris, R cheek; A C c d shirt; P p trousers, k shoes;
+# E e quilt's turned-down sheet, Q q its squares; X W w x crib.
 BABY = [
   '................',
-  '................',
-  '................',
-  '................',
-  '..W..........W..',
-  '..W...hHHh...W..',
-  '..W..hHHHHh..W..',
-  '..W..SSSSSS..W..',
-  '..W..SzSSzS..W..',
-  '..W..sRSSRs..W..',
-  '..WWWWEEEEWWWW..',
-  '..WEEEEEEEEEEW..',
-  '..WeEEEEEEEEeW..',
-  '..WwwwwwwwwwwW..',
-  '..w..........w..',
-  '................',
+  '..xxxxxxxxxxxx..',
+  '.xXWX444444XWWx.',
+  '.xXw41122334wWx.',
+  '.xX4112222334Wx.',
+  '.xX4122323234Wx.',
+  '.xX42SS2SS2s4Wx.',
+  '.xXtSSSSSSSstWx.',
+  '.xXtSDDSSDDstWx.',
+  '.xXeRSSSSSSReWx.',
+  '.xXEEEEEEEEEeWx.',
+  '.xWWWWWWWWWWWWx.',
+  '.xXAAwQQQwAAqXx.',
+  '.xXQQwAAAwQQqXx.',
+  '.xWwwwwwwwwwwwx.',
+  '.xx..........xx.',
 ]
 CRAWL = [
   '................',
   '................',
   '................',
-  '................',
-  '................',
-  '................',
-  '.........hHHh...',
-  '........hHHHHh..',
-  '........hSSSSS..',
-  '........SSSZSs..',
-  '........sSSSRs..',
-  '...CCCCCCsSSs...',
-  '..CCCCCCCC......',
-  '..cCcccccCc.....',
-  '..pp.....SS.....',
+  '......444444....',
+  '.....41122234...',
+  '....4112222234..',
+  '....4122222234..',
+  '....4222232SS4..',
+  '....4322tsSDDt..',
+  '....4332sSSDVt..',
+  '....d433SSSIVt..',
+  '..ddCd44SSRSSt..',
+  '.dCCCCCdttttt...',
+  '.dCcCCccdSSt....',
+  '.kPPkppkdtSSt...',
   '................',
 ]
 TODDLER = [
   '................',
-  '................',
-  '.....hHHHHh.....',
-  '....hHHHHHHh....',
-  '....HHSSSSHH....',
-  '....hSSSSSSh....',
-  '....SSZSSZSS....',
-  '....SRSSSSRS....',
-  '.....sSSSSs.....',
-  '.....CCCCCC.....',
-  '....SCCCCCCS....',
-  '....SCCCCCCS....',
-  '.....cccccc.....',
-  '......p..p......',
-  '.....kk..kk.....',
+  '.....444444.....',
+  '....41122334....',
+  '...4112222334...',
+  '...4122222234...',
+  '..442232232344..',
+  '..42SS2SS2SS34..',
+  '..42sDDSSDDs34..',
+  '..43sVDSSDVs34..',
+  '..44sVISSIVs44..',
+  '...4tRSSSSRt4...',
+  '...dACtsstCcd...',
+  '..tSdCCCCccdst..',
+  '....dcccccdd....',
+  '....kPPkkppk....',
   '................',
 ]
+HAIRS = [['#b87844', '#8c5630', '#643822', '#38191a'], ['#5a5668', '#3a3744', '#27242f', '#15101a']]
+SKINS = [['#f6d2ac', '#dfa27c', '#8c4a3c'], ['#e2ae88', '#c08264', '#6e3630']]
+SHIRTS = [['#f4c468', '#e2a33a', '#b87428', '#6a3a1c'], ['#8cb8dc', '#5f8fb5', '#446a94', '#26385e']]
+IRISES = ['#7a5230', '#4a7c9c']
 img = Image.new('RGBA', (48, 32), (0, 0, 0, 0))
-for row, k in enumerate(KIDS):
-    pal = {'H': hexc(k['hair']), 'h': tone(k['hair'], 0.75), 'S': hexc(k['skin']), 's': tone(k['skin'], 0.86), 'z': tone(k['skin'], 0.55),
-           'C': hexc(k['shirt']), 'c': tone(k['shirt'], 0.78), 'Z': hexc('#2b211a'), 'R': hexc('#f0a08c'),
-           'p': hexc('#3f4a5a'), 'k': hexc('#2b2a2e'),
-           'W': hexc('#a5753f'), 'w': hexc('#6e4626'), 'E': hexc('#f4ead2'), 'e': hexc('#d8ccb0')}
+for row in range(2):
+    pal = {**dict(zip('1234', map(hexc, HAIRS[row]))), **dict(zip('Sst', map(hexc, SKINS[row]))), **dict(zip('ACcd', map(hexc, SHIRTS[row]))),
+           'D': hexc(HAIRS[row][3]), 'V': hexc('#fbf6f0'), 'I': hexc(IRISES[row]), 'R': hexc(['#f0a890', '#d88c74'][row]),
+           'P': hexc('#5a6880'), 'p': hexc('#3f4a5a'), 'k': hexc('#231a26'), 'E': hexc('#fbf4e2'), 'e': hexc('#d8ccb0'),
+           'Q': hexc('#f4ead2'), 'q': hexc('#b9a988'), 'X': hexc('#c9955a'), 'W': hexc('#a5703c'), 'w': hexc('#744826'), 'x': hexc('#3a2018')}
     for col, rows in enumerate((BABY, CRAWL, TODDLER)):
-        paint(img, col * 16, row * 16, rows, pal)
+        paint(img, col * 16, row * 16, rows, pal, outline=False)
 save_sheet(img, f'{OUT}/children.png')
 
 if len(sys.argv) > 2:
