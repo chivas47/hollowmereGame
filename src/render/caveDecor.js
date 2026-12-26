@@ -7,7 +7,7 @@
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
-import { moodOf, decorAt, tileRoll } from '../data/caveMood.js';
+import { moodOf, rockOf, decorAt, tileRoll } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';
 import { ROCK_SIZE, ROCK_BODY, WALL_FACE } from '../data/caveHeight.js';   // roadmap 190
 import { TILE } from '../data/tiles.js';
@@ -399,14 +399,20 @@ export const DRESS = {
   sandcap(c, R) { c.fillRect(0, 0, 16, 6); c.fillStyle = 'rgba(255,240,200,.5)'; c.fillRect(5 + (R() * 4 | 0), 4, 3, 1); },
   vein(c, R) { let x = 3 + (R() * 8 | 0); for (let y = 5; y < 13; y++) { c.fillRect(x, y, 1, 1); x += [0, 1, -1][R() * 3 | 0]; } },
   ashcap(c, R) { c.fillRect(0, 0, 16, 6); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(5 + (R() * 4 | 0), 4, 2, 1); },
+  drilled(c, R) {   // 315: the half of each hole a mason drilled to split it, down its face
+    const x = 4 + (R() * 3 | 0);
+    if (R() < 0.45) return;   // most came away without
+    for (let n = 0; n < 2 + (R() * 2 | 0); n++) { c.fillStyle = 'rgba(40,36,32,.6)'; c.fillRect(x + n * 3, 7, 1, 5); c.fillStyle = 'rgba(255,250,235,.4)'; c.fillRect(x + n * 3, 7, 1, 1); }
+  },
+  snowcap(c, R) { c.fillRect(0, 0, 16, 7); for (let i = 0; i < 4; i++) c.fillRect(1 + (R() * 13 | 0), 7, 2, 1); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(4 + (R() * 4 | 0), 5, 4, 1); },
   sulphur(c, R) { for (let i = 0; i < 4; i++) c.fillRect(2 + (R() * 11 | 0), 4 + (R() * 8 | 0), 2, 1); },
 };
 const DRESS_INK = {
   moss: 'rgba(70,110,50,.85)', wetline: 'rgba(30,60,60,.45)', rime: 'rgba(230,245,255,.55)', cracked: 'rgba(20,16,12,.6)',
-  embers: '#e8601e', shards: '#c8b0ff', sandcap: 'rgba(230,200,140,.6)', vein: '#b890ff', ashcap: 'rgba(200,196,188,.6)', sulphur: '#d8c040',
+  embers: '#e8601e', shards: '#c8b0ff', sandcap: 'rgba(230,200,140,.6)', vein: '#b890ff', ashcap: 'rgba(200,196,188,.6)', drilled: 'rgba(40,36,32,.6)', snowcap: 'rgba(233,240,246,.66)', sulphur: '#d8c040',
 };
 // Roadmap 190: a look with its own rocks draws them standing (systems/caveHeight.js), taller than their tile.
-export const hasTallRock = (look) => !!moodOf(look)?.rock?.shapes && typeof document !== 'undefined';
+export const hasTallRock = (look) => !!rockOf(look)?.shapes && typeof document !== 'undefined';
 const { w: RW, h: RH, foot: FOOT } = ROCK_SIZE;
 // The rock of tile (x, y) for this look, its character t (its ore; null none), standing on its tile.
 export function drawTallRock(g, x, y, look, t) { g.drawImage(paintRock(look, x, y, t), x * T + (T - RW) / 2, y * T + T - RH); }
@@ -424,7 +430,7 @@ export function paintRock(look, x, y, t) {
   const key = `${look}|${x}|${y}|${t}`;
   let cv = kept.get(key);
   if (cv) return cv;
-  const m = moodOf(look).rock;
+  const m = rockOf(look);
   cv = Object.assign(document.createElement('canvas'), { width: RW, height: RH });
   const c = cv.getContext('2d');
   bandRock(c, m, x, y, ROCKS[t]?.ore);

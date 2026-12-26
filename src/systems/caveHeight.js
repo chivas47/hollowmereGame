@@ -2,12 +2,15 @@
 // sorted with everyone: you walk behind them and in front of them. A set-piece turns see-through while it hides a
 // farmer, a creature or something to use. Drawn only; nothing is saved.
 import { G, mapNow } from '../core/game.js';
+import { today } from '../core/time.js';
 import { T } from '../core/constants.js';
 import { addEntities, addArrival } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ROCKS } from '../data/minerals.js';
 import { PIECE } from '../data/setPieces.js';
 import { tileKind } from '../data/mineTiles.js';
+import { rockLook } from '../data/caveMood.js';
+import { seasonIn } from '../data/weather.js';
 import { PIECE_GROW, SEE_THROUGH } from '../data/caveHeight.js';
 import { visible } from '../render/views.js';
 import { hasTallRock, drawTallRock, paintRock } from '../render/caveDecor.js';
@@ -31,10 +34,12 @@ export function hides(p, grid, feet) {
   return false;
 }
 
+// 315: and the quarry's rocks (a map's `rocks`).
+const lookOf = (id) => rockLook(MAPS[id], seasonIn(id, today().season));
 // The rocks standing in view: [x, y, tile].
-function rocksIn(map, v) {
+function rocksIn(map, v, look) {
   const out = [], x1 = Math.ceil((v.x + v.w) / T), y1 = Math.ceil((v.y + v.h) / T) + 1;
-  if (hasTallRock(map.theme)) for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
+  if (hasTallRock(look)) for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
     const t = map.grid[y]?.[x];
     if (ROCKS[t]) out.push([x, y, t]);
   }
@@ -44,17 +49,17 @@ const pieceIn = (p, v) => { const b = coverOf(p); return !(b.x1 < v.x - T || b.x
 
 // 312: painted before you see the floor, a rock or a piece at a time.
 addArrival(function* (id) {
-  const map = MAPS[id], v = visible();
-  if (map?.base !== 'cave') return;
-  for (const [x, y, t] of rocksIn(map, v)) { paintRock(map.theme, x, y, t); yield; }
+  const map = MAPS[id], v = visible(), look = lookOf(id);
+  if (!look) return;
+  for (const [x, y, t] of rocksIn(map, v, look)) { paintRock(look, x, y, t); yield; }
   for (const p of map.pieces || []) if (pieceIn(p, v)) { paintPiece(p, map.theme); yield; }
 });
 
 addEntities(() => {
-  const id = mapNow(), map = MAPS[id];
-  if (map?.base !== 'cave') return [];
-  const v = visible(), out = [], look = map.theme;
-  for (const [x, y, t] of rocksIn(map, v)) out.push({ y: y * T + 13, draw: (c) => drawTallRock(c, x, y, look, t) });
+  const id = mapNow(), map = MAPS[id], look = lookOf(id);
+  if (!look) return [];
+  const v = visible(), out = [];
+  for (const [x, y, t] of rocksIn(map, v, look)) out.push({ y: y * T + 13, draw: (c) => drawTallRock(c, x, y, look, t) });
   if (map.pieces?.length) {
     const feet = [G.S, G.P2, ...(monstersOn() === id ? slimes : [])].filter((f) => f && (f.map || id) === id);
     for (const p of map.pieces) {

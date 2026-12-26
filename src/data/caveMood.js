@@ -161,6 +161,14 @@ export const CAVE_MOOD = {
   },
 };
 export const moodOf = (look) => CAVE_MOOD[look] || null;
+// 315: rocks that stand on open ground, for a map with `rocks: '<look>'` (data/maps.js); a look's `Snow` twin is its winter.
+export const OPEN_ROCKS = {
+  quarry: { base: '#87837d', shapes: ['slab', 'angular', 'boulder', 'wide'], dress: 'drilled' },
+  quarrySnow: { base: '#7f838a', shapes: ['slab', 'angular', 'boulder', 'wide'], dress: 'snowcap' },
+};
+export const rockOf = (look) => CAVE_MOOD[look]?.rock || OPEN_ROCKS[look] || null;
+// The look map m's rocks take: a cave's theme, or an open map's own; null for one whose rocks lie flat in its picture.
+export const rockLook = (m, season) => (m?.base === 'cave' ? m.theme : m?.rocks ? (season === 'Winter' && OPEN_ROCKS[`${m.rocks}Snow`] ? `${m.rocks}Snow` : m.rocks) : null);
 // Roadmap 163 (Nuno: "do the dark ring next"): the ring of dark round you in a cave. It was 18 px clear to 120 px at
 // 88% black, so on a 384 x 256 view everything past seven tiles was all but black and each band's floor, walls and
 // litter went unseen. Stardew's mines are dim, not blind: you see the room, and only the dark floors close in. Now it

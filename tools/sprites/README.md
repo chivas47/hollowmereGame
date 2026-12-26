@@ -10,6 +10,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | animals.png | `python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]` (v196: letter grids, outlines worked out) |
 | pets.png, horse.png | `python3 tools/sprites/pets.py assets/sprites` (v196: letter grids, outlines worked out) |
 | birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
+| quarry-floor.png | `python3 tools/sprites/quarry_floor.py` (roadmap 315: first draft; painted by hand after, `art/README.md`) |
 | dunes-sand, -rock, -palms, -bits .png | `python3 tools/sprites/dunes_land.py [sand rock palms bits]` (roadmap 273: first drafts; painted by hand after, `art/README.md`) |
 | dunes-gate, -ruins, -ribs, -sisters, -wagon .png | `python3 tools/sprites/dunes_marks.py [gate ruins ribs sisters wagon]` (roadmap 277: first drafts; painted by hand after, `art/README.md`) |
 | room-greenhouse, -cave, -shrine, -attic, -shed, -stands, -sun .png | `python3 tools/sprites/farm_rooms.py [greenhouse cave shrine attic shed stands sun]` (roadmap 304: first drafts; painted by hand after, `art/README.md`) |
