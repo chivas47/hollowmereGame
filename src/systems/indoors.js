@@ -6,11 +6,13 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addUpdater, addDark, addLight } from '../core/registry.js';
+import { TILE } from '../data/tiles.js';
 import { MAPS } from '../data/maps.js';
 import { dateParts } from '../core/time.js';
 import { dressedFor } from '../data/festivals.js';
 import { underSky } from '../data/weather.js';
 import { PIECES, piecesOf, topRows } from '../data/interiors.js';
+import { houseFittings } from '../data/houseRooms.js';
 import { FURNITURE } from '../data/furniture.js';
 import { LIGHTS, INDOOR, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, houseWindowsFor } from '../data/atmosphere.js';
 import { ROOM_PICTURES } from '../data/roomPictures.js';
@@ -31,7 +33,8 @@ const houseWindows = () => houseWindowsFor(me());   // the farmhouse's windows f
 function lightsHere() {
   const map = MAPS[mapNow()], out = [];
   const add = (shape, x, y) => { if (LIGHTS[shape]) out.push({ x, y, ...LIGHTS[shape] }); };
-  if (map.plan) for (const p of piecesOf(map.plan)) {
+  const built = map.plan ? piecesOf(map.plan) : mapNow() === 'house' ? houseFittings(map.grid) : [];   // 313: the farmhouse's stove and candles light it too
+  for (const p of built) {
     add(shapeOf(p.k), (p.x + p.w / 2) * T, (p.y + p.h / 2) * T + (p.wall ? T / 2 : 0));
     topRows(p).forEach((row, j) => row.forEach((k, i) => add(k, (p.x + ((i + 0.5) * p.w) / row.length) * T, p.y * T + 4 + j * 11)));
   }
@@ -61,7 +64,10 @@ addLayer(8, () => { G.outlook = outlookOf(mapNow(), G.S); });   // for each view
 // The farmhouse windows hang on its wall like a cottage's.
 addLayer(9, (c) => {
   const id = mapNow(), list = id === 'house' ? houseWindows() : ROOM_PICTURES[id]?.windows && pictured(id) ? ROOM_PICTURES[id].windows : [];   // 304: the attic's and the shed's
-  for (const [x, y] of list) drawPiece(c, { k: 'window', x, y, w: 1, h: 1, wall: true, c: ROOM_PICTURES[id]?.curtains });
+  for (const [x, y] of list) {
+    const tall = id === 'house' && MAPS.house.grid[y - 1]?.[x] === TILE.wall ? 1 : 0;   // 313: as tall as its wall (the nook's is a row lower)
+    drawPiece(c, { k: 'window', x, y: y - tall, w: 1, h: 1 + tall, wall: true, c: ROOM_PICTURES[id]?.curtains });
+  }
 });
 
 // How dark the room is now (0 to 1).

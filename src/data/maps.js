@@ -557,8 +557,8 @@ export const MAPS = {
   // v303: the Duskmarch, west of the village and the town (data/duskmarch.js)
   gloamwood: { name: 'Gloamwood', salt: 101, pool: 'still', grid: gloamwoodGrid(), objects: [], exits: duskExits('gloamwood') },
   tangle: { name: 'The Tangle', salt: 103, grid: tangleGrid(), objects: [], exits: duskExits('tangle') },
-  mournfield: { name: 'Mournfield', salt: 107, grid: mournfieldGrid(), objects: [], exits: duskExits('mournfield') },
-  briarwild: { name: 'The Briarwild', salt: 113, grid: briarwildGrid(), objects: [], exits: duskExits('briarwild') },   // 203
+  mournfield: { name: 'Mournfield', salt: 107, ponds: 'grave', grid: mournfieldGrid(), objects: [], exits: duskExits('mournfield') },
+  briarwild: { name: 'The Briarwild', salt: 113, ponds: 'fen', grid: briarwildGrid(), objects: [], exits: duskExits('briarwild') },   // 203
   // 97c, 204: the chapel catacombs and the north tomb, in the catacombs' own look (data/caveMood.js catacomb); their doors
   // are faced (systems/catacombs.js), and each has a stair up into Mournfield's Founders' Court.
   crypt: { name: 'The chapel catacombs', salt: 109, base: 'cave', theme: 'catacomb', grid: cataGrid(), pieces: CATA.pieces, objects: [],

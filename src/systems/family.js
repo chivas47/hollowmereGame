@@ -50,7 +50,7 @@ export function childAt(i) {
   const [x, y] = spots[i % 2][st], wobble = st === 2 ? Math.round(Math.sin((G.S.time + i * 37) / 23)) : 0;
   return { x: x + Math.max(-1, Math.min(0, wobble)), y };
 }
-addEntities(() => (mapNow() !== 'house' ? [] : G.S.children.map((c, i) => { const p = childAt(i); const st = stageOf(c); return { y: p.y * T + 13, shadow: st === 'baby' ? null : casterOf(st === 'crawler' ? 'crawler' : 'child', p.x * T + 8, p.y * T + 13), draw: (g) => drawChild(g, p.x * T + 8, p.y * T + 13, stageOf(c), i) }; })));
+addEntities(() => (mapNow() !== 'house' ? [] : G.S.children.map((c, i) => { const p = childAt(i); const st = stageOf(c); return { y: p.y * T + 13 + (p.crib ? 1 : 0), shadow: st === 'baby' ? null : casterOf(st === 'crawler' ? 'crawler' : 'child', p.x * T + 8, p.y * T + 13), draw: (g) => drawChild(g, p.x * T + 8, p.y * T + 13, stageOf(c), i) }; })));
 
 // A daily hug (Stardew: talk to a child each day).
 addInteraction(USE.child, ({ tx, ty, mapId }) => {

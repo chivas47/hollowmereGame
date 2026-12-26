@@ -16,6 +16,7 @@ import { TILE } from './tiles.js';
 export const PIECES = {
   // sleeping and dressing
   bed:        { name: 'bed', shape: 'bed', c: ['#5f8fb5', '#7a4a2a'] },
+  crib:       { name: 'crib', shape: 'crib', c: ['#c9955a', '#8fb0c8'] },
   nightstand: { name: 'nightstand', shape: 'nightstand', c: ['#a5753f', '#6e4626'] },
   wardrobe:   { name: 'wardrobe', shape: 'wardrobe', c: ['#8a5a32', '#5c371e'] },
   dresser:    { name: 'chest of drawers', furn: 'dresser', c: ['#a5753f', '#6e4626'] },
@@ -28,6 +29,8 @@ export const PIECES = {
   sink:       { name: 'sink', shape: 'sink', c: ['#a5753f', '#d9caa6'] },
   stove:      { name: 'wood stove', shape: 'stove', c: ['#3f4850', '#8a5a32'] },
   range:      { name: 'iron range', shape: 'range', c: ['#2f363c', '#c9ccd6'] },
+  icebox:     { name: 'icebox', shape: 'icebox', c: ['#b98a52', '#dfe3e8'] },   // 313: this, the crib, cask and lectern are the farmhouse's (data/houseRooms.js), and any room's
+  cask:       { name: 'cask', shape: 'cask', c: ['#a5703f', '#5c371e'] },
   pantry:     { name: 'pantry shelves', shape: 'shelf', c: ['#8a5a32', '#5c371e'] },
   table:      { name: 'table', shape: 'table', c: ['#a5753f', '#6e4626'] },
   chair:      { name: 'chair', shape: 'chair', c: ['#a5753f', '#6e4626'] },
@@ -41,6 +44,7 @@ export const PIECES = {
   hearth:     { name: 'hearth', shape: 'hearth', c: ['#8d8a84', '#6e4626'] },
   // storage and light
   bookcase:   { name: 'bookcase', shape: 'shelf', c: ['#7a4a2a', '#4a2c18'], books: true },
+  lectern:    { name: 'lectern', shape: 'lectern', c: ['#8a5a32', '#b5452f'] },
   desk:       { name: 'desk', shape: 'table', c: ['#7a4a2a', '#4a2c18'], desk: true },
   crate:      { name: 'crate', shape: 'crate', c: ['#b08a5a', '#7a5a32'] },
   barrel:     { name: 'barrel', furn: 'barrel', c: ['#8a5a32', '#5c371e'] },

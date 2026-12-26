@@ -20,15 +20,18 @@ const sh = (c, k) => (/^#[0-9a-f]{6}$/i.test(c) ? tone(c, k) : c);
 const shadow = (c, X, Y, W, H) => r(c, X + 1, Y + H - 2, W - 2, 2, SHADE);
 
 // ---- Walls and floors, each room in its own wallpaper and floor ----
-const isRoom = (t) => t && t !== TILE.wall && t !== TILE.outside;
+// 313: the farmhouse's phone and attic ladder are tiles of its wall.
+const HANGS_ON = new Set([TILE.wall, TILE.phone, TILE.atticLadder]);
+const isWall = (t) => HANGS_ON.has(t), isRoom = (t) => t && !isWall(t) && t !== TILE.outside;
 export function drawHomeTile(g, x, y, map) {
   const m = map.grid, t = m[y][x], below = m[y + 1]?.[x];
-  const room = (rx, ry) => roomAt(map.plan, rx, ry);
-  if (t === TILE.wall) {
+  const room = (rx, ry) => (map.plan ? roomAt(map.plan, rx, ry) : null);   // 313: the farmhouse has no plan: one wallpaper and floor, the farmer's (map.decor)
+  const over = m[y - 1]?.[x], open = (!over || over === TILE.outside) && !map.plan;   // 313: the farmhouse's north walls have nothing above them
+  if (isWall(t)) {
     // the lower face sits right above a room; a north wall has a second, upper face above that
     // (only on a wall that runs east to west: the end of a wall between two rooms has one face, not two)
-    const across = (yy) => m[yy]?.[x - 1] === TILE.wall || m[yy]?.[x + 1] === TILE.wall;
-    const lower = isRoom(below), upper = !lower && below === TILE.wall && isRoom(m[y + 2]?.[x]) && m[y - 1]?.[x] === TILE.wall && across(y + 1);
+    const across = (yy) => isWall(m[yy]?.[x - 1]) || isWall(m[yy]?.[x + 1]);
+    const lower = isRoom(below), upper = !lower && isWall(below) && isRoom(m[y + 2]?.[x]) && (isWall(over) || open) && across(y + 1);
     if (lower || upper) {
       const rm = room(x, y + (lower ? 1 : 2));
       drawHouseTile(g, x, y, t, TILE.boards, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
@@ -40,7 +43,8 @@ export function drawHomeTile(g, x, y, map) {
   }
   const rm = room(x, y) || room(x - 1, y) || room(x + 1, y) || room(x, y - 1) || room(x, y + 1);   // doorways take a neighbour's floor
   drawHouseTile(g, x, y, t, below, WALLPAPERS, FLOORS, rm ? { wall: rm[4], floor: rm[5] } : map.decor);
-  if (m[y - 1]?.[x] === TILE.wall) r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
+  if (t === TILE.outside && map.plan === undefined && isWall(below)) { r(g, x * T, y * T + 10, T, 6, '#4a3828'); r(g, x * T, y * T + 10, T, 1, '#5c4632'); }   // 313: the top of a north wall
+  if (t !== TILE.outside && isWall(over)) r(g, x * T, y * T, T, 3, 'rgba(0,0,0,.14)');   // the wall's shadow on the floor
 }
 
 // A wooden box with a lit top edge, the base of many pieces.
@@ -114,6 +118,55 @@ const ART = {
     ART.counter(c, X, Y, W, H, a, b, {});
     r(c, X + 2, Y + 2, W - 4, 4, '#8d939a'); r(c, X + 3, Y + 3, W - 6, 2, '#9fc0d8');
     r(c, X + W / 2 - 1, Y - 4, 2, 6, '#5c6268'); r(c, X + W / 2 - 1, Y - 4, 5, 2, '#5c6268');   // pump spout
+  },
+  // 313: an icebox: two insulated doors, the ice above and the food below, on nickel hinges and latches, a drip tray under it
+  icebox: (c, X, Y, W, H, a, b) => {
+    const al = sh(a, 1.22), ad = sh(a, 0.78), ak = sh(a, 0.52), bd = sh(b, 0.7);
+    shadow(c, X, Y, W, H);
+    r(c, X + 1, Y - 6, 14, 20, ak); r(c, X + 2, Y - 5, 12, 18, a); r(c, X + 13, Y - 5, 1, 18, ad);
+    r(c, X, Y - 8, 16, 3, ak); r(c, X + 1, Y - 8, 14, 1, al); r(c, X + 1, Y - 7, 14, 1, a);   // its top
+    for (const [y, h] of [[-3, 5], [4, 8]]) {
+      r(c, X + 3, Y + y, 9, h, ak); r(c, X + 4, Y + y, 7, h - 1, al); r(c, X + 4, Y + y + 1, 7, h - 2, a); r(c, X + 4, Y + y + h - 2, 7, 1, ad);
+      r(c, X + 10, Y + y + (h >> 1) - 1, 2, 2, b); r(c, X + 10, Y + y + (h >> 1), 2, 1, bd);   // the latch
+      for (const hy of [0, h - 2]) r(c, X + 2, Y + y + hy, 2, 1, b);   // hinges
+    }
+    r(c, X + 6, Y - 1, 2, 1, '#bfe0f2'); r(c, X + 2, Y + 14, 2, 1, ak); r(c, X + 12, Y + 14, 2, 1, ak); r(c, X + 5, Y + 14, 6, 1, bd);
+  },
+  // 313: a lectern: a sloped desk with a lip on a turned post, the book open on it, a ribbon hanging down
+  lectern: (c, X, Y, W, H, a, b) => {
+    const al = sh(a, 1.22), ad = sh(a, 0.78), ak = sh(a, 0.52);
+    r(c, X + 2, Y + 14, 12, 2, SHADE);
+    r(c, X + 6, Y + 6, 4, 7, ak); r(c, X + 7, Y + 6, 2, 7, a); r(c, X + 7, Y + 6, 1, 7, al); r(c, X + 5, Y + 9, 6, 1, ak);   // the post
+    r(c, X + 3, Y + 12, 10, 3, ak); r(c, X + 4, Y + 12, 8, 1, al); r(c, X + 4, Y + 13, 8, 1, a);   // its foot
+    r(c, X, Y - 4, 16, 11, ak); r(c, X + 1, Y - 4, 14, 9, a); r(c, X + 1, Y - 4, 14, 1, al); r(c, X + 1, Y + 5, 14, 1, al); r(c, X + 1, Y + 4, 14, 1, ad);
+    r(c, X + 2, Y - 4, 12, 8, sh(b, 0.7)); r(c, X + 2, Y + 4, 12, 1, b);   // the cover, showing round the pages
+    r(c, X + 3, Y - 4, 5, 7, CREAM); r(c, X + 8, Y - 4, 5, 7, '#e8dcc0'); r(c, X + 7, Y - 4, 2, 7, '#c9b68e');
+    r(c, X + 4, Y - 3, 2, 2, '#5d8a4a'); r(c, X + 4, Y, 3, 1, '#a5946c'); for (const j of [-3, -1, 1]) r(c, X + 10, Y + j, 2, 1, '#a5946c');
+    r(c, X + 8, Y + 3, 1, 5, b);
+  },
+  // 313: a crib, the one a baby sleeps in (children.png) before there is a baby: slatted sides, a made bed, a quilt folded at its foot
+  crib: (c, X, Y, W, H, a, b) => {
+    const al = sh(a, 1.2), ad = sh(a, 0.78), K = '#3a1f1c';
+    shadow(c, X, Y, W, H); Y -= 1;   // where the baby's picture stands
+    r(c, X + 1, Y + 1, 14, 14, K); r(c, X + 2, Y, 12, 2, K); r(c, X + 2, Y + 1, 12, 1, ad);   // the frame
+    r(c, X + 3, Y + 2, 10, 8, '#efe6d2'); r(c, X + 4, Y + 3, 8, 3, '#fffaf0'); r(c, X + 4, Y + 6, 8, 1, '#d2c5a8');   // mattress, pillow
+    r(c, X + 3, Y + 7, 10, 3, b); r(c, X + 3, Y + 7, 10, 1, sh(b, 1.25)); for (let i = 4; i < 13; i += 3) r(c, X + i, Y + 8, 1, 1, sh(b, 0.78));   // the quilt
+    for (const px of [2, 12]) { r(c, X + px, Y + 1, 2, 12, a); r(c, X + px, Y + 1, 1, 12, al); r(c, X + px + 1, Y + 2, 1, 11, ad); }
+    r(c, X + 3, Y + 10, 10, 1, a); r(c, X + 3, Y + 11, 10, 2, sh(b, 1.25)); for (const i of [6, 9]) r(c, X + i, Y + 11, 1, 2, K); r(c, X + 3, Y + 13, 10, 1, a);   // the near side
+    r(c, X + 2, Y + 14, 12, 1, ad);
+  },
+  // 313: a cask on its side in a cradle, end on: staves, iron hoops, a bung and a tap over a drip pan
+  cask: (c, X, Y, W, H, a, b) => {
+    const al = sh(a, 1.25), ad = sh(a, 0.78), ak = sh(a, 0.5), I = '#6a747c';
+    r(c, X + 1, Y + 14, 14, 2, SHADE);
+    for (const [j, w] of [[-3, 6], [-2, 10], [-1, 12], [0, 12], [1, 14], [2, 14], [3, 14], [4, 14], [5, 14], [6, 14], [7, 14], [8, 14], [9, 12], [10, 12], [11, 10], [12, 6]]) {
+      const x = X + 8 - w / 2; r(c, x, Y + j, w, 1, j < 0 ? I : ak); if (w > 8) { r(c, x + 1, Y + j, w - 2, 1, I); r(c, x + 2, Y + j, w - 4, 1, j < -1 || j > 10 ? ak : a); }
+    }
+    r(c, X + 5, Y - 3, 5, 1, '#a9b2ba'); r(c, X + 2, Y + 1, 1, 5, '#a9b2ba');   // light on the hoop
+    for (const i of [5, 8, 11]) r(c, X + i, Y, 1, 10, ad); r(c, X + 4, Y, 1, 8, al); r(c, X + 6, Y - 1, 2, 11, al); r(c, X + 6, Y + 1, 2, 8, a);
+    r(c, X + 4, Y + 3, 8, 1, ak); r(c, X + 4, Y + 4, 8, 1, al);   // the brace across its head
+    r(c, X + 7, Y + 7, 2, 2, '#c9a35a'); r(c, X + 7, Y + 9, 1, 2, '#8a6a2a'); r(c, X + 6, Y + 6, 4, 1, '#e9c46a');   // the tap
+    r(c, X, Y + 11, 3, 4, b); r(c, X + 13, Y + 11, 3, 4, b); r(c, X, Y + 13, 16, 2, b); r(c, X, Y + 13, 16, 1, sh(b, 1.3)); r(c, X, Y + 11, 3, 1, sh(b, 1.3)); r(c, X + 13, Y + 11, 3, 1, sh(b, 1.3));   // the cradle
   },
   // v299: a cast-iron wood stove: its pipe up the wall, a lit top with a pot steaming, a firebox door with a glowing grate, feet
   stove: (c, X, Y, W, H, a, b, p) => {

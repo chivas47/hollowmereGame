@@ -71,6 +71,11 @@ To add decor:
 5. `node --test tests/decor.test.mjs`. It fails when a note has nothing to show it, a name is not drawn, an option is
    ignored by the piece it is on, things are crammed or fall off, or two pictures are the same.
 
+**The farmhouse (roadmap 313).** It has no floor plan: `houseGrid` (`data/maps.js`) lays its rooms from the upgrades and
+renovations, and `data/houseRooms.js` says which pieces stand on each built-in tile. Something new built in needs its tile
+there, a line in `FITTINGS`, and pieces that stay on their own tiles: farmers have furniture on every other one
+(`tests/farmhouse.test.mjs`). Redraw a kind in `render/interiors.js` and every room that has it follows, this one too.
+
 **The year (roadmap 231).** Windows, hearths, `flowers` pots and vases follow the date by themselves, with nothing to set in
 the plan: `systems/indoors.js` works out `G.outlook` for each view and `render/decor/seasons.js` draws from it. The view
 outside is by season (sand and a cactus in the desert), `SILLS`, `POTS` and `POSY` hold a season's plants, and `DRESS` holds

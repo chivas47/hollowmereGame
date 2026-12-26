@@ -13,6 +13,7 @@ import { rng } from './pixel.js';
 import { Brush } from './brush.js';
 import { distances, smooth } from './shore.js';
 import { poolDepth } from './banks.js';
+import { TUSSOCK } from '../data/briarwild.js';
 import { TILE } from '../data/tiles.js';
 
 const LOOKS = {
@@ -22,6 +23,9 @@ const LOOKS = {
   mere: { stones: 0.16, tufts: 0.3, pads: 0.08 },   // 228
   park: { stones: 0.5, tufts: 0.12, pads: 0.16 },
   green: { stones: 0.2, tufts: 0.25, pads: 0.1 },
+  // 314: black water, in its own tones all year (ripple: what moves on it): the Fen's peat, and the pools Mournfield's graves sank in
+  fen: { stones: 0.04, tufts: 0.6, pads: 0.14, ripple: '#5f8478', tones: { bank: ['#4d4a30', '#2b2c1e'], water: ['#3d5a4e', '#29443d', '#1d3431', '#162928', '#112120'], stone: ['#39443c', '#566254', '#75806a', '#98a284'], blades: ['#3a5a2c', '#5c7a38', '#86a04c'] } },
+  grave: { stones: 0.4, tufts: 0.4, pads: 0, ripple: '#6f8890', tones: { bank: ['#55513f', '#302f2a'], water: ['#50656a', '#384e55', '#2a3f47', '#20333b', '#1a2a32'], stone: ['#3e4248', '#5e6468', '#82888a', '#aeb2ae'], blades: ['#5c5c34', '#82804a', '#aca468'] } },
 };
 const BLUE = { bank: ['#7b6040', '#54402c'], water: ['#93cfdd', '#64acd0', '#4b92c2', '#3f7fb0', '#38719f'], stone: ['#4c5258', '#6c747a', '#929a9c', '#bcc2be'], blades: ['#2f6a38', '#47883f', '#74aa50'] };
 const COLD = { bank: ['#eef4f7', '#8fa3b0'], water: ['#cfe3ec', '#b0cfdf', '#98bdd2', '#88b1c9', '#7fa9c4'], stone: ['#5a6670', '#7c8a94', '#a6b4bc', '#eef4f7'], blades: ['#8a7a52', '#a8966a', '#c8b88a'] };
@@ -29,8 +33,8 @@ const DRY = ['#6a6a34', '#8c8440', '#b8a656'];   // autumn's rushes
 const STEPS = [2.5, 6, 12, 20];   // px from the bank where each tone of water gives way to the next
 const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners are smoothed (three passes of this)
 
-// 228: a dock and a footbridge stand in a pond, which runs on under them.
-const OVER = new Set([PIER, FOOTBRIDGE]), wetTile = (t) => t === TILE.water || OVER.has(t);
+// 228: a dock and a footbridge stand in a pond, which runs on under them. 314: so does a tussock, there or sunk.
+const OVER = new Set([PIER, FOOTBRIDGE, TUSSOCK]), wetTile = (t) => t === TILE.water || OVER.has(t);
 // The ponds of a grid, each a list of its tiles (those under a dock or a bridge too): water that never reaches the map's edge.
 export function pondsIn(grid) {
   const seen = new Set(), out = [];
@@ -45,6 +49,8 @@ export function pondsIn(grid) {
   }));
   return out;
 }
+
+export const pondRipple = (mapId) => LOOKS[MAPS[mapId]?.ponds]?.ripple;   // 314: what drifts on black water, or undefined
 
 // One pond's round shape: { x, y, w, h (px on the map), depth (px in from the bank; 0 on land) }. Water a waterfall pours
 // through keeps its straight sides.
@@ -94,7 +100,7 @@ export function openWater(mapId) {
 }
 
 function drawPond(s, mapId, season) {
-  const look = LOOKS[MAPS[mapId].ponds], c = season === 'Winter' ? COLD : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
+  const look = LOOKS[MAPS[mapId].ponds], c = look.tones ? { ...look.tones, ...(season === 'Winter' ? { bank: COLD.bank, stone: COLD.stone, blades: COLD.blades } : {}) } : season === 'Winter' ? COLD : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
   const b = new Brush(s.w, s.h), d = (i, j) => (i < 0 || j < 0 || i >= s.w || j >= s.h ? 0 : s.depth[j * s.w + i]), R = rng(s.x * 7 + s.y * 13 + 5), edge = [];
   const falls = (i, reach) => (WATERFALLS[mapId] || []).some((f) => s.x + i > f.x * T - reach && s.x + i < (f.x + f.w) * T + reach);
   for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {

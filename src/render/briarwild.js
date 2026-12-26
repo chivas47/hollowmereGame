@@ -2,6 +2,7 @@
 // the rhyme stone and the Fen's tussocks, as tiles (render/tiles.js PROP_ART), and a tussock going under.
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
+import { Brush } from './brush.js';
 import { BRIAR, ROOT, ROOT_CUT, NEST, TUSSOCK, FIRE, FIRE_LIT, RHYME } from '../data/briarwild.js';
 
 const at = (f) => (g, x, y) => f((a, b, w, h, c) => r(g, x * T + a, y * T + b, w, h, c), x, y);
@@ -25,10 +26,29 @@ const nest = at((d) => {
   for (const y of [5, 8, 11]) d(4, y, 9, 1, '#7a5a34');
   d(7, 9, 3, 3, '#1e140c'); d(2, 2, 1, 1, '#f0c83a'); d(13, 7, 1, 1, '#f0c83a'); d(10, 0, 1, 1, '#f0c83a');
 });
-const tussock = (g, x, y) => {
-  const R = rng(x * 157 + y * 83), d = (a, b, w, h, c) => r(g, x * T + a, y * T + b, w, h, c);
-  d(0, 0, T, T, '#24424a'); d(1, 2, 14, 12, '#3f5a30'); d(2, 1, 12, 13, '#4f7038'); d(2, 13, 12, 1, '#2c4226');
-  for (let i = 0; i < 7; i++) { const a = 3 + (R() * 10 | 0), b = 2 + (R() * 8 | 0); d(a, b, 1, 3, '#86a850'); d(a + 1, b + 1, 1, 2, '#35502a'); }
+// 314: a round hummock of sedge standing in the black water (render/ponds.js paints it, under and round this): its foot
+// wet, lit from the upper left, the blades leaning out. HUMPS: its shapes, picked by place: one or two humps ([cx, cy, rx, ry]) and
+// how many rushes stand up in it. All of them fill the middle of the tile you step on.
+const SEDGE = ['#26371f', '#3a5228', '#547236', '#7a9647', '#a9bf66'], SERE = ['#3a3524', '#5a5232', '#7c7046', '#a0925e', '#e6eef2'];
+const HUMPS = [
+  [[[7.6, 9, 7, 5.6]], 0], [[[8.4, 8.6, 6, 6]], 1], [[[5.2, 7.4, 4.6, 4], [10.4, 10.4, 4.8, 4.2]], 0],
+  [[[10.4, 7.2, 4.8, 4], [5.4, 10.2, 5, 4.4]], 1], [[[8, 9.6, 7.4, 4.6]], 2], [[[7, 8.4, 5.6, 5.8], [12.4, 11.6, 2.6, 2.4]], 0],
+];
+export const TUSSOCK_KINDS = HUMPS.length;
+export const tussockKind = (x, y) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) % TUSSOCK_KINDS; };   // no runs of one kind along a row
+const tussock = (g, x, y, p) => {
+  const kind = tussockKind(x, y), R = rng(kind * 61 + 7), b = new Brush(T, T), [humps, rushes] = HUMPS[kind], tones = p?.snow ? SERE : SEDGE;
+  for (const [cx, cy, rx, ry] of humps) b.ball(cx, cy + 1.6, rx + 0.6, ry, ['#0b1616']).ball(cx, cy + 0.8, rx, ry, ['#2b2c1e', '#3b3a26']);
+  for (const [cx, cy, rx, ry] of humps) {
+    b.ball(cx, cy - 0.4, rx, ry - 0.2, tones.slice(0, 4));
+    for (let n = 0, many = Math.round(rx * 1.3); n < many; n++) {
+      const a = -1 + (2 * n) / (many - 1) + (R() - 0.5) * 0.2, bx = Math.round(cx + a * (rx - 1.4)), by = Math.round(cy - 1 + (R() - 0.3) * ry * 0.8), h = 3 + Math.floor(R() * 3), lean = a < -0.35 ? -1 : a > 0.35 ? 1 : 0;
+      for (let k = 0; k < h; k++) b.dot(bx + (k > 1 ? lean : 0), by - k, k === h - 1 ? tones[4] : k ? tones[3] : tones[1]);
+      b.dot(bx + 1, by, tones[0]);
+    }
+  }
+  for (let n = 0; n < rushes; n++) { const a = 6 + n * 5; b.r(a, 1 + n, 1, 7, tones[1]).r(a, n, 1, 3, '#6b4526').dot(a, n, '#8a5e36'); }   // a rush with its brown head
+  b.paint(g, x * T, y * T);
 };
 const fire = (lit) => at((d) => {
   d(2, 13, 12, 2, 'rgba(0,0,0,.3)');
@@ -43,17 +63,18 @@ const rhyme = at((d) => {
 });
 export const BRIAR_ART = { [BRIAR]: briar, [ROOT]: root(false), [ROOT_CUT]: root(true), [NEST]: nest, [TUSSOCK]: tussock, [FIRE]: fire(false), [FIRE_LIT]: fire(true), [RHYME]: rhyme };
 
-// A tussock about to go: water closing over it and rings round it, more the longer you have stood there.
+// A tussock about to go: the black water closing in round it and a ring spreading, more the longer you have stood there.
 export function drawTussocks(c, sinking, now, hold) {
   for (const [k, t] of sinking) {
-    const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T, p = Math.max(0, Math.min(1, 1 - (t - now) / hold)), n = Math.round(p * 6);
-    r(c, X, Y, T, 1 + n, 'rgba(36,66,74,.85)'); r(c, X, Y + T - 1 - n, T, 1 + n, 'rgba(36,66,74,.85)');
-    r(c, X + 2, Y + n + 1, 12, 1, 'rgba(190,220,220,.6)'); r(c, X + 2, Y + T - 2 - n, 12, 1, 'rgba(190,220,220,.6)');
+    const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T, p = Math.max(0, Math.min(1, 1 - (t - now) / hold)), rx = 8 - p * 5, ry = 7 - p * 5;
+    for (let j = 0; j < T; j++) {
+      const v = (j - 8.5) / ry, w = Math.abs(v) < 1 ? Math.round(rx * Math.sqrt(1 - v * v)) : 0;   // half the width still dry on this row
+      r(c, X, Y + j, 8 - w, 1, 'rgba(20,38,36,.88)'); r(c, X + 8 + w, Y + j, 8 - w, 1, 'rgba(20,38,36,.88)');
+      if (w) { r(c, X + 7 - w, Y + j, 1, 1, 'rgba(150,190,176,.7)'); r(c, X + 8 + w, Y + j, 1, 1, 'rgba(150,190,176,.7)'); }
+    }
   }
 }
 
-// The Fen's black water: a murk over its water and tussocks (rect: [x0, y0, x1, y1] in tiles).
-export function drawMurk(c, [x0, y0, x1, y1]) { r(c, x0 * T, y0 * T, (x1 - x0 + 1) * T, (y1 - y0 + 1) * T, 'rgba(6,18,16,.5)'); }
 // A root still drinking: arms of it sprawled over the ground round its tile, sap pulsing along them, so it reads as
 // something huge that is only half above ground. beat: 0 to 1.
 const ARMS = [[-13, 9, 14, 4], [-19, 12, 8, 3], [-22, 14, 4, 2], [15, 8, 13, 4], [26, 11, 8, 3], [33, 13, 4, 2], [-8, 15, 6, 5], [-11, 19, 5, 3], [16, 14, 6, 5], [20, 18, 6, 3], [5, 15, 5, 7], [6, 21, 3, 4]];

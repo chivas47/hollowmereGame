@@ -58,3 +58,60 @@ export function iceSheet(g, x, y, joined) {
   for (let n = 0; n < 2; n++) { const i = 2 + Math.floor(hash(x, y, 31 + n) * 8), j = 3 + Math.floor(hash(x, y, 41 + n) * 10); if (hash(x, y, 51 + n) < 0.45 && depth(i, j).d > 6 && depth(i + 5, j).d > 6) b.r(i, j, 4, 1, ICE.crack).r(i + 4, j + 1, 2, 1, ICE.crack); }
   b.paint(g, x * T, y * T);
 }
+
+// 314: a cave's still water, deep (`deep` is where) or shallow enough to wade, one sheet whatever is over it: round corners,
+// the floor's own stone broken off along its edge, the far bank showing its face down to the water, darker in the middle.
+// joined: is that tile this water, or a wall it runs up to; wall: is it a wall; stone: the floor's and the wall's colours.
+const POND = { deep: ['#2a4a50', '#213c42', '#1b3137', '#16292f'], shallow: ['#56766d', '#48685f', '#3e5e58', '#36544e'], glint: ['#38606a', '#6f9088'], spark: ['#9fc8cc', '#c8e8e0'] };
+// A tile's noise never changes, and rising water paints the same tiles again and again: kept, the last KEEP tiles of it.
+const KEEP = 1500, UP = 6, grains = new Map();   // UP: rows looked at above the tile
+function grain(x, y) {
+  const key = `${x},${y}`;
+  let n = grains.get(key);
+  if (n) return n;
+  if (grains.size >= KEEP) grains.clear();
+  n = { rough: new Float32Array(T * (T + UP)), drift: new Float32Array(T * T) };
+  for (let j = -UP; j < T; j++) for (let i = 0; i < T; i++) {
+    const X = x * T + i, Y = y * T + j;
+    n.rough[(j + UP) * T + i] = 0.3 + noise(X, Y, 5, 61, true) * 1.6 + noise(X, Y, 17, 62) * 1.6;
+    if (j >= 0) n.drift[j * T + i] = noise(X, Y, 13, 63) * 8 - 4 + ((X + Y) % 2 ? 0.6 : -0.6);
+  }
+  grains.set(key, n);
+  return n;
+}
+// A tile of dithered water is some 150 runs of colour: put down as one picture, not a rectangle at a time. (With no page
+// to make a canvas in, as in the tests, it is painted.)
+let sheetCv = null;
+const INKS = new Map(), ink = (c) => { let v = INKS.get(c); if (!v) INKS.set(c, v = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16))); return v; };
+function stamp(b, g, X, Y) {
+  if (typeof document === 'undefined') return b.paint(g, X, Y);
+  if (!sheetCv) { sheetCv = Object.assign(document.createElement('canvas'), { width: T, height: T }); sheetCv.ctx = sheetCv.getContext('2d', { willReadFrequently: true }); sheetCv.data = sheetCv.ctx.createImageData(T, T); }
+  const { ctx, data } = sheetCv, px = data.data;
+  for (let k = 0; k < T * T; k++) { const c = b.px[k]; if (c) { const v = ink(c); px[k * 4] = v[0]; px[k * 4 + 1] = v[1]; px[k * 4 + 2] = v[2]; px[k * 4 + 3] = 255; } else px[k * 4 + 3] = 0; }
+  ctx.putImageData(data, 0, 0);
+  g.drawImage(sheetCv, X, Y);
+}
+export function waterSheet(g, x, y, joined, deep, wall, { floor, wall: rock }) {
+  const b = new Brush(T, T), at = (a, c) => sheetDepth(joined, a, c, 7), here = at(x, y), over = joined(x, y - 1) ? !wall(x, y - 1) && at(x, y - 1) : null, under = deep(x, y) ? sheetDepth((a, c) => deep(a, c) || wall(a, c), x, y, 7) : null;
+  const { rough, drift } = grain(x, y);
+  const near = [], wets = new Uint8Array(T * (T + UP));
+  for (let j = -UP; j < T; j++) for (let i = 0; i < T; i++) {
+    const q = (j + UP) * T + i;
+    if (j >= 0) near[j * T + i] = here(i, j);
+    wets[q] = (j >= 0 ? near[j * T + i].d >= rough[q] : over === false || (over && over(i, j + T).d >= rough[q])) ? 1 : 0;   // a wall's foot is in the water
+  }
+  const wet = (i, j) => wets[(j + UP) * T + i];
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+    const X = x * T + i, { d, lit } = near[j * T + i], k = rough[(j + UP) * T + i], e = d - k;
+    if (e < 0) { if (e > -1) b.dot(i, j, lit ? rock[1] : floor[1]); continue; }   // the broken edge of the floor
+    if (!wet(i, j - 1)) { b.dot(i, j, floor[2]); continue; }
+    if (!wet(i, j - 4)) { b.dot(i, j, (X * 3 + Math.floor(X / 7)) % 9 === 0 ? rock[0] : rock[1]); continue; }   // the far bank's face
+    if (!wet(i, j - 6) || (over === false && j < 3)) { b.dot(i, j, '#0f1f23'); continue; }   // and its shadow
+    const low = under ? under(i, j).d - k * 1.4 : -1, tones = low < 0 ? POND.shallow : POND.deep, m = Math.min(e, low < 0 ? 99 : low + 2) + drift[j * T + i];
+    b.dot(i, j, e < 1 ? tones[0] : tones[m < 2 ? 0 : m < 6 ? 1 : m < 11 ? 2 : 3]);
+  }
+  const z = deep(x, y) ? 0 : 1, clear = (i, j) => wet(i, j - 6) && near[j * T + i].d > 5;
+  for (let n = 0; n < 2; n++) { const i = 2 + Math.floor(hash(x, y, 71 + n) * 8), j = 3 + Math.floor(hash(x, y, 81 + n) * 11); if (clear(i, j) && clear(i + 4, j)) b.r(i, j, 4, 1, POND.glint[z]); }
+  if (hash(x, y, 91) < 0.3) { const i = 3 + Math.floor(hash(x, y, 92) * 9), j = 6 + Math.floor(hash(x, y, 93) * 7); if (clear(i, j)) b.dot(i, j, POND.spark[z]); }
+  stamp(b, g, x * T, y * T);
+}
