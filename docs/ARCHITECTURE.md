@@ -162,6 +162,7 @@ src/
     ambience.js       v342: the ambience database: BED_RULES (loop levels) and CALL_RULES (call chances) by area, sky, weather, season, time, indoor rain and nearness to a waterfall or hearth; AMBIENCE_TICK
     venues.js         v98: VENUES, the buildings you walk into (shops, tavern, clinic, museum, ranch, town hall, theatre, lodge, Oasis, casino, coop, barn): where each stands, which tiles are its door, the dialog its counter opens, its floor plan; venueMap(), venueFront()
     interiors.js      v97: each cottage's floor plan (24x16 characters: walls, doors, rooms, a key of pieces with colours, things on top and a line to read), PIECES, piecesOf(), interiorGrid(), doorOf(), roomAt()
+    showArt.js        316: FILM_SHEET and filmFrame (which frame of a film is on the screen), BONES_SHEET, the museum's skeleton (drawn by render/showArt.js)
     quarryFloor.js    315: FLOORS, a map's floor as one picture (a map's `floor` names it); its rocks' look is `rocks` (data/caveMood.js OPEN_ROCKS, rockLook)
     houseRooms.js     313: houseFittings(grid), what is built into the farmhouse (kitchen, dining table, crib, casks, lectern, attic ladder) as PIECES, read from its grid; drawn by systems/house.js, lit by systems/indoors.js
     scenes.js         heart scenes at 4 and 8 hearts
@@ -419,6 +420,7 @@ src/
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawPenAnimal, drawLakeDuck (215) from birds.png, penstock.png and ducks.png (code art until they load)
     banks.js          215: water with a bank of its own, a tile at a time from its neighbours: hotSpring (the railway's), sewerChannel; their ripples and steam are in systems/water.js; 220: pool, the round bank of the `O` water on a map with `pool` ('oasis', 'still')
+    showArt.js        316: drawScreen, drawFilm, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
     isle.js           274: the island's pictures from isle.png (ISLE_FRAMES, the code art it was made from): court, stone birds, fig, camp, perch, tide stones; 275: the jungle's plants, its falls' cliff (drawIsleCliff), the landing's old stones and the trader's stall (drawStand), ruins and trenches (DECOR_ART), the landing's old garden and the grass over the beach's edge (drawGround, on the map's ground), its sights (ISLE_CURIOS, shown by curios.js)

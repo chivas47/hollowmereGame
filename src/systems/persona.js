@@ -2,7 +2,7 @@
 // with your pronouns, a background's starting gift, and what neighbours say about you. Pure where it can be, so
 // tests need no game.
 import { PRONOUNS, DEFAULT_PRONOUNS, TRAITS, TRAIT_MAX, BACKGROUNDS, LIKES, LIKE_REMARKS, YOUR_SEASON, REMARK_CHANCE } from '../data/persona.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { fmtGold } from '../core/format.js';
 import { G } from '../core/game.js';
@@ -41,7 +41,7 @@ export function toggleTrait(traits, t) {
 export function giftWords(key) {
   const g = BACKGROUNDS[key]?.gift;
   if (!g) return '';
-  return [...Object.entries(g.seeds || {}).map(([k, n]) => `${n} ${CROPS[k].name.toLowerCase()} seeds`),
+  return [...Object.entries(g.seeds || {}).map(([k, n]) => `${n} ${seedsName(k).toLowerCase()}`),
     ...Object.entries(g.bag || {}).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`), ...(g.gold ? [fmtGold(g.gold)] : [])].join(', ');
 }
 

@@ -8,7 +8,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { CROPS, cropStage } from '../data/crops.js';
+import { CROPS, cropStage, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES, POT_INDOORS } from '../data/crafting.js';
 import { QUALITY } from '../data/quality.js';
@@ -35,7 +35,7 @@ export function cannotPlant(mapId, p, seed) {
   if (p.crop) return 'Something is already growing in this pot.';
   if (c.packet === 'wild' || c.packet === 'fiber') return 'That packet needs open ground.';
   if (!POT_INDOORS.has(mapId) && !c.seasons.includes(today().season)) return `${c.name} won't grow outdoors in ${today().season}. Bring the pot inside to grow it now.`;
-  if (!(G.S.seeds[seed] > 0)) return `No ${c.name} seeds left.`;
+  if (!(G.S.seeds[seed] > 0)) return `No ${seedsName(seed)} left.`;
   return '';
 }
 export function plantPot(mapId, p, seed) {

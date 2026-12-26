@@ -3,7 +3,7 @@
 import { G, me } from '../core/game.js';
 import { changed } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { FISH } from '../data/fish.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES, RECIPES } from '../data/crafting.js';
@@ -29,7 +29,7 @@ export function bagEntries() {
     const it = ITEMS[k];
     out.push({ id: k, key: k, kind: ITEM_KIND[k], name: it.name, n: S.bag[k], unit: it.sell, worth: it.material ? 0 : valueOf(k), q: counts(k) });
   }
-  for (const k of Object.keys(S.seeds)) if (S.seeds[k] > 0 && CROPS[k]) out.push({ id: `seed:${k}`, key: k, kind: 'seed', name: `${CROPS[k].name} seeds`, n: S.seeds[k], unit: 0, worth: 0 });
+  for (const k of Object.keys(S.seeds)) if (S.seeds[k] > 0 && CROPS[k]) out.push({ id: `seed:${k}`, key: k, kind: 'seed', name: seedsName(k), n: S.seeds[k], unit: 0, worth: 0 });
   for (const k of Object.keys(S.kit)) if (S.kit[k] > 0 && PLACEABLES[k]) out.push({ id: `kit:${k}`, key: k, kind: 'kit', name: PLACEABLES[k].name, n: S.kit[k], unit: 0, worth: 0 });
   return out;
 }

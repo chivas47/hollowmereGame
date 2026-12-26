@@ -5,7 +5,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { CROPS, cropStage } from '../data/crops.js';
+import { CROPS, cropStage, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { drawSoil, drawSoilBed, drawFert, drawCrop } from '../render/sprites.js';
 import { DIRS } from '../core/constants.js';
@@ -97,7 +97,7 @@ addInteraction(USE.soil, ({ tx, ty, tile, mapId, item }) => {
     if (!s) { notify('Till the ground first.'); return true; }
     if (s.crop) { notify('Something is already growing here.'); return true; }
     if (!indoors && !c.seasons.includes(season)) { notify(`${c.name} won't grow in ${season}. Plant it in ${c.seasons.join(' or ')}. ${PressKey('seeds')} to switch seeds.`); return true; }
-    if (S.seeds[seed] <= 0) { notify(`No ${c.name} seeds left. The general store in town sells them, or ${pressKey('seeds')} to switch.`); return true; }
+    if (S.seeds[seed] <= 0) { notify(`No ${seedsName(seed)} left. The general store in town sells them, or ${pressKey('seeds')} to switch.`); return true; }
     swingAt(tx, ty, 'seed', () => {   // v425: sown as the seed lands
       if (soil[key] !== s || s.crop || !(S.seeds[seed] > 0)) return;
       // Mixed seeds become a random crop that grows here and now.

@@ -13,6 +13,10 @@ import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
 import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 import { TILE } from '../data/tiles.js';
+import { today } from '../core/time.js';
+import { filmOf } from '../data/theatre.js';
+import { BONES_SHEET } from '../data/showArt.js';
+import { drawScreen, drawBones } from './showArt.js';   // 316
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -647,12 +651,10 @@ const ART = {
     r(c, X + 3, Y + 5, W - 6, 1, sh(a, 0.8)); r(c, X + 3, Y + H - 6, W - 6, 1, sh(a, 0.8));   // carved border
     for (let i = X + 5; i < X + W - 6; i += 4) { r(c, i, Y + 6, 3, H - 12, b); r(c, i, Y + 6, 1, 1, sh(b, 1.3)); }
   },
-  // v299: the picture screen: velvet curtains in folds with gold tie-backs, a framed screen showing the film
+  // v299: the picture screen: velvet curtains in folds with gold tie-backs, a framed screen; 316: this season's film on it
   cinema: (c, X, Y, W, H, a, b) => {
     r(c, X, Y + 1, W, H - 2, sh(b, 0.6)); r(c, X, Y, W, 2, '#c9a35a'); r(c, X, Y, W, 1, '#f4d27a');   // pelmet
-    r(c, X + 5, Y + 2, W - 10, H - 5, '#2b211a'); r(c, X + 6, Y + 3, W - 12, H - 7, a);
-    const t = Math.floor(performance.now() / 1500) % 3;   // the picture changes now and then
-    r(c, X + 10, Y + H - 12, W - 20, 6, ['#86b86a', '#5f8fb5', '#e8862a'][t]); r(c, X + W / 2 - 4 + t * 3, Y + 7, 6, 6, '#3f3226');
+    r(c, X + 5, Y + 2, W - 10, H - 5, '#2b211a'); drawScreen(c, X + 6, Y + 3, filmOf(today()));
     for (let i = 0; i < 6; i++) { r(c, X + i, Y + 2, 1, H - 3, i % 2 ? sh(b, 0.75) : b); r(c, X + W - 1 - i, Y + 2, 1, H - 3, i % 2 ? sh(b, 0.75) : b); }   // curtain folds
     r(c, X, Y + H / 2, 6, 1, '#c9a35a'); r(c, X + W - 6, Y + H / 2, 6, 1, '#c9a35a');   // tie-backs
   },
@@ -755,18 +757,8 @@ const ART = {
     r(c, X + 3, Y + 5, 10, 2, bk); r(c, X + 3, Y + 5, 10, 1, bl);   // cap
     r(c, X + 3, Y + 13, 10, 2, bk); r(c, X + 4, Y + 13, 8, 1, bl);   // base
   },
-  // v299: the fossil skeleton on its plinth: each bone lit along its top and shaded under, ribs, a skull with a socket
-  fossil: (c, X, Y, W, H, a, b) => {
-    r(c, X + 2, Y + H - 6, W - 4, 5, sh(b, 0.6)); r(c, X + 3, Y + H - 6, W - 6, 4, b); r(c, X + 2, Y + H - 6, W - 4, 1, sh(b, 1.25));   // the plinth
-    r(c, X + 6, Y + H - 4, W - 12, 1, sh(b, 0.75));
-    const al = sh(a, 1.15), ad = sh(a, 0.72);
-    const bone = (x, y, w, h) => { r(c, X + x, Y + y, w, h, ad); r(c, X + x, Y + y, w, Math.max(1, h - 1), a); r(c, X + x, Y + y, w, 1, al); };
-    bone(14, 17, 2, 9); bone(36, 17, 2, 9); bone(12, 25, 6, 2); bone(34, 25, 6, 2);   // legs
-    for (let i = 12; i < 42; i += 4) bone(i, 10, 2, 7);   // ribs
-    bone(10, 6, 34, 4); for (let i = 12; i < 44; i += 3) r(c, X + i, Y + 6, 1, 1, ad);   // spine, vertebrae
-    bone(2, 8, 10, 2); bone(42, 2, 12, 6); bone(52, 6, 6, 3); r(c, X + 47, Y + 4, 2, 2, '#3f3226');   // tail, skull, jaw, socket
-    for (let i = 53; i < 58; i += 2) r(c, X + i, Y + 8, 1, 1, CREAM);   // teeth
-  },
+  // 316: the great skeleton, one picture (render/showArt.js), standing on the bottom of its tiles
+  fossil: (c, X, Y, W, H) => { r(c, X - 5, Y + H - 1, W + 12, 2, SHADE); drawBones(c, X + (W - BONES_SHEET.w) / 2, Y + H - BONES_SHEET.h); },
   // v299: a row of theatre seats: upholstered backs with piping, folded seats, armrests between them
   seats: (c, X, Y, W, H, a, b) => {
     const al = sh(a, 1.2), ak = sh(a, 0.6);

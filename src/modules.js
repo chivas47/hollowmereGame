@@ -540,6 +540,8 @@ export const GAME_MODULES = [
   './data/controls.js',
   './systems/shadows.js',
   './data/credits.js',
+  './data/showArt.js',
+  './render/showArt.js',
   './render/worldMap.js',
   './systems/arcade.js',
   './render/arcade.js',

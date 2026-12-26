@@ -1,4 +1,5 @@
 // Minigames and theatre (v70). Stardew 1.6 by role, original names, films and games.
+import { SEASONS } from './seasons.js';
 
 // The picture house opens on the lane south of the clinic once the old wing is whole, by bundles or by the rival
 // (Stardew's movie theater after the Community Center or Joja). Stardew's: 9:00 to 21:00, a ticket 1,000g, one film a
@@ -20,6 +21,9 @@ export const FILMS = [
   { name: 'Night at the Old Mill', kind: 'spooky', text: 'Three friends bet they can stay the night in the mill. The millstone has other plans.' },
   { name: 'Salt and Sails', kind: 'adventure', text: 'A boatwright patches a wreck and sails it round the cape in a storm.' },
 ];
+
+// Which one is showing on a date (core/time.js today()): its place in FILMS, and its row on films.png (data/showArt.js).
+export const filmOf = ({ season, year }) => SEASONS.indexOf(season) + (year % 2 ? 0 : 4);
 
 // Snacks at the counter (Stardew's concessions run 30 to 250g). Each has a kind a guest loves or dislikes.
 export const SNACKS = {

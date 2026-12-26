@@ -5,7 +5,7 @@ import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { today } from '../core/time.js';
 import { ITEMS } from '../data/items.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { FISH } from '../data/fish.js';
 import { tier } from '../data/upgrades.js';
 import { QUALITY } from '../data/quality.js';
@@ -69,7 +69,7 @@ function otherTab(tab) {
       + pictureRow({ icon: glyph('items'), title: t('house').label, sub: `Max energy ${S.maxEnergy}` });
     const seeds = Object.entries(CROPS).map(([k, c]) => {
       const now = c.seasons.includes(season);
-      return pictureCell({ icon: seedIcon(k), label: `${c.name} seeds: ${now ? 'in season' : c.seasons.join(', ')}`, count: S.seeds[k] || 0, cls: `${now ? '' : 'muted'}${S.seeds[k] ? '' : ' none'}` });
+      return pictureCell({ icon: seedIcon(k), label: `${seedsName(k)}: ${now ? 'in season' : c.seasons.join(', ')}`, count: S.seeds[k] || 0, cls: `${now ? '' : 'muted'}${S.seeds[k] ? '' : ' none'}` });
     });
     const mats = Object.keys(ITEMS).filter((k) => ITEMS[k].material).map((k) => pictureCell({ icon: itemIcon(k), label: `${ITEMS[k].name}${edible(k) && S.bag[k] > 0 ? ' (press to eat)' : ''}`, count: S.bag[k] || 0, cls: S.bag[k] ? '' : 'none', attrs: edible(k) && S.bag[k] > 0 ? `data-eat="${k}"` : '' }));
     return `<h3>Tools</h3>${toolRows}<h3>Seeds <span class="role">dim: out of season</span></h3>${pictureGrid(seeds)}<h3>Materials <span class="role">kept for upgrades</span></h3>${pictureGrid(mats)}`;
