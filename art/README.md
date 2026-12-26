@@ -209,6 +209,10 @@ Two pictures of the same kind: the rooms of the Sun Vault and the Sunless Stair,
 
 The beam meets a mirror 6 px above its foot, at the middle of the cell. Keep the two turns easy to tell apart: every puzzle rests on it. `tools/sprites/dunes_vault.py` drew the first ones and keeps any you have painted since. The dark tops of the walls are `cave-sun.png`, like any cave.
 
+## The mines' fixtures: `assets/sprites/pieces.png` (roadmap 306)
+
+One row of 16 x 16 frames, in the order of `PIECES_SHEET.names` (`src/data/sprites.js`): the smelter, anvil, chests, levers, crystals, gates and braziers among them. Paint over any of them, keep the canvas size, run `build_art.py`; no code to touch. Flames over a lit sconce or brazier, and spikes while they are up, are drawn by the game on top (`src/render/catacombs.js`): keep a cup or bowl where it is, and the plate's holes too.
+
 ## Buildings: `art/buildings/` (roadmap 271)
 
 One picture per building, drawn exactly as painted: `cottage.<neighbour>.png`, `storefront.<shop>.png`, `house.png` (the farmhouse), `barn.barn.4x2.png` and so on; `scaffold.*` is each farm building going up. This is the only place a building is drawn: repaint it, run the build, and everything about it follows.

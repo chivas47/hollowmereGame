@@ -98,6 +98,7 @@ const py = `# Builds assets/sprites/pieces.png: python3 tools/sprites/pieces.py 
 import sys
 from PIL import Image
 from artsrc import save_sheet
+from fixtures_draft import pixels   # 306: drawn there instead, shaded and outlined
 
 S = 16
 PAL = {
@@ -111,7 +112,9 @@ def build(path, preview=None):
     img = Image.new('RGBA', (S * len(ART), S), (0, 0, 0, 0))
     for i, (name, rows) in enumerate(ART):
         assert len(rows) == S and all(len(r) == S for r in rows), name
-        for y, row in enumerate(rows):
+        drawn = pixels(name)
+        for (x, y), c in (drawn or {}).items(): img.putpixel((i * S + x, y), c)
+        for y, row in enumerate(rows if not drawn else ()):
             for x, ch in enumerate(row):
                 if ch != '.': img.putpixel((i * S + x, y), PAL[ch])
     save_sheet(img, path)

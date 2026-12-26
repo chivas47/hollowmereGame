@@ -399,7 +399,7 @@ Lit bombs use the bomb frames of placed.png.
 
 ## pieces.png
 
-2480 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
+2480 x 16. Written by `tools/sprites/dump_pieces.mjs` (as letter grids in `tools/sprites/pieces.py`) from the code art in `render/tiles.js`, then built by `pieces.py`. The 33 fixtures of the mines and catacombs (roadmap 306) come from `tools/sprites/fixtures_draft.py` instead; the code art is only their fallback. One row of 16 x 16 frames in the order of `PIECES_SHEET.names` (`src/data/sprites.js`). The props that never change have one frame each: mine machines, crystals, tomb and catacomb pieces, hedges, benches, reeds, the stall, gates, sconces, levers, braziers and biers. The surfaces that join their neighbours or vary per tile are built from several frames (`render/tiles.js PIECE_PICK`): four variants each of cave water, floodwater, ice, cooled slag, crumbling floor, bone walls and ledges, picked by place; the sand's four rows; edge strips laid over ice and sand where they meet other ground; and overlays for bridges, the bubbling pool, giving sand and sinkholes. 276, the Dunes: sandstone tops and faces with their lit and shaded sides laid over, old masonry, palms, mirrors, eyes and chests. Original art.
 
 ## graveyard.png
 
@@ -449,7 +449,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | woods.png | Hollowmere Farm (original, roadmap 281) | same as the game |
 | graveyard.png, thicket.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |
-| pieces.png | Hollowmere Farm (original, from the game's code art) | same as the game |
+| pieces.png | Hollowmere Farm (original, from the game's code art; fixtures 306) | same as the game |
 | scenery.png | Hollowmere Farm (original, from the game's code art) | same as the game |
 | greenhouse.png | Hollowmere Farm (original, v89; redrawn v213) | same as the game |
 | tools.png | Hollowmere Farm (original, v90; redrawn v211) | same as the game |
