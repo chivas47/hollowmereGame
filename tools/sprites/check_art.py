@@ -34,6 +34,7 @@ def main():
             module('person_full').build(f'{tmp}/person3.png', f'{tmp}/person3.js')   # 183b: the full-colour 24 x 32 sheet
             module('monsters').build(f'{tmp}/monsters.png', f'{tmp}/monsterSheet.js', swatch=None)
             module('guardian_sheet').build(f'{tmp}/guardians.png', f'{tmp}/guardianSheet.js', f'{tmp}/statues.png')   # 266
+            module('placed').sizes(f'{tmp}/placedSizes.js')   # 298
             module('building_sheet').build(tmp, f'{tmp}/buildings.js')   # 271
         except ArtError as e: sys.exit(f'art error: {e}')
         for page in sorted(f for f in os.listdir(tmp) if f.startswith('person3-')):   # 183f: the sheet's pages
@@ -44,6 +45,7 @@ def main():
         if not same_png(f'{tmp}/guardians.png', 'assets/sprites/guardians.png'): bad.append('assets/sprites/guardians.png')
         if not same_png(f'{tmp}/statues.png', 'assets/sprites/statues.png'): bad.append('assets/sprites/statues.png')   # 297
         if not same_text(f'{tmp}/guardianSheet.js', 'src/data/guardianSheet.js'): bad.append('src/data/guardianSheet.js')
+        if not same_text(f'{tmp}/placedSizes.js', 'src/data/placedSizes.js'): bad.append('src/data/placedSizes.js')
         for sheet in ('buildings', 'buildings-winter', 'buildings-night'):
             if not os.path.exists(f'assets/sprites/{sheet}.png') or not same_png(f'{tmp}/{sheet}.png', f'assets/sprites/{sheet}.png'): bad.append(f'assets/sprites/{sheet}.png')
         if not same_text(f'{tmp}/buildings.js', 'src/data/buildings.js'): bad.append('src/data/buildings.js')

@@ -117,7 +117,7 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## placed.png
 
-544 x 32. Crafted objects. Frames are 16 x 32 with the object's tile in the bottom 16 rows, one row, in the order of `PLACED_SHEET.order`. Colours are drawn in. Blinks, the incubator's egg and the working and ready marks are drawn in code.
+Crafted objects. Frames are 16 x 32 with the object's tile in the bottom 16 rows, one row, in the order of `PLACED_SHEET.order`. Colours are drawn in, and no shadow (298: the game lays it, from sizes read off this picture into `src/data/placedSizes.js`; run `build_art.py` after painting). A `.lit` frame is the same thing alight: a lantern after dark, a furnace, kiln or smoker at work. Blinks, the incubator's egg and the working and ready marks are drawn in code.
 
 ## furniture.png
 

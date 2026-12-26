@@ -15,6 +15,7 @@ import { FURNITURE } from '../data/furniture.js';
 import { LIGHTS, INDOOR, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, houseWindowsFor } from '../data/atmosphere.js';
 import { drawPiece } from '../render/interiors.js';
 import { lightAt } from './lighting.js';
+import { placedLights } from './placeables.js';
 import { parsePlaceKey } from './world.js';
 
 const indoors = () => MAPS[mapNow()]?.base === 'house';
@@ -36,6 +37,7 @@ function lightsHere() {
     const at = parsePlaceKey(k);
     if (at.map === mapNow() && FURNITURE[p.kind]) add(FURNITURE[p.kind].shape, at.x * T + T / 2, at.y * T + T / 2);
   }
+  for (const l of placedLights()) add(l.fire ? 'ember' : 'lantern', l.x, l.y);   // 298: a lantern or a machine's fire
   return out;
 }
 

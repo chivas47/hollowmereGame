@@ -2,12 +2,13 @@
 # Layout (assets/sprites/README.md): crafted objects, 16x32 frames with the object's tile in the bottom 16 rows, one
 # row in the order of PLACED_SHEET.order (src/data/sprites.js). Colours are drawn in. Drawn in code over a frame
 # (render/sprites.js PLACED_LIVE and drawPlaced): the incubator's egg at (6, 21) and lamp at (11, 25), the bee at
-# (13, 18), the smoker's puff at (6, 14), a bomb's spark at (10, 16), and the working and ready marks at (11, 16).
+# (13, 18), a bomb's spark at (10, 16), and the working and ready marks at (11, 16).
 #
 # Drawn as letters like tools/sprites/forage.py, from one shared palette of materials (wood, metal, copper, clay,
 # stone, glass and so on: upper case lit, lower case shade, a third letter deep). Each object's rows end at its
-# bottom row; it gets a one-pixel outline in a darker version of the colour it borders and a soft shadow.
-import sys
+# bottom row; it gets a one-pixel outline in a darker version of the colour it borders and no shadow (the game lays one, from the size written to src/data/placedSizes.js).
+# <kind>.lit: the same thing alight, drawn while it burns; the kind itself is out.
+import json, os, sys
 from PIL import Image
 from artsrc import save_sheet
 
@@ -346,6 +347,19 @@ ART = {
     '....NNNNNNNN....',
     '....NnnnnnnN....',
     '....NnZZZZnN....',
+    '....NnZqqZnN....',
+    '....NnZqqZnN....',
+    '....NnnnnnnN....',
+    '....NnnnnnnN....',
+    '....N......N....',
+  ],
+  'smoker.lit': [
+    '.......nn.......',
+    '.......Mn.......',
+    '.......Mn.......',
+    '....NNNNNNNN....',
+    '....NnnnnnnN....',
+    '....NnZZZZnN....',
     '....NnZfFZnN....',
     '....NnZffZnN....',
     '....NnnnnnnN....',
@@ -353,6 +367,19 @@ ART = {
     '....N......N....',
   ],
   'furnace': [
+    '......nnnn......',
+    '......Nnnn......',
+    '....tTTTTTTt....',
+    '...tuTTtTTTTt...',
+    '..tuTTTTTTTTTt..',
+    '..TuTTZZZZTTTt..',
+    '..TTTZZqqZZTTt..',
+    '..TTTZqqqqZTtt..',
+    '..TTTZqqqqZTTt..',
+    '..TtTTTTTTTtTt..',
+    '..UUUUUUUUUUUU..',
+  ],
+  'furnace.lit': [
     '......nnnn......',
     '......Nnnn......',
     '....tTTTTTTt....',
@@ -375,6 +402,19 @@ ART = {
     '...LLLZZZZLLl...',
     '...LLZqqqqZLl...',
     '...LLZqqqqZLl...',
+    '...lLLLLLLLll...',
+    '...UUUUUUUUUU...',
+  ],
+  'kiln.lit': [
+    '.......TT.......',
+    '.......Tt.......',
+    '.....LLLLLL.....',
+    '....LRLLLLLl....',
+    '...LRLLLLLLLl...',
+    '...LRLLlLLLLl...',
+    '...LLLZZZZLLl...',
+    '...LLZfFFfZLl...',
+    '...LLZfFfFZLl...',
     '...lLLLLLLLll...',
     '...UUUUUUUUUU...',
   ],
@@ -454,6 +494,22 @@ ART = {
   'lantern': [
     '.....KKKKKK.....',
     '....KKKKKKKK....',
+    '.....KaaaaK.....',
+    '.....KaAAaK.....',
+    '.....KaAAaK.....',
+    '.....KaaaaK.....',
+    '.....KKKKKK.....',
+    '.......KK.......',
+    '.......KK.......',
+    '.......KK.......',
+    '.......KK.......',
+    '.......KK.......',
+    '.......KK.......',
+    '.....KKKKKK.....',
+  ],
+  'lantern.lit': [
+    '.....KKKKKK.....',
+    '....KKKKKKKK....',
     '.....KFFFFK.....',
     '.....KFYYFK.....',
     '.....KFYYFK.....',
@@ -469,6 +525,21 @@ ART = {
   ],
   # 137c: Bram's paper lantern; 145: keepsakes from special orders (data/orders.js MARK_DECOR).
   'paperlantern': [
+    '.......vv.......',
+    '.....xxxxxx.....',
+    '....EEEEEEEE....',
+    '....EEEEEEEE....',
+    '....EEEeeEEE....',
+    '....EEEEEEEE....',
+    '....EEEEEEEE....',
+    '.....xxxxxx.....',
+    '.......vv.......',
+    '.......vv.......',
+    '.......vv.......',
+    '.......vv.......',
+    '.....vvvvvv.....',
+  ],
+  'paperlantern.lit': [
     '.......vv.......',
     '.....xxxxxx.....',
     '....EEEEEEEE....',
@@ -592,8 +663,9 @@ ORDER = ['emberbomb', 'blastbomb', 'greatbomb', 'slimepress', 'chest', 'bigchest
          'sprinkler2', 'sprinkler3', 'crock', 'churn', 'vat', 'brewbarrel', 'eggpress', 'loom', 'oilpress', 'beebox', 'gemcopier', 'dryer',
          'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
          'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',
-         'recycler']
-BOTTOM = 29   # each object's last row; its outline is on row 30 and its shadow on row 31
+         'recycler',
+         'lantern.lit', 'paperlantern.lit', 'furnace.lit', 'kiln.lit', 'smoker.lit']
+BOTTOM = 29   # each object's last row; its outline is on row 30. No shadow: the game lays it (data/casters.js)
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def outline(c): return tuple(int(v * 0.42 + w * 0.12) for v, w in zip(c, (60, 36, 24)))
@@ -607,9 +679,6 @@ def frame(kind):
         for i, ch in enumerate(row):
             if ch != '.': px[(i, y0 + j)] = hexc(PAL[ch])
     out = {}
-    xs = [x for x, y in px if y == BOTTOM] or [x for x, _ in px]
-    for x in range(min(xs) - 1, max(xs) + 2):
-        if 0 <= x < W: out[(x, H - 1)] = (0, 0, 0, 40 if x in (min(xs) - 1, max(xs) + 1) else 64)
     for (i, j) in sorted(px, key=lambda q: (q[1], q[0])):
         for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
             if q in px or not (0 <= q[0] < W and 0 <= q[1] < H - 1): continue
@@ -624,9 +693,21 @@ def build(path, preview=None):
     save_sheet(img, path)
     if preview:
         bg = Image.new('RGBA', img.size, (118, 168, 88, 255)); bg.alpha_composite(img)
-        out = Image.new('RGBA', (W * 16, H * 2))
+        out = Image.new('RGBA', (W * 16, H * -(-len(ORDER) // 16)))
         for i in range(len(ORDER)): out.paste(bg.crop((i * W, 0, i * W + W, H)), ((i % 16) * W, (i // 16) * H))
         out.resize((out.width * 5, out.height * 5), Image.NEAREST).save(preview)
 
+def sizes(js='src/data/placedSizes.js', path='assets/sprites/placed.png'):
+    """how big each thing on the sheet stands, read off the picture (so one painted by hand counts too): [px across where it meets the ground, px tall]"""
+    img, out = Image.open(path).convert('RGBA').getchannel('A').point(lambda v: 255 if v >= 128 else 0), {}
+    for n, kind in enumerate(ORDER):
+        x0, y0, x1, y1 = img.crop((n * W, 0, n * W + W, H)).getbbox(); foot = img.crop((n * W, y1 - 4, n * W + W, y1)).getbbox()
+        out[kind] = [foot[2] - foot[0], y1 - y0]
+    with open(js, 'w') as f:
+        f.write('// Generated by tools/sprites/placed.py from assets/sprites/placed.png (do not edit by hand; build_art.py keeps it in step):\n')
+        f.write('// how big each placed object stands, [px across where it meets the ground, px tall], for its shadow.\n')
+        f.write('export const PLACED_SIZES = ' + json.dumps(out) + ';\n')
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/placed.png', sys.argv[2] if len(sys.argv) > 2 else None)
+    sizes()

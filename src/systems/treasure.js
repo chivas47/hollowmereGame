@@ -16,6 +16,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { GATES } from '../data/hidden.js';
 import { BOMBS, FUSE, BLAST_RING, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
 import { drawBomb, drawBlast } from '../render/sprites.js';
+import { casterOf } from './castshadows.js';
 import { MINE, breakRock, breakCrack, floorBand } from './mine.js';
 import { zoneOf } from '../data/zones.js';
 import { slimes, hitMonster, monstersOn } from './monsters.js';
@@ -91,7 +92,7 @@ addInteraction(USE.thrown, ({ tx, ty, item }) => {
   return true;
 });
 
-addEntities(() => (mapNow() !== 'mine' ? [] : bombs.map((b) => ({ y: b.y * T + 14, draw: (c) => drawBomb(c, b.x * T + 8, b.y * T + 14, b.kind, b.t) }))));
+addEntities(() => (mapNow() !== 'mine' ? [] : bombs.map((b) => ({ y: b.y * T + 14, shadow: casterOf('bomb', b.x * T + 8, b.y * T + 14), draw: (c) => drawBomb(c, b.x * T + 8, b.y * T + 14, b.kind, b.t) }))));
 addLayer(60, (c) => { if (mapNow() === 'mine') blasts.forEach((k) => drawBlast(c, k.x, k.y, k.radius, 1 - k.t / 0.4)); });
 
 // ---- Treasure chests ----

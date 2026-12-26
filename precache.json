@@ -464,6 +464,7 @@
  "src/render/lairArt.js",
  "src/systems/lairKit.js",
  "src/systems/lairs/index.js",
+ "src/data/placedSizes.js",
  "src/render/statues.js",
  "src/data/artisan.js",
  "src/data/quests.js",

@@ -5,11 +5,11 @@ name: Art
 on:
   pull_request:
     paths: ['art/**', 'tools/sprites/**', 'assets/sprites/**', 'src/data/personSheet3.js', 'src/data/monsterSheet.js',
-            'src/data/guardianSheet.js', 'src/data/buildings.js', '.github/workflows/art.yml']
+            'src/data/guardianSheet.js', 'src/data/buildings.js', 'src/data/placedSizes.js', '.github/workflows/art.yml']
   push:
     branches: [main]
     paths: ['art/**', 'tools/sprites/**', 'assets/sprites/**', 'src/data/personSheet3.js', 'src/data/monsterSheet.js',
-            'src/data/guardianSheet.js', 'src/data/buildings.js', '.github/workflows/art.yml']
+            'src/data/guardianSheet.js', 'src/data/buildings.js', 'src/data/placedSizes.js', '.github/workflows/art.yml']
 
 permissions:
   contents: read

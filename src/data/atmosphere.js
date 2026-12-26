@@ -119,6 +119,7 @@ export const LIGHTS = {
   tablelamp: { r: 3, rgb: '255,214,140' },
   lamp:      { r: 2.5, rgb: '255,214,140' },
   lantern:   { r: 3, rgb: '255,200,110', flicker: true },
+  ember:     { r: 2, rgb: '255,150,60', flicker: true, fire: true },   // 298: a furnace, kiln or smoker at work
   candle:    { r: 1.75, rgb: '255,190,100', flicker: true },
   tv:        { r: 1.75, rgb: '140,180,255' },
 };
@@ -200,6 +201,7 @@ export const NIGHT_LIGHTS = {
   window: { r: 1.6, rgb: '255,200,110', flick: 0.05, rate: 2 },
   lamp: { r: 3.5, rgb: '255,214,140', flick: 0.12, rate: 7 },
   lantern: { r: 3, rgb: '255,200,110', flick: 0.18, rate: 8 },
+  fire: { r: 2, rgb: '255,150,60', flick: 0.2, rate: 8 },   // 298: a furnace, kiln or smoker at work
   float: { r: 1.6, rgb: '255,190,110', flick: 0.2, rate: 6 },   // v110: the Lantern Float's lanterns on the water
   cut: 0.85, glow: 0.35, glowR: 0.8,
   // Lamp posts: [x, y] tiles, lit the whole night and solid on the map.

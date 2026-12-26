@@ -14,6 +14,7 @@ export const CASTERS = {
   chicken: { w: 7, h: 9 }, coop: { w: 7, h: 10 }, animal: { w: 13, h: 18 }, horse: { w: 14, h: 22 },
   pet: { w: 8, h: 10 }, cat: { w: 7, h: 8 }, penAnimal: { w: 15, h: 18 },
   bird: { w: 8, h: 6, a: 0.55, dy: 1 }, bigBird: { w: 10, h: 7, a: 0.55, dy: 1 }, hoppingBird: { w: 6, h: 6, a: 0.35, dy: 1 },
+  bomb: { w: 10, h: 9 },   // 298: in the mine; placed on the farm, data/placedSizes.js says
   slime: { w: 9, h: 9 }, mound: { w: 12, h: 6 }, lairPiece: { w: 18, h: 34 },   // 263: what helps you in a guardian's lair
   palm: { w: 10, h: 44, dx: 8, dy: 14 },   // 273
   column: { w: 16, h: 26 }, stele: { w: 20, h: 46 }, rib: { w: 12, h: 50 }, skull: { w: 44, h: 40 }, wagon: { w: 48, h: 26 }, bench: { w: 24, h: 10 },   // 277: the Dunes' landmarks

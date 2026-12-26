@@ -50,8 +50,8 @@ export const PLACEABLES = {
   // v20: catches a storm's lightning as a storm cell (systems/weather.js).
   lightningrod: { name: 'Lightning rod', short: 'L. rod',  kind: 'machine' },
   // v26: smelting.
-  furnace:    { name: 'Furnace',          short: 'Furnace',   kind: 'machine' },
-  kiln:       { name: 'Charcoal kiln',    short: 'Kiln',      kind: 'machine' },
+  furnace:    { name: 'Furnace',          short: 'Furnace',   kind: 'machine', fire: true },
+  kiln:       { name: 'Charcoal kiln',    short: 'Kiln',      kind: 'machine', fire: true },
   // v27: artisan machines, part 2 (Stardew roles in the comments of RECIPES).
   brewbarrel: { name: 'Brew barrel',      short: 'Barrel',    kind: 'machine' },
   eggpress:   { name: 'Egg press',        short: 'Egg press', kind: 'machine' },
@@ -61,7 +61,7 @@ export const PLACEABLES = {
   gemcopier:  { name: 'Gem copier',       short: 'Copier',    kind: 'machine' },
   dryer:      { name: 'Drying rack',      short: 'Dryer',     kind: 'machine' },
   mushroomlog:{ name: 'Mushroom log',     short: 'Mush. log', kind: 'machine' },
-  smoker:     { name: 'Fish smoker',      short: 'Smoker',    kind: 'machine' },
+  smoker:     { name: 'Fish smoker',      short: 'Smoker',    kind: 'machine', fire: true },
   treetap:    { name: 'Tree tap',         short: 'Tap',       kind: 'tap' },
   // v28: livestock. The incubator hatches eggs into animals; a silo turns cut grass into hay; grass starter plants a tuft.
   incubator:  { name: 'Incubator',        short: 'Incubator', kind: 'machine' },

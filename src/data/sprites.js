@@ -64,12 +64,13 @@ export const GIANTS_SHEET = { sheet: 'giants', size: 48, layers: ['fruit', 'line
 // (origin: the frame's top-left from the tile's), one row in this order (kinds not listed are drawn in code).
 // placed.png colours are drawn in; furniture.png bands: main (tinted to its first colour), second (its second), ink.
 export const PLACED_SHEET = {
-  sheet: 'placed', w: 16, h: 32, origin: [0, -16], rev: '297',   // rev: a new one whenever the order changes (render/sheets.js CHECK)
+  sheet: 'placed', w: 16, h: 32, origin: [0, -16], rev: '298',   // rev: a new one whenever the order changes (render/sheets.js CHECK)
   order: ['emberbomb', 'blastbomb', 'greatbomb', 'slimepress', 'chest', 'bigchest', 'sign', 'farmcomputer', 'minibin', 'sprinkler',
     'sprinkler2', 'sprinkler3', 'crock', 'churn', 'vat', 'brewbarrel', 'eggpress', 'loom', 'oilpress', 'beebox', 'gemcopier', 'dryer',
     'mushroomlog', 'incubator', 'silo', 'smoker', 'furnace', 'kiln', 'lightningrod', 'lantern', 'seedmaker', 'gardenpot', 'stoneowl', 'oddfigure',
     'paperlantern', 'skep', 'bench', 'weathervane', 'surveymap', 'stilllife', 'modelboat',   // 137c, 145: the lantern and order keepsakes
-    'recycler'],   // the recycler had no art (drawn as a crock)
+    'recycler',   // the recycler had no art (drawn as a crock)
+    'lantern.lit', 'paperlantern.lit', 'furnace.lit', 'kiln.lit', 'smoker.lit'],   // 298: alight; the kind itself is out
 };
 export const FURN_SHEET = {
   sheet: 'furniture', w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],

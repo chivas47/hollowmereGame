@@ -1009,7 +1009,7 @@ v101: once you can make more than one, the menu adds ×5 and All (as many as you
 | Brine crock | 500 | 30 stone, 1 copper bar | Any crop or forage item -> jarred version in 3 nights |
 | Butter churn | 400 | 1 copper bar | Milk -> butter (230g) overnight |
 | Cheese vat | 600 | 1 iron bar | Goat milk -> soft cheese (400g) overnight |
-| Frost lantern | 350 | Frostlight Market only | Decoration, glows after 6 pm |
+| Frost lantern | 350 | Frostlight Market only | Decoration, lit from 6:30 pm |
 | Wood fence x5 | 0 | 10 wood | Solid posts that join up |
 | Stone fence x5 | 0 | 10 stone | As wood fence |
 | Hardwood fence x5 | 0 | 5 hardwood | As wood fence |
