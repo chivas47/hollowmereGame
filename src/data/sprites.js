@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'items', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 export const SHEETS_LATE = ['guardians'];   // 307: loaded after the rest: over 40% of all the art's download, and seen only in the guardians' rooms
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
@@ -67,8 +67,28 @@ export const ITEMS_SHEET = {
     'tidestone', 'heartstone', 'starstone', 'geode', 'frostgeode', 'magmageode', 'tinspoon', 'seaglass', 'claysherd', 'flintpoint',
     'marshcoin', 'strawdoll', 'coilfossil', 'fernfossil', 'bonewhistle', 'hornedskull', 'oldanchor', 'bronzebell', 'runetablet', 'elderegg',
     'sunmask', 'stormcell', 'bouquet', 'pendant', 'shadowlantern', 'gildedgourd', 'driftwood', 'wetpaper', 'glass', 'oldboot',
-    'bait', 'wildbait',
+    'bait', 'wildbait', 'butter', 'cheese', 'mayo', 'oil', 'honey', 'syrup', 'flour', 'sugar',
+    'duckmayo', 'mossmayo', 'truffleoil', 'slimeegg',
   ],
+};
+
+// 302c goods.png: what artisan goods come in, a row a kind (data/bag.js MADE_FROM, without its _), 16 x 16 columns back,
+// fill (greys, tinted to the ingredient's colour), front. render/madeArt.js puts the ingredient's own picture at each of
+// holds.at (x, y, w, h), between fill and front, or on the front when it is a label. half: at half its size; cure: browned.
+export const GOODS_SHEET = {
+  sheet: 'goods', size: 16,
+  order: ['jar', 'wine', 'juice', 'dried', 'smoked', 'roe', 'aged', 'honey', 'packet'],
+  holds: {
+    jar: { at: [[2, 5, 12, 9]] },
+    wine: { at: [[4, 8, 8, 6]], half: true, label: true },
+    juice: { at: [[4, 7, 8, 6]], half: true, label: true },
+    dried: { at: [[0, 4, 8, 8], [8, 4, 8, 8], [4, 7, 8, 8]], half: true, cure: { colour: '#8a5a34', much: 0.3, dark: 0.85 } },
+    smoked: { at: [[0, 0, 16, 16]], marks: true, cure: { colour: '#c07a3c', much: 0.5, dark: 0.9 } },
+    roe: { at: [[4, 9, 8, 5]], half: true, label: true },
+    aged: { at: [[4, 7, 8, 6]], half: true, label: true },
+    honey: { at: [[4, 7, 8, 6]], half: true, label: true },
+    packet: { at: [[3, 5, 10, 8]], half: true, label: true },   // a seed packet: its crop, or the first of a wild mix
+  },
 };
 
 // v82 forage.png: 16x16 frames over the tile, 8 a row, in this order (forage not listed is drawn in code).
