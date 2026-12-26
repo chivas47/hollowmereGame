@@ -7,7 +7,7 @@
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
-import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET } from '../data/sprites.js';
+import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, ITEMS_SHEET } from '../data/sprites.js';
 import { ready, sheet, frame } from './sheets.js';
 import { drawCropItem } from './sprites.js';
 import { drawIcon, drawGear, hasGearArt, iconSize } from './icons.js';
@@ -192,16 +192,18 @@ function ownArt(g, id, key, kind) {
   if (crop && !crop.packet) {
     return drawCropItem(g, key) || (ready(CROPS_SHEET.sheet) ? false : null);   // 301
   }
-  const fi = FORAGE_SHEET.order.indexOf(key);
-  if (fi >= 0) {
-    if (!ready(FORAGE_SHEET.sheet)) return null;
-    frame(g, sheet(FORAGE_SHEET.sheet).img, fi % FORAGE_SHEET.per, FORAGE_SHEET.size, 0, 0, Math.floor(fi / FORAGE_SHEET.per));
+  for (const s of [FORAGE_SHEET, ITEMS_SHEET]) {   // 302: items.png, each its own picture
+    const i = s.order.indexOf(key);
+    if (i < 0) continue;
+    if (!ready(s.sheet)) return null;
+    frame(g, sheet(s.sheet).img, i % s.per, s.size, 0, 0, Math.floor(i / s.per));
     return true;
   }
   return false;
 }
 
 const cache = {};
+function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; }
 // id: an item key, "seed:<crop>" or "kit:<placeable>". kind from bagEntries().
 // v405 (roadmap 125a): dark: the item's shape only, filled dark (a fish not caught yet, a museum piece not found),
 // drawn from the same drawing on its own canvas, so it never shows the item before it is known.
@@ -211,17 +213,20 @@ export function iconURL(id, kind, { dark = false } = {}) {
   const size = hasGearArt(id) ? GEAR_SHEET.size : iconSize(kind, id.replace(/^kit:/, ''));
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const own = drawItem(cv.getContext('2d'), id, kind);
-  if (dark) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, size, size); }
+  if (dark) darken(cv);
   const url = cv.toDataURL();
   if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
   return url;
 }
-// 232: the same icon as a canvas, to draw into the world. Kept once its sheet has loaded.
+// 232: the same icon as a canvas, to draw into the world. Kept once its sheet has loaded. dark: as iconURL's.
 const pictures = {};
-export function iconCanvas(id, kind) {
-  if (pictures[id]) return pictures[id];
+export function iconCanvas(id, kind, { dark = false } = {}) {
+  const key = dark ? `${id}|dark` : id;
+  if (pictures[key]) return pictures[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
-  if (drawItem(cv.getContext('2d'), id, kind) !== null) pictures[id] = cv;
+  const own = drawItem(cv.getContext('2d'), id, kind);
+  if (dark) darken(cv);
+  if (own !== null) pictures[key] = cv;
   return cv;
 }
 // Draws an item's icon into a 16x16 context; returns what ownArt returned (null: its sheet has not loaded yet).

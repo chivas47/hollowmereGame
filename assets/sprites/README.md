@@ -94,6 +94,14 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 - No shadow on the ground. The ripe sparkle is drawn in code.
 - **A new crop:** its key at the end of `CROPS_SHEET.order` and a function of its name in `tools/sprites/crops.py`. Rows you have painted are kept. A test fails for a crop without its row.
 
+## items.png
+
+160 x 112. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish and the orchard fruits.
+
+- Colours are drawn in and nothing is tinted: paint any frame as it should look, then run `python3 tools/sprites/build_art.py`. Fish look left. Leave a pixel clear at the edge where you can, for the dark outline.
+- Something not found yet shows as its dark outline, so two items must not share one (a test checks).
+- **A new item:** its key at the end of the order and a function of its name in `tools/sprites/items.py`. Frames you have painted are kept.
+
 ## forage.png
 
 128 x 80. Frames are 16 x 16 over the tile, 8 a row, in the order of `FORAGE_SHEET.order` in `src/data/sprites.js`. Colours are drawn in. The sparkle is drawn in code.
@@ -286,6 +294,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | statues.png | Hollowmere Farm (original, 297) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
+| items.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
 | trees.png | Hollowmere Farm (original, v82; redrawn v198) | same as the game |

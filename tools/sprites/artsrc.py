@@ -106,6 +106,20 @@ def save_sheet(img, path, force=False):
     if ours: remember(name, img, looks(img))
     return True
 
+def save_frames(img, path, w, h):
+    """save_sheet for a sheet of w x h frames that grows at its end: one painted by hand is kept, and only the frames it
+    has nothing in yet (a new crop, a new item) are drawn into it"""
+    if save_sheet(img, path): return True
+    old = Image.open(path).convert('RGBA'); new = 0
+    if old.width != img.width or old.height > img.height: return False
+    for y in range(0, img.height, h):
+        for x in range(0, img.width, w):
+            box = (x, y, x + w, y + h)
+            if y < old.height and old.crop(box).getchannel('A').getbbox(): img.paste(old.crop(box), box)
+            elif img.crop(box).getchannel('A').getbbox(): new += 1
+    if new: save_sheet(img, path, force=True); print(f'drew {new} new frames beside the painted ones')
+    return bool(new)
+
 @contextlib.contextmanager
 def undoing(folders):
     """a build that fails half way leaves every file in these folders as it was; one that works leaves alone each PNG that

@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'graveyard', 'items', 'lair', 'lair-fx', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 
 // v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
 // Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
@@ -45,6 +45,21 @@ export const CROPS_SHEET = {
     'squash', 'gleamfruit', 'cardoon', 'lettuce', 'redcabbage', 'kale', 'frostkale', 'broccoli', 'pakchoi', 'rubystalk', 'wheat',
     'corn', 'buckwheat', 'fiberseed', 'fava', 'snappea', 'tomato', 'cucumber', 'pepper', 'aubergine', 'lingon', 'blackcurrant',
     'strawberry', 'blackgrape', 'bluebell', 'primrose', 'cornflower', 'marigold', 'dahlia', 'wildspring', 'wildsummer', 'wildautumn', 'wildwinter',
+  ],
+};
+
+// 302 items.png: the picture of each item that has no sheet of its own, 16 x 16, ten a row, in this order. Drawn in full
+// colour, so any frame can be painted by hand. A new item goes at the end, with its drawing (tools/sprites/items.py).
+export const ITEMS_SHEET = {
+  sheet: 'items', size: 16, per: 10,
+  order: [
+    'minnow', 'gudgeon', 'loach', 'dace', 'perch', 'rudd', 'trout', 'char', 'pike', 'grayling',
+    'carp', 'koi', 'snoweel', 'whitefish', 'sprat', 'pilchard', 'snapper', 'flatfish', 'bluefin', 'inkfish',
+    'blowfish', 'octopus', 'firefin', 'lanternray', 'dunedarter', 'stingcarp', 'redfin', 'riverbass', 'shad', 'runsalmon',
+    'stripetrout', 'goldfin', 'mudcat', 'lakecarp', 'bullhead', 'chub', 'lakebass', 'mooncarp', 'sturgeon', 'reedperch',
+    'mereel', 'frostpike', 'glideskip', 'gutterpike', 'crookcarp', 'blindfin', 'stonescale', 'pearlgill', 'crayfish', 'snail',
+    'winkle', 'mossjaw', 'sunfin', 'duskangler', 'frostcrown', 'plum', 'loquat', 'fig', 'nectarine', 'pear',
+    'persimmon',
   ],
 };
 
