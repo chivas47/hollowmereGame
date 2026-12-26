@@ -897,7 +897,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 302c | Every item its own picture: artisan goods and seed packets | polish | done ([#689](https://github.com/chivas47/hollowmereGame/pull/689)) | Nuno: next (26 December 2026). Find 181. A shape for each kind of goods (a cheese wheel, a sack of flour, smoked fish, roe) with what it is made of shown on it, not 310 drawings; seed packets show their crop. |
 | 303 | Town shops with fronts of their own | polish | needs decision | Find 182. As 271 did for the cottages; same footprints and doors. |
 | 304a | The farm's bare places: its trees | polish | done ([#690](https://github.com/chivas47/hollowmereGame/pull/690)) | Nuno: next (26 December 2026), and "don't want unbreakable trees inside the farm". Find 186: every loose tree can be felled, alders and fruit trees drawn as the woods' are. |
-| 304b | The farm's bare places: greenhouse, farm cave, shrine, attic and shed | polish | done | Finds 183, 184: each room is one painted picture with what stands in it, its windows and its light; no tile you can build on was taken. |
+| 304b | The farm's bare places: greenhouse, farm cave, shrine, attic and shed | polish | done ([#692](https://github.com/chivas47/hollowmereGame/pull/692)) | Finds 183, 184: each room is one painted picture with what stands in it, its windows and its light; no tile you can build on was taken. |
 | 304c | The farm's bare places: Cragmoor falls and patches of the wrong ground | polish | next | Finds 185, 188. |
 | 305 | Common creatures, the weakest first | polish | needs decision | Find 189. Drawing only: sizes and hits stay. |
 | 306 | Mine fixtures and children | polish | needs decision | Finds 190, 191. |
