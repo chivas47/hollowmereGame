@@ -890,7 +890,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 297 | Aurel's statues carved from the guardians' own art | polish | done ([#682](https://github.com/chivas47/hollowmereGame/pull/682)) | Find 170. All ten, about three tiles tall on one tile, built with guardians.png, so a guardian painted again gets its new statue. |
 | 298 | Placed objects stand in the world | polish | done ([#683](https://github.com/chivas47/hollowmereGame/pull/683)) | Finds 171, 172, 174: sorted with everyone, real shadows, lanterns and fires lit only when they should be, and lighting the ground at night. |
 | 299 | Machines show what they are making | polish | next | Find 173: the finished item over a machine that is ready, a clear sign of work in place of the gold square. |
-| 300 | Nine placed objects and the silo redrawn | polish | next | Finds 175, 176. The silo grows taller on its one tile; the other 32 objects stay as they are. |
+| 300 | Every placed object redrawn | polish | done ([#684](https://github.com/chivas47/hollowmereGame/pull/684)) | Finds 175, 176. Nuno (26 December 2026), shown a trial of 21 at full height: "yes, finish the whole set in this style". So all 42, not the nine and the silo first planned: they would have clashed with the rest. Before 299, whose marks stand on this art. |
 
 ## The walk and the side view (December 2026)
 

@@ -5,6 +5,7 @@ import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
+import { PLACED_SIZES } from '../data/placedSizes.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
@@ -690,36 +691,39 @@ export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tests/asset-covera
 // v84: what changes on a placed object (blinks, the incubator's egg), drawn in code over its sheet frame.
 const PLACED_LIVE = {
   skep: (c, X, Y) => { if (blink(700)) r(c, X + 12, Y + 6, 1, 1, '#2b211a'); },   // 145: a bee comes to look
-  beebox: (c, X, Y) => { if (blink(300)) r(c, X + 13, Y + 2, 1, 1, '#2b211a'); },
+  beebox: (c, X, Y) => { if (blink(300)) r(c, X + 14, Y - 2, 1, 1, '#2b211a'); },
   incubator: (c, X, Y, st) => {
-    if (st?.item) r(c, X + 6, Y + 5, 4, 3, st.item === 'mossegg' ? '#7fae5c' : st.item === 'duckegg' ? '#e6e8d8' : st.item === 'bigegg' ? '#e3d6c4' : '#f1e3c8');
+    if (st?.item) {   // an egg in the nest under the glass
+      const col = st.item === 'mossegg' ? '#7fae5c' : st.item === 'duckegg' ? '#e6e8d8' : st.item === 'bigegg' ? '#e3d6c4' : '#f1e3c8';
+      r(c, X + 6, Y - 1, 4, 4, col); r(c, X + 7, Y - 3, 2, 2, col); r(c, X + 7, Y - 1, 1, 1, '#fffbe8'); r(c, X + 9, Y, 1, 3, 'rgba(60,40,30,.25)');
+    }
     if (blink(600)) r(c, X + 11, Y + 9, 2, 2, '#e8862a');
   },
 };
 
+// Where a placed object's top is, on the tile whose top left is (X, Y): [x, y], read off its picture (300: data/placedSizes.js).
+const topOf = (X, Y, kind) => { const [, h, x] = PLACED_SIZES[kind] || [12, 14, 7]; return [X + x, Y + 15 - h]; };
 // v302: a machine at work shows it: jars, vats and barrels bubble, the furnace and kiln flicker in their mouths and
-// smoke, the mushroom log sheds spores, the rest steam. TOPS: where each machine's top is in its tile (measured from
-// placed.png), so the effect rises from it.
-const TOPS = { crock: [7, 3], churn: [7, 1], vat: [7, 4], furnace: [7, 2], kiln: [7, 2], brewbarrel: [7, 2], eggpress: [7, 2], loom: [7, 1], oilpress: [7, 2], gemcopier: [7, 2], dryer: [7, 1], mushroomlog: [6, 4], seedmaker: [7, 0], slimepress: [7, 1], recycler: [7, 2] };
+// smoke, the mushroom log sheds spores, the rest steam, all from its top.
 const WORK_FX = { crock: 'bubbles', vat: 'bubbles', brewbarrel: 'bubbles', furnace: 'fire', kiln: 'fire', mushroomlog: 'spores' };
 const puff = (c, x, y, s, rgb, a) => { c.fillStyle = `rgba(${rgb},${a.toFixed(2)})`; c.fillRect(x - (s >> 1), y - (s >> 1), s, s); };
 function workingFx(c, X, Y, kind) {
-  const [tx, ty] = TOPS[kind] || [7, 2], t = performance.now() / 1000, seed = ((X * 7 + Y * 3) % 10) / 10, fx = WORK_FX[kind] || 'steam';
+  const [tx, ty] = topOf(X, Y, kind), t = performance.now() / 1000, seed = ((X * 7 + Y * 3) % 10) / 10, fx = WORK_FX[kind] || 'steam';
   if (fx === 'fire') {   // the fire in its mouth, smoke from its chimney
     const f = Math.floor(t * 10 + seed * 10) % 3;
-    r(c, X + 6, Y + 10, 4, 2, ['#e8862a', '#ffd46a', '#d9644a'][f]); r(c, X + 7 + (f === 2 ? 1 : 0), Y + 9, 2, 1, f === 1 ? '#fff3c4' : '#ffd46a');
-    for (let i = 0; i < 3; i++) { const k = (t * 0.5 + seed + i / 3) % 1; puff(c, X + tx + Math.round(Math.sin(t + i) + k * 3), Y + ty - 1 - Math.round(k * 12), 1 + Math.round(k * 3), '150,146,142', 0.6 * (1 - k)); }
+    r(c, X + 6, Y + 8, 4, 2, ['#e8862a', '#ffd46a', '#d9644a'][f]); r(c, X + 7 + (f === 2 ? 1 : 0), Y + 7, 2, 1, f === 1 ? '#fff3c4' : '#ffd46a');
+    for (let i = 0; i < 3; i++) { const k = (t * 0.5 + seed + i / 3) % 1; puff(c, tx + Math.round(Math.sin(t + i) + k * 3), ty - 1 - Math.round(k * 12), 1 + Math.round(k * 3), '150,146,142', 0.6 * (1 - k)); }
     return;
   }
   if (fx === 'bubbles') {   // little bubbles rising and popping over the lid
-    for (let i = 0; i < 3; i++) { const k = (t * 0.8 + seed + i / 3) % 1; r(c, X + tx - 2 + i * 2, Y + ty - 1 - Math.round(k * 6), 1, 1, k > 0.85 ? 'rgba(255,255,255,.35)' : 'rgba(236,244,236,.8)'); }
+    for (let i = 0; i < 3; i++) { const k = (t * 0.8 + seed + i / 3) % 1; r(c, tx - 2 + i * 2, ty - 1 - Math.round(k * 6), 1, 1, k > 0.85 ? 'rgba(255,255,255,.35)' : 'rgba(236,244,236,.8)'); }
     return;
   }
   if (fx === 'spores') {   // motes drifting up off the log
-    for (let i = 0; i < 3; i++) { const k = (t * 0.35 + seed + i / 3) % 1; r(c, X + 3 + i * 4 + Math.round(Math.sin(t * 2 + i) * 1.5), Y + ty - Math.round(k * 9), 1, 1, `rgba(230,214,140,${(0.8 * (1 - k)).toFixed(2)})`); }
+    for (let i = 0; i < 3; i++) { const k = (t * 0.35 + seed + i / 3) % 1; r(c, X + 3 + i * 4 + Math.round(Math.sin(t * 2 + i) * 1.5), ty - Math.round(k * 9), 1, 1, `rgba(230,214,140,${(0.8 * (1 - k)).toFixed(2)})`); }
     return;
   }
-  for (let i = 0; i < 2; i++) { const k = (t * 0.6 + seed + i / 2) % 1; puff(c, X + tx + Math.round(Math.sin(t * 1.5 + i * 3) * 1.5), Y + ty - 1 - Math.round(k * 10), 1 + Math.round(k * 3), '240,240,236', 0.55 * (1 - k)); }   // steam
+  for (let i = 0; i < 2; i++) { const k = (t * 0.6 + seed + i / 2) % 1; puff(c, tx + Math.round(Math.sin(t * 1.5 + i * 3) * 1.5), ty - 1 - Math.round(k * 10), 1 + Math.round(k * 3), '240,240,236', 0.55 * (1 - k)); }   // steam
 }
 
 // lit: 298: alight, for what can burn (its <kind>.lit frame).
@@ -729,8 +733,9 @@ export function drawPlaced(c, X, Y, kind, state, lit = false) {
     c.drawImage(sheet(P.sheet).img, i * P.w, 0, P.w, P.h, X + P.origin[0], Y + P.origin[1], P.w, P.h);
     PLACED_LIVE[kind]?.(c, X, Y, state);
   } else (PLACED_ART[kind] || PLACED_ART.crock)(c, X, Y, state);
-  if (state?.item && state.nights > 0) { r(c, X + 12, Y + 1, 3, 3, '#e9b44c'); workingFx(c, X, Y, kind); }   // working (v302: and shows it)
-  if (state?.item && state.nights <= 0 && blink(400, 2)) { r(c, X + 11, Y, 4, 4, '#fffbe8'); r(c, X + 12, Y + 1, 2, 2, '#86b86a'); }   // ready
+  const [tx, ty] = topOf(X, Y, kind);   // the marks stand over it
+  if (state?.item && state.nights > 0) { r(c, X + 13, ty - 4, 3, 3, '#e9b44c'); workingFx(c, X, Y, kind); }   // working (v302: and shows it)
+  if (state?.item && state.nights <= 0 && blink(400, 2)) { r(c, tx - 2, ty - 6, 4, 4, '#fffbe8'); r(c, tx - 1, ty - 5, 2, 2, '#86b86a'); }   // ready
 }
 
 // A soft glow around lanterns after dark.
