@@ -3,25 +3,70 @@
 // are never jarred or juiced.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { G } from '../src/core/game.js';
-import { CROPS, PRODUCE, PRESERVABLE } from '../src/data/crops.js';
+import { CROPS, cropStage, PRODUCE, PRESERVABLE } from '../src/data/crops.js';
 import { ARTISAN } from '../src/data/artisan.js';
-import { MACHINES } from '../src/data/crafting.js';
+import { MACHINES, PLACEABLES } from '../src/data/crafting.js';
 import { RAW_FOOD } from '../src/data/food.js';
 import { CROPS_SHEET } from '../src/data/sprites.js';
 import { ITEMS } from '../src/data/items.js';
-import { harvest } from '../src/systems/farming.js';
+import { CROP_SIZES } from '../src/data/cropSizes.js';
+import { harvest, bedOf } from '../src/systems/farming.js';
 import { freshFarm } from './setup.mjs';
+import { png } from './png.mjs';
 
 const NEW = ['potato', 'kale', 'garlic', 'strawberry', 'bluebell', 'primrose',   // 117a spring
   'blackcurrant', 'redcabbage', 'cornflower', 'marigold',   // 117b summer
   'aubergine', 'blackgrape', 'sweetpotato', 'pakchoi', 'buckwheat', 'cardoon', 'dahlia'];   // 117c autumn
 
-test('every crop shape has its frame on the crop sheet, and the sheet is as wide as its columns', () => {
-  for (const [k, c] of Object.entries(CROPS)) assert.ok(CROPS_SHEET.cols[c.shape] !== undefined, `${k}: ${c.shape}`);
-  const png = readFileSync(new URL('../assets/sprites/crops.png', import.meta.url));
-  assert.equal(png.readUInt32BE(16), Object.keys(CROPS_SHEET.cols).length * CROPS_SHEET.size);
+test('301: every crop that stands in soil has its row on the crop sheet, each stage drawn, and its item', () => {
+  const C = CROPS_SHEET, img = png('assets/sprites/crops.png'), seen = new Map();
+  assert.deepEqual([...C.order].sort(), Object.keys(CROPS).filter((k) => k !== 'mixed').sort());   // mixed seeds turn into another crop when planted
+  assert.deepEqual([img.w, img.h], [C.w * Object.keys(C.cols).length, C.h * C.order.length]);
+  for (const [row, k] of C.order.entries()) {
+    for (const [col, i] of Object.entries(C.cols)) {
+      const cell = [];
+      for (let y = 0; y < C.h; y++) { const at = ((row * C.h + y) * img.w + i * C.w) * 4; cell.push(img.px.subarray(at, at + C.w * 4)); }
+      const px = Buffer.concat(cell), drawn = px.some((v, n) => n % 4 === 3 && v > 0);
+      assert.equal(drawn, col !== 'item' || !CROPS[k].packet, `${k}: ${col}`);
+      if (col === 'item') assert.ok(!px.subarray(0, C.w * C.h * 2).some((v, n) => n % 4 === 3 && v > 0), `${k}: its item keeps to the lower half`);
+      if (!drawn || col === 'seed' || col === 'sprout') continue;   // these small ones may be alike
+      const look = px.toString('base64');
+      assert.ok(!seen.has(look), `${k} ${col} is the same picture as ${seen.get(look)}`); seen.set(look, `${k} ${col}`);
+    }
+    assert.equal(CROP_SIZES[k].length, C.cols.item, `${k}: its sizes (python3 tools/sprites/build_art.py)`);
+  }
+});
+
+test('301: a crop goes from seed to ripe a stage at a time, and one picked stays grown until it is ripe again', () => {
+  const order = ['seed', 'sprout', 'young', 'grown', 'ripe'];
+  for (const [type, d] of Object.entries(CROPS)) {
+    let last = 0;
+    for (let age = 0; age <= d.days; age++) { const n = order.indexOf(cropStage({ type, age })); assert.ok(n >= last, `${type} at ${age}`); last = n; }
+    assert.equal(cropStage({ type, age: 0 }), 'seed'); assert.equal(cropStage({ type, age: d.days }), 'ripe');
+    assert.equal(cropStage({ type, age: d.days, dead: true }), 'dead');
+  }
+  assert.equal(cropStage({ type: 'turnip', age: 3, need: 3 }), 'ripe', 'a growth tonic shortens it');
+  freshFarm({});
+  for (const type of Object.keys(CROPS).filter((k) => CROPS[k].regrow)) {
+    const s = { crop: { type, age: CROPS[type].days } };
+    harvest(s);
+    for (; s.crop.age < CROPS[type].days; s.crop.age++) assert.equal(cropStage(s.crop), 'grown', `${type} at ${s.crop.age}`);
+    assert.equal(cropStage(s.crop), 'ripe');
+  }
+});
+
+test('301: the soil goes on under what stands among the tilled tiles, wet as they are, and only in the picture', () => {
+  const soil = {}, wet = { w: true };
+  for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) if (x !== 2 || y !== 2) soil[`${x},${y}`] = wet;
+  const before = JSON.stringify(soil);
+  assert.deepEqual(bedOf('farm', soil, { '2,2': { kind: 'sprinkler' } })['2,2'], { w: true });
+  assert.equal(JSON.stringify(soil), before);
+  assert.equal(bedOf('farm', soil, { '4,2': { kind: 'chest' } }), soil, 'beside the bed');
+  assert.equal(bedOf('farm', soil, { 'greenhouse:2,2': { kind: 'sprinkler' } }), soil, 'on another map');
+  assert.ok(bedOf('greenhouse', soil, { 'greenhouse:2,2': { kind: 'sprinkler' } })['2,2']);
+  const path = Object.keys(PLACEABLES).find((k) => PLACEABLES[k].kind === 'floor');
+  assert.equal(bedOf('farm', soil, { '2,2': { kind: path } }), soil, 'a path keeps its own ground');
 });
 
 test('each new crop is an item with energy, grows in its season, and keeps the Stardew scale', () => {

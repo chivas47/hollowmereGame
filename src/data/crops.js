@@ -76,6 +76,17 @@ export const CROPS = {
   mixed:    { name: 'Mixed seeds',  days: 1, seed: 20, sell: 0, color: '#c9b68e', top: null, line: null, shape: 'root', seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], packet: 'mixed' },
 };
 
+// 301: how far on a crop is: dead, seed, sprout, young, grown (all but its harvest) or ripe, the columns of its row on
+// the crop sheet (data/sprites.js CROPS_SHEET). A plant that has been picked (systems/farming.js harvest) stays grown
+// until it is ripe again; one picked before crops kept that is told by its age.
+export function cropStage(crop) {
+  const d = CROPS[crop.type], need = crop.need || d.days, p = crop.age / need;
+  if (crop.dead) return 'dead';
+  if (p >= 1 && crop.age > 0) return 'ripe';
+  if (crop.picked || (d.regrow && crop.age > 0 && crop.age >= need - d.regrow && p >= 0.5)) return 'grown';
+  return crop.age === 0 ? 'seed' : p < 1 / 3 ? 'sprout' : p < 2 / 3 ? 'young' : 'grown';
+}
+
 // Crops that are items (everything except seed packets).
 export const PRODUCE = Object.fromEntries(Object.entries(CROPS).filter(([, c]) => !c.packet));
 // v335: the crops machines take (flowers are not jarred or juiced).
