@@ -3,10 +3,9 @@
 // seeds plants it, with the can waters it, with a fertilizer in the kit feeds it, and with anything once the crop is
 // ripe picks it. Indoors (POT_INDOORS) the crop ignores the season; outdoors it keeps to its seasons, rain waters it,
 // and it withers when the season turns. Growth runs at the end of the day like the fields (systems/farming.js).
-import { G, mapNow, me } from '../core/game.js';
-import { T } from '../core/constants.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
@@ -18,6 +17,7 @@ import { r } from '../render/pixel.js';
 import { harvest, isRipe } from './farming.js';
 import { addItem } from './quality.js';
 import { useEnergy, placeKey, parsePlaceKey } from './world.js';
+import { HOLDS } from './placeables.js';
 import { swingAt } from './effects.js';
 import { rainWaters } from './weather.js';
 import { has } from './professions.js';
@@ -123,14 +123,9 @@ on('season:changed', ({ to, report }) => {
 });
 
 // The crop sits in the pot's soil, a little above the tile; damp soil shows darker.
-addLayer(21, (c) => {
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    if (!isPot(p)) continue;
-    const { map, x, y } = parsePlaceKey(k);
-    if (map !== mapNow()) continue;
-    if (p.w) r(c, x * T + 4, y * T + 7, 8, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
-    if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, x * T, y * T - 6, p.crop);   // a seed just sown stays under the soil
-  }
-});
+HOLDS.gardenpot = (c, X, Y, p) => {
+  if (p.w) r(c, X + 4, Y + 7, 8, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
+  if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, X, Y - 6, p.crop);   // a seed just sown stays under the soil
+};
 
 export const potHint = () => `Face it with seeds ${onTouch() ? '' : `(${keyName('seeds')} picks them) `}to plant, then water it each day.`;

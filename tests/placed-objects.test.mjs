@@ -5,6 +5,8 @@ import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
 import { collectEntities } from '../src/core/registry.js';
 import { PLACEABLES } from '../src/data/crafting.js';
+import { CROPS } from '../src/data/crops.js';
+import '../src/systems/gardenpots.js';
 import { PLACED_SHEET } from '../src/data/sprites.js';
 import { PLACED_SIZES } from '../src/data/placedSizes.js';
 import { NIGHT_LIGHTS } from '../src/data/atmosphere.js';
@@ -56,4 +58,14 @@ test('a silo is drawn over whoever is behind it and under whoever is in front', 
   const silo = collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.shadow.h === PLACED_SIZES.silo[1]);
   assert.ok(silo, 'it is one of those who stand');
   assert.ok(silo.y > 9 * T && silo.y < 10 * T, 'feet on its own tile: behind is the tile above, in front the one below');
+});
+
+// Drawn on its own layer the crop went under its pot, and the damp line that says it is watered was hidden.
+test("a pot's crop and its damp soil are drawn with the pot, over it", () => {
+  const calls = [], c = new Proxy({}, { get: (_, k) => (k === 'canvas' ? { width: 1, height: 1 } : (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }), set: () => true });
+  const drawn = (p) => { calls.length = 0; freshFarm(); placePlayer('farm', 10 * T, 9 * T, 'down'); G.S.placed = { '10,9': p }; collectEntities().find((e) => e.shadow?.x === 10 * T + 8 && e.y === 9 * T + 14).draw(c); return calls.map((q) => JSON.stringify(q)); };
+  const bare = drawn({ kind: 'gardenpot' }), wet = drawn({ kind: 'gardenpot', w: true });
+  assert.deepEqual(wet.slice(0, bare.length), bare, 'the pot first');
+  assert.equal(wet.length, bare.length + 1, 'then its damp soil');
+  assert.ok(drawn({ kind: 'gardenpot', w: true, crop: { type: Object.keys(CROPS)[0], age: 2 } }).length > wet.length, 'then its crop');
 });

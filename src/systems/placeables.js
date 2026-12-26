@@ -207,6 +207,9 @@ export function placedLights() {
   return out;
 }
 
+// What a kind holds, drawn with it so it is sorted with it (a garden pot's crop): { kind: (c, X, Y, p) }.
+export const HOLDS = {};
+
 // 298: what is placed stands: it is sorted with everyone and casts a shadow as big as its art (data/placedSizes.js),
 // as a guardian's statue does (143, 297), which is tall enough to go see-through while it hides a farmer.
 addEntities(() => {
@@ -222,7 +225,7 @@ addEntities(() => {
       continue;
     }
     const [w, h] = PLACED_SIZES[p.kind] || [12, 14];
-    out.push({ y: foot, shadow: { x: X + 8, y: foot, w, h, a: 1 }, draw: (c) => drawPlaced(c, X, Y, p.kind, d.kind === 'machine' ? p : null, alight(p)) });
+    out.push({ y: foot, shadow: { x: X + 8, y: foot, w, h, a: 1 }, draw: (c) => { drawPlaced(c, X, Y, p.kind, d.kind === 'machine' ? p : null, alight(p)); HOLDS[p.kind]?.(c, X, Y, p); } });
   }
   return out;
 });
