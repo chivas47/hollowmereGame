@@ -236,6 +236,7 @@ Each file is **four frames of the same size, side by side**:
 - **The shadow** on the ground is see-through black and is kept. Any other see-through pixel is made solid or clear.
 - **It is refused, with the pixel named,** if a frame is missing or of another size, a window is lit where the building is not, or a mark is in another colour.
 - **A new building** needs a picture named after its key (`buildingKey` in `src/render/buildings.js`): copy the nearest one. `tests/houses.test.mjs` says which is missing.
+- **The shops** `storefront.store`, `smithy`, `carpenter` and `ranch` were first drawn by `tools/sprites/shopfronts_draft.py` (303); paint over them as over any other. Leave out of the night frame whatever stands in front of a window.
 - **See them all:** `node tools/homes_sheet.mjs` draws every neighbour's home in summer, in snow, at night, in a storm and inside, into `polish/homes/`.
 
 ## For whoever works on the scripts

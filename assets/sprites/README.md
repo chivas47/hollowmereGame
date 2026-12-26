@@ -445,7 +445,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |
 | cave-*.png | Hollowmere Farm (original, v87, colours from the cave themes; redrawn v221) | same as the game |
 | wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
-| buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271) | same as the game |
+| buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271; shops 303) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | woods.png | Hollowmere Farm (original, roadmap 281) | same as the game |
 | graveyard.png, thicket.png, lair.png, lair-fx.png | Hollowmere Farm (original, roadmap 272) | same as the game |

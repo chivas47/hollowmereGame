@@ -1,4 +1,8 @@
 {
+ "art/buildings/storefront.carpenter.png": {"size": [320, 96], "drawn": "f9bafa1f6abd"},
+ "art/buildings/storefront.ranch.png": {"size": [320, 96], "drawn": "e284af0858fd"},
+ "art/buildings/storefront.smithy.png": {"size": [320, 96], "drawn": "10b5ef5aa654"},
+ "art/buildings/storefront.store.png": {"size": [320, 96], "drawn": "5387ba663863"},
  "art/guardians/boneabbot.png": {"size": [768, 320], "drawn": "747a014f5abe"},
  "art/guardians/drownedregent.png": {"size": [768, 320], "drawn": "ce27f61aece7"},
  "art/guardians/emberwyrm.png": {"size": [768, 320], "drawn": "9880434125a7"},
