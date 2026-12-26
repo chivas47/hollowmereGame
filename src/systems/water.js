@@ -13,7 +13,7 @@ import { ICE } from '../data/fish.js';
 import { underSky, seasonIn } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
-import { openWater, isPond } from '../render/ponds.js';   // 227
+import { openWater, isPond, pondRipple } from '../render/ponds.js';   // 227
 import { seaRuns } from '../render/sea.js';   // 233
 import { r, rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
@@ -91,7 +91,7 @@ function reflect(c, wd, t, calm) {
 
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
-  const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
+  const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : pondRipple(mapNow()) || PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
   const n = light() ? 1 : WATER.ripples;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;

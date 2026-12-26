@@ -19,6 +19,7 @@ await page.goto('http://game.local/index.html');
 await page.waitForTimeout(1500);
 const out = await page.evaluate(async () => {
   const { PROP_ART } = await import('/src/render/tiles.js');
+  const { tussockKind } = await import('/src/render/briarwild.js');
   const { YARD_PARTS } = await import('/src/render/graveyard.js');
   const { PIECES_SHEET } = await import('/src/data/sprites.js');
   const { WATER, BRIDGE_H, BRIDGE_V } = await import('/src/data/hollow.js');
@@ -36,9 +37,9 @@ const out = await page.evaluate(async () => {
     return m;
   };
   const draw = (t, x, y, ch = t, open = null) => paint(t, x, y, grid(ch, x, y, open));
-  const paint = (t, x, y, m) => {
+  const paint = (t, x, y, m, snow = false) => {
     g.clearRect(0, 0, 16, 16); g.save(); g.translate(-x * 16, -y * 16);
-    PROP_ART[t](g, x, y, { season: 'Summer', snow: false, grid: m, theme: t === TILE.sister ? 'vault' : undefined });
+    PROP_ART[t](g, x, y, { season: snow ? 'Winter' : 'Summer', snow, grid: m, theme: t === TILE.sister ? 'vault' : undefined });
     g.restore();
     return Array.from(g.getImageData(0, 0, 16, 16).data);
   };
@@ -65,8 +66,6 @@ const out = await page.evaluate(async () => {
     if (n === 'hedgeUp') return draw('ħ', 5, 5, 'ħ', 'down');
     if (n === 'hedgeDown') return draw('ħ', 5, 5, 'ħ', 'up');
     if (PROP_ART[n]) return draw(n, 5, 5);
-    if ((m = n.match(/^water(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(WATER, x, y, WATER, m[2] ? 'up' : null); }
-    if ((m = n.match(/^flood(\d)(e?)$/))) { const [x, y] = at(+m[1]); return draw(FLOOD, x, y, FLOOD, m[2] ? 'up' : null); }
     if (n === 'bridgeH') return over(n, (x, y) => draw(BRIDGE_H, x, y, WATER), (x, y) => draw(WATER, x, y));
     if (n === 'bridgeV') return over(n, (x, y) => draw(BRIDGE_V, x, y, WATER), (x, y) => draw(WATER, x, y));
     if (n === 'bubbles') return over(n, (x, y) => draw(POOL, x, y, WATER), (x, y) => draw(WATER, x, y));
@@ -75,7 +74,7 @@ const out = await page.evaluate(async () => {
     if (n === 'giving') return over(n, (x, y) => draw(SINKING, x, y, SAND), (x, y) => draw(SAND, x, y));
     if (n === 'sinkhole') return over(n, (x, y) => draw(SINKHOLE, x, y, SAND), (x, y) => draw(SAND, x, y));
     if ((m = n.match(/^slag(\d)$/))) return draw(COOLED, ...at(+m[1]));
-    if ((m = n.match(/^tussock(\d)$/))) return draw('ᛒ', ...at(+m[1]));
+    if ((m = n.match(/^tussock(\d)(s?)$/))) { const x = [...Array(40).keys()].find((i) => tussockKind(i, 5) === +m[1]); return paint('ᛒ', x, 5, grid('ᛒ', x, 5), !!m[2]); }   // 314
     if (YARD_PARTS[n]) { g.clearRect(0, 0, 16, 16); YARD_PARTS[n](g, 0, 0); return Array.from(g.getImageData(0, 0, 16, 16).data); }   // 272
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));

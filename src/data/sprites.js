@@ -173,9 +173,10 @@ const four = (k, end = '') => [0, 1, 2, 3].map((v) => `${k}${v}${end}`);
 export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
   'ħ', 'hedgeUp', 'hedgeDown', 'hedgeBoth', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
-  ...four('water'), ...four('water', 'e'), ...four('flood'), ...four('flood', 'e'), 'bridgeH', 'bridgeV', 'bubbles',
+  'bridgeH', 'bridgeV', 'bubbles',   // over still water, which is drawn whole (314: render/caveSheets.js)
   ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
-  'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ', ...four('tussock'),   // 203
+  'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ',    // 203
+  ...['', 's'].flatMap((s) => [0, 1, 2, 3, 4, 5].map((n) => `tussock${n}${s}`)),   // 314: render/briarwild.js HUMPS, s: under snow
   'ᛇ', 'ᛉ', 'ᚺ', 'ᛊ', 'ᚾ', 'ᛟ', 'ᛁ', 'ᛃ', 'ᛚ', 'ᛞ', 'ᚷ', ...four('mound'), ...four('flags'), 'ᛖ', 'ᚢ', 'ᛈ', 'ᛋ', 'ᚠ',   // 204
   ...four('slag'), ...four('crumble'), ...four('bones'), ...four('ledge'), 'pit00', 'pit01', 'pit10', 'pit11', 'pit20', 'pit21',
   'ɤ', 'flagsEdge1', 'flagsEdge2', 'flagsEdge3', 'flagsEdge4', 'flagsEdge5', 'flagsEdge6', 'flagsEdge7', 'flagsEdge8', 'flagsEdge9', 'flagsEdge10', 'flagsEdge11', 'flagsEdge12', 'flagsEdge13', 'flagsEdge14', 'flagsEdge15', 'railUp', 'railDown', 'railLeft', 'railRight', 'railPost', 'ψ', 'ʇ',   // 272

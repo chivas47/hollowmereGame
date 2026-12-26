@@ -18,7 +18,7 @@ import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
 import { ITEMS } from '../data/items.js';
-import { drawTussocks, drawMurk, drawRoot } from '../render/briarwild.js';
+import { drawTussocks, drawRoot } from '../render/briarwild.js';
 import { TILE } from '../data/tiles.js';
 
 const ID = B.map, SAP = ['#8a2f3a', '#c05a5a', '#3f5a2a'];
@@ -221,7 +221,6 @@ addWorldUpdater((dt) => {
 });
 addLayer(9, (c) => {
   if (mapNow() !== ID || !G.S?.dusk?.briar) return;
-  drawMurk(c, B.fen.water);
   for (const k of ROOT_KEYS) if (!cut(k)) drawRoot(c, ROOTS[k].at, motion.shake ? 0.5 + 0.5 * Math.sin(run.t * 3) : 0.5);   // still with screen shake off (the reduced-motion choice)
   if (run.sinking.size) drawTussocks(c, run.sinking, run.t, B.fen.sink);
 });
