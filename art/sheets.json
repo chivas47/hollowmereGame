@@ -97,6 +97,7 @@
  "assets/sprites/pieces.png": {"size": [2352, 16], "drawn": "9496adc286ba"},
  "assets/sprites/placed.png": {"size": [752, 48], "drawn": "3b5e711201a2"},
  "assets/sprites/props.png": {"size": [368, 16], "drawn": "79001eeb02ed"},
+ "assets/sprites/quarry-floor.png": {"size": [384, 512], "drawn": "67377c5f6df7"},
  "assets/sprites/ranch-fence.png": {"size": [160, 16], "drawn": "27aa6c36e67e"},
  "assets/sprites/room-attic.png": {"size": [384, 256], "drawn": "1ff8423ec3b2"},
  "assets/sprites/room-cave.png": {"size": [384, 256], "drawn": "2fc95803d4f8"},

@@ -142,6 +142,10 @@ Four ordinary pictures in `assets/sprites/`, full colour and drawn as painted. P
 
 `tools/sprites/dunes_land.py` drew the first ones and keeps any you have painted since. How round the ridges are, how tall their storeys stand and what lies on them: `src/data/dunesLand.js`.
 
+## The quarry's floor (roadmap 315)
+
+`assets/sprites/quarry-floor.png`, 384 x 512, full colour and drawn as painted: the whole pit as you see it, 24 x 16 tiles, and under it the same in winter. The outer 16 px lie under the rock walls, except at the gate (rows 112 to 127 on the left). Rocks stand on it anywhere and the farmer walks all of it, so leave out what looks solid. Paint over it, keep the canvas size, run `build_art.py`. `tools/sprites/quarry_floor.py` drew the first one and keeps any you have painted since.
+
 ## The Dunes' landmarks (roadmap 277)
 
 Five more pictures of the same kind. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
