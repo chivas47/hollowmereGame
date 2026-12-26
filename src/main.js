@@ -1,6 +1,6 @@
 // Entry point. Importing a system registers it; remove an import to switch a feature off.
 import { G } from './core/game.js';
-import { emit, changed, onAny } from './core/events.js';
+import { emit, changed, on, onAny } from './core/events.js';
 import { runUpdaters } from './core/registry.js';
 import { load, merge } from './core/state.js';
 import { draw } from './render/renderer.js';
@@ -250,6 +250,7 @@ import { $ } from './ui/dom.js';
 import { openTitle, closeTitle } from './ui/title.js';   // v271 (89b)
 import { preloadSheets } from './render/sheets.js';
 import { SHEET_FILES, SHEETS_LATE } from './data/sprites.js';
+import { freeShutIn } from './systems/world.js';
 
 const canvas = $('#game'), ctx = canvas.getContext('2d', { alpha: false }), pace = pacer();   // 308: nothing shows through the field, so nothing need be blended under it
 let last = 0, stale = true;
@@ -258,6 +259,7 @@ let last = 0, stale = true;
 // the dialog. A dialog with work to show (the equipment screen) no longer competes with the world for each frame.
 onAny(() => { stale = true; });
 addEventListener('resize', () => { stale = true; });
+on('game:loaded', () => { freeShutIn(G.S); freeShutIn(G.S.partner?.at); });   // 304: after every system's own, so the maps stand as they will be played
 
 function frame(t) {
   requestAnimationFrame(frame);   // first, so an error below costs one frame, never the game (core/registry.js guarded)

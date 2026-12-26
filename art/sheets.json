@@ -50,6 +50,8 @@
  "assets/sprites/dunes-vault.png": {"size": [256, 176], "drawn": "57dbc2d1bb0d"},
  "assets/sprites/dunes-wagon.png": {"size": [288, 64], "drawn": "e3259cea58b3"},
  "assets/sprites/dusk.png": {"size": [432, 32], "drawn": null},
+ "assets/sprites/falls-rock.png": {"size": [640, 192], "drawn": "3a8484d89fa5"},
+ "assets/sprites/falls-water.png": {"size": [192, 96], "drawn": "c53fc9d69ecc"},
  "assets/sprites/fences.png": {"size": [256, 36], "drawn": "28a873d95cdb"},
  "assets/sprites/fixtures.png": {"size": [96, 16], "drawn": "6ae28512f93a"},
  "assets/sprites/floors.png": {"size": [192, 16], "drawn": "d8bae285f450"},

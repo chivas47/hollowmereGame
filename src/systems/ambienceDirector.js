@@ -6,7 +6,8 @@ import { T } from '../core/constants.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { underSky, seasonIn, skyIn } from '../data/weather.js';
-import { AMBIENCE, WATERFALLS, CRACKLE_RANGE } from '../data/atmosphere.js';
+import { WATERFALLS } from '../data/falls.js';
+import { AMBIENCE, CRACKLE_RANGE } from '../data/atmosphere.js';
 import { BED_RULES, CALL_RULES } from '../data/ambience.js';
 import { timeOf } from '../data/musicTracks.js';
 

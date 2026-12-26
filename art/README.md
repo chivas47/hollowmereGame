@@ -153,6 +153,19 @@ Five more pictures of the same kind. Paint over them, keep the canvas size, run 
 
 Each stands on one point of its cell, `foot` in `MARKS` (`src/data/dunesLand.js`): keep its base there, or move the number with it. The sand against its foot is part of the picture; the shadow on the ground is not. Whoever walks behind one is seen through it, read off the painted pixels themselves. `tools/sprites/dunes_marks.py` drew the first ones and keeps any you have painted since.
 
+## The falls (roadmap 304)
+
+Cragmoor's falls, the hidden grove's and the island's share one water; the first two have painted rock. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+| File | What it holds |
+| --- | --- |
+| `falls-rock.png` | 640 x 192, cells of 160 x 96: Cragmoor's crag, then the grove's bank; spring, summer, autumn, winter. The top of the cell is the edge of the map |
+| `falls-water.png` | 192 x 96. On top four strips of 32 x 64: the falling water, the bright threads that slide faster over it, then both for winter. Under them the foam where it lands, 48 x 16, four frames, then four for winter |
+
+- **Leave the gap open:** the water shows through x 64 to 96 of each rock. What you paint in the gap stands in front of the water, as the two teeth of rock do.
+- **The strips run on:** the bottom row of a strip meets its top row as it slides, so paint across that seam.
+- **Where the rock is solid** is in `src/data/falls.js` (`ROCKS`), with how far the water drops. The island's cliff is on `isle.png`.
+
 ## The farm's rooms (roadmap 304)
 
 The greenhouse, the farm cave, the shrine, the attic and the shed are each one picture. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.

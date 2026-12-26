@@ -277,8 +277,8 @@ export function drawFig(c, x, y, lean = 0) {
 }
 
 // ---- the falls ----
-// The rock they come over, 8 tiles wide with the water's notch in the middle; the water itself moves (drawFalls).
-export const FALLS = { w: 128, h: 58, notch: [48, 80] };
+// The rock they come over, 8 tiles wide with the water's notch in the middle; the water itself moves (render/falls.js).
+const FALLS = { w: 128, h: 58, notch: [48, 80] };
 art('cliff', FALLS.w, FALLS.h, (b) => {
   const [n0, n1] = FALLS.notch, W = ['#33383a', '#4c5350', '#6b7068', '#8d8f80', '#b0ae98', '#ccc8b0'], foot = (x) => 44 + Math.round(Math.sin(x * 0.21) * 3 + Math.sin(x * 0.53) * 2) - (Math.abs(x - 64) > 46 ? Math.round((Math.abs(x - 64) - 46) * 0.9) : 0);
   facets(b, [0, 0, 127, 52], (x, y) => y < foot(x) && !(x >= n0 && x < n1 && y > 2), W, { seed: 5, size: 9, bias: 0.3 });
@@ -287,20 +287,7 @@ art('cliff', FALLS.w, FALLS.h, (b) => {
   moss(b, [[8, 3, 8], [26, 5, 9], [42, 3, 7], [90, 4, 9], [108, 3, 9], [122, 5, 7], [44, 30, 4], [84, 24, 4], [30, 40, 5], [98, 42, 5]], 12);
   for (const [x, y, d] of [[44, 12, -1], [84, 10, 1], [40, 26, -1], [88, 30, 1], [18, 14, 1], [110, 16, -1]]) for (const k of [-1, 0, 1]) leaf(b, [x, y], [x + d * 3 + k * 3, y - 3], [x + d * 5 + k * 5, y + 4], 1.8, MOSS.concat('#b4d880'), { split: 4, deep: 0.2 });
 });
-// t: seconds, for the water.
-export function drawFalls(c, X, Y, t) {
-  const [n0, n1] = FALLS.notch, x0 = X + n0, w = n1 - n0, h = 50;
-  r(c, x0, Y, w, h, '#3f7fae');
-  for (let i = 0; i < w; i += 2) {
-    const v = rng(i * 53 + 7)(), fast = 46 + v * 40; r(c, x0 + i, Y, 2, h, ['#4b8dbb', '#5c9fca', '#427fae', '#6fb0d6'][Math.floor(v * 4)]);
-    for (let k = 0; k < 3; k++) { const y = ((t * fast + v * 97 + k * 19) % (h + 8)) - 8, a = Math.max(0, y), z = Math.min(h, y + 6 + v * 7); if (z > a) r(c, x0 + i, Y + (a | 0), 1, Math.ceil(z - a), k ? '#a8d4ec' : '#e4f4fc'); }
-  }
-  r(c, x0, Y, w, 3, '#8cc4e2'); r(c, x0, Y, w, 1, '#d6eefa');
-  put(c, 'cliff', X, Y);
-  for (let i = 0; i < 20; i++) { const v = rng(i * 91 + 3)(), k = (t * (0.7 + v * 0.6) + v * 9) % 1, s = 3 + Math.round((1 - k) * 3); c.globalAlpha = 0.75 * (1 - k); r(c, Math.round(x0 + (i / 19) * w - 3 + (v - 0.5) * 6), Math.round(Y + h - 1 - k * 7 * v), s, s - 1, '#f2fafe'); }   // spray
-  c.globalAlpha = 0.6; for (let i = 0; i < 3; i++) { const k = (t * 0.4 + i / 3) % 1; c.globalAlpha = 0.6 * (1 - k); r(c, Math.round(x0 - k * 7), Math.round(Y + h + 1 + k * 9), Math.round(w + k * 14), 1, '#d6eefa'); }
-  c.globalAlpha = 1;
-}
+export const CLIFF_GAP = FALLS.notch[0], drawIsleCliff = (c, X, Y) => put(c, 'cliff', X, Y);
 
 // ---- the landing ----
 art('crag', 60, 34, (b) => {   // the way up the Smoke Peak

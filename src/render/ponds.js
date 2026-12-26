@@ -5,7 +5,7 @@
 import { T } from '../core/constants.js';
 import { drain } from '../core/slices.js';
 import { MAPS } from '../data/maps.js';
-import { WATERFALLS } from '../data/atmosphere.js';
+import { WATERFALLS } from '../data/falls.js';
 import { ICE } from '../data/fish.js';
 import { PIER } from '../data/beach.js';
 import { FOOTBRIDGE } from '../data/scenery.js';

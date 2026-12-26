@@ -133,7 +133,7 @@ export const TILES = {
   pilotGateOpen: { t: 'ᚬ', what: 'the same, open', under: 'path' },
   pilotCache: { t: 'ᚭ', what: "the pilots' chest in the court", solid: true, under: 'path' },
   isleDecor: { t: 'ᚯ', what: 'old stones in the jungle and at the dig (data/isle.js DECOR)', solid: true, under: 'grass:31' },
-  fallsCliff: { t: 'ᚰ', what: "rock round the island's falls and the Smoke Peak's foot", solid: true, under: 'grass:31' },
+  fallsCliff: { t: 'ᚰ', what: "rock round the falls (data/falls.js) and the Smoke Peak's foot", solid: true, under: 'grass:31' },
   isleCamp: { t: 'ᚮ', what: "Rook's father's camp: pegs and a pole, then the hut and its hammock", solid: true, under: 'grass:31' },
 
   // Indoors

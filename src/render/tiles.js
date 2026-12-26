@@ -637,11 +637,14 @@ function sideBench(g, x, y, right) {
   r(g, X + 4, Y + 9, 10, 1, '#8a5a32'); r(g, X + 7, Y + 7, 1, 1, '#e0b875');
   g.restore();
 }
-// v166: Tamsin's pens: fence rails round the box, grazed grass (data/maps.js RANCH_PEN); v276: her animals are
+// v166: Tamsin's pens: fence rails round the box on the village's own grass (304), trodden bare in places, straw about
+// (data/maps.js RANCH_PEN); v276: her animals are
 // entities now (systems/pen.js, render/wildlife.js).
 function pen(g, x, y, p) {
   const X = x * T, Y = y * T, [x0, y0, x1, y1] = RANCH_PEN.box, rail = '#8a5a32', post = '#5c371e';
-  r(g, X, Y, T, T, p?.snow ? '#e6e2d6' : '#7a9a52');
+  const R = rng(x * 71 + y * 389), worn = p?.snow ? 'rgba(150,140,130,.22)' : 'rgba(122,88,48,.3)';
+  for (let i = 0; i < 3; i++) { const w = 5 + (R() * 6 | 0), a = X + (R() * (T - w) | 0), b = Y + 2 + (R() * 9 | 0); r(g, a + 1, b, w - 2, 1, worn); r(g, a, b + 1, w, 2, worn); r(g, a + 2, b + 3, w - 3, 1, worn); }
+  for (let i = 0; i < 3; i++) r(g, X + (R() * 13 | 0), Y + (R() * 14 | 0), 2 + (R() * 2 | 0), 1, i % 2 ? '#d8b860' : '#b8923e');
   let piece = '';
   if (y === y0) piece = x === x0 ? 'top-left' : x === x1 ? 'top-right' : x % 2 ? 'top-a' : 'top-b';
   else if (y === y1) piece = x === x0 ? 'bottom-left' : x === x1 ? 'bottom-right' : x % 2 ? 'bottom-a' : 'bottom-b';
@@ -876,7 +879,8 @@ export const PROP_ART = {
   ...ISLE_ART,   // 271
   ...SCENERY_ART,   // v195: bushes, boulders, stumps, woodpiles, hay, barrels, planters (render/scenery.js)
 };
-// The ground under each prop: a cave's floor or wall, grass (with the salt its blades and flowers use) or sand.
+// The ground under each prop: a cave's floor or wall, or water. Grass, path and sand are there already: out of doors the
+// ground is painted first (304: render/ground.js), so nothing brings a square of its own.
 // Props not listed draw their whole tile, or sit on whatever the map has there (the ladder down, mine rocks).
 export const PROP_GROUND = tilesWith('under');   // 238: data/tiles.js
 function propGround(t, g, x, y, p) {
@@ -884,10 +888,7 @@ function propGround(t, g, x, y, p) {
   if (t === TILE.altar && p.theme === 'peak') return drawCaveFloor(g, x, y, p);   // the summit's altar is a chest
   if (k === 'wall') caveWall(g, x, y, p);
   else if (k === 'floor') drawCaveFloor(g, x, y, t === TILE.crate ? undefined : p);   // the farm cave's crate: always rock
-  else if (k === 'sand') drawSand(g, x, y, p);
   else if (k === 'water') drawWater(g, x, y, p);
-  else if (k === 'path') drawPath(g, x, y, p);
-  else if (k) drawGrass(g, x, y, p, +k.split(':')[1]);
 }
 // v95: props that change with the place or the season: which variant a tile shows (VARIANTS_SHEET.order keys).
 const snowy = (x, y, p) => (p.snow ? 'snow' : '');

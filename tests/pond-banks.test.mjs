@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS } from '../src/data/maps.js';
 import { ICE_HOLE } from '../src/data/fish.js';
-import { WATERFALLS } from '../src/data/atmosphere.js';
+import { WATERFALLS } from '../src/data/falls.js';
 import { pondsIn, shapesOf, isPond, openWater } from '../src/render/ponds.js';
 
 const T = 16, WITH = Object.keys(MAPS).filter((id) => MAPS[id].ponds);

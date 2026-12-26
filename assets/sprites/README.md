@@ -165,6 +165,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 416 x 140, 144 x 48, 480 x 176, 160 x 72, 288 x 64 (roadmap 277). The Dunes' landmarks, painted directly: what each cell is, `art/README.md`, "The Dunes' landmarks". Layout: `MARKS` in `src/data/dunesLand.js`; drawn by `src/render/dunesMarks.js`. First drafts: `tools/sprites/dunes_marks.py`.
 
+## falls-rock.png, falls-water.png
+
+The falls (roadmap 304): the rock in four seasons, 640 x 192 (160 x 96 cells), and the water and foam, 192 x 96 (`ROCK_SHEET`, `WATER_SHEET` in `src/data/falls.js`). What each holds: `art/README.md`, "The falls". First drawn by `tools/sprites/falls.py`. Original art.
+
 ## room-*.png
 
 The farm's painted rooms (roadmap 304): five of 384 x 256, `room-stands.png` 384 x 168 (32 x 56 cells, `STANDS_SHEET` in `src/data/roomPictures.js`) and `room-sun.png` 384 x 1280. What each holds: `art/README.md`, "The farm's rooms".

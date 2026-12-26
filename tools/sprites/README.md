@@ -13,6 +13,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | dunes-sand, -rock, -palms, -bits .png | `python3 tools/sprites/dunes_land.py [sand rock palms bits]` (roadmap 273: first drafts; painted by hand after, `art/README.md`) |
 | dunes-gate, -ruins, -ribs, -sisters, -wagon .png | `python3 tools/sprites/dunes_marks.py [gate ruins ribs sisters wagon]` (roadmap 277: first drafts; painted by hand after, `art/README.md`) |
 | room-greenhouse, -cave, -shrine, -attic, -shed, -stands, -sun .png | `python3 tools/sprites/farm_rooms.py [greenhouse cave shrine attic shed stands sun]` (roadmap 304: first drafts; painted by hand after, `art/README.md`) |
+| falls-rock.png, falls-water.png | `python3 tools/sprites/falls.py [rock water]` (roadmap 304: first drafts; painted by hand after, `art/README.md`) |
 | dunes-vault, -sun .png | `python3 tools/sprites/dunes_vault.py [vault sun]` (roadmap 278: first drafts; painted by hand after, `art/README.md`) |
 | ducks.png | `python3 tools/sprites/ducks.py assets/sprites/ducks.png [preview.png]` (roadmap 215: letter grids, shaded and outlined as the birds) |
 | penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
