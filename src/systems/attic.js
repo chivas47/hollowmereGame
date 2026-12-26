@@ -13,7 +13,7 @@ export const hasAttic = () => !!G.S.house?.renos?.includes('attic');
 
 function climb(to) {
   placePlayer(to.map, to.x, to.y, to.dir);
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', to.map);
   notify(to.map === 'attic' ? 'Attic' : 'Farmhouse');
 }

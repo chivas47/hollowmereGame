@@ -50,7 +50,7 @@ export const collected = (S = me()) => ({ owned: S.house.owned.filter((k) => FUR
 
 export function enterHouse() {
   placePlayer('house', 11, 11, 'up');
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', 'house');
   notify(MAPS.house.name);
   changed();

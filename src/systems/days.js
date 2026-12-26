@@ -8,8 +8,15 @@ import { emit, changed } from '../core/events.js';
 import { dateParts } from '../core/time.js';
 import { save } from '../core/state.js';
 import { MAPS } from '../data/maps.js';
-import { placePlayer, mover } from './world.js';
+import { placePlayer, mover, blocked, nearestOpen, BOX } from './world.js';
 import { settle } from '../core/landing.js';
+
+// 311: what the morning brings (the quarry's rocks) may land where a farmer who stayed up is standing: they step to the
+// nearest open ground.
+function stepAside(p) {
+  const at = MAPS[p.map] && nearestOpen(p.x, p.y, BOX, p.map, 4);
+  if (at) Object.assign(p, at);
+}
 
 // Roadmap 138a: awake: still up at 6 am, the day turns over around you: no energy back (only sleep restores it),
 // and you stay where you are, unless you are somewhere a new day resets (then you are home, as before).
@@ -29,7 +36,9 @@ export function sleep(passedOut, { awake = false } = {}) {
 
   const after = dateParts(S.day).season;
   if (after !== before) { report.newSeason = after; emit('season:changed', { from: before, to: after, report }); }
+  const clear = [G.S, G.P2].filter((p) => p && MAPS[p.map] && !blocked(p.x, p.y, BOX, p.map));
   emit('day:start', report);
+  for (const p of clear) stepAside(p);
   if (awake) { S.energy = keep.energy; S.hp = Math.min(keep.hp, S.maxHp); }   // day:start listeners top these up after a sleep
 
   if (stay) save({ night: true });
