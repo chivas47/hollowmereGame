@@ -23,11 +23,20 @@ def same_text(a, b, ignore=None):
     if ignore: t = [re.sub(ignore, '', x) for x in t]
     return t[0] == t[1]
 
+def walking(people):
+    """310: each frame of the walk has a foot off the ground or a stride: one that is the stand again reads as a pause"""
+    P = people.P; body = Image.open(people.BODY).convert('RGBA')
+    for view, row in P.ART_ROW.items():
+        cells = [P.cell(body, c, row).tobytes() for c in range(P.STEPS)]
+        for c in range(1, P.STEPS):
+            if cells[c] == cells[0]: sys.exit(f'art/person3/body.png: step {c} facing {view} is the same picture as standing still, so the walk stops for a moment there')
+
 def main():
     people = module('people')
     if people.pixels(people.BODY) != people.pixels(people.FITTED):   # 188: outfits and poses still drawn over an older body
         sys.exit('art/person3/body.png changed since the outfits and poses were fitted to it: run python3 tools/sprites/build_art.py')
     build_art.sizes()   # 267
+    walking(people)   # 310
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         try:

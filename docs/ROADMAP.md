@@ -903,7 +903,8 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 306 | Mine fixtures and children | polish | needs decision | Finds 190, 191. |
 | 307 | The game runs smoothly | polish | done ([#691](https://github.com/chivas47/hollowmereGame/pull/691)) | Nuno (26 December 2026): a full sweep for the causes of low frame rates and slow loading, no makeshift fixes. New: tools/perf.mjs measures it; the rules are in ARCHITECTURE.md, "Drawing speed". |
 | 308 | Smooth on phones with weak graphics | polish | done ([#691](https://github.com/chivas47/hollowmereGame/pull/691)) | Nuno (26 December 2026): make it even more efficient for phones without the greatest GPUs. An even frame rate on every screen, a Graphics setting that steps down by itself, small art drawn once. |
-| 309 | Walk on through a map's edge | polish | done | Nuno (26 December 2026): does the walk make the character stop while you keep walking? It did, at every map's edge and door, on the touch pad and a controller. |
+| 309 | Walk on through a map's edge | polish | done ([#693](https://github.com/chivas47/hollowmereGame/pull/693)) | Nuno (26 December 2026): does the walk make the character stop while you keep walking? It did, at every map's edge and door, on the touch pad and a controller. |
+| 310 | A clearer walk up and down | polish | done ([#693](https://github.com/chivas47/hollowmereGame/pull/693)) | Nuno (26 December 2026): redraw the up and down walk. Every second frame was the stand again and a foot rose one pixel, so people seemed to glide or hesitate. |
 
 ## The walk and the side view (December 2026)
 
