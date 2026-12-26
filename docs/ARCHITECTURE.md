@@ -306,7 +306,7 @@ src/
     bossFights.js     294: addBossFight(fn), bossFight(map): the fight with a named foe under way, whoever runs it (lairs.js, sunstair.js); the HUD panel, music, guide and tips ask here, so a new kind of boss gets them all by registering
     lairMood.js       264: how a guardian's room feels: its entrance, the shudder as a stage begins, its fall, the room's light, wash (92) and air (96); draws and sounds only, from data/lairs.js mood
     gait.js           242: a kind's gait in play, pure but for a WeakMap (never saved): walk(m, moving, dt) (its pace, turn and v243 stomp this step; it always gains its speed on its goal, however it bends), pose(m) (walk cycle by distance covered, lean, rise; read by the drawing), rest(m) (a pause while wandering), push(k, dt) (knockback, the same at any frame rate)
-    placeables.js     kit slot, placing/picking up crafted objects ('Y' tiles); 298: each stands as an entity with a shadow as big as its art; alight(p), placedLights() (lanterns after dark, fires at work) for nightlights.js and indoors.js; HOLDS (what a kind holds, drawn with it: a pot's crop); 137b: hangs(kind), onWall(map, x, y), pieces that hang on a wall (the grid keeps its wall; back to the kit when a renovation opens it)
+    placeables.js     kit slot, placing/picking up crafted objects ('Y' tiles); 298: each stands as an entity with a shadow as big as its art; alight(p), placedLights() (lanterns after dark, fires at work) for nightlights.js and indoors.js; HOLDS (what a kind holds, drawn with it: a pot's crop); madeCards() (299: what the machines in view show over them); 137b: hangs(kind), onWall(map, x, y), pieces that hang on a wall (the grid keeps its wall; back to the kit when a renovation opens it)
     crafting.js       craft(): gold + materials -> kit
     sprinklers.js     water soil on day:start and on placement
     artisan.js        load / collect machines, overnight processing; v338: flowerNear (a bee box's flower honey)
@@ -384,6 +384,7 @@ src/
     holding.js        drawHeldPose(): paints the held object and its grip (the player's and partner's tools); animated objects draw the grip inside their transform. 134a: handsOf(look, dir, moving, walkT), where the sprite's hands are this frame (PERSON.hands). 189: armsOf, drawArm, drawFist, foldArm: the arms that swing a weapon
     doings.js         v147: drawDoing(c, px, py, dir, kind, t, look, { layer, moving, walkT }), the props (v191: letter-row sprites over one shared PAL) neighbours hold or set down (DOING_KINDS). 134a: each held prop marks its grips; heldParts() moves it to the sprite's real hand, closes a hand over each grip with a sleeve reaching when needed, draws it behind the body facing away (layer 'behind', before the person); worn doings (the satchel) are the look's gear
     weatherwear.js    134d: drawUmbrella (shaft from the umbrella pose's hand, PERSON.poseHands, the fist closed over it and a hooked handle below; from the side the fist is in front of the chest and the shaft rises along the front of the face; walking it bobs with the body, walkSink; canopy between hand and head, drops bouncing off), drawBreath; 134e: drawSplash (a child's step in rain); 134g: drawUmbrella's toward (leaning and wider over a friend sharing it); drawn over the person by systems/npcs.js
+    madeCard.js       299: drawMadeCard(c, middle, top, item, a), the small paper card with an item's picture over a machine
     neighbourTalk.js  134g: drawSaying(c, x, bottom, text), a small speech card wrapped to the line's width
     bodyLanguage.js   134f: idlePose(kind, k, dir) -> { dir, act, rise, step, tilt }, standing(pose, lean, breath) (drawPerson's upper/rise/step) (a look turns the body; a stretch or watch is a sheet pose), drawIdle (a yawn's mouth and shut eyes; 180h a whistle), waveAct(k); 180h drawFace(c, px, py, dir, look, kind, k), faceLift
     icons.js          16x16 hotbar icons
@@ -668,6 +669,7 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 96 | caveMood.js | A cave band's embers, spores and crystal twinkles: their own light, over the dark (roadmap 161) |
 | 97 | festivals.js | Lantern halos over a festival (art) |
 | 1000+ | atmosphere.js | Fireflies (over the light pass) |
+| 1000 | placeables.js | 299: the card over a machine: what it made once ready, what it is making while you face it (madeCards(), render/madeCard.js) |
 | 1001 | nightlights.js | Lit window glass and lamp heads, over the dark (v105) |
 | 1001 | guide.js | The guided first day's arrow on the spot to go to (v308) |
 | 1001 | tips.js | A first-time tip's arrow (the Anvil, the shipping bin) (v311) |

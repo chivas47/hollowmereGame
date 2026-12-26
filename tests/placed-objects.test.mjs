@@ -4,13 +4,15 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
 import { collectEntities } from '../src/core/registry.js';
-import { PLACEABLES } from '../src/data/crafting.js';
+import { PLACEABLES, MACHINES } from '../src/data/crafting.js';
 import { CROPS } from '../src/data/crops.js';
+import { ITEMS } from '../src/data/items.js';
+import { ITEM_KIND } from '../src/data/bag.js';
 import '../src/systems/gardenpots.js';
 import { PLACED_SHEET } from '../src/data/sprites.js';
 import { PLACED_SIZES } from '../src/data/placedSizes.js';
 import { NIGHT_LIGHTS } from '../src/data/atmosphere.js';
-import { alight, placedLights } from '../src/systems/placeables.js';
+import { alight, placedLights, madeCards } from '../src/systems/placeables.js';
 import { outdoorLights } from '../src/systems/nightlights.js';
 import { placePlayer } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
@@ -80,4 +82,22 @@ test('a tall machine goes see-through while the farmer is behind it, a low one a
   assert.equal(fade('loom', 8), true);
   assert.equal(fade('loom', 10), false);
   assert.equal(fade('sprinkler', 8), false);
+});
+
+test('a ready machine shows what it made, one at work only while you face it, an empty one nothing', () => {
+  freshFarm();
+  placePlayer('farm', 10, 10, 'up');
+  G.S.placed = { '10,9': { kind: 'crock', item: 'copperbar', nights: 2 }, '12,9': { kind: 'furnace', item: 'copperbar', nights: 0 }, '13,9': { kind: 'kiln', item: 'copperbar', nights: 1 }, '14,9': { kind: 'loom', item: null, nights: 0 }, 'greenhouse:12,9': { kind: 'furnace', item: 'copperbar', nights: 0 } };
+  const seen = () => madeCards().map((m) => [Math.floor(m.x / T), m.ready]);
+  assert.deepEqual(seen(), [[10, false], [12, true]]);
+  G.S.dir = 'down';
+  assert.deepEqual(seen(), [[12, true]]);
+  assert.equal(madeCards()[0].y, 9 * T + 14 - PLACED_SIZES.furnace[1], 'over its top');
+});
+
+test('everything a machine can make has a picture for its card', () => {
+  for (const [kind, m] of Object.entries(MACHINES)) {
+    const made = [...Object.keys(ITEMS).filter((k) => m.accepts(k)).map((k) => m.product(k)), ...(m.auto ? [m.auto.item] : [])];
+    for (const k of made) assert.ok(k.startsWith('seed:') ? CROPS[k.slice(5)] : ITEM_KIND[k], `${kind}: ${k}`);
+  }
 });

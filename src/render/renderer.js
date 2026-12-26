@@ -1,7 +1,7 @@
 // Composes a frame: cached background, ground layers, facing outline, y-sorted entities, then the
 // layers above them (the light pass among them, at data/lighting.js LIGHT_Z: systems/lighting.js).
 import { G, mapNow } from '../core/game.js';
-import { T, DIRS } from '../core/constants.js';
+import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { drawLayers, collectEntities, drawEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
@@ -10,7 +10,7 @@ import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
 import { drawQuarryWall } from './quarryWall.js';
 import { drawGrass, drawPath, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawHouseTile, drawTerrain, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { drawBuilding, coveredTiles } from './buildings.js';
-import { facing, tileAt } from '../systems/world.js';
+import { facingOf, tileAt } from '../systems/world.js';
 import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
@@ -277,12 +277,6 @@ export function draw(c) {
 
 // v307: the outline only for tools that need a precise tile (data/reach.js).
 const OUTLINE = new Set(REACH.outline);
-// The tile the farmer a view follows is facing.
-function facingOf(p) {
-  if (p === G.S) return G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
-  const [dx, dy] = DIRS[p.dir];
-  return { tx: Math.floor(p.x / T) + dx, ty: Math.floor((p.y - 2) / T) + dy };
-}
 
 function drawWorld(c) {
   const sk = G.shake;   // v74: screen shake (systems/animation.js)
