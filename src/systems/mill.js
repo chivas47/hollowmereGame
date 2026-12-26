@@ -45,7 +45,7 @@ on('day:end', (report) => {
 export function enterShed() {
   const i = SHED.inside;
   placePlayer('shed', i.x, i.y, i.dir);
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', 'shed');
   notify('Shed');
   changed();

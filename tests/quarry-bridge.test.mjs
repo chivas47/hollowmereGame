@@ -10,6 +10,8 @@ import { QUARRY_BRIDGE as B, BRIDGE_TILE, MENDED_TILE } from '../src/data/bridge
 import { RIVAL } from '../src/data/restoration.js';
 import { QUARRY, bridgeOpen, mendBridge, refillQuarry } from '../src/systems/quarry.js';
 import { buyRoom } from '../src/systems/restoration.js';
+import { sleep } from '../src/systems/days.js';
+import { blocked } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
 
 test('a new farm finds the bridge broken and no way into the quarry', () => {
@@ -68,4 +70,16 @@ test('a ravine runs down the mountain\'s east edge and the bridge is the only wa
     assert.ok(SOLID.has(g[y][B.x]));
   }
   assert.ok(SOLID.has(BRIDGE_TILE) && !SOLID.has(MENDED_TILE));
+});
+
+test('311: up all night in the quarry, no rock lands on you', () => {
+  for (let i = 0; i < 80; i++) {
+    freshFarm({ map: 'quarry' }); emit('game:loaded');
+    G.S.quarryRocks = {}; const x = 3 + (i % 5), y = 3 + (i % 3);
+    refillQuarry(); delete G.S.quarryRocks[`${x},${y}`]; emit('game:loaded');
+    Object.assign(G.S, { map: 'quarry', x: x * 16 + 8, y: y * 16 + 12, time: 1560 });
+    sleep(false, { awake: true });
+    assert.equal(G.S.map, 'quarry');
+    assert.ok(!blocked(G.S.x, G.S.y, undefined, 'quarry'), `morning ${i}: stuck in a rock`);
+  }
 });

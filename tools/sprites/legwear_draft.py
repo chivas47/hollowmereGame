@@ -62,9 +62,9 @@ def draw(s, im, view, dy, seated):
             elif q in arm and s['arms'] == 'puff': put(q, 'm' if q[1] == n + 1 else 'l')
             else: put(q, SHIRTS.SHADE[k])
     if facing:
-        for i, row in enumerate(s.get('front' if view == 'down' else 'back', ())):
+        for y, row in OUTFITS.torso(s.get('front' if view == 'down' else 'back', ()), n, w):
             for x, letter in enumerate(row, 7):
-                if (x, n + i) in cloth and (whole or n + i < w): put((x, n + i), letter)
+                if (x, y) in cloth and (whole or y < w): put((x, y), letter)
     elif whole or 'front' in s:
         rows = {y: [x for x, yy in cloth if yy == y] for y in range(n, w)}
         front = lambda y, d=0: (max(rows[y]) if sgn > 0 else min(rows[y])) - sgn * d

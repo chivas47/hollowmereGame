@@ -52,7 +52,8 @@ def reshape(px, t, collar, hips, view, seated):
                 if x in (CX - 1, CX): out[(x, y)] = c   # the middle doubled
         return out
     sgn = -1 if t == 'tall' else 1
-    chest, leg = collar + 2, hips + 1   # the rows doubled or taken out
+    # the rows doubled or taken out; 310: on a step's short torso the foot is up in the second leg row, so the first goes
+    chest, leg = collar + 2, hips + (hips - collar >= 5)
     cut = [chest, chest + 1] if seated else [chest, leg]   # seated, two torso rows: the head moves as far either way
     for (x, y), c in px.items():
         n = sum(1 for r in cut if y < r)   # how many cut rows are below this pixel: it moves that far

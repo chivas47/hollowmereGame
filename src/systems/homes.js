@@ -44,7 +44,7 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   const map = homeMap(id);
   const [ex, ey] = homeEntry(id);
   placePlayer(map, ex, ey, 'up');
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', map);
   notify(MAPS[map].name);
   changed();
