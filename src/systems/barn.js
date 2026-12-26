@@ -7,10 +7,13 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { BARN } from '../data/upgrades.js';
-import { drawAnimal, drawHeart } from '../render/sprites.js';
+import { drawHeart } from '../render/sprites.js';
+import { drawBeast } from '../render/beasts.js';
+import { newLife, live, frameOf } from './beastLife.js';
+import { heartOver } from '../data/beasts.js';
 import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
-import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
+import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, apart, pettedNote, handPetted } from './livestock.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
@@ -29,7 +32,8 @@ function syncHerd() {
   pen = now;
   while (herd.length < G.S.animals.length) {
     const p = randomYardPoint();
-    herd.push({ x: p.x, y: p.y, tx: p.x, ty: p.y, wait: Math.random() * 3, dir: 'left', moving: false });
+    const a = { x: p.x, y: p.y, wait: Math.random() * 3, dir: 'left', life: newLife() }, at = apart(pen, p, a, herd);
+    herd.push(Object.assign(a, { x: at.x, y: at.y, tx: at.x, ty: at.y }));
   }
   herd.length = G.S.animals.length;
 }
@@ -51,28 +55,30 @@ addUpdater((dt) => {
   if (!barnBuilt()) return;
   syncHerd();
   herd.forEach((a, i) => {
-    a.moving = false;
-    if (mapNow() === pen.map && Math.hypot(me().x - a.x, me().y - a.y) < 24) return;   // hold still to be petted
+    const near = mapNow() === pen.map && Math.hypot(me().x - a.x, me().y - a.y) < 24, kind = G.S.animals[i].kind;
+    if (near || a.wait > 0) live(a.life, kind, dt, { near, wait: near ? Infinity : a.wait, time: G.S.time });
+    if (near) return;   // hold still to be petted
     if (a.wait > 0) { a.wait -= dt; return; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
     if (d < 1) {   // 146: where next and how long first, by temperament
-      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, me().x, me().y);
+      const w = G.S.animals[i] ? wander(G.S.animals[i]) : { wait: 1, near: 0 }, near = mapNow() === pen.map ? w.near : 0;
+      const to = wanderPoint(pen, near, me().x, me().y), p = near ? to : apart(pen, to, a, herd);
       a.tx = p.x; a.ty = p.y; a.wait = (2 + Math.random() * 4) * w.wait; return;
     }
     const step = Math.min(d, SPEED * dt);
     a.x += (dx / d) * step; a.y += (dy / d) * step;
     if (Math.abs(dx) > 0.5) a.dir = dx < 0 ? 'left' : 'right';
-    a.moving = true;
+    live(a.life, kind, dt, { moved: step });
   });
 });
 
 addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) => ({
   y: a.y,
-  shadow: casterOf('animal', a.x, a.y),
+  shadow: casterOf(G.S.animals[i]?.kind || 'cow', a.x, a.y),
   draw: (c) => {
     const st = G.S.animals[i]; if (!st) return;
-    drawAnimal(c, a.x, a.y, a.dir, a.moving, st.kind);
-    if (st.pet !== G.S.day) drawHeart(c, a.x, a.y - 2);
+    drawBeast(c, st.kind, a.x, a.y, a.dir === 'left', frameOf(a.life, st.kind));
+    if (st.pet !== G.S.day) drawHeart(c, a.x, heartOver(st.kind, a.y));
   },
 }))));
 

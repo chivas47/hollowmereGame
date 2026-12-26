@@ -11,7 +11,10 @@ import { MAPS } from '../data/maps.js';
 import { FORAGE } from '../data/forage.js';
 import { ITEMS } from '../data/items.js';
 import { PET, PET_LOOKS, PET_NAMES, PET_HATS } from '../data/pets.js';
-import { drawPet, drawHeart } from '../render/sprites.js';
+import { drawHeart } from '../render/sprites.js';
+import { drawPet } from '../render/beasts.js';
+import { newLife, live, frameOf } from './beastLife.js';
+import { heartOver } from '../data/beasts.js';
 import { r } from '../render/pixel.js';
 import { tileOf, solidAt, tendsSoil } from './world.js';
 import { addItem } from './quality.js';
@@ -20,7 +23,7 @@ import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under 
 import { TILE } from '../data/tiles.js';
 
 export const hearts = (p) => Math.floor((p?.friend || 0) / PET.heart);
-export const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', moving: false };   // exported for tests
+export const pos = { x: 0, y: 0, tx: 0, ty: 0, wait: 0, dir: 'right', life: newLife() };   // exported for tests
 // 137e: a wet day keeps it on the porch; otherwise it roams the yard by the house.
 export const sheltering = () => !!WEATHER[G.S.weather]?.waters;
 const roamPoint = () => {
@@ -58,23 +61,25 @@ on('day:start', (report) => {
 
 addUpdater((dt) => {
   if (!G.S.pet) return;
-  pos.moving = false;
+  const kind = G.S.pet.kind;
   if (greet.heart > 0) greet.heart -= dt;
   if (greeting()) {   // 137e: runs up to you, then a heart, then back to its day
     const dx = me().x - pos.x, dy = me().y - pos.y, d = Math.hypot(dx, dy);
     if (d <= PET.greet.near) { greet.day = G.S.day; greet.heart = PET.greet.show; pos.tx = pos.x; pos.ty = pos.y; pos.wait = PET.greet.show; return; }
     const step = Math.min(d - PET.greet.near + 1, PET.greet.speed * dt);
-    pos.x += (dx / d) * step; pos.y += (dy / d) * step; pos.moving = true;
+    pos.x += (dx / d) * step; pos.y += (dy / d) * step; live(pos.life, kind, dt, { moved: step });
     if (Math.abs(dx) > 0.5) pos.dir = dx < 0 ? 'left' : 'right';
     return;
   }
-  if (mapNow() === 'farm' && Math.hypot(me().x - pos.x, me().y - pos.y) < 22) return;   // sits still to be patted
+  const near = mapNow() === 'farm' && Math.hypot(me().x - pos.x, me().y - pos.y) < 22;
+  if (near || pos.wait > 0) live(pos.life, kind, dt, { near, wait: near ? Infinity : pos.wait, time: G.S.time });
+  if (near) return;   // sits still to be patted
   if (pos.wait > 0) { pos.wait -= dt; return; }
   const dx = pos.tx - pos.x, dy = pos.ty - pos.y, d = Math.hypot(dx, dy);
   if (d < 1) { const p = roamPoint(); pos.tx = p.x; pos.ty = p.y; pos.wait = 2 + Math.random() * 5; return; }
   const step = Math.min(d, 16 * dt), nx = pos.x + (dx / d) * step, ny = pos.y + (dy / d) * step;
   if (solidAt(nx, ny - 2)) { pos.tx = pos.x; pos.ty = pos.y; return; }
-  pos.x = nx; pos.y = ny; pos.moving = true;
+  pos.x = nx; pos.y = ny; live(pos.life, kind, dt, { moved: step });
   if (Math.abs(dx) > 0.5) pos.dir = dx < 0 ? 'left' : 'right';
 });
 
@@ -134,5 +139,8 @@ addLayer(11, (c) => {
 addEntities(() => {
   const p = G.S.pet;
   if (!p || mapNow() !== 'farm') return [];
-  return [{ y: pos.y, shadow: casterOf('pet', pos.x, pos.y), draw: (c) => { drawPet(c, pos.x, pos.y, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.dir, pos.moving, PET_HATS[p.hat]?.color || null); if (greet.heart > 0) drawHeart(c, pos.x, pos.y + 4); } }];
+  return [{ y: pos.y, shadow: casterOf(p.kind, pos.x, pos.y), draw: (c) => {
+    drawPet(c, p.kind, PET_LOOKS[p.kind][p.look] || PET_LOOKS[p.kind][0], pos.x, pos.y, pos.dir === 'left', frameOf(pos.life, p.kind), PET_HATS[p.hat]?.color);
+    if (greet.heart > 0) drawHeart(c, pos.x, heartOver(p.kind, pos.y));
+  } }];
 });

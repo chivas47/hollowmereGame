@@ -12,8 +12,9 @@ import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
 import { iconURL } from '../render/itemIcons.js';
 import { drawIcon } from '../render/icons.js';
 import { ready } from '../render/sheets.js';
-import { drawPerson, drawAnimal, drawCoopAnimal, drawChicken } from '../render/sprites.js';
-import { ANIMALS } from '../data/sprites.js';
+import { drawPerson } from '../render/sprites.js';
+import { drawBeast } from '../render/beasts.js';
+import { ANIMALS } from '../data/beasts.js';
 import { PERSON } from '../data/person.js';
 import { PORTRAIT } from '../render/anchors.js';   // 183f
 import { NPCS } from '../data/npcs.js';
@@ -129,10 +130,7 @@ const beasts = {};
 export function animalIcon(kind) {
   if (beasts[kind]) return beasts[kind];
   const cv = document.createElement('canvas'); cv.width = cv.height = ANIMALS.size;
-  const c = cv.getContext('2d'), x = ANIMALS.size / 2, y = ANIMALS.size - 1;
-  if (kind === 'chicken') drawChicken(c, x, y, 'right', false);
-  else if (ANIMALS.rows.indexOf(kind) >= 0 && ANIMALS.rows.indexOf(kind) < 4) drawCoopAnimal(c, x, y, 'right', false, kind);
-  else drawAnimal(c, x, y, 'right', false, kind);
+  drawBeast(cv.getContext('2d'), kind, -ANIMALS.origin[0], -ANIMALS.origin[1], false);
   const url = cv.toDataURL();
   if (ready(ANIMALS.sheet)) beasts[kind] = url;
   return url;

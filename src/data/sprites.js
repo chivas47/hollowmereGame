@@ -8,26 +8,8 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'horse', 'isle', 'monsters', 'packet', 'pens', 'penstock', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 export const SHEETS_LATE = ['guardians'];   // 307: loaded after the rest: over 40% of all the art's download, and seen only in the guardians' rooms
-
-// v78 animals.png: 24x24 frames, one row per kind; columns are right stand, right step, left stand, left step.
-// Colours are drawn in (no tinting). origin as above: the frame's top-left from the animal's feet.
-export const ANIMALS = {
-  sheet: 'animals', size: 24, origin: [-12, -24],
-  rows: ['chicken', 'duck', 'rabbit', 'mossback', 'cow', 'goat', 'sheep', 'pig', 'strider'],
-};
-
-// v79 pets.png: 16x16 frames, columns as ANIMALS; one band per kind and layer, grey and tinted like the person sheet
-// (body and acc to the pet's look, the dog's ear to its ear colour; ink as is). hat: the right-facing hat spot from
-// the frame's top-left at stand (the left frames mirror it).
-// horse.png: 24x24 frames, one row, columns as ANIMALS, colours drawn in.
-export const PETS = {
-  sheet: 'pets', size: 16, origin: [-8, -16],
-  layers: ['cat.body', 'cat.acc', 'cat.ink', 'dog.body', 'dog.acc', 'dog.ear', 'dog.ink', 'turtle.body', 'turtle.acc', 'turtle.ink'],
-  hat: { cat: [10, 7], dog: [10, 7], turtle: [13, 10] },
-};
-export const HORSE = { sheet: 'horse', size: 24, origin: [-12, -24] };
 
 // v80 monsters.png: 24x24 frames, 4 columns (v265, 87c1: the animation frames; the slime's resting, landing, taking
 // off, mid-hop); one band per shape and layer, tinted like the person sheet: body to the monster's colour (white while
@@ -248,9 +230,6 @@ export const BIRDS_SHEET = { sheet: 'birds', size: 24, columns: 10, rev: 3, orig
 // 215 ducks.png (tools/sprites/ducks.py): 24x24 frames facing right, the last row of a duck (row 16) on the waterline; a
 // row each for the drake, the hen and the duckling, colours drawn in. Frames: two of swimming, tail up to feed, preen.
 export const DUCKS_SHEET = { sheet: 'ducks', size: 24, columns: 4, origin: [-12, -15], rows: ['drake', 'hen', 'duckling'] };
-// v276 penstock.png (tools/sprites/wildlife.py): 24x24 frames facing right, feet at (12, 23); a row each for the
-// village pen's sheep and cows, colours drawn in. Frames: stand, four walk beats, graze, chew, call.
-export const PENSTOCK = { sheet: 'penstock', size: 24, origin: [-12, -23], rows: ['sheep', 'cow'] };
 
 // 266: guardians.png, the bosses at their own size, one game pixel each (art/guardians/, tools/sprites/guardian_sheet.py,
 // render/guardianArt.js): frames of w x h with the feet at (w / 2, foot), facing right. A kind has `rows` rows: its body,

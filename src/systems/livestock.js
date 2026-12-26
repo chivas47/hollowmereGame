@@ -14,6 +14,8 @@ import { affordable } from './upgrades.js';
 import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
+import { solidAt } from './world.js';
+import { roll } from './beastLife.js';
 import { TEMPERAMENTS, TEMPER_KEYS, SHY_TRUSTS } from '../data/temperament.js';   // 146
 
 export const HOMES = {
@@ -170,6 +172,32 @@ export function wanderPoint(pen, near, px, py) {
   if (!near) return penPoint(pen);
   let best = null, bestD = 0;
   for (let i = 0; i < 4; i++) { const p = penPoint(pen), d = Math.hypot(p.x - px, p.y - py) * -near; if (!best || d > bestD) { best = p; bestD = d; } }
+  return best;
+}
+// 318: room to itself: the first of a few places in its pen that is clear of where the others stand or are going, or the
+// clearest. Out of doors they also stray onto the open grass just below the yard (looks only: the night's grazing keeps
+// to the yard). first: what the game's dice picked; the rest are its own (systems/beastLife.js roll), so a seeded run
+// keeps its luck. A place chosen for its temperament stays as it is.
+const APART = 28, STRAY = 3, TRIES = 14;
+function strayTiles(pen, a) {
+  const y = pen.yard, out = [];
+  if (!y) return out;
+  for (let ty = y.y1 + 1; ty <= y.y1 + STRAY; ty++) for (let tx = y.x0; tx <= y.x1; tx++) if (!G.S.soil[`${tx},${ty}`] && clearWay(a, tx * T + 8, ty * T + 12)) out.push([tx, ty]);
+  return out;
+}
+function clearWay(a, x, y) {
+  const n = Math.ceil(Math.hypot(x - a.x, y - a.y) / 8);
+  for (let i = 0; i <= n; i++) if (solidAt(a.x + (x - a.x) * (i / (n || 1)), a.y + (y - a.y) * (i / (n || 1)) - 2, 'farm')) return false;
+  return true;
+}
+export function apart(pen, first, a, others) {
+  const gap = (p) => others.reduce((m, o) => (o === a ? m : Math.min(m, Math.hypot(o.tx - p.x, (o.ty - p.y) * 1.5), Math.hypot(o.x - p.x, (o.y - p.y) * 1.5))), Infinity);
+  let best = first, room = gap(first), tiles = null;
+  for (let i = 0; i < TRIES && room < APART; i++) {
+    tiles ||= [...pen.tiles, ...strayTiles(pen, a)];
+    const [tx, ty] = tiles[Math.floor(roll(a.life) * tiles.length)], p = { x: tx * T + 4 + roll(a.life) * 8, y: ty * T + 9 + roll(a.life) * 5 }, g = gap(p);
+    if (g > room) { best = p; room = g; }
+  }
   return best;
 }
 export const pettedNote = (a) => `${a.name} ${TEMPERAMENTS[temperOf(a)].petted}`;

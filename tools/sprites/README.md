@@ -7,8 +7,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | Sheet | Build |
 | --- | --- |
 | person3.png | `python3 tools/sprites/people.py` (188: refits the outfits and poses to `body.png`, keeping any painted by hand, then runs `person_full.py`; from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
-| animals.png | `python3 tools/sprites/animals.py assets/sprites/animals.png [preview.png]` (v196: letter grids, outlines worked out) |
-| pets.png, horse.png | `python3 tools/sprites/pets.py assets/sprites` (v196: letter grids, outlines worked out) |
+| animals.png, pets.png | `python3 tools/sprites/beasts.py [preview.png]` (318: every tame animal in the same ten poses; with a name it writes a preview only. A sheet painted by hand is kept) |
 | birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
 | films.png, bones.png | `node tools/sprites/show_art.mjs` (roadmap 316: from `render/showArt.js`; one that is there is kept unless `--rebuild films` or `--rebuild bones`) |
 | quarry-floor.png | `python3 tools/sprites/quarry_floor.py` (roadmap 315: first draft; painted by hand after, `art/README.md`) |
@@ -18,7 +17,6 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | falls-rock.png, falls-water.png | `python3 tools/sprites/falls.py [rock water]` (roadmap 304: first drafts; painted by hand after, `art/README.md`) |
 | dunes-vault, -sun .png | `python3 tools/sprites/dunes_vault.py [vault sun]` (roadmap 278: first drafts; painted by hand after, `art/README.md`) |
 | ducks.png | `python3 tools/sprites/ducks.py assets/sprites/ducks.png [preview.png]` (roadmap 215: letter grids, shaded and outlined as the birds) |
-| penstock.png | Hand-tuned pen animals; preserved by default. Pass `--rebuild-penstock` to `wildlife.py` to replace it with the code-drawn version. |
 | (check) | `python3 tools/sprites/check_art.py`: person3.png, monsters.png, guardians.png and statues.png are what `art/` builds, pixel for pixel (CI's Art workflow) |
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
 | art/monsters3/ boar, bristle, bull, hound, cinder, dustdevil, wasp, puff, ashswarm .png | `python3 tools/sprites/creature_draft.py [name ...]` (roadmap 305: first drafts, then build monsters.png; painted by hand after, `art/README.md`) |

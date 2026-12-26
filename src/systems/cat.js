@@ -1,13 +1,16 @@
 // v164 (roadmap 75f): Pudding, the village cat (data/atmosphere.js CAT). Drawn only and worked out from the date and
 // the hour, so nothing is saved: where she is, where she is walking to, and whether she is asleep. Facing her and
 // pressing Use pets her (USE.landmark: above the sword, below casting).
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { notify } from '../core/events.js';
-import { addEntities, addInteraction, addPrompt } from '../core/registry.js';
+import { addEntities, addInteraction, addPrompt, addUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { CAT } from '../data/atmosphere.js';
-import { r, rng } from '../render/pixel.js';
+import { FRAMES } from '../data/beasts.js';
+import { rng } from '../render/pixel.js';
+import { drawPet } from '../render/beasts.js';
+import { newLife, live, frameOf } from './beastLife.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
@@ -28,20 +31,16 @@ export function catAt(day, t, weather = 'sun') {
 
 const now = () => (mapNow() === CAT.map && !indoors() ? catAt(G.S.day, G.S.time, G.S.weather) : null);
 
-function drawCat(c, p) {
-  const x = p.x | 0, y = p.y | 0, grey = '#8a8f96', dark = '#5f646b';
-  if (p.asleep) {   // curled up, tail round the nose
-    r(c, x - 4, y - 3, 8, 4, grey); r(c, x - 3, y - 4, 6, 1, grey); r(c, x + 2, y - 5, 2, 2, grey); r(c, x - 4, y, 7, 1, dark);
-    return;
-  }
-  const step = p.moving && Math.floor(performance.now() / 150) % 2;
-  r(c, x - 3, y - 4, 6, 4, grey); r(c, x + 2, y - 7, 3, 3, grey); r(c, x + 2, y - 8, 1, 1, dark); r(c, x + 4, y - 8, 1, 1, dark);
-  r(c, x - 5, y - 6 + (step ? 1 : 0), 2, 3, dark);   // the tail
-  r(c, x - 2, y, 1, 1 + (step ? 0 : 1), dark); r(c, x + 1, y, 1, 1 + (step ? 1 : 0), dark);
-  r(c, x + 3, y - 6, 1, 1, '#e9c46a');
-}
-
-addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawCat(c, p) }] : []; });
+const life = newLife();
+const at = { x: 0, y: 0, left: false };   // where she was, to know how far she walked and which way she faces
+addUpdater((dt) => {
+  const p = now(); if (!p) return;
+  const dx = p.x - at.x, d = Math.hypot(dx, p.y - at.y), walks = p.moving && d < T;
+  if (walks && Math.abs(dx) > 0.01) at.left = dx < 0;
+  live(life, 'cat', dt, { moved: walks ? d : 0, near: Math.hypot(me().x - p.x, me().y - p.y) < 22, time: G.S.time });
+  at.x = p.x; at.y = p.y;
+});
+addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawPet(c, 'cat', CAT.look, p.x, p.y, at.left, p.asleep ? FRAMES.rest : frameOf(life, 'cat')) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
 addInteraction(USE.landmark, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;

@@ -1,14 +1,9 @@
-// v276 (roadmap 92a): the ground birds and the village pen's sheep and cows, from their sheets (data/sprites.js
-// BIRDS_SHEET, PENSTOCK; tools/sprites/birds.py, wildlife.py), with the old code art until the sheets load.
-import { BIRDS_SHEET, DUCKS_SHEET, PENSTOCK } from '../data/sprites.js';
+// v276 (roadmap 92a): the ground birds and the lake's ducks, from their sheets (data/sprites.js
+// BIRDS_SHEET, DUCKS_SHEET; tools/sprites/birds.py, ducks.py), with the old code art until the sheets load.
+import { BIRDS_SHEET, DUCKS_SHEET } from '../data/sprites.js';
 import { ready, sheet, frame } from './sheets.js';
 import { r } from './pixel.js';
-
-// Draws frame f facing left when flip (mirrored about px).
-function flipped(c, px, flip, draw) {
-  if (!flip) return draw();
-  c.save(); c.translate(Math.round(px) * 2, 0); c.scale(-1, 1); draw(); c.restore();
-}
+import { flipped } from './beasts.js';
 
 // A bird at its feet (px, py); its shadow is the engine's (systems/atmosphere.js casters, roadmap 179). f: the frame (see BIRDS_SHEET); left: facing left; lift: px above the ground.
 // kind: its species, a row of the sheet; sp: its entry in data/atmosphere.js BIRD_SPECIES (the colours are the code art's).
@@ -76,19 +71,3 @@ export function drawLakeDuck(c, px, py, left, young, female, f = 0) {
   waterline();
 }
 
-// A pen animal at its feet. kind: 'sheep' or 'cow'; f: the frame (see PENSTOCK).
-export function drawPenAnimal(c, px, py, kind, f, left) {
-  const P = PENSTOCK, x = Math.round(px), y = Math.round(py), row = P.rows.indexOf(kind);
-  if (row >= 0 && ready(P.sheet)) {
-    flipped(c, x, left, () => frame(c, sheet(P.sheet).img, f, P.size, x + P.origin[0], y + P.origin[1], row));
-    return;
-  }
-  const X = x - 8, Y = y - 13, ink = '#3a3028';   // before the sheet loads: the old shapes
-  if (kind === 'cow') {
-    r(c, X + 3, Y + 6, 9, 5, '#f4ead2'); r(c, X + 5, Y + 7, 3, 2, ink); r(c, X + (left ? 0 : 11), Y + 5, 3, 4, '#f4ead2');
-    r(c, X + 4, Y + 11, 1, 3, ink); r(c, X + 10, Y + 11, 1, 3, ink);
-  } else {
-    r(c, X + 4, Y + 7, 7, 4, '#fffbe8'); r(c, X + (left ? 2 : 10), Y + 7, 3, 3, ink);
-    r(c, X + 5, Y + 11, 1, 2, ink); r(c, X + 9, Y + 11, 1, 2, ink);
-  }
-}

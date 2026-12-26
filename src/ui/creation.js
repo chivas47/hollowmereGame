@@ -13,7 +13,9 @@ import { LAYOUTS, NEW_FARM_LAYOUT } from '../data/layouts.js';
 import { PET_LOOKS, PET_NAMES } from '../data/pets.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/difficulty.js';
 import { HAIR_STYLES, BEARDS, HAIR_TONES, BODY_TYPES, OUTFITS, STARTER_JACKETS, STARTER_LEGS, PATTERNS, GLASSES, EARRINGS, NECKLACES, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, EYE_INK, JEWEL, lookOf } from '../data/people.js';
-import { drawPerson, drawPet } from '../render/sprites.js';
+import { drawPerson } from '../render/sprites.js';
+import { drawPet } from '../render/beasts.js';
+import { PETS as PET_SHEET } from '../data/beasts.js';
 import { onSheet } from '../render/sheets.js';
 import { PERSON } from '../data/person.js';   // 182a: the preview fits the sheet's frame
 import { startLayout } from '../systems/layouts.js';
@@ -54,7 +56,7 @@ function preview() {
   const w = $('[data-cwalk]'); if (w) { w.textContent = walking ? 'Stand still' : 'Walk'; w.setAttribute('aria-pressed', String(walking)); }
   const pc = $('#cPetPreview'); if (!pc) return;
   const pg = pc.getContext('2d'); pg.clearRect(0, 0, pc.width, pc.height);
-  drawPet(pg, 8, 14, draft.pet, PET_LOOKS[draft.pet][draft.petLook], 'right', false, null);
+  drawPet(pg, draft.pet, PET_LOOKS[draft.pet][draft.petLook], -PET_SHEET.origin[0], -PET_SHEET.origin[1], false);
   const pn = $('#cPetName'); if (pn) pn.placeholder = PET_NAMES[draft.pet];
 }
 // While walking, the preview steps along (the sheet's own walk cycle); stops when the screen closes.
@@ -209,7 +211,7 @@ export function openCreation(atMirror = false, partner = false) {
         </div>
         <div data-cpanel="pet">
           <div class="pick"><span>Starting pet</span>${Object.entries(PETS).map(([k, n]) => `<button data-pet="${k}">${n}</button>`).join('')}</div>
-          <div class="pick"><span>Pet look</span><canvas id="cPetPreview" width="16" height="16"></canvas>${[0, 1, 2].map((i) => `<button class="swatch" data-pet-look="${i}" aria-label="Look ${i + 1}"></button>`).join('')}
+          <div class="pick"><span>Pet look</span><canvas id="cPetPreview" width="32" height="32"></canvas>${[0, 1, 2].map((i) => `<button class="swatch" data-pet-look="${i}" aria-label="Look ${i + 1}"></button>`).join('')}
             <label class="petname">Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label></div>
         </div>
         <div data-cpanel="farm">

@@ -10,23 +10,20 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## animals.png
 
-96 x 216. Frames are 24 x 24, the animal's feet at the bottom centre (x 12, y 24). Colours are drawn in; nothing is tinted.
+320 x 320 (318). Every tame animal: the coop's, the barn's, Tamsin's in the village pen and the horse. Frames are 32 x 32, facing right (mirrored in code), the feet on the bottom row, the animal's middle at x 16. Colours are drawn in; nothing is tinted. Layout: `ANIMALS` in `src/data/beasts.js`; drawn by `src/render/beasts.js`.
 
-- **Columns (4):** right stand, right step, left stand, left step (left is the right frame mirrored).
-- **Rows (9):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider. The order is `ANIMALS.rows` in `src/data/sprites.js`.
+- **Columns (10), the poses (`FRAMES`):** stand, walk 1 to 4, feed (head at the grass), chew, look, call, rest.
+- **Rows (10):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider, horse (`ANIMALS.rows`).
 - No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
+- To repaint: paint over the PNG in place. To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
 
 ## pets.png
 
-64 x 160. Frames are 16 x 16, the pet's feet at the bottom centre (x 8, y 16). Columns as animals.png.
+320 x 320 (318). Frames, feet and columns as animals.png. The village cat, Pudding, uses the cat's bands in her own grey (`CAT.look`).
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
-- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
-- Hats are drawn in code at `PETS.hat` (the right-facing spot; left frames mirror it).
-
-## horse.png
-
-96 x 24. Frames are 24 x 24, the horse's feet at the bottom centre (x 12, y 24). Columns as animals.png, colours drawn in.
+- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (outline, eyes, the turtle's skin).
+- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot.
 
 ## birds.png
 
@@ -65,13 +62,6 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 ## isle.png
 
 256 x 619 (roadmap 274, redrawn and grown in 275). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
-
-## penstock.png
-
-192 x 48 (v276). Frames are 24 x 24, facing right (mirrored in code), the animal's feet at (12, 23); colours drawn in. Built by `tools/sprites/wildlife.py`. The village pen's animals (Tamsin's), not the player's barn animals (animals.png).
-
-- **Columns (8):** stand, four walk beats, graze (head down), chew, call (mouth open).
-- **Rows:** sheep, cow (`PENSTOCK.rows`).
 
 ## guardians.png
 
@@ -140,23 +130,20 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 ## animals.png
 
-96 x 216. Frames are 24 x 24, the animal's feet at the bottom centre (x 12, y 24). Colours are drawn in; nothing is tinted.
+320 x 320 (318). Every tame animal: the coop's, the barn's, Tamsin's in the village pen and the horse. Frames are 32 x 32, facing right (mirrored in code), the feet on the bottom row, the animal's middle at x 16. Colours are drawn in; nothing is tinted. Layout: `ANIMALS` in `src/data/beasts.js`; drawn by `src/render/beasts.js`.
 
-- **Columns (4):** right stand, right step, left stand, left step (left is the right frame mirrored).
-- **Rows (9):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider. The order is `ANIMALS.rows` in `src/data/sprites.js`.
+- **Columns (10), the poses (`FRAMES`):** stand, walk 1 to 4, feed (head at the grass), chew, look, call, rest.
+- **Rows (10):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider, horse (`ANIMALS.rows`).
 - No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
+- To repaint: paint over the PNG in place. To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
 
 ## pets.png
 
-64 x 160. Frames are 16 x 16, the pet's feet at the bottom centre (x 8, y 16). Columns as animals.png.
+320 x 320 (318). Frames, feet and columns as animals.png. The village cat, Pudding, uses the cat's bands in her own grey (`CAT.look`).
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
-- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
-- Hats are drawn in code at `PETS.hat` (the right-facing spot; left frames mirror it).
-
-## horse.png
-
-96 x 24. Frames are 24 x 24, the horse's feet at the bottom centre (x 12, y 24). Columns as animals.png, colours drawn in.
+- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (outline, eyes, the turtle's skin).
+- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot.
 
 ## birds.png
 
@@ -195,13 +182,6 @@ The farm's painted rooms (roadmap 304): five of 384 x 256, `room-stands.png` 384
 ## isle.png
 
 256 x 619 (roadmap 274, redrawn and grown in 275). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
-
-## penstock.png
-
-192 x 48 (v276). Frames are 24 x 24, facing right (mirrored in code), the animal's feet at (12, 23); colours drawn in. Built by `tools/sprites/wildlife.py`. The village pen's animals (Tamsin's), not the player's barn animals (animals.png).
-
-- **Columns (8):** stand, four walk beats, graze (head down), chew, call (mouth open).
-- **Rows:** sheep, cow (`PENSTOCK.rows`).
 
 ## guardians.png
 
@@ -431,9 +411,9 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | --- | --- | --- |
 | person3.png | Hollowmere Farm (original, drawn by Nuno, 183) | same as the game |
 | ranch-fence.png | Hollowmere Farm (original) | same as the game |
-| animals.png | Hollowmere Farm (original, v78; redrawn v196) | same as the game |
-| pets.png, horse.png | Hollowmere Farm (original, v79; redrawn v196) | same as the game |
-| birds.png, penstock.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
+| animals.png | Hollowmere Farm (original, v78; redrawn v196, 318) | same as the game |
+| pets.png | Hollowmere Farm (original, v79; redrawn v196, 318) | same as the game |
+| birds.png | Hollowmere Farm (original, v276; birds.png roadmap 212) | same as the game |
 | dunes-*.png | Hollowmere Farm (original, roadmap 273) | same as the game |
 | room-*.png | Hollowmere Farm (original, roadmap 304) | same as the game |
 | ducks.png | Hollowmere Farm (original, roadmap 215) | same as the game |

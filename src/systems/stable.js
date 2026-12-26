@@ -11,7 +11,8 @@ import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { STABLE } from '../data/upgrades.js';
 import { OUTDOORS } from '../data/weather.js';
-import { drawHorse } from '../render/sprites.js';
+import { drawBeast } from '../render/beasts.js';
+import { newLife, live, frameOf } from './beastLife.js';
 import { tileOf, mover, tendsSoil } from './world.js';
 import { affordable } from './upgrades.js';
 import { placeBuilding } from './sites.js';
@@ -58,9 +59,10 @@ on('map:changed', (id) => {
   if (last) Object.assign(G.S.horse, last);
   notify(`${G.S.horse.name} waits outside.`);
 });
-addUpdater(() => {
-  const r = rider();
-  if (!r) return;
+const life = newLife();   // 318: what it does while it waits for you
+addUpdater((dt) => {
+  const r = rider(), h = G.S.horse;
+  if (!r) { if (h && h.map === mapNow()) live(life, 'horse', dt, { near: Math.hypot(me().x - h.x, me().y - h.y) < 26, time: G.S.time }); return; }
   Object.assign(G.S.horse, { map: mapNow(), x: r.x, y: r.y, dir: r.dir });
   last = { map: mapNow(), x: r.x, y: r.y };
 });
@@ -113,5 +115,5 @@ addInteraction(USE.horse, (ctx) => { if (tendsSoil(ctx)) return false; const { t
 addEntities(() => {
   const h = G.S.horse;
   if (!h || rider() || h.map !== mapNow()) return [];
-  return [{ y: h.y, shadow: casterOf('horse', h.x, h.y), draw: (c) => drawHorse(c, h.x, h.y, h.dir, false) }];
+  return [{ y: h.y, shadow: casterOf('horse', h.x, h.y), draw: (c) => drawBeast(c, 'horse', h.x, h.y, h.dir === 'left', frameOf(life, 'horse')) }];
 });

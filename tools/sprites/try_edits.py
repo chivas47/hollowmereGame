@@ -59,7 +59,7 @@ CASES = [
     ('a guardian on a wider canvas', {BOSS + 'rimehorn.png': wider}, False, 'rimehorn.png is 776 x 320'),
     ('the farmer with no shirt or trousers', {PERSON + 'body.png': box(0, 22, 144, 10, CLEAR)}, False, 'Nothing was changed'),
     ('a painted sheet', {'assets/sprites/animals.png': shade}, True, 'Nothing needed rebuilding'),
-    ('a painted sheet on a wider canvas', {'assets/sprites/animals.png': wider}, False, 'animals.png is 104 x 216'),
+    ('a painted sheet on a wider canvas', {'assets/sprites/animals.png': wider}, False, 'animals.png is 328 x 320'),
     ('every building a shade warmer', {f'art/buildings/{f}': warmer for f in os.listdir(f'{ROOT}/art/buildings') if f.endswith('.png')}, True, 'Rebuilt'),
     ('a house with a tower, on a bigger canvas', {HOUSE + 'ines.png': both(box(20, 4, 12, 60, (150, 60, 50, 255)), box(FW + 20, 4, 12, 60, (240, 240, 250, 255)), bigger)}, True, 'Rebuilt'),
     ('a soft brush on a house', {HOUSE + 'kit.png': soft(40, 60)}, True, 'tidied art/buildings/cottage.kit.png: 2'),
@@ -70,7 +70,7 @@ CASES = [
     ('two chimneys marked', {HOUSE + 'ines.png': box(3 * FW + 30, 40, 2, 1, (255, 0, 255, 255))}, False, 'mark the chimney'),
     ('a mark in the wrong colour', {HOUSE + 'ines.png': box(3 * FW + 30, 40, 1, 1, (200, 0, 0, 255))}, False, 'not one of the marks'),
     ('a building sheet painted directly', {'assets/sprites/buildings.png': shade}, False, 'Out of step with art/', 'check_art.py'),
-    ('its script run over a painted sheet', {'assets/sprites/animals.png': shade}, True, 'kept assets/sprites/animals.png', 'animals.py'),
+    ('its script run over a painted sheet', {'assets/sprites/animals.png': shade}, True, 'kept assets/sprites/animals.png', 'beasts.py'),
     ('the Dunes repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('sand', 'rock', 'palms', 'bits')}, True, 'kept assets/sprites/dunes-rock.png', 'dunes_land.py'),
     ('the landmarks repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('gate', 'ruins', 'ribs', 'sisters', 'wagon')}, True, 'kept assets/sprites/dunes-gate.png', 'dunes_marks.py'),   # 273
     ('the vault repainted, then its draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('vault', 'sun')}, True, 'kept assets/sprites/dunes-sun.png', 'dunes_vault.py'),   # 278

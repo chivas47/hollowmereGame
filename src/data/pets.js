@@ -8,7 +8,7 @@ export const PET = { pat: 12, bowl: 6, max: 1000, heart: 200, giftFrom: 800, gif
 
 // Looks per kind: [body, accent].
 export const PET_LOOKS = {
-  cat:    [['#e8a35e', '#fff3e0'], ['#5a5048', '#d9d4cc'], ['#f4ead2', '#b5452f']],
+  cat:    [['#e8a35e', '#fff3e0'], ['#5a5048', '#d9d4cc'], ['#f4ead2', '#c98f5c']],
   dog:    [['#a5753f', '#f4ead2'], ['#2b211a', '#c9b68e'], ['#e9c46a', '#fff8e0']],
   turtle: [['#5d8a4a', '#c9b68e'], ['#7a5a3a', '#e9c46a'], ['#3f6b6e', '#bfe0d8']],
 };
