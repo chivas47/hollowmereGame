@@ -48,6 +48,17 @@ test('every home has its owner on the door, a window to light and a chimney, and
   for (const o of placed) if (NIGHT_LIGHTS.windows[o.art]) assert.ok(marksOf(o).glass, `${buildingKey(o)} is lit at night`);
 });
 
+// 303: a shop drawn from another's picture in new colours has its outline. The rest of the eleven follow in 303b.
+test('the shops with a front of their own share no outline with another building', () => {
+  const box = (key) => BUILDINGS[key].slice(2).join();   // width, height and where it sits
+  for (const kind of ['store', 'smithy', 'carpenter', 'ranch']) {
+    const key = `storefront.${kind}`, twin = Object.keys(BUILDINGS).find((k) => k !== key && box(k) === box(key));
+    assert.equal(twin, undefined, `${key} has the shape of ${twin}`);
+    assert.ok(marksOf({ art: 'storefront', kind }).glass.length >= 2, `${key} lights its windows`);
+  }
+  assert.ok(marksOf({ art: 'storefront', kind: 'smithy' }).smoke, 'the forge smokes (systems/lively.js)');
+});
+
 // 171 sorts buildings with the people, so a low layer on one is painted over by it: use onBuilding (render/buildings.js).
 test('nothing is drawn under a building where nobody would see it', () => {
   const hidden = [];
