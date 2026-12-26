@@ -1,144 +1,48 @@
-# Builds assets/sprites/alders.png (v199): python3 tools/sprites/alders.py assets/sprites/alders.png [preview.png]
-# Layout (assets/sprites/README.md): wild alders, 32x48 frames in one row; the tree's tile is the bottom 16 px at
-# x 8 to 24. Columns: stages 0 (the cone) to 4 (grown), the bare winter tree at stages 1 to 4, then the tree tap.
-# Colours are drawn in. The game shifts green pixels by season (SEASON_WASH, render/sheets.js recoloured), so every
-# leaf pixel and leaf outline is green and every trunk pixel brown. The tap's syrup drop is drawn in code at (19, 37).
-#
-# Canopies are leaf clumps lit from the top left, as in tools/sprites/trees.py; trunks, branches, snow, the cone and
-# the tap are letters. Outlines are worked out here.
+# Builds assets/sprites/alders.png: python3 tools/sprites/alders.py assets/sprites/alders.png [preview.png]
+# The farm's wild alders (redrawn in roadmap 304 with the brushes of woods.py, so they stand beside the woods' trees).
+# 48 x 64 cells, the tree's own tile the 16 x 16 at (16, 48), as on woods.png. Columns: stages 0 (the cone) to 4
+# (grown), then the tree tap. Rows: spring, summer, autumn, winter. The tap's drop of syrup is drawn in code
+# (render/sprites.js drawTap). To paint it by hand, edit the PNG: this script then keeps it.
 import sys
-from PIL import Image
-from artsrc import save_sheet
+from carve import *
+from woods import crown, wood, snowy, dots, tufts, three, cells, sheet_of, OAKBARK, SPRING, AUTUMN, WINTER, W, H, FOOT
 
-W, H = 32, 48
-LEAF = {'L': (78, 146, 80), 'l': (50, 111, 62), 'k': (33, 80, 46)}
-LEAF_LINE = (18, 44, 26)
-INK = {'T': (122, 86, 52), 't': (92, 62, 38), 'u': (66, 44, 28), 'S': (244, 248, 251), 's': (200, 216, 228),
-       'C': (150, 96, 54), 'c': (110, 68, 38), 'K': (178, 124, 72), 'M': (168, 172, 180), 'm': (120, 124, 132),
-       'B': (176, 122, 70), 'b': (130, 86, 46), 'A': (232, 163, 94)}
-TRUNK_LINE = (52, 34, 22)
-
-def L(x0, y0, rows): return (x0, y0, rows)
-
-TRUNK = {
-  0: L(13, 41, ['..cC..', '.cCKC.', 'cCcCCc', '.cCCc.', '..cc..']),
-  1: L(15, 38, ['T', 'T', 'Tt', 'Tt', 'Tt', 'Tt', 'Tt', 'tt']),
-  2: L(15, 34, ['Tt', 'Tt', 'Tt', 'Tt', 'Tu', 'Tt', 'Tt', 'Tt', 'Tt', 'Tt', 'Ttt', 'ttu']),
-  3: L(14, 30, ['.Tt', '.Tt', 'TTt', 'TTt', 'Tut', 'TTt', 'TTu', 'TTt', 'uTt', 'TTt', 'TTt', 'TTt', 'TTtt', 'TTTtu', 'tttu.']),
-  4: L(13, 27, ['..Tt.', '.TTt.', '.TTt.', '.TTtt', '.TuTt', '.TTTt', '.TTtu', '.uTTt', '.TTTt', '.TTut', '.TTTt',
-                '.TuTt', '.TTTt', '.TTtt', '.TTTt', 'TTTttu', 'TTuTttu', 'tttuuu.']),
+BARK = ramp('#a8988a', '#83736a', '#62544e', '#443a38', '#2a2426')
+LEAF = three('#a4cc78 #6ca658 #44804a #2c5c3e #1c3e30', '#84b868 #549250 #387246 #26523a #18382c', '#dcc060 #b4943e #866a32 #5e4a2a #3c3020')
+CONE = [hexc('#6e4a30'), hexc('#38241c')]
+CATKIN = [hexc('#d8c468'), hexc('#a08a3c')]
+FORKS = ((.34, 40, .42), (.42, -42, .42), (.56, 34, .36), (.62, -36, .36), (.76, 28, .3), (.8, -30, .28))
+# a stage: its trunk (thick, tall) and its clumps, back to front: a tall egg of a crown, narrower than an oak's
+STAGES = {
+  1: ((2, 11), [(22, 50, 3, 2.6), (26, 49, 3, 2.6), (24, 46, 3, 3)]),
+  2: ((2.4, 20), [(20.5, 45, 4.4, 4), (27.5, 44.5, 4.4, 4), (24, 39, 4.8, 5), (24, 46, 4.6, 3.6)]),
+  3: ((3.4, 29), [(24, 33, 5, 5), (19, 39, 5, 4.6), (29, 38, 5, 4.6), (24, 38, 6, 5), (20, 44, 5, 4), (28, 44, 5, 4)]),
+  4: ((5, 45), [(24, 16, 5, 5), (19, 23, 6, 5.4), (29, 22, 6, 5.4), (24, 24, 7, 6), (15.5, 31, 6, 5.4), (32.5, 30, 6, 5.4), (24, 32, 8, 6), (18, 38, 6.4, 4.6), (30, 38, 6.4, 4.6), (24, 40, 6, 4)]),
 }
-CANOPY = {
-  1: [(15.5, 35, 2.4), (17, 33.5, 2.2), (15.5, 32, 2.4)],
-  2: [(14, 31, 3.0), (18, 30.5, 3.0), (16, 27.5, 3.4), (16, 31.5, 2.6)],
-  3: [(12.5, 27, 3.6), (19.5, 26.5, 3.6), (16, 21, 4.0), (13.5, 23, 3.4), (18.5, 22.5, 3.4), (16, 27.5, 3.4)],
-  4: [(16, 6.5, 3.8), (12.5, 11, 4.2), (19.5, 10.5, 4.2), (9.5, 17, 4.4), (22.5, 16.5, 4.4), (16, 13, 4.6),
-      (8.5, 23.5, 4.2), (23.5, 23, 4.2), (13, 20, 4.6), (19.5, 19.5, 4.6), (11.5, 27, 4.2), (20.5, 26.5, 4.2),
-      (16, 25, 4.6), (16, 30, 3.6)],
-}
-# 214: each bare trunk ends where the leafy one of its stage does (TRUNK), so it stands on its shadow and on one spot all year.
-BARE = {
-  1: L(14, 34, ['.u.', '.T.', 'uT.', '.Tu', '.T.', '.Tt', '.Tt', '.Tt', '.Tt', '.Tt', '.Tt', '.tt']),
-  2: L(11, 30, ['....S...', '...uT.u.', '.u..T.T.', '..T.TT..', '...TT...', '....Tt..', '....Tt..', '....Tt..',
-                '....Tt..', '....Tu..', '....Tt..', '....Tt..', '....Tt..', '....Tt..', '....Ttt.', '....ttu.']),
-  3: L(8, 26, ['.......S.....', '..S...sTs..S.', '.sTs...T..sTs', '..T..u.T.u.T.', '...T..TT.T.T.', '....T..TT.T..',
-               '.....TTTtT...', '.......Tt....', '.......Tt....', '.......Tu....', '.......TTt...', '.......Tut...',
-               '.......TTt...', '.......TTt...', '.......uTt...', '.......TTt...', '.......TTtt..', '......TTTtu..',
-               '......tttuu..']),
-  4: L(6, 10, [
-    '...........S........',
-    '.....S....sTs.......',
-    '....sTs....T....S...',
-    '.....T..S..T...sTs..',
-    '..S..T.sTs.T....T...',
-    '.sTs.T..T..T...T..S.',
-    '..T...T.T..T..T..sTs',
-    '...T..T..T.T.T..T.T.',
-    '....T..T.TTT.T.T..T.',
-    '.S...T..TTtTT..T.T..',
-    'sTs...TT.TtT..TT.T..',
-    '..TT...TTTtTTT..T...',
-    '....TT..TTtT...T..S.',
-    '......TTTTtT..T..sTs',
-    '..S.......Tt.T...T..',
-    '.sTs....T.TtT...T...',
-    '...TT...TTTtTTTT....',
-    '.....TTTT.Tt........',
-    '..........Ttt.......',
-    '.........TTut.......',
-    '.........TTTt.......',
-    '.........TuTt.......',
-    '.........TTTt.......',
-    '.........uTTt.......',
-    '.........TTut.......',
-    '.........TTTt.......',
-    '.........TuTt.......',
-    '.........TTTt.......',
-    '.........TTtt.......',
-    '.........TTTt.......',
-    '.........TTTtt......',
-    '........TTTttu......',
-    '.......TTuTttu......',
-    '......tttuuu........',
-    '.....sSSSSSSSSs.....',
-  ]),
-}
-TAP = L(16, 36, [
-  'MMMm.',
-  '..Mm.',
-  '.BBBBb',
-  '.BKBBb',
-  '.bbbbb',
-  '.BBBBb',
-  '.BBBBb',
-  '.bbbbb',
-])
+def cone(c, s):   # pushed into a little turned earth
+    earth = ramp('#a47c54', '#80593a', '#634430', '#483226', '#30221c')
+    c.solid(disc(24, 59.4, 5, 2), earth, .1)
+    c.solid(disc(24, 56.4, 2.4, 3.2), ramp('#d09a60', '#a87244', '#80502f', '#5a3724', '#3a241a'), 0)
+    for x, y in ((23, 55), (25, 56), (23, 58), (25, 58)): c.put(x, y, CONE[1])
+    c.put(24, 52, OAKBARK[3])
+def alder(stage):
+    def draw(c, s):
+        (w, n), clumps = STAGES[stage]; forks = FORKS if stage > 1 else ((.5, 40, .4), (.6, -40, .4))
+        if s == WINTER: wood(c, BARK, 24, w, n, 90, 0, forks, foot=stage > 2); snowy(c, 56, 1)
+        else:
+            wood(c, BARK, 24, w, n - (3 if stage < 4 else 10), 90, 0, forks[:2] if stage > 2 else (), foot=stage > 2); crown(c, clumps, LEAF[s], 41 + stage)
+        if stage == 4:
+            if s == SPRING: dots(c, LEAF[s], 12, 4, CATKIN)
+            if s == AUTUMN: dots(c, LEAF[s], 10, 4, CONE)
+        if stage > 2: tufts(c, 18, 30, stage, s)
+    return draw
+def tap(c, s):   # a spile in the trunk and a pail under it
+    iron, pail = ramp('#d8dce4', '#a8acb6', '#7c808a', '#54575f', '#33353c'), ramp('#d09a64', '#aa7446', '#825434', '#5c3a28', '#3a251c')
+    c.rect(25, 47, 4, 1, iron[1]); c.rect(28, 48, 1, 1, iron[2])
+    c.solid({(x, y) for y in range(50, 57) for x in range(25 + (y > 54), 32 - (y > 54))}, pail, 0)
+    c.rect(25, 50, 7, 1, pail[0]); c.rect(26, 54, 5, 1, iron[2])
+    c.line(25, 49, 28, 48, iron[3]); c.line(31, 49, 28, 48, iron[3])
 
-def letters(x0, y0, rows):
-    return {(x0 + i, y0 + j): ch for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != '.'}
+FRAMES = [('cone', cone), *((f'alder{n}', alder(n)) for n in (1, 2, 3, 4)), ('tap', tap)]
 
-def canopy(stage):
-    leaf = {}
-    for cx, cy, r in CANOPY.get(stage, []):
-        for y in range(H):
-            for x in range(W):
-                dx, dy = x + 0.5 - cx, y + 0.5 - cy
-                d2 = dx * dx + dy * dy
-                if d2 > r * r: continue
-                lit = (-dx - dy * 1.2) / r
-                leaf[(x, y)] = 'L' if lit > 0.55 else 'k' if lit < -0.6 or (d2 > (r - 1) ** 2 and dy > 0.3 * r) else 'l'
-    for (x, y), t in list(leaf.items()):
-        if t == 'l' and (x * 7 + y * 13) % 11 == 0 and leaf.get((x - 1, y - 1)) == 'L': leaf[(x, y)] = 'L'
-        if t == 'L' and (x * 5 + y * 3) % 9 == 0: leaf[(x, y)] = 'l'
-    return leaf
-
-def frame(key):
-    if key == 'tap': trunk, leaf = letters(*TAP), {}
-    elif isinstance(key, str): trunk, leaf = letters(*BARE[int(key[1])]), {}
-    else: trunk, leaf = letters(*TRUNK[key]), canopy(key)
-    out = {}
-    solid = set(trunk) | set(leaf)
-    for (i, j) in sorted(solid, key=lambda k: (k[1], k[0])):
-        for q in ((i + 1, j), (i - 1, j), (i, j - 1), (i, j + 1)):
-            if q in solid or q in out or not (0 <= q[0] < W and 0 <= q[1] < H - 1): continue
-            if (i, j) in leaf: out[q] = LEAF_LINE + (255,)
-            elif trunk[(i, j)] in 'Ss': out[q] = (150, 168, 184, 255)
-            elif trunk[(i, j)] in 'Mm': out[q] = (70, 72, 78, 255)
-            else: out[q] = TRUNK_LINE + (255,)
-    for q, ch in trunk.items(): out[q] = INK[ch] + (255,)
-    for q, t in leaf.items(): out[q] = LEAF[t] + (255,)
-    return out
-
-ORDER = [0, 1, 2, 3, 4, 'b1', 'b2', 'b3', 'b4', 'tap']
-
-def build(path, preview=None):
-    img = Image.new('RGBA', (W * len(ORDER), H), (0, 0, 0, 0))
-    for n, key in enumerate(ORDER):
-        for (x, y), c in frame(key).items(): img.putpixel((n * W + x, y), c)
-    save_sheet(img, path)
-    if preview:
-        bg = Image.new('RGBA', img.size, (118, 168, 88, 255)); bg.alpha_composite(img)
-        bg.resize((img.width * 4, img.height * 4), Image.NEAREST).save(preview)
-
-if __name__ == '__main__':
-    build(sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/alders.png', sys.argv[2] if len(sys.argv) > 2 else None)
+if __name__ == '__main__': sheet_of(cells(FRAMES), len(FRAMES), sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/alders.png', sys.argv[2] if len(sys.argv) > 2 else None)

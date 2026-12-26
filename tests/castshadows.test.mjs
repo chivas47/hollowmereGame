@@ -169,7 +169,10 @@ test('no sheet of something that casts has a shadow painted under it', () => {
 // 214: bare trees hung above their shadows: the trunk ended up to 6 px higher than the leafy one's.
 test('a bare winter tree stands where it stood in leaf', () => {
   const foot = ({ w, px }, x0, y0, fw, fh) => { for (let y = y0 + fh - 1; y >= y0; y--) for (let x = x0; x < x0 + fw; x++) if (px[(y * w + x) * 4 + 3]) return y - y0; return -1; };
-  const alders = png('assets/sprites/alders.png'), A = ALDERS_SHEET, F = TREES_SHEET, trees = png('assets/sprites/trees.png');
-  for (let st = 1; st < A.bare; st++) assert.equal(foot(alders, (A.bare + st - 1) * A.w, 0, A.w, A.h), foot(alders, st * A.w, 0, A.w, A.h), `alder stage ${st}`);
-  assert.equal(foot(trees, F.bare * F.w, F.h, F.w, F.h), foot(trees, 4 * F.w, F.h, F.w, F.h), 'a grown fruit tree');   // the ink band
+  for (const S of [ALDERS_SHEET, TREES_SHEET]) {
+    const art = png(`assets/sprites/${S.sheet}.png`), rows = S.rows || [''];
+    // the alders have a row per season, the fruit trees a row per tree with the seasons side by side
+    const at = (row, season, st) => (S.rows ? foot(art, (season * S.stages + st) * S.w, row * S.h, S.w, S.h) : foot(art, st * S.w, season * S.h, S.w, S.h));
+    rows.forEach((name, row) => { for (let st = 1; st < 5; st++) for (const s of [0, 2, 3]) assert.equal(at(row, s, st), at(row, 1, st), `${S.sheet} ${name} stage ${st} season ${s}`); });
+  }
 });
