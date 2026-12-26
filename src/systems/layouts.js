@@ -6,6 +6,7 @@ import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { MAPS, farmGrid, houseGrid, joinFarm } from '../data/maps.js';
 import { LAYOUTS, farmPlan } from '../data/layouts.js';
+import { stonePatches } from '../data/quarryFloor.js';
 import { forgetRoutes } from './routes.js';
 import { COOP } from '../data/upgrades.js';
 import { TILE } from '../data/tiles.js';
@@ -40,6 +41,7 @@ export function rebuildHouse(keep = false) {
 export function buildFarm(id = G.S.layout) {
   const p = farmPlan(id, G.S.bigFarm), { w, h } = p.size, fresh = farmGrid(w, h);
   p.apply(fresh);
+  MAPS.farm.patches = stonePatches(fresh);   // 317: its quarry's floor (render/floorPatch.js) and rocks (systems/clearing.js)
   copyInto(MAPS.farm.grid, fresh, false);
   joinFarm(w, h);
   forgetRoutes();

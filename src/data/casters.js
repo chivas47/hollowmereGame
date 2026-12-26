@@ -28,6 +28,7 @@ export const CASTERS = {
 // (0 a cone to 4 grown, two tiles tall). Grass, weeds and twigs lie flat and cast none.
 const ROCK = { w: 12, h: 11, sw: 14, sh: 11, dy: 14 };
 export const DEBRIS_CASTERS = {
+  quarryrock: { w: 16, h: 18 },   // 317: one on a farm's quarry floor, as tall as the quarry's (CAVE_ROCK below)
   stone: { w: 10, h: 7 }, stump: { w: 13, h: 10 }, copperrock: { w: 12, h: 9 }, ironrock: { w: 12, h: 9 }, crate: { w: 12, h: 10 },
   alderstump: { w: 10, h: 7 }, meteorite: { w: 13, h: 11 }, boulder: ROCK, oldtree: { w: 11, h: 38 },
   alder: [{ w: 5, h: 4 }, { w: 5, h: 10 }, { w: 7, h: 14 }, { w: 9, h: 18 }, { w: 12, h: 40 }],

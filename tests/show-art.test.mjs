@@ -18,6 +18,10 @@ test('each film has its own row on the sheet, and every shot of it is drawn whol
   assert.equal(seen.size, FILMS.length * F.shots, 'no two shots are alike');
 });
 
+test('317: each film has a poster of its own, cut from inside one of its shots', () => {
+  for (const { name, poster: [shot, x, y] } of FILMS) assert.ok(shot >= 0 && shot < F.shots && x >= 0 && x + 28 <= F.w && y >= 0 && y + 12 <= F.h, name);
+});
+
 test('a film a season, eight over two years, and the screen runs through its shots', () => {
   assert.deepEqual([1, 2].flatMap((year) => SEASONS.map((season) => filmOf({ season, year }))), [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.equal(filmOf({ season: 'Spring', year: 3 }), 0);

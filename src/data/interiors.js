@@ -59,6 +59,7 @@ export const PIECES = {
   cactus:     { name: 'cactus', furn: 'cactus', c: ['#6f9f52', '#c98a5a'] },
   // on the walls
   window:     { name: 'window', shape: 'window', c: ['#e2707a', '#e8dcc0'], wall: true },
+  poster:     { name: 'poster', shape: 'poster', c: ['#3d4a6a', '#e9c46a'], wall: true },   // 317: of the film that is on
   painting:   { name: 'painting', shape: 'painting', c: ['#5d8a4a', '#c9a35a'], wall: true },
   keepsake:   { name: 'shelf', shape: 'keepsake', c: ['#a5753f', '#6e4626'], wall: true },   // 232: by: whose; shows the latest gift they loved
   wallshelf:  { name: 'shelf', shape: 'wallshelf', c: ['#8a5a32', '#5c371e'], wall: true },

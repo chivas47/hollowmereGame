@@ -151,11 +151,13 @@ Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
 | `films.png` | 792 x 200, frames of 132 x 25. A row a film, in the order of `FILMS` (`src/data/theatre.js`: spring, summer, autumn, winter, then the even years' four). Left to right three shots of two frames each: the two frames alternate, so what differs between them moves. Fill every frame to its edges |
 | `bones.png` | 80 x 60, the museum's skeleton on its plinth, see-through round it. The bottom row stands on the floor |
 
-How long a frame and a shot last: `ms` in `src/data/showArt.js`.
+How long a frame and a shot last: `ms` in `src/data/showArt.js`. The lobby's poster is a 28 x 12 cut of the film that is on; which part: `poster` in `FILMS`.
 
 ## The quarry's floor (roadmap 315)
 
 `assets/sprites/quarry-floor.png`, 384 x 512, full colour and drawn as painted: the whole pit as you see it, 24 x 16 tiles, and under it the same in winter. The outer 16 px lie under the rock walls, except at the gate (rows 112 to 127 on the left). Rocks stand on it anywhere and the farmer walks all of it, so leave out what looks solid. Paint over it, keep the canvas size, run `build_art.py`. `tools/sprites/quarry_floor.py` drew the first one and keeps any you have painted since.
+
+The farm layouts with a quarry of their own show pieces of the same picture (`starts` in `src/data/quarryFloor.js` says from where), inside the edge the terrain sheets draw.
 
 ## The Dunes' landmarks (roadmap 277)
 

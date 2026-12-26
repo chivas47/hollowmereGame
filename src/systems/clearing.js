@@ -6,7 +6,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addEntities } from '../core/registry.js';
+import { addInteraction, addLayer, addEntities, addArrival } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS, farmGrid } from '../data/maps.js';
@@ -37,6 +37,9 @@ import { giantAt } from './giants.js';
 import { has } from './professions.js';
 import { DEBRIS_CASTERS } from '../data/casters.js';   // roadmap 179
 import { TILE } from '../data/tiles.js';
+import { FLOORS } from '../data/quarryFloor.js';   // 317
+import { rockLook } from '../data/caveMood.js';
+import { hasTallRock, drawTallRock, paintRock } from '../render/caveDecor.js';
 
 const grid = () => MAPS.farm.grid;
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
@@ -340,6 +343,21 @@ const tall = (c, x, y, stage, draw) => {
   const X = x * T, p = stage ? shiftOf(lean(X), stage > 2 ? 2 : 1) : 0;
   if (stage < 2) draw(p); else over(c, X - 2 - stage, X + 18 + stage, (y + 1) * T - 2, stage * 11, () => draw(p));
 };
+// 317: a rock on the farm's own quarry floor is one of the quarry's rocks, with its ore in it: { look, tile }, or null
+// for a stone lying anywhere else.
+const QUARRY_ROCK = { stone: TILE.stoneRock, copperrock: TILE.copperRock, ironrock: TILE.ironRock };
+export function quarryRock(x, y, kind, season = today().season) {
+  const p = QUARRY_ROCK[kind] && MAPS.farm.patches?.at.get(`${x},${y}`);
+  return p ? { look: rockLook(FLOORS[p.floor], season), tile: QUARRY_ROCK[kind] } : null;
+}
+// Painted before you see the farm, a rock at a time (312).
+addArrival(function* (id) {
+  if (id === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) {
+    const [x, y] = tileOfKey(k), q = quarryRock(x, y, d.kind);
+    if (q && hasTallRock(q.look)) { paintRock(q.look, x, y, q.tile); yield; }
+  }
+});
+
 addEntities(() => {
   const out = [];
   const joins = (x, y) => ['fence', 'gate'].includes(builtKind(mapNow(), x, y));
@@ -359,9 +377,11 @@ addEntities(() => {
     const [x, y] = tileOfKey(k);
     if (!shows(x, y, 4, 4)) continue;   // an alder is tall and its shadow long
     const wash = washOf(d.kind);
-    const foot = d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
+    const q = quarryRock(x, y, d.kind, season), tallRock = q && hasTallRock(q.look);
+    const foot = tallRock ? DEBRIS_CASTERS.quarryrock : d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
     out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => tall(c, x, y, d.stage, (p) => { drawAlder(c, x * T, y * T, d.stage, season, p); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); })
       : d.kind === 'oldtree' ? (c) => tall(c, x, y, ALDER.stages, (p) => drawOldTree(c, x, y, season, p))
+      : tallRock ? (c) => drawTallRock(c, x, y, q.look, q.tile)
       : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
         : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
   }

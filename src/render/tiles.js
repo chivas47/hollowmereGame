@@ -62,7 +62,7 @@ export function drawFlowers(g, x, y, p, salt) {
 // decorate(x, y), if given, then runs on every tile (the flowers on grass).
 // v381: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
 export const drawTerrain = (...a) => drain(terrainSteps(...a));
-export function* terrainSteps(g, img, S, kind, base, w, h, decorate, only = null, ground = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles
+export function* terrainSteps(g, img, S, kind, base, w, h, decorate, only = null, ground = null, onto = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles; 317: onto: what goes over each corner piece (render/floorPatch.js)
   const s = S.size, kinds = new Array(w * h);   // 307: each tile's terrain is asked for up to 4 times a terrain: worked out once
   const at = (x, y) => { const a = Math.min(w - 1, Math.max(0, x)), b = Math.min(h - 1, Math.max(0, y)); return (kinds[b * w + a] ??= kind(a, b)); };
   const tile = (b, i, X, Y) => g.drawImage(img, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, s, s, X, Y, s, s);
@@ -81,6 +81,7 @@ export function* terrainSteps(g, img, S, kind, base, w, h, decorate, only = null
       const i = (at(x - 1, y - 1) === t) + (at(x, y - 1) === t) * 2 + (at(x - 1, y) === t) * 4 + (at(x, y) === t) * 8;
       if (i === 15) full(b, x, y, x * s - s / 2, y * s - s / 2);
       else if (i) tile(b, i, x * s - s / 2, y * s - s / 2);
+      if (i && onto) onto(t, i === 15, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, x, y);
       if (pause()) yield;
     }
   }
