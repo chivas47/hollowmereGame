@@ -9,6 +9,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { drawCaveLife } from '../render/sprites.js';
+import { pictured } from '../render/roomPictures.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -85,9 +86,16 @@ on('game:loaded', () => {
   if (mapNow() === 'cave' && !G.S.cave.open) placePlayer('farm', 8, 1, 'down');
 });
 
+// 304: the mushroom logs stand on the cave's floor once chosen.
+function layLogs() {
+  const t = G.S.cave.choice === 'logs' ? TILE.setPiece : TILE.caveFloor;
+  for (const [x, y] of CAVE.logs.at) { MAPS.cave.grid[y][x] = t; MAPS.cave.grid[y][x + 1] = t; }
+}
+for (const e of ['game:loaded', 'game:reset']) on(e, () => { if (G.S?.cave) { layLogs(); emit('world:changed', 'cave'); } });
+
 export function chooseCave(choice) {
   if (!G.S.cave.open || G.S.cave.choice || !['bats', 'logs'].includes(choice)) return false;
-  G.S.cave.choice = choice;
+  G.S.cave.choice = choice; layLogs();
   emit('world:changed', ['farm', 'cave']); changed();
   return true;
 }
@@ -110,7 +118,7 @@ on('day:start', (report) => {
 });
 
 addLayer(25, (c) => {
-  if (mapNow() !== 'cave') return;
+  if (mapNow() !== 'cave' || pictured('cave')) return;   // 304: they stand among everyone (systems/roomPictures.js)
   drawCaveLife(c, G.S.cave.choice, Object.values(G.S.cave.items).reduce((a, b) => a + b, 0), 11, 4);
 });
 

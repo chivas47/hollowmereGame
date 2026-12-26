@@ -172,6 +172,7 @@ import './systems/shore.js';   // 210: the beach: Rook's boat afloat, the light 
 import './systems/vignettes.js';   // v111: small stories outdoors
 import './systems/sights.js';   // 205: looking round the town
 import './systems/traditions.js';   // v110: the wishing stone and the Lantern Float
+import './systems/roomPictures.js';   // 304: the greenhouse, farm cave, shrine, attic and shed: what stands in them, their light
 import './systems/indoors.js';   // v100: indoor light, windows, rain on the glass
 
 // UI

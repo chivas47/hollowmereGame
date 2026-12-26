@@ -17,8 +17,10 @@ export const HOME = { map: 'farm', x: 3, y: 5, dir: 'down' };
 // The farm cave (Stardew: Demetrius offers it once you have earned 25,000g; fruit bats or mushroom boxes).
 export const CAVE = {
   opensAt: 25000,
+  crate: { x: 11, y: 4 },
   mouth: { x: 8, y: 0 },          // the tile in the farm's north edge
   inside: { x: 11, y: 11, dir: 'up' },
   bats: { chance: 0.6, max: 3 },  // each morning: up to 3 fruit, each 60%
-  logs: { count: 6, chance: 0.5 },  // six mushroom logs, each 50% a mushroom each morning
+  // six mushroom logs, each 50% a mushroom each morning; at: the left tile of the two each stands on
+  logs: { count: 6, chance: 0.5, at: [[7, 6], [15, 6], [7, 8], [15, 8], [8, 10], [14, 10]] },
 };
