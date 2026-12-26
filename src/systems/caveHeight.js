@@ -3,15 +3,15 @@
 // farmer, a creature or something to use. Drawn only; nothing is saved.
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { addEntities } from '../core/registry.js';
+import { addEntities, addArrival } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { ROCKS } from '../data/minerals.js';
 import { PIECE } from '../data/setPieces.js';
 import { tileKind } from '../data/mineTiles.js';
 import { PIECE_GROW, SEE_THROUGH } from '../data/caveHeight.js';
 import { visible } from '../render/views.js';
-import { hasTallRock, drawTallRock } from '../render/caveDecor.js';
-import { drawWholePiece } from '../render/setPieces.js';
+import { hasTallRock, drawTallRock, paintRock } from '../render/caveDecor.js';
+import { drawWholePiece, paintPiece } from '../render/setPieces.js';
 import { slimes, monstersOn } from './monsters.js';
 import { TILE } from '../data/tiles.js';
 
@@ -31,22 +31,34 @@ export function hides(p, grid, feet) {
   return false;
 }
 
+// The rocks standing in view: [x, y, tile].
+function rocksIn(map, v) {
+  const out = [], x1 = Math.ceil((v.x + v.w) / T), y1 = Math.ceil((v.y + v.h) / T) + 1;
+  if (hasTallRock(map.theme)) for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
+    const t = map.grid[y]?.[x];
+    if (ROCKS[t]) out.push([x, y, t]);
+  }
+  return out;
+}
+const pieceIn = (p, v) => { const b = coverOf(p); return !(b.x1 < v.x - T || b.x0 > v.x + v.w + T || b.y0 > v.y + v.h + T || (p.y + p.h) * T < v.y - T); };   // 204: only what is in view (the catacombs hold ninety)
+
+// 312: painted before you see the floor, a rock or a piece at a time.
+addArrival(function* (id) {
+  const map = MAPS[id], v = visible();
+  if (map?.base !== 'cave') return;
+  for (const [x, y, t] of rocksIn(map, v)) { paintRock(map.theme, x, y, t); yield; }
+  for (const p of map.pieces || []) if (pieceIn(p, v)) { paintPiece(p, map.theme); yield; }
+});
+
 addEntities(() => {
   const id = mapNow(), map = MAPS[id];
   if (map?.base !== 'cave') return [];
   const v = visible(), out = [], look = map.theme;
-  if (hasTallRock(look)) {
-    const x1 = Math.ceil((v.x + v.w) / T), y1 = Math.ceil((v.y + v.h) / T) + 1;
-    for (let y = Math.max(0, Math.floor(v.y / T)); y <= y1; y++) for (let x = Math.max(0, Math.floor(v.x / T) - 1); x <= x1; x++) {
-      const t = map.grid[y]?.[x];
-      if (ROCKS[t]) out.push({ y: y * T + 13, draw: (c) => drawTallRock(c, x, y, look, t) });
-    }
-  }
+  for (const [x, y, t] of rocksIn(map, v)) out.push({ y: y * T + 13, draw: (c) => drawTallRock(c, x, y, look, t) });
   if (map.pieces?.length) {
     const feet = [G.S, G.P2, ...(monstersOn() === id ? slimes : [])].filter((f) => f && (f.map || id) === id);
     for (const p of map.pieces) {
-      const b = coverOf(p);
-      if (b.x1 < v.x - T || b.x0 > v.x + v.w + T || b.y0 > v.y + v.h + T || (p.y + p.h) * T < v.y - T) continue;   // 204: only what is in view (the catacombs hold ninety)
+      if (!pieceIn(p, v)) continue;
       const a = hides(p, map.grid, feet) ? SEE_THROUGH : 1;
       out.push({ y: (p.y + p.h) * T - 3, draw: (c) => { c.save(); c.globalAlpha *= a; drawWholePiece(c, p, look); c.restore(); } });
     }

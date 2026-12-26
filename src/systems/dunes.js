@@ -14,7 +14,7 @@ import { SOLID, TILE } from '../data/tiles.js';
 import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 279
 import { STAIR } from '../data/sunstair.js';
 import { ITEMS } from '../data/items.js';
-import { placePlayer, useEnergy } from './world.js';
+import { placePlayer, useEnergy, rewrite } from './world.js';
 import { slimes, monstersOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
 import { swingAt } from './effects.js';
@@ -46,7 +46,8 @@ export const courtBeam = () => beam(D.court, S_().court, (x, y) => within(D.plac
 export const vaultBeam = () => beam(V, S_().mirrors, clear(IN));
 
 // Every tile that shows a step, set from the save.
-export function setDunes() {
+export function setDunes() { rewrite([OUT, IN], layDunes); }
+function layDunes() {
   const s = S_(), o = grid(OUT), v = grid(IN), face = (t) => (t ? TILE.sunMirrorTurned : TILE.sunMirror);
   D.court.mirrors.forEach(([x, y], i) => { o[y][x] = face(s.court[i]); });
   { const [x, y] = D.court.eyes.court; o[y][x] = has('court') ? TILE.sunEyeLit : TILE.sunEye; }
@@ -56,7 +57,6 @@ export function setDunes() {
   for (const k of CHEST_KEYS) { const [x, y] = V.chests[k]; v[y][x] = s.chests.includes(k) ? TILE.duneChestOpen : TILE.duneChest; }
   for (const [x, y] of WIND.wagons) o[y][x] = o[y][x + 1] = windy(G.S.day) && wagonAt(G.S.day).join() === `${x},${y}` ? TILE.wagon : TILE.grass;   // 279
   v[STAIR.from[1]][STAIR.from[0]] = s.chests.includes('hoard') ? TILE.sunStair : TILE.caveFloor;
-  emit('world:changed', [OUT, IN]);
 }
 
 // ---- each morning, each week ----

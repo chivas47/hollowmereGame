@@ -10,7 +10,7 @@ import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE } from '../data/minerals.js';
 import { tier } from '../data/upgrades.js';
-import { useEnergy } from './world.js';
+import { useEnergy, rewrite } from './world.js';
 import { swingAt } from './effects.js';
 import { has } from './professions.js';
 import { roomDone } from './restoration.js';
@@ -23,11 +23,11 @@ import { TILE } from '../data/tiles.js';
 export const QUARRY = { rocks: 16, mix: [[TILE.stoneRock, 0.54], [TILE.copperRock, 0.27], [TILE.ironRock, 0.19]], geode: 0.04, energy: 2 };
 const MAP = 'quarry';
 
-function writeRocks() {
+function writeRocks() { rewrite(MAP, layRocks); }
+function layRocks() {
   const g = MAPS[MAP].grid;
   for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (ROCKS[g[y][x]]) g[y][x] = TILE.stoneFloor;
   for (const [k, r] of Object.entries(G.S.quarryRocks || {})) { const [x, y] = k.split(',').map(Number); g[y][x] = r.t; }
-  emit('world:changed', MAP);
 }
 export function refillQuarry() {
   const S = me(), g = MAPS[MAP].grid, out = {};

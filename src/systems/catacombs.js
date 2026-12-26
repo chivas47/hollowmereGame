@@ -20,7 +20,7 @@ import { ITEMS } from '../data/items.js';
 import { nicheAt, drawStair } from '../render/crypts.js';
 import { memoGrid } from './lighting.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
-import { placePlayer } from './world.js';
+import { placePlayer, rewrite } from './world.js';
 import { giveFind } from './gear.js';
 import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
 import { addItem } from './quality.js';
@@ -58,7 +58,8 @@ function resetRun() {
 
 // Every tile that shows a step: the chest, the doors, the tomb's chest and bier, the catacombs' sconces, levers,
 // gates, brazier, cracked floor and sarcophagus.
-export function setPieces() {
+export function setPieces() { rewrite(['tangle', 'mournfield', 'barrow', 'crypt'], layPieces); }
+function layPieces() {
   const d = D(), c = d.cata, set = (map, x, y, t) => { MAPS[map].grid[y][x] = t; };
   set('tangle', CRYPT.chest.x, CRYPT.chest.y, CHEST_OPEN);   // 203: what it held is in the Briarwild
   set('mournfield', CRYPT.door.x, CRYPT.door.y, d.door ? CRYPT_DOOR_OPEN : CRYPT_DOOR);
@@ -80,7 +81,6 @@ export function setPieces() {
   set('crypt', CATA.loose.x, CATA.loose.y, d.yard.loose ? TILE.caveFloor : LOOSE);
   set('crypt', CATA.hoard.x, CATA.hoard.y, d.yard.hoard ? CHEST_OPEN : CHEST);
   for (const k of CRUMBLES) { const [x, y] = k.split(',').map(Number); set('crypt', x, y, c.gallery ? TILE.caveFloor : run.fallen.has(k) ? PIT : CRUMBLE); }
-  emit('world:changed', ['tangle', 'mournfield', 'barrow', 'crypt']);
 }
 on('game:loaded', () => {
   const S = me(), f = freshDusk();

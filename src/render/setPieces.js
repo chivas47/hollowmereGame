@@ -141,7 +141,8 @@ export const PIECE_ART = {
 // Set-piece p (map.pieces) whole, drawn on g where it stands, in the stone of its look. Painted once and kept: it is
 // drawn every frame, sorted with everyone (systems/caveHeight.js).
 const kept = new Map(), KEEP = 120, PAD = 40;   // PAD: px kept free round the footprint for what grows past it
-export function drawWholePiece(g, p, look) {
+export function drawWholePiece(g, p, look) { g.drawImage(paintPiece(p, look), p.x * T - PAD, p.y * T - PAD); }
+export function paintPiece(p, look) {
   const key = `${look}|${p.kind}|${p.x}|${p.y}`, w = p.w * T, h = p.h * T;
   let cv = kept.get(key);
   if (!cv) {
@@ -152,5 +153,5 @@ export function drawWholePiece(g, p, look) {
     if (kept.size >= KEEP) kept.delete(kept.keys().next().value);
     kept.set(key, cv);
   }
-  g.drawImage(cv, p.x * T - PAD, p.y * T - PAD);
+  return cv;
 }

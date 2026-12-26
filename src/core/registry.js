@@ -55,6 +55,18 @@ const gather = (list, ctx) => {
 export const collectDarks = (ctx) => gather(darks, ctx);
 export const collectLights = (ctx) => gather(lights, ctx);
 
+// 312: what a map's first frame would work out and keep (its lights' reach, its rocks' pictures), done a little a frame
+// before you see it (render/renderer.js arrive): function* fn(mapId), yielding wherever it may stop for a moment. What is
+// left out here is simply worked out in the first frame that needs it.
+const arrivals = [];
+export function addArrival(fn) { arrivals.push({ fn }); }
+export function* arrivalSteps(mapId) {
+  for (const a of arrivals) {
+    try { yield* a.fn(mapId); }
+    catch (e) { if (!failed.has(a)) { failed.add(a); console.error('A game system failed and was skipped:', e); } }
+  }
+}
+
 // Entities: things drawn sorted by their y (player, NPCs, animals later). An entity that stands on the ground carries
 // its shadow's caster as `shadow` (one or a list; systems/castshadows.js casterOf, data/casters.js).
 const entityProviders = [];

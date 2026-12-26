@@ -22,6 +22,8 @@ import { TILE } from '../data/tiles.js';
 // The water of each map: its tiles and the pixel rows it covers (the clip path is made on first draw). Rebuilt when the world changes.
 let waters = {};
 on('world:changed', (ids) => { if (ids == null) waters = {}; else for (const id of [].concat(ids)) delete waters[id]; });   // 307: the others keep theirs
+// 312: a tile that became water, or stopped being it (a tussock sunk); any other change leaves the water as it is.
+on('tiles:changed', ({ map, tiles }) => { const wd = waters[map]; if (wd && tiles.some(([x, y]) => (MAPS[map].grid[y][x] === TILE.water) !== wd.tiles.some((t) => t.x === x && t.y === y))) delete waters[map]; });
 on('game:reset', () => { waters = {}; });
 function waterOf(mapId) {
   if (waters[mapId]) return waters[mapId];

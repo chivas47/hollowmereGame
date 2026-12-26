@@ -17,6 +17,7 @@ import { standing, drawStanding, TALL, CASTS } from '../render/graveyard.js';
 import { casterOf } from './castshadows.js';
 import { raise, alive } from './catacombs.js';
 import { addItem } from './quality.js';
+import { rewrite } from './world.js';
 import { lightAt } from './lighting.js';
 import { dateParts } from '../core/time.js';
 
@@ -26,11 +27,11 @@ const reset = () => Object.assign(run, { sides: YARD.mourners.map((m) => m.start
 reset();
 export const solved = () => run.sides.every((s, i) => s === YARD.mourners[i].side);
 
-export function setYard() {
+export function setYard() { rewrite(ID, layYard); }
+function layYard() {
   const g = MAPS[ID].grid, y = Y();
   for (const [a, b] of YARD.gate) g[b][a] = y.gate ? COURT_GATE_OPEN : COURT_GATE;
   g[YARD.tomb.y][YARD.tomb.x] = y.tomb || run.open ? TOMB_OPEN : TOMB;
-  emit('world:changed', [ID]);
 }
 const begin = () => { if (!G.S?.dusk?.yard) return; reset(); if (Y().tomb) run.sides = YARD.mourners.map((m) => m.side); setYard(); };
 on('game:loaded', begin);

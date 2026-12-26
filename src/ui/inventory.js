@@ -33,6 +33,8 @@ import { PETS } from '../data/profile.js';
 import { BAG_KINDS, BAG_SORTS, BAG_VIEWS } from '../data/bag.js';
 import { bagList, bagEntries, pinned, togglePin, describe, usedIn, needsOf, shippable, prices, facedChest, stash } from '../systems/bag.js';
 import { iconURL } from '../render/itemIcons.js';
+import { whenLoaded } from '../render/sheets.js';
+import { slice, whenIdle } from '../core/slices.js';
 import { onDrop } from './drag.js';
 import { $, $$, pressedKey, refocusIn } from './dom.js';
 import { keyName, actionOf, PressKey } from '../core/controls.js';
@@ -241,6 +243,13 @@ const bagOpen = () => !$('#modal').hidden && !!$('#mbody .bagtabs');
 // Opening the Bag starts with no search, every kind and no comparison (v235); an action inside it (Eat, Wear)
 // re-draws it through the same event and keeps them.
 on('ui:inventory', () => { if (!bagOpen()) Object.assign(V, { cmp: null, q: '', cat: 'all' }); bag(); });
+
+// 312: a full bag's hundred pictures were all drawn as it first opened, half a second on a phone. They are drawn ahead, one
+// at a time in what frames leave over, once the sheets they come from are here.
+function* iconsAhead() { for (const e of bagEntries()) { iconURL(e.id, e.kind); yield; } }
+let ahead = null;
+function drawAhead(ms) { if (ahead && slice(ahead, ms).done) ahead = null; if (ahead) whenIdle(drawAhead); }
+on('game:loaded', () => whenLoaded(() => { const idle = !ahead; ahead = iconsAhead(); if (idle) whenIdle(drawAhead); }));
 
 // Typing in the search box re-draws only the items, so the box keeps its focus.
 $('#mbody').addEventListener('input', (e) => {

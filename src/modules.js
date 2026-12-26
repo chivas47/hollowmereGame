@@ -6,6 +6,7 @@ export const GAME_MODULES = [
   './core/registry.js',
   './core/state.js',
   './render/renderer.js',
+  './render/veil.js',
   './core/pace.js',
   './ui/hotbar.js',
   './ui/input.js',

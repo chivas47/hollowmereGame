@@ -3,7 +3,7 @@ import { kept } from '../core/tilekey.js';
 import { value } from './status/index.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
-import { notify } from '../core/events.js';
+import { emit, notify, retile } from '../core/events.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { slotKind } from '../data/hotbar.js';
 import { settle } from '../core/landing.js';
@@ -106,6 +106,21 @@ function axis(pos, a, d, nudge, box, skip, mapId) {
     }
   }
   return true;
+}
+
+// 312: how a system sets a map's tiles from the save: fn writes them all, as they should be now, and only the tiles that
+// came out different are painted again (none, most days). Saying world:changed instead throws the map's whole picture
+// away, up to half a second to paint again on a phone. ids: the maps fn writes on (one or a list). For tiles only: what
+// else changes a picture (its objects, a map of another size) still says world:changed.
+export function rewrite(ids, fn) {
+  const maps = [].concat(ids), was = maps.map((id) => MAPS[id].grid.map((row) => [...row]));
+  fn();
+  maps.forEach((id, i) => {
+    const grid = MAPS[id].grid, old = was[i], cells = [];
+    grid.forEach((row, y) => row.forEach((t, x) => { if (t !== old[y]?.[x]) cells.push([x, y]); }));
+    if (cells.length * 4 > grid.length * grid[0].length) emit('world:changed', id);   // nearly all of it (another hall): whole is quicker
+    else retile(id, cells);
+  });
 }
 
 export const tileOf = (px, py) => ({ tx: Math.floor(px / T), ty: Math.floor((py - 2) / T) });

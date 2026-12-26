@@ -8,6 +8,7 @@ import { tileOfKey } from '../core/tilekey.js';
 import { FORAGE, FORAGE_PER_DAY, WILD_WEEDS } from '../data/forage.js';
 import { MIST } from '../data/weather.js';
 import { MAPS, SOLID } from '../data/maps.js';
+import { rewrite } from './world.js';
 import { PROP_TILES } from '../data/scenery.js';
 import { NPCS } from '../data/npcs.js';
 import { scheduleFor } from '../data/schedules.js';
@@ -53,11 +54,11 @@ function unmarkWeeds() {
   marked.forEach((k) => { const [x, y] = k.split(',').map(Number); if (g[y]?.[x] === TILE.placed) g[y][x] = TILE.grass; });
   marked.clear();
 }
-function markWeeds() {
+function markWeeds() { rewrite(AREA, layMarks); }
+function layMarks() {
   unmarkWeeds();
   const g = MAPS[AREA].grid;
   for (const w of G.S.wildWeeds || []) if (g[w.y]?.[w.x] === TILE.grass) { g[w.y][w.x] = TILE.placed; marked.add(`${w.x},${w.y}`); }
-  emit('world:changed', AREA);
 }
 
 // A solid weed may not grow where it would get in anyone's way: not on a neighbour's spot, not beside anything but

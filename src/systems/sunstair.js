@@ -11,7 +11,7 @@ import { TILE } from '../data/tiles.js';
 import { ITEMS } from '../data/items.js';
 import { STAIR, hallOf, hallGrid, hallBeam, hallPlan, startsOf } from '../data/sunstair.js';
 import { motion } from '../core/motion.js';
-import { placePlayer, occupied } from './world.js';
+import { placePlayer, occupied, rewrite } from './world.js';
 import { slimes, monstersOn, hitMonster } from './monsters.js';
 import { raise } from './catacombs.js';
 import { giveFind } from './gear.js';
@@ -33,8 +33,7 @@ function newWeek() { const s = S_(); if (s.week !== weekNow()) { s.week = weekNo
 function draw() {
   const { hall, turns, lit, solved } = here, n = hall.n;
   const m = hallGrid(hall, turns, { open: solved, lit, chest: landingHere() ? (S_().chests.includes(n) ? 'open' : 'shut') : null });
-  floorOf().forEach((row, y) => row.forEach((_, x) => { row[x] = m[y][x]; }));
-  emit('world:changed', [HERE]);
+  rewrite(HERE, () => floorOf().forEach((row, y) => row.forEach((_, x) => { row[x] = m[y][x]; })));   // 312: a mirror turned is a few tiles, not the hall
 }
 function build(n) {
   newWeek();

@@ -8,6 +8,7 @@ import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { CART, BOOKSELLER, PRIZES, MYSTERY } from '../data/market.js';
 import { MAPS } from '../data/maps.js';
+import { rewrite } from './world.js';
 import { ITEMS } from '../data/items.js';
 import { PRODUCE } from '../data/crops.js';
 import { FORAGE } from '../data/forage.js';
@@ -39,10 +40,10 @@ export const booksToday = () => BOOKSELLER.days.includes(today().d) && !festival
 const hereNow = (v, day) => day && G.S.time >= v.open && G.S.time < v.close;
 
 // Their tiles: the wagon and the bookseller's stall stand only on their days.
-function writeVisitors() {
+function writeVisitors() { rewrite([CART.map, BOOKSELLER.map], layVisitors); }
+function layVisitors() {
   MAPS[CART.map].grid[CART.at.y][CART.at.x] = cartToday() ? TILE.travellingCart : TILE.grass;
   MAPS[BOOKSELLER.map].grid[BOOKSELLER.at.y][BOOKSELLER.at.x] = booksToday() ? TILE.bookseller : TILE.grass;
-  emit('world:changed', [CART.map, BOOKSELLER.map]);
 }
 on('game:loaded', writeVisitors);
 on('day:start', writeVisitors);
