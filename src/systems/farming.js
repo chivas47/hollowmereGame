@@ -2,15 +2,19 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, cropStage } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { drawSoil, drawSoilBed, drawFert, drawCrop } from '../render/sprites.js';
 import { DIRS } from '../core/constants.js';
 import { tier } from '../data/upgrades.js';
-import { useEnergy, tileAt, soilOf } from './world.js';
+import { views, visible } from '../render/views.js';
+import { SEE_THROUGH } from '../data/caveHeight.js';
+import { CROP_SIZES } from '../data/cropSizes.js';
+import { CROPS_SHEET } from '../data/sprites.js';
+import { useEnergy, tileAt, soilOf, parsePlaceKey } from './world.js';
 import { swingAt } from './effects.js';
 import { perkLift } from './animation.js';
 import { addItem, rollCropQuality } from './quality.js';
@@ -34,7 +38,7 @@ export function harvest(s) {
   const item = c.packet === 'wild' || c.packet === 'fiber' ? c.produce[Math.floor(Math.random() * c.produce.length)] : s.crop.type;
   const n = c.amount ? c.amount[0] + Math.floor(Math.random() * (c.amount[1] - c.amount[0] + 1)) : c.yield || 1;
   const type = s.crop.type;
-  if (c.regrow) s.crop.age = (s.crop.need || c.days) - c.regrow;   // the plant stays and fruits again
+  if (c.regrow) { s.crop.age = (s.crop.need || c.days) - c.regrow; s.crop.picked = true; }   // the plant stays and fruits again; 301: picked, so it is drawn grown (data/crops.js cropStage)
   else s.crop = null;
   const extra = (!c.packet && has('bountiful') && Math.random() < 0.25 ? 1 : 0) + (c.extra && Math.random() < c.extra ? 1 : 0);   // v34: bountiful; v335: the crop's own chance (potato)
   if (!c.packet && !c.regrow && has('seedsaver') && Math.random() < 0.2) G.S.seeds[type]++;   // v34: seedsaver
@@ -121,15 +125,50 @@ on('season:changed', ({ to, report }) => {
   }
 });
 
+// 301: the bed as it is drawn: the tilled tiles, and under each thing set down among them (a sprinkler, a scarecrow),
+// with soil on three sides or more, the soil goes on, wet when most of what is round it is. Paths and trees lie on
+// their own ground. Only the picture: nothing is tilled there. placed: G.S.placed.
+const OWN_GROUND = new Set(['floor', 'tree']);
+export function bedOf(map, soil, placed) {
+  let bed = soil;
+  for (const [k, p] of Object.entries(placed)) {
+    const { map: on, x, y } = parsePlaceKey(k), at = `${x},${y}`;
+    if (on !== map || soil[at] || OWN_GROUND.has(PLACEABLES[p.kind]?.kind)) continue;
+    const by = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => soil[`${x + a},${y + b}`]).filter(Boolean);
+    if (by.length < 3) continue;
+    if (bed === soil) bed = { ...soil };
+    bed[at] = { w: by.filter((s) => s.w).length * 2 > by.length };
+  }
+  return bed;
+}
+
 addLayer(10, (c) => {
   const soil = soilOf(mapNow());
   if (!soil) return;
-  const bed = drawSoilBed(c, soil);   // v86: the whole bed first (its corner tiles reach into neighbours), then crops
+  const bed = drawSoilBed(c, bedOf(mapNow(), soil, G.S.placed));   // v86: the whole bed first (its corner tiles reach into neighbours), then crops
   for (const [key, s] of Object.entries(soil)) {
     const [x, y] = key.split(',').map(Number);
     if (bed) drawFert(c, x * T, y * T, s.fert); else drawSoil(c, x * T, y * T, s.w, s.fert);
-    if (s.crop) drawCrop(c, x * T, y * T - perkLift(mapNow(), x, y), s.crop);
+    if (s.crop && LOW.has(cropStage(s.crop))) drawCrop(c, x * T, y * T - perkLift(mapNow(), x, y), s.crop);
   }
+});
+// 301: seeds and sprouts lie flat on the bed, everyone walks over them; from there on a crop stands on its tile and is
+// sorted with everyone. One tall enough to hide a farmer (HIDES px) goes see-through while they are behind it.
+const LOW = new Set(['seed', 'sprout']), FOOT = 13, HIDES = 17;
+const cropTall = (crop) => CROP_SIZES[crop.type]?.[CROPS_SHEET.cols[cropStage(crop)]] ?? 14;
+addEntities(() => {
+  const map = mapNow(), soil = soilOf(map), out = [];
+  if (!soil) return out;
+  const v = visible(), who = views().filter((w) => w.map === map).map((w) => w.farmer);
+  for (const [key, s] of Object.entries(soil)) {
+    if (!s.crop || LOW.has(cropStage(s.crop))) continue;
+    const [x, y] = key.split(',').map(Number), X = x * T, Y = y * T;
+    if (X < v.x - T || X > v.x + v.w || Y < v.y - T || Y > v.y + v.h + T) continue;
+    const y0 = Y + FOOT, tall = cropTall(s.crop);
+    const hid = tall >= HIDES && who.some((f) => Math.abs(f.x - X - 8) < 13 && f.y < y0 && f.y > y0 - tall);
+    out.push({ y: y0, draw: (c) => { const a = c.globalAlpha; if (hid) c.globalAlpha = a * SEE_THROUGH; drawCrop(c, X, Y - perkLift(map, x, y), s.crop); c.globalAlpha = a; } });
+  }
+  return out;
 });
 
 // Used by the debug panel.

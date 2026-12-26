@@ -2,14 +2,9 @@
 // Tools reuse the hotbar icons (render/icons.js), rotated about the hand; the canvases are made on first draw (no DOM at load).
 import { r } from './pixel.js';
 import { drawIcon } from './icons.js';
+import { iconCanvas } from './itemIcons.js';
+import { ITEM_KIND } from '../data/bag.js';
 import { heldFlat, heldPicture, heldSize, HELD_C } from './heldArt.js';
-import { drawForageArt } from './sprites.js';
-import { CROPS } from '../data/crops.js';
-import { FISH } from '../data/fish.js';
-import { FORAGE } from '../data/forage.js';
-import { FRUIT } from '../data/trees.js';
-import { MINERALS } from '../data/minerals.js';
-import { ITEMS } from '../data/items.js';
 import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
 import { crescent, tongue, gash, pow } from './smear.js';
@@ -272,20 +267,8 @@ export function drawCrafted(c, px, py, item, p) {
   else drawItem(c, item.key, x + 5, iy + 5);
 }
 
-// A small picture of a bag item centred on cx, cy.
-export function drawItem(c, k, cx, cy) {
-  const x = Math.round(cx), y = Math.round(cy);
-  if (FORAGE[k]) return drawForageArt(c, x - 8, y - 9, k);
-  const crop = CROPS[k] || FRUIT[k];
-  if (crop) { r(c, x - 3, y - 2, 6, 5, crop.color); r(c, x - 2, y - 3, 4, 1, crop.color); r(c, x - 2, y - 1, 1, 1, 'rgba(255,255,255,.5)'); r(c, x - 1, y - 5, 2, 2, crop.top || crop.leaf || '#6fb552'); return; }
-  if (FISH[k]) { const f = FISH[k].color || '#9fb0a3'; r(c, x - 4, y - 1, 7, 3, f); r(c, x - 3, y - 2, 5, 1, f); r(c, x + 3, y - 2, 2, 5, f); r(c, x - 3, y - 1, 1, 1, '#1c1712'); return; }
-  if (MINERALS[k]) { r(c, x - 3, y - 2, 6, 5, '#8f877e'); r(c, x - 2, y - 3, 4, 1, '#b5ada3'); r(c, x - 2, y - 1, 2, 1, '#d8d0c6'); return; }
-  const it = ITEMS[k];
-  if (it?.dish) { r(c, x - 4, y + 1, 8, 2, '#f4ead2'); r(c, x - 3, y - 2, 6, 3, '#d9893a'); r(c, x - 1, y - 3, 2, 1, '#f0b860'); return; }
-  let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const col = `hsl(${h % 360},55%,62%)`;
-  r(c, x - 2, y - 3, 4, 1, col); r(c, x - 3, y - 2, 6, 4, col); r(c, x - 2, y + 2, 4, 1, col); r(c, x - 2, y - 2, 1, 1, 'rgba(255,255,255,.7)');
-}
+// 301: an item in the air is the Bag's own icon (render/itemIcons.js), so whatever is drawn anew there is new here too.
+const drawItem = (c, k, x, y) => c.drawImage(iconCanvas(k, ITEM_KIND[k]), Math.round(x) - 8, Math.round(y) - 8);
 
 // Particles, rings, flying pickups and labels (fx is G.fx from systems/animation.js). v333: only those on map, the
 // map being drawn; target(who) is where a pickup flies (you, or farmer two).

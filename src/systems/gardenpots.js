@@ -8,7 +8,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, cropStage } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES, POT_INDOORS } from '../data/crafting.js';
 import { QUALITY } from '../data/quality.js';
@@ -125,7 +125,7 @@ on('season:changed', ({ to, report }) => {
 // The crop sits in the pot's soil, a little above the tile; damp soil shows darker.
 HOLDS.gardenpot = (c, X, Y, p) => {
   if (p.w) r(c, X + 3, Y + 5, 10, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
-  if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, X, Y - 8, p.crop);   // a seed just sown stays under the soil
+  if (p.crop && cropStage(p.crop) !== 'seed') drawCrop(c, X, Y - 8, p.crop);   // a seed just sown stays under the soil
 };
 
 export const potHint = () => `Face it with seeds ${onTouch() ? '' : `(${keyName('seeds')} picks them) `}to plant, then water it each day.`;

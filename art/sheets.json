@@ -35,7 +35,7 @@
  "assets/sprites/cave-tomb.png": {"size": [128, 80], "drawn": "6bab55872657"},
  "assets/sprites/cave-veins.png": {"size": [128, 80], "drawn": "82e4229ead8c"},
  "assets/sprites/children.png": {"size": [48, 32], "drawn": "c83915ed3486"},
- "assets/sprites/crops.png": {"size": [144, 80], "drawn": "28ad88fe6de0"},
+ "assets/sprites/crops.png": {"size": [112, 1408], "drawn": "61faae4e8b71"},
  "assets/sprites/debris.png": {"size": [160, 16], "drawn": "2a0c201111f8"},
  "assets/sprites/ducks.png": {"size": [96, 72], "drawn": "b23027e896ee"},
  "assets/sprites/dunes-bits.png": {"size": [160, 16], "drawn": "e12a9cab90ff"},

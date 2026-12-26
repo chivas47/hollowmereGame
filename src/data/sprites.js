@@ -34,12 +34,18 @@ export const HORSE = { sheet: 'horse', size: 24, origin: [-12, -24] };
 // so a dark kind reads on a dark floor; ink as is. Flyers are drawn at rest height. Per kind: shadow [dx, width,
 // alpha], its footprint for the lighting engine's shadow (data/casters.js creatureCaster, roadmap 179), bob: the speed of the 2 px rise and fall (0: none), sway: the speed of a 1 px
 // side to side.
-// v81 crops.png: 16x16 frames over the tile (origin: its top-left); columns are the stages below, the ripe ones by
-// crop shape. Bands as the person sheet: plant and shine as is, fruit tinted to the crop's colour, top to its top
-// colour (only drawn when it has one), line to its line colour (or its colour).
+// 301 crops.png: a row a crop, in this order (seeds that only ever turn into another crop have none: mixed). Frames are
+// 16 x 32, the lower half over the tile, the upper one rising behind it. item: what you pick, as the Bag and the shops
+// show it, in the lower half of its frame (none for seeds that grow something else). Everything is drawn in full
+// colour, so any frame can be painted by hand. A new crop goes at the end of the order, with its row (tools/sprites/crops.py).
 export const CROPS_SHEET = {
-  sheet: 'crops', size: 16, layers: ['plant', 'fruit', 'top', 'line', 'shine'],
-  cols: { dead: 0, seed: 1, sprout: 2, young: 3, root: 4, round: 5, leafy: 6, pod: 7, flower: 8 },   // v335: flower
+  sheet: 'crops', w: 16, h: 32, cols: { seed: 0, sprout: 1, young: 2, grown: 3, ripe: 4, dead: 5, item: 6 },
+  order: [
+    'turnip', 'radish', 'carrot', 'beet', 'celeriac', 'onion', 'garlic', 'potato', 'sweetpotato', 'melon', 'pumpkin',
+    'squash', 'gleamfruit', 'cardoon', 'lettuce', 'redcabbage', 'kale', 'frostkale', 'broccoli', 'pakchoi', 'rubystalk', 'wheat',
+    'corn', 'buckwheat', 'fiberseed', 'fava', 'snappea', 'tomato', 'cucumber', 'pepper', 'aubergine', 'lingon', 'blackcurrant',
+    'strawberry', 'blackgrape', 'bluebell', 'primrose', 'cornflower', 'marigold', 'dahlia', 'wildspring', 'wildsummer', 'wildautumn', 'wildwinter',
+  ],
 };
 
 // v82 forage.png: 16x16 frames over the tile, 8 a row, in this order (forage not listed is drawn in code).

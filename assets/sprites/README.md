@@ -85,12 +85,14 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## crops.png
 
-128 x 80. Frames are 16 x 16, drawn over the tile (the frame's top-left is the tile's top-left).
+112 x 1408. Frames are 16 x 32, a row a crop in the order of `CROPS_SHEET.order` (`src/data/sprites.js`). The lower half of a frame lies over the crop's tile, the upper half over the tile behind it.
 
-- **Columns (8):** dead, seed, sprout, young, then the ripe crop by shape: root, round, leafy, pod (`CROPS_SHEET.cols`).
-- **Rows (5 bands):** plant (drawn as is: stems, leaves, seeds), fruit (tinted to the crop's colour), top (its top colour; drawn only when it has one), line (its line colour, or its colour), shine (drawn as is, see-through white).
-- The fruit band under a root's top is painted in full, so crops without a top colour still have whole roots.
-- The ripe sparkle is drawn in code.
+- **Columns (7):** seed, sprout, young, grown (in flower or bud; also a picked plant until it fruits again), ripe, dead, item (`CROPS_SHEET.cols`). Which one shows when is `cropStage` in `src/data/crops.js`.
+- **item** is what you pick, as the Bag, the shops and the chests show it: 16 x 16, in the lower half of its frame. Wild and fiber seeds have none, as what they give is another item.
+- Colours are drawn in and nothing is tinted: paint any frame as it should look. Then run `python3 tools/sprites/build_art.py`, which also reads how tall each crop stands (`src/data/cropSizes.js`; one of 17 px or more goes see-through while a farmer is behind it).
+- Keep the plant's foot on row 29 (from 0) and the ripe crop's fruit where a plant in the next row does not cover it: about 10 px of a 24 px plant reach over the row behind.
+- No shadow on the ground. The ripe sparkle is drawn in code.
+- **A new crop:** its key at the end of `CROPS_SHEET.order` and a function of its name in `tools/sprites/crops.py`. Rows you have painted are kept. A test fails for a crop without its row.
 
 ## forage.png
 
@@ -284,7 +286,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | statues.png | Hollowmere Farm (original, 297) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
-| crops.png | Hollowmere Farm (original, v81; redrawn v197) | same as the game |
+| crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
 | trees.png | Hollowmere Farm (original, v82; redrawn v198) | same as the game |
 | debris.png | Hollowmere Farm (original, v83; redrawn v198) | same as the game |

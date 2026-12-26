@@ -8,7 +8,8 @@ import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
 import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET } from '../data/sprites.js';
-import { ready, sheet, tinted, frame } from './sheets.js';
+import { ready, sheet, frame } from './sheets.js';
+import { drawCropItem } from './sprites.js';
 import { drawIcon, drawGear, hasGearArt, iconSize } from './icons.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { statuesReady } from './statues.js';
@@ -189,12 +190,7 @@ function ownArt(g, id, key, kind) {
   if (id.startsWith('seed:') || kind === 'seed') { if (!crop && !CROPS[key.replace(/seeds?$/, '')]) return false; drawIcon(g, 'seeds', crop ? key : key.replace(/seeds?$/, '')); return ready('packet') || null; }
   if (id.startsWith('kit:') || kind === 'kit') { drawIcon(g, 'kit', key); return PLACEABLES[key]?.boss && !statuesReady() ? null : true; }
   if (crop && !crop.packet) {
-    if (!ready(CROPS_SHEET.sheet)) return null;
-    const C = CROPS_SHEET, layers = [['plant', null], ['fruit', crop.color]];
-    if (crop.top) layers.push(['top', crop.top]);
-    layers.push(['line', crop.line || crop.color], ['shine', null]);
-    frame(g, tinted(C.sheet, C.layers, layers, C.size), C.cols[crop.shape] ?? C.cols.root, C.size, 0, 0);
-    return true;
+    return drawCropItem(g, key) || (ready(CROPS_SHEET.sheet) ? false : null);   // 301
   }
   const fi = FORAGE_SHEET.order.indexOf(key);
   if (fi >= 0) {

@@ -1,6 +1,6 @@
 // Things drawn every frame: soil, crops, forage, people, effects.
 import { T } from '../core/constants.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, cropStage } from '../data/crops.js';
 import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
@@ -77,29 +77,27 @@ const RIPE_ART = {
   },
 };
 
-// v81: from the crop sheet tinted to the crop's colours once it has loaded, else drawn in code below.
-function sheetCrop(c, X, Y, d, stage) {
-  const C = CROPS_SHEET, layers = [['plant', null], ['fruit', d.color]];
-  if (d.top) layers.push(['top', d.top]);
-  layers.push(['line', d.line || d.color], ['shine', null]);
-  frame(c, tinted(C.sheet, C.layers, layers, C.size), C.cols[stage] ?? C.cols.root, C.size, X, Y);
-}
-
 // v120: the ready glint on ripe crops and forage, a small cross so it reads by shape, not only as a dot.
 function sparkle(c, x, y) { r(c, x - 1, y, 3, 1, '#fffbe8'); r(c, x, y - 1, 1, 3, '#fffbe8'); }
 
+// 301: a frame of a crop's row on the crop sheet, its tile's top-left at (X, Y): it may rise into the tile above.
+// False when the sheet has not loaded or holds no such crop.
+function cropFrame(c, X, Y, type, col) {
+  const C = CROPS_SHEET, row = C.order.indexOf(type);
+  if (row < 0 || !ready(C.sheet)) return false;
+  c.drawImage(sheet(C.sheet).img, C.cols[col] * C.w, row * C.h, C.w, C.h, X, Y + T - C.h, C.w, C.h);
+  return true;
+}
+// What you pick, as an icon on 16 x 16 (render/itemIcons.js); false as above.
+export const drawCropItem = (c, type) => cropFrame(c, 0, 0, type, 'item');
+
 export function drawCrop(c, X, Y, crop) {
-  const d = CROPS[crop.type], p = crop.age / (crop.need || d.days), cx = X + 8;
-  if (ready(CROPS_SHEET.sheet)) {
-    const ripe = !crop.dead && crop.age > 0 && p >= 1;
-    sheetCrop(c, X, Y, d, crop.dead ? 'dead' : crop.age === 0 ? 'seed' : p < 0.5 ? 'sprout' : p < 1 ? 'young' : d.shape);
-    if (ripe && blink(450)) sparkle(c, X + 13, Y + 2);
-    return;
-  }
-  if (crop.dead) { r(c, cx, Y + 6, 1, 7, '#7a5a3a'); r(c, cx - 3, Y + 8, 3, 1, '#7a5a3a'); r(c, cx + 1, Y + 5, 3, 1, '#7a5a3a'); r(c, cx - 4, Y + 7, 1, 1, '#7a5a3a'); return; }
-  if (crop.age === 0) { r(c, cx - 3, Y + 9, 1, 1, '#e3cf8a'); r(c, cx + 1, Y + 6, 1, 1, '#e3cf8a'); r(c, cx + 3, Y + 10, 1, 1, '#e3cf8a'); return; }
-  if (p < 0.5) { r(c, cx, Y + 8, 1, 4, '#5da34a'); r(c, cx - 2, Y + 7, 2, 2, '#7fc35f'); r(c, cx + 1, Y + 6, 2, 2, '#7fc35f'); return; }
-  if (p < 1) { r(c, cx, Y + 5, 1, 7, '#4f9440'); r(c, cx - 4, Y + 5, 4, 3, '#6fb552'); r(c, cx + 1, Y + 3, 4, 3, '#6fb552'); r(c, cx - 2, Y + 9, 2, 2, '#5da34a'); return; }
+  const d = CROPS[crop.type], stage = cropStage(crop), cx = X + 8;
+  if (cropFrame(c, X, Y, crop.type, stage)) { if (stage === 'ripe' && blink(450)) sparkle(c, X + 13, Y + 2); return; }
+  if (stage === 'dead') { r(c, cx, Y + 6, 1, 7, '#7a5a3a'); r(c, cx - 3, Y + 8, 3, 1, '#7a5a3a'); r(c, cx + 1, Y + 5, 3, 1, '#7a5a3a'); r(c, cx - 4, Y + 7, 1, 1, '#7a5a3a'); return; }
+  if (stage === 'seed') { r(c, cx - 3, Y + 9, 1, 1, '#e3cf8a'); r(c, cx + 1, Y + 6, 1, 1, '#e3cf8a'); r(c, cx + 3, Y + 10, 1, 1, '#e3cf8a'); return; }
+  if (stage === 'sprout') { r(c, cx, Y + 8, 1, 4, '#5da34a'); r(c, cx - 2, Y + 7, 2, 2, '#7fc35f'); r(c, cx + 1, Y + 6, 2, 2, '#7fc35f'); return; }
+  if (stage !== 'ripe') { r(c, cx, Y + 5, 1, 7, '#4f9440'); r(c, cx - 4, Y + 5, 4, 3, '#6fb552'); r(c, cx + 1, Y + 3, 4, 3, '#6fb552'); r(c, cx - 2, Y + 9, 2, 2, '#5da34a'); return; }
   (RIPE_ART[d.shape] || RIPE_ART.root)(c, X, Y, cx, d);
   if (blink(450)) sparkle(c, X + 13, Y + 2);
 }
