@@ -134,11 +134,13 @@ const listeners = [];
 export const onSheet = (fn) => listeners.push(fn);
 // v297: start every sheet loading at boot, before the farmer walks anywhere. 307: the late ones once the rest have arrived
 // (or at once when something asks for one).
+let loaded = false;
+const waiting = [];
+export function whenLoaded(fn) { if (loaded) fn(); else waiting.push(fn); }   // 312: once every sheet but the late ones is here
 export function preloadSheets(names, late = []) {
   if (!hasImage) return;
   const first = names.filter((n) => !late.includes(n));
-  let sent = false;
-  onSheet(() => { if (!sent && first.every((n) => sheets[n]?.ok)) { sent = true; late.forEach(sheet); } });
+  onSheet(() => { if (!loaded && first.every((n) => sheets[n]?.ok)) { loaded = true; late.forEach(sheet); waiting.splice(0).forEach((fn) => fn()); } });
   first.forEach(sheet);
 }
 

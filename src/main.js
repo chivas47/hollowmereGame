@@ -3,8 +3,9 @@ import { G } from './core/game.js';
 import { emit, changed, onAny } from './core/events.js';
 import { runUpdaters } from './core/registry.js';
 import { load, merge } from './core/state.js';
-import { draw } from './render/renderer.js';
-import { pacer } from './core/pace.js';
+import { draw, arrive, arriving } from './render/renderer.js';
+import { dimmer, clearing } from './render/veil.js';
+import { pacer, step, HALF } from './core/pace.js';
 
 // Systems (order of import does not matter: who answers Use first is data/useOrder.js)
 import './systems/layouts.js';   // first: rebuilds the farm grid before other systems write into it
@@ -264,9 +265,13 @@ function frame(t) {
   if (G.paused) pace.rested(t); else if (!pace.ask(t)) return;   // 308: this refresh is not drawn
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
   last = t;
-  if (!G.paused) runUpdaters(dt);
+  if (!G.paused) { if (!arriving()) runUpdaters(dt); }   // 312: the world waits until its map is painted
   else G.shake = null;   // v296: the shake's timer runs in an updater, so under a dialog it would never end
-  if (!G.paused || stale) { stale = false; draw(ctx); }
+  if (G.paused && !stale) return;
+  if (!arrive(step() >= HALF ? 24 : 11)) { stale = true; dimmer(ctx, dt); return; }   // 312: ms of painting in a frame that draws nothing else
+  stale = false;
+  draw(ctx);
+  if (clearing(ctx, dt)) stale = true;
 }
 
 function start(data) {

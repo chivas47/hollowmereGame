@@ -17,6 +17,7 @@ import { SEE_THROUGH } from '../data/caveHeight.js';
 import { dateParts } from '../core/time.js';
 import { casterOf } from './castshadows.js';
 import { MAPS, sizeOf } from '../data/maps.js';
+import { rewrite } from './world.js';
 import { MONSTERS } from '../data/monsters.js';
 import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT, WEED_DROPS } from '../data/duskmarch.js';
 import { spawnSlimes, slimes, monstersOn } from './monsters.js';
@@ -28,7 +29,8 @@ import { TILE } from '../data/tiles.js';
 const SOWN = Object.fromEntries(DUSK_MAPS.map((id) => [id, MAPS[id].grid.flatMap((row, y) => row.flatMap((t, x) => (t === WEED ? [`${x},${y}`] : [])))]));
 export const weedsOn = (id) => SOWN[id] || [];
 
-function apply() {
+function apply() { rewrite(DUSK_MAPS, layWeeds); }   // 312: only the clumps cut or grown back
+function layWeeds() {
   const S = me(), cut = S?.cutWeeds || {};
   for (const id of DUSK_MAPS) {
     const g = MAPS[id].grid, gone = new Set(cut[id] || []);
@@ -36,7 +38,6 @@ function apply() {
     // forage never sits under a clump that grew back
     if (S?.areaForage?.[id]) S.areaForage[id] = S.areaForage[id].filter((f) => g[f.y][f.x] !== WEED);
   }
-  emit('world:changed', DUSK_MAPS);   // v381: only the woods (it threw away every map's picture)
 }
 export function regrow() { const S = me(); if (!S) return; S.cutWeeds = {}; S.cutDay = S.day; apply(); }
 on('game:loaded', () => { const S = me(); if (S.cutDay !== S.day || !S.cutWeeds || typeof S.cutWeeds !== 'object') regrow(); else apply(); });

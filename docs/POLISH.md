@@ -33,7 +33,7 @@ Creatures have a sweep of their own (roadmap 87b): `node tools/creature_sweep.mj
 
 ### Speed
 
-`node tools/perf.mjs` (307) stands a late farm's save on each usual map, day and night, with the processor slowed four times, and prints the frames a second while walking, the longest freeze on arriving, the script's time a frame and the files it goes to. Before and after a change to drawing:
+`node tools/perf.mjs` (307) stands a late farm's save on each usual map, day and night, with the processor slowed four times, and prints first the longest freeze after the moments that used to stop the game (a mine floor, the crypt, the first Bag, a night's sleep: 312, `--moments` for these alone, `--stands` for the maps alone), then for each map the frames a second while walking, the longest freeze on arriving, the script's time a frame and the files it goes to. Before and after a change to drawing:
 
 ```bash
 node tools/perf.mjs --json before.json     # on main

@@ -2,7 +2,7 @@
 // sewer trader. G.S.gates = { log, rubble, key }; G.S.groveStumps 'x,y' -> hp; G.S.trader = { day, bought, once }.
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, changed, notify } from '../core/events.js';
+import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -10,7 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { tier } from '../data/upgrades.js';
 import { GATES, GROVE, SPRING, TRADER } from '../data/hidden.js';
 import { drawDebris } from '../render/sprites.js';
-import { useEnergy, placePlayer } from './world.js';
+import { useEnergy, placePlayer, rewrite } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
@@ -18,11 +18,11 @@ import { TILE } from '../data/tiles.js';
 const gates = () => (G.S.gates ||= { log: false, rubble: false, key: false });
 
 // The gates' tiles follow the save: an opened gate is a path.
-function writeGates() {
+function writeGates() { rewrite(['forest', 'wilds'], layGates); }
+function layGates() {
   const g = gates();
   MAPS.forest.grid[12][1] = g.log ? TILE.path : TILE.fallenLog;
   MAPS.wilds.grid[3][22] = g.rubble ? TILE.path : TILE.rubble;
-  emit('world:changed', ['forest', 'wilds']);
 }
 function checkGates() {
   const S = me(), g = gates();
@@ -67,8 +67,7 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 // ---- The grove's stumps ----
 function writeStumps() {
   const grid = MAPS.grove.grid;
-  for (const [x, y] of GROVE.stumps) grid[y][x] = G.S.groveStumps[`${x},${y}`] ? TILE.placed : TILE.grass;
-  emit('world:changed', 'grove');
+  rewrite('grove', () => { for (const [x, y] of GROVE.stumps) grid[y][x] = G.S.groveStumps[`${x},${y}`] ? TILE.placed : TILE.grass; });
 }
 function growStumps() {
   G.S.groveStumps = Object.fromEntries(GROVE.stumps.map(([x, y]) => [`${x},${y}`, GROVE.hp]));
@@ -89,7 +88,7 @@ export function chopStump(x, y) {
     MAPS.grove.grid[y][x] = TILE.grass;
     addItem('hardwood', GROVE.hardwood);
     emit('gather', { skill: 'foraging', xp: 25 });
-    emit('world:changed', 'grove');
+    retile('grove', [[x, y]]);
     notify(`+${GROVE.hardwood} hardwood. It will grow back by morning.`);
     changed();
   });

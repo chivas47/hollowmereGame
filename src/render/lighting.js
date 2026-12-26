@@ -5,6 +5,7 @@
 // (systems/lightspread.js: a few cells to a tile, stretched smoothly, so it fades round corners); one that never moves
 // keeps its masked stamp, so a field of torches costs one image each a frame.
 import { light } from '../core/pace.js';
+import { drain } from '../core/slices.js';
 import { STAMP_BUDGET, SHADOW, strengthAt } from '../data/lighting.js';
 
 const SIZE = 128;   // falloff sprites, px across: stretched smoothly, a soft light shows no steps at any size
@@ -69,10 +70,13 @@ const stamps = new Map();
 let stampPx = 0;
 export function dropStamps() { stamps.clear(); stampPx = 0; }
 const boxOf = (L, r) => { const ox = Math.floor(L.x - r), oy = Math.floor(L.y - r); return { ox, oy, w: Math.ceil(L.x + r) - ox, h: Math.ceil(L.y + r) - oy }; };
-function stampOf(L) {
+const stampOf = (L) => drain(stampSteps(L));
+// 312: a generator (core/slices.js), so what lights a map you arrive on is painted a little a frame: a lava floor's bed is
+// dozens of lights, a fifth of a second on a phone.
+export function* stampSteps(L) {
   let s = stamps.get(L.stampKey);
   if (s) { stamps.delete(L.stampKey); stamps.set(L.stampKey, s); return s; }
-  s = L.parts ? bedStamp(L.parts) : lightStamp(L);
+  s = L.parts ? yield* bedSteps(L.parts) : lightStamp(L);
   s.px = s.w * s.h * ((s.cut ? 1 : 0) + (s.glow ? 1 : 0));
   stamps.set(L.stampKey, s); stampPx += s.px;
   while (stampPx > STAMP_BUDGET && stamps.size > 1) { const [k, o] = stamps.entries().next().value; stamps.delete(k); stampPx -= o.px; }
@@ -80,7 +84,7 @@ function stampOf(L) {
 }
 // 308: a bed of lights (systems/lighting.js bedded) laid together as the light pass would lay them one by one: what they
 // lift of the dark multiplies, their glow adds up.
-function bedStamp(parts) {
+function* bedSteps(parts) {
   const boxes = parts.map((L) => boxOf(L, L.reach)), ox = Math.min(...boxes.map((b) => b.ox)), oy = Math.min(...boxes.map((b) => b.oy));
   const w = Math.max(...boxes.map((b) => b.ox + b.w)) - ox, h = Math.max(...boxes.map((b) => b.oy + b.h)) - oy;
   const cut = canvas(w, h), glow = canvas(w, h), x = cut.getContext('2d'), g = glow.getContext('2d');
@@ -89,6 +93,7 @@ function bedStamp(parts) {
     const s = lightStamp(L), mid = 1 - (L.flick || 0) / 4;
     if (s.cut) { x.globalAlpha = L.cut * mid; x.drawImage(s.cut, s.ox - ox, s.oy - oy); }
     if (s.glow) { g.globalAlpha = L.glow.a * mid; g.drawImage(s.glow, s.ox - ox, s.oy - oy); }
+    yield;
   }
   return { cut, glow, ox, oy, w, h };
 }

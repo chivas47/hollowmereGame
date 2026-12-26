@@ -4,7 +4,7 @@ import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
-import { drawLayers, collectEntities, drawEntities } from '../core/registry.js';
+import { drawLayers, collectEntities, drawEntities, arrivalSteps } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
@@ -268,7 +268,7 @@ function ahead() {
   const season = today().season;
   queue.length = 0;
   for (const id of neighbours(mapNow())) if (!cache.has(keyOf(id, seasonIn(id, season)))) queue.push(id);
-  if (job && !queue.includes(job.map)) job = null;   // it was next to where you were
+  if (job && !queue.includes(job.map) && !views().some((v) => v.map === job.map)) job = null;   // it was next to where you were (312: not where you are: what is painted of it is kept)
   if (queue.length && !pending) { pending = true; setTimeout(() => whenIdle(drawAhead), SETTLE); }   // not in the frames you arrive in
 }
 function drawAhead(ms) {
@@ -281,8 +281,35 @@ function drawAhead(ms) {
   if (work(ms) && cache.has(here)) { const e = cache.get(here); cache.delete(here); cache.set(here, e); }   // the map you stand on stays newest
   if (job || queue.length) { pending = true; whenIdle(drawAhead); }
 }
-on('map:changed', ahead);
-on('game:loaded', ahead);
+on('map:changed', () => { coming = { ready: new Set(), steps: null }; ahead(); });
+on('game:loaded', () => { coming = { ready: new Set(), steps: null }; ahead(); });
+
+// 312: arriving on a map no picture is painted of yet (a mine floor, made as you climb down) froze the game while its
+// first frame painted it, up to half a second on a phone. Now that work is done a few ms a frame before the map is
+// shown, the world holding still (main.js, render/veil.js): the picture, then what else the first frame would work out
+// and keep (core/registry.js addArrival). arrive(ms) does ms of it and returns true once every view has its map.
+// Only on arriving: a picture dropped while you stand on its map is painted in the frame that needs it, as ever.
+let coming = null;   // { ready: whose view has its map, steps: what is under way for the next }
+export const arriving = () => !!coming;
+export function arrive(ms) {
+  const end = performance.now() + ms, left = () => Math.max(1, end - performance.now());
+  for (const v of coming ? views() : []) {
+    if (coming.ready.has(v.who)) continue;
+    const season = seasonIn(v.map, today().season), key = keyOf(v.map, season);
+    if (!cache.has(key)) {
+      if (job?.key !== key) job = begin(v.map, season);
+      if (!work(left())) return false;
+      ahead();   // what was being painted when you walked in takes its turn again
+    }
+    G.view = v.farmer; G.drawing = v;   // as while it draws
+    try { if (!slice(coming.steps ||= arrivalSteps(v.map), left()).done) return false; }
+    finally { G.view = null; G.drawing = null; }
+    coming.steps = null; coming.ready.add(v.who);
+    if (performance.now() >= end) return false;
+  }
+  coming = null;
+  return true;
+}
 const background = () => cached().bg;
 
 // v139: one view per farmer (render/views.js); G.view is the farmer a view follows while it draws, so the light

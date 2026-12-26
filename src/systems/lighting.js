@@ -5,14 +5,15 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
-import { addLayer, collectDarks, collectLights } from '../core/registry.js';
-import { MAPS } from '../data/maps.js';
+import { addLayer, addArrival, collectDarks, collectLights } from '../core/registry.js';
+import { MAPS, sizeOf } from '../data/maps.js';
 import { LIGHT } from '../data/atmosphere.js';
 import { SANITY } from '../data/sanity.js';
 import { LIGHT_Z, WALLS, SPREAD, SHAPES, flicker, wobble } from '../data/lighting.js';
 import { openPoint, spread } from './lightspread.js';
 import { visible } from '../render/views.js';
-import { drawLighting, dropStamps } from '../render/lighting.js';
+import { drain } from '../core/slices.js';
+import { drawLighting, dropStamps, stampSteps } from '../render/lighting.js';
 
 // v72: the light of the hour (data/atmosphere.js LIGHT), blended between its keyframes; roadmap 138b: on to dawn.
 export function lightAt(minute) {
@@ -87,7 +88,8 @@ const ctxNow = () => {
 // What lights the map being drawn now, each light resolved: now (strength), size (its wobble), reach (px it can
 // touch), field (how far it spreads past the walls, when walls stop it) and stampKey (its masked look is kept, when it
 // never moves). Lights out of view are left out.
-export function lightsNow(ctx = ctxNow()) {
+export const lightsNow = (ctx = ctxNow()) => drain(lightSteps(ctx));
+function* lightSteps(ctx) {   // 312: a light at a time (core/slices.js)
   const v = ctx.view, out = [];
   for (const L0 of collectLights(ctx)) {
     const glowR = L0.glow ? L0.glow.r ?? L0.r : 0, wob = L0.wobble ? 1 + L0.wobble * 1.75 : 1;
@@ -100,6 +102,7 @@ export function lightsNow(ctx = ctxNow()) {
     const f = fieldOf(ctx.mapId, L);
     if (f) { L.field = f; if (L.fixed) L.stampKey = `${f.key}|${L.x},${L.y},${L.r},${L.cut > 0}|${L.shape.join(';')}|${L.glow ? `${L.glow.rgb},${glowR},${(L.glow.shape || L.shape).join(';')}` : ''}`; }
     out.push(L);
+    yield;
   }
   return out;
 }
@@ -136,7 +139,7 @@ export function litNow() {
 }
 
 // 308: the lights as they are drawn: each bed's (data/lighting.js) as one light, its parts, painted once at their middling
-// strength (render/lighting.js bedStamp), rising and falling together by half as much as each did alone.
+// strength (render/lighting.js bedSteps), rising and falling together by half as much as each did alone.
 export function bedded(lights, t) {
   const beds = new Map(), out = [];
   for (const L of lights) {
@@ -149,6 +152,14 @@ export function bedded(lights, t) {
   for (const b of beds.values()) b.stampKey = 'bed|' + b.parts.map((L) => `${L.stampKey}|${L.cut}|${L.glow?.a}`).join('+');
   return out;
 }
+
+// 312: how far every light of a map you arrive on spreads (the still shadows ask for the whole map's:
+// systems/castshadows.js), and the stamps of those in view.
+addArrival(function* () {
+  const ctx = ctxNow(), { w, h } = sizeOf(ctx.mapId);
+  yield* lightSteps({ ...ctx, view: { x: 0, y: 0, w: w * T, h: h * T } });
+  for (const L of bedded(yield* lightSteps(ctx), ctx.t)) if (L.stampKey) { yield* stampSteps(L); yield; }
+});
 
 // The one light pass.
 addLayer(LIGHT_Z, (c) => {
