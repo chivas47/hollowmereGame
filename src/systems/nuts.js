@@ -159,7 +159,7 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
     if (solved('lantern')) { notify('The lantern burns steady.'); return true; }
     if (G.S.time < LANTERN.from) { notify('A cold stone lantern facing the sea. It must be meant for the night.'); return true; }
     if ((G.S.bag.coal || 0) < LANTERN.coal) { notify('A cold stone lantern. A lump of coal would light it.'); return true; }
-    G.S.bag.coal -= LANTERN.coal; emit('world:changed');
+    G.S.bag.coal -= LANTERN.coal; emit('world:changed', 'island');
     solve('lantern', 'The lantern flares. Out at sea something flashes back, and a nut drops from the lantern\'s roof.');
     return true;
   }

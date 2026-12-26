@@ -9,6 +9,7 @@ import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET, STATUE_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
+import { unpack, unpackAhead, compose, plain } from './bands.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
@@ -34,7 +35,28 @@ const CHECK = {
   [PLACED_SHEET.sheet]: [PLACED_SHEET.rev, PLACED_SHEET.w * PLACED_SHEET.order.length, PLACED_SHEET.h],   // 297: the statues left it
   ...BUILDING_REVS,   // 271
 };
+// Tinted copies, least recently used first. 307: held to a budget of pixels (4 bytes each: about 56 MB), and the one let
+// go is the one unused longest: letting go of the oldest made had a busy map tint its people again every frame.
+const TINT_BUDGET = 14e6;
 const tints = new Map();
+let tintPx = 0;
+function tintAt(key) {
+  const cv = tints.get(key);
+  if (cv) { tints.delete(key); tints.set(key, cv); }
+  return cv;
+}
+function keepTint(key, cv) {
+  tints.set(key, cv); tintPx += cv.width * cv.height;
+  while (tintPx > TINT_BUDGET && tints.size > 1) { const [k, o] = tints.entries().next().value; tints.delete(k); tintPx -= o.width * o.height; }
+  return cv;
+}
+// The canvas a band is tinted on, one for all: read back often, so the browser keeps it where reading costs nothing.
+let band0 = null;
+function bandCanvas(w, h) {
+  if (!band0) band0 = document.createElement('canvas');
+  if (band0.width !== w || band0.height !== h) Object.assign(band0, { width: w, height: h });
+  return band0.getContext('2d', { willReadFrequently: true });
+}
 const hasImage = typeof Image !== 'undefined';
 
 // 183f: a sheet saved in pages (PERSON.pages, PERSON.pageBands bands each): every page loads, and the sheet is ready
@@ -47,7 +69,9 @@ function pagedSheet(name, s) {
     const img = new Image(), rows = Math.min(P.bands, P.total - i * P.bands) * P.h;
     img.onload = () => {
       if (img.width !== P.w || img.height !== rows) return console.warn(`Sprite sheet ${file} is ${img.width} x ${img.height}, not ${P.w} x ${rows}; using code art.`);
-      if (--left === 0) { s.ok = true; listeners.forEach((fn) => fn(name)); }
+      if (--left > 0) return;
+      s.ok = true; listeners.forEach((fn) => fn(name));
+      unpackAhead(s.pages, (p) => Math.min(P.bands, P.total - p * P.bands), (from, p, k) => bandPixels(name, p * P.bands + k, P.h, from));   // 307
     };
     img.onerror = () => console.warn(`Sprite sheet ${file} failed to load; using code art.`);
     img.src = `assets/sprites/${file}.png?v=${PERSON.rev}`;
@@ -62,6 +86,18 @@ export function band(name, index, size) {
   if (!P) return [s.img, index * size];
   return [s.pages[Math.floor(index / P.bands)], (index % P.bands) * size];
 }
+
+// 307: a paged sheet's band as the pixels it has (render/bands.js), read the first time it is wanted. from: its page, decoded.
+function bandPixels(name, index, size, from = null) {
+  const s = sheet(name), known = (s.bands ||= []);
+  if (known[index]) return known[index];
+  const [img, sy] = band(name, index, size), w = s.img.width, t = bandCanvas(w, size);
+  t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, w, size);
+  t.drawImage(from || img, 0, sy, w, size, 0, 0, w, size);
+  return (known[index] = unpack(t.getImageData(0, 0, w, size).data));
+}
+const places = new Map();   // a sheet's layer names -> where each is in the list
+const placeOf = (names, layer) => { let m = places.get(names); if (!m) places.set(names, (m = new Map(names.map((n, i) => [n, i])))); return m.get(layer); };
 
 const RETRY = [1000, 4000, 15000];   // ms before a sheet that failed to load is asked for again
 export function sheet(name) {
@@ -92,22 +128,29 @@ export function missingWhile(fn) {
   const outer = missing, mine = (missing = new Set());
   try { return { value: fn(), missing: mine }; } finally { if (outer) mine.forEach((n) => outer.add(n)); missing = outer; }
 }
-// v297: start every sheet loading at boot (312 KB in all), before the farmer walks anywhere.
-export const preloadSheets = (names) => { if (hasImage) names.forEach(sheet); };
 
 const listeners = [];
 // Runs fn(name) whenever a sheet finishes loading (for still pictures drawn once, like the creation preview).
 export const onSheet = (fn) => listeners.push(fn);
+// v297: start every sheet loading at boot, before the farmer walks anywhere. 307: the late ones once the rest have arrived
+// (or at once when something asks for one).
+export function preloadSheets(names, late = []) {
+  if (!hasImage) return;
+  const first = names.filter((n) => !late.includes(n));
+  let sent = false;
+  onSheet(() => { if (!sent && first.every((n) => sheets[n]?.ok)) { sent = true; late.forEach(sheet); } });
+  first.forEach(sheet);
+}
 
 // v181: a copy of a whole sheet with its green pixels shifted toward wash.to, each keeping its brightness, wash.mix
 // of the way (data/sprites.js SEASON_WASH). Browns, greys and outlines that are not green stay as drawn. Cached.
 export function recoloured(name, wash) {
   const key = `${name}|wash|${wash.to}|${wash.mix}`;
-  let cv = tints.get(key);
+  let cv = tintAt(key);
   if (cv) return cv;
   const img = sheet(name).img;
   cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, n = parseInt(wash.to.slice(1), 16);
   const to = [n >> 16, (n >> 8) & 255, n & 255], lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], tl = lum(to);
@@ -118,22 +161,31 @@ export function recoloured(name, wash) {
     for (let j = 0; j < 3; j++) px[i + j] = Math.round(c[j] + (Math.min(255, to[j] * k) - c[j]) * wash.mix);
   }
   g.putImageData(d, 0, 0);
-  if (tints.size > 256) tints.delete(tints.keys().next().value);
-  tints.set(key, cv);
-  return cv;
+  return keepTint(key, cv);
 }
 
 // A canvas with every frame of a layered sheet tinted and stacked. layers: [[name, colour or null], ...] in draw
 // order; a null colour draws the band untinted (ink: eyes, shadow). Cached by sheet name and palette.
+// 307: a list that never changes (frozen: data/people.js personParts) has its key worked out once.
+const keys = new WeakMap();
+function tintKey(name, layers) {
+  let k = keys.get(layers);
+  if (!k) { k = `${name}|${layers.map((l) => l.join(':')).join('|')}`; if (Object.isFrozen(layers)) keys.set(layers, k); }
+  return k;
+}
 export function tinted(name, layerNames, layers, size) {
-  const key = `${name}|${layers.map((l) => l.join(':')).join('|')}`;
-  let cv = tints.get(key);
+  const key = tintKey(name, layers);
+  let cv = tintAt(key);
   if (cv) return cv;
   const img = sheet(name).img;
   cv = document.createElement('canvas'); cv.width = img.width; cv.height = size;
-  const g = cv.getContext('2d'), tmp = document.createElement('canvas');
-  tmp.width = img.width; tmp.height = size;
-  const t = tmp.getContext('2d');
+  if (PAGED[name] && FULL.has(name) && plain(layers)) {   // 307: put together from pixel lists
+    const whole = new ImageData(cv.width, size);
+    compose(whole.data, cv.width, layers, (l) => bandPixels(name, placeOf(layerNames, l), size), (l) => SOFT.test(l));
+    cv.getContext('2d').putImageData(whole, 0, 0);
+    return keepTint(key, cv);
+  }
+  const g = cv.getContext('2d'), t = bandCanvas(img.width, size), tmp = t.canvas;
   for (const [layer, colour, pattern] of layers) {
     const [src, sy] = band(name, layerNames.indexOf(layer), size);   // 183f: from its page
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
@@ -147,9 +199,7 @@ export function tinted(name, layerNames, layers, size) {
     if (pattern && PATTERNS[pattern]) { t.globalCompositeOperation = 'source-atop'; t.drawImage(patternMask(pattern, img.width, size, colour), 0, 0); }   // 180e2
     g.drawImage(tmp, 0, 0);
   }
-  if (tints.size > 256) tints.delete(tints.keys().next().value);   // v81: room for every crop, person and monster
-  tints.set(key, cv);
-  return cv;
+  return keepTint(key, cv);
 }
 
 // 180e2: a pattern's marks over a whole band: a shade darker on a light cloth, lighter on a dark one.

@@ -5,7 +5,8 @@ import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, addUpdater, collectEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
-import { MAPS, sizeOf } from '../data/maps.js';
+import { MAPS } from '../data/maps.js';
+import { visible, inSight } from '../render/views.js';
 import { PAL } from '../data/seasons.js';
 import { ICE } from '../data/fish.js';
 import { underSky, seasonIn } from '../data/weather.js';
@@ -19,7 +20,7 @@ import { TILE } from '../data/tiles.js';
 
 // The water of each map: its tiles and the pixel rows it covers (the clip path is made on first draw). Rebuilt when the world changes.
 let waters = {};
-on('world:changed', () => { waters = {}; });
+on('world:changed', (ids) => { if (ids == null) waters = {}; else for (const id of [].concat(ids)) delete waters[id]; });   // 307: the others keep theirs
 on('game:reset', () => { waters = {}; });
 function waterOf(mapId) {
   if (waters[mapId]) return waters[mapId];
@@ -52,6 +53,7 @@ addUpdater((dt) => {
 
 // ---- Reflections: entities near the water, mirrored about their feet into an offscreen canvas, copied back in
 // two-pixel strips that sway, clipped to the water ----
+// 307: both as large as the view, not the map, and only of the water and the entities it shows.
 let off = null;
 // 227: what is open water to draw on: a round pond or pool by its own shape, any other water by its tiles.
 const round = () => !!(MAPS[mapNow()].ponds || MAPS[mapNow()].pool || MAPS[mapNow()].sea);
@@ -64,18 +66,22 @@ function pathOf(wd) {
   return path;
 }
 function reflect(c, wd, t, calm) {
-  const near = collectEntities().filter((e) => e.y > wd.top - WATER.reach * T && e.y < wd.bottom);
+  const v = visible(), x0 = Math.floor(v.x) - 4, y0 = Math.floor(v.y) - 2, w = Math.ceil(v.w) + 8, h = Math.ceil(v.h) + 5;   // a strip sways a little past the edge
+  const rows = wd.rows.filter((ty) => (ty + 1) * T > y0 && ty * T < y0 + h);
+  if (!rows.length) return;
+  const top = rows[0] * T, bottom = (rows.at(-1) + 1) * T;
+  const near = (G.drawing?.entities || collectEntities()).filter((e) => e.y > top - WATER.reach * T && e.y < bottom);   // a frame has them gathered already
   if (!near.length) return;
-  const s = sizeOf(mapNow()), w = s.w * T, h = s.h * T;   // v156: the map's own size
   if (!off) off = document.createElement('canvas');
   if (off.width !== w || off.height !== h) Object.assign(off, { width: w, height: h });
   const o = off.getContext('2d');
-  o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false;
+  o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false; o.translate(-x0, -y0);
   for (const e of near) { o.save(); o.translate(0, 2 * e.y); o.scale(1, -1); e.draw(o); o.restore(); }
   c.save(); c.clip(pathOf(wd)); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
-  for (const ty of wd.rows) for (let y = ty * T; y < (ty + 1) * T; y += 2) {
+  for (const ty of rows) for (let y = ty * T; y < (ty + 1) * T; y += 2) {
+    if (y < y0 || y + 2 > y0 + h) continue;
     const dx = calm ? 0 : Math.round(Math.sin(t * 2.2 + y * 0.45) * WATER.wobble);
-    c.drawImage(off, 0, y, w, 2, dx, y, w, 2);
+    c.drawImage(off, 0, y - y0, w, 2, x0 + dx, y, w, 2);
   }
   c.restore();
 }
@@ -85,6 +91,7 @@ function ripples(c, wd, t) {
   const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
+    if (!inSight(X - 4, Y, X + T + 4, Y + T)) continue;
     for (let i = 0; i < WATER.ripples; i++) {
       const ph = (t / WATER.period + tile.seed + i * 0.5) % 1, a = Math.sin(ph * Math.PI);   // fades in and out
       if (a < 0.15) continue;

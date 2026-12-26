@@ -1,4 +1,5 @@
 // Static world art: tiles and buildings. Drawn once per map and season into a cached canvas.
+import { drain } from '../core/slices.js';
 import { T } from '../core/constants.js';
 import { G, mapNow } from '../core/game.js';
 import { addEntities } from '../core/registry.js';
@@ -60,15 +61,19 @@ export function drawFlowers(g, x, y, p, salt) {
 // for each corner chosen by which of its four neighbours have that terrain. Full tiles pick a variant by position.
 // decorate(x, y), if given, then runs on every tile (the flowers on grass).
 // v381: only: the tiles to draw ([x, y], a patch of a cached background, render/renderer.js), else every tile.
-export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null, ground = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles
-  const s = S.size, at = (x, y) => kind(Math.min(w - 1, Math.max(0, x)), Math.min(h - 1, Math.max(0, y)));
+export const drawTerrain = (...a) => drain(terrainSteps(...a));
+export function* terrainSteps(g, img, S, kind, base, w, h, decorate, only = null, ground = null) {   // 273: ground(x, y): a picture of its own under it all, instead of the base's tiles
+  const s = S.size, kinds = new Array(w * h);   // 307: each tile's terrain is asked for up to 4 times a terrain: worked out once
+  const at = (x, y) => { const a = Math.min(w - 1, Math.max(0, x)), b = Math.min(h - 1, Math.max(0, y)); return (kinds[b * w + a] ??= kind(a, b)); };
   const tile = (b, i, X, Y) => g.drawImage(img, b * 4 * s + (i % 4) * s, Math.floor(i / 4) * s, s, s, X, Y, s, s);
   const full = (b, x, y, X, Y) => { const v = (x * 7 + y * 13) % 5; tile(b, v === 4 ? 15 : 16 + v, X, Y); };
   const cells = [], corners = new Map();   // the tiles, and the tile corners whose pieces cover them
   if (only) for (const [x, y] of only) { cells.push([x, y]); for (const [a, b] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(`${a},${b}`, [a, b]); }
   else { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push([x, y]); for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) corners.set(`${x},${y}`, [x, y]); }
   const order = [...corners.values()];
-  for (const [x, y] of cells) if (ground) ground(x, y); else full(S.order.indexOf(base), x, y, x * s, y * s);
+  let n = 0;
+  const pause = () => ++n % 48 === 0;   // 307: tiles between two places it may stop (core/slices.js)
+  for (const [x, y] of cells) { if (ground) ground(x, y); else full(S.order.indexOf(base), x, y, x * s, y * s); if (pause()) yield; }
   for (const t of S.over) {
     if (t === base) continue;
     const b = S.order.indexOf(t);
@@ -76,9 +81,10 @@ export function drawTerrain(g, img, S, kind, base, w, h, decorate, only = null, 
       const i = (at(x - 1, y - 1) === t) + (at(x, y - 1) === t) * 2 + (at(x - 1, y) === t) * 4 + (at(x, y) === t) * 8;
       if (i === 15) full(b, x, y, x * s - s / 2, y * s - s / 2);
       else if (i) tile(b, i, x * s - s / 2, y * s - s / 2);
+      if (pause()) yield;
     }
   }
-  if (decorate) for (const [x, y] of cells) decorate(x, y);
+  if (decorate) for (const [x, y] of cells) { decorate(x, y); if (pause()) yield; }
 }
 
 export function drawPath(g, x, y, p) {

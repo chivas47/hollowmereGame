@@ -14,6 +14,7 @@ import { views, screen } from '../render/views.js';
 const ID = { you: 'hurtEdge', p2: 'hurtEdge2' };
 const edge = (who) => globalThis.document?.getElementById(ID[who]);
 const flash = { you: 0, p2: 0 };
+const at = { you: '', p2: '' };   // where each edge was put
 let beat = 0;
 
 // Each view's edge: whose it is, where it sits (left and width, as shares of the screen) and whether it pulses low.
@@ -39,7 +40,8 @@ addUpdater((dt) => {
     el.hidden = !h;
     if (flash[who] > 0 && (flash[who] -= dt) <= 0) el.classList.remove('hit');
     if (!h) { el.classList.remove('low'); continue; }
-    el.style.left = `${h.left * 100}%`; el.style.width = `${h.width * 100}%`;
+    const left = `${h.left * 100}%`, width = `${h.width * 100}%`;
+    if (at[who] !== left + width) { at[who] = left + width; el.style.left = left; el.style.width = width; }   // 307: written when it moves
     el.classList.toggle('low', h.low);
   }
   const mine = list.find((o) => o.who === 'you');   // the heartbeat is yours: it goes with your fight

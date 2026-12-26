@@ -72,14 +72,17 @@ export const gapAt = (x, y) => Object.keys(BRIARWILD.turn.gaps).find((k) => with
 
 const NEAR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // Tiles walked to from the starts, with the steps to each; pass(tile, x, y) says what may be crossed.
+// 307: dist is the steps to the tile y * w + x, -1 where none lead: the game works this wood out as it starts, and a map
+// of "x,y" strings took half of that.
 function flood(m, starts, pass) {
-  const dist = new Map(starts.map(([x, y]) => [`${x},${y}`, 0])), todo = [...starts];
+  const w = m[0].length, dist = new Int32Array(w * m.length).fill(-1), todo = [...starts];
+  for (const [x, y] of starts) dist[y * w + x] = 0;
   for (let i = 0; i < todo.length; i++) {
-    const [x, y] = todo[i], d = dist.get(`${x},${y}`);
+    const [x, y] = todo[i], d = dist[y * w + x];
     for (const [a, b] of NEAR) {
-      const k = `${x + a},${y + b}`, t = m[y + b]?.[x + a];
-      if (t === undefined || dist.has(k) || !pass(t, x + a, y + b)) continue;
-      dist.set(k, d + 1); todo.push([x + a, y + b]);
+      const X = x + a, Y = y + b, t = m[Y]?.[X];
+      if (t === undefined || dist[Y * w + X] >= 0 || !pass(t, X, Y)) continue;
+      dist[Y * w + X] = d + 1; todo.push([X, Y]);
     }
   }
   return { dist, todo };
@@ -128,14 +131,14 @@ export function briarwildGrid() {
   for (let guard = 0; guard < 200; guard++) {
     const { dist } = flood(m, [[B.land.x, B.land.y]], walk);
     let lost = null;
-    for (let y = 1; y < h - 1 && !lost; y++) for (let x = 1; x < w - 1; x++) if (walk(m[y][x]) && !dist.has(`${x},${y}`) && !closed(x, y)) { lost = [x, y]; break; }
+    for (let y = 1; y < h - 1 && !lost; y++) for (let x = 1; x < w - 1; x++) if (walk(m[y][x]) && dist[y * w + x] < 0 && !closed(x, y)) { lost = [x, y]; break; }
     if (!lost) break;
     const own = flood(m, [lost], walk);
     if (own.todo.length < 6) { for (const [x, y] of own.todo) m[y][x] = TILE.tree; continue; }
     const from = new Map(own.todo.map((p) => [p.join(), null])), todo = [...own.todo];
     for (let i = 0; i < todo.length; i++) {
       const [x, y] = todo[i];
-      if (dist.has(`${x},${y}`)) { for (let p = todo[i]; p; p = from.get(p.join())) if (m[p[1]][p[0]] === TILE.tree) m[p[1]][p[0]] = TILE.grass; break; }
+      if (dist[y * w + x] >= 0) { for (let p = todo[i]; p; p = from.get(p.join())) if (m[p[1]][p[0]] === TILE.tree) m[p[1]][p[0]] = TILE.grass; break; }
       for (const [a, b] of NEAR) {
         const n = [x + a, y + b];
         if (n[0] < 1 || n[1] < 1 || n[0] > w - 2 || n[1] > h - 2 || from.has(n.join()) || kept(...n) || !(m[n[1]][n[0]] === TILE.tree || walk(m[n[1]][n[0]]))) continue;
@@ -146,8 +149,8 @@ export function briarwildGrid() {
 
   // The caches: dead-end corners of the maze (ground with trees on three sides), one in each of three far
   // parts of the wood, the farthest from the camp there.
-  const { dist } = flood(m, [[B.land.x, B.land.y]], walk), open = (x, y) => walk(m[y][x]);
-  const nooks = [...dist].map(([k, d]) => [...k.split(',').map(Number), d])
+  const { dist, todo: reached } = flood(m, [[B.land.x, B.land.y]], walk), open = (x, y) => walk(m[y][x]);
+  const nooks = reached.map(([x, y]) => [x, y, dist[y * w + x]])
     .filter(([x, y]) => m[y][x] === TILE.grass && !closed(x, y) && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(grow(r, 1), x, y))
       && NEAR.filter(([a, b]) => open(x + a, y + b)).length === 2 && blind(m, x, y, open)).sort((a, b) => b[2] - a[2]);
   B.caches.length = 0;

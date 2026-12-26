@@ -899,6 +899,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 304 | The farm's bare places | polish | needs decision | Finds 183 to 186 and 188: greenhouse, farm cave, shrine, attic and shed, the Cragmoor falls, farm trees, patches of the wrong ground. |
 | 305 | Common creatures, the weakest first | polish | needs decision | Find 189. Drawing only: sizes and hits stay. |
 | 306 | Mine fixtures and children | polish | needs decision | Finds 190, 191. |
+| 307 | The game runs smoothly | polish | done | Nuno (26 December 2026): a full sweep for the causes of low frame rates and slow loading, no makeshift fixes. New: tools/perf.mjs measures it; the rules are in ARCHITECTURE.md, "Drawing speed". |
 
 ## The walk and the side view (December 2026)
 

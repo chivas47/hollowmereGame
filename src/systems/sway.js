@@ -14,13 +14,14 @@ import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { washingOut } from './villageWeather.js';
 import { TILE } from '../data/tiles.js';
+import { inSight } from '../render/views.js';
 import { seasonIn } from '../data/weather.js';   // 271
 
 // ---- Grass tufts on open grass away from the farm (its own grass patches sway in systems/clearing.js) ----
 // Kept per map (each farmer's map can rustle): map -> { list, at: Set of "x,y" }.
 const tufts = new Map();
-on('world:changed', () => tufts.clear());
-on('tiles:changed', () => tufts.clear());   // v381: a clump cut to grass grows a tuft
+on('world:changed', (ids) => { if (ids == null) tufts.clear(); else for (const id of [].concat(ids)) tufts.delete(id); });
+on('tiles:changed', ({ map }) => tufts.delete(map));   // v381: a clump cut to grass grows a tuft
 export function tuftsOn(key) {
   if (tufts.has(key)) return tufts.get(key);
   const map = MAPS[key], R = rng(map ? map.salt * 13 + 5 : 0), list = [];
@@ -40,6 +41,7 @@ addLayer(5, (c) => {
   if (!list.length || season === 'Winter') return;
   const p = PAL[season];
   for (const f of list) {
+    if (!inSight(f.x * T - T, f.y * T - T, f.x * T + 2 * T, f.y * T + 2 * T)) continue;
     const X = f.x * T + f.ox, Y = f.y * T + f.oy, push = rustleOf(mapNow(), f.x, f.y);
     const s = push ? shiftOf(push.lean, RUSTLE.tuft) * push.dir : shiftOf(lean(X), 1);   // stepped into: pushed aside, else the wind
     for (const [dx, hgt] of [[0, 4], [2, 5], [4, 4]]) {

@@ -35,13 +35,15 @@ function wanted() {
 }
 let applied = [], key = null;
 function apply() {
+  const maps = new Set(applied.map(([s]) => s.map));
   for (const [s, t, was] of applied) if (MAPS[s.map].grid[s.y][s.x] === t) MAPS[s.map].grid[s.y][s.x] = was;
   applied = [];
   for (const [s, t] of wanted()) {
+    maps.add(s.map);
     const row = MAPS[s.map].grid[s.y], was = row[s.x];
     if (was === TILE.grass || was === TILE.stoneFloor || was === TILE.sand) { row[s.x] = t; applied.push([s, t, was]); }
   }
-  emit('world:changed');
+  if (maps.size) emit('world:changed', [...maps]);   // 307: only the maps it stands on
 }
 // Re-placed whenever the restoration changes (a room done mid-game), and on every load.
 addUpdater(() => {

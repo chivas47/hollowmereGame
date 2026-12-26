@@ -5,6 +5,8 @@ import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
+import { inSight } from './views.js';
+import { tileOfKey } from '../core/tilekey.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
@@ -31,8 +33,9 @@ export function drawSoilBed(c, soil) {
   if (!ready(S.sheet)) return false;
   const img = sheet(S.sheet).img, corners = new Map();
   for (const k of Object.keys(soil)) {
-    const [x, y] = k.split(',').map(Number);
-    for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(`${cx},${cy}`, [cx, cy]);
+    const [x, y] = tileOfKey(k);
+    if (!inSight(x * T - s, y * T - s, (x + 1) * T + s, (y + 1) * T + s)) continue;   // 307
+    for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(cy * 4096 + cx, [cx, cy]);
   }
   [(x, y) => !!soil[`${x},${y}`], (x, y) => !!soil[`${x},${y}`]?.w].forEach((has, b) => {
     for (const [x, y] of corners.values()) {
@@ -229,7 +232,7 @@ function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = nul
     if (!walking) return strip(layers, dy, f, 0, P.h);
     strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
   };
-  if (!parts.dy) return draw([...parts.body, ...parts.head, ...parts.over], 0);
+  if (!parts.dy) return draw(parts.all, 0);
   draw(parts.body, 0);
   draw(parts.head, parts.dy - (!seated && P.bobs[step] && !parts.bob && !walking ? 1 : 0));   // 180b: seated too (a seated child's hair sat 2 px above the head)
   if (parts.over.length) draw(parts.over, 0);   // 181b2: a hand raised to the head, in front of the hair, where the body is

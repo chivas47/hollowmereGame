@@ -1,5 +1,6 @@
 // 210: the sea's edge (data/beach.js). The pier's planks and the rocks that stand in the water, drawn over the sea
 // (render/sea.js), and the two measures its shore and the ponds' banks are made with.
+import { drain } from '../core/slices.js';
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { Brush } from './brush.js';
@@ -50,17 +51,20 @@ function seaRock(g, x, y, p) {
 export const SHORE_ART = { [PIER]: pier, [SEA_ROCK]: seaRock, ...ISLE_SHORE };   // 271
 
 // How far (px, 0 to 255) each pixel of a w x h map is from the nearest one where `to` is true, near enough: two passes.
-export function distances(w, h, to) {
+export const distances = (w, h, to) => drain(distanceSteps(w, h, to));
+export function* distanceSteps(w, h, to) {   // 307: it may stop every few rows (core/slices.js)
   const d = new Float32Array(w * h).fill(255), D = Math.SQRT2;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (to(x, y)) d[y * w + x] = 0;
+  yield;
   const min = (i, x, y, a, b, c) => { if (x + a >= 0 && x + a < w && y + b >= 0 && y + b < h) { const v = d[i + b * w + a] + c; if (v < d[i]) d[i] = v; } };
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { min(i, x, y, -1, 0, 1); min(i, x, y, 0, -1, 1); min(i, x, y, -1, -1, D); min(i, x, y, 1, -1, D); }
-  for (let y = h - 1, i = w * h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--, i--) { min(i, x, y, 1, 0, 1); min(i, x, y, 0, 1, 1); min(i, x, y, 1, 1, D); min(i, x, y, -1, 1, D); }
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { if (!x && y % 32 === 31) yield; min(i, x, y, -1, 0, 1); min(i, x, y, 0, -1, 1); min(i, x, y, -1, -1, D); min(i, x, y, 1, -1, D); }
+  for (let y = h - 1, i = w * h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--, i--) { if (!x && y % 32 === 0) yield; min(i, x, y, 1, 0, 1); min(i, x, y, 0, 1, 1); min(i, x, y, 1, 1, D); min(i, x, y, -1, 1, D); }
   return d;
 }
 // How much of a map w x h px round each spot is set (0 to 1), its steps smoothed away: three passes of a running mean,
 // `reach` px either side. What makes a round bank (render/ponds.js) or a bending shore (render/sea.js) out of tiles.
-export function smooth(m, w, h, reach = 8) {
+export const smooth = (m, w, h, reach) => drain(smoothSteps(m, w, h, reach));
+export function* smoothSteps(m, w, h, reach = 8) {
   const n = reach * 2 + 1, held = (k, len) => (k < 0 ? 0 : k >= len ? len - 1 : k);
   const along = (src) => {   // a running mean along each row
     const to = new Float32Array(src.length);
@@ -80,6 +84,6 @@ export function smooth(m, w, h, reach = 8) {
     }
     return to;
   };
-  for (let k = 0; k < 3; k++) m = down(along(m));
+  for (let k = 0; k < 3; k++) { m = along(m); yield; m = down(m); yield; }
   return m;
 }

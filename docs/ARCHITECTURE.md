@@ -32,6 +32,8 @@ src/
     registry.js       addInteraction, addLayer, addEntities (179: an entity's `shadow`, its caster), addUpdater, addWorldUpdater, addHold, worldHeld, addDark, addLight, addCasters (179) (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
+    tilekey.js        307: tileOfKey("x,y") (each key read once; the answer is shared, never change it), kept(fn, most) for other answers that never change
+    slices.js         307: long work as a generator: drain(work) at once, slice(work, ms) a piece at a time, whenIdle(fn) in what frames leave over
     landing.js        v425: a tool swing's outcome waits for contact: defer(who, fn) (settles who's last first), land(ticket), settle(who), waitingFor(who), dropLandings() (on game:loaded and game:reset). Settled by systems/world.js placePlayer, mine.js genFloor and days.js sleep for the farmer acting
   data/               content only, no logic
     crops.js forage.js fish.js minerals.js products.js artisan.js items.js
@@ -365,6 +367,7 @@ src/
     curios.js         205: CURIOS, the art of the town's sights (WIDE: more than a tile), play(art, value) for the ones that move
     elders.js         206: elderBrushes (the tree, and what glows in it), elderStamp, drawLeaning, drawHalo
     pixel.js          r() rectangle primitive, rng(seed), blink()
+    bands.js          307: the people's sheet as lists of pixels: unpack(), compose() (a look from its bands, without reading a canvas), unpackAhead() (on the title screen); holds only while no pixel of the sheet is half clear (tests/speed.test.mjs)
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
     setPieces.js      roadmap 167: PIECE_ART and drawWholePiece() (190), a set-piece whole, grown past its footprint
     lighting.js       175: the lighting engine's drawing: falloff(shape, rgb) (one sprite per falloff and colour), drawLighting() (a shade per view: darks filled, cuts lifted, laid over the world, glows added; 177: a light that walls stop masked by its field, kept as a stamp when it never moves, drawn from its cells when it moves), drawVeil() (smoke). Was caveLight.js (164); 179: drawShadows(c, v, name, items, baked) (pools and thrown shadows: a tapered sprite from the feet, one canvas a view), bakeShadows(w, h, items), drawPool(g, caster)
@@ -411,10 +414,10 @@ src/
     shapes.js         275: shaded shapes for the brush: leaf, limb (trunk, root, bone), facets and lump (rock), blocks (old masonry)
     rails.js          220: drawRails, the railway's track on the rows of data/train.js TRAIN, painted into the background
     menuIcons.js      v273: the menu's 16x16 tile icons as letter grids
-    renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours()); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js
+    renderer.js       composes a frame, caches backgrounds per map + season (v297: least recently used past a pixel budget; a sheet arriving drops only the backgrounds drawn without it; the maps one exit or door away drawn ahead while idle, neighbours(); 307: a slice at a time); v139: draws each view (G.view = the farmer it follows: night light, mine dark, facing outline); 175: casts the sun's shadows before the entities (systems/lighting.js castShadows); the light of the hour moved to systems/skylight.js and lighting.js
     views.js          v139: split screen: views() (one alone, two halves side by side with a second farmer), camera(), onScreen(), toWorld() for prompts and taps; v156: the camera moves both ways over each farmer's own map (sizeOf() in data/maps.js), and visible() is the world rectangle a frame draws (G.drawing), for layers that cover the screen; v289: screen {w, h, kind} is the view's size in world px, set by setCamera(kind) from the Camera setting (data/camera.js: far 24 x 16, near 18 x 12), which also resizes the #game canvas; code that covers the screen reads visible() or screen, never W * T
     interiors.js      v97: cottage rooms (each room its own wallpaper and floor, two-row north walls), every floor-plan piece at its full size (v299: the common ones shaded with sh(): outline, lit edge, shaded side, panels), small things on surfaces (TOPS), rugs; windows follow the hour, fires and stoves flicker
-    sheets.js         v77: PNG sprite sheets from assets/sprites/: sheet(), ready() (v297: missingWhile() notes the sheets a drawing lacked), preloadSheets() (v297: every sheet in data/sprites.js SHEET_FILES at boot), tinted() (grey layers tinted to a palette, cached, up to 256), frame() (v78: optional row), onSheet()
+    sheets.js         v77: PNG sprite sheets from assets/sprites/: sheet(), ready() (v297: missingWhile() notes the sheets a drawing lacked), preloadSheets() (v297: every sheet in data/sprites.js SHEET_FILES at boot; 307: SHEETS_LATE after the rest), tinted() (grey layers tinted to a palette, 307: least recently used let go past a budget of pixels), frame() (v78: optional row), onSheet()
   audio/              Web Audio output (like render/, but for sound); imported only by main.js and ui/
     engine.js         context, one bus per volume group under a master (v342), tone() and noise() (v346: scaled by atLevel(k, fn)); v317 playBuffer() (a decoded file on a bus), renderInto() (tools/render_audio.mjs records into an offline context)
     mixer.js          v342: volume groups (master, music, ambience, sfx, ui), the Sound and Music mutes and Steps; settings in localStorage (readSettings() reads the pre-v342 shape), busLevel(), setVolume(), setSetting(); 134b: settings.voices and setVoices()
@@ -484,6 +487,7 @@ tools/
   balance.mjs         headless balance simulator (Node 22+); imports src/systems/* directly
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
   play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers, a freeze (280: names the line it was in) or a stuck player
+  perf.mjs            307: where a frame's time goes on each map, day and night, on a slowed processor: frames a second, longest freeze, script time, costliest files (--compare, --fns; docs/POLISH.md "Speed")
   browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   delver.mjs          239: the player both simulators play: MODEL (timings, chances), GEAR, POLICIES, and farmer(P, S, run): eating, hurting, damage a second, a creature's blow
@@ -526,6 +530,17 @@ Rules that keep this sound:
 - `check` asks for everything again until a whole round finds nothing new: that is what proves the files are of one deploy, without hashes or a version number to maintain.
 - A version that cannot start must still be replaceable: boot.js runs the check after a failed start too, and index.html's Reload makes sw.js forget what it kept.
 - On localhost the worker stays off, so an edit shows on reload. Add `?sw` to try it.
+
+## Drawing speed (307)
+
+What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Speed", says how to use it.
+
+- **Draw only what is in sight.** A layer or an entity list that covers a map asks `inSight(x0, y0, x1, y1)` (render/views.js, map pixels) first, with room for how far its art reaches past its tile.
+- **Still pictures are kept.** A map's ground is painted once (render/renderer.js); a tint of a sheet is kept by render/sheets.js, least recently used let go first. A plant that is not bending is drawn from its kept picture: pass `drawSwaying` a `key` that names everything its look depends on.
+- **Long work is a generator** (core/slices.js). Painting a map (`renderBackground` and the `...Steps` functions it uses) yields every few tiles, so the maps next door are painted a few milliseconds a frame while you walk. New work on a background yields too, and never keeps anything half done where other drawing can see it.
+- **Name your maps.** `emit('world:changed', id)`: without an id every kept picture is thrown away, and the next frame paints one from nothing.
+- **Never read back or redraw a scratch canvas in a frame.** Each makes the graphics processor stop and wait. A canvas that is read back asks for `willReadFrequently`.
+- **Worked out once.** Answers that never change go through `kept` (tile keys, looks, places) and are frozen, because everyone shares them.
 
 ## The registries (`core/registry.js`)
 

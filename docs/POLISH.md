@@ -31,6 +31,18 @@ The play bot (200): `node tools/play_bot.mjs` plays with random keys and clicks 
 
 Creatures have a sweep of their own (roadmap 87b): `node tools/creature_sweep.mjs` (or `--kinds bat,crab`) photographs every kind close up, standing, telling, hurt and falling, into a contact sheet `polish/creatures/creatures.png` with `errors.txt`; exit code 1 on any error, and since 224 when the game has not started or something covers a creature. Use it for before and after shots of creature art and effects.
 
+### Speed
+
+`node tools/perf.mjs` (307) stands a late farm's save on each usual map, day and night, with the processor slowed four times, and prints the frames a second while walking, the longest freeze on arriving, the script's time a frame and the files it goes to. Before and after a change to drawing:
+
+```bash
+node tools/perf.mjs --json before.json     # on main
+node tools/perf.mjs --compare before.json  # on the branch, on the same machine, with nothing else running
+node tools/perf.mjs --maps village --fns 25   # which functions
+```
+
+Compare runs with each other, not with a real phone: the browser here draws without a graphics card. A find: under 30 frames a second, or a freeze over 100 ms. The rules that keep drawing fast are in ARCHITECTURE.md, "Drawing speed".
+
 ## 2. Log
 
 Each find goes in the backlog below, one row, with the group (1 to 4), where it is (map, dialog, system) and what is wrong in one sentence. Attach the screenshot name. Do not fix while sweeping: a sweep that fixes as it goes never finishes and mixes unrelated changes.

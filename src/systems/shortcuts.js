@@ -28,7 +28,7 @@ function apply() {
       else delete MAPS[e.map].exits[k];
     }
   }
-  emit('world:changed');
+  emit('world:changed', [...new Set(Object.values(SHORTCUTS).flatMap((s) => [...s.trunks, ...s.exits].map((t) => t.map)))]);   // 307: only the maps they join
 }
 on('game:loaded', () => { G.S.shortcuts ||= {}; apply(); });
 on('game:reset', apply);

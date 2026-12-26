@@ -25,6 +25,8 @@ import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { lean } from './wind.js';
 import { drawSwaying } from '../render/sway.js';
+import { inSight } from '../render/views.js';
+import { tileOfKey } from '../core/tilekey.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { WIND, RUSTLE } from '../data/atmosphere.js';
 import { SEASON_WASH } from '../data/sprites.js';
@@ -296,7 +298,17 @@ addInteraction(USE.onTop, ({ tx, ty, mapId, item }) => {
 });
 
 // ---- Drawing ----
-const builtHere = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, kind: PLACEABLES[p.kind].kind, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow());
+// What is built and in view (307: only that is gathered), of these kinds.
+function builtHere(kinds) {
+  const here = mapNow(), out = [];
+  for (const [k, p] of Object.entries(G.S.placed)) {
+    const kind = PLACEABLES[p.kind].kind, at = parsePlaceKey(k);
+    if (at.map === here && kinds.includes(kind) && shows(at.x, at.y)) out.push({ p, kind, x: at.x, y: at.y });
+  }
+  return out;
+}
+const shows = (x, y, side = 1, up = 1) => inSight((x - side) * T, (y - up) * T, (x + 1 + side) * T, (y + 2) * T);
+const REST = { grass: (d, wash) => `grass|${wash?.to || ''}`, alder: (d, wash, bare) => `alder|${d.stage}|${bare}|${wash?.to || ''}` };   // its picture standing still (render/sway.js)
 
 const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the season's colour shift, if any
 
@@ -305,19 +317,21 @@ addRustle((mapId, x, y) => mapId === 'farm' && G.S.debris?.[`${x},${y}`]?.kind =
 
 addLayer(9, (c) => {
   if (mapNow() === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
-    const [x, y] = k.split(',').map(Number), wash = washOf(d.kind), r = d.kind === 'grass' && rustleOf('farm', x, y);
+    const [x, y] = tileOfKey(k);
+    if (!shows(x, y)) continue;
+    const wash = washOf(d.kind), r = d.kind === 'grass' && rustleOf('farm', x, y);
     const draw = (g) => drawDebris(g, x * T, y * T, d.kind, wash);
-    if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw);
-    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw);   // v103
+    if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw, REST.grass(d, wash));
+    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw, REST.grass(d, wash));   // v103
     else drawDebris(c, x * T, y * T, d.kind, wash);
   }
-  for (const e of builtHere()) if (e.kind === 'floor') drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);
+  for (const e of builtHere(['floor'])) drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);
 });
 
 addEntities(() => {
   const out = [];
   const joins = (x, y) => ['fence', 'gate'].includes(builtKind(mapNow(), x, y));
-  for (const e of builtHere()) {
+  for (const e of builtHere(['fence', 'gate'])) {
     if (e.kind === 'fence') {
       const col = PLACEABLES[e.p.kind].color, n = [joins(e.x, e.y - 1), joins(e.x + 1, e.y), joins(e.x, e.y + 1), joins(e.x - 1, e.y)];
       out.push({ y: (e.y + 1) * T - 4, draw: (c) => drawFence(c, e.x * T, e.y * T, col, n) });
@@ -330,10 +344,11 @@ addEntities(() => {
   const bare = today().season === 'Winter';
   for (const [k, d] of Object.entries(G.S.debris)) {
     if (walkable(d)) continue;
-    const [x, y] = k.split(',').map(Number);
+    const [x, y] = tileOfKey(k);
+    if (!shows(x, y, 4, 4)) continue;   // an alder is tall and its shadow long
     const wash = washOf(d.kind);
     const foot = d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
-    out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
+    out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash), REST.alder(d, wash, bare)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
       : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
         : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
   }
