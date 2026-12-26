@@ -2,7 +2,7 @@ import { heldWeapon, tierOf, weaponKind, weaponLabel } from '../systems/gear.js'
 import { G, me } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { HOTBAR, SEED_SLOT, KIT_SLOT, TOOL_NAMES, ITEM_SLOTS, SLOT_COUNT, isItemSlot, slotKind, heldItem } from '../data/hotbar.js';
 import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
@@ -141,7 +141,7 @@ on('state:changed', () => {
     const text = label(kind);
     b.querySelector('span').textContent = text;
     b.setAttribute('aria-pressed', String(me().slot === i));
-    const aria = kind === 'seeds' ? `${text} seeds. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
+    const aria = kind === 'seeds' ? `${seedsName(G.S.seedSel)}, ${G.S.seeds[G.S.seedSel]}. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
     b.classList.toggle('off', (kind === 'seeds' && !CROPS[G.S.seedSel].seasons.includes(season)) || (kind === 'kit' && !selFor('kit')));
   });

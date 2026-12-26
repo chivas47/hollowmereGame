@@ -6,7 +6,7 @@ import { RECIPES, PLACEABLES, MACHINES, sprinklerTiles, POT_INDOORS } from '../d
 import { potDaysLeft, potHint } from '../systems/gardenpots.js';
 import { craft, craftable, learnt } from '../systems/crafting.js';
 import { SKILLS } from '../data/skills.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { placedAt, pickUp } from '../systems/placeables.js';
 import { turnFurniture, canTurn } from '../systems/house.js';
 import { seatAt, sit } from '../systems/seats.js';
@@ -36,7 +36,7 @@ function craftMenu() {
     title: rc.name || (rc.seed ? CROPS[k].name : rc.item ? ITEMS[k].name : PLACEABLES[k].name),
     detail: `${rc.desc}${rc.seed ? (S.seeds[k] ? ` Packets: ${S.seeds[k]}.` : '') : rc.item ? (S.bag[k] ? ` In your bag: ${S.bag[k]}.` : '') : S.kit[rc.out || k] ? ` In your kit: ${S.kit[rc.out || k]}.` : ''}`,
     needs: [...Object.entries(rc.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, S.bag[i] || 0)),
-      ...Object.entries(rc.seeds || {}).map(([sd, n]) => need(seedIcon(sd), `${CROPS[sd].name} seeds`, n, S.seeds[sd] || 0))],
+      ...Object.entries(rc.seeds || {}).map(([sd, n]) => need(seedIcon(sd), seedsName(sd), n, S.seeds[sd] || 0))],
     price: rc.cost || null, cls: learnt(rc) ? '' : 'locked', btns: craftButtons(k, rc) })).join('');
   openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p>${rows}`,
     [['Close', closeModal, true]]);

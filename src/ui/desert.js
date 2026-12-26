@@ -1,7 +1,7 @@
 // v64: the dunes' dialogs: the coach, the Oasis, the desert trader and the casino (systems/desert.js).
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { canBuy } from '../systems/economy.js';
 import { rumour } from '../systems/dunes.js';
@@ -25,7 +25,7 @@ function coach() {
 }
 function oasis() {
   const S = me();
-  const seeds = oasisSeeds().map((k) => row(`${CROPS[k].name} seeds`, `Each. ${CROPS[k].days} days, ${CROPS[k].seasons.join(' and ')}. You have ${S.seeds[k] || 0}.`,
+  const seeds = oasisSeeds().map((k) => row(seedsName(k), `Each. ${CROPS[k].days} days, ${CROPS[k].seasons.join(' and ')}. You have ${S.seeds[k] || 0}.`,
     `<button data-oseed="${k}" ${canBuy(k, 1, 'oasis') ? '' : 'disabled'}>Buy 1</button><button data-oseed="${k}" data-n="5" ${canBuy(k, 5, 'oasis') ? '' : 'disabled'}>Buy 5</button>`, seedIcon(k), CROPS[k].seed)).join('');
   const goods = OASIS.goods.map((o) => row(ITEMS[o.key].name, '', `<button data-ogood="${o.key}" ${S.gold < o.cost ? 'disabled' : ''}>Buy</button>`, itemIcon(o.key), o.cost)).join('');
   openModal(`<h2>${OASIS.name}</h2><p class="role">${OASIS.keeper} fans herself behind the counter. "Seeds you won't find in town, and cold things for the heat." She lowers her voice. "${rumour()} ${forecast()}" You have <b>${g(S.gold)}</b>.</p><h3>Seeds</h3>${seeds}<h3>Goods</h3>${goods}`, [...(pagesFound().length ? [[`The surveyor's pages (${pagesFound().length} of ${PAGES.length})`, pages, true]] : []), ['Leave', closeModal, true]]);

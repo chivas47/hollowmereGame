@@ -4,10 +4,9 @@
 // G.S.theatre = { day, seen: { npcId: week } }; G.S.arcade = { best: { game: score }, prized: [game] }.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { THEATRE, FILMS, SNACKS, TASTES, ARCADE } from '../data/theatre.js';
+import { THEATRE, FILMS, filmOf, SNACKS, TASTES, ARCADE } from '../data/theatre.js';
 import { MAPS, LAMP_POST } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
-import { SEASONS } from '../data/seasons.js';
 import { today } from '../core/time.js';
 import { restored } from './restoration.js';
 import { addPoints } from './npcs.js';
@@ -19,7 +18,7 @@ const T = () => (G.S.theatre ||= { day: 0, seen: {} });
 const week = () => Math.floor((G.S.day - 1) / 7);
 export const theatreBuilt = () => restored();
 export const theatreOpen = () => theatreBuilt() && !festivalToday() && G.S.time >= THEATRE.open && G.S.time < THEATRE.close;
-export const filmNow = () => { const d = today(); return FILMS[SEASONS.indexOf(d.season) + (d.year % 2 ? 0 : 4)]; };
+export const filmNow = () => FILMS[filmOf(today())];
 export const watchedToday = () => T().day === G.S.day;
 
 // Its three by two tiles and its front stand only once it is built.

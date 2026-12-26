@@ -1,7 +1,9 @@
 // v70: the picture house (systems/theatre.js).
 import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
-import { THEATRE, SNACKS } from '../data/theatre.js';
+import { THEATRE, FILMS, SNACKS } from '../data/theatre.js';
+import { FILM_SHEET } from '../data/showArt.js';
+import { drawFilm } from '../render/showArt.js';
 import { NPCS } from '../data/npcs.js';
 import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '../systems/theatre.js';
 import { openModal, closeModal } from './modal.js';
@@ -12,11 +14,17 @@ import { shopRow, snackIcon, glyph } from './picture.js';
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
 const name = (id) => NPCS.find((d) => d.id === id).name;
+// 316: a shot of today's film, as the screen shows it.
+const still = (shot) => {
+  const cv = Object.assign(document.createElement('canvas'), { width: FILM_SHEET.w, height: FILM_SHEET.h });
+  drawFilm(cv.getContext('2d'), 0, 0, FILMS.indexOf(filmNow()), shot * FILM_SHEET.frames);
+  return `<img class="filmstill" src="${cv.toDataURL()}" alt="" draggable="false">`;
+};
 let pick = { guest: null, snack: null };
 
 function theatre() {
   const S = me(), f = filmNow();
-  let html = `<h2>${THEATRE.name}</h2><p class="role">Velvet seats and a ticket window. Now showing: <b>${f.name}</b>. ${f.text} You have <b>${g(S.gold)}</b>.</p>`;
+  let html = `<h2>${THEATRE.name}</h2>${still(0)}<p class="role">Velvet seats and a ticket window. Now showing: <b>${f.name}</b>. ${f.text} You have <b>${g(S.gold)}</b>.</p>`;
   if (watchedToday()) return openModal(`${html}<p>You have seen today's showing. Come back tomorrow.</p>`, [['Leave', closeModal, true]]);
   const list = guests();
   html += `<h3>Bring a neighbour <span class="role">a ticket each; each neighbour once a week</span></h3>`;
@@ -41,7 +49,7 @@ function show() {
   const ate = { loved: 'and the snack was just right', liked: 'and liked the snack', disliked: 'and left most of the snack' };
   const text = !who ? `You watch ${out.film.name} alone in the dark, the projector clicking behind you.`
     : `You watch ${out.film.name} with ${who}. ${who} ${felt[out.ft]}${out.st ? `, ${ate[out.st]}` : ''}.${out.pts ? ` (+${out.pts} friendship)` : ''}`;
-  openModal(`<h2>${out.film.name}</h2><p>${text}</p>`, [['Leave', closeModal, true]]);
+  openModal(`<h2>${out.film.name}</h2>${[0, 1, 2].map(still).join('')}<p>${text}</p>`, [['Leave', closeModal, true]]);
 }
 
 on('ui:theatre', () => { pick = { guest: null, snack: null }; theatre(); });

@@ -39,6 +39,10 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 256 x 256, 256 x 304, 168 x 64, 160 x 16 (roadmap 273). The Dunes' ground, ridges, palms and small things, painted directly: what each part is, `art/README.md`, "The Dunes' land". Layout: `src/data/dunesLand.js`; drawn by `src/render/dunesLand.js`; first drawn by `tools/sprites/dunes_land.py`.
 
+## films.png, bones.png
+
+792 x 200 and 80 x 60 (roadmap 316). The picture house's films and the museum's great skeleton, painted directly: `art/README.md`, "The films and the great skeleton". Laid out by `src/data/showArt.js`, drawn by `src/render/showArt.js`; first drawn by `tools/sprites/show_art.mjs`.
+
 ## quarry-floor.png
 
 384 x 512 (roadmap 315). The quarry's floor, bare and under it in snow, painted directly: `art/README.md`, "The quarry's floor". Laid by `src/data/quarryFloor.js` and `src/render/renderer.js`; first drawn by `tools/sprites/quarry_floor.py`.

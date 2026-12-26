@@ -95,3 +95,6 @@ export const PRESERVABLE = Object.fromEntries(Object.entries(PRODUCE).filter(([,
 // Giant crops (Stardew scale): each night a ripe 3x3 block of a giant crop has a 1% chance to merge;
 // chopping one costs 3 swings of energy and yields 15 to 21 plain crops.
 export const GIANT = { chance: 0.01, min: 15, max: 21, energy: 6 };
+
+// 316: the packet of a crop in words: "Turnip seeds", and "Autumn wild seeds" for one whose name says it already.
+export const seedsName = (k) => (CROPS[k].packet ? CROPS[k].name : `${CROPS[k].name} seeds`);

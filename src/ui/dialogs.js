@@ -8,7 +8,7 @@ import { hoursOf } from '../data/festivals.js';
 import { newState, save, keepReplaced } from '../core/state.js';
 import { downloadSave } from './saveFile.js';
 import { offerFile } from './keepSaves.js';
-import { CROPS } from '../data/crops.js';
+import { CROPS, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { bedtime } from '../systems/partner.js';   // v142: with farmer two in, you may wait for them in bed
 import { buy, canBuy, inSeason, buySupply, canBuySupply, buyGrocery, canBuyGrocery } from '../systems/economy.js';
@@ -88,7 +88,7 @@ const supplyText = (d) => (d.kind === 'grass' ? 'A tuft of grass for open farm g
 
 on('ui:shop', () => {
   const season = today().season;
-  const rows = Object.entries(CROPS).filter(([, c]) => !c.crafted && !c.shop).map(([k, c]) => shopRow({ icon: seedIcon(k), title: c.packet ? c.name : `${c.name} seeds`,
+  const rows = Object.entries(CROPS).filter(([, c]) => !c.crafted && !c.shop).map(([k, c]) => shopRow({ icon: seedIcon(k), title: seedsName(k),
     detail: inSeason(k) ? `Each, ${seedNote(c)}` : `Back in ${c.seasons.join(' and ')}`, price: inSeason(k) ? c.seed : null, cls: inSeason(k) ? '' : 'short',
     btns: `<button data-buy="${k}" data-n="1">Buy 1</button><button data-buy="${k}" data-n="5">Buy 5</button>` })).join('');
   const note = season === 'Winter' ? '<p class="role">Winter stock is thin: frost kale, wild seeds and mixed seeds. The rest is back in spring.</p>' : '';

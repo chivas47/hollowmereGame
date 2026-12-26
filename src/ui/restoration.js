@@ -2,6 +2,7 @@
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
+import { seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { BUNDLES, stillNeeds, bundleDone, roomDone, restored, donate, payVault, joinRival, buyRoom } from '../systems/restoration.js';
@@ -14,7 +15,8 @@ const g = (n) => `${fmtGold(n)}`;
 const name = (k) => ITEMS[k]?.name || k;
 function rewardText(r) {
   return [...Object.entries(r.kit || {}).map(([k, n]) => `${n} ${PLACEABLES[k]?.name || k}`),
-    ...Object.entries({ ...r.seeds, ...r.bag }).map(([k, n]) => `${n} ${name(k)}`)].join(', ');
+    ...Object.entries(r.seeds || {}).map(([k, n]) => `${n} ${seedsName(k)}`),
+    ...Object.entries(r.bag || {}).map(([k, n]) => `${n} ${name(k)}`)].join(', ');
 }
 
 function bundleRow(b) {
