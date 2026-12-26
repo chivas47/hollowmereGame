@@ -12,9 +12,8 @@ import { QUALITY } from '../data/quality.js';
 import { drawFruitTree } from '../render/sprites.js';
 import { soilOf, placeKey, parsePlaceKey } from './world.js';
 import { addItem } from './quality.js';
-import { lean } from './wind.js';
-import { drawSwaying } from '../render/sway.js';
-import { WIND } from '../data/atmosphere.js';
+import { lean, shiftOf } from './wind.js';
+import { over } from '../render/seeThrough.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { CASTERS } from '../data/casters.js';
 import { TILE } from '../data/tiles.js';
@@ -68,6 +67,6 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
 addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow()).map(({ p, x, y, map }) => ({
   y: (y + 1) * T - 1,
   shadow: casterOf('fruitTree', x * T, y * T, { h: Math.round(CASTERS.fruitTree.h * (0.3 + 0.175 * stage(p))), w: stage(p) < 2 ? 6 : CASTERS.fruitTree.w }),   // roadmap 179: a sapling's shadow is small
-  draw: (c) => drawSwaying(c, x * T - 4, y * T - 16, 24, 32, lean(x * T), WIND.sprite,   // v103: crowns lean in the wind
-    (g) => drawFruitTree(g, x * T, y * T, FRUIT[TREES[p.kind].fruit], stage(p), p.fruit || 0, map !== 'greenhouse' && today().season === 'Winter')),
+  // v103: crowns lean in the wind; 304: see-through over somebody behind one, always summer under glass
+  draw: (c) => { const st = stage(p), X = x * T, h = 8 + st * 9, draw = () => drawFruitTree(c, X, y * T, p.kind, st, p.fruit || 0, map === 'greenhouse' ? 'Summer' : today().season, map === 'greenhouse' ? 0 : shiftOf(lean(X), st > 2 ? 2 : 1)); if (st < 2) draw(); else over(c, X - 4 - st, X + 20 + st, (y + 1) * T - 2, h, draw); },
 })));

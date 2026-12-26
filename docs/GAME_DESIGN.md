@@ -1067,10 +1067,11 @@ A new farm starts cluttered: 8 grown alder trees, 3 large stumps, 25 weeds, 15 s
 | Large stump | Copper axe only | 5 (10 hp, power 2) | 2 hardwood | Large stump |
 | Boulder (the layouts' rocks) | Steel pickaxe only | 3 (8 hp, power 3) | 15 stone, 15 mining XP | Farm boulder (steel pickaxe, 15 stone) |
 | Alder (grown) | Axe | 10 | 10 to 14 wood, half the time an alder cone; leaves a stump | Oak tree |
-| Alder stump | Axe | 5 | 2 to 4 wood | Tree stump |
+| Old tree (a layout's loose trees, 304) | Axe | 10 | 10 to 14 wood; leaves a stump, no cone, no tap | Oak tree |
+| Tree stump | Axe | 5 | 2 to 4 wood | Tree stump |
 | Young alder | Axe, hoe or pickaxe | 1 | nothing | Sapling |
 
-Each swing costs 2 energy, the copper axe does twice the damage; each pickaxe upgrade hits harder on the farm too (copper 2, steel 3, gold 4, umbrite 6). The rocks a farm layout puts on its land are boulders: solid until the steel pickaxe breaks them, and a broken one never comes back. Alder cones go to the kit (slot 7) and are planted on open farm grass. A young alder grows a stage with 20% chance a night (4 stages, about 20 days), not in winter. Grown alders seed a free tile within 2 with 5% chance a night, up to 20 trees. Wood, hardwood and fiber are materials: kept for crafting, never shipped. Chopping gives foraging XP (12 a tree, 25 a large stump), stones give mining XP.
+Each swing costs 2 energy, the copper axe does twice the damage; each pickaxe upgrade hits harder on the farm too (copper 2, steel 3, gold 4, umbrite 6). The rocks a farm layout puts on its land are boulders: solid until the steel pickaxe breaks them, and a broken one never comes back. The same goes for the trees a layout puts on its land (old trees, 304: 18 on an open field, 54 on Wide acres, up to 122 on the Wild farm); only the trees every farm has, its border and the few in its corners, cannot be felled. Alder cones go to the kit (slot 7) and are planted on open farm grass. A young alder grows a stage with 20% chance a night (4 stages, about 20 days), not in winter. Grown alders seed a free tile within 2 with 5% chance a night, up to 20 trees. Wood, hardwood and fiber are materials: kept for crafting, never shipped. Chopping gives foraging XP (12 a tree, 25 a large stump), stones give mining XP.
 
 ### Skills
 
@@ -1523,7 +1524,7 @@ At level 5 pick one of two; at level 10 pick one of the two that follow it. Star
 |---|---|---|---|
 | Farming | Tiller: crops +10% / Grower: crops grow 10% faster | Artisan: artisan goods +40% / Bountiful: a quarter of harvests give a second crop | Quickgrow: a further 10% faster / Seedsaver: a fifth of harvests give the seed back |
 | Ranching | Rancher: animal products +20% / Breeder: eggs hatch in half the time | Coopkeeper: coop animals warm twice as fast / Shepherd: barn animals warm twice as fast, sheep every 2 nights | Nurturer: no friendship lost on unpetted days / Hatcher: hatched animals start at three hearts |
-| Foraging | Forester: trees +25% wood / Gatherer: forage doubles a fifth of the time | Lumberjack: felled alders drop hardwood 25% / Tapper: taps fill in 6 nights | Botanist: forage always heirloom / Tracker: 2 more forage items a day in the Wilds |
+| Foraging | Forester: trees +25% wood / Gatherer: forage doubles a fifth of the time | Lumberjack: felled trees drop hardwood 25% / Tapper: taps fill in 6 nights | Botanist: forage always heirloom / Tracker: 2 more forage items a day in the Wilds |
 | Mining | Miner: +1 ore per ore rock / Geologist: gems in pairs half the time | Blacksmith: 4 ore a bar / Prospector: coal twice as often | Excavator: gems and rare eggs twice as often / Gemologist: gems +30% |
 | Fishing | Fisher: fish +25% / Pondkeeper: pond fish multiply a night sooner | Angler: fish +50% instead / Steady hand: 30% wider reel zone | Roemaster: roe +50% / Netter: roe 15% more often |
 | Combat | Fighter: sword +10%, +15 health / Scout: 10% critical hits for double damage | Brute: sword +15% more / Defender: +25 health | Acrobat: slimes hurt 25% less / Desperado: criticals triple |
@@ -2368,7 +2369,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 - v107: Signs are set when a game loads and only on open grass or sand; a sign whose tile is not open is skipped. The balance bot does not load them, so its maps are unchanged.
 - v106: Neighbours do not use the ridge path (the mountain is not on their routes). Chopping progress on the trunk is forgotten overnight, like a half-chopped stump's. In the balance simulator the trunk takes one open grass tile from the mountain's forage spots, which shifts its random draws (about +3% gold at the end with no change in play); the bot never cuts it.
 - v105: Lamp posts are drawn only: you and the neighbours walk through them. Windows follow the clock, not who is home: a cottage stays lit while its neighbour is at the tavern. The light is looks only (night is no safer or easier near a lamp).
-- v104: Leaves and petals fall only from the map's own tree tiles, not from alders or fruit trees, so a map with few trees (the beach) sees few. They rest on whatever is below, water and roofs included, and do not pile up or need sweeping.
+- v104: Leaves and petals fall from the map's own tree tiles and the farm's grown alders and old trees (304), not from fruit trees, so a map with few trees (the beach) sees few. They rest on whatever is below, water and roofs included, and do not pile up or need sweeping.
 - v103: Clotheslines are drawn only: you walk through their posts, and so do neighbours. The farm's line hides when anything is placed, planted or growing on a post tile, and on layouts where those tiles are not grass. Wind does not move the player's clothes, hair or buildings, and fruit and leaves do not fall. Reflections in water do not lean.
 - v102: Reflections mirror characters, animals and planted trees only: the cached map art (tree tiles, buildings, the pier) is not mirrored. The sheet's own still ripples stay under the moving ones. There is no reduced-motion setting yet.
 

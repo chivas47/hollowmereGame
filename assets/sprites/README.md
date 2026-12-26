@@ -115,6 +115,128 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## trees.png
 
+1008 x 384 (roadmap 304). Fruit trees, 48 x 64 cells with the tree's own tile at (16, 48), as on woods.png. Built by `tools/sprites/trees.py`.
+
+- **Rows (6):** a tree each, in the order of `TREES_SHEET.rows` (`src/data/sprites.js`).
+- **Columns (21):** stages 0 to 4 in spring, then in summer, autumn and winter; last, one fruit as it hangs, its middle at (24, 32).
+- The game hangs up to three fruit at `TREES_SHEET.spots`; repaint a crown and keep leaves under those spots (`tests/farm-trees.test.mjs` checks).
+# Sprite sheets
+
+PNG pixel art loaded by `src/render/sheets.js`, laid out as described in `src/data/sprites.js`. These files are definitive: code-drawn art is only a fallback when a sheet is missing or invalid.
+
+Rules (PROJECT_INSTRUCTIONS rule 3): original art or a permissive licence (CC0, CC-BY), credited below. Never Stardew Valley sprites or edits of them, not even as placeholders.
+
+## person3-0.png to person3-4.png
+
+One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so no image is over 4096 px tall for a phone's GPU; `render/sheets.js` loads them as one sheet and `band()` finds a band's page. The only person sheet (183f retired the 16 x 20 `person.png` and 16 x 32 `person2.png`). 183b: the chibi people, 24 x 32 frames, the feet at (12, 32), built from Nuno's full-colour `art/person3/body.png` by `tools/sprites/person_full.py` into `src/data/personSheet3.js`. Bands hold greys (where each pixel's brightness falls in its part's range) recoloured by gradient map (render/ramp.js `gradient`); the ink band is drawn as it is. Columns: four views by four walking steps, then a seated frame per view (183c). 183c adds a band per face style and layer (`eyes:wide|eye`, `brows:thick|brow`, `mark:mole|skin`...), from `art/person3/faces.png`.
+
+## animals.png
+
+96 x 216. Frames are 24 x 24, the animal's feet at the bottom centre (x 12, y 24). Colours are drawn in; nothing is tinted.
+
+- **Columns (4):** right stand, right step, left stand, left step (left is the right frame mirrored).
+- **Rows (9):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider. The order is `ANIMALS.rows` in `src/data/sprites.js`.
+- No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
+
+## pets.png
+
+64 x 160. Frames are 16 x 16, the pet's feet at the bottom centre (x 8, y 16). Columns as animals.png.
+
+- **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
+- Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (eyes, the turtle's skin).
+- Hats are drawn in code at `PETS.hat` (the right-facing spot; left frames mirror it).
+
+## horse.png
+
+96 x 24. Frames are 24 x 24, the horse's feet at the bottom centre (x 12, y 24). Columns as animals.png, colours drawn in.
+
+## birds.png
+
+240 x 264 (roadmap 212; 274 added the scarlet parrot). Frames are 24 x 24, facing right (mirrored in code), the bird's feet at (12, 23); colours drawn in. Built by `tools/sprites/birds.py`, which preserves this PNG unless `--rebuild-birds` is passed. If the layout changes, raise `BIRDS_SHEET.rev` in `src/data/sprites.js`.
+
+- **Columns (10):** stand, look up, peck (beak on the ground), hop (legs tucked), take off, wings up, wings level, wings down, bending (on the way to a peck and back), preen.
+- **Rows (11):** a species each (`BIRDS_SHEET.rows`): sparrow, robin, blue tit, goldfinch, bullfinch, crow, gull, parrot, lorikeet, quail, scarlet parrot.
+
+## dunes-sand.png, dunes-rock.png, dunes-palms.png, dunes-bits.png
+
+256 x 256, 256 x 304, 168 x 64, 160 x 16 (roadmap 273). The Dunes' ground, ridges, palms and small things, painted directly: what each part is, `art/README.md`, "The Dunes' land". Layout: `src/data/dunesLand.js`; drawn by `src/render/dunesLand.js`; first drawn by `tools/sprites/dunes_land.py`.
+
+## dunes-gate.png, dunes-ruins.png, dunes-ribs.png, dunes-sisters.png, dunes-wagon.png
+
+416 x 140, 144 x 48, 480 x 176, 160 x 72, 288 x 64 (roadmap 277). The Dunes' landmarks, painted directly: what each cell is, `art/README.md`, "The Dunes' landmarks". Layout: `MARKS` in `src/data/dunesLand.js`; drawn by `src/render/dunesMarks.js`. First drafts: `tools/sprites/dunes_marks.py`.
+
+## dunes-vault.png, dunes-sun.png
+
+256 x 176, 320 x 120 (roadmap 278). The Sun Vault's floor, border, floor sun and carved walls; and the mirrors, eyes, doors, chests and hoard. What each cell is: `art/README.md`, "The Sun Vault". Layout: `ROOMS` and `MARKS` in `src/data/dunesLand.js`. First drafts: `tools/sprites/dunes_vault.py`.
+
+## ducks.png
+
+96 x 72 (roadmap 215). Frames are 24 x 24, facing right (mirrored in code), the last row of the duck (row 16) on the waterline; colours drawn in. Built by `tools/sprites/ducks.py`. The hull under the water and the ripples are drawn in code (`src/render/wildlife.js`).
+
+- **Columns (4):** two of swimming (the head pushes forward), tail up to feed, preen.
+- **Rows:** drake, hen, duckling (`DUCKS_SHEET.rows`).
+
+## isle.png
+
+256 x 619 (roadmap 274, redrawn and grown in 275). The island's own pictures at their own sizes, colours drawn in; where each one is: `ISLE_SHEET.frames` in `src/data/sprites.js`, its size: `ISLE_FRAMES` in `src/render/isle.js`. Paint over it freely and run `build_art.py`. First drawn by `tools/sprites/isle.mjs`, which never writes over it unless given `--rebuild`.
+
+## penstock.png
+
+192 x 48 (v276). Frames are 24 x 24, facing right (mirrored in code), the animal's feet at (12, 23); colours drawn in. Built by `tools/sprites/wildlife.py`. The village pen's animals (Tamsin's), not the player's barn animals (animals.png).
+
+- **Columns (8):** stand, four walk beats, graze (head down), chew, call (mouth open).
+- **Rows:** sheep, cow (`PENSTOCK.rows`).
+
+## guardians.png
+
+The bosses at their own size (roadmap 266): 96 x 80 frames, 8 across, 4 rows a boss (body, glow, both again for its last stage), facing right, the feet on row 76. Colours drawn in. Built from `art/guardians/` by `tools/sprites/guardian_sheet.py`; layout in `src/data/sprites.js` GUARDIANS and `src/data/guardianSheet.js`.
+
+## statues.png
+
+Aurel's statues of the guardians (roadmap 297): 36 x 50 frames side by side, the foot of the plinth on row 48. Carved from the first frame of each painting in `art/guardians/` by `tools/sprites/statues.py` when the guardians' sheet is built; never edited by hand. Layout in `src/data/guardianSheet.js` STATUE_ART.
+
+## monsters.png
+
+Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/sprites/monsters.py`; never edited by hand. Frames are 24 x 24, the monster's feet at the bottom centre (x 12, y 24); flyers are drawn at their resting height and bobbed in code.
+
+- **Columns (4):** the animation frames (v265; for the slime and moss slime: resting, landing, taking off, mid-hop). v268, v269 (87c2, 87c3): every kind has four frames and a shape of its own; a mimic asleep draws its kind's `sleep` shape (the gourd lurker's pumpkin), else the pebble crab's rock.
+- **Line bands (v265):** each shape's outline is its own band, drawn white and tinted in code: a dark shade of the body colour, or the kind's `rim` (a lighter outline for dark kinds). The band order is generated with the sheet into `src/data/monsterSheet.js`.
+- **Rows (48 bands), one per kind and layer:** the order is `MONSTERS.layers` (generated: `src/data/monsterSheet.js`) (body, then glow for the magma sprite and ember golem, then ink, per kind). v228: the chargers' four shapes (beetle, boar, ram, hound) come last; each is shared by two kinds tinted differently (`MONSTERS.kinds[kind].shape`), drawn facing right and mirrored in code when facing left. The ram and hound have a glow band, which every kind using them tints. v253: the pebble crab (awake, and asleep as a plain rock: `crabrock`), the burrow mole up in its hole, and the soot puff come after them; a burrower under the floor is a mound drawn in code. v254: the lava lurker last; dust devils and the ash swarm use the puff's bands (`shape: 'puff'`). v255: the spitter (body, glow, ink), shared by the three spitters; the glow is its mouth, tinted to its globs. v257: the wisp (body, glow, ink: the lantern wisp and tomb shade) and the shell (body, ink: both shellbacks); the storm wing uses the bat's bands.
+- Tinted like the people: body becomes the monster's colour (white while hurt), glow the kind's glow colour; ink is drawn as is.
+- No shadows in the sheet: `MONSTERS.kinds[kind].shadow` is each kind's footprint, from which the lighting engine casts its shadow on the ground (roadmap 179).
+
+## crops.png
+
+112 x 1408. Frames are 16 x 32, a row a crop in the order of `CROPS_SHEET.order` (`src/data/sprites.js`). The lower half of a frame lies over the crop's tile, the upper half over the tile behind it.
+
+- **Columns (7):** seed, sprout, young, grown (in flower or bud; also a picked plant until it fruits again), ripe, dead, item (`CROPS_SHEET.cols`). Which one shows when is `cropStage` in `src/data/crops.js`.
+- **item** is what you pick, as the Bag, the shops and the chests show it: 16 x 16, in the lower half of its frame. Wild and fiber seeds have none, as what they give is another item.
+- Colours are drawn in and nothing is tinted: paint any frame as it should look. Then run `python3 tools/sprites/build_art.py`, which also reads how tall each crop stands (`src/data/cropSizes.js`; one of 17 px or more goes see-through while a farmer is behind it).
+- Keep the plant's foot on row 29 (from 0) and the ripe crop's fruit where a plant in the next row does not cover it: about 10 px of a 24 px plant reach over the row behind.
+- No shadow on the ground. The ripe sparkle is drawn in code.
+- **A new crop:** its key at the end of `CROPS_SHEET.order` and a function of its name in `tools/sprites/crops.py`. Rows you have painted are kept. A test fails for a crop without its row.
+
+## items.png
+
+160 x 240. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish, the orchard fruits, animal goods, materials, gems, museum pieces, bait, the odd finds and the plain artisan goods (butter, flour, oil).
+
+- Colours are drawn in and nothing is tinted: paint any frame as it should look, then run `python3 tools/sprites/build_art.py`. Fish look left. Leave a pixel clear at the edge where you can, for the dark outline.
+- Something not found yet shows as its dark outline, so two items must not share one (a test checks).
+- **A new item:** its key at the end of the order and a function of its name in `tools/sprites/items.py`. Frames you have painted are kept.
+
+## goods.png
+
+48 x 144. What artisan goods and seeds come in: a row for each kind in the order of `GOODS_SHEET.order` (`src/data/sprites.js`), three 16 x 16 columns.
+
+- **back:** what is behind, with the dark outline. **fill:** the contents, in greys: #999999 becomes the ingredient's own colour, lighter greys lighter and darker ones darker. **front:** glass, lid, label.
+- The game puts the ingredient's own picture in, so there is nothing to draw for a new crop or fish: repaint the strawberry and its jar, juice and seed packet follow. Where it goes, and whether it is half size or browned, is `GOODS_SHEET.holds`.
+
+## forage.png
+
+128 x 80. Frames are 16 x 16 over the tile, 8 a row, in the order of `FORAGE_SHEET.order` in `src/data/sprites.js`. Colours are drawn in. The sparkle is drawn in code.
+
+## trees.png
+
 144 x 64. Fruit trees. Frames are 24 x 32; the tree's tile is at x 4, y 16 in the frame.
 
 - **Columns (6):** stages 0 to 4, then the bare winter tree.
@@ -208,10 +330,10 @@ The placeholder sheets are built by the scripts in `tools/sprites/`.
 
 ## alders.png
 
-320 x 48. Wild alders, 32 x 48 frames in one row; the tree's tile is the bottom 16 px at x 8 to 24 (`ALDERS_SHEET.origin`).
+288 x 256 (roadmap 304). Wild alders, 48 x 64 cells with the tree's own tile at (16, 48), as on woods.png. Built by `tools/sprites/alders.py`.
 
-- **Columns (10):** stages 0 (the cone) to 4 (grown), the bare winter tree at stages 1 to 4, then the tree tap (where it sits on a grown alder).
-- Colours are drawn in. The tap's syrup drop is drawn in code.
+- **Columns (6):** stages 0 (the cone) to 4 (grown), then the tree tap where it sits on a grown alder.
+- **Rows (4):** spring, summer, autumn, winter. The tap's syrup drop is drawn in code.
 
 ## fences.png
 
@@ -305,7 +427,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | items.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
-| trees.png | Hollowmere Farm (original, v82; redrawn v198) | same as the game |
+| trees.png | Hollowmere Farm (original, v82; redrawn roadmap 304) | same as the game |
 | debris.png | Hollowmere Farm (original, v83; redrawn v198) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
 | placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
@@ -325,7 +447,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | weapons.png, weapons-held.png | Hollowmere Farm (original, v293; redrawn in 187) | same as the game |
 | gear.png | Hollowmere Farm (original, roadmap 254) | same as the game |
 | packet.png | Hollowmere Farm (original, v90; redrawn v213) | same as the game |
-| alders.png | Hollowmere Farm (original, v91; redrawn v199) | same as the game |
+| alders.png | Hollowmere Farm (original, v91; redrawn roadmap 304) | same as the game |
 | fences.png, fixtures.png | Hollowmere Farm (original, v91; redrawn v205) | same as the game |
 | children.png | Hollowmere Farm (original, v92; redrawn v213) | same as the game |
 | glow.png, bunting.png | Hollowmere Farm (original, v93; redrawn v220) | same as the game |

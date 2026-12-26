@@ -355,7 +355,7 @@ src/
     pen.js            v276: the village pen's sheep and cows graze, walk, chew and call inside the rails (scenery)
     keepsakes.js      232: the shelf in each neighbour's home for the latest gift they loved (npcs[id].shown): keep() after a gift, shelfWords() when you look
     indoors.js        a room's dark and its lights through the lighting engine (addDark, addLight; walls hold the light back, 175, 177), the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
-    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders turned into debris (G.S.boulders), the farm's grass registered with rustle.js, axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
+    clearing.js       debris and wild alders (G.S.debris), the layouts' boulders and loose trees turned into debris (G.S.boulders, G.S.oldTrees; 304), the farm's grass registered with rustle.js, axe and pickaxe use, creeping debris, alder cones, gates, fences and paths
     quality.js        item quality: counts(), addItem() (197: the only way to give an item: never write to S.bag to add), valueOf(), takeBest(), quality rolls
     debug.js          DEBUG actions for the debug panel; v363: cheat (systems/cheats.js)
     cheats.js         v363: cheat mode (G.cheat, runtime only): typeCode() for the code word (ui/input.js), topUp(S) each frame, the clock stops (clock.js), one pickaxe hit breaks a mine rock and the first on a floor opens the way down there (interaction 67; v377, mine.js openWay)
@@ -379,7 +379,8 @@ src/
     statues.js        297: Aurel's statues of the guardians, from statues.png (carved from art/guardians/ by tools/sprites/statues.py): drawStatue(), statueTall(), drawStatueIcon()
     lairArt.js        263, 272: a guardian's room: drawPiece() (its piece from lair.png by how ready it is), drawChain() (a chain link by link, sagging or taut), drawMark() (telegraphed ground; LOOKS: each kind's warning, blow and what stays, from lair-fx.png), the seal, how a boss stands. Not the bosses: guardianArt.js
     thicket.js        272: the Duskmarch's dead trees and weeds: thicketAt() (which picture a tile stands up; weeds in patches of a kind), drawThicket() from thicket.png, the ground at their feet; systems/duskmarch.js adds them as entities
-    woods.js          281: treeAt(map, mapId, x, y), which tree stands on a tree tile (data/woods.js) and how tall it may be there: low with open ground behind it, tall only deep in; loneTree(), drawTree() from woods.png, drawWoodFloor()
+    woods.js          281: treeAt(map, mapId, x, y), which tree stands on a tree tile (data/woods.js) and how tall it may be there: low with open ground behind it, tall only deep in; loneTree(), drawTree() from woods.png, drawWoodFloor(); 304: standCell() (a cell of any sheet laid out like it: alders, fruit trees), oldTreeAt() and drawOldTree() (the farm's old trees)
+    seeThrough.js     304: over(), which draws a tree see-through while somebody stands behind it; addBehind(fn) says who (systems/growth.js)
     graveyard.js      204, 272: Mournfield's ground (plots, paving and its broken edges, railings that join) baked with the map, and drawStanding(): all that stands in it, from graveyard.png, a tile wide and up to three tall
     sprites.js        per-frame art: soil, crops, forage, people, chickens, slimes, fruit trees, giant crops, effects; v349 CODE_ART, the creatures drawn in code by name (a kind's sheet entry names its own); walkSink(moving, walkT, look), how far a walking body is down this step: a pose shown walking (umbrella, hat held) bobs its top with the legs; drawEmote/drawBubble lift (over an umbrella's canopy); 181b2: a look's reach bands (data/people.js personParts().over, a hand raised to the head on the 16 x 32 sheet) drawn after the head at the body's place
     holding.js        drawHeldPose(): paints the held object and its grip (the player's and partner's tools); animated objects draw the grip inside their transform. 134a: handsOf(look, dir, moving, walkT), where the sprite's hands are this frame (PERSON.hands). 189: armsOf, drawArm, drawFist, foldArm: the arms that swing a weapon
@@ -734,6 +735,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `sight:read` | 205: `{ v, mapId, say }`; `say(text)` adds to the words shown | vignettes.js | sights.js |
 | `day:closing` | report | days.js (142, before day:end) | systems/recap.js (report.recap: the day as played) |
 | `day:end` | report | days.js | weather (lightning, next forecast), farming (growth), economy (payout), coop (eggs) |
+| `tree:felled` | | clearing.js | falling (its leaves stop) |
 | `season:changed` | {from, to, report} | days.js | farming (wither), trees (drop fruit), renderer |
 | `day:start` | report | days.js | forage, npcs, coop (build), health, fishing, monsters, trees (age, fruit), giants (merge), clearing (creep, alder growth), weather (rain waters soil) |
 | `farm:elsewhere` | none | core/state.js save() | ui/otherTab.js (199: another tab has the farm: back to the title) |

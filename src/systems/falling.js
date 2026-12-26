@@ -11,18 +11,22 @@ import { SEASONAL, SEASONAL_MAX } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { lean } from './wind.js';
 import { TILE } from '../data/tiles.js';
+import { DEBRIS, ALDER } from '../data/clearing.js';
 import { seasonIn } from '../data/weather.js';   // 271
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
 let bits = [], src = { key: null, trees: [], grass: [] };
 on('world:changed', () => { src.key = null; });
 on('tiles:changed', () => { src.key = null; });   // v381
+on('tree:felled', () => { src.key = null; });   // 304
+on('day:start', () => { src.key = null; });   // an alder grown up overnight
 
 // Where things come from on this map: under tree crowns, or open grass for the summer fluff.
 function sources() {
   if (src.key === mapNow()) return src;
   const trees = [], grass = [];
   MAPS[mapNow()].grid.forEach((row, y) => [...row].forEach((t, x) => { if (t === TILE.tree) trees.push([x, y]); else if (t === TILE.grass) grass.push([x, y]); }));
+  if (mapNow() === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (DEBRIS[d.kind]?.tree && (d.stage ?? ALDER.stages) === ALDER.stages) trees.push(k.split(',').map(Number));   // 304: and from the farm's own trees
   return (src = { key: mapNow(), trees, grass });
 }
 

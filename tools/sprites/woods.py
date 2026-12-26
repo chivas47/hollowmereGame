@@ -243,15 +243,15 @@ def dogrose(c, s):
     if s in (SPRING, SUMMER): dots(c, pal, 4 if s == SPRING else 6, 3, ramp('#ffd8e4', '#f088ac', '#b84a78'), True)
     else: dots(c, pal, 7, 3, BERRY)
 
-def cells():
+def cells(frames=FRAMES):
     out = []
     for s in range(4):
-        for i, (name, fn) in enumerate(FRAMES):
+        for i, (name, fn) in enumerate(frames):
             c = Cell(W, H, i * 7 + 5); fn(c, s)
             if not name.startswith('hedge'): c.outline(bottom=False)
             out.append(c)
     return out
-if __name__ == '__main__':
-    img = sheet(cells(), len(FRAMES), W, H)
-    save_sheet(img, sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/woods.png')
-    if len(sys.argv) > 2: preview(img, sys.argv[2], 3)
+def sheet_of(cs, wide, path, look=None):   # the woods', the alders' (alders.py) and the fruit trees' (trees.py)
+    img = sheet(cs, wide, W, H); save_sheet(img, path)
+    if look: preview(img, look, 3)
+if __name__ == '__main__': sheet_of(cells(), len(FRAMES), sys.argv[1] if len(sys.argv) > 1 else 'assets/sprites/woods.png', sys.argv[2] if len(sys.argv) > 2 else None)

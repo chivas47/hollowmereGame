@@ -17,8 +17,10 @@ export const DEBRIS = {
   twig:  { name: 'Twig',        tools: ['axe'],  hp: 1, drops: { wood: [1, 2] } },
   stump: { name: 'Large stump', tools: ['axe'],  hp: 10, axe: 1, drops: { hardwood: [2, 2] } },
   // Wild trees (kind 'alder'): stage 0 seed, 1 to 3 young, 4 grown. A felled tree leaves a stump.
-  alder: { name: 'Alder',       tools: ['axe'],  hp: 10, drops: { wood: [10, 14] } },
-  alderstump: { name: 'Alder stump', tools: ['axe'], hp: 5, drops: { wood: [2, 4] } },
+  alder: { name: 'Alder',       tools: ['axe'],  hp: 10, drops: { wood: [10, 14] }, tree: true },
+  // 304: the old trees a farm layout puts on its land (they could not be felled): an alder's swings and wood, no cone, no tap.
+  oldtree: { name: 'Old tree',  tools: ['axe'],  hp: 10, drops: { wood: [10, 14] }, tree: true },
+  alderstump: { name: 'Tree stump', tools: ['axe'], hp: 5, drops: { wood: [2, 4] } },
   // v22, farm layouts: quarry rocks and washed-up crates (a crate's contents are rolled when it lands, in d.drops).
   copperrock: { name: 'Copper rock', tools: ['pick'], hp: 1, drops: { copper: [1, 2], stone: [0, 1] } },
   ironrock:   { name: 'Iron rock',   tools: ['pick'], hp: 1, drops: { iron: [1, 2], stone: [0, 1] } },

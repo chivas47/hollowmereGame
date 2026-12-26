@@ -20,7 +20,7 @@ export const CASTERS = {
   column: { w: 16, h: 26 }, stele: { w: 20, h: 46 }, rib: { w: 12, h: 50 }, skull: { w: 44, h: 40 }, wagon: { w: 48, h: 26 }, bench: { w: 24, h: 10 },   // 277: the Dunes' landmarks
   mirror: { w: 18, h: 20 }, sunStone: { w: 24, h: 26 }, lens: { w: 14, h: 22 }, duneChest: { w: 22, h: 14 },   // 278
   gravestone: { w: 13, h: 20 }, statue: { w: 16, h: 40 }, yew: { w: 16, h: 46 }, lampPost: { w: 5, h: 34 }, deadTree: { w: 9, h: 42 }, weeds: { w: 15, h: 9 },   // 272: Mournfield's (render/graveyard.js CASTS), the woods' (systems/duskmarch.js)
-  fruitTree: { w: 12, h: 30, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
+  fruitTree: { w: 12, h: 38, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
 };
 
 // The farm's debris that stands (systems/clearing.js), by kind, feet at the tile's (8, 14); an alder by its stage
@@ -28,7 +28,7 @@ export const CASTERS = {
 const ROCK = { w: 12, h: 11, sw: 14, sh: 11, dy: 14 };
 export const DEBRIS_CASTERS = {
   stone: { w: 10, h: 7 }, stump: { w: 13, h: 10 }, copperrock: { w: 12, h: 9 }, ironrock: { w: 12, h: 9 }, crate: { w: 12, h: 10 },
-  alderstump: { w: 10, h: 7 }, meteorite: { w: 13, h: 11 }, boulder: ROCK,
+  alderstump: { w: 10, h: 7 }, meteorite: { w: 13, h: 11 }, boulder: ROCK, oldtree: { w: 11, h: 38 },
   alder: [{ w: 5, h: 4 }, { w: 5, h: 10 }, { w: 7, h: 14 }, { w: 9, h: 18 }, { w: 12, h: 40 }],
 };
 

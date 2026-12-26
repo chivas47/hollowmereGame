@@ -460,6 +460,7 @@ export const GAME_MODULES = [
   './data/professions.js',
   './data/food.js',
   './data/villageWeather.js',
+  './render/seeThrough.js',
   './render/sway.js',
   './data/pets.js',
   './data/hints.js',
