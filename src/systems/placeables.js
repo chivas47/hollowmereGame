@@ -4,23 +4,27 @@
 // Paths and open gates write a walkable 'P' instead. Trees, fences, gates and paths are drawn by
 // systems/trees.js and systems/clearing.js; alder cones are planted by clearing.js.
 import { G, mapNow, me } from '../core/game.js';
+import { motion } from '../core/motion.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addEntities } from '../core/registry.js';
+import { addInteraction, addEntities, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
-import { PLACEABLES } from '../data/crafting.js';
+import { PLACEABLES, MACHINES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
 import { houseWindowsFor, NIGHT_LIGHTS } from '../data/atmosphere.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { drawPlaced } from '../render/sprites.js';
+import { drawMadeCard } from '../render/madeCard.js';
 import { drawStatue, statueTall } from '../render/statues.js';
 import { views, visible } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
+import { soilOf, placeKey, parsePlaceKey, playerTile, facingOf } from './world.js';
 import { PressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
 
+const CARD_ROOM = 22;   // px a machine's card needs above its point, so one at the top of the view still shows
+const FARMER = 26;     // px a farmer stands
 const EDGE = 4 * T;   // px past the view an object is still drawn: it, or its shadow, may reach in
 const SELF_DRAWN = new Set(['tree', 'fence', 'gate', 'floor', 'furniture']);
 // Furniture goes in the farmhouse on its floor ('h'); everything else on farm grass or greenhouse beds ('g').
@@ -216,6 +220,28 @@ function seen(X, foot, tall, reach, draw) {
   if (tall <= WAIST || !views().some((w) => w.map === mapNow() && Math.abs(w.farmer.x - X - 8) < reach && w.farmer.y < foot && w.farmer.y > foot - tall)) return draw;
   return (c) => { c.save(); c.globalAlpha *= SEE_THROUGH; draw(c); c.restore(); };
 }
+
+// 299: what the machines in view hold: [{ x (its middle), y (its top), item, ready }]. What is ready always shows, over
+// the dark so it is found at night; what is still being made only over the machine the farmer faces.
+export function madeCards(who = G.view || G.S) {
+  const here = mapNow(), v = visible(), out = [], f = facingOf(who);
+  for (const [k, p] of Object.entries(G.S.placed)) {
+    if (!p.item || !MACHINES[p.kind]) continue;
+    const { map, x, y } = parsePlaceKey(k), X = x * T, Y = y * T, ready = p.nights <= 0;
+    if (map !== here || !(ready || (f.tx === x && f.ty === y)) || X < v.x - T || X > v.x + v.w || Y < v.y || Y > v.y + v.h + EDGE) continue;
+    out.push({ x: X + 8, y: Y + 14 - (PLACED_SIZES[p.kind]?.[1] || 14), item: p.item, ready });
+  }
+  return out;
+}
+addLayer(1000, (c) => {
+  if (G.cut) return;
+  const top = visible().y + CARD_ROOM;
+  for (const m of madeCards()) {
+    const y = Math.max(top, m.y - (m.ready ? Math.floor(performance.now() * motion.speed / 500 + m.x * 0.03) % 2 : 0));
+    const hid = views().some((w) => w.map === mapNow() && Math.abs(w.farmer.x - m.x) < 14 && w.farmer.y > y - CARD_ROOM && w.farmer.y - FARMER < y);   // a farmer behind it still shows
+    drawMadeCard(c, m.x, y, m.item, hid ? SEE_THROUGH : m.ready ? 1 : 0.7);
+  }
+});
 
 // 298: what is placed stands: it is sorted with everyone and casts a shadow as big as its art (data/placedSizes.js),
 // as a guardian's statue does (143, 297), which is tall enough to go see-through while it hides a farmer.

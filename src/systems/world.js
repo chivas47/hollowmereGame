@@ -104,6 +104,13 @@ export function facing() {
   return { tx: p.tx + a, ty: p.ty + b };
 }
 
+// The tile the farmer a view follows is facing.
+export function facingOf(p) {
+  if (p === G.S) return G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
+  const [dx, dy] = DIRS[p.dir];
+  return { tx: Math.floor(p.x / T) + dx, ty: Math.floor((p.y - 2) / T) + dy };
+}
+
 export function placePlayer(mapId, x, y, dir) {
   settle(mover());   // v425: a swing under way lands where it was swung (core/landing.js)
   Object.assign(me(), { map: mapId, x: x * T + 8, y: y * T + 12, dir });

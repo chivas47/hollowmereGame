@@ -6,6 +6,7 @@ import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
+import { motion } from '../core/motion.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
@@ -724,16 +725,18 @@ function workingFx(c, X, Y, kind) {
   for (let i = 0; i < 2; i++) { const k = (t * 0.6 + seed + i / 2) % 1; puff(c, tx + Math.round(Math.sin(t * 1.5 + i * 3) * 1.5), ty - 1 - Math.round(k * 10), 1 + Math.round(k * 3), '240,240,236', 0.55 * (1 - k)); }   // steam
 }
 
+// 299: a machine at work bobs, each in its own time; still with particles off (core/motion.js).
+const throb = (X, Y) => motion.particles !== 'off' && Math.floor(performance.now() * motion.speed / 420 + X * 0.37 + Y * 0.23) % 2 === 0;
+
 // lit: 298: alight, for what can burn (its <kind>.lit frame).
 export function drawPlaced(c, X, Y, kind, state, lit = false) {
   const P = PLACED_SHEET, at = lit ? P.order.indexOf(`${kind}.lit`) : -1, i = at < 0 ? P.order.indexOf(kind) : at;
   if (i >= 0 && ready(P.sheet)) {   // v84: from the placed sheet once it has loaded
-    c.drawImage(sheet(P.sheet).img, i * P.w, 0, P.w, P.h, X + P.origin[0], Y + P.origin[1], P.w, P.h);
+    const dip = state?.item && state.nights > 0 && throb(X, Y) ? 1 : 0;   // 299: at work it bobs, its feet still
+    c.drawImage(sheet(P.sheet).img, i * P.w, 0, P.w, P.h, X + P.origin[0], Y + P.origin[1] + dip, P.w, P.h - dip);
     PLACED_LIVE[kind]?.(c, X, Y, state);
   } else (PLACED_ART[kind] || PLACED_ART.crock)(c, X, Y, state);
-  const [tx, ty] = topOf(X, Y, kind);   // the marks stand over it
-  if (state?.item && state.nights > 0) { r(c, X + 13, ty - 4, 3, 3, '#e9b44c'); workingFx(c, X, Y, kind); }   // working (v302: and shows it)
-  if (state?.item && state.nights <= 0 && blink(400, 2)) { r(c, tx - 2, ty - 6, 4, 4, '#fffbe8'); r(c, tx - 1, ty - 5, 2, 2, '#86b86a'); }   // ready
+  if (state?.item && state.nights > 0) workingFx(c, X, Y, kind);   // v302: at work; what is ready shows over it (render/madeCard.js)
 }
 
 // A soft glow around lanterns after dark.

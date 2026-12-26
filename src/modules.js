@@ -448,6 +448,7 @@ export const GAME_MODULES = [
   './systems/lairKit.js',
   './systems/lairs/index.js',
   './data/placedSizes.js',
+  './render/madeCard.js',
   './render/statues.js',
   './data/artisan.js',
   './data/quests.js',
