@@ -56,6 +56,12 @@ export const ICON_COLOURS = {
   egg: '#f4ead2', duckegg: '#d8e6c0', mossegg: '#86b86a', bigegg: '#efe0c0', cowmilk: '#f4f4f0', goatmilk: '#ece8dc', feather: '#e8e0d0', wool: '#efe6d6',
   chitin: '#8a6a3a', leatherwing: '#5a4a6a', boneshard: '#e8e0d0', wispsilk: '#cfe6f0', sunmote: '#f2c94c', gloommote: '#4a3a6a',   // 85a
   popcorn: '#f2dc9a', pretzel: '#a5642f', floss: '#e88fb4', toffee: '#c23f35', icedtea: '#8fc06a', fizz: '#e2a63c', fruitcup: '#e2784a', nutmix: '#9a6a3a',   // 197: the picture house's snacks
+  // 302c: forage, for what is made of it
+  leek: '#dfe8b8', sorrel: '#6cc05a', berry: '#f0b84a', thyme: '#a892d0', mushroom: '#b4522c', rosehip: '#d83a34', frostroot: '#bcd8ec', icemoss: '#6cb4b4', clam: '#e4dcc8',
+  cockle: '#eca078', coral: '#ec7484', urchin: '#6c3a8a', spiralshell: '#ecc49c', oyster: '#d4d0cc', mussel: '#42588c', moonshell: '#e8c8ec', morel: '#8a6238', fiddlehead: '#6cb45a',
+  chanterelle: '#f0ae3c', hazelnut: '#9a5c30', holly: '#d0342c', narcissus: '#f8f0d0', vetch: '#b070d0', frostberry: '#a8d4e4', dandelion: '#f4d040', fireberry: '#e4483c', wildplum: '#7a469c',
+  snowyam: '#a87440', crocus: '#a480dc', cragleek: '#d4dcb0', hillgrape: '#6a4a9c', bramble: '#5c3478', woodear: '#c89c6c', glademint: '#74cc94', trackpoppy: '#e03c30', cinderberry: '#e4683c',
+  milkhusk: '#9c6c42', firewort: '#e4944c', moonorchid: '#c8b4f4', pricklefruit: '#e0447c', dunedate: '#b0582c', mistlily: '#d4ecec',
   luckypaw: '#c98c42', truffle: '#5c4030', stormcell: '#69aedb', bouquet: '#e2707a', pendant: '#7fc8c0', gildedgourd: '#e9b44c',
 };
 

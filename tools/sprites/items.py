@@ -335,6 +335,34 @@ def bait(p): worm(p, [(6, 7), (5, 4), (7, 3)]); worm(p, [(8, 7), (10, 5), (9, 3)
 def wildbait(p):   # wrapped in a leaf with whatever was under the log
     worm(p, [(5, 8), (4, 5), (6, 3)]); worm(p, [(8, 8), (8, 4), (10, 2)]); worm(p, [(10, 8), (12, 6), (11, 4)]); p.art(1, 7, ['.11111111111..', '1112222222222.', '11122222222233', '.1112222222333', '.vvwwwwwwwwxx.', '..11222223333.', '...222233333..'], leaf=MOSS, g=STRAW); p.dots([(5, 9), (7, 10), (9, 9), (6, 13), (9, 13)], MOSS[0])
 
+# ---- what the dairy, the mill and the press make (goods made from one thing among many are in goods.py) ----
+TRUF = R('#f4e4cc', '#c8a888', '#8c684c', '#5c4030', '#382418'); BUTTER = R('#fffcd0', '#fff0a0', '#f4d868', '#d0a83c', '#8c6c24'); OIL = R('#fffac8', '#ffe470', '#ecc038', '#b88a24', '#785614'); SACK = R('#f4e4c4', '#dcc296', '#bc9c6c', '#907248', '#604a2c')
+def butter(p):   # a pat on its dish, one end cut
+    p.art(3, 4, ['..00000001.', '.000000011.', '11111111122', '11111111122', '1111111112.', '222222222..'], leaf=BUTTER); p.stem([(6, 6), (6, 8)], [BUTTER[3]] * 5); p.art(1, 10, ['01111111111112', '.111111111122.', '...22222222...'], leaf=ICE)
+def cheese(p):   # a wedge out of the wheel, rind at the back
+    p.art(1, 2, ['.........000..', '.......000012.', '.....00000012.', '...0000000012.', '.000000000012.', '11111111111122', 'abbbbbbbbbbb22', 'abbccbbbbbbb22', 'abbccbbbccbb22', 'abbbbbbcdccb22', 'abbbbbbbccbb22', 'bbcbbbbbbbbc23', '.ccccccccccc3.'], leaf=GOLD, f=BUTTER)
+def spread(p, pal, lid):   # a squat pot, a knife's swirl on top
+    p.art(2, 6, ['.0111111112.', '011111111223', '0bbbbbbbbb23', '0bbbbbbbbb23', '0bbbbbbbbb23', '0bbbbbbbbb23', '.1111111223.', '..22222233..'], leaf=GLASS, f=pal); p.art(3, 2, ['....01....', '..001112..', '.00121112.', '0111222123'], leaf=pal); p.dots([(4, 9), (4, 10)], WHITE); p.art(3, 6, ['1111111112'], leaf=lid)
+def mayo(p): spread(p, BUTTER, WOOD); p.art(6, 8, ['.ab.', 'abbb', 'abbc', '.bc.'], f=IVORY)
+def duckmayo(p):   # greener, in a taller pot
+    q = R('#fcffe0', '#e8f0b4', '#ccd888', '#9cac5c', '#66743a'); p.art(3, 4, ['1111111122', '.11111112.', '0bbbbbbb23', '0bbbbbbb23', '0bbbbbbb23', '0bbbbbbb23', '0bbbbbbb23', '0bbbbbbb23', '0bbbbbbb23', '.22222233.'], leaf=GLASS, f=q); p.art(4, 1, ['...01...', '.001112.', '01112223'], leaf=q); p.art(5, 7, ['.ab.', '.bb.', 'abbc', 'abbc', '.bc.'], f=SAGE)
+def mossmayo(p):   # on a bed of its own moss
+    spread(p, R('#e4f4b0', '#b4d470', '#88b04c', '#5e843a', '#3c5828'), DARKWOOD); p.art(6, 8, ['.ab.', 'abbb', 'cbbc', '.cc.'], f=STONE); p.dots([(6, 8), (7, 8), (8, 8), (9, 9)], MOSS[1]); p.dots([(1, 13), (2, 13), (3, 13), (11, 13), (12, 13), (13, 13), (1, 12), (14, 12)], MOSS[2])
+def oil(p):   # tall and square, a cob on the label
+    p.art(4, 1, ['...ab...', '...bc...', '...11...', '..1122..', '01111122', '01111122', '01111122', '01111122', '01111122', '01111122', '01111122', '01111122', '01111122', '22222233'], leaf=OIL, f=WOOD); p.art(5, 7, ['000000', '00bc00', '0abbc0', '0abbc0', '00bc00', '000000'], leaf=PAPER, f=GOLD); p.dots([(6, 10), (9, 10), (6, 11), (9, 11)], LEAF[2])
+def truffleoil(p):   # a small dark flask, one shaving in it
+    p.art(3, 1, ['....ab....', '....bc....', '....11....', '....12....', '...1122...', '..111223..', '.11112223.', '0111122223', '0111122223', '0111122223', '0111122233', '.11222233.', '..222333..'], leaf=OLIVE, f=WOOD); p.art(5, 9, ['.bb..', 'abcb.', 'bcab.', '.bb..'], f=TRUF); p.stem([(5, 5), (10, 5)], RED)
+def honey(p):   # a round pot, the dipper standing in it
+    p.stem([(10, 5), (13, 1)], WOOD, 2); p.art(2, 5, ['.0011111122.', '001111111122', '011111111223', '011111111223', '011111111223', '011111111223', '011111111223', '.1111112223.', '..11222233..'], leaf=COPPER); p.art(2, 5, ['.aabbbbbbbc.', 'abbbbbbbbbcc', 'b.bb..bbb.cc', '..b....b..c.', '.......b....'], f=GOLD); p.art(4, 10, ['.a.a', 'bbbb', '.a.a'], f=[GOLD[1], GOLD[4]])
+def syrup(p):   # a jug with a loop for one finger, an alder leaf on it
+    p.art(3, 1, ['...ab.....', '...bc.....', '...11.33..', '...12...3.', '..1122..3.', '.11122233.', '0111122223', '0111122223', '0111122223', '0111122223', '0111122223', '0111122233', '.11222233.'], leaf=COPPER, f=CREAM); p.art(5, 8, ['..1..', '.112.', '11122', '.122.', '..3..'], leaf=LEAF)
+def flour(p):   # a sack with an ear of wheat on it, a little spilt
+    p.art(3, 1, ['.11....12.', '..111222..', '...bccd...', '..111122..', '.11111222.', '0111112223', '0111112223', '0111112223', '0111112223', '0111112223', '0111122233', '.22222333.'], leaf=SACK, f=RED); p.art(6, 6, ['.ab.', 'a.bb', '.ab.', 'abbb', '.bb.', '.bb.'], f=GOLD); p.dots([(1, 13), (2, 13), (2, 12), (13, 13), (14, 13), (4, 13)], WHITE)
+def sugar(p):   # a blue paper bag, open, lumps beside it
+    p.art(2, 1, ['.0.00.00..', '0000000000', '1000000012', '1111111122', '1111111122', '1111111122', '1111111122', '1111111122', '1111111122', '1111111122', '1111111122', '1111111122', '.22222233.'], leaf=BLUE); p.art(2, 2, ['.000.0000.', '0000000000', '.00000000.'], leaf=PALE); p.art(4, 7, ['00000', '0...0', '00000'], leaf=PALE); p.art(9, 10, ['0001.', '01120', '01121', '.2211'], leaf=PALE)
+def slimeegg(p):   # you can see it move in there
+    p.body(7.5, 1, [3, 5, 7, 8, 9, 10, 10, 11, 11, 11, 10, 9, 6], R('#e8ffe0', '#a8f0a4', '#66cc7c', '#3c9c68', '#22644c')); p.over({(x, y): R('#54b888', '#3c9c78', '#2c7c64', '#1e5c4c', '#143c34')[1 if y < 9 else 2] for y, a, b in ((7, 6, 8), (8, 5, 10), (9, 4, 10), (10, 4, 10), (11, 5, 9)) for x in range(a, b + 1)}); p.dots([(6, 9), (9, 9)], WHITE); p.dots([(5, 4), (6, 3)], WHITE)
+
 def order():
     js = open(os.path.join(ROOT, 'src/data/sprites.js')).read(); at = js.index('export const ITEMS_SHEET')
     return re.findall(r"'(\w+)'", re.search(r'order: \[(.*?)\]', js[at:], re.S).group(1))
