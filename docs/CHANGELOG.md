@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The game no longer stops for a moment when you climb down a mine floor, walk into the Drowned Crypt or open the Bag for the first time (roadmap 312). On a slow phone each of those could freeze it for a quarter to half a second. A place that is not painted yet now fades in: the screen dims briefly and clears once you are there, with the world waiting. On a fast device you will hardly see it. Lighting a sconce in the crypt, or walking into any building, no longer makes the game paint whole places again. Long sessions hold less memory too: tunes you have not heard for a while are let go of and loaded again when they are next needed.
 - Staying up all night in the quarry no longer ends with a new rock on top of you (roadmap 311): you step aside to open ground.
 - Walking up and down is redrawn (roadmap 310): the feet lift clearly, the arms swing, and no frame is standing still any more. It is the same for you, every neighbour and every child, in all clothes, shoes and body shapes.
 - You keep walking when you cross into another map (roadmap 309). With a thumb held still on the touch pad, or a controller's stick held, you stopped dead at every map's edge and door until you let go and pressed again.

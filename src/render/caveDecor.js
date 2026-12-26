@@ -420,7 +420,7 @@ export function drawBandRockAt(g, px, py, look, x, y) {
 }
 // Rocks are drawn every frame, so each is painted once and kept (the oldest let go past KEEP).
 const kept = new Map(), KEEP = 600;
-function paintRock(look, x, y, t) {
+export function paintRock(look, x, y, t) {
   const key = `${look}|${x}|${y}|${t}`;
   let cv = kept.get(key);
   if (cv) return cv;

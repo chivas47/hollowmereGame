@@ -8,6 +8,31 @@ import { audio, playBuffer, stats } from './engine.js';
 
 const buffers = {};   // file -> AudioBuffer, or false when it failed
 const loading = {};
+// 312: a decoded sound is held uncompressed, about 20 MB a minute: a year of farm music alone came to 200 MB and none of
+// it was ever let go, which is how a phone comes to stutter and then reload the page. Past KEEP bytes the sounds unplayed
+// longest go; one that is playing keeps its own buffer until it stops, and one wanted again is fetched again (from the
+// device: sw.js). KEEP holds a farm's longest day and night tunes with its rain, so a day never drops what it needs.
+// Only music and beds are counted: every short sound together is a few MB and stays, so a press never waits for one.
+export const KEEP = 130e6;
+const LONG = 1e6;
+const held = new Map();   // file -> bytes, played longest ago first
+const bytesOf = (b) => b.length * b.numberOfChannels * 4;
+// The files to let go of to come back under most bytes (pure, for tests): never the newest, however big.
+export function surplus(sizes, most = KEEP) {
+  let sum = 0; for (const n of sizes.values()) sum += n;
+  const out = [];
+  for (const [file, n] of sizes) { if (sum <= most || out.length === sizes.size - 1) break; sum -= n; out.push(file); }
+  return out;
+}
+function touch(file) {
+  if (held.has(file)) { const n = held.get(file); held.delete(file); held.set(file, n); }
+}
+function hold(file, buffer) {
+  buffers[file] = buffer;
+  if (bytesOf(buffer) < LONG) return;
+  held.set(file, bytesOf(buffer));
+  for (const f of surplus(held)) { held.delete(f); delete buffers[f]; delete loading[f]; }
+}
 const last = new WeakMap();   // entry -> the file it played last
 stats.files = 0;      // sounds played from files, for tests
 stats.fileFails = 0;
@@ -19,7 +44,7 @@ async function load(file) {
   try {
     const res = await fetch(AUDIO_DIR + file);
     if (!res.ok) throw new Error(res.status);
-    buffers[file] = await a.ctx.decodeAudioData(await res.arrayBuffer());
+    hold(file, await a.ctx.decodeAudioData(await res.arrayBuffer()));
   } catch (e) {
     buffers[file] = false; stats.fileFails++;
     console.warn(`Sound file ${file} could not load; using its generated sound.`);   // a warning, not an error
@@ -45,7 +70,7 @@ export function ready(entry) {
 export function bufferOf(entry) {
   if (!ready(entry)) return null;
   const file = drawFile(filesOf(entry), (f) => !!buffers[f], last.get(entry));
-  last.set(entry, file);
+  last.set(entry, file); touch(file);
   return buffers[file];
 }
 

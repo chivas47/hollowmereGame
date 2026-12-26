@@ -11,7 +11,7 @@ import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
 import { CHEST, CHEST_OPEN } from '../data/duskmarch.js';
 import { BRIARWILD as B, ROOTS, ROOT_KEYS, BRIAR, ROOT, ROOT_CUT, NEST, TUSSOCK, FIRE, FIRE_LIT, RHYME, within, gapAt } from '../data/briarwild.js';
-import { placePlayer } from './world.js';
+import { placePlayer, rewrite } from './world.js';
 import { spawnBoss, slimes, riseOn, monstersOn } from './monsters.js';
 import { raise, alive, tileOf, claim } from './catacombs.js';
 import { addItem } from './quality.js';
@@ -33,7 +33,8 @@ function reset() { Object.assign(run, { t: 0, hits: {}, nests: B.combs.nests.map
 reset();
 
 // Every tile that shows a step, set from the save and from what is under way.
-export function setBriar() {
+export function setBriar() { rewrite(ID, layBriar); }
+function layBriar() {
   const b = S_(), g = MAPS[ID].grid;
   for (const k of ROOT_KEYS) { const [x, y] = ROOTS[k].at; g[y][x] = cut(k) ? ROOT_CUT : ROOT; }
   B.heart.gate.forEach((row, i) => row.forEach(([x, y]) => { g[y][x] = b.roots.length > i && !(run.boss && i === B.heart.gate.length - 1) ? TILE.path : BRIAR; }));
@@ -43,7 +44,6 @@ export function setBriar() {
   g[B.fire.y][B.fire.x] = b.fire ? FIRE_LIT : FIRE;
   g[B.heart.chest.y][B.heart.chest.x] = b.chest ? CHEST_OPEN : CHEST;
   B.caches.forEach(([x, y], i) => { g[y][x] = b.caches.includes(i) ? CHEST_OPEN : CHEST; });
-  emit('world:changed', [ID]);
 }
 on('game:loaded', () => { reset(); setBriar(); });
 on('game:reset', () => { if (G.S?.dusk?.briar) { reset(); setBriar(); } });

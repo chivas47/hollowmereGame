@@ -62,8 +62,11 @@ test('cutting weeds repaints the cut clumps only, never every map', async () => 
   assert.notEqual(g[at[1]][at[0]], WEED);
   assert.deepEqual(whole, []);
   assert.ok(patched.some((e) => e.map === id && e.tiles.some(([x, y]) => x === at[0] && y === at[1])), JSON.stringify(patched));
-  whole.length = 0; regrow();
-  assert.ok(whole.length && whole.every((ids) => Array.isArray(ids) && ids.every((m) => DUSK_MAPS.includes(m))), 'the morning regrowth redraws only the woods');
+  // 312: the morning's regrowth repaints the clumps that came back, not the woods.
+  patched.length = 0; G.S.cutWeeds = {}; regrow();
+  assert.equal(g[at[1]][at[0]], WEED);
+  assert.deepEqual(whole, []);
+  assert.deepEqual(patched, [{ map: id, tiles: [at] }]);
 });
 
 test('a busy floor cleared or a guardian felled repaints its ladders, not the floor', async () => {

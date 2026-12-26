@@ -19,6 +19,7 @@
  "src/core/registry.js",
  "src/core/state.js",
  "src/render/renderer.js",
+ "src/render/veil.js",
  "src/core/pace.js",
  "src/ui/hotbar.js",
  "src/ui/input.js",
