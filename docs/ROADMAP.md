@@ -891,6 +891,12 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 298 | Placed objects stand in the world | polish | done ([#683](https://github.com/chivas47/hollowmereGame/pull/683)) | Finds 171, 172, 174: sorted with everyone, real shadows, lanterns and fires lit only when they should be, and lighting the ground at night. |
 | 299 | Machines show what they are making | polish | next | Find 173: the finished item over a machine that is ready, a clear sign of work in place of the gold square. |
 | 300 | Nine placed objects and the silo redrawn | polish | next | Finds 175, 176. The silo grows taller on its one tile; the other 32 objects stay as they are. |
+| 301 | Every crop its own plant | polish | needs decision | Find 177, and 187 with it. Growing and ripe pictures for each crop, from one sheet with a row a crop, which the Bag and shops use too. |
+| 302 | Every item its own picture | polish | needs decision | Finds 178 to 181. Fish first, then museum pieces and gems, goods and materials, and a few artisan shapes (wheel, sack, smoked fish, roe). |
+| 303 | Town shops with fronts of their own | polish | needs decision | Find 182. As 271 did for the cottages; same footprints and doors. |
+| 304 | The farm's bare places | polish | needs decision | Finds 183 to 186 and 188: greenhouse, farm cave, shrine, attic and shed, the Cragmoor falls, farm trees, patches of the wrong ground. |
+| 305 | Common creatures, the weakest first | polish | needs decision | Find 189. Drawing only: sizes and hits stay. |
+| 306 | Mine fixtures and children | polish | needs decision | Finds 190, 191. |
 
 ## The walk and the side view (December 2026)
 
