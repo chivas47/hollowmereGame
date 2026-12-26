@@ -1,6 +1,7 @@
 // 205: the sights of the town (data/vignettes.js), drawn with the brush (render/brush.js) once for each season and kept
 // as a stamp. Each picture is as wide as its tiles plus 4 px either side (so its tile starts at x 4) and as tall as it
 // says, its foot on the tile's bottom row. A few move when used: play(art, value) starts that.
+import { stamped } from './stamp.js';
 import { T } from '../core/constants.js';
 import { Brush } from './brush.js';
 import { r } from './pixel.js';
@@ -357,5 +358,7 @@ export function curioBrush(art, season) {
 export function drawCurio(c, art, x, y, season) {
   const X = x - 4, Y = y + T - CURIOS[art].tall;
   if (CURIOS[art].picture) drawPicture(c, art, X, Y); else c.drawImage(stamp(art, season), X, Y);
-  LIVE[art]?.(c, X, Y, season);
+  if (!LIVE[art]) return;
+  if (art !== 'bandstand' && since(art) > 7) stamped(c, `curio|${art}|${season}`, X, Y, 48, 48, (g, x, y) => LIVE[art](g, x, y, season));   // 308: nobody used it lately: one image
+  else LIVE[art](c, X, Y, season);
 }

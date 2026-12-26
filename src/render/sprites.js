@@ -6,6 +6,9 @@ import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
+import { stamped } from './stamp.js';
+import { inSight } from './views.js';
+import { tileOfKey } from '../core/tilekey.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
@@ -33,8 +36,9 @@ export function drawSoilBed(c, soil) {
   if (!ready(S.sheet)) return false;
   const img = sheet(S.sheet).img, corners = new Map();
   for (const k of Object.keys(soil)) {
-    const [x, y] = k.split(',').map(Number);
-    for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(`${cx},${cy}`, [cx, cy]);
+    const [x, y] = tileOfKey(k);
+    if (!inSight(x * T - s, y * T - s, (x + 1) * T + s, (y + 1) * T + s)) continue;   // 307
+    for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(cy * 4096 + cx, [cx, cy]);
   }
   [(x, y) => !!soil[`${x},${y}`], (x, y) => !!soil[`${x},${y}`]?.w].forEach((has, b) => {
     for (const [x, y] of corners.values()) {
@@ -231,7 +235,7 @@ function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = nul
     if (!walking) return strip(layers, dy, f, 0, P.h);
     strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
   };
-  if (!parts.dy) return draw([...parts.body, ...parts.head, ...parts.over], 0);
+  if (!parts.dy) return draw(parts.all, 0);
   draw(parts.body, 0);
   draw(parts.head, parts.dy - (!seated && P.bobs[step] && !parts.bob && !walking ? 1 : 0));   // 180b: seated too (a seated child's hair sat 2 px above the head)
   if (parts.over.length) draw(parts.over, 0);   // 181b2: a hand raised to the head, in front of the hair, where the body is
@@ -371,8 +375,10 @@ export function drawEmote(c, px, py, kind, k, p, lift = 0) {
   if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
   if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + A.head[1], y + A.eye - up, 2, 1, a); r(c, x + A.head[1] + 1, y + A.eye - 1 - up, 2, 1, a); return; }   // 181c: from the head's edge
   const bx = x - 4, by = y + TOP - 7 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
-  r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');
-  EMOTE_ART[kind]?.(c, bx, by, k);
+  stamped(c, `emote|${kind}|${kind === 'chat' ? Math.floor(k * 6) % 3 : ''}`, bx, by, 9, 9, (g, X, Y) => {
+    r(g, X, Y, 9, 8, '#fffbe8'); r(g, X + 3, Y + 8, 2, 1, '#fffbe8');
+    EMOTE_ART[kind]?.(g, X, Y, k);
+  });
 }
 
 export function drawBubble(c, px, py, lift = 0) {
@@ -756,7 +762,10 @@ function glowArt(c, X, Y, a) {
 }
 
 // Festival bunting over the village square.
-export function drawBunting(c, x0, x1, y, colors) {
+export function drawBunting(c, x0, x1, y, colors) {   // 308: strung once, then one image
+  stamped(c, `bunting|${x1 - x0}|${colors}`, x0 - 8, y - 8, x1 - x0 + 16, 28, (g, X, Y) => stringBunting(g, X + 8, X + 8 + x1 - x0, Y + 8, colors));
+}
+function stringBunting(c, x0, x1, y, colors) {
   for (let x = x0; x < x1; x++) r(c, x, y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 4), 1, 1, '#3f3226');
   for (let x = x0 + 4, i = 0; x < x1 - 4; x += 8, i++) {
     const yy = y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 4) + 1;

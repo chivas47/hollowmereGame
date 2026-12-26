@@ -4,6 +4,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
+import { tileOfKey } from '../core/tilekey.js';
 import { FORAGE, FORAGE_PER_DAY, WILD_WEEDS } from '../data/forage.js';
 import { MIST } from '../data/weather.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -70,16 +71,22 @@ function npcSpots() {
   for (const def of NPCS) for (let day = 1; day <= 112; day++) for (const b of scheduleFor(def, day)) if (b.map === AREA) for (const [x, y] of b.path) spots.add(`${x},${y}`);
   return spots;
 }
-// Open tiles reachable from the Wilds' exits with these weeds standing (the grid with no weeds marked).
+// How many open tiles the Wilds' exits reach with these weeds standing (the grid with no weeds marked).
 function reachable(g, weeds) {
-  const stop = new Set(weeds.map((w) => `${w.x},${w.y}`)), seen = new Set(), q = [];
-  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.exit) { seen.add(`${x},${y}`); q.push([x, y]); } }));
-  for (let i = 0; i < q.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const x = q[i][0] + a, y = q[i][1] + b, k = `${x},${y}`, t = g[y]?.[x];
-    if (t === undefined || seen.has(k) || stop.has(k) || (SOLID.has(t) && !marked.has(k))) continue;
-    seen.add(k); q.push([x, y]);
+  const w = g[0].length, seen = new Uint8Array(w * g.length), q = [];   // 307: 1 where walked, or never to be
+  let n = 0;
+  g.forEach((row, y) => row.forEach((t, x) => { if (t === TILE.exit) { q.push(y * w + x); seen[y * w + x] = 1; n++; } else if (SOLID.has(t)) seen[y * w + x] = 1; }));
+  for (const k of marked) { const [x, y] = tileOfKey(k); seen[y * w + x] = 0; }
+  for (const { x, y } of weeds) if (!seen[y * w + x]) seen[y * w + x] = 1;
+  const go = (k) => { if (!seen[k]) { seen[k] = 1; n++; q.push(k); } };
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], x = k % w;
+    if (x < w - 1) go(k + 1);
+    if (x) go(k - 1);
+    if (k + w < seen.length) go(k + w);
+    if (k >= w) go(k - w);
   }
-  return seen.size;
+  return n;
 }
 export function weedMayGrow(x, y, weeds = []) {
   const g = MAPS[AREA].grid, k = `${x},${y}`;

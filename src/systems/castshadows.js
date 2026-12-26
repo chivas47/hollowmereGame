@@ -5,6 +5,7 @@
 // (the same lights and darks the light pass draws, systems/lighting.js litNow) throws a soft shadow away from it,
 // longer the farther the light, as dark as the light it hides. No sun: by day only the pools show; at night the
 // street lamps, in a cave the torches, the crystals and the light you carry. Drawn only; nothing is saved.
+import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, collectCasters } from '../core/registry.js';
@@ -113,15 +114,15 @@ on('game:reset', () => baked.clear());
 addLayer(SHADOW_Z, (c) => {
   const mapId = mapNow();
   if (!MAPS[mapId]) return;
-  const lit = litNow(), { ctx, darks, lights } = lit, v = ctx.view, items = [];
+  const lit = litNow(), { ctx, darks, lights } = lit, v = ctx.view, items = [], plain = light();   // 308: light graphics: pools, and what still things throw from lamps
   const seen = (s) => { const m = s.h * SHADOW.long + s.w; return s.x + m > v.x && s.x - m < v.x + v.w && s.y + m > v.y && s.y - m < v.y + v.h; };
-  const add = (s) => { if (seen(s)) items.push({ ...s, pool: SHADOW.pool * (s.a ?? 1), casts: castsOf(s, lights, darks) }); };
+  const add = (s) => { if (seen(s)) items.push({ ...s, pool: SHADOW.pool * (s.a ?? 1), casts: plain ? [] : castsOf(s, lights, darks) }); };
   for (const e of G.drawing?.entities || []) {
     const sh = e.shadow;
     if (Array.isArray(sh)) sh.forEach(add); else if (sh) add(sh);
   }
   for (const s of collectCasters()) add(s);
-  const moving = lights.filter((L) => !bakes(L) && L.casts !== false);
+  const moving = plain ? [] : lights.filter((L) => !bakes(L) && L.casts !== false);
   if (moving.length) {
     for (const s of stillCasters(mapId)) {
       if (!seen(s)) continue;

@@ -33,6 +33,7 @@ const TOP = 36;   // the rows of a cell that lean in the wind
 // alders and fruit trees (render/sprites.js).
 export function standCell(c, S, col, row, X, Y, lean = 0) {
   const { img } = sheet(S.sheet), sx = col * S.w, sy = row * S.h, x = X - S.dx, y = Y - S.dy;
+  if (!lean) { c.drawImage(img, sx, sy, S.w, S.h, x, y, S.w, S.h); return; }
   c.drawImage(img, sx, sy + TOP, S.w, S.h - TOP, x, y + TOP, S.w, S.h - TOP);
   c.drawImage(img, sx, sy, S.w, TOP, x + lean, y, S.w, TOP);
 }

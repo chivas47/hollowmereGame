@@ -11,6 +11,7 @@ import { addEntities } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { seasonIn } from '../data/weather.js';   // 274
 import { ready, sheet } from './sheets.js';
+import { tileOfKey } from '../core/tilekey.js';
 
 // Drawn in code, as it is never still: Rook's boat, afloat (systems/shore.js).
 const MOVING = new Set(['boat']);
@@ -45,9 +46,16 @@ export function coveredTiles(o) {
 // everyone, so a farmer walking behind a shop stood on its roof. Each building is also sorted with the people by the
 // foot of its walls (the bottom of its solid tiles): whoever stands behind it is drawn first and its roof over them.
 // null: nothing of it is solid (a picture with no footprint), so nobody can be behind it.
+const under = new WeakMap();   // 307: a building -> { key, x, y, tiles }: asked every frame, and it stands still
+function tilesUnder(o) {
+  const key = buildingKey(o);
+  let u = under.get(o);
+  if (!u || u.key !== key || u.x !== o.x || u.y !== o.y) under.set(o, (u = { key, x: o.x, y: o.y, tiles: coveredTiles(o).map(tileOfKey) }));
+  return u.tiles;
+}
 export function buildingBase(o, grid) {
   let foot = -1;
-  for (const k of coveredTiles(o)) { const [x, y] = k.split(',').map(Number); if (SOLID.has(grid[y]?.[x]) && y > foot) foot = y; }
+  for (const [x, y] of tilesUnder(o)) { if (SOLID.has(grid[y]?.[x]) && y > foot) foot = y; }
   return foot < 0 ? null : (foot + 1) * T;
 }
 const outdoors = () => { const map = MAPS[mapNow()]; return map?.objects?.length && !map.base && !map.plan ? map : null; };   // rooms have no roofs to pass behind

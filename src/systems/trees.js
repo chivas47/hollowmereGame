@@ -10,6 +10,7 @@ import { today } from '../core/time.js';
 import { TREES, FRUIT, TREE_DAYS, TREE_HOLD, TREE_YEAR } from '../data/trees.js';
 import { QUALITY } from '../data/quality.js';
 import { drawFruitTree } from '../render/sprites.js';
+import { inSight } from '../render/views.js';
 import { soilOf, placeKey, parsePlaceKey } from './world.js';
 import { addItem } from './quality.js';
 import { lean, shiftOf } from './wind.js';
@@ -64,7 +65,7 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   return true;
 });
 
-addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow()).map(({ p, x, y, map }) => ({
+addEntities(() => trees().map(([k, p]) => ({ k, p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow() && inSight((e.x - 4) * T, (e.y - 4) * T, (e.x + 5) * T, (e.y + 3) * T)).map(({ p, x, y, map }) => ({
   y: (y + 1) * T - 1,
   shadow: casterOf('fruitTree', x * T, y * T, { h: Math.round(CASTERS.fruitTree.h * (0.3 + 0.175 * stage(p))), w: stage(p) < 2 ? 6 : CASTERS.fruitTree.w }),   // roadmap 179: a sapling's shadow is small
   // v103: crowns lean in the wind; 304: see-through over somebody behind one, always summer under glass

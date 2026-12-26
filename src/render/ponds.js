@@ -3,6 +3,7 @@
 // pads. A pond is water that does not run off the map, so the island's sea keeps its own edge (render/shore.js). What is
 // water to the rules is still the tiles; systems/water.js keeps its ripples inside the round shape.
 import { T } from '../core/constants.js';
+import { drain } from '../core/slices.js';
 import { MAPS } from '../data/maps.js';
 import { WATERFALLS } from '../data/atmosphere.js';
 import { ICE } from '../data/fish.js';
@@ -64,15 +65,21 @@ export function pondShape(tiles, falls = []) {
 }
 
 const shapes = new Map();   // map id -> its ponds' shapes (their tiles never change)
-export function shapesOf(mapId) {
-  if (!shapes.has(mapId)) shapes.set(mapId, MAPS[mapId]?.ponds ? pondsIn(MAPS[mapId].grid).map((tiles) => ({ tiles, ...pondShape(tiles, WATERFALLS[mapId]) })) : []);
+export const shapesOf = (mapId) => shapes.get(mapId) || drain(shapeSteps(mapId));
+function* shapeSteps(mapId) {   // 307: a pond at a time (core/slices.js)
+  if (shapes.has(mapId)) return shapes.get(mapId);
+  const list = [];
+  for (const tiles of MAPS[mapId]?.ponds ? tilesOf(mapId) : []) { list.push({ tiles, ...pondShape(tiles, WATERFALLS[mapId]) }); yield; }
+  if (!shapes.has(mapId)) shapes.set(mapId, list);   // asked for meanwhile: the one already handed out stays
   return shapes.get(mapId);
 }
+const ponds = new Map();   // map id -> its ponds, each a list of tiles
+const tilesOf = (mapId) => { if (!ponds.has(mapId)) ponds.set(mapId, pondsIn(MAPS[mapId].grid)); return ponds.get(mapId); };
 const covered = new Map();
 export function isPond(mapId, x, y) {
   if (!MAPS[mapId]?.ponds) return false;
-  if (!covered.has(mapId)) covered.set(mapId, new Set(shapesOf(mapId).flatMap((s) => s.tiles.map((t) => t.join()))));
-  return covered.get(mapId).has(`${x},${y}`);
+  if (!covered.has(mapId)) covered.set(mapId, new Set(tilesOf(mapId).flatMap((tiles) => tiles.map(([a, b]) => b * 4096 + a))));   // 307: from the tiles alone, no shape needed
+  return covered.get(mapId).has(y * 4096 + x);
 }
 
 // Runs of open water [x, y, length] in px for a map whose banks are round (a pond here, or a pool in render/banks.js):
@@ -118,8 +125,12 @@ function drawPond(s, mapId, season) {
   return cv;
 }
 const drawn = new Map();   // `${map}-${season}` -> its ponds, painted once
-export function drawPonds(g, mapId, season) {
+export function* pondSteps(g, mapId, season) {
   const key = `${mapId}-${season}`;
-  if (!drawn.has(key)) drawn.set(key, shapesOf(mapId).map((s) => ({ x: s.x, y: s.y, cv: drawPond(s, mapId, season) })));
+  if (!drawn.has(key)) {
+    const list = [];
+    for (const s of yield* shapeSteps(mapId)) { list.push({ x: s.x, y: s.y, cv: drawPond(s, mapId, season) }); yield; }
+    drawn.set(key, list);
+  }
   for (const p of drawn.get(key)) g.drawImage(p.cv, p.x, p.y);
 }

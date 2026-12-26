@@ -1,6 +1,7 @@
 // Weather. G.S.weather is today's, G.S.forecast tomorrow's (rolled the night before, shown in the
 // morning report). Rain, storms and Silvermist water the farm's soil in the morning and anything
 // tilled that day; storms send lightning at the farm overnight; on Silvermist days forage.js adds mist lilies.
+import { light } from '../core/pace.js';
 import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T } from '../core/constants.js';
@@ -78,15 +79,16 @@ addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z): the 
   const S = me(), kind = skyIn(mapNow(), S.weather);
   if (!underSky(mapNow()) || kind === 'sun' || !WEATHER[kind]) return;
   const v = visible(), t = performance.now() / 1000, w = v.w, h = v.h;   // v289: the view's size (the near camera is smaller)
+  const falling = light() ? drops.slice(0, drops.length / 2) : drops;
   c.save(); c.translate(v.x, v.y);   // v156: weather falls over the screen, wherever the camera is
   if (kind === 'rain' || kind === 'storm') {
     c.fillStyle = kind === 'storm' ? 'rgba(20,30,50,.28)' : 'rgba(40,60,90,.16)'; c.fillRect(0, 0, w, h);
-    for (const d of drops) {
+    for (const d of falling) {
       const x = (d.x - t * 60 * d.s) % w, y = (d.y + t * 260 * d.s) % h;
       r(c, Math.floor((x + w) % w), Math.floor(y), 1, 5, 'rgba(180,205,235,.55)');
     }
   } else if (kind === 'snow') {
-    for (const d of drops) {
+    for (const d of falling) {
       const x = (d.x + Math.sin(t + d.y) * 6 + w) % w, y = (d.y + t * 22 * d.s) % h;
       r(c, Math.floor(x), Math.floor(y), 2, 2, 'rgba(250,252,255,.85)');
     }

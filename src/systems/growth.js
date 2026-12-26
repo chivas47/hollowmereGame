@@ -64,6 +64,7 @@ addEntities(() => {
     out.push({ y: y * T + 13, draw: (c) => {
       const { cv, x0 } = strip(id, y), sway = shiftOf(lean(v.x + v.w / 2 + y * 23), 1), a = Math.max(0, v.x - x0 - 2), w = Math.min(cv.width - a, v.w + 4);
       if (w <= 0) return;
+      if (!sway) { c.drawImage(cv, a, 0, w, cv.height, x0 + a, y * T - TALL, w, cv.height); return; }
       c.drawImage(cv, a, CUT, w, cv.height - CUT, x0 + a, y * T - TALL + CUT, w, cv.height - CUT);
       c.drawImage(cv, a, 0, w, CUT, x0 + a + sway, y * T - TALL, w, CUT);
     } });

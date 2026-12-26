@@ -10,11 +10,12 @@ import { ITEMS } from '../data/items.js';
 import { drawSoil, drawSoilBed, drawFert, drawCrop } from '../render/sprites.js';
 import { DIRS } from '../core/constants.js';
 import { tier } from '../data/upgrades.js';
-import { views, visible } from '../render/views.js';
+import { views, visible, inSight } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { CROP_SIZES } from '../data/cropSizes.js';
 import { CROPS_SHEET } from '../data/sprites.js';
 import { useEnergy, tileAt, soilOf, parsePlaceKey } from './world.js';
+import { tileOfKey } from '../core/tilekey.js';
 import { swingAt } from './effects.js';
 import { perkLift } from './animation.js';
 import { addItem, rollCropQuality } from './quality.js';
@@ -147,7 +148,8 @@ addLayer(10, (c) => {
   if (!soil) return;
   const bed = drawSoilBed(c, bedOf(mapNow(), soil, G.S.placed));   // v86: the whole bed first (its corner tiles reach into neighbours), then crops
   for (const [key, s] of Object.entries(soil)) {
-    const [x, y] = key.split(',').map(Number);
+    const [x, y] = tileOfKey(key);
+    if (!inSight(x * T, y * T - T, (x + 1) * T, (y + 1) * T)) continue;
     if (bed) drawFert(c, x * T, y * T, s.fert); else drawSoil(c, x * T, y * T, s.w, s.fert);
     if (s.crop && LOW.has(cropStage(s.crop))) drawCrop(c, x * T, y * T - perkLift(mapNow(), x, y), s.crop);
   }
@@ -162,7 +164,7 @@ addEntities(() => {
   const v = visible(), who = views().filter((w) => w.map === map).map((w) => w.farmer);
   for (const [key, s] of Object.entries(soil)) {
     if (!s.crop || LOW.has(cropStage(s.crop))) continue;
-    const [x, y] = key.split(',').map(Number), X = x * T, Y = y * T;
+    const [x, y] = tileOfKey(key), X = x * T, Y = y * T;
     if (X < v.x - T || X > v.x + v.w || Y < v.y - T || Y > v.y + v.h + T) continue;
     const y0 = Y + FOOT, tall = cropTall(s.crop);
     const hid = tall >= HIDES && who.some((f) => Math.abs(f.x - X - 8) < 13 && f.y < y0 && f.y > y0 - tall);

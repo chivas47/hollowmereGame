@@ -8,11 +8,25 @@ import { CAVE_GLOW } from '../data/lighting.js';
 import { T } from '../core/constants.js';
 import { memoGrid } from './lighting.js';
 
+// 308: what lights a whole field of tiles (lava: LIGHTS `every`) is gathered into beds (data/lighting.js), each drawn as
+// one. A floor of the Magma Vents had seventy lights in view, each two large images a frame: the most costly thing in the
+// game for a weak graphics chip.
+export function inBeds(lights, side = CAVE_GLOW.bed * T) {
+  const beds = new Map();
+  return lights.map(({ many, ...L }) => {
+    if (!many) return L;
+    const id = `${Math.floor(L.x / side)},${Math.floor(L.y / side)}`, r = Math.max(L.r, L.glow.r);
+    if (!beds.has(id)) beds.set(id, { id, box: [Infinity, Infinity, -Infinity, -Infinity] });
+    const bed = beds.get(id), b = bed.box;
+    b[0] = Math.min(b[0], L.x - r); b[1] = Math.min(b[1], L.y - r); b[2] = Math.max(b[2], L.x + r); b[3] = Math.max(b[3], L.y + r);
+    return { ...L, bed };
+  });
+}
 // The engine's lights for a cave map: each LIGHTS entry's glow reaches r, its lift of the dark half again as far.
-const lightsOf = (mapId, map) => memoGrid(mapId, 'cave', (grid) => (grid ? lightsIn(grid, map.theme, T) : []).map((L) => ({
+const lightsOf = (mapId, map) => memoGrid(mapId, 'cave', (grid) => inBeds((grid ? lightsIn(grid, map.theme, T) : []).map((L) => ({
   x: L.x, y: L.y, r: L.r * CAVE_GLOW.reach, cut: L.cut, shape: CAVE_GLOW.shape, flick: L.flick, rate: L.rate, ph: L.ph, beam: L.beam,
-  glow: { rgb: L.rgb, a: L.a, r: L.r }, walls: true, fixed: true,
-})));
+  glow: { rgb: L.rgb, a: L.a, r: L.r }, walls: true, fixed: true, many: L.every > 1,
+}))));
 addLight(({ mapId, map }) => {
   if (map?.base !== 'cave') return null;
   const list = lightsOf(mapId, map);

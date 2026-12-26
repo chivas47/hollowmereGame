@@ -54,7 +54,13 @@ function redrawIcon(slot, kind) {
   const c = $(`#slot${slot} canvas`); if (!c) return;
   fit(c, kind); drawIcon(c.getContext('2d'), kind, selFor(kind));
 }
-onSheet(() => { HOTBAR.forEach((kind, i) => redrawIcon(i, kind)); drawnItems = []; for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n); });   // v90: redraw the icons once a sheet arrives (v300: the item slots too)
+// 307: once a frame at most: some ninety sheets arrive together as the game starts.
+let owed = false;
+onSheet(() => {
+  if (owed) return;
+  owed = true;
+  requestAnimationFrame(() => { owed = false; HOTBAR.forEach((kind, i) => redrawIcon(i, kind)); drawnItems = []; for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n); });
+});   // v90: redraw the icons once a sheet arrives (v300: the item slots too)
 
 export function buildHotbar() {
   const bar = $('#bar'); bar.innerHTML = '';

@@ -1,5 +1,6 @@
 // Atmosphere (v72): falling water, rain splashes, storm lightning with thunder, and wildlife.
 // Drawn only, never saved. The light of the hour is in systems/skylight.js (the lighting engine), ambient sound in audio/ambience.js.
+import { light } from '../core/pace.js';
 import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
@@ -45,7 +46,7 @@ addUpdater((dt) => {
   for (let i = splashes.length - 1; i >= 0; i--) if ((splashes[i].t -= dt) <= 0) splashes.splice(i, 1);
   if (!underSky(mapNow()) || !wet()) return;
   const n = G.S.weather === 'storm' ? 3 : 2, v = visible();   // v156: on the ground you can see
-  for (let i = 0; i < n && splashes.length < 50; i++) splashes.push({ x: v.x + Math.random() * v.w | 0, y: v.y + Math.random() * v.h | 0, t: 0.25 });
+  for (let i = 0; i < n && splashes.length < (light() ? 20 : 50); i++) splashes.push({ x: v.x + Math.random() * v.w | 0, y: v.y + Math.random() * v.h | 0, t: 0.25 });
 });
 addLayer(11, (c) => {
   for (const s of splashes) {

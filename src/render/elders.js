@@ -1,6 +1,7 @@
 // 206: the great trees' art (data/elders.js): a wide old trunk on spread roots under a deep crown, in the season's own
 // greens, with a second picture of only what glows (buds, a vein in the bark, strands that hang under the crown), so
 // it can swell, fade and shine over the dark. Each look is drawn once into a stamp and copied after.
+import { stamped } from './stamp.js';
 import { Brush } from './brush.js';
 import { rng } from './pixel.js';
 import { ELDER } from '../data/elders.js';
@@ -104,12 +105,18 @@ export function elderStamp(size, look, p, shine) {
   }
   return s;
 }
-// Draws a stamp with its feet at (fx, fy): the trunk still, the crown leaning in two bands ([top, lower] px).
+// Draws a stamp with its feet at (fx, fy): the trunk still, the crown leaning in two bands ([top, lower] px). 308: each way
+// it leans is put together once, so a tree is one image.
+const names = new WeakMap();
+let named = 0;
 export function drawLeaning(c, cv, fx, fy, [hi, lo]) {
-  const X = Math.round(fx - cv.width / 2), Y = fy - cv.height + 1, a = Math.round(cv.height * 0.34), b = Math.round(cv.height * 0.72);
-  c.drawImage(cv, 0, b, cv.width, cv.height - b, X, Y + b, cv.width, cv.height - b);
-  c.drawImage(cv, 0, a, cv.width, b - a, X + lo, Y + a, cv.width, b - a);
-  c.drawImage(cv, 0, 0, cv.width, a, X + hi, Y, cv.width, a);
+  if (!names.has(cv)) names.set(cv, `elder${named++}`);
+  const X = Math.round(fx - cv.width / 2), Y = fy - cv.height + 1, a = Math.round(cv.height * 0.34), b = Math.round(cv.height * 0.72), out = Math.max(Math.abs(hi), Math.abs(lo));
+  stamped(c, `${names.get(cv)}|${hi}|${lo}`, X - out, Y, cv.width + out * 2, cv.height, (g, x, y) => {
+    g.drawImage(cv, 0, b, cv.width, cv.height - b, x + out, y + b, cv.width, cv.height - b);
+    g.drawImage(cv, 0, a, cv.width, b - a, x + out + lo, y + a, cv.width, b - a);
+    g.drawImage(cv, 0, 0, cv.width, a, x + out + hi, y, cv.width, a);
+  });
 }
 
 // The soft light round a crown, one sprite a colour, laid over the world.

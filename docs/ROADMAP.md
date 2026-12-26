@@ -901,6 +901,8 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 304c | The farm's bare places: Cragmoor falls and patches of the wrong ground | polish | next | Finds 185, 188. |
 | 305 | Common creatures, the weakest first | polish | needs decision | Find 189. Drawing only: sizes and hits stay. |
 | 306 | Mine fixtures and children | polish | needs decision | Finds 190, 191. |
+| 307 | The game runs smoothly | polish | done ([#691](https://github.com/chivas47/hollowmereGame/pull/691)) | Nuno (26 December 2026): a full sweep for the causes of low frame rates and slow loading, no makeshift fixes. New: tools/perf.mjs measures it; the rules are in ARCHITECTURE.md, "Drawing speed". |
+| 308 | Smooth on phones with weak graphics | polish | done ([#691](https://github.com/chivas47/hollowmereGame/pull/691)) | Nuno (26 December 2026): make it even more efficient for phones without the greatest GPUs. An even frame rate on every screen, a Graphics setting that steps down by itself, small art drawn once. |
 
 ## The walk and the side view (December 2026)
 

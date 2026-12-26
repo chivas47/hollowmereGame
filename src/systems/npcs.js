@@ -6,6 +6,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today, dateParts } from '../core/time.js';
+import { inSight } from '../render/views.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
@@ -136,7 +137,15 @@ export function illNow() {
   if (illMemo.key !== k) illMemo = { key: k, id: illToday(G.S.day, G.S.weather, G.S.lastWeather, spouse()) };
   return illMemo.id;
 }
-export const moodNow = (n) => moodOf(n.def, { day: G.S.day, weather: G.S.weather, last: G.S.lastWeather, hour: G.S.time / 60, ill: illNow() });
+// 307: asked for several times a neighbour a frame: worked out once for each, until the clock or the weather moves.
+const moods = { key: null, of: new Map() };
+export function moodNow(n) {
+  const ill = illNow(), k = `${G.S.day}:${G.S.weather}:${G.S.lastWeather}:${G.S.time}:${ill}`;
+  if (moods.key !== k) { moods.key = k; moods.of.clear(); }
+  let m = moods.of.get(n.def);
+  if (!m) moods.of.set(n.def, (m = moodOf(n.def, { day: G.S.day, weather: G.S.weather, last: G.S.lastWeather, hour: G.S.time / 60, ill })));
+  return m;
+}
 function blocksOf(n) {
   const f = festival();
   if (f) return n.def.noFestival ? [] : crowdOf(f)[n.id] || [];   // v53: the Lamplighter stays below
@@ -574,7 +583,9 @@ export const doingNow = (n) => wateringFor(n.id, n.block, { season: today().seas
 // v115: neighbours standing still blink, each on their own beat (from their place in the list, so nothing is saved).
 const blinks = (n, i) => !n.moving && (performance.now() / 1000 + i * 1.37) % (MOTION.blink[0] + (i % 5) * 0.6) < MOTION.blinkFor;
 
-addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?.actors[n.id]).map((n) => ({   // v240: not while they act in a cutscene
+// 307: gathered only in or near view (their bubbles, umbrellas and shadows reach a few tiles).
+const nearView = (n) => inSight(n.x - 4 * T, n.y - 4 * T, n.x + 4 * T, n.y + 5 * T);
+addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?.actors[n.id] && nearView(n)).map((n) => ({   // v240: not while they act in a cutscene
   y: n.y,
   shadow: n.sitting ? null : casterOf(n.def.pal?.small ? 'child' : 'person', n.x, n.y),
   draw: (c) => {

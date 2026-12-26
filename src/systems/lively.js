@@ -12,6 +12,7 @@ import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
+import { stamped } from '../render/stamp.js';
 import { marksOf, onBuilding } from '../render/buildings.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
@@ -79,10 +80,12 @@ function sails(c, x0, y0, turn) {
   r(c, x0 - 1, y0 - 1, 3, 3, '#5c371e'); r(c, x0 - 1, y0 - 1, 1, 1, '#8a5a32');
 }
 let sailAngle = 0, lastT = 0;
+const QUARTER = Math.PI / 2, STEPS = 40;   // 308: turned in steps of half a pixel at the tip, each drawn once (some 150 rects)
 onBuilding((o) => marksOf(o).hub, (c, o, X, Y) => {
   const t = now(), dt = Math.max(0, Math.min(0.1, t - lastT || 0)), [hx, hy] = marksOf(o).hub; lastT = t;   // a second mill in the same frame adds nothing
   sailAngle += dt * (0.35 + Math.min(1.2, Math.abs(lean(X)) * 2));
-  sails(c, X + hx, Y + hy, 0.4 + sailAngle);
+  const step = Math.round(((0.4 + sailAngle) % QUARTER) / QUARTER * STEPS) % STEPS;   // four alike: a quarter turn looks like none
+  stamped(c, `sails|${step}`, X + hx - 16, Y + hy - 16, 33, 33, (g, x, y) => sails(g, x + 16, y + 16, step / STEPS * QUARTER));
 });
 
 // ---- Clocks tell the time of day: the farm's tower, and the one in Wilmot's gable ----

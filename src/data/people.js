@@ -86,10 +86,26 @@ export const BODY_TYPES = { slim: 'Slim', broad: 'Broad', round: 'Round', tall: 
 
 const known = (part, k) => (PERSON.styles[part].includes(k) ? k : null);
 
+// 307: what a look works out to is asked for several times a person a frame, so it is worked out once a look and shared:
+// kept by what the look says (every field of it), not by the object, so a changed look, or a new object that says the
+// same, is always right. What is shared is frozen: a caller that wants to change it copies it.
+const said = (p) => { let k = ''; for (const f in p) { const v = p[f]; k += `${f}=${v !== null && typeof v === 'object' ? JSON.stringify(v) : v};`; } return k; };
+const KEPT = 600;   // looks: everyone in every weather's clothes, with room to try on more
+function perLook(fn) {
+  const kept = new Map();
+  return (p) => {
+    const k = said(p);
+    let v = kept.get(k);
+    if (!v) { if (kept.size >= KEPT) kept.clear(); kept.set(k, (v = fn(p))); }
+    return v;
+  };
+}
+const freezeAll = (o) => { Object.values(o).forEach((v) => { if (Array.isArray(v)) { v.forEach(Object.freeze); Object.freeze(v); } }); return Object.freeze(o); };
+
 // The parts a look wears, each a style the sheet has (unknown styles fall back to none, or short hair).
-export function lookOf(p) {
+export const lookOf = perLook((p) => {
   const child = !!p.small;
-  return {
+  return freezeAll({
     body: child ? 'child' : known('body', p.bodyType || '') || 'adult',   // 180d
     hair: known('hair', p.hairStyle || (p.long ? 'long' : 'short')) || 'short',
     beard: child ? null : known('beard', p.beard === true ? 'full' : p.beard || ''),
@@ -105,8 +121,8 @@ export function lookOf(p) {
     face: known('face', p.face || ''), eyes: known('eyes', p.eyes || 'round') || 'round', brows: p.brows === '' ? null : known('brows', p.brows || 'soft') || 'soft',   // 180b; 245: everyone has brows unless they picked none ('')
     nose: known('nose', p.nose || ''), mouth: known('mouth', p.mouth || ''), tone: known('tone', p.hairTone || ''),   // 180c
     marks: (Array.isArray(p.marks) ? p.marks : []).filter((k, i, a) => known('mark', k) && a.indexOf(k) === i),
-  };
-}
+  });
+});
 
 // The sheet's bands for a look in drawing order, each with the colour it is tinted to (null: drawn as is), in two
 // groups: the body (and outfit), and the head's parts (hair, beard, glasses, hat), which a child's body draws dy px
@@ -122,7 +138,9 @@ export function drawnPart(part, drawnParts, fallback) {
   if (!sub || style === 'bald') return part;
   return `${kind}:${sub}${style.includes('@hat') ? '@hat' : ''}`;
 }
-const DRAWN = new Set(PERSON.layers.map((b) => b.split('|')[0]));
+const BANDS = new Map();   // part -> its bands on the sheet: [[band, layer]]
+for (const band of PERSON.layers) { const [part, layer] = band.split('|'); if (!BANDS.has(part)) BANDS.set(part, []); BANDS.get(part).push([band, layer]); }
+const DRAWN = new Set(BANDS.keys());
 const drawn = (part) => drawnPart(part, DRAWN, PERSON.fallback);
 // The head's parts, bottom to top. 180b: the face under the hair; 183c: over it on a sheet that says faceOver (the
 // full-colour chibi sheet draws brows and lashes where the short hair's fringe is).
@@ -142,18 +160,17 @@ function raisedSleeve(p, L) {
   const own = TOPS[L.top]?.sleeve;
   return own ? [own] : [p.shirt, ...pat(p.shirtPattern)];
 }
-export function personParts(p) {
-  const L = lookOf(p), B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
+// Each group, and all: the three together, as a body without dy draws them in one go.
+export const personParts = perLook((p) => {
+  const L = { ...lookOf(p) }, B = PERSON.bodies[L.body], coat = L.jacket === 'coat' && p.acc;   // 180e1: a coat in its own colour
   if (TUCKED_HATS.includes(L.hat) && !['bald', 'buzz', 'crop'].includes(L.hair)) L.hair = 'short';
   const col = { skin: p.skin, shoes: p.shoes || '#2b211a', pants: p.pants, shirt: p.shirt, hair: p.hair, beard: p.hair,
     hat: p.hat, band: p.band || p.hat, acc: p.acc || APRON, sleeve: TOPS[L.top]?.sleeve || p.shirt, coat: p.acc, scarf: p.scarf, bag: p.bag, ink: null,
     eye: p.eyeColour || EYE_INK, brow: p.browColour || p.hair, hair2: p.hairColour2 || p.hair, jewel: p.jewelColour || JEWEL };   // 180e3: jewel   // 180b; 180c: hair2
   const bands = (parts) => {
     const out = [];
-    for (const part of parts.filter(Boolean).map(drawn)) for (const band of PERSON.layers) {
-      const [pt, layer] = band.split('|');
-      if (pt !== part) continue;
-      const coated = coat && pt.startsWith('outfit:coat') && layer === 'shirt', pat = p[PATTERNED[coated ? 'acc' : layer]];
+    for (const part of parts.filter(Boolean).map(drawn)) for (const [band, layer] of BANDS.get(part) || []) {
+      const coated = coat && part.startsWith('outfit:coat') && layer === 'shirt', pat = p[PATTERNED[coated ? 'acc' : layer]];
       out.push([band, coated ? col.coat : col[layer], ...(PATTERNS[pat] ? [pat] : [])]);   // 180e2: a pattern, when there is one
     }
     return out;
@@ -161,12 +178,13 @@ export function personParts(p) {
   const t = L.body === 'adult' || L.body === 'child' ? '' : `^${L.body}`;   // 180d: a body type's worn bands
   const h = L.hat && !(PERSON.openHats || OPEN_HATS).includes(L.hat) && DRAWN.has(`hat:${L.hat}`) ? '@hat' : '';   // 183e: a sheet can name its own (the chibi sheet's hood shows the fringe)   // 181e: a wreath sits on the hair, it does not cover it; 183b: no trim under a hat the sheet has not drawn
   const top = L.top && `top:${L.top}${t}`, worn = L.outfit && `outfit:${L.outfit}${t}`, feet = L.shoes && `shoes:${L.shoes}${t}`;   // 252: a shirt hangs over trousers and is tucked into the rest
-  return {
+  const parts = {
     body: bands([L.body === 'child' ? 'body:child' : `body${t}`, ...(L.outfit === 'trousers' ? [worn, feet, top] : DRESSES.includes(L.outfit) ? [feet, worn] : [top, worn, feet]), L.jacket && `outfit:${L.jacket}${t}`, L.gear && `gear:${L.gear}${t}`, L.arms && `arms:${L.arms}${t}`]),
     head: bands(headParts(L, h, PERSON.faceOver)),
     over: L.body === 'child' ? [] : bands([`reach${t}`, L.arms && `reach:${L.arms}${t}`]).map((b) => (b[0].endsWith('|shirt') ? [b[0], ...raisedSleeve(p, L)] : b)),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
-}
+  return freezeAll({ ...parts, all: [...parts.body, ...parts.head, ...parts.over] });
+});
 // Every band a look draws, body first (for tests and tools).
-export const personLayers = (p) => { const P = personParts(p); return [...P.body, ...P.head, ...P.over]; };
+export const personLayers = (p) => personParts(p).all;
