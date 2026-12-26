@@ -9,7 +9,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { MAPS } from '../data/maps.js';
+import { MAPS, farmGrid } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, UPGRADES, tier } from '../data/upgrades.js';
@@ -23,7 +23,9 @@ import { drawRock } from '../render/tiles.js';
 import { useEnergy, placeKey, parsePlaceKey } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
-import { lean } from './wind.js';
+import { lean, shiftOf } from './wind.js';
+import { over } from '../render/seeThrough.js';
+import { drawOldTree } from '../render/woods.js';
 import { drawSwaying } from '../render/sway.js';
 import { inSight } from '../render/views.js';
 import { tileOfKey } from '../core/tilekey.js';
@@ -103,23 +105,27 @@ on('game:reset', unmark);
 // Fix (boulders that never broke): the layouts' boulders ('R') were scenery no tool could break. Each becomes boulder
 // debris the first time a farm loads with it; S.boulders keeps every tile ever turned, so a broken one never comes back
 // and land a farm grows into gets its own. The tile under one is its ground: quarry floor or sand beside it, else grass.
-function settleBoulders(S) {
-  const g = grid();
+// 304: the same for the trees a layout stands on its land, kept in S.oldTrees. The trees every farm has (data/maps.js farmGrid:
+// its border and the few that fill its corners) stay as they are: they are the edge of the map.
+function settleLand(S) {
+  const g = grid(), edge = farmGrid(g[0].length, g.length);
   g.forEach((row, y) => row.forEach((t, x) => {
-    if (t !== TILE.rock) return;
+    const tree = t === TILE.tree && edge[y][x] !== TILE.tree;
+    if (t !== TILE.rock && !tree) return;
+    const done = tree ? S.oldTrees : S.boulders;
     const k = `${x},${y}`, near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => g[y + b]?.[x + a]);
     row[x] = near.includes(TILE.stoneFloor) ? TILE.stoneFloor : near.includes(TILE.sand) ? TILE.sand : TILE.grass;
-    if (S.boulders.includes(k)) return;
-    S.boulders.push(k);
-    if (!S.debris[k] && !S.soil[k] && !S.placed[k]) S.debris[k] = { kind: 'boulder' };
+    if (done.includes(k)) return;
+    done.push(k);
+    if (!S.debris[k] && !S.soil[k] && !S.placed[k]) S.debris[k] = { kind: tree ? 'oldtree' : 'boulder' };
   }));
 }
 
 on('game:loaded', () => {
   unmark();
   const S = me(), unset = !S.debris;
-  if (unset) { S.debris = {}; S.boulders = []; }   // a new farm, or a save from before v19 (boulders go with the debris)
-  settleBoulders(S);
+  if (unset) { S.debris = {}; S.boulders = []; S.oldTrees = []; }   // a new farm, or a save from before v19 (these go with the debris)
+  settleLand(S);
   if (unset) {
     const fresh = S.day === 1 && !Object.keys(S.soil).length, extra = fresh ? farmPlan(S.layout, S.bigFarm).perks.alders || 0 : 0;
     const { grass = 0, ...rest } = fresh ? { ...START_CLUTTER.new, alder: START_CLUTTER.new.alder + extra } : START_CLUTTER.old;
@@ -192,7 +198,7 @@ function drop(drops) {
   }
   return got;
 }
-const XP = { weeds: ['foraging', 1], stone: ['mining', 1], twig: ['foraging', 1], stump: ['foraging', 25], alder: ['foraging', 12], alderstump: ['foraging', 2],
+const XP = { weeds: ['foraging', 1], stone: ['mining', 1], twig: ['foraging', 1], stump: ['foraging', 25], alder: ['foraging', 12], oldtree: ['foraging', 12], alderstump: ['foraging', 2],
   copperrock: ['mining', 5], ironrock: ['mining', 10], crate: ['foraging', 2], grass: ['foraging', 0], meteorite: ['mining', 25], boulder: ['mining', 15] };   // v218
 
 // USE.debris: above the sword (weapon) and the well (refill), so any tool aimed at debris reaches it.
@@ -245,17 +251,18 @@ function clearBlow(tx, ty, d, young, power) {
   if (drops.wood && G.S.mastery.claimed.includes('foraging')) drops.wood = drops.wood.map((n) => n + 1);   // v40: foraging mastery
   if (drops.wood && G.S.read.includes('pw_woodsman') && Math.random() < 0.1) drops.wood = drops.wood.map((n) => n * 2);   // v40: Woodsman's Secret
   const got = drop(drops);
-  if (d.kind === 'alder' && has('lumberjack') && Math.random() < 0.25) { addItem('hardwood', 1); got.push('Hardwood x1'); }   // v34: lumberjack
+  if (def.tree && has('lumberjack') && Math.random() < 0.25) { addItem('hardwood', 1); got.push('Hardwood x1'); }   // v34: lumberjack
   if (!got.length) got.push('nothing useful');
   remove(k);
   if (d.tap) { G.S.kit.treetap = (G.S.kit.treetap || 0) + 1; got.push('the tree tap back'); }
-  if (d.kind === 'alder') {
+  if (def.tree) {
     put(tx, ty, { kind: 'alderstump' });
-    if (Math.random() < ALDER.seedChance) { G.S.kit.alderseed++; got.push('an alder cone'); }
+    emit('tree:felled');
+    if (d.kind === 'alder' && Math.random() < ALDER.seedChance) { G.S.kit.alderseed++; got.push('an alder cone'); }
   }
   const [skill, xp] = XP[d.kind];
   emit('gather', { skill, xp });
-  notify(`${d.kind === 'alder' ? 'Timber! ' : ''}${got.join(', ')}.`);
+  notify(`${def.tree ? 'Timber! ' : ''}${got.join(', ')}.`);
   changed();
 }
 
@@ -308,7 +315,7 @@ function builtHere(kinds) {
   return out;
 }
 const shows = (x, y, side = 1, up = 1) => inSight((x - side) * T, (y - up) * T, (x + 1 + side) * T, (y + 2) * T);
-const REST = { grass: (d, wash) => `grass|${wash?.to || ''}`, alder: (d, wash, bare) => `alder|${d.stage}|${bare}|${wash?.to || ''}` };   // its picture standing still (render/sway.js)
+const REST = { grass: (d, wash) => `grass|${wash?.to || ''}` };   // its picture standing still (render/sway.js)
 
 const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the season's colour shift, if any
 
@@ -328,6 +335,11 @@ addLayer(9, (c) => {
   for (const e of builtHere(['floor'])) drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);
 });
 
+// A tree, its crown leaning in the wind (v103), see-through over somebody behind a big one (304): draw(px pushed).
+const tall = (c, x, y, stage, draw) => {
+  const X = x * T, p = stage ? shiftOf(lean(X), stage > 2 ? 2 : 1) : 0;
+  if (stage < 2) draw(p); else over(c, X - 2 - stage, X + 18 + stage, (y + 1) * T - 2, stage * 11, () => draw(p));
+};
 addEntities(() => {
   const out = [];
   const joins = (x, y) => ['fence', 'gate'].includes(builtKind(mapNow(), x, y));
@@ -341,14 +353,15 @@ addEntities(() => {
     }
   }
   if (mapNow() !== 'farm') return out;
-  const bare = today().season === 'Winter';
+  const { season } = today(), bare = season === 'Winter';
   for (const [k, d] of Object.entries(G.S.debris)) {
     if (walkable(d)) continue;
     const [x, y] = tileOfKey(k);
     if (!shows(x, y, 4, 4)) continue;   // an alder is tall and its shadow long
     const wash = washOf(d.kind);
     const foot = d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
-    out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => { drawSwaying(c, x * T - 8, y * T - 32, 32, 48, lean(x * T), WIND.sprite, (g) => drawAlder(g, x * T, y * T, d.stage, bare, wash), REST.alder(d, wash, bare)); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); }
+    out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => tall(c, x, y, d.stage, (p) => { drawAlder(c, x * T, y * T, d.stage, season, p); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); })
+      : d.kind === 'oldtree' ? (c) => tall(c, x, y, ALDER.stages, (p) => drawOldTree(c, x, y, season, p))
       : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
         : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
   }

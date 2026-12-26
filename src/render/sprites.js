@@ -1,6 +1,7 @@
 // Things drawn every frame: soil, crops, forage, people, effects.
 import { T } from '../core/constants.js';
 import { CROPS, cropStage } from '../data/crops.js';
+import { TREES, FRUIT } from '../data/trees.js';
 import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
@@ -12,9 +13,10 @@ import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
+import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
-import { PERSON, ANIMALS, PETS, HORSE, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { PERSON, ANIMALS, PETS, HORSE, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 
 const FERT_DOT = { booster: '#c9b68e', booster2: '#e9b44c', booster3: '#b98ae0', tonic: '#86b86a', tonic2: '#5fd36a', mulch: '#a0805a', mulch2: '#7a5a3a' };
@@ -978,21 +980,17 @@ export function drawSwing(c, s) {
   else if (s.kind === 'seed') r(c, X + 7, Y + 4 + k * 6, 2, 2, '#e3cf8a');
 }
 
-// Fruit trees. stage 0 to 3 while growing, 4 mature; bare in winter outdoors. The canopy reaches a tile up.
+// Fruit trees, kind a key of data/trees.js TREES. stage 0 to 3 while growing, 4 mature; season: how it looks (always summer
+// under glass). lean: px its top is pushed by the wind. 304: from the tree sheet, else the plain shapes below.
 const FRUIT_SPOTS = [[1, -6], [10, -8], [5, 0]];
-// v198: a fruit hanging in the canopy: a 3x3 fruit with a stalk, a shine on its upper left and a shaded bottom.
-function hangFruit(c, x, y, color) {
-  r(c, x + 1, y - 1, 1, 1, '#4e3420'); r(c, x, y, 3, 3, color);
-  r(c, x, y + 2, 3, 1, 'rgba(0,0,0,.22)'); r(c, x + 2, y + 1, 1, 1, 'rgba(0,0,0,.12)'); r(c, x, y, 1, 1, 'rgba(255,255,255,.5)');
-}
-export function drawFruitTree(c, X, Y, fruit, stage, count, bare) {
-  const cx = X + 8, trunk = '#7a5a3a', S = TREES_SHEET;
-  if (ready(S.sheet)) {   // v82: from the tree sheet tinted to the leaf colour once it has loaded
-    const f = bare && stage >= 3 ? S.bare : stage;
-    c.drawImage(tinted(S.sheet, S.layers, [['leaf', fruit.leaf], ['ink', null]], S.h), f * S.w, 0, S.w, S.h, X + S.origin[0], Y + S.origin[1], S.w, S.h);
-    if (f === 4) FRUIT_SPOTS.slice(0, count).forEach(([a, b]) => hangFruit(c, X + a, Y + b, fruit.color));
+export function drawFruitTree(c, X, Y, kind, stage, count, season, lean = 0) {
+  const S = TREES_SHEET, row = S.rows.indexOf(kind), fruit = FRUIT[TREES[kind].fruit], bare = season === 'Winter';
+  if (row >= 0 && ready(S.sheet)) {
+    standCell(c, S, SEASON_ROWS[season] * S.stages + stage, row, X, Y, lean);
+    if (stage === S.stages - 1) S.spots[kind].slice(0, count).forEach(([a, b]) => c.drawImage(sheet(S.sheet).img, S.fruit * S.w + S.middle[0] - 5, row * S.h + S.middle[1] - 5, 10, 10, X - S.dx + a - 5 + (b < 36 ? lean : 0), Y - S.dy + b - 5, 10, 10));
     return;
   }
+  const cx = X + 8, trunk = '#7a5a3a';
   if (stage === 0) { r(c, cx, Y + 8, 1, 6, trunk); r(c, cx - 3, Y + 8, 3, 2, fruit.leaf); r(c, cx + 1, Y + 6, 3, 2, fruit.leaf); return; }
   if (stage === 1) { r(c, cx, Y + 6, 1, 8, trunk); r(c, cx - 3, Y + 2, 7, 5, fruit.leaf); r(c, cx - 2, Y + 1, 5, 1, fruit.leaf); return; }
   if (stage === 2) { r(c, cx - 1, Y + 6, 2, 8, trunk); r(c, cx - 5, Y - 2, 10, 8, fruit.leaf); r(c, cx - 4, Y - 3, 8, 1, fruit.leaf); r(c, cx - 4, Y - 1, 3, 2, 'rgba(255,255,255,.15)'); return; }
@@ -1057,13 +1055,12 @@ export function drawDebris(c, X, Y, kind, wash) {
 
 // A wild alder: stage 0 a cone, 1 to 3 young, 4 grown (a tall canopy reaching two tiles up).
 // v91: from the alders sheet once it has loaded, else drawn in code.
-export function drawAlder(c, X, Y, stage, bare, wash) {
-  const A = ALDERS_SHEET;
-  if (!ready(A.sheet)) return alderArt(c, X, Y, stage, bare, wash);
-  c.drawImage(wash && !bare ? recoloured(A.sheet, wash) : sheet(A.sheet).img, (bare && stage ? A.bare + stage - 1 : stage) * A.w, 0, A.w, A.h, X + A.origin[0], Y + A.origin[1], A.w, A.h);
+export function drawAlder(c, X, Y, stage, season, lean = 0) {
+  if (!ready(ALDERS_SHEET.sheet)) return alderArt(c, X, Y, stage, season === 'Winter', season === 'Autumn');
+  standCell(c, ALDERS_SHEET, stage, SEASON_ROWS[season], X, Y, lean);
 }
-function alderArt(c, X, Y, stage, bare, wash) {
-  const cx = X + 8, trunk = '#6b4a2b', leaf = wash?.to || '#2f6b3a', light = wash?.light || '#3f7f45';
+function alderArt(c, X, Y, stage, bare, gold) {
+  const cx = X + 8, trunk = '#6b4a2b', leaf = gold ? '#866a32' : '#2f6b3a', light = gold ? '#b4943e' : '#3f7f45';
   if (stage === 0) { r(c, cx - 2, Y + 11, 4, 3, '#8a5a32'); r(c, cx - 1, Y + 10, 2, 1, '#6e4626'); return; }
   if (stage < 4) {
     const h = 4 + stage * 3;
@@ -1279,10 +1276,9 @@ const SEAT_ART = {
 // A tree tap on an alder; ready: a drop of syrup shows.
 // v91: from the alders sheet once it has loaded (the drop in code), else drawn in code.
 export function drawTap(c, X, Y, full) {
-  const A = ALDERS_SHEET;
-  if (ready(A.sheet)) c.drawImage(sheet(A.sheet).img, A.tap * A.w, 0, A.w, A.h, X + A.origin[0], Y + A.origin[1], A.w, A.h);
+  if (ready(ALDERS_SHEET.sheet)) standCell(c, ALDERS_SHEET, ALDERS_SHEET.tap, 0, X, Y);
   else tapArt(c, X, Y);
-  if (full && blink(450)) r(c, X + 11, Y + 5, 2, 1, '#e8a35e');
+  if (full && blink(450)) r(c, X + 11, Y, 2, 2, '#e8a35e');
 }
 function tapArt(c, X, Y) {
   r(c, X + 9, Y + 6, 3, 1, '#8d939a'); r(c, X + 10, Y + 7, 4, 5, '#a5753f'); r(c, X + 10, Y + 7, 4, 1, '#c9955a');

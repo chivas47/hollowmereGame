@@ -483,6 +483,7 @@
  "src/data/food.js",
  "src/render/stamp.js",
  "src/data/villageWeather.js",
+ "src/render/seeThrough.js",
  "src/render/sway.js",
  "src/data/pets.js",
  "src/data/hints.js",

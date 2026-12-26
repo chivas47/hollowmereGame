@@ -475,7 +475,7 @@ function simulate(runSeed) {
     const s = S();
     for (const [k, d] of Object.entries(s.debris || {})) {
       if (!missingMats().wood || s.energy < 30 || late()) return;
-      if ((d.kind === 'alder' && d.stage >= 4) || d.kind === 'alderstump' || d.kind === 'twig') clear('farm', ...k.split(',').map(Number));   // young alders give no wood
+      if ((d.kind === 'alder' && d.stage >= 4) || d.kind === 'oldtree' || d.kind === 'alderstump' || d.kind === 'twig') clear('farm', ...k.split(',').map(Number));   // young alders give no wood
     }
   }
   // Alder cones from felled trees go back into open grass away from the field, so wood keeps coming.

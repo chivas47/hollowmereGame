@@ -9,7 +9,7 @@ import { addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { DECOR, DECOR_WIDE } from '../data/isle.js';
-import { SEE_THROUGH } from '../data/caveHeight.js';
+import { over, addBehind } from '../render/seeThrough.js';
 import { ISLE_SHEET, WOODS_SHEET } from '../data/sprites.js';
 import { lone, growthOf } from '../render/jungle.js';
 import { drawGrowth, drawDecor, ISLE_FRAMES, DECOR_ART } from '../render/isle.js';
@@ -53,13 +53,8 @@ function strip(mapId, y) {
 const TREE_SIZE = { low: [26, 24], lone: [34, 46] };   // px a lone tree can hide somebody in, across and tall
 const near = (v, x, y, m = 4) => x * T > v.x - m * T && x * T < v.x + v.w + m * T && y * T > v.y - T && y * T < v.y + v.h + m * T;
 // Everyone and everything on the ground that a plant must not hide on the map being drawn: farmers, creatures, forage.
-const hidden = () => [...views().filter((v) => v.map === mapNow()).map((v) => v.farmer), ...(monstersOn() === mapNow() ? slimes : []),
-  ...(mapNow() === AREA ? G.S.forage || [] : []).map((f) => ({ x: f.x * T + 8, y: f.y * T + 12 }))];
-// Draws it see-through when one of those is behind it: x0..x1 its sides, foot its lowest row, tall its height.
-function over(c, x0, x1, foot, tall, draw) {
-  const hid = hidden().some((f) => f.x > x0 && f.x < x1 && f.y < foot - 2 && f.y > foot - tall);
-  c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; draw(); c.restore();
-}
+addBehind(() => [...views().filter((v) => v.map === mapNow()).map((v) => v.farmer), ...(monstersOn() === mapNow() ? slimes : []),
+  ...(mapNow() === AREA ? G.S.forage || [] : []).map((f) => ({ x: f.x * T + 8, y: f.y * T + 12 }))]);
 addEntities(() => {
   const id = mapNow(), map = MAPS[id];
   if (!G.S || !map || map.base || map.plan) return [];

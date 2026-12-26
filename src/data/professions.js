@@ -29,7 +29,7 @@ export const PROFESSIONS = {
   // Foraging (Stardew: Forester, Gatherer, Lumberjack, Tapper, Botanist, Tracker)
   forester:   { name: 'Forester',    desc: 'Trees give 25% more wood.' },
   gatherer:   { name: 'Gatherer',    desc: 'Forage comes in pairs a fifth of the time.' },
-  lumberjack: { name: 'Lumberjack',  desc: 'A felled alder drops hardwood a quarter of the time.' },
+  lumberjack: { name: 'Lumberjack',  desc: 'A felled tree drops hardwood a quarter of the time.' },
   tapper:     { name: 'Tapper',      desc: 'Tree taps fill in 6 nights instead of 8.' },
   botanist:   { name: 'Botanist',    desc: 'Forage is always heirloom quality.' },
   tracker:    { name: 'Tracker',     desc: 'Two more forage items grow in the Wilds each day.' },

@@ -5,7 +5,6 @@ import { r } from './pixel.js';
 import { drawFurniture, drawTap, drawDebris } from './sprites.js';
 import { FURNITURE } from '../data/furniture.js';
 import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } from './sprites.js';
-import { TREES, FRUIT } from '../data/trees.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
@@ -67,13 +66,13 @@ export function drawIcon(g, kind, sel) {
   if (TOOL_ICONS[kind]) return TOOL_ICONS[kind](g);
   if (kind === 'kit') {
     const d = PLACEABLES[sel];
-    if (d?.kind === 'tree') return drawFruitTree(g, 0, 0, FRUIT[TREES[sel].fruit], 1, 0, false);
+    if (d?.kind === 'tree') return drawFruitTree(g, 0, 2, sel, 1, 0, 'Summer');
     if (d?.kind === 'fence') return drawFence(g, 0, 0, d.color, [false, true, false, true]);
     if (d?.kind === 'gate') return drawGate(g, 0, 0, false, true);
     if (d?.kind === 'floor') return drawFloor(g, 0, 0, sel, d.color);
-    if (d?.kind === 'sprout') return drawAlder(g, 0, -2, 0, false);
+    if (d?.kind === 'sprout') return drawAlder(g, 0, -2, 0, 'Summer');
     if (d?.kind === 'grass') return drawDebris(g, 0, 0, 'grass');
-    if (d?.kind === 'tap') return drawTap(g, -4, 0, false);
+    if (d?.kind === 'tap') return drawTap(g, -4, 4, false);
     if (d?.kind === 'furniture') return drawFurniture(g, 0, 2, FURNITURE[sel]);
     if (d?.boss) return drawStatueIcon(g, d.boss, g.canvas?.width || 16);   // 143: a statue
     if (d) {   // 300: the whole of it, in the middle, a pixel for a pixel unless it is taller than the icon; 298: a lantern or a furnace alight

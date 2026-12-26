@@ -101,7 +101,12 @@ export const FORAGE_SHEET = {
 };
 // v82 trees.png: fruit trees, 24x32 frames (columns: stages 0 to 4, then bare in winter); origin: the frame's top-left
 // from the tile's. Bands: leaf (tinted to the fruit's leaf colour), ink (trunk, snow). Fruit is drawn in code.
-export const TREES_SHEET = { sheet: 'trees', w: 24, h: 32, origin: [-4, -16], layers: ['leaf', 'ink'], bare: 5 };
+// 304: drawn again as 48 x 64 cells placed as WOODS_SHEET's: a row per tree (data/trees.js TREES), stages 0 to 4 for each season in
+// turn, then one fruit (its middle at `middle`), hung at the tree's spots (px in the cell).
+export const TREES_SHEET = { sheet: 'trees', w: 48, h: 64, dx: 16, dy: 48, stages: 5, fruit: 20, middle: [24, 32],
+  rows: ['plumtree', 'loquattree', 'figtree', 'nectarinetree', 'peartree', 'persimmontree'],
+  spots: { plumtree: [[17, 31], [30, 28], [24, 37]], loquattree: [[15, 33], [32, 32], [24, 38]], figtree: [[16, 39], [32, 38], [24, 45]],
+    nectarinetree: [[14, 31], [34, 31], [24, 27]], peartree: [[20, 30], [28, 34], [24, 23]], persimmontree: [[14, 32], [34, 31], [24, 35]] } };
 
 // v83 debris.png: 16x16 frames over the tile, one row, in this order (colours drawn in).
 export const DEBRIS_SHEET = { sheet: 'debris', size: 16, order: ['grass', 'weeds', 'stone', 'twig', 'stump', 'copperrock', 'ironrock', 'crate', 'alderstump', 'meteorite'] };
@@ -316,15 +321,12 @@ export const MONSTERS = {
   },
 };
 
-// v91 alders.png: wild alders, 32x48 frames, the tree's tile at the bottom centre (origin: the frame's top-left from
-// the tile's), one row: stages 0 to 4, bare stages 1 to 4, then the tree tap. Colours drawn in; the tap's drop in code.
-// Frames: stages 0 to 4, then bare stages 1 to 4 from frame `bare` (v181: was 4, which drew grown trees in winter
-// as bare saplings and stage-1 saplings as full green trees), then the tap.
-export const ALDERS_SHEET = { sheet: 'alders', w: 32, h: 48, origin: [-8, -32], bare: 5, tap: 9 };
+// 304: 48 x 64 cells placed as WOODS_SHEET's: stages 0 to 4, then the tap; a row per season.
+export const ALDERS_SHEET = { sheet: 'alders', w: 48, h: 64, dx: 16, dy: 48, tap: 5 };
+export const SEASON_ROWS = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 };   // of alders.png, trees.png and woods.png
 // v181: the farm's wild plants follow the season: green pixels of a sheet frame are shifted to `to` keeping their
 // brightness, `mix` of the way (render/sheets.js recoloured). light: the code art's highlight, before sheets load.
 export const SEASON_WASH = {
-  alder: { Autumn: { to: '#b8602c', light: '#d68b3a', mix: 1 } },
   grass: { Autumn: { to: '#a8842e', light: '#cfa94a', mix: 0.85 }, Winter: { to: '#a09a72', light: '#c4bd94', mix: 0.8 } },
   weeds: { Autumn: { to: '#8a5f2a', light: '#b5853c', mix: 0.85 }, Winter: { to: '#8c8560', light: '#b0a87c', mix: 0.8 } },
 };

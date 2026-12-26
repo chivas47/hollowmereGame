@@ -4,7 +4,7 @@
 import { T } from '../core/constants.js';
 import { r, rng } from './pixel.js';
 import { sheet, ready } from './sheets.js';
-import { WOODS_SHEET as W } from '../data/sprites.js';
+import { WOODS_SHEET as W, SEASON_ROWS as ROWS } from '../data/sprites.js';
 import { TILE } from '../data/tiles.js';
 import { WOODS } from '../data/woods.js';
 
@@ -28,14 +28,25 @@ export function treeAt(map, mapId, x, y) {
   const list = mix[size], stand = roll(x, y, 3) < 0.5;   // half of those near each other are one kind
   return { size, name: list[Math.floor((stand ? roll(x >> 2, y >> 2, 7) : roll(x, y, 11)) * list.length)], dx: mix.hedge ? 0 : Math.floor(roll(x, y, 13) * 5) - 2 };
 }
-const ROWS = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 }, TOP = 36;   // TOP: the rows of a cell that lean in the wind
+const TOP = 36;   // the rows of a cell that lean in the wind
+// A cell of a sheet laid out as woods.png (its tile at (dx, dy)), standing on the tile at X, Y (px): the woods', the farm's
+// alders and fruit trees (render/sprites.js).
+export function standCell(c, S, col, row, X, Y, lean = 0) {
+  const { img } = sheet(S.sheet), sx = col * S.w, sy = row * S.h, x = X - S.dx, y = Y - S.dy;
+  if (!lean) { c.drawImage(img, sx, sy, S.w, S.h, x, y, S.w, S.h); return; }
+  c.drawImage(img, sx, sy + TOP, S.w, S.h - TOP, x, y + TOP, S.w, S.h - TOP);
+  c.drawImage(img, sx, sy, S.w, TOP, x + lean, y, S.w, TOP);
+}
+// 304: a layout's old tree standing loose on the farm (systems/clearing.js), always the same kind on the same tile.
+export const oldTreeAt = (x, y) => { const list = mixOf('farm').lone; return list[Math.floor(roll(x, y, 11) * list.length)]; };
+export function drawOldTree(c, x, y, season, lean = 0) {
+  if (ready(W.sheet)) standCell(c, W, W.names.indexOf(oldTreeAt(x, y)), ROWS[season], x * T, y * T, lean);
+}
 // lean: px its top is pushed by the wind.
 export function drawTree(c, map, mapId, x, y, season, lean = 0) {
   if (!ready(W.sheet)) return;
-  const { name, dx } = treeAt(map, mapId, x, y), sx = W.names.indexOf(name) * W.w, sy = ROWS[season] * W.h, X = x * T - W.dx + dx, Y = y * T - W.dy, { img } = sheet(W.sheet);
-  if (!lean) { c.drawImage(img, sx, sy, W.w, W.h, X, Y, W.w, W.h); return; }
-  c.drawImage(img, sx, sy + TOP, W.w, W.h - TOP, X, Y + TOP, W.w, W.h - TOP);
-  c.drawImage(img, sx, sy, W.w, TOP, X + lean, Y, W.w, TOP);
+  const { name, dx } = treeAt(map, mapId, x, y);
+  standCell(c, W, W.names.indexOf(name), ROWS[season], x * T + dx, y * T, lean);
 }
 
 // The shade and litter on the ground of a wood, ragged where the open begins.

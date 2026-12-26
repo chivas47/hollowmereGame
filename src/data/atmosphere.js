@@ -155,7 +155,6 @@ export const WATER = {
 export const WIND = {
   weather: { sun: [0.55, 1], rain: [0.75, 1.3], storm: [1, 2], snow: [0.5, 0.8], mist: [0.15, 0.6] },
   daily: [0.6, 1.3], length: 60, gust: 0.25,
-  sprite: [[0, 0.35, 2], [0.35, 0.65, 1], [0.65, 1, 0]],   // fruit trees and alders: the trunk stays put
   grass: [[0, 0.5, 1], [0.5, 1, 0]],                  // the farm's grass patches
   tufts: 8,                                           // tufts per 100 open grass tiles (not on the farm or in winter)
 };

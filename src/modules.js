@@ -465,6 +465,7 @@ export const GAME_MODULES = [
   './data/food.js',
   './render/stamp.js',
   './data/villageWeather.js',
+  './render/seeThrough.js',
   './render/sway.js',
   './data/pets.js',
   './data/hints.js',
