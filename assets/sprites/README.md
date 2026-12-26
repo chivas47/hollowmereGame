@@ -96,7 +96,7 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## items.png
 
-160 x 112. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish and the orchard fruits.
+160 x 224. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish, the orchard fruits, animal goods, materials, gems, museum pieces, bait and the odd finds.
 
 - Colours are drawn in and nothing is tinted: paint any frame as it should look, then run `python3 tools/sprites/build_art.py`. Fish look left. Leave a pixel clear at the edge where you can, for the dark outline.
 - Something not found yet shows as its dark outline, so two items must not share one (a test checks).

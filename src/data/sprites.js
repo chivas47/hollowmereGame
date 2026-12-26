@@ -59,7 +59,14 @@ export const ITEMS_SHEET = {
     'stripetrout', 'goldfin', 'mudcat', 'lakecarp', 'bullhead', 'chub', 'lakebass', 'mooncarp', 'sturgeon', 'reedperch',
     'mereel', 'frostpike', 'glideskip', 'gutterpike', 'crookcarp', 'blindfin', 'stonescale', 'pearlgill', 'crayfish', 'snail',
     'winkle', 'mossjaw', 'sunfin', 'duskangler', 'frostcrown', 'plum', 'loquat', 'fig', 'nectarine', 'pear',
-    'persimmon',
+    'persimmon', 'egg', 'duckegg', 'bigegg', 'mossegg', 'cowmilk', 'goatmilk', 'feather', 'wool', 'luckypaw',
+    'truffle', 'stone', 'copper', 'iron', 'gold', 'umbrite', 'copperbar', 'ironbar', 'goldbar', 'umbritebar',
+    'coal', 'cinder', 'wood', 'hardwood', 'fiber', 'cloth', 'prizeticket', 'mysterybox', 'chitin', 'leatherwing',
+    'boneshard', 'wispsilk', 'sunmote', 'gloommote', 'gel', 'quartz', 'violet', 'ambergem', 'frosttear', 'emberquartz',
+    'tidestone', 'heartstone', 'starstone', 'geode', 'frostgeode', 'magmageode', 'tinspoon', 'seaglass', 'claysherd', 'flintpoint',
+    'marshcoin', 'strawdoll', 'coilfossil', 'fernfossil', 'bonewhistle', 'hornedskull', 'oldanchor', 'bronzebell', 'runetablet', 'elderegg',
+    'sunmask', 'stormcell', 'bouquet', 'pendant', 'shadowlantern', 'gildedgourd', 'driftwood', 'wetpaper', 'glass', 'oldboot',
+    'bait', 'wildbait',
   ],
 };
 
