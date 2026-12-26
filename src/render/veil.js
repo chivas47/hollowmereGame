@@ -12,6 +12,7 @@ export function dimmer(c, dt) {
   cover(c, 1 - (1 - to) / (1 - dim));
   dim = to;
 }
+export const veiled = () => dim > 0;   // 305: for the tools, which wait for the dark to clear before a picture
 // Over a frame just drawn. Returns whether any dark is left to clear.
 export function clearing(c, dt) {
   waits = 0;
