@@ -252,6 +252,69 @@ def carpet():
         s.put(x, y, GOLD[3] if d == 8 and x % 2 else CARPET[3] if d == 7 else CARPET[1] if d <= 2 else CARPET[2] if (x + y) % 2 else mix(CARPET[2], CARPET[3], 0.5))
     return s
 
+# The grave pieces that go with dusk.py's coffin and sarcophagus: the same wood and the same pale stone.
+COFFIN = ramp('#d3a26e', '#a87743', '#7c5333', '#5a3a22', '#382211')
+TOMBSTONE = ramp('#d2cbc2', '#aca59e', '#87807b', '#625c58', '#3a3533')
+PIT = hexc('#0e0a0a')
+
+def burst():
+    """dusk.py's coffin where it lay, its boards round a dark inside; the lid in two, one half against its side"""
+    s = Fixture(); spans = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (3, 12), (4, 11), (4, 11), (4, 11), (5, 10), (5, 10), (5, 10), (5, 10), (5, 10), (6, 9)]
+    for j, (a, b) in enumerate(spans):
+        for x in range(a, b + 1):
+            edge = x == a or x == b or j in (0, 14)
+            s.put(x, 1 + j, (COFFIN[0] if x == a or j == 0 else COFFIN[2]) if edge else COFFIN[3] if x == a + 1 or j == 1 else PIT)
+    s.stamp(6, 11, '110\n.01\n10.', [mix(c, PIT, 0.35) for c in BONE])   # what is left of the lining
+    s.part({(x, y) for y in range(7, 15) for x in range(10 + (y > 9), 15 - (y > 12))}, COFFIN, grain=0)
+    s.stamp(12, 9, '4.\n44\n4.\n4.', COFFIN)
+    s.outline(ink=COFFIN[4], keep=0.3)
+    for x, y, k in ((1, 3, 1), (2, 2, 0), (1, 9, 2), (0, 10, 1), (2, 13, 1), (1, 13, 2), (13, 4, 1), (14, 3, 0)): s.put(x, y, COFFIN[k])   # splinters
+    for x in range(3, 15): s.px.setdefault((x, 15), SHADOW)
+    return s
+
+def bier(empty):
+    """a slab on a panelled block; on it, until it is taken, a piece of the old key on a cloth"""
+    s = Fixture(); s.solid(box(1, 8, 14, 6), TOMBSTONE, grain=0, flat=True)
+    for x in (2, 6, 10): s.rect(x, 9, 4, 4, TOMBSTONE[3]); s.rect(x + 1, 10, 3, 3, TOMBSTONE[2]); s.rect(x, 9, 1, 4, TOMBSTONE[4])
+    s.rect(0, 4, 16, 3, TOMBSTONE[1]); s.rect(0, 4, 16, 1, TOMBSTONE[0]); s.rect(0, 7, 16, 1, TOMBSTONE[3]); s.rect(1, 8, 14, 1, TOMBSTONE[4]); s.rect(1, 14, 14, 1, TOMBSTONE[3])
+    for x, y in ((2, 5), (12, 6), (13, 5)): s.put(x, y, TOMBSTONE[2])
+    s.rect(4, 4, 7, 4, CARPET[2]); s.rect(4, 4, 7, 1, CARPET[1]); s.rect(4, 7, 7, 1, CARPET[3]); [s.put(x, 8, GOLD[2]) for x in range(4, 11, 2)]
+    if not empty: s.stamp(5, 2, '.111.\n12233\n.334.', ramp('#e8f4c8', '#8fb088', '#648a68', '#44644c', '#2c4434')); s.put(9, 2, hexc('#fff3c4'))
+    s.outline(keep=0.4)
+    for x in range(16): s.px.setdefault((x, 15), SHADOW)
+    return s
+
+def grave_lamp(lit):
+    """an iron cage on a stone foot; the flame in it, y 3 to 11, moves (render/catacombs.js drawFlame)"""
+    s = Fixture(); s.rect(5, 3, 6, 9, hexc('#5a3a14') if lit else SOOT)
+    if lit: s.stamp(6, 4, '.b..\n.bb.\ncabc\ncaac\ncaac\n.cc.', IRON, FIRE)
+    else: s.rect(7, 9, 2, 2, BONE[2]); s.put(7, 8, INK)   # a candle end
+    s.rect(4, 3, 1, 9, IRON[1]); s.rect(11, 3, 1, 9, IRON[3]); s.rect(7, 3, 1, 1, IRON[2])
+    s.stamp(3, 0, '...1223...\n..122233..\n0111112223', IRON); s.solid(box(3, 12, 10, 3), TOMBSTONE, grain=0, flat=True); s.rect(4, 12, 8, 1, TOMBSTONE[0])
+    return s.done(3, 13)
+
+def tomb(opened):
+    """a tomb's door in the wall of a mine: a slab with a mark cut in it, or the dark behind and the slab rolled aside"""
+    s = Fixture()
+    if opened:
+        s.rect(1, 0, 11, 15, PIT); s.rect(1, 0, 11, 1, SANDSTONE[3]); s.rect(1, 1, 1, 14, SANDSTONE[4]); s.rect(2, 1, 9, 1, SANDSTONE[4])
+        for y in (11, 13): s.rect(2, y, 9, 1, mix(PIT, SANDSTONE[4], 0.5))   # steps going down
+        s.solid(box(11, 1, 4, 14), SANDSTONE, grain=0.05, flat=True); s.rect(11, 1, 1, 14, SANDSTONE[4])
+        for y in (5, 6, 7): s.put(13, y, SANDSTONE[4])
+        return s.done()
+    s.solid(box(1, 1, 14, 14), SANDSTONE, grain=0.05, flat=True); s.rect(3, 3, 10, 10, SANDSTONE[3]); s.rect(4, 4, 9, 9, SANDSTONE[2]); s.rect(12, 4, 1, 8, SANDSTONE[1]); s.rect(4, 12, 9, 1, SANDSTONE[1])
+    for m, c in ((1, SANDSTONE[0]), (0, SANDSTONE[4])): s.rect(7 + m, 5 + m, 2, 6, c); s.rect(5 + m, 7 + m, 6, 1, c); s.rect(6 + m, 10 + m, 4, 1, c)
+    s.crack(13, 2, 3, SANDSTONE[4]); return s.done()
+
+def niche():
+    """the loose one: an empty niche, a line of dark all round its back slab, damp coming under it (render/crypts.js)"""
+    wall = [hexc(c) for c in ('#b3a88f', '#857b68', '#5a5245', '#3e3830', '#29251f')]
+    s = Fixture(); s.rect(0, 0, 16, 16, wall[1]); s.rect(0, 0, 16, 1, wall[0]); s.rect(15, 1, 1, 15, wall[2]); s.rect(1, 1, 13, 1, wall[2]); s.rect(2, 2, 12, 13, PIT)
+    s.solid(box(3, 3, 10, 11), wall[1:] + [PIT], grain=0.05, flat=True); s.rect(2, 15, 12, 1, wall[0])
+    s.rect(7, 5, 2, 6, PIT); s.rect(5, 7, 6, 1, PIT); s.rect(8, 11, 1, 1, wall[2])
+    for x in range(1, 11): s.put(x, 15 if x > 4 else 14, hexc('#7f9a98') if x % 3 else hexc('#b4ccca'))
+    return s
+
 FIXTURES = {
     'ǩ': lambda: cracked(False), 'ȵ': fire, 'ɧ': smelter, 'ʉ': pillar, 'ʏ': lambda: song(0), 'ʐ': lambda: song(1), 'ʒ': lambda: song(2), 'ʑ': seal,
     'ʎ': anvil, 'ʓ': hatch, 'ʔ': chest, 'ɩ': lambda: rune(False), 'ɪ': lambda: rune(True), 'ɬ': lambda: cracked(True), 'ɫ': lamp, 'ʙ': tablet,
@@ -259,6 +322,7 @@ FIXTURES = {
     'ȿ': lambda: lever(False, SANDSTONE, GOLD), 'ɀ': lambda: lever(True, SANDSTONE, GOLD), 'ʭ': lambda: lever(False, ROCK, CARPET), 'ʮ': lambda: lever(True, ROCK, CARPET),
     'ʩ': lambda: gate(False), 'ʪ': lambda: gate(True), 'ʫ': lambda: sconce(False), 'ʬ': lambda: sconce(True), 'ʯ': plaque, 'ʰ': plate,
     'ʳ': lambda: brazier(False), 'ʴ': lambda: brazier(True), 'ᚠ': carpet,
+    'Ʉ': lambda: tomb(False), 'Ʌ': lambda: tomb(True), 'ʵ': lambda: bier(False), 'ʶ': lambda: bier(True), 'ᛖ': burst, 'ᚢ': lambda: grave_lamp(False), 'ᛈ': lambda: grave_lamp(True), 'ᛋ': niche,
 }
 def pixels(name):
     """a fixture's pixels, {(x, y): (r, g, b, a)}, or None if pieces.png takes it from the code art"""
