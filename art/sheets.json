@@ -69,7 +69,7 @@
  "assets/sprites/penstock.png": {"size": [192, 48], "drawn": null},
  "assets/sprites/pets.png": {"size": [64, 160], "drawn": "133abd9e30f5"},
  "assets/sprites/pieces.png": {"size": [2480, 16], "drawn": "bafc17f9f044"},
- "assets/sprites/placed.png": {"size": [752, 32], "drawn": "ff060bd76350"},
+ "assets/sprites/placed.png": {"size": [752, 48], "drawn": "3b5e711201a2"},
  "assets/sprites/props.png": {"size": [368, 16], "drawn": "79001eeb02ed"},
  "assets/sprites/ranch-fence.png": {"size": [160, 16], "drawn": "27aa6c36e67e"},
  "assets/sprites/scenery.png": {"size": [160, 64], "drawn": "2aa04b222d05"},

@@ -124,8 +124,8 @@ on('season:changed', ({ to, report }) => {
 
 // The crop sits in the pot's soil, a little above the tile; damp soil shows darker.
 HOLDS.gardenpot = (c, X, Y, p) => {
-  if (p.w) r(c, X + 4, Y + 7, 8, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
-  if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, X, Y - 6, p.crop);   // a seed just sown stays under the soil
+  if (p.w) r(c, X + 3, Y + 5, 10, 1, 'rgba(20,10,4,.6)');   // the soil at the rim, damp
+  if (p.crop && (p.crop.age > 0 || p.crop.dead)) drawCrop(c, X, Y - 8, p.crop);   // a seed just sown stays under the soil
 };
 
 export const potHint = () => `Face it with seeds ${onTouch() ? '' : `(${keyName('seeds')} picks them) `}to plant, then water it each day.`;
