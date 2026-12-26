@@ -366,7 +366,7 @@ Frame order is `RANCH_FENCE_SHEET.order` in `src/data/sprites.js`. Built by `too
 48 x 32. The farm's children, 16 x 16 frames, the child's feet at x 8, y 14 (`CHILDREN_SHEET.origin`).
 
 - **Columns (3):** baby (in the crib), crawler, toddler.
-- **Rows (2):** one per child (the first and second child's hair, shirt and skin). Colours are drawn in; nothing is tinted.
+- **Rows (2):** one per child (the first and second child's hair, shirt and skin). Colours are drawn in; nothing is tinted. In the people's style (306): a dark line in each part's own colour, light from the top left, eyes with a lid, a white and an iris, no mouth. Paint over them, keep the canvas size, run `tools/sprites/build_art.py`.
 
 ## glow.png
 
@@ -458,7 +458,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | packet.png | Hollowmere Farm (original, v90; redrawn v213) | same as the game |
 | alders.png | Hollowmere Farm (original, v91; redrawn roadmap 304) | same as the game |
 | fences.png, fixtures.png | Hollowmere Farm (original, v91; redrawn v205) | same as the game |
-| children.png | Hollowmere Farm (original, v92; redrawn v213) | same as the game |
+| children.png | Hollowmere Farm (original, v92; redrawn v213, 306) | same as the game |
 | glow.png, bunting.png | Hollowmere Farm (original, v93; redrawn v220) | same as the game |
 | pens.png | Hollowmere Farm (original, v94; redrawn v220) | same as the game |
 | variants.png | Hollowmere Farm (original, v95; redrawn v220) | same as the game |
