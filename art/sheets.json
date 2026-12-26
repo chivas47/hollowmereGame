@@ -62,6 +62,7 @@
  "assets/sprites/greenhouse.png": {"size": [48, 16], "drawn": "f8e5f9f05783"},
  "assets/sprites/horse.png": {"size": [96, 24], "drawn": "fb76555c4106"},
  "assets/sprites/isle.png": {"size": [256, 619], "drawn": null},
+ "assets/sprites/items.png": {"size": [160, 112], "drawn": "8261970acdf2"},
  "assets/sprites/lair-fx.png": {"size": [256, 544], "drawn": "3cc9e91477ad"},
  "assets/sprites/lair.png": {"size": [240, 640], "drawn": "8243a6fda3aa"},
  "assets/sprites/packet.png": {"size": [16, 48], "drawn": "3db4f1de2913"},

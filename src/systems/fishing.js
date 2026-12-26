@@ -19,6 +19,7 @@ import { CATCH, BAIT, TACKLE, TACKLE_USES, BOBBERS, BOBBER_EVERY, TRASH, TRASH_C
 import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
 import { drawBubble } from '../render/sprites.js';
+import { iconCanvas } from '../render/itemIcons.js';
 import { useEnergy, mover } from './world.js';
 import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
@@ -265,7 +266,7 @@ addLayer(90, (c) => {
     r(c, x + 4, ty + 3, Math.round(8 * f.treasure.prog), 1, '#e9b44c');
   }
   const fy = bottom - f.fy;
-  r(c, x + 3, fy - 3, 9, 5, FISH[f.fish].color); r(c, x + 12, fy - 2, 2, 3, FISH[f.fish].color); r(c, x + 4, fy - 2, 1, 1, '#1c1712');
+  c.drawImage(iconCanvas(f.fish, 'fish', { dark: !me().fishLog[f.fish] }), x, Math.round(fy) - 8);   // 302: the fish itself, or its shape while you have never caught one, as in the Fish log
   r(c, x + 22, top, 6, H, '#3a3025');
   const m = Math.round(H * Math.max(0, Math.min(1, f.prog)));
   r(c, x + 22, bottom - m, 6, m, f.prog > 0.3 ? '#86b86a' : '#e9862a');
