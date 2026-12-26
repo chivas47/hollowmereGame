@@ -20,6 +20,7 @@ import { drawCaveDecor, drawFloorPatch, drawWallFace, hasTallRock } from './cave
 import { PIECE } from '../data/setPieces.js';
 import { moodOf, rockLook } from '../data/caveMood.js';
 import { FLOORS } from '../data/quarryFloor.js';   // 315
+import { floorPatches } from './floorPatch.js';   // 317
 import { drawNiches } from './crypts.js';   // 204
 import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
@@ -149,7 +150,7 @@ function* paintGround(g, mapId, season, only) {
   if (sheetGround && map.base === 'cave') yield* terrainSteps(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === TILE.caveWall || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only, roomFloor(g, mapId));   // 278: a room with a painted floor
   else if (sheetGround) {
     yield* terrainSteps(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
-      (x, y) => { if (groundAt(map, x, y, mapId) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only, map.land ? sandGround(g) : map.floor ? floorPicture(g, FLOORS[map.floor], season) : null);   // 273, 315
+      (x, y) => { if (groundAt(map, x, y, mapId) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only, map.land ? sandGround(g) : map.floor ? floorPicture(g, FLOORS[map.floor], season) : null, floorPatches(g, map, sheet(ground).img, TERRAIN_SHEET.size, season));   // 273, 315, 317
   }
   return { p, sheetGround };
 }

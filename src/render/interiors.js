@@ -16,7 +16,7 @@ import { TILE } from '../data/tiles.js';
 import { today } from '../core/time.js';
 import { filmOf } from '../data/theatre.js';
 import { BONES_SHEET } from '../data/showArt.js';
-import { drawScreen, drawBones } from './showArt.js';   // 316
+import { drawScreen, drawPoster, drawBones } from './showArt.js';   // 316
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
 // v299: a shade of a piece's colour (tone() for #rrggbb colours; anything else as it is)
@@ -650,6 +650,11 @@ const ART = {
     r(c, X + 1, Y + 3, W - 2, H - 6, sh(a, 0.6)); r(c, X + 2, Y + 4, W - 4, H - 8, a); r(c, X + 1, Y + 3, W - 2, 1, sh(a, 1.25)); r(c, X + 1, Y + H - 3, W - 2, 1, SHADE);
     r(c, X + 3, Y + 5, W - 6, 1, sh(a, 0.8)); r(c, X + 3, Y + H - 6, W - 6, 1, sh(a, 0.8));   // carved border
     for (let i = X + 5; i < X + W - 6; i += 4) { r(c, i, Y + 6, 3, H - 12, b); r(c, i, Y + 6, 1, 1, sh(b, 1.3)); }
+  },
+  // 317: the poster of the film that is on, in a painting's frame
+  poster: (c, X, Y, W, H, a, b) => {
+    r(c, X + 1, Y + H - 1, W - 2, 1, '#1f1812'); r(c, X + 1, Y + 1, W - 2, H - 2, sh(b, 0.62)); r(c, X + 1, Y + 1, W - 2, 1, sh(b, 1.25)); r(c, X + 1, Y + 1, 1, H - 3, b);
+    drawPoster(c, X + 2, Y + 2, filmOf(today()), W - 4, H - 4);
   },
   // v299: the picture screen: velvet curtains in folds with gold tie-backs, a framed screen; 316: this season's film on it
   cinema: (c, X, Y, W, H, a, b) => {

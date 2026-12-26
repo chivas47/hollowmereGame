@@ -199,6 +199,12 @@ export function drawFilm(c, X, Y, row, col) {
   if (ready(F.sheet)) c.drawImage(sheet(F.sheet).img, col * W, row * H, W, H, X, Y, W, H);
   else stamped(c, `film|${row}|${col}`, X, Y, W, H, (g, x, y) => filmBrush(row, col).paint(g, x, y));
 }
+// 317: the w x h px of a film that its poster shows, from its first frame of that shot.
+export function drawPoster(c, X, Y, row, w, h) {
+  const [shot, px, py] = FILMS[row].poster, col = shot * F.frames;
+  if (ready(F.sheet)) c.drawImage(sheet(F.sheet).img, col * W + px, row * H + py, w, h, X, Y, w, h);
+  else { c.save(); c.beginPath(); c.rect(X, Y, w, h); c.clip(); drawFilm(c, X - px, Y - py, row, col); c.restore(); }
+}
 export const drawScreen = (c, X, Y, row) => drawFilm(c, X, Y, row, filmFrame(performance.now()));
 
 // ---- The great skeleton ----

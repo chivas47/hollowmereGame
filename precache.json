@@ -305,6 +305,7 @@
  "src/data/setPieces.js",
  "src/data/caveMood.js",
  "src/data/quarryFloor.js",
+ "src/render/floorPatch.js",
  "src/render/crypts.js",
  "src/data/minerals.js",
  "src/render/interiors.js",

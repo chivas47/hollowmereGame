@@ -287,6 +287,7 @@ export const GAME_MODULES = [
   './data/setPieces.js',
   './data/caveMood.js',
   './data/quarryFloor.js',
+  './render/floorPatch.js',
   './render/crypts.js',
   './data/minerals.js',
   './render/interiors.js',

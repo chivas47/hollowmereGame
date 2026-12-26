@@ -11,15 +11,16 @@ export const THEATRE = {
 };
 
 // One film a season, a second set in even years (Stardew rotates eight). Each has a kind that guests love or dislike.
+// 317: poster: [shot, x, y], the part of a shot on films.png (data/showArt.js) that hangs in the lobby.
 export const FILMS = [
-  { name: 'The Lantern Keeper', kind: 'drama', text: 'A lighthouse keeper writes letters to ships that never answer, until one does.' },
-  { name: 'Ninety Days of Rain', kind: 'comedy', text: 'Two rival farmers share one umbrella for a whole wet summer.' },
-  { name: 'Under the Hollow', kind: 'adventure', text: 'A miner follows a glowing beetle down past the deepest ladder.' },
-  { name: 'The Frost Waltz', kind: 'romance', text: 'A skater and a stove-mender meet on a frozen mill pond.' },
-  { name: 'Seedlings', kind: 'nature', text: 'A year in a meadow, from the first shoot to the last seed carried off by the wind.' },
-  { name: 'The Clockwork Thief', kind: 'mystery', text: 'Every clock in a hill town stops at noon, and a tinker sets out to learn why.' },
-  { name: 'Night at the Old Mill', kind: 'spooky', text: 'Three friends bet they can stay the night in the mill. The millstone has other plans.' },
-  { name: 'Salt and Sails', kind: 'adventure', text: 'A boatwright patches a wreck and sails it round the cape in a storm.' },
+  { name: 'The Lantern Keeper', poster: [0, 84, 0], kind: 'drama', text: 'A lighthouse keeper writes letters to ships that never answer, until one does.' },
+  { name: 'Ninety Days of Rain', poster: [0, 52, 2], kind: 'comedy', text: 'Two rival farmers share one umbrella for a whole wet summer.' },
+  { name: 'Under the Hollow', poster: [2, 50, 6], kind: 'adventure', text: 'A miner follows a glowing beetle down past the deepest ladder.' },
+  { name: 'The Frost Waltz', poster: [1, 52, 7], kind: 'romance', text: 'A skater and a stove-mender meet on a frozen mill pond.' },
+  { name: 'Seedlings', poster: [0, 53, 0], kind: 'nature', text: 'A year in a meadow, from the first shoot to the last seed carried off by the wind.' },
+  { name: 'The Clockwork Thief', poster: [0, 52, 7], kind: 'mystery', text: 'Every clock in a hill town stops at noon, and a tinker sets out to learn why.' },
+  { name: 'Night at the Old Mill', poster: [2, 16, 3], kind: 'spooky', text: 'Three friends bet they can stay the night in the mill. The millstone has other plans.' },
+  { name: 'Salt and Sails', poster: [2, 50, 8], kind: 'adventure', text: 'A boatwright patches a wreck and sails it round the cape in a storm.' },
 ];
 
 // Which one is showing on a date (core/time.js today()): its place in FILMS, and its row on films.png (data/showArt.js).
