@@ -7,6 +7,9 @@
 //            (a flame's flicker), wobble (a flame's size waving), walls (walls stop it: it spreads round them,
 //            below), fixed (it never moves, so its masked stamp is kept), pierce (it lifts a deep dark), beam (a shaft
 //            standing up from it) }.
+//            bed (308: lights that never move and lie close as one, a pool of lava: { id, box [x0, y0, x1, y1] world
+//            px round all they reach }. The bed is painted once and drawn as one image, its flicker shared; each of its
+//            lights still throws its own shadows).
 //            casts (false: it throws no shadows; your sky lift, the glimmer round your own feet).
 // Roadmap 179: shadows on the ground are the engine's, never the art's. Whatever stands (a person, a creature, an
 // animal, a tree, a rock, a set-piece) is a caster (data/casters.js): a soft pool under it always, and, where a light
@@ -61,7 +64,8 @@ export const WALLS = {
 export const SPREAD = { cells: 2, bend: 2, step: 16 };
 // What glows in a cave (data/caveMood.js LIGHTS, systems/caveLight.js): its lift of the dark reaches `reach` times its
 // glow, with the soft falloff; under the sky (the Peak) its glow is `sky` as strong.
-export const CAVE_GLOW = { reach: 1.5, shape: SHAPES.soft, sky: 0.35 };
+// 308: bed: a field of lava is lit in beds this many tiles a side.
+export const CAVE_GLOW = { reach: 1.5, shape: SHAPES.soft, sky: 0.35, bed: 6 };
 // Your own light in a cave (the ring of dark round you, systems/mine.js) is held back by walls: what stands round a
 // corner stays dim until you step round it.
 export const SIGHT_WALLS = true;

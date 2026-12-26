@@ -545,6 +545,7 @@ What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Sp
 - **Never read back or redraw a scratch canvas in a frame.** Each makes the graphics processor stop and wait. A canvas that is read back asks for `willReadFrequently`.
 - **Many little rects are one picture.** Art drawn with `r()` that stays the same from frame to frame goes through `stamped` (render/stamp.js), its key naming all it looks like. Art that takes a few shapes (a sail turning, a tree leaning) gets a key a shape.
 - **Every off-screen canvas filled in a frame costs a phone's graphics chip dearly**, far more than what is drawn on it: it has to stop, put the screen away and fetch it back. There are three (the dark, the shadows, the reflections). Do not add a fourth.
+- **Many lights close together are one light.** Each light that walls stop is two large see-through images a frame. What lights a whole field of tiles gets a `bed` (data/lighting.js, systems/caveLight.js `inBeds`): painted once, drawn as one, while each still throws its own shadows.
 - **Something only nice to have asks `light()`** (core/pace.js) and leaves itself out on a device that falls behind: reflections, thrown shadows, half the rain and ripples, the great trees' motes. Never anything a player needs to see to play. The field is only 384 x 256 px, so drawing it smaller gains nothing.
 - **Worked out once.** Answers that never change go through `kept` (tile keys, looks, places) and are frozen, because everyone shares them.
 

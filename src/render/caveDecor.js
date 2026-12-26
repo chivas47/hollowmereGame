@@ -274,14 +274,16 @@ export function drawFloorPatch(g, x, y, look) {
   const X = x * T, Y = y * T, sh = tileShade(look, x, y), R = rng(x * 2531 + y * 4337 + 5);
   if (sh) r(g, X, Y, T, T, sh < 0 ? `rgba(0,0,0,${(-sh).toFixed(3)})` : `rgba(255,255,255,${sh.toFixed(3)})`);
   g.save(); g.globalAlpha = P.a; g.fillStyle = P.ink;
+  const under = [];   // 308: each cell's noise asked once, not again for its specks
   for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
     const k = patchAt(look, x, y, cx, cy);
+    under.push(k);
     if (k === 2) g.fillRect(X + cx * 4, Y + cy * 4, 4, 4);
     else if (k === 1) for (let j = 0; j < 4; j++) for (let i = (j + cx + cy) % 2; i < 4; i += 2) g.fillRect(X + cx * 4 + i, Y + cy * 4 + j, 1, 1);
   }
   g.globalAlpha = 1; g.fillStyle = P.speck[0];
   for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
-    if (patchAt(look, x, y, cx, cy) !== 2) continue;
+    if (under[cy * 4 + cx] !== 2) continue;
     for (let i = 0; i < 16; i++) if (R() < P.speck[1]) g.fillRect(X + cx * 4 + (i % 4), Y + cy * 4 + (i >> 2), 1, 1);
   }
   g.restore();
@@ -326,8 +328,15 @@ export function rockPixels(shape, flip = false) {
   return inked(16, 16, at);
 }
 // The same rock at the size it stands in a cave (roadmap 190, data/caveHeight.js): its outline grown first and inked
-// after, so its edges stay one pixel, with a flat lit top over a darker front.
+// after, so its edges stay one pixel, with a flat lit top over a darker front. Worked out once a shape (308): every rock
+// of a floor asked for it again as you arrived, a stall of up to a tenth of a second on a phone. Shared: never change it.
+const tall = new Map();
 export function tallPixels(shape, flip = false) {
+  const key = `${shape}|${flip}`;
+  if (!tall.has(key)) tall.set(key, growPixels(shape, flip));
+  return tall.get(key);
+}
+function growPixels(shape, flip) {
   const S = ROCK_SHAPES[shape], { w, h, foot } = ROCK_SIZE, B = ROCK_BODY;
   const bottom = 13, at = (x, y) => {   // the outline's bottom row (13) stands on the canvas' foot line
     const up = (h - foot - y) / h, lean = up * (flip ? -2.5 : 2.5), wide = B.w * (1.06 - up * 0.3);   // broad at its foot, its top off to one side
@@ -354,11 +363,23 @@ function inked(w, h, at) {
   }
   return px;
 }
+// The body of a rock in a band's inks: a few hundred dots, painted once a shape and copied for every rock of it (308).
+const bodies = new Map();
+function rockBody(base, shape, flip) {
+  const key = `${base}|${shape}|${flip}`;
+  let cv = bodies.get(key);
+  if (cv) return cv;
+  cv = Object.assign(document.createElement('canvas'), { width: ROCK_SIZE.w, height: ROCK_SIZE.h });
+  const g = cv.getContext('2d'), ink = rockInks(base);
+  for (const [a, b, k] of tallPixels(shape, flip)) { g.fillStyle = ink[k]; g.fillRect(a, b, 1, 1); }
+  bodies.set(key, cv);
+  return cv;
+}
 // The rock's own art on c (a ROCK_SIZE canvas at 0, 0): the band's shape and inks, a crack, ore flecks.
 function bandRock(c, m, x, y, ore) {
   const R = rng(x * 4271 + y * 6151 + 3), shape = m.shapes[Math.floor(tileRoll(x, y, 31) * m.shapes.length)], flip = tileRoll(x, y, 37) < 0.5;
   const ink = rockInks(m.base), px = tallPixels(shape, flip), inner = px.filter((p) => p[2] === 'mid' || (p[2] === 'lit' && p[1] > 8));
-  for (const [a, b, k] of px) { c.fillStyle = ink[k]; c.fillRect(a, b, 1, 1); }
+  c.drawImage(rockBody(m.base, shape, flip), 0, 0);
   if (inner.length) {   // a crack or two
     c.fillStyle = ink.dark;
     for (let n = 0; n < 3; n++) { let [a, b] = inner[Math.floor(R() * inner.length)]; for (let i = 0; i < 5; i++) { c.fillRect(a, b, 1, 1); a += R() < 0.5 ? 1 : 0; b += 1; } }

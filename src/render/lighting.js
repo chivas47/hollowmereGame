@@ -72,14 +72,31 @@ const boxOf = (L, r) => { const ox = Math.floor(L.x - r), oy = Math.floor(L.y - 
 function stampOf(L) {
   let s = stamps.get(L.stampKey);
   if (s) { stamps.delete(L.stampKey); stamps.set(L.stampKey, s); return s; }
-  // Laid on whole pixels, so a light at its own size is copied, not resampled.
-  const { ox, oy, w, h } = boxOf(L, L.reach);
-  const make = (shape, rgb, r) => { const cv = canvas(w, h); masked(cv.getContext('2d'), L, shape, rgb, r, L.field, ox, oy); return cv; };
-  s = { cut: L.cut > 0 ? make(L.shape, '0,0,0', L.r) : null, glow: L.glow ? make(L.glow.shape || L.shape, L.glow.rgb, L.glow.r ?? L.r) : null, ox, oy, w, h, px: 0 };
-  s.px = w * h * ((s.cut ? 1 : 0) + (s.glow ? 1 : 0));
+  s = L.parts ? bedStamp(L.parts) : lightStamp(L);
+  s.px = s.w * s.h * ((s.cut ? 1 : 0) + (s.glow ? 1 : 0));
   stamps.set(L.stampKey, s); stampPx += s.px;
   while (stampPx > STAMP_BUDGET && stamps.size > 1) { const [k, o] = stamps.entries().next().value; stamps.delete(k); stampPx -= o.px; }
   return s;
+}
+// 308: a bed of lights (systems/lighting.js bedded) laid together as the light pass would lay them one by one: what they
+// lift of the dark multiplies, their glow adds up.
+function bedStamp(parts) {
+  const boxes = parts.map((L) => boxOf(L, L.reach)), ox = Math.min(...boxes.map((b) => b.ox)), oy = Math.min(...boxes.map((b) => b.oy));
+  const w = Math.max(...boxes.map((b) => b.ox + b.w)) - ox, h = Math.max(...boxes.map((b) => b.oy + b.h)) - oy;
+  const cut = canvas(w, h), glow = canvas(w, h), x = cut.getContext('2d'), g = glow.getContext('2d');
+  g.globalCompositeOperation = 'lighter';
+  for (const L of parts) {
+    const s = lightStamp(L), mid = 1 - (L.flick || 0) / 4;
+    if (s.cut) { x.globalAlpha = L.cut * mid; x.drawImage(s.cut, s.ox - ox, s.oy - oy); }
+    if (s.glow) { g.globalAlpha = L.glow.a * mid; g.drawImage(s.glow, s.ox - ox, s.oy - oy); }
+  }
+  return { cut, glow, ox, oy, w, h };
+}
+function lightStamp(L) {
+  // Laid on whole pixels, so a light at its own size is copied, not resampled.
+  const { ox, oy, w, h } = boxOf(L, L.reach);
+  const make = (shape, rgb, r) => { const cv = canvas(w, h); masked(cv.getContext('2d'), L, shape, rgb, r, L.field, ox, oy); return cv; };
+  return { cut: L.cut > 0 ? make(L.shape, '0,0,0', L.r) : null, glow: L.glow ? make(L.glow.shape || L.shape, L.glow.rgb, L.glow.r ?? L.r) : null, ox, oy, w, h };
 }
 // A moving light that walls stop (yours) is drawn straight from its field each frame: its falloff worked out on the
 // field's cells, times how much reaches each, as one small image stretched smoothly. One image, not three full-size
@@ -115,6 +132,7 @@ function paintCells(L, shape, rgb, r, f) {
 // how far it spreads when walls stop it.
 function put(x, L, which, a, k) {
   if (a <= 0.004) return;
+  if (L.parts) { const s = stampOf(L); x.globalAlpha = Math.min(1, a); x.drawImage(s[which], s.ox, s.oy); return; }
   const r = (which === 'cut' ? L.r : L.glow.r ?? L.r) * k, shape = which === 'cut' ? L.shape : L.glow.shape || L.shape, rgb = which === 'cut' ? '0,0,0' : L.glow.rgb;
   x.globalAlpha = Math.min(1, a);
   if (L.field && L.stampKey) {

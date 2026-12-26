@@ -92,7 +92,8 @@ export function lightsNow(ctx = ctxNow()) {
   for (const L0 of collectLights(ctx)) {
     const glowR = L0.glow ? L0.glow.r ?? L0.r : 0, wob = L0.wobble ? 1 + L0.wobble * 1.75 : 1;
     const span = Math.max(L0.r, glowR, L0.beam ? glowR * 3.4 : 0) * wob;
-    if (L0.x + span < v.x || L0.x - span > v.x + v.w || L0.y + span < v.y || L0.y - span > v.y + v.h) continue;
+    const [x0, y0, x1, y1] = L0.bed?.box || [L0.x - span, L0.y - span, L0.x + span, L0.y + span];   // 308: a bed's lights come and go together
+    if (x1 < v.x || x0 > v.x + v.w || y1 < v.y || y0 > v.y + v.h) continue;
     let reachPx = Math.max(L0.r, glowR) * wob;
     if (!L0.fixed) reachPx = Math.min(reachPx, Math.hypot(Math.max(L0.x - v.x, v.x + v.w - L0.x), Math.max(L0.y - v.y, v.y + v.h - L0.y)) + 8);   // a moving light's shadows only as far as the view shows
     const L = { ...L0, shape: L0.shape || SHAPES.linear, cut: L0.cut || 0, now: flicker(L0, ctx.t), size: wobble(L0, ctx.t), reach: Math.ceil(reachPx / (L0.fixed ? 4 : 32)) * (L0.fixed ? 4 : 32) };   // a moving light's in coarse steps, so walking does not change it
@@ -134,9 +135,24 @@ export function litNow() {
   return lit;
 }
 
+// 308: the lights as they are drawn: each bed's (data/lighting.js) as one light, its parts, painted once at their middling
+// strength (render/lighting.js bedStamp), rising and falling together by half as much as each did alone.
+export function bedded(lights, t) {
+  const beds = new Map(), out = [];
+  for (const L of lights) {
+    if (!L.bed || !L.stampKey) { out.push(L); continue; }
+    const b = beds.get(L.bed.id);
+    if (b) { b.parts.push(L); continue; }
+    const bed = { x: L.x, y: L.y, parts: [L], field: L.field, cut: 1, glow: { a: 1 }, size: 1, now: flicker({ ...L, flick: (L.flick || 0) / 2 }, t), pierce: L.pierce };
+    beds.set(L.bed.id, bed); out.push(bed);
+  }
+  for (const b of beds.values()) b.stampKey = 'bed|' + b.parts.map((L) => `${L.stampKey}|${L.cut}|${L.glow?.a}`).join('+');
+  return out;
+}
+
 // The one light pass.
 addLayer(LIGHT_Z, (c) => {
   const { ctx, darks, lights } = litNow();
   if (!darks.length && !lights.length) return;
-  drawLighting(c, ctx.view, G.drawing?.who || 'you', darks, lights);
+  drawLighting(c, ctx.view, G.drawing?.who || 'you', darks, bedded(lights, ctx.t));
 });
