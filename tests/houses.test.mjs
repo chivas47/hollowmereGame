@@ -35,7 +35,7 @@ const cottages = placed.filter((o) => o.art === 'cottage');
 
 test('every building the game can show has its art, and there is no art without a building', () => {
   const farm = Object.entries(SITES).flatMap(([site, s]) => [s.art, 'scaffold'].map((art) => ({ art, site, w: s.def.footprint.w, h: s.def.footprint.h })));
-  const want = [...new Set([...placed.filter((o) => o.art !== 'boat'), ...farm].map(buildingKey))].sort();   // the boat is afloat (systems/shore.js)
+  const want = [...new Set([...placed.filter((o) => o.art !== 'boat'), ...farm, { art: 'storefront', kind: 'hall', look: 'ashgrove' }].map(buildingKey))].sort();   // the boat is afloat (systems/shore.js)
   assert.deepEqual(readdirSync('art/buildings').map((f) => f.slice(0, -4)).sort(), want);
   assert.deepEqual(Object.keys(BUILDINGS).sort(), want, 'run python3 tools/sprites/build_art.py');
 });
@@ -48,15 +48,28 @@ test('every home has its owner on the door, a window to light and a chimney, and
   for (const o of placed) if (NIGHT_LIGHTS.windows[o.art]) assert.ok(marksOf(o).glass, `${buildingKey(o)} is lit at night`);
 });
 
-// 303: a shop drawn from another's picture in new colours has its outline. The rest of the eleven follow in 303b.
-test('the shops with a front of their own share no outline with another building', () => {
-  const box = (key) => BUILDINGS[key].slice(2).join();   // width, height and where it sits
-  for (const kind of ['store', 'smithy', 'carpenter', 'ranch']) {
-    const key = `storefront.${kind}`, twin = Object.keys(BUILDINGS).find((k) => k !== key && box(k) === box(key));
+// 303: a shop drawn from another's picture in new colours has its outline.
+test('no shop or public building shares its outline with another building', () => {
+  const box = (key) => BUILDINGS[key].slice(2).join(), shops = Object.keys(BUILDINGS).filter((k) => k.startsWith('storefront.') && k !== 'storefront.hall.ashgrove');   // width, height and where it sits
+  assert.equal(shops.length, 11);
+  for (const key of shops) {
+    const twin = Object.keys(BUILDINGS).find((k) => k !== key && k !== `${key}.ashgrove` && box(k) === box(key));
     assert.equal(twin, undefined, `${key} has the shape of ${twin}`);
-    assert.ok(marksOf({ art: 'storefront', kind }).glass.length >= 2, `${key} lights its windows`);
+    assert.ok(marksOf({ art: 'storefront', kind: key.split('.')[1] }).glass.length >= 2, `${key} lights its windows`);
   }
   assert.ok(marksOf({ art: 'storefront', kind: 'smithy' }).smoke, 'the forge smokes (systems/lively.js)');
+});
+
+test('the town hall wears the company\'s front on the rival route, and its own again on another farm', () => {
+  const hall = () => MAPS.town.objects.find((o) => o.kind === 'hall');
+  play('town', 5, true);
+  assert.equal(buildingKey(hall()), 'storefront.hall');
+  assert.ok(marksOf(hall()).smoke && marksOf(hall()).eave, 'smoke for the boiler room, a line for the bunting (systems/wing.js)');
+  G.S.restore.rival = true; runUpdaters(0);
+  assert.equal(buildingKey(hall()), 'storefront.hall.ashgrove');
+  assert.equal(marksOf(hall()).glass.length, 2, 'its windows can still be boarded up');
+  play('town', 5, true);
+  assert.equal(buildingKey(hall()), 'storefront.hall');
 });
 
 // 171 sorts buildings with the people, so a low layer on one is painted over by it: use onBuilding (render/buildings.js).

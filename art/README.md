@@ -229,6 +229,7 @@ Each file is **four frames of the same size, side by side**:
 | one pixel | yellow `#ffff00` | the hub a mill's sails turn on. Paint the mill without sails |
 | upright lines | green `#00ff00` | falling water, from top to bottom |
 | two pixels | blue `#0000ff` | the left and right ends of a basin's water |
+| two pixels | red `#ff0000` | the left and right ends of the line bunting hangs along (the town hall) |
 | single pixels | orange `#ff8000` | the farmhouse's four reckoning lamps: the top left corner of each (4 wide, 6 tall) |
 
 - **Where it stands:** the corner of the building's first tile is at (16, 48) of each frame, so set your editor's grid to 16 px: one clear tile to the left, three above for the roof. A cottage's walls are the three by two tiles from there, its door in the middle of the bottom row.
@@ -236,7 +237,7 @@ Each file is **four frames of the same size, side by side**:
 - **The shadow** on the ground is see-through black and is kept. Any other see-through pixel is made solid or clear.
 - **It is refused, with the pixel named,** if a frame is missing or of another size, a window is lit where the building is not, or a mark is in another colour.
 - **A new building** needs a picture named after its key (`buildingKey` in `src/render/buildings.js`): copy the nearest one. `tests/houses.test.mjs` says which is missing.
-- **The shops** `storefront.store`, `smithy`, `carpenter` and `ranch` were first drawn by `tools/sprites/shopfronts_draft.py` (303); paint over them as over any other. Leave out of the night frame whatever stands in front of a window.
+- **The shops** (`storefront.*`) were first drawn by `tools/sprites/shopfronts_draft.py` (303); paint over them as over any other. Leave out of the night frame whatever stands in front of a window. `storefront.hall.ashgrove` is the town hall once the company has bought the old wing.
 - **See them all:** `node tools/homes_sheet.mjs` draws every neighbour's home in summer, in snow, at night, in a storm and inside, into `polish/homes/`.
 
 ## For whoever works on the scripts
