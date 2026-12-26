@@ -62,7 +62,7 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   const V = VENUES[id], map = venueMap(id), { entry } = doorOf(id), back = playerTile();
   setExit(id, [back.tx, back.ty]);   // out where you came in
   placePlayer(map, entry[0], entry[1], 'up');
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', map);
   notify(V.name);
   emit('venue:entered', id);   // v358: through the door on foot (systems/cutscene.js first visits)

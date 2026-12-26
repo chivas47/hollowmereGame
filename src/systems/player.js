@@ -85,7 +85,7 @@ function takeExit() {
   const exit = currentMap().exits[`${tx},${ty}`];
   if (exit) {
     placePlayer(exit.to, exit.x, exit.y, exit.dir);
-    G.keys = {}; G.swing = null;
+    G.swing = null;   // 309: what you hold stays held: a thumb kept still on the pad, or a stick, says nothing new, so you stopped at every map's edge
     emit('map:changed', exit.to);
     notify(MAPS[exit.to].name);
     changed();
