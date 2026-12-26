@@ -21,6 +21,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | monsters.png | `python3 tools/sprites/monsters.py assets/sprites/monsters.png [preview.png]` (from the editable PNGs in `art/monsters3/`, see `art/README.md`; outlines drawn; writes `src/data/monsterSheet.js`) |
 | art/monsters3/ boar, bristle, bull, hound, cinder, dustdevil, wasp, puff, ashswarm .png | `python3 tools/sprites/creature_draft.py [name ...]` (roadmap 305: first drafts, then build monsters.png; painted by hand after, `art/README.md`) |
 | art/buildings/storefront.*.png | `python3 tools/sprites/shopfronts_draft.py [name ...]` (roadmap 303: first drafts, then `building_sheet.py`; painted by hand after, `art/README.md`) |
+| art/buildings/house.png | `python3 tools/sprites/farmhouse_draft.py` (roadmap 313: the farmhouse's first draft, with the shops' brushes, then `building_sheet.py`; painted by hand after, `art/README.md`) |
 | guardians.png | `python3 tools/sprites/guardian_sheet.py` (from `art/guardians/`, see `art/README.md`; writes `src/data/guardianSheet.js`). The strips themselves are fitted from a big painting by `python3 tools/sprites/guardian_fit.py <kind> [--preview out.png]` |
 | statues.png | the same command (`tools/sprites/statues.py`, 297): a statue carved from each guardian's first frame, nothing drawn by hand |
 | goods.png | `python3 tools/sprites/goods.py assets/sprites/goods.png [preview.png]` (roadmap 302: a function for each row of `GOODS_SHEET.order`; a painted frame is kept) |

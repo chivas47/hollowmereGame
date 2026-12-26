@@ -1033,20 +1033,13 @@ export function drawBed(c, X, Y, W, H, quilt, wood) {
   r(c, L, foot + 1, W - 2, 4, wk); r(c, L + 1, foot + 1, W - 4, 2, wood); r(c, L + 1, foot + 1, W - 4, 1, wl); r(c, L + 1, foot + 3, W - 4, 1, wd);
   for (const px of [L, R - 1]) { r(c, px, foot - 1, 2, 6, wk); r(c, px, foot - 1, 1, 1, wl); r(c, px, foot, 1, 4, wood); }
 }
+// What is painted with the farmhouse's rooms. All else built into them is a piece (313: data/houseRooms.js).
 export const HOUSE_ART = {
-  // v173: the dining room's long table: a polished top, an edge, chairs drawn at its long sides.
-  [TILE.diningTable]: (g, x, y, m) => {
-    const X = x * T, Y = y * T, top = m[y - 1]?.[x] !== TILE.diningTable;
-    r(g, X, Y + (top ? 4 : 0), T, top ? 12 : 12, '#8a5a32'); r(g, X, Y + (top ? 4 : 0), T, 2, '#b0804a');
-    if (!top) r(g, X, Y + 11, T, 2, '#5c371e');
-    r(g, X + 5, top ? Y : Y + 13, 6, 3, '#6e4626');
-    if (top && x % 2) r(g, X + 6, Y + 7, 4, 3, '#f4ead2');
-  },
-  // v172: the attic ladder: rails and rungs on a wall face, or a hatch in the attic floor's edge.
+  // v172: the hatch in the attic floor's edge (313: the ladder up to it is a fitting, data/houseRooms.js).
   [TILE.atticLadder]: (g, x, y, m) => {
+    if (m[y + 1]?.[x] !== TILE.outside) return;
     const X = x * T, Y = y * T;
-    if (m[y + 1]?.[x] === TILE.outside) { r(g, X + 2, Y + 3, 12, 10, '#3f3226'); r(g, X + 3, Y + 4, 10, 8, '#14100c'); for (let i = 0; i < 3; i++) r(g, X + 4, Y + 5 + i * 3, 8, 1, '#8a5a32'); return; }
-    r(g, X + 3, Y, 2, T, '#8a5a32'); r(g, X + 11, Y, 2, T, '#8a5a32'); for (let i = 0; i < 4; i++) r(g, X + 3, Y + 2 + i * 4, 10, 1, '#a5753f');
+    r(g, X + 2, Y + 3, 12, 10, '#3f3226'); r(g, X + 3, Y + 4, 10, 8, '#14100c'); for (let i = 0; i < 3; i++) r(g, X + 4, Y + 5 + i * 3, 8, 1, '#8a5a32');
   },
   // v299: the wall telephone: a wooden box with two brass bells, the mouthpiece, the handset on its hook and its curled
   // cord, the crank at the side and a little writing shelf.
@@ -1064,9 +1057,4 @@ export const HOUSE_ART = {
     r(g, X + 4, Y + 11, 8, 2, '#6e4626'); r(g, X + 4, Y + 11, 8, 1, '#a5753f'); r(g, X + 9, Y + 10, 2, 1, '#f4ead2');   // shelf, a note
   },
   [TILE.bed]: (g, x, y, m) => { if (m[y - 1]?.[x] !== TILE.bed) drawBed(g, x * T, y * T, T, T * 2, '#5f8fb5', '#7a4a2a'); },   // v299: the whole bed from its head
-  [TILE.catalogue]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 6, Y + 8, 4, 7, '#6e4626'); r(g, X + 2, Y + 3, 12, 6, '#8a5a32'); r(g, X + 3, Y + 3, 5, 5, '#f4ead2'); r(g, X + 8, Y + 3, 5, 5, '#e8dcc0'); r(g, X + 7, Y + 3, 1, 5, '#b5452f'); },
-  [TILE.fridge]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#a5753f'); r(g, X, Y + 2, T, 3, '#d9caa6'); r(g, X + 3, Y + 8, 10, 6, '#8a5a32'); r(g, X + 7, Y + 10, 2, 1, '#e9c46a'); },
-  [TILE.stove]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X, Y + 2, T, 14, '#5f6870'); r(g, X + 2, Y + 3, 4, 2, '#2b211a'); r(g, X + 9, Y + 3, 4, 2, '#2b211a'); r(g, X + 3, Y + 8, 10, 6, '#3f4850'); r(g, X + 4, Y + 9, 8, 1, '#e8862a'); },
-  [TILE.crib]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 1, Y + 4, 14, 10, '#c9955a'); r(g, X + 3, Y + 6, 10, 6, '#f4ead2'); [3, 6, 9, 12].forEach((o) => r(g, X + o, Y + 4, 1, 10, '#a5753f')); },
-  [TILE.casks]: (g, x, y) => { const X = x * T, Y = y * T; r(g, X + 2, Y + 3, 12, 12, '#8a5a32'); r(g, X + 1, Y + 6, 14, 6, '#8a5a32'); r(g, X + 1, Y + 5, 14, 1, '#5c371e'); r(g, X + 1, Y + 12, 14, 1, '#5c371e'); r(g, X + 7, Y + 8, 2, 2, '#3f3226'); },
 };

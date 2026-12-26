@@ -13,6 +13,8 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { FURNITURE, WALLPAPERS, FLOORS, DECOR_COST, CATALOGUE_COST, RENOVATIONS, SETS, WEEKLY, turnsOf } from '../data/furniture.js';
 import { drawFurniture } from '../render/sprites.js';
+import { drawPiece } from '../render/interiors.js';
+import { houseFittings, hungOver } from '../data/houseRooms.js';
 import { placePlayer, parsePlaceKey, placeKey } from './world.js';
 import { reachTiles } from './reach.js';
 import { rebuildHouse } from './layouts.js';
@@ -121,8 +123,14 @@ addInteraction(USE.building, ({ tile, mapId }) => {
   return false;
 });
 
+// 313: what is built in (the kitchen, the dining table, the crib...), as the neighbours' pieces: sorted with whoever is in the
+// room. A baby's own picture has the crib in it and covers this one (systems/family.js).
+const fittings = () => (mapNow() !== 'house' ? [] : houseFittings(MAPS.house.grid));
+addLayer(9, (c) => { for (const p of fittings()) if (p.wall) drawPiece(c, p); });
+addEntities(() => fittings().filter((p) => !p.wall).map((p) => ({ y: (p.y + p.h) * T - 3, draw: (c) => drawPiece(c, p) })));
+
 const inHouse = () => Object.entries(G.S.placed).map(([k, p]) => ({ p, ...parsePlaceKey(k) })).filter((e) => e.map === mapNow() && (e.map === 'house' || e.map === 'shed' || e.map === 'attic') && FURNITURE[e.p.kind]);   // v30: the shed takes furniture too
-addLayer(9, (c) => { for (const e of inHouse()) if (FURNITURE[e.p.kind].walk || FURNITURE[e.p.kind].wall) drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot); });   // 137b: and what hangs on the walls
+addLayer(9, (c) => { for (const e of inHouse()) if (FURNITURE[e.p.kind].walk || FURNITURE[e.p.kind].wall) drawFurniture(c, e.x * T, e.y * T - (FURNITURE[e.p.kind].wall ? hungOver(MAPS[e.map].grid, e.x, e.y) : 0), FURNITURE[e.p.kind], e.p.rot); });   // 137b: and what hangs on the walls
 addEntities(() => inHouse().filter((e) => !FURNITURE[e.p.kind].walk && !FURNITURE[e.p.kind].wall).map((e) => ({ y: (e.y + 1) * T - 3, draw: (c) => drawFurniture(c, e.x * T, e.y * T, FURNITURE[e.p.kind], e.p.rot) })));
 
 // v99: turns a piece of furniture the player placed (p.rot, 0 when missing). Only G.S.placed: a neighbour's rooms never turn.
