@@ -5,6 +5,7 @@ import { ITEMS_SHEET, SHEET_FILES } from '../src/data/sprites.js';
 import { ITEMS } from '../src/data/items.js';
 import { FISH } from '../src/data/fish.js';
 import { FRUIT } from '../src/data/trees.js';
+import { ITEM_KIND } from '../src/data/bag.js';
 import { png } from './png.mjs';
 
 const { sheet, size, per, order } = ITEMS_SHEET;
@@ -19,6 +20,14 @@ test('302: items.png is as big as its order, and every name in it is an item, on
 
 test('302: every fish and every orchard fruit has its picture (a new one goes at the end of the order)', () => {
   assert.deepEqual([...Object.keys(FISH), ...Object.keys(FRUIT)].filter((k) => !order.includes(k)), []);
+});
+
+// 302b: the kinds in data/bag.js whose items all have a picture, here or on another sheet.
+test('302: every animal good, material, mineral, museum piece, odd find and bait has its picture', () => {
+  const kinds = new Set(['animal', 'material', 'mineral', 'other']);
+  const want = Object.keys(ITEMS).filter((k) => kinds.has(ITEM_KIND[k] || 'other') || ITEMS[k].artifact || k === 'bait' || k === 'wildbait');
+  assert.ok(want.length > 60);
+  assert.deepEqual(want.filter((k) => !order.includes(k)), []);
 });
 
 test('302: every picture is drawn, and no two have the same shape', () => {
