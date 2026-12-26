@@ -153,6 +153,22 @@ Five more pictures of the same kind. Paint over them, keep the canvas size, run 
 
 Each stands on one point of its cell, `foot` in `MARKS` (`src/data/dunesLand.js`): keep its base there, or move the number with it. The sand against its foot is part of the picture; the shadow on the ground is not. Whoever walks behind one is seen through it, read off the painted pixels themselves. `tools/sprites/dunes_marks.py` drew the first ones and keeps any you have painted since.
 
+## The farm's rooms (roadmap 304)
+
+The greenhouse, the farm cave, the shrine, the attic and the shed are each one picture. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.
+
+| File | What it holds |
+| --- | --- |
+| `room-greenhouse.png`, `room-cave.png`, `room-shrine.png`, `room-attic.png`, `room-shed.png` | 384 x 256 each: the whole room as you see it, 24 x 16 tiles. Set your grid to 16 px |
+| `room-stands.png` | what stands in them, cells of 32 x 56, 12 a row, the foot at (16, 52): the six pedestals, a pillar, the fire (2), the crate empty and of fruit, a log; the six pedestals lit, a log in mushrooms, a bat (2), three potted plants; the crate of mushrooms |
+| `room-sun.png` | 384 x 1280, a room under another in the order above: where the sun falls by day, as see-through light. The game fades it with the hour and the weather |
+
+- **Where you walk does not change with the picture** (`src/data/maps.js`): keep the greenhouse's beds at (32, 64) to (368, 160), the attic's floor at (64, 48) to (320, 160), the shed's at (64, 48) to (320, 192), and every way out where it is.
+- **The attic's and the shed's walls:** the 16 rows over the floor are the player's to hang pictures on, so keep them plain. The windows at (120, 16) and (248, 16) are drawn by the game, which knows the weather.
+- **What stands** is seen through while somebody is behind it. No shadow on the ground: the game lays it.
+
+`tools/sprites/farm_rooms.py` drew the first ones and keeps any you have painted since.
+
 ## The Sun Vault (roadmap 278)
 
 Two pictures of the same kind: the rooms of the Sun Vault and the Sunless Stair, and what stands in them and in the Mirror Court. Paint over them, keep the canvas size, run `build_art.py`; no code to touch.

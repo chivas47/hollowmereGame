@@ -19,6 +19,7 @@ export const CASTERS = {
   palm: { w: 10, h: 44, dx: 8, dy: 14 },   // 273
   column: { w: 16, h: 26 }, stele: { w: 20, h: 46 }, rib: { w: 12, h: 50 }, skull: { w: 44, h: 40 }, wagon: { w: 48, h: 26 }, bench: { w: 24, h: 10 },   // 277: the Dunes' landmarks
   mirror: { w: 18, h: 20 }, sunStone: { w: 24, h: 26 }, lens: { w: 14, h: 22 }, duneChest: { w: 22, h: 14 },   // 278
+  pedestal: { w: 18, h: 34 }, pillar: { w: 20, h: 46 }, brazier: { w: 16, h: 20 }, caveLog: { w: 24, h: 12 }, fruitCrate: { w: 20, h: 14 }, potted: { w: 12, h: 34 },   // 304: the farm's rooms
   gravestone: { w: 13, h: 20 }, statue: { w: 16, h: 40 }, yew: { w: 16, h: 46 }, lampPost: { w: 5, h: 34 }, deadTree: { w: 9, h: 42 }, weeds: { w: 15, h: 9 },   // 272: Mournfield's (render/graveyard.js CASTS), the woods' (systems/duskmarch.js)
   fruitTree: { w: 12, h: 38, dx: 8, dy: 14 }, giant: { w: 34, h: 40, dx: 24, dy: 46 },
 };

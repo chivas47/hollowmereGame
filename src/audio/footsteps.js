@@ -17,6 +17,7 @@ import { playFile } from './files.js';
 import { placeKey } from '../systems/world.js';
 import { moodOf } from '../data/caveMood.js';
 import { TILE } from '../data/tiles.js';
+import { ROOM_PICTURES } from '../data/roomPictures.js';
 import { seasonIn } from '../data/weather.js';   // 271
 
 stats.steps = 0;
@@ -25,6 +26,7 @@ stats.steps = 0;
 export function surfaceAt(mapId, x, y) {
   const map = MAPS[mapId];
   if (!map) return 'grass';
+  if (ROOM_PICTURES[mapId]?.steps) return ROOM_PICTURES[mapId].steps;   // 304
   if (map.base === 'house' || map.base === 'greenhouse') return 'wood';
   if (map.base === 'cave') return moodOf(map.theme)?.steps || 'stone';   // roadmap 161: soil in the Rootways, wet stone, snow, sand
   const placed = G.S.placed?.[placeKey(mapId, x, y)]?.kind;   // a path laid on the farm

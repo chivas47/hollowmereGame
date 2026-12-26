@@ -13,14 +13,16 @@ import { underSky } from '../data/weather.js';
 import { PIECES, piecesOf, topRows } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
 import { LIGHTS, INDOOR, INDOOR_DARK, INDOOR_MIN, INDOOR_WET, NIGHT_FROM, houseWindowsFor } from '../data/atmosphere.js';
+import { ROOM_PICTURES } from '../data/roomPictures.js';
 import { drawPiece } from '../render/interiors.js';
+import { pictured } from '../render/roomPictures.js';
 import { lightAt } from './lighting.js';
 import { placedLights } from './placeables.js';
 import { parsePlaceKey } from './world.js';
 
 const indoors = () => MAPS[mapNow()]?.base === 'house';
 // Where its door leads: a cottage's lane, a shop's street, the farm. The Oasis and the casino open onto the dunes.
-const outside = (id) => Object.values(MAPS[id]?.exits || {})[0]?.to;
+const outside = (id) => ROOM_PICTURES[id]?.outside || Object.values(MAPS[id]?.exits || {})[0]?.to;
 const shapeOf = (k) => PIECES[k]?.furn || PIECES[k]?.shape || k;
 
 const houseWindows = () => houseWindowsFor(me());   // the farmhouse's windows for its current rooms
@@ -51,15 +53,15 @@ addUpdater(() => {
 // seasons, and nobody there keeps the village's festivals.
 export function outlookOf(map, { day, weather }) {
   if (MAPS[map]?.base !== 'house') return null;
-  const date = dateParts(day), out = outside(map), dry = out === 'desert', own = map === 'house';
+  const date = dateParts(day), out = outside(map), dry = out === 'desert', own = map === 'house' || !!ROOM_PICTURES[map];
   return { season: date.season, dry, snowing: weather === 'snow' && underSky(out), festival: own || dry ? null : dressedFor(date)?.key || null, own };
 }
 addLayer(8, () => { G.outlook = outlookOf(mapNow(), G.S); });   // for each view, before anything indoors is drawn: two farmers can be in two rooms
 
 // The farmhouse windows hang on its wall like a cottage's.
 addLayer(9, (c) => {
-  if (mapNow() !== 'house') return;
-  for (const [x, y] of houseWindows()) drawPiece(c, { k: 'window', x, y, w: 1, h: 1, wall: true });
+  const id = mapNow(), list = id === 'house' ? houseWindows() : ROOM_PICTURES[id]?.windows && pictured(id) ? ROOM_PICTURES[id].windows : [];   // 304: the attic's and the shed's
+  for (const [x, y] of list) drawPiece(c, { k: 'window', x, y, w: 1, h: 1, wall: true, c: ROOM_PICTURES[id]?.curtains });
 });
 
 // How dark the room is now (0 to 1).

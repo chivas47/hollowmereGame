@@ -20,6 +20,9 @@ import { STAIR, hallOf, hallGrid } from './sunstair.js';   // 279
 import { NIGHT_LIGHTS } from './atmosphere.js';
 import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 271
 import { TILE, SOLID } from './tiles.js';
+import { SHRINE } from './books.js';
+import { CAVE } from './helpers.js';
+import { ROOM_PICTURES, CAVE_CORNERS } from './roomPictures.js';   // 304
 
 // v156 (roadmap 75g): a map's size in tiles, read from its grid, so a map can be larger than the screen (W x H).
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
@@ -145,6 +148,8 @@ function mereGrid() {
 function greenhouseGrid() {
   const m = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (x === 0 || y === 0 || x === W - 1 || y === H - 1 ? TILE.glassWall : TILE.greenhouseFloor)));
   fill(m, 2, 4, 22, 9, TILE.grass);   // 21 x 6 beds
+  fill(m, 1, 1, W - 2, 1, TILE.glassWall);   // 304: the north wall stands tall, a potting bench along its foot
+  for (const [, x, y] of ROOM_PICTURES.greenhouse.stands) m[y][x] = TILE.setPiece;
   m[12][2] = TILE.well;
   m[H - 1][12] = TILE.exit;
   return m;
@@ -415,7 +420,8 @@ function shedGrid() {
 function shrineGrid() {
   const m = Array.from({ length: H }, () => Array.from({ length: W }, () => TILE.caveWall));
   fill(m, 4, 3, 19, 11, TILE.caveFloor);
-  [6, 8, 10, 13, 15, 17].forEach((x) => { m[5][x] = TILE.pedestal; });
+  Object.values(SHRINE.pedestals).forEach((x) => { m[SHRINE.row][x] = TILE.pedestal; });
+  for (const [, x, y] of ROOM_PICTURES.shrine.stands) m[y][x] = TILE.setPiece;   // 304: its pillars and fires
   m[12][11] = TILE.exit;
   return m;
 }
@@ -424,7 +430,8 @@ function shrineGrid() {
 function caveGrid() {
   const m = Array.from({ length: H }, () => Array.from({ length: W }, () => TILE.caveWall));
   fill(m, 6, 4, 17, 11, TILE.caveFloor);
-  m[4][11] = TILE.crate;
+  put(m, CAVE_CORNERS, TILE.caveWall);   // 304
+  m[CAVE.crate.y][CAVE.crate.x] = TILE.crate;
   m[12][11] = TILE.exit;
   return m;
 }
