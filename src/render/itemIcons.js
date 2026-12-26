@@ -7,9 +7,10 @@
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
-import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, ITEMS_SHEET } from '../data/sprites.js';
+import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, GOODS_SHEET, ITEMS_SHEET } from '../data/sprites.js';
 import { ready, sheet, frame } from './sheets.js';
 import { drawCropItem } from './sprites.js';
+import { drawMade } from './madeArt.js';
 import { drawIcon, drawGear, hasGearArt, iconSize } from './icons.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { statuesReady } from './statues.js';
@@ -187,7 +188,7 @@ function outline(g) {
 function ownArt(g, id, key, kind) {
   const crop = CROPS[key];
   if (hasGearArt(key)) return drawGear(g, key);   // 254: rings, trinkets and the lodge's boots, as on the Gear tab
-  if (id.startsWith('seed:') || kind === 'seed') { if (!crop && !CROPS[key.replace(/seeds?$/, '')]) return false; drawIcon(g, 'seeds', crop ? key : key.replace(/seeds?$/, '')); return ready('packet') || null; }
+  if (id.startsWith('seed:') || kind === 'seed') { if (!crop && !CROPS[key.replace(/seeds?$/, '')]) return false; return drawIcon(g, 'seeds', crop ? key : key.replace(/seeds?$/, '')); }
   if (id.startsWith('kit:') || kind === 'kit') { drawIcon(g, 'kit', key); return PLACEABLES[key]?.boss && !statuesReady() ? null : true; }
   if (crop && !crop.packet) {
     return drawCropItem(g, key) || (ready(CROPS_SHEET.sheet) ? false : null);   // 301
@@ -199,7 +200,22 @@ function ownArt(g, id, key, kind) {
     frame(g, sheet(s.sheet).img, i % s.per, s.size, 0, 0, Math.floor(i / s.per));
     return true;
   }
+  const base = madeFrom(key);   // 302c: an artisan good is its container with the ingredient's own picture
+  if (base) {
+    return made(g, key.slice(0, key.indexOf('_')), base, colourOf(base, ITEM_KIND[base]));
+  }
   return false;
+}
+
+function made(g, kind, of, colour) {
+  const pic = iconCanvas(of, ITEM_KIND[of]);
+  return ready(GOODS_SHEET.sheet) && pictures[of] ? drawMade(g, kind, colour, pic) : null;
+}
+// A seed packet with its crop on it (a wild packet: the first plant of its mix). True when drawn, null until its sheets
+// have loaded, false for a packet of no one plant (mixed seeds).
+export function drawPacket(g, crop) {
+  const c = CROPS[crop], of = c.produce?.[0] || (c.packet ? null : crop);
+  return of && ITEMS[of] ? made(g, 'packet', of, c.color) : false;
 }
 
 const cache = {};
@@ -212,7 +228,7 @@ export function iconURL(id, kind, { dark = false } = {}) {
   if (cache[key]) return cache[key];
   const size = hasGearArt(id) ? GEAR_SHEET.size : iconSize(kind, id.replace(/^kit:/, ''));
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
-  const own = drawItem(cv.getContext('2d'), id, kind);
+  const own = drawItem(cv.getContext('2d', { willReadFrequently: true }), id, kind);
   if (dark) darken(cv);
   const url = cv.toDataURL();
   if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
@@ -224,7 +240,7 @@ export function iconCanvas(id, kind, { dark = false } = {}) {
   const key = dark ? `${id}|dark` : id;
   if (pictures[key]) return pictures[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
-  const own = drawItem(cv.getContext('2d'), id, kind);
+  const own = drawItem(cv.getContext('2d', { willReadFrequently: true }), id, kind);
   if (dark) darken(cv);
   if (own !== null) pictures[key] = cv;
   return cv;

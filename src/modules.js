@@ -541,6 +541,7 @@ export const GAME_MODULES = [
   './render/decor/index.js',
   './data/woods.js',
   './render/shapes.js',
+  './render/madeArt.js',
   './render/goodsArt.js',
   './audio/mixer.js',
   './data/music.js',

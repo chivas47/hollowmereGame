@@ -96,11 +96,18 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## items.png
 
-160 x 224. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish, the orchard fruits, animal goods, materials, gems, museum pieces, bait and the odd finds.
+160 x 240. Frames are 16 x 16, ten a row, in the order of `ITEMS_SHEET.order` (`src/data/sprites.js`): the picture of each item that has no sheet of its own, for the Bag, the shops, the Fish log, the fishing line and whatever is picked up. So far the fish, the orchard fruits, animal goods, materials, gems, museum pieces, bait, the odd finds and the plain artisan goods (butter, flour, oil).
 
 - Colours are drawn in and nothing is tinted: paint any frame as it should look, then run `python3 tools/sprites/build_art.py`. Fish look left. Leave a pixel clear at the edge where you can, for the dark outline.
 - Something not found yet shows as its dark outline, so two items must not share one (a test checks).
 - **A new item:** its key at the end of the order and a function of its name in `tools/sprites/items.py`. Frames you have painted are kept.
+
+## goods.png
+
+48 x 144. What artisan goods and seeds come in: a row for each kind in the order of `GOODS_SHEET.order` (`src/data/sprites.js`), three 16 x 16 columns.
+
+- **back:** what is behind, with the dark outline. **fill:** the contents, in greys: #999999 becomes the ingredient's own colour, lighter greys lighter and darker ones darker. **front:** glass, lid, label.
+- The game puts the ingredient's own picture in, so there is nothing to draw for a new crop or fish: repaint the strawberry and its jar, juice and seed packet follow. Where it goes, and whether it is half size or browned, is `GOODS_SHEET.holds`.
 
 ## forage.png
 
@@ -294,6 +301,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | guardians.png | Hollowmere Farm (original, 266) | same as the game |
 | statues.png | Hollowmere Farm (original, 297) | same as the game |
 | monsters.png | Hollowmere Farm (original, v80; redrawn v208; chargers added v228; crab, mole and puff v253; lurker v254; spitter v255; wisp and shell v257; the Hollow's kinds redrawn in four frames, moss slime and outline bands v265; the deep dungeons' kinds each their own shape v268; the night creatures v269) | same as the game |
+| goods.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | items.png | Hollowmere Farm (original, roadmap 302) | same as the game |
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |

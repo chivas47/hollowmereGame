@@ -9,6 +9,7 @@ import { TREES, FRUIT } from '../data/trees.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
+import { drawPacket } from './itemIcons.js';
 import { drawStatueIcon, statuesReady, STATUE_ICON } from './statues.js';
 
 function rodPole(g) {
@@ -85,10 +86,13 @@ export function drawIcon(g, kind, sel) {
   const crop = sel;
   const c = CROPS[kind === 'seeds' ? crop : kind];
   if (!c) return;
-  if (ready(PACKET_SHEET.sheet)) return g.drawImage(tinted(PACKET_SHEET.sheet, PACKET_SHEET.layers, [['main', c.color], ['second', c.top || c.color], ['ink', null]], 16), 0, 0);   // v90
+  const own = drawPacket(g, kind === 'seeds' ? crop : kind);   // 302c
+  if (own) return true;
+  if (ready(PACKET_SHEET.sheet)) { g.drawImage(tinted(PACKET_SHEET.sheet, PACKET_SHEET.layers, [['main', c.color], ['second', c.top || c.color], ['ink', null]], 16), 0, 0); return own === false || null; }   // v90
   r(g, 3, 2, 10, 12, '#e8d9b5'); r(g, 3, 2, 10, 2, '#c9b083'); r(g, 6, 7, 4, 4, c.color);
   if (c.top) r(g, 6, 7, 4, 1, c.top);
   r(g, 7, 5, 2, 2, '#6fb552'); r(g, 3, 13, 10, 1, '#c9b083');
+  return null;   // drawn again once its sheets have loaded
 }
 
 // 254: a piece of gear's own picture (gear.png), whole on the canvas: true when drawn, null until the sheet has loaded,
