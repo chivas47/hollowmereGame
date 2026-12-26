@@ -1,5 +1,6 @@
 // Outdoor signs (v107): signposts by the paths out of each area and a few handmade notices (data/signs.js).
 // Their tiles turn solid when a game loads; facing one and pressing Use reads it. Drawn here, never saved.
+import { stamped } from '../render/stamp.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
@@ -59,7 +60,7 @@ addEntities(() => {
   const snow = seasonIn(mapNow(), today().season) === 'Winter';
   return list.filter((s) => MAPS[mapNow()].grid[s.y][s.x] === SIGN).map((s) => ({
     y: s.y * T + 14,
-    draw: (c) => (s.kind === 'notice' ? drawNotice(c, s.x * T, s.y * T, snow) : drawPost(c, s.x * T, s.y * T, s, snow)),
+    draw: (c) => stamped(c, `sign|${s.kind === 'notice' ? 'notice' : s.dir}|${snow}`, s.x * T, s.y * T, T, T, (g, x, y) => (s.kind === 'notice' ? drawNotice(g, x, y, snow) : drawPost(g, x, y, s, snow))),
   }));
 });
 

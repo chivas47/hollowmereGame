@@ -41,7 +41,7 @@ node tools/perf.mjs --compare before.json  # on the branch, on the same machine,
 node tools/perf.mjs --maps village --fns 25   # which functions
 ```
 
-Compare runs with each other, not with a real phone: the browser here draws without a graphics card. A find: under 30 frames a second, or a freeze over 100 ms. The rules that keep drawing fast are in ARCHITECTURE.md, "Drawing speed".
+`--light` measures the Graphics setting on light (308), which a slow phone ends up on. Compare runs with each other, not with a real phone: the browser here draws without a graphics card. A find: under 30 frames a second, or a freeze over 100 ms. The rules that keep drawing fast are in ARCHITECTURE.md, "Drawing speed".
 
 ## 2. Log
 

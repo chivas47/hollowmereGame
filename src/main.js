@@ -4,6 +4,7 @@ import { emit, changed, onAny } from './core/events.js';
 import { runUpdaters } from './core/registry.js';
 import { load, merge } from './core/state.js';
 import { draw } from './render/renderer.js';
+import { pacer } from './core/pace.js';
 
 // Systems (order of import does not matter: who answers Use first is data/useOrder.js)
 import './systems/layouts.js';   // first: rebuilds the farm grid before other systems write into it
@@ -249,7 +250,7 @@ import { openTitle, closeTitle } from './ui/title.js';   // v271 (89b)
 import { preloadSheets } from './render/sheets.js';
 import { SHEET_FILES, SHEETS_LATE } from './data/sprites.js';
 
-const canvas = $('#game'), ctx = canvas.getContext('2d');
+const canvas = $('#game'), ctx = canvas.getContext('2d', { alpha: false }), pace = pacer();   // 308: nothing shows through the field, so nothing need be blended under it
 let last = 0, stale = true;
 // v400: under a dialog or the menu the world holds still, so it is drawn again only when something happens (any
 // event: a change of state, tiles, the map, a setting) or the window changes size, not sixty times a second behind
@@ -258,9 +259,10 @@ onAny(() => { stale = true; });
 addEventListener('resize', () => { stale = true; });
 
 function frame(t) {
+  requestAnimationFrame(frame);   // first, so an error below costs one frame, never the game (core/registry.js guarded)
+  if (G.paused) pace.rested(t); else if (!pace.ask(t)) return;   // 308: this refresh is not drawn
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
   last = t;
-  requestAnimationFrame(frame);   // first, so an error below costs one frame, never the game (core/registry.js guarded)
   if (!G.paused) runUpdaters(dt);
   else G.shake = null;   // v296: the shake's timer runs in an updater, so under a dialog it would never end
   if (!G.paused || stale) { stale = false; draw(ctx); }

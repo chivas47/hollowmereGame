@@ -9,6 +9,7 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { PAL } from '../data/seasons.js';
 import { WIND, CLOTHESLINES, RUSTLE } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
+import { stamped } from '../render/stamp.js';
 import { lean, shiftOf } from './wind.js';
 import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
@@ -44,9 +45,9 @@ addLayer(5, (c) => {
     if (!inSight(f.x * T - T, f.y * T - T, f.x * T + 2 * T, f.y * T + 2 * T)) continue;
     const X = f.x * T + f.ox, Y = f.y * T + f.oy, push = rustleOf(mapNow(), f.x, f.y);
     const s = push ? shiftOf(push.lean, RUSTLE.tuft) * push.dir : shiftOf(lean(X), 1);   // stepped into: pushed aside, else the wind
-    for (const [dx, hgt] of [[0, 4], [2, 5], [4, 4]]) {
-      r(c, X + dx, Y - 2, 1, 2, p.gd); r(c, X + dx + s, Y - hgt, 1, hgt - 2, p.gl);
-    }
+    stamped(c, `tuft|${p.gd}|${p.gl}|${s}`, X - 3, Y - 5, 11, 5, (g, x, y) => {
+      for (const [dx, hgt] of [[0, 4], [2, 5], [4, 4]]) { r(g, x + 3 + dx, y + 3, 1, 2, p.gd); r(g, x + 3 + dx + s, y + 5 - hgt, 1, hgt - 2, p.gl); }
+    });
   }
 });
 
@@ -60,9 +61,11 @@ const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.
   && !G.S.placed?.[`${line.x + d},${line.y}`] && !G.S.soil?.[`${line.x + d},${line.y}`] && !G.S.debris?.[`${line.x + d},${line.y}`]);
 function drawLine(c, line) {
   const X0 = line.x * T + 7, X1 = (line.x + line.w) * T + 7, Y = line.y * T;
-  for (const X of [X0, X1]) { r(c, X, Y - 6, 2, 20, '#6b4a2b'); r(c, X - 1, Y - 6, 4, 1, '#553a21'); }
   const span = X1 - X0, sag = (i) => Math.round(Math.sin((i / span) * Math.PI) * 2);
-  for (let i = 2; i < span; i++) r(c, X0 + i, Y - 5 + sag(i), 1, 1, '#d8d0c0');
+  stamped(c, `line|${span}`, X0 - 1, Y - 6, span + 4, 20, (g, x, y) => {   // the posts and the rope
+    for (const px of [x + 1, x + 1 + span]) { r(g, px, y, 2, 20, '#6b4a2b'); r(g, px - 1, y, 4, 1, '#553a21'); }
+    for (let i = 2; i < span; i++) r(g, x + 1 + i, y + 1 + sag(i), 1, 1, '#d8d0c0');
+  });
   if (!washingOut(G.S.weather, G.S.time)) { for (let i = 4; i < span - 2; i += 6) r(c, X0 + i, Y - 5 + sag(i), 1, 2, '#c0a070'); return; }   // 134j: in for the rain and the night: pegs left on the line
   const wash = washOf(line), gap = Math.floor((span - 4) / wash.length);
   wash.forEach((col, i) => {

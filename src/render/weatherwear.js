@@ -2,6 +2,7 @@
 // overhead with rain bouncing off it, breath on a cold day. (134f: the arms for these, and the hand on a hat in the
 // wind, are poses of the person sheet: PERSON.poses umbrella and hathold.) Rows are counted from
 // the feet (px, py); a child's head is PERSON.bodies dy lower.
+import { stamped } from './stamp.js';
 import { r } from './pixel.js';
 import { walkSink } from './sprites.js';
 import { PERSON } from '../data/person.js';
@@ -35,9 +36,23 @@ export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, 
   const back = dir === 'left' ? 1 : dir === 'right' ? -1 : dx > 0 ? -1 : 1;   // the crook curls back towards the body
   if (part !== 'top') r(c, hx, rim + 1, 1, hy - rim - 1, SHAFT);   // the shaft, down into the fist
   if (part === 'shaft') return;
-  r(c, hx, hy, 1, 1, look.skin);               // the fist closed round it (over the shaft)
+  // 308: the canopy and hand, the same as long as nothing they are placed by changes.
+  const L = Math.min(hx, cx - 13) - 2, U = Math.min(hy, rim - 5), g = toward ? 4 : 0;   // 134g: wider over two
+  stamped(c, `umbrella|${col}|${look.skin}|${lean}|${back}|${g}|${cx - hx}|${rim - hy}`, L, U, Math.max(hx, cx + 13) + 3 - L, Math.max(hy + 2, rim + 1) + 1 - U,
+    (to, x, y) => canopy(to, { hx: x + hx - L, hy: y + hy - U, cx: x + cx - L, rim: y + rim - U, col, dark, lit, lean, back, g, skin: look.skin }));
+  if (!raining) return;
+  for (let i = 0; i < WEATHERWEAR.drops; i++) {   // drops land on the canopy and bounce off, outward
+    const f = t * 1.8 + i * 0.37 + seed, n = Math.floor(f), k = f - n, off = Math.round((hash(n + i * 17 + seed) - 0.5) * 12);
+    const side = off < 0 ? -1 : 1, surf = rim - 4 + Math.min(3, Math.floor(Math.abs(off) / 2));
+    r(c, cx + off + Math.round(k * 2) * side, surf - Math.round(Math.sin(k * Math.PI) * 3), 1, 1, DROP);
+  }
+  const drip = (t * 1.3 + seed) % 1;   // and drip off the rim
+  r(c, cx - 7 - g, rim + 1 + Math.round(drip * 5), 1, 1, DROP);
+  r(c, cx + 7 + g, rim + 1 + Math.round(((drip + 0.5) % 1) * 5), 1, 1, DROP);
+}
+function canopy(c, { hx, hy, cx, rim, col, dark, lit, lean, back, g, skin }) {
+  r(c, hx, hy, 1, 1, skin);               // the fist closed round it (over the shaft)
   r(c, hx, hy + 1, 1, 1, SHAFT); r(c, hx + back, hy + 2, 1, 1, SHAFT);   // the hooked handle under the fist
-  const g = toward ? 4 : 0;   // 134g: wider over two
   const rows = [[7 + g, 0], [7 + g, -1], [6 + g, -2], [5 + g, -3], [3 + g, -4]];
   for (const [w, j] of rows) {
     const s = j <= -3 ? lean : 0;
@@ -48,15 +63,6 @@ export function drawUmbrella(c, px, py, dir, look, { wind = 0, t = 0, seed = 0, 
   r(c, cx - 7 - g, rim, 15 + g * 2, 1, dark);   // the rim
   for (let k = -6 - g; k <= 6 + g; k += 4) r(c, cx + k, rim + 1, 1, 1, dark);   // rib tips
   r(c, cx + lean, rim - 5, 1, 1, SHAFT);   // the ferrule on top
-  if (!raining) return;
-  for (let i = 0; i < WEATHERWEAR.drops; i++) {   // drops land on the canopy and bounce off, outward
-    const f = t * 1.8 + i * 0.37 + seed, n = Math.floor(f), k = f - n, off = Math.round((hash(n + i * 17 + seed) - 0.5) * 12);
-    const side = off < 0 ? -1 : 1, surf = rim - 4 + Math.min(3, Math.floor(Math.abs(off) / 2));
-    r(c, cx + off + Math.round(k * 2) * side, surf - Math.round(Math.sin(k * Math.PI) * 3), 1, 1, DROP);
-  }
-  const drip = (t * 1.3 + seed) % 1;   // and drip off the rim
-  r(c, cx - 7 - g, rim + 1 + Math.round(drip * 5), 1, 1, DROP);
-  r(c, cx + 7 + g, rim + 1 + Math.round(((drip + 0.5) % 1) * 5), 1, 1, DROP);
 }
 
 // A puff of breath in front of the mouth, every few seconds, rising and fading (not seen from behind).

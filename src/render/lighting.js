@@ -4,6 +4,7 @@
 // so a frame draws images, never gradients. A light that walls stop is masked by how far it spreads past them
 // (systems/lightspread.js: a few cells to a tile, stretched smoothly, so it fades round corners); one that never moves
 // keeps its masked stamp, so a field of torches costs one image each a frame.
+import { light } from '../core/pace.js';
 import { STAMP_BUDGET, SHADOW, strengthAt } from '../data/lighting.js';
 
 const SIZE = 128;   // falloff sprites, px across: stretched smoothly, a soft light shows no steps at any size
@@ -27,13 +28,14 @@ export function falloff(shape, rgb = '0,0,0') {
 // Canvases kept between frames, by name (a view's shade, the smoke's veil), sized to the view.
 // The context comes back drawing in world px; the caller clears what it will use.
 const kept = new Map();
-function viewCanvas(name, v) {
-  const w = Math.ceil(v.w), h = Math.ceil(v.h);
+// 308: k: its size beside the view's (light graphics draw the soft dark at half, a quarter of the pixels).
+function viewCanvas(name, v, k = 1) {
+  const w = Math.ceil(v.w * k), h = Math.ceil(v.h * k);
   let cv = kept.get(name);
   if (!cv) kept.set(name, (cv = canvas(w, h)));
   if (cv.width !== w || cv.height !== h) Object.assign(cv, { width: w, height: h });
   const x = cv.getContext('2d');
-  x.setTransform(1, 0, 0, 1, -v.x, -v.y); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingEnabled = true;
+  x.setTransform(k, 0, 0, k, -v.x * k, -v.y * k); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingEnabled = true;
   return { cv, x };
 }
 const clearView = (x, v) => x.clearRect(v.x, v.y, Math.ceil(v.w), Math.ceil(v.h));
@@ -136,7 +138,7 @@ function put(x, L, which, a, k) {
 export function drawLighting(c, v, name, darks, lights) {
   if (!hasDom()) return;
   if (darks.length) {
-    const { cv, x } = viewCanvas('shade:' + name, v);
+    const k = light() ? 0.5 : 1, { cv, x } = viewCanvas('shade:' + name, v, k), was = c.imageSmoothingEnabled;
     clearView(x, v);
     for (const d of darks) {
       x.save();
@@ -148,7 +150,9 @@ export function drawLighting(c, v, name, darks, lights) {
       for (const L of lights) if (L.cut > 0 && (!d.deep || L.pierce)) put(x, L, 'cut', L.cut * L.now, L.size);
       x.restore();
     }
-    c.drawImage(cv, v.x, v.y);
+    c.imageSmoothingEnabled = k < 1;
+    c.drawImage(cv, v.x, v.y, cv.width / k, cv.height / k);
+    c.imageSmoothingEnabled = was;
   }
   c.save();
   c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;

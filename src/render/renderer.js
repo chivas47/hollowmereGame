@@ -1,5 +1,6 @@
 // Composes a frame: cached background, ground layers, facing outline, y-sorted entities, then the
 // layers above them (the light pass among them, at data/lighting.js LIGHT_Z: systems/lighting.js).
+import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
@@ -241,7 +242,7 @@ function work(ms) {
   if (!s.done) { job = j; return false; }
   const e = { ...s.value, map: j.map, season: j.season, missing: j.missing, px: s.value.bg.width * s.value.bg.height };
   cache.set(j.key, e); used += e.px;
-  while (used > BUDGET && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
+  while (used > (light() ? BUDGET / 2 : BUDGET) && cache.size > 1) forget(cache.keys().next().value);   // the least recently used
   return true;
 }
 const cached = () => backgroundOf(mapNow(), seasonIn(mapNow(), today().season));

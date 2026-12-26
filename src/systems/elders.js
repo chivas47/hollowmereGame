@@ -1,6 +1,7 @@
 // 206: the great trees at the maps' edges (data/elders.js), standing among everyone, so you walk behind and in front of
 // them. Their crowns lean in the wind, and what glows in them breathes: faint by day, bright over the dark at night,
 // with a soft light round each (core/registry.js addLight). Drawn only, nothing saved.
+import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { addEntities, addLayer, addLight } from '../core/registry.js';
 import { motion } from '../core/motion.js';
@@ -58,7 +59,7 @@ addLayer(97, (c) => {
   for (const e of list) { const { w, h } = ELDER[e.size]; drawHalo(c, glow.rgb, e.fx, e.fy - Math.round(h * 0.6), w * 0.8, breath(e) * (SHINE.halo.day + (SHINE.halo.night - SHINE.halo.day) * night)); }
   c.globalCompositeOperation = 'source-over';
   if (night > 0.1) for (const e of list) { c.globalAlpha = night * breath(e) * 0.85; drawLeaning(c, stampOf(e).glow, e.fx, e.fy, leanOf(e)); }
-  for (const e of list) for (let i = 0; i < SHINE.motes; i++) {
+  if (!light()) for (const e of list) for (let i = 0; i < SHINE.motes; i++) {
     const ph = e.v * 40 + i * 2.7, a = Math.sin(t * 0.5 + ph) * (0.35 + 0.55 * night);
     if (a <= 0.05) continue;
     const { w, h } = ELDER[e.size], x = Math.round(e.fx + Math.sin(t * 0.23 + ph * 1.3) * w * 0.55), y = Math.round(e.fy - h * 0.45 + Math.sin(t * 0.37 + ph) * h * 0.4);

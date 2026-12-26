@@ -9,6 +9,7 @@
 //   node tools/perf.mjs --json out.json                  the numbers, for --compare
 //   node tools/perf.mjs --compare out.json               beside an earlier run's (on the same machine, or it says nothing)
 //   node tools/perf.mjs --fns 25                         the costliest functions of all stops too
+//   node tools/perf.mjs --light                          with the Graphics setting on light (else full)
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, arg, chromium, serve, intoGame } from './browser.mjs';
@@ -19,7 +20,7 @@ const USUAL = ['farm', 'village', 'town', 'forest', 'wilds', 'beach', 'house', '
 const save = await readFile(join(ROOT, arg('save', 'tests/saves/r23.json')), 'utf8');
 const { base, close } = await serve(arg('root', ROOT)), browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), cdp = await page.context().newCDPSession(page);
-await page.addInitScript(([s, k, sk]) => { localStorage.clear(); localStorage.setItem(sk, '1'); localStorage.setItem(k, s); }, [save, SAVE_KEY, SLOT_KEY]);
+await page.addInitScript(([s, k, sk, g]) => { localStorage.clear(); localStorage.setItem(sk, '1'); localStorage.setItem(k, s); localStorage.setItem('hollowmere-graphics', JSON.stringify({ mode: g })); }, [save, SAVE_KEY, SLOT_KEY, has('light') ? 'light' : 'full']);
 await page.goto(base);
 await intoGame(page);
 await page.waitForTimeout(3000);
@@ -50,12 +51,12 @@ const all = await page.evaluate(async () => {
     async live(map, time, s) {
       emit('world:changed'); await this.go(map, time, 0);
       G.paused = false;
-      let n = 0, freeze = 0, last = performance.now(); const from = last;
+      let n = 0, freeze = 0, last = performance.now(); const from = last, pace = await import('/src/core/pace.js').catch(() => null), was = pace?.shown.frames;   // 308: a refresh is not always drawn
       while (last - from < s * 1000) {
         await new Promise(requestAnimationFrame); const now = performance.now();
         n++; freeze = Math.max(freeze, now - last); last = now; G.S.time = time; G.S.x += n % 40 < 20 ? 1 : -1;
       }
-      G.paused = true; return { fps: n / ((last - from) / 1000), freeze };
+      G.paused = true; return { fps: (pace ? pace.shown.frames - was : n) / ((last - from) / 1000), freeze };
     },
     async run(n) {   // n frames, 16.7 ms of the game's time each: ms of script a frame, sorted
       const ms = [];

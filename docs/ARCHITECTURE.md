@@ -34,6 +34,7 @@ src/
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
     tilekey.js        307: tileOfKey("x,y") (each key read once; the answer is shared, never change it), kept(fn, most) for other answers that never change
     slices.js         307: long work as a generator: drain(work) at once, slice(work, ms) a piece at a time, whenIdle(fn) in what frames leave over
+    pace.js           308: how many frames a device is asked for and how much is in each: pacer() (main.js: 60 to 100 a second, evenly, whatever the screen shows), the Graphics setting (auto, full, light), light()
     landing.js        v425: a tool swing's outcome waits for contact: defer(who, fn) (settles who's last first), land(ticket), settle(who), waitingFor(who), dropLandings() (on game:loaded and game:reset). Settled by systems/world.js placePlayer, mine.js genFloor and days.js sleep for the farmer acting
   data/               content only, no logic
     crops.js forage.js fish.js minerals.js products.js artisan.js items.js
@@ -368,6 +369,7 @@ src/
     elders.js         206: elderBrushes (the tree, and what glows in it), elderStamp, drawLeaning, drawHalo
     pixel.js          r() rectangle primitive, rng(seed), blink()
     bands.js          307: the people's sheet as lists of pixels: unpack(), compose() (a look from its bands, without reading a canvas), unpackAhead() (on the title screen); holds only while no pixel of the sheet is half clear (tests/speed.test.mjs)
+    stamp.js          308: stamped(c, key, x, y, w, h, fn): small art made of many rects, drawn once onto shared pages and copied after that
     glyphs.js         v405 (roadmap 125a): GLYPHS, glyphURL(name): the Bag's and the Journal's tab pictures (letter art)
     setPieces.js      roadmap 167: PIECE_ART and drawWholePiece() (190), a set-piece whole, grown past its footprint
     lighting.js       175: the lighting engine's drawing: falloff(shape, rgb) (one sprite per falloff and colour), drawLighting() (a shade per view: darks filled, cuts lifted, laid over the world, glows added; 177: a light that walls stop masked by its field, kept as a stamp when it never moves, drawn from its cells when it moves), drawVeil() (smoke). Was caveLight.js (164); 179: drawShadows(c, v, name, items, baked) (pools and thrown shadows: a tapered sprite from the feet, one canvas a view), bakeShadows(w, h, items), drawPool(g, caster)
@@ -540,6 +542,9 @@ What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Sp
 - **Long work is a generator** (core/slices.js). Painting a map (`renderBackground` and the `...Steps` functions it uses) yields every few tiles, so the maps next door are painted a few milliseconds a frame while you walk. New work on a background yields too, and never keeps anything half done where other drawing can see it.
 - **Name your maps.** `emit('world:changed', id)`: without an id every kept picture is thrown away, and the next frame paints one from nothing.
 - **Never read back or redraw a scratch canvas in a frame.** Each makes the graphics processor stop and wait. A canvas that is read back asks for `willReadFrequently`.
+- **Many little rects are one picture.** Art drawn with `r()` that stays the same from frame to frame goes through `stamped` (render/stamp.js), its key naming all it looks like. Art that takes a few shapes (a sail turning, a tree leaning) gets a key a shape.
+- **Every off-screen canvas filled in a frame costs a phone's graphics chip dearly**, far more than what is drawn on it: it has to stop, put the screen away and fetch it back. There are three (the dark, the shadows, the reflections). Do not add a fourth.
+- **Something only nice to have asks `light()`** (core/pace.js) and leaves itself out on a device that falls behind: reflections, thrown shadows, half the rain and ripples, the great trees' motes. Never anything a player needs to see to play. The field is only 384 x 256 px, so drawing it smaller gains nothing.
 - **Worked out once.** Answers that never change go through `kept` (tile keys, looks, places) and are frozen, because everyone shares them.
 
 ## The registries (`core/registry.js`)
@@ -731,6 +736,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `hud:prefs` | none | ui/hudPrefs.js (v120: also text size and contrast) | ui/goal.js, ui/prompt.js (v112) |
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |
 | `motion:prefs` | none | core/motion.js (v125) | ui/motion.js (the buttons) |
+| `graphics:prefs` | none | core/pace.js (308: the setting, or auto stepping down) | ui/motion.js (the button) |
 | `difficulty:changed` | {difficulty, applied} (applied: in force now, else chosen for the next floor or area) | systems/difficulty.js (roadmap 139) | ui/difficulty.js (the menu button) |
 | `shadows:changed` | the setting: gentle, full or off | systems/shadows.js (roadmap 138c) | ui/shadows.js (the menu button) |
 | `shadow:faced` | the shadow struck down | systems/shadows.js (roadmap 138c) | none yet |

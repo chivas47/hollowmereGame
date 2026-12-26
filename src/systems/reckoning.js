@@ -2,6 +2,7 @@
 // starstone, he scores the farm and lights 1 to 4 lamps; ui/reckoning.js shows it after the morning report.
 // Four lamps carve the shipping bin's lid, which leaves a gleamfruit each morning from then on.
 // G.S.reckoning = { done: day first judged | 0, points, lamps, pending: to show, again: day to look again | 0, lid }.
+import { stamped } from '../render/stamp.js';
 import { G, mapNow, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { marksOf, onBuilding } from '../render/buildings.js';
@@ -55,8 +56,10 @@ onBuilding((o) => marksOf(o).lamps && R().done, (c, o, X, Y) => {
   marksOf(o).lamps.forEach(([lx, ly], i) => {
     const x = X + lx, y = Y + ly;
     const lit = i < r.lamps;
-    px(c, x, y, 4, 1, '#3f3226'); px(c, x, y + 1, 1, 4, '#3f3226'); px(c, x + 3, y + 1, 1, 4, '#3f3226'); px(c, x, y + 5, 4, 1, '#3f3226');
-    px(c, x + 1, y + 1, 2, 4, lit ? '#ffd36a' : '#5a4a3a');
-    if (lit) px(c, x + 1, y + 1, 1, 1, '#fff1b8');
+    stamped(c, `porchlamp|${lit}`, x, y, 4, 6, (g, a, b) => {
+      px(g, a, b, 4, 1, '#3f3226'); px(g, a, b + 1, 1, 4, '#3f3226'); px(g, a + 3, b + 1, 1, 4, '#3f3226'); px(g, a, b + 5, 4, 1, '#3f3226');
+      px(g, a + 1, b + 1, 2, 4, lit ? '#ffd36a' : '#5a4a3a');
+      if (lit) px(g, a + 1, b + 1, 1, 1, '#fff1b8');
+    });
   });
 });

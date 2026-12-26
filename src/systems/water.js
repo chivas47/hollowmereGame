@@ -1,5 +1,6 @@
 // Water (v102): ripples that drift, glints on sunny days, rain rings, and reflections of whatever stands at the bank.
 // Drawn only, never saved. Ripples cost two small rects a water tile; reflections redraw only the entities near water.
+import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
@@ -89,10 +90,11 @@ function reflect(c, wd, t, calm) {
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
   const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
+  const n = light() ? 1 : WATER.ripples;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     if (!inSight(X - 4, Y, X + T + 4, Y + T)) continue;
-    for (let i = 0; i < WATER.ripples; i++) {
+    for (let i = 0; i < n; i++) {
       const ph = (t / WATER.period + tile.seed + i * 0.5) % 1, a = Math.sin(ph * Math.PI);   // fades in and out
       if (a < 0.15) continue;
       const k = (tile.seed * 7 + i * 5) | 0, len = 3 + (k % 3);
@@ -131,7 +133,7 @@ addLayer(6, (c) => {
   const wd = waterOf(mapNow());
   if (!wd.tiles.length) return;
   const t = performance.now() / 1000, calm = still();
-  reflect(c, wd, t, calm);
+  if (!light()) reflect(c, wd, t, calm);
   if (round()) { c.save(); c.clip(pathOf(wd)); }   // 227: nothing ripples over a round bank
   if (!calm) ripples(c, wd, t);
   drawRings(c);

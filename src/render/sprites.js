@@ -5,6 +5,7 @@ import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { FLUTTER } from '../data/animation.js';
 import { A, TOP } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
+import { stamped } from './stamp.js';
 import { inSight } from './views.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
@@ -372,8 +373,10 @@ export function drawEmote(c, px, py, kind, k, p, lift = 0) {
   if (kind === 'wave') { if (!ready(PERSON.sheet)) r(c, x + 5 + (Math.floor(k * 8) % 2), y - 14, 1, 3, p.skin); return; }   // 134f: the sheet's wave pose
   if (kind === 'sigh') { const up = Math.round(k * 6), a = `rgba(226,230,236,${(1 - k).toFixed(2)})`; r(c, x + A.head[1], y + A.eye - up, 2, 1, a); r(c, x + A.head[1] + 1, y + A.eye - 1 - up, 2, 1, a); return; }   // 181c: from the head's edge
   const bx = x - 4, by = y + TOP - 7 - lift + (k < 0.15 ? Math.round((0.15 - k) * 20) : 0);   // pops up into place
-  r(c, bx, by, 9, 8, '#fffbe8'); r(c, bx + 3, by + 8, 2, 1, '#fffbe8');
-  EMOTE_ART[kind]?.(c, bx, by, k);
+  stamped(c, `emote|${kind}|${kind === 'chat' ? Math.floor(k * 6) % 3 : ''}`, bx, by, 9, 9, (g, X, Y) => {
+    r(g, X, Y, 9, 8, '#fffbe8'); r(g, X + 3, Y + 8, 2, 1, '#fffbe8');
+    EMOTE_ART[kind]?.(g, X, Y, k);
+  });
 }
 
 export function drawBubble(c, px, py, lift = 0) {
@@ -757,7 +760,10 @@ function glowArt(c, X, Y, a) {
 }
 
 // Festival bunting over the village square.
-export function drawBunting(c, x0, x1, y, colors) {
+export function drawBunting(c, x0, x1, y, colors) {   // 308: strung once, then one image
+  stamped(c, `bunting|${x1 - x0}|${colors}`, x0 - 8, y - 8, x1 - x0 + 16, 28, (g, X, Y) => stringBunting(g, X + 8, X + 8 + x1 - x0, Y + 8, colors));
+}
+function stringBunting(c, x0, x1, y, colors) {
   for (let x = x0; x < x1; x++) r(c, x, y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 4), 1, 1, '#3f3226');
   for (let x = x0 + 4, i = 0; x < x1 - 4; x += 8, i++) {
     const yy = y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 4) + 1;

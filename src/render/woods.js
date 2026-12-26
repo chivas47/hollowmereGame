@@ -33,6 +33,7 @@ const ROWS = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 }, TOP = 36;   // TOP:
 export function drawTree(c, map, mapId, x, y, season, lean = 0) {
   if (!ready(W.sheet)) return;
   const { name, dx } = treeAt(map, mapId, x, y), sx = W.names.indexOf(name) * W.w, sy = ROWS[season] * W.h, X = x * T - W.dx + dx, Y = y * T - W.dy, { img } = sheet(W.sheet);
+  if (!lean) { c.drawImage(img, sx, sy, W.w, W.h, X, Y, W.w, W.h); return; }
   c.drawImage(img, sx, sy + TOP, W.w, W.h - TOP, X, Y + TOP, W.w, W.h - TOP);
   c.drawImage(img, sx, sy, W.w, TOP, X + lean, Y, W.w, TOP);
 }
