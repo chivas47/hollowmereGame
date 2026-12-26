@@ -551,6 +551,7 @@ What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Sp
 - **Every off-screen canvas filled in a frame costs a phone's graphics chip dearly**, far more than what is drawn on it: it has to stop, put the screen away and fetch it back. There are three (the dark, the shadows, the reflections). Do not add a fourth.
 - **Many lights close together are one light.** Each light that walls stop is two large see-through images a frame. What lights a whole field of tiles gets a `bed` (data/lighting.js, systems/caveLight.js `inBeds`): painted once, drawn as one, while each still throws its own shadows.
 - **Something only nice to have asks `light()`** (core/pace.js) and leaves itself out on a device that falls behind: reflections, thrown shadows, half the rain and ripples, the great trees' motes. Never anything a player needs to see to play. The field is only 384 x 256 px, so drawing it smaller gains nothing.
+- **What stands still in a room is a still caster** (systems/castshadows.js `addStanding`, 304): given as an entity's `shadow` it is worked out from every lamp every frame; a dozen halved the shrine's frame rate.
 - **Worked out once.** Answers that never change go through `kept` (tile keys, looks, places) and are frozen, because everyone shares them.
 
 ## The registries (`core/registry.js`)

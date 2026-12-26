@@ -14,6 +14,7 @@ import { SHRINE } from '../src/data/books.js';
 import { ROOM_PICTURES, ROOM_SIZE, STANDS_SHEET as S, SUN_SHEET, CAVE_CORNERS, daylightAt } from '../src/data/roomPictures.js';
 import { chooseCave } from '../src/systems/helpers.js';
 import { standsOf } from '../src/systems/roomPictures.js';
+import { stillCasters } from '../src/systems/castshadows.js';
 import { outlookOf } from '../src/systems/indoors.js';
 import { surfaceAt } from '../src/audio/footsteps.js';
 
@@ -74,4 +75,13 @@ test('daylight rises, sets and is dulled by the sky; the windows know the season
   const o = outlookOf('attic', { day: 1, weather: 'snow' });
   assert.ok(o.own && o.snowing); assert.ok(outlookOf('shed', { day: 1, weather: 'snow' }).snowing);
   assert.equal(surfaceAt('greenhouse', 5, 12), 'stone'); assert.equal(surfaceAt('cave', 11, 8), 'path'); assert.equal(surfaceAt('shed', 11, 8), 'wood');
+});
+
+test('what stands in a room throws a kept shadow, worked out once, and the logs bring theirs', () => {
+  fresh(); G.S.cave.open = true;
+  const n = stillCasters('cave').length;
+  assert.equal(stillCasters('shrine').length, 12); assert.equal(stillCasters('shrine'), stillCasters('shrine'), 'the same list, not made again');
+  chooseCave('logs');
+  assert.equal(stillCasters('cave').length, n + CAVE.logs.count);
+  for (const s of [...stillCasters('shrine'), ...stillCasters('cave')]) for (const k of ['x', 'y', 'w', 'h', 'sw', 'sh']) assert.ok(Number.isFinite(s[k]), k);
 });

@@ -9,7 +9,7 @@ import { CAVE } from '../data/helpers.js';
 import { SHRINE } from '../data/books.js';
 import { pictured, drawStand, drawSun } from '../render/roomPictures.js';
 import { over } from '../render/seeThrough.js';
-import { casterOf } from './castshadows.js';
+import { addStanding, casterOf } from './castshadows.js';
 import { mastered } from './books.js';
 
 const CASTS = { pillar: 'pillar', brazier: 'brazier', log: 'caveLog', crate: 'fruitCrate', lemon: 'potted', orange: 'potted', fern: 'potted' };
@@ -27,12 +27,13 @@ export function standsOf(mapId, t = 0) {
   }
   return out;
 }
+for (const id of Object.keys(ROOM_PICTURES)) addStanding(id, () => standsOf(id).filter(([, , , cast]) => cast).map(([, x, y, cast]) => casterOf(cast, x, y)));
 const HANGS = new Set(['bat', 'bat2']);
 addEntities(() => {
   const id = mapNow();
   if (!ROOM_PICTURES[id] || !pictured(id)) return [];
-  return standsOf(id, performance.now()).map(([k, x, y, cast]) => (HANGS.has(k) ? { y: 0, draw: (c) => drawStand(c, k, x, y) }   // on the back wall, behind everyone
-    : { y, shadow: cast ? casterOf(cast, x, y) : undefined, draw: (c) => over(c, x - 11, x + 11, y, 46, () => drawStand(c, k, x, y)) }));
+  return standsOf(id, performance.now()).map(([k, x, y]) => (HANGS.has(k) ? { y: 0, draw: (c) => drawStand(c, k, x, y) }   // on the back wall, behind everyone
+    : { y, draw: (c) => over(c, x - 11, x + 11, y, 46, () => drawStand(c, k, x, y)) }));
 });
 
 // The day in a room: on its floor, and on whatever lies there, under everyone.
@@ -45,12 +46,12 @@ addLight(({ mapId, viewer }) => {
   if (!R?.dark) return null;
   const day = daylight(), out = [{ x: viewer.x, y: viewer.y - 6, ...ROOM_LIGHTS.you, casts: false }];
   for (const [x, y, k] of R.lights) {
-    const { day: sun, ...L } = ROOM_LIGHTS[k], a = sun ? day : 1;
-    if (a > 0.02) out.push({ x, y, ...L, cut: L.cut * a, glow: { ...L.glow, a: L.glow.a * a }, ph: x, fixed: !sun });
+    const { day: sun, ...L } = ROOM_LIGHTS[k], a = sun ? day : 1;   // daylight comes from everywhere and throws no shadow
+    if (a > 0.02) out.push({ x, y, ...L, cut: L.cut * a, glow: { ...L.glow, a: L.glow.a * a }, ph: x, casts: !sun, walls: true, fixed: true });   // walls, fixed: painted once and copied (render/lighting.js stampOf)
   }
   if (mapId === 'shrine') for (const [k, x] of Object.entries(SHRINE.pedestals)) if (mastered(k)) {
     const L = ROOM_LIGHTS.mastered, hex = parseInt(SHRINE.colors[k].slice(1), 16);
-    out.push({ x: x * T + 8, y: SHRINE.row * T - 24, ...L, ph: x, glow: { ...L.glow, rgb: `${hex >> 16},${(hex >> 8) & 255},${hex & 255}` }, casts: false, fixed: true });
+    out.push({ x: x * T + 8, y: SHRINE.row * T - 24, ...L, ph: x, glow: { ...L.glow, rgb: `${hex >> 16},${(hex >> 8) & 255},${hex & 255}` }, casts: false, walls: true, fixed: true });
   }
   return out;
 });

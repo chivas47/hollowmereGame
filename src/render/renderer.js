@@ -84,7 +84,7 @@ function* paint(g, mapId, season, area) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
   let tiles = area?.more;
   if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
-  if (pictured(mapId)) { drawRoomPicture(g, mapId); (map.objects || []).forEach((o) => drawBuilding(g, { ...PAL[season], season }, o)); return; }   // 304: one whole picture
+  if (pictured(mapId)) { drawRoomPicture(g, mapId); paintPools(g, mapId, area ? tiles : null); (map.objects || []).forEach((o) => drawBuilding(g, { ...PAL[season], season }, o)); return; }   // 304: one whole picture
   let n = 0;
   const pause = () => ++n % 24 === 0;
   const { p, sheetGround } = yield* paintGround(g, mapId, season, area ? tiles : null);
