@@ -21,6 +21,7 @@ import { NIGHT_LIGHTS } from './atmosphere.js';
 import { ISLE, DIGS, growIsle, growDigs } from './isle.js';   // 271
 import { TILE, SOLID } from './tiles.js';
 import { SHRINE } from './books.js';
+import { raiseFalls } from './falls.js';   // 304
 import { CAVE } from './helpers.js';
 import { ROOM_PICTURES, CAVE_CORNERS } from './roomPictures.js';   // 304
 
@@ -193,13 +194,14 @@ function groveGrid() {
   const { w, h } = GROVE_SIZE, m = emptyGrid(w, h);
   m[12][w - 1] = TILE.exit; fill(m, 14, 12, w - 2, 12, TILE.path);
   fill(m, 4, 4, 9, 8, TILE.water); put(m, [[4, 4], [9, 4], [4, 8], [9, 8]], TILE.grass);
-  fill(m, 6, 1, 7, 3, TILE.water);   // v72: the falls into the pool (data/atmosphere.js)
+  fill(m, 6, 1, 7, 3, TILE.water);   // v72: the falls into the pool (data/falls.js)
   put(m, [[2, 2], [12, 2], [17, 3], [20, 6], [2, 11], [7, 13], [12, 10], [16, 9], [21, 2], [14, 14]], TILE.tree);
   for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {   // the ring, open to the south
     if (Math.round(Math.hypot(dx, dy)) === 3 && !(dx === 0 && dy === 3)) m[5 + dy][32 + dx] = TILE.tree;
   }
   fill(m, 27, 16, 32, 19, TILE.water); put(m, [[27, 16], [32, 16], [27, 19], [32, 19]], TILE.grass);   // the still pool
   put(m, [[3, 18], [8, 20], [13, 17], [17, 21], [22, 19], [25, 22], [11, 22], [36, 20], [35, 15], [26, 9], [38, 2], [24, 4], [20, 17], [5, 22]], TILE.tree);
+  raiseFalls(m, 'grove');
   return m;
 }
 // v45: the railway east of the Wilds: tracks across it and a hot spring beside them.
@@ -341,11 +343,12 @@ function mountainGrid() {
   m[10][0] = TILE.exit; m[10][1] = TILE.trunk;   // v106: the ridge path west to the town, behind a fallen trunk (data/shortcuts.js)
   fill(m, 15, 7, W - 1, 7, TILE.path); m[7][W - 1] = TILE.exit; fill(m, W - 2, 1, W - 2, H - 2, TILE.ravine); m[7][W - 2] = TILE.brokenBridge;   // v238: the broken bridge to the quarry (data/bridge.js); 77q: over a ravine
   fill(m, 3, 3, 12, 9, TILE.water);
-  fill(m, 7, 1, 8, 2, TILE.water);   // v72: the falls into the lake (data/atmosphere.js)
+  fill(m, 7, 1, 8, 2, TILE.water);   // v72: the falls into the lake (data/falls.js)
   put(m, [[3, 3], [12, 3], [3, 9], [12, 9]], TILE.grass);
   put(m, [[15, 2], [18, 3], [20, 2], [16, 11], [6, 12], [10, 13], [2, 12], [18, 13], [14, 4]], TILE.tree);
   put(m, [[17, 5], [5, 11], [13, 12]], TILE.rock);
   fill(m, 14, 8, 16, 9, TILE.cottage);   // v178 (roadmap 75w): Thorne's hut
+  raiseFalls(m, 'mountain');
   return m;
 }
 // v44: the quarry east of the mountain: open stone floor where rocks come back every morning.

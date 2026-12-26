@@ -16,7 +16,7 @@ import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
 import { luck } from './buffs.js';
-import { TILE } from '../data/tiles.js';
+import { TILE, SOLID } from '../data/tiles.js';
 
 // ground: the tile forage grows on; perDay: spots each morning (Stardew's beach and forest both have a handful).
 export const AREAS = { beach: { ground: TILE.sand, perDay: 5 }, forest: { ground: TILE.grass, perDay: 5 }, mountain: { ground: TILE.grass, perDay: 4 }, grove: { ground: TILE.grass, perDay: 3 }, railway: { ground: TILE.grass, perDay: 3 },
@@ -60,6 +60,7 @@ on('day:start', spawnAreaForage);
 on('game:loaded', () => {
   const S = me();
   if (S.areaForageDay !== S.day || !S.areaForage) spawnAreaForage();
+  for (const [map, list] of Object.entries(S.areaForage)) S.areaForage[map] = list.filter((f) => f.pool || !SOLID.has(MAPS[map]?.grid[f.y]?.[f.x]));   // 304: what lay where rock stands now
   // v43: the farm's new path south: soil or debris left on its tile from before goes.
   delete S.soil?.['10,14']; if (S.debris) delete S.debris['10,14'];
 });

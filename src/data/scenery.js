@@ -93,7 +93,7 @@ export const PROPS = {
     ['tree', 5, 4], ['tree', 3, 9], ['tree', 12, 23], ['tree', 17, 25], ['tree', 37, 14], ['tree', 32, 1],
   ],
   grove: [
-    ['stump', 4, 2], ['boulder', 15, 1], ['bush', 25, 2], ['bush', 36, 6], ['boulder', 23, 9], ['bush', 2, 15],
+    ['stump', 3, 5], ['boulder', 15, 1], ['bush', 25, 2], ['bush', 36, 6], ['boulder', 23, 9], ['bush', 2, 15],
     ['stump', 9, 16], ['boulder', 16, 15], ['bush', 21, 14], ['stump', 34, 18], ['bush', 37, 9], ['bush', 30, 14],
     ['boulder', 3, 21], ['bush', 15, 21], ['bush', 38, 21],
     ['tree', 28, 21], ['tree', 33, 10], ['tree', 10, 7],

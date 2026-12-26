@@ -10,34 +10,20 @@ import { casterOf } from './castshadows.js';   // roadmap 179
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { underSky, seasonIn, skyIn } from '../data/weather.js';
-import { WATERFALLS, WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../data/atmosphere.js';
+import { WATERFALLS } from '../data/falls.js';   // 304
+import { WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
 import { TILE } from '../data/tiles.js';
-import { drawFalls, FALLS } from '../render/isle.js';   // 271
+import { drawFalls } from '../render/falls.js';   // 304
 
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
 const open = (k) => WILDLIFE[k].maps.includes(mapNow()) && (!WILDLIFE[k].seasons || WILDLIFE[k].seasons.includes(seasonIn(mapNow(), today().season)));
 
-// ---- Waterfalls: streaks sliding down over the cliff, foam where they land ----
+// ---- Waterfalls (data/falls.js, render/falls.js), over the ground ----
 addLayer(8, (c) => {
-  const falls = WATERFALLS[mapNow()]; if (!falls) return;
-  const t = performance.now() / 1000, winter = seasonIn(mapNow(), today().season) === 'Winter';
-  for (const f of falls) {
-    if (f.cliff) { drawFalls(c, f.x * T - FALLS.notch[0], f.y * T, t); continue; }   // 274: out of a rock face of its own
-    const X = f.x * T, Y = f.y * T, fw = f.w * T, fh = f.h * T;
-    r(c, X - 2, Y, 2, fh, '#5a5a62'); r(c, X + fw, Y, 2, fh, '#5a5a62');
-    r(c, X, Y, fw, fh, winter ? '#9fc2d8' : '#4f8fc0');
-    for (let i = 0; i < fw; i += 3) {
-      const off = ((t * 70 + i * 23) % fh) | 0;
-      r(c, X + i, Y + off, 1, 6, winter ? '#e6f2fa' : '#cfe6f6'); r(c, X + i + 1, Y + ((off + fh / 2) % fh | 0), 1, 4, '#8fc0e2');
-    }
-    for (let i = 0; i < fw + 6; i += 2) {
-      const bob = Math.sin(t * 6 + i) > 0 ? 1 : 0;
-      r(c, X - 3 + i, Y + fh - 2 + bob, 2, 2, 'rgba(240,248,255,.85)');
-    }
-  }
+  for (const f of WATERFALLS[mapNow()] || []) drawFalls(c, f, seasonIn(mapNow(), today().season), performance.now() / 1000);
 });
 
 // ---- Rain splashes on the ground ----

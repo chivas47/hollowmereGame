@@ -64,6 +64,17 @@ export function nearestOpen(x, y, box = CREATURE_BOX, mapId = mapNow(), r = 2) {
   return best;
 }
 
+// 304: a farmer saved where a map has since grown solid, shut in on every side, is set down in the nearest open tile
+// (main.js, once everything a load puts on the maps stands). One who can still step out is left where they are.
+export function freeShutIn(p) {
+  if (!MAPS[p?.map] || !Number.isFinite(p.x) || !blocked(p.x, p.y, BOX, p.map)) return false;
+  const { tx, ty } = tileOf(p.x, p.y), open = (x, y) => { const t = tileAt(x, y, p.map); return !!t && !SOLID.has(t); };
+  if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => open(tx + a, ty + b))) return false;
+  const to = nearestOpen(p.x, p.y, BOX, p.map, 6);
+  if (to) Object.assign(p, to);
+  return !!to;
+}
+
 // Moves pos ({x, y}, on mapId: its own map if it has one, v138, else yours) by (dx, dy) with sliding; returns which axes hit something.
 export function moveBox(pos, dx, dy, box = BOX, mapId = pos.map || mapNow()) {
   const skip = new Set(solidTiles(pos.x, pos.y, box, mapId));

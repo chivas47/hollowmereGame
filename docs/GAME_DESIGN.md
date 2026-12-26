@@ -1779,7 +1779,7 @@ Nothing here is saved or touches the economy.
 |---|---|---|
 | Rain, storm, snow, mist | every open-air map but the Dunes | the day's weather |
 | Lightning and thunder | open-air maps | storms, every 6 to 14 s |
-| Waterfalls | mountain lake (7..8, rows 0 to 2), grove pool (6..7, rows 0 to 3) | always |
+| Waterfalls | mountain lake (7..8, rows 0 to 2), grove pool (6..7, rows 0 to 3), island pool (51..52, rows 0 to 2); solid rock beside each, up to 3 tiles a side (304: data/falls.js) | always; the rock changes with the season |
 | Birds (4 a screen's worth of map, so 12 on the 40 x 28 village and mere since v195; fly off within 2.5 tiles) | farm, Wilds, village, forest, grove, mountain, beach, town, railway, island | before 7 pm, not in rain, storms or mist |
 | Butterflies (4 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain, village | spring and summer, sunny, 8 am to 6 pm |
 | Fireflies (10 a screen's worth of map, v195) | farm, Wilds, forest, grove, mountain | summer, from 8 pm, not in rain |
