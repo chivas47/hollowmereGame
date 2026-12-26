@@ -530,7 +530,6 @@ export function drawCaveLife(c, choice, n, cx, cy) {
 // v37: bombs (the kit icon and a lit bomb on the floor). col: the band's colour by size.
 const BOMB_COL = { emberbomb: '#c8352f', blastbomb: '#3f4850', greatbomb: '#8a5aa8' };
 function bombArt(c, X, Y, kind) {
-  r(c, X + 4, Y + 14, 8, 1, 'rgba(0,0,0,.35)');
   r(c, X + 4, Y + 6, 8, 8, '#2b2a2e'); r(c, X + 3, Y + 7, 10, 6, '#2b2a2e'); r(c, X + 5, Y + 7, 2, 2, '#6a6870');
   r(c, X + 3, Y + 10, 10, 1, BOMB_COL[kind] || '#c8352f');
   r(c, X + 7, Y + 3, 2, 3, '#8d857d'); r(c, X + 9, Y + 2, 2, 1, '#a5753f');
@@ -548,7 +547,7 @@ export function drawBlast(c, px, py, radius, k) {
 }
 
 function chestArt(c, X, Y, body, dark, trim) {
-  r(c, X + 1, Y + 14, 14, 1, 'rgba(0,0,0,.25)'); r(c, X + 2, Y + 6, 12, 8, body); r(c, X + 2, Y + 4, 12, 3, dark);
+  r(c, X + 2, Y + 6, 12, 8, body); r(c, X + 2, Y + 4, 12, 3, dark);
   r(c, X + 2, Y + 4, 12, 1, trim); r(c, X + 2, Y + 7, 12, 1, dark); r(c, X + 7, Y + 7, 2, 3, '#e9c46a');
 }
 
@@ -557,22 +556,22 @@ const PLACED_ART = {
   blastbomb: (c, X, Y) => bombArt(c, X, Y, 'blastbomb'),
   greatbomb: (c, X, Y) => bombArt(c, X, Y, 'greatbomb'),
   slimepress: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 6, 10, 8, '#5f6870'); r(c, X + 3, Y + 6, 10, 1, '#8d939a');
+    r(c, X + 3, Y + 6, 10, 8, '#5f6870'); r(c, X + 3, Y + 6, 10, 1, '#8d939a');
     r(c, X + 5, Y + 2, 6, 4, '#3f4850'); r(c, X + 7, Y, 2, 2, '#3f4850'); r(c, X + 5, Y + 9, 6, 3, '#7fcf6a'); r(c, X + 6, Y + 9, 2, 1, '#a6e88f');
   },
   // v71: management tools.
   chest: (c, X, Y) => chestArt(c, X, Y, '#a5753f', '#8a5a32', '#c9a06a'),
   bigchest: (c, X, Y) => { chestArt(c, X, Y, '#94673d', '#6e4626', '#c9a06a'); r(c, X + 2, Y + 8, 12, 1, '#b8733e'); r(c, X + 2, Y + 12, 12, 1, '#b8733e'); },
   sign: (c, X, Y) => {
-    r(c, X + 7, Y + 9, 2, 6, '#6e4626'); r(c, X + 5, Y + 14, 6, 1, 'rgba(0,0,0,.25)');
+    r(c, X + 7, Y + 9, 2, 6, '#6e4626');
     r(c, X + 2, Y + 3, 12, 7, '#8a5a32'); r(c, X + 3, Y + 4, 10, 5, '#c9a06a'); r(c, X + 4, Y + 5, 7, 1, '#6e4626'); r(c, X + 4, Y + 7, 5, 1, '#6e4626');
   },
   farmcomputer: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 11, 10, 3, '#8d939a'); r(c, X + 2, Y + 2, 12, 9, '#5f6870');
+    r(c, X + 3, Y + 11, 10, 3, '#8d939a'); r(c, X + 2, Y + 2, 12, 9, '#5f6870');
     r(c, X + 3, Y + 3, 10, 7, '#1f3a2e'); r(c, X + 4, Y + 5, 5, 1, '#7fcf6a'); r(c, X + 4, Y + 7, 7, 1, '#7fcf6a'); r(c, X + 11, Y + 12, 1, 1, '#e9b44c');
   },
   minibin: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 7, 10, 7, '#a5753f'); r(c, X + 3, Y + 10, 10, 1, '#8a5a32');
+    r(c, X + 3, Y + 7, 10, 7, '#a5753f'); r(c, X + 3, Y + 10, 10, 1, '#8a5a32');
     r(c, X + 2, Y + 5, 12, 3, '#8a5a32'); r(c, X + 2, Y + 5, 12, 1, '#c9a06a'); r(c, X + 7, Y + 8, 2, 2, '#e9c46a');
   },
   sprinkler: (c, X, Y) => {
@@ -589,17 +588,17 @@ const PLACED_ART = {
     r(c, X + 7, Y + 3, 2, 2, '#69aedb'); r(c, X + 3, Y + 2, 1, 1, '#69aedb'); r(c, X + 12, Y + 2, 1, 1, '#69aedb');
   },
   crock: (c, X, Y) => {
-    r(c, X + 3, Y + 14, 10, 1, 'rgba(0,0,0,.25)');
+   
     r(c, X + 4, Y + 5, 8, 9, '#a0613a'); r(c, X + 3, Y + 7, 10, 5, '#a0613a'); r(c, X + 5, Y + 3, 6, 2, '#7d4a2b'); r(c, X + 4, Y + 2, 8, 1, '#c98a5a');
     r(c, X + 4, Y + 8, 1, 3, '#c98a5a'); r(c, X + 3, Y + 9, 10, 1, '#e8d9b5');
   },
   churn: (c, X, Y) => {
-    r(c, X + 4, Y + 14, 8, 1, 'rgba(0,0,0,.25)');
+   
     r(c, X + 4, Y + 5, 8, 9, '#94673d'); r(c, X + 4, Y + 7, 8, 1, '#5c371e'); r(c, X + 4, Y + 11, 8, 1, '#5c371e');
     r(c, X + 5, Y + 4, 6, 1, '#6e4626'); r(c, X + 7, Y, 2, 4, '#c9b68e'); r(c, X + 6, Y, 4, 1, '#c9b68e');
   },
   vat: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)');
+   
     r(c, X + 2, Y + 6, 12, 8, '#8d939a'); r(c, X + 2, Y + 6, 12, 1, '#c9ccd6'); r(c, X + 3, Y + 7, 10, 2, '#f4ead2');
     r(c, X + 1, Y + 9, 1, 3, '#6f757c'); r(c, X + 14, Y + 9, 1, 3, '#6f757c'); r(c, X + 4, Y + 12, 8, 1, '#6f757c');
   },
@@ -612,23 +611,23 @@ const PLACED_ART = {
   dryer: (c, X, Y) => { r(c, X + 2, Y + 4, 12, 11, '#a5753f'); [6, 9, 12].forEach((o) => r(c, X + 3, Y + o, 10, 1, '#6e4626')); r(c, X + 4, Y + 7, 2, 2, '#e8862a'); r(c, X + 9, Y + 10, 2, 2, '#7a3f8f'); },
   mushroomlog: (c, X, Y) => { r(c, X + 1, Y + 9, 14, 6, '#6e4626'); r(c, X + 1, Y + 9, 2, 6, '#c9a06a'); r(c, X + 5, Y + 6, 4, 3, '#a0522d'); r(c, X + 6, Y + 8, 2, 1, '#efe6d2'); r(c, X + 10, Y + 7, 3, 2, '#a0522d'); },
   incubator: (c, X, Y, st) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 2, Y + 7, 12, 7, '#a5753f'); r(c, X + 2, Y + 7, 12, 1, '#c9a06a');
+    r(c, X + 2, Y + 7, 12, 7, '#a5753f'); r(c, X + 2, Y + 7, 12, 1, '#c9a06a');
     r(c, X + 4, Y + 3, 8, 5, 'rgba(200,225,240,.55)'); r(c, X + 4, Y + 3, 8, 1, '#dfe9f0');
     if (st?.item) { r(c, X + 6, Y + 5, 4, 3, st.item === 'mossegg' ? '#7fae5c' : st.item === 'duckegg' ? '#e6e8d8' : st.item === 'bigegg' ? '#e3d6c4' : '#f1e3c8'); }
     r(c, X + 11, Y + 9, 2, 2, blink(600) ? '#e8862a' : '#8a3a20');
   },
   silo: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y - 6, 10, 20, '#b8b0a2'); r(c, X + 3, Y - 6, 2, 20, '#d4cdc0');
+    r(c, X + 3, Y - 6, 10, 20, '#b8b0a2'); r(c, X + 3, Y - 6, 2, 20, '#d4cdc0');
     r(c, X + 2, Y - 9, 12, 3, '#8a3a2a'); r(c, X + 4, Y - 11, 8, 2, '#a54a36'); [0, 5, 10].forEach((d) => r(c, X + 3, Y - 2 + d, 10, 1, '#958d80'));
     r(c, X + 6, Y + 9, 4, 5, '#6e4626');
   },
-  smoker: (c, X, Y) => { r(c, X + 3, Y + 5, 10, 10, '#3f4850'); r(c, X + 5, Y + 8, 6, 4, '#2b211a'); r(c, X + 6, Y + 10, 4, 1, '#e8862a'); r(c, X + 7, Y, 2, 5, '#5f6870'); if (blink(500)) r(c, X + 6, Y - 2, 2, 2, 'rgba(220,220,220,.6)'); },
+  smoker: (c, X, Y) => { r(c, X + 3, Y + 5, 10, 10, '#3f4850'); r(c, X + 5, Y + 8, 6, 4, '#2b211a'); r(c, X + 6, Y + 10, 4, 1, '#e8862a'); r(c, X + 7, Y, 2, 5, '#5f6870'); },
   furnace: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 3, 10, 11, '#7d7a76'); r(c, X + 2, Y + 6, 12, 8, '#8d8a84');
+    r(c, X + 3, Y + 3, 10, 11, '#7d7a76'); r(c, X + 2, Y + 6, 12, 8, '#8d8a84');
     r(c, X + 5, Y + 8, 6, 5, '#2b211a'); r(c, X + 6, Y + 10, 4, 3, '#e8862a'); r(c, X + 7, Y + 11, 2, 1, '#e9c46a'); r(c, X + 6, Y, 4, 3, '#5f6870');
   },
   kiln: (c, X, Y) => {
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 5, 10, 9, '#a5543a'); r(c, X + 4, Y + 3, 8, 2, '#a5543a'); r(c, X + 7, Y, 2, 3, '#7d7a76');
+    r(c, X + 3, Y + 5, 10, 9, '#a5543a'); r(c, X + 4, Y + 3, 8, 2, '#a5543a'); r(c, X + 7, Y, 2, 3, '#7d7a76');
     r(c, X + 5, Y + 9, 6, 4, '#2b211a'); r(c, X + 6, Y + 11, 4, 2, '#3f3226');
   },
   lightningrod: (c, X, Y) => {
@@ -637,7 +636,7 @@ const PLACED_ART = {
     r(c, X + 9, Y + 5, 1, 6, '#69aedb');
   },
   recycler: (c, X, Y) => {   // v41's recycler, drawn as a crock until now: a grey grinder with a hopper, a green mark and a gear
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 1, 10, 2, '#8d939a'); r(c, X + 5, Y + 3, 6, 1, '#5f6870');
+    r(c, X + 3, Y + 1, 10, 2, '#8d939a'); r(c, X + 5, Y + 3, 6, 1, '#5f6870');
     r(c, X + 2, Y + 4, 12, 10, '#b8bec6'); r(c, X + 2, Y + 4, 12, 1, '#5f6870'); r(c, X + 2, Y + 13, 12, 1, '#3f4850');
     r(c, X + 4, Y + 6, 3, 3, '#7fcf6a'); r(c, X + 5, Y + 7, 1, 1, '#b0ec98'); r(c, X + 9, Y + 7, 4, 4, '#e9b44c'); r(c, X + 10, Y + 8, 2, 2, '#2b211a');
   },
@@ -655,13 +654,13 @@ const PLACED_ART = {
 // 145: keepsakes from special orders (data/orders.js MARK_DECOR).
 Object.assign(PLACED_ART, {
   skep: (c, X, Y) => {   // a domed straw hive on a flat stone, a bee at the door
-    r(c, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.25)'); r(c, X + 3, Y + 12, 10, 2, '#8d8a84');
+    r(c, X + 3, Y + 12, 10, 2, '#8d8a84');
     r(c, X + 4, Y + 5, 8, 7, '#d9b25c'); r(c, X + 5, Y + 3, 6, 2, '#d9b25c'); r(c, X + 6, Y + 2, 4, 1, '#c99a42');
     [6, 8, 10].forEach((y) => r(c, X + 4, Y + y, 8, 1, '#b8873a')); r(c, X + 7, Y + 10, 2, 2, '#3f3226');
     if (blink(700)) r(c, X + 11, Y + 8, 1, 1, '#2b211a');
   },
   bench: (c, X, Y) => {   // a hardwood bench, side on
-    r(c, X + 1, Y + 14, 14, 1, 'rgba(0,0,0,.25)'); r(c, X + 1, Y + 4, 14, 2, '#6e4626'); r(c, X + 1, Y + 4, 14, 1, '#8a5a32');
+    r(c, X + 1, Y + 4, 14, 2, '#6e4626'); r(c, X + 1, Y + 4, 14, 1, '#8a5a32');
     r(c, X + 1, Y + 9, 14, 2, '#7a4a2a'); r(c, X + 1, Y + 9, 14, 1, '#a5753f'); r(c, X + 2, Y + 6, 2, 3, '#5c371e'); r(c, X + 12, Y + 6, 2, 3, '#5c371e');
     r(c, X + 2, Y + 11, 2, 3, '#5c371e'); r(c, X + 12, Y + 11, 2, 3, '#5c371e');
   },
@@ -680,7 +679,7 @@ Object.assign(PLACED_ART, {
     r(c, X + 4, Y + 8, 8, 1, '#7a4a2a'); r(c, X + 5, Y + 6, 2, 2, '#c0443a'); r(c, X + 7, Y + 5, 2, 3, '#e9c46a'); r(c, X + 9, Y + 6, 2, 2, '#7a5aa8'); r(c, X + 8, Y + 4, 1, 1, '#5da34a');
   },
   modelboat: (c, X, Y) => {   // a little hull and sail on a stand
-    r(c, X + 3, Y + 14, 10, 1, 'rgba(0,0,0,.25)'); r(c, X + 4, Y + 12, 8, 2, '#6e4626'); r(c, X + 7, Y + 10, 2, 2, '#5c371e');
+    r(c, X + 4, Y + 12, 8, 2, '#6e4626'); r(c, X + 7, Y + 10, 2, 2, '#5c371e');
     r(c, X + 2, Y + 8, 12, 2, '#3d6a8f'); r(c, X + 3, Y + 10, 10, 1, '#2a4a66'); r(c, X + 7, Y + 1, 1, 7, '#5c371e');
     r(c, X + 8, Y + 2, 4, 5, '#f4ead2'); r(c, X + 4, Y + 3, 3, 4, '#efe1bd');
   },
@@ -692,7 +691,6 @@ export const PLACED_KINDS = Object.keys(PLACED_ART);   // for tests/asset-covera
 const PLACED_LIVE = {
   skep: (c, X, Y) => { if (blink(700)) r(c, X + 12, Y + 6, 1, 1, '#2b211a'); },   // 145: a bee comes to look
   beebox: (c, X, Y) => { if (blink(300)) r(c, X + 13, Y + 2, 1, 1, '#2b211a'); },
-  smoker: (c, X, Y) => { if (blink(500)) r(c, X + 6, Y - 2, 2, 2, 'rgba(220,220,220,.6)'); },
   incubator: (c, X, Y, st) => {
     if (st?.item) r(c, X + 6, Y + 5, 4, 3, st.item === 'mossegg' ? '#7fae5c' : st.item === 'duckegg' ? '#e6e8d8' : st.item === 'bigegg' ? '#e3d6c4' : '#f1e3c8');
     if (blink(600)) r(c, X + 11, Y + 9, 2, 2, '#e8862a');
@@ -724,8 +722,9 @@ function workingFx(c, X, Y, kind) {
   for (let i = 0; i < 2; i++) { const k = (t * 0.6 + seed + i / 2) % 1; puff(c, X + tx + Math.round(Math.sin(t * 1.5 + i * 3) * 1.5), Y + ty - 1 - Math.round(k * 10), 1 + Math.round(k * 3), '240,240,236', 0.55 * (1 - k)); }   // steam
 }
 
-export function drawPlaced(c, X, Y, kind, state) {
-  const P = PLACED_SHEET, i = P.order.indexOf(kind);
+// lit: 298: alight, for what can burn (its <kind>.lit frame).
+export function drawPlaced(c, X, Y, kind, state, lit = false) {
+  const P = PLACED_SHEET, at = lit ? P.order.indexOf(`${kind}.lit`) : -1, i = at < 0 ? P.order.indexOf(kind) : at;
   if (i >= 0 && ready(P.sheet)) {   // v84: from the placed sheet once it has loaded
     c.drawImage(sheet(P.sheet).img, i * P.w, 0, P.w, P.h, X + P.origin[0], Y + P.origin[1], P.w, P.h);
     PLACED_LIVE[kind]?.(c, X, Y, state);

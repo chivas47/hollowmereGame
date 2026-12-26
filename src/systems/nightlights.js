@@ -8,10 +8,9 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addEntities, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { PLACEABLES } from '../data/crafting.js';
 import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
-import { parsePlaceKey } from './world.js';
+import { placedLights } from './placeables.js';
 import { floatLights } from './traditions.js';
 import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
@@ -39,18 +38,15 @@ function litBuildings() {
 }
 const lampsHere = () => N.lamps[mapNow()] || [];
 
-// Every light outside right now: { x, y, r (px), rgb, flick, rate }. Empty by day and indoors.
+// Every light outside right now: { x, y, r (px), rgb, flick, rate }. Empty by day and in a room.
 export function outdoorLights() {
-  if (!outdoors() || !night()) return [];
+  const glass = MAPS[mapNow()]?.base === 'greenhouse';   // 298: dark through its glass, lit by what you placed in it
+  if (!(outdoors() || glass) || !night()) return [];
   const one = (x, y, kind) => ({ x, y, r: kind.r * T, rgb: kind.rgb, flick: kind.flick, rate: kind.rate });
-  const out = litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, N.window)));
+  const out = glass ? [] : litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, N.window)));
   for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    if (!PLACEABLES[p.kind]?.glow) continue;   // 137c: the paper lantern too
-    const at = parsePlaceKey(k);
-    if (at.map === mapNow()) out.push(one(at.x * T + 8, at.y * T + 6, N.lantern));
-  }
-  for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
+  for (const l of placedLights()) out.push(one(l.x, l.y, l.fire ? N.fire : N.lantern));   // 137c: either lantern; 298: a machine's fire
+  if (!glass) for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
   return out;
 }
 // Each lifts the dark round it (N.cut) and glows warm over it, as strongly as the night is dark.

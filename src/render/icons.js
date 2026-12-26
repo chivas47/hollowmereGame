@@ -76,7 +76,7 @@ export function drawIcon(g, kind, sel) {
       const k = 16 / (16 + d.tall);
       g.save(); g.translate(8 - 8 * k, 0); g.scale(k, k); drawPlaced(g, 0, d.tall, sel, null); g.restore(); return;
     }
-    if (d) return drawPlaced(g, 0, 0, sel, null);
+    if (d) return drawPlaced(g, 0, 0, sel, null, true);   // 298: a lantern or a furnace shows itself alight
     r(g, 2, 6, 12, 8, '#8a5a32'); r(g, 2, 6, 12, 1, '#a5753f'); r(g, 2, 9, 12, 1, '#6e4626'); r(g, 7, 6, 2, 8, '#6e4626');   // empty crate
     return;
   }

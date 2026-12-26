@@ -48,9 +48,10 @@ def people_pages(make):
             with open(p, 'wb') as f: f.write(b)
 
 def build(resized=False):
-    import people, monsters, guardian_sheet, building_sheet   # here, as they read the art when loaded: after it is tidied
+    import people, monsters, guardian_sheet, building_sheet, placed   # here, as they read the art when loaded: after it is tidied
     kept = people.refit()
     people_pages(people.P.build); monsters.build('assets/sprites/monsters.png'); guardian_sheet.build(); building_sheet.build()
+    placed.sizes()   # 298
     if kept: print('kept as painted by hand:', ', '.join(kept))
     sizes(resized)
 

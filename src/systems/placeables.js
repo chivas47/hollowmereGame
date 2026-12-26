@@ -5,22 +5,23 @@
 // systems/trees.js and systems/clearing.js; alder cones are planted by clearing.js.
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { dayEnd } from '../core/time.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addEntities } from '../core/registry.js';
+import { addInteraction, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { COOP, BARN, GREENHOUSE, STABLE } from '../data/upgrades.js';
-import { houseWindowsFor } from '../data/atmosphere.js';
-import { drawPlaced, drawGlow } from '../render/sprites.js';
+import { houseWindowsFor, NIGHT_LIGHTS } from '../data/atmosphere.js';
+import { PLACED_SIZES } from '../data/placedSizes.js';
+import { drawPlaced } from '../render/sprites.js';
 import { drawStatue, statueTall } from '../render/statues.js';
-import { views } from '../render/views.js';
+import { views, visible } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { soilOf, placeKey, parsePlaceKey, playerTile } from './world.js';
 import { PressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
 
+const EDGE = 4 * T;   // px past the view an object is still drawn: it, or its shadow, may reach in
 const SELF_DRAWN = new Set(['tree', 'fence', 'gate', 'floor', 'furniture']);
 // Furniture goes in the farmhouse on its floor ('h'); everything else on farm grass or greenhouse beds ('g').
 const INDOORS = new Set(['house', 'shed', 'attic']);   // v172: the attic   // floors ('h') rather than grass
@@ -189,34 +190,39 @@ addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
   return true;
 });
 
-addLayer(20, (c) => {
+// 298: whether a placed object is alight: a lantern after dark, a fire while its machine is at work.
+export function alight(p) {
+  const d = PLACEABLES[p.kind];
+  return d?.glow ? G.S.time >= NIGHT_LIGHTS.from : !!d?.fire && !!p.item && p.nights > 0;
+}
+// What is alight on this map: [{ x, y (px), fire }]. The light is at its foot, so it throws no shadow of its own.
+// systems/nightlights.js lights the ground outdoors and in the greenhouse with them, systems/indoors.js a room.
+export function placedLights() {
+  const out = [];
   for (const [k, p] of Object.entries(G.S.placed)) {
+    if (!alight(p)) continue;
     const { map, x, y } = parsePlaceKey(k);
-    if (map !== mapNow() || SELF_DRAWN.has(PLACEABLES[p.kind].kind) || PLACEABLES[p.kind].boss) continue;
-    drawPlaced(c, x * T, y * T, p.kind, PLACEABLES[p.kind].kind === 'machine' ? p : null);
-  }
-});
-
-// 143, 297: a guardian's statue stands taller than its tile, so it is sorted with everyone, and see-through while it hides a farmer.
-addEntities(() => {
-  const here = mapNow(), out = [];
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    const boss = PLACEABLES[p.kind].boss, at = boss && parsePlaceKey(k);
-    if (!at || at.map !== here) continue;
-    const X = at.x * T, Y = at.y * T, tall = statueTall(boss), foot = Y + 14;
-    const hid = views().some((v) => v.map === here && Math.abs(v.farmer.x - X - 8) < 16 && v.farmer.y < foot && v.farmer.y > foot - tall);
-    out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: (c) => { c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; drawStatue(c, X, Y, boss); c.restore(); } });
+    if (map === mapNow()) out.push({ x: x * T + 8, y: y * T + 10, fire: !!PLACEABLES[p.kind].fire });
   }
   return out;
-});
+}
 
-// Lanterns glow after 6 pm.
-addLayer(97, (c) => {
-  if (!soilOf(mapNow()) || G.S.time < 18 * 60) return;
-  const a = Math.min(0.55, (G.S.time - 18 * 60) / (dayEnd() - 18 * 60) + 0.2);
+// 298: what is placed stands: it is sorted with everyone and casts a shadow as big as its art (data/placedSizes.js),
+// as a guardian's statue does (143, 297), which is tall enough to go see-through while it hides a farmer.
+addEntities(() => {
+  const here = mapNow(), v = visible(), out = [];
   for (const [k, p] of Object.entries(G.S.placed)) {
-    const { map, x, y } = parsePlaceKey(k);
-    if (!PLACEABLES[p.kind]?.glow || map !== mapNow()) continue;   // 137c: any lantern
-    drawGlow(c, x * T, y * T, a);
+    const d = PLACEABLES[p.kind];
+    if (SELF_DRAWN.has(d.kind)) continue;
+    const { map, x, y } = parsePlaceKey(k), X = x * T, Y = y * T, foot = Y + 14;
+    if (map !== here || X < v.x - EDGE || X > v.x + v.w + EDGE || Y < v.y - EDGE || Y > v.y + v.h + EDGE) continue;
+    if (d.boss) {
+      const tall = statueTall(d.boss), hid = views().some((w) => w.map === here && Math.abs(w.farmer.x - X - 8) < 16 && w.farmer.y < foot && w.farmer.y > foot - tall);
+      out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: (c) => { c.save(); if (hid) c.globalAlpha *= SEE_THROUGH; drawStatue(c, X, Y, d.boss); c.restore(); } });
+      continue;
+    }
+    const [w, h] = PLACED_SIZES[p.kind] || [12, 14];
+    out.push({ y: foot, shadow: { x: X + 8, y: foot, w, h, a: 1 }, draw: (c) => drawPlaced(c, X, Y, p.kind, d.kind === 'machine' ? p : null, alight(p)) });
   }
+  return out;
 });
