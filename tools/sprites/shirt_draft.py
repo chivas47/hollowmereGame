@@ -89,8 +89,8 @@ def draw(s, im, view, dy, seated):
         for x, y in cloth:   # the cuffs
             if (x, y + 1) in hand and (x, y) in arm: put((x, y), s['cuff'])
     if facing:
-        for i, row in enumerate(s['front' if view == 'down' else 'back']):
-            y = n + i if i < 5 else w + i - 5
+        rows = s['front' if view == 'down' else 'back']
+        for i, (y, row) in [*((y - n, (y, row)) for y, row in OUTFITS.torso(rows, n, w)), *((i, (w + i - 5, row)) for i, row in enumerate(rows[5:], 5))]:
             if seated and i >= (6 if long else 5): continue   # sitting, the hem is under the lap
             for x, letter in enumerate(row, 7):
                 if (x, y) in cloth or (i >= 5 and pt.get((x, y)) in (('pants', 'ink', 'shoes') if long else ('pants',))) or (i < 2 and pt.get((x, y)) == 'skin'): put((x, y), letter)

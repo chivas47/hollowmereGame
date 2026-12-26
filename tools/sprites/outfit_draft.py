@@ -34,6 +34,19 @@ def ramp(cols, t):
 
 NECK = 23   # the stand's first row below the chin: above it nothing is clothing (the split reads some hair as shirt)
 
+# 310: a torso is five rows from the collar to the waist, but on the walk's steps, facing you or away, it is four: the head
+# comes down a row and the hips stay, so the lifted foot can clear the ground by two.
+TORSO = 5
+def torso(rows, n, w):
+    """[(y, row)] a garment's rows from the collar (n) to the waist (w). On a short torso the row most like the one above
+    it goes, never the first or the last, nor one with a paint no other row has, so a belt, a buckle or a collar never
+    blinks as you walk."""
+    rows = list(rows[:TORSO])
+    if len(rows) == TORSO and w - n == TORSO - 1:
+        own = lambda i: bool(set(rows[i]) - set(''.join(rows[:i] + rows[i + 1:])))
+        rows.pop(min(range(1, TORSO - 1), key=lambda i: (own(i), sum(a != b for a, b in zip(rows[i].ljust(10), rows[i - 1].ljust(10))))))
+    return [(n + i, row) for i, row in enumerate(rows)]
+
 def parts(im, view, dy=0):
     return {q: k for q, (k, _) in P.split_frame(im, view, 0).items() if k not in ('shirt', 'pants') or q[1] >= NECK + dy}
 
@@ -62,6 +75,7 @@ def skirt(im, pt, cols, view, seated, depth=None, gap=(), pleats=True, stripe=No
     body = [q for q, k in pt.items() if k in ('pants', 'shirt', 'ink', 'skin') and q[1] >= w - 1]
     for y in range(w, h + 1):
         row = [x for x, yy in body if yy == y] or [x for x, yy in body if yy == y - 1]
+        if view in ('down', 'up') and not seated: row = [x for x, yy in body if w <= yy <= y]   # 310: the hem hangs whole over a lifted foot
         if not row: continue
         f = 1 if (y == h and not seated) else 0
         x0, x1 = min(row) - f, max(row) + f

@@ -41,7 +41,7 @@ export function orderGreenhouse() {
 export function enterGreenhouse() {
   const i = GREENHOUSE.inside;
   placePlayer('greenhouse', i.x, i.y, i.dir);
-  G.keys = {}; G.swing = null;
+  G.swing = null;
   emit('map:changed', 'greenhouse');
   notify('Greenhouse');
   changed();
