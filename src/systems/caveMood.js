@@ -6,11 +6,12 @@ import { addLayer, addUpdater } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
 import { moodOf } from '../data/caveMood.js';
+import { ROOM_PICTURES } from '../data/roomPictures.js';
 import { visible } from '../render/views.js';
 
 const motes = [];
 let look = null, clock = 0, fresh = true;   // fresh: the air is filled at once on arrival, not over the first seconds
-const here = () => { const m = MAPS[mapNow()]; return m?.base === 'cave' ? moodOf(m.theme) : null; };
+const here = () => { const id = mapNow(), m = MAPS[id]; return ROOM_PICTURES[id]?.air || (m?.base === 'cave' ? moodOf(m.theme) : null); };   // 304: a painted room's own
 on('map:changed', () => { motes.length = 0; fresh = true; });
 on('world:changed', () => { const m = MAPS[mapNow()]; if (m?.theme !== look) { motes.length = 0; look = m?.theme; fresh = true; } });
 
@@ -46,7 +47,9 @@ addUpdater((dt) => { if (mapNow() && !G.paused) updateMotes(dt); });
 function drawMotes(c, glow) {
   const M = here();
   if (!M?.motes || !!M.motes.glow !== glow) return;
+  const B = M.within;
   for (const m of motes) {
+    if (B && (m.x < B[0] || m.y < B[1] || m.x > B[2] || m.y > B[3])) continue;   // 304: none past a painted room's walls
     const fade = Math.min(1, m.t / 0.6, (m.life - m.t) / 0.6);
     if (M.motes.kind === 'twinkle') {   // a point swelling to a small star and back
       const k = Math.sin(Math.PI * m.t / m.life);

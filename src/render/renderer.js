@@ -36,6 +36,7 @@ import { seaSteps, isSea } from './sea.js';   // 210, 233
 import { pondSteps, isPond } from './ponds.js';   // 227
 import { drawRidges, sandGround } from './dunesLand.js';
 import { roomFloor, roomWall } from './sunVault.js';   // 273
+import { pictured, drawRoomPicture } from './roomPictures.js';   // 304
 import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
@@ -83,6 +84,7 @@ function* paint(g, mapId, season, area) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
   let tiles = area?.more;
   if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
+  if (pictured(mapId)) { drawRoomPicture(g, mapId); paintPools(g, mapId, area ? tiles : null); (map.objects || []).forEach((o) => drawBuilding(g, { ...PAL[season], season }, o)); return; }   // 304: one whole picture
   let n = 0;
   const pause = () => ++n % 24 === 0;
   const { p, sheetGround } = yield* paintGround(g, mapId, season, area ? tiles : null);

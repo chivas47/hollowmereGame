@@ -63,24 +63,31 @@ export function castsOf(s, lights, darks) {
   return out.length > SHADOW.most ? out.slice(0, SHADOW.most) : out;
 }
 
+// 304: what stands in a room without ever moving, though it is drawn among everyone (systems/roomPictures.js): fn() -> its
+// casters. They count as the picture's own, so their pools are painted into it and the shadows lamps throw from them are
+// laid once, not worked out each frame. Say world:changed with the map's id when they change.
+const standing = new Map();
+export const addStanding = (mapId, fn) => standing.set(mapId, fn);
+
 // The casters painted into map's picture on tiles (a list of [x, y]; null: the whole map): its trees, rocks and
 // set-pieces (a piece stands on its bottom row's tiles), read straight off its grid.
-function castersOn(map, tiles) {
-  const table = tileCastersOf(map), grid = map?.grid, out = [];
+function castersOn(mapId, tiles) {
+  const map = MAPS[mapId], table = tileCastersOf(map), grid = map?.grid, out = [];
   if (!grid) return out;
   const one = (tx, ty) => { const k = table?.[grid[ty]?.[tx]]; if (k) out.push({ x: tx * T + 8, y: ty * T + k.dy, w: k.w, h: k.h, sw: k.sw, sh: k.sh, a: 1, still: true }); };
   if (tiles) for (const [tx, ty] of tiles) one(tx, ty);
   else for (let ty = 0; ty < grid.length; ty++) for (let tx = 0; tx < grid[ty].length; tx++) one(tx, ty);
   const only = tiles && new Set(tiles.map(([x, y]) => x + ',' + y));
   for (const p of map.pieces || []) if (!only || only.has(`${p.x + Math.floor(p.w / 2)},${p.y + p.h - 1}`)) out.push({ ...pieceCaster(p, T), a: 1 });
+  for (const s of standing.get(mapId)?.() || []) out.push({ ...s, sw: s.w, sh: s.h, still: true });
   return out;
 }
 // The casters of map mapId's picture, kept until its grid changes (for the shadows lights throw from them).
-export const stillCasters = (mapId) => memoGrid(mapId, 'casters', () => castersOn(MAPS[mapId], null));
+export const stillCasters = (mapId) => memoGrid(mapId, 'casters', () => castersOn(mapId, null));
 // Paints the pools of the casters on tiles (null: the whole map) into map mapId's picture g, under their art
 // (render/renderer.js paint, and its patch of a few tiles: read from the grid as it is now).
 export function paintPools(g, mapId, tiles) {
-  for (const s of castersOn(MAPS[mapId], tiles)) drawPool(g, s);
+  for (const s of castersOn(mapId, tiles)) drawPool(g, s);
 }
 
 // What still casters throw from lights that never move is the same every frame: it is laid once on a canvas as large as

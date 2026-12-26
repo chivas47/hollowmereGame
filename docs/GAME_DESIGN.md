@@ -347,7 +347,7 @@ Bram's Carpentry moves any building for free: back on the farm, choose the spot 
 | Fortune statue (v169) | 1,000,000 | none | 1 by 2 | On a neighbour's birthday morning it holds something they love (the first of their loved gifts); Use takes it | Statue of Endless Fortune |
 
 - Home charm (crafted: 1 hardwood, 1 honey, 20 fiber; Stardew's farm warp totem): use it from the kit anywhere to go home. Used up.
-- Farm cave: opens once the farm has shipped 25,000g in all (Stardew's trigger; older saves count the gold they hold). The first visit offers fruit bats (up to 3 fruit of any tree, 60% each, every morning) or six mushroom logs (a Hollow cap each, 50%, every morning). The choice is for good. Stardew's mushroom cave grows several kinds; we have one.
+- Farm cave: opens once the farm has shipped 25,000g in all (Stardew's trigger; older saves count the gold they hold). The first visit offers fruit bats (up to 3 fruit of any tree, 60% each, every morning) or six mushroom logs (a Hollow cap each, 50%, every morning). The choice is for good. Stardew's mushroom cave grows several kinds; we have one. 304: the logs stand on the cave floor once chosen, one bearing for each mushroom in the crate.
 
 ## Materials from Bram (v29)
 
@@ -1555,6 +1555,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 - 21 by 6 beds (126 tiles). Crops planted inside ignore seasons and never wither. A trough by the door refills the can.
 - Seeds are still only sold in season, so stock up before winter. Sprinklers, machines and lanterns can be placed on untilled beds.
 - Stardew counterpart: the bought greenhouse (35,000g, no materials).
+- 304: the row along the north wall is a potting bench and each corner holds a potted tree or fern: nobody walks there. The beds, the trough and the door have not moved.
 
 ### Ice fishing
 
@@ -2259,7 +2260,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 
 - Finds: 0.3% per gather of that skill's book; chests from strength 20 hold the primer or a power book. A power book already read can only be sold (500g); skill books sell for 100g, the primer 200g.
 - Mastery (Stardew: all skills at 10, then 10,000 to 100,000 mastery XP): all six skills at 10 (food buffs do not count); mastery XP at 2,070, 5,170, 9,300, 14,500, 20,700 and 28,000 (Stardew's scaled, plus a sixth level for our sixth skill).
-- The shrine (Stardew's mastery cave): a stone door in the Wilds west of the Hollow, sealed until mastery opens. Each mastery level claims one skill's perk at its pedestal:
+- The shrine (Stardew's mastery cave): a stone door in the Wilds west of the Hollow, sealed until mastery opens. A pedestal's sign lights in its skill's colour once claimed (304). Each mastery level claims one skill's perk at its pedestal:
 
 | Skill | Perk |
 |---|---|
