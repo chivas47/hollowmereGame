@@ -3,6 +3,7 @@
 # the builder keeps only what the extra adds. Rows (EXTRAS order in src/data/people.js): glasses, glasses-square,
 # sunglasses, monocle, scarf; drafted one at a time, each once Nuno approves the one before.
 #   python3 tools/sprites/extras_draft.py [art/person3/extras.png] [--force]
+#   python3 tools/sprites/extras_draft.py --only hoops,beads     326: draws these rows again, every other row as it is
 # Drafting only: the game never reads this script. Rerunning it overwrites Nuno's painting, so it refuses an existing
 # file unless --force is given.
 import os, sys
@@ -14,54 +15,47 @@ VIEWS = ['down', 'up', 'right', 'left']
 ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant', 'beads', 'satchel']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
-    'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
-                'P': (80, 78, 254)},   # Nuno's colours: black frames, brown corners, lens glass light to shaded, the iris
-    'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
-                       'P': (80, 78, 254)},   # Nuno's colours again: black frames, brown inlays, the same lens glass
+    'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
+    'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
     'sunglasses': {'K': (0, 0, 0), 'D': (40, 44, 60), 'd': (66, 74, 98), 'w': (196, 214, 236)},   # black frames, smoked
                                                                      # lenses lighter toward the bottom, a sky glint
-    'monocle': {'K': (0, 0, 0), 'B': (96, 44, 17), 'g': (233, 240, 248), 'G': (177, 193, 209), 'q': (104, 129, 145),
-                'P': (80, 78, 254)},   # the round glasses' colours: black rim, brown inlay and chain links, the same glass
+    'monocle': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
     'scarf': {'O': (40, 40, 40), 'D': (140, 40, 40), 'M': (196, 64, 56), 'L': (236, 108, 88), 's': (248, 220, 160)},
               # a red wool scarf with cream stripes on its tail; the game recolours the cloth like a hat
     'studs': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold, a lit bead over its shade
-    'drops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (130, 224, 255), 'E': (36, 110, 196)},
-              # a gold hook and link, a blue gem lit at its top
+    'drops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'c': (150, 104, 30)},
+              # a hook and link, a gem lit at its top. 326: every jewel is drawn in these shades alone, so all of it takes the colour picked
     'hoops': {'g': (255, 244, 180), 'G': (232, 176, 48), 'c': (150, 104, 30)},   # gold lit at the lobe, shaded at the bottom
     'chain': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold links, lit and shaded in turn
-    'pendant': {'g': (255, 244, 180), 'G': (232, 176, 48), 'e': (255, 128, 136), 'E': (176, 28, 52)},
-                # the chain's gold, a ruby lit top left (an emerald sank into the teal shirt)
-    'beads': {'a': (224, 72, 72), 'b': (250, 238, 214), 'c': (64, 124, 220)},   # painted wooden beads: red, cream, blue
+    'pendant': {'g': (255, 244, 180), 'G': (232, 176, 48), 'c': (150, 104, 30)},
+                # the chain's shades, a stone lit top left
+    'beads': {'G': (232, 176, 48), 'b': (250, 238, 214), 'c': (150, 104, 30)},   # wooden beads: the colour picked, its shade, and plain cream between
     'satchel': {'D': (88, 54, 28), 'M': (146, 94, 48), 'L': (196, 136, 72), 'y': (232, 196, 80)},
                 # tan leather, dark seams, a brass buckle; the game recolours the leather like a hat
 }
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
 GRIDS = {
-    'glasses': {   # Nuno's own (December 2026): thick black frames with brown corners, pale glass lenses over the eyes with
-                   # the iris showing through, a black bridge, the bottom rim running out to the jaw
-        'down': (18, 5, ['..KBK....KBK..',
-                         '.KGggK..KggGK.',
-                         '.KggPKKKKPggK.',
-                         '.KqGGK..KGGqK.',
-                         'KKKKB....BKKKK']),
-        'right': (17, 10, ['....KKKK.',
-                           'KKKKggggK',
-                           '...KgGPPK',
-                           '...KGGqqK',
-                           '....KKKK.']),
+    'glasses': {   # Nuno's black frames with brown corners. 326: a frame only, fitted to the eye (columns 8 to 10 and 13 to
+                   # 15, rows 19 and 20), so whichever eye the player picked is the one behind it
+        'down': (18, 7, ['.BKK..KKB.',
+                         'K...KK...K',
+                         'K........K',
+                         '.KKK..KKK.']),
+        'right': (18, 10, ['.....KKB.',
+                           'KKKKK...K',
+                           '....K...K',
+                           '.....KKK.']),
     },
-    'glasses-square': {   # Nuno's own (December 2026): heavy black squares, brown inlays on the top and bottom rims,
-                          # the pale glass with the iris showing, a black bridge
-        'down': (18, 5, ['KKBBKK..KKBBKK',
-                         'KGgggK..KgggGK',
-                         'KgggPKKKKPgggK',
-                         'KqGGGK..KGGGqK',
-                         'KKKKBK..KBKKKK']),
+    'glasses-square': {   # Nuno's heavy black squares with brown inlays; 326: a frame only, as the round ones, with
+                          # square corners and a rim on both sides of the nose
+        'down': (18, 7, ['KBBK..KBBK',
+                         'K...KK...K',
+                         'K...KK...K',
+                         'KKKK..KKKK']),
         'right': (18, 10, ['....KKBKK',
-                           'KKKKKggGK',
-                           '....KgPPK',
-                           '....KGGqK',
+                           'KKKKK...K',
+                           '....K...K',
                            '....KKKKK']),
     },
     'sunglasses': {   # aviators: a straight top bar that doubles as the bridge, lenses dropping to a rounded point,
@@ -77,22 +71,21 @@ GRIDS = {
                            '....KdddK',
                            '.....KKK.']),
     },
-    'monocle': {   # one lens of the round glasses over the right eye, no bridge or arm, a short chain off its bottom
-                   # corner; facing left mirrors it onto the other eye, like the hair partings
-        'down': (18, 5, ['..KBK.',
-                         '.KGggK',
-                         '.KggPK',
-                         '.KqGGK',
-                         '.KKKB.',
-                         'B.....',
-                         'K.....']),
-        'right': (17, 12, ['..KKKK.',
-                           '.KggggK',
-                           '.KgGPPK',
-                           '.KGGqqK',
-                           '..KKKK.',
-                           '.B.....',
-                           'K......']),
+    'monocle': {   # one round lens over the farmer's right eye, no bridge or arm, a short chain off its bottom corner; the
+                   # head hides it from the left (326), so that view has none
+        'down': (18, 6, ['..KKB.',
+                         '.K...K',
+                         '.K...K',
+                         '..KKK.',
+                         '.B....',
+                         '.K....']),
+        'right': (18, 13, ['..BKK.',
+                           '.K...K',
+                           '.K...K',
+                           '..KKK.',
+                           '.B....',
+                           'K.....']),
+        'left': None,
     },
     'scarf': {   # a snug roll round the neck under the chin, one striped tail with a fringe hanging down the chest;
                  # no outline, the dark shade edges it so it sits on the shirt instead of covering it
@@ -127,23 +120,23 @@ GRIDS = {
     'drops': {   # a gold hook through each lobe, a link, then a teardrop gem hanging to the jaw line
         'down': (20, 5, ['g............g',
                          'G............G',
-                         'e............e',
-                         'E............E']),
+                         'g............g',
+                         'c............c']),
         'up': (20, 5, ['g............g',
                        'G............G',
-                       'e............e',
-                       'E............E']),
-        'right': (20, 9, ['g', 'G', 'e', 'E']),
+                       'g............g',
+                       'c............c']),
+        'right': (20, 9, ['g', 'G', 'g', 'c']),
     },
-    'hoops': {   # a round gold ring through each lobe, open in the middle so the skin or hair shows through
-        'down': (20, 4, ['.g............g.',
-                         'G.G..........G.G',
-                         'G.G..........G.G',
-                         '.c............c.']),
-        'up': (20, 4, ['.g............g.',
-                       'G.G..........G.G',
-                       'G.G..........G.G',
-                       '.c............c.']),
+    'hoops': {   # a round ring through each lobe, open in the middle; 326: drawn in against the jaw, so it hangs from the ear
+        'down': (20, 5, ['.g..........g.',
+                         'G.G........G.G',
+                         'G.G........G.G',
+                         '.c..........c.']),
+        'up': (20, 5, ['.g..........g.',
+                       'G.G........G.G',
+                       'G.G........G.G',
+                       '.c..........c.']),
         'right': (20, 8, ['.g.', 'G.G', 'G.G', '.c.']),
     },
     'chain': {   # a fine gold chain round the neck, dipping in a U on the chest; links alternate lit and shaded
@@ -159,23 +152,23 @@ GRIDS = {
         'down': (23, 8, ['g......G',
                          '.G....g.',
                          '..gGgG..',
-                         '...eE...',
-                         '...EE...']),
+                         '...gG...',
+                         '...Gc...']),
         'up': (23, 8, ['gGgGgGgG']),
         'right': (23, 11, ['gG...',
                            '..gG.',
                            '....g',
-                           '....e',
-                           '....E']),
+                           '....G',
+                           '....c']),
     },
     'beads': {   # a string of painted beads, wider and fuller than the chain, colours in turn
-        'down': (23, 7, ['a........a',
+        'down': (23, 7, ['G........G',
                          '.b......b.',
-                         '..cbaabc..']),
-        'up': (23, 7, ['abcbaabcba']),
-        'right': (23, 11, ['ab...',
+                         '..cbGGbc..']),
+        'up': (23, 7, ['GbcbGGbcbG']),
+        'right': (23, 11, ['Gb...',
                            '..cb.',
-                           '....a']),
+                           '....G']),
     },
     'satchel': {   # a leather bag hanging at the left hip, out past the body's edge, on a 2-pixel strap running from
                    # the right shoulder across the chest (dark leather, lit along its top edge so it shows on any shirt)
@@ -211,7 +204,7 @@ GRIDS = {
 
 def grid_px(name, view):
     g, ink = GRIDS[name], COLOURS[name]
-    spec = g.get('right' if view == 'left' else view)
+    spec = g[view] if view in g else g.get('right' if view == 'left' else view)
     if not spec: return {}
     y0, x0, rows = spec
     out = {}
@@ -220,19 +213,21 @@ def grid_px(name, view):
             if ch != '.': out[(22 - (x0 + i) if view == 'left' else x0 + i, y0 + j)] = ink[ch]
     return out
 
-def build(path, force=False):
-    if os.path.exists(path) and not force:
+def build(path, force=False, only=()):
+    if os.path.exists(path) and not force and not only:
         sys.exit(f'{path} exists (Nuno may have painted it): pass --force to overwrite')
     hair = Image.open(os.path.join(ROOT, 'art', 'person3', 'hair.png')).convert('RGBA')
-    sheet = Image.new('RGBA', (W * 4, H * len(ROWS)))
+    sheet = Image.open(path).convert('RGBA') if only else Image.new('RGBA', (W * 4, H * len(ROWS)))
     for r, name in enumerate(ROWS):
+        if only and name not in only: continue
         for v, view in enumerate(VIEWS):
             cell = hair.crop((v * W, H, v * W + W, 2 * H))   # the short hair
             for q, c in grid_px(name, view).items(): cell.putpixel(q, c + (255,))
-            sheet.alpha_composite(cell, (v * W, r * H))
+            sheet.paste(cell, (v * W, r * H))
     sheet.save(path)
 
 if __name__ == '__main__':
+    only = sys.argv.pop(sys.argv.index('--only') + 1).split(',') if '--only' in sys.argv else ()
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     os.chdir(ROOT)
-    build(args[0] if args else 'art/person3/extras.png', '--force' in sys.argv)
+    build(args[0] if args else 'art/person3/extras.png', '--force' in sys.argv, only)

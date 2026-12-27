@@ -1,0 +1,80 @@
+// 326: what a player picks in the farmer creator must show, and must not spoil what they picked before it. Read off the
+// built sheet (assets/sprites/person3-*.png), so art painted on an older head is caught here, not by a player.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+import { PERSON3 as P } from '../src/data/personSheet3.js';
+import { EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, GLASSES, EARRINGS, NECKLACES, HAIR_STYLES, HAIR_TONES } from '../src/data/people.js';
+
+function alphaOf(file) {   // { at(x, y): [r, g, b, a] } of a PNG as Pillow writes it (8 bits a channel or a palette)
+  const b = readFileSync(new URL(`../assets/sprites/${file}.png`, import.meta.url)); let o = 8, w, h, type, plte, trns; const idat = [];
+  while (o < b.length) {
+    const n = b.readUInt32BE(o), k = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n);
+    if (k === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); assert.equal(d[8], 8, 'bit depth'); type = d[9]; }
+    if (k === 'PLTE') plte = d; if (k === 'tRNS') trns = d; if (k === 'IDAT') idat.push(d);
+    o += n + 12;
+  }
+  const bpp = { 6: 4, 4: 2, 3: 1 }[type], raw = inflateSync(Buffer.concat(idat)), row = w * bpp, px = Buffer.alloc(h * row);
+  for (let y = 0; y < h; y++) for (let i = 0; i < row; i++) {
+    const f = raw[y * (row + 1)], v = raw[y * (row + 1) + 1 + i], l = i >= bpp ? px[y * row + i - bpp] : 0, u = y ? px[(y - 1) * row + i] : 0, c = y && i >= bpp ? px[(y - 1) * row + i - bpp] : 0;
+    const p = l + u - c, pl = Math.abs(p - l), pu = Math.abs(p - u), pc = Math.abs(p - c);
+    px[y * row + i] = v + [0, l, u, (l + u) >> 1, pl <= pu && pl <= pc ? l : pu <= pc ? u : c][f];
+  }
+  return (x, y) => { const i = y * row + x * bpp; return type === 3 ? [...plte.subarray(px[i] * 3, px[i] * 3 + 3), trns?.[px[i]] ?? 255] : type === 4 ? [px[i], px[i], px[i], px[i + 1]] : [...px.subarray(i, i + 4)]; };
+}
+const pages = P.pages.map(alphaOf);
+// { 'x,y': 'layer:colour' } a part paints on the farmer standing, its bands one over the other
+function painted(part, dir) {
+  const out = {};
+  P.layers.forEach((band, n) => {
+    const [name, layer] = band.split('|'); if (name !== part) return;
+    const at = pages[Math.floor(n / P.pageBands)], y0 = (n % P.pageBands) * P.h, x0 = P.dirs[dir] * P.steps * P.w;
+    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const c = at(x0 + x, y0 + y); if (c[3]) out[`${x},${y}`] = `${layer}:${c.slice(0, 3)}`; }
+  });
+  return out;
+}
+const VIEWS = ['down', 'left', 'right'], over = (...parts) => (dir) => JSON.stringify(Object.entries(Object.assign({}, ...parts.map((p) => painted(p, dir)))).sort());
+const isEye = (v) => v.startsWith('eye:') || v === 'ink:255,255,255' || v === 'ink:198,196,218';   // the iris and its white
+
+test('a mark never paints over an eye, whichever eye is picked', () => {
+  for (const m of Object.keys(MARKS)) for (const e of Object.keys(EYES)) for (const d of VIEWS) {
+    const eye = painted(`eyes:${e}`, d);
+    for (const q of Object.keys(painted(`mark:${m}`, d))) assert.ok(!eye[q] || !isEye(eye[q]), `${m} over ${e} eyes, facing ${d}, at ${q}`);
+  }
+});
+
+test('every face option shows from the front and from at least one side', () => {
+  for (const [kind, names] of Object.entries({ brows: BROWS, nose: NOSES, mouth: MOUTHS, face: FACES, mark: MARKS })) for (const k of Object.keys(names)) {
+    // only what changes the plain face counts: the mole was once painted in the jaw line's own shade
+    const n = VIEWS.map((d) => { const bare = { ...painted('body', d), ...painted('eyes:round', d) }; return Object.entries(painted(`${kind}:${k}`, d)).filter(([q, v]) => bare[q] !== v).length; });
+    assert.ok(n[0] && (n[1] || n[2]), `${kind}:${k} paints ${n}`);
+  }
+});
+
+test('the eye picked shows through every pair of glasses but sunglasses', () => {
+  for (const [g, [, extra]] of Object.entries(GLASSES)) for (const d of VIEWS) {
+    if (g === 'sun') continue;
+    const seen = Object.keys(EYES).map((e) => over(`eyes:${e}`, `extra:${extra}`)(d));
+    assert.equal(new Set(seen).size, seen.length, `${g}, facing ${d}: two eyes look the same`);
+  }
+  assert.deepEqual(painted('extra:monocle', 'left'), {}, 'the monocle is on the other eye');
+});
+
+test('the jewellery colour picked colours every piece', () => {
+  for (const k of [...Object.keys(EARRINGS), ...Object.keys(NECKLACES)]) for (const d of [...VIEWS, 'up']) {
+    const px = Object.values(painted(`jewel:${k}`, d)), tinted = px.filter((v) => v.startsWith('jewel:')).length;
+    assert.ok(px.length && tinted >= px.length / 2, `${k} facing ${d}: ${tinted} of ${px.length} take the colour`);
+    if (k !== 'beads') assert.equal(tinted, px.length, `${k} facing ${d}: all of it`);   // beads keep plain cream ones between
+  }
+});
+
+test('two-tone hair is one side of the head: all of it from the right, none from the left', () => {
+  assert.ok(HAIR_TONES.split);
+  for (const k of Object.keys(HAIR_STYLES)) {
+    const n = (part, d, layer) => Object.values(painted(part, d)).filter((v) => v.startsWith(`${layer}:`)).length;
+    const hair = (d) => n(`hair:${k}`, d, 'hair'), two = (d) => n(`tone:${k}~split`, d, 'hair2');
+    assert.equal(two('right'), hair('right'), k); assert.equal(two('left'), 0, k);
+    assert.ok(two('up') > 0 && two('up') < hair('up'), k);
+  }
+});

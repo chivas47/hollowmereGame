@@ -4,8 +4,8 @@
 #                             short hair, less that trim; by colour (hat_draft.HATS): its ramp is the hat (the look's
 #                             hat colour), its band's shades the band (the band colour), the rest ink.
 #   art/person3/extras.png    one extra, jewel or the satchel per row (extras_draft.ROWS), drawn the same way. Frames,
-#                             lenses, gems, buckles and the painted beads are kept as drawn (ink); a scarf's wool is the
-#                             scarf colour, gold the jewel colour, the satchel's leather the bag colour.
+#                             lenses, buckles and the cream beads are kept as drawn (ink); a scarf's wool is the
+#                             scarf colour, a jewel's gold the jewel colour, the satchel's leather the bag colour.
 #   art/person3/outfits/<name>.png   the farmer wearing it in every frame (body.png's layout): what differs from body.png.
 #                             Trims and buttons (cream, brass) are ink, bare skin is skin, the cloth its outfit's layer.
 #   art/person3/shirts/<name>.png    249: the same for a shirt (shirt_draft.SHIRTS): trims ink, the vest's sleeves a layer
@@ -32,7 +32,7 @@ EXTRA_PART = {'glasses': 'extra', 'glasses-square': 'extra', 'sunglasses': 'extr
               'studs': 'jewel', 'drops': 'jewel', 'hoops': 'jewel', 'chain': 'jewel', 'pendant': 'jewel', 'beads': 'jewel',
               'satchel': 'gear'}
 EXTRA_LAYER = {'scarf': ('scarf', 'DM L'), 'satchel': ('bag', 'DML'), 'studs': ('jewel', 'gGc'), 'drops': ('jewel', 'gGc'),
-               'hoops': ('jewel', 'gGc'), 'chain': ('jewel', 'gGc'), 'pendant': ('jewel', 'gGc')}   # tinted letters
+               'hoops': ('jewel', 'gGc'), 'chain': ('jewel', 'gGc'), 'pendant': ('jewel', 'gGc'), 'beads': ('jewel', 'Gc')}   # tinted letters
 SKIN_ADDED = {(246, 196, 180), (222, 158, 140), (176, 104, 96)}   # bare skin the outfit drafts paint (shins, forearms)
 
 def diff(im, base, skip=None):
