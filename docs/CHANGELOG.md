@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The creator's mouths are redrawn (roadmap 327). Smile is a soft line instead of fangs, Grin has white teeth, and Small is even. When you yawn, whistle or make a face, that mouth now replaces yours instead of being drawn over it, so no teeth or corners show beside it. Farmers with a mouth picked change with it.
 - The creator's noses are redrawn (roadmap 327). Small, Broad and Long sit in the middle of the face and no longer cover part of an eye, and from the side they are noses, not beaks. Farmers with a nose picked change with it.
 - Arched brows are arched (roadmap 327). They were loose dots; now each is one brow, raised over the eye with its tail dropping at the outer end, and it stays whole when you blink. Farmers with arched brows change with it.
 - Bright eyes are bright (roadmap 327). They had no pupil, so your eye colour faded into the white. Now a dark pupil sits between two glints, with your eye colour in a light band below. Farmers with bright eyes change with it.

@@ -12,6 +12,9 @@
 #
 # A nose has columns 11 and 12 facing you, between the eyes, down to row 20: the mouth starts on row 21. From the side column 18 is
 # the face's line; a nose stands one pixel out from it and two rows tall, as one row alone reads as a beak.
+#
+# A mouth has row 21 and the chin's shade below it, columns 10 to 13 facing you, 16 and 17 from the side: row 20 is the eye's.
+# Teeth are pure white, or they take the skin's colour.
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -20,7 +23,8 @@ import person_full as P
 
 C = {'U': (0, 0, 160), 'E': (60, 80, 230), 'e': (150, 170, 255), 'W': (255, 255, 255), 'w': (198, 196, 218), 'i': (30, 15, 38),   # person3_split.py PAINT
      'h': (122, 56, 8), 'H': (176, 86, 12),   # a brow, and its lighter ends
-     'S': (255, 206, 180), 's': (240, 172, 152), 'd': (206, 132, 116), 'o': (120, 62, 58)}   # skin, its shade, a deeper shade, the face's line
+     'S': (255, 206, 180), 's': (240, 172, 152), 'd': (206, 132, 116), 'o': (120, 62, 58),   # skin, its shade, a deeper shade, the face's line
+     'l': (228, 130, 140), 'm': (200, 80, 96)}   # a lip, and the line of a mouth
 # each: (facing you, the left half, mirrored at 23 - x; facing right, mirrored at 22 - x), as (first row, first column, rows); '.' leaves
 # the plain face
 STYLES = {
@@ -38,6 +42,11 @@ STYLES = {
     'nose:broad': ((20, 11, ['d']), (20, 18, ['So', 'so'])),
     # the whole bridge, with a dark tip; from the side a row higher
     'nose:long': ((18, 11, ['s', 's', 'd']), (19, 18, ['So', 'So'])),
+    'mouth:small': ((21, 11, ['m']), (21, 17, ['m'])),
+    # one line, softer at the corners
+    'mouth:smile': ((21, 10, ['dm']), (21, 16, ['dm'])),
+    # teeth between soft corners, over a lip
+    'mouth:grin': ((21, 10, ['lW', '.l']), (21, 16, ['lW'])),
 }
 
 def paint(names):

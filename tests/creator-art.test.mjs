@@ -85,13 +85,19 @@ test('two-tone hair is one side of the head: all of it from the right, none from
   }
 });
 
+// what is left of the pixels painted once every one joined to the first, side by side, is taken
+function loose(px) {
+  const left = new Set(Object.keys(px)), todo = [[...left][0]]; left.delete(todo[0]);
+  while (todo.length) { const [x, y] = todo.pop().split(',').map(Number); for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (left.delete(q)) todo.push(q); }
+  return left;
+}
+
 // 327: Small and Long sat off centre, Small and Broad painted over the inner corner of an eye, and from the side they were beaks.
 test('a nose is centred, one piece, clear of every eye, and stands one pixel out at most', () => {
   const line = { left: 4, right: 18 };   // the face's own line, from the side
   for (const n of Object.keys(NOSES)) for (const d of VIEWS) {
     const px = painted(`nose:${n}`, d), at = Object.keys(px).map((q) => q.split(',').map(Number)), where = `${n}, facing ${d}`;
-    const left = new Set(Object.keys(px)), todo = [[...left][0]]; left.delete(todo[0]);
-    while (todo.length) { const [x, y] = todo.pop().split(',').map(Number); for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (left.delete(q)) todo.push(q); }
+    const left = loose(px);
     assert.equal(left.size, 0, `${where}: loose pixels ${[...left]}`);
     for (const [x, y] of at) assert.ok(!P.anchors.eyes[d].includes(x - P.w / 2), `${where}: ${x},${y} is in an eye's column`);
     if (d === 'down') for (const [x, y] of at) assert.equal(px[`${23 - x},${y}`], px[`${x},${y}`], `${where}: off centre at ${x},${y}`);
@@ -100,5 +106,20 @@ test('a nose is centred, one piece, clear of every eye, and stands one pixel out
       assert.ok(out.every(([x]) => Math.abs(x - line[d]) === 1), `${where}: more than a pixel out`);
       assert.ok(out.length !== 1, `${where}: one row out alone is a beak`);
     }
+  }
+});
+
+// 327: Smile was dots corner to corner (fangs) and covered part of an eye from the side, Small's halves were two shades,
+// and Grin's teeth took the skin's colour.
+test('a mouth is even, one piece and clear of the eyes, and a grin has white teeth', () => {
+  for (const m of Object.keys(MOUTHS)) for (const d of VIEWS) {
+    const px = painted(`mouth:${m}`, d), where = `${m}, facing ${d}`;
+    assert.equal(loose(px).size, 0, `${where}: loose pixels ${[...loose(px)]}`);
+    for (const [q, v] of Object.entries(px)) {
+      const [x, y] = q.split(',').map(Number);
+      assert.ok(y >= P.h + P.anchors.eye + P.anchors.eyeRows, `${where}: ${q} is on an eye's row`);
+      if (d === 'down') assert.equal(px[`${23 - x},${y}`], v, `${where}: uneven at ${q}`);
+    }
+    if (m === 'grin') assert.ok(Object.values(px).includes('ink:255,255,255'), `${where}: white teeth`);
   }
 });

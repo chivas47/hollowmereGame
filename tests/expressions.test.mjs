@@ -8,7 +8,7 @@ import { FACES, EMOTE_FACE, PLAYER_FACES, IDLE } from '../src/data/bodyLanguage.
 import { EMOTES } from '../src/data/emotes.js';
 import { FISH } from '../src/data/fish.js';
 import { showFace, faceOf, tickFaces, clearFaces, faceFor } from '../src/systems/faces.js';
-import { idlePose, faceLift } from '../src/render/bodyLanguage.js';
+import { idlePose, faceLift, ownMouth } from '../src/render/bodyLanguage.js';
 import { emit } from '../src/core/events.js';
 
 test('holding run: faster, 1 energy per RUN.every seconds; never on horseback or with nothing left', () => {
@@ -59,4 +59,13 @@ test('the new idles: a tapping foot and a whistle', () => {
   const rises = new Set(Array.from({ length: 24 }, (_, i) => idlePose('tap', 0.1 + i * 0.033, 'left').rise));
   assert.deepEqual([...rises].sort(), [0, 1], 'from the side, a bob');
   assert.deepEqual(idlePose('whistle', 0.5, 'down'), { dir: 'down', dx: 0, act: null, rise: 0, step: 0, tilt: 0 }, 'a whistle is all in the face');
+});
+
+// 327: a grin's teeth stood beside the mouth a yawn or a happy face draws.
+test('the mouth picked steps aside while a face, a yawn or a whistle draws its own', () => {
+  const look = { mouth: 'grin', nose: 'long' };
+  for (const kind of Object.keys(FACES)) assert.deepEqual(ownMouth(look, { kind, k: 0.5 }), { mouth: '', nose: 'long' }, kind);
+  for (const kind of Object.keys(IDLE.kinds)) assert.equal(ownMouth(look, null, { kind, k: 0.5 }).mouth, ['yawn', 'whistle'].includes(kind) ? '' : 'grin', kind);
+  for (const k of [0.01, 0.99]) assert.equal(ownMouth(look, { kind: 'happy', k }, { kind: 'yawn', k }), look, `at ${k} nothing is drawn yet, or any more`);
+  assert.equal(ownMouth(look, null, null), look); assert.equal(look.mouth, 'grin', 'the look itself is not changed');
 });

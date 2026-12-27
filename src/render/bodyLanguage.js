@@ -57,6 +57,12 @@ export function standing(pose, lean, breath) {
   return { upper: { x: lean, y: pose.tilt ? -1 : breath }, step: pose.step || 0 };
 }
 
+// 327: a face, a yawn and a whistle draw a mouth of their own. The look to draw the body with while one shows: without
+// the mouth picked, whose corners or teeth would stand beside it.
+const MOUTHED = { face: [0.04, 0.97], yawn: [0.1, 0.9], whistle: [0.08, 0.92] };   // from and to, through each
+const within = (kind, k) => k > MOUTHED[kind][0] && k < MOUTHED[kind][1];
+export const ownMouth = (look, face, idle) => (look.mouth && ((face && within('face', face.k)) || (idle && MOUTHED[idle.kind] && within(idle.kind, idle.k))) ? { ...look, mouth: '' } : look);
+
 // What an idle draws over the sprite, at the head as drawn (px, py: the feet, moved with the head): a yawn's mouth
 // opening wide and the eyes squeezed shut (lids, not a blank face); a bead of sweat by the temple while they fan
 // themselves. Face pixels from the sheet's anchors (181a, render/anchors.js): the eyes' lid row E and the row
@@ -70,7 +76,7 @@ export function drawIdle(c, px, py, dir, look, kind, k) {
   if (dir === 'up') return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
   const at = (dx) => (side < 0 ? X - FLIP - dx : X + dx);   // a side view's column, mirrored for the left
-  if (kind === 'yawn' && k > 0.1 && k < 0.9) {
+  if (kind === 'yawn' && within('yawn', k)) {
     const wide = k > 0.3 && k < 0.75, shut = k > 0.2 && k < 0.85;
     if (!side) {
       if (shut) { for (const ex of ED) shutEye(c, X + ex, Y, side, look.skin); for (const ex of ED) r(c, X + ex + (ex < 0 ? -1 : 0), Y + E + 1, 2, 1, LID); }
@@ -82,7 +88,7 @@ export function drawIdle(c, px, py, dir, look, kind, k) {
       if (wide) r(c, at(MR), Y + M + 1, 1, 1, THROAT);
     }
   }
-  if (kind === 'whistle' && k > 0.08 && k < 0.92) {   // 180h: pursed lips, a note rising and fading off to the side
+  if (kind === 'whistle' && within('whistle', k)) {   // 180h: pursed lips, a note rising and fading off to the side
     r(c, side ? at(MR) : X + MD[0], Y + M, 1, 1, MOUTH);
     const n = (k * 2) % 1, x = (side < 0 ? X + HL - 2 : X + HR + 1) + Math.round(n * 2) * (side < 0 ? -1 : 1), y = Y + E - 1 - Math.round(n * 5);
     if (n < 0.85) { r(c, x, y, 1, 2, NOTE); r(c, x - 1, y + 1, 1, 1, NOTE); r(c, x + 1, y, 1, 1, NOTE); }
@@ -100,7 +106,7 @@ export const waveAct = (k) => (Math.floor(k * 8) % 2 ? 'wave2' : 'wave');
 // The same face pixels as a yawn: eyes at x -2 and +1 facing you, +2 from the side (rows -11 and -10), the mouth on
 // row -9, the chin on -8. Every eye shape keeps its own pixels outside these. A surprise hops (faceLift).
 export function drawFace(c, px, py, dir, look, kind, k) {
-  if (dir === 'up' || k <= 0.04 || k >= 0.97) return;
+  if (dir === 'up' || !within('face', k)) return;
   const X = Math.round(px), Y = Math.round(py) + headDy(look), side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
   const at = (dx) => (side < 0 ? X - FLIP - dx : X + dx);
   const eyes = side ? ER.map(at) : ED.map((d) => X + d), eye = look.eyeColour || EYE_INK;
