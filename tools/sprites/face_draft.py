@@ -1,27 +1,33 @@
-# 327: eye styles drawn over the plain farmer of row 1 into their own rows of art/person3/faces.png, one at a time, each
+# 327: face styles drawn over the plain farmer of row 1 into their own rows of art/person3/faces.png, one at a time, each
 # once Nuno has picked it.
-#   python3 tools/sprites/eyes_draft.py [bright,wide,lashes]     then python3 tools/sprites/people.py
+#   python3 tools/sprites/face_draft.py [eyes:wide,brows:arched]     then python3 tools/sprites/people.py
 # Rerunning it paints over the rows it is given (all it knows, unless named); every other row is left alone.
 #
 # An eye keeps to what a blink covers (render/sprites.js drawBlink, from the anchors): columns 8 to 10 and 13 to 15 facing you,
 # 15 to 17 from the right, rows 18 to 20, and from the side the lash line on row 17. A pixel outside that stays when the eye
 # shuts. No eye colour on row 18 (185f). Facing you row 17 is the brow's: a lash line there would stay too.
+#
+# A brow keeps to rows 16 and 17, which every hair style leaves bare. Shut from the side, the eye takes row 17 with it, so the part
+# on row 16 must hold together alone; a low hat takes row 16, so the part on row 17 is two pixels, not a dot.
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
 import person_full as P
 
-C = {'U': (0, 0, 160), 'E': (60, 80, 230), 'e': (150, 170, 255), 'W': (255, 255, 255), 'w': (198, 196, 218), 'i': (30, 15, 38)}   # person3_split.py PAINT
+C = {'U': (0, 0, 160), 'E': (60, 80, 230), 'e': (150, 170, 255), 'W': (255, 255, 255), 'w': (198, 196, 218), 'i': (30, 15, 38),   # person3_split.py PAINT
+     'h': (122, 56, 8), 'H': (176, 86, 12)}   # a brow, and its lighter ends
 # each: (facing you, the left half, mirrored at 23 - x; facing right, mirrored at 22 - x), as (first row, first column, rows); '.' leaves
 # the plain face
 STYLES = {
     # a glint either side of the pupil, over a band of the eye colour, lit
-    'bright': ((18, 8, ['ii.', 'WUW', 'eEe']), (18, 15, ['iii', 'WUW', 'eEe'])),
+    'eyes:bright': ((18, 8, ['ii.', 'WUW', 'eEe']), (18, 15, ['iii', 'WUW', 'eEe'])),
     # a row taller than the round eye, opening upward, the lid coming down at the outer corner
-    'wide': ((18, 8, ['iwW', 'WUW', 'WEe']), (17, 15, ['iii', 'iwW', 'WUW', 'WEe'])),
+    'eyes:wide': ((18, 8, ['iwW', 'WUW', 'WEe']), (17, 15, ['iii', 'iwW', 'WUW', 'WEe'])),
     # the round eye with a lash down its outer corner; from the side it also turns up at the back
-    'lashes': ((18, 8, ['ii.', 'iUW', 'WEe']), (17, 15, ['i..', 'iii', 'iUW', 'WEe'])),
+    'eyes:lashes': ((18, 8, ['ii.', 'iUW', 'WEe']), (17, 15, ['i..', 'iii', 'iUW', 'WEe'])),
+    # raised over the eye, the tail dropping at the outer end
+    'brows:arched': ((16, 7, ['.hhH', 'Hh..']), (16, 15, ['.hH', 'Hh.'])),
 }
 
 def paint(names):
@@ -35,7 +41,7 @@ def paint(names):
                     if ch == '.': continue
                     x = x0 + n
                     for q in ((x, 23 - x) if view == 'down' else (x,) if view == 'right' else (22 - x,)): cell.putpixel((q, y0 + j), C[ch] + (255,))
-            im.paste(cell, (i * P.W, P.FACES.index(('eyes', name)) * P.H))
+            im.paste(cell, (i * P.W, P.FACES.index(tuple(name.split(':'))) * P.H))
     im.save(path)
 
 if __name__ == '__main__':
