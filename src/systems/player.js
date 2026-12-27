@@ -151,7 +151,7 @@ function drawBody(c, x, y, moving) {
   const tailBehind = !!tail && tail.a.kind === 'sword' && heldBehind(tail.a);
   if (tailBehind) { c.save(); c.globalAlpha = tail.t / MOTION.lower; drawHeld(c, tail.a, x, y, null, { drawEffects: false, look: pal }); c.restore(); }   // 187: a weapon that ended behind you fades there
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
-  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, ownMouth(pal, face, idle), lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
+  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, ownMouth(pal, face, idle), lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair
   if (face) drawFace(c, hx, hy, dir, pal, face.kind, face.k);
   else {
     if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);

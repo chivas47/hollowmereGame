@@ -186,8 +186,9 @@ export const MOTION_SPEEDS = [1, 0.75, 0.5];   // the cosmetic motion speeds off
 export const PICKUP = { fly: 0.32, label: 1.1, hop: 14, max: 6, pop: 0.3, popUp: 9, scatter: 5 };   // v123: pop: seconds an item bounces where it came from before flying
 // v123: a watered crop perks up (lifts `lift` px over `dur` s) and drips for `dripFor` s, about `drips` drops.
 export const PERK = { dur: 0.35, lift: 1.5, drips: 4, dripFor: 0.7 };
-// v123: wind in hair and clothes: from this much lean (systems/wind.js) a strand and the shirt hem flick, `rate` times a second.
-export const FLUTTER = { from: 0.35, rate: 5 };
+// v123: wind in hair: from this much lean (systems/wind.js) loose hair sways (330), `rate` steps a second, the sway rolling
+// across the map a step every `length` pixels, so a crowd's hair does not move as one.
+export const FLUTTER = { from: 0.35, rate: 4, length: 48 };
 // Crafting: the "made it" pose with the item held overhead.
 export const CRAFTED = { dur: 1.0 };
 // Placing: a short crouch, a pop and a dust ring.

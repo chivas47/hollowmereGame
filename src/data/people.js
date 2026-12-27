@@ -70,7 +70,7 @@ export const JEWEL = '#e9c46a';   // gold, the jewellery colour of a look that n
 export const GEAR = { bag: 'Satchel' };
 export const ARMS = { short: 'Short sleeves', mittens: 'Mittens' };   // 134c
 export const APRON = '#f4ead2';   // an apron's colour unless the look names one (acc)
-export const LONG_HAIR = ['long', 'ponytail', 'wavy', 'locs'];
+export const LOOSE_HAIR = ['long', 'ponytail', 'wavy', 'locs', 'braids', 'bob', 'curly'];   // 330: sways in the wind, from the mouth down; the rest ends higher or is pinned up
 // 180b: the face's parts (tools/sprites/person_full.py face, eyes, brows, nose, mouth and mark files). A look without them
 // has round eyes and nothing else: the face every person had before.
 export const EYES = { round: 'Round', bright: 'Bright', narrow: 'Narrow', wide: 'Wide', lashes: 'Lashes' };
@@ -184,7 +184,9 @@ export const personParts = perLook((p) => {
     over: L.body === 'child' ? [] : bands([`reach${t}`, L.arms && `reach:${L.arms}${t}`]).map((b) => (b[0].endsWith('|shirt') ? [b[0], ...raisedSleeve(p, L)] : b)),   // 181b2: a raised arm, over the head (16 x 32 sheet only)
     dy: B.dy, bob: B.bob,
   };
-  return freezeAll({ ...parts, all: [...parts.body, ...parts.head, ...parts.over] });
+  const isHair = ([b]) => /^(hair|tone):/.test(b), a = parts.head.findIndex(isHair), z = a + parts.head.filter(isHair).length;
+  const loose = LOOSE_HAIR.includes(L.hair) && a >= 0 ? { under: parts.head.slice(0, a), hair: parts.head.slice(a, z), over: parts.head.slice(z) } : null;   // 330: the head in three, for its hair to sway alone
+  return freezeAll({ ...parts, loose, all: [...parts.body, ...parts.head, ...parts.over] });
 });
 // Every band a look draws, body first (for tests and tools).
 export const personLayers = (p) => personParts(p).all;
