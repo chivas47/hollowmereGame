@@ -52,11 +52,17 @@ test('every face option shows from the front and from at least one side', () => 
   }
 });
 
-test('the eye picked shows through every pair of glasses but sunglasses', () => {
-  for (const [g, [, extra]] of Object.entries(GLASSES)) for (const d of VIEWS) {
+// 329: the frames of 326 left the lens empty, and a narrow eye all but vanished behind their rim. Nuno's glasses have an eye of
+// their own drawn on the lens, in the eye colour picked: what counts is that a whole eye is there, whichever style is under it.
+test('an eye is whole behind every pair of glasses but sunglasses, whichever is picked', () => {
+  for (const [g, [, extra]] of Object.entries(GLASSES)) for (const e of Object.keys(EYES)) {
     if (g === 'sun') continue;
-    const seen = Object.keys(EYES).map((e) => over(`eyes:${e}`, `extra:${extra}`)(d));
-    assert.equal(new Set(seen).size, seen.length, `${g}, facing ${d}: two eyes look the same`);
+    const px = Object.entries(Object.assign({}, painted('body', 'down'), painted(`eyes:${e}`, 'down'), painted(`extra:${extra}`, 'down')));
+    for (const [side, has] of [['right', (x) => x < 12], ['left', (x) => x >= 12]]) {
+      const eye = px.filter(([q, v]) => isEye(v) && has(+q.split(',')[0])).map(([q]) => q.split(',')[1]);
+      if (g === 'monocle' && side === 'left') continue;   // the bare eye, as picked
+      assert.ok(new Set(eye).size >= 2 && eye.length >= 4, `${g} over ${e} eyes: ${eye.length} pixels of the ${side} eye show`);
+    }
   }
   assert.deepEqual(painted('extra:monocle', 'left'), {}, 'the monocle is on the other eye');
 });
