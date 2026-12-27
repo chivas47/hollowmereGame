@@ -17,7 +17,7 @@ function cover(m, who) {
   const r = G.P2 && $('.screen')?.getBoundingClientRect();
   m.classList.toggle('half', !!r);
   if (!r) { m.style.left = m.style.top = m.style.width = m.style.height = ''; m.style.removeProperty('--room'); return; }
-  m.style.setProperty('--room', `${r.height}px`);   // 323: the height a menu may fill (styles.css .card.frame)
+  m.style.setProperty('--room', `${r.height}px`);   // 325: the height a menu may fill (styles.css .card.frame)
   const w = r.width / 2;
   Object.assign(m.style, { left: `${r.left + (who === 'p2' ? w : 0)}px`, top: `${r.top}px`, width: `${w}px`, height: `${r.height}px` });
 }
@@ -29,7 +29,7 @@ export const onDialogEnd = (fn) => ends.push(fn);
 const ended = () => { for (const fn of ends) fn(); };
 
 // actions: [[label, onClick, isPrimary], ...]
-// size (323): 'note', words, a question or a counter, as tall as what it says; 'wide', two things side by side (a
+// size (325): 'note', words, a question or a counter, as tall as what it says; 'wide', two things side by side (a
 // chest, Corvin's bench); 'frame', a menu: one size for all of them, whatever the tab holds, so nothing moves under
 // the pointer. fit: the body fills the frame and never scrolls; its content sizes itself to the room (the Gear tab).
 const SIZES = ['wide', 'frame'];

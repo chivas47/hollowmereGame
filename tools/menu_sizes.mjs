@@ -1,4 +1,4 @@
-// Menu sizes (323): opens the Bag, Crafting, Journal, Neighbours and the menu, every tab of each, at the screen sizes
+// Menu sizes (325): opens the Bag, Crafting, Journal, Neighbours and the menu, every tab of each, at the screen sizes
 // people play at, and prints each card's size and how far it scrolls. It fails (exit 1) when:
 //   - a menu changes size from one tab to the next (a tab press must not move the tabs or the Close button);
 //   - something in a menu is cut off at the side, or runs past its box;

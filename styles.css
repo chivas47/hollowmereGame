@@ -179,7 +179,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .meters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:10px 12px}
   .stat{justify-content:space-between}
   .meter{width:130px}
-  .meters:has(.stat:not([hidden]) .p2) .meter{width:98px}   /* 323: two farmers: beside "Their sanity" */
+  .meters:has(.stat:not([hidden]) .p2) .meter{width:98px}   /* 325: two farmers: beside "Their sanity" */
   .menubar{display:grid;grid-template-columns:1fr;gap:6px}
   .pill{justify-content:space-between}
 }
@@ -219,7 +219,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   #place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* v132: shortened before it runs into the gold */
   .clockrow:has(#place){flex-wrap:nowrap}
   .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .meters:has(.stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden])):not(:has(.stat:not([hidden]) .p2)){grid-template-columns:repeat(4,1fr);gap:6px}   /* 323: four bars in one row, so the field keeps its size */
+  .meters:has(.stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden])):not(:has(.stat:not([hidden]) .p2)){grid-template-columns:repeat(4,1fr);gap:6px}   /* 325: four bars in one row, so the field keeps its size */
   .stat{flex-direction:column;align-items:stretch;gap:0}
   .lbl{line-height:1.1}
   .meter{width:100%}
@@ -297,7 +297,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   #time{font-size:18px}.gold{font-size:18px}
   .meters{flex-direction:column;gap:2px}
   .stat{flex-direction:column;align-items:stretch;gap:0}
-  .lbl{font-size:16px;line-height:.8}   /* 323: four bars and the statuses end above Use */
+  .lbl{font-size:16px;line-height:.8}   /* 325: four bars and the statuses end above Use */
   .meter{width:110px;height:20px}
   .meter::after{line-height:16px}
   .dpad{align-self:end;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
@@ -310,7 +310,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .phonenotes .toast{margin:0 auto;width:max-content}
   .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
   .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
-  @media (max-height:385px){.controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 323: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
+  @media (max-height:385px){.controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 325: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
   .card .bagtabs,.card .bagcats,.card .jtabs{flex-wrap:nowrap;overflow-x:auto}
   .card .bagtabs button,.card .bagcats button,.card .jtabs button{flex:none}
 }
@@ -403,7 +403,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .beastpic.unknown{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--straw);border:2px dashed var(--seam);box-sizing:border-box}
 .giftrow b img{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* v188: the gift picker */
 .btns{display:flex;gap:6px;flex-wrap:wrap}
-/* 323: a row's price and button always end at its right edge, on the text's line or, when they do not fit, under it */
+/* 325: a row's price and button always end at its right edge, on the text's line or, when they do not fit, under it */
 .shoprow>.btns,.prow>.btns{margin-left:auto;justify-content:flex-end}
 @media (max-width:600px){.pshop:not(.recipe)>div:first-of-type{flex-basis:6.5em}.pshop.recipe>div:first-of-type{flex-basis:12em}}
 .card button{background:var(--plank);border:2px solid var(--seam);border-radius:6px;color:var(--cream);font-size:18px;padding:6px 12px;min-height:40px;cursor:pointer}
@@ -521,7 +521,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .furnrow{display:flex!important;flex-direction:row!important;gap:10px;align-items:center}
 .furnrow canvas{width:32px;height:44px;image-rendering:pixelated;background:var(--seam);border-radius:4px;flex:none}
 .furnrow div{display:flex;flex-direction:column;min-width:0}
-.furnrow input{width:100%;min-width:0;box-sizing:border-box}   /* 323: an outfit's name never wider than its row */
+.furnrow input{width:100%;min-width:0;box-sizing:border-box}   /* 325: an outfit's name never wider than its row */
 .decor{width:32px;height:32px;border-radius:4px;border:2px solid rgba(0,0,0,.35);flex:none}
 /* v71: the journal's calendar and world map */
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
@@ -581,7 +581,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
    Text size for dialogs, the menu and the bag (the menu's Text size sets --text); the card keeps
    fitting the window. High contrast: solid dark panels and cream edges on everything over the field. */
 .card{zoom:var(--text,1);max-height:calc(90vh / var(--text,1));max-height:calc(90dvh / var(--text,1))}
-/* 323: a menu (the Bag, Crafting, the journal, Neighbours, the pause menu, the farmer's maker) is one frame: the same
+/* 325: a menu (the Bag, Crafting, the journal, Neighbours, the pause menu, the farmer's maker) is one frame: the same
    width and height whichever it is and whatever its tab holds. --room is the window, or a farmer's half of it (ui/modal.js). */
 .card.frame{--cardh:min((var(--room) - 2 * var(--pad)) / var(--text,1),var(--tall,820px));max-width:960px;height:var(--cardh);max-height:var(--cardh);display:flex;flex-direction:column}
 .modal.half .card.frame{max-height:var(--cardh)}
@@ -642,7 +642,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 /* v227: the weapon special: a bar under the weapon slot while it cools down, and a smaller round button by Use (touch). */
 .slot.cooling::after{content:'';position:absolute;left:4px;bottom:2px;height:3px;width:calc((100% - 8px) * var(--cd));background:var(--straw);border-radius:2px;opacity:.85}
 #special{grid-area:use;justify-self:end;align-self:end;margin:0 100px 64px 0;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #6a7a8a;background:radial-gradient(circle at 35% 30%,#d8e2ea,#9aa8b4);box-shadow:0 3px 0 #4a5864;color:var(--soil);font-size:16px;letter-spacing:-.03em;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-@media (max-width:359px) and (orientation:portrait){#special{width:56px;height:56px;margin-right:90px;letter-spacing:-.06em}}   /* 323: clear of the arrows on the narrowest phones */
+@media (max-width:359px) and (orientation:portrait){#special{width:56px;height:56px;margin-right:90px;letter-spacing:-.06em}}   /* 325: clear of the arrows on the narrowest phones */
 #special.cooling{opacity:.5}
 #special[hidden]{display:none}
 /* 208: Whistle, left of Use and under Special; held sideways, above the pad (below). Out of the grid's sizing. */
@@ -865,7 +865,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .armory .gcell.none{cursor:default;opacity:.55}
 .armory .gcell img{width:70%;height:70%;image-rendering:pixelated}
 @media (min-width:900px) and (pointer:fine){.armory .gcell img{width:32px;height:32px;max-width:100%;max-height:100%}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
-/* 323: the equipment screen fills the room the Bag's frame gives it (.gearfit) and never scrolls: slots and cells take
+/* 325: the equipment screen fills the room the Bag's frame gives it (.gearfit) and never scrolls: slots and cells take
    their size from that room, and it picks one of four plans by its shape. Changing gear needs all of it in sight: every
    slot, the card with its button, the whole gear bag. Only a card longer than its place scrolls, inside itself. */
 .gearfit{flex:1 1 0!important;min-height:0;container:gear / size;overflow:auto}

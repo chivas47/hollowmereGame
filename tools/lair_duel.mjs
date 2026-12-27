@@ -7,6 +7,9 @@
 //   node tools/lair_duel.mjs --kinds emberwyrm --n 30
 //   node tools/lair_duel.mjs --why                  what the health went to: the boss (its touch and its blows on the ground),
 //                                                  the creatures it called, lasting harm; and how much fell while it stood open
+//   node tools/lair_duel.mjs --room              whether its room is big enough (323): how its rushes end (run out, against a piece
+//                                                  of its room, against anything else, on you) and how far they get; and of the
+//                                                  blows marked under you, how many left no way to walk out in time
 //   node tools/lair_duel.mjs --root ../main         the same farmer against another copy of the game (one from before
 //                                                   263 has no rooms to work: only the plain way is played)
 // Prints: fights won, seconds a win takes, health lost a fight (dishes eaten on the way), openings a fight.
@@ -33,7 +36,7 @@ const DT = 1 / 30, WALK = 62, SEES = 0.75, CAP = 420;   // SEES: the chance it s
 const WHERE = {};
 for (const [zone, Z] of Object.entries(ZONES)) for (const b of Z.bands?.list || []) if (b.guardian) WHERE[b.guardian.kind] = [zone, b.to];
 let lost = 0, fell = false, opened = 0, why = {}, now = null;   // why: health lost, by what took it
-const WHY = process.argv.includes('--why');
+const WHY = process.argv.includes('--why'), ROOM = process.argv.includes('--room');
 on('player:hurt', (e) => { if (e.who !== 'you') return; lost += e.n; const by = !e.source ? 'lasting' : e.source.boss ? 'boss' : 'called'; why[by] = (why[by] || 0) + e.n; if (now && K?.isOpen(now)) why.open = (why.open || 0) + e.n; }); on('player:fainted', () => { fell = true; }); on('boss:open', () => { opened++; });
 
 function fight(kind, work) {
@@ -114,6 +117,31 @@ function fight(kind, work) {
     if (there && gap(m) < 22) return false;   // it is on you: fight where you stand
     go(s.x, s.y, true); return true;
   }
+  // 323: what the room does to the fight.
+  const room = { rushes: 0, ran: 0, piece: 0, solid: 0, you: 0, px: 0, under: 0, shut: 0 }, met = new Set();
+  let from = null, was = null;
+  function watch() {
+    const cs = m.cs;
+    if (cs === 'charge' && was !== 'charge') from = [m.x, m.y];
+    if (was === 'charge' && cs !== 'charge' && from) {
+      room.rushes++; room.px += Math.hypot(m.x - from[0], m.y - from[1]); from = null;
+      if (cs !== 'dazed' && !(F && K.isOpen(F))) room.ran++;
+      else if (S.block > 0 || G.block > 0) room.you++;
+      else room[F && F.pieces.some((p) => Math.hypot(p.x * T + 8 - m.x, p.y * T + 8 - m.y) < (MONSTERS[kind].boss.scale || 1) * 8 + 20) ? 'piece' : 'solid']++;
+    }
+    was = cs;
+    for (const k of K?.marks || []) if (!met.has(k)) { met.add(k); if (k.dmg > 0 && !k.down && k.t > 0 && K.inside(k.shape, S)) { room.under++; if (!out(k.t)) room.shut++; } }
+  }
+  // Is there ground no blow is coming to that a farmer at a walk reaches in `secs`? (a flood over the tiles, from where they stand)
+  function out(secs) {
+    const bad = K.marks.filter((k) => (k.dmg > 0 && !k.down) || k.stayDmg > 0), px = Math.floor(S.x / T), py = Math.floor((S.y - 2) / T), d = new Map([[`${px},${py}`, 0]]), q = [[px, py]];
+    for (const [a, b] of q) {
+      const p = { x: a * T + 8, y: b * T + 10 };
+      if (Math.hypot(p.x - S.x, p.y - S.y) <= secs * WALK && !bad.some((k) => K.inside(k.shape, p))) return true;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const x = a + i, y = b + j, far = d.get(`${a},${b}`) + Math.hypot(i, j) * T; if (!d.has(`${x},${y}`) && open(x, y) && (!i || !j || (open(x, b) && open(a, y))) && far <= secs * WALK + T) { d.set(`${x},${y}`, far); q.push([x, y]); } }
+    }
+    return false;
+  }
   while (slimes.includes(m) && !fell && S.hp > 0 && t < CAP) {
     if (S.hp < S.maxHp * 0.4 && left > 0) { S.hp = Math.min(S.maxHp, S.hp + heal); left--; }
     if ((flee -= DT) > 0) { const a = Math.atan2(S.y - m.y, S.x - m.x); moveBox(S, Math.cos(a) * WALK * DT, Math.sin(a) * WALK * DT); }
@@ -125,15 +153,20 @@ function fight(kind, work) {
         else { face(foe.x, foe.y); const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T); runInteractions({ mapId: map, tx, ty, tile: grid[ty][tx], item: 'sword' }); if (near < 15 && !(F && K.isOpen(F) && foe === m)) moveBox(S, (S.x - foe.x) / d * WALK * DT, (S.y - foe.y) / d * WALK * DT); }   // it steps back between swings
       }
     }
-    runUpdaters(DT); t += DT;
+    runUpdaters(DT); t += DT; if (ROOM) watch();
   }
-  return { won: !slimes.includes(m) && !fell, t, lost, opened, why };
+  return { won: !slimes.includes(m) && !fell, t, lost, opened, why, room };
 }
 const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN), f0 = (n) => (Number.isNaN(n) ? '-' : n.toFixed(0));
 console.log('| Guardian | Way | Won | Seconds to win | Health lost | Openings |\n|---|---|---|---|---|---|');
 for (const kind of Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss && (!ONLY.length || ONLY.includes(k)))) for (const way of rooms ? ['room', 'plain'] : ['plain']) {
   const runs = Array.from({ length: N }, () => fight(kind, way === 'room')), won = runs.filter((r) => r.won);
   console.log(`| ${MONSTERS[kind].name} | ${way} | ${won.length} of ${N} | ${f0(mean(won.map((r) => r.t)))} | ${f0(mean(runs.map((r) => r.lost)))} | ${mean(runs.map((r) => r.opened)).toFixed(1)} |`);
+  if (ROOM) {
+    const sum = (k) => runs.reduce((s, r) => s + r.room[k], 0), of = (k, n) => `${f0((100 * sum(k)) / Math.max(1, n))}%`, n = sum('rushes');
+    if (n) console.log(`  rushes ${(n / N).toFixed(1)} a fight, ${f0(sum('px') / n)} px each: ran out ${of('ran', n)}, against a piece ${of('piece', n)}, against the room ${of('solid', n)}, blocked ${of('you', n)}`);
+    console.log(`  blows marked under you ${(sum('under') / N).toFixed(1)} a fight, no way out in time ${of('shut', sum('under'))}`);
+  }
   if (WHY) console.log(`  ${['boss', 'called', 'lasting', 'open'].map((k) => `${k} ${f0(mean(runs.map((r) => r.why[k] || 0)))}`).join(', ')}`);
 }
 process.exit(0);

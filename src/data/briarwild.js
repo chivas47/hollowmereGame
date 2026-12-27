@@ -46,7 +46,7 @@ export const BRIARWILD = {
   heart: { rect: [27, 20, 42, 35], shut: [26, 19, 44, 36], gate: [45, 44, 43].map((x) => [[x, 27], [x, 28]]), in: 41, stones: [[30, 22], [39, 22], [30, 33], [39, 33]],
     // its edge: corners grown over, and dead trees the briar has choked
     corners: [[27, 20], [28, 20], [29, 20], [27, 21], [27, 22], [42, 20], [41, 20], [40, 20], [42, 21], [42, 22], [27, 35], [28, 35], [29, 35], [27, 34], [27, 33], [42, 35], [41, 35], [40, 35], [42, 34], [42, 33]],
-    dead: [[28, 21], [35, 20], [41, 21], [27, 25], [27, 30], [42, 25], [42, 30], [28, 34], [33, 35], [37, 35], [41, 34]],
+    dead: [[28, 21], [36, 20], [41, 21], [27, 25], [27, 30], [42, 25], [42, 30], [28, 34], [33, 35], [37, 35], [41, 34]],
     boss: { kind: 'thornback', x: 34, y: 28 }, chest: { x: 28, y: 27 } },
   caches: [],   // [x, y] of each, one dead end in each of three far parts of the wood (set by briarwildGrid)
   // Creatures in the woods between, back each time you walk in; tougher than Gloamwood's (the Hollow's dangerous
