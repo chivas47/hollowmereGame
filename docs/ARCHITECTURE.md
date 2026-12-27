@@ -105,6 +105,7 @@ src/
     guild.js          LODGE, LODGE_SHOP, GOALS (v350: each picks its kinds by a query, `who`), BOMBS, geode loot, chest loot (v37)
     monsters.js       v345: MONSTERS, every creature in one entry (name, zones, Hollow floors, move, plain-number hp/dmg/speed, xp, colours, loot; v346: tags, voice, mound, weight); v346: TAGS (slime, bug, undead: the families rules read) and hasTag(); VOICES (the families of creature sounds); theCreature(kind) (257: its name in a sentence), statAt()/statsAt(), livesIn(), kindsFor(zone, floor) (the spawn list), kindsIn(); weight, weightIn(), pickKind() (the weighted draw spawns use) and spawnShare(zone, floor); how each move works (CHARGE, MIMIC, BURROW, SHOOT, SPLIT, PHASE, ARMOR); NIGHTFOLK, MONSTER_COUNT, BUSY, ELITE, UNDEAD; v347: zone lair and `boss` (a named guardian's size, health marks, calls, rage; the Gravewarden); v348: notice, NOTICE and noticeOf() (how near you come before a kind notices you); v350: knockback and knockbackOf(), DUNGEONS, kindsWhere(query) (the kinds a query picks: Guild goals)
     lairs.js          263: LAIRS, every boss's own fight as data: goal (the HUD's line), tip (its Bestiary card), move (its attack: first, every, warn, dmg), piece (what in its room helps: name, verb, at, open, rest); GUARD, OPEN, CRASH, RAGE; pace(kind, each), what the simulators go by
+    bossScenes.js     319: BOSS_SCENES, a row a named foe (look: the tile of its room's piece, line, says), SHOTS (seconds and closeness), sceneDue(S, kind), bossScript(): the scene each is met in
     gaits.js          242: GAITS (how creatures carry themselves: beats of time, distance, lean, v243 aim, rise and stomp; strides, veer, air, idle), STRIDE, PUSH_FADE and PUSH_REACH (a blow's push)
     floors.js         v376 (roadmap 121a): FLOORS (each floor type: name on its ladder, goal, from, weight, reward), EXITS, KEY (hatch ʓ, glow), CURSED (ʔ), v378 RUNE (ɩ, lit ɪ), CRACKING (ɬ), MINER (ɫ), own (a type with its own way down), v379 band (a type for one band's floors), POOL (ʗ), TABLET (ʙ), offered(next, { zone, band, lift }), drawExits(next, roll, n, where); v382 from is per zone ({ hollow: 5, cavern: 2 }; a type a zone lacks has no entry); v383 the Cavern's shaft (drop: floors, hurt), hoard (v385: umbrite, gold, most, tough, reward), sinkhole (band drifts, holes)
     surfaces.js       v375: SURFACES (each slippery surface's tiles and traction: accel, drag, max, bounce; ground is anything not listed), surfaceOf(tile); v382 sand (slow: quick to answer, top speed 0.6); v388 wade (floodwater, 0.65)
@@ -316,6 +317,7 @@ src/
     lairs/*.js        263: one module a boss (index.js imports them)
     bossFights.js     294: addBossFight(fn), bossFight(map): the fight with a named foe under way, whoever runs it (lairs.js, sunstair.js); the HUD panel, music, guide and tips ask here, so a new kind of boss gets them all by registering
     lairMood.js       264: how a guardian's room feels: its entrance, the shudder as a stage begins, its fall, the room's light, wash (92) and air (96); draws and sounds only, from data/lairs.js mood
+    bossScenes.js     319: meetBoss(F): the first time a named foe is met its scene plays, after that (or for farmer two on another map) it comes in live; says boss:enter once either way, and keeps it still until it stands there. Whoever runs a named foe's fight calls it
     gait.js           242: a kind's gait in play, pure but for a WeakMap (never saved): walk(m, moving, dt) (its pace, turn and v243 stomp this step; it always gains its speed on its goal, however it bends), pose(m) (walk cycle by distance covered, lean, rise; read by the drawing), rest(m) (a pause while wandering), push(k, dt) (knockback, the same at any frame rate)
     placeables.js     kit slot, placing/picking up crafted objects ('Y' tiles); 298: each stands as an entity with a shadow as big as its art; alight(p), placedLights() (lanterns after dark, fires at work) for nightlights.js and indoors.js; HOLDS (what a kind holds, drawn with it: a pot's crop); madeCards() (299: what the machines in view show over them); 137b: hangs(kind), onWall(map, x, y), pieces that hang on a wall (the grid keeps its wall; back to the kit when a renovation opens it)
     crafting.js       craft(): gold + materials -> kit
@@ -752,6 +754,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | Event | Payload | Emitted by | Typical listener |
 |---|---|---|---|
 | `cutscene:start` / `cutscene:end` | scene id | systems/cutscene.js | ui/cutscene.js; tools/balance.mjs ends each at once |
+| `cutscene:cue` | {id, cue} | systems/cutscene.js, at a `cue` step (319) | bossScenes.js (stir, enter, ready) |
 | `cutscene:frame` | none | systems/cutscene.js, every frame of a scene | ui/cutscene.js |
 | `heart:stage` | { npc, at, scene, extra } | systems/npcs.js, talking to a HEART_STAGED neighbour with a scene due (v245) | systems/heartScenes.js |
 | `state:changed` | none | everywhere via `changed()` | HUD, hotbar |
@@ -800,8 +803,8 @@ One engine draws every dark and every light; no system draws its own shade.
 | `monster:spit` | {x, y} | monsters.js (v255: a spitter lets fly; its glob joins `shots`) | monsters.js (a puff at its mouth) |
 | `monster:split` | {x, y} | monsters.js (v256: a big splitter falls into pieces) | monsters.js (a burst) |
 | `boss:call` | {kind, x, y, m, stage} | monsters.js (v347: a boss's health fell past a mark and it called its creatures; it tells that mark's `callLines`) | lairs.js (264: the fight's next stage) |
-| `boss:enter`, `boss:stage` | {F}, {F, stage} | lairs.js (264: a guardian comes in; a stage begins) | lairMood.js (how it looks and sounds), musicDirector.js |
-| `boss:card` | {map, name, line, fell} | lairMood.js (264), sunstair.js (294) | ui/bossCard.js |
+| `boss:enter`, `boss:stage` | {F}, {F, stage} | bossScenes.js (264, 319: a named foe comes in; F: {m, kind, map, mood, title}), lairs.js (a stage begins) | lairMood.js (how it looks and sounds), musicDirector.js |
+| `boss:card` | {map, name, line, fell} | lairMood.js (264), sunstair.js (294: his fall) | ui/bossCard.js |
 | `boss:fell` | {kind, map} | sunstair.js (294: a boss that is no `boss` creature has fallen) | musicDirector.js |
 | `music:pace` | rate | musicDirector.js (264: a guardian's last stage) | audio/music.js |
 | `boss:rise` | {m, map} | monsters.js spawnBoss (263: a boss stands up) | lairs.js (starts its fight, sets its room) |

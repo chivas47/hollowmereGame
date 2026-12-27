@@ -68,6 +68,8 @@ Every boss calls creatures at its health marks and quickens in its rage (`system
 - **Its stages** (`stages`, 264): one for each of its health marks (`boss.marks`). Each lays new numbers over `move`, so its own attack grows: twice, wider, from both sides. The first stage teaches the attack, the second adds to it, the third is the climax. Grow the pattern and never `dmg`. The boss stands still for TURN seconds as a stage begins, and `hint` tells the player what is new once they know the room. A module reads `F.D` (this stage's numbers) or `F.stage`; `volley()` repeats a blow.
 - **Its mood** (`title`, `last`, `mood`, 264; `systems/lairMood.js`): how it comes in (ENTER seconds, no blows), the light it sheds, the room's wash and air, deeper at each stage (ROOM), and how it falls. Its cry is the sound `<kind>Roar` and its music the track with `guardian: '<kind>'`. This file only draws and sounds: it never changes a fight.
 - **Its way to you** (268; `systems/chase.js`): straight, or round what stands between, so cover buys time and never safety. `tests/chase.test.mjs` tries it in every lair, a boss added later included.
+- **Meeting it** (319; `data/bossScenes.js`, `systems/bossScenes.js`): the first time, a scene shows its room's piece, then the boss coming in, then its name; after that it comes in live. The world is held meanwhile, so nothing of the fight runs. `boss:enter` is said once either way.
+- **Room to rush** (319): a boss with `move: 'charge'` needs a floor its rush fits in. `tests/boss-scenes.test.mjs` counts the rushes that run their full length from everywhere in the room: a quarter at least, unless the boss is meant to be baited into things (`bump`, the Rimehorn). Keep pieces and pillars at the sides.
 - **Its art** (266; `art/guardians/<kind>.png`, `render/guardianArt.js`): its own strip, never a lesser creature's made bigger. It shows a step, gathering itself, the strike and being thrown open, with a glow that grows with the stages and gutters while it is open, and another body for its last stage, which should show what its last `callLines` says. How far either side of its middle your blows land is measured from the art (267); `boss.body` overrules it.
 
 The room is a help and never a lock: every guardian can be beaten without it, only more slowly. Working it must always beat ignoring it on time. Check with `node tools/lair_duel.mjs` before and after any change; `tools/delve.mjs` seldom gets as far as a guardian.
@@ -78,9 +80,9 @@ The room is a help and never a lock: every guardian can be beaten without it, on
 2. A module in `systems/lairs/` calling `defineLair(kind, { attack, ... })`, and its line in `systems/lairs/index.js`. `lairKit.js`'s header lists everything it can define.
 3. Its piece's art (272): a row in `tools/sprites/lairs.py` (used in two frames, half ready, ready in two) and its name in `LAIR_SHEET` (`data/sprites.js`); for any new kind of mark, a row in `LOOKS` (`render/lairArt.js`), with its pictures in `LAIR_FX`.
 4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).
-
-5. Its cry `<kind>Roar` (`audio/sfx.js`, `data/audio.js`) and its track (`data/musicTracks.js`, `guardian`), recorded with `node tools/render_audio.mjs <ids>`; `callLines` in its MONSTERS entry, one a stage.
-6. Its strip `art/guardians/<kind>.png` (`art/README.md`, Guardians), `python3 tools/sprites/build_art.py` (`tests/guardian-art.test.mjs`).
+5. Its scene (319): a row in `BOSS_SCENES` (`data/bossScenes.js`): `look`, the tile of its piece to show, and one `line` (`tests/boss-scenes.test.mjs` fails without it).
+6. Its cry `<kind>Roar` (`audio/sfx.js`, `data/audio.js`) and its track (`data/musicTracks.js`, `guardian`), recorded with `node tools/render_audio.mjs <ids>`; `callLines` in its MONSTERS entry, one a stage.
+7. Its strip `art/guardians/<kind>.png` (`art/README.md`, Guardians), `python3 tools/sprites/build_art.py` (`tests/guardian-art.test.mjs`).
 
 `tests/lairs.test.mjs` fails until all of it (but `KIT`) is done.
 

@@ -15,6 +15,7 @@ import { STAIR, hallOf, hallPlan, litBy, allLit, startsOf, freshStair } from '..
 import { WIND, PAGES, TRUTH, windy, windDay, wagonAt, wagonGoods } from '../src/data/dunewinds.js';
 import { slimes, hitMonster, damageOf } from '../src/systems/monsters.js';
 import { here, enterHall, turnHere, openLanding, useStair } from '../src/systems/sunstair.js';
+import '../src/systems/lairMood.js';   // his entrance, its card and sound (319)
 import { useWagon, findPage, forecast } from '../src/systems/dunewinds.js';
 import { dig, newDay, setDunes, sunUp } from '../src/systems/dunes.js';
 import { owns, giveGear, equip } from '../src/systems/gear.js';
@@ -26,7 +27,7 @@ import { freshFarm, hear, landed, luck } from './setup.mjs';
 
 const tick = (n = 1, dt = 0.05) => { for (let i = 0; i < n; i++) { G.hurtT = 9; runUpdaters(dt); } };
 const start = (dunes = {}, more = {}) => {
-  freshFarm(more); Object.assign(G, { paused: false, dialog: { you: false, p2: false }, P2: null, hurtT: 9 }); slimes.length = 0;
+  freshFarm(more); G.S.cutscenes.boss_sunlessking = 1; Object.assign(G, { paused: false, dialog: { you: false, p2: false }, P2: null, hurtT: 9 }); slimes.length = 0;
   G.S.dunes = { ...freshDunes(), discs: [...DISC_KEYS], gate: true, eyes: ['north'], beaten: true, chests: ['hoard'], token: true, ...dunes }; G.S.time = 12 * 60; emit('game:loaded');
 };
 const still = Array.from({ length: 60 }, (_, i) => i + 1).find((d) => !windy(d)), gusty = Array.from({ length: 60 }, (_, i) => i + 1).find(windy);

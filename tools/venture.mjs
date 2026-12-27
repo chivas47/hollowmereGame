@@ -25,6 +25,7 @@ import { YARD } from '../src/data/mournfield.js';
 import { placePlayer } from '../src/systems/world.js';
 import '../src/systems/clock.js';
 import { slimes, untouchable } from '../src/systems/monsters.js';
+import { finish as endScene } from '../src/systems/cutscene.js';
 import { cutWeed } from '../src/systems/duskmarch.js';
 import * as briar from '../src/systems/briarwild.js';
 import * as cata from '../src/systems/catacombs.js';
@@ -58,6 +59,7 @@ export const WAYS = {
 const DT = 0.1, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 let current = null;
+on('cutscene:start', () => endScene());   // 319: nobody is watching: a boss's scene is over at once, or its ticks would hold the world
 on('player:fainted', () => { if (current) current.fainted = true; });
 
 class Over extends Error {}   // thrown to leave a trip from anywhere in it: run.end says why

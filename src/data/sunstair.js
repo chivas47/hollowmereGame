@@ -25,6 +25,7 @@ export const STAIR = {
   // the guardians do. At each third of his health
   // more of the dead get up.
   king: { kind: 'sunlessking', at: [18, 6], open: 8, cloak: 3, calls: 3, blade: 'sunbrand', grid: { xs: [3, 9, 15], ys: [5, 8, 11] }, sun: [1, 8],
+    mood: { rgb: '68,56,136', enter: 'gather', stuff: ['#08051a', '#2a2050', '#443888'], cry: 'thunder' },   // 319: how he comes in (as data/lairs.js mood)
     title: 'King of the dark under the Dunes', last: 'The sun comes down to him.',   // 294: under his name, as he gets up and as he falls
     hints: { dark: 'Turn the mirrors until the sun finds him', cloak: 'The light will not take. Keep away from him', open: 'The sun holds him down: strike now' } },
 };

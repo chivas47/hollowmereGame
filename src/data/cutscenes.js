@@ -7,7 +7,8 @@
 //   { do: 'fade', to: 1 | 0, secs }         to black (1) or back from it (0)
 //   { do: 'bars', on: true | false }         the black bars top and bottom (they slide in and out)
 //   { do: 'cam', x, y }                      the camera jumps to centre on a tile
-//   { do: 'pan', x, y, secs }                the camera glides there
+//   { do: 'pan', x, y, secs, zoom }          the camera glides there; 319: zoom (cam too): how close, 1 is the usual view
+//   { do: 'cue', cue, secs }                 319: says 'cutscene:cue' { id, cue } for the system whose scene it is, and waits secs
 //   { do: 'follow' }                         the camera goes back to following you
 //   { do: 'actor', id, x, y, dir }           a neighbour (an npcs.js id) stands there for the scene
 //   { do: 'remove', id }                     and leaves it
@@ -16,7 +17,7 @@
 //   { do: 'face', id, dir }
 //   { do: 'say', who, text }                 a line: who is a neighbour's id, 'you', or null for the narrator.
 //                                            Use shows the rest of the line, then goes on
-//   { do: 'title', text, sub, secs }         a title card over the scene
+//   { do: 'title', text, sub, secs, low }    a title card over the scene; low: near the foot, clear of what is shown
 //   { do: 'wait', secs }
 //   { do: 'goto', map, x, y, dir }           v241: you go to another map (the actors leave, the camera follows you)
 //   { do: 'choice', options: [label, ...] } v245: a choice; the scene's choose(i) answers it (heart scenes). Skipping stops here
