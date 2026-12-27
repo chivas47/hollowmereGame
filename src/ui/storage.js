@@ -116,7 +116,7 @@ addJournalTab('cal', 'Calendar', () => {
 
 addJournalTab('animals', 'Animals', () => {
   const S = me(), list = [...S.chickens, ...S.animals];
-  const rows = list.map((a) => pictureRow({ icon: animalIcon(kindOf(a)), title: esc(a.name), sub: `${animalDef(kindOf(a)).name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,   // 125d
+  const rows = list.map((a) => pictureRow({ icon: animalIcon(kindOf(a)), title: esc(a.name), cls: 'beastrow', sub: `${animalDef(kindOf(a)).name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,   // 125d
     right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
   const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';
   const horse = S.horse ? row(esc(S.horse.name), 'Your horse, in the stable.') : '';

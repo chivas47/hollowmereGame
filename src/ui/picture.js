@@ -126,12 +126,16 @@ export function offerIcon(o, fallback = 'items') {
 
 // ---- Animals and faces (125e) ----
 // A farm animal standing, facing right, from the animal sheet (kept once the sheet has loaded; code art before).
+const BEAST_PIC = 24;   // px of its square; styles.css .beastrow shows it at twice that, the scale of the items' pictures
 const beasts = {};
 export function animalIcon(kind) {
   if (beasts[kind]) return beasts[kind];
-  const cv = document.createElement('canvas'); cv.width = cv.height = ANIMALS.size;
-  drawBeast(cv.getContext('2d'), kind, -ANIMALS.origin[0], -ANIMALS.origin[1], false);
-  const url = cv.toDataURL();
+  const S = ANIMALS.size, cv = document.createElement('canvas'), out = document.createElement('canvas'); cv.width = cv.height = S; out.width = out.height = BEAST_PIC;
+  const c = cv.getContext('2d', { willReadFrequently: true }); drawBeast(c, kind, -ANIMALS.origin[0], -ANIMALS.origin[1], false);
+  const d = c.getImageData(0, 0, S, S).data; let x0 = S, x1 = 0, y0 = S, y1 = 0;   // what is drawn, so it sits in the middle
+  for (let i = 3; i < d.length; i += 4) if (d[i]) { const x = (i >> 2) % S, y = (i >> 2) / S | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  out.getContext('2d').drawImage(cv, Math.floor((BEAST_PIC - x0 - x1) / 2), Math.floor((BEAST_PIC - y0 - y1) / 2));
+  const url = out.toDataURL();
   if (ready(ANIMALS.sheet)) beasts[kind] = url;
   return url;
 }

@@ -50,10 +50,10 @@ function coopArt(c, px, py, left, step, kind) {
   const x = Math.round(px) - 4, base = Math.round(py);
   const y = base - 9 - (step ? 1 : 0);
   if (kind === 'duck') {
-    r(c, x + 1, y + 4, 7, 4, '#f2efe6'); r(c, x + 2, y + 5, 4, 2, '#dcd6c8');
+    r(c, x + 1, y + 4, 7, 4, '#d8cfc0'); r(c, left ? x + 1 : x + 5, y + 4, 3, 4, '#7a4a32');
     r(c, x + 2, y + 8, 1, 1, '#e9933c'); r(c, x + 5, y + 8, 1, 1, '#e9933c');
     const hx = left ? x : x + 5;
-    r(c, hx, y + 1, 3, 3, '#f2efe6'); r(c, left ? hx - 2 : hx + 3, y + 2, 2, 1, '#e9933c'); r(c, hx + 1, y + 2, 1, 1, '#2b211a');
+    r(c, hx, y + 1, 3, 3, '#2f6b46'); r(c, left ? hx - 2 : hx + 3, y + 2, 2, 1, '#e9933c'); r(c, hx + 1, y + 2, 1, 1, '#2b211a');
   } else if (kind === 'rabbit') {
     r(c, x + 1, y + 4, 7, 5, '#e9e2d6'); r(c, left ? x + 7 : x, y + 5, 2, 2, '#ffffff');
     const hx = left ? x : x + 5;

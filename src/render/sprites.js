@@ -325,7 +325,7 @@ export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
 // seated frame with its lap on the saddle, a little behind the withers, and the near leg hanging down the horse's side
 // to a boot. RIDE: the person's feet from the horse's (x facing right), the knee's column from the person and the
 // shin's rows. drawRider returns where the head is, for a blink or a face.
-export const RIDE = { x: -4, y: -17, knee: 4, shin: 4, boot: 2 };
+export const RIDE = { x: -4, y: -15, knee: 4, shin: 4, boot: 2 };
 export function drawRider(c, hx, hy, side, p, wind = 0, blink = false) {
   const k = side === 'left' ? -1 : 1, x = Math.round(hx) + RIDE.x * k - (k < 0 ? 1 : 0), y = Math.round(hy) + RIDE.y;
   drawPerson(c, x, y, side, false, 0, p, wind, { seated: true, blinkNow: blink });

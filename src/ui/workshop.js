@@ -92,7 +92,7 @@ function workbench(kind = shop) {
 export function herdRows(home) {
   const S = me(), H = HOMES[home], list = H.list();
   const rows = list.length
-    ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row',   // 125e: each animal's picture
+    ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row beastrow',   // 125e: each animal's picture
       sub: `${def.name}, ${TEMPERAMENTS[temperOf(a)].name.toLowerCase()} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
       right: a.pet === S.day ? chip('Petted today', 'good') : chip('Wants a pet', 'warn') }); }).join('')
     : '<p class="role">No animals yet.</p>';

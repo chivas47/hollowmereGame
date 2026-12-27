@@ -7,7 +7,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | Sheet | Build |
 | --- | --- |
 | person3.png | `python3 tools/sprites/people.py` (188: refits the outfits and poses to `body.png`, keeping any painted by hand, then runs `person_full.py`; from Nuno's full-colour PNGs in `art/person3/`, see `art/README.md`; writes `src/data/personSheet3.js`) |
-| animals.png, pets.png | `python3 tools/sprites/beasts.py [preview.png]` (318: every tame animal in the same ten poses; with a name it writes a preview only. A sheet painted by hand is kept) |
+| animals.png, pets.png | `python3 tools/sprites/beasts.py [preview.png]` (318: every tame animal in the same ten poses, from its drawing in letters, `tools/sprites/beasts/<kind>.txt`: change a letter, run it. With a name it writes a preview only. A sheet painted by hand is kept) |
 | birds.png | `python3 tools/sprites/birds.py assets/sprites [preview.png]` (roadmap 212: letter grids per build, a colour per part per species, outlines worked out; creates only if missing, pass `--rebuild-birds` to replace) |
 | films.png, bones.png | `node tools/sprites/show_art.mjs` (roadmap 316: from `render/showArt.js`; one that is there is kept unless `--rebuild films` or `--rebuild bones`) |
 | quarry-floor.png | `python3 tools/sprites/quarry_floor.py` (roadmap 315: first draft; painted by hand after, `art/README.md`) |

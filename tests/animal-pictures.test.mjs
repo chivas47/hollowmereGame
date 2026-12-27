@@ -21,6 +21,13 @@ test('the sheets are the size their layout says, with every pose drawn', () => {
   for (const [k, spots] of Object.entries(PETS.hat)) assert.equal(spots.length, PETS.columns, `${k}: a hat spot a pose`);
 });
 
+test('a hat sits where the drawing of each pose says its head is', () => {
+  for (const [k, spots] of Object.entries(PETS.hat)) {
+    const art = readFileSync(new URL(`../tools/sprites/beasts/${k}.txt`, import.meta.url), 'utf8');
+    assert.deepEqual([...art.matchAll(/hat (\d+) (\d+)/g)].map((m) => [+m[1], +m[2]]), spots, k);
+  }
+});
+
 test('nothing to show: the line for none, or nothing at all', () => {
   assert.equal(goodsGrid({}, 'Waiting', 'Nothing waiting.'), '<p style="margin-top:12px">Nothing waiting.</p>');
   assert.equal(goodsGrid({ egg: 0 }, 'Enclosed'), '');

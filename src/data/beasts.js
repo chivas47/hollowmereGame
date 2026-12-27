@@ -10,14 +10,15 @@ export const ANIMALS = {
   rows: ['chicken', 'duck', 'rabbit', 'mossback', 'cow', 'goat', 'sheep', 'pig', 'strider', 'horse'],
 };
 // Greys, tinted like the people: body and acc to the pet's look, the dog's ear to its ear colour; ink as it is.
-// hat: per frame, the middle of the top of its head, from the frame's top left.
+// hat: per frame, the middle of its hat's brim, from the frame's top left; the same numbers stand by each pose in
+// tools/sprites/beasts/<kind>.txt, and tests/animal-pictures.test.mjs holds the two together.
 export const PETS = {
   sheet: 'pets', size: 32, columns: 10, origin: [-16, -32],
   layers: ['cat.body', 'cat.acc', 'cat.ink', 'dog.body', 'dog.acc', 'dog.ear', 'dog.ink', 'turtle.body', 'turtle.acc', 'turtle.ink'],
   hat: {
-    cat: [[22, 15], [22, 15], [22, 14], [22, 15], [22, 14], [23, 22], [23, 23], [20, 11], [20, 11], [22, 22]],
-    dog: [[22, 12], [22, 12], [22, 11], [22, 12], [22, 11], [22, 19], [22, 20], [20, 9], [20, 9], [23, 20]],
-    turtle: [[24, 20], [24, 20], [24, 19], [24, 20], [24, 19], [24, 25], [24, 26], [24, 18], [24, 18], [24, 26]],
+    cat: [[21, 21], [21, 21], [21, 20], [21, 21], [21, 20], [23, 26], [23, 24], [21, 19], [21, 19], [22, 26]],
+    dog: [[21, 20], [21, 20], [21, 19], [21, 20], [21, 19], [24, 26], [24, 24], [21, 18], [21, 19], [24, 25]],
+    turtle: [[24, 24], [25, 24], [24, 24], [25, 24], [24, 24], [26, 27], [26, 26], [24, 22], [24, 22], [24, 27]],
   },
 };
 
@@ -25,15 +26,15 @@ export const PETS = {
 const GRAZER = { feed: 6, stand: 2, look: 1, call: 0.6, rest: 2 }, FOWL = { feed: 6, stand: 2, look: 1.5, call: 0.7, rest: 1.5 };
 // h: px tall, for its shadow and the heart over it; w: px across where it stands; stride: px of ground a walk's beat covers.
 export const BEASTS = {
-  chicken: { w: 9, h: 18, stride: 2.5, does: FOWL }, duck: { w: 9, h: 20, stride: 2.5, does: FOWL },
-  rabbit: { w: 10, h: 16, stride: 3.5, does: FOWL }, mossback: { w: 14, h: 15, stride: 2, does: { ...FOWL, rest: 4 } },
-  cow: { w: 17, h: 24, stride: 2.5, does: GRAZER }, goat: { w: 14, h: 25, stride: 2.5, does: { ...GRAZER, look: 2 } },
-  sheep: { w: 16, h: 22, stride: 2.5, does: GRAZER }, pig: { w: 16, h: 21, stride: 2.5, does: GRAZER },
-  strider: { w: 10, h: 30, stride: 3, does: { ...GRAZER, look: 3 } },
-  horse: { w: 17, h: 29, stride: 8, does: { ...GRAZER, rest: 1 } },
-  cat: { w: 9, h: 18, stride: 3, does: { feed: 1, stand: 1, look: 4, call: 0.5, rest: 5 } },
-  dog: { w: 10, h: 20, stride: 3, does: { feed: 3, stand: 1, look: 4, call: 1, rest: 3 } },
-  turtle: { w: 12, h: 12, stride: 2, does: { feed: 4, stand: 1, look: 2, call: 0.3, rest: 3 } },
+  chicken: { w: 9, h: 13, stride: 3, does: FOWL }, duck: { w: 9, h: 12, stride: 2.5, does: FOWL },
+  rabbit: { w: 13, h: 14, stride: 4, does: FOWL }, mossback: { w: 16, h: 10, stride: 2, does: { ...FOWL, rest: 4 } },
+  cow: { w: 17, h: 16, stride: 2.5, does: GRAZER }, goat: { w: 16, h: 21, stride: 2.5, does: { ...GRAZER, look: 2 } },
+  sheep: { w: 15, h: 18, stride: 2.5, does: GRAZER }, pig: { w: 16, h: 15, stride: 2.5, does: GRAZER },
+  strider: { w: 10, h: 24, stride: 3.5, does: { ...GRAZER, look: 3 } },
+  horse: { w: 16, h: 24, stride: 8, does: { ...GRAZER, rest: 1 } },
+  cat: { w: 11, h: 12, stride: 2.5, does: { feed: 1, stand: 1, look: 4, call: 0.5, rest: 5 } },
+  dog: { w: 12, h: 13, stride: 2.5, does: { feed: 3, stand: 1, look: 4, call: 1, rest: 3 } },
+  turtle: { w: 14, h: 10, stride: 2, does: { feed: 4, stand: 1, look: 2, call: 0.3, rest: 3 } },
 };
 // Where drawHeart puts a heart (17 px over the point it is given) so it floats just over the animal's head.
 export const heartOver = (kind, y) => y - BEASTS[kind].h + 14;

@@ -15,7 +15,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 - **Columns (10), the poses (`FRAMES`):** stand, walk 1 to 4, feed (head at the grass), chew, look, call, rest.
 - **Rows (10):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider, horse (`ANIMALS.rows`).
 - No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
-- To repaint: paint over the PNG in place. To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
+- To repaint: change the letters in `tools/sprites/beasts/<kind>.txt` and run `python3 tools/sprites/beasts.py`, or paint over the PNG in place (the script then keeps yours). To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
 
 ## pets.png
 
@@ -23,7 +23,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
 - Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (outline, eyes, the turtle's skin).
-- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot.
+- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot, there and by its pose in `tools/sprites/beasts/<kind>.txt`.
 
 ## birds.png
 
@@ -135,7 +135,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 - **Columns (10), the poses (`FRAMES`):** stand, walk 1 to 4, feed (head at the grass), chew, look, call, rest.
 - **Rows (10):** chicken, duck, rabbit, mossback, cow, goat, sheep, pig, strider, horse (`ANIMALS.rows`).
 - No ground shadow (roadmap 179): the game's lighting engine casts it (data/casters.js). A sheet of something that stands never paints one (tests/castshadows.test.mjs).
-- To repaint: paint over the PNG in place. To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
+- To repaint: change the letters in `tools/sprites/beasts/<kind>.txt` and run `python3 tools/sprites/beasts.py`, or paint over the PNG in place (the script then keeps yours). To add one: a row at the end, its name in `ANIMALS.rows`, its size and habits in `BEASTS`.
 
 ## pets.png
 
@@ -143,7 +143,7 @@ One sheet in pages of 128 bands (`PERSON.pages`, `PERSON.pageBands`; 183f), so n
 
 - **Rows (10 bands), one per kind and layer:** cat body, cat acc, cat ink, dog body, dog acc, dog ear, dog ink, turtle body, turtle acc, turtle ink.
 - Tinted like the people: body and acc become the pet's two look colours, the dog's ear its ear colour; ink is drawn as is (outline, eyes, the turtle's skin).
-- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot.
+- Hats are drawn in code at `PETS.hat`, a spot for each pose (`src/data/beasts.js`): move a head in the art and move its spot, there and by its pose in `tools/sprites/beasts/<kind>.txt`.
 
 ## birds.png
 
