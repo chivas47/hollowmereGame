@@ -9,6 +9,9 @@
 #
 # A brow keeps to rows 16 and 17, which every hair style leaves bare. Shut from the side, the eye takes row 17 with it, so the part
 # on row 16 must hold together alone; a low hat takes row 16, so the part on row 17 is two pixels, not a dot.
+#
+# A nose has columns 11 and 12 facing you, between the eyes, down to row 20: the mouth starts on row 21. From the side column 18 is
+# the face's line; a nose stands one pixel out from it and two rows tall, as one row alone reads as a beak.
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -16,7 +19,8 @@ sys.path.insert(0, HERE)
 import person_full as P
 
 C = {'U': (0, 0, 160), 'E': (60, 80, 230), 'e': (150, 170, 255), 'W': (255, 255, 255), 'w': (198, 196, 218), 'i': (30, 15, 38),   # person3_split.py PAINT
-     'h': (122, 56, 8), 'H': (176, 86, 12)}   # a brow, and its lighter ends
+     'h': (122, 56, 8), 'H': (176, 86, 12),   # a brow, and its lighter ends
+     'S': (255, 206, 180), 's': (240, 172, 152), 'd': (206, 132, 116), 'o': (120, 62, 58)}   # skin, its shade, a deeper shade, the face's line
 # each: (facing you, the left half, mirrored at 23 - x; facing right, mirrored at 22 - x), as (first row, first column, rows); '.' leaves
 # the plain face
 STYLES = {
@@ -28,6 +32,12 @@ STYLES = {
     'eyes:lashes': ((18, 8, ['ii.', 'iUW', 'WEe']), (17, 15, ['i..', 'iii', 'iUW', 'WEe'])),
     # raised over the eye, the tail dropping at the outer end
     'brows:arched': ((16, 7, ['.hhH', 'Hh..']), (16, 15, ['.hH', 'Hh.'])),
+    # a soft shadow; from the side a tint on the face's line
+    'nose:small': ((20, 11, ['s']), (20, 18, ['d'])),
+    # one dark, low shadow; from the side low and blunt
+    'nose:broad': ((20, 11, ['d']), (20, 18, ['So', 'so'])),
+    # the whole bridge, with a dark tip; from the side a row higher
+    'nose:long': ((18, 11, ['s', 's', 'd']), (19, 18, ['So', 'So'])),
 }
 
 def paint(names):
