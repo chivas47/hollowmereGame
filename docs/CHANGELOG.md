@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Lashes are lashes (roadmap 327). They were violet specks round the eye that stayed on the face when you blinked and showed past glasses from the side. Now a dark lash runs down the outer corner of each eye, and it shuts clean. Farmers with lashes change with it.
 - Wide eyes are wide (roadmap 327). They were a thin strip that ran down the cheek from the side, and a blink side on left specks of white and blue behind. Now they are a row taller than the round ones and open upward, with the lid curving down at the outer corner, and they shut clean. Farmers with wide eyes change with it.
 - The old glasses are back (roadmap 329). The thinner round and square glasses and monocle of 326 crowded the eyes behind them, and narrow eyes all but vanished. They are as they were before: pale lenses with a clear eye in your eye colour. As before, the lens hides most of the eye style you picked. The monocle still leaves no loose specks when you face left.
 - Looks that show as you picked them (roadmap 326). A scar or a tattoo no longer changes the colour or shape of your eye, the mole can be seen, and a mark on one cheek shows from that side only. The jewellery colour now colours all of a piece, the gems of drops and pendants and the painted beads too, and hoops hang from the ears. Two-tone hair is one colour from each side, as it would be. Farmers and neighbours who wear any of these change with it.

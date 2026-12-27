@@ -55,13 +55,14 @@ test('188: a closed eye is closed: a yawn and a happy face leave no iris showing
   }
 });
 
-// 327: Wide once hung a row below what a blink covers, so a shut eye left white and blue pixels on the cheek.
-test('327: the wide eyes are one solid piece each, and shut they leave no loose pixel, whatever the view', async () => {
+// 327: Wide once hung a row below what a blink covers, so a shut eye left white and blue pixels on the cheek; Lashes left
+// violet specks all round it.
+for (const style of ['wide', 'lashes']) test(`327: ${style} eyes are one solid piece each, and shut they leave no loose pixel, whatever the view`, async () => {
   const { drawFace, drawIdle } = await import('../src/render/bodyLanguage.js');
   const A = P.anchors, all = (view) => {   // every layer of the eye, as [x, y]
     const out = new Set();
     P.layers.forEach((band, i) => {
-      if (!band.startsWith('eyes:wide|')) return;
+      if (!band.startsWith(`eyes:${style}|`)) return;
       const { w, px } = pages[Math.floor(i / P.pageBands)], y0 = (i % P.pageBands) * P.h, x0 = P.dirs[view] * P.steps * P.w;
       for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (px[((y0 + y) * w + x0 + x) * 4 + 3]) out.add(`${x},${y}`);
     });
