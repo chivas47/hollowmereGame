@@ -16,9 +16,10 @@ const touch = { isMobile: true, hasTouch: true };
 const SCREENS = {
   desktop: [{ width: 1920, height: 950 }], laptop: [{ width: 1366, height: 650 }], window: [{ width: 1280, height: 800 }],
   tablet: [{ width: 820, height: 1180 }, touch], phone: [{ width: 390, height: 844 }, touch], small: [{ width: 375, height: 667 }, touch], sideways: [{ width: 844, height: 390 }, touch],
+  // tinyText: the one screen too small for all the gear at once; there it scrolls
   // where the second sweep found its faults: the narrowest and lowest phones, large text, two farmers with a half each
   tiny: [{ width: 320, height: 568 }, touch], lowside: [{ width: 667, height: 375 }, touch], barside: [{ width: 844, height: 340 }, touch],
-  phoneText: [{ width: 390, height: 844 }, touch, { text: 1.5 }], laptopText: [{ width: 1366, height: 650 }, {}, { text: 1.5 }], two: [{ width: 1366, height: 650 }, {}, { two: true }],
+  phoneText: [{ width: 390, height: 844 }, touch, { text: 1.5 }], sidewaysText: [{ width: 844, height: 390 }, touch, { text: 1.5 }], tinyText: [{ width: 320, height: 568 }, touch, { text: 1.5, gearScrolls: true }], laptopText: [{ width: 1366, height: 650 }, {}, { text: 1.5 }], two: [{ width: 1366, height: 650 }, {}, { two: true }],
 };
 const only = arg('only', '').split(',').filter(Boolean), shots = arg('shots', ''), save = arg('save', 'r23'), textAll = +arg('text', 1);
 const { SAVE_KEY, SLOT_KEY } = await import(join(ROOT, 'src/core/constants.js'));
@@ -55,6 +56,19 @@ const measure = () => {
     const q = box.getBoundingClientRect();
     if (b.right > q.right + 2 || b.left < q.left - 2 || (el.matches('button, h2') && el.scrollWidth > el.clientWidth + 2)) wide.push(`${el.tagName.toLowerCase()}.${el.classList[0] || ''} "${el.textContent.trim().slice(0, 24)}"`);
   }
+  // the letters themselves: a title may fit its box and still lose its ends to the ribbon's notches
+  const walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT), range = document.createRange();
+  for (let n; (n = walk.nextNode());) {
+    const words = n.data.trim(), title = n.parentElement.closest('h2'); if (!words || n.parentElement.closest('.toasts, select')) continue;
+    range.selectNodeContents(n); const t = range.getBoundingClientRect(); if (!t.width) continue;
+    for (let p = n.parentElement; p; p = p === card ? null : p.parentElement) {
+      const cs = getComputedStyle(p), q = p.getBoundingClientRect(); if (cs.display === 'contents') continue;
+      if (/auto|scroll/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1) break;
+      const notch = cs.clipPath === 'none' ? 0 : 8 * z;
+      if ((notch || cs.overflowX !== 'visible') && (t.left < q.left + notch - 1 || t.right > q.right - notch + 1)) { wide.push(`the words "${words.slice(0, 24)}" are cut`); break; }
+      if (title && cs.overflowY !== 'visible' && (t.top < q.top - 4 * z || t.bottom > q.bottom + 4 * z)) { wide.push(`the title "${words}" is cut`); break; }
+    }
+  }
   return { wide: [...new Set(wide)].slice(0, 4), w: Math.round(r.width), h: Math.round(r.height), scroll: Math.round((card.scrollHeight - card.clientHeight) * z), out: [...new Set(out)] };
 };
 
@@ -75,13 +89,14 @@ const hud = async () => {
 
 const server = await serve(), browser = await chromium.launch(), bad = [];
 const queue = Object.entries(SCREENS).filter(([name]) => !only.length || only.includes(name));
-async function screen([name, [viewport, device = {}, { text = textAll, two = false } = {}]]) {
+async function screen([name, [viewport, device = {}, { text = textAll, two = false, gearScrolls = false } = {}]]) {
     const lines = [`\n${name} ${viewport.width}x${viewport.height}`], say = (t) => lines.push(t);
     const ctx = await browser.newContext({ viewport, ...device });
     await ctx.addInitScript(([s, k, slot]) => { localStorage.clear(); localStorage.setItem(slot, '1'); localStorage.setItem(k, s); }, [saved, SAVE_KEY, SLOT_KEY]);
     const page = await ctx.newPage(); page.on('pageerror', (e) => bad.push(`${name}: ${e.message}`));
     await page.goto(server.base); await intoGame(page);
     await page.evaluate((t) => document.documentElement.style.setProperty('--text', t), text);
+    await page.addStyleTag({ content: '.card{animation:none!important}' });   // its size, not its opening bounce
     if (two) await page.evaluate(async () => (await import('/src/systems/partner.js')).join());
     await page.waitForTimeout(300);
     for (const x of await page.evaluate(hud)) bad.push(`${name}: HUD: ${x}`);
@@ -100,7 +115,7 @@ async function screen([name, [viewport, device = {}, { text = textAll, two = fal
         }
         seen.push(m);
         say(`  ${`${id.replace('Btn', '')} ${tab || ''}`.padEnd(20)} ${m.w} x ${m.h}${m.scroll > 1 ? `, scrolls ${m.scroll}` : ''}`);
-        if (tab === 'gear' && (m.scroll > 1 || m.out.length)) bad.push(`${name}: the Gear tab scrolls ${m.scroll} px${m.out.length ? `, outside the card: ${m.out.join(', ')}` : ''}`);
+        if (tab === 'gear' && !gearScrolls && (m.scroll > 1 || m.out.length)) bad.push(`${name}: the Gear tab scrolls ${m.scroll} px${m.out.length ? `, outside the card: ${m.out.join(', ')}` : ''}`);
         for (const x of m.wide) bad.push(`${name}: ${id.replace('Btn', '')} ${tab || ''}: ${x}`);
         if (shots) await page.screenshot({ path: join(shots, `${name}-${id}${tab ? `-${tab}` : ''}.png`) });
       }

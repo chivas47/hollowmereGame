@@ -609,10 +609,20 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
   :is(#modal,#modal2) .card:not(.frame){max-width:640px}   /* and a dialog takes more width, for fewer lines */
   :is(#modal,#modal2).modal .card h2{margin-top:-6px;margin-bottom:6px;padding-top:3px;padding-bottom:3px;font-size:22px}
 }
+/* the pause menu's title gets a line of its own where its buttons leave no room for a whole word */
+#menu .cardhead{container:head / inline-size}
+@container head (max-width:210px){#menu.menu h2.ribbon{grid-area:2 / 1 / 3 / 4}#menu .cardhead .close{grid-area:1 / 3}}
 /* large text on a phone: the category goes under the name, and the pause menu's title gives way to its two buttons */
 @container modal (max-width:479px){
   .card .bagline{grid-template-columns:32px minmax(0,1fr) auto}
   .bagline>.role{grid-column:2 / -1}
+  .keys dt{white-space:normal;overflow-wrap:anywhere}
+  .keys dd{min-width:0;overflow-wrap:anywhere}
+  .talkhead{flex-wrap:wrap}.talkhead>div{flex:1 1 7em}   /* the face goes above the name when they do not fit side by side */
+  .cstage{grid-template-columns:auto minmax(0,auto)}.cstage .btns{min-width:0}.cstage #cPreview{max-width:min(calc(30vh * 28 / 36),28cqw);height:auto}
+  :is(#modal,#modal2).modal .card h2{padding-left:18px;padding-right:18px;font-size:min(24px,calc(27px / var(--text,1)))}
+  #menu .mfoot{flex-wrap:wrap}
+  #menu .mtile span{font-size:min(1em,calc(20px / var(--text,1)))}
   .baglist .bagline{row-gap:0}
   #menu.menu h2.ribbon{font-size:min(22px,calc(26px / var(--text,1)));padding-left:14px;padding-right:14px;max-width:100%;box-sizing:border-box}
 }
@@ -883,8 +893,8 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 @container gear (min-width:280px) and (max-width:559px) and (max-height:430px){.gearfit .armory{--cols:9;--cell:min(34px,(100cqw - 42px) / 9)}}
 @container gear (max-width:279px) and (max-height:430px){.gearfit .gbagwrap h3{display:none}}
 /* low and wide (a phone held sideways, large text): slots, card and gear bag side by side */
-@container gear (min-width:560px) and (max-height:479px){
-  .gearfit .armory{--slot:min(52px,(100cqh - 32px) / 5);--cell:min(40px,(100cqh - 64px) / 5,(100cqw - 330px) / 8);grid-template:"doll side bag" minmax(0,1fr) / auto minmax(0,1fr) auto;gap:10px}
+@container gear ((min-width:560px) and (max-height:479px)) or ((min-width:440px) and (max-height:300px)){
+  .gearfit .armory{--cols:8;--gap:4px;--slot:min(52px,(100cqh - 32px) / 5);--cell:min(40px,(100cqh - 64px) / 5,(100cqw - 330px) / 8);grid-template:"doll side bag" minmax(0,1fr) / auto minmax(0,1fr) auto;gap:10px}
   .gearfit .gdoll{flex-direction:row}
   .gearfit .gcol{flex-direction:column;justify-content:flex-start}
   .gearfit .gcard .btns:not(:has(.role)){grid-column:1 / -1;grid-row:2;margin:4px 0;flex-wrap:wrap}
