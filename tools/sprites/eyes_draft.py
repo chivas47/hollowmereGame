@@ -1,6 +1,6 @@
 # 327: eye styles drawn over the plain farmer of row 1 into their own rows of art/person3/faces.png, one at a time, each
 # once Nuno has picked it.
-#   python3 tools/sprites/eyes_draft.py [wide,lashes]     then python3 tools/sprites/people.py
+#   python3 tools/sprites/eyes_draft.py [bright,wide,lashes]     then python3 tools/sprites/people.py
 # Rerunning it paints over the rows it is given (all it knows, unless named); every other row is left alone.
 #
 # An eye keeps to what a blink covers (render/sprites.js drawBlink, from the anchors): columns 8 to 10 and 13 to 15 facing you,
@@ -16,6 +16,8 @@ C = {'U': (0, 0, 160), 'E': (60, 80, 230), 'e': (150, 170, 255), 'W': (255, 255,
 # each: (facing you, the left half, mirrored at 23 - x; facing right, mirrored at 22 - x), as (first row, first column, rows); '.' leaves
 # the plain face
 STYLES = {
+    # a glint either side of the pupil, over a band of the eye colour, lit
+    'bright': ((18, 8, ['ii.', 'WUW', 'eEe']), (18, 15, ['iii', 'WUW', 'eEe'])),
     # a row taller than the round eye, opening upward, the lid coming down at the outer corner
     'wide': ((18, 8, ['iwW', 'WUW', 'WEe']), (17, 15, ['iii', 'iwW', 'WUW', 'WEe'])),
     # the round eye with a lash down its outer corner; from the side it also turns up at the back
