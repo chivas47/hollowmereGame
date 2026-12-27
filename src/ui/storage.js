@@ -47,7 +47,7 @@ function chest() {
     <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(needle)}"></p>
     <div class="baggrid bagzone" data-drop="bag">${bagCells || `<p class="role">${bag.length ? 'Nothing matches.' : 'Your bag is empty.'}</p>`}</div>`,
   [['Add to matching', () => { storeMatching(at.x, at.y); chest(); }], ['Take all', () => { takeAll(at.x, at.y); chest(); }],
-    ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { wide: true });
+    ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { size: 'wide' });
   if (same) $('#modal .card').scrollTop = sc;
   if (needle) { const box = $('#chestSearch'); box.focus(); box.setSelectionRange(needle.length, needle.length); }
   onDrop((k, from, to) => { if (to === 'chest') store(at.x, at.y, k); else if (to === 'bag') take(at.x, at.y, k); chest(); });
@@ -120,5 +120,5 @@ addJournalTab('animals', 'Animals', () => {
     right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
   const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';
   const horse = S.horse ? row(esc(S.horse.name), 'Your horse, in the stable.') : '';
-  return `${pet}${horse}${rows || '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
+  return `${pet}${horse}${rows ? `<div class="cols">${rows}</div>` : '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
 });

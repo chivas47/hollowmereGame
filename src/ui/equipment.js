@@ -72,15 +72,15 @@ const EMPTY_CELL = '<span class="gcell none" aria-hidden="true"></span>';
 export function equipmentHTML() {
   if (sel.startsWith('piece:') && !piece(sel.slice(6))) sel = 'slot:mainHand';
   const list = carried();
-  return `<div class="armory">
+  return `<div class="gearfit"><div class="armory">
     <div class="gdoll">
       <div class="gcol">${LEFT.map(slotHTML).join('')}</div>
       <div class="gmid"><img class="gportrait" src="${portraitURL()}" alt="Your farmer"></div>
       <div class="gcol">${RIGHT.map(slotHTML).join('')}</div>
     </div>
-    <div class="gside"><div class="gcardbox" aria-live="polite">${cardHTML()}</div><dl class="gstats">${statRows().map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+    <div class="gside"><div class="gcardbox" aria-live="polite">${cardHTML()}</div><dl class="gstats">${statRows().map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
     <div class="gbagwrap"><h3>Gear bag <span class="role gcount">${list.length} of ${GEAR_BAG}</span></h3><div class="gbag">${list.map(cellHTML).join('')}${EMPTY_CELL.repeat(Math.max(0, GEAR_BAG - list.length))}</div></div>
-  </div>`;
+  </div></div>`;
 }
 
 // ---- After that: changes in place ----

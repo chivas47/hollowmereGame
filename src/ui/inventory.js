@@ -51,6 +51,21 @@ const personaLine = (pr) => {
 
 const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left}</span><span>${right}</span></div>`;
 
+// 325: what you read, fish with and place, on the Tools tab: it stood under the equipment screen, which made that scroll.
+function toolsMore() {
+  const S = me();
+  const books = Object.entries(BOOKS).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.skill ? `${SKILLS[b.skill].name} XP` : b.all ? 'XP in every skill' : hasRead(k) ? 'already read' : b.power, right: b.power && hasRead(k) ? chip('Read', 'muted') : `<button data-read="${k}">Read</button>` })).join('');   // v40: a power book counts once
+  const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.desc, right: S.bait === k ? chip('On the rod', 'good') : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>` })).join('');
+  const tackles = (S.tackle ? pictureRow({ icon: itemIcon(S.tackle), title: TACKLE[S.tackle].name, sub: `${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.`, right: chip('On the rod', 'good') }) : '')
+    + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => pictureRow({ icon: itemIcon(k), title: `${t.name} × ${S.bag[k]}`, sub: t.desc, right: `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>` })).join('');
+  const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" ${(S.bobber || 0) === i ? 'class="primary"' : ''}>${b.name}</button>`).join('');
+  const kitKeys = Object.keys(PLACEABLES).filter((k) => S.kit[k] > 0);
+  const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. ${PressKey('craft')} to craft.</p>`;
+  return `${books ? `<h3>Books</h3>${books}` : ''}
+    <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${baits}${tackles}<div class="btns">${bobbers}</div><p class="role">A new bobber every ${BOBBER_EVERY} fish.${S.bait ? ` Bait on the rod: ${BAIT[S.bait].name}.` : ''}</p>
+    <h3>Kit <span class="role">slot 7 places these</span></h3>${kit}`;
+}
+
 // v405 (roadmap 125a): every tab but Items in pictures (ui/picture.js): a thing reads by its picture first.
 function otherTab(tab) {
   const S = me(), season = today().season;
@@ -72,14 +87,14 @@ function otherTab(tab) {
       return pictureCell({ icon: seedIcon(k), label: `${seedsName(k)}: ${now ? 'in season' : c.seasons.join(', ')}`, count: S.seeds[k] || 0, cls: `${now ? '' : 'muted'}${S.seeds[k] ? '' : ' none'}` });
     });
     const mats = Object.keys(ITEMS).filter((k) => ITEMS[k].material).map((k) => pictureCell({ icon: itemIcon(k), label: `${ITEMS[k].name}${edible(k) && S.bag[k] > 0 ? ' (press to eat)' : ''}`, count: S.bag[k] || 0, cls: S.bag[k] ? '' : 'none', attrs: edible(k) && S.bag[k] > 0 ? `data-eat="${k}"` : '' }));
-    return `<h3>Tools</h3>${toolRows}<h3>Seeds <span class="role">dim: out of season</span></h3>${pictureGrid(seeds)}<h3>Materials <span class="role">kept for upgrades</span></h3>${pictureGrid(mats)}`;
+    return `<h3>Tools</h3><div class="cols">${toolRows}</div><h3>Seeds <span class="role">dim: out of season</span></h3>${pictureGrid(seeds)}${toolsMore()}<h3>Materials <span class="role">kept for upgrades</span></h3>${pictureGrid(mats)}`;
   }
   if (tab === 'skills') {
     const rows = Object.entries(SKILLS).map(([k, sk]) => {
       const p = skillProgress(k), profs = (S.professions[k] || []).map((id) => chip(PROFESSIONS[id].name, 'good')).join('');
       return pictureRow({ icon: skillIcon(k), title: `${sk.name} <span class="role">level ${p.lv}</span>`, sub: profs, right: p.next ? bar(p.xp, p.next, `${p.xp} / ${p.next} XP`) : chip('Mastered', 'good') });
     }).join('');
-    return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3>${rows}`
+    return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3><div class="cols">${rows}</div>`
       + (pending() ? '<div class="btns"><button data-profs>Choose a profession</button></div>' : '')
       + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
   }
@@ -92,18 +107,7 @@ function otherTab(tab) {
       : pictureCell({ icon: fishIcon(k, false), label: `Not caught yet: ${hint(f)}`, cls: 'unknown', attrs: 'data-fish' })));
     return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}; dark ones are still to catch</span></h3><p class="fishsay" role="status">Pick a fish for its season or spot.</p>${pictureGrid(cells)}`;   // 213: hover alone left touch screens out
   }
-  // the Gear tab: the equipment screen, then books, the rod's bait, tackle and bobber (v41), and the kit
-  const books = Object.entries(BOOKS).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.skill ? `${SKILLS[b.skill].name} XP` : b.all ? 'XP in every skill' : hasRead(k) ? 'already read' : b.power, right: b.power && hasRead(k) ? chip('Read', 'muted') : `<button data-read="${k}">Read</button>` })).join('');   // v40: a power book counts once
-  const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.desc, right: S.bait === k ? chip('On the rod', 'good') : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>` })).join('');
-  const tackles = (S.tackle ? pictureRow({ icon: itemIcon(S.tackle), title: TACKLE[S.tackle].name, sub: `${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.`, right: chip('On the rod', 'good') }) : '')
-    + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => pictureRow({ icon: itemIcon(k), title: `${t.name} × ${S.bag[k]}`, sub: t.desc, right: `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>` })).join('');
-  const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" ${(S.bobber || 0) === i ? 'class="primary"' : ''}>${b.name}</button>`).join('');
-  const kitKeys = Object.keys(PLACEABLES).filter((k) => S.kit[k] > 0);
-  const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. ${PressKey('craft')} to craft.</p>`;
-  return `${equipmentHTML()}
-    ${books ? `<h3>Books</h3>${books}` : ''}
-    <h3>Rod <span class="role">bait, tackle and bobber</span></h3>${baits}${tackles}<div class="btns">${bobbers}</div><p class="role">A new bobber every ${BOBBER_EVERY} fish.${S.bait ? ` Bait on the rod: ${BAIT[S.bait].name}.` : ''}</p>
-    <h3>Kit <span class="role">slot 7 places these</span></h3>${kit}`;
+  return equipmentHTML();   // the Gear tab: the equipment screen alone, sized to the frame (325)
 }
 
 // ---- v113: the Items tab ----
@@ -219,11 +223,11 @@ function placeSide() {
 }
 
 function bag() {
-  const pr = G.S.profile;
-  const who = pr ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
+  const pr = G.S.profile;   // 325: on the Skills tab, so the tabs stand in one place and every tab has the room
+  const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
-  openModal(`<h2>Bag</h2>${who}<div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { wide: 'xl' });
+  openModal(`<h2>Bag</h2><div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${who}${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { size: 'frame', fit: V.tab === 'gear' });
   for (const b of $$('#mbody .bagtabs [aria-pressed="true"], #mbody .bagcats [aria-pressed="true"]')) b.scrollIntoView({ block: 'nearest', inline: 'center' });   // 213: the open one, on a phone's scrolling rows
   if (same) { $('#modal .card').scrollTop = sc; refocus(keys); }   // re-drawing after a click keeps your place
   placeSide();

@@ -16,7 +16,8 @@ G.dialog = { you: false, p2: false };
 function cover(m, who) {
   const r = G.P2 && $('.screen')?.getBoundingClientRect();
   m.classList.toggle('half', !!r);
-  if (!r) { m.style.left = m.style.top = m.style.width = m.style.height = ''; return; }
+  if (!r) { m.style.left = m.style.top = m.style.width = m.style.height = ''; m.style.removeProperty('--room'); return; }
+  m.style.setProperty('--room', `${r.height}px`);   // 325: the height a menu may fill (styles.css .card.frame)
   const w = r.width / 2;
   Object.assign(m.style, { left: `${r.left + (who === 'p2' ? w : 0)}px`, top: `${r.top}px`, width: `${w}px`, height: `${r.height}px` });
 }
@@ -27,13 +28,16 @@ const ends = [];
 export const onDialogEnd = (fn) => ends.push(fn);
 const ended = () => { for (const fn of ends) fn(); };
 
-// actions: [[label, onClick, isPrimary], ...]; wide: the wider card (v113: the Bag and chests); 'xl' the widest
-// (v235: the Bag, so its detail fits beside the grid)
-export function openModal(html, actions, { wide = false } = {}) {
+// actions: [[label, onClick, isPrimary], ...]
+// size (325): 'note', words, a question or a counter, as tall as what it says; 'wide', two things side by side (a
+// chest, Corvin's bench); 'frame', a menu: one size for all of them, whatever the tab holds, so nothing moves under
+// the pointer. fit: the body fills the frame and never scrolls; its content sizes itself to the room (the Gear tab).
+const SIZES = ['wide', 'frame'];
+export function openModal(html, actions, { size = 'note', fit = false } = {}) {
   const who = acting(), m = box(who);
   ended();
-  m.querySelector('.card').classList.toggle('wide', !!wide);
-  m.querySelector('.card').classList.toggle('xl', wide === 'xl');
+  for (const s of SIZES) m.querySelector('.card').classList.toggle(s, s === size);
+  m.querySelector('.card').classList.toggle('fit', fit);
   m.querySelector('.card').style.scrollPaddingBottom = '';   // the Bag sets it for its detail (ui/inventory.js)
   m.querySelector('#mbody').innerHTML = html;
   const bar = m.querySelector('#mact'); bar.innerHTML = '';

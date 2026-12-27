@@ -61,15 +61,15 @@ function journal(tab = TABS[0][0]) {
     // 143: what the valley knows you for (data/valley.js), each title with when it was noticed; nothing to claim.
     const known = MILESTONES.filter((m) => m.id in (S.valley?.got || {})).map((m) => { const d = S.valley.got[m.id], p = d > 0 && dateParts(d);
       return chip(p ? `${m.title}, ${p.season} ${p.d}, year ${p.year}` : m.title, 'good'); });
-    body = `<h3>Known in the valley as</h3><p>${known.length ? known.join(' ') : 'Nothing yet. The valley is watching.'}</p><h3>Achievements</h3>` + ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a), n = Math.min(st[a.stat], g);   // 125d: a medal, or locked with its progress
+    body = `<h3>Known in the valley as</h3><p>${known.length ? known.join(' ') : 'Nothing yet. The valley is watching.'}</p><h3>Achievements</h3><div class="cols">${ACHIEVEMENTS.map((a) => { const got = M.ach.includes(a.id), g = achievementGoal(a), n = Math.min(st[a.stat], g);   // 125d: a medal, or locked with its progress
       return pictureRow({ icon: glyph('achievements'), title: a.name, sub: a.desc, cls: got ? '' : 'locked',
-        right: got ? chip('Done', 'good') : bar(n, g, `${n.toLocaleString('en-US')} of ${g.toLocaleString('en-US')}`) }); }).join('');
+        right: got ? chip('Done', 'good') : bar(n, g, `${n.toLocaleString('en-US')} of ${g.toLocaleString('en-US')}`) }); }).join('')}</div>`;
   } else {
     const c = completion();
-    body = `<p>Your farm is <b>${c.total}% complete</b>.</p>${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}`;
+    body = `<p>Your farm is <b>${c.total}% complete</b>.</p><div class="cols">${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}</div>`;
   }
   const tabs = TABS.map(([k, l], i) => `<button data-jtab="${k}" ${k === tab ? 'disabled' : ''}${i === (TABS[0][0] === tab ? 1 : 0) ? ' data-autofocus' : ''}>${tabLabel(GLYPH_OF[k] || k, l)}</button>`).join('');   // v400: focus starts in the tab row
-  openModal(`<h2>Journal</h2><div class="btns jtabs" role="tablist" aria-label="Journal tabs">${tabs}</div>${body}`, [['Close', closeModal, true]], { wide: tab === 'map' ? 'xl' : true });   // v114: wide; 141: the widest for the drawn map
+  openModal(`<h2>Journal</h2><div class="btns jtabs" role="tablist" aria-label="Journal tabs">${tabs}</div>${body}`, [['Close', closeModal, true]], { size: 'frame' });
   $('.jtabs [disabled]')?.scrollIntoView({ block: 'nearest', inline: 'center' });   // v184: on a narrow dialog the tabs are one scrolling row
 }
 

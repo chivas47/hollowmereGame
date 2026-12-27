@@ -32,6 +32,9 @@ jobs:
         env:
           ARGS: ${{ inputs.args }}
         run: node tools/polish_sweep.mjs $ARGS
+      - name: Menu sizes
+        if: always()
+        run: node tools/menu_sizes.mjs --shots polish/menus
       - name: Job summary
         if: always()
         run: '[ -f polish/report.md ] && sed -n "1,/## Stops/p" polish/report.md >> "$GITHUB_STEP_SUMMARY" || true'

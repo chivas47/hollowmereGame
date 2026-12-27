@@ -39,7 +39,7 @@ function bin() {
     <div class="shiplist">${stacks.length ? stacks.map(rowHtml).join('') : '<p class="role">Nothing to ship. Harvest, forage or fish something first.</p>'}</div>`,
   [[nChosen ? `Ship ${nChosen} for ${fmtGold(total(chosen))}` : 'Ship selected', () => { if (shipItems(chosen).count) { clear(); bin(); } }, nChosen > 0],
     [all.length ? `Ship all, ${fmtGold(total(all))}` : 'Ship all', () => { if (shipAll().count) { clear(); bin(); } }],
-    ['Close', closeModal, !nChosen]], { wide: true });
+    ['Close', closeModal, !nChosen]], { size: 'wide' });
   const bar = $('#mact');
   bar.querySelectorAll('button')[0].disabled = !nChosen;
   bar.querySelectorAll('button')[1].disabled = !all.length;

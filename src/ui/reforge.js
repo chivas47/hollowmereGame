@@ -40,7 +40,7 @@ function bench() {
   openModal(`<h2>${SHOPS.smithy.keeper}'s bench</h2><p class="role gpurse">${purse()}</p>
     <div class="armory bench"><div class="gside"><div class="gcardbox" aria-live="polite">${cardHTML()}</div></div>
     <div class="gbagwrap"><h3>Your gear <span class="role">worn pieces first</span></h3><div class="gbag">${order().map(cellHTML).join('')}</div></div></div>`,
-  [['Back to the counter', () => emit('ui:smithy')], ['Leave', closeModal, true]], { wide: true });
+  [['Back to the counter', () => emit('ui:smithy')], ['Leave', closeModal, true]], { size: 'wide' });
   const root = document.querySelector('#mbody .bench');
   view = { root, card: root.querySelector('.gcardbox'), purse: document.querySelector('#mbody .gpurse'), grid: root.querySelector('.gbag') };
   root.addEventListener('click', onClick);

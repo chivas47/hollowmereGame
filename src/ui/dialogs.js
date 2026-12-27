@@ -180,7 +180,7 @@ on('ui:scene', ({ npc, at, scene, extra }) => {
 // 142: the day's recap first, when there is one (ui/recap.js), then the morning news
 on('day:report', (r) => {
   const page = recapHTML(r.recap, G.S.day - 1);
-  if (page) openModal(page, [['Next', () => morning(r), true]], { wide: true }); else morning(r);
+  if (page) openModal(page, [['Next', () => morning(r), true]], { size: 'wide' }); else morning(r);
 });
 
 function morning(r) {

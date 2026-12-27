@@ -38,8 +38,8 @@ function craftMenu() {
     needs: [...Object.entries(rc.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, S.bag[i] || 0)),
       ...Object.entries(rc.seeds || {}).map(([sd, n]) => need(seedIcon(sd), seedsName(sd), n, S.seeds[sd] || 0))],
     price: rc.cost || null, cls: learnt(rc) ? '' : 'locked', btns: craftButtons(k, rc) })).join('');
-  openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p>${rows}`,
-    [['Close', closeModal, true]]);
+  openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p><div class="cols">${rows}</div>`,
+    [['Close', closeModal, true]], { size: 'frame' });
 }
 
 let at = null;   // tile of the placed object whose dialog is open
