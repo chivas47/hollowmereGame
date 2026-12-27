@@ -10,7 +10,6 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ROOT, ArtError, run, save_sheet
 from guardian_sheet import W, H, COLS, ROWS, FOOT, ART
-from house_style import House
 
 SOURCE = f'{ART}/source'
 ORDER = ['step', 'step', 'step', 'step', 'gather', 'strike', 'open', 'strike2']
@@ -254,12 +253,6 @@ def tidied(body, least):
     """Without the scraps: what holds together in fewer than `least` px (a blown leaf, the bits of a reed)."""
     return {at: body[at] for group in groups(body) if len(group) >= least for at in group}
 
-def carry(marks, name):
-    """Where a place on the standing picture is in another pose: the two points of the body named in both say."""
-    if not marks or 'stand' not in marks or name not in marks: return lambda x, y: (x, y)
-    a, b = marks['stand'], marks[name]; k = complex(b[1][0] - b[0][0], b[1][1] - b[0][1]) / complex(a[1][0] - a[0][0], a[1][1] - a[0][1])
-    return lambda x, y: (lambda z: (b[0][0] + z.real, b[0][1] + z.imag))(k * complex(x - a[0][0], y - a[0][1]))
-
 def fit(kind):
     with open(f'{SOURCE}/{kind}.json') as f: recipe = json.load(f)
     lit = shines(recipe['shine']); art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
@@ -303,7 +296,7 @@ def fit(kind):
     frames = [(n, Image.merge('RGBA', [c.point(lambda v: round(v * dull)) for c in img.split()[:3]] + [img.getchannel('A')]) if n.endswith('open') and dull != 1 else img) for n, img in frames]
     boxes = {n: art[n].getbbox() for n in art}; boxes.update({n: boxes['last'] for n, _ in frames if n not in boxes})   # about one middle, on one ground
     scale = min(recipe['wide'] / max(b[2] - b[0] for b in boxes.values()), (FOOT + NEAR - 1) / max(b[3] - b[1] for b in boxes.values()))
-    bodies, lights, small = [], [], []; house = House(recipe['house']) if 'house' in recipe else None
+    bodies, lights, small = [], [], []
     for name, img in frames:   # every pose at one scale, its middle over the frame's, its nearest foot on one line
         x0, _, x1, y1 = boxes[name]; w, h = round((W - 2) / scale), round((FOOT + NEAR) / scale)
         left, top = (recipe['middle'][name] * 2 - w if 'middle' in recipe else x0 + x1 - w) // 2, y1 - h
@@ -311,29 +304,24 @@ def fit(kind):
         sunk = recipe['breath'] if recipe.get('step', ORDER)[len(small) % COLS % 4] == 'breath' and len(small) % COLS < 4 else 1
         f = len(small) % COLS; sway = recipe['sway'] * [0, 1, 0, -1][f] / (y1 - boxes[name][1]) if f < 4 and recipe.get('step', ORDER)[f] == 'sway' else 0
         spots = lambda item: item['at'].get(f'last {name}' if len(small) >= COLS else name, item['at'].get(name, []))   # 'last gather': only so in the last stage
-        put = lambda x, y: (round((x + sway * (y1 - y) - left) * scale), round((y1 - (y1 - y) * sunk - up - top) * scale)); there = carry(marks, name)
-        small.append([(item, name, *put(x, y)) for item in recipe.get('small', []) for x, y in spots(item)] + [(item, name, *put(*there(x, y))) for item in recipe.get('small', []) for x, y in item.get('carried', [])])
+        small.append([(item, name, round((x + sway * (y1 - y) - left) * scale), round((y1 - (y1 - y) * sunk - up - top) * scale)) for item in recipe.get('small', []) for x, y in spots(item)])
         view = Image.new('RGBA', (w, h), (0, 0, 0, 0)); view.paste(img, (-left, -top))
         soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(recipe.get('soft', 5))).split(), view.getchannel('A')))
         size = (W - 2, FOOT + NEAR)
-        if house:   # drawn as the game's other creatures are
-            read = house.read(view, size)
-            if house.cuts is None: house.learn(read)
-            body, glow = house.draw(read, lambda x, y: put(*there(x, y)), size, len(small) > COLS); bodies.append(tidied(body, recipe.get('specks', 0))); lights.append({k: 1 for k in glow if k in bodies[-1]}); continue
         bodies.append(tidied(shrink(soft, size, (w, h)), recipe.get('specks', 0))); glow = shrink(layer(view, lit), size, (w, h)); lights.append({k: c for k, c in glow.items() if k in bodies[-1]})
     # one palette for the whole strip, so that nothing flickers from frame to frame
     more, base = recipe.get('contrast', [0.18, 8]); n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
     for i, body in enumerate(bodies):
         for (x, y), c in body.items():
             g = sum(c) / 3; up = (g - 80) * more + base; p[i * (W - 2) + x, y] = tuple(max(0, min(255, round((v - g) * 1.1 + g + up))) for v in c)   # light and dark further apart, the hue kept
-    if not house: flat = flat.filter(ImageFilter.UnsharpMask(1, 45, 0)).quantize(recipe['colours'], method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); p = flat.load()
+    flat = flat.filter(ImageFilter.UnsharpMask(1, 45, 0)).quantize(recipe['colours'], method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); p = flat.load()
     line = tuple(int(recipe['line'][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     strip = Image.new('RGBA', (W * COLS, H * ROWS), (0, 0, 0, 0))
     for i in range(n):
         ox, oy = i % COLS * W + 1, i // COLS * 2 * H; up = recipe.get('float', {}).get(ORDER[i % COLS], 0); up = up[i % COLS] if isinstance(up, list) else up
         oy -= up   # one that hangs in the air
         for (x, y), c in bodies[i].items():
-            c = c if house else p[i * (W - 2) + x, y]
+            c = p[i * (W - 2) + x, y]
             if (x, y) in lights[i]:
                 strip.putpixel((ox + x, oy + H + y), c + (255,)); c = tuple(round(v * DIM) for v in c)
             strip.putpixel((ox + x, oy + y), c + (255,))
@@ -347,7 +335,7 @@ def fit(kind):
                 for u, ch in enumerate(row):
                     at = (ox + sx + u - how('middle')[0], oy + sy + v - how('middle')[1])
                     if ch == ' ' or not i // COLS * 2 * H <= at[1] < i // COLS * 2 * H + H: continue
-                    c = tuple(int(item['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)); lamp = item.get('shines'); lamp = ch in lamp if isinstance(lamp, str) else lamp
+                    c = tuple(int(item['colours'][ch][k:k + 2], 16) for k in (1, 3, 5)); lamp = item.get('shines')
                     strip.putpixel(at, (tuple(round(v * DIM) for v in c) if lamp else c) + (255,)); strip.putpixel((at[0], at[1] + H), c + (255,) if lamp else (0, 0, 0, 0))
     return strip
 

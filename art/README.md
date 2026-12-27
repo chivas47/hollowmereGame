@@ -127,13 +127,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `step` can be `wave`: `wave` is how far, in px of the painting, a wave lifts a long body as it runs down it, and how long the wave is.
   - `contrast`: how far light and dark are pushed apart, and how much light is added ([0.18, 8]; less for a white creature).
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
-  - `house` (319): draws the figure in the game's own style, a few flat tones and an even edge, in place of `colours`, `contrast` and `soft` (tools/sprites/house_style.py). Every place in it is on the standing picture, and `marks` (which then needs `stand` too) carries it to the other poses.
-    - `stuffs`: what the figure is made of. `like`: colours of it in the painting (none: only a cover or a line puts it there); `weight`: more than 1 if it should win a mixed pixel; `tones`: its colours in the game, dark to light; `shares`: how much of it each tone but the last takes; `shines`: it is part of the light.
-    - `covers`: one stuff lying over another (moss on a back): `of` which, its outline `cut`, `clear` what is taken out first, `bands`: px under its top where it turns a tone darker, `fills`: also where the painting has nothing.
-    - `lines`: drawn on top, each a `path` and how `wide` it starts: `darker` by so many tones (the grain of bark), or `of` a stuff (amber cracks); `last`: in the last stage only.
-    - `least`: a patch under so many px joins what it touches (4); `hole`: a gap up to so many px is filled (8); `round`: how much of the broad shape's light is added to the painting's (0.5).
-  - A `small` item can be `carried`: places on the standing picture, taken to every pose by `marks`, in place of `at`. Its `shines` can name the letters that do.
-
+  A new painting of the same kind needs its places read off again.
 
 ## The Dunes' land (roadmap 273)
 
