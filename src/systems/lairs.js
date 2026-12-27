@@ -10,7 +10,7 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { MONSTERS, CHARGE, noticeOf } from '../data/monsters.js';
-import { LAIRS, RAGE, BACK, ENTER, TURN, atStage } from '../data/lairs.js';
+import { LAIRS, BACK, ENTER, TURN, atStage } from '../data/lairs.js';
 import { slimes, untouchable } from './monsters.js';
 import { occupied } from './world.js';
 import { apply, has } from './status/index.js';
@@ -20,7 +20,7 @@ import { SEE_THROUGH } from '../data/caveHeight.js';
 import { drawPiece, drawMark, drawJet, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
 import { addBossFight } from './bossFights.js';
 import { meetBoss } from './bossScenes.js';
-import { lairOf, marks, runMarks, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
+import { lairOf, marks, runMarks, runTimers, due, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
 import './lairs/index.js';
 
 export const fights = [];
@@ -84,7 +84,7 @@ addWorldUpdater((dt) => {
       F.next = BACK;   // 320: then it answers, always as soon: what was left of the wait when it was thrown open is not waited out again (the clock stands while it is held)
     }
     if (!open && !has(m, 'lairguard')) apply(m, 'lairguard', { source: 'lair' });
-    for (const k of [...F.timers]) if ((k.t -= dt) <= 0 && F.timers.includes(k)) { F.timers.splice(F.timers.indexOf(k), 1); k.fn(); }
+    runTimers(F, dt);
     impl.update?.(F, dt);
     if (F.D.piece.flat) for (const f of farmersOn(F.map)) {
       const p = F.pieces.find((q) => ready(q) && q.x === Math.floor(f.x / T) && q.y === Math.floor((f.y - 2) / T));
@@ -92,7 +92,7 @@ addWorldUpdater((dt) => {
     }
     const f = nearest(F.map, m.x, m.y);
     if (open || !f || m.cs || m.still > 0 || untouchable(m) || dist(f, m) > noticeOf(F.kind)) continue;
-    if ((F.next -= dt) <= 0) { F.next = F.D.move.every * (raging(F) ? RAGE : 1); m.face = f.x < m.x; impl.attack(F, f); }   // 284: turned to you, whichever way it was walking
+    if (due(F, dt, raging(F))) { m.face = f.x < m.x; impl.attack(F, f); }   // 284: turned to you, whichever way it was walking
   }
   runMarks(dt);
 });

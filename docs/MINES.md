@@ -75,6 +75,8 @@ Every boss calls creatures at its health marks and quickens in its rage (`system
 
 The room is a help and never a lock: every guardian can be beaten without it, only more slowly. Working it must always beat ignoring it on time. Check with `node tools/lair_duel.mjs` before and after any change; `tools/delve.mjs` seldom gets as far as a guardian.
 
+**A mark** (`mark()` in `systems/lairKit.js`) can follow whom it is aimed at until it settles (`aim`, `lock`) and pass over some farmers (`spares`) (321). Leave time to walk out from its middle after it settles: `lock` over `r` / 62.
+
 **Adding a boss.** After its MONSTERS entry (ARCHITECTURE.md, Boss):
 
 1. Its entry in `LAIRS` (`data/lairs.js`): title, last, goal, tip, move, piece, stages, mood. Leave room round the pieces and keep the way out clear.

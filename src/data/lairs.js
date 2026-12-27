@@ -138,8 +138,9 @@ export const LAIRS = {
 export const FALL = 2.6, ROOM = { depth: [0.45, 0.7, 1], in: 2, out: 4, wash: 0.2, light: 52, air: 40 };
 export const ENTER = 1.6, TURN = 1;   // seconds it takes to come in, and to gather itself as a stage begins (it does not strike)
 // The fight's data at a stage (1 to 3): each stage's numbers laid over the ones before.
-export const atStage = (kind, stage) => {
-  const L = LAIRS[kind], on = L.stages.slice(0, stage - 1);
+export const atStage = (kind, stage) => grown(LAIRS[kind], stage);
+export const grown = (L, stage) => {   // L: anything with a move and stages (321: the Sunless King's, data/sunstair.js)
+  const on = L.stages.slice(0, stage - 1);
   return { ...L, move: Object.assign({}, L.move, ...on.map((s) => s.move)), hint: on.at(-1)?.hint || null };
 };
 

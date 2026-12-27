@@ -189,7 +189,7 @@ export const WOODS_SHEET = { sheet: 'woods', w: 48, h: 64, dx: 16, dy: 48, names
 export const LAIR_SHEET = { sheet: 'lair', w: 48, h: 64, x: 24, y: 60, used: [0, 1], half: 2, ready: [3, 4], rows: [
   'rootgnawer', 'mossmother', 'rimehorn', 'boneabbot', 'emberwyrm', 'prismgolem', 'tombking', 'drownedregent', 'thornback', 'gravewarden'] };
 export const LAIR_FX = { sheet: 'lair-fx', size: 32, x: 16, y: 28, columns: 8, rows: [
-  'flame', 'steam', 'crest', 'tide', 'bone', 'spear', 'thorn', 'grave', 'moss', 'wasps', 'light', 'bones', 'icicle', 'boulder', 'linkFlat', 'linkEdge', 'shackle'] };
+  'flame', 'steam', 'crest', 'tide', 'bone', 'spear', 'thorn', 'grave', 'moss', 'wasps', 'light', 'bones', 'icicle', 'boulder', 'linkFlat', 'linkEdge', 'shackle', 'dark'] };
 export const GREENHOUSE_SHEET = { sheet: 'greenhouse', size: 16 };
 
 // v90 tools.png: hotbar tools and the extra weapons held in hand, 16x16, one row in this order, colours drawn in.

@@ -10,7 +10,7 @@
 //   slain(F, event)   another creature fell in the fight
 //   opened(F), closed(F)   the boss was just thrown open; it is back on its guard
 // F, the fight: { m: the boss, kind, map, stage (1 to 3), D: its data at this stage, t: seconds so far, pieces, timers, own: the module's own state }.
-import { CRASH } from '../data/lairs.js';
+import { CRASH, RAGE } from '../data/lairs.js';
 import { G, mapNow } from '../core/game.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { T } from '../core/constants.js';
@@ -42,16 +42,17 @@ export function inside(s, { x, y }) {
 // mark(F, o): o.shape; warn: seconds shown first; dmg: a share of the boss's own blow (0: none), type (data/damage.js);
 // look: how it is drawn (render/lairArt.js LOOKS); land(k): as it lands; then it stays `stay` seconds, hurting stayDmg
 // (whoever is in it, as often as they can be hurt) and giving `status`; during(k, dt): each frame it stays; keep: it
-// lands though the boss was thrown open meanwhile (the room's own, not the boss's); jet: it leaves the boss's art where that says (295: render/lairArt.js drawJet).
+// lands though the boss was thrown open meanwhile (the room's own, not the boss's); jet: it leaves the boss's art where that says (295: render/lairArt.js drawJet);
+// spares(f): whom it passes over though they stand in it; aim(k): moves its shape while it is on its way, until `lock` seconds before it lands (321).
 export const marks = [];
 export function mark(F, o) {
   const k = { F, t: o.warn || 0, of: o.warn || 0.001, down: false, type: 'physical', look: 'dust', dmg: 0, stay: 0, stayDmg: 0, ...o };
   marks.push(k);
   return k;
 }
-export function hurtIn(F, shape, share, type = 'physical') {
+export function hurtIn(F, shape, share, type = 'physical', spares = null) {
   if (share <= 0) return;
-  for (const f of farmersOn(F.map)) if (inside(shape, f)) hit(F, f, share, type);
+  for (const f of farmersOn(F.map)) if (inside(shape, f) && !spares?.(f)) hit(F, f, share, type);
 }
 export function hit(F, f, share, type = 'physical', from = F.m) { (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(F.m.dmg * share), from.x, from.y, { type }); }
 // 295: the room a guardian fights in, read off its map: rows: for each row of tiles, the px its floor reaches from and to
@@ -68,13 +69,14 @@ export function runMarks(dt) {
     if (!marks.includes(k)) continue;   // a mark that landed took it away
     k.t -= dt;
     if (!k.down) {
+      if (k.t > (k.lock || 0)) k.aim?.(k);
       if (k.t > 0) continue;
       k.down = true; k.t = k.stay;
-      hurtIn(k.F, k.shape, k.dmg, k.type);
+      hurtIn(k.F, k.shape, k.dmg, k.type, k.spares);
       k.land?.(k);
     } else {
       k.during?.(k, dt);
-      hurtIn(k.F, k.shape, k.stayDmg, k.type);
+      hurtIn(k.F, k.shape, k.stayDmg, k.type, k.spares);
       if (k.status) for (const f of farmersOn(k.F.map)) if (f === G.S && inside(k.shape, f)) apply('player', k.status, { source: 'lair' });
     }
     if (k.t <= 0) lift(k);
@@ -107,6 +109,13 @@ export function throwOpen(F, secs) {
 export const hold = (F, secs) => { F.m.still = Math.max(F.m.still || 0, secs); F.m.kx = F.m.ky = 0; };
 // fn in `secs` seconds, unless it is thrown open or falls first.
 export const later = (F, secs, fn) => F.timers.push({ t: secs, fn });
+export function runTimers(F, dt) { for (const k of [...F.timers]) if ((k.t -= dt) <= 0 && F.timers.includes(k)) { F.timers.splice(F.timers.indexOf(k), 1); k.fn(); } }
+// The attack clock (F.next, F.D.move.every): true when an attack is due, and it starts again, quicker for one in a rage.
+export function due(F, dt, raging) {
+  if ((F.next -= dt) > 0) return false;
+  F.next = F.D.move.every * (raging ? RAGE : 1);
+  return true;
+}
 
 // 264: fn(0), then fn(1) to fn(n - 1), each `gap` seconds after the last: how an attack grows with the stages.
 export const volley = (F, n, gap, fn) => { fn(0); for (let i = 1; i < n; i++) later(F, i * gap, () => fn(i)); };
