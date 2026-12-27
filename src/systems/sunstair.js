@@ -20,6 +20,8 @@ import { courtBeam, vaultBeam, sunUp } from './dunes.js';
 import { drawBeam, drawKing } from '../render/dunes.js';
 import { MONSTERS, UNDEAD } from '../data/monsters.js';
 import { addBossFight } from './bossFights.js';
+import { meetBoss } from './bossScenes.js';
+import { sceneDue } from '../data/bossScenes.js';
 import { headOf } from '../render/guardianArt.js';
 
 const HERE = STAIR.map, S_ = () => G.S.sunstair, weekNow = () => Math.floor((G.S.day - 1) / 7);
@@ -49,7 +51,7 @@ export function enterHall(n) {
   const { hall } = here, P = hallPlan(n), far = [];
   floorOf().forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && Math.hypot(x - STAIR.land.x, y - STAIR.land.y) >= STAIR.foes.away) far.push([x, y]); }));
   const any = () => far[Math.floor(Math.random() * far.length)], kind = () => { let t = Math.random() * STAIR.foes.kinds.reduce((a, [, w]) => a + w, 0); return STAIR.foes.kinds.find(([, w]) => (t -= w) < 0)[0]; };
-  if (hall.king) { crown(); notify('The last hall. Something very tall gets up off a very old bed. "WHO PUT OUT THE SUN?"'); }
+  if (hall.king) { if (!sceneDue(G.S, STAIR.king.kind)) notify('The last hall. Something very tall gets up off a very old bed. "WHO PUT OUT THE SUN?"'); crown(); }
   else {
     here.foes = raise(HERE, Array.from({ length: P.foes }, () => [kind(), ...any()]), P.tough);
     notify(n === 1 ? 'Hall 1 of 12. No lamp, no window: one thread of sun, and mirrors to send it by. The dead stay out of its way.' : n === 4 ? 'Hall 4. A hoop of glass on a stand: the light goes through it, and on. Every eye has to be lit at once.' : `Hall ${n} of 12.`);
@@ -59,14 +61,16 @@ export function enterHall(n) {
 function crown() {
   const K = STAIR.king, [m] = raise(HERE, [[K.kind, ...K.at]], { floor: 1, hp: 1, dmg: 1 });   // his numbers are his own, not the depth's
   Object.assign(m, { maxHp: m.hp, scale: 2, stage: 1, cloak: 0, shade: true, open: 0, calls: K.calls - 1, hunts: true });
-  here.king = m; here.foes = [m]; card(K.title);
+  here.king = m; here.foes = [m]; here.unseen = true;
+  meetBoss({ m, kind: K.kind, map: HERE, mood: K.mood, title: K.title });   // 319: his scene, the first time
 }
 const card = (line, fell = false) => emit('boss:card', { map: HERE, name: MONSTERS[STAIR.king.kind].name, line, fell });
+on('boss:enter', ({ F }) => { if (F.m === here.king) here.unseen = false; });
 // 294: his fight, as the HUD and the music know every guardian's.
 addBossFight((map) => {
   const m = here.king, K = STAIR.king;
   if (map !== HERE || !m || !slimes.includes(m)) return null;
-  return { m, stage: m.stage, open: !m.shade, marks: Array.from({ length: K.calls - 1 }, (_, i) => 1 - (i + 1) / K.calls), hint: K.hints[!m.shade ? 'open' : m.cloak > 0 ? 'cloak' : 'dark'] };
+  return { m, unseen: here.unseen, stage: m.stage, open: !m.shade, marks: Array.from({ length: K.calls - 1 }, (_, i) => 1 - (i + 1) / K.calls), hint: K.hints[!m.shade ? 'open' : m.cloak > 0 ? 'cloak' : 'dark'] };
 });
 
 // ---- mirrors and eyes ----

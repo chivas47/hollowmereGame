@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
+import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
@@ -165,7 +166,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   if (mod) notify(MODIFIERS[mod].note);   // v374
   if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
   if (deep) notify(`Like ${deep.band.name.replace(/^The /, 'the ')}${deep.overlay ? `, ${home.overlayNote[deep.overlay]}` : ''}.`);   // v373: what this Deep floor borrows (v389: its overlay's words from the band)
-  if (special) notify(band[special].arrive);   // v367: a landmark or a lair says so
+  if (special && !(special === 'guardian' && sceneDue(me(), band.guardian.kind))) notify(band[special].arrive);   // v367: a landmark or a lair says so; 319: a guardian's scene does it instead, the first time
 }
 
 // v367 (roadmap 120b): a guardian falls: the ladder down opens where its lair's plan says, and the first time its

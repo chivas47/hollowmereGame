@@ -188,7 +188,7 @@ test('nothing of a fight outlives it: marks, goal, guard; and a boss set anywher
     assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(bossFight(F.map), null);
   }
   lair('rootgnawer'); enterMine(3, 'hollow'); assert.equal(fights.length, 0, 'leaving the floor ends it');
-  freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
+  freshFarm(); G.S.cutscenes.boss_gravewarden = 1; placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
   assert.equal(fightOn('farm').pieces.length, 0); fightOn('farm').next = 0; run(0.1); assert.ok(marks.length);
 });
 

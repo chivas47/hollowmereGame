@@ -61,6 +61,7 @@ const YOURS = {
   'src/systems/player.js': 1,    // you are drawn only in a view of your map
   'src/systems/sanity.js': 1,    // the morning: your own sanity, then theirs
   'src/systems/health.js': 2,    // the morning: your own health back to its top
+  'src/systems/bossScenes.js': 1,   // a scene follows farmer one, whoever met the boss
   'src/ui/hurt.js': 1,           // the red edge of your half: your own health
 };
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = path(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });

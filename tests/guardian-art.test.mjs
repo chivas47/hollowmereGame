@@ -79,6 +79,7 @@ test('a guardian hurts to touch as far as its body is drawn, on either side, and
   for (const kind of Object.keys(GUARDIAN_ART)) {
     freshFarm(); placePlayer('farm', 12, 9, 'right'); slimes.length = 0;
     Object.assign(G, { paused: false, cut: null, P2: null, graceT: 0, block: 0, dialog: { you: false, p2: false } });
+    G.S.cutscenes[`boss_${kind}`] = 1;   // met before: no scene (319)
     const m = MONSTERS[kind].boss ? spawnBoss('farm', kind, 16, 9) : { kind, x: 264, y: 154 }, [front, back] = GUARDIAN_ART[kind].body, x = m.x, y = m.y;
     const hurts = (dx, dy, face = false) => {
       Object.assign(m, { x, y, tx: x, ty: y, speed: 0, face, still: 0, cs: undefined, bs: undefined, ph: undefined, shade: undefined, kx: 0, ky: 0, hop: 0 });
