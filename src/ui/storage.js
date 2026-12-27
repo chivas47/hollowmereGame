@@ -47,7 +47,7 @@ function chest() {
     <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(needle)}"></p>
     <div class="baggrid bagzone" data-drop="bag">${bagCells || `<p class="role">${bag.length ? 'Nothing matches.' : 'Your bag is empty.'}</p>`}</div>`,
   [['Add to matching', () => { storeMatching(at.x, at.y); chest(); }], ['Take all', () => { takeAll(at.x, at.y); chest(); }],
-    ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { wide: true });
+    ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { size: 'wide' });
   if (same) $('#modal .card').scrollTop = sc;
   if (needle) { const box = $('#chestSearch'); box.focus(); box.setSelectionRange(needle.length, needle.length); }
   onDrop((k, from, to) => { if (to === 'chest') store(at.x, at.y, k); else if (to === 'bag') take(at.x, at.y, k); chest(); });

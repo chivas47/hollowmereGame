@@ -26,7 +26,7 @@ function social() {
       <span>${d.role}. ${personalityOf(d.id).word}. Birthday: ${d.birthday.season} ${d.birthday.d}${isBirthday(d) ? ' (today!)' : ''}. ${today[0].toUpperCase()}${today.slice(1)}.<br>${needs ? `<b>Looking for ${needs}.</b> ` : ''}${tastes ? `${tastes}.` : 'Give gifts to learn what they like.'}</span></div></div>`;
   }).join('');
   const kids = G.S.children.length ? `<h3>Family</h3>${G.S.children.map((c) => `<p>${esc(c.name)}, ${stageOf(c)} (${ageOf(c)} days old)${c.hug === G.S.day ? ', hugged today' : ''}.</p>`).join('')}` : '';   // v53
-  openModal(`<h2>Neighbours</h2><p class="role">A gift a day each: loved, liked and neutral gifts raise friendship; disliked and hated ones lower it. Birthday gifts count eight times. Someone single stops at 8 hearts until you give them a bouquet (the general store).</p>${rows}${kids}`, [['Close', closeModal, true]]);
+  openModal(`<h2>Neighbours</h2><p class="role">A gift a day each: loved, liked and neutral gifts raise friendship; disliked and hated ones lower it. Birthday gifts count eight times. Someone single stops at 8 hearts until you give them a bouquet (the general store).</p><div class="cols">${rows}</div>${kids}`, [['Close', closeModal, true]], { size: 'frame' });
 }
 
 function letter(l) {
