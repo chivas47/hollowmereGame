@@ -15,11 +15,11 @@ VIEWS = ['down', 'up', 'right', 'left']
 ROWS = ['glasses', 'glasses-square', 'sunglasses', 'monocle', 'scarf', 'studs', 'drops', 'hoops', 'chain', 'pendant', 'beads', 'satchel']
 # Each extra in its own colours; frames and lenses are drawn as they are (the game keeps them), cloth is recoloured.
 COLOURS = {
-    'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
-    'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
+    'glasses': {'K': (0, 0, 0), 'B': (96, 44, 17), 'G': (177, 193, 209), 'g': (233, 240, 248), 'a': (0, 0, 160), 'b': (255, 255, 255), 'q': (104, 129, 145), 'c': (60, 80, 230), 'd': (150, 170, 255)},
+    'glasses-square': {'K': (0, 0, 0), 'B': (96, 44, 17), 'G': (177, 193, 209), 'g': (233, 240, 248), 'a': (0, 0, 160), 'b': (255, 255, 255), 'q': (104, 129, 145), 'c': (60, 80, 230), 'd': (150, 170, 255)},
     'sunglasses': {'K': (0, 0, 0), 'D': (40, 44, 60), 'd': (66, 74, 98), 'w': (196, 214, 236)},   # black frames, smoked
                                                                      # lenses lighter toward the bottom, a sky glint
-    'monocle': {'K': (0, 0, 0), 'B': (96, 44, 17)},   # Nuno's colours: black frames, brown corners
+    'monocle': {'K': (0, 0, 0), 'B': (96, 44, 17), 'G': (177, 193, 209), 'g': (233, 240, 248), 'a': (0, 0, 160), 'b': (255, 255, 255), 'q': (104, 129, 145), 'c': (60, 80, 230), 'd': (150, 170, 255)},
     'scarf': {'O': (40, 40, 40), 'D': (140, 40, 40), 'M': (196, 64, 56), 'L': (236, 108, 88), 's': (248, 220, 160)},
               # a red wool scarf with cream stripes on its tail; the game recolours the cloth like a hat
     'studs': {'g': (255, 244, 180), 'G': (232, 176, 48)},   # gold, a lit bead over its shade
@@ -36,26 +36,29 @@ COLOURS = {
 
 # each extra: {view: (y0, x0, rows)}; facing left mirrors facing right at 22 - x; a view left out draws nothing
 GRIDS = {
-    'glasses': {   # Nuno's black frames with brown corners. 326: a frame only, fitted to the eye (columns 8 to 10 and 13 to
-                   # 15, rows 19 and 20), so whichever eye the player picked is the one behind it
-        'down': (18, 7, ['.BKK..KKB.',
-                         'K...KK...K',
-                         'K........K',
-                         '.KKK..KKK.']),
-        'right': (18, 10, ['.....KKB.',
-                           'KKKKK...K',
-                           '....K...K',
-                           '.....KKK.']),
+    'glasses': {   # Nuno's own (December 2026), as painted: thick black frames with brown corners, pale lenses over the eyes with the iris
+                   # showing through, a black bridge. 326 cut them down to a frame; 329 put them back
+        'down': (17, 5, ['..KBK....KBK..',
+                         '.KGggK..KggGK.',
+                         '.KgabKKKKbagK.',
+                         '.KqcdK..KdcqK.',
+                         'KKKKB....BKKKK']),
+        'right': (17, 10, ['....KKKK.',
+                           'KKKKggggK',
+                           '...KgG..K',
+                           '...KGG..K',
+                           '....KKKK.']),
     },
-    'glasses-square': {   # Nuno's heavy black squares with brown inlays; 326: a frame only, as the round ones, with
-                          # square corners and a rim on both sides of the nose
-        'down': (18, 7, ['KBBK..KBBK',
-                         'K...KK...K',
-                         'K...KK...K',
-                         'KKKK..KKKK']),
+    'glasses-square': {   # Nuno's own (December 2026), as painted: heavy black squares with brown inlays, the same lenses (back in 329)
+        'down': (17, 5, ['KKBBKK..KKBBKK',
+                         'KGgggK..KgggGK',
+                         'KggabKKKKbaggK',
+                         'KqGcdK..KdcGqK',
+                         'KKKKBK..KBKKKK']),
         'right': (18, 10, ['....KKBKK',
-                           'KKKKK...K',
-                           '....K...K',
+                           'KKKKKggGK',
+                           '....KgabK',
+                           '....KGcdK',
                            '....KKKKK']),
     },
     'sunglasses': {   # aviators: a straight top bar that doubles as the bridge, lenses dropping to a rounded point,
@@ -71,20 +74,22 @@ GRIDS = {
                            '....KdddK',
                            '.....KKK.']),
     },
-    'monocle': {   # one round lens over the farmer's right eye, no bridge or arm, a short chain off its bottom corner; the
-                   # head hides it from the left (326), so that view has none
-        'down': (18, 6, ['..KKB.',
-                         '.K...K',
-                         '.K...K',
-                         '..KKK.',
-                         '.B....',
-                         '.K....']),
-        'right': (18, 13, ['..BKK.',
-                           '.K...K',
-                           '.K...K',
-                           '..KKK.',
-                           '.B....',
-                           'K.....']),
+    'monocle': {   # one lens of the round glasses over the farmer's right eye and a short chain (back in 329); the head hides it from
+                   # the left (326), so that view has none
+        'down': (17, 5, ['..KBK.',
+                         '.KGggK',
+                         '.KgabK',
+                         '.KqcdK',
+                         '.KKKB.',
+                         'B.....',
+                         'K.....']),
+        'right': (17, 12, ['..KKKK.',
+                           '.KggggK',
+                           '.KgG..K',
+                           '.KGG..K',
+                           '..KKKK.',
+                           '.B.....',
+                           'K......']),
         'left': None,
     },
     'scarf': {   # a snug roll round the neck under the chin, one striped tail with a fringe hanging down the chest;
