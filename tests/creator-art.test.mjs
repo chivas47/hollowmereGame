@@ -84,3 +84,21 @@ test('two-tone hair is one side of the head: all of it from the right, none from
     assert.ok(two('up') > 0 && two('up') < hair('up'), k);
   }
 });
+
+// 327: Small and Long sat off centre, Small and Broad painted over the inner corner of an eye, and from the side they were beaks.
+test('a nose is centred, one piece, clear of every eye, and stands one pixel out at most', () => {
+  const line = { left: 4, right: 18 };   // the face's own line, from the side
+  for (const n of Object.keys(NOSES)) for (const d of VIEWS) {
+    const px = painted(`nose:${n}`, d), at = Object.keys(px).map((q) => q.split(',').map(Number)), where = `${n}, facing ${d}`;
+    const left = new Set(Object.keys(px)), todo = [[...left][0]]; left.delete(todo[0]);
+    while (todo.length) { const [x, y] = todo.pop().split(',').map(Number); for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (left.delete(q)) todo.push(q); }
+    assert.equal(left.size, 0, `${where}: loose pixels ${[...left]}`);
+    for (const [x, y] of at) assert.ok(!P.anchors.eyes[d].includes(x - P.w / 2), `${where}: ${x},${y} is in an eye's column`);
+    if (d === 'down') for (const [x, y] of at) assert.equal(px[`${23 - x},${y}`], px[`${x},${y}`], `${where}: off centre at ${x},${y}`);
+    else {
+      const out = at.filter(([x]) => (d === 'right' ? x > line.right : x < line.left));
+      assert.ok(out.every(([x]) => Math.abs(x - line[d]) === 1), `${where}: more than a pixel out`);
+      assert.ok(out.length !== 1, `${where}: one row out alone is a beak`);
+    }
+  }
+});

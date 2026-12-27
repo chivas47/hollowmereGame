@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The creator's noses are redrawn (roadmap 327). Small, Broad and Long sit in the middle of the face and no longer cover part of an eye, and from the side they are noses, not beaks. Farmers with a nose picked change with it.
 - Arched brows are arched (roadmap 327). They were loose dots; now each is one brow, raised over the eye with its tail dropping at the outer end, and it stays whole when you blink. Farmers with arched brows change with it.
 - Bright eyes are bright (roadmap 327). They had no pupil, so your eye colour faded into the white. Now a dark pupil sits between two glints, with your eye colour in a light band below. Farmers with bright eyes change with it.
 - Lashes are lashes (roadmap 327). They were violet specks round the eye that stayed on the face when you blinked and showed past glasses from the side. Now a dark lash runs down the outer corner of each eye, and it shuts clean. Farmers with lashes change with it.
