@@ -54,3 +54,33 @@ test('188: a closed eye is closed: a yawn and a happy face leave no iris showing
     for (const [x, y] of eyePixels('round', dir)) assert.ok(over.has(`${x - P.w / 2},${y - P.h}`), `${kind} ${dir}: iris at ${x},${y} covered (eyes ${A.eyes[dir]})`);
   }
 });
+
+// 327: Wide once hung a row below what a blink covers, so a shut eye left white and blue pixels on the cheek.
+test('327: the wide eyes are one solid piece each, and shut they leave no loose pixel, whatever the view', async () => {
+  const { drawFace, drawIdle } = await import('../src/render/bodyLanguage.js');
+  const A = P.anchors, all = (view) => {   // every layer of the eye, as [x, y]
+    const out = new Set();
+    P.layers.forEach((band, i) => {
+      if (!band.startsWith('eyes:wide|')) return;
+      const { w, px } = pages[Math.floor(i / P.pageBands)], y0 = (i % P.pageBands) * P.h, x0 = P.dirs[view] * P.steps * P.w;
+      for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (px[((y0 + y) * w + x0 + x) * 4 + 3]) out.add(`${x},${y}`);
+    });
+    return [...out].map((q) => q.split(',').map(Number));
+  };
+  for (const view of ['down', 'right', 'left']) {
+    const eye = all(view), left = new Set(eye.map(String)); let pieces = 0;
+    while (left.size) {
+      const todo = [[...left][0]]; left.delete(todo[0]); pieces++;
+      while (todo.length) { const [x, y] = todo.pop().split(',').map(Number); for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (left.delete(q)) todo.push(q); }
+    }
+    assert.equal(pieces, view === 'down' ? 2 : 1, `${view}: one piece an eye`);
+    // a blink (render/sprites.js drawBlink): the anchors' eye columns and rows, and from the side the lash row above
+    const top = P.h + A.eye - (view === 'down' ? 0 : 1), end = P.h + A.eye + A.eyeRows;
+    for (const [x, y] of eye) assert.ok(A.eyes[view].includes(x - P.w / 2) && y >= top && y < end, `a blink facing ${view} leaves ${x},${y}`);
+    for (const kind of ['happy', 'yawn']) {
+      const over = new Set(), c = { set fillStyle(v) {}, fillRect(x, y, w, h) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) over.add(`${x + i},${y + j}`); } };
+      if (kind === 'yawn') drawIdle(c, 0, 0, view, { skin: '#f0c8a0' }, kind, 0.5); else drawFace(c, 0, 0, view, { skin: '#f0c8a0' }, kind, 0.5);
+      for (const [x, y] of eye) assert.ok(over.has(`${x - P.w / 2},${y - P.h}`), `${kind} facing ${view} leaves ${x},${y}`);
+    }
+  }
+});
