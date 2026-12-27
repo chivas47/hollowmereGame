@@ -57,7 +57,7 @@ test('188: a closed eye is closed: a yawn and a happy face leave no iris showing
 
 // 327: Wide once hung a row below what a blink covers, so a shut eye left white and blue pixels on the cheek; Lashes left
 // violet specks all round it.
-for (const style of ['wide', 'lashes']) test(`327: ${style} eyes are one solid piece each, and shut they leave no loose pixel, whatever the view`, async () => {
+for (const style of ['bright', 'wide', 'lashes']) test(`327: ${style} eyes are one solid piece each, and shut they leave no loose pixel, whatever the view`, async () => {
   const { drawFace, drawIdle } = await import('../src/render/bodyLanguage.js');
   const A = P.anchors, all = (view) => {   // every layer of the eye, as [x, y]
     const out = new Set();
@@ -82,6 +82,18 @@ for (const style of ['wide', 'lashes']) test(`327: ${style} eyes are one solid p
       const over = new Set(), c = { set fillStyle(v) {}, fillRect(x, y, w, h) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) over.add(`${x + i},${y + j}`); } };
       if (kind === 'yawn') drawIdle(c, 0, 0, view, { skin: '#f0c8a0' }, kind, 0.5); else drawFace(c, 0, 0, view, { skin: '#f0c8a0' }, kind, 0.5);
       for (const [x, y] of eye) assert.ok(over.has(`${x - P.w / 2},${y - P.h}`), `${kind} facing ${view} leaves ${x},${y}`);
+    }
+  }
+});
+
+// 327: Bright had no pupil, so the colour picked ran into the white.
+test('327: bright eyes have a dark pupil between two white glints, over the eye colour', () => {
+  for (const [view, eyes] of [['down', 2], ['right', 1], ['left', 1]]) {
+    const px = eyePixels('bright', view), pupils = px.filter(([x, y]) => toneAt('eyes:bright|eye', view, x, y) < 80);
+    assert.equal(pupils.length, eyes, `${view}: a pupil an eye`);
+    for (const [x, y] of pupils) {
+      for (const d of [-1, 1]) assert.equal(toneAt('eyes:bright|ink', view, x + d, y), 255, `${view}: a glint beside the pupil`);
+      for (const d of [-1, 0, 1]) assert.ok(toneAt('eyes:bright|eye', view, x + d, y + 1) > 150, `${view}: the eye colour below it`);
     }
   }
 });
