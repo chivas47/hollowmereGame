@@ -209,6 +209,7 @@ def fitted(lo, mid, hi):
 # 188: the same for each outfit in its own colour (darkest, the colour picked, lit). One not listed is measured on its
 # standing frames; list it once its look is settled.
 WORN_RANGE = {'outfit:dress~shirt': (43.24, 111.86, 169.2), 'outfit:coat~shirt': (33.32, 95.48, 136.16)}
+JEWEL_RANGE = (60, 178.44, 239.72)   # 326: every jewel's: extras_draft's G is the colour picked, g lit, c in shade (measured by the piece, half a stud came out black)
 RANGE = {'shirt': (15, 120, 255), 'eye': (0, 83, 173), 'pants': (22, 100, 130), 'shoes': (27, 87, 110),   # 188: brightness: darkest, the colour picked, lit
          **{k: (70.52, 170.32, 215.68) for k in ('hair', 'brow', 'beard', 'hair2')}}   # 245: hair.png's ramp: its outline, its middle tone, its shine; brows and beards are hair-coloured unless a look names their colour
 
@@ -262,7 +263,8 @@ def tone_pick(mode, hp, view, skin, curls=False):
     cols = {}
     for x, y in hp: cols.setdefault(x, []).append(y)
     top = min(y for _, y in hp)
-    if mode == 'split': return {q for q in hp if (q[0] < CX if view in ('down', 'right') else q[0] >= CX)}
+    if mode == 'split':   # the farmer's right half: the left of the front, the right of the back; 326: from a side, all of the half you see
+        return {q for q in hp if view == 'right' or (view == 'down' and q[0] < CX) or (view == 'up' and q[0] >= CX)}
     if mode == 'roots':
         return {(x, y) for (x, y) in hp if y <= min(cols[x]) + 2 + vary(x + 31 * len(view), 2)}
     if mode == 'tips':
@@ -379,6 +381,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             seen[f'{part}|{view}'] = {q: (tint(part, k), rgba) for q, (k, rgba) in cols[0].items()}   # 188: the stand alone, so another frame of the walk never shifts a coat's shades
     grey.update({k: f for k, f in greys(seen).items() if '~' in k})
     grey.update({k: fitted(*v) for k, v in WORN_RANGE.items()})   # 188
+    grey.update({k: fitted(*JEWEL_RANGE) for k in grey if k.endswith('~jewel')})   # 326
     for name, s in WORN.SHIRTS.SHIRTS.items():   # 249: a shirt's range is its own ramp's: its line, its colour, its highlight
         grey[f'top:{name}~shirt'] = fitted(*(lum(s['ramp'][i]) for i in (0, 2, 4)))
     for name, s in WORN.JACKETS.JACKETS.items():   # 251
