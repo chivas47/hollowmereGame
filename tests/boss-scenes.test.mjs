@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
 import { on, emit } from '../src/core/events.js';
 import { runUpdaters } from '../src/core/registry.js';
-import { MONSTERS } from '../src/data/monsters.js';
+import { MONSTERS, noticeOf } from '../src/data/monsters.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { ZONES } from '../src/data/zones.js';
 import { LAIRS, ENTER } from '../src/data/lairs.js';
@@ -129,5 +129,27 @@ test('a boss that rushes has room to: a quarter of its rushes or more run their 
     const share = rushesThatFit(meet(k, true));
     if (!lairOf(k).bump) assert.ok(share >= 0.25, `${k}: ${(share * 100).toFixed(0)}% of its rushes fit`);
   }
-  assert.ok(rushesThatFit(meet('rootgnawer', true)) >= 0.45, 'the Rootgnawer\'s is an open floor');
+  assert.ok(rushesThatFit(meet('rootgnawer', true)) >= 0.55, 'the Rootgnawer\'s is an open floor');
+});
+// 323: what a rushing boss's room holds stands apart, so a rush gets going before it meets one, and between them runs free.
+test('the pieces of a rushing boss\'s room stand most of a rush apart, with a way round each', () => {
+  for (const k of KINDS.filter((x) => MONSTERS[x].move === 'charge')) {
+    meet(k, true); const g = MAPS[G.S.map].grid, at = LAIRS[k].piece.at, far = MONSTERS[k].rush * MONSTERS[k].time;
+    for (const [i, [x, y]] of at.entries()) {
+      for (const [a, b] of at.slice(i + 1)) assert.ok(Math.hypot(a - x, b - y) * T >= far * 0.8, `${k}: ${x},${y} and ${a},${b}`);
+      if (lairOf(k).bump) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) assert.ok((!dx && !dy) || !SOLID.has(g[y + dy][x + dx]), `${k}: room round ${x},${y}`);
+    }
+  }
+});
+test('a guardian shut in with you comes for you from the far corner of its room, and never stands idle (323)', () => {
+  for (const k of Object.keys(LAIRS).filter((x) => x !== 'gravewarden')) {
+    const m = meet(k, true); run(ENTER + 0.2); const g = MAPS[G.S.map].grid, seen = new Set(), todo = [[Math.floor(m.x / T), Math.floor((m.y - 2) / T)]];
+    for (const [x, y] of todo) if (!seen.has(`${x},${y}`) && g[y]?.[x] !== undefined && !SOLID.has(g[y][x])) { seen.add(`${x},${y}`); todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+    const all = [...seen].map((s) => s.split(',').map(Number)); let pair = [0];
+    for (const a of all) for (const b of all) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]) * T; if (d > pair[0]) pair = [d, a, b]; }
+    assert.ok(pair[0] < noticeOf(k), `${k}: ${pair[0].toFixed(0)} px across`);
+    const F = fightOn(G.S.map), feet = ([x, y]) => ({ x: x * T + 8, y: y * T + 10 }); Object.assign(m, feet(pair[1]), { still: 0, cs: undefined }); Object.assign(G.S, feet(pair[2]), { hp: 1e6, maxHp: 1e6 }); F.next = 99;
+    const was = [m.x, m.y]; run(1.5); assert.ok(Math.hypot(m.x - was[0], m.y - was[1]) > 8, `${k} sets off`);
+    F.next = 0; run(0.3); assert.ok(F.next > 1, `${k} strikes from there`);
+  }
 });
