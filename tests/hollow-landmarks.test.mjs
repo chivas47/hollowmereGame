@@ -18,11 +18,15 @@ const grid = () => MAPS.mine.grid;
 const has = (t) => grid().some((row) => row.includes(t));
 const R = BANDS[0];
 
-test('every plan is one screen, with the ladder up, an open landing and room for the floor find', () => {
+// 323: a guardian that rushes may have a room a little larger than the screen (the camera follows); the others are fought on one.
+const WIDER = 4, TALLER = 3;
+test('every plan is one screen, or a little more for a boss that rushes, with the ladder up, an open landing and room for the floor find', () => {
   for (const b of BANDS) for (const kind of ['landmark', 'guardian']) {
     const p = b[kind]?.plan;
     if (!p) continue;
-    assert.equal(p.length, H, `${b.id} ${kind}`); p.forEach((row) => assert.equal([...row].length, W, `${b.id} ${kind} row`));
+    const more = kind === 'guardian' && MONSTERS[b.guardian.kind].move === 'charge', w = [...p[0]].length;
+    assert.ok(more ? p.length >= H && p.length <= H + TALLER : p.length === H, `${b.id} ${kind}: ${p.length} rows`); assert.ok(more ? w >= W && w <= W + WIDER : w === W, `${b.id} ${kind}: ${w} wide`);
+    p.forEach((row) => assert.equal([...row].length, w, `${b.id} ${kind} row`));
     assert.equal(p[0][2], 'U');
     for (let y = 1; y <= 4; y++) for (let x = 1; x <= 3; x++) assert.equal(p[y][x], 'f', `${b.id} ${kind} landing ${x},${y}`);
     assert.equal(p[3][4], 'f', 'the floor find chest stands at (4, 3)');

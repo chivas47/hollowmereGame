@@ -62,7 +62,7 @@ test('with nothing between, it comes straight', () => {
   const f = put({}, [14, 9]), d = Math.hypot(f.x - m.x, f.y - m.y);
   assert.ok(clearWay('mine', m, f));
   assert.deepEqual(wayTo('mine', m, f), [(f.x - m.x) / d, (f.y - m.y) / d]);
-  assert.ok(!clearWay('mine', put({}, [6, 5]), put({}, [6, 9])), 'a pillar between');
+  const { x, y } = fightOn('mine').pieces[0]; assert.ok(!clearWay('mine', put({}, [x, y - 2]), put({}, [x, y + 2])), 'a pillar between');
 });
 
 test('a sluice never leaves the Mossmother in a pool', () => {
@@ -82,7 +82,8 @@ test('a slime that splits by a wall, and a beetle coming up, stay out of it', ()
     for (const o of slimes) assert.ok(!blocked(o.x, o.y, CREATURE_BOX, 'mine'), `half a slime in the wall at ${x},${y}: ${o.x},${o.y}, from ${m.x},${m.y}`);
   }
   slimes.length = 0;
-  const b = spawnFloor('beetle', 20, 3, 10); put(b, [20, 3]); put(G.S, [18, 5]); Object.assign(b, { bs: 'under', bt: 0 });   // under the wall
+  const wx = g[2].findLastIndex((_, x) => open(x, 2)) + 1;
+  const b = spawnFloor('beetle', wx, 2, 10); put(b, [wx, 2]); put(G.S, [wx - 2, 4]); Object.assign(b, { bs: 'under', bt: 0 });   // under the wall
   assert.ok(blocked(b.x, b.y, CREATURE_BOX, 'mine'));
   assert.ok(run(10, () => b.bs === 'rise'), 'it comes up');
   assert.ok(!blocked(b.x, b.y, CREATURE_BOX, 'mine'), 'on open floor');
