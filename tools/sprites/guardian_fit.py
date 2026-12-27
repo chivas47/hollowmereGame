@@ -253,6 +253,53 @@ def tidied(body, least):
     """Without the scraps: what holds together in fewer than `least` px (a blown leaf, the bits of a reed)."""
     return {at: body[at] for group in groups(body) if len(group) >= least for at in group}
 
+BESIDE = ((1, 0), (-1, 0), (0, 1), (0, -1))
+light = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+def evened(body, how, glow):
+    """The body with an even edge: no hairs, no notches, no pinholes (gaps it closes round, up to `hole` px), so that its line runs clean. What glows
+    keeps its own shape: it is small (a mushroom, a flame), and its notches are what it is known by.
+    `fine`: only what is one px deep goes, so fingers, a crown's points and the tip of a staff stay."""
+    body = dict(body); beside = lambda x, y: [body[x + u, y + v] for u, v in BESIDE if (x + u, y + v) in body]
+    mean = lambda cs: tuple(round(sum(c[k] for c in cs) / len(cs)) for k in range(3))
+    fine = how.get('fine')
+    def bump(x, y):   # it stands on something broad, and is not the end of something thin
+        on = [(x + u, y + v) for u, v in BESIDE if (x + u, y + v) in body]
+        return not fine or not on or len(beside(*on[0])) >= 4
+    def nick(x, y):   # a dent, and not the bottom of a gap between two fingers
+        out = [(u, v) for u, v in BESIDE if (x + u, y + v) not in body]
+        return not fine or not out or not all((x + out[0][0] + k * out[0][1], y + out[0][1] + k * out[0][0]) in body for k in (1, -1))
+    for _ in range(1 if fine else 2):
+        for at in [at for at in body if len(beside(*at)) <= 1 and at not in glow and bump(*at)]: del body[at]
+        near = {(x + u, y + v) for x, y in body for u, v in BESIDE} - set(body)
+        body.update({at: mean(beside(*at)) for at in near if len(beside(*at)) >= 3 and nick(*at) and not any((at[0] + u, at[1] + v) in glow for u, v in BESIDE)})
+    air = {(x, y) for y in range(-1, H + 1) for x in range(-1, W + 1)} - set(body)
+    while air:
+        todo = [air.pop()]; gap = []
+        while todo:
+            x, y = todo.pop(); gap.append((x, y))
+            for u, v in BESIDE:
+                if (x + u, y + v) in air: air.remove((x + u, y + v)); todo.append((x + u, y + v))
+        if len(gap) <= how.get('hole', 4):
+            rim = mean([c for at in gap for c in beside(*at)]); body.update({at: rim for at in gap})
+    return body
+
+def lined(body, how, line):
+    """(the body without the painting's own dark edge, its line): the line is one px, each part of it the dark of what it
+    goes round (moss, bark, a cap) and not one black. The painting's edge would make it two or three px thick here and there."""
+    edge = {(x, y) for x, y in body if any((x + u, y + v) not in body for u, v in BESIDE)}; out = dict(body)
+    for x, y in edge:
+        inner = [body[x + u, y + v] for u in (-1, 0, 1) for v in (-1, 0, 1) if (x + u, y + v) in body and (x + u, y + v) not in edge]
+        if inner:
+            c = sorted(inner, key=light)[len(inner) // 2]
+            if light(body[x, y]) < light(c) * how.get('lift', 0.8): out[x, y] = c
+    rim = {}
+    for x, y in edge:
+        for u, v in BESIDE:
+            if (x + u, y + v) not in body: rim.setdefault((x + u, y + v), []).append(out[x, y])
+    k = how.get('tint', 0.3)
+    return out, {at: tuple(round(l + (sum(c[i] for c in cs) / len(cs) - l) * k) for i, l in enumerate(line[:3])) + (255,) for at, cs in rim.items()}
+
 def fit(kind):
     with open(f'{SOURCE}/{kind}.json') as f: recipe = json.load(f)
     lit = shines(recipe['shine']); art = cells(recipe); poly = Image.new('1', art['last'].size, 0)
@@ -308,7 +355,9 @@ def fit(kind):
         view = Image.new('RGBA', (w, h), (0, 0, 0, 0)); view.paste(img, (-left, -top))
         soft = Image.merge('RGBA', (*view.convert('RGB').filter(ImageFilter.MedianFilter(recipe.get('soft', 5))).split(), view.getchannel('A')))
         size = (W - 2, FOOT + NEAR)
-        bodies.append(tidied(shrink(soft, size, (w, h)), recipe.get('specks', 0))); glow = shrink(layer(view, lit), size, (w, h)); lights.append({k: c for k, c in glow.items() if k in bodies[-1]})
+        glow = shrink(layer(view, lit), size, (w, h)); body = tidied(shrink(soft, size, (w, h)), recipe.get('specks', 0))
+        if 'edge' in recipe: body = evened(body, recipe['edge'], glow)
+        bodies.append(body); lights.append({k: c for k, c in glow.items() if k in body})
     # one palette for the whole strip, so that nothing flickers from frame to frame
     more, base = recipe.get('contrast', [0.18, 8]); n = COLS * 2; flat = Image.new('RGB', ((W - 2) * n, FOOT + NEAR)); p = flat.load()
     for i, body in enumerate(bodies):
@@ -320,14 +369,15 @@ def fit(kind):
     for i in range(n):
         ox, oy = i % COLS * W + 1, i // COLS * 2 * H; up = recipe.get('float', {}).get(ORDER[i % COLS], 0); up = up[i % COLS] if isinstance(up, list) else up
         oy -= up   # one that hangs in the air
-        for (x, y), c in bodies[i].items():
-            c = p[i * (W - 2) + x, y]
+        inside = {(x, y): p[i * (W - 2) + x, y] for x, y in bodies[i]}; rim = {}
+        if 'edge' in recipe: inside, rim = lined(inside, recipe['edge'], line)
+        for (x, y), c in inside.items():
             if (x, y) in lights[i]:
                 strip.putpixel((ox + x, oy + H + y), c + (255,)); c = tuple(round(v * DIM) for v in c)
             strip.putpixel((ox + x, oy + y), c + (255,))
         for x in range(-1, W - 1):
             for y in range(up, H):
-                if (x, y) not in bodies[i] and any((x + u, y + v) in bodies[i] for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1))): strip.putpixel((ox + x, oy + y), line)
+                if (x, y) not in bodies[i] and any((x + u, y + v) in bodies[i] for u, v in BESIDE): strip.putpixel((ox + x, oy + y), rim.get((x, y), line))
         # what the shrinking loses, set back in game pixels
         for item, name, sx, sy in small[i]:
             how = lambda key: item[key].get(name) or item[key].get(name.split()[0]) or item[key]['any']   # 'last strike' as 'last', if it has no own

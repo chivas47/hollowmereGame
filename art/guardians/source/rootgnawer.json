@@ -3,6 +3,8 @@
   "grid": [3, 2],
   "wide": 94,
   "line": "#1c100a",
+  "specks": 14,
+  "edge": { "hole": 6, "lift": 0.6, "tint": 0.1 },
   "colours": 44,
   "cells": { "stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5 },
   "shine": { "least": [186, 96, 0], "most": [255, 255, 119], "over": [["r", "b", 106]] },
