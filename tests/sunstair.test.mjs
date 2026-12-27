@@ -15,6 +15,10 @@ import { STAIR, hallOf, hallPlan, litBy, allLit, startsOf, freshStair } from '..
 import { WIND, PAGES, TRUTH, windy, windDay, wagonAt, wagonGoods } from '../src/data/dunewinds.js';
 import { slimes, hitMonster, damageOf } from '../src/systems/monsters.js';
 import { here, enterHall, turnHere, openLanding, useStair } from '../src/systems/sunstair.js';
+import { marks } from '../src/systems/lairKit.js';
+import { CALM, grown } from '../src/data/lairs.js';
+import { promptFor } from '../src/core/registry.js';
+import '../src/systems/lairMood.js';   // his entrance, its card and sound (319)
 import { useWagon, findPage, forecast } from '../src/systems/dunewinds.js';
 import { dig, newDay, setDunes, sunUp } from '../src/systems/dunes.js';
 import { owns, giveGear, equip } from '../src/systems/gear.js';
@@ -26,7 +30,7 @@ import { freshFarm, hear, landed, luck } from './setup.mjs';
 
 const tick = (n = 1, dt = 0.05) => { for (let i = 0; i < n; i++) { G.hurtT = 9; runUpdaters(dt); } };
 const start = (dunes = {}, more = {}) => {
-  freshFarm(more); Object.assign(G, { paused: false, dialog: { you: false, p2: false }, P2: null, hurtT: 9 }); slimes.length = 0;
+  freshFarm(more); G.S.cutscenes.boss_sunlessking = 1; Object.assign(G, { paused: false, dialog: { you: false, p2: false }, P2: null, hurtT: 9 }); slimes.length = 0;
   G.S.dunes = { ...freshDunes(), discs: [...DISC_KEYS], gate: true, eyes: ['north'], beaten: true, chests: ['hoard'], token: true, ...dunes }; G.S.time = 12 * 60; emit('game:loaded');
 };
 const still = Array.from({ length: 60 }, (_, i) => i + 1).find((d) => !windy(d)), gusty = Array.from({ length: 60 }, (_, i) => i + 1).find(windy);
@@ -97,10 +101,54 @@ test('the Sunless King fights like a guardian (294): held still and harmless by 
   Object.assign(G.S, { x: m.x + 40, y: m.y, hp: 100, maxHp: 100 }); const at = [m.x, m.y];
   for (let i = 0; i < 100; i++) { if (i === 50) { G.S.x = m.x + 4; hitMonster(m, 5, 200, 0); } G.hurtT = 0; runUpdaters(0.05); }
   assert.deepEqual([m.x, m.y], at, 'he stays on his knees where the sun found him, struck or not'); assert.equal(G.S.hp, 100, 'and hurts nobody');
-  G.S.x = 20 * 16; m.open = 0.01; tick(); assert.equal(hint(), H.cloak); Object.assign(m, { x: 20 * 16, y: 12 * 16, still: 0 }); tick(70); assert.ok(m.x !== 20 * 16 || m.y !== 12 * 16, 'then he comes on');
+  G.S.x = 20 * 16; m.open = 0.01; tick(); assert.equal(hint(), H.shut); turnHere(here.dark); assert.equal(hint(), H.cloak); Object.assign(m, { x: 20 * 16, y: 12 * 16, still: 0 }); tick(70); assert.ok(m.x !== 20 * 16 || m.y !== 12 * 16, 'then he comes on');
   assert.equal(hint(), H.dark);
   assert.notEqual(howToFight('sunlessking'), HOW.walk); assert.match(howToFight('sunlessking'), /mirror/);
   Object.assign(m, { shade: false, open: 5 }); hitMonster(m, 1e6); tick(); assert.deepEqual(fell, ['sunlessking']); assert.ok(cards.at(-1).fell); assert.equal(bossFight('sunstair'), null);
+});
+
+// 321: the King's own blow, and his dark over the mirror by the sun.
+const king = () => { start(); enterHall(12); here.unseen = false; Object.assign(G.S, { hp: 100, maxHp: 100 }); return here.king; };
+const inBeam = (m) => { const [x, y] = here.hall.sun; Object.assign(m, { x: (x + 1) * 16 + 8, y: y * 16 + 10, kx: 0, ky: 0, still: 0 }); };
+const until = (ok, secs = 20) => { for (let t = 0; t < secs; t += 0.05) { if (ok()) return t; tick(); } assert.fail('it never came'); };
+
+test('when the King puts the light out, his dark is on the mirror by the sun: no light past it until you clear it (321)', () => {
+  const m = king(), [sx, sy] = here.hall.sun; inBeam(m); tick(); assert.equal(m.shade, false); m.open = 0.01; tick();
+  const i = here.dark, [x, y] = here.hall.mirrors[i], asks = () => promptFor({ tx: x, ty: y, tile: MAPS.sunstair.grid[y][x], mapId: 'sunstair', item: 'sword' });
+  assert.equal(y, sy, 'the first on its way'); assert.ok(x > sx && here.hall.mirrors.every(([a, b]) => b !== sy || a >= x));
+  assert.match(asks(), /clear/i); const turned = here.turns.join();
+  const use = () => runInteractions({ tx: x, ty: y, tile: MAPS.sunstair.grid[y][x], mapId: 'sunstair', item: 'sword' });
+  use(); assert.equal(here.dark, null); assert.equal(here.turns.join(), turned, 'the first press only clears it'); assert.match(asks(), /turn/i);
+  use(); assert.notEqual(here.turns.join(), turned, 'then it turns as ever');
+  m.shade = false; m.open = 0.01; tick(); enterHall(12); assert.equal(here.dark, null, 'a hall begins with none');
+});
+
+test('the dark closes in on you: it follows, settles in time to step clear, and cannot take you in the light (321)', () => {
+  const M = STAIR.king.move, SPEED = 62;
+  for (let n = 1; n <= STAIR.king.calls; n++) assert.ok(grown(STAIR.king, n).move.falls >= n);
+  assert.ok(M.lock - M.r / SPEED >= 0.2, 'time to see it settle, and to walk out from its middle');
+  const blow = (where, step) => {
+    const m = king(); Object.assign(m, { x: 18 * 16, y: 11 * 16, speed: 0 }); Object.assign(G.S, where);
+    until(() => marks.length); const k = marks[0]; assert.equal(k.F.m, m); assert.ok(m.still > 0, 'he stands while he does it');
+    G.S.x += 8; tick(); assert.ok(Math.abs(k.shape.circle[0] - G.S.x) < 0.01, 'it follows');
+    until(() => k.t <= M.lock - 0.05); const at = k.shape.circle[0]; G.S.x += step; tick(); assert.equal(k.shape.circle[0], at, 'then it has settled');
+    while (!k.down) { G.hurtT = 0; runUpdaters(0.05); }
+    return G.S.hp;
+  };
+  const open = { x: 12 * 16, y: 12 * 16 + 8 };
+  assert.ok(blow(open, 0) < 100); assert.equal(blow(open, M.r + 4), 100, 'stepped out');
+  const [sx, sy] = [1, 8]; assert.equal(blow({ x: (sx + 1) * 16, y: sy * 16 + 10 }, 0), 100, 'in the light');
+});
+
+test('the King goes quiet no longer than a guardian does, and what he was about to do ends with him (321)', () => {
+  for (let n = 1; n <= STAIR.king.calls; n++) {
+    const m = king(); Object.assign(m, { x: 18 * 16, y: 11 * 16, speed: 0 }); m.calls = 0; m.stage = n; here.fight.D = grown(STAIR.king, n); Object.assign(G.S, { x: 12 * 16, y: 12 * 16 + 8 });
+    let calm = 0, most = 0; for (let i = 0; i < 30 * 30; i++) { tick(1, 1 / 30); calm = marks.some((k) => !k.down) ? 0 : calm + 1 / 30; most = Math.max(most, calm); }
+    assert.ok(most <= CALM, `stage ${n}: ${most.toFixed(1)} s`);
+  }
+  let m = king(); until(() => marks.length); inBeam(m); tick(); assert.equal(m.shade, false); assert.equal(marks.length, 0, 'the sun stops it'); tick(60); assert.equal(marks.length, 0);
+  m = king(); until(() => marks.length); m.shade = false; hitMonster(m, 1e6); tick(2); assert.equal(marks.length, 0, 'so does his end');
+  king(); until(() => marks.length); enterHall(12); assert.equal(marks.length, 0, 'and leaving');
 });
 
 test('the wind: one day a week, foretold; no sun, more marks, and a wagon that is only there that day', () => {

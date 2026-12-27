@@ -257,7 +257,16 @@ def fx_boulder(c, f, v):
     y = FY - 16 + f * 3; c.part(disc(FX - .5, y, 6, 5.4), ROCK, grain=.15); c.crack(FX - 1, y - 3, 5, ROCK[4]); c.rect(FX - 3, y - 11, 1, 4, ROCK[2]); c.rect(FX + 3, y - 10, 1, 3, ROCK[2])
 def rubble_at(c, pal, f):
     for i in range(6): t = i * 1.05 + .3; c.part(disc(FX + math.cos(t) * (4 + f * 1.6), FY - 2 + math.sin(t) * 2 - (3, 5, 3, 0)[f] * (i % 2), 2.4 - (i % 3) * .5), pal, grain=0)
-EFFECTS = [('flame', fx_flame), ('steam', fx_steam), ('crest', fx_crest), ('tide', fx_tide), ('bone', fx_bone), ('spear', fx_spear), ('thorn', fx_thorn), ('grave', fx_grave), ('moss', fx_moss), ('wasps', fx_wasps), ('light', fx_light), ('bones', fx_bones), ('icicle', fx_icicle), ('boulder', fx_boulder), ('linkFlat', None), ('linkEdge', None), ('shackle', fx_shackle)]
+NIGHT = ramp('#b49cf4', '#6a54b4', '#3a2c74', '#221848', '#120c2a')
+def fx_dark(c, f, v):   # a hand of the dark come up out of the floor: reaching, open, closing
+    h, lean = (6, 13, 17, 12)[f], (1 if v else -1); top = FY - h
+    c.solid(disc(FX - .5, FY - .5, 6, 2), [NIGHT[3]] * 5, 0)
+    c.solid({(round(FX + lean * math.sin((FY - y) / 6) * 1.6 + d), y) for y in range(top, FY + 1) for d in range(-2 - (y > FY - 3), 2 + (y > FY - 3))}, NIGHT, 0)
+    x = round(FX + lean * math.sin(h / 6) * 1.6); c.solid(disc(x - .5, top, 3.6, 2.8), NIGHT, 0)
+    for i, d in enumerate((-4, -1, 2, 4)):   # its fingers, spread as it reaches and hooked as it closes
+        n = (3, 5, 6, 4)[f] - (i in (0, 3)); s = (0.3, 0.7, 0.5, -0.2)[f] * (d / 2)
+        c.line(x + d * .8, top - 1, x + d + s, top - 1 - n, NIGHT[1], 2); c.put(round(x + d + s), top - 2 - n, NIGHT[0]); c.put(round(x + d * .8), top - 2, NIGHT[0])
+EFFECTS = [('flame', fx_flame), ('steam', fx_steam), ('crest', fx_crest), ('tide', fx_tide), ('bone', fx_bone), ('spear', fx_spear), ('thorn', fx_thorn), ('grave', fx_grave), ('moss', fx_moss), ('wasps', fx_wasps), ('light', fx_light), ('bones', fx_bones), ('icicle', fx_icicle), ('boulder', fx_boulder), ('linkFlat', None), ('linkEdge', None), ('shackle', fx_shackle), ('dark', fx_dark)]
 BARE = {'wasps', 'light', 'crest', 'steam', 'flame', 'tide'}   # light and air: no dark edge
 
 def cells():
@@ -278,4 +287,4 @@ if __name__ == '__main__':
     save_sheet(A, os.path.join(out, 'lair.png')); save_sheet(B, os.path.join(out, 'lair-fx.png'))
     if len(sys.argv) > 2:
         pv = Image.new('RGBA', (W * 10 + S * 16, H * 5), (0, 0, 0, 0)); pv.paste(A.crop((0, 0, W * 5, H * 5)), (0, 0)); pv.paste(A.crop((0, H * 5, W * 5, H * 10)), (W * 5, 0))
-        pv.paste(B.crop((0, 0, S * 8, S * 9)), (W * 10, 0)); pv.paste(B.crop((0, S * 9, S * 8, S * 17)), (W * 10 + S * 8, 0)); preview(pv, sys.argv[2], 2 if '--small' in sys.argv else 3, (62, 60, 66))
+        pv.paste(B.crop((0, 0, S * 8, S * 9)), (W * 10, 0)); pv.paste(B.crop((0, S * 9, S * 8, S * 18)), (W * 10 + S * 8, 0)); preview(pv, sys.argv[2], 2 if '--small' in sys.argv else 3, (62, 60, 66))

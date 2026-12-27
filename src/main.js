@@ -69,6 +69,7 @@ import './systems/health.js';
 import './systems/gear.js';
 import './systems/monsters.js';
 import './systems/lairs.js';   // 263: each guardian's own fight and what helps you in its room
+import './systems/bossScenes.js';   // 319: a named foe is met: its scene, the first time
 import './systems/lairMood.js';   // 264: how each guardian's room feels
 import './systems/specials.js';   // v227: weapon specials
 import './systems/placeables.js';

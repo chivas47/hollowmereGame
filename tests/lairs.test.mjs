@@ -7,7 +7,7 @@ import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
 import { runUpdaters, runInteractions, promptFor, collectEntities } from '../src/core/registry.js';
 import { MONSTERS } from '../src/data/monsters.js';
-import { LAIRS, LAIR_KINDS, GUARD, OPEN, CRASH, pace, USE_EVERY } from '../src/data/lairs.js';
+import { LAIRS, LAIR_KINDS, GUARD, OPEN, CRASH, BACK, CALM, pace, USE_EVERY } from '../src/data/lairs.js';
 import { howToFight } from '../src/data/bestiary.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { ZONES } from '../src/data/zones.js';
@@ -188,7 +188,7 @@ test('nothing of a fight outlives it: marks, goal, guard; and a boss set anywher
     assert.equal(fights.length, 0); assert.equal(marks.length, 0); assert.equal(bossFight(F.map), null);
   }
   lair('rootgnawer'); enterMine(3, 'hollow'); assert.equal(fights.length, 0, 'leaving the floor ends it');
-  freshFarm(); placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
+  freshFarm(); G.S.cutscenes.boss_gravewarden = 1; placePlayer('farm', 10, 12, 'right'); slimes.length = 0; spawnBoss('farm', 'gravewarden', 14, 12); run(0.02); slimes[0].still = 0; slimes[0].speed = 0;
   assert.equal(fightOn('farm').pieces.length, 0); fightOn('farm').next = 0; run(0.1); assert.ok(marks.length);
 });
 
@@ -305,14 +305,40 @@ test('the air thickens with the mood and is gone with it', () => {
   updateAir(1 / 60, null, v); assert.equal(air.length, 0);
 });
 
-test('the chains hold the dead with the Gravewarden, those it raises meanwhile too; three rooms leave time to get clear', () => {
+test('the chains hold the dead with the Gravewarden, those it raises meanwhile too; four rooms leave time to get clear', () => {
   const F = lair('gravewarden'), S = F.D.piece.seal; pin(F, S.x, S.y); use(F, F.pieces[0]); run(0.05);
   wound(F, 0.6); run(0.1);   // it calls while it is held
   const dead = slimes.filter((o) => o !== F.m); assert.ok(dead.length && dead.every((o) => has(o, 'lairopen')), 'all held');
   run(F.D.piece.open + 0.1); assert.ok(!isOpen(F) && slimes.every((o) => !has(o, 'lairopen')), 'and let go with it');
-  for (const k of ['mossmother', 'prismgolem', 'gravewarden']) {
+  for (const k of ['mossmother', 'prismgolem', 'gravewarden', 'tombking']) {
     const R = lair(k); R.next = 0.01; throwOpen(R, 1); run(1.05);
     assert.ok(!isOpen(R) && R.m.still > 0.5 && R.next > R.D.piece.reel, `${k} reels before it strikes`);
+  }
+});
+
+// 320: the pace of a fight, by what a player has to step out of: ground marked for a blow or still hurting, a shot, a rush,
+// or the boss under the floor or in the air.
+const threatens = (F) => shots.length > 0 || ['windup', 'charge'].includes(F.m.cs) || untouchable(F.m) || F.m.lift > 0 || marks.some((k) => k.F === F && (k.down ? k.stayDmg > 0 : k.dmg > 0 || k.look === 'tide'));
+// Near enough to be noticed, and out of reach.
+const inSight = (F) => { const g = MAPS[F.map].grid, r = Math.floor(F.m.y / T); for (const d of [6, -6, 5, -5, 4, -4]) { const x = Math.floor(F.m.x / T) + d; if (g[r]?.[x] !== undefined && !SOLID.has(g[r][x])) return at(x, r); } };
+function quietest(F, secs, until = () => false) {
+  let calm = 0, most = 0;
+  for (let t = 0; t < secs && !until(calm); t += 1 / 30) { G.hurtT = 0; runUpdaters(1 / 30); calm = threatens(F) ? 0 : calm + 1 / 30; most = Math.max(most, calm); }
+  return most;
+}
+test('no guardian goes quiet for long, at any stage (320)', () => {
+  for (const k of BOSSES) for (const stage of [1, 2, 3]) {
+    const F = lair(k), m = F.m; Object.assign(m, { speed: MONSTERS[k].speed, rest: 0 }); F.next = F.D.move.first; inSight(F);
+    if (stage > 1) { m.hp = m.maxHp * (stage === 2 ? 0.6 : 0.3); m.marks = MONSTERS[k].boss.marks.slice(stage - 1); emit('boss:call', { kind: k, m, stage, x: m.x, y: m.y }); }
+    const most = quietest(F, 40);
+    assert.ok(most <= CALM, `${k}, stage ${stage}: ${most.toFixed(1)} s with nothing to step out of`);
+  }
+});
+test('back on its guard, a guardian answers: the wait it was thrown open in is not waited out again (320)', () => {
+  for (const k of BOSSES) {
+    const F = lair(k); Object.assign(F.m, { speed: MONSTERS[k].speed }); F.next = F.D.move.every; inSight(F); throwOpen(F, 1); run(1.05); assert.ok(!isOpen(F));
+    const calm = quietest(F, 12, (c) => c === 0 && threatens(F)), top = BACK + (F.D.piece.reel || 0) + F.D.move.warn;   // warn: a boss may show it in how it stands, before anything is in the air
+    assert.ok(calm <= top, `${k}: ${calm.toFixed(1)} s`); assert.ok(calm > 1 || MONSTERS[k].move === 'charge', `${k}: time to get clear`);
   }
 });
 

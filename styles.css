@@ -600,12 +600,14 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 
 /* v240 (roadmap 84a): cutscenes (ui/cutscene.js): bars, fade, title card, the spoken line, how to go on or skip */
 .cut{position:absolute;inset:0;z-index:20;line-height:1.35;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+body.in-cut .screen{overflow:hidden}body.in-cut canvas#game{transform-origin:0 0}   /* 319: a scene may look closer (ui/cutscene.js closer) */
 .cut-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .cut-bar{position:absolute;left:0;right:0;height:11%;background:#000;transition:transform .4s ease}
 .cut-bar.top{top:0;transform:translateY(-100%)}
 .cut-bar.bottom{bottom:0;transform:translateY(100%)}
 .cut.bars .cut-bar{transform:none}
 .cut-title{position:absolute;left:0;right:0;top:36%;text-align:center;color:var(--cream);text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);pointer-events:none}
+.cut-title.low{top:auto;bottom:11%;padding:14px 8px 10px;background:linear-gradient(transparent,rgba(12,9,7,.82) 55%)}   /* 319: the foe itself stays in sight */
 .cut-title h2{margin:0;font-size:clamp(20px,4.2cqw,34px);color:var(--harvest)}
 .cut-title p{margin:6px 0 0;font-size:clamp(16px,2.2cqw,20px)}
 .cut-line{position:absolute;left:4%;right:4%;bottom:13%;background:rgba(28,23,18,.92);border:2px solid var(--seam);border-radius:8px;padding:8px 12px;font-size:clamp(16px,2.1cqw,20px);color:var(--cream);pointer-events:none}

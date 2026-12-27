@@ -7,6 +7,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
+import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -327,7 +328,7 @@ function startBoss() {
   const B = CATA.boss, m = spawnBoss('crypt', B.kind, B.x, B.y);   // v347: its stats, calls and rage are its creature entry's
   run.boss = m; run.foes = [m];
   emit('sfx', 'hurt');
-  notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
+  if (!sceneDue(me(), B.kind)) notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
 }
 // 204: walking into a place raises those who lie loose in it; the ones in coffins wait until you are close.
 const near = (x, y) => [G.S, G.P2].some((f) => f && f.map === me().map && Math.hypot(f.x / T - 0.5 - x, f.y / T - 0.5 - y) < BURST_AT);

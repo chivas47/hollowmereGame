@@ -31,7 +31,7 @@ test('the falls\' sheets are the size their data says', () => {
 });
 
 test('a thing out in the open stands on the ground round it, not on a square of its own', () => {
-  for (const [x, y] of [[32, 24], [38, 24], [29, 27], [6, 42]]) { assert.equal(groundOf(MAPS.briarwild, MAPS.briarwild.grid[y][x]), 'grass'); assert.equal(at('briarwild', x, y), 'path', `briarwild ${x},${y}`); }
+  for (const [x, y] of [[30, 22], [39, 33], [28, 27], [6, 42]]) { assert.equal(groundOf(MAPS.briarwild, MAPS.briarwild.grid[y][x]), 'grass'); assert.equal(at('briarwild', x, y), 'path', `briarwild ${x},${y}`); }
   assert.equal(at('beach', 37, 6), 'sand'); assert.equal(at('island', 18, 24), 'sand');
   for (const [id, m] of Object.entries(MAPS)) if (!m.base && !m.plan) m.grid.forEach((row, y) => row.forEach((t, x) => {
     if (!SOLID.has(t) || t === TILE.water || groundOf(m, t) === 'water') return;

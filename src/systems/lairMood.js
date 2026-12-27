@@ -15,7 +15,7 @@ import { drawMonster } from '../render/sprites.js';
 import { drawGuardian, guardianPose, headOf } from '../render/guardianArt.js';
 import { drawLanding, drawAir } from '../render/lairArt.js';
 import { fights, fightOn } from './lairs.js';
-import { cry } from './monsters.js';
+import { cry, slimes } from './monsters.js';
 import { burst, ring, shake, quake } from './animation.js';
 
 const share = () => MOTION_LEVELS[motion.particles].share;   // the Particles setting thins the air as it does everything
@@ -24,8 +24,8 @@ const ease = (k) => 1 - (1 - k) ** 3;
 
 // ---- the room's mood: how deep it is, easing to what the stage asks and out again once the guardian has fallen ----
 export const moods = {};   // map -> { kind, k (0 to 1, how deep), flash (0 to 1, a stage beginning), t }
-addWorldUpdater((dt) => {
-  for (const F of fights) moods[F.map] ??= { kind: F.kind, k: 0, flash: 0, t: 0 };
+addUpdater((dt) => {   // 319: in a scene too, where the world is held: the room darkens as it comes in
+  for (const F of fights) if (F.came) moods[F.map] ??= { kind: F.kind, k: 0, flash: 0, t: 0 };
   for (const [map, M] of Object.entries(moods)) {
     const F = fightOn(map), to = F ? ROOM.depth[F.stage - 1] : 0;
     if (F) M.kind = F.kind;
@@ -86,29 +86,33 @@ const COMES = {
   },
 };
 const LAND = 0.55;   // how far into its coming a dropping guardian is before you see it land
+// 319: by a clock of its own, so it comes in while a scene holds the world. F: any named foe's (systems/bossScenes.js meetBoss).
+const coming = [];
+const roar = ({ m, kind, mood }) => cry(mood.cry || `${kind}Roar`, m.x, m.y);
 on('boss:enter', ({ F }) => {
-  const { m, map } = F, L = LAIRS[F.kind].mood, from = F.t;
+  const { m, map, mood: L } = F, C = { t: 0, m };
   let landed = L.enter !== 'drop';
-  m.stand = (c, draw) => {
-    const k = Math.min(1, (F.t - from) / ENTER);
-    COMES[L.enter](c, m, k, draw);
-  };
-  F.shows = (dt) => {   // run by the clock below while it comes in
-    const k = (F.t - from) / ENTER;
+  const stand = m.stand = (c, draw) => COMES[L.enter](c, m, Math.min(1, C.t / ENTER), draw);
+  C.shows = (dt) => {
+    const k = (C.t += dt) / ENTER;
     if (onScreen(map) && L.enter !== 'drop' && Math.random() < dt * 40) {
       const a = Math.random() * Math.PI * 2;
       if (L.enter === 'dig') burst(m.x + Math.cos(a) * 12, m.y, L.stuff, 1, { speed: 30, up: 55, size: 2, life: 0.5, shrink: true });
       else burst(m.x + Math.cos(a) * 34, m.y - 14 + Math.sin(a) * 26, L.stuff, 1, { angle: a + Math.PI, spread: 0.2, speed: 60, up: 0, gravity: 0, size: 2, life: 0.5, shrink: true });
     }
     if (!landed && k >= LAND) { landed = true; land(F); }
-    if (k >= 1) { m.stand = null; F.shows = null; }
+    if (k < 1) return true;
+    if (m.stand === stand) m.stand = null;
+    return false;
   };
-  if (L.enter !== 'drop') { cry(`${F.kind}Roar`, m.x, m.y); if (onScreen(map)) shake(1.5, ENTER * 0.8); }
-  emit('boss:card', { map, name: MONSTERS[F.kind].name, line: LAIRS[F.kind].title });
+  coming.push(C);
+  if (L.enter !== 'drop') { roar(F); if (onScreen(map)) shake(1.5, ENTER * 0.8); }
+  emit('boss:card', { map, name: MONSTERS[F.kind].name, line: F.title });
 });
+addUpdater((dt) => { for (const C of [...coming]) if (!slimes.includes(C.m) || !C.shows(dt)) coming.splice(coming.indexOf(C), 1); });
 function land(F) {
-  const { m, map } = F, L = LAIRS[F.kind].mood;
-  cry(`${F.kind}Roar`, m.x, m.y);
+  const { m, map, mood: L } = F;
+  roar(F);
   if (!onScreen(map)) return;
   quake(m.x, m.y, 34); shake(4, 0.35);
   burst(m.x, m.y - 2, L.stuff, 22, { speed: 90, up: 40, size: 2, life: 0.6, shrink: true });
@@ -164,4 +168,4 @@ addEntities(() => falls.filter((g) => onScreen(g.map)).map((g) => ({ y: g.y, dra
   GOES[g.end](c, g, g.t / FALL, (white) => { if (drawGuardian(c, g.x, g.y, g.kind, { pose: { ...guardianPose({ kind: g.kind }, { open: true }), light: 1 - g.t / FALL }, stage: 3, flip: g.face, flash: white ? 'hit' : null, t: g.t })) return; c.save(); c.translate(g.x, g.y); c.scale(g.scale, g.scale); c.translate(-g.x, -g.y); drawMonster(c, g.x, g.y, g.kind, g.color, white, 0); c.restore(); });
   c.restore();
 } })));
-on('game:reset', () => { falls.length = air.length = 0; for (const k of Object.keys(moods)) delete moods[k]; });
+on('game:reset', () => { falls.length = air.length = coming.length = 0; for (const k of Object.keys(moods)) delete moods[k]; });

@@ -58,6 +58,11 @@ export function drawChain(c, x0, y0, x1, y1, age) {
   }
 }
 
+// 321: his dark over a thing that stands at (px, py), its foot: hands of it, holding on, one behind and two before.
+export function drawHeld(c, px, py, t) {
+  for (const [i, dx, dy] of [[0, 0, -6], [1, -5, 1], [2, 5, 2]]) fx(c, 'dark', 2 + (Math.floor(t * 2 + i) % 2) + (i % 2) * 4, px + dx, py + dy);
+}
+
 // ---- marks (systems/lairKit.js) ----
 // warn: the colour of the ground while the blow is on its way, edge: its outline's if another; stands: what stands there
 // meanwhile, falls: what comes down on it. stay: what the blow leaves: ground [colour, how solid], art (a row of
@@ -69,6 +74,7 @@ export const LOOKS = {
   moss: { warn: '122,170,74', stay: { ground: ['58,84,38', 0.6], art: 'moss', gap: 13, rate: 3 } }, water: { warn: '120,200,230', stay: { ground: ['44,118,152', 0.5], art: 'crest', gap: 17, rate: 10, flow: 150 } }, tide: { warn: '90,170,190', stay: { ground: ['44,118,152', 0.4], art: 'tide', gap: 11, rate: 7, column: true } },
   light: { warn: '255,224,138', stay: { ground: ['255,217,138', 0.2], art: 'light', gap: 17, rate: 4, rim: '255,240,200' } }, steam: { warn: '255,255,255', stay: { ground: ['232,240,244', 0.18], art: 'steam', gap: 24, rate: 8, fade: 0.75 } },
   briar: { warn: '90,110,50', stay: { ground: ['34,46,24', 0.5], art: 'thorn', gap: 11 } }, wasps: { warn: '255,210,90', stay: { ground: ['106,80,32', 0.14], art: 'wasps', gap: 17, rate: 10 } },
+  dark: { warn: '24,14,56', edge: '222,204,255', stay: { ground: ['14,8,34', 0.75], art: 'dark', gap: 19, rim: '124,96,208' } },   // 321: the Sunless King's
   grave: { warn: '150,220,170', stay: { art: 'grave', one: true } }, chain: { links: true }, seal: { seal: true },
 };
 // The rows of whole pixels a shape covers: [y, x from, x to]. Everything on the ground is filled and edged by them, so it

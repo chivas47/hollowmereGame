@@ -41,11 +41,13 @@ export const BRIARWILD = {
     text: 'Cut into the stone, under the moss: "To pass the wood that turns you round: begin where the moss grows, and the cold comes from. Follow the sun to its bed. Then stand where it stands at noon. Go last to meet the morning."' },
   // The heart: three rows of briar in its east side, the outermost first, one for each root. in: past here the
   // Thornback wakes and the briar shuts behind you.
-  heart: { rect: [28, 21, 42, 34], gate: [45, 44, 43].map((x) => [[x, 27], [x, 28]]), in: 41, stones: [[32, 24], [38, 24], [32, 31], [38, 31]],
+  // 319: `shut` is the hedge round it, which the maze outside is grown against; the clearing takes up all of it but the
+  // last row, and its stones stand at its edges, so the Thornback has the middle to rush in (tests/boss-scenes.test.mjs).
+  heart: { rect: [27, 20, 42, 35], shut: [26, 19, 44, 36], gate: [45, 44, 43].map((x) => [[x, 27], [x, 28]]), in: 41, stones: [[30, 22], [39, 22], [30, 33], [39, 33]],
     // its edge: corners grown over, and dead trees the briar has choked
-    corners: [[28, 21], [29, 21], [30, 21], [28, 22], [28, 23], [42, 21], [41, 21], [40, 21], [42, 22], [42, 23], [28, 34], [29, 34], [30, 34], [28, 33], [28, 32], [42, 34], [41, 34], [40, 34], [42, 33], [42, 32]],
-    dead: [[29, 22], [35, 21], [41, 22], [28, 25], [28, 30], [42, 25], [42, 30], [29, 33], [33, 34], [37, 34], [41, 33]],
-    boss: { kind: 'thornback', x: 34, y: 28 }, chest: { x: 29, y: 27 } },
+    corners: [[27, 20], [28, 20], [29, 20], [27, 21], [27, 22], [42, 20], [41, 20], [40, 20], [42, 21], [42, 22], [27, 35], [28, 35], [29, 35], [27, 34], [27, 33], [42, 35], [41, 35], [40, 35], [42, 34], [42, 33]],
+    dead: [[28, 21], [35, 20], [41, 21], [27, 25], [27, 30], [42, 25], [42, 30], [28, 34], [33, 35], [37, 35], [41, 34]],
+    boss: { kind: 'thornback', x: 34, y: 28 }, chest: { x: 28, y: 27 } },
   caches: [],   // [x, y] of each, one dead end in each of three far parts of the wood (set by briarwildGrid)
   // Creatures in the woods between, back each time you walk in; tougher than Gloamwood's (the Hollow's dangerous
   // floors make theirs 1.5x).
@@ -92,7 +94,7 @@ export function briarwildGrid() {
   const B = BRIARWILD, { w, h } = DUSK_SIZE.briarwild, { m, R } = woods(w, h, { seed: 2030, cell: 2, braid: 0.22, rough: 0.07 });
   const fill = ([x0, y0, x1, y1], t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y][x] = t; };
   const grow = ([x0, y0, x1, y1], n) => [Math.max(0, x0 - n), Math.max(0, y0 - n), Math.min(w - 1, x1 + n), Math.min(h - 1, y1 + n)];
-  const shut = [grow(B.heart.rect, 2), grow(B.turn.rect, 3), grow(B.turn.hollow, 1), [31, 43, 59, 54], [35, 40, 59, 42], [38, 1, 58, 14], [36, 1, 37, 5], [36, 10, 37, 14]];   // walls of trees and water nothing may be carved through
+  const shut = [B.heart.shut, grow(B.turn.rect, 3), grow(B.turn.hollow, 1), [31, 43, 59, 54], [35, 40, 59, 42], [38, 1, 58, 14], [36, 1, 37, 5], [36, 10, 37, 14]];   // walls of trees and water nothing may be carved through
   const kept = (x, y) => shut.some((r) => within(r, x, y));
 
   for (const r of shut) fill(r, TILE.tree);
