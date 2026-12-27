@@ -12,8 +12,9 @@ import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
 import { iconURL } from '../render/itemIcons.js';
 import { drawIcon } from '../render/icons.js';
 import { ready } from '../render/sheets.js';
-import { drawPerson, drawAnimal, drawCoopAnimal, drawChicken } from '../render/sprites.js';
-import { ANIMALS } from '../data/sprites.js';
+import { drawPerson } from '../render/sprites.js';
+import { drawBeast } from '../render/beasts.js';
+import { ANIMALS } from '../data/beasts.js';
 import { PERSON } from '../data/person.js';
 import { PORTRAIT } from '../render/anchors.js';   // 183f
 import { NPCS } from '../data/npcs.js';
@@ -125,15 +126,16 @@ export function offerIcon(o, fallback = 'items') {
 
 // ---- Animals and faces (125e) ----
 // A farm animal standing, facing right, from the animal sheet (kept once the sheet has loaded; code art before).
+const BEAST_PIC = 24;   // px of its square; styles.css .beastrow shows it at twice that, the scale of the items' pictures
 const beasts = {};
 export function animalIcon(kind) {
   if (beasts[kind]) return beasts[kind];
-  const cv = document.createElement('canvas'); cv.width = cv.height = ANIMALS.size;
-  const c = cv.getContext('2d'), x = ANIMALS.size / 2, y = ANIMALS.size - 1;
-  if (kind === 'chicken') drawChicken(c, x, y, 'right', false);
-  else if (ANIMALS.rows.indexOf(kind) >= 0 && ANIMALS.rows.indexOf(kind) < 4) drawCoopAnimal(c, x, y, 'right', false, kind);
-  else drawAnimal(c, x, y, 'right', false, kind);
-  const url = cv.toDataURL();
+  const S = ANIMALS.size, cv = document.createElement('canvas'), out = document.createElement('canvas'); cv.width = cv.height = S; out.width = out.height = BEAST_PIC;
+  const c = cv.getContext('2d', { willReadFrequently: true }); drawBeast(c, kind, -ANIMALS.origin[0], -ANIMALS.origin[1], false);
+  const d = c.getImageData(0, 0, S, S).data; let x0 = S, x1 = 0, y0 = S, y1 = 0;   // what is drawn, so it sits in the middle
+  for (let i = 3; i < d.length; i += 4) if (d[i]) { const x = (i >> 2) % S, y = (i >> 2) / S | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  out.getContext('2d').drawImage(cv, Math.floor((BEAST_PIC - x0 - x1) / 2), Math.floor((BEAST_PIC - y0 - y1) / 2));
+  const url = out.toDataURL();
   if (ready(ANIMALS.sheet)) beasts[kind] = url;
   return url;
 }

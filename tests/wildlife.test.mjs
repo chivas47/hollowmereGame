@@ -7,13 +7,15 @@ import { G } from '../src/core/game.js';
 import { T } from '../src/core/constants.js';
 import { collectEntities, runUpdaters } from '../src/core/registry.js';
 import { emit } from '../src/core/events.js';
-import { BIRDS_SHEET, DUCKS_SHEET, PENSTOCK } from '../src/data/sprites.js';
+import { BIRDS_SHEET, DUCKS_SHEET } from '../src/data/sprites.js';
 import { MAPS } from '../src/data/maps.js';
 import { drawLakeDuck } from '../src/render/wildlife.js';
 import '../src/render/tiles.js';
 import { WILDLIFE } from '../src/data/atmosphere.js';
 import { RANCH_PEN } from '../src/data/ranch.js';
-import { penHerd, penBounds, stepPen, penFrame } from '../src/systems/pen.js';
+import { penHerd, penBounds, stepPen } from '../src/systems/pen.js';
+import { frameOf } from '../src/systems/beastLife.js';
+import { FRAMES } from '../src/data/beasts.js';
 import { birdFrame, duckFrame, faunaNow, DUCK_BEATS } from '../src/systems/atmosphere.js';
 import { BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../src/data/atmosphere.js';
 import { freshFarm } from './setup.mjs';
@@ -23,7 +25,6 @@ const size = (name) => { const b = readFileSync(new URL(`../assets/sprites/${nam
 test('the sheets have the frames and bands the code draws', () => {
   assert.deepEqual(size('birds'), [BIRDS_SHEET.size * BIRDS_SHEET.columns, BIRDS_SHEET.size * BIRDS_SHEET.rows.length]);
   assert.deepEqual(size('ducks'), [DUCKS_SHEET.size * DUCKS_SHEET.columns, DUCKS_SHEET.size * DUCKS_SHEET.rows.length]);
-  assert.deepEqual(size('penstock'), [PENSTOCK.size * 8, PENSTOCK.size * PENSTOCK.rows.length]);
 });
 
 test('215: a duck swims, feeds and preens in turn, one frame of its sheet at a time', () => {
@@ -72,12 +73,11 @@ test('the pen animals stay inside the rails for a long afternoon, and graze, wal
     stepPen(0.05);
     for (const a of herd) {
       assert.ok(a.x >= b.left - 0.01 && a.x <= b.right + 0.01 && a.y >= b.top - 0.01 && a.y <= b.bottom + 0.01, `${a.kind} at ${a.x.toFixed(1)},${a.y.toFixed(1)} stays in the pen`);
-      seen.add(a.state); frames.add(penFrame(a));
+      seen.add(a.life.does); frames.add(frameOf(a.life, a.kind));
     }
   }
-  for (const s of ['graze', 'walk', 'stand', 'call']) assert.ok(seen.has(s), `they ${s}`);
-  for (const f of frames) assert.ok(f >= 0 && f < 8);
-  assert.ok(frames.has(1) && frames.has(4) && frames.has(5) && frames.has(6), 'walk beats and grazing both show');
+  for (const s of ['feed', 'walk', 'stand', 'look', 'call']) assert.ok(seen.has(s), `they ${s}`);
+  for (const f of [...FRAMES.walk, ...FRAMES.feed]) assert.ok(frames.has(f), `frame ${f} shows`);
 });
 
 test('the pen front fence sorts in front of animals inside and behind people outside', () => {

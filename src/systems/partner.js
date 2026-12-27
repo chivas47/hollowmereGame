@@ -30,7 +30,8 @@ import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
-import { drawPerson, drawHorse, drawRider } from '../render/sprites.js';
+import { drawPerson, drawRider } from '../render/sprites.js';
+import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { drawHeld, heldBehind, trailBehind, drawRod, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { drawHeldPose } from '../render/holding.js';
@@ -258,7 +259,7 @@ function drawPartnerBody(c) {
   const p = G.P2, a = p.anim, held = a && SWUNG.has(a.kind), dir = a ? a.dir : p.dir;
   if (p.riding) {   // as you ride (systems/player.js); 183f: seated on it, facing its way
     if (p.dir === 'left' || p.dir === 'right') p.rideSide = p.dir;
-    drawHorse(c, p.x, p.y, p.rideSide || 'right', p.moving); drawRider(c, p.x, p.y, p.rideSide || 'right', G.S.partner.look, lean(p.x)); return;
+    drawRidden(c, p.x, p.y, p.rideSide || 'right', p.moving); drawRider(c, p.x, p.y, p.rideSide || 'right', G.S.partner.look, lean(p.x)); return;
   }
   const rod = G.fishing?.p2 && a?.kind !== 'rod';   // their line is out: the rod held out over the water
   const behind = held && heldBehind(a);

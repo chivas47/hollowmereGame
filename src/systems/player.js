@@ -5,7 +5,8 @@ import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { drawPerson, drawHorse, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD } from '../render/sprites.js';
+import { drawPerson, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD } from '../render/sprites.js';
+import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
 import { outfitPal } from './clothing.js';
@@ -182,7 +183,7 @@ export const rodBend = () => { const f = G.fishing; return f?.phase === 'reel' ?
 function ride(c) {
   const d = me().dir; if (d === 'left' || d === 'right') G.rideSide = d;
   const side = G.rideSide || 'right', pal = outfitPal(G.S.profile, G.S.outfit);
-  drawHorse(c, me().x, me().y, side, G.moving);
+  drawRidden(c, me().x, me().y, side, G.moving);
   drawRider(c, me().x, me().y, side, pal, lean(me().x), M.blink > 0);
 }
 

@@ -6,10 +6,13 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { COOP } from '../data/upgrades.js';
-import { drawChicken, drawCoopAnimal, drawHeart } from '../render/sprites.js';
+import { drawHeart } from '../render/sprites.js';
+import { drawBeast } from '../render/beasts.js';
+import { newLife, live, frameOf } from './beastLife.js';
+import { heartOver } from '../data/beasts.js';
 import { pick } from './livestock.js';
 import { placeBuilding } from './sites.js';
-import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, pettedNote, handPetted } from './livestock.js';
+import { night, collect, buyLivestock, pet, kindOf, penOf, penPoint, wander, wanderPoint, apart, pettedNote, handPetted } from './livestock.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
@@ -29,7 +32,8 @@ function syncFlock() {
   pen = now;
   while (flock.length < G.S.chickens.length) {
     const p = randomYardPoint();
-    flock.push({ x: p.x, y: p.y, tx: p.x, ty: p.y, wait: Math.random() * 2, dir: 'right', moving: false });
+    const c = { x: p.x, y: p.y, wait: Math.random() * 2, dir: 'right', life: newLife() }, at = apart(pen, p, c, flock);
+    flock.push(Object.assign(c, { x: at.x, y: at.y, tx: at.x, ty: at.y }));
   }
   flock.length = G.S.chickens.length;
 }
@@ -52,29 +56,31 @@ addUpdater((dt) => {
   if (!built()) return;
   syncFlock();
   flock.forEach((c, i) => {
-    c.moving = false;
-    const near = mapNow() === pen.map && Math.hypot(me().x - c.x, me().y - c.y) < 22;
+    const near = mapNow() === pen.map && Math.hypot(me().x - c.x, me().y - c.y) < 22, still = near || c.wait > 0;
+    const kind = G.S.chickens[i] ? kindOf(G.S.chickens[i]) : 'chicken';
+    if (still) live(c.life, kind, dt, { near, wait: near ? Infinity : c.wait, time: G.S.time });
     if (near) return;   // hold still so the player can pet
     if (c.wait > 0) { c.wait -= dt; return; }
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
     if (d < 1) {   // 146: where next and how long first, by temperament
-      const w = G.S.chickens[i] ? wander(G.S.chickens[i]) : { wait: 1, near: 0 }, p = wanderPoint(pen, mapNow() === pen.map ? w.near : 0, me().x, me().y);
+      const w = G.S.chickens[i] ? wander(G.S.chickens[i]) : { wait: 1, near: 0 }, near = mapNow() === pen.map ? w.near : 0;
+      const to = wanderPoint(pen, near, me().x, me().y), p = near ? to : apart(pen, to, c, flock);
       c.tx = p.x; c.ty = p.y; c.wait = (1 + Math.random() * 3) * w.wait; return;
     }
     const step = Math.min(d, SPEED * dt);
     c.x += (dx / d) * step; c.y += (dy / d) * step;
     if (Math.abs(dx) > 0.5) c.dir = dx < 0 ? 'left' : 'right';
-    c.moving = true;
+    live(c.life, kind, dt, { moved: step });
   });
 });
 
 addEntities(() => (!built() || mapNow() !== pen?.map ? [] : flock.map((c, i) => ({
   y: c.y,
-  shadow: casterOf(G.S.chickens[i] && kindOf(G.S.chickens[i]) !== 'chicken' ? 'coop' : 'chicken', c.x, c.y),
+  shadow: casterOf(G.S.chickens[i] ? kindOf(G.S.chickens[i]) : 'chicken', c.x, c.y),
   draw: (ctx) => {
     const st = G.S.chickens[i], kind = st ? kindOf(st) : 'chicken';
-    if (kind === 'chicken') drawChicken(ctx, c.x, c.y, c.dir, c.moving); else drawCoopAnimal(ctx, c.x, c.y, c.dir, c.moving, kind);
-    if (st && st.pet !== G.S.day) drawHeart(ctx, c.x, c.y);
+    drawBeast(ctx, kind, c.x, c.y, c.dir === 'left', frameOf(c.life, kind));
+    if (st && st.pet !== G.S.day) drawHeart(ctx, c.x, heartOver(kind, c.y));
   },
 }))));
 
