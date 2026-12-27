@@ -53,7 +53,7 @@ import { tickIdle, idleOf, leanOf, breathOf, faceToward, nearToTurn, nearToWave,
 import { STEP_ASIDE, HOT, EMOTE_FACE } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
 import { KIDS, SPLASH } from '../data/weatherMoves.js';
-import { idlePose, drawIdle, waveAct, standing, drawFace } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, waveAct, standing, drawFace, ownMouth } from '../render/bodyLanguage.js';
 import { seated } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
@@ -595,7 +595,7 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
     const busy = !!doing && HELD_DOING_KINDS.includes(does.does), look = lookOf(n.def, n, busy), wind = lean(n.x), t = performance.now() / 1000;
     if (n.sitting) {   // 134f: on a bench
       const face = e && EMOTE_FACE[e.kind];   // 180l: the emote's face on a bench too
-      drawSeatedPerson(c, x, y, n.dir, look, wind, !face && blinks(n, i));
+      drawSeatedPerson(c, x, y, n.dir, ownMouth(look, face && e), wind, !face && blinks(n, i));
       if (face) drawFace(c, x, y + SEATED_HEAD, n.dir, look, face, e.k);
       if (breathes(G.S.day, outside(n))) drawBreath(c, x, y + 2, n.dir, look, t, i);
     } else {
@@ -614,8 +614,8 @@ addEntities(() => NPCRT.filter((n) => n.visible && n.map === mapNow() && !G.cut?
       const f = look.umbrella && NPCRT.find((m) => m !== n && m.visible && m.map === n.map && m.block?.with === n.id && sharing(m) && Math.abs(m.x - n.x) <= 20 && Math.abs(m.y - n.y) <= 20);   // 134g: held over a friend walking with them too
       const brolly = look.umbrella && { wind, t, seed: i, toward: f ? [f.x - n.x, f.y - n.y] : null, moving: n.moving, walkT: n.walkT };
       if (brolly) drawUmbrella(c, px, y, dir, look, { ...brolly, part: 'shaft' });   // 183f: behind the head
-      drawPerson(c, px, y, dir, n.moving, n.walkT, look, wind, { act, ...body });
       const face = e && EMOTE_FACE[e.kind];   // 180h: the face goes with the emote
+      drawPerson(c, px, y, dir, n.moving, n.walkT, ownMouth(look, face && e, act === pose.act ? idle : null), wind, { act, ...body });
       if (face) drawFace(c, hx, hy, dir, look, face, e.k);
       else if (blinks(n, i)) drawBlink(c, hx, hy, dir, look);
       if (doing) drawDoing(c, x, y, dir, does.does, undefined, look, doing);

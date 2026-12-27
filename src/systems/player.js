@@ -24,7 +24,7 @@ import { SEATS } from '../data/seats.js';
 import { grips } from './ice.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { tickIdle, idleOf, leanOf, breathOf } from './bodyLanguage.js';
-import { idlePose, drawIdle, standing, drawFace, faceLift } from '../render/bodyLanguage.js';
+import { idlePose, drawIdle, standing, drawFace, faceLift, ownMouth } from '../render/bodyLanguage.js';
 import { faceOf } from './faces.js';   // 180h
 import { PLAYER_IDLE, HOT } from '../data/bodyLanguage.js';
 import { cold } from './villageWeather.js';
@@ -151,7 +151,7 @@ function drawBody(c, x, y, moving) {
   const tailBehind = !!tail && tail.a.kind === 'sword' && heldBehind(tail.a);
   if (tailBehind) { c.save(); c.globalAlpha = tail.t / MOTION.lower; drawHeld(c, tail.a, x, y, null, { drawEffects: false, look: pal }); c.restore(); }   // 187: a weapon that ended behind you fades there
   const head = headShift(pal, body), hx = x + ox + head.x, hy = y + oy + head.y;
-  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, pal, lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
+  drawPerson(c, x + ox, y + oy, dir, moving && !a, G.walkT, ownMouth(pal, face, idle), lean(x), { act: pose?.act || null, ...body });   // v123: wind in the hair and clothes
   if (face) drawFace(c, hx, hy, dir, pal, face.kind, face.k);
   else {
     if (!a && !moving && M.blink > 0 && !(idle?.kind === 'yawn')) drawBlink(c, hx, hy, dir, pal);
@@ -190,7 +190,7 @@ function ride(c) {
 // v305: seated (systems/seats.js): on the seat, facing its way, using a dedicated direction-specific pose.
 function drawSeated(c, s) {
   const pal = outfitPal(G.S.profile, G.S.outfit), face = faceOf(ME);
-  drawSeatedPerson(c, s.x, s.y, s.dir, pal, lean(s.x), !face && M.blink > 0);
+  drawSeatedPerson(c, s.x, s.y, s.dir, ownMouth(pal, face), lean(s.x), !face && M.blink > 0);
   if (face) drawFace(c, s.x, s.y + SEATED_HEAD, s.dir, pal, face.kind, face.k);   // 180l: a face on a seat too (no hop)
 }
 
