@@ -258,13 +258,21 @@ light = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 def evened(body, how, glow):
     """The body with an even edge: no hairs, no notches, no pinholes (gaps it closes round, up to `hole` px), so that its line runs clean. What glows
-    keeps its own shape: it is small (a mushroom, a flame), and its notches are what it is known by."""
+    keeps its own shape: it is small (a mushroom, a flame), and its notches are what it is known by.
+    `fine`: only what is one px deep goes, so fingers, a crown's points and the tip of a staff stay."""
     body = dict(body); beside = lambda x, y: [body[x + u, y + v] for u, v in BESIDE if (x + u, y + v) in body]
     mean = lambda cs: tuple(round(sum(c[k] for c in cs) / len(cs)) for k in range(3))
-    for _ in range(2):
-        for at in [at for at in body if len(beside(*at)) <= 1 and at not in glow]: del body[at]
+    fine = how.get('fine')
+    def bump(x, y):   # it stands on something broad, and is not the end of something thin
+        on = [(x + u, y + v) for u, v in BESIDE if (x + u, y + v) in body]
+        return not fine or not on or len(beside(*on[0])) >= 4
+    def nick(x, y):   # a dent, and not the bottom of a gap between two fingers
+        out = [(u, v) for u, v in BESIDE if (x + u, y + v) not in body]
+        return not fine or not out or not all((x + out[0][0] + k * out[0][1], y + out[0][1] + k * out[0][0]) in body for k in (1, -1))
+    for _ in range(1 if fine else 2):
+        for at in [at for at in body if len(beside(*at)) <= 1 and at not in glow and bump(*at)]: del body[at]
         near = {(x + u, y + v) for x, y in body for u, v in BESIDE} - set(body)
-        body.update({at: mean(beside(*at)) for at in near if len(beside(*at)) >= 3 and not any((at[0] + u, at[1] + v) in glow for u, v in BESIDE)})
+        body.update({at: mean(beside(*at)) for at in near if len(beside(*at)) >= 3 and nick(*at) and not any((at[0] + u, at[1] + v) in glow for u, v in BESIDE)})
     air = {(x, y) for y in range(-1, H + 1) for x in range(-1, W + 1)} - set(body)
     while air:
         todo = [air.pop()]; gap = []

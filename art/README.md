@@ -127,7 +127,7 @@ Each boss has a strip of its own, `<kind>.png`, full colour and drawn exactly as
   - `step` can be `wave`: `wave` is how far, in px of the painting, a wave lifts a long body as it runs down it, and how long the wave is.
   - `contrast`: how far light and dark are pushed apart, and how much light is added ([0.18, 8]; less for a white creature).
   - `soft`: how far fine lines are smoothed first (5; 3 keeps more). `fringe`: px of magenta tinge to take off the edges. `specks`: scraps of fewer px than this are dropped.
-  - `edge` (319): a clean outline. The silhouette loses its hairs, nicks and gaps up to `hole` px (what glows keeps its shape), the painting's own dark edge goes where it is darker than `lift` of what is behind it, and one line goes round, `tint` of the way from `line` to the colour beside it. Without it: a plain line round the silhouette as it comes.
+  - `edge` (319): a clean outline. The silhouette loses its hairs, nicks and gaps up to `hole` px (what glows keeps its shape), the painting's own dark edge goes where it is darker than `lift` of what is behind it, and one line goes round, `tint` of the way from `line` to the colour beside it. `fine`: only what is one px deep goes, for a figure with fingers, a crown or a staff. Without `edge`: a plain line round the silhouette as it comes.
   A new painting of the same kind needs its places read off again.
 
 ## The Dunes' land (roadmap 273)

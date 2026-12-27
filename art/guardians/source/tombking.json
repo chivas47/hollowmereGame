@@ -4,6 +4,7 @@
   "fringe": "all",
   "wide": 92,
   "line": "#140e0c",
+  "edge": { "fine": true, "hole": 3, "lift": 0.45, "tint": 0.1 },
   "colours": 56,
   "soft": 3,
   "specks": 6,
