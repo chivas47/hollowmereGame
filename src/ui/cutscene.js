@@ -7,6 +7,8 @@ import { keyName } from '../core/controls.js';
 import { NPCS } from '../data/npcs.js';
 import { CUTSCENE } from '../data/cutscenes.js';
 import { advance, pick } from '../systems/cutscene.js';
+import { motion } from '../core/motion.js';
+import { views, onScreen } from '../render/views.js';
 import { $, esc } from './dom.js';
 
 let el = null, last = '';
@@ -33,8 +35,20 @@ function build() {
 
 const nameOf = (who) => (who === 'you' ? G.S.profile?.name || 'You' : NPCS.find((n) => n.id === who)?.name || '');
 
+// 319: a closer look: the field's canvas drawn larger about what the camera looks at, never past the field's edges. With
+// screen shake off (the reduced-motion choice) it stays as it is.
+let zoomed = false;
+function closer(c) {
+  const z = c && motion.shake ? c.zoom : 1, on_ = z > 1.001;
+  if (!on_ && !zoomed) return;
+  zoomed = on_;
+  const v = on_ && views()[0], at = v && ((c.cam && onScreen(v, c.cam.x, c.cam.y)) || { x: 0.5, y: 0.5 }), off = (f) => Math.max(1 - z, Math.min(0, 0.5 - f * z)) * 100;
+  $('#game').style.transform = on_ ? `translate(${off(at.x).toFixed(3)}%,${off(at.y).toFixed(3)}%) scale(${z.toFixed(4)})` : '';
+}
+
 function render() {
   const c = G.cut;
+  closer(c);
   if (!el) build();
   document.body.classList.toggle('in-cut', !!c);   // hides the goal line and the Use prompt (styles.css)
   if (!c) { el.hidden = true; el.classList.remove('bars'); last = ''; return; }
@@ -42,7 +56,7 @@ function render() {
   el.classList.toggle('bars', c.bars);
   el.querySelector('.cut-fade').style.opacity = c.fade.toFixed(3);
   const title = el.querySelector('.cut-title');
-  title.hidden = !c.title;
+  title.hidden = !c.title; title.classList.toggle('low', !!c.title?.low);
   if (c.title) { title.querySelector('h2').textContent = c.title.text; title.querySelector('p').textContent = c.title.sub; }
   const line = el.querySelector('.cut-line');
   line.hidden = !c.line;

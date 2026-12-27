@@ -82,7 +82,7 @@ test('a slime that splits by a wall, and a beetle coming up, stay out of it', ()
     for (const o of slimes) assert.ok(!blocked(o.x, o.y, CREATURE_BOX, 'mine'), `half a slime in the wall at ${x},${y}: ${o.x},${o.y}, from ${m.x},${m.y}`);
   }
   slimes.length = 0;
-  const b = spawnFloor('beetle', 7, 6, 10); put(b, [7, 6]); put(G.S, [7, 8]); Object.assign(b, { bs: 'under', bt: 0 });   // under a root's stone
+  const b = spawnFloor('beetle', 20, 3, 10); put(b, [20, 3]); put(G.S, [18, 5]); Object.assign(b, { bs: 'under', bt: 0 });   // under the wall
   assert.ok(blocked(b.x, b.y, CREATURE_BOX, 'mine'));
   assert.ok(run(10, () => b.bs === 'rise'), 'it comes up');
   assert.ok(!blocked(b.x, b.y, CREATURE_BOX, 'mine'), 'on open floor');

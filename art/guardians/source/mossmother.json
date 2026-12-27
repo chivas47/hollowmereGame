@@ -3,6 +3,7 @@
   "grid": [3, 2],
   "wide": 94,
   "line": "#0f2016",
+  "edge": { "hole": 6, "lift": 0.6, "tint": 0.1 },
   "colours": 48,
   "soft": 3,
   "fringe": 4,

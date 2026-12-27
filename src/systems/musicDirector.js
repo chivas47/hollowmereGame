@@ -35,6 +35,7 @@ export const inFloors = (range, floor) => floor != null && floor >= range[0] && 
 let calmAt = 0;   // when combat last had a monster in range (for the calm-down delay)
 function fight(S, now) {
   const own = bossFight(S.map);   // 264: a guardian's own music, from the moment it comes in to its fall
+  if (own?.unseen) return { combat: false, boss: false };   // 319: until it comes in, what was playing plays on
   if (own && slimes.includes(own.m)) { calmAt = now; return { combat: true, boss: true, guardian: own.m.kind }; }   // one without a track of its own gets the elites'
   if (monstersOn() !== S.map) return { combat: false, boss: false };
   const near = slimes.filter((m) => m.hp > 0 && !m.hidden && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * T);

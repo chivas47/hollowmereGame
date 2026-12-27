@@ -90,13 +90,13 @@ export const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 
 // Follows a beam from its sun, going right, mirror to mirror. open(x, y): light passes there. Returns the corners it
 // turns at (first the sun, last where it stops), the eye it lands on, or null, and every eye it lights: light goes through
 // those named in glass (279: data/sunstair.js).
-export function beam({ sun, mirrors, eyes, glass = [] }, turns, open) {
+export function beam({ sun, mirrors, eyes, glass = [] }, turns, open, dark = null) {   // dark: the mirror (its place in the list) that has something over it: the light ends there (321)
   let [x, y] = sun, dx = 1, dy = 0;
   const pts = [[x, y]], lit = [];
   for (let guard = 0; guard < 400; guard++) {
     x += dx; y += dy;
     const i = mirrors.findIndex(([a, b]) => a === x && b === y);
-    if (i >= 0) { pts.push([x, y]); [dx, dy] = turns[i] ? [dy, dx] : [-dy, -dx]; continue; }
+    if (i >= 0) { pts.push([x, y]); if (i === dark) break; [dx, dy] = turns[i] ? [dy, dx] : [-dy, -dx]; continue; }
     const eye = Object.keys(eyes).find((k) => eyes[k][0] === x && eyes[k][1] === y);
     if (eye) { if (!lit.includes(eye)) lit.push(eye); if (glass.includes(eye)) continue; pts.push([x, y]); return { pts, eye, lit }; }
     if (!open(x, y)) { pts.push([x - dx, y - dy]); break; }

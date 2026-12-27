@@ -44,6 +44,7 @@ const YOURS = {
   'src/systems/world.js': 1,     // farmerMaps: the maps both farmers stand on
   'src/systems/partner.js': 4,   // they join, follow and wake beside you; beside you on your map
   'src/systems/player.js': 1,    // you are drawn only in a view of your map
+  'src/systems/bossScenes.js': 1,   // a scene follows farmer one, whoever met the boss
   'src/render/views.js': 1,      // your view shows your map
 };
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = path(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });

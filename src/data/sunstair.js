@@ -24,9 +24,17 @@ export const STAIR = {
   // take. The first mirror stands beside the sun, so he cannot be held in the beam without one. While he can be struck he kneels where he is and harms nobody (294), as
   // the guardians do. At each third of his health
   // more of the dead get up.
-  king: { kind: 'sunlessking', at: [18, 6], open: 8, cloak: 3, calls: 3, blade: 'sunbrand', grid: { xs: [3, 9, 15], ys: [5, 8, 11] }, sun: [1, 8],
+  // 321: as he gets up he also throws his dark over the mirror beside the sun: no light at all until a farmer has worked
+  // it off. move: his own attack while he is in the dark, as a guardian's (data/lairs.js: first, every, warn, dmg, stages):
+  // the dark closes on you in a circle r px wide, falls times, again seconds apart. It follows you until lock
+  // seconds before it lands. It cannot close where the beam lies, so
+  // the light is a place to stand as well as a weapon.
+  king: { kind: 'sunlessking', at: [18, 6], open: 6, cloak: 3, calls: 3, blade: 'sunbrand', grid: { xs: [3, 9, 15], ys: [5, 8, 11] }, sun: [1, 8],
+    move: { first: 3, every: 5.5, warn: 1.4, lock: 0.8, dmg: 1.4, r: 34, falls: 2, again: 0.9 },
+    stages: [{ move: { falls: 3 } }, { move: { falls: 4 } }],
+    mood: { rgb: '68,56,136', enter: 'gather', stuff: ['#08051a', '#2a2050', '#443888'], cry: 'thunder' },   // 319: how he comes in (as data/lairs.js mood)
     title: 'King of the dark under the Dunes', last: 'The sun comes down to him.',   // 294: under his name, as he gets up and as he falls
-    hints: { dark: 'Turn the mirrors until the sun finds him', cloak: 'The light will not take. Keep away from him', open: 'The sun holds him down: strike now' } },
+    hints: { dark: 'Turn the mirrors until the sun finds him', shut: 'Clear his dark off the mirror by the sun', cloak: 'The light will not take. Keep away from him', open: 'The sun holds him down: strike now' } },
 };
 export const tierOf = (n) => n / STAIR.landing;
 // How hard hall n is: mirrors on the way, glass eyes, mirrors that are not, pillars, the dead and their strength.
@@ -97,7 +105,7 @@ export function hallGrid(hall, turns, { open = false, chest = null, lit = [] } =
   return m;
 }
 // The hall's beam as its mirrors stand: { pts, eye, lit }.
-export function hallBeam(hall, turns, m = hallGrid(hall, turns, { chest: chestIn(hall.n) })) { return beam(hall, turns, (x, y) => { const t = m[y]?.[x]; return t !== undefined && !SOLID.has(t); }); }
+export function hallBeam(hall, turns, m = hallGrid(hall, turns, { chest: chestIn(hall.n) }), dark = null) { return beam(hall, turns, (x, y) => { const t = m[y]?.[x]; return t !== undefined && !SOLID.has(t); }, dark); }
 const chestIn = (n) => (n % STAIR.landing ? null : 'shut');
 export const litBy = (hall, turns) => hallBeam(hall, turns).lit;
 export const allLit = (hall, turns) => { const lit = litBy(hall, turns); return !hall.king && Object.keys(hall.eyes).every((k) => lit.includes(k)); };

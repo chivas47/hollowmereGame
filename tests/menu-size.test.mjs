@@ -1,4 +1,4 @@
-// 319: menus are one size. A dialog asks for a size ui/modal.js knows, and the menus ask for the shared frame.
+// 323: menus are one size. A dialog asks for a size ui/modal.js knows, and the menus ask for the shared frame.
 // How they measure on a screen is tools/menu_sizes.mjs's to check: it needs a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';

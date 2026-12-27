@@ -6,6 +6,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addWorldUpdater, addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
@@ -191,7 +192,7 @@ function fen(x, y) {
 function wake() {
   const { kind, x, y } = B.heart.boss;
   run.boss = spawnBoss(ID, kind, x, y); setBriar(); emit('sfx', 'hurt');
-  notify('New briar knots shut behind you. The mound by the chest gets to its feet: the Thornback!');
+  if (!sceneDue(me(), kind)) notify('New briar knots shut behind you. The mound by the chest gets to its feet: the Thornback!');
 }
 addWorldUpdater((dt) => {
   const S = me();

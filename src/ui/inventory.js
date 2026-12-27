@@ -51,7 +51,7 @@ const personaLine = (pr) => {
 
 const row = (left, right, cls = '') => `<div class="inv-row ${cls}"><span>${left}</span><span>${right}</span></div>`;
 
-// 319: what you read, fish with and place, on the Tools tab: it stood under the equipment screen, which made that scroll.
+// 323: what you read, fish with and place, on the Tools tab: it stood under the equipment screen, which made that scroll.
 function toolsMore() {
   const S = me();
   const books = Object.entries(BOOKS).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.skill ? `${SKILLS[b.skill].name} XP` : b.all ? 'XP in every skill' : hasRead(k) ? 'already read' : b.power, right: b.power && hasRead(k) ? chip('Read', 'muted') : `<button data-read="${k}">Read</button>` })).join('');   // v40: a power book counts once
@@ -107,7 +107,7 @@ function otherTab(tab) {
       : pictureCell({ icon: fishIcon(k, false), label: `Not caught yet: ${hint(f)}`, cls: 'unknown', attrs: 'data-fish' })));
     return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}; dark ones are still to catch</span></h3><p class="fishsay" role="status">Pick a fish for its season or spot.</p>${pictureGrid(cells)}`;   // 213: hover alone left touch screens out
   }
-  return equipmentHTML();   // the Gear tab: the equipment screen alone, sized to the frame (319)
+  return equipmentHTML();   // the Gear tab: the equipment screen alone, sized to the frame (323)
 }
 
 // ---- v113: the Items tab ----
@@ -223,7 +223,7 @@ function placeSide() {
 }
 
 function bag() {
-  const pr = G.S.profile;   // 319: on the Skills tab, so the tabs stand in one place and every tab has the room
+  const pr = G.S.profile;   // 323: on the Skills tab, so the tabs stand in one place and every tab has the room
   const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's

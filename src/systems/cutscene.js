@@ -44,7 +44,7 @@ function begin({ id, then, cast, vars, script, choose }) {
   G.cut = {
     id, sc, then, cast, vars, choose, choice: null, chosen: false, keysWas: {}, i: -1, t: 0, step: null, skipT: 0,
     back: { map: S.map, x: S.x, y: S.y, dir: S.dir },
-    actors: {}, cam: null, pan: null, fade: 0, fadeTo: null, bars: false, line: null, title: null, walkers: [],
+    actors: {}, cam: null, pan: null, zoom: 1, fade: 0, fadeTo: null, bars: false, line: null, title: null, walkers: [],
   };
   G.keys = {}; G.moving = false;
   if (at) { placePlayer(at.map, at.x, at.y, at.dir); if (at.map !== G.cut.back.map) emit('map:changed', at.map); }
@@ -97,9 +97,10 @@ function run(raw) {
   switch (s.do) {
     case 'fade': if (!s.secs) { c.fade = s.to; return false; } c.fadeTo = { from: c.fade, to: s.to, secs: s.secs }; return true;
     case 'bars': c.bars = s.on !== false; return false;
-    case 'cam': c.cam = { x: px(s.x), y: py(s.y) }; return false;
+    case 'cam': c.cam = { x: px(s.x), y: py(s.y) }; c.zoom = s.zoom || c.zoom; return false;
     case 'follow': c.cam = null; return false;
-    case 'pan': { const from = c.cam || { x: me().x, y: me().y }; c.pan = { from, to: { x: px(s.x), y: py(s.y) }, secs: s.secs || 1 }; return true; }
+    case 'pan': { const from = c.cam || { x: me().x, y: me().y }; c.pan = { from, to: { x: px(s.x), y: py(s.y) }, secs: s.secs || 1, zoom: [c.zoom, s.zoom || c.zoom] }; return true; }
+    case 'cue': emit('cutscene:cue', { id: c.id, cue: s.cue }); return s.secs > 0;   // 319: a system plays its part of the scene
     case 'actor': {   // v242: a guest already in the scene under a role (the spouse) is not added twice
       const id = who(s.id);
       if (id && !c.actors[id]) c.actors[id] = { id, x: px(s.x), y: py(s.y), dir: s.dir || 'down', moving: false, walkT: 0 };
@@ -114,7 +115,7 @@ function run(raw) {
       return s.wait !== false;
     }
     case 'say': c.line = { who: who(s.who) || null, text: text(s.text), shown: 0 }; return true;
-    case 'title': c.title = { text: text(s.text), sub: s.sub ? text(s.sub) : '' }; return true;
+    case 'title': c.title = { text: text(s.text), sub: s.sub ? text(s.sub) : '', low: !!s.low }; return true;
     case 'wait': return true;
     case 'choice': c.choice = { options: s.options, sel: 0, t: 0 }; return true;   // v245: waits for pick()
     case 'goto': {   // v241: the scene moves on to another map
@@ -174,7 +175,7 @@ function skip() {
   const c = G.cut, steps = c.sc.steps, k = c.chosen ? -1 : steps.findIndex((s, j) => j >= c.i && s.do === 'choice');
   if (k < 0) { finish(); return; }
   if (c.choice) return;
-  Object.assign(c, { line: null, title: null, pan: null, fadeTo: null, fade: 0, walkers: [] });
+  Object.assign(c, { line: null, title: null, pan: null, zoom: 1, fadeTo: null, fade: 0, walkers: [] });
   c.i = k - 1; next();
 }
 
@@ -199,14 +200,14 @@ export function update(dt) {
   c.t += dt;
   c.walkers = c.walkers.filter((w) => !stepWalker(w, dt));
   const s = c.step;
-  if (c.pan) { c.cam = panAt(c.pan.from, c.pan.to, c.t, c.pan.secs); if (c.t >= c.pan.secs) c.pan = null; }
+  if (c.pan) { const [z0, z1] = c.pan.zoom; c.cam = panAt(c.pan.from, c.pan.to, c.t, c.pan.secs); c.zoom = panAt({ x: z0, y: 0 }, { x: z1, y: 0 }, c.t, c.pan.secs).x; if (c.t >= c.pan.secs) c.pan = null; }
   if (c.fadeTo) { const k = Math.min(1, c.t / c.fadeTo.secs); c.fade = c.fadeTo.from + (c.fadeTo.to - c.fadeTo.from) * k; if (k >= 1) c.fadeTo = null; }
   if (c.line) c.line.shown = Math.min(c.line.text.length, c.line.shown + CUTSCENE.typeRate * dt);
   let done = false;
   if (s.do === 'fade') done = !c.fadeTo;
   else if (s.do === 'pan') done = !c.pan;
   else if (s.do === 'walk') done = !c.walkers.some((w) => w.id === who(s.id));
-  else if (s.do === 'wait') done = c.t >= s.secs;
+  else if (s.do === 'wait' || s.do === 'cue') done = c.t >= s.secs;
   else if (s.do === 'title') done = c.t >= (s.secs || 2);
   if (done) { c.title = null; next(); }
   emit('cutscene:frame');
