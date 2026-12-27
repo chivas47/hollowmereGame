@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Arched brows are arched (roadmap 327). They were loose dots; now each is one brow, raised over the eye with its tail dropping at the outer end, and it stays whole when you blink. Farmers with arched brows change with it.
 - Bright eyes are bright (roadmap 327). They had no pupil, so your eye colour faded into the white. Now a dark pupil sits between two glints, with your eye colour in a light band below. Farmers with bright eyes change with it.
 - Lashes are lashes (roadmap 327). They were violet specks round the eye that stayed on the face when you blinked and showed past glasses from the side. Now a dark lash runs down the outer corner of each eye, and it shuts clean. Farmers with lashes change with it.
 - Wide eyes are wide (roadmap 327). They were a thin strip that ran down the cheek from the side, and a blink side on left specks of white and blue behind. Now they are a row taller than the round ones and open upward, with the lid curving down at the outer corner, and they shut clean. Farmers with wide eyes change with it.

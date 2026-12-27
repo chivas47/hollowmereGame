@@ -25,3 +25,23 @@ test('no hair style covers the brows, from the front or the side', () => {
     }
   }
 });
+
+// 327: Arched was loose dots, corner to corner. Each brow is one piece, also from the side when the eye shuts and a blink
+// (render/sprites.js drawBlink) takes the eye's columns from the lash row down.
+test('327: arched brows are one solid piece each, with the eyes open or shut', () => {
+  const A = P.anchors, pieces = (px) => {
+    const left = new Set(px); let n = 0;
+    while (left.size) {
+      const todo = [[...left][0]]; left.delete(todo[0]); n++;
+      while (todo.length) { const [x, y] = todo.pop().split(',').map(Number); for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (left.delete(q)) todo.push(q); }
+    }
+    return n;
+  };
+  for (const [view, brows] of [['down', 2], ['left', 1], ['right', 1]]) {
+    const open = pixels('brows:arched|brow', view), lash = P.h + A.eye - (view === 'down' ? 0 : 1);
+    const shut = [...open].filter((q) => { const [x, y] = q.split(',').map(Number); return !(A.eyes[view].includes(x - P.w / 2) && y >= lash); });
+    assert.equal(pieces(open), brows, `${view}, eyes open`);
+    assert.equal(pieces(shut), brows, `${view}, eyes shut`);
+    assert.ok(shut.length >= 2 * brows, `${view}: more than a dot of each brow stays over a shut eye`);
+  }
+});
