@@ -10,7 +10,7 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { MONSTERS, CHARGE, noticeOf } from '../data/monsters.js';
-import { LAIRS, RAGE, ENTER, TURN, atStage } from '../data/lairs.js';
+import { LAIRS, RAGE, BACK, ENTER, TURN, atStage } from '../data/lairs.js';
 import { slimes, untouchable } from './monsters.js';
 import { occupied } from './world.js';
 import { apply, has } from './status/index.js';
@@ -80,7 +80,8 @@ addWorldUpdater((dt) => {
     if (open && (F.left -= dt) > 0 && F.D.piece.binds) for (const o of slimes) if (o !== m && !has(o, 'lairopen')) apply(o, 'lairopen', { duration: F.left, source: 'lair' });   // 264: what holds it holds the creatures it called, and any it calls meanwhile
     if (F.was && !open) {   // 264: some reel a moment before they are on their guard for good: time to get clear
       F.was = false; impl.closed?.(F);
-      const reel = F.D.piece.reel || 0; if (reel) { hold(F, reel); F.next = Math.max(F.next, reel + 1); }
+      if (F.D.piece.reel) hold(F, F.D.piece.reel);
+      F.next = BACK;   // 320: then it answers, always as soon: what was left of the wait when it was thrown open is not waited out again (the clock stands while it is held)
     }
     if (!open && !has(m, 'lairguard')) apply(m, 'lairguard', { source: 'lair' });
     for (const k of [...F.timers]) if ((k.t -= dt) <= 0 && F.timers.includes(k)) { F.timers.splice(F.timers.indexOf(k), 1); k.fn(); }
