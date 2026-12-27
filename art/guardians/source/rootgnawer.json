@@ -2,56 +2,308 @@
   "picture": "rootgnawer.jpg",
   "grid": [3, 2],
   "wide": 94,
-  "line": "#1c100a",
-  "colours": 44,
-  "cells": { "stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5 },
-  "shine": { "least": [186, 96, 0], "most": [255, 255, 119], "over": [["r", "b", 106]] },
-  "stride": { "reach": 17, "lift": 15, "bob": 5 },
+  "line": "#1f1220",
+  "cells": {"stand": 0, "gather": 1, "strike": 2, "strike2": 3, "open": 4, "last": 5},
+  "shine": {"least": [186, 96, 0], "most": [255, 255, 119], "over": [["r", "b", 106]]},
+  "stride": {"reach": 17, "lift": 15, "bob": 5},
   "legs": {
     "stand": [
-      { "hip": [112, 225], "foot": [60, 329], "beat": 0 },
-      { "hip": [158, 225], "foot": [130, 348], "beat": 2 },
-      { "hip": [176, 280], "foot": [175, 319], "beat": 1 },
-      { "hip": [222, 225], "foot": [240, 365], "beat": 0 },
-      { "hip": [290, 280], "foot": [296, 321], "beat": 3 },
-      { "hip": [366, 282], "foot": [386, 342], "beat": 2 }
+      {"hip": [112, 225], "foot": [60, 329], "beat": 0},
+      {"hip": [158, 225], "foot": [130, 348], "beat": 2},
+      {"hip": [176, 280], "foot": [175, 319], "beat": 1},
+      {"hip": [222, 225], "foot": [240, 365], "beat": 0},
+      {"hip": [290, 280], "foot": [296, 321], "beat": 3},
+      {"hip": [366, 282], "foot": [386, 342], "beat": 2}
     ],
     "last": [
-      { "hip": [106, 220], "foot": [56, 324], "beat": 0 },
-      { "hip": [150, 220], "foot": [126, 343], "beat": 2 },
-      { "hip": [170, 276], "foot": [172, 314], "beat": 1 },
-      { "hip": [215, 220], "foot": [236, 360], "beat": 0 },
-      { "hip": [284, 276], "foot": [288, 315], "beat": 3 },
-      { "hip": [362, 280], "foot": [382, 336], "beat": 2 }
+      {"hip": [106, 220], "foot": [56, 324], "beat": 0},
+      {"hip": [150, 220], "foot": [126, 343], "beat": 2},
+      {"hip": [170, 276], "foot": [172, 314], "beat": 1},
+      {"hip": [215, 220], "foot": [236, 360], "beat": 0},
+      {"hip": [284, 276], "foot": [288, 315], "beat": 3},
+      {"hip": [362, 280], "foot": [382, 336], "beat": 2}
     ]
   },
-  "wounds": [
-    [[118, 145], [150, 145], [146, 210], [118, 210]],
-    [[155, 150], [182, 124], [202, 124], [188, 215], [155, 190]],
-    [[198, 148], [220, 148], [220, 186], [198, 186]],
-    [[218, 82], [240, 82], [272, 120], [302, 132], [286, 180], [272, 244], [256, 244], [240, 150], [262, 150]]
-  ],
   "marks": {
     "last": [[152, 148], [387, 118]],
     "gather": [[157, 158], [355, 30]],
     "strike": [[150, 159], [380, 118]],
     "strike2": [[161, 165], [392, 194]],
-    "open": [[155, 207], [377, 212]]
+    "open": [[155, 207], [377, 212]],
+    "stand": [[156, 158], [391, 127]]
   },
-  "small": [{
-    "pixels": {
-      "any": ["kkk          ", "kbbkk        ", "kabbbkk      ", " kkabbbkk    ", "   kkabbbkkk ", "     kkabkhhk", "      kkhhmmk", "     khhhmmdk", "    kllhmmdk ", "     kkllhk  ", "       kkk   "],
-      "gather": ["kkkkkkkk     ", "kbbbbbbbkkkk ", "kaaaaaabkhhhk", " kkkkkkkhhmmk", "      khhmmdk", "     kllhmdk ", "      kkllk  ", "        kk   "]
+  "small": [
+    {
+      "pixels": {"any": ["   kkkkk   ", " kkooooakk ", "kooaaooooak", "koaaoooookk", "kooooaaoock", "kkccooaocck", " kkkkkkkkk ", "   kfsdk   ", "   kfsdk   ", "    kkk    "]},
+      "middle": {"any": [5, 9]},
+      "colours": {"k": "#3a1a1e", "o": "#e8782c", "a": "#ffc864", "c": "#a83c22", "f": "#f2e2b4", "s": "#d8b888", "d": "#a88a62"},
+      "shines": "oa",
+      "at": {},
+      "carried": [[193, 100], [245, 148]]
     },
-    "middle": { "any": [9, 7], "gather": [9, 4] },
-    "colours": { "k": "#1c100a", "a": "#6b3f22", "b": "#a8693a", "d": "#4c5560", "m": "#76828c", "h": "#a9b5bb", "l": "#e2ebe9" },
-    "at": {
-      "stand": [[132, 168], [181, 150]],
-      "gather": [[138, 178], [173, 139]],
-      "strike": [[129, 168], [171, 151]],
-      "strike2": [[138, 172], [184, 160]],
-      "open": [[132, 215], [178, 201]],
-      "last": [[129, 157], [174, 141]]
+    {
+      "pixels": {"any": ["  kkkk  ", " kooaak ", "kooooaok", "kocoooak", "kkccccck", " kkfdkk ", "  kfdk  ", "   kk   "]},
+      "middle": {"any": [4, 7]},
+      "colours": {"k": "#3a1a1e", "o": "#e8782c", "a": "#ffc864", "c": "#a83c22", "f": "#f2e2b4", "s": "#d8b888", "d": "#a88a62"},
+      "shines": "oa",
+      "at": {},
+      "carried": [[158, 126], [299, 122], [222, 116]]
+    },
+    {
+      "pixels": {"any": [" kkkk ", "kooaak", "kocock", "kkkkkk", "  fd  ", "  kk  "]},
+      "middle": {"any": [3, 5]},
+      "colours": {"k": "#3a1a1e", "o": "#e8782c", "a": "#ffc864", "c": "#a83c22", "f": "#f2e2b4", "s": "#d8b888", "d": "#a88a62"},
+      "shines": "oa",
+      "at": {},
+      "carried": [[256, 96], [270, 134]]
+    },
+    {
+      "pixels": {
+        "any": [
+          "kkk          ",
+          "kbbkk        ",
+          "kabbbkk      ",
+          " kkabbbkk    ",
+          "   kkabbbkkk ",
+          "     kkabkhhk",
+          "      kkhhmmk",
+          "     khhhmmdk",
+          "    kllhmmdk ",
+          "     kkllhk  ",
+          "       kkk   "
+        ],
+        "gather": ["kkkkkkkk     ", "kbbbbbbbkkkk ", "kaaaaaabkhhhk", " kkkkkkkhhmmk", "      khhmmdk", "     kllhmdk ", "      kkllk  ", "        kk   "]
+      },
+      "middle": {"any": [9, 7], "gather": [9, 4]},
+      "colours": {"k": "#1c100a", "a": "#6b3f22", "b": "#a8693a", "d": "#4c5560", "m": "#76828c", "h": "#a9b5bb", "l": "#e2ebe9"},
+      "at": {
+        "stand": [[132, 168], [181, 150]],
+        "gather": [[138, 178], [173, 139]],
+        "strike": [[129, 168], [171, 151]],
+        "strike2": [[138, 172], [184, 160]],
+        "open": [[132, 215], [178, 201]],
+        "last": [[129, 157], [174, 141]]
+      }
+    },
+    {
+      "pixels": {
+        "any": [
+          "                      ",
+          "        kkkkkk        ",
+          "      kkkrrsrrkk      ",
+          "     kgrrtssrrsrk     ",
+          "    kgsskttskkstrk    ",
+          "   kgttskktskkttrrk   ",
+          "  kkrkttkktskstkkrrk  ",
+          "  kgskkkkkkskkkkksrk  ",
+          "  ktsskkkkkkkkkksttrk ",
+          " kgtttskkkkkkkkttkrrk ",
+          " kgrkkkkkkkkkkkkkkrrk ",
+          " kgrkkkkkkkkkkkkkktrk ",
+          " kttttkkkkkkkkkktttrk ",
+          " kgssskkkkkkkkkkkkssk ",
+          " kgskkkkkkkkkkkkkkrrk ",
+          "  kgkkttkkkkkkkttkrkk ",
+          "  kgtttskkkkskkssttk  ",
+          "  kkttskkskkktkkssgk  ",
+          "   kgsskktkkkstkrgk   ",
+          "    kggrstkkkstrgkk   ",
+          "     kggsttrrstgkk    ",
+          "      kkggggggkk      ",
+          "        kkkkkk        ",
+          "                      "
+        ],
+        "gather": [
+          "                    ",
+          "       kkkkkk       ",
+          "     kkkrstrrkk     ",
+          "    kkrrssttrrrk    ",
+          "   kgsskkstkkssrk   ",
+          "  kgtsskkstkksstrk  ",
+          "  kgttsskstkssttrk  ",
+          " kgrkktskktkstkkrrk ",
+          " kgtkkkkkkkkkkkktrk ",
+          " ktttttkkkkkktttttk ",
+          " kgssssskkkkssssssk ",
+          " kgskkkkkkkkkkkkssk ",
+          " kggkksskktkstkkrgk ",
+          "  kgssstkstkssttrk  ",
+          "  kgsstkkstkksstgk  ",
+          "   kgttkkstkkssgk   ",
+          "    kgggssttrggk    ",
+          "     kkggstggkk     ",
+          "       kkkkkk       ",
+          "                    "
+        ],
+        "strike": [
+          "                      ",
+          "        kkkkkk        ",
+          "      kkkrrsrrkk      ",
+          "     kgrrtssrrsrk     ",
+          "    kgsskttskkstrk    ",
+          "   kgttskktskkttrrk   ",
+          "  kkrkttkktskstkkrrk  ",
+          "  kgskkkseeskkkkksrk  ",
+          "  ktsskeeeeeekkksttrk ",
+          " kgtttseoooeekkttkrrk ",
+          " kgrkkeeooooeekkkkrrk ",
+          " kgrkkeooyooeekkkktrk ",
+          " ktttteooyooeekktttrk ",
+          " kgssseeooooeekkkkssk ",
+          " kgskkkeoooeekkkkkrrk ",
+          "  kgkktteeeeekkttkrkk ",
+          "  kgtttskeekskkssttk  ",
+          "  kkttskkskkktkkssgk  ",
+          "   kgsskktkkkstkrgk   ",
+          "    kggrstkkkstrgkk   ",
+          "     kggsttrrstgkk    ",
+          "      kkggggggkk      ",
+          "        kkkkkk        ",
+          "                      "
+        ],
+        "strike2": [
+          "     kkkkkkkkkk     ",
+          "   kkrrrrrrrrrrkk   ",
+          "  krrtstrrtstrrtsk  ",
+          " krtsktskrtskrttskk ",
+          " krtskktsktskkttskk ",
+          "krktsktktskttktsktk ",
+          "krkktktsktktsktkttk ",
+          "krtkkttskkttskktttsk",
+          "kgtsktttsktttsktttsk",
+          "kggtsgtttsgttsggtsgk",
+          " kgggggtsgggtsggggk ",
+          "  kggggggggggggggk  ",
+          "   kkggggggggggkk   ",
+          "     kkkkkkkkkk     "
+        ],
+        "open": [
+          "                       ",
+          "        kkkkkkk        ",
+          "     kkkrrrrrrrkkk     ",
+          "    kkrsrttsrrrsrrk    ",
+          "   kgttskktskkkstrrk   ",
+          "  kgsrtskkkskkktkrsrk  ",
+          "  ktsskkkkkskkkkksttrk ",
+          " kgtttkkkkkkkkkkktttrk ",
+          " kgrkkkkkkkkkkkkkkkttk ",
+          " kgttkkkkkkkkkkkkkssrk ",
+          " kgsskkkkkkkkkkktkkrgk ",
+          "  kgtttkkkkkkkkkstttkk ",
+          "  kgttskkskkkktkkstgk  ",
+          "   kgsskkstkksttrsgk   ",
+          "    kkggsttrrsstggk    ",
+          "     kkkgggggggkkk     ",
+          "       kkkkkkkkk       ",
+          "                       "
+        ],
+        "last": [
+          "                      ",
+          "        kkkkkk        ",
+          "      kkkrrsrrkk      ",
+          "     kgrrtssrrsrk     ",
+          "    kgsskttskkstrk    ",
+          "   kgttskktskkttrrk   ",
+          "  kkrkttkktskstkkrrk  ",
+          "  kgskkkseeskkkkksrk  ",
+          "  ktsskeeeeeekkksttrk ",
+          " kgtttseoooeekkttkrrk ",
+          " kgrkkeeooooeekkkkrrk ",
+          " kgrkkeooyooeekkkktrk ",
+          " ktttteooyooeekktttrk ",
+          " kgssseeooooeekkkkssk ",
+          " kgskkkeoooeekkkkkrrk ",
+          "  kgkktteeeeekkttkrkk ",
+          "  kgtttskeekskkssttk  ",
+          "  kkttskkskkktkkssgk  ",
+          "   kgsskktkkkstkrgk   ",
+          "    kggrstkkkstrgkk   ",
+          "     kggsttrrstgkk    ",
+          "      kkggggggkk      ",
+          "        kkkkkk        ",
+          "                      "
+        ]
+      },
+      "middle": {"any": [10, 11], "gather": [9, 9], "strike2": [10, 7], "open": [11, 8]},
+      "colours": {"k": "#33121e", "r": "#7a2a38", "g": "#a84450", "t": "#f2e2b4", "s": "#bfa078", "e": "#c8501e", "o": "#ff9a30", "y": "#ffe78a"},
+      "shines": "eoy",
+      "at": {"stand": [[372, 212]], "gather": [[352, 92]], "strike": [[354, 198]], "strike2": [[357, 242]], "open": [[357, 276]], "last": [[360, 212]]}
     }
-  }]
+  ],
+  "house": {
+    "stuffs": {
+      "bark": {
+        "like": ["#5a4028", "#7a5a3c", "#3a2818", "#94744e", "#d8c890", "#5c2430", "#7c3440", "#3c141c", "#b8a470"],
+        "tones": ["#3b2230", "#5c3530", "#84503a", "#ad7448", "#cf9c62"],
+        "shares": [0.13, 0.27, 0.33, 0.19]
+      },
+      "moss": {"tones": ["#24402e", "#38602f", "#5a8a36", "#8cb748"]},
+      "amber": {"tones": ["#e0702a", "#ffb43c", "#ffe78a"], "shines": true}
+    },
+    "covers": [
+      {
+        "of": "moss",
+        "fills": true,
+        "bands": [3, 6, 10],
+        "clear": [[0, 150], [64, 205], [88, 185], [105, 160], [135, 128], [170, 106], [210, 92], [250, 88], [285, 100], [312, 122], [345, 140], [330, 0], [0, 0]],
+        "cut": [
+          [90, 186],
+          [105, 160],
+          [135, 128],
+          [170, 106],
+          [210, 92],
+          [250, 88],
+          [285, 100],
+          [312, 122],
+          [352, 146],
+          [322, 150],
+          [306, 142],
+          [296, 170],
+          [284, 150],
+          [268, 146],
+          [258, 178],
+          [244, 200],
+          [236, 166],
+          [222, 152],
+          [206, 176],
+          [196, 150],
+          [176, 142],
+          [168, 170],
+          [156, 148],
+          [140, 150],
+          [132, 184],
+          [122, 160],
+          [104, 176]
+        ]
+      }
+    ],
+    "round": 0.5,
+    "lines": [
+      {
+        "darker": 1,
+        "at": [
+          {"path": [[300, 176], [282, 190], [272, 206]]},
+          {"path": [[318, 190], [304, 200], [296, 216]]},
+          {"path": [[128, 196], [120, 214], [118, 236]]},
+          {"path": [[150, 204], [146, 222]]},
+          {"path": [[330, 152], [346, 158], [352, 150]]},
+          {"path": [[214, 212], [206, 232], [198, 246]]}
+        ]
+      },
+      {
+        "of": "amber",
+        "last": true,
+        "at": [
+          {"path": [[262, 96], [272, 122], [290, 140], [286, 166], [290, 196], [284, 222]], "wide": 3},
+          {"path": [[290, 140], [306, 132], [318, 138]], "wide": 2},
+          {"path": [[190, 140], [180, 166], [184, 190], [178, 212]], "wide": 3},
+          {"path": [[180, 166], [166, 176]], "wide": 1},
+          {"path": [[134, 176], [138, 200], [132, 222]], "wide": 2},
+          {"path": [[222, 262], [230, 284], [226, 306]], "wide": 2}
+        ]
+      }
+    ],
+    "least": 4,
+    "hole": 16
+  }
 }
