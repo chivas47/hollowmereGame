@@ -117,13 +117,13 @@ addJournalTab('map', 'Map', () => {
 
 addJournalTab('people', 'People', () => {
   const S = me(), at = Object.fromEntries(NPCRT.map((n) => [n.id, n]));
-  return `<p class="role">${PressKey('friends')} for gifts and tastes.</p>${NPCS.map((d) => {
+  return `<p class="role">${PressKey('friends')} for gifts and tastes.</p><div class="cols">${NPCS.map((d) => {
     const st = S.npcs[d.id], met = st.talked || st.pts > 0, n = at[d.id];
     if (!met) return pictureRow({ icon: faceIcon(d.id, false), title: esc(d.name), sub: 'Not met yet.', cls: 'locked' });   // 125d: their shape until met
     const status = d.id === S.spouse ? (S.roommate ? 'Roommate' : 'Married') : S.wedding?.id === d.id ? 'Engaged' : st.dating ? 'Dating' : isCandidate(d.id) ? 'Single' : 'Friend';
     const where = n?.visible ? ` Now: ${esc(MAPS[worldKey(n.map)]?.name || '')}.` : '';
     return pictureRow({ icon: faceIcon(d.id), title: `${esc(d.name)} <span class="hearts" aria-label="${hearts(st)} hearts">${heartStr(st)}</span>`, sub: `${status}. ${esc(d.role)}.${where}` });   // 125d: their face
-  }).join('')}`;
+  }).join('')}</div>`;
 }, true);
 
 $('#mbody').addEventListener('click', (e) => {

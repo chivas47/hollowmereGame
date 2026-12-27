@@ -66,7 +66,7 @@ function journal(tab = TABS[0][0]) {
         right: got ? chip('Done', 'good') : bar(n, g, `${n.toLocaleString('en-US')} of ${g.toLocaleString('en-US')}`) }); }).join('')}</div>`;
   } else {
     const c = completion();
-    body = `<p>Your farm is <b>${c.total}% complete</b>.</p>${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}`;
+    body = `<p>Your farm is <b>${c.total}% complete</b>.</p><div class="cols">${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}</div>`;
   }
   const tabs = TABS.map(([k, l], i) => `<button data-jtab="${k}" ${k === tab ? 'disabled' : ''}${i === (TABS[0][0] === tab ? 1 : 0) ? ' data-autofocus' : ''}>${tabLabel(GLYPH_OF[k] || k, l)}</button>`).join('');   // v400: focus starts in the tab row
   openModal(`<h2>Journal</h2><div class="btns jtabs" role="tablist" aria-label="Journal tabs">${tabs}</div>${body}`, [['Close', closeModal, true]], { size: 'frame' });

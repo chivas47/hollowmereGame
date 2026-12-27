@@ -176,9 +176,10 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
     grid-template-areas:"clock stage" "meters stage" "menu stage" "menu stage" "menu bar"}
   .menubar{align-content:start}
   .clock{min-width:0}
-  .meters{flex-direction:column;align-items:stretch;gap:8px;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:10px 12px}
+  .meters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:10px 12px}
   .stat{justify-content:space-between}
   .meter{width:130px}
+  .meters:has(.stat:not([hidden]) .p2) .meter{width:98px}   /* 323: two farmers: beside "Their sanity" */
   .menubar{display:grid;grid-template-columns:1fr;gap:6px}
   .pill{justify-content:space-between}
 }
@@ -218,6 +219,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   #place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* v132: shortened before it runs into the gold */
   .clockrow:has(#place){flex-wrap:nowrap}
   .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .meters:has(.stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden]) ~ .stat:not([hidden])):not(:has(.stat:not([hidden]) .p2)){grid-template-columns:repeat(4,1fr);gap:6px}   /* 323: four bars in one row, so the field keeps its size */
   .stat{flex-direction:column;align-items:stretch;gap:0}
   .lbl{line-height:1.1}
   .meter{width:100%}
@@ -293,9 +295,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .clock h1,.clockrow span{display:none}
   .clockrow{gap:12px}
   #time{font-size:18px}.gold{font-size:18px}
-  .meters{flex-direction:column;gap:4px}
+  .meters{flex-direction:column;gap:2px}
   .stat{flex-direction:column;align-items:stretch;gap:0}
-  .lbl{font-size:16px;line-height:1}
+  .lbl{font-size:16px;line-height:.8}   /* 323: four bars and the statuses end above Use */
   .meter{width:110px;height:20px}
   .meter::after{line-height:16px}
   .dpad{align-self:end;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
@@ -308,6 +310,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .phonenotes .toast{margin:0 auto;width:max-content}
   .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
   .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
+  @media (max-height:385px){.controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 323: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
   .card .bagtabs,.card .bagcats,.card .jtabs{flex-wrap:nowrap;overflow-x:auto}
   .card .bagtabs button,.card .bagcats button,.card .jtabs button{flex:none}
 }
@@ -400,6 +403,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .beastpic.unknown{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--straw);border:2px dashed var(--seam);box-sizing:border-box}
 .giftrow b img{width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}   /* v188: the gift picker */
 .btns{display:flex;gap:6px;flex-wrap:wrap}
+/* 323: a row's price and button always end at its right edge, on the text's line or, when they do not fit, under it */
+.shoprow>.btns,.prow>.btns{margin-left:auto;justify-content:flex-end}
+@media (max-width:600px){.pshop:not(.recipe)>div:first-of-type{flex-basis:6.5em}.pshop.recipe>div:first-of-type{flex-basis:12em}}
 .card button{background:var(--plank);border:2px solid var(--seam);border-radius:6px;color:var(--cream);font-size:18px;padding:6px 12px;min-height:40px;cursor:pointer}
 @media (hover:hover){.card button:hover:not(:disabled){border-color:var(--frame-hi)}}   /* v235: no hover border left under a finger after a tap */
 .card button.primary{background:var(--harvest);color:var(--soil);border-color:#b8862b;font-weight:600;box-shadow:0 3px 0 #8a6420}
@@ -423,7 +429,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .card .bagcell.pin{border-color:var(--leaf)}
 .bagcell.dragging,.bagline.dragging{opacity:.4}
 .baglist{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}
-.card .bagline{display:grid;grid-template-columns:32px 1fr auto auto;gap:10px;align-items:center;text-align:left;user-select:none;-webkit-user-select:none}
+.card .bagline{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;overflow-wrap:anywhere;gap:10px;align-items:center;text-align:left;user-select:none;-webkit-user-select:none}
 .bagdrops{display:flex;gap:8px;flex-wrap:wrap}
 .bagzone{border:2px dashed var(--seam);border-radius:8px}
 .bagdrops .bagzone{flex:1 1 140px;padding:8px 12px;font-size:16px;color:var(--straw);text-align:center}
@@ -492,7 +498,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .cstage{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:0;min-width:200px}
 .cstage .btns{justify-content:center}
 .cstage .role{margin:0;min-height:1.2em}
-.cside{flex:1;min-width:260px;min-height:min(440px,60vh)}   /* a steady height: the dialog does not jump between tabs */
+.cside{flex:1;min-width:min(100%,260px);min-height:min(440px,60vh)}   /* a steady height: the dialog does not jump between tabs */
 /* 185d: a phone, or too narrow for side by side (180m, farmer two's half): stacked, the preview a compact strip that
    stays at the top of the card while the options scroll under it (top: the card's own padding, so it meets the edge) */
 @media (max-width:600px){.cstage{top:-9px;z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}
@@ -500,7 +506,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @container (max-width:500px){.cstage{top:-9px;z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}   /* 180m, 185d: as a phone's */
 .cside .fields{display:flex;flex-direction:column;gap:8px}
 .cside label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
-.cside input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0}
+.cside input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0;max-width:100%;box-sizing:border-box}
 .create .fields{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
 .create label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
 .create input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0}
@@ -514,7 +520,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 /* v24: catalogue */
 .furnrow{display:flex!important;flex-direction:row!important;gap:10px;align-items:center}
 .furnrow canvas{width:32px;height:44px;image-rendering:pixelated;background:var(--seam);border-radius:4px;flex:none}
-.furnrow div{display:flex;flex-direction:column}
+.furnrow div{display:flex;flex-direction:column;min-width:0}
+.furnrow input{width:100%;min-width:0;box-sizing:border-box}   /* 323: an outfit's name never wider than its row */
 .decor{width:32px;height:32px;border-radius:4px;border:2px solid rgba(0,0,0,.35);flex:none}
 /* v71: the journal's calendar and world map */
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
@@ -599,6 +606,15 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
   :is(#modal,#modal2) .card.frame :is(.bagtabs,.jtabs){flex-wrap:nowrap;overflow-x:auto;margin:0 84px 8px 0;padding-bottom:4px}
   :is(#modal,#modal2) .card.frame :is(.bagtabs,.jtabs) button{flex:none}
   :is(#modal,#modal2) .card.frame>#mbody{padding-top:8px;padding-bottom:8px}
+  :is(#modal,#modal2) .card:not(.frame){max-width:640px}   /* and a dialog takes more width, for fewer lines */
+  :is(#modal,#modal2).modal .card h2{margin-top:-6px;margin-bottom:6px;padding-top:3px;padding-bottom:3px;font-size:22px}
+}
+/* large text on a phone: the category goes under the name, and the pause menu's title gives way to its two buttons */
+@container modal (max-width:479px){
+  .card .bagline{grid-template-columns:32px minmax(0,1fr) auto}
+  .bagline>.role{grid-column:2 / -1}
+  .baglist .bagline{row-gap:0}
+  #menu.menu h2.ribbon{font-size:min(22px,calc(26px / var(--text,1)));padding-left:14px;padding-right:14px;max-width:100%;box-sizing:border-box}
 }
 .contrast .goal,.contrast .prompt,.contrast .toast,.contrast .basket{background:#000;border-color:var(--cream);color:#fff}
 .contrast .meter{border-color:var(--cream)}
@@ -616,6 +632,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 /* v227: the weapon special: a bar under the weapon slot while it cools down, and a smaller round button by Use (touch). */
 .slot.cooling::after{content:'';position:absolute;left:4px;bottom:2px;height:3px;width:calc((100% - 8px) * var(--cd));background:var(--straw);border-radius:2px;opacity:.85}
 #special{grid-area:use;justify-self:end;align-self:end;margin:0 100px 64px 0;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #6a7a8a;background:radial-gradient(circle at 35% 30%,#d8e2ea,#9aa8b4);box-shadow:0 3px 0 #4a5864;color:var(--soil);font-size:16px;letter-spacing:-.03em;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (max-width:359px) and (orientation:portrait){#special{width:56px;height:56px;margin-right:90px;letter-spacing:-.06em}}   /* 323: clear of the arrows on the narrowest phones */
 #special.cooling{opacity:.5}
 #special[hidden]{display:none}
 /* 208: Whistle, left of Use and under Special; held sideways, above the pad (below). Out of the grid's sizing. */
@@ -675,7 +692,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
   background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood3),var(--wood) 30%,var(--wood2));
   box-shadow:inset 0 0 0 3px #3a2412,inset 0 0 0 6px var(--wood3),inset 0 3px 0 7px rgba(255,220,170,.25),0 18px 44px rgba(0,0,0,.6)}
 #menu .card.board > *:not(.cardhead){position:relative}
-#menu .cardhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 0 10px}
+#menu .cardhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:0 0 10px}
 #menu .cardhead .close,#menu .cardhead .back{background:var(--wood2);color:var(--parch);border:2px solid #3a2412;border-radius:8px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
 #menu .cardhead .back.gone{visibility:hidden}
 #menu h2.ribbon{justify-self:center;margin:0;padding:6px 34px;font-size:26px;color:#fff3d6;text-shadow:0 2px 0 #5a1a12;background:#b8402c;
@@ -837,7 +854,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .armory .gcell,#modal2 .armory .gcell{aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:5px;background:radial-gradient(circle at 50% 40%,#2d2217,#120d09);border:2px solid #3a2a1a;box-shadow:inset 0 0 0 1px #000;cursor:pointer}
 .armory .gcell.none{cursor:default;opacity:.55}
 .armory .gcell img{width:70%;height:70%;image-rendering:pixelated}
-@media (min-width:900px) and (pointer:fine){.armory .gcell img{width:32px;height:32px}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
+@media (min-width:900px) and (pointer:fine){.armory .gcell img{width:32px;height:32px;max-width:100%;max-height:100%}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
 /* 323: the equipment screen fills the room the Bag's frame gives it (.gearfit) and never scrolls: slots and cells take
    their size from that room, and it picks one of four plans by its shape. Changing gear needs all of it in sight: every
    slot, the card with its button, the whole gear bag. Only a card longer than its place scrolls, inside itself. */
@@ -861,12 +878,16 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .gearfit .gcard .gcardname{grid-column:1}
 .gearfit .gcard .btns:not(:has(.role)){grid-column:2;grid-row:1;margin:0;flex-wrap:nowrap;align-items:flex-start}
 #modal .gearfit .gcard .btns button,#modal2 .gearfit .gcard .btns button{font-size:16px;padding:4px 10px;min-height:38px}
+/* narrow and low (a farmer's half, the smallest phones): the bag in four rows of nine, or without its heading */
+@container gear (max-width:559px) and (max-height:430px){.gearfit .armory{--gap:3px;padding:8px;gap:8px}}
+@container gear (min-width:280px) and (max-width:559px) and (max-height:430px){.gearfit .armory{--cols:9;--cell:min(34px,(100cqw - 42px) / 9)}}
+@container gear (max-width:279px) and (max-height:430px){.gearfit .gbagwrap h3{display:none}}
 /* low and wide (a phone held sideways, large text): slots, card and gear bag side by side */
 @container gear (min-width:560px) and (max-height:479px){
-  .gearfit .armory{--slot:min(52px,(100cqh - 32px) / 5);--cell:min(40px,(100cqh - 64px) / 5);grid-template:"doll side bag" minmax(0,1fr) / auto minmax(0,1fr) auto;gap:10px}
+  .gearfit .armory{--slot:min(52px,(100cqh - 32px) / 5);--cell:min(40px,(100cqh - 64px) / 5,(100cqw - 330px) / 8);grid-template:"doll side bag" minmax(0,1fr) / auto minmax(0,1fr) auto;gap:10px}
   .gearfit .gdoll{flex-direction:row}
   .gearfit .gcol{flex-direction:column;justify-content:flex-start}
-  .gearfit .gcard .btns:not(:has(.role)){grid-column:1 / -1;grid-row:2;margin:4px 0}
+  .gearfit .gcard .btns:not(:has(.role)){grid-column:1 / -1;grid-row:2;margin:4px 0;flex-wrap:wrap}
 }
 @container gear (min-width:740px) and (max-height:479px){.gearfit .gmid{display:flex}.gearfit .gportrait{width:64px;height:96px}}
 /* room both ways (a tablet): the farmer beside the card, the gear bag under them */
@@ -908,7 +929,7 @@ html.pad #modal .armory .gslot:focus,html.pad #modal2 .armory .gslot:focus,html.
 #modal .armory .gforge button,#modal2 .armory .gforge button{padding:2px 8px;font-size:16px}
 .armory .gcell.worn{box-shadow:inset 0 0 0 2px rgba(233,180,76,.45),0 2px 0 #0c0805}
 .armory .gsaid{color:var(--r-rare);margin:6px 0 0}
-@media (max-width:700px){.armory.bench{grid-template-columns:1fr;grid-template-areas:"side" "bag"}}
+@container modal (max-width:700px){.armory.bench{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "bag"}}
 .glines .gaffix.gforge::before{content:none}
 .glines .gaffix.gforge span::before{content:'◆ ';font-size:16px}
 

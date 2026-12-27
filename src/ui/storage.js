@@ -120,5 +120,5 @@ addJournalTab('animals', 'Animals', () => {
     right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
   const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';
   const horse = S.horse ? row(esc(S.horse.name), 'Your horse, in the stable.') : '';
-  return `${pet}${horse}${rows || '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
+  return `${pet}${horse}${rows ? `<div class="cols">${rows}</div>` : '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
 });

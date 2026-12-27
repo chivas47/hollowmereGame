@@ -94,7 +94,7 @@ function otherTab(tab) {
       const p = skillProgress(k), profs = (S.professions[k] || []).map((id) => chip(PROFESSIONS[id].name, 'good')).join('');
       return pictureRow({ icon: skillIcon(k), title: `${sk.name} <span class="role">level ${p.lv}</span>`, sub: profs, right: p.next ? bar(p.xp, p.next, `${p.xp} / ${p.next} XP`) : chip('Mastered', 'good') });
     }).join('');
-    return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3>${rows}`
+    return `<h3>Skills <span class="role">each level: ${Math.round(BONUS_PER_LEVEL * 100)}% chance of a bonus item</span></h3><div class="cols">${rows}</div>`
       + (pending() ? '<div class="btns"><button data-profs>Choose a profession</button></div>' : '')
       + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
   }

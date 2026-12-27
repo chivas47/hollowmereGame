@@ -64,13 +64,13 @@ on('ui:mannequin', (p) => { at = p; mannequin(); });
 // one), the worn one marked; picking one wears it (the same data-outfit as before).
 export function wardrobeGrid() {
   const S = me();
-  return Object.entries(SLOTS).map(([slot, label]) => {
+  return `<div class="cols">${Object.entries(SLOTS).map(([slot, label]) => {
     const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot] || null;
-    if (!own.length) return `<h4 class="wslot">${label}</h4><p class="role">None yet.</p>`;
+    if (!own.length) return `<section><h4 class="wslot">${label}</h4><p class="role">None yet.</p></section>`;
     const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !S.profile?.look?.jacket) ? 'None' : 'Your own';
     const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
-    return `<h4 class="wslot">${label}</h4>${pictureGrid(cells)}`;
-  }).join('') + adornments() + outfitsPanel();
+    return `<section><h4 class="wslot">${label}</h4>${pictureGrid(cells)}</section>`;
+  }).join('')}</div>` + adornments() + outfitsPanel();
 }
 
 // 180f: saved outfits, at the foot of the wardrobe and at a placed wardrobe: wear, save over, rename, forget; and the
@@ -85,7 +85,7 @@ export function outfitsPanel() {
   }).join('');
   const saved = list.map((o, i) => [i, o]).filter(([, o]) => o);
   const seasons = SEASONS.map((s) => `<label>${s} <select data-season-outfit="${s}"><option value="">As I am</option>${saved.map(([i, o]) => `<option value="${i}" ${S.seasonOutfits?.[s] === i ? 'selected' : ''}>${o.name.replace(/</g, '&lt;')}</option>`).join('')}</select></label>`).join(' ');
-  return `<h4 class="wslot">Outfits</h4><p class="role">Save what you have on, then put it all on again in one go.</p>${rows}
+  return `<h4 class="wslot">Outfits</h4><p class="role">Save what you have on, then put it all on again in one go.</p><div class="cols">${rows}</div>
     <h4 class="wslot">Each season</h4><p class="role">Put on an outfit at the first morning of a season.</p><div class="fields">${seasons}</div>`;
 }
 
