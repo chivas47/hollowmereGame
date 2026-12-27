@@ -123,3 +123,18 @@ test('a mouth is even, one piece and clear of the eyes, and a grin has white tee
     if (m === 'grin') assert.ok(Object.values(px).includes('ink:255,255,255'), `${where}: white teeth`);
   }
 });
+
+// 327: both shapes lost the line under the chin, so the face ran into the collar, and a curl showed through the jaw.
+test('a face shape is even, clear of the eyes, closed under the chin, and covers a curl on its jaw', () => {
+  const LINE = 'skin:0,0,0', eyes = P.h + P.anchors.eye, chin = eyes + P.anchors.eyeRows + 1;
+  for (const f of Object.keys(FACES)) {
+    for (const d of VIEWS) for (const q of Object.keys(painted(`face:${f}`, d))) {
+      const [x, y] = q.split(',').map(Number), where = `${f}, facing ${d}: ${q}`;
+      assert.ok(y <= chin, `${where} is on the neck`);
+      if (y < chin - 1) assert.ok(!P.anchors.eyes[d].includes(x - P.w / 2), `${where} is in an eye`);
+    }
+    const px = painted(`face:${f}`, 'down');
+    for (const [q, v] of Object.entries(px)) { const [x, y] = q.split(',').map(Number); assert.equal(px[`${23 - x},${y}`], v, `${f}: uneven at ${q}`); if (y === chin) assert.equal(v, LINE, `${f}: the chin is open at ${q}`); }
+    assert.ok(px[`8,${chin - 1}`] && px[`8,${chin - 1}`] !== LINE, `${f}: a curl shows through the jaw`);
+  }
+});

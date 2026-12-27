@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The creator's face shapes are redrawn (roadmap 327). Square and Full had lost the line under the chin, so the face ran into the collar. Square is now a wide jaw with clipped corners and Full has round cheeks, lightly shaded, each with a whole outline, and curls no longer show through the jaw. From the side Square is close to Oval. Farmers with a face shape picked change with it.
 - The creator's mouths are redrawn (roadmap 327). Smile is a soft line instead of fangs, Grin has white teeth, and Small is even. When you yawn, whistle or make a face, that mouth now replaces yours instead of being drawn over it, so no teeth or corners show beside it. Farmers with a mouth picked change with it.
 - The creator's noses are redrawn (roadmap 327). Small, Broad and Long sit in the middle of the face and no longer cover part of an eye, and from the side they are noses, not beaks. Farmers with a nose picked change with it.
 - Arched brows are arched (roadmap 327). They were loose dots; now each is one brow, raised over the eye with its tail dropping at the outer end, and it stays whole when you blink. Farmers with arched brows change with it.

@@ -15,6 +15,9 @@
 #
 # A mouth has row 21 and the chin's shade below it, columns 10 to 13 facing you, 16 and 17 from the side: row 20 is the eye's.
 # Teeth are pure white, or they take the skin's colour.
+#
+# A face shape redraws the edge below the eyes, rows 20 to 22, and closes it: the line ('o') runs on under the chin. The face is
+# drawn over the hair but its sheet holds only what differs from the plain face, so a pixel left the same lets a curl show through.
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -47,6 +50,11 @@ STYLES = {
     'mouth:smile': ((21, 10, ['dm']), (21, 16, ['dm'])),
     # teeth between soft corners, over a lip
     'mouth:grin': ((21, 10, ['lW', '.l']), (21, 16, ['lW'])),
+    # the jaw as wide as the cheeks, its corners clipped; from the side the plain chin, lit to its corner: a corner past it stood
+    # alone below sunglasses and in the edge of a full beard
+    'face:square': ((21, 6, ['osS', '.ooo']), (21, 17, ['S'])),
+    # round cheeks a pixel past the jaw, shaded at the edge
+    'face:full': ((20, 5, ['oss', '.osS', '..ooo']), (21, 14, ['ss'])),
 }
 
 def paint(names):
