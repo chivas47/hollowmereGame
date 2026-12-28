@@ -96,7 +96,7 @@ export const BUILDING_MARKS = {
   'cottage.ysolde': {"glass": [[10, 21, 5, 4], [33, 21, 5, 4]], "smoke": [24, -10]},
   'fountain': {"falls": [[9, 7, 16], [13, 9, 20], [18, 9, 20], [22, 7, 16]], "pool": [4, 17, 24]},
   'house': {"glass": [[12, 29, 11, 9], [35, 29, 10, 3], [57, 29, 11, 9]], "smoke": [63, -14], "lamps": [[1, 27], [26, 27], [50, 27], [75, 27]]},
-  'lodge': {"glass": [[7, 18, 6, 4], [35, 18, 6, 4]], "smoke": [33, -11]},
+  'lodge': {"glass": [[7, 18, 6, 5], [35, 18, 6, 5]], "smoke": [33, -11]},
   'mill.mill.2x2': {"hub": [16, 9]},
   'storefront.carpenter': {"glass": [[7, 17, 7, 7], [21, -9, 6, 5], [34, 17, 8, 7]]},
   'storefront.casino': {"glass": [[3, 13, 5, 11], [17, -1, 14, 14], [40, 13, 5, 11]]},
@@ -112,4 +112,4 @@ export const BUILDING_MARKS = {
   'storefront.theatre': {"glass": [[4, 8, 41, 7], [4, 19, 9, 10], [16, -11, 16, 13], [35, 19, 9, 10]]},
 };
 // The sheets this layout goes with (their pixels, width and height), so a browser never pairs an old picture with it.
-export const BUILDING_REVS = {"buildings": ["d6ad02f0", 512, 258], "buildings-winter": ["da13987f", 512, 258], "buildings-night": ["04ca582a", 512, 258]};
+export const BUILDING_REVS = {"buildings": ["3f930390", 512, 258], "buildings-winter": ["316c5a00", 512, 258], "buildings-night": ["b16f1ae1", 512, 258]};
