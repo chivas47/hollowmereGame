@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The mere and Saltreach, put right (roadmap 350). In winter the mere, the Wilds pond and the village and park ponds are drawn frozen, with drifts and cracks, as they have always been to fish. Garrow's notice no longer hides behind a tree, the bottle on the point is the size of a bottle and lies on the tide line, the wreck's sand turns with the winter, and a lantern burns in Rook's shed until midnight.
 - Garrow's boathouse on the mere is a proper building (roadmap 349): the shop and its boats below, his rooms above, a fish on the sign. The door is painted where it is, in the middle. His windows light up and his chimney smokes when he is home, and in winter the snow lies on the roof.
 - You can see what is being built (roadmap 348). Each farm building has its own scaffold: its walls begun, the bare timbers of its roof, the ground dug over, and what is still to go up lying by. The pond is a hole with half its stones, the statue stands under sacking, and in winter there is snow on it all.
 - The coop, barn, greenhouse and stable now show their scaffold too, from the moment you order them; before, nothing showed until morning. If a crop, something you placed or a rock is on the spot, it is left alone and the building comes overnight, as before.

@@ -22,6 +22,7 @@ export const SWELL = { px: 1, secs: 3.4 };   // how far she rides the swell, and
 // The light on the point turns all night; the driftwood fire burns from dusk until midnight on dry nights. lamp and
 // heart: where each shines from, px from its first tile's top left. r in tiles, as data/atmosphere.js NIGHT_LIGHTS.
 export const LIGHTHOUSE = { x: 36, y: 14, lamp: [16, -69], r: 4, rgb: '255,226,150', turn: 9, reach: 230, wide: 0.17 };
+export const SHED_LAMP = { x: 1, y: 5, glass: [41, -9, 3, 3], until: 24 * 60 };   // 350: the lantern in Rook's shed; glass: x, y, w, h px from its first tile's top left
 export const BONFIRE = { x: 26, y: 6, heart: [24, 6], until: 24 * 60, r: 5, rgb: '255,150,60', flick: 0.18, rate: 9 };
 
 // How the sea deepens: tints laid over the water by how far (px) it is from land, and the wet strip of sand.

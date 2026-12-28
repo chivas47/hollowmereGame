@@ -11,6 +11,7 @@ import { ISLE_CURIOS, ISLE_FRAMES, drawPicture } from './isle.js';
 const WOOD = ['#5c3a20', '#8a5a32', '#b0804a'], HI = '#d0a468', STONE = ['#5e5e64', '#84848a', '#a8a8ac', '#c8c8ca'], WARM = ['#6e6658', '#968c7a', '#b8ae98', '#d4ccb6'];
 const IRON = ['#33363e', '#4e535e', '#7c8290'], PAPER = '#f4ecd8', INK = '#5a5048', RED = ['#7e2c28', '#b8443a', '#de6a56'], BRASS = ['#8a6420', '#c8983a', '#f0cc6a'];
 const IVY = { Spring: ['#2f6a2c', '#4a8a3a', '#6aac4c'], Summer: ['#22562a', '#357a34', '#529a40'], Autumn: ['#7e2c22', '#b8442e', '#dc7a3a'], Winter: ['#26483a', '#38604a', '#4e7a5c'] };
+const DRIFT = ['#b9b6ae', '#dad8d0', '#f2f1ec'];   // 350: what the wind heaps up on the winter beach
 const GREEN = { ...IVY, Autumn: ['#5a6a2a', '#7a8a34', '#a4a848'] };
 
 // Courses of cut stone filling a box, each stone lit along its top.
@@ -249,7 +250,7 @@ Object.assign(CURIOS, {
     b.line(23, 16, 32, 11, SALT[1]).line(23, 15, 32, 10, SALT[3]).line(24, 11, 33, 16, SALT[0]).line(24, 10, 33, 15, SALT[2]).dots([[27, 14], [29, 15], [26, 15]], '#c8502a');
     for (const [x, y] of [[3, 14], [42, 13]]) b.r(x, y, 11, 5, SALT[2]).r(x, y, 11, 1, SALT[3]).r(x, y + 4, 11, 1, SALT[0]).r(x + 9, y, 2, 5, '#dcd2bc').dot(x + 10, y + 2, SALT[0]).r(x + 3, y + 2, 4, 1, SALT[1]);
   }, snow: 1 },
-  wreck: { tall: 50, draw(b) {   // a hull on her side in the sand: the bow whole, planking still on her, ribs open to the sky aft
+  wreck: { tall: 50, draw(b, s) {   // a hull on her side in the sand: the bow whole, planking still on her, ribs open to the sky aft
     const W = ['#33291f', '#54432f', '#7a6446', '#a08860', '#c8b288'];
     const rail = (x) => 27 - ((40 - x) / 34) ** 2 * (x < 40 ? 15 : 0) + Math.max(0, x - 44) * 0.18, keel = (x) => 44 - Math.max(0, 16 - x) ** 1.5 * 0.55;
     for (const [x, h] of [[46, 27], [54, 25], [62, 21], [70, 16]]) limb(b, [[x + 3, 44], [x + 7, 44 - h * 0.5], [x + 5, 44 - h]], 1.2, 0.9, [W[0], W[0], W[1], W[2]], x);   // the far side
@@ -260,8 +261,8 @@ Object.assign(CURIOS, {
     for (const [x, h] of [[42, 30], [50, 29], [58, 25], [66, 20], [74, 13]]) limb(b, [[x, 45], [x - 3, 45 - h * 0.45], [x + 1, 45 - h]], 1.5, 1, W.slice(1), x);
     b.line(20, 20, 32, 2, W[1]).line(21, 20, 33, 2, W[3]).line(33, 3, 41, 27, '#8a7a5a').line(32, 3, 12, 17, '#8a7a5a');   // a stump of mast, two stays
     b.r(9, 21, 10, 4, W[4]).r(9, 24, 10, 1, W[1]).r(11, 22, 6, 1, IRON[0]);   // what is left of her name
-    b.leaves([[14, 42, 2.6], [36, 43, 3], [56, 44, 2.6]], ['#2f5a30', '#4d8040', '#7aa850'], 5).dots([[18, 40], [19, 41], [33, 41], [47, 42], [48, 41], [63, 43]], '#e8e0cc');
-    for (const [x, w] of [[2, 16], [22, 20], [46, 18], [68, 15]]) b.ball(x + w / 2, 47, w / 2, 2.6, ['#c8ac74', '#d8c088', '#ecd8a4']);
+    b.leaves([[14, 42, 2.6], [36, 43, 3], [56, 44, 2.6]], s === 'Winter' ? ['#3f5a4a', '#5a7a6a', '#7d9688'] : ['#2f5a30', '#4d8040', '#7aa850'], 5).dots([[18, 40], [19, 41], [33, 41], [47, 42], [48, 41], [63, 43]], '#e8e0cc');
+    for (const [x, w] of [[2, 16], [22, 20], [46, 18], [68, 15]]) b.ball(x + w / 2, 47, w / 2, 2.6, s === 'Winter' ? DRIFT : ['#c8ac74', '#d8c088', '#ecd8a4']);
   }, snow: 1 },
   rockpool: { tall: 26, draw(b, s) {   // a ring of rocks of every size, the sea left behind in the middle of it
     const K = ['#4a4640', '#6c665c', '#8e8778', '#b2aa96', '#d2cab4'], rocks = [[8, 9, 5, 4], [16, 6, 5, 3.6], [25, 6, 5.4, 4], [33, 9, 5, 4.4], [4, 15, 4, 4], [37, 16, 3.6, 4.4], [9, 21, 5.6, 4], [19, 22, 5, 3.4], [28, 22, 5.6, 3.8], [34, 20, 3.8, 3.6]];
@@ -293,9 +294,8 @@ Object.assign(CURIOS, {
     b.r(11, 12, 2, 12, IRON[1]).r(11, 12, 1, 12, IRON[2]).r(8, 23, 8, 2, STONE[1]).r(8, 23, 8, 1, STONE[3]).r(10, 10, 4, 3, IRON[0]);
     b.line(5, 5, 19, 11, BRASS[1]).line(5, 4, 19, 10, BRASS[2]).line(5, 6, 19, 12, BRASS[0]).r(17, 9, 4, 5, BRASS[1]).r(17, 9, 4, 1, BRASS[2]).r(20, 10, 1, 3, '#a8dce8').r(3, 3, 3, 4, BRASS[0]);
   }, snow: 1 },
-  bottle: { tall: 16, draw(b) {
-    b.r(6, 8, 10, 5, '#4a9a7a').r(6, 8, 10, 1, '#a8e0c4').r(6, 12, 10, 1, '#2a6a54').r(16, 9, 3, 3, '#6ab896').r(19, 9, 2, 3, '#b8844a').r(8, 9, 6, 3, PAPER).r(9, 10, 4, 1, INK);
-    b.r(4, 13, 7, 1, '#ecd8a4').r(13, 13, 8, 1, '#d8c088');
+  bottle: { tall: 16, draw(b) {   // 350: washed up on its side, no bigger than a bottle
+    b.r(7, 10, 7, 4, '#4a9a7a').r(7, 10, 7, 1, '#a8e0c4').r(7, 13, 7, 1, '#2a6a54').r(14, 11, 2, 2, '#6ab896').r(16, 11, 1, 2, '#b8844a').r(8, 11, 4, 2, PAPER).r(9, 12, 2, 1, INK);
   }, snow: 1 },
 });
 

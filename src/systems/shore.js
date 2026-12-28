@@ -5,7 +5,7 @@ import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addEntities, addLayer, addLight } from '../core/registry.js';
 import { today } from '../core/time.js';
-import { MOORED, SWELL, LIGHTHOUSE, BONFIRE } from '../data/beach.js';
+import { MOORED, SWELL, LIGHTHOUSE, BONFIRE, SHED_LAMP } from '../data/beach.js';
 import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { boatBrush, SHIP } from '../render/boat.js';
 import { r } from '../render/pixel.js';
@@ -15,6 +15,8 @@ import { seasonIn } from '../data/weather.js';   // 271
 const HOME = 'beach', now = () => performance.now() / 1000;
 const night = () => G.S.time >= N.from;
 export const fireLit = (time = G.S?.time ?? 0) => time >= N.from && time < BONFIRE.until && !['rain', 'storm', 'snow'].includes(G.S?.weather);
+
+export const shedLit = (time = G.S?.time ?? 0) => time >= N.from && time < SHED_LAMP.until;   // 350: under its roof, whatever the weather
 
 // ---- Rook's boat ----
 const stamps = new Map();
@@ -46,10 +48,11 @@ addEntities(() => {
 // ---- After dark ----
 const lampAt = () => ({ x: LIGHTHOUSE.x * T + LIGHTHOUSE.lamp[0], y: LIGHTHOUSE.y * T + LIGHTHOUSE.lamp[1] });
 const heartAt = () => ({ x: BONFIRE.x * T + BONFIRE.heart[0], y: BONFIRE.y * T + BONFIRE.heart[1] });
+const shedGlass = () => { const { x, y, glass: [i, j, w, h] } = SHED_LAMP; return [x * T + i, y * T + j, w, h]; };
 addLight(({ minute, mapId }) => {
   if (!MOORED[mapId] || !night()) return null;
   const { alpha } = lightAt(minute), out = [], one = (p, L) => out.push({ ...p, r: L.r * T, cut: N.cut, flick: L.flick, rate: L.rate, glow: { rgb: L.rgb, a: N.glow * alpha, r: L.r * T * N.glowR } });
-  if (mapId === HOME) { one(lampAt(), LIGHTHOUSE); if (fireLit()) one(heartAt(), BONFIRE); }
+  if (mapId === HOME) { one(lampAt(), LIGHTHOUSE); if (fireLit()) one(heartAt(), BONFIRE); if (shedLit()) { const [x, y, w, h] = shedGlass(); one({ x: x + w / 2, y: y + h / 2 }, N.lantern); } }
   if (mended()) { const at = MOORED[mapId]; one({ x: at.x * T + 45, y: at.y * T - 18 }, N.lantern); }   // her stern lamp
   return out;
 });
@@ -68,6 +71,7 @@ addLayer(1001, (c) => {
     }
   }
   c.restore();
+  if (shedLit()) r(c, ...shedGlass(), '#ffe9a0');
   r(c, x - 3, y - 4, 6, 8, '#ffe9a0'); r(c, x - 1, y - 3, 3, 6, '#ffffff');
 });
 addEntities(() => {
