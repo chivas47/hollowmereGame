@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Paths look walked on (roadmap 341): on every map outdoors they bend and round their corners, with a worn rim and grass leaning over it, where they were ruled strips that turned in square steps. The clearings of the Briarwild have a soft edge too, and its lone squares of earth are small bare patches. You walk exactly where you did.
+- The island's grass ends in a bending edge over its beach, like the other beaches. The orange square at the quarry's way in is gone: the cart ruts run out through the gap.
 - Hedges look like hedges (roadmap 342): in the village, round the town's garden and all through the Maze Night maze. They have a clipped top and a front, rounded ends, no repeating tile, blossom in spring, rust and berries in autumn, and an even cap of snow in winter. Pudding lies on top of hers.
 - The maze's hedges are about as tall as you are, twice what they were. It is the same maze; its ways across are two tiles deep, so the hedge in front never hides the path.
 - Nothing hangs in the air at a festival: the maze's lanterns hang from posts and its pumpkins sit on logs, and the bunting over the square is tied to a pole at each end. Indoors, wall lanterns hang from an iron arm.

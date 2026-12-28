@@ -91,15 +91,12 @@ for (const i of [0, 1, 2]) {
   art(`step${i}`, 16, 16, (b) => {
     for (const [x, y, rx, ry] of [[[5, 5, 4, 3], [11, 11, 4, 3]], [[10, 4, 4.4, 2.8], [5, 11, 3.8, 3.2]], [[7, 4, 4.6, 3], [9, 12, 4.4, 2.8]]][i]) { b.ball(x, y + 0.6, rx, ry, [EDGE[0], EDGE[1], EDGE[1]]).ball(x, y, rx, ry - 0.4, [EDGE[2], EDGE[3], EDGE[4]]); b.dot(x + 1, y + 1, EDGE[1]).dot(x - 2, y, EDGE[2]); }
   });
-  // where grass meets the beach: blades hanging over the sand, so no lawn ends in a ruled line
-  art(`brink${i}`, 16, 7, (b) => { const R = rng(i * 37 + 11); for (let x = 0; x < 16; x++) { const h = 1 + Math.round(1.6 + Math.sin(x * 0.785 + i * 2) * 1.2 + R() * 1.6); b.r(x, 0, 1, h, x % 3 ? TURF[1] : TURF[2]).dot(x, h, TURF[0]); if (R() < 0.2) b.dot(x, h - 1, TURF[3]); } }, false);
 }
 art('edgepost', 9, 11, (b) => { b.r(1, 2, 7, 8, S[2]).r(1, 2, 2, 8, S[3]).r(6, 3, 2, 7, S[1]).r(1, 1, 7, 2, S[4]).r(2, 1, 4, 1, S[5]); moss(b, [[2, 2, 2.4], [6, 9, 2]], 9); });
 const pick = (x, y, n, s = 0) => (hash(x, y, 273 + s) * n) | 0;
 // What lies on the ground of tile (x, y) of a map with `palms`, over its grass or sand and under everything else.
 export function drawGround(g, mapId, map, x, y) {
   const t = map.grid[y][x], X = x * T, Y = y * T, at = (a, b) => map.grid[y + b]?.[x + a];
-  if (t === TILE.sand && !map.dry && at(0, -1) === TILE.grass) put(g, `brink${pick(x, y, 3)}`, X, Y);
   if (t !== TILE.grass || GARDEN.map !== mapId) return;
   if (GARDEN.steps.some(([a, b]) => a === x && b === y)) { put(g, `step${(x + y) % 3}`, X, Y); return; }
   const bed = GARDEN.beds.findIndex(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);

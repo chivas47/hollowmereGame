@@ -88,7 +88,7 @@
  "assets/sprites/goods.png": {"size": [48, 144], "drawn": "bbf8413b3b94"},
  "assets/sprites/graveyard.png": {"size": [2016, 128], "drawn": "20eb181234a8"},
  "assets/sprites/greenhouse.png": {"size": [48, 16], "drawn": "f8e5f9f05783"},
- "assets/sprites/isle.png": {"size": [256, 619], "drawn": null},
+ "assets/sprites/isle.png": {"size": [256, 612], "drawn": null},
  "assets/sprites/items.png": {"size": [160, 240], "drawn": "4c5ccd8b7d1b"},
  "assets/sprites/lair-fx.png": {"size": [256, 576], "drawn": "f12e852b83dc"},
  "assets/sprites/lair.png": {"size": [240, 640], "drawn": "8243a6fda3aa"},

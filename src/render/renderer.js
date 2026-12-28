@@ -31,6 +31,7 @@ import { drawCover, drawPaving } from './scenery.js';
 import { drawRails } from './rails.js';
 import { SHORE_ART } from './shore.js';
 import { strandSteps } from './strand.js';   // 337
+import { pathSteps, underPath } from './paths.js';   // 341
 import { seaSteps } from './sea.js';   // 210, 233
 import { pondSteps, isPond } from './ponds.js';   // 227
 import { drawRidges, sandGround } from './dunesLand.js';
@@ -69,11 +70,13 @@ onSheet((name) => { let gone = !!job?.missing.has(name); if (gone) job = null; f
 
 const TILE_ART = { [TILE.petBowl]: drawBowl, [TILE.water]: drawWater, [TILE.rock]: drawRock, [TILE.glassWall]: drawGlassWall, [TILE.ravine]: drawRavine, [TILE.brokenBridge]: drawBrokenBridge, [TILE.mendedBridge]: drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
 
-const STRAND = {   // 337: the grass at a beach's edge: its lip, its blades and their tips, and the shade it throws on the sand
+// 341: what a path leads to, and runs on under: planks, bridges, doorways. Else its end would draw in short of them.
+const LED_TO = new Set(['pier', 'footbridge', 'islandBridge', 'brokenBridge', 'mendedBridge', 'mineEntrance', 'pilotGate', 'cottage', 'smithy', 'casino'].map((k) => TILE[k]));
+const STRAND = {   // 337: the grass at a beach's edge: its lip, its blades and their tips, and the shade it throws on the sand; 341: on a path too (bank: rgba, worn: how dark the path's rim), where the season's is its own
   Spring: { lip: '#4a7638', blade: '#5e8d45', tip: '#86b964', shade: '#cdb27c' },
   Summer: { lip: '#4d742f', blade: '#618a3a', tip: '#93be58', shade: '#cdb27c' },
   Autumn: { lip: '#675f30', blade: '#7d743b', tip: '#b5a45a', shade: '#cdb27c' },
-  Winter: { lip: '#a9b7be', blade: '#8a7a52', tip: '#c8b88a', shade: '#cbc5b2', bare: true },
+  Winter: { lip: '#a9b7be', blade: '#8a7a52', tip: '#c8b88a', shade: '#cbc5b2', bare: true, bank: [84, 98, 116, 48], worn: 0.9 },
 };
 const GROUND_ART = { grass: drawGrass, path: (g, x, y, p) => drawPath(g, x, y, p), sand: (g, x, y, p) => drawSand(g, x, y, p), quarry: (g, x, y, p) => drawQuarry(g, x, y, p), water: (g, x, y, p) => drawWater(g, x, y, p) };   // render/ground.js, until the terrain sheet has loaded
 
@@ -81,7 +84,7 @@ function* renderBackground(mapId, season) {
   const { w: MW, h: MH } = sizeOf(mapId);   // v156: the map's own size (larger than the screen behind a camera)
   const c = document.createElement('canvas'); c.width = MW * T; c.height = MH * T;
   yield* paint(c.getContext('2d'), mapId, season, null);
-  return { bg: c, elders: eldersOf(mapId).key };
+  return { bg: c, elders: eldersOf(mapId).key, lands: landsOf(mapId) };
 }
 
 // v381: paints a map's background onto g, the whole map (area null) or, for a patch (below), area.ring (the tiles
@@ -106,7 +109,13 @@ function* paint(g, mapId, season, area) {
     else GROUND_ART[groundAt(map, x, y, mapId)](g, x, y, p, map.salt);
   }
   if (map.strand && sheetGround) {   // 337: the grass ends in a bending edge on its beach
-    yield* strandSteps(g, mapId, season, (x, y) => groundAt(map, x, y, mapId), (c, k, some) => drawTerrain(c, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, () => k, k, MW, MH, null, some), STRAND[season] || STRAND.Summer);
+    yield* strandSteps(g, mapId, season, landOf(map, mapId), (c, k, some) => drawTerrain(c, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, () => k, k, MW, MH, null, some), STRAND[season] || STRAND.Summer);
+    yield;
+  }
+  if (!map.base && !map.plan && !map.floor && sheetGround) {   // 341: the paths, over the ground they run through (a floor in one picture has its own ways)
+    const way = (x, y) => groundAt(map, Math.max(0, Math.min(MW - 1, x)), Math.max(0, Math.min(MH - 1, y)), mapId) === 'path';
+    const isPath = (x, y) => way(x, y) || (LED_TO.has(map.grid[y]?.[x]) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => way(x + a, y + b)));
+    yield* pathSteps(g, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, tiles, isPath, landOf(map, mapId), STRAND[season] || STRAND.Summer);
     yield;
   }
   if (map.sea) yield* seaSteps(g, mapId, `${season}${sheetGround ? '' : '-code'}`,   // 210, 233: the sea, its bending shore, the sand wet at its edge
@@ -152,6 +161,9 @@ const underBuildings = (map) => new Set((map.objects || []).flatMap(coveredTiles
 const PLAIN_STONE = '#6f6862';
 const caveWall = (map, x, y) => { const t = map.grid[y]?.[x]; return t === undefined || t === TILE.caveWall || PROP_GROUND[t] === 'wall'; };
 
+// 341: the ground of each tile with the paths left out: they are drawn over it (render/paths.js).
+const baseOf = (map) => ({ q: 'quarry', z: 'sand' }[map.ground] || 'grass');
+const landOf = (map, mapId) => underPath((x, y) => (map.grid[y]?.[x] === undefined ? 'path' : groundAt(map, x, y, mapId)), baseOf(map));
 // The palette a map draws with, and its ground from a tile set where it has one; only: the tiles to draw (a patch,
 // below), else all of them.
 function* paintGround(g, mapId, season, only) {
@@ -161,7 +173,7 @@ function* paintGround(g, mapId, season, only) {
   const sheetGround = (!map.base || map.base === 'cave') && ready(ground);   // v85: outdoor ground (v87: and caves) from a tile set
   if (sheetGround && map.base === 'cave') yield* terrainSteps(g, sheet(ground).img, CAVE_SHEET, (x, y) => (map.grid[y][x] === TILE.caveWall || PROP_GROUND[map.grid[y][x]] === 'wall' ? 'wall' : 'floor'), 'floor', MW, MH, null, only, roomFloor(g, mapId));   // 278: a room with a painted floor
   else if (sheetGround) {
-    yield* terrainSteps(g, sheet(ground).img, TERRAIN_SHEET, (x, y) => groundAt(map, x, y, mapId), { q: 'quarry', z: 'sand' }[map.ground] || 'grass', MW, MH,
+    yield* terrainSteps(g, sheet(ground).img, TERRAIN_SHEET, landOf(map, mapId), baseOf(map), MW, MH,
       (x, y) => { if (groundAt(map, x, y, mapId) === 'grass') drawFlowers(g, x, y, p, map.salt); }, only, map.land ? sandGround(g) : map.floor ? floorPicture(g, FLOORS[map.floor], season) : null, floorPatches(g, map, sheet(ground).img, TERRAIN_SHEET.size, season));   // 273, 315, 317
   }
   return { p, sheetGround };
@@ -173,11 +185,25 @@ const floorPicture = (g, F, season) => (ready(F.sheet) ? (x, y) => g.drawImage(s
 // background, in every season it is cached for, pixel for pixel as a whole redraw would. A broken rock costs a
 // fraction of a millisecond instead of the whole map (8 ms in the mine, about 35 ms on a slow phone). What stands
 // (trees, 281) is not in the picture; only the great trees moving (elders.js) has the map drawn again whole.
+// 341: the ground each tile was painted on, outdoors, and whether changed tiles have made it another there or beside them.
+function landsOf(mapId) {
+  const map = MAPS[mapId];
+  return map.base || map.plan || pictured(mapId) ? null : map.grid.map((row, y) => Array.from(row, (t, x) => groundAt(map, x, y, mapId)));
+}
+function relaid({ lands }, mapId, cells) {
+  let other = false;
+  if (lands) for (const [cx, cy] of cells) for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) {
+    if (lands[y]?.[x] === undefined) continue;
+    const k = groundAt(MAPS[mapId], x, y, mapId);
+    if (k !== lands[y][x]) { lands[y][x] = k; other = true; }
+  }
+  return other;
+}
 function patch(e, mapId, season, cells) {
   const map = MAPS[mapId], { w, h } = sizeOf(mapId), ring = new Map(), more = new Map();
   if (eldersOf(mapId).key !== e.elders) return false;   // 206
   const add = (into, x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) into.set(`${x},${y}`, [x, y]); };
-  const J = 2;   // how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down; 304: the edge of the ground under a thing, which its own neighbours choose)
+  const J = relaid(e, mapId, cells) ? 4 : 2;   // 341: 4 where the ground itself is another: a path's edge reads two tiles, the ground under it one more, and its grass leans over the next; how far a tile's art reads its neighbours (a room plan's north wall, a cave wall's face: two tiles down; 304: the edge of the ground under a thing, which its own neighbours choose)
   for (const [x, y] of cells) for (let b = -J; b <= J; b++) for (let a = -J; a <= J; a++) add(ring, x + a, y + b);
   for (const [x, y] of ring.values()) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) add(more, x + a, y + b);   // art that reaches over its edge
   const g = e.bg.getContext('2d');

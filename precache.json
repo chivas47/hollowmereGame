@@ -318,6 +318,7 @@
  "src/render/rails.js",
  "src/render/shore.js",
  "src/render/strand.js",
+ "src/render/paths.js",
  "src/render/sea.js",
  "src/render/ponds.js",
  "src/render/dunesLand.js",
