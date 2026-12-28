@@ -46,7 +46,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | debris.png | `python3 tools/sprites/debris.py assets/sprites/debris.png` (v198: letter grids; a new debris kind needs its art here and its name in `DEBRIS_SHEET.order`) |
 | forage.png | `python3 tools/sprites/forage.py assets/sprites/forage.png` (v197: letter grids; a new forage kind needs its art here and its name in `FORAGE_SHEET.order`) |
 | terrain-*.png, soil.png, cave-*.png | `python3 tools/sprites/terrain.py assets/sprites` (run from the repo root: it reads the palettes in `src/data/seasons.js` and the cave colours in `src/render/tiles.js`) |
-| wallpapers.png, floors.png | `python3 tools/sprites/rooms.py assets/sprites [preview.png]` (v220) |
+| wallpapers.png, floors.png, beams.png | `python3 tools/sprites/rooms.py assets/sprites [preview.png]` (332: a painted sheet is kept, and a wallpaper or floor added to the catalogue is drawn beside it) |
 | glow.png, bunting.png, pens.png, variants.png | `python3 tools/sprites/extras.py assets/sprites [preview.png]` (v220) |
 | buildings.png, buildings-winter.png, buildings-night.png (and src/data/buildings.js) | built from `art/buildings/` by `python3 tools/sprites/build_art.py` (271; `art/README.md`, "Buildings"): never painted directly |
 

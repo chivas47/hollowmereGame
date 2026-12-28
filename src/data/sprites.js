@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'beams', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 export const SHEETS_LATE = ['guardians'];   // 307: loaded after the rest: over 40% of all the art's download, and seen only in the guardians' rooms
 
 // v80 monsters.png: 24x24 frames, 4 columns (v265, 87c1: the animation frames; the slime's resting, landing, taking
@@ -130,8 +130,15 @@ export const TERRAIN_SHEET = {
 // v87 cave-<theme>.png: cave ground per theme (CAVE_COLS in render/tiles.js; rock when none) in the terrain layout:
 // the floor (base, full tiles only) and walls ('X' tiles) laid over it.
 export const CAVE_SHEET = { sheet: (theme) => `cave-${theme || 'rock'}`, size: 16, order: ['floor', 'wall'], over: ['wall'] };
-// v87 wallpapers.png, floors.png: one 16x16 swatch per WALLPAPERS and FLOORS entry (data/furniture.js), in order.
-export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 16 };
+// v87, 332: wallpapers.png and floors.png: one swatch per WALLPAPERS and FLOORS entry (data/furniture.js), in order, 64 px
+// before it repeats. A wallpaper is a wall two tiles high, then (row 32) one a tile high. rev: raise it when the layout changes.
+export const DECOR_SHEETS = { walls: 'wallpapers', floors: 'floors', size: 64, wallH: 48, low: 32, rev: 332 };
+// 332 beams.png: the timber of a room's walls (render/roomShell.js). [x, y, w, h] each. across and along: the grain, 64 px
+// before it repeats; edge and corner: laid over it on half a tile that ends there.
+export const BEAMS_SHEET = { sheet: 'beams', rev: 332, w: 128, h: 64, across: [0, 0, 64, 16], along: [64, 0, 16, 64],
+  edge: { left: [80, 0, 8, 8], right: [80, 8, 8, 8], foot: [80, 16, 8, 8], head: [80, 24, 8, 8] },
+  corner: { headLeft: [80, 32, 8, 8], headRight: [80, 40, 8, 8], footLeft: [80, 48, 8, 8], footRight: [80, 56, 8, 8] },
+  end: [96, 0, 16, 16], postLeft: [96, 16, 3, 16], postRight: [100, 16, 3, 16], stripUp: [104, 16, 3, 16], stripAcross: [96, 36, 16, 3], out: [112, 48, 16, 16] };
 
 // v88, 271: every building at full size, as it is in summer, in snow, and its windows lit; the same layout in all three.
 // Built with data/buildings.js from art/buildings/ (tools/sprites/building_sheet.py).
