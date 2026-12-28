@@ -178,7 +178,7 @@ export function wanderPoint(pen, near, px, py) {
 // clearest. Out of doors they also stray onto the open grass just below the yard (looks only: the night's grazing keeps
 // to the yard). first: what the game's dice picked; the rest are its own (systems/beastLife.js roll), so a seeded run
 // keeps its luck. A place chosen for its temperament stays as it is.
-const APART = 28, STRAY = 3, TRIES = 14;
+const APART = 28, STRAY = 3, TRIES = 14, CLOSE = 16;   // CLOSE: nearer than this after all its tries, it looks at every tile
 function strayTiles(pen, a) {
   const y = pen.yard, out = [];
   if (!y) return out;
@@ -196,6 +196,10 @@ export function apart(pen, first, a, others) {
   for (let i = 0; i < TRIES && room < APART; i++) {
     tiles ||= [...pen.tiles, ...strayTiles(pen, a)];
     const [tx, ty] = tiles[Math.floor(roll(a.life) * tiles.length)], p = { x: tx * T + 4 + roll(a.life) * 8, y: ty * T + 9 + roll(a.life) * 5 }, g = gap(p);
+    if (g > room) { best = p; room = g; }
+  }
+  if (room < CLOSE) for (const [tx, ty] of tiles) {
+    const p = { x: tx * T + 8, y: ty * T + 12 }, g = gap(p);
     if (g > room) { best = p; room = g; }
   }
   return best;

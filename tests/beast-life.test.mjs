@@ -40,9 +40,12 @@ test('every kind has a frame for everything it does, and none of it rolls the ga
 
 test('a full barn spreads out instead of standing in a heap', () => {
   freshFarm();
-  const pen = penOf('barn'), herd = [];
-  for (let i = 0; i < 12; i++) { const p = penPoint(pen), a = { ...p, life: newLife(i + 1) }, at = apart(pen, p, a, herd); herd.push({ ...a, ...at, tx: at.x, ty: at.y }); }
-  const gaps = herd.map((a) => Math.min(...herd.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
-  assert.ok(Math.min(...gaps) >= 8, `no two on one spot (${Math.min(...gaps).toFixed(1)} px)`);
-  for (const a of herd) assert.equal(solidAt(a.x, a.y - 2, 'farm'), false, 'on open ground');
+  const pen = penOf('barn');
+  for (let day = 0; day < 300; day++) {   // 333: one day in about seventy, two stood nearly on one spot
+    const herd = [];
+    for (let i = 0; i < 12; i++) { const p = penPoint(pen), a = { ...p, life: newLife(day * 12 + i + 1) }, at = apart(pen, p, a, herd); herd.push({ ...a, ...at, tx: at.x, ty: at.y }); }
+    const gaps = herd.map((a) => Math.min(...herd.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+    assert.ok(Math.min(...gaps) >= 8, `no two on one spot (${Math.min(...gaps).toFixed(1)} px)`);
+    for (const a of herd) assert.equal(solidAt(a.x, a.y - 2, 'farm'), false, 'on open ground');
+  }
 });
