@@ -530,6 +530,7 @@ export const GAME_MODULES = [
   './data/hud.js',
   './systems/status/describe.js',
   './render/statusIcons.js',
+  './ui/bossLine.js',
   './render/anchors.js',
   './ui/promptSpot.js',
   './ui/recap.js',
