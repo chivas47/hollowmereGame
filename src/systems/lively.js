@@ -10,13 +10,14 @@ import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
 import { MAPS, landKey } from '../data/maps.js';
+import { NIGHT_LIGHTS } from '../data/atmosphere.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
 import { stamped } from '../render/stamp.js';
 import { marksOf, onBuilding } from '../render/buildings.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
-import { ownerOf } from './nightlights.js';
+import { litBuildings, ownerOf } from './nightlights.js';
 import { homeNow } from './npcs.js';
 import { cold } from './villageWeather.js';
 import { SMOKE } from '../data/villageWeather.js';
@@ -93,9 +94,14 @@ onBuilding((o) => marksOf(o).hub, (c, o, X, Y) => {
 function hand(c, x0, y0, turn, len, col) {
   for (let i = 0; i <= len; i++) r(c, x0 + Math.round(Math.sin(turn * Math.PI * 2) * i), y0 - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col);
 }
-onBuilding((o) => marksOf(o).clock, (c, o, X, Y) => {
+function hands(c, o, X, Y) {
   const mins = G.S.time % (24 * 60), [x, y, len] = marksOf(o).clock;
   hand(c, X + x, Y + y, (mins % 60) / 60, len, '#7a5a4a'); hand(c, X + x, Y + y, (mins % 720) / 720, len - 1, '#2b211a');
+}
+onBuilding((o) => marksOf(o).clock, hands);
+addLayer(1002, (c) => {   // 347: over the farm tower's dial while it is lit (systems/nightlights.js, 1001)
+  if (MAPS[mapNow()]?.base || G.S.time < NIGHT_LIGHTS.from) return;
+  for (const o of litBuildings()) if (o.art === 'clocktower') hands(c, o, o.x * T, o.y * T);
 });
 
 // ---- Rings on the farm's fish pond (not when it is iced over) ----

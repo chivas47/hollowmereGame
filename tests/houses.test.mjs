@@ -60,6 +60,17 @@ test('no shop or public building shares its outline with another building', () =
   assert.ok(marksOf({ art: 'storefront', kind: 'smithy' }).smoke, 'the forge smokes (systems/lively.js)');
 });
 
+// 347: as tall as the neighbours' homes, but never over the whole of the tile row behind, where a laid floor would vanish.
+test('what you build on the farm stands as tall as a home, hides no tile behind it, and is lit at night', () => {
+  const least = Math.min(...cottages.map((o) => BUILDINGS[buildingKey(o)][3]));
+  for (const [site, { art, def }] of Object.entries(SITES)) {
+    const o = { art, site, x: 0, y: 0, w: def.footprint.w, h: def.footprint.h }, b = BUILDINGS[buildingKey(o)];
+    assert.ok(coveredTiles(o).every((key) => +key.split(',')[1] >= 0), `${site} covers a tile row behind it`);
+    if (['barn', 'coop', 'shed', 'stable', 'mill', 'helperhut', 'clocktower', 'greenhouse'].includes(site)) assert.ok(b[3] >= least, `${site} is ${b[3]} px tall, a home at least ${least}`);
+    if (!['pond', 'slimepen', 'statue'].includes(site)) assert.ok(NIGHT_LIGHTS.windows[art] && marksOf(o).glass, `${site} is lit at night`);
+  }
+});
+
 test('the town hall wears the company\'s front on the rival route, and its own again on another farm', () => {
   const hall = () => MAPS.town.objects.find((o) => o.kind === 'hall');
   play('town', 5, true);

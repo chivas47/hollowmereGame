@@ -28,11 +28,11 @@ const hash = (n) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n 
 export const ownerOf = (mapId, o) => (o.art === 'cottage' ? Object.keys(HOMES).find((id) => HOMES[id].map === mapId && HOMES[id].cottage?.[0] === o.x && HOMES[id].cottage?.[1] === o.y) || null : null);
 
 // The buildings on this map with a light in the window now.
-function litBuildings() {
+export function litBuildings() {
   return MAPS[mapNow()].objects.filter((o, i) => {
     const win = N.windows[o.art];
     if (!win || !marksOf(o).glass) return false;
-    const until = win.kinds?.[o.kind] ?? win.until, off = until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
+    const until = win.kinds?.[o.kind] ?? win.until, off = win.late ? until : until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
     if (G.S.time >= off) return false;
     const owner = ownerOf(mapNow(), o);
     return !owner || homeNow(owner);   // v151: a neighbour's cottage is dark while they are out
@@ -40,12 +40,15 @@ function litBuildings() {
 }
 const lampsHere = () => N.lamps[mapNow()] || [];
 
+// 347: what a building's windows shine: a lamp's light, or its own (data/atmosphere.js rgb, rgbs).
+const lampOf = (o) => { const { rgb, rgbs } = N.windows[o.art], own = rgbs?.[o.site] || rgb; return own ? { ...N.window, rgb: own } : N.window; };
+
 // Every light outside right now: { x, y, r (px), rgb, flick, rate }. Empty by day and in a room.
 export function outdoorLights() {
   const glass = MAPS[mapNow()]?.base === 'greenhouse';   // 298: dark through its glass, lit by what you placed in it
   if (!(outdoors() || glass) || !night()) return [];
   const one = (x, y, kind) => ({ x, y, r: kind.r * T, rgb: kind.rgb, flick: kind.flick, rate: kind.rate });
-  const out = glass ? [] : litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, N.window)));
+  const out = glass ? [] : litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, lampOf(o))));
   for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
   for (const l of placedLights()) out.push(one(l.x, l.y, l.fire ? N.fire : N.lantern));   // 137c: either lantern; 298: a machine's fire
   if (!glass) for (const l of festivalLights()) out.push(one(l.x, l.y, l.kind));   // 340

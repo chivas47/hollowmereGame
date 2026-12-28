@@ -187,6 +187,11 @@ export const NIGHT_LIGHTS = {
     cottage: { until: 24 * 60 },
     storefront: { until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
     lodge: { until: 24 * 60 },
+    // 347: the farm's own. late: lit to the same minute every night; rgb: what they shine, when it is not a lamp's
+    barn: { until: 23 * 60 }, coop: { until: 22 * 60 }, stable: { until: 23 * 60 }, shed: { until: 22 * 60 }, mill: { until: 22 * 60 }, greenhouse: { until: 24 * 60 },
+    helperhut: { until: 26 * 60, rgb: '168,240,120' },
+    clocktower: { until: 30 * 60, late: true },
+    waystone: { until: 30 * 60, late: true, rgbs: { wayhollow: '192,138,240', wayvillage: '108,184,240' } },
   },
   early: 90,
   // Each kind: r (tiles), rgb, and a flame's flicker (flick: how deep, rate: how fast; data/lighting.js flicker).
