@@ -131,10 +131,10 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .bosscard span{font-size:calc(18px * var(--hud,1))}
 .bosscard.fell b{color:var(--cream)}
 .goal b{color:var(--harvest);font-weight:600;margin-right:4px}
-.fieldnotes,.phonenotes{display:none}   /* v287 (95a): only upright phones use it */
+.fieldnotes,.phonenotes,.bosstop,.bossline,.bosstime{display:none}   /* v287 (95a): only upright phones use it */
 .goal,.toasts{transition:opacity .2s}
 .goal.dodge,.toasts.dodge{opacity:.15}   /* v287 (95a): see-through while your farmer is under it */
-.goal span{color:var(--straw)}
+.goal span{color:var(--straw)}.goal .bossname span{color:inherit}
 .extra span{color:var(--straw)}
 .extra b{color:var(--leaf)}
 
@@ -244,6 +244,15 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .fieldnotes:empty{display:none}
   .fieldnotes .goal{position:static;max-width:100%;align-self:stretch;text-align:center}
   .fieldnotes .toasts{position:static;transform:none;width:100%;left:auto;bottom:auto}
+  /* 324: a guardian's panel in the clock's place while you fight it (ui/bossCard.js): off the arrows and off the field */
+  .bosstop:has(> .goal.lair:not([hidden])){display:block;grid-area:clock;min-width:0}
+  .game:has(> .bosstop > .goal.lair:not([hidden])) > .clock{display:none}
+  .bosstop .goal.lair{position:static;width:auto;max-width:none;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:4px 10px}
+  .bosstop .bossname{display:flex;gap:10px;align-items:baseline}
+  .bosstop .bossname span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bosstop .bossname b{float:none;flex:none;margin-left:auto}
+  .bosstop .bosstime{display:block;flex:none;font-style:normal;color:var(--cream)}
+  .bosstop .bosstime:empty{display:none}
 }
 /* v288 (roadmap 95b): short phones held upright (under 720 px tall, 640 to 667 px phones): the clock on one line
    (date, time, gold), no Holding line, 44 px pad buttons, a slimmer hotbar. The height goes to the field first,
@@ -258,12 +267,21 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
   #use{width:84px;height:84px}
 }
+/* 324: on a short phone the panel is only its bar, no taller than the clock it stands for; its hint shows over the field, away from you */
+@media (max-width:600px) and (orientation:portrait) and (max-height:750px){
+  .bosstop .bosshint{display:none}
+  .bosstop .goal.lair{padding:1px 10px 3px}
+  .bosstop .bossbar{margin:0 0 2px}
+  .bossline:not([hidden]){display:block;left:8px;right:8px;max-width:none;text-align:center;white-space:normal}
+  .bossline.low{top:auto;bottom:8px}
+}
 /* 207: notices on a phone leave the field: over the clock and menus held upright (a few seconds; taps go through),
    and held sideways. ui/fieldnotes.js picks. */
 @media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
   .phonenotes{display:block;pointer-events:none;z-index:8;align-self:start;min-width:0}
   .phonenotes .toasts{position:static;transform:none;width:100%}
   .phonenotes .toast{max-width:100%;padding:6px 10px}
+  .screen:has(> .bosscard.show:not(.fell)) > .goal.lair{visibility:hidden}   /* 324: its name first, then its panel */
   /* The guide and a tip: one line each, and only the first of tip (a few seconds), guide and goal shows. */
   .game .guide{width:max-content;font-size:16px;gap:6px;padding:3px 4px 3px 10px;white-space:normal;line-height:1.15}
   .game .guide button,.tip.line button{flex:none;min-height:32px;min-width:36px;margin-left:auto;pointer-events:auto}
@@ -626,6 +644,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
   .baglist .bagline{row-gap:0}
   #menu.menu h2.ribbon{font-size:min(22px,calc(26px / var(--text,1)));padding-left:14px;padding-right:14px;max-width:100%;box-sizing:border-box}
 }
+.contrast .bosstop .goal.lair{border-color:var(--cream)}
 .contrast .goal,.contrast .prompt,.contrast .toast,.contrast .basket{background:#000;border-color:var(--cream);color:#fff}
 .contrast .meter{border-color:var(--cream)}
 .contrast .meter::after{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 0 #000}
