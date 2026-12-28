@@ -108,7 +108,7 @@ def floor(name,B,A,pat):
         rowsy=[0,14,30,46,64]
         cuts=[[0,18,40],[9,30,50],[0,24,42],[12,28,54]]
         for y in range(F):
-            r=max(i for i in range(4) if y>=rowsy[i]); 
+            r=max(i for i in range(4) if y>=rowsy[i])
             for x in range(F):
                 cs=cuts[r]; i=max([j for j in range(3) if x>=cs[j]],default=2); x0=cs[i]; x1=(cs+[cs[0]+F])[i+1]; u=(x-x0)%F; w=x1-x0; v=y-rowsy[r]; h=rowsy[r+1]-rowsy[r]
                 c=mix(lit(B,.08),mix(B,A,.8),noise(r,i,13))
