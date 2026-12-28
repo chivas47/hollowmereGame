@@ -2,10 +2,11 @@
 // (full, minimal or hidden, V to switch), the objective reminder and the Use prompts. v120: text size for
 // dialogs, the menu and the bag (--text), and high contrast (the contrast class on the page).
 // v322 (roadmap 115): layout, the HUD over the field or beside it on a wide screen (data/hud.js).
-import { emit } from '../core/events.js';
+import { emit, on } from '../core/events.js';
 import { keyName } from '../core/controls.js';
 import { $ } from './dom.js';
-import { CAMERA_CHOICES, PHONE_QUERY, cameraFor } from '../data/camera.js';
+import { onSmallScreen } from '../core/touch.js';
+import { CAMERA_CHOICES, cameraFor } from '../data/camera.js';
 import { setCamera, screen } from '../render/views.js';
 import { HUD_LAYOUT_NAMES, firstLayout } from '../data/hud.js';
 import { SAVE_KEY } from '../core/constants.js';
@@ -23,7 +24,6 @@ if (!MODES.includes(hud.mode)) hud.mode = 'full';
 hud.scale = Math.min(1.4, Math.max(1, +hud.scale || 1));   // never below 100%: HUD text stays 16 px or larger (rule 8)
 hud.text = Math.min(1.5, Math.max(1, +hud.text || 1));
 if (!CAMERA_CHOICES.includes(hud.camera)) hud.camera = 'auto';
-const phone = typeof matchMedia === 'function' ? matchMedia(PHONE_QUERY) : null;
 
 function apply() {
   const g = $('.game');
@@ -39,7 +39,7 @@ function apply() {
   $('#contrastToggle').textContent = `Contrast: ${hud.contrast ? 'on' : 'off'}`; $('#contrastToggle').setAttribute('aria-pressed', String(!!hud.contrast));
   $('#hudMode').innerHTML = `HUD: ${hud.mode} <kbd data-control="hud">${keyName('hud')}</kbd>`;
   $('#goalToggle').textContent = `Objective: ${hud.goal ? 'on' : 'off'}`; $('#goalToggle').setAttribute('aria-pressed', String(hud.goal));
-  setCamera(cameraFor(hud.camera, !!phone?.matches));   // v289 (95d)
+  setCamera(cameraFor(hud.camera, onSmallScreen()));   // v289 (95d)
   $('#cameraToggle').textContent = `Camera: ${hud.camera}${hud.camera === 'auto' ? ` (${screen.kind})` : ''}`;
   $('#promptToggle').textContent = `Prompts: ${hud.prompts ? 'on' : 'off'}`; $('#promptToggle').setAttribute('aria-pressed', String(hud.prompts));
 }
@@ -60,7 +60,7 @@ $('#hudMode').addEventListener('click', (e) => { cycleHud(); e.currentTarget.blu
 $('#layoutToggle').addEventListener('click', (e) => { setHud('layout', hud.layout === 'over' ? 'side' : 'over'); e.currentTarget.blur(); });
 $('#goalToggle').addEventListener('click', (e) => { setHud('goal', !hud.goal); e.currentTarget.blur(); });
 $('#promptToggle').addEventListener('click', (e) => { setHud('prompts', !hud.prompts); e.currentTarget.blur(); });
-phone?.addEventListener?.('change', () => { apply(); emit('hud:prefs'); });   // turning a tablet or resizing a window
+on('touch:changed', () => { apply(); emit('hud:prefs'); });   // turning a tablet or resizing a window
 $('#cameraToggle').addEventListener('click', (e) => { setHud('camera', CAMERA_CHOICES[(CAMERA_CHOICES.indexOf(hud.camera) + 1) % CAMERA_CHOICES.length]); e.currentTarget.blur(); });
 apply();
 // v322: the meters sit under the clock over the field; the clock grows a row with farmer two or an extra line.

@@ -5,7 +5,6 @@ export const CAMERAS = {
   far:  { cols: 24, rows: 16, name: 'far' },
   near: { cols: 18, rows: 12, name: 'near' },
 };
-// The Camera setting's choices, in the menu's order; auto is near on a phone (a touch screen with a side under 600 px).
+// The Camera setting's choices, in the menu's order; auto is near on a phone (a touch screen with a side under 600 px: core/touch.js onSmallScreen).
 export const CAMERA_CHOICES = ['auto', 'near', 'far'];
-export const PHONE_QUERY = '(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 600px)';
 export const cameraFor = (choice, phone) => (choice === 'near' || choice === 'far' ? choice : phone ? 'near' : 'far');

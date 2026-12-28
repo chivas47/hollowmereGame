@@ -1,6 +1,6 @@
 # Builds assets/sprites/debris.png (v198): python3 tools/sprites/debris.py assets/sprites/debris.png
 # Layout (assets/sprites/README.md): 16x16 frames over the tile, a column per kind in the order of DEBRIS_SHEET.order
-# (src/data/sprites.js), its looks under one another, then the same under snow (roadmap 333). Colours are drawn in; the game shifts them by season (SEASON_WASH).
+# (src/data/sprites.js), its looks under one another, then the same under snow (roadmap 334). Colours are drawn in; the game shifts them by season (SEASON_WASH).
 #
 # Drawn as letters like tools/sprites/forage.py: rows of letters from (x0, y0), a palette per kind, a one-pixel outline
 # in a darker version of the colour it borders. No ground shadow: the game's lighting engine casts it (roadmap 179).
@@ -30,7 +30,7 @@ ROCK2 = [
   'SSPOSSSsssoosr', 'SSOoSSssPOsssr', 'sSSSSsssOosssr', '.sssssssssrrr.', '...rrrrrrrr...',
 ]
 
-# kind: [(palette, x0, y0, rows), ...], one per look: the game gives a tile one of them, always the same (333).
+# kind: [(palette, x0, y0, rows), ...], one per look: the game gives a tile one of them, always the same (334).
 ART = {
   'grass': [(TUFT, 1, 4, [
     '.......G......', '..G....Gg..G..', '..Gg..gGg..Gg.', '.gGg..gGg.gGg.', '.gGgG.gGggGgg.', '.ggGGgggGgGgg.',

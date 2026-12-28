@@ -2,7 +2,7 @@
 // key to press as this player plays (keyboard, controller or touch), and a pulse on the hotbar slot to pick.
 import { G } from '../core/game.js';
 import { addUpdater } from '../core/registry.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch } from '../core/controls.js';
 import { HOTBAR, toolWord } from '../data/hotbar.js';
 import { PAD_LABELS } from '../data/gamepad.js';
 import { skipGuide } from '../systems/guide.js';
@@ -11,7 +11,6 @@ import { usingPad } from './gamepad.js';
 import { hud } from './hudPrefs.js';
 import { $, esc } from './dom.js';
 
-const touch = matchMedia('(pointer:coarse)');
 const kbd = (k) => `<kbd>${esc(k)}</kbd>`;
 
 // How to do it with what this player plays on.
@@ -19,11 +18,11 @@ function how(g) {
   if (g.slot) {
     const i = HOTBAR.indexOf(g.slot);
     if (usingPad()) return `${kbd(PAD_LABELS.prev)} ${kbd(PAD_LABELS.next)}`;
-    if (touch.matches) return `tap the ${esc(toolWord(g.slot))} below`;
+    if (onTouch()) return `tap the ${esc(toolWord(g.slot))} below`;
     return `press ${kbd(keyName(`slot${i + 1}`))}`;
   }
-  if (g.key) return usingPad() ? kbd(PAD_LABELS[g.key]) : touch.matches ? 'tap the seeds again' : `press ${kbd(keyName(g.key))}`;   // v310: switch seeds
-  if (g.use) return usingPad() ? kbd(PAD_LABELS.use) : touch.matches ? 'tap Use' : kbd(keyName('use'));
+  if (g.key) return usingPad() ? kbd(PAD_LABELS[g.key]) : onTouch() ? 'tap the seeds again' : `press ${kbd(keyName(g.key))}`;   // v310: switch seeds
+  if (g.use) return usingPad() ? kbd(PAD_LABELS.use) : onTouch() ? 'tap Use' : kbd(keyName('use'));
   return '';
 }
 

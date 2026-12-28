@@ -38,7 +38,7 @@ const CHECK = {
   [DECOR_SHEETS.walls]: [DECOR_SHEETS.rev, DECOR_SHEETS.size * WALLPAPERS.length, DECOR_SHEETS.wallH],   // 332
   [DECOR_SHEETS.floors]: [DECOR_SHEETS.rev, DECOR_SHEETS.size * FLOORS.length, DECOR_SHEETS.size],
   [BEAMS_SHEET.sheet]: [BEAMS_SHEET.rev, BEAMS_SHEET.w, BEAMS_SHEET.h],
-  [DEBRIS_SHEET.sheet]: [DEBRIS_SHEET.rev, DEBRIS_SHEET.size * DEBRIS_SHEET.order.length, DEBRIS_SHEET.size * DEBRIS_SHEET.rows],   // 333
+  [DEBRIS_SHEET.sheet]: [DEBRIS_SHEET.rev, DEBRIS_SHEET.size * DEBRIS_SHEET.order.length, DEBRIS_SHEET.size * DEBRIS_SHEET.rows],   // 334
 };
 // Tinted copies, least recently used first. 307: held to a budget of pixels (4 bytes each: about 56 MB), and the one let
 // go is the one unused longest: letting go of the oldest made had a busy map tint its people again every frame.

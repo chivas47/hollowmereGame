@@ -90,9 +90,9 @@ export const TREES_SHEET = { sheet: 'trees', w: 48, h: 64, dx: 16, dy: 48, stage
   spots: { plumtree: [[17, 31], [30, 28], [24, 37]], loquattree: [[15, 33], [32, 32], [24, 38]], figtree: [[16, 39], [32, 38], [24, 45]],
     nectarinetree: [[14, 31], [34, 31], [24, 27]], peartree: [[20, 30], [28, 34], [24, 23]], persimmontree: [[14, 32], [34, 31], [24, 35]] } };
 
-// v83 debris.png: 16x16 frames over the tile, a column per kind in this order (colours drawn in). 333: under each kind
+// v83 debris.png: 16x16 frames over the tile, a column per kind in this order (colours drawn in). 334: under each kind
 // its looks, from the top row (looks: how many, one if not listed); the same again under snow from row `winter`.
-export const DEBRIS_SHEET = { sheet: 'debris', rev: 333, size: 16, rows: 8, winter: 4,
+export const DEBRIS_SHEET = { sheet: 'debris', rev: 334, size: 16, rows: 8, winter: 4,
   order: ['grass', 'weeds', 'stone', 'twig', 'stump', 'copperrock', 'ironrock', 'crate', 'alderstump', 'meteorite'],
   looks: { grass: 2, weeds: 3, stone: 4, twig: 4, stump: 2, copperrock: 2, ironrock: 2, alderstump: 2 } };
 // v83 giants.png: giant crops, 48x48 frames over their 3x3 tiles, a column per shape. Bands: fruit (tinted to the
@@ -316,11 +316,11 @@ export const ALDERS_SHEET = { sheet: 'alders', w: 48, h: 64, dx: 16, dy: 48, tap
 export const SEASON_ROWS = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 };   // of alders.png, trees.png and woods.png
 // v181: the farm's wild plants follow the season: green pixels of a sheet frame are shifted to `to` keeping their
 // brightness, `mix` of the way (render/sheets.js recoloured). light: the code art's highlight, before sheets load.
-const MOSS_AUTUMN = { to: '#6e6a48', light: '#8a855c', mix: 1 };   // 333: duller, on the tan ground
+const MOSS_AUTUMN = { to: '#6e6a48', light: '#8a855c', mix: 1 };   // 334: duller, on the tan ground
 export const SEASON_WASH = {
   grass: { Autumn: { to: '#a8842e', light: '#cfa94a', mix: 0.85 } },
   weeds: { Autumn: { to: '#8a5f2a', light: '#b5853c', mix: 0.85 } },
-  twig: { Autumn: { to: '#b0762c', light: '#cf9a48', mix: 0.85 } },   // 333: its leaf
+  twig: { Autumn: { to: '#b0762c', light: '#cf9a48', mix: 0.85 } },   // 334: its leaf
   stone: { Autumn: MOSS_AUTUMN }, stump: { Autumn: MOSS_AUTUMN }, alderstump: { Autumn: MOSS_AUTUMN },
 };
 // v91 fences.png: 16x18 frames (the tile's top 2 px above), a column per neighbour mask (up 1, right 2, down 4,

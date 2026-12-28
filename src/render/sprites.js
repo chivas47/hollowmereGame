@@ -954,10 +954,10 @@ const DEBRIS_ART = {
   crate: (c, X, Y) => { r(c, X + 2, Y + 5, 12, 10, '#a5753f'); r(c, X + 2, Y + 5, 12, 1, '#c9955a'); r(c, X + 2, Y + 9, 12, 1, '#6e4626'); r(c, X + 7, Y + 5, 2, 10, '#6e4626'); r(c, X + 3, Y + 13, 3, 1, '#5fa8d3'); },
   alderstump: (c, X, Y) => { r(c, X + 4, Y + 9, 8, 6, '#7a5a3a'); r(c, X + 4, Y + 8, 8, 2, '#c9a06a'); r(c, X + 6, Y + 8, 4, 1, '#a07a4a');},
 };
-// 333: which of its kind's looks debris on tile (x, y) has: always the same one there.
+// 334: which of its kind's looks debris on tile (x, y) has: always the same one there.
 export const debrisLook = (kind, x, y) => Math.floor(tileRoll(x, y, 208) * (DEBRIS_SHEET.looks[kind] || 1));
 // v83: from the debris sheet once it has loaded, else drawn in code. (X, Y): its tile's corner on the map. season: its
-// colours (v181: SEASON_WASH), and snow on it in winter (333); none for an icon.
+// colours (v181: SEASON_WASH), and snow on it in winter (334); none for an icon.
 export function drawDebris(c, X, Y, kind, season = null) {
   const { sheet: name, size, order, winter } = DEBRIS_SHEET, i = order.indexOf(kind);
   if (i >= 0 && ready(name)) {
