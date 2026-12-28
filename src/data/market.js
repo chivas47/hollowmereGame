@@ -5,7 +5,7 @@
 // higher of 100 to 1,000g or three to five times its sell price, a few of each).
 export const CART = {
   name: "Odile's Wagon", keeper: 'Odile', days: ['Fri', 'Sun'], open: 6 * 60, close: 20 * 60,
-  map: 'forest', at: { x: 12, y: 4 }, goods: 10, minPrice: [100, 1000], mult: [3, 5], stock: [1, 5],
+  map: 'forest', at: { x: 12, y: 3 }, w: 3, art: 'wagon', tile: 'travellingCart', goods: 10, minPrice: [100, 1000], mult: [3, 5], stock: [1, 5],
 };
 
 // The bookseller (Stardew's visits a few days a season and sells skill books, the Book of Stars and power books).
@@ -13,8 +13,13 @@ export const CART = {
 // power books 20,000g and not sold again once read.
 export const BOOKSELLER = {
   name: 'The Paper Lantern', keeper: 'Quill', days: [5, 19], open: 9 * 60, close: 17 * 60,
-  map: 'town', at: { x: 22, y: 10 }, skill: 5000, all: 15000, power: 20000,
+  map: 'town', at: { x: 21, y: 10 }, w: 2, art: 'bookstall', tile: 'bookseller', skill: 5000, all: 15000, power: 20000,
 };
+
+// 338: at: the first of the w tiles each stands on, side by side; art: its picture (render/visitors.js); tile: what is written
+// there on its days (data/tiles.js). Nothing wild grows on that ground on any day, so none is ever under them.
+export const VISITORS = [CART, BOOKSELLER];
+export const visitorGround = (map, x, y) => VISITORS.some((v) => v.map === map && y === v.at.y && x >= v.at.x && x < v.at.x + v.w);
 
 // The ranch counter in town is a shop in data/town.js (SHOPS.ranch): feed, hay, the pail and shears, and the animals
 // themselves; each coop and barn upgrade adds its animals to the stock.

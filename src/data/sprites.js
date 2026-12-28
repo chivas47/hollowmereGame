@@ -148,7 +148,7 @@ export const BEAMS_SHEET = { sheet: 'beams', rev: 332, w: 128, h: 64, across: [0
 export const BUILDING_SHEETS = { summer: 'buildings', winter: 'buildings-winter', night: 'buildings-night' };
 
 // v89 props.png: things on cave and special tiles (render/tiles.js PROP_ART) without their ground, 16x16 over the tile,
-// one row in this order ('{' is drawn in code since 215, render/banks.js, and '~' since 234, render/caveSheets.js: they keep their columns; props not listed, the ones that change with the place or season, are drawn in code).
+// one row in this order ('{' is drawn in code since 215, render/banks.js, and '~' since 234, render/caveSheets.js; '¢' and '§' since 338, render/visitors.js: they keep their columns; props not listed, the ones that change with the place or season, are drawn in code).
 // greenhouse.png: the greenhouse floor: its soil bed, then the boards on even and odd columns.
 export const PROPS_SHEET = {
   sheet: 'props', size: 16,

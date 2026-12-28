@@ -1,6 +1,7 @@
 // New areas, part 1 (v43): Saltreach Beach south of the village and Brackenwood south of the farm.
 // Each has its own daily forage (data/forage.js items with area), kept in G.S.areaForage[map]; their water holds
 // sea and river fish (systems/fishing.js WATERS).
+import { visitorGround } from '../data/market.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -48,7 +49,7 @@ export function spawnAreaForage() {
     const out = [], n = a.perDay + (has('tracker') ? 1 : 0);
     for (let guard = 0; pool.length && out.length < n && guard < 600; guard++) {
       const x = 1 + Math.floor(Math.random() * (grid[0].length - 2)), y = 1 + Math.floor(Math.random() * (grid.length - 2));
-      if (grid[y][x] !== a.ground || x < (a.x || 0) || out.some((f) => f.x === x && f.y === y)) continue;
+      if (grid[y][x] !== a.ground || x < (a.x || 0) || visitorGround(map, x, y) || out.some((f) => f.x === x && f.y === y)) continue;
       out.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)] });
     }
     if (map === 'beach') washUp(out);
@@ -60,7 +61,7 @@ on('day:start', spawnAreaForage);
 on('game:loaded', () => {
   const S = me();
   if (S.areaForageDay !== S.day || !S.areaForage) spawnAreaForage();
-  for (const [map, list] of Object.entries(S.areaForage)) S.areaForage[map] = list.filter((f) => f.pool || !SOLID.has(MAPS[map]?.grid[f.y]?.[f.x]));   // 304: what lay where rock stands now
+  for (const [map, list] of Object.entries(S.areaForage)) S.areaForage[map] = list.filter((f) => f.pool || !visitorGround(map, f.x, f.y) && !SOLID.has(MAPS[map]?.grid[f.y]?.[f.x]));   // 304: what lay where rock stands now; 338: or where a visitor's wagon does
   // v43: the farm's new path south: soil or debris left on its tile from before goes.
   delete S.soil?.['10,14']; if (S.debris) delete S.debris['10,14'];
 });

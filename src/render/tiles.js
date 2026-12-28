@@ -689,21 +689,7 @@ function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 // v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 275).
 function altar(g, x, y, p) { if (p.theme === 'peak') { chest(g, x, y, p); r(g, x * T + 6, y * T + 2, 4, 2, '#c9a06a'); } }
 
-// v69: the travelling cart, the bookseller's stall and the prize machine.
-function cartTile(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 15, 14, 1, 'rgba(0,0,0,.3)');
-  r(g, X + 1, Y + 5, 14, 7, '#7a4a8a'); r(g, X + 1, Y + 5, 14, 1, '#9a6aaa'); r(g, X, Y + 2, 16, 3, '#e9c46a');
-  r(g, X + 4, Y + 7, 3, 3, '#7fbf5a'); r(g, X + 9, Y + 7, 3, 3, '#d8484a');
-  [X + 2, X + 10].forEach((wx) => { r(g, wx, Y + 11, 4, 4, '#3f2f22'); r(g, wx + 1, Y + 12, 2, 2, '#c9a06a'); });
-}
-function bookStall(g, x, y, p) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 15, 14, 1, 'rgba(0,0,0,.3)');
-  r(g, X + 1, Y + 1, 14, 3, '#3f5a6a'); r(g, X + 2, Y + 4, 1, 11, '#6e4626'); r(g, X + 13, Y + 4, 1, 11, '#6e4626');
-  r(g, X + 1, Y + 9, 14, 5, '#8a5a32'); r(g, X + 1, Y + 9, 14, 1, '#a07a4a');
-  ['#c0443a', '#5fa8d3', '#e9c46a', '#7fbf5a', '#a070c8'].forEach((c, i) => r(g, X + 3 + i * 2, Y + 6, 2, 3, c));
-}
+// v69: the prize machine. (338: the travelling cart and the bookseller's stall: render/visitors.js.)
 function prizeMachine(g, x, y, p) {
   const X = x * T, Y = y * T;
   r(g, X + 3, Y + 15, 10, 1, 'rgba(0,0,0,.3)');
@@ -839,7 +825,7 @@ function bones(g, x, y) {   // a wall of stacked bones: rows of long bones, thei
 // v89: the things on cave and special tiles, without their ground (PROP_GROUND says what lies under each), so a
 // tile set can draw the ground (render/renderer.js). CAVE_ART draws both, as before.
 export const PROP_ART = {
-  [TILE.travellingCart]: cartTile, [TILE.bookseller]: bookStall, [TILE.prizeMachine]: prizeMachine,
+  [TILE.prizeMachine]: prizeMachine,
   [TILE.farmCave]: caveMouth, [TILE.crate]: caveCrate, [TILE.chest]: chest,
   [TILE.ladderUp]: ladderUp, [TILE.ladderDown]: ladderDown, [TILE.crackedWall]: crackedWall, [TILE.campfire]: campfire, [TILE.caveWater]: caveWater, [TILE.caveBridgeH]: bridge(true), [TILE.caveBridgeV]: bridge(false), [TILE.ice]: ice, [TILE.smelter]: smelter, [TILE.crystalPillar]: crystalPillar, [TILE.songLow]: singing(0), [TILE.songMiddle]: singing(1), [TILE.songHigh]: singing(2), [TILE.crystalSeal]: crystalSeal, [TILE.geodeAnvil]: crystalAnvil, [TILE.hatch]: hatch, [TILE.cursedChest]: cursedChest, [TILE.rune]: rune(false), [TILE.runeLit]: rune(true), [TILE.crackingFloor]: cracking, [TILE.miner]: minerSpot, [TILE.pool]: bubblingPool, [TILE.tablet]: songTablet, [TILE.icePeg]: cleatPeg, [TILE.icePegEmpty]: (g, x, y, p) => cleatPeg(g, x, y, p, true),   // v366, v367, v368, v369
   [SAND]: sinkSand, [SINKING]: sinkGiving, [SINKHOLE]: sinkhole,   // v382
