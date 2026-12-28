@@ -64,6 +64,7 @@ CASES = [
     ('a house with a tower, on a bigger canvas', {HOUSE + 'ines.png': both(box(20, 4, 12, 60, (150, 60, 50, 255)), box(FW + 20, 4, 12, 60, (240, 240, 250, 255)), bigger)}, True, 'Rebuilt'),
     ('a soft brush on a house', {HOUSE + 'kit.png': soft(40, 60)}, True, 'tidied art/buildings/cottage.kit.png: 2'),
     ('a window and a chimney moved', {HOUSE + 'odile.png': both(box(2 * FW, 0, 2 * FW, 96, CLEAR), box(2 * FW + 40, 60, 6, 5, (255, 200, 120, 255)), box(3 * FW + 30, 40, 1, 1, (255, 0, 255, 255)))}, True, 'Rebuilt'),
+    ('a chimney with no roof under it', {HOUSE + 'odile.png': box(44, 51, 5, 4, CLEAR)}, True, 'the chimney hangs in the air'),   # 345
     ('a house wider by a few pixels', {HOUSE + 'ines.png': wider}, False, 'four frames side by side'),
     ('a house with no winter', {HOUSE + 'ines.png': box(FW, 0, FW, 96, CLEAR)}, False, 'nothing is drawn in its winter frame'),
     ('a window lit in the air', {HOUSE + 'ines.png': box(2 * FW + 2, 2, 4, 4, (255, 200, 120, 255))}, False, 'lit where the summer frame has no building'),
