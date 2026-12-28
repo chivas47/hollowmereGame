@@ -40,6 +40,7 @@ import { paintPools } from '../systems/castshadows.js';
 import { eldersOf } from '../systems/elders.js';   // 206
 import { groundAt } from './ground.js';   // 304
 import { drawWoodFloor, loneTree } from './woods.js';   // 281
+import { hedgeAt } from './hedges.js';   // 342
 import { drawJungleFloor, drawGround } from './isle.js';   // 271
 import { lone } from './jungle.js';
 import { TILE } from '../data/tiles.js';
@@ -139,7 +140,7 @@ function* paint(g, mapId, season, area) {
     else if (t === TILE.tree) {   // 281: what grows on it stands among everyone (systems/growth.js, 206: elders.js); here only the ground of a wood
       if (elders.has(`${x},${y}`) && !map.palms) continue;
       if (map.palms) { if (!lone(map, x, y) && groundAt(map, x, y, mapId) === 'grass') drawJungleFloor(g, map, x, y); }
-      else if (!under.has(`${x},${y}`) && !map.base && groundAt(map, x, y, mapId) === 'grass' && !loneTree(map, mapId, x, y)) drawWoodFloor(g, map, x, y, season);
+      else if (!under.has(`${x},${y}`) && !map.base && groundAt(map, x, y, mapId) === 'grass' && (hedgeAt(map, mapId, x, y) || !loneTree(map, mapId, x, y))) drawWoodFloor(g, map, x, y, season);
     }
     else if (art && !(sheetGround && (map.base === 'cave' ? t === TILE.caveWall : t === TILE.water && !map.pool))) art(g, x, y, p);   // v85: outdoor water (v87: cave walls) are in the tile set
   }

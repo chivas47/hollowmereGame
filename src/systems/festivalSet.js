@@ -1,6 +1,6 @@
 // 340: the festivals' own pieces (data/festivalSet.js). On a festival's day the square's table gives way to that festival's
-// picture, the rest stand solid on the green, and lanterns hang where its words say so; the maze has lanterns on its
-// hedges and carved pumpkins at its blind ends. The tiles are written for the day only; nothing is saved.
+// picture, the rest stand solid on the green, and lanterns hang where its words say so; the maze has lanterns on posts
+// along its hedges and carved pumpkins on logs at its blind ends. The tiles are written for the day only; nothing is saved.
 import { mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, notify } from '../core/events.js';
@@ -10,7 +10,7 @@ import { TILE } from '../data/tiles.js';
 import { NIGHT_LIGHTS } from '../data/atmosphere.js';
 import { USE } from '../data/useOrder.js';
 import { FESTIVAL_SETS, SET_TABLE, MAZE_SET, PIECE_WORDS } from '../data/festivalSet.js';
-import { pieceOf, drawPiece, drawSteam, drawLantern, drawCarved } from '../render/festivalSet.js';
+import { pieceOf, drawPiece, drawSteam, drawLantern, drawPost, drawStand, drawRopePole, LAMP, POLE_TOP } from '../render/festivalSet.js';
 import { over } from '../render/seeThrough.js';
 import { today } from '../core/time.js';
 import { festivalOn } from '../data/festivals.js';
@@ -62,28 +62,32 @@ const STRINGS = [[6 * T - 6, [1.5, 3, 5, 6.5]], [11 * T + 2, [1.5, 3, 4.4]]];   
 export const hung = () => (set()?.lanterns ? STRINGS.flatMap(([y, along]) => along.map((a) => ({ x: (8 + a) * T, y: y + 1 + Math.round(Math.sin((a / 8) * Math.PI) * 4) }))) : []);
 addLayer(31, (c) => { if (mapNow() === 'village') for (const l of hung()) drawLantern(c, l.x, l.y); });
 
+// Each string is tied to a pole at either end.
+addEntities(() => (mapNow() === 'village' && festivalOn(today()) ? STRINGS.flatMap(([y]) => [8 * T, 16 * T].map((x) => ({ y: y + POLE_TOP, shadow: { x, y: y + POLE_TOP, w: 5, h: 24, a: 1 }, draw: (c) => drawRopePole(c, x, y + POLE_TOP) }))) : []));
+
 // ---- The maze ----
+// lanterns on posts and pumpkins on logs, each by its foot on the ground in front of a hedge.
 let maze = null;
 export function mazeSet() {
   if (maze) return maze;
   const g = MAPS.maze.grid, open = (x, y) => !!g[y]?.[x] && (!SOLID.has(g[y][x]) || g[y][x] === TILE.chest), lanterns = [], pumpkins = [];
   g.forEach((row, y) => row.forEach((t, x) => {
-    if (y < 1 || open(x, y) || !open(x, y + 1)) return;   // the front of a hedge, its top on the map
-    const blind = g[y + 1][x] !== TILE.chest && [[1, 0], [-1, 0], [0, 1]].filter(([a, b]) => open(x + a, y + 1 + b)).length === 1;
-    if (blind) pumpkins.push({ x: x * T + 8, y: y * T + 6 });
-    else if ((x * 7 + y * 11) % MAZE_SET.every === 0) lanterns.push({ x: x * T + 8, y: y * T + 2 });
+    if (open(x, y) || !open(x, y + 1) || g[y + 1][x] === TILE.chest) return;   // the front of a hedge
+    const blind = [[1, 1], [-1, 1], [0, 3]].filter(([a, b]) => open(x + a, y + b)).length === 1, at = { x: x * T + 8, y: (y + 1) * T + 3 };   // a way across is two tiles deep
+    if (blind) pumpkins.push(at);
+    else if ((x * 7 + y * 11) % MAZE_SET.every === 0) lanterns.push(at);
   }));
-  return (maze = { lanterns, pumpkins });
+  const crowded = (l) => pumpkins.some((p) => p.y === l.y && Math.abs(p.x - l.x) <= T);
+  return (maze = { lanterns: lanterns.filter((l) => !crowded(l)), pumpkins });
 }
-addLayer(52, (c) => {
-  if (mapNow() !== 'maze') return;
-  for (const l of mazeSet().lanterns) drawLantern(c, l.x, l.y);
-  for (const p of mazeSet().pumpkins) drawCarved(c, p.x, p.y);
-});
+addEntities(() => (mapNow() !== 'maze' ? [] : [
+  ...mazeSet().lanterns.map(({ x, y }) => ({ y, shadow: { x: x - 3, y, w: 5, h: 28, a: 1 }, draw: (c) => drawPost(c, x, y) })),
+  ...mazeSet().pumpkins.map(({ x, y }) => ({ y, shadow: { x, y, w: 12, h: 16, a: 1 }, draw: (c) => drawStand(c, x, y) })),
+]));
 
 // What shines after dark, for systems/nightlights.js: { x, y, kind } (kind: a light in data/atmosphere.js NIGHT_LIGHTS).
 export function festivalLights() {
-  if (mapNow() === 'maze') return [...mazeSet().lanterns.map((l) => ({ x: l.x, y: l.y + 7, kind: NIGHT_LIGHTS.lantern })), ...mazeSet().pumpkins.map((l) => ({ x: l.x, y: l.y - 6, kind: NIGHT_LIGHTS.window }))];
+  if (mapNow() === 'maze') return [...mazeSet().lanterns.map((l) => ({ x: l.x + LAMP.x, y: l.y + LAMP.y, kind: NIGHT_LIGHTS.lantern })), ...mazeSet().pumpkins.map((l) => ({ x: l.x, y: l.y - 18, kind: NIGHT_LIGHTS.window }))];
   if (mapNow() !== 'village') return [];
   return [
     ...hung().map((l) => ({ x: l.x, y: l.y + 7, kind: NIGHT_LIGHTS.lantern })),

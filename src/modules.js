@@ -305,6 +305,7 @@ export const GAME_MODULES = [
   './render/roomPictures.js',
   './render/ground.js',
   './render/woods.js',
+  './render/hedges.js',
   './render/isle.js',
   './render/jungle.js',
   './data/tiles.js',

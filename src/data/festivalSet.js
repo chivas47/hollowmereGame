@@ -16,9 +16,9 @@ export const FESTIVAL_SETS = {
 };
 export const SET_TABLE = { x: 13, y: 11 };   // where the festival table stands (data/maps.js)
 
-// The hedge maze on its night: a lantern on about one in `every` of the hedges you see the front of, and a carved
-// pumpkin on the hedge at the end of a blind way.
-export const MAZE_SET = { every: 5 };
+// The hedge maze on its night: a lantern on a post by about one in `every` of the hedges you see the front of, and
+// a carved pumpkin on a log at the end of a blind way.
+export const MAZE_SET = { every: 4 };
 
 // What a piece on the green says when looked at.
 export const PIECE_WORDS = {

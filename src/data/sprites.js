@@ -164,7 +164,7 @@ export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', '
 const four = (k, end = '') => [0, 1, 2, 3].map((v) => `${k}${v}${end}`);
 export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
-  'ħ', 'hedgeUp', 'hedgeDown', 'hedgeBoth', 'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
+  'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
   'bridgeH', 'bridgeV', 'bubbles',   // over still water, which is drawn whole (314: render/caveSheets.js)
   ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ',    // 203
@@ -192,7 +192,7 @@ export const THICKET_SHEET = { sheet: 'thicket', w: 48, h: 64, dx: 16, dy: 48, n
 // 281 woods.png: the trees and undergrowth of every other wood (tools/sprites/woods.py; render/woods.js), laid out the same way;
 // rows: spring, summer, autumn, winter.
 export const WOODS_SHEET = { sheet: 'woods', w: 48, h: 64, dx: 16, dy: 48, names: [
-  'oak', 'beech', 'fir', 'fir2', 'pine', 'gnarl', 'yew', 'birch', 'maple', 'thorn', 'spruce', 'hazel', 'holly', 'elder', 'bracken', 'sapling', 'gorse', 'briar', 'hedge', 'hedge2', 'hedgerun', 'fern', 'bilberry', 'dogrose'] };
+  'oak', 'beech', 'fir', 'fir2', 'pine', 'gnarl', 'yew', 'birch', 'maple', 'thorn', 'spruce', 'hazel', 'holly', 'elder', 'bracken', 'sapling', 'gorse', 'briar', 'fern', 'bilberry', 'dogrose'] };
 // 272 lair.png: what stands in a guardian's room to help you (tools/sprites/lairs.py; render/lairArt.js): a row per guardian, feet at
 // (x, y) in each cell; columns: just used (two, turn about), coming back, ready (two, turn about). lair-fx.png: what blows
 // leave: a row per effect, four pictures moving and the four again a little changed; a chain link in eighths of a half turn.

@@ -7,6 +7,9 @@ import { notify } from '../core/events.js';
 import { addEntities, addInteraction, addPrompt, addUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { CAT } from '../data/atmosphere.js';
+import { MAPS } from '../data/maps.js';
+import { TILE } from '../data/tiles.js';
+import { hedgeSize } from '../render/hedges.js';   // 342: she lies on top of one
 import { FRAMES } from '../data/beasts.js';
 import { rng } from '../render/pixel.js';
 import { drawPet } from '../render/beasts.js';
@@ -40,7 +43,7 @@ addUpdater((dt) => {
   live(life, 'cat', dt, { moved: walks ? d : 0, near: Math.hypot(me().x - p.x, me().y - p.y) < 22, time: G.S.time });
   at.x = p.x; at.y = p.y;
 });
-addEntities(() => { const p = now(); return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawPet(c, 'cat', CAT.look, p.x, p.y, at.left, p.asleep ? FRAMES.rest : frameOf(life, 'cat')) }] : []; });
+addEntities(() => { const p = now(), up = p && MAPS[CAT.map].grid[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] === TILE.hedge ? hedgeSize(CAT.map).lift : 0; return p ? [{ y: p.y + 4, shadow: casterOf('cat', p.x, p.y), draw: (c) => drawPet(c, 'cat', CAT.look, p.x, p.y - up, at.left, p.asleep ? FRAMES.rest : frameOf(life, 'cat')) }] : []; });
 
 const facingCat = (tx, ty) => { const p = now(); return p && !p.moving && Math.floor(p.x / T) === tx && Math.floor(p.y / T) === ty; };
 addInteraction(USE.landmark, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty } = ctx;

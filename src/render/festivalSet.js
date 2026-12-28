@@ -217,7 +217,23 @@ export function drawPole(c, x, foot, t, colors) {
 }
 
 const lantern = () => { const b = new Brush(9, 13); b.r(4, 0, 1, 2, IRON[1]).r(2, 2, 5, 1, IRON[2]).r(1, 3, 7, 1, IRON[1]).r(2, 4, 5, 6, FIRE[2]).r(3, 5, 3, 4, FIRE[3]).r(1, 10, 7, 1, IRON[1]).r(3, 11, 3, 1, IRON[2]); return b.outline(); };
-const carved = () => { const b = new Brush(16, 15); gourd(b, 7, 8, 6.4, true); return b.outline(); };
-// Hung from (x, y); a carved pumpkin sat on (x, y).
+// Nothing hangs in the air: what stands against a hedge has a post in the ground, and a rope has a pole at either end.
+const post = () => {
+  const b = new Brush(16, 36);
+  b.r(3, 6, 2, 28, WOOD[1]).r(3, 6, 1, 28, WOOD[2]).r(2, 33, 4, 2, WOOD[0]).r(2, 5, 4, 1, WOOD[2]).r(5, 8, 7, 1, IRON[2]).r(11, 9, 1, 2, IRON[2]).line(5, 13, 8, 9, IRON[1]);
+  b.r(9, 11, 5, 1, IRON[2]).r(8, 12, 7, 1, IRON[1]).r(9, 13, 5, 6, FIRE[2]).r(10, 14, 3, 4, FIRE[3]).r(8, 19, 7, 1, IRON[1]).r(10, 20, 3, 1, IRON[2]);
+  return b.outline();
+};
+const stand = () => {   // a carved pumpkin on a sawn log
+  const b = new Brush(18, 27);
+  b.r(4, 15, 10, 11, WOOD[1]).r(4, 15, 2, 11, WOOD[2]).r(12, 15, 2, 11, WOOD[0]).r(7, 17, 1, 8, WOOD[0]).r(10, 16, 1, 7, WOOD[0]).r(4, 14, 10, 2, HI).r(6, 14, 6, 1, WOOD[2]);
+  gourd(b, 9, 8, 6.4, true); return b.outline();
+};
+const pole = () => { const b = new Brush(8, 32); b.r(3, 3, 2, 27, WOOD[1]).r(3, 3, 1, 27, WOOD[2]).r(2, 29, 4, 2, WOOD[0]).ball(3.5, 2, 1.6, 1.6, GOLD).r(2, 7, 4, 2, CREAM[1]); return b.outline(); };
+export const LAMP = { x: 4, y: -20 };   // its flame, from the foot of its post
+// Hung from (x, y); the others stand with their foot at (x, y).
 export const drawLantern = (c, x, y) => c.drawImage(keep('lantern', lantern), Math.round(x) - 4, Math.round(y));
-export const drawCarved = (c, x, y) => c.drawImage(keep('carved', carved), Math.round(x) - 7, Math.round(y) - 14);
+export const drawPost = (c, x, y) => c.drawImage(keep('post', post), Math.round(x) - 7, Math.round(y) - 35);
+export const drawStand = (c, x, y) => c.drawImage(keep('stand', stand), Math.round(x) - 9, Math.round(y) - 26);
+export const POLE_TOP = 22;   // px from its foot to the rope
+export const drawRopePole = (c, x, y) => c.drawImage(keep('ropepole', pole), Math.round(x) - 4, Math.round(y) - 30);

@@ -12,21 +12,19 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]], PLAIN = new Set([TILE.grass, 
 const roll = (x, y, s) => ((Math.imul(x * 374761 + y * 668265 + s, 1274126177) >>> 9) % 1000) / 1000;
 const wild = (t) => t === undefined || t === TILE.tree;
 export const mixOf = (mapId) => WOODS[mapId] || WOODS.village;
-// Standing by itself: drawn alone, so it can turn see-through over a farmer behind it. A hedge never does.
-export const loneTree = (map, mapId, x, y) => !mixOf(mapId).hedge && AROUND.filter(([a, b]) => wild(map.grid[y + b]?.[x + a])).length < 2;
+// Standing by itself: drawn alone, so it can turn see-through over a farmer behind it.
+export const loneTree = (map, mapId, x, y) => AROUND.filter(([a, b]) => wild(map.grid[y + b]?.[x + a])).length < 2;
 
 // The tree on a tree tile: { size, name, dx }. How tall it may be depends on what its crown would cover: open ground right
 // behind it, a low one; open ground two rows back or at its side, a middling one. The map's top edge counts as open, or
 // only trunks would show there.
 export function treeAt(map, mapId, x, y) {
   const mix = mixOf(mapId), at = (a, b) => map.grid[y + b]?.[x + a], tree = (a, b) => at(a, b) === TILE.tree || (y + b >= 0 && at(a, b) === undefined);
-  const size = mix.hedge ? 'low'
-    : loneTree(map, mapId, x, y) ? (PLAIN.has(at(0, -1)) && (PLAIN.has(at(0, -2)) || wild(at(0, -2))) ? 'lone' : 'low')
+  const size = loneTree(map, mapId, x, y) ? (PLAIN.has(at(0, -1)) && (PLAIN.has(at(0, -2)) || wild(at(0, -2))) ? 'lone' : 'low')
       : !tree(0, -1) ? 'low'
         : [-1, 0, 1].every((a) => tree(a, -1) && tree(a, -2)) && roll(x, y, 5) < 0.8 ? 'tall' : 'mid';
-  if (mix.hedge && at(0, 1) === TILE.tree) return { size, name: mix.run, dx: 0 };
   const list = mix[size], stand = roll(x, y, 3) < 0.5;   // half of those near each other are one kind
-  return { size, name: list[Math.floor((stand ? roll(x >> 2, y >> 2, 7) : roll(x, y, 11)) * list.length)], dx: mix.hedge ? 0 : Math.floor(roll(x, y, 13) * 5) - 2 };
+  return { size, name: list[Math.floor((stand ? roll(x >> 2, y >> 2, 7) : roll(x, y, 11)) * list.length)], dx: Math.floor(roll(x, y, 13) * 5) - 2 };
 }
 const TOP = 36;   // the rows of a cell that lean in the wind
 // A cell of a sheet laid out as woods.png (its tile at (dx, dy)), standing on the tile at X, Y (px): the woods', the farm's

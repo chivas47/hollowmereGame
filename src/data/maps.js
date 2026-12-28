@@ -308,8 +308,14 @@ function coachEnd(m) {
 
 // v56: the hedge maze for Maze Night: a fixed maze (the same every year) carved from hedges, the entrance at the
 // bottom, the prize chest ($) near the middle.
-export const MAZE = { start: { x: 11, y: 14 }, prize: { x: 11, y: 7 } };
+// 342: its hedges are as tall as you are and hide the ground behind them, so each of its ways across is two tiles deep.
+export const MAZE = { start: { x: 11, y: 22 }, prize: { x: 11, y: 11 }, exit: { x: 11, y: 23 } };
 function mazeGrid() {
+  const plan = mazePlan(), m = [[...plan[0]], ...plan.flatMap((row, y) => (y % 2 && y < H - 1 ? [row, [...row]] : [row]))];   // a row more behind, so the lamps along the back stand whole
+  m[MAZE.prize.y][MAZE.prize.x] = TILE.chest;
+  return m;
+}
+function mazePlan() {
   const m = Array.from({ length: H }, () => Array.from({ length: W }, () => TILE.tree));
   let seed = 2701;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -324,7 +330,6 @@ function mazeGrid() {
     m[wy][wx] = TILE.grass; m[ny][nx] = TILE.grass; seen.add(`${nx},${ny}`); stack.push([nx, ny]);
   }
   m[14][11] = TILE.grass; m[15][11] = TILE.exit;
-  m[MAZE.prize.y][MAZE.prize.x] = TILE.chest;
   return m;
 }
 
@@ -520,7 +525,7 @@ export const MAPS = {
   },
   maze: {
     name: 'The hedge maze', salt: 97, grid: mazeGrid(), objects: [],
-    exits: { [`11,${H - 1}`]: { to: 'village', x: 13, y: 13, dir: 'up' } },
+    exits: { [`${MAZE.exit.x},${MAZE.exit.y}`]: { to: 'village', x: 13, y: 13, dir: 'up' } },
   },
   sewer: {
     name: 'The sewer', salt: 71, base: 'cave', theme: 'sewer', grid: sewerGrid(), objects: [],
