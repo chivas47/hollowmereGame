@@ -79,6 +79,7 @@ export const TILES = {
   questBoard: { t: 'Q', what: 'the quest board', solid: true },
   fountain: { t: 'F', what: 'the fountain', solid: true },
   festivalTable: { t: 'J', what: 'the festival table', solid: true },
+  festivalPiece: { t: 'ƈ', what: 'on a festival day: one of its pieces on the green (data/festivalSet.js)', solid: true, under: 'grass:71' },
   boathouse: { t: 'β', what: 'the boathouse on the mere', solid: true, under: 'grass:83' },
   store: { t: '(', what: 'the general store', solid: true },
   smithy: { t: ')', what: 'the smithy', solid: true },

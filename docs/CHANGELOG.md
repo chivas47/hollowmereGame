@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Every festival looks like itself (roadmap 340). The Potluck has its giant pot, steaming over a fire, and laid tables; the Grange Fair has its displays, the weigh-in its scales, the Frostlight Market its stall, an ice deer and a fir, Longnight its long tables with candles, the egg hunt a great painted egg, and the other four pieces of their own. They stand in the square for the day, you can look at those on the green, and the festival opens where the table always was. The ribbon pole is drawn again, taller, with flowers on top.
+- Lanterns hang over the square on Maze Night, at the Frostlight Market and on Longnight, and the hedge maze has lanterns along its walls and carved pumpkins at some of its dead ends. Prizes, hours and rules are the same.
 - The slime pen is alive (roadmap 339). Every slime you own is in it, up to all twenty, where only twelve were ever drawn; they hop about, sit, and doze from eight in the evening. They come in greens with some teal, amber and blue, for looks only. The pen has damp earth, moss and puddles and a solid fence, with snow in winter.
 - Fix: the slime pen's trough looked full of water when it was empty. It is dry wood now until you fill it.
 - Odile's wagon and the Paper Lantern's book stall are the size of what they sell (roadmap 338). The wagon is three tiles wide, with a gold and cream roof, stocked shelves and spoked wheels; the stall is two, with an awning, shelves of books and its lantern. Each was one tile, smaller than you. They turn see-through while you stand behind them. Goods, prices, days and hours are the same.

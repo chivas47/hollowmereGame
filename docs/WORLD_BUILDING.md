@@ -80,7 +80,8 @@ there, a line in `FITTINGS`, and pieces that stay on their own tiles: farmers ha
 the plan: `systems/indoors.js` works out `G.outlook` for each view and `render/decor/seasons.js` draws from it. The view
 outside is by season (sand and a cactus in the desert), `SILLS`, `POTS` and `POSY` hold a season's plants, and `DRESS` holds
 one entry per festival: what hangs on its garland and what stands on the sill. **A new festival needs an entry in `DRESS`**;
-the tests fail without one. Rooms are dressed from `DRESS_DAYS` before the festival (`data/festivals.js`), except the
+the tests fail without one, and one in `FESTIVAL_SETS` (340, `data/festivalSet.js`: what stands in the village square,
+pictures in `render/festivalSet.js`). Rooms are dressed from `DRESS_DAYS` before the festival (`data/festivals.js`), except the
 farmhouse and the desert. A sill's plant goes by the window's column: every third column stays bare.
 `node tools/decor_sheet.mjs --only seasons` draws every season and festival on one sheet.
 

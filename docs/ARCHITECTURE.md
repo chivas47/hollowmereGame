@@ -69,6 +69,7 @@ src/
     sunstair.js       279: STAIR (the Sunless Stair's numbers, landings, King), hallPlan(n), hallOf(week, n) (a hall built from its answer), hallGrid, hallBeam, allLit, startsOf(best), freshStair(), cleanStair(v)
     dunewinds.js      279: WIND (the windy day, the wagon), windy(day), windDay(week), wagonAt(day), PAGES (the surveyor's), TRUTH
     museum.js         ARTIFACTS, MUSEUM_ITEMS, SPOTS, GEODE_ARTIFACT, REWARDS, NOTES, ACHIEVEMENTS, COMPLETION (v68)
+    festivalSet.js    340: FESTIVAL_SETS (what each festival stands in the village square, by picture and tile), PIECE_WORDS, MAZE_SET
     market.js         CART, BOOKSELLER, VISITORS and visitorGround (338: the tiles those two stand on), MACHINE, PRIZES, MYSTERY, the ticket and box items (v69)
     storage.js        CHEST_ROOM, SIGN_LENGTH, WORLD (the journal's map grid), WORLD_PARENT (v71)
     journal.js        v114: STORY (the main line: each step's name, hint and map), LANDMARKS per world map place, WORLD_TRIPS (141: the boat, coach and island path on the drawn map), PIN_MAX, PIN_LENGTH, LOG_MAX
@@ -328,7 +329,8 @@ src/
     barn.js           barn placement, barn animals, hay
     skills.js         XP from 'gather' events, bonus items, energy milestones
     quests.js         quest board requests, deliver()
-    festivals.js      festival day logic, contests, market stall, decorations
+    festivals.js      festival day logic, contests, market stall, bunting
+    festivalSet.js    340: the festivals' own pieces: tiles written for the day (TILE.festivalPiece), the table's picture, hung lanterns, the maze's lanterns and pumpkins; festivalLights() for nightlights.js; behindPiece()
     village.js        fountain flavour text
     homes.js          v76: entering neighbours' cottages (door hours, 2 hearts after dark)
     homeTalk.js       137a: spouseHomeLine(def, S, day, news) and dinnerHomeLine(def, S), what people who have been in the farmhouse say; homeTier(S) (bare, cosy, fine) from piecesIn(S), renovations and decor. Pure; npcs.js startTalk and birthday.js holdDinner call it
@@ -432,6 +434,7 @@ src/
     showArt.js        316: drawScreen, drawFilm, drawPoster, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
     penSlimes.js      339: a slime of the pen in each colour and shape (data/penSlimes.js SLIME_COLOURS)
+    festivalSet.js    340: every festival piece, drawn with the brush, dry and under snow, with where it is lit: drawPiece(), drawPole() (the ribbon pole), drawLantern(), drawCarved()
     visitors.js       338: Odile's wagon and Quill's book stall, one picture each over their tiles (data/market.js VISITORS), drawn with the brush for each season; systems/market.js places them
     strand.js         337: where a beach's grass meets its sand (a map with `strand`): the edge of the tiles bent, a dark lip and tufts; strandShape (sand or grass at each px)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
@@ -646,7 +649,7 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | `furnishing` (71) | cooking.js | Farmhouse stove o (cook) and counters n (fridge) |
 | `building` (70) | town.js | The farm's old stall S and workbench K (a note pointing to town) |
 | `building` (70) | buildings.js, house.js | Bin B (the picker, ui:bin, v236); farm door D (enter), bed Z, lectern l, kitchen and cellar fittings |
-| `scenery` (69) | sights.js | Facing a scenery prop in the town or the village (its words, or the day's find); only the tile straight ahead, so nearby things keep the press (205) |
+| `scenery` (69) | sights.js | Facing a scenery prop in the town or the village (its words, or the day's find); only the tile straight ahead, so nearby things keep the press (205); festivalSet.js: a festival's piece on the green (340) |
 | `crabPot` (68) | pots.js | Facing a crab pot on the pond (collect, bait, take back) |
 | `beforeTool` (67) | traditions.js | Facing the sea on the beach during the Lantern Float, before your lantern is out (sets it; above casting at 65) (v110); 137c: its prompt, "Set your lantern on the water", over "Cast your line" |
 | `mineRock` (66) | pots.js | The gold pan in slot 9 on pond water |
@@ -699,6 +702,8 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 14 | falling.js | Petals, leaves and snow resting on the ground (v104) |
 | 21 | lively.js | Sprinklers spraying for the first 40 minutes of a dry morning (v302) |
 | 30 | festivals.js | Bunting on festival days |
+| 31 | festivalSet.js | Lanterns on the bunting (340) |
+| 52 | festivalSet.js | The maze's lanterns and carved pumpkins (340) |
 | under 50 | nobody | Not for anything on a building: the building is drawn after it, among the people. Use `onBuilding()` (render/buildings.js, 271), as the hall's boards, the fountain, the pond's fish, the mailbox and the shutters do |
 | 40 | atmosphere.js | Birds |
 | (entities) | player (with the tool in hand, v74), npcs, coop, barn, monsters, treasure (lit bombs), guild (Warden Hale), trees, giants, clearing, house (furniture) | y-sorted characters, fruit trees, giant crops, debris, alders, fences, gates |
@@ -720,7 +725,6 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 60 | treasure.js | Bomb blasts in the Hollow |
 | 95 | lighting.js | **The light pass** (data/lighting.js LIGHT_Z, 175): every dark (the hour's, a room's, the mine's ring, a dark floor's, the ossuary's) with every light lifted out of it, then their glows. Below it is lit by it; above it shines on its own |
 | 96 | caveMood.js | A cave band's embers, spores and crystal twinkles: their own light, over the dark (roadmap 161) |
-| 97 | festivals.js | Lantern halos over a festival (art) |
 | 1000+ | atmosphere.js | Fireflies (over the light pass) |
 | 1000 | placeables.js | 299: the card over a machine: what it made once ready, what it is making while you face it (madeCards(), render/madeCard.js) |
 | 1001 | nightlights.js | Lit window glass and lamp heads, over the dark (v105) |
@@ -888,5 +892,5 @@ Soil is per map: `soilOf(mapId)` returns `G.S.soil` (farm) or `G.S.greenSoil` (g
 - **Building on the farm:** an entry in `SITES` (systems/sites.js) with its def (data/upgrades.js), tile and art. sites.js keeps `def.footprint` (and a yard or horse spot) where `G.S.sites` says, by changing the def in place, and writes the tiles; a placed building (`placed: true`) has no spot until the player picks one and finishes on `day:start`. Code that reads `COOP.footprint` or `BARN.yard` always gets the current spot.
 - **Walkable debris:** `walk: true` in DEBRIS (grass) keeps the tile walkable; clearing.js skips the 'Y' and draws it on layer 9.
 - **Skill XP source:** `emit('gather', { skill, xp, item, n })` where the player gathers. Pass `item` only if a bonus copy makes sense.
-- **Festival:** entry in data/festivals.js (contest or market). The table, decorations and NPC gathering pick it up.
+- **Festival:** entry in data/festivals.js (contest or market), one in data/festivalSet.js FESTIVAL_SETS (its pieces in the square) and one in DRESS (docs/WORLD_BUILDING.md). The NPC gathering picks it up.
 - **Minigame:** follow systems/fishing.js: a `USE.fishing` interaction while active, `G.lock = true`, an updater, and a layer above 80 for its UI.

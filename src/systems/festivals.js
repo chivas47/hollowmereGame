@@ -26,7 +26,9 @@ import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
 import { hoursOf, festivalOn } from '../data/festivals.js';
 import { onBuilding } from '../render/buildings.js';
-import { drawBunting, drawGlow } from '../render/sprites.js';
+import { drawBunting } from '../render/sprites.js';
+import { behindPiece } from './festivalSet.js';
+import { drawPole } from '../render/festivalSet.js';
 import { takeBest, unitValue, counts, addItem } from './quality.js';
 import { QUALITY } from '../data/quality.js';
 import { r } from '../render/pixel.js';
@@ -111,12 +113,7 @@ addInteraction(USE.fixture, ({ tile, mapId }) => {
 // Decorations on festival days.
 const COLORS = { grangefair: ['#d9644a', '#e9b44c', '#86b86a'], ribbondance: ['#e2707a', '#69aedb', '#f4e3a0'], longnight: ['#e9b44c', '#c0443a', '#f4ead2'], mazenight: ['#e8862a', '#5a3a5a', '#e9b44c'], potluck: ['#e8862a', '#86b86a', '#f4ead2'], egghunt: ['#f2a0c0', '#9fd8f0', '#f4e3a0'], blossom: ['#f4ead2', '#e2707a', '#e9b44c'], catch: ['#69aedb', '#f4ead2', '#86b86a'], weighin: ['#e8862a', '#d9644a', '#e9b44c'], frostlight: ['#ffd98a', '#cfe3ee', '#e2707a'] };
 onBuilding((o) => o.art === 'fountain' && festivalToday()?.kind === 'dance', (c, o, X, Y) => {   // v58: the ribbon pole beside the fountain, its ribbons swaying out to the dancers
-  const x = X - 9, top = Y - 6, sway = Math.round(Math.sin(performance.now() / 400) * 2);
-  r(c, x, top, 2, 38, '#8a6a48'); r(c, x - 1, top - 2, 4, 2, '#e9b44c');
-  COLORS[festivalToday().key].forEach((col, i) => { for (let n = 0; n < 10; n++) r(c, x + (i - 1) * n + sway * (n > 5 ? 1 : 0), top + 1 + n * 2, 1, 2, col); });
-});
-onBuilding((o) => o.art === 'table' && mapNow() === 'village' && festivalToday(), (c, o, X, Y) => {   // on the table
-  r(c, X + 4, Y + 2, 6, 3, '#f4ead2'); r(c, X + 22, Y + 1, 4, 4, COLORS[festivalToday().key][1]);
+  drawPole(c, X - 8, Y + 32, performance.now() / 1000, COLORS[festivalToday().key]);
 });
 addLayer(30, (c) => {
   if (mapNow() !== 'village') return;
@@ -124,18 +121,13 @@ addLayer(30, (c) => {
   drawBunting(c, 8 * T, 16 * T, 6 * T - 6, COLORS[f.key]);
   drawBunting(c, 8 * T, 16 * T, 11 * T + 2, COLORS[f.key]);
 });
-addLayer(97, (c) => {
-  if (mapNow() !== 'village' || festivalToday()?.key !== 'frostlight' || G.S.time < 17 * 60) return;
-  [[8, 6], [15, 6], [8, 11], [15, 11]].forEach(([x, y]) => drawGlow(c, x * T, y * T - 8, 0.45));
-});
-
 
 // ---- v54: the egg hunt ----
 // hunt: the hunt under way (eggs on village tiles, seconds left, eggs found), or off.
 export const hunt = { on: false, t: 0, found: 0, eggs: [] };
 const huntSpots = () => {
   const g = MAPS.village.grid, out = [];
-  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (!SOLID.has(g[y][x]) && g[y][x] !== TILE.exit) out.push([x, y]);
+  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (!SOLID.has(g[y][x]) && g[y][x] !== TILE.exit && !behindPiece(x, y)) out.push([x, y]);
   return out;
 };
 export function startHunt(rand = Math.random) {
