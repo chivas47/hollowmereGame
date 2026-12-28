@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The Beach farm's sea has sea fish (roadmap 337), as its description always promised: sprat, pilchard, snapper, flatfish and more by season, the same as at Saltreach Beach. It gave pond fish. For those, and the legends that live among them, go to the pond in the Wilds.
+- On the Beach farm and Saltreach Beach the grass ends in a bending edge with tufts over the sand, where it was a ruled line or square steps.
 - The farm's water looks like water (roadmap 336). On the River farm the stream bends and runs, and the brook flows through its crossing, now shallows with stepping stones. The ponds of the River farm, Four corners and Wide acres are round, pale at the edge and deep in the middle. The Beach farm has a bending shore with foam and wet sand. You walk, plant, build and fish in the same places as before.
 - Brackenwood's river looks like one (roadmap 335). Its banks bend, with earth, stones and rushes along them, where they were two ruled lines. The water is pale at the edge and deep in the middle, it runs, and foam trails behind the rocks standing in it. In winter its edges freeze and the middle keeps running. The bridge, the paths and where you fish are the same.
 - The farm's debris no longer looks stamped (roadmap 334): stones and branches come in four looks, weeds in three, and grass, stumps and ore rocks in two. In winter snow lies on all of it, plants dry out and the branch has lost its leaf. In autumn that leaf and the moss turn with everything else. What each thing drops and what clears it are the same.

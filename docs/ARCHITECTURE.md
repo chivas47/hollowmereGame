@@ -430,6 +430,7 @@ src/
     floorPatch.js     317: floorPatches, a painted floor laid inside the terrain sheet's edge in a map's patches (a farm layout's quarry)
     showArt.js        316: drawScreen, drawFilm, drawPoster, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
+    strand.js         337: where a beach's grass meets its sand (a map with `strand`): the edge of the tiles bent, a dark lip and tufts; strandShape (sand or grass at each px)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
     isle.js           274: the island's pictures from isle.png (ISLE_FRAMES, the code art it was made from): court, stone birds, fig, camp, perch, tide stones; 275: the jungle's plants, its falls' cliff (drawIsleCliff), the landing's old stones and the trader's stall (drawStand), ruins and trenches (DECOR_ART), the landing's old garden and the grass over the beach's edge (drawGround, on the map's ground), its sights (ISLE_CURIOS, shown by curios.js)
     jungle.js         275: PLANTS, the jungle's kinds, and growthOf(map, x, y), which one stands on a tree tile of a map with `palms`; lone(), whether it stands by itself

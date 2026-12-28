@@ -295,6 +295,7 @@ export const GAME_MODULES = [
   './render/scenery.js',
   './render/rails.js',
   './render/shore.js',
+  './render/strand.js',
   './render/sea.js',
   './render/ponds.js',
   './render/dunesLand.js',

@@ -229,7 +229,7 @@ v339 (roadmap 118a): the new game screen starts on Wide acres (64 x 48, `NEW_FAR
 | Hill quarry | Hill-top | 6 x 5 quarry floor | Up to 3 rocks a night, at most 10: stone 60%, copper 30%, iron 10% |
 | Wild farm | Wilderness | A few extra trees | 2 to 4 first-floor slimes after 8 pm (once a night, while you are on the farm) |
 | Four corners | Four Corners | Small pond, small quarry, a few trees | Fishing, 1 rock a night (cap 4), 2 stumps regrow each season |
-| Beach farm | Beach | Sand and a strip of sea on the east | Sea fishing; a supply crate washes up on 60% of mornings (cap 3): wood, stone, copper, iron, fiber or hardwood |
+| Beach farm | Beach | Sand and a strip of sea on the east | Sea fishing (337: the same fish as Saltreach Beach); a supply crate washes up on 60% of mornings (cap 3): wood, stone, copper, iron, fiber or hardwood |
 | Meadow farm | Meadowlands | All grass | Starts with the coop built, 2 hens and 14 feed |
 | Wide acres (v321) | Standard, large | 64 x 48 (eight times the open field; Stardew's Standard Farm is about twice it): the same homestead corner, two ponds (54 water tiles), six groves and six boulders on the wild land | Room: about ten times the open field's grass. Starts with six times the clutter (366 pieces against 61, besides the yard grass) |
 

@@ -25,6 +25,7 @@ import { skillLevel } from './skills.js';
 import { asFarmer } from './partner.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { MAPS } from '../data/maps.js';
 import { seasonIn } from '../data/weather.js';   // 271
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
@@ -47,6 +48,8 @@ export function legendHere(ice, water = 'pond') {
 }
 // v43: which water a map holds: the Wilds pond, the sea at the beach, the river in the forest, the mountain lake.
 export const WATERS = { crypt: 'cave', wilds: 'pond', beach: 'sea', forest: 'river', mountain: 'lake', grove: 'grove', sewer: 'sewer', desert: 'desert', island: 'sea', village: 'river', town: 'river', mere: 'mere' };   // v44: the mountain lake; v159: the village pond has the river's fish for now (Nuno, 75c)
+// 337: a map not listed holds a pond, or the sea if it has one (the Beach farm).
+export const waterOf = (mapId) => WATERS[mapId] || (MAPS[mapId]?.sea ? 'sea' : 'pond');
 function pickFish(ice, water = 'pond') {
   const S = me(), season = seasonIn(mapNow(), today().season), legend = legendHere(ice, water);
   if (legend && Math.random() < LEGEND_CHANCE) return legend;
@@ -162,7 +165,7 @@ addInteraction(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   const bait = baitOk() && S.bait && S.bag[S.bait] > 0 ? S.bait : null;
   if (bait) { S.bag[bait]--; if (!S.bag[bait]) notify(`That was your last ${ITEMS[bait].name.toLowerCase()}.`); }
   const wait = (1.5 + Math.random() * 2.5) * (bait ? BAIT[bait].wait : 1) * (tackle() === 'spinner' ? 0.75 : 1);
-  G.fishing = { phase: 'wait', t: wait, tx, ty, ice, bait, water: mapId === 'mine' ? G.mineWater || 'cave' : WATERS[mapId] || 'pond', p2: !!G.partnerActing };   // v368: the mine's water is the floor's (systems/mine.js)
+  G.fishing = { phase: 'wait', t: wait, tx, ty, ice, bait, water: mapId === 'mine' ? G.mineWater || 'cave' : waterOf(mapId), p2: !!G.partnerActing };   // v368: the mine's water is the floor's (systems/mine.js)
   G.lock = !G.partnerActing;   // the second farmer's line holds them instead (systems/partner.js)
   changed();
   return true;
