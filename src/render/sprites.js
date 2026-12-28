@@ -10,12 +10,13 @@ import { inSight } from './views.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
+import { tileRoll } from '../data/caveMood.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf } from '../data/people.js';
-import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 
 const FERT_DOT = { booster: '#c9b68e', booster2: '#e9b44c', booster3: '#b98ae0', tonic: '#86b86a', tonic2: '#5fd36a', mulch: '#a0805a', mulch2: '#7a5a3a' };
@@ -953,10 +954,17 @@ const DEBRIS_ART = {
   crate: (c, X, Y) => { r(c, X + 2, Y + 5, 12, 10, '#a5753f'); r(c, X + 2, Y + 5, 12, 1, '#c9955a'); r(c, X + 2, Y + 9, 12, 1, '#6e4626'); r(c, X + 7, Y + 5, 2, 10, '#6e4626'); r(c, X + 3, Y + 13, 3, 1, '#5fa8d3'); },
   alderstump: (c, X, Y) => { r(c, X + 4, Y + 9, 8, 6, '#7a5a3a'); r(c, X + 4, Y + 8, 8, 2, '#c9a06a'); r(c, X + 6, Y + 8, 4, 1, '#a07a4a');},
 };
-// v83: from the debris sheet once it has loaded, else drawn in code. v181: wash, the season's shift (SEASON_WASH).
-export function drawDebris(c, X, Y, kind, wash) {
-  const i = DEBRIS_SHEET.order.indexOf(kind);
-  if (i >= 0 && ready(DEBRIS_SHEET.sheet)) return frame(c, wash ? recoloured(DEBRIS_SHEET.sheet, wash) : sheet(DEBRIS_SHEET.sheet).img, i, DEBRIS_SHEET.size, X, Y);
+// 333: which of its kind's looks debris on tile (x, y) has: always the same one there.
+export const debrisLook = (kind, x, y) => Math.floor(tileRoll(x, y, 208) * (DEBRIS_SHEET.looks[kind] || 1));
+// v83: from the debris sheet once it has loaded, else drawn in code. (X, Y): its tile's corner on the map. season: its
+// colours (v181: SEASON_WASH), and snow on it in winter (333); none for an icon.
+export function drawDebris(c, X, Y, kind, season = null) {
+  const { sheet: name, size, order, winter } = DEBRIS_SHEET, i = order.indexOf(kind);
+  if (i >= 0 && ready(name)) {
+    const wash = SEASON_WASH[kind]?.[season], row = debrisLook(kind, Math.round(X / size), Math.round(Y / size)) + (season === 'Winter' ? winter : 0);
+    c.drawImage(wash ? recoloured(name, wash) : sheet(name).img, i * size, row * size, size, size, X, Y, size, size);
+    return;
+  }
   (DEBRIS_ART[kind] || DEBRIS_ART.stone)(c, X, Y);
 }
 

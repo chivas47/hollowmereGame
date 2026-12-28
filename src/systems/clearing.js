@@ -18,7 +18,7 @@ import { DEBRIS, ALDER, CREEP, START_CLUTTER, SWING, GRASS } from '../data/clear
 const TAP = { item: 'syrup', every: 8 };   // Stardew: a tapper on a maple fills in 9 days
 const tapNights = () => (has('tapper') ? 6 : TAP.every);   // v34: tapper
 import { farmPlan } from '../data/layouts.js';
-import { drawDebris, drawAlder, drawFence, drawGate, drawFloor, drawTap } from '../render/sprites.js';
+import { drawDebris, debrisLook, drawAlder, drawFence, drawGate, drawFloor, drawTap } from '../render/sprites.js';
 import { drawRock } from '../render/tiles.js';
 import { useEnergy, placeKey, parsePlaceKey } from './world.js';
 import { swingAt } from './effects.js';
@@ -31,7 +31,6 @@ import { inSight } from '../render/views.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { WIND, RUSTLE } from '../data/atmosphere.js';
-import { SEASON_WASH } from '../data/sprites.js';
 import { pickUp, tileFor } from './placeables.js';
 import { giantAt } from './giants.js';
 import { has } from './professions.js';
@@ -318,22 +317,21 @@ function builtHere(kinds) {
   return out;
 }
 const shows = (x, y, side = 1, up = 1) => inSight((x - side) * T, (y - up) * T, (x + 1 + side) * T, (y + 2) * T);
-const REST = { grass: (d, wash) => `grass|${wash?.to || ''}` };   // its picture standing still (render/sway.js)
-
-const washOf = (kind) => SEASON_WASH[kind]?.[today().season];   // v181: the season's colour shift, if any
+const restOf = (kind, x, y, season) => `${kind}|${season}|${debrisLook(kind, x, y)}`;   // its picture standing still (render/sway.js)
 
 // The farm's grass rustles as you walk into it (systems/rustle.js); it stays walkable, for the grazing animals.
 addRustle((mapId, x, y) => mapId === 'farm' && G.S.debris?.[`${x},${y}`]?.kind === 'grass');
 
 addLayer(9, (c) => {
+  const { season } = today();
   if (mapNow() === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
     const [x, y] = tileOfKey(k);
     if (!shows(x, y)) continue;
-    const wash = washOf(d.kind), r = d.kind === 'grass' && rustleOf('farm', x, y);
-    const draw = (g) => drawDebris(g, x * T, y * T, d.kind, wash);
-    if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw, REST.grass(d, wash));
-    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw, REST.grass(d, wash));   // v103
-    else drawDebris(c, x * T, y * T, d.kind, wash);
+    const r = d.kind === 'grass' && rustleOf('farm', x, y);
+    const draw = (g) => drawDebris(g, x * T, y * T, d.kind, season);
+    if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw, restOf('grass', x, y, season));
+    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw, restOf('grass', x, y, season));   // v103
+    else drawDebris(c, x * T, y * T, d.kind, season);
   }
   for (const e of builtHere(['floor'])) drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);
 });
@@ -376,14 +374,13 @@ addEntities(() => {
     if (walkable(d)) continue;
     const [x, y] = tileOfKey(k);
     if (!shows(x, y, 4, 4)) continue;   // an alder is tall and its shadow long
-    const wash = washOf(d.kind);
     const q = quarryRock(x, y, d.kind, season), tallRock = q && hasTallRock(q.look);
     const foot = tallRock ? DEBRIS_CASTERS.quarryrock : d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
     out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => tall(c, x, y, d.stage, (p) => { drawAlder(c, x * T, y * T, d.stage, season, p); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); })
       : d.kind === 'oldtree' ? (c) => tall(c, x, y, ALDER.stages, (p) => drawOldTree(c, x, y, season, p))
       : tallRock ? (c) => drawTallRock(c, x, y, q.look, q.tile)
       : d.kind === 'boulder' ? (c) => drawRock(c, x, y, { snow: bare })   // the same rock the layout drew
-        : (c) => drawDebris(c, x * T, y * T, d.kind, wash) });
+        : (c) => drawDebris(c, x * T, y * T, d.kind, season) });
   }
   return out;
 });

@@ -2,6 +2,7 @@
 // sewer trader. G.S.gates = { log, rubble, key }; G.S.groveStumps 'x,y' -> hp; G.S.trader = { day, bought, once }.
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
+import { today } from '../core/time.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
@@ -95,7 +96,7 @@ export function chopStump(x, y) {
   return true;
 }
 addInteraction(USE.stump, ({ tx, ty, mapId, item }) => mapId === 'grove' && item === 'axe' && chopStump(tx, ty));
-addLayer(11, (c) => { if (mapNow() !== 'grove') return; for (const k of Object.keys(G.S.groveStumps || {})) { const [x, y] = k.split(',').map(Number); drawDebris(c, x * T, y * T, 'stump'); } });
+addLayer(11, (c) => { if (mapNow() !== 'grove') return; for (const k of Object.keys(G.S.groveStumps || {})) { const [x, y] = k.split(',').map(Number); drawDebris(c, x * T, y * T, 'stump', today().season); } });
 
 // ---- The hot spring ----
 export function soak() {

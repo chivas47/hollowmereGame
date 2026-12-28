@@ -13,7 +13,6 @@ import { PROP_TILES } from '../data/scenery.js';
 import { NPCS } from '../data/npcs.js';
 import { scheduleFor } from '../data/schedules.js';
 import { drawForage, drawDebris } from '../render/sprites.js';
-import { SEASON_WASH } from '../data/sprites.js';
 import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
 import { has } from './professions.js';
@@ -147,7 +146,7 @@ addInteraction(USE.weed, ({ tx, ty, mapId, item }) => {
   return true;
 });
 
-addLayer(10, (c) => { if (mapNow() === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds', SEASON_WASH.weeds[today().season])); G.S.forage.forEach((f) => drawForage(c, f)); } });
+addLayer(10, (c) => { if (mapNow() === AREA) { (G.S.wildWeeds || []).forEach((w) => drawDebris(c, w.x * 16, w.y * 16, 'weeds', today().season)); G.S.forage.forEach((f) => drawForage(c, f)); } });
 
 addPrompt(USE.gather, ({ tx, ty, mapId }) => {   // v112: the HUD's prompt
   const f = mapId === AREA && G.S.forage.find((q) => q.x === tx && q.y === ty);
