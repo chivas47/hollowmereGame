@@ -13,7 +13,7 @@ import { ICE } from '../data/fish.js';
 import { underSky, seasonIn } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
-import { openWater, isPond, pondRipple } from '../render/ponds.js';   // 227
+import { openWater, isPond, pondRipple, flowOf, rocksOf } from '../render/ponds.js';   // 227
 import { seaRuns } from '../render/sea.js';   // 233
 import { r, rng } from '../render/pixel.js';
 import { TILE } from '../data/tiles.js';
@@ -92,7 +92,7 @@ function reflect(c, wd, t, calm) {
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
   const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : pondRipple(mapNow()) || PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
-  const n = light() ? 1 : WATER.ripples;
+  const n = light() ? 1 : WATER.ripples, flow = flowOf(mapNow());
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     if (!inSight(X - 4, Y, X + T + 4, Y + T)) continue;
@@ -100,6 +100,12 @@ function ripples(c, wd, t) {
       const ph = (t / WATER.period + tile.seed + i * 0.5) % 1, a = Math.sin(ph * Math.PI);   // fades in and out
       if (a < 0.15) continue;
       const k = (tile.seed * 7 + i * 5) | 0, len = 3 + (k % 3);
+      if (flow) {   // 335: a streak carried along by the stream, in another line each time
+        const lane = ((Math.floor(t / WATER.period + tile.seed + i * 0.5) * 7 + k) * 5) % T, go = Math.round((ph - 0.5) * WATER.period * WATER.stream), [fx, fy] = flow;
+        const x = X + (fx ? 3 + fx * go : lane), y = Y + (fy ? 3 + fy * go : lane);
+        if (MAPS[mapNow()].grid[Math.floor(y / T)]?.[Math.floor(x / T)] !== TILE.water) continue;   // under a bridge, or off the map
+        c.globalAlpha = a * 0.75; r(c, x, y, fx ? len + 4 : 1, fy ? len + 4 : 1, ink); continue;
+      }
       const x = X + 2 + ((k * 3) % (T - len - 4)) + Math.round(Math.sin(t * 0.9 + tile.seed) * WATER.drift);
       c.globalAlpha = a * 0.8; r(c, x, Y + 3 + ((k * 5 + i * 6) % 10), len, 1, ink);
     }
@@ -107,6 +113,18 @@ function ripples(c, wd, t) {
       const g = Math.sin(t * 3 + tile.seed * 5);
       if (g > 0.6) { c.globalAlpha = (g - 0.6) * 2.5; const gx = X + 4 + ((tile.seed * 3) | 0) % 8, gy = Y + 4 + ((tile.seed * 11) | 0) % 8; r(c, gx, gy, 1, 1, '#ffffff'); r(c, gx - 1, gy, 3, 1, 'rgba(255,255,255,.5)'); r(c, gx, gy - 1, 1, 3, 'rgba(255,255,255,.5)'); }
     }
+  }
+  c.globalAlpha = 1;
+}
+
+// 335: the wake below a rock in a stream: two lines of foam, never still.
+function wakes(c, t) {
+  const flow = flowOf(mapNow()); if (!flow) return;
+  const [fx, fy] = flow;
+  for (const [x, y, a] of rocksOf(mapNow())) if (inSight(x - 20, y - 20, x + 20, y + 20)) for (const side of [-1, 1]) for (let k = 0; k < 9; k++) {
+    if ((((k - Math.floor(t * WATER.stream)) % 5) + 5) % 5 > 2) continue;
+    const on = a + k, off = side * Math.round(a * 0.55 + k * 0.22);
+    c.globalAlpha = 0.75 * (1 - k / 10); r(c, Math.round(x + fx * on + fy * off), Math.round(y + fy * on + fx * off + 1), 1, 1, '#e8f4f8');
   }
   c.globalAlpha = 1;
 }
@@ -137,7 +155,7 @@ addLayer(6, (c) => {
   const t = performance.now() / 1000, calm = still();
   if (!light()) reflect(c, wd, t, calm);
   if (round()) { c.save(); c.clip(pathOf(wd)); }   // 227: nothing ripples over a round bank
-  if (!calm) ripples(c, wd, t);
+  if (!calm) { ripples(c, wd, t); wakes(c, t); }
   drawRings(c);
   if (round()) c.restore();
 });

@@ -1,6 +1,7 @@
 // 227: the ponds of the open country (a map's `ponds`, a look below), drawn whole over a map's background: any outline of
 // water tiles, its steps smoothed into round banks, pale at the rim and deep in the middle, with stones, rushes and lily
-// pads. A pond is water that does not run off the map, so the island's sea keeps its own edge (render/shore.js). What is
+// pads. A pond is water that does not run off the map, so the island's sea keeps its own edge (render/shore.js). 335: a
+// look with `flow` is running water, which may: a river, its banks wandering, rocks standing in it. What is
 // water to the rules is still the tiles; systems/water.js keeps its ripples inside the round shape.
 import { T } from '../core/constants.js';
 import { drain } from '../core/slices.js';
@@ -23,6 +24,9 @@ const LOOKS = {
   mere: { stones: 0.16, tufts: 0.3, pads: 0.08 },   // 228
   park: { stones: 0.5, tufts: 0.12, pads: 0.16 },
   green: { stones: 0.2, tufts: 0.25, pads: 0.1 },
+  // 335: running water. flow: which way [x, y] it carries what floats on it (systems/water.js); rocks: how many of its tiles
+  // may have one; cold: its water in winter, when only its edges freeze.
+  river: { stones: 0.26, tufts: 0.4, pads: 0, flow: [1, 0], rocks: 0.3, cold: ['#e2eef4', '#a9cbdd', '#76a5c3', '#5c8fb2', '#4e81a6'] },
   // 314: black water, in its own tones all year (ripple: what moves on it): the Fen's peat, and the pools Mournfield's graves sank in
   fen: { stones: 0.04, tufts: 0.6, pads: 0.14, ripple: '#5f8478', tones: { bank: ['#4d4a30', '#2b2c1e'], water: ['#3d5a4e', '#29443d', '#1d3431', '#162928', '#112120'], stone: ['#39443c', '#566254', '#75806a', '#98a284'], blades: ['#3a5a2c', '#5c7a38', '#86a04c'] } },
   grave: { stones: 0.4, tufts: 0.4, pads: 0, ripple: '#6f8890', tones: { bank: ['#55513f', '#302f2a'], water: ['#50656a', '#384e55', '#2a3f47', '#20333b', '#1a2a32'], stone: ['#3e4248', '#5e6468', '#82888a', '#aeb2ae'], blades: ['#5c5c34', '#82804a', '#aca468'] } },
@@ -36,7 +40,7 @@ const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners a
 // 228: a dock and a footbridge stand in a pond, which runs on under them. 314: so does a tussock, there or sunk.
 const OVER = new Set([PIER, FOOTBRIDGE, TUSSOCK]), wetTile = (t) => t === TILE.water || OVER.has(t);
 // The ponds of a grid, each a list of its tiles (those under a dock or a bridge too): water that never reaches the map's edge.
-export function pondsIn(grid) {
+export function pondsIn(grid, running = false) {
   const seen = new Set(), out = [];
   grid.forEach((row, y) => [...row].forEach((t, x) => {
     if (t !== TILE.water || seen.has(`${x},${y}`)) return;
@@ -45,42 +49,67 @@ export function pondsIn(grid) {
       if (!a || !b || a === row.length - 1 || b === grid.length - 1) edge = true;
       for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (wetTile(grid[j]?.[i]) && !seen.has(`${i},${j}`)) { seen.add(`${i},${j}`); list.push([i, j]); }
     }
-    if (!edge) out.push(list);
+    if (!edge || running) out.push(list);
   }));
   return out;
 }
 
 export const pondRipple = (mapId) => LOOKS[MAPS[mapId]?.ponds]?.ripple;   // 314: what drifts on black water, or undefined
 
+// 335: how far a river's bank strays into it at a spot of the map, its two sides each their own way: long bends, short
+// ones, a nibble. Never 3 px out over the ground you walk on, nor in as far as a line is cast (tests/pond-banks.test.mjs).
+const wander = (x, y) => Math.sin(x * 0.041 + y * 0.08 + 4.8) * 0.1 + Math.sin(x * 0.093 - y * 0.07 + 1.7) * 0.05 + Math.sin(x * 0.27 + y * 0.19) * 0.025;
 // One pond's round shape: { x, y, w, h (px on the map), depth (px in from the bank; 0 on land) }. Water a waterfall pours
 // through keeps its straight sides.
-export function pondShape(tiles, falls = []) {
+export function pondShape(tiles, falls = [], run = null) {   // run: { w, h }, the map's size in tiles, for running water: it goes on past the map's edge
   const xs = tiles.map((t) => t[0]), ys = tiles.map((t) => t[1]), X = Math.min(...xs) * T - PAD, Y = Math.min(...ys) * T - PAD;
   const w = (Math.max(...xs) + 1) * T + PAD - X, h = (Math.max(...ys) + 1) * T + PAD - Y, on = new Set(tiles.map(([x, y]) => `${x},${y}`));
   const poured = (x, y) => falls.some((f) => x >= f.x && x < f.x + f.w && y < f.y + f.h);
+  const held = (v, n) => (n ? Math.max(0, Math.min(n - 1, v)) : v);
   let m = new Float32Array(w * h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = Math.floor((X + i) / T), y = Math.floor((Y + j) / T); m[j * w + i] = on.has(`${x},${y}`) || poured(x, y) ? 1 : 0; }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = held(Math.floor((X + i) / T), run?.w), y = held(Math.floor((Y + j) / T), run?.h); m[j * w + i] = on.has(`${x},${y}`) || poured(x, y) ? 1 : 0; }
   m = smooth(m, w, h, ROUND);
   const wet = (i, j) => {
     const px = X + i, py = Y + j, x = Math.floor(px / T), y = Math.floor(py / T);
     if (poured(x, y)) return on.has(`${x},${y}`);
+    if (run) return m[j * w + i] > 0.56 + wander(px, py);
     return m[j * w + i] > 0.5 + Math.sin(px * 0.31 + py * 0.17) * 0.035 + Math.sin(px * 0.13 - py * 0.29) * 0.035;   // never quite straight
   };
   const depth = distances(w, h, (i, j) => !wet(i, j));
   return { x: X, y: Y, w, h, depth };
 }
 
+// 335: the rocks standing in running water: [x, y, half width] on the map, clear of its banks and of a bridge, and between
+// two tiles: a line is cast at the middle of one (systems/fishing.js).
+function rocksIn(s, share, grid) {
+  const R = rng(s.tiles.length * 31 + 9), out = [];
+  for (const [x, y] of s.tiles) {
+    const px = x * T - 1 + ((R() * 3) | 0), py = y * T + 3 + ((R() * 10) | 0), a = 2.6 + R() * 2.2, lucky = R() < share;
+    if (!lucky || s.depth[(py - s.y) * s.w + px - s.x] < a + 3 || out.some(([i, j]) => Math.hypot(i - px, j - py) < 26)) continue;
+    if (x < 2 || x > grid[0].length - 3 || [-2, -1, 0, 1, 2].some((k) => OVER.has(grid[y][x + k]))) continue;
+    out.push([px, py, a]);
+  }
+  return out;
+}
+export const flowOf = (mapId) => LOOKS[MAPS[mapId]?.ponds]?.flow || null;
+export const rocksOf = (mapId) => shapesOf(mapId).flatMap((s) => s.rocks || []);
+
 const shapes = new Map();   // map id -> its ponds' shapes (their tiles never change)
 export const shapesOf = (mapId) => shapes.get(mapId) || drain(shapeSteps(mapId));
 function* shapeSteps(mapId) {   // 307: a pond at a time (core/slices.js)
   if (shapes.has(mapId)) return shapes.get(mapId);
   const list = [];
-  for (const tiles of MAPS[mapId]?.ponds ? tilesOf(mapId) : []) { list.push({ tiles, ...pondShape(tiles, WATERFALLS[mapId]) }); yield; }
+  const look = LOOKS[MAPS[mapId]?.ponds], g = MAPS[mapId]?.grid;
+  for (const tiles of look ? tilesOf(mapId) : []) {
+    const s = { tiles, ...pondShape(tiles, WATERFALLS[mapId], look.flow && { w: g[0].length, h: g.length }) };
+    if (look.rocks) s.rocks = rocksIn(s, look.rocks, g);
+    list.push(s); yield;
+  }
   if (!shapes.has(mapId)) shapes.set(mapId, list);   // asked for meanwhile: the one already handed out stays
   return shapes.get(mapId);
 }
 const ponds = new Map();   // map id -> its ponds, each a list of tiles
-const tilesOf = (mapId) => { if (!ponds.has(mapId)) ponds.set(mapId, pondsIn(MAPS[mapId].grid)); return ponds.get(mapId); };
+const tilesOf = (mapId) => { if (!ponds.has(mapId)) ponds.set(mapId, pondsIn(MAPS[mapId].grid, !!LOOKS[MAPS[mapId].ponds].flow)); return ponds.get(mapId); };
 const covered = new Map();
 export function isPond(mapId, x, y) {
   if (!MAPS[mapId]?.ponds) return false;
@@ -95,26 +124,32 @@ export function openWater(mapId) {
   const row = (x0, x1, y, wet) => { for (let x = x0, from = -1; x <= x1; x++) { const w = x < x1 && wet(x, y); if (w && from < 0) from = x; if (!w && from >= 0) { out.push([from, y, x - from]); from = -1; } } };
   if (map?.pool) {
     for (const tiles of pondsIn(map.grid)) for (const [x, y] of tiles) { const deep = poolDepth(map, x, y); for (let j = 0; j < T; j++) row(x * T, (x + 1) * T, y * T + j, (a, b) => deep(a, b) >= 0.9); }
-  } else for (const s of shapesOf(mapId)) for (let j = 0; j < s.h; j++) row(s.x, s.x + s.w, s.y + j, (a, b) => s.depth[j * s.w + a - s.x] > 1.5 && !OVER.has(map.grid[Math.floor(b / T)][Math.floor(a / T)]));
+  } else for (const s of shapesOf(mapId)) for (let j = 0; j < s.h; j++) row(s.x, s.x + s.w, s.y + j, (a, b) => s.depth[j * s.w + a - s.x] > 1.5 && !s.rocks?.some(([x, y, w]) => ((a - x) / w) ** 2 + ((b - y) / (w * 0.75)) ** 2 <= 1) && !OVER.has(map.grid[Math.floor(b / T)][Math.floor(a / T)]));
   return out;
 }
 
 function drawPond(s, mapId, season) {
-  const look = LOOKS[MAPS[mapId].ponds], c = look.tones ? { ...look.tones, ...(season === 'Winter' ? { bank: COLD.bank, stone: COLD.stone, blades: COLD.blades } : {}) } : season === 'Winter' ? COLD : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
+  const look = LOOKS[MAPS[mapId].ponds], c = look.tones ? { ...look.tones, ...(season === 'Winter' ? { bank: COLD.bank, stone: COLD.stone, blades: COLD.blades } : {}) } : season === 'Winter' ? { ...COLD, water: look.cold || COLD.water } : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
   const b = new Brush(s.w, s.h), d = (i, j) => (i < 0 || j < 0 || i >= s.w || j >= s.h ? 0 : s.depth[j * s.w + i]), R = rng(s.x * 7 + s.y * 13 + 5), edge = [];
   const falls = (i, reach) => (WATERFALLS[mapId] || []).some((f) => s.x + i > f.x * T - reach && s.x + i < (f.x + f.w) * T + reach);
   for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
     const v = d(i, j); if (!v) continue;
     const wave = Math.sin((s.x + i) * 0.11 + (s.y + j) * 0.05) * 0.8 + Math.sin((s.x + i) * 0.043 - (s.y + j) * 0.09) * 1.2;
     if (v <= 1.5) { b.dot(i, j, c.bank[0]); if (!falls(i, 10)) edge.push([i, j]); continue; }
-    if (!d(i, j - 4)) { b.dot(i, j, c.bank[1]); continue; }   // the far bank shows its face
+    if (!d(i, j - (look.flow ? 3 : 4))) { b.dot(i, j, c.bank[1]); continue; }   // the far bank shows its face
     const e = v + wave * Math.min(1, v / 8) + ((i + j) % 2 ? 0.7 : -0.7), k = STEPS.findIndex((to) => e < to);
     b.dot(i, j, c.water[k < 0 ? STEPS.length : k]);
   }
   for (const [x, y] of s.tiles) {
     const i = x * T - s.x + ((R() * 10) | 0), j = y * T - s.y + 3 + ((R() * 10) | 0);
-    if (d(i, j) > 7 && d(i + 4, j) > 7) b.r(i, j, 4, 1, c.water[1]);   // a glint
+    if (!look.flow && d(i, j) > 7 && d(i + 4, j) > 7) b.r(i, j, 4, 1, c.water[1]);   // a glint
     if (R() < look.pads && season !== 'Winter' && d(i, j) > 6 && d(i, j) < 22) b.r(i - 1, j + 1, 5, 3, '#4f8a3e').r(i, j, 3, 1, '#6aa84e').r(i - 1, j + 2, 1, 1, c.water[2]).r(i, j + 4, 3, 1, '#35662f').dot(i + 2, j, '#f2d6e4');
+  }
+  for (const [x, y, a] of s.rocks || []) {   // 335: dark under the water at its foot, foam where the stream meets it
+    const i = x - s.x, j = y - s.y, [fx, fy] = look.flow;
+    b.ball(i, j + 1.5, a + 1, a * 0.7 + 0.6, [c.water[4]]);
+    b.ball(i - fx, j + 0.6 - fy, a + 0.6, a * 0.75, ['#e8f4f8']);
+    b.ball(i, j, a, a * 0.75, c.stone);
   }
   // stones in the bank and rushes growing from it, only where grass meets the water
   const hole = ICE[mapId], done = [];

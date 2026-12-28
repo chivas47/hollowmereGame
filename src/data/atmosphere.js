@@ -134,6 +134,7 @@ export const CRACKLE_RANGE = 7;
 // People, animals and trees standing at the bank are mirrored into it at REFLECT alpha, wobbling WOBBLE pixels.
 // The frozen pond (data/fish.js ICE_HOLE) stays still in winter and only mirrors.
 export const WATER = {
+  stream: 9,   // 335: px a second running water carries what floats on it
   ripples: 2, period: 3.2, drift: 2,
   glints: 6, glintFrom: 8 * 60, glintTo: 18 * 60,
   rings: { perSecond: 14, life: 0.6, max: 40 },
