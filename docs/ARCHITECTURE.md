@@ -399,7 +399,7 @@ src/
     lairArt.js        263, 272: a guardian's room: drawPiece() (its piece from lair.png by how ready it is), drawChain() (a chain link by link, sagging or taut), drawMark() (telegraphed ground; LOOKS: each kind's warning, blow and what stays, from lair-fx.png), the seal, how a boss stands. Not the bosses: guardianArt.js
     thicket.js        272: the Duskmarch's dead trees and weeds: thicketAt() (which picture a tile stands up; weeds in patches of a kind), drawThicket() from thicket.png, the ground at their feet; systems/duskmarch.js adds them as entities
     woods.js          281: treeAt(map, mapId, x, y), which tree stands on a tree tile (data/woods.js) and how tall it may be there: low with open ground behind it, tall only deep in; loneTree(), drawTree() from woods.png, drawWoodFloor(); 304: standCell() (a cell of any sheet laid out like it: alders, fruit trees), oldTreeAt() and drawOldTree() (the farm's old trees)
-    hedges.js         342: every clipped hedge, village, town and maze: hedgeAt(), paintHedge() (joined and rounded by its neighbours, leaves laid in the world so no seam shows), hedgeRow(); LIFT, how high it stands
+    hedges.js         342: every clipped hedge, village, town and maze: hedgeAt(), paintHedge() (joined and rounded by its neighbours, leaves laid in the world so no seam shows), hedgeRow(); hedgeSize(), how high it stands on a map
     seeThrough.js     304: over(), which draws a tree see-through while somebody stands behind it; addBehind(fn) says who (systems/growth.js)
     graveyard.js      204, 272: Mournfield's ground (plots, paving and its broken edges, railings that join) baked with the map, and drawStanding(): all that stands in it, from graveyard.png, a tile wide and up to three tall
     sprites.js        per-frame art: soil, crops, forage, people, chickens, slimes, fruit trees, giant crops, effects; v349 CODE_ART, the creatures drawn in code by name (a kind's sheet entry names its own); walkSink(moving, walkT, look), how far a walking body is down this step: a pose shown walking (umbrella, hat held) bobs its top with the legs; drawEmote/drawBubble lift (over an umbrella's canopy); 181b2: a look's reach bands (data/people.js personParts().over, a hand raised to the head on the 16 x 32 sheet) drawn after the head at the body's place
@@ -704,7 +704,6 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 21 | lively.js | Sprinklers spraying for the first 40 minutes of a dry morning (v302) |
 | 30 | festivals.js | Bunting on festival days |
 | 31 | festivalSet.js | Lanterns on the bunting (340) |
-| 52 | festivalSet.js | The maze's lanterns and carved pumpkins (340) |
 | under 50 | nobody | Not for anything on a building: the building is drawn after it, among the people. Use `onBuilding()` (render/buildings.js, 271), as the hall's boards, the fountain, the pond's fish, the mailbox and the shutters do |
 | 40 | atmosphere.js | Birds |
 | (entities) | player (with the tool in hand, v74), npcs, coop, barn, monsters, treasure (lit bombs), guild (Warden Hale), trees, giants, clearing, house (furniture) | y-sorted characters, fruit trees, giant crops, debris, alders, fences, gates |

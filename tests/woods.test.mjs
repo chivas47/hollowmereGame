@@ -1,13 +1,14 @@
 // Roadmap 281: the trees on every outdoor map's tree tiles: each is drawn once, has a picture, and hides nobody.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { T } from '../src/core/constants.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { TILE } from '../src/data/tiles.js';
 import { WOODS } from '../src/data/woods.js';
 import { WOODS_SHEET } from '../src/data/sprites.js';
 import { coveredTiles } from '../src/render/buildings.js';
 import { treeAt, loneTree } from '../src/render/woods.js';
-import { hedgeAt, paintHedge, LIFT } from '../src/render/hedges.js';
+import { hedgeAt, paintHedge, hedgeSize } from '../src/render/hedges.js';
 import { Brush } from '../src/render/brush.js';
 import { growthOn } from '../src/systems/growth.js';
 import { eldersOf } from '../src/systems/elders.js';
@@ -56,6 +57,8 @@ test('342: every hedge tile stands once, on every map and all through the maze',
 });
 
 test('342: a hedge joins its neighbours without a gap, ends rounded, and stays on its own ground', () => {
+  const { lift } = hedgeSize('village');
+  assert.ok(T - hedgeSize('maze').lip >= 2 * (T - hedgeSize('village').lip), 'the maze stands tall');
   const draw = (set, season) => {   // the tiles of a small plan, drawn as a map's rows are
     const b = new Brush(80, 80), at = (x, y) => set.some(([a, c]) => a === x && c === y);
     for (const [x, y] of [...set].sort((p, q) => p[1] - q[1])) paintHedge(b, x, y, (a, c) => at(x + a, y + c), season, 0, 0);
@@ -63,9 +66,9 @@ test('342: a hedge joins its neighbours without a gap, ends rounded, and stays o
   };
   for (const season of ['Spring', 'Summer', 'Autumn', 'Winter']) {
     const b = draw([[1, 1], [2, 1], [3, 1], [1, 2], [1, 3]], season);
-    for (let y = 16 - LIFT + 3; y < 30; y++) for (let x = 20; x < 60; x++) assert.ok(b.at(x, y), `${season}: a gap at ${x},${y}`);
+    for (let y = 16 - lift + 3; y < 30; y++) for (let x = 20; x < 60; x++) assert.ok(b.at(x, y), `${season}: a gap at ${x},${y}`);
     for (let y = 20; y < 60; y++) for (let x = 20; x < 28; x++) assert.ok(b.at(x, y), `${season}: a gap at ${x},${y}`);
-    assert.ok(!b.at(16, 16 - LIFT) && !b.at(63, 16 - LIFT), 'corners rounded');
-    for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) if (b.at(x, y)) assert.ok(x >= 16 && x < 64 && y >= 16 - LIFT && y < 64, `${x},${y}`);
+    assert.ok(!b.at(16, 16 - lift) && !b.at(63, 16 - lift), 'corners rounded');
+    for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) if (b.at(x, y)) assert.ok(x >= 16 && x < 64 && y >= 16 - lift && y < 64, `${x},${y}`);
   }
 });

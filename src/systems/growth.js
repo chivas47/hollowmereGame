@@ -14,7 +14,7 @@ import { ISLE_SHEET, WOODS_SHEET } from '../data/sprites.js';
 import { lone, growthOf } from '../render/jungle.js';
 import { drawGrowth, drawDecor, ISLE_FRAMES, DECOR_ART } from '../render/isle.js';
 import { drawTree, loneTree, treeAt } from '../render/woods.js';
-import { hedgeAt, hedgeRow, LIFT } from '../render/hedges.js';
+import { hedgeAt, hedgeRow, hedgeSize } from '../render/hedges.js';
 import { coveredTiles } from '../render/buildings.js';
 import { ready } from '../render/sheets.js';
 import { visible, views } from '../render/views.js';
@@ -79,7 +79,7 @@ addEntities(() => {
     } });
   }
   for (const y of hedges.keys()) {
-    if (y * T + T < v.y || y * T - LIFT > v.y + v.h) continue;
+    if (y * T + T < v.y || y * T - hedgeSize(id).lift > v.y + v.h) continue;
     out.push({ y: y * T + 12, draw: (c) => { const s = clippedRow(id, y, season); c.drawImage(s.cv, s.x, s.y); } });
   }
   for (const [x, y] of single) if (near(v, x, y)) {

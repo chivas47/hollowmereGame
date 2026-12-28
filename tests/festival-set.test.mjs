@@ -7,7 +7,7 @@ import { newState } from '../src/core/state.js';
 import { emit, on } from '../src/core/events.js';
 import { dateParts } from '../src/core/time.js';
 import { runInteractions } from '../src/core/registry.js';
-import { MAPS, SOLID } from '../src/data/maps.js';
+import { MAPS, SOLID, MAZE } from '../src/data/maps.js';
 import { TILE } from '../src/data/tiles.js';
 import { FESTIVALS, hoursOf } from '../src/data/festivals.js';
 import { FESTIVAL_SETS, PIECE_WORDS, SET_TABLE } from '../src/data/festivalSet.js';
@@ -86,4 +86,13 @@ test('lanterns hang where the words say so, and the maze is lit', () => {
   assert.ok(m.lanterns.length >= 10 && m.pumpkins.length >= 3);
   assert.equal(festivalLights().length, m.lanterns.length + m.pumpkins.length);
   go(2); assert.deepEqual(festivalLights(), []);
+});
+
+test('342: the maze is one piece, its hedges leave every way open to see, and every fixture stands on open ground', () => {
+  const m = MAPS.maze.grid, open = (x, y) => m[y]?.[x] !== undefined && !SOLID.has(m[y][x]), seen = new Set([`${MAZE.start.x},${MAZE.start.y}`]), q = [[MAZE.start.x, MAZE.start.y]];
+  for (const [x, y] of q) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (open(x + a, y + b) && !seen.has(`${x + a},${y + b}`)) { seen.add(`${x + a},${y + b}`); q.push([x + a, y + b]); }
+  m.forEach((row, y) => row.forEach((t, x) => { if (open(x, y)) assert.ok(seen.has(`${x},${y}`), `${x},${y} is cut off`); }));
+  assert.equal(m[MAZE.prize.y][MAZE.prize.x], TILE.chest); assert.ok([[1, 0], [-1, 0], [0, 1]].some(([a, b]) => seen.has(`${MAZE.prize.x + a},${MAZE.prize.y + b}`)));
+  m.forEach((row, y) => row.forEach((t, x) => { if (open(x, y) && !open(x, y + 1) && m[y + 1]) assert.ok(open(x, y - 1) || m[y - 1][x] === TILE.chest, `${x},${y}: a way one tile deep behind a hedge`); }));
+  for (const f of [...mazeSet().lanterns, ...mazeSet().pumpkins]) assert.ok(open(Math.floor(f.x / 16), Math.floor(f.y / 16)) && !open(Math.floor(f.x / 16), Math.floor(f.y / 16) - 1));
 });

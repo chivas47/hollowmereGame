@@ -471,9 +471,11 @@ const ART = {
     r(c, X + 5, Y + 7, W - 12, 1, sh(a, 0.6)); r(c, X + 6, Y + 8, W - 14, 1, sh(a, 0.6));   // engraving
     for (const [sx, sy] of [[3, 5], [W - 4, 5], [3, 10], [W - 4, 10]]) r(c, X + sx, Y + sy, 1, 1, '#e9c46a');
   },
-  // v299: a hanging lantern: a ring and cap, glass panes with a frame between them, a flame flickering inside
+  // v299: a hanging lantern: a ring and cap, glass panes with a frame between them, a flame flickering inside; 342: from an iron arm on a board on the wall
   lantern: (c, X, Y, W, H, a, b) => {
-    const ak = sh(a, 0.6), f = blink(240, 2);
+    const ak = sh(a, 0.6), f = blink(240, 2), iron = '#2b2f36', shine = '#6b727d';
+    r(c, X, Y - 2, 4, 11, '#3f2817'); r(c, X, Y - 2, 3, 10, '#7a4f2c'); r(c, X, Y - 2, 1, 10, '#9a6a3e'); r(c, X + 1, Y - 1, 1, 1, shine); r(c, X + 1, Y + 6, 1, 1, shine);   // the board, its nails
+    r(c, X + 3, Y - 1, 6, 1, shine); r(c, X + 3, Y, 6, 1, iron); r(c, X + 3, Y + 3, 1, 1, iron); r(c, X + 4, Y + 2, 1, 1, iron); r(c, X + 5, Y + 1, 1, 1, iron);   // the arm and its stay
     r(c, X + 7, Y + 1, 2, 1, ak); r(c, X + 6, Y + 2, 4, 2, ak); r(c, X + 6, Y + 2, 4, 1, sh(a, 1.25));   // ring, cap
     r(c, X + 5, Y + 4, 6, 9, ak); r(c, X + 6, Y + 5, 4, 7, b); r(c, X + 6, Y + 5, 1, 6, 'rgba(255,255,255,.35)');   // the glass
     r(c, X + 7 + (f ? 1 : 0), Y + 7, 1, 2, '#ffd46a'); r(c, X + 7, Y + 9, 2, 2, '#e8862a'); r(c, X + 8 - (f ? 1 : 0), Y + 6, 1, 1, '#fff3c4');   // flame
