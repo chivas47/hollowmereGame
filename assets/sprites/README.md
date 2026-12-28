@@ -294,9 +294,15 @@ Crafted objects. Frames are 16 x 48 (300) with the object's tile in the bottom 1
 - **wall** (right): the 16 corner tiles laid over the floor on `X` tiles, plus four full tiles. Draw a rock face on edges that face down; the pixels under a face carry its see-through shadow onto the floor.
 - Built by `tools/sprites/terrain.py` from `CAVE_COLS` in `src/render/tiles.js`, with each theme's own touch on the floor (sand ripples, ember and peak glowing cracks, sewer moss).
 
-## wallpapers.png, floors.png
+## wallpapers.png, floors.png, beams.png
 
-192 x 16 each. One 16 x 16 swatch per wallpaper and per floor, in the order of `WALLPAPERS` and `FLOORS` in `src/data/furniture.js`. Each repeats edge to edge. A wallpaper swatch is a whole wall face: the paper on rows 0 to 12, a skirting board on rows 13 to 15. Built by `tools/sprites/rooms.py`, which reads the catalogue from `src/data/furniture.js`: a new wallpaper or floor with one of the existing patterns gets its swatch by running it again.
+A room's walls and floor (roadmap 332), drawn by `src/render/roomShell.js`. Paint over them, keep the canvas size, run `tools/sprites/build_art.py`.
+
+- `wallpapers.png`, 768 x 48: 64 px across per wallpaper, in the order of `WALLPAPERS` in `src/data/furniture.js`. Rows 0 to 31 are a wall two tiles high, from the ceiling to its skirting board; rows 32 to 47 are a wall one tile high. Each repeats side to side.
+- `floors.png`, 768 x 64: 64 x 64 per floor, in the order of `FLOORS`. Each repeats on all sides. The walls' shade on the floor is laid by the game.
+- `beams.png`, 128 x 64: the timber of the walls. A beam lying across (0, 0, 64 x 16) and one lying up and down (64, 0, 16 x 64), both repeating along their length; then the edges and inner corners laid over them (8 x 8 each, down from (80, 0)), the end of a wall between two rooms (96, 0), a doorway's two posts, the strips where two floors meet, and the way out with its mat (112, 48). `BEAMS_SHEET` in `src/data/sprites.js` has every place.
+
+`tools/sprites/rooms.py` drew them and keeps what you have painted. A new wallpaper or floor with one of the existing patterns is drawn beside the rest by running it again.
 
 ## buildings.png, buildings-winter.png, buildings-night.png
 
@@ -432,7 +438,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | terrain-*.png | Hollowmere Farm (original, v85, colours from the season palettes; redrawn v204) | same as the game |
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |
 | cave-*.png | Hollowmere Farm (original, v87, colours from the cave themes; redrawn v221) | same as the game |
-| wallpapers.png, floors.png | Hollowmere Farm (original, v87; redrawn v220) | same as the game |
+| wallpapers.png, floors.png, beams.png | Hollowmere Farm (original, v87; redrawn v220, 332) | same as the game |
 | buildings.png, buildings-winter.png, buildings-night.png | Hollowmere Farm (original, v88; redrawn v201 to v203; homes 271; shops 303) | same as the game |
 | props.png | Hollowmere Farm (original, v89; redrawn v212) | same as the game |
 | woods.png | Hollowmere Farm (original, roadmap 281) | same as the game |

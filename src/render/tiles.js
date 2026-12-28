@@ -9,7 +9,7 @@ import { POOL } from '../data/floors.js';
 import { SAND, SINKING, SINKHOLE, TOMB, FLOOD } from '../data/sunken.js';
 import { COOLED, VENT_GRATE, LEDGE, FUMAROLE } from '../data/climbs.js';
 import { SHRINE } from '../data/books.js';
-import { DECOR_SHEETS, PROPS_SHEET, SCENERY_SHEET, PIECES_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
+import { PROPS_SHEET, SCENERY_SHEET, PIECES_SHEET, GREENHOUSE_SHEET, VARIANTS_SHEET, DUSK_SHEET, RANCH_FENCE_SHEET } from '../data/sprites.js';
 import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { RANCH_PEN } from '../data/ranch.js';
@@ -955,7 +955,7 @@ export function drawSand(g, x, y, p) {
   for (let i = 0; i < 5; i++) r(g, X + (R() * 15 | 0), Y + (R() * 15 | 0), 1, 1, R() < 0.5 ? '#cdb77f' : '#f0e2b8');
 }
 
-// ---- The farmhouse inside (v24). decor: { wall, floor } indexes into WALLPAPERS and FLOORS. ----
+// ---- A room's walls and floor in code (v24), until its sheets have loaded (332: render/roomShell.js). decor: { wall, floor } indexes into WALLPAPERS and FLOORS. ----
 function pattern(g, X, Y, d, wall) {
   r(g, X, Y, T, T, d.base);
   const a = d.accent;
@@ -973,15 +973,13 @@ export function drawHouseTile(g, x, y, t, below, walls, floors, decor) {
   const X = x * T, Y = y * T;
   if (t === TILE.outside) { r(g, X, Y, T, T, '#14100c'); return; }
   if (ON_WALL.has(t)) {   // v47: the phone hangs on a wall face (v172: and the attic ladder)
-    if (below && !ON_WALL.has(below) && below !== TILE.outside) {   // v299: what hangs on a wall is wall, so the top above it stays a top   // the wall's face (v87: from the wallpaper sheet once it has loaded)
-      if (ready(DECOR_SHEETS.walls)) return g.drawImage(sheet(DECOR_SHEETS.walls).img, (walls[decor.wall] ? decor.wall : 0) * T, 0, T, T, X, Y, T, T);
+    if (below && !ON_WALL.has(below) && below !== TILE.outside) {   // v299: what hangs on a wall is wall, so the top above it stays a top   // the wall's face
       pattern(g, X, Y, walls[decor.wall] || walls[0], true); r(g, X, Y + 14, T, 2, '#3f3226'); return;
     }
     r(g, X, Y, T, T, '#4a3828'); r(g, X, Y, T, 1, '#5c4632'); r(g, X, Y + 15, T, 1, '#2b2018');   // wall tops
     return;
   }
-  if (ready(DECOR_SHEETS.floors)) g.drawImage(sheet(DECOR_SHEETS.floors).img, (floors[decor.floor] ? decor.floor : 0) * T, 0, T, T, X, Y, T, T);   // v87
-  else pattern(g, X, Y, floors[decor.floor] || floors[0], false);
+  pattern(g, X, Y, floors[decor.floor] || floors[0], false);
   if (t === TILE.exit) { r(g, X + 2, Y + 3, 12, 10, '#8a5a32'); r(g, X + 3, Y + 4, 10, 8, '#b5452f'); }   // doormat
 }
 // v299: a bed seen from above and in front, readable at a glance: a panelled headboard with turned posts reaching up

@@ -3,7 +3,8 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET, PLACED_SHEET } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET } from '../data/sprites.js';
+import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
@@ -34,6 +35,9 @@ const CHECK = {
   statues: STATUE_SHEET,   // 297
   [PLACED_SHEET.sheet]: [PLACED_SHEET.rev, PLACED_SHEET.w * PLACED_SHEET.order.length, PLACED_SHEET.h],   // 297: the statues left it
   ...BUILDING_REVS,   // 271
+  [DECOR_SHEETS.walls]: [DECOR_SHEETS.rev, DECOR_SHEETS.size * WALLPAPERS.length, DECOR_SHEETS.wallH],   // 332
+  [DECOR_SHEETS.floors]: [DECOR_SHEETS.rev, DECOR_SHEETS.size * FLOORS.length, DECOR_SHEETS.size],
+  [BEAMS_SHEET.sheet]: [BEAMS_SHEET.rev, BEAMS_SHEET.w, BEAMS_SHEET.h],
 };
 // Tinted copies, least recently used first. 307: held to a budget of pixels (4 bytes each: about 56 MB), and the one let
 // go is the one unused longest: letting go of the oldest made had a busy map tint its people again every frame.

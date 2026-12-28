@@ -13,6 +13,7 @@ import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { drawView, drawGarland, drawSill, POTS } from './decor/seasons.js';   // 231: what a room shows of the year
 import { drawPicture, THINGS, HANGS, QUILTS, BOOKS, SURFACE, drawTops } from './decor/index.js';   // 229: what makes one piece differ from another
 import { TILE } from '../data/tiles.js';
+import { shellReady, drawShell } from './roomShell.js';   // 332
 import { today } from '../core/time.js';
 import { filmOf } from '../data/theatre.js';
 import { BONES_SHEET } from '../data/showArt.js';
@@ -27,7 +28,9 @@ const shadow = (c, X, Y, W, H) => r(c, X + 1, Y + H - 2, W - 2, 2, SHADE);
 // 313: the farmhouse's phone and attic ladder are tiles of its wall.
 const HANGS_ON = new Set([TILE.wall, TILE.phone, TILE.atticLadder]);
 const isWall = (t) => HANGS_ON.has(t), isRoom = (t) => t && !isWall(t) && t !== TILE.outside;
+// 332: from the shell's sheets (render/roomShell.js); below, in code, until they have loaded.
 export function drawHomeTile(g, x, y, map) {
+  if (shellReady()) { drawShell(g, x, y, map); return; }
   const m = map.grid, t = m[y][x], below = m[y + 1]?.[x];
   const room = (rx, ry) => (map.plan ? roomAt(map.plan, rx, ry) : null);   // 313: the farmhouse has no plan: one wallpaper and floor, the farmer's (map.decor)
   const over = m[y - 1]?.[x], open = (!over || over === TILE.outside) && !map.plan;   // 313: the farmhouse's north walls have nothing above them
