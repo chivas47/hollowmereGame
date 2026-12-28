@@ -9,7 +9,7 @@ import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { T } from '../core/constants.js';
 import { onBuilding } from '../render/buildings.js';
-import { drawPondLife, drawSlimes } from '../render/sprites.js';
+import { drawPondLife } from '../render/sprites.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
 import { FISH } from '../data/fish.js';
 import { ITEMS } from '../data/items.js';
@@ -112,6 +112,5 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 
 // What lives there, drawn over the buildings' static art.
 onBuilding((o) => o.art === 'pond' && G.S.pond.fish, (c, o, X, Y) => drawPondLife(c, X, Y, o.w * T, o.h * T, G.S.pond.n, FISH[G.S.pond.fish].color, G.S.pond.roe > 0));
-onBuilding((o) => o.art === 'slimepen', (c, o, X, Y) => drawSlimes(c, X, Y, o.w * T, o.h * T, G.S.slimes.n, G.S.slimes.balls, G.S.slimes.trough === G.S.day));
 
 export const askText = (a) => Object.entries(a).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(' and ');

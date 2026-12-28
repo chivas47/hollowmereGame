@@ -334,7 +334,7 @@ Bram's Carpentry moves any building for free: back on the farm, choose the spot 
 
 - Pond: one kind of fish. A new fish every 2 nights (sells under 50g), 3 (under 100g), 4 (under 200g) or 5; roe chance each night 15% plus 8% a fish. Roe sells for 30g plus half the fish (Stardew's), aged roe from the brine crock for twice that. When full, the pond asks for one of: 10 fiber, 25 stone or 3 coal; then 2 copper bars, 20 gel or 2 Hollow quartz; then 2 iron bars, a violet stone or a storm cell. Room 3, 5, 7, 10.
 - Slime press (crafted, 25 coal, a violet stone, a storm cell; Stardew's slime egg-press with fire quartz and a battery swapped): 100 gel becomes a slime egg (1,000g) overnight. The incubator hatches it in 3 nights into the slime pen (room 20).
-- Slime pen: fill the trough with the watering can (1 water). That night each slime leaves a slime ball 25% of the time; a ball holds 10 to 20 gel.
+- Slime pen: fill the trough with the watering can (1 water). That night each slime leaves a slime ball 25% of the time; a ball holds 10 to 20 gel. 339: every slime shows, and moves about; its colour is only for looks. The trough is dry until filled.
 - One fish pond and one slime pen per farm. You cannot fish in the pond.
 
 ### Helpers, waystones and the farm cave (v32)
