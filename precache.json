@@ -547,6 +547,7 @@
  "src/data/hud.js",
  "src/systems/status/describe.js",
  "src/render/statusIcons.js",
+ "src/ui/bossLine.js",
  "src/render/anchors.js",
  "src/ui/promptSpot.js",
  "src/ui/recap.js",

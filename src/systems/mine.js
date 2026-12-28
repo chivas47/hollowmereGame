@@ -164,7 +164,7 @@ export function genFloor(n, zone = 'hollow', wanted = null) {   // v376: wanted,
   emit('mine:floor', { floor: n, rng: R, zone, eff, busy: MINE.busy, special, guardian: special === 'guardian' ? band.guardian : null, type, kinds: band?.kinds || null });   // v382: kinds, the band's creatures
   if (MINE.busy) notify('A busy floor! The ladder shows once every creature here is down.');
   if (mod) notify(MODIFIERS[mod].note);   // v374
-  if (newBand && home.arrive) notify(home.arrive);   // v366: entering a band says what is different here
+  if (newBand && home.arrive && special !== 'guardian') notify(home.arrive);   // v366: entering a band says what is different here
   if (deep) notify(`Like ${deep.band.name.replace(/^The /, 'the ')}${deep.overlay ? `, ${home.overlayNote[deep.overlay]}` : ''}.`);   // v373: what this Deep floor borrows (v389: its overlay's words from the band)
   if (special && !(special === 'guardian' && sceneDue(me(), band.guardian.kind))) notify(band[special].arrive);   // v367: a landmark or a lair says so; 319: a guardian's scene does it instead, the first time
 }
@@ -250,7 +250,7 @@ export function enterMine(n, zone = 'hollow', type = null) {
   placePlayer('mine', SPAWN.x, SPAWN.y, 'down');
   G.swing = null;
   emit('map:changed', 'mine');
-  notify(MAPS.mine.name);
+  if (MINE.special !== 'guardian') notify(MAPS.mine.name);   // 324: a guardian's own line is the only one as you arrive
   changed();
 }
 
