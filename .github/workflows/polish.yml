@@ -35,6 +35,9 @@ jobs:
       - name: Menu sizes
         if: always()
         run: node tools/menu_sizes.mjs --shots polish/menus
+      - name: Decor sheet   # 344: every piece of decor beside its note; fails if one no longer draws
+        if: always()
+        run: node tools/decor_sheet.mjs --out polish/decor
       - name: Job summary
         if: always()
         run: '[ -f polish/report.md ] && sed -n "1,/## Stops/p" polish/report.md >> "$GITHUB_STEP_SUMMARY" || true'
