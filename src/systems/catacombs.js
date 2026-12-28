@@ -374,7 +374,7 @@ addWorldUpdater((dt) => {
     for (const [key, t] of run.cracking) {
       if (t - dt > 0) { run.cracking.set(key, t - dt); continue; }
       run.cracking.delete(key); run.fallen.add(key);
-      const [a, b] = key.split(',').map(Number); MAPS.crypt.grid[b][a] = PIT;
+      const [a, b] = key.split(',').map(Number); MAPS.crypt.grid[b][a] = PIT; retile('crypt', [[a, b]]);   // 343: the pit is painted anew round it
       if (key === k) fell = true;
     }
     if (fell) { fall(); return; }
@@ -416,7 +416,7 @@ addLayer(9, (c) => {
   if (mapNow() !== 'crypt') return;
   if (!greatOpen()) drawSeals(c, GATES.sealedIn, seals(C()).map(([, b]) => b));
   drawSpikes(c, PLATES, (x) => spikeUp(x, run.t));
-  if (run.cracking.size || run.fallen.size) drawGallery(c, run.fallen, run.cracking, run.t);
+  if (run.cracking.size) drawGallery(c, run.cracking, run.t);
 });
 const litSconces = () => SCONCES.filter((_, i) => C().sconces.includes(i));
 addLayer(985, (c) => {   // the flames shine over the dark

@@ -31,3 +31,16 @@ export const PONDS_ITEMS = {
   slimeegg: { name: 'Slime egg', sell: 1000 },   // Stardew: green slime egg
 };
 export const AGED_ROE = Object.fromEntries(Object.entries(FISH).map(([k, f]) => [`aged_${k}`, { name: `Aged ${f.name.toLowerCase()} roe`, sell: 2 * (30 + Math.floor(f.sell / 2)), artisan: true }]));
+
+// 343: the pond's water is round (art/buildings/pond.pond.3x3.png): a spot in it, `a` round from the east and `d` out from the
+// middle (1: at the bank), in px from the building's first tile.
+export const POND_WATER = { x: 23.5, y: 26.5, rx: 17, ry: 14.5 };
+export const inPond = (a, d) => [Math.round(POND_WATER.x + Math.cos(a) * d * POND_WATER.rx), Math.round(POND_WATER.y + Math.sin(a) * d * POND_WATER.ry)];
+// Where the middle of fish `i` of `n` is at `t`: spread evenly over the water, the shoal drifting to and fro together (out of
+// step, ten of them would lie on one another).
+const SWAY = 2;
+export function pondFish(i, n, t) {
+  const [x, y] = inPond(i * 2.4 + 0.8, Math.sqrt((i + 0.5) / n) * 0.7);
+  return [Math.round(x + Math.sin(t) * SWAY), y];
+}
+export const ROE_AT = [36, 36];   // on the bank's front stones

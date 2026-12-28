@@ -588,6 +588,7 @@
  "src/data/storyTurns.js",
  "src/render/brush.js",
  "src/render/caveSheets.js",
+ "src/render/pit.js",
  "src/data/caveFloor.js",
  "src/render/decor/seasons.js",
  "src/render/decor/index.js",

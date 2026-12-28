@@ -8,6 +8,7 @@ import { r, blink } from './pixel.js';
 import { stamped } from './stamp.js';
 import { inSight } from './views.js';
 import { tileOfKey } from '../core/tilekey.js';
+import { pondFish, ROE_AT } from '../data/ponds.js';   // 343
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
 import { tileRoll } from '../data/caveMood.js';
@@ -410,13 +411,13 @@ export function drawPenPiece(c, kind, x, y, col) {
   c.drawImage(sheet(P.sheet).img, i * P.w, P.h, P.w, P.h, X, Y, P.w, P.h);
 }
 
-export function drawPondLife(c, X, Y, w, h, n, color, roe) {
+// 343: the fish keep to the round water (data/ponds.js pondFish), dim under the ice in winter; the roe waits on the bank.
+export function drawPondLife(c, X, Y, n, color, roe, iced = false) {
   const t = performance.now() / 900;
-  for (let i = 0; i < n; i++) {
-    const fx = X + 10 + ((i * 13 + Math.sin(t + i) * 6) % (w - 22) + (w - 22)) % (w - 22), fy = Y + 10 + ((i * 7) % (h - 22));
-    drawPenPiece(c, 'fish', Math.round(fx), Math.round(fy), color);
-  }
-  if (roe) drawPenPiece(c, 'roe', X + w - 10, Y + 5);
+  c.save(); c.globalAlpha = iced ? 0.25 : 0.75;   // under the water, or the ice
+  for (let i = 0; i < n; i++) { const [x, y] = pondFish(i, n, t); drawPenPiece(c, 'fish', X + x - 2, Y + y - 1, color); }
+  c.restore();
+  if (roe) drawPenPiece(c, 'roe', X + ROE_AT[0], Y + ROE_AT[1]);
 }
 // v32: the farm cave's life. choice 'bats' (bats hanging from the ceiling) or 'logs' (six mushroom logs);
 // items: what waits in the crate at (cx, cy) in tiles.

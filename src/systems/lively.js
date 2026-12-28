@@ -21,6 +21,7 @@ import { homeNow } from './npcs.js';
 import { cold } from './villageWeather.js';
 import { SMOKE } from '../data/villageWeather.js';
 import { TILE } from '../data/tiles.js';
+import { inPond } from '../data/ponds.js';
 
 const now = () => performance.now() / 1000;
 const winter = () => today().season === 'Winter';
@@ -99,10 +100,10 @@ onBuilding((o) => marksOf(o).clock, (c, o, X, Y) => {
 
 // ---- Rings on the farm's fish pond (not when it is iced over) ----
 onBuilding((o) => o.art === 'pond' && !winter(), (c, o, X, Y) => {
-  const t = now(), w = o.w * T, h = o.h * T;
+  const t = now();
   for (let i = 0; i < 2; i++) {
     const cycle = Math.floor(t / 3 + i * 0.5), k = (t / 3 + i * 0.5) % 1, R = rng(cycle * 31 + i * 7 + o.x);
-    const cx = X + 8 + Math.floor(R() * (w - 16)), cy = Y + 9 + Math.floor(R() * (h - 18)), rad = 1 + Math.round(k * 5);
+    const [x, y] = inPond(R() * Math.PI * 2, Math.sqrt(R()) * 0.65), cx = X + x, cy = Y + y, rad = 1 + Math.round(k * 5);
     c.fillStyle = `rgba(200,228,240,${(0.6 * (1 - k)).toFixed(2)})`;
     c.fillRect(cx - rad, cy - 1, rad * 2 + 1, 1); c.fillRect(cx - rad, cy + 1, rad * 2 + 1, 1); c.fillRect(cx - rad - 1, cy, 1, 1); c.fillRect(cx + rad + 1, cy, 1, 1);
   }

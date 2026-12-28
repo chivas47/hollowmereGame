@@ -5,9 +5,9 @@
 import { T } from '../core/constants.js';
 import { Brush } from './brush.js';
 
-const hash = (x, y, s) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+export const hash = (x, y, s) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 // Noise from 0 to 1 over the whole map, its bumps `size` px across; sharp: straight between them, so it breaks in facets.
-function noise(x, y, size, seed, sharp = false) {
+export function noise(x, y, size, seed, sharp = false) {
   const a = x / size, b = y / size, i = Math.floor(a), j = Math.floor(b), ease = (t) => (sharp ? t : t * t * (3 - 2 * t)), u = ease(a - i), v = ease(b - j);
   const top = hash(i, j, seed) * (1 - u) + hash(i + 1, j, seed) * u, low = hash(i, j + 1, seed) * (1 - u) + hash(i + 1, j + 1, seed) * u;
   return top * (1 - v) + low * v;

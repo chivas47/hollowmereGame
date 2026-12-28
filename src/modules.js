@@ -568,6 +568,7 @@ export const GAME_MODULES = [
   './data/storyTurns.js',
   './render/brush.js',
   './render/caveSheets.js',
+  './render/pit.js',
   './data/caveFloor.js',
   './render/decor/seasons.js',
   './render/decor/index.js',
