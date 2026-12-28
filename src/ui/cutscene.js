@@ -3,7 +3,7 @@
 // A tap on the field goes on; a finger held there skips, like holding Use.
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
-import { keyName } from '../core/controls.js';
+import { keyName, onTouch } from '../core/controls.js';
 import { NPCS } from '../data/npcs.js';
 import { CUTSCENE } from '../data/cutscenes.js';
 import { advance, pick } from '../systems/cutscene.js';
@@ -12,7 +12,6 @@ import { views, onScreen } from '../render/views.js';
 import { $, esc } from './dom.js';
 
 let el = null, last = '';
-const touch = () => matchMedia('(pointer: coarse)').matches;
 
 function build() {
   el = document.createElement('div');
@@ -78,8 +77,8 @@ function render() {
   } else box.dataset.key = '';
   const skip = el.querySelector('.cut-skip');
   skip.querySelector('i').style.width = `${Math.min(100, (c.skipT / CUTSCENE.skipHold) * 100)}%`;
-  skip.querySelector('span').textContent = ch ? (touch() ? 'Tap an answer' : `${keyName('up')} ${keyName('down')}: choose   ${keyName('use')}: answer`)
-    : touch() ? 'Tap: next   Hold: skip' : `${keyName('use')}: next   Hold ${keyName('use')} or Esc: skip`;
+  skip.querySelector('span').textContent = ch ? (onTouch() ? 'Tap an answer' : `${keyName('up')} ${keyName('down')}: choose   ${keyName('use')}: answer`)
+    : onTouch() ? 'Tap: next   Hold: skip' : `${keyName('use')}: next   Hold ${keyName('use')} or Esc: skip`;
 }
 
 on('cutscene:start', render);

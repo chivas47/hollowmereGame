@@ -17,6 +17,7 @@
 //   day:report (report)  UI shows the morning summary
 //   mine:floor ({floor, rng})  a mine floor was generated
 //   mine:faint           health hit zero
+//   touch:changed (on)   333: the player took up touch or a mouse, or the phone layout came or went (core/touch.js)
 //   sfx (name)           play a sound effect (audio/sfx.js listens)
 //   ui:sleep, ui:shop, ui:talk ({npc, text, extra, mood: 'happy' | 'glum' | null, 134b}), ui:inventory, ui:upgrades,
 //   ui:coop, ui:mineEntrance, ui:message ({title, text}), ui:scene ({npc, at, scene, extra})

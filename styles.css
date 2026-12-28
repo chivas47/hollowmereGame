@@ -147,7 +147,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .slot::before{content:attr(data-key);position:absolute;top:1px;left:4px;right:4px;text-align:left;white-space:nowrap;overflow:hidden;font-size:16px;line-height:1;color:var(--straw)}
 .slot:hover{border-color:var(--frame-hi)}
 .slot canvas{width:36px;height:36px;image-rendering:pixelated}
-@media (min-width:900px) and (pointer:fine){.slot canvas.fine{width:32px;height:32px;margin:2px}}   /* 187: a 32 px picture (the weapon), a pixel for a pixel */
+@media (min-width:900px){:where(html:not(.touch)) .slot canvas.fine{width:32px;height:32px;margin:2px}}   /* 187: a 32 px picture (the weapon), a pixel for a pixel */
 .slot img{width:36px;height:36px;image-rendering:pixelated;max-width:100%}   /* v300: an item slot's picture */
 .slot.firstitem{margin-left:8px}
 .slot.item.empty img{visibility:hidden}
@@ -158,9 +158,10 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .slot[aria-pressed="true"]::before{color:var(--harvest)}
 .slot.off canvas{opacity:.45}
 
-/* Thumb controls, only on touch screens */
+/* Thumb controls, only for who plays by touch. 333: html.touch and html.phone say who that is (src/core/touch.js); a rule
+   for touch or for a mouse uses them, in :where() so it weighs no more, never a pointer or hover query. */
 .dpad,#use{user-select:none;-webkit-user-select:none}
-@media (pointer:coarse){.menubar kbd,#menu .ghost kbd{display:none}}
+:where(html.touch) .menubar kbd,:where(html.touch) #menu .ghost kbd{display:none}
 .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;touch-action:none}
 .dpad button{background:var(--panel);border:2px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 1px var(--frame-hi);color:var(--cream);font-size:22px;touch-action:none;cursor:pointer}
 .dpad button.on{background:var(--seam);border-color:var(--harvest)}
@@ -168,42 +169,42 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 #use{width:96px;height:96px;border-radius:50%;border:3px solid #b8862b;background:radial-gradient(circle at 35% 30%,#f6cf74,var(--harvest));box-shadow:0 4px 0 #8a6420;color:var(--soil);font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #use:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6420}
 .held{display:none;margin-right:14px}
-@media (hover:hover) and (pointer:fine){.dpad,#use{display:none}}
+:where(html:not(.touch)) .dpad,:where(html:not(.touch)) #use{display:none}
 
 /* Wide screens with a mouse: menus, clock and meters in a side column, the field as large as it fits */
-@media (hover:hover) and (pointer:fine) and (min-width:900px) and (min-aspect-ratio:13/10){
-  .game{grid-template-columns:calc(250px * var(--hud,1)) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+@media (min-width:900px) and (min-aspect-ratio:13/10){
+  :where(html:not(.touch)) .game{grid-template-columns:calc(250px * var(--hud,1)) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
     grid-template-areas:"clock stage" "meters stage" "menu stage" "menu stage" "menu bar"}
-  .menubar{align-content:start}
-  .clock{min-width:0}
-  .meters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:10px 12px}
-  .stat{justify-content:space-between}
-  .meter{width:130px}
-  .meters:has(.stat:not([hidden]) .p2) .meter{width:98px}   /* 325: two farmers: beside "Their sanity" */
-  .menubar{display:grid;grid-template-columns:1fr;gap:6px}
-  .pill{justify-content:space-between}
+  :where(html:not(.touch)) .menubar{align-content:start}
+  :where(html:not(.touch)) .clock{min-width:0}
+  :where(html:not(.touch)) .meters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:10px 12px}
+  :where(html:not(.touch)) .stat{justify-content:space-between}
+  :where(html:not(.touch)) .meter{width:130px}
+  :where(html:not(.touch)) .meters:has(.stat:not([hidden]) .p2) .meter{width:98px}   /* 325: two farmers: beside "Their sanity" */
+  :where(html:not(.touch)) .menubar{display:grid;grid-template-columns:1fr;gap:6px}
+  :where(html:not(.touch)) .pill{justify-content:space-between}
 }
 
 /* v322 (roadmap 115): the HUD over the field (Display, Layout; data/hud.js). The field fills the window; the clock
    and meters float top right, the menus in a slim column on the left, the hotbar at the foot. Each turns
    see-through while your farmer walks under it (.dodge, ui/fieldnotes.js). Only on wide screens with a mouse. */
 .wide-only{display:none}
-@media (hover:hover) and (pointer:fine) and (min-width:900px) and (min-aspect-ratio:13/10){
-  .wide-only{display:inline-block}
-  .game.over{position:relative;max-width:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"stage";gap:0}
-  .game.over > .stage{grid-area:stage}
-  .game.over > .clock,.game.over > .meters,.game.over > .menubar,.game.over > .bottom{position:absolute;z-index:8;transition:opacity .2s}   /* under dialogs (9, 10), cutscenes and the title, like the goal */
-  .game.over > .clock{top:12px;right:12px;width:calc(220px * var(--hud,1));padding:4px 10px}
-  .game.over > .clock h1{font-size:18px}
-  .game.over > .meters{right:12px;top:calc(12px + var(--clockh,128px));width:calc(220px * var(--hud,1));padding:6px 10px;gap:4px;background:rgba(43,33,26,.9)}
-  .game.over .meter{width:110px}
-  .game.over > .menubar{left:12px;top:50%;transform:translateY(-50%);width:auto}
-  .game.over .pill{gap:10px}
-  .game.over > .bottom{left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 24px)}
-  .game.over .basket{display:none}
-  .game.over .toasts{bottom:calc(112px * var(--hud,1))}   /* above the hotbar */
-  .game.over > .clock.dodge,.game.over > .meters.dodge,.game.over > .menubar.dodge,.game.over > .bottom.dodge{opacity:.2}
-  body.in-cut .game.over > .clock,body.in-cut .game.over > .meters,body.in-cut .game.over > .menubar,body.in-cut .game.over > .bottom{visibility:hidden}   /* a cutscene has the whole field */
+@media (min-width:900px) and (min-aspect-ratio:13/10){
+  :where(html:not(.touch)) .wide-only{display:inline-block}
+  :where(html:not(.touch)) .game.over{position:relative;max-width:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"stage";gap:0}
+  :where(html:not(.touch)) .game.over > .stage{grid-area:stage}
+  :where(html:not(.touch)) .game.over > .clock,:where(html:not(.touch)) .game.over > .meters,:where(html:not(.touch)) .game.over > .menubar,:where(html:not(.touch)) .game.over > .bottom{position:absolute;z-index:8;transition:opacity .2s}   /* under dialogs (9, 10), cutscenes and the title, like the goal */
+  :where(html:not(.touch)) .game.over > .clock{top:12px;right:12px;width:calc(220px * var(--hud,1));padding:4px 10px}
+  :where(html:not(.touch)) .game.over > .clock h1{font-size:18px}
+  :where(html:not(.touch)) .game.over > .meters{right:12px;top:calc(12px + var(--clockh,128px));width:calc(220px * var(--hud,1));padding:6px 10px;gap:4px;background:rgba(43,33,26,.9)}
+  :where(html:not(.touch)) .game.over .meter{width:110px}
+  :where(html:not(.touch)) .game.over > .menubar{left:12px;top:50%;transform:translateY(-50%);width:auto}
+  :where(html:not(.touch)) .game.over .pill{gap:10px}
+  :where(html:not(.touch)) .game.over > .bottom{left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 24px)}
+  :where(html:not(.touch)) .game.over .basket{display:none}
+  :where(html:not(.touch)) .game.over .toasts{bottom:calc(112px * var(--hud,1))}   /* above the hotbar */
+  :where(html:not(.touch)) .game.over > .clock.dodge,:where(html:not(.touch)) .game.over > .meters.dodge,:where(html:not(.touch)) .game.over > .menubar.dodge,:where(html:not(.touch)) .game.over > .bottom.dodge{opacity:.2}
+  :where(html:not(.touch)) body.in-cut .game.over > .clock,:where(html:not(.touch)) body.in-cut .game.over > .meters,:where(html:not(.touch)) body.in-cut .game.over > .menubar,:where(html:not(.touch)) body.in-cut .game.over > .bottom{visibility:hidden}   /* a cutscene has the whole field */
 }
 
 /* Phones */
@@ -277,75 +278,71 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 }
 /* 207: notices on a phone leave the field: over the clock and menus held upright (a few seconds; taps go through),
    and held sideways. ui/fieldnotes.js picks. */
-@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
-  .phonenotes{display:block;pointer-events:none;z-index:8;align-self:start;min-width:0}
-  .phonenotes .toasts{position:static;transform:none;width:100%}
-  .phonenotes .toast{max-width:100%;padding:6px 10px}
-  .screen:has(> .bosscard.show:not(.fell)) > .goal.lair{visibility:hidden}   /* 324: its name first, then its panel */
-  /* The guide and a tip: one line each, and only the first of tip (a few seconds), guide and goal shows. */
-  .game .guide{width:max-content;font-size:16px;gap:6px;padding:3px 4px 3px 10px;white-space:normal;line-height:1.15}
-  .game .guide button,.tip.line button{flex:none;min-height:32px;min-width:36px;margin-left:auto;pointer-events:auto}
-  .game .guide i{white-space:nowrap}
-  .tip.line{display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:3px 4px 3px 10px;line-height:1.15}
-  .tip.line button + button{margin-left:0}
-  :is(.screen,.fieldnotes):has(> .tip:not([hidden])) > :is(.guide,.goal),:is(.screen,.fieldnotes):has(> .guide:not([hidden])) > .goal{display:none}
-  .screen .guide.low,.screen .tip.line.low{top:auto;bottom:8px}   /* your farmer is in the top half */
-  .fieldnotes .guide,.fieldnotes .tip.line{position:static;transform:none;max-width:100%}
-}
-@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px) and (max-width:740px){.game .screen .guide i{display:none}}   /* no room for the count over a small field */
+:where(html.phone) .phonenotes{display:block;pointer-events:none;z-index:8;align-self:start;min-width:0}
+:where(html.phone) .phonenotes .toasts{position:static;transform:none;width:100%}
+:where(html.phone) .phonenotes .toast{max-width:100%;padding:6px 10px}
+:where(html.phone) .screen:has(> .bosscard.show:not(.fell)) > .goal.lair{visibility:hidden}   /* 324: its name first, then its panel */
+/* The guide and a tip: one line each, and only the first of tip (a few seconds), guide and goal shows. */
+:where(html.phone) .game .guide{width:max-content;font-size:16px;gap:6px;padding:3px 4px 3px 10px;white-space:normal;line-height:1.15}
+:where(html.phone) .game .guide button,:where(html.phone) .tip.line button{flex:none;min-height:32px;min-width:36px;margin-left:auto;pointer-events:auto}
+:where(html.phone) .game .guide i{white-space:nowrap}
+:where(html.phone) .tip.line{display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:3px 4px 3px 10px;line-height:1.15}
+:where(html.phone) .tip.line button + button{margin-left:0}
+:where(html.phone) :is(.screen,.fieldnotes):has(> .tip:not([hidden])) > :is(.guide,.goal),:where(html.phone) :is(.screen,.fieldnotes):has(> .guide:not([hidden])) > .goal{display:none}
+:where(html.phone) .screen .guide.low,:where(html.phone) .screen .tip.line.low{top:auto;bottom:8px}   /* your farmer is in the top half */
+:where(html.phone) .fieldnotes .guide,:where(html.phone) .fieldnotes .tip.line{position:static;transform:none;max-width:100%}
+@media (max-width:740px){:where(html.phone) .game .screen .guide i{display:none}}   /* no room for the count over a small field */
 /* 207: the Bag on a phone starts with your items: search, sort, the drop zones and your farm's line come after them
    (they pushed the first item off every phone's screen). */
-@media (max-width:600px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
-  #mbody:has(> .bagmain){display:flex;flex-direction:column}
-  #mbody:has(> .bagmain) > :is(.role,.bagbar,.bagdrops){order:2}
-  .bagside:has(> .role:only-child){display:none}   /* "Pick an item": its strip covered a row of them */
-}
+:where(html.phone) #mbody:has(> .bagmain){display:flex;flex-direction:column}
+:where(html.phone) #mbody:has(> .bagmain) > :is(.role,.bagbar,.bagdrops){order:2}
+:where(html.phone) .bagside:has(> .role:only-child){display:none}   /* "Pick an item": its strip covered a row of them */
 @media (max-width:600px){.phonenotes{grid-area:clock-start/clock-start/meters-end/clock-end}}
 /* Phones held sideways */
-@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){
-  .game{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 8px;
+@media (orientation:landscape) and (max-height:600px){
+  :where(html.touch) .game{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 8px;
     grid-template-areas:"top top top" "pad stage meters" "pad stage use" "bar bar bar"}
-  .menubar{grid-area:top;justify-self:start}.clock{grid-area:top;justify-self:end}
-  .wd,.yr{display:none}
-  .menubar{display:flex;flex-wrap:nowrap}
-  .pill{min-height:36px;padding:2px 10px;font-size:16px}
-  .clock{display:flex;gap:12px;align-items:baseline;padding:2px 10px;min-width:0;border-width:2px}
-  .clock h1,.clockrow span{display:none}
-  .clockrow{gap:12px}
-  #time{font-size:18px}.gold{font-size:18px}
-  .meters{flex-direction:column;gap:2px}
-  .stat{flex-direction:column;align-items:stretch;gap:0}
-  .lbl{font-size:16px;line-height:.8}   /* 325: four bars and the statuses end above Use */
-  .meter{width:110px;height:20px}
-  .meter::after{line-height:16px}
-  .dpad{align-self:end;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
-  #use{width:84px;height:84px;align-self:end;justify-self:center}
-  .bar{flex-wrap:nowrap;padding:3px;gap:4px}
-  .slot{width:60px;padding:14px 0 2px}.slot canvas,.slot img{width:26px;height:26px}.slot span{display:none}.slot.item.empty{display:none}
-  .basket{display:none}
-  .toast{font-size:16px;max-width:96%;padding:5px 10px}   /* v287 (95a): smaller notices on a phone held sideways */
-  .phonenotes{grid-area:top;height:0}   /* 207: over the row of menus, one long line; never taller than it for the grid */
-  .phonenotes .toast{margin:0 auto;width:max-content}
-  .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
-  .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
-  @media (max-height:385px){.controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 325: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
-  .card .bagtabs,.card .bagcats,.card .jtabs{flex-wrap:nowrap;overflow-x:auto}
-  .card .bagtabs button,.card .bagcats button,.card .jtabs button{flex:none}
+  :where(html.touch) .menubar{grid-area:top;justify-self:start}:where(html.touch) .clock{grid-area:top;justify-self:end}
+  :where(html.touch) .wd,:where(html.touch) .yr{display:none}
+  :where(html.touch) .menubar{display:flex;flex-wrap:nowrap}
+  :where(html.touch) .pill{min-height:36px;padding:2px 10px;font-size:16px}
+  :where(html.touch) .clock{display:flex;gap:12px;align-items:baseline;padding:2px 10px;min-width:0;border-width:2px}
+  :where(html.touch) .clock h1,:where(html.touch) .clockrow span{display:none}
+  :where(html.touch) .clockrow{gap:12px}
+  :where(html.touch) #time{font-size:18px}:where(html.touch) .gold{font-size:18px}
+  :where(html.touch) .meters{flex-direction:column;gap:2px}
+  :where(html.touch) .stat{flex-direction:column;align-items:stretch;gap:0}
+  :where(html.touch) .lbl{font-size:16px;line-height:.8}   /* 325: four bars and the statuses end above Use */
+  :where(html.touch) .meter{width:110px;height:20px}
+  :where(html.touch) .meter::after{line-height:16px}
+  :where(html.touch) .dpad{align-self:end;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+  :where(html.touch) #use{width:84px;height:84px;align-self:end;justify-self:center}
+  :where(html.touch) .bar{flex-wrap:nowrap;padding:3px;gap:4px}
+  :where(html.touch) .slot{width:60px;padding:14px 0 2px}:where(html.touch) .slot canvas,:where(html.touch) .slot img{width:26px;height:26px}:where(html.touch) .slot span{display:none}:where(html.touch) .slot.item.empty{display:none}
+  :where(html.touch) .basket{display:none}
+  :where(html.touch) .toast{font-size:16px;max-width:96%;padding:5px 10px}   /* v287 (95a): smaller notices on a phone held sideways */
+  :where(html.touch) .phonenotes{grid-area:top;height:0}   /* 207: over the row of menus, one long line; never taller than it for the grid */
+  :where(html.touch) .phonenotes .toast{margin:0 auto;width:max-content}
+  :where(html.touch) .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
+  :where(html.touch) .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
+  @media (max-height:385px){:where(html.touch) .controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 325: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
+  :where(html.touch) .card .bagtabs,:where(html.touch) .card .bagcats,:where(html.touch) .card .jtabs{flex-wrap:nowrap;overflow-x:auto}
+  :where(html.touch) .card .bagtabs button,:where(html.touch) .card .bagcats button,:where(html.touch) .card .jtabs button{flex:none}
 }
 /* v290 (roadmap 95c): on a wide phone held sideways (19:10 or wider: most phones; a squarer one would lose field
    width to the extra column) the hotbar stands in a column beside the field instead of a row under it, so the field
    gets the height and, at 3:2, the width: 390 x 260 to 468 x 312 on an 844 x 390 phone. */
-@media (pointer:coarse) and (orientation:landscape) and (max-height:600px) and (min-aspect-ratio:19/10){
-  .game{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr) auto;
+@media (orientation:landscape) and (max-height:600px) and (min-aspect-ratio:19/10){
+  :where(html.touch) .game{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr) auto;
     grid-template-areas:"top top top top" "pad stage bar meters" "pad stage bar use"}
-  .bottom{align-self:stretch;justify-content:center;min-height:0}
-  .bar{flex-direction:column;flex-wrap:nowrap;height:100%;max-height:100%;padding:3px;gap:3px;box-sizing:border-box}
-  .slot{width:52px;flex:1 1 0;min-height:0;padding:12px 0 1px;justify-content:center}
-  .slot canvas,.slot img{width:24px;height:24px}
-  .slot.item.empty{display:none}
+  :where(html.touch) .bottom{align-self:stretch;justify-content:center;min-height:0}
+  :where(html.touch) .bar{flex-direction:column;flex-wrap:nowrap;height:100%;max-height:100%;padding:3px;gap:3px;box-sizing:border-box}
+  :where(html.touch) .slot{width:52px;flex:1 1 0;min-height:0;padding:12px 0 1px;justify-content:center}
+  :where(html.touch) .slot canvas,:where(html.touch) .slot img{width:24px;height:24px}
+  :where(html.touch) .slot.item.empty{display:none}
 }
 
-@media (pointer:coarse) and (orientation:landscape) and (max-height:600px) and (max-width:740px){.pill{padding:2px 6px}.menubar{gap:4px}.clock{gap:8px;padding:2px 8px}}   /* 207: small phones: the clock ran under Menu */
+@media (orientation:landscape) and (max-height:600px) and (max-width:740px){:where(html.touch) .pill{padding:2px 6px}:where(html.touch) .menubar{gap:4px}:where(html.touch) .clock{gap:8px;padding:2px 8px}}   /* 207: small phones: the clock ran under Menu */
 
 /* Dialogs */
 .modal{position:fixed;inset:0;background:rgba(10,8,6,.72);display:flex;align-items:center;justify-content:center;--pad:16px;--room:100dvh;container:modal / size;padding:var(--pad);z-index:10}
@@ -667,7 +664,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 /* 208: Whistle, left of Use and under Special; held sideways, above the pad (below). Out of the grid's sizing. */
 #whistle{grid-area:use;justify-self:end;align-self:end;margin:0 110px 0 0;width:72px;height:44px;padding:0;border-radius:22px;border:2px solid var(--frame);background:var(--panel);box-shadow:inset 0 0 0 1px var(--frame-hi),0 3px 0 rgba(0,0,0,.35);color:var(--cream);font-size:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #whistle:active{background:var(--seam)}
-@media (hover:hover) and (pointer:fine){#special,#whistle{display:none}}
+:where(html:not(.touch)) #special,:where(html:not(.touch)) #whistle{display:none}
 
 /* v240 (roadmap 84a): cutscenes (ui/cutscene.js): bars, fade, title card, the spoken line, how to go on or skip */
 .cut{position:absolute;inset:0;z-index:20;line-height:1.35;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
@@ -847,7 +844,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 /* 236: the Controls page, touch first where that is what you hold */
 .ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px 24px}
 .ctls .touchctl dt{font-weight:600}
-@media (pointer:coarse){.ctls .touchctl{order:-1}}
+:where(html.touch) .ctls .touchctl{order:-1}
 
 /* v399 (roadmap 128c): the equipment screen (ui/equipment.js), in the bag's Gear tab: Diablo IV's shape in Hollowmere's
    look, a dark oak armoury board on the parchment page, brass-framed slots that glow in their rarity's colour. */
@@ -883,7 +880,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .armory .gcell,#modal2 .armory .gcell{aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:5px;background:radial-gradient(circle at 50% 40%,#2d2217,#120d09);border:2px solid #3a2a1a;box-shadow:inset 0 0 0 1px #000;cursor:pointer}
 .armory .gcell.none{cursor:default;opacity:.55}
 .armory .gcell img{width:70%;height:70%;image-rendering:pixelated}
-@media (min-width:900px) and (pointer:fine){.armory .gcell img{width:32px;height:32px;max-width:100%;max-height:100%}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
+@media (min-width:900px){:where(html:not(.touch)) .armory .gcell img{width:32px;height:32px;max-width:100%;max-height:100%}}   /* 187: whole pixels, for the 32 px weapons and the 16 px rest */
 /* 325: the equipment screen fills the room the Bag's frame gives it (.gearfit) and never scrolls: slots and cells take
    their size from that room, and it picks one of four plans by its shape. Changing gear needs all of it in sight: every
    slot, the card with its button, the whole gear bag. Only a card longer than its place scrolls, inside itself. */
