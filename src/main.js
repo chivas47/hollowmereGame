@@ -80,6 +80,7 @@ import './systems/barn.js';
 import './systems/skills.js';
 import './systems/quests.js';
 import './systems/festivals.js';
+import './systems/festivalSet.js';
 import './systems/village.js';
 import './systems/projects.js';
 import './systems/greenhouse.js';

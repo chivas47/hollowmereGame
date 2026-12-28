@@ -1586,6 +1586,8 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 | Winter 12 | Frostlight Market | Stall: frost lantern 350g, warm cider 60g (+60 energy) | none |
 | Winter 25 (v57) | Longnight Feast | A secret friend is named on Winter 18 (a note under the door); give them one gift at the table | The gift's friendship counts 5 times; you get a present back (a gem, a dish, a wine or the Starlit Primer). Stardew's Feast of the Winter Star |
 
+The square on the day (340, `data/festivalSet.js`): each festival's own picture stands where the table is and opens it; two more pieces stand solid on the green at (12 to 17,15). Lanterns hang on the bunting on Maze Night, at the Frostlight Market and on Longnight. No egg is hidden behind a piece.
+
 - One contest entry per festival per year. On festival days neighbours skip the farm and move about the square (v145); talking there gives double points (40) and a festival line.
 
 ### Local traditions (v110)

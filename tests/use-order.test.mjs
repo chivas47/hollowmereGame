@@ -16,6 +16,8 @@ import { FURNITURE } from '../src/data/furniture.js';
 import { ZONES } from '../src/data/zones.js';
 import { dropLandings } from '../src/core/landing.js';
 import { HOTBAR } from '../src/data/hotbar.js';
+import { festivalOn } from '../src/data/festivals.js';
+import { today } from '../src/core/time.js';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
 const files = (d) => readdirSync(SRC + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
@@ -79,6 +81,12 @@ test('no two systems at one level claim the same press: the farm and the farmhou
 test('nor on any other map', () => {
   fullFarm();
   none(Object.keys(MAPS).filter((m) => MAPS[m].grid?.length && !['farm', 'house', 'mine'].includes(m)).flatMap((m) => press(m, ['hoe', 'can', 'item'])));
+});
+test('nor in the village on a festival, with its pieces up (340)', () => {
+  fullFarm();
+  G.S.day = Array.from({ length: 112 }, (_, i) => i + 1).find((d) => { G.S.day = d; return festivalOn(today()); }); emit('game:loaded');
+  none(press('village', ['hoe', 'can', 'item']));
+  fullFarm();
 });
 test('nor with any kind of thing from the kit in hand', () => {
   fullFarm();

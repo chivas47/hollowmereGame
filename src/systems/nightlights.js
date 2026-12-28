@@ -13,6 +13,7 @@ import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
 import { placedLights } from './placeables.js';
 import { floatLights } from './traditions.js';
+import { festivalLights } from './festivalSet.js';
 import { homeNow } from './npcs.js';
 import { HOMES } from '../data/homes.js';
 import { drawLit, marksOf } from '../render/buildings.js';
@@ -47,6 +48,7 @@ export function outdoorLights() {
   const out = glass ? [] : litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, N.window)));
   for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
   for (const l of placedLights()) out.push(one(l.x, l.y, l.fire ? N.fire : N.lantern));   // 137c: either lantern; 298: a machine's fire
+  if (!glass) for (const l of festivalLights()) out.push(one(l.x, l.y, l.kind));   // 340
   if (!glass) for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
   return out;
 }
