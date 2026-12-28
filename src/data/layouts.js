@@ -3,6 +3,8 @@
 // only the open ground below changes. apply(m) edits a fresh farm grid; perks are read by
 // systems/layouts.js. Stardew's farm types by role, under our own names.
 // Tiles: O water (fishable), T tree, R boulder, q quarry floor (rocks appear on it), z sand.
+// 336: water, how a layout's water is drawn: ponds, the look of its still ones (render/ponds.js LOOKS); streams { mouths, fords },
+// the last tiles of its running water and the paths it runs over; sea, water with a beach (render/sea.js).
 // v320 (roadmap 112a): size { w, h } in tiles, for a layout larger than 24 x 16 (core/constants.js W, H); the camera
 // follows you across it. apply(m) gets a grid of that size from data/maps.js farmGrid(w, h).
 import { W, H } from '../core/constants.js';
@@ -44,6 +46,7 @@ export const LAYOUTS = {
     name: 'River farm', role: 'Riverland',
     desc: 'A stream runs through: fish from your own land, but less ground to till.',
     apply: (m) => { rect(m, 11, 6, 12, 14, TILE.water); rect(m, 13, 8, 16, 9, TILE.water); rect(m, 5, 7, 7, 8, TILE.water); },
+    water: { ponds: 'farm', streams: { mouths: [[11, 14], [12, 14]] } },
     // The stream runs on south and bends east to leave by the south edge; a brook comes in from the east to meet it.
     big: {
       apply: (m) => {
@@ -51,6 +54,7 @@ export const LAYOUTS = {
         rect(m, 41, 18, 62, 19, TILE.water); rect(m, 40, 18, 40, 30, TILE.water); m[25][40] = TILE.path; rect(m, 22, 20, 27, 24, TILE.water);   // a ford over the brook; a pool
         dots(m, grove(54, 38).concat(grove(26, 40)), TILE.tree);
       },
+      water: { ponds: 'farm', streams: { mouths: [[39, 46], [40, 46]], fords: [[40, 25]] } },
       perks: { clutter: 6 },
     },
   },
@@ -94,6 +98,7 @@ export const LAYOUTS = {
     name: 'Four corners', role: 'Four Corners',
     desc: 'A little of everything: a pond, a small quarry, a stand of old trees and open ground.',
     apply: (m) => { rect(m, 18, 6, 21, 8, TILE.water); rect(m, 1, 6, 4, 9, TILE.stoneFloor); dots(m, [[21, 10], [22, 10], [22, 9], [16, 6]], TILE.tree); },
+    water: { ponds: 'farm' },
     perks: { quarry: { cap: 4, perNight: 1 }, stumps: 2 },
     // A corner each: old wood in the north-east, a quarry in the south-west, a pond in the south-east.
     big: {
@@ -109,6 +114,7 @@ export const LAYOUTS = {
     name: 'Beach farm', role: 'Beach',
     desc: 'Sand and sea on the east side. Sea fishing at home, and a crate of supplies washes up most mornings.',
     apply: (m) => { rect(m, 17, 5, 20, 10, TILE.sand); rect(m, 21, 5, 22, 12, TILE.water); },
+    water: { sea: true },
     perks: { crates: { cap: 3, chance: 0.6 } },
     // The shore runs down the whole east side: a wide strand, then the sea.
     big: {
@@ -128,6 +134,7 @@ export const LAYOUTS = {
       dots(m, grove(54, 7).concat(grove(58, 30), grove(4, 40), grove(30, 42), grove(50, 41), grove(27, 18)), TILE.tree);
       dots(m, [[34, 12], [47, 33], [22, 27], [60, 18], [8, 24], [38, 37]], TILE.rock);
     },
+    water: { ponds: 'farm' },
     perks: { clutter: 6 },
   },
   meadow: {
@@ -154,6 +161,7 @@ export function farmPlan(id, big = false) {
     size: L.size || (grow ? BIG : { w: W, h: H }),
     apply: (m) => { L.apply(m); if (grow) L.big.apply(m); },
     perks: grow ? L.big.perks : (L.perks || {}),
+    water: (grow && L.big.water) || L.water || {},
   };
 }
 export const farmSize = (id, big = false) => farmPlan(id, big).size;

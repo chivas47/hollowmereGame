@@ -31,7 +31,7 @@ function waterOf(mapId) {
   grid.forEach((row, y) => [...row].forEach((t, x) => {
     if (t === SPRING) springs.push({ x, y, seed: R() * 100 });
     if (t !== TILE.water) return;
-    tiles.push({ x, y, seed: R() * 100, glint: R() < WATER.glints / 100 });
+    tiles.push({ x, y, seed: R() * 100, glint: R() < WATER.glints / 100, flow: flowOf(mapId, x, y) });
     rows.add(y);
   }));
   const ys = [...rows];
@@ -92,10 +92,11 @@ function reflect(c, wd, t, calm) {
 // ---- Ripples and glints ----
 function ripples(c, wd, t) {
   const ink = MAPS[mapNow()].theme === 'sewer' ? MURK_RIPPLE : pondRipple(mapNow()) || PAL[seasonIn(mapNow(), today().season)].ripple, sun = G.S.weather === 'sun' && underSky(mapNow()) && G.S.time >= WATER.glintFrom && G.S.time < WATER.glintTo;
-  const n = light() ? 1 : WATER.ripples, flow = flowOf(mapNow());
+  const n = light() ? 1 : WATER.ripples;
   for (const tile of wd.tiles) {
     const X = tile.x * T, Y = tile.y * T;
     if (!inSight(X - 4, Y, X + T + 4, Y + T)) continue;
+    const flow = tile.flow;   // 336: each tile its own way, round the bends
     for (let i = 0; i < n; i++) {
       const ph = (t / WATER.period + tile.seed + i * 0.5) % 1, a = Math.sin(ph * Math.PI);   // fades in and out
       if (a < 0.15) continue;
@@ -119,12 +120,14 @@ function ripples(c, wd, t) {
 
 // 335: the wake below a rock in a stream: two lines of foam, never still.
 function wakes(c, t) {
-  const flow = flowOf(mapNow()); if (!flow) return;
-  const [fx, fy] = flow;
-  for (const [x, y, a] of rocksOf(mapNow())) if (inSight(x - 20, y - 20, x + 20, y + 20)) for (const side of [-1, 1]) for (let k = 0; k < 9; k++) {
-    if ((((k - Math.floor(t * WATER.stream)) % 5) + 5) % 5 > 2) continue;
-    const on = a + k, off = side * Math.round(a * 0.55 + k * 0.22);
-    c.globalAlpha = 0.75 * (1 - k / 10); r(c, Math.round(x + fx * on + fy * off), Math.round(y + fy * on + fx * off + 1), 1, 1, '#e8f4f8');
+  for (const [x, y, a] of rocksOf(mapNow())) {
+    if (!inSight(x - 20, y - 20, x + 20, y + 20)) continue;
+    const [fx, fy] = flowOf(mapNow(), Math.floor(x / T), Math.floor(y / T));
+    for (const side of [-1, 1]) for (let k = 0; k < 9; k++) {
+      if ((((k - Math.floor(t * WATER.stream)) % 5) + 5) % 5 > 2) continue;
+      const on = a + k, off = side * Math.round(a * 0.55 + k * 0.22);
+      c.globalAlpha = 0.75 * (1 - k / 10); r(c, Math.round(x + fx * on + fy * off), Math.round(y + fy * on + fx * off + 1), 1, 1, '#e8f4f8');
+    }
   }
   c.globalAlpha = 1;
 }

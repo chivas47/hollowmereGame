@@ -1,6 +1,9 @@
 // 227: the open country's ponds have round banks: what shows as water stays near enough to the tiles you fish and walk by.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { freshFarm } from './setup.mjs';
+import { buildFarm } from '../src/systems/layouts.js';
+import { seaShape } from '../src/render/sea.js';
 import { MAPS } from '../src/data/maps.js';
 import { ICE_HOLE } from '../src/data/fish.js';
 import { WATERFALLS } from '../src/data/falls.js';
@@ -115,4 +118,39 @@ test('314: a cave\'s water is wet at the middle of each tile, round at a corner,
   const light = (px) => px.reduce((a, c) => a + parseInt(c.slice(3, 5), 16), 0);
   assert.ok(paint(out, 2, 2).every((c) => c && !own.has(c)));
   assert.ok(light(paint(shallow, 2, 2)) > light(paint(out, 2, 2)) * 1.5);
+});
+
+// 336: the farm's water, in every layout that has some, small and big.
+const FARMS = ['river', 'corners', 'wide', 'beach'].flatMap((id) => [[id, true], [id, false]]);
+const lay = (layout, bigFarm) => { freshFarm({ layout, bigFarm }); buildFarm(layout); return MAPS.farm.grid; };
+const farmDepth = (x, y) => { if (!MAPS.farm.sea) return Math.max(0, ...shapesOf('farm').map((s) => depthAt(s, x, y))); const s = seaShape('farm'); return s.land[y * s.w + x]; };
+
+test('336: a line cast at any water of any farm lands in it, and the middle of all other ground is dry but the ford', () => {
+  for (const [id, big] of FARMS) lay(id, big).forEach((row, y) => [...row].forEach((t, x) => {
+    if (!x || !y || x === row.length - 1 || y === MAPS.farm.grid.length - 1) return;   // the hedge, which it runs on under
+    const ford = MAPS.farm.streams?.fords?.some(([a, b]) => a === x && b === y), at = `${id} ${big ? 'big' : 'small'} ${x},${y}`;
+    if (ford) assert.equal(t, TILE.path, at);
+    else assert.equal(farmDepth(x * T + 8, y * T + 8) > 0, t === TILE.water, at);
+  }));
+});
+
+test("336: the River farm's water runs all the way to its mouth, through the ford, and only there", () => {
+  for (const big of [true, false]) {
+    const g = lay('river', big), { mouths, fords = [] } = MAPS.farm.streams, wet = (x, y) => g[y]?.[x] === TILE.water || fords.some(([a, b]) => a === x && b === y);
+    const runs = shapesOf('farm').filter((s) => s.flow), out = new Set(mouths.map(String));
+    assert.equal(runs.length, 1, 'one stream, the brook with it');
+    for (const [x0, y0] of runs[0].tiles) {
+      let [x, y] = [x0, y0], n = 0;
+      while (!out.has(`${x},${y}`)) { const [a, b] = flowOf('farm', x, y); x += a; y += b; assert.ok(wet(x, y) && ++n < 200, `from ${x0},${y0}: ${x},${y}`); }
+    }
+    assert.equal(flowOf('farm', 6, 7), null, 'its pond is still');
+  }
+});
+
+test('336: each layout has its own water, and one without any has none', () => {
+  lay('river', true); const river = shapesOf('farm').length;
+  lay('beach', true); assert.equal(shapesOf('farm').length, 0); assert.ok(MAPS.farm.sea);
+  lay('open', true); assert.ok(!MAPS.farm.sea && !MAPS.farm.ponds && !isPond('farm', 11, 10));
+  lay('corners', true); assert.ok(isPond('farm', 50, 36) && !MAPS.farm.streams);
+  lay('river', true); assert.equal(shapesOf('farm').length, river); assert.ok(isPond('farm', 11, 10));
 });
