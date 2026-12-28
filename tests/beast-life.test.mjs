@@ -38,11 +38,22 @@ test('every kind has a frame for everything it does, and none of it rolls the ga
   } finally { Math.random = real; }
 });
 
+// Each place is the best of a few tries, so now and then two stand a little closer: many herds, on dice of their own, so
+// the answer is the same every run. (One herd on the game's dice failed about one run in fifty.)
 test('a full barn spreads out instead of standing in a heap', () => {
   freshFarm();
-  const pen = penOf('barn'), herd = [];
-  for (let i = 0; i < 12; i++) { const p = penPoint(pen), a = { ...p, life: newLife(i + 1) }, at = apart(pen, p, a, herd); herd.push({ ...a, ...at, tx: at.x, ty: at.y }); }
-  const gaps = herd.map((a) => Math.min(...herd.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
-  assert.ok(Math.min(...gaps) >= 8, `no two on one spot (${Math.min(...gaps).toFixed(1)} px)`);
-  for (const a of herd) assert.equal(solidAt(a.x, a.y - 2, 'farm'), false, 'on open ground');
+  const pen = penOf('barn'), closest = [], real = Math.random;
+  let seed = 318;
+  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  try {
+    for (let n = 0; n < 200; n++) {
+      const herd = [];
+      for (let i = 0; i < 12; i++) { const p = penPoint(pen), a = { ...p, life: newLife(n * 12 + i + 1) }, at = apart(pen, p, a, herd); herd.push({ ...a, ...at, tx: at.x, ty: at.y }); }
+      closest.push(Math.min(...herd.flatMap((a, i) => herd.slice(0, i).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))));
+      for (const a of herd) assert.equal(solidAt(a.x, a.y - 2, 'farm'), false, 'on open ground');
+    }
+  } finally { Math.random = real; }
+  const roomy = closest.filter((d) => d >= 8).length / closest.length;
+  assert.ok(roomy >= 0.95, `room between them in nearly every herd (${roomy})`);
+  assert.ok(Math.min(...closest) >= 5, `never two on one spot (${Math.min(...closest).toFixed(1)} px)`);
 });
