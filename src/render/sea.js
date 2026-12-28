@@ -3,7 +3,7 @@
 // What is water to the rules is still the tiles: every tile stays wet or dry at its middle (tests/sea.test.mjs).
 import { T } from '../core/constants.js';
 import { drain } from '../core/slices.js';
-import { MAPS } from '../data/maps.js';
+import { MAPS, landKey } from '../data/maps.js';
 import { PIER, SEA_ROCK, BOAT_TILE, SEA } from '../data/beach.js';
 import { distanceSteps, smoothSteps } from './shore.js';
 import { isPond } from './ponds.js';
@@ -12,12 +12,13 @@ import { TILE } from '../data/tiles.js';
 const AFLOAT = new Set([PIER, SEA_ROCK, BOAT_TILE, TILE.parrotPerch, TILE.tideStone, TILE.tideStoneWet]);   // what stands in the sea, which runs on under it
 export const isSea = (mapId, x, y) => { const t = MAPS[mapId].grid[y]?.[x]; return !!MAPS[mapId].sea && (AFLOAT.has(t) || (t === TILE.water && !isPond(mapId, x, y))); };
 
-const seas = new Map();   // map id -> its shape (which of its tiles are sea never changes)
+const seas = new Map();   // landKey -> its shape (which of its tiles are sea never changes)
 // { w, h (px), land: px from each spot of sea to the shore (0 on land), sea: px from each spot of land to the water }
-export const seaShape = (mapId) => seas.get(mapId) || drain(shapeSteps(mapId));
+export const seaShape = (mapId) => seas.get(landKey(mapId)) || drain(shapeSteps(mapId));
 function* shapeSteps(mapId) {   // 307: it may stop between its passes (core/slices.js)
-  if (seas.has(mapId)) return seas.get(mapId);
-  const grid = MAPS[mapId].grid, w = grid[0].length * T, h = grid.length * T, tile = grid.map((row, y) => [...row].map((_, x) => isSea(mapId, x, y)));
+  const key = landKey(mapId);
+  if (seas.has(key)) return seas.get(key);
+  const grid = MAPS[mapId].grid, rim = MAPS[mapId].laid ? 1 : 0, held = (v, n) => Math.max(rim, Math.min(n - 1 - rim, v)), w = grid[0].length * T, h = grid.length * T, tile = grid.map((row, y) => [...row].map((_, x) => isSea(mapId, held(x, grid[0].length), held(y, grid.length))));   // 336: the farm's runs on under its hedge
   const flat = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) flat[y * w + x] = tile[(y / T) | 0][(x / T) | 0] ? 1 : 0;
   yield;
@@ -27,8 +28,8 @@ function* shapeSteps(mapId) {   // 307: it may stop between its passes (core/sli
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (tile[(y / T) | 0][(x / T) | 0] ? m[y * w + x] < 0.99 : m[y * w + x] > 0.01) on[y * w + x] = m[y * w + x] > 0.5 + Math.sin(x * 0.31 + y * 0.17) * 0.025 + Math.sin(x * 0.13 - y * 0.29) * 0.03 + Math.sin(x * 0.052 + y * 0.031 + 1) * 0.085 ? 1 : 0; else on[y * w + x] = flat[y * w + x];   // little bays and spits near the shore only
   yield;
   const land = yield* distanceSteps(w, h, (x, y) => !wet(x, y)), sea = yield* distanceSteps(w, h, wet);
-  if (!seas.has(mapId)) seas.set(mapId, { w, h, land, sea });
-  return seas.get(mapId);
+  if (!seas.has(key)) seas.set(key, { w, h, land, sea });
+  return seas.get(key);
 }
 
 // Runs [x, y, length] in px of the sea at least `from` px off the shore and less than `to`; open: not under what stands in it.
@@ -47,7 +48,7 @@ const over = (px, i, [r, g, b, a]) => { const k = a / 255; px[i] += (r - px[i]) 
 const drawn = new Map();   // `${map}-${look}` -> the sea painted once
 // water(ctx): paints the map's whole area as open water, in this season's look; sandy(x, y): whether the tile is sand.
 export function* seaSteps(g, mapId, look, water, sandy) {
-  const key = `${mapId}-${look}`;
+  const key = `${landKey(mapId)}-${look}`;
   if (!drawn.has(key)) {
     const { w, h, land, sea } = yield* shapeSteps(mapId), cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = cv.getContext('2d', { willReadFrequently: true });
     yield;

@@ -43,6 +43,7 @@ export function buildFarm(id = G.S.layout) {
   p.apply(fresh);
   MAPS.farm.patches = stonePatches(fresh);   // 317: its quarry's floor (render/floorPatch.js) and rocks (systems/clearing.js)
   copyInto(MAPS.farm.grid, fresh, false);
+  Object.assign(MAPS.farm, { ponds: undefined, sea: undefined, streams: undefined }, p.water, { laid: `-${id}-${w}` });   // 336: its water's look (render/ponds.js, sea.js)
   joinFarm(w, h);
   forgetRoutes();
 }

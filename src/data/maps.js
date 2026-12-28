@@ -26,6 +26,8 @@ import { CAVE } from './helpers.js';
 import { ROOM_PICTURES, CAVE_CORNERS } from './roomPictures.js';   // 304
 
 // v156 (roadmap 75g): a map's size in tiles, read from its grid, so a map can be larger than the screen (W x H).
+// 336: a map's id and, for the farm, its layout (systems/layouts.js buildFarm): what is kept of the shape of its water is kept by this.
+export const landKey = (id) => id + (MAPS[id]?.laid || '');
 export const sizeOf = (id) => { const g = MAPS[id]?.grid; return g?.length ? { w: g[0].length, h: g.length } : { w: W, h: H }; };
 
 export const LAMP_POST = TILE.lampPost;

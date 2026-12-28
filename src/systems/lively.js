@@ -9,7 +9,7 @@ import { addLayer } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
 import { PIER, SEA_ROCK, BOAT_TILE } from '../data/beach.js';
-import { MAPS } from '../data/maps.js';
+import { MAPS, landKey } from '../data/maps.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
 import { stamped } from '../render/stamp.js';
@@ -162,16 +162,17 @@ addLayer(7, (c) => {
 // ---- 233: the sea's surf: foam running up to a bending shore and back, a stretch of it at a time ----
 const REACH = 4, STRETCH = 24, surfs = new Map();   // px it reaches out; px of shore that move together
 function surfOf(id) {
-  if (!surfs.has(id)) {
+  const key = landKey(id);
+  if (!surfs.has(key)) {
     const at = new Map();   // stretch -> the foam at each reach, a path
     for (let k = 0; k < REACH; k++) for (const [x, y, n] of seaRuns(id, k + 0.5, k + 1.5, true)) for (let a = x; a < x + n;) {
       const s = Math.floor(a / STRETCH), end = Math.min(x + n, (s + 1) * STRETCH);
       if (!at.has(s)) at.set(s, Array.from({ length: REACH }, () => new Path2D()));
       at.get(s)[k].rect(a, y, end - a, 1); a = end;
     }
-    surfs.set(id, at);
+    surfs.set(key, at);
   }
-  return surfs.get(id);
+  return surfs.get(key);
 }
 addLayer(7, (c) => {
   const id = mapNow();
