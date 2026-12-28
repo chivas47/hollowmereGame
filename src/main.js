@@ -85,6 +85,7 @@ import './systems/projects.js';
 import './systems/greenhouse.js';
 import './systems/mill.js';
 import './systems/ponds.js';
+import './systems/penSlimes.js';   // 339: the slimes in the pen, alive
 import './systems/helpers.js';
 import './systems/statue.js';     // v169: the fortune statue
 import './systems/attic.js';      // v172: the attic ladder

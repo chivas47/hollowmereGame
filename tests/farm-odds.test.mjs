@@ -22,6 +22,8 @@ import { treeQuality } from '../src/systems/trees.js';
 import '../src/systems/sprinklers.js';
 import { millIn, millCollect, enterShed } from '../src/systems/mill.js';
 import { stockPond, takeFish, collectRoe, canGive, giveAsk, addSlime, collectBalls } from '../src/systems/ponds.js';
+import { penSlimes, stepSlimes, inPen } from '../src/systems/penSlimes.js';
+import { SLIME_LIFE } from '../src/data/penSlimes.js';
 import { store, take, storeMatching, takeAll, claimLost, writeSign, farmReport } from '../src/systems/storage.js';
 import { undo } from '../src/systems/undo.js';
 import { cycleSeed, ensureUsefulSeed } from '../src/systems/seeds.js';
@@ -114,6 +116,23 @@ test('the slime pen: room for its twenty, gel only after a filled trough', () =>
   assert.equal(addSlime(), false, 'full');
   luck(0, () => emit('day:end', {})); assert.equal(collectBalls(), 0, 'the trough was dry');
   S.slimes.trough = S.day; luck(0, () => { emit('day:end', {}); assert.equal(collectBalls(), SLIME_PEN.room * SLIME_PEN.gel[0]); });
+});
+
+test('339: every slime you own is in the pen, and none leaves it, sits in the trough or on another', () => {
+  const S = farm(); S.built.slimepen = true; S.time = 720;
+  for (let i = 1; i <= SLIME_PEN.room; i++) { addSlime(); assert.equal(penSlimes().length, i); }
+  const was = penSlimes().map((s) => [s.x, s.y]), saved = JSON.stringify(S);
+  const roll = Math.random; Math.random = () => assert.fail('it rolls its own dice');
+  try {
+    for (let i = 0; i < 60 * 120; i++) {
+      stepSlimes(1 / 60);
+      for (const s of penSlimes()) assert.ok(s.x >= SLIME_LIFE.left && s.x <= SLIME_LIFE.right && s.y >= SLIME_LIFE.top && s.y <= SLIME_LIFE.bottom && inPen(s.tx, s.ty), `${s.x},${s.y}`);
+    }
+  } finally { Math.random = roll; }
+  const herd = penSlimes(); for (const a of herd) for (const b of herd) if (a !== b) assert.ok(Math.hypot(a.tx - b.tx, a.ty - b.ty) > 4, 'one on another');
+  assert.ok(herd.filter((s, i) => Math.hypot(s.x - was[i][0], s.y - was[i][1]) > 3).length > 5, 'they get about');
+  assert.equal(JSON.stringify(S), saved, 'nothing is saved');
+  S.slimes.n = 3; assert.equal(penSlimes().length, 3);
 });
 
 test('chests: room by kind of item, every quality kept, what a lifted chest held goes to the lost and found', () => {

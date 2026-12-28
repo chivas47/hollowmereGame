@@ -389,23 +389,18 @@ export function drawHeart(c, px, py) {
   r(c, x, y, 2, 1, h); r(c, x + 3, y, 2, 1, h); r(c, x, y + 1, 5, 1, h); r(c, x + 1, y + 2, 3, 1, h); r(c, x + 2, y + 3, 1, 1, h);
 }
 
-// v31: fish in the pond (n of them, colour of the kind) and slimes and slime balls in the pen. X, Y: the top-left pixel.
-// v94: pond fish, the pen's slimes and the farm cave's life are pieces (PEN_ART) drawn at code-made spots; each piece
+// v31: fish in the pond (n of them, colour of the kind). X, Y: the top-left pixel. (339: the pen's slimes: render/penSlimes.js.)
+// v94: pond fish, the pen's slime balls and water and the farm cave's life are pieces (PEN_ART) drawn at code-made spots; each piece
 // is from the pens sheet once it has loaded (the fish tinted to its colour), else drawn in code.
 const PEN_ART = {
   fish: (c, x, y, col) => { r(c, x, y, 5, 2, col); r(c, x - 1, y, 1, 2, col); },
   roe: (c, x, y) => { r(c, x, y + 1, 4, 3, '#e9933c'); r(c, x + 1, y, 2, 1, '#f3b26a'); },
-  slime0: (c, x, y) => slimeArt(c, x, y, 0),
-  slime1: (c, x, y) => slimeArt(c, x, y, 1),
   ball: (c, x, y) => { r(c, x, y, 4, 4, '#5fb04a'); r(c, x + 1, y, 2, 1, '#9fe08a'); },
   water: (c, x, y) => r(c, x, y, 14, 3, '#69aedb'),
   bat: (c, x, y) => { r(c, x, y, 4, 4, '#3f2f3a'); r(c, x - 3, y + 1, 3, 2, '#5a4050'); r(c, x + 4, y + 1, 3, 2, '#5a4050'); r(c, x + 1, y + 1, 1, 1, '#e9c46a'); },
   log: (c, x, y) => { r(c, x, y + 6, 24, 8, '#6e4626'); r(c, x, y + 6, 3, 8, '#c9a06a'); r(c, x + 6, y + 2, 5, 4, '#a0522d'); r(c, x + 15, y + 3, 4, 3, '#a0522d'); },
   crate: (c, x, y) => { r(c, x, y + 1, 8, 4, '#e9933c'); r(c, x + 1, y, 3, 2, '#7f3a8a'); },
 };
-function slimeArt(c, sx, sy, b) {
-  r(c, sx, sy + 2 - b, 6, 4 + b, '#7fcf6a'); r(c, sx + 1, sy + 1 - b, 4, 1, '#a6e88f'); r(c, sx + 1, sy + 3, 1, 1, '#2b211a'); r(c, sx + 4, sy + 3, 1, 1, '#2b211a');
-}
 export const PEN_PIECES = Object.keys(PEN_ART);   // for tests/asset-coverage.test.mjs
 export function drawPenPiece(c, kind, x, y, col) {
   const P = PENS_SHEET, i = P.order.indexOf(kind);
@@ -423,16 +418,6 @@ export function drawPondLife(c, X, Y, w, h, n, color, roe) {
   }
   if (roe) drawPenPiece(c, 'roe', X + w - 10, Y + 5);
 }
-export function drawSlimes(c, X, Y, w, h, n, balls, full) {
-  const t = performance.now() / 300;
-  if (full) drawPenPiece(c, 'water', X + 7, Y + h - 13);
-  for (let i = 0; i < Math.min(n, 12); i++) {
-    const sx = X + 8 + (i * 11) % (w - 16), sy = Y + 10 + Math.floor(i * 11 / (w - 16)) * 8 % (h - 22), b = Math.floor(t + i) % 2;
-    drawPenPiece(c, b ? 'slime1' : 'slime0', sx, sy);
-  }
-  for (let i = 0; i < Math.min(balls, 6); i++) drawPenPiece(c, 'ball', X + w - 12 - (i % 3) * 5, Y + h - 12 - Math.floor(i / 3) * 5);
-}
-
 // v32: the farm cave's life. choice 'bats' (bats hanging from the ceiling) or 'logs' (six mushroom logs);
 // items: what waits in the crate at (cx, cy) in tiles.
 export function drawCaveLife(c, choice, n, cx, cy) {

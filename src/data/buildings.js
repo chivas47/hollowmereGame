@@ -48,18 +48,18 @@ export const BUILDINGS = {
   'scaffold.wayhollow.1x2': [273, 232, 13, 25, 2, 6],
   'scaffold.wayvillage.1x2': [286, 232, 13, 25, 2, 6],
   'shed.shed.3x2': [260, 200, 44, 31, 2, 1],
-  'slimepen.slimepen.4x3': [306, 0, 62, 48, 1, 2],
+  'slimepen.slimepen.4x3': [92, 0, 65, 60, -1, -9],
   'stable.stable.2x2': [346, 200, 30, 30, 1, 2],
   'statue.statue.1x2': [304, 200, 14, 31, 1, 1],
-  'storefront.carpenter': [148, 0, 54, 50, -3, -17],
+  'storefront.carpenter': [213, 0, 54, 50, -3, -17],
   'storefront.casino': [199, 63, 48, 47, 0, -14],
-  'storefront.clinic': [368, 0, 51, 48, -2, -15],
-  'storefront.hall': [419, 0, 52, 48, -2, -15],
+  'storefront.clinic': [371, 0, 51, 48, -2, -15],
+  'storefront.hall': [422, 0, 52, 48, -2, -15],
   'storefront.hall.ashgrove': [0, 63, 52, 48, -2, -15],
-  'storefront.museum': [254, 0, 52, 49, -2, -16],
+  'storefront.museum': [319, 0, 52, 49, -2, -16],
   'storefront.oasis': [247, 63, 50, 47, -2, -14],
-  'storefront.ranch': [92, 0, 56, 51, -4, -18],
-  'storefront.smithy': [202, 0, 52, 50, -2, -17],
+  'storefront.ranch': [157, 0, 56, 51, -4, -18],
+  'storefront.smithy': [267, 0, 52, 50, -2, -17],
   'storefront.store': [52, 63, 50, 48, -1, -15],
   'storefront.tavern': [102, 63, 53, 48, -3, -15],
   'storefront.theatre': [295, 111, 46, 45, 1, -12],
@@ -112,4 +112,4 @@ export const BUILDING_MARKS = {
   'storefront.theatre': {"glass": [[4, 8, 41, 7], [4, 19, 9, 10], [16, -11, 16, 13], [35, 19, 9, 10]]},
 };
 // The sheets this layout goes with (their pixels, width and height), so a browser never pairs an old picture with it.
-export const BUILDING_REVS = {"buildings": ["c9ae9eaa", 512, 257], "buildings-winter": ["a9941f0e", 512, 257], "buildings-night": ["670245c3", 512, 257]};
+export const BUILDING_REVS = {"buildings": ["a973f33f", 512, 257], "buildings-winter": ["f776ca82", 512, 257], "buildings-night": ["f265d747", 512, 257]};

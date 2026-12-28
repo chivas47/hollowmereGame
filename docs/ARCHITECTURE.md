@@ -366,6 +366,7 @@ src/
     water.js          moving water: ripples, sunny glints, rain rings, reflections of entities at the bank (v102, drawn only); 335: a river's streaks and the wakes of its rocks
     atmosphere.js     waterfalls, rain splashes, storm bolts and thunder, birds, butterflies, fireflies (v72, drawn only); v276: birds peck, look, hop and take off (birdFrame)
     beastLife.js      318: how every tame animal passes the time: newLife(), live(a, kind, dt, { moved, near, wait, time }) once a frame, frameOf(a, kind) to draw; its own dice, never Math.random; looks only
+    penSlimes.js      339: the slimes in the pen hop, sit and doze (data/penSlimes.js SLIME_LIFE; looks only, its own dice, nothing saved)
     pen.js            v276: the village pen's sheep and cows walk about inside the rails (scenery; beastLife.js does the rest)
     keepsakes.js      232: the shelf in each neighbour's home for the latest gift they loved (npcs[id].shown): keep() after a gift, shelfWords() when you look
     indoors.js        a room's dark and its lights through the lighting engine (addDark, addLight; walls hold the light back, 175, 177), the farmhouse windows, G.indoorRain and G.fires for the window art and ambience (v100, drawn only)
@@ -430,6 +431,7 @@ src/
     floorPatch.js     317: floorPatches, a painted floor laid inside the terrain sheet's edge in a map's patches (a farm layout's quarry)
     showArt.js        316: drawScreen, drawFilm, drawPoster, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
+    penSlimes.js      339: a slime of the pen in each colour and shape (data/penSlimes.js SLIME_COLOURS)
     visitors.js       338: Odile's wagon and Quill's book stall, one picture each over their tiles (data/market.js VISITORS), drawn with the brush for each season; systems/market.js places them
     strand.js         337: where a beach's grass meets its sand (a map with `strand`): the edge of the tiles bent, a dark lip and tufts; strandShape (sand or grass at each px)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
