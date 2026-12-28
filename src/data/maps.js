@@ -494,7 +494,7 @@ export const MAPS = {
   sunstair: { name: 'The Sunless Stair', salt: 131, base: 'cave', theme: 'sun', grid: hallGrid(hallOf(0, 1), hallOf(0, 1).turns), objects: [],
     exits: { [STAIR.out.join()]: { to: 'sunvault', ...STAIR.back, dir: 'down' } } },
   beach: {
-    name: 'Saltreach Beach', salt: 41, grid: beachGrid(), objects: [{ art: 'boat', ...MOORED.beach }], ground: TILE.sand, sea: true,
+    name: 'Saltreach Beach', salt: 41, grid: beachGrid(), strand: true, objects: [{ art: 'boat', ...MOORED.beach }], ground: TILE.sand, sea: true,
     exits: { '11,0': { to: 'village', x: 11, y: VILLAGE_SIZE.h - 2, dir: 'up' } },
   },
   forest: {

@@ -4,7 +4,7 @@
 // systems/layouts.js. Stardew's farm types by role, under our own names.
 // Tiles: O water (fishable), T tree, R boulder, q quarry floor (rocks appear on it), z sand.
 // 336: water, how a layout's water is drawn: ponds, the look of its still ones (render/ponds.js LOOKS); streams { mouths, fords },
-// the last tiles of its running water and the paths it runs over; sea, water with a beach (render/sea.js).
+// the last tiles of its running water and the paths it runs over; sea, water with a beach (render/sea.js); strand, the grass ends in a bending edge on its sand (render/strand.js).
 // v320 (roadmap 112a): size { w, h } in tiles, for a layout larger than 24 x 16 (core/constants.js W, H); the camera
 // follows you across it. apply(m) gets a grid of that size from data/maps.js farmGrid(w, h).
 import { W, H } from '../core/constants.js';
@@ -114,7 +114,7 @@ export const LAYOUTS = {
     name: 'Beach farm', role: 'Beach',
     desc: 'Sand and sea on the east side. Sea fishing at home, and a crate of supplies washes up most mornings.',
     apply: (m) => { rect(m, 17, 5, 20, 10, TILE.sand); rect(m, 21, 5, 22, 12, TILE.water); },
-    water: { sea: true },
+    water: { sea: true, strand: true },
     perks: { crates: { cap: 3, chance: 0.6 } },
     // The shore runs down the whole east side: a wide strand, then the sea.
     big: {

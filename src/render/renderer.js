@@ -30,6 +30,7 @@ import { views, visible } from './views.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { drawRails } from './rails.js';
 import { SHORE_ART } from './shore.js';
+import { strandSteps } from './strand.js';   // 337
 import { seaSteps } from './sea.js';   // 210, 233
 import { pondSteps, isPond } from './ponds.js';   // 227
 import { drawRidges, sandGround } from './dunesLand.js';
@@ -67,6 +68,12 @@ onSheet((name) => { let gone = !!job?.missing.has(name); if (gone) job = null; f
 
 const TILE_ART = { [TILE.petBowl]: drawBowl, [TILE.water]: drawWater, [TILE.rock]: drawRock, [TILE.glassWall]: drawGlassWall, [TILE.ravine]: drawRavine, [TILE.brokenBridge]: drawBrokenBridge, [TILE.mendedBridge]: drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
 
+const STRAND = {   // 337: the grass at a beach's edge: its lip, its blades and their tips, and the shade it throws on the sand
+  Spring: { lip: '#4a7638', blade: '#5e8d45', tip: '#86b964', shade: '#cdb27c' },
+  Summer: { lip: '#4d742f', blade: '#618a3a', tip: '#93be58', shade: '#cdb27c' },
+  Autumn: { lip: '#675f30', blade: '#7d743b', tip: '#b5a45a', shade: '#cdb27c' },
+  Winter: { lip: '#a9b7be', blade: '#8a7a52', tip: '#c8b88a', shade: '#cbc5b2', bare: true },
+};
 const GROUND_ART = { grass: drawGrass, path: (g, x, y, p) => drawPath(g, x, y, p), sand: (g, x, y, p) => drawSand(g, x, y, p), quarry: (g, x, y, p) => drawQuarry(g, x, y, p), water: (g, x, y, p) => drawWater(g, x, y, p) };   // render/ground.js, until the terrain sheet has loaded
 
 function* renderBackground(mapId, season) {
@@ -96,6 +103,10 @@ function* paint(g, mapId, season, area) {
     if (map.base === 'cave') drawCaveFloor(g, x, y, p);
     else if (map.base === 'greenhouse') { if (t !== TILE.exit) drawGreenhouseFloor(g, x, y, t); }
     else GROUND_ART[groundAt(map, x, y, mapId)](g, x, y, p, map.salt);
+  }
+  if (map.strand && sheetGround) {   // 337: the grass ends in a bending edge on its beach
+    yield* strandSteps(g, mapId, season, (x, y) => groundAt(map, x, y, mapId), (c, k, some) => drawTerrain(c, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, () => k, k, MW, MH, null, some), STRAND[season] || STRAND.Summer);
+    yield;
   }
   if (map.sea) yield* seaSteps(g, mapId, `${season}${sheetGround ? '' : '-code'}`,   // 210, 233: the sea, its bending shore, the sand wet at its edge
     (c) => { if (sheetGround) drawTerrain(c, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, () => 'water', 'water', MW, MH); else for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) drawWater(c, x, y, p); },
