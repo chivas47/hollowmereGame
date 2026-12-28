@@ -147,7 +147,8 @@ export function dunesGrid(settle) {
   for (const [x, y] of D.gate.at) m[y][x] = TILE.sunGate;
   for (const [x, y] of [[33, 23], [41, 23], [33, 26], [41, 26]]) m[y][x] = TILE.duneRuin;
   // the Far Well
-  fill(D.pool, TILE.water); m[D.rest[1]][D.rest[0]] = TILE.restStone;
+  fill(D.pool, TILE.water); for (const x of [D.pool[0], D.pool[2]]) for (const y of [D.pool[1], D.pool[3]]) m[y][x] = G;   // 351: round
+  m[D.rest[1]][D.rest[0]] = TILE.restStone;
   for (const [x, y] of [[25, 32], [30, 34], [24, 36], [28, 37], [31, 36], [26, 31]]) m[y][x] = TILE.palm;
   // the Ribs
   for (const [x, y] of D.ribs.skull) m[y][x] = TILE.beastSkull;

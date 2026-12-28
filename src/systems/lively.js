@@ -17,6 +17,7 @@ import { stamped } from '../render/stamp.js';
 import { marksOf, onBuilding } from '../render/buildings.js';
 import { parsePlaceKey } from './world.js';
 import { lean } from './wind.js';
+import { isPond } from '../render/ponds.js';
 import { litBuildings, ownerOf } from './nightlights.js';
 import { homeNow } from './npcs.js';
 import { cold } from './villageWeather.js';
@@ -148,7 +149,7 @@ function shoreOf(id) {
   if (m.sea) return (shores[id] = out);   // 233: it has a shore of its own, below
   if (m.pool) return (shores[id] = out);   // 220: a pool's bank is round, and still
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
-    if (g[y][x] !== TILE.water) continue;
+    if (g[y][x] !== TILE.water || isPond(id, x, y)) continue;   // 351: a pond's bank is round too
     for (const [dx, dy, side] of [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']]) if (sand(g[y + dy]?.[x + dx])) out.push([x, y, side]);
   }
   return (shores[id] = out);

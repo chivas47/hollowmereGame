@@ -48,10 +48,9 @@ export function hotSpring(g, x, y, p) {
 }
 
 // 220: a pool (a map's `pool`): water rounded at its corners, its edge never quite straight, pale at the rim and deep in
-// the middle. The Dunes' oasis lies in damp sand with green rushes round it, Gloamwood's in dark earth and moss, with
-// stones and lily pads. The ground under it is the map's own.
+// the middle. Gloamwood's lie in dark earth and moss, with
+// stones and lily pads (351: the Dunes' are ponds now, render/ponds.js). The ground under it is the map's own.
 const POOLS = {
-  oasis: { bank: ['#cdb17a', '#a98a58'], water: ['#a5e0cf', '#62c0bd', '#3a9cae', '#2b7f9c', '#246c8c'], blades: ['#3f7a3a', '#5fa04a', '#8cc460'], tufts: 0.75, stones: 0.12, stone: ['#8a7252', '#b0966a', '#cdb68a', '#e6d4aa'], pads: 0 },
   still: { bank: ['#4a5a30', '#2e3a26'], water: ['#4f8a86', '#356e78', '#27566a', '#1e455a', '#19394c'], blades: ['#2c5a34', '#417a3c', '#639a4a'], tufts: 0.45, stones: 0.45, stone: ['#39443c', '#566254', '#75806a', '#98a284'], pads: 0.5 },
 };
 const CORNER = 14, STEPS = [3.4, 5.4, 8, 11.5];   // px: how round its corners are; where each tone gives way to the next

@@ -69,7 +69,7 @@ test('the fountain runs but in winter; sprinklers spray on a dry early morning o
 test('surf runs along a farm\'s sand, not round a pool, and stops in winter', () => {
   const surf = (o) => { at('farm', { layout: 'beach', ...o }); return layer(7).length; };
   assert.ok(surf({}) > 0); assert.equal(surf({ day: WINTER }), 0); assert.equal(surf({ layout: 'open' }), 0, 'no water, no surf');
-  at('desert'); assert.ok(MAPS.desert.pool); assert.equal(layer(7).length, 0);
+  at('desert'); assert.ok(MAPS.desert.ponds); assert.equal(layer(7).length, 0);
 });
 
 test('cave light: lava glows on a cave map, and nothing does on the farm', () => {

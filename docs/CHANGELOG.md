@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The Dunes, put right (roadmap 351). The Oasis and the casino keep their lights on until they close at midnight, both pools have round banks, and the paths reach the Oasis's door and the trader's table. East of the coach's end the lane fades away under the sand.
 - The mere and Saltreach, put right (roadmap 350). In winter the mere, the Wilds pond and the village and park ponds are drawn frozen, with drifts and cracks, as they have always been to fish. Garrow's notice no longer hides behind a tree, the bottle on the point is the size of a bottle and lies on the tide line, the wreck's sand turns with the winter, and a lantern burns in Rook's shed until midnight.
 - Garrow's boathouse on the mere is a proper building (roadmap 349): the shop and its boats below, his rooms above, a fish on the sign. The door is painted where it is, in the middle. His windows light up and his chimney smokes when he is home, and in winter the snow lies on the roof.
 - You can see what is being built (roadmap 348). Each farm building has its own scaffold: its walls begun, the bare timbers of its roof, the ground dug over, and what is still to go up lying by. The pond is a hole with half its stones, the statue stands under sacking, and in winter there is snow on it all.

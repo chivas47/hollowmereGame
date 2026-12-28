@@ -25,7 +25,7 @@ test('the path over Brackenwood\'s river is a bridge you can cross', () => {
 });
 
 test('a pool is round at its corners, joins from tile to tile and leaves no water outside it', () => {
-  for (const [id, l, t, r, b] of [['desert', 3, 11, 8, 13], ['gloamwood', 22, 15, 25, 16]]) {
+  for (const [id, l, t, r, b] of [['gloamwood', 22, 15, 25, 16]]) {   // 351: the Dunes' are ponds (tests/pond-banks.test.mjs)
     const map = MAPS[id], p = { grid: map.grid };
     assert.ok(map.pool, id);
     const one = poolDepth(p, l, t), other = poolDepth(p, r, b);

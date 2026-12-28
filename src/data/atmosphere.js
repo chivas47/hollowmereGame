@@ -1,5 +1,6 @@
 // Atmosphere (v72): the light of the hour, waterfalls, wildlife and the ambient sound of each area.
 // Nothing here is saved or touches the economy.
+import { OASIS, CASINO } from './desert.js';
 
 // The light: [minute of the day, r, g, b, alpha] keyframes, blended between. Dawn violet, clear day,
 // a golden hour from 5 pm, then deepening blue to 2 am. From NIGHT_FROM the dark opens around the player.
@@ -185,10 +186,10 @@ export const NIGHT_LIGHTS = {
   windows: {
     house: { until: 24 * 60 },
     cottage: { until: 24 * 60 },
-    storefront: { until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
+    storefront: { until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60, oasis: OASIS.close, casino: CASINO.close }, late: ['oasis', 'casino'] },
     lodge: { until: 24 * 60 },
     boathouse: { until: 24 * 60 },   // 349: once Garrow is in
-    // 347: the farm's own. late: lit to the same minute every night; rgb: what they shine, when it is not a lamp's
+    // 347: the farm's own. late: lit to the same minute every night (351: or the kinds that are); rgb: what they shine, when it is not a lamp's
     barn: { until: 23 * 60 }, coop: { until: 22 * 60 }, stable: { until: 23 * 60 }, shed: { until: 22 * 60 }, mill: { until: 22 * 60 }, greenhouse: { until: 24 * 60 },
     helperhut: { until: 26 * 60, rgb: '168,240,120' },
     clocktower: { until: 30 * 60, late: true },
