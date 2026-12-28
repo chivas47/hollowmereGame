@@ -2,7 +2,6 @@
 // preloads once the title is on screen. Regenerate with node tools/preload.mjs; tests/preload.test.mjs checks it.
 export const GAME_MODULES = [
   './main.js',
-  './core/events.js',
   './core/registry.js',
   './core/state.js',
   './render/renderer.js',

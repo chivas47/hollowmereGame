@@ -28,6 +28,7 @@ src/
     host.js           v233: isItchHost(hostname, referrer), onItch (false in Node)
     controls.js       v119: key bindings per browser: actionOf(code), keyName(action) for messages, bind(), resetControls()
     motion.js         v125: motion settings per browser: particles, shake, hit-stop, cosmetic speed; setMotion()
+    touch.js          333: whether this player plays by touch, the one place that decides: onTouch(), onPhoneLayout(), onSmallScreen(); html.touch and html.phone for styles.css. No mouse, or the last thing used was a finger or pen; new code and CSS ask this, never a pointer or hover query
     pad.js            v126: the controller's pure parts: stickDirs(), stickRun() (180k: a full push runs), nextInDirection() (menu focus; v400: boxes measured edge to edge with the CSS Spatial Navigation spec's weights, 30 across a row, 2 up or down); tested
     registry.js       addInteraction, addLayer, addEntities (179: an entity's `shadow`, its caster), addUpdater, addWorldUpdater, addHold, worldHeld, addDark, addLight, addCasters (179) (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
@@ -773,6 +774,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `pet:patted` | the pet | systems/pets.js patPet (roadmap 138d) | systems/restore.js |
 | `sanity:shown` | none: the Lamplighter's scene ended, the meter appears | systems/sanity.js (roadmap 138d) | systems/restore.js (teaches the broth) |
 | `special:blow` | {map, x, y, reach} a weapon special's blow | systems/specials.js (roadmap 138d) | systems/shadows.js |
+| `touch:changed` | whether by touch | core/touch.js (333) | ui/fieldnotes.js (where notes sit), ui/hudPrefs.js (the camera), ui/prompt.js |
 | `controls:changed` | none | core/controls.js (v119) | ui/controls.js (labels, the list), ui/hotbar.js (slot keys) |
 | `game:loaded` | none | main.js (v271: once a farm is chosen on the title screen), reset | forage, upgrades (recalc), coop (place), mine (eject) |
 | `game:reset` | none | ui/dialogs.js | renderer cache, npcs, coop, fishing |

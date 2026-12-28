@@ -2,6 +2,7 @@
 // settings (not in the save). Systems name keys in their messages with keyName(), so a rebound key
 // shows everywhere. ui/controls.js draws the list in the menu.
 import { emit } from './events.js';
+import { onTouch } from './touch.js';
 import { CONTROLS, FIXED_KEYS, KEY_NAMES } from '../data/controls.js';
 
 const KEY = 'hollowmere-controls';
@@ -25,10 +26,9 @@ export const actionOf = (code) => Object.keys(bound).find((id) => bound[id].incl
 export const nameOfKey = (code) => (!code ? '' : KEY_NAMES[code] || code.replace(/^(Key|Digit|Numpad)/, (p) => (p === 'Numpad' ? 'Num ' : '')));   // v300: '' for an action left with no key
 export const keyName = (id) => nameOfKey(bound[id][0]);
 
-// 207: on a phone or tablet a message names what to tap, never a key that is not there.
-const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer:coarse)') : null;
+// 207: for who plays by touch a message names what to tap, never a key that is not there.
 const TAPS = { use: 'Use', bag: 'Bag', craft: 'Craft', journal: 'Journal', friends: 'Friends', special: 'Special', whistle: 'Whistle', seeds: 'the seeds again' };
-export const onTouch = () => !!coarse?.matches;
+export { onTouch };
 export const keyHint = (id, touch = onTouch()) => (touch ? '' : ` (${keyName(id)})`);   // " (I)" after a button's name, or nothing
 export const pressKey = (id, touch = onTouch()) => (touch && TAPS[id] ? `tap ${TAPS[id]}` : `press ${keyName(id)}`);
 export const PressKey = (id, touch) => { const s = pressKey(id, touch); return s[0].toUpperCase() + s.slice(1); };

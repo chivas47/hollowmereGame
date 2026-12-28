@@ -8,6 +8,7 @@
 // - v322 (roadmap 115): with the HUD over the field, so do the clock, meters, menus and hotbar.
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
+import { onPhoneLayout } from '../core/touch.js';
 import { addUpdater } from '../core/registry.js';
 import { views, past } from '../render/views.js';
 
@@ -30,9 +31,8 @@ export const underBar = (id) => !!media?.matches && !G.P2 && room() >= (id === '
 // 324: whether a guardian's panel stands in the clock's place: a phone held upright, playing alone.
 export const upright = () => !!media?.matches && !G.P2;
 const bossOnTop = () => upright() && !!byId('goal')?.classList.contains('lair');
-// 207: any phone, either way up (the phone layouts' breakpoints in styles.css), playing alone.
-const small = typeof matchMedia === 'function' ? matchMedia('(max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 600px)') : null;
-export const phone = () => !!small?.matches && !G.P2;
+// 207: any phone, either way up (core/touch.js), playing alone.
+export const phone = () => onPhoneLayout() && !G.P2;
 // Where each note goes: under the hotbar where there is room; else, on any phone, notices leave the field for
 // #phoneNotes (over the clock and menus) and the lines stay over the field.
 function homeFor(id) {
@@ -58,7 +58,7 @@ export function placeNotes() {
 }
 media?.addEventListener?.('change', placeNotes);
 globalThis.addEventListener?.('resize', placeNotes);
-small?.addEventListener?.('change', placeNotes);
+on('touch:changed', placeNotes);
 on('state:changed', placeNotes);
 on('game:loaded', placeNotes);
 

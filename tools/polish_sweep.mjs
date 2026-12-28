@@ -329,7 +329,7 @@ try {
 
   if (!QUICK) {
     // A phone screen: does the HUD fit, does anything spill off the edge?
-    // A real phone: touch, so the pad and Use button show (CSS keys them off pointer:coarse).
+    // A real phone: touch, so the pad and Use button show (core/touch.js).
     const phone = await openPage(browser, { width: 390, height: 844 }, 'phone', null, { isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
     (await layoutIssues(phone.page)).forEach((t) => note('phone', 'layout', t));
     await phone.page.screenshot({ path: join(OUT, 'shots', 'phone.png') });
