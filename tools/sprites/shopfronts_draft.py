@@ -361,6 +361,11 @@ def tavern(s):
         for x in (4 + i, 43 - i): s.put(x, 10 - i, OAK[2]); s.put(x + (1 if x < 24 else -1), 10 - i, OAK[1])
     roof = poly([(-3, 5), (6, -15), (41, -15), (50, 5)]); s.tiles(roof, PLUM, 4, 3)
     s.fill(box(-3, 4, 53, 1), PLUM[4]); s.fill(box(6, -15, 35, 1), PLUM[0]); s.cap(roof - box(-3, 4, 54, 1))
+    s.masonry(box(20, -14, 8, 11), ROCK, ROCK[4], 4, 3); s.fill(box(27, -14, 1, 11), ROCK[3])   # 348: the kitchen's chimney
+    s.fill(box(19, -15, 10, 2), ROCK[1]); s.fill(box(19, -14, 10, 1), ROCK[3]); s.fill(box(21, -15, 6, 1), SOOT[3])
+    s.fill(box(19, -3, 10, 1), hexc('#a39f97')); s.shade(20, 27, -13, 1)
+    if s.snow: s.ledge(19, -3, 10); s.put(19, -15, SNOW[0]); s.put(20, -15, SNOW[0]); s.put(27, -15, SNOW[0]); s.put(28, -15, SNOW[0])
+    s.marks[(23, -15)] = (255, 0, 255)
     s.shade(1, 46, 5, 3, 0.45)
     for cx in (12, 35):   # two rooms under the roof
         gab = {(x, y) for x, y in box(cx - 6, -10, 13, 10) if abs(x - cx) <= y + 10}; s.fill(gab, CREAM[2])

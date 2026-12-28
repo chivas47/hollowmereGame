@@ -78,6 +78,14 @@ test('no two systems at one level claim the same press: the farm and the farmhou
   assert.ok(Object.keys(SITES).every(built));
   none([...press('farm', HOTBAR), ...press('house', TOOLS)]);
 });
+test('nor on the farm while Bram is building (348)', () => {
+  fullFarm(); G.S.placed = {}; Object.assign(G.S, { x: 0, y: 0 });
+  for (const k of Object.keys(SITES)) G.S.built[k] = 'pending';
+  emit('game:loaded');
+  const sites = new Set(Object.values(SITES).map((b) => b.tile));
+  none(press('farm', TOOLS, (x, y, t) => sites.has(t)));
+  fullFarm();
+});
 test('nor on any other map', () => {
   fullFarm();
   none(Object.keys(MAPS).filter((m) => MAPS[m].grid?.length && !['farm', 'house', 'mine'].includes(m)).flatMap((m) => press(m, ['hoe', 'can', 'item'])));

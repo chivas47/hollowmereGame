@@ -262,6 +262,7 @@ Each file is **four frames of the same size, side by side**:
 - **A new building** needs a picture named after its key (`buildingKey` in `src/render/buildings.js`): copy the nearest one. `tests/houses.test.mjs` says which is missing.
 - **The shops** (`storefront.*`) were first drawn by `tools/sprites/shopfronts_draft.py` (303); paint over them as over any other. Leave out of the night frame whatever stands in front of a window. The farmhouse's front came from `tools/sprites/farmhouse_draft.py` (313) the same way: keep x 66 to 79 clear from y 32 down, where the mailbox stands, and its roof below y -16, the top of the farm. `storefront.hall.ashgrove` is the town hall once the company has bought the old wing.
 - **What you build on the farm** (347) was first drawn by `tools/sprites/farm_buildings_draft.py`, with the shops' brushes; paint over it as over any other. Keep the roof at or below y -15: a picture that covers the whole tile row behind it takes away the floor laid there (`tests/houses.test.mjs`).
+- **A building going up** (348), `scaffold.*`, was first drawn by `tools/sprites/scaffolds_draft.py`. A new farm building needs one too.
 - **See them all:** `node tools/homes_sheet.mjs` draws every neighbour's home in summer, in snow, at night, in a storm and inside, into `polish/homes/`.
 
 ## For whoever works on the scripts

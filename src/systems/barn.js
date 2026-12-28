@@ -115,6 +115,7 @@ export function orderBarn() {
   S.gold -= BARN.cost;
   Object.entries(BARN.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.barn = 'pending';
+  emit('building:ordered', 'barn');   // 348: its scaffold (systems/sites.js)
   notify('Bram will build the barn tonight.');
   changed();
   return true;
