@@ -38,8 +38,8 @@ test('every kind has a frame for everything it does, and none of it rolls the ga
   } finally { Math.random = real; }
 });
 
-// Each place is the best of a few tries, so now and then two stand a little closer: many herds, on dice of their own, so
-// the answer is the same every run. (One herd on the game's dice failed about one run in fifty.)
+// Many herds, on dice of their own, so the answer is the same every run. (One herd on the game's dice failed about one
+// run in fifty: 334, an animal whose few tries all come out too close now looks at every tile.)
 test('a full barn spreads out instead of standing in a heap', () => {
   freshFarm();
   const pen = penOf('barn'), closest = [], real = Math.random;
@@ -53,7 +53,5 @@ test('a full barn spreads out instead of standing in a heap', () => {
       for (const a of herd) assert.equal(solidAt(a.x, a.y - 2, 'farm'), false, 'on open ground');
     }
   } finally { Math.random = real; }
-  const roomy = closest.filter((d) => d >= 8).length / closest.length;
-  assert.ok(roomy >= 0.95, `room between them in nearly every herd (${roomy})`);
-  assert.ok(Math.min(...closest) >= 5, `never two on one spot (${Math.min(...closest).toFixed(1)} px)`);
+  assert.ok(Math.min(...closest) >= 8, `never two on one spot (${Math.min(...closest).toFixed(1)} px)`);
 });

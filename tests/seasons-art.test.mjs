@@ -20,6 +20,7 @@ test('the desert and dig site are dry; the beach keeps its green border', () => 
 });
 
 // 221: weeds stayed summer green on autumn's tan ground.
-test('weeds and grass turn in autumn and winter', () => {
-  for (const kind of ['weeds', 'grass']) for (const s of ['Autumn', 'Winter']) assert.ok(SEASON_WASH[kind][s], `${kind}: ${s}`);
+// 334: so do a branch's leaf and the moss; winter's are drawn, under snow (tests/debris-art.test.mjs).
+test('weeds, grass, leaves and moss turn in autumn', () => {
+  for (const kind of ['weeds', 'grass', 'twig', 'stone', 'stump', 'alderstump']) assert.ok(SEASON_WASH[kind].Autumn, kind);
 });

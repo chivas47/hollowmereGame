@@ -241,7 +241,12 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 
 ## debris.png
 
-160 x 16. Frames are 16 x 16 over the tile, one row, in the order of `DEBRIS_SHEET.order`. Colours are drawn in.
+160 x 128. Frames are 16 x 16 over the tile, a column per kind in the order of `DEBRIS_SHEET.order` (`src/data/sprites.js`). Colours are drawn in.
+
+- **Rows 0 to 3:** the kind's looks. A tile always shows the same one. `DEBRIS_SHEET.looks` says how many each kind has (one if not listed); the cells after them are empty.
+- **Rows 4 to 7:** the same looks in winter, under snow.
+- **Another look:** paint it in the next empty row and again four rows down, and raise the kind's number in `looks`. `tests/debris-art.test.mjs` says which is missing.
+- **In autumn** the game turns green pixels brown (`SEASON_WASH`), so paint leaves and moss green.
 
 ## giants.png
 
@@ -431,7 +436,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
 | trees.png | Hollowmere Farm (original, v82; redrawn roadmap 304) | same as the game |
-| debris.png | Hollowmere Farm (original, v83; redrawn v198) | same as the game |
+| debris.png | Hollowmere Farm (original, v83; redrawn v198, 334) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
 | placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
 | furniture.png | Hollowmere Farm (original, v84; redrawn v207) | same as the game |

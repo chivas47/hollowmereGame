@@ -43,7 +43,7 @@ After any change to a picture, run `python3 tools/sprites/build_art.py` (267, `a
 | giants.png | `python3 tools/sprites/giants.py assets/sprites/giants.png [preview.png]` (v200: shapes worked out and lit from the top left) |
 | alders.png | `python3 tools/sprites/alders.py assets/sprites/alders.png [preview.png]` (roadmap 304: the brushes of `woods.py`; a painted sheet is kept) |
 | trees.png | `python3 tools/sprites/trees.py assets/sprites/trees.png [preview.png]` (roadmap 304: the brushes of `woods.py`; a row per fruit, a new one at the end; a painted sheet is kept) |
-| debris.png | `python3 tools/sprites/debris.py assets/sprites/debris.png` (v198: letter grids; a new debris kind needs its art here and its name in `DEBRIS_SHEET.order`) |
+| debris.png | `python3 tools/sprites/debris.py assets/sprites/debris.png` (v198, 334: letter grids, one per look; the winter rows are made from them. A new kind needs its art here and its name in `DEBRIS_SHEET.order`, a new look its number in `DEBRIS_SHEET.looks`) |
 | forage.png | `python3 tools/sprites/forage.py assets/sprites/forage.png` (v197: letter grids; a new forage kind needs its art here and its name in `FORAGE_SHEET.order`) |
 | terrain-*.png, soil.png, cave-*.png | `python3 tools/sprites/terrain.py assets/sprites` (run from the repo root: it reads the palettes in `src/data/seasons.js` and the cave colours in `src/render/tiles.js`) |
 | wallpapers.png, floors.png, beams.png | `python3 tools/sprites/rooms.py assets/sprites [preview.png]` (332: a painted sheet is kept, and a wallpaper or floor added to the catalogue is drawn beside it) |
