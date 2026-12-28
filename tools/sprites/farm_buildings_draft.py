@@ -1,4 +1,4 @@
-# 347: first drafts of what you build on the farm: art/buildings/<building>.png, four frames (summer, winter, what is lit at
+# 347: first drafts of what you build on the farm, and 349 the boathouse on the mere: art/buildings/<building>.png, four frames (summer, winter, what is lit at
 # night, marks), as art/README.md "Buildings" says. Painted by hand after: a picture painted since is kept.
 #   python3 tools/sprites/farm_buildings_draft.py [barn coop ...] [--overwrite-painted]     then build_art.py
 #
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from artsrc import save_sheet
 from carve import hexc, mix, ramp, box, disc, poly, INK, STONE, SLATE, IRON, WOOD, GOLD
 from shopfronts_draft import (Front, LEFT, TOP, H, SNOW, CREAM, RED, BARN, WHITE, HONEY, PINE, ROCK, STRAW, SOOT, OAK, LEAF, ADOBE,
-                              GLASS, LIT, WARM)
+                              GLASS, LIT, WARM, TEAL, BRICK)
 
 THATCH = ramp('#f0d488', '#d8b45c', '#b98e40', '#8c6830', '#5c421f')
 FRAME = ramp('#ffffff', '#e2ebe8', '#b8c8c6', '#8399a0', '#4c6068')
@@ -259,12 +259,40 @@ def waystone(site):
         s.fill(box(1, 26, 14, 2), ROCK[1]); s.fill(box(1, 28, 14, 2), ROCK[2]); s.base(0, 15, (4, 11), ROCK)
     return draw
 
-FARM = {'barn': (barn, 'barn.barn.4x2'), 'coop': (coop, 'coop.coop.3x2'), 'shed': (shed, 'shed.shed.3x2'), 'stable': (stable, 'stable.stable.2x2'),
+# ---- The boathouse on the mere (349): Garrow's shop and the boats below, Garrow above, under a hoist ----
+def boathouse(s):
+    half = lambda y: (y + 15) * 1.56
+    upper = {(x, y) for x, y in box(2, -13, 44, 25) if abs(x - 23.5) <= half(y)}
+    s.boards(upper, GREY_BOARD, 3, 0)
+    s.masonry(box(37, -11, 6, 14), BRICK, BRICK[4], 4, 3); s.fill(box(36, -12, 8, 2), STONE[1]); s.fill(box(36, -11, 8, 1), STONE[3]); s.fill(box(38, -12, 4, 1), SOOT[3])   # the chimney
+    if s.snow: s.ledge(36, -13, 8)
+    s.marks[(39, -12)] = (255, 0, 255)
+    s.gable(23.5, -15, 1.56, 2, SLATE, 7, 3)
+    s.fill(box(22, -13, 4, 2), WOOD[1]); s.fill(box(22, -11, 4, 1), WOOD[4]); s.fill(box(23, -10, 1, 3), IRON[3]); s.put(24, -7, IRON[1]); s.put(23, -7, IRON[2])   # the hoist
+    for x in (12, 29): s.window(x, 0, 7, 6, WHITE, bars=(3,), cross=3); s.fill(box(x - 2, 0, 1, 6) | box(x + 8, 0, 1, 6), TEAL[2])
+    s.stamp(21, -4, '..rr..\n.r..r.\n.w..w.\n.w..w.\n.r..r.\n..rr..', WHITE)   # a lifebuoy on the boards
+    for x in (2, 44): s.fill(box(x, 3, 2, 27), WHITE[1]); s.fill(box(x + 1, 3, 1, 27), WHITE[3])
+    s.planks(box(4, 12, 40, 18), WOOD, 4, 4)
+    s.trim(1, 10, 46, 2, WHITE)
+    if s.snow: s.ledge(1, 9, 46)
+    s.shade(4, 43, 12, 2)
+    s.fill(box(16, 9, 16, 6), TEAL[4]); s.fill(box(17, 10, 14, 4), TEAL[2]); s.stamp(20, 10, '1..111.....\n11111011...\n11111111...\n1..111.....', WHITE)   # its sign, a fish
+    s.small_door(18, 16, 12, 14, TEAL, WHITE, hexc('#ffd98a'))
+    s.window(6, 16, 9, 6, WHITE, bars=(4,))
+    for x, c in ((7, '#cf3f38'), (9, '#f4cc58'), (12, '#cf3f38')): s.put(x, 20, hexc(c)); s.put(x, 21, WHITE[1])   # floats in the shop window
+    s.glow(box(7, 20, 6, 2), 0.3)
+    s.fill(box(33, 14, 11, 16), WHITE[2]); s.fill(box(34, 15, 9, 15), SOOT[3])   # the boat door
+    s.stamp(35, 16, '...0...\n..010..\n.01T10.\n.0TtT1.\n0TTtTT1\n0ttttt1\n0TTtTT1\n0TTtTT1\n0TTtTT1\n0ttttt1\n0TTtTT1\n0TTtTT1\n.1TtT2.\n.12222.', RED)   # a rowing boat stood on end
+    s.base(2, 45, (18, 29))
+    for x, c in ((6, RED), (10, CREAM)): s.fill(box(x, 25, 3, 5), c[1]); s.fill(box(x, 27, 3, 1), WHITE[0]); s.fill(box(x + 2, 25, 1, 5), c[3]); s.fill(box(x + 1, 23, 1, 2), WOOD[1])   # floats leant by the wall
+GREY_BOARD = ramp('#dfe6e2', '#bccac8', '#9db0b0', '#768c90', '#4c6068')
+
+FARM = {'boathouse': (boathouse, 'boathouse'), 'barn': (barn, 'barn.barn.4x2'), 'coop': (coop, 'coop.coop.3x2'), 'shed': (shed, 'shed.shed.3x2'), 'stable': (stable, 'stable.stable.2x2'),
         'mill': (mill, 'mill.mill.2x2'), 'helperhut': (helperhut, 'helperhut.helperhut.2x2'), 'clocktower': (clocktower, 'clocktower.clocktower.2x2'),
         'greenhouse': (greenhouse, 'greenhouse.greenhouse.4x2'), **{w: (waystone(w), f'waystone.{w}.1x2') for w in SIGNS}}
 
 def picture(name):
-    draw, key = FARM[name]; wide = int(key.split('.')[-1].split('x')[0]); w = wide * 16 + 32; out = Image.new('RGBA', (w * 4, H)); seasons = []
+    draw, key = FARM[name]; wide = int(key.split('.')[-1].split('x')[0]) if 'x' in key else 3; w = wide * 16 + 32; out = Image.new('RGBA', (w * 4, H)); seasons = []
     for f, snow in enumerate((False, True)):
         s = Farm(snow, wide); draw(s); s.edge(); seasons.append(s); im = s.image(s.px)
         for x in range(1, wide * 16 - 1):   # its shadow at its foot

@@ -28,7 +28,7 @@ const now = () => performance.now() / 1000;
 const winter = () => today().season === 'Winter';
 const wet = () => ['rain', 'storm'].includes(G.S.weather);
 // ---- Chimney smoke, from the top of the chimney marked in the building's art (art/README.md) ----
-const HEARTHS = ['house', 'cottage', 'lodge'];
+const HEARTHS = ['house', 'cottage', 'lodge', 'boathouse'];
 // The smithy's forge burns while it works; homes light the fire in the morning and evening, all day when it is cold.
 function smoking(kind) {
   const t = G.S.time;
@@ -41,7 +41,7 @@ addLayer(62, (c) => {
   for (const o of MAPS[mapNow()]?.objects || []) {
     const kind = ['smithy', 'tavern'].includes(o.kind) ? o.kind : HEARTHS.includes(o.art) ? o.art : null, at = kind && marksOf(o).smoke;
     if (!at || !smoking(kind)) continue;
-    const owner = kind === 'cottage' && ownerOf(mapNow(), o);
+    const owner = ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) continue;   // 134j: no fire in a cottage whose owner is out
     const chill = kind !== 'smithy' && cold(today().season, G.S.weather, G.S.time);   // 134j: banked up on a cold day
     const X = o.x * T + at[0], Y = o.y * T + at[1], drift = lean(X), seed = (o.x * 7 + o.y * 13) % 10 / 10, n = kind === 'smithy' ? 6 : chill ? SMOKE.puffs : 4;

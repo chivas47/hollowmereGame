@@ -257,7 +257,8 @@ function standingOn(n) {
 // v151: someone you walked home is in (indoors, or out of sight at their door).
 const leftFor = (id) => { const m = NPCRT.find((x) => x.id === id); return !m?.visible || m.map.startsWith('home_'); };
 // v151: is a neighbour in their own cottage now (systems/nightlights.js lights its windows only then)?
-export const homeNow = (id) => NPCRT.some((n) => n.id === id && n.map === homeMap(id));
+// 349: one who lives over a shop (HOMES over) has no rooms to be in: they are out of sight at their door.
+export const homeNow = (id) => NPCRT.some((n) => n.id === id && (n.map === homeMap(id) || (!!HOMES[id].over && n.inside && n.map === HOMES[id].map)));
 
 // v149: walking with a friend (a `with` block, data/friends.js): keep a tile from them wherever they go, and wait at
 // the block's place while they are indoors or at home.

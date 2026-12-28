@@ -1,5 +1,6 @@
 {
  "art/buildings/barn.barn.4x2.png": {"size": [384, 96], "drawn": "b2131e739fef"},
+ "art/buildings/boathouse.png": {"size": [320, 96], "drawn": "cef23544afe4"},
  "art/buildings/clocktower.clocktower.2x2.png": {"size": [256, 96], "drawn": "265d0a503540"},
  "art/buildings/coop.coop.3x2.png": {"size": [320, 96], "drawn": "1708144c509f"},
  "art/buildings/greenhouse.greenhouse.4x2.png": {"size": [384, 96], "drawn": "06473c06e15b"},

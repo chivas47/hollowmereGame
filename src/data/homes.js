@@ -25,7 +25,7 @@ export const HOMES = {
   maren: { map: 'town', door: [15, 12] },  // over the clinic
   hale: { map: 'wilds', door: [14, 4] },   // the Wardens' Lodge
   lamp: { map: 'sewer', door: [21, 3] },   // a corner of the sewer
-  garrow: { map: 'mere', door: [15, 19] },   // v161 (roadmap 75e): over the boathouse
+  garrow: { map: 'mere', door: [15, 19], over: 'boathouse' },   // v161 (roadmap 75e). over (349): the building whose windows and chimney are theirs
   ysolde: { map: 'mere', cottage: [4, 18] },   // v161: the mere's west plot, onto the lane
   ferran: { map: 'mere', cottage: [30, 19] },  // v161: the mere's east plot, a shout from his sister's
   tamsin: { map: 'village', cottage: [24, 11] },  // v166 (roadmap 75j): her ranch, south of the east road, the pens beside
