@@ -5,6 +5,7 @@
 // render/caveDecor.js drawFloorPatch; by position, so a tile repainted in place draws the same again. Drawing only.
 //   ink    the patch's colour; a, its strength; speck, a second colour dotted through it (a share of its pixels)
 //   scale  tiles across one swell of the noise; cover, the share of floor under a patch (0 to 1)
+//   warp   352: how far (tiles) its edges are bent out of the lattice's straight lines
 //   jitter how far a tile's shade wanders from its neighbours' (alpha of black or white)
 import { tileRoll } from './caveMood.js';
 
@@ -27,7 +28,7 @@ export const FLOOR_PATCH = {
   peak: { ink: '#cfcac2', a: 0.24, speck: ['#eae6de', 0.06], scale: 6, cover: 0.3, jitter: 0.04 },   // ash
   ash: { ink: '#dcd8d0', a: 0.3, speck: ['#f4f0e8', 0.06], scale: 6, cover: 0.45, jitter: 0.04 },   // ash drifts
   crown: { ink: '#c8b040', a: 0.13, speck: ['#e8d060', 0.025], scale: 5, cover: 0.3, jitter: 0.05 },   // sulphur
-  sewer: { ink: '#2e4a22', a: 0.36, speck: ['#5a7a3a', 0.06], scale: 4, cover: 0.35, jitter: 0.04 },   // slime
+  sewer: { ink: '#2e4a22', a: 0.36, speck: ['#5a7a3a', 0.06], scale: 4, cover: 0.35, jitter: 0.04, warp: 5 },   // slime
 };
 // A smooth noise over the floor, 0 to 1, the same every time it is asked: random heights on a lattice scale tiles
 // apart, blended between. (fx, fy) in tiles, fractions allowed.
@@ -40,12 +41,14 @@ export function floorNoise(fx, fy, scale = 5, salt = 41) {
 // The noise's height above which a patch lies, so that about cover of the floor is under one (the blend of four
 // random heights gathers round the middle, so the cut is nearer 0.5 than 1 - cover).
 export const patchCut = (cover) => 0.5 + (0.5 - cover) * 0.6;
+// 352: the spot a look with a `warp` (tiles) asks the noise at: pushed about by two finer noises, so no edge runs straight.
+const bent = ({ warp }, x, y) => (warp ? [x + (floorNoise(x, y, 2.3, 47) - 0.5) * warp, y + (floorNoise(x, y, 2.3, 53) - 0.5) * warp] : [x, y]);
 // Whether the 4 px cell (cx, cy) (0 to 3 across and down) of floor tile (x, y) is under this look's patch: 2 deep in
 // it, 1 on its ragged edge (drawn as a dither), 0 not.
 export function patchAt(look, x, y, cx, cy) {
   const P = FLOOR_PATCH[look];
   if (!P) return 0;
-  const n = floorNoise(x + cx / 4 + 0.125, y + cy / 4 + 0.125, P.scale), cut = patchCut(P.cover);
+  const [fx, fy] = bent(P, x + cx / 4 + 0.125, y + cy / 4 + 0.125), n = floorNoise(fx, fy, P.scale), cut = patchCut(P.cover);
   return n > cut + 0.035 ? 2 : n > cut ? 1 : 0;
 }
 // How much darker (below 0) or lighter (above 0) floor tile (x, y) is drawn than the plain tile.
