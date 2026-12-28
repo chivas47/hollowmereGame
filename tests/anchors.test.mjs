@@ -26,7 +26,7 @@ test('no drawing code on a person holds a face row of its own', () => {
     assert.doesNotMatch(code, /\bY - \d+\b/, `${f}: a row from the feet: use render/anchors.js`);
   }
   const sprites = readFileSync('src/render/sprites.js', 'utf8');
-  for (const fn of ['drawBlink', 'drawEmote', 'drawBubble', 'flutter']) {
+  for (const fn of ['drawBlink', 'drawEmote', 'drawBubble', 'sheetPerson']) {
     const body = sprites.slice(sprites.indexOf(`function ${fn}(`), sprites.indexOf('\n}', sprites.indexOf(`function ${fn}(`)));
     const sheetPart = body.replace(/: dir === 'down' \? \[x - 2, x \+ 1\].*$/m, '').split('\n').filter((l) => !l.includes('!ready(PERSON.sheet)')).join('\n');   // the code art's own, before the sheet loads
     assert.doesNotMatch(sheetPart, /\by - 1\d\b|\by - 2\d\b|py\) - (11|25|27)\b/, `${fn}: a fixed row: use the anchors`);

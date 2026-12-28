@@ -4,6 +4,7 @@
 // build's) or higher (tall). Columns are from the centre: eyes(dir) and mouths(dir) list them for that view.
 import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
+import { FLUTTER } from '../data/animation.js';
 
 export const A = PERSON.anchors;
 export const TOP = PERSON.origin[1];   // the frame's top row, from the feet: emotes and the umbrella sit above it
@@ -16,3 +17,10 @@ export const sideOut = (dir) => (dir === 'left' ? 1 : -1);
 // sheet's own crop (PERSON.anchors.portrait) when it has one.
 const [px, py, pw, ph] = A.portrait || [-7, -19, 14, 14];
 export const PORTRAIT = { x: px, y: py, w: pw, h: ph };
+// 330: how loose hair sways: its painted rows from `from` (of the frame) down are drawn `by` pixels downwind, the tips
+// alone and then all of it below the eyes, by turns. Null when the wind is too light. t: seconds; x: where they stand.
+export function hairSway(wind, t, x = 0) {
+  if (!(Math.abs(wind) >= FLUTTER.from)) return null;
+  const step = Math.floor(t * FLUTTER.rate - x / FLUTTER.length), all = ((step % 2) + 2) % 2 === 1;
+  return { by: wind > 0 ? 1 : -1, from: all ? PERSON.h + A.mouth : A.shoulders };
+}

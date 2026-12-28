@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Hair sways in the wind (roadmap 330). A strong wind drew a loose pixel or two of hair beside every head, a bald one too, and a pixel of shirt beside every body. Now long, wavy and curly hair, locs, braids, bobs and ponytails move themselves: the tips lift downwind, then the rest below the eyes. Shorter and pinned-up hair and pigtails stay still, and so do clothes.
 - The creator's face shapes are redrawn (roadmap 327). Square and Full had lost the line under the chin, so the face ran into the collar. Square is now a wide jaw with clipped corners and Full has round cheeks, lightly shaded, each with a whole outline, and curls no longer show through the jaw. From the side Square is close to Oval. Farmers with a face shape picked change with it.
 - The creator's mouths are redrawn (roadmap 327). Smile is a soft line instead of fangs, Grin has white teeth, and Small is even. When you yawn, whistle or make a face, that mouth now replaces yours instead of being drawn over it, so no teeth or corners show beside it. Farmers with a mouth picked change with it.
 - The creator's noses are redrawn (roadmap 327). Small, Broad and Long sit in the middle of the face and no longer cover part of an eye, and from the side they are noses, not beaks. Farmers with a nose picked change with it.

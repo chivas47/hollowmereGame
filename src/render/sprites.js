@@ -3,8 +3,7 @@ import { T } from '../core/constants.js';
 import { CROPS, cropStage } from '../data/crops.js';
 import { TREES, FRUIT } from '../data/trees.js';
 import { TURNS, TURN_STEPS } from '../data/furniture.js';
-import { FLUTTER } from '../data/animation.js';
-import { A, TOP } from './anchors.js';   // 181a
+import { A, TOP, hairSway } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { stamped } from './stamp.js';
 import { inSight } from './views.js';
@@ -15,7 +14,7 @@ import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
-import { personParts, lookOf, LONG_HAIR } from '../data/people.js';
+import { personParts, lookOf } from '../data/people.js';
 import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 
@@ -213,44 +212,44 @@ export function walkSink(moving, walkT, p) {
   if (!moving || !P.bobs || !P.bodies?.[lookOf(p).body]?.bob) return 0;
   return P.bobs[P.walk[Math.floor(walkT * 12) % P.walk.length]] || 0;
 }
-function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null, upper = null, still = {}) {
+function sheetPerson(c, px, py, dir, moving, walkT, p, seated = false, act = null, upper = null, still = {}, sway = null) {
   const P = PERSON, parts = personParts(p), step = moving ? P.walk[Math.floor(walkT * 12) % P.walk.length] : seated ? 0 : still.step || 0;   // a, pass, b, pass; standing, a stamp's step
   const pf = !seated && act ? P.poses?.[act]?.[dir] : undefined, walking = moving && WALK_ACTS.includes(act) && pf !== undefined;
   const legs = (P.dirs[dir] ?? 0) * P.steps + step, f = seated ? P.seated[dir] : pf !== undefined && (!moving || walking) ? pf : legs;
   const X = Math.round(px) + P.origin[0], Y = Math.round(py) + P.origin[1];
-  const strip = (layers, dy, fr, y0, h) => c.drawImage(tinted(P.sheet, P.layers, layers, P.h), fr * P.w, y0, P.w, h, X, Y + dy + y0, P.w, h);
+  // rows y0 to y0 + h of frame fr, dx and dy from their place; 330: the ones from `loose` down blown over
+  const strip = (layers, dy, fr, y0, h, loose = P.h, dx = 0) => {
+    const cv = tinted(P.sheet, P.layers, layers, P.h), firm = Math.max(0, Math.min(h, loose - y0));
+    if (firm) c.drawImage(cv, fr * P.w, y0, P.w, firm, X + dx, Y + dy + y0, P.w, firm);
+    if (firm < h) c.drawImage(cv, fr * P.w, y0 + firm, P.w, h - firm, X + dx + sway.by, Y + dy + y0 + firm, P.w, h - firm);
+  };
   const sink = walking ? walkSink(true, walkT, p) : 0;   // the pose's top bobs with the walking legs under it
   const rows = A.shoulders, up = !moving && !seated && upper && (upper.x || upper.y) ? upper : null;   // breathing, the weight shifted, a head tipped back
   const rise = !moving && !seated && still.rise;
-  const draw = (layers, dy) => {
+  const draw = (layers, dy, loose) => {
     if (rise) {   // up on the toes: the feet where they are, the rest a pixel higher, the bottom of the legs drawn twice
-      strip(layers, dy, f, P.h - 2, 2);
-      return c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, P.h - 1, X, Y + dy - 1, P.w, P.h - 1);
+      strip(layers, dy, f, P.h - 2, 2, loose);
+      return strip(layers, dy - 1, f, 0, P.h - 1, loose);
     }
     if (up) {   // the head and shoulders move, the legs and feet stay where they stand
       const from = rows + Math.min(0, up.y);   // tipped back: the neck's row drawn twice, no gap under the chin
-      strip(layers, dy, f, from, P.h - from);
-      return c.drawImage(tinted(P.sheet, P.layers, layers, P.h), f * P.w, 0, P.w, rows, X + up.x, Y + dy + up.y, P.w, rows);
+      strip(layers, dy, f, from, P.h - from, loose);
+      return strip(layers, dy + up.y, f, 0, rows, loose, up.x);
     }
-    if (!walking) return strip(layers, dy, f, 0, P.h);
-    strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT); strip(layers, dy + sink, f, 0, WALK_SPLIT);
+    if (!walking) return strip(layers, dy, f, 0, P.h, loose);
+    strip(layers, dy, legs, WALK_SPLIT, P.h - WALK_SPLIT, loose); strip(layers, dy + sink, f, 0, WALK_SPLIT, loose);
   };
-  if (!parts.dy) return draw(parts.all, 0);
+  const head = parts.dy && parts.dy - (!seated && P.bobs[step] && !parts.bob && !walking ? 1 : 0);   // 180b: seated too (a seated child's hair sat 2 px above the head)
+  const blown = sway && parts.loose;
+  if (!parts.dy && !blown) return draw(parts.all, 0);
   draw(parts.body, 0);
-  draw(parts.head, parts.dy - (!seated && P.bobs[step] && !parts.bob && !walking ? 1 : 0));   // 180b: seated too (a seated child's hair sat 2 px above the head)
+  if (!blown) draw(parts.head, head);
+  else {   // 330: the hair alone sways, under a face and a hat that stay
+    if (blown.under.length) draw(blown.under, head);
+    draw(blown.hair, head, sway.from + (seated ? A.seat : 0));
+    if (blown.over.length) draw(blown.over, head);
+  }
   if (parts.over.length) draw(parts.over, 0);   // 181b2: a hand raised to the head, in front of the hair, where the body is
-}
-
-// v123: wind in the hair and clothes. wind is the lean where they stand (systems/wind.js, about 0 to 1, + is
-// to the right): past FLUTTER.from a loose strand flicks beside the head (two for long hair) and the shirt's hem
-// flaps, faster in stronger wind.
-function flutter(c, px, py, p, wind) {
-  if (Math.abs(wind) < FLUTTER.from) return;
-  const s = wind > 0 ? 1 : -1, x = Math.round(px), y = Math.round(py) + (ready(PERSON.sheet) ? PERSON.bodies[lookOf(p).body].dy : 0);
-  const on = Math.floor(performance.now() / 1000 * FLUTTER.rate * (0.6 + Math.abs(wind))) % 2, side = s > 0 ? x + A.head[1] + 1 : x + A.head[0] - 1;   // 181c: just off the head
-  r(c, side, y + A.eye - 1 + on, 1, 1, p.hair);   // 181a: beside the eyes, a long strand by the mouth
-  if (LONG_HAIR.includes(lookOf(p).hair)) r(c, side, y + A.mouth + on, 1, 2, p.hair);
-  if (on) r(c, side + s, y + A.hem, 1, 1, p.shirt);
 }
 
 // Where a standing person's head is drawn, from where it would be (pose as drawPerson's): moved by the top rows'
@@ -268,8 +267,7 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
   }
   const x = Math.round(px) - 5, y = Math.round(py) - 15, headY = y + (seated ? 2 : 0), st = moving ? Math.floor(walkT * 8) % 2 : 0, eye = '#2b211a';
   if (ready(PERSON.sheet)) {
-    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act, upper, { rise, step });   // v222: hats are on the sheet too
-    flutter(c, px, py + (seated ? 2 : 0), p, wind);
+    sheetPerson(c, px, py, dir, moving, walkT, p, seated, act, upper, { rise, step }, hairSway(wind, performance.now() / 1000 * motion.speed, px));   // v123: wind in the hair; v222: hats are on the sheet too
     if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
     return;
   }
@@ -308,7 +306,6 @@ export function drawPerson(c, px, py, dir, moving, walkT, p, wind = 0, pose = {}
     r(c, x + 2, headY + 2, 3, 4, p.hair); r(c, x + 6, headY + 4, 1, 1, eye);
     if (p.long) r(c, x + 1, headY + 6, 3, 3, p.hair); if (p.beard) r(c, x + 4, headY + 5, 4, 2, p.hair);
   }
-  flutter(c, px, py + (seated ? 2 : 0), p, wind);
   if (p.hat) (HATS[p.hatStyle] || HATS.straw)(c, x, headY, p.hat, p.band || p.hat, p.hair);
   else r(c, x + 2, headY + 1, 6, 1, p.hair);
   if (seated && blinkNow) drawBlink(c, px, py + 2, dir, p);
