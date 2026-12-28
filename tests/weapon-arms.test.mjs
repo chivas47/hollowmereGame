@@ -76,3 +76,28 @@ test('the hoe, pick and axe start over the shoulder and come down in front, behi
     if (dir !== 'up') { assert.ok(up.y < down.y, `${kind} ${dir}: downwards`); assert.equal(heldBehind({ ...a, t: a.strike * a.dur }), true); assert.equal(heldBehind({ ...a, t: a.dur }), false); }
   }
 });
+
+test('facing away, no arm or fist is ever drawn over the farmer\'s back (331)', async () => {
+  const { SWINGS, CHOP } = await import('../src/data/animation.js');
+  const { heldLayers } = await import('../src/render/animation.js');
+  const tools = Object.entries(SWINGS).filter(([k]) => k !== 'seed').flatMap(([kind, s]) => DIRS.flatMap((dir) => [{ kind, ...s, dir }, { kind, ...s, dir, chop: true, from: CHOP.arc[0], to: CHOP.arc[1] }]));
+  for (const a of [...swings(), ...tools]) for (let i = 0; i <= 20; i++) {
+    const { behind, front } = heldLayers({ ...a, t: a.dur * i / 20 }), at = `${a.weapon || a.kind} ${a.dir} at ${i / 20}`;
+    if (a.dir === 'up') assert.equal(front.drawArms, false, at);
+    for (const k of ['drawItem', 'drawEffects', 'drawArms']) assert.equal(behind[k] !== front[k], true, `${at}: ${k} once a frame`);
+  }
+});
+
+test('the hand on a rod facing away is out of sight, and on it from every other side (331)', async () => {
+  const { drawRodCarried } = await import('../src/render/animation.js');
+  const had = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {}, clearRect() {}, drawImage() {} }) }) };
+  try {
+    for (const dir of DIRS) {
+      const c = Object.assign(recorder(), { save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, drawImage() {} });
+      const tip = drawRodCarried(c, 50, 50, dir, 0, LOOK);
+      assert.equal(c.out.some((q) => q[4] === LOOK.skin), dir !== 'up', dir);
+      assert.ok(Number.isFinite(tip.x) && Number.isFinite(tip.y), `${dir}: the line has a tip to start from`);
+    }
+  } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
+});
