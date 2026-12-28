@@ -5,8 +5,8 @@
 #
 # front, back   ten letters a row (x 7..16) from the collar to the waist, over the shirt; '.' leaves the shirt
 # legs          the trousers' rows from the waist down (x 7..16); from the side they follow the body's own shading
-# skirt         fourteen letters (x 5..18): the first row, the middle ones and the hem, down to the feet; shin: to a row
-#               above them, the shin bare below
+# skirt         fourteen letters (x 5..18): the first row, the middle ones and the hem, down to the feet;
+#               328 plain: from the side one tone with its edges shaded, no folds
 # arms          'S' bare from the shoulder, 'puff' a short sleeve
 #   S s z   bare skin, its shade and its line; P p the ribbon and its shade, kept as drawn whatever the dye
 import os, sys
@@ -28,11 +28,11 @@ LEGWEAR = {
         'front': ['.d......d.', '.G......G.', '.dmmmmmmd.', 'dmmddddmmd', 'dmlmmmmlmd'],
         'back':  ['.d......d.', '..d....d..', '...dmmd...', '..dmllmd..', 'dddddddddd'],
         'legs': ['dmlmmmmlmd', 'dmmmddmmmd', 'dmlmoomlmd']},
-    'skirt': {'layer': 'pants', 'ramp': [(58, 34, 24), (94, 58, 38), (130, 86, 56), (148, 102, 70), (168, 122, 88)], 'shin': True,
+    'skirt': {'layer': 'pants', 'ramp': [(58, 34, 24), (94, 58, 38), (130, 86, 56), (148, 102, 70), (168, 122, 88)], 
         'front': ['', '', '', '', 'dddddddddd'], 'back': ['', '', '', '', 'dddddddddd'],
-        'skirt': ['..dldmllmdld..', '..dldmllmdld..', '.dmldmllmdlmd.']},
+        'plain': True, 'skirt': ['..dmllllllmd..', '.dmllllllllmd.', '.dmmmmmmmmmmd.']},
     'shorts': {'layer': 'pants', 'ramp': [(120, 76, 24), (172, 116, 36), (224, 168, 48), (236, 188, 78), (246, 210, 120)],
-        'legs': ['dlllmmllld', 'dmlmddmlmd', 'zSSszzsSSz']},
+        'legs': ['dmllllllmd', 'dmllddllmd', 'zSSsoosSSz']},
     'sundress': {'layer': 'shirt', 'ramp': [(140, 122, 96), (190, 172, 140), (232, 220, 194), (240, 230, 208), (250, 244, 228)], 'arms': 'S',
         'front': ['Shs....shS', 'zhdSSSSdhz', 'dlhhhhhhld', 'dmllllllmd', 'dddddddddd'],
         'back':  ['Shsssssshs', 'zhmssssmhz', 'dlhhhhhhld', 'dmllllllmd', 'dddddddddd'],
@@ -100,7 +100,7 @@ def draw(s, im, view, dy, seated):
                 put((x, y), letter)
     if 'skirt' in s:
         feet = P.H - 1
-        last = feet - 2 if s.get('shin') else feet - 1
+        last = feet - 1
         if seated: last = max(y for _, y in legs)
         hips = [x for (x, y), k in pt.items() if y == w and k in ('pants', 'ink')]
         for y in range(w, last + 1):
@@ -115,12 +115,7 @@ def draw(s, im, view, dy, seated):
                 for j, x in enumerate(xs):
                     if pt.get((x, y)) in ('skin', 'shirt', 'shoes') and not (hem and pt.get((x, y)) == 'shoes'): continue
                     trim = hem and 'P' in row
-                    put((x, y), 'd' if x in (xs[0], xs[-1]) else 'P' if trim and j % 3 == 1 else 'dml'[x % 3] if s.get('shin') else 'ml'[x % 2])
-        if s.get('shin') and not seated:
-            for (x, y), k in pt.items():
-                if y <= last: continue
-                if k == 'pants': put((x, y), 's' if P.SPLIT.letter(im.getpixel((x, y)), 'pants') == 'p' and not facing else 'S')
-                elif k == 'ink' and y < feet and (x - 1, y) in pt and (x + 1, y) in pt and {(x - 2, y), (x + 2, y), (x - 1, y), (x + 1, y)} & legs and 8 <= x <= 15 and facing: put((x, y), 'z')
+                    put((x, y), 'd' if x in (xs[0], xs[-1]) else 'P' if trim and j % 3 == 1 else ('m' if hem or x in (xs[1], xs[-2]) else 'l') if s.get('plain') else 'ml'[x % 2])
 
 def moved(s, letter, body):
     """(layer, colour) of a pose's shirt pixel (pose_draft's letter) on a dress; body: the bodice the arm hung over"""

@@ -138,3 +138,27 @@ test('a face shape is even, clear of the eyes, closed under the chin, and covers
     assert.ok(px[`8,${chin - 1}`] && px[`8,${chin - 1}`] !== LINE, `${f}: a curl shows through the jaw`);
   }
 });
+
+// how wide the farmer stands in each row, dressed in what is given: { y: [first column, last column] }
+const outline = (...parts) => {
+  const rows = {};
+  for (const q of parts.flatMap((p) => Object.keys(painted(p, 'down')))) { const [x, y] = q.split(',').map(Number), r = rows[y] ??= [x, x]; r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); }
+  return (y) => rows[y][1] - rows[y][0] + 1;
+};
+test('328: Broad is wide at the shoulders and Round at the belly and hips, dressed or not', () => {
+  const [ARMS, WAIST, HIPS, FEET] = [25, 27, 28, 31];
+  for (const o of ['', 'shorts', 'overalls', 'coat']) {
+    const [plain, broad, round] = ['', '^broad', '^round'].map((t) => outline(`body${t}`, ...(o ? [`outfit:${o}${t}`] : [])));
+    assert.ok(broad(ARMS) > plain(ARMS) && broad(WAIST) === plain(WAIST) && broad(HIPS) === plain(HIPS), `broad ${o}`);
+    assert.ok(round(ARMS) === plain(ARMS) && round(WAIST) > plain(WAIST) && round(HIPS) > plain(HIPS) && round(FEET) === plain(FEET), `round ${o}`);
+  }
+});
+
+test('328: a skirt is one piece of cloth to the ankle, shorts are two legs, bare below', () => {
+  const skirt = painted('outfit:skirt', 'down'), shorts = painted('outfit:shorts', 'down'), SHIN = 30, kind = (px, y) => Object.keys(px).filter((q) => +q.split(',')[1] === y).map((q) => px[q].split(':')[0]);
+  assert.ok(!Object.values(skirt).some((v) => v.startsWith('skin')), 'no bare shin under a skirt');
+  assert.ok(kind(skirt, SHIN).filter((k) => k === 'pants').length >= 12, 'the hem');
+  assert.ok(kind(shorts, SHIN).filter((k) => k === 'skin').length >= 6, 'bare shins');
+  const lum = (x) => +shorts[`${x},${SHIN - 1}`].split(':')[1].split(',')[0];
+  for (const x of [11, 12]) assert.ok(lum(x) < lum(9) && lum(x) < lum(14), 'a dark gap between the legs');
+});
