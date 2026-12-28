@@ -5,6 +5,7 @@ Newest first. Version numbers match published versions of the playable page.
 ## Unreleased
 
 - Cragmoor, the railway and the sewer (roadmap 352). The path on Cragmoor comes round to Thorne's front door, the hot spring is a round pool in a ring of stones, what falls off the goods train is a roped crate, and the slime in the sewer no longer spreads in straight-edged wedges.
+- The shed's door always leads onto the farm. Before a shed was built it led off the map; only the play bot could get inside one to find out (#743).
 - The Dunes, put right (roadmap 351). The Oasis and the casino keep their lights on until they close at midnight, both pools have round banks, and the paths reach the Oasis's door and the trader's table. East of the coach's end the lane fades away under the sand.
 - The mere and Saltreach, put right (roadmap 350). In winter the mere, the Wilds pond and the village and park ponds are drawn frozen, with drifts and cracks, as they have always been to fish. Garrow's notice no longer hides behind a tree, the bottle on the point is the size of a bottle and lies on the tide line, the wreck's sand turns with the winter, and a lantern burns in Rook's shed until midnight.
 - Garrow's boathouse on the mere is a proper building (roadmap 349): the shop and its boats below, his rooms above, a fish on the sign. The door is painted where it is, in the middle. His windows light up and his chimney smokes when he is home, and in winter the snow lies on the roof.

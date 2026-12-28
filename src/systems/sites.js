@@ -85,7 +85,7 @@ export function placeBuilding(key) {
     }
     farm.objects.push({ art: state === true ? s.art : 'scaffold', x: fp.x, y: fp.y, w: fp.w, h: fp.h, site: key });
   }
-  if (key === 'shed') MAPS.shed.exits = { '11,12': { to: 'farm', x: fp.x + 1, y: fp.y + fp.h, dir: 'down' } };
+  if (key === 'shed') MAPS.shed.exits = { '11,12': { to: 'farm', ...(fp.x === OFF ? { x: 3, y: 5 } : { x: fp.x + 1, y: fp.y + fp.h }), dir: 'down' } };   // not placed yet: by the farmhouse, as mill.js does
   emit('world:changed', ['farm', 'shed']);
 }
 
