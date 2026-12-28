@@ -158,12 +158,12 @@ export const WIND = {
 // step and spring back, a little past upright, over `time` s; bands as in WIND, in pixels at full push.
 export const RUSTLE = { time: 0.7, wobbles: 1.5, bands: [[0, 0.4, 3], [0.4, 0.75, 1], [0.75, 1, 0]], tuft: 2 };   // tuft: the push in pixels on the small tufts off the farm (systems/sway.js)
 
-// v103: clotheslines, drawn only: two posts at x and x + w on row y, the washing between. On the farm the line
+// v103: clotheslines, drawn only: two posts at x and x + w on row y, the washing between ([what, its colour], what: render/street.js WASH). On the farm the line
 // shows the player's own shirt and trousers, and only while both posts stand on open grass.
 export const CLOTHESLINES = {
   farm: [{ x: 6, y: 2, w: 2, wash: 'player' }],
-  village: [{ x: 2, y: 6, w: 3, wash: ['#d8d0b8', '#8a5a9a', '#f2f2ee', '#5f8fb5'] }, { x: 17, y: 10, w: 3, wash: ['#c0504a', '#f2f2ee', '#e9b44c'] }],
-  town: [{ x: 13, y: 13, w: 3, wash: ['#f2f2ee', '#4a7a5a', '#d8d0b8', '#a5432f'] }],
+  village: [{ x: 2, y: 6, w: 3, wash: [['sheet', '#d8d0b8'], ['shirt', '#8a5a9a'], ['sock', '#c0504a'], ['trousers', '#5f8fb5']] }, { x: 17, y: 10, w: 3, wash: [['shirt', '#c0504a'], ['sheet', '#e4e4de'], ['towel', '#e9b44c'], ['sock', '#5f8fb5']] }],
+  town: [{ x: 13, y: 13, w: 3, wash: [['sheet', '#e4e4de'], ['trousers', '#4a7a5a'], ['towel', '#a5432f'], ['shirt', '#d8d0b8']] }],
 };
 
 // v104: seasonal motion, drawn only. Each season something drifts down from the map's tree crowns (fluff rises

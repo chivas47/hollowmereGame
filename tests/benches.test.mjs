@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import '../src/systems/layouts.js';
 import { MAPS } from '../src/data/maps.js';
 import { T } from '../src/core/constants.js';
-import { benchRuns, benchPixels, RISE } from '../src/render/benches.js';
-import { benchesStanding } from '../src/systems/benches.js';
+import { benchRuns, benchPixels, RISE } from '../src/render/street.js';
+import { benchesStanding } from '../src/systems/street.js';
 import { benchesOn } from '../src/systems/bodyLanguage.js';
 
 test('every bench in the village and the town is two tiles long, and each tile is a seat', () => {
@@ -35,7 +35,7 @@ test('a bench facing left is the one facing right, mirrored; each fills its tile
 
 test('whoever sits on a bench is drawn over it, whoever stands behind its back under it', () => {
   for (const id of ['village', 'town']) for (const b of benchesStanding(id)) {
-    const at = b.y * T + 10;   // where systems/benches.js sorts it
+    const at = b.y * T + 10;   // where systems/street.js sorts it
     for (const s of benchesOn(id)) if (s.tx >= b.x && s.ty >= b.y && s.tx < b.x + (b.dir === 'down' ? b.n : 1) && s.ty < b.y + (b.dir === 'down' ? 1 : b.n)) assert.ok(s.y > at);
     assert.ok((b.y - 1) * T + 12 < at);
   }

@@ -170,3 +170,6 @@ export const PROP_NOTES = {
     '26,17': 'Pots by the bandstand steps, set there to stop dancers going in the water. It has worked, mostly.',
   },
 };
+
+// 354: the garden beds that grow roses, by their top left tile (Hester's); every other bed is a kitchen garden (render/street.js).
+export const ROSE_BEDS = { village: [[2, 22]] };

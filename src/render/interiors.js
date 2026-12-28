@@ -242,25 +242,28 @@ const ART = {
       r(c, bx + (L ? -2 : 2), Y + 3, 2, 5, b); r(c, bx + (L ? -2 : 2), Y + 3, 2, 1, bl);
     }
   },
-  // v299: a slatted bench: a back rail on posts, a seat of two lit planks, splayed legs with a stretcher
-  // v357: facing up (dir 'up'), seen from behind: the seat further off, the back rail nearest you.
+  // 354: a settle bench: a back of two rails on turned posts, arms, a seat of two planks, stout legs and a stretcher,
+  // outlined like the rest of the room. Facing up (dir 'up'), seen from behind: the seat further off, the back nearest you.
   bench: (c, X, Y, W, H, a, b, p = {}) => {
-    const al = sh(a, 1.22), ad = sh(a, 0.78), bk = sh(b, 0.6), bl = sh(b, 1.2);
+    const al = sh(a, 1.25), ad = sh(a, 0.78), ak = sh(a, 0.6), bk = sh(b, 0.42), bl = sh(b, 1.2), w = W - 2, x0 = X + 1;
+    const plank = (y, h) => { r(c, x0 + 1, y, w - 2, h, a); r(c, x0 + 1, y, w - 2, 1, al); r(c, x0 + 1, y + h - 1, w - 2, 1, ad); for (let x = x0 + 4 + (y % 3) * 2; x < x0 + w - 6; x += 9) r(c, x, y + (h > 2 ? 1 : 0), 3, 1, ad); };
     shadow(c, X, Y, W, H);
     if (p.dir === 'up') {
-      for (const lx of [X + 2, X + W - 4]) { r(c, lx, Y + 11, 2, 4, bk); r(c, lx, Y + 11, 1, 4, b); }
-      r(c, X + 1, Y + 5, W - 2, 3, ad); r(c, X + 1, Y + 5, W - 2, 1, al);   // the seat, beyond the back
-      for (let x = X + 3; x < X + W - 3; x += 6) r(c, x, Y + 7, 1, 2, b);
-      r(c, X + 3, Y + 7, 1, 2, b); r(c, X + W - 4, Y + 7, 1, 2, b);
-      r(c, X + 1, Y + 9, W - 2, 3, bk); r(c, X + 2, Y + 9, W - 4, 1, bl); r(c, X + 2, Y + 10, W - 4, 1, b);   // the back rail
+      r(c, x0, Y + 3, w, 6, bk); plank(Y + 4, 4);   // the seat, beyond the back
+      r(c, x0, Y + 7, w, 5, bk); plank(Y + 8, 3);
+      for (const lx of [x0, x0 + w - 4]) { r(c, lx, Y + 5, 4, 10, bk); r(c, lx + 1, Y + 6, 2, 8, b); r(c, lx + 1, Y + 6, 1, 8, bl); r(c, lx + 1, Y + 6, 2, 1, al); }
+      r(c, x0 + 4, Y + 13, w - 8, 1, bk);
       return;
     }
-    r(c, X + 1, Y + 1, W - 2, 3, bk); r(c, X + 2, Y + 1, W - 4, 1, bl); r(c, X + 2, Y + 2, W - 4, 1, b);   // back rail
-    for (let x = X + 3; x < X + W - 3; x += 6) r(c, x, Y + 4, 1, 2, b);
-    r(c, X + 3, Y + 4, 1, 2, b); r(c, X + W - 4, Y + 4, 1, 2, b);
-    r(c, X + 1, Y + 6, W - 2, 5, ad); r(c, X + 1, Y + 6, W - 2, 2, a); r(c, X + 1, Y + 6, W - 2, 1, al); r(c, X + 1, Y + 8, W - 2, 1, ad); r(c, X + 1, Y + 9, W - 2, 1, a); r(c, X + 1, Y + 10, W - 2, 1, sh(a, 0.6));
-    for (const lx of [X + 2, X + W - 4]) { r(c, lx, Y + 11, 2, 4, bk); r(c, lx, Y + 11, 1, 4, b); }
-    r(c, X + 4, Y + 13, W - 8, 1, bk);
+    r(c, x0, Y - 6, w, 5, bk); plank(Y - 5, 3);   // the back
+    for (let x = x0 + 6; x < x0 + w - 6; x += 5) { r(c, x, Y - 1, 2, 7, bk); r(c, x, Y - 1, 1, 7, b); }
+    r(c, x0, Y + 5, w, 7, bk); plank(Y + 6, 3); plank(Y + 9, 2); r(c, x0 + 1, Y + 11, w - 2, 1, ak);   // the seat
+    for (const lx of [x0, x0 + w - 4]) {
+      r(c, lx, Y - 7, 4, 13, bk); r(c, lx + 1, Y - 6, 2, 11, b); r(c, lx + 1, Y - 6, 1, 11, bl); r(c, lx + 1, Y - 6, 2, 1, al);   // the post
+      r(c, lx, Y + 2, 4, 3, bk); r(c, lx + 1, Y + 2, 2, 2, al);   // the arm's end
+      r(c, lx, Y + 11, 4, 4, bk); r(c, lx + 1, Y + 11, 2, 3, b); r(c, lx + 1, Y + 11, 1, 3, bl);
+    }
+    r(c, x0 + 4, Y + 13, w - 8, 1, bk);
   },
   // v299: a woodpile: split logs stacked end-on, each showing its rings and bark, lit from the left
   woodpile: (c, X, Y, W, H, a, b) => {
