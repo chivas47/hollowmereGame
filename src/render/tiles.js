@@ -577,17 +577,7 @@ function grate(g, x, y, p) {
   r(g, X + 2, Y + 2, 12, 12, '#3f4850'); for (let i = 0; i < 4; i++) r(g, X + 3 + i * 3, Y + 3, 1, 10, '#1a1f22'); r(g, X + 2, Y + 2, 12, 1, '#6f7880');
 }
 // v159 (roadmap 75c): the village's hedges, garden beds and benches.
-// 205: hedges run on up and down as well as along, leafier than the flat block they were, and beds have furrows.
-const HEDGE = TILE.hedge, HEDGE_LIGHT = [[2, 4], [7, 5], [12, 4], [4, 8], [10, 9], [14, 8], [1, 12], [7, 12], [12, 13]];
-function hedge(g, x, y, p) {
-  const X = x * T, Y = y * T, up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE;
-  const top = up ? 0 : 2, end = down ? 16 : 15;
-  if (!down) r(g, X, Y + 15, T, 1, 'rgba(0,0,0,.2)');
-  r(g, X, Y + top, T, end - top, '#3a6b32');
-  if (!up) { r(g, X, Y + 2, T, 1, '#5c9440'); r(g, X, Y + 3, T, 2, '#4f8a3a'); for (const a of [1, 6, 11]) { r(g, X + a, Y + 1, 4, 1, '#5c9440'); r(g, X + a + 1, Y + 1, 2, 1, '#8abf58'); } }
-  for (const [a, b] of HEDGE_LIGHT) if (down || b < 12) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a, Y + b, 1, 1, '#7fb552'); r(g, X + a, Y + b + 2, 2, 1, '#2a5128'); }
-  if (!down) { r(g, X, Y + 13, T, 2, '#24452a'); for (const a of [2, 7, 13]) r(g, X + a, Y + 12, 2, 1, '#24452a'); }
-}
+// 205: beds have furrows. 342: the hedges stand among everyone (render/hedges.js).
 function gardenBed(g, x, y) {
   const X = x * T, Y = y * T;
   r(g, X + 1, Y + 2, 14, 13, '#5a3820'); r(g, X + 1, Y + 2, 14, 1, '#8a5a32');
@@ -841,7 +831,7 @@ export const PROP_ART = {
   [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
   [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
   [TILE.altar]: altar,
-  [TILE.hedge]: hedge, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
+  [TILE.hedge]: () => {}, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
   [TILE.marketStall]: stall,   // v165
   [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront,   // v303
@@ -888,7 +878,7 @@ const DUSK_PICK = {
 const edges = (k, j) => ['Up', 'Down', 'Left', 'Right'].filter((s) => !j[s.toLowerCase()]).map((s) => k + s);
 const sand = (x, y, p) => [`sand${y % 4}`, ...edges('sand', joins(p, x, y, SAND_SHEET))];
 export const PIECE_PICK = {
-  [HEDGE]: (x, y, p) => { const up = p?.grid?.[y - 1]?.[x] === HEDGE, down = p?.grid?.[y + 1]?.[x] === HEDGE; return [up && down ? 'hedgeBoth' : up ? 'hedgeUp' : down ? 'hedgeDown' : HEDGE]; },   // 205
+  [TILE.hedge]: () => [],   // 342: systems/growth.js
   [BRIDGE_H]: () => ['bridgeH'], [BRIDGE_V]: () => ['bridgeV'],   // over the water (314: drawProp)
   [POOL]: () => ['bubbles'],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
@@ -902,14 +892,10 @@ export const PIECE_PICK = {
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
-// 205: snow on the hedges and garden beds (pieces.png has one frame for every season).
+// 205: snow on the garden beds (pieces.png has one frame for every season).
 function snowOn(g, t, x, y, p) {
   const X = x * T, Y = y * T;
-  if (t === TILE.gardenBed) { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } return; }
-  if (t !== HEDGE) return;
-  const side = p.grid?.[y - 1]?.[x] === HEDGE;
-  if (!side) { r(g, X, Y + 1, T, 4, '#eef4f7'); r(g, X, Y + 5, T, 1, '#c4d2dc'); for (const a of [2, 9]) r(g, X + a, Y + 5, 3, 1, '#eef4f7'); }
-  else { r(g, X + 3, Y, 10, 16, '#eef4f7'); for (const b of [2, 9]) { r(g, X + 2, Y + b, 1, 4, '#eef4f7'); r(g, X + 13, Y + b + 2, 1, 4, '#c4d2dc'); } for (const [a, b] of HEDGE_LIGHT) { r(g, X + a, Y + b, 2, 2, '#4f8a3a'); r(g, X + a + 1, Y + b + 2, 2, 1, '#c4d2dc'); } if (p.grid?.[y + 1]?.[x] !== HEDGE) r(g, X, Y + 11, T, 5, '#24452a'); }
+  if (t === TILE.gardenBed) { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } }
 }
 export function drawProp(g, t, x, y, p) {
   if (t === LAVA.tile || t === ICE.tile) return PROP_ART[t](g, x, y, p);   // 234: drawn whole, like the hot spring

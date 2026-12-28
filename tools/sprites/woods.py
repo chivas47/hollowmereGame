@@ -207,30 +207,6 @@ def briar(c, s):   # wild roses over their own thorned canes, hips after
             k = i / 30; x, y = round(x0 + (x1 - x0) * k), round(46 + 6 * k - top * 4 * k * (1 - k)); c.put(x, y, hexc('#8a5648')); i % 5 == 2 and c.put(x, y - 1, hexc('#c89a80'))
     if s in (SPRING, SUMMER): dots(c, OAK[s], 11 if s == SUMMER else 6, 3, ramp('#ffd8e4', '#f088ac', '#b84a78'), True)
     elif s == AUTUMN: dots(c, OAK[s], 14, 3, BERRY)
-# ---- the maze: hedges clipped square, one tile running into the next ----
-def hedge(c, s, seed, run=False):
-    """run: it goes on towards you, so only its top shows"""
-    pal = YEW_[s]
-    def dust(x, y):   # a dusting only: under deep snow a hedge's top looks like the path beside it
-        if noise((x + y) // 3, y // 2, seed + 3) < .3: c.put(x, y, SNOW[1 if noise(x, y, seed) < .6 else 3])
-    for y in range(37, 62):
-        for x in range(16, 32):
-            n, m = noise(x // 2, y // 2, seed), noise(x, y, seed); up = y < 48 or run
-            c.put(x, y, pal[(1 if n > .62 else 0 if n > .52 and m > .5 else 2) if up else 4 if y > 58 else 3 if n > .34 else 4 if m > .5 else 2])
-    if run and s == WINTER:
-        for y in range(37, 62):
-            for x in range(16, 32): dust(x, y)
-    for x in range(16, 32) if not run else ():
-        c.put(x, 47, pal[0 if noise(x // 2, 1, seed) > .3 else 1]); c.put(x, 48, pal[3])
-        if s == WINTER:
-            for y in range(37, 48): dust(x, y)
-            if noise(x // 2, 5, seed) > .4: c.put(x, 48, SNOW[3])
-@frame('hedge')
-def hedge1(c, s): hedge(c, s, 3)
-@frame('hedge2')
-def hedge2(c, s): hedge(c, s, 8); s != WINTER and [c.put(x, y, YEW_[s][4]) for x, y in ((21, 52), (22, 52), (21, 53), (26, 56), (27, 56))]
-@frame('hedgerun')
-def hedgerun(c, s): hedge(c, s, 5, True)
 # ---- low and no wider than its tile: for paths one tile wide ----
 @frame('fern')
 def fern(c, s): fronds(c, s, ((24, 24, 14), (23, 19, 12), (25, 29, 12), (23, 16, 7), (25, 32, 7), (24, 21, 9), (24, 27, 9)), 2.4)
@@ -247,8 +223,8 @@ def cells(frames=FRAMES):
     out = []
     for s in range(4):
         for i, (name, fn) in enumerate(frames):
-            c = Cell(W, H, i * 7 + 5); fn(c, s)
-            if not name.startswith('hedge'): c.outline(bottom=False)
+            c = Cell(W, H, (i + 3 * (i > 17)) * 7 + 5); fn(c, s)   # 342: three hedges stood after the 18th; each plant keeps its leaves
+            c.outline(bottom=False)
             out.append(c)
     return out
 def sheet_of(cs, wide, path, look=None):   # the woods', the alders' (alders.py) and the fruit trees' (trees.py)

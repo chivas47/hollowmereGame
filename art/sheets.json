@@ -95,7 +95,7 @@
  "assets/sprites/packet.png": {"size": [16, 48], "drawn": "3db4f1de2913"},
  "assets/sprites/pens.png": {"size": [288, 32], "drawn": "666e989c155f"},
  "assets/sprites/pets.png": {"size": [320, 320], "drawn": "fd8bedfb82b4"},
- "assets/sprites/pieces.png": {"size": [2352, 16], "drawn": "9496adc286ba"},
+ "assets/sprites/pieces.png": {"size": [2288, 16], "drawn": "c3b0ed6abf6f"},
  "assets/sprites/placed.png": {"size": [752, 48], "drawn": "3b5e711201a2"},
  "assets/sprites/props.png": {"size": [368, 16], "drawn": "79001eeb02ed"},
  "assets/sprites/quarry-floor.png": {"size": [384, 512], "drawn": "67377c5f6df7"},
@@ -120,5 +120,5 @@
  "assets/sprites/wallpapers.png": {"size": [768, 48], "drawn": "a4166e5cebc6"},
  "assets/sprites/weapons-held.png": {"size": [160, 323], "drawn": "42e66367f821"},
  "assets/sprites/weapons.png": {"size": [544, 128], "drawn": "9c2c5d67f85a"},
- "assets/sprites/woods.png": {"size": [1152, 256], "drawn": "4b0a03ac4c6b"}
+ "assets/sprites/woods.png": {"size": [1008, 256], "drawn": "8cfa0081b20d"}
 }

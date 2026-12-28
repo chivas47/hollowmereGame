@@ -325,6 +325,7 @@
  "src/render/roomPictures.js",
  "src/render/ground.js",
  "src/render/woods.js",
+ "src/render/hedges.js",
  "src/render/isle.js",
  "src/render/jungle.js",
  "src/data/tiles.js",

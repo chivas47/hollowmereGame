@@ -14,6 +14,7 @@ import { ISLE_SHEET, WOODS_SHEET } from '../data/sprites.js';
 import { lone, growthOf } from '../render/jungle.js';
 import { drawGrowth, drawDecor, ISLE_FRAMES, DECOR_ART } from '../render/isle.js';
 import { drawTree, loneTree, treeAt } from '../render/woods.js';
+import { hedgeAt, hedgeRow, LIFT } from '../render/hedges.js';
 import { coveredTiles } from '../render/buildings.js';
 import { ready } from '../render/sheets.js';
 import { visible, views } from '../render/views.js';
@@ -26,17 +27,18 @@ import { today } from '../core/time.js';
 import { seasonIn } from '../data/weather.js';
 
 const TALL = 50, CUT = 36;   // a row's picture: how high over its tiles' top edge it starts, and where the part that leans ends
-// What grows on a map, kept until its grid changes: { rows: Map(row -> its columns), single: [[x, y]], strips }.
+// What grows on a map, kept until its grid changes: { rows: Map(row -> its columns), single: [[x, y]], strips, hedges: rows (342) }.
 export const growthOn = (mapId) => memoGrid(mapId, 'growth', () => {
-  const map = MAPS[mapId], rows = new Map(), single = [], strips = new Map();
+  const map = MAPS[mapId], rows = new Map(), single = [], strips = new Map(), hedges = new Map();
   if (map && !map.base && !map.plan) {
     const elders = eldersOf(mapId).on, under = new Set((map.objects || []).flatMap(coveredTiles)), alone = map.palms ? lone : (m, x, y) => loneTree(m, mapId, x, y);
     map.grid.forEach((row, y) => [...row].forEach((t, x) => {
+      if (hedgeAt(map, mapId, x, y)) { hedges.set(y, [...(hedges.get(y) || []), x]); return; }
       if (t !== TILE.tree || elders.has(`${x},${y}`) || under.has(`${x},${y}`)) return;   // a great tree or a building stands there instead
       if (alone(map, x, y)) single.push([x, y]); else rows.set(y, [...(rows.get(y) || []), x]);
     }));
   }
-  return { rows, single, strips };
+  return { rows, single, strips, hedges, clipped: new Map() };
 });
 // Every other plant first, so neighbours overlap both ways and no edge repeats along the row.
 function strip(mapId, y) {
@@ -50,6 +52,13 @@ function strip(mapId, y) {
   s = { cv, x0, art }; strips.set(y, s);
   return s;
 }
+// 342: a row of hedges, drawn once a season. Clipped, they do not lean in the wind.
+function clippedRow(mapId, y, season) {
+  const { hedges, clipped } = growthOn(mapId);
+  let s = clipped.get(y);
+  if (s?.season !== season) clipped.set(y, (s = { season, ...hedgeRow(MAPS[mapId], mapId, y, hedges.get(y), season) }));
+  return s;
+}
 const TREE_SIZE = { low: [26, 24], lone: [34, 46] };   // px a lone tree can hide somebody in, across and tall
 const near = (v, x, y, m = 4) => x * T > v.x - m * T && x * T < v.x + v.w + m * T && y * T > v.y - T && y * T < v.y + v.h + m * T;
 // Everyone and everything on the ground that a plant must not hide on the map being drawn: farmers, creatures, forage.
@@ -58,7 +67,7 @@ addBehind(() => [...views().filter((v) => v.map === mapNow()).map((v) => v.farme
 addEntities(() => {
   const id = mapNow(), map = MAPS[id];
   if (!G.S || !map || map.base || map.plan) return [];
-  const v = visible(), { rows, single } = growthOn(id), season = seasonIn(id, today().season), out = [];
+  const v = visible(), { rows, single, hedges } = growthOn(id), season = seasonIn(id, today().season), out = [];
   for (const y of rows.keys()) {
     if (y * T + T < v.y || y * T - TALL > v.y + v.h) continue;
     out.push({ y: y * T + 13, draw: (c) => {
@@ -68,6 +77,10 @@ addEntities(() => {
       c.drawImage(cv, a, CUT, w, cv.height - CUT, x0 + a, y * T - TALL + CUT, w, cv.height - CUT);
       c.drawImage(cv, a, 0, w, CUT, x0 + a + sway, y * T - TALL, w, CUT);
     } });
+  }
+  for (const y of hedges.keys()) {
+    if (y * T + T < v.y || y * T - LIFT > v.y + v.h) continue;
+    out.push({ y: y * T + 12, draw: (c) => { const s = clippedRow(id, y, season); c.drawImage(s.cv, s.x, s.y); } });
   }
   for (const [x, y] of single) if (near(v, x, y)) {
     if (!map.palms) {   // its shadow is its tile's (data/casters.js)
