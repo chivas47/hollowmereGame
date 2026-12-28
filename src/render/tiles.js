@@ -25,6 +25,7 @@ import { ISLE_ART } from './isle.js';   // 271
 import { THICKET_ART } from './thicket.js';   // 272
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet, waterSheet } from './caveSheets.js';   // 234
+import { pitSheet } from './pit.js';   // 343
 import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
 import { TILE, tilesWith } from '../data/tiles.js';
 
@@ -781,9 +782,9 @@ function crumble(g, x, y) {
   r(g, X, Y, T, T, '#5a544c'); r(g, X, Y, T, 1, '#6e675e');
   for (let i = 0; i < 3; i++) { const a = R() * 12 | 0, b = R() * 12 | 0; r(g, X + 2 + a, Y + 2 + b, Math.min(3 + (R() * 4 | 0), 14 - a), 1, '#2a2620'); r(g, X + 2 + a, Y + 3 + b, 1, 2, '#2a2620'); }   // cracks stay in the tile
 }
-function pit(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X, Y, T, T, '#07060b'); r(g, X + (x % 3) * 4, Y + 6 + (y % 2) * 4, 2, 1, '#14121c');
+function pit(g, x, y, p) {   // 343
+  const at = (a, b) => p?.grid?.[b]?.[a];
+  pitSheet(g, x, y, (a, b) => at(a, b) === TILE.pit, (a, b) => at(a, b) === TILE.crumble, colsFor(p));
 }
 function brazier(g, x, y, p, lit = false) {
   const X = x * T, Y = y * T;
@@ -884,7 +885,7 @@ export const PIECE_PICK = {
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y, p) => [`tussock${tussockKind(x, y)}${p.snow ? 's' : ''}`], ...Object.fromEntries(Object.entries(YARD_PICK).map(([t, f]) => [t, (x, y, p) => f(x, y, joins(p, x, y, new Set([t])))])),   // 272
   [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
-  [LEDGE]: (x) => [`ledge${x % 4}`], [TILE.pit]: (x, y) => [`pit${x % 3}${y % 2}`],
+  [LEDGE]: (x) => [`ledge${x % 4}`],
   // 276: the standing things outdoors are drawn by systems/dunes.js (273: the ridges by render/dunesLand.js)
   [TILE.duneRuin]: () => [], [TILE.restStone]: () => [], [TILE.palm]: () => [],
   ...Object.fromEntries(['sunWell', 'sunMirror', 'sunMirrorTurned', 'sunEye', 'sunEyeLit', 'glassEye', 'glassEyeLit', 'duneChest', 'duneChestOpen', 'vaultDoor', 'sunStair', 'hoard', 'sister'].map((k) => [TILE[k], () => []])),   // 278: systems/sunPieces.js

@@ -15,15 +15,15 @@ export const BUILDINGS = {
   'cottage.ferran': [196, 111, 51, 45, -1, -13],
   'cottage.hester': [347, 63, 50, 46, -1, -14],
   'cottage.ines': [0, 157, 50, 43, -1, -11],
-  'cottage.juno': [341, 111, 50, 44, -1, -12],
+  'cottage.juno': [343, 111, 50, 44, -1, -12],
   'cottage.kit': [397, 63, 48, 46, 0, -14],
   'cottage.lio': [155, 63, 44, 47, 2, -15],
   'cottage.nell': [325, 157, 48, 38, 0, -6],
   'cottage.odile': [445, 63, 48, 46, 0, -14],
   'cottage.pell': [0, 111, 48, 46, 0, -14],
-  'cottage.rook': [391, 111, 51, 44, -1, -12],
+  'cottage.rook': [393, 111, 51, 44, -1, -12],
   'cottage.sabine': [48, 111, 50, 46, -1, -14],
-  'cottage.tamsin': [442, 111, 48, 44, 0, -12],
+  'cottage.tamsin': [444, 111, 48, 44, 0, -12],
   'cottage.tavi': [98, 111, 48, 46, 1, -14],
   'cottage.thorne': [50, 157, 48, 43, 0, -11],
   'cottage.ysolde': [98, 157, 51, 43, -1, -11],
@@ -33,7 +33,7 @@ export const BUILDINGS = {
   'house': [0, 0, 92, 63, -6, -14],
   'lodge': [149, 157, 46, 42, 1, -10],
   'mill.mill.2x2': [400, 200, 30, 28, 1, 4],
-  'pond.pond.3x3': [247, 111, 48, 45, 1, 2],
+  'pond.pond.3x3': [247, 111, 50, 45, 0, 2],
   'scaffold.barn.4x2': [430, 200, 60, 25, 2, 6],
   'scaffold.clocktower.2x2': [0, 232, 28, 25, 2, 6],
   'scaffold.coop.3x2': [28, 232, 44, 25, 2, 6],
@@ -62,7 +62,7 @@ export const BUILDINGS = {
   'storefront.smithy': [267, 0, 52, 50, -2, -17],
   'storefront.store': [52, 63, 50, 48, -1, -15],
   'storefront.tavern': [102, 63, 53, 48, -3, -15],
-  'storefront.theatre': [295, 111, 46, 45, 1, -12],
+  'storefront.theatre': [297, 111, 46, 45, 1, -12],
   'table': [382, 232, 34, 13, -1, 3],
   'trough': [416, 232, 16, 11, 0, 5],
   'waystone.wayhollow.1x2': [376, 200, 12, 30, 2, 2],
@@ -112,4 +112,4 @@ export const BUILDING_MARKS = {
   'storefront.theatre': {"glass": [[4, 8, 41, 7], [4, 19, 9, 10], [16, -11, 16, 13], [35, 19, 9, 10]]},
 };
 // The sheets this layout goes with (their pixels, width and height), so a browser never pairs an old picture with it.
-export const BUILDING_REVS = {"buildings": ["a973f33f", 512, 257], "buildings-winter": ["f776ca82", 512, 257], "buildings-night": ["f265d747", 512, 257]};
+export const BUILDING_REVS = {"buildings": ["6a02fd41", 512, 257], "buildings-winter": ["610d20f0", 512, 257], "buildings-night": ["08a65c4b", 512, 257]};

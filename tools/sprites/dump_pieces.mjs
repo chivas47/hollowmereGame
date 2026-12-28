@@ -75,7 +75,6 @@ const out = await page.evaluate(async () => {
     if ((m = n.match(/^crumble(\d)$/))) return draw('ʱ', ...at(+m[1]));
     if ((m = n.match(/^bones(\d)$/))) return draw('ʷ', ...at(+m[1]));
     if ((m = n.match(/^ledge(\d)$/))) return draw(LEDGE, 4 + +m[1], 5);   // x % 4 picks it
-    if ((m = n.match(/^pit(\d)(\d)$/))) return draw('ʲ', 6 + +m[1], 6 + +m[2]);   // the dot moves with x % 3 and y % 2
     throw new Error(`no recipe for ${n}`);
   };
   return { names: PIECES_SHEET.names, frames: PIECES_SHEET.names.map(recipe) };

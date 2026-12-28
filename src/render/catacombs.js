@@ -1,5 +1,5 @@
 // 97c: what the catacombs draw over their ground each frame (systems/catacombs.js calls these; the ossuary's dark is
-// the lighting engine's): lit sconces' flames, the spike plates' spikes while up, floor that has fallen away, and
+// the lighting engine's): lit sconces' flames, the spike plates' spikes while up, floor about to fall, and
 // the Gravewarden's health bar.
 import { T } from '../core/constants.js';
 import { r } from './pixel.js';
@@ -24,12 +24,8 @@ export function drawSpikes(c, tiles, up) {
   }
 }
 
-// Floor that fell away: the pit's black where cracked floor was; floor about to go shakes its cracks.
-export function drawGallery(c, fallen, cracking, now) {
-  for (const k of fallen) {
-    const [x, y] = k.split(',').map(Number), X = x * T, Y = y * T;
-    r(c, X, Y, T, T, '#07060b'); r(c, X, Y, T, 2, '#2a2620');
-  }
+// Floor about to go shakes its cracks.
+export function drawGallery(c, cracking, now) {
   for (const [k, t] of cracking) {
     const [x, y] = k.split(',').map(Number), X = x * T + (Math.floor(now * 40) % 2 ? 1 : 0), Y = y * T;
     r(c, X + 3, Y + 4, 6, 1, '#1a1612'); r(c, X + 8, Y + 5, 1, 6, '#1a1612'); r(c, X + 5, Y + 10, 7, 1, '#1a1612');

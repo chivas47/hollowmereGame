@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The crypt's pits look like pits (roadmap 343). The floor breaks off along the edge, and on the far side you see the stone under it going down into the dark, where a pit was a flat black square that read as unlit floor. Cracked floor shows how thin it is, and where it falls the hole breaks open round it. What holds you and what does not is the same.
+- The fish pond is a pond (roadmap 343): round, in a bank of laid stones, pale at the rim and deep in the middle, with rushes, a lily in flower and roe left on the bank. Every fish has room, up to all ten. In winter it freezes round a hole and the fish are shadows under the ice; they swam on top of it before.
 - Paths look walked on (roadmap 341): on every map outdoors they bend and round their corners, with a worn rim and grass leaning over it, where they were ruled strips that turned in square steps. The clearings of the Briarwild have a soft edge too, and its lone squares of earth are small bare patches. You walk exactly where you did.
 - The island's grass ends in a bending edge over its beach, like the other beaches. The orange square at the quarry's way in is gone: the cart ruts run out through the gap.
 - Hedges look like hedges (roadmap 342): in the village, round the town's garden and all through the Maze Night maze. They have a clipped top and a front, rounded ends, no repeating tile, blossom in spring, rust and berries in autumn, and an even cap of snow in winter. Pudding lies on top of hers.

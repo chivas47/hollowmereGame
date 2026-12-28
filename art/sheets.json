@@ -95,7 +95,7 @@
  "assets/sprites/packet.png": {"size": [16, 48], "drawn": "3db4f1de2913"},
  "assets/sprites/pens.png": {"size": [288, 32], "drawn": "666e989c155f"},
  "assets/sprites/pets.png": {"size": [320, 320], "drawn": "fd8bedfb82b4"},
- "assets/sprites/pieces.png": {"size": [2288, 16], "drawn": "c3b0ed6abf6f"},
+ "assets/sprites/pieces.png": {"size": [2192, 16], "drawn": "478c8b32f21e"},
  "assets/sprites/placed.png": {"size": [752, 48], "drawn": "3b5e711201a2"},
  "assets/sprites/props.png": {"size": [368, 16], "drawn": "79001eeb02ed"},
  "assets/sprites/quarry-floor.png": {"size": [384, 512], "drawn": "67377c5f6df7"},

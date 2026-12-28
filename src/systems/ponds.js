@@ -7,7 +7,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
-import { T } from '../core/constants.js';
+import { today } from '../core/time.js';
 import { onBuilding } from '../render/buildings.js';
 import { drawPondLife } from '../render/sprites.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
@@ -111,6 +111,6 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 });
 
 // What lives there, drawn over the buildings' static art.
-onBuilding((o) => o.art === 'pond' && G.S.pond.fish, (c, o, X, Y) => drawPondLife(c, X, Y, o.w * T, o.h * T, G.S.pond.n, FISH[G.S.pond.fish].color, G.S.pond.roe > 0));
+onBuilding((o) => o.art === 'pond' && G.S.pond.fish, (c, o, X, Y) => drawPondLife(c, X, Y, G.S.pond.n, FISH[G.S.pond.fish].color, G.S.pond.roe > 0, today().season === 'Winter'));
 
 export const askText = (a) => Object.entries(a).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(' and ');
