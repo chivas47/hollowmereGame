@@ -303,7 +303,7 @@ function coachEnd(m) {
   fill(m, 4, 2, 6, 3, TILE.oasis); fill(m, 5, 4, 5, 7, TILE.path);
   fill(m, 15, 2, 17, 3, TILE.casino); fill(m, 16, 4, 16, 7, TILE.path);
   m[10][12] = TILE.desertTrader; fill(m, 12, 9, 12, 9, TILE.path);
-  fill(m, 3, 11, 8, 13, TILE.water);
+  fill(m, 3, 11, 8, 13, TILE.water); put(m, [[3, 11], [8, 11], [3, 13], [8, 13]], TILE.grass);   // 351: round
 }
 
 // v56: the hedge maze for Maze Night: a fixed maze (the same every year) carved from hedges, the entrance at the
@@ -488,7 +488,7 @@ export const MAPS = {
     exits: {},
   },
   desert: {   // v64
-    name: 'The Dunes', salt: 29, grid: dunesGrid(coachEnd), ground: TILE.sand, dry: true, land: true, warm: true, pool: 'oasis',   // 220: pool (render/banks.js)
+    name: 'The Dunes', salt: 29, grid: dunesGrid(coachEnd), ground: TILE.sand, dry: true, land: true, warm: true, ponds: 'oasis', trail: { y: 8, from: 26, to: 35 },   // 351: ponds (render/ponds.js); trail: where the lane is lost under the sand (render/paths.js)
     objects: [{ art: 'storefront', kind: 'oasis', x: 4, y: 2 }, { art: 'storefront', kind: 'casino', x: 15, y: 2 }, { art: 'board', x: 1, y: 7 }, { art: 'table', x: 12, y: 10 }],
     exits: {},
   },

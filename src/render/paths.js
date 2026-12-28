@@ -70,7 +70,14 @@ const scratch = () => Object.assign(document.createElement('canvas'), { width: T
 const kept = (fn) => { const at = new Map(); return (x, y) => { const k = (y + 8) * 4096 + x + 8; let v = at.get(k); if (v === undefined) at.set(k, v = fn(x, y)); return v; }; };   // each tile asked for once
 // tiles: those to draw, row by row; way, land: whether a tile is path, and the ground under it; blades: the grass's { blade,
 // lip, tip, bare }, and its bank's shade and the path's rim.
-export function* pathSteps(g, img, sheet, tiles, way, land, blades) {
+// 351: trail: { y, from, to } (tiles; its edge strays into the rows beside it): a lane that is lost under the sand, more of it with every step.
+export function buried({ from, to }, X, Y) {
+  const k = (X / T - from) / (to - from);
+  if (k <= 0) return false;
+  const drift = sin(Y * 0.55 + X * 0.05) * 0.5 + sin(X * 0.11 - Y * 0.23 + 1) * 0.3 + sin(X * 0.31 + Y * 0.17) * 0.2, grain = ((X * 5 + Y * 3) % 8) / 8 - 0.5;
+  return k * 2.8 - 1.1 > drift + grain * 0.35;
+}
+export function* pathSteps(g, img, sheet, tiles, way, land, blades, trail = null) {
   const earth = earthOf(img, sheet), { bank = [38, 34, 18, 74], worn: rim = 0.8 } = blades, isPath = kept(way), tufts = [], c = scratch();
   let row = [], n = 0;
   const lay = () => {   // a row's tiles in one picture
@@ -84,6 +91,7 @@ export function* pathSteps(g, img, sheet, tiles, way, land, blades) {
   const paintTile = (d, w, ox, x, y, { on, whole }) => {
     const lips = [];
     for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+      if (trail && Math.abs(trail.y - y) < 2 && buried(trail, x * T + i, y * T + j)) continue;
       const o = (j + RIM) * S + i + RIM, p = (j * w + ox + i) * 4, edge = !whole && !(on[o + 1] && on[o - 1] && on[o + S] && on[o - S]);
       if (!on[o]) {   // the shade of the bank along it, on whatever ground it is
         if (on[o + 1] || on[o - 1] || on[o + S] || on[o - S]) { for (let k = 0; k < 4; k++) d[p + k] = bank[k]; if (on[o + S]) lips.push([x * T + i, y * T + j]); }

@@ -29,8 +29,8 @@ function kindAt(map, x, y, mapId) {
   const t = map.grid[y][x];
   if (map === MAPS[TRAIN.map] && TRAIN.rows.includes(y)) return 'quarry';   // 220: the line's ballast
   if (t !== TILE.stoneFloor && SOLID.has(t) && map.patches?.at.has(`${x},${y}`)) return 'quarry';   // 317: whatever stands on a farm's quarry stands on its stone
-  if (t === TILE.water && map.pool) return map.ground === TILE.sand ? 'sand' : 'grass';   // 220: a pool with a bank of its own (render/banks.js)
-  if (map.ponds && isPond(mapId, x, y)) return 'grass';   // 227 (228: under its dock and bridges too)
+  if (t === TILE.water && map.pool) return 'grass';   // 220: a pool with a bank of its own (render/banks.js)
+  if (map.ponds && isPond(mapId, x, y)) return map.dry && map.ground === TILE.sand ? 'sand' : 'grass';   // 227 (228: under its dock and bridges too)
   if (map.sea && map.ground === TILE.sand && !BARE.has(t) && groundOf(map, t) === 'sand') {
     let n = 0;
     for (const [a, b] of SIDES) { const u = map.grid[y + b]?.[x + a]; n += u === TILE.grass || u === TILE.tree ? 1 : u === TILE.sand ? -1 : 0; }

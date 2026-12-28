@@ -71,7 +71,7 @@ onSheet((name) => { let gone = !!job?.missing.has(name); if (gone) job = null; f
 const TILE_ART = { [TILE.petBowl]: drawBowl, [TILE.water]: drawWater, [TILE.rock]: drawRock, [TILE.glassWall]: drawGlassWall, [TILE.ravine]: drawRavine, [TILE.brokenBridge]: drawBrokenBridge, [TILE.mendedBridge]: drawBridge, ...SHORE_ART, ...CAVE_ART };   // 77q: the quarry ravine and bridge
 
 // 341: what a path leads to, and runs on under: planks, bridges, doorways. Else its end would draw in short of them.
-const LED_TO = new Set(['pier', 'footbridge', 'islandBridge', 'brokenBridge', 'mendedBridge', 'mineEntrance', 'pilotGate', 'cottage', 'smithy', 'casino'].map((k) => TILE[k]));
+const LED_TO = new Set(['pier', 'footbridge', 'islandBridge', 'brokenBridge', 'mendedBridge', 'mineEntrance', 'pilotGate', 'cottage', 'smithy', 'casino', 'oasis', 'desertTrader'].map((k) => TILE[k]));
 const STRAND = {   // 337: the grass at a beach's edge: its lip, its blades and their tips, and the shade it throws on the sand; 341: on a path too (bank: rgba, worn: how dark the path's rim), where the season's is its own
   Spring: { lip: '#4a7638', blade: '#5e8d45', tip: '#86b964', shade: '#cdb27c' },
   Summer: { lip: '#4d742f', blade: '#618a3a', tip: '#93be58', shade: '#cdb27c' },
@@ -115,7 +115,7 @@ function* paint(g, mapId, season, area) {
   if (!map.base && !map.plan && !map.floor && sheetGround) {   // 341: the paths, over the ground they run through (a floor in one picture has its own ways)
     const way = (x, y) => groundAt(map, Math.max(0, Math.min(MW - 1, x)), Math.max(0, Math.min(MH - 1, y)), mapId) === 'path';
     const isPath = (x, y) => way(x, y) || (LED_TO.has(map.grid[y]?.[x]) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => way(x + a, y + b)));
-    yield* pathSteps(g, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, tiles, isPath, landOf(map, mapId), STRAND[season] || STRAND.Summer);
+    yield* pathSteps(g, sheet(TERRAIN_SHEET.sheet(season)).img, TERRAIN_SHEET, tiles, isPath, landOf(map, mapId), STRAND[season] || STRAND.Summer, map.trail);
     yield;
   }
   if (map.sea) yield* seaSteps(g, mapId, `${season}${sheetGround ? '' : '-code'}`,   // 210, 233: the sea, its bending shore, the sand wet at its edge

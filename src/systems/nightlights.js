@@ -33,7 +33,7 @@ export function litBuildings() {
   return MAPS[mapNow()].objects.filter((o, i) => {
     const win = N.windows[o.art];
     if (!win || !marksOf(o).glass) return false;
-    const until = win.kinds?.[o.kind] ?? win.until, off = win.late ? until : until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
+    const until = win.kinds?.[o.kind] ?? win.until, off = win.late === true || win.late?.includes(o.kind) ? until : until - hash(G.S.day * 997 + i * 31 + (MAPS[mapNow()].salt || 0)) * N.early;
     if (G.S.time >= off) return false;
     const owner = ownerOf(mapNow(), o);
     return !owner || homeNow(owner);   // v151: a neighbour's cottage is dark while they are out

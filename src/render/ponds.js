@@ -34,6 +34,8 @@ const LOOKS = {
   fen: { stones: 0.04, tufts: 0.6, pads: 0.14, ripple: '#5f8478', tones: { bank: ['#4d4a30', '#2b2c1e'], water: ['#3d5a4e', '#29443d', '#1d3431', '#162928', '#112120'], stone: ['#39443c', '#566254', '#75806a', '#98a284'], blades: ['#3a5a2c', '#5c7a38', '#86a04c'] } },
   grave: { stones: 0.4, tufts: 0.4, pads: 0, ripple: '#6f8890', tones: { bank: ['#55513f', '#302f2a'], water: ['#50656a', '#384e55', '#2a3f47', '#20333b', '#1a2a32'], stone: ['#3e4248', '#5e6468', '#82888a', '#aeb2ae'], blades: ['#5c5c34', '#82804a', '#aca468'] } },
 };
+// 351: the Dunes' two pools, in damp sand with green rushes round them.
+LOOKS.oasis = { stones: 0.12, tufts: 0.75, pads: 0, tones: { bank: ['#cdb17a', '#a98a58'], water: ['#a5e0cf', '#62c0bd', '#3a9cae', '#2b7f9c', '#246c8c'], stone: ['#8a7252', '#b0966a', '#cdb68a', '#e6d4aa'], blades: ['#3f7a3a', '#5fa04a', '#8cc460'] } };
 const BLUE = { bank: ['#7b6040', '#54402c'], water: ['#93cfdd', '#64acd0', '#4b92c2', '#3f7fb0', '#38719f'], stone: ['#4c5258', '#6c747a', '#929a9c', '#bcc2be'], blades: ['#2f6a38', '#47883f', '#74aa50'] };
 const COLD = { bank: ['#eef4f7', '#8fa3b0'], water: ['#cfe3ec', '#b0cfdf', '#98bdd2', '#88b1c9', '#7fa9c4'], stone: ['#5a6670', '#7c8a94', '#a6b4bc', '#eef4f7'], blades: ['#8a7a52', '#a8966a', '#c8b88a'] };
 // 350: a pond the game says is frozen (data/fish.js ICE): white at the bank, greyer where it is thick over deep water.

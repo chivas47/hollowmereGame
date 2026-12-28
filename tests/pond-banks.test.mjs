@@ -17,8 +17,8 @@ import { PIECES_SHEET } from '../src/data/sprites.js';
 const T = 16, WITH = Object.keys(MAPS).filter((id) => MAPS[id].ponds);
 const depthAt = (s, px, py) => (px < s.x || py < s.y || px >= s.x + s.w || py >= s.y + s.h ? 0 : s.depth[(py - s.y) * s.w + px - s.x]);
 
-test('the Wilds, the village, the island, the grove, Cragmoor, the mere, the town, the Fen and Mournfield have ponds, Brackenwood a river; the island\'s sea is not one', () => {
-  assert.deepEqual(WITH.sort(), ['briarwild', 'forest', 'grove', 'island', 'mere', 'mountain', 'mournfield', 'town', 'village', 'wilds']);
+test('the Wilds, the village, the island, the grove, Cragmoor, the mere, the town, the Fen, Mournfield and the Dunes have ponds, Brackenwood a river; the island\'s sea is not one', () => {
+  assert.deepEqual(WITH.sort(), ['briarwild', 'desert', 'forest', 'grove', 'island', 'mere', 'mountain', 'mournfield', 'town', 'village', 'wilds']);
   assert.equal(shapesOf('grove').length, 2);
   const g = MAPS.island.grid, low = g.length - 1;
   assert.ok(isPond('island', 20, 4)); assert.ok(!isPond('island', 0, low));
