@@ -187,6 +187,7 @@ export const NIGHT_LIGHTS = {
     cottage: { until: 24 * 60 },
     storefront: { until: 21 * 60 + 30, kinds: { tavern: 26 * 60, hall: 20 * 60, theatre: 23 * 60 } },
     lodge: { until: 24 * 60 },
+    boathouse: { until: 24 * 60 },   // 349: once Garrow is in
     // 347: the farm's own. late: lit to the same minute every night; rgb: what they shine, when it is not a lamp's
     barn: { until: 23 * 60 }, coop: { until: 22 * 60 }, stable: { until: 23 * 60 }, shed: { until: 22 * 60 }, mill: { until: 22 * 60 }, greenhouse: { until: 24 * 60 },
     helperhut: { until: 26 * 60, rgb: '168,240,120' },

@@ -25,7 +25,8 @@ const night = () => G.S.time >= N.from;
 const hash = (n) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
 // v151: whose cottage this map object is (data/homes.js), or null (shops, the farmhouse, an empty cottage).
-export const ownerOf = (mapId, o) => (o.art === 'cottage' ? Object.keys(HOMES).find((id) => HOMES[id].map === mapId && HOMES[id].cottage?.[0] === o.x && HOMES[id].cottage?.[1] === o.y) || null : null);
+// 349: or whose home is over it (HOMES over).
+export const ownerOf = (mapId, o) => Object.keys(HOMES).find((id) => HOMES[id].over === o.art && HOMES[id].map === mapId) || (o.art === 'cottage' ? Object.keys(HOMES).find((id) => HOMES[id].map === mapId && HOMES[id].cottage?.[0] === o.x && HOMES[id].cottage?.[1] === o.y) || null : null);
 
 // The buildings on this map with a light in the window now.
 export function litBuildings() {
