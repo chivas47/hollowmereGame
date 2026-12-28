@@ -348,13 +348,13 @@ function mountainGrid() {
   const m = emptyGrid();
   m[15][21] = TILE.exit; fill(m, 21, 8, 21, 14, TILE.path);
   m[10][0] = TILE.exit; m[10][1] = TILE.trunk;   // v106: the ridge path west to the town, behind a fallen trunk (data/shortcuts.js)
-  fill(m, 15, 7, W - 1, 7, TILE.path); m[7][W - 1] = TILE.exit; fill(m, W - 2, 1, W - 2, H - 2, TILE.ravine); m[7][W - 2] = TILE.brokenBridge;   // v238: the broken bridge to the quarry (data/bridge.js); 77q: over a ravine
+  fill(m, 15, 10, 21, 10, TILE.path); fill(m, 21, 7, W - 1, 7, TILE.path); m[7][W - 1] = TILE.exit; fill(m, W - 2, 1, W - 2, H - 2, TILE.ravine); m[7][W - 2] = TILE.brokenBridge;   // v238: the broken bridge to the quarry (data/bridge.js); 77q: over a ravine
   fill(m, 3, 3, 12, 9, TILE.water);
   fill(m, 7, 1, 8, 2, TILE.water);   // v72: the falls into the lake (data/falls.js)
   put(m, [[3, 3], [12, 3], [3, 9], [12, 9]], TILE.grass);
   put(m, [[15, 2], [18, 3], [20, 2], [16, 11], [6, 12], [10, 13], [2, 12], [18, 13], [14, 4]], TILE.tree);
   put(m, [[17, 5], [5, 11], [13, 12]], TILE.rock);
-  fill(m, 14, 8, 16, 9, TILE.cottage);   // v178 (roadmap 75w): Thorne's hut
+  fill(m, 14, 8, 16, 9, TILE.cottage);   // v178 (roadmap 75w): Thorne's hut (352: its path comes round to the door)
   raiseFalls(m, 'mountain');
   return m;
 }

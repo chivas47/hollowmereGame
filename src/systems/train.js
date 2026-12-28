@@ -7,8 +7,8 @@ import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { rng, r } from '../render/pixel.js';
-import { drawGoodsTrain, LONG } from '../render/trainArt.js';
+import { rng } from '../render/pixel.js';
+import { drawGoodsTrain, drawParcel, LONG } from '../render/trainArt.js';
 import { NEAR } from '../render/rails.js';
 import { ITEMS } from '../data/items.js';
 import { MAPS } from '../data/maps.js';
@@ -66,8 +66,7 @@ addPrompt(USE.ownUse, ({ tx, ty, mapId }) => (mapId === TRAIN.map && dropAt(tx, 
 addLayer(11, (c) => {
   if (mapNow() !== TRAIN.map) return;
   for (const d of G.S.trainDrops || []) {
-    const X = d.x * T, Y = d.y * T;
-    r(c, X + 3, Y + 6, 10, 8, '#a5753f'); r(c, X + 3, Y + 6, 10, 2, '#c9955a'); r(c, X + 7, Y + 6, 2, 8, '#6e4626');
+    drawParcel(c, d.x * T, d.y * T, today().season === 'Winter');
   }
 });
 

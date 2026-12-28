@@ -126,3 +126,22 @@ export function drawGoodsTrain(c, x, y, snow, t) {
   }
   c.globalAlpha = 1;
 }
+
+// 352: what the goods train sheds: a crate landed a little askew, roped, a label on it. (X, Y): its tile's top left.
+let parcels = null;
+export function drawParcel(c, X, Y, snow) {
+  parcels ||= [false, true].map((white) => {
+    const b = new Brush(16, 17), W = ['#5c3a20', '#8a5a32', '#b0804a', '#d0a468'];
+    b.r(2, 7, 12, 8, W[1]).r(2, 4, 12, 4, W[2]).r(2, 4, 12, 1, W[3]).r(2, 7, 12, 1, W[0]);   // its lid, its front
+    b.r(2, 11, 12, 1, W[0]).r(12, 8, 2, 7, W[0]).r(3, 8, 1, 7, W[2]);
+    b.r(7, 4, 2, 11, '#d8c48c').r(7, 10, 2, 1, '#a08c5c').r(6, 7, 4, 1, '#f0e0b0');   // the rope and its knot
+    b.r(9, 9, 3, 2, '#f4ecd8').dot(10, 10, '#5a5048');
+    if (white) b.snow(1);
+    b.outline();
+    const cv = Object.assign(document.createElement('canvas'), { width: 16, height: 17 });
+    b.paint(cv.getContext('2d'), 0, 0);
+    return cv;
+  });
+  c.fillStyle = 'rgba(20,24,16,.28)'; c.fillRect(X + 1, Y + 14, 14, 2); c.fillRect(X + 3, Y + 16, 10, 1);
+  c.drawImage(parcels[snow ? 1 : 0], X, Y - 1);
+}
