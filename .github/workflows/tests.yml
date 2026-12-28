@@ -14,9 +14,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10   # it takes about 3; on #742 it hung for 40 and left no log
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: node --test 'tests/*.test.mjs'
+      # A file still going after two minutes (the slowest takes about 25 seconds) is stopped and named.
+      - run: node --test --test-timeout=120000 'tests/*.test.mjs'
