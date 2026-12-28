@@ -419,7 +419,7 @@ src/
     arcade.js         the arcade cabinets' screens (v70)
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle
-    animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons; 187: weapons from heldArt.js, heldBehind: drawn before the body; 189: swingHand, where the hand is in a swing), the rod (drawRod), the crafted pose, item pictures, particles and labels (drawFx)
+    animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons; 187: weapons from heldArt.js, heldBehind: drawn before the body; 189: swingHand, where the hand is in a swing; 331: heldLayers, what goes before and after the body, and drawCarried(.., 'behind' or 'front'), the only way a farmer draws what they hold), the rod (drawRod, drawRodCarried), the crafted pose, item pictures, particles and labels (drawFx)
     title.js          v271: the title screen's living valley (drawn in code, scaled up pixelated)
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawLakeDuck (215) from birds.png and ducks.png (code art until they load)

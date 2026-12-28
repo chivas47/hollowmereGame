@@ -8,7 +8,7 @@ import { heldFlat, heldPicture, heldSize, HELD_C } from './heldArt.js';
 import { onSheet, ready } from './sheets.js';
 import { TOOLS_SHEET, WEAPONS_SHEET } from '../data/sprites.js';
 import { crescent, tongue, gash, pow } from './smear.js';
-import { drawArm, drawFist, foldArm, armsOf } from './holding.js';
+import { drawArm, drawFist, foldArm, armsOf, drawHeldPose } from './holding.js';
 import { PICKUP, TRAILS, CHOP, STAB, SWEEP_SQUASH, HIT_STAR, TOOL_CONTACT, WEAPON_LOOK } from '../data/animation.js';
 import { WEAPON_TIERS } from '../data/guild.js';
 import { HAND_ANCHORS, HOLDING_POSES, SWING_ARMS, SECOND_HAND } from '../data/holding.js';
@@ -79,14 +79,15 @@ export function bladePose(a, p) {
 
 // 187: whether the thing in hand is behind the farmer's body, so it is drawn first. Facing away it is, as before. A
 // weapon also by its swing: a sweep lies on the ground, so it is behind while it points up the screen (a spin passes
-// behind you); a chop is raised over the back first, behind you unless we see your back.
+// behind you), and all the way round when we see your back; a chop is raised over the back first, behind you unless we see your back.
 export function heldBehind(a) {
   const away = a.dir === 'up';
   if (a.kind !== 'sword' && !HAFTED.has(a.kind)) return away;
   const pose = bladePose(a, Math.min(1, a.t / a.dur));
   if (a.chop) return pose.len < 0 ? !away : away;
+  if (away) return true;   // 331: held out in front of you from start to end, a spin too: its hands are out of sight
   if (a.sweep) return Math.sin((FACE[a.dir] + pose.ang) * RAD) < -0.05;
-  return away || pose.ang < -75;   // 189: side on, the club's slam starts back over the shoulder
+  return pose.ang < -75;   // 189: side on, the club's slam starts back over the shoulder
 }
 
 // 189: where the hand is at progress p of a weapon's swing, in px from the feet, as drawn on screen. The hand rides the
@@ -130,10 +131,27 @@ export function bladeLine(a, p) {
 // 189: a chop or a stab away from you comes out past your head, light and all.
 export const trailBehind = (a) => (a.kind === 'sword' || HAFTED.has(a.kind)) && (a.dir === 'up' ? !!(a.chop || a.thrust) : !!a.sweep && !a.spin) && heldBehind(a);
 
+// 331: what of a held thing goes before the body (behind) and after it (front): the one place that decides, for both
+// farmers. The arms are never in front of a back: facing away they reach out on the far side of you, so your body hides
+// them, whatever the thing in hand does. fold: the sprite's resting hands are put away once the body is there.
+export function heldLayers(a) {
+  const item = heldBehind(a), light = item && trailBehind(a), arms = item || a.dir === 'up';
+  return {
+    behind: { drawItem: item, drawEffects: light, drawArms: arms, fold: false },
+    front: { drawItem: !item, drawEffects: !light, drawArms: !arms, fold: true },
+  };
+}
+// 331: one layer of what a farmer at (x, y) has in hand: call it with 'behind', draw the body, then with 'front'.
+export function drawCarried(c, a, x, y, look, layer) {
+  const o = { ...heldLayers(a)[layer], look };
+  if (layer === 'behind') { if (o.drawItem || o.drawArms) drawHeld(c, a, x, y, null, o); return; }
+  drawHeldPose(c, { px: x, py: y, dir: a.dir, look }, (_, grip) => drawHeld(c, a, x, y, grip, o));
+}
+
 // The held tool for animation a {kind, t, dur, from, to, strike, dir, thrust, spin, weapon, trail, sweep, chop}.
 // look: whose hands it is in, for a weapon's arms (189).
-export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true, look = null } = {}) {
-  if (armed(a, look)) { drawWeapon(c, a, Math.round(px), Math.round(py), { drawItem, drawEffects, look }); return true; }   // true: its hands are drawn
+export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects = true, drawArms = true, fold = true, look = null } = {}) {
+  if (armed(a, look)) { drawWeapon(c, a, Math.round(px), Math.round(py), { drawItem, drawEffects, drawArms, fold, look }); return true; }   // true: its hands are drawn
   const p = Math.min(1, a.t / a.dur);
   const pose = bladePose(a, p);
   if (drawEffects && a.trail && p > a.strike) drawLight(c, a, p, Math.round(px), Math.round(py));
@@ -141,8 +159,9 @@ export function drawHeld(c, a, px, py, drawGrip, { drawItem = true, drawEffects 
   handFrame(c, px, py, a.dir);
   if (a.thrust) c.translate(Math.sin(p * Math.PI) * a.thrust, 0);
   drawTool(c, a, pose, drawItem);
-  drawGrip?.();
+  if (drawArms) drawGrip?.();
   c.restore();
+  return !drawArms;   // true: no hand to close over it, it is out of sight
 }
 // A tool's picture in the hand's frame, turned to pose.
 function drawTool(c, a, { ang, len }, drawItem = true) {
@@ -154,26 +173,24 @@ function drawTool(c, a, { ang, len }, drawItem = true) {
 // 189: and the tools, from their hotbar pictures.
 // 187: a weapon from its own in-hand drawing, turned pixel by pixel (heldArt.js). 189: with the arms that swing it, a
 // sleeve from each shoulder to a fist closed on the grip; a two-handed weapon (SECOND_HAND) has the other hand on it
-// too. The sprite's own arms hang still, so the hand of each arm in use is folded into its sleeve, after the body.
-function drawWeapon(c, a, x, y, { drawItem, drawEffects, look }) {
+// too. The sprite's own arms hang still, so the hand of each arm in use is folded into its sleeve, after the body (fold).
+function drawWeapon(c, a, x, y, { drawItem, drawEffects, drawArms, fold, look }) {
   const p = Math.min(1, a.t / a.dur), flat = a.kind === 'sword', pose = bladePose(a, p), h = swingHand(a, p), hx = x + Math.round(h.x), hy = y + Math.round(h.y);
   const grip = flat ? SECOND_HAND[String(a.key).split(':')[0]] ?? SECOND_HAND[a.weapon] : SECOND_HAND[a.kind], arms = look ? armsOf(look, a.dir) : null;
-  const behind = heldBehind(a);
-  if (arms && !behind) { foldArm(c, x, y, arms.main, look); if (grip) foldArm(c, x, y, arms.off, look); }
+  if (arms && fold) { foldArm(c, x, y, arms.main, look); if (grip) foldArm(c, x, y, arms.off, look); }
   if (drawEffects && a.trail && p > a.strike) drawLight(c, a, p, x, y);
   if (drawEffects && a.thrust) drawStab(c, a, p, hx, hy);
-  if (!drawItem) {   // the pass after the body, the weapon already drawn behind it: only the folded arms
-    if (arms && behind) { foldArm(c, x, y, arms.main, look); if (grip) foldArm(c, x, y, arms.off, look); }
-    return;
-  }
   const m = a.dir === 'left' ? -1 : 1, t = (FACE[a.dir] + pose.ang) * RAD;
   const ox = hx + Math.round(Math.cos(t) * (grip || 0) * pose.len * m), oy = hy + Math.round(Math.sin(t) * (grip || 0) * pose.len);
-  if (arms && grip) drawArm(c, x + arms.off.shoulder[0], y + arms.off.shoulder[1], ox, oy, look);
-  c.save(); c.translate(hx, hy); if (m < 0) c.scale(-1, 1);
-  if (flat) c.drawImage(heldPicture(a.key, FACE[a.dir] + pose.ang, pose.len), -HELD_C, -HELD_C);
-  else { c.rotate(FACE[a.dir] * RAD); drawTool(c, a, pose); }
-  c.restore();
-  if (!arms) return;
+  const reach = arms && drawArms;
+  if (reach && grip) drawArm(c, x + arms.off.shoulder[0], y + arms.off.shoulder[1], ox, oy, look);
+  if (drawItem) {
+    c.save(); c.translate(hx, hy); if (m < 0) c.scale(-1, 1);
+    if (flat) c.drawImage(heldPicture(a.key, FACE[a.dir] + pose.ang, pose.len), -HELD_C, -HELD_C);
+    else { c.rotate(FACE[a.dir] * RAD); drawTool(c, a, pose); }
+    c.restore();
+  }
+  if (!reach) return;
   drawArm(c, x + arms.main.shoulder[0], y + arms.main.shoulder[1], hx, hy, look);
   if (grip) drawFist(c, ox, oy, look);
   drawFist(c, hx, hy, look);
@@ -255,6 +272,15 @@ export function drawRod(c, px, py, dir, bend, drawGrip, drawPole = true) {
   const ang = -35 + bend;
   c.save(); handFrame(c, px, py, dir); c.rotate((ang + 45) * RAD); if (drawPole) c.drawImage(sprite('rodPole'), -4, -12); drawGrip?.(); c.restore();
   return handPoint(px, py, dir, ang, 13);
+}
+
+// The rod over the water with the hand that holds it, drawn after the body. 331: facing away the pole was drawn before it
+// and the hand is out of sight, so this only finds the tip.
+export function drawRodCarried(c, px, py, dir, bend, look) {
+  const away = dir === 'up';
+  let tip;
+  drawHeldPose(c, { px, py, dir, look }, (_, grip) => { tip = drawRod(c, px, py, dir, bend, away ? null : grip, !away); return away; });
+  return tip;
 }
 
 // Both arms up, the new thing held overhead (the crafted pose). x, y: the player's feet.
