@@ -730,6 +730,7 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | 1000+ | atmosphere.js | Fireflies (over the light pass) |
 | 1000 | placeables.js | 299: the card over a machine: what it made once ready, what it is making while you face it (madeCards(), render/madeCard.js) |
 | 1001 | nightlights.js | Lit window glass and lamp heads, over the dark (v105) |
+| 1002 | lively.js | The hands of the farm's clock tower, over its lit dial (347) |
 | 1001 | guide.js | The guided first day's arrow on the spot to go to (v308) |
 | 1001 | tips.js | A first-time tip's arrow (the Anvil, the shipping bin) (v311) |
 | 1001 | firstweek.js | The first week's goal arrow (v312); all three arrows use render/guide.js drawPointer, a chevron at the view's edge when off screen |
