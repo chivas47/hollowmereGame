@@ -36,6 +36,9 @@ const LOOKS = {
 };
 const BLUE = { bank: ['#7b6040', '#54402c'], water: ['#93cfdd', '#64acd0', '#4b92c2', '#3f7fb0', '#38719f'], stone: ['#4c5258', '#6c747a', '#929a9c', '#bcc2be'], blades: ['#2f6a38', '#47883f', '#74aa50'] };
 const COLD = { bank: ['#eef4f7', '#8fa3b0'], water: ['#cfe3ec', '#b0cfdf', '#98bdd2', '#88b1c9', '#7fa9c4'], stone: ['#5a6670', '#7c8a94', '#a6b4bc', '#eef4f7'], blades: ['#8a7a52', '#a8966a', '#c8b88a'] };
+// 350: a pond the game says is frozen (data/fish.js ICE): white at the bank, greyer where it is thick over deep water.
+const FROZEN = { ...COLD, water: ['#e6eff3', '#d5e4ec', '#c6dae6', '#bad1e0', '#b1cadb'] }, SNOWED = ['#f3f8fa', '#cddfe8'], CRACK = ['#f7fbfd', '#8fb0c5'];
+export const freezes = (mapId, season) => season === 'Winter' && mapId in ICE;
 const DRY = ['#6a6a34', '#8c8440', '#b8a656'];   // autumn's rushes
 const STEPS = [2.5, 6, 12, 20];   // px from the bank where each tone of water gives way to the next
 const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners are smoothed (three passes of this)
@@ -154,9 +157,27 @@ export function openWater(mapId) {
   return out;
 }
 
+// 350: what lies on the ice: snow the wind has left in drifts, cracks that fork, and the shine of it.
+function iceOver(b, s, d, R) {
+  const drift = (i, j) => { const x = s.x + i, y = s.y + j; return Math.sin(x * 0.043 + y * 0.021 + 2) + Math.sin(y * 0.13 - x * 0.017) * 0.8 + Math.sin(x * 0.11 + y * 0.09) * 0.35 > 1.25; };
+  for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (d(i, j) > 5) { if (drift(i, j)) b.dot(i, j, SNOWED[0]); else if (drift(i, j - 1)) b.dot(i, j, SNOWED[1]); }
+  const spot = () => { const [x, y] = s.tiles[(R() * s.tiles.length) | 0]; return [x * T - s.x + R() * T, y * T - s.y + R() * T]; };
+  const crack = (i, j, way, n, forks) => {
+    for (let k = 0; k < n; k++) {
+      if (k % 5 === 4) way += (R() - 0.5) * 1.1;
+      i += Math.cos(way); j += Math.sin(way) * 0.7;
+      if (d(i | 0, j | 0) < 4) return;
+      b.dot(i | 0, (j | 0) + 1, CRACK[0]).dot(i | 0, j | 0, CRACK[1]);
+      if (forks && k > 5 && R() < 0.07) crack(i, j, way + (R() < 0.5 ? 0.9 : -0.9), n * 0.45, forks - 1);
+    }
+  };
+  for (let n = 0; n < s.tiles.length / 16; n++) { const [i, j] = spot(), way = R() * 6.3; crack(i, j, way, 22, 2); crack(i, j, way + 2.6, 16, 1); }
+  for (let n = 0; n < s.tiles.length / 7; n++) { const [i, j] = spot().map(Math.round); if (d(i, j) > 9 && !drift(i, j)) for (let k = 0; k < 5; k++) { b.dot(i + k, j - k, SNOWED[0]); if (k < 3) b.dot(i + k + 3, j - k + 1, SNOWED[0]); } }
+}
+
 const fordNear = (s, x, y) => Math.min(...[...s.fords].map((k) => { const [a, b] = k.split(',').map(Number); return Math.hypot(Math.max(0, a * T - x, x - a * T - 15), Math.max(0, b * T - y, y - b * T - 15)); }));   // px from a ford
 function drawPond(s, mapId, season) {
-  const look = s.look, runs = look.flow || look.stream, c = look.tones ? { ...look.tones, ...(season === 'Winter' ? { bank: COLD.bank, stone: COLD.stone, blades: COLD.blades } : {}) } : season === 'Winter' ? { ...COLD, water: look.cold || COLD.water } : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
+  const look = s.look, runs = look.flow || look.stream, ice = freezes(mapId, season), c = look.tones ? { ...look.tones, ...(season === 'Winter' ? { bank: COLD.bank, stone: COLD.stone, blades: COLD.blades } : {}) } : ice ? FROZEN : season === 'Winter' ? { ...COLD, water: look.cold || COLD.water } : BLUE, blades = season === 'Autumn' ? DRY : c.blades, grid = MAPS[mapId].grid;
   const b = new Brush(s.w, s.h), d = (i, j) => (i < 0 || j < 0 || i >= s.w || j >= s.h ? 0 : s.depth[j * s.w + i]), R = rng(s.x * 7 + s.y * 13 + 5), edge = [];
   const falls = (i, reach) => (WATERFALLS[mapId] || []).some((f) => s.x + i > f.x * T - reach && s.x + i < (f.x + f.w) * T + reach);
   for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
@@ -169,9 +190,10 @@ function drawPond(s, mapId, season) {
   }
   for (const [x, y] of s.tiles) {
     const i = x * T - s.x + ((R() * 10) | 0), j = y * T - s.y + 3 + ((R() * 10) | 0);
-    if (!runs && d(i, j) > 7 && d(i + 4, j) > 7) b.r(i, j, 4, 1, c.water[1]);   // a glint
+    if (!runs && !ice && d(i, j) > 7 && d(i + 4, j) > 7) b.r(i, j, 4, 1, c.water[1]);   // a glint
     if (R() < look.pads && season !== 'Winter' && d(i, j) > 6 && d(i, j) < 22) b.r(i - 1, j + 1, 5, 3, '#4f8a3e').r(i, j, 3, 1, '#6aa84e').r(i - 1, j + 2, 1, 1, c.water[2]).r(i, j + 4, 3, 1, '#35662f').dot(i + 2, j, '#f2d6e4');
   }
+  if (ice) iceOver(b, s, d, R);
   for (const [x, y, a] of s.rocks || []) {   // 335: dark under the water at its foot, foam where the stream meets it
     const i = x - s.x, j = y - s.y, [fx, fy] = look.flow || s.flow.get(`${Math.floor(x / T)},${Math.floor(y / T)}`);
     b.ball(i, j + 1.5, a + 1, a * 0.7 + 0.6, [c.water[4]]);

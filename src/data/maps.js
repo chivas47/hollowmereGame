@@ -142,7 +142,7 @@ function mereGrid() {
   fill(m, MERE.dock.x, MERE.dock.from, MERE.dock.x, MERE.dock.to, PIER);   // the dock, out over the water (215: planks, as the beach's)
   fill(m, MERE.dock.x, MERE.dock.land, MERE.dock.x, MERE.dock.to, TILE.path);
   // v161 (roadmap 75e): Ysolde's cottage on the west plot, onto the lane; Ferran's on the east plot, its own path
-  for (const [x, y] of MERE.cottages) fill(m, x, y, x + 2, y + 1, TILE.cottage);
+  for (const [x, y] of MERE.cottages) { for (let i = 0; i < 3; i++) if (m[y - 1][x + i] === TILE.reeds) m[y - 1][x + i] = TILE.grass; fill(m, x, y, x + 2, y + 1, TILE.cottage); }   // 350: no reeds behind a roof, where they look like part of it
   fill(m, MERE.dock.x, 21, 31, 21, TILE.path);
   put(m, [[3, 3], [6, 12], [3, 24], [9, 25], [20, 24], [27, 22], [33, 25], [37, 20], [38, 4], [35, 2], [8, 6]], TILE.tree);
   return m;

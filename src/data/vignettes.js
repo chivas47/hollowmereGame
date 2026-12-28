@@ -108,7 +108,7 @@ export const VIGNETTES = {
       night: 'The light on the point, turning. Nine seconds, dark, nine seconds, dark. Out past the rocks a boat you cannot see answers with one short blast.' },
     { x: 37, y: 19, art: 'spyglass', by: 'hour', text: 'A brass spyglass on a post, pointed at the sea.', lines: ['Mist on the water, and the island floating on top of it with nothing underneath.', 'The island: a green hump, a white beach, a thread of smoke that may be a cloud.', 'A gull, very close, looking the other way down the glass.', 'The sun is on the water and the island has gone. Only its birds are left.'],
       night: 'A brass spyglass on a post. Through it the stars are no bigger, but there are a great many more of them.' },
-    { x: 33, y: 18, art: 'bottle', by: 'week', text: 'A bottle in the tide line with a paper in it.', lines: ['"IF FOUND PLEASE WRITE BACK. I am seven. Do you have dogs there?"', '"Lost overboard: one hat, brown. Reward: the other hat."', '"To whoever finds this: I counted nineteen days of waves and then I stopped counting, and it was better."', '"This is the fourth bottle. Did you get the other three?"'] },
+    { x: 35, y: 20, art: 'bottle', by: 'week', text: 'A bottle in the tide line with a paper in it.', lines: ['"IF FOUND PLEASE WRITE BACK. I am seven. Do you have dogs there?"', '"Lost overboard: one hat, brown. Reward: the other hat."', '"To whoever finds this: I counted nineteen days of waves and then I stopped counting, and it was better."', '"This is the fourth bottle. Did you get the other three?"'] },
   ],
   wilds: [
     { x: 4, y: 10, art: 'campfire', text: 'A ring of stones round cold ashes, and a dented pot. Scratched on the pot: H. Somebody sat here a long time before going down into the Hollow.' },
