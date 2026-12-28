@@ -69,7 +69,7 @@ src/
     sunstair.js       279: STAIR (the Sunless Stair's numbers, landings, King), hallPlan(n), hallOf(week, n) (a hall built from its answer), hallGrid, hallBeam, allLit, startsOf(best), freshStair(), cleanStair(v)
     dunewinds.js      279: WIND (the windy day, the wagon), windy(day), windDay(week), wagonAt(day), PAGES (the surveyor's), TRUTH
     museum.js         ARTIFACTS, MUSEUM_ITEMS, SPOTS, GEODE_ARTIFACT, REWARDS, NOTES, ACHIEVEMENTS, COMPLETION (v68)
-    market.js         CART, BOOKSELLER, MACHINE, PRIZES, MYSTERY, the ticket and box items (v69)
+    market.js         CART, BOOKSELLER, VISITORS and visitorGround (338: the tiles those two stand on), MACHINE, PRIZES, MYSTERY, the ticket and box items (v69)
     storage.js        CHEST_ROOM, SIGN_LENGTH, WORLD (the journal's map grid), WORLD_PARENT (v71)
     journal.js        v114: STORY (the main line: each step's name, hint and map), LANDMARKS per world map place, WORLD_TRIPS (141: the boat, coach and island path on the drawn map), PIN_MAX, PIN_LENGTH, LOG_MAX
     hopes.js          209: HOPES (what each big goal opens, where, which story steps it covers), BOAT_FROM, hopesScene() (Tavi's scene, built for the hopes still open)
@@ -430,6 +430,7 @@ src/
     floorPatch.js     317: floorPatches, a painted floor laid inside the terrain sheet's edge in a map's patches (a farm layout's quarry)
     showArt.js        316: drawScreen, drawFilm, drawPoster, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
+    visitors.js       338: Odile's wagon and Quill's book stall, one picture each over their tiles (data/market.js VISITORS), drawn with the brush for each season; systems/market.js places them
     strand.js         337: where a beach's grass meets its sand (a map with `strand`): the edge of the tiles bent, a dark lip and tufts; strandShape (sand or grass at each px)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea
     isle.js           274: the island's pictures from isle.png (ISLE_FRAMES, the code art it was made from): court, stone birds, fig, camp, perch, tide stones; 275: the jungle's plants, its falls' cliff (drawIsleCliff), the landing's old stones and the trader's stall (drawStand), ruins and trenches (DECOR_ART), the landing's old garden and the grass over the beach's edge (drawGround, on the map's ground), its sights (ISLE_CURIOS, shown by curios.js)

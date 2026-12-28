@@ -1921,8 +1921,8 @@ Stardew 1.6 by role, original names, films and games. Data in `data/theatre.js`.
 Stardew 1.6 by role, original names. Data in `data/market.js`, the ranch's hours in `data/town.js`.
 | Part | Ours | Stardew counterpart |
 |---|---|---|
-| Travelling cart | Odile's wagon, forest, Fri and Sun 6:00 to 20:00; 10 goods (crops, forage, fish, artisan goods, fruit, dishes), 1 to 5 of each, at the higher of 100 to 1,000g or 3 to 5 times sell | The travelling cart, same days, hours and price rule |
-| Bookseller | The Paper Lantern in town, days 5 and 19 of each season, 9:00 to 17:00; skill books 5,000g, the primer 15,000g, power books 20,000g (not once read) | The bookseller's visits and stock |
+| Travelling cart | Odile's wagon, forest (12 to 14,3 since 338), Fri and Sun 6:00 to 20:00; 10 goods (crops, forage, fish, artisan goods, fruit, dishes), 1 to 5 of each, at the higher of 100 to 1,000g or 3 to 5 times sell | The travelling cart, same days, hours and price rule |
+| Bookseller | The Paper Lantern in town (21 and 22,10 since 338), days 5 and 19 of each season, 9:00 to 17:00; skill books 5,000g, the primer 15,000g, power books 20,000g (not once read) | The bookseller's visits and stock |
 | Ranch counter | Tamsin's Ranch Supply in town, 9:00 to 16:00, shut Mon and Tue; feed 50g, hay 50g, pail and shears 1,000g, auto-petters 50,000g (149), animals at their coop and barn prices, new animals in stock with each upgrade | The animal shop |
 | Prize tickets | 1 per delivered board quest and per finished special order; a bag item, never shipped | Prize tickets from help-wanted quests and orders |
 | Prize machine | By the town hall; 1 ticket a turn; 10 prizes in a fixed order: mystery box, 5 copper bars, 3 frost geodes, 2 mystery boxes, 5 iron bars, energy tonic, 3 magma geodes, 3 mystery boxes, 3 gold bars, a starstone | The prize machine's set sequence |

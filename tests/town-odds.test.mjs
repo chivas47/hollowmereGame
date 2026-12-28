@@ -13,7 +13,7 @@ import { MAPS } from '../src/data/maps.js';
 import { TILE } from '../src/data/tiles.js';
 import { ITEMS } from '../src/data/items.js';
 import { QUEST } from '../src/data/quests.js';
-import { CART, BOOKSELLER, PRIZES, MYSTERY } from '../src/data/market.js';
+import { CART, BOOKSELLER, VISITORS, visitorGround, PRIZES, MYSTERY } from '../src/data/market.js';
 import { CHALLENGES, CHALLENGE_FROM, MOON_SHOP } from '../src/data/challenges.js';
 import { LETTERS, MAILBOX } from '../src/data/mail.js';
 import { CHILD, DIVORCE } from '../src/data/family.js';
@@ -28,6 +28,11 @@ import { canAsk, askingTonight, answerChild, nameChild, stageOf, childAt, divorc
 import '../src/systems/signs.js';
 import '../src/systems/shortcuts.js';
 import '../src/systems/village.js';
+import { SCENES } from '../src/data/scenes.js';
+import { spawnAreaForage } from '../src/systems/areas.js';
+import { SOLID } from '../src/data/tiles.js';
+import { moveBox } from '../src/systems/world.js';
+import { visitorBrush, tallOf } from '../src/render/visitors.js';
 import { cartStops, rideCart } from '../src/systems/wing.js';
 import { DEBUG } from '../src/systems/debug.js';
 
@@ -71,6 +76,35 @@ test('the bookseller sells a power book once, on their two days', () => {
   dayWhen(() => BOOKSELLER.days.includes(today().d)); emit('day:start', {});
   assert.equal(MAPS[BOOKSELLER.map].grid[BOOKSELLER.at.y][BOOKSELLER.at.x], TILE.bookseller);
   assert.equal(buyBook(power), true); assert.equal(S.gold, 1e6 - BOOKSELLER.power); assert.equal(buyBook(power), false); assert.ok(!bookStock().includes(power));
+});
+
+test('338: the wagon and the stall sell from every tile they stand on, and give the ground back', () => {
+  const S = farm(), spots = (v) => Array.from({ length: v.w }, (_, i) => [v.at.x + i, v.at.y]), tiles = (v) => spots(v).map(([x, y]) => MAPS[v.map].grid[y][x]);
+  for (const [v, here, ui] of [[CART, cartToday, 'ui:cart'], [BOOKSELLER, () => BOOKSELLER.days.includes(today().d), 'ui:bookseller']]) {
+    dayWhen(here); emit('day:start', {}); S.time = v.open;
+    assert.deepEqual(tiles(v), spots(v).map(() => TILE[v.tile]));
+    for (const [x, y] of spots(v)) assert.equal(opens(ui, () => use(v.map, x, y)), 1, `${v.name} ${x},${y}`);
+    assert.ok(spots(v).some(([x, y]) => !SOLID.has(MAPS[v.map].grid[y + 1][x])), 'you can stand in front');
+    const b = visitorBrush(v.art, 'Winter'); assert.deepEqual([b.w, b.h], [v.w * 16 + 8, tallOf(v.art)]);
+  }
+  dayWhen(() => !cartToday() && !BOOKSELLER.days.includes(today().d)); emit('day:start', {});
+  for (const v of VISITORS) assert.ok(tiles(v).every((t) => t === TILE.grass), v.name);
+});
+
+test('338: nothing wild grows under them, no scene is played there, and you can walk out from under the wagon', () => {
+  const S = farm(); dayWhen(() => !cartToday());
+  for (let i = 0; i < 300; i++) { spawnAreaForage(); for (const [map, list] of Object.entries(S.areaForage)) for (const f of list) assert.ok(!visitorGround(map, f.x, f.y), `${f.type} at ${map} ${f.x},${f.y}`); }
+  S.areaForage.forest.push({ x: CART.at.x, y: CART.at.y, type: 'morel' }); emit('game:loaded');   // left by an older save
+  assert.ok(!S.areaForage.forest.some((f) => visitorGround('forest', f.x, f.y)));
+  for (const [who, list] of Object.entries(SCENES)) for (const [at, sc] of Object.entries(list)) {
+    if (!sc.map) continue;
+    const [a, b] = [sc.from, sc.to];
+    for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) assert.ok(!visitorGround(sc.map, x, y), `${who} ${at}`);
+    assert.ok(!visitorGround(sc.map, sc.npc[0], sc.npc[1]), `${who} ${at}`);
+  }
+  dayWhen(cartToday); emit('day:start', {});
+  const p = { x: CART.at.x * 16 + 24, y: CART.at.y * 16 + 12 }; for (let i = 0; i < 40; i++) { moveBox(p, 0, 1, undefined, 'forest'); }
+  assert.ok(p.y > (CART.at.y + 1) * 16, 'out in front of it');
 });
 
 test('prize tickets turn the machine through its list in order; mystery boxes always hold something', () => {

@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Odile's wagon and the Paper Lantern's book stall are the size of what they sell (roadmap 338). The wagon is three tiles wide, with a gold and cream roof, stocked shelves and spoked wheels; the stall is two, with an awning, shelves of books and its lantern. Each was one tile, smaller than you. They turn see-through while you stand behind them. Goods, prices, days and hours are the same.
+- Fix: on a Friday or Sunday, Esme's painting scene in the forest put you inside the wagon. It stands one row further back now. Wild plants no longer grow where the wagon stands.
 - The Beach farm's sea has sea fish (roadmap 337), as its description always promised: sprat, pilchard, snapper, flatfish and more by season, the same as at Saltreach Beach. It gave pond fish. For those, and the legends that live among them, go to the pond in the Wilds.
 - On the Beach farm and Saltreach Beach the grass ends in a bending edge with tufts over the sand, where it was a ruled line or square steps.
 - The farm's water looks like water (roadmap 336). On the River farm the stream bends and runs, and the brook flows through its crossing, now shallows with stepping stones. The ponds of the River farm, Four corners and Wide acres are round, pale at the edge and deep in the middle. The Beach farm has a bending shore with foam and wet sand. You walk, plant, build and fish in the same places as before.

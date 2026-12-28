@@ -2,11 +2,15 @@
 // a season, the ranch counter in town (its stock grows with the coop and barn), prize tickets for finished quests and
 // orders spent at the prize machine, and mystery boxes found while working and opened from the bag.
 // G.S.market = { day, bought: {key: n}, pulls }.
-import { G, me } from '../core/game.js';
+import { G, me, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction } from '../core/registry.js';
+import { addInteraction, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
-import { CART, BOOKSELLER, PRIZES, MYSTERY } from '../data/market.js';
+import { CART, BOOKSELLER, VISITORS, PRIZES, MYSTERY } from '../data/market.js';
+import { drawVisitor, tallOf } from '../render/visitors.js';
+import { over } from '../render/seeThrough.js';
+import { T } from '../core/constants.js';
+import { seasonIn } from '../data/weather.js';
 import { MAPS } from '../data/maps.js';
 import { rewrite } from './world.js';
 import { ITEMS } from '../data/items.js';
@@ -39,12 +43,21 @@ export const cartToday = () => CART.days.includes(today().wd) && !festivalToday(
 export const booksToday = () => BOOKSELLER.days.includes(today().d) && !festivalToday();
 const hereNow = (v, day) => day && G.S.time >= v.open && G.S.time < v.close;
 
-// Their tiles: the wagon and the bookseller's stall stand only on their days.
-function writeVisitors() { rewrite([CART.map, BOOKSELLER.map], layVisitors); }
+const isHere = (v) => (v === CART ? cartToday() : booksToday());
+
+// Their tiles: the wagon and the bookseller's stall stand only on their days. 338: each is one picture over its tiles, and
+// turns see-through while somebody stands behind it, as a lone tree does.
+function writeVisitors() { rewrite(VISITORS.map((v) => v.map), layVisitors); }
 function layVisitors() {
-  MAPS[CART.map].grid[CART.at.y][CART.at.x] = cartToday() ? TILE.travellingCart : TILE.grass;
-  MAPS[BOOKSELLER.map].grid[BOOKSELLER.at.y][BOOKSELLER.at.x] = booksToday() ? TILE.bookseller : TILE.grass;
+  for (const v of VISITORS) for (let i = 0; i < v.w; i++) MAPS[v.map].grid[v.at.y][v.at.x + i] = isHere(v) ? TILE[v.tile] : TILE.grass;
 }
+addEntities(() => VISITORS.filter((v) => v.map === mapNow() && isHere(v)).map((v) => {
+  const X = v.at.x * T, Y = v.at.y * T, wide = v.w * T;
+  return {
+    y: Y + 14, shadow: { x: X + wide / 2, y: Y + 14, w: v.w * 14, h: tallOf(v.art) * 0.7, a: 1 },
+    draw: (c) => over(c, X - 4, X + wide + 4, Y + T, tallOf(v.art), () => drawVisitor(c, v.art, X, Y, seasonIn(v.map, today().season))),
+  };
+}));
 on('game:loaded', writeVisitors);
 on('day:start', writeVisitors);
 
