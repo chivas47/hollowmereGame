@@ -71,6 +71,22 @@ def measured(name, night, marks, seen):
         out['pool'] = [x0, y0, x1 - x0 + 1]
     return out
 
+def hanging(img, mark):
+    """how many columns of a chimney of brick or stone have air under them (345), and the highest foot. A pipe, under 5 px wide, may bend"""
+    px, w, h = img.getchannel('A').load(), img.width, img.height
+    (x, y), runs = mark, []
+    for row in range(y + 3, min(y + 10, h)):   # under the cap, where the stack is narrowest
+        a = b = x
+        while a > 0 and px[a - 1, row]: a -= 1
+        while b < w - 1 and px[b + 1, row]: b += 1
+        if px[x, row]: runs.append((b - a, row, a, b))
+    if not runs: return 0, 0
+    _, row, a, b = min(runs); feet = []
+    if not 4 <= b - a < 14: return 0, 0   # a pipe; or a pipe so deep in snow that the roof is all there is
+    for c in range(a, b + 1): feet.append(next((r for r in range(row, h) if not px[c, r]), h))
+    short = [f for f in feet if f < h * 2 // 3]   # what stands on the house runs on down its wall
+    return len(short), min(short, default=0)
+
 def read(path):
     """one building: its key, its pictures cropped alike, and where they sit"""
     img, soft = tidied(Image.open(path)); fw, fh, key = img.width // 4, img.height, os.path.basename(path)[:-4]
@@ -79,6 +95,10 @@ def read(path):
     f = {n: img.crop((i * fw, 0, i * fw + fw, fh)) for i, n in enumerate(FRAMES)}
     for n in ('summer', 'winter'):
         if not f[n].getbbox(): raise ArtError(f'{path}: nothing is drawn in its {n} frame')
+    marked = f['marks'].load(); smoke = next(((x, y) for y in range(fh) for x in range(fw) if marked[x, y] == (255, 0, 255, 255)), None)
+    for n in ('summer', 'winter') if smoke else ():
+        cols, foot = hanging(f[n], smoke)
+        if cols: print(f'look at {path}: in its {n} frame the chimney hangs in the air, {cols} px of it end at y {foot} with nothing under them')
     a, b = f['summer'].getbbox(), f['winter'].getbbox(); box = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
     return {'key': key, 'w': box[2] - box[0], 'h': box[3] - box[1], 'dx': box[0] - LEFT, 'dy': box[1] - TOP,
             'marks': measured(path, f['night'], f['marks'], f['summer']), **{n: f[n].crop(box) for n in SHEETS}}
