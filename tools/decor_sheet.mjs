@@ -18,6 +18,9 @@ const page = await browser.newPage({ viewport: { width: 1500, height: 900 } }), 
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${base}icon-sheet`);   // no such page: an empty one the game's modules can be loaded into, with no game running
 const sheets = await page.evaluate(async ({ rooms, only }) => {
+  // 344: a new game stands behind the pieces, so one that asks the day or anything else of the save has an answer
+  const [{ G }, { newState }] = await Promise.all(['/src/core/game.js', '/src/core/state.js'].map((f) => import(f)));
+  G.S = newState();
   const [{ INTERIORS, PIECES, piecesOf }, { VENUES }, { drawPiece }, { THINGS, QUILTS, HANGS, BOOKS }] = await Promise.all(['/src/data/interiors.js', '/src/data/venues.js', '/src/render/interiors.js', '/src/render/decor/index.js'].map((f) => import(f)));
   document.body.innerHTML = '<style>html,body{overflow:visible!important;height:auto!important}body{display:block!important;background:#e9e2d2;margin:0;font:15px/1.35 sans-serif;color:#2b211a}.s{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:10px;width:1480px}.s h2{grid-column:1/-1;margin:4px 0;font-size:18px}.p{background:#fffaf0;padding:6px;border-radius:4px}.p canvas{image-rendering:pixelated;display:block;max-width:100%;margin-bottom:4px}</style>';
   const Z = 4, sheet = (id) => { const s = document.createElement('div'); s.className = 's'; s.id = id; document.body.append(s); return s; };
@@ -37,10 +40,10 @@ const sheets = await page.evaluate(async ({ rooms, only }) => {
     return ids;
   }
   if (only === 'seasons') {
-    const [{ G }, { DRESS }] = await Promise.all(['/src/core/game.js', '/src/render/decor/seasons.js'].map((f) => import(f)));
+    const { DRESS } = await import('/src/render/decor/seasons.js');
     const s = sheet('seasons'); s.style.gridTemplateColumns = 'repeat(4,1fr)'; ids.push('seasons');
     const wall = { k: 'window', y: 0, w: 1, h: 2, wall: true, c: ['#e2707a', '#f4ead2'] };
-    const show = (words, outlook, time = 720) => { G.S = { time }; G.outlook = outlook; card(s, 80, 32, (c) => { for (const x of [0, 1, 2]) drawPiece(c, { ...wall, x }); c.translate(48, 0); drawPiece(c, { k: 'hearth', x: 0, y: 0, w: 2, h: 1 }); drawPiece(c, { k: 'flowers', x: 0, y: 1, w: 1, h: 1 }); drawPiece(c, { k: 'nightstand', x: 1, y: 1, w: 1, h: 1, top: ['vase'] }); }, words); };
+    const show = (words, outlook, time = 720) => { G.S.time = time; G.outlook = outlook; card(s, 80, 32, (c) => { for (const x of [0, 1, 2]) drawPiece(c, { ...wall, x }); c.translate(48, 0); drawPiece(c, { k: 'hearth', x: 0, y: 0, w: 2, h: 1 }); drawPiece(c, { k: 'flowers', x: 0, y: 1, w: 1, h: 1 }); drawPiece(c, { k: 'nightstand', x: 1, y: 1, w: 1, h: 1, top: ['vase'] }); }, words); };
     for (const season of ['Spring', 'Summer', 'Autumn', 'Winter']) show(season, { season });
     show('Winter, dusk, snowing', { season: 'Winter', snowing: true }, 1100); show('Autumn, night', { season: 'Autumn' }, 1300); show('The desert', { season: 'Winter', dry: true }); show('Your own house, for a festival', { season: 'Winter', own: true });
     for (const festival of Object.keys(DRESS)) show(festival, { season: 'Summer', festival });

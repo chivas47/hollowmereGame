@@ -479,7 +479,7 @@ export const MAPS = {
     exits: { '11,12': { to: 'farm', x: 8, y: 1, dir: 'down' } },
   },
   island: {   // v65
-    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, warm: true, palms: true,   // 274: warm: its season is always summer (data/weather.js seasonIn)
+    name: 'The island', salt: 31, ponds: 'green', grid: islandGrid(), sea: true, strand: true, warm: true, palms: true,   // 341: strand; 274: warm: its season is always summer (data/weather.js seasonIn)
     objects: [{ art: 'boat', ...MOORED.island }],
     exits: {},
   },
