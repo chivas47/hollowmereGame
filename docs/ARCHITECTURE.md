@@ -615,6 +615,7 @@ The levels are named in `data/useOrder.js` (`USE`), highest first; a system regi
 | `barnAnimal` (94) | barn.js | Facing a barn animal (pet), in the yard or on the barn floor (137e; with a prompt) |
 | `onTop` (74) | areas.js | Facing the beach's rock pool while it holds the day's catch (takes it; above the sight's words at 73) (211) |
 | `onTop` (74) | clearing.js | Facing a fence, gate or path (gate opens; axe or pickaxe takes it up) |
+| `onTop` (74) | sites.js | Facing the coop, barn, greenhouse or stable before it is built: Bram is still at it (348) |
 | `ownUse` (73) | clothing.js | Facing a sewing machine, dye pots or mannequin in the farmhouse |
 | `ownUse` (73) | trees.js | Facing a fruit tree (pick fruit) |
 | `ownUse` (73) | signs.js | Facing an outdoor signpost or notice Ş (reads it) (v107) |
@@ -834,6 +835,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `skill:level` | {skill, level} | skills.js | professions (offer a choice, combat health), faces.js (180h: happy) |
 | `gift:given` | {id, item, kind} | npcs.js (180h) | faces.js (a hated gift: sad) |
 | `upgraded` | key | upgrades.js | house.js (rebuild the farmhouse rooms), news.js (137a: a farmhouse tier is news) |
+| `building:ordered` | building key | upgrades.js, barn.js, greenhouse.js, stable.js | sites.js (348: the scaffold of a building with a place of its own) |
 | `site:moved` | building key | sites.js | coop, barn (animals back in the yard), stable (horse home) |
 | `picked` | the placed object | placeables.js (pick up, or knocked out of place on load) | storage.js (a chest's contents to the lost and found, v71) |
 | `placed` | {map, x, y, kind} | placeables.js | sprinklers.js (water now), audio/sfx.js, undo.js (v99), news.js (137a: furniture in the farmhouse) |

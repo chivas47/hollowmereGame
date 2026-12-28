@@ -33,12 +33,13 @@ const HEARTHS = ['house', 'cottage', 'lodge'];
 function smoking(kind) {
   const t = G.S.time;
   if (kind === 'smithy') return t >= 6 * 60 && t < 18 * 60;
+  if (kind === 'tavern') return t >= 9 * 60;   // 348: Hob cooks from the morning until the last guest is out
   return ['Autumn', 'Winter'].includes(today().season) || wet() || t < 9 * 60 || t >= 17 * 60;
 }
 addLayer(62, (c) => {
   const t = now();
   for (const o of MAPS[mapNow()]?.objects || []) {
-    const kind = o.kind === 'smithy' ? 'smithy' : HEARTHS.includes(o.art) ? o.art : null, at = kind && marksOf(o).smoke;
+    const kind = ['smithy', 'tavern'].includes(o.kind) ? o.kind : HEARTHS.includes(o.art) ? o.art : null, at = kind && marksOf(o).smoke;
     if (!at || !smoking(kind)) continue;
     const owner = kind === 'cottage' && ownerOf(mapNow(), o);
     if (owner && !homeNow(owner)) continue;   // 134j: no fire in a cottage whose owner is out

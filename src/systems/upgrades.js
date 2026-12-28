@@ -70,6 +70,7 @@ export function orderCoop() {
   S.gold -= COOP.cost;
   takeNeeds(COOP.needs);
   S.built.coop = 'pending';
+  emit('building:ordered', 'coop');   // 348: its scaffold (systems/sites.js)
   notify('Bram will build the coop tonight.');
   changed();
   return true;

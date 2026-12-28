@@ -11,7 +11,7 @@ import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
-import { MAPS, sizeOf } from '../data/maps.js';
+import { MAPS, SOLID, sizeOf } from '../data/maps.js';
 import { DEBRIS } from '../data/clearing.js';
 import { COOP, BARN, GREENHOUSE, STABLE, SHED, MILL, CLOCK } from '../data/upgrades.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
@@ -58,6 +58,18 @@ function applySites() {
   }
 }
 
+// 348: the coop, barn, greenhouse and stable go up where they always have, not on a spot you chose, so something may still
+// be there: their scaffold stands from the order on when the ground is open, else the building just comes overnight.
+function groundOpen(fp) {
+  const S = G.S, stands = [G.S, G.P2].some((p) => p && (p.map ?? 'farm') === 'farm' && inRect(Math.floor(p.x / T), Math.floor(p.y / T), fp));
+  if (stands) return false;
+  for (let y = fp.y; y < fp.y + fp.h; y++) for (let x = fp.x; x < fp.x + fp.w; x++) {
+    const k = `${x},${y}`, d = S.debris?.[k];
+    if (S.soil[k]?.crop || S.placed[k] || (d ? !DEBRIS[d.kind]?.walk : SOLID.has(farm.grid[y]?.[x]))) return false;
+  }
+  return true;
+}
+
 // ---- Writing building tiles ----
 const written = {};   // key -> [[x, y, tile under it]]
 export function placeBuilding(key) {
@@ -65,16 +77,26 @@ export function placeBuilding(key) {
   for (const [x, y, t] of written[key] || []) if (farm.grid[y]?.[x] === s.tile) farm.grid[y][x] = t;   // v321: ?. a larger farm loaded before
   written[key] = [];
   farm.objects = farm.objects.filter((o) => o.site !== key);
-  if ((state === true || (state === 'pending' && s.placed)) && fp.x !== OFF) {
+  if ((state === true || (state === 'pending' && (s.placed || groundOpen(fp)))) && fp.x !== OFF) {
     for (let y = fp.y; y < fp.y + fp.h; y++) for (let x = fp.x; x < fp.x + fp.w; x++) {
       written[key].push([x, y, farm.grid[y][x] === s.tile ? TILE.grass : farm.grid[y][x]]);
       farm.grid[y][x] = s.tile; delete G.S.soil[`${x},${y}`];
+      if (DEBRIS[G.S.debris?.[`${x},${y}`]?.kind]?.walk) delete G.S.debris[`${x},${y}`];
     }
     farm.objects.push({ art: state === true ? s.art : 'scaffold', x: fp.x, y: fp.y, w: fp.w, h: fp.h, site: key });
   }
   if (key === 'shed') MAPS.shed.exits = { '11,12': { to: 'farm', x: fp.x + 1, y: fp.y + fp.h, dir: 'down' } };
   emit('world:changed', ['farm', 'shed']);
 }
+
+on('building:ordered', placeBuilding);
+// Their doors open by the tile (systems/venues.js, greenhouse.js): not before they are built. The others say so themselves.
+addInteraction(USE.onTop, ({ tile, mapId }) => {
+  const s = mapId === 'farm' && Object.entries(SITES).find(([k, b]) => !b.placed && b.tile === tile && G.S.built[k] === 'pending')?.[1];
+  if (!s) return false;
+  notify(`Bram is still building the ${s.name.toLowerCase()}.`);
+  return true;
+});
 
 on('game:reset', () => { G.siting = null; });
 on('game:loaded', () => {

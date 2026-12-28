@@ -46,6 +46,7 @@ export function orderStable() {
   S.gold -= STABLE.cost;
   Object.entries(STABLE.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.stable = 'pending';
+  emit('building:ordered', 'stable');   // 348: its scaffold (systems/sites.js)
   notify('Bram will build the stable tonight.');
   changed();
   return true;

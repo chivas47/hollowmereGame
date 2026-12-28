@@ -33,6 +33,7 @@ export function orderGreenhouse() {
   S.gold -= GREENHOUSE.cost;
   Object.entries(GREENHOUSE.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.greenhouse = 'pending';
+  emit('building:ordered', 'greenhouse');   // 348: its scaffold (systems/sites.js)
   notify('Bram will build the greenhouse tonight.');
   changed();
   return true;

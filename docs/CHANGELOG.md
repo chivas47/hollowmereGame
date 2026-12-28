@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- You can see what is being built (roadmap 348). Each farm building has its own scaffold: its walls begun, the bare timbers of its roof, the ground dug over, and what is still to go up lying by. The pond is a hole with half its stones, the statue stands under sacking, and in winter there is snow on it all.
+- The coop, barn, greenhouse and stable now show their scaffold too, from the moment you order them; before, nothing showed until morning. If a crop, something you placed or a rock is on the spot, it is left alone and the building comes overnight, as before.
+- The Lantern tavern has a kitchen chimney, and it smokes from nine in the morning until closing.
 - The farm's buildings are the size of buildings (roadmap 347). The barn, coop, shed, stable, mill, helper hut, clock tower and greenhouse are drawn again, as tall as the neighbours' homes, where a barn was little taller than you. The barn has its hayloft, the coop a hatch and a ramp, the stable a stall under a hayloft, and the greenhouse beds you can see from outside. In winter snow lies down their roofs. Each stands where it did, with the same door and price; a taller roof hides more of the row of ground behind it.
 - They are lit at night: lamps in the windows until bedtime, a green light at the helpers' hut, and the clock's dial and the waystones until morning. Each waystone's sign now shows where it goes.
 - The lodge's windows are blue glass by day (roadmap 346), like every other home's. They glowed amber at noon and on past midnight. They light up at dusk as before, and now the whole pane does.
