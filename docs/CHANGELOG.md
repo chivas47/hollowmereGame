@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Brackenwood's river looks like one (roadmap 335). Its banks bend, with earth, stones and rushes along them, where they were two ruled lines. The water is pale at the edge and deep in the middle, it runs, and foam trails behind the rocks standing in it. In winter its edges freeze and the middle keeps running. The bridge, the paths and where you fish are the same.
 - The farm's debris no longer looks stamped (roadmap 334): stones and branches come in four looks, weeds in three, and grass, stumps and ore rocks in two. In winter snow lies on all of it, plants dry out and the branch has lost its leaf. In autumn that leaf and the moss turn with everything else. What each thing drops and what clears it are the same.
 - Fix: in a full barn or coop, two animals now and then stood almost on one spot. One that finds no clear place by chance now looks over the whole yard for the clearest.
 - The arrows and Use come up on every device you tap (roadmap 333). Some phones tell the game they have a mouse, such as one with a stylus or a mouse connected: there the arrows, Use, Special and Whistle were hidden and the guide named keys the phone does not have. Now your first tap brings them, and the guide says what to tap. On a computer with a touch screen they come with a tap and go again when you click the mouse or press a key. Other phones, tablets and computers play as before. No save change.

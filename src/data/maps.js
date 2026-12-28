@@ -496,7 +496,7 @@ export const MAPS = {
     exits: { '11,0': { to: 'village', x: 11, y: VILLAGE_SIZE.h - 2, dir: 'up' } },
   },
   forest: {
-    name: 'Brackenwood', salt: 29, grid: forestGrid(), objects: [],
+    name: 'Brackenwood', salt: 29, ponds: 'river', grid: forestGrid(), objects: [],   // 335: its look in render/ponds.js
     exits: { '10,0': { to: 'farm', x: 10, y: 14, dir: 'up' }, '0,12': { to: 'grove', x: GROVE_SIZE.w - 2, y: 12, dir: 'left' } },   // v45: the grove
   },
   grove: {
