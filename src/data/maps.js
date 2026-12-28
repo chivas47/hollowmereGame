@@ -114,7 +114,8 @@ function villageGrid() {
   [[4, 18], [13, 18]].forEach(([x, y]) => fill(m, x, y, x + 2, y + 1, TILE.cottage));   // Nell and Rook, doors onto it
   // the green's benches. v356: as a real town sets them, each facing something: two side by side looking over Nell's
   // garden, and two either side of the square facing each other across the fountain (ɓ faces right, ɗ left).
-  put(m, [[4, 14], [7, 14]], TILE.bench); m[7][7] = TILE.benchRight; m[7][16] = TILE.benchLeft;
+  // 353: each two tiles long, a seat to a tile; Wilmot's spot is between the garden's two.
+  put(m, [[4, 14], [5, 14], [7, 14], [8, 14]], TILE.bench); fill(m, 7, 6, 7, 7, TILE.benchRight); fill(m, 16, 6, 16, 7, TILE.benchLeft);
   fill(m, 3, 15, 8, 16, TILE.gardenBed);                        // Nell's garden behind her house
   fill(m, 30, 22, 36, 25, TILE.water);                      // the village pond
   fill(m, 34, 20, w - 2, 20, TILE.path); m[20][w - 1] = TILE.exit;   // v160: the lower lane runs on east to the mere
@@ -237,7 +238,7 @@ function townGrid() {
   fill(m, 10, 9, 10, h - 1, TILE.path); m[h - 1][10] = TILE.exit;
   fill(m, 2, 12, 30, 12, TILE.path);   // v47: the lower lane past the tavern and the clinic
   put(m, [[3, 2], [7, 3]], TILE.tree);   // 205: the rest of the town's trees are set with the park (data/scenery.js)
-  put(m, [[11, 6], [13, 6]], TILE.bench);   // benches on the green where the Anvil stood (v356: side by side facing the lane, not one behind the other)
+  put(m, [[11, 6], [12, 6]], TILE.bench);   // a bench on the green where the Anvil stood, facing the lane (353: every bench is two tiles long)
   fill(m, 13, 1, 15, 2, TILE.cottage); fill(m, 14, 3, 14, 7, TILE.path);   // v49: Lio's cottage on the north edge
   fill(m, 4, 1, 6, 2, TILE.cottage); put(m, [[5, 3], [5, 4], [5, 7]], TILE.path); fill(m, 6, 4, 6, 7, TILE.path);   // v50: Pell's cottage, path around Fenn's Provisions
   fill(m, 18, 1, 20, 2, TILE.cottage); fill(m, 19, 3, 20, 3, TILE.path); fill(m, 20, 4, 20, 7, TILE.path);   // v50: Juno's cottage
@@ -260,8 +261,8 @@ function townGrid() {
     for (const b of bridges) fill(m, ...b, FOOTBRIDGE);
     const [a, b, c, d] = garden;   // the walled garden: a hedge with one way in, under the arch
     fill(m, a, b, c, b, TILE.hedge); fill(m, a, b, a, d, TILE.hedge); fill(m, c, b, c, d, TILE.hedge); fill(m, 4, b, 6, b, TILE.grass); m[b][5] = TILE.path;
-    put(m, [[3, 20], [7, 20]], TILE.bench); }
-  put(m, [[25, 15], [31, 15]], TILE.bench); put(m, [[21, 16], [21, 20]], TILE.benchRight); put(m, [[35, 16], [35, 20]], TILE.benchLeft);   // benches round the water, each facing it
+    fill(m, 2, 21, 2, 22, TILE.benchRight); fill(m, 8, 21, 8, 22, TILE.benchLeft); }   // 353: either side of its lawn
+  put(m, [[24, 15], [25, 15], [31, 15], [32, 15]], TILE.bench); for (const y of [16, 19]) { fill(m, 21, y, 21, y + 1, TILE.benchRight); fill(m, 35, y, 35, y + 1, TILE.benchLeft); }   // benches round the water, each facing it
   fill(m, 12, 18, 14, 18, TILE.gardenBed);                                    // the cottage's vegetable bed, and its scarecrow
   for (const s of Object.values(SHOP_SPOTS)) fill(m, s.x, s.y, s.x + 2, s.y + 1, s.tile);   // shop footprints stay solid over paths
   return m;

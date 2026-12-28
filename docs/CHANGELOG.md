@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Benches (roadmap 353). The benches in the village and the town are real park benches now: two seats long, oak slats and arms on iron ends, with snow along the back in winter. You can walk behind one, and two can sit on it. The walled garden's two face each other across its lawn, and one long bench stands on the green instead of two small ones.
 - Cragmoor, the railway and the sewer (roadmap 352). The path on Cragmoor comes round to Thorne's front door, the hot spring is a round pool in a ring of stones, what falls off the goods train is a roped crate, and the slime in the sewer no longer spreads in straight-edged wedges.
 - The shed's door always leads onto the farm. Before a shed was built it led off the map; only the play bot could get inside one to find out (#743).
 - The Dunes, put right (roadmap 351). The Oasis and the casino keep their lights on until they close at midnight, both pools have round banks, and the paths reach the Oasis's door and the trader's table. East of the coach's end the lane fades away under the sand.

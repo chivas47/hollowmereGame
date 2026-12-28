@@ -134,7 +134,7 @@ export const CUTSCENES = {
       { do: 'cam', x: 10, y: 5 },
       { do: 'actor', id: 'aurel', x: 10, y: 4, dir: 'down' },
       { do: 'actor', id: 'bram', x: 12, y: 5, dir: 'left' },
-      { do: 'actor', id: 'ines', x: 12, y: 6, dir: 'left' },
+      { do: 'actor', id: 'ines', x: 13, y: 5, dir: 'left' },
       { do: 'actor', id: 'pell', x: 7, y: 5, dir: 'right' },
       { do: 'actor', id: 'pip', x: 7, y: 6, dir: 'right' },
       { do: 'actor', id: 'hob', x: 13, y: 4, dir: 'left' },
