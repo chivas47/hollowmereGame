@@ -10,6 +10,7 @@ import { PAL } from '../data/seasons.js';
 import { WIND, CLOTHESLINES, RUSTLE } from '../data/atmosphere.js';
 import { r, rng } from '../render/pixel.js';
 import { stamped } from '../render/stamp.js';
+import { WASH, drawWash, drawWashLine } from '../render/street.js';
 import { lean, shiftOf } from './wind.js';
 import { outfitPal } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
@@ -55,25 +56,21 @@ addLayer(5, (c) => {
 function washOf(line) {
   if (line.wash !== 'player') return line.wash;
   const pal = outfitPal(G.S.profile, G.S.outfit);
-  return [pal.shirt, pal.pants, '#f2f2ee'];
+  return [['shirt', pal.shirt], ['trousers', pal.pants], ['sock', '#d8d8d0']];
 }
 const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === TILE.grass
   && !G.S.placed?.[`${line.x + d},${line.y}`] && !G.S.soil?.[`${line.x + d},${line.y}`] && !G.S.debris?.[`${line.x + d},${line.y}`]);
 function drawLine(c, line) {
   const X0 = line.x * T + 7, X1 = (line.x + line.w) * T + 7, Y = line.y * T;
   const span = X1 - X0, sag = (i) => Math.round(Math.sin((i / span) * Math.PI) * 2);
-  stamped(c, `line|${span}`, X0 - 1, Y - 6, span + 4, 20, (g, x, y) => {   // the posts and the rope
-    for (const px of [x + 1, x + 1 + span]) { r(g, px, y, 2, 20, '#6b4a2b'); r(g, px - 1, y, 4, 1, '#553a21'); }
-    for (let i = 2; i < span; i++) r(g, x + 1 + i, y + 1 + sag(i), 1, 1, '#d8d0c0');
-  });
-  if (!washingOut(G.S.weather, G.S.time)) { for (let i = 4; i < span - 2; i += 6) r(c, X0 + i, Y - 5 + sag(i), 1, 2, '#c0a070'); return; }   // 134j: in for the rain and the night: pegs left on the line
-  const wash = washOf(line), gap = Math.floor((span - 4) / wash.length);
-  wash.forEach((col, i) => {
-    const gx = X0 + 4 + i * gap, w = Math.min(gap - 2, 9), top = Y - 4 + sag(gx - X0), hgt = 6 + (i % 2) * 2, s = shiftOf(lean(gx), 2);
-    r(c, gx, top, w, Math.ceil(hgt / 2), col);
-    r(c, gx + Math.round(s / 2), top + Math.ceil(hgt / 2), w, Math.floor(hgt / 2) - 1, col);
-    r(c, gx + s, top + hgt - 1, w, 1, col);
-    r(c, gx + 1, top, 1, 1, '#c0a070'); r(c, gx + w - 2, top, 1, 1, '#c0a070');   // pegs
-  });
+  drawWashLine(c, X0, Y, span, sag, seasonIn(mapNow(), today().season) === 'Winter');   // the posts and the rope
+  if (!washingOut(G.S.weather, G.S.time)) { for (let i = 6; i < span - 3; i += 7) r(c, X0 + i, Y - 5 + sag(i), 1, 3, '#c0a070'); return; }   // 134j: in for the rain and the night: pegs left on the line
+  const wash = washOf(line), free = span - 4 - wash.reduce((n, [k]) => n + WASH[k].w, 0), gap = free / (wash.length + 1);
+  let at = 3 + gap;
+  for (const [kind, col] of wash) {
+    const w = WASH[kind].w, gx = X0 + Math.round(at);
+    drawWash(c, kind, col, gx, Y - 3 + sag(at + w / 2), shiftOf(lean(gx), 2));
+    at += w + gap;
+  }
 }
 addEntities(() => (CLOTHESLINES[mapNow()] || []).filter(standing).map((line) => ({ y: (line.y + 1) * T - 2, draw: (c) => drawLine(c, line) })));

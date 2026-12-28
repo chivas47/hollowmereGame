@@ -578,16 +578,7 @@ function grate(g, x, y, p) {
   r(g, X + 2, Y + 2, 12, 12, '#3f4850'); for (let i = 0; i < 4; i++) r(g, X + 3 + i * 3, Y + 3, 1, 10, '#1a1f22'); r(g, X + 2, Y + 2, 12, 1, '#6f7880');
 }
 // v159 (roadmap 75c): the village's hedges, garden beds and benches.
-// 205: beds have furrows. 342, 353: the hedges and the benches stand among everyone (render/hedges.js, render/benches.js).
-function gardenBed(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 2, 14, 13, '#5a3820'); r(g, X + 1, Y + 2, 14, 1, '#8a5a32');
-  for (const b of [7, 13]) { r(g, X + 2, Y + b - 1, 12, 1, '#7d5230'); r(g, X + 2, Y + b, 12, 1, '#6e4626'); r(g, X + 2, Y + b + 1, 12, 1, '#432818'); }
-  [[3, 6, '#e2843a'], [8, 6, null], [12, 6, '#e2843a'], [3, 12, null], [8, 12, '#c0503c'], [12, 12, null]].forEach(([a, b, c]) => {   // leafy tops, some with what is under them showing
-    r(g, X + a - 1, Y + b - 2, 3, 2, '#3f7a35'); r(g, X + a, Y + b - 3, 1, 3, '#7fb552'); r(g, X + a - 1, Y + b - 3, 1, 1, '#5c9440'); r(g, X + a + 1, Y + b - 2, 1, 1, '#5c9440');
-    if (c) r(g, X + a, Y + b, 1, 1, c);
-  });
-}
+// 342, 353, 354: they stand among everyone (render/hedges.js, street.js).
 // v166: Tamsin's pens: fence rails round the box on the village's own grass (304), trodden bare in places, straw about
 // (data/maps.js RANCH_PEN); v276: her animals are
 // entities now (systems/pen.js, render/wildlife.js).
@@ -632,14 +623,6 @@ addEntities(() => {
     draw: (g) => { for (let x = x0; x <= x1; x++) penFront(g, x, y1); },
   }];
 });
-// v165: a market stall on the town green: a striped awning over a plank counter.
-function stall(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 2, 2, 13, '#6e4626'); r(g, X + 13, Y + 2, 2, 13, '#6e4626');
-  for (let i = 0; i < 4; i++) r(g, X + i * 4, Y + 1, 4, 4, i % 2 ? '#f4ead2' : '#b5452f');
-  r(g, X, Y + 9, T, 4, '#a5753f'); r(g, X, Y + 9, T, 1, '#c9955a');
-  r(g, X + 3, Y + 7, 3, 2, '#e2a33a'); r(g, X + 9, Y + 7, 3, 2, '#5d7a4a');
-}
 // v160: reeds on the mere's shore.
 function reeds(g, x, y) {
   const X = x * T, Y = y * T;
@@ -802,9 +785,9 @@ export const PROP_ART = {
   [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
   [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
   [TILE.altar]: altar,
-  [TILE.hedge]: () => {}, [TILE.gardenBed]: gardenBed, [TILE.bench]: () => {}, [TILE.benchRight]: () => {}, [TILE.benchLeft]: () => {}, [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
+  [TILE.hedge]: () => {}, [TILE.gardenBed]: () => {}, [TILE.bench]: () => {}, [TILE.benchRight]: () => {}, [TILE.benchLeft]: () => {}, [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
-  [TILE.marketStall]: stall,   // v165
+  [TILE.marketStall]: () => {},   // 354: systems/stalls.js
   [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront,   // v303
   [TILE.oldChest]: oldChest, [TILE.oldChestOpen]: oldChestOpen, [TILE.cryptDoor]: cryptDoor, [TILE.cryptDoorOpen]: cryptDoorOpen, [TILE.coffin]: coffin, [TILE.sarcophagus]: sarcophagus, [TILE.sarcophagusOpen]: (g, x, y, p) => sarcophagus(g, x, y, p, true),   // 97a
   [TILE.gate]: gate, [TILE.gateOpen]: (g, x, y, p) => gate(g, x, y, p, true), [TILE.sconce]: sconce, [TILE.sconceLit]: (g, x, y, p) => sconce(g, x, y, p, true), [TILE.lever]: lever, [TILE.leverDown]: (g, x, y, p) => lever(g, x, y, p, true),   // 97c
@@ -850,6 +833,7 @@ const edges = (k, j) => ['Up', 'Down', 'Left', 'Right'].filter((s) => !j[s.toLow
 const sand = (x, y, p) => [`sand${y % 4}`, ...edges('sand', joins(p, x, y, SAND_SHEET))];
 export const PIECE_PICK = {
   [TILE.hedge]: () => [],   // 342: systems/growth.js
+  ...Object.fromEntries(['bench', 'benchRight', 'benchLeft', 'gardenBed', 'marketStall'].map((k) => [TILE[k], () => []])),   // 353, 354: systems/street.js, stalls.js
   [BRIDGE_H]: () => ['bridgeH'], [BRIDGE_V]: () => ['bridgeV'],   // over the water (314: drawProp)
   [POOL]: () => ['bubbles'],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
@@ -863,11 +847,6 @@ export const PIECE_PICK = {
 };
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
-// 205: snow on the garden beds (pieces.png has one frame for every season).
-function snowOn(g, t, x, y, p) {
-  const X = x * T, Y = y * T;
-  if (t === TILE.gardenBed) { for (const b of [3, 9]) { r(g, X + 1, Y + b - 1, 14, 3, '#dfe8ee'); r(g, X + 1, Y + b - 1, 14, 1, '#f6fafc'); } }
-}
 export function drawProp(g, t, x, y, p) {
   if (t === LAVA.tile || t === ICE.tile) return PROP_ART[t](g, x, y, p);   // 234: drawn whole, like the hot spring
   if (t === SPRING) return hotSpring(g, x, y, p);   // 215: it joins its neighbours, so no one frame of props.png fits
@@ -875,7 +854,7 @@ export function drawProp(g, t, x, y, p) {
   if (k >= 0 && ready(D.sheet)) return g.drawImage(sheet(D.sheet).img, k * D.size, p.snow ? D.size : 0, D.size, D.size, x * T, y * T, D.size, D.size);
   if (WATER_SHEET.has(t)) { if (!ready(PIECES_SHEET.sheet) || !PIECE_PICK[t]) return PROP_ART[t](g, x, y, p); caveWater(g, x, y, p); }   // 314: its water, then what is over it
   const Q = PIECES_SHEET, fr = pieceFrames(t, x, y, p);
-  if (fr && ready(Q.sheet)) { for (const f of fr) g.drawImage(sheet(Q.sheet).img, Q.names.indexOf(f) * Q.size, 0, Q.size, Q.size, x * T, y * T, Q.size, Q.size); if (p.snow) snowOn(g, t, x, y, p); return; }
+  if (fr && ready(Q.sheet)) { for (const f of fr) g.drawImage(sheet(Q.sheet).img, Q.names.indexOf(f) * Q.size, 0, Q.size, Q.size, x * T, y * T, Q.size, Q.size); return; }
   const C = SCENERY_SHEET, m = C.order.indexOf(t), row = C.rows.indexOf(p.season);
   if (m >= 0 && row >= 0 && !!p.snow === (C.rows[row] === 'Winter') && ready(C.sheet)) return g.drawImage(sheet(C.sheet).img, m * C.size, row * C.size, C.size, C.size, x * T, y * T, C.size, C.size);
   const P = PROPS_SHEET, i = P.order.indexOf(t);

@@ -44,7 +44,8 @@ const TREE = { w: 11, h: 28, sw: 14, sh: 24, dy: 14 }, CAVE_ROCK = { w: 16, h: 1
 const BENCH = { w: 15, h: 9, sw: 16, sh: 14, dy: 14 };
 export const TILE_CASTERS = {
   open: { [TILE.tree]: TREE, [TILE.hedge]: { w: 16, h: 12, sw: 16, sh: 16, dy: 14 }, [TILE.rock]: ROCK,
-    [TILE.bench]: BENCH, [TILE.benchRight]: BENCH, [TILE.benchLeft]: BENCH },   // 353
+    [TILE.bench]: BENCH, [TILE.benchRight]: BENCH, [TILE.benchLeft]: BENCH,   // 353
+    [TILE.lampPost]: { w: 5, h: 34, dy: 14 } },   // 354
   walled: { [TILE.tree]: TREE, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },   // 315: its rocks stand like a cave's; 235: the quarry's border is its rock wall, not boulders
   cave: { [TILE.tree]: TREE, [TILE.rock]: ROCK, ...Object.fromEntries(Object.keys(ROCKS).map((t) => [t, CAVE_ROCK])) },
 };

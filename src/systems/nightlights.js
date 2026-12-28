@@ -4,13 +4,14 @@
 // They light the dark through the lighting engine (core/registry.js addLight); this file also draws the lit glass
 // and the lamp posts.
 // Drawn only, never saved.
-import { stamped } from '../render/stamp.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addLayer, addEntities, addLight } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { NIGHT_LIGHTS as N } from '../data/atmosphere.js';
-import { r } from '../render/pixel.js';
+import { drawLamp, drawLampLit, glowAt } from '../render/street.js';
+import { seasonIn } from '../data/weather.js';
+import { today } from '../core/time.js';
 import { placedLights } from './placeables.js';
 import { floatLights } from './traditions.js';
 import { festivalLights } from './festivalSet.js';
@@ -50,7 +51,7 @@ export function outdoorLights() {
   if (!(outdoors() || glass) || !night()) return [];
   const one = (x, y, kind) => ({ x, y, r: kind.r * T, rgb: kind.rgb, flick: kind.flick, rate: kind.rate });
   const out = glass ? [] : litBuildings().flatMap((o) => marksOf(o).glass.map(([x, y, w, h]) => one(o.x * T + x + w / 2, o.y * T + y + h + 4, lampOf(o))));
-  for (const [x, y] of lampsHere()) out.push(one(x * T + 8, y * T - 4, N.lamp));
+  for (const [x, y] of lampsHere()) { const g = glowAt(x, y); out.push(one(g.x, g.y, N.lamp)); };
   for (const l of placedLights()) out.push(one(l.x, l.y, l.fire ? N.fire : N.lantern));   // 137c: either lantern; 298: a machine's fire
   if (!glass) for (const l of festivalLights()) out.push(one(l.x, l.y, l.kind));   // 340
   if (!glass) for (const l of floatLights()) out.push(one(l.x, l.y, N.float));   // v110: the Lantern Float on the beach
@@ -69,25 +70,11 @@ addLight(({ minute }) => {
 addLayer(1001, (c) => {
   if (!outdoors() || !night()) return;
   for (const o of litBuildings()) drawLit(c, o);
-  for (const [x, y] of lampsHere()) { r(c, x * T + 6, y * T - 10, 4, 4, '#fff0c0'); }
+  for (const [x, y] of lampsHere()) drawLampLit(c, x, y);
 });
 
-// Lamp posts: an iron post with a glass lantern on top, unlit by day. v212: redrawn like the props sheet's lantern:
-// a dark outline, a lit left edge on the post, a stepped foot, a cap with a finial and a framed pane (the night glow
-// above is laid over the same 4x4 pane).
-function lampPost(c, X, Y, lit) {
-  r(c, X - 4, Y + 14, 9, 1, 'rgba(0,0,0,.25)');
-  r(c, X - 2, Y - 6, 4, 20, '#1e1e24'); r(c, X - 1, Y - 6, 2, 20, '#4a4a52'); r(c, X - 1, Y - 6, 1, 20, '#6a6a74');   // post
-  r(c, X - 3, Y + 11, 6, 3, '#1e1e24'); r(c, X - 2, Y + 11, 4, 2, '#3a3a40'); r(c, X - 2, Y + 11, 4, 1, '#5a5a62');   // foot
-  r(c, X - 4, Y - 12, 8, 7, '#1e1e24');                                                                             // lantern outline
-  r(c, X - 3, Y - 12, 6, 1, '#3a3a40'); r(c, X - 1, Y - 14, 2, 2, '#1e1e24'); r(c, X - 1, Y - 13, 1, 1, '#6a6a74');   // cap and finial
-  r(c, X - 2, Y - 10, 4, 4, lit ? '#fff0c0' : '#c8d8e0'); r(c, X - 2, Y - 10, 1, 1, lit ? '#ffffff' : '#eef4f8');   // pane
-  r(c, X - 3, Y - 6, 6, 1, '#3a3a40');
-}
-addEntities(() => lampsHere().map(([x, y]) => ({
-  y: y * T + 14,
-  draw: (c) => {
-    const lit = night();
-    stamped(c, `lamppost|${lit}`, x * T + 3, y * T - 14, 11, 29, (g, sx, sy) => lampPost(g, sx + 5, sy + 14, lit));
-  },
-})));
+// Lamp posts (354: render/street.js): iron, their lantern unlit by day, snow on them in winter.
+addEntities(() => {
+  const lit = night(), snow = seasonIn(mapNow(), today().season) === 'Winter';
+  return lampsHere().map(([x, y]) => ({ y: y * T + 14, draw: (c) => drawLamp(c, x, y, lit, snow) }));
+});
