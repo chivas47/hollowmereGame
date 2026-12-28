@@ -73,7 +73,7 @@ export const PROPS = {
     // the tavern's yard
     ['barrels', 8, 13], ['flowerbed', 3, 13], ['flowerbed', 4, 13], ['tree', 1, 15], ['bush', 9, 16], ['woodpile', 1, 13],
     // the walled garden
-    ['flowerbed', 2, 19], ['flowerbed', 3, 19], ['flowerbed', 7, 19], ['flowerbed', 8, 19], ['pots', 3, 22], ['pots', 7, 22], ['planter', 4, 22], ['planter', 6, 22],
+    ['flowerbed', 2, 19], ['flowerbed', 3, 19], ['flowerbed', 7, 19], ['flowerbed', 8, 19], ['planter', 4, 22],
     // Aurel and Bryn's cottage and the ground south of it
     ['flowerbed', 19, 13], ['planter', 13, 15], ['pots', 16, 16], ['woodpile', 17, 15], ['bush', 18, 18], ['tree', 17, 22], ['tree', 14, 22], ['bush', 12, 22],
     // round the water: trees on the outside, planting by the benches

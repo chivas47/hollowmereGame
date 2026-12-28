@@ -168,7 +168,7 @@ export const ROUNDS = {
   pip: v(
     s(6, 13, 'right', null, ['I am a statue. Statues cannot talk. I am only telling you because you did not know.', 'The bench is a ship. You are in the sea. Swim!']),
     s(4, 11, 'left', null, ['There is a hole with bars and something LIVES in it. I gave it a biscuit. The biscuit went.', 'I shouted hello down there and it said hello back. It sounded just like me!']),
-    s(8, 14, 'left', null, ['Under this bench there are fourteen woodlice. One of them is the king.', 'I am hiding from Mum. She can see me. We are both pretending.']),
+    s(7, 13, 'down', null, ['Under this bench there are fourteen woodlice. One of them is the king.', 'I am hiding from Mum. She can see me. We are both pretending.']),
     s(10, 9, 'right', null, ['I am going to walk all round the edge of the fountain. I am NOT going to fall in. Again.', 'There are six coins in there. I am not allowed. I am just saying there are six.']),
     s(3, 13, 'left', null, ['This wheelbarrow is a dragon. He is asleep. He is called Gerald.', 'Kit says if I sit in this at the top of a hill, science will happen.'])),
   nell: v(

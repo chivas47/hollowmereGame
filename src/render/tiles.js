@@ -578,7 +578,7 @@ function grate(g, x, y, p) {
   r(g, X + 2, Y + 2, 12, 12, '#3f4850'); for (let i = 0; i < 4; i++) r(g, X + 3 + i * 3, Y + 3, 1, 10, '#1a1f22'); r(g, X + 2, Y + 2, 12, 1, '#6f7880');
 }
 // v159 (roadmap 75c): the village's hedges, garden beds and benches.
-// 205: beds have furrows. 342: the hedges stand among everyone (render/hedges.js).
+// 205: beds have furrows. 342, 353: the hedges and the benches stand among everyone (render/hedges.js, render/benches.js).
 function gardenBed(g, x, y) {
   const X = x * T, Y = y * T;
   r(g, X + 1, Y + 2, 14, 13, '#5a3820'); r(g, X + 1, Y + 2, 14, 1, '#8a5a32');
@@ -587,36 +587,6 @@ function gardenBed(g, x, y) {
     r(g, X + a - 1, Y + b - 2, 3, 2, '#3f7a35'); r(g, X + a, Y + b - 3, 1, 3, '#7fb552'); r(g, X + a - 1, Y + b - 3, 1, 1, '#5c9440'); r(g, X + a + 1, Y + b - 2, 1, 1, '#5c9440');
     if (c) r(g, X + a, Y + b, 1, 1, c);
   });
-}
-function bench(g, x, y) {
-  const X = x * T, Y = y * T;
-  r(g, X + 1, Y + 14, 14, 1, 'rgba(0,0,0,.2)');
-  r(g, X + 2, Y + 4, 2, 10, '#4a3020'); r(g, X + 12, Y + 4, 2, 10, '#4a3020');
-  r(g, X + 3, Y + 5, 1, 8, '#b0804a'); r(g, X + 12, Y + 5, 1, 8, '#b0804a');
-  r(g, X + 1, Y + 2, 14, 4, '#4a3020');
-  r(g, X + 2, Y + 3, 12, 2, '#a66f3b'); r(g, X + 2, Y + 3, 12, 1, '#d0a05e');
-  r(g, X + 3, Y + 4, 10, 1, '#bd8247'); r(g, X + 7, Y + 4, 1, 1, '#8a5a32');
-  r(g, X + 1, Y + 7, 14, 3, '#4a3020');
-  r(g, X + 2, Y + 7, 12, 1, '#d0a05e'); r(g, X + 2, Y + 8, 12, 1, '#a66f3b');
-  r(g, X + 4, Y + 8, 2, 1, '#bd8247'); r(g, X + 10, Y + 8, 2, 1, '#8a5a32');
-  r(g, X + 2, Y + 10, 2, 4, '#6e4626'); r(g, X + 12, Y + 10, 2, 4, '#6e4626');
-}
-// Side-on bench for the paired village-square seats. Draw one profile and mirror it so both directions share the
-// same joinery and proportions.
-function sideBench(g, x, y, right) {
-  const X = x * T, Y = y * T;
-  g.save();
-  if (!right) { g.translate(2 * X + T, 0); g.scale(-1, 1); }
-  r(g, X + 2, Y + 14, 12, 1, 'rgba(0,0,0,.2)');
-  r(g, X + 3, Y + 9, 2, 5, '#4a3020'); r(g, X + 4, Y + 10, 1, 4, '#8a5a32');
-  r(g, X + 12, Y + 9, 2, 5, '#4a3020'); r(g, X + 12, Y + 10, 1, 4, '#8a5a32');
-  r(g, X + 5, Y + 12, 7, 1, '#4a3020'); r(g, X + 5, Y + 12, 7, 1, '#6e4626');
-  r(g, X + 2, Y + 1, 4, 9, '#4a3020'); r(g, X + 3, Y + 2, 2, 7, '#a66f3b');
-  r(g, X + 3, Y + 2, 2, 1, '#d0a05e'); r(g, X + 3, Y + 5, 2, 1, '#6e4626');
-  r(g, X + 3, Y + 7, 12, 4, '#4a3020');
-  r(g, X + 4, Y + 7, 10, 1, '#d0a05e'); r(g, X + 4, Y + 8, 10, 1, '#a66f3b');
-  r(g, X + 4, Y + 9, 10, 1, '#8a5a32'); r(g, X + 7, Y + 7, 1, 1, '#e0b875');
-  g.restore();
 }
 // v166: Tamsin's pens: fence rails round the box on the village's own grass (304), trodden bare in places, straw about
 // (data/maps.js RANCH_PEN); v276: her animals are
@@ -832,7 +802,7 @@ export const PROP_ART = {
   [TILE.shrineDoor]: shrineDoor, [TILE.pedestal]: pedestal,
   [TILE.fallenLog]: fallenLog, [TILE.rubble]: rubble, [TILE.sewerGrate]: grate, [SPRING]: hotSpring, [TILE.sewerTrader]: traderSpot,
   [TILE.altar]: altar,
-  [TILE.hedge]: () => {}, [TILE.gardenBed]: gardenBed, [TILE.bench]: bench, [TILE.benchRight]: (g, x, y) => sideBench(g, x, y, true), [TILE.benchLeft]: (g, x, y) => sideBench(g, x, y, false), [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
+  [TILE.hedge]: () => {}, [TILE.gardenBed]: gardenBed, [TILE.bench]: () => {}, [TILE.benchRight]: () => {}, [TILE.benchLeft]: () => {}, [TILE.pen]: pen,   // v159; v166 the pens; v356 side benches
   [TILE.reeds]: reeds,   // v160
   [TILE.marketStall]: stall,   // v165
   [TILE.cryptRoof]: cryptRoof, [TILE.cryptFront]: cryptFront,   // v303
