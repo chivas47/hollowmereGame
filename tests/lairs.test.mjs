@@ -116,7 +116,7 @@ test('its attack is shown first, lands on a farmer who stays, and misses one who
       for (let t = 0; t < 6; t += 0.25) {
         if (stay) Object.assign(f, k === 'drownedregent' ? { x: spot.x, y: 60 } : spot);
         else Object.assign(f, k === 'drownedregent' ? { x: 6 * T, y: gap }   /* in the gap, and not up against the Regent */ : k === 'thornback' ? { x: 41 * T, y: 32 * T } : { x: (k === 'gravewarden' ? 35 : 3) * T + 8, y: (k === 'gravewarden' ? 8 : 4) * T + 4 });
-        if (!stay) { F.m.bs === 'under' && (F.own.dig = 0.01); shots.length = 0; if (t < 0.3 && ['prismgolem'].includes(k)) { Object.assign(f, spot); } }
+        if (!stay) { F.m.bs === 'under' && (F.own.dig = 0.01); shots.length = 0; if (k === 'prismgolem' && t + 0.1 < F.D.move.warn - F.D.move.lock) Object.assign(f, spot); /* 359: aside once its beam no longer follows, with nothing solid to hide behind */ }
         if (stay ? k !== 'thornback' : true) pin(F, F.m.x, F.m.y);
         run(0.25);
         if (stay && f.hp < hp) break;
@@ -159,9 +159,7 @@ test('each room throws its own guardian open, then rests and comes back', () => 
 });
 
 // 355: a tester found the rooms alike: four things to use at the corners of a box. Where a room's pieces stand, by which
-// third of the room they take up they are in, across and down, is its own. ALIKE: those still to be changed (docs/ROADMAP.md
-// 359); take a room off as it is, and never add one.
-const ALIKE = ['rimehorn', 'prismgolem'];
+// third of the room they take up they are in, across and down, is its own.
 const layoutOf = (at) => {
   const third = (i) => { const v = at.map((p) => p[i]), lo = Math.min(...v), wide = Math.max(...v) - lo + 1; return (n) => Math.floor(((n - lo) / wide) * 3); }, a = third(0), b = third(1);
   return at.map(([x, y]) => `${a(x)}${b(y)}`).sort().join(' ');
@@ -170,7 +168,6 @@ test('no two rooms are laid out alike', () => {
   const box = layoutOf([[0, 0], [9, 0], [0, 9], [9, 9]]), seen = new Map();
   for (const k of BOSSES) {
     const l = layoutOf(LAIRS[k].piece.at);
-    if (ALIKE.includes(k)) { assert.equal(l, box, `${k} has a layout of its own now: take it off ALIKE`); continue; }
     assert.notEqual(l, box, `${k}: four pieces at the corners of a box, again`);
     assert.ok(!seen.has(l), `${k} and ${seen.get(l)}`); seen.set(l, k);
   }
