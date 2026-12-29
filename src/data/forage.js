@@ -59,4 +59,5 @@ export const FORAGE = {
 };
 // v33: weeds in the Wilds, cut for fiber with any tool (Stardew: weeds give fiber all over the valley).
 export const WILD_WEEDS = { perDay: 6, fiber: 1 };
-export const FORAGE_PER_DAY = 6;
+// 362: Stardew lays 1 to 4 a map, most mornings nearer 2 or 3. Six here, and as many in every other area, out-earned a first field.
+export const FORAGE_PER_DAY = 3;

@@ -12,6 +12,7 @@ import { LOOT, LOOT_ITEMS } from '../src/data/loot.js';
 import { MONSTERS, livesIn } from '../src/data/monsters.js';
 import { CLOTHES } from '../src/data/clothing.js';
 import { craft, learnt } from '../src/systems/crafting.js';
+import { LEVEL_XP } from '../src/data/skills.js';
 import { knows } from '../src/systems/cooking.js';
 import { wearing, owns } from '../src/systems/gear.js';
 import { freshFarm, wearRings } from './setup.mjs';
@@ -65,7 +66,7 @@ test('the crawler steak is learnt the morning after combat level 1', () => {
   freshFarm();
   emit('day:start', {});
   assert.equal(knows('crawlersteak'), false);
-  G.S.skills.combat = 50;   // level 1
+  G.S.skills.combat = LEVEL_XP[0];
   const report = {};
   emit('day:start', report);
   assert.equal(knows('crawlersteak'), true);

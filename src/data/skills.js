@@ -9,7 +9,10 @@ export const SKILLS = {
   ranching: { name: 'Ranching', verb: 'collect eggs or milk' },
   combat:   { name: 'Combat',   verb: 'defeat a slime' },   // v34
 };
-export const LEVEL_XP = [50, 130, 250, 420, 650, 950, 1330, 1800, 2380, 3100];
+// 362: Stardew's curve (100, 380, 770, 1300, 2150, 3300, 4800, 6900, 10000, 15000) at 0.6, as our actions give about 0.6 of
+// Stardew's XP (forage 5 for its 7, stone 1, a catch 7 to 22). Before, it was a fifth, and level 10 came within a month.
+// The steps in core/migrations.js keep their own copy of a curve they moved saves from or to.
+export const LEVEL_XP = [60, 230, 460, 780, 1300, 2000, 2900, 4150, 6000, 9000];
 export const BONUS_PER_LEVEL = 0.02;
 export const MILESTONES = [5, 10];
 export const ENERGY_PER_MILESTONE = 5;

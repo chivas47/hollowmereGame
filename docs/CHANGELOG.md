@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Skills take longer to master (roadmap 362): level 10 needs 9,000 XP, up from 3,100, and mastery levels grow to match. Skill books teach three times as much. Your farm keeps every level it has, and how far along the next one it was.
+- Fewer wild finds grow each morning, about half as many (roadmap 362), so a field pays its way beside them in the first weeks.
 - The quest board only asks for what you can bring (roadmap 361). No more fish or berries from places you have not opened yet, and a crop is asked for only if you carry it, have it growing and ripe in time, or can still sow it and pick it before the request comes down.
 - Crafting has a search and kinds (roadmap 361): Field, Machines, Fences and paths, Storage and signs, Fishing, Other, and "Can make now". The search finds a recipe by its name or by a material it needs. After you craft something the list stays where it was.
 - The mere's perch is called Mere perch now; it shared its name with the pond's Reed perch (roadmap 361). Notices say "an ice pike" and "an artisan", and "a pair of" boots or trousers.

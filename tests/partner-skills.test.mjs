@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { G, me } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
-import { LEVEL_XP, MILESTONES, ENERGY_PER_MILESTONE } from '../src/data/skills.js';
+import { LEVEL_XP, levelFor, MILESTONES, ENERGY_PER_MILESTONE } from '../src/data/skills.js';
 import { join, asFarmer, asPartnerStats, OWN_STATS } from '../src/systems/partner.js';
 import { skillLevel } from '../src/systems/skills.js';
 import { has, pending, choose } from '../src/systems/professions.js';
@@ -64,7 +64,8 @@ test('save step 10: a farmer two who has played starts with a copy of your skill
   old.skills.fishing = 5000; old.professions = { fishing: ['angler'] };
   old.partner.picked = true;
   const s = merge(JSON.parse(JSON.stringify(old)));
-  assert.equal(s.partner.skills.fishing, 5000);
+  assert.equal(s.partner.skills.fishing, s.skills.fishing);   // 362: both moved to today's curve (step 24)
+  assert.equal(levelFor(s.partner.skills.fishing), 10);
   assert.deepEqual(s.partner.professions, { fishing: ['angler'] });
   s.partner.professions.fishing.push('x');
   assert.deepEqual(s.professions.fishing, ['angler'], 'a copy, not the same list');
@@ -73,7 +74,7 @@ test('save step 10: a farmer two who has played starts with a copy of your skill
   assert.equal(n.partner.skills.fishing, 0);
   assert.deepEqual(n.partner.professions, {});
   const again = merge(JSON.parse(JSON.stringify(s)));
-  assert.equal(again.partner.skills.fishing, 5000, 'kept through a save and load');
+  assert.equal(again.partner.skills.fishing, s.partner.skills.fishing, 'kept through a save and load');
 });
 
 test('nothing listening sees farmer two\'s stats in your place: changes made as them are sent once you are back', async () => {
