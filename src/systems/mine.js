@@ -318,7 +318,7 @@ export function breakRock(tx, ty, quiet = false) {
   if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); addItem(k); notify(`You found ${an(ITEMS[k].name.toLowerCase())}!`); }
   const ground = MINE.rocks[key].under || TILE.caveFloor;   // v382: what the rock sat on (sand in the Drifts)
   delete MINE.rocks[key];
-  emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
+  emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
   // v384: the ladder shows under the rock it hides beneath, or by Stardew's chance under any rock it could hide under
   const L = LADDER_CHANCE, found = key === MINE.ladder || (!!MINE.ladder && MINE.ladderable?.has(key)
     && MINE.ladderRoll() < L.base + L.luck * luck() + (monstersOn() === 'mine' && slimes.length ? 0 : L.cleared));

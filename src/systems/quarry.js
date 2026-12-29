@@ -94,7 +94,7 @@ function breakQuarryRock(x, y, r) {
   delete S.quarryRocks[k];
   MAPS[MAP].grid[y][x] = TILE.stoneFloor;
   retile(MAP, [[x, y]]);   // v381
-  emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
+  emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
   if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, ${an(ITEMS[geode].name.toLowerCase())}` : ''}`);
   changed();
 }

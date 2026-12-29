@@ -1081,11 +1081,11 @@ Each swing costs 2 energy, the copper axe does twice the damage; each pickaxe up
 | Farming | Harvest: sell / 10, at least 3 |
 | Foraging | Each forage item: 5 |
 | Fishing | Each catch: 4 + 3 x difficulty |
-| Mining | Stone 1, copper 3, iron 5 |
+| Mining | Stone 1, copper 5, iron 12, gold 18, umbrite 50 (Stardew's, since 362; before: 3, 5, 7, 11), cinder rock 18 |
 | Ranching | Petting 2, each egg 3, each milk 4 |
 | Combat (v34) | Each slime: 3 (slimes trained mining before v34) |
 
-- Levels 1 to 10 at 60, 230, 460, 780, 1300, 2000, 2900, 4150, 6000, 9000 XP (362): Stardew's 100 to 15,000 at 0.6, because our actions give about 0.6 of Stardew's XP. Until 362 level 10 took 3,100. A farm saved before keeps its levels and its progress to the next. In the simulator (one run of two years, a bot that walks nowhere) Foraging reached 10 on day 68 (27 before), Fishing 62 (29), Farming 55 (40), Ranching 177 (80); Mining did not in two years (150).
+- Levels 1 to 10 at 60, 230, 460, 780, 1300, 2000, 2900, 4150, 6000, 9000 XP (362): Stardew's 100 to 15,000 at 0.6, because our actions give about 0.6 of Stardew's XP. Until 362 level 10 took 3,100. A farm saved before keeps its levels and its progress to the next. In the simulator (three runs of two years, a bot that walks nowhere; one run before) Foraging reached 10 about day 70 (27 before), Fishing 61 (29), Farming 56 (40), Ranching 169 (80); Mining was at 9 after two years (10 on day 150 before).
 - Each level: +2% chance per item of a bonus item when you gather with that skill (level 10 = 20%).
 - Levels 5 and 10 each add +5 max energy (up to +60 across all six skills).
 - Combat levels add 5 max health each (Stardew's).
