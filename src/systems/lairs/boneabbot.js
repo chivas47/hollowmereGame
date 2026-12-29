@@ -5,8 +5,10 @@ import { T } from '../../core/constants.js';
 import { hasTag, statAt } from '../../data/monsters.js';
 import { defineLair, mark, marks, throwOpen, hold, volley, inside, lift, mid } from '../lairKit.js';
 import { slimes, hitMonster, rise } from '../monsters.js';
+import { burst } from '../animation.js';
 
-const lights = (F) => marks.filter((k) => k.F === F && k.look === 'light');
+const lights = (F) => marks.filter((k) => k.F === F && (k.look === 'light' || k.look === 'spentlight'));
+const SMOKE = ['#b8b0a8', '#8a847e', '#5e5a56'];
 defineLair('boneabbot', {
   attack(F, f) {
     const m = F.m, M = F.D.move, a = Math.atan2(f.y - m.y, f.x - m.x), n = M.lines || 3, fans = M.fans || 1;
@@ -29,12 +31,23 @@ defineLair('boneabbot', {
       emit('monster:rise', { x: ev.x, y: ev.y, kind: ev.kind });
     } });
   },
+  // 356: the row down the nave. A lit candle burns until the Abbot walks into its light; that breaks its ward, once, and the
+  // light holds the dead down a while longer. As each stage begins it snuffs them all, and the row is there to light again.
+  update(F) {
+    for (const k of lights(F)) if (k.look === 'light') k.p.rest = F.D.piece.rest;
+    if ((F.own.stage ||= 1) === F.stage) return;
+    F.own.stage = F.stage;
+    const lit = lights(F);
+    for (const k of lit) { burst(k.shape.circle[0], k.shape.circle[1] - 20, SMOKE, 8, { speed: 14, up: 24, size: 2, life: 0.9, gravity: -16, shrink: true }); lift(k); }
+    for (const p of F.pieces) p.rest = 0;
+    if (lit.length) emit('sfx', 'flap');
+  },
   use(F, p) {
     const P = F.D.piece, { x, y } = mid(p);
     emit('sfx', 'chime');
     let beat = 0;
-    mark(F, { shape: { circle: [x, y, P.r] }, stay: P.burns, look: 'light', keep: true, during(k, dt) {
-      if (inside(k.shape, F.m) && throwOpen(F, P.open)) { lift(k); return; }   // the ward breaks, and puts the candle out with it
+    mark(F, { p, shape: { circle: [x, y, P.r] }, stay: Infinity, look: 'light', keep: true, during(k, dt) {
+      if (k.look === 'light' && inside(k.shape, F.m) && throwOpen(F, P.open)) { k.look = 'spentlight'; k.t = k.stay = P.burns; }
       if ((beat -= dt) > 0) return;
       beat = 1;
       for (const o of [...slimes]) if (o !== F.m && hasTag(o.kind, 'undead') && inside(k.shape, o)) hitMonster(o, statAt(o.kind, 'hp', o.floor || 1) * P.scorch);
