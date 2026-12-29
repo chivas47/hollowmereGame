@@ -152,9 +152,53 @@ test('each room throws its own guardian open, then rests and comes back', () => 
       if (P.verb) { assert.equal(promptFor({ mapId: F.map, tx: p.x, ty: p.y, tile: TILE.lairPiece, item: 'sword' })?.includes(P.name) || false, false, 'no prompt while it rests'); }
       F.next = 1e9; at(12, 13); if (F.map !== 'mine') at(k === 'thornback' ? 30 : 42, k === 'thornback' ? 25 : 14);
       run(P.rest + 0.2, 0.05);
-      assert.equal(p.rest, 0, 'it comes back');
+      if (P.loose) assert.ok(!F.pieces.includes(p) && MAPS[F.map].grid[p.y][p.x] === p.under, 'it is gone, and the floor under it is back');
+      else assert.equal(p.rest, 0, 'it comes back');
     }
   }
+});
+
+// 355: a tester found the rooms alike: four things to use at the corners of a box. Where a room's pieces stand, by which
+// third of the room they take up they are in, across and down, is its own. ALIKE: those still to be changed (docs/ROADMAP.md
+// 356 to 359); take a room off as it is, and never add one.
+const ALIKE = ['rimehorn', 'boneabbot', 'prismgolem', 'drownedregent', 'gravewarden'];
+const layoutOf = (at) => {
+  const third = (i) => { const v = at.map((p) => p[i]), lo = Math.min(...v), wide = Math.max(...v) - lo + 1; return (n) => Math.floor(((n - lo) / wide) * 3); }, a = third(0), b = third(1);
+  return at.map(([x, y]) => `${a(x)}${b(y)}`).sort().join(' ');
+};
+test('no two rooms are laid out alike', () => {
+  const box = layoutOf([[0, 0], [9, 0], [0, 9], [9, 9]]), seen = new Map();
+  for (const k of BOSSES) {
+    const l = layoutOf(LAIRS[k].piece.at);
+    if (ALIKE.includes(k)) { assert.equal(l, box, `${k} has a layout of its own now: take it off ALIKE`); continue; }
+    assert.notEqual(l, box, `${k}: four pieces at the corners of a box, again`);
+    assert.ok(!seen.has(l), `${k} and ${seen.get(l)}`); seen.set(l, k);
+  }
+});
+
+test('the Rootgnawer shakes a root down close by each time it comes up to stay, and never where it would shut anyone in', () => {
+  const F = lair('rootgnawer'), g = MAPS.mine.grid, L = F.D.piece.loose, start = F.pieces.map((p) => `${p.x},${p.y}`), places = new Set();
+  assert.deepEqual(L.keep, [Object.values(ZONES[WHERE.rootgnawer.zone].bands.of(WHERE.rootgnawer.floor).guardian.ladder)], 'the way down is kept free');
+  for (let i = 0; i < 40; i++) {
+    const spot = [[6, 8], [20, 8], [14, 12], [8, 13], [21, 13]][i % 5]; at(...spot); pin(F, G.S.x, G.S.y); F.stage = 1 + (i % 3); F.D = atStage('rootgnawer', F.stage);
+    const before = new Set(F.pieces); F.next = 0; run(0.05); F.next = 1e9;
+    for (let t = 0; t < 14 && (untouchable(F.m) || F.own.more > 0 || marks.length || F.timers.length); t += 0.1) run(0.1);
+    const fresh = F.pieces.filter((p) => !before.has(p));
+    assert.ok(fresh.length <= 1, 'one an attack, however often it bursts up'); assert.ok(F.pieces.length <= L.most);
+    for (const p of fresh) {
+      places.add(`${p.x},${p.y}`);
+      assert.equal(g[p.y][p.x], TILE.lairPiece); assert.ok(p.rest === 0 && !start.includes(`${p.x},${p.y}`));
+      assert.ok(Math.hypot(p.x - spot[0], p.y - spot[1]) > 1.5, 'not on the farmer');
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) assert.ok((!x && !y) || !SOLID.has(g[p.y + y][p.x + x]), 'a way round it');
+      for (const q of F.pieces) assert.ok(q === p || Math.hypot(p.x - q.x, p.y - q.y) >= L.apart, 'clear of the others: room for its rush');
+    }
+    F.m.bs = undefined;
+    for (const p of fresh) { use(F, p); run(F.D.piece.open + F.D.piece.rest + 1.5); }   // cut, and gone
+  }
+  assert.ok(places.size >= 12, `roots came down in ${places.size} places`);
+  const standing = [...F.pieces]; use(F, F.pieces[0]); const cut = standing.find((p) => p.rest > 0); hitMonster(Object.assign(F.m, { bs: undefined }), 1e9); run(0.05);
+  assert.ok(cut && !SOLID.has(g[cut.y][cut.x]), 'a cut one does not outlive the fight');
+  assert.equal(g.flat().filter((t) => t === TILE.lairPiece).length, standing.length - 1, 'and none is left in the floor unaccounted for');
 });
 
 test('the light keeps the Abbot\'s dead down; elsewhere they get up once', () => {

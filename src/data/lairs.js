@@ -13,6 +13,11 @@
 //   flat        you walk over it (a plate); the others are solid
 //   open        seconds the boss stands open when it works; rest: seconds until the piece can be used again
 //   shared      one use rests them all
+//   loose       355: they do not stand in set places: at is only where the first ones are, and the module lets more down
+//               as the fight goes (systems/lairKit.js letDown). A used one is gone for good after rest. most: how many
+//               stand at once (the one furthest from any farmer goes to make room); near: tiles from where it was
+//               asked for, at least and at most; apart: tiles between any two; off: tiles kept from a farmer; keep:
+//               tiles left clear all round (where the ladder opens)
 //   walk        seconds of an opening gone on getting back to it, where you must stand away from it to work the room
 //   reel        seconds it stands harmless as an opening ends, so you can get clear; binds: the creatures it called
 //               are held with it while it stands open
@@ -44,9 +49,10 @@ export const LAIRS = {
   rootgnawer: {
     title: 'What eats the roots of the world', last: 'The roots can grow again.',
     goal: 'cut a hanging root while the beast is beside it',
-    tip: 'It digs under and bursts up beneath you: keep moving when the mound comes. Cut a hanging root while it is close, step away, and the stones the root held come down on its shell.',
+    tip: 'It digs under and bursts up beneath you: keep moving when the mound comes. Each time it comes up to stay it shakes a root down close by. Cut one while it is beside it, step away, and the stones the root held come down on its shell.',
     move: { first: 5, every: 9, warn: 0.7, dmg: 1.1, r: 22, dig: 2.4, speed: 78 },
-    piece: { name: 'hanging root', verb: 'Cut', at: [[7, 7], [20, 7], [7, 13], [20, 13]], open: 5.5, reel: 1, rest: 14, fall: 0.8, r: 30, hurt: 0.8 },
+    piece: { name: 'hanging root', verb: 'Cut', at: [[9, 6], [19, 12]], open: 5.5, reel: 1, rest: 4, fall: 0.8, r: 30, hurt: 0.8,
+      loose: { most: 3, near: [2.5, 4], apart: 4.5, off: 2.5, keep: [[14, 14]] } },
     stages: [{ move: { digs: 2 }, hint: 'it bursts up twice now, one after the other' }, { move: { digs: 3, loose: 3 }, hint: 'three bursts, and the roof falls where it rises' }],
     mood: { rgb: '196,110,40', enter: 'dig', end: 'sink', stuff: ['#6a4a30', '#8a6644', '#4a3220'], air: { colors: ['#8a6644', '#c89a5a', '#6a4a30'], way: 'fall' } },
   },

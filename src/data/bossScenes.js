@@ -7,7 +7,7 @@
 //   says   a second line once it stands there (optional)
 // How it comes in, its light, cry and title are its own (data/lairs.js mood, title; data/sunstair.js king).
 export const BOSS_SCENES = {
-  rootgnawer: { look: [7, 7], line: 'Roots as thick as barrels hang from the roof here, with half the roof caught up in them. Under the floor, something is chewing.' },
+  rootgnawer: { look: [9, 6], line: 'Roots as thick as barrels hang from the roof here, with half the roof caught up in them. Under the floor, something is chewing.' },
   mossmother: { look: [1, 5], line: 'Old sluice wheels, and gallery after gallery of still water behind them. The mound of moss on the bank is breathing.' },
   rimehorn: { look: [7, 7], line: 'The pillars are hung with icicles as long as your arm. They all ring at once, as if something had put its foot down.' },
   boneabbot: { look: [9, 6], line: 'Four vigil candles, long cold. The bones on the floor have all begun to rattle.' },

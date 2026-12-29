@@ -20,7 +20,7 @@ import { SEE_THROUGH } from '../data/caveHeight.js';
 import { drawPiece, drawMark, drawJet, isChain, drawChainMark, pieceTop } from '../render/lairArt.js';
 import { addBossFight } from './bossFights.js';
 import { meetBoss } from './bossScenes.js';
-import { lairOf, marks, runMarks, runTimers, due, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid } from './lairKit.js';
+import { lairOf, marks, runMarks, runTimers, due, liftAll, hold, nearest, farmersOn, isOpen, ready, spend, dist, mid, setPiece, takePiece, DROP } from './lairKit.js';
 import './lairs/index.js';
 
 export const fights = [];
@@ -28,11 +28,9 @@ export const fightOn = (map) => fights.find((F) => F.map === map) || null;
 
 // A lair that is part of a map always there keeps its pieces standing, fight or no fight; a mine floor's are set as its
 // guardian appears (the floor is built anew every visit).
-const tileOfPiece = (P) => (P.flat ? TILE.lairPlate : TILE.lairPiece);
 const placed = {};   // map -> { kind, pieces }
 function place(map, kind) {
-  const P = LAIRS[kind].piece, g = MAPS[map].grid;
-  const pieces = P.at.map(([x, y]) => { g[y][x] = tileOfPiece(P); return { x, y, rest: 0 }; });
+  const P = LAIRS[kind].piece, pieces = P.at.map(([x, y]) => setPiece(map, P, x, y));
   placed[map] = { kind, pieces };
   return pieces;
 }
@@ -45,7 +43,7 @@ on('boss:rise', ({ m, map }) => {
   const pieces = map !== home ? [] : map === 'mine' ? place(map, m.kind) : placed[map].pieces;   // a boss set anywhere else fights without its room
   for (const p of pieces) p.rest = 0;
   if (map === 'mine' && pieces.length) retile(map, pieces.map((p) => [p.x, p.y]));
-  const F = { m, kind: m.kind, map, mood: D.mood, title: D.title, came: false, stage: 1, D: atStage(m.kind, 1), t: 0, next: D.move.first, pieces, timers: [], own: {}, was: false, opens: 0 };
+  const F = { m, kind: m.kind, map, mood: D.mood, title: D.title, came: false, stage: 1, D: atStage(m.kind, 1), t: 0, next: D.move.first, pieces, homely: map === home, timers: [], own: {}, was: false, opens: 0 };
   fights.push(F); hold(F, ENTER); m.stand = () => {};   // 264: unseen until a farmer is there to see it come in (below)
   changed();
 });
@@ -61,7 +59,7 @@ on('boss:call', ({ m, stage }) => {
   emit('boss:stage', { F, stage }); changed();
 });
 function end(test) {
-  for (const F of fights.filter(test)) { liftAll(F); fights.splice(fights.indexOf(F), 1); for (const p of F.pieces) p.rest = 0; }
+  for (const F of fights.filter(test)) { liftAll(F); fights.splice(fights.indexOf(F), 1); for (const p of [...F.pieces]) { if (p.rest > 0 && F.D.piece.loose) takePiece(F.map, F.pieces, p); else p.rest = p.drop = 0; } }
 }
 // A new floor: heard after monsters.js, so a fight still standing on the mine whose boss is here is this floor's own.
 on('mine:floor', () => { end((F) => F.map === 'mine' && !slimes.includes(F.m)); if (!fightOn('mine')) delete placed.mine; });
@@ -76,7 +74,10 @@ addWorldUpdater((dt) => {
     if (!F.in) { F.in = true; meetBoss(F); if (!F.came) continue; }   // 264: on the map's first moment, not as it is built: the way in is over. 319: its scene the first time
     const impl = lairOf(F.kind), m = F.m, open = isOpen(F);
     F.t += dt;
-    for (const p of F.pieces) if (p.rest > 0) p.rest = Math.max(0, p.rest - dt);
+    for (const p of [...F.pieces]) {
+      if (p.drop > 0) p.drop = Math.max(0, p.drop - dt);
+      if (p.rest > 0 && !(p.rest = Math.max(0, p.rest - dt)) && F.D.piece.loose) takePiece(F.map, F.pieces, p);   // 355: one that comes and goes is gone once used
+    }
     if (open && (F.left -= dt) > 0 && F.D.piece.binds) for (const o of slimes) if (o !== m && !has(o, 'lairopen')) apply(o, 'lairopen', { duration: F.left, source: 'lair' });   // 264: what holds it holds the creatures it called, and any it calls meanwhile
     if (F.was && !open) {   // 264: some reel a moment before they are on their guard for good: time to get clear
       F.was = false; impl.closed?.(F);
@@ -124,14 +125,15 @@ export const lairStage = (map = mapNow()) => fightOn(map)?.stage || 0;
 // ---- drawn ----
 // 272: they stand as tall as a room's other furniture, and like it are seen through while they hide a farmer.
 const hides = (kind, x, y) => farmersOn(mapNow()).some((f) => Math.abs(f.x - x) < 15 && f.y < y + 5 && f.y > y - pieceTop(kind) + 6);
-const readyShare = (P, p) => 1 - Math.min(1, p.rest / P.rest);
+const readyShare = (P, p) => (P.loose && p.rest > 0 ? 0 : 1 - Math.min(1, p.rest / P.rest));
 addEntities(() => {
   const here = placed[mapNow()];
   if (!here) return [];
   const P = LAIRS[here.kind].piece;
   return P.flat ? [] : here.pieces.map((p) => { const { x, y } = mid(p); return { y: y + 5, shadow: casterOf('lairPiece', x, y + 5), draw: (c) => {
     c.save(); if (hides(here.kind, x, y)) c.globalAlpha *= SEE_THROUGH;
-    drawPiece(c, here.kind, x, y + 6, readyShare(P, p), performance.now() / 1000, !!fightOn(mapNow())); c.restore();
+    if (p.drop > 0) c.globalAlpha *= 1 - p.drop / DROP;
+    drawPiece(c, here.kind, x, y + 6 - 44 * (p.drop || 0) / DROP, readyShare(P, p), performance.now() / 1000, !!fightOn(mapNow())); c.restore();
   } }; });
 });
 addEntities(() => marks.filter((k) => k.F.map === mapNow() && isChain(k)).map((k) => { const [, y0, , y1] = k.shape.line; return { y: y1 + (y0 > y1 ? 1 : -1), draw: (c) => drawChainMark(c, k) }; }));   // 272: from behind it, or before it
