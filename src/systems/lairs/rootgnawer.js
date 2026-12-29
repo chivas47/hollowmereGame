@@ -1,8 +1,9 @@
 // The Rootgnawer digs under, chases you as a mound and bursts up beneath you. The roots that hang in its lair hold up
-// loose stone: cut one while it is close and what it held comes down, on you too if you stay.
+// loose stone: cut one while it is close and what it held comes down, on you too if you stay. 355: they hang nowhere for
+// long: each time it comes up to stay it shakes another down close by, and one that was cut is gone.
 import { emit } from '../../core/events.js';
-import { defineLair, mark, throwOpen, hold, later, nearest, inside, mid, solidPx } from '../lairKit.js';
-import { quake, shake } from '../animation.js';
+import { defineLair, mark, throwOpen, hold, later, nearest, inside, letDown, mid, solidPx } from '../lairKit.js';
+import { burst, quake, shake } from '../animation.js';
 
 function dive(F, secs) {
   const m = F.m, M = F.D.move;
@@ -16,6 +17,13 @@ function shed(F, x, y) {
     const a = turn + (i / M.loose) * Math.PI * 2, sx = x + Math.cos(a) * 42, sy = y + Math.sin(a) * 34;
     if (!solidPx(F.map, sx, sy)) mark(F, { shape: { circle: [sx, sy, 12] }, warn: 0.9, dmg: 0.6, type: 'environmental', look: 'stones', land: () => { quake(sx, sy, 12); emit('sfx', 'shellCrack'); } });
   }
+}
+// 355: a root comes down out of the roof near where it stands.
+function hang(F, x, y) {
+  const p = letDown(F, x, y);
+  if (!p) return;
+  const at = mid(p);
+  burst(at.x, at.y + 4, F.mood.stuff, 14, { speed: 45, up: 35, size: 2, life: 0.6, shrink: true }); emit('sfx', 'burrowRise');
 }
 defineLair('rootgnawer', {
   attack(F) { F.own.more = (F.D.move.digs || 1) - 1; dive(F, F.D.move.dig); },
@@ -32,6 +40,7 @@ defineLair('rootgnawer', {
       m.bs = undefined; m.still = 0.4; shake(3, 0.25);
       emit('monster:surface', { x: m.x, y: m.y, kind: F.kind }); shed(F, m.x, m.y);
       if (F.own.more-- > 0) { hold(F, 0.8); later(F, 0.6, () => dive(F, M.dig * 0.6)); }
+      else hang(F, m.x, m.y);
     } });
   },
   use(F, p) {

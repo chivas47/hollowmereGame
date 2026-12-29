@@ -62,7 +62,7 @@ Every boss calls creatures at its health marks and quickens in its rage (`system
 
 - **Its attack** (`move`): one no other guardian has, on a clock, always shown on the ground (a `mark`) at least half a second before it lands. In its rage it comes sooner (RAGE).
 - **Its guard and its opening.** It takes GUARD less until its room throws it open (`throwOpen`). That hurts it (CRASH of its full health, never the last of it), and for `open` seconds it stands still, does no harm by touch and takes OPEN more. Openings never overlap.
-- **Its room** (`piece`): what throws it open. Worked by hand (`verb`), walked over (`flat`), or set off by the boss itself (no verb; `look` hints at it). Each rests before it works again. A mine lair's stand there from the moment the boss rises; the Briarwild's and the crypt's (`map`) always do.
+- **Its room** (`piece`): what throws it open. Worked by hand (`verb`), walked over (`flat`), or set off by the boss itself (no verb; `look` hints at it). Each rests before it works again. Or they come and go (355, `loose`): `at` holds only the first ones, the module lets more down with `letDown(F, x, y)` as the fight goes, and a used one is gone after `rest`. A mine lair's stand there from the moment the boss rises; the Briarwild's and the crypt's (`map`) always do.
 
 - **What a room is worth.** Using it must beat ignoring it on time, and should not cost more health. `node tools/lair_duel.mjs --why` says what the health went to: the boss, the creatures it called, or lasting harm. Levers in `piece`: `open`, `reel` (harmless seconds as an opening ends), `binds` (its creatures are held with it), and its reach. `walk` tells `pace()` how much of an opening goes on getting back to it.
 - **Its stages** (`stages`, 264): one for each of its health marks (`boss.marks`). Each lays new numbers over `move`, so its own attack grows: twice, wider, from both sides. The first stage teaches the attack, the second adds to it, the third is the climax. Grow the pattern and never `dmg`. The boss stands still for TURN seconds as a stage begins, and `hint` tells the player what is new once they know the room. A module reads `F.D` (this stage's numbers) or `F.stage`; `volley()` repeats a blow.
@@ -80,7 +80,7 @@ The room is a help and never a lock: every guardian can be beaten without it, on
 
 **Adding a boss.** After its MONSTERS entry (ARCHITECTURE.md, Boss):
 
-1. Its entry in `LAIRS` (`data/lairs.js`): title, last, goal, tip, move, piece, stages, mood. Leave room round the pieces and keep the way out clear.
+1. Its entry in `LAIRS` (`data/lairs.js`): title, last, goal, tip, move, piece, stages, mood. Its pieces stand in a layout no other room has, and never four at the corners of a box (355, held by `tests/lairs.test.mjs`). Leave room round the pieces and keep the way out clear.
 2. A module in `systems/lairs/` calling `defineLair(kind, { attack, ... })`, and its line in `systems/lairs/index.js`. `lairKit.js`'s header lists everything it can define.
 3. Its piece's art (272): a row in `tools/sprites/lairs.py` (used in two frames, half ready, ready in two) and its name in `LAIR_SHEET` (`data/sprites.js`); for any new kind of mark, a row in `LOOKS` (`render/lairArt.js`), with its pictures in `LAIR_FX`.
 4. A row in `WORK` in `tests/lairs.test.mjs` (how its room is worked), and in `KIT` in `tools/lair_duel.mjs` (what a farmer has by then).

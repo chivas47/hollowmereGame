@@ -41,7 +41,7 @@ export const BANDS = [
     ],
       arrive: 'An old miners\' camp, roots grown through its tent poles. Nothing here wants to hurt you.' },
     // v367: floor 20, the Rootgnawer's lair. The ladder down shows when it falls; the first time, its hoard too.
-    // 319: one wide floor with nothing standing in it but its roots, out towards the corners: room for its rush (tests/lair-room.test.mjs).
+    // 319: one wide floor with nothing standing in it but its roots, well apart (355: they come and go, data/lairs.js loose): room for its rush (tests/lair-room.test.mjs).
     guardian: { kind: 'rootgnawer', hoardLine: 'In the roots of its lair', at: { x: 16, y: 9 }, ladder: { x: 14, y: 14 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXXXXXX',
       'XffffXXXXXXXXXXXXXXXXXXXXXXX',

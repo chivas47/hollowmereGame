@@ -14,7 +14,9 @@ import { CRASH, RAGE } from '../data/lairs.js';
 import { G, mapNow } from '../core/game.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { T } from '../core/constants.js';
-import { emit } from '../core/events.js';
+import { emit, retile } from '../core/events.js';
+import { TILE } from '../data/tiles.js';
+import { slimes } from './monsters.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { creatureDamage } from './difficulty.js';
 import { apply, remove, has } from './status/index.js';
@@ -123,3 +125,41 @@ export const volley = (F, n, gap, fn) => { fn(0); for (let i = 1; i < n; i++) la
 // ---- the room's pieces ----
 export const spend = (F, p) => { for (const q of F.D.piece.shared ? F.pieces : [p]) q.rest = F.D.piece.rest; };
 export const ready = (p) => p.rest <= 0;
+
+// 355: pieces that come and go while it is fought (data/lairs.js piece.loose). setPiece stands one on a tile and minds what
+// was under it; takePiece puts the floor back. Whoever still holds a piece that was taken finds it never ready again.
+export const DROP = 0.35;   // seconds one takes to come down
+export const tileOfPiece = (P) => (P.flat ? TILE.lairPlate : TILE.lairPiece);
+export function setPiece(map, P, x, y) {
+  const g = MAPS[map].grid, p = { x, y, rest: 0, drop: 0, under: g[y][x] };
+  g[y][x] = tileOfPiece(P);
+  return p;
+}
+export function takePiece(map, pieces, p) {
+  const i = pieces.indexOf(p);
+  if (i < 0) return;
+  pieces.splice(i, 1); p.rest = Infinity;
+  MAPS[map].grid[p.y][p.x] = p.under; retile(map, [[p.x, p.y]]);
+}
+// Lets a new piece down near (x, y) px: on open floor with a way round it, clear of the other pieces, of every farmer and
+// creature, and of what must stay free. Null when there is no such place, or the boss has no room here.
+export function letDown(F, x, y) {
+  const P = F.D.piece, L = P.loose;
+  if (!L || !F.homely) return null;
+  const g = MAPS[F.map].grid, there = farmersOn(F.map), tiles = (a, b, o) => Math.hypot(a * T + 8 - o.x, b * T + 8 - o.y) / T, spots = [];
+  const whole = F.pieces.filter(ready), old = whole.length < L.most ? null   // the one to go: the furthest from any farmer
+    : whole.reduce((a, b) => (Math.min(...there.map((f) => dist(mid(b), f))) > Math.min(...there.map((f) => dist(mid(a), f))) ? b : a));
+  for (let b = 1; b < g.length - 1; b++) for (let a = 1; a < g[b].length - 1; a++) {
+    const d = tiles(a, b, { x, y });
+    if (d < L.near[0] || d > L.near[1]) continue;
+    if ([-1, 0, 1].some((j) => [-1, 0, 1].some((i) => SOLID.has(g[b + j][a + i])))) continue;
+    if (F.pieces.some((p) => p !== old && Math.hypot(p.x - a, p.y - b) < L.apart) || L.keep.some(([i, j]) => Math.max(Math.abs(i - a), Math.abs(j - b)) < 2)) continue;
+    if (there.some((f) => tiles(a, b, f) < L.off) || slimes.some((m) => tiles(a, b, m) < 1.5)) continue;
+    spots.push([a, b]);
+  }
+  if (!spots.length) return null;
+  if (old) takePiece(F.map, F.pieces, old);
+  const [a, b] = spots[Math.floor(Math.random() * spots.length)], p = setPiece(F.map, P, a, b);
+  p.drop = DROP; F.pieces.push(p); retile(F.map, [[a, b]]);
+  return p;
+}
