@@ -5,7 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { T, W, H } from '../core/constants.js';
 import { emit } from '../core/events.js';
-import { addLayer, addUpdater, addCasters } from '../core/registry.js';
+import { addLayer, addArrival, addUpdater, addCasters } from '../core/registry.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
@@ -95,7 +95,7 @@ function spawn() {
   }
   // v278 (roadmap 92c, Nuno): birds land on bare ground or low cover, never in a fern, tall grass or a bush, where
   // they looked to sit on top of it.
-  const low = tiles.filter(([x, y]) => isBirdGround(x, y) && !TALL_COVER.has(coverKind(S.map, x, y, seasonIn(mapNow(), today().season))));
+  const season = seasonIn(S.map, today().season), low = tiles.filter(([x, y]) => !TALL_COVER.has(coverKind(S.map, x, y, season)));
   const perch = () => low[(R() * low.length) | 0] || pick();
   fauna.perch = perch; fauna.R = R; fauna.flock = many(WILDLIFE.birds.n); fauna.sky = skyHere();
   if (S.time < BIRD_DAY.leave[0]) for (let i = 0; i < fauna.flock; i++) addBird(false);   // none if you arrive after dusk
@@ -142,9 +142,11 @@ const fliesOn = () => open('fireflies') && !wet() && G.S.time >= WILDLIFE.firefl
 const frogsOn = () => open('frogs') && G.S.time >= WILDLIFE.frogs.from && G.S.time < WILDLIFE.frogs.to && !wet();
 const ease = (v, on, dt) => Math.max(0, Math.min(1, v + (on ? dt : -dt) / FADE));
 
+const livesHere = (map) => underSky(map) || !!BIRD_PLACES[map];   // v277: the desert has birds but no weather of its own
+addArrival(function* () { if (mapNow() === me().map && livesHere(mapNow()) && fauna.key !== faunaKey()) { spawn(); yield; } });   // 363: before the map is shown, not in the first frame of it
 addUpdater((dt) => {
   const S = me();
-  if (!underSky(S.map) && !BIRD_PLACES[S.map]) return;   // v277: the desert has birds but no weather of its own
+  if (!livesHere(S.map)) return;
   if (fauna.key !== faunaKey()) spawn();
   if (fauna.sky !== skyHere()) weatherTurned();   // v279
   fauna.fade.bugs = ease(fauna.fade.bugs, bugsOn(), dt); fauna.fade.flies = ease(fauna.fade.flies, fliesOn(), dt); fauna.fade.frogs = ease(fauna.fade.frogs, frogsOn(), dt);

@@ -27,6 +27,7 @@ import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
 import { addLayer } from '../core/registry.js';
 import { views, visible } from './views.js';
+import { rehearse } from './rehearse.js';
 import { drawCover, drawPaving } from './scenery.js';
 import { drawRails } from './rails.js';
 import { SHORE_ART } from './shore.js';
@@ -292,6 +293,8 @@ on('game:loaded', () => { coming = { ready: new Set(), steps: null }; ahead(); }
 // shown, the world holding still (main.js, render/veil.js): the picture, then what else the first frame would work out
 // and keep (core/registry.js addArrival). arrive(ms) does ms of it and returns true once every view has its map.
 // Only on arriving: a picture dropped while you stand on its map is painted in the frame that needs it, as ever.
+// 363: and then that frame itself, once out of sight (render/rehearse.js).
+function* readySteps(mapId, key) { yield* arrivalSteps(mapId); yield* rehearse(key); }
 let coming = null;   // { ready: whose view has its map, steps: what is under way for the next }
 export const arriving = () => !!coming;
 export function arrive(ms) {
@@ -305,7 +308,7 @@ export function arrive(ms) {
       ahead();   // what was being painted when you walked in takes its turn again
     }
     G.view = v.farmer; G.drawing = v;   // as while it draws
-    try { if (!slice(coming.steps ||= arrivalSteps(v.map), left()).done) return false; }
+    try { if (!slice(coming.steps ||= readySteps(v.map, key), left()).done) return false; }
     finally { G.view = null; G.drawing = null; }
     coming.steps = null; coming.ready.add(v.who);
     if (performance.now() >= end) return false;

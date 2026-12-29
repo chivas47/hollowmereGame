@@ -22,6 +22,9 @@ export function addLayer(z, fn) {
 export function drawLayers(c, minZ, maxZ) {
   for (const l of layers) if (l.z >= minZ && l.z <= maxZ) guarded(l, c);
 }
+export function* layerSteps(c, minZ, maxZ) {   // 363: the same, stopping after each (render/rehearse.js)
+  for (const l of [...layers]) if (l.z >= minZ && l.z <= maxZ) { guarded(l, c); yield; }
+}
 
 // One system that throws must not stop the rest, or the frame loop with them (a touch-only slip in the guide's line
 // froze the game for good). Each failing updater, layer, interaction or prompt is reported once, with its error, and
@@ -72,6 +75,11 @@ export function* arrivalSteps(mapId) {
 const entityProviders = [];
 export function addEntities(fn) { entityProviders.push({ fn }); }
 export const collectEntities = () => gather(entityProviders, undefined);
+export function* entitySteps() {   // 363: the same list, stopping after each system's (render/rehearse.js)
+  const out = [];
+  for (const p of [...entityProviders]) { out.push(...gather([p], undefined)); yield; }
+  return out;
+}
 // 198: draws them in the order given. One that throws is skipped (reported once an error), and what it left moved or
 // faded on the canvas is put back for the next.
 const badDraws = new Set();
