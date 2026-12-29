@@ -36,6 +36,7 @@ src/
     tilekey.js        307: tileOfKey("x,y") (each key read once; the answer is shared, never change it), kept(fn, most) for other answers that never change
     slices.js         307: long work as a generator: drain(work) at once, slice(work, ms) a piece at a time, whenIdle(fn) in what frames leave over
     pace.js           308: how many frames a device is asked for and how much is in each: pacer() (main.js: 60 to 100 a second, evenly, whatever the screen shows), the Graphics setting (auto, full, light), light()
+    meter.js          365: frames a second, script time and slowest frame over the last 5 s of play; main.js notes every frame drawn
     landing.js        v425: a tool swing's outcome waits for contact: defer(who, fn) (settles who's last first), land(ticket), settle(who), waitingFor(who), dropLandings() (on game:loaded and game:reset). Settled by systems/world.js placePlayer, mine.js genFloor and days.js sleep for the farmer acting
   data/               content only, no logic
     crops.js forage.js fish.js minerals.js products.js artisan.js items.js
@@ -510,6 +511,7 @@ src/
     morningUpdate.js  202: a version waiting is taken up after the morning report: saves, reloads, and titleScreen.js goes straight on (RESUME_KEY); not over a dialog or a scene, nor with a second farmer
     keepSaves.js      195: asks the browser to keep the storage, when to offer a file, the Saves page's note
     debugPanel.js     v237: on itch.io (core/host.js onItch) the Debug tools button and panel are removed and ` does nothing
+    speedReadout.js   365: the debug tools' speed readout over the field (core/meter.js's numbers), kept on across reloads; not on itch.io
     itchNotice.js     v233: on itch.io, one dismissible notice that saves live in this browser, with Export save now
     slots.js          v127: the menu's Farms dialog (three save slots)
     otherTab.js       199: one tab plays a farm at a time: marks the farm on game:loaded; when another tab has marked it, back to the title with a note
@@ -526,6 +528,7 @@ tools/
   firstday.mjs        roadmap 136c: the first days as a new farmer plays them (firstDays({ days, seed, strict }): the guide's and the corner goal's arrows, real paths at walking speed on the real clock; WALK, PAUSE); tests/firstday.test.mjs holds Stardew's first-day targets
   play_bot.mjs        200: plays the real game with random keys and clicks (new farm, old saves, phone, shops, mine, two-player); fails on errors, broken numbers, a freeze (280: names the line it was in) or a stuck player
   perf.mjs            307: where a frame's time goes on each map, day and night, on a slowed processor: frames a second, longest freeze, script time, costliest files (--compare, --fns; docs/POLISH.md "Speed")
+  draws.mjs           366: the speed check: how much a frame draws on every map against tests/draw-budget.json (limits: drawBudget.mjs), the same in every run; CI runs it (speed.yml); --write takes today's counts as the budget
   browser.mjs         200: Chromium and a small web server for tools that play the game; 224: intoGame (title to play, or throws) and inTheWay
   delve.mjs           v383+ (roadmap 122c): the delve simulator: one-day descents of a mine on the game's own floors, creatures, ladders and types (delve, summarise, report; MODEL and GEAR: the player's timing, hits and gear, stated in every report); tests/delve.test.mjs keeps it running
   delver.mjs          239: the player both simulators play: MODEL (timings, chances), GEAR, POLICIES, and farmer(P, S, run): eating, hurting, damage a second, a creature's blow
@@ -571,7 +574,7 @@ Rules that keep this sound:
 
 ## Drawing speed (307)
 
-What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Speed", says how to use it.
+What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Speed", says how to use it. `node tools/draws.mjs` (366) holds every map to a budget of what a frame draws, on every pull request: a map that is meant to draw more gets a new budget with `--write`, and the pull request says why.
 
 - **Draw only what is in sight.** A layer or an entity list that covers a map asks `inSight(x0, y0, x1, y1)` (render/views.js, map pixels) first, with room for how far its art reaches past its tile.
 - **Gather once a view** (364). A list that more than one layer or entity list needs is made with `perView(fn)` (render/views.js): the first to ask works it out, the rest share it, and it is gone with that drawing, so there is nothing to refresh. `placedHere()` (systems/world.js) is what is placed on the map being drawn: never walk `G.S.placed` in a layer, an entity list or a light. Read these lists, never change them.

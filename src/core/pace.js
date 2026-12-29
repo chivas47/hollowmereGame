@@ -29,7 +29,7 @@ export function setGraphics(mode) {
 // ask(t): called at every refresh in play with its time (ms): whether to draw this one. rested(t): called instead while
 // nothing moves (a dialog). Only then does a long gap mean a slow screen (an iPhone saving power shows 30 a second); in
 // play it may as well be the game that is slow, so there the screen is only ever found to be faster.
-export const shown = { frames: 0 };   // drawn in play so far (tools/perf.mjs)
+export const shown = { frames: 0, refresh: 1000 / 60 };   // drawn in play so far (tools/perf.mjs); 365: ms between the screen's refreshes
 export function pacer({ now = step, slower = stepDown } = {}) {
   let last = 0, drawn = 0, gaps = [], refresh = 1000 / 60, seen = [], late = 0, played = 0, idle = false;
   function measure(gap, idle) {
@@ -38,7 +38,7 @@ export function pacer({ now = step, slower = stepDown } = {}) {
     if (seen.length < 40) return;
     const quick = Math.max(4, Math.min(34, seen.sort((a, b) => a - b)[10]));
     seen = [];
-    if (idle || quick < refresh) refresh = quick;
+    if (idle || quick < refresh) shown.refresh = refresh = quick;
   }
   const every = () => { const goal = now() >= HALF ? 33.4 : 16.7; return Math.max(1, Math.floor(goal / refresh + 0.15)) * refresh; };
   function judge(want) {

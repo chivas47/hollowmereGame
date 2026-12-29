@@ -56,6 +56,24 @@ export async function intoGame(page, secs = 90) {
   throw new Error(`The game had not started after ${secs} seconds: ${what} is still open`);
 }
 
+// 366: puts window.stand in the page, for tools that drive the frames themselves (perf.mjs, draws.mjs): maps (the ids of
+// those that can be stood on), put(map, time) (the farmer where one can stand near the middle) and step(dt) (one frame).
+export const standing = (page) => page.evaluate(async () => {
+  const [{ G }, reg, { draw }, { MAPS, SOLID }, { T }] = await Promise.all(['core/game', 'core/registry', 'render/renderer', 'data/maps', 'core/constants'].map((m) => import(`/src/${m}.js`)));
+  const ctx = document.querySelector('#game').getContext('2d');
+  const spot = (m) => {
+    if (m.spawn) return m.spawn;
+    const g = m.grid, cx = g[0].length / 2, cy = g.length / 2; let best = null, bd = Infinity;
+    g.forEach((row, y) => [...row].forEach((c, x) => { const d = (x - cx) ** 2 + (y - cy) ** 2; if (!SOLID.has(c) && d < bd) { bd = d; best = { x, y }; } }));
+    return best || { x: 1, y: 1 };
+  };
+  window.stand = {
+    maps: Object.keys(MAPS).filter((id) => MAPS[id].grid?.length && id !== 'maze'),
+    put(map, time) { const at = spot(MAPS[map]); Object.assign(G.S, { map, x: at.x * T + 8, y: at.y * T + 12, dir: 'down', time, hp: 100 }); },
+    step(dt = 1 / 60) { reg.runUpdaters(dt); draw(ctx); },
+  };
+});
+
 // Watches a page for a freeze (280). A script that never ends leaves every later call to the page waiting for good, and
 // says nothing. This asks the page for an answer all the time; when none comes for `secs`, it stops the script where it
 // is and `frozen` rejects with an error whose message is where that was, innermost call first. stop() ends the watch.

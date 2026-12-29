@@ -1,0 +1,30 @@
+# Speed check (tools/draws.mjs, roadmap 366): counts what a frame draws on every map, day and night, and fails when a map
+# draws more than tests/draw-budget.json allows. Counts, not times: the same change gives the same answer on any machine.
+name: Speed
+
+on:
+  pull_request:
+    paths: ['src/**', 'assets/sprites/**', 'index.html', 'styles.css', 'tools/draws.mjs', 'tools/drawBudget.mjs', 'tools/browser.mjs', 'tests/draw-budget.json', 'tests/saves/r24.json', '.github/workflows/speed.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draws:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Count what each map draws
+        run: node tools/draws.mjs --out speed.md
+      - name: Job summary
+        if: always()
+        run: '[ -f speed.md ] && cat speed.md >> "$GITHUB_STEP_SUMMARY" || true'

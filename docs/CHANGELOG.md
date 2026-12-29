@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- A speed readout among the debug tools (roadmap 365): frames a second, the screen's rate, the script's time a frame, the slowest frame of the last 5 seconds and the Graphics step, shown over the field while you play. It stays on until you turn it off.
+- Every pull request is checked for how much each map draws (roadmap 366), so a change cannot quietly slow the game down.
 - The farm runs smoother (roadmap 363, 364), most of all after dark and on a farm with a lot built on it. A big field no longer slows the game, and the short freeze the first time you walk onto a map is gone. Nothing looks different.
 - Skills take longer to master (roadmap 362): level 10 needs 9,000 XP, up from 3,100, and mastery levels grow to match. Skill books teach three times as much, and ore teaches more than it did: copper 5 XP, iron 12, gold 18, umbrite 50. Your farm keeps every level it has, and how far along the next one it was.
 - Fewer wild finds grow each morning, about half as many (roadmap 362), so a field pays its way beside them in the first weeks.

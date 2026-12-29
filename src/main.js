@@ -6,6 +6,7 @@ import { load, merge } from './core/state.js';
 import { draw, arrive, arriving } from './render/renderer.js';
 import { dimmer, clearing } from './render/veil.js';
 import { pacer, step, HALF } from './core/pace.js';
+import { speed } from './core/meter.js';
 
 // Systems (order of import does not matter: who answers Use first is data/useOrder.js)
 import './systems/layouts.js';   // first: rebuilds the farm grid before other systems write into it
@@ -246,6 +247,7 @@ import './ui/carts.js';   // v108: the cart line
 import { buildHotbar } from './ui/hotbar.js';
 import { initInput } from './ui/input.js';
 import { initDebug } from './ui/debugPanel.js';
+import './ui/speedReadout.js';   // 365
 import { initSound } from './ui/sound.js';
 import { initSaveFile } from './ui/saveFile.js';
 import './audio/sfx.js';
@@ -268,7 +270,13 @@ on('game:loaded', () => { freeShutIn(G.S); freeShutIn(G.S.partner?.at); });   //
 
 function frame(t) {
   requestAnimationFrame(frame);   // first, so an error below costs one frame, never the game (core/registry.js guarded)
-  if (G.paused) pace.rested(t); else if (!pace.ask(t)) return;   // 308: this refresh is not drawn
+  if (G.paused) { pace.rested(t); speed.rest(); tick(t); return; }
+  if (!pace.ask(t)) return;   // 308: this refresh is not drawn
+  const from = performance.now();
+  tick(t);
+  speed.note(t, performance.now() - from);   // 365
+}
+function tick(t) {
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
   last = t;
   if (!G.paused) { if (!arriving()) runUpdaters(dt); }   // 312: the world waits until its map is painted

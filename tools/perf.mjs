@@ -14,7 +14,7 @@
 //   node tools/perf.mjs --light                          with the Graphics setting on light (else full)
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, arg, chromium, serve, intoGame } from './browser.mjs';
+import { ROOT, arg, chromium, serve, intoGame, standing } from './browser.mjs';
 import { SAVE_KEY, SLOT_KEY } from '../src/core/constants.js';
 
 const has = (name) => process.argv.includes(`--${name}`), SLOW = +arg('slow', 4), FRAMES = +arg('frames', 60), FNS = +arg('fns', 0), LIVE = +arg('live', 2);
@@ -26,18 +26,11 @@ await page.addInitScript(([s, k, sk, g]) => { localStorage.clear(); localStorage
 await page.goto(base);
 await intoGame(page);
 await page.waitForTimeout(3000);
+await standing(page);
 
 const { all, moments } = await page.evaluate(async () => {
-  const [{ G }, reg, { draw }, { MAPS, SOLID }, { emit }, { T }] = await Promise.all(['core/game', 'core/registry', 'render/renderer', 'data/maps', 'core/events', 'core/constants'].map((m) => import(`/src/${m}.js`)));
-  const ctx = document.querySelector('#game').getContext('2d'), rest = () => new Promise((ok) => setTimeout(ok)), P = CanvasRenderingContext2D.prototype, real = P.drawImage;
-  const spot = (m) => {
-    if (m.spawn) return m.spawn;
-    const g = m.grid, cx = g[0].length / 2, cy = g.length / 2; let best = null, bd = Infinity;
-    g.forEach((row, y) => [...row].forEach((c, x) => { const d = (x - cx) ** 2 + (y - cy) ** 2; if (!SOLID.has(c) && d < bd) { bd = d; best = { x, y }; } }));
-    return best || { x: 1, y: 1 };
-  };
-  const step = (dt = 1 / 60) => { reg.runUpdaters(dt); draw(ctx); };
-  const put = (map, time) => { const at = spot(MAPS[map]); Object.assign(G.S, { map, x: at.x * T + 8, y: at.y * T + 12, dir: 'down', time, hp: 100 }); };
+  const [{ G }, { emit }] = await Promise.all(['core/game', 'core/events'].map((m) => import(`/src/${m}.js`)));
+  const { maps, put, step } = window.stand, rest = () => new Promise((ok) => setTimeout(ok)), P = CanvasRenderingContext2D.prototype, real = P.drawImage;
   const [{ enterMine }, { sleep }, { setPieces }] = await Promise.all(['mine', 'days', 'catacombs'].map((m) => import(`/src/systems/${m}.js`)));
   const go = (map) => () => { put(map, 11 * 60); emit('map:changed', map); };
   const MOMENTS = {
@@ -86,7 +79,7 @@ const { all, moments } = await page.evaluate(async () => {
       return { mid: ms[n >> 1], p95: ms[Math.floor(n * 0.95)], worst: ms[n - 1], images };
     },
   };
-  return { all: Object.keys(MAPS).filter((id) => MAPS[id].grid?.length && id !== 'maze'), moments: Object.keys(MOMENTS) };
+  return { all: maps, moments: Object.keys(MOMENTS) };
 });
 const maps = has('all') ? all : (arg('maps', '') ? arg('maps').split(',') : USUAL).filter((m) => all.includes(m));
 
