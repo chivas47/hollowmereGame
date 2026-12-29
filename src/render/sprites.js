@@ -6,8 +6,6 @@ import { TURNS, TURN_STEPS } from '../data/furniture.js';
 import { A, TOP, hairSway } from './anchors.js';   // 181a
 import { r, blink } from './pixel.js';
 import { stamped } from './stamp.js';
-import { inSight } from './views.js';
-import { tileOfKey } from '../core/tilekey.js';
 import { pondFish, ROE_AT } from '../data/ponds.js';   // 343
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
@@ -17,11 +15,12 @@ import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf } from '../data/people.js';
-import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 import { MONSTERS as CREATURES } from '../data/monsters.js';   // 360
 
 const FERT_DOT = { booster: '#c9b68e', booster2: '#e9b44c', booster3: '#b98ae0', tonic: '#86b86a', tonic2: '#5fd36a', mulch: '#a0805a', mulch2: '#7a5a3a' };
+export const FERTS = Object.keys(FERT_DOT);
 export function drawSoil(c, X, Y, wet, fert) {
   r(c, X + 1, Y + 1, 14, 14, wet ? '#5a3b24' : '#8b5e3c');
   [4, 8, 12].forEach((o) => r(c, X + 2, Y + o, 12, 1, wet ? '#452c1a' : '#734c30'));
@@ -29,28 +28,6 @@ export function drawSoil(c, X, Y, wet, fert) {
 }
 export function drawFert(c, X, Y, fert) {
   if (fert) [[3, 2], [10, 6], [5, 10], [12, 13]].forEach(([a, b]) => r(c, X + a, Y + b, 1, 1, FERT_DOT[fert] || '#ffffff'));
-}
-
-// v86: a whole bed of tilled soil ("x,y" -> { w }) from the soil sheet, on the corners between tiles like the
-// terrain (render/tiles.js drawTerrain). False until the sheet has loaded: callers draw each tile with drawSoil.
-export function drawSoilBed(c, soil) {
-  const S = SOIL_SHEET, s = S.size;
-  if (!ready(S.sheet)) return false;
-  const img = sheet(S.sheet).img, corners = new Map();
-  for (const k of Object.keys(soil)) {
-    const [x, y] = tileOfKey(k);
-    if (!inSight(x * T - s, y * T - s, (x + 1) * T + s, (y + 1) * T + s)) continue;   // 307
-    for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) corners.set(cy * 4096 + cx, [cx, cy]);
-  }
-  [(x, y) => !!soil[`${x},${y}`], (x, y) => !!soil[`${x},${y}`]?.w].forEach((has, b) => {
-    for (const [x, y] of corners.values()) {
-      const i = has(x - 1, y - 1) + has(x, y - 1) * 2 + has(x - 1, y) * 4 + has(x, y) * 8;
-      if (!i) continue;
-      const v = i === 15 ? (x * 7 + y * 13) % 5 : -1, t = v < 0 ? i : v === 4 ? 15 : 16 + v;
-      c.drawImage(img, b * 4 * s + (t % 4) * s, Math.floor(t / 4) * s, s, s, x * s - s / 2, y * s - s / 2, s, s);
-    }
-  });
-  return true;
 }
 
 // Ripe art per crop shape (see data/crops.js).

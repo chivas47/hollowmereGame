@@ -14,7 +14,7 @@ import { FURNITURE } from '../data/furniture.js';
 import { playerPal, LOOKS } from '../data/profile.js';
 import { PATTERNS, GLASSES, EARRINGS, NECKLACES, DRESSES } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
-import { placeKey, parsePlaceKey } from './world.js';
+import { placeKey, placedHere } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { addItem } from './quality.js';
 import { an } from '../core/format.js';
@@ -133,5 +133,5 @@ addInteraction(USE.ownUse, ({ tx, ty, mapId }) => {
 });
 
 // The outfit on each mannequin, drawn over its stand.
-addEntities(() => (mapNow() !== 'house' ? [] : Object.entries(G.S.placed).filter(([k, p]) => p.kind === 'mannequin' && p.outfit && k.startsWith('house:'))
-  .map(([k, p]) => { const { x, y } = parsePlaceKey(k); return { y: (y + 1) * T - 2, shadow: casterOf('person', x * T + 8, y * T + 13), draw: (c) => drawPerson(c, x * T + 8, y * T + 13, 'down', false, 0, { ...outfitPal(G.S.profile, p.outfit), skin: '#d9c39a', hair: '#d9c39a' }) }; })));
+addEntities(() => (mapNow() !== 'house' ? [] : placedHere().filter(({ p }) => p.kind === 'mannequin' && p.outfit)
+  .map(({ p, x, y }) => { return { y: (y + 1) * T - 2, shadow: casterOf('person', x * T + 8, y * T + 13), draw: (c) => drawPerson(c, x * T + 8, y * T + 13, 'down', false, 0, { ...outfitPal(G.S.profile, p.outfit), skin: '#d9c39a', hair: '#d9c39a' }) }; })));

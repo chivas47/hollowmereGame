@@ -20,14 +20,14 @@ const tapNights = () => (has('tapper') ? 6 : TAP.every);   // v34: tapper
 import { farmPlan } from '../data/layouts.js';
 import { drawDebris, debrisLook, drawAlder, drawFence, drawGate, drawFloor, drawTap } from '../render/sprites.js';
 import { drawRock } from '../render/tiles.js';
-import { useEnergy, placeKey, parsePlaceKey } from './world.js';
+import { useEnergy, placeKey, placedHere } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { lean, shiftOf } from './wind.js';
 import { over } from '../render/seeThrough.js';
 import { drawOldTree } from '../render/woods.js';
 import { drawSwaying } from '../render/sway.js';
-import { inSight } from '../render/views.js';
+import { inSight, perView } from '../render/views.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { WIND, RUSTLE } from '../data/atmosphere.js';
@@ -310,13 +310,19 @@ addInteraction(USE.onTop, ({ tx, ty, mapId, item }) => {
 // ---- Drawing ----
 // What is built and in view (307: only that is gathered), of these kinds.
 function builtHere(kinds) {
-  const here = mapNow(), out = [];
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    const kind = PLACEABLES[p.kind].kind, at = parsePlaceKey(k);
-    if (at.map === here && kinds.includes(kind) && shows(at.x, at.y)) out.push({ p, kind, x: at.x, y: at.y });
+  const out = [];
+  for (const { p, x, y } of placedHere()) {
+    const kind = PLACEABLES[p.kind].kind;
+    if (kinds.includes(kind) && shows(x, y)) out.push({ p, kind, x, y });
   }
   return out;
 }
+// 364: the farm's clutter in view, or near enough to throw its shadow or lean into it: [{ x, y, d }].
+const debrisHere = perView(() => {
+  const out = [], all = mapNow() === 'farm' ? G.S.debris : null;
+  for (const k in all) { const [x, y] = tileOfKey(k); if (shows(x, y, 4, 4)) out.push({ x, y, d: all[k] }); }   // an alder is tall and its shadow long
+  return out;
+});
 const shows = (x, y, side = 1, up = 1) => inSight((x - side) * T, (y - up) * T, (x + 1 + side) * T, (y + 2) * T);
 const restOf = (kind, x, y, season) => `${kind}|${season}|${debrisLook(kind, x, y)}`;   // its picture standing still (render/sway.js)
 
@@ -325,9 +331,7 @@ addRustle((mapId, x, y) => mapId === 'farm' && G.S.debris?.[`${x},${y}`]?.kind =
 
 addLayer(9, (c) => {
   const { season } = today();
-  if (mapNow() === 'farm') for (const [k, d] of Object.entries(G.S.debris || {})) if (walkable(d)) {
-    const [x, y] = tileOfKey(k);
-    if (!shows(x, y)) continue;
+  for (const { x, y, d } of debrisHere()) if (walkable(d) && shows(x, y)) {
     const r = d.kind === 'grass' && rustleOf('farm', x, y);
     const draw = (g) => drawDebris(g, x * T, y * T, d.kind, season);
     if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw, restOf('grass', x, y, season));
@@ -371,10 +375,8 @@ addEntities(() => {
   }
   if (mapNow() !== 'farm') return out;
   const { season } = today(), bare = season === 'Winter';
-  for (const [k, d] of Object.entries(G.S.debris)) {
+  for (const { x, y, d } of debrisHere()) {
     if (walkable(d)) continue;
-    const [x, y] = tileOfKey(k);
-    if (!shows(x, y, 4, 4)) continue;   // an alder is tall and its shadow long
     const q = quarryRock(x, y, d.kind, season), tallRock = q && hasTallRock(q.look);
     const foot = tallRock ? DEBRIS_CASTERS.quarryrock : d.kind === 'alder' ? DEBRIS_CASTERS.alder[d.stage] : DEBRIS_CASTERS[d.kind];   // roadmap 179: its shadow
     out.push({ y: (y + 1) * T - 2, shadow: foot ? { x: x * T + 8, y: y * T + 14, w: foot.w, h: foot.h, a: 1 } : null, draw: d.kind === 'alder' ? (c) => tall(c, x, y, d.stage, (p) => { drawAlder(c, x * T, y * T, d.stage, season, p); if (d.tap) drawTap(c, x * T, y * T, d.tap.ready); })

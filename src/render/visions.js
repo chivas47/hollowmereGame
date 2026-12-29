@@ -3,15 +3,18 @@
 import { r } from './pixel.js';
 import { drawForageArt } from './sprites.js';
 
+let edges = null;
 // The edges of view v darken toward colour [r, g, b] at strength a (0 to 1); the middle stays clear.
 export function drawVignette(c, v, a, [cr, cg, cb]) {
-  const cx = v.x + v.w / 2, cy = v.y + v.h / 2, inner = Math.min(v.w, v.h) * 0.2, outer = Math.hypot(v.w, v.h) / 2;   // full strength at the corners
-  const g = c.createRadialGradient(cx, cy, inner, cx, cy, outer);
-  g.addColorStop(0, `rgba(${cr},${cg},${cb},0)`);
-  g.addColorStop(0.5, `rgba(${cr},${cg},${cb},${(a * 0.4).toFixed(3)})`);
-  g.addColorStop(0.8, `rgba(${cr},${cg},${cb},${(a * 0.8).toFixed(3)})`);
-  g.addColorStop(1, `rgba(${cr},${cg},${cb},${a.toFixed(3)})`);
-  c.save(); c.fillStyle = g; c.fillRect(v.x, v.y, v.w, v.h); c.restore();
+  const w = Math.ceil(v.w), h = Math.ceil(v.h), key = `${w}x${h}|${cr},${cg},${cb}`;
+  if (edges?.key !== key) {   // 364: painted once at full strength, laid on as strong as it is now
+    const cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = cv.getContext('2d');
+    const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.hypot(w, h) / 2);   // full strength at the corners
+    for (const [at, k] of [[0, 0], [0.5, 0.4], [0.8, 0.8], [1, 1]]) g.addColorStop(at, `rgba(${cr},${cg},${cb},${k})`);
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    edges = { key, cv };
+  }
+  c.save(); c.globalAlpha *= a; c.drawImage(edges.cv, v.x, v.y); c.restore();
 }
 
 // The colour going out of the world: a grey laid over with the saturation blend, k (0 to 1) of the way to grey.

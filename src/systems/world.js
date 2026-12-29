@@ -8,6 +8,7 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { slotKind } from '../data/hotbar.js';
 import { settle } from '../core/landing.js';
 import { TILE } from '../data/tiles.js';
+import { perView } from '../render/views.js';
 
 export const currentMap = () => MAPS[mapNow()];
 
@@ -153,6 +154,15 @@ export const parsePlaceKey = kept((k) => {   // 307: worked out once a key
   const i = k.indexOf(':'), [x, y] = k.slice(i + 1).split(',').map(Number);
   return { map: i < 0 ? 'farm' : k.slice(0, i), x, y };
 });
+
+// 364: what is placed on a map: [{ k (its key), p, map, x, y }], in the order it was placed. placedHere(): on the map being
+// drawn, gathered once a view (render/views.js perView): whoever draws or lights placed things reads this list.
+export function placedOn(mapId, placed = G.S.placed) {
+  const out = [];
+  for (const k in placed) { const at = parsePlaceKey(k); if (at.map === mapId) out.push({ k, p: placed[k], map: at.map, x: at.x, y: at.y }); }
+  return out;
+}
+export const placedHere = perView(() => placedOn(mapNow()));
 
 export function useEnergy(n) {
   if (G.S.toolEnch?.[slotKind(me())] === 'efficient') return true;   // v39: an efficient tool uses no energy

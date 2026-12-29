@@ -53,11 +53,23 @@ export function visible() {
   return { x: v.cam, y: v.camY, w: v.w, h: v.h };
 }
 
+// 364: what several systems ask while a view draws (what is placed on its map, what clutter is in sight), worked out by the
+// first and shared by the rest. Kept for that one drawing only (each view of each frame is a new one: render/renderer.js),
+// so nothing has to say when it changed and it is never out of date. Outside a drawing it is worked out at each call.
+export function perView(fn) {
+  let of = null, value;
+  return () => {
+    if (!G.drawing) return fn();
+    if (of !== G.drawing) { value = fn(); of = G.drawing; }
+    return value;
+  };
+}
+
 // 307: whether a box (world px) shows in the view being drawn. Whatever a map holds many of (people, clutter, grass, water)
 // asks this before it is gathered or drawn, so a large map costs what is on screen, not what is on the map.
 export function inSight(x0, y0, x1, y1) {
-  const v = visible();
-  return x1 > v.x && x0 < v.x + v.w && y1 > v.y && y0 < v.y + v.h;
+  const v = G.drawing || views()[0];
+  return x1 > v.cam && x0 < v.cam + v.w && y1 > v.camY && y0 < v.camY + v.h;
 }
 
 // A world point seen in view v, as a fraction of the screen (0 to 1 across and down), or null outside that view.

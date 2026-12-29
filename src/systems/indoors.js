@@ -20,7 +20,7 @@ import { drawPiece } from '../render/interiors.js';
 import { pictured } from '../render/roomPictures.js';
 import { lightAt } from './lighting.js';
 import { placedLights } from './placeables.js';
-import { parsePlaceKey } from './world.js';
+import { placedHere } from './world.js';
 
 const indoors = () => MAPS[mapNow()]?.base === 'house';
 // Where its door leads: a cottage's lane, a shop's street, the farm. The Oasis and the casino open onto the dunes.
@@ -38,10 +38,7 @@ function lightsHere() {
     add(shapeOf(p.k), (p.x + p.w / 2) * T, (p.y + p.h / 2) * T + (p.wall ? T / 2 : 0));
     topRows(p).forEach((row, j) => row.forEach((k, i) => add(k, (p.x + ((i + 0.5) * p.w) / row.length) * T, p.y * T + 4 + j * 11)));
   }
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    const at = parsePlaceKey(k);
-    if (at.map === mapNow() && FURNITURE[p.kind]) add(FURNITURE[p.kind].shape, at.x * T + T / 2, at.y * T + T / 2);
-  }
+  for (const { p, x, y } of placedHere()) if (FURNITURE[p.kind]) add(FURNITURE[p.kind].shape, x * T + T / 2, y * T + T / 2);
   for (const l of placedLights()) add(l.fire ? 'ember' : 'lantern', l.x, l.y);   // 298: a lantern or a machine's fire
   return out;
 }

@@ -26,6 +26,23 @@ export function falloff(shape, rgb = '0,0,0') {
   return s;
 }
 
+// 364: the same falloff at one size, d px across, for a light that keeps its size (most do): laid on whole pixels it is
+// copied, where stretching the sprite above weighs four of its pixels for each it lays, for every lamp, every frame.
+const sized = new Map(), SIZES = 48;   // least recently used first
+function falloffAt(shape, rgb, d) {
+  const key = `${d}|${rgb}|${shape.join(';')}`;
+  let s = sized.get(key);
+  if (s) sized.delete(key);
+  else {
+    s = canvas(d, d);
+    const x = s.getContext('2d');
+    x.imageSmoothingEnabled = true; x.drawImage(falloff(shape, rgb), 0, 0, d, d);
+    if (sized.size >= SIZES) sized.delete(sized.keys().next().value);
+  }
+  sized.set(key, s);
+  return s;
+}
+
 // Canvases kept between frames, by name (a view's shade, the smoke's veil), sized to the view.
 // The context comes back drawing in world px; the caller clears what it will use.
 const kept = new Map();
@@ -153,6 +170,7 @@ function put(x, L, which, a, k) {
     return;
   }
   if (L.field) return drawCells(x, L, shape, rgb, r, L.field);
+  if (k === 1 && !L.wobble) { const d = Math.round(r * 2); x.drawImage(falloffAt(shape, rgb, d), Math.round(L.x - r), Math.round(L.y - r)); return; }
   x.drawImage(falloff(shape, rgb), L.x - r, L.y - r, r * 2, r * 2);
 }
 

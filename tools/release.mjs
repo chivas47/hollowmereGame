@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // What the page loads: the page, its stylesheet, the install manifest, the offline worker, the code and the art.
 export const INCLUDE = ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'precache.json', 'src', 'assets'];
+const TOOLS_ONLY = new Set(['assets/audio/placeholders.json']);   // 363: read by tools/audio_status.mjs, never by the game
 export const MAX_FILES = 1000;              // itch: an HTML game's zip may hold at most 1,000 files
 export const MAX_BYTES = 500 * 1024 * 1024; // itch: 500 MB unpacked
 
@@ -26,7 +27,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true })
 // Every file that goes in the zip, as paths relative to the repo root with forward slashes, sorted.
 export function releaseFiles(root = ROOT) {
   return INCLUDE.flatMap((p) => (statSync(join(root, p)).isDirectory() ? walk(join(root, p)) : [join(root, p)]))
-    .map((f) => relative(root, f).split(sep).join('/')).sort();
+    .map((f) => relative(root, f).split(sep).join('/')).filter((f) => !TOOLS_ONLY.has(f)).sort();
 }
 
 // A plain zip (deflate, no extras) so the tool needs nothing installed.

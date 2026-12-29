@@ -154,6 +154,7 @@ on('watered', ({ map, x, y }) => perks.set(`${map}:${x},${y}`, 0));
 on('map:changed', () => perks.clear());
 // How many pixels the crop on a tile is lifted right now (0 when it was not just watered).
 export function perkLift(map, x, y) {
+  if (!perks.size) return 0;
   const t = perks.get(`${map}:${x},${y}`);
   return t === undefined || t > PERK.dur ? 0 : Math.round(Math.sin(t / PERK.dur * Math.PI) * PERK.lift);
 }
