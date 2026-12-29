@@ -15,10 +15,11 @@ import { tileRoll } from '../data/caveMood.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
 import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
-import { MONSTER_FULL, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
+import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf } from '../data/people.js';
 import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, SOIL_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
+import { MONSTERS as CREATURES } from '../data/monsters.js';   // 360
 
 const FERT_DOT = { booster: '#c9b68e', booster2: '#e9b44c', booster3: '#b98ae0', tonic: '#86b86a', tonic2: '#5fd36a', mulch: '#a0805a', mulch2: '#7a5a3a' };
 export function drawSoil(c, X, Y, wet, fert) {
@@ -691,15 +692,23 @@ function lineOf(color) {
 // 186c: a full-colour shape's outline (its line band, white) in the ramp's outline tone of its colour, as people's are.
 const FULL_SHAPES = new Set(MONSTER_FULL);
 const outlineOf = (color) => { const [r, g, b] = ramp(color)[105]; return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`; };
-function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false, lean = 0) {
-  const M = MONSTERS, k = M.kinds[kind];
-  if (!k || !ready(M.sheet)) return false;
-  const x = Math.round(px), base = Math.round(py), shape = k.shape || kind;   // v228: kinds sharing a shape
+// 360: a painted shape is drawn in its own colours. Another colour than the creature's own is a sign (a charger's red
+// wind-up, a spitter's glow) and washes over it, as a blow's white does.
+const PAINTED_SHAPES = new Set(MONSTER_PAINTED);
+export function monsterLayers(kind, color, hurt, painted = PAINTED_SHAPES) {
+  const k = MONSTERS.kinds[kind], shape = k.shape || kind;   // v228: kinds sharing a shape
+  if (painted.has(shape)) { const own = CREATURES[kind]?.color; return [[`${shape}.paint`, hurt ? '#ffffff' : own && color !== own ? color : null]]; }
   const layers = [[`${shape}.body`, hurt ? '#ffffff' : color]];
   if (k.glow) layers.push([`${shape}.glow`, hurt ? '#ffffff' : k.glow]);
   const line = hurt ? LINE_HURT : k.rim || (FULL_SHAPES.has(shape) ? outlineOf(color) : lineOf(color));   // 186c: a full-colour shape's own outline tone
   layers.push([`${shape}.line`, line], [`${shape}.ink`, null]);   // v265: the outline
-  const src = tinted(M.sheet, M.layers, layers, M.size);
+  return layers;
+}
+function sheetMonster(c, px, py, kind, color, hurt, f, lift, flip = false, lean = 0) {
+  const M = MONSTERS, k = M.kinds[kind];
+  if (!k || !ready(M.sheet)) return false;
+  const x = Math.round(px), base = Math.round(py), shape = k.shape || kind;
+  const src = tinted(M.sheet, M.layers, monsterLayers(kind, color, hurt), M.size);
   const put = () => leaning(c, src, f, M.size, x + M.origin[0], base + M.origin[1] - lift, lean, MONSTER_ART[shape].top);
   if (!flip) put();
   else { c.save(); c.translate(x * 2, 0); c.scale(-1, 1); put(); c.restore(); }   // v228: facing left

@@ -3,11 +3,11 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, MONSTERS } from '../data/sprites.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
-import { MONSTER_FULL, MONSTER_SHEET } from '../data/monsterSheet.js';
+import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET, STATUE_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
 import { unpack, unpackAhead, compose, plain } from './bands.js';
@@ -16,6 +16,7 @@ import { unpack, unpackAhead, compose, plain } from './bands.js';
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
 const MONSTER_BODIES = new Set(MONSTER_FULL.flatMap((s) => [`${s}.body`, `${s}.glow`]));   // 186a: full-colour monster shapes' bodies, the same way; 186b: and glows
+const MONSTER_PAINT = new Set(MONSTER_PAINTED.map((s) => `${s}.paint`));   // 360: painted ones keep their colours; a colour given washes over them (a blow, a wind-up)
 const SOFT = /\|(skin|shirt|sleeve|acc|pants|hat|band)$/;   // 251: cloth as skin: a cream cardigan shaded orange, a pale blue coat royal blue
 function rampBand(t, colour, w, h, full, soft) {   // 185b: soft for skin (render/ramp.js)
   const d = t.getImageData(0, 0, w, h), px = d.data;
@@ -198,7 +199,9 @@ export function tinted(name, layerNames, layers, size) {
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, size);
     t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);
     if (colour && name === 'monsters' && MONSTER_BODIES.has(layer) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, true, true);   // 186a; 186e: soft, as skin (185b): a pale bone or ghost does not shade red
-    else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), SOFT.test(layer));
+    else if (colour && name === 'monsters' && MONSTER_PAINT.has(layer)) {
+      t.globalCompositeOperation = 'source-atop'; t.globalAlpha = MONSTERS.wash; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size); t.globalAlpha = 1;
+    } else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), SOFT.test(layer));
     else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);

@@ -8,14 +8,18 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 def files(root): return {os.path.join(d, n)[len(root):]: open(os.path.join(d, n), 'rb').read() for t in ('art', 'assets/sprites', 'src/data') for d, _, ns in os.walk(os.path.join(root, t)) for n in ns}
 
-def case(name, edit, works, says='', script='build_art.py', args=()):
+def case(name, edit, works, says='', script='build_art.py', args=(), picture=None, then=()):
     with tempfile.TemporaryDirectory() as tmp:
         for d in ('art', 'assets', 'src', 'tools'): shutil.copytree(f'{ROOT}/{d}', f'{tmp}/{d}', ignore=shutil.ignore_patterns('node_modules', '__pycache__', '*.ogg', '*.mp3', '*.wav'))
         for f in ('index.html', 'styles.css', 'manifest.webmanifest', 'precache.json', 'sw.js'): shutil.copy(f'{ROOT}/{f}', tmp)
         for path, change in edit.items():
             im = Image.open(f'{tmp}/{path}').convert('RGBA'); im = change(im) or im; im.save(f'{tmp}/{path}')
+        if picture: picture(tmp).save(f'{tmp}/painting.jpg', quality=88)   # 360: what a painter brings
         before = files(tmp)
         r = subprocess.run([sys.executable, f'tools/sprites/{script}', *args], cwd=tmp, capture_output=True, text=True); out = r.stdout + r.stderr
+        for more in then if r.returncode == 0 else ():   # what is run after it must work as well
+            r = subprocess.run([sys.executable, f'tools/sprites/{more}'], cwd=tmp, capture_output=True, text=True); out += r.stdout + r.stderr
+            if r.returncode: break
         after, bad = files(tmp), []
         if (r.returncode == 0) != works: bad.append('worked' if not works else 'failed')
         if says not in out: bad.append(f'did not say "{says}"')
@@ -48,6 +52,14 @@ PERSON, BOSS, HOUSE, CLEAR = 'art/person3/', 'art/guardians/', 'art/buildings/co
 named = lambda d, end: sorted(f[:-len(end)] for f in os.listdir(f'{ROOT}/{d}') if f.endswith(end))
 FITTED = named(BOSS + 'source', '.json')   # the guardians, each fitted from a painting
 FW = 96   # a cottage's frame
+def poses(shape, back=(253, 3, 250), apart=1, k=13):   # 360: a creature's own four frames blown up as a painting of it, not quite evenly
+    def f(tmp):
+        strip = Image.open(f'{tmp}/art/monsters3/{shape}.png').convert('RGBA'); out = Image.new('RGB', (1344, 756), back)
+        for i in range(4):
+            n = round(24 * k * (1, 1.02, 0.98, 1.01)[i]); im = strip.crop((i * 24, 0, i * 24 + 24, 24)).resize((n, n), Image.NEAREST)
+            out.paste(im, (672 + round((i % 2 * 2 - 1) * 336 * apart) - n // 2 + i * 5, 378 + (i // 2 * 2 - 1) * 189 - n // 2 - i * 3), im)
+        return out
+    return f
 CASES = [
     ('nothing changed', {}, True, 'Nothing needed rebuilding'),
     ('the farmer a shade warmer', {PERSON + 'body.png': shade}, True, 'Rebuilt'),
@@ -76,6 +88,13 @@ CASES = [
     ('the landmarks repainted, then their draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('gate', 'ruins', 'ribs', 'sisters', 'wagon')}, True, 'kept assets/sprites/dunes-gate.png', 'dunes_marks.py'),   # 273
     ('the vault repainted, then its draft run', {f'assets/sprites/dunes-{k}.png': shade for k in ('vault', 'sun')}, True, 'kept assets/sprites/dunes-sun.png', 'dunes_vault.py'),   # 278
     *((f'the {k} repainted, then fitted again', {f'{BOSS}{k}.png': shade}, True, f'kept {BOSS}{k}.png', 'guardian_fit.py', (k,)) for k in FITTED[:1]),
+    # 360: creatures from paintings
+    ('a creature painted', {}, True, 'Rebuilt', 'monster_fit.py', ('boar', 'painting.jpg'), poses('boar'), ('build_art.py', 'check_art.py')),
+    ('the slime painted, still coloured by floor', {}, True, 'Rebuilt', 'monster_fit.py', ('slime', 'painting.jpg'), poses('slime'), ('build_art.py', 'check_art.py')),
+    ('a flying creature painted on green', {}, True, 'Rebuilt', 'monster_fit.py', ('bat', 'painting.jpg'), poses('bat', (4, 250, 6)), ('build_art.py', 'check_art.py')),
+    ('a creature painted on a white ground', {}, False, 'not plain magenta or green', 'monster_fit.py', ('boar', 'painting.jpg'), poses('boar', (250, 250, 250))),
+    ('a creature whose poses touch', {}, False, 'two poses touch', 'monster_fit.py', ('boar', 'painting.jpg'), poses('boar', apart=0.42)),
+    ('a creature nobody knows', {}, False, 'no creature is called pig', 'monster_fit.py', ('pig', 'painting.jpg'), poses('boar')),
 ]
 
 if __name__ == '__main__':

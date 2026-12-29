@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { MONSTER_LAYERS, MONSTER_FULL, MONSTER_ART } from '../src/data/monsterSheet.js';
+import { MONSTER_LAYERS, MONSTER_FULL, MONSTER_PAINTED, MONSTER_ART } from '../src/data/monsterSheet.js';
 import { PERSON3 as PERSON } from '../src/data/personSheet3.js';
 
 const size = (path) => { const b = readFileSync(path); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };   // PNG IHDR
@@ -17,7 +17,7 @@ test('every monster shape has its art, a strip of 24 px frames as long as the ga
     .filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4));
   const keyed = names('art/monsters'), full = names('art/monsters3');   // 186a: full-colour shapes in art/monsters3/
   assert.deepEqual([...keyed, ...full].sort(), [...shapes].sort(), 'each shape drawn once, in one of the two folders');
-  assert.deepEqual(full.sort(), [...MONSTER_FULL].sort(), 'the sheet knows which shapes are full colour');
+  assert.deepEqual(full.sort(), [...MONSTER_FULL, ...MONSTER_PAINTED].sort(), 'the sheet knows which shapes are full colour');
   for (const s of shapes) assert.deepEqual(size(`art/${full.includes(s) ? 'monsters3' : 'monsters'}/${s}.png`), [24 * MONSTER_ART[s].frames, 24], s);
 });
 
