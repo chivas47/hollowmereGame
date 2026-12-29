@@ -1,13 +1,14 @@
-// The Drowned Regent calls a wall of water across the hall with one gap in it. A drowned bell rung while the tide is up
-// breaks the tide, and the Regent with it wherever it stands; otherwise it is only thrown by a bell close by.
+// The Drowned Regent calls a wall of water across the hall with one gap in it. 357: one great
+// bell stands at the far end, and the tide rises there, so the way to it is through the gap. Rung while the water rolls it
+// breaks the tide, and the Regent with it wherever it stands; otherwise the Regent is only thrown by it from close by.
 import { emit, notify } from '../../core/events.js';
 import { defineLair, mark, marks, throwOpen, hold, volley, roomOf, liftAll, mid, dist } from '../lairKit.js';
 import { ring } from '../animation.js';
 
-const tide = (F) => marks.some((k) => k.F === F && k.look === 'tide');
+const tide = (F, rolling) => marks.some((k) => k.F === F && k.look === 'tide' && k.down === rolling);
 defineLair('drownedregent', {
   attack(F, f) {
-    const M = F.D.move, box = roomOf(F.map).box, far = f.x > (box[0] + box[2]) / 2;   // it comes from the far side of you, and the next from the other
+    const M = F.D.move, box = roomOf(F.map).box, half = (box[0] + box[2]) / 2, bell = F.pieces[0], far = bell ? mid(bell).x < half : f.x > half;   // from the bell's end (from the far side of you, where there is none), and the next from the other
     volley(F, M.walls || 1, 2.8, (i) => this.wall(F, i % 2 ? !far : far));
   },
   wall(F, right) {
@@ -21,11 +22,11 @@ defineLair('drownedregent', {
     } });
   },
   use(F, p) {
-    const P = F.D.piece, at = mid(p), up = tide(F);
+    const P = F.D.piece, at = mid(p), up = tide(F, true);
     emit('sfx', 'chime'); ring(at.x, at.y - 6, '#8ae0d0', up ? 160 : P.r, 0.6);
     if (up) { throwOpen(F, P.broken); return true; }
     if (dist(F.m, at) <= P.r) { throwOpen(F, P.open); return true; }
-    notify('The bell tolls, dull with water. The Regent is too far off to feel it, and there is no tide to break.');
+    notify(tide(F, false) ? 'The bell is full of water. Ring it once the tide has left it and is on its way down the hall.' : 'The bell tolls, dull with water. The Regent is too far off to feel it, and there is no tide to break.');
     return false;
   },
   opened(F) { liftAll(F, (k) => k.look === 'tide'); },
