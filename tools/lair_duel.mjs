@@ -96,9 +96,7 @@ function fight(kind, work) {
   function working() {
     if (!work || !F || K.isOpen(F)) return false;
     const P = F.D.piece, near = (p) => Math.hypot(p.x * T - S.x, p.y * T - S.y);
-    if (P.seal && chosen && K.ready(chosen) && K.dist(K.mid(chosen), m) > 34) { /* it is still on its way over */ }
-    else if (P.seal) chosen = F.pieces.filter(K.ready).sort((a, b) => K.dist(K.mid(b), m) - K.dist(K.mid(a), m))[0];   // the winch across the seal from it, so it walks over
-    else if (!chosen || !K.ready(chosen)) chosen = F.pieces.filter(K.ready).sort((a, b) => near(a) - near(b))[0];
+    if (!chosen || !K.ready(chosen)) chosen = F.pieces.filter(K.ready).sort((a, b) => near(a) - near(b))[0];
     if (!chosen) return false;
     const p = chosen, c = K.mid(p), by = Math.hypot(m.x - c.x, m.y - c.y);
     if (P.flat) {   // past the plate until it comes near, then over it
@@ -111,7 +109,7 @@ function fight(kind, work) {
     if (kind === 'prismgolem') { if (F.next > 1.5 && !F.own.aim) return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 17, c.y + 2 + Math.sin(a) * 17, true); return true; }
     if (kind === 'rimehorn') { if (m.cs === 'recover' || m.cs === 'dazed') return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 20, c.y + 2 + Math.sin(a) * 20); return true; }
     const s = beside(p), there = Math.hypot(s.x - S.x, s.y - S.y) < 5;
-    const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? K.dist(m, P.seal) < P.seal.r - 6 : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide' && k.down) || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
+    const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? F.own.chain || F.pieces.every(K.ready) : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide' && k.down) || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
     if (kind === 'boneabbot' && there && by < 70) { use(p); return true; }
     if (there && now && !untouchable(m)) { use(p); flee = ['rootgnawer', 'thornback'].includes(kind) ? 0.9 : 0; return true; }
     if (there && gap(m) < 22) return false;   // it is on you: fight where you stand

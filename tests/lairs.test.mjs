@@ -18,7 +18,7 @@ import { bossFight } from '../src/systems/bossFights.js';
 import { lairOf, marks, isOpen, throwOpen, inside, mid } from '../src/systems/lairKit.js';
 import { has } from '../src/systems/status/index.js';
 import { enterMine } from '../src/systems/mine.js';
-import { placePlayer } from '../src/systems/world.js';
+import { placePlayer, blocked, CREATURE_BOX } from '../src/systems/world.js';
 import { emit } from '../src/core/events.js';
 import { blowFrom } from '../src/render/guardianArt.js';
 import { LOOKS, pieceFrame, chainLinks, spans } from '../src/render/lairArt.js';
@@ -138,7 +138,7 @@ const WORK = {
   tombking(F, p) { const c = mid(p); at(p.x, p.y); run(0.05); at(12, 13); pin(F, c.x + 5, c.y); run(1); },
   drownedregent(F, p) { F.next = 0; run(0.1); pin(F, 6 * T, 7 * T); assert.ok(!use(F, p) || p.rest === 0, 'full of water while the tide gathers'); assert.ok(!isOpen(F)); run(F.D.move.warn + 0.3); assert.ok(use(F, p)); run(0.05); assert.ok(!marks.some((k) => k.look === 'tide'), 'the tide is broken'); },
   thornback(F, p) { const c = mid(p); pin(F, c.x + 20, c.y); use(F, p); run(1); },
-  gravewarden(F, p) { const S = F.D.piece.seal; pin(F, 36 * T, 8 * T); use(F, p); assert.ok(!isOpen(F) && p.rest === 0, 'an empty seal costs nothing'); pin(F, S.x, S.y); use(F, p); run(0.05); },
+  gravewarden(F, p) { use(F, p); run(1); assert.ok(!isOpen(F), 'one chain is not enough'); use(F, F.pieces.find((q) => q !== p)); run(0.05); },
 };
 test('each room throws its own guardian open, then rests and comes back', () => {
   for (const k of BOSSES) {
@@ -160,8 +160,8 @@ test('each room throws its own guardian open, then rests and comes back', () => 
 
 // 355: a tester found the rooms alike: four things to use at the corners of a box. Where a room's pieces stand, by which
 // third of the room they take up they are in, across and down, is its own. ALIKE: those still to be changed (docs/ROADMAP.md
-// 358 and 359); take a room off as it is, and never add one.
-const ALIKE = ['rimehorn', 'prismgolem', 'gravewarden'];
+// 359); take a room off as it is, and never add one.
+const ALIKE = ['rimehorn', 'prismgolem'];
 const layoutOf = (at) => {
   const third = (i) => { const v = at.map((p) => p[i]), lo = Math.min(...v), wide = Math.max(...v) - lo + 1; return (n) => Math.floor(((n - lo) / wide) * 3); }, a = third(0), b = third(1);
   return at.map(([x, y]) => `${a(x)}${b(y)}`).sort().join(' ');
@@ -215,6 +215,26 @@ test('the light keeps the Abbot\'s dead down; elsewhere they get up once', () =>
   assert.equal(up.length, 1);
   hitMonster(up[0], 1e9); run(F.D.move.again + 0.3);
   assert.equal(slimes.filter((m) => m !== F.m).length, 0, 'not twice');
+});
+
+// 358: the two winches.
+test('one winch drags the Gravewarden part of the way and its chain slips in time; both bind it on the seal, wherever it stood', () => {
+  const chains = () => marks.filter((k) => k.look === 'chain').length;
+  const spots = []; lair('gravewarden');
+  for (let y = 4; y <= 14; y++) for (let x = 34; x <= 49; x++) if (!blocked(x * T + 8, y * T + 8, CREATURE_BOX, 'crypt')) spots.push([x, y]);
+  assert.ok(spots.length > 80);
+  const stuck = [], F = lair('gravewarden'), [a, b] = F.pieces, P = F.D.piece, S = P.seal, off = () => Math.hypot(F.m.x - S.x, F.m.y - S.y);
+  assert.ok(Math.hypot(b.x - a.x, b.y - a.y) * T / 62 < P.grip * 0.5, 'time to cross to the other, twice over');
+  at(42, 13);
+  for (const [x, y] of spots) {
+    pin(F, x * T + 8, y * T + 8); const far = off();
+    use(F, a); run(1.2, 1 / 30); if (far > S.r && Math.hypot(F.m.x - x * T - 8, F.m.y - y * T - 8) < 12) stuck.push(`${x},${y} at first`); assert.equal(chains(), 1);
+    use(F, b); run(2.1, 1 / 30); assert.ok(isOpen(F)); assert.equal(chains(), 2); if (off() > S.r) stuck.push(`${x},${y}`);
+    run(P.rest + 0.5, 0.25); F.m.hp = F.m.maxHp;
+  }
+  assert.deepEqual(stuck, [], 'bound on the seal, wherever it stood');
+  use(F, a); run(P.grip + 0.1);
+  assert.equal(chains(), 0, 'it slips'); assert.ok(!isOpen(F) && a.rest <= P.slip); run(P.slip + 0.1); assert.equal(a.rest, 0, 'and can soon be hauled again');
 });
 
 // 357: the one bell.
@@ -375,7 +395,7 @@ test('the air thickens with the mood and is gone with it', () => {
 });
 
 test('the chains hold the dead with the Gravewarden, those it raises meanwhile too; four rooms leave time to get clear', () => {
-  const F = lair('gravewarden'), S = F.D.piece.seal; pin(F, S.x, S.y); use(F, F.pieces[0]); run(0.05);
+  const F = lair('gravewarden'), S = F.D.piece.seal; pin(F, S.x, S.y); use(F, F.pieces[0]); run(0.1); use(F, F.pieces[1]); run(0.05);
   wound(F, 0.6); run(0.1);   // it calls while it is held
   const dead = slimes.filter((o) => o !== F.m); assert.ok(dead.length && dead.every((o) => has(o, 'lairopen')), 'all held');
   run(F.D.piece.open + 0.1); assert.ok(!isOpen(F) && slimes.every((o) => !has(o, 'lairopen')), 'and let go with it');
