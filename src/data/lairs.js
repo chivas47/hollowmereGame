@@ -12,7 +12,6 @@
 //   at          the tiles they stand on; map: only for a lair that is part of a map always there (not a mine floor)
 //   flat        you walk over it (a plate); the others are solid
 //   open        seconds the boss stands open when it works; rest: seconds until the piece can be used again
-//   shared      one use rests them all
 //   loose       355: they do not stand in set places: at is only where the first ones are, and the module lets more down
 //               as the fight goes (systems/lairKit.js letDown). A used one is gone for good after rest. most: how many
 //               stand at once (the one furthest from any farmer goes to make room); near: tiles from where it was
@@ -130,10 +129,10 @@ export const LAIRS = {
   },
   gravewarden: {
     title: 'It lets nothing leave', last: 'The way out is open.',
-    goal: 'haul a chain while the Warden stands on the seal',
-    tip: 'Graves open under your feet, three in a row: keep walking. Lead it across the seal in the middle of the apse and haul on a winch, and the old chains take hold of it.',
+    goal: 'haul one winch, then the other before the chain slips',
+    tip: 'Graves open under your feet, three in a row: keep walking. Haul on a winch and one old chain takes hold of it. Cross the apse and haul on the other before the first slips: together they drag it onto the seal and bind it.',
     move: { first: 4, every: 5.5, warn: 0.8, dmg: 1, r: 15, graves: 3, apart: 0.45, cast: 0.6 },
-    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 7], [46, 7], [38, 13], [45, 13]], open: 6, reel: 2, binds: true, rest: 13, shared: true, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 52 } },
+    piece: { name: 'chain winch', verb: 'Haul on', map: 'crypt', at: [[37, 8], [46, 8]], open: 6, reel: 2, binds: true, rest: 13, grip: 8, slip: 2, first: 0.5, pull: 120, seal: { x: 42 * 16, y: 9 * 16 + 8, r: 52 } },
     stages: [{ move: { graves: 4 }, hint: 'four graves in a row' }, { move: { graves: 3, flank: 38 }, hint: 'graves open on both sides of you too' }],
     mood: { rgb: '110,210,150', enter: 'dig', end: 'fade', stuff: ['#4a4030', '#8a8078', '#96dcaa'], air: { colors: ['#96dcaa', '#c8f0d0', '#5a9a72'], way: 'rise' } },
   },

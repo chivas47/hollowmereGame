@@ -123,7 +123,7 @@ export function due(F, dt, raging) {
 export const volley = (F, n, gap, fn) => { fn(0); for (let i = 1; i < n; i++) later(F, i * gap, () => fn(i)); };
 
 // ---- the room's pieces ----
-export const spend = (F, p) => { for (const q of F.D.piece.shared ? F.pieces : [p]) q.rest = F.D.piece.rest; };
+export const spend = (F, p) => { p.rest = F.D.piece.rest; };
 export const ready = (p) => p.rest <= 0;
 
 // 355: pieces that come and go while it is fought (data/lairs.js piece.loose). setPiece stands one on a tile and minds what
