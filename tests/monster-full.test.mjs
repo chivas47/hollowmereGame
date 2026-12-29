@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { png } from './png.mjs';
-import { MONSTER_LAYERS, MONSTER_FULL } from '../src/data/monsterSheet.js';
+import { MONSTER_LAYERS, MONSTER_FULL, MONSTER_PAINTED } from '../src/data/monsterSheet.js';
 
 const sheet = png('assets/sprites/monsters.png'), S = 24;
 const band = (name) => {   // the band's opaque pixels over its four frames, as [r, g, b]
@@ -18,7 +18,7 @@ const band = (name) => {   // the band's opaque pixels over its four frames, as 
 
 test('every monster is drawn in full colour (186f: the last of them)', () => {
   const shapes = [...new Set(MONSTER_LAYERS.map((l) => l.split('.')[0]))];
-  assert.deepEqual(shapes.filter((s) => !MONSTER_FULL.includes(s)), []);
+  assert.deepEqual(shapes.filter((s) => ![...MONSTER_FULL, ...MONSTER_PAINTED].includes(s)), []);
 });
 
 test('a full-colour shape has its body and glow as greys (its colour at 204) and its outline on the line band', () => {
@@ -35,5 +35,21 @@ test('a full-colour shape has its body and glow as greys (its colour at 204) and
     const line = band(`${s}.line`);
     assert.ok(line.length > 8 && line.every(([r, g, b]) => r === 255 && g === 255 && b === 255), `${s} has its outline on the line band`);
   }
-  assert.ok(MONSTER_LAYERS.includes('emberslime.glow'), 'the ember slime keeps its sparks');
+  if (!MONSTER_PAINTED.includes('emberslime')) assert.ok(MONSTER_LAYERS.includes('emberslime.glow'), 'the ember slime keeps its sparks');
+});
+
+// 360: a creature fitted from a painting (tools/sprites/monster_fit.py) is one band in its own colours. The game used to
+// show a blow and a wind-up by recolouring the body, so those must still be seen on it.
+test('a painted shape is one band; the slime, whose colour goes by floor, is never one', () => {
+  for (const s of MONSTER_PAINTED) assert.deepEqual(MONSTER_LAYERS.filter((l) => l.startsWith(`${s}.`)), [`${s}.paint`], s);
+  assert.ok(!MONSTER_PAINTED.includes('slime'));
+});
+test('a painted creature keeps its colours, and still turns white when struck and red before it charges', async () => {
+  const { monsterLayers } = await import('../src/render/sprites.js'), { MONSTERS } = await import('../src/data/monsters.js');
+  const painted = new Set(['boar', 'crabrock']), own = MONSTERS.boar.color;
+  assert.deepEqual(monsterLayers('boar', own, false, painted), [['boar.paint', null]]);
+  assert.deepEqual(monsterLayers('boar', '#e2584a', false, painted), [['boar.paint', '#e2584a']], 'the wind-up');
+  assert.deepEqual(monsterLayers('boar', own, true, painted), [['boar.paint', '#ffffff']], 'a blow');
+  assert.deepEqual(monsterLayers('crabrock', '#8a8580', false, painted), [['crabrock.paint', null]], 'a disguise is no creature of its own');
+  assert.equal(monsterLayers('boar', own, false, new Set())[0][0], 'boar.body', 'one not painted is coloured as before');
 });

@@ -25,6 +25,11 @@ TONE = {'B': ('body', 255), 'b': ('body', 205), 'c': ('body', 160), 'x': ('body'
 SHINE = (255, 255, 255, 130)
 FULL_ART = 'art/monsters3'   # 186a: full-colour shapes, as the people (a shape here replaces its art/monsters/ strip)
 FULL = sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{FULL_ART}/*.png'))
+def as_painted(shape):   # 360: fitted from a painting (monster_fit.py): drawn in its own colours, all but one the game colours itself (the slime)
+    path = f'{FULL_ART}/source/{shape}.json'
+    if not os.path.exists(path): return False
+    with open(path) as f: return not json.load(f).get('tinted')
+PAINTED = [s for s in FULL if as_painted(s)]
 SHAPES = sorted({os.path.basename(p)[:-4] for p in glob.glob(f'{ART}/*.png')} | set(FULL))   # the game finds bands by name
 
 _pal, _art, _warned = None, {}, set()
@@ -61,11 +66,12 @@ def _hls(c):
 def _hue_gap(a, b): return abs((a - b + 180) % 360 - 180)
 _full = {}
 def full_cells(kind):
-    """[{(x, y): ('body', grey) or ('ink', rgba)} for each frame] of a full-colour shape."""
+    """[{(x, y): ('body', grey), ('ink', rgba) or, of a painted one, ('paint', rgba)} for each frame] of a full-colour shape."""
     if kind in _full: return _full[kind]
     im = Image.open(f'{FULL_ART}/{kind}.png').convert('RGBA')
     if im.height != S or im.width % S or not 1 <= im.width // S <= MOST: raise ArtError(f'{FULL_ART}/{kind}.png: not one strip of 1 to {MOST} frames of {S}x{S}')
     px = [{(x, y): im.getpixel((f * S + x, y)) for x in range(S) for y in range(S) if im.getpixel((f * S + x, y))[3]} for f in range(im.width // S)]
+    if kind in PAINTED: _full[kind] = [{q: ('paint', c) for q, c in fr.items()} for fr in px]; return _full[kind]   # 360
     coloured = [_hls(c)[0] for fr in px for c in fr.values() if _hls(c)[2] > 0.25 and 0.1 < _hls(c)[1] < 0.9 and not is_glow(c)]
     if not coloured: raise ArtError(f'{FULL_ART}/{kind}.png: no coloured body')
     main = max(range(0, 360, 10), key=lambda h: sum(_hue_gap(h, c) <= 30 for c in coloured))   # the body's hue
@@ -117,7 +123,7 @@ def tall(kind):
         for _, y in (full_cells(kind)[f] if kind in FULL else cells(kind, f)): at[S - 1 - y] += 1
     out, all_ = (1 - BODY) / 2, sum(at)
     return [next(b for b in range(S) if sum(at[:b + 1]) > all_ * out), next(b for b in range(1, S + 1) if sum(at[:b]) >= all_ * (1 - out))]
-def layers(): return [f'{k}.{L}' for k in SHAPES for L in (['body'] + (['glow'] if has_glow(k) else []) + ['line', 'ink'])]
+def layers(): return [f'{k}.{L}' for k in SHAPES for L in (['paint'] if k in PAINTED else ['body'] + (['glow'] if has_glow(k) else []) + ['line', 'ink'])]
 
 def hexc(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -147,7 +153,9 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
         f.write('// one 24 px row each, "<shape>.<layer>" (data/sprites.js MONSTERS).\n')
         f.write('export const MONSTER_LAYERS = ' + json.dumps(LAYERS) + ';\n')
         f.write('// 186a: shapes drawn in full colour (art/monsters3/): their body band is recoloured by gradient map, as people are.\n')
-        f.write('export const MONSTER_FULL = ' + json.dumps(FULL) + ';\n')
+        f.write('export const MONSTER_FULL = ' + json.dumps([k for k in FULL if k not in PAINTED]) + ';\n')
+        f.write('// 360: shapes fitted from a painting (art/monsters3/source/): one band, drawn in its own colours.\n')
+        f.write('export const MONSTER_PAINTED = ' + json.dumps(PAINTED) + ';\n')
         f.write('// 242: measured from each drawing: its frames, the row its top is on, and (282) where blows land on it: px from its middle to the front, and to the back; tall: px above its feet, from and to.\n')
         f.write('export const MONSTER_ART = ' + json.dumps({k: {'frames': count(k), 'top': top(k), 'body': body(k), 'tall': tall(k)} for k in SHAPES}) + ';\n')
         f.write('// 242: the sheet this layout goes with (its pixels, width and height), so a browser never pairs an old picture with it.\n')

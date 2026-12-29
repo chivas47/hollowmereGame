@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { MONSTERS, livesIn } from '../src/data/monsters.js';
 import { GUARDIAN_ART } from '../src/data/guardianSheet.js';
 import { MONSTERS as SHEET } from '../src/data/sprites.js';
-import { MONSTER_ART, MONSTER_SHEET } from '../src/data/monsterSheet.js';
+import { MONSTER_ART, MONSTER_PAINTED, MONSTER_SHEET } from '../src/data/monsterSheet.js';
 
 const png = readFileSync(new URL('../assets/sprites/monsters.png', import.meta.url));
 const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
@@ -24,7 +24,7 @@ test('the sheet is as wide as its longest strip, has a band for every layer and 
 test('every kind has its body, outline and ink bands, and a glow band when it glows', () => {
   for (const [kind, k] of Object.entries(SHEET.kinds)) {
     const shape = k.shape || kind;
-    for (const band of ['body', 'line', 'ink']) assert.ok(SHEET.layers.includes(`${shape}.${band}`), `${kind}: ${shape}.${band}`);
+    for (const band of MONSTER_PAINTED.includes(shape) ? ['paint'] : ['body', 'line', 'ink'])   // 360 assert.ok(SHEET.layers.includes(`${shape}.${band}`), `${kind}: ${shape}.${band}`);
     if (SHEET.layers.includes(`${shape}.glow`)) assert.ok(k.glow, `${kind} tints its shape's glow`);
   }
 });
@@ -64,7 +64,7 @@ test('the deep dungeons\' dark kinds have a lighter outline', () => {
 test('every creature has a shape of its own now', () => {
   const night = Object.keys(MONSTERS).filter((k) => livesIn(k, 'night'));
   assert.deepEqual(night.sort(), ['bramble', 'frostwisp', 'gourd', 'moth']);
-  for (const k of night) assert.ok(!SHEET.kinds[k].shape && SHEET.layers.includes(`${k}.body`), `${k} has its own bands`);
+  for (const k of night) assert.ok(!SHEET.kinds[k].shape && MONSTER_ART[k], `${k} has its own bands`);
   const all = Object.keys(MONSTERS).filter((k) => !GUARDIAN_ART[k]).map((k) => SHEET.kinds[k].shape || k);
   assert.deepEqual(all.filter((s, i) => all.indexOf(s) !== i), [], 'no two kinds share a shape (polish find 41)');
   // 266: a boss has its own art (tests/guardian-art.test.mjs). Until its sheet loads it wears its kin's shape, bigger and in its own colour (v347).
@@ -76,11 +76,11 @@ test('every creature has a shape of its own now', () => {
 });
 test('the gourd lurker sleeps as a pumpkin, other mimics as a rock', () => {
   assert.equal(SHEET.kinds.gourd.sleep, 'gourdsleep');
-  assert.ok(SHEET.layers.includes('gourdsleep.body') && SHEET.kinds.gourdsleep);
+  assert.ok(MONSTER_ART.gourdsleep && SHEET.kinds.gourdsleep);
   assert.equal(SHEET.kinds.crab.sleep, undefined, 'the pebble crab still sleeps as crabrock');
 });
 test('the firefly moth glows', () => {
-  assert.ok(SHEET.layers.includes('moth.glow') && SHEET.kinds.moth.glow && SHEET.kinds.moth.halo);
+  assert.ok((MONSTER_PAINTED.includes('moth') || SHEET.layers.includes('moth.glow')) && SHEET.kinds.moth.glow && SHEET.kinds.moth.halo);
 });
 
 // v349: until the sheet loads (or if it never does) every creature is drawn in code, by the drawing its sheet entry

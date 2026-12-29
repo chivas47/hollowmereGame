@@ -93,6 +93,18 @@ Monsters are painted in the people's manner, with no palette and no letters, so 
 
 - **Eyes and volume** (186f): give an eye 2 x 2 pixels with a glint, or a lit eye with a dark pupil, never one dot. Round a body with a step of light round its highlight and a step of shade along its underside. Keep the main tone the one used most: the build takes the most used tone as the monster's colour, so thinning it out shifts every shade.
 
+### From a big painting (roadmap 360)
+
+`python3 tools/sprites/monster_fit.py <shape> <picture> --sheet out.png`, then `build_art.py`. The first keeps the painting in `art/monsters3/source/` with a small recipe beside it (`<shape>.json`) and fits it to the strip; `--sheet` draws the strip before and after, to look at. Without a picture it fits the kept one again, after a change to its recipe.
+
+- **The painting:** four poses in a grid of 2 x 2 on plain magenta or green, facing right, with room between them, in the order they are played (see the frames above); a sleeping disguise is one pose. Paint it chunky: at 24 px, what is thinner than a 24th of the creature is lost.
+- **Its own colours:** a fitted creature is drawn as painted, on one `paint` band, and `color`, `glow` and `rim` in the game's data no longer colour it. A blow's white and a wind-up's red wash over it (`wash` in `src/data/sprites.js` `MONSTERS`). The slime is the exception (`tinted`): the game colours it by floor, so paint its body in one hue.
+- **The recipe** is written for you, from the creature as it was: `big` (how big its body is, in px: the middle between its width and height), `foot` (the row its feet stand on; less than 24 for one that flies), `line` (its outline's one colour, for the dark ones with a light rim; without it the outline is the dark of what it goes round) and `backdrop`. You can add:
+  - `sizes`: how much bigger to draw each pose, `[1, 1.1, 1, 1]`, when the painting has them uneven (the tool says so); `flip`: the poses that face left, `[2]` for the third; `cells`: which places in the grid to play, in order; `grid`: another one, `[3, 2]`.
+  - `colours`: how many the strip has (20); `rare`: how much a small spot such as an eye outweighs its size (0.2; more keeps more of them).
+- **By hand after:** the strip is an ordinary one. Once you paint over it the tool leaves it alone (`--overwrite-painted` replaces it).
+- It stops, with nothing changed, when the backdrop is not plain, a pose is missing or two poses touch.
+
 How wide a creature is to a blow is measured from its frames (282: three quarters of what is drawn either side of its middle), so a redrawn creature needs no numbers changed. Its height is too, and how much room others leave it (283). A weapon's length and thickness in the hand are measured by tools/sprites/weapons.py into src/data/weaponSheet.js, and its light and its blows follow them.
 
 ## Guardians: `art/guardians/` (roadmap 266)
