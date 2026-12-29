@@ -111,7 +111,7 @@ function fight(kind, work) {
     if (kind === 'prismgolem') { if (F.next > 1.5 && !F.own.aim) return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 17, c.y + 2 + Math.sin(a) * 17, true); return true; }
     if (kind === 'rimehorn') { if (m.cs === 'recover' || m.cs === 'dazed') return false; const a = Math.atan2(c.y - m.y, c.x - m.x); go(c.x + Math.cos(a) * 20, c.y + 2 + Math.sin(a) * 20); return true; }
     const s = beside(p), there = Math.hypot(s.x - S.x, s.y - S.y) < 5;
-    const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? K.dist(m, P.seal) < P.seal.r - 6 : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide') || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
+    const now = kind === 'mossmother' ? Math.abs(m.y - c.y) < P.half - 4 : P.seal ? K.dist(m, P.seal) < P.seal.r - 6 : kind === 'drownedregent' ? K.marks.some((k) => k.look === 'tide' && k.down) || by < P.r : by < Math.min(P.r - 6, kind === 'emberwyrm' ? 50 : 26);
     if (kind === 'boneabbot' && there && by < 70) { use(p); return true; }
     if (there && now && !untouchable(m)) { use(p); flee = ['rootgnawer', 'thornback'].includes(kind) ? 0.9 : 0; return true; }
     if (there && gap(m) < 22) return false;   // it is on you: fight where you stand

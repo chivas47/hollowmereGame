@@ -112,11 +112,11 @@ export const LAIRS = {
   },
   drownedregent: {
     title: 'Crowned by the rising water', last: 'The tide goes out.',
-    goal: 'ring a bell to break the tide',
-    tip: 'It calls a wall of water across the hall, with one gap in it: be in the gap. A drowned bell rung while the tide is up breaks the tide and the Regent with it, wherever it stands; at other times only from close by.',
+    goal: 'go through the gap and ring the bell behind the tide',
+    tip: 'It calls a wall of water across the hall, with one gap in it: be in the gap. The tide rises at the great bell\'s end of the hall. Go through the gap and ring the bell while the water is still rolling: it breaks the tide and the Regent with it, wherever it stands. At other times it only works with the Regent close by.',
     move: { first: 4, every: 9, warn: 1.5, dmg: 1.1, gap: 44, speed: 88, deep: 14 },
-    piece: { name: 'drowned bell', verb: 'Ring', at: [[8, 5], [15, 5], [8, 11], [15, 11]], open: 3.5, rest: 16, shared: true, r: 48, broken: 6 },
-    stages: [{ move: { speed: 104 }, hint: 'the tide comes faster' }, { move: { speed: 104, walls: 2 }, hint: 'a second wall follows from the other side' }],
+    piece: { name: 'great bell', verb: 'Ring', at: [[20, 10]], open: 3.5, rest: 16, r: 48, broken: 6 },
+    stages: [{ move: { speed: 104 }, hint: 'the tide comes faster' }, { move: { speed: 104, walls: 2 }, hint: 'a second wall follows, toward the bell' }],
     mood: { rgb: '40,170,180', enter: 'gather', end: 'fade', stuff: ['#c8fff0', '#5ab0b8', '#2a6a78'], air: { colors: ['#c8fff0', '#7ad0d8', '#4a98a8'], way: 'rise' } },
   },
   thornback: {

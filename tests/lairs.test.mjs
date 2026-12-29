@@ -136,7 +136,7 @@ const WORK = {
   emberwyrm(F, p) { const c = mid(p); pin(F, c.x + 30, c.y); use(F, p); run(0.05); },
   prismgolem(F, p) { const c = mid(p); pin(F, 12 * T, c.y); Object.assign(G.S, { x: c.x + (c.x < 12 * T ? -14 : 14), y: c.y }); F.next = 0; run(2); },
   tombking(F, p) { const c = mid(p); at(p.x, p.y); run(0.05); at(12, 13); pin(F, c.x + 5, c.y); run(1); },
-  drownedregent(F, p) { F.next = 0; run(0.1); pin(F, 20 * T, 7 * T); assert.ok(use(F, p)); run(0.05); assert.ok(!marks.some((k) => k.look === 'tide'), 'the tide is broken'); },
+  drownedregent(F, p) { F.next = 0; run(0.1); pin(F, 6 * T, 7 * T); assert.ok(!use(F, p) || p.rest === 0, 'full of water while the tide gathers'); assert.ok(!isOpen(F)); run(F.D.move.warn + 0.3); assert.ok(use(F, p)); run(0.05); assert.ok(!marks.some((k) => k.look === 'tide'), 'the tide is broken'); },
   thornback(F, p) { const c = mid(p); pin(F, c.x + 20, c.y); use(F, p); run(1); },
   gravewarden(F, p) { const S = F.D.piece.seal; pin(F, 36 * T, 8 * T); use(F, p); assert.ok(!isOpen(F) && p.rest === 0, 'an empty seal costs nothing'); pin(F, S.x, S.y); use(F, p); run(0.05); },
 };
@@ -160,8 +160,8 @@ test('each room throws its own guardian open, then rests and comes back', () => 
 
 // 355: a tester found the rooms alike: four things to use at the corners of a box. Where a room's pieces stand, by which
 // third of the room they take up they are in, across and down, is its own. ALIKE: those still to be changed (docs/ROADMAP.md
-// 357 to 359); take a room off as it is, and never add one.
-const ALIKE = ['rimehorn', 'prismgolem', 'drownedregent', 'gravewarden'];
+// 358 and 359); take a room off as it is, and never add one.
+const ALIKE = ['rimehorn', 'prismgolem', 'gravewarden'];
 const layoutOf = (at) => {
   const third = (i) => { const v = at.map((p) => p[i]), lo = Math.min(...v), wide = Math.max(...v) - lo + 1; return (n) => Math.floor(((n - lo) / wide) * 3); }, a = third(0), b = third(1);
   return at.map(([x, y]) => `${a(x)}${b(y)}`).sort().join(' ');
@@ -215,6 +215,18 @@ test('the light keeps the Abbot\'s dead down; elsewhere they get up once', () =>
   assert.equal(up.length, 1);
   hitMonster(up[0], 1e9); run(F.D.move.again + 0.3);
   assert.equal(slimes.filter((m) => m !== F.m).length, 0, 'not twice');
+});
+
+// 357: the one bell.
+test('the Drowned Regent\'s tide rises at the bell, wherever you stand, so the way to it is through the gap', () => {
+  for (const x of [4, 12, 21]) {
+    const F = lair('drownedregent'), bell = mid(F.pieces[0]); assert.equal(F.pieces.length, 1);
+    at(x, 7); pin(F, 12 * T, 10 * T); F.next = 0; run(F.D.move.warn + 0.15);
+    const walls = marks.filter((k) => k.look === 'tide' && k.down); assert.ok(walls.length);
+    assert.ok(walls.every((k) => !k.right && Math.abs(k.shape.rect[2] - bell.x) < 3 * T), `from the bell's end, standing at ${x}`);
+    const left = Math.min(...walls.map((k) => k.t)), hall = bell.x - 3 * T;
+    assert.ok(left > (hall / 2) / 62, 'time to come through from the middle of the hall and ring it');
+  }
 });
 
 // 356: the row down the nave.

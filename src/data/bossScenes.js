@@ -14,7 +14,7 @@ export const BOSS_SCENES = {
   emberwyrm: { look: [12, 4], line: 'The old miners left cisterns here, still full to the brim. The water in this one has started to boil.' },
   prismgolem: { look: [6, 6], line: 'Clear crystals stand about the chamber, holding all the light in it. Then, one after another, they go dim.' },
   tombking: { look: [11, 6], line: 'Plates in the floor, and rows of holes in them where spears come up. The sand between the pillars is running uphill.' },
-  drownedregent: { look: [8, 5], line: 'Drowned bells stand about the throne room. One of them tolls, and nobody has touched it.' },
+  drownedregent: { look: [20, 10], line: 'One great drowned bell stands at the far end of the throne room. It tolls, and nobody has touched it.' },
   thornback: { look: [35, 21], line: 'New briar knots shut behind you. A wasp nest hums over the trampled ground, and the mound by the chest is not a mound.' },
   gravewarden: { look: [42, 9], line: 'The gate drops behind you. Chains run from old winches to a seal in the floor. Somebody took great care to keep something here.' },
   sunlessking: { look: [3, 8], line: 'The last hall, and one thread of sun. There are mirrors to send it by, and every one has been turned away from the bed.', says: '"WHO PUT OUT THE SUN?"' },
