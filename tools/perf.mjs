@@ -19,7 +19,7 @@ import { SAVE_KEY, SLOT_KEY } from '../src/core/constants.js';
 
 const has = (name) => process.argv.includes(`--${name}`), SLOW = +arg('slow', 4), FRAMES = +arg('frames', 60), FNS = +arg('fns', 0), LIVE = +arg('live', 2);
 const USUAL = ['farm', 'village', 'town', 'forest', 'wilds', 'beach', 'house', 'mine'];
-const save = await readFile(join(ROOT, arg('save', 'tests/saves/r23.json')), 'utf8');
+const save = await readFile(join(ROOT, arg('save', 'tests/saves/r24.json')), 'utf8');
 const { base, close } = await serve(arg('root', ROOT)), browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), cdp = await page.context().newCDPSession(page);
 await page.addInitScript(([s, k, sk, g]) => { localStorage.clear(); localStorage.setItem(sk, '1'); localStorage.setItem(k, s); localStorage.setItem('hollowmere-graphics', JSON.stringify({ mode: g })); }, [save, SAVE_KEY, SLOT_KEY, has('light') ? 'light' : 'full']);

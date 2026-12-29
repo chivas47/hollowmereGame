@@ -21,7 +21,7 @@ const SCREENS = {
   tiny: [{ width: 320, height: 568 }, touch], lowside: [{ width: 667, height: 375 }, touch], barside: [{ width: 844, height: 340 }, touch],
   phoneText: [{ width: 390, height: 844 }, touch, { text: 1.5 }], sidewaysText: [{ width: 844, height: 390 }, touch, { text: 1.5 }], tinyText: [{ width: 320, height: 568 }, touch, { text: 1.5, gearScrolls: true }], laptopText: [{ width: 1366, height: 650 }, {}, { text: 1.5 }], two: [{ width: 1366, height: 650 }, {}, { two: true }],
 };
-const only = arg('only', '').split(',').filter(Boolean), shots = arg('shots', ''), save = arg('save', 'r23'), textAll = +arg('text', 1);
+const only = arg('only', '').split(',').filter(Boolean), shots = arg('shots', ''), save = arg('save', 'r24'), textAll = +arg('text', 1);
 const { SAVE_KEY, SLOT_KEY } = await import(join(ROOT, 'src/core/constants.js'));
 const saved = await readFile(join(ROOT, `tests/saves/${save}.json`), 'utf8');
 if (shots) await mkdir(shots, { recursive: true });
