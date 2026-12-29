@@ -11,11 +11,11 @@ import { drawSoil, drawCrop } from '../render/sprites.js';
 import { drawSoilBed } from '../render/soilBed.js';
 import { DIRS } from '../core/constants.js';
 import { tier } from '../data/upgrades.js';
-import { views, visible, inSight } from '../render/views.js';
+import { views, visible, inSight, perView } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { CROP_SIZES } from '../data/cropSizes.js';
 import { CROPS_SHEET } from '../data/sprites.js';
-import { useEnergy, tileAt, soilOf, parsePlaceKey } from './world.js';
+import { useEnergy, tileAt, soilOf, placedHere } from './world.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { swingAt } from './effects.js';
 import { perkLift } from './animation.js';
@@ -131,27 +131,32 @@ on('season:changed', ({ to, report }) => {
 
 // 301: soil shows under each thing set down among the tilled tiles (a sprinkler, a scarecrow) with soil on three sides or
 // more, wet when most of what is round it is: those tiles, "x,y" -> { w }. Paths and trees lie on their own ground. Only
-// the picture: nothing is tilled there. placed: G.S.placed.
+// the picture: nothing is tilled there. placed: what stands on that map (world.js placedOn).
 const OWN_GROUND = new Set(['floor', 'tree']);
-export function soilUnder(map, soil, placed) {
+export function soilUnder(soil, placed) {
   const under = {};
-  for (const [k, p] of Object.entries(placed)) {
-    const { map: on, x, y } = parsePlaceKey(k), at = `${x},${y}`;
-    if (on !== map || soil[at] || OWN_GROUND.has(PLACEABLES[p.kind]?.kind)) continue;
+  for (const { p, x, y } of placed) {
+    const at = `${x},${y}`;
+    if (soil[at] || OWN_GROUND.has(PLACEABLES[p.kind]?.kind)) continue;
     const by = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => soil[`${x + a},${y + b}`]).filter(Boolean);
     if (by.length >= 3) under[at] = { w: by.filter((s) => s.w).length * 2 > by.length };
   }
   return under;
 }
 
+// 364: the tilled tiles in view, or just under it (a crop may stand taller than its tile): [{ x, y, s }].
+const soilHere = perView(() => {
+  const out = [], soil = soilOf(mapNow());
+  for (const k in soil) { const [x, y] = tileOfKey(k); if (inSight((x - 1) * T, (y - 1) * T, (x + 2) * T, (y + 2) * T)) out.push({ x, y, s: soil[k] }); }
+  return out;
+});
 addLayer(10, (c) => {
   const map = mapNow(), soil = soilOf(map);
   if (!soil) return;
-  const bed = drawSoilBed(c, map, soil, soilUnder(map, soil, G.S.placed));   // the whole bed first (its corner tiles reach into neighbours), then crops
-  for (const [key, s] of Object.entries(soil)) {
+  const bed = drawSoilBed(c, map, soil, soilUnder(soil, placedHere()));   // the whole bed first (its corner tiles reach into neighbours), then crops
+  for (const { x, y, s } of soilHere()) {
     const low = s.crop && LOW.has(cropStage(s.crop));
     if (bed && !low) continue;
-    const [x, y] = tileOfKey(key);
     if (!inSight(x * T, y * T - T, (x + 1) * T, (y + 1) * T)) continue;
     if (!bed) drawSoil(c, x * T, y * T, s.w, s.fert);
     if (low) drawCrop(c, x * T, y * T - perkLift(map, x, y), s.crop);
@@ -165,9 +170,9 @@ addEntities(() => {
   const map = mapNow(), soil = soilOf(map), out = [];
   if (!soil) return out;
   const v = visible(), who = views().filter((w) => w.map === map).map((w) => w.farmer);
-  for (const [key, s] of Object.entries(soil)) {
+  for (const { x, y, s } of soilHere()) {
     if (!s.crop || LOW.has(cropStage(s.crop))) continue;
-    const [x, y] = tileOfKey(key), X = x * T, Y = y * T;
+    const X = x * T, Y = y * T;
     if (X < v.x - T || X > v.x + v.w || Y < v.y - T || Y > v.y + v.h + T) continue;
     const y0 = Y + FOOT, tall = cropTall(s.crop);
     const hid = tall >= HIDES && who.some((f) => Math.abs(f.x - X - 8) < 13 && f.y < y0 && f.y > y0 - tall);

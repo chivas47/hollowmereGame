@@ -12,6 +12,7 @@ import { today } from '../core/time.js';
 import { seasonIn } from '../data/weather.js';   // 274
 import { ready, sheet } from './sheets.js';
 import { tileOfKey } from '../core/tilekey.js';
+import { perView } from './views.js';
 
 // Drawn in code, as it is never still: Rook's boat, afloat (systems/shore.js).
 const MOVING = new Set(['boat']);
@@ -54,7 +55,14 @@ function tilesUnder(o) {
   if (!u || u.key !== key || u.x !== o.x || u.y !== o.y) under.set(o, (u = { key, x: o.x, y: o.y, tiles: coveredTiles(o).map(tileOfKey) }));
   return u.tiles;
 }
+// 364: once a view: a dozen systems draw on buildings (onBuilding), and each asks where it stands.
+const bases = perView(() => new Map());
 export function buildingBase(o, grid) {
+  const known = bases();
+  if (!known.has(o)) known.set(o, footOf(o, grid));
+  return known.get(o);
+}
+function footOf(o, grid) {
   let foot = -1;
   for (const [x, y] of tilesUnder(o)) { if (SOLID.has(grid[y]?.[x]) && y > foot) foot = y; }
   return foot < 0 ? null : (foot + 1) * T;

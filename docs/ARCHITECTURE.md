@@ -574,6 +574,9 @@ Rules that keep this sound:
 What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Speed", says how to use it.
 
 - **Draw only what is in sight.** A layer or an entity list that covers a map asks `inSight(x0, y0, x1, y1)` (render/views.js, map pixels) first, with room for how far its art reaches past its tile.
+- **Gather once a view** (364). A list that more than one layer or entity list needs is made with `perView(fn)` (render/views.js): the first to ask works it out, the rest share it, and it is gone with that drawing, so there is nothing to refresh. `placedHere()` (systems/world.js) is what is placed on the map being drawn: never walk `G.S.placed` in a layer, an entity list or a light. Read these lists, never change them.
+- **A light that keeps its size is copied** (364, render/lighting.js `falloffAt`). `wobble` makes a light's size wave, so it is stretched anew each frame: only for a flame.
+- **Sheets are bitmaps** (364, render/sheets.js), decoded before `ready()` says yes. Take one from `sheet(name).img` when drawing; do not keep it from before it was ready.
 - **Still pictures are kept.** A map's ground is painted once (render/renderer.js); a tint of a sheet is kept by render/sheets.js, least recently used let go first. A plant that is not bending is drawn from its kept picture: pass `drawSwaying` a `key` that names everything its look depends on.
 - **Long work is a generator** (core/slices.js). Painting a map (`renderBackground` and the `...Steps` functions it uses) yields every few tiles, so the maps next door are painted a few milliseconds a frame while you walk. New work on a background yields too, and never keeps anything half done where other drawing can see it.
 - **Name your maps.** `emit('world:changed', id)`: without an id every kept picture is thrown away, and the next frame paints one from nothing.

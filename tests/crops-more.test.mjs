@@ -12,6 +12,7 @@ import { CROPS_SHEET } from '../src/data/sprites.js';
 import { ITEMS } from '../src/data/items.js';
 import { CROP_SIZES } from '../src/data/cropSizes.js';
 import { harvest, soilUnder } from '../src/systems/farming.js';
+import { placedOn } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
 import { png } from './png.mjs';
 
@@ -60,13 +61,13 @@ test('301: the soil goes on under what stands among the tilled tiles, wet as the
   const soil = {}, wet = { w: true };
   for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) if (x !== 2 || y !== 2) soil[`${x},${y}`] = wet;
   const before = JSON.stringify(soil);
-  assert.deepEqual(soilUnder('farm', soil, { '2,2': { kind: 'sprinkler' } }), { '2,2': { w: true } });
+  assert.deepEqual(soilUnder(soil, placedOn('farm', { '2,2': { kind: 'sprinkler' } })), { '2,2': { w: true } });
   assert.equal(JSON.stringify(soil), before);
-  assert.deepEqual(soilUnder('farm', soil, { '4,2': { kind: 'chest' } }), {}, 'beside the bed');
-  assert.deepEqual(soilUnder('farm', soil, { 'greenhouse:2,2': { kind: 'sprinkler' } }), {}, 'on another map');
-  assert.ok(soilUnder('greenhouse', soil, { 'greenhouse:2,2': { kind: 'sprinkler' } })['2,2']);
+  assert.deepEqual(soilUnder(soil, placedOn('farm', { '4,2': { kind: 'chest' } })), {}, 'beside the bed');
+  assert.deepEqual(soilUnder(soil, placedOn('farm', { 'greenhouse:2,2': { kind: 'sprinkler' } })), {}, 'on another map');
+  assert.ok(soilUnder(soil, placedOn('greenhouse', { 'greenhouse:2,2': { kind: 'sprinkler' } }))['2,2']);
   const path = Object.keys(PLACEABLES).find((k) => PLACEABLES[k].kind === 'floor');
-  assert.deepEqual(soilUnder('farm', soil, { '2,2': { kind: path } }), {}, 'a path keeps its own ground');
+  assert.deepEqual(soilUnder(soil, placedOn('farm', { '2,2': { kind: path } })), {}, 'a path keeps its own ground');
 });
 
 test('each new crop is an item with energy, grows in its season, and keeps the Stardew scale', () => {

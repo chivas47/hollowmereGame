@@ -960,6 +960,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 361 | The whole-game sweep's six finds | polish | done ([#753](https://github.com/chivas47/hollowmereGame/pull/753)) | Finds 268 to 273: requests a farm can meet, the mere's own perch, articles, no other game's name, search and kinds in Crafting, and a balance report that sees gold piling up. |
 | 362 | A slower pace | balance | done ([#753](https://github.com/chivas47/hollowmereGame/pull/753)) | Nuno (29 December 2026): slow the pace. Levels, skill books and mastery on Stardew's XP curve at 0.6 (level 10 at 9,000, not 3,100) and about half the daily forage (14 finds on the six near maps, not 26). Ore gives Stardew's mining XP. Old farms keep their levels (save step 24). |
 | 363 | The farm draws faster | polish | in progress | Finds 274 and 275: the tilled field is kept as pictures and painted again only where it changed (`render/soilBed.js`), and a map's first frame is drawn once out of sight while the screen is dimmed (`render/rehearse.js`), so coming home no longer freezes. Nothing looks different. |
+| 364 | Less work in every frame | polish | in progress | Finds 276 to 278: what is placed, tilled and lying about is gathered once a view and shared (`render/views.js` perView), sheets are decoded before they are used, and a light that keeps its size is copied, not stretched. A frame on the farm takes about 40% less work than before 363, and a heavily built farm costs little more than a small one. |
 
 ## The walk and the side view (December 2026)
 

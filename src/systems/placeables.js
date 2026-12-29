@@ -19,7 +19,7 @@ import { drawMadeCard } from '../render/madeCard.js';
 import { drawStatue, statueTall } from '../render/statues.js';
 import { views, visible } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { soilOf, placeKey, parsePlaceKey, playerTile, facingOf } from './world.js';
+import { soilOf, placeKey, parsePlaceKey, placedHere, playerTile, facingOf } from './world.js';
 import { PressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
 
@@ -203,10 +203,8 @@ export function alight(p) {
 // systems/nightlights.js lights the ground outdoors and in the greenhouse with them, systems/indoors.js a room.
 export function placedLights() {
   const out = [];
-  for (const [k, p] of Object.entries(G.S.placed)) {
-    if (!alight(p)) continue;
-    const { map, x, y } = parsePlaceKey(k);
-    if (map === mapNow()) out.push({ x: x * T + 8, y: y * T + 10, fire: !!PLACEABLES[p.kind].fire });
+  for (const { p, x, y } of placedHere()) {
+    if (alight(p)) out.push({ x: x * T + 8, y: y * T + 10, fire: !!PLACEABLES[p.kind].fire });
   }
   return out;
 }
@@ -224,11 +222,11 @@ function seen(X, foot, tall, reach, draw) {
 // 299: what the machines in view hold: [{ x (its middle), y (its top), item, ready }]. What is ready always shows, over
 // the dark so it is found at night; what is still being made only over the machine the farmer faces.
 export function madeCards(who = G.view || G.S) {
-  const here = mapNow(), v = visible(), out = [], f = facingOf(who);
-  for (const [k, p] of Object.entries(G.S.placed)) {
+  const v = visible(), out = [], f = facingOf(who);
+  for (const { p, x, y } of placedHere()) {
     if (!p.item || !MACHINES[p.kind]) continue;
-    const { map, x, y } = parsePlaceKey(k), X = x * T, Y = y * T, ready = p.nights <= 0;
-    if (map !== here || !(ready || (f.tx === x && f.ty === y)) || X < v.x - T || X > v.x + v.w || Y < v.y || Y > v.y + v.h + EDGE) continue;
+    const X = x * T, Y = y * T, ready = p.nights <= 0;
+    if (!(ready || (f.tx === x && f.ty === y)) || X < v.x - T || X > v.x + v.w || Y < v.y || Y > v.y + v.h + EDGE) continue;
     out.push({ x: X + 8, y: Y + 14 - (PLACED_SIZES[p.kind]?.[1] || 14), item: p.item, ready });
   }
   return out;
@@ -246,12 +244,12 @@ addLayer(1000, (c) => {
 // 298: what is placed stands: it is sorted with everyone and casts a shadow as big as its art (data/placedSizes.js),
 // as a guardian's statue does (143, 297), which is tall enough to go see-through while it hides a farmer.
 addEntities(() => {
-  const here = mapNow(), v = visible(), out = [];
-  for (const [k, p] of Object.entries(G.S.placed)) {
+  const v = visible(), out = [];
+  for (const { p, x, y } of placedHere()) {
     const d = PLACEABLES[p.kind];
     if (SELF_DRAWN.has(d.kind)) continue;
-    const { map, x, y } = parsePlaceKey(k), X = x * T, Y = y * T, foot = Y + 14;
-    if (map !== here || X < v.x - EDGE || X > v.x + v.w + EDGE || Y < v.y - EDGE || Y > v.y + v.h + EDGE) continue;
+    const X = x * T, Y = y * T, foot = Y + 14;
+    if (X < v.x - EDGE || X > v.x + v.w + EDGE || Y < v.y - EDGE || Y > v.y + v.h + EDGE) continue;
     if (d.boss) {
       const tall = statueTall(d.boss);
       out.push({ y: foot, shadow: { x: X + 8, y: foot, w: 20, h: tall, a: 1 }, draw: seen(X, foot, tall, 16, (c) => drawStatue(c, X, Y, d.boss)) });

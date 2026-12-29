@@ -15,7 +15,7 @@ import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
 import { r, rng } from '../render/pixel.js';
 import { stamped } from '../render/stamp.js';
 import { marksOf, onBuilding } from '../render/buildings.js';
-import { parsePlaceKey } from './world.js';
+import { placedHere } from './world.js';
 import { lean } from './wind.js';
 import { isPond } from '../render/ponds.js';
 import { litBuildings, ownerOf } from './nightlights.js';
@@ -122,11 +122,9 @@ const SPRAY_UNTIL = 6 * 60 + 40;
 addLayer(21, (c) => {
   if (G.S.time >= SPRAY_UNTIL || wet() || winter()) return;
   const t = now();
-  for (const [k, p] of Object.entries(G.S.placed || {})) {
+  for (const { p, x, y } of placedHere()) {
     const def = PLACEABLES[p.kind];
     if (def?.kind !== 'sprinkler') continue;
-    const { map, x, y } = parsePlaceKey(k);
-    if (map !== mapNow()) continue;
     const cx = x * T + 8, cy = y * T + 6;
     sprinklerTiles(def, x, y).forEach(([tx, ty], i) => {
       const f = (t * 1.4 + i * 0.29) % 1, ex = tx * T + 8, ey = ty * T + 10;

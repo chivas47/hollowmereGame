@@ -105,6 +105,10 @@ function bandPixels(name, index, size, from = null) {
 const places = new Map();   // a sheet's layer names -> where each is in the list
 const placeOf = (names, layer) => { let m = places.get(names); if (!m) places.set(names, (m = new Map(names.map((n, i) => [n, i])))); return m.get(layer); };
 
+// 364: a sheet is used as a decoded bitmap. An <img> is decoded by the first frame that draws from it, a hitch in play, and
+// looked up among the browser's decoded pictures at every draw after that, a hundred times a frame. The image itself where
+// a browser cannot. (The paged sheet is only ever read band by band: it stays as it is.)
+const decoded = async (img) => { try { return await createImageBitmap(img); } catch (e) { return img; } };
 const RETRY = [1000, 4000, 15000];   // ms before a sheet that failed to load is asked for again
 export function sheet(name) {
   if (sheets[name]) return sheets[name];
@@ -115,7 +119,7 @@ export function sheet(name) {
   const [rev, w, h] = CHECK[name] || [];
   img.onload = () => {
     if (w && (img.width !== w || img.height !== h)) return console.warn(`Sprite sheet ${name} is ${img.width} x ${img.height}, not ${w} x ${h}; using code art.`);
-    s.ok = true; listeners.forEach((fn) => fn(name));
+    decoded(img).then((bitmap) => { s.img = bitmap; s.ok = true; listeners.forEach((fn) => fn(name)); });
   };
   const src = `assets/sprites/${name}.png${rev ? `?v=${rev}` : ''}`, waits = [...RETRY];
   img.onerror = () => {   // 271: a dropped connection is not the end of it: buildings have no other art
