@@ -17,6 +17,7 @@ import { has } from './professions.js';
 import { solidAt } from './world.js';
 import { roll } from './beastLife.js';
 import { TEMPERAMENTS, TEMPER_KEYS, SHY_TRUSTS } from '../data/temperament.js';   // 146
+import { An, an } from '../core/format.js';
 
 export const HOMES = {
   coop: { def: COOP, list: () => G.S.chickens, goods: () => G.S.coopGoods, food: 'feed', place: 'coop' },
@@ -65,8 +66,8 @@ export const LOVE = { pet: 15, hungry: 20, max: 1000, deluxeFrom: 200 };
 // Why an animal of this kind cannot move in now, or null when it can.
 export function noRoom(kind) {
   const home = homeOf(kind), H = HOMES[home], def = animalDef(kind);
-  if (G.S.built[H.place] !== true) return `You need a ${H.place} first.`;
-  if (level(home) < def.level) return `A ${def.name.toLowerCase()} needs a ${H.def.levels[def.level].label.toLowerCase()}.`;
+  if (G.S.built[H.place] !== true) return `You need ${an(H.place)} first.`;
+  if (level(home) < def.level) return `${An(def.name.toLowerCase())} needs ${an(H.def.levels[def.level].label.toLowerCase())}.`;
   if (H.list().length >= room(home)) return `The ${H.def.levels[level(home)].label.toLowerCase()} is full.`;
   return null;
 }

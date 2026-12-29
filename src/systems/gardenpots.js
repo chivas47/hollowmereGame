@@ -22,6 +22,7 @@ import { swingAt } from './effects.js';
 import { rainWaters } from './weather.js';
 import { has } from './professions.js';
 import { keyName, onTouch } from '../core/controls.js';
+import { an } from '../core/format.js';
 
 export const isPot = (p) => PLACEABLES[p?.kind]?.kind === 'planter';
 const potAt = (mapId, x, y) => { const p = G.S.placed[placeKey(mapId, x, y)]; return isPot(p) ? p : null; };
@@ -61,7 +62,8 @@ addInteraction(USE.onTop, ({ tx, ty, mapId, item }) => {
   if (p.crop && isRipe(p.crop)) {
     const h = harvest(p);
     addItem(h.item, h.n, h.q);
-    notify(`Picked ${h.n > 1 ? '' : 'a '}${h.q ? `${QUALITY[h.q].name.toLowerCase()} ` : ''}${ITEMS[h.item].name}${h.n > 1 ? ` x${h.n}` : ''} from the pot.`);
+    const what = `${h.q ? `${QUALITY[h.q].name.toLowerCase()} ` : ''}${ITEMS[h.item].name}`;
+    notify(`Picked ${h.n > 1 ? `${what} x${h.n}` : an(what)} from the pot.`);
     emit('gather', { skill: 'farming', item: h.item, n: h.n, xp: Math.max(3, Math.round(ITEMS[h.item].sell / 10)) });
     changed();
     return true;

@@ -10,6 +10,7 @@ import { FISH } from '../data/fish.js';
 import { MINERALS } from '../data/minerals.js';
 import { AGED_ROE } from '../data/ponds.js';
 import { levelFor } from '../data/skills.js';
+import { an } from '../core/format.js';
 
 export const has = (id) => Object.values(me().professions || {}).some((list) => list.includes(id));
 
@@ -28,7 +29,7 @@ export function choose(skill, id) {
   if (!p || !p.options.includes(id)) return false;
   (me().professions[skill] ||= []).push(id);
   syncHealth();
-  notify(`You are now a ${PROFESSIONS[id].name.toLowerCase()}. ${PROFESSIONS[id].desc}`);
+  notify(`You are now ${an(PROFESSIONS[id].name.toLowerCase())}. ${PROFESSIONS[id].desc}`);
   changed();
   return true;
 }

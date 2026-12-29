@@ -24,6 +24,7 @@ import { theatreOpen } from './theatre.js';
 import { lodgeOpen } from './guild.js';
 import { placePlayer, playerTile } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
+import { An } from '../core/format.js';
 
 // Why a building is shut right now, or null. The same hours and notes its door gave before it had an inside.
 const SHOP = (k) => () => closedWhy(k);
@@ -93,7 +94,7 @@ addInteraction(USE.furnishing, ({ tx, ty, mapId }) => {
   if (p.by) notify(shelfWords(p.by));   // 232
   else if (p.note) notify(p.note);
   else if (p.k === 'bed' && who) notify(`${who}'s bed. Best leave it made.`);
-  else notify(who ? `${who}'s ${name}.` : `A ${name}.`);
+  else notify(who ? `${who}'s ${name}.` : `${An(name)}.`);
   for (const q of above) notify(q.by ? shelfWords(q.by) : q.note);
   return true;
 });

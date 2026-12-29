@@ -7,7 +7,7 @@ import { TREES, FRUIT } from './trees.js';
 import { FURNITURE } from './furniture.js';
 import { FISH } from './fish.js';
 import { MINERALS } from './minerals.js';
-import { RECYCLE } from './angling.js';
+import { RECYCLE, BAIT, TACKLE } from './angling.js';
 import { STATUES } from './valley.js';   // 143
 import { MARK_DECOR } from './orders.js';   // 145
 
@@ -243,3 +243,18 @@ export const SUPPLIES = { grassstarter: 100, booster: 100, booster2: 150, tonic:
 // v217, garden pots (systems/gardenpots.js): where a pot's crop ignores the season (indoors, the greenhouse, the
 // island); anywhere else it keeps to its crop's seasons and withers when the season turns, like field crops.
 export const POT_INDOORS = new Set(['house', 'shed', 'attic', 'greenhouse', 'island']);
+
+// 361: the Crafting menu's kinds, in order. A recipe falls in by what it makes (a kit object's own kind, or bait, tackle and
+// seeds by the recipe's flags), so a new recipe finds its place by itself; anything not named here goes under Other.
+export const RECIPE_KINDS = {
+  field: { name: 'Field', of: ['sprinkler', 'fertilizer', 'planter', 'seed'] },
+  machine: { name: 'Machines', of: ['machine', 'tap', 'bin', 'computer'] },
+  build: { name: 'Fences and paths', of: ['fence', 'gate', 'floor'] },
+  storage: { name: 'Storage and signs', of: ['chest', 'sign'] },
+  fishing: { name: 'Fishing', of: ['bait', 'tackle', 'pot'] },
+  other: { name: 'Other', of: [] },
+};
+export function recipeKind(k) {
+  const rc = RECIPES[k], made = rc.seed ? 'seed' : rc.item ? (BAIT[k] ? 'bait' : TACKLE[k] ? 'tackle' : 'item') : PLACEABLES[rc.out || k].kind;
+  return Object.keys(RECIPE_KINDS).find((id) => RECIPE_KINDS[id].of.includes(made)) || 'other';
+}

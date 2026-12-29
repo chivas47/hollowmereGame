@@ -20,7 +20,7 @@ import { freshFarm } from './setup.mjs';
 const morning = (day) => { freshFarm(); G.S.day = day; emit('game:loaded'); spawnAreaForage(); return G.S.areaForage.beach; };
 const dayOf = (season, d) => { for (let i = 1; i <= 112; i++) { const p = dateParts(i); if (p.season === season && p.d === d) return i; } throw new Error('no such day'); };
 
-test('an ordinary morning: the five finds, two along the far shore, one in the pool, each on a tile of its own', () => {
+test('an ordinary morning: the ordinary finds, two along the far shore, one in the pool, each on a tile of its own', () => {
   for (let day = 1; day <= 60; day++) {
     if (shellTideOn(dateParts(day))) continue;
     const list = morning(day), tide = list.filter((f) => FORAGE[f.type].tide), pool = list.filter((f) => f.pool);

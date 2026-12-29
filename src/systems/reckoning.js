@@ -16,6 +16,7 @@ import { stats } from './museum.js';
 import { addItem } from './quality.js';
 import { addGiftHook } from './npcs.js';
 import { r as px } from '../render/pixel.js';
+import { An } from '../core/format.js';
 
 const R = () => G.S.reckoning;
 
@@ -37,7 +38,7 @@ function judge() {
 on('day:start', () => {
   const r = R();
   if ((!r.done && G.S.day >= RECKONING.day) || (r.again && G.S.day >= r.again)) judge();
-  if (r.lid) { addItem(RECKONING.reward, 1); notify(`A ${ITEMS[RECKONING.reward].name.toLowerCase()} waits on the carved bin lid.`); }
+  if (r.lid) { addItem(RECKONING.reward, 1); notify(`${An(ITEMS[RECKONING.reward].name.toLowerCase())} waits on the carved bin lid.`); }
 });
 
 // Giving Bram a starstone once he has judged the farm: he looks again the next morning. Returns his reply, or null

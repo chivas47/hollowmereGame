@@ -21,7 +21,7 @@ import { shopRow, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
 import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 
 const npcName = (id) => NPCS.find((d) => d.id === id).name;
 let display = [];   // v59: the grange fair's display while you arrange it
@@ -106,7 +106,7 @@ function festival() {
     }
   } else if (f.kind === 'exchange') {   // v57
     const done = entry(f), who = NPCS.find((n) => n.id === secretFriend())?.name;
-    if (done) html += `<p class="gift">You gave ${NPCS.find((n) => n.id === done.to).name} your ${ITEMS[done.item].name.toLowerCase()}, and someone left you a ${ITEMS[done.got].name.toLowerCase()}. Happy Longnight.</p>`;
+    if (done) html += `<p class="gift">You gave ${NPCS.find((n) => n.id === done.to).name} your ${ITEMS[done.item].name.toLowerCase()}, and someone left you ${an(ITEMS[done.got].name.toLowerCase())}. Happy Longnight.</p>`;
     else {
       const items = Object.keys(G.S.bag).filter((k) => G.S.bag[k] > 0 && ITEMS[k] && !ITEMS[k].material).sort((a, b) => ITEMS[b].sell - ITEMS[a].sell);
       html += `<p class="role">Your secret friend is <b>${who}</b>. Your gift counts ${f.exchange.mult} times as much as usual, so choose well.</p>`
@@ -177,7 +177,7 @@ $('#mbody').addEventListener('click', (e) => {
     return;
   }
   const xg = e.target.closest('[data-xgift]');   // v57
-  if (xg) { const r = giveExchange(xg.dataset.xgift); if (r) emit('ui:message', { title: 'Happy Longnight', text: `${r.to} unwraps your gift: ${{ loved: 'they are overjoyed', liked: 'they are delighted', neutral: 'they thank you warmly', disliked: 'they try to look pleased', hated: 'an awkward silence' }[r.tier]}. Then a small parcel finds its way to you: a ${ITEMS[r.got].name.toLowerCase()}.` }); return; }
+  if (xg) { const r = giveExchange(xg.dataset.xgift); if (r) emit('ui:message', { title: 'Happy Longnight', text: `${r.to} unwraps your gift: ${{ loved: 'they are overjoyed', liked: 'they are delighted', neutral: 'they thank you warmly', disliked: 'they try to look pleased', hated: 'an awkward silence' }[r.tier]}. Then a small parcel finds its way to you: ${an(ITEMS[r.got].name.toLowerCase())}.` }); return; }
   const pt = e.target.closest('[data-pot]');   // v55
   if (pt) { const v = addToPot(pt.dataset.pot); if (v) emit('ui:message', { title: v.label, text: `${v.text} ${v.pts > 0 ? `Everyone's friendship with you rises.` : v.pts < 0 ? `Everyone's friendship with you drops.` : ''}` }); return; }
   const st = e.target.closest('[data-stall]');

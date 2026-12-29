@@ -51,7 +51,7 @@ import { BOUQUET } from '../data/romance.js';
 import { bouquetOnSale, buyBouquet } from '../systems/town.js';
 import { hintsNow, hintsOn } from '../systems/hints.js';
 import { keyHint } from '../core/controls.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -101,7 +101,7 @@ on('ui:shop', () => {
   const baitRow = shopRow({ icon: itemIcon('bait'), title: 'Bait', price: BAIT_PRICE, detail: `Each. You have ${G.S.bag.bait || 0}. For the rod (ashwood or better) and crab pots.`,
     btns: `<button data-bait-buy="10" ${G.S.gold < BAIT_PRICE * 10 ? 'disabled' : ''}>Buy 10</button>` });   // v42
   const saplings = Object.entries(TREES).map(([k, t]) => shopRow({ icon: kitIcon(k), title: t.name, price: t.cost,
-    detail: `Grows for ${TREE_DAYS} days, then a ${ITEMS[t.fruit].name.toLowerCase()} (${fmtGold(ITEMS[t.fruit].sell)}) every ${t.season} morning. Slot 7; plant on open grass with a free tile around it.`,
+    detail: `Grows for ${TREE_DAYS} days, then ${an(ITEMS[t.fruit].name.toLowerCase())} (${fmtGold(ITEMS[t.fruit].sell)}) every ${t.season} morning. Slot 7; plant on open grass with a free tile around it.`,
     btns: `<button data-supply="${k}" data-n="1">Buy 1</button>` })).join('');
   const pet = G.S.pet, hats = pet ? Object.entries(PET_HATS).map(([k, h]) => shopRow({ icon: glyph('wardrobe'), title: h.name, price: pet.hats.includes(k) ? null : h.cost,
     detail: `For ${esc(pet.name)}.${pet.hats.includes(k) ? ' You have it.' : ''}`,

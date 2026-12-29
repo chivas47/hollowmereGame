@@ -1,7 +1,7 @@
 // Books and mastery (v40). Stardew 1.6 by role, original titles.
-// Skill books: reading one gives XP in its skill (Stardew 250 XP; ours scaled by our level curve, about a fifth).
+// Skill books: reading one gives XP in its skill (Stardew 250 XP; ours at 0.6, as our level curve is).
 // The starlit primer: XP in every skill (Stardew's Book of Stars). Power books: a lasting perk, read once.
-export const BOOK_XP = 50;
+export const BOOK_XP = 150;
 export const BOOKS = {
   bk_farming:  { name: "The Grower's Almanac",   sell: 100, skill: 'farming' },
   bk_foraging: { name: 'Notes from the Wood',    sell: 100, skill: 'foraging' },
@@ -25,7 +25,7 @@ export const CHEST_BOOKS = ['bk_stars', 'pw_tailwind', 'pw_blaster', 'pw_woodsma
 
 // Mastery: once all six skills are at 10, every XP point also counts toward mastery (Stardew: 10,000 to 100,000
 // mastery XP for 5 levels; ours scaled the same as skills, with a sixth level for our sixth skill).
-export const MASTERY_XP = [2070, 5170, 9300, 14500, 20700, 28000];
+export const MASTERY_XP = [6000, 15000, 27000, 42000, 60000, 81000];
 export const PERKS = {
   farming:  'Harvests give one more crop a tenth of the time.',
   foraging: 'Chopping trees and stumps gives one more wood.',

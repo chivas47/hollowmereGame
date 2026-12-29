@@ -20,7 +20,7 @@ import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
 import { $, esc } from './dom.js';
 import { PressKey } from '../core/controls.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 
 const needsText = (needs) => Object.entries(needs || {})
   .map(([k, n]) => `${n} ${ITEMS[k].name} (you have ${G.S.bag[k]})`).join(', ');
@@ -98,9 +98,9 @@ export function herdRows(home) {
     : '<p class="role">No animals yet.</p>';
   const buy = Object.entries(H.def.animals).filter(([, d]) => !d.hatched).map(([k, d]) => {
     const why = noRoom(k);
-    return `<button data-animal="${k}" ${why || S.gold < d.cost ? 'disabled' : ''} title="${why || ''}">Buy a ${d.name.toLowerCase()} (${fmtGold(d.cost)})</button>`;
+    return `<button data-animal="${k}" ${why || S.gold < d.cost ? 'disabled' : ''} title="${why || ''}">Buy ${an(d.name.toLowerCase())} (${fmtGold(d.cost)})</button>`;
   }).join('');
-  const locked = Object.values(H.def.animals).filter((d) => d.level > level(home) && !d.hatched).map((d) => `${d.name === 'Sheep' ? 'sheep' : `${d.name.toLowerCase()}s`} need a ${H.def.levels[d.level].label.toLowerCase()}`);
+  const locked = Object.values(H.def.animals).filter((d) => d.level > level(home) && !d.hatched).map((d) => `${d.name === 'Sheep' ? 'sheep' : `${d.name.toLowerCase()}s`} need ${an(H.def.levels[d.level].label.toLowerCase())}`);
   return `${rows}<p class="role" style="margin-top:8px">${list.length} of ${room(home)} places taken.${locked.length ? ` ${locked.join('; ')} (Bram's Carpentry).` : ''}</p><div class="btns">${buy}</div>`;
 }
 

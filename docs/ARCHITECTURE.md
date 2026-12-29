@@ -32,7 +32,7 @@ src/
     pad.js            v126: the controller's pure parts: stickDirs(), stickRun() (180k: a full push runs), nextInDirection() (menu focus; v400: boxes measured edge to edge with the CSS Spatial Navigation spec's weights, 30 across a row, 2 up or down); tested
     registry.js       addInteraction, addLayer, addEntities (179: an entity's `shadow`, its caster), addUpdater, addWorldUpdater, addHold, worldHeld, addDark, addLight, addCasters (179) (+ run/draw/collect)
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
-    format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g")
+    format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g"); 361: an(name), An(name), the article a name takes in a sentence
     tilekey.js        307: tileOfKey("x,y") (each key read once; the answer is shared, never change it), kept(fn, most) for other answers that never change
     slices.js         307: long work as a generator: drain(work) at once, slice(work, ms) a piece at a time, whenIdle(fn) in what frames leave over
     pace.js           308: how many frames a device is asked for and how much is in each: pacer() (main.js: 60 to 100 a second, evenly, whatever the screen shows), the Graphics setting (auto, full, light), light()
@@ -44,7 +44,7 @@ src/
     hotbar.js         HOTBAR (the 9 tool slots); v300: ITEM_SLOTS (3 more on keys 0, - and =, G.S.itemSlots), SLOT_COUNT, slotKind(S) ('item' in an item slot), heldItem(S)
     food.js           v300: RAW_FOOD, the energy of each raw crop, fruit, forage, fish and animal product (Stardew counterpart by role), fishEnergy()
     controls.js       v119: CONTROLS (each action, its label and default keys), FIXED_KEYS, KEY_NAMES
-    crafting.js       PLACEABLES, RECIPES, MACHINES, sprinklerTiles()
+    crafting.js       PLACEABLES, RECIPES, RECIPE_KINDS (361: the Crafting menu's kinds), MACHINES, sprinklerTiles()
     skills.js quests.js festivals.js projects.js quality.js
     trees.js          TREES (saplings, kit keys), FRUIT (items), tree timings
     clearing.js       WOODS (materials), DEBRIS, ALDER, CREEP, START_CLUTTER

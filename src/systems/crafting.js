@@ -1,7 +1,7 @@
 // Crafting: turn materials and gold into sprinklers and machines. Open the menu with C or the Craft button.
 import { G, me } from '../core/game.js';
 import { changed, notify, emit } from '../core/events.js';
-import { RECIPES, PLACEABLES } from '../data/crafting.js';
+import { RECIPES, PLACEABLES, recipeKind } from '../data/crafting.js';
 import { affordable } from './upgrades.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { CROPS } from '../data/crops.js';
@@ -9,6 +9,7 @@ import { skillLevel } from './skills.js';
 import { ITEMS } from '../data/items.js';
 import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
+import { an } from '../core/format.js';
 
 // Recipes that also use seed packets (fiber seeds take a packet of mixed seeds).
 export const seedsOk = (rc) => Object.entries(rc.seeds || {}).every(([k, n]) => (G.S.seeds[k] || 0) >= n);
@@ -26,6 +27,18 @@ export function craftable(key) {
   return Number.isFinite(n) ? n : 0;
 }
 
+// 361: the recipes the Crafting menu shows for a search and a kind ('ready': what you could make now). A search finds a recipe by
+// its name, by what it does and by what goes into it.
+export const recipeName = (k) => RECIPES[k].name || (RECIPES[k].seed ? CROPS[k] : RECIPES[k].item ? ITEMS[k] : PLACEABLES[k]).name;
+export function recipeList({ q = '', kind = 'all' } = {}) {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return Object.keys(RECIPES).filter((k) => {
+    if (kind === 'ready' ? !(learnt(RECIPES[k]) && craftable(k)) : kind !== 'all' && recipeKind(k) !== kind) return false;
+    const text = [recipeName(k), RECIPES[k].desc, ...Object.keys(RECIPES[k].needs).map((i) => ITEMS[i].name)].join(' ').toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}
+
 // times: how many batches (v101: the menu's x5 and All); makes as many as you can afford, up to that. Returns how many batches.
 export function craft(key, times = 1) {
   const S = me(), rc = RECIPES[key], t = Math.min(times, craftable(key));
@@ -38,7 +51,7 @@ export function craft(key, times = 1) {
     addItem(key, n);
     emit('crafted', { key, n, kit: false });   // v74: the crafted pose (systems/animation.js)
     notify(ITEMS[key].ring ? `Crafted the ${ITEMS[key].name.toLowerCase()}. Wear it from the bag${keyHint('bag')}.`   // v251: the umbrite band
-      : `Crafted ${n > 1 ? `${n} ` : 'a '}${ITEMS[key].name.toLowerCase()}. Fix it to the rod from the bag${keyHint('bag')}.`);
+      : `Crafted ${n > 1 ? `${n} ${ITEMS[key].name.toLowerCase()}` : an(ITEMS[key].name.toLowerCase())}. Fix it to the rod from the bag${keyHint('bag')}.`);
     changed();
     return t;
   }
@@ -52,7 +65,7 @@ export function craft(key, times = 1) {
   S.kit[out] += n;
   emit('crafted', { key: out, n, kit: true });
   if (S.kit[S.kitSel] <= 0) S.kitSel = out;
-  notify(`Crafted ${n > 1 ? `${n} x ` : 'a '}${PLACEABLES[out].name}. Select slot 7 to place it.`);
+  notify(`Crafted ${n > 1 ? `${n} x ${PLACEABLES[out].name}` : an(PLACEABLES[out].name)}. Select slot 7 to place it.`);
   changed();
   return t;
 }

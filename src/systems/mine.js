@@ -37,6 +37,7 @@ import { memoGrid } from './lighting.js';
 import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { an } from '../core/format.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -314,10 +315,10 @@ export function breakRock(tx, ty, quiet = false) {
   const gr = Math.random() / (has('excavator') ? 2 : 1) / lucky, gem = GEM_DROPS.find(([, c], i) => gr < GEM_DROPS.slice(0, i + 1).reduce((a, [, x]) => a + x, 0))?.[0];
   if (gem) { addItem(gem, has('geologist') && MINERALS[gem]?.gem && Math.random() < 0.5 ? 2 : 1); notify(`You found ${ITEMS[gem].name.toLowerCase()}!`); }
   // v37: geodes, twice as often for the excavator (Stardew's excavator doubles geode finds).
-  if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); addItem(k); notify(`You found a ${ITEMS[k].name.toLowerCase()}!`); }
+  if (Math.random() < GEODE_CHANCE * (has('excavator') ? 2 : 1) * lucky) { const k = geodeFor(MINE.eff); addItem(k); notify(`You found ${an(ITEMS[k].name.toLowerCase())}!`); }
   const ground = MINE.rocks[key].under || TILE.caveFloor;   // v382: what the rock sat on (sand in the Drifts)
   delete MINE.rocks[key];
-  emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
+  emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
   // v384: the ladder shows under the rock it hides beneath, or by Stardew's chance under any rock it could hide under
   const L = LADDER_CHANCE, found = key === MINE.ladder || (!!MINE.ladder && MINE.ladderable?.has(key)
     && MINE.ladderRoll() < L.base + L.luck * luck() + (monstersOn() === 'mine' && slimes.length ? 0 : L.cleared));

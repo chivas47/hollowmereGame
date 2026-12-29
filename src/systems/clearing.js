@@ -39,6 +39,7 @@ import { TILE } from '../data/tiles.js';
 import { FLOORS } from '../data/quarryFloor.js';   // 317
 import { rockLook } from '../data/caveMood.js';
 import { hasTallRock, drawTallRock, paintRock } from '../render/caveDecor.js';
+import { an } from '../core/format.js';
 
 const grid = () => MAPS.farm.grid;
 const inRect = (x, y, f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h;
@@ -228,7 +229,7 @@ addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   // v39: powerful. Fix: the pickaxe's upgrades count on the farm too (each tier hits harder, as the axe's do).
   const power = ['axe', 'pick'].includes(item) ? tier(me(), item).power + (G.S.toolEnch[item] === 'powerful' ? 1 : 0) : 1;
   if (def.axe && (item !== 'axe' || G.S.upgrades.axe < def.axe)) { notify(`This ${def.name.toLowerCase()} is too tough for a basic axe. The smithy in town can upgrade it.`); return true; }
-  if (def.pick && (item !== 'pick' || G.S.upgrades.pick < def.pick)) { notify(`This ${def.name.toLowerCase()} is too tough for your pickaxe: it takes a ${UPGRADES.pick.tiers[def.pick].label.toLowerCase()}. The smithy in town can upgrade it.`); return true; }
+  if (def.pick && (item !== 'pick' || G.S.upgrades.pick < def.pick)) { notify(`This ${def.name.toLowerCase()} is too tough for your pickaxe: it takes ${an(UPGRADES.pick.tiers[def.pick].label.toLowerCase())}. The smithy in town can upgrade it.`); return true; }
   if (item !== 'sword' && !useEnergy(SWING)) return true;
   swingAt(tx, ty, item, () => { if (G.S.debris[k] === d) clearBlow(tx, ty, d, young, power); });   // v425: as the tool lands
   return true;

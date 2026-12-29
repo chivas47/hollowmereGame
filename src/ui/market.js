@@ -12,7 +12,7 @@ import { buyFeed } from '../systems/coop.js';
 import { buyHay } from '../systems/barn.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 import { shopRow, itemIcon, glyph, animalIcon } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
@@ -43,10 +43,10 @@ function ranch() {
   html += `<h3>Tools</h3>${Object.entries(BARN.tools).map(([k, t]) => row(t.name, S.ranch[k] ? 'You have it.' : t.desc, S.ranch[k] ? '' : buy('rtool', k, t.cost), glyph(k), S.ranch[k] ? null : t.cost)).join('')}`;
   html += ['coop', 'barn'].map((home) => {   // 149: the auto-petters, once the building stands
     const d = AUTOPETTER[home], have = hasAutoPetter(home), up = S.built[home] === true;
-    return row(d.name, have ? 'You have it. It pets them every morning.' : up ? d.desc : `In stock once you have a ${home}.`, have || !up ? '' : buy('rauto', home, AUTOPETTER.cost), glyph('petter'), have ? null : AUTOPETTER.cost);
+    return row(d.name, have ? 'You have it. It pets them every morning.' : up ? d.desc : `In stock once you have ${an(home)}.`, have || !up ? '' : buy('rauto', home, AUTOPETTER.cost), glyph('petter'), have ? null : AUTOPETTER.cost);
   }).join('');
   html += `<h3>Animals</h3>${ranchAnimals().map(([k, a]) => {
-    if (!ranchUnlocked(k)) return row(a.name, `In stock once you have a ${(COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase()}.`, '<span class="role">Coming</span>', animalIcon(k), a.cost, 'beastrow');
+    if (!ranchUnlocked(k)) return row(a.name, `In stock once you have ${an((COOP.animals[k] ? COOP : BARN).levels[a.level].label.toLowerCase())}.`, '<span class="role">Coming</span>', animalIcon(k), a.cost, 'beastrow');
     const why = noRoom(k);
     return row(a.name, why || '', why ? '' : buy('ranimal', k, a.cost), animalIcon(k), a.cost, 'beastrow');
   }).join('')}`;
@@ -77,6 +77,6 @@ $('#mbody').addEventListener('click', (e) => {
   else if (d.rtool) buyTool(d.rtool);
   else if (d.rauto) { if (buyAutoPetter(d.rauto)) notify(`Tamsin will fit the ${AUTOPETTER[d.rauto].name.toLowerCase()} tonight. It starts tomorrow morning.`); }   // 149
   else if (d.ranimal) { const name = buyLivestock(d.ranimal); if (name) notify(`${name} will be waiting at the ${COOP.animals[d.ranimal] ? 'coop' : 'barn'}.`); }
-  else if ('prize' in d) { const p = pullPrize(); if (p) notify(`The machine rattles and drops ${p.n > 1 ? `${p.n} × ` : 'a '}${ITEMS[p.key].name}.`); }
+  else if ('prize' in d) { const p = pullPrize(); if (p) notify(`The machine rattles and drops ${p.n > 1 ? `${p.n} × ${ITEMS[p.key].name}` : an(ITEMS[p.key].name)}.`); }
   if (shown) shown();
 });

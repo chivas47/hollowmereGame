@@ -33,7 +33,7 @@ import { takeBest, unitValue, counts, addItem } from './quality.js';
 import { QUALITY } from '../data/quality.js';
 import { r } from '../render/pixel.js';
 import { keyHint } from '../core/controls.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 import { TILE } from '../data/tiles.js';
 
 const ACCEPTS = {
@@ -86,7 +86,7 @@ export function buyStall(key) {
   if (it.seeds) S.seeds[it.seeds] = (S.seeds[it.seeds] || 0) + (it.pack || 1);   // v335: a festival's seeds
   if (it.energy) S.energy = Math.min(S.maxEnergy, S.energy + it.energy);
   if (it.item) { addItem(it.item); if (it.once) S.wish[it.once] = true; }   // v35: the wishfruit
-  notify(it.seeds ? `Bought ${it.label.toLowerCase()}. They are in your seed slot.` : it.placeable ? `Bought a ${it.label}. Place it on the farm from slot 7.` : it.item ? `Bought the ${it.label.toLowerCase()}. It is in your bag.` : `You drink the ${it.label.toLowerCase()}. Warmth spreads to your fingers.`);
+  notify(it.seeds ? `Bought ${it.label.toLowerCase()}. They are in your seed slot.` : it.placeable ? `Bought ${an(it.label)}. Place it on the farm from slot 7.` : it.item ? `Bought the ${it.label.toLowerCase()}. It is in your bag.` : `You drink the ${it.label.toLowerCase()}. Warmth spreads to your fingers.`);
   changed();
   return true;
 }
@@ -207,7 +207,7 @@ export function openMazeChest() {
   S.festivals[entryKey(f)] = { prize: f.maze.prize };
   addItem(f.maze.prize);
   emit('sfx', 'pickup');
-  emit('ui:message', { title: 'The heart of the maze', text: `Inside the chest, wrapped in straw: a ${ITEMS[f.maze.prize].name.toLowerCase()}. Everyone in the valley would love one.` });
+  emit('ui:message', { title: 'The heart of the maze', text: `Inside the chest, wrapped in straw: ${an(ITEMS[f.maze.prize].name.toLowerCase())}. Everyone in the valley would love one.` });
   changed();
   return f.maze.prize;
 }

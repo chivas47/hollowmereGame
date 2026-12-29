@@ -225,6 +225,20 @@ export const MIGRATIONS = [
     }
     if (s.cutWeeds) delete s.cutWeeds.desert;
   } },
+  // roadmap 362: skills and mastery take about three times the XP. Every farm keeps its levels and how far along the next
+  // one it was, for both farmers. The curves are written out here, so a later change to them does not change this step.
+  { v: 24, run(s) {
+    const LEVELS = [[0, 50, 130, 250, 420, 650, 950, 1330, 1800, 2380, 3100], [0, 60, 230, 460, 780, 1300, 2000, 2900, 4150, 6000, 9000]];
+    const MASTERY = [[0, 2070, 5170, 9300, 14500, 20700, 28000], [0, 6000, 15000, 27000, 42000, 60000, 81000]];
+    const move = (xp, [from, to]) => {
+      if (!(xp > 0)) return 0;
+      const i = from.filter((n) => xp >= n).length - 1;
+      if (i === from.length - 1) return Math.floor(to[i] + xp - from[i]);
+      return Math.floor(to[i] + (xp - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i]));
+    };
+    for (const who of [s, s.partner]) for (const k of Object.keys(who?.skills || {})) who.skills[k] = move(who.skills[k], LEVELS);
+    s.mastery.xp = move(s.mastery.xp, MASTERY);
+  } },
 ];
 
 export const SAVE_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;

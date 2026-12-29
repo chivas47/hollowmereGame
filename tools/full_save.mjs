@@ -37,7 +37,7 @@ const wear = (slot) => Object.keys(CLOTHES).filter((k) => CLOTHES[k].slot === sl
 for (const slot of ['shirt', 'jacket', 'pants', 'hat', 'shoes']) { const [k, other] = wear(slot); if (k) { S.outfit[slot] = k; S.wardrobe[k] = true; } if (other) S.wardrobe[other] = true; }
 S.dyes[S.outfit.shirt] = '#8a5aa8'; S.patterns[S.outfit.shirt] = 'stripes'; S.outfits = [null, null]; saveOutfit(0, 'Sunday'); S.seasonOutfits = { Winter: 0 }; S.looksOwned = ['braid'];
 fill(S.partner, { name: 'Sorrel', at: { map: 'farm', x: 200, y: 180, dir: 'left' }, slot: 3, picked: true, energy: 140, hp: 71, professions: { farming: ['tiller'] }, energyBonus: 10, maxEnergy: 280, maxHp: 110, sanity: { v: 64, sleepless: true, shown: true } });
-S.partner.look.hair = '#d9a441'; for (const k of Object.keys(S.partner.skills)) S.partner.skills[k] = 900;
+S.partner.look.hair = '#d9a441'; for (const k of Object.keys(S.partner.skills)) S.partner.skills[k] = 1800;
 S.birthday = { season: 'Autumn', d: 12 }; S.dinnerYear = 2; S.statue = { day, who: 'ines', item: 'honey' };
 
 fill(S, { map: 'town', x: 8 * 16 + 8, y: 3 * 16 + 12, dir: 'left', slot: 4, time: 11 * 60 + 20, hints: false });
@@ -71,6 +71,8 @@ fill(S.dusk, { key: true, door: true, blade: true, pieces: [...PIECE_KEYS], barr
   S.dunes = { ...freshDunes(), found: Object.keys(DUNES.places), discs: [...DISC_KEYS], court: [0, 0, 1, 0, 0], mirrors: [0, 0, 0, 0, 0], gate: true, eyes: [...EYE_KEYS], beaten: true, chests: [...CHEST_KEYS], token: true, truth: false, pages: 5, wagon: day - 5, digDay: day, digs: ['14,24'], week, nook: 3, taken: true };
   S.sunstair = { best: 4, week, chests: [3], king: false }; fill(S.bag, { pricklefruit: 3, dunedate: 2 }); }
 if (!S.read.length) S.read = ['pw_tailwind'];   // a power book the bot had no luck finding
+// 271, 274: the island: two of the log's pages, a stone bird turned, the camp and today's trail begun
+fill(S.isle, { log: ['log1', 'log2'], sides: { landing: 'south' }, camp: true, trail: { day, at: 2 } });
 S.cutWeeds = { gloamwood: ['4,5'] }; S.climbs = { vent: { rested: day - 8 }, peak: { rested: day - 7 } }; S.sunken = { rested: day - 6, beaten: ['streets'] };
 S.hollow = { beaten: BANDS.slice(0, 2).map((b) => b.id), rested: day - 5, prayed: day - 4, smeltDay: day - 3, smelted: 2, crackDay: day - 2, cracked: 1 };
 S.bestiary = { seen: pick(MONSTERS, 6), drops: { [pick(MONSTERS, 1)[0]]: ['gel'] }, elites: pick(MONSTERS, 2) }; S.brazier = true; S.goalsClaimed = [pick(MONSTERS, 1)[0]]; S.specialUsed = true; S.difficulty = 'hard'; S.shadows = 'full';
@@ -88,7 +90,7 @@ status.apply('player', 'food', { until: S.time + 120, params: { levels: { farmin
 const [order] = pick(ORDERS, 1), [challenge] = pick(CHALLENGES, 1);
 fill(S.orders, { active: { key: order, due: day + 3, given: 2 } }); S.challenge = { gems: 12, week: 33, offer: pick(CHALLENGES, 2), active: { key: challenge, due: day + 8, given: 40 }, done: 1, bought: ['sablemask'] };
 S.casino = { coins: 340, bought: ['dealerhat'] }; S.desertTraded = day - 12; S.trader = { day: day - 1, bought: { coal: 1 }, once: ['wishfruit'] }; S.restore.rival = false;
-fill(S, { mastery: { xp: 5200, claimed: ['farming'] }, tackle: null, tackleUses: 0, bobber: 2, trainDrops: [{ x: 8, y: 9, item: 'coal', n: 2 }], trainDay: day, wishfruits: 1, weather: 'rain', lastWeather: 'storm' });
+fill(S, { mastery: { xp: 15100, claimed: ['farming'] }, tackle: null, tackleUses: 0, bobber: 2, trainDrops: [{ x: 8, y: 9, item: 'coal', n: 2 }], trainDay: day, wishfruits: 1, weather: 'rain', lastWeather: 'storm' });
 S.itemSlots = ['honey', null, 'egg']; S.bagFav = ['honey']; S.bagView = { view: 'list', sort: 'name' };
 S.binItems = { 'turnip|0': { k: 'turnip', t: 0, n: 3, value: 105 } }; S.binLast = { k: 'turnip', t: 0, n: 3, value: 105 }; S.bin = 105;
 if (!ITEMS.honey) throw new Error('honey is gone: use another item');

@@ -18,6 +18,7 @@ import { playCutscene } from './cutscene.js';
 import { BRIDGE_TILE, MENDED_TILE, QUARRY_BRIDGE as B } from '../data/bridge.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { an } from '../core/format.js';
 
 // v238: stone, copper and iron only (was 8% gold); the old shares kept their ratio.
 export const QUARRY = { rocks: 16, mix: [[TILE.stoneRock, 0.54], [TILE.copperRock, 0.27], [TILE.ironRock, 0.19]], geode: 0.04, energy: 2 };
@@ -93,8 +94,8 @@ function breakQuarryRock(x, y, r) {
   delete S.quarryRocks[k];
   MAPS[MAP].grid[y][x] = TILE.stoneFloor;
   retile(MAP, [[x, y]]);   // v381
-  emit('gather', { skill: 'mining', item: rock.item, xp: rock.hp * 2 - 1 });
-  if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, a ${ITEMS[geode].name.toLowerCase()}` : ''}`);
+  emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
+  if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, ${an(ITEMS[geode].name.toLowerCase())}` : ''}`);
   changed();
 }
 

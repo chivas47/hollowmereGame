@@ -42,13 +42,14 @@ export const COAL_FROM_STONE = 0.06;
 // creatures are all down. With the rock the ladder hides under (one chance in the rocks left: Stardew's 1/stones-left
 // term) the ladder always turns up, and on a big floor much sooner than half its rocks.
 export const LADDER_CHANCE = { base: 0.02, luck: 0.2, cleared: 0.04 };
+// xp (362): mining XP for breaking it, Stardew's for its ores (copper 5, iron 12, gold 18, iridium 50); cinder rock as gold.
 export const ROCKS = {
-  [TILE.stoneRock]: { item: 'stone',  hp: 1, amount: [1, 2], ore: null },
-  [TILE.copperRock]: { item: 'copper', hp: 2, amount: [1, 2], ore: '#d0874a' },
-  [TILE.ironRock]: { item: 'iron',   hp: 3, amount: [1, 2], ore: '#c9ccd6' },
-  [TILE.goldRock]: { item: 'gold',    hp: 4, amount: [1, 2], ore: '#e9c46a' },   // v38
-  [TILE.umbriteRock]: { item: 'umbrite', hp: 6, amount: [1, 2], ore: '#9a7ae0' },   // v38
-  [TILE.cinderRock]: { item: 'cinder',  hp: 5, amount: [1, 3], ore: '#e9862a' },   // v39: cinder rock
+  [TILE.stoneRock]: { item: 'stone',  hp: 1, xp: 1, amount: [1, 2], ore: null },
+  [TILE.copperRock]: { item: 'copper', hp: 2, xp: 5, amount: [1, 2], ore: '#d0874a' },
+  [TILE.ironRock]: { item: 'iron',   hp: 3, xp: 12, amount: [1, 2], ore: '#c9ccd6' },
+  [TILE.goldRock]: { item: 'gold',    hp: 4, xp: 18, amount: [1, 2], ore: '#e9c46a' },   // v38
+  [TILE.umbriteRock]: { item: 'umbrite', hp: 6, xp: 50, amount: [1, 2], ore: '#9a7ae0' },   // v38
+  [TILE.cinderRock]: { item: 'cinder',  hp: 5, xp: 18, amount: [1, 3], ore: '#e9862a' },   // v39: cinder rock
 };
 
 // Slimes get tougher every floor; colour changes at floors 6 and 11.

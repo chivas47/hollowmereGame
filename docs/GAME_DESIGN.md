@@ -514,7 +514,7 @@ A tree pays back in about a year and a half outdoors, as in Stardew.
 
 Melon and pumpkin stay the best crops per tile, as their counterparts are. Start: 500g, 6 turnip seeds, 3 radish seeds.
 
-### Forage (6 per day in the Wilds, each spot picks one of the season's two items)
+### Forage (3 per day in the Wilds since 362, 6 before; each spot picks one of the season's two items)
 
 | Season | Items |
 |---|---|
@@ -562,11 +562,11 @@ v162 (roadmap 75f): life in the water, drawn only: fish jump on lakes, ponds and
 
 v161 (roadmap 75e): Garrow's boathouse counter (9:00 to 17:00, shut Thursdays), Stardew's fish shop by role: bait 50g for 10, trap and lead bobbers 500g, spinner and cork bobber 600g, treasure hunter 750g, crab pot 1,500g (still craftable).
 
-v160 (roadmap 75d): the mere, east of the village's lower lane (40 by 28): open water ringed with reeds, the shut boathouse and its dock (fish from its end), two plots for the lakeside homes of 75e. Its fish (Stardew's perch, eel and pike by role): Reed perch 55g d2 spring and summer, Mere eel 85g d3 autumn, Frost pike 100g d3 winter.
+v160 (roadmap 75d): the mere, east of the village's lower lane (40 by 28): open water ringed with reeds, the shut boathouse and its dock (fish from its end), two plots for the lakeside homes of 75e. Its fish (Stardew's perch, eel and pike by role): Mere perch 55g d2 spring and summer (Reed perch until 361, the name of the Wilds pond's own), Mere eel 85g d3 autumn, Frost pike 100g d3 winter.
 
 v159 (roadmap 75c): Hollowmere Village is 40 by 28 tiles and the town 40 by 24, both grown east and south. The village keeps its square and north row; Esme and Kit live on the east road behind a hedge, Nell and Rook on a new lower lane with two empty lots, the old south row is a green with benches and Nell's garden, and a pond in the south-east has the river's fish. In town the Anvil stands at the east edge (its old spot is a green with benches), with the coach stop and the ridge path at the new east edge.
 
-Stardew's beach and Cindersap forest by role. The farm's new path south (10, 14) leads to Brackenwood; the village's path south (11, 26 since v159) to Saltreach Beach. Each area has 5 forage spots a morning (6 with the tracker); the sea and the river never freeze.
+Stardew's beach and Cindersap forest by role. The farm's new path south (10, 14) leads to Brackenwood; the village's path south (11, 26 since v159) to Saltreach Beach. Each morning the beach has 2 forage spots besides the tide's, Brackenwood 3 (one more with the tracker; 362: 5 each before); the sea and the river never freeze.
 
 | Sea fish | Sell | Seasons | Diff. | Stardew |
 |---|---|---|---|---|
@@ -608,9 +608,9 @@ West of the village and the town. Stardew's Secret Woods and the Wilderness farm
 
 | Map | Size | Ways in | What is there |
 |---|---|---|---|
-| Gloamwood | 48 x 32 | village west (rows 4 and 20); Tangle (2); Mournfield (north) | Winding woods, a still pool, Brackenwood's forage (4 a day), weeds, day creatures |
-| The Tangle | 40 x 32 | Gloamwood (2); Mournfield (north) | One-tile ways and dead ends, a stone glade, Brackenwood's forage (3 a day), weeds, day creatures |
-| The Briarwild (203) | 72 x 56 | Tangle west edge (row 23) | A zone of its own (below), Brackenwood's forage (6 a day), weeds, tougher day creatures (11 to 14) |
+| Gloamwood | 48 x 32 | village west (rows 4 and 20); Tangle (2); Mournfield (north) | Winding woods, a still pool, Brackenwood's forage (2 a day), weeds, day creatures |
+| The Tangle | 40 x 32 | Gloamwood (2); Mournfield (north) | One-tile ways and dead ends, a stone glade, Brackenwood's forage (2 a day), weeds, day creatures |
+| The Briarwild (203) | 72 x 56 | Tangle west edge (row 23) | A zone of its own (below), Brackenwood's forage (3 a day), weeds, tougher day creatures (11 to 14) |
 | Mournfield (204) | 76 x 60 | town west (row 8); Tangle and Gloamwood (south); two stairs from the crypts | Six wards round a ruined chapel (below); the dead rise after 8 pm |
 | The north tomb (204) | 44 x 38 | Mournfield, the far end of Vault Street (62, 6), always open; a stair up to the Founders' Court | A walk round a shut chamber, three family vaults, a chest of grave goods (once), the bier with the barrow piece of the key |
 | The chapel catacombs (204) | 84 x 80 | Mournfield's chapel crypt door (35, 25), with the key; a stair up to the Founders' Court | A nave, four chapels, three wings, a drowned undercroft, the choir and the warden's apse (below) |
@@ -676,7 +676,7 @@ The woods hold 4 to 7 creatures, back each time you walk in. Mournfield: 6 to 8 
 
 ### The mountain lake and the quarry (v44)
 
-Stardew's mountain lake and quarry by role. The Wilds' path north (21, 1) leads to Cragmoor; the mountain's east path to the quarry. Cragmoor has 4 forage spots a morning; its lake never freezes.
+Stardew's mountain lake and quarry by role. The Wilds' path north (21, 1) leads to Cragmoor; the mountain's east path to the quarry. Cragmoor has 2 forage spots a morning; its lake never freezes.
 
 | Lake fish | Sell | Seasons | Diff. | Stardew |
 |---|---|---|---|---|
@@ -697,7 +697,7 @@ Stardew's secret woods, railroad and sewers by role.
 | Place | Way in (Stardew) | What is there |
 |---|---|---|
 | Hidden grove (forest, west) | Fallen log at (1, 12): the copper axe, our second axe (the steel axe's large log) | 40 x 24 since v158, the first map larger than the screen (the camera follows you): east, a ring of old trees round a mossy clearing; south, a still pool. Pond and pool with the Glade skipper (75g, d3, all year; Stardew's woodskip); 3 forage a morning: wood ear 70g, glade mint 60g; 6 big stumps, 10 hits with the copper axe, 2 hardwood each, back every morning (Stardew's 6 large stumps) |
-| Railway (Wilds, east) | Rubble at (22, 3) clears on Summer 3, year 1 (the landslide, same day) | 3 forage a morning: track poppy 45g, cinder berry 60g (summer); hot spring: an hour's soak gives 60 energy and half your health (the spa) |
+| Railway (Wilds, east) | Rubble at (22, 3) clears on Summer 3, year 1 (the landslide, same day) | 2 forage a morning: track poppy 45g, cinder berry 60g (summer); hot spring: an hour's soak gives 60 energy and half your health (the spa) |
 | Sewer (village, west corner) | Grate at (2, 11): the rusty key in the floor 40 chest (Stardew's rusty key, from 60 museum donations) | Gutter pike 60g, d3, all year (Stardew's sewer has only the legend; scaled like a common river fish, the chub); Crooked carp 1,000g, d6, legend (Stardew's mutant carp, 1,000g); the Lamplighter from 18:00 |
 
 | The Lamplighter sells | Cost | Limit | Stardew (Krobus) |
@@ -1081,11 +1081,11 @@ Each swing costs 2 energy, the copper axe does twice the damage; each pickaxe up
 | Farming | Harvest: sell / 10, at least 3 |
 | Foraging | Each forage item: 5 |
 | Fishing | Each catch: 4 + 3 x difficulty |
-| Mining | Stone 1, copper 3, iron 5 |
+| Mining | Stone 1, copper 5, iron 12, gold 18, umbrite 50 (Stardew's, since 362; before: 3, 5, 7, 11), cinder rock 18 |
 | Ranching | Petting 2, each egg 3, each milk 4 |
 | Combat (v34) | Each slime: 3 (slimes trained mining before v34) |
 
-- Levels 0 to 10 at 50, 130, 250, 420, 650, 950, 1330, 1800, 2380, 3100 XP.
+- Levels 1 to 10 at 60, 230, 460, 780, 1300, 2000, 2900, 4150, 6000, 9000 XP (362): Stardew's 100 to 15,000 at 0.6, because our actions give about 0.6 of Stardew's XP. Until 362 level 10 took 3,100. A farm saved before keeps its levels and its progress to the next. In the simulator (three runs of two years, a bot that walks nowhere; one run before) Foraging reached 10 about day 70 (27 before), Fishing 61 (29), Farming 56 (40), Ranching 169 (80); Mining was at 9 after two years (10 on day 150 before).
 - Each level: +2% chance per item of a bonus item when you gather with that skill (level 10 = 20%).
 - Levels 5 and 10 each add +5 max energy (up to +60 across all six skills).
 - Combat levels add 5 max health each (Stardew's).
@@ -1547,7 +1547,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 
 - West exit of the farm (path row, left edge) leads to Hollowmere Village: eight cottages (v76: each can be entered), a quest board, a fountain and the festival table.
 - Up to 3 requests at once; one new request most mornings; each lasts 5 days.
-- A request asks for 1 to 5 of an item you can get this season (in-season crops, forage, fish up to difficulty 3, stone, copper; iron after floor 6; eggs and milk once you own the animals). Materials ask for 3 to 25.
+- A request asks for 1 to 5 of an item you can get this season (in-season forage and fish up to difficulty 3, stone, copper, and crops: one you carry, one that will be ripe in time, or one the stall sells that grows within the 5 days; 361: never anything from a place you have not opened; iron after floor 6; eggs and milk once you own the animals). Materials ask for 3 to 25.
 - Reward: sell value x quantity x 3, rounded to 5g, paid at once, plus 50 friendship points with the neighbour who asked.
 
 ### Greenhouse
@@ -1957,7 +1957,7 @@ Role: Stardew's island as a whole, a late area worth going back to. Map 60 x 44 
 | Sights | all 10 on the island and the dig site read: 2 nuts | small finds, 1 to 3 walnuts |
 | Daily trail | six routes, by day; 1 nut and one of firewort (4 in 14), milk husk (4), moon orchid (3), geode (2), Hollow amber (1) | repeatable walnuts for the shop |
 | Camp | 20 nuts; sleep there and wake there at 6 am. Passing out still takes you home | the island farmhouse, 20 walnuts |
-| Forage | 8 a day east of the landing: milk husk 100g, moon orchid 80g, firewort root 60g | coconut 100g, summer flowers, ginger 60g |
+| Forage | 4 a day east of the landing: milk husk 100g, moon orchid 80g, firewort root 60g | coconut 100g, summer flowers, ginger 60g |
 | Fish | firefin 100g, lantern ray 180g, any season, only here, with the sea's summer fish | lionfish 100g, stingray 180g |
 
 Nuts found once (data/nuts.js NUT_SOURCES, which Tuppence reads out): beach digs 8, crops 5, fish 3, four puzzles 2 each, the court 5, the log 3, sights 2, the peak 7, the dig site 3: 44. What can be had before the bridge covers the bridge and the peak (tests/island.test.mjs).
@@ -2015,7 +2015,7 @@ The map is 72 x 48 (data/dunes.js); the old 24 x 16 screen is its north-west cor
 
 The Sun Vault (36 x 30): one beam and five mirrors light three stone eyes, each opening a door. West: a rune tablet and 3 amber gems. East, with 3 wraiths: an umbrite bar and 2 ember quartz. North: the last hall, three waves (4 wraiths; 3 scuttlers, 2 wraiths; 2 bulls, 3 wraiths), then the hoard: a sun mask, 3 umbrite bars, and the driver's token (the coach is free, at any hour).
 
-Why go back: 7 desert forage a day (prickle fruit 75g, dune date 100g: Stardew's cactus fruit and coconut), 5 dig marks each morning (geodes, quartz, amber, now and then a relic: Stardew's artifact spots), a cache in one of six nooks each week, 8 to 10 creatures by day, 6 to 8 wraiths more from 20:00. The token stands for Stardew's desert totem and obelisk; the discs for its Skull Key chain.
+Why go back: 4 desert forage a day (prickle fruit 75g, dune date 100g: Stardew's cactus fruit and coconut), 5 dig marks each morning (geodes, quartz, amber, now and then a relic: Stardew's artifact spots), a cache in one of six nooks each week, 8 to 10 creatures by day, 6 to 8 wraiths more from 20:00. The token stands for Stardew's desert totem and obelisk; the discs for its Skull Key chain.
 
 Creatures are the Cavern's, whose stats grow with depth: they have floor 70's strength on the sands and floor 100's in the vault, at 0.6 of its health and 0.8 of its damage. `node tools/delve.mjs --zone dunes` and `--zone sunvault` (20 visits each, the fast player): early gear finishes the sands about half the time and never the vault; mid gear 20 of 20 and 19 of 20, on about 5 of its 6 dishes in the last hall; late gear all, on about 2.
 
@@ -2264,7 +2264,7 @@ Stardew 1.6 by role, original titles. Books are bag items you read; the booksell
 | Kitchen of the Air | learn every cooking-show recipe | Queen of Sauce Cookbook |
 
 - Finds: 0.3% per gather of that skill's book; chests from strength 20 hold the primer or a power book. A power book already read can only be sold (500g); skill books sell for 100g, the primer 200g.
-- Mastery (Stardew: all skills at 10, then 10,000 to 100,000 mastery XP): all six skills at 10 (food buffs do not count); mastery XP at 2,070, 5,170, 9,300, 14,500, 20,700 and 28,000 (Stardew's scaled, plus a sixth level for our sixth skill).
+- Mastery (Stardew: all skills at 10, then 10,000 to 100,000 mastery XP): all six skills at 10 (food buffs do not count); mastery XP at 6,000, 15,000, 27,000, 42,000, 60,000 and 81,000 (362: Stardew's at 0.6, as the levels are, plus a sixth level for our sixth skill).
 - The shrine (Stardew's mastery cave): a stone door in the Wilds west of the Hollow, sealed until mastery opens. A pedestal's sign lights in its skill's colour once claimed (304). Each mastery level claims one skill's perk at its pedestal:
 
 | Skill | Perk |
