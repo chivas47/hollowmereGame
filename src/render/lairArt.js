@@ -72,7 +72,7 @@ export const LOOKS = {
   bone: { warn: '226,88,74', stay: { ground: ['40,28,24', 0.4], art: 'bone', gap: 11 } }, spears: { warn: '232,200,112', stay: { ground: ['50,34,18', 0.35], art: 'spear', gap: 12 } },
   fire: { warn: '255,140,40', stay: { ground: ['120,30,14', 0.55], art: 'flame', gap: 9, rate: 9 } }, beam: { warn: '240,232,255', stay: { ground: ['240,232,255', 0.95], glow: '#d8b8ff' } },
   moss: { warn: '122,170,74', stay: { ground: ['58,84,38', 0.6], art: 'moss', gap: 13, rate: 3 } }, water: { warn: '120,200,230', stay: { ground: ['44,118,152', 0.5], art: 'crest', gap: 17, rate: 10, flow: 150 } }, tide: { warn: '90,170,190', stay: { ground: ['44,118,152', 0.4], art: 'tide', gap: 11, rate: 7, column: true } },
-  light: { warn: '255,224,138', stay: { ground: ['255,217,138', 0.2], art: 'light', gap: 17, rate: 4, rim: '255,240,200' } }, steam: { warn: '255,255,255', stay: { ground: ['232,240,244', 0.18], art: 'steam', gap: 24, rate: 8, fade: 0.75 } },
+  light: { warn: '255,224,138', stay: { ground: ['255,217,138', 0.2], art: 'light', gap: 17, rate: 4, rim: '255,240,200' } }, spentlight: { warn: '255,224,138', stay: { ground: ['255,217,138', 0.07] } }, steam: { warn: '255,255,255', stay: { ground: ['232,240,244', 0.18], art: 'steam', gap: 24, rate: 8, fade: 0.75 } },
   briar: { warn: '90,110,50', stay: { ground: ['34,46,24', 0.5], art: 'thorn', gap: 11 } }, wasps: { warn: '255,210,90', stay: { ground: ['106,80,32', 0.14], art: 'wasps', gap: 17, rate: 10 } },
   dark: { warn: '24,14,56', edge: '222,204,255', stay: { ground: ['14,8,34', 0.75], art: 'dark', gap: 19, rim: '124,96,208' } },   // 321: the Sunless King's
   grave: { warn: '150,220,170', stay: { art: 'grave', one: true } }, chain: { links: true }, seal: { seal: true },

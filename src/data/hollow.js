@@ -188,19 +188,19 @@ export const BANDS = [
     ],
       arrive: 'A chapel built of bones, its braziers somehow still burning. Nothing here wants to hurt you.' },
     // floor 80: the Bone Abbot's crypt; the Sunken Cavern's door stays in its south wall
-    guardian: { kind: 'boneabbot', hoardLine: 'Among the bones of its crypt', at: { x: 12, y: 8 }, ladder: { x: 12, y: 12 }, plan: [
+    guardian: { kind: 'boneabbot', hoardLine: 'Among the bones of its crypt', at: { x: 12, y: 6 }, ladder: { x: 12, y: 12 }, plan: [
       'XXUXXXXXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XffffffXXXXXXXXXXXXXXXXX',
       'XfffffffffffffffffffffXX',
       'XXfʴffffffffffffffffʴfXX',
-      'XXffffXffffffffffXffffXX',
+      'XXffffXffXffffXffXffffXX',
       'XXffffffffffffffffffffXX',
       'XXffffffffffffffffffffXX',
       'XXffffffffffffffffffffXX',
       'XXffffffffffffffffffffXX',
-      'XXffffXffffffffffXffffXX',
+      'XXffffXffXffffXffXffffXX',
       'XXfʴffffffffffffffffʴfXX',
       'XXffffffffffffffffffffXX',
       'XXXXXXXXXXXXXXXXXXXXX^XX',

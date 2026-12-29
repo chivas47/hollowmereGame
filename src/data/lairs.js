@@ -77,10 +77,10 @@ export const LAIRS = {
   boneabbot: {
     title: 'Keeper of the last vigil', last: 'The vigil is over.',
     goal: 'light a vigil candle, then draw the Abbot into its light',
-    tip: 'Its staff splits the floor toward you, and the dead you fell get up again. Light a vigil candle and draw it in: the light breaks its ward, and whoever falls in the light stays down.',
+    tip: 'Its staff splits the floor toward you, and the dead you fell get up again. Light the vigil candles down the nave and draw it from one to the next: each breaks its ward once, and whoever falls in the light stays down. It snuffs them all as it grows angrier.',
     move: { first: 4, every: 5.5, warn: 0.75, dmg: 1, half: 7, length: 150, spread: 0.45, cast: 0.8, again: 6 },
-    piece: { name: 'vigil candle', verb: 'Light', at: [[9, 6], [14, 6], [9, 11], [14, 11]], open: 4.5, rest: 12, burns: 9, r: 38, scorch: 0.12 },
-    stages: [{ move: { lines: 5 }, hint: 'five lines of bone: stand between them' }, { move: { lines: 5, fans: 2 }, hint: 'a second fan comes up where you were safe' }],
+    piece: { name: 'vigil candle', verb: 'Light', at: [[4, 9], [8, 9], [12, 9], [16, 9], [20, 9]], open: 5.5, rest: 27, burns: 20, r: 36, scorch: 0.12 },   // 356: lit, one burns until the Abbot walks into it, then burns seconds more; rest is counted from then
+    stages: [{ move: { lines: 5 }, hint: 'the candles are out, and five lines of bone come at you' }, { move: { lines: 5, fans: 2 }, hint: 'candles out again; a second fan comes where you were safe' }],
     mood: { rgb: '150,130,220', enter: 'dig', end: 'fade', stuff: ['#e8dcc0', '#b8ac90', '#fff8e4'], air: { colors: ['#c8b8f0', '#e8dcc0', '#8a7ac0'], way: 'rise' } },
   },
   emberwyrm: {

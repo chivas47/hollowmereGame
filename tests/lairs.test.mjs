@@ -160,8 +160,8 @@ test('each room throws its own guardian open, then rests and comes back', () => 
 
 // 355: a tester found the rooms alike: four things to use at the corners of a box. Where a room's pieces stand, by which
 // third of the room they take up they are in, across and down, is its own. ALIKE: those still to be changed (docs/ROADMAP.md
-// 356 to 359); take a room off as it is, and never add one.
-const ALIKE = ['rimehorn', 'boneabbot', 'prismgolem', 'drownedregent', 'gravewarden'];
+// 357 to 359); take a room off as it is, and never add one.
+const ALIKE = ['rimehorn', 'prismgolem', 'drownedregent', 'gravewarden'];
 const layoutOf = (at) => {
   const third = (i) => { const v = at.map((p) => p[i]), lo = Math.min(...v), wide = Math.max(...v) - lo + 1; return (n) => Math.floor(((n - lo) / wide) * 3); }, a = third(0), b = third(1);
   return at.map(([x, y]) => `${a(x)}${b(y)}`).sort().join(' ');
@@ -215,6 +215,19 @@ test('the light keeps the Abbot\'s dead down; elsewhere they get up once', () =>
   assert.equal(up.length, 1);
   hitMonster(up[0], 1e9); run(F.D.move.again + 0.3);
   assert.equal(slimes.filter((m) => m !== F.m).length, 0, 'not twice');
+});
+
+// 356: the row down the nave.
+test('a vigil candle burns until the Abbot comes, breaks its ward once, and each new stage snuffs the row', () => {
+  const F = lair('boneabbot'), [p, q] = F.pieces, c = mid(p), P = F.D.piece, lit = (o) => marks.find((k) => k.p === o);
+  assert.equal(new Set(F.pieces.map((o) => o.y)).size, 1, 'one row');
+  at(12, 13); pin(F, 20 * T, 6 * T); run(0.05); use(F, p); run(P.rest + P.burns, 0.05);
+  assert.equal(lit(p)?.look, 'light', 'it waits for the Abbot, however long'); assert.ok(p.rest > 0, 'and is not to be lit twice');
+  pin(F, c.x + 20, c.y); run(0.1); assert.ok(isOpen(F)); assert.equal(lit(p).look, 'spentlight');
+  run(P.open + (P.reel || 0) + 1); assert.ok(!isOpen(F), 'the same candle does not open it again');
+  use(F, q); pin(F, mid(q).x, c.y); run(0.1); assert.ok(isOpen(F), 'the next one does'); run(P.open + 0.5);
+  use(F, F.pieces[4]); wound(F, 0.6); run(0.1);
+  assert.equal(F.stage, 2); assert.ok(!marks.some((k) => k.p), 'every light is out'); assert.ok(F.pieces.every((o) => o.rest === 0), 'and the whole row can be lit again');
 });
 
 test('the Prism Golem\'s sheen fails while it stands open, and a crystal is cover from the beam', () => {

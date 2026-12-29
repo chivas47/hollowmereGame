@@ -10,7 +10,7 @@ export const BOSS_SCENES = {
   rootgnawer: { look: [9, 6], line: 'Roots as thick as barrels hang from the roof here, with half the roof caught up in them. Under the floor, something is chewing.' },
   mossmother: { look: [1, 5], line: 'Old sluice wheels, and gallery after gallery of still water behind them. The mound of moss on the bank is breathing.' },
   rimehorn: { look: [7, 7], line: 'The pillars are hung with icicles as long as your arm. They all ring at once, as if something had put its foot down.' },
-  boneabbot: { look: [9, 6], line: 'Four vigil candles, long cold. The bones on the floor have all begun to rattle.' },
+  boneabbot: { look: [12, 9], line: 'A row of vigil candles down the nave, long cold. The bones on the floor have all begun to rattle.' },
   emberwyrm: { look: [12, 4], line: 'The old miners left cisterns here, still full to the brim. The water in this one has started to boil.' },
   prismgolem: { look: [6, 6], line: 'Clear crystals stand about the chamber, holding all the light in it. Then, one after another, they go dim.' },
   tombking: { look: [11, 6], line: 'Plates in the floor, and rows of holes in them where spears come up. The sand between the pillars is running uphill.' },
