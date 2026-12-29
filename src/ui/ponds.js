@@ -8,7 +8,7 @@ import { stockPond, takeFish, collectRoe, giveAsk, canGive, askText, collectBall
 import { openModal, closeModal } from './modal.js';
 import { shopRow, pictureRow, fishIcon } from './picture.js';
 import { $ } from './dom.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, An } from '../core/format.js';
 
 function pondDialog() {
   const S = me(), P = S.pond;
@@ -44,7 +44,7 @@ $('#mbody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pond]');
   if (b && !b.disabled) {
     const [act, k] = b.dataset.pond.split(':');
-    if (act === 'stock' && stockPond(k)) notify(`A ${FISH[k].name.toLowerCase()} swims off into the pond.`);
+    if (act === 'stock' && stockPond(k)) notify(`${An(FISH[k].name.toLowerCase())} swims off into the pond.`);
     if (act === 'roe') { const n = collectRoe(); if (n) notify(`Collected ${n} roe.`); }
     if (act === 'give') giveAsk();
     if (act === 'take' && takeFish()) notify('You took a fish out.');

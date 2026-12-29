@@ -15,6 +15,7 @@ import { today, fmtTime } from '../core/time.js';
 import { festivalToday } from './festivals.js';
 import { orderDishes } from './orders.js';   // 145
 import { TILE } from '../data/tiles.js';
+import { an } from '../core/format.js';
 
 // Whether a shop opens at all today: not on its closing day or a festival day.
 export const openToday = (k) => !festivalToday() && !SHOPS[k].closed.includes(today().wd);
@@ -72,7 +73,7 @@ export function buyClinic(k) {
   S.gold -= o.cost;
   addItem(k, 1);
   emit('sfx', 'coin');
-  notify(`Bought an ${ITEMS[k].name.toLowerCase()}. Drink it from the bag.`);
+  notify(`Bought ${an(ITEMS[k].name.toLowerCase())}. Drink it from the bag.`);
   changed();
   return true;
 }

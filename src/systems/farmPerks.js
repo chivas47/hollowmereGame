@@ -17,6 +17,7 @@ import { skillLevel } from './skills.js';
 import { has } from './professions.js';
 import { spawnSlimes } from './monsters.js';
 import { TILE } from '../data/tiles.js';
+import { an } from '../core/format.js';
 
 const perks = () => plan().perks;
 const tilesOf = (t) => { const out = [], g = MAPS.farm.grid; g.forEach((row, y) => row.forEach((v, x) => { if (v === t) out.push([x, y]); })); return out; };
@@ -78,7 +79,7 @@ addInteraction(USE.gather, ({ tx, ty, mapId }) => {
   if (i < 0) return false;
   const f = G.S.farmForage[i];
   addItem(f.type, has('gatherer') && Math.random() < 0.2 ? 2 : 1, has('botanist') ? 3 : rollSkillQuality(skillLevel('foraging'))); G.S.farmForage.splice(i, 1);
-  notify(`Found a ${FORAGE[f.type].name}.`);
+  notify(`Found ${an(FORAGE[f.type].name)}.`);
   emit('gather', { skill: 'foraging', item: f.type, xp: 5 });
   changed();
   return true;

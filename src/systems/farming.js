@@ -26,6 +26,7 @@ import { QUALITY } from '../data/quality.js';
 import { rainWaters } from './weather.js';
 import { PressKey, pressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
+import { an } from '../core/format.js';
 
 const ENERGY = { hoe: 2, wideHoe: 3, water: 2, clear: 1 };
 export const isRipe = (crop) => crop.age >= (crop.need || CROPS[crop.type].days);   // need: days after growth tonics
@@ -61,7 +62,8 @@ addInteraction(USE.soil, ({ tx, ty, tile, mapId, item }) => {
     const h = harvest(s), { item, q } = h;
     const n = h.n + (G.S.mastery.claimed.includes('farming') && Math.random() < 0.1 ? 1 : 0);   // v40: farming mastery
     addItem(item, n, q);
-    notify(`Picked ${n > 1 ? '' : 'a '}${q ? `${QUALITY[q].name.toLowerCase()} ` : ''}${ITEMS[item].name}${n > 1 ? ` x${n}` : ''}.`);
+    const what = `${q ? `${QUALITY[q].name.toLowerCase()} ` : ''}${ITEMS[item].name}`;
+    notify(`Picked ${n > 1 ? `${what} x${n}` : an(what)}.`);
     emit('gather', { skill: 'farming', item, n, xp: Math.max(3, Math.round(ITEMS[item].sell / 10)) });
     changed();
     return true;

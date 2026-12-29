@@ -20,7 +20,7 @@ import { counts, valueOf, unitValue } from './quality.js';
 import { buffText } from './cooking.js';
 import { reachTiles } from './reach.js';
 import { chestAt, store } from './storage.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, An } from '../core/format.js';
 
 // id is the item key, or "seed:turnip" / "kit:chest" for the other two stores.
 export function bagEntries() {
@@ -65,7 +65,7 @@ const place = (area) => MAPS[area]?.name || area;
 export function describe(id) {
   if (id.startsWith('seed:')) {
     const c = CROPS[id.slice(5)];
-    return `Plant in ${c.seasons.length === 4 ? 'any season' : seasons(c.seasons)}. Ready in ${c.days} days${c.regrow ? `, then every ${c.regrow} days` : ''}. A ${c.name.toLowerCase()} sells for ${fmtGold(c.sell)}.`;
+    return `Plant in ${c.seasons.length === 4 ? 'any season' : seasons(c.seasons)}. Ready in ${c.days} days${c.regrow ? `, then every ${c.regrow} days` : ''}. ${An(c.name.toLowerCase())} sells for ${fmtGold(c.sell)}.`;
   }
   if (id.startsWith('kit:')) return RECIPES[id.slice(4)]?.desc || 'Place it from slot 7.';
   const k = id, it = ITEMS[k], kind = ITEM_KIND[k];

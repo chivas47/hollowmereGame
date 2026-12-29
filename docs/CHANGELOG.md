@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The quest board only asks for what you can bring (roadmap 361). No more fish or berries from places you have not opened yet, and a crop is asked for only if you carry it, have it growing and ripe in time, or can still sow it and pick it before the request comes down.
+- Crafting has a search and kinds (roadmap 361): Field, Machines, Fences and paths, Storage and signs, Fishing, Other, and "Can make now". The search finds a recipe by its name or by a material it needs. After you craft something the list stays where it was.
+- The mere's perch is called Mere perch now; it shared its name with the pond's Reed perch (roadmap 361). Notices say "an ice pike" and "an artisan", and "a pair of" boots or trousers.
 - Creatures can be drawn from a painting now, as the guardians are (roadmap 360): a tool fits four painted poses to a creature's size, and it keeps its painted colours. No creature looks different yet.
 - The Rimehorn's rink and the Prism Golem's chamber have shapes of their own (roadmap 359). The rink bends round two spurs of rock, and its icicle pillars stand staggered along it. Five clear crystals stand in an arch round the golem, where four stood in a box. How each guardian is beaten has not changed; the Rimehorn stays open for 5 seconds, not 5.5, and the Prism Golem for 7.5, not 8. No two guardians' rooms are laid out alike any more.
 - The Gravewarden is bound with two winches (roadmap 358), one on either side of the apse, where there were four. It no longer has to be led onto the seal. Haul on one winch and a chain takes hold of the Warden and drags it part of the way. Cross to the other and haul on that within eight seconds, and the two chains drag it onto the seal and hold it there, with the dead it raised. If you are too slow the first chain slips, and you can haul again two seconds later.

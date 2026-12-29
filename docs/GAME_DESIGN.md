@@ -562,7 +562,7 @@ v162 (roadmap 75f): life in the water, drawn only: fish jump on lakes, ponds and
 
 v161 (roadmap 75e): Garrow's boathouse counter (9:00 to 17:00, shut Thursdays), Stardew's fish shop by role: bait 50g for 10, trap and lead bobbers 500g, spinner and cork bobber 600g, treasure hunter 750g, crab pot 1,500g (still craftable).
 
-v160 (roadmap 75d): the mere, east of the village's lower lane (40 by 28): open water ringed with reeds, the shut boathouse and its dock (fish from its end), two plots for the lakeside homes of 75e. Its fish (Stardew's perch, eel and pike by role): Reed perch 55g d2 spring and summer, Mere eel 85g d3 autumn, Frost pike 100g d3 winter.
+v160 (roadmap 75d): the mere, east of the village's lower lane (40 by 28): open water ringed with reeds, the shut boathouse and its dock (fish from its end), two plots for the lakeside homes of 75e. Its fish (Stardew's perch, eel and pike by role): Mere perch 55g d2 spring and summer (Reed perch until 361, the name of the Wilds pond's own), Mere eel 85g d3 autumn, Frost pike 100g d3 winter.
 
 v159 (roadmap 75c): Hollowmere Village is 40 by 28 tiles and the town 40 by 24, both grown east and south. The village keeps its square and north row; Esme and Kit live on the east road behind a hedge, Nell and Rook on a new lower lane with two empty lots, the old south row is a green with benches and Nell's garden, and a pond in the south-east has the river's fish. In town the Anvil stands at the east edge (its old spot is a green with benches), with the coach stop and the ridge path at the new east edge.
 
@@ -1547,7 +1547,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 
 - West exit of the farm (path row, left edge) leads to Hollowmere Village: eight cottages (v76: each can be entered), a quest board, a fountain and the festival table.
 - Up to 3 requests at once; one new request most mornings; each lasts 5 days.
-- A request asks for 1 to 5 of an item you can get this season (in-season crops, forage, fish up to difficulty 3, stone, copper; iron after floor 6; eggs and milk once you own the animals). Materials ask for 3 to 25.
+- A request asks for 1 to 5 of an item you can get this season (in-season forage and fish up to difficulty 3, stone, copper, and crops: one you carry, one that will be ripe in time, or one the stall sells that grows within the 5 days; 361: never anything from a place you have not opened; iron after floor 6; eggs and milk once you own the animals). Materials ask for 3 to 25.
 - Reward: sell value x quantity x 3, rounded to 5g, paid at once, plus 50 friendship points with the neighbour who asked.
 
 ### Greenhouse

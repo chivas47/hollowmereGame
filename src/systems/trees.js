@@ -18,6 +18,7 @@ import { over } from '../render/seeThrough.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { CASTERS } from '../data/casters.js';
 import { TILE } from '../data/tiles.js';
+import { An, an } from '../core/format.js';
 
 const trees = () => Object.entries(G.S.placed).filter(([, p]) => TREES[p.kind]);
 const indoors = (k) => parsePlaceKey(k).map === 'greenhouse';
@@ -53,14 +54,15 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
     addItem(t.fruit, n, q);
     p.fruit = 0;
     emit('sfx', 'pickup');
-    notify(`Picked ${n > 1 ? '' : 'a '}${q ? `${QUALITY[q].name.toLowerCase()} ` : ''}${f.name}${n > 1 ? ` x${n}` : ''}.`);
+    const what = `${q ? `${QUALITY[q].name.toLowerCase()} ` : ''}${f.name}`;
+    notify(`Picked ${n > 1 ? `${what} x${n}` : an(what)}.`);
     changed();
   } else if ((p.age || 0) < TREE_DAYS) {
     const left = TREE_DAYS - (p.age || 0);
     notify(`This ${f.name.toLowerCase()} tree fruits in ${left} ${left > 1 ? 'days' : 'day'}.`);
   } else {
-    notify(mapId === 'greenhouse' ? `A ${f.name.toLowerCase()} grows here every morning, up to ${TREE_HOLD}.`
-      : t.season === today().season ? `A ${f.name.toLowerCase()} grows each morning this season, up to ${TREE_HOLD}.` : `This tree fruits in ${t.season}.`);
+    notify(mapId === 'greenhouse' ? `${An(f.name.toLowerCase())} grows here every morning, up to ${TREE_HOLD}.`
+      : t.season === today().season ? `${An(f.name.toLowerCase())} grows each morning this season, up to ${TREE_HOLD}.` : `This tree fruits in ${t.season}.`);
   }
   return true;
 });

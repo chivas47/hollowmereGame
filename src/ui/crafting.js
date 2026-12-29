@@ -2,9 +2,9 @@
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
-import { RECIPES, PLACEABLES, MACHINES, sprinklerTiles, POT_INDOORS } from '../data/crafting.js';
+import { RECIPES, RECIPE_KINDS, PLACEABLES, MACHINES, sprinklerTiles, POT_INDOORS } from '../data/crafting.js';
 import { potDaysLeft, potHint } from '../systems/gardenpots.js';
-import { craft, craftable, learnt } from '../systems/crafting.js';
+import { craft, craftable, learnt, recipeList, recipeName } from '../systems/crafting.js';
 import { SKILLS } from '../data/skills.js';
 import { CROPS, seedsName } from '../data/crops.js';
 import { placedAt, pickUp } from '../systems/placeables.js';
@@ -13,9 +13,9 @@ import { seatAt, sit } from '../systems/seats.js';
 import { accepted, loadMachine, collectMachine } from '../systems/artisan.js';
 import { animalDef, homeOf } from '../systems/livestock.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, esc, pressedKey, refocusIn } from './dom.js';
 import { keyHint } from '../core/controls.js';
-import { fmtGold } from '../core/format.js';
+import { fmtGold, an } from '../core/format.js';
 import { recipeCard, need, itemIcon, seedIcon, kitIcon } from './picture.js';
 
 
@@ -29,17 +29,29 @@ function craftButtons(k, rc) {
   return html;
 }
 
-function craftMenu() {
-  const S = me();
-  const rows = Object.entries(RECIPES).map(([k, rc]) => recipeCard({   // 125c: the result and its ingredients by picture
+const V = { q: '', kind: 'all' };   // 361: the search and the kind the menu shows, until it is closed
+function recipeCards() {
+  const S = me(), list = recipeList(V);
+  if (!list.length) return `<p class="role">${V.kind === 'ready' && !V.q ? 'You do not have the materials for anything yet.' : 'Nothing matches.'}</p>`;
+  return list.map((k) => [k, RECIPES[k]]).map(([k, rc]) => recipeCard({   // 125c: the result and its ingredients by picture
     icon: rc.seed ? seedIcon(k) : rc.item ? itemIcon(k) : kitIcon(rc.out || k),
-    title: rc.name || (rc.seed ? CROPS[k].name : rc.item ? ITEMS[k].name : PLACEABLES[k].name),
+    title: recipeName(k),
     detail: `${rc.desc}${rc.seed ? (S.seeds[k] ? ` Packets: ${S.seeds[k]}.` : '') : rc.item ? (S.bag[k] ? ` In your bag: ${S.bag[k]}.` : '') : S.kit[rc.out || k] ? ` In your kit: ${S.kit[rc.out || k]}.` : ''}`,
     needs: [...Object.entries(rc.needs).map(([i, n]) => need(itemIcon(i), ITEMS[i].name, n, S.bag[i] || 0)),
       ...Object.entries(rc.seeds || {}).map(([sd, n]) => need(seedIcon(sd), seedsName(sd), n, S.seeds[sd] || 0))],
     price: rc.cost || null, cls: learnt(rc) ? '' : 'locked', btns: craftButtons(k, rc) })).join('');
-  openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p><div class="cols">${rows}</div>`,
+}
+const KINDS = [['all', 'All'], ['ready', 'Can make now'], ...Object.entries(RECIPE_KINDS).map(([k, d]) => [k, d.name])];
+
+// again: drawn over itself after a press, so the scroll and what was pressed stay where they were.
+function craftMenu(again = false) {
+  const S = me(), keys = again && pressedKey(), at = again ? $('#modal .card').scrollTop : 0;
+  const kinds = KINDS.map(([k, n]) => `<button data-craftkind="${k}" ${V.kind === k ? 'class="primary" aria-pressed="true"' : 'aria-pressed="false"'}>${n}</button>`).join('');
+  openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p>
+    <div class="bagbar"><input id="craftSearch" type="search" placeholder="Search recipes or materials" aria-label="Search recipes or materials" value="${esc(V.q)}"></div>
+    <div class="btns bagcats">${kinds}</div><div class="cols" id="craftList">${recipeCards()}</div>`,
     [['Close', closeModal, true]], { size: 'frame' });
+  if (again) { refocusIn(keys, ['[data-craftkind].primary']); $('#modal .card').scrollTop = at; }
 }
 
 let at = null;   // tile of the placed object whose dialog is open
@@ -68,7 +80,7 @@ function placedDialog() {
     if (m.auto && !p.item) html += `<p>Makes ${ITEMS[m.auto.item].name.toLowerCase()} every ${m.auto.every} nights${m.auto.winter === false ? ', outside winter' : ''}${m.auto.flower ? `; a ripe flower within ${m.auto.flower} tiles makes it that flower's honey` : ''}. Next in ${p.timer ?? m.auto.every} night${(p.timer ?? m.auto.every) === 1 ? '' : 's'}.</p>`;
     else if (p.kind === 'lightningrod' && !p.item) html += '<p>Waits for a storm. When lightning strikes the farm it hits the rod first and leaves a storm cell (500g) to collect.</p>';
     else if (m.hatch && p.item && p.nights > 0) html += `<p>Keeping ${ITEMS[p.item].name.toLowerCase()} warm. It hatches in ${p.nights} night${p.nights === 1 ? '' : 's'}.</p>`;
-    else if (m.hatch && p.item) html += `<p class="gift">The ${ITEMS[p.item].name.toLowerCase()} is hatching: a ${m.hatch[p.item] === 'slime' ? 'slime' : animalDef(m.hatch[p.item]).name.toLowerCase()}!</p><div class="btns"><button data-collect>Move it in</button></div>`;
+    else if (m.hatch && p.item) html += `<p class="gift">The ${ITEMS[p.item].name.toLowerCase()} is hatching: ${an(m.hatch[p.item] === 'slime' ? 'slime' : animalDef(m.hatch[p.item]).name.toLowerCase())}!</p><div class="btns"><button data-collect>Move it in</button></div>`;
     else if (p.item?.startsWith('seed:')) html += `<p class="gift">${p.n || 1} ${CROPS[p.item.slice(5)].name.toLowerCase()} seed${(p.n || 1) === 1 ? '' : 's'}${p.mixed ? ` and ${p.mixed} mixed seeds` : ''} ready.</p><div class="btns"><button data-collect>Collect</button></div>`;   // v216
     else if (p.item && p.nights > 0) html += `<p>Working on ${ITEMS[p.item].name}. Ready in ${p.nights} night${p.nights === 1 ? '' : 's'}.</p>`;
     else if (p.item) html += `<p class="gift">${ITEMS[p.item].name} is ready (sells for ${fmtGold(ITEMS[p.item].sell)}).</p><div class="btns"><button data-collect>Collect</button></div>`;
@@ -76,7 +88,7 @@ function placedDialog() {
       const items = accepted(at.x, at.y);
       html += `<p>Takes ${m.hint}. ${typeof m.nights === 'function' ? 'Ready in a few nights.' : m.nights ? `Ready in ${m.nights} night${m.nights === 1 ? '' : 's'}.` : 'Ready at once.'}</p>`;
       html += items.length
-        ? items.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name} × ${G.S.bag[k]}</b><span>${m.hatch ? (m.hatch[k] === 'slime' ? 'Hatches a slime for the slime pen' : `Hatches a ${animalDef(m.hatch[k]).name.toLowerCase()} for the ${homeOf(m.hatch[k])}`) : m.seeds ? `Becomes 1 to 3 ${CROPS[k].name.toLowerCase()} seeds (${fmtGold(CROPS[k].seed)} each at the stall)` : `Becomes ${ITEMS[m.product(k)].name}, ${fmtGold(ITEMS[m.product(k)].sell)}`}</span></div><div class="btns"><button data-load="${k}">Put in</button></div></div>`).join('')
+        ? items.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name} × ${G.S.bag[k]}</b><span>${m.hatch ? (m.hatch[k] === 'slime' ? 'Hatches a slime for the slime pen' : `Hatches ${an(animalDef(m.hatch[k]).name.toLowerCase())} for the ${homeOf(m.hatch[k])}`) : m.seeds ? `Becomes 1 to 3 ${CROPS[k].name.toLowerCase()} seeds (${fmtGold(CROPS[k].seed)} each at the stall)` : `Becomes ${ITEMS[m.product(k)].name}, ${fmtGold(ITEMS[m.product(k)].sell)}`}</span></div><div class="btns"><button data-load="${k}">Put in</button></div></div>`).join('')
         : `<p class="role">You have nothing it takes.</p>`;
     }
   }
@@ -89,13 +101,17 @@ function placedDialog() {
   openModal(html, actions);
 }
 
-on('ui:craft', craftMenu);
+on('ui:craft', () => { Object.assign(V, { q: '', kind: 'all' }); craftMenu(); });
 on('ui:placed', ({ x, y }) => { at = { x, y }; placedDialog(); });
 
 $('#mbody').addEventListener('click', (e) => {
   const c = e.target.closest('[data-craft]');
-  if (c && !c.disabled) { if (craft(c.dataset.craft, +c.dataset.times || 1)) craftMenu(); return; }
+  if (c && !c.disabled) { if (craft(c.dataset.craft, +c.dataset.times || 1)) craftMenu(true); return; }
+  const kind = e.target.closest('[data-craftkind]');
+  if (kind) { V.kind = kind.dataset.craftkind; craftMenu(true); return; }
   const l = e.target.closest('[data-load]');
   if (l && at) { if (loadMachine(at.x, at.y, l.dataset.load)) placedDialog(); return; }
   if (e.target.closest('[data-collect]') && at) { if (collectMachine(at.x, at.y)) placedDialog(); }
 });
+// Typing re-draws only the recipes, so the box keeps its focus.
+$('#mbody').addEventListener('input', (e) => { if (e.target.id === 'craftSearch') { V.q = e.target.value; $('#craftList').innerHTML = recipeCards(); } });

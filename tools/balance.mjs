@@ -64,7 +64,13 @@ const CHECKS = [
   ['One income source carries the game', (R) => { const top = R.sources[0]; return top && top.share > 0.5 ? `${top.name} is ${pct(top.share)} of all income (limit 50%).` : null; }],
   ['Quests and contests stay a side income', (R) => { const s = R.sources.filter((x) => x.name === 'quests' || x.name === 'contests').reduce((a, x) => a + x.share, 0); return s > 0.15 ? `Quests and contests are ${pct(s)} of income (limit 15%).` : null; }],
   ['Purchases last past year one', (R) => (R.goalsDone !== null && R.goalsDone <= 112 ? `Everything on the shopping list is bought by day ${R.goalsDone}; nothing is left to save for in year two.` : null)],
-  ['Gold does not pile up', (R) => (R.goalsDone !== null && R.endGold > 20000 ? `${fmt(R.endGold)} unspent at the end with nothing left to buy.` : null)],
+  // 361: with the list not finished, gold still piles up when what is next costs more than another year at the last season's pace would bring.
+  ['Gold does not pile up', (R) => {
+    if (R.endGold <= 20000) return null;
+    if (R.goalsDone !== null) return `${fmt(R.endGold)} unspent at the end with nothing left to buy.`;
+    const last = R.seasons.at(-1), far = R.next && R.next.cost > R.endGold + 112 * Math.max(0, last.incomePerDay);
+    return far ? `${fmt(R.endGold)} unspent at the end; the only thing left to save for, ${R.next.goal}, costs ${fmt(R.next.cost)}, more than a year away.` : null;
+  }],
   ['Winter is worth playing', (R) => { const w = R.seasons.filter((s) => s.season === 'Winter'), su = R.seasons.filter((s) => s.season === 'Summer'); if (!w.length || !su.length) return null; const wi = avg(w.map((s) => s.incomePerDay)), si = avg(su.map((s) => s.incomePerDay)); return wi < si * 0.3 ? `Winter earns ${fmt(wi)}/day, ${pct(wi / si)} of summer (limit 30%).` : null; }],
   ['Energy is a real limit', (R) => (R.energyLimited < 0.3 ? `Only ${pct(R.energyLimited)} of days end out of energy; energy may be too generous.` : null)],
   ['The first season is not a grind', (R) => { const sp = R.seasons[0]; return sp && sp.incomePerDay < 60 ? `Spring year 1 earns only ${fmt(sp.incomePerDay)}/day.` : null; }],
@@ -1053,6 +1059,7 @@ function simulate(runSeed) {
   log.deepest = S().mineDeepest;
   log.tiles = Object.keys(S().soil).length;
   log.goalsLeft = goals.length;
+  { const k = nextGoal(); log.next = k ? { goal: k, cost: GOAL[k].cost() || 0 } : null; }
   return log;
 }
 
@@ -1092,6 +1099,7 @@ const R = {
   endGold: avg(runs.map((r) => r.endGold)),
   goalsDone: doneDays.length === runs.length ? median(doneDays) : null,
   goalsLeft: avg(runs.map((r) => r.goalsLeft)),
+  next: runs.map((r) => r.next).filter(Boolean).sort((a, b) => a.cost - b.cost)[0] || null,   // the nearest thing any run was saving for
   skipped: [...new Set(runs.flatMap((r) => r.skipped.map((x) => x.goal)))],
   skippedAvg: avg(runs.map((r) => r.skipped.length)),
   energyLimited: avg(runs.map((r) => r.days.filter((d) => d.energyLeft < 3).length / r.days.length)),

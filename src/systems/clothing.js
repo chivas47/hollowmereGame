@@ -17,6 +17,7 @@ import { drawPerson } from '../render/sprites.js';
 import { placeKey, parsePlaceKey } from './world.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { addItem } from './quality.js';
+import { an } from '../core/format.js';
 
 export const pieceColor = (k) => G.S.dyes?.[k] || CLOTHES[k].color;
 // 180e2: a piece's pattern (G.S.patterns: piece key -> PATTERNS key), put on at the dye pots for one cloth.
@@ -70,7 +71,7 @@ export function tailor(item) {
   if (item === 'cloth' && S.bag.cloth < 2) return false;
   S.bag.cloth--; S.bag[item]--; gainClothes(k);   // v398: boots are gear too
   emit('sfx', 'levelup');
-  notify(`You sewed a ${CLOTHES[k].name}.`);
+  notify(`You sewed ${an(CLOTHES[k].name)}.`);
   changed();
   return true;
 }
