@@ -96,7 +96,7 @@ export const LAIRS = {
     goal: 'stand so its beam strikes a clear crystal',
     tip: 'It gathers light and looses it in a beam at where you stand. Put a clear crystal between you, and the beam bends back into it: its sheen fails, and your blows stop coming back at you.',
     move: { first: 4, every: 5.5, warn: 1.5, lock: 0.45, dmg: 1.2, half: 5, length: 280 },
-    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[6, 11], [9, 9], [15, 7], [18, 5]], open: 8, walk: 2, reel: 1.5, rest: 12 },
+    piece: { name: 'clear crystal', look: 'Light bends clean round inside the crystal and comes out the way it went in.', at: [[5, 9], [8, 6], [12, 5], [16, 6], [19, 9]], open: 7.5, walk: 2, reel: 1.5, rest: 12 },
     stages: [{ move: { beams: 2 }, hint: 'a second beam follows the first' }, { move: { beams: 3 }, hint: 'three beams, each quicker than the last' }],
     mood: { rgb: '190,130,255', enter: 'gather', end: 'burst', stuff: ['#ffffff', '#d8c8ff', '#ffd0f0'], air: { colors: ['#ffffff', '#ffd0f0', '#c8d8ff'], way: 'drift' } },
   },
