@@ -5,7 +5,7 @@
 import { G, mapNow } from '../core/game.js';
 import { MAPS } from '../data/maps.js';
 import { WIND } from '../data/atmosphere.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { motion } from '../core/motion.js';
 
 const outdoors = () => !!MAPS[mapNow()] && !MAPS[mapNow()].base;
@@ -28,4 +28,3 @@ export function lean(x) {
   const wave = 0.5 + 0.5 * Math.sin(t * speed * 1.7 - x / WIND.length), gust = 1 - WIND.gust + WIND.gust * Math.sin(t * 0.31 + 1.7);
   return strength * wave * gust;
 }
-export const shiftOf = (l, m) => Math.round(Math.max(-0.5, Math.min(1, l)) * m);

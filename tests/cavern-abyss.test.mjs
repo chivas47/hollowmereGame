@@ -7,7 +7,7 @@ import { MAPS } from '../src/data/maps.js';
 import { CAVERN_BANDS, SAND } from '../src/data/sunken.js';
 import { deepIn } from '../src/data/bands.js';
 import { BANDS, deepFloor } from '../src/data/hollow.js';
-import { rng } from '../src/render/pixel.js';
+import { rng } from '../src/core/random.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { distances, isOpen } from '../src/systems/hollowGen.js';
 import '../src/systems/floors.js';

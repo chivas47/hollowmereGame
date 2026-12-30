@@ -8,7 +8,7 @@ import { on, emit } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { bossFight } from './bossFights.js';
 import { doorOf, exitToward } from './wayfind.js';
-import { parsePlaceKey } from './world.js';
+import { parsePlaceKey } from '../core/tilekey.js';
 import { CROPS } from '../data/crops.js';
 import { SEASONS, SEASON_LENGTH } from '../data/seasons.js';
 import { TIPS, TIP_SHOW } from '../data/tips.js';

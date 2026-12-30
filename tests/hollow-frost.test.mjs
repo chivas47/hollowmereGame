@@ -9,7 +9,7 @@ import { MAPS } from '../src/data/maps.js';
 import { ROCKS } from '../src/data/minerals.js';
 import { BANDS, ICE, bandOf } from '../src/data/hollow.js';
 import { distances, halls } from '../src/systems/hollowGen.js';
-import { rng } from '../src/render/pixel.js';
+import { rng } from '../src/core/random.js';
 import { runInteractions, runUpdaters } from '../src/core/registry.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { slimes, hitMonster, spawnAt } from '../src/systems/monsters.js';

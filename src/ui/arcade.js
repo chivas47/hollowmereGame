@@ -1,7 +1,7 @@
 // v70: the arcade cabinets in the tavern. A canvas in the dialog, its own keys while a game runs.
 import { on, emit } from '../core/events.js';
-import { ARCADE, howToPlay } from '../data/theatre.js';
-import { SCREEN, newCrows, stepCrows, newRunner, stepRunner, padKeys } from '../systems/arcade.js';
+import { ARCADE, CABINET, howToPlay } from '../data/theatre.js';
+import { newCrows, stepCrows, newRunner, stepRunner, padKeys } from '../systems/arcade.js';
 import { best, prized, arcadeScore } from '../systems/theatre.js';
 import { drawCrows, drawRunner } from '../render/arcade.js';
 import { openModal, closeModal, modalOpen } from './modal.js';
@@ -20,12 +20,12 @@ function cabinets() {
 
 function play(key) {
   const a = ARCADE[key];
-  openModal(`<h2>${a.name}</h2><canvas id="arcade" width="${SCREEN.w}" height="${SCREEN.h}" style="width:100%;max-width:${SCREEN.w * 2}px;image-rendering:pixelated;touch-action:none;display:block;margin:0 auto"></canvas><p class="role">${howToPlay(a, onTouch())}</p>`,
+  openModal(`<h2>${a.name}</h2><canvas id="arcade" width="${CABINET.w}" height="${CABINET.h}" style="width:100%;max-width:${CABINET.w * 2}px;image-rendering:pixelated;touch-action:none;display:block;margin:0 auto"></canvas><p class="role">${howToPlay(a, onTouch())}</p>`,
     [['Cabinets', cabinets], ['Leave', () => { stop(); closeModal(); }, true]]);
   document.activeElement?.blur();   // Space throws seeds, not the focused button
   const canvas = $('#arcade');
   run = { key, s: GAMES[key].make(), keys: {}, canvas, last: performance.now(), done: false };
-  const at = (e) => { const b = canvas.getBoundingClientRect(); return (e.clientX - b.left) / b.width * SCREEN.w; };
+  const at = (e) => { const b = canvas.getBoundingClientRect(); return (e.clientX - b.left) / b.width * CABINET.w; };
   canvas.addEventListener('pointerdown', (e) => { if (run?.s.over) return restart(); Object.assign(run.keys, { fire: true, jump: true, point: key === 'crows' ? at(e) : null }); });
   canvas.addEventListener('pointermove', (e) => { if (run?.keys.fire && key === 'crows') run.keys.point = at(e); });
   const up = () => { if (run) Object.assign(run.keys, { fire: false, jump: false, point: null }); };

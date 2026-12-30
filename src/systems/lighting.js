@@ -13,6 +13,7 @@ import { LIGHT_Z, WALLS, SPREAD, SHAPES, flicker, wobble } from '../data/lightin
 import { openPoint, spread } from './lightspread.js';
 import { visible } from '../render/views.js';
 import { drain } from '../core/slices.js';
+import { gridVer } from '../core/tilekey.js';
 import { drawLighting, dropStamps, stampSteps } from '../render/lighting.js';
 
 // v72: the light of the hour (data/atmosphere.js LIGHT), blended between its keyframes; roadmap 138b: on to dawn.
@@ -25,17 +26,14 @@ export function lightAt(minute) {
 
 // ---- Walls, per map: rebuilt when its grid is replaced or one of its tiles changes ----
 const walls = new Map();   // mapId -> { grid, ver, blocks, rim, sig, id }
-const vers = new Map();
 let nextId = 1;
-const bump = (id) => { vers.set(id, (vers.get(id) || 0) + 1); };
-on('tiles:changed', ({ map }) => bump(map));
-const forgetAll = () => { walls.clear(); memos.clear(); fields.clear(); dropStamps(); };
-on('world:changed', (ids) => { if (ids == null) forgetAll(); else for (const id of [].concat(ids)) bump(id); });
+const forgetAll = () => { walls.clear(); fields.clear(); dropStamps(); };
+on('world:changed', (ids) => { if (ids == null) forgetAll(); });
 on('game:reset', forgetAll);
 function wallsOf(mapId) {
   const map = MAPS[mapId], rule = map && WALLS[map.base];
   if (!rule || !map.grid?.length) return null;
-  const ver = vers.get(mapId) || 0;
+  const ver = gridVer(mapId);
   let w = walls.get(mapId);
   if (!w || w.grid !== map.grid || w.ver !== ver) {
     const blocks = new Set(rule.block), sig = map.grid.map((row) => Array.from(row, (t) => (blocks.has(t) ? 1 : 0)).join('')).join('/');
@@ -45,17 +43,6 @@ function wallsOf(mapId) {
     walls.set(mapId, w);
   }
   return w;
-}
-
-// A value worked out from a map's grid (its lights, its lit braziers), kept until the grid is replaced or one of its
-// tiles changes: memoGrid(mapId, name, (grid) => value).
-const memos = new Map();   // mapId + name -> { grid, ver, value }
-export function memoGrid(mapId, name, fn) {
-  const grid = MAPS[mapId]?.grid, ver = vers.get(mapId) || 0, key = mapId + '|' + name;
-  if (!grid) return fn(null);
-  let m = memos.get(key);
-  if (!m || m.grid !== grid || m.ver !== ver) memos.set(key, (m = { grid, ver, value: fn(grid) }));
-  return m.value;
 }
 
 // ---- How far each light spreads past the walls (systems/lightspread.js), kept by place ----

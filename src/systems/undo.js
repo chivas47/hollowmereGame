@@ -6,7 +6,7 @@ import { on, emit, notify } from '../core/events.js';
 import { MAPS } from '../data/maps.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { UNDO_DEPTH } from '../data/furniture.js';
-import { placeKey } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 import { pickUp, putBack } from './placeables.js';
 import { turnFurniture } from './house.js';
 

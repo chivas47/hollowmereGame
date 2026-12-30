@@ -1,7 +1,8 @@
 // 220: the railway's line (data/train.js TRAIN.rows): one track, two tiles deep, sleepers and two steel rails over the
 // ballast the terrain lays there (render/renderer.js kindAt). The rails lie where the goods train's wheels run.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { TRAIN } from '../data/train.js';
 
 const WOOD = [['#4a3324', '#6e4f38', '#8a684a'], ['#46362c', '#655044', '#80695a']];

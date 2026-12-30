@@ -3,8 +3,11 @@
 // it can swell, fade and shine over the dark. Each look is drawn once into a stamp and copied after.
 import { stamped } from './stamp.js';
 import { Brush } from './brush.js';
-import { rng } from './pixel.js';
-import { ELDER } from '../data/elders.js';
+import { rng } from '../core/random.js';
+import { ELDER, eldersIn } from '../data/elders.js';
+import { MAPS } from '../data/maps.js';
+import { memoGrid } from '../core/tilekey.js';
+import { coveredTiles } from './buildings.js';
 
 const ch = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, k) => { const p = ch(a), q = ch(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
@@ -132,3 +135,10 @@ export function drawHalo(c, rgb, x, y, r, a) {
   }
   c.globalAlpha = a; c.drawImage(cv, x - r, y - r, r * 2, r * 2);
 }
+
+// A map's great trees, kept until its grid changes: { list, on (their tiles), key (the same trees, the same key) }.
+export const eldersOf = (mapId) => memoGrid(mapId, 'elders', () => {
+  const map = MAPS[mapId], list = eldersIn(mapId, map, new Set((map?.objects || []).flatMap(coveredTiles)));
+  const on = new Set(list.map((e) => `${e.x},${e.y}`));
+  return { list, on, key: [...on].join(' ') };
+});

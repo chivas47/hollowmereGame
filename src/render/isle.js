@@ -4,7 +4,8 @@
 // old stones, the camp, the dig.
 import { T } from '../core/constants.js';
 import { Brush } from './brush.js';
-import { r, rng, hash } from './pixel.js';
+import { r } from './pixel.js';
+import { rng, hash } from '../core/random.js';
 import { leaf, limb, facets, lump, blocks } from './shapes.js';
 import { PLANTS, growthOf } from './jungle.js';
 import { TILE } from '../data/tiles.js';

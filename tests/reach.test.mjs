@@ -7,7 +7,7 @@ import { newState } from '../src/core/state.js';
 import { T } from '../src/core/constants.js';
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { HOTBAR, SLOT_COUNT } from '../src/data/hotbar.js';
-import { addPrompt } from '../src/core/registry.js';
+import { addPrompt, drawLayers, OUTLINE_Z } from '../src/core/registry.js';
 import { reachTiles, useTarget, inReach } from '../src/systems/reach.js';
 
 // A test-only prompt: "something" on the tiles in SPOTS, and a tile-independent one while EVERY is set.
@@ -84,4 +84,17 @@ test('the tile outline is kept for tools that need a precise tile, all of them r
   const { REACH } = await import('../src/data/reach.js');
   assert.deepEqual(REACH.outline, ['hoe', 'can', 'seeds', 'kit']);
   for (const k of REACH.outline) assert.ok(HOTBAR.includes(k), k);
+});
+
+test('372: the tile you face is outlined once, only with a tool that needs a precise tile, and never in a cutscene', () => {
+  const at = openSpot('village'), outlines = (min, max) => {
+    const out = [], c = new Proxy({}, { get: (o, k) => (k === 'strokeRect' ? (...r) => out.push(r) : () => c), set: () => true });
+    G.target = null; drawLayers(c, min, max); return out;
+  };
+  const { under, over } = OUTLINE_Z, tile = [[at.x * T + 0.5, (at.y - 1) * T + 0.5, T - 1, T - 1]];
+  stand('village', at, 'up', 'hoe');
+  assert.deepEqual(outlines(under, under), tile, 'under everyone');
+  assert.deepEqual(outlines(over, over), [], 'not again over them');
+  G.cut = {}; assert.deepEqual(outlines(under, over), []); G.cut = null;
+  stand('village', at, 'up', 'pick'); assert.deepEqual(outlines(under, over), []);
 });

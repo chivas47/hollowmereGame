@@ -35,7 +35,8 @@ import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { drawCarried, drawRod, drawRodCarried, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { HURT, tinted } from '../data/animation.js';
-import { moveBox, blocked, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
+import { moveBox, blocked, facing, tileAt, mover, placePlayer } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too
 import { sleep } from './days.js';

@@ -5,7 +5,7 @@ import { T } from '../core/constants.js';
 import { TILE } from '../data/tiles.js';
 import { Brush } from './brush.js';
 import { stamped } from './stamp.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 
 const IRON = ['#23272d', '#39414a', '#56616c', '#7d8a96'], SNOW = ['#cfdde6', '#f2f6f8'];
 const WOOD = ['#5c3a20', '#8a5a32', '#b0804a', '#d0a468'], RED = ['#7e2c28', '#b8443a', '#de6a56'], CREAM = ['#c8b48a', '#ecdfbc', '#faf4de'], GREEN = ['#3a6a2c', '#5a9040', '#86b85a'], GOLD = ['#a87628', '#d8a840', '#f0cc6a'];

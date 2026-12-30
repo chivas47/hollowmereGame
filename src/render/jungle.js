@@ -2,7 +2,7 @@
 // many sizes, each larger than its tile, so the jungle is one thick mass and never a row of copies. growthOf() says
 // which stands on a tile: tall ones deep in, low ones where you walk past, palms and scrub out on the sand.
 import { leaf, limb } from './shapes.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 import { TILE } from '../data/tiles.js';
 
 const DEEP = ['#0f3226', '#174633', '#1f5a3a', '#2b6d42', '#3b7f4a'], GREEN = ['#174633', '#1f6038', '#2f8044', '#4aa152', '#86c968'], WARM = ['#24542e', '#3a7434', '#5a963e', '#83b850', '#c0dc7c'];

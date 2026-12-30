@@ -5,7 +5,7 @@ import { emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { PLACEABLES } from '../data/crafting.js';
-import { placeKey } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 import { pickUp } from './placeables.js';
 import { TILE } from '../data/tiles.js';
 

@@ -1,7 +1,8 @@
 // Roadmap 137h: the arcade cabinets play with a controller. The pad's buttons become the cabinet's keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { padKeys, newCrows, stepCrows, newRunner, stepRunner, GROUND } from '../src/systems/arcade.js';
+import { padKeys, newCrows, stepCrows, newRunner, stepRunner } from '../src/systems/arcade.js';
+import { CABINET } from '../src/data/theatre.js';
 
 test('the stick moves, A throws and jumps, up jumps', () => {
   assert.deepEqual(padKeys({}), { left: false, right: false, fire: false, jump: false });
@@ -17,5 +18,5 @@ test('pad keys drive both games', () => {
   assert.equal(c.seeds.length, 1, 'threw a seed');
   const r = newRunner(() => 0.99);
   stepRunner(r, 0.016, padKeys({ use: true }));
-  assert.ok(r.y < GROUND, 'jumped');
+  assert.ok(r.y < CABINET.ground, 'jumped');
 });

@@ -4,10 +4,15 @@
 // so the prompt, the outline and the press always agree. Nothing to do anywhere near: the tile in front, as before.
 import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
-import { addUpdater, promptFor } from '../core/registry.js';
+import { addLayer, addUpdater, promptFor, OUTLINE_Z } from '../core/registry.js';
 import { slotKind } from '../data/hotbar.js';
 import { REACH } from '../data/reach.js';
-import { tileOf, tileAt, solidAt, soilOf } from './world.js';
+import { MAPS } from '../data/maps.js';
+import { TILE } from '../data/tiles.js';
+import { ROCKS } from '../data/minerals.js';
+import { rockLook } from '../data/caveMood.js';
+import { hasTallRock } from '../render/caveDecor.js';
+import { tileOf, tileAt, solidAt, soilOf, facingOf } from './world.js';
 
 const EXACT = new Set(REACH.exact), ALWAYS = new Set(REACH.always);
 
@@ -41,5 +46,18 @@ export function inReach(tx, ty, S = me()) {
   return Math.max(Math.abs(tx - p.tx), Math.abs(ty - p.ty)) <= 1;
 }
 
-// Once a frame, for the HUD prompt and the outline (ui/prompt.js, render/renderer.js).
+// Once a frame, for the HUD prompt and the outline (ui/prompt.js, below).
 addUpdater(() => { G.target = mapNow() && !G.cut ? useTarget() : null; });
+
+// v307: the outline of the tile the farmer being drawn faces, only with a tool that needs a precise tile in hand
+// (data/reach.js), and never in a cutscene (v240). Under everyone, but over a tall rock that would hide it (190).
+const OUTLINE = new Set(REACH.outline), PLAIN = new Set([TILE.tree, TILE.caveWall, TILE.glassWall, TILE.wall, TILE.outside]);
+function outline(c, over) {
+  const who = G.view || G.S;
+  if (G.cut || !OUTLINE.has(slotKind(who))) return;
+  const { tx, ty } = facingOf(who), t = tileAt(tx, ty);
+  if (!t || PLAIN.has(t) || !!(ROCKS[t] && hasTallRock(rockLook(MAPS[mapNow()]))) !== over) return;
+  c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(tx * T + 0.5, ty * T + 0.5, T - 1, T - 1);
+}
+addLayer(OUTLINE_Z.under, (c) => outline(c, false));
+addLayer(OUTLINE_Z.over, (c) => outline(c, true));

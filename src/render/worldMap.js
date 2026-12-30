@@ -2,7 +2,8 @@
 // WORLD grid (data/storage.js) is a patch of its own ground with a little picture of what stands there; roads join
 // the places an exit joins, the boat and the coach are dashed; places not yet found lie under fog with a "?". The
 // names, markers and buttons are DOM laid over it (ui/journal.js), so they stay 16 px and clickable.
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { WORLD } from '../data/storage.js';
 
 export const CW = 48, CH = 36, MARGIN = 4;   // one place's cell, in map pixels

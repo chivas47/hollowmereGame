@@ -10,7 +10,7 @@ import { SHOPS } from '../data/town.js';
 import { fmtGold } from '../core/format.js';
 import { pieces, piece, isWorn, describePiece } from '../systems/gear.js';
 import { reforgeCost, reforgeAffix, reforgeAll, canPay, sellPrice, sellPiece } from '../systems/reforge.js';
-import { pieceIconURL } from '../render/gearArt.js';
+import { pieceIconURL } from './picture.js';
 
 let sel = null, view = null, said = '';
 const costText = (c) => `${c.cinder} cinder, ${fmtGold(c.gold)}`;

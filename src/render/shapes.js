@@ -1,6 +1,6 @@
 // 275: shaded shapes for the brush (render/brush.js), for things that grow or were cut from rock: leaves with a rib and a
 // lit side, limbs with bark, rock in facets, cut stone. All light comes from the upper left, as everywhere.
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 
 const curve = ([x0, y0], [mx, my], [x1, y1], t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * mx + t * t * x1, u * u * y0 + 2 * u * t * my + t * t * y1, 2 * u * (mx - x0) + 2 * t * (x1 - mx), 2 * u * (my - y0) + 2 * t * (y1 - my)]; };
 

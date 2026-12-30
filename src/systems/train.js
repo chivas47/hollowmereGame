@@ -7,7 +7,7 @@ import { on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addUpdater, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { drawGoodsTrain, drawParcel, LONG } from '../render/trainArt.js';
 import { NEAR } from '../render/rails.js';
 import { ITEMS } from '../data/items.js';

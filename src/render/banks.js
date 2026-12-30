@@ -2,7 +2,8 @@
 // spring (an oval pool in a ring of stones, pale at the rim and deep in the middle) and the sewer's channel (murky,
 // between cut-stone kerbs). Outdoor water has its bank in the terrain sheets; the sea's edge is render/shore.js.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { Brush } from './brush.js';
 import { TILE } from '../data/tiles.js';
 

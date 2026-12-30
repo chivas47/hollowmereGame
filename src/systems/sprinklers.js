@@ -2,7 +2,8 @@
 import { G } from '../core/game.js';
 import { on, changed } from '../core/events.js';
 import { PLACEABLES, sprinklerTiles } from '../data/crafting.js';
-import { soilOf, parsePlaceKey } from './world.js';
+import { soilOf } from './world.js';
+import { parsePlaceKey } from '../core/tilekey.js';
 
 function water(map, x, y, def) {
   const soil = soilOf(map);

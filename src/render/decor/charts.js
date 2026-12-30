@@ -1,5 +1,5 @@
 // 229: maps, plans and notices, pinned up on paper: (b, w, h), b the inside of the sheet.
-import { rng } from '../pixel.js';
+import { rng } from '../../core/random.js';
 import { CREAM, GOLD, INK, PAPER, RED, SEPIA, blue, box, hill, route, sheet, writing } from './parts.js';
 
 // ---- Maps, plans and notices: on paper, pinned up ----

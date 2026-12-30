@@ -8,7 +8,16 @@ import { dimmer, clearing } from './render/veil.js';
 import { pacer, step, HALF } from './core/pace.js';
 import { speed } from './core/meter.js';
 
-// Systems (order of import does not matter: who answers Use first is data/useOrder.js)
+// 372: these register right after the renderer and before every other system, in this order: of two layers, listeners
+// or updaters that tie, the one registered first runs first, so the light, the shadows and the great trees go ahead of
+// the rest.
+import './systems/status/index.js';
+import './systems/world.js';
+import './systems/lighting.js';
+import './systems/castshadows.js';
+import './systems/elders.js';
+
+// Systems (who answers Use first is data/useOrder.js, not the order here)
 import './systems/layouts.js';   // first: rebuilds the farm grid before other systems write into it
 import './systems/sites.js';     // second: moves building footprints and writes building tiles
 import './systems/player.js';
@@ -251,7 +260,8 @@ import './ui/speedReadout.js';   // 365
 import { initSound } from './ui/sound.js';
 import { initSaveFile } from './ui/saveFile.js';
 import './audio/sfx.js';
-import './audio/ambience.js';   // v72
+import { ambienceFrom } from './audio/ambience.js';   // v72
+import { ambienceContext, ambienceScene } from './systems/ambienceDirector.js';
 import './audio/footsteps.js';   // v109: footsteps by surface
 import { $ } from './ui/dom.js';
 import { openTitle, closeTitle } from './ui/title.js';   // v271 (89b)
@@ -287,6 +297,8 @@ function tick(t) {
   draw(ctx);
   if (clearing(ctx, dt)) stale = true;
 }
+
+ambienceFrom(() => ambienceScene(ambienceContext()));   // 372
 
 function start(data) {
   preloadSheets(SHEET_FILES, SHEETS_LATE);   // v297: every sheet on its way during the title screen, none arriving mid-play

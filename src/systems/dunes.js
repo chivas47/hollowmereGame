@@ -20,9 +20,10 @@ import { raise, alive, tileOf } from './catacombs.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
 import { drawPalm } from '../render/dunesLand.js';   // 273
-import { lean, shiftOf } from './wind.js';
+import { lean } from './wind.js';
+import { shiftOf } from '../render/sway.js';
 import { casterOf } from './castshadows.js';
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { views } from '../render/views.js';
 import { drawBeam, drawDig, drawBlown } from '../render/dunes.js';
 import { drawMark, drawGate, columnOf, hides } from '../render/dunesMarks.js';   // 277

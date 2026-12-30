@@ -1,5 +1,5 @@
 // 229: what the pictures of decor share: colours, a small alphabet, skies, trees, frames, paper. Use these before drawing your own.
-import { rng } from '../pixel.js';
+import { rng } from '../../core/random.js';
 
 export const INK = '#2b211a', CREAM = '#f4ead2', PAPER = '#ece0c0', FADED = '#b79f74', SEPIA = '#7a5c3a', RED = '#b5452f', GOLD = '#e9c46a';
 export const HORN = ['#6e5a3c', '#a58c60', '#d2bc8c', '#efe2bd'], IRON = ['#3f4850', '#6a747c', '#97a1a8', '#c9d0d4'];

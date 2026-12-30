@@ -4,7 +4,8 @@
 // ground (plots, flagstones, open graves, railings, the soil round a foot) is tiles: code art here, which
 // tools/sprites/dump_pieces.mjs copies to pieces.png. Original art.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { sheet, ready } from './sheets.js';
 import { GRAVE_SHEET } from '../data/sprites.js';
 import { TILE } from '../data/tiles.js';

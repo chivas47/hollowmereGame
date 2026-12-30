@@ -10,7 +10,7 @@ import { ROSE_BEDS } from '../data/scenery.js';
 import { seasonIn } from '../data/weather.js';
 import { benchRuns, drawBench, RISE, bedsOf, drawBed, TALL } from '../render/street.js';
 import { visible } from '../render/views.js';
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 
 const outside = (mapId) => MAPS[mapId]?.grid && !MAPS[mapId].base;
 export const benchesStanding = (mapId) => memoGrid(mapId, 'benches', () => (outside(mapId) ? benchRuns(MAPS[mapId].grid) : []));

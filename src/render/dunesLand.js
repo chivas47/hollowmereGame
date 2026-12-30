@@ -6,7 +6,7 @@ import { T } from '../core/constants.js';
 import { LAND, RIDGE } from '../data/dunesLand.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 import { distances, smooth } from './shore.js';
 import { ready, sheet } from './sheets.js';
 

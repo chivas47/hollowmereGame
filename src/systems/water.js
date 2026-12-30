@@ -15,7 +15,8 @@ import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
 import { openWater, isPond, pondRipple, flowOf, rocksOf } from '../render/ponds.js';   // 227
 import { seaRuns } from '../render/sea.js';   // 233
-import { r, rng } from '../render/pixel.js';
+import { r } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { TILE } from '../data/tiles.js';
 
 

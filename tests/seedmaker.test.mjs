@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { MACHINES, RECIPES, SEED_MAKER, seedStock, seedYield } from '../src/data/crafting.js';
 import { CROPS } from '../src/data/crops.js';
 import { loadMachine, collectMachine, accepted } from '../src/systems/artisan.js';
-import { placeKey } from '../src/systems/world.js';
+import { placeKey } from '../src/core/tilekey.js';
 import { learnt } from '../src/systems/crafting.js';
 import { freshFarm, withRolls } from './setup.mjs';
 

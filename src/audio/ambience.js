@@ -7,7 +7,6 @@ import { G } from '../core/game.js';
 import { MAPS } from '../data/maps.js';
 import { AMBIENT_VOLUME } from '../data/atmosphere.js';
 import { AMBIENCE_TICK } from '../data/ambience.js';
-import { ambienceContext, ambienceScene } from '../systems/ambienceDirector.js';
 import { audio, bed, tone, noise, stats } from './engine.js';
 import { BED_FILES, CALL_FILES } from '../data/audio.js';
 import { playFile, ready } from './files.js';
@@ -44,11 +43,15 @@ function call({ call: name, chance, vol }) {
   stats.ambient++;
 }
 
+// 372: what plays now: fn() -> { beds, calls }, the director's (main.js hands it over; audio/ knows no system).
+let sceneNow = null;
+export const ambienceFrom = (fn) => { sceneNow = fn; };
+
 function tick() {
   const a = audio();
-  if (!a || !G.S || !MAPS[G.S.map]) return;
+  if (!a || !sceneNow || !G.S || !MAPS[G.S.map]) return;
   if (!beds) beds = Object.fromEntries(Object.entries(BEDS).map(([k, o]) => [k, bed(o)]));
-  const scene = ambienceScene(ambienceContext());
+  const scene = sceneNow();
   for (const k in beds) {
     const lv = scene.beds[k] || 0;
     // Once a bed is heard and its file has loaded, the looping file takes over from the generated noise (same fades).

@@ -8,7 +8,7 @@ import { walkSink } from './sprites.js';
 import { PERSON } from '../data/person.js';
 import { lookOf } from '../data/people.js';
 import { WEATHERWEAR } from '../data/wardrobe.js';
-import { shade } from '../systems/wardrobe.js';
+import { shade } from './ramp.js';
 import { A, TOP, headDy } from './anchors.js';   // 181a
 
 // 183f: the canopy's rim sits CLEAR rows over the top of the head, its hair or its hat (PERSON.anchors.crowns, from the

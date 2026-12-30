@@ -166,7 +166,7 @@ const TARGETS = () => {
   const load = (f) => import(`/src/${f}.js`);
   let undo = () => {};
   const put = async (kind, more = {}) => {
-    const { G, mapNow } = await load('core/game'), { placeKey } = await load('systems/world'), x = 1, y = 1, map = mapNow(), key = placeKey(map, x, y), was = G.S.placed[key];
+    const { G, mapNow } = await load('core/game'), { placeKey } = await load('core/tilekey'), x = 1, y = 1, map = mapNow(), key = placeKey(map, x, y), was = G.S.placed[key];
     G.S.placed[key] = { kind, item: null, nights: 0, ...more };
     undo = () => { if (was) G.S.placed[key] = was; else delete G.S.placed[key]; };
     return { x, y, map };

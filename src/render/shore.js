@@ -2,7 +2,8 @@
 // (render/sea.js), and the two measures its shore and the ponds' banks are made with.
 import { drain } from '../core/slices.js';
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { Brush } from './brush.js';
 import { PIER, SEA_ROCK } from '../data/beach.js';
 import { TILE } from '../data/tiles.js';

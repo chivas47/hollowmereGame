@@ -5,7 +5,7 @@
 import { G } from '../core/game.js';
 import { addUpdater } from '../core/registry.js';
 import { CHAT } from '../data/crowd.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { NPCRT } from './npcs.js';
 import { emote, emoteOf } from './emotes.js';
 import { tileOf, farmerMaps } from './world.js';

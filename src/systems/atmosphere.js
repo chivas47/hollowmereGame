@@ -12,7 +12,8 @@ import { MAPS, sizeOf } from '../data/maps.js';
 import { underSky, seasonIn, skyIn } from '../data/weather.js';
 import { WATERFALLS } from '../data/falls.js';   // 304
 import { WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../data/atmosphere.js';
-import { r, rng } from '../render/pixel.js';
+import { r } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { drawBird, drawLakeDuck } from '../render/wildlife.js';   // v276
 import { coverKind } from '../render/scenery.js';   // v278: birds keep off tall ground cover
 import { TILE } from '../data/tiles.js';

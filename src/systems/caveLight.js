@@ -1,12 +1,12 @@
 // Roadmap 164: light from what glows in a cave (data/caveMood.js LIGHTS): lava, crystals, candles, a camp's fire. The
-// floor's lights are found once when it is built or a tile changes (systems/lighting.js memoGrid) and handed to the
+// floor's lights are found once when it is built or a tile changes (core/tilekey.js memoGrid) and handed to the
 // lighting engine: each glows over the floor, lifts the ring of dark round it (not a dark floor's: there only you and
 // lit braziers do, systems/mine.js) and is stopped by the walls. A cave under the sky (the Peak) glows faintly. Drawn only.
 import { addLight } from '../core/registry.js';
 import { lightsIn } from '../data/caveMood.js';
 import { CAVE_GLOW } from '../data/lighting.js';
 import { T } from '../core/constants.js';
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 
 // 308: what lights a whole field of tiles (lava: LIGHTS `every`) is gathered into beds (data/lighting.js), each drawn as
 // one. A floor of the Magma Vents had seventy lights in view, each two large images a frame: the most costly thing in the

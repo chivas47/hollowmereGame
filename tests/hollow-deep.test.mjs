@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { MAPS } from '../src/data/maps.js';
 import { BANDS, ICE, LAVA, CRYSTAL, WATER, deepFloor } from '../src/data/hollow.js';
 import { distances } from '../src/systems/hollowGen.js';
-import { rng } from '../src/render/pixel.js';
+import { rng } from '../src/core/random.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { slimes } from '../src/systems/monsters.js';
 import { freshFarm } from './setup.mjs';

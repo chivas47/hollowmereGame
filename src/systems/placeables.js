@@ -19,7 +19,8 @@ import { drawMadeCard } from '../render/madeCard.js';
 import { drawStatue, statueTall } from '../render/statues.js';
 import { views, visible } from '../render/views.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
-import { soilOf, placeKey, parsePlaceKey, placedHere, playerTile, facingOf } from './world.js';
+import { soilOf, placedHere, playerTile, facingOf } from './world.js';
+import { placeKey, parsePlaceKey } from '../core/tilekey.js';
 import { PressKey } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
 

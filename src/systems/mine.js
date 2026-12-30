@@ -10,7 +10,7 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { placePlayer, useEnergy, mover } from './world.js';
 import { settle } from '../core/landing.js';
 import { swingAt } from './effects.js';
@@ -33,7 +33,7 @@ import { SHAPES, freeze, distances, sealCutOff } from './hollowGen.js';
 import { FLOORS } from '../data/floors.js';
 import { moodOf, ringOf } from '../data/caveMood.js';
 import { placeSetPieces } from './setPieces.js';   // roadmap 167
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';

@@ -1,8 +1,9 @@
 // Wind sway for sprites (v103): the sprite is copied in bands (data/atmosphere.js WIND) that move further the higher
 // they are, so the trunk stays put and the crown leans.
-import { shiftOf } from '../systems/wind.js';
 import { stamped } from './stamp.js';
 
+// How many px a part that moves m px at a full lean moves at this one (systems/wind.js lean()).
+export const shiftOf = (l, m) => Math.round(Math.max(-0.5, Math.min(1, l)) * m);
 // Draws fn(ctx) (a sprite drawn at its usual place) leaning by lean (about 0 to 1) inside the box X, Y, w, h.
 // key: names its look, for a sprite that looks the same wherever it stands: each way it leans is then drawn once
 // (render/stamp.js) and copied whole. 307: drawn anew into one scratch canvas for each tile, the graphics chip had to

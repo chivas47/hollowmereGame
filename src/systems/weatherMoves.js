@@ -3,7 +3,7 @@
 import { MAPS, SOLID } from '../data/maps.js';
 import { PACE, COVER, SWEEP } from '../data/weatherMoves.js';
 import { bearing } from '../data/personality.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { TILE } from '../data/tiles.js';
 
 // How fast someone walks now, as a multiple of the usual pace.

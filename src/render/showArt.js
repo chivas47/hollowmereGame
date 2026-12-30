@@ -3,7 +3,7 @@
 // what shows until they have loaded.
 import { Brush } from './brush.js';
 import { limb, leaf } from './shapes.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 import { ready, sheet } from './sheets.js';
 import { stamped } from './stamp.js';
 import { FILMS } from '../data/theatre.js';

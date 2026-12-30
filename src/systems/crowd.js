@@ -3,7 +3,7 @@
 // (STATIONS), staying 40 to 110 minutes at each, never two on one tile, and drawn to a spot next to someone so
 // they stop and talk (v151: plus the setup before it opens and the lingering after it closes). Seeded by the day, so a load or a second look plans the same day. Pure, nothing saved.
 import { STATIONS, ROLES, CROWD, EARLY, SETUP, CLOSE } from '../data/crowd.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { areFriends, FRIENDS } from '../data/friends.js';
 
 const MAP = 'village';

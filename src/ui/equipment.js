@@ -18,7 +18,8 @@ import { damageOf } from '../systems/monsters.js';
 import { armor } from '../systems/health.js';
 import { value } from '../systems/status/index.js';
 import { speedMult } from '../systems/buffs.js';
-import { slotOutline, pieceIconURL, portraitURL } from '../render/gearArt.js';
+import { slotOutline } from '../render/gearArt.js';
+import { pieceIconURL, portraitURL } from './picture.js';
 
 let sel = 'slot:mainHand';   // what the card shows: slot:<slot> or piece:<uid>
 let view = null;             // the mounted screen's parts

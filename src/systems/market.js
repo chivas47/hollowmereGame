@@ -22,7 +22,7 @@ import { FRUIT } from '../data/trees.js';
 import { DISHES } from '../data/cooking.js';
 import { BOOKS } from '../data/books.js';
 import { COOP, BARN } from '../data/upgrades.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { today, fmtTime } from '../core/time.js';
 import { addItem } from './quality.js';
 import { festivalToday } from './festivals.js';

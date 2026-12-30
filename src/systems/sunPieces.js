@@ -6,7 +6,7 @@ import { T } from '../core/constants.js';
 import { addEntities } from '../core/registry.js';
 import { TILE } from '../data/tiles.js';
 import { VAULT } from '../data/dunes.js';
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { mark } from './dunes.js';
 import { beamOn } from './sunstair.js';
 

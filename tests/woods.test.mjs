@@ -11,7 +11,7 @@ import { treeAt, loneTree } from '../src/render/woods.js';
 import { hedgeAt, paintHedge, hedgeSize } from '../src/render/hedges.js';
 import { Brush } from '../src/render/brush.js';
 import { growthOn } from '../src/systems/growth.js';
-import { eldersOf } from '../src/systems/elders.js';
+import { eldersOf } from '../src/render/elders.js';
 import { emit } from '../src/core/events.js';
 
 const outdoors = Object.entries(MAPS).filter(([, m]) => m.grid?.length && !m.base && !m.plan);

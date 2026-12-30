@@ -1,10 +1,7 @@
-// v399 (roadmap 128c): the equipment screen's pictures: each slot's empty outline, any piece's icon
-// (weapons at their tier from weapons.png, everything else from gear.png: 254), and the farmer drawn large.
-import { G } from '../core/game.js';
+// v399 (roadmap 128c): the equipment screen's pictures: each slot's empty outline and any piece's icon
+// (weapons at their tier from weapons.png, everything else from gear.png: 254).
 import { weaponIconURL, gearIconURL } from './icons.js';
-import { drawPerson } from './sprites.js';
-import { outfitPal } from '../systems/clothing.js';
-import { baseOf, piece, tierOf } from '../systems/gear.js';
+import { GEAR_BASES } from '../data/gear.js';
 
 const pad = (rows) => Array.from({ length: 16 }, (_, y) => (rows[y] || '').padEnd(16, '.').slice(0, 16));
 // Outlines: M the shape, k its edge.
@@ -28,22 +25,9 @@ function paint(rows, main, edge) {
 const cache = {};
 // A slot's empty outline (the kind: weapon, offhand, helmet, chest, gloves, boots, amulet, ring, trinket).
 export const slotOutline = (kind) => (cache[`o:${kind}`] ||= paint(SHAPES[kind] || SHAPES.trinket, 'rgba(232,220,192,.16)', 'rgba(232,220,192,.38)'));
-// A piece's icon: a weapon at its tier, anything else its own picture. Drawn once, and not kept until its sheet has
-// loaded (its slot's outline stands in until then).
-export function pieceIconURL(uid) {
-  const b = baseOf(uid);
-  if (!b) return null;
-  const key = b.weapon ? `${b.weapon}:${tierOf(uid)}` : piece(uid).base;
-  return cache[key] || (cache[key] = b.weapon ? weaponIconURL(b.weapon, tierOf(uid)) : gearIconURL(key)) || slotOutline(b.kind);
-}
-// The farmer in their outfit, facing you, for the middle of the screen (CSS scales it, pixelated).
-// v400: drawn once per look (the farmer's profile and outfit), so the browser keeps one decoded image.
-let portrait = { key: null, url: null };
-export function portraitURL() {
-  const pal = outfitPal(G.S.profile, G.S.outfit), key = JSON.stringify(pal);
-  if (portrait.key === key) return portrait.url;
-  const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
-  drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
-  portrait = { key, url: cv.toDataURL() };
-  return portrait.url;
+// A piece's icon by its base (data/gear.js GEAR_BASES) and, for a weapon, its tier. Drawn once, and not kept until its
+// sheet has loaded (its slot's outline stands in until then). ui/picture.js pieceIconURL() asks for a piece you own.
+export function gearPictureURL(base, tier = 0) {
+  const b = GEAR_BASES[base], key = b.weapon ? `${b.weapon}:${tier}` : base;
+  return cache[key] || (cache[key] = b.weapon ? weaponIconURL(b.weapon, tier) : gearIconURL(base)) || slotOutline(b.kind);
 }
