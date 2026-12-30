@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The sand bull has new art, from a painting (roadmap 392): a humped brown bull with pale horns, its head held low.
 - The dune scuttler has new art, from a painting (roadmap 391): a sand-coloured scorpion with a plated back, two claws and its tail curled over it.
 - The scorch rex has new art, from a painting (roadmap 390): a red lizard with a heavy jaw that flies on two burning wings.
 - The sand wraith has new art, from a painting (roadmap 389): a mummy with embers for eyes in a dark slit, that walks on two legs and trails its wrappings.
