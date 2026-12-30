@@ -18,10 +18,9 @@ import { resolveHit, addDamageSink, addResource, value, apply as applyStatus } f
 import { GUARD } from '../data/weapons.js';
 import { creatureDamage } from './difficulty.js';
 
-const INVULNERABLE = 1, KNOCKBACK = 10;
+const INVULNERABLE = HURT.safe, KNOCKBACK = 10;
 // v281 (roadmap 93b): health low enough for the red pulse and the heartbeat; whether a farmer is in the red tint.
 export const lowHealth = (hp = me().hp, max = me().maxHp) => hp > 0 && hp < max * HURT.low;
-export const tinted = (hurtT) => hurtT > INVULNERABLE - HURT.tint;
 
 // No harm while the farmer cannot act: a dialog open (v141), the world held for a cutscene, or the grace after one.
 const sheltered = () => G.paused || worldHeld() || G.graceT > 0;

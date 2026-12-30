@@ -12,7 +12,8 @@
 //   the same place in the grid, so the stick never loses its place.
 import { esc } from './dom.js';
 import { GEAR_SLOTS, SLOT_NAMES, SLOT_KIND, GEAR_BAG } from '../data/gear.js';
-import { wornIn, carried, piece, isWorn, describePiece, compareWith, critChance, critPower, equip, unequip, salvage } from '../systems/gear.js';
+import { wornIn, carried, piece, isWorn, describePiece, compareWith, critChance, critPower, equip, unequip } from '../systems/gear.js';
+import { salvage } from '../systems/reforge.js';
 import { damageOf } from '../systems/monsters.js';
 import { armor } from '../systems/health.js';
 import { value } from '../systems/status/index.js';

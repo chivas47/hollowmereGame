@@ -205,3 +205,7 @@ export const hoursOf = (f) => f?.hours || FESTIVAL_HOURS;   // v56: a festival m
 export const DRESS_DAYS = 2;
 export const dressedFor = ({ season, d }) => FESTIVALS.find((f) => f.season === season && d <= f.day && d >= f.day - DRESS_DAYS) || null;
 export const festivalOn = ({ season, d }) => FESTIVALS.find((f) => f.season === season && f.day === d) || null;
+
+// 371: whether festival f is open at this minute of its day, and where a year's entry in it is kept (G.S.festivals).
+export const openAt = (f, time) => { const h = hoursOf(f); return !!f && time >= h.from && time < h.to; };
+export const entryKey = (f, year) => `${f.key}-${year}`;

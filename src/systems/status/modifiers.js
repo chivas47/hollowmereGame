@@ -4,7 +4,6 @@
 //   the last pushed on a tie). Sources are read first, then statuses in the order they were applied, so the same
 //   state always gives the same number. No allocation per call: one accumulator is reused.
 import { ATTRIBUTES } from '../../data/attributes.js';
-import { peekSet } from './statusSet.js';
 
 export const OPS = Object.freeze(['flat', 'addPct', 'mulPct', 'override']);
 
@@ -32,6 +31,10 @@ const SOURCES = [];
 // fn(owner, attr, push(op, value, priority?)): add modifiers that do not come from a status. Read every call.
 export function addModifierSource(fn) { SOURCES.push(fn); }
 
+// 371: the statuses' own part, from statusSet.js (which imports this file): fn(owner) -> its set, or null.
+let setOn = () => null;
+export const statusesFrom = (fn) => { setOn = fn; };
+
 const push = (op, v, p) => acc.push(op, v, p);
 // An attribute's value for an owner ('player' or a creature). base: what it is before modifiers (default the
 // attribute's own base, data/attributes.js); systems with a live base (today's luck) pass theirs.
@@ -39,6 +42,6 @@ export function value(attr, owner = 'player', base = ATTRIBUTES[attr]?.base ?? 0
   if (!ATTRIBUTES[attr]) throw new Error(`unknown attribute ${attr}`);
   acc.reset();
   for (let i = 0; i < SOURCES.length; i++) SOURCES[i](owner, attr, push);
-  peekSet(owner)?.collect(attr, push);
+  setOn(owner)?.collect(attr, push);
   return acc.result(base);
 }

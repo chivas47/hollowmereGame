@@ -4,16 +4,6 @@
 // brought), deed (the day they spoke of something you did) and spread (250: the day a friend told you they had heard). Pure: systems/npcs.js startTalk and giveGift ask and mark.
 import { STORIES, STORY } from '../data/stories.js';
 import { TURNS, DEEDS, ASK } from '../data/storyTurns.js';
-import { ITEMS } from '../data/items.js';
-
-const day0 = (v) => Math.max(0, Math.floor(+v) || 0);
-// A saved record made sound (core/state.js merge). No record: nothing told yet.
-export function cleanStory(id, s) {
-  const r = { n: Math.min(STORIES[id]?.beats.length || 0, day0(s?.n)), day: day0(s?.day) };
-  for (const k of ['asked', 'deed', 'spread']) if (day0(s?.[k])) r[k] = day0(s[k]);
-  if (typeof s?.helped === 'string' && Object.hasOwn(ITEMS, s.helped)) r.helped = s.helped;
-  return r;
-}
 
 export const storyTold = (id, st) => !!STORIES[id] && (st?.story?.n || 0) >= STORIES[id].beats.length;
 

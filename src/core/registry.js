@@ -13,6 +13,12 @@ export function runInteractions(ctx) {
 }
 export const interactionList = () => [...interactions];   // 237: in the order they are asked (tests/use-order.test.mjs)
 
+// 371: what a save keeps that a system must check before it is used (core/ cannot import systems/): fn(saved) -> what is
+// kept of it, asked by core/state.js merge(). A part whose system is not loaded (a test, a tool) is kept as saved, never lost.
+const saveChecks = new Map();
+export const addSaveCheck = (part, fn) => { saveChecks.set(part, fn); };
+export const checkSaved = (part, saved) => (saveChecks.has(part) ? saveChecks.get(part)(saved) : saved);
+
 // Render layers: z below 50 draws under characters, 50 and above draws over them.
 const layers = [];
 export function addLayer(z, fn) {

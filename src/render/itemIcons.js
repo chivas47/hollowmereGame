@@ -11,7 +11,7 @@ import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, GOODS_SHEET, ITEMS_SHEET } from 
 import { ready, sheet, frame } from './sheets.js';
 import { drawCropItem } from './sprites.js';
 import { drawMade } from './madeArt.js';
-import { drawIcon, drawGear, hasGearArt, iconSize } from './icons.js';
+import { drawIcon, drawGear, hasGearArt, iconSize, packetsFrom } from './icons.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { statuesReady } from './statues.js';
 import { r } from './pixel.js';
@@ -213,10 +213,11 @@ function made(g, kind, of, colour) {
 }
 // A seed packet with its crop on it (a wild packet: the first plant of its mix). True when drawn, null until its sheets
 // have loaded, false for a packet of no one plant (mixed seeds).
-export function drawPacket(g, crop) {
+function drawPacket(g, crop) {
   const c = CROPS[crop], of = c.produce?.[0] || (c.packet ? null : crop);
   return of && ITEMS[of] ? made(g, 'packet', of, c.color) : false;
 }
+packetsFrom(drawPacket);
 
 const cache = {};
 function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; }

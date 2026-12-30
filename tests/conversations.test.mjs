@@ -7,8 +7,8 @@ import { on } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
 import { NPCS } from '../src/data/npcs.js';
 import { HOTBAR } from '../src/data/hotbar.js';
-import { QUESTIONS, QUESTION, TONE_POINTS, LATER, NOTICE, NOTICES } from '../src/data/conversations.js';
-import { questionFor, laterFor, noticeFor, youNow, askOf, replyOf, asksFor, remember, holds, WHEN, newPiece, cleanTalks } from '../src/systems/conversations.js';
+import { QUESTIONS, QUESTION, TONE_POINTS, LATER, NOTICE, NOTICES, cleanTalks } from '../src/data/conversations.js';
+import { questionFor, laterFor, noticeFor, youNow, askOf, replyOf, asksFor, remember, holds, WHEN, newPiece } from '../src/systems/conversations.js';
 import { NPCRT, startTalk, answerQuestion } from '../src/systems/npcs.js';
 import { freshFarm } from './setup.mjs';
 
