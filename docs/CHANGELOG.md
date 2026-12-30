@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The burrow mole has new art, from a painting (roadmap 380): it leans out of its heap of earth on pale claws, and opens its mouth wide.
 - The stone ram has new art, from a painting (roadmap 379): a cracked grey hide, one great curled horn and a real walking stride.
 - The cave bat has new art, from a painting (roadmap 378): the shape and pale edge it had, with the painting's purples, pink ears, big amber eyes, fangs and ribbed wings.
 - The pebble crab has new art, from a painting (roadmap 377): a round stone-grey shell, eyes on stalks and two heavy claws held up beside it, which bob in turn as it scuttles.
