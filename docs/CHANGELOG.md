@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The ember golem has new art, from a painting (roadmap 397): a hulk of boulders with great fists, glowing eyes and a furnace in its belly. It is broader than before, so easier to hit; its own touch reaches no further.
 - The magma sprite has new art, from a painting (roadmap 396): a scowling little imp of fire with a flame for hair, a glowing heart and red bat wings that beat through a full stroke.
 - The tomb shade has new art, from a painting (roadmap 395): an empty hood with violet eyes, its torn robe trailing as it drifts.
 - The sand spitter has new art, from a painting (roadmap 394): a spiny sand worm in its mound. It rears up with its mouth wide open only when it is about to spit.
