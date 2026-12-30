@@ -10,6 +10,8 @@ const isOnly = (k, zone) => String(MONSTERS[k].zones) === zone;   // lives there
 import { MAPS, SOLID } from '../src/data/maps.js';
 import { T } from '../src/core/constants.js';
 import { MONSTERS as SHEET } from '../src/data/sprites.js';
+import { MONSTER_ART } from '../src/data/monsterSheet.js';
+import { cycleFrame } from '../src/render/sprites.js';
 import { slimes, spawnSlimes, hitMonster, untouchable, shots, strikeArea, damageOf } from '../src/systems/monsters.js';
 import '../src/systems/bestiary.js';
 import '../src/systems/guild.js';
@@ -148,10 +150,9 @@ test('three spitters, one in each dungeon, each with its own shape', () => {
   assert.ok(isOnly('sandspitter', 'cavern'));
   assert.ok(isOnly('cragspitter', 'peak'));
   for (const k of ['spitter', 'sandspitter', 'cragspitter']) {
-    assert.ok(SHEET.layers.includes(`${SHEET.kinds[k].shape || k}.glow`), `${k}: a shape with a mouth (v268: its own in the deep dungeons)`);
+    assert.ok(['glow', 'paint'].some((band) => SHEET.layers.includes(`${SHEET.kinds[k].shape || k}.${band}`)), `${k}: a shape with a mouth (v268: its own in the deep dungeons)`);
     assert.equal(SHEET.kinds[k].glow, MONSTERS[k].glow, `${k}'s mouth is the colour of its globs`);
   }
-  assert.ok(SHEET.layers.includes('spitter.glow'));
 });
 
 function spitter(gap) {
@@ -161,6 +162,15 @@ function spitter(gap) {
   m.st = SHOOT.every;
   return m;
 }
+
+test('the spitter opens its mouth wide only when it is about to spit', () => {
+  const { tell } = SHEET.kinds.spitter, n = MONSTER_ART.spitter.frames, at = (t) => (of) => Math.floor(t * 8) % of;
+  assert.ok(tell < n, 'its warning is one of its frames');
+  const calm = new Set(Array.from({ length: 40 }, (_, i) => cycleFrame(n, at(i / 8), tell, false)));
+  assert.deepEqual([...calm].sort(), [0, 1, 3], 'every other frame, and never the warning');
+  for (let i = 0; i < 8; i++) assert.equal(cycleFrame(n, at(i / 8), tell, true), tell, 'held while it aims');
+  assert.equal(cycleFrame(4, at(2 / 8), undefined, true), 2, 'a kind without one goes on as before');
+});
 
 test('a spitter backs off when you come close and keeps its distance', () => {
   const m = spitter(20), x0 = m.x;

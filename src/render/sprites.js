@@ -752,10 +752,12 @@ function halo(c, px, py, color, t) {
 // v228: flip faces it left (chargers face the way they go). Until the sheet loads (or if it never does) a kind is
 // drawn in code: v349, the drawing its sheet entry names (data/sprites.js MONSTERS.kinds code, CODE_ART below).
 // 242: pose: how a creature with a gait stands (systems/gait.js pose()): its frame follows the ground it covers, not t.
-export function drawMonster(c, px, py, kind, color, hurt, t, flip = false, pose = null) {
+// 382: telling: it is about to strike, and a kind with a `tell` frame holds it; the rest of the time its cycle leaves that frame out.
+export const cycleFrame = (n, nth, tell, telling) => { if (!(tell < n)) return nth(n); const f = nth(n - 1); return telling ? tell : f + (f >= tell); };
+export function drawMonster(c, px, py, kind, color, hurt, t, flip = false, pose = null, telling = false) {
   const k = MONSTERS.kinds[kind] || {}, n = MONSTER_ART[k.shape || kind]?.frames || 1, nth = (of) => (pose && pose.cycle !== null ? Math.floor(pose.cycle * of) : Math.floor(t * 8) % of), rise = Math.round(pose?.rise || 0);   // 243: rise, px above its usual height
   if (k.halo) halo(c, px, py - 12 + (k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0), k.halo, t);   // v269: the firefly moth's light
-  if (sheetMonster(c, px, py, kind, color, hurt, nth(n), (k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0) + rise, flip, pose?.lean || 0)) return;
+  if (sheetMonster(c, px, py, kind, color, hurt, cycleFrame(n, nth, k.tell, telling), (k.bob ? -Math.round(Math.sin(t * k.bob) * 2) : 0) + rise, flip, pose?.lean || 0)) return;
   (CODE_ART[k.code] || CODE_ART.serpent)({ c, px, py: py - rise, x: Math.round(px), base: Math.round(py) - rise, color, col: hurt ? '#ffffff' : color, hurt, t, f: nth(4) % 2, flip, k });
 }
 // v349: the creatures drawn in code, by name (a kind's sheet entry names its own in `code`). Each gets

@@ -260,6 +260,7 @@ export const MONSTERS = {
   wash: 0.72,   // 360: how much of a blow's white or a wind-up's red goes over a creature drawn in its own colours (MONSTER_PAINTED)
   layers: MONSTER_LAYERS,   // generated with the sheet by tools/sprites/monsters.py from art/monsters/
   // stride (242): px of ground one walk cycle of the kind's art covers, if not data/gaits.js STRIDE; only a kind with a gait uses it.
+  // tell (382): the frame (from 0) a kind holds while it is about to strike, left out of its cycle otherwise (the spitter's open mouth).
   // v349: code: the drawing in code (render/sprites.js CODE_ART) a kind shows until this sheet loads, or if it never
   // does: its own, or one it grew from (the sand bull a boar's). Every creature names one (tests/creature-sprites.test.mjs).
   kinds: {
@@ -277,7 +278,7 @@ export const MONSTERS = {
     // v254 (85d2): the lava lurker up out of its pool; dust devils and the ash swarm are the soot puff's shape, tinted.
     lurker: { code: 'lurker', shadow: [-6, 12, 0.3] }, dustdevil: { code: 'puff', shadow: [-2, 4, 0.25], bob: 7, rim: '#2e2014' }, ashswarm: { code: 'puff', shadow: [-2, 4, 0.25], bob: 7, rim: '#a89490' },
     // v255 (85e1): the spitters, one shape tinted per kind; the glow (its mouth) is the colour of its globs.
-    spitter: { code: 'spitter', shape: 'spitter', shadow: [-6, 12, 0.35], glow: '#b07ae0', rim: '#9a88b0' }, sandspitter: { code: 'spitter', shadow: [-6, 12, 0.35], glow: '#e9c46a', rim: '#2e2014' },
+    spitter: { code: 'spitter', shape: 'spitter', shadow: [-6, 12, 0.35], glow: '#b07ae0', rim: '#9a88b0', tell: 2 }, sandspitter: { code: 'spitter', shadow: [-6, 12, 0.35], glow: '#e9c46a', rim: '#2e2014' },
     cragspitter: { code: 'spitter', shadow: [-6, 12, 0.35], glow: '#e9862a', rim: '#9a827a' },
     // v256 (85e2): splitting slimes are the slime's bands in their own colours (drawn bigger while whole); v265: the moss
     // slime has its own (a moss cap). rim (v265): the Hollow's dark kinds get a lighter outline (the deep ones in 87c2).
