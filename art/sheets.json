@@ -62,6 +62,7 @@
  "art/monsters3/mossslime.png": {"size": [96, 24], "drawn": "47f02bd3ab6d"},
  "art/monsters3/puff.png": {"size": [96, 24], "drawn": "69b186ec5f7d"},
  "art/monsters3/ram.png": {"size": [96, 24], "drawn": "38834c748558"},
+ "art/monsters3/rex.png": {"size": [96, 24], "drawn": "590c3c37e240"},
  "art/monsters3/serpent.png": {"size": [96, 24], "drawn": "540597246258"},
  "art/monsters3/shell.png": {"size": [96, 24], "drawn": "5f2a69ddeb91"},
  "art/monsters3/skeleton.png": {"size": [96, 24], "drawn": "0b968081823d"},
