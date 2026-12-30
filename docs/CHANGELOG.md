@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The hollow mite has new art, from a painting (roadmap 374): a smooth brown shell, a big amber eye and six legs that step.
 - The slime has new art, from a painting (roadmap 373): a rounder, shinier body, bigger eyes and a smile, and it stretches taller as it leaves the ground. It is as big as before and still takes the colour of its floor.
 - Behind the scenes: tests now hold the code to its own rules about which part may use which (roadmap 371), and the last eleven exceptions are mended (roadmap 372). Nothing in the game changes.
 - The game starts with less work and holds less memory: the picture everyone is drawn from is a fifth of its size (roadmap 370). Everyone looks the same.
