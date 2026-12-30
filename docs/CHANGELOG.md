@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Opening a full Bag and going to bed hold the game up for less time (roadmap 369), about a third less for the Bag and two fifths less for the first night after you load your farm. Nothing looks different.
 - A speed readout among the debug tools (roadmap 365): frames a second, the screen's rate, the script's time a frame, the slowest frame of the last 5 seconds and the Graphics step, shown over the field while you play. It stays on until you turn it off.
 - Every pull request is checked for how much each map draws (roadmap 366), so a change cannot quietly slow the game down.
 - The farm runs smoother (roadmap 363, 364), most of all after dark and on a farm with a lot built on it. A big field no longer slows the game, and the short freeze the first time you walk onto a map is gone. Nothing looks different.

@@ -29,3 +29,16 @@ for (const [what, farm, how] of [['a new farm', newState, [false]], ['an old far
     delete globalThis.localStorage;
   });
 }
+
+test('a night is one change to the HUD and the journal before it is saved, not a dozen', () => {   // 369
+  const m = new Map(), told = [];
+  globalThis.localStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  G.S = old(); emit('game:reset'); emit('game:loaded');
+  const day = G.S.day, was = m.size;
+  let on1 = true;
+  on('state:changed', () => { if (on1) told.push([G.S.day, m.size > was]); });
+  sleep(false); on1 = false;
+  delete globalThis.localStorage;
+  assert.ok(told.length <= 3, `${told.length} times`);
+  assert.deepEqual(told[0], [day + 1, false], 'the new day, and before the save, so what the journal notes is saved with it');
+});
