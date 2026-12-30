@@ -24,7 +24,7 @@ let waters = {};
 on('world:changed', (ids) => { if (ids == null) waters = {}; else for (const id of [].concat(ids)) delete waters[id]; });   // 307: the others keep theirs
 // 312: a tile that became water, or stopped being it (a tussock sunk); any other change leaves the water as it is.
 on('tiles:changed', ({ map, tiles }) => { const wd = waters[map]; if (wd && tiles.some(([x, y]) => (MAPS[map].grid[y][x] === TILE.water) !== wd.tiles.some((t) => t.x === x && t.y === y))) delete waters[map]; });
-on('game:reset', () => { waters = {}; });
+on('game:reset', () => { waters = {}; mirrors.clear(); });
 function waterOf(mapId) {
   if (waters[mapId]) return waters[mapId];
   const grid = MAPS[mapId]?.grid || [], tiles = [], springs = [], rows = new Set(), R = rng(31 + (MAPS[mapId]?.salt || 0));
@@ -57,7 +57,10 @@ addUpdater((dt) => {
 // ---- Reflections: entities near the water, mirrored about their feet into an offscreen canvas, copied back in
 // two-pixel strips that sway, clipped to the water ----
 // 307: both as large as the view, not the map, and only of the water and the entities it shows.
-let off = null;
+// 368: the mirrored picture is drawn anew every second frame, a farmer's view each its own; the strips sway in every one. It is a
+// little larger than the view, so it still covers it when the camera has moved on in between.
+const SPARE = 12;   // px round the view
+const mirrors = new Map();   // whose view -> { cv, map, x, y (the world px at its corner), old: used once already }
 // 227: what is open water to draw on: a round pond or pool by its own shape, any other water by its tiles.
 const round = () => !!(MAPS[mapNow()].ponds || MAPS[mapNow()].pool || MAPS[mapNow()].sea);
 function pathOf(wd) {
@@ -68,24 +71,39 @@ function pathOf(wd) {
   for (const { x, y } of wd.tiles) if (!MAPS[id].pool && !isPond(id, x, y)) path.rect(x * T, y * T, T, T);
   return path;
 }
-function reflect(c, wd, t, calm) {
-  const v = visible(), x0 = Math.floor(v.x) - 4, y0 = Math.floor(v.y) - 2, w = Math.ceil(v.w) + 8, h = Math.ceil(v.h) + 5;   // a strip sways a little past the edge
-  const rows = wd.rows.filter((ty) => (ty + 1) * T > y0 && ty * T < y0 + h);
-  if (!rows.length) return;
-  const top = rows[0] * T, bottom = (rows.at(-1) + 1) * T;
+function mirrorOf(rows) {
+  const v = visible(), map = mapNow(), who = G.drawing?.who || 'you', w = Math.ceil(v.w) + 2 * SPARE, h = Math.ceil(v.h) + 2 * SPARE;
+  let m = mirrors.get(who);
+  if (!m) mirrors.set(who, (m = { cv: document.createElement('canvas'), old: true }));
+  // a strip sways a pixel past the edge
+  const covers = m.map === map && m.cv.width === w && m.cv.height === h && v.x - 1 >= m.x && v.x + v.w + 1 <= m.x + w && v.y >= m.y && v.y + v.h <= m.y + h;
+  if (covers && !m.old) { m.old = true; return m; }
+  if (m.cv.width !== w || m.cv.height !== h) Object.assign(m.cv, { width: w, height: h });
+  const top = rows[0] * T, bottom = (rows.at(-1) + 1) * T, o = m.cv.getContext('2d');
+  Object.assign(m, { map, x: Math.floor(v.x) - SPARE, y: Math.floor(v.y) - SPARE, old: false });
   const near = (G.drawing?.entities || collectEntities()).filter((e) => e.y > top - WATER.reach * T && e.y < bottom);   // a frame has them gathered already
-  if (!near.length) return;
-  if (!off) off = document.createElement('canvas');
-  if (off.width !== w || off.height !== h) Object.assign(off, { width: w, height: h });
-  const o = off.getContext('2d');
-  o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false; o.translate(-x0, -y0);
+  m.any = near.length > 0;
+  o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false; o.translate(-m.x, -m.y);
   for (const e of near) { o.save(); o.translate(0, 2 * e.y); o.scale(1, -1); e.draw(o); o.restore(); }
-  c.save(); c.clip(pathOf(wd)); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
+  return m;
+}
+// The strips that sway alike, one after another, are one: [y, h, dx], world px, two px or more high.
+export function swayRuns(rows, from, to, t, calm) {
+  const out = [];
   for (const ty of rows) for (let y = ty * T; y < (ty + 1) * T; y += 2) {
-    if (y < y0 || y + 2 > y0 + h) continue;
-    const dx = calm ? 0 : Math.round(Math.sin(t * 2.2 + y * 0.45) * WATER.wobble);
-    c.drawImage(off, 0, y - y0, w, 2, x0 + dx, y, w, 2);
+    if (y + 2 <= from || y >= to) continue;
+    const dx = calm ? 0 : Math.round(Math.sin(t * 2.2 + y * 0.45) * WATER.wobble) + 0, last = out.at(-1);
+    if (last && last[2] === dx && last[0] + last[1] === y) last[1] += 2; else out.push([y, 2, dx]);
   }
+  return out;
+}
+function reflect(c, wd, t, calm) {
+  const v = visible(), rows = wd.rows.filter((ty) => (ty + 1) * T > v.y - 2 && ty * T < v.y + v.h + 2);
+  if (!rows.length) return;
+  const m = mirrorOf(rows);
+  if (!m.any) return;
+  c.save(); c.clip(pathOf(wd)); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
+  for (const [y, h, dx] of swayRuns(rows, Math.max(v.y, m.y), Math.min(v.y + v.h, m.y + m.cv.height), t, calm)) c.drawImage(m.cv, 0, y - m.y, m.cv.width, h, m.x + dx, y, m.cv.width, h);
   c.restore();
 }
 
