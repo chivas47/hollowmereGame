@@ -1,9 +1,10 @@
 // v396 (roadmap 126): what of the player's statuses a save keeps. The records are plain data already
 // (G.S.status.player); loading checks each one: a status no longer defined, one marked save: false (it belongs to a
 // moment: a stun, a burst of speed) or one with broken numbers is dropped, never guessed at.
+import { addSaveCheck } from '../../core/registry.js';
 import { statusDef, behavior } from './registry.js';
 import { seenSeq } from './statusSet.js';
-import './behaviors.js';   // 237: a saved record needs them, and core/state.js may load a save before systems/status/index.js runs
+import './behaviors.js';   // 237: a saved record needs them
 
 const num = (v) => (v === null ? null : Number.isFinite(v) ? v : undefined);
 export function loadRecords(list) {
@@ -23,3 +24,4 @@ export function loadRecords(list) {
   }
   return out.sort((a, b) => a.seq - b.seq);
 }
+addSaveCheck('statuses', loadRecords);   // 371: for core/state.js merge()

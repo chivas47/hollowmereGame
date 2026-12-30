@@ -10,7 +10,7 @@
 import { G } from '../../core/game.js';
 import { emit } from '../../core/events.js';
 import { statusDef, behavior, policy } from './registry.js';
-import { value } from './modifiers.js';
+import { value, statusesFrom } from './modifiers.js';
 import { levelMod } from '../../data/statuses.js';
 
 export const MAX_REACTION_DEPTH = 3;
@@ -199,6 +199,7 @@ export function setOf(owner) {
   return s;
 }
 export const peekSet = (owner) => (owner === 'player' ? playerSet() : creatures.get(owner) || null);
+statusesFrom(peekSet);
 // The sets the scheduler visits: the player's, and each creature's that has anything on it.
 export const liveSets = () => live;
 export const forget = (owner) => { const s = creatures.get(owner); if (s) live.delete(s); };

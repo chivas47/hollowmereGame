@@ -14,9 +14,8 @@ import { rooted } from './animation.js';
 import { lean } from './wind.js';
 import { drawCarried, drawRod, drawRodCarried, drawCrafted, swingAngle, heldAngle, handPoint, drawTinted } from '../render/animation.js';
 import { DIRS, OPPOSITE } from '../core/constants.js';
-import { MOTION, HURT, RUN } from '../data/animation.js';
+import { MOTION, HURT, RUN, tinted } from '../data/animation.js';
 import { runStep } from './run.js';   // 180h
-import { tinted } from './health.js';
 import { rng } from '../render/pixel.js';
 import { seated } from './seats.js';
 import { SEATS } from '../data/seats.js';

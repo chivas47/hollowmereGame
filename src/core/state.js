@@ -12,8 +12,8 @@ import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
-import { loadRecords } from '../systems/status/persist.js';
-import { cleanTalks } from '../systems/conversations.js';
+import { checkSaved } from './registry.js';
+import { cleanTalks, cleanSaid } from '../data/conversations.js';
 import { GEAR_BASES, GEAR_SLOTS, SLOT_KIND } from '../data/gear.js';
 import { RARITY_AFFIXES } from '../data/affixes.js';
 import { ATTRIBUTES } from '../data/attributes.js';
@@ -51,8 +51,7 @@ import { SKILLS } from '../data/skills.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { PARTNER } from '../data/partner.js';
 import { LAYOUTS } from '../data/layouts.js';
-import { cleanSaid } from '../systems/said.js';   // 244
-import { cleanStory } from '../systems/stories.js';   // 244
+import { cleanStory } from '../data/stories.js';   // 244
 import { SAVE_VERSION, migrate } from './migrations.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { freshDunes, cleanDunes } from '../data/dunes.js';   // 276
@@ -359,7 +358,7 @@ export function merge(saved) {
   if (!Array.isArray(s.quests)) s.quests = [];
   if (!PLACEABLES[s.kitSel]) s.kitSel = 'sprinkler';
   migrate(s, saved);   // old saves' upgrades (core/migrations.js), then the checks below
-  s.status.player = loadRecords(s.status.player);   // v396: each status record checked (systems/status/persist.js)
+  s.status.player = checkSaved('statuses', s.status.player);   // v396: each status record checked (systems/status/persist.js)
   s.gear = checkGear(s.gear);   // v398: every gear piece and slot checked (after migration 18 made them from old saves)
   // v319 (roadmap 111): tips added since this farm was saved are marked seen once it is past its first week (core/stage.js).
   // A save with a tip list but no generation is from v311 to v318 (generation 1); one with neither, from before the tips.

@@ -34,8 +34,7 @@ import { drawPerson, drawRider } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { drawCarried, drawRod, drawRodCarried, handPoint, heldAngle, drawTinted } from '../render/animation.js';
-import { HURT } from '../data/animation.js';
-import { tinted } from './health.js';   // v281: used only while drawing (health.js imports this file)
+import { HURT, tinted } from '../data/animation.js';
 import { moveBox, blocked, facing, tileAt, mover, placePlayer, placeKey } from './world.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too

@@ -10,7 +10,8 @@ import { AFFIXES, RARITY_AFFIXES, SALVAGE, NO_DROP, rarityWeights } from '../src
 import { MONSTERS, theCreature } from '../src/data/monsters.js';
 import { ATTRIBUTES } from '../src/data/attributes.js';
 import { droppable, rollRarity, rollAffixes, rollPiece, dropGear } from '../src/systems/gearRolls.js';
-import { giveGear, giveFind, equip, carried, piece, salvage, claimLostGear, lostGear, LOST, describePiece, critChance } from '../src/systems/gear.js';
+import { giveGear, giveFind, equip, carried, piece, claimLostGear, lostGear, LOST, describePiece, critChance } from '../src/systems/gear.js';
+import { salvage } from '../src/systems/reforge.js';
 import { value } from '../src/systems/status/index.js';
 import { freshFarm, withRolls } from './setup.mjs';
 

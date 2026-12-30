@@ -151,7 +151,9 @@ export const CLINK = { sparks: 5, chips: 3 };
 // red at the start of their safe time (the blink follows); tintAlpha: how red.
 // grace: seconds no harm reaches either farmer after a cutscene ends, to get your bearings before the world moves on
 // (Stardew gives a similar beat of invincibility after an event in the mines).
-export const HURT = { low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a', grace: 1.5 };
+export const HURT = { safe: 1, low: 0.25, beat: 0.9, flash: 0.35, tint: 0.22, tintAlpha: 0.6, col: '#ff5a4a', grace: 1.5 };
+// Whether a body just hurt still shows red. safe: seconds nothing else can hurt it (systems/health.js).
+export const tinted = (hurtT) => hurtT > HURT.safe - HURT.tint;
 // v282 (roadmap 93c): a tempered weapon's trail glows in its tier's colour (data/guild.js WEAPON_TIERS glow).
 // v412: the vertical chop (COMBO step with chop; v413: on every side, not only up or down; its arc replaced by CHOP.arc). The blade's drawn length goes from -back (pointing behind, raised
 // overhead) through 0 to full; the smear is a tongue from the hand to `reach` px, `width` px across at the blade.

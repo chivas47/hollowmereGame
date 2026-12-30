@@ -3,6 +3,8 @@
 // days after the one before. after: what they say about it now and then once it is all told. heard: [a friend, what
 // that friend says about it then]. Written so it holds in any season and whatever you have done in the valley;
 // nothing in the game changes with it. Heart scenes (data/scenes.js) stay the big moments; this is the life between them.
+import { ITEMS } from './items.js';
+
 export const STORY_CHANCE = 1 / 7;   // how often a story already told comes up again, on a day with nothing more pressing
 export const STORY = { hearts: [1, 2, 4, 6, 8], gap: 5 };
 
@@ -218,3 +220,12 @@ export const STORIES = {
     after: 'The small one asked me what dragons eat. I said biscuits. It was honest.',
     heard: ['pip', 'I know a dragon. I am not telling you where. He is very polite, and he likes the biscuits with jam in.'] },
 };
+
+const day0 = (v) => Math.max(0, Math.floor(+v) || 0);
+// A saved record made sound (core/state.js merge). No record: nothing told yet.
+export function cleanStory(id, s) {
+  const r = { n: Math.min(STORIES[id]?.beats.length || 0, day0(s?.n)), day: day0(s?.day) };
+  for (const k of ['asked', 'deed', 'spread']) if (day0(s?.[k])) r[k] = day0(s[k]);
+  if (typeof s?.helped === 'string' && Object.hasOwn(ITEMS, s.helped)) r.helped = s.helped;
+  return r;
+}

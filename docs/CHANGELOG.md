@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Behind the scenes: tests now hold the code to its own rules about which part may use which (roadmap 371). Nothing in the game changes.
 - The game starts with less work and holds less memory: the picture everyone is drawn from is a fifth of its size (roadmap 370). Everyone looks the same.
 - Reflections in water take less work to draw (roadmap 368), so maps with water run lighter with Graphics on full. They look the same.
 - Less to draw on the farm (roadmap 367): with Graphics on light about a third fewer pictures a frame at night, on full about a fifth, and in a planted greenhouse two thirds. On light the farm's grass no longer moves in the wind; it still rustles when you walk into it.

@@ -30,7 +30,7 @@ src/
     motion.js         v125: motion settings per browser: particles, shake, hit-stop, cosmetic speed; setMotion()
     touch.js          333: whether this player plays by touch, the one place that decides: onTouch(), onPhoneLayout(), onSmallScreen(); html.touch and html.phone for styles.css. No mouse, or the last thing used was a finger or pen; new code and CSS ask this, never a pointer or hover query
     pad.js            v126: the controller's pure parts: stickDirs(), stickRun() (180k: a full push runs), nextInDirection() (menu focus; v400: boxes measured edge to edge with the CSS Spatial Navigation spec's weights, 30 across a row, 2 up or down); tested
-    registry.js       addInteraction, addLayer, addEntities (179: an entity's `shadow`, its caster), addUpdater, addWorldUpdater, addHold, worldHeld, addDark, addLight, addCasters (179) (+ run/draw/collect)
+    registry.js       addInteraction, addLayer, addEntities (179: an entity's `shadow`, its caster), addUpdater, addWorldUpdater, addHold, worldHeld, addDark, addLight, addCasters (179) (+ run/draw/collect); 371: addSaveCheck, checkSaved (what of a save a system must check, for state.js merge())
     time.js           dateParts(day), today(), fmtTime(minutes), dayEnd() (END, later with street lamps)
     format.js         v189: fmtGold(n), every gold amount the player reads ("1,725,356g"); 361: an(name), An(name), the article a name takes in a sentence
     tilekey.js        307: tileOfKey("x,y") (each key read once; the answer is shared, never change it), kept(fn, most) for other answers that never change
@@ -216,7 +216,7 @@ src/
     hotbarItems.js    v300: the item slots: assignItem(n, k), clearItem(n), slotOf(k); Use with food held eats it (USE.eat) and its prompt
     cooking.js        recipes, cooking at the stove, the fridge, eating (v300: edible() and energyOf() take raw food too), buffs on G.S.buff and G.S.drink, daily luck, the TV show, wishfruit sources
     buffs.js          buff() and luck() for the systems that read them (kept import-free of cooking.js)
-    gear.js           v398 (roadmap 128a): gear pieces and slots (G.S.gear): giveGear, equip (rings, two hands), unequip, wornIn, carried, owns, mainUid, heldWeapon, wearing, hasRing, trinketWorn, grips, gainClothes, giveFind; worn gear as a modifier source; the forge's gems and enchantments by piece; v399 critChance, critPower, describePiece, compareWith (the equipment screen); v401 LOST (a full bag sends pieces to G.S.gear.lost), salvage, lostGear, claimLostGear
+    gear.js           v398 (roadmap 128a): gear pieces and slots (G.S.gear): giveGear, equip (rings, two hands), unequip, wornIn, carried, owns, mainUid, heldWeapon, wearing, hasRing, trinketWorn, grips, gainClothes, giveFind; worn gear as a modifier source; the forge's gems and enchantments by piece; v399 critChance, critPower, describePiece, compareWith (the equipment screen); v401 LOST (a full bag sends pieces to G.S.gear.lost), lostGear, claimLostGear
     areas.js          the beach, the forest and the mountain: their daily forage (G.S.areaForage); 211: what the sea leaves on the beach besides (washUp(): data/beach.js TIDE and ROCKPOOL, the shell tide), the rock pool's catch as an entry with pool: true
     quarry.js         the quarry's daily rocks (G.S.quarryRocks) and breaking them; v238: its bridge (G.S.quarryBridge)
     hidden.js         the grove, railway and sewer gates (G.S.gates), grove stumps (G.S.groveStumps), the hot spring, the sewer trader (G.S.trader)
@@ -251,7 +251,7 @@ src/
     bodyLanguage.js   134f: idlesFor/pickIdle/tickIdle/idleOf (ctx: the weather felt, tired), leanOf, breathOf, faceToward, shouldWave (once a day, in memory), benchesOn/benchNear (seat tiles with open ground beside), breakHere/sitFor (seeded); npcs.js runs and draws it
     weatherMoves.js   134e: paceOf(id, weather, hour), coverReason, coverOn/coverNear (open tiles below a tree), coverHere/coverFor (seeded), sweepBlock(id, lastWeather); pure, npcs.js walks by them
     snowballs.js      134e: snowPair, arcAt; on a snow day the children throw snowballs (and Pip one at you), drawn as entities; looks only, nothing saved
-    conversations.js  134h: questionFor, laterFor, noticeFor, youNow (what a neighbour sees of you), newPiece (new clothes), remember, cleanTalks (merge); G.S.talks { asked: { id: { question: { a, day, told } } }, wore }; npcs.js startTalk asks, answerQuestion answers
+    conversations.js  134h: questionFor, laterFor, noticeFor, youNow (what a neighbour sees of you), newPiece (new clothes), remember; cleanTalks (merge) is in data/conversations.js; G.S.talks { asked: { id: { question: { a, day, told } } }, wore }; npcs.js startTalk asks, answerQuestion answers
     moods.js          134i: moodOf(def, { day, weather, last, hour, ill }) -> { kind, line }, illToday, houseCall (Maren's hour at the door), paceFor, voiceFor, helloFor, saysMood; pure, nothing saved. npcs.js moodNow(n), illNow()
     villageWeather.js 134j: washingOut (sway.js), cold (lively.js chimney smoke, with homeNow), shuttered, puddly, puddlesOn, dryMorning, wateringFor (npcs.js doingNow); puddles layer 6, shutters as entities; drawn only
     neighbourTalk.js  134g: friends meeting on their rounds stop (n.hold, npcs.js) and chat in topic bubbles (BUBBLE, topicsFor, pickTopic, lineFor, newsLine from G.S.news); hellos in passing; Kit and Pip's tag; tick(dt), chats, chatOf; farmer maps only, nothing saved
@@ -298,7 +298,7 @@ src/
     gusts.js          v392 (roadmap 123c): the Ash Slopes' wind and ledges (MINE.gust, from the band; a floor type may set its strength and direction): gustTurn(dt) (calm, warn, blow: moveBox pushes you and the creatures; a world updater), gustNow(), tumble() (a ledge: back a floor, or out of the Peak); the ash streaks (layer 93)
     vents.js          v391 (roadmap 123b): the Bellows' fire vents (MINE.vents, from the band; a floor type may add lines and quicken the beat): layVents(g, roll, want) on mine:floor (lines across narrow runs, clearing their rocks, never the ladder's), phaseOf(line) (rest, warn, blast), ventTurn(dt) (a world updater: a blast hurts and throws you clear), lines(); the glow and flames (layer 9)
     status/           v396 (roadmap 126): the status effect system, docs/STATUS.md: registry.js (defineStatus, defineBehavior, definePolicy), behaviors.js (modify, periodic, control, shield, reflect, lifesteal), policies.js (replace, refresh, stack, extend, independent, ignore), statusSet.js (one owner's statuses: apply with resistance, blocking, reactions and their loop guard, stacking, groups; flags; time), modifiers.js (value(attr, owner, base): the one calculator; addModifierSource), combat.js (resolveHit, dealDamage: resistances, immunity, shields, reflection, lifesteal; addDamageSink, addResource), scheduler.js (one world updater; addLifeCheck; day end), persist.js (loadRecords), describe.js (a status's words), index.js (the public face)
-    reforge.js        v403 (roadmap 128e): Corvin's bench: reforgeCost, reforgeAffix (one affix anew from the kind's pool, never a copy of another line), reforgeAll, sellPrice, sellPiece; data/affixes.js REFORGE, REFORGE_ALL, SELL_BASE, SELL_RARITY; ui/reforge.js the bench
+    reforge.js        v403 (roadmap 128e): Corvin's bench: reforgeCost, reforgeAffix (one affix anew from the kind's pool, never a copy of another line), reforgeAll, sellPrice, sellPiece, salvage (371: moved from gear.js); data/affixes.js REFORGE, REFORGE_ALL, SELL_BASE, SELL_RARITY; ui/reforge.js the bench
     gearRolls.js      v401 (roadmap 128b): droppable(level), rollBase(level, band) (255: a band's own gear, data/affixes.js BAND_GEAR), rollRarity, rollAffixes, rollPiece, dropGear; drops on monster:slain (its floor's item level; outside the mines data/affixes.js MAP_LEVEL)
     afflictions.js    v397 (roadmap 127): creatures' debuffs: a landed blow (player:hurt with its source) gives the creature's status (data/debuffs.js AFFLICTIONS) on its chance, bosses always, chargers on a charge; blowType(kind); hpCap(); max energy and health kept in step with statuses; the 'moving' condition
     smoke.js          v393 (roadmap 123d): the Smoke Crown's fumaroles and drifting banks of smoke (MINE.smoke, from the band; a floor type may thicken it): laySmoke(g, roll) on mine:floor (fumaroles by standOn, never cutting a way off), a world updater drifting the banks (one that leaves rises again from a fumarole), fumaroles(), banks(), inSmoke(x, y); the banks (layer 91) and the veil inside one (layer 94, render/lighting.js drawVeil in grey)
@@ -547,6 +547,7 @@ tools/
   homes_sheet.mjs     271: contact sheets of every neighbour's home: outside in summer and winter, as played at night and in a storm, and inside (--homes, --only)
   sprites/          v82: scripts that build the placeholder sheets in assets/sprites/ (see its README.md)
 tests/                v117: unit tests, node --test 'tests/*.test.mjs' (run by CI)
+  architecture.test.mjs  371: who may import whom, and no loops of imports (below)
   setup.mjs           freshFarm() (a new G.S) and withRolls() (fixed Math.random rolls)
   *.test.mjs          one file per area: state, saves (old saves and storage), time, quality, economy
   fixtures/           v345: monster-stats.json, the creatures' stats the tests hold them to (tools/monster_stats.mjs --fixture)
@@ -554,6 +555,23 @@ tests/                v117: unit tests, node --test 'tests/*.test.mjs' (run by C
 ```
 
 Systems must stay importable without a DOM (and without audio: systems only emit `sfx`, never import `src/audio/`): keep `document` and `window` inside functions or in `ui/`, never at module top level in `core/`, `data/`, `systems/` or `render/`. tools/balance.mjs and tests/ depend on it.
+
+### Who may import whom (371)
+
+| Folder | May import, besides itself |
+|---|---|
+| `core/` | `data/` |
+| `data/` | only `core/constants.js`, `core/controls.js` and `core/format.js` |
+| `render/`, `audio/` | `core/`, `data/` |
+| `systems/` | `core/`, `data/`, `render/` |
+| `ui/` | all of these |
+| `boot.js`, `main.js` | anything; nothing imports them |
+
+No two files import each other, however far round. `tests/architecture.test.mjs` holds the code to both and lists the older exceptions, which may only shrink. When it fails:
+
+- **Two files need each other:** move what both read down (a rule about data goes beside the data, as `openAt()` in `data/festivals.js`), or move the function to the one that already imports the other (`salvage()` in `systems/reforge.js`).
+- **The lower file must call the higher:** the higher one hands it a function when it loads, as `statusesFrom()`, `packetsFrom()` and the registries in `core/registry.js` do.
+- **A new saved field** is checked by a pure function in `data/` (`cleanStory()`), called in `merge()`. If the check needs a system, that system registers it with `addSaveCheck()`.
 
 ## Loading (192)
 

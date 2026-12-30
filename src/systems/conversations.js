@@ -88,17 +88,3 @@ export function youNow(S, id) {
 export function remember(S, id, q, a) {
   S.talks.asked[id] = { ...(S.talks.asked[id] || {}), [q]: { a, day: S.day, told: false } };
 }
-
-// A saved record made sound (core/state.js merge): known neighbours, questions and replies only.
-export function cleanTalks(saved, ids) {
-  const asked = {}, src = saved?.asked && typeof saved.asked === 'object' ? saved.asked : {};
-  for (const id of ids) {
-    const mine = {};
-    for (const [q, r] of Object.entries(src[id] || {})) {
-      if (QUESTIONS[q] && r && Number.isInteger(r.a) && QUESTIONS[q].replies[r.a]) mine[q] = { a: r.a, day: +r.day || 0, told: !!r.told };
-    }
-    if (Object.keys(mine).length) asked[id] = mine;
-  }
-  const w = saved?.wore || {};
-  return { asked, wore: { outfit: w.outfit && typeof w.outfit === 'object' ? { ...w.outfit } : null, piece: CLOTHES[w.piece] ? w.piece : null, since: +w.since || 0, seen: Array.isArray(w.seen) ? w.seen.filter((x) => typeof x === 'string') : [] } };
-}

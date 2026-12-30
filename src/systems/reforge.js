@@ -4,9 +4,10 @@ import { G } from '../core/game.js';
 import { changed, emit } from '../core/events.js';
 import { GEAR_BASES } from '../data/gear.js';
 import { RINGS } from '../data/weapons.js';
-import { AFFIXES, REFORGE, REFORGE_ALL, SELL_BASE, SELL_RARITY } from '../data/affixes.js';
+import { AFFIXES, REFORGE, REFORGE_ALL, SELL_BASE, SELL_RARITY, SALVAGE } from '../data/affixes.js';
 import { piece, baseOf, isWorn, removePiece } from './gear.js';
 import { rollAffixes, affixFor } from './gearRolls.js';
+import { addItem } from './quality.js';
 
 // What reforging costs: { cinder, gold } for one affix (all: REFORGE_ALL times), or null when it has none to reforge.
 export function reforgeCost(uid, all = false) {
@@ -52,5 +53,16 @@ export function sellPiece(uid) {
   removePiece(uid);
   G.S.gold += n; G.S.earned = (G.S.earned || 0) + n;
   emit('sfx', 'coin'); changed();
+  return n;
+}
+
+// A carried piece broken down into cinder shards (data/affixes.js SALVAGE, by rarity). Returns how many, or 0.
+export function salvage(uid) {
+  const p = piece(uid);
+  if (!p || isWorn(uid)) return 0;
+  const n = SALVAGE[p.rarity] || 1;
+  removePiece(uid);
+  addItem('cinder', n);
+  changed();
   return n;
 }

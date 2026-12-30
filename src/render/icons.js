@@ -8,7 +8,6 @@ import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } 
 import { PLACED_SIZES } from '../data/placedSizes.js';
 import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
 import { ready, sheet, tinted } from './sheets.js';
-import { drawPacket } from './itemIcons.js';
 import { drawStatueIcon, statuesReady, STATUE_ICON } from './statues.js';
 
 function rodPole(g) {
@@ -53,6 +52,9 @@ export function iconSize(kind, sel) {
   if (PLACEABLES[sel]?.boss) return statuesReady() ? STATUE_ICON : 16;
   return PLACED_SIZES[sel] && ready(PLACED_SHEET.sheet) ? Math.min(32, Math.max(16, PLACED_SIZES[sel][1] + (PLACED_SIZES[sel][1] & 1))) : 16;   // 300: what is placed fills its icon
 }
+// 371: a seed packet with its crop on it is drawn from the crop's own icon (render/itemIcons.js, which imports this file).
+let drawPacket = () => null;
+export const packetsFrom = (fn) => { drawPacket = fn; };
 export function drawIcon(g, kind, sel) {
   g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16);
   const [wk, wt] = String(sel).split(':'), wi = WEAPONS_SHEET.order.indexOf(wk);   // each weapon its own picture, at its tier (weaponArt)

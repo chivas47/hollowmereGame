@@ -5,13 +5,13 @@ import { G, me } from '../core/game.js';
 import { changed, emit } from '../core/events.js';
 import { today } from '../core/time.js';
 import { SHOW } from '../data/temperament.js';
-import { festivalToday, festivalOpen } from './festivals.js';
+import { festivalOn, openAt } from '../data/festivals.js';
 import { temperOf, kindOf, animalDef } from './livestock.js';
 
 const showKey = () => `grangefair-show-${today().year}`;
 export const showEntry = (S = me()) => S.festivals[showKey()] || null;
 // Whether the class is open now: the Grange Fair, during its hours.
-export const showOpen = () => festivalToday()?.key === 'grangefair' && festivalOpen();
+export const showOpen = () => { const f = festivalOn(today()); return f?.key === 'grangefair' && openAt(f, G.S.time); };
 // Every animal you could show: { home, i, a }.
 export const showable = (S = me()) => [...S.chickens.map((a, i) => ({ home: 'coop', i, a })), ...S.animals.map((a, i) => ({ home: 'barn', i, a }))];
 export const showScore = (a, S = me()) => Math.max(0, Math.floor(Math.min(1000, a.love || 0) / 10) + (a.pet === S.day ? SHOW.petted : 0) + (SHOW.manner[temperOf(a)] || 0));

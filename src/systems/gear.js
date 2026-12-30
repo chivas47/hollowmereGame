@@ -18,7 +18,6 @@ import { ATTRIBUTES } from '../data/attributes.js';
 import { SLOT_NAMES, RARITY_NAMES } from '../data/gear.js';
 import { SALVAGE } from '../data/affixes.js';
 import { DAMAGE_TYPES } from '../data/damage.js';
-import { addItem } from './quality.js';
 
 // ---- Pieces and slots ----
 const gear = () => G.S.gear;
@@ -160,17 +159,7 @@ export const forgeBonus = () => ({
 });
 export { SLOT_KIND };
 
-// ---- v401 (roadmap 128b): salvaging, and gear waiting at the lost and found ----
-// A carried piece broken down into cinder shards (data/affixes.js SALVAGE, by rarity). Returns how many, or 0.
-export function salvage(uid) {
-  const p = piece(uid);
-  if (!p || isWorn(uid)) return 0;
-  const n = SALVAGE[p.rarity] || 1, S = me();
-  removePiece(uid);
-  addItem('cinder', n);
-  changed();
-  return n;
-}
+// ---- v401 (roadmap 128b): gear waiting at the lost and found ----
 // v403: a carried piece leaves for good (salvaged or sold): it and everything kept about it.
 export function removePiece(uid) {
   delete gear().items[uid];

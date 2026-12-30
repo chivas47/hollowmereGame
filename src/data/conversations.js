@@ -3,6 +3,7 @@
 // and they remember it, bringing it up days later. They also notice you: soaked, worn out, up at dawn or out late,
 // what you carry, new clothes. Counterpart: Stardew's question dialogues (+10 to +50 friendship on a 250-point
 // heart, now and then a small loss), refitted to our 100-point heart.
+import { CLOTHES } from './clothing.js';
 
 // A question comes on the day's first talk with this `chance` (seeded by the day, so a reload asks the same), never
 // at a first meeting, never from a partner or spouse (they have their own words), and from each neighbour at most
@@ -434,3 +435,22 @@ export const NOTICES = {
   pan: ['Panning? Find any gold yet?'],
   item: ['Is that {item}? Where did you get it?', 'Carrying {item} about, {name}?'],
 };
+
+// 244: what a neighbour has said to you lately (systems/said.js): the last `keep` lines, each as a short number.
+export const SAID = { keep: 30 };
+// A saved record made sound (core/state.js merge).
+export const cleanSaid = (v) => (Array.isArray(v) ? v.filter(Number.isInteger).slice(-SAID.keep) : []);
+
+// A saved record made sound (core/state.js merge): known neighbours, questions and replies only.
+export function cleanTalks(saved, ids) {
+  const asked = {}, src = saved?.asked && typeof saved.asked === 'object' ? saved.asked : {};
+  for (const id of ids) {
+    const mine = {};
+    for (const [q, r] of Object.entries(src[id] || {})) {
+      if (QUESTIONS[q] && r && Number.isInteger(r.a) && QUESTIONS[q].replies[r.a]) mine[q] = { a: r.a, day: +r.day || 0, told: !!r.told };
+    }
+    if (Object.keys(mine).length) asked[id] = mine;
+  }
+  const w = saved?.wore || {};
+  return { asked, wore: { outfit: w.outfit && typeof w.outfit === 'object' ? { ...w.outfit } : null, piece: CLOTHES[w.piece] ? w.piece : null, since: +w.since || 0, seen: Array.isArray(w.seen) ? w.seen.filter((x) => typeof x === 'string') : [] } };
+}

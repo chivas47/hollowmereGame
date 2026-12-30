@@ -24,7 +24,7 @@ import { FORAGE } from '../data/forage.js';
 import { FISH } from '../data/fish.js';
 import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
-import { hoursOf, festivalOn } from '../data/festivals.js';
+import { hoursOf, festivalOn, openAt, entryKey } from '../data/festivals.js';
 import { onBuilding } from '../render/buildings.js';
 import { drawBunting } from '../render/sprites.js';
 import { behindPiece } from './festivalSet.js';
@@ -45,10 +45,9 @@ const ACCEPTS = {
 export const ACCEPT_TEXT = { produce: 'a fresh crop or forage item', crop: 'a crop', fish: 'a fish' };
 
 export const festivalToday = () => festivalOn(today());
-export const festivalOpen = () => { const f = festivalToday(), h = hoursOf(f); return !!f && G.S.time >= h.from && G.S.time < h.to; };
+export const festivalOpen = () => openAt(festivalToday(), G.S.time);
 export const hoursText = (f = festivalToday()) => `${fmtTime(hoursOf(f).from)} to ${fmtTime(hoursOf(f).to)}`;
-const entryKey = (f) => `${f.key}-${today().year}`;
-export const entry = (f) => G.S.festivals[entryKey(f)] || null;
+export const entry = (f) => G.S.festivals[entryKey(f, today().year)] || null;
 
 // The next festival from today (today counts), and how many days away it is.
 export function nextFestival() {
@@ -66,7 +65,7 @@ export function enterContest(item) {
   if (!f || f.kind !== 'contest' || !festivalOpen() || entry(f) || !(G.S.bag[item] > 0) || !ACCEPTS[f.accepts](item)) return null;
   const tier = takeBest(item), score = unitValue(item, tier), rank = f.ranks.find((rk) => score >= rk.min);
   G.S.gold += rank.gold;
-  G.S.festivals[entryKey(f)] = { item, rank: rank.label, quality: QUALITY[tier].name };
+  G.S.festivals[entryKey(f, today().year)] = { item, rank: rank.label, quality: QUALITY[tier].name };
   changed();
   return { item, rank, score };
 }
@@ -150,7 +149,7 @@ export function endHunt() {
   let prize = null;
   if (won && !S.wardrobe[f.hunt.prize]) { S.wardrobe[f.hunt.prize] = true; prize = CLOTHES[f.hunt.prize].name; }
   else if (won) { S.gold += f.hunt.gold; prize = `${fmtGold(f.hunt.gold)}`; }
-  S.festivals[entryKey(f)] = { found: hunt.found, won };
+  S.festivals[entryKey(f, today().year)] = { found: hunt.found, won };
   hunt.eggs = [];
   emit('ui:message', { title: won ? 'You won the egg hunt!' : 'Time!', text: won ? `You found ${hunt.found} eggs. The prize: ${prize}.${prize === CLOTHES[f.hunt.prize].name ? ` Wear it from the bag${keyHint('bag')}.` : ''}` : `You found ${hunt.found} of the ${f.hunt.need} eggs needed. Maybe next year.` });
   changed();
@@ -186,7 +185,7 @@ export function addToPot(item) {
   if (!f || f.kind !== 'pot' || !festivalOpen() || entry(f) || !(S.bag[item] > 0) || !ACCEPTS.food(item)) return null;
   const tier = takeBest(item), v = potVerdict(item, tier);
   for (const d of NPCS) if (!d.noFestival) addPoints(d.id, v.pts);
-  S.festivals[entryKey(f)] = { item, label: v.label, pts: v.pts };
+  S.festivals[entryKey(f, today().year)] = { item, label: v.label, pts: v.pts };
   changed();
   return v;
 }
@@ -204,7 +203,7 @@ export function openMazeChest() {
   const f = festivalToday(), S = me();
   if (!f || f.kind !== 'maze' || !festivalOpen()) { notify('The chest is locked until next Maze Night.'); return null; }
   if (entry(f)) { notify('The chest is empty. You already found this year\'s prize.'); return null; }
-  S.festivals[entryKey(f)] = { prize: f.maze.prize };
+  S.festivals[entryKey(f, today().year)] = { prize: f.maze.prize };
   addItem(f.maze.prize);
   emit('sfx', 'pickup');
   emit('ui:message', { title: 'The heart of the maze', text: `Inside the chest, wrapped in straw: ${an(ITEMS[f.maze.prize].name.toLowerCase())}. Everyone in the valley would love one.` });
@@ -249,7 +248,7 @@ export function giveExchange(item) {
   keep(id, item, tier);   // 232
   const back = f.exchange.presents[(today().year * 5 + S.day) % f.exchange.presents.length];
   addItem(back);
-  S.festivals[entryKey(f)] = { to: id, item, tier, got: back };
+  S.festivals[entryKey(f, today().year)] = { to: id, item, tier, got: back };
   changed();
   return { to: def.name, tier, pts, got: back };
 }
@@ -261,7 +260,7 @@ export const danceAsk = () => (G.S.spouse ? [G.S.spouse] : CANDIDATES.filter((id
 export function askDance(id) {
   const f = festivalToday(), S = me();
   if (!f || f.kind !== 'dance' || !festivalOpen() || !danceAsk().includes(id)) return null;
-  const e = S.festivals[entryKey(f)] || (S.festivals[entryKey(f)] = { with: null, refused: [] });
+  const e = S.festivals[entryKey(f, today().year)] || (S.festivals[entryKey(f, today().year)] = { with: null, refused: [] });
   if (e.with || e.refused.includes(id)) return null;
   const st = S.npcs[id], yes = id === S.spouse || st.dating || hearts(st) >= f.dance.hearts;
   if (!yes) { e.refused.push(id); changed(); return { yes: false, id }; }
@@ -302,7 +301,7 @@ export function judgeGrange(list) {
   const items = [...new Set(list)].filter((k) => S.bag[k] > 0 && grangeKind(k)).slice(0, f.grange.slots);
   const score = grangeScore(items, f), rank = f.grange.ranks.find((rk) => score >= rk.min);
   S.gold += rank.gold;
-  S.festivals[entryKey(f)] = { items, score, rank: rank.label, gold: rank.gold };
+  S.festivals[entryKey(f, today().year)] = { items, score, rank: rank.label, gold: rank.gold };
   changed();
   return { score, rank };
 }

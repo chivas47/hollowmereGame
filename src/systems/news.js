@@ -8,8 +8,7 @@
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { today } from '../core/time.js';
-import { festivalOn } from '../data/festivals.js';
-import { entry } from './festivals.js';
+import { festivalOn, entryKey } from '../data/festivals.js';
 import { RENOVATIONS, SETS, FURNITURE } from '../data/furniture.js';
 import { UPGRADES } from '../data/upgrades.js';
 
@@ -36,7 +35,7 @@ export function recordDay(S, bin) {
   return {
     shipped: bin,
     donated: Math.max(0, S.museum.donated.length - t.museumAt),
-    won: f && wonFestival(f, entry(f)) ? f.key : null,
+    won: f && wonFestival(f, G.S.festivals[entryKey(f, today().year)]) ? f.key : null,
     wed: S.spouse && S.spouse !== t.spouseAt ? S.spouse : null,
     helped: [...new Set(t.quests)],
     skills: [...new Set(t.skills)],
