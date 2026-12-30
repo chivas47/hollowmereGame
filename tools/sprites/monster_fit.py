@@ -77,24 +77,24 @@ def within(shape, spot, box, n):
     for x, y in spot:
         if not (box[0] <= x < box[2] and box[1] <= y < box[3]): raise ArtError(f'{shape}: a "small" detail at {x}, {y} is not on the pose {PLACES[n]}')
 
-def wiped(q, spot, wide, x0, y0, size):
+def wiped(q, spot, wide, x0, y0, size, loose):
     """Takes a detail too fine to shrink out of the painting, so that none of it is left under the one drawn in game px: the
-    box round it (wide: [across, down]) takes the colour most of its border has."""
+    box round it (wide: [across, down]) takes the colour most of its border has, or nothing at all when it is loose (a leg, a feeler: what hangs off the body)."""
     for x, y in spot:
         a, b = round(x - x0 - wide[0] / 2), round(y - y0 - wide[1] / 2); c, d = a + wide[0], b + wide[1]; on = lambda u, v: 0 <= u < size[0] and 0 <= v < size[1] and q[u, v][3]
-        border = [q[u, v] for u in range(a - 2, c + 2) for v in range(b - 2, d + 2) if not (a <= u < c and b <= v < d) and on(u, v)]
-        fill = max(set(border), key=border.count)
+        border = [] if loose else [q[u, v] for u in range(a - 2, c + 2) for v in range(b - 2, d + 2) if not (a <= u < c and b <= v < d) and on(u, v)]
+        fill = max(set(border), key=border.count) if border else (0, 0, 0, 0)
         for u in range(a, c):
             for v in range(b, d):
                 if on(u, v): q[u, v] = fill
 
 def detailed(frame, items, line):
-    """The details drawn in game px, each with its middle on its spot, on the body only. "line" is the outline's colour."""
+    """The details drawn in game px, each with its middle on its spot, on the body only unless it is loose. "line" is the outline's colour."""
     for item, x, y in items:
         rows = item['pixels']; x0, y0 = math.floor(x - len(rows[0]) / 2 + 0.5), math.floor(y - len(rows) / 2 + 0.5)
         for v, row in enumerate(rows):
             for u, ch in enumerate(row):
-                if ch in item['colours'] and (x0 + u, y0 + v) in frame: frame[x0 + u, y0 + v] = line if item['colours'][ch] == 'line' else rgb(item['colours'][ch])
+                if ch in item['colours'] and ((x0 + u, y0 + v) in frame or item.get('loose') and 0 <= x0 + u < S and 0 <= y0 + v < S): frame[x0 + u, y0 + v] = line if item['colours'][ch] == 'line' else rgb(item['colours'][ch])
     return frame
 
 def poses(shape, recipe):
@@ -123,7 +123,7 @@ def poses(shape, recipe):
         fig = Image.new('RGBA', (x1 - x0, y1 - y0), (0, 0, 0, 0)); q = fig.load(); i = len(out)
         for x, y in on: q[x - x0, y - y0] = p[x, y]
         for item in recipe.get('small', []):
-            spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size)
+            spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size, item.get('loose'))
         if len(out) in recipe.get('flip', []): fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = recipe.get('sizes', [1] * 4)[len(out)]
         if k != 1: fig = fig.resize((round(fig.width * k), round(fig.height * k)), Image.NEAREST)
@@ -217,7 +217,7 @@ def fit(shape):
     figs = poses(shape, recipe); foot = recipe['foot']; air = foot < S
     size = sum(math.sqrt(f.width * f.height) for f in figs) / len(figs) / recipe['big']; size = max(size, max(f.height for f in figs) / foot)
     size = max(size, max(f.width for f in figs) / S)   # as big as the recipe says, or as the frame holds
-    at = laid_over(figs, size, air); left = figs[0].width / 2 - S * size / 2; top = figs[0].height - foot * size   # the first pose over the middle
+    at = laid_over(figs, size, air); left = (figs[0].info['at'](recipe['middle'], 0)[0] if 'middle' in recipe else figs[0].width / 2) - S * size / 2; top = figs[0].height - foot * size   # the first pose over the middle, or its body where a feeler or a tail hangs out to one side
     inside = lambda at, long, corner: max(corner, min(at, corner + S * size - long))
     at = [(inside(x, f.width, left), inside(y, f.height, top)) for (x, y), f in zip(at, figs)]   # and none of them over the edge
     nums, table = flattened(figs, recipe['colours']); clear = [f.getchannel('A') for f in figs]; used = [0] * 256

@@ -1,0 +1,16 @@
+{
+ "picture": "mite.png",
+ "backdrop": "magenta",
+ "big": 16,
+ "colours": 20,
+ "middle": 330,
+ "foot": 24,
+ "grid": [2, 2],
+ "small": [
+  {"pixels": ["owk", "okk", "loo"], "colours": {"o": "#e07e10", "l": "#f2a02c", "k": "#2a1810", "w": "#ffffff"}, "clear": [86, 86], "at": [[[461, 200]], [[1133, 179]], [[461, 578]], [[1133, 557]]]},
+  {"loose": true, "pixels": ["..dnf.dn.fnd.f", ".dn.f.dn.f.nd.", "dn...dn.....nd"], "colours": {"n": "#9a6638", "d": "#2e1c12", "f": "#5e3d24"}, "clear": [420, 74], "at": [[[310, 299]], [], [], []]},
+  {"loose": true, "pixels": ["..dn.f.dnf.nd.", ".dn..fdn.f.ndf", ".dn...dn....nd"], "colours": {"n": "#9a6638", "d": "#2e1c12", "f": "#5e3d24"}, "clear": [420, 74], "at": [[], [], [[305, 677]], []]},
+  {"loose": true, "pixels": ["dndfdndfdndf", "dn.fdn.fdn.f", "dn..dn..dn.."], "colours": {"n": "#9a6638", "d": "#2e1c12", "f": "#5e3d24"}, "clear": [420, 74], "at": [[], [[975, 299]], [], [[975, 677]]]},
+  {"loose": true, "pixels": ["..nd", ".n..", "n..."], "colours": {"n": "#9a6638", "d": "#2e1c12", "f": "#5e3d24"}, "clear": [86, 62], "at": [[[567, 135]], [[1239, 114]], [[567, 513]], [[1239, 492]]]}
+ ]
+}
