@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The tusk boar has new art, from a painting (roadmap 376): a brown hide with a dark mane, a curved tusk, a pink snout and legs that step in turn.
 - The burrow beetle has new art, from a painting (roadmap 375): a violet shell, an amber eye and a horn that curls up in front. The red before a charge and the white of a blow show more strongly on painted creatures, the hollow mite too.
 - The hollow mite has new art, from a painting (roadmap 374): a smooth brown shell, a big amber eye and six legs that step.
 - The slime has new art, from a painting (roadmap 373): a rounder, shinier body, bigger eyes and a smile, and it stretches taller as it leaves the ground. It is as big as before and still takes the colour of its floor.
