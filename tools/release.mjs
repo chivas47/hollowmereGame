@@ -27,7 +27,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true })
 // Every file that goes in the zip, as paths relative to the repo root with forward slashes, sorted.
 export function releaseFiles(root = ROOT) {
   return INCLUDE.flatMap((p) => (statSync(join(root, p)).isDirectory() ? walk(join(root, p)) : [join(root, p)]))
-    .map((f) => relative(root, f).split(sep).join('/')).filter((f) => !TOOLS_ONLY.has(f)).sort();
+    .map((f) => relative(root, f).split(sep).join('/')).filter((f) => !TOOLS_ONLY.has(f) && !f.endsWith('.md')).sort();   // 365: nor the notes on the art and sound, as in the built site
 }
 
 // A plain zip (deflate, no extras) so the tool needs nothing installed.

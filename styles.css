@@ -131,6 +131,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .bosscard span{font-size:calc(18px * var(--hud,1))}
 .bosscard.fell b{color:var(--cream)}
 .goal b{color:var(--harvest);font-weight:600;margin-right:4px}
+.speed{position:absolute;z-index:8;left:8px;top:50%;transform:translateY(-50%);background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:3px 8px;font-size:16px;line-height:1.25;color:var(--cream);white-space:pre;pointer-events:none}   /* 365: ui/speedReadout.js */
+.speed[hidden]{display:none}
 .fieldnotes,.phonenotes,.bosstop,.bossline,.bosstime{display:none}   /* v287 (95a): only upright phones use it */
 .goal,.toasts{transition:opacity .2s}
 .goal.dodge,.toasts.dodge{opacity:.15}   /* v287 (95a): see-through while your farmer is under it */
