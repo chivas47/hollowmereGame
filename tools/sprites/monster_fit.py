@@ -77,16 +77,16 @@ def within(shape, spot, box, n):
     for x, y in spot:
         if not (box[0] <= x < box[2] and box[1] <= y < box[3]): raise ArtError(f'{shape}: a "small" detail at {x}, {y} is not on the pose {PLACES[n]}')
 
-def wiped(q, spot, wide, x0, y0, size, loose):
+def wiped(q, spot, wide, x0, y0, size, loose, fill):
     """Takes a detail too fine to shrink out of the painting, so that none of it is left under the one drawn in game px: the
-    box round it (wide: [across, down]) takes the colour most of its border has, or nothing at all when it is loose (a leg, a feeler: what hangs off the body)."""
+    box round it (wide: [across, down]) takes the colour fill, or else the one most of its border has, or nothing at all when it is loose (a leg, a feeler: what hangs off the body)."""
     for x, y in spot:
         a, b = round(x - x0 - wide[0] / 2), round(y - y0 - wide[1] / 2); c, d = a + wide[0], b + wide[1]; on = lambda u, v: 0 <= u < size[0] and 0 <= v < size[1] and q[u, v][3]
-        border = [] if loose else [q[u, v] for u in range(a - 2, c + 2) for v in range(b - 2, d + 2) if not (a <= u < c and b <= v < d) and on(u, v)]
-        fill = max(set(border), key=border.count) if border else (0, 0, 0, 0)
+        border = [] if loose or fill else [q[u, v] for u in range(a - 2, c + 2) for v in range(b - 2, d + 2) if not (a <= u < c and b <= v < d) and on(u, v)]
+        ink = rgb(fill) + (255,) if fill else max(set(border), key=border.count) if border else (0, 0, 0, 0)
         for u in range(a, c):
             for v in range(b, d):
-                if on(u, v): q[u, v] = fill
+                if on(u, v): q[u, v] = ink
 
 def detailed(frame, items, line):
     """The details drawn in game px, each with its middle on its spot, on the body only unless it is loose. "line" is the outline's colour."""
@@ -123,7 +123,7 @@ def poses(shape, recipe):
         fig = Image.new('RGBA', (x1 - x0, y1 - y0), (0, 0, 0, 0)); q = fig.load(); i = len(out)
         for x, y in on: q[x - x0, y - y0] = p[x, y]
         for item in recipe.get('small', []):
-            spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size, item.get('loose'))
+            spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size, item.get('loose'), item.get('fill'))
         if len(out) in recipe.get('flip', []): fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = recipe.get('sizes', [1] * 4)[len(out)]
         if k != 1: fig = fig.resize((round(fig.width * k), round(fig.height * k)), Image.NEAREST)

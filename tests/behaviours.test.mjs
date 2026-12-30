@@ -37,7 +37,7 @@ test('three new kinds, each with its way of fighting, drawn on the sheet', () =>
   assert.equal(MONSTERS.puff.move, 'swarm');
   for (const k of ['crab', 'crabrock', 'mole', 'puff']) {
     assert.ok(SHEET.kinds[k], `${k} has sheet settings`);
-    assert.ok(SHEET.layers.includes(`${k}.body`) && SHEET.layers.includes(`${k}.ink`), `${k} has bands`);
+    assert.ok(SHEET.layers.includes(`${k}.paint`) || SHEET.layers.includes(`${k}.body`) && SHEET.layers.includes(`${k}.ink`), `${k} has bands`);
   }
 });
 
@@ -118,8 +118,8 @@ test('the deep dungeons get a burrower and two swarms of their own', () => {
   assert.ok(isOnly('dustdevil', 'cavern'));
   assert.equal(MONSTERS.ashswarm.move, 'swarm');
   assert.ok(isOnly('ashswarm', 'peak'));   // v390 (roadmap 123a): the Smoke Peak's own
-  assert.ok(SHEET.layers.includes('lurker.body') && SHEET.kinds.lurker);
-  for (const k of ['dustdevil', 'ashswarm']) assert.ok(SHEET.layers.includes(`${k}.body`), `${k} has a shape of its own (v268)`);
+  assert.ok(['body', 'paint'].some((b) => SHEET.layers.includes(`lurker.${b}`)) && SHEET.kinds.lurker);
+  for (const k of ['dustdevil', 'ashswarm']) assert.ok(['body', 'paint'].some((b) => SHEET.layers.includes(`${k}.${b}`)), `${k} has a shape of its own (v268)`);
   freshFarm();
   // v352: floors are seeded by floor and day, and swarms are rarer now (weight 0.4): visit each floor on three days.
   const kinds = (zone) => { const out = new Set(); for (let day = 1; day <= 3; day++) { G.S.day = day; for (let i = 1; i <= 9; i++) { enterMine(i, zone); slimes.forEach((m) => out.add(m.kind)); } } return out; };
@@ -229,7 +229,7 @@ test('splitters keep to their places and draw as slimes', () => {
   assert.ok(MONSTERS.mossslime.from >= 20 && MONSTERS.mossslime.to <= 60);
   assert.ok(isOnly('emberslime', 'vent'));
   assert.ok(SHEET.layers.includes('emberslime.glow'), 'the ember slime has its own bands, cracks glowing (v268)');
-  assert.ok(SHEET.layers.includes('mossslime.body'), 'the moss slime has bands of its own (v265: a moss cap)');
+  assert.ok(['body', 'paint'].some((b) => SHEET.layers.includes(`mossslime.${b}`)), 'the moss slime has bands of its own (v265: a moss cap)');
 });
 
 // Roadmap 85f: phasers and the armored.

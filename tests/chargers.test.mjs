@@ -41,7 +41,7 @@ test('eight chargers, two to four per zone, each drawn and dropping a real item'
   for (const k of CHARGERS) {
     const s = SHEET.kinds[k];
     const shape = s?.shape || k;   // v268: the deep chargers have shapes of their own
-    assert.ok(s && SHEET.layers.includes(`${shape}.body`), `${k} is on the sheet`);
+    assert.ok(s && ['body', 'paint'].some((b) => SHEET.layers.includes(`${shape}.${b}`)), `${k} is on the sheet`);
     if (SHEET.layers.includes(`${shape}.glow`)) assert.ok(s.glow, `${k} tints its shape's glow`);
     assert.ok(LOOT[k]?.length && LOOT[k].every(([it]) => ITEMS[it]), `${k} drops real items`);
   }

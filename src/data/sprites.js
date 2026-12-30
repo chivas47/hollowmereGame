@@ -257,7 +257,7 @@ export const GUARDIANS = {
 // 266: the guardians' entries here only say what each is drawn as until its own sheet has loaded, and its shadow.
 export const MONSTERS = {
   sheet: 'monsters', size: 24, origin: [-12, -24],
-  wash: 0.55,   // 360: how much of a blow's white or a wind-up's red goes over a creature drawn in its own colours (MONSTER_PAINTED)
+  wash: 0.72,   // 360: how much of a blow's white or a wind-up's red goes over a creature drawn in its own colours (MONSTER_PAINTED)
   layers: MONSTER_LAYERS,   // generated with the sheet by tools/sprites/monsters.py from art/monsters/
   // stride (242): px of ground one walk cycle of the kind's art covers, if not data/gaits.js STRIDE; only a kind with a gait uses it.
   // v349: code: the drawing in code (render/sprites.js CODE_ART) a kind shows until this sheet loads, or if it never
