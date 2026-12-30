@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Less to draw on the farm (roadmap 367): with Graphics on light about a third fewer pictures a frame at night, on full about a fifth, and in a planted greenhouse two thirds. On light the farm's grass no longer moves in the wind; it still rustles when you walk into it.
 - Opening a full Bag and going to bed hold the game up for less time (roadmap 369), about a third less for the Bag and two fifths less for the first night after you load your farm. Nothing looks different.
 - A speed readout among the debug tools (roadmap 365): frames a second, the screen's rate, the script's time a frame, the slowest frame of the last 5 seconds and the Graphics step, shown over the field while you play. It stays on until you turn it off.
 - Every pull request is checked for how much each map draws (roadmap 366), so a change cannot quietly slow the game down.
