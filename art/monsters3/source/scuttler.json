@@ -1,0 +1,30 @@
+{
+ "picture": "scuttler.png",
+ "backdrop": "magenta",
+ "big": 16.9,
+ "colours": 20,
+ "foot": 24,
+ "grid": [2, 2],
+ "small": [
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [540, 156], "at": [[[346, 112]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [540, 124], "at": [[[346, 292]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [224, 40], "at": [[[188, 210]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [276, 40], "at": [[[478, 210]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [541, 156], "at": [[], [[1018, 102]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [541, 134], "at": [[], [[1018, 287]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [222, 40], "at": [[], [[859, 200]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [279, 40], "at": [[], [[1149, 200]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [540, 156], "at": [[], [], [[346, 490]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [540, 124], "at": [[], [], [[346, 670]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [224, 40], "at": [[], [], [[188, 588]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [276, 40], "at": [[], [], [[478, 588]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [541, 156], "at": [[], [], [], [[1018, 480]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [541, 134], "at": [[], [], [], [[1018, 665]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [222, 40], "at": [[], [], [], [[859, 578]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [279, 40], "at": [[], [], [], [[1149, 578]]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "..oooo..................", ".ollbboo................", "olbsobblo...............", "obbo.osbbo..............", "odso..osbo..............", "obbo...oso..............", "obbo....oo..............", "odsbo...................", ".obbboo.ooooooooo..oooo.", "..osbboolldlldyho.ossbbo", "...oosllbbdbbbayo.odsooo", ".....obbbdbbbdbblooddo..", ".....osbsdsbsdsbsoooooo.", "......ossdsssdsooolbbbbo", ".......ooooooooosbbbsooo", "......bookbookbosbbbo...", ".....bo.kso..ksosbbbbbo.", "....so..so....soosssso..", "...oo..oo.....oo.oooo..."], "colours": {"a": "#e07a10", "b": "#cda366", "d": "#8a6032", "h": "#ffe890", "k": "#5e3d1c", "l": "#e8c388", "o": "#452911", "s": "#b2854c", "y": "#ffb21e"}, "clear": [2, 2], "at": [[[320, 210]], [], [], []], "by": [[1, -6], [1, -6], [1, -6], [1, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "..oooo..................", ".ollbboo................", "olbsobblo...............", "obbo.osbbo..............", "odso..osbo..............", "obbo...oso..............", "obbo....oo..............", "odsbo...................", ".obbboo.................", "..osbbdoooooooooo..oooo.", "...oosoolldlldyho.ossbbo", ".....ollbbdbbbayo.odsooo", ".....obbbdbbbdbblooddo..", "......sbsdsbsdsbsoooooo.", "......ossdsssdsooolbbbbo", ".......ooooooooosbbbsooo", "......bokkbokkbosbbbo...", "......bo.kbo.kbosbbbbbo.", "......so..so..soosssso..", ".....oo..oo..oo..oooo..."], "colours": {"a": "#e07a10", "b": "#cda366", "d": "#8a6032", "h": "#ffe890", "k": "#5e3d1c", "l": "#e8c388", "o": "#452911", "s": "#b2854c", "y": "#ffb21e"}, "clear": [2, 2], "at": [[], [[990, 200]], [], []], "by": [[1, -6], [1, -6], [1, -6], [1, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "..oooo..................", ".ollbboo................", "olbsobblo...............", "obbo.osbbo..............", "odso..osbo..............", "obbo...oso..............", "obbo....oo..............", "odsbo...................", ".obbboo.ooooooooo..oooo.", "..osbboolldlldyho.ossbbo", "...oosllbbdbbbayo.odsooo", ".....obbbdbbbdbblooddo..", ".....osbsdsbsdsbsoooooo.", "......ossdsssdsooolbbbbo", ".......ooooooooosbbbsooo", "......bokkbookbosbbbo...", ".......bo.bo.boosbbbbbo.", ".......so.so.so.osssso..", ".......oo.oo.oo..oooo..."], "colours": {"a": "#e07a10", "b": "#cda366", "d": "#8a6032", "h": "#ffe890", "k": "#5e3d1c", "l": "#e8c388", "o": "#452911", "s": "#b2854c", "y": "#ffb21e"}, "clear": [2, 2], "at": [[], [], [[320, 588]], []], "by": [[1, -6], [1, -6], [1, -6], [1, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "..oooo..................", ".ollbboo................", "olbsobblo...............", "obbo.osbbo..............", "odso..osbo..............", "obbo...oso..............", "obbo....oo..............", "odsbo...................", ".obbboo.................", "..osbbdoooooooooo..oooo.", "...oosoolldlldyho.ossbbo", ".....ollbbdbbbayo.odsooo", ".....obbbdbbbdbblooddo..", "......sbsdsbsdsbsoooooo.", "......ossdsssdsooolbbbbo", ".......ooooooooosbbbsooo", "......bokkbokkbosbbbo...", "......bo.kbo.kbosbbbbbo.", "......so..so..soosssso..", ".....oo..oo..oo..oooo..."], "colours": {"a": "#e07a10", "b": "#cda366", "d": "#8a6032", "h": "#ffe890", "k": "#5e3d1c", "l": "#e8c388", "o": "#452911", "s": "#b2854c", "y": "#ffb21e"}, "clear": [2, 2], "at": [[], [], [], [[990, 578]]], "by": [[1, -6], [1, -6], [1, -6], [1, -6]]}
+ ]
+}
