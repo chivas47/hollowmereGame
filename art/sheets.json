@@ -55,6 +55,7 @@
  "art/monsters3/dustdevil.png": {"size": [96, 24], "drawn": "d546d1726634"},
  "art/monsters3/hound.png": {"size": [96, 24], "drawn": "b48d9f6225e6"},
  "art/monsters3/puff.png": {"size": [96, 24], "drawn": "02cce91e4be4"},
+ "art/monsters3/slime.png": {"size": [96, 24], "drawn": "37d61fb2a59c"},
  "art/monsters3/wasp.png": {"size": [96, 24], "drawn": "c3b2b9530069"},
  "assets/sprites/alders.png": {"size": [288, 256], "drawn": "9707a09fffcc"},
  "assets/sprites/animals.png": {"size": [320, 320], "drawn": "130e0a92ef6c"},
