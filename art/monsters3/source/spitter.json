@@ -1,0 +1,18 @@
+{
+ "picture": "spitter.png",
+ "backdrop": "green",
+ "big": 16,
+ "colours": 20,
+ "foot": 24,
+ "grid": [2, 2],
+ "closed": true,
+ "line": "#9a88b0",
+ "small": [
+  {"pixels": ["kwk", "kkk", "ooo"], "colours": {"k": "#1f1629", "o": "#d9b45c", "w": "#fff6e0"}, "clear": [46, 52], "at": [[[413, 148]], [[917, 141]], [[413, 465]], [[917, 505]]]},
+  {"pixels": ["w", "k", "o"], "colours": {"k": "#1f1629", "o": "#d9b45c", "w": "#fff6e0"}, "clear": [22, 50], "at": [[[540, 146]], [[1044, 132]], [[540, 465]], [[1044, 500]]]},
+  {"pixels": ["dddmmmd"], "colours": {"d": "#342941", "m": "#ae63e1"}, "clear": [170, 24], "at": [[[462, 206]], [], [], []]},
+  {"pixels": ["dmmmmd", "dlllmd", ".dddd."], "colours": {"d": "#342941", "l": "#dda2f7", "m": "#ae63e1"}, "clear": [136, 62], "at": [[], [[998, 202]], [], []]},
+  {"pixels": [".ddddd.", "djmmmmd", "dmmmmmd", "dllllmd", ".dllld.", "..ddd.."], "colours": {"d": "#342941", "j": "#8a48c4", "l": "#dda2f7", "m": "#ae63e1"}, "clear": [160, 118], "at": [[], [], [[482, 552]], []]},
+  {"pixels": ["dmmmmdd"], "colours": {"d": "#342941", "m": "#ae63e1"}, "clear": [170, 34], "at": [[], [], [], [[990, 557]]]}
+ ]
+}

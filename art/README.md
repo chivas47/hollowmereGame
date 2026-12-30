@@ -60,7 +60,7 @@ Full colour, drawn by Nuno: no palette, no letters. The only person sheet since 
 
 Every monster is full colour since 186f: see "Full colour" below. The key-colour form described first (`art/monsters/`, `art/monsters.gpl`) still builds, but no monster uses it.
 
-One file per shape, `<shape>.png`: a strip of 24 x 24 frames, as many as you like up to 16 (242; the slimes' are always four: resting, landing, taking off, mid-hop), the animation played left to right (walk cycles, wing beats). To add frames, make the strip wider by 24 px each; the build measures the rest. Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
+One file per shape, `<shape>.png`: a strip of 24 x 24 frames, as many as you like up to 16 (242; the slimes' are always four: resting, landing, taking off, mid-hop), the animation played left to right (walk cycles, wing beats). To add frames, make the strip wider by 24 px each; the build measures the rest. A frame that is a warning (the spitter's open mouth) is named by `tell` in `src/data/sprites.js` `MONSTERS.kinds`: it is held while the creature is about to strike and left out otherwise (382). Walkers stand on the bottom centre; flyers are drawn at their resting height and the game bobs them. Shadows are drawn by the game, so leave them out.
 
 Unlike people, monsters are drawn with their **outlines**, exactly as they look. The palette has keys for the parts the game colours:
 
