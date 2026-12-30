@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { MAPS } from '../src/data/maps.js';
 import { MODIFIERS, modifierOf, richOre, specialOf } from '../src/data/hollow.js';
-import { rng } from '../src/render/pixel.js';
+import { rng } from '../src/core/random.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import { freshFarm } from './setup.mjs';
 

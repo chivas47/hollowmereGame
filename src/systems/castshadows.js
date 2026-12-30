@@ -8,12 +8,13 @@
 import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { addLayer, collectCasters } from '../core/registry.js';
+import { addLayer, addStill, collectCasters } from '../core/registry.js';
 import { on } from '../core/events.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { SHADOW, SHADOW_Z, strengthAt } from '../data/lighting.js';
 import { CASTERS, tileCastersOf, pieceCaster } from '../data/casters.js';
-import { litNow, memoGrid, lightsNow, darksNow } from './lighting.js';
+import { litNow, lightsNow, darksNow } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { drawShadows, drawPool, bakeShadows } from '../render/lighting.js';
 
 // A caster of kind (data/casters.js CASTERS) standing with its feet at (x, y), for an entity's `shadow`.
@@ -86,9 +87,7 @@ function castersOn(mapId, tiles) {
 export const stillCasters = (mapId) => memoGrid(mapId, 'casters', () => castersOn(mapId, null));
 // Paints the pools of the casters on tiles (null: the whole map) into map mapId's picture g, under their art
 // (render/renderer.js paint, and its patch of a few tiles: read from the grid as it is now).
-export function paintPools(g, mapId, tiles) {
-  for (const s of castersOn(mapId, tiles)) drawPool(g, s);
-}
+addStill(({ g, mapId, tiles }) => { for (const s of castersOn(mapId, tiles)) drawPool(g, s); });
 
 // What still casters throw from lights that never move is the same every frame: it is laid once on a canvas as large as
 // the map and kept until the map's grid changes, the dark changes or a fixed light appears that it lacks (a brazier

@@ -19,10 +19,13 @@ import '../src/systems/falling.js';
 import '../src/systems/lively.js';
 import '../src/systems/caveLight.js';
 import '../src/systems/mine.js';
-import { lean, shiftOf } from '../src/systems/wind.js';
+import { lean } from '../src/systems/wind.js';
+import { shiftOf } from '../src/render/sway.js';
 import { buildingBase } from '../src/render/buildings.js';
 import { swingAt } from '../src/systems/effects.js';
-import { eldersOf } from '../src/systems/elders.js';
+import { eldersOf } from '../src/render/elders.js';
+import '../src/systems/elders.js';
+import { stillCasters } from '../src/systems/castshadows.js';
 
 const at = (map, fields = {}) => { const S = freshFarm({ day: 3, time: 600, ...fields }); G.paused = false; G.P2 = null; G.cut = null; emit('game:loaded'); S.weather = fields.weather || 'sun'; S.map = map; emit('world:changed'); return S; };
 const SUMMER = 30, AUTUMN = 60, WINTER = 90;
@@ -83,6 +86,11 @@ test('cave light: lava glows on a cave map, and nothing does on the farm', () =>
 test('great trees stand on tree tiles, the same ones each time', () => {
   at('forest'); const { list, on: tiles, key } = eldersOf('forest'); assert.ok(list.length > 0);
   for (const e of list) assert.equal(MAPS.forest.grid[e.y][e.x], TILE.tree); assert.equal(tiles.size, list.length); emit('world:changed'); assert.equal(eldersOf('forest').key, key);
+});
+
+test('every great tree throws its shadow, laid in the map picture', () => {
+  at('forest'); const feet = new Set(stillCasters('forest').map((s) => `${s.x},${s.y}`)), { list } = eldersOf('forest');
+  assert.ok(list.length > 0 && list.every((e) => feet.has(`${e.fx},${e.fy - 1}`)));
 });
 
 test('a swing shows for a moment, sounds once, and lands what it was for', () => {

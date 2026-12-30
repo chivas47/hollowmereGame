@@ -14,7 +14,8 @@ import { FURNITURE } from '../data/furniture.js';
 import { playerPal, LOOKS } from '../data/profile.js';
 import { PATTERNS, GLASSES, EARRINGS, NECKLACES, DRESSES } from '../data/people.js';
 import { drawPerson } from '../render/sprites.js';
-import { placeKey, placedHere } from './world.js';
+import { placedHere } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 import { addItem } from './quality.js';
 import { an } from '../core/format.js';

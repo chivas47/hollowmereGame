@@ -5,7 +5,7 @@ import { T } from '../core/constants.js';
 import { MAPS, landKey, sizeOf } from '../data/maps.js';
 import { drain } from '../core/slices.js';
 import { smoothSteps } from './shore.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 
 const BAND = 0.16;   // painted again, over the straight edge: where the smoothed tiles are this far from all sand or all grass, about 9 px either side
 // How far the edge strays at a spot of the map, as a level of its smoothed tiles: long bends, short ones, a nibble. About 5 px at most.

@@ -72,3 +72,9 @@ export function gradient(hex, soft = false) {   // 185b: soft, as ramp()
   grads.set(key, out);
   return out;
 }
+
+// A colour a step darker (k under 1) or lighter: a hood's rim, an umbrella's folds.
+export function shade(hex, k = 0.72) {
+  const n = parseInt(hex.slice(1), 16), ch = (s) => Math.round(((n >> s) & 255) * k).toString(16).padStart(2, '0');
+  return `#${ch(16)}${ch(8)}${ch(0)}`;
+}

@@ -10,7 +10,7 @@ import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { PROPS, PROP_TILES, PROP_WORDS, PROP_NOTES } from '../data/scenery.js';
 import { SIGHTS, SIGHTS_DONE, TRAIL, TREASURE, FINDS, HIDES, GLINT_EVERY, BOWLS } from '../data/sights.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { play as playCurio } from '../render/curios.js';
 import { nightRandom } from './surprises.js';
 import { addItem } from './quality.js';

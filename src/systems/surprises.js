@@ -11,7 +11,7 @@ import { SURPRISES, FAIRY_REACH, OWL_NEAR } from '../data/surprises.js';
 import { addDebris, freeTile } from './clearing.js';
 import { putBack } from './placeables.js';
 import { isRipe } from './farming.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 
 // The night's own random numbers (see rollSurprise), so a surprise picks its tile from the same sequence it was rolled from.
 let roll = Math.random;

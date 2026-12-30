@@ -14,7 +14,7 @@ import { areFriends } from '../data/friends.js';
 import { festivalOn } from '../data/festivals.js';
 import { NPCS } from '../data/npcs.js';
 import { SKILLS } from '../data/skills.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { drawSaying } from '../render/neighbourTalk.js';
 import { NPCRT, lookOf, meetingOf } from './npcs.js';
 import { MEETING, MEETINGS } from '../data/meetings.js';

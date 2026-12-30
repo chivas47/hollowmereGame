@@ -2,7 +2,8 @@
 // assets/sprites/thicket.png (data/sprites.js THICKET_SHEET, tools/sprites/thicket.py) and drawn sorted with everyone by
 // systems/duskmarch.js; the ground at its foot is a tile, copied to pieces.png by tools/sprites/dump_pieces.mjs.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { sheet, ready } from './sheets.js';
 import { THICKET_SHEET } from '../data/sprites.js';
 import { TILE } from '../data/tiles.js';

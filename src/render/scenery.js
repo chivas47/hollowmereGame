@@ -2,7 +2,8 @@
 // else; props are drawn as tiles (render/tiles.js PROP_ART), on grass. Small sprites in three tones with a darker
 // outline in their own colour, like the props in render/doings.js. Seasons change both.
 import { T } from '../core/constants.js';
-import { r, rng, hash } from './pixel.js';
+import { r } from './pixel.js';
+import { rng, hash } from '../core/random.js';
 import { MAPS } from '../data/maps.js';
 import { BIOMES, COVER, FOOTBRIDGE, PAVED, paved } from '../data/scenery.js';
 import { VIGNETTE_PATH } from '../data/vignettes.js';

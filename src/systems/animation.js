@@ -15,7 +15,7 @@ import { ITEMS } from '../data/items.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { drawFx, contactAt, weaponTip } from '../render/animation.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { facing, mover, tileAt } from './world.js';
 import { ROCKS } from '../data/minerals.js';
 import { land } from '../core/landing.js';

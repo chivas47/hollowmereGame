@@ -2,7 +2,7 @@
 // along the north, stepped where the stone came away in benches; the rock's top seen from above on the other sides, its
 // inner edge broken. Drawn a tile at a time from the map, so any part of it can be redrawn alone.
 import { T } from '../core/constants.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 import { Brush } from './brush.js';
 import { TILE } from '../data/tiles.js';
 

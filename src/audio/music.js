@@ -9,7 +9,7 @@ import { G } from '../core/game.js';
 import { emit, on } from '../core/events.js';
 import { MUSIC_VOLUME } from '../data/music.js';
 import { MUSIC, WEATHER_VOLUME, NIGHT_VOLUME } from '../data/musicTracks.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { audio, tone, noise, hz, stats } from './engine.js';
 import { playFile, ready } from './files.js';
 

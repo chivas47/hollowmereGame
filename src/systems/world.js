@@ -1,5 +1,5 @@
 // Map queries and player placement. Pure helpers, no registration.
-import { kept } from '../core/tilekey.js';
+import { parsePlaceKey } from '../core/tilekey.js';
 import { value } from './status/index.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
@@ -149,12 +149,6 @@ export const soilOf = (mapId) => (mapId === 'farm' ? G.S.soil : mapId === 'green
 // A hoe, the can or seeds held over tilled soil: the tool is used there, so a neighbour, the pet or an animal standing
 // on hoed ground does not take the press (on grass, or with anything else in hand, they are talked to or petted).
 export const tendsSoil = ({ tx, ty, tile, mapId, item }) => tile === TILE.grass && (item === 'hoe' || item === 'can' || item === 'seeds') && !!soilOf(mapId)?.[`${tx},${ty}`];
-export const placeKey = (mapId, x, y) => (mapId === 'farm' ? `${x},${y}` : `${mapId}:${x},${y}`);
-export const parsePlaceKey = kept((k) => {   // 307: worked out once a key
-  const i = k.indexOf(':'), [x, y] = k.slice(i + 1).split(',').map(Number);
-  return { map: i < 0 ? 'farm' : k.slice(0, i), x, y };
-});
-
 // 364: what is placed on a map: [{ k (its key), p, map, x, y }], in the order it was placed. placedHere(): on the map being
 // drawn, gathered once a view (render/views.js perView): whoever draws or lights placed things reads this list.
 export function placedOn(mapId, placed = G.S.placed) {

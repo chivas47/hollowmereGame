@@ -19,7 +19,7 @@ import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
 import { COFFIN } from '../data/duskmarch.js';
 import { ITEMS } from '../data/items.js';
 import { nicheAt, drawStair } from '../render/crypts.js';
-import { memoGrid } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
 import { placePlayer, rewrite } from './world.js';
 import { giveFind } from './gear.js';

@@ -15,7 +15,8 @@ import { FURNITURE, WALLPAPERS, FLOORS, DECOR_COST, CATALOGUE_COST, RENOVATIONS,
 import { drawFurniture } from '../render/sprites.js';
 import { drawPiece } from '../render/interiors.js';
 import { houseFittings, hungOver } from '../data/houseRooms.js';
-import { placePlayer, placedHere, placeKey } from './world.js';
+import { placePlayer, placedHere } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 import { reachTiles } from './reach.js';
 import { rebuildHouse } from './layouts.js';
 import { TILE } from '../data/tiles.js';

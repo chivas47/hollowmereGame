@@ -8,21 +8,14 @@ import { motion } from '../core/motion.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
 import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
-import { ELDER, ELDER_SHINE as SHINE, eldersIn, glowOf } from '../data/elders.js';
-import { coveredTiles } from '../render/buildings.js';
-import { elderStamp, drawLeaning, drawHalo, LOOKS } from '../render/elders.js';
+import { ELDER, ELDER_SHINE as SHINE, glowOf } from '../data/elders.js';
+import { eldersOf, elderStamp, drawLeaning, drawHalo, LOOKS } from '../render/elders.js';
 import { visible, views } from '../render/views.js';
-import { lean, shiftOf } from './wind.js';
-import { memoGrid, lightAt } from './lighting.js';
+import { lean } from './wind.js';
+import { shiftOf } from '../render/sway.js';
+import { lightAt } from './lighting.js';
 import { addStanding } from './castshadows.js';
 import { seasonIn } from '../data/weather.js';   // 271
-
-// A map's great trees, kept until its grid changes: { list, on (their tiles), key (the same trees, the same key) }.
-export const eldersOf = (mapId) => memoGrid(mapId, 'elders', () => {
-  const map = MAPS[mapId], list = eldersIn(mapId, map, new Set((map?.objects || []).flatMap(coveredTiles)));
-  const on = new Set(list.map((e) => `${e.x},${e.y}`));
-  return { list, on, key: [...on].join(' ') };
-});
 
 const inView = () => {
   const v = visible();

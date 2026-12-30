@@ -10,7 +10,7 @@ import { WATERFALLS } from '../data/falls.js';
 import { ICE } from '../data/fish.js';
 import { PIER } from '../data/beach.js';
 import { FOOTBRIDGE } from '../data/scenery.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 import { Brush } from './brush.js';
 import { distances, smooth } from './shore.js';
 import { poolDepth } from './banks.js';

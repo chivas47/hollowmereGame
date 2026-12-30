@@ -21,7 +21,8 @@ import { BIRD_SPECIES } from '../data/atmosphere.js';
 import { casterOf } from './castshadows.js';
 import { addItem } from './quality.js';
 import { addNuts, giveNuts, basinFull, lanternLit } from './nuts.js';
-import { lightAt, memoGrid } from './lighting.js';
+import { lightAt } from './lighting.js';
+import { memoGrid } from '../core/tilekey.js';
 import { tileAt } from './world.js';
 
 const ID = 'island', I = () => G.S.isle, grid = () => MAPS[ID].grid;

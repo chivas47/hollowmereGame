@@ -20,6 +20,8 @@ export const addSaveCheck = (part, fn) => { saveChecks.set(part, fn); };
 export const checkSaved = (part, saved) => (saveChecks.has(part) ? saveChecks.get(part)(saved) : saved);
 
 // Render layers: z below 50 draws under characters, 50 and above draws over them.
+// 372: OUTLINE_Z: the last under everyone, and the first over them (the outline of the tile you face, systems/reach.js).
+export const OUTLINE_Z = { under: 49.5, over: 49.9 };
 const layers = [];
 export function addLayer(z, fn) {
   layers.push({ z, fn });
@@ -31,6 +33,12 @@ export function drawLayers(c, minZ, maxZ) {
 export function* layerSteps(c, minZ, maxZ) {   // 363: the same, stopping after each (render/rehearse.js)
   for (const l of [...layers]) if (l.z >= minZ && l.z <= maxZ) { guarded(l, c); yield; }
 }
+
+// 372: what is painted into a map's kept picture under its art, besides the renderer's own (the shadows' pools,
+// systems/castshadows.js): fn({ g, mapId, tiles }), tiles a list of [x, y] when only those are painted again, else null.
+const stills = [];
+export function addStill(fn) { stills.push({ fn }); }
+export function paintStills(g, mapId, tiles) { for (const s of stills) guarded(s, { g, mapId, tiles }); }
 
 // One system that throws must not stop the rest, or the frame loop with them (a touch-only slip in the guide's line
 // froze the game for good). Each failing updater, layer, interaction or prompt is reported once, with its error, and

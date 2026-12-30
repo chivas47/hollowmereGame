@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { G } from '../src/core/game.js';
 import { MAPS } from '../src/data/maps.js';
 import { FLOORS, KEY, CURSED, drawExits, offered } from '../src/data/floors.js';
-import { rng } from '../src/render/pixel.js';
+import { rng } from '../src/core/random.js';
 import { runInteractions } from '../src/core/registry.js';
 import { MINE, enterMine, breakRock } from '../src/systems/mine.js';
 import { slimes, hitMonster } from '../src/systems/monsters.js';

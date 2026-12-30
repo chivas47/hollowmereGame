@@ -3,7 +3,8 @@
 // A piece's body is a shape (inside(x, y), in its own pixels) outlined, lit from above and shaded below in its band's
 // stone; then its details. Its shadow on the floor is the engine's (roadmap 179, data/casters.js pieceCaster).
 import { T } from '../core/constants.js';
-import { r as dot, rng } from './pixel.js';
+import { r as dot } from './pixel.js';
+import { rng } from '../core/random.js';
 import { SET_PIECES } from '../data/setPieces.js';
 import { PIECE_GROW } from '../data/caveHeight.js';
 

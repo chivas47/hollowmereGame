@@ -9,7 +9,7 @@ import { DEBRIS } from '../src/data/clearing.js';
 import { PLACEABLES } from '../src/data/crafting.js';
 import { rollSurprise, HAPPEN, nightRandom } from '../src/systems/surprises.js';
 import { isRipe } from '../src/systems/farming.js';
-import { parsePlaceKey } from '../src/systems/world.js';
+import { parsePlaceKey } from '../src/core/tilekey.js';
 import { freshFarm } from './setup.mjs';
 
 const start = () => { const S = freshFarm({ day: 3 }); emit('game:loaded'); return S; };

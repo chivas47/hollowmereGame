@@ -80,4 +80,5 @@ export const ARCADE = {
     keys: 'Space, W or the up arrow to jump.', pad: 'On a controller, the A button or up.', touch: 'Tap to jump.' },
 };
 // 236: a cabinet's words for what you hold: on a touch screen how to touch it, else the keys and the controller.
+export const CABINET = { w: 256, h: 160, ground: 128 };   // a cabinet's screen, in px, and how far down the cart's track runs
 export const howToPlay = (a, touch) => `${a.text} ${touch ? a.touch : `${a.keys} ${a.pad}`}`;

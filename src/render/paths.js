@@ -3,7 +3,7 @@
 // tiles), so a sheet painted anew needs nothing here. A pixel reads the tiles no farther than REACH from its own, so a
 // patch of a cached background (render/renderer.js) comes out as a whole redraw would.
 import { T } from '../core/constants.js';
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 
 export const REACH = 2;   // tiles
 const SOFT = 6.5, FAR = 24;   // px: how round the corners come out, and where a tile's pull ends

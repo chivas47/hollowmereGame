@@ -14,7 +14,7 @@ import { PIER } from '../data/beach.js';
 import { onLine } from '../data/train.js';
 import { STEP_FILES } from '../data/audio.js';
 import { playFile } from './files.js';
-import { placeKey } from '../systems/world.js';
+import { placeKey } from '../core/tilekey.js';
 import { moodOf } from '../data/caveMood.js';
 import { TILE } from '../data/tiles.js';
 import { ROOM_PICTURES } from '../data/roomPictures.js';

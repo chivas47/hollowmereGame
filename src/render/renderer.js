@@ -4,7 +4,7 @@ import { light } from '../core/pace.js';
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
-import { drawLayers, collectEntities, drawEntities, arrivalSteps } from '../core/registry.js';
+import { drawLayers, OUTLINE_Z, paintStills, collectEntities, drawEntities, arrivalSteps } from '../core/registry.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { PAL, DRY_TREES, PALM_TREES } from '../data/seasons.js';
@@ -12,9 +12,6 @@ import { drawQuarryWall } from './quarryWall.js';
 import { drain, slice, whenIdle } from '../core/slices.js';
 import { drawGrass, drawPath, drawWater, drawRock, drawCaveFloor, drawGreenhouseFloor, drawGlassWall, drawQuarry, drawSand, drawBowl, drawRavine, drawBridge, drawBrokenBridge, drawTerrain, terrainSteps, drawFlowers, drawProp, HOUSE_ART, CAVE_ART, PROP_ART, PROP_GROUND } from './tiles.js';
 import { drawBuilding, coveredTiles } from './buildings.js';
-import { facingOf, tileAt } from '../systems/world.js';
-import { slotKind } from '../data/hotbar.js';
-import { REACH } from '../data/reach.js';
 import { TERRAIN_SHEET, CAVE_SHEET } from '../data/sprites.js';
 import { drawCaveDecor, drawFloorPatch, drawWallFace, hasTallRock } from './caveDecor.js';   // roadmap 161 (166: drawFloorPatch)
 import { PIECE } from '../data/setPieces.js';
@@ -25,7 +22,6 @@ import { drawNiches } from './crypts.js';   // 204
 import { ROCKS } from '../data/minerals.js';
 import { drawHomeTile } from './interiors.js';
 import { ready, sheet, onSheet, missingWhile } from './sheets.js';
-import { addLayer } from '../core/registry.js';
 import { views, visible } from './views.js';
 import { rehearse } from './rehearse.js';
 import { drawCover, drawPaving } from './scenery.js';
@@ -38,8 +34,7 @@ import { pondSteps, isPond } from './ponds.js';   // 227
 import { drawRidges, sandGround } from './dunesLand.js';
 import { roomFloor, roomWall } from './sunVault.js';   // 273
 import { pictured, drawRoomPicture } from './roomPictures.js';   // 304
-import { paintPools } from '../systems/castshadows.js';
-import { eldersOf } from '../systems/elders.js';   // 206
+import { eldersOf } from './elders.js';   // 206
 import { groundAt } from './ground.js';   // 304
 import { drawWoodFloor, loneTree } from './woods.js';   // 281
 import { hedgeAt } from './hedges.js';   // 342
@@ -96,7 +91,7 @@ function* paint(g, mapId, season, area) {
   const { w: MW, h: MH } = sizeOf(mapId), map = MAPS[mapId];
   let tiles = area?.more;
   if (!tiles) { tiles = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) tiles.push([x, y]); }
-  if (pictured(mapId)) { drawRoomPicture(g, mapId); paintPools(g, mapId, area ? tiles : null); (map.objects || []).forEach((o) => drawBuilding(g, { ...PAL[season], season }, o)); return; }   // 304: one whole picture
+  if (pictured(mapId)) { drawRoomPicture(g, mapId); paintStills(g, mapId, area ? tiles : null); (map.objects || []).forEach((o) => drawBuilding(g, { ...PAL[season], season }, o)); return; }   // 304: one whole picture
   let n = 0;
   const pause = () => ++n % 24 === 0;
   const { p, sheetGround } = yield* paintGround(g, mapId, season, area ? tiles : null);
@@ -130,7 +125,7 @@ function* paint(g, mapId, season, area) {
   if (!map.base && !map.plan) drawCover(g, mapId, p, season, area ? tiles : null);   // v195: flowers, ferns, pebbles, shells (render/scenery.js)
   yield;
   const ridges = !!map.land && drawRidges(g, mapId);   // 273: the Dunes' ridges, cut whole
-  paintPools(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
+  paintStills(g, mapId, area ? tiles : null);   // roadmap 179: the pools under its trees, rocks and set-pieces, under their art
   const under = underBuildings(map), elders = eldersOf(mapId).on;
   yield;
   for (const [x, y] of tiles) {
@@ -354,9 +349,6 @@ export function draw(c) {
   if (list.length > 1) { c.fillStyle = '#1c1612'; c.fillRect(list[1].x0 - 1, 0, 2, list[1].h); }   // the line between the halves
 }
 
-// v307: the outline only for tools that need a precise tile (data/reach.js).
-const OUTLINE = new Set(REACH.outline);
-
 function drawWorld(c) {
   const sk = G.shake;   // v74: screen shake (systems/animation.js)
   c.save();
@@ -365,14 +357,8 @@ function drawWorld(c) {
   // Roadmap 179: who stands is gathered first, so the shadow pass (systems/castshadows.js, under them) sees their casters.
   const entities = collectEntities();
   if (G.drawing) G.drawing.entities = entities;
-  drawLayers(c, 0, 49);
-  const who = G.view || G.S, f = facingOf(who), t = tileAt(f.tx, f.ty);
-  const tallRock = ROCKS[t] && hasTallRock(rockLook(MAPS[mapNow()]));   // roadmap 190: over a rock that would hide it
-  const outline = () => { if (t && !G.cut && OUTLINE.has(slotKind(who)) && ![TILE.tree, TILE.caveWall, TILE.glassWall, TILE.wall, TILE.outside].includes(t))   // v240: no facing outline in a cutscene
-    { c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 1; c.strokeRect(f.tx * T + 0.5, f.ty * T + 0.5, T - 1, T - 1); } };
-  if (!tallRock) outline();
+  drawLayers(c, 0, OUTLINE_Z.under);
   drawEntities(c, entities.sort((a, b) => a.y - b.y));
-  if (tallRock) outline();
-  drawLayers(c, 50, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
+  drawLayers(c, OUTLINE_Z.over, 1999);   // the light pass is one of them (data/lighting.js LIGHT_Z)
   c.restore();
 }

@@ -1,7 +1,8 @@
 // Roadmap 203: the Briarwild's own art (data/briarwild.js): the briar, a root and its stump, a wasp nest, the fire ring,
 // the rhyme stone and the Fen's tussocks, as tiles (render/tiles.js PROP_ART), and a tussock going under.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { Brush } from './brush.js';
 import { BRIAR, ROOT, ROOT_CUT, NEST, TUSSOCK, FIRE, FIRE_LIT, RHYME } from '../data/briarwild.js';
 

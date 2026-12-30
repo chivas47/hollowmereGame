@@ -11,7 +11,8 @@ import { MAPS } from '../data/maps.js';
 import { PIECES, piecesOf } from '../data/interiors.js';
 import { FURNITURE } from '../data/furniture.js';
 import { SEATS } from '../data/seats.js';
-import { facing, tileAt, placeKey } from './world.js';
+import { facing, tileAt } from './world.js';
+import { placeKey } from '../core/tilekey.js';
 
 const PIECE = new Set(SEATS.pieces), SHAPE = new Set(SEATS.shapes);
 

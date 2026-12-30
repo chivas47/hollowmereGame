@@ -9,7 +9,7 @@ import { RECIPES, PLACEABLES, POT_INDOORS } from '../src/data/crafting.js';
 import { CROPS } from '../src/data/crops.js';
 import { plantPot, potDaysLeft, isPot } from '../src/systems/gardenpots.js';
 import { pickUp } from '../src/systems/placeables.js';
-import { placeKey } from '../src/systems/world.js';
+import { placeKey } from '../src/core/tilekey.js';
 import { learnt } from '../src/systems/crafting.js';
 import { freshFarm } from './setup.mjs';
 

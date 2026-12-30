@@ -1,8 +1,8 @@
 // v70: the arcade cabinets' screens (rules in systems/arcade.js).
 import { r } from './pixel.js';
-import { SCREEN, GROUND } from '../systems/arcade.js';
+import { CABINET } from '../data/theatre.js';
 
-const { w: W, h: H } = SCREEN;
+const { w: W, h: H, ground: GROUND } = CABINET;
 
 function crow(g, x, y, gold, flap) {
   const body = gold ? '#e9c46a' : '#2b2a2e', wing = gold ? '#c9a43a' : '#4a4850';

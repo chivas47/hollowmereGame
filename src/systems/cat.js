@@ -11,7 +11,7 @@ import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { hedgeSize } from '../render/hedges.js';   // 342: she lies on top of one
 import { FRAMES } from '../data/beasts.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { drawPet } from '../render/beasts.js';
 import { newLife, live, frameOf } from './beastLife.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it

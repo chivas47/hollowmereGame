@@ -11,9 +11,11 @@ import { TREES, FRUIT, TREE_DAYS, TREE_HOLD, TREE_YEAR } from '../data/trees.js'
 import { QUALITY } from '../data/quality.js';
 import { drawFruitTree } from '../render/sprites.js';
 import { inSight } from '../render/views.js';
-import { soilOf, placeKey, parsePlaceKey, placedHere } from './world.js';
+import { soilOf, placedHere } from './world.js';
+import { placeKey, parsePlaceKey } from '../core/tilekey.js';
 import { addItem } from './quality.js';
-import { lean, shiftOf } from './wind.js';
+import { lean } from './wind.js';
+import { shiftOf } from '../render/sway.js';
 import { over } from '../render/seeThrough.js';
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { CASTERS } from '../data/casters.js';

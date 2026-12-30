@@ -6,7 +6,7 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { SEATS } from '../data/seats.js';
 import { IDLE, IDLE_WEIGHTS, NOTICE, BENCH, BREATH, SHIFT } from '../data/bodyLanguage.js';
 import { bearing } from '../data/personality.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 
 const roll = rng(0xb0d1);
 

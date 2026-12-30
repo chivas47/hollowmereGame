@@ -21,6 +21,8 @@ import { NPCS } from '../data/npcs.js';
 import { lookOf as npcLook } from '../systems/npcs.js';
 import { glyphURL } from '../render/glyphs.js';
 import { outfitPal } from '../systems/clothing.js';
+import { baseOf, piece, tierOf } from '../systems/gear.js';
+import { gearPictureURL } from '../render/gearArt.js';
 
 // ---- Icons (data URLs) ----
 export const itemIcon = (k) => iconURL(k, ITEM_KIND[k]);
@@ -33,6 +35,8 @@ export const fishIcon = (k, known = true) => iconURL(k, ITEM_KIND[k], { dark: !k
 export const itemSilhouette = (k) => iconURL(k, ITEM_KIND[k], { dark: true });
 // A drawn canvas filled dark where it has pixels: what is not met yet keeps its shape (Nuno: silhouettes).
 export function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(28,20,14,.82)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; return cv; }
+// A piece of gear you own (its uid), a weapon at its tier: null when you have no such piece.
+export const pieceIconURL = (uid) => (baseOf(uid) ? gearPictureURL(piece(uid).base, tierOf(uid)) : null);
 const tools = {};
 // A tool from the tool sheet at the tier you own (kept once the sheet has loaded).
 export function toolIcon(kind, tier = toolTier(me(), kind)) {
@@ -58,6 +62,8 @@ export function clothesIcon(slot, k) {
   looks.set(key, url);
   return url;
 }
+// Your farmer as they are dressed now, for the middle of the equipment screen (CSS scales it, pixelated).
+export const portraitURL = () => clothesIcon('hat', G.S.outfit?.hat);
 // 180f: a saved outfit on your farmer: its pieces, its glasses and jewellery.
 export function outfitIcon(o) {
   const pal = outfitPal({ ...G.S.profile, look: { ...G.S.profile?.look, ...o.adorn } }, o.pieces), key = JSON.stringify(pal);

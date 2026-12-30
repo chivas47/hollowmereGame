@@ -11,7 +11,7 @@ import { marksOf, onBuilding } from '../render/buildings.js';
 import { RAIN_WEATHERS } from '../data/schedules.js';
 import { WASHING, SMOKE, SHUTTERS, PUDDLES, WATERING } from '../data/villageWeather.js';
 import { drawPuddle, drawShutters } from '../render/villageWeather.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { TILE } from '../data/tiles.js';
 import { seasonIn } from '../data/weather.js';   // 271
 

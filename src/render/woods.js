@@ -2,7 +2,8 @@
 // (data/sprites.js WOODS_SHEET, tools/sprites/woods.py) and drawn sorted with everyone by systems/growth.js. Which kinds
 // grow where is data/woods.js; treeAt() says which stands on a tile: tall ones deep in, low ones where you walk past.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { sheet, ready } from './sheets.js';
 import { WOODS_SHEET as W, SEASON_ROWS as ROWS } from '../data/sprites.js';
 import { TILE } from '../data/tiles.js';

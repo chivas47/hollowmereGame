@@ -43,7 +43,7 @@ import { drawPerson, drawBubble, drawBlink, drawEmote, drawSeatedPerson, headShi
 import { drawDoing, HELD_DOING_KINDS } from '../render/doings.js';
 import { drawUmbrella, drawBreath, drawSplash } from '../render/weatherwear.js';
 import { doingFor } from '../data/doings.js';
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { GIFT_EMOTE, SIGH } from '../data/emotes.js';
 import { MOTION } from '../data/animation.js';

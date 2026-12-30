@@ -1,5 +1,5 @@
 // 229: paintings, prints and posters: (b, w, h), b a Brush the size of the inside of the frame.
-import { rng } from '../pixel.js';
+import { rng } from '../../core/random.js';
 import { CREAM, FOREST, GOLD, INK, IRON, RED, SEPIA, box, centred, cottage, head, hill, oak, pine, rosette, route, sea, sheet, sky } from './parts.js';
 
 // ---- Paintings, prints and posters: (b, w, h) the inside of the frame ----

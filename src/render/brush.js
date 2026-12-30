@@ -2,7 +2,7 @@
 // go into it a pixel at a time, then it can be lit, outlined and snowed on as a whole, so everything made with it
 // shares one look: light from the upper left, a darker outline in the thing's own colour. Needs no canvas, so
 // tools/sprites/dump_scenery.mjs can turn the same art into the sheet.
-import { rng } from './pixel.js';
+import { rng } from '../core/random.js';
 
 const SNOW = '#f2f6f8', SNOW_LOW = '#cfdde6';
 const channels = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

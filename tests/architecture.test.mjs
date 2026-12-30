@@ -20,21 +20,6 @@ const MAY = {
 };
 // The core files data may read: constants, words for keys and gold. None of them holds the game's state.
 const CORE_FOR_DATA = ['src/core/constants.js', 'src/core/controls.js', 'src/core/format.js'];
-// Imports that broke the rules when this test was written. Take one out when it is mended; do not add to them.
-const EXCEPTIONS = [
-  'src/audio/ambience.js > src/systems/ambienceDirector.js',
-  'src/audio/footsteps.js > src/systems/world.js',
-  'src/audio/music.js > src/render/pixel.js',
-  'src/render/arcade.js > src/systems/arcade.js',
-  'src/render/gearArt.js > src/systems/clothing.js',
-  'src/render/gearArt.js > src/systems/gear.js',
-  'src/render/renderer.js > src/systems/castshadows.js',
-  'src/render/renderer.js > src/systems/elders.js',
-  'src/render/renderer.js > src/systems/world.js',
-  'src/render/sway.js > src/systems/wind.js',
-  'src/render/weatherwear.js > src/systems/wardrobe.js',
-];
-
 const root = new URL('../', import.meta.url);
 const folder = (f) => (f.split('/').length > 2 ? f.split('/')[1] : '*');
 const files = readdirSync(new URL('src/', root), { recursive: true }).map((f) => `src/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.js'));
@@ -65,9 +50,7 @@ test('every folder is known, and every import is of a file that exists', () => {
 });
 
 test('a file imports only from the folders its own may use', () => {
-  const now = breaches(graph);
-  assert.deepEqual(now.filter((b) => !EXCEPTIONS.includes(b)), [], 'see Who may import whom in docs/ARCHITECTURE.md');
-  assert.deepEqual(EXCEPTIONS.filter((e) => !now.includes(e)), [], 'mended: take these out of EXCEPTIONS');
+  assert.deepEqual(breaches(graph), [], 'see Who may import whom in docs/ARCHITECTURE.md');
 });
 
 test('no files import each other in a loop', () => {

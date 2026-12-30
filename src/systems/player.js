@@ -16,7 +16,7 @@ import { drawCarried, drawRod, drawRodCarried, drawCrafted, swingAngle, heldAngl
 import { DIRS, OPPOSITE } from '../core/constants.js';
 import { MOTION, HURT, RUN, tinted } from '../data/animation.js';
 import { runStep } from './run.js';   // 180h
-import { rng } from '../render/pixel.js';
+import { rng } from '../core/random.js';
 import { seated } from './seats.js';
 import { SEATS } from '../data/seats.js';
 import { grips } from './ice.js';

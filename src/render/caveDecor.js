@@ -5,7 +5,8 @@
 //   drawTallRock  a mined rock washed with the band's colour and given its touch (moss, rime, glowing cracks...)
 // Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
 import { T } from '../core/constants.js';
-import { r, rng } from './pixel.js';
+import { r } from './pixel.js';
+import { rng } from '../core/random.js';
 import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
 import { moodOf, rockOf, decorAt, tileRoll } from '../data/caveMood.js';
 import { ROCKS } from '../data/minerals.js';

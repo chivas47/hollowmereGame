@@ -12,7 +12,8 @@ import { CRYPT } from '../src/data/hollow.js';
 import { spread, openPoint } from '../src/systems/lightspread.js';
 import { WALLS, SHAPES, ramp, flicker, wobble } from '../src/data/lighting.js';
 import { addDark, addLight, collectDarks, collectLights } from '../src/core/registry.js';
-import { darksNow, lightsNow, lightAt, memoGrid } from '../src/systems/lighting.js';
+import { darksNow, lightsNow, lightAt } from '../src/systems/lighting.js';
+import { memoGrid } from '../src/core/tilekey.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
 import '../src/systems/skylight.js';   // the systems that darken maps, as main.js plugs them in
 import '../src/systems/indoors.js';

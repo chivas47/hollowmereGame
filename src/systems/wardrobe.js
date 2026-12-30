@@ -5,6 +5,7 @@ import { WARDROBE, FESTIVAL_OFF, RAINWEAR, WIND_HATS, WEATHERWEAR } from '../dat
 import { RAIN_WEATHERS } from '../data/schedules.js';
 import { dateParts } from '../core/time.js';
 import { festivalOn } from '../data/festivals.js';
+import { shade } from '../render/ramp.js';
 
 // sky: { weather, outside, busy } (busy: their hands are on a doing's prop, so no umbrella). Without it, no weather.
 export function dressFor(def, day, sky = null) {
@@ -28,12 +29,6 @@ function weatherLook(def, look, { weather, busy }) {
   }
   if (weather === 'snow' && !look.scarf) return { ...look, scarf: look.pants };
   return look;
-}
-
-// The rim of a hood: its own colour, a shade darker.
-export function shade(hex, k = 0.72) {
-  const n = parseInt(hex.slice(1), 16), ch = (s) => Math.round(((n >> s) & 255) * k).toString(16).padStart(2, '0');
-  return `#${ch(16)}${ch(8)}${ch(0)}`;
 }
 
 // Breath shows out of doors on every Winter day.
