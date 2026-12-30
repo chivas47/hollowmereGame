@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The moss slime has new art, from a painting (roadmap 383): a green slime under a thick cap of moss.
 - The hollow spitter has new art, from a painting (roadmap 382): a squat purple toad with gold eyes. Its glowing mouth now opens wide only when it is about to spit, on top of the flash it had.
 - The soot puffs have new art, from a painting (roadmap 381): round balls of soot with big amber eyes and two curls of smoke, and they still blink.
 - The burrow mole has new art, from a painting (roadmap 380): it leans out of its heap of earth on pale claws, and opens its mouth wide.
