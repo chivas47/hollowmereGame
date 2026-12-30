@@ -124,6 +124,7 @@ def poses(shape, recipe):
         for x, y in on: q[x - x0, y - y0] = p[x, y]
         for item in recipe.get('small', []):
             spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size, item.get('loose'), item.get('fill'))
+        if recipe.get('trim'): u0, _, u1, _ = fig.getbbox(); fig = fig.crop((u0, 0, u1, fig.height)); x0, x1 = x0 + u0, x0 + u1   # a long tail taken out leaves the body its room
         if len(out) in recipe.get('flip', []): fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = recipe.get('sizes', [1] * 4)[len(out)]
         if k != 1: fig = fig.resize((round(fig.width * k), round(fig.height * k)), Image.NEAREST)
