@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The dust devils have new art, from a painting (roadmap 393): little whirlwinds of sand that lean from side to side as they spin, with a yellow glare.
 - The sand bull has new art, from a painting (roadmap 392): a humped brown bull with pale horns, its head held low.
 - The dune scuttler has new art, from a painting (roadmap 391): a sand-coloured scorpion with a plated back, two claws and its tail curled over it.
 - The scorch rex has new art, from a painting (roadmap 390): a red lizard with a heavy jaw that flies on two burning wings.
