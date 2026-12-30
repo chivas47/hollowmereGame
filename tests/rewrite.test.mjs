@@ -60,3 +60,17 @@ test('a night leaves the places nothing happened in as they were', () => {
   begin(); sleep(); quiet(); sleep();
   for (const id of ['crypt', 'barrow', 'mournfield', 'tangle', 'gloamwood', 'briarwild', 'desert', 'sunvault', 'forest', 'town']) assert.ok(!whole.flat().includes(id), id);
 });
+
+test('a building that moves on its map still lets you out at its door', async () => {   // 369: only the maps named are looked at
+  await import('../src/systems/venues.js');
+  const { VENUES, venueMap, venueFront } = await import('../src/data/venues.js');
+  begin();
+  const [id, V] = Object.entries(VENUES).find(([, v]) => v.map === 'town'), inside = MAPS[venueMap(id)], front = venueFront(V, MAPS.town.grid);
+  const out = () => { const e = Object.values(inside.exits)[0]; return e && [e.x, e.y]; };
+  for (const [ids, heard] of [['town', true], [['farm', 'town'], true], [venueMap(id), true], [undefined, true], ['farm', false]]) {
+    inside.exits = {};
+    emit('world:changed', ids);
+    assert.deepEqual(out(), heard ? front : undefined, String(ids));
+  }
+  emit('world:changed');
+});

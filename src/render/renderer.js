@@ -218,18 +218,33 @@ function patch(e, mapId, season, cells) {
   return true;
 }
 on('tiles:changed', ({ map: mapId, tiles }) => {
-  const map = MAPS[mapId];
   if (job?.map === mapId) { job = null; ahead(); }   // half painted: begun again
   for (const [key, e] of cache) {
     if (e.map !== mapId) continue;
-    if (!(map && key === keyOf(mapId, e.season) && patch(e, mapId, e.season, tiles))) forget(key);   // another look of the map (a floor of another band), or a tree grown or felled
+    e.due = (e.due || []).concat(tiles);
+    if (views().some((v) => v.map === mapId)) fresh(key);
+    else if (!pending) { pending = true; setTimeout(() => whenIdle(drawAhead), SETTLE); }
   }
 });
+
+// 369: the tiles a kept picture has yet to paint again (e.due). Only a map somebody sees is painted at once; the others wait for
+// what frames leave over (drawAhead) or for you to walk in (arrive), as a night changes tiles all over the valley in one
+// frame. Whether the picture is there and up to date; one that cannot be patched is let go.
+function fresh(key) {
+  const e = cache.get(key);
+  if (!e?.due) return !!e;
+  const cells = [...new Map(e.due.map((c) => [c.join(), c])).values()], { w, h } = MAPS[e.map] ? sizeOf(e.map) : { w: 0, h: 0 };
+  e.due = null;
+  // another look of the map (a floor of another band), a tree grown or felled, or so much that painting it whole is quicker
+  if (MAPS[e.map] && key === keyOf(e.map, e.season) && cells.length * 4 <= w * h && patch(e, e.map, e.season, cells)) return true;
+  forget(key);
+  return false;
+}
 
 const keyOf = (mapId, season) => mapId + '-' + season + (MAPS[mapId].theme || '');
 function backgroundOf(mapId, season) {
   const key = keyOf(mapId, season);
-  let e = cache.get(key);
+  const e = fresh(key) && cache.get(key);
   if (e) { cache.delete(key); cache.set(key, e); return e; }   // most recently used
   const other = job?.key === key ? null : job;   // 307: walked in while it was being painted: only the rest of it is left
   if (other || !job) job = begin(mapId, season);
@@ -279,6 +294,8 @@ function drawAhead(ms) {
   pending = false;
   if (!mapNow()) return;
   if (job && job.key !== keyOf(job.map, seasonIn(job.map, today().season))) job = null;   // it looks different by now
+  const late = !job && [...cache].find(([, e]) => e.due);   // 369: one a turn
+  if (late) { fresh(late[0]); pending = true; whenIdle(drawAhead); return; }
   while (!job && queue.length) { const id = queue.shift(), season = seasonIn(id, today().season); if (!cache.has(keyOf(id, season))) job = begin(id, season); }
   if (!job) return;
   const here = keyOf(mapNow(), seasonIn(mapNow(), today().season));
@@ -302,7 +319,7 @@ export function arrive(ms) {
   for (const v of coming ? views() : []) {
     if (coming.ready.has(v.who)) continue;
     const season = seasonIn(v.map, today().season), key = keyOf(v.map, season);
-    if (!cache.has(key)) {
+    if (!fresh(key)) {
       if (job?.key !== key) job = begin(v.map, season);
       if (!work(left())) return false;
       ahead();   // what was being painted when you walked in takes its turn again

@@ -228,6 +228,7 @@ function bag() {
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2><div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${who}${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { size: 'frame', fit: V.tab === 'gear' });
+  $('#bagItems')?.classList.toggle('whole', same);   // 369: drawn again in place, every row at its real height, so the scroll stays where it was
   for (const b of $$('#mbody .bagtabs [aria-pressed="true"], #mbody .bagcats [aria-pressed="true"]')) b.scrollIntoView({ block: 'nearest', inline: 'center' });   // 213: the open one, on a phone's scrolling rows
   if (same) { $('#modal .card').scrollTop = sc; refocus(keys); }   // re-drawing after a click keeps your place
   placeSide();
@@ -250,7 +251,7 @@ on('ui:inventory', () => { if (!bagOpen()) Object.assign(V, { cmp: null, q: '', 
 
 // 312: a full bag's hundred pictures were all drawn as it first opened, half a second on a phone. They are drawn ahead, one
 // at a time in what frames leave over, once the sheets they come from are here.
-function* iconsAhead() { for (const e of bagEntries()) { iconURL(e.id, e.kind); yield; } }
+function* iconsAhead() { for (const [k, n] of Object.entries(TABS)) { tabLabel(k, n); yield; } for (const e of bagEntries()) { iconURL(e.id, e.kind); yield; } }
 let ahead = null;
 function drawAhead(ms) { if (ahead && slice(ahead, ms).done) ahead = null; if (ahead) whenIdle(drawAhead); }
 on('game:loaded', () => whenLoaded(() => { const idle = !ahead; ahead = iconsAhead(); if (idle) whenIdle(drawAhead); }));

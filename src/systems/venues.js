@@ -43,7 +43,10 @@ function setExit(id, at) {
 }
 // Every way out has somewhere to go, even for a game saved (or a faint) inside.
 on('game:loaded', () => Object.keys(VENUES).forEach((id) => setExit(id)));
-on('world:changed', () => Object.keys(VENUES).forEach((id) => setExit(id)));
+on('world:changed', (ids) => {   // 369: of the maps named only, on either side of the door: a night names a dozen, and each looked through every building's map
+  const on = ids == null ? null : new Set([].concat(ids));
+  for (const [id, V] of Object.entries(VENUES)) if (!on || on.has(V.map) || on.has(venueMap(id))) setExit(id);
+});
 
 // The building whose door this tile is, by id.
 // 170: only the door tile itself (data/venues.js venueDoor); the rest of the building is wall, behind it and beside it.

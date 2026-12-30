@@ -4,7 +4,7 @@ import { START, END } from '../core/constants.js';
 import { SANITY } from '../data/sanity.js';
 
 const STAY_BASES = ['-', 'house'];   // outdoors and indoors; caves, the mine and runs reset with the day
-import { emit, changed } from '../core/events.js';
+import { emit, changed, holdChanges } from '../core/events.js';
 import { dateParts } from '../core/time.js';
 import { save } from '../core/state.js';
 import { MAPS } from '../data/maps.js';
@@ -28,6 +28,20 @@ export function sleep(passedOut, { awake = false } = {}) {
   const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';
   const keep = { map: S.map, x: S.x, y: S.y, dir: S.dir, energy: S.energy, hp: S.hp };
 
+  // 369: a dozen systems say something changed in one night; the HUD and the journal hear it once, before the save.
+  holdChanges(() => { turn(S, before, report, { awake, passedOut, keep }); changed(); });
+
+  if (!stay) {
+    const bed = !passedOut && !awake && MAPS[keep.map]?.bed, id = bed ? keep.map : 'house', sp = bed || MAPS.house.spawn;   // you wake by the bed you lay down in (274: a map's `bed`, the island's hammock)
+    placePlayer(id, sp.x, sp.y, sp.dir);
+    save({ night: true });
+    emit('map:changed', id);
+  } else save({ night: true });
+  changed();
+  emit('day:report', report);
+}
+// The night itself: the day that ends, the date, the day that begins.
+function turn(S, before, report, { awake, passedOut, keep }) {
   emit('day:closing', report);   // 142: the day as played, before the night changes anything (systems/recap.js)
   emit('day:end', report);
   S.day++; S.time = START;
@@ -40,14 +54,4 @@ export function sleep(passedOut, { awake = false } = {}) {
   emit('day:start', report);
   for (const p of clear) stepAside(p);
   if (awake) { S.energy = keep.energy; S.hp = Math.min(keep.hp, S.maxHp); }   // day:start listeners top these up after a sleep
-
-  if (stay) save({ night: true });
-  else {
-    const bed = !passedOut && !awake && MAPS[keep.map]?.bed, id = bed ? keep.map : 'house', sp = bed || MAPS.house.spawn;   // you wake by the bed you lay down in (274: a map's `bed`, the island's hammock)
-    placePlayer(id, sp.x, sp.y, sp.dir);
-    save({ night: true });
-    emit('map:changed', id);
-  }
-  changed();
-  emit('day:report', report);
 }
