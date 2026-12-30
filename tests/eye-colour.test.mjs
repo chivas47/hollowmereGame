@@ -3,13 +3,12 @@
 // brows"). Read from the built sheet (tools/sprites/person_full.py).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { png } from './png.mjs';
+import { bandArt } from './personArt.mjs';
 import { PERSON3 as P } from '../src/data/personSheet3.js';
 
-const pages = P.pages.map((n) => png(`assets/sprites/${n}.png`));
 // The eye band's pixels in a view's standing frame, as [x, y] from the frame's top left.
 function eyePixels(style, view) {
-  const i = P.layers.indexOf(`eyes:${style}|eye`), { w, px } = pages[Math.floor(i / P.pageBands)], y0 = (i % P.pageBands) * P.h;
+  const i = P.layers.indexOf(`eyes:${style}|eye`), { w, px } = bandArt(i), y0 = 0;
   const col = P.dirs[view] * P.steps, out = [];
   for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (px[((y0 + y) * w + col * P.w + x) * 4 + 3]) out.push([x, y]);
   return out;
@@ -17,7 +16,7 @@ function eyePixels(style, view) {
 
 // 188: one pixel of each 2 x 2 iris is its glint, drawn white whatever the colour, so an iris is three tones and a light.
 const toneAt = (band, view, x, y) => {
-  const i = P.layers.indexOf(band), { w, px } = pages[Math.floor(i / P.pageBands)], o = (((i % P.pageBands) * P.h + y) * w + P.dirs[view] * P.steps * P.w + x) * 4;
+  const i = P.layers.indexOf(band), { w, px } = bandArt(i), o = (y * w + P.dirs[view] * P.steps * P.w + x) * 4;
   return px[o + 3] ? px[o] : null;
 };
 test('188: round eyes have depth: a dark pupil over the colour picked and a lighter tone, with a white glint, in a 2 x 2', () => {
@@ -63,7 +62,7 @@ for (const style of ['bright', 'wide', 'lashes']) test(`327: ${style} eyes are o
     const out = new Set();
     P.layers.forEach((band, i) => {
       if (!band.startsWith(`eyes:${style}|`)) return;
-      const { w, px } = pages[Math.floor(i / P.pageBands)], y0 = (i % P.pageBands) * P.h, x0 = P.dirs[view] * P.steps * P.w;
+      const { w, px } = bandArt(i), y0 = 0, x0 = P.dirs[view] * P.steps * P.w;
       for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (px[((y0 + y) * w + x0 + x) * 4 + 3]) out.add(`${x},${y}`);
     });
     return [...out].map((q) => q.split(',').map(Number));

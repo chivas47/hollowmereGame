@@ -24,7 +24,7 @@
 # Hair and beards (183d) follow the head the same way. 183e: hats, extras, jewels, the satchel, outfits, the child and
 # the body types come from tools/sprites/person3_worn.py. 183f: the idle poses from art/person3/poses.png (their own
 # columns after the seated ones; a raised arm's part above the collar is the reach part, drawn over the head).
-import colorsys, hashlib, json, os, sys
+import glob, colorsys, hashlib, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
@@ -334,7 +334,27 @@ def raise_typed(px, t, lines, view, WORN):
         return {(x - out if x < CX else x + out, y): v for (x, y), v in px.items()}
     return WORN.typed(px, t, lines, view, False)
 
-PAGE = 128   # 183f: bands per page of the sheet (128 x 32 = 4096 px)
+PAGE_H = 2048   # 370: the tallest a page of the sheet gets
+
+def cut_of(cells):
+    """(w, h, left, top): the one box, the same in every frame, that holds all a band draws"""
+    xs = [x for px in cells.values() for x, _ in px]; ys = [y for px in cells.values() for _, y in px]
+    return max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, min(xs), min(ys)
+
+def fit(boxes, columns):
+    """370: where each band goes, its frames side by side: [page, x, y, w, h, left, top], and each page's height.
+    Tallest first, on shelves W * columns wide; a band goes on the first shelf of room."""
+    shelves, cuts, heights = [], [None] * len(boxes), []
+    for n in sorted(range(len(boxes)), key=lambda n: (-boxes[n][1], -boxes[n][0], n)):
+        w, h, left, top = boxes[n]
+        shelf = next((s for s in shelves if s['used'] + w <= W), None)
+        if not shelf:
+            if not heights or heights[-1] + h > PAGE_H: heights.append(0)
+            shelf = {'page': len(heights) - 1, 'y': heights[-1], 'used': 0}
+            shelves.append(shelf); heights[-1] += h
+        cuts[n] = [shelf['page'], shelf['used'] * columns, shelf['y'], w, h, left, top]
+        shelf['used'] += w
+    return cuts, heights
 
 def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     body, faces = Image.open(os.path.join(ART, 'body.png')), Image.open(os.path.join(ART, 'faces.png'))
@@ -524,13 +544,22 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     for n, band in enumerate(order):
         for column, px in bands[band].items():
             for (x, y), c in px.items(): img.putpixel((column * W + x, n * H + y), c)
-    # 183f: saved in pages of PAGE bands (person3-0.png, person3-1.png, ...), each at most 4096 px tall, so no single
+    # 370: each band is saved cut to what it draws (nearly all of a 24 x 32 frame is empty) and the bands are fitted together
+    # in pages (person3-0.png, ...) at most PAGE_H tall; the layout's cuts say where each went. 183f: pages, so no single
     # image passes a phone's texture or decode limits; render/sheets.js loads them as one sheet.
+    cuts, heights = fit([cut_of(bands[band]) for band in order], columns)
     pages, sha = [], hashlib.sha1()
-    for p in range(0, len(order), PAGE):
-        name = f'{path[:-4]}-{p // PAGE}.png'
-        img.crop((0, p * H, img.width, min(len(order), p + PAGE) * H)).save(name, optimize=True)
+    for p, tall in enumerate(heights):
+        page = Image.new('RGBA', (W * columns, tall), (0, 0, 0, 0))
+        for n, (on, x, y, w, h, left, top) in enumerate(cuts):
+            if on != p: continue
+            for c in range(columns):
+                page.paste(img.crop((c * W + left, n * H + top, c * W + left + w, n * H + top + h)), (x + c * w, y))
+        name = f'{path[:-4]}-{p}.png'
+        page.save(name, optimize=True)
         sha.update(open(name, 'rb').read()); pages.append(os.path.basename(name)[:-4])
+    for old in glob.glob(f'{path[:-4]}-*.png'):   # a page no longer needed
+        if os.path.basename(old)[:-4] not in pages: os.remove(old)
     rev = sha.hexdigest()[:8]
     stand_col = {view: col(v, 0) for v, view in enumerate(VIEWS)}
     hands = {view: [hand_points(fr[view][c][0], view in ('left', 'right')) for c in range(STEPS)] for view in VIEWS}
@@ -557,7 +586,7 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
     A['crowns']['head'] = min(y for (x, y) in fr['down'][0][0]) - H   # the head itself, bald or under thin hair
     kinds = {}
     for kind, style in FACES: kinds.setdefault(kind, []).append(style)
-    data = {'sheet': 'person3', 'rev': rev, 'pages': pages, 'pageBands': PAGE, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],
+    data = {'sheet': 'person3', 'rev': rev, 'pages': pages, 'w': W, 'h': H, 'columns': columns, 'origin': [-CX, -H],
             'dirs': {'down': 0, 'up': 1, 'left': 2, 'right': 3}, 'full': True, 'faceOver': True,
             'seated': {view: col(v, STEPS) for v, view in enumerate(VIEWS)},
             'poses': {p: {view: pose_col(p, v) for v, view in enumerate(VIEWS)} for p in POSES},   # 183f
@@ -571,7 +600,8 @@ def build(path='assets/sprites/person3.png', js='src/data/personSheet3.js'):
             'bodies': {'adult': {'dy': 0, 'bob': True}, 'child': {'dy': WORN.CHILD.CHILD_DY, 'bob': False},
                        **{t: {'dy': {'tall': -2, 'petite': 2}.get(t, 0), 'bob': True, 'poseHands': {'umbrella': type_umbrella(t)}} for t in TYPES}},
             'hands': {'adult': hands, **body_hands},
-            'layers': order}
+            'layers': order,
+            'cuts': cuts}   # 370
     with open(js, 'w') as f:
         f.write('// Generated by tools/sprites/person_full.py (do not edit by hand): the layout of assets/sprites/person3-*.png (pages of one sheet).\n')
         f.write('// Full-colour art (183b): bands hold greys recoloured by gradient map (render/ramp.js), the ink layer as drawn.\n')

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PERSON as drawn } from '../src/data/person.js';
 import { CLOTHES } from '../src/data/clothing.js';
+import { bandArt } from './personArt.mjs';
 import { PERSON3 } from '../src/data/personSheet3.js';
 import { SHEETS_IDLE } from '../src/data/sprites.js';
 import { drawnPart, headParts, lookOf, EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, HAIR_STYLES, BEARDS, OUTFITS, EXTRAS, EARRINGS, NECKLACES, BODY_TYPES } from '../src/data/people.js';
@@ -155,31 +156,11 @@ test('185b: pale skin does not shade to red; darker skins unchanged', () => {
 });
 
 // 188: the walk. A small PNG reader, so the sheet's own pixels are checked, not its layout alone.
-import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
-function pixelsOf(path) {   // { alpha, tone }, each (x, y) => of a non-interlaced 8-bit PNG (RGBA, grey + alpha or palette)
-  const b = readFileSync(path), idat = []; let w, h, type, trns = null;
-  for (let o = 8; o < b.length;) {
-    const n = b.readUInt32BE(o), k = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n);
-    if (k === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); assert.equal(d[8], 8); type = d[9]; }
-    if (k === 'tRNS') trns = d;
-    if (k === 'IDAT') idat.push(d);
-    o += n + 12;
-  }
-  const bpp = { 6: 4, 4: 2, 3: 1 }[type], raw = inflateSync(Buffer.concat(idat)), stride = w * bpp, px = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) for (let i = 0; i < stride; i++) {
-    const f = raw[y * (stride + 1)], v = raw[y * (stride + 1) + 1 + i], a = i >= bpp ? px[y * stride + i - bpp] : 0, u = y ? px[(y - 1) * stride + i] : 0, c = y && i >= bpp ? px[(y - 1) * stride + i - bpp] : 0;
-    const p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c);
-    px[y * stride + i] = v + [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f];
-  }
-  const at = (x, y) => y * stride + x * bpp;
-  return { alpha: (x, y) => (type === 3 ? trns?.[px[at(x, y)]] ?? 255 : px[at(x, y) + bpp - 1]), tone: (x, y) => px[at(x, y)] };   // tone: the first channel, or the palette's index
-}
-const page0 = pixelsOf('assets/sprites/person3-0.png');
 function drawnAt(band, dir, step) {   // [x, y, tone] of every pixel a band draws in a frame
   const n = PERSON3.layers.indexOf(band), col = PERSON3.dirs[dir] * PERSON3.steps + step, out = [];
-  assert.ok(n >= 0 && n < PERSON3.pageBands, band);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 24; x++) if (page0.alpha(col * 24 + x, n * 32 + y)) out.push([x, y, page0.tone(col * 24 + x, n * 32 + y)]);
+  assert.ok(n >= 0, band);
+  const { w, px } = bandArt(n);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 24; x++) { const i = (y * w + col * 24 + x) * 4; if (px[i + 3]) out.push([x, y, px[i]]); }
   return out;
 }
 

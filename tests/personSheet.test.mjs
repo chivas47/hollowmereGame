@@ -4,18 +4,28 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { uncut } from '../src/render/bands.js';
 import { PERSON3 as PERSON } from '../src/data/personSheet3.js';
 
-// 183f: in pages of PERSON.pageBands bands, so no image is over 4096 px tall.
 const pages = PERSON.pages.map((p) => readFileSync(new URL(`../assets/sprites/${p}.png`, import.meta.url)));
 
-test('the pages are the size the layout expects, none over 4096 px', () => {
-  assert.equal(pages.length, Math.ceil(PERSON.layers.length / PERSON.pageBands));
-  pages.forEach((png, i) => {
-    assert.equal(png.readUInt32BE(16), PERSON.w * PERSON.columns, 'width: walk frames, seated and poses');
-    assert.equal(png.readUInt32BE(20), PERSON.h * Math.min(PERSON.pageBands, PERSON.layers.length - i * PERSON.pageBands), `page ${i}: one band per layer`);
-    assert.ok(png.readUInt32BE(20) <= 4096);
+// 370: the sheet decoded to 139 MB, nearly all of it empty frame; cut to what is drawn it is a fifth of that.
+test('the pages are small enough for a phone, and every band is on one, clear of the others', () => {
+  const size = pages.map((b) => [b.readUInt32BE(16), b.readUInt32BE(20)]);
+  assert.ok(size.every(([w, h]) => w <= 4096 && h <= 4096), 'none over 4096 px');
+  assert.ok(size.reduce((n, [w, h]) => n + w * h * 4, 0) < 40e6, 'under 40 MB decoded');
+  assert.equal(PERSON.cuts.length, PERSON.layers.length);
+  const used = size.map(([w, h]) => new Uint8Array(w * h));
+  PERSON.cuts.forEach(([page, x, y, w, h, left, top], n) => {
+    assert.ok(left >= 0 && top >= 0 && left + w <= PERSON.w && top + h <= PERSON.h, `${PERSON.layers[n]} fits its frame`);
+    const [W, H] = size[page], across = w * PERSON.columns;
+    assert.ok(x + across <= W && y + h <= H, `${PERSON.layers[n]} is on its page`);
+    for (let r = y; r < y + h; r++) { assert.equal(used[page].subarray(r * W + x, r * W + x + across).indexOf(1), -1, `${PERSON.layers[n]} overlaps`); used[page].fill(1, r * W + x, r * W + x + across); }
   });
+});
+test('a band cut out of the sheet goes back where it stands in its frames', () => {   // frames 4 wide, 3 of them; the cut 2 x 2 at 1, 1
+  const got = uncut({ at: Uint32Array.of(0, 3, 7, 11), px: null }, 3, 4, [2, 1, 1]);
+  assert.deepEqual([...got.at], [12 + 1, 12 + 4 + 2, 24 + 2, 24 + 8 + 2]);
 });
 
 test('the layout names the pages it was built with', () => {

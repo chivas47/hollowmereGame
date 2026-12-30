@@ -10,7 +10,7 @@ import { ramp, toneOf, gradient } from './ramp.js';
 import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_SHEET } from '../data/monsterSheet.js';
 import { GUARDIAN_SHEET, STATUE_SHEET } from '../data/guardianSheet.js';
 import { BUILDING_REVS } from '../data/buildings.js';
-import { unpack, unpackAhead, compose, plain } from './bands.js';
+import { unpack, uncut, unpackAhead, compose, plain } from './bands.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
 const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
@@ -65,42 +65,48 @@ function bandCanvas(w, h) {
 }
 const hasImage = typeof Image !== 'undefined';
 
-// 183f: a sheet saved in pages (PERSON.pages, PERSON.pageBands bands each): every page loads, and the sheet is ready
-// when all have. s.pages holds their images; band() finds the page and row of a band.
-const PAGED = PERSON.pages ? { [PERSON.sheet]: { pages: PERSON.pages, bands: PERSON.pageBands, total: PERSON.layers.length, w: PERSON.w * PERSON.columns, h: PERSON.h } } : {};
+// 183f: a sheet saved in pages (PERSON.pages): every page loads, and the sheet is ready when all have. 370: each band on
+// them is cut to what it draws (PERSON.cuts: [page, x, y, w, h, left, top]); bandPixels() puts it back in its frames. s.img
+// has the size of the bands put back, not a picture; s.pages the page images, let go of once every band is read.
+const PAGED = PERSON.pages ? { [PERSON.sheet]: { pages: PERSON.pages, cuts: PERSON.cuts, w: PERSON.w * PERSON.columns, h: PERSON.h, columns: PERSON.columns, frame: PERSON.w } } : {};
 function pagedSheet(name, s) {
   const P = PAGED[name];
+  const on = P.pages.map(() => []);   // each page's bands
+  P.cuts.forEach(([page], n) => on[page].push(n));
   let left = P.pages.length;
   s.pages = P.pages.map((file, i) => {
-    const img = new Image(), rows = Math.min(P.bands, P.total - i * P.bands) * P.h;
+    const img = new Image(), rows = Math.max(...on[i].map((n) => P.cuts[n][2] + P.cuts[n][4]));
     img.onload = () => {
       if (img.width !== P.w || img.height !== rows) return console.warn(`Sprite sheet ${file} is ${img.width} x ${img.height}, not ${P.w} x ${rows}; using code art.`);
       if (--left > 0) return;
       s.ok = true; listeners.forEach((fn) => fn(name));
-      unpackAhead(s.pages, (p) => Math.min(P.bands, P.total - p * P.bands), (from, p, k) => bandPixels(name, p * P.bands + k, P.h, from));   // 307
+      unpackAhead(s.pages, on, (from, n) => bandPixels(name, n, from)).then(() => { s.pages = null; });   // 307
     };
     img.onerror = () => console.warn(`Sprite sheet ${file} failed to load; using code art.`);
     img.src = `assets/sprites/${file}.png?v=${PERSON.rev}`;
     return img;
   });
-  s.img = s.pages[0];
+  s.img = { width: P.w, height: P.h * P.cuts.length };
   return s;
 }
-// The image a band of a sheet is on, and its top row there (a paged sheet's band on its page).
-export function band(name, index, size) {
-  const s = sheet(name), P = PAGED[name];
-  if (!P) return [s.img, index * size];
-  return [s.pages[Math.floor(index / P.bands)], (index % P.bands) * size];
-}
-
 // 307: a paged sheet's band as the pixels it has (render/bands.js), read the first time it is wanted. from: its page, decoded.
-function bandPixels(name, index, size, from = null) {
+function bandPixels(name, index, from = null) {
   const s = sheet(name), known = (s.bands ||= []);
   if (known[index]) return known[index];
-  const [img, sy] = band(name, index, size), w = s.img.width, t = bandCanvas(w, size);
-  t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, w, size);
-  t.drawImage(from || img, 0, sy, w, size, 0, 0, w, size);
-  return (known[index] = unpack(t.getImageData(0, 0, w, size).data));
+  const P = PAGED[name], [page, x, y, w, h, left, top] = P.cuts[index], across = w * P.columns, t = bandCanvas(P.w, P.h);
+  t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, across, h);
+  t.drawImage(from || s.pages[page], x, y, across, h, 0, 0, across, h);
+  return (known[index] = uncut(unpack(t.getImageData(0, 0, across, h).data), P.columns, P.frame, [w, left, top]));
+}
+// A band alone, uncoloured, as a picture to draw from: [image, its top row there].
+function band(name, index, size) {
+  const s = sheet(name);
+  if (!PAGED[name]) return [s.img, index * size];
+  const cv = document.createElement('canvas'), whole = new ImageData(PAGED[name].w, size);
+  cv.width = whole.width; cv.height = size;
+  compose(whole.data, cv.width, [[index, null, null]], (n) => bandPixels(name, n));
+  cv.getContext('2d').putImageData(whole, 0, 0);
+  return [cv, 0];
 }
 const places = new Map();   // a sheet's layer names -> where each is in the list
 const placeOf = (names, layer) => { let m = places.get(names); if (!m) places.set(names, (m = new Map(names.map((n, i) => [n, i])))); return m.get(layer); };
@@ -193,7 +199,7 @@ export function tinted(name, layerNames, layers, size) {
   cv = document.createElement('canvas'); cv.width = img.width; cv.height = size;
   if (PAGED[name] && FULL.has(name) && plain(layers)) {   // 307: put together from pixel lists
     const whole = new ImageData(cv.width, size);
-    compose(whole.data, cv.width, layers, (l) => bandPixels(name, placeOf(layerNames, l), size), (l) => SOFT.test(l));
+    compose(whole.data, cv.width, layers, (l) => bandPixels(name, placeOf(layerNames, l)), (l) => SOFT.test(l));
     cv.getContext('2d').putImageData(whole, 0, 0);
     return keepTint(key, cv);
   }
