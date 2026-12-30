@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The shellback has new art, from a painting (roadmap 385): an old tortoise with plates on its shell, and four legs that walk.
 - The lantern wisp has new art, partly from a painting (roadmap 384): the same drop of light with its golden glow, now with a flame that sways and a blue edge.
 - The moss slime has new art, from a painting (roadmap 383): a green slime under a thick cap of moss.
 - The hollow spitter has new art, from a painting (roadmap 382): a squat purple toad with gold eyes. Its glowing mouth now opens wide only when it is about to spit, on top of the flash it had.
