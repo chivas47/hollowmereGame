@@ -58,12 +58,44 @@ def begin(shape, picture):
     else:
         with open(path) as f: recipe = json.load(f)
     os.makedirs(SOURCE, exist_ok=True); kept = f'{SOURCE}/{shape}{end}'
-    if os.path.abspath(picture) != os.path.abspath(kept): shutil.copyfile(picture, kept)
     old = recipe.get('picture')
+    if 'small' in recipe and old and os.path.exists(f'{SOURCE}/{old}'):   # places on the painting before it: on another they are anywhere
+        with open(f'{SOURCE}/{old}', 'rb') as a, open(picture, 'rb') as b: same = a.read() == b.read()
+        if not same: del recipe['small']; say(shape, 'another painting, so the "small" details of the one before are out of its recipe: place them again on this one')
+    if os.path.abspath(picture) != os.path.abspath(kept): shutil.copyfile(picture, kept)
     if old and old != f'{shape}{end}' and os.path.exists(f'{SOURCE}/{old}'): os.remove(f'{SOURCE}/{old}')
     recipe = {**recipe, 'picture': f'{shape}{end}', 'backdrop': back}
     with open(path, 'w') as f: json.dump({k: recipe[k] for k in sorted(recipe, key=lambda k: (k != 'picture', k))}, f, indent=1); f.write('\n')
     return new
+
+def spots(shape, item, i):
+    """Where a small detail stands in pose i: [[x, y], ...], px of the painting."""
+    if i >= len(item['at']): raise ArtError(f'{shape}: a "small" detail says where it stands in {len(item["at"])} poses, and there are more ([] for one without it)')
+    return item['at'][i]
+
+def within(shape, spot, box, n):
+    for x, y in spot:
+        if not (box[0] <= x < box[2] and box[1] <= y < box[3]): raise ArtError(f'{shape}: a "small" detail at {x}, {y} is not on the pose {PLACES[n]}')
+
+def wiped(q, spot, wide, x0, y0, size):
+    """Takes a detail too fine to shrink out of the painting, so that none of it is left under the one drawn in game px: the
+    box round it (wide: [across, down]) takes the colour most of its border has."""
+    for x, y in spot:
+        a, b = round(x - x0 - wide[0] / 2), round(y - y0 - wide[1] / 2); c, d = a + wide[0], b + wide[1]; on = lambda u, v: 0 <= u < size[0] and 0 <= v < size[1] and q[u, v][3]
+        border = [q[u, v] for u in range(a - 2, c + 2) for v in range(b - 2, d + 2) if not (a <= u < c and b <= v < d) and on(u, v)]
+        fill = max(set(border), key=border.count)
+        for u in range(a, c):
+            for v in range(b, d):
+                if on(u, v): q[u, v] = fill
+
+def detailed(frame, items, line):
+    """The details drawn in game px, each with its middle on its spot, on the body only. "line" is the outline's colour."""
+    for item, x, y in items:
+        rows = item['pixels']; x0, y0 = math.floor(x - len(rows[0]) / 2 + 0.5), math.floor(y - len(rows) / 2 + 0.5)
+        for v, row in enumerate(rows):
+            for u, ch in enumerate(row):
+                if ch in item['colours'] and (x0 + u, y0 + v) in frame: frame[x0 + u, y0 + v] = line if item['colours'][ch] == 'line' else rgb(item['colours'][ch])
+    return frame
 
 def poses(shape, recipe):
     """The figures of the painting, cut out, in the order they are played."""
@@ -88,11 +120,14 @@ def poses(shape, recipe):
         on = [q for g in parts[n] if g is parts[n][0] or any((x // 8, y // 8) in near for x, y in g) for q in g]
         xs, ys = zip(*on); x0, y0, x1, y1 = min(xs), min(ys), max(xs) + 1, max(ys) + 1
         if x0 < 2 or y0 < 2 or x1 > img.width - 2 or y1 > img.height - 2: say(shape, f'the pose {PLACES[n]} runs off the picture: part of it is missing')
-        fig = Image.new('RGBA', (x1 - x0, y1 - y0), (0, 0, 0, 0)); q = fig.load()
+        fig = Image.new('RGBA', (x1 - x0, y1 - y0), (0, 0, 0, 0)); q = fig.load(); i = len(out)
         for x, y in on: q[x - x0, y - y0] = p[x, y]
+        for item in recipe.get('small', []):
+            spot = spots(shape, item, i); within(shape, spot, (x0, y0, x1, y1), n); wiped(q, spot, item['clear'], x0, y0, fig.size)
         if len(out) in recipe.get('flip', []): fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = recipe.get('sizes', [1] * 4)[len(out)]
         if k != 1: fig = fig.resize((round(fig.width * k), round(fig.height * k)), Image.NEAREST)
+        fig.info['at'] = lambda x, y, x0=x0, w=x1 - x0, y0=y0, k=k, turned=i in recipe.get('flip', []): ((w - (x - x0) if turned else x - x0) * k, (y - y0) * k)   # a spot of the painting, on the figure
         out.append(fig)
     area = [sum(f.getchannel('A').histogram()[1:]) for f in out]
     for i, a in enumerate(area):
@@ -149,9 +184,10 @@ def filled(body):
     gaps = {(x + u, y + v) for x, y in body for u, v in BESIDE} - set(body); beside = lambda x, y: [body[x + u, y + v] for u, v in BESIDE if (x + u, y + v) in body]
     return {**body, **{q: sorted(beside(*q), key=light)[1] for q in gaps if len(beside(*q)) == 4}}
 
-def outlined(body, line, rim):
+def outlined(body, line, rim, closed=False):
     """One line round it, a pixel thick, in the dark of what it goes round, or in the one colour rim. A bright part that
-    reaches the edge (a tusk, a horn, a flame) keeps its own colour, and so does what is too thin to have an inside."""
+    reaches the edge (a tusk, a horn, a flame) keeps its own colour, and so does what is too thin to have an inside.
+    closed: the line goes all the way round, over a light rim painted just inside it too."""
     edge = {(x, y) for x, y in body if any((x + u, y + v) not in body for u, v in BESIDE)}; out = dict(body)
     for x, y in edge:
         inner = [body[x + u, y + v] for u in (-1, 0, 1) for v in (-1, 0, 1) if (x + u, y + v) in body and (x + u, y + v) not in edge]; c = body[x, y]
@@ -159,7 +195,7 @@ def outlined(body, line, rim):
             if light(c) < 45 and rim: out[x, y] = rim
             continue
         near = sorted(inner, key=light)[len(inner) // 2]
-        if light(c) > light(near) + 28 and sum(abs(a - b) for a, b in zip(c, near)) > 110: continue
+        if not closed and light(c) > light(near) + 28 and sum(abs(a - b) for a, b in zip(c, near)) > 110: continue
         out[x, y] = rim or tuple(round(v * min(line, DEEP / max(1, light(near)))) for v in near)
     return out
 
@@ -189,15 +225,18 @@ def fit(shape):
         for i, v in zip(n.tobytes(), a.tobytes()):
             if v: used[i] += 1
     weight = [(sum(used) / u) ** recipe.get('rare', 0.2) if u else 0 for u in used]   # an eye or a tooth is small and matters more than its size
-    frames = []
-    for (x, y), n, a in zip(at, nums, clear):   # nudged by less than a game pixel to where the painting's own pixels fall on the game's
+    frames, small = [], []; still = [[0, 0]] * len(figs)
+    for (x, y), n, a, fig, i in zip(at, nums, clear, figs, range(S)):   # nudged by less than a game pixel to where the painting's own pixels fall on the game's
         nudges = [(u * size / 5, v * size / 5) for u in (-2, -1, 0, 1, 2) for v in ((-2, -1, 0, 1, 2) if air else (0,))]
-        votes = max((voted(n, a, left - x + u, top - y + v, size, weight) for u, v in nudges), key=lambda r: r[1])[0]
+        (votes, _), u, v = max(((voted(n, a, left - x + u, top - y + v, size, weight), u, v) for u, v in nudges), key=lambda r: r[0][1])
+        small.append([(item, (fx - (left - x + u)) / size + item.get('by', still)[i][0], (fy - (top - y + v)) / size + item.get('by', still)[i][1]) for item in recipe.get('small', []) for fx, fy in (fig.info['at'](*q) for q in spots(shape, item, i))])
         body = {q: table[c] for q, c in votes.items()}; frames.append(filled({q: body[q] for q in groups(body)[0]}))
     if not recipe.get('tinted'):
         rim = rgb(recipe['line']) if 'line' in recipe else None
-        frames = [outlined(f, 0.36, rim) for f in frames]
-    else: frames = recolourable([outlined(f, 0.3, None) for f in frames])
+        frames = [outlined(f, 0.36, rim, recipe.get('closed')) for f in frames]
+    else: frames = recolourable([outlined(f, 0.3, None, True) for f in frames])
+    dark = rgb(recipe['line']) if 'line' in recipe else min((c for f in frames for q, c in f.items() if any((q[0] + u, q[1] + v) not in f for u, v in BESIDE)), key=light)
+    frames = [detailed(f, items, dark) for f, items in zip(frames, small)]
     strip = Image.new('RGBA', (S * len(frames), S), (0, 0, 0, 0))
     for i, f in enumerate(frames):
         for (x, y), c in f.items(): strip.putpixel((i * S + x, y), tuple(c[:3]) + (255,))
