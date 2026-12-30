@@ -1,0 +1,18 @@
+{
+ "picture": "ram.png",
+ "backdrop": "magenta",
+ "big": 17.8,
+ "colours": 20,
+ "foot": 24,
+ "grid": [2, 2],
+ "closed": true,
+ "trim": true,
+ "small": [
+  {"loose": true, "pixels": ["..dnnnfbbbbbbnnnd...", ".dnnnddffddffdnnnd..", ".dnnd..dffdffd.dnnd.", "dnnd....dd.dd...dnnd", "ddd..............ddd"], "colours": {"b": "#726960", "d": "#2e2722", "f": "#645b54", "n": "#9b9289"}, "clear": [392, 84], "at": [[[293, 316]], [], [], []], "by": [[1, -1], [1, -1], [1, -1], [1, -1]]},
+  {"loose": true, "pixels": ["..dnnnfbbbbbnnnfd...", "..dnnndffdddnnndffd.", "..ddnndffd.ddnndffd.", "...dnnddd...dnnddd..", "...dddd.....dddd...."], "colours": {"b": "#726960", "d": "#2e2722", "f": "#645b54", "n": "#9b9289"}, "clear": [330, 84], "at": [[], [[975, 316]], [], []], "by": [[1, -1], [1, -1], [1, -1], [1, -1]]},
+  {"loose": true, "pixels": ["..dnnnnbbbbbnnnnd...", ".dffdnnnddddnnndffd.", "dffd.dnnd..dnnd.dffd", "ddd...dnnd.dnnd..ddd", "......dddd.dddd....."], "colours": {"b": "#726960", "d": "#2e2722", "f": "#645b54", "n": "#9b9289"}, "clear": [392, 84], "at": [[], [], [[293, 694]], []], "by": [[1, -1], [1, -1], [1, -1], [1, -1]]},
+  {"loose": true, "pixels": ["..dnnnfbbbbbnnnfd...", "..dnnndffdddnnndffd.", "..ddnndffd.ddnndffd.", "...dnnddd...dnnddd..", "...dddd.....dddd...."], "colours": {"b": "#726960", "d": "#2e2722", "f": "#645b54", "n": "#9b9289"}, "clear": [330, 84], "at": [[], [], [], [[975, 694]]], "by": [[1, -1], [1, -1], [1, -1], [1, -1]]},
+  {"pixels": ["k..", "kk.", ".k.", "..k"], "colours": {"k": "#2a211d"}, "clear": [36, 76], "at": [[[270, 132]], [[930, 132]], [[270, 510]], [[930, 510]]]},
+  {"loose": true, "pixels": ["..dddddd....", ".dHHHHHddd..", "dHHhhhHHdHd.", "dHhdddhHnnd.", "dHhdlsnnnnnd", "dHHdsnwknnld", ".dHHHhkknnld", "..dhhdnnnnld", "...ddsnnnkd.", ".....ddnnnd.", "......dddd.."], "colours": {"H": "#d3b685", "d": "#2e2722", "h": "#a98c5f", "k": "#2a211d", "l": "#bdb5aa", "n": "#9b9289", "s": "#7c736b", "w": "#fff6e0"}, "clear": [2, 2], "at": [[[473, 162]], [[1145, 162]], [[473, 540]], [[1145, 540]]]}
+ ]
+}
