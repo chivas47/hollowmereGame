@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The sand spitter has new art, from a painting (roadmap 394): a spiny sand worm in its mound. It rears up with its mouth wide open only when it is about to spit.
 - The dust devils have new art, from a painting (roadmap 393): little whirlwinds of sand that lean from side to side as they spin, with a yellow glare.
 - The sand bull has new art, from a painting (roadmap 392): a humped brown bull with pale horns, its head held low.
 - The dune scuttler has new art, from a painting (roadmap 391): a sand-coloured scorpion with a plated back, two claws and its tail curled over it.
