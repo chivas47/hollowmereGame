@@ -7,7 +7,8 @@ import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { CROPS, cropStage, seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
-import { drawSoil, drawCrop } from '../render/sprites.js';
+import { drawSoil, drawCrop, drawStillCrop, cropGlint } from '../render/sprites.js';
+import { keptRow } from '../render/stamp.js';
 import { drawSoilBed } from '../render/soilBed.js';
 import { DIRS } from '../core/constants.js';
 import { tier } from '../data/upgrades.js';
@@ -166,17 +167,39 @@ addLayer(10, (c) => {
 // sorted with everyone. One tall enough to hide a farmer (HIDES px) goes see-through while they are behind it.
 const LOW = new Set(['seed', 'sprout']), FOOT = 13, HIDES = 17;
 const cropTall = (crop) => CROP_SIZES[crop.type]?.[CROPS_SHEET.cols[cropStage(crop)]] ?? 14;
+// 367: the standing crops of each row in view, the whole row across the map: y -> [{ x, crop }], left to right.
+const cropRows = perView(() => {
+  const rows = new Map(), soil = soilOf(mapNow()), v = visible();
+  for (const k in soil) {
+    const { crop } = soil[k];
+    if (!crop || LOW.has(cropStage(crop))) continue;
+    const [x, y] = tileOfKey(k);
+    if (y * T < v.y - T || y * T > v.y + v.h + T) continue;
+    if (rows.has(y)) rows.get(y).push({ x, crop }); else rows.set(y, [{ x, crop }]);
+  }
+  for (const row of rows.values()) row.sort((a, b) => a.x - b.x);
+  return rows;
+});
+// 367: a row is one picture (render/stamp.js keptRow), but for a crop that is see-through or perking up just now.
 addEntities(() => {
-  const map = mapNow(), soil = soilOf(map), out = [];
-  if (!soil) return out;
+  const map = mapNow(), out = [];
+  if (!soilOf(map)) return out;
   const v = visible(), who = views().filter((w) => w.map === map).map((w) => w.farmer);
-  for (const { x, y, s } of soilHere()) {
-    if (!s.crop || LOW.has(cropStage(s.crop))) continue;
-    const X = x * T, Y = y * T;
-    if (X < v.x - T || X > v.x + v.w || Y < v.y - T || Y > v.y + v.h + T) continue;
-    const y0 = Y + FOOT, tall = cropTall(s.crop);
-    const hid = tall >= HIDES && who.some((f) => Math.abs(f.x - X - 8) < 13 && f.y < y0 && f.y > y0 - tall);
-    out.push({ y: y0, draw: (c) => { const a = c.globalAlpha; if (hid) c.globalAlpha = a * SEE_THROUGH; drawCrop(c, X, Y - perkLift(map, x, y), s.crop); c.globalAlpha = a; } });
+  for (const [y, row] of cropRows()) {
+    const Y = y * T, y0 = Y + FOOT, shows = row.filter(({ x }) => x * T >= v.x - T && x * T <= v.x + v.w);
+    if (!shows.length) continue;
+    out.push({ y: y0, draw: (c) => {
+      const apart = [];
+      for (const { x, crop } of shows) {
+        const X = x * T, tall = cropTall(crop), lift = perkLift(map, x, y);
+        const hid = tall >= HIDES && who.some((f) => Math.abs(f.x - X - 8) < 13 && f.y < y0 && f.y > y0 - tall);
+        if (hid || lift) apart.push({ X, crop, lift, hid });
+      }
+      const x0 = row[0].x * T, from = row.map(({ x, crop }) => `${x}${crop.type}${cropStage(crop)}`).join();
+      keptRow(c, `crops|${map}|${y}`, from, x0, Y - T, row.at(-1).x * T + T - x0, T * 2, (g) => { for (const { x, crop } of row) drawStillCrop(g, x * T, Y, crop); }, apart.map(({ X }) => [X, X + T]));
+      for (const { x, crop } of shows) if (!apart.some((p) => p.X === x * T)) cropGlint(c, x * T, Y, crop);
+      for (const { X, crop, lift, hid } of apart) { const a = c.globalAlpha; if (hid) c.globalAlpha = a * SEE_THROUGH; drawCrop(c, X, Y - lift, crop); c.globalAlpha = a; }
+    } });
   }
   return out;
 });

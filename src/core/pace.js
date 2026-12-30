@@ -19,7 +19,8 @@ if (graphics.step && graphics.day !== today()) graphics.step--;   // a phone hot
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(graphics)); } catch (e) { /* storage unavailable */ } };
 
 export const step = () => (graphics.mode === 'full' ? 0 : graphics.mode === 'light' ? Math.max(1, graphics.step) : graphics.step);
-// Whether what draws small extras leaves them out: reflections, half the rain and ripples, thrown shadows, motes.
+// Whether what draws small extras leaves them out: reflections, half the rain and ripples, thrown shadows, motes,
+// the wind in the farm's grass.
 export const light = () => step() > 0;
 export function setGraphics(mode) {
   Object.assign(graphics, { mode, step: 0, day: today() });

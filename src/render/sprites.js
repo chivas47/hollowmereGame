@@ -76,15 +76,17 @@ function cropFrame(c, X, Y, type, col) {
 // What you pick, as an icon on 16 x 16 (render/itemIcons.js); false as above.
 export const drawCropItem = (c, type) => cropFrame(c, 0, 0, type, 'item');
 
-export function drawCrop(c, X, Y, crop) {
+export function drawCrop(c, X, Y, crop) { drawStillCrop(c, X, Y, crop); cropGlint(c, X, Y, crop); }
+// 367: the two apart, for a row of crops kept as one picture (systems/farming.js): the plant, and what blinks on a ripe one.
+export const cropGlint = (c, X, Y, crop) => { if (blink(450) && cropStage(crop) === 'ripe') sparkle(c, X + 13, Y + 2); };
+export function drawStillCrop(c, X, Y, crop) {
   const d = CROPS[crop.type], stage = cropStage(crop), cx = X + 8;
-  if (cropFrame(c, X, Y, crop.type, stage)) { if (stage === 'ripe' && blink(450)) sparkle(c, X + 13, Y + 2); return; }
+  if (cropFrame(c, X, Y, crop.type, stage)) return;
   if (stage === 'dead') { r(c, cx, Y + 6, 1, 7, '#7a5a3a'); r(c, cx - 3, Y + 8, 3, 1, '#7a5a3a'); r(c, cx + 1, Y + 5, 3, 1, '#7a5a3a'); r(c, cx - 4, Y + 7, 1, 1, '#7a5a3a'); return; }
   if (stage === 'seed') { r(c, cx - 3, Y + 9, 1, 1, '#e3cf8a'); r(c, cx + 1, Y + 6, 1, 1, '#e3cf8a'); r(c, cx + 3, Y + 10, 1, 1, '#e3cf8a'); return; }
   if (stage === 'sprout') { r(c, cx, Y + 8, 1, 4, '#5da34a'); r(c, cx - 2, Y + 7, 2, 2, '#7fc35f'); r(c, cx + 1, Y + 6, 2, 2, '#7fc35f'); return; }
   if (stage !== 'ripe') { r(c, cx, Y + 5, 1, 7, '#4f9440'); r(c, cx - 4, Y + 5, 4, 3, '#6fb552'); r(c, cx + 1, Y + 3, 4, 3, '#6fb552'); r(c, cx - 2, Y + 9, 2, 2, '#5da34a'); return; }
   (RIPE_ART[d.shape] || RIPE_ART.root)(c, X, Y, cx, d);
-  if (blink(450)) sparkle(c, X + 13, Y + 2);
 }
 
 const FORAGE_ART = {

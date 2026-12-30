@@ -3,6 +3,7 @@
 // runtime, like placed objects. Debris creeps back onto free grass overnight; alders grow from cones
 // and seed themselves. This module also plants alder cones from the kit, opens and closes gates,
 // takes fences, gates and paths back up, and draws all of it.
+import { light } from '../core/pace.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -27,7 +28,8 @@ import { lean, shiftOf } from './wind.js';
 import { over } from '../render/seeThrough.js';
 import { drawOldTree } from '../render/woods.js';
 import { drawSwaying } from '../render/sway.js';
-import { inSight, perView } from '../render/views.js';
+import { inSight, perView, visible } from '../render/views.js';
+import { keptRow } from '../render/stamp.js';
 import { tileOfKey } from '../core/tilekey.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { WIND, RUSTLE } from '../data/atmosphere.js';
@@ -329,13 +331,32 @@ const restOf = (kind, x, y, season) => `${kind}|${season}|${debrisLook(kind, x, 
 // The farm's grass rustles as you walk into it (systems/rustle.js); it stays walkable, for the grazing animals.
 addRustle((mapId, x, y) => mapId === 'farm' && G.S.debris?.[`${x},${y}`]?.kind === 'grass');
 
+// 367: Light graphics leave the wind out of the grass, so a row of it is one picture (render/stamp.js keptRow). A tuft you
+// walk into still rustles. season's grass, whole rows across the farm: y -> [x], left to right.
+const grassRows = perView(() => {
+  const rows = new Map(), all = G.S.debris;
+  for (const k in all) if (all[k].kind === 'grass') {
+    const [x, y] = tileOfKey(k), v = visible();
+    if (y * T + T > v.y && y * T < v.y + v.h) rows.set(y, [...(rows.get(y) || []), x]);
+  }
+  for (const row of rows.values()) row.sort((a, b) => a - b);
+  return rows;
+});
+function drawStillGrass(c, season) {
+  for (const [y, row] of grassRows()) {
+    const x0 = row[0] * T, rustling = row.filter((x) => rustleOf('farm', x, y)).map((x) => [x * T, x * T + T]);
+    keptRow(c, `grass|${y}`, season + row, x0, y * T, row.at(-1) * T + T - x0, T, (g) => { for (const x of row) drawDebris(g, x * T, y * T, 'grass', season); }, rustling);
+  }
+}
+
 addLayer(9, (c) => {
-  const { season } = today();
+  const { season } = today(), still = light() && mapNow() === 'farm';
+  if (still) drawStillGrass(c, season);
   for (const { x, y, d } of debrisHere()) if (walkable(d) && shows(x, y)) {
     const r = d.kind === 'grass' && rustleOf('farm', x, y);
     const draw = (g) => drawDebris(g, x * T, y * T, d.kind, season);
     if (r) drawSwaying(c, x * T, y * T, T, T, r.lean, RUSTLE.bands.map(([a, b, m]) => [a, b, m * r.dir]), draw, restOf('grass', x, y, season));
-    else if (d.kind === 'grass') drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw, restOf('grass', x, y, season));   // v103
+    else if (d.kind === 'grass') still || drawSwaying(c, x * T, y * T, T, T, lean(x * T), WIND.grass, draw, restOf('grass', x, y, season));   // v103
     else drawDebris(c, x * T, y * T, d.kind, season);
   }
   for (const e of builtHere(['floor'])) drawFloor(c, e.x * T, e.y * T, e.p.kind, PLACEABLES[e.p.kind].color);
