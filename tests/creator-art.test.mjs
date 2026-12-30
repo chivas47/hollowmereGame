@@ -2,35 +2,17 @@
 // built sheet (assets/sprites/person3-*.png), so art painted on an older head is caught here, not by a player.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
+import { bandArt } from './personArt.mjs';
 import { PERSON3 as P } from '../src/data/personSheet3.js';
 import { EYES, BROWS, NOSES, MOUTHS, FACES, MARKS, GLASSES, EARRINGS, NECKLACES, HAIR_STYLES, HAIR_TONES } from '../src/data/people.js';
 
-function alphaOf(file) {   // { at(x, y): [r, g, b, a] } of a PNG as Pillow writes it (8 bits a channel or a palette)
-  const b = readFileSync(new URL(`../assets/sprites/${file}.png`, import.meta.url)); let o = 8, w, h, type, plte, trns; const idat = [];
-  while (o < b.length) {
-    const n = b.readUInt32BE(o), k = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n);
-    if (k === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); assert.equal(d[8], 8, 'bit depth'); type = d[9]; }
-    if (k === 'PLTE') plte = d; if (k === 'tRNS') trns = d; if (k === 'IDAT') idat.push(d);
-    o += n + 12;
-  }
-  const bpp = { 6: 4, 4: 2, 3: 1 }[type], raw = inflateSync(Buffer.concat(idat)), row = w * bpp, px = Buffer.alloc(h * row);
-  for (let y = 0; y < h; y++) for (let i = 0; i < row; i++) {
-    const f = raw[y * (row + 1)], v = raw[y * (row + 1) + 1 + i], l = i >= bpp ? px[y * row + i - bpp] : 0, u = y ? px[(y - 1) * row + i] : 0, c = y && i >= bpp ? px[(y - 1) * row + i - bpp] : 0;
-    const p = l + u - c, pl = Math.abs(p - l), pu = Math.abs(p - u), pc = Math.abs(p - c);
-    px[y * row + i] = v + [0, l, u, (l + u) >> 1, pl <= pu && pl <= pc ? l : pu <= pc ? u : c][f];
-  }
-  return (x, y) => { const i = y * row + x * bpp; return type === 3 ? [...plte.subarray(px[i] * 3, px[i] * 3 + 3), trns?.[px[i]] ?? 255] : type === 4 ? [px[i], px[i], px[i], px[i + 1]] : [...px.subarray(i, i + 4)]; };
-}
-const pages = P.pages.map(alphaOf);
 // { 'x,y': 'layer:colour' } a part paints on the farmer standing, its bands one over the other
 function painted(part, dir) {
   const out = {};
   P.layers.forEach((band, n) => {
     const [name, layer] = band.split('|'); if (name !== part) return;
-    const at = pages[Math.floor(n / P.pageBands)], y0 = (n % P.pageBands) * P.h, x0 = P.dirs[dir] * P.steps * P.w;
-    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const c = at(x0 + x, y0 + y); if (c[3]) out[`${x},${y}`] = `${layer}:${c.slice(0, 3)}`; }
+    const { w, px } = bandArt(n), x0 = P.dirs[dir] * P.steps * P.w;
+    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const i = (y * w + x0 + x) * 4, c = px.subarray(i, i + 4); if (c[3]) out[`${x},${y}`] = `${layer}:${c.slice(0, 3)}`; }
   });
   return out;
 }

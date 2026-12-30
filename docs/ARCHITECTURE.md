@@ -384,7 +384,7 @@ src/
     curios.js         205: CURIOS, the art of the town's sights (WIDE: more than a tile), play(art, value) for the ones that move
     elders.js         206: elderBrushes (the tree, and what glows in it), elderStamp, drawLeaning, drawHalo
     pixel.js          r() rectangle primitive, rng(seed), blink()
-    bands.js          307: the people's sheet as lists of pixels: unpack(), compose() (a look from its bands, without reading a canvas), unpackAhead() (on the title screen); holds only while no pixel of the sheet is half clear (tests/speed.test.mjs)
+    bands.js          307: the people's sheet as lists of pixels: unpack(), compose() (a look from its bands, without reading a canvas), unpackAhead() (on the title screen); 370: uncut(), the sheet's cut bands (PERSON.cuts, written by person_full.py fit()) put back in their frames (tests read them with tests/personArt.mjs); holds only while no pixel of the sheet is half clear (tests/speed.test.mjs)
     stamp.js          308: stamped(c, key, x, y, w, h, fn): small art made of many rects, drawn once onto shared pages and copied after that
     soilBed.js        363: the tilled field in blocks of 8 x 8 tiles, kept, each painted again only when a tile in it or beside it looks different: drawSoilBed(c, map, soil, more), codeOf (all a tile of soil looks like, in a byte)
     rehearse.js       363: a map's first frame drawn once out of sight as you arrive, a thing at a time (render/renderer.js readySteps)

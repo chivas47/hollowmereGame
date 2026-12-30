@@ -8,6 +8,16 @@ import { gradient } from './ramp.js';
 import { slice, whenIdle } from '../core/slices.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
+// 370: the sheet holds each band cut to what it draws. got: the cut's pixels (unpack), its frames w wide side by side;
+// moved to where they stand in whole frames (frame wide, columns of them), left and top in.
+export function uncut(got, columns, frame, [w, left, top]) {
+  const { at } = got, across = w * columns, W = frame * columns;
+  for (let i = 0; i < at.length; i++) {
+    const x = at[i] % across, y = (at[i] - x) / across, c = Math.floor(x / w);
+    at[i] = (top + y) * W + c * frame + left + x - c * w;
+  }
+  return got;
+}
 // { at: where each pixel is (y * w + x), px: its colour (four bytes, as in a picture) }
 export function unpack(data) {
   const all = new Uint32Array(data.buffer, data.byteOffset, data.length / 4);
@@ -58,11 +68,11 @@ function print(data, w, at, colour, { at: marks }) {
 }
 
 // Unpacks every band of a sheet that has pages, a page at a time and in what frames leave over (it starts on the title
-// screen). read(source, page, i): unpacks the page's i-th band from source; a page is let go of as soon as it is done.
+// screen). bands: each page's; read(source, band): unpacks a band from source; a page is let go of as soon as it is done.
 export async function unpackAhead(pages, bands, read) {
   for (let p = 0; p < pages.length; p++) {
     const whole = globalThis.createImageBitmap ? await createImageBitmap(pages[p]).catch(() => null) : null;   // decoded off to the side, held till done
-    const steps = (function* () { for (let i = 0; i < bands(p); i++) { read(whole || pages[p], p, i); yield; } })();
+    const steps = (function* () { for (let i = 0; i < bands[p].length; i++) { read(whole || pages[p], bands[p][i]); yield; } })();
     await new Promise((done) => { const on = (ms) => (slice(steps, ms).done ? done() : whenIdle(on)); whenIdle(on); });
     whole?.close();
   }
