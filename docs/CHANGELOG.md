@@ -4,7 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
-- The gloom hound has new art, from a painting (roadmap 387): a lean wolf with violet marks down its back, glowing eyes and bared fangs.
+- The gloom hound has new art, from a painting (roadmap 387): a deep-chested wolf with violet marks down its back, glowing eyes and bared fangs.
 - The bone walker has new art, from a painting (roadmap 386): a bigger skull with embers in its eyes, and arms that swing as it walks.
 - The shellback has new art, from a painting (roadmap 385): an old tortoise with plates on its shell, and four legs that walk.
 - The lantern wisp has new art, partly from a painting (roadmap 384): the same drop of light with its golden glow, now with a flame that sways and a blue edge.
