@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The hollow serpent has new art, from a painting (roadmap 388): a green snake with a pale belly and an amber eye under a dark brow, its head raised as a wave runs down its body.
 - The gloom hound has new art, from a painting (roadmap 387): a deep-chested wolf with violet marks down its back, glowing eyes and bared fangs.
 - The bone walker has new art, from a painting (roadmap 386): a bigger skull with embers in its eyes, and arms that swing as it walks.
 - The shellback has new art, from a painting (roadmap 385): an old tortoise with plates on its shell, and four legs that walk.
