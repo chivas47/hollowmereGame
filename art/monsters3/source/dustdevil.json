@@ -1,0 +1,17 @@
+{
+ "picture": "dustdevil.png",
+ "backdrop": "magenta",
+ "big": 17.2,
+ "closed": true,
+ "colours": 20,
+ "foot": 22,
+ "grid": [2, 2],
+ "line": "#2e2014",
+ "small": [
+  {"pixels": ["kk.", "yhk"], "colours": {"k": "#4a2c12", "y": "#ffc81e", "h": "#fff27a"}, "clear": [64, 46], "at": [[], [[912, 161]], [[420, 541]], [[912, 539]]]},
+  {"pixels": [".kk", "khy"], "colours": {"k": "#4a2c12", "y": "#ffc81e", "h": "#fff27a"}, "clear": [64, 46], "at": [[[430, 163]], [], [], []]},
+  {"pixels": ["kk", "hy"], "colours": {"k": "#4a2c12", "y": "#ffc81e", "h": "#fff27a"}, "clear": [44, 40], "at": [[], [[986, 157]], [[497, 554]], [[986, 535]]], "by": [[0, 0], [0, 0], [0, 0], [-1, 0]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [60, 16], "at": [[], [[920, 328]], [], []]},
+  {"pixels": ["kk", "yh"], "colours": {"k": "#4a2c12", "y": "#ffc81e", "h": "#fff27a"}, "clear": [44, 40], "at": [[[348, 178]], [], [], []]}
+ ]
+}
