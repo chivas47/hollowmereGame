@@ -51,6 +51,7 @@
  "art/monsters3/bat.png": {"size": [96, 24], "drawn": "e0d5fabf0ff4"},
  "art/monsters3/beetle.png": {"size": [96, 24], "drawn": "9576caf83fa9"},
  "art/monsters3/boar.png": {"size": [96, 24], "drawn": "eb3dc4fe6041"},
+ "art/monsters3/bramble.png": {"size": [96, 24], "drawn": "a507ba67d59b"},
  "art/monsters3/bristle.png": {"size": [96, 24], "drawn": "a8e947e6910f"},
  "art/monsters3/bull.png": {"size": [96, 24], "drawn": "65c22548a3a0"},
  "art/monsters3/cinder.png": {"size": [96, 24], "drawn": "0449e4c073af"},
