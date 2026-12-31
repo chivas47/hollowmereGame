@@ -11,13 +11,13 @@ import { slimes, spawnSlimes, hitMonster } from '../src/systems/monsters.js';
 import { placePlayer } from '../src/systems/world.js';
 import { freshFarm } from './setup.mjs';
 
-test('419: every kind is made of a known material, the guardians too', () => {
+test('423: every kind is made of a known material, the guardians too', () => {
   for (const k of Object.keys(MONSTERS)) assert.ok(MATERIALS[MATERIAL[k]], `${k} has a line in MATERIAL (data/animation.js)`);
   for (const [k, m] of Object.entries(MATERIALS)) assert.ok(m.cols === null || m.cols.length >= 2, `${k} has colours`);
   for (const k of Object.keys(MATERIAL)) assert.ok(MONSTERS[k], `${k} is a real kind`);
 });
 
-test('419: hide, shell and cloth fly off in the colours the creature is painted in; a slime in the colour it has on', () => {
+test('423: hide, shell and cloth fly off in the colours the creature is painted in; a slime in the colour it has on', () => {
   for (const k of Object.keys(MONSTERS).filter((x) => x !== 'slime' && !MATERIALS[MATERIAL[x]].cols)) {
     const { cols } = stuff(k, '#123456');
     assert.ok(cols.length >= 2 && !cols.includes('#123456') && cols.every((c) => /^#[0-9a-f]{6}$/.test(c)), `${k}: ${cols}`);

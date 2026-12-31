@@ -156,7 +156,7 @@ def build(path, js='src/data/monsterSheet.js', preview=None, swatch='art/monster
         f.write('export const MONSTER_FULL = ' + json.dumps([k for k in FULL if k not in PAINTED]) + ';\n')
         f.write('// 360: shapes fitted from a painting (art/monsters3/source/): one band, drawn in its own colours.\n')
         f.write('export const MONSTER_PAINTED = ' + json.dumps(PAINTED) + ';\n')
-        f.write('// 242: measured from each drawing: its frames, the row its top is on, and (282) where blows land on it: px from its middle to the front, and to the back; tall: px above its feet, from and to. 419: chips: the colours that fly off a painted one.\n')
+        f.write('// 242: measured from each drawing: its frames, the row its top is on, and (282) where blows land on it: px from its middle to the front, and to the back; tall: px above its feet, from and to. 423: chips: the colours that fly off a painted one.\n')
         f.write('export const MONSTER_ART = ' + json.dumps({k: {'frames': count(k), 'top': top(k), 'body': body(k), 'tall': tall(k)} | ({'chips': chips([c for fr in full_cells(k) for _, c in fr.values()])} if k in PAINTED else {}) for k in SHAPES}) + ';\n')
         f.write('// 242: the sheet this layout goes with (its pixels, width and height), so a browser never pairs an old picture with it.\n')
         f.write('export const MONSTER_SHEET = ' + json.dumps([hashlib.sha1(img.tobytes()).hexdigest()[:8], img.width, img.height]) + ';\n')
