@@ -13,7 +13,7 @@ import { DUNES as D, VAULT as V, DISC_KEYS, EYE_KEYS, CHEST_KEYS, beam, within }
 import { SOLID, TILE } from '../data/tiles.js';
 import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 279
 import { STAIR } from '../data/sunstair.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { placePlayer, useEnergy, rewrite } from './world.js';
 import { slimes, monstersOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
@@ -154,7 +154,7 @@ export function useSkull() {
 }
 
 // ---- digging ----
-const haul = (loot) => { for (const [k, n] of Object.entries(loot)) addItem(k, n); return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', '); };
+const haul = (loot) => { for (const [k, n] of Object.entries(loot)) addItem(k, n); return amounts(loot); };
 export function dig(x, y) {
   const s = S_(), k = `${x},${y}`;
   if (s.digs.includes(k)) {

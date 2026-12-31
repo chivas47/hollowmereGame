@@ -6,7 +6,7 @@ import { orderStable } from '../systems/stable.js';
 import { SITES, startSiting } from '../systems/sites.js';
 import { RENOVATIONS } from '../data/furniture.js';
 import { buyRenovation } from '../systems/house.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { nextTier, buyUpgrade, orderCoop, affordable, buyCoal, buyMaterial } from '../systems/upgrades.js';
 import { collectEggs, buyFeed } from '../systems/coop.js';
 import { HOMES, nextLevel, orderLevel, buyLivestock, noRoom, kindOf, hearts, room, level, temperOf } from '../systems/livestock.js';
@@ -23,7 +23,7 @@ import { PressKey } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
 
 const needsText = (needs) => Object.entries(needs || {})
-  .map(([k, n]) => `${n} ${ITEMS[k].name} (you have ${G.S.bag[k]})`).join(', ');
+  .map(([k, n]) => `${counted(k, n)} (you have ${G.S.bag[k]})`).join(', ');
 
 const offer = (title, detail, attr, cost, needs) => `
   <div class="shoprow"><div><b>${title}</b><span>${detail}${needs ? `<br>Needs ${needsText(needs)}` : ''}</span></div>
@@ -129,7 +129,7 @@ $('#mbody').addEventListener('click', (e) => {
     return;
   }
   const ck = e.target.closest('[data-crack]');
-  if (ck && !ck.disabled) { const got = crackGeode(ck.dataset.crack); if (got) { cracked = `${got.n} ${ITEMS[got.item].name}`; workbench(); } return; }
+  if (ck && !ck.disabled) { const got = crackGeode(ck.dataset.crack); if (got) { cracked = counted(got.item, got.n); workbench(); } return; }
   const cl = e.target.closest('[data-coal]');
   if (cl && !cl.disabled) { if (buyCoal(+cl.dataset.coal)) workbench(); return; }
   const si = e.target.closest('[data-site]');

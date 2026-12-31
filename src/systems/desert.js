@@ -8,7 +8,6 @@ import { placePlayer } from './world.js';
 import { COACH, OASIS, DESERT_TRADES, CASINO } from '../data/desert.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
-import { PLACEABLES } from '../data/crafting.js';
 import { today, fmtTime } from '../core/time.js';
 import { buy } from './economy.js';
 import { addItem } from './quality.js';
@@ -74,7 +73,6 @@ export function trade() {
   changed();
   return true;
 }
-export const tradeName = (k, kit) => (kit ? PLACEABLES[k]?.name : ITEMS[k]?.name) || k;
 
 // ---- The casino ----
 export function buyCoins() {

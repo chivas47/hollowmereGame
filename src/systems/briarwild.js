@@ -18,9 +18,9 @@ import { raise, alive, tileOf, claim } from './catacombs.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
-import { ITEMS } from '../data/items.js';
 import { drawTussocks, drawRoot } from '../render/briarwild.js';
 import { TILE } from '../data/tiles.js';
+import { amounts } from '../data/items.js';   // 420
 
 const ID = B.map, SAP = ['#8a2f3a', '#c05a5a', '#3f5a2a'];
 const S_ = () => G.S.dusk.briar, cut = (k) => S_().roots.includes(k);
@@ -98,7 +98,7 @@ on('swing', ({ map, x, y, reach }) => {
 // ---- things you use ----
 const haul = (loot) => {
   for (const [k, n] of Object.entries(loot)) addItem(k, n);
-  return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', ');
+  return amounts(loot);
 };
 export function openCache(i) {
   const b = S_();

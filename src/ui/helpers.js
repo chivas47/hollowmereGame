@@ -1,16 +1,16 @@
 // Dialogs for the helper hut and the farm cave (v32).
 import { G } from '../core/game.js';
 import { on, notify } from '../core/events.js';
-import { ITEMS } from '../data/items.js';
 import { HELPER_HUT } from '../data/helpers.js';
 import { collectHut, chooseCave, collectCave } from '../systems/helpers.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
+import { counted } from '../data/items.js';   // 420
 
 function hutDialog() {
   const waiting = Object.entries(G.S.hut).map(([k, t]) => [k, t.reduce((a, b) => a + b, 0)]).filter(([, n]) => n);
   let html = `<h2>Helper hut</h2><p class="role">${HELPER_HUT.desc}</p>`;
-  html += `<p>${waiting.length ? `Waiting: ${waiting.map(([k, n]) => `${n} ${ITEMS[k].name}`).join(', ')}.` : 'Nothing waiting.'}</p>`;
+  html += `<p>${waiting.length ? `Waiting: ${waiting.map(([k, n]) => counted(k, n)).join(', ')}.` : 'Nothing waiting.'}</p>`;
   if (waiting.length) html += '<div class="btns"><button data-hut>Collect</button></div>';
   openModal(html, [['Leave', closeModal, true]]);
 }
@@ -25,7 +25,7 @@ function caveDialog() {
   }
   const waiting = Object.entries(C.items).filter(([, n]) => n);
   let html = `<h2>Farm cave</h2><p class="role">${C.choice === 'bats' ? 'The fruit bats leave fruit in the crate.' : 'Mushrooms from the logs go in the crate.'}</p>`;
-  html += `<p>${waiting.length ? `In the crate: ${waiting.map(([k, n]) => `${n} ${ITEMS[k].name}`).join(', ')}.` : 'The crate is empty.'}</p>`;
+  html += `<p>${waiting.length ? `In the crate: ${waiting.map(([k, n]) => counted(k, n)).join(', ')}.` : 'The crate is empty.'}</p>`;
   if (waiting.length) html += '<div class="btns"><button data-cave="collect">Collect</button></div>';
   openModal(html, [['Leave', closeModal, true]]);
 }

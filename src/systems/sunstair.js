@@ -8,7 +8,6 @@ import { addWorldUpdater, addInteraction, addPrompt, addLayer, addEntities, addL
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
-import { ITEMS } from '../data/items.js';
 import { STAIR, hallOf, hallGrid, hallBeam, hallPlan, startsOf } from '../data/sunstair.js';
 import { motion } from '../core/motion.js';
 import { placePlayer, occupied, rewrite } from './world.js';
@@ -26,6 +25,7 @@ import { headOf } from '../render/guardianArt.js';
 import { drawHeld } from '../render/lairArt.js';
 import { BACK, grown } from '../data/lairs.js';
 import { mark, liftAll, hold, volley, nearest, runTimers, due } from './lairKit.js';
+import { amounts } from '../data/items.js';   // 420
 
 const HERE = STAIR.map, S_ = () => G.S.sunstair, weekNow = () => Math.floor((G.S.day - 1) / 7);
 // The hall under way: hall (data), turns, lit (eyes the beam is on), dark (the mirror the King's dark is on, or null), solved, foes, king (the creature),
@@ -101,7 +101,7 @@ export function openLanding() {
   if (!here.solved) { notify(here.hall.king ? 'His hand is on the lid. Not while he stands.' : 'The lid will not lift in the dark. Light the eyes first.'); return; }
   s.chests.push(n); draw(); emit('sfx', 'chime');
   const got = STAIR.chests[n]; for (const [k, q] of Object.entries(got)) addItem(k, q);
-  notify(`A chest at the landing: ${Object.entries(got).map(([k, q]) => `${q} ${ITEMS[k].name.toLowerCase()}`).join(', ')}.`);
+  notify(`A chest at the landing: ${amounts(got)}.`);
   emit('dunes:found', { sure: true }); changed();
 }
 

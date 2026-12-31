@@ -12,7 +12,7 @@ import { drawCaveLife } from '../render/sprites.js';
 import { pictured } from '../render/roomPictures.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { FRUIT } from '../data/trees.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { HELPER_HUT, WAYSTONES, HOME, CAVE } from '../data/helpers.js';
@@ -42,7 +42,7 @@ export function collectHut() {
     const n = t.reduce((a, b) => a + b, 0);
     if (!n) continue;
     t.forEach((m, q) => { if (m) addItem(k, m, q); });
-    got.push(`${n} ${ITEMS[k].name}`);
+    got.push(counted(k, n));
     emit('gather', { skill: 'farming', item: k, n, xp: Math.max(3, Math.round(ITEMS[k].sell / 10)) * n });
   }
   G.S.hut = {};
@@ -102,7 +102,7 @@ export function chooseCave(choice) {
 
 export function collectCave() {
   const got = [];
-  for (const [k, n] of Object.entries(G.S.cave.items)) { if (!n) continue; addItem(k, n); got.push(`${n} ${ITEMS[k].name}`); }
+  for (const [k, n] of Object.entries(G.S.cave.items)) { if (!n) continue; addItem(k, n); got.push(counted(k, n)); }
   G.S.cave.items = {};
   emit('world:changed', ['farm', 'cave']); changed();
   return got;

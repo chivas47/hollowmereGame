@@ -14,7 +14,7 @@ import { addInteraction, addUpdater, addLayer, addPrompt } from '../core/registr
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { FISH, ICE } from '../data/fish.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted, plural } from '../data/items.js';
 import { CATCH, BAIT, TACKLE, TACKLE_USES, BOBBERS, BOBBER_EVERY, TRASH, TRASH_CHANCE, FISH_TREASURE, LEGEND_CHANCE, BAIT_PRICE } from '../data/angling.js';
 import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
@@ -107,7 +107,7 @@ function giveTreasure() {
   const [k, , a, b] = pick, n = a + Math.floor(Math.random() * (b - a + 1));
   addItem(k, n);
   emit('gather', { skill: 'fishing', xp: 6 });
-  return `${n} ${ITEMS[k].name}`;
+  return counted(k, n);
 }
 
 function land(f) {
@@ -118,7 +118,7 @@ function land(f) {
   S.fishLog[f.fish] = (S.fishLog[f.fish] || 0) + n;
   const loot = f.treasure?.got ? giveTreasure() : null;
   if (fish.legendary) { emit('sfx', 'levelup'); notify(`A legend! You caught ${fish.name}.`); }
-  else notify(`${first ? 'New species! ' : ''}You caught ${n > 1 ? `two ${fish.name}s` : an(fish.name)}.${loot ? ` In the chest: ${loot}!` : ''}`);
+  else notify(`${first ? 'New species! ' : ''}You caught ${n > 1 ? `two ${plural(fish.name)}` : an(fish.name)}.${loot ? ` In the chest: ${loot}!` : ''}`);
   if (tackle() && --S.tackleUses <= 0) { notify(`The ${ITEMS[S.tackle].name.toLowerCase()} wore out.`); S.tackle = null; }
   end();
   emit('sfx', 'catch');

@@ -6,11 +6,11 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MILL, SHED } from '../data/upgrades.js';
-import { ITEMS } from '../data/items.js';
 import { placePlayer } from './world.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/items.js';   // 420
 
 export function millIn(k, n) {
   const S = me();
@@ -24,7 +24,7 @@ export function millCollect() {
   const S = me(), got = [];
   for (const [k, n] of Object.entries(S.mill.out)) {
     if (!n) continue;
-    addItem(k, n); got.push(`${n} ${ITEMS[k].name}`);
+    addItem(k, n); got.push(counted(k, n));
     S.mill.out[k] = 0;
   }
   changed();

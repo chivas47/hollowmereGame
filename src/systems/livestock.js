@@ -9,7 +9,6 @@ import { COOP, BARN, AUTOPETTER } from '../data/upgrades.js';
 import { WEATHER } from '../data/weather.js';
 import { VENUES, venueMap } from '../data/venues.js';
 import { T } from '../core/constants.js';
-import { ITEMS } from '../data/items.js';
 import { affordable } from './upgrades.js';
 import { addItem, rollSkillQuality } from './quality.js';
 import { skillLevel } from './skills.js';
@@ -18,6 +17,7 @@ import { solidAt } from './world.js';
 import { roll } from './beastLife.js';
 import { TEMPERAMENTS, TEMPER_KEYS, SHY_TRUSTS } from '../data/temperament.js';   // 146
 import { An, an } from '../core/format.js';
+import { counted } from '../data/items.js';   // 420
 
 export const HOMES = {
   coop: { def: COOP, list: () => G.S.chickens, goods: () => G.S.coopGoods, food: 'feed', place: 'coop' },
@@ -267,7 +267,7 @@ export function collect(home) {
     for (let tier = 3; tier >= 0; tier--) { const m = Math.min(t[tier], left); if (m) addItem(k, m, tier); left -= m; }
     for (let i = 0; i < left; i++) addItem(k, 1, rollSkillQuality(skillLevel('ranching')));   // waiting from before v28
     goods[k] = 0; delete S.goodsTier[k];
-    got.push(`${n} ${ITEMS[k].name}`);
+    got.push(counted(k, n));
     emit('gather', { skill: 'ranching', item: k, n, xp: (home === 'coop' ? 3 : 4) * n });
   }
   changed();

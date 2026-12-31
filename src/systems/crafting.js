@@ -6,7 +6,7 @@ import { affordable } from './upgrades.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { CROPS } from '../data/crops.js';
 import { skillLevel } from './skills.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amount } from '../data/items.js';
 import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
 import { an } from '../core/format.js';
@@ -51,7 +51,7 @@ export function craft(key, times = 1) {
     addItem(key, n);
     emit('crafted', { key, n, kit: false });   // v74: the crafted pose (systems/animation.js)
     notify(ITEMS[key].ring ? `Crafted the ${ITEMS[key].name.toLowerCase()}. Wear it from the bag${keyHint('bag')}.`   // v251: the umbrite band
-      : `Crafted ${n > 1 ? `${n} ${ITEMS[key].name.toLowerCase()}` : an(ITEMS[key].name.toLowerCase())}. Fix it to the rod from the bag${keyHint('bag')}.`);
+      : `Crafted ${n > 1 ? amount(key, n) : an(ITEMS[key].name.toLowerCase())}. Fix it to the rod from the bag${keyHint('bag')}.`);
     changed();
     return t;
   }

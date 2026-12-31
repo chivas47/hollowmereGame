@@ -10,7 +10,7 @@ import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { WEAPONS } from '../data/weapons.js';
 import { GATES } from '../data/hidden.js';
@@ -136,7 +136,7 @@ export function openChest(tx, ty) {
     const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = roll(a, b);
     if (WEAPONS[k]) { giveFind(k, 'In the chest you found'); changed(); return WEAPONS[k].name; }
     if (PLACEABLES[k]) S.kit[k] += n; else addItem(k, n);
-    got = `${n} ${PLACEABLES[k]?.name || ITEMS[k].name}`;
+    got = counted(k, n, true);
     notify(`In the chest: ${got}!`);
   }
   changed();

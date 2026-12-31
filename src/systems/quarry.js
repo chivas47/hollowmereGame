@@ -7,7 +7,7 @@ import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE } from '../data/minerals.js';
 import { tier } from '../data/upgrades.js';
 import { useEnergy, rewrite } from './world.js';
@@ -95,7 +95,7 @@ function breakQuarryRock(x, y, r) {
   MAPS[MAP].grid[y][x] = TILE.stoneFloor;
   retile(MAP, [[x, y]]);   // v381
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
-  if (rock.item !== 'stone' || coal || geode) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}${geode ? `, ${an(ITEMS[geode].name.toLowerCase())}` : ''}`);
+  if (rock.item !== 'stone' || coal || geode) notify(`+${counted(rock.item, n)}${coal ? ', +1 Coal' : ''}${geode ? `, ${an(ITEMS[geode].name.toLowerCase())}` : ''}`);
   changed();
 }
 

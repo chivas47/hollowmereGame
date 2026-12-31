@@ -9,7 +9,7 @@ import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { FISH, ICE_HOLE } from '../data/fish.js';
 import { TRASH, POT_CATCH, PAN } from '../data/angling.js';
@@ -94,7 +94,7 @@ export function panAt(x, y) {
   const got = [];
   for (let i = 0; i < tier(S, 'pan').rolls; i++) {
     const [k, , a, b] = roll(PAN.loot), n = a + Math.floor(Math.random() * (b - a + 1));
-    addItem(k, n); got.push(`${n} ${ITEMS[k].name}`);
+    addItem(k, n); got.push(counted(k, n));
   }
   S.shimmer = null;
   if (Math.random() < PAN.again) newSpot();

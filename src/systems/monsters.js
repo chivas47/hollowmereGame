@@ -17,7 +17,6 @@ import { heard, MONSTER_SOUNDS } from '../data/audio.js';
 import { CAVERN } from '../data/cavern.js';
 import { VENT } from '../data/forge.js';
 import { PEAK } from '../data/nuts.js';
-import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, paintMound, moundRow, drawShot } from '../render/sprites.js';
 import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
@@ -47,6 +46,7 @@ import { LAIRS } from '../data/lairs.js';   // 419: how long a guardian's mound 
 import { creatureCaster } from '../data/casters.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/items.js';   // 420
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
@@ -477,7 +477,7 @@ function defeat(m) {
   const got = rollLoot(m.kind || 'slime', Math.random, times);   // 85a: each kind's loot table
   if (m.elite) { const e = ELITE.essences[Math.floor(Math.random() * ELITE.essences.length)]; got[e] = (got[e] || 0) + times; }   // v260: an elite's sure essence
   for (const [k, n] of Object.entries(got)) addItem(k, n);
-  if (Object.keys(got).length) notify(Object.entries(got).map(([k, n]) => `+${n} ${ITEMS[k].name}`).join(', '));
+  if (Object.keys(got).length) notify(Object.entries(got).map(([k, n]) => `+${counted(k, n)}`).join(', '));
   const pool = DROP_POOL(m.floor || 1, m.zone);
   if (pool.length && Math.random() < RARE_DROP * times * (G.S.read.includes('pw_bestiary') ? 2 : 1) * (m.elite ? ELITE.rare : 1)) giveFind(pool[Math.floor(Math.random() * pool.length)], `${theCreature(m.kind || 'slime')} dropped`);
   if (wearing('leechring')) me().hp = Math.min(me().maxHp, me().hp + 2);

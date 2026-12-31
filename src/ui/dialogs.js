@@ -9,7 +9,7 @@ import { newState, save, keepReplaced } from '../core/state.js';
 import { downloadSave } from './saveFile.js';
 import { offerFile } from './keepSaves.js';
 import { CROPS, seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { bedtime } from '../systems/partner.js';   // v142: with farmer two in, you may wait for them in bed
 import { buy, canBuy, inSeason, buySupply, canBuySupply, buyGrocery, canBuyGrocery } from '../systems/economy.js';
 import { SUPPLIES, PLACEABLES } from '../data/crafting.js';
@@ -198,7 +198,7 @@ function morning(r) {
   if (r.tradition) html += `<p class="gift">Tonight is the ${r.tradition.name}. ${r.tradition.intro}</p>`;   // v110
   if (r.festivalSoon) html += `<p class="role">The ${r.festivalSoon.f.name} is in ${plural(r.festivalSoon.inDays, 'day')} (${r.festivalSoon.f.season} ${r.festivalSoon.f.day}).</p>`;
   if (r.built) html += `<p class="gift">Bram finished your ${r.built}.</p>`;
-  const made = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ');
+  const made = (m) => amounts(m);
   if (made(r.coop)) html += `<p class="gift">The coop has ${made(r.coop)} waiting for you.</p>`;
   if (made(r.barn)) html += `<p class="gift">The barn has ${made(r.barn)} waiting for you.</p>`;
   if (r.grazed) html += `<p class="role">Your animals grazed ${plural(r.grazed, 'tuft')} of grass in their yards.</p>`;

@@ -6,12 +6,12 @@ import { LODGE, LODGE_SHOP, GOALS, WEAPON_TIERS } from '../data/guild.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLOTHES } from '../data/clothing.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
 import { fmtGold } from '../core/format.js';
 import { giveFind, tierOf, weaponLabel, owns as ownsGear, giveGear, gainClothes, mainUid, piece } from './gear.js';
 import { isGear } from '../data/gear.js';
 import { keyHint } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
+import { amount } from '../data/items.js';   // 420
 
 export const lodgeOpen = () => G.S.mineDeepest >= LODGE.opensAt;
 export const owns = (key) => (isGear(key) ? ownsGear(key) : !!G.S.wardrobe[key]);   // v398: weapons and boots are gear
@@ -97,9 +97,8 @@ export function temper(key) {
   return true;
 }
 
-// v285 (roadmap 94a): the Lodge's tempering row reads from these: an amount with a plural name, and each need of a
-// weapon's next tier on its own, met or not.
-export const amount = (k, n) => `${n.toLocaleString('en-US')} ${(n === 1 ? ITEMS[k]?.name : ITEMS[k]?.many || ITEMS[k]?.name || k).toLowerCase()}`;
+// v285 (roadmap 94a): the Lodge's tempering row reads from this: each need of a weapon's next
+// tier on its own, met or not.
 export function tierNeeds(k) {
   const S = me(), t = nextWeaponTier(k);
   if (!t) return [];

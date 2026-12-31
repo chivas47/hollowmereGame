@@ -2,7 +2,7 @@
 import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { MILL } from '../data/upgrades.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { millIn, millCollect } from '../systems/mill.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon, goodsGrid } from './picture.js';
@@ -14,7 +14,7 @@ function millDialog() {
   const rows = Object.entries(MILL.grinds).map(([k, out]) => shopRow({ icon: itemIcon(k), title: `${ITEMS[k].name} × ${S.bag[k] || 0}`,   // 125e
     detail: `Becomes <img class="inpic" src="${itemIcon(out)}" alt=""> ${ITEMS[out].name.toLowerCase()} (${fmtGold(ITEMS[out].sell)}) overnight.${S.mill.in[k] ? ` ${S.mill.in[k]} in the mill.` : ''}`,
     btns: `<button data-mill="${k}:1" ${(S.bag[k] || 0) < 1 ? 'disabled' : ''}>Put 1 in</button><button data-mill="${k}:all" ${(S.bag[k] || 0) < 1 ? 'disabled' : ''}>Put all in</button>` })).join('');
-  const ready = Object.entries(S.mill.out).filter(([, n]) => n).map(([k, n]) => `${n} ${ITEMS[k].name}`);
+  const ready = Object.entries(S.mill.out).filter(([, n]) => n).map(([k, n]) => counted(k, n));
   let html = `<h2>Mill</h2><p class="role">The millstones turn overnight.</p>${rows}`;
   html += goodsGrid(S.mill.out, 'Ready', 'Nothing ready yet.');
   if (ready.length) html += '<div class="btns"><button data-mill="collect">Collect</button></div>';

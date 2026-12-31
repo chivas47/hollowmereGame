@@ -17,7 +17,6 @@ import { PIECES, PIECE_KEYS, STONE, TOUGH, BARROW, CATA, GATES, SCONCES, GATE, G
   PLAQUE, SPIKES, CRUMBLE, PIT, BRAZIER, BRAZIER_LIT, BIER, BIER_EMPTY, cataZone, barrowRoom, spikeUp, OSSUARY_DARK, DARK, COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, seals } from '../data/catacombs.js';
 import { freshYard, cleanYard } from '../data/mournfield.js';   // 204
 import { COFFIN } from '../data/duskmarch.js';
-import { ITEMS } from '../data/items.js';
 import { nicheAt, drawStair } from '../render/crypts.js';
 import { memoGrid } from '../core/tilekey.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
@@ -30,6 +29,7 @@ import { burst } from './animation.js';
 import { drawFlame, drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
 import { TILE } from '../data/tiles.js';
+import { amounts } from '../data/items.js';   // 420
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
   cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() });
@@ -193,7 +193,7 @@ export function openBarrowChest() {
   if (d.barrowChest) { notify('The chest is empty.'); return; }
   d.barrowChest = true; setPieces(); emit('sfx', 'chime');
   for (const [k, n] of Object.entries(BARROW.loot)) addItem(k, n);
-  notify(`Grave goods: ${Object.entries(BARROW.loot).map(([k, n]) => `${n} ${k === 'boneshard' ? 'bone shards' : k === 'geode' ? 'geodes' : k}`).join(', ')}.`);
+  notify(`Grave goods: ${amounts(BARROW.loot)}.`);
   changed();
 }
 // Three grave lamps, each burning BARROW.burn seconds: all alight at once raise the bier's gate, for good.
@@ -208,7 +208,7 @@ export function lightLamp(i) {
 }
 const haul = (loot) => {
   for (const [k, n] of Object.entries(loot)) addItem(k, n);
-  return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', ');
+  return amounts(loot);
 };
 export function pushLoose() {
   if (D().yard.loose) return;

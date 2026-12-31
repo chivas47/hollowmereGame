@@ -8,7 +8,7 @@ import { addInteraction, addPrompt, addEntities, addLayer, addUpdater, addLight 
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { VIGNETTES } from '../data/vignettes.js';
 import { ISLET, LOW_TIDE, COURT, COURT_NUTS, COURT_LOOT, CAMP, PERCH, ROOST, SIDES, STATUES, LOG, LOG_NUTS, TRAIL, ROUTES, SIGHT_NUTS } from '../data/isle.js';
 import { NUTS_ONCE, nutsFound } from '../data/nuts.js';
@@ -62,7 +62,7 @@ export function openCache() {
   if (I().cache) { notify('The pilots\' chest. Empty, but for a ring where a bottle stood.'); return; }
   I().cache = true; emit('sfx', 'levelup');
   for (const [k, n] of Object.entries(COURT_LOOT)) addItem(k, n);
-  notify(`The pilots' chest: ${Object.entries(COURT_LOOT).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ')}, and a note. "For whoever got the birds right. We never could agree." ${addNuts(COURT_NUTS)}`);
+  notify(`The pilots' chest: ${amounts(COURT_LOOT)}, and a note. "For whoever got the birds right. We never could agree." ${addNuts(COURT_NUTS)}`);
 }
 
 // ---- the log and the sights ----
