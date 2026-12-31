@@ -1,0 +1,14 @@
+{
+ "picture": "emberslime.png",
+ "backdrop": "magenta",
+ "big": 13.4,
+ "closed": true,
+ "colours": 20,
+ "foot": 24,
+ "grid": [2, 2],
+ "line": "#6a2418",
+ "small": [
+  {"pixels": ["kw", "kk"], "colours": {"k": "#2e1420", "w": "#ffffff"}, "clear": [64, 72], "at": [[[388, 215]], [[966, 241]], [[378, 508]], [[966, 519]]]},
+  {"pixels": ["kw", "kk"], "colours": {"k": "#2e1420", "w": "#ffffff"}, "clear": [56, 72], "at": [[[467, 215]], [[1050, 241]], [[458, 508]], [[1045, 508]]], "by": [[0, 0], [0, 0], [-1, 0], [0, 0]]}
+ ]
+}
