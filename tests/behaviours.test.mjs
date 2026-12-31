@@ -163,7 +163,7 @@ function spitter(gap) {
   return m;
 }
 
-for (const kind of ['spitter', 'sandspitter']) test(`the ${kind} opens its mouth wide only when it is about to spit`, () => {
+for (const kind of ['spitter', 'sandspitter', 'cragspitter']) test(`the ${kind} opens its mouth wide only when it is about to spit`, () => {
   const { tell } = SHEET.kinds[kind], n = MONSTER_ART[kind].frames, at = (t) => (of) => Math.floor(t * 8) % of;
   assert.ok(tell < n, 'its warning is one of its frames');
   const calm = new Set(Array.from({ length: 40 }, (_, i) => cycleFrame(n, at(i / 8), tell, false)));
