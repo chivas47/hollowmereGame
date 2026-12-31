@@ -1,0 +1,30 @@
+{
+ "picture": "cragspitter.png",
+ "backdrop": "magenta",
+ "big": 13.0,
+ "colours": 20,
+ "foot": 24,
+ "grid": [2, 2],
+ "small": [
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [401, 141], "at": [[[339, 109]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [401, 141], "at": [[[339, 290]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [191, 40], "at": [[[234, 200]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [170, 40], "at": [[[455, 200]], [], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [406, 141], "at": [[], [[1003, 109]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [406, 141], "at": [[], [[1003, 290]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [190, 40], "at": [[], [[895, 200]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [176, 40], "at": [[], [[1118, 200]], [], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [417, 139], "at": [[], [], [[341, 470]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [417, 159], "at": [[], [], [[341, 659]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [197, 40], "at": [[], [], [[231, 560]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [180, 40], "at": [[], [], [[460, 560]], []]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [401, 143], "at": [[], [], [], [[1000, 488]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [401, 139], "at": [[], [], [], [[1000, 669]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [190, 40], "at": [[], [], [], [[895, 580]]]},
+  {"loose": true, "pixels": [""], "colours": {}, "clear": [171, 40], "at": [[], [], [], [[1115, 580]]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "........................", "........................", "........................", "......p.........p.......", ".....php.......php......", ".....phhppppppphhp......", ".....ppbbblllbbbpp......", "....plsbblllbbbbbspp....", "...plbskkbbbbbkkbsblp...", "..plbbsOYkbbbkYObsbbp...", "..plbssOObbbbbOObssbbp..", "..pbOsbbbbkbkbbbbssObp..", "..pbYsbkhOYYYOhkbsbObp..", "..pbOsbbllllllbbbsOsbp..", "..pbbssbbbllbbbbssbbbp..", "..psspssOYssYOsssspssp..", "...pppbbbbsssbbbbp.pp...", ".....plbbspppsbblp......", "......pppp...pppp......."], "colours": {"O": "#ee7a22", "Y": "#ffc24a", "b": "#6b5046", "h": "#c4a084", "k": "#26161a", "l": "#8a6a5a", "p": "#9a827a", "s": "#472f2b"}, "clear": [2, 2], "at": [[[350, 200]], [], [], []], "by": [[-1, -6], [-1, -6], [-1, -6], [0, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "........................", "........................", "........................", "......p.........p.......", ".....php.......php......", ".....phhppppppphhp......", ".....ppbbblllbbbpp......", "....plsbblllbbbbbspp....", "...plbskkbbbbbkkbsblp...", "..plbbsOYkbbbkYObsbbp...", "..plbssOObbbbbOObssbbp..", "..pbOsbbbbkbkbbbbssObp..", "..pbYslbkOYYYOkblsbObp..", "..pbOslbkhOOOhkblsOsbp..", "..pbbssbbbllbbbbssbbbp..", "..psspssOYssYOsssspssp..", "...pppbbbbsssbbbbp.pp...", ".....plbbspppsbblp......", "......pppp...pppp......."], "colours": {"O": "#ee7a22", "Y": "#ffc24a", "b": "#6b5046", "h": "#c4a084", "k": "#26161a", "l": "#8a6a5a", "p": "#9a827a", "s": "#472f2b"}, "clear": [2, 2], "at": [[], [[1010, 200]], [], []], "by": [[-1, -6], [-1, -6], [-1, -6], [0, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "........................", "........................", "......p.........p.......", ".....php.......php......", ".....phhppppppphhp......", ".....ppbbblllbbbpp......", "....plsbblllbbbbbspp....", "...plbskkbbbbbkkbsblp...", "..plbbsOYkbbbkYObsbbp...", "..plbssOObbbbbOObssbbp..", "..pbOsbkkhkkkhkkbsOObp..", "..pbYsbkROYYYORkbsbObp..", "..pbOsbkOYWWWYOkbsOsbp..", "..pbOsbkROYWYORkbsOsbp..", "..pbbssbkhkkkhkbssbbbp..", "..psspssOYssYOsssspssp..", "...pppbbbbsssbbbbp.pp...", ".....plbbspppsbblp......", "......pppp...pppp......."], "colours": {"O": "#ee7a22", "R": "#a83c18", "W": "#fff2b0", "Y": "#ffc24a", "b": "#6b5046", "h": "#c4a084", "k": "#26161a", "l": "#8a6a5a", "p": "#9a827a", "s": "#472f2b"}, "clear": [2, 2], "at": [[], [], [[350, 560]], []], "by": [[-1, -6], [-1, -6], [-1, -6], [0, -6]]},
+  {"loose": true, "pixels": ["........................", "........................", "........................", "........................", "........................", "........................", "........................", "........................", "........................", "......p.........p.......", ".....php.......php......", ".....phhppppppphhp......", ".....ppbbblllbbbpp......", "....plsbblllbbbbbspp....", "...plbskkbbbbbkkbsblp...", "..plbbsOYkbbbkYObsbbp...", "..plbssOObbbbbOObssbbp..", "..pbOsbbbbbbbbbbbssObp..", "..pbYsbkhkkkkkhkbsbObp..", "..pbOsbkOYYYYYOkbsOsbp..", "..pbbssbbbllbbbbssbbbp..", "..psspssOYssYOsssspssp..", "...ppplbbspppsbblp.pp...", "......pppp...pppp......."], "colours": {"O": "#ee7a22", "Y": "#ffc24a", "b": "#6b5046", "h": "#c4a084", "k": "#26161a", "l": "#8a6a5a", "p": "#9a827a", "s": "#472f2b"}, "clear": [2, 2], "at": [[], [], [], [[1010, 580]]], "by": [[-1, -6], [-1, -6], [-1, -6], [0, -6]]}
+ ]
+}
