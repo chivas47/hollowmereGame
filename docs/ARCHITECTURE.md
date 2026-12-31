@@ -812,6 +812,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `heart:stage` | { npc, at, scene, extra } | systems/npcs.js, talking to a HEART_STAGED neighbour with a scene due (v245) | systems/heartScenes.js |
 | `state:changed` | none | everywhere via `changed()` | HUD, hotbar |
 | `toast` | message | `notify()` | ui/toast.js (v133: held on a new farm until the arrival scene is done; v176: in two-player, over the half of whoever caused it, #toast or #toast2; v193: inside the top of that farmer's open dialog card) |
+| `partner:left` | none: farmer two is gone (`G.P2` is null) | systems/partner.js leave() (418) | ui/modal.js (closes their dialog, gives yours the whole window) |
 | `hud:prefs` | none | ui/hudPrefs.js (v120: also text size and contrast) | ui/goal.js, ui/prompt.js (v112) |
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |
 | `motion:prefs` | none | core/motion.js (v125) | ui/motion.js (the buttons) |

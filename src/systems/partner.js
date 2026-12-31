@@ -119,6 +119,7 @@ export function leave() {
   if (G.bed.you) { G.bed.you = false; sleep(false); }   // v142: you were waiting for them
   if (G.fishing?.p2) G.fishing = null;   // their line comes in with them (a horse they rode stays where they left it)
   notify(`${G.S.partner.name} heads home.`);
+  emit('partner:left');   // 418: their dialog goes with them (ui/modal.js)
   changed();
 }
 export const partnerKeys = (keys) => { if (G.P2) G.P2.keys = keys; };
