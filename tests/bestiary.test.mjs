@@ -18,7 +18,7 @@ test('every kind has a card: a way of fighting and a place in the order', () => 
   assert.equal(BESTIARY_ORDER[0], 'slime');
 });
 
-test('419: a mimic that hides as something else than a rock says what', () => {
+test('423: a mimic that hides as something else than a rock says what', () => {
   for (const [k, d] of Object.entries(MONSTERS)) if (d.disguise) assert.ok(d.tip && !/rock/.test(howToFight(k)), k);
   assert.match(howToFight('crab'), /among the rocks/); assert.match(howToFight('gourd'), /pumpkin/); assert.match(howToFight('stump'), /stump/);
 });

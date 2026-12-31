@@ -197,7 +197,7 @@ export const CRAFTED = { dur: 1.0 };
 export const PLACE = { dur: 0.25 };
 
 // Particle colours by impact kind.
-// v264 (roadmap 87d): what each creature is made of, for its hit chips and its death burst (systems/animation.js). 419: every
+// v264 (roadmap 87d): what each creature is made of, for its hit chips and its death burst (systems/animation.js). 423: every
 // kind has its line, the guardians too (tests/effects.test.mjs). A material with no colours of its own (cols: null) flies
 // in the creature's: the chips its art was measured for (MONSTER_ART, GUARDIAN_ART), so a new painting brings its own.
 export const MATERIAL = {
