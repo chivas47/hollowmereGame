@@ -3,8 +3,8 @@
 // that sits from its first tile, in px.
 export const BUILDINGS = {
   'barn.barn.4x2': [436, 0, 70, 48, -3, -15],
-  'bin': [449, 250, 16, 16, 0, 0],
-  'board': [400, 250, 30, 19, 1, -3],
+  'bin': [483, 250, 16, 16, 0, 0],
+  'board': [434, 250, 30, 19, 1, -3],
   'boathouse': [0, 63, 54, 48, -3, -15],
   'cave': [320, 250, 48, 32, 0, 0],
   'clocktower.clocktower.2x2': [54, 63, 30, 48, 1, -15],
@@ -63,12 +63,12 @@ export const BUILDINGS = {
   'storefront.store': [0, 111, 50, 48, -1, -15],
   'storefront.tavern': [50, 111, 53, 48, -3, -15],
   'storefront.theatre': [50, 205, 46, 45, 1, -12],
-  'table': [0, 293, 34, 13, -1, 3],
-  'trough': [34, 293, 16, 11, 0, 5],
+  'table': [400, 250, 34, 21, -1, -5],
+  'trough': [18, 293, 16, 11, 0, 5],
   'waystone.wayhollow.1x2': [160, 250, 16, 41, 0, -8],
   'waystone.wayvillage.1x2': [176, 250, 16, 41, 0, -8],
-  'well': [430, 250, 19, 17, -1, -1],
-  'workbench': [465, 250, 18, 15, -1, 1],
+  'well': [464, 250, 19, 17, -1, -1],
+  'workbench': [0, 293, 18, 15, -1, 1],
 };
 // What is measured from its drawing, in px from its first tile. glass: each window that lights, [x, y, w, h]; smoke: the
 // top of its chimney; clock: [x, y] of the middle and the minute hand's length; hub: what its sails turn on; falls: each
@@ -121,4 +121,4 @@ export const BUILDING_MARKS = {
   'waystone.wayvillage.1x2': {"glass": [[4, 0, 7, 6]]},
 };
 // The sheets this layout goes with (their pixels, width and height), so a browser never pairs an old picture with it.
-export const BUILDING_REVS = {"buildings": ["830254d1", 512, 306], "buildings-winter": ["af319ec5", 512, 306], "buildings-night": ["5d7fa10e", 512, 306]};
+export const BUILDING_REVS = {"buildings": ["bffa770e", 512, 308], "buildings-winter": ["9312bea8", 512, 308], "buildings-night": ["3bb9e946", 512, 308]};

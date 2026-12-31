@@ -28,6 +28,7 @@ function hang(F, x, y) {
 defineLair('rootgnawer', {
   attack(F) { F.own.more = (F.D.move.digs || 1) - 1; dive(F, F.D.move.dig); },
   update(F, dt) {
+    if (F.m.bs === 'rise') F.m.bt = Math.max(0, F.m.bt - dt);   // 419: its mound shakes and splits as it comes
     if (!(F.own.dig > 0)) return;
     const m = F.m, M = F.D.move, f = nearest(F.map, m.x, m.y), dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy) || 1, go = Math.min(d, M.speed * dt);
     m.x += (dx / d) * go; m.y += (dy / d) * go;
