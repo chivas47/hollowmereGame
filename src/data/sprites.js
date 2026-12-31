@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'beams', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'beams', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cover', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 export const SHEETS_LATE = ['guardians'];   // 307: loaded after the rest: over 40% of all the art's download, and seen only in the guardians' rooms
 
 // v80 monsters.png: 24x24 frames, 4 columns (v265, 87c1: the animation frames; the slime's resting, landing, taking
@@ -92,9 +92,15 @@ export const TREES_SHEET = { sheet: 'trees', w: 48, h: 64, dx: 16, dy: 48, stage
 
 // v83 debris.png: 16x16 frames over the tile, a column per kind in this order (colours drawn in). 334: under each kind
 // its looks, from the top row (looks: how many, one if not listed); the same again under snow from row `winter`.
-export const DEBRIS_SHEET = { sheet: 'debris', rev: 334, size: 16, rows: 8, winter: 4,
+export const DEBRIS_SHEET = { sheet: 'debris', rev: 418, size: 16, rows: 8, winter: 4,
   order: ['grass', 'weeds', 'stone', 'twig', 'stump', 'copperrock', 'ironrock', 'crate', 'alderstump', 'meteorite'],
   looks: { grass: 2, weeds: 3, stone: 4, twig: 4, stump: 2, copperrock: 2, ironrock: 2, alderstump: 2 } };
+// 418 cover.png: the open country's ground cover (render/scenery.js), 16x16 cells: a row per kind, then its rows for a
+// season or for snow where it has them ('fern-Autumn', 'moss-snow'; the plain row for the rest), `looks` across.
+export const COVER_SHEET = { sheet: 'cover', rev: 418, size: 16, looks: 4,
+  rows: ['flowers', 'flowers-Summer', 'flowers-Autumn', 'clover', 'tall', 'tall-Summer', 'tall-Autumn', 'pebbles', 'pebbles-snow', 'fern', 'fern-Autumn',
+    'mushrooms', 'mushrooms-Autumn', 'leaves', 'leaves-Autumn', 'moss', 'moss-snow', 'heather', 'heather-Spring', 'heather-Autumn', 'twigs', 'shells', 'weed',
+    'driftwood', 'marram', 'marram-snow', 'cracks', 'bloom'] };
 // v83 giants.png: giant crops, 48x48 frames over their 3x3 tiles, a column per shape. Bands: fruit (tinted to the
 // crop's colour), line (its line colour), ink (stems, leaves). No sheet draws a ground shadow: the lighting engine casts them (roadmap 179).
 export const GIANTS_SHEET = { sheet: 'giants', size: 48, layers: ['fruit', 'line', 'ink'], cols: { pod: 0, round: 1, leafy: 2 } };

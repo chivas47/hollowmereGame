@@ -239,6 +239,15 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 - **Rows (2 bands):** leaf (tinted to the fruit's leaf colour), ink (trunk, snow; drawn as is). No ground shadow (roadmap 179).
 - Fruit is drawn in code over stage 4.
 
+## cover.png
+
+64 x 448 (roadmap 418). The ground cover of the open country: flowers, ferns, stones, shells and the rest. Cells are 16 x 16, colours drawn in, laid out by `COVER_SHEET` (`src/data/sprites.js`) and drawn by `src/render/scenery.js`.
+
+- **Columns (4):** a kind's looks. A tile always shows the same one.
+- **Rows (28):** `COVER_SHEET.rows`. A plain name (`fern`) is what shows unless there is a row for the season (`fern-Autumn`) or for snow (`moss-snow`).
+- Paint over any cell, then run `build_art.py`. Keep a pixel clear all round (the game shifts a cell by one so that rows do not line up), and keep the edges soft: a dark outline is for what can be picked up or cleared.
+- **Another season for a kind:** its row at the end, its name at the end of `rows`, a new `rev`. `tests/cover-art.test.mjs` says what is missing.
+
 ## debris.png
 
 160 x 128. Frames are 16 x 16 over the tile, a column per kind in the order of `DEBRIS_SHEET.order` (`src/data/sprites.js`). Colours are drawn in.
@@ -436,7 +445,8 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | crops.png | Hollowmere Farm (original, v81; redrawn v197; a row a crop, roadmap 301) | same as the game |
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
 | trees.png | Hollowmere Farm (original, v82; redrawn roadmap 304) | same as the game |
-| debris.png | Hollowmere Farm (original, v83; redrawn v198, 334) | same as the game |
+| cover.png | Hollowmere Farm (original, 418) | same as the game |
+| debris.png | Hollowmere Farm (original, v83; redrawn v198, 334, 418) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
 | placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
 | furniture.png | Hollowmere Farm (original, v84; redrawn v207) | same as the game |
