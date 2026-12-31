@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The frost wisp has new art, from a painting (roadmap 411): an ice star with a small face in a heart-shaped window, trailing ribbons of frost through winter nights.
 - The gourd lurker has new art, from a painting (roadmap 410): a big carved pumpkin with a burning grin, stamping about on roots. Asleep it is the same pumpkin without its face, so look twice at one on an autumn night.
 - The firefly moth has new art, from a painting (roadmap 409): a slim honey-coloured moth with dark eyespots on wide wings, still glowing through summer nights.
 - The bramble sprites have new art, from a painting (roadmap 408): dark knots of wound vine and crooked thorns, red eyes glaring out of the tangle, rocking as they tumble through spring nights.
