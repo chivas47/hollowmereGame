@@ -136,36 +136,6 @@ ART = {
     '....sSSSSSSt....',
     '....tttttttt....',
   ],
-  'tablelamp': [
-    '.....MMMMMM.....',
-    '....MMQQQQMm....',
-    '....MQQQQQQm....',
-    '...MMQQQQQQmn...',
-    '...mmmmmmmmmn...',
-    '.......KK.......',
-    '.......KK.......',
-    '....SSSSSSSs....',
-    '....SssssssT....',
-    '....sSSSSSSs....',
-    '....sSSSSSSt....',
-    '....tttttttt....',
-  ],
-  'floorlamp': [
-    '.....MMMMMM.....',
-    '....MMQQQQMm....',
-    '....MQQQQQQm....',
-    '...MMQQQQQQmn...',
-    '...mmmmmmmmmn...',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.......St.......',
-    '.....SSSSttt....',
-  ],
   'plant': [
     '.......M........',
     '....M..Mm..M....',
@@ -316,22 +286,6 @@ ART = {
     '...MMmmmmmmmn...',
     '...nnnnnnnnnn...',
   ],
-  'hearth': [
-    'AAAAAAAAAAAAAAAA',
-    'aaaaaaaaaaaaaaaa',
-    'MMMmMMMMMMMmMMMM',
-    'MmMMmMMMMMmMMmMn',
-    'MMMZZZZZZZZZZMMn',
-    'MmZZZZZZZZZZZZmn',
-    'MMZZZZZZZZZZZZMn',
-    'MMZZZSFSFSZZZZMn',
-    'MmZZSSFFFSSZZZmn',
-    'MMZZSSYFYSSZZZMn',
-    'MMZZTTTTTTTTZZMn',
-    'MmZZZZZZZZZZZZmn',
-    'MMMmMMMMMMMmMMMn',
-    'nnnnnnnnnnnnnnnn',
-  ],
   'globe': [
     '......MMMM......',
     '....MMMSSMMM....',
@@ -469,21 +423,6 @@ ART = {
     '.nnnnnnnnnnnnnn.',
     '.nn..........nn.',
   ],
-  'stove': [
-    '.....ZZ.........',
-    '.....ZZ.........',
-    '.....ZZ.........',
-    '..MMMMMMMMMMMM..',
-    '..MmmmmmmmmmmM..',
-    '..MZZZZZZZZZZn..',
-    '..MZSSSsSSSSZn..',
-    '..MZSFfSSFfSZn..',
-    '..MZZZZZZZZZZn..',
-    '..MmmmYmmYmmmn..',
-    '..MmmmmmmmmmmM..',
-    '..nnnnnnnnnnnn..',
-    '..nn........nn..',
-  ],
   'hutch': [
     '.MMMMMMMMMMMMMM.',
     '.MnnnnnnnnnnnnM.',
@@ -535,21 +474,6 @@ ART = {
     '.MmmmmmmmmmmmmM.',
     '.MnnnnnnnnnnnnM.',
     '.nn..........nn.',
-  ],
-  'candles': [
-    '....F...F...F...',
-    '....f...f...f...',
-    '...MM..MM..MM...',
-    '...Mm..Mm..Mm...',
-    '...Mm..Mm..Mm...',
-    '...Mm..Mm..Mm...',
-    '...Mm..Mm..Mm...',
-    '..SSSSSSSSSSSS..',
-    '..ssssssssssst..',
-    '.......ss.......',
-    '.......st.......',
-    '.....SSSSSS.....',
-    '.....tttttt.....',
   ],
   'vase': [
     '.....M.M..M.....',
@@ -605,22 +529,6 @@ ART = {
     '.....T....T.....',
     '.....T....T.....',
     '....TT....TT....',
-  ],
-  'lantern': [
-    '......MMMM......',
-    '.....MmmmmM.....',
-    '.....MSSSSM.....',
-    '.....MSQQSM.....',
-    '.....MSQQSM.....',
-    '.....MSSSSM.....',
-    '.....MMMMMM.....',
-    '.......mn.......',
-    '.......mn.......',
-    '.......mn.......',
-    '.......mn.......',
-    '.......mn.......',
-    '.....MMMMMM.....',
-    '.....nnnnnn.....',
   ],
   # v209: seats from the side (facing right; the game mirrors it for the other side) and from behind.
   'chair.side': [
@@ -813,10 +721,10 @@ ART = {
     '.....mnnnnn.....',
   ],
 }
-ORDER = ['tv', 'chair', 'armchair', 'sofa', 'stool', 'table', 'roundtable', 'desk', 'endtable', 'tablelamp', 'floorlamp', 'plant',
-         'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'hearth', 'globe', 'barrel', 'easel', 'sewing',
+ORDER = ['tv', 'chair', 'armchair', 'sofa', 'stool', 'table', 'roundtable', 'desk', 'endtable', 'plant',
+         'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'globe', 'barrel', 'easel', 'sewing',
          'dyepots', 'mannequin', 'chest', 'chair.side', 'chair.back', 'armchair.side', 'armchair.back', 'sofa.side', 'sofa.back', 'rocker.side', 'rocker.back',
-         'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern',   # v331: appended, so the frames before keep their places
+         'bed', 'wardrobe', 'hutch', 'crates', 'bench', 'shelf', 'vase', 'rocker', 'piano', 'fishbowl',   # v331: appended, so the frames before keep their places; 424: what gives light is lights.py's
          'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe']   # 137b: on the walls, appended
 WALL = {'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe'}   # 137b
 FLAT = {'rug', 'roundrug'} | WALL
@@ -859,7 +767,7 @@ def build(path, preview=None):
         defs = re.findall(r"shape: '(\w+)',\s*(?:set: '\w+',\s*)?cost: \d+,\s*colors: \['(#\w+)', '(#\w+)'\]", src)   # v331: set
         seen, items = set(), []
         for shp, a, b in defs:
-            if shp not in seen: seen.add(shp); items.append((shp, a, b))
+            if shp not in seen and shp in ORDER: seen.add(shp); items.append((shp, a, b))
         def tint(band, n, col):
             fr = img.crop((n * W, BANDS[band] * H, n * W + W, BANDS[band] * H + H))
             if col:

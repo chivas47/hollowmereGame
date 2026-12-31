@@ -7,7 +7,7 @@ import { G, me } from '../core/game.js';
 import { on, changed } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { ROOMS } from '../data/restoration.js';
-import { BOAT } from '../data/island.js';
+import { BOAT } from '../data/isle.js';
 import { GREENHOUSE } from '../data/upgrades.js';
 import { HOPES, HOPES_DAY, HOPES_LATER, BOAT_FROM, DOOR_FLOOR, hopesScene } from '../data/hopes.js';
 import { BUNDLES } from './restoration.js';

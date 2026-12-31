@@ -8,7 +8,7 @@ import { tileKind } from '../src/data/mineTiles.js';
 import { CAVE_MOOD } from '../src/data/caveMood.js';
 import { distances } from '../src/systems/hollowGen.js';
 import { MINE, enterMine } from '../src/systems/mine.js';
-import { PIECE_ART } from '../src/render/setPieces.js';
+import { PIECE_ART, LIGHT_PIECES } from '../src/render/setPieces.js';
 import '../src/systems/player.js';
 import '../src/systems/treasure.js';
 import { freshFarm } from './setup.mjs';
@@ -16,7 +16,7 @@ import { freshFarm } from './setup.mjs';
 const BANDS = { hollow: [3, 23, 43, 63, 83, 103, 113], cavern: [3, 13, 23, 33], vent: [2, 7], peak: [2, 7] };
 
 test('every kind has a size and art; every cave look but the sewer has pieces; a piece is solid, an object to routes', () => {
-  for (const k of Object.keys(PIECE_SIZE)) assert.ok(PIECE_ART[k], k);
+  for (const k of Object.keys(PIECE_SIZE)) assert.ok(PIECE_ART[k] || LIGHT_PIECES[k], k);
   for (const look of Object.keys(CAVE_MOOD)) if (look !== 'sewer') for (const k of SET_PIECES[look].kinds) assert.ok(PIECE_SIZE[k], `${look}: ${k}`);
   assert.ok(SOLID.has(PIECE)); assert.equal(tileKind(PIECE), 'object');
 });

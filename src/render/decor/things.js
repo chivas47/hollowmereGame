@@ -3,6 +3,7 @@
 // (render/decor/index.js) gives a place to, so one drawing here serves every room.
 import { G } from '../../core/game.js';
 import { r, blink } from '../pixel.js';
+import { drawLightOn } from '../lights.js';
 import { POSY } from './seasons.js';
 
 const spice = (k, l) => (c, x, y) => { r(c, x - 2, y - 5, 5, 5, '#c8dce4'); r(c, x - 2, y - 4, 5, 4, k); r(c, x - 2, y - 4, 1, 3, l); r(c, x - 2, y - 6, 5, 1, '#8a5a32'); };   // a jar of it
@@ -13,8 +14,8 @@ export const THINGS = {
   pumpkin: (c, x, y) => { r(c, x - 4, y - 6, 8, 6, '#e8862a'); r(c, x - 1, y - 6, 1, 6, '#c96a1a'); r(c, x, y - 8, 1, 2, '#5d8a4a'); },
   bread: (c, x, y) => { r(c, x - 4, y - 3, 8, 3, '#c98a4a'); r(c, x - 3, y - 4, 6, 1, '#e0a862'); },
   cup: (c, x, y) => { r(c, x - 2, y - 3, 3, 3, CREAM); r(c, x + 1, y - 2, 1, 1, CREAM); },
-  candle: (c, x, y) => { r(c, x - 1, y - 5, 2, 5, '#f4e3a4'); r(c, x - 1, y - 7, 1, 2, blink(300, 2) ? '#ffd46a' : '#ff9a3a'); },
-  lamp: (c, x, y) => { r(c, x - 1, y - 4, 2, 4, '#6e4626'); r(c, x - 4, y - 9, 8, 5, '#e9c46a'); r(c, x - 3, y - 8, 6, 3, '#fff3c4'); },
+  candle: (c, x, y) => drawLightOn(c, 'candle', x, y, ['#f4e3a4']),   // 424
+  lamp: (c, x, y) => drawLightOn(c, 'oillamp', x, y),
   book: (c, x, y) => { r(c, x - 3, y - 2, 6, 2, '#5f8fb5'); r(c, x - 3, y - 3, 6, 1, '#b5452f'); },
   books: (c, x, y) => { ['#b5452f', '#5f8fb5', '#5d8a4a', '#e9c46a'].forEach((k, i) => r(c, x - 4 + i * 2, y - 6 + (i % 2), 2, 6 - (i % 2), k)); },
   smoker: (c, x, y) => { r(c, x - 2, y - 6, 4, 6, '#8d939a'); r(c, x - 1, y - 8, 2, 2, '#5c6268'); r(c, x + 2, y - 3, 3, 2, '#8a5a32'); },

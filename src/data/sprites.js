@@ -8,7 +8,7 @@ import { MONSTER_LAYERS } from './monsterSheet.js';
 // sends cached backgrounds back to be redrawn. tests/sheets.test.mjs keeps this list in step with the folder.
 import { PERSON as PERSON_DRAWN } from './person.js';
 export const SHEETS_IDLE = [];   // 183f: one person sheet, the one drawn
-export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'beams', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cover', 'mounds', 'wayside', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
+export const SHEET_FILES = ['films', 'bones', 'quarry-floor', 'alders', 'animals', 'beams', 'birds', 'buildings', 'buildings-night', 'buildings-winter', 'bunting', 'cover', 'mounds', 'wayside', 'lights', 'cave-ember', 'cave-peak', 'cave-root', 'cave-flooded', 'cave-frost', 'cave-crypt', 'cave-catacomb', 'cave-magma', 'cave-crystal', 'cave-tomb', 'cave-veins', 'cave-necropolis', 'cave-slag', 'cave-bellows', 'cave-ash', 'cave-crown', 'cave-rock', 'cave-sand', 'cave-sun', 'cave-sewer', 'children', 'crops', 'debris', 'ducks', 'dunes-bits', 'dunes-gate', 'dunes-palms', 'dunes-ribs', 'dunes-rock', 'dunes-ruins', 'dunes-sand', 'dunes-sisters', 'dunes-sun', 'dunes-vault', 'dunes-wagon', 'fences', 'fixtures', 'floors', 'forage', 'furniture', 'gear', 'goods', 'graveyard', 'items', 'lair', 'lair-fx', 'falls-rock', 'falls-water', 'room-attic', 'room-cave', 'room-greenhouse', 'room-shed', 'room-shrine', 'room-stands', 'room-sun', 'thicket', 'giants', 'glow', 'greenhouse', 'guardians', 'isle', 'monsters', 'packet', 'pens', PERSON_DRAWN.sheet, 'pets', 'placed', 'props', 'ranch-fence', 'soil', 'statues', 'terrain-autumn', 'terrain-spring', 'terrain-summer', 'terrain-winter', 'tools', 'trees', 'variants', 'wallpapers', 'woods', 'weapons', 'weapons-held', 'dusk', 'scenery', 'pieces'];   // 97b: dusk; scenery: render/scenery.js props
 export const SHEETS_LATE = ['guardians'];   // 307: loaded after the rest: over 40% of all the art's download, and seen only in the guardians' rooms
 
 // v80 monsters.png: 24x24 frames, 4 columns (v265, 87c1: the animation frames; the slime's resting, landing, taking
@@ -114,6 +114,29 @@ export const WAYSIDE_SHEET = { sheet: 'wayside', rev: 419, w: 24, h: 40,
   stands: { 'sign-right': [6, 20], 'sign-left': [6, 20], 'sign-up': [6, 24], 'sign-down': [6, 24], notice: [18, 24], trunk: [22, 12], gocart: [20, 14], barrow: [18, 16], bucket: [10, 14],
     saucer: [20, 3], barrel: [13, 15], slates: [18, 14], campfire: [18, 6], skep: [14, 20], easel: [14, 20], stake: [4, 18], stool: [18, 10], orecart: [18, 16], suitcase: [18, 12], cairn: [18, 14],
     rubble: [20, 12], herbs: [20, 14], crates: [20, 18], plaque: [8, 20], minecart: [18, 14] } };
+// 424 lights.png: what gives light (render/lights.js, tools/sprites/lights.py). Three bands of h rows, the first two tinted
+// to a piece's colours by ramps; a fixture stands on the last row of its band. at: a fixture's first column, how wide it is,
+// and the px from its tile to that column. tall: how high it stands, for its icon. lit: the flames in it, [kind, x, y] from its corner. Under the bands the
+// flames: [first row, w, h], `frames` across, `beat` of them a second. furniture: which fixture a shape you can buy is.
+export const LIGHTS_SHEET = { sheet: 'lights', rev: 424, w: 334, height: 213, h: 48, layers: ['main', 'second', 'ink'], frames: 4, beat: { fire: 8, wick: 5 },
+  at: { hearth: [0, 36, -2], smallhearth: [36, 18], stove: [54, 18], range: [72, 34], pot: [106, 10, 0], forge: [116, 52, -2], floorlamp: [168, 18], tablelamp: [186, 18],
+    oillamp: [204, 12, -6], walllantern: [216, 20], standlantern: [236, 18], candle: [254, 13, -5], candelabrum: [267, 18], candlestand: [285, 18], stubs: [303, 13, 0], gravelamp: [316, 18] },
+  tiles: { sconce: ['torch', 4, -1], brazier: ['pit', 1, -6], gravelamp: ['lamp', 5, 0], campfire: ['pit', 1, -3] },   // the flame over a tile that burns, from its corner
+  tall: { smallhearth: 30, stove: 31, floorlamp: 31, tablelamp: 28, standlantern: 31, candelabrum: 28 },
+  lit: { hearth: [['log', 9, 30]], smallhearth: [['small', 4, 33]], stove: [['grate', 5, 38]], range: [['grate', 23, 38]], forge: [['coals', 11, 33]],
+    walllantern: [['wick', 10, 37]], standlantern: [['wick', 10, 28]], candle: [['wick', 3, 33]], candelabrum: [['wick', 1, 20], ['wick', 7, 18], ['wick', 13, 20]],
+    candlestand: [['wick', 0, 24], ['wick', 3, 22], ['wick', 7, 20], ['wick', 11, 23], ['wick', 14, 25]], stubs: [['wick', 4, 34]] },
+  flames: { log: [144, 18, 12], pit: [156, 14, 14], small: [170, 10, 9], grate: [179, 7, 4], coals: [183, 30, 6], torch: [189, 8, 11], wick: [200, 3, 5], lamp: [205, 6, 8] },
+  furniture: { hearth: 'smallhearth', stove: 'stove', floorlamp: 'floorlamp', tablelamp: 'tablelamp', candles: 'candelabrum', lantern: 'standlantern' },
+  things: { candle: 'candle', lamp: 'oillamp' } };   // what stands on a table (render/decor/things.js)
+// 316: two sheets to paint on (art/README.md, "The films and the great skeleton"), first drawn by render/showArt.js.
+// films.png: a row a film in the order of FILMS (data/theatre.js), its shots left to right, each shot's frames side by
+// side. w, h: one frame; ms: how long a frame and a shot stay on the screen.
+export const FILM_SHEET = { sheet: 'films', w: 132, h: 25, shots: 3, frames: 2, ms: { frame: 450, shot: 4500 } };
+// The column of the frame showing at a time in ms.
+export const filmFrame = (t, F = FILM_SHEET) => (Math.floor(t / F.ms.shot) % F.shots) * F.frames + (Math.floor(t / F.ms.frame) % F.frames);
+// bones.png: the museum's great skeleton on its plinth, whole. It stands on the bottom of its 4 x 2 tiles, in their middle.
+export const BONES_SHEET = { sheet: 'bones', w: 80, h: 60 };
 // v83 giants.png: giant crops, 48x48 frames over their 3x3 tiles, a column per shape. Bands: fruit (tinted to the
 // crop's colour), line (its line colour), ink (stems, leaves). No sheet draws a ground shadow: the lighting engine casts them (roadmap 179).
 export const GIANTS_SHEET = { sheet: 'giants', size: 48, layers: ['fruit', 'line', 'ink'], cols: { pod: 0, round: 1, leafy: 2 } };
@@ -131,12 +154,12 @@ export const PLACED_SHEET = {
     'lantern.lit', 'paperlantern.lit', 'furnace.lit', 'kiln.lit', 'smoker.lit'],   // 298: alight; the kind itself is out
 };
 export const FURN_SHEET = {
-  sheet: 'furniture', w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],
-  order: ['tv', 'chair', 'armchair', 'sofa', 'stool', 'table', 'roundtable', 'desk', 'endtable', 'tablelamp', 'floorlamp', 'plant',
-    'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'hearth', 'globe', 'barrel', 'easel', 'sewing',
+  sheet: 'furniture', rev: 424, w: 16, h: 32, origin: [0, -16], layers: ['main', 'second', 'ink'],
+  order: ['tv', 'chair', 'armchair', 'sofa', 'stool', 'table', 'roundtable', 'desk', 'endtable', 'plant',
+    'cactus', 'flowers', 'tallplant', 'rug', 'roundrug', 'bookcase', 'dresser', 'clock', 'globe', 'barrel', 'easel', 'sewing',
     'dyepots', 'mannequin', 'chest',
     'chair.side', 'chair.back', 'armchair.side', 'armchair.back', 'sofa.side', 'sofa.back', 'rocker.side', 'rocker.back',   // v209: seats turned (data/furniture.js TURNS)
-    'bed', 'wardrobe', 'stove', 'hutch', 'crates', 'bench', 'shelf', 'candles', 'vase', 'rocker', 'piano', 'fishbowl', 'lantern',   // v331 (roadmap 114): the room sets' shapes, after the rest
+    'bed', 'wardrobe', 'hutch', 'crates', 'bench', 'shelf', 'vase', 'rocker', 'piano', 'fishbowl',   // v331 (roadmap 114): the room sets' shapes, after the rest
     'painting', 'portrait', 'wallclock', 'wallshelf', 'wallmap', 'herbs', 'wallmirror', 'flowerframe'],   // 137b: on the walls
 };
 

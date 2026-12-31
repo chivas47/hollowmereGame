@@ -2,7 +2,7 @@
 import { CROPS } from '../data/crops.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { r } from './pixel.js';
-import { drawFurniture, drawTap, drawDebris } from './sprites.js';
+import { drawFurnitureIcon, drawTap, drawDebris } from './sprites.js';
 import { FURNITURE } from '../data/furniture.js';
 import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } from './sprites.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
@@ -56,7 +56,7 @@ export function iconSize(kind, sel) {
 let drawPacket = () => null;
 export const packetsFrom = (fn) => { drawPacket = fn; };
 export function drawIcon(g, kind, sel) {
-  g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16);
+  g.clearRect(0, 0, g.canvas?.width || 16, g.canvas?.height || 16, 2);
   const [wk, wt] = String(sel).split(':'), wi = WEAPONS_SHEET.order.indexOf(wk);   // each weapon its own picture, at its tier (weaponArt)
   if (wi >= 0 && ready(WEAPONS_SHEET.sheet)) {   // 187: 32 px pictures, whole on a 32 px canvas
     const z = WEAPONS_SHEET.size, w = g.canvas?.width || 16;
@@ -75,7 +75,7 @@ export function drawIcon(g, kind, sel) {
     if (d?.kind === 'sprout') return drawAlder(g, 0, -2, 0, 'Summer');
     if (d?.kind === 'grass') return drawDebris(g, 0, 0, 'grass');
     if (d?.kind === 'tap') return drawTap(g, -4, 4, false);
-    if (d?.kind === 'furniture') return drawFurniture(g, 0, 2, FURNITURE[sel]);
+    if (d?.kind === 'furniture') return drawFurnitureIcon(g, FURNITURE[sel], g.canvas?.width || 16, g.canvas?.height || 16, 2);
     if (d?.boss) return drawStatueIcon(g, d.boss, g.canvas?.width || 16);   // 143: a statue
     if (d) {   // 300: the whole of it, in the middle, a pixel for a pixel unless it is taller than the icon; 298: a lantern or a furnace alight
       const z = g.canvas?.width || 16, tall = PLACED_SIZES[sel]?.[1] || 14, k = Math.min(1, z / tall);

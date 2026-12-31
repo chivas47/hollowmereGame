@@ -2,7 +2,7 @@
 import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { THEATRE, FILMS, SNACKS } from '../data/theatre.js';
-import { FILM_SHEET } from '../data/showArt.js';
+import { FILM_SHEET } from '../data/sprites.js';
 import { drawFilm } from '../render/showArt.js';
 import { NPCS } from '../data/npcs.js';
 import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '../systems/theatre.js';

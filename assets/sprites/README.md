@@ -264,6 +264,15 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 - **Columns (30):** `WAYSIDE_SHEET.order`. **Rows (2):** as it is, and in winter.
 - **A new one:** its column at the end, its name at the end of `order`, how wide and tall it stands in `stands` (its shadow; no shadow is painted), and a new `rev`. `tests/wayside-art.test.mjs` says what is missing.
 
+## lights.png
+
+334 x 213 (roadmap 424). What gives light: hearths, stoves, the range, the forge, lamps, lanterns, candles, the crypts' stands and lamps, and the flames that move in them. Laid out by `LIGHTS_SHEET` (`src/data/sprites.js`), drawn by `src/render/lights.js`.
+
+- **Rows 0 to 143, three bands of 48:** main and second, in five greys that become a piece's two colours (240 lit, 255 the colour, 205 its shade, 160 its deep shade, 105 the outline), and ink, whose colours are its own. A fixture stands on row 46 of its band with its outline on 47, and is painted without its flame.
+- **Columns:** `LIGHTS_SHEET.at`: a fixture's first column and its width.
+- **Rows 144 on, the flames:** `LIGHTS_SHEET.flames`: a row a kind, 4 frames across, full colour. `lit` says which burn in a fixture and where.
+- Paint over any of it, then run `build_art.py`. **A new one:** at the end of its kind, and a new `rev`. `tests/lights.test.mjs` says what is missing.
+
 ## debris.png
 
 160 x 128. Frames are 16 x 16 over the tile, a column per kind in the order of `DEBRIS_SHEET.order` (`src/data/sprites.js`). Colours are drawn in.
@@ -286,7 +295,7 @@ Crafted objects. Frames are 16 x 48 (300) with the object's tile in the bottom 1
 
 ## furniture.png
 
-896 x 96. Furniture by shape. Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`, `rocker.side`, `rocker.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
+816 x 96. Furniture by shape (424: but for what gives light, which is on lights.png). Frames are 16 x 32 with the tile in the bottom 16 rows, in the order of `FURN_SHEET.order`: every shape's front view, then the seats' side view (facing right; the game mirrors it for the other side) and back view: `chair.side`, `chair.back`, `armchair.side`, `armchair.back`, `sofa.side`, `sofa.back`, `rocker.side`, `rocker.back`. v331: then the room sets' shapes, appended so earlier frames keep their places: `bed`, `wardrobe`, `stove`, `hutch`, `crates`, `bench`, `shelf`, `candles`, `vase`, `rocker`, `piano`, `fishbowl`, `lantern`.
 
 - **137b, on the walls:** `painting`, `portrait`, `wallclock`, `wallshelf`, `wallmap`, `herbs`, `wallmirror`, `flowerframe`, appended after the rest; drawn on the wall's lowest tile, with no floor shadow. Original, built by `tools/sprites/furniture.py`.
 - **Rows (3 bands):** main (tinted to the piece's first colour), second (its second colour), ink (fixed colours and see-through white shine; drawn as is).
@@ -467,6 +476,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | debris.png | Hollowmere Farm (original, v83; redrawn v198, 334, 418) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
 | placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
+| lights.png | Hollowmere Farm (original, 424) | same as the game |
 | furniture.png | Hollowmere Farm (original, v84; redrawn v207) | same as the game |
 | terrain-*.png | Hollowmere Farm (original, v85, colours from the season palettes; redrawn v204) | same as the game |
 | soil.png | Hollowmere Farm (original, v86; redrawn v221) | same as the game |

@@ -1,5 +1,5 @@
 // Roadmap 316: the films at the picture house and the museum's great skeleton. The game shows films.png and bones.png
-// (data/showArt.js), which are the ones to paint; this art is what they were made from (tools/sprites/show_art.mjs) and
+// (data/sprites.js), which are the ones to paint; this art is what they were made from (tools/sprites/show_art.mjs) and
 // what shows until they have loaded.
 import { Brush } from './brush.js';
 import { limb, leaf } from './shapes.js';
@@ -7,7 +7,7 @@ import { rng } from '../core/random.js';
 import { ready, sheet } from './sheets.js';
 import { stamped } from './stamp.js';
 import { FILMS } from '../data/theatre.js';
-import { FILM_SHEET as F, BONES_SHEET as B, filmFrame } from '../data/showArt.js';
+import { FILM_SHEET as F, BONES_SHEET as B, filmFrame } from '../data/sprites.js';
 
 const W = F.w, H = F.h, INK = '#1c1820';
 const ch = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

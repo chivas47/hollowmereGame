@@ -3,7 +3,7 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MOUNDS_SHEET, WAYSIDE_SHEET, MONSTERS } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MOUNDS_SHEET, WAYSIDE_SHEET, LIGHTS_SHEET, FURN_SHEET, MONSTERS } from '../data/sprites.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
@@ -13,7 +13,7 @@ import { BUILDING_REVS } from '../data/buildings.js';
 import { unpack, uncut, unpackAhead, compose, plain } from './bands.js';
 
 // 181b: sheets tinted by ramps (render/ramp.js: hue-shifted shades, near-black outlines) instead of multiplied.
-const RAMPED = new Set(['person3']);   // 182a: full-colour bands, recoloured by gradient map
+const RAMPED = new Set(['person3', 'lights']);   // 182a: full-colour bands, recoloured by gradient map
 const FULL = new Set(PERSON.full ? [PERSON.sheet] : []);   // 183b: full-colour art, recoloured by gradient map
 const MONSTER_BODIES = new Set(MONSTER_FULL.flatMap((s) => [`${s}.body`, `${s}.glow`]));   // 186a: full-colour monster shapes' bodies, the same way; 186b: and glows
 const MONSTER_PAINT = new Set(MONSTER_PAINTED.map((s) => `${s}.paint`));   // 360: painted ones keep their colours; a colour given washes over them (a blow, a wind-up)
@@ -21,7 +21,7 @@ const SOFT = /\|(skin|shirt|sleeve|acc|pants|hat|band)$/;   // 251: cloth as ski
 function rampBand(t, colour, w, h, full, soft) {   // 185b: soft for skin (render/ramp.js)
   const d = t.getImageData(0, 0, w, h), px = d.data;
   if (full) { const G = gradient(colour, soft); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const g = px[i] * 3; px[i] = G[g]; px[i + 1] = G[g + 1]; px[i + 2] = G[g + 2]; } }
-  else { const R = ramp(colour); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = R[toneOf(px[i])]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; } }
+  else { const R = ramp(colour, soft); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = R[toneOf(px[i])]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; } }
   t.putImageData(d, 0, 0);
 }
 
@@ -42,6 +42,8 @@ const CHECK = {
   [DEBRIS_SHEET.sheet]: [DEBRIS_SHEET.rev, DEBRIS_SHEET.size * DEBRIS_SHEET.order.length, DEBRIS_SHEET.size * DEBRIS_SHEET.rows],   // 334
   [COVER_SHEET.sheet]: [COVER_SHEET.rev, COVER_SHEET.size * COVER_SHEET.looks, COVER_SHEET.size * COVER_SHEET.rows.length],   // 418
   [MOUNDS_SHEET.sheet]: [MOUNDS_SHEET.rev, MOUNDS_SHEET.w, MOUNDS_SHEET.h],   // 419
+  [FURN_SHEET.sheet]: [FURN_SHEET.rev, FURN_SHEET.w * FURN_SHEET.order.length, FURN_SHEET.h * FURN_SHEET.layers.length],   // 424
+  [LIGHTS_SHEET.sheet]: [LIGHTS_SHEET.rev, LIGHTS_SHEET.w, LIGHTS_SHEET.height],   // 424
   [WAYSIDE_SHEET.sheet]: [WAYSIDE_SHEET.rev, WAYSIDE_SHEET.w * WAYSIDE_SHEET.order.length, WAYSIDE_SHEET.h * 2],
 };
 // Tinted copies, least recently used first. 307: held to a budget of pixels (4 bytes each: about 56 MB), and the one let
@@ -214,7 +216,7 @@ export function tinted(name, layerNames, layers, size) {
     if (colour && name === 'monsters' && MONSTER_BODIES.has(layer) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, true, true);   // 186a; 186e: soft, as skin (185b): a pale bone or ghost does not shade red
     else if (colour && name === 'monsters' && MONSTER_PAINT.has(layer)) {
       t.globalCompositeOperation = 'source-atop'; t.globalAlpha = MONSTERS.wash; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size); t.globalAlpha = 1;
-    } else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), SOFT.test(layer));
+    } else if (colour && RAMPED.has(name) && /^#[0-9a-f]{6}$/i.test(colour)) rampBand(t, colour, tmp.width, size, FULL.has(name), !FULL.has(name) || SOFT.test(layer));   // 424: lights, soft: a cream stove does not shade orange
     else if (colour) {
       t.globalCompositeOperation = 'multiply'; t.fillStyle = colour; t.fillRect(0, 0, tmp.width, size);
       t.globalCompositeOperation = 'destination-in'; t.drawImage(src, 0, sy, img.width, size, 0, 0, img.width, size);

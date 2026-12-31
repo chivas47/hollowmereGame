@@ -11,7 +11,7 @@ export const THEATRE = {
 };
 
 // One film a season, a second set in even years (Stardew rotates eight). Each has a kind that guests love or dislike.
-// 317: poster: [shot, x, y], the part of a shot on films.png (data/showArt.js) that hangs in the lobby.
+// 317: poster: [shot, x, y], the part of a shot on films.png (data/sprites.js) that hangs in the lobby.
 export const FILMS = [
   { name: 'The Lantern Keeper', poster: [0, 84, 0], kind: 'drama', text: 'A lighthouse keeper writes letters to ships that never answer, until one does.' },
   { name: 'Ninety Days of Rain', poster: [0, 52, 2], kind: 'comedy', text: 'Two rival farmers share one umbrella for a whole wet summer.' },
@@ -23,7 +23,7 @@ export const FILMS = [
   { name: 'Salt and Sails', poster: [2, 50, 8], kind: 'adventure', text: 'A boatwright patches a wreck and sails it round the cape in a storm.' },
 ];
 
-// Which one is showing on a date (core/time.js today()): its place in FILMS, and its row on films.png (data/showArt.js).
+// Which one is showing on a date (core/time.js today()): its place in FILMS, and its row on films.png (data/sprites.js).
 export const filmOf = ({ season, year }) => SEASONS.indexOf(season) + (year % 2 ? 0 : 4);
 
 // Snacks at the counter (Stardew's concessions run 30 to 250g). Each has a kind a guest loves or dislikes.

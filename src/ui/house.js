@@ -4,7 +4,7 @@ import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { FURNITURE, WALLPAPERS, FLOORS, DECOR_COST, CATALOGUE_COST, SETS } from '../data/furniture.js';
 import { buyFurniture, furniturePrice, setDecor, buyCatalogue, onSale, weeklyStock, stockDaysLeft, setPieces, setOwned, collected } from '../systems/house.js';
-import { drawFurniture } from '../render/sprites.js';
+import { drawFurnitureIcon } from '../render/sprites.js';
 import { openModal, closeModal } from './modal.js';
 import { $, $$ } from './dom.js';
 import { fmtGold } from '../core/format.js';
@@ -20,7 +20,7 @@ function pieceRow(k, S) {
     S.kit[k] ? `${S.kit[k]} in your kit` : null, have ? 'collected' : null].filter(Boolean).join(', ');
   const buy = sale ? `<button data-buy-furn="${k}" ${S.gold < price ? 'disabled' : ''}>Buy</button>` : '<span class="hint">In the weekly stock some weeks</span>';
   return `
-      <div class="shoprow"><div class="furnrow"><canvas data-furn="${k}" width="16" height="22"></canvas><div><b>${f.name}</b><span>${notes}</span></div></div>
+      <div class="shoprow"><div class="furnrow"><canvas data-furn="${k}" width="18" height="32"></canvas><div><b>${f.name}</b><span>${notes}</span></div></div>
       <div class="btns">${buy}</div></div>`;
 }
 
@@ -47,7 +47,7 @@ function catalogue() {
     : `<div class="shoprow"><div><b>Full catalogue</b><span>${fmtGold(CATALOGUE_COST)}. Every piece (but the collector\'s pieces), wallpaper and floor free from then on.</span></div><div class="btns"><button data-catalogue ${S.gold < CATALOGUE_COST ? 'disabled' : ''}>Buy</button></div></div>`;
   openModal(`<h2>Catalogue</h2><p class="role">You have <b>${fmtGold(S.gold)}</b>. Collected <b>${owned} of ${total}</b> pieces. Furniture goes to the kit (slot 7): face the floor and press Use to place it, face it again to pick it up. Gallery pieces hang on a wall: face the wall from the floor.</p>
     <div class="pick">${tabs}</div>${body}${full}`, [['Close', closeModal, true]]);
-  $$('[data-furn]').forEach((c) => { const g = c.getContext('2d'); drawFurniture(g, 0, 6, FURNITURE[c.dataset.furn]); });
+  $$('[data-furn]').forEach((c) => { drawFurnitureIcon(c.getContext('2d'), FURNITURE[c.dataset.furn], c.width, c.height); });
 }
 
 on('ui:catalogue', () => { tab = 'furniture'; catalogue(); });

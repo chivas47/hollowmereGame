@@ -1,16 +1,8 @@
 // 97c: what the catacombs draw over their ground each frame (systems/catacombs.js calls these; the ossuary's dark is
-// the lighting engine's): lit sconces' flames, the spike plates' spikes while up, floor about to fall, and
+// the lighting engine's): the spike plates' spikes while up, floor about to fall, and
 // the Gravewarden's health bar.
 import { T } from '../core/constants.js';
 import { r } from './pixel.js';
-
-// A lit sconce or brazier's flame, flickering (drawn over the tile's iron).
-export function drawFlame(c, x, y, now, big = false) {
-  const X = x * T, Y = y * T, f = Math.floor(now * 10 + x * 3) % 3, s = big ? 1.5 : 1, cx = X + 8, top = Y + (big ? 1 : 3);
-  r(c, cx - 2 * s, top + 4 - f, 4 * s, 5 + f, '#e9862a');
-  r(c, cx - 1 * s, top + 2 - f, 2 * s, 5 + f, '#ffd25a');
-  r(c, cx - 0.5, top + 5, 1, 2, '#fff1b8');
-}
 
 // Spikes up: a row of iron points on each plate in `tiles` that is up now.
 export function drawSpikes(c, tiles, up) {
