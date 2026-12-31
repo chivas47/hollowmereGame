@@ -1,7 +1,7 @@
 // Dialogs for the quest board and festivals in the village.
 import { G, me } from '../core/game.js';
 import { on, emit, notify } from '../core/events.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amount, counted } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { heartStr } from '../systems/npcs.js';
 import { QUEST_NOTES } from '../data/quests.js';
@@ -22,7 +22,6 @@ import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
 import { fmtGold, an } from '../core/format.js';
-import { amount, counted } from '../data/names.js';   // 420
 
 const npcName = (id) => NPCS.find((d) => d.id === id).name;
 let display = [];   // v59: the grange fair's display while you arrange it

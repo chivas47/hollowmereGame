@@ -17,7 +17,7 @@ import { addModifierSource } from './status/index.js';
 import { giveFind } from './gear.js';
 import { addItem } from './quality.js';
 import { drawStorm } from '../render/dunes.js';
-import { amounts } from '../data/names.js';   // 420
+import { amounts } from '../data/items.js';   // 420
 
 const S_ = () => G.S.dunes, OUT = D.map, blowing = () => !!G.S && windy(G.S.day);
 let t = 0;

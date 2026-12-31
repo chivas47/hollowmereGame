@@ -2,13 +2,12 @@
 import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { MILL } from '../data/upgrades.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { millIn, millCollect } from '../systems/mill.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon, goodsGrid } from './picture.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
 
 function millDialog() {
   const S = me();

@@ -5,7 +5,7 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
 import { buff } from './buffs.js';   // v396
 import { addItem } from './quality.js';
-import { amount } from '../data/names.js';   // 420
+import { amount } from '../data/items.js';   // 420
 
 // Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
 export function recalcStats() {

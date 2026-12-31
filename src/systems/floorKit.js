@@ -15,7 +15,7 @@ import { placeChest } from './treasure.js';
 import { giveFind, owns } from './gear.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 // This floor's type and its own state (a fresh object each floor; floors are rebuilt every visit, nothing is saved).
 export const here = { type: null, state: {} };

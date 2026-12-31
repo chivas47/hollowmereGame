@@ -7,7 +7,7 @@ import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE } from '../data/minerals.js';
 import { tier } from '../data/upgrades.js';
 import { useEnergy, rewrite } from './world.js';
@@ -19,7 +19,6 @@ import { BRIDGE_TILE, MENDED_TILE, QUARRY_BRIDGE as B } from '../data/bridge.js'
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 import { an } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
 
 // v238: stone, copper and iron only (was 8% gold); the old shares kept their ratio.
 export const QUARRY = { rocks: 16, mix: [[TILE.stoneRock, 0.54], [TILE.copperRock, 0.27], [TILE.ironRock, 0.19]], geode: 0.04, energy: 2 };

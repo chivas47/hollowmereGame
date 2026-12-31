@@ -9,7 +9,7 @@ import { forgeGem, enchantWeapon, enchantTool, toolEnchantsLeft, gemCost, canPay
 import { openModal, closeModal } from './modal.js';
 import { shopRow, itemIcon } from './picture.js';
 import { $ } from './dom.js';
-import { countedAll } from '../data/names.js';   // 420
+import { countedAll } from '../data/items.js';   // 420
 
 let sel = null;   // the weapon being worked on
 const costText = (c) => countedAll(c);

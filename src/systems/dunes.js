@@ -13,7 +13,7 @@ import { DUNES as D, VAULT as V, DISC_KEYS, EYE_KEYS, CHEST_KEYS, beam, within }
 import { SOLID, TILE } from '../data/tiles.js';
 import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 279
 import { STAIR } from '../data/sunstair.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { placePlayer, useEnergy, rewrite } from './world.js';
 import { slimes, monstersOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
@@ -28,7 +28,6 @@ import { views } from '../render/views.js';
 import { drawBeam, drawDig, drawBlown } from '../render/dunes.js';
 import { drawMark, drawGate, columnOf, hides } from '../render/dunesMarks.js';   // 277
 import { MARKS } from '../data/dunesLand.js';
-import { amounts } from '../data/names.js';   // 420
 
 const S_ = () => G.S.dunes, has = (k) => S_().discs.includes(k), grid = (id) => MAPS[id].grid;
 const OUT = D.map, IN = D.vault;

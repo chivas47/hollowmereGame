@@ -11,7 +11,7 @@ import { giveFind, tierOf, weaponLabel, owns as ownsGear, giveGear, gainClothes,
 import { isGear } from '../data/gear.js';
 import { keyHint } from '../core/controls.js';
 import { TILE } from '../data/tiles.js';
-import { amount } from '../data/names.js';   // 420
+import { amount } from '../data/items.js';   // 420
 
 export const lodgeOpen = () => G.S.mineDeepest >= LODGE.opensAt;
 export const owns = (key) => (isGear(key) ? ownsGear(key) : !!G.S.wardrobe[key]);   // v398: weapons and boots are gear

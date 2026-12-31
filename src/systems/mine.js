@@ -8,7 +8,7 @@ import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.j
 import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
 import { rng } from '../core/random.js';
 import { placePlayer, useEnergy, mover } from './world.js';
@@ -38,7 +38,6 @@ import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 import { an } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)

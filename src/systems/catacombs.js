@@ -29,7 +29,7 @@ import { burst } from './animation.js';
 import { drawFlame, drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
 import { TILE } from '../data/tiles.js';
-import { amounts } from '../data/names.js';   // 420
+import { amounts } from '../data/items.js';   // 420
 
 export const freshDusk = () => ({ key: false, door: false, blade: false, pieces: [], barrowChest: false,
   cata: { sconces: [], levers: false, brazier: false, gallery: false, waves: false, boss: false }, briar: freshBriar(), yard: freshYard() });

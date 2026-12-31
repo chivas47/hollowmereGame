@@ -6,7 +6,7 @@
 // next number), when(S, f) with the facts systems/tips.js works out (f.got(k): k came into the bag just
 // now; f.gotAny(test)), title, text (a function, so keys show as bound), aim. Plain words, no walls of text.
 import { keyHint, pressKey } from '../core/controls.js';
-import { ITEMS } from './items.js';
+import { ITEMS, amount } from './items.js';
 import { CROPS } from './crops.js';
 import { SHOPS } from './town.js';
 import { CRACK_COST } from './guild.js';
@@ -15,7 +15,6 @@ import { UPGRADES, COAL_COST } from './upgrades.js';
 import { MACHINES } from './crafting.js';
 import { fmtGold } from '../core/format.js';
 import { TILE } from './tiles.js';
-import { amount } from './names.js';   // 420
 
 const smith = () => SHOPS.smithy.keeper;
 export const TIPS = [

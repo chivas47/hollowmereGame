@@ -24,7 +24,7 @@ import { hearts } from './npcs.js';
 import { weekGoal } from './firstweek.js';
 import { hopeObjectives } from './hopes.js';   // 209
 import { fmtGold } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 const J = () => G.S.journal;
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || 'Someone';

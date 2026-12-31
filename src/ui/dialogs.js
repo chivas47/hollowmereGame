@@ -9,7 +9,7 @@ import { newState, save, keepReplaced } from '../core/state.js';
 import { downloadSave } from './saveFile.js';
 import { offerFile } from './keepSaves.js';
 import { CROPS, seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { bedtime } from '../systems/partner.js';   // v142: with farmer two in, you may wait for them in bed
 import { buy, canBuy, inSeason, buySupply, canBuySupply, buyGrocery, canBuyGrocery } from '../systems/economy.js';
 import { SUPPLIES, PLACEABLES } from '../data/crafting.js';
@@ -52,7 +52,6 @@ import { bouquetOnSale, buyBouquet } from '../systems/town.js';
 import { hintsNow, hintsOn } from '../systems/hints.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
-import { amounts } from '../data/names.js';   // 420
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 

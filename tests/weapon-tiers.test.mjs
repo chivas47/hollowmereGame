@@ -79,7 +79,7 @@ test('the bag lists the weapon tiers under Used in for their materials', async (
 });
 
 test('the Lodge reads a tier as needs, one a line, with plural names and met marks (94a)', async () => {
-  const { tierNeeds } = await import('../src/systems/guild.js'), { amount } = await import('../src/data/names.js');
+  const { tierNeeds } = await import('../src/systems/guild.js'), { amount } = await import('../src/data/items.js');
   assert.equal(amount('boneshard', 5), '5 bone shards');
   assert.equal(amount('boneshard', 1), '1 bone shard');
   assert.equal(amount('chitin', 10), '10 chitin');

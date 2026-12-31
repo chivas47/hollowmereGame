@@ -12,7 +12,7 @@ import { drawCaveLife } from '../render/sprites.js';
 import { pictured } from '../render/roomPictures.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { FRUIT } from '../data/trees.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { HELPER_HUT, WAYSTONES, HOME, CAVE } from '../data/helpers.js';
@@ -21,7 +21,6 @@ import { built } from './sites.js';
 import { harvest, isRipe } from './farming.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
 
 // ---- Helper hut ----
 on('day:start', (report) => {

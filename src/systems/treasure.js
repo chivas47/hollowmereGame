@@ -10,7 +10,7 @@ import { on, emit, changed, notify, retile } from '../core/events.js';
 import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { WEAPONS } from '../data/weapons.js';
 import { GATES } from '../data/hidden.js';
@@ -27,7 +27,6 @@ import { GEAR_DROPS } from '../data/affixes.js';
 import { giveKey } from './hidden.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
 
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 

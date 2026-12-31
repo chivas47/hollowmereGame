@@ -19,7 +19,7 @@ import { addItem } from './quality.js';
 import { rewrite } from './world.js';
 import { lightAt } from './lighting.js';
 import { dateParts } from '../core/time.js';
-import { amounts } from '../data/names.js';   // 420
+import { amounts } from '../data/items.js';   // 420
 
 const ID = YARD.map, Y = () => G.S.dusk.yard;
 export const run = {};   // never saved: sides (each mourner's), turning (seconds left of each one's turn), guard, open

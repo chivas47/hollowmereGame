@@ -6,7 +6,7 @@ import { orderStable } from '../systems/stable.js';
 import { SITES, startSiting } from '../systems/sites.js';
 import { RENOVATIONS } from '../data/furniture.js';
 import { buyRenovation } from '../systems/house.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { nextTier, buyUpgrade, orderCoop, affordable, buyCoal, buyMaterial } from '../systems/upgrades.js';
 import { collectEggs, buyFeed } from '../systems/coop.js';
 import { HOMES, nextLevel, orderLevel, buyLivestock, noRoom, kindOf, hearts, room, level, temperOf } from '../systems/livestock.js';
@@ -21,7 +21,6 @@ import { shopRow, itemIcon, pictureRow, chip, animalIcon, goodsGrid } from './pi
 import { $, esc } from './dom.js';
 import { PressKey } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
 
 const needsText = (needs) => Object.entries(needs || {})
   .map(([k, n]) => `${counted(k, n)} (you have ${G.S.bag[k]})`).join(', ');

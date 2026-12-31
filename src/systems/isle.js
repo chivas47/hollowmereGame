@@ -8,7 +8,7 @@ import { addInteraction, addPrompt, addEntities, addLayer, addUpdater, addLight 
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amounts } from '../data/items.js';
 import { VIGNETTES } from '../data/vignettes.js';
 import { ISLET, LOW_TIDE, COURT, COURT_NUTS, COURT_LOOT, CAMP, PERCH, ROOST, SIDES, STATUES, LOG, LOG_NUTS, TRAIL, ROUTES, SIGHT_NUTS } from '../data/isle.js';
 import { NUTS_ONCE, nutsFound } from '../data/nuts.js';
@@ -24,7 +24,6 @@ import { addNuts, giveNuts, basinFull, lanternLit } from './nuts.js';
 import { lightAt } from './lighting.js';
 import { memoGrid } from '../core/tilekey.js';
 import { tileAt } from './world.js';
-import { amounts } from '../data/names.js';   // 420
 
 const ID = 'island', I = () => G.S.isle, grid = () => MAPS[ID].grid;
 const farmers = () => [G.S, G.P2].filter((f) => f?.map === ID);
