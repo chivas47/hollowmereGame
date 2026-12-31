@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The barrow shambler has new art, from a painting (roadmap 416): a hunched, red-eyed corpse in a torn brown shirt, one arm hanging and the other reaching for you.
 - The grave rattler has new art, from a painting (roadmap 415): a skeleton in a rusty helmet and red sash, with bare ribs and glowing eyes, that raises its fist as it walks.
 - The stump lurker has new art, from a painting (roadmap 414): a broad mossy stump on spread roots, with glowing eyes and a jagged grin, and a plain stump to match while it hides.
 - The thorn wasps have new art, from a painting (roadmap 413): banded gold and brown, with big dark eyes, bent feelers and pale wings that beat right down past their bodies.
