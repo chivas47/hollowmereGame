@@ -15,7 +15,7 @@ import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf } from '../data/people.js';
-import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, MOUNDS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 import { MONSTERS as CREATURES } from '../data/monsters.js';   // 360
 
@@ -728,6 +728,21 @@ export function drawDazed(c, px, py, t) {
 // v254: lava: a glowing ripple with sparks for the lava lurker.
 // v267 (88b): lighter earth so the mound reads on the Hollow's dark floor; shell: [colour, rim] of a creature whose
 // back shows through the top (the burrow beetle).
+// 419: painted, from mounds.png; the drawing below stands in until it has loaded.
+export const moundRow = (kind, look = 'earth') => MOUNDS_SHEET.rows[kind] || MOUNDS_SHEET.rows[look] || MOUNDS_SHEET.rows.earth;
+// k: how far along it is, 0 to 1, coming up or closing over; travelling it goes by t (s).
+export function moundFrame(part, k, t) {
+  const [first, n] = MOUNDS_SHEET.frames[part];
+  return first + (part === 'go' ? Math.floor(t * 7) % n : Math.max(0, Math.min(n - 1, Math.floor(k * n))));
+}
+export function paintMound(c, px, py, t, kind, look, { part = 'go', k = 0, flip = false } = {}) {
+  if (!ready(MOUNDS_SHEET.sheet)) return false;
+  const { y, w, h } = moundRow(kind, look), f = moundFrame(part, k, t), X = Math.round(px), Y = Math.round(py) - h + MOUNDS_SHEET.foot - 1;
+  c.save(); c.translate(X, 0); if (flip) c.scale(-1, 1);
+  c.drawImage(sheet(MOUNDS_SHEET.sheet).img, f * w, y, w, h, -w / 2, Y, w, h);
+  c.restore();
+  return true;
+}
 const MOUND = { earth: ['#7a6040', '#957650', '#c0a070'], lava: ['#8a2a22', '#e9862a', '#ffd98a'] };
 export function drawMound(c, px, py, t, look = 'earth', shell = null) {
   const x = Math.round(px), base = Math.round(py), f = Math.floor(t * 6) % 2, [lo, mid, hi] = MOUND[look] || MOUND.earth;

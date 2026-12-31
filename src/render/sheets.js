@@ -3,7 +3,7 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MONSTERS } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MOUNDS_SHEET, WAYSIDE_SHEET, MONSTERS } from '../data/sprites.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
@@ -41,6 +41,8 @@ const CHECK = {
   [BEAMS_SHEET.sheet]: [BEAMS_SHEET.rev, BEAMS_SHEET.w, BEAMS_SHEET.h],
   [DEBRIS_SHEET.sheet]: [DEBRIS_SHEET.rev, DEBRIS_SHEET.size * DEBRIS_SHEET.order.length, DEBRIS_SHEET.size * DEBRIS_SHEET.rows],   // 334
   [COVER_SHEET.sheet]: [COVER_SHEET.rev, COVER_SHEET.size * COVER_SHEET.looks, COVER_SHEET.size * COVER_SHEET.rows.length],   // 418
+  [MOUNDS_SHEET.sheet]: [MOUNDS_SHEET.rev, MOUNDS_SHEET.w, MOUNDS_SHEET.h],   // 419
+  [WAYSIDE_SHEET.sheet]: [WAYSIDE_SHEET.rev, WAYSIDE_SHEET.w * WAYSIDE_SHEET.order.length, WAYSIDE_SHEET.h * 2],
 };
 // Tinted copies, least recently used first. 307: held to a budget of pixels (4 bytes each: about 56 MB), and the one let
 // go is the one unused longest: letting go of the oldest made had a busy map tint its people again every frame.

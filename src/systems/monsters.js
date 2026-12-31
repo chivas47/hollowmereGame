@@ -19,7 +19,7 @@ import { VENT } from '../data/forge.js';
 import { PEAK } from '../data/nuts.js';
 import { ITEMS } from '../data/items.js';
 import { rollLoot } from '../data/loot.js';
-import { drawSlime, drawMonster, drawDazed, drawMound, drawShot } from '../render/sprites.js';
+import { drawSlime, drawMonster, drawDazed, drawMound, paintMound, moundRow, drawShot } from '../render/sprites.js';
 import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS, weaponArt } from '../data/sprites.js';
 import { moveBox, nearestOpen, blocked as solidUnder, occupied, mover, boxOf, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
@@ -43,6 +43,7 @@ import { gaitOf, walk, pose, rest, push } from './gait.js';   // 242: how each k
 import { r } from '../render/pixel.js';   // v260: the elite's ring
 import { drawBandRockAt } from '../render/caveDecor.js';   // a cave mimic asleep looks like its band's rocks
 import { casterOf } from './castshadows.js';   // roadmap 179
+import { LAIRS } from '../data/lairs.js';   // 419: how long a guardian's mound shakes
 import { creatureCaster } from '../data/casters.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
@@ -713,13 +714,13 @@ addInteraction(USE.weapon, ({ item }) => {
 // Roadmap 179: the shadow under a creature (data/casters.js), from its kind's footprint; a burrower under the ground
 // shows its mound's, a sleeping mimic its sleeping shape's; grown as the creature is.
 function casterOfMonster(m) {
-  if (m.bs && m.bs !== 'up' && m.bs !== 'sink') return casterOf('mound', m.x, m.y);
+  if (m.bs && m.bs !== 'up' && m.bs !== 'sink') { const { wide, tall } = moundRow(m.kind); return casterOf('mound', m.x, m.y, wide && { w: wide, h: tall }); }   // 419: a guardian's is as big as its mound
   const kind = !m.kind ? 'slime' : m.hidden ? SHEET.kinds[m.kind]?.sleep || 'crabrock' : m.kind, foot = SHEET.kinds[kind]?.shadow || SHEET.kinds.slime.shadow;
   const k = creatureCaster(foot), g = m.scale || 1;
   return { x: m.x + k.dx * g, y: m.y, w: k.w * g, h: k.h * g, a: k.a };
 }
 addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
-  y: m.y, shadow: casterOfMonster(m), draw: (c) => (ownArt(m) ? guardian(c, m) : grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
+  y: m.y - heaped(m), shadow: casterOfMonster(m), draw: (c) => (ownArt(m) ? guardian(c, m) : burrowed(c, m) ? null : grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
     : MONSTERS[m.kind].move === 'split' ? drawSplitter(c, m)
     : m.ph ? drawPhaser(c, m)
     : m.cs ? drawCharger(c, m)
@@ -729,7 +730,16 @@ addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
     : m.bs && m.bs !== 'up' ? drawMound(c, m.x + (m.bs === 'rise' ? (Math.floor(m.bt * 30) % 2 ? 1 : -1) : 0), m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m))   // v253: a burrower's mound (shaking: the tell); v254: a lava ripple
     : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face, pose(m), !!m.aim))))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
 })).concat(shots.map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) })))));
+// 419: a guardian's mound is as tall as a farmer: whoever it has come up under is drawn on it, not lost behind it.
+export const heaped = (m) => (m.bs === 'under' || m.bs === 'rise' ? moundRow(m.kind).tall || 0 : 0);
 const ROCK_GREY = '#8a8580';
+// 419: what shows of one under the ground, painted at its own size (never stretched to m.scale): rolling along, or
+// shaking and splitting open in step with the tell. False while it is out, or until mounds.png has loaded.
+function burrowed(c, m) {
+  if (m.hidden || (m.bs !== 'under' && m.bs !== 'rise')) return false;
+  const D = MONSTERS[m.kind], rise = m.bs === 'rise', tell = LAIRS[m.kind]?.move.warn || BURROW.tell;
+  return paintMound(c, m.x + (rise && Math.floor(m.bt * 30) % 2 ? 1 : 0), m.y, m.hop, m.kind, D.mound, { part: rise ? 'up' : 'go', k: 1 - m.bt / tell, flip: !!m.face });
+}
 // 266: a guardian in its own art (render/guardianArt.js), at its own size; under the ground it is its mound, as before.
 const ownArt = (m) => hasArt(m.kind) && !(m.bs && m.bs !== 'up') && guardianReady(m.kind);
 function guardian(c, m) {
@@ -774,7 +784,7 @@ function drawSinking(c, m) {
   c.save(); c.beginPath(); c.rect(m.x - 24, m.y - 40, 48, 38); c.clip();
   drawMonster(c, m.x, m.y + Math.round(k * 16), m.kind, m.color, false, m.hop, !!m.face);
   c.restore();
-  if (k > 0.3) drawMound(c, m.x, m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m));
+  if (k > 0.3 && !paintMound(c, m.x, m.y, m.hop, m.kind, MONSTERS[m.kind].mound, { part: 'in', k: (k - 0.3) / 0.7, flip: !!m.face })) drawMound(c, m.x, m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m));
 }
 // v260: an elite: a pulsing gold ring at its feet and a spark over it, drawn before the monster.
 function drawElite(c, m) {
