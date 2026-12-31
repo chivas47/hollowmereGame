@@ -9,8 +9,9 @@ import { boxOf } from './world.js';
 
 const NONE = { body: [0, 0], tall: [0, 0] };
 // Its art's measures and how many times over it is drawn. A boss entry's own body (270) is already at its full size.
+export const artOf = (kind) => GUARDIAN_ART[kind] || MONSTER_ART[SHEET.kinds[kind]?.shape || kind];   // what its art was measured for
 function measures(m) {
-  const kind = m.kind || 'slime', own = GUARDIAN_ART[kind], art = own || MONSTER_ART[SHEET.kinds[kind]?.shape || kind] || NONE;
+  const kind = m.kind || 'slime', own = GUARDIAN_ART[kind], art = artOf(kind) || NONE;
   return [MONSTERS[kind].boss?.body, art, own ? 1 : MONSTERS[kind].move === 'split' && !m.small ? SPLIT.scale : m.scale || 1];
 }
 // [front, back]: px from its middle toward its face, and away from it.

@@ -1322,7 +1322,7 @@ A swing or weapon special (systems/monsters.js strikeArea) reaches a creature on
 
 ### Attack effects (v264, roadmap 87d)
 
-Effects only, no rule changes (polish finds 37 to 39). Each kind has a material (data/animation.js MATERIAL; unlisted kinds are fur): gel (the creature's own colour), bone, ember, chitin, smoke, sand, spirit, stone, scale, leaf, dust, fur. A hit throws a few chips of it the way the blow pushed, with a white flash at the point of contact; a defeat bursts in it. Embers, smoke, spirit motes and dust rise; the rest fall. Tells no longer flash white: a charger winding up pulses red and paws the ground, a spitter takes its glob colour with a ring gathering at its mouth. Charges trail dust, globs trail and splash, burrowers surfacing throw up earth (the lava lurker, lava).
+Effects only, no rule changes (polish finds 37 to 39). Each kind has a material (data/animation.js MATERIAL; 419: every kind has a line, guardians too): gel, bone, cloth, ember, chitin, smoke, sand, spirit, stone, scale, wood, leaf, dust, fur. Gel, cloth, chitin, stone, scale, wood and fur fly in the colours the creature is painted in, measured from its art as the sheets are built (chips); the plain slime's in the colour it has on. A hit throws a few chips of it the way the blow pushed, with a white flash at the point of contact; a defeat bursts in it. Embers, smoke, spirit motes and dust rise; the rest fall. Tells no longer flash white: a charger winding up pulses red and paws the ground, a spitter takes its glob colour with a ring gathering at its mouth. Charges trail dust, globs trail and splash, burrowers surfacing throw up earth (the lava lurker, lava).
 
 ### The Bestiary (v252, roadmap 85c)
 

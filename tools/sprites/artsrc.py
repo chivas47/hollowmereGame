@@ -139,3 +139,21 @@ def undoing(folders):
     import io
     for p in changed():
         if p in before and p.endswith('.png') and 'person3-' not in p and looks(Image.open(p)) == looks(Image.open(io.BytesIO(before[p]))): put(p)
+
+CHIPS, DIM = 3, 60   # DIM: a tone darker than this is an outline or a deep shade, unless most of the drawing is
+def chips(pixels):
+    """419: the colours that fly off a creature when it is struck: the CHIPS tones most of its drawing is in that are not
+    much alike, most used first, its outline and darkest shade left out (they would be lost on a dark floor).
+    pixels: every (r, g, b, a) drawn of it."""
+    lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+    ls = sorted(lum(c) for c in pixels)
+    third = len(ls) // 3
+    floor, near = max(ls[third], min(DIM, ls[-third - 1])), {}
+    for c in pixels:
+        if lum(c) >= floor: near.setdefault(tuple(v // 24 for v in c[:3]), []).append(c[:3])
+    tones = sorted((-len(cs), tuple(round(sum(v) / len(cs)) for v in zip(*cs))) for cs in near.values())   # alike ones as one, by how much is drawn in them
+    out = [tones[0][1]]
+    gap = lambda c: min(max(abs(u - v) for u, v in zip(c, o)) for o in out)
+    while len(out) < min(CHIPS, len(tones)):
+        out.append(max((t for t in tones if t[1] not in out), key=lambda t: (-t[0] * min(gap(t[1]), 64), t[1]))[1])
+    return ['#%02x%02x%02x' % c for c in out]

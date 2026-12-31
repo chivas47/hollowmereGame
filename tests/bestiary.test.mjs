@@ -6,7 +6,7 @@ import { G } from '../src/core/game.js';
 import { runUpdaters } from '../src/core/registry.js';
 import { merge } from '../src/core/state.js';
 import { MONSTERS, HP_SCALE } from '../src/data/monsters.js';
-import { HOW, whereLives, BESTIARY_ORDER } from '../src/data/bestiary.js';
+import { HOW, howToFight, whereLives, BESTIARY_ORDER } from '../src/data/bestiary.js';
 import { slimes, spawnSlimes, hitMonster } from '../src/systems/monsters.js';
 import '../src/systems/bestiary.js';
 import { placePlayer } from '../src/systems/world.js';
@@ -16,6 +16,11 @@ test('every kind has a card: a way of fighting and a place in the order', () => 
   assert.deepEqual([...BESTIARY_ORDER].sort(), Object.keys(MONSTERS).sort());
   for (const k of Object.keys(MONSTERS)) assert.ok(HOW[MONSTERS[k].move], `${k} says how it fights`);
   assert.equal(BESTIARY_ORDER[0], 'slime');
+});
+
+test('419: a mimic that hides as something else than a rock says what', () => {
+  for (const [k, d] of Object.entries(MONSTERS)) if (d.disguise) assert.ok(d.tip && !/rock/.test(howToFight(k)), k);
+  assert.match(howToFight('crab'), /among the rocks/); assert.match(howToFight('gourd'), /pumpkin/); assert.match(howToFight('stump'), /stump/);
 });
 
 test('where a kind lives follows the spawn rules', () => {

@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- What flies off a creature when you hit or defeat it is now in the colours it is painted in: orange rind from the gourd lurker, violet from the gloom hound, ice from Rimehorn. Seventeen kinds, nearly all the guardians among them, used to shed plain brown. The Bestiary says that the gourd lurker hides as a pumpkin and the stump lurker as a stump, not as rocks (roadmap 419).
 - When farmer two leaves, or their controller drops out, the menu they had open closes with them instead of staying over half the screen, and yours takes the whole window again. A look left unfinished with Esc or B no longer keeps Esme's mirror and farmer two's look from opening (roadmap 422).
 - The open country's ground cover is painted (roadmap 418): flowers with stems and leaves, arching ferns, mossy stones, mushrooms, heather, clover, tall grass, fallen leaves, shells, seaweed and driftwood, four looks of each, with their own colours by season and snow in winter. They were a few plain rectangles before, and every fern was the same.
 - The farm's fallen branches no longer include the stubby log that looked like a snout (roadmap 418).

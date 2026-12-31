@@ -56,7 +56,8 @@ const charger = (o) => ({ move: 'charge', range: CHARGE.range, times: 1, stun: C
 
 // v253 (85d1):
 // mimic: sits as a rock until you step within MIMIC.wake px or hit it; the first hit only cracks its shell (Stardew's
-//   rock crab). disguise: its colour asleep (the gourd lurker is a pumpkin).
+//   rock crab). disguise: its colour asleep (the gourd lurker is a pumpkin); 419: with a tip of its own, as the shared
+//   line for a mimic speaks of rocks.
 // burrow: moves under the floor as a mound (no hits either way), comes up within BURROW.rise px or after BURROW.under s
 //   with a BURROW.tell s shake, stays up BURROW.up s, then sinks for BURROW.sink s (Stardew's duggy).
 // swarm: a pack of `pack` [min, max] in one spawn slot, weak and quick, weaving as it comes (Stardew's dust sprites).
@@ -203,6 +204,7 @@ export const MONSTERS = {
   moth:      { name: 'Firefly moth', zones: ['night'], tags: ['bug'], voice: 'bug', knockback: 1.3, notice: 160, season: 'Summer', move: 'fly', hp: 6, dmg: 6, speed: 36, xp: 4, color: '#e9d27a',
     loot: [['leatherwing', 0.3, 1, 1], ['sunmote', 0.05, 1, 1]] },
   gourd:     { name: 'Gourd lurker', zones: ['night'], tags: [], voice: 'plant', season: 'Autumn', move: 'mimic', disguise: '#e8862a', hp: 10, dmg: 6, speed: 16, xp: 5, color: '#c86a2a',
+    tip: 'Sits among the leaves looking like any ripe pumpkin. Step beside it or hit it to wake it; the first hit only cracks its rind.',
     loot: [['chitin', 0.3, 1, 1], ['pumpkin', 0.1, 1, 1]] },
   frostwisp: { name: 'Frost wisp', zones: ['night'], tags: [], voice: 'ghost', notice: 140, season: 'Winter', move: 'phase', gait: 'drift', hp: 8, dmg: 7, speed: 22, xp: 6, color: '#bfe0f2', glow: '#9fd8f0',
     loot: [['wispsilk', 0.1, 1, 1], ['gloommote', 0.05, 1, 1]] },
@@ -215,6 +217,7 @@ export const MONSTERS = {
   wasp:     { name: 'Thorn wasps', zones: ['duskmarch'], tags: ['bug'], voice: 'bug', knockback: 1.3, notice: 140, lives: WOODS_LINE, move: 'swarm', fly: true, pack: [2, 3], hp: 4, dmg: 5, speed: 44, xp: 3, color: '#d9a83a',
     loot: [['chitin', 0.5, 1, 1], ['honey', 0.05, 1, 1]] },
   stump:    { name: 'Stump lurker', zones: ['duskmarch'], tags: [], voice: 'plant', lives: WOODS_LINE, move: 'mimic', disguise: '#7a5a3a', hp: 12, dmg: 7, speed: 18, xp: 6, color: '#8a6a44',
+    tip: 'Stands in the woods looking like any old stump. Step beside it or hit it to wake it; the first hit only splits its bark.',
     loot: [['wood', 0.8, 2, 4], ['hardwood', 0.1, 1, 1], ['mushroom', 0.1, 1, 1]] },
   rattler:  { name: 'Grave rattler', zones: ['duskmarch'], tags: ['undead'], voice: 'bone', lives: GRAVE_LINE, move: 'walk', gait: 'rattle', hp: 18, dmg: 12, speed: 22, xp: 10, color: '#ddd4bc',
     loot: [['boneshard', 0.6, 1, 2], ['iron', 0.1, 1, 1]] },
