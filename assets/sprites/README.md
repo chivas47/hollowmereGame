@@ -248,6 +248,22 @@ Built from the editable art in `art/monsters3/` (`art/README.md`) by `tools/spri
 - Paint over any cell, then run `build_art.py`. Keep a pixel clear all round (the game shifts a cell by one so that rows do not line up), and keep the edges soft: a dark outline is for what can be picked up or cleared.
 - **Another season for a kind:** its row at the end, its name at the end of `rows`, a new `rev`. `tests/cover-art.test.mjs` says what is missing.
 
+## mounds.png
+
+720 x 128 (roadmap 419). What shows of a creature under the ground. Laid out by `MOUNDS_SHEET` (`src/data/sprites.js`), drawn by `paintMound` (`src/render/sprites.js`), colours drawn in.
+
+- **Rows:** a look each, `MOUNDS_SHEET.rows`: 24 x 20 cells for `earth`, `lava`, `mole` and `beetle`, 72 x 48 for the `rootgnawer`. A kind uses its own row if there is one, else the one its data names (`mound`), else `earth`. The ground is under row h - 3 of a cell.
+- **Columns (10):** 4 travelling (looped), 4 coming up (they play once, in step with the tell), 2 closing over one that digs down.
+- Paint over any cell, then run `build_art.py`. **A new burrowing guardian** needs a row at the foot of the sheet, with `wide` and `tall` for its shadow, and a new `rev`.
+
+## wayside.png
+
+720 x 80 (roadmap 419). Small things that stand by the ways: signposts, notices, fallen trunks, the hall's rubble and carts, and what the neighbours left lying about (`src/data/vignettes.js`). Laid out by `WAYSIDE_SHEET`, drawn by `src/render/wayside.js`, colours drawn in.
+
+- **Cells:** 24 x 40, the tile being the 16 x 16 at (4, 24). A thing stands on row 38, its outline on 39.
+- **Columns (30):** `WAYSIDE_SHEET.order`. **Rows (2):** as it is, and in winter.
+- **A new one:** its column at the end, its name at the end of `order`, how wide and tall it stands in `stands` (its shadow; no shadow is painted), and a new `rev`. `tests/wayside-art.test.mjs` says what is missing.
+
 ## debris.png
 
 160 x 128. Frames are 16 x 16 over the tile, a column per kind in the order of `DEBRIS_SHEET.order` (`src/data/sprites.js`). Colours are drawn in.
@@ -446,6 +462,8 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | forage.png | Hollowmere Farm (original, v82; redrawn v197) | same as the game |
 | trees.png | Hollowmere Farm (original, v82; redrawn roadmap 304) | same as the game |
 | cover.png | Hollowmere Farm (original, 418) | same as the game |
+| mounds.png | Hollowmere Farm (original, 419) | same as the game |
+| wayside.png | Hollowmere Farm (original, 419) | same as the game |
 | debris.png | Hollowmere Farm (original, v83; redrawn v198, 334, 418) | same as the game |
 | giants.png | Hollowmere Farm (original, v83; redrawn v200) | same as the game |
 | placed.png | Hollowmere Farm (original, v84; redrawn v206, 300) | same as the game |
