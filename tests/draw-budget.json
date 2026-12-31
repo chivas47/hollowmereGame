@@ -118,7 +118,7 @@
 "inside_hall, night": {"images":15,"rects":616,"canvases":2,"reads":0},
 "inside_theatre, night": {"images":16,"rects":475,"canvases":2,"reads":0},
 "inside_lodge, night": {"images":18,"rects":605,"canvases":2,"reads":0},
-"inside_oasis, night": {"images":15,"rects":481,"canvases":2,"reads":0},
+"inside_oasis, night": {"images":15,"rects":481,"canvases":3,"reads":0},
 "inside_casino, night": {"images":31,"rects":403,"canvases":3,"reads":0},
 "inside_coop, night": {"images":30,"rects":384,"canvases":3,"reads":0},
 "inside_barn, night": {"images":35,"rects":399,"canvases":2,"reads":0},
