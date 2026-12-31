@@ -10,7 +10,6 @@ import { VENUES, venueMap } from './venues.js';
 import { MERE } from './mere.js';
 import { PROPS, PROP_TILES, FOOTBRIDGE } from './scenery.js';
 import { BAY, SEA_FROM, PIER, PIERS, SEA_ROCK, SEA_ROCKS, POINT, MOORED, BOAT_TILE } from './beach.js';   // 210
-import { PARK } from './park.js';   // 205
 import { DUSK_EXITS, DUSK_WAYS_IN, CRYPT, gloamwoodGrid, tangleGrid } from './duskmarch.js';   // v303
 import { briarwildGrid } from './briarwild.js';   // 203
 import { YARD, mournfieldGrid } from './mournfield.js';   // 204
@@ -231,6 +230,15 @@ export const CLINIC_BED = { map: 'inside_clinic', x: 14, y: 12, dir: 'up' };   /
 // v159 (roadmap 75c): 40 x 24, grown east and south. The shops, hall and cottages keep their tiles; the Anvil moved
 // to the east edge and its old spot is a small green; the coach stop and the ridge path moved to the new east edge.
 export const TOWN_SIZE = { w: 40, h: 24 };
+// 205: the town's park and garden (townGrid): boxes [x0, y0, x1, y1] in tiles. A gravel walk rings a pond
+// with an island and its bandstand, reached by a footbridge on either side; behind the tavern a hedged garden has one
+// way in, under a ruined arch.
+export const PARK = {
+  ring: [20, 14, 36, 22], pond: [22, 16, 34, 20], island: [26, 17, 30, 19],
+  bridges: [[22, 18, 25, 18], [31, 18, 34, 18]],
+  links: [[21, 18, 21, 18], [35, 18, 35, 18], [28, 13, 28, 13], [11, 20, 19, 20]],   // to the bridges, the lower lane and the main path
+  garden: [1, 18, 9, 22],
+};
 function townGrid() {
   const { w, h } = TOWN_SIZE, m = emptyGrid(w, h);
   fill(m, 2, 8, w - 2, 8, TILE.path);
@@ -249,7 +257,7 @@ function townGrid() {
   m[MACHINE.at.y + 1][MACHINE.at.x] = TILE.path;   // keep the machine's approach clear
   m[4][w - 1] = TILE.exit; m[4][w - 2] = TILE.trunk; fill(m, w - 3, 4, w - 3, 7, TILE.path);   // v106: the ridge path east to the mountain, behind a fallen trunk
   fill(m, 14, 14, 16, 15, TILE.cottage); fill(m, 11, 16, 15, 16, TILE.path);   // v166 (roadmap 75j): Aurel, Bryn and Pip's cottage
-  // 205: somewhere to go past the shops (data/park.js).
+  // 205: somewhere to go past the shops (PARK).
   fill(m, 11, 9, 13, 11, TILE.path);                                     // the market square off the crossing
   fill(m, 21, 4, 29, 4, TILE.path); fill(m, 29, 5, 29, 7, TILE.path);          // the back lane behind the green, past the swing
   fill(m, 5, 13, 5, 19, TILE.path); fill(m, 3, 14, 9, 14, TILE.path);          // the tavern's yard, and on through the arch

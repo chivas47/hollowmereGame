@@ -11,6 +11,7 @@ import { SHORTCUTS, TRUNK } from '../data/shortcuts.js';
 import { SWING } from '../data/clearing.js';
 import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
+import { drawWayside, waysideCaster } from '../render/wayside.js';   // 419
 import { useEnergy } from './world.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
@@ -61,10 +62,10 @@ addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
 
 // The trunk: a mossy log lying across the tile, a stub of root at one end, snow on it in winter.
 addEntities(() => Object.entries(SHORTCUTS).filter(([id]) => !cut(id)).flatMap(([, s]) => s.trunks.filter((t) => t.map === mapNow())).map((t) => ({
-  y: t.y * T + 14,
+  y: t.y * T + 14, shadow: waysideCaster('trunk', t.x * T, t.y * T),
   draw: (c) => {
     const X = t.x * T, Y = t.y * T;
-    r(c, X - 1, Y + 14, 18, 2, 'rgba(0,0,0,.25)');
+    if (drawWayside(c, 'trunk', X, Y, today().season === 'Winter')) return;   // 419: the rest until its sheet has loaded
     r(c, X - 2, Y + 4, 20, 10, '#6b4a2b'); r(c, X - 2, Y + 4, 20, 2, '#86603a'); r(c, X - 2, Y + 12, 20, 2, '#553a21');
     r(c, X - 3, Y + 5, 2, 8, '#a07a4a'); r(c, X - 3, Y + 7, 1, 3, '#86603a');   // the cut end's rings
     r(c, X + 17, Y + 3, 2, 3, '#553a21'); r(c, X + 18, Y + 12, 2, 3, '#553a21');   // broken roots
