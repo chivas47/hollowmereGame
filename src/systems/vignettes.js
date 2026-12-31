@@ -12,6 +12,7 @@ import { MAPS } from '../data/maps.js';
 import { VIGNETTES, VIGNETTE, VIGNETTE_PATH, feetOf } from '../data/vignettes.js';
 import { CURIOS, drawCurio } from '../render/curios.js';
 import { r } from '../render/pixel.js';
+import { drawWayside, waysideCaster } from '../render/wayside.js';   // 419
 import { fireLit } from './shore.js';
 import { TILE } from '../data/tiles.js';
 import { seasonIn } from '../data/weather.js';   // 271
@@ -51,13 +52,12 @@ addInteraction(USE.ownUse, ({ tx, ty, tile, mapId }) => {
   return true;
 });
 
-const shadow = (c, X, Y, w = 12) => r(c, X + 8 - w / 2, Y + 14, w, 2, 'rgba(0,0,0,.25)');
 const wood = '#a07a4a', dark = '#6b4a2b', iron = '#4a4a52', snowC = '#f2f6f8';
 
-// Each picture fits its tile and may rise above it. s: the season.
+// Each picture fits its tile and may rise above it. s: the season. 419: they are painted on wayside.png, as are two of
+// the curios; these stand in until it has loaded. MOVES: what still moves about one, drawn over its picture.
 const ART = {
   gocart: (c, X, Y, s) => {
-    shadow(c, X, Y, 14);
     r(c, X + 2, Y + 8, 12, 4, '#c0443a'); r(c, X + 2, Y + 8, 12, 1, '#e2707a'); r(c, X + 11, Y + 5, 2, 3, dark);   // the body, the steering post
     r(c, X + 10, Y + 4, 5, 1, iron);
     for (const wx of [2, 10]) { r(c, X + wx, Y + 12, 3, 3, '#2a2a30'); r(c, X + wx + 1, Y + 13, 1, 1, '#8a8a94'); }
@@ -66,7 +66,6 @@ const ART = {
     if (s === 'Winter') r(c, X + 2, Y + 7, 12, 1, snowC);
   },
   barrow: (c, X, Y, s) => {
-    shadow(c, X, Y, 14);
     r(c, X + 1, Y + 8, 11, 5, '#6a7a84'); r(c, X + 1, Y + 8, 11, 1, '#8a9aa4');
     r(c, X + 11, Y + 10, 4, 1, dark); r(c, X + 3, Y + 13, 3, 3, '#2a2a30'); r(c, X + 9, Y + 13, 1, 3, dark);
     if (s === 'Winter') { r(c, X + 1, Y + 5, 11, 4, '#b89a6a'); r(c, X + 1, Y + 5, 11, 1, snowC); r(c, X + 6, Y + 5, 1, 4, '#8a6a48'); return; }
@@ -74,7 +73,6 @@ const ART = {
     r(c, X + 12, Y + 8, 2, 3, '#f2ead8');   // its tag
   },
   bucket: (c, X, Y, s) => {
-    shadow(c, X, Y, 10);
     r(c, X + 4, Y + 8, 8, 7, '#8a8a94'); r(c, X + 4, Y + 8, 8, 1, '#b0b0b8'); r(c, X + 5, Y + 11, 6, 1, '#6a6a72');
     r(c, X + 3, Y + 6, 1, 3, iron); r(c, X + 12, Y + 6, 1, 3, iron); r(c, X + 4, Y + 5, 8, 1, iron);   // the handle
     if (s === 'Winter') { r(c, X + 4, Y + 7, 8, 2, snowC); return; }
@@ -89,14 +87,12 @@ const ART = {
     r(c, X + 6, Y + 7, 3, 2, '#8a8a84');   // a little grey tuft of fur, caught on the wall
   },
   barrel: (c, X, Y, s) => {
-    shadow(c, X, Y, 12);
     r(c, X + 3, Y + 4, 10, 11, '#7a5a32'); r(c, X + 4, Y + 4, 8, 11, wood);
     r(c, X + 3, Y + 6, 10, 1, iron); r(c, X + 3, Y + 12, 10, 1, iron);
     r(c, X + 4, Y + 3, 8, 2, s === 'Winter' ? '#cfe3ee' : '#3a5a6a'); r(c, X + 6, Y + 3, 3, 1, s === 'Winter' ? snowC : '#5a7a8a');   // water, or ice
     r(c, X + 13, Y + 2, 1, 6, '#5c5c64'); r(c, X + 12, Y + 1, 3, 1, '#5c5c64');   // tongs on the rim
   },
   slates: (c, X, Y, s) => {
-    shadow(c, X, Y, 14);
     r(c, X + 1, Y + 10, 14, 2, wood); r(c, X + 2, Y + 12, 1, 3, dark); r(c, X + 13, Y + 12, 1, 3, dark);   // the bench
     for (const sx of [2, 6, 10]) { r(c, X + sx, Y + 4, 4, 6, '#8a6a48'); r(c, X + sx + 1, Y + 5, 2, 4, '#3a4040'); r(c, X + sx + 1, Y + 6, 2, 1, '#d8d8d0'); }
     r(c, X + 11, Y + 5, 1, 1, '#e9b44c');   // the gold star
@@ -109,7 +105,6 @@ const ART = {
     if (s === 'Winter') r(c, X + 6, Y + 11, 4, 1, snowC);
   },
   skep: (c, X, Y, s) => {
-    shadow(c, X, Y, 10);
     r(c, X + 4, Y + 12, 8, 1, dark); r(c, X + 5, Y + 13, 1, 2, dark); r(c, X + 10, Y + 13, 1, 2, dark);   // the stand
     if (s === 'Winter') { r(c, X + 3, Y + 3, 10, 9, '#b89a6a'); r(c, X + 2, Y + 2, 12, 2, '#6b4a2b'); r(c, X + 2, Y + 1, 12, 1, snowC); return; }
     r(c, X + 5, Y + 3, 6, 2, '#d8b860'); r(c, X + 4, Y + 5, 8, 3, '#d8b860'); r(c, X + 3, Y + 8, 10, 4, '#d8b860');
@@ -121,7 +116,6 @@ const ART = {
     }
   },
   easel: (c, X, Y, s) => {
-    shadow(c, X, Y, 12);
     r(c, X + 4, Y + 4, 1, 11, dark); r(c, X + 11, Y + 4, 1, 11, dark); r(c, X + 7, Y + 2, 2, 12, dark);
     r(c, X + 3, Y + 3, 10, 7, '#f2ead8'); r(c, X + 3, Y + 10, 10, 1, dark);
     r(c, X + 4, Y + 6, 4, 3, '#5d8a3a'); r(c, X + 5, Y + 4, 2, 2, '#4e7a2a'); r(c, X + 4, Y + 4, 8, 1, '#9fd0e8');   // half a forest
@@ -129,7 +123,6 @@ const ART = {
     if (s === 'Winter') r(c, X + 3, Y + 2, 10, 1, snowC);
   },
   stake: (c, X, Y, s) => {
-    r(c, X + 7, Y + 14, 4, 1, 'rgba(0,0,0,.25)');
     r(c, X + 7, Y + 3, 2, 12, '#c8a070'); r(c, X + 7, Y + 3, 2, 1, '#e0c090');
     const flap = Math.round(Math.sin(performance.now() / 350) * 1);
     r(c, X + 9, Y + 3, 4 + flap, 2, '#c0443a'); r(c, X + 9, Y + 5, 3, 1, '#a0342a');
@@ -137,7 +130,6 @@ const ART = {
     if (s === 'Winter') r(c, X + 7, Y + 2, 2, 1, snowC);
   },
   stool: (c, X, Y, s) => {
-    shadow(c, X, Y, 10);
     r(c, X + 3, Y + 9, 8, 2, '#3f5f6e'); r(c, X + 4, Y + 11, 1, 4, iron); r(c, X + 9, Y + 11, 1, 4, iron); r(c, X + 4, Y + 12, 6, 1, iron);
     r(c, X + 12, Y + 9, 3, 6, '#3a6a4a'); r(c, X + 12, Y + 8, 3, 1, '#c0c0c8');   // the flask
     if (s === 'Winter') { r(c, X + 4, Y + 7, 3, 2, '#c0443a'); r(c, X + 7, Y + 7, 3, 2, '#c0443a'); r(c, X + 3, Y + 9, 8, 1, snowC); }   // mittens
@@ -151,7 +143,6 @@ const ART = {
     r(c, X + 5, Y + 4, 6, 2, s === 'Winter' ? snowC : '#7a7a74');   // stones still in it, or snow
   },
   suitcase: (c, X, Y, s) => {
-    shadow(c, X, Y, 14);
     r(c, X + 2, Y + 7, 12, 8, '#7a3a2a'); r(c, X + 2, Y + 7, 12, 1, '#9a4a3a'); r(c, X + 2, Y + 10, 12, 1, '#5a2a1a');
     r(c, X + 6, Y + 5, 4, 1, dark); r(c, X + 6, Y + 5, 1, 2, dark); r(c, X + 9, Y + 5, 1, 2, dark);   // the handle
     r(c, X + 3, Y + 8, 1, 1, '#e9b44c'); r(c, X + 12, Y + 8, 1, 1, '#e9b44c');   // the clasps
@@ -159,7 +150,6 @@ const ART = {
     if (s === 'Winter') r(c, X + 2, Y + 6, 12, 1, snowC);
   },
   cairn: (c, X, Y, s) => {
-    shadow(c, X, Y, 12);
     r(c, X + 2, Y + 11, 12, 4, '#8a8a84'); r(c, X + 2, Y + 11, 12, 1, '#a8a8a0');
     r(c, X + 4, Y + 7, 8, 4, '#7a7a74'); r(c, X + 4, Y + 7, 8, 1, '#9a9a94');
     r(c, X + 6, Y + 4, 4, 3, '#8a8a84'); r(c, X + 6, Y + 4, 4, 1, '#a8a8a0');
@@ -169,14 +159,29 @@ const ART = {
   },
 };
 
+const MOVES = {
+  skep: (c, X, Y, s) => {
+    if (s === 'Winter' || s === 'Autumn') return;
+    const t = performance.now() / 300;
+    for (let i = 0; i < 3; i++) { const x = X + 8 + Math.round(Math.sin(t + i * 2) * 9), y = Y + 2 + Math.round(Math.cos(t * 1.3 + i) * 5); r(c, x, y, 1, 1, '#2a2010'); r(c, x + 1, y, 1, 1, '#f4c64c'); }
+  },
+  stool: (c, X, Y, s) => { const n = Math.floor(performance.now() / 600); if (s !== 'Winter' && n % 3) r(c, X + 14 + (n % 2), Y + 1 - (n % 2), 1, 2, 'rgba(255,255,255,.5)'); },   // steam off the tea
+};
+function paintLeft(c, v, s) {
+  const X = v.x * T, Y = v.y * T, art = v.art === 'stake' && Math.floor(performance.now() / 350) % 2 ? 'stake2' : v.art;   // its ribbon, in the wind
+  if (drawWayside(c, art, X, Y, s === 'Winter')) MOVES[v.art]?.(c, X, Y, s);
+  else if (CURIOS[v.art]) drawCurio(c, v.art, X, Y, s);
+  else ART[v.art](c, X, Y, s);
+}
+
 addEntities(() => {
   const list = VIGNETTES[mapNow()];
   if (!list) return [];
   const s = seasonIn(mapNow(), today().season);
   return list.filter((v) => isTile(MAPS[mapNow()].grid[feetOf(v)[0][1]][feetOf(v)[0][0]])).map((v) => ({
     y: v.y * T + 14,
-    ...(CURIOS[v.art] ? { shadow: feetOf(v).length === (v.w || 1) ? { x: v.x * T + (v.w || 1) * 8, y: v.y * T + 14, w: (v.w || 1) * 14, h: CURIOS[v.art].tall * 0.7, a: 1 } : feetOf(v).map(([x, y]) => ({ x: x * T + 8, y: y * T + 14, w: 12, h: 26, a: 1 })) } : {}),
-    draw: (c) => (CURIOS[v.art] ? drawCurio(c, v.art, v.x * T, v.y * T, s) : ART[v.art](c, v.x * T, v.y * T, s)),
+    ...(CURIOS[v.art] ? { shadow: feetOf(v).length === (v.w || 1) ? { x: v.x * T + (v.w || 1) * 8, y: v.y * T + 14, w: (v.w || 1) * 14, h: CURIOS[v.art].tall * 0.7, a: 1 } : feetOf(v).map(([x, y]) => ({ x: x * T + 8, y: y * T + 14, w: 12, h: 26, a: 1 })) } : { shadow: waysideCaster(v.art, v.x * T, v.y * T) }),
+    draw: (c) => paintLeft(c, v, s),
   }));
 });
 

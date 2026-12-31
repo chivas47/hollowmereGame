@@ -17,7 +17,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { drawFx, contactAt, weaponTip } from '../render/animation.js';
 import { rng } from '../core/random.js';
 import { facing, mover, tileAt } from './world.js';
-import { artOf } from './bodies.js';   // 419
+import { artOf } from './bodies.js';   // 423
 import { ROCKS } from '../data/minerals.js';
 import { land } from '../core/landing.js';
 
@@ -118,7 +118,7 @@ on('map:changed', () => {
   G.anim = null;   // v140: G.anim is the mover's
 });
 // v264 (87d): a defeat bursts in what the creature is made of (data/animation.js MATERIAL), with a soft flash.
-// 419: in the material's own colours, or its art's; a slime, tinted by the floor, in the colour it has on.
+// 423: in the material's own colours, or its art's; a slime, tinted by the floor, in the colour it has on.
 export const stuff = (kind, color = '#7fbf5a') => { const m = MATERIALS[MATERIAL[kind]] || MATERIALS.fur; return { ...m, cols: m.cols || artOf(kind)?.chips || [color, '#ffffff', color] }; };
 on('monster:slain', ({ x, y, kind, color, map }) => onMap(map ?? null, () => {   // v333: on the map it fell on
   dropAt = { x, y: y - 6, at: performance.now() };

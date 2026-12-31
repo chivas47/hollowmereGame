@@ -56,7 +56,7 @@ const charger = (o) => ({ move: 'charge', range: CHARGE.range, times: 1, stun: C
 
 // v253 (85d1):
 // mimic: sits as a rock until you step within MIMIC.wake px or hit it; the first hit only cracks its shell (Stardew's
-//   rock crab). disguise: its colour asleep (the gourd lurker is a pumpkin); 419: with a tip of its own, as the shared
+//   rock crab). disguise: its colour asleep (the gourd lurker is a pumpkin); 423: with a tip of its own, as the shared
 //   line for a mimic speaks of rocks.
 // burrow: moves under the floor as a mound (no hits either way), comes up within BURROW.rise px or after BURROW.under s
 //   with a BURROW.tell s shake, stays up BURROW.up s, then sinks for BURROW.sink s (Stardew's duggy).

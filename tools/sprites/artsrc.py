@@ -142,7 +142,7 @@ def undoing(folders):
 
 CHIPS, DIM = 3, 60   # DIM: a tone darker than this is an outline or a deep shade, unless most of the drawing is
 def chips(pixels):
-    """419: the colours that fly off a creature when it is struck: the CHIPS tones most of its drawing is in that are not
+    """423: the colours that fly off a creature when it is struck: the CHIPS tones most of its drawing is in that are not
     much alike, most used first, its outline and darkest shade left out (they would be lost on a dark floor).
     pixels: every (r, g, b, a) drawn of it."""
     lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]

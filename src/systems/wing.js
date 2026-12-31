@@ -12,6 +12,7 @@ import { MAPS } from '../data/maps.js';
 import { WING_SPOTS as SPOT, PLAQUE, WING, CART, CART_ROOM, CART_STOPS } from '../data/wing.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { r } from '../render/pixel.js';
+import { drawWayside, waysideCaster } from '../render/wayside.js';   // 419
 import { marksOf, onBuilding } from '../render/buildings.js';
 import { placePlayer } from './world.js';
 import { TILE } from '../data/tiles.js';
@@ -126,25 +127,21 @@ onBuilding((o) => marksOf(o).pool && room('tank') && !snow(), (c, o, X, Y) => {
 
 // ---- Props on the ground: rubble, the planter or Ashgrove's crates, the plaque, the carts ----
 function drawRubble(c, X, Y) {
-  r(c, X + 1, Y + 13, 14, 2, 'rgba(0,0,0,.25)');
   r(c, X + 1, Y + 8, 7, 6, '#8d8a85'); r(c, X + 7, Y + 6, 7, 8, '#a5a29c'); r(c, X + 4, Y + 4, 5, 5, '#b4b0aa');
   r(c, X + 2, Y + 3, 10, 1, '#6b4a2b'); r(c, X + 11, Y + 2, 1, 5, '#6b4a2b');   // a broken beam
   if (snow()) r(c, X + 4, Y + 3, 9, 1, '#f2f6f8');
 }
 function drawPlanter(c, X, Y) {
-  r(c, X + 1, Y + 14, 14, 2, 'rgba(0,0,0,.25)');
   r(c, X + 1, Y + 8, 14, 7, '#8a5a32'); r(c, X + 1, Y + 8, 14, 1, '#a07a4a'); r(c, X + 2, Y + 9, 12, 2, '#4e3a26');
   if (!snow()) { r(c, X + 3, Y + 4, 2, 5, '#5f9a3a'); r(c, X + 7, Y + 3, 2, 6, '#4f8a3a'); r(c, X + 11, Y + 5, 2, 4, '#5f9a3a'); r(c, X + 7, Y + 2, 2, 2, '#d8484a'); r(c, X + 11, Y + 4, 2, 2, '#e8862a'); }
 }
 function drawCrates(c, X, Y) {
-  r(c, X + 1, Y + 14, 14, 2, 'rgba(0,0,0,.25)');
   for (const [x, y, w, h] of [[1, 7, 8, 8], [8, 9, 7, 6], [3, 1, 7, 6]]) {
     r(c, X + x, Y + y, w, h, '#a08a6a'); r(c, X + x, Y + y, w, 1, '#c0a888'); r(c, X + x, Y + y + h - 1, w, 1, '#6e5a3e');
     r(c, X + x + 2, Y + y + 2, 2, 2, '#2f4f78');   // Ashgrove's stamp
   }
 }
 function drawPlaque(c, X, Y) {
-  r(c, X + 4, Y + 15, 9, 1, 'rgba(0,0,0,.25)');
   r(c, X + 7, Y + 8, 2, 8, '#5a5a62');
   r(c, X + 2, Y + 1, 12, 8, '#8a6a2a'); r(c, X + 3, Y + 2, 10, 6, '#d8b048'); r(c, X + 3, Y + 2, 10, 1, '#f0d070');
   r(c, X + 5, Y + 4, 6, 1, '#8a6a2a'); r(c, X + 5, Y + 6, 4, 1, '#8a6a2a');
@@ -156,11 +153,12 @@ function drawCart(c, X, Y) {
   r(c, X + 3, Y + 11, 3, 3, '#2a2a30'); r(c, X + 10, Y + 11, 3, 3, '#2a2a30');
   if (snow()) r(c, X + 2, Y + 3, 12, 1, '#f2f6f8');
 }
+// 419: painted on wayside.png; the drawings above stand in until it has loaded.
 addEntities(() => {
-  const out = [], put = (s, fn, t = SOLIDS) => { if (here(s) && MAPS[s.map].grid[s.y][s.x] === t) out.push({ y: s.y * T + 14, draw: (c) => fn(c, s.x * T, s.y * T) }); };
-  if (!room('crafts')) put(SPOT.rubble, drawRubble);
-  if (room('larder')) put(SPOT.planter, rival() ? drawCrates : drawPlanter);
-  if (restoredAll()) put(SPOT.plaque, drawPlaque);
-  if (room(CART_ROOM)) for (const s of Object.values(CART_STOPS)) put(s, drawCart, CART);
+  const out = [], put = (s, name, fn, t = SOLIDS) => { if (here(s) && MAPS[s.map].grid[s.y][s.x] === t) out.push({ y: s.y * T + 14, shadow: waysideCaster(name, s.x * T, s.y * T), draw: (c) => drawWayside(c, name, s.x * T, s.y * T, snow()) || fn(c, s.x * T, s.y * T) }); };
+  if (!room('crafts')) put(SPOT.rubble, 'rubble', drawRubble);
+  if (room('larder')) put(SPOT.planter, ...(rival() ? ['crates', drawCrates] : ['herbs', drawPlanter]));
+  if (restoredAll()) put(SPOT.plaque, 'plaque', drawPlaque);
+  if (room(CART_ROOM)) for (const s of Object.values(CART_STOPS)) put(s, 'minecart', drawCart, CART);
   return out;
 });
