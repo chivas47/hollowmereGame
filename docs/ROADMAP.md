@@ -1018,7 +1018,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 419 | Creatures' words and chips match their paintings | polish | needs decision | Finds 285 and 286. The Bestiary's mimic line names what each one hides as; every kind, bosses too, sheds what it is painted as, and a test fails on a kind with no material, so new art cannot miss it. |
 | 420 | The quest board reads well | polish | needs decision | Finds 287 and 288. On a phone the pay and Deliver go under the words; every item a neighbour can ask for has its plural, used wherever an amount is written. |
 | 421 | Lamps in the Oasis | polish | needs decision | Find 289. Lit like the casino, on fixtures of their own. |
-| 422 | Farmer two's dialog closes when they leave | fix | next | Find 284, from the whole-game sweep of 31 December 2026. Leaving closes whatever dialog of theirs is open and drops an unfinished look, whichever dialog it is, with a test. |
+| 422 | Farmer two's dialog closes when they leave | fix | done ([#808](https://github.com/chivas47/hollowmereGame/pull/808)) | Find 284, from the whole-game sweep of 31 December 2026. Leaving closes whatever dialog of theirs is open and drops an unfinished look, whichever dialog it is, with a test. |
 
 ## The walk and the side view (December 2026)
 
