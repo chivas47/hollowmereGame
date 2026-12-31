@@ -231,7 +231,7 @@ export function openCreation(atMirror = false, partner = false) {
   if (!loop) loop = requestAnimationFrame(animate);
 }
 
-// 418: a look nobody finished is dropped when its dialog closes, whatever closed it (Esc, a controller's B, farmer two
+// 422: a look nobody finished is dropped when its dialog closes, whatever closed it (Esc, a controller's B, farmer two
 // leaving); kept, it answered every later look with "One look at a time".
 onDialogClose((who) => { if (draft && who === whose) { salon = p2 = false; draft = null; cv = null; } });
 on('game:loaded', () => { if (!G.S.profile) openCreation(); });

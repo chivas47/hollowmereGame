@@ -1,4 +1,4 @@
-// Roadmap 418: when farmer two leaves (their B, or their controller drops out), the dialog they had open goes with
+// Roadmap 422: when farmer two leaves (their B, or their controller drops out), the dialog they had open goes with
 // them, and one of yours is one player's again. The page is a stand-in: ui/modal.js needs only its two dialog boxes.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';

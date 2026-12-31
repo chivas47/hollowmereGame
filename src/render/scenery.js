@@ -10,6 +10,8 @@ import { VIGNETTE_PATH } from '../data/vignettes.js';
 import { Brush } from './brush.js';
 import { bitsReady, drawBit } from './dunesLand.js';   // 273
 import { TILE } from '../data/tiles.js';
+import { COVER_SHEET } from '../data/sprites.js';   // 418
+import { ready, sheet } from './sheets.js';
 
 const SNOW = '#f2f6f8', SHADE = 'rgba(0,0,0,.2)';
 
@@ -167,12 +169,26 @@ const COVER_ART = {
   },
 };
 
+// 418: the cover is painted on cover.png; the drawings above stand in until it has loaded, and draw what is not on it
+// (the dry country's, from dunes-bits.png). coverRow: the kind's row for this season and snow, -1 if it has none.
+export const coverRow = (kind, season, snow) => {
+  const at = (name) => COVER_SHEET.rows.indexOf(name), own = snow ? at(`${kind}-snow`) : -1, now = at(`${kind}-${season}`);
+  return own >= 0 ? own : now >= 0 ? now : at(kind);
+};
+function paintCover(g, kind, x, y, s, season, p) {
+  const { sheet: name, size, looks } = COVER_SHEET, row = coverRow(kind, season, p.snow);
+  if (row < 0 || !ready(name)) return false;
+  const look = Math.floor(hash(x, y, s + 11) * looks), nudge = (n) => Math.floor(hash(y, x, s + n) * 3) - 1;   // a pixel either way: its cells are clear all round
+  g.drawImage(sheet(name).img, look * size, row * size, size, size, x * T + nudge(13), y * T + nudge(17), size, size);
+  return true;
+}
+
 // The cover on every tile of a map, drawn into its background (v381: only: the tiles to draw, [x, y], for a patch).
 export function drawCover(g, mapId, p, season, only = null) {
   if (!COVER[mapId]) return;
   const grid = MAPS[mapId].grid, one = (x, y) => {
     const k = coverKind(mapId, x, y, season);
-    if (k) COVER_ART[k](g, x * T, y * T, rng(x * 7919 + y * 104729 + MAPS[mapId].salt), season, p);
+    if (k && !paintCover(g, k, x, y, MAPS[mapId].salt * 31, season, p)) COVER_ART[k](g, x * T, y * T, rng(x * 7919 + y * 104729 + MAPS[mapId].salt), season, p);
   };
   if (only) { for (const [x, y] of only) one(x, y); return; }
   for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) one(x, y);

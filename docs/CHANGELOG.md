@@ -4,7 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
-- When farmer two leaves, or their controller drops out, the menu they had open closes with them instead of staying over half the screen, and yours takes the whole window again. A look left unfinished with Esc or B no longer keeps Esme's mirror and farmer two's look from opening (roadmap 418).
+- When farmer two leaves, or their controller drops out, the menu they had open closes with them instead of staying over half the screen, and yours takes the whole window again. A look left unfinished with Esc or B no longer keeps Esme's mirror and farmer two's look from opening (roadmap 422).
+- The open country's ground cover is painted (roadmap 418): flowers with stems and leaves, arching ferns, mossy stones, mushrooms, heather, clover, tall grass, fallen leaves, shells, seaweed and driftwood, four looks of each, with their own colours by season and snow in winter. They were a few plain rectangles before, and every fern was the same.
+- The farm's fallen branches no longer include the stubby log that looked like a snout (roadmap 418).
 - The mourning haunt has new art, from a painting (roadmap 417): a veiled, sad-faced ghost with glowing eyes and clasped hands, its torn skirts trailing behind it.
 - The barrow shambler has new art, from a painting (roadmap 416): a hunched, red-eyed corpse in a torn brown shirt, one arm hanging and the other reaching for you.
 - The grave rattler has new art, from a painting (roadmap 415): a skeleton in a rusty helmet and red sash, with bare ribs and glowing eyes, that raises its fist as it walks.

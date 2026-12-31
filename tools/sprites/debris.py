@@ -67,16 +67,16 @@ ART = {
     '...MMMM.....', '..MMMMmSSs..', '.MMmMSSSSss.', '.mmSSSSSSsss', 'SmSSSSsSSsss', 'SSSsSSSSssss', 'SSSSSSSsssmr', 'sssssssssmMm',
     '..rrrrrrrrm.']),
   ],
+  # 418: no thick log among them (its round cut end read as a snout). An outline fills a gap of two pixels: keep shoots apart.
   'twig': [(TWIG, 1, 5, [
     '......g.......', '.....gGg......', '......t.......', '......Tt....HE', '.......Tt.HHTt', '.....HHTTTTtt.', '...HHTTttt....',
     '.HHTttt.......', 'ETtt..........']),
-   # a short piece of a thick branch, its cut end showing
-   (TWIG, 2, 7, [
-    '..........T.', '...HHHHHHTt.', '.EEHHHHHHHTT', 'EeeETTTTTTTT', 'EeeETTtTTTtt', '.EEttttttttt', '...tttttttt.']),
-   # a forked one, bare
+   # a straight one lying the other way, a leafy shoot near its thin end
+   (TWIG, 1, 5, [
+    '..........gg..', '.........gGGg.', 'EH.......tGg..', 'eTHH....Tt....', '.tTTHH.Tt.....', '...tTTHTHH....', '.....tTTTTHH..', '.......ttTTTHT', '..........tttt']),
+   # a bare forked one
    (TWIG, 1, 4, [
-    '...........HT.', 'HT........HTt.', '.HTt.....HTt..', '..HTt...HTt...', '...HTttHTt....', '....HTTTt.....', '.....HTt..HE..',
-    '.....HTtHHTt..', '....HTTTTt....', '....ETtt......']),
+    '.T.........HT.', '.tT.......HTt.', '..tT.....HTt..', '...tT...HTt...', '....tTTHTt....', '.....HTTt.....', '.....HTt......', '....HTt.......', '...EHTt.......', '...eet........']),
    # two dropped across each other
    (TWIG, 1, 5, [
     'HE............', '.HTt.......gG.', '..HTt......gGg', '...HTt...HTTg.', '....HTtHHTtt..', '.....HTTtt....', '..HHHTTTt.....',

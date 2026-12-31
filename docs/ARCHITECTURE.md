@@ -812,7 +812,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `heart:stage` | { npc, at, scene, extra } | systems/npcs.js, talking to a HEART_STAGED neighbour with a scene due (v245) | systems/heartScenes.js |
 | `state:changed` | none | everywhere via `changed()` | HUD, hotbar |
 | `toast` | message | `notify()` | ui/toast.js (v133: held on a new farm until the arrival scene is done; v176: in two-player, over the half of whoever caused it, #toast or #toast2; v193: inside the top of that farmer's open dialog card) |
-| `partner:left` | none: farmer two is gone (`G.P2` is null) | systems/partner.js leave() (418) | ui/modal.js (closes their dialog, gives yours the whole window) |
+| `partner:left` | none: farmer two is gone (`G.P2` is null) | systems/partner.js leave() (422) | ui/modal.js (closes their dialog, gives yours the whole window) |
 | `hud:prefs` | none | ui/hudPrefs.js (v120: also text size and contrast) | ui/goal.js, ui/prompt.js (v112) |
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |
 | `motion:prefs` | none | core/motion.js (v125) | ui/motion.js (the buttons) |
@@ -909,7 +909,7 @@ Maps are grids of one letter a tile in `data/maps.js` (24 x 16 unless a map says
 
 A new tile: a line in `TILES` with a letter not in use (`solid` if nobody walks through it, `route` if it stands in a mine, `under` for the ground beneath its art), its art in `render/tiles.js`, and a Use interaction in its system. Never change a letter that is there: the art sheets name frames by them (`data/sprites.js`).
 
-Ground cover (v195, data/scenery.js COVER) is drawn into each open-air map's cached background by render/scenery.js `drawCover`, after the ground and before props; it is never a tile. Cobbles (205, PAVED boxes) are drawn over the path tiles by `drawPaving`, before the cover. Scenery props are painted with render/brush.js (a pixel buffer that also runs in Node), the town's larger sights in render/curios.js. `objects` on a map draw building art from `OBJECT_ART` in render/tiles.js. Maps with `base: 'cave'` use cave floor art and skip the night tint; `home_<id>` maps (v76) are the neighbours' cottages, `base: 'house'` with a `home` owner id; `base: 'greenhouse'` uses plank floor and soil-bed art.
+Ground cover (v195, data/scenery.js COVER) is drawn into each open-air map's cached background by render/scenery.js `drawCover`, after the ground and before props; it is never a tile. Its art is `cover.png` (418, `COVER_SHEET` in data/sprites.js): `coverRow` picks a kind's row for snow, else the season, else its plain one, and the tile's place picks one of the four looks; the code drawings only stand in until it loads. The dry country's kinds come from `dunes-bits.png`. Cobbles (205, PAVED boxes) are drawn over the path tiles by `drawPaving`, before the cover. Scenery props are painted with render/brush.js (a pixel buffer that also runs in Node), the town's larger sights in render/curios.js. `objects` on a map draw building art from `OBJECT_ART` in render/tiles.js. Maps with `base: 'cave'` use cave floor art and skip the night tint; `home_<id>` maps (v76) are the neighbours' cottages, `base: 'house'` with a `home` owner id; `base: 'greenhouse'` uses plank floor and soil-bed art.
 
 Soil is per map: `soilOf(mapId)` returns `G.S.soil` (farm) or `G.S.greenSoil` (greenhouse). Placed objects are keyed by `placeKey(map, x, y)`: plain `"x,y"` on the farm (so old saves keep working), `"greenhouse:x,y"` inside.
 

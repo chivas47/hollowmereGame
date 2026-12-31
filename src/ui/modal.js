@@ -10,7 +10,7 @@ import { $ } from './dom.js';
 
 const box = (who) => document.getElementById(who === 'p2' ? 'modal2' : 'modal');
 const acting = () => (G.partnerActing && G.P2 ? 'p2' : 'you');
-export const whoseDialog = acting;   // 418: whose a dialog opened now would be
+export const whoseDialog = acting;   // 422: whose a dialog opened now would be
 G.dialog = { you: false, p2: false };
 
 // Places a dialog over the half of whoever owns it, or the whole window when playing alone.
@@ -28,7 +28,7 @@ function cover(m, who) {
 const ends = [];
 export const onDialogEnd = (fn) => ends.push(fn);
 const ended = () => { for (const fn of ends) fn(); };
-// 418: called when a dialog closes, however it closes (its button, Esc, a controller's B, its farmer leaving), with
+// 422: called when a dialog closes, however it closes (its button, Esc, a controller's B, its farmer leaving), with
 // whose it was ('you' or 'p2'): for what a dialog holds only while it is up (an unfinished look, ui/creation.js).
 const closes = [];
 export const onDialogClose = (fn) => closes.push(fn);
@@ -75,7 +75,7 @@ function close(who) {
   for (const fn of closes) fn(who);
 }
 
-// 418: farmer two has left (their B, or their controller dropped out). Whatever they had open goes with them, and a
+// 422: farmer two has left (their B, or their controller dropped out). Whatever they had open goes with them, and a
 // dialog of yours is one player's again: the whole window, the game paused, your focus kept.
 on('partner:left', () => {
   const { talking } = G, at = document.activeElement;
