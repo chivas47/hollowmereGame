@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The ash swarm's outline is one clean line all the way round: no more stray pixels at its cheeks and ears (roadmap 404).
 - The ash swarm has new art, from a painting (roadmap 403): cat-eared balls of ash with glowing eyes and a jagged ember grin, rocking from side to side as they fly.
 - The ember slime has new art, from a painting (roadmap 402): a warm orange slime with glowing spots that squashes, stretches and leans as it hops.
 - The lava lurker has new art, from a painting (roadmap 401): a scowling red brute, chest-deep in its pool with molten rock running off its shoulders, its jaws snapping while it is up.
