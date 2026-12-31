@@ -16,7 +16,7 @@ import { built } from './sites.js';
 import { addItem } from './quality.js';
 import { has } from './professions.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 const spawnEvery = (sell) => Math.max(1, POND.spawnEvery(sell) - (has('pondkeeper') ? 1 : 0));   // v34: pondkeeper
 

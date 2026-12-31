@@ -9,7 +9,7 @@ import { $ } from './dom.js';
 import { herdRows } from './workshop.js';
 import { shopRow, glyph, goodsGrid } from './picture.js';
 import { fmtGold } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 function barnDialog() {
   const S = me(), need = S.animals.length, days = need ? Math.floor(S.hay / need) : 0;

@@ -3,13 +3,12 @@ import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { BUNDLES, stillNeeds, bundleDone, roomDone, restored, donate, payVault, joinRival, buyRoom } from '../systems/restoration.js';
 import { aiming, aimFor, roomOpens } from '../systems/hopes.js';   // 209
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
 
 const g = (n) => `${fmtGold(n)}`;
 const some = (k, n) => (n > 1 ? counted(k, n) : ITEMS[k]?.name || k);   // one of a thing by its name alone

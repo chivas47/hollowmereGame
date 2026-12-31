@@ -46,7 +46,7 @@ import { LAIRS } from '../data/lairs.js';   // 419: how long a guardian's mound 
 import { creatureCaster } from '../data/casters.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests

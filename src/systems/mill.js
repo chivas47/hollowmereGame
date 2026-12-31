@@ -10,7 +10,7 @@ import { placePlayer } from './world.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 export function millIn(k, n) {
   const S = me();

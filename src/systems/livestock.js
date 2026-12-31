@@ -17,7 +17,7 @@ import { solidAt } from './world.js';
 import { roll } from './beastLife.js';
 import { TEMPERAMENTS, TEMPER_KEYS, SHY_TRUSTS } from '../data/temperament.js';   // 146
 import { An, an } from '../core/format.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 export const HOMES = {
   coop: { def: COOP, list: () => G.S.chickens, goods: () => G.S.coopGoods, food: 'feed', place: 'coop' },

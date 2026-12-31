@@ -7,7 +7,7 @@ import { seedsName } from '../data/crops.js';
 import { playCutscene } from './cutscene.js';
 import { fmtGold } from '../core/format.js';
 import { addItem } from './quality.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 export const BUNDLES = Object.fromEntries(ROOMS.flatMap((r) => r.bundles.map((b) => [b.key, { ...b, room: r.key }])));
 const R = () => G.S.restore;

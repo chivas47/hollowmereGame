@@ -6,7 +6,7 @@ import { CROPS, seedsName } from '../data/crops.js';
 import { fmtGold } from '../core/format.js';
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
-import { amount } from '../data/names.js';   // 420
+import { amount } from '../data/items.js';   // 420
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 export const pronounsOf = (profile) => PRONOUNS[profile?.pronouns] || PRONOUNS[DEFAULT_PRONOUNS];

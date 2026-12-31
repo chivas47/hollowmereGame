@@ -25,7 +25,7 @@ import { headOf } from '../render/guardianArt.js';
 import { drawHeld } from '../render/lairArt.js';
 import { BACK, grown } from '../data/lairs.js';
 import { mark, liftAll, hold, volley, nearest, runTimers, due } from './lairKit.js';
-import { amounts } from '../data/names.js';   // 420
+import { amounts } from '../data/items.js';   // 420
 
 const HERE = STAIR.map, S_ = () => G.S.sunstair, weekNow = () => Math.floor((G.S.day - 1) / 7);
 // The hall under way: hall (data), turns, lit (eyes the beam is on), dark (the mirror the King's dark is on, or null), solved, foes, king (the creature),

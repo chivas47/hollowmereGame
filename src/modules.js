@@ -443,7 +443,6 @@ export const GAME_MODULES = [
   './systems/bossFights.js',
   './data/fish.js',
   './data/angling.js',
-  './data/names.js',
   './systems/ingredients.js',
   './systems/beastLife.js',
   './data/beasts.js',

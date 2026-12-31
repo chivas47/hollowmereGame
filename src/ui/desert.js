@@ -2,7 +2,7 @@
 import { G, me } from '../core/game.js';
 import { on } from '../core/events.js';
 import { CROPS, seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, countedAll } from '../data/items.js';
 import { canBuy } from '../systems/economy.js';
 import { rumour } from '../systems/dunes.js';
 import { forecast, pagesFound } from '../systems/dunewinds.js';   // 279
@@ -13,7 +13,6 @@ import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { shopRow, itemIcon, seedIcon, offerIcon, glyph } from './picture.js';
-import { countedAll } from '../data/names.js';   // 420
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b

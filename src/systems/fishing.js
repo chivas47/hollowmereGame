@@ -14,7 +14,7 @@ import { addInteraction, addUpdater, addLayer, addPrompt } from '../core/registr
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { FISH, ICE } from '../data/fish.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted, plural } from '../data/items.js';
 import { CATCH, BAIT, TACKLE, TACKLE_USES, BOBBERS, BOBBER_EVERY, TRASH, TRASH_CHANCE, FISH_TREASURE, LEGEND_CHANCE, BAIT_PRICE } from '../data/angling.js';
 import { tier } from '../data/upgrades.js';
 import { r } from '../render/pixel.js';
@@ -28,7 +28,6 @@ import { TILE } from '../data/tiles.js';
 import { MAPS } from '../data/maps.js';
 import { seasonIn } from '../data/weather.js';   // 271
 import { an } from '../core/format.js';
-import { counted, plural } from '../data/names.js';   // 420
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)

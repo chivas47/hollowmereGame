@@ -6,11 +6,10 @@ import { affordable } from './upgrades.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { CROPS } from '../data/crops.js';
 import { skillLevel } from './skills.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, amount } from '../data/items.js';
 import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
 import { an } from '../core/format.js';
-import { amount } from '../data/names.js';   // 420
 
 // Recipes that also use seed packets (fiber seeds take a packet of mixed seeds).
 export const seedsOk = (rc) => Object.entries(rc.seeds || {}).every(([k, n]) => (G.S.seeds[k] || 0) >= n);

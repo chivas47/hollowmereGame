@@ -5,7 +5,7 @@ import { HELPER_HUT } from '../data/helpers.js';
 import { collectHut, chooseCave, collectCave } from '../systems/helpers.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
-import { counted } from '../data/names.js';   // 420
+import { counted } from '../data/items.js';   // 420
 
 function hutDialog() {
   const waiting = Object.entries(G.S.hut).map(([k, t]) => [k, t.reduce((a, b) => a + b, 0)]).filter(([, n]) => n);

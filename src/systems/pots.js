@@ -9,7 +9,7 @@ import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, counted } from '../data/items.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { FISH, ICE_HOLE } from '../data/fish.js';
 import { TRASH, POT_CATCH, PAN } from '../data/angling.js';
@@ -18,7 +18,6 @@ import { r } from '../render/pixel.js';
 import { useEnergy } from './world.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
-import { counted } from '../data/names.js';   // 420
 
 const MAP = 'wilds';
 const key = (x, y) => `${x},${y}`;

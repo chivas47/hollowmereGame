@@ -3,12 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { freshFarm } from './setup.mjs';
-import { ITEMS } from '../src/data/items.js';
+import { ITEMS, amount, amounts, counted, plural } from '../src/data/items.js';
 import { PRODUCE } from '../src/data/crops.js';
 import { FORAGE } from '../src/data/forage.js';
 import { FISH } from '../src/data/fish.js';
 import { QUEST_NOTES } from '../src/data/quests.js';
-import { amount, amounts, counted, plural } from '../src/data/names.js';
 
 const SAME_HEADS = 'bass blowfish broccoli buckwheat carp catfish celeriac char choi chub coral corn crayfish dace flatfish garlic grayling holly inkfish kale koi milk mint moss ore perch pike rudd salmon shad sorrel stone sturgeon thyme trout wheat whitefish'.split(' ');
 
@@ -37,6 +36,6 @@ test('everything a neighbour can ask for has its plural, and each note takes it'
 test('no screen or notice writes an amount beside a bare name', () => {
   for (const dir of ['ui', 'systems']) for (const f of readdirSync(`src/${dir}`).filter((x) => x.endsWith('.js'))) {
     const at = readFileSync(`src/${dir}/${f}`, 'utf8').match(/\$\{[\w.]*\bn\} \$\{\(?(ITEMS|PLACEABLES|FISH|CROPS)\b[^}]*\.name[^}]*\}(?! seed)/);
-    assert.equal(at, null, `${dir}/${f}: ${at?.[0]} (use counted or amount, data/names.js)`);
+    assert.equal(at, null, `${dir}/${f}: ${at?.[0]} (use counted or amount, data/items.js)`);
   }
 });

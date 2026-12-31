@@ -20,7 +20,7 @@ import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
 import { drawTussocks, drawRoot } from '../render/briarwild.js';
 import { TILE } from '../data/tiles.js';
-import { amounts } from '../data/names.js';   // 420
+import { amounts } from '../data/items.js';   // 420
 
 const ID = B.map, SAP = ['#8a2f3a', '#c05a5a', '#3f5a2a'];
 const S_ = () => G.S.dusk.briar, cut = (k) => S_().roots.includes(k);
