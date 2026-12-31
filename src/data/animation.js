@@ -197,30 +197,36 @@ export const CRAFTED = { dur: 1.0 };
 export const PLACE = { dur: 0.25 };
 
 // Particle colours by impact kind.
-// v264 (roadmap 87d): what each creature is made of, for its hit chips and its death burst (systems/animation.js).
-// gel takes the creature's own colour. Unlisted kinds use 'fur'.
+// v264 (roadmap 87d): what each creature is made of, for its hit chips and its death burst (systems/animation.js). 423: every
+// kind has its line, the guardians too (tests/effects.test.mjs). A material with no colours of its own (cols: null) flies
+// in the creature's: the chips its art was measured for (MONSTER_ART, GUARDIAN_ART), so a new painting brings its own.
 export const MATERIAL = {
-  slime: 'gel', mossslime: 'gel', emberslime: 'gel', spitter: 'gel', sandspitter: 'gel', cragspitter: 'gel',
-  skeleton: 'bone', wraith: 'bone', rattler: 'bone', shambler: 'bone', gravewarden: 'bone',   // v303
-  sprite: 'ember', golem: 'ember', hound: 'ember', magmaram: 'ember', lurker: 'ember', rex: 'ember',
-  mite: 'chitin', beetle: 'chitin', crab: 'chitin', scuttler: 'chitin', shellback: 'chitin', cragshell: 'chitin', gourd: 'chitin',
+  slime: 'gel', mossslime: 'gel', emberslime: 'gel', spitter: 'gel', sandspitter: 'gel', cragspitter: 'gel', mossmother: 'gel',
+  skeleton: 'bone', rattler: 'bone', gravewarden: 'bone', boneabbot: 'bone',   // v303
+  wraith: 'cloth', shambler: 'cloth', drownedregent: 'cloth', sunlessking: 'cloth',
+  sprite: 'ember', golem: 'ember', hound: 'ember', magmaram: 'ember', lurker: 'ember', rex: 'ember', emberwyrm: 'ember',
+  mite: 'chitin', beetle: 'chitin', crab: 'chitin', scuttler: 'chitin', shellback: 'chitin', gourd: 'chitin', wasp: 'chitin',
   puff: 'smoke', dustdevil: 'sand', ashswarm: 'smoke',
-  wisp: 'spirit', shade: 'spirit', frostwisp: 'spirit', haunt: 'spirit', stump: 'leaf', wasp: 'chitin',   // v303: stump, its bark chips as leaves
-  ram: 'stone', serpent: 'scale', bramble: 'leaf', moth: 'dust',
+  wisp: 'spirit', shade: 'spirit', frostwisp: 'spirit', haunt: 'spirit',
+  ram: 'stone', cragshell: 'stone', prismgolem: 'stone', tombking: 'stone', serpent: 'scale', bramble: 'leaf', moth: 'dust',
+  stump: 'wood', rootgnawer: 'wood',
+  bat: 'fur', stormwing: 'fur', mole: 'fur', boar: 'fur', bristle: 'fur', bull: 'fur', gloomhound: 'fur', rimehorn: 'fur', thornback: 'fur',
 };
 export const MATERIALS = {
   gel:    { cols: null, up: 40, gravity: 180 },
   bone:   { cols: ['#f4ead2', '#d8d0c0', '#a59c88'], up: 50, gravity: 200 },
+  cloth:  { cols: null, up: 30, gravity: 70 },
   ember:  { cols: ['#ffd98a', '#e9862a', '#c8352f'], up: 60, gravity: -30 },
-  chitin: { cols: ['#8a6a3a', '#5a4a2a', '#c9a36a'], up: 45, gravity: 200 },
+  chitin: { cols: null, up: 45, gravity: 200 },
   smoke:  { cols: ['#6a625a', '#8a8278', '#3d3833'], up: 20, gravity: -40 },
   sand:   { cols: ['#d9c39a', '#c9a36a', '#a5753f'], up: 25, gravity: 60 },
   spirit: { cols: ['#cfe6f0', '#ffffff', '#9fd8f0'], up: 30, gravity: -60 },
-  stone:  { cols: ['#9a928a', '#c9c2b8', '#6f6a64'], up: 45, gravity: 200 },
-  scale:  { cols: ['#5f8a4a', '#86b86a', '#3d5a2a'], up: 40, gravity: 180 },
+  stone:  { cols: null, up: 45, gravity: 200 },
+  scale:  { cols: null, up: 40, gravity: 180 },
+  wood:   { cols: null, up: 45, gravity: 190 },
   leaf:   { cols: ['#6a8a3a', '#8fb35a', '#4a6a2a'], up: 35, gravity: 90 },
   dust:   { cols: ['#f2e6a8', '#e9d27a', '#fff8d0'], up: 30, gravity: -20 },
-  fur:    { cols: ['#7a5a3a', '#5a4030', '#a58a6a'], up: 35, gravity: 150 },
+  fur:    { cols: null, up: 35, gravity: 150 },
 };
 
 // v424: what else a tool's impact throws up, by kind (systems/animation.js impact): dust puffs and a ring of dust

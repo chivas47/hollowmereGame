@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- What flies off a creature when you hit or defeat it is now in the colours it is painted in: orange rind from the gourd lurker, violet from the gloom hound, ice from Rimehorn. Seventeen kinds, nearly all the guardians among them, used to shed plain brown. The Bestiary says that the gourd lurker hides as a pumpkin and the stump lurker as a stump, not as rocks (roadmap 423).
 - When farmer two leaves, or their controller drops out, the menu they had open closes with them instead of staying over half the screen, and yours takes the whole window again. A look left unfinished with Esc or B no longer keeps Esme's mirror and farmer two's look from opening (roadmap 422).
 - What burrows now leaves a proper mound (roadmap 419): turned earth whose clods roll as it travels, cracking and swelling as the creature comes up, with the burrow beetle's shell or the mole's claws breaking through. The lava lurker's is molten rock with plates of crust riding on it.
 - The Rootgnawer under the ground is a mound of its own size, with its amber growths showing in the crown like a fin; its back and the axes stuck in it heave out before it bursts up (roadmap 419). It used to be a small mound stretched to twice its size, and it did not shake when it was about to come up. Its timing and reach are the same.
