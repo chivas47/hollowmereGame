@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- When farmer two leaves, or their controller drops out, the menu they had open closes with them instead of staying over half the screen, and yours takes the whole window again. A look left unfinished with Esc or B no longer keeps Esme's mirror and farmer two's look from opening (roadmap 422).
 - What burrows now leaves a proper mound (roadmap 419): turned earth whose clods roll as it travels, cracking and swelling as the creature comes up, with the burrow beetle's shell or the mole's claws breaking through. The lava lurker's is molten rock with plates of crust riding on it.
 - The Rootgnawer under the ground is a mound of its own size, with its amber growths showing in the crown like a fin; its back and the axes stuck in it heave out before it bursts up (roadmap 419). It used to be a small mound stretched to twice its size, and it did not shake when it was about to come up. Its timing and reach are the same.
 - Signposts, notice boards, the fallen trunks across the old paths, the mine carts, the hall's rubble, planter, crates and plaque, the blessing stone, the market cross, the horse trough, the festival table and everything the neighbours leave lying about (the go-cart, the wheelbarrow, the easel, the suitcase, the cairn and the rest) are painted, with a winter look each, and cast shadows like everything else (roadmap 419).

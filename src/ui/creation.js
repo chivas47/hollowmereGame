@@ -24,7 +24,7 @@ import { CROPS } from '../data/crops.js';
 import { SALON } from '../data/salon.js';   // 180i
 import { fmtGold } from '../core/format.js';
 import { hairOpen, startingHair, finishSalon } from '../systems/salon.js';
-import { openModal, closeModal } from './modal.js';
+import { openModal, closeModal, onDialogClose, whoseDialog } from './modal.js';
 import { $, $$, esc } from './dom.js';
 
 export const CREATOR_TABS = { look: 'Look', face: 'Face', clothes: 'Clothes', you: 'You', pet: 'Pet', farm: 'Farm' };   // 180b: Face
@@ -36,7 +36,7 @@ const TURN = ['down', 'right', 'up', 'left'], VIEW = { down: 'Front', right: 'Ri
 const ZOOM = [4, 6, 8, 10];
 let draft = null, farmKind = NEW_FARM_LAYOUT, level = DEFAULT_DIFFICULTY;   // level: the difficulty picked
 let tab = 'look', facing = 0, zoom = 1, walking = false, loop = 0, salon = false;   // 180i: salon, at Esme's mirror
-let p2 = false, typed = '', cv = null;   // 180m: farmer two's look (in their half; cv: the preview canvas, theirs or yours)
+let p2 = false, typed = '', cv = null, whose = 'you';   // 180m: farmer two's look (in their half; cv: the preview canvas, theirs or yours; whose: the farmer whose dialog this is)
 
 // The preview: the farmer on a canvas of the sheet's frame with a margin (20 x 24 for the 16 x 20 sheet), scaled up by
 // CSS, pixels kept. 182a: sized from PERSON, so a 16 x 32 or 32 x 40 sheet fits whole; at a zoom step the figure keeps
@@ -151,7 +151,7 @@ export function openPartnerLook() {
 }
 
 export function openCreation(atMirror = false, partner = false) {
-  salon = atMirror; p2 = partner;
+  salon = atMirror; p2 = partner; whose = whoseDialog();
   const P = G.S.partner;
   draft = p2 ? { ...structuredClone(DEFAULT_PROFILE), look: { ...structuredClone(P.look) }, petLook: 0 }
     : salon ? { ...structuredClone(G.S.profile), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
@@ -231,6 +231,9 @@ export function openCreation(atMirror = false, partner = false) {
   if (!loop) loop = requestAnimationFrame(animate);
 }
 
+// 422: a look nobody finished is dropped when its dialog closes, whatever closed it (Esc, a controller's B, farmer two
+// leaving); kept, it answered every later look with "One look at a time".
+onDialogClose((who) => { if (draft && who === whose) { salon = p2 = false; draft = null; cv = null; } });
 on('game:loaded', () => { if (!G.S.profile) openCreation(); });
 on('ui:salon', openSalon);   // 180i
 on('ui:partnerLook', openPartnerLook);   // 180m (v142, v334)
