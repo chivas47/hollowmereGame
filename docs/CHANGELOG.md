@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The thorn wasps have new art, from a painting (roadmap 413): banded gold and brown, with big dark eyes, bent feelers and pale wings that beat right down past their bodies.
 - The bristle hog has new art, from a painting (roadmap 412): a crest of pale quills with leaves caught in it, a red eye, a curved tusk and a pink snout. It runs like the tusk boar.
 - The frost wisp has new art, from a painting (roadmap 411): an ice star with a small face in a heart-shaped window, trailing ribbons of frost through winter nights.
 - The gourd lurker has new art, from a painting (roadmap 410): a big carved pumpkin with a burning grin, stamping about on roots. Asleep it is the same pumpkin without its face, so look twice at one on an autumn night.
