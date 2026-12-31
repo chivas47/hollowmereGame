@@ -3,11 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './setup.mjs';
-import { FURN_SHEET } from '../src/data/sprites.js';
+import { FURN_SHEET, LIGHTS_SHEET } from '../src/data/sprites.js';
 import { FURNITURE, TURNS } from '../src/data/furniture.js';
 
-test('every catalogue shape has a frame on the furniture sheet', () => {
-  for (const [k, d] of Object.entries(FURNITURE)) assert.ok(FURN_SHEET.order.includes(d.shape), `${k}: ${d.shape}`);
+test('every catalogue shape has a frame on the furniture sheet, or on the lights\'', () => {
+  for (const [k, d] of Object.entries(FURNITURE)) assert.ok(FURN_SHEET.order.includes(d.shape) !== !!LIGHTS_SHEET.furniture[d.shape], `${k}: ${d.shape}`);
 });
 
 test('every seat has a side and a back frame', () => {

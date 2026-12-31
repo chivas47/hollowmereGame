@@ -6,6 +6,7 @@ import { T } from '../core/constants.js';
 import { r, blink } from './pixel.js';
 import { drawHouseTile, drawBed, tone } from './tiles.js';
 import { drawFurniture } from './sprites.js';
+import { drawLight } from './lights.js';   // 424
 import { ITEM_KIND } from '../data/bag.js';
 import { iconCanvas } from './itemIcons.js';
 import { PIECES, roomAt, topRows } from '../data/interiors.js';
@@ -16,7 +17,7 @@ import { TILE } from '../data/tiles.js';
 import { shellReady, drawShell } from './roomShell.js';   // 332
 import { today } from '../core/time.js';
 import { filmOf } from '../data/theatre.js';
-import { BONES_SHEET } from '../data/showArt.js';
+import { BONES_SHEET } from '../data/sprites.js';
 import { drawScreen, drawPoster, drawBones } from './showArt.js';   // 316
 
 const INK = '#2b211a', CREAM = '#f4ead2', GLINT = 'rgba(255,255,255,.22)', SHADE = 'rgba(0,0,0,.18)';
@@ -175,32 +176,14 @@ const ART = {
     r(c, X + 7, Y + 7, 2, 2, '#c9a35a'); r(c, X + 7, Y + 9, 1, 2, '#8a6a2a'); r(c, X + 6, Y + 6, 4, 1, '#e9c46a');   // the tap
     r(c, X, Y + 11, 3, 4, b); r(c, X + 13, Y + 11, 3, 4, b); r(c, X, Y + 13, 16, 2, b); r(c, X, Y + 13, 16, 1, sh(b, 1.3)); r(c, X, Y + 11, 3, 1, sh(b, 1.3)); r(c, X + 13, Y + 11, 3, 1, sh(b, 1.3));   // the cradle
   },
-  // v299: a cast-iron wood stove: its pipe up the wall, a lit top with a pot steaming, a firebox door with a glowing grate, feet
+  // 424: what gives light is lights.png's (render/lights.js). The stove's rails are brass, its second colour the pot on it.
   stove: (c, X, Y, W, H, a, b, p) => {
-    const al = sh(a, 1.4), ad = sh(a, 0.8);
-    r(c, X + 10, Y - 14, 3, 17, '#2b2f33'); r(c, X + 10, Y - 14, 1, 17, '#4a5058'); r(c, X + 9, Y - 6, 5, 1, '#1f2428');   // pipe and collar
-    shadow(c, X, Y, W, H);
-    r(c, X + 1, Y + 2, 14, 12, '#1f2428'); r(c, X + 2, Y + 3, 12, 10, a); r(c, X + 2, Y + 3, 12, 1, al); r(c, X + 12, Y + 3, 2, 10, ad);
-    r(c, X + 1, Y + 1, 14, 2, '#2b2f33'); r(c, X + 1, Y + 1, 14, 1, '#4a5058');   // the top plate
-    const f = blink(220, 2);
-    r(c, X + 3, Y + 6, 9, 6, '#1f2428'); r(c, X + 4, Y + 7, 7, 4, '#2a1a10');
-    for (let x = X + 4; x < X + 11; x += 2) r(c, x, Y + 9, 1, 2, f ? '#e8862a' : '#d9644a');   // the grate glowing between bars
-    r(c, X + 5, Y + 8, 5, 1, f ? '#ffd46a' : '#e8862a'); r(c, X + 11, Y + 8, 1, 2, '#c9a35a');   // flame, latch
-    r(c, X + 2, Y + 14, 2, 1, '#1f2428'); r(c, X + 12, Y + 14, 2, 1, '#1f2428');   // feet
-    if (!p.top) { r(c, X + 3, Y - 2, 7, 4, b); r(c, X + 3, Y - 2, 7, 1, sh(b, 1.25)); r(c, X + 2, Y - 2, 9, 1, '#3f3226'); r(c, X + 2, Y, 1, 1, '#3f3226'); r(c, X + 10, Y, 1, 1, '#3f3226'); }   // a pot with handles
-    if (blink(400, 2)) r(c, X + 5, Y - 5, 1, 2, 'rgba(255,255,255,.5)'); else r(c, X + 7, Y - 6, 1, 2, 'rgba(255,255,255,.5)');
+    drawLight(c, 'stove', X, Y, [a, '#d8a84c']);
+    if (p.top) return;
+    drawLight(c, 'pot', X, Y - 12, [b]);
+    const n = Math.floor(performance.now() / 400) % 3; r(c, X + 4 + (n & 1), Y - 9 - n * 2, 1, 2, 'rgba(255,255,255,.5)');
   },
-  // v299: a cast-iron range: hob plates with rings, oven doors with brass handles, the firebox glowing, its flue
-  range: (c, X, Y, W, H, a, b) => {
-    r(c, X + W - 6, Y - 14, 3, 18, '#2b2f33'); r(c, X + W - 6, Y - 14, 1, 18, '#4a5058');
-    shadow(c, X, Y, W, H);
-    r(c, X + 1, Y + 2, W - 2, 13, '#1f2428'); r(c, X + 2, Y + 5, W - 4, 9, a); r(c, X + 2, Y + 5, W - 4, 1, sh(a, 1.4));
-    r(c, X + 1, Y + 2, W - 2, 3, '#2b2f33'); r(c, X + 1, Y + 2, W - 2, 1, '#4a5058');   // hob
-    for (let i = 4; i < W - 8; i += 7) { r(c, X + i, Y + 3, 4, 1, '#5c6268'); }   // rings
-    for (let i = 3; i < W - 12; i += 10) { r(c, X + i, Y + 7, 7, 6, '#1f2428'); r(c, X + i + 1, Y + 8, 5, 4, sh(a, 0.8)); r(c, X + i + 1, Y + 8, 5, 1, b); r(c, X + i + 2, Y + 10, 3, 1, '#c9a35a'); }   // oven doors
-    const f = blink(220, 2);
-    r(c, X + W - 12, Y + 7, 9, 6, '#1f2428'); for (let x = X + W - 11; x < X + W - 4; x += 2) r(c, x, Y + 9, 1, 3, f ? '#e8862a' : '#d9644a'); r(c, X + W - 10, Y + 8, 5, 1, f ? '#ffd46a' : '#e8862a');   // firebox
-  },
+  range: (c, X, Y, W, H, a, b) => drawLight(c, W > T ? 'range' : 'stove', X, Y, [a, b]),   // one tile of it is a stove
   shelf: (c, X, Y, W, H, a, b, p, P) => {
     shadow(c, X, Y, W, H);
     box(c, X + 1, Y - 12, W - 2, H + 11, a, b);
@@ -319,17 +302,8 @@ const ART = {
     for (let x = X + 5; x < X + W - 6; x += 7) r(c, x, Y + 9, 4, 1, ad);
     r(c, X + 3, Y + 11, W - 6, 1, b);
   },
-  // v299: a stone fireplace up the wall: coursed stones with lit tops, a wooden mantel, a sooty firebox, logs and a fire
-  hearth: (c, X, Y, W, H, a, b, p) => {
-    const al = sh(a, 1.18), ad = sh(a, 0.78);
-    r(c, X, Y - 14, W, H + 14, ad); r(c, X + 1, Y - 14, W - 2, H + 13, a); r(c, X, Y - 14, W, 1, al);
-    for (let j = -12, k = 0; j < H; j += 5, k++) { r(c, X + 1, Y + j + 3, W - 2, 1, ad); for (let i = (k % 2) ? 1 : 5; i < W - 1; i += 8) { r(c, X + i, Y + j - 1, 1, 4, ad); r(c, X + i + 1, Y + j - 1, 5, 1, al); } }
-    r(c, X - 1, Y - 3, W + 2, 3, sh(b, 0.6)); r(c, X - 1, Y - 3, W + 2, 1, sh(b, 1.25)); r(c, X - 1, Y - 2, W + 2, 1, b);   // mantel
-    r(c, X + 3, Y + 2, W - 6, H - 3, ad); r(c, X + 4, Y + 3, W - 8, H - 4, '#1f1812'); r(c, X + 4, Y + 3, W - 8, 2, '#2e241c');   // the opening, soot
-    r(c, X + 6, Y + H - 4, W - 12, 2, '#5c371e'); r(c, X + 7, Y + H - 5, W - 14, 1, '#8a5a32');   // logs
-    const f = blink(180, 3);
-    r(c, X + 8, Y + H - 8, W - 16, 4, '#e8862a'); r(c, X + 10 + (f ? 1 : 0), Y + H - 11, W - 20, 4, '#ffd46a'); r(c, X + W / 2 - 1, Y + H - 13 + (f ? 1 : 0), 2, 3, '#fff3c4');
-    r(c, X - 1, Y + H - 2, W + 2, 2, '#6a6e72'); r(c, X - 1, Y + H - 2, W + 2, 1, '#8d9196');   // the hearthstone
+  hearth: (c, X, Y, W, H, a, b) => {
+    drawLight(c, 'hearth', X, Y, [a, b]);
     if (G.outlook?.festival) drawGarland(c, X - 1, Y - 1, W + 2, G.outlook.festival);   // 231
   },
   // v299: a slatted crate: planks with dark gaps, nail heads, corner posts and a lit rim
@@ -474,16 +448,7 @@ const ART = {
     r(c, X + 5, Y + 7, W - 12, 1, sh(a, 0.6)); r(c, X + 6, Y + 8, W - 14, 1, sh(a, 0.6));   // engraving
     for (const [sx, sy] of [[3, 5], [W - 4, 5], [3, 10], [W - 4, 10]]) r(c, X + sx, Y + sy, 1, 1, '#e9c46a');
   },
-  // v299: a hanging lantern: a ring and cap, glass panes with a frame between them, a flame flickering inside; 342: from an iron arm on a board on the wall
-  lantern: (c, X, Y, W, H, a, b) => {
-    const ak = sh(a, 0.6), f = blink(240, 2), iron = '#2b2f36', shine = '#6b727d';
-    r(c, X, Y - 2, 4, 11, '#3f2817'); r(c, X, Y - 2, 3, 10, '#7a4f2c'); r(c, X, Y - 2, 1, 10, '#9a6a3e'); r(c, X + 1, Y - 1, 1, 1, shine); r(c, X + 1, Y + 6, 1, 1, shine);   // the board, its nails
-    r(c, X + 3, Y - 1, 6, 1, shine); r(c, X + 3, Y, 6, 1, iron); r(c, X + 3, Y + 3, 1, 1, iron); r(c, X + 4, Y + 2, 1, 1, iron); r(c, X + 5, Y + 1, 1, 1, iron);   // the arm and its stay
-    r(c, X + 7, Y + 1, 2, 1, ak); r(c, X + 6, Y + 2, 4, 2, ak); r(c, X + 6, Y + 2, 4, 1, sh(a, 1.25));   // ring, cap
-    r(c, X + 5, Y + 4, 6, 9, ak); r(c, X + 6, Y + 5, 4, 7, b); r(c, X + 6, Y + 5, 1, 6, 'rgba(255,255,255,.35)');   // the glass
-    r(c, X + 7 + (f ? 1 : 0), Y + 7, 1, 2, '#ffd46a'); r(c, X + 7, Y + 9, 2, 2, '#e8862a'); r(c, X + 8 - (f ? 1 : 0), Y + 6, 1, 1, '#fff3c4');   // flame
-    r(c, X + 5, Y + 13, 6, 1, ak); r(c, X + 6, Y + 13, 4, 1, a);
-  },
+  lantern: (c, X, Y, W, H, a, b) => drawLight(c, 'walllantern', X, Y, [a, b]),   // 342: from an iron arm on a board
   // ---- work and hobbies ----
   // v299: a carpenter's workbench: a thick grained top, a shelf of offcuts under it, sturdy legs, an iron vise at the end
   workbench: (c, X, Y, W, H, a, b, p) => {
@@ -686,20 +651,7 @@ const ART = {
       r(c, x, Y + 12, 2, 3, '#6e4626'); r(c, x, Y + 13, 2, 1, '#3f2a1a');   // grip
     }
   },
-  // v299: the forge: a riveted iron hood and chimney, a stone hearth course by course, coals glowing in a fire pit
-  forge: (c, X, Y, W, H, a, b) => {
-    const bl = sh(b, 1.25), bd = sh(b, 0.75), bk = sh(b, 0.55), al = sh(a, 1.2), ad = sh(a, 0.78), ak = sh(a, 0.58);
-    r(c, X + W / 2 - 4, Y - 16, 8, 6, bk); r(c, X + W / 2 - 3, Y - 16, 6, 6, b); r(c, X + W / 2 - 3, Y - 16, 2, 6, bl);   // chimney
-    r(c, X + 3, Y - 10, W - 6, 12, bk); r(c, X + 4, Y - 9, W - 8, 10, b); r(c, X + 4, Y - 9, W - 8, 1, bl); r(c, X + W - 6, Y - 9, 2, 10, bd);   // hood
-    for (let x = X + 6; x < X + W - 6; x += 5) { r(c, x, Y - 7, 1, 1, bl); r(c, x, Y - 1, 1, 1, bl); }   // rivets
-    r(c, X, Y + 1, W, 14, ak); r(c, X + 1, Y + 2, W - 2, 12, a); r(c, X + 1, Y + 2, W - 2, 1, al);
-    for (let j = 0; j < 3; j++) { const yy = Y + 5 + j * 3; r(c, X + 1, yy, W - 2, 1, ad); for (let x = X + 3 + (j % 2) * 3; x < X + W - 2; x += 6) r(c, x, yy - 3, 1, 3, ad); }   // stone courses
-    const f = blink(160, 3);
-    r(c, X + 4, Y + 3, W - 8, 8, '#1f1812'); r(c, X + 5, Y + 7, W - 10, 4, '#3a1c10');
-    for (let x = X + 5; x < X + W - 5; x += 2) r(c, x, Y + 8 + ((x + (f ? 1 : 0)) % 3 === 0 ? 0 : 1), 2, 2, (x + (f ? 1 : 0)) % 4 ? '#e8862a' : '#ffd46a');   // coals
-    r(c, X + W / 2 - 2, Y + 5 + (f ? 1 : 0), 4, 2, '#ffd46a'); r(c, X + W / 2 - 1, Y + 4 + (f ? 1 : 0), 2, 1, '#fff3c4');   // the flame
-    r(c, X + 1, Y + 13, W - 2, 2, ak);
-  },
+  forge: (c, X, Y, W, H, a, b) => drawLight(c, 'forge', X, Y, [a, b]),
   // v299: bellows: two boards hinged at the nose, pleated leather between, handles, an iron nozzle
   bellows: (c, X, Y, W, H, a, b) => {
     const al = sh(a, 1.2), ak = sh(a, 0.58), bl = sh(b, 1.15), bk = sh(b, 0.6);

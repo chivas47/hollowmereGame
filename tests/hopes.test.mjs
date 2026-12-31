@@ -8,7 +8,7 @@ import { update, advance, pick, playCutscene, finish, seen } from '../src/system
 import { HOPES, HOPES_DAY, HOPES_LATER } from '../src/data/hopes.js';
 import { STORY } from '../src/data/journal.js';
 import { ROOMS } from '../src/data/restoration.js';
-import { BOAT } from '../src/data/island.js';
+import { BOAT } from '../src/data/isle.js';
 import { openHopes, hopeProgress, hopeParts, aimFor, aiming, roomOpens } from '../src/systems/hopes.js';
 import { objectives, tracked, track } from '../src/systems/journal.js';
 import { repairBoat } from '../src/systems/island.js';

@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Everything that gives light has new art (roadmap 424): stone hearths with a mantel and logs, stoves and ranges with a fire behind the grate, the smithy's forge, lamps with a lit shade, lanterns on their arm or crook, and candles that drip. It is the same in the neighbours' homes, the shops and the furniture you buy, each piece still in its own colours.
+- Flames move and flicker, each to its own beat: in hearths and stoves, on every candle, and on the sconces, braziers, lamps and campfires underground, which stood still or were a few blocks of orange (roadmap 424).
+- The Catalogue and the hotbar show a tall lamp or stove whole (roadmap 424).
 - The Oasis is lit after dark (roadmap 421): two brass lanterns on the wall, one of them over Salma, and a candle on the low table by the cushions.
 - The quest board reads better (roadmap 420). On a phone a request's words take the whole row, with its pay and Deliver under them, so three requests fit where two did. More than one of a thing is now written as more than one, on the board and everywhere else: 3 cucumbers, 2 eggs, 5 iron bars.
 - What flies off a creature when you hit or defeat it is now in the colours it is painted in: orange rind from the gourd lurker, violet from the gloom hound, ice from Rimehorn. Seventeen kinds, nearly all the guardians among them, used to shed plain brown. The Bestiary says that the gourd lurker hides as a pumpkin and the stump lurker as a stump, not as rocks (roadmap 423).

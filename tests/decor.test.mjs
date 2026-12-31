@@ -10,6 +10,7 @@ import { DRESS, POSY, POTS, SILLS } from '../src/render/decor/seasons.js';
 import { FESTIVALS, dressedFor } from '../src/data/festivals.js';
 import { SEASONS } from '../src/data/seasons.js';
 import { LIGHTS } from '../src/data/atmosphere.js';
+import { LIGHTS_SHEET } from '../src/data/sprites.js';
 import { MAPS } from '../src/data/maps.js';
 import { G } from '../src/core/game.js';
 import { outlookOf } from '../src/systems/indoors.js';
@@ -95,8 +96,9 @@ test('things sit on their piece: no more rows than it has room for, and none cra
 });
 
 test('nothing named in a floor plan is quietly ignored: taking it away changes the drawing', () => {
-  for (const p of placed) for (const o of ['pic', 'top', 'quilt', 'hang', 'books']) {
+  for (const q of placed) for (const p of [{ ...q }]) for (const o of ['pic', 'top', 'quilt', 'hang', 'books']) {
     if (!p[o]) continue;
+    if (o === 'top') p.top = topRows(p).map((row) => row.map((k) => (LIGHTS_SHEET.things[k] ? 'jar' : k)));   // 424: a candle is a picture, which no sheet has loaded for here
     assert.notDeepEqual(strokes(p), strokes({ ...p, [o]: undefined }), `${p.id}: a ${p.k} does not draw its ${o}; add the kind to SURFACE in render/decor/index.js, or use another option`);
   }
 });
@@ -112,6 +114,7 @@ test('no two things, quilts or hangings are the same drawing', () => {
   for (const [what, table, args] of [['thing', THINGS, [20, 20]], ['quilt', QUILTS, [0, 0, 14, 14, '#b5452f']], ['hanging', HANGS, [0, 0, 16, 12]], ['books', BOOKS, [0, 6, 12, 0]]]) {
     const seen = new Map();
     for (const [name, draw] of Object.entries(table)) {
+      if (table === THINGS && LIGHTS_SHEET.things[name]) continue;   // 424: tests/lights.test.mjs
       const out = [], g = { set fillStyle(c) { this.c = c; }, fillRect(...a) { out.push([this.c, ...a].join()); } };
       draw(g, ...args);
       assert.ok(out.length > 1, `${what} ${name} is empty`);

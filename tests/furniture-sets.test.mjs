@@ -7,11 +7,11 @@ import './setup.mjs';
 import { G } from '../src/core/game.js';
 import { newState, merge } from '../src/core/state.js';
 import { FURNITURE, SETS, WEEKLY } from '../src/data/furniture.js';
-import { FURN_SHEET } from '../src/data/sprites.js';
+import { FURN_SHEET, LIGHTS_SHEET } from '../src/data/sprites.js';
 import { weeklyStock, stockDaysLeft, onSale, buyFurniture, furniturePrice, COLLECTORS, setPieces, setOwned, collected, buyCatalogue } from '../src/systems/house.js';
 
 test('every piece belongs to a room set, every set has enough to furnish a room, every shape has its art', () => {
-  for (const [k, f] of Object.entries(FURNITURE)) { assert.ok(SETS[f.set], `${k}: set ${f.set}`); assert.ok(FURN_SHEET.order.includes(f.shape), `${k}: ${f.shape}`); }
+  for (const [k, f] of Object.entries(FURNITURE)) { assert.ok(SETS[f.set], `${k}: set ${f.set}`); assert.ok(FURN_SHEET.order.includes(f.shape) || LIGHTS_SHEET.furniture[f.shape], `${k}: ${f.shape}`); }
   for (const s of Object.keys(SETS)) assert.ok(setPieces(s).length >= 4, `${s}: ${setPieces(s).length} pieces`);
   assert.ok(Object.keys(FURNITURE).length >= 74);
   assert.ok(COLLECTORS.length >= 12);

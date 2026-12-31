@@ -26,7 +26,7 @@ import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
-import { drawFlame, drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
+import { drawSpikes, drawGallery, drawSeals } from '../render/catacombs.js';
 import { SHAPES } from '../data/lighting.js';
 import { TILE } from '../data/tiles.js';
 import { amounts } from '../data/items.js';   // 420
@@ -419,12 +419,6 @@ addLayer(9, (c) => {
   if (run.cracking.size) drawGallery(c, run.cracking, run.t);
 });
 const litSconces = () => SCONCES.filter((_, i) => C().sconces.includes(i));
-addLayer(985, (c) => {   // the flames shine over the dark
-  if (mapNow() === 'barrow') for (const [x, y] of litLamps()) drawFlame(c, x, y, run.t);
-  if (mapNow() !== 'crypt') return;
-  for (const [x, y] of litSconces()) drawFlame(c, x, y, run.t);
-  if (C().brazier) drawFlame(c, CATA.brazier.x, CATA.brazier.y, run.t, true);
-});
 // Both crypts are dark (data/catacombs.js DARK), the ossuary darker; lifted round you, and by whatever burns: candle
 // stands, candles in the niches, lit lamps, sconces and the brazier.
 const litLamps = () => (bierOpen() ? BARROW.lamps : BARROW.lamps.filter((_, i) => run.lamps.has(i)));

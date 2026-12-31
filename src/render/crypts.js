@@ -3,6 +3,7 @@
 // Painted into the map's picture once (render/renderer.js); the pillars, tombs and saints are render/setPieces.js.
 import { T } from '../core/constants.js';
 import { r } from './pixel.js';
+import { drawLight } from './lights.js';
 import { WALL_FACE } from '../data/caveHeight.js';
 import { tileRoll } from '../data/caveMood.js';
 import { COFFIN_OPEN, LAMP, LAMP_LIT, LOOSE, RUNNER } from '../data/catacombs.js';
@@ -56,11 +57,7 @@ const coffinOpen = at((d) => {   // its lid thrown off, the boards split
   d(3, 14, 11, 2, 'rgba(0,0,0,.4)'); d(4, 1, 8, 14, '#5a4030'); d(5, 2, 6, 12, '#0e0a0a'); d(4, 1, 1, 14, '#8a6648'); d(6, 4, 3, 1, '#3a2a2a'); d(6, 9, 4, 2, '#6a5f4c');
   d(11, 5, 4, 10, '#6e4e36'); d(11, 5, 1, 10, '#94704e'); d(13, 7, 1, 5, '#3a281c'); d(1, 12, 3, 1, '#7a5a40'); d(2, 5, 1, 2, '#7a5a40');
 });
-const lamp = (lit) => at((d) => {   // a grave lamp: an iron cage on a stone foot
-  d(3, 14, 10, 2, 'rgba(0,0,0,.4)'); d(4, 11, 8, 4, '#857b68'); d(4, 11, 8, 1, '#b3a88f'); d(5, 3, 6, 8, lit ? '#5a3a14' : '#16161c');
-  if (lit) { d(6, 5, 4, 5, '#e9862a'); d(7, 4, 2, 5, '#ffd25a'); d(7, 7, 2, 2, '#fff1b8'); }
-  for (const i of [4, 7, 11]) d(i, 3, 1, 8, '#4a4950'); d(4, 2, 8, 1, '#7a7880'); d(6, 0, 4, 2, '#4a4950'); d(4, 10, 8, 1, '#33323a');
-});
+const lamp = (g, x, y) => drawLight(g, 'gravelamp', x * T, y * T, [], { now: null });   // 424: an iron cage on a stone foot; lit, its flame is systems/catacombs.js's
 const loose = at((d) => {   // an empty niche, a line of dark all round its back slab: the one that is a door
   d(0, 0, 16, 16, '#857b68'); d(0, 0, 16, 1, '#b3a88f'); d(2, 2, 12, 13, DARK); d(3, 3, 10, 11, '#3e3830'); d(3, 3, 10, 1, '#5a5245'); d(7, 6, 2, 5, '#29251f'); d(6, 7, 4, 1, '#29251f');
   d(1, 14, 5, 1, 'rgba(160,200,210,.5)'); d(4, 15, 7, 1, 'rgba(160,200,210,.35)');   // damp coming under it
@@ -69,7 +66,7 @@ const runner = at((d) => {   // the nave's carpet, trodden thin
   d(0, 0, 16, 16, '#4a2029'); d(0, 0, 16, 1, '#54262f'); for (const [a, b, w] of [[2, 3, 5], [9, 6, 4], [4, 10, 6], [11, 13, 3], [0, 7, 2]]) d(a, b, w, 1, '#5e2c36'); for (const [a, b] of [[7, 2], [3, 6], [12, 9], [6, 13], [14, 3]]) d(a, b, 2, 1, '#331519');
   d(10, 11, 2, 1, '#6a6354');
 });
-export const CRYPT_ART = { [COFFIN_OPEN]: coffinOpen, [LAMP]: lamp(false), [LAMP_LIT]: lamp(true), [LOOSE]: loose, [RUNNER]: runner };
+export const CRYPT_ART = { [COFFIN_OPEN]: coffinOpen, [LAMP]: lamp, [LAMP_LIT]: lamp, [LOOSE]: loose, [RUNNER]: runner };
 
 // A stair between the yard and the crypts, over the exit tile (systems/catacombs.js): five worn steps between two kerbs,
 // from the light into the dark (272). sideways: 0 its dark end is up, 1 left, -1 right.

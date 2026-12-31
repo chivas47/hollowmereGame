@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FILMS, filmOf } from '../src/data/theatre.js';
-import { FILM_SHEET as F, BONES_SHEET as B, filmFrame } from '../src/data/showArt.js';
+import { FILM_SHEET as F, BONES_SHEET as B, filmFrame } from '../src/data/sprites.js';
 import { filmBrush } from '../src/render/showArt.js';
 import { SEASONS } from '../src/data/seasons.js';
 import { CROPS, seedsName } from '../src/data/crops.js';

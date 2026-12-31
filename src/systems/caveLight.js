@@ -2,7 +2,13 @@
 // floor's lights are found once when it is built or a tile changes (core/tilekey.js memoGrid) and handed to the
 // lighting engine: each glows over the floor, lifts the ring of dark round it (not a dark floor's: there only you and
 // lit braziers do, systems/mine.js) and is stopped by the walls. A cave under the sky (the Peak) glows faintly. Drawn only.
-import { addLight } from '../core/registry.js';
+import { addLayer, addLight } from '../core/registry.js';
+import { mapNow } from '../core/game.js';
+import { MAPS } from '../data/maps.js';
+import { TILE } from '../data/tiles.js';
+import { LAMP_LIT } from '../data/catacombs.js';
+import { inSight } from '../render/views.js';
+import { drawTileFlame } from '../render/lights.js';
 import { lightsIn } from '../data/caveMood.js';
 import { CAVE_GLOW } from '../data/lighting.js';
 import { T } from '../core/constants.js';
@@ -31,4 +37,11 @@ addLight(({ mapId, map }) => {
   if (map?.base !== 'cave') return null;
   const list = lightsOf(mapId, map);
   return map.sky ? list.map((L) => ({ ...L, glow: { ...L.glow, a: L.glow.a * CAVE_GLOW.sky } })) : list;
+});
+
+// 424: what burns on a tile, its flame moving over the dark. The iron and the logs are the tile's own art.
+const BURNS = { [TILE.campfire]: 'campfire', [TILE.brazierLit]: 'brazier', [TILE.sconceLit]: 'sconce', [LAMP_LIT]: 'gravelamp' };
+const burning = (mapId) => memoGrid(mapId, 'burning', (g) => (g || []).flatMap((row, y) => [...row].flatMap((t, x) => (BURNS[t] ? [[BURNS[t], x, y]] : []))));
+addLayer(985, (c) => {
+  if (MAPS[mapNow()]?.base === 'cave') for (const [name, x, y] of burning(mapNow())) if (inSight(x * T, (y - 1) * T, (x + 1) * T, (y + 1) * T)) drawTileFlame(c, name, x, y);
 });

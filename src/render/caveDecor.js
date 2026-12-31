@@ -6,6 +6,7 @@
 // Each piece is placed by the tile's own seed, so a tile repainted in place draws the same piece again.
 import { T } from '../core/constants.js';
 import { r } from './pixel.js';
+import { drawLight } from './lights.js';
 import { rng } from '../core/random.js';
 import { FLOOR_PATCH, patchAt, tileShade } from '../data/caveFloor.js';   // roadmap 166
 import { moodOf, rockOf, decorAt, tileRoll } from '../data/caveMood.js';
@@ -92,10 +93,7 @@ export const FLOOR = {
     r(g, X + x, Y + y + 7, 7, 1, 'rgba(0,0,0,.35)'); r(g, X + x + 1, Y + y + 2, 5, 5, '#8a5a3a'); r(g, X + x + 2, Y + y, 3, 2, '#7a4e32'); r(g, X + x + 1, Y + y + 2, 1, 5, '#a8704a');
     r(g, X + x + 3, Y + y + 3, 2, 2, '#3a2418'); px(g, X, Y, [[x - 2, y + 6], [x + 8, y + 5], [x + 7, y + 7]], '#8a5a3a');
   },
-  candle(g, X, Y, R) {   // a burnt-down candle in a pool of old wax
-    const x = 5 + (R() * 6 | 0), y = 6 + (R() * 5 | 0);
-    r(g, X + x - 1, Y + y + 4, 5, 1, '#c8c0a8'); r(g, X + x, Y + y, 3, 4, '#e8e0c8'); r(g, X + x, Y + y, 1, 4, '#fff8e8'); r(g, X + x + 1, Y + y - 1, 1, 1, '#2a2420');
-  },
+  candle(g, X, Y, R) { drawLight(g, 'stubs', X + 1 + (R() * 3 | 0), Y - (R() * 3 | 0), [], { now: null }); },   // 424: burnt down in a pool of old wax
   emberCrack(g, X, Y, R) {   // a crack with heat glowing up through it
     let x = 1 + (R() * 5 | 0), y = 3 + (R() * 9 | 0);
     for (let i = 0; i < 10; i++) {
@@ -166,12 +164,7 @@ export const FLOOR = {
     for (let i = 0; i < 5; i++) r(g, X + x + i, Y + y + 4 - i, 1, 1, '#5a5a38'); r(g, X + x + 1, Y + y + 4, 3, 1, '#4a4a30');
     for (let i = 0; i < 4; i++) r(g, X + x + 4 + (R() * 4 | 0), Y + y - 1 + (R() * 3 | 0), 1, 1, i % 2 ? '#7a4a4e' : '#a07a72');
   },
-  waxpool(g, X, Y, R) {   // 204: three stubs of candle in a pool of their own wax, one alight
-    const x = 4 + (R() * 5 | 0), y = 6 + (R() * 4 | 0);
-    r(g, X + x - 1, Y + y + 4, 9, 2, '#b8ad8c'); r(g, X + x, Y + y + 4, 6, 1, '#e4dcc0');
-    for (const [a, h] of [[0, 3], [3, 5], [6, 2]]) { r(g, X + x + a, Y + y + 5 - h, 2, h, '#d8cfae'); r(g, X + x + a, Y + y + 5 - h, 1, h, '#f2ecd6'); }
-    r(g, X + x + 3, Y + y - 2, 1, 2, '#ffd25a'); r(g, X + x + 3, Y + y - 3, 1, 1, '#fff1b8');
-  },
+  waxpool(g, X, Y, R) { drawLight(g, 'stubs', X + 1 + (R() * 3 | 0), Y - (R() * 3 | 0), [], { now: null }); },   // 204
   slaglump(g, X, Y, R) {   // a lump of black slag, a warm seam in it
     const x = 3 + (R() * 7 | 0), y = 5 + (R() * 6 | 0);
     r(g, X + x, Y + y + 4, 6, 1, 'rgba(0,0,0,.4)'); r(g, X + x, Y + y, 6, 4, '#1e1612'); r(g, X + x + 1, Y + y - 1, 3, 1, '#2e2420'); r(g, X + x + 2, Y + y + 2, 3, 1, '#d8601e');

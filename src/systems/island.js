@@ -1,11 +1,11 @@
-// v65: Rook's boat to the island (data/island.js). G.S.boatFixed once repaired; the island farm's soil is
+// v65: Rook's boat to the island (data/isle.js). G.S.boatFixed once repaired; the island farm's soil is
 // G.S.islandSoil (systems/world.js soilOf), where crops ignore seasons.
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
-import { BOAT } from '../data/island.js';
+import { BOAT } from '../data/isle.js';
 import { LOG } from '../data/isle.js';
 import { fmtTime } from '../core/time.js';
 import { playCutscene } from './cutscene.js';

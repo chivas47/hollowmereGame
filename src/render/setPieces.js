@@ -4,6 +4,7 @@
 // stone; then its details. Its shadow on the floor is the engine's (roadmap 179, data/casters.js pieceCaster).
 import { T } from '../core/constants.js';
 import { r as dot } from './pixel.js';
+import { drawLight } from './lights.js';
 import { rng } from '../core/random.js';
 import { SET_PIECES } from '../data/setPieces.js';
 import { PIECE_GROW } from '../data/caveHeight.js';
@@ -116,11 +117,6 @@ export const PIECE_ART = {
     body(g, X + 3, Y + 1, 26, 7, any(ell(4, 3.5, 3.5, 3.5), (x, y) => x > 6 && x < 24 && y > 0 && y < 6), { ...k, m: k.l, l: k.h });
     r(g, X + 12, Y + 3, 4, 2, k.h); r(g, X + 17, Y + 4, 10, 1, k.d); r(g, X + 5, Y + 4, 1, 1, k.o); r(g, X + 27, Y + 2, 2, 4, k.d);
   },
-  candles(g, X, Y) {   // an iron stand of candles, wax run down it
-    r(g, X + 7, Y + 6, 2, 8, '#3a393f'); r(g, X + 4, Y + 14, 8, 1, '#2b2a2e'); r(g, X + 2, Y + 7, 12, 1, '#56555c');
-    for (const [a, h] of [[2, 3], [5, 4], [7, 5], [10, 4], [13, 3]]) { r(g, X + a, Y + 7 - h, 1, h, '#e8e0c4'); r(g, X + a, Y + 5 - h, 1, 2, '#ffb84a'); r(g, X + a, Y + 5 - h, 1, 1, '#fff1b8'); }
-    r(g, X + 5, Y + 8, 1, 2, '#d8cfae'); r(g, X + 10, Y + 8, 1, 3, '#d8cfae');
-  },
   saint(g, X, Y, k) {   // a stone figure in a cowl, its face worn off
     body(g, X + 2, Y + 13, 12, 3, box(0, 0, 11, 2), k); body(g, X + 3, Y + 4, 10, 10, (x, y) => x >= 2 - y / 4 && x <= 7 + y / 4, k); body(g, X + 5, Y, 6, 5, ell(3, 2.5, 3, 2.7), k);
     r(g, X + 6, Y + 2, 4, 2, k.o); r(g, X + 6, Y + 7, 4, 1, k.h); r(g, X + 7, Y + 8, 1, 5, k.d); r(g, X + 10, Y + 8, 1, 5, k.d);
@@ -142,7 +138,11 @@ export const PIECE_ART = {
 // Set-piece p (map.pieces) whole, drawn on g where it stands, in the stone of its look. Painted once and kept: it is
 // drawn every frame, sorted with everyone (systems/caveHeight.js).
 const kept = new Map(), KEEP = 120, PAD = 40;   // PAD: px kept free round the footprint for what grows past it
-export function drawWholePiece(g, p, look) { g.drawImage(paintPiece(p, look), p.x * T - PAD, p.y * T - PAD); }
+export const LIGHT_PIECES = { candles: 'candlestand' };
+export function drawWholePiece(g, p, look) {
+  if (LIGHT_PIECES[p.kind]) return drawLight(g, LIGHT_PIECES[p.kind], p.x * T, p.y * T);   // 424: its flames move
+  g.drawImage(paintPiece(p, look), p.x * T - PAD, p.y * T - PAD);
+}
 export function paintPiece(p, look) {
   const key = `${look}|${p.kind}|${p.x}|${p.y}`, w = p.w * T, h = p.h * T;
   let cv = kept.get(key);

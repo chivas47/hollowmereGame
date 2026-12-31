@@ -11,11 +11,12 @@ import { PLACED_SIZES } from '../data/placedSizes.js';
 import { motion } from '../core/motion.js';
 import { tileRoll } from '../data/caveMood.js';
 import { ready, tinted, frame, sheet, recoloured } from './sheets.js';
+import { drawLight } from './lights.js';
 import { ramp } from './ramp.js';   // 186c
 import { standCell } from './woods.js';   // 304
 import { MONSTER_FULL, MONSTER_PAINTED, MONSTER_ART } from '../data/monsterSheet.js';   // 186c
 import { personParts, lookOf } from '../data/people.js';
-import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, MOUNDS_SHEET, SEASON_WASH, GIANTS_SHEET, PLACED_SHEET, FURN_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
+import { PERSON, MONSTERS, CROPS_SHEET, FORAGE_SHEET, TREES_SHEET, SEASON_ROWS, DEBRIS_SHEET, MOUNDS_SHEET, SEASON_WASH, GIANTS_SHEET, LIGHTS_SHEET, PLACED_SHEET, FURN_SHEET, ALDERS_SHEET, FENCES_SHEET, FIXTURES_SHEET, CHILDREN_SHEET, GLOW_SHEET, BUNTING_SHEET, PENS_SHEET } from '../data/sprites.js';
 import { headOf } from './guardianArt.js';
 import { MONSTERS as CREATURES } from '../data/monsters.js';   // 360
 
@@ -1032,8 +1033,6 @@ const FURN_ART = {
   roundtable: (c, X, Y, a, b) => { r(c, X + 2, Y + 5, 12, 5, a); r(c, X + 4, Y + 4, 8, 1, a); r(c, X + 7, Y + 10, 2, 5, b); r(c, X + 4, Y + 14, 8, 1, b); },
   desk: (c, X, Y, a, b) => { r(c, X + 1, Y + 4, 14, 4, a); r(c, X + 9, Y + 8, 5, 7, b); r(c, X + 2, Y + 8, 1, 7, b); r(c, X + 10, Y + 10, 3, 1, '#e9c46a'); r(c, X + 3, Y + 2, 4, 2, '#f4ead2'); },
   endtable: (c, X, Y, a, b) => { r(c, X + 4, Y + 6, 8, 3, a); r(c, X + 5, Y + 9, 6, 6, b); r(c, X + 7, Y + 11, 2, 1, '#e9c46a'); },
-  tablelamp: (c, X, Y, a, b) => { r(c, X + 4, Y + 9, 8, 6, b); r(c, X + 7, Y + 6, 2, 3, '#3f3226'); r(c, X + 4, Y + 1, 8, 5, a); r(c, X + 5, Y + 2, 6, 3, '#fff3c4'); },
-  floorlamp: (c, X, Y, a, b) => { r(c, X + 7, Y + 5, 2, 9, b); r(c, X + 5, Y + 14, 6, 1, b); r(c, X + 4, Y, 8, 5, a); r(c, X + 5, Y + 1, 6, 3, '#fff3c4'); },
   plant: (c, X, Y, a, b) => { r(c, X + 5, Y + 10, 6, 5, b); r(c, X + 3, Y + 4, 4, 6, a); r(c, X + 9, Y + 3, 4, 7, a); r(c, X + 6, Y + 2, 4, 8, a); },
   cactus: (c, X, Y, a, b) => { r(c, X + 5, Y + 11, 6, 4, b); r(c, X + 7, Y + 3, 3, 8, a); r(c, X + 4, Y + 6, 2, 3, a); r(c, X + 11, Y + 5, 2, 3, a); r(c, X + 8, Y + 2, 1, 1, '#e2707a'); },
   flowers: (c, X, Y, a, b) => { r(c, X + 5, Y + 10, 6, 5, b); r(c, X + 4, Y + 6, 8, 4, '#5da34a'); [[4, 4], [8, 3], [11, 5], [6, 6]].forEach(([p, q]) => r(c, X + p, Y + q, 2, 2, a)); },
@@ -1043,7 +1042,6 @@ const FURN_ART = {
   bookcase: (c, X, Y, a, b) => { r(c, X + 1, Y - 4, 14, 19, a); [0, 6, 12].forEach((o, i) => { r(c, X + 2, Y - 3 + o, 12, 5, b); [2, 4, 7, 9, 11].forEach((p, j) => r(c, X + p, Y - 2 + o, 2, 4, ['#b5452f', '#5f8fb5', '#e9c46a', '#5d8a4a', '#8a5aa8'][(i + j) % 5])); }); },
   dresser: (c, X, Y, a, b) => { r(c, X + 1, Y + 2, 14, 13, a); [4, 8, 12].forEach((o) => { r(c, X + 2, Y + o, 12, 1, b); r(c, X + 7, Y + o - 2, 2, 1, '#e9c46a'); }); },
   clock: (c, X, Y, a, b) => { r(c, X + 4, Y - 6, 8, 21, a); r(c, X + 5, Y - 5, 6, 6, '#f4ead2'); r(c, X + 8, Y - 3, 1, 3, '#2b211a'); r(c, X + 6, Y + 3, 4, 8, '#3f3226'); r(c, X + 7, Y + 6, 2, 3, b); },
-  hearth: (c, X, Y, a, b) => { r(c, X, Y + 1, 16, 14, a); r(c, X, Y + 1, 16, 2, '#a9a49a'); r(c, X + 3, Y + 6, 10, 9, '#2b211a'); r(c, X + 5, Y + 10, 6, 4, b); r(c, X + 6, Y + 8, 4, 3, '#e9c46a'); },
   globe: (c, X, Y, a, b) => { r(c, X + 7, Y + 11, 2, 3, '#a5753f'); r(c, X + 5, Y + 14, 6, 1, '#6e4626'); r(c, X + 4, Y + 3, 8, 8, a); r(c, X + 5, Y + 4, 3, 3, b); r(c, X + 9, Y + 7, 2, 2, b); },
   barrel: (c, X, Y, a, b) => { r(c, X + 3, Y + 3, 10, 12, a); r(c, X + 2, Y + 6, 12, 6, a); r(c, X + 2, Y + 5, 12, 1, b); r(c, X + 2, Y + 12, 12, 1, b); },
   easel: (c, X, Y, a, b) => { r(c, X + 3, Y + 6, 1, 9, a); r(c, X + 12, Y + 6, 1, 9, a); r(c, X + 2, Y - 2, 12, 10, '#f4ead2'); r(c, X + 4, Y, 8, 6, b); r(c, X + 5, Y + 3, 3, 2, '#5d8a4a'); },
@@ -1054,17 +1052,14 @@ const FURN_ART = {
   // v331 (roadmap 114): the room sets' shapes, until the furniture sheet has loaded
   bed: (c, X, Y, a, b) => { r(c, X + 1, Y + 3, 14, 11, a); r(c, X + 3, Y + 5, 10, 2, '#f4ead2'); r(c, X + 2, Y + 7, 12, 5, b); },
   wardrobe: (c, X, Y, a, b) => { r(c, X + 1, Y - 1, 14, 16, a); r(c, X + 2, Y + 1, 5, 10, b); r(c, X + 9, Y + 1, 5, 10, b); r(c, X + 6, Y + 6, 1, 1, '#e9c46a'); r(c, X + 9, Y + 6, 1, 1, '#e9c46a'); },
-  stove: (c, X, Y, a, b) => { r(c, X + 5, Y - 2, 2, 5, '#2b211a'); r(c, X + 2, Y + 3, 12, 12, a); r(c, X + 3, Y + 5, 10, 4, '#2b211a'); r(c, X + 4, Y + 6, 8, 2, b); },
   hutch: (c, X, Y, a, b) => { r(c, X + 1, Y + 2, 14, 13, a); [3, 7, 11].forEach((p) => r(c, X + p, Y + 3, 2, 2, b)); r(c, X + 1, Y + 8, 14, 1, '#3f3226'); },
   crates: (c, X, Y, a, b) => { r(c, X + 1, Y + 7, 14, 8, a); r(c, X + 3, Y + 3, 7, 4, a); r(c, X + 4, Y + 2, 5, 1, b); r(c, X + 7, Y + 7, 2, 8, '#3f3226'); },
   bench: (c, X, Y, a, b) => { r(c, X + 1, Y + 8, 14, 3, a); r(c, X + 1, Y + 7, 14, 1, b); r(c, X + 2, Y + 11, 2, 4, a); r(c, X + 12, Y + 11, 2, 4, a); },
   shelf: (c, X, Y, a, b) => { r(c, X + 1, Y + 1, 14, 14, a); [3, 7, 11].forEach((o) => { r(c, X + 2, Y + o, 12, 3, '#3f3226'); r(c, X + 3, Y + o, 2, 3, b); r(c, X + 8, Y + o, 2, 3, b); }); },
-  candles: (c, X, Y, a, b) => { [3, 7, 11].forEach((p) => { r(c, X + p, Y + 3, 2, 5, a); r(c, X + p, Y + 1, 1, 2, '#ffd27a'); }); r(c, X + 2, Y + 8, 12, 2, b); r(c, X + 7, Y + 10, 2, 3, b); r(c, X + 5, Y + 13, 6, 2, b); },
   vase: (c, X, Y, a, b) => { r(c, X + 5, Y + 2, 6, 3, a); r(c, X + 7, Y + 5, 1, 2, '#5da34a'); r(c, X + 4, Y + 7, 7, 7, b); },
   rocker: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 7, 6, a); r(c, X + 3, Y + 7, 9, 2, b); r(c, X + 3, Y + 9, 1, 3, a); r(c, X + 11, Y + 9, 1, 3, a); r(c, X + 1, Y + 13, 13, 1, a); },
   piano: (c, X, Y, a, b) => { r(c, X + 1, Y + 2, 14, 13, a); r(c, X + 1, Y + 7, 14, 2, b); [2, 4, 7, 9, 11].forEach((p) => r(c, X + p, Y + 8, 1, 1, '#2b211a')); },
   fishbowl: (c, X, Y, a, b) => { r(c, X + 4, Y + 1, 8, 8, a); r(c, X + 6, Y + 4, 2, 2, b); r(c, X + 4, Y + 9, 8, 1, '#6e4626'); r(c, X + 5, Y + 10, 1, 5, '#6e4626'); r(c, X + 10, Y + 10, 1, 5, '#6e4626'); },
-  lantern: (c, X, Y, a, b) => { r(c, X + 5, Y, 6, 7, a); r(c, X + 6, Y + 2, 4, 4, b); r(c, X + 7, Y + 7, 2, 6, a); r(c, X + 5, Y + 13, 6, 2, a); },
   // 137b: pieces on a wall, drawn until the furniture sheet has loaded.
   painting: (c, X, Y, a, b) => { r(c, X + 1, Y + 3, 14, 9, a); r(c, X + 2, Y + 4, 12, 7, b); r(c, X + 2, Y + 8, 12, 3, 'rgba(0,0,0,.2)'); },
   portrait: (c, X, Y, a, b) => { r(c, X + 4, Y + 3, 8, 8, a); r(c, X + 5, Y + 4, 6, 6, b); r(c, X + 7, Y + 5, 2, 2, '#f4ead2'); r(c, X + 6, Y + 8, 4, 2, '#b5452f'); },
@@ -1075,7 +1070,7 @@ const FURN_ART = {
   herbs: (c, X, Y, a, b) => { r(c, X + 1, Y + 1, 14, 1, '#6e4626'); r(c, X + 2, Y + 3, 3, 4, a); r(c, X + 7, Y + 3, 3, 4, b); r(c, X + 12, Y + 3, 3, 4, a); },
   wallmirror: (c, X, Y, a, b) => { r(c, X + 4, Y + 2, 8, 10, a); r(c, X + 5, Y + 3, 6, 8, b); r(c, X + 8, Y + 4, 1, 3, '#ffffff'); },
 };
-export const FURN_SHAPES = Object.keys(FURN_ART);   // for tests/asset-coverage.test.mjs
+export const FURN_SHAPES = [...Object.keys(FURN_ART), ...Object.keys(LIGHTS_SHEET.furniture)];   // for tests/asset-coverage.test.mjs
 
 // v84: from the furniture sheet tinted to its two colours once it has loaded, else drawn in code.
 // v99: rot turns a player's piece (data/furniture.js TURNS): seats show their side (1, 3 mirrored) and back (2) in code,
@@ -1091,7 +1086,16 @@ export function drawFurniture(c, X, Y, def, rot = 0) {
   c.restore();
 }
 function furnitureFront(c, X, Y, def) {
+  const light = LIGHTS_SHEET.furniture[def.shape];   // 424
+  if (light) return drawLight(c, light, X, Y, def.colors);
   if (!furnitureFrame(c, X, Y, def, def.shape)) (FURN_ART[def.shape] || FURN_ART.chest)(c, X, Y, ...def.colors);
+}
+// 424: a piece as its icon: in the middle of a w x h px picture, whole, a pixel for a pixel unless it is taller than that.
+export function drawFurnitureIcon(c, def, w, h, sink = 0) {
+  const tall = LIGHTS_SHEET.tall[LIGHTS_SHEET.furniture[def.shape]];
+  if (!tall) return drawFurniture(c, (w - T) / 2, h - T + sink, def);
+  const k = Math.min(1, h / tall);
+  c.save(); c.translate(w / 2 - 8 * k, Math.floor(h - tall * k)); c.scale(k, k); drawFurniture(c, 0, tall - T, def); c.restore();
 }
 // v209: one frame of the furniture sheet tinted to the piece's colours (key: a shape, or a seat's 'chair.side' and so
 // on); false until the sheet has loaded or when the sheet has no such frame.

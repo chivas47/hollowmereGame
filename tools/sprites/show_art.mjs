@@ -4,7 +4,7 @@
 //   --rebuild films   or   --rebuild bones   (drawn anew from code: loses anything painted by hand)
 import { existsSync } from 'node:fs';
 import { filmBrush, bonesBrush } from '../../src/render/showArt.js';
-import { FILM_SHEET as F, BONES_SHEET as B } from '../../src/data/showArt.js';
+import { FILM_SHEET as F, BONES_SHEET as B } from '../../src/data/sprites.js';
 import { FILMS } from '../../src/data/theatre.js';
 import { writeSheet } from './png.mjs';
 
