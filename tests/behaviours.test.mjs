@@ -238,7 +238,7 @@ test('splitters keep to their places and draw as slimes', () => {
   assert.equal(MONSTERS.mossslime.move, 'split');
   assert.ok(MONSTERS.mossslime.from >= 20 && MONSTERS.mossslime.to <= 60);
   assert.ok(isOnly('emberslime', 'vent'));
-  assert.ok(SHEET.layers.includes('emberslime.glow'), 'the ember slime has its own bands, cracks glowing (v268)');
+  assert.ok(['glow', 'paint'].some((b) => SHEET.layers.includes(`emberslime.${b}`)), 'the ember slime has art of its own: glowing bands (v268) or a painting (402)');
   assert.ok(['body', 'paint'].some((b) => SHEET.layers.includes(`mossslime.${b}`)), 'the moss slime has bands of its own (v265: a moss cap)');
 });
 
