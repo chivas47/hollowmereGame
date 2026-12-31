@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- The firefly moth has new art, from a painting (roadmap 409): honey-coloured wings with dark eyespots, feathered antennae and a small smile, still glowing through summer nights.
 - The bramble sprites have new art, from a painting (roadmap 408): dark knots of wound vine and crooked thorns, red eyes glaring out of the tangle, rocking as they tumble through spring nights.
 - The storm wing has new art, from a painting (roadmap 407): a slate-blue bat with glowing eyes and ice-bright edges to its wings, beating them up, level, down and back.
 - The crag shellback has new art, from a painting (roadmap 406): a stone tortoise with a mountain on its back and lava between the rocks. It walks as the shellback does.
