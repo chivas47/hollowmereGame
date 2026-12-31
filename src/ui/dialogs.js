@@ -52,6 +52,7 @@ import { bouquetOnSale, buyBouquet } from '../systems/town.js';
 import { hintsNow, hintsOn } from '../systems/hints.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
+import { amounts } from '../data/names.js';   // 420
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -198,7 +199,7 @@ function morning(r) {
   if (r.tradition) html += `<p class="gift">Tonight is the ${r.tradition.name}. ${r.tradition.intro}</p>`;   // v110
   if (r.festivalSoon) html += `<p class="role">The ${r.festivalSoon.f.name} is in ${plural(r.festivalSoon.inDays, 'day')} (${r.festivalSoon.f.season} ${r.festivalSoon.f.day}).</p>`;
   if (r.built) html += `<p class="gift">Bram finished your ${r.built}.</p>`;
-  const made = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ');
+  const made = (m) => amounts(m);
   if (made(r.coop)) html += `<p class="gift">The coop has ${made(r.coop)} waiting for you.</p>`;
   if (made(r.barn)) html += `<p class="gift">The barn has ${made(r.barn)} waiting for you.</p>`;
   if (r.grazed) html += `<p class="role">Your animals grazed ${plural(r.grazed, 'tuft')} of grass in their yards.</p>`;

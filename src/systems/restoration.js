@@ -4,11 +4,10 @@ import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
 import { playCutscene } from './cutscene.js';
-import { PLACEABLES } from '../data/crafting.js';
 import { fmtGold } from '../core/format.js';
 import { addItem } from './quality.js';
+import { counted } from '../data/names.js';   // 420
 
 export const BUNDLES = Object.fromEntries(ROOMS.flatMap((r) => r.bundles.map((b) => [b.key, { ...b, room: r.key }])));
 const R = () => G.S.restore;
@@ -24,9 +23,9 @@ export function stillNeeds(key) {
 
 function grant(reward) {
   const S = me(), got = [];
-  for (const [k, n] of Object.entries(reward.kit || {})) { S.kit[k] = (S.kit[k] || 0) + n; got.push(`${n} ${PLACEABLES[k]?.name || k}`); }
+  for (const [k, n] of Object.entries(reward.kit || {})) { S.kit[k] = (S.kit[k] || 0) + n; got.push(counted(k, n, true)); }
   for (const [k, n] of Object.entries(reward.seeds || {})) { S.seeds[k] = (S.seeds[k] || 0) + n; got.push(`${n} ${seedsName(k)}`); }
-  for (const [k, n] of Object.entries(reward.bag || {})) { addItem(k, n); got.push(`${n} ${ITEMS[k]?.name || k}`); }
+  for (const [k, n] of Object.entries(reward.bag || {})) { addItem(k, n); got.push(counted(k, n)); }
   if (reward.gold) { S.gold += reward.gold; got.push(`${fmtGold(reward.gold)}`); }
   return got.join(', ');
 }

@@ -463,6 +463,7 @@
  "src/systems/bossFights.js",
  "src/data/fish.js",
  "src/data/angling.js",
+ "src/data/names.js",
  "src/systems/ingredients.js",
  "src/systems/beastLife.js",
  "src/data/beasts.js",

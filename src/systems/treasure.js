@@ -27,6 +27,7 @@ import { GEAR_DROPS } from '../data/affixes.js';
 import { giveKey } from './hidden.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/names.js';   // 420
 
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
@@ -136,7 +137,7 @@ export function openChest(tx, ty) {
     const [k, a, b] = loot[Math.floor(Math.random() * loot.length)], n = roll(a, b);
     if (WEAPONS[k]) { giveFind(k, 'In the chest you found'); changed(); return WEAPONS[k].name; }
     if (PLACEABLES[k]) S.kit[k] += n; else addItem(k, n);
-    got = `${n} ${PLACEABLES[k]?.name || ITEMS[k].name}`;
+    got = counted(k, n, true);
     notify(`In the chest: ${got}!`);
   }
   changed();

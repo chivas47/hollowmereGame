@@ -1545,7 +1545,7 @@ At most one a night, rolled each morning in this order; none are bad (Nuno's pic
 
 ### Village and quest board
 
-- West exit of the farm (path row, left edge) leads to Hollowmere Village: eight cottages (v76: each can be entered), a quest board, a fountain and the festival table.
+- West exit of the farm (path row, left edge) leads to Hollowmere Village: eight cottages (v76: each can be entered), a quest board, a fountain and the festival table. 420: on a phone a request's pay and Deliver go under its words, and an amount is written with its plural (data/names.js).
 - Up to 3 requests at once; one new request most mornings; each lasts 5 days.
 - A request asks for 1 to 5 of an item you can get this season (in-season forage and fish up to difficulty 3, stone, copper, and crops: one you carry, one that will be ripe in time, or one the stall sells that grows within the 5 days; 361: never anything from a place you have not opened; iron after floor 6; eggs and milk once you own the animals). Materials ask for 3 to 25.
 - Reward: sell value x quantity x 3, rounded to 5g, paid at once, plus 50 friendship points with the neighbour who asked.

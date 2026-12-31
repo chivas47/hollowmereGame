@@ -12,11 +12,11 @@ import { onBuilding } from '../render/buildings.js';
 import { drawPondLife } from '../render/sprites.js';
 import { POND, SLIME_PEN } from '../data/ponds.js';
 import { FISH } from '../data/fish.js';
-import { ITEMS } from '../data/items.js';
 import { built } from './sites.js';
 import { addItem } from './quality.js';
 import { has } from './professions.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/names.js';   // 420
 
 const spawnEvery = (sell) => Math.max(1, POND.spawnEvery(sell) - (has('pondkeeper') ? 1 : 0));   // v34: pondkeeper
 
@@ -113,4 +113,4 @@ addInteraction(USE.fixture, ({ tile, mapId, item }) => {
 // What lives there, drawn over the buildings' static art.
 onBuilding((o) => o.art === 'pond' && G.S.pond.fish, (c, o, X, Y) => drawPondLife(c, X, Y, G.S.pond.n, FISH[G.S.pond.fish].color, G.S.pond.roe > 0, today().season === 'Winter'));
 
-export const askText = (a) => Object.entries(a).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(' and ');
+export const askText = (a) => Object.entries(a).map(([k, n]) => counted(k, n)).join(' and ');

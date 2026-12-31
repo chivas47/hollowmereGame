@@ -28,6 +28,7 @@ import { views } from '../render/views.js';
 import { drawBeam, drawDig, drawBlown } from '../render/dunes.js';
 import { drawMark, drawGate, columnOf, hides } from '../render/dunesMarks.js';   // 277
 import { MARKS } from '../data/dunesLand.js';
+import { amounts } from '../data/names.js';   // 420
 
 const S_ = () => G.S.dunes, has = (k) => S_().discs.includes(k), grid = (id) => MAPS[id].grid;
 const OUT = D.map, IN = D.vault;
@@ -154,7 +155,7 @@ export function useSkull() {
 }
 
 // ---- digging ----
-const haul = (loot) => { for (const [k, n] of Object.entries(loot)) addItem(k, n); return Object.entries(loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', '); };
+const haul = (loot) => { for (const [k, n] of Object.entries(loot)) addItem(k, n); return amounts(loot); };
 export function dig(x, y) {
   const s = S_(), k = `${x},${y}`;
   if (s.digs.includes(k)) {

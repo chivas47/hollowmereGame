@@ -422,7 +422,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 /* 325: a row's price and button always end at its right edge, on the text's line or, when they do not fit, under it */
 .shoprow>.btns,.prow>.btns{margin-left:auto;justify-content:flex-end}
-@media (max-width:600px){.pshop:not(.recipe)>div:first-of-type{flex-basis:6.5em}.pshop.recipe>div:first-of-type{flex-basis:12em}}
+@media (max-width:600px){.pshop:not(.recipe)>div:first-of-type{flex-basis:6.5em}.pshop.recipe>div:first-of-type{flex-basis:12em}
+  .pshop.quest{align-items:flex-start}.pshop.quest>.btns{flex:1 0 100%}}   /* 420: a request's words take the row, its pay and Deliver go under them */
 .card button{background:var(--plank);border:2px solid var(--seam);border-radius:6px;color:var(--cream);font-size:18px;padding:6px 12px;min-height:40px;cursor:pointer}
 @media (hover:hover){.card button:hover:not(:disabled){border-color:var(--frame-hi)}}   /* v235: no hover border left under a finger after a tap */
 .card button.primary{background:var(--harvest);color:var(--soil);border-color:#b8862b;font-weight:600;box-shadow:0 3px 0 #8a6420}

@@ -1,7 +1,7 @@
 // Mine drops. material: true means the shipping bin keeps it for upgrades instead of selling it.
 import { TILE } from './tiles.js';
 export const MINERALS = {
-  stone:  { name: 'Stone',      sell: 2,  material: true },
+  stone:  { name: 'Stone', many: 'Stone', sell: 2,  material: true },
   copper: { name: 'Copper ore', sell: 5, material: true },
   iron:   { name: 'Iron ore',   sell: 10, material: true },
   gel:    { name: 'Slime gel',  sell: 5 },

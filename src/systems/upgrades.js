@@ -3,9 +3,9 @@ import { G, me } from '../core/game.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
-import { ITEMS } from '../data/items.js';
 import { buff } from './buffs.js';   // v396
 import { addItem } from './quality.js';
+import { amount } from '../data/names.js';   // 420
 
 // Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
 export function recalcStats() {
@@ -59,7 +59,7 @@ export function buyMaterial(k, n) {
   const S = me(), cost = (MATERIAL_COST[k] || 0) * n;
   if (!cost || S.gold < cost) return false;
   S.gold -= cost; addItem(k, n);
-  notify(`Bought ${n} ${ITEMS[k].name.toLowerCase()}.`);
+  notify(`Bought ${amount(k, n)}.`);
   changed();
   return true;
 }

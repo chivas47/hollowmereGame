@@ -22,6 +22,7 @@ import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
 import { fmtGold, an } from '../core/format.js';
+import { amount, counted } from '../data/names.js';   // 420
 
 const npcName = (id) => NPCS.find((d) => d.id === id).name;
 let display = [];   // v59: the grange fair's display while you arrange it
@@ -29,22 +30,22 @@ let display = [];   // v59: the grange fair's display while you arrange it
 function board() {
   const S = me();
   const notes = S.quests.length ? S.quests.map((q) => {
-    const it = ITEMS[q.item], left = q.due - S.day;
-    const text = (QUEST_NOTES[q.npc] || `${npcName(q.npc)}: Could someone bring {n} {item}?`).replace('{n}', q.n).replace('{item}', it.name.toLowerCase());
+    const left = q.due - S.day;
+    const text = (QUEST_NOTES[q.npc] || `${npcName(q.npc)}: Could someone bring {n} {item}?`).replace('{n} {item}', amount(q.item, q.n));
     return shopRow({ icon: faceIcon(q.npc), title: text, cls: 'quest',   // 125e: who asks, and the thing they want
       detail: `<img class="inpic" src="${itemIcon(q.item)}" alt=""> ${S.bag[q.item] || 0} of ${q.n}. Pays ${npcName(q.npc)}'s friendship too. ${left ? `${left + 1} days left` : 'Last day'}.`,
       btns: `${chip(fmtGold(q.reward), 'good')}<button data-quest="${q.id}" ${canDeliver(q) ? '' : 'disabled'}>Deliver</button>` });
   }).join('') : '<p class="role">No requests today. A new one goes up most mornings.</p>';
   const n = nextFestival();
   const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>` : '';
-  const needs = (p) => Object.entries(p.needs).map(([k, n]) => `${n} ${ITEMS[k].name} (you have ${S.bag[k]})`).join(', ');
+  const needs = (p) => Object.entries(p.needs).map(([k, n]) => `${counted(k, n)} (you have ${S.bag[k]})`).join(', ');
   const projects = `<h3>Village projects</h3>` + Object.entries(PROJECTS).map(([k, p]) => (funded(k)
     ? `<div class="shoprow"><div><b>${p.name}</b><span>Built. ${p.desc}</span></div></div>`
     : `<div class="shoprow"><div><b>${p.name}</b><span>${p.desc} ${fmtGold(p.cost)}<br>Needs ${needs(p)}</span></div><div class="btns"><button data-project="${k}" ${affordable(p.cost, p.needs) ? '' : 'disabled'}>Fund</button></div></div>`)).join('');
   // v61: special orders, from Autumn of the first year.
   let orders = '';
   if (ordersOpen()) {
-    const a = S.orders.active, what = (o) => `${o.n} ${o.item ? ITEMS[o.item].name.toLowerCase() : `${o.kind === 'mineral' ? 'gem' : o.kind} item${o.n > 1 ? 's' : ''} of any kind`}`;
+    const a = S.orders.active, what = (o) => (o.item ? amount(o.item, o.n) : `${o.n} ${o.kind === 'mineral' ? 'gem' : o.kind} item${o.n > 1 ? 's' : ''} of any kind`);
     orders = `<h3>Special orders</h3>`;
     if (a) {
       const o = ORDERS[a.key], left = a.due - S.day;

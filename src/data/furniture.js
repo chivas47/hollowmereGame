@@ -24,7 +24,7 @@ export const FURNITURE = {
   fern:       { name: 'Potted fern',      shape: 'plant',     set: 'cottage', cost: 250,  colors: ['#5da34a', '#b5452f'] },
   cactus:     { name: 'Little cactus',    shape: 'cactus',    set: 'study', cost: 300,  colors: ['#6f9f52', '#c98a5a'] },
   flowerpot:  { name: 'Flowering pot',    shape: 'flowers',   set: 'cottage', cost: 400,  colors: ['#e2707a', '#b5452f'] },
-  figpot:     { name: 'Fig in a pot',     shape: 'tallplant', set: 'cottage', cost: 750,  colors: ['#3f7f45', '#8a5a32'] },
+  figpot:     { name: 'Fig in a pot', many: 'Figs in pots',     shape: 'tallplant', set: 'cottage', cost: 750,  colors: ['#3f7f45', '#8a5a32'] },
   wovenrug:   { name: 'Woven rug',        shape: 'rug',       set: 'cottage', cost: 1000, colors: ['#b5452f', '#e9c46a'], walk: true },
   bluerug:    { name: 'Blue rug',         shape: 'rug',       set: 'cottage', cost: 1250, colors: ['#3d6a8f', '#bfe0f2'], walk: true },
   roundrug:   { name: 'Round rug',        shape: 'roundrug',  set: 'cottage', cost: 1500, colors: ['#8a5aa8', '#f4ead2'], walk: true },

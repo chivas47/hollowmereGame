@@ -21,6 +21,7 @@ import { built } from './sites.js';
 import { harvest, isRipe } from './farming.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/names.js';   // 420
 
 // ---- Helper hut ----
 on('day:start', (report) => {
@@ -42,7 +43,7 @@ export function collectHut() {
     const n = t.reduce((a, b) => a + b, 0);
     if (!n) continue;
     t.forEach((m, q) => { if (m) addItem(k, m, q); });
-    got.push(`${n} ${ITEMS[k].name}`);
+    got.push(counted(k, n));
     emit('gather', { skill: 'farming', item: k, n, xp: Math.max(3, Math.round(ITEMS[k].sell / 10)) * n });
   }
   G.S.hut = {};
@@ -102,7 +103,7 @@ export function chooseCave(choice) {
 
 export function collectCave() {
   const got = [];
-  for (const [k, n] of Object.entries(G.S.cave.items)) { if (!n) continue; addItem(k, n); got.push(`${n} ${ITEMS[k].name}`); }
+  for (const [k, n] of Object.entries(G.S.cave.items)) { if (!n) continue; addItem(k, n); got.push(counted(k, n)); }
   G.S.cave.items = {};
   emit('world:changed', ['farm', 'cave']); changed();
   return got;

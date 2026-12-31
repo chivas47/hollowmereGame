@@ -15,6 +15,7 @@ import { UPGRADES, COAL_COST } from './upgrades.js';
 import { MACHINES } from './crafting.js';
 import { fmtGold } from '../core/format.js';
 import { TILE } from './tiles.js';
+import { amount } from './names.js';   // 420
 
 const smith = () => SHOPS.smithy.keeper;
 export const TIPS = [
@@ -58,7 +59,7 @@ TIPS.push(
   { id: 'board', since: 2, title: 'The quest board', when: (S, f) => S.map === 'village' && S.day >= 2 && (S.quests || []).length > 0 && !f.guiding,
     text: () => `Neighbours pin requests here. Bring what one asks within ${QUEST.lasts} days: you are paid at once and they like you more.`, aim: { map: 'village', tile: TILE.questBoard } },
   { id: 'bars', since: 2, title: 'Bars', when: (S, f) => f.gotAny((k) => /bar$/.test(k) && ITEMS[k]?.material !== false && UPGRADES.hoe.tiers.some((t) => t.needs?.[k])),
-    text: () => `Bars make tools better at the Anvil in town: ${FIRST_BARS} ${ITEMS[FIRST_BAR].name.toLowerCase()}s and ${fmtGold(FIRST.cost)} for a wide hoe, a bigger can, or a stronger axe or pickaxe.` },
+    text: () => `Bars make tools better at the Anvil in town: ${amount(FIRST_BAR, FIRST_BARS)} and ${fmtGold(FIRST.cost)} for a wide hoe, a bigger can, or a stronger axe or pickaxe.` },
   { id: 'upgrade', since: 2, title: 'A better tool', when: (S) => S.map === 'town' && !upgraded(S) && (S.bag[FIRST_BAR] || 0) >= FIRST_BARS && S.gold >= FIRST.cost && S.time < 16 * 60,
     text: () => `You can afford your first upgrade. ${SHOPS.smithy.keeper} at the Anvil does it while you wait.`, aim: { map: 'town', tile: TILE.smithy } },
 );

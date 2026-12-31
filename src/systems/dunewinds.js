@@ -7,7 +7,6 @@ import { on, emit, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt, addLayer, addEntities, addWorldUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { TILE } from '../data/tiles.js';
-import { ITEMS } from '../data/items.js';
 import { WEEKDAYS } from '../data/seasons.js';
 import { MAPS } from '../data/maps.js';
 import { WIND, PAGES, PAGE_DIG, TRUTH, windy, windDay, wagonAt, wagonGoods } from '../data/dunewinds.js';
@@ -18,6 +17,7 @@ import { addModifierSource } from './status/index.js';
 import { giveFind } from './gear.js';
 import { addItem } from './quality.js';
 import { drawStorm } from '../render/dunes.js';
+import { amounts } from '../data/names.js';   // 420
 
 const S_ = () => G.S.dunes, OUT = D.map, blowing = () => !!G.S && windy(G.S.day);
 let t = 0;
@@ -42,7 +42,7 @@ export function useWagon() {
   if (s.wagon === day) { notify('Nothing left but the boards. The sand will have it back by morning.'); return; }
   s.wagon = day; emit('sfx', 'chime');
   const got = wagonGoods(day); for (const [k, n] of Object.entries(got)) addItem(k, n);
-  notify(`A caravan's wagon, lost before the road was. Still under the seat: ${Object.entries(got).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ')}.`);
+  notify(`A caravan's wagon, lost before the road was. Still under the seat: ${amounts(got)}.`);
   emit('dunes:found', { sure: true }); changed();
 }
 addInteraction(USE.landmark, ({ tile, mapId }) => { if (mapId !== OUT || tile !== TILE.wagon) return false; useWagon(); return true; });

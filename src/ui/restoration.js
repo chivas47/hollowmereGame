@@ -4,19 +4,19 @@ import { on } from '../core/events.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { seedsName } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
-import { PLACEABLES } from '../data/crafting.js';
 import { BUNDLES, stillNeeds, bundleDone, roomDone, restored, donate, payVault, joinRival, buyRoom } from '../systems/restoration.js';
 import { aiming, aimFor, roomOpens } from '../systems/hopes.js';   // 209
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
+import { counted } from '../data/names.js';   // 420
 
 const g = (n) => `${fmtGold(n)}`;
-const name = (k) => ITEMS[k]?.name || k;
+const some = (k, n) => (n > 1 ? counted(k, n) : ITEMS[k]?.name || k);   // one of a thing by its name alone
 function rewardText(r) {
-  return [...Object.entries(r.kit || {}).map(([k, n]) => `${n} ${PLACEABLES[k]?.name || k}`),
+  return [...Object.entries(r.kit || {}).map(([k, n]) => counted(k, n, true)),
     ...Object.entries(r.seeds || {}).map(([k, n]) => `${n} ${seedsName(k)}`),
-    ...Object.entries(r.bag || {}).map(([k, n]) => `${n} ${name(k)}`)].join(', ');
+    ...Object.entries(r.bag || {}).map(([k, n]) => counted(k, n))].join(', ');
 }
 
 function bundleRow(b) {
@@ -26,8 +26,8 @@ function bundleRow(b) {
   const need = stillNeeds(b.key);
   const items = Object.entries(b.items).map(([k, n]) => {
     const left = need[k] || 0, have = S.bag[k] || 0;
-    if (!left) return `<s>${n > 1 ? `${n} ` : ''}${name(k)}</s>`;
-    return have ? `<button class="chip" data-give="${b.key}:${k}">${left > 1 ? `${left} ` : ''}${name(k)} (you have ${have})</button>` : `${left > 1 ? `${left} ` : ''}${name(k)}`;
+    if (!left) return `<s>${some(k, n)}</s>`;
+    return have ? `<button class="chip" data-give="${b.key}:${k}">${some(k, left)} (you have ${have})</button>` : some(k, left);
   }).join(', ');
   return `<div class="shoprow"><div><b>${b.name}</b><span>${items}<br>Reward: ${rewardText(b.reward)}.</span></div></div>`;
 }

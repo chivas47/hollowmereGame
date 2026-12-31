@@ -10,6 +10,7 @@ import { ITEMS } from '../data/items.js';
 import { keyHint } from '../core/controls.js';
 import { addItem } from './quality.js';
 import { an } from '../core/format.js';
+import { amount } from '../data/names.js';   // 420
 
 // Recipes that also use seed packets (fiber seeds take a packet of mixed seeds).
 export const seedsOk = (rc) => Object.entries(rc.seeds || {}).every(([k, n]) => (G.S.seeds[k] || 0) >= n);
@@ -51,7 +52,7 @@ export function craft(key, times = 1) {
     addItem(key, n);
     emit('crafted', { key, n, kit: false });   // v74: the crafted pose (systems/animation.js)
     notify(ITEMS[key].ring ? `Crafted the ${ITEMS[key].name.toLowerCase()}. Wear it from the bag${keyHint('bag')}.`   // v251: the umbrite band
-      : `Crafted ${n > 1 ? `${n} ${ITEMS[key].name.toLowerCase()}` : an(ITEMS[key].name.toLowerCase())}. Fix it to the rod from the bag${keyHint('bag')}.`);
+      : `Crafted ${n > 1 ? amount(key, n) : an(ITEMS[key].name.toLowerCase())}. Fix it to the rod from the bag${keyHint('bag')}.`);
     changed();
     return t;
   }

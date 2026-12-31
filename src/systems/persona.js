@@ -3,10 +3,10 @@
 // tests need no game.
 import { PRONOUNS, DEFAULT_PRONOUNS, TRAITS, TRAIT_MAX, BACKGROUNDS, LIKES, LIKE_REMARKS, YOUR_SEASON, REMARK_CHANCE } from '../data/persona.js';
 import { CROPS, seedsName } from '../data/crops.js';
-import { ITEMS } from '../data/items.js';
 import { fmtGold } from '../core/format.js';
 import { G } from '../core/game.js';
 import { on } from '../core/events.js';
+import { amount } from '../data/names.js';   // 420
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 export const pronounsOf = (profile) => PRONOUNS[profile?.pronouns] || PRONOUNS[DEFAULT_PRONOUNS];
@@ -42,7 +42,7 @@ export function giftWords(key) {
   const g = BACKGROUNDS[key]?.gift;
   if (!g) return '';
   return [...Object.entries(g.seeds || {}).map(([k, n]) => `${n} ${seedsName(k).toLowerCase()}`),
-    ...Object.entries(g.bag || {}).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`), ...(g.gold ? [fmtGold(g.gold)] : [])].join(', ');
+    ...Object.entries(g.bag || {}).map(([k, n]) => amount(k, n)), ...(g.gold ? [fmtGold(g.gold)] : [])].join(', ');
 }
 
 // The background's gift, given to save S once (a new farm). Returns what was given, in words, or ''.

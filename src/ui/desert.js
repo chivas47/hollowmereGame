@@ -8,15 +8,16 @@ import { rumour } from '../systems/dunes.js';
 import { forecast, pagesFound } from '../systems/dunewinds.js';   // 279
 import { enterHall } from '../systems/sunstair.js';
 import { PAGES } from '../data/dunewinds.js';
-import { OASIS, CASINO, coachFare, rideOut, oasisSeeds, buySeeds, buyOasis, todaysTrade, canTrade, trade, tradeName, buyCoins, spin, buyCoinItem } from '../systems/desert.js';
+import { OASIS, CASINO, coachFare, rideOut, oasisSeeds, buySeeds, buyOasis, todaysTrade, canTrade, trade, buyCoins, spin, buyCoinItem } from '../systems/desert.js';
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { shopRow, itemIcon, seedIcon, offerIcon, glyph } from './picture.js';
+import { countedAll } from '../data/names.js';   // 420
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
-const list = (o, kit) => Object.entries(o).map(([k, n]) => `${n} ${tradeName(k, kit)}`).join(', ');
+const list = countedAll;
 let lastSpin = null;
 
 function coach() {

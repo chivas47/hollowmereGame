@@ -2,7 +2,6 @@
 import { G, me } from '../core/game.js';
 import { on, notify } from '../core/events.js';
 import { BARN } from '../data/upgrades.js';
-import { ITEMS } from '../data/items.js';
 import { buyHay, collectMilk } from '../systems/barn.js';
 import { buyLivestock, buyTool, level } from '../systems/livestock.js';
 import { openModal, closeModal } from './modal.js';
@@ -10,10 +9,11 @@ import { $ } from './dom.js';
 import { herdRows } from './workshop.js';
 import { shopRow, glyph, goodsGrid } from './picture.js';
 import { fmtGold } from '../core/format.js';
+import { counted } from '../data/names.js';   // 420
 
 function barnDialog() {
   const S = me(), need = S.animals.length, days = need ? Math.floor(S.hay / need) : 0;
-  const waiting = Object.entries(S.barnGoods).filter(([, n]) => n).map(([k, n]) => `${n} ${ITEMS[k].name}`);
+  const waiting = Object.entries(S.barnGoods).filter(([, n]) => n).map(([k, n]) => counted(k, n));
   let html = `<h2>${BARN.levels[level('barn')].label}</h2><p class="role">Each animal eats 1 hay a night, or grazes a tuft of grass in the yard outside winter and rain. Pet a fed animal on the day it is due and it gives its product the next morning; a loved animal gives better ones. You have <b>${fmtGold(S.gold)}</b>.</p>${herdRows('barn')}`;
   html += `<p style="margin-top:12px">Hay in the loft: <b>${S.hay}</b>${need ? ` (${days} night${days === 1 ? '' : 's'} for ${need} animal${need === 1 ? '' : 's'})` : ''}.</p>`;
   html += `<div class="btns"><button data-barn="hay1" ${S.gold < BARN.hayCost ? 'disabled' : ''}>Buy 1 hay (${fmtGold(BARN.hayCost)})</button><button data-barn="hay10" ${S.gold < BARN.hayCost * 10 ? 'disabled' : ''}>Buy 10 (${fmtGold(BARN.hayCost * 10)})</button></div>`;

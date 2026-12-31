@@ -28,6 +28,7 @@ import { TILE } from '../data/tiles.js';
 import { MAPS } from '../data/maps.js';
 import { seasonIn } from '../data/weather.js';   // 271
 import { an } from '../core/format.js';
+import { counted, plural } from '../data/names.js';   // 420
 
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
@@ -107,7 +108,7 @@ function giveTreasure() {
   const [k, , a, b] = pick, n = a + Math.floor(Math.random() * (b - a + 1));
   addItem(k, n);
   emit('gather', { skill: 'fishing', xp: 6 });
-  return `${n} ${ITEMS[k].name}`;
+  return counted(k, n);
 }
 
 function land(f) {
@@ -118,7 +119,7 @@ function land(f) {
   S.fishLog[f.fish] = (S.fishLog[f.fish] || 0) + n;
   const loot = f.treasure?.got ? giveTreasure() : null;
   if (fish.legendary) { emit('sfx', 'levelup'); notify(`A legend! You caught ${fish.name}.`); }
-  else notify(`${first ? 'New species! ' : ''}You caught ${n > 1 ? `two ${fish.name}s` : an(fish.name)}.${loot ? ` In the chest: ${loot}!` : ''}`);
+  else notify(`${first ? 'New species! ' : ''}You caught ${n > 1 ? `two ${plural(fish.name)}` : an(fish.name)}.${loot ? ` In the chest: ${loot}!` : ''}`);
   if (tackle() && --S.tackleUses <= 0) { notify(`The ${ITEMS[S.tackle].name.toLowerCase()} wore out.`); S.tackle = null; }
   end();
   emit('sfx', 'catch');

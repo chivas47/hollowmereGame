@@ -38,6 +38,7 @@ import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 import { an } from '../core/format.js';
+import { counted } from '../data/names.js';   // 420
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -183,7 +184,7 @@ on('monster:slain', ({ kind, map }) => {
   if (first) {
     const got = Object.entries(gd.hoard).map(([k, n]) => {
       if (PLACEABLES[k]) G.S.kit[k] = (G.S.kit[k] || 0) + n; else addItem(k, n);
-      return `${n} ${(PLACEABLES[k] || ITEMS[k]).name}`;
+      return counted(k, n, true);
     });
     notify(`${MONSTERS[kind].name} falls! ${gd.hoardLine || 'In its lair'}: ${got.join(', ')}. A ladder leads down.`);   // v380: each guardian's own line
   } else notify(`${MONSTERS[kind].name} falls again. A ladder leads down.`);
@@ -329,7 +330,7 @@ export function breakRock(tx, ty, quiet = false) {
     notify(shaft ? 'You found a shaft! It drops several floors.' : 'You found a ladder down!');
     emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });   // v67: the peak's nut floors
   }
-  else { MAPS.mine.grid[ty][tx] = ground; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${n} ${ITEMS[rock.item].name}${coal ? ', +1 Coal' : ''}`); }
+  else { MAPS.mine.grid[ty][tx] = ground; if (!quiet && (rock.item !== 'stone' || coal)) notify(`+${counted(rock.item, n)}${coal ? ', +1 Coal' : ''}`); }
   retile('mine', [[tx, ty]]);
   changed();
   return true;

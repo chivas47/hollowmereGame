@@ -18,6 +18,7 @@ import { r } from '../render/pixel.js';
 import { useEnergy } from './world.js';
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
+import { counted } from '../data/names.js';   // 420
 
 const MAP = 'wilds';
 const key = (x, y) => `${x},${y}`;
@@ -94,7 +95,7 @@ export function panAt(x, y) {
   const got = [];
   for (let i = 0; i < tier(S, 'pan').rolls; i++) {
     const [k, , a, b] = roll(PAN.loot), n = a + Math.floor(Math.random() * (b - a + 1));
-    addItem(k, n); got.push(`${n} ${ITEMS[k].name}`);
+    addItem(k, n); got.push(counted(k, n));
   }
   S.shimmer = null;
   if (Math.random() < PAN.again) newSpot();

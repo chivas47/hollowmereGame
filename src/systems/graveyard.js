@@ -10,7 +10,6 @@ import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { HEADSTONE } from '../data/duskmarch.js';
 import { YARD, SIDES, MOURNER, COURT_GATE, COURT_GATE_OPEN, TOMB, TOMB_OPEN, OPEN_GRAVE, NAMED, epitaphAt } from '../data/mournfield.js';
-import { ITEMS } from '../data/items.js';
 import { SEE_THROUGH } from '../data/caveHeight.js';
 import { visible } from '../render/views.js';
 import { standing, drawStanding, TALL, CASTS } from '../render/graveyard.js';
@@ -20,6 +19,7 @@ import { addItem } from './quality.js';
 import { rewrite } from './world.js';
 import { lightAt } from './lighting.js';
 import { dateParts } from '../core/time.js';
+import { amounts } from '../data/names.js';   // 420
 
 const ID = YARD.map, Y = () => G.S.dusk.yard;
 export const run = {};   // never saved: sides (each mourner's), turning (seconds left of each one's turn), guard, open
@@ -52,7 +52,7 @@ export function openTomb() {
   if (!run.open) { notify(run.guard ? 'Not with the dead at your back.' : '"WE WHO CLEARED THIS VALLEY. LET THOSE WHO WEEP FOR US LOOK WHERE THEY LOOKED IN LIFE, AND WE WILL OPEN." Round it stand four stone mourners: a soldier, a mother, a child, a monk.'); return; }
   Y().tomb = true; setYard(); emit('sfx', 'levelup');
   for (const [k, n] of Object.entries(YARD.loot)) addItem(k, n);
-  notify(`Laid at the founders' feet: ${Object.entries(YARD.loot).map(([k, n]) => `${n} ${(ITEMS[k]?.name || k).toLowerCase()}`).join(', ')}.`);
+  notify(`Laid at the founders' feet: ${amounts(YARD.loot)}.`);
   changed();
 }
 export function tryGate() {

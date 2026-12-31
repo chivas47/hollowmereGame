@@ -24,6 +24,7 @@ import { addNuts, giveNuts, basinFull, lanternLit } from './nuts.js';
 import { lightAt } from './lighting.js';
 import { memoGrid } from '../core/tilekey.js';
 import { tileAt } from './world.js';
+import { amounts } from '../data/names.js';   // 420
 
 const ID = 'island', I = () => G.S.isle, grid = () => MAPS[ID].grid;
 const farmers = () => [G.S, G.P2].filter((f) => f?.map === ID);
@@ -62,7 +63,7 @@ export function openCache() {
   if (I().cache) { notify('The pilots\' chest. Empty, but for a ring where a bottle stood.'); return; }
   I().cache = true; emit('sfx', 'levelup');
   for (const [k, n] of Object.entries(COURT_LOOT)) addItem(k, n);
-  notify(`The pilots' chest: ${Object.entries(COURT_LOOT).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ')}, and a note. "For whoever got the birds right. We never could agree." ${addNuts(COURT_NUTS)}`);
+  notify(`The pilots' chest: ${amounts(COURT_LOOT)}, and a note. "For whoever got the birds right. We never could agree." ${addNuts(COURT_NUTS)}`);
 }
 
 // ---- the log and the sights ----
