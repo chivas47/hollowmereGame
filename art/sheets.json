@@ -61,6 +61,8 @@
  "art/monsters3/dustdevil.png": {"size": [96, 24], "drawn": "b7fc179d6e84"},
  "art/monsters3/emberslime.png": {"size": [96, 24], "drawn": "0d46ebf2ec14"},
  "art/monsters3/golem.png": {"size": [96, 24], "drawn": "bd228c3bea58"},
+ "art/monsters3/gourd.png": {"size": [96, 24], "drawn": "8c324c8b4a6e"},
+ "art/monsters3/gourdsleep.png": {"size": [96, 24], "drawn": "e33612fa12a3"},
  "art/monsters3/hound.png": {"size": [96, 24], "drawn": "d5e126e20d88"},
  "art/monsters3/lurker.png": {"size": [96, 24], "drawn": "d81e3d765340"},
  "art/monsters3/magmaram.png": {"size": [96, 24], "drawn": "8a1912fb4e23"},
