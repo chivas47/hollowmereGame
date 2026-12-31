@@ -9,6 +9,7 @@ import { drawPiece } from '../src/render/interiors.js';
 import { DRESS, POSY, POTS, SILLS } from '../src/render/decor/seasons.js';
 import { FESTIVALS, dressedFor } from '../src/data/festivals.js';
 import { SEASONS } from '../src/data/seasons.js';
+import { LIGHTS } from '../src/data/atmosphere.js';
 import { MAPS } from '../src/data/maps.js';
 import { G } from '../src/core/game.js';
 import { outlookOf } from '../src/systems/indoors.js';
@@ -156,4 +157,12 @@ test('the desert keeps no seasons or festivals, your own house no garlands, and 
   assert.deepEqual([outlookOf('inside_oasis', eve).dry, outlookOf('inside_oasis', eve).snowing, outlookOf('inside_oasis', eve).festival], [true, false, null]);
   assert.equal(outlookOf('village', eve), null);
   for (const id of Object.keys(MAPS)) if (/^(home|inside)_/.test(id)) assert.ok(outlookOf(id, eve), id);
+});
+
+test('421: a place that stays open after dark has a light of its own, and what hangs is on the wall', () => {
+  for (const id of ['tavern', 'theatre', 'lodge', 'oasis', 'casino']) {
+    const lit = piecesOf(id).filter((p) => [PIECES[p.k].furn || PIECES[p.k].shape || p.k, ...topRows(p).flat()].some((k) => LIGHTS[k]));
+    assert.ok(lit.length, `${id} has no light`);
+    for (const p of lit) if (p.k === 'lantern') assert.ok(p.wall, `${id}: a lantern at ${p.x},${p.y} hangs on nothing`);
+  }
 });
