@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- In two-player, farmer two chooses their own seeds and what to place with LT, without changing yours, and their messages name their own controller's buttons and show in their half (roadmap 442).
 - With a controller you can choose what to place: hold the kit and press LT to switch between the things you crafted (roadmap 441).
 - Esc, or B on a controller, no longer closes the new farm screen and leaves you on a farm with no name, no opening and no guide (roadmap 437).
 - With a controller you can fill in any name or search and change any list: press A on it, and letters or choices come up over the dialog (roadmap 437).
