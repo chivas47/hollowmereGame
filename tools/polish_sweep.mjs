@@ -1,11 +1,11 @@
 // Polish sweep: plays the real game in Chromium and collects what a player would notice.
 // Visits every map (morning and night), every season on the farm and in town, a phone-sized screen,
-// and every old save in tests/saves; screenshots each stop and logs console errors, page errors,
+// every old save in tests/saves, and each map drawn whole (425: whole_maps.mjs, into whole/); screenshots each stop and logs console errors, page errors,
 // failed file loads and slow frames. Output feeds the polish workflow in docs/POLISH.md.
 //
 //   node tools/polish_sweep.mjs                 all stops, report in polish/
 //   node tools/polish_sweep.mjs --maps farm,town --out /tmp/sweep
-//   node tools/polish_sweep.mjs --quick         one stop per map, no seasons or saves
+//   node tools/polish_sweep.mjs --quick         one stop per map, no seasons, saves or whole maps
 //
 // Exit code 1 if anything errored (console, page or a failed load), so CI can gate on it.
 // Needs Playwright with Chromium (preinstalled in Claude Code cloud sessions; in CI, see polish.yml).
@@ -13,6 +13,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { intoGame } from './browser.mjs';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? dflt : process.argv[i + 1]; };
@@ -57,8 +58,7 @@ function standOn(id) {
 }
 
 const stops = [];
-// The hedge maze only exists on its festival night: standing in it any other day ends the festival and leaks notices.
-const FESTIVAL_ONLY = new Set(['maze']);
+const { FESTIVAL_ONLY, takeWhole, wholeStops } = await import('./whole_maps.mjs');   // the hedge maze
 const { underSky } = await import(join(ROOT, 'src/data/weather.js'));
 const maps = Object.keys(MAPS).filter((id) => !FESTIVAL_ONLY.has(id) && (!ONLY.length || ONLY.includes(id)));
 for (const id of maps) {
@@ -93,20 +93,7 @@ async function openPage(browser, viewport, stopName, save, device = {}) {
   page.on('requestfailed', (r) => { if (ours(r.url())) note(ref.stop, 'load failed', r.url().replace(BASE, '')); });
   page.on('response', (r) => { if (r.status() >= 400 && ours(r.url())) note(ref.stop, 'load failed', `${r.status()} ${r.url().replace(BASE, '')}`); });
   await page.goto(BASE);
-  await page.waitForFunction(() => document.querySelector('#game'), null, { timeout: 15000 });
-  await page.waitForTimeout(800);
-  // A new game opens farmer creation and the arrival pages: click through them like a player.
-  // v271: the title screen: Continue a seeded save, else New farm (into an empty slot).
-  const cont = page.locator('#titleButtons [data-title="continue"]');
-  if (await cont.isVisible().catch(() => false)) await cont.click();
-  else if (await page.locator('#titleButtons [data-title="new"]').isVisible().catch(() => false)) await page.locator('#titleButtons [data-title="new"]').click();
-  await page.waitForTimeout(400);
-  for (let i = 0; i < 12; i++) {
-    const btn = page.getByRole('button', { name: /^(Start farming|Next)$/ }).first();
-    if (!(await btn.isVisible().catch(() => false))) break;
-    await btn.click();
-    await page.waitForTimeout(250);
-  }
+  await intoGame(page);   // 425: past the title and the arrival, however slow the machine is
   await skipCutscenes(page);
   // 140c: what one stop leaves on screen is not the next stop's: the tip being shown (every tip is marked seen, so
   // none queues; the tip stop brings one back), the notices, the visions.
@@ -327,6 +314,9 @@ try {
   }
   await ctx.close();
 
+  // 425: what one screen a map does not show. Most of a large map is in no other shot.
+  if (!QUICK) for (const n of await takeWhole({ stops: wholeStops(ONLY), out: join(OUT, 'whole'), browser, base: BASE, note })) rows.push({ stop: `whole/${n}`, avg: NaN, worst: NaN });
+
   if (!QUICK) {
     // A phone screen: does the HUD fit, does anything spill off the edge?
     // A real phone: touch, so the pad and Use button show (core/touch.js).
@@ -363,7 +353,7 @@ const errors = issues.filter((i) => i.kind !== 'slow' && i.kind !== 'layout');
 const md = [
   '# Polish sweep',
   '',
-  `${rows.length} stops, ${errors.length} errors, ${issues.length - errors.length} warnings. Screenshots in \`shots/\`.`,
+  `${rows.length} stops, ${errors.length} errors, ${issues.length - errors.length} warnings. Screenshots in \`shots/\`, whole maps in \`whole/\`.`,
   '',
   '## Found automatically',
   '',
@@ -371,7 +361,7 @@ const md = [
   '',
   '## Stops',
   '',
-  '| Stop | Avg frame (ms) | Worst (ms) |\n|---|---|---|\n' + rows.map((r) => `| [${r.stop}](shots/${r.stop}.png) | ${isNaN(r.avg) ? '' : r.avg.toFixed(1)} | ${isNaN(r.worst) ? '' : r.worst.toFixed(0)} |`).join('\n'),
+  '| Stop | Avg frame (ms) | Worst (ms) |\n|---|---|---|\n' + rows.map((r) => `| [${r.stop}](${r.stop.startsWith('whole/') ? '' : 'shots/'}${r.stop}.png) | ${isNaN(r.avg) ? '' : r.avg.toFixed(1)} | ${isNaN(r.worst) ? '' : r.worst.toFixed(0)} |`).join('\n'),
   '',
   '## Look at the screenshots for',
   '',

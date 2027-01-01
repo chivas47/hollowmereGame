@@ -4,6 +4,12 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Lamps and stoves indoors no longer glow on the dark outside the house: their light stops at the walls you see (roadmap 425).
+- The Anvil's forge lights the shop on a wet day, and Esme's studio and Lio's music room have lamps, so neither sits in the dark with someone home (roadmap 425).
+- The shelf where a neighbour keeps a gift they loved looks like a shelf while it is still empty, not a hole in the wall (roadmap 425).
+- The reeds on the mere's shore are painted, and change with the year: green shoots in spring, brown heads in summer, straw in autumn, broken and snow-capped in winter. The lake no longer ends in a point on each side (roadmap 426).
+- Water mirrors only what stands on its own bank: the bandstand's roof no longer shows in the pond on the far side of its island (roadmap 426).
+- In winter snow lies on Mournfield's paving and on its graves, old and new, as it does everywhere round them (roadmap 427).
 - Everything that gives light has new art (roadmap 424): stone hearths with a mantel and logs, stoves and ranges with a fire behind the grate, the smithy's forge, lamps with a lit shade, lanterns on their arm or crook, and candles that drip. It is the same in the neighbours' homes, the shops and the furniture you buy, each piece still in its own colours.
 - Flames move and flicker, each to its own beat: in hearths and stoves, on every candle, and on the sconces, braziers, lamps and campfires underground, which stood still or were a few blocks of orange (roadmap 424).
 - The Catalogue and the hotbar show a tall lamp or stove whole (roadmap 424).

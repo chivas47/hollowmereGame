@@ -94,3 +94,16 @@ test('everything that stands in Mournfield has its picture, and each ward its ow
   assert.ok(!used.paupers.has('obelisk') && used.vaults.has('obelisk'));
   assert.ok(TALL[MOURNER]);
 });
+
+test('427: snow lies on every kind of plot, the paving and the open graves, and on nothing else', async () => {
+  const { laySnow } = await import('../src/render/graveyard.js'), { MOUND, FLAGS, OPEN_GRAVE, graveAt } = await import('../src/data/mournfield.js');
+  const laid = (t, x, y) => { const at = []; laySnow({ set fillStyle(c) {}, fillRect: (a, b, w, h) => at.push([a - x * 16, b - y * 16, w, h]) }, t, x, y); return at; };
+  const plots = new Set();
+  MAPS.mournfield.grid.forEach((row, y) => [...row].forEach((t, x) => {
+    const at = laid(t, x, y);
+    assert.equal(at.length > 0, [MOUND, FLAGS, OPEN_GRAVE].includes(t), `${t} at ${x},${y}`);
+    for (const [a, b, w, h] of at) assert.ok(a >= 0 && b >= 0 && a + w <= 16 && b + h <= 16, `${t} at ${x},${y}: it stays on its tile`);
+    if (t === MOUND) plots.add(graveAt(x, y - 1).plot);
+  }));
+  assert.equal(plots.size, 4);
+});

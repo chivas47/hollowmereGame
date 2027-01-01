@@ -12,6 +12,8 @@ import { SANITY } from '../data/sanity.js';
 import { LIGHT_Z, WALLS, SPREAD, SHAPES, flicker, wobble } from '../data/lighting.js';
 import { openPoint, spread } from './lightspread.js';
 import { visible } from '../render/views.js';
+import { shownAt } from '../render/roomShell.js';
+import { ROOM_PICTURES } from '../data/roomPictures.js';
 import { drain } from '../core/slices.js';
 import { gridVer } from '../core/tilekey.js';
 import { drawLighting, dropStamps, stampSteps } from '../render/lighting.js';
@@ -36,10 +38,10 @@ function wallsOf(mapId) {
   const ver = gridVer(mapId);
   let w = walls.get(mapId);
   if (!w || w.grid !== map.grid || w.ver !== ver) {
-    const blocks = new Set(rule.block), sig = map.grid.map((row) => Array.from(row, (t) => (blocks.has(t) ? 1 : 0)).join('')).join('/');
+    const blocks = new Set(rule.block), faces = new Set(rule.rim.tiles), sig = map.grid.map((row) => Array.from(row, (t) => (faces.has(t) ? 2 : blocks.has(t) ? 1 : 0)).join('')).join('/');
     // A tile changed but no wall did (a rock mined, lava cooled): every light keeps how it spreads, and its stamp.
     const same = w && w.grid === map.grid && w.sig === sig;
-    w = { grid: map.grid, ver, blocks, rim: rule.rim, sig, id: same ? w.id : nextId++ };
+    w = { grid: map.grid, ver, blocks, rim: rule.rim.shell && !ROOM_PICTURES[mapId] ? { ...rule.rim, takes: (x, y) => shownAt(map, x, y) } : rule.rim, sig, id: same ? w.id : nextId++ };
     walls.set(mapId, w);
   }
   return w;

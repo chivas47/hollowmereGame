@@ -109,6 +109,7 @@ export const LIGHTS = {
   hearth:    { r: 4.5, rgb: '255,150,60', flicker: true, fire: true },
   stove:     { r: 3, rgb: '255,150,60', flicker: true, fire: true },
   range:     { r: 3, rgb: '255,150,60', flicker: true, fire: true },
+  forge:     { r: 4.5, rgb: '255,150,60', flicker: true, fire: true },   // 425: the smithy's, as wide a fire as a hearth
   floorlamp: { r: 3.5, rgb: '255,214,140' },
   tablelamp: { r: 3, rgb: '255,214,140' },
   lamp:      { r: 2.5, rgb: '255,214,140' },
@@ -139,7 +140,7 @@ export const WATER = {
   ripples: 2, period: 3.2, drift: 2,
   glints: 6, glintFrom: 8 * 60, glintTo: 18 * 60,
   rings: { perSecond: 14, life: 0.6, max: 40 },
-  reflect: 0.32, reflectIce: 0.22, reach: 3, wobble: 1,
+  reflect: 0.32, reflectIce: 0.22, bank: 1.5, wobble: 1,   // bank: how far (tiles) from a thing's foot the water may begin and still mirror it
   steam: { life: 4, rise: 18, alpha: 0.16 },   // 215: off the hot spring: seconds a puff lasts, px it climbs
 };
 

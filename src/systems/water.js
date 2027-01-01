@@ -13,7 +13,7 @@ import { ICE } from '../data/fish.js';
 import { underSky, seasonIn } from '../data/weather.js';
 import { WATER } from '../data/atmosphere.js';
 import { SPRING, MURK_RIPPLE } from '../render/banks.js';   // 215
-import { openWater, isPond, pondRipple, flowOf, rocksOf } from '../render/ponds.js';   // 227
+import { wetTile, openWater, isPond, pondRipple, flowOf, rocksOf } from '../render/ponds.js';   // 227
 import { seaRuns } from '../render/sea.js';   // 233
 import { r } from '../render/pixel.js';
 import { rng } from '../core/random.js';
@@ -26,6 +26,20 @@ on('world:changed', (ids) => { if (ids == null) waters = {}; else for (const id 
 // 312: a tile that became water, or stopped being it (a tussock sunk); any other change leaves the water as it is.
 on('tiles:changed', ({ map, tiles }) => { const wd = waters[map]; if (wd && tiles.some(([x, y]) => (MAPS[map].grid[y][x] === TILE.water) !== wd.tiles.some((t) => t.x === x && t.y === y))) delete waters[map]; });
 on('game:reset', () => { waters = {}; mirrors.clear(); });
+// 426: the water by where it begins: each unbroken stretch going south, [x, top, end) in tiles, northmost top first. What is
+// laid over water (a dock, a footbridge, a tussock) does not break it.
+export function runsOf(grid) {
+  const out = [];
+  for (let x = 0; x < (grid[0]?.length || 0); x++) for (let y = 0; y < grid.length; y++) {
+    if (grid[y][x] !== TILE.water) continue;
+    const top = y; while (y < grid.length && wetTile(grid[y][x])) y++;
+    out.push([x, top, y]);
+  }
+  return out.sort((a, b) => a[1] - b[1]);
+}
+// How many of them, from the first, mirror what stands with its foot at world y: the water must begin at its own bank,
+// not past a path or an island's other shore.
+export const mirroredIn = (runs, foot) => { let n = 0; while (n < runs.length && runs[n][1] * T <= foot + WATER.bank * T) n++; return n; };
 function waterOf(mapId) {
   if (waters[mapId]) return waters[mapId];
   const grid = MAPS[mapId]?.grid || [], tiles = [], springs = [], rows = new Set(), R = rng(31 + (MAPS[mapId]?.salt || 0));
@@ -36,7 +50,7 @@ function waterOf(mapId) {
     rows.add(y);
   }));
   const ys = [...rows];
-  return (waters[mapId] = { tiles, springs, path: null, rows: ys.sort((a, b) => a - b), top: Math.min(...ys) * T, bottom: (Math.max(...ys) + 1) * T });
+  return (waters[mapId] = { runs: runsOf(grid), tiles, springs, path: null, banks: new Map(), rows: ys.sort((a, b) => a - b), top: Math.min(...ys) * T, bottom: (Math.max(...ys) + 1) * T });
 }
 const still = () => today().season === 'Winter' && mapNow() in ICE;   // v163: every water that freezes
 const wet = () => G.S.weather === 'rain' || G.S.weather === 'storm';
@@ -72,7 +86,12 @@ function pathOf(wd) {
   for (const { x, y } of wd.tiles) if (!MAPS[id].pool && !isPond(id, x, y)) path.rect(x * T, y * T, T, T);
   return path;
 }
-function mirrorOf(rows) {
+const bankPath = (wd, n) => {   // the water of the first n runs, kept
+  let p = wd.banks.get(n);
+  if (!p) { wd.banks.set(n, (p = new Path2D())); for (const [x, a, b] of wd.runs.slice(0, n)) p.rect(x * T, a * T, T, (b - a) * T); }
+  return p;
+};
+function mirrorOf(wd, rows) {
   const v = visible(), map = mapNow(), who = G.drawing?.who || 'you', w = Math.ceil(v.w) + 2 * SPARE, h = Math.ceil(v.h) + 2 * SPARE;
   let m = mirrors.get(who);
   if (!m) mirrors.set(who, (m = { cv: document.createElement('canvas'), old: true }));
@@ -82,10 +101,10 @@ function mirrorOf(rows) {
   if (m.cv.width !== w || m.cv.height !== h) Object.assign(m.cv, { width: w, height: h });
   const top = rows[0] * T, bottom = (rows.at(-1) + 1) * T, o = m.cv.getContext('2d');
   Object.assign(m, { map, x: Math.floor(v.x) - SPARE, y: Math.floor(v.y) - SPARE, old: false });
-  const near = (G.drawing?.entities || collectEntities()).filter((e) => e.y > top - WATER.reach * T && e.y < bottom);   // a frame has them gathered already
+  const near = (G.drawing?.entities || collectEntities()).filter((e) => e.y > top - WATER.bank * T && e.y < bottom).map((e) => [e, mirroredIn(wd.runs, e.y)]);   // a frame has them gathered already
   m.any = near.length > 0;
   o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false; o.translate(-m.x, -m.y);
-  for (const e of near) { o.save(); o.translate(0, 2 * e.y); o.scale(1, -1); e.draw(o); o.restore(); }
+  for (const [e, n] of near) { o.save(); if (n < wd.runs.length) o.clip(bankPath(wd, n)); o.translate(0, 2 * e.y); o.scale(1, -1); e.draw(o); o.restore(); }
   return m;
 }
 // The strips that sway alike, one after another, are one: [y, h, dx], world px, two px or more high.
@@ -101,7 +120,7 @@ export function swayRuns(rows, from, to, t, calm) {
 function reflect(c, wd, t, calm) {
   const v = visible(), rows = wd.rows.filter((ty) => (ty + 1) * T > v.y - 2 && ty * T < v.y + v.h + 2);
   if (!rows.length) return;
-  const m = mirrorOf(rows);
+  const m = mirrorOf(wd, rows);
   if (!m.any) return;
   c.save(); c.clip(pathOf(wd)); c.globalAlpha = calm ? WATER.reflectIce : WATER.reflect;
   for (const [y, h, dx] of swayRuns(rows, Math.max(v.y, m.y), Math.min(v.y + v.h, m.y + m.cv.height), t, calm)) c.drawImage(m.cv, 0, y - m.y, m.cv.width, h, m.x + dx, y, m.cv.width, h);

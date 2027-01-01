@@ -41,3 +41,14 @@ test('drawn anew every second frame, at once when the view leaves it, each farme
   setGraphics('light'); assert.equal(frame(900), 0, 'none on light graphics');
   G.drawing = null; setGraphics('auto');
 });
+
+test('426: water mirrors what stands at its own bank, not what stands across a path or on an island\'s other side', async () => {
+  const { runsOf, mirroredIn } = await import('../src/systems/water.js'), { PARK } = await import('../src/data/maps.js');
+  const runs = runsOf(MAPS.town.grid), seen = (x, y, foot) => runs.slice(0, mirroredIn(runs, foot)).some(([a, top, end]) => a === x && y >= top && y < end);
+  const [x0, , , y1] = PARK.island, band = 17 * 16 + 14;
+  assert.ok(!seen(x0 + 2, y1 + 1, band), 'the bandstand is not in the water south of its island');
+  assert.ok(seen(x0 + 2, y1 + 1, y1 * 16 + 14), 'what stands on the south bank is');
+  const [bx, by] = PARK.bridges[0];
+  assert.ok(seen(bx, by + 1, (PARK.pond[1] - 1) * 16 + 14), 'a footbridge does not break the water it crosses');
+  assert.equal(runs.reduce((n, [, a, b]) => n + b - a, 0) >= MAPS.town.grid.reduce((n, row) => n + [...row].filter((t) => t === TILE.water).length, 0), true, 'every water tile is in one');
+});

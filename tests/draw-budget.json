@@ -98,7 +98,7 @@
 "home_rook, night": {"images":19,"rects":806,"canvases":2,"reads":0},
 "home_esme, night": {"images":19,"rects":871,"canvases":2,"reads":0},
 "home_kit, night": {"images":22,"rects":718,"canvases":2,"reads":0},
-"home_lio, night": {"images":19,"rects":527,"canvases":2,"reads":0},
+"home_lio, night": {"images":19,"rects":527,"canvases":3,"reads":0},
 "home_pell, night": {"images":18,"rects":1362,"canvases":2,"reads":0},
 "home_juno, night": {"images":23,"rects":1133,"canvases":2,"reads":0},
 "home_ysolde, night": {"images":22,"rects":928,"canvases":3,"reads":0},

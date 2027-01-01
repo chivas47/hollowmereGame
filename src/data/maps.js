@@ -132,6 +132,8 @@ function mereGrid() {
   const { w, h } = MERE.size, { cx, cy, rx, ry } = MERE.lake, m = emptyGrid(w, h);
   const wet = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (wet(x, y)) m[y][x] = TILE.water;
+  // 426: the ellipse ends in a point of one tile on each side; a shore has none
+  for (const [x, y] of [[cx, cy - ry], [cx, cy + ry], [cx - rx, cy], [cx + rx, cy]]) m[y][x] = TILE.grass;
   // reeds on every third shore tile (grass beside the water), clear of the dock's bank
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     if (m[y][x] !== TILE.grass || (x * 7 + y * 3) % 3 || Math.abs(x - MERE.dock.x) < 3) continue;

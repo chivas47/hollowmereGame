@@ -73,7 +73,8 @@ const scratch = { n: 0 };
 
 // The light from (ox, oy) within R px: { x, y (world px of the field's top left), cols, rows, cell (px), v } where
 // v[i] (0 to 1) is how much of the light reaches cell i, against open ground. Cells are `cells` to a tile and lie on
-// the tile grid. rim: { depth (tiles), tiles } the walls that take light on their face; bend: tiles of detour over
+// the tile grid. rim: { depth (tiles), tiles, takes? } the walls that take light on their face (425: takes(x, y): whether
+// the part of one at a world px does; all of it without); bend: tiles of detour over
 // which light round a corner fades out.
 export function spread(grid, blocks, ox, oy, R, { T = 16, cells = 2, bend = 2, rim = null } = {}) {
   const h = grid.length, w = grid[0]?.length || 0, c = T / cells;
@@ -93,13 +94,18 @@ export function spread(grid, blocks, ox, oy, R, { T = 16, cells = 2, bend = 2, r
   }
   // What the light sees straight on, a tile at a time (from the light to the tile's middle): 0 not worked out yet,
   // 1 seen, 2 hidden.
-  const sees = new Uint8Array(tw * th);
+  const sees = new Uint8Array(tw * th), off = [];   // off: 425: runs of cells [i, j, n] that take none though their wall does
   for (let j = 0; j < rows; j++) {
     const ty = Math.floor((cy0 + j) / cells) - ty0, py = (cy0 + j + 0.5) * c - ly;
     for (let i = 0; i < cols; i++) {
       const k = j * cols + i, tx = Math.floor((cx0 + i) / cells) - tx0, t = ty * tw + tx, px = (cx0 + i + 0.5) * c - lx;
       straight[k] = Math.sqrt(px * px + py * py);
-      if (kind[t]) { wall[k] = kind[t]; continue; }
+      if (kind[t]) {
+        const none = kind[t] === 2 && rim.takes && !rim.takes((cx0 + i + 0.5) * c, (cy0 + j + 0.5) * c);
+        wall[k] = none ? 1 : kind[t];
+        if (none) { const run = off.at(-1); if (run && run[1] === j && run[0] + run[2] === i) run[2]++; else off.push([i, j, 1]); }
+        continue;
+      }
       if (straight[k] > R + c) continue;
       if (!sees[t]) sees[t] = blocked(kind, tw, tx0, ty0, lx, ly, (tx0 + tx + 0.5) * T, (ty0 + ty + 0.5) * T, T) ? 2 : 1;
       if (sees[t] === 1) dist[k] = straight[k];
@@ -161,5 +167,5 @@ export function spread(grid, blocks, ox, oy, R, { T = 16, cells = 2, bend = 2, r
       edge = next;
     }
   }
-  return { x: cx0 * c, y: cy0 * c, cols, rows, cell: c, v };
+  return { x: cx0 * c, y: cy0 * c, cols, rows, cell: c, v, off };
 }

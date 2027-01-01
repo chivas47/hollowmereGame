@@ -116,3 +116,37 @@ export function sewerChannel(g, x, y, p) {
     if (R() < 0.5) r(g, X + ((R() * 12) | 0), Y + 12, 4, 1, KERB.moss);
   }
 }
+
+// 426: the reeds on the mere's shore: a clump of bending blades with seed heads, one of REEDS shapes by place, green in
+// spring (no heads yet), brown-headed in summer, straw in autumn, pale, broken and capped with snow in winter. Pixels only
+// (render/brush.js), so it is tested without a page. Original art.
+const REED_LOOKS = {   // blades dark to light; head: the seed head's shade and light; root: the damp ground they stand in
+  Spring: { blades: ['#2f6a38', '#47883f', '#74aa50', '#9cc866'], root: '#3f5c2c' },
+  Summer: { blades: ['#2f6238', '#47803c', '#6c9e48', '#94b858'], head: ['#5c371e', '#8a5a32', '#b07c48'], root: '#3a5228' },
+  Autumn: { blades: ['#6a5a2c', '#8c7a3a', '#b09a4c', '#d0bc6c'], head: ['#4a2c18', '#744626', '#9a683a'], root: '#54482a' },
+  Winter: { blades: ['#7a6a48', '#988660', '#b8a67c', '#d4c6a0'], head: ['#54402c', '#7a5c3e', '#9a7c58'], root: '#a9bac4' },
+};
+export const REEDS = 3;
+// Each clump: [foot x, tip x, tip y, has a head], back to front.
+const REED_CLUMPS = [
+  [[4, 2, 4, 1], [7, 7, 1, 1], [11, 13, 3, 1], [5, 1, 9, 0], [9, 10, 5, 0], [12, 15, 9, 0], [7, 5, 6, 0]],
+  [[5, 4, 2, 1], [9, 11, 1, 1], [3, 0, 8, 0], [7, 7, 5, 0], [11, 14, 6, 1], [10, 12, 9, 0]],
+  [[6, 5, 1, 1], [10, 9, 4, 1], [4, 1, 5, 1], [12, 15, 7, 0], [8, 7, 7, 0], [11, 13, 3, 0], [5, 3, 10, 0]],
+];
+export function reedsBrush(kind, season = 'Summer') {
+  const L = REED_LOOKS[season] || REED_LOOKS.Summer, b = new Brush(T, T), R = rng(kind * 53 + 17), cold = season === 'Winter';
+  b.ball(8, 14, 6.5, 1.6, [L.root]);
+  REED_CLUMPS[kind].forEach(([x0, x1, top, head], n) => {
+    const y1 = cold && n % 3 === 2 ? top + 4 : top, tone = head ? 1 : 2, foot = 14 - (n % 2);
+    for (let y = foot; y >= y1; y--) {   // it bends more the higher it goes
+      const k = (foot - y) / (foot - top || 1), x = Math.round(x0 + (x1 - x0) * k * k);
+      b.dot(x, y, L.blades[k > 0.75 ? tone + 1 : k < 0.3 ? 0 : tone]);
+      if (!head && k > 0.1 && k < 0.6) b.dot(x + 1, y, L.blades[tone - 1]);   // a leaf is wider than a stem
+    }
+    if (cold && y1 !== top) { b.dot(x1, y1 + 1, L.blades[2]).dot(x1 + (x1 > x0 ? 1 : -1), y1 + 2, L.blades[3]); return; }   // snapped over
+    if (head && L.head) b.r(x1, top, 2, 4, L.head[1]).r(x1, top, 1, 3, L.head[2]).r(x1 + 1, top + 1, 1, 3, L.head[0]);
+    if (cold) b.r(x1, top, head ? 2 : 1, 1, '#f2f6f8');
+  });
+  for (let i = 0; i < 4; i++) b.r(3 + ((R() * 10) | 0), 14, 2, 1, cold ? '#e6eef2' : L.blades[i % 3]);   // what grows, or lies, at the foot
+  return b;
+}

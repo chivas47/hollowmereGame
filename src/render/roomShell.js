@@ -33,6 +33,8 @@ export function timberAt(map, hx, hy) {
   for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (open(hx + a, hy + b)) return true;
   return false;
 }
+// 425: whether anything of a wall is painted at a world px: its face or its timber, not the night behind them.
+export const shownAt = (map, px, py) => faceAt(map, Math.floor(px / T), Math.floor(py / T)) !== TOP || timberAt(map, Math.floor(px / HALF), Math.floor(py / HALF));
 // The wallpaper and floor at a tile: its room's; a doorway takes a neighbour's; the farmhouse's are the farmer's (map.decor).
 export function styleAt(map, x, y) {
   const room = (i, j) => (map.plan ? roomAt(map.plan, x + i, y + j) : null);

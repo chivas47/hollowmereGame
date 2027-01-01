@@ -170,3 +170,18 @@ test('the quarry border casts no boulder shadows, a boulder elsewhere still does
   assert.equal(tileCastersOf(MAPS.quarry).R, undefined);
   assert.ok(tileCastersOf(MAPS.mountain).R);
 });
+
+test('425: a room\'s light falls on the walls you see, never on the night behind an outer wall', async () => {
+  const { shownAt } = await import('../src/render/roomShell.js'), { INTERIORS } = await import('../src/data/interiors.js'), { LIGHTS } = await import('../src/data/atmosphere.js');
+  const { block, rim } = WALLS.house, walls = new Set(block), map = MAPS.home_esme, H = map.grid.length, W = map.grid[0].length;
+  const room = INTERIORS.esme.plan.flatMap((row, y) => [...row].flatMap((c, x) => (c === 'o' ? [[x, y]] : [])));
+  assert.equal(room.length, 1);
+  const go = (more) => spread(map.grid, walls, (room[0][0] + 0.5) * T, (room[0][1] + 0.5) * T, LIGHTS.stove.r * T, { T, cells: 2, bend: 2, rim: { ...rim, ...more } });
+  const within = (f, x, y) => x >= f.x && y >= f.y && x < f.x + f.cols * f.cell && y < f.y + f.rows * f.cell;
+  const leaks = (f) => { let n = 0; for (let y = 4; y < H * T; y += 8) for (let x = 4; x < W * T; x += 8) if (walls.has(map.grid[y >> 4][x >> 4]) && !shownAt(map, x, y) && within(f, x, y) && at(f, x, y) > 0) n++; return n; };
+  assert.ok(leaks(go({})) > 0, 'without it the night glows');
+  const f = go({ takes: (x, y) => shownAt(map, x, y) });
+  assert.equal(leaks(f), 0);
+  assert.ok(f.off.length && f.off.every(([i, j, n]) => Array.from({ length: n }, (_, k) => f.v[j * f.cols + i + k]).every((v) => v === 0)), 'and the painter is told which cells to keep dark');
+  assert.ok(at(f, room[0][0] * T - 4, (room[0][1] + 0.5) * T) > 0, 'the timber beside the stove still takes its light');
+});

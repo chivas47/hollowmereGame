@@ -21,13 +21,13 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART, tussockKind } from './briarwild.js';   // 203
 import { DUNE_ART } from './dunes.js';   // 276
-import { YARD_ART, YARD_PICK } from './graveyard.js';   // 204
+import { YARD_ART, YARD_PICK, laySnow } from './graveyard.js';   // 204
 import { ISLE_ART } from './isle.js';   // 271
 import { THICKET_ART } from './thicket.js';   // 272
 import { CRYPT_ART } from './crypts.js';   // 204
 import { lavaSheet, iceSheet, waterSheet } from './caveSheets.js';   // 234
 import { pitSheet } from './pit.js';   // 343
-import { SPRING, hotSpring, sewerChannel, pool } from './banks.js';   // 215
+import { SPRING, hotSpring, sewerChannel, pool, reedsBrush, REEDS } from './banks.js';   // 215
 import { TILE, tilesWith } from '../data/tiles.js';
 
 const SNOW = '#f2f6f8';
@@ -625,10 +625,8 @@ addEntities(() => {
   }];
 });
 // v160: reeds on the mere's shore.
-function reeds(g, x, y) {
-  const X = x * T, Y = y * T;
-  [[2, 3], [5, 1], [8, 4], [11, 2], [13, 5]].forEach(([a, b]) => { r(g, X + a, Y + b, 1, 14 - b, '#7a8a3a'); r(g, X + a, Y + b, 2, 3, '#8a5a32'); });
-}
+// 426: painted in render/banks.js.
+const reeds = (g, x, y, p) => reedsBrush(pickOf(x, y, REEDS), p?.season).paint(g, x * T, y * T);
 function traderSpot(g, x, y) { r(g, x * T + 2, y * T + 12, 12, 3, '#2b2a2e'); }
 
 // v67: the summit's nut cache in the peak is a chest; the island's own altar stands on isle.png (render/isle.js, 275).
@@ -839,6 +837,7 @@ export const PIECE_PICK = {
   [POOL]: () => ['bubbles'],
   [SAND]: sand, [SINKING]: (x, y, p) => [...sand(x, y, p), 'giving'], [SINKHOLE]: (x, y, p) => [...sand(x, y, p), 'sinkhole'],
   [COOLED]: (x, y) => [`slag${pickOf(x, y, 4)}`], [TILE.crumble]: (x, y) => [`crumble${pickOf(x, y, 4)}`], [TILE.tussock]: (x, y, p) => [`tussock${tussockKind(x, y)}${p.snow ? 's' : ''}`], ...Object.fromEntries(Object.entries(YARD_PICK).map(([t, f]) => [t, (x, y, p) => f(x, y, joins(p, x, y, new Set([t])))])),   // 272
+  [TILE.reeds]: (x, y, p) => [`reeds${pickOf(x, y, REEDS)}${p?.season || 'Summer'}`],   // 426
   [TILE.bones]: (x, y) => [`bones${pickOf(x, y, 4)}`],
   [LEDGE]: (x) => [`ledge${x % 4}`],
   // 276: the standing things outdoors are drawn by systems/dunes.js (273: the ridges by render/dunesLand.js)
@@ -849,6 +848,10 @@ export const PIECE_PICK = {
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
 export function drawProp(g, t, x, y, p) {
+  drawBare(g, t, x, y, p);
+  if (p.snow) laySnow(g, t, x, y);   // 427: over it, whichever sheet it came from
+}
+function drawBare(g, t, x, y, p) {
   if (t === LAVA.tile || t === ICE.tile) return PROP_ART[t](g, x, y, p);   // 234: drawn whole, like the hot spring
   if (t === SPRING) return hotSpring(g, x, y, p);   // 215: it joins its neighbours, so no one frame of props.png fits
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
