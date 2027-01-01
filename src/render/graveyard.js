@@ -100,6 +100,39 @@ const joined = (t) => (g, x, y, p) => { const at = (a, b) => p?.grid?.[b]?.[a] =
 export const YARD_ART = { ...Object.fromEntries([YEW, RUIN, YARD_WALL, MOURNER, GRAVE_LAMP, COURT_GATE, COURT_GATE_OPEN, TOMB, TOMB_OPEN, NAMED, TILE.headstone].map((t) => [t, foot])),
   [OPEN_GRAVE]: openGrave, ...Object.fromEntries([MOUND, FLAGS, TILE.railing].map((t) => [t, joined(t)])) };
 
+// 427: winter on what lies here. It is laid over the tile however that was drawn (from pieces.png or in code, render/tiles.js
+// drawProp), so new art for a plot or a flagstone is snowed on without a second picture.
+const SNOW = ['#b9c8d4', '#d3dfe7', '#e6eef2', '#f6fafc'];
+const drift = (d, x, y, w, h) => { d(x + 1, y, w - 2, h, SNOW[2]); d(x, y + 1, w, h - 2, SNOW[2]); d(x + 1, y, w - 2, 1, SNOW[3]); d(x + 1, y + h - 1, w - 2, 1, SNOW[1]); };
+const veil = (a) => `rgba(222,232,240,${a})`;
+const SNOWED_PLOT = [
+  (d, R) => {   // new earth: the clods still show through it
+    for (let y = 0; y < 15; y++) { const [a, b] = heap(y), n = b - a; d(a, y, n, 1, SNOW[2]); d(a, y, 3, 1, SNOW[3]); d(b - 2, y, 2, 1, SNOW[0]); }
+    for (let i = 0; i < 7; i++) { const x = 3 + (R() * 7 | 0), y = 1 + (R() * 11 | 0); d(x, y, 2, 2, SOIL[1]); d(x, y, 2, 1, SOIL[0]); }
+  },
+  (d, R) => {   // healed: a smooth white swelling, a few blades through it
+    for (let y = 0; y < 16; y++) { const [a, b] = heap(y); d(a, y, b - a, 1, SNOW[y > 13 ? 1 : 2]); d(a, y, 3, 1, SNOW[3]); d(b - 2, y, 2, 1, SNOW[0]); }
+    for (let i = 0; i < 4; i++) d(4 + (R() * 8 | 0), 3 + (R() * 9 | 0), 1, 2, '#8a8a62');
+  },
+  (d, R) => {   // the kerb's bed filled level, a cap along the kerb
+    d(4, 0, 9, 13, SNOW[2]); d(4, 0, 1, 13, SNOW[1]); d(1, 0, 2, 14, SNOW[3]); d(13, 0, 1, 14, SNOW[2]); d(1, 13, 13, 1, SNOW[3]);
+    for (let i = 0; i < 7; i++) d(5 + (R() * 7 | 0), 1 + (R() * 11 | 0), 1, 1, i % 2 ? SNOW[3] : '#a09c98');
+  },
+  (d) => {   // the ledger: thin over the stone, its cross still to be read
+    d(1, 0, 13, 14, veil(0.5)); drift(d, 1, 0, 5, 4); drift(d, 9, 8, 5, 6); drift(d, 1, 9, 5, 5); d(10, 0, 4, 3, SNOW[2]);
+  },
+];
+const snowedFlags = (d, R) => {   // trodden thin on the faces, lying in the joints and in drifts between
+  d(0, 0, 16, 16, veil(0.55));
+  for (let i = 0; i < 4; i++) { const w = 4 + (R() * 7 | 0), h = 3 + (R() * 3 | 0); drift(d, R() * (17 - w) | 0, R() * (17 - h) | 0, w, h); }
+};
+const SNOWED = {
+  [MOUND]: (x, y) => part(SNOWED_PLOT[graveAt(x, y - 1).plot], 7),
+  [FLAGS]: (x, y) => part(snowedFlags, 1 + ((x * 31 + y * 17) & 63)),
+  [OPEN_GRAVE]: () => part((d) => { d(1, 0, 10, 2, SNOW[2]); d(1, 0, 10, 1, SNOW[3]); d(1, 2, 2, 12, SNOW[2]); d(2, 14, 9, 2, SNOW[1]); d(12, 3, 3, 4, SNOW[2]); d(12, 3, 2, 1, SNOW[3]); d(13, 9, 2, 4, SNOW[1]); }),
+};
+export const laySnow = (g, t, x, y) => SNOWED[t]?.(x, y)(g, x, y);
+
 // ---- what stands ----
 const spot = (x, y, n) => (Math.imul(x * 374761 + y * 668265 + 11, 1274126177) >>> 8) % n;
 const FACES = { north: ['N', false], south: ['S', false], east: ['E', false], west: ['E', true] };   // west is east turned over

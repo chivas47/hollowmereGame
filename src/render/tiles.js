@@ -21,7 +21,7 @@ import { ready, sheet } from './sheets.js';
 import { SCENERY_ART } from './scenery.js';
 import { BRIAR_ART, tussockKind } from './briarwild.js';   // 203
 import { DUNE_ART } from './dunes.js';   // 276
-import { YARD_ART, YARD_PICK } from './graveyard.js';   // 204
+import { YARD_ART, YARD_PICK, laySnow } from './graveyard.js';   // 204
 import { ISLE_ART } from './isle.js';   // 271
 import { THICKET_ART } from './thicket.js';   // 272
 import { CRYPT_ART } from './crypts.js';   // 204
@@ -848,6 +848,10 @@ export const PIECE_PICK = {
 export const pieceFrames = (t, x, y, p) => (PIECE_PICK[t] ? PIECE_PICK[t](x, y, p) : PIECES_SHEET.names.includes(t) ? [t] : null);
 export const duskFrame = (t, x, y) => (DUSK_PICK[t] ? DUSK_SHEET.names.indexOf(DUSK_PICK[t](x, y)) : -1);
 export function drawProp(g, t, x, y, p) {
+  drawBare(g, t, x, y, p);
+  if (p.snow) laySnow(g, t, x, y);   // 427: over it, whichever sheet it came from
+}
+function drawBare(g, t, x, y, p) {
   if (t === LAVA.tile || t === ICE.tile) return PROP_ART[t](g, x, y, p);   // 234: drawn whole, like the hot spring
   if (t === SPRING) return hotSpring(g, x, y, p);   // 215: it joins its neighbours, so no one frame of props.png fits
   const k = duskFrame(t, x, y), D = DUSK_SHEET;
