@@ -85,6 +85,8 @@ addUpdater((dt) => {
   if (shown && (left -= dt) <= 0) dismissTip();
   G.tip = shown && { ...shown, aim: aimOf(S, shown.aim) };
 });
+// 434: a tip ends with the day: one still up at bedtime was read out the next morning, "Getting late" at 6 am.
+on('day:end', () => { dismissTip(); for (let i = queue.length; i--;) if (TIPS.find((x) => x.id === queue[i].id)?.tonight) queue.splice(i, 1); });
 on('game:loaded', () => { last = G.S?.bag ? { ...G.S.bag } : null; queue.length = 0; dismissTip(); });
 
 // The tip's arrow, like the guide's, when you are on the map it points into.

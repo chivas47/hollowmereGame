@@ -2,12 +2,12 @@
 #   python3 tools/sprites/build_art.py            tidies what changed, rebuilds the sheets built from art/, and checks them all
 #   python3 tools/sprites/build_art.py --resized  the same, when a sheet in assets/sprites/ was given another size on purpose
 # If anything is wrong it says what, and leaves every file as it was before the build.
-import glob, io, os, re, shutil, subprocess, sys, traceback
+import glob, hashlib, io, os, re, shutil, subprocess, sys, traceback
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artsrc import ROOT, ArtError, looks, record, remember, undoing
 
-BUILT = ('person3-', 'monsters.png', 'guardians.png', 'statues.png', 'buildings')   # from art/: never painted directly
+BUILT = ('person3-', 'monsters.png', 'guardians.png', 'statues.png', 'buildings', 'title-')   # from art/, or (title-) by tools/title_art.mjs: never painted directly
 painted = lambda: sorted(p for p in glob.glob('assets/sprites/*.png') if not os.path.basename(p).startswith(BUILT))
 
 def pictures(pattern):
@@ -56,6 +56,12 @@ def build(resized=False):
     if kept: print('kept as painted by hand:', ', '.join(kept))
     sizes(resized)
 
+def title_is_old():
+    """436: the title screen's pictures are painted from some of the sheets (src/data/titleArt.js says which, and how they were)"""
+    now = lambda n: hashlib.sha256(open(f'assets/sprites/{n}.png', 'rb').read()).hexdigest()[:12]
+    with open('src/data/titleArt.js', encoding='utf-8') as f: was = re.findall(r"^    '([\w-]+)': '(\w+)',$", f.read(), re.M)
+    return [n for n, h in was if now(n) != h]
+
 def main():
     os.chdir(ROOT); resized = '--resized' in sys.argv
     try:
@@ -65,6 +71,8 @@ def main():
         if shutil.which('node'): subprocess.run(['node', 'tools/preload.mjs'], check=True, stdout=subprocess.DEVNULL)   # the lists of files to load
         done = changed()
         print('Rebuilt: ' + ', '.join(sorted(done)) if done else 'Nothing needed rebuilding.')
+        old = title_is_old()
+        if old: print(f'The title screen was painted from {", ".join(old)}, changed since: run node tools/title_art.mjs to paint it again.')
     except (ArtError, SystemExit) as e: sys.exit(f'{e}\nNothing was changed. Your picture is as you saved it.')
     except subprocess.CalledProcessError as e: sys.exit(f'tools/preload.mjs failed ({e}).\nNothing was changed. Your picture is as you saved it.')
     except Exception as e:

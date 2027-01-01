@@ -76,6 +76,7 @@ kbd{font:inherit;font-size:16px;line-height:1;padding:2px 5px;border-radius:4px;
 .clock{background:var(--panel);border:3px solid var(--frame);border-radius:10px;box-shadow:var(--frame-shadow);padding:6px 12px;min-width:220px;text-align:right;font-variant-numeric:tabular-nums}
 .clock h1{margin:0;font-size:20px;font-weight:700;color:var(--harvest);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #date{font-size:16px;color:var(--straw)}
+.ys{display:none}
 .clockrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .clockrow span{font-size:16px;color:var(--straw)}
 .clockrow b{font-weight:600}
@@ -198,6 +199,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   :where(html:not(.touch)) .game.over > .clock,:where(html:not(.touch)) .game.over > .meters,:where(html:not(.touch)) .game.over > .menubar,:where(html:not(.touch)) .game.over > .bottom{position:absolute;z-index:8;transition:opacity .2s}   /* under dialogs (9, 10), cutscenes and the title, like the goal */
   :where(html:not(.touch)) .game.over > .clock{top:12px;right:12px;width:calc(220px * var(--hud,1));padding:4px 10px}
   :where(html:not(.touch)) .game.over > .clock h1{font-size:18px}
+  :where(html:not(.touch)) .game.over > .clock .yw{display:none}:where(html:not(.touch)) .game.over > .clock .ys{display:inline}   /* 434: the date and the weather on one line of the small clock */
   :where(html:not(.touch)) .game.over > .meters{right:12px;top:calc(12px + var(--clockh,128px));width:calc(220px * var(--hud,1));padding:6px 10px;gap:4px;background:rgba(43,33,26,.9)}
   :where(html:not(.touch)) .game.over .meter{width:110px}
   :where(html:not(.touch)) .game.over > .menubar{left:12px;top:50%;transform:translateY(-50%);width:auto}
@@ -293,6 +295,11 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 :where(html.phone) :is(.screen,.fieldnotes):has(> .tip:not([hidden])) > :is(.guide,.goal),:where(html.phone) :is(.screen,.fieldnotes):has(> .guide:not([hidden])) > .goal{display:none}
 :where(html.phone) .screen .guide.low,:where(html.phone) .screen .tip.line.low{top:auto;bottom:8px}   /* your farmer is in the top half */
 :where(html.phone) .fieldnotes .guide,:where(html.phone) .fieldnotes .tip.line{position:static;transform:none;max-width:100%}
+/* 434: under the hotbar the guide is one box that never changes size: what to do, then how and how far along, with Skip beside them */
+:where(html.phone) .game .fieldnotes .guide{width:100%;min-height:48px;box-sizing:border-box;display:grid;grid-template:"say skip" auto "how skip" auto / minmax(0,1fr) auto;align-content:center;gap:1px 8px}
+:where(html.phone) .game .fieldnotes .guide[hidden]{display:none}
+:where(html.phone) .fieldnotes .guide b{grid-area:say}:where(html.phone) .fieldnotes .guide button{grid-area:skip;align-self:center}
+:where(html.phone) .fieldnotes .guide :is(span,i){grid-area:how;justify-self:start}:where(html.phone) .fieldnotes .guide span~i{justify-self:end}
 @media (max-width:740px){:where(html.phone) .game .screen .guide i{display:none}}   /* no room for the count over a small field */
 /* 207: the Bag on a phone starts with your items: search, sort, the drop zones and your farm's line come after them
    (they pushed the first item off every phone's screen). */
@@ -524,19 +531,23 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (max-width:480px){.keys{grid-template-columns:1fr}.keys dd{margin-bottom:6px}}
 /* v21: new game screen */
 .create{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
-#cPreview{width:120px;height:144px;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 85%,rgba(0,0,0,.18) 0 22%,transparent 23%),linear-gradient(180deg,#6d8f57,#4f6b3a);border:3px solid var(--seam);border-radius:6px}
-.creator{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}   /* 180a: preview beside the tabs */
-.cstage{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:-4px;min-width:200px}
+/* 435: a window on the farmer: as large as the zoom asks, and where there is less room it crops to the face instead of shrinking */
+.cview{display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;border:3px solid var(--seam);border-radius:6px;background:linear-gradient(180deg,#6d8f57,#4f6b3a)}
+#cPreview{flex:none;image-rendering:pixelated}
+/* 180a, 435: the preview beside the options, or above them on a phone and in farmer two's half; only the options scroll */
+.creator{display:flex;gap:16px}
+.card.frame.fit .dpage>.creator{flex:1 1 0;min-height:0}
+.cstage{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:200px;padding-top:4px}
 .cstage .btns{justify-content:center}
 .cstage .role{margin:0;min-height:1.2em}
-.cside{flex:1;min-width:min(100%,260px);min-height:min(440px,60vh)}   /* a steady height: the dialog does not jump between tabs */
-/* 185d: a phone, or too narrow for side by side (180m, farmer two's half): stacked, the preview a compact strip that
-   stays at the top of the page while the options scroll under it */
-@media (max-width:600px){.cstage{z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}
-.creator{container-type:inline-size}
-@container (max-width:500px){.cstage{z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}   /* 180m, 185d: as a phone's */
-.cside .fields{display:flex;flex-direction:column;gap:8px}
-.cside label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
+.cside{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:0 6px 8px;margin:0 -6px}   /* room for the ring round a field in focus */
+.cside>.role:first-child{margin:2px 0 10px}
+/* one spacing for everything asked: its name, 6px, the field or buttons; 14px to the next */
+.cside .fields{display:flex;flex-direction:column}
+.cside .pick,.cside label{margin:0 0 14px}
+.cside label{display:flex;flex-direction:column;gap:6px;font-size:16px;color:var(--straw)}
+.cside [data-cpanel]>.role{margin:0 0 14px}
+.cside .pick+.role{margin-top:-6px}
 .cside input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0;max-width:100%;box-sizing:border-box}
 .create .fields{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
 .create label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
@@ -546,8 +557,6 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .pick .swatch[aria-pressed="true"]{outline:3px solid var(--harvest);outline-offset:1px}   /* 429: a colour keeps its colour when chosen, so it takes a ring, as picture cells do; a button with words turns red */
 .swatch{width:32px;height:32px;padding:0;border:2px solid rgba(0,0,0,.35);border-radius:4px}
 #cPetPreview{width:88px;height:64px;image-rendering:pixelated;background:var(--seam);border-radius:4px}
-.pick .petname{display:flex;flex-direction:column;font-size:16px;color:var(--straw);flex:1;min-width:160px}
-.pick .petname input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a}
 /* v24: catalogue */
 .furnrow{display:flex!important;flex-direction:row!important;gap:10px;align-items:center}
 .furnrow div{display:flex;flex-direction:column;min-width:0}
@@ -627,7 +636,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 :is(#modal,#modal2) .card.frame>#mbody{grid-area:page}
 :is(#modal,#modal2) .card.frame>.actions{grid-area:acts;align-self:end}
 :is(#modal,#modal2) .card.frame>.toasts.incard{grid-area:notes;align-self:end;align-items:flex-start;margin:8px 8px 0 0}
-:is(#modal,#modal2) .card.frame.fit>.toasts.incard{height:0;margin:0 8px 0 0;justify-content:flex-end;z-index:5}
+:is(#modal,#modal2) .card.frame.fit:not(:has(.creator))>.toasts.incard{height:0;margin:0 8px 0 0;justify-content:flex-end;z-index:5}
 @media (min-width:900px){.modal{--tall:720px}}   /* an upright tablet's is taller: its gear bag goes under the farmer */
 @media (max-width:600px),(max-height:480px){.modal{--pad:8px}}
 @media (max-width:600px){.card.frame .dpage{padding-left:10px;padding-right:10px}}
@@ -643,6 +652,25 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
   :is(#modal,#modal2) .card:not(.frame){max-width:640px}   /* and a dialog takes more width, for fewer lines */
   :is(#modal,#modal2).modal .card h2{margin-top:-6px;margin-bottom:6px;padding-top:3px;padding-bottom:3px;font-size:22px}
 }
+/* 435: two buttons in the foot of a narrow frame leave a notice no room beside them: it takes a row of its own above them */
+@container modal (max-width:600px){
+  :is(#modal,#modal2) .card.frame:has(>.actions>button+button){grid-template:"page page" minmax(0,1fr) "notes notes" auto "acts acts" auto / minmax(0,1fr) auto}
+  :is(#modal,#modal2) .card.frame:has(>.actions>button+button)>.actions{justify-self:end}
+}
+/* 435: the farmer's maker, stacked (a phone, a farmer's half) and low (a phone held sideways) */
+@container modal (max-width:600px){
+  .creator{flex-direction:column;gap:8px}
+  .cstage{display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;gap:4px 12px;min-width:0;padding:0 0 8px;border-bottom:2px solid var(--seam)}
+  .cview{grid-row:1/4;max-height:150px;max-width:min(118px,26cqw)}
+  .cstage .btns{justify-content:flex-start;min-width:0;margin:0}
+}
+@container modal (max-height:520px) and (min-width:601px){
+  .cstage{display:grid;grid-template-columns:118px auto;align-content:start;align-items:start;gap:0 10px;padding-top:0}
+  .cstage .role{display:none}
+  .cview{grid-row:1/3;justify-self:center;max-height:150px;max-width:118px}
+  .cstage .btns{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 4px}
+  .cstage .btns:last-child{grid-template-columns:1fr}
+}
 /* the pause menu's title gets a line of its own where its buttons leave no room for a whole word */
 #menu .cardhead{container:head / inline-size}
 @container head (max-width:210px){#menu.menu h2.ribbon{grid-area:2 / 1 / 3 / 4}#menu .cardhead .close{grid-area:1 / 3}}
@@ -653,7 +681,6 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
   .keys dt{white-space:normal;overflow-wrap:anywhere}
   .keys dd{min-width:0;overflow-wrap:anywhere}
   .talkhead{flex-wrap:wrap}.talkhead>div{flex:1 1 7em}   /* the face goes above the name when they do not fit side by side */
-  .cstage{grid-template-columns:auto minmax(0,auto)}.cstage .btns{min-width:0}.cstage #cPreview{max-width:min(calc(30vh * 28 / 36),28cqw);height:auto}
   :is(#modal,#modal2).modal .card h2{padding-left:18px;padding-right:18px;font-size:min(24px,calc(27px / var(--text,1)))}
   #menu .mfoot{flex-wrap:wrap}
   #menu .mtile span{font-size:min(1em,calc(20px / var(--text,1)))}
@@ -693,7 +720,7 @@ body.in-cut .screen{overflow:hidden}body.in-cut canvas#game{transform-origin:0 0
 .cut-bar.top{top:0;transform:translateY(-100%)}
 .cut-bar.bottom{bottom:0;transform:translateY(100%)}
 .cut.bars .cut-bar{transform:none}
-.cut-title{position:absolute;left:0;right:0;top:36%;text-align:center;color:var(--cream);text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);pointer-events:none}
+.cut-title{position:absolute;left:0;right:0;top:36%;text-align:center;color:var(--cream);text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);pointer-events:none;padding:12px 8px;background:linear-gradient(90deg,transparent,rgba(12,9,7,.78) 22% 78%,transparent)}   /* 434: a dark band behind it, so it reads over any room */
 .cut-title.low{top:auto;bottom:11%;padding:14px 8px 10px;background:linear-gradient(transparent,rgba(12,9,7,.82) 55%)}   /* 319: the foe itself stays in sight */
 .cut-title h2{margin:0;font-size:clamp(20px,4.2cqw,34px);color:var(--harvest)}
 .cut-title p{margin:6px 0 0;font-size:clamp(16px,2.2cqw,20px)}
@@ -712,15 +739,18 @@ body.in-cut .goal,body.in-cut .bosscard,body.in-cut .prompt,body.in-cut .toasts{
    dialogs (same z-index as the menu, earlier in the page) so Settings opens over it. */
 .title{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#2a3a5e;overflow:hidden}
 .title[hidden]{display:none}
-.title canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.title canvas{position:absolute;left:0;top:0;image-rendering:pixelated}   /* 436: sized in whole steps of zoom by ui/titleScreen.js */
 .titlecard{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;max-width:min(92vw,720px);width:100%}
-.titlecard h1{margin:0;font-size:clamp(34px,8.5vw,72px);line-height:1.1;color:var(--harvest);text-shadow:0 3px 0 #5a3a22,0 0 18px rgba(0,0,0,.55);letter-spacing:1px;text-align:center}
+.titlecard h1{margin:0;font-size:clamp(34px,8.5vw,72px);line-height:1.1;color:var(--harvest);text-shadow:2px 0 #3a2416,-2px 0 #3a2416,0 -2px #3a2416,0 2px #3a2416,0 5px 0 #3a2416,0 0 18px rgba(0,0,0,.55);letter-spacing:1px;text-align:center}
 .titlebtns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:460px;max-height:60vh;max-height:60dvh;overflow:auto}
 .titlebtns button{background:rgba(42,33,24,.9);border:2px solid var(--frame);border-radius:8px;color:var(--cream);font:inherit;font-size:20px;padding:8px 14px;min-height:48px;cursor:pointer;text-align:center}
 .titlebtns button small{display:block;font-size:16px;color:var(--straw)}
 .titlebtns button.primary{background:var(--harvest);color:var(--soil);border-color:#b8862b;font-weight:600}
 .titlebtns button.primary small{color:var(--soil)}
 .titlebtns>*{flex:none}
+/* 436: the buttons stand clear of the farmhouse (render/title.js titleLayout): left of it, or above it on a screen taller than wide */
+@media (orientation:landscape){.title{justify-content:flex-start;padding-left:max(4vw,env(safe-area-inset-left))}.titlecard{width:min(54vw,640px);max-width:none}.titlecard h1{font-size:clamp(30px,5vw,68px)}}
+@media (orientation:portrait){.title{align-items:flex-start;padding-top:max(4vh,env(safe-area-inset-top))}}
 .titleupdate{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:1;min-height:44px;padding:6px 12px;background:rgba(42,33,24,.9);border:2px solid var(--frame);border-radius:8px;color:var(--cream);font:inherit;font-size:16px;cursor:pointer}
 .titlebtns button:focus-visible,.titlebtns button:hover{outline:3px solid var(--cream);outline-offset:1px}
 .titlenote{margin:0;background:rgba(42,33,24,.9);border-radius:8px;padding:8px 12px;color:var(--cream)}
@@ -830,6 +860,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 /* v311 (roadmap 103): the first-time tip card, under the guide's line when both show */
 .tip{position:absolute;z-index:9;left:50%;top:8px;transform:translateX(-50%);width:min(440px,calc(100% - 16px));background:rgba(28,23,18,.92);border:2px solid var(--leaf);border-radius:8px;padding:6px 10px 8px;font-size:calc(16px * var(--hud,1));line-height:1.35;color:var(--cream);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .guide:not([hidden]) ~ .tip{top:56px}
+.goal:not([hidden],.lair) ~ .tip{top:44px}   /* 434: under the goal's line, not over its end */
 .tip b{display:block;color:var(--leaf);font-weight:600}
 .tip p{margin:2px 0 6px}
 .tip button{font:inherit;font-size:16px;color:var(--cream);background:var(--soil);border:2px solid var(--seam);border-radius:5px;padding:1px 10px;cursor:pointer}

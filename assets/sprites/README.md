@@ -500,3 +500,7 @@ Built by `tools/sprites/lairs.py` (roadmap 272). lair.png: the piece in each gua
 | pens.png | Hollowmere Farm (original, v94; redrawn v220) | same as the game |
 | variants.png | Hollowmere Farm (original, v95; redrawn v220) | same as the game |
 | ../icons/icon-192.png, icon-512.png | Hollowmere Farm (original, v121: the ripe turnip from the game's crop art on tilled soil, scaled up pixel for pixel) | same as the game |
+
+## title-<season>-<wide|tall>.png
+
+560 x 256 and 256 x 256 (roadmap 436). The title screen's valley, a picture for each season in two shapes; one is loaded at a time. Painted by `node tools/title_art.mjs` from the game's own sheets (farmhouse, trees, soil, crops, ground): never painted directly. Change one of those sheets and run it again; `build_art.py` says when it is due, and `tests/title.test.mjs` fails until it is done.

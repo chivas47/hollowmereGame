@@ -45,6 +45,16 @@ function place(el, v, tx, ty, html) {
   el.classList.toggle('below', spot.below);
 }
 
+// 434: the verb on the round Use button, a size smaller when it would run past the edge ("Harvest").
+function useWord(word) {
+  const b = $('#use'); if (b.textContent === word) return;
+  b.textContent = word; b.style.fontSize = '';
+  const room = b.clientWidth - 10; if (room <= 0) return;
+  const at = document.createRange(); at.selectNodeContents(b);
+  const wide = at.getBoundingClientRect().width;
+  if (wide > room) b.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(b).fontSize) * (room / wide))}px`;
+}
+
 function update() {
   const { tx, ty } = G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
   const size = sizeOf(me().map), inside = tx >= 0 && ty >= 0 && tx < size.w && ty < size.h, on = hud.prompts && hud.mode !== 'hidden' && !G.siting;
@@ -57,7 +67,7 @@ function update() {
   if (key2 !== shown2) { shown2 = key2; place($('#prompt2'), theirs, p2?.tx, p2?.ty, key2 && `<kbd>${PAD_LABELS.use}</kbd> ${p2.text}`); }
   if (key === shown) return;
   shown = key;
-  $('#use').textContent = text && onTouch() ? text.split(' ')[0] : 'Use';
+  useWord(text && onTouch() ? text.split(' ')[0] : 'Use');
   place($('#prompt'), mine, tx, ty, text && (onTouch() ? text : `<kbd>${useKey}</kbd> ${text}`));
 }
 

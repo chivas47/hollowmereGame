@@ -160,7 +160,7 @@ Opened by New farm. A large preview of your farmer beside five tabs; what you ty
 
 ## The title screen (v271, roadmap 89b)
 
-Shown every time the game opens (Nuno), before any farm is loaded, over a living valley drawn in code (render/title.js): the farm at dawn, the sun rising, clouds and birds drifting, smoke from the farmhouse, in the season of the farm last played (spring blossom, summer fireflies, autumn leaves, winter snow). Its buttons (ui/title.js):
+Shown every time the game opens (Nuno), before any farm is loaded, over a living valley (render/title.js; 436: painted from the game's own house, trees, field and ground): the farm at dawn, the sun rising, clouds and birds drifting, smoke from the farmhouse, in the season of the farm last played (spring blossom, summer fireflies, autumn leaves, winter snow). Its buttons (ui/title.js):
 
 | Button | What it does |
 |---|---|

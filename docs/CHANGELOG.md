@@ -4,6 +4,10 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- On your first day, the arrow no longer points at the grass your pet is sitting on, and your pet can no longer hold up the field: once it has had its pat for the day, the hoe tills the grass under it. The same goes for hens, ducks, cows and the other animals (roadmap 433).
+- The title screen shows the game's own farmhouse, trees, field and ground, in the season of your farm, with the buttons clear of the house on a phone and a computer (roadmap 436).
+- The first days read more clearly: "Harvest" fits its button, the guide keeps one size on a phone, its arrow no longer covers you, seed notices show the count as it is now, and "Getting late" is gone by morning. The goal line waits until you have arrived, and in the first week it shows the story before a request from the board. Place names in scenes have a dark band behind them, and the date and the weather fit on one line (roadmap 434).
+- On the new farm screen the tabs and your farmer stay in view while the options scroll, also on a phone held sideways; the spacing is even. The same goes for Esme's mirror and the second farmer's look (roadmap 435).
 - Menus and dialogs keep their frame: the title, the tabs and the buttons stand still and only the page between them scrolls. What is chosen is red in every menu, and a notice shows beside the buttons instead of over them (roadmap 429).
 - Counts in the Bag and in chests are white with a dark edge, so they can be read on any item (roadmap 430).
 - The Anvil, Bram's Carpentry, the Catalogue, the quest board's village projects, the boatman and the Picture House show things as the other shops do: a picture, the price on a coin badge, and what it takes as pictures with how many you have. Bram's list shows each building. The Catalogue has the size of the other menus, with two pieces to a row. Prices are the same (roadmap 430).

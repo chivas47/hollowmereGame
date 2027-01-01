@@ -19,7 +19,8 @@ function render() {
   lairHtml = null;
   const floor = hud.goal ? floorGoal() : null;   // v376: in the Hollow, the floor's own goal comes first
   if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html; return; }
-  const list = hud.goal && !guideOn() ? tracked() : [];   // v308: the guide's line stands in for it
+  const list = hud.goal && !guideOn() && G.S.profile && G.S.firstWeek?.arrived ? tracked() : [];   // 434: nor behind the new farm screen or before the opening
+    // v308: the guide's line stands in for it
   G.goalArrow = hud.goal;   // v312: the first week's arrow follows the Objective setting (systems/firstweek.js)
   el.hidden = !list.length;
   if (!list.length) return;

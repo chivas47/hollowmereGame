@@ -1,6 +1,7 @@
 // v308 (roadmap 100): the guide's arrow (systems/guide.js): a bobbing chevron pointing down at a tile.
 import { r } from './pixel.js';
 import { visible } from './views.js';
+import { G } from '../core/game.js';
 
 export function drawGuideArrow(c, x, y) {
   const b = Math.round(Math.sin(performance.now() / 180) * 2), X = Math.round(x), Y = Math.round(y) + 4 + b;   // the head on the tile's upper half, clear of a farmer above it
@@ -20,7 +21,12 @@ const EDGE = 14;   // how far in from the edge of the view the chevron sits
 export function drawPointer(c, x, y, out = null) {
   const v = visible(), tx = x, ty = y + 8;   // aim at the tile's middle
   const seen = tx >= v.x + 4 && tx <= v.x + v.w - 4 && ty >= v.y + 4 && ty <= v.y + v.h - 4;
-  if (seen && out == null) { drawGuideArrow(c, x, y); return; }
+  if (seen && out == null) {
+    const f = G.view || G.S;   // 434: with the farmer on the tile above or below it, the arrow comes from the side, off their head and feet
+    if (f && Math.abs(f.x - x) < 11 && f.y > y - 9 && f.y < y + 44) { const d = tx + 30 < v.x + v.w ? 1 : -1; c.save(); c.translate(x + 7 * d, y + 9); c.rotate((Math.PI / 2) * d); drawGuideArrow(c, 0, -10); c.restore(); }
+    else drawGuideArrow(c, x, y);
+    return;
+  }
   if (seen) { chevron(c, Math.max(tx, v.x + EDGE), ty, out); return; }
   const cx = v.x + v.w / 2, cy = v.y + v.h / 2, dx = tx - cx, dy = ty - cy;
   const k = Math.min((v.w / 2 - EDGE) / Math.abs(dx || 1e-6), (v.h / 2 - EDGE) / Math.abs(dy || 1e-6));

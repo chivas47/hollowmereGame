@@ -159,13 +159,16 @@ export function openCreation(atMirror = false, partner = false) {
   tab = 'look'; facing = 0; zoom = 1; walking = false;
   if (p2) typed = P.name === PARTNER.name ? '' : P.name;
   const tabs = Object.entries(CREATOR_TABS).filter(([k]) => (p2 ? ['look', 'face', 'clothes'] : salon ? ['look', 'face'] : [k]).includes(k));
-  openModal(`${p2 ? `<h2 data-p2title>${esc(P.name)}</h2>
-    <p class="role">A name and a look for the second farmer. They are kept with this farm.</p>${letterPadHtml('p2name', typed)}` : salon ? `<h2>Esme's mirror</h2>
-    <p class="role">"Sit. Tell me what you want." Hair, colours, face and build, all in one visit for ${fmtGold(SALON.cost)}; leave as you came and it costs nothing.</p>` : `<h2>A new farm</h2>
-    <p class="role">The old plot below Hollowmere is yours now. Tell the village who is moving in.</p>`}
+  // 435: the title and the tabs stand still in the dialog's frame (ui/modal.js), the preview beside or above the options,
+  // and only the options (.cside) scroll.
+  const intro = p2 ? 'A name and a look for the second farmer. They are kept with this farm.'
+    : salon ? `"Sit. Tell me what you want." Hair, colours, face and build, all in one visit for ${fmtGold(SALON.cost)}; leave as you came and it costs nothing.`
+      : 'The old plot below Hollowmere is yours now. Tell the village who is moving in.';
+  openModal(`<h2${p2 ? ' data-p2title' : ''}>${p2 ? esc(P.name) : salon ? "Esme's mirror" : 'A new farm'}</h2>
+    <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${tabs.map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
     <div class="creator">
       <div class="cstage">
-        <canvas id="cPreview" width="${PW}" height="${PH}" aria-label="How you look"></canvas>
+        <div class="cview"><canvas id="cPreview" width="${PW}" height="${PH}" aria-label="How you look"></canvas></div>
         <p class="role" id="cView" aria-live="polite"></p>
         <div class="btns">
           <button data-cturn="-1" aria-label="Turn left">&#8630;</button><button data-cturn="1" aria-label="Turn right">&#8631;</button>
@@ -174,7 +177,7 @@ export function openCreation(atMirror = false, partner = false) {
         <div class="btns"><button data-cwalk aria-pressed="false">Walk</button><button data-crandom>Randomise</button></div>
       </div>
       <div class="cside">
-        <div class="btns bagtabs" role="tablist" aria-label="Creator tabs">${tabs.map(([k, n]) => `<button data-ctab="${k}">${n}</button>`).join('')}</div>
+        <p class="role">${intro}</p>${p2 ? letterPadHtml('p2name', typed) : ''}
         <div data-cpanel="look">
           <div class="pick"><span>Body</span><button data-look="bodyType" data-v="">Average</button>${Object.entries(BODY_TYPES).map(([k, n]) => `<button data-look="bodyType" data-v="${k}">${n}</button>`).join('')}</div>
           ${swatches('skin', 'Skin')}${swatches('hair', 'Hair colour')}
@@ -211,7 +214,8 @@ export function openCreation(atMirror = false, partner = false) {
         <div data-cpanel="pet">
           <div class="pick"><span>Starting pet</span>${Object.entries(PETS).map(([k, n]) => `<button data-pet="${k}">${n}</button>`).join('')}</div>
           <div class="pick"><span>Pet look</span><canvas id="cPetPreview" width="22" height="16"></canvas>${[0, 1, 2].map((i) => `<button class="swatch" data-pet-look="${i}" aria-label="Look ${i + 1}"></button>`).join('')}
-            <label class="petname">Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label></div>
+          </div>
+          <label>Pet name <input id="cPetName" maxlength="${NAME_MAX}" autocomplete="off"></label>
         </div>
         <div data-cpanel="farm">
           <div class="pick"><span>Farm</span>${Object.entries(LAYOUTS).sort(   // v339 (roadmap 118a): the new farm's layout first
@@ -223,7 +227,7 @@ export function openCreation(atMirror = false, partner = false) {
       </div>
     </div>`,
   p2 ? [['Done', keepPartner, true]]
-    : salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { size: 'frame' });
+    : salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { size: 'frame', fit: true });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
   cv = $('#cPreview');
   if (p2) { const was = P.name; wireLetterPad(document, 'p2name', () => typed, (v) => { typed = v; $$('[data-p2title]').forEach((h) => { h.textContent = v || was || PARTNER.name; }); }); }
@@ -252,7 +256,7 @@ $('#mbody').addEventListener('click', (e) => {
   if (!draft || !$('#cPreview')) return;
   const at = (sel) => e.target.closest(sel);
   const look = at('[data-look]'), style = at('[data-hair-style]'), pet = at('[data-pet]'), lay = at('[data-layout]');
-  if (at('[data-ctab]')) { tab = at('[data-ctab]').dataset.ctab; if (tab === 'you') setTimeout(() => $('#cName')?.focus({ preventScroll: true })); }
+  if (at('[data-ctab]')) { tab = at('[data-ctab]').dataset.ctab; $('.cside').scrollTop = 0; if (tab === 'you') setTimeout(() => $('#cName')?.focus({ preventScroll: true })); }
   else if (at('[data-cturn]')) facing = (facing + +at('[data-cturn]').dataset.cturn + TURN.length) % TURN.length;
   else if (at('[data-czoom]')) zoom = Math.max(0, Math.min(ZOOM.length - 1, zoom + +at('[data-czoom]').dataset.czoom));
   else if (at('[data-cwalk]')) walking = !walking;

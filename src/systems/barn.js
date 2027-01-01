@@ -4,7 +4,7 @@
 // The shared rules (levels, friendship, grazing, quality, pail and shears) are in systems/livestock.js.
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addUpdater, addEntities, addPrompt } from '../core/registry.js';
+import { addInteraction, addUpdater, addEntities, addPrompt, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { BARN } from '../data/upgrades.js';
 import { drawHeart } from '../render/sprites.js';
@@ -15,7 +15,7 @@ import { placeBuilding } from './sites.js';
 import { affordable } from './upgrades.js';
 import { night, collect, buyLivestock, pet, animalDef, penOf, penPoint, pick, wander, wanderPoint, apart, pettedNote, handPetted } from './livestock.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
-import { tendsSoil } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
+import { tendsSoil, breaksGround } from './world.js';   // a soil tool in hand passes over whoever stands on farm ground
 
 const SPEED = 10;
 
@@ -82,12 +82,15 @@ addEntities(() => (!barnBuilt() || mapNow() !== pen?.map ? [] : herd.map((a, i) 
   },
 }))));
 
+addStanders((map) => (map === pen?.map ? herd : null));   // 433
+
 // Petting. USE.barnAnimal: just below chickens (coopAnimal), above everything on the ground.
 addInteraction(USE.barnAnimal, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (!barnBuilt() || mapId !== pen?.map) return false;
   const i = pick(herd, G.S.animals, tx, ty);
   if (i < 0) return false;
   const st = G.S.animals[i];
+  if (handPetted(st) && breaksGround(ctx)) return false;   // 433
   if (handPetted(st)) { notify(`${st.name} is already content today.`); return true; }   // 149: the auto-petter's pet leaves room for yours
   pet(st);
   const tool = animalDef(st.kind).tool;

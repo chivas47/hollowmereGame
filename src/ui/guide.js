@@ -18,7 +18,7 @@ function how(g) {
   if (g.slot) {
     const i = HOTBAR.indexOf(g.slot);
     if (usingPad()) return `${kbd(PAD_LABELS.prev)} ${kbd(PAD_LABELS.next)}`;
-    if (onTouch()) return `tap the ${esc(toolWord(g.slot))} below`;
+    if (onTouch()) return 'tap it below';   // 434: the line has just named it, and its slot pulses
     return `press ${kbd(keyName(`slot${i + 1}`))}`;
   }
   if (g.key) return usingPad() ? kbd(PAD_LABELS[g.key]) : onTouch() ? 'tap the seeds again' : `press ${kbd(keyName(g.key))}`;   // v310: switch seeds

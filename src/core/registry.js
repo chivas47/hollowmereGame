@@ -128,6 +128,12 @@ export function runUpdaters(dt) {
   for (const u of updaters) if (!(u.world && held)) guarded(u, dt);
 }
 
+// 433: who stands about on a map (the pet, the animals, the neighbours): fn(mapId) returns a list of { x, y } (px, at the
+// feet) or null. Asked by whatever must not point at, or put something on, a tile somebody is on.
+const standers = [];
+export function addStanders(fn) { standers.push({ fn }); }
+export const standing = (mapId) => gather(standers, mapId);
+
 // v112: prompts, what Use would do on the faced tile, for the HUD. Mirrors addInteraction's priorities:
 // fn(ctx) returns a short verb phrase ("Talk to Mara") or null. Nothing runs; it only describes.
 const prompts = [];

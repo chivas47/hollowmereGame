@@ -22,7 +22,7 @@ function render() {
   const farm = `${S.profile?.farm || 'Hollowmere'} Farm`;
   if ($('h1').textContent !== farm) { $('h1').textContent = farm; document.title = farm; }
   // v96: spans so phones held sideways can drop the weekday and year
-  $('#date').innerHTML = `<span class="wd">${d.wd}, </span>${d.season} ${d.d}<span class="yr">, Year ${d.year}</span>, ${weatherNow().name.toLowerCase()}`;
+  $('#date').innerHTML = `<span class="wd">${d.wd}, </span>${d.season} ${d.d}<span class="yr">, <span class="yw">Year </span><span class="ys">Y</span>${d.year}</span>, ${weatherNow().name.toLowerCase()}`;
   $('#place').textContent = MAPS[S.map].name;
   $('#time').textContent = fmtTime(S.time);
   $('#gold').textContent = `${fmtGold(S.gold)}`;
