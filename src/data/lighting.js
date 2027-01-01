@@ -51,11 +51,12 @@ export const wobble = (L, t) => (L.wobble ? 1 + L.wobble * Math.sin(t * 9 + L.x)
 export const SKY = { lift: 0.45, inner: 1.5, outer: 7, around: (T) => ({ r: SKY.outer * T, cut: SKY.lift, shape: ramp(SKY.inner / SKY.outer) }) };
 
 // Walls: which tiles stop light on each kind of map (by its base), and how far light reaches into a wall it falls on
-// (rim: its face and the top above it, in tiles, through those tiles only). A map kind with no entry has no walls that
+// (rim: its face and the top above it, in tiles, through those tiles only; shell, 425: and only where a room's shell
+// is painted, render/roomShell.js shownAt: behind an outer wall's timber is the night, which no lamp lights). A map kind with no entry has no walls that
 // stop light (outdoors: the hour's light falls everywhere). Water, lava and rocks you mine do not stop light.
 export const WALLS = {
   cave: { block: [TILE.caveWall, CRACK, TOMB.seal], rim: { depth: 2, tiles: [TILE.caveWall, CRACK, TOMB.seal] } },
-  house: { block: [TILE.wall, TILE.phone, TILE.atticLadder, TILE.outside], rim: { depth: 2, tiles: [TILE.wall, TILE.phone, TILE.atticLadder] } },
+  house: { block: [TILE.wall, TILE.phone, TILE.atticLadder, TILE.outside], rim: { depth: 2, tiles: [TILE.wall, TILE.phone, TILE.atticLadder], shell: true } },
 };
 // How light spreads past walls (systems/lightspread.js): worked out on `cells` cells to a tile, stretched smoothly over
 // the world; what the light sees straight on is lit in full, what stands round a corner fades out over `bend` tiles of

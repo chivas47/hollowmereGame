@@ -480,7 +480,7 @@ export const INTERIORS = {
       '  ####################  ',
       '  ##w#p#w#qq#w#i#w####  ',
       '  ##w#p#w1JJ#w#M#w#I##  ',
-      '  #C..........D..SS.g#  ',
+      '  #C....L.....D.LSS.g#  ',
       '  #..X...Q.TT........#  ',
       '  #........u.........#  ',
       '  #V................f#  ',
@@ -508,6 +508,7 @@ export const INTERIORS = {
       Q: ['easel', { pic: 'easelyou', c: ['#a5753f', '#e9c46a'], note: 'A portrait, barely begun: an outline and a straw hat. It might be you.' }],
       T: ['table', { top: ['palette', 'brushes', 'bottle'], note: 'The paint table: a palette scraped clean, brushes in a jar, a rag that used to be a shirt.' }],
       u: ['stool', {}],
+      L: ['lamp', { c: ['#f4ead2', '#8a5aa8'], note: 'A lamp to paint by, when the forest has gone dark and she has not finished.', plain: true }],   // 425
       S: ['sofa', { plain: true, dir: 'down', c: ['#8a5aa8', '#5f2a5a'], note: 'The chaise where Lio sits and plays while she paints.' }],
       g: ['flowers', { c: ['#8a5aa8', '#b5452f'] }],
       f: ['fig', {}],
@@ -963,7 +964,7 @@ export const INTERIORS = {
       '     #g.....Y....K#     ',
       '     #.A...M......#     ',
       '     #..F....qq.Y.#     ',
-      '     #...Y...SS...#     ',
+      '     #...Y..LSS...#     ',
       '     ####.#####.###     ',
       '     ##i#.###u#.#v#     ',
       '     #bn....#co...#     ',
@@ -985,6 +986,7 @@ export const INTERIORS = {
       F: ['fiddle', { plain: true, note: 'The fiddle case, lined in purple velvet, lies open on the floor.' }],
       q: ['lowtable', { top: ['cake', 'plumbowl'], note: 'Half a honeycake and a bowl of plums.' }],
       S: ['sofa', { dir: 'up', c: ['#5f8fb5', '#3d6a8f'] }],
+      L: ['lamp', { c: ['#e9c46a', '#8a2f22'], note: 'A lamp by the sofa. He leaves it on for whoever comes to listen.', plain: true }],   // 425
       i: ['painting', { pic: 'moonwater', c: ['#5f8fb5', '#c9a35a'] }],
       b: ['bed', { quilt: 'staves', c: ['#e9c46a', '#8a5a32'] }],
       n: ['nightstand', { top: ['crystal'], note: 'A frost tear on the nightstand, catching the light.' }],

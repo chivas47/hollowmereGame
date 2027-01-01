@@ -349,7 +349,8 @@ const ART = {
   },
   // 232: a small box shelf with a cloth on it, for the latest gift its owner loved (systems/keepsakes.js)
   keepsake: (c, X, Y, W, H, a, b, p) => {
-    r(c, X - 1, Y - 2, 18, 18, sh(b, 0.7)); r(c, X, Y - 1, 16, 15, '#2e221a'); r(c, X, Y - 1, 16, 2, '#1f1610');
+    r(c, X - 1, Y - 2, 18, 18, sh(b, 0.7)); r(c, X, Y - 1, 16, 15, sh(a, 0.72)); for (const i of [5, 10]) r(c, X + i, Y - 1, 1, 15, sh(a, 0.58));   // 425: a back of boards, so an empty one is a shelf and not a hole
+    r(c, X, Y - 1, 16, 2, sh(a, 0.45)); r(c, X, Y + 1, 1, 12, sh(a, 0.52));
     r(c, X - 1, Y - 2, 18, 1, sh(a, 1.25)); r(c, X - 1, Y - 1, 1, 15, a); r(c, X + 16, Y - 1, 1, 15, b);
     r(c, X + 2, Y + 13, 12, 1, '#f4ead2'); r(c, X - 2, Y + 14, 20, 2, a); r(c, X - 2, Y + 14, 20, 1, sh(a, 1.25)); for (let i = 2; i < 14; i += 2) r(c, X + i, Y + 14, 1, 1, '#f4ead2');
     r(c, X - 1, Y + 16, 18, 1, SHADE);

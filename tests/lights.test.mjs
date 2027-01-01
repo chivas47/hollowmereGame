@@ -57,3 +57,8 @@ test('what lights a room has a fixture, as wide as its tiles', () => {
   assert.ok(L.at[L.furniture[PIECES.lamp.furn]]);
   for (const name of [...Object.values(L.things), ...Object.values(LIGHT_PIECES), 'walllantern', 'gravelamp', 'stubs']) assert.ok(L.at[name], name);
 });
+
+test('425: every fire in a home or a shop gives light, and every main room has a light of its own', () => {
+  for (const id of [...Object.keys(INTERIORS), ...Object.keys(VENUES)]) for (const p of piecesOf(id)) if (['hearth', 'stove', 'range', 'forge'].includes(p.k)) assert.ok(LIGHTS[PIECES[p.k].shape]?.fire, `${id}: ${p.k}`);
+  for (const id of ['esme', 'lio']) { const [x0, y0, x1, y1] = INTERIORS[id].rooms[0]; assert.ok(piecesOf(id).some((p) => p.k === 'lamp' && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1), id); }
+});

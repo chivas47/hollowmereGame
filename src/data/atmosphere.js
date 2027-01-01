@@ -109,6 +109,7 @@ export const LIGHTS = {
   hearth:    { r: 4.5, rgb: '255,150,60', flicker: true, fire: true },
   stove:     { r: 3, rgb: '255,150,60', flicker: true, fire: true },
   range:     { r: 3, rgb: '255,150,60', flicker: true, fire: true },
+  forge:     { r: 4.5, rgb: '255,150,60', flicker: true, fire: true },   // 425: the smithy's, as wide a fire as a hearth
   floorlamp: { r: 3.5, rgb: '255,214,140' },
   tablelamp: { r: 3, rgb: '255,214,140' },
   lamp:      { r: 2.5, rgb: '255,214,140' },
