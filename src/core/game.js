@@ -30,20 +30,23 @@ export const G = {
 // Code that acts (tools, talk, harm, skills, dialogs) reads and writes the actor's place and stats through me();
 // G.S.<one of those> means you, whoever acts (tests/actor.test.mjs keeps it so).
 export const PLACE = ['map', 'x', 'y', 'dir', 'slot'];
-export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity', 'seedSel', 'kitSel'];   // v332; 138e: sanity; 442: what their seed and kit slots hold
+export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity', 'seedSel', 'kitSel', 'outfit', 'outfits', 'seasonOutfits'];   // v332; 138e: sanity; 442: what their seed and kit slots hold; 447: what they wear (the clothes themselves are shared)
 const PLACED = new Set(PLACE), OWNED = new Set(OWN_STATS);
-let self = null;
+let self = null, stats = null;
 export const me = () => self || G.S;
 // fn as a farmer whose place is in `place` (G.P2, or G.S: their stats alone) and own stats in `stats`; nested calls
 // for the same farmer run as they are.
-export function actAs(place, stats, fn) {
-  const was = self, S = G.S;
+export function actAs(place, own, fn) {
+  const was = self, had = stats, S = G.S;
+  stats = own;
   self = new Proxy(S, {
-    get: (t, k) => (PLACED.has(k) ? place[k] : OWNED.has(k) ? stats[k] : t[k]),
-    set: (t, k, v) => { if (PLACED.has(k)) place[k] = v; else if (OWNED.has(k)) stats[k] = v; else t[k] = v; return true; },
+    get: (t, k) => (PLACED.has(k) ? place[k] : OWNED.has(k) ? own[k] : t[k]),
+    set: (t, k, v) => { if (PLACED.has(k)) place[k] = v; else if (OWNED.has(k)) own[k] = v; else t[k] = v; return true; },
   });
-  try { return fn(); } finally { self = was; }
+  try { return fn(); } finally { self = was; stats = had; }
 }
+// 447: whose look the acting farmer's is ({ look }): your profile (of save S), or farmer two's own entry (G.S.partner).
+export const lookOwner = (S = G.S) => (stats && stats !== G.S ? stats : S.profile);
 // The acting farmer's action pose: yours on G, farmer two's on G.P2 while they act.
 let anim = null;
 Object.defineProperty(G, 'anim', {
@@ -51,6 +54,13 @@ Object.defineProperty(G, 'anim', {
   get: () => (G.partnerActing && G.P2 ? G.P2.anim : anim),
   set: (v) => { if (G.partnerActing && G.P2) G.P2.anim = v; else anim = v; },
 });
+// 450: each farmer's own line in the water (systems/fishing.js), kept the same way: G.fishing is the acting farmer's.
+// lineOf(who) and setLine(who, line) name whose, for what draws or steps both.
+let line = null;
+export const lineOf = (who) => (who === 'p2' ? G.P2?.fishing || null : line);
+export const setLine = (who, v) => { if (who !== 'p2') line = v; else if (G.P2) G.P2.fishing = v; };
+const actor = () => (G.partnerActing && G.P2 ? 'p2' : 'you');
+Object.defineProperty(G, 'fishing', { enumerable: true, get: () => lineOf(actor()), set: (v) => setLine(actor(), v) });
 
 // 176: the map in play. While a view draws, the map that view shows (the second farmer's half may show another
 // map than yours); otherwise the acting farmer's (178). Draw code and the rules it shares read the map with this:

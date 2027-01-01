@@ -3,11 +3,12 @@
 // G.S.profile.look). Wear one at a placed wardrobe or the bag's Wardrobe tab. G.S.seasonOutfits: season -> slot index,
 // an outfit put on at the first morning of that season (systems/days.js season:changed).
 // Stardew has no saved outfits (its wardrobe is the dresser); the count follows the dresser's handful of mannequins.
-import { me } from '../core/game.js';
+import { G, me, lookOwner } from '../core/game.js';
 import { on, changed, notify } from '../core/events.js';
 import { CLOTHES, SLOTS } from '../data/clothing.js';
 import { SEASONS } from '../data/seasons.js';
 import { ADORN } from './clothing.js';
+import { asFarmer } from './partner.js';
 
 export const OUTFIT_SLOTS = 6;
 export const OUTFIT_NAME_MAX = 20;
@@ -32,7 +33,7 @@ export function cleanOutfits(S) {
 export function saveOutfit(i, name) {
   const S = me();
   if (!(i >= 0 && i < OUTFIT_SLOTS)) return false;
-  const look = S.profile?.look || {};
+  const look = lookOwner()?.look || {};
   S.outfits[i] = { name: String(name || S.outfits[i]?.name || `Outfit ${i + 1}`).slice(0, OUTFIT_NAME_MAX),
     pieces: Object.fromEntries(Object.keys(SLOTS).map((slot) => [slot, S.outfit[slot] || null])),
     adorn: Object.fromEntries(ADORN_KEYS.filter((k) => k in look).map((k) => [k, look[k]])) };
@@ -46,7 +47,8 @@ export function wearOutfit(i, quiet = false) {
   const S = me(), o = S.outfits[i];
   if (!o) return false;
   for (const [slot, k] of Object.entries(o.pieces)) if (ownedPiece(S, slot, k)) S.outfit[slot] = k;
-  if (S.profile?.look) Object.assign(S.profile.look, o.adorn);
+  const own = lookOwner();
+  if (own?.look) Object.assign(own.look, o.adorn);
   if (!quiet) notify(`You put on ${o.name}.`);
   changed();
   return true;
@@ -76,10 +78,12 @@ export function setSeasonOutfit(season, i) {
   return true;
 }
 
-on('game:loaded', () => cleanOutfits(me()));
-on('season:changed', ({ to }) => {
+// 447: each farmer's own (core/game.js OWN_STATS), farmer two's also while they are not playing, without a word.
+on('game:loaded', () => { cleanOutfits(G.S); cleanOutfits(G.S.partner); });
+const dressFor = (to, quiet) => {
   const S = me(), i = S.seasonOutfits?.[to];
   if (i === undefined || !S.outfits?.[i]) return;
   wearOutfit(i, true);
-  notify(`A new season: you dress in ${S.outfits[i].name}.`);
-});
+  if (!quiet) notify(`A new season: you dress in ${S.outfits[i].name}.`);
+};
+on('season:changed', ({ to }) => { dressFor(to); asFarmer('p2', () => dressFor(to, !G.P2)); });

@@ -11,6 +11,9 @@
 export const CLOTH = { item: 'cloth', fiber: 5 };
 export const CLOTH_ITEMS = { cloth: { name: 'Cloth', sell: 470, material: true } };   // Stardew's cloth sells for 470g; ours is a material, never shipped
 
+// Nothing from the wardrobe on, slot by slot: the look alone.
+export const BARE = { shirt: null, jacket: null, pants: null, hat: null, shoes: null, accessory: null };
+
 export const CLOTHES = {
   // Shirts
   linen:     { name: 'Linen shirt',      slot: 'shirt', color: '#e2c89a', style: 'linen', from: 'cloth' },

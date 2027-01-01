@@ -19,6 +19,8 @@ globalThis.document = doc;
 
 const { G } = await import('../src/core/game.js');
 const { join, leave, asThem } = await import('../src/systems/partner.js');
+const { sleep } = await import('../src/systems/days.js');
+const { on } = await import('../src/core/events.js');
 const { openModal, onDialogClose, dialogOf } = await import('../src/ui/modal.js');
 const closed = [];
 onDialogClose((who) => closed.push(who));
@@ -42,4 +44,11 @@ test('your own dialog stays when they leave: the whole window, paused, as when p
   leave();
   assert.ok(dialogOf('you')); assert.equal(dialogOf('p2'), false); assert.deepEqual(closed, ['p2']);
   assert.equal(boxes.modal.classes.has('half'), false); assert.equal(G.paused, true);
+});
+
+test('451: their dialog closes with the day, before the morning opens anything of theirs', () => {
+  join(); asThem(() => openModal('their bag', []));
+  let open = null; on('day:start', () => { open ??= dialogOf('p2'); });
+  sleep(true);
+  assert.equal(open, false); assert.deepEqual(closed, ['p2']);
 });

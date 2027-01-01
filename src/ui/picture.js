@@ -1,7 +1,7 @@
 // v405 (roadmap 125a): the picture kit (docs/sketches/125-menus-by-picture.md): every menu builds its rows, cells,
 // chips and bars here, so a thing reads by its picture first and its words second. Pieces return HTML strings; the
 // icons are data URLs drawn once and cached by the render/ modules they come from.
-import { G, me } from '../core/game.js';
+import { G, me, lookOwner } from '../core/game.js';
 import { esc } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
@@ -63,7 +63,7 @@ export const skillIcon = (k) => (SKILL_ART[k] || (() => glyphURL('skills')))();
 // A piece of clothing shown on your own farmer (your outfit with that piece in its slot): you see the look you would get.
 const looks = new Map();
 export function clothesIcon(slot, k) {
-  const pal = outfitPal(G.S.profile, { ...G.S.outfit, [slot]: k || null }), key = JSON.stringify(pal);
+  const pal = outfitPal(lookOwner(), { ...me().outfit, [slot]: k || null }), key = JSON.stringify(pal);
   if (looks.has(key)) return looks.get(key);
   const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
   drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
@@ -72,10 +72,10 @@ export function clothesIcon(slot, k) {
   return url;
 }
 // Your farmer as they are dressed now, for the middle of the equipment screen (CSS scales it, pixelated).
-export const portraitURL = () => clothesIcon('hat', G.S.outfit?.hat);
+export const portraitURL = () => clothesIcon('hat', me().outfit?.hat);
 // 180f: a saved outfit on your farmer: its pieces, its glasses and jewellery.
 export function outfitIcon(o) {
-  const pal = outfitPal({ ...G.S.profile, look: { ...G.S.profile?.look, ...o.adorn } }, o.pieces), key = JSON.stringify(pal);
+  const pal = outfitPal({ look: { ...lookOwner()?.look, ...o.adorn } }, o.pieces), key = JSON.stringify(pal);
   if (looks.has(key)) return looks.get(key);
   const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;   // 188: the whole 24 x 32 person, tall hats included (find 80)
   drawPerson(cv.getContext('2d'), 12, 35, 'down', false, 0, pal);
@@ -85,7 +85,7 @@ export function outfitIcon(o) {
 }
 // 216: a piece of clothing for sale, on your own farmer in a square: a hat whole, on its head (253: 24 across, for a wide brim or a tall crown), the rest from the brow down, bareheaded.
 export function wearIcon(k) {
-  const slot = CLOTHES[k].slot, pal = outfitPal(G.S.profile, { ...G.S.outfit, hat: null, [slot]: k }), key = `wear:${slot === 'hat'}:${JSON.stringify(pal)}`;
+  const slot = CLOTHES[k].slot, pal = outfitPal(lookOwner(), { ...me().outfit, hat: null, [slot]: k }), key = `wear:${slot === 'hat'}:${JSON.stringify(pal)}`;
   if (looks.has(key)) return looks.get(key);
   const cv = document.createElement('canvas'), n = slot === 'hat' ? 24 : 16; cv.width = cv.height = n;
   drawPerson(cv.getContext('2d'), n / 2, slot === 'hat' ? 32 : 16, 'down', false, 0, pal);

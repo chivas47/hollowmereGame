@@ -18,7 +18,7 @@ src/
                       (game:reset, game:loaded) and the frame loop once one is chosen
   core/
     constants.js      T=16 tile px, W=24 x H=16 tiles, START 6:00, END 2:00, TICK, SAVE_KEY, SLOTS, SLOT_KEY, DIRS
-    game.js           G: shared runtime object (G.S is the save; keys, useHeld, paused, lock, swing, fishing, hurtT); 176: mapNow() (the map in play: the view's while a view draws, else yours); 178: me() (the farmer acting), actAs(place, stats, fn), PLACE, OWN_STATS; G.anim is farmer two's while they act
+    game.js           G: shared runtime object (G.S is the save; keys, useHeld, paused, lock, swing, fishing, hurtT); 176: mapNow() (the map in play: the view's while a view draws, else yours); 178: me() (the farmer acting), actAs(place, stats, fn), PLACE, OWN_STATS; G.anim is farmer two's while they act; 450: so is G.fishing, lineOf(who) and setLine(who, line) name whose; 447: lookOwner() (whose look: { look })
     state.js          newState(), merge(saved), load(), save({ night }) (localStorage), restoreMorning(), exportSave(), importSave(text); v127: useSlot(n); currentSlot() and slotInfo(n) re-exported from slots.js
     copies.js         195: a slot's earlier copies in localStorage (KEEP: mornings, replaced farms), writeSafely() (copies give way when storage is full), fileDue(); no imports, as the title reads slots through it
     slots.js          the save slots without game data, for the title before the game loads: saveKey, morningKey, currentSlot(), setSlot(n), slotInfo(n); 199: claimFarm(), playedElsewhere() (this tab's mark on the farm; save() stops without it)
@@ -180,7 +180,7 @@ src/
     layouts.js        rebuilds the farm grid for G.S.layout on game:loaded (imported first), startLayout() (v340: sets G.S.bigFarm), plan() (v340: this farm's farmPlan); v320: 336: buildFarm sets MAPS.farm.laid, by which landKey (data/maps.js) keeps what is worked out of its water; buildFarm(id) builds it at the layout's size in place (data/maps.js farmGrid(w, h)), joins its edges (joinFarm: its exits, and the wilds' and forest's ways in) and resets neighbour routes
     farmPerks.js      layout perks: quarry rocks, crates, regrowing stumps, farm forage, farm slimes
     clothing.js       wardrobe, outfit, tailoring, dyeing, mannequins, shoe defense
-    outfits.js        180f: saved outfits (G.S.outfits), each season's outfit put on at its first morning
+    outfits.js        180f: saved outfits (me().outfits: 447, each farmer's own), each season's outfit put on at its first morning
     faces.js          180h: your face for a moment (showFace, faceOf, faceFor) on skill:level, quest:done, order:done, challenge:done, monster:wake, player:fainted, fish:landed (legendary), gift:given (hated)
     run.js            180h: runStep(st, dt, { held, riding, energy }) -> { mult, spend }, the run's pace and energy
     persona.js        180g: aboutFarmer (pronouns in a line), cleanPersona, giveBackground, remarks and gossip about you
@@ -209,7 +209,7 @@ src/
     animation.js      v74: player action poses (playAnim, rooted), pickups flying in, particles (burst, ring; v420 quake, a blow into the ground; v421 whirl, a spin's reach), damage numbers (floatText), screen shake (shake), hit-stop (holdSwing); cosmetic only, its own RNG; v130: stepAnim() advances any farmer's swing; v333: every effect has its map (onMap(map, fn) for one made outside a Use), a pickup its who; flyGains(); drawFx draws the map being drawn
     farming.js        till (wide hoe), water, plant, harvest, growth, withering
     forage.js         daily forage spawns in the Wilds; its weeds write a solid 'Y' into the Wilds grid while they stand (weedMayGrow: the spawn guard)
-    fishing.js        cast, bite, the catch bar (v41: hold Use, G.useHeld), bait, tackle, treasure, trash, fish log; v134: G.fishing.p2 is the second farmer's line (their A, G.P2.useHeld)
+    fishing.js        cast, bite, the catch bar (v41: hold Use, G.useHeld), bait, tackle, treasure, trash, fish log; 450: a line for each farmer (core/game.js lineOf), theirs worked with their A and G.P2.useHeld, the catch bar drawn in its farmer's view
     sites.js          where every farm building stands: moving and placing buildings, writing their tiles
     mill.js           the mill (wheat and beets overnight) and the shed door
     hotbarItems.js    v300: the item slots: assignItem(n, k), clearItem(n), slotOf(k); Use with food held eats it (USE.eat) and its prompt
@@ -341,7 +341,7 @@ src/
     ambienceDirector.js v342: which ambience plays: ambienceContext() (area, sky, weather, season, time, nearness), ambienceScene() (pure: bed levels and call chances from data/ambience.js); 372: main.js hands it to audio/ambience.js (ambienceFrom)
     musicDirector.js  v318: which music plays: musicContext() (menu, cutscene, festival, boss, combat, fishing, place, region and floor (v343), season, weather, time), pickTrack() (pure: layers, fallback by specificity, priority, weighted draw without repeats), updateMusic() on events plus a 0.5 s context check, sting(), skipTrack(), musicDebug(), dueToRotate() (v343: by seconds played); memory in S.music, per place
     reach.js          v306: forgiving Use: reachTiles() (in front, under you, the side tiles nearest first), useTarget() (the first whose prompt depends on the tile; G.target each frame for the prompt and outline), inReach() for taps; interact.js act(at) uses it; 372: draws the outline of the tile you face
-    seats.js          v305: sitting on chairs, stools, benches, sofas and armchairs (data/seats.js): seatAt(), sit(), stand(), seated() (player.js draws the seated pose); Use or walking into a seat for 0.3 s; nothing saved
+    seats.js          v305: sitting on chairs, stools, benches, sofas and armchairs (data/seats.js): seatAt(), sit(), stand(), seated() (player.js draws the seated pose); Use or walking into a seat for 0.3 s; nothing saved; 450: a seat for each farmer (seated(who), seatsTaken(), stepSeat(who, dt))
     venues.js         v98: entering buildings (the same hours and notes their doors gave), the counter that opens each dialog, and drawing and looking at every floor plan's pieces (cottages too); staff who are not villagers stand behind their counters while open
     routes.js         v76: tilePath() (weighted grid search, paths before grass; v301: extra costs for soft spots, nearest when the goal cannot be reached) and nextHop() (doors and map edges) for neighbours; v301: openNear() (an outdoor place that has become solid, or holds something to keep off, moves to the nearest open tile), OUTDOOR; 241: neighbours' own road round the farm between the village, the Wilds and the forest; v320: forgetRoutes() when the maps' ways change
     projects.js       village projects: fundProject(), funded()
@@ -805,7 +805,7 @@ One engine draws every dark and every light; no system draws its own shade.
 
 ## Who is acting (178)
 
-`me()` (core/game.js) is the farmer acting: `G.S` for you; while farmer two acts (systems/partner.js asPartner, through `actAs`), a view over `G.S` whose PLACE keys (map, x, y, dir, slot) read and write `G.P2` and whose OWN_STATS (skills, professions, energy, hp, sanity...) read and write `G.S.partner`. Every other key is the shared farm. `G.anim` is `G.P2.anim` while they act. Action code (systems/, ui/) reads and writes those keys on `me()`, never on `G.S`, so nothing is copied into your save and back. Read `G.S.<key>` for them only where you mean your own whoever acts (your bed, your hurt flash); tests/actor.test.mjs lists those reads and fails on a new one. A new per-farmer field goes in PLACE or OWN_STATS.
+`me()` (core/game.js) is the farmer acting: `G.S` for you; while farmer two acts (systems/partner.js asPartner, through `actAs`), a view over `G.S` whose PLACE keys (map, x, y, dir, slot) read and write `G.P2` and whose OWN_STATS (skills, professions, energy, hp, sanity...) read and write `G.S.partner`. Every other key is the shared farm. `G.anim` and `G.fishing` are `G.P2.anim` and `G.P2.fishing` while they act. What happens in a place rather than to whoever acts (an egg hunt, the maze shutting) runs `everyoneOn(map, fn)` (systems/partner.js): fn as each farmer on that map. Action code (systems/, ui/) reads and writes those keys on `me()`, never on `G.S`, so nothing is copied into your save and back. Read `G.S.<key>` for them only where you mean your own whoever acts (your bed, your hurt flash); tests/actor.test.mjs lists those reads and fails on a new one. A new per-farmer field goes in PLACE or OWN_STATS.
 
 ## Events (`core/events.js`)
 

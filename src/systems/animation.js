@@ -266,7 +266,7 @@ addUpdater((dt) => {
     floatText(me().x, me().y - 32, `Made: ${crafted.kit ? PLACEABLES[crafted.key]?.name : ITEMS[crafted.key]?.name || crafted.key}`, '#fff1b8', { life: 1.4, rise: 8, pop: true, stack: true });
     crafted = null;
   }
-  const mine = !!G.fishing && !G.fishing.p2;   // v134: the second farmer's cast is drawn on them (systems/partner.js)
+  const mine = !!G.fishing;   // farmer two's cast is drawn on them (systems/partner.js)
   if (mine && !fishing) playAnim('rod');   // the cast
   fishing = mine;
   if (G.shake && (G.shake.t -= dt) <= 0) G.shake = null;

@@ -3,7 +3,7 @@
 // 180a (Nuno, December 2026): the creator's interface. Tabs (Look, Clothes, You, Pet, Farm) beside a large preview
 // you turn (front, sides, back) and zoom, standing or walking; Randomise; wider palettes (data/profile.js LOOKS).
 // Every tab stays in the page (only hidden), so what you typed survives a tab change.
-import { G, me } from '../core/game.js';
+import { G, me, lookOwner } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { save } from '../core/state.js';
 import { LOOKS, PETS, NAME_MAX, DEFAULT_PROFILE, playerPal, randomLook, finishName } from '../data/profile.js';
@@ -154,7 +154,7 @@ export function openCreation(atMirror = false, partner = false) {
   salon = atMirror; p2 = partner; whose = whoseDialog();
   const P = G.S.partner;
   draft = p2 ? { ...structuredClone(DEFAULT_PROFILE), look: { ...structuredClone(P.look) }, petLook: 0 }
-    : salon ? { ...structuredClone(G.S.profile), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
+    : salon ? { ...structuredClone(G.S.profile), look: structuredClone(lookOwner().look), petLook: 0 } : { ...structuredClone(DEFAULT_PROFILE), petLook: 0 };
   if (!salon && !p2) { farmKind = NEW_FARM_LAYOUT; level = DEFAULT_DIFFICULTY; }
   tab = 'look'; facing = 0; zoom = 1; walking = false;
   if (p2) typed = P.name === PARTNER.name ? '' : P.name;

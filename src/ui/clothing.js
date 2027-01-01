@@ -2,7 +2,7 @@
 import { pictureCell, pictureGrid, clothesIcon, outfitIcon } from './picture.js';
 import { OUTFIT_SLOTS, OUTFIT_NAME_MAX, saveOutfit, wearOutfit, renameOutfit, forgetOutfit, setSeasonOutfit } from '../systems/outfits.js';
 import { SEASONS } from '../data/seasons.js';
-import { G, me } from '../core/game.js';
+import { G, me, lookOwner } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { CLOTHES, CLOTH, SLOTS, DYEABLE } from '../data/clothing.js';
@@ -67,7 +67,7 @@ export function wardrobeGrid() {
   return `<div class="cols">${Object.entries(SLOTS).map(([slot, label]) => {
     const own = Object.keys(S.wardrobe).filter((k) => CLOTHES[k]?.slot === slot), cur = S.outfit[slot] || null;
     if (!own.length) return `<section><h4 class="wslot">${label}</h4><p class="role">None yet.</p></section>`;
-    const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !S.profile?.look?.jacket) ? 'None' : 'Your own';
+    const none = slot === 'hat' ? 'No hat' : slot === 'shoes' ? 'Barefoot' : slot === 'accessory' || (slot === 'jacket' && !lookOwner()?.look?.jacket) ? 'None' : 'Your own';
     const cells = [[null, none], ...own.map((k) => [k, CLOTHES[k].name])].map(([k, name]) => pictureCell({ icon: clothesIcon(slot, k), label: `${name}${cur === k ? ' (worn)' : ''}`, attrs: `data-outfit="${slot}:${k || ''}" aria-pressed="${cur === k}"`, cls: cur === k ? 'sel' : '', tall: true }));
     return `<section><h4 class="wslot">${label}</h4>${pictureGrid(cells)}</section>`;
   }).join('')}</div>` + adornments() + outfitsPanel();
@@ -102,7 +102,7 @@ $('#mbody').addEventListener('change', (e) => {
 
 // 180e3: glasses and jewellery, part of your look: put on or taken off here at will.
 function adornments() {
-  const L = me().profile?.look || {}, g = L.glasses === true ? 'round' : L.glasses || '';
+  const L = lookOwner()?.look || {}, g = L.glasses === true ? 'round' : L.glasses || '';
   const row = (field, label, opts, cur) => `<div class="pick"><span>${label}</span>${[['', 'None'], ...opts].map(([k, n]) => `<button data-adorn="${field}:${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}</div>`;
   return `<h4 class="wslot">Glasses and jewellery</h4>${row('glasses', 'Glasses', Object.entries(GLASSES).map(([k, [n]]) => [k, n]), g)}
     ${row('earrings', 'Earrings', Object.entries(EARRINGS), L.earrings || '')}${row('necklace', 'Necklace', Object.entries(NECKLACES), L.necklace || '')}

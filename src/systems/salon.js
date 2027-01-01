@@ -1,7 +1,7 @@
 // 180i: Esme's mirror (data/salon.js). Talk to the mirror in her cottage while she is home and the new game screen's
 // look and face tabs open on your own look (ui/creation.js openSalon); keep the change for SALON.cost, once a visit,
 // or leave as you came for nothing. Style cards from festival stalls (G.S.looksOwned) open the locked hairstyles.
-import { G, me } from '../core/game.js';
+import { G, me, lookOwner } from '../core/game.js';
 import { on, emit, notify, changed } from '../core/events.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
@@ -24,12 +24,12 @@ export const sameLook = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Keep a new look from the mirror: SALON.cost, unless nothing changed (then free). A locked style needs its card.
 // Returns 'same', 'poor', 'locked' or 'done'.
 export function keepLook(S, look) {
-  const old = S.profile.look;
+  const own = lookOwner(S), old = own.look;   // 447: farmer two at the mirror keeps their own
   if (sameLook(old, look)) return 'same';
   if (look.hairStyle !== old.hairStyle && !hairOpen(look.hairStyle, S)) return 'locked';
   if (S.gold < SALON.cost) return 'poor';
   S.gold -= SALON.cost;
-  S.profile.look = structuredClone(look);
+  own.look = structuredClone(look);
   return 'done';
 }
 

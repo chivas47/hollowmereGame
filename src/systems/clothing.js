@@ -2,7 +2,7 @@
 // null for the look from the new game screen), dyes (G.S.dyes: piece key -> colour), and the stations
 // in the farmhouse: the sewing machine (weave cloth, tailor), the dye pots and mannequins.
 import { gainClothes } from './gear.js';   // v398
-import { G, mapNow, me } from '../core/game.js';
+import { G, mapNow, me, lookOwner } from '../core/game.js';
 import { buff } from './buffs.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
@@ -105,10 +105,10 @@ export function patternPiece(k, kind) {
 }
 
 // 180e3: glasses, earrings, a necklace and their colour, changed at will from the wardrobe (cosmetic, free): they are
-// part of your look (G.S.profile.look), not pieces. '' takes one off.
+// part of the acting farmer's look (core/game.js lookOwner), not pieces. '' takes one off.
 export const ADORN = { glasses: GLASSES, earrings: EARRINGS, necklace: NECKLACES, jewelColour: null };
 export function adorn(field, v) {
-  const look = me().profile?.look;
+  const look = lookOwner()?.look;
   if (!look || !(field in ADORN)) return false;
   if (v && !(field === 'jewelColour' ? LOOKS.jewelColour.includes(v) : ADORN[field][v])) return false;
   look[field] = field === 'glasses' ? v || false : v;
@@ -120,7 +120,7 @@ export function adorn(field, v) {
 export function dressMannequin(x, y) {
   const p = G.S.placed[placeKey('house', x, y)];
   if (!p) return false;
-  p.outfit = { ...G.S.outfit }; changed(); notify('The mannequin wears your outfit now.');
+  p.outfit = { ...me().outfit }; changed(); notify('The mannequin wears your outfit now.');
   return true;
 }
 

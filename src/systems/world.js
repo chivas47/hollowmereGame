@@ -132,9 +132,17 @@ export function facing() {
   return { tx: p.tx + a, ty: p.ty + b };
 }
 
-// The tile the farmer a view follows is facing.
-export function facingOf(p) {
-  if (p === G.S) return G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
+// The bed a farmer lies in (they wait in it facing it: systems/partner.js G.bed): its head tile, or null.
+export function bedOf(p) {
+  const g = MAPS[p.map].grid, { tx, ty } = facingOf(p, true);
+  if (p.map !== 'house' || g[ty]?.[tx] !== TILE.bed) return null;
+  let y = ty; while (g[y - 1]?.[tx] === TILE.bed) y--;
+  return { x: tx, y };
+}
+
+// The tile the farmer a view follows is facing (bare: by their feet alone, not the tile Use would reach).
+export function facingOf(p, bare = false) {
+  if (p === G.S && !bare) return G.target || facing();   // v306: the tile Use would reach (systems/reach.js)
   const [dx, dy] = DIRS[p.dir];
   return { tx: Math.floor(p.x / T) + dx, ty: Math.floor((p.y - 2) / T) + dy };
 }

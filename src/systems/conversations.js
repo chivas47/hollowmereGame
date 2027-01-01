@@ -2,6 +2,7 @@
 // up days later, what they notice about you, and the small saved record of your answers (G.S.talks). systems/npcs.js
 // startTalk asks these on the day's first talk; answering is npcs.js answerQuestion (it moves the hearts).
 // Pure where it can be: everything about you comes in a `you` context, so tests need no game.
+import { G } from '../core/game.js';
 import { NOTED, bearing } from '../data/personality.js';
 import { QUESTIONS, QUESTION, LATER, NOTICE, NOTICES } from '../data/conversations.js';
 import { RAIN_WEATHERS } from '../data/schedules.js';
@@ -62,6 +63,7 @@ const named = (k) => { const n = ITEMS[k]?.name.toLowerCase(); return n ? `${/^[
 // The new piece of clothing neighbour id has not remarked on yet, or null. Keeps G.S.talks.wore up to date: the
 // last outfit seen, the piece last put on and when, and who has said something about it.
 export function newPiece(S, id) {
+  if (G.partnerActing) return null;   // 447: they remember what you wear; farmer two's clothes are their own
   const w = S.talks.wore, now = S.outfit || {};
   if (!w.outfit) { w.outfit = { ...now }; return null; }   // a save from before 134h: nothing counts as new
   const put = Object.keys(now).find((k) => now[k] && now[k] !== w.outfit[k]);
