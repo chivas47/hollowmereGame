@@ -6,6 +6,7 @@ import { G, me } from '../core/game.js';
 import { notify, changed } from '../core/events.js';
 import { stickDirs, stickRun, nextInDirection } from '../core/pad.js';
 import { PAD_BUTTONS, PAD } from '../data/gamepad.js';
+import { switchSlot } from '../systems/placeables.js';
 import { act } from '../systems/interact.js';
 import { runAction, escape } from './input.js';
 import { special } from '../systems/specials.js';
@@ -129,6 +130,7 @@ function press(name, box) {
   if (name === 'back') { if (G.siting) escape(); else runAction('special'); return; }   // B stops placing a building; otherwise (v227) the weapon special
   if (name === 'menu') { openMenu(); return; }
   if (name === 'prev' || name === 'next') { const list = usableSlots(), at = Math.max(0, list.indexOf(me().slot)), n = list.length; selectSlot(list[(at + (name === 'next' ? 1 : n - 1)) % n]); return; }   // v300: and the filled item slots
+  if (name === 'seeds') { selectSlot(switchSlot()); return; }   // 441: LT switches what you hold: seeds, or what the kit places
   runAction(name);
 }
 

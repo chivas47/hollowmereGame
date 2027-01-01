@@ -23,6 +23,7 @@ import { soilOf, placedHere, playerTile, facingOf } from './world.js';
 import { placeKey, parsePlaceKey } from '../core/tilekey.js';
 import { PressKey } from '../core/controls.js';
 import { KIT_AGAIN } from '../data/hints.js';
+import { slotKind, KIT_SLOT, SEED_SLOT } from '../data/hotbar.js';
 import { TILE } from '../data/tiles.js';
 
 const CARD_ROOM = 22;   // px a machine's card needs above its point, so one at the top of the view still shows
@@ -73,6 +74,9 @@ on('world:changed', (map) => {
 
 // ---- Kit slot selection (mirrors the seed slot) ----
 const owned = (k) => G.S.kit[k] > 0;
+const choice = () => Object.keys(PLACEABLES).filter(owned).length > 1;
+// 441: the slot a controller's LT presses, again and again to switch: the kit's while you hold it with a choice in it, else the seeds'.
+export const switchSlot = () => (slotKind(me()) === 'kit' && choice() ? KIT_SLOT : SEED_SLOT);
 
 export function cycleKit() {
   const S = me(), keys = Object.keys(PLACEABLES), start = keys.indexOf(S.kitSel);
@@ -90,7 +94,7 @@ export function ensureUsefulKit() {
 export function announceKit() {
   const S = me(), n = S.kit[S.kitSel];
   if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. ${PressKey('craft')} to craft sprinklers and machines.`); return; }
-  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit.${KIT_AGAIN() && ` ${KIT_AGAIN()}`}`);
+  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit.${choice() ? ` ${KIT_AGAIN()}` : ''}`);
 }
 
 // ---- Placing and picking up ----

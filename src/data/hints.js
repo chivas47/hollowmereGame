@@ -24,8 +24,8 @@ export const HINTS = [
   { id: 'idle', when: () => true, text: 'Nothing pressing. Talk to a neighbour, try the quest board in the village, fish, or explore somewhere new. The day is yours.' },
 ];
 
-// How the kit's slot moves to your next kind; a controller has no way to (find 339), so nothing is said.
-export const KIT_AGAIN = () => (onPad() ? '' : onTouch() ? 'Tap its slot again to switch.' : `${PressKey('slot7')} again to switch.`);
+// How the kit's slot moves to your next kind (441: on a controller the button that switches seeds: systems/placeables.js switchSlot).
+export const KIT_AGAIN = () => (onPad() ? `${PressKey('seeds')} to switch.` : onTouch() ? 'Tap its slot again to switch.' : `${PressKey('slot7')} again to switch.`);
 
 // Shown after three presses of Use on the same tile that did nothing, by the tool in hand.
 export const TOOL_TIPS = {

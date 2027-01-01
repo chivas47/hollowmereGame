@@ -14,6 +14,9 @@ import { tipFacts, stillDue } from '../src/systems/tips.js';
 import { tipLow } from '../src/ui/fieldnotes.js';
 import { typeName } from '../src/data/profile.js';
 
+import { switchSlot, announceKit } from '../src/systems/placeables.js';
+import { KIT_SLOT, SEED_SLOT } from '../src/data/hotbar.js';
+
 afterEach(() => setPad(false));
 const fresh = () => { const S = newState(); S.firstWeek.arrived = true; G.S = S; return S; };
 
@@ -29,6 +32,17 @@ test('438: with a controller in hand, words name its buttons; a key or a tap bri
   assert.equal(keyHint('undo'), '', 'nothing where it has no button');
   setPad(false);
   assert.equal(keyHint('bag'), ' (I)'); assert.equal(pressKey('back'), 'press Esc'); assert.equal(pressKey('use', true), 'tap Use');
+});
+
+test('441: LT switches what the kit places while you hold it with a choice; otherwise it goes to the seeds', () => {
+  const S = fresh(), said = []; on('toast', (m) => said.push(m)); setPad(true);
+  for (const k of Object.keys(S.kit)) S.kit[k] = 0;
+  S.slot = KIT_SLOT; assert.equal(switchSlot(), SEED_SLOT, 'an empty kit');
+  S.kit.sprinkler = 1; S.kitSel = 'sprinkler'; assert.equal(switchSlot(), SEED_SLOT, 'one kind: nothing to switch');
+  announceKit(); assert.doesNotMatch(said.at(-1), /switch/, 'and it does not say so');
+  S.kit.chest = 1; assert.equal(switchSlot(), KIT_SLOT);
+  announceKit(); assert.match(said.at(-1), /Press LT to switch/);
+  S.slot = 0; assert.equal(switchSlot(), SEED_SLOT, 'with a tool in hand');
 });
 
 test('438: every controller button has a name to show', () => {
