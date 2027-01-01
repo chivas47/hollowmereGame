@@ -8,9 +8,8 @@ import { G, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { addUpdater, promptFor } from '../core/registry.js';
 import { on } from '../core/events.js';
-import { keyName, onTouch } from '../core/controls.js';
+import { keyLabel, onPad, onTouch } from '../core/controls.js';
 import { PAD_LABELS } from '../data/gamepad.js';
-import { usingPad } from './gamepad.js';
 import { slotKind } from '../data/hotbar.js';
 import { sizeOf } from '../data/maps.js';
 import { facing, tileAt } from '../systems/world.js';
@@ -60,7 +59,7 @@ function update() {
   const size = sizeOf(me().map), inside = tx >= 0 && ty >= 0 && tx < size.w && ty < size.h, on = hud.prompts && hud.mode !== 'hidden' && !G.siting;
   const text = inside && on
     ? promptFor({ tx, ty, tile: tileAt(tx, ty), mapId: me().map, item: slotKind(me()) }) : null;
-  const useKey = usingPad() ? PAD_LABELS.use : keyName('use');   // v126: the pad's A once a controller is in use
+  const useKey = keyLabel('use');   // v126: the pad's A once a controller is in use
   const [mine, theirs] = views(), where = (v, x, y) => `${figureTop(v?.map, x, y)}|${Math.floor((v?.farmer.x || 0) / T)},${Math.floor((v?.farmer.y || 0) / T)}`;   // 184a: who stands there, where you stand
   const key = text && `${text}|${tx},${ty}|${onTouch()}|${useKey}|${mine.cam},${mine.camY}|${where(mine, tx, ty)}`;
   const p2 = on && theirs ? partnerPrompt() : null, key2 = p2?.text && `${p2.text}|${p2.tx},${p2.ty}|${theirs?.cam},${theirs?.camY}|${where(theirs, p2.tx, p2.ty)}`;   // v131: the second farmer's, always A; none while a scene has the whole screen (201)
@@ -68,8 +67,8 @@ function update() {
   if (key === shown) return;
   shown = key;
   useWord(text && onTouch() ? text.split(' ')[0] : 'Use');
-  place($('#prompt'), mine, tx, ty, text && (onTouch() ? text : `<kbd>${useKey}</kbd> ${text}`));
+  place($('#prompt'), mine, tx, ty, text && (onTouch() && !onPad() ? text : `<kbd>${useKey}</kbd> ${text}`));
 }
 
 addUpdater((dt) => { wait -= dt; if (wait > 0) return; wait = 0.1; update(); });
-for (const ev of ['map:changed', 'hud:prefs', 'state:changed', 'touch:changed']) on(ev, () => { wait = 0; });
+for (const ev of ['map:changed', 'hud:prefs', 'state:changed', 'touch:changed', 'pad:changed']) on(ev, () => { wait = 0; });

@@ -227,7 +227,7 @@ export function openCreation(atMirror = false, partner = false) {
       </div>
     </div>`,
   p2 ? [['Done', keepPartner, true]]
-    : salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { size: 'frame', fit: true });
+    : salon ? [[`Keep it (${fmtGold(SALON.cost)})`, keepSalon, true], ['Leave as you came', () => { salon = false; draft = null; closeModal(); }]] : [['Start farming', finish, true]], { size: 'frame', fit: true, stays: !p2 && !salon });
   $$('#modal, #modal *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });   // keep the title in view
   cv = $('#cPreview');
   if (p2) { const was = P.name; wireLetterPad(document, 'p2name', () => typed, (v) => { typed = v; $$('[data-p2title]').forEach((h) => { h.textContent = v || was || PARTNER.name; }); }); }

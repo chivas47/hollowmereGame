@@ -507,7 +507,7 @@ src/
     bossCard.js       264: a guardian on the HUD: the panel in the goal line's place (name, health notched at its stages, on guard or open (295), hint) and its name across the field as it comes in and falls; 324: on a phone held upright the panel is in #bossTop, in the clock's place
     bossLine.js       324: lateTime() (the time from midnight, beside a boss's name) and hintLine() (each hint once a fight, over a short phone's field)
     fieldnotes.js     v287: where the goal, guide, tip and notices sit on a phone (207: phone(), homeFor(): #fieldNotes under the hotbar where there is room, else notices in #phoneNotes over the clock); see-through over your farmer; 295: stepAside(), a guardian's panel moves off you instead; 324: a guardian's panel in #bossTop and the notices in #phoneNotes while you fight, upright()
-                      Messages that name a control use keyHint(), pressKey() or PressKey() (core/controls.js, 207), never keyName(): on touch screens they name the button to tap
+                      Messages that name a control use keyHint(), pressKey() or PressKey() (core/controls.js, 207), never keyName() (438: markup uses keyLabel(); onPad() is who plays by controller): on a controller and on touch screens they name the button to tap
     workshop.js mine.js input.js (keys go through core/controls.js actionOf; v126: runAction(), escape() for the pad too) debugPanel.js
     offline.js        v121: registers sw.js and asks it for a newer version once the game has started (boot.js calls it), on coming back to the game and every half hour (202); updateWaiting(); not on itch.io, nor on localhost without ?sw
     morningUpdate.js  202: a version waiting is taken up after the morning report: saves, reloads, and titleScreen.js goes straight on (RESUME_KEY); not over a dialog or a scene, nor with a second farmer
@@ -522,6 +522,8 @@ src/
     reckoning.js      v128: the reckoning dialog after the morning report (waits for report:closed)
     motion.js         v125: the menu's Particles, Shake, Hit-stop and Motion speed buttons
     gamepad.js        v126: polls the pad: walking, actions, held A; in dialogs and the menu, focus moves and A presses; v129: a second pad steers the second farmer; v130: its A uses, LB and RB pick their slot; 180k: a full stick push holds G.keys.run
+    padfields.js      437: A on a name field or a list, in any dialog or the menu: a sheet over it with letters (letterpad.js) or choices; a new field needs nothing of its own
+    holdMark.js       438: HOLD(), "Hold B" on the button of a tip and the guide (held B works it: gamepad.js holdB)
     controls.js       v119: the menu's Controls list (click a key, press the new one) and every <kbd data-control> label
     crafting.js (craft menu, placed-object dialog) barn.js village.js (board, festival)
 tools/
@@ -830,6 +832,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `sanity:shown` | none: the Lamplighter's scene ended, the meter appears | systems/sanity.js (roadmap 138d) | systems/restore.js (teaches the broth) |
 | `special:blow` | {map, x, y, reach} a weapon special's blow | systems/specials.js (roadmap 138d) | systems/shadows.js |
 | `touch:changed` | whether by touch | core/touch.js (333) | ui/fieldnotes.js (where notes sit), ui/hudPrefs.js (the camera), ui/prompt.js |
+| `pad:changed` | whether by controller | core/controls.js setPad() (438), told by ui/gamepad.js | ui/controls.js (the keys on the menu buttons), ui/prompt.js |
 | `controls:changed` | none | core/controls.js (v119) | ui/controls.js (labels, the list), ui/hotbar.js (slot keys) |
 | `game:loaded` | none | main.js (v271: once a farm is chosen on the title screen), reset | forage, upgrades (recalc), coop (place), mine (eject) |
 | `game:reset` | none | ui/dialogs.js | renderer cache, npcs, coop, fishing |

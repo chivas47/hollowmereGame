@@ -22,7 +22,7 @@ import { HOLDS } from './placeables.js';
 import { swingAt } from './effects.js';
 import { rainWaters } from './weather.js';
 import { has } from './professions.js';
-import { keyName, onTouch } from '../core/controls.js';
+import { keyLabel, onPad, onTouch } from '../core/controls.js';
 import { an } from '../core/format.js';
 
 export const isPot = (p) => PLACEABLES[p?.kind]?.kind === 'planter';
@@ -131,4 +131,4 @@ HOLDS.gardenpot = (c, X, Y, p) => {
   if (p.crop && cropStage(p.crop) !== 'seed') drawCrop(c, X, Y - 8, p.crop);   // a seed just sown stays under the soil
 };
 
-export const potHint = () => `Face it with seeds ${onTouch() ? '' : `(${keyName('seeds')} picks them) `}to plant, then water it each day.`;
+export const potHint = () => `Face it with seeds ${onTouch() && !onPad() ? '' : `(${keyLabel('seeds')} picks them) `}to plant, then water it each day.`;

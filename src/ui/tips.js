@@ -7,13 +7,14 @@ import { openModal, closeModal } from './modal.js';
 import { phone } from './fieldnotes.js';
 import { HOTBAR } from '../data/hotbar.js';
 import { hud } from './hudPrefs.js';
+import { HOLD } from './holdMark.js';
 import { $, esc } from './dom.js';
 
 let shown = null;
 addUpdater(() => {
   const el = $('#tip'), tip = hud.mode === 'hidden' || G.tip?.read ? null : G.tip, line = phone();   // 207: one line on a phone, where the card hid most of the field
-  const html = tip && line ? `<b>${esc(tip.title)}</b><button type="button" data-tipread>Read</button><button type="button" data-tipok aria-label="Close this tip">✕</button>`
-    : tip ? `<b>${esc(tip.title)}</b><p>${esc(tip.text)}</p><button type="button" data-tipok>Got it</button>` : '';
+  const html = tip && line ? `<b>${esc(tip.title)}</b><button type="button" data-tipread>${HOLD()}Read</button><button type="button" data-tipok aria-label="Close this tip">✕</button>`
+    : tip ? `<b>${esc(tip.title)}</b><p>${esc(tip.text)}</p><button type="button" data-tipok>${HOLD()}Got it</button>` : '';
   if (html !== shown) { shown = html; el.innerHTML = html; el.hidden = !tip; el.classList.toggle('line', line); }
 });
 // v316 (roadmap 108): a tip about eating pulses the Bag button, the food's Eat button inside the Bag, and the hotbar
@@ -37,5 +38,5 @@ function pulse() {
 }
 setInterval(pulse, 200);   // a timer, not an updater: the Bag pauses the game, and the pulse must lead on inside it
 $('#tip').addEventListener('click', (e) => {
-  if (e.target.closest('[data-tipread]')) { const t = readTip(); if (t) openModal(`<h2>${esc(t.title)}</h2><p>${esc(t.text)}</p>`, [['Got it', closeModal, true]]); return; }
+  if (e.target.closest('[data-tipread]')) { const t = readTip(); if (t) openModal(`<h2>${esc(t.title)}</h2><p>${esc(t.tip.text(G.S, t.f))}</p>`, [['Got it', closeModal, true]]); return; }
   if (e.target.closest('[data-tipok]')) { e.target.blur(); dismissTip(); } });

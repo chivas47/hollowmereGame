@@ -6,7 +6,8 @@
 import { G } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { asThem } from '../systems/partner.js';
-import { $ } from './dom.js';
+import { onPad } from '../core/controls.js';
+import { $, pressedKey, refocusIn } from './dom.js';
 
 // 429: what stands still at the top of a dialog: its title and its tabs, written first in its HTML. All that follows goes
 // in .dpage, the one part that scrolls, so the frame, the title, the tabs and the buttons below are always in sight.
@@ -43,7 +44,7 @@ function cover(m, who) {
 // voice and typing stop with their words.
 const ends = [];
 export const onDialogEnd = (fn) => ends.push(fn);
-const ended = () => { for (const fn of ends) fn(); };
+const ended = (who) => { for (const fn of ends) fn(who); };   // 437: whose, as a dialog may close while its farmer is not acting
 // 422: called when a dialog closes, however it closes (its button, Esc, a controller's B, its farmer leaving), with
 // whose it was ('you' or 'p2'): for what a dialog holds only while it is up (an unfinished look, ui/creation.js).
 const closes = [];
@@ -54,9 +55,16 @@ export const onDialogClose = (fn) => closes.push(fn);
 // chest, Corvin's bench); 'frame', a menu: one size for all of them, whatever the tab holds, so nothing moves under
 // the pointer. fit: the body fills the frame and never scrolls; its content sizes itself to the room (the Gear tab).
 const SIZES = ['wide', 'frame'];
-export function openModal(html, actions, { size = 'note', fit = false } = {}) {
-  const who = acting(), m = box(who);
-  ended();
+// stays (437): only its own buttons close it, never Esc or a controller's B (ui/input.js escape): the new farm screen,
+// whose farm is not there until you say who you are.
+// 438: opened with a controller, a dialog whose main button only leaves (a shop, the bin) starts on the first thing to do
+// in it; the same dialog drawn again over itself (a purchase) keeps the button you pressed. With a mouse or a keyboard
+// it starts on its main button, as before.
+const title = (m) => m.querySelector('#mbody h2')?.textContent;
+export function openModal(html, actions, { size = 'note', fit = false, stays = false } = {}) {
+  const who = acting(), m = box(who), was = onPad() && !m.hidden && title(m), keys = was ? pressedKey() : null;
+  ended(who);
+  m.classList.toggle('stays', stays);
   for (const s of SIZES) m.querySelector('.card').classList.toggle(s, s === size);
   m.querySelector('.card').classList.toggle('fit', fit);
   const body = m.querySelector('#mbody'); body.innerHTML = html; layPage(body);   // a new page, so it starts at its top
@@ -75,13 +83,17 @@ export function openModal(html, actions, { size = 'note', fit = false } = {}) {
   if (who === 'p2' && G.dialog.you) return;   // v144: your focus stays in your dialog; their pad finds theirs
   // v400: a dialog may name where focus starts (data-autofocus: the Bag's tab, the gear screen's main hand), so a
   // controller starts inside it; otherwise its main button.
-  (m.querySelector('#mbody [data-autofocus]') || bar.querySelector('.primary') || bar.querySelector('button'))?.focus({ preventScroll: true });
+  const main = bar.querySelector('.primary') || bar.querySelector('button'), leaves = actions.find((a) => a[2]) || actions[0];
+  const todo = onPad() && leaves?.[1] === closeModal && body.querySelector('.dpage button:not(:disabled)');
+  (m.querySelector('#mbody [data-autofocus]') || todo || main)?.focus({ preventScroll: true });
+  if (keys && title(m) === was) refocusIn(keys);
+  if (onPad() && body.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
 }
 
 // Closes the dialog of whoever is acting (farmer two's B and buttons act as them).
 export function closeModal() { close(acting()); }
 function close(who) {
-  ended();
+  ended(who);
   box(who).hidden = true;
   G.dialog[who] = false;
   G.paused = !$('#menu').hidden; G.talking = null;
@@ -99,6 +111,7 @@ on('partner:left', () => {
   if (at && box('you').contains(at)) at.focus({ preventScroll: true });
 });
 
+export const dialogStays = (who) => !box(who).hidden && box(who).classList.contains('stays');   // 437
 // Whether the acting farmer's dialog is open (yours, unless farmer two is acting).
 export const modalOpen = () => !box(acting()).hidden;
 // v141: true while `who` ('you' or 'p2') has their dialog open.

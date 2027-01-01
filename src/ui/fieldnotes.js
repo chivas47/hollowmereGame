@@ -97,7 +97,18 @@ function panelAside(goal, boxes) {
 }
 
 const HUD_PANELS = ['.game > .clock', '.game > .meters', '.game > .menubar', '.game > .bottom'];   // v322: the panels that float over the field (children only: the cutscene has a .bottom bar too)
-let wait = 0;
+// 440: on a computer a tip's card moves to the foot of the field while at the top it would lie over your farmer or the
+// words for Use, and back only when the foot is the worse place, so it does not hop about as you walk. styles.css places
+// both (.tip.low); notices make room above it (--tiph).
+export const tipLow = (low, atTop, atFoot) => (low ? !atFoot || atTop : atTop && !atFoot);
+function placeTip(tip, box) {
+  const clear = ['prompt', 'prompt2'].map(byId).filter((el) => el && !el.hidden).map(rectOf).concat(box).filter(Boolean);
+  const hit = (low) => { tip.classList.toggle('low', low); const r = rectOf(tip); return clear.some((b) => overlaps(r, b)); };
+  const low = tip.classList.contains('low'), atTop = hit(false), atFoot = hit(true);
+  tip.classList.toggle('low', tipLow(low, atTop, atFoot));
+  tip.closest('.screen')?.style.setProperty('--tiph', `${tip.offsetHeight}px`);
+}
+let wait = 0, tipUp = false;
 addUpdater((dt) => {
   if ((wait -= dt) > 0 || !me() || !globalThis.document) return;
   wait = 0.1;   // ten checks a second is plenty for walking speed
@@ -108,7 +119,11 @@ addUpdater((dt) => {
   goal?.classList.toggle('dodge', over(goal, boxes));
   // 207: on a phone the guide's line and a tip's sit at the edge of the field away from you: faded, they could not be read.
   const field = phone() && byId('game')?.getBoundingClientRect(), low = !!field && !!boxes[0] && boxes[0].y + boxes[0].h / 2 < field.y + field.height * 0.5;
-  for (const id of ['guide', 'tip', 'bossLine']) byId(id)?.classList.toggle('low', low);
+  for (const id of ['guide', 'bossLine', ...(phone() ? ['tip'] : [])]) byId(id)?.classList.toggle('low', low);
+  const tip = byId('tip'), up = !!tip && !tip.hidden && !phone();
+  if (up && !tipUp) tip.classList.remove('low');   // a new card starts at the top
+  tipUp = up;
+  if (up) placeTip(tip, boxes[0]);
   mine?.classList.toggle('dodge', !!mine && !mine.classList.contains('incard') && [...mine.children].some((c) => over(c, boxes.slice(0, 1))));
   theirs?.classList.toggle('dodge', !!theirs && !theirs.classList.contains('incard') && [...theirs.children].some((c) => over(c, boxes.slice(1, 2))));
   const floating = !!globalThis.document.querySelector('.game.over');
