@@ -2,17 +2,17 @@
 // FUMAROLE; MINE.smoke: a floor type may thicken it). Once the floor is finished, a few fumaroles stand on open ground
 // far from the landing (never cutting a way off), and banks of smoke rise from them and drift with the floor's wind;
 // one that drifts off the floor rises again from a fumarole. Inside a bank you see only `vision` px round you (a grey
-// veil, under the ladders' signs, which glow through). A world updater: the smoke holds still in a cutscene.
+// veil, under the ladders' signs, which glow through). A floor clock (systems/mine.js): the smoke holds still in a cutscene.
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, retile } from '../core/events.js';
-import { addWorldUpdater, addLayer } from '../core/registry.js';
+import { addLayer } from '../core/registry.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { FUMAROLE } from '../data/climbs.js';
 import { visible } from '../render/views.js';
 import { drawVeil } from '../render/lighting.js';
 import { ramp } from '../data/lighting.js';
-import { MINE } from './mine.js';
+import { MINE, addFloorClock, onFloorGone } from './mine.js';
 import { distances, standOn } from './hollowGen.js';
 import { TILE } from '../data/tiles.js';
 
@@ -42,8 +42,8 @@ export function laySmoke(g, roll) {
   }
   retile('mine', VENTS);
 }
-on('mine:floor', ({ rng }) => { VENTS = []; BANKS = []; if (MINE.smoke) laySmoke(MAPS.mine.grid, rng); });
-for (const ev of ['map:changed', 'game:loaded']) on(ev, () => { if (mapNow() !== 'mine') { VENTS = []; BANKS = []; } });
+onFloorGone(() => { VENTS = []; BANKS = []; });
+on('mine:floor', ({ rng }) => { if (MINE.smoke) laySmoke(MAPS.mine.grid, rng); });
 
 // Whether (px, py) in world pixels lies inside a bank of smoke.
 export const inSmoke = (px, py) => BANKS.some((b) => Math.hypot(px - b.x, py - b.y) < b.r);
@@ -56,7 +56,7 @@ export function smokeTurn(dt) {
     if (b.x < -b.r || b.y < -b.r || b.x > w * T + b.r || b.y > h * T + b.r) BANKS[i] = rise();   // off the floor: it rises again
   }
 }
-addWorldUpdater((dt) => { if (!G.paused) smokeTurn(dt); });
+addFloorClock(smokeTurn);
 
 // The banks themselves, soft and grey over the floor (91), and the veil when you stand in one (94, under the signs).
 addLayer(91, (c) => {

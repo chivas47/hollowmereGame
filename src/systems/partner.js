@@ -11,7 +11,7 @@
 // v138 (item 73c): they carry their own map (G.P2.map), walk and use against it, and only follow you while
 // PARTNER.tethered (until split screen, item 73e).
 // v140 (item 73e): untethered. They take map exits and doors alone; in the mine whoever changes floor brings the
-// other along (one floor at a time, Nuno's 73a call); each morning they wake beside you.
+// other along (one floor at a time, Nuno's 73a call), and whoever comes in joins the other's floor (449, systems/mine.js); each morning they wake beside you.
 // v142 (item 73g): saved (G.S.partner): their look, picked the first time they join on a farm, where they stood
 // and their hotbar slot, so they come back there; their own bed in the farmhouse (placeBed). The day ends when
 // both are in bed (bedtime(), and their Use at a bed), moving gets either of you up again, and if they leave
@@ -168,7 +168,13 @@ export function asPartnerStats(fn) {
   return holdChanges(() => { statsOnly = true; try { return actAs(G.S, G.S.partner, fn); } finally { statsOnly = false; } });
 }
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
-export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
+export const asFarmer = (who, fn) => (who !== 'p2' ? asYou(fn) : G.P2 ? asPartner(fn) : asPartnerStats(fn));
+// 449: fn as you, in the middle of something farmer two does (their bomb reaches you too).
+function asYou(fn) {
+  if (!G.partnerActing) return fn();
+  G.partnerActing = false;
+  try { return actAs(G.S, G.S, fn); } finally { G.partnerActing = true; }
+}
 
 // 448: fn as each farmer on a map, each as themselves; how many there were.
 export function everyoneOn(map, fn) {
@@ -234,15 +240,17 @@ addUpdater((dt) => {
 
 // Your map change brings them along while tethered (theirs is handled in asPartner).
 on('map:changed', (id) => {
-  const p = G.P2;
+  const p = G.P2, laid = newFloor;
+  newFloor = false;
   if (!p) return;
   if (mover() === 'you' && PARTNER.tethered) { Object.assign(p, { map: G.S.map }, besideYou(), { dir: G.S.dir, moving: false }); return; }
-  if (id !== 'mine') return;
-  // v140: the mine holds one floor, rebuilt whenever someone enters a floor: the other farmer down there comes too.
+  if (id !== 'mine' || !laid) return;   // 449: joining the floor the other is on moves nobody else
+  // v140: the mine holds one floor, rebuilt whenever someone changes floor: the other farmer down there comes too.
   if (mover() === 'you' && p.map === 'mine') Object.assign(p, besideYou(), { moving: false });
   if (mover() === 'p2') mineTogether = true;   // you are moved once their Use is done
 });
-let mineTogether = false;
+let mineTogether = false, newFloor = false;
+on('mine:floor', () => { newFloor = true; });
 // After their Use: if they changed the mine floor while you were in the mine, you come to them.
 function afterPartner() {
   if (!mineTogether) return;

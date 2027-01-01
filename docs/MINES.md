@@ -44,6 +44,12 @@ Each stage that draws random numbers has its own seed (`floorRoll(purpose, n)`),
 - Taking a ladder: `enterMine(n + 1, zone, thatType)`.
 - **The rule:** a type with its own way down (`own`) always has one. If its pieces could not be placed, the engine opens a plain way down.
 
+## Two farmers on a floor (449)
+
+There is one floor at a time, shared. Whoever comes in while the other is down there joins their floor, at its landing, and it stays as it was; whoever takes a ladder brings the other along. The floor lasts until the last farmer leaves.
+
+A hazard must run and hurt whichever farmers are there, not only you: its clock is `addFloorClock(fn)`, it resets in `onFloorGone(fn)`, it reaches people with `everyoneOn('mine', fn)` (as each farmer, so `me()`, `hurtPlayer` and `notify` are theirs), and what it remembers of a farmer is kept for each. `tests/two-in-the-mine.test.mjs` runs each hazard with both, and with farmer two alone.
+
 ## Adding things
 
 **A tile.** Its line in `data/tiles.js` (a letter not in use, `solid` if it blocks bodies, `route` for how it stands in a mine, `under` for the ground beneath it) and its art in `render/tiles.js` (`PROP_ART`). Never add a solid mine tile without its `route`: reachability checks read it.

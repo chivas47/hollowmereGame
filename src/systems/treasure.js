@@ -7,7 +7,7 @@ import { HP_SCALE } from '../data/monsters.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addUpdater, addWorldUpdater, addEntities, addLayer } from '../core/registry.js';
+import { addInteraction, addEntities, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { ITEMS, counted } from '../data/items.js';
@@ -17,9 +17,11 @@ import { GATES } from '../data/hidden.js';
 import { BOMBS, FUSE, BLAST_RING, CHEST_SPOT, chestLoot, GEODE_LOOT, CRACK_COST } from '../data/guild.js';
 import { drawBomb, drawBlast } from '../render/sprites.js';
 import { casterOf } from './castshadows.js';
-import { MINE, breakRock, breakCrack, floorBand } from './mine.js';
+import { MINE, breakRock, breakCrack, floorBand, addFloorClock, onFloorGone } from './mine.js';
+import { asFarmer, everyoneOn } from './partner.js';
+import { mover } from './world.js';
 import { zoneOf } from '../data/zones.js';
-import { slimes, hitMonster, monstersOn } from './monsters.js';
+import { creaturesOn, hitMonster } from './monsters.js';
 import { hurtPlayer } from './health.js';
 import { giveFind, wearing, owns, describePiece, LOST } from './gear.js';
 import { dropGear } from './gearRolls.js';
@@ -31,7 +33,7 @@ import { TILE } from '../data/tiles.js';
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
 // ---- Bombs ----
-export const bombs = [];   // lit bombs on this floor: { kind, x, y (tile), t (seconds left) }
+export const bombs = [];   // lit bombs on this floor: { kind, x, y (tile), t (seconds left), who (threw it) }
 const blasts = [];         // drawn bursts: { x, y (px), radius (px), t }
 
 // Throws the selected bomb onto a tile. Returns true when it was lit.
@@ -42,13 +44,13 @@ export function throwBomb(tx, ty) {
   const t = MAPS.mine.grid[ty]?.[tx];
   if (!t || SOLID.has(t) || bombs.some((b) => b.x === tx && b.y === ty)) { notify('Throw it onto open floor.'); return false; }
   S.kit[kind]--;
-  bombs.push({ kind, x: tx, y: ty, t: FUSE });
+  bombs.push({ kind, x: tx, y: ty, t: FUSE, who: mover() });
   emit('sfx', 'place');
   changed();
   return true;
 }
 
-// A burst at a point (px): breaks rocks and hurts monsters within radius tiles, and you unless safe.
+// A burst at a point (px): breaks rocks and hurts monsters within radius tiles, and every farmer there unless safe.
 export function explode(px, py, radius, damage, safe = false) {
   if (mapNow() !== 'mine') return;
   const reach = radius * T, cx = Math.floor(px / T), cy = Math.floor(py / T), R = Math.ceil(radius);
@@ -57,28 +59,28 @@ export function explode(px, py, radius, damage, safe = false) {
     if (Math.hypot(x - cx, y - cy) <= radius && MINE.rocks[`${x},${y}`] && breakRock(x, y, true)) broke++;
     else if (Math.hypot(x - cx, y - cy) <= radius && MINE.cracks?.[`${x},${y}`]) breakCrack(x, y);   // v366: cracked walls
   }
-  if (monstersOn() === 'mine') for (const m of [...slimes]) {
+  for (const m of creaturesOn('mine')) {
     const d = Math.hypot(m.x - px, m.y - py);
     if (d <= reach + 6) hitMonster(m, damage * HP_SCALE, ((m.x - px) / (d || 1)) * 200, ((m.y - py) / (d || 1)) * 200);   // v404: on creatures' health scale; you still take the plain half below
   }
-  if (!safe && Math.hypot(me().x - px, me().y - py) <= reach + 6) hurtPlayer(damage / 2 * (G.S.read.includes('pw_blaster') ? 0.25 : 1), px, py, { type: 'fire' });   // v40: Blaster's Handbook
+  if (!safe) everyoneOn('mine', () => { if (Math.hypot(me().x - px, me().y - py) <= reach + 6) hurtPlayer(damage / 2 * (G.S.read.includes('pw_blaster') ? 0.25 : 1), px, py, { type: 'fire' }); });   // v40: Blaster's Handbook
   blasts.push({ x: px, y: py, radius: reach + 8, t: 0.4 });
   emit('sfx', 'boom');
   if (broke > 1) notify(`The blast broke ${broke} rocks.`);
 }
 
-addWorldUpdater((dt) => {   // a lit fuse waits out a cutscene
+addFloorClock((dt) => {   // a lit fuse waits out a cutscene
   for (const b of [...bombs]) {
     b.t -= dt;
     if (b.t > 0) continue;
     bombs.splice(bombs.indexOf(b), 1);
     const def = BOMBS[b.kind];
-    explode(b.x * T + 8, b.y * T + 8, def.radius, def.damage);
+    const burst = () => explode(b.x * T + 8, b.y * T + 8, def.radius, def.damage);
+    if ((b.who === 'p2' ? G.P2 : G.S)?.map === 'mine') asFarmer(b.who, burst); else burst();   // 449: what it breaks is whoever's threw it
   }
   for (const k of [...blasts]) { k.t -= dt; if (k.t <= 0) blasts.splice(blasts.indexOf(k), 1); }
 });
-on('map:changed', () => { bombs.length = 0; blasts.length = 0; });
-on('mine:floor', () => { bombs.length = 0; });
+onFloorGone(() => { bombs.length = 0; blasts.length = 0; });
 
 // v37: the blast ring (the lodge's reward for serpents): a defeated monster bursts. It never hurts you.
 on('monster:slain', ({ x, y, map }) => {

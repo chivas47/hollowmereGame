@@ -1,10 +1,11 @@
 // v380 (roadmap 121d; v378): a rune floor. `count` runes spread across the floor light as you step onto them (not
 // while you stand there) and fade after `lasts` seconds; all lit at once opens the way down by the last, with a chest.
-import { G, mapNow } from '../../core/game.js';
+import { mapNow } from '../../core/game.js';
 import { emit, changed, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, RUNE } from '../../data/floors.js';
-import { playerTile } from '../world.js';
+import { playerTile, mover } from '../world.js';
+import { everyoneOn } from '../partner.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, along, finish } from '../floorKit.js';
 
@@ -26,16 +27,15 @@ defineFloor('runes', {
   update(dt) {
     const st = state(), runes = st.runes;
     if (!runes?.length || st.done || mapNow() !== 'mine') return;
-    const g = grid(), p = playerTile(), at = `${p.tx},${p.ty}`, stepped = at !== st.on;
-    st.on = at;
-    const redraw = [];
+    const g = grid(), steps = [], redraw = [], on = (st.on ||= {});
+    everyoneOn('mine', () => { const p = playerTile(), at = `${p.tx},${p.ty}`; if (on[mover()] !== at) steps.push(at); on[mover()] = at; });   // 449: either farmer's step lights one
     for (const u of runes) {
       if (u.lit > 0 && (u.lit -= dt) <= 0) { u.lit = 0; g[u.y][u.x] = RUNE.off; redraw.push([u.x, u.y]); notify('A rune fades and goes dark.'); }
-      if (stepped && p.tx === u.x && p.ty === u.y && !u.lit) { u.lit = U.lasts; g[u.y][u.x] = RUNE.on; redraw.push([u.x, u.y]); emit('sfx', 'chime'); }
+      if (!u.lit && steps.includes(`${u.x},${u.y}`)) { st.last = u; u.lit = U.lasts; g[u.y][u.x] = RUNE.on; redraw.push([u.x, u.y]); emit('sfx', 'chime'); }
     }
     if (runes.every((u) => u.lit > 0)) {
       st.done = true;
-      const last = runes.find((u) => u.x === p.tx && u.y === p.ty) || runes[0];
+      const last = st.last || runes[0];
       finish(last.x, last.y, 'Every rune blazes at once. The floor opens onto a ladder down!');
       return;
     }

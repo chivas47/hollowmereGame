@@ -70,7 +70,7 @@ test('a creature is heard less far off, and not at all from another map or beyon
   assert.equal(sounds.length, 2);
   assert.equal(sounds[0].vol, 1); assert.ok(sounds[1].vol < 1);
   sounds.length = 0; G.S.map = 'town';
-  cry('slimeAlert', G.S.x, G.S.y);
+  cry('slimeAlert', G.S.x, G.S.y, 'mine');
   assert.equal(sounds.length, 0, 'nothing from another map');
 });
 

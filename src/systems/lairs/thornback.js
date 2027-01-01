@@ -9,13 +9,13 @@ import { shake } from '../animation.js';
 defineLair('thornback', {
   attack(F) {
     const m = F.m, M = F.D.move;
-    const n = M.rings || 1; hold(F, M.warn + 0.3 + (n - 1) * 0.6); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind }); shake(1, M.warn);
+    const n = M.rings || 1; hold(F, M.warn + 0.3 + (n - 1) * 0.6); emit('monster:windup', { x: m.x, y: m.y, map: F.map, kind: F.kind }); shake(1, M.warn);
     mark(F, { shape: { circle: [m.x, m.y, 26] }, warn: M.warn, look: 'dust' });
     const first = Math.random() * Math.PI;
     later(F, M.warn, () => volley(F, n, 0.6, (k) => {
       const turn = first + (k * Math.PI) / M.thorns;   // 264: each ring comes through the gaps of the last
-      for (let i = 0; i < M.thorns; i++) { const a = turn + (i / M.thorns) * Math.PI * 2; shots.push({ x: m.x, y: m.y - 8, vx: Math.cos(a) * M.speed, vy: Math.sin(a) * M.speed, t: M.life, dmg: m.dmg * M.dmg, color: '#8a9a4a', back: false, owner: m }); }
-      emit('monster:spit', { x: m.x, y: m.y });
+      for (let i = 0; i < M.thorns; i++) { const a = turn + (i / M.thorns) * Math.PI * 2; shots.push({ map: F.map, x: m.x, y: m.y - 8, vx: Math.cos(a) * M.speed, vy: Math.sin(a) * M.speed, t: M.life, dmg: m.dmg * M.dmg, color: '#8a9a4a', back: false, owner: m }); }
+      emit('monster:spit', { x: m.x, y: m.y, map: F.map });
     }));
   },
   update(F, dt) {   // the briar it sows as it rushes

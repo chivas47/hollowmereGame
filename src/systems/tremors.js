@@ -2,25 +2,26 @@
 // Every few seconds the cavern shakes: stones fall near you, one where you stand; a shadow grows under each for `warn`
 // seconds first. A stone that lands on you costs `hurt` of your health and throws you clear; wherever it lands it
 // becomes a rock (new ore to mine), never on a ladder, a chest, a door or the landing, and never where a creature is
-// cornered into it. Moving is the answer; standing still to mine is the gamble. Holds still in a cutscene (a world
-// updater), and stops on any floor without tremors.
-import { G, mapNow, me } from '../core/game.js';
+// cornered into it. Moving is the answer; standing still to mine is the gamble. Holds still in a cutscene (a floor
+// clock, systems/mine.js), and stops on any floor without tremors.
+import { mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
-import { on, emit, notify, retile, changed } from '../core/events.js';
-import { addWorldUpdater, addLayer } from '../core/registry.js';
+import { emit, notify, retile, changed } from '../core/events.js';
+import { addLayer } from '../core/registry.js';
 import { r } from '../render/pixel.js';
 import { MAPS } from '../data/maps.js';
 import { ROCKS } from '../data/minerals.js';
 import { zoneOf } from '../data/zones.js';
-import { MINE } from './mine.js';
+import { MINE, addFloorClock, onFloorGone } from './mine.js';
 import { playerTile, placePlayer } from './world.js';
+import { everyoneOn } from './partner.js';
 import { hurtPlayer } from './health.js';
 import { shake } from './animation.js';
 import { TILE } from '../data/tiles.js';
 
 const falling = [];   // [{ x, y, t, of }]: stones on their way down, seconds left (of: the warning's length)
 let next = null;      // seconds to the next tremor
-for (const ev of ['mine:floor', 'map:changed', 'game:loaded']) on(ev, () => { falling.length = 0; next = null; });
+onFloorGone(() => { falling.length = 0; next = null; });
 export const stonesFalling = () => falling.map((f) => ({ ...f }));
 const span = ([a, b]) => a + Math.random() * (b - a);
 
@@ -30,30 +31,38 @@ function spots(x, y, near) {
   for (let b = y - near; b <= y + near; b++) for (let a = x - near; a <= x + near; a++) if (g[b]?.[a] === TILE.caveFloor && !(a <= 4 && b <= 4)) out.push([a, b]);
   return out;
 }
-// The cavern shakes: stones start to fall, one on your tile (if it is open floor) and the rest near it.
+// The cavern shakes: stones start to fall, one on your tile (if it is open floor) and the rest near it. 449: one on each
+// farmer, and a fall round each, but two standing together share the one fall.
 export function tremor() {
-  const P = MINE.tremor, { tx, ty } = playerTile(), near = spots(tx, ty, P.near);
-  const n = Math.round(span(P.rocks)), pick = [];
-  if (MAPS.mine.grid[ty]?.[tx] === TILE.caveFloor && !(tx <= 4 && ty <= 4)) pick.push([tx, ty]);
-  while (pick.length < n && near.length) pick.push(near.splice(Math.floor(Math.random() * near.length), 1)[0]);
+  const P = MINE.tremor, pick = [], at = [];
+  everyoneOn('mine', () => {
+    const { tx, ty } = playerTile(), near = spots(tx, ty, P.near), together = at.some(([x, y]) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) <= P.near);
+    const n = together ? 0 : pick.length + Math.round(span(P.rocks));
+    at.push([tx, ty]);
+    if (MAPS.mine.grid[ty]?.[tx] === TILE.caveFloor && !(tx <= 4 && ty <= 4)) pick.push([tx, ty]);
+    while (pick.length < n && near.length) pick.push(near.splice(Math.floor(Math.random() * near.length), 1)[0]);
+  });
   for (const [x, y] of pick) if (!falling.some((f) => f.x === x && f.y === y)) falling.push({ x, y, t: P.warn, of: P.warn });
   shake(2, 0.5);   // the screen shakes (unless motion is turned down)
   emit('sfx', 'boom');
   return pick;
 }
-// A stone lands: a rock there (its ore by the floor's own rule), and you hurt and thrown clear if you stood on it.
+// A stone lands: a rock there (its ore by the floor's own rule), and whoever stood on it hurt and thrown clear.
 function land(f) {
-  const g = MAPS.mine.grid, { tx, ty } = playerTile();
+  const g = MAPS.mine.grid;
   if (g[f.y]?.[f.x] !== TILE.caveFloor) return;   // something took the tile meanwhile (a ladder opened there)
   const Z = zoneOf(MINE.zone), t = Z.rock(Math.random(), MINE.floor, false);
   g[f.y][f.x] = t; MINE.rocks[`${f.x},${f.y}`] = { hp: ROCKS[t].hp };
   retile('mine', [[f.x, f.y]]);
-  if (f.x === tx && f.y === ty) {
+  everyoneOn('mine', () => {
+    const { tx, ty } = playerTile();
+    if (f.x !== tx || f.y !== ty) return;
     hurtPlayer(Math.round(me().maxHp * MINE.tremor.hurt), f.x * T + 8, f.y * T - 8, { type: 'environmental' });
+    if (me().map !== 'mine') return;   // it knocked them out
     const clear = spots(tx, ty, 2).sort((A, B) => Math.hypot(A[0] - tx, A[1] - ty) - Math.hypot(B[0] - tx, B[1] - ty))[0];
     if (clear) placePlayer('mine', clear[0], clear[1], me().dir);
     notify('A stone crashes down on you!');
-  }
+  });
   changed();
 }
 export function tremorTurn(dt) {
@@ -62,7 +71,7 @@ export function tremorTurn(dt) {
   if (next === null) next = span(MINE.tremor.every);
   if ((next -= dt) <= 0) { next = span(MINE.tremor.every); tremor(); }
 }
-addWorldUpdater((dt) => { if (!G.paused) tremorTurn(dt); });
+addFloorClock(tremorTurn);
 
 // The warning under each falling stone, readable on any floor: a pale ring that closes in on the tile as the stone nears,
 // dust trickling down into it, and the stone itself the last moment (over the floor, under everyone: 9).

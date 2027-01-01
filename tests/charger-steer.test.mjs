@@ -94,7 +94,7 @@ test('a beetle digging down and coming up is heard, and is not counted as slain'
   const heard = [], slain = [];
   on('sfx', (s) => heard.push(s)); on('monster:slain', (e) => slain.push(e.kind));
   const m = one('beetle', 50, { bs: 'up' });
-  G.S.map = 'farm';
+  G.S.map = m.map = 'farm';
   m.cs = 'recover'; m.ct = 0.02;
   tick(0.06);
   assert.equal(m.bs, 'sink');

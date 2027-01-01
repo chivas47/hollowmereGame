@@ -88,7 +88,7 @@ const COMES = {
 const LAND = 0.55;   // how far into its coming a dropping guardian is before you see it land
 // 319: by a clock of its own, so it comes in while a scene holds the world. F: any named foe's (systems/bossScenes.js meetBoss).
 const coming = [];
-const roar = ({ m, kind, mood }) => cry(mood.cry || `${kind}Roar`, m.x, m.y);
+const roar = ({ m, kind, mood, map }) => cry(mood.cry || `${kind}Roar`, m.x, m.y, map);
 on('boss:enter', ({ F }) => {
   const { m, map, mood: L } = F, C = { t: 0, m };
   let landed = L.enter !== 'drop';
@@ -122,7 +122,7 @@ function land(F) {
 on('boss:stage', ({ F, stage }) => {
   const { m, map } = F, L = LAIRS[F.kind].mood, from = F.t;
   if (moods[map]) moods[map].flash = 1;
-  cry(`${F.kind}Roar`, m.x, m.y);
+  cry(`${F.kind}Roar`, m.x, m.y, map);
   if (onScreen(map)) {
     shake(2 + stage, 0.5); ring(m.x, m.y - 10, `rgba(${L.rgb},.9)`, 40 + stage * 12, 0.5);
     burst(m.x, m.y - 14, L.stuff, 14 + stage * 6, { speed: 80, up: 50, size: 2, life: 0.7, shrink: true });
@@ -141,7 +141,7 @@ on('monster:slain', ({ kind, x, y, map, boss, color, face }) => {
   if (!boss || !LAIRS[kind]) return;
   const L = LAIRS[kind].mood;
   falls.push({ kind, x, y, map, color, face, t: 0, scale: MONSTERS[kind].boss.scale || 1, end: L.end, stuff: L.stuff, rgb: L.rgb, done: false });
-  cry('guardianFall', x, y);
+  cry('guardianFall', x, y, map);
   if (onScreen(map)) shake(3, 0.9);
   emit('boss:card', { map, name: MONSTERS[kind].name, line: LAIRS[kind].last, fell: true });
 });

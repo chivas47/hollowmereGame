@@ -14,7 +14,7 @@ defineLair('rimehorn', {
   },
   stamp(F, f) {
     const m = F.m, M = F.D.move, spots = [[f.x, f.y]];
-    emit('monster:stomp', { x: m.x, y: m.y, kind: F.kind }); emit('sfx', 'boom'); shake(2, 0.4);
+    emit('monster:stomp', { x: m.x, y: m.y, map: F.map, kind: F.kind }); emit('sfx', 'boom'); shake(2, 0.4);
     for (let i = 0; i < 40 && spots.length < M.falls; i++) {
       const x = f.x + (Math.random() - 0.5) * 2 * M.near * T, y = f.y + (Math.random() - 0.5) * 2 * M.near * T;
       if (!solidPx(F.map, x, y) && spots.every(([a, b]) => Math.hypot(a - x, b - y) > M.r * 1.6)) spots.push([x, y]);

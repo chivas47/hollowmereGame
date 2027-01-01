@@ -3,7 +3,7 @@
 import { emit } from '../../core/events.js';
 import { T } from '../../core/constants.js';
 import { defineLair, mark, throwOpen, hold, later, nearest, inside } from '../lairKit.js';
-import { slimes, hitMonster } from '../monsters.js';
+import { creaturesOn, hitMonster } from '../monsters.js';
 import { blocked, CREATURE_BOX } from '../world.js';
 import { sizeOf } from '../../data/maps.js';
 import { shake } from '../animation.js';
@@ -21,7 +21,7 @@ function leap(F, f) {
     const m = F.m, M = F.D.move;
     m.face = f.x < m.x; m.leap = 0;   // 284: how far through it she is (render/guardianArt.js), 1 as she lies where she landed
     F.own.leap = { from: [m.x, m.y], to: [f.x, f.y], t: 0 }; hold(F, M.warn + 0.4);
-    emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
+    emit('monster:windup', { x: m.x, y: m.y, map: F.map, kind: F.kind });
     mark(F, { shape: { circle: [f.x, f.y, M.r] }, warn: M.warn, dmg: M.dmg, look: 'shadow', land() {
       shake(3, 0.25); emit('sfx', 'splash');
       mark(F, { shape: { circle: [f.x, f.y, M.slickR] }, stay: M.slick, status: 'slimed', look: 'moss' });
@@ -41,7 +41,7 @@ defineLair('mossmother', {
     emit('sfx', 'door');
     mark(F, { shape: { rect: [P.reach[0], y - P.half, P.reach[1], y + P.half] }, warn: P.gush, stay: P.flow, look: 'water', keep: true, right, land(k) {
       emit('sfx', 'splash');
-      for (const o of [...slimes]) if (o !== F.m && inside(k.shape, o)) hitMonster(o, o.hp * P.wash, right ? 160 : -160, 0);
+      for (const o of creaturesOn(F.map)) if (o !== F.m && inside(k.shape, o)) hitMonster(o, o.hp * P.wash, right ? 160 : -160, 0);
       if (inside(k.shape, F.m) && throwOpen(F, P.open)) k.to = landing(F, x, right);
     }, during(k, dt) {
       if (k.to === undefined) return;

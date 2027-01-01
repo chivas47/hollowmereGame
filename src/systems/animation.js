@@ -162,7 +162,7 @@ export function perkLift(map, x, y) {
 }
 
 // ---- combat: damage numbers, sparks, the player's hurt flash ----
-on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade }) => {
+on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade, map }) => onMap(map ?? null, () => {   // 449: on the map it was struck on
   const n = Math.max(1, Math.round(dmg));
   floatText(x + (rand() - 0.5) * 6, y - 14, crit ? `${n}!` : `${n}`, crit ? '#ffd36a' : '#fffbe8', { life: 0.7, rise: 12, pop: true, big: crit });
   const a = Math.atan2(ky || 0, kx || 0.001);
@@ -174,7 +174,7 @@ on('monster:hit', ({ x, y, dmg, crit, kx, ky, kind, color, blade }) => {
   }
   if (blade) blowMark(x, y, a, crit);
   if (crit) shake(2, 0.15);
-});
+}));
 // The mark a weapon leaves on what it strikes at (x, y), pushing along angle a: v280 a slash, two crossed and gold on a
 // critical hit; 189 by the kind of weapon (data BLOWS) and in its own colours (WEAPON_LOOK), bigger on a finisher. It
 // runs in the hands of whoever struck, so the weapon and G.anim are theirs.

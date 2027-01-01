@@ -10,7 +10,7 @@ const run = (F, x, y, dx, dy) => { let n = 0; while (n < 60 * T && !solidPx(F.ma
 defineLair('tombking', {
   attack(F) {
     const m = F.m, M = F.D.move, n = M.edicts || 1;
-    hold(F, M.cast + (n - 1) * 0.8); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
+    hold(F, M.cast + (n - 1) * 0.8); emit('monster:windup', { x: m.x, y: m.y, map: F.map, kind: F.kind });
     volley(F, n, 0.8, () => { const f = nearest(F.map, m.x, m.y); if (f) this.judge(F, f); });
   },
   judge(F, f) {

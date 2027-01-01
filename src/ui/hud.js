@@ -6,7 +6,7 @@ import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { isBirthday } from '../systems/npcs.js';
 import { weatherNow } from '../systems/weather.js';
-import { monstersOn } from '../systems/monsters.js';
+import { dangerOn } from '../systems/monsters.js';
 import { slotKind } from '../data/hotbar.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
@@ -34,10 +34,10 @@ function render() {
   meter('#health', S.hp, S.maxHp);
   $('#health').classList.toggle('low', S.hp < S.maxHp * 0.25);
   // v112: no bar that says nothing. Health shows when hurt or where monsters live, water while the can is in hand.
-  $('#health').parentElement.hidden = S.hp >= S.maxHp && monstersOn() !== S.map;
+  $('#health').parentElement.hidden = S.hp >= S.maxHp && !dangerOn(S.map);
   // v143: farmer two's health, by the same rule on their own map
   const P = S.partner;
-  $('#health2').parentElement.hidden = !G.P2 || (P.hp >= P.maxHp && monstersOn() !== G.P2.map);
+  $('#health2').parentElement.hidden = !G.P2 || (P.hp >= P.maxHp && !dangerOn(G.P2.map));
   if (G.P2) { meter('#health2', P.hp, P.maxHp); $('#health2').classList.toggle('low', P.hp < P.maxHp * 0.25); }
   $('#water').parentElement.hidden = slotKind(S) !== 'can';
   // roadmap 138a: sanity, once the nightfall scene has shown it, while it is below full or the night drain is on

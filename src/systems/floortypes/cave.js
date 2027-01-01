@@ -5,13 +5,14 @@
 // Fix (caving pockets): the safe end is the tiles at least `end - safe` steps from the landing that join up with the
 // ladder (`hold`); before, any such tile held, so a far dead-end pocket never fell and a farmer who ran into it was
 // walled in by rubble. Now everything else falls, so being caught always scrambles you towards the ladder.
-import { G, mapNow, me } from '../../core/game.js';
+import { mapNow, me } from '../../core/game.js';
 import { emit, notify, retile } from '../../core/events.js';
 import { r } from '../../render/pixel.js';
 import { FLOORS, CRACKING } from '../../data/floors.js';
 import { MINE } from '../mine.js';
 import { distances } from '../hollowGen.js';
 import { playerTile, placePlayer } from '../world.js';
+import { everyoneOn } from '../partner.js';
 import { hurtPlayer } from '../health.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, along, openExits, rewardChest, clearWay } from '../floorKit.js';
@@ -52,9 +53,13 @@ function update(dt) {
   if (!moved.length) return;
   if (!c.started) { c.started = true; emit('sfx', 'boom'); notify(C.begin); }
   retile('mine', moved);   // v381: only the tiles that fell or cracked are painted again
-  const p = playerTile();
-  if (g[p.ty]?.[p.tx] !== C.fill) return;
-  hurtPlayer(Math.round(me().maxHp * C.hurt), me().x, me().y - 20, { type: 'environmental' });   // caught: hurt, and scrambled ahead of it
+  everyoneOn('mine', () => { const p = playerTile(); if (g[p.ty]?.[p.tx] === C.fill) caught(c, g, front, safe); });   // 449: either farmer
+}
+// Caught by it: hurt, and scrambled ahead of it.
+function caught(c, g, front, safe) {
+  const C = FLOORS[MINE.type];
+  hurtPlayer(Math.round(me().maxHp * C.hurt), me().x, me().y - 20, { type: 'environmental' });
+  if (me().map !== 'mine') return;   // it knocked them out
   let best = null;   // the nearest standing tile ahead of the fall that leads on to the ladder, else the safe end
   g.forEach((row, y) => row.forEach((t, x) => {
     const s = c.steps[y][x];

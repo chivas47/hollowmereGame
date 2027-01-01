@@ -318,7 +318,7 @@ test('each morning they wake beside you wherever they were', () => {
 });
 
 test('monsters chase the nearer farmer and hurt them, not you (v143)', () => {
-  join(); placePlayer('farm', 2, 8, 'down'); spawnSlimes('farm', 1);
+  join(); placePlayer('farm', 2, 8, 'down'); slimes.length = 0; spawnSlimes('farm', 1);
   const m = slimes[0]; Object.assign(G.P2, { map: 'farm', x: m.x + 6, y: m.y });
   G.S.x = m.x - 200; G.S.partner.hp = G.S.maxHp;
   const yours = G.S.hp;

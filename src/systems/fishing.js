@@ -36,7 +36,8 @@ const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a
 const WHO = ['you', 'p2'];
 function end(who = mover()) { setLine(who, null); if (who === 'you') G.lock = false; }
 // v140: the line of whoever left comes in; 450: on a new mine floor, the other farmer's down there too (they come along).
-on('map:changed', (id) => { for (const who of WHO) if (lineOf(who) && (who === mover() || (id === 'mine' && (who === 'p2' ? G.P2 : G.S).map === 'mine'))) end(who); });
+on('map:changed', () => { if (lineOf(mover())) end(mover()); });
+on('mine:floor', () => { for (const who of WHO) if (lineOf(who) && (who === 'p2' ? G.P2 : G.S).map === 'mine') end(who); });
 on('day:start', () => WHO.forEach(end)); on('game:reset', () => WHO.forEach(end));
 
 // In winter the pond freezes: only the ice hole can be fished, and it has ice-only fish too.

@@ -16,7 +16,7 @@ import { MAPS, SOLID } from '../data/maps.js';
 import { T } from '../core/constants.js';
 import { emit, retile } from '../core/events.js';
 import { TILE } from '../data/tiles.js';
-import { slimes } from './monsters.js';
+import { creaturesOn } from './monsters.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { creatureDamage } from './difficulty.js';
 import { apply, remove, has } from './status/index.js';
@@ -99,7 +99,7 @@ export function throwOpen(F, secs) {
   Object.assign(m, { still: 0, lift: 0, cs: undefined, bs: undefined, kx: 0, ky: 0 });
   F.timers.length = 0; F.was = true;
   const dmg = Math.min(m.hp - 1, m.maxHp * CRASH);
-  if (dmg > 0) { m.hp -= dmg; m.hurt = 0.25; emit('monster:hit', { x: m.x, y: m.y, dmg, crit: false, kx: 0, ky: 0, kind: m.kind, color: m.color, blade: false }); }
+  if (dmg > 0) { m.hp -= dmg; m.hurt = 0.25; emit('monster:hit', { map: F.map, x: m.x, y: m.y, dmg, crit: false, kx: 0, ky: 0, kind: m.kind, color: m.color, blade: false }); }
   liftAll(F, (k) => !k.down && !k.keep);
   F.left = secs;
   F.opens = (F.opens || 0) + 1;
@@ -154,7 +154,7 @@ export function letDown(F, x, y) {
     if (d < L.near[0] || d > L.near[1]) continue;
     if ([-1, 0, 1].some((j) => [-1, 0, 1].some((i) => SOLID.has(g[b + j][a + i])))) continue;
     if (F.pieces.some((p) => p !== old && Math.hypot(p.x - a, p.y - b) < L.apart) || L.keep.some(([i, j]) => Math.max(Math.abs(i - a), Math.abs(j - b)) < 2)) continue;
-    if (there.some((f) => tiles(a, b, f) < L.off) || slimes.some((m) => tiles(a, b, m) < 1.5)) continue;
+    if (there.some((f) => tiles(a, b, f) < L.off) || creaturesOn(F.map).some((m) => tiles(a, b, m) < 1.5)) continue;
     spots.push([a, b]);
   }
   if (!spots.length) return null;

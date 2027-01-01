@@ -15,7 +15,7 @@ import { PIECE_GROW, SEE_THROUGH } from '../data/caveHeight.js';
 import { visible } from '../render/views.js';
 import { hasTallRock, drawTallRock, paintRock } from '../render/caveDecor.js';
 import { drawWholePiece, paintPiece } from '../render/setPieces.js';
-import { slimes, monstersOn } from './monsters.js';
+import { creaturesOn } from './monsters.js';
 import { TILE } from '../data/tiles.js';
 
 // The world px a piece covers above its own footprint: { x0, x1, y0, y1 }.
@@ -61,7 +61,7 @@ addEntities(() => {
   const v = visible(), out = [];
   for (const [x, y, t] of rocksIn(map, v, look)) out.push({ y: y * T + 13, draw: (c) => drawTallRock(c, x, y, look, t) });
   if (map.pieces?.length) {
-    const feet = [G.S, G.P2, ...(monstersOn() === id ? slimes : [])].filter((f) => f && (f.map || id) === id);
+    const feet = [G.S, G.P2, ...creaturesOn(id)].filter((f) => f && (f.map || id) === id);
     for (const p of map.pieces) {
       if (!pieceIn(p, v)) continue;
       const a = hides(p, map.grid, feet) ? SEE_THROUGH : 1;

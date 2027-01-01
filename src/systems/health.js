@@ -8,7 +8,7 @@ import { on, emit, changed } from '../core/events.js';
 import { addUpdater, worldHeld } from '../core/registry.js';
 import { CLINIC_BED, MAPS } from '../data/maps.js';
 import { SHOPS, CLINIC } from '../data/town.js';
-import { moveBox, placePlayer } from './world.js';
+import { moveBox, placePlayer, mover } from './world.js';
 import { defense } from './clothing.js';
 import { asThem, asPartnerStats } from './partner.js';
 import { fmtGold } from '../core/format.js';
@@ -29,6 +29,7 @@ const sheltered = () => G.paused || worldHeld() || G.graceT > 0;
 // goes through the status system (systems/status/combat.js) for resistances, immunity and shields. A hit brought to
 // nothing is turned aside like a block.
 export function hurtPlayer(dmg, fromX, fromY, { source = null, type = 'physical', heavy = false } = {}) {
+  if (mover() === 'p2') { hurtPartner(dmg, fromX, fromY); return; }   // 449: whoever is acting is the one hurt
   if (G.hurtT > 0 || sheltered() || G.dialog.you) return;
   if (G.block > 0) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v227: the sword's block turns any hit
   if (source && Math.random() < value('blockChance')) { G.hurtT = INVULNERABLE / 2; emit('player:blocked', { x: fromX, y: fromY }); return; }   // v402: a shield turns a creature's blow (never lava or a falling stone)

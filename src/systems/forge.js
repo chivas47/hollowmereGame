@@ -7,7 +7,7 @@ import { addWorldUpdater } from '../core/registry.js';
 import { FORGE_GEMS, FORGE_MAX, forgeCost, ENCHANT_COST, WEAPON_ENCHANTS, TOOL_ENCHANTS, ENCHANT_TOOLS, TRINKETS } from '../data/forge.js';
 import { WEAPONS } from '../data/weapons.js';
 import { gemCount, piece, trinketWorn } from './gear.js';
-import { slimes, hitMonster } from './monsters.js';
+import { creaturesOn, hitMonster } from './monsters.js';
 
 const pay = (cost) => { Object.entries(cost).forEach(([k, n]) => { G.S.bag[k] -= n; }); };
 export const canPay = (cost) => Object.entries(cost).every(([k, n]) => (G.S.bag[k] || 0) >= n);
@@ -61,7 +61,7 @@ addWorldUpdater((dt) => {
   if (!worn || S.map !== 'mine') return;
   tick += dt;
   if (worn === 'lanternmoth' && tick >= 3) { tick = 0; if (S.hp < S.maxHp) { S.hp++; changed(); } }
-  const near = (r) => slimes.map((m) => [m, Math.hypot(m.x - S.x, m.y - S.y)]).filter(([, d]) => d <= r).sort((a, b) => a[1] - b[1]).map(([m]) => m);
+  const near = (r) => creaturesOn('mine').map((m) => [m, Math.hypot(m.x - S.x, m.y - S.y)]).filter(([, d]) => d <= r).sort((a, b) => a[1] - b[1]).map(([m]) => m);
   if (worn === 'frostrod' && tick >= 6) { tick = 0; const m = near(80)[0]; if (m) applyStatus(m, 'frozen', { source: 'frostrod' }); }   // v396: a status, its 2 s in data/statuses.js
   if (worn === 'toad' && tick >= 10) {
     tick = 0;

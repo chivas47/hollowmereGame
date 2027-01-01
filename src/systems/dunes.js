@@ -15,7 +15,7 @@ import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 
 import { STAIR } from '../data/sunstair.js';
 import { ITEMS, amounts } from '../data/items.js';
 import { placePlayer, useEnergy, rewrite } from './world.js';
-import { slimes, monstersOn } from './monsters.js';
+import { creaturesOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
 import { swingAt } from './effects.js';
 import { addItem } from './quality.js';
@@ -103,7 +103,7 @@ function out({ kinds, n }) {
 const dark = () => G.S.time >= D.night.from;
 on('map:changed', (id) => {
   if (!G.S?.dunes || ![OUT, IN].includes(id)) { if (run.t) reset(); return; }
-  if (monstersOn() === id && slimes.length) return;   // the other farmer is already out here
+  if (creaturesOn(id).length) return;   // the other farmer is already out here
   const was = run.rested;
   reset(); run.rested = was;
   if (id !== OUT) return;
@@ -114,7 +114,7 @@ on('map:changed', (id) => {
 // The coach's end is safe: what follows you in stops at its edge.
 function keepOut() {
   const [, , x1, y1] = D.settled, X = (x1 + 1) * T, Y = (y1 + 1) * T;
-  for (const m of slimes) if (m.x < X && m.y < Y) { if (X - m.x < Y - m.y) m.x = X + 1; else m.y = Y + 4; }
+  for (const m of creaturesOn(OUT)) if (m.x < X && m.y < Y) { if (X - m.x < Y - m.y) m.x = X + 1; else m.y = Y + 4; }
 }
 
 // ---- fights: waves that rise in a place, then done() ----

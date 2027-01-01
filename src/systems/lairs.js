@@ -11,7 +11,7 @@ import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { MONSTERS, CHARGE, noticeOf } from '../data/monsters.js';
 import { LAIRS, BACK, ENTER, TURN, atStage } from '../data/lairs.js';
-import { slimes, untouchable } from './monsters.js';
+import { slimes, creaturesOn, untouchable } from './monsters.js';
 import { occupied } from './world.js';
 import { apply, has } from './status/index.js';
 import { burst } from './animation.js';
@@ -78,7 +78,7 @@ addWorldUpdater((dt) => {
       if (p.drop > 0) p.drop = Math.max(0, p.drop - dt);
       if (p.rest > 0 && !(p.rest = Math.max(0, p.rest - dt)) && F.D.piece.loose) takePiece(F.map, F.pieces, p);   // 355: one that comes and goes is gone once used
     }
-    if (open && (F.left -= dt) > 0 && F.D.piece.binds) for (const o of slimes) if (o !== m && !has(o, 'lairopen')) apply(o, 'lairopen', { duration: F.left, source: 'lair' });   // 264: what holds it holds the creatures it called, and any it calls meanwhile
+    if (open && (F.left -= dt) > 0 && F.D.piece.binds) for (const o of creaturesOn(F.map)) if (o !== m && !has(o, 'lairopen')) apply(o, 'lairopen', { duration: F.left, source: 'lair' });   // 264: what holds it holds the creatures it called, and any it calls meanwhile
     if (F.was && !open) {   // 264: some reel a moment before they are on their guard for good: time to get clear
       F.was = false; impl.closed?.(F);
       if (F.D.piece.reel) hold(F, F.D.piece.reel);
@@ -98,7 +98,7 @@ addWorldUpdater((dt) => {
   runMarks(dt);
 });
 on('boss:enter', ({ F }) => { F.came = true; });
-on('monster:bump', ({ x, y }) => { for (const F of fights) if (Math.hypot(F.m.x - x, F.m.y - y) < 1) lairOf(F.kind).bump?.(F, { x, y }); });
+on('monster:bump', ({ x, y, map }) => { for (const F of fights) if (F.map === map && Math.hypot(F.m.x - x, F.m.y - y) < 1) lairOf(F.kind).bump?.(F, { x, y }); });
 on('monster:slain', (ev) => { for (const F of fights) if (F.map === ev.map && slimes.includes(F.m)) lairOf(F.kind).slain?.(F, ev); });
 on('boss:open', ({ x, y }) => { emit('sfx', 'crit'); if (fights.length) burst(x, y - 14, ['#ffe08a', '#fff6d8'], 16, { speed: 70, up: 45, size: 2, life: 0.5, shrink: true }); });
 

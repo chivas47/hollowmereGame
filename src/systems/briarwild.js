@@ -13,7 +13,7 @@ import { MAPS } from '../data/maps.js';
 import { CHEST, CHEST_OPEN } from '../data/duskmarch.js';
 import { BRIARWILD as B, ROOTS, ROOT_KEYS, BRIAR, ROOT, ROOT_CUT, NEST, TUSSOCK, FIRE, FIRE_LIT, RHYME, within, gapAt } from '../data/briarwild.js';
 import { placePlayer, rewrite } from './world.js';
-import { spawnBoss, slimes, riseOn, monstersOn } from './monsters.js';
+import { spawnBoss, slimes, riseOn, creaturesOn } from './monsters.js';
 import { raise, alive, tileOf, claim } from './catacombs.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
@@ -55,11 +55,11 @@ riseOn(ID, grow);   // what the Thornback calls is as tough as the rest
 const pick = (list) => { let t = Math.random() * list.reduce((a, [, w]) => a + w, 0); for (const [k, w] of list) if ((t -= w) < 0) return k; return list[0][0]; };
 function populate() {
   const [px, py] = tileOf(), far = GROUND.filter(([x, y]) => Math.hypot(x - px, y - py) >= B.wild.away), n = B.wild.n[0] + Math.floor(Math.random() * (B.wild.n[1] - B.wild.n[0] + 1));
-  while (slimes.length < n || monstersOn() !== ID) grow(ID, [[pick(B.wild.kinds), ...far[Math.floor(Math.random() * far.length)]]]);
+  while (creaturesOn(ID).length < n) grow(ID, [[pick(B.wild.kinds), ...far[Math.floor(Math.random() * far.length)]]]);
 }
 on('map:changed', (id) => {
   if (!G.S?.dusk?.briar || (id !== ID && !run.t)) return;
-  if (id === ID && monstersOn() === ID && slimes.length) return;   // the other farmer is already in here
+  if (id === ID && creaturesOn(ID).length) return;   // the other farmer is already in here
   if (id !== ID && [G.S, G.P2].some((f) => f?.map === ID)) return;
   reset(); setBriar();
   if (id === ID) populate();
@@ -153,7 +153,7 @@ function leave(side) {
     run.step = 0;
     placePlayer(ID, U.outside.x, U.outside.y, 'right'); emit('sfx', 'rustle');
     notify('The path bends, and bends again, and lets you out where you came in.');
-    if (slimes.length < 18) grow(ID, Array.from({ length: U.wrong }, (_, i) => ['bristle', U.outside.x + 1, U.outside.y + (i ? 3 : -3)]));
+    if (creaturesOn(ID).length < 18) grow(ID, Array.from({ length: U.wrong }, (_, i) => ['bristle', U.outside.x + 1, U.outside.y + (i ? 3 : -3)]));
     return;
   }
   run.step++;
@@ -204,7 +204,7 @@ addWorldUpdater((dt) => {
     const live = B.combs.nests.filter((n, i) => run.nests[i] > 0 && Math.hypot(n[0] - x, n[1] - y) <= B.combs.near);
     if (live.length && run.swarm <= 0) {
       run.swarm = B.combs.every;
-      if (slimes.filter((m) => m.kind === 'wasp').length < B.combs.cap) { const [nx, ny] = live[Math.floor(Math.random() * live.length)]; grow(ID, [['wasp', nx, ny + 1]]); }
+      if (creaturesOn(ID).filter((m) => m.kind === 'wasp').length < B.combs.cap) { const [nx, ny] = live[Math.floor(Math.random() * live.length)]; grow(ID, [['wasp', nx, ny + 1]]); }
     }
   }
   if (!cut('turn')) {

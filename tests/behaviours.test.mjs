@@ -198,7 +198,7 @@ test('it glows, then spits a glob that hurts you', () => {
 test('the sword\'s block sends a glob back into the spitter', () => {
   const m = spitter(70), hp = m.hp;
   m.st = 99;
-  shots.push({ x: G.S.x + 20, y: G.S.y - 6, vx: -SHOOT.speed, vy: 0, t: SHOOT.life, dmg: 10, color: '#fff', back: false });
+  shots.push({ map: 'farm', x: G.S.x + 20, y: G.S.y - 6, vx: -SHOOT.speed, vy: 0, t: SHOOT.life, dmg: 10, color: '#fff', back: false });
   G.block = 5;
   tick(0.4);
   G.block = 0;
@@ -213,7 +213,7 @@ test('a glob stops at a wall', () => {
   let wall = null;
   for (let y = 2; y < g.length - 2 && !wall; y++) for (let x = 2; x < g[0].length - 2; x++) if (SOLID.has(g[y][x]) && !SOLID.has(g[y][x - 1])) { wall = [x, y]; break; }
   one('spitter', 300); shots.length = 0;
-  shots.push({ x: (wall[0] - 1) * T + 8, y: wall[1] * T + 8, vx: SHOOT.speed, vy: 0, t: SHOOT.life, dmg: 10, color: '#fff', back: false });
+  shots.push({ map: 'farm', x: (wall[0] - 1) * T + 8, y: wall[1] * T + 8, vx: SHOOT.speed, vy: 0, t: SHOOT.life, dmg: 10, color: '#fff', back: false });
   tick(0.3);
   assert.equal(shots.length, 0);
 });
