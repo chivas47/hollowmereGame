@@ -6,8 +6,8 @@ import { drawFurnitureIcon, drawTap, drawDebris } from './sprites.js';
 import { FURNITURE } from '../data/furniture.js';
 import { drawPlaced, drawFruitTree, drawFence, drawGate, drawFloor, drawAlder } from './sprites.js';
 import { PLACED_SIZES } from '../data/placedSizes.js';
-import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET } from '../data/sprites.js';
-import { ready, sheet, tinted } from './sheets.js';
+import { PLACED_SHEET, TOOLS_SHEET, PACKET_SHEET, WEAPONS_SHEET, GEAR_SHEET, ITEMS_SHEET } from '../data/sprites.js';
+import { ready, sheet, tinted, frame } from './sheets.js';
 import { drawStatueIcon, statuesReady, STATUE_ICON } from './statues.js';
 
 function rodPole(g) {
@@ -52,6 +52,8 @@ export function iconSize(kind, sel) {
   if (PLACEABLES[sel]?.boss) return statuesReady() ? STATUE_ICON : 16;
   return PLACED_SIZES[sel] && ready(PLACED_SHEET.sheet) ? Math.min(32, Math.max(16, PLACED_SIZES[sel][1] + (PLACED_SIZES[sel][1] & 1))) : 16;   // 300: what is placed fills its icon
 }
+// 430: where items.png holds a kit thing that has no picture on placed.png, or -1.
+export const kitPicture = (key) => ITEMS_SHEET.order.indexOf(`kit_${key}`);
 // 371: a seed packet with its crop on it is drawn from the crop's own icon (render/itemIcons.js, which imports this file).
 let drawPacket = () => null;
 export const packetsFrom = (fn) => { drawPacket = fn; };
@@ -67,7 +69,8 @@ export function drawIcon(g, kind, sel) {
   if (ti >= 0 && ready(TOOLS_SHEET.sheet)) return g.drawImage(sheet(TOOLS_SHEET.sheet).img, ti * 16, Math.min(TOOLS_SHEET.tiers - 1, +sel || 0) * 16, 16, 16, 0, 0, 16, 16);   // v411: sel is a tool's tier (toolTier)
   if (TOOL_ICONS[kind]) return TOOL_ICONS[kind](g);
   if (kind === 'kit') {
-    const d = PLACEABLES[sel];
+    const d = PLACEABLES[sel], own = kitPicture(sel);
+    if (own >= 0 && ready(ITEMS_SHEET.sheet)) { frame(g, sheet(ITEMS_SHEET.sheet).img, own % ITEMS_SHEET.per, ITEMS_SHEET.size, 0, 0, Math.floor(own / ITEMS_SHEET.per)); return; }
     if (d?.kind === 'tree') return drawFruitTree(g, 0, 2, sel, 1, 0, 'Summer');
     if (d?.kind === 'fence') return drawFence(g, 0, 0, d.color, [false, true, false, true]);
     if (d?.kind === 'gate') return drawGate(g, 0, 0, false, true);

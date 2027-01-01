@@ -17,17 +17,14 @@ import { GEODES, crackGeode } from '../systems/treasure.js';
 import { CRACK_COST } from '../data/guild.js';
 import { SHOPS } from '../data/town.js';
 import { openModal, closeModal } from './modal.js';
-import { shopRow, itemIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
+import { shopRow, recipeCard, needsOf, itemIcon, kitIcon, toolIcon, siteIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
 import { $, esc } from './dom.js';
 import { PressKey } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
 
-const needsText = (needs) => Object.entries(needs || {})
-  .map(([k, n]) => `${counted(k, n)} (you have ${G.S.bag[k]})`).join(', ');
-
-const offer = (title, detail, attr, cost, needs) => `
-  <div class="shoprow"><div><b>${title}</b><span>${detail}${needs ? `<br>Needs ${needsText(needs)}` : ''}</span></div>
-  <div class="btns">${attr ? `<button ${attr} ${affordable(cost, needs) ? '' : 'disabled'}>Buy</button>` : ''}</div></div>`;
+// What Corvin or Bram makes: its picture, what it takes as chips, its price and its button; no cost: one already ordered.
+const offer = (icon, title, detail, attr = '', cost = null, needs = {}, word = 'Buy') => recipeCard({ icon, title, detail, cls: 'works', price: cost, needs: attr ? needsOf(needs) : [],
+  btns: attr ? `<button ${attr} ${affordable(cost, needs) ? '' : 'disabled'}>${word}</button>` : '' });
 
 let cracked = '';   // what the last geode held, shown once
 let shop = 'smithy';   // the dialog open: 'smithy' (tools, geodes, coal) or 'carpenter' (house, buildings, materials)
@@ -38,40 +35,40 @@ function workbench(kind = shop) {
   const rows = Object.keys(UPGRADES).filter((k) => (k === 'house') === (kind === 'carpenter')).map((k) => {
     const next = nextTier(k);
     return next
-      ? offer(next.label, `${next.desc} ${fmtGold(next.cost)}`, `data-upgrade="${k}"`, next.cost, next.needs)
+      ? offer(k === 'house' ? siteIcon('house') : toolIcon(k, (S.upgrades[k] || 0) + 1), next.label, next.desc, `data-upgrade="${k}"`, next.cost, next.needs)
       : done(tier(S, k).label);
   }).join('');
   const coop = S.built.coop === true ? ''   // its upgrade row, or its last level below, speaks for it
-    : S.built.coop === 'pending' ? offer('Chicken coop', 'Bram builds it tonight')
-      : offer('Chicken coop', `${COOP.desc} ${fmtGold(COOP.cost)}`, 'data-upgrade="coop"', COOP.cost, COOP.needs);
+    : S.built.coop === 'pending' ? offer(siteIcon('coop'), 'Chicken coop', 'Bram builds it tonight.')
+      : offer(siteIcon('coop'), 'Chicken coop', COOP.desc, 'data-upgrade="coop"', COOP.cost, COOP.needs);
   const barn = S.built.barn === true ? ''
-    : S.built.barn === 'pending' ? offer('Barn', 'Bram builds it tonight')
-      : offer('Barn', `${BARN.desc} ${fmtGold(BARN.cost)}`, 'data-upgrade="barn"', BARN.cost, BARN.needs);
+    : S.built.barn === 'pending' ? offer(siteIcon('barn'), 'Barn', 'Bram builds it tonight.')
+      : offer(siteIcon('barn'), 'Barn', BARN.desc, 'data-upgrade="barn"', BARN.cost, BARN.needs);
   const gh = S.built.greenhouse === true ? done('Greenhouse')
-    : S.built.greenhouse === 'pending' ? offer('Greenhouse', 'Bram builds it tonight')
-      : offer('Greenhouse', `${GREENHOUSE.desc} ${fmtGold(GREENHOUSE.cost)}`, 'data-upgrade="greenhouse"', GREENHOUSE.cost, GREENHOUSE.needs);
+    : S.built.greenhouse === 'pending' ? offer(siteIcon('greenhouse'), 'Greenhouse', 'Bram builds it tonight.')
+      : offer(siteIcon('greenhouse'), 'Greenhouse', GREENHOUSE.desc, 'data-upgrade="greenhouse"', GREENHOUSE.cost, GREENHOUSE.needs);
   const st = S.built.stable === true ? done('Stable')
-    : S.built.stable === 'pending' ? offer('Stable', 'Bram builds it tonight')
-      : offer('Stable', `${STABLE.desc} ${fmtGold(STABLE.cost)}`, 'data-upgrade="stable"', STABLE.cost, STABLE.needs);
+    : S.built.stable === 'pending' ? offer(siteIcon('stable'), 'Stable', 'Bram builds it tonight.')
+      : offer(siteIcon('stable'), 'Stable', STABLE.desc, 'data-upgrade="stable"', STABLE.cost, STABLE.needs);
   // v28: big and deluxe coop and barn, once the building stands.
   const ups = Object.entries(HOMES).map(([home, H]) => {
     if (S.built[H.place] !== true) return '';
     const next = nextLevel(home);
-    if (S.levelUp[home]) return offer(next.label, 'Bram builds it tonight');
+    if (S.levelUp[home]) return offer(siteIcon(H.place), next.label, 'Bram builds it tonight.');
     if (!next) return done(H.def.levels[level(home)].label);
-    return offer(next.label, `${next.desc} ${fmtGold(next.cost)}`, `data-level="${home}"`, next.cost, next.needs);
+    return offer(siteIcon(H.place), next.label, next.desc, `data-level="${home}"`, next.cost, next.needs);
   }).join('');
   // v30: buildings you place yourself, and moving any building that stands.
   const placedRows = Object.entries(SITES).filter(([, s]) => s.placed).map(([k, s]) => {
     const st = S.built[k];
-    if (st === 'pending') return offer(s.name, 'Bram builds it tonight');
+    if (st === 'pending') return offer(siteIcon(k), s.name, 'Bram builds it tonight.');
     if (st === true) return done(s.name);
-    return `<div class="shoprow"><div><b>${s.name}</b><span>${s.def.desc} ${fmtGold(s.def.cost)}. You choose the spot (${s.def.footprint.w} by ${s.def.footprint.h} tiles).${Object.keys(s.def.needs).length ? `<br>Needs ${needsText(s.def.needs)}` : ''}</span></div><div class="btns"><button data-site="new:${k}" ${affordable(s.def.cost, s.def.needs) ? '' : 'disabled'}>Choose a spot</button></div></div>`;
+    return offer(siteIcon(k), s.name, `${s.def.desc} You choose the spot (${s.def.footprint.w} by ${s.def.footprint.h} tiles).`, `data-site="new:${k}"`, s.def.cost, s.def.needs, 'Choose a spot');
   }).join('');
   const movable = Object.entries(SITES).filter(([k]) => S.built[k] === true);
   const moveRow = movable.length ? `<div class="shoprow"><div><b>Move a building</b><span>Free. Choose the new spot on the farm; animals and the horse come along.</span></div><div class="btns">${movable.map(([k, s]) => `<button data-site="move:${k}">${s.name}</button>`).join('')}</div></div>` : '';
   const renos = Object.entries(RENOVATIONS).map(([k, r]) => (S.house.renos.includes(k) ? done(r.name)
-    : offer(r.name, `${r.desc} ${fmtGold(r.cost)}`, `data-reno="${k}"`, r.cost))).join('');
+    : offer(kitIcon(r.piece), r.name, r.desc, `data-reno="${k}"`, r.cost))).join('');
   const mats = Object.entries(MATERIAL_COST).map(([k, c]) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `Each. You have ${S.bag[k] || 0}.`, price: c,   // 125b
     btns: [10, 50].map((n) => `<button data-mat="${k}:${n}" ${S.gold < c * n ? 'disabled' : ''}>Buy ${n}</button>`).join('') })).join('');
   // v37: Bram cracks geodes open.
@@ -94,7 +91,7 @@ export function herdRows(home) {
   const rows = list.length
     ? list.map((a) => { const k = kindOf(a), def = H.def.animals[k]; return pictureRow({ icon: animalIcon(k), title: esc(a.name), cls: 'animal-row beastrow',   // 125e: each animal's picture
       sub: `${def.name}, ${TEMPERAMENTS[temperOf(a)].name.toLowerCase()} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,
-      right: a.pet === S.day ? chip('Petted today', 'good') : chip('Wants a pet', 'warn') }); }).join('')
+      right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') }); }).join('')
     : '<p class="role">No animals yet.</p>';
   const buy = Object.entries(H.def.animals).filter(([, d]) => !d.hatched).map(([k, d]) => {
     const why = noRoom(k);

@@ -15,8 +15,8 @@ export const CHALLENGES = {
 // growth tonic) for 1 gem each lot... scaled to our lots; a cask (ours: gem copier) 15; magic bait (ours: 30 bait) 5;
 // a hat of his own 25.
 export const MOON_SHOP = [
-  { key: 'booster3', label: '10 Heirloom booster', kit: { booster3: 10 }, gems: 2 },
-  { key: 'tonic2', label: '10 Strong growth tonic', kit: { tonic2: 10 }, gems: 2 },
+  { key: 'booster3', label: '10 Heirloom boosters', kit: { booster3: 10 }, gems: 2 },
+  { key: 'tonic2', label: '10 Strong growth tonics', kit: { tonic2: 10 }, gems: 2 },
   { key: 'bait', label: '30 Bait', bag: { bait: 30 }, gems: 5 },
   { key: 'greatbomb', label: '10 Great bombs', kit: { greatbomb: 10 }, gems: 5 },
   { key: 'gemcopier', label: 'Gem copier', kit: { gemcopier: 1 }, gems: 15 },

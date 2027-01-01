@@ -17,7 +17,8 @@ import { pending } from '../systems/professions.js';
 import { edible, eat, energyOf } from '../systems/cooking.js';
 import { weapon } from '../systems/gear.js';
 import { equipmentHTML, mountEquipment } from './equipment.js';
-import { pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel, itemIcon, seedIcon, kitIcon, fishIcon, toolIcon, skillIcon, glyph, pieceIconURL } from './picture.js';
+import { pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel, itemIcon, seedIcon, kitIcon, toolIcon, skillIcon, glyph, pieceIconURL } from './picture.js';
+import { fishLog } from './fishLog.js';
 import { wardrobeGrid } from './clothing.js';
 import { mainUid } from '../systems/gear.js';
 import { BOOKS } from '../data/books.js';
@@ -98,14 +99,7 @@ function otherTab(tab) {
       + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
   }
   if (tab === 'wardrobe') return `<h3>Wardrobe <span class="role">sew clothes at a sewing machine</span></h3>${G.partnerActing && G.P2 ? '<div class="btns"><button data-p2look>Name and look</button></div>' : ''}${wardrobeGrid()}`;   // v334: farmer two renames
-  if (tab === 'fish') {
-    const known = Object.keys(FISH).filter((k) => S.fishLog[k]).length;
-    const hint = (f) => (f.legendary ? `legendary: ${f.seasons[0]}${f.ice ? ', ice hole' : ''}${f.rain ? ', in rain' : ''}, fishing level ${f.level}` : f.spot === 'pot' ? 'a crab pot' : f.spot === 'ice' ? 'winter, ice hole' : f.seasons.length === 4 ? 'all year' : f.seasons.join(', '));
-    const cells = Object.entries(FISH).map(([k, f]) => (S.fishLog[k]
-      ? pictureCell({ icon: fishIcon(k), label: `${f.name}: ${S.fishLog[k]} caught, ${hint(f)}`, count: S.fishLog[k], attrs: 'data-fish' })
-      : pictureCell({ icon: fishIcon(k, false), label: `Not caught yet: ${hint(f)}`, cls: 'unknown', attrs: 'data-fish' })));
-    return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}; dark ones are still to catch</span></h3><p class="fishsay" role="status">Pick a fish for its season or spot.</p>${pictureGrid(cells)}`;   // 213: hover alone left touch screens out
-  }
+  if (tab === 'fish') return fishLog();   // 431: the Journal's too
   return equipmentHTML();   // the Gear tab: the equipment screen alone, sized to the frame (325)
 }
 
@@ -219,7 +213,7 @@ function placeSide() {
 
 function bag() {
   const pr = G.S.profile;   // 325: on the Skills tab, so the tabs stand in one place and every tab has the room
-  const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
+  const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${G.S.pet ? `${esc(G.S.pet.name)} the ${G.S.pet.kind}` : `${PETS[pr.pet].toLowerCase()}, waiting to move in`}.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
   const sc = pageScroll(), same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2><div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${who}${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { size: 'frame', fit: V.tab === 'gear' });
@@ -264,8 +258,6 @@ $('#mbody').addEventListener('change', (e) => {
 $('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-p2look]')) { emit('ui:partnerLook'); return; }   // v334 (roadmap 116c): their own name and look
   const t = e.target.closest('[data-bagtab]'); if (t) { V.tab = t.dataset.bagtab; bag(); return; }
-  const fish = e.target.closest('[data-fish]');   // 213: what the cell's hover says, for touch, keys and controllers
-  if (fish) { $('#mbody .fishsay').textContent = fish.title; return; }
   const it = e.target.closest('[data-bagitem]');
   if (it) { V.sel = V.sel === it.dataset.bagitem && !V.cmp ? null : it.dataset.bagitem; bag(); $(`#mbody [data-bagitem="${CSS.escape(it.dataset.bagitem)}"]`)?.scrollIntoView({ block: 'nearest' }); return; }   // v235: the detail is in view beside or under the grid; the cell stays in view
   const c = e.target.closest('[data-bagcat]'); if (c) { V.cat = c.dataset.bagcat; bag(); return; }

@@ -1,10 +1,10 @@
 // v68: the museum's donation dialog (ui:museum) and the journal (J, ui:journal): collections, secret notes,
 // achievements and completion (systems/museum.js).
-import { tabLabel, pictureRow, pictureCell, pictureGrid, itemIcon, itemSilhouette, fishIcon, glyph, bar, chip } from './picture.js';
+import { tabLabel, pictureRow, pictureCell, pictureGrid, itemIcon, itemSilhouette, glyph, bar, chip } from './picture.js';
+import { fishLog } from './fishLog.js';
 import { G, me } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
-import { FISH } from '../data/fish.js';
 import { SHOPS } from '../data/town.js';
 import { ARTIFACTS, MUSEUM_ITEMS, MUSEUM_MINERALS, NOTES, ACHIEVEMENTS } from '../data/museum.js';
 import { MILESTONES } from '../data/valley.js';   // 143
@@ -43,17 +43,14 @@ function journal(tab = TABS[0][0]) {
     // 125d: every piece as a picture, the ones still to find as dark silhouettes (Nuno)
     const part = (keys, what) => { const left = keys.filter((k) => !M.donated.includes(k)).length;
       return pictureGrid(keys.map((k) => (M.donated.includes(k) ? pictureCell({ icon: itemIcon(k), label: ITEMS[k].name, attrs: 'tabindex="-1"' })
-        : pictureCell({ icon: itemSilhouette(k), label: 'Not found yet', cls: 'none', attrs: 'tabindex="-1"' }))))
+        : pictureCell({ icon: itemSilhouette(k), label: 'Not found yet', cls: 'unknown', attrs: 'tabindex="-1"' }))))
         + (left ? `<p class="role">${left} ${what} still to find.</p>` : `<p class="role">All ${keys.length} donated.</p>`); };
     // 144: the valley's history: each era with its finds' stories as they come in, and the era's page once complete
     const eras = ERAS.map((e) => { const got = e.items.filter((k) => M.donated.includes(k));
       return `<h4>${e.name} <span class="role">(${got.length} of ${e.items.length})</span></h4>${got.length === e.items.length ? `<p>${e.page}</p>` : ''}${got.map((k) => `<p class="role"><b>${ITEMS[k].name}.</b> ${LORE[k]}</p>`).join('')}`; }).join('');
     body = `<p>Donated ${M.donated.length} of ${MUSEUM_ITEMS.length}.</p><h3>Artifacts</h3>${part(Object.keys(ARTIFACTS), 'artifacts')}<h3>The valley's history</h3>${eras}<h3>Minerals</h3>${part(MUSEUM_MINERALS, 'minerals')}`;
   } else if (tab === 'fish') {
-    const kinds = Object.keys(FISH), left = kinds.length - st.fish;
-    body = `<p>Caught ${st.fish} of ${kinds.length} kinds.</p>${pictureGrid(kinds.map((k) => (S.fishLog[k] > 0   // 125d: a grid; not caught: a silhouette
-      ? pictureCell({ icon: fishIcon(k), label: ITEMS[k].name, count: S.fishLog[k], attrs: 'tabindex="-1"' })
-      : pictureCell({ icon: fishIcon(k, false), label: 'Not caught yet', cls: 'none', attrs: 'tabindex="-1"' }))))}${left ? `<p class="role">${left} kinds still to catch.</p>` : ''}`;
+    body = fishLog();   // 431: the Bag's too
   } else if (tab === 'notes') {
     const found = NOTES.filter((n) => M.notes.includes(n.id));
     body = `<p>Found ${found.length} of ${NOTES.length}. Notes turn up at artifact spots and while foraging.</p>${found.map((n) => `<p><b>Note #${n.id}.</b> ${n.text}${n.dig && M.dug.includes(n.id) ? ' <span class="role">(dug up)</span>' : ''}</p>`).join('')}`;

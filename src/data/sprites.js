@@ -34,7 +34,7 @@ export const CROPS_SHEET = {
 // 302 items.png: the picture of each item that has no sheet of its own, 16 x 16, ten a row, in this order. Drawn in full
 // colour, so any frame can be painted by hand. A new item goes at the end, with its drawing (tools/sprites/items.py).
 export const ITEMS_SHEET = {
-  sheet: 'items', size: 16, per: 10,
+  sheet: 'items', size: 16, per: 10, rev: '430',   // rev: a new one whenever the order changes (render/sheets.js CHECK)
   order: [
     'minnow', 'gudgeon', 'loach', 'dace', 'perch', 'rudd', 'trout', 'char', 'pike', 'grayling',
     'carp', 'koi', 'snoweel', 'whitefish', 'sprat', 'pilchard', 'snapper', 'flatfish', 'bluefin', 'inkfish',
@@ -51,6 +51,8 @@ export const ITEMS_SHEET = {
     'sunmask', 'stormcell', 'bouquet', 'pendant', 'shadowlantern', 'gildedgourd', 'driftwood', 'wetpaper', 'glass', 'oldboot',
     'bait', 'wildbait', 'butter', 'cheese', 'mayo', 'oil', 'honey', 'syrup', 'flour', 'sugar',
     'duckmayo', 'mossmayo', 'truffleoil', 'slimeegg',
+    // 430: kit things that never stand on a tile as themselves (what goes on soil, a pot for the water, a charm), as kit_<key>
+    'kit_booster', 'kit_booster2', 'kit_booster3', 'kit_tonic', 'kit_tonic2', 'kit_mulch', 'kit_mulch2', 'kit_crabpot', 'kit_homecharm',
   ],
 };
 

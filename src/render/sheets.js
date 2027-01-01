@@ -3,7 +3,7 @@
 // Until a sheet has loaded (or in node, for tools/balance.mjs) ready() is false and callers draw their code art, if they
 // have any (people, creatures and buildings do not: what they stand in is drawn again when their sheet arrives).
 import { PERSON } from '../data/person.js';
-import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MOUNDS_SHEET, WAYSIDE_SHEET, LIGHTS_SHEET, FURN_SHEET, MONSTERS } from '../data/sprites.js';
+import { BIRDS_SHEET, PLACED_SHEET, DECOR_SHEETS, BEAMS_SHEET, DEBRIS_SHEET, COVER_SHEET, MOUNDS_SHEET, WAYSIDE_SHEET, LIGHTS_SHEET, FURN_SHEET, ITEMS_SHEET, MONSTERS } from '../data/sprites.js';
 import { WALLPAPERS, FLOORS } from '../data/furniture.js';
 import { PATTERNS } from '../data/people.js';
 import { ramp, toneOf, gradient } from './ramp.js';
@@ -34,6 +34,7 @@ const CHECK = {
   monsters: MONSTER_SHEET,   // 242
   guardians: GUARDIAN_SHEET,   // 266
   statues: STATUE_SHEET,   // 297
+  [ITEMS_SHEET.sheet]: [ITEMS_SHEET.rev, ITEMS_SHEET.size * ITEMS_SHEET.per, ITEMS_SHEET.size * Math.ceil(ITEMS_SHEET.order.length / ITEMS_SHEET.per)],   // 430
   [PLACED_SHEET.sheet]: [PLACED_SHEET.rev, PLACED_SHEET.w * PLACED_SHEET.order.length, PLACED_SHEET.h],   // 297: the statues left it
   ...BUILDING_REVS,   // 271
   [DECOR_SHEETS.walls]: [DECOR_SHEETS.rev, DECOR_SHEETS.size * WALLPAPERS.length, DECOR_SHEETS.wallH],   // 332

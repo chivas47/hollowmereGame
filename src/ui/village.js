@@ -1,7 +1,7 @@
 // Dialogs for the quest board and festivals in the village.
 import { G, me } from '../core/game.js';
 import { on, emit, notify } from '../core/events.js';
-import { ITEMS, amount, counted } from '../data/items.js';
+import { ITEMS, amount } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { heartStr } from '../systems/npcs.js';
 import { QUEST_NOTES } from '../data/quests.js';
@@ -17,7 +17,7 @@ import { showEntry, showable, showOpen, enterShow } from '../systems/show.js';
 import { temperOf, hearts as livestockHearts } from '../systems/livestock.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
-import { shopRow, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
+import { shopRow, recipeCard, needsOf, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
 import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $ } from './dom.js';
@@ -37,10 +37,9 @@ function board() {
   }).join('') : '<p class="role">No requests today. A new one goes up most mornings.</p>';
   const n = nextFestival();
   const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>` : '';
-  const needs = (p) => Object.entries(p.needs).map(([k, n]) => `${counted(k, n)} (you have ${S.bag[k]})`).join(', ');
   const projects = `<h3>Village projects</h3>` + Object.entries(PROJECTS).map(([k, p]) => (funded(k)
     ? `<div class="shoprow"><div><b>${p.name}</b><span>Built. ${p.desc}</span></div></div>`
-    : `<div class="shoprow"><div><b>${p.name}</b><span>${p.desc} ${fmtGold(p.cost)}<br>Needs ${needs(p)}</span></div><div class="btns"><button data-project="${k}" ${affordable(p.cost, p.needs) ? '' : 'disabled'}>Fund</button></div></div>`)).join('');
+    : recipeCard({ title: p.name, detail: p.desc, needs: needsOf(p.needs), price: p.cost, btns: `<button data-project="${k}" ${affordable(p.cost, p.needs) ? '' : 'disabled'}>Fund</button>` }))).join('');
   // v61: special orders, from Autumn of the first year.
   let orders = '';
   if (ordersOpen()) {

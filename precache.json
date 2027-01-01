@@ -577,6 +577,7 @@
  "src/ui/recap.js",
  "src/ui/talkbox.js",
  "src/ui/equipment.js",
+ "src/ui/fishLog.js",
  "src/systems/bag.js",
  "src/ui/drag.js",
  "src/systems/reforge.js",

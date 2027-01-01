@@ -9,7 +9,7 @@ import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '..
 import { openModal, closeModal } from './modal.js';
 import { $ } from './dom.js';
 import { fmtGold } from '../core/format.js';
-import { shopRow, snackIcon, glyph } from './picture.js';
+import { shopRow, snackIcon, glyph, faceIcon } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
@@ -29,8 +29,8 @@ function theatre() {
   const list = guests();
   html += `<h3>Bring a neighbour <span class="role">a ticket each; each neighbour once a week</span></h3>`;
   html += row('Go alone', 'One ticket.', `<button data-tguest="" ${pick.guest ? '' : 'disabled'}>${pick.guest ? 'Choose' : 'Chosen'}</button>`, glyph('people'), THEATRE.ticket);
-  html += list.map((d) => row(d.name, seenThisWeek(d.id) ? 'Has been this week.' : `Two tickets, ${g(THEATRE.ticket * 2)}.`,
-    seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${pick.guest === d.id ? 'disabled' : ''}>${pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
+  html += list.map((d) => row(d.name, seenThisWeek(d.id) ? 'Has been this week.' : 'Two tickets.',
+    seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${pick.guest === d.id ? 'disabled' : ''}>${pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`, faceIcon(d.id), seenThisWeek(d.id) ? null : THEATRE.ticket * 2)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
   if (pick.guest) {
     html += `<h3>A snack for ${name(pick.guest)} <span class="role">optional</span></h3>${row('No snack', '', `<button data-tsnack="" ${pick.snack ? '' : 'disabled'}>${pick.snack ? 'Choose' : 'Chosen'}</button>`)}`;
     html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`, snackIcon(k), s.cost)).join('');

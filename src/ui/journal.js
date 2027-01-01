@@ -14,7 +14,7 @@ import { objectives, storyDone, track, setMarkers, markers, addPin, removePin, r
 import { drawWorldMap, MAP_W, MAP_H, CW, CH, MARGIN } from '../render/worldMap.js';
 import { hopeParts, partText } from '../systems/hopes.js';   // 209
 import { HOPES } from '../data/hopes.js';
-import { NPCRT, hearts, heartStr, isCandidate } from '../systems/npcs.js';
+import { NPCRT, hasMet, hearts, heartStr, isCandidate } from '../systems/npcs.js';
 import { addJournalTab, redrawJournal } from './museum.js';
 import { $, esc } from './dom.js';
 import { PressKey } from '../core/controls.js';
@@ -118,7 +118,7 @@ addJournalTab('map', 'Map', () => {
 addJournalTab('people', 'People', () => {
   const S = me(), at = Object.fromEntries(NPCRT.map((n) => [n.id, n]));
   return `<p class="role">${PressKey('friends')} for gifts and tastes.</p><div class="cols">${NPCS.map((d) => {
-    const st = S.npcs[d.id], met = st.talked || st.pts > 0, n = at[d.id];
+    const st = S.npcs[d.id], met = hasMet(st), n = at[d.id];
     if (!met) return pictureRow({ icon: faceIcon(d.id, false), title: esc(d.name), sub: 'Not met yet.', cls: 'locked' });   // 125d: their shape until met
     const status = d.id === S.spouse ? (S.roommate ? 'Roommate' : 'Married') : S.wedding?.id === d.id ? 'Engaged' : st.dating ? 'Dating' : isCandidate(d.id) ? 'Single' : 'Friend';
     const where = n?.visible ? ` Now: ${esc(MAPS[worldKey(n.map)]?.name || '')}.` : '';

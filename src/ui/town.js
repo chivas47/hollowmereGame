@@ -83,7 +83,7 @@ $('#mbody').addEventListener('click', (e) => {
 function boatman() {
   const S = me(), can = S.gold >= PENDANT.cost && !(S.bag.pendant > 0) && !S.spouse;
   openModal(`<h2>${BOATMAN.name}</h2><p class="role">An old man in oilskins sits at the end of the pier, rain dripping off his hat. "Looking for something that says forever? Sea glass, worn smooth by a hundred years of tide."</p>
-    <div class="shoprow"><div><b>Sea-glass pendant</b><span>${g(PENDANT.cost)}. Give it to your partner at ${PENDANT.hearts} hearts to propose (the farmhouse needs its first upgrade). You have <b>${g(S.gold)}</b>.</span></div><div class="btns"><button data-pendant ${can ? '' : 'disabled'}>Buy</button></div></div>`, [['Leave', closeModal, true]]);
+    ${shopRow({ icon: itemIcon('pendant'), title: 'Sea-glass pendant', cls: 'recipe', detail: `Give it to your partner at ${PENDANT.hearts} hearts to propose (the farmhouse needs its first upgrade).`, price: PENDANT.cost, btns: `<button data-pendant ${can ? '' : 'disabled'}>Buy</button>` })}<p class="role">You have <b>${g(S.gold)}</b>.</p>`, [['Leave', closeModal, true]]);
 }
 on('ui:boatman', boatman);
 $('#mbody').addEventListener('click', (e) => { const b = e.target.closest('[data-pendant]'); if (b && !b.disabled && buyPendant()) boatman(); });

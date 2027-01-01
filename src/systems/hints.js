@@ -15,8 +15,9 @@ const KIT_KINDS = new Set(['machine', 'sprinkler', 'furniture', 'chest', 'decor'
 
 // What the hints look at, worked out once per call.
 export function facts() {
-  const S = me(), wet = S.weather === 'rain' || S.weather === 'storm', f = { crops: 0, ripe: 0, dry: 0, ready: 0, kit: 0, unpetted: 0 };
-  for (const [soil, rained] of [[S.soil, wet], [S.greenSoil, false], [S.islandSoil, false]]) {
+  const S = me(), wet = S.weather === 'rain' || S.weather === 'storm', f = { crops: 0, ripe: 0, dry: 0, ready: 0, kit: 0, unpetted: 0, ripeAt: [], dryAt: [] };   // ripeAt, dryAt: the places (431)
+  for (const [soil, rained, place] of [[S.soil, wet, 'on the farm'], [S.greenSoil, false, 'in the greenhouse'], [S.islandSoil, false, 'on the island']]) {
+    const ripe = f.ripe, dry = f.dry;
     for (const s of Object.values(soil || {})) {
       const c = s.crop;
       if (!c || c.dead) continue;
@@ -24,6 +25,8 @@ export function facts() {
       if (isRipe(c)) f.ripe++;
       else if (!s.w && !rained) f.dry++;
     }
+    if (f.ripe > ripe) f.ripeAt.push(place);
+    if (f.dry > dry) f.dryAt.push(place);
   }
   for (const p of Object.values(S.placed)) if (MACHINES[p.kind] && p.item && !(p.nights > 0)) f.ready++;
   for (const [k, n] of Object.entries(S.kit)) if (n > 0 && KIT_KINDS.has(PLACEABLES[k]?.kind)) f.kit += n;
@@ -39,7 +42,7 @@ export function facts() {
 // The hints that fit now, most pressing first; 'idle' only when nothing else does.
 export function hintsNow(max = 3) {
   const S = me(), f = facts(), fit = HINTS.filter((h) => h.id !== 'idle' && h.when(S, f));
-  return (fit.length ? fit : HINTS.filter((h) => h.id === 'idle')).slice(0, max);
+  return (fit.length ? fit : HINTS.filter((h) => h.id === 'idle')).slice(0, max).map((h) => ({ id: h.id, text: h.say ? h.say(f) : h.text }));
 }
 
 export const hintsOn = () => G.S.hints !== false;

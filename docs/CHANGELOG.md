@@ -4,6 +4,13 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Menus and dialogs keep their frame: the title, the tabs and the buttons stand still and only the page between them scrolls. What is chosen is red in every menu, and a notice shows beside the buttons instead of over them (roadmap 429).
+- Counts in the Bag and in chests are white with a dark edge, so they can be read on any item (roadmap 430).
+- The Anvil, Bram's Carpentry, the Catalogue, the quest board's village projects, the boatman and the Picture House show things as the other shops do: a picture, the price on a coin badge, and what it takes as pictures with how many you have. Bram's list shows each building. The Catalogue has the size of the other menus, with two pieces to a row. Prices are the same (roadmap 430).
+- Each growth tonic, booster and mulch has its own picture, and so do the crab pot and the home charm; they all showed the same brown jar (roadmap 430).
+- Your pet and your horse have their pictures in the Journal, in their own colours. Neighbours you have not met yet are shadows in the Neighbours menu too, as in the Journal. The Journal and the Bag show the same fish log, where you can pick a fish to see its season or spot (roadmap 431).
+- The Bag no longer says that your pet is waiting to move in when it lives with you. The hints for ripe and dry crops say where they are: on the farm, in the greenhouse or on the island (roadmap 431).
+- The capital B looks like a B. It read as a G: "Gram", "Guy" (roadmap 432).
 - For publishing: the release zip is made from the built game, 345 files instead of 1,000, so adding files to the game no longer runs into a limit. Nothing changes in play (roadmap 428).
 - Lamps and stoves indoors no longer glow on the dark outside the house: their light stops at the walls you see (roadmap 425).
 - The Anvil's forge lights the shop on a wet day, and Esme's studio and Lio's music room have lamps, so neither sits in the dark with someone home (roadmap 425).
