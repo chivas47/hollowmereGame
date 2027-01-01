@@ -50,6 +50,7 @@ import { PLACEABLES } from '../data/crafting.js';
 import { SKILLS } from '../data/skills.js';
 import { DEFAULT_PROFILE } from '../data/profile.js';
 import { PARTNER } from '../data/partner.js';
+import { BARE } from '../data/clothing.js';
 import { LAYOUTS } from '../data/layouts.js';
 import { cleanStory } from '../data/stories.js';   // 244
 import { SAVE_VERSION, migrate } from './migrations.js';
@@ -92,7 +93,8 @@ export function newState() {
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, played: false, picked: false,
-      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false }, seedSel: 'turnip', kitSel: 'sprinkler' },   // 442: what their seed and kit slots hold; 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
+      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false }, seedSel: 'turnip', kitSel: 'sprinkler',
+      outfit: { ...BARE }, outfits: [], seasonOutfits: {} },   // 447: what they wear, from the wardrobe you share   // 442: what their seed and kit slots hold; 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
     sights: { seen: [], trail: 0, find: 0 },   // 205: the town's sights read, how far along Pip's papers, the day of the last find (systems/sights.js)
     traditions: { blessed: 0, floated: [] },   // v110: the day the wishing stone was last touched, the years a lantern was floated
@@ -285,6 +287,7 @@ export function merge(saved) {
   s.partner = { ...newState().partner, energy: s.maxEnergy, hp: s.maxHp, ...(saved.partner || {}) };   // v143: hp   // v130; v131: a farm with a bigger energy bar starts them at its top
   s.partner.played = !!(saved.partner?.played || saved.partner?.picked);   // 443: has played here, so has a bed; picked: chose their look
   s.partner.look = { ...PARTNER.look, ...(saved.partner?.look || {}) };   // v142
+  s.partner.outfit = { ...BARE, ...(saved.partner?.outfit || {}) };   // 447; outfits are tidied on loading (systems/outfits.js)
   const ps = saved.partner?.sanity || {};   // 138e: farmer two's; older saves start at 100
   s.partner.sanity = { v: Number.isFinite(ps.v) ? Math.max(0, Math.min(100, ps.v)) : 100, sleepless: !!ps.sleepless, shown: !!ps.shown };
   s.partner.skills = { ...newState().partner.skills, ...(saved.partner?.skills || {}) };   // v332; a save from before is decided by migration 10

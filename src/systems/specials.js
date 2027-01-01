@@ -35,7 +35,7 @@ export const specialOf = () => SPECIALS[weapon().kind] || SPECIALS.sword;
 export function special(who = 'you') {
   const st = state[who];
   if (who === 'p2' && (!G.P2 || G.dialog.p2)) return false;
-  if (G.paused || st.cooldown > 0 || st.stabs || st.slamT > 0) return false;
+  if (G.paused || G.bed?.[who] || st.cooldown > 0 || st.stabs || st.slamT > 0) return false;
   if (who === 'you' && statusFlag('player', 'noAttack')) return false;   // v397: knocked down
   let ok = false;
   run(who, () => {

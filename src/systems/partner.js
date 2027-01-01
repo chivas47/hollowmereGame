@@ -16,7 +16,8 @@
 // and their hotbar slot, so they come back there; their own bed in the farmhouse (placeBed). The day ends when
 // both are in bed (bedtime(), and their Use at a bed), moving gets either of you up again, and if they leave
 // while you wait in bed the night comes at once. Passing out at 2 am still takes you both home.
-// v134: they fish too (systems/fishing.js), one line at a time; their line holds them still and draws from their rod.
+// v134: they fish too (systems/fishing.js); 450: with their own line (G.P2.fishing), which holds them still and draws from
+// their rod, and their own seat (systems/seats.js). 447: their own outfit, from the wardrobe you share.
 // v136: they ride the horse too (systems/stable.js), when you are not on it.
 // v332 (roadmap 116a): their own skills and professions (Stardew co-op; Nuno). OWN_STATS (core/game.js) live in
 // G.S.partner: they are theirs with their place for their Use (asPartner), and alone (asPartnerStats) for what
@@ -30,16 +31,18 @@ import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
-import { drawPerson, drawRider } from '../render/sprites.js';
+import { drawPerson, drawRider, drawSeatedPerson, drawInBed, bedDepth } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { drawCarried, drawRod, drawRodCarried, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { HURT, tinted } from '../data/animation.js';
-import { moveBox, blocked, facing, tileAt, mover, placePlayer } from './world.js';
+import { moveBox, blocked, facing, tileAt, mover, placePlayer, bedOf } from './world.js';
+import { stepSeat, sit, seated, seatDepth } from './seats.js';
+import { outfitPal } from './clothing.js';
 import { placeKey } from '../core/tilekey.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too
-import { sleep } from './days.js';
+import { sleep, staysUp } from './days.js';
 import { MAPS } from '../data/maps.js';
 import { promptFor } from '../core/registry.js';
 import { lean } from './wind.js';
@@ -120,10 +123,9 @@ export function bedtime() {
 export function leave() {
   if (!G.P2) return;
   keep();
-  G.P2 = null;
+  G.P2 = null;   // their line goes with them (a horse they rode stays where they left it)
   G.bed.p2 = false;
   if (G.bed.you) { G.bed.you = false; sleep(false); }   // v142: you were waiting for them
-  if (G.fishing?.p2) G.fishing = null;   // their line comes in with them (a horse they rode stays where they left it)
   notify(`${G.S.partner.name} heads home.`);
   emit('partner:left');   // 422: their dialog goes with them (ui/modal.js)
   changed();
@@ -168,6 +170,13 @@ export function asPartnerStats(fn) {
 // fn as the farmer named (who: 'p2' or 'you'): their whole self while they play, else just their stats.
 export const asFarmer = (who, fn) => (who !== 'p2' ? fn() : G.P2 ? asPartner(fn) : asPartnerStats(fn));
 
+// 448: fn as each farmer on a map, each as themselves; how many there were.
+export function everyoneOn(map, fn) {
+  let n = 0;
+  for (const [who, p] of [['you', G.S], ['p2', G.P2]]) if (p?.map === map) { n++; asFarmer(who, fn); }
+  return n;
+}
+
 const atBed = () => { const { tx, ty } = facing(), t = tileAt(tx, ty); return mapNow() === 'house' ? t === TILE.bed : t === TILE.isleCamp && G.S.isle.camp; };   // 274: or the island's hammock
 
 // What their A would do where they stand, and the tile it is over: { tx, ty, text } (text null for nothing).
@@ -189,10 +198,10 @@ export function partnerUse() {
   const p = G.P2;
   if (!p || G.paused || G.dialog.p2) return;   // v141: their own dialog takes their A
   if (p.anim?.gate && p.anim.t < p.anim.dur) return;   // mid-swing: dropped (your Use queues presses; theirs does not, so none is replayed as yours)
-  const line = G.fishing;
+  const line = p.fishing;
   asPartner(() => {
     if (atBed()) { if (!G.bed.p2) { G.bed.p2 = true; p.keys = {}; if (!G.bed.you) notify(PARTNER.waitThem); } } else act();
-    if (G.fishing?.p2 && !line) playAnim('rod');   // their cast (G.anim is theirs while they act)
+    if (p.fishing && !line) playAnim('rod');   // their cast (G.anim is theirs while they act)
   });
   if (G.bed.p2 && G.bed.you) { G.bed = { you: false, p2: false }; sleep(false); }   // v142: both in bed (outside their Use)
   changed();
@@ -205,7 +214,8 @@ addUpdater((dt) => {
   if (G.bed.p2 && ['up', 'down', 'left', 'right'].some((d) => p.keys[d])) G.bed.p2 = false;
   keep();
   if (p.anim) p.anim = stepAnim(p.anim, dt, p);
-  if ((p.anim && p.anim.t < (p.anim.root || 0)) || G.fishing?.p2) { p.moving = false; return; }   // held on the wind-up, as you are, and while their line is out
+  if (stepSeat('p2', dt)) asPartner(() => { const { tx, ty } = facing(); sit(tx, ty); });   // 450: as you sit (systems/seats.js)
+  if ((p.anim && p.anim.t < (p.anim.root || 0)) || p.fishing || seated('p2')) { p.moving = false; return; }   // held on the wind-up, as you are, and while their line is out
   const k = p.keys, dx = (k.right ? 1 : 0) - (k.left ? 1 : 0), dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
   if (!p.moving && (dx || dy)) p.walkT = 0;
   p.moving = !!(dx || dy);
@@ -241,7 +251,12 @@ function afterPartner() {
   const { x, y } = G.P2, spot = PARTNER.beside.map(([dx, dy]) => ({ x: x + dx * T, y: y + dy * T })).find((s) => !blocked(s.x, s.y)) || { x, y };
   Object.assign(G.S, spot);
 }
-on('day:report', () => { if (G.P2) Object.assign(G.P2, { map: G.S.map }, besideYou(), { dir: G.S.dir, moving: false }); });   // they wake beside you
+// They wake beside you. 451: up all night they stay where they are, as you do (systems/days.js), or are home if the day resets that place.
+on('day:report', ({ awake } = {}) => {
+  if (!G.P2 || (awake && staysUp(G.P2.map))) return;
+  const home = MAPS.house.spawn, by = awake ? { map: 'house', x: home.x * T + 8, y: home.y * T + 12, dir: home.dir } : G.S;
+  Object.assign(G.P2, { map: by.map }, besideYou(by), { dir: by.dir, moving: false });
+});
 on('game:reset', () => { if (!G.P2) return; G.P2 = null; G.bed.p2 = false; emit('partner:left'); });   // 443: and whatever they had open
 on('day:start', () => { G.bed = { you: false, p2: false }; });
 on('day:start', (report = {}) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top (138e: report may be absent)
@@ -256,6 +271,8 @@ on('day:start', () => { if (G.P2 && asPartnerStats(pending)) asPartner(() => emi
 // v332: their energy and health tops follow their own skills, worked out on loading as yours are.
 on('game:loaded', () => asPartnerStats(() => { syncEnergyBonus(); syncHealth(); }));   // they sleep when you do
 
+const theirLook = () => outfitPal(G.S.partner, G.S.partner.outfit);   // 447
+const theirBed = () => (G.bed.p2 ? bedOf(G.P2) : null);
 const SWUNG = new Set(['hoe', 'pick', 'axe', 'can', 'sword', 'rod', 'pan']);
 function drawPartner(c) {
   if (tinted(G.P2.hurtT)) return drawTinted(c, G.P2.x, G.P2.y, HURT.col, HURT.tintAlpha, drawPartnerBody);   // v281: red for a moment, as you are
@@ -263,17 +280,19 @@ function drawPartner(c) {
   drawPartnerBody(c);
 }
 function drawPartnerBody(c) {
-  const p = G.P2, a = p.anim, held = a && SWUNG.has(a.kind), dir = a ? a.dir : p.dir;
+  const p = G.P2, a = p.anim, held = a && SWUNG.has(a.kind), dir = a ? a.dir : p.dir, look = theirLook(), bed = theirBed(), s = seated('p2');
+  if (bed) return drawInBed(c, bed, look);   // 451
+  if (s) return drawSeatedPerson(c, s.x, s.y, s.dir, look, lean(s.x));
   if (p.riding) {   // as you ride (systems/player.js); 183f: seated on it, facing its way
     if (p.dir === 'left' || p.dir === 'right') p.rideSide = p.dir;
-    drawRidden(c, p.x, p.y, p.rideSide || 'right', p.moving); drawRider(c, p.x, p.y, p.rideSide || 'right', G.S.partner.look, lean(p.x)); return;
+    drawRidden(c, p.x, p.y, p.rideSide || 'right', p.moving); drawRider(c, p.x, p.y, p.rideSide || 'right', look, lean(p.x)); return;
   }
-  const rod = G.fishing?.p2 && a?.kind !== 'rod';   // their line is out: the rod held out over the water
-  if (held) drawCarried(c, a, p.x, p.y, G.S.partner.look, 'behind');
-  if (rod && dir === 'up') drawRod(c, p.x, p.y, dir, rodBend());
-  drawPerson(c, p.x, p.y, dir, p.moving && !a, p.walkT, G.S.partner.look, lean(p.x));
-  if (held) drawCarried(c, a, p.x, p.y, G.S.partner.look, 'front');
-  if (rod) p.rodTip = drawRodCarried(c, p.x, p.y, dir, rodBend(), G.S.partner.look);
+  const rod = p.fishing && a?.kind !== 'rod';   // their line is out: the rod held out over the water
+  if (held) drawCarried(c, a, p.x, p.y, look, 'behind');
+  if (rod && dir === 'up') drawRod(c, p.x, p.y, dir, rodBend(p.fishing));
+  drawPerson(c, p.x, p.y, dir, p.moving && !a, p.walkT, look, lean(p.x));
+  if (held) drawCarried(c, a, p.x, p.y, look, 'front');
+  if (rod) p.rodTip = drawRodCarried(c, p.x, p.y, dir, rodBend(p.fishing), look);
   if (a?.kind === 'rod') p.rodTip = handPoint(p.x, p.y, a.dir, heldAngle(a, Math.min(1, a.t / a.dur)), 13);
 }
-addEntities(() => (G.P2?.map === mapNow() ? [{ y: G.P2.y, draw: drawPartner, shadow: casterOf(G.P2.riding ? 'horse' : 'person', G.P2.x, G.P2.y) }] : []));   // v138: only on the map on screen
+addEntities(() => (G.P2?.map === mapNow() ? [{ y: theirBed() ? bedDepth(theirBed()) : seated('p2') ? seatDepth(seated('p2')) : G.P2.y, draw: drawPartner, shadow: theirBed() || seated('p2') ? null : casterOf(G.P2.riding ? 'horse' : 'person', G.P2.x, G.P2.y) }] : []));   // v138: only on the map on screen

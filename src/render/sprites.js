@@ -301,6 +301,17 @@ export function drawSeatedPerson(c, px, py, dir, p, wind, blink = false) {
   drawPerson(c, px, py, dir, false, 0, p, wind, { seated: true, blinkNow: blink });
 }
 
+// 451: a farmer lying in a one-tile-wide bed (render/tiles.js drawBed), from its head tile { x, y }: bareheaded, eyes shut, the
+// head on the pillow and the rest under the quilt, which the picture of the map already holds. bedDepth: what it sorts by.
+const BED = { chin: 12, feet: 21 };   // px below the bed's top: where the sheet hides them, and where their feet would be
+export const bedDepth = (bed) => (bed.y + 2) * T;
+export function drawInBed(c, bed, p) {
+  const X = bed.x * T, Y = bed.y * T, look = { ...p, hat: null }, x = X + T / 2, y = Y + BED.feet;
+  c.save(); c.beginPath(); c.rect(X - 4, Y - T, T + 8, T + BED.chin); c.clip();
+  drawPerson(c, x, y, 'down', false, 0, look); drawBlink(c, x, y, 'down', look);
+  c.restore();
+}
+
 // 183f: a rider on the horse (drawn first, render/beasts.js drawRidden), facing the way it does (it has side frames only): the
 // seated frame with its lap on the saddle, a little behind the withers, and the near leg hanging down the horse's side
 // to a boot. RIDE: the person's feet from the horse's (x facing right), the knee's column from the person and the

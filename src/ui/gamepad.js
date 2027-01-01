@@ -165,7 +165,7 @@ function partner(pad, box, now) {
   if (G.P2) {
     if (press('back')) { goneAt = now + PAD.leave * 1000; asThem(() => notify(PARTNER.holding, 'leave')); }   // 443: a tap only says so
     if (press('bag')) special('p2');   // v231: X, their weapon special
-    if (press('craft') && !G.paused && !G.cut && !G.bed.p2 && !G.fishing?.p2) asThem(() => runAction('bag'));   // 446: Y, their Bag
+    if (press('craft') && !G.paused && !G.cut && !G.bed.p2 && !G.P2.fishing) asThem(() => runAction('bag'));   // 446: Y, their Bag
     if (press('prev')) partnerSlot(-1);
     if (press('next')) partnerSlot(1);
     if (press('seeds')) asThem(() => selectSlot(switchSlot()));   // 442: LT, as yours

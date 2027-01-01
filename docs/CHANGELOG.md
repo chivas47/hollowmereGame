@@ -4,6 +4,10 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- In two-player, each of you wears your own clothes and keeps your own saved outfits. Before, a hat farmer two put on went on your head, and Esme's mirror changed your look when they used it. What is in the wardrobe is still shared (roadmap 447).
+- In two-player, either of you can start the egg hunt, and both can pick up eggs, for one count. The count now stays on screen, in one-player too. Maze Night lets you both out when it ends, and each of you gets a festival's lift (roadmap 448).
+- In two-player, you can both fish at once, each with your own line and your own catch bar in your own half. The catch bar also sits lower, clear of the clock. When farmer two sits down, they are the one seated (roadmap 450).
+- In two-player, whoever goes to bed first lies in it while they wait. After a night awake you each stay where you are, and farmer two's open dialog closes with the day (roadmap 451).
 - In two-player, both of you can have a dialog open and each controller works its own. Each keeps its own tab, chosen item and chest: before, things you stored could go into the chest farmer two had opened (roadmap 444).
 - Farmer two joins once you are playing on your farm, not from the title screen or over the opening. They are asked for a name and look until they press Done, and go home by holding B, so a tap too many no longer ends their game. Controls in the menu lists their buttons (roadmap 443).
 - Farmer two's Y opens their Bag, to eat, wear gear and change clothes (roadmap 446).

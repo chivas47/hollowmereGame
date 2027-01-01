@@ -10,6 +10,7 @@ import { mind } from './sanity.js';
 import { learn } from './cooking.js';
 import { festivalOpen } from './festivals.js';
 import { asFarmer } from './partner.js';
+import { mover } from './world.js';
 
 const R = RESTORE;
 const festDay = { you: null, p2: null };   // the day a festival last restored each farmer (not saved: at most a second top-up after a reload, same day)
@@ -30,5 +31,5 @@ export function festivalCheck(who = 'you') {
 }
 // 138e: farmer two at a festival, where they stand (their own sanity: systems/partner.js OWN_STATS).
 const theirFestival = () => (G.P2 ? asFarmer('p2', () => festivalCheck('p2')) : false);
-on('map:changed', () => { festivalCheck(); theirFestival(); });
+on('map:changed', () => festivalCheck(mover()));   // 448: whoever arrives, for themselves alone
 addWorldUpdater(() => { festivalCheck(); theirFestival(); });   // a festival can open while you are already there

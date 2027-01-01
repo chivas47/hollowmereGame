@@ -55,7 +55,7 @@ export function musicContext(S = me(), now = performance.now()) {
   const festival = f && S.time >= h.from && S.time < h.to && MUSIC.festivalMaps.includes(S.map) ? f.key : null;
   return {
     menu: false, cutscene: G.cut?.id || null, festival, ...fight(S, now),
-    fishing: G.fishing?.phase === 'reel' && !G.fishing.p2,
+    fishing: G.fishing?.phase === 'reel',
     ...where(S.map), map: S.map, season: date.season, weather: S.weather || 'sun', time: timeOf(S.time),
   };
 }

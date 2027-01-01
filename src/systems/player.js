@@ -5,10 +5,10 @@ import { speedMult } from './buffs.js';
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
-import { drawPerson, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD } from '../render/sprites.js';
+import { drawPerson, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD, drawInBed, bedDepth } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
-import { moveBox, playerTile, currentMap, placePlayer } from './world.js';
+import { moveBox, playerTile, currentMap, placePlayer, bedOf } from './world.js';
 import { outfitPal } from './clothing.js';
 import { rooted } from './animation.js';
 import { lean } from './wind.js';
@@ -17,8 +17,7 @@ import { DIRS, OPPOSITE } from '../core/constants.js';
 import { MOTION, HURT, RUN, tinted } from '../data/animation.js';
 import { runStep } from './run.js';   // 180h
 import { rng } from '../core/random.js';
-import { seated } from './seats.js';
-import { SEATS } from '../data/seats.js';
+import { seated, seatDepth } from './seats.js';
 import { grips } from './ice.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { tickIdle, idleOf, leanOf, breathOf } from './bodyLanguage.js';
@@ -127,7 +126,7 @@ const shown = () => (M.turn > 0 && G.moving ? M.via : M.glance || me().dir);
 // v74: the player with the action pose: a tool or weapon held in front of the body, a lean into the strike, a
 // crouch when placing, the crafted pose, the rod held out while fishing, a hop when a pickup lands.
 function drawBody(c, x, y, moving) {
-  const a = G.anim, pal = outfitPal(G.S.profile, G.S.outfit);
+  const a = G.anim, pal = outfitPal(G.S.profile, me().outfit);
   let ox = 0, oy = G.bounce > 0 ? -Math.round(Math.sin((G.bounce / 0.15) * Math.PI) * 1.5) : 0;
   const face = faceOf(ME);   // 180h: happy, sad or surprised for a moment (systems/faces.js)
   if (face) oy -= faceLift(face.kind, face.k);
@@ -163,29 +162,31 @@ function lowered(c, tail, x, y, look, layer) {
   c.save(); c.globalAlpha = tail.t / MOTION.lower; drawCarried(c, tail.a, x, y, look, layer); c.restore();
 }
 const SWUNG = new Set(['hoe', 'pick', 'axe', 'can', 'sword', 'rod', 'pan']);
-const mine = () => G.fishing && !G.fishing.p2;   // v134: a line of yours, not the second farmer's
-export const rodBend = () => { const f = G.fishing; return f?.phase === 'reel' ? 25 + Math.sin(performance.now() / 90) * 6 : f?.phase === 'bite' ? 18 : Math.sin(performance.now() / 600) * 2; };
+const mine = () => G.fishing;
+export const rodBend = (f = G.fishing) => { return f?.phase === 'reel' ? 25 + Math.sin(performance.now() / 90) * 6 : f?.phase === 'bite' ? 18 : Math.sin(performance.now() / 600) * 2; };
 
 // 183f: on the horse: it faces the last way you went across (it has side frames only), and you sit it facing that way.
 function ride(c) {
   const d = me().dir; if (d === 'left' || d === 'right') G.rideSide = d;
-  const side = G.rideSide || 'right', pal = outfitPal(G.S.profile, G.S.outfit);
+  const side = G.rideSide || 'right', pal = outfitPal(G.S.profile, me().outfit);
   drawRidden(c, me().x, me().y, side, G.moving);
   drawRider(c, me().x, me().y, side, pal, lean(me().x), M.blink > 0);
 }
 
 // v305: seated (systems/seats.js): on the seat, facing its way, using a dedicated direction-specific pose.
 function drawSeated(c, s) {
-  const pal = outfitPal(G.S.profile, G.S.outfit), face = faceOf(ME);
+  const pal = outfitPal(G.S.profile, me().outfit), face = faceOf(ME);
   drawSeatedPerson(c, s.x, s.y, s.dir, ownMouth(pal, face), lean(s.x), !face && M.blink > 0);
   if (face) drawFace(c, s.x, s.y + SEATED_HEAD, s.dir, pal, face.kind, face.k);   // 180l: a face on a seat too (no hop)
 }
 
+const inBed = () => (G.bed?.you ? bedOf(G.S) : null);   // 451: waiting in bed for farmer two
 addEntities(() => (mapNow() !== G.S.map || G.cut?.unseen ? [] : [{   // v140: not drawn in their half when you are elsewhere
-  y: seated() ? seated().y + (seated().dir === 'up' ? SEATS.rise - 6 : 1) : me().y,
-  shadow: seated() ? null : casterOf(G.riding ? 'horse' : 'person', me().x, me().y),   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
+  y: inBed() ? bedDepth(inBed()) : seated() ? seatDepth(seated()) : me().y,
+  shadow: seated() || inBed() ? null : casterOf(G.riding ? 'horse' : 'person', me().x, me().y),   // v305: behind a seat's back when facing away (v357: sorted from the seat, not the raised body)
   draw: (c) => {
-    const s = seated();
+    const s = seated(), bed = inBed();
+    if (bed) return drawInBed(c, bed, outfitPal(G.S.profile, me().outfit));   // 451
     if (s) return drawSeated(c, s);
     if (tinted(G.hurtT)) return drawTinted(c, me().x, me().y, HURT.col, HURT.tintAlpha, (g) => (G.riding ? ride(g) : drawBody(g, me().x, me().y, G.moving)));   // v281: red for a moment, then the blink
     if (G.hurtT > 0 && Math.floor(performance.now() / 80) % 2) return;   // blink while hurt

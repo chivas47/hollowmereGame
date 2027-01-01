@@ -18,6 +18,9 @@ function stepAside(p) {
   if (at) Object.assign(p, at);
 }
 
+// Whether a farmer still up at dawn stays where they are on a map, or a new day resets it.
+export const staysUp = (map) => STAY_BASES.includes(MAPS[map]?.base || '-') && map !== 'mine';
+
 // Roadmap 138a: awake: still up at 6 am, the day turns over around you: no energy back (only sleep restores it),
 // and you stay where you are, unless you are somewhere a new day resets (then you are home, as before).
 // late: in bed after 2 am (systems/sanity.js gives back less).
@@ -25,7 +28,7 @@ export function sleep(passedOut, { awake = false } = {}) {
   settle(mover());   // v425: a swing under way lands in the day it was swung (core/landing.js)
   const S = me(), before = dateParts(S.day).season;
   const report = { passedOut, awake, late: S.time >= END, grown: 0, payout: 0, withered: 0, newSeason: null };
-  const stay = awake && STAY_BASES.includes(MAPS[S.map]?.base || '-') && S.map !== 'mine';
+  const stay = awake && staysUp(S.map);
   const keep = { map: S.map, x: S.x, y: S.y, dir: S.dir, energy: S.energy, hp: S.hp };
 
   // 369: a dozen systems say something changed in one night; the HUD and the journal hear it once, before the save.

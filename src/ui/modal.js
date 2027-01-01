@@ -109,6 +109,9 @@ on('partner:left', () => {
   cover(box('you'), 'you'); G.paused = true; G.keys = {}; G.talking = talking;
 });
 
+// 451: what farmer two had open closes with the day, before the morning opens anything of theirs.
+on('day:closing', () => { if (!box('p2').hidden) close('p2'); });
+
 export const dialogStays = (who) => !box(who).hidden && box(who).classList.contains('stays');   // 437
 // Whether the acting farmer's dialog is open (yours, unless farmer two is acting).
 export const modalOpen = () => !box(acting()).hidden;

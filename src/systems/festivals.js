@@ -7,7 +7,9 @@ import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID, MAZE } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
-import { playerTile, placePlayer } from './world.js';
+import { playerTile, placePlayer, mover } from './world.js';
+import { everyoneOn } from './partner.js';
+import { visible } from '../render/views.js';
 import { NPCS } from '../data/npcs.js';
 import { PRODUCTS } from '../data/products.js';
 import { ARTISAN } from '../data/artisan.js';
@@ -151,24 +153,30 @@ export function endHunt() {
   else if (won) { S.gold += f.hunt.gold; prize = `${fmtGold(f.hunt.gold)}`; }
   S.festivals[entryKey(f, today().year)] = { found: hunt.found, won };
   hunt.eggs = [];
-  emit('ui:message', { title: won ? 'You won the egg hunt!' : 'Time!', text: won ? `You found ${hunt.found} eggs. The prize: ${prize}.${prize === CLOTHES[f.hunt.prize].name ? ` Wear it from the bag${keyHint('bag')}.` : ''}` : `You found ${hunt.found} of the ${f.hunt.need} eggs needed. Maybe next year.` });
+  const say = () => emit('ui:message', { title: won ? 'You won the egg hunt!' : 'Time!', text: won ? `You found ${hunt.found} eggs. The prize: ${prize}.${prize === CLOTHES[f.hunt.prize].name ? ` Wear it from the bag${keyHint('bag')}.` : ''}` : `You found ${hunt.found} of the ${f.hunt.need} eggs needed. Maybe next year.` });
+  if (!everyoneOn('village', say)) say();   // 448: each hunter hears it, in their own half
   changed();
   return { found: hunt.found, won, prize };
 }
 addUpdater((dt) => {
   if (!hunt.on || G.paused) return;
-  if (mapNow() !== 'village') { endHunt(); return; }
   hunt.t -= dt;
-  const p = playerTile(), i = hunt.eggs.findIndex((e) => e.x === p.tx && e.y === p.ty);
-  if (i >= 0) { hunt.eggs.splice(i, 1); hunt.found++; emit('sfx', 'pickup'); }
-  if (hunt.t <= 0 || !hunt.eggs.length) endHunt();
+  const here = everyoneOn('village', () => {   // 448: whoever is in the square hunts, for one count
+    const p = playerTile(), i = hunt.eggs.findIndex((e) => e.x === p.tx && e.y === p.ty);
+    if (i >= 0) { hunt.eggs.splice(i, 1); hunt.found++; emit('sfx', 'pickup'); }
+  });
+  if (!here || hunt.t <= 0 || !hunt.eggs.length) endHunt();
 });
 addLayer(31, (c) => {
   if (!hunt.on || mapNow() !== 'village') return;
   const EGG = [['#f2a0c0', '#fbe0ea'], ['#9fd8f0', '#e0f4fb'], ['#f4e3a0', '#fff6d6']];
   hunt.eggs.forEach((e) => { const [a, b] = EGG[e.c], X = e.x * T, Y = e.y * T; r(c, X + 5, Y + 8, 6, 6, a); r(c, X + 6, Y + 7, 4, 1, a); r(c, X + 6, Y + 10, 4, 1, b); r(c, X + 5, Y + 14, 6, 1, 'rgba(0,0,0,.2)'); });
-  c.fillStyle = 'rgba(20,16,12,.75)'; c.fillRect(4, 4, 112, 14);
-  c.fillStyle = '#f4ead2'; c.font = '9px monospace'; c.fillText(`Eggs ${hunt.found}  ${Math.max(0, Math.ceil(hunt.t))}s`, 8, 14);
+});
+addLayer(90, (c) => {   // the count, over everyone
+  if (!hunt.on || mapNow() !== 'village') return;
+  const v = visible(), X = Math.round(v.x + v.w / 2) - 56, Y = v.y + 4;   // 448: at the top of the view, wherever the camera is
+  c.fillStyle = 'rgba(20,16,12,.75)'; c.fillRect(X, Y, 112, 14);
+  c.fillStyle = '#f4ead2'; c.font = '9px monospace'; c.fillText(`Eggs ${hunt.found}  ${Math.max(0, Math.ceil(hunt.t))}s`, X + 4, Y + 10);
 });
 on('day:start', () => { hunt.on = false; hunt.eggs = []; });
 
@@ -216,7 +224,10 @@ addInteraction(USE.fixture, ({ tile, mapId }) => {
   return true;
 });
 // Out of the maze when it shuts.
-addUpdater(() => { if (mapNow() === 'maze' && !festivalOpen()) { placePlayer('village', 13, 13, 'up'); emit('map:changed', 'village'); notify('The lanterns go out. Maze Night is over.'); } });
+addUpdater(() => {
+  if (festivalOpen()) return;
+  everyoneOn('maze', () => { placePlayer('village', mover() === 'p2' ? 14 : 13, 13, 'up'); emit('map:changed', 'village'); notify('The lanterns go out. Maze Night is over.'); });   // 448: both of you
+});
 
 // ---- v57: the gift exchange ----
 // G.S.secretFriend = { year, id }: chosen when the reveal day comes (or on the feast day itself, for a save that

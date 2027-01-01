@@ -1,6 +1,6 @@
 // Grass tufts and clotheslines (v103): open grass away from the farm grows tufts that bend in the wind, and
 // washing on a few lines flaps (data/atmosphere.js CLOTHESLINES). Drawn only, never saved.
-import { G, mapNow } from '../core/game.js';
+import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on } from '../core/events.js';
 import { addLayer, addEntities } from '../core/registry.js';
@@ -57,7 +57,7 @@ addLayer(5, (c) => {
 // ---- Clotheslines: two posts, a sagging line, washing whose hems flap ----
 function washOf(line) {
   if (line.wash !== 'player') return line.wash;
-  const pal = outfitPal(G.S.profile, G.S.outfit);
+  const pal = outfitPal(G.S.profile, me().outfit);
   return [['shirt', pal.shirt], ['trousers', pal.pants], ['sock', '#d8d8d0']];
 }
 const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === TILE.grass

@@ -3,10 +3,10 @@
 // bite  -> short window to press Use (trash comes in at once)
 // reel  -> v41: the catch bar. Hold Use to lift your bar, let go and it falls; keep the fish inside it until the
 //          meter fills (data/angling.js CATCH). A treasure chest sometimes rises in the column: keep it in the bar too.
-// v134: either farmer can fish, one line in the water at a time. A line the second farmer cast (G.fishing.p2) is
-// theirs: their A works it, their held A lifts the bar, and it holds them in place instead of you.
+// v134: either farmer can fish. 450: each with their own line (core/game.js lineOf: yours, or farmer two's in G.P2): their
+// A works theirs, their held A lifts its bar, and it holds them in place; each catch bar shows in its farmer's half.
 import { PAD_LABELS } from '../data/gamepad.js';
-import { G, mapNow, me } from '../core/game.js';
+import { G, mapNow, me, lineOf, setLine } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { has } from './professions.js';
 import { T } from '../core/constants.js';
@@ -33,9 +33,11 @@ import { an } from '../core/format.js';
 const ENERGY = 8, BITE_WINDOW = 1.1;
 const WATER = new Set([TILE.water, TILE.caveWater, TILE.pool]);   // v379: and a sunken ladder's bubbling pool (data/floors.js POOL)   // v368: the Hollow's still cave water (data/hollow.js WATER)
 
-function end() { G.fishing = null; G.lock = false; }
-on('map:changed', () => { if (G.fishing && !!G.fishing.p2 === (mover() === 'p2')) end(); });   // v140: only the line of whoever left
-on('day:start', end); on('game:reset', end);
+const WHO = ['you', 'p2'];
+function end(who = mover()) { setLine(who, null); if (who === 'you') G.lock = false; }
+// v140: the line of whoever left comes in; 450: on a new mine floor, the other farmer's down there too (they come along).
+on('map:changed', (id) => { for (const who of WHO) if (lineOf(who) && (who === mover() || (id === 'mine' && (who === 'p2' ? G.P2 : G.S).map === 'mine'))) end(who); });
+on('day:start', () => WHO.forEach(end)); on('game:reset', () => WHO.forEach(end));
 
 // In winter the pond freezes: only the ice hole can be fished, and it has ice-only fish too.
 const frozen = () => today().season === 'Winter';
@@ -151,7 +153,7 @@ export function finishReel(won, treasure = false) {
 // While a line is out, Use always goes to fishing.
 addInteraction(USE.fishing, () => {
   const f = G.fishing;
-  if (!f || !!f.p2 !== !!G.partnerActing) return false;   // the other farmer's line: theirs to work
+  if (!f) return false;
   if (f.phase === 'wait') { notify('You reeled in too early.'); emit('sfx', 'miss'); end(); }
   else if (f.phase === 'bite') startReel(f);
   return true;   // while reeling, holding Use lifts the bar (the updater reads G.useHeld)
@@ -160,7 +162,6 @@ addInteraction(USE.fishing, () => {
 // Casting. USE.cast beats the can refill (refill) on the same water.
 addInteraction(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   if (item !== 'rod' || !WATER.has(tile)) return false;
-  if (G.fishing) { notify('One line in the water at a time.'); return true; }
   const S = me(), ice = iced(mapId) && atHole(tx, ty, mapId);   // v43: the pond freezes; v163: the mere and the village pond too
   if (iced(mapId) && !ice) { notify(ICE[mapId] ? `The water is frozen solid. Fish through the ice hole ${ICE[mapId].where}.` : 'The pond is frozen solid.'); return true; }
   if (!useEnergy(ENERGY)) return true;
@@ -168,13 +169,13 @@ addInteraction(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   if (bait) { S.bag[bait]--; if (!S.bag[bait]) notify(`That was your last ${ITEMS[bait].name.toLowerCase()}.`); }
   const wait = (1.5 + Math.random() * 2.5) * (bait ? BAIT[bait].wait : 1) * (tackle() === 'spinner' ? 0.75 : 1);
   G.fishing = { phase: 'wait', t: wait, tx, ty, ice, bait, water: mapId === 'mine' ? G.mineWater || 'cave' : waterOf(mapId), p2: !!G.partnerActing };   // v368: the mine's water is the floor's (systems/mine.js)
-  G.lock = !G.partnerActing;   // the second farmer's line holds them instead (systems/partner.js)
+  if (!G.partnerActing) G.lock = true;   // the second farmer's line holds them instead (systems/partner.js)
   changed();
   return true;
 });
 
 // v135: the HUD's prompt, as the two interactions above: hook a bite on your own line, or cast where a cast would go.
-addPrompt(USE.fishing, () => { const f = G.fishing; return f?.phase === 'bite' && !!f.p2 === !!G.partnerActing ? 'Hook it' : null; });
+addPrompt(USE.fishing, () => { const f = G.fishing; return f?.phase === 'bite' ? 'Hook it' : null; });
 addPrompt(USE.cast, ({ tx, ty, tile, item, mapId }) => {
   if (item !== 'rod' || !WATER.has(tile) || G.fishing) return null;
   return iced(mapId) && !atHole(tx, ty, mapId) ? null : 'Cast your line';
@@ -209,8 +210,7 @@ function reel(f, dt) {
 }
 
 addUpdater((dt) => {
-  const f = G.fishing;
-  if (f) asFarmer(f.p2 ? 'p2' : 'you', () => workLine(f, dt));   // v332: farmer two's line by their own skill, and the catch is theirs
+  for (const who of WHO) { const f = lineOf(who); if (f) asFarmer(who, () => workLine(f, dt)); }   // v332: farmer two's line by their own skill, and the catch is theirs
 });
 function workLine(f, dt) {
   if (f.phase === 'wait') {
@@ -218,7 +218,7 @@ function workLine(f, dt) {
     if (f.t <= 0) {
       f.phase = 'bite'; f.t = BITE_WINDOW;
       if (Math.random() < TRASH_CHANCE) { const k = Object.keys(TRASH); f.trash = k[Math.floor(Math.random() * k.length)]; } else f.fish = pickFish(f.ice, f.water);
-      notify(f.p2 ? `A bite on the second line! Press ${PAD_LABELS.use}.` : 'A bite! Press Use.'); emit('sfx', 'bite');
+      notify(`A bite! Press ${f.p2 ? PAD_LABELS.use : 'Use'}.`); emit('sfx', 'bite');
     }
   } else if (f.phase === 'bite') {
     f.t -= dt;
@@ -243,9 +243,8 @@ addLayer(12, (c) => {
 });
 
 // Line and bobber, drawn over the player.
-addLayer(55, (c) => {
-  const f = G.fishing;
-  if (!f) return;
+addLayer(55, (c) => WHO.forEach((w) => { const f = lineOf(w); if (f && (w === 'p2' ? G.P2 : G.S).map === mapNow()) drawLine(c, f); }));   // 450: where whoever holds it is
+function drawLine(c, f) {
   const bx = f.tx * T + 8, dip = f.phase === 'wait' ? Math.round(Math.sin(performance.now() / 300)) : 2;
   const who = f.p2 ? G.P2 || G.S : G.S, tip = f.p2 ? G.P2?.rodTip : G.rodTip;   // v134: from whoever holds the rod
   const by = f.ty * T + 8 + dip, hx = Math.round(tip ? tip.x : who.x), hy = Math.round(tip ? tip.y : who.y - 12);   // v74: from the rod's tip
@@ -254,13 +253,13 @@ addLayer(55, (c) => {
   const bob = BOBBERS[Math.min(G.S.bobber || 0, bobberStyles() - 1)] || BOBBERS[0];   // v41: bobber styles
   r(c, bx - 1, by - 1, 3, 3, bob.body); r(c, bx - 1, by - 1, 3, 1, bob.top);
   if (f.phase === 'bite') drawBubble(c, who.x, who.y);
-});
+}
 
 // v41: the catch bar, a column of water at the right of the screen with your bar, the fish and its meter.
 addLayer(90, (c) => {
-  const f = G.fishing;
+  const f = lineOf(G.drawing?.who);   // 450: in the half of whoever is reeling
   if (!f || f.phase !== 'reel') return;
-  const v = visible(), H = CATCH.track, x = v.x + v.w - 52, top = v.y + 40, bottom = top + H;   // v156: at the right of the screen, wherever the camera is
+  const v = visible(), H = CATCH.track, x = G.drawing?.who === 'p2' ? v.x + 24 : v.x + v.w - 52, top = v.y + Math.max(12, Math.min(84, v.h - H - 12)), bottom = top + H;   // v156: at the right of your view, wherever the camera is; 450: at the left of farmer two's, and lower down, clear of the clock and the meters
   r(c, x - 8, top - 8, 44, H + 16, 'rgba(28,23,18,.92)');
   r(c, x - 8, top - 8, 44, 1, '#54463a'); r(c, x - 8, top + H + 7, 44, 1, '#54463a');
   r(c, x, top, 16, H, '#1f4f70'); r(c, x + 2, top, 1, H, '#2a6188');

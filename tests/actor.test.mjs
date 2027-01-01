@@ -57,7 +57,7 @@ test('alone, farmer two\'s stats are theirs for what happens to them; your place
 const KEYS = [...PLACE, ...OWN_STATS].join('|');
 const YOURS = {
   'src/systems/world.js': 1,     // farmerMaps: the maps both farmers stand on
-  'src/systems/partner.js': 7,   // they join beside you, follow you and wake beside you
+  'src/systems/partner.js': 5,   // they join beside you, follow you and wake beside you
   'src/systems/player.js': 1,    // you are drawn only in a view of your map
   'src/systems/sanity.js': 1,    // the morning: your own sanity, then theirs
   'src/systems/health.js': 2,    // the morning: your own health back to its top

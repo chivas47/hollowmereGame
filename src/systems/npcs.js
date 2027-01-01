@@ -54,7 +54,7 @@ import { STEP_ASIDE, HOT, EMOTE_FACE } from '../data/bodyLanguage.js';
 import { paceOf, coverReason, coverOn, coverNear, coverHere, coverFor, sweepBlock } from './weatherMoves.js';
 import { KIDS, SPLASH } from '../data/weatherMoves.js';
 import { idlePose, drawIdle, waveAct, standing, drawFace, ownMouth } from '../render/bodyLanguage.js';
-import { seated } from './seats.js';
+import { seatsTaken } from './seats.js';
 import { tilePath, nextHop, openNear } from './routes.js';
 import { recalcStats } from './upgrades.js';
 import { talkedOfAnimals } from './show.js';   // 147
@@ -328,7 +328,7 @@ addUpdater((dt) => {
 // 134f: benches. A stop on a round may be a break on the nearest free bench (seeded, the same after a reload); they
 // walk to the tile in front, sit for a while, and stand back on that tile. Not in rain or snow, nor on a bench a
 // farmer or another neighbour holds.
-const benchesHeld = () => new Set([...NPCRT.filter((m) => m.bench).map((m) => `${m.bench.tx},${m.bench.ty}`), ...(seated() ? [`${seated().tx},${seated().ty}`] : [])]);
+const benchesHeld = () => new Set([...NPCRT.filter((m) => m.bench).map((m) => `${m.bench.tx},${m.bench.ty}`), ...seatsTaken().map((s) => `${s.tx},${s.ty}`)]);
 function takeBreak(n, b) {
   if (b.with) return;
   n.stops = (n.stops || 0) + 1;
@@ -345,8 +345,8 @@ function takeBreak(n, b) {
   if (bench) { n.bench = { ...bench, sit: sitFor(n.id, G.S.day, stop) }; n.wait = 0; }
 }
 function onBench(n, dt, step) {
-  const bn = n.bench, s = seated();
-  if (s && s.map === n.map && s.tx === bn.tx && s.ty === bn.ty) { standUp(n); n.bench = null; return false; }   // you sat there first
+  const bn = n.bench;
+  if (seatsTaken().some((s) => s.map === n.map && s.tx === bn.tx && s.ty === bn.ty)) { standUp(n); n.bench = null; return false; }   // you sat there first
   if (n.sitting || n.resting) {
     n.moving = false;
     if ((bn.sit -= dt) <= 0) { standUp(n); n.bench = null; n.resting = false; }

@@ -37,7 +37,7 @@ const wear = (slot) => Object.keys(CLOTHES).filter((k) => CLOTHES[k].slot === sl
 for (const slot of ['shirt', 'jacket', 'pants', 'hat', 'shoes']) { const [k, other] = wear(slot); if (k) { S.outfit[slot] = k; S.wardrobe[k] = true; } if (other) S.wardrobe[other] = true; }
 S.dyes[S.outfit.shirt] = '#8a5aa8'; S.patterns[S.outfit.shirt] = 'stripes'; S.outfits = [null, null]; saveOutfit(0, 'Sunday'); S.seasonOutfits = { Winter: 0 }; S.looksOwned = ['braid'];
 fill(S.partner, { name: 'Sorrel', at: { map: 'farm', x: 200, y: 180, dir: 'left' }, slot: 3, played: true, picked: true, energy: 140, hp: 71, professions: { farming: ['tiller'] }, energyBonus: 10, maxEnergy: 280, maxHp: 110, sanity: { v: 64, sleepless: true, shown: true } });
-S.partner.look.hair = '#d9a441'; for (const k of Object.keys(S.partner.skills)) S.partner.skills[k] = 1800;
+S.partner.look.hair = '#d9a441'; S.partner.outfit.hat = 'straw'; for (const k of Object.keys(S.partner.skills)) S.partner.skills[k] = 1800;
 S.birthday = { season: 'Autumn', d: 12 }; S.dinnerYear = 2; S.statue = { day, who: 'ines', item: 'honey' };
 
 fill(S, { map: 'town', x: 8 * 16 + 8, y: 3 * 16 + 12, dir: 'left', slot: 4, time: 11 * 60 + 20, hints: false });

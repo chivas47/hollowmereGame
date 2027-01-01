@@ -126,9 +126,11 @@ test('a farm with a bigger energy bar starts them at its top', async () => {
   assert.equal(merge({ day: 40, maxEnergy: 385, partner: { energy: 12 } }).partner.energy, 12);
 });
 
-// v134: they fish, one line at a time.
+// v134: they fish; 450: each with their own line.
 const { act } = await import('../src/systems/interact.js');
+const { asThem } = await import('../src/systems/partner.js');
 const { stepReel } = await import('../src/systems/fishing.js');
+const { lineOf } = await import('../src/core/game.js');
 const castP2 = () => {   // you on the forest path, them facing the river
   placePlayer('forest', 10, 4, 'down'); join(); put(G.P2, 1, 7, 'down');
   G.P2.slot = HOTBAR.indexOf('rod'); G.P2.anim = null; G.fishing = null; G.lock = false;
@@ -138,8 +140,8 @@ const castP2 = () => {   // you on the forest path, them facing the river
 test('their cast is their line: their energy, their pose, and you can still walk', () => {
   const mine = G.S.energy, theirs = G.S.partner.energy;
   castP2();
-  assert.equal(G.fishing?.p2, true);
-  assert.deepEqual([G.fishing.tx, G.fishing.ty], [1, 8]);
+  assert.equal(G.fishing, null, 'not yours');
+  assert.deepEqual([lineOf('p2')?.tx, lineOf('p2')?.ty], [1, 8]);
   assert.equal(G.S.partner.energy, theirs - 8);
   assert.equal(G.S.energy, mine);
   assert.equal(G.lock, false);
@@ -148,29 +150,29 @@ test('their cast is their line: their energy, their pose, and you can still walk
   assert.equal(G.P2.x, x, 'their line holds them');
 });
 
-test('one line in the water at a time, and yours does not answer their bite', () => {
-  castP2(); const line = G.fishing;
+test('each has a line in the water, and yours does not answer their bite', () => {
+  castP2(); const line = lineOf('p2');
   put(G.S, 3, 7, 'down'); G.S.slot = HOTBAR.indexOf('rod');
   act();
-  assert.equal(G.fishing, line, 'your cast is refused');
+  assert.ok(G.fishing, 'you cast too'); assert.notEqual(G.fishing, line); assert.equal(lineOf('p2'), line); assert.equal(G.lock, true);
   Object.assign(line, { phase: 'bite', fish: 'carp', t: 1 });
-  act();
-  assert.equal(G.fishing.phase, 'bite', 'your Use leaves their bite alone');
+  act();   // you reel in too early
+  assert.equal(G.fishing, null); assert.equal(G.lock, false); assert.equal(lineOf('p2').phase, 'bite', 'your Use leaves their bite alone');
 });
 
 test('their held A lifts their catch bar, not yours', () => {
-  castP2(); Object.assign(G.fishing, { phase: 'bite', fish: 'carp', t: 1 });
+  castP2(); const line = lineOf('p2'), step = () => asThem(() => stepReel(0.3)); Object.assign(line, { phase: 'bite', fish: 'carp', t: 1 });
   G.P2.anim = null; partnerUse();
-  assert.equal(G.fishing.phase, 'reel');
-  G.useHeld = true; G.P2.useHeld = false; G.fishing.prog = 0.5; stepReel(0.3);
-  assert.equal(G.fishing.bar.y, 0, 'your Use does not lift it');
-  G.useHeld = false; G.P2.useHeld = true; G.fishing.prog = 0.5; stepReel(0.3);
-  assert.ok(G.fishing.bar.y > 0);
+  assert.equal(line.phase, 'reel');
+  G.useHeld = true; G.P2.useHeld = false; line.prog = 0.5; step();
+  assert.equal(line.bar.y, 0, 'your Use does not lift it');
+  G.useHeld = false; G.P2.useHeld = true; line.prog = 0.5; step();
+  assert.ok(line.bar.y > 0);
 });
 
 test('leaving brings their line in', () => {
   castP2(); leave();
-  assert.equal(G.fishing, null);
+  assert.equal(lineOf('p2'), null);
 });
 
 // v135: the cast prompt.
@@ -182,9 +184,10 @@ test('the rod at water says it casts, and a bite on your line says hook it', () 
   assert.equal(ask('rod'), 'Cast your line');
   assert.equal(ask('hoe'), null);
   castP2();
-  assert.equal(ask('rod'), null, 'not while a line is out');
-  G.fishing.phase = 'bite';
-  assert.equal(ask('rod'), null, 'their bite is not yours to hook');
+  lineOf('p2').phase = 'bite';
+  assert.equal(ask('rod'), 'Cast your line', 'their bite is not yours to hook');
+  G.fishing = { phase: 'wait', t: 9, tx: 3, ty: 8 };
+  assert.equal(ask('rod'), null, 'not while your line is out'); G.fishing = null;
   assert.equal(partnerPrompt().text, 'Hook it');
 });
 
@@ -325,7 +328,6 @@ test('monsters chase the nearer farmer and hurt them, not you (v143)', () => {
 });
 
 // v141 (item 73f): their dialog's buttons run as them.
-const { asThem } = await import('../src/systems/partner.js');
 
 test('asThem runs a dialog button as the second farmer and gives you back your place', () => {
   join(); put(G.S, 2, 8, 'down'); put(G.P2, 10, 8, 'left');
