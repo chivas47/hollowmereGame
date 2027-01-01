@@ -2,7 +2,7 @@
 // (<kbd data-control="bag">, aria-keyshortcuts) kept up to date with core/controls.js.
 import { on } from '../core/events.js';
 import { CONTROLS } from '../data/controls.js';
-import { keysOf, keyName, nameOfKey, bind, unbindSecond, resetControls } from '../core/controls.js';
+import { keysOf, keyLabel, onPad, nameOfKey, bind, unbindSecond, resetControls } from '../core/controls.js';
 import { menuOpen } from './menu.js';
 import { $, $$ } from './dom.js';
 
@@ -15,9 +15,11 @@ function keyButton(id, slot) {
   return `<button class="keybtn${waiting?.id === id && waiting.slot === slot ? ' wait' : ''}" data-bind="${id}" data-slot="${slot}" aria-label="${what} for ${CONTROLS.find((c) => c.id === id).label}"><kbd>${text}</kbd></button>`;
 }
 
+// Every key shown on screen: this player's key, or the controller's button (none: styles.css hides an empty one).
+function names() { for (const k of $$('kbd[data-control]')) k.textContent = k.dataset.control === 'menu' && onPad() ? '' : keyLabel(k.dataset.control); }
 function draw() {
   $('#controlsList').innerHTML = CONTROLS.map((c) => `<dt>${keyButton(c.id, 0)}${keyButton(c.id, 1)}</dt><dd>${c.label}</dd>`).join('');
-  for (const k of $$('kbd[data-control]')) k.textContent = keyName(k.dataset.control);
+  names();
   for (const b of $$('[aria-keyshortcuts][data-shortcut]')) b.setAttribute('aria-keyshortcuts', keysOf(b.dataset.shortcut).map(nameOfKey).join(' '));
 }
 
@@ -46,4 +48,5 @@ addEventListener('keydown', (e) => {
 
 $('#controlsReset').addEventListener('click', (e) => { waiting = null; resetControls(); note('Keys are back to how they started.'); e.currentTarget.blur(); });
 on('controls:changed', draw);
+on('pad:changed', names);
 draw();

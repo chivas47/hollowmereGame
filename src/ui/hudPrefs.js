@@ -3,7 +3,7 @@
 // dialogs, the menu and the bag (--text), and high contrast (the contrast class on the page).
 // v322 (roadmap 115): layout, the HUD over the field or beside it on a wide screen (data/hud.js).
 import { emit, on } from '../core/events.js';
-import { keyName } from '../core/controls.js';
+import { keyLabel } from '../core/controls.js';
 import { $ } from './dom.js';
 import { onSmallScreen } from '../core/touch.js';
 import { CAMERA_CHOICES, cameraFor } from '../data/camera.js';
@@ -37,7 +37,7 @@ function apply() {
   root.style.setProperty('--text', hud.text); root.classList.toggle('contrast', !!hud.contrast);
   $('#textScale').value = tpct; $('#textScaleVal').textContent = `${tpct}%`;
   $('#contrastToggle').textContent = `Contrast: ${hud.contrast ? 'on' : 'off'}`; $('#contrastToggle').setAttribute('aria-pressed', String(!!hud.contrast));
-  $('#hudMode').innerHTML = `HUD: ${hud.mode} <kbd data-control="hud">${keyName('hud')}</kbd>`;
+  $('#hudMode').innerHTML = `HUD: ${hud.mode} <kbd data-control="hud">${keyLabel('hud')}</kbd>`;
   $('#goalToggle').textContent = `Objective: ${hud.goal ? 'on' : 'off'}`; $('#goalToggle').setAttribute('aria-pressed', String(hud.goal));
   setCamera(cameraFor(hud.camera, onSmallScreen()));   // v289 (95d)
   $('#cameraToggle').textContent = `Camera: ${hud.camera}${hud.camera === 'auto' ? ` (${screen.kind})` : ''}`;

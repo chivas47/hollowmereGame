@@ -207,6 +207,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   :where(html:not(.touch)) .game.over > .bottom{left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 24px)}
   :where(html:not(.touch)) .game.over .basket{display:none}
   :where(html:not(.touch)) .game.over .toasts{bottom:calc(112px * var(--hud,1))}   /* above the hotbar */
+  :where(html:not(.touch)) .game.over .tip.low:not(.line){bottom:calc(112px * var(--hud,1))}
+  :where(html:not(.touch)) .game.over .screen:has(>.tip.low:not(.line,[hidden]))>.toasts{bottom:calc(112px * var(--hud,1) + 8px + var(--tiph,0px))}
   :where(html:not(.touch)) .game.over > .clock.dodge,:where(html:not(.touch)) .game.over > .meters.dodge,:where(html:not(.touch)) .game.over > .menubar.dodge,:where(html:not(.touch)) .game.over > .bottom.dodge{opacity:.2}
   :where(html:not(.touch)) body.in-cut .game.over > .clock,:where(html:not(.touch)) body.in-cut .game.over > .meters,:where(html:not(.touch)) body.in-cut .game.over > .menubar,:where(html:not(.touch)) body.in-cut .game.over > .bottom{visibility:hidden}   /* a cutscene has the whole field */
 }
@@ -295,12 +297,15 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 :where(html.phone) :is(.screen,.fieldnotes):has(> .tip:not([hidden])) > :is(.guide,.goal),:where(html.phone) :is(.screen,.fieldnotes):has(> .guide:not([hidden])) > .goal{display:none}
 :where(html.phone) .screen .guide.low,:where(html.phone) .screen .tip.line.low{top:auto;bottom:8px}   /* your farmer is in the top half */
 :where(html.phone) .fieldnotes .guide,:where(html.phone) .fieldnotes .tip.line{position:static;transform:none;max-width:100%}
-/* 434: under the hotbar the guide is one box that never changes size: what to do, then how and how far along, with Skip beside them */
-:where(html.phone) .game .fieldnotes .guide{width:100%;min-height:48px;box-sizing:border-box;display:grid;grid-template:"say skip" auto "how skip" auto / minmax(0,1fr) auto;align-content:center;gap:1px 8px}
-:where(html.phone) .game .fieldnotes .guide[hidden]{display:none}
-:where(html.phone) .fieldnotes .guide b{grid-area:say}:where(html.phone) .fieldnotes .guide button{grid-area:skip;align-self:center}
-:where(html.phone) .fieldnotes .guide :is(span,i){grid-area:how;justify-self:start}:where(html.phone) .fieldnotes .guide span~i{justify-self:end}
-@media (max-width:740px){:where(html.phone) .game .screen .guide i{display:none}}   /* no room for the count over a small field */
+/* 434: on a phone the guide is one box that never changes size: what to do, then how and how far along, with Skip beside
+   them; under the hotbar, or (439) over the field */
+:where(html.phone) .game .guide{width:min(300px,calc(100% - 16px));min-height:52px;box-sizing:border-box;display:grid;grid-template:"say skip" auto "how skip" auto / minmax(0,1fr) auto;align-content:center;gap:1px 8px}
+:where(html.phone) .game .guide[hidden]{display:none}
+:where(html.phone) .game .fieldnotes .guide{width:100%}
+:where(html.phone) .guide b{grid-area:say}:where(html.phone) .guide button{grid-area:skip;align-self:center}
+:where(html.phone) .guide :is(span,i){grid-area:how;justify-self:start}:where(html.phone) .guide span~i{justify-self:end}
+:where(html.phone) .screen>.goal:not(.lair){max-width:calc(100% - 16px)}   /* 439: nothing else stands at the top of a phone's field */
+@media (max-width:740px) and (orientation:landscape){:where(html.phone) .screen>.goal:not(.lair)>span{display:none}}   /* how many more wait goes before the goal is cut */
 /* 207: the Bag on a phone starts with your items: search, sort, the drop zones and your farm's line come after them
    (they pushed the first item off every phone's screen). */
 :where(html.phone) .dpage:has(> .bagmain){display:flex;flex-direction:column}
@@ -331,8 +336,8 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
   :where(html.touch) .slot{width:60px;padding:14px 0 2px}:where(html.touch) .slot canvas,:where(html.touch) .slot img{width:26px;height:26px}:where(html.touch) .slot span{display:none}:where(html.touch) .slot.item.empty{display:none}
   :where(html.touch) .basket{display:none}
   :where(html.touch) .toast{font-size:16px;max-width:96%;padding:5px 10px}   /* v287 (95a): smaller notices on a phone held sideways */
-  :where(html.touch) .phonenotes{grid-area:top;height:0}   /* 207: over the row of menus, one long line; never taller than it for the grid */
-  :where(html.touch) .phonenotes .toast{margin:0 auto;width:max-content}
+  :where(html.touch) .phonenotes{grid-area:pad;height:0;width:0;min-width:100%}   /* 439: in the free room above the arrows, clear of the menus, the clock and the gold; it never changes the grid's sizes */
+  :where(html.touch) .phonenotes .toast{box-sizing:border-box;width:100%;line-height:1.15}
   :where(html.touch) .controls #whistle{grid-area:pad;justify-self:start;margin:-60px 0 154px}
   :where(html.touch) .controls #special{justify-self:center;margin:-100px 0 90px}   /* 207: above Use; beside it, it widened the column and shrank the field */
   @media (max-height:385px){:where(html.touch) .controls #special{grid-area:pad;justify-self:end;margin:0 0 146px}}   /* 325: in the Hollow four bars come down that far, so on the lowest screens it stands above the arrows */
@@ -859,6 +864,8 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .guide i{font-style:normal;font-size:16px;color:var(--leaf);border:1px solid var(--seam);border-radius:10px;padding:0 7px}   /* v310: the field's progress */
 /* v311 (roadmap 103): the first-time tip card, under the guide's line when both show */
 .tip{position:absolute;z-index:9;left:50%;top:8px;transform:translateX(-50%);width:min(440px,calc(100% - 16px));background:rgba(28,23,18,.92);border:2px solid var(--leaf);border-radius:8px;padding:6px 10px 8px;font-size:calc(16px * var(--hud,1));line-height:1.35;color:var(--cream);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tip.low:not(.line){top:auto!important;bottom:12px}   /* 440: ui/fieldnotes.js placeTip; notices stand above it */
+.screen:has(>.tip.low:not(.line,[hidden]))>.toasts{bottom:calc(20px + var(--tiph,0px))}
 .guide:not([hidden]) ~ .tip{top:56px}
 .goal:not([hidden],.lair) ~ .tip{top:44px}   /* 434: under the goal's line, not over its end */
 .tip b{display:block;color:var(--leaf);font-weight:600}
@@ -873,6 +880,16 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 
 /* v334 (roadmap 116c): a name typed on buttons a controller can reach (ui/letterpad.js) */
 .letterpad{margin:4px 0 10px}
+/* 437: a name field or a list worked with a controller: its letters or choices over the dialog (ui/padfields.js) */
+.padsheet{position:absolute;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;padding:var(--pad);background:rgba(10,8,6,.6)}
+.padsheet .dpage{flex:0 1 auto;min-height:0;overflow-y:auto;padding:12px 16px;border-radius:10px;color:#3a2a1a;background:radial-gradient(ellipse at 30% 10%,#f6ead0,#efe0bc 55%,#e3cf9f);box-shadow:inset 0 0 0 2px #b8986a,inset 0 0 18px rgba(120,80,30,.35)}   /* the dialog's own parchment */
+.padsheet .card{display:flex;flex-direction:column;gap:10px;height:auto}
+.padsheet .card h2{color:#3a2a1a}#modal .padsheet .card h2,#modal2 .padsheet .card h2{color:#f4ead2}
+@media (max-height:480px){.padsheet .letterpad{margin:0}.padsheet .letterpad .pick{display:flex;align-items:center;gap:10px;margin:0}.padsheet .letterpad .padkey{min-height:34px}.padsheet .dpage{padding:8px 12px}}
+.padsheet .padlist{flex-wrap:wrap;overflow-y:auto}
+/* 438: no button for it on a controller: no empty key; and "Hold B" on a tip or the guide fills as you hold */
+kbd:empty{display:none}
+.holdb{background:linear-gradient(90deg,var(--harvest) calc(var(--hold,0) * 100%),transparent 0),var(--soil)!important}
 .letterpad .padshow{display:inline-block;min-width:12ch;padding:4px 10px;border:2px solid var(--seam);border-radius:6px;background:rgba(255,255,255,.35);font-weight:600}
 .letterpad .padrow{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .letterpad .padkey{min-width:40px;min-height:40px;padding:0 6px;font-size:16px}

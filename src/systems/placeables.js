@@ -22,6 +22,7 @@ import { SEE_THROUGH } from '../data/caveHeight.js';
 import { soilOf, placedHere, playerTile, facingOf } from './world.js';
 import { placeKey, parsePlaceKey } from '../core/tilekey.js';
 import { PressKey } from '../core/controls.js';
+import { KIT_AGAIN } from '../data/hints.js';
 import { TILE } from '../data/tiles.js';
 
 const CARD_ROOM = 22;   // px a machine's card needs above its point, so one at the top of the view still shows
@@ -89,7 +90,7 @@ export function ensureUsefulKit() {
 export function announceKit() {
   const S = me(), n = S.kit[S.kitSel];
   if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. ${PressKey('craft')} to craft sprinklers and machines.`); return; }
-  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit. Press 7 again to switch.`);
+  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit.${KIT_AGAIN() && ` ${KIT_AGAIN()}`}`);
 }
 
 // ---- Placing and picking up ----

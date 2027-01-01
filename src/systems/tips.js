@@ -19,7 +19,7 @@ import { outward } from './guide.js';
 import { dateParts } from '../core/time.js';
 
 let last = null;            // the bag a moment ago
-const queue = [];           // { id, title, text, aim } waiting their turn
+const queue = [];           // { id, tip, f, title, aim, pulse, food } waiting their turn; f: the facts as it fired
 let shown = null, left = 0; // the card up now and its seconds left
 
 // What tips check. got(k): k came into the bag since last time; has(test): any of it in the bag now.
@@ -45,6 +45,10 @@ export function tipFacts(S, before) {
 export function dueTips(S, f) {
   return TIPS.filter((t) => !S.tips.includes(t.id) && !queue.some((q) => q.id === t.id) && shown?.id !== t.id && t.when(S, f));
 }
+
+// 440: whether a tip that waited its turn is still worth saying: the facts as they are now, but the food it was about.
+// One that is not goes unsaid and unmarked, so it comes at the next such moment ("Selling" showed after the first sale).
+export const stillDue = (S, q, f) => (q.tip.still || q.tip.when)(S, { ...f, food: q.f.food });
 
 // Where a tip's arrow goes on the map you are on: a building's door ({ map, tile }) or yours of a placed kind
 // ({ placed }, v315: the first one set down on this map), else nowhere.
@@ -74,16 +78,18 @@ addUpdater((dt) => {
   if ((t -= dt) <= 0) {
     t = 0.3;
     const f = tipFacts(S, last);
-    for (const tip of dueTips(S, f)) queue.push({ id: tip.id, title: tip.title, text: tip.text(S, f), aim: tip.aim || null, pulse: tip.pulse || null, food: tip.food?.(S, f) || null });
+    for (const tip of dueTips(S, f)) queue.push({ id: tip.id, tip, f, title: tip.title, aim: tip.aim || null, pulse: tip.pulse || null, food: tip.food?.(S, f) || null });
     last = { ...S.bag };
   }
   if (!shown && queue.length) {
-    shown = queue.shift(); left = TIP_SHOW;
+    const q = queue.shift();
+    if (!stillDue(S, q, tipFacts(S, last))) return;
+    shown = q; left = TIP_SHOW;
     if (!S.tips.includes(shown.id)) S.tips.push(shown.id);   // once: a reload does not show it again
     emit('sfx', 'ui');
   }
   if (shown && (left -= dt) <= 0) dismissTip();
-  G.tip = shown && { ...shown, aim: aimOf(S, shown.aim) };
+  G.tip = shown && { id: shown.id, title: shown.title, text: shown.tip.text(S, shown.f), read: shown.read, aim: aimOf(S, shown.aim) };
 });
 // 434: a tip ends with the day: one still up at bedtime was read out the next morning, "Getting late" at 6 am.
 on('day:end', () => { dismissTip(); for (let i = queue.length; i--;) if (TIPS.find((x) => x.id === queue[i].id)?.tonight) queue.splice(i, 1); });

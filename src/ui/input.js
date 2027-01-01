@@ -10,7 +10,8 @@ import { act } from '../systems/interact.js';
 import { moveChoice } from '../systems/cutscene.js';
 import { playerTile, tileOf } from '../systems/world.js';
 import { npcAt, personAt } from '../systems/npcs.js';
-import { closeModal, dialogOf } from './modal.js';
+import { closeModal, dialogOf, dialogStays } from './modal.js';
+import { closeSheet } from './padfields.js';
 import { selectSlot } from './hotbar.js';
 import { confirmReset } from './dialogs.js';
 import { toggleDebug, debugAllowed } from './debugPanel.js';
@@ -49,6 +50,8 @@ export const runAction = (a) => PRESS[a]?.();
 export function escape() {
   if (G.credits) { emit('credits:close'); return; }   // 137g: the credits roll closes first
   if (G.cut) return;   // v240: Esc held skips a cutscene (below); a tap does nothing
+  if (closeSheet(document.getElementById(dialogOf('you') ? 'modal' : 'menu'))) return;   // 437: a field's sheet first
+  if (dialogStays('you')) return;
   if (dialogOf('you')) closeModal();   // v141: farmer two's dialog is theirs to close (B)
   else if (menuOpen()) { if (!menuBack()) closeMenu(); }   // v273: a menu page goes back to the tiles first
   else if (G.siting) cancelSiting();

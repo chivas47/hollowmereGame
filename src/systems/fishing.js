@@ -5,6 +5,7 @@
 //          meter fills (data/angling.js CATCH). A treasure chest sometimes rises in the column: keep it in the bar too.
 // v134: either farmer can fish, one line in the water at a time. A line the second farmer cast (G.fishing.p2) is
 // theirs: their A works it, their held A lifts the bar, and it holds them in place instead of you.
+import { PAD_LABELS } from '../data/gamepad.js';
 import { G, mapNow, me } from '../core/game.js';
 import { visible } from '../render/views.js';
 import { has } from './professions.js';
@@ -217,7 +218,7 @@ function workLine(f, dt) {
     if (f.t <= 0) {
       f.phase = 'bite'; f.t = BITE_WINDOW;
       if (Math.random() < TRASH_CHANCE) { const k = Object.keys(TRASH); f.trash = k[Math.floor(Math.random() * k.length)]; } else f.fish = pickFish(f.ice, f.water);
-      notify(f.p2 ? 'A bite on the second line! Press A.' : 'A bite! Press Use.'); emit('sfx', 'bite');
+      notify(f.p2 ? `A bite on the second line! Press ${PAD_LABELS.use}.` : 'A bite! Press Use.'); emit('sfx', 'bite');
     }
   } else if (f.phase === 'bite') {
     f.t -= dt;

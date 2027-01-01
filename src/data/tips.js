@@ -3,7 +3,8 @@
 // what it is for and what to do, once per farm. Some point the guide's arrow at where to go (aim: a map and a tile
 // character there). Each: id, since (v319, roadmap 111: the generation it came in; a farm past its first week marks
 // newer ones seen on load, core/stage.js catchUp, so a tip added later never teaches a veteran: give a new tip the
-// next number), when(S, f) with the facts systems/tips.js works out (f.got(k): k came into the bag just
+// next number), when(S, f), still(S, f) (440: whether it is still worth saying when its turn comes, for a tip whose when
+// is a moment, as coming into the bag is; without it, when is asked again) with the facts systems/tips.js works out (f.got(k): k came into the bag just
 // now; f.gotAny(test)), title, text (a function, so keys show as bound), aim. Plain words, no walls of text.
 import { keyHint, pressKey } from '../core/controls.js';
 import { ITEMS, amount } from './items.js';
@@ -16,25 +17,27 @@ import { MACHINES } from './crafting.js';
 import { fmtGold } from '../core/format.js';
 import { TILE } from './tiles.js';
 
+const sold = (S) => S.bin > 0 || S.earned > 0;   // something went in the bin, tonight or ever
+const isOre = (k) => /ore$/.test(ITEMS[k]?.name || '') && ITEMS[k]?.material;
 const smith = () => SHOPS.smithy.keeper;
 export const TIPS = [
-  { id: 'geode', since: 1, title: 'A geode', when: (S, f) => f.gotAny((k) => ITEMS[k]?.geode),
+  { id: 'geode', since: 1, title: 'A geode', when: (S, f) => f.gotAny((k) => ITEMS[k]?.geode), still: (S, f) => f.has((k) => ITEMS[k]?.geode),
     text: () => `Something is inside. ${smith()} at the Anvil in town cracks one open for ${CRACK_COST}g (9 am to 4 pm).` },
   { id: 'geodeTown', since: 1, title: 'The Anvil', when: (S, f) => S.map === 'town' && f.has((k) => ITEMS[k]?.geode) && S.time < 16 * 60,
     text: () => `${smith()} cracks your geodes here. Walk in and pick Crack one.`, aim: { map: 'town', tile: TILE.smithy } },
-  { id: 'food', since: 1, title: 'You can eat this', when: (S, f) => f.gotAny((k) => f.energy(k) > 0),
+  { id: 'food', since: 1, title: 'You can eat this', when: (S, f) => f.gotAny((k) => f.energy(k) > 0), still: (S, f) => S.bag[f.food] > 0,
     text: (S, f) => `${ITEMS[f.food]?.name || 'It'} gives ${f.energy(f.food)} energy. Open the Bag${keyHint('bag')} and press Eat, or put it on a slot${keyHint('slot10')} and ${pressKey('use')}.` },
   { id: 'energy', since: 1, title: 'Energy', when: (S) => S.energy <= S.maxEnergy * 0.6,
     text: () => `Each swing of a tool uses some. Food gives it back; a night in bed fills it. Eat from the Bag${keyHint('bag')}.` },
   { id: 'tired', since: 1, title: 'Nearly out of energy', when: (S, f) => S.energy <= S.maxEnergy * 0.15 && !f.bestFood,   // v316: with food in the bag, eatNow says what to eat
     text: () => `At zero you cannot use tools. Eat something from the Bag${keyHint('bag')}, or go to bed.` },
-  { id: 'ship', since: 1, title: 'Selling', when: (S, f) => f.gotAny((k) => CROPS[k] && ITEMS[k]),
+  { id: 'ship', since: 1, title: 'Selling', when: (S, f) => f.gotAny((k) => CROPS[k] && ITEMS[k]) && !sold(S), still: (S, f) => f.has((k) => CROPS[k] && ITEMS[k]) && !sold(S),
     text: () => 'Drop crops in the shipping bin by your house. The money comes overnight.', aim: { map: 'farm', tile: TILE.shippingBin, route: true } },
-  { id: 'craft', since: 1, title: 'Wood and stone', when: (S, f) => f.got('wood') || f.got('stone'),
+  { id: 'craft', since: 1, title: 'Wood and stone', when: (S, f) => f.got('wood') || f.got('stone'), still: (S) => S.bag.wood > 0 || S.bag.stone > 0,
     text: () => `They build things: fences, chests, sprinklers, a furnace. Open Craft${keyHint('craft')} to see what you can make.` },
-  { id: 'ore', since: 1, title: 'Ore', when: (S, f) => f.gotAny((k) => /ore$/.test(ITEMS[k]?.name || '') && ITEMS[k]?.material),
+  { id: 'ore', since: 1, title: 'Ore', when: (S, f) => f.gotAny(isOre), still: (S, f) => f.has(isOre),
     text: () => `A furnace turns 5 ore and 1 coal into a bar. Craft one${keyHint('craft')}; bars upgrade your tools at the Anvil.` },
-  { id: 'artifact', since: 1, title: 'An old find', when: (S, f) => f.gotAny((k) => ITEMS[k]?.artifact),
+  { id: 'artifact', since: 1, title: 'An old find', when: (S, f) => f.gotAny((k) => ITEMS[k]?.artifact), still: (S, f) => f.has((k) => ITEMS[k]?.artifact),
     text: () => 'The museum in town takes finds like this, and rewards you as the collection grows.' },
   { id: 'late', since: 1, tonight: true, title: 'Getting late', when: (S) => S.time >= 22 * 60,
     text: () => 'Get to a bed before 2 am. After that the night wears at your sanity, and if it runs out you collapse.' },   // roadmap 138a
@@ -53,11 +56,12 @@ export const TIPS = [
 // v314 (roadmap 106): the quest board and tool upgrades. FIRST: the first upgrade of a tool (2,000g and 5 copper bars
 // in Stardew's scale); its numbers are read from data/upgrades.js so the card never goes out of date.
 const FIRST = UPGRADES.hoe.tiers[1], FIRST_BARS = Object.values(FIRST.needs)[0], FIRST_BAR = Object.keys(FIRST.needs)[0];
+const isBar = (k) => /bar$/.test(k) && ITEMS[k]?.material !== false && UPGRADES.hoe.tiers.some((t) => t.needs?.[k]);
 const upgraded = (S) => Object.values(S.upgrades || {}).some((n) => n > 0);
 TIPS.push(
   { id: 'board', since: 2, title: 'The quest board', when: (S, f) => S.map === 'village' && S.day >= 2 && (S.quests || []).length > 0 && !f.guiding,
     text: () => `Neighbours pin requests here. Bring what one asks within ${QUEST.lasts} days: you are paid at once and they like you more.`, aim: { map: 'village', tile: TILE.questBoard } },
-  { id: 'bars', since: 2, title: 'Bars', when: (S, f) => f.gotAny((k) => /bar$/.test(k) && ITEMS[k]?.material !== false && UPGRADES.hoe.tiers.some((t) => t.needs?.[k])),
+  { id: 'bars', since: 2, title: 'Bars', when: (S, f) => f.gotAny(isBar), still: (S, f) => f.has(isBar),
     text: () => `Bars make tools better at the Anvil in town: ${amount(FIRST_BAR, FIRST_BARS)} and ${fmtGold(FIRST.cost)} for a wide hoe, a bigger can, or a stronger axe or pickaxe.` },
   { id: 'upgrade', since: 2, title: 'A better tool', when: (S) => S.map === 'town' && !upgraded(S) && (S.bag[FIRST_BAR] || 0) >= FIRST_BARS && S.gold >= FIRST.cost && S.time < 16 * 60,
     text: () => `You can afford your first upgrade. ${SHOPS.smithy.keeper} at the Anvil does it while you wait.`, aim: { map: 'town', tile: TILE.smithy } },

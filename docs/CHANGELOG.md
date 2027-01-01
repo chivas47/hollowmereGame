@@ -4,6 +4,11 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Esc, or B on a controller, no longer closes the new farm screen and leaves you on a farm with no name, no opening and no guide (roadmap 437).
+- With a controller you can fill in any name or search and change any list: press A on it, and letters or choices come up over the dialog (roadmap 437).
+- Play with a controller and every message, tip, scene and menu button names the controller's buttons, and goes back to keys at the first key or click. Hold B to skip the guide or close a tip. Shops and the bin open on the first thing you can do, not on Leave; buying keeps your place; left and right stay in their row (roadmap 438).
+- On a phone held sideways, notices show above the arrows instead of over the menus, the clock and your gold. The guide keeps one size and says where the tools are, and the goal is no longer cut short (roadmap 439).
+- A tip that had to wait is left out if it is no longer news, like how to sell after your first sale. On a computer the tip card moves out of the way of your farmer and of the words for Use (roadmap 440).
 - On your first day, the arrow no longer points at the grass your pet is sitting on, and your pet can no longer hold up the field: once it has had its pat for the day, the hoe tills the grass under it. The same goes for hens, ducks, cows and the other animals (roadmap 433).
 - The title screen shows the game's own farmhouse, trees, field and ground, in the season of your farm, with the buttons clear of the house on a phone and a computer (roadmap 436).
 - The first days read more clearly: "Harvest" fits its button, the guide keeps one size on a phone, its arrow no longer covers you, seed notices show the count as it is now, and "Getting late" is gone by morning. The goal line waits until you have arrived, and in the first week it shows the story before a request from the board. Place names in scenes have a dark band behind them, and the date and the weather fit on one line (roadmap 434).

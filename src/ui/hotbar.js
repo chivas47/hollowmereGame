@@ -13,7 +13,7 @@ import { drawIcon, iconSize } from '../render/icons.js';
 import { onSheet } from '../render/sheets.js';
 import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
 import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
-import { keyName, onTouch, pressKey } from '../core/controls.js';
+import { keyName, onPad, onTouch, pressKey } from '../core/controls.js';
 import { addUpdater } from '../core/registry.js';
 import { canWhistle } from '../systems/stable.js';
 import { specialWait, specialOf } from '../systems/specials.js';
@@ -27,7 +27,7 @@ const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel
 export function selectSlot(i) {
   if (i < 0 || i >= SLOT_COUNT) return;
   if (isItemSlot(i)) {   // v300: an empty item slot says how to fill it
-    if (!heldItem(me(), i)) { const key = !onTouch() && keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
+    if (!heldItem(me(), i)) { const key = !onTouch() && !onPad() && keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
     me().slot = i; changed();
     return;
   }
