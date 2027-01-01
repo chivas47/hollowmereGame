@@ -10,14 +10,14 @@ import { enterHall } from '../systems/sunstair.js';
 import { PAGES } from '../data/dunewinds.js';
 import { OASIS, CASINO, coachFare, rideOut, oasisSeeds, buySeeds, buyOasis, todaysTrade, canTrade, trade, buyCoins, spin, buyCoinItem } from '../systems/desert.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { shopRow, itemIcon, seedIcon, offerIcon, glyph } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, tag = '') => shopRow({ icon, title, detail, price, tag, btns: button });   // 125b
 const list = countedAll;
-let lastSpin = null;
+const D = own(() => ({ lastSpin: null }));   // 444
 
 function coach() {
   openModal(`<h2>The coach</h2><p class="role">A dusty coach and a driver who has seen it all. ${coachFare() ? `"To the dunes? ${g(coachFare())}, and I'll bring you back for nothing."` : 'The driver sees your token and sits up straight. "Any hour, any weather. Not a coin."'} You have <b>${g(G.S.gold)}</b>.</p>`,
@@ -38,13 +38,13 @@ function dtrader() {
 function casino() {
   const c = G.S.casino;
   const face = { cherry: 'Cherry', bell: 'Bell', star: 'Star', moon: 'Moon', seven: 'Seven' };
-  const result = lastSpin ? `<p class="gift">${lastSpin.reels.map((r) => face[r]).join(' | ')}: ${lastSpin.won ? `you win ${lastSpin.won} coins!` : 'nothing this time.'}</p>` : '';
+  const result = D.lastSpin ? `<p class="gift">${D.lastSpin.reels.map((r) => face[r]).join(' | ')}: ${D.lastSpin.won ? `you win ${D.lastSpin.won} coins!` : 'nothing this time.'}</p>` : '';
   openModal(`<h2>${CASINO.name}</h2><p class="role">Lamps, velvet and the clatter of the wheels. You have <b>${c.coins.toLocaleString('en-US')} coins</b> and <b>${g(G.S.gold)}</b>.</p>`
     + row(`${CASINO.lot} club coins`, 'Coins are not bought back.', `<button data-coins ${G.S.gold < CASINO.lotCost ? 'disabled' : ''}>Buy</button>`, glyph('achievements'), CASINO.lotCost)
     + `<h3>The wheels</h3><p class="role">Three alike pays: cherries 4x, bells 10x, stars 18x, moons 40x, sevens 100x. Two cherries pay 1.5x.</p>${result}`
     + `<div class="btns">${CASINO.bets.map((b) => `<button data-spin="${b}" ${c.coins < b ? 'disabled' : ''}>Bet ${b}</button>`).join('')}</div>`
     + '<h3>Prize counter</h3>' + CASINO.shop.map((o) => { const owned = o.once && c.bought.includes(o.key); return row(o.label, owned ? 'You have it.' : '', `<button data-cprize="${o.key}" ${owned || c.coins < o.coins ? 'disabled' : ''}>Buy</button>`, offerIcon(o, 'wardrobe'), null, owned ? '' : `${o.coins.toLocaleString('en-US')} coins`); }).join(''),
-    [['Leave', () => { lastSpin = null; closeModal(); }, true]]);
+    [['Leave', () => { D.lastSpin = null; closeModal(); }, true]]);
 }
 // 279: the surveyor's pages, kept at the Oasis; and where on the Sunless Stair to start.
 function pages() {
@@ -55,7 +55,7 @@ on('ui:sunstair', ({ starts }) => openModal('<h2>The Sunless Stair</h2><p class=
 on('ui:coach', coach);
 on('ui:oasis', oasis);
 on('ui:dtrader', dtrader);
-on('ui:casino', () => { lastSpin = null; casino(); });
+on('ui:casino', () => { D.lastSpin = null; casino(); });
 
 $('#mbody').addEventListener('click', (e) => {
   const os = e.target.closest('[data-oseed]'), og = e.target.closest('[data-ogood]');
@@ -64,6 +64,6 @@ $('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-dtrade]')) { trade(); dtrader(); return; }
   if (e.target.closest('[data-coins]')) { buyCoins(); casino(); return; }
   const sp = e.target.closest('[data-spin]'), cp = e.target.closest('[data-cprize]');
-  if (sp && !sp.disabled) { lastSpin = spin(Number(sp.dataset.spin)); casino(); return; }
+  if (sp && !sp.disabled) { D.lastSpin = spin(Number(sp.dataset.spin)); casino(); return; }
   if (cp && !cp.disabled) { buyCoinItem(cp.dataset.cprize); casino(); }
 });

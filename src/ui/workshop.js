@@ -18,7 +18,7 @@ import { CRACK_COST } from '../data/guild.js';
 import { SHOPS } from '../data/town.js';
 import { openModal, closeModal } from './modal.js';
 import { shopRow, recipeCard, needsOf, itemIcon, kitIcon, toolIcon, siteIcon, pictureRow, chip, animalIcon, goodsGrid } from './picture.js';
-import { $, esc } from './dom.js';
+import { $, esc, own } from './dom.js';
 import { PressKey } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
 
@@ -26,11 +26,11 @@ import { fmtGold, an } from '../core/format.js';
 const offer = (icon, title, detail, attr = '', cost = null, needs = {}, word = 'Buy') => recipeCard({ icon, title, detail, cls: 'works', price: cost, needs: attr ? needsOf(needs) : [],
   btns: attr ? `<button ${attr} ${affordable(cost, needs) ? '' : 'disabled'}>${word}</button>` : '' });
 
-let cracked = '';   // what the last geode held, shown once
-let shop = 'smithy';   // the dialog open: 'smithy' (tools, geodes, coal) or 'carpenter' (house, buildings, materials)
-function workbench(kind = shop) {
+// what the last geode held, shown once; the dialog open: 'smithy' (tools, geodes, coal) or 'carpenter' (house, buildings, materials)
+const D = own(() => ({ cracked: '', shop: 'smithy' }));   // 444
+function workbench(kind = D.shop) {
   const S = me();
-  shop = kind;
+  D.shop = kind;
   const finished = [], done = (name) => { finished.push(name); return ''; };   // 236: what is finished is one line at the end, not a row each before what you can buy
   const rows = Object.keys(UPGRADES).filter((k) => (k === 'house') === (kind === 'carpenter')).map((k) => {
     const next = nextTier(k);
@@ -73,8 +73,8 @@ function workbench(kind = shop) {
     btns: [10, 50].map((n) => `<button data-mat="${k}:${n}" ${S.gold < c * n ? 'disabled' : ''}>Buy ${n}</button>`).join('') })).join('');
   // v37: Bram cracks geodes open.
   const held = GEODES.filter((k) => S.bag[k] > 0);
-  const geodes = `<h3>Geodes</h3>${held.length ? held.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `You have ${S.bag[k]}. ${SHOPS.smithy.keeper} cracks one.`, price: CRACK_COST, btns: `<button data-crack="${k}" ${S.gold < CRACK_COST ? 'disabled' : ''}>Crack one</button>` })).join('') : `<p class="role">Bring geodes from the Hollow and ${SHOPS.smithy.keeper} cracks them open for ${fmtGold(CRACK_COST)} each.</p>`}${cracked ? `<p>Inside: <b>${cracked}</b>.</p>` : ''}`;
-  cracked = '';
+  const geodes = `<h3>Geodes</h3>${held.length ? held.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `You have ${S.bag[k]}. ${SHOPS.smithy.keeper} cracks one.`, price: CRACK_COST, btns: `<button data-crack="${k}" ${S.gold < CRACK_COST ? 'disabled' : ''}>Crack one</button>` })).join('') : `<p class="role">Bring geodes from the Hollow and ${SHOPS.smithy.keeper} cracks them open for ${fmtGold(CRACK_COST)} each.</p>`}${D.cracked ? `<p>Inside: <b>${D.cracked}</b>.</p>` : ''}`;
+  D.cracked = '';
   const coal = `<h3>Coal</h3>${shopRow({ icon: itemIcon('coal'), title: 'Coal', detail: `Each. You have ${S.bag.coal || 0}. The furnace needs 1 per bar.`, price: COAL_COST, btns: `<button data-coal="1" ${S.gold < COAL_COST ? 'disabled' : ''}>Buy 1</button><button data-coal="5" ${S.gold < COAL_COST * 5 ? 'disabled' : ''}>Buy 5</button>` })}`;
   const s = SHOPS[kind];
   // v403 (roadmap 128e): the way to Corvin's bench: reforge affixes, sell gear
@@ -126,7 +126,7 @@ $('#mbody').addEventListener('click', (e) => {
     return;
   }
   const ck = e.target.closest('[data-crack]');
-  if (ck && !ck.disabled) { const got = crackGeode(ck.dataset.crack); if (got) { cracked = counted(got.item, got.n); workbench(); } return; }
+  if (ck && !ck.disabled) { const got = crackGeode(ck.dataset.crack); if (got) { D.cracked = counted(got.item, got.n); workbench(); } return; }
   const cl = e.target.closest('[data-coal]');
   if (cl && !cl.disabled) { if (buyCoal(+cl.dataset.coal)) workbench(); return; }
   const si = e.target.closest('[data-site]');

@@ -43,7 +43,7 @@ import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
 import { shopRow, coinsFit, itemIcon, seedIcon, kitIcon, glyph } from './picture.js';
 import { openModal, closeModal } from './modal.js';
-import { $, $$, esc } from './dom.js';
+import { $, $$, esc, own } from './dom.js';
 import { SHOPS, GROCERIES } from '../data/town.js';
 import { askingTonight, answerChild } from '../systems/family.js';
 import { NPCS } from '../data/npcs.js';
@@ -129,7 +129,8 @@ $('#mbody').addEventListener('click', (e) => {
 
 // v188 (polish 76i, Nuno's pick): one "Give a gift" button opens a picker, instead of a Give button per kind of
 // thing carried, which on a phone pushed the neighbour's words out of view. Tastes you have learned sort first.
-let talking = null;   // the conversation the picker goes back to
+// the conversation the picker goes back to
+const D = own(() => ({ talking: null }));   // 444
 const TASTE_ORDER = ['loved', 'liked', 'neutral', 'disliked', 'hated'];
 function giftPicker(npc) {
   const st = G.S.npcs[npc.id], known = st.known || {}, needs = storyNeeds(npc.id, st);   // 248
@@ -139,13 +140,13 @@ function giftPicker(npc) {
     + `<span>You have ${G.S.bag[k]}.${needs && fits(needs, k) ? ` ${npc.def.name} is looking for this.` : known[k] ? ` ${npc.def.name} ${TIER_NAMES[known[k]].toLowerCase()} it.` : ''}</span></div>`
     + `<div class="btns"><button data-gift="${k}">Give</button></div></div>`).join('');
   openModal(`<h2>A gift for ${npc.def.name}</h2><p class="role">One gift a day. What you have learned they like is at the top.</p>${rows}`,
-    [['Back', () => emit('ui:talk', talking)], ['Goodbye', closeModal, true]]);
+    [['Back', () => emit('ui:talk', D.talking)], ['Goodbye', closeModal, true]]);
   $$('[data-gift]').forEach((b) => b.addEventListener('click', () => giveGift(npc, b.dataset.gift)));
 }
 
 // 134b: a portrait from their own look, and their words typed out in their voice (ui/talkbox.js).
 on('ui:talk', ({ npc, text, extra, mood = null, question = null }) => {
-  talking = { npc, text, extra, mood, question };
+  D.talking = { npc, text, extra, mood, question };
   const st = G.S.npcs[npc.id], d = npc.def, gifts = giftOptions(npc);
   const pr = G.S.profile, said = text.replace(/\{name\}/g, pr?.name || 'friend').replace(/\{fav\}/g, pr?.favourite || 'a good harvest');
   const [pw, ph] = portraitSize();

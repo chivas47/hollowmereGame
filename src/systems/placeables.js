@@ -91,7 +91,7 @@ export function ensureUsefulKit() {
 export function announceKit() {
   const S = me(), n = S.kit[S.kitSel];
   if (!Object.keys(PLACEABLES).some(owned)) { notify(`Nothing to place. ${PressKey('craft')} to craft sprinklers and machines.`); return; }
-  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit.${choice() ? ` ${KIT_AGAIN()}` : ''}`);
+  notify(`Place: ${PLACEABLES[S.kitSel].name}, ${n} in your kit.${choice() ? ` ${KIT_AGAIN()}` : ''}`, 'held');
 }
 
 // ---- Placing and picking up ----

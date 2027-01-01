@@ -7,9 +7,10 @@ export const PAD_BUTTONS = {
 };
 // What each is called on screen (Xbox-style names; other pads put the same buttons in the same places).
 export const PAD_LABELS = { use: 'A', back: 'B', special: 'B', bag: 'X', craft: 'Y', prev: 'LB', next: 'RB', seeds: 'LT', turn: 'RT', journal: 'View', menu: 'Menu', friends: 'L3', whistle: 'R3' };
-// 442: farmer two's controller (ui/gamepad.js partner): B is theirs to leave with, so their special is on X.
-export const PAD2_LABELS = { use: 'A', back: 'B', special: 'X', prev: 'LB', next: 'RB', seeds: 'LT' };
+// 442: farmer two's controller (ui/gamepad.js partner): B is theirs to leave with, so their special is on X and their Bag on Y.
+export const PAD2_LABELS = { use: 'A', back: 'B', special: 'X', bag: 'Y', prev: 'LB', next: 'RB', seeds: 'LT' };
 // dead: how far the stick must lean to count; held directions in menus repeat after `delay` s, every `every` s.
 // hold (438): B held this long in play closes the tip that is up, or skips the guide (a tap is the weapon's special).
 // run (180k): the stick pushed this far (its length, 0 to 1) runs, as holding Shift does; every button is taken.
-export const PAD = { dead: 0.4, delay: 0.35, every: 0.12, run: 0.9, hold: 0.7 };
+// leave (443): farmer two goes home once B is held this long.
+export const PAD = { dead: 0.4, delay: 0.35, every: 0.12, run: 0.9, hold: 0.7, leave: 1 };

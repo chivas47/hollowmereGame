@@ -28,5 +28,5 @@ export function ensureUsefulSeed() {
 export function announce() {
   const S = me(), c = CROPS[S.seedSel];
   const when = inSeasonNow(S.seedSel) ? '' : ` Grows in ${c.seasons.join(' or ')}.`;
-  notify(`Seeds: ${c.name}, ${S.seeds[S.seedSel]} left. ${PressKey('seeds')} to switch.${when}`, 'seeds');
+  notify(`Seeds: ${c.name}, ${S.seeds[S.seedSel]} left. ${PressKey('seeds')} to switch.${when}`, 'held');
 }

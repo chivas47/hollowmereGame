@@ -1,5 +1,5 @@
 import { heldWeapon, tierOf, weaponKind, weaponLabel } from '../systems/gear.js';   // v398
-import { G, me } from '../core/game.js';
+import { G, me, actAs } from '../core/game.js';
 import { on, changed } from '../core/events.js';
 import { today } from '../core/time.js';
 import { CROPS, seedsName } from '../data/crops.js';
@@ -37,7 +37,7 @@ let owed = false;
 onSheet(() => {
   if (owed) return;
   owed = true;
-  requestAnimationFrame(() => { owed = false; HOTBAR.forEach((kind, i) => redrawIcon(i, kind)); drawnItems = []; for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n); });
+  requestAnimationFrame(() => { owed = false; HOTBAR.forEach((kind, i) => redrawIcon(i, kind)); drawnItems = []; for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n); drawn2 = null; heldByTwo(); });
 });   // v90: redraw the icons once a sheet arrives (v300: the item slots too)
 
 export function buildHotbar() {
@@ -97,6 +97,20 @@ addUpdater(() => {
   if (b) { b.style.setProperty('--cd', k); b.classList.toggle('cooling', k > 0); }
   const sp = $('#special'); if (sp) sp.classList.toggle('cooling', k > 0);
 });
+// 445: what farmer two holds, always in the corner of their half: its picture and the words their slot would have.
+let drawn2 = null;
+function heldByTwo() {
+  const box = $('#held2'); if (!box) return;
+  box.hidden = !G.P2;
+  if (!G.P2) { drawn2 = null; return; }
+  actAs(G.P2, G.S.partner, () => {
+    const kind = slotKind(me()), sel = selFor(kind), c = box.querySelector('canvas');
+    box.querySelector('b').textContent = label(kind);
+    if (drawn2 !== `${kind} ${sel}`) { drawn2 = `${kind} ${sel}`; fit(c, kind); drawIcon(c.getContext('2d'), kind, sel); }
+  });
+}
+on('state:changed', heldByTwo);
+
 let horseWait = 0;   // 208: as you walk away from the horse the Whistle button comes up
 addUpdater((dt) => { if ((horseWait -= dt) > 0) return; horseWait = 0.2; const b = $('#whistle'), hide = !canWhistle(); if (b && b.hidden !== hide) b.hidden = hide; });
 on('state:changed', () => { const sp = $('#special'); if (sp) sp.hidden = slotKind(me()) !== 'sword'; });

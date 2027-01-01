@@ -7,7 +7,7 @@ import { drawFilm } from '../render/showArt.js';
 import { NPCS } from '../data/npcs.js';
 import { filmNow, watchedToday, guests, seenThisWeek, showCost, watch } from '../systems/theatre.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { shopRow, snackIcon, glyph, faceIcon } from './picture.js';
 
@@ -20,7 +20,7 @@ const still = (shot) => {
   drawFilm(cv.getContext('2d'), 0, 0, FILMS.indexOf(filmNow()), shot * FILM_SHEET.frames);
   return `<img class="filmstill" src="${cv.toDataURL()}" alt="" draggable="false">`;
 };
-let pick = { guest: null, snack: null };
+const D = own(() => ({ pick: { guest: null, snack: null } }));   // 444
 
 function theatre() {
   const S = me(), f = filmNow();
@@ -28,22 +28,22 @@ function theatre() {
   if (watchedToday()) return openModal(`${html}<p>You have seen today's showing. Come back tomorrow.</p>`, [['Leave', closeModal, true]]);
   const list = guests();
   html += `<h3>Bring a neighbour <span class="role">a ticket each; each neighbour once a week</span></h3>`;
-  html += row('Go alone', 'One ticket.', `<button data-tguest="" ${pick.guest ? '' : 'disabled'}>${pick.guest ? 'Choose' : 'Chosen'}</button>`, glyph('people'), THEATRE.ticket);
+  html += row('Go alone', 'One ticket.', `<button data-tguest="" ${D.pick.guest ? '' : 'disabled'}>${D.pick.guest ? 'Choose' : 'Chosen'}</button>`, glyph('people'), THEATRE.ticket);
   html += list.map((d) => row(d.name, seenThisWeek(d.id) ? 'Has been this week.' : 'Two tickets.',
-    seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${pick.guest === d.id ? 'disabled' : ''}>${pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`, faceIcon(d.id), seenThisWeek(d.id) ? null : THEATRE.ticket * 2)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
-  if (pick.guest) {
-    html += `<h3>A snack for ${name(pick.guest)} <span class="role">optional</span></h3>${row('No snack', '', `<button data-tsnack="" ${pick.snack ? '' : 'disabled'}>${pick.snack ? 'Choose' : 'Chosen'}</button>`)}`;
-    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${pick.snack === k ? 'disabled' : ''}>${pick.snack === k ? 'Chosen' : 'Choose'}</button>`, snackIcon(k), s.cost)).join('');
+    seenThisWeek(d.id) ? '' : `<button data-tguest="${d.id}" ${D.pick.guest === d.id ? 'disabled' : ''}>${D.pick.guest === d.id ? 'Chosen' : 'Choose'}</button>`, faceIcon(d.id), seenThisWeek(d.id) ? null : THEATRE.ticket * 2)).join('') || '<p class="role">Get to know your neighbours and you can bring one along.</p>';
+  if (D.pick.guest) {
+    html += `<h3>A snack for ${name(D.pick.guest)} <span class="role">optional</span></h3>${row('No snack', '', `<button data-tsnack="" ${D.pick.snack ? '' : 'disabled'}>${D.pick.snack ? 'Choose' : 'Chosen'}</button>`)}`;
+    html += Object.entries(SNACKS).map(([k, s]) => row(s.name, '', `<button data-tsnack="${k}" ${D.pick.snack === k ? 'disabled' : ''}>${D.pick.snack === k ? 'Chosen' : 'Choose'}</button>`, snackIcon(k), s.cost)).join('');
   }
-  const cost = showCost(pick.guest, pick.snack);
+  const cost = showCost(D.pick.guest, D.pick.snack);
   html += `<p>Total: <b>${g(cost)}</b>.${S.gold < cost ? ' You need more gold.' : ''}</p>`;
   openModal(html, S.gold >= cost ? [['Watch the film', show, true], ['Leave', closeModal]] : [['Leave', closeModal, true]]);
 }
 
 function show() {
-  const out = watch(pick.guest, pick.snack);
+  const out = watch(D.pick.guest, D.pick.snack);
   if (!out) { notify('The showing cannot start right now.'); return; }
-  pick = { guest: null, snack: null };
+  D.pick = { guest: null, snack: null };
   const who = out.guest && name(out.guest);
   const felt = { loved: 'loved every minute', liked: 'enjoyed it', disliked: 'fidgeted the whole way through' };
   const ate = { loved: 'and the snack was just right', liked: 'and liked the snack', disliked: 'and left most of the snack' };
@@ -52,10 +52,10 @@ function show() {
   openModal(`<h2>${out.film.name}</h2>${[0, 1, 2].map(still).join('')}<p>${text}</p>`, [['Leave', closeModal, true]]);
 }
 
-on('ui:theatre', () => { pick = { guest: null, snack: null }; theatre(); });
+on('ui:theatre', () => { D.pick = { guest: null, snack: null }; theatre(); });
 $('#mbody').addEventListener('click', (e) => {
   const gb = e.target.closest('[data-tguest]');
-  if (gb && !gb.disabled) { pick = { guest: gb.dataset.tguest || null, snack: null }; return theatre(); }
+  if (gb && !gb.disabled) { D.pick = { guest: gb.dataset.tguest || null, snack: null }; return theatre(); }
   const sb = e.target.closest('[data-tsnack]');
-  if (sb && !sb.disabled) { pick.snack = sb.dataset.tsnack || null; theatre(); }
+  if (sb && !sb.disabled) { D.pick.snack = sb.dataset.tsnack || null; theatre(); }
 });

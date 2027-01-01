@@ -243,7 +243,7 @@ on('ui:salon', openSalon);   // 180i
 on('ui:partnerLook', openPartnerLook);   // 180m (v142, v334)
 function keepPartner() {
   const P = G.S.partner;
-  P.look = draft.look; P.name = finishName(typed, P.name || PARTNER.name);
+  P.picked = true; P.look = draft.look; P.name = finishName(typed, P.name || PARTNER.name);
   p2 = false; draft = null; cv = null; closeModal(); changed();
 }
 function keepSalon() {

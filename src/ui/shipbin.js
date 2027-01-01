@@ -9,17 +9,17 @@ import { ITEM_KIND } from '../data/bag.js';
 import { shipStacks, shipItems, shipAll, takeBack } from '../systems/economy.js';
 import { iconURL } from '../render/itemIcons.js';
 import { openModal, closeModal, pageScroll } from './modal.js';
-import { $, esc, pressedKey, refocusIn } from './dom.js';
+import { $, esc, pressedKey, refocusIn, own } from './dom.js';
 import { qualityMark } from './inventory.js';
 import { fmtGold } from '../core/format.js';
 
-const pick = {};   // 'item:tier' -> how many to ship; cleared each time the bin opens
+const D = own(() => ({ pick: {} }));   // 'item:tier' -> how many to ship; cleared each time the bin opens
 const id = (s) => `${s.k}:${s.t}`;
 const label = (k, t) => `${t ? `${QUALITY[t].name} ` : ''}${ITEMS[k].name}`;
 const total = (list) => list.reduce((sum, s) => sum + s.n * s.unit, 0);
 
 function rowHtml(s) {
-  const n = Math.min(pick[id(s)] || 0, s.n), k = esc(id(s));
+  const n = Math.min(D.pick[id(s)] || 0, s.n), k = esc(id(s));
   return `<div class="shiprow${n ? ' picked' : ''}"><img src="${iconURL(s.k, ITEM_KIND[s.k])}" alt="" width="32" height="32">${qualityMark(s.t)}
     <div><b>${esc(label(s.k, s.t))}</b><span class="role">× ${s.n}, ${fmtGold(s.unit)} each${s.pinned ? ', pinned: Ship all keeps it' : ''}</span></div>
     <div class="shipcount"><button data-less="${k}" ${n ? '' : 'disabled'} aria-label="One fewer ${esc(label(s.k, s.t))}">−</button>
@@ -29,8 +29,8 @@ function rowHtml(s) {
 
 function bin() {
   const stacks = shipStacks(), S = me(), L = S.binLast;
-  for (const key of Object.keys(pick)) { const s = stacks.find((x) => id(x) === key); if (!s) delete pick[key]; else pick[key] = Math.min(pick[key], s.n); }
-  const chosen = stacks.filter((s) => pick[id(s)] > 0).map((s) => ({ ...s, n: pick[id(s)] }));
+  for (const key of Object.keys(D.pick)) { const s = stacks.find((x) => id(x) === key); if (!s) delete D.pick[key]; else D.pick[key] = Math.min(D.pick[key], s.n); }
+  const chosen = stacks.filter((s) => D.pick[id(s)] > 0).map((s) => ({ ...s, n: D.pick[id(s)] }));
   const all = stacks.filter((s) => !s.pinned), nChosen = chosen.reduce((a, s) => a + s.n, 0);
   const inBin = S.bin ? `The bin holds ${fmtGold(S.bin)}, paid tonight.` : 'The bin is empty. It pays out overnight.';
   const last = L && ITEMS[L.k] ? `<div class="shoprow"><div><b>Last in: ${L.n} ${esc(label(L.k, L.t))}</b><span>${fmtGold(L.value)}. You can take it back until night.</span></div><div class="btns"><button data-takeback>Take back</button></div></div>` : '';
@@ -50,7 +50,7 @@ function rowKeys(keys) {
   const m = keys?.[0].match(/^\[data-(?:less|more|every)="(.*)"\]$/);
   return m ? [...keys, `[data-more="${m[1]}"]`, `[data-less="${m[1]}"]`] : keys;
 }
-const clear = () => { for (const k of Object.keys(pick)) delete pick[k]; };
+const clear = () => { for (const k of Object.keys(D.pick)) delete D.pick[k]; };
 
 on('ui:bin', () => { clear(); bin(); });
 
@@ -61,7 +61,7 @@ $('#mbody').addEventListener('click', (e) => {
   if (b.dataset.takeback !== undefined) { takeBack(); bin(); return; }
   const key = b.dataset.less || b.dataset.more || b.dataset.every, s = shipStacks().find((x) => id(x) === key);
   if (!s) { bin(); return; }
-  const n = pick[key] || 0;
-  pick[key] = b.dataset.every ? s.n : b.dataset.more ? Math.min(s.n, n + 1) : Math.max(0, n - 1);
+  const n = D.pick[key] || 0;
+  D.pick[key] = b.dataset.every ? s.n : b.dataset.more ? Math.min(s.n, n + 1) : Math.max(0, n - 1);
   bin();
 });

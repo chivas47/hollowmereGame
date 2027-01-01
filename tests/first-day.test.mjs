@@ -61,7 +61,7 @@ test('a notice about seeds says so, so an older count can give way', () => {
   const S = fresh(); S.seeds = { ...S.seeds, turnip: 3, radish: 2 };
   let about; on('toast', (msg, a) => { if (/^Seeds:/.test(msg)) about = a; });
   cycleSeed();
-  assert.equal(about, 'seeds');
+  assert.equal(about, 'held');
 });
 
 test('a tip ends with the day', () => {

@@ -29,7 +29,7 @@ import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { PARTNER } from '../data/partner.js';
-import { HOTBAR, slotKind, toolWord } from '../data/hotbar.js';
+import { HOTBAR, slotKind } from '../data/hotbar.js';
 import { drawPerson, drawRider } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
@@ -73,13 +73,18 @@ export function onPhone(m = (q) => !!globalThis.matchMedia?.(q).matches, screen 
   return Math.min(screen.width, screen.height) < PARTNER.phone.short;
 }
 
+// 443: whether the farm is being played, so there is one to join: not on the title screen, over the new farm screen or
+// during a scene (the opening one above all). ui/gamepad.js asks before it lets them in.
+export const mayJoin = () => !G.title && !G.cut && !G.credits && !!G.S?.profile && !!G.S.firstWeek.arrived;
+
 export function join() {
   if (G.P2) return;
   if (onPhone()) { notify(PARTNER.phone.note); return; }
   const P = G.S.partner, at = backTo(P.at);
   G.P2 = { ...(at || { map: G.S.map, ...besideYou(), dir: G.S.dir }), moving: false, walkT: 0, keys: {}, slot: P.slot || 0, anim: null };
-  notify(`${P.name} joins you. X on their controller is their weapon special; B leaves.`);   // v231
-  if (!P.picked) { P.picked = true; placeBed(); asPartner(() => emit('ui:partnerLook')); }   // v142: their look, in their half
+  notify(`${P.name} joins you.`); asPartner(() => notify(PARTNER.joins));   // v231
+  if (!P.played) { P.played = true; placeBed(); }
+  if (!P.picked) asPartner(() => emit('ui:partnerLook'));   // v142: their look, in their half; 443: asked at each joining until they press Done (ui/creation.js)
   changed();   // their energy bar
 }
 
@@ -97,7 +102,7 @@ export function placeBed() {
   const g = MAPS.house.grid;
   if (bed2) bed2.forEach(([x, y]) => { if (g[y][x] === TILE.bed) g[y][x] = TILE.boards; });   // one bed for them, never a second
   bed2 = null;
-  if (!G.S?.partner?.picked) return null;
+  if (!G.S?.partner?.played) return null;
   const free = ([x, y]) => g[y]?.[x] === TILE.boards && !G.S.placed[placeKey('house', x, y)];
   bed2 = PARTNER.beds.find((pair) => pair.every(free)) || null;
   if (bed2) bed2.forEach(([x, y]) => { g[y][x] = TILE.bed; });
@@ -129,9 +134,7 @@ export const partnerKeys = (keys) => { if (G.P2) G.P2.keys = keys; };
 export function partnerSlot(step) {
   if (!G.P2) return;
   asThem(() => {   // 442: as them, so what it says shows in their half, and the seeds and the kit say which
-    selectSlot((G.P2.slot + step + HOTBAR.length) % HOTBAR.length);
-    const kind = slotKind(me());
-    if (kind !== 'seeds' && kind !== 'kit') notify(`Farmer two holds the ${toolWord(kind)}.`);
+    selectSlot((G.P2.slot + step + HOTBAR.length) % HOTBAR.length);   // 445: what they hold always shows in their half (ui/hotbar.js)
   });
 }
 
@@ -239,7 +242,7 @@ function afterPartner() {
   Object.assign(G.S, spot);
 }
 on('day:report', () => { if (G.P2) Object.assign(G.P2, { map: G.S.map }, besideYou(), { dir: G.S.dir, moving: false }); });   // they wake beside you
-on('game:reset', () => { G.P2 = null; });
+on('game:reset', () => { if (!G.P2) return; G.P2 = null; G.bed.p2 = false; emit('partner:left'); });   // 443: and whatever they had open
 on('day:start', () => { G.bed = { you: false, p2: false }; });
 on('day:start', (report = {}) => asPartnerStats(() => {   // they sleep when you do; v332: to their own top (138e: report may be absent)
   recalcStats(); syncHealth();

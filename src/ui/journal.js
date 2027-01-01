@@ -16,13 +16,14 @@ import { hopeParts, partText } from '../systems/hopes.js';   // 209
 import { HOPES } from '../data/hopes.js';
 import { NPCRT, hasMet, hearts, heartStr, isCandidate } from '../systems/npcs.js';
 import { addJournalTab, redrawJournal } from './museum.js';
-import { $, esc } from './dom.js';
+import { $, esc, own } from './dom.js';
 import { PressKey } from '../core/controls.js';
 
 const row = (title, text, btn = '') => `<div class="shoprow"><div><b>${title}</b><span>${text}</span></div>${btn ? `<div class="btns">${btn}</div>` : ''}</div>`;
 const when = (day) => { if (!day) return 'before this journal'; const p = dateParts(day); return `${p.season} ${p.d}, year ${p.year}`; };
 const place = (k) => MAPS[k].name.replace(/^(The|Hollowmere) /, '').replace(/^./, (ch) => ch.toUpperCase());
-let pick = null;   // the map cell picked for details and pinning
+// the map cell picked for details and pinning
+const D = own(() => ({ pick: null }));   // 444
 
 // Roadmap 141: the drawn map as a data URL, drawn again only when the season or the places found change.
 let mapPic = { id: '', url: '' };
@@ -83,13 +84,13 @@ addJournalTab('map', 'Map', () => {
   for (const n of NPCRT) if (n.visible) (who[worldKey(n.map)] ||= []).push(n.def.name);
   const found = Object.keys(WORLD).filter(seen), info1 = (k) => {
     const pins = J.pins.filter((p) => p.map === k).length, m = mk[k] || [], hot = m.some((o) => o.id === track);
-    return { pins, m, hot, cls: `${k === here ? ' here' : ''}${k === pick ? ' pick' : ''}` };
+    return { pins, m, hot, cls: `${k === here ? ' here' : ''}${k === D.pick ? ' pick' : ''}` };
   };
   // 140b (polish 59): on a narrow dialog, a list of the places found (names do not fit on the drawn map there)
   const cells = found.map((k) => {
     const { pins, m, hot, cls } = info1(k);
     const tags = [m.length ? `<em class="mk${hot ? ' hot' : ''}">! ${m.length} quest${m.length > 1 ? 's' : ''}</em>` : '', pins ? `<em class="pin">◆ ${pins} pin${pins > 1 ? 's' : ''}</em>` : '', who[k] ? `<span>${who[k].length} here</span>` : ''].join('');
-    return `<button class="wm${cls}" data-jpick="${k}" aria-pressed="${k === pick}">${esc(place(k))}${tags}</button>`;
+    return `<button class="wm${cls}" data-jpick="${k}" aria-pressed="${k === D.pick}">${esc(place(k))}${tags}</button>`;
   }).join('');
   // Roadmap 141: the drawn map, each place found a button laid over its patch, with its name and markers
   const spots = found.map((k) => {
@@ -97,16 +98,16 @@ addJournalTab('map', 'Map', () => {
     const label = [place(k), m.length ? `${m.length} quest${m.length > 1 ? 's' : ''}` : '', pins ? `${pins} pin${pins > 1 ? 's' : ''}` : '', who[k] ? `${who[k].length} here` : '', k === here ? 'you are here' : ''].filter(Boolean).join(', ');
     const pos = `left:${pct(MARGIN + x * CW, MAP_W)};top:${pct(MARGIN + y * CH, MAP_H)};width:${pct(CW, MAP_W)};height:${pct(CH, MAP_H)}`;
     const marks = `${m.length ? `<em class="mk${hot ? ' hot' : ''}">!</em>` : ''}${pins ? '<em class="pin">◆</em>' : ''}`;
-    return `<button class="wspot${cls}" style="${pos}" data-jpick="${k}" aria-pressed="${k === pick}" aria-label="${esc(label)}">${marks ? `<span class="wmarks">${marks}</span>` : ''}<span class="wname">${esc(place(k))}</span></button>`;
+    return `<button class="wspot${cls}" style="${pos}" data-jpick="${k}" aria-pressed="${k === D.pick}" aria-label="${esc(label)}">${marks ? `<span class="wmarks">${marks}</span>` : ''}<span class="wname">${esc(place(k))}</span></button>`;
   }).join('');
   let info = '<p class="role">Pick a place for what stands there, who is about, its quests and your pins.</p>';
-  if (pick && seen(pick)) {
-    const pins = J.pins.map((p, i) => [p, i]).filter(([p]) => p.map === pick);
-    info = `<h3>${esc(MAPS[pick].name)}</h3><p>${esc(LANDMARKS[pick] || '')}.</p>
-      ${who[pick] ? `<p>Here now: ${who[pick].map(esc).join(', ')}.</p>` : ''}
-      ${(mk[pick] || []).map((o) => `<p><b>! ${esc(o.name)}</b></p>`).join('')}
+  if (D.pick && seen(D.pick)) {
+    const pins = J.pins.map((p, i) => [p, i]).filter(([p]) => p.map === D.pick);
+    info = `<h3>${esc(MAPS[D.pick].name)}</h3><p>${esc(LANDMARKS[D.pick] || '')}.</p>
+      ${who[D.pick] ? `<p>Here now: ${who[D.pick].map(esc).join(', ')}.</p>` : ''}
+      ${(mk[D.pick] || []).map((o) => `<p><b>! ${esc(o.name)}</b></p>`).join('')}
       ${pins.map(([p, i]) => row(`◆ ${esc(p.text)}`, '', `<button data-junpin="${i}">Remove</button>`)).join('')}
-      ${J.pins.length < PIN_MAX ? `<p><input id="jPinText" maxlength="${PIN_LENGTH}" placeholder="Good fishing spot" aria-label="Pin note"> <button data-jpin="${pick}">Pin</button></p>` : `<p class="role">All ${PIN_MAX} pins are in use. Remove one to add another.</p>`}`;
+      ${J.pins.length < PIN_MAX ? `<p><input id="jPinText" maxlength="${PIN_LENGTH}" placeholder="Good fishing spot" aria-label="Pin note"> <button data-jpin="${D.pick}">Pin</button></p>` : `<p class="role">All ${PIN_MAX} pins are in use. Remove one to add another.</p>`}`;
   }
   return `<p>You are in <b>${esc(MAPS[S.map]?.name || 'the Hollow')}</b>. Found ${J.seen.length} of ${Object.keys(WORLD).length} places.
     <button data-jmarkers aria-pressed="${J.markers}">Quest markers: ${J.markers ? 'on' : 'off'}</button></p>
@@ -128,7 +129,7 @@ addJournalTab('people', 'People', () => {
 
 $('#mbody').addEventListener('click', (e) => {
   const t = e.target.closest('[data-jtrack]'); if (t) { track(t.dataset.jtrack); redrawJournal(); return; }
-  const p = e.target.closest('[data-jpick]'); if (p) { pick = pick === p.dataset.jpick ? null : p.dataset.jpick; redrawJournal(); return; }
+  const p = e.target.closest('[data-jpick]'); if (p) { D.pick = D.pick === p.dataset.jpick ? null : p.dataset.jpick; redrawJournal(); return; }
   const a = e.target.closest('[data-jpin]'); if (a) { if (addPin(a.dataset.jpin, $('#jPinText').value)) redrawJournal(); return; }
   const r = e.target.closest('[data-junpin]'); if (r) { removePin(+r.dataset.junpin); redrawJournal(); return; }
   if (e.target.closest('[data-jmarkers]')) { setMarkers(!G.S.journal.markers); redrawJournal(); }

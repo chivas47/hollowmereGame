@@ -7,7 +7,7 @@ import { G } from '../core/game.js';
 import { on, emit } from '../core/events.js';
 import { asThem } from '../systems/partner.js';
 import { onPad } from '../core/controls.js';
-import { $, pressedKey, refocusIn } from './dom.js';
+import { $, acting, focused, focusOn, unfocus, cameByHand, pressedKey, refocusIn } from './dom.js';
 
 // 429: what stands still at the top of a dialog: its title and its tabs, written first in its HTML. All that follows goes
 // in .dpage, the one part that scrolls, so the frame, the title, the tabs and the buttons below are always in sight.
@@ -26,7 +26,6 @@ export const dialogPage = () => $('#modal .dpage');
 export function pageScroll(to) { const p = dialogPage(); if (p && to !== undefined) p.scrollTop = to; return p?.scrollTop || 0; }
 
 const box = (who) => document.getElementById(who === 'p2' ? 'modal2' : 'modal');
-const acting = () => (G.partnerActing && G.P2 ? 'p2' : 'you');
 export const whoseDialog = acting;   // 422: whose a dialog opened now would be
 G.dialog = { you: false, p2: false };
 
@@ -80,14 +79,13 @@ export function openModal(html, actions, { size = 'note', fit = false, stays = f
   G.dialog[who] = true; cover(m, who);
   if (G.P2) { if (who === 'p2') G.P2.keys = {}; else G.keys = {}; }   // only the owner stops
   else { G.paused = true; G.keys = {}; }
-  if (who === 'p2' && G.dialog.you) return;   // v144: your focus stays in your dialog; their pad finds theirs
   // v400: a dialog may name where focus starts (data-autofocus: the Bag's tab, the gear screen's main hand), so a
   // controller starts inside it; otherwise its main button.
   const main = bar.querySelector('.primary') || bar.querySelector('button'), leaves = actions.find((a) => a[2]) || actions[0];
   const todo = onPad() && leaves?.[1] === closeModal && body.querySelector('.dpage button:not(:disabled)');
-  (m.querySelector('#mbody [data-autofocus]') || todo || main)?.focus({ preventScroll: true });
+  focusOn(m.querySelector('#mbody [data-autofocus]') || todo || main);
   if (keys && title(m) === was) refocusIn(keys);
-  if (onPad() && body.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
+  const at = focused(); if (onPad() && at && body.contains(at)) at.scrollIntoView({ block: 'nearest' });
 }
 
 // Closes the dialog of whoever is acting (farmer two's B and buttons act as them).
@@ -96,19 +94,19 @@ function close(who) {
   ended(who);
   box(who).hidden = true;
   G.dialog[who] = false;
-  G.paused = !$('#menu').hidden; G.talking = null;
-  document.activeElement?.blur();   // so the next Space press reaches the game, not a hidden button
+  G.paused = !$('#menu').hidden;
+  if (!G.dialog[who === 'p2' ? 'you' : 'p2']) G.talking = null;   // 444: the other farmer may still be talking
+  unfocus(who);   // so the next Space press reaches the game, not a hidden button
   for (const fn of closes) fn(who);
 }
 
 // 422: farmer two has left (their B, or their controller dropped out). Whatever they had open goes with them, and a
 // dialog of yours is one player's again: the whole window, the game paused, your focus kept.
 on('partner:left', () => {
-  const { talking } = G, at = document.activeElement;
+  const { talking } = G;
   if (!box('p2').hidden) close('p2');
   if (box('you').hidden) return;
   cover(box('you'), 'you'); G.paused = true; G.keys = {}; G.talking = talking;
-  if (at && box('you').contains(at)) at.focus({ preventScroll: true });
 });
 
 export const dialogStays = (who) => !box(who).hidden && box(who).classList.contains('stays');   // 437
@@ -118,13 +116,17 @@ export const modalOpen = () => !box(acting()).hidden;
 export const dialogOf = (who) => !box(who).hidden;
 
 // v141: anything clicked or changed in farmer two's dialog runs as them (their place, map, slot and energy), once.
-for (const type of ['click', 'input', 'change']) {
+for (const type of ['click', 'input', 'change', 'pointerover']) {
   box('p2').addEventListener(type, (e) => {
     if (G.partnerActing || !G.P2) return;
     e.stopImmediatePropagation(); if (type === 'click') e.preventDefault();
-    asThem(() => e.target.dispatchEvent(new e.constructor(type, { bubbles: true, cancelable: true })));
+    asThem(() => e.target.dispatchEvent(new e.constructor(type, { bubbles: true, cancelable: true, pointerType: e.pointerType })));
   }, true);
 }
+box('p2').addEventListener('focusin', (e) => {   // 444
+  if (G.partnerActing || !G.P2) return;
+  e.stopImmediatePropagation(); asThem(() => cameByHand(e.target));
+}, true);
 
 // v144: the dialog files listen on #mbody and #mact once, at load; those listeners serve farmer two's dialog too.
 for (const id of ['mbody', 'mact']) {

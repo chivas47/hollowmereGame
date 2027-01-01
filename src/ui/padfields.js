@@ -6,7 +6,7 @@
 import { NAME_MAX } from '../data/profile.js';
 import { letterPadHtml, wireLetterPad } from './letterpad.js';
 import { onDialogEnd } from './modal.js';
-import { esc } from './dom.js';
+import { esc, focusOn } from './dom.js';
 
 const TEXT = ['text', 'search'];
 export const isField = (el) => !!el && (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && TEXT.includes(el.type)));
@@ -39,14 +39,14 @@ export function openField(box, el) {
     const f = now(box, el); if (!f) return;
     if (!list) value = value.trim();
     if (f.value !== value) { f.value = value; for (const type of ['input', 'change']) f.dispatchEvent(new Event(type, { bubbles: true })); }
-    now(box, f)?.focus({ preventScroll: true });
+    focusOn(now(box, f));
   };
   sheets.set(s, done);
   box.append(s);
   if (list) s.querySelectorAll('[data-option]').forEach((b) => b.addEventListener('click', () => { value = b.dataset.option; done(); }));
   else wireLetterPad(s, 'field', () => value, (v) => { value = v; }, el.maxLength > 0 ? el.maxLength : NAME_MAX);
   s.querySelector('[data-sheetdone]').addEventListener('click', done);
-  (s.querySelector('[aria-pressed="true"]') || s.querySelector('button')).focus({ preventScroll: true });
+  focusOn(s.querySelector('[aria-pressed="true"]') || s.querySelector('button'));
 }
 
 // A dialog that closes or gives way to another takes its sheet along, and nothing typed there is kept.

@@ -4,6 +4,10 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- In two-player, both of you can have a dialog open and each controller works its own. Each keeps its own tab, chosen item and chest: before, things you stored could go into the chest farmer two had opened (roadmap 444).
+- Farmer two joins once you are playing on your farm, not from the title screen or over the opening. They are asked for a name and look until they press Done, and go home by holding B, so a tap too many no longer ends their game. Controls in the menu lists their buttons (roadmap 443).
+- Farmer two's Y opens their Bag, to eat, wear gear and change clothes (roadmap 446).
+- What farmer two holds always shows in their half, with how many seeds or how much water. Switching seeds or what you place updates one message instead of adding another. The guide and tips stay in your half (roadmap 445).
 - In two-player, farmer two chooses their own seeds and what to place with LT, without changing yours, and their messages name their own controller's buttons and show in their half (roadmap 442).
 - With a controller you can choose what to place: hold the kit and press LT to switch between the things you crafted (roadmap 441).
 - Esc, or B on a controller, no longer closes the new farm screen and leaves you on a farm with no name, no opening and no guide (roadmap 437).

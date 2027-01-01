@@ -73,6 +73,7 @@ export function initInput(canvas) {
     }
     if (e.code === 'Escape') { escape(); return; }
     if (dialogOf('you') || menuOpen() || titleOpen()) return;   // v271: the title screen's buttons take the keys   // v141: farmer two's dialog leaves your keys to you
+    if (theirs(e) && e.target.matches('input, textarea')) return;   // 444: but letters typed in a field of theirs are only letters
     if (e.code === 'Backquote') { toggleDebug(); return; }
     if (debugAllowed && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {   // v363: the cheat code; its letters do nothing else
       const t = typeCode(typed, e.key);
