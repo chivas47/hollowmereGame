@@ -1,11 +1,11 @@
 // Polish sweep: plays the real game in Chromium and collects what a player would notice.
 // Visits every map (morning and night), every season on the farm and in town, a phone-sized screen,
-// and every old save in tests/saves; screenshots each stop and logs console errors, page errors,
+// every old save in tests/saves, and each map drawn whole (425: whole_maps.mjs, into whole/); screenshots each stop and logs console errors, page errors,
 // failed file loads and slow frames. Output feeds the polish workflow in docs/POLISH.md.
 //
 //   node tools/polish_sweep.mjs                 all stops, report in polish/
 //   node tools/polish_sweep.mjs --maps farm,town --out /tmp/sweep
-//   node tools/polish_sweep.mjs --quick         one stop per map, no seasons or saves
+//   node tools/polish_sweep.mjs --quick         one stop per map, no seasons, saves or whole maps
 //
 // Exit code 1 if anything errored (console, page or a failed load), so CI can gate on it.
 // Needs Playwright with Chromium (preinstalled in Claude Code cloud sessions; in CI, see polish.yml).
@@ -57,8 +57,7 @@ function standOn(id) {
 }
 
 const stops = [];
-// The hedge maze only exists on its festival night: standing in it any other day ends the festival and leaks notices.
-const FESTIVAL_ONLY = new Set(['maze']);
+const { FESTIVAL_ONLY, takeWhole, wholeStops } = await import('./whole_maps.mjs');   // the hedge maze
 const { underSky } = await import(join(ROOT, 'src/data/weather.js'));
 const maps = Object.keys(MAPS).filter((id) => !FESTIVAL_ONLY.has(id) && (!ONLY.length || ONLY.includes(id)));
 for (const id of maps) {
@@ -327,6 +326,9 @@ try {
   }
   await ctx.close();
 
+  // 425: what one screen a map does not show. Most of a large map is in no other shot.
+  if (!QUICK) for (const n of await takeWhole({ stops: wholeStops(ONLY), out: join(OUT, 'whole'), browser, base: BASE, note })) rows.push({ stop: `whole/${n}`, avg: NaN, worst: NaN });
+
   if (!QUICK) {
     // A phone screen: does the HUD fit, does anything spill off the edge?
     // A real phone: touch, so the pad and Use button show (core/touch.js).
@@ -363,7 +365,7 @@ const errors = issues.filter((i) => i.kind !== 'slow' && i.kind !== 'layout');
 const md = [
   '# Polish sweep',
   '',
-  `${rows.length} stops, ${errors.length} errors, ${issues.length - errors.length} warnings. Screenshots in \`shots/\`.`,
+  `${rows.length} stops, ${errors.length} errors, ${issues.length - errors.length} warnings. Screenshots in \`shots/\`, whole maps in \`whole/\`.`,
   '',
   '## Found automatically',
   '',
@@ -371,7 +373,7 @@ const md = [
   '',
   '## Stops',
   '',
-  '| Stop | Avg frame (ms) | Worst (ms) |\n|---|---|---|\n' + rows.map((r) => `| [${r.stop}](shots/${r.stop}.png) | ${isNaN(r.avg) ? '' : r.avg.toFixed(1)} | ${isNaN(r.worst) ? '' : r.worst.toFixed(0)} |`).join('\n'),
+  '| Stop | Avg frame (ms) | Worst (ms) |\n|---|---|---|\n' + rows.map((r) => `| [${r.stop}](${r.stop.startsWith('whole/') ? '' : 'shots/'}${r.stop}.png) | ${isNaN(r.avg) ? '' : r.avg.toFixed(1)} | ${isNaN(r.worst) ? '' : r.worst.toFixed(0)} |`).join('\n'),
   '',
   '## Look at the screenshots for',
   '',

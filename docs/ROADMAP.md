@@ -1022,8 +1022,8 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 423 | Creatures' words and chips match their paintings | polish | done ([#809](https://github.com/chivas47/hollowmereGame/pull/809)) | Finds 285 and 286. The Bestiary's mimic line names what each one hides as; every kind, bosses too, sheds what it is painted as, and a test fails on a kind with no material, so new art cannot miss it. |
 | 424 | Hearths, lamps and candles painted, with flames that move | polish | done ([#813](https://github.com/chivas47/hollowmereGame/pull/813)) | Nuno (31 December 2026): "Props like fireplace or candles or light sources are still low versions". One sheet, lights.png, for every fixture indoors, in the shop and underground, tinted to each piece's colours; the block art in code is gone. Before and after: docs/sketches/lights-424.png. |
 | 425 | Polish: light indoors | polish | done | From the map-by-map sweep of 1 January 2027 (docs/POLISH.md, finds 290, 292, 293 and 294). Lamp light stops at the timber you see; the Anvil's forge lights its shop; a lamp in Esme's studio and Lio's music room; the empty keepsake shelf reads as a shelf. Before and after: docs/sketches/light-indoors-425.png. |
-| 426 | Polish: the mere and the park's pond | polish | next | Finds 291, 295 and 296. Water mirrors only what stands at its own bank; the reeds painted, with a look for each season; the mere's four points rounded off. |
-| 427 | Polish: snow on Mournfield's stone | polish | next | Find 297. Snow on the paving and the grave beds in winter, as on the town's paving. |
+| 426 | Polish: the mere and the park's pond | polish | done | Finds 291, 295 and 296. Water mirrors only what stands at its own bank; the reeds painted, with a look for each season; the mere's four points rounded off. Before and after: docs/sketches/mere-426.png. |
+| 427 | Polish: snow on Mournfield's stone | polish | done | Find 297. Snow on the paving and the grave beds in winter, as on the town's paving. Before and after: docs/sketches/mournfield-snow-427.png. |
 
 ## The walk and the side view (December 2026)
 
