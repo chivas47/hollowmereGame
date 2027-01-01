@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- With a controller you can choose what to place: hold the kit and press LT to switch between the things you crafted (roadmap 441).
 - Esc, or B on a controller, no longer closes the new farm screen and leaves you on a farm with no name, no opening and no guide (roadmap 437).
 - With a controller you can fill in any name or search and change any list: press A on it, and letters or choices come up over the dialog (roadmap 437).
 - Play with a controller and every message, tip, scene and menu button names the controller's buttons, and goes back to keys at the first key or click. Hold B to skip the guide or close a tip. Shops and the bin open on the first thing you can do, not on Leave; buying keeps your place; left and right stay in their row (roadmap 438).

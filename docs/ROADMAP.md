@@ -1037,7 +1037,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 438 | Polish: a controller all through | polish | done ([#818](https://github.com/chivas47/hollowmereGame/pull/818)) | Finds 330, 332 and 333. Every key named in words comes from one place that knows what you play with; Skip and Got it within reach; dialogs open on their first useful button, and left and right stay in their row. No button changes what it does in play. |
 | 439 | Polish: phones held sideways | polish | done ([#818](https://github.com/chivas47/hollowmereGame/pull/818)) | Finds 334 to 336. The guide's line steady there too and naming where the tools are; notices clear of the menus, the clock and the gold; the goal as wide as the field allows. |
 | 440 | Polish: tips at the right time and place | polish | done ([#818](https://github.com/chivas47/hollowmereGame/pull/818)) | Finds 337 and 338. A waiting tip is checked again before it shows; the card keeps clear of the words for Use and the farmer. |
-| 441 | Polish: choosing what to place with a controller | polish | needs decision | Find 339. Proposed: LT with the kit in hand switches what you place, as it switches seeds with the seeds in hand; with anything else in hand it picks the seeds, as now. It changes what one button does, so it waits for Nuno. |
+| 441 | Polish: choosing what to place with a controller | polish | done ([#819](https://github.com/chivas47/hollowmereGame/pull/819)) | Find 339. LT with the kit in hand switches what you place, as it switches seeds with the seeds in hand; with one kind in the kit, or anything else in hand, it picks the seeds, as before (Nuno, 1 January 2027). |
 
 ## The walk and the side view (December 2026)
 
