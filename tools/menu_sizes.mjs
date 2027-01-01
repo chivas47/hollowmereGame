@@ -1,6 +1,7 @@
 // Menu sizes (325): opens the Bag, Crafting, Journal, Neighbours and the menu, every tab of each, at the screen sizes
 // people play at, and prints each card's size and how far it scrolls. It fails (exit 1) when:
 //   - a menu changes size from one tab to the next (a tab press must not move the tabs or the Close button);
+//   - its title, tabs or buttons move when its page scrolls, or from one tab to the next, or leave the card;
 //   - something in a menu is cut off at the side, or runs past its box;
 //   - two parts of the HUD lie on each other or leave the screen, with every bar showing;
 //   - the Gear tab scrolls, or a slot, a piece in the gear bag, or the shown piece's name or button is out of sight.
@@ -69,7 +70,14 @@ const measure = () => {
       if (title && cs.overflowY !== 'visible' && (t.top < q.top - 4 * z || t.bottom > q.bottom + 4 * z)) { wide.push(`the title "${words}" is cut`); break; }
     }
   }
-  return { wide: [...new Set(wide)].slice(0, 4), w: Math.round(r.width), h: Math.round(r.height), scroll: Math.round((card.scrollHeight - card.clientHeight) * z), out: [...new Set(out)] };
+  // 429: only the page scrolls. At its end the title or tabs, and the buttons, are where they were, and inside the card.
+  const page = [...card.querySelectorAll('.dpage, .mhub, .mpage')].find((e) => e.getClientRects().length), head = [...card.querySelectorAll('.cardhead, [role="tablist"], h2')].find((e) => e.getClientRects().length), foot = card.querySelector('.actions button, .mfoot button.primary');
+  const at = () => [head, foot].map((e) => Math.round(e.getBoundingClientRect().top)).join(), was = at(), sc = page.scrollTop, loose = [];
+  page.scrollTop = 1e6; card.scrollTop = 1e6;
+  if (at() !== was || card.scrollTop) loose.push('the title, tabs or buttons move as the page scrolls');
+  page.scrollTop = sc;
+  if (head.getBoundingClientRect().top < r.top || foot.getBoundingClientRect().bottom > r.bottom) loose.push('the title, tabs or buttons are outside the card');
+  return { wide: [...new Set(wide)].slice(0, 4), w: Math.round(r.width), h: Math.round(r.height), scroll: Math.round((page.scrollHeight - page.clientHeight) * z), top: Math.round(head.getBoundingClientRect().top), foot: Math.round(foot.getBoundingClientRect().top), loose, out: [...new Set(out)] };
 };
 
 // The HUD at its fullest: health and water too, as in the Hollow with the can in hand.
@@ -116,10 +124,12 @@ async function screen([name, [viewport, device = {}, { text = textAll, two = fal
         seen.push(m);
         say(`  ${`${id.replace('Btn', '')} ${tab || ''}`.padEnd(20)} ${m.w} x ${m.h}${m.scroll > 1 ? `, scrolls ${m.scroll}` : ''}`);
         if (tab === 'gear' && !gearScrolls && (m.scroll > 1 || m.out.length)) bad.push(`${name}: the Gear tab scrolls ${m.scroll} px${m.out.length ? `, outside the card: ${m.out.join(', ')}` : ''}`);
+        for (const x of m.loose) bad.push(`${name}: ${id.replace('Btn', '')} ${tab || ''}: ${x}`);
         for (const x of m.wide) bad.push(`${name}: ${id.replace('Btn', '')} ${tab || ''}: ${x}`);
         if (shots) await page.screenshot({ path: join(shots, `${name}-${id}${tab ? `-${tab}` : ''}.png`) });
       }
       const sizes = new Set(seen.map((m) => `${m.w}x${m.h}`));
+      if (new Set(seen.map((m) => m.foot)).size > 1) bad.push(`${name}: ${id.replace('Btn', '')}: its buttons move from tab to tab`);
       if (sizes.size > 1) bad.push(`${name}: ${id.replace('Btn', '')} has ${sizes.size} sizes over ${seen.length} tabs`);
     }
     await ctx.close();

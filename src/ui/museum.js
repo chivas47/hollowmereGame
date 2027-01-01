@@ -11,8 +11,8 @@ import { MILESTONES } from '../data/valley.js';   // 143
 import { ERAS, LORE } from '../data/history.js';   // 144
 import { dateParts } from '../core/time.js';
 import { donate, donatable, nextReward, stats, achievementGoal, completion } from '../systems/museum.js';
-import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { openModal, closeModal, pageScroll } from './modal.js';
+import { $, centreInRow } from './dom.js';
 
 const row = (title, text, btn = '') => `<div class="shoprow"><div><b>${title}</b><span>${text}</span></div>${btn ? `<div class="btns">${btn}</div>` : ''}</div>`;
 
@@ -32,7 +32,7 @@ const EXTRA = {};   // v71: tabs added by other ui modules (ui/storage.js: calen
 let fronts = 0;
 export function addJournalTab(key, label, render, front = false) { TABS.splice(front ? fronts++ : TABS.length, 0, [key, label]); EXTRA[key] = render; }
 let last = null;   // the tab shown, so a click inside it can redraw it
-export const redrawJournal = () => { if (!last || $('#modal').hidden) return; const sc = $('#modal .card').scrollTop; journal(last); $('#modal .card').scrollTop = sc; };
+export const redrawJournal = () => { if (!last || $('#modal').hidden) return; const sc = pageScroll(); journal(last); pageScroll(sc); };
 function journal(tab = TABS[0][0]) {
   last = tab;
   const S = me(), M = S.museum, st = stats();
@@ -68,9 +68,9 @@ function journal(tab = TABS[0][0]) {
     const c = completion();
     body = `<p>Your farm is <b>${c.total}% complete</b>.</p><div class="cols">${c.rows.map((x) => row(x.label, `${Math.floor(x.done * 100)}% done, worth ${x.weight}% of the total.`)).join('')}</div>`;
   }
-  const tabs = TABS.map(([k, l], i) => `<button data-jtab="${k}" ${k === tab ? 'disabled' : ''}${i === (TABS[0][0] === tab ? 1 : 0) ? ' data-autofocus' : ''}>${tabLabel(GLYPH_OF[k] || k, l)}</button>`).join('');   // v400: focus starts in the tab row
+  const tabs = TABS.map(([k, l]) => `<button data-jtab="${k}" ${k === tab ? 'class="primary" aria-pressed="true" data-autofocus' : 'aria-pressed="false"'}>${tabLabel(GLYPH_OF[k] || k, l)}</button>`).join('');   // 429: the open tab marked as the Bag's is; focus starts on it
   openModal(`<h2>Journal</h2><div class="btns jtabs" role="tablist" aria-label="Journal tabs">${tabs}</div>${body}`, [['Close', closeModal, true]], { size: 'frame' });
-  $('.jtabs [disabled]')?.scrollIntoView({ block: 'nearest', inline: 'center' });   // v184: on a narrow dialog the tabs are one scrolling row
+  centreInRow($('.jtabs [aria-pressed="true"]'));   // v184: on a narrow dialog the tabs are one scrolling row
 }
 
 on('ui:museum', museum);

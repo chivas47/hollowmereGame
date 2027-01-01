@@ -93,7 +93,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .toast{background:var(--panel);border:3px solid var(--frame);border-radius:8px;box-shadow:var(--frame-shadow);padding:8px 14px;font-size:calc(18px * var(--hud,1));width:max-content;max-width:100%;text-align:center;animation:rise .18s ease-out;transition:opacity .4s,transform .4s}
 .toast.out{opacity:0;transform:translateY(-6px)}
 .toasts.split{left:25%;width:45%}.toasts.p2{left:75%;width:45%}   /* v176: two players: each farmer's notices over their own half (ui/toast.js) */
-.toasts.incard,.toasts.incard.split,.toasts.incard.p2{position:sticky;top:-18px;left:auto;bottom:auto;transform:none;width:auto;margin:-18px -18px 10px;padding:8px 8px 0;z-index:2;background:inherit}.toasts.incard:empty{display:none}.toasts.incard .toast{max-width:100%;font-size:calc(16px * var(--hud,1))}   /* v193: notices at the top of an open dialog (ui/toast.js) */
+.toasts.incard,.toasts.incard.split,.toasts.incard.p2{position:static;transform:none;width:auto;margin:0 0 8px;zoom:calc(1 / var(--text,1))}.toasts.incard:empty{display:none}.toasts.incard .toast{max-width:100%;font-size:calc(16px * var(--hud,1))}   /* v193: notices at the top of an open dialog (ui/toast.js) */
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 /* v112: what Use does, above the faced tile, and the objective reminder in the corner */
 .prompt{position:absolute;z-index:8;transform:translate(-50%,calc(-100% - 4px));background:rgba(28,23,18,.88);border:2px solid var(--frame);border-radius:6px;padding:3px 8px;font-size:calc(16px * var(--hud,1));line-height:1.3;white-space:nowrap;pointer-events:none}
@@ -296,8 +296,9 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (max-width:740px){:where(html.phone) .game .screen .guide i{display:none}}   /* no room for the count over a small field */
 /* 207: the Bag on a phone starts with your items: search, sort, the drop zones and your farm's line come after them
    (they pushed the first item off every phone's screen). */
-:where(html.phone) #mbody:has(> .bagmain){display:flex;flex-direction:column}
-:where(html.phone) #mbody:has(> .bagmain) > :is(.role,.bagbar,.bagdrops){order:2}
+:where(html.phone) .dpage:has(> .bagmain){display:flex;flex-direction:column}
+:where(html.phone) .dpage:has(> .bagmain)>*{flex:none}
+:where(html.phone) .dpage:has(> .bagmain) > :is(.role,.bagbar,.bagdrops){order:2}
 :where(html.phone) .bagside:has(> .role:only-child){display:none}   /* "Pick an item": its strip covered a row of them */
 @media (max-width:600px){.phonenotes{grid-area:clock-start/clock-start/meters-end/clock-end}}
 /* Phones held sideways */
@@ -350,7 +351,13 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .modal{position:fixed;inset:0;background:rgba(10,8,6,.72);display:flex;align-items:center;justify-content:center;--pad:16px;--room:100dvh;container:modal / size;padding:var(--pad);z-index:10}
 .modal.menu{z-index:9}
 .modal.half{inset:auto;--pad:8px}.modal.half .card{max-width:100%;max-height:100%}   /* v141: a dialog over one farmer's half (ui/modal.js) */
-.card{background:var(--panel);background-color:var(--bark);border:3px solid var(--frame);border-radius:12px;box-shadow:var(--frame-shadow),0 16px 40px rgba(0,0,0,.55);padding:18px 18px 16px;max-width:480px;width:100%;max-height:90vh;max-height:90dvh;overflow:hidden auto;overscroll-behavior:contain;animation:pop .16s ease-out}   /* v395: up and down only: the vertical bar's 12 px made a sideways bar for 6 px of padding */
+.card{background:var(--panel);background-color:var(--bark);border:3px solid var(--frame);border-radius:12px;box-shadow:var(--frame-shadow),0 16px 40px rgba(0,0,0,.55);padding:18px 18px 16px;max-width:480px;width:100%;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:pop .16s ease-out}
+/* 429: a card never scrolls: its title and tabs, its page and its buttons stand one above the other, and the page
+   (.dpage, ui/modal.js layPage; the pause menu's tiles and .mpage) takes what room is left and scrolls inside it. --pad-page: the page's
+   own padding at the foot, which what sticks there (.bagside) goes past. v395: up and down only. */
+.card>*{flex:none}
+.card>#mbody{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.dpage{--pad-page:14px;flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px 16px var(--pad-page)}
 .card.wide{max-width:640px}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){.card,.toast,.meter.low,.hurtedge.low{animation:none}.meter i,.toast{transition:none}}
@@ -428,7 +435,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @media (hover:hover){.card button:hover:not(:disabled){border-color:var(--frame-hi)}}   /* v235: no hover border left under a finger after a tap */
 .card button.primary{background:var(--harvest);color:var(--soil);border-color:#b8862b;font-weight:600;box-shadow:0 3px 0 #8a6420}
 .card button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;position:sticky;bottom:-16px;z-index:3;padding:10px 0 4px;background:var(--bark)}   /* 222: over a sticky preview, which hid Done */
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 4px 3px}
 /* v113: the Bag screen and chests */
 .bagtabs{margin:4px 0 8px}
 .bagbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -472,10 +479,10 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 @container (max-width:520px){ .shiprow{grid-template-columns:32px minmax(0,1fr)} .shipcount{grid-column:1 / -1;justify-content:flex-end} }
 /* v235 (polish 77p): the picked item's detail stays in view. Wide: a column beside the grid, held at the top while
    the grid scrolls. Narrow: held at the bottom of the dialog, the grid scrolling above it. */
-.bagside{position:sticky;bottom:0;background:var(--bark);max-height:calc(var(--cardh) * .42);overflow:auto;overscroll-behavior:contain;box-shadow:0 -10px 12px -8px rgba(0,0,0,.6)}
+.bagside{position:sticky;bottom:calc(-1 * var(--pad-page));background:#efe0bc;max-height:calc(var(--cardh) * .42);overflow:auto;overscroll-behavior:contain;box-shadow:0 -10px 12px -8px rgba(90,60,20,.35)}
 @container (min-width:800px){
   .bagmain{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-  .bagside{top:0;bottom:auto;max-height:calc(var(--cardh) - 120px);box-shadow:none}
+  .bagside{top:0;bottom:auto;max-height:calc(var(--cardh) - 190px);box-shadow:none;background:none}
   .bagside .bagdetail{border-top:0;margin-top:4px;padding-top:0}
 }
 .baghead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
@@ -517,15 +524,15 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .create{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
 #cPreview{width:120px;height:144px;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 85%,rgba(0,0,0,.18) 0 22%,transparent 23%),linear-gradient(180deg,#6d8f57,#4f6b3a);border:3px solid var(--seam);border-radius:6px}
 .creator{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}   /* 180a: preview beside the tabs */
-.cstage{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:0;min-width:200px}
+.cstage{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:-4px;min-width:200px}
 .cstage .btns{justify-content:center}
 .cstage .role{margin:0;min-height:1.2em}
 .cside{flex:1;min-width:min(100%,260px);min-height:min(440px,60vh)}   /* a steady height: the dialog does not jump between tabs */
 /* 185d: a phone, or too narrow for side by side (180m, farmer two's half): stacked, the preview a compact strip that
-   stays at the top of the card while the options scroll under it (top: the card's own padding, so it meets the edge) */
-@media (max-width:600px){.cstage{top:-9px;z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}
+   stays at the top of the page while the options scroll under it */
+@media (max-width:600px){.cstage{z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}
 .creator{container-type:inline-size}
-@container (max-width:500px){.cstage{top:-9px;z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}   /* 180m, 185d: as a phone's */
+@container (max-width:500px){.cstage{z-index:2;flex:1 1 100%;margin:0 -10px;padding:6px 10px;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 10px;background-color:var(--bark);box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.cstage #cPreview{grid-row:1/4;max-height:30vh;max-width:calc(30vh * 28 / 36)}.cstage .btns{justify-content:flex-start}.cside{min-height:0;width:100%}}   /* 180m, 185d: as a phone's */
 .cside .fields{display:flex;flex-direction:column;gap:8px}
 .cside label{display:flex;flex-direction:column;font-size:16px;color:var(--straw)}
 .cside input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0;max-width:100%;box-sizing:border-box}
@@ -534,7 +541,7 @@ canvas#game{width:100%;height:100%;display:block;border-radius:4px;image-renderi
 .create input{font:inherit;font-size:18px;padding:6px 8px;border:2px solid var(--seam);border-radius:4px;background:#fffbe8;color:#2b211a;min-width:0}
 .pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .pick span{width:100%;font-size:16px;color:var(--straw)}
-.pick button[aria-pressed="true"]{outline:3px solid var(--water);outline-offset:1px}
+.pick .swatch[aria-pressed="true"]{outline:3px solid var(--harvest);outline-offset:1px}   /* 429: a colour keeps its colour when chosen, so it takes a ring, as picture cells do; a button with words turns red */
 .swatch{width:32px;height:32px;padding:0;border:2px solid rgba(0,0,0,.35);border-radius:4px}
 #cPetPreview{width:88px;height:64px;image-rendering:pixelated;background:var(--seam);border-radius:4px}
 .pick .petname{display:flex;flex-direction:column;font-size:16px;color:var(--straw);flex:1;min-width:160px}
@@ -590,7 +597,7 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
    that scrolls sideways. */
 .card{container-type:inline-size}
 @container (max-width:520px){
-  .jtabs,.bagtabs,.bagcats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .jtabs,.bagtabs,.bagcats{flex-wrap:nowrap;overflow-x:auto}
   .jtabs button,.bagtabs button,.bagcats button{flex:none}   /* 140b (polish 62): the Bag's tabs and filters too */
 }
 .wm.pick{outline:3px solid var(--leaf);outline-offset:1px}
@@ -605,29 +612,33 @@ button.wm{font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:4p
 .card{zoom:var(--text,1);max-height:calc(90vh / var(--text,1));max-height:calc(90dvh / var(--text,1))}
 /* 325: a menu (the Bag, Crafting, the journal, Neighbours, the pause menu, the farmer's maker) is one frame: the same
    width and height whichever it is and whatever its tab holds. --room is the window, or a farmer's half of it (ui/modal.js). */
-.card.frame{--cardh:min((var(--room) - 2 * var(--pad)) / var(--text,1),var(--tall,820px));max-width:960px;height:var(--cardh);max-height:var(--cardh);display:flex;flex-direction:column}
+.card.frame{--cardh:min((var(--room) - 2 * var(--pad)) / var(--text,1),var(--tall,820px));max-width:960px;height:var(--cardh);max-height:var(--cardh)}
 .modal.half .card.frame{max-height:var(--cardh)}
-.card.frame>*{flex:none}
-.card.frame>#mbody{flex:1 0 auto}
-.card.frame.fit{overflow:hidden}
-.card.frame.fit>#mbody{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-.card.frame.fit>#mbody>*{flex:none}
+.card.frame .dpage{flex:1 1 0}
+.card.frame.fit .dpage{overflow:hidden;display:flex;flex-direction:column}
+.card.frame.fit .dpage>*{flex:none}
 /* a long list of rows takes two columns where there is room */
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 24px;align-items:start}
-/* notices lie in a frame's footer, beside its button, and grow upwards: they push nothing and cover no tab */
-#modal .card.frame>.toasts.incard,#modal2 .card.frame>.toasts.incard{order:9;height:0;margin:0;padding:0 110px 0 0;top:auto;bottom:0;z-index:5;overflow:visible;pointer-events:none;flex-direction:column;justify-content:flex-end;align-items:flex-start}
-#modal .card.frame>#mact,#modal2 .card.frame>.actions{margin-top:0;padding-bottom:8px}
-.modal .card.frame>.actions{bottom:-12px}
+/* a frame's notices lie in its foot, beside its button: a short one takes no room, and for a long one the page gives up a
+   few lines at its lower edge (429), so nothing above moves and no row or button is covered. On the Gear tab, whose page
+   is sized to its room, they lie over the foot of the page instead. */
+:is(#modal,#modal2) .card.frame{display:grid;grid-template:"page page" minmax(0,1fr) "notes acts" auto / minmax(0,1fr) auto}
+:is(#modal,#modal2) .card.frame>#mbody{grid-area:page}
+:is(#modal,#modal2) .card.frame>.actions{grid-area:acts;align-self:end}
+:is(#modal,#modal2) .card.frame>.toasts.incard{grid-area:notes;align-self:end;align-items:flex-start;margin:8px 8px 0 0}
+:is(#modal,#modal2) .card.frame.fit>.toasts.incard{height:0;margin:0 8px 0 0;justify-content:flex-end;z-index:5}
 @media (min-width:900px){.modal{--tall:720px}}   /* an upright tablet's is taller: its gear bag goes under the farmer */
 @media (max-width:600px),(max-height:480px){.modal{--pad:8px}}
-@media (max-width:600px){#modal .card.frame>#mbody,#modal2 .card.frame>#mbody{padding:12px 10px}}
+@media (max-width:600px){.card.frame .dpage{padding-left:10px;padding-right:10px}}
 /* a low window (a phone held sideways, a farmer's half): a tabbed menu's tabs name it, and Close stands beside them */
 @container modal (max-height:520px){
   :is(#modal,#modal2) .card.frame:has(.bagtabs[aria-label="Bag tabs"],.jtabs) h2{display:none}
-  :is(#modal,#modal2) .card.frame:has(.bagtabs[aria-label="Bag tabs"],.jtabs)>.actions#mact{order:-1;position:sticky;top:10px;bottom:auto;height:0;margin:0;padding:0 10px 0 0;background:none;z-index:4}
-  :is(#modal,#modal2) .card.frame :is(.bagtabs,.jtabs){flex-wrap:nowrap;overflow-x:auto;margin:0 84px 8px 0;padding-bottom:4px}
+  :is(#modal,#modal2) .card.frame:has(.bagtabs[aria-label="Bag tabs"],.jtabs)>.actions#mact{grid-row:1;align-self:start;padding:10px 10px 0 0;z-index:4}
+  :is(#modal,#modal2) .card.frame :is(.bagtabs,.jtabs){flex-wrap:nowrap;overflow-x:auto;margin-right:90px}
+  :is(#modal,#modal2) .card.frame:has(.bagtabs[aria-label="Bag tabs"],.jtabs)>.toasts.incard{grid-column:1 / -1;margin-right:0}
   :is(#modal,#modal2) .card.frame :is(.bagtabs,.jtabs) button{flex:none}
-  :is(#modal,#modal2) .card.frame>#mbody{padding-top:8px;padding-bottom:8px}
+  :is(#modal,#modal2) .card.frame>#mbody{padding-top:8px}
+  .card.frame .dpage{--pad-page:8px}
   :is(#modal,#modal2) .card:not(.frame){max-width:640px}   /* and a dialog takes more width, for fewer lines */
   :is(#modal,#modal2).modal .card h2{margin-top:-6px;margin-bottom:6px;padding-top:3px;padding-bottom:3px;font-size:22px}
 }
@@ -724,13 +735,12 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #menu .card.board{color:var(--ink);border:0;border-radius:14px;padding:14px;
   background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood3),var(--wood) 30%,var(--wood2));
   box-shadow:inset 0 0 0 3px #3a2412,inset 0 0 0 6px var(--wood3),inset 0 3px 0 7px rgba(255,220,170,.25),0 18px 44px rgba(0,0,0,.6)}
-#menu .card.board > *:not(.cardhead){position:relative}
 #menu .cardhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:0 0 10px}
 #menu .cardhead .close,#menu .cardhead .back{background:var(--wood2);color:var(--parch);border:2px solid #3a2412;border-radius:8px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
 #menu .cardhead .back.gone{visibility:hidden}
 #menu h2.ribbon{justify-self:center;margin:0;padding:6px 34px;font-size:26px;color:#fff3d6;text-shadow:0 2px 0 #5a1a12;background:#b8402c;
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-#menu .mhub{flex:1 0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;padding:12px;border-radius:10px;
+#menu .mhub{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;padding:12px;border-radius:10px;
   background:radial-gradient(ellipse at 30% 20%,#f6ead0,var(--parch) 60%,var(--parch2));box-shadow:inset 0 0 0 2px #b8986a,inset 0 0 18px rgba(120,80,30,.35)}
 #menu .mhub[hidden]{display:none}
 #menu .mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;padding:10px 4px;cursor:pointer;
@@ -739,7 +749,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #menu .mtile:hover,#menu .mtile:focus-visible{transform:translateY(-2px);outline:3px solid #b8402c;outline-offset:1px}
 #menu .mtile:active{transform:translateY(1px);box-shadow:0 1px 0 #8a6436}
 #menu .micon{width:48px;height:48px;image-rendering:pixelated}
-#menu .mpage{flex:1 0 auto;padding:14px 16px;border-radius:10px;color:var(--ink);
+#menu .mpage{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:14px 16px;border-radius:10px;color:var(--ink);
   background:radial-gradient(ellipse at 30% 10%,#f6ead0,var(--parch) 55%,var(--parch2));box-shadow:inset 0 0 0 2px #b8986a,inset 0 0 18px rgba(120,80,30,.35)}
 #menu .mpage[hidden]{display:none}
 #menu .mpage h3{margin:12px 0 6px;font-size:20px;color:#8a2a1a;border-bottom:2px dashed #b8986a;padding-bottom:2px}
@@ -756,10 +766,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #menu .mpage .ghost.slider input{flex:1 1 140px;accent-color:#e9b44c}
 #menu .mpage .ghost[aria-pressed="false"]{background:linear-gradient(180deg,#8a7a68,#6a5a4a)}
 #menu .mpage .ghost:focus-visible,#menu .mfoot button:focus-visible,#menu .cardhead button:focus-visible{outline:3px solid #ffe08a;outline-offset:1px}
-#menu .mfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
-/* 213: Undo and Resume stay in sight on a page taller than the screen, as a dialog's buttons do (14 px: the card's padding) */
-#menu .card.board{scroll-padding-bottom:84px}
-#menu .card.board > .mfoot{position:sticky;bottom:-14px;z-index:1;margin:12px -8px -14px;padding:10px 8px 14px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px}
+#menu .mfoot{display:flex;justify-content:flex-end;gap:10px;padding:10px 4px 1px}   /* as a dialog's .actions, in a card 2 px deeper */
 #menu .mfoot button.primary{background:linear-gradient(180deg,#f0c860,#d9a43a);color:var(--ink);border-color:#8a6420;font-weight:600;text-align:center;min-width:120px}
 #menu .mpage section.debug button{background:var(--wood2)}
 @media (max-width:560px){#menu .mpage .ghost.slider input{flex-basis:60px}#menu .mhub{grid-template-columns:repeat(2,1fr)}#menu .mtile{min-height:88px}#menu h2.ribbon{font-size:22px;padding:6px 24px}}
@@ -775,11 +782,16 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card,#modal2 .card{color:var(--cream);border:0;border-radius:14px;padding:12px;
   background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood3),var(--wood) 30%,var(--wood2));
   box-shadow:inset 0 0 0 3px #3a2412,inset 0 0 0 6px var(--wood3),0 18px 44px rgba(0,0,0,.6)}
-#modal #mbody,#modal2 #mbody,#modal2 .mbody{padding:14px 16px;border-radius:10px;
+#modal #mbody,#modal2 #mbody,#modal2 .mbody{padding:12px 0 0;border-radius:10px;overflow:hidden;
   background:radial-gradient(ellipse at 30% 10%,#f6ead0,#efe0bc 55%,#e3cf9f);box-shadow:inset 0 0 0 2px #b8986a,inset 0 0 18px rgba(120,80,30,.35)}
-#modal .card h2,#modal2 .card h2{display:table;margin:-4px auto 12px;padding:5px 32px;font-size:24px;color:#fff3d6;text-shadow:0 2px 0 #5a1a12;background:#b8402c;
+#mbody>:not(.dpage,h2){margin-left:16px;margin-right:16px}
+#mbody>[role="tablist"]{margin:0 12px 4px;padding:4px}   /* room for the ring round the one in focus, which a row that scrolls sideways cuts off */
+.dpage .bagcats{margin:0 -4px 4px;padding:4px}
+#modal .card h2,#modal2 .card h2{display:table;margin:-2px auto 8px;padding:5px 32px;font-size:24px;color:#fff3d6;text-shadow:0 2px 0 #5a1a12;background:#b8402c;
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);text-align:center}
 #modal .card h3,#modal2 .card h3{color:#8a2a1a;border-bottom:2px dashed #b8986a;padding-bottom:2px}
+:is(#modal,#modal2) .card h3:has(+ :is(.shoprow,.slotrow,.inv-row,.calist,.cols)){border-bottom:0}   /* 429: rows bring their own line; one under a heading, not two */
+.btns+.shoprow{margin-top:10px}
 #modal .card button,#modal2 .card button{background:linear-gradient(180deg,var(--wood3),var(--wood));color:#fff3d6;border:2px solid #3a2412;box-shadow:0 2px 0 #3a2412}
 #modal .card button.primary,#modal2 .card button.primary{background:linear-gradient(180deg,#f0c860,#d9a43a);color:#3a2a1a;border-color:#8a6420;box-shadow:0 3px 0 #8a6420}
 #modal .card button[aria-pressed="true"],#modal2 .card button[aria-pressed="true"],#modal .card button.on,#modal2 .card button.on{background:linear-gradient(180deg,#c86a3a,#9a4020);color:#fff3d6}
@@ -792,8 +804,6 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card input,#modal2 .card input,#modal .card select,#modal2 .card select,#modal .card textarea,#menu .card select{background:#fff7e4;color:var(--cream);border:2px solid #a07a4a;border-radius:6px}
 #menu .card select{color:var(--ink)}   /* 222: --cream is dark in a dialog, pale in the Menu */
 #modal .card kbd,#modal2 .card kbd{background:#fff7e4;color:var(--cream);border:1px solid #a07a4a;border-bottom-width:3px;border-radius:4px;padding:0 5px}
-#modal #mact,#modal2 .actions{margin-top:10px;background:linear-gradient(180deg,rgba(92,55,30,0),var(--wood2) 10px);border-radius:0 0 10px 10px;padding:10px 4px 14px}   /* 195: 14 px below: with 4 the card's edge cut the last row of buttons on a phone */
-#modal .bagside,#modal2 .bagside{background:#efe0bc;box-shadow:0 -10px 12px -8px rgba(90,60,20,.35)}
 #modal .toasts.incard,#modal2 .toasts.incard{background:none}
 #modal .toasts.incard .toast,#modal2 .toasts.incard .toast{color:#f4ead2;background:rgba(42,28,16,.92)}
 /* 213: the map's list of places on wooden plaques: its second lines light enough to read, and the place you are in gold */
@@ -802,9 +812,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 #modal .card .wm.here,#modal2 .card .wm.here{background:linear-gradient(180deg,#f0c860,#d9a43a);color:#3a2a1a;border-color:#8a6420}
 #modal .card .wm.here span,#modal2 .card .wm.here span,#modal .card .wm.here em,#modal2 .card .wm.here em{color:#3a2a1a}
 /* 213: the fish log's line about the fish you pick, in view above the grid */
-.fishsay{position:sticky;top:-12px;z-index:1;min-height:1.4em;padding:4px 0;background:#efe0bc}
-/* v274: the journal marks its open tab by disabling it; read it as the chosen tab, not a switched-off one. */
-#modal .card button[data-jtab]:disabled,#modal2 .card button[data-jtab]:disabled{opacity:1;cursor:default;background:linear-gradient(180deg,#f0c860,#d9a43a);color:#3a2a1a;border-color:#8a6420}
+.fishsay{position:sticky;top:-4px;z-index:1;min-height:1.4em;padding:4px 0;background:#efe0bc}
 /* v308 (roadmap 100): the guided first day: one line at the top of the field, the key to press, a pulsing slot */
 .guide{position:absolute;z-index:9;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 16px);display:flex;align-items:center;gap:8px;background:rgba(28,23,18,.9);border:2px solid var(--harvest);border-radius:8px;padding:5px 6px 5px 12px;font-size:calc(18px * var(--hud,1));line-height:1.3;color:var(--cream);white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .guide b{font-weight:600}
@@ -847,7 +855,7 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
   .letterpad .padkey[data-k="back"]{grid-column:span 3}
 }
 /* 236: air under the journal's tabs */
-.card .jtabs{margin-bottom:14px}
+
 /* 236: the Controls page, touch first where that is what you hold */
 .ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px 24px}
 .ctls .touchctl dt{font-weight:600}
@@ -990,7 +998,7 @@ html.pad #modal .armory .gslot:focus,html.pad #modal2 .armory .gslot:focus,html.
 .pbar{position:relative;display:inline-block;width:160px;height:22px;border-radius:6px;background:var(--plank);box-shadow:inset 0 0 0 1px var(--seam);overflow:hidden}
 .pbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#9fd07a,#5f9a3a)}
 .pbar em{position:relative;display:block;text-align:center;font-style:normal;font-size:16px;line-height:22px;color:var(--cream);text-shadow:0 1px 0 #fff8}
-.tabpic{width:18px;height:18px;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
+.tabpic{width:18px;height:18px;image-rendering:pixelated;vertical-align:-5px;margin-right:6px}   /* 429: level with the words */
 h4.wslot{margin:10px 0 2px;color:var(--straw)}
 @media (max-width:520px){.pbar{width:110px}.prow{grid-template-columns:36px minmax(0,1fr)}.prow .pright{grid-column:2;justify-content:flex-start}}
 

@@ -8,7 +8,7 @@ import { QUALITY } from '../data/quality.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { shipStacks, shipItems, shipAll, takeBack } from '../systems/economy.js';
 import { iconURL } from '../render/itemIcons.js';
-import { openModal, closeModal } from './modal.js';
+import { openModal, closeModal, pageScroll } from './modal.js';
 import { $, esc, pressedKey, refocusIn } from './dom.js';
 import { qualityMark } from './inventory.js';
 import { fmtGold } from '../core/format.js';
@@ -34,7 +34,7 @@ function bin() {
   const all = stacks.filter((s) => !s.pinned), nChosen = chosen.reduce((a, s) => a + s.n, 0);
   const inBin = S.bin ? `The bin holds ${fmtGold(S.bin)}, paid tonight.` : 'The bin is empty. It pays out overnight.';
   const last = L && ITEMS[L.k] ? `<div class="shoprow"><div><b>Last in: ${L.n} ${esc(label(L.k, L.t))}</b><span>${fmtGold(L.value)}. You can take it back until night.</span></div><div class="btns"><button data-takeback>Take back</button></div></div>` : '';
-  const sc = $('#modal .card').scrollTop, same = !$('#modal').hidden && !!$('#mbody .shiplist'), keys = same && rowKeys(pressedKey());
+  const sc = pageScroll(), same = !$('#modal').hidden && !!$('#mbody .shiplist'), keys = same && rowKeys(pressedKey());
   openModal(`<h2>Shipping bin</h2><p class="role">${inBin} Pick how many of each to ship. Ore, stone and gear never go in.</p>${last}
     <div class="shiplist">${stacks.length ? stacks.map(rowHtml).join('') : '<p class="role">Nothing to ship. Harvest, forage or fish something first.</p>'}</div>`,
   [[nChosen ? `Ship ${nChosen} for ${fmtGold(total(chosen))}` : 'Ship selected', () => { if (shipItems(chosen).count) { clear(); bin(); } }, nChosen > 0],
@@ -43,7 +43,7 @@ function bin() {
   const bar = $('#mact');
   bar.querySelectorAll('button')[0].disabled = !nChosen;
   bar.querySelectorAll('button')[1].disabled = !all.length;
-  if (same) { $('#modal .card').scrollTop = sc; refocusIn(keys, ['[data-more]', '[data-takeback]']); }
+  if (same) { pageScroll(sc); refocusIn(keys, ['[data-more]', '[data-takeback]']); }
 }
 // A − or All that is now disabled hands the focus to the same row's other buttons, not the top of the list.
 function rowKeys(keys) {

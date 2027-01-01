@@ -44,11 +44,11 @@ function navigate(box, dir) {
 }
 
 // v400: LB and RB step through a dialog's tabs (any row marked role="tablist": the Bag's, the Journal's), wrapping
-// round. The tab shown is the one pressed (aria-pressed) or, in the Journal, the one disabled.
+// round. The tab shown is the one pressed (aria-pressed).
 function stepTab(box, dir) {
   const row = box.querySelector('[role="tablist"]');
   if (!row) return false;
-  const tabs = [...row.querySelectorAll('button')], at = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true' || b.disabled);
+  const tabs = [...row.querySelectorAll('button')], at = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const next = tabs[((at < 0 ? 0 : at) + dir + tabs.length) % tabs.length];
   next?.click();
   return true;

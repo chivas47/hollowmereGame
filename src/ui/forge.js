@@ -18,7 +18,7 @@ function forge() {
   const S = me();
   if (!weaponPieces().includes(sel)) sel = mainUid();
   const gems = gemsOn(sel), n = gemCount(sel);
-  const picker = weaponPieces().map((k) => `<button data-fw="${k}" ${k === sel ? 'class="primary"' : ''}>${weaponLabel(k)}</button>`).join('');
+  const picker = weaponPieces().map((k) => `<button data-fw="${k}" aria-pressed="${k === sel}">${weaponLabel(k)}</button>`).join('');
   const has = Object.entries(gems).map(([k, c]) => `${c} ${FORGE_GEMS[k].name}`).join(', ') || 'no gems';
   const gemRows = Object.entries(FORGE_GEMS).map(([k, g]) => shopRow({ icon: itemIcon(k), title: g.name, detail: `${g.desc}. You have ${S.bag[k] || 0}.`,   // 125b
     btns: `<button data-fg="${k}" ${n < FORGE_MAX && canPay(gemCost(sel, k)) ? '' : 'disabled'}>Forge</button>` })).join('');

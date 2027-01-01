@@ -13,6 +13,10 @@ export const $$ = (s) => [...document.querySelectorAll(scoped(s))].filter(visibl
 // Escapes player-typed text (names) before it goes into innerHTML.
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// 429: brings one button of a sideways-scrolling row (the tabs, a list's filters) to the row's middle. It moves only the
+// row: scrollIntoView moved the page too when the row lay further down it, so the Bag opened on a phone part-way down.
+export const centreInRow = (el) => { const row = el?.parentElement; if (row) row.scrollLeft += el.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - el.offsetWidth) / 2; };
+
 // v235: a dialog re-drawn after a press puts the focus back on what was pressed (by its id or first data-
 // attribute), else on the first fallback found, so a controller or keyboard player keeps their place.
 export function pressedKey() {
