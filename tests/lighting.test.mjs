@@ -182,5 +182,6 @@ test('425: a room\'s light falls on the walls you see, never on the night behind
   assert.ok(leaks(go({})) > 0, 'without it the night glows');
   const f = go({ takes: (x, y) => shownAt(map, x, y) });
   assert.equal(leaks(f), 0);
+  assert.ok(f.off.length && f.off.every(([i, j, n]) => Array.from({ length: n }, (_, k) => f.v[j * f.cols + i + k]).every((v) => v === 0)), 'and the painter is told which cells to keep dark');
   assert.ok(at(f, room[0][0] * T - 4, (room[0][1] + 0.5) * T) > 0, 'the timber beside the stove still takes its light');
 });

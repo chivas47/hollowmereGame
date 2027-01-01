@@ -67,7 +67,7 @@ function maskOf(f) {
   const cv = canvas(f.cols, f.rows), x = cv.getContext('2d'), img = x.createImageData(f.cols, f.rows), d = img.data;
   for (let k = 0; k < f.v.length; k++) { const o = k * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(f.v[k] * 255); }
   x.putImageData(img, 0, 0);
-  m = { cv, x: f.x, y: f.y, w: f.cols * f.cell, h: f.rows * f.cell };
+  m = { cv, x: f.x, y: f.y, w: f.cols * f.cell, h: f.rows * f.cell, off: (f.off || []).map(([i, j, n]) => [f.x + i * f.cell, f.y + j * f.cell, n * f.cell, f.cell]) };
   masks.set(f, m);
   return m;
 }
@@ -79,6 +79,7 @@ function masked(g, L, shape, rgb, r, f, ox, oy) {
   g.drawImage(falloff(shape, rgb), L.x - r - ox, L.y - r - oy, r * 2, r * 2);
   g.globalCompositeOperation = 'destination-in';
   g.drawImage(m.cv, m.x - ox, m.y - oy, m.w, m.h);
+  for (const [x, y, w, h] of m.off) g.clearRect(x - ox, y - oy, w, h);   // 425: the smoothing carries light half a cell on, past a house's outer wall
   g.restore();
 }
 
