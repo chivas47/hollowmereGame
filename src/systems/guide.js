@@ -8,7 +8,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { save } from '../core/state.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit } from '../core/events.js';
-import { addUpdater, addLayer } from '../core/registry.js';
+import { addUpdater, addLayer, standing } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { slotKind } from '../data/hotbar.js';
 import { GUIDE, GUIDE_DONE, GUIDE_BACK, FARM, FIELD_GOAL } from '../data/guide.js';
@@ -64,10 +64,13 @@ export function outward(map, tx, ty) {
   const g = MAPS[map].grid, w = g[0].length, h = g.length;
   return tx === 0 ? Math.PI : tx === w - 1 ? 0 : ty === 0 ? -Math.PI / 2 : ty === h - 1 ? Math.PI / 2 : null;
 }
+// 433: grass nobody stands on: a hoe there would pat the pet, or talk to whoever it is.
+const taken = (S) => new Set(standing(S.map).map((p) => { const t = tileOf(p.x, p.y); return `${t.tx},${t.ty}`; }));
+const openGrass = (S) => { const on = taken(S); return (x, y, c) => grass(S, x, y, c) && !on.has(`${x},${y}`); };
 const AIMS = {
-  grass: (S) => nearest(S, (x, y, c) => grass(S, x, y, c)),
+  grass: (S) => nearest(S, openGrass(S)),
   // grass beside the field already dug, so the rows grow together; the nearest grass for the first
-  till: (S) => nearest(S, (x, y, c) => grass(S, x, y, c) && byField(S, x, y)) || AIMS.grass(S),
+  till: (S) => { const open = openGrass(S); return nearest(S, (x, y, c) => open(x, y, c) && byField(S, x, y)) || AIMS.grass(S); },
   soil: (S) => nearest(S, (x, y) => soilAt(S, x, y) && !soilAt(S, x, y).crop),
   dry: (S) => nearest(S, (x, y) => { const t = soilAt(S, x, y); return t?.crop && !t.w && !t.crop.dead; }),
   well: (S) => nearest(S, (x, y, c) => c === TILE.well || c === TILE.water),

@@ -20,25 +20,34 @@ const narrow = () => onPhoneLayout() || onSmallScreen();   // core/touch.js
 const waiting = { toast: [], toast2: [] };
 const liveIn = (box) => [...box.children].filter((c) => !c.classList.contains('out'));
 
+// The next notice waiting, passing over a count (about) that waited so long it may no longer be true.
+const COUNT_KEEPS = 2500;
+function nextUp(id) {
+  let w;
+  do w = waiting[id]?.shift(); while (w?.about && Date.now() - w.at > COUNT_KEEPS);
+  return w;
+}
+
 function retire(t) {
   if (t.classList.contains('out')) return;
   clearTimeout(t.timer);
   t.classList.add('out');
   const id = t.parentElement?.id;
-  setTimeout(() => { t.remove(); const next = waiting[id]?.shift(); if (next) show(next, id); }, FADE);
+  setTimeout(() => { t.remove(); const next = nextUp(id); if (next) show(next.msg, id, next.about); }, FADE);
 }
 
 const held = new Set();
 const settling = () => !G.S?.profile || !G.S.firstWeek?.arrived || !!G.cut;   // v244: and while a cutscene plays (shown when it ends)
 
 export const toastBox = () => (G.P2 && G.partnerActing ? 'toast2' : 'toast');
-function show(msg, id = toastBox()) {
+function show(msg, id = toastBox(), about) {
   placeToasts();
   const box = document.getElementById(id);
   document.getElementById('toast').classList.toggle('split', !!G.P2);
   let t = [...box.children].find((c) => c.textContent === msg && !c.classList.contains('out'));
   if (!t && narrow() && (liveIn(box).length || box.querySelector('.out'))) {   // one at a time: wait for this one to go
-    if (!waiting[id].includes(msg)) waiting[id].push(msg);
+    if (about) waiting[id] = waiting[id].filter((w) => w.about !== about);   // 434: the newest count only
+    if (!waiting[id].some((w) => w.msg === msg)) waiting[id].push({ msg, about, at: Date.now() });
     const cur = liveIn(box)[0];
     if (cur && !cur.hurried) {   // others are waiting: cut its stay to QUEUED_STAY, never lengthen it
       cur.hurried = true; const left = Math.min(QUEUED_STAY, cur.until - Date.now());
@@ -58,7 +67,7 @@ function show(msg, id = toastBox()) {
   t.until = Date.now() + stay; t.timer = setTimeout(() => retire(t), stay);
 }
 
-on('toast', (msg) => { if (fightQuiet(msg)) return; if (settling()) held.add(msg); else show(msg); });   // v272 (90a): pickups stay quiet in a fight
+on('toast', (msg, about) => { if (fightQuiet(msg)) return; if (settling()) held.add(msg); else show(msg, undefined, about); });   // v272 (90a): pickups stay quiet in a fight
 on('state:changed', () => { if (!G.P2) document.getElementById('toast')?.classList.remove('split'); });   // back to the middle alone
 on('state:changed', () => { if (held.size && !settling()) { held.forEach((m) => show(m)); held.clear(); } });
 

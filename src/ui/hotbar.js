@@ -104,7 +104,7 @@ function label(kind, full = false) {
   if (kind === 'sword') return full ? weaponLabel() : weaponKind().name;   // the weapon in hand, not always a sword
   if (kind === 'item') { const k = heldItem(me()); return k ? `${ITEMS[k].name} ${G.S.bag[k] || 0}` : ''; }
   if (kind === 'can') return `Can ${G.S.water}`;
-  if (kind === 'seeds') return `${CROPS[G.S.seedSel].name} ${G.S.seeds[G.S.seedSel]}`;
+  if (kind === 'seeds') { const n = G.S.seeds[G.S.seedSel] || 0, { name } = CROPS[G.S.seedSel]; return full && !n ? `no ${name.toLowerCase()} seeds left` : `${name} ${n}`; }   // 434
   if (kind === 'kit') { const k = selFor('kit'); return k ? `${PLACEABLES[k].short} ${G.S.kit[k]}` : 'Place'; }
   return TOOL_NAMES[kind][0];
 }
@@ -143,7 +143,7 @@ on('state:changed', () => {
     b.setAttribute('aria-pressed', String(me().slot === i));
     const aria = kind === 'seeds' ? `${seedsName(G.S.seedSel)}, ${G.S.seeds[G.S.seedSel]}. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
-    b.classList.toggle('off', (kind === 'seeds' && !CROPS[G.S.seedSel].seasons.includes(season)) || (kind === 'kit' && !selFor('kit')));
+    b.classList.toggle('off', (kind === 'seeds' && (!CROPS[G.S.seedSel].seasons.includes(season) || !(G.S.seeds[G.S.seedSel] > 0))) || (kind === 'kit' && !selFor('kit')));
   });
   for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n);
 });

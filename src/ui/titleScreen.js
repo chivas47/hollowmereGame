@@ -6,7 +6,7 @@
 import { SLOTS, MOVED_KEY, RESUME_KEY } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
 import { slotInfo, currentSlot } from '../core/slots.js';
-import { drawTitleScene } from '../render/title.js';
+import { drawTitleScene, titleLayout } from '../render/title.js';
 import { fmtGold } from '../core/format.js';
 import { $, esc } from './dom.js';
 
@@ -27,7 +27,9 @@ const describe = (s) => {
 
 function paint(now) {
   if (!titleOpen()) { raf = 0; return; }
-  drawTitleScene($('#titleArt').getContext('2d'), (now - t0) / 1000, season);
+  const cv = $('#titleArt'), box = $('#title'), L = titleLayout(box.clientWidth, box.clientHeight);   // 436: as many scene pixels as the window holds
+  if (cv.width !== L.w || cv.height !== L.h) { Object.assign(cv, { width: L.w, height: L.h }); cv.style.width = `${L.w * L.zoom}px`; cv.style.height = `${L.h * L.zoom}px`; }
+  drawTitleScene(cv.getContext('2d'), (now - t0) / 1000, season, L);
   raf = requestAnimationFrame(paint);
 }
 

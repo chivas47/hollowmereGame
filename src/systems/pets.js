@@ -4,7 +4,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addUpdater, addEntities } from '../core/registry.js';
+import { addInteraction, addLayer, addUpdater, addEntities, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
 import { MAPS } from '../data/maps.js';
@@ -16,7 +16,7 @@ import { drawPet } from '../render/beasts.js';
 import { newLife, live, frameOf } from './beastLife.js';
 import { heartOver } from '../data/beasts.js';
 import { r } from '../render/pixel.js';
-import { tileOf, solidAt, tendsSoil } from './world.js';
+import { tileOf, solidAt, tendsSoil, breaksGround } from './world.js';
 import { addItem } from './quality.js';
 import { WEATHER } from '../data/weather.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
@@ -114,11 +114,14 @@ export function buyHat(k) {
   return true;
 }
 
+addStanders((map) => (map === 'farm' && G.S.pet ? [pos] : null));
+
 // Facing the pet: a pat, or its dialog once patted. USE.pet: just above chickens (coopAnimal).
 addInteraction(USE.pet, (ctx) => { if (tendsSoil(ctx)) return false; const { tx, ty, mapId } = ctx;
   if (mapId !== 'farm' || !G.S.pet) return false;
   const t = tileOf(pos.x, pos.y);
   if (t.tx !== tx || t.ty !== ty) return false;
+  if (G.S.pet.patDay === G.S.day && breaksGround(ctx)) return false;   // 433
   if (!patPet()) emit('ui:pet');
   return true;
 });

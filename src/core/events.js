@@ -2,7 +2,7 @@
 //
 // Events used in the game (full table in docs/ARCHITECTURE.md):
 //   state:changed        something the HUD shows changed
-//   toast (msg)          show a short message
+//   toast (msg, about)          show a short message
 //   game:loaded          a save was loaded or a new game started
 //   game:reset           the player started a new farm
 //   map:changed (id)     player moved to another map
@@ -27,8 +27,8 @@ export function on(event, fn) {
   (handlers[event] ??= []).push(fn);
 }
 
-export function emit(event, data) {
-  (handlers[event] || []).forEach((fn) => heard(fn, data));
+export function emit(event, data, more) {
+  (handlers[event] || []).forEach((fn) => heard(fn, data, more));
   for (let i = 0; i < any.length; i++) heard(any[i], event, data);
 }
 // 198: one listener that throws must not stop the rest (196: a slip in one system left the night half done and the
@@ -59,7 +59,8 @@ export function holdChanges(fn) {
     if (!held && due) { due = false; emit('state:changed'); }
   }
 }
-export const notify = (msg) => emit('toast', msg);
+// about: what the notice counts ('seeds'), when a newer one makes it untrue: one still waiting its turn gives way (ui/toast.js).
+export const notify = (msg, about) => emit('toast', msg, about);
 // v381: tiles of a map changed in place (a rock broken, a ladder opened): cheaper than world:changed, which draws the
 // whole map again. Use world:changed when a map is rebuilt or changes shape.
 export const retile = (map, tiles) => { if (tiles.length) emit('tiles:changed', { map, tiles }); };

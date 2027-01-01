@@ -36,7 +36,7 @@ export const TIPS = [
     text: () => `A furnace turns 5 ore and 1 coal into a bar. Craft one${keyHint('craft')}; bars upgrade your tools at the Anvil.` },
   { id: 'artifact', since: 1, title: 'An old find', when: (S, f) => f.gotAny((k) => ITEMS[k]?.artifact),
     text: () => 'The museum in town takes finds like this, and rewards you as the collection grows.' },
-  { id: 'late', since: 1, title: 'Getting late', when: (S) => S.time >= 22 * 60,
+  { id: 'late', since: 1, tonight: true, title: 'Getting late', when: (S) => S.time >= 22 * 60,
     text: () => 'Get to a bed before 2 am. After that the night wears at your sanity, and if it runs out you collapse.' },   // roadmap 138a
   // 138e: the first time you reach Shaken (sanity under 35), pointing home. since 1, as 'late' is: sanity is new to
   // every farm, veterans too, so no farm should have it marked seen before it has happened.
@@ -79,7 +79,7 @@ TIPS.push(
 TIPS.push(
   { id: 'eatNow', since: 4, title: 'Eat something', when: (S, f) => S.energy <= S.maxEnergy * 0.3 && !!f.bestFood,
     text: (S, f) => `You have ${ITEMS[f.bestFood].name.toLowerCase()} (+${f.energy(f.bestFood)} energy). Open the Bag${keyHint('bag')} and press Eat.`, pulse: 'bag', food: (S, f) => f.bestFood },
-  { id: 'shipNow', since: 4, title: 'Sell before bed', when: (S, f) => S.time >= 17 * 60 && !(S.bin > 0) && f.has((k) => CROPS[k] && ITEMS[k]) && !f.guiding,
+  { id: 'shipNow', since: 4, tonight: true, title: 'Sell before bed', when: (S, f) => S.time >= 17 * 60 && !(S.bin > 0) && f.has((k) => CROPS[k] && ITEMS[k]) && !f.guiding,
     text: () => 'You are carrying crops. Drop them in the shipping bin by your house tonight; the money comes in the morning.', aim: { map: 'farm', tile: TILE.shippingBin, route: true } },
 );
 export const TIPS_GEN = Math.max(...TIPS.map((t) => t.since));   // v319: the newest generation (G.S.tipsGen: the newest a farm was offered)

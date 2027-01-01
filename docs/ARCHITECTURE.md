@@ -434,7 +434,7 @@ src/
     smear.js          189: swing light and hit marks in whole pixels: crescent, tongue, gash, pow
     heldArt.js        187: the weapon in hand: weapons-held.png's flat drawings turned pixel by pixel and outlined (heldPicture), kept per angle
     animation.js      v74: the tool or weapon in hand (drawHeld, rotated hotbar icons; 187: weapons from heldArt.js, heldBehind: drawn before the body; 189: swingHand, where the hand is in a swing; 331: heldLayers, what goes before and after the body, and drawCarried(.., 'behind' or 'front'), the only way a farmer draws what they hold), the rod (drawRod, drawRodCarried), the crafted pose, item pictures, particles and labels (drawFx)
-    title.js          v271: the title screen's living valley (drawn in code, scaled up pixelated)
+    title.js          v271: the title screen's living valley. 436: one picture a season and shape (wide, tall), painted from the game's own sheets by tools/title_art.mjs (data/titleArt.js); the sky, sun, clouds, birds, smoke and petals are drawn over it here. titleLayout(w, h): which shape, its whole-number zoom and where the horizon lies
     worldMap.js       141: the journal's world map, drawn in code (each place's ground and picture, roads, fog over places not found), scaled up pixelated
     wildlife.js       v276: drawBird, drawLakeDuck (215) from birds.png and ducks.png (code art until they load)
     beasts.js         318: drawBeast (farm and pen animals, the horse) from animals.png, drawPet from pets.png tinted to its look, drawRidden (the horse under a rider), flipped(); the code art until they load
@@ -540,6 +540,7 @@ tools/
   people_sweep.mjs    188: contact sheets of every style a person can wear, four ways, against another revision if asked
   weapon_sweep.mjs    187: photographs every weapon in the farmer's hand, swings frozen, facing each way
   build/              193: build.mjs (the published site, into dist/site), smoke.mjs (plays it), and the only installed dependency, esbuild
+  title_art.mjs       436: paints the title screen's pictures (assets/sprites/title-*.png, data/titleArt.js) with the game's own drawing. Run after changing a sheet they are painted from: tests/title.test.mjs fails and build_art.py says so
   preload.mjs         the file lists: index.html (title modules), src/modules.js (game modules) and precache.json (what sw.js keeps); --check fails if stale. Run after adding, removing or renaming a module, sprite, font or icon, or changing a module's imports
   release.mjs         v233: dist/hollowmere-itch.zip for itch.io, of the built site (428): only the game's files, index.html at the root, itch's limits checked; the Site workflow makes it on every pull request. The number of files in src/ is not limited
   render_audio.mjs    v317: records the generated sounds into assets/audio/ (v342: a pool's first file only)
@@ -633,6 +634,7 @@ What keeps a frame short. `node tools/perf.mjs` measures it; docs/POLISH.md, "Sp
 | `addUpdater(fn)` | Per-frame logic, `fn(dt)` in seconds. | Skipped while `G.paused`. Each updater and layer runs guarded (169): one that throws is reported once in the console and skipped, and the next frame is always asked for, so a slip never freezes the game. |
 | `addWorldUpdater(fn)` | Per-frame logic of the hostile world: creatures and their shots, a floor type's clock (cave-in, rune fades, waves), bombs, lava crumble, sinking sand, the catacombs' traps, night spawns, the mine trinket. | Also skipped while the world is held (`worldHeld()`). Any new thing that can move on, hurt or trap the farmer goes here, not in `addUpdater`. |
 | `addHold(fn)` | A reason the farmer cannot act; `fn()` returns true while it lasts. systems/cutscene.js holds while `G.cut`. | While any hold is on, world updaters stand still and health.js refuses harm; for `HURT.grace` s after a cutscene ends, harm is still refused (`G.graceT`). |
+| `addStanders(fn)` | Who stands about on a map (433): `fn(mapId)` returns `[{ x, y }]` (px, at the feet) or null. `standing(mapId)` gathers them. | The pet, the coop's and barn's animals and the neighbours register. The guide never points at a tile somebody is on. Anything new that stands where Use reaches it registers too. |
 | `addPrompt(USE.level, fn)` | The HUD's Use prompt (v112). `fn({tx, ty, tile, mapId, item})` returns a short phrase ("Talk to Ines") or null; it must not change anything. v306: systems/reach.js also uses prompts to pick which nearby tile Use acts on, so anything Use can do on a tile should have a prompt, or it is only reached when it is in front. | Use the same priority as the matching `addInteraction`, so the prompt names what Use would actually do. |
 | `addDark(fn)` | What darkens the map being drawn (175, the Lighting section). `fn(ctx)` returns `[{ rgb, alpha, rect?, deep? }]` or null. | One whole-map dark per map (a second is reported and left out); a rect is a zone's own dark. |
 | `addLight(fn)` | What lights it (175). `fn(ctx)` returns lights `[{ x, y, r, cut, shape, glow, flick, rate, ph, wobble, walls, fixed, pierce, beam }]` or null. | Answer only for the maps you know; a light that never moves sets `fixed` so its shadowed stamp is kept. |
@@ -813,7 +815,7 @@ One engine draws every dark and every light; no system draws its own shade.
 | `cutscene:frame` | none | systems/cutscene.js, every frame of a scene | ui/cutscene.js |
 | `heart:stage` | { npc, at, scene, extra } | systems/npcs.js, talking to a HEART_STAGED neighbour with a scene due (v245) | systems/heartScenes.js |
 | `state:changed` | none | everywhere via `changed()` | HUD, hotbar |
-| `toast` | message | `notify()` | ui/toast.js (v133: held on a new farm until the arrival scene is done; v176: in two-player, over the half of whoever caused it, #toast or #toast2; v193: inside the top of that farmer's open dialog card) |
+| `toast` | message, about (434: what it counts, 'seeds': a newer one replaces one still waiting) | `notify()` | ui/toast.js (v133: held on a new farm until the arrival scene is done; v176: in two-player, over the half of whoever caused it, #toast or #toast2; v193: inside the top of that farmer's open dialog card) |
 | `partner:left` | none: farmer two is gone (`G.P2` is null) | systems/partner.js leave() (422) | ui/modal.js (closes their dialog, gives yours the whole window) |
 | `hud:prefs` | none | ui/hudPrefs.js (v120: also text size and contrast) | ui/goal.js, ui/prompt.js (v112) |
 | `report:closed` | none | ui/dialogs.js, Start the day (v128) | ui/reckoning.js |

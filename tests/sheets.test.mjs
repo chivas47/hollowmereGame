@@ -6,7 +6,8 @@ import { SHEET_FILES, SHEETS_IDLE, PERSON } from '../src/data/sprites.js';
 import { missingWhile, ready } from '../src/render/sheets.js';
 
 test('SHEET_FILES lists every sprite sheet PNG', () => {
-  const pngs = readdirSync(new URL('../assets/sprites/', import.meta.url)).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
+  const pngs = readdirSync(new URL('../assets/sprites/', import.meta.url)).filter((f) => f.endsWith('.png') && !f.startsWith('title-')).map((f) => f.slice(0, -4)).sort();
+  // 436: the title's pictures are the title screen's own, one loaded at a time (render/title.js; tests/title.test.mjs)
   const files = [...SHEET_FILES, ...SHEETS_IDLE].flatMap((n) => (n === PERSON.sheet ? PERSON.pages : [n]));   // 183f: the person sheet's pages
   assert.deepEqual(files.sort(), pngs);
 });

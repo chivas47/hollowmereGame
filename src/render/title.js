@@ -1,77 +1,69 @@
-// v271 (roadmap 89b): the title screen's living valley, drawn in code at a small size and scaled up pixelated: the
-// farm at dawn under a slow sky, clouds and birds drifting, smoke from the farmhouse chimney, in the season of the
-// farm you last played (spring blossom, summer green, autumn leaves falling, winter snow).
+// v271 (roadmap 89b): the title screen's living valley at dawn, in the season of the farm you last played. 436: the land
+// (hills, wood, farmhouse, field) is one picture painted from the game's own sheets by tools/title_art.mjs; the sky, the
+// clouds, the birds, the smoke and what falls through the air move, and are drawn here. Only light imports: the title
+// shows before the game has loaded.
 import { r } from './pixel.js';
+import { TITLE_ART } from '../data/titleArt.js';
 
-export const TITLE_W = 192, TITLE_H = 108;
+const SKY = ['#26365c', '#34456c', '#47587e', '#63698f', '#85759a', '#a97f95', '#cb8c84', '#e6a079', '#f4b878', '#fbd08c'];
+const AIR = { Spring: '#f6c4d2', Summer: '#fff3a0', Autumn: '#e0702a', Winter: '#ffffff' };
+const CLOUDS = [[20, .07, 46], [150, .17, 34], [270, .05, 58], [390, .13, 40]];   // x, how far down the sky, width
+const BIRDS = [[0, .24, 1], [9, .27, 1], [140, .15, .8], [260, .3, 1.15]];
+const PUFF = [[0, .34, .5], [.2, .7, .8], [.42, 1, 1], [.66, .62, .75], [.86, .36, .45]];   // a cloud's bumps: across, how high, how wide
 
-const SEASON = {
-  Spring: { grass: ['#5e9a3e', '#78b04a', '#4a7f32'], tree: ['#4f8a34', '#6aa444'], dot: '#f2b8c6', field: '#7a5a38', crop: '#8cc65a' },
-  Summer: { grass: ['#4f8f34', '#68a83e', '#3f752a'], tree: ['#3f7a2a', '#5a9a38'], dot: '#ffe08a', field: '#7a5a38', crop: '#4f9a2e' },
-  Autumn: { grass: ['#9a8a3a', '#b09a46', '#7f6f2e'], tree: ['#c8642a', '#e08a3a'], dot: '#e0602a', field: '#6e4f30', crop: '#d0a040' },
-  Winter: { grass: ['#e8eef2', '#f6f9fb', '#c8d4dc'], tree: ['#6a5a4a', '#7a6a58'], dot: '#ffffff', field: '#d8e2ea', crop: '#c0ccd4' },
-};
-// Fixed scenery, placed once so the scene does not jump between frames.
-const CLOUDS = [[10, 12, 22], [70, 6, 30], [130, 16, 18], [168, 9, 26]];
-const BIRDS = [[0, 20, 1.0], [40, 14, 0.8], [90, 24, 1.2]];
-const TREES = [[8, 70, 9], [22, 74, 7], [166, 70, 9], [181, 74, 7], [190, 68, 8]];
+// The screen in scene pixels: whole steps of zoom, so a pixel is a square wherever it is. Taller than wide: the farmhouse
+// in the middle with the buttons above it; else it stands right of them. horizon: px from the top.
+export function titleLayout(w, h) {
+  const shape = w <= h ? 'tall' : 'wide', art = TITLE_ART.shapes[shape];
+  const zoom = Math.max(2, Math.round(h / (shape === 'tall' ? 290 : 255)), Math.ceil(w / art.w)), W = Math.ceil(w / zoom), H = Math.ceil(h / zoom);
+  return { shape, zoom, w: W, h: H, horizon: Math.max(H - art.down, Math.round(H * (shape === 'tall' ? 0.62 : 0.53))) };
+}
 
-// t: seconds since the screen opened; season: Spring to Winter.
-export function drawTitleScene(c, t, season = 'Spring') {
-  const P = SEASON[season] || SEASON.Spring, W = TITLE_W, H = TITLE_H;
-  // Dawn sky in bands, warmer near the horizon, slowly brightening.
-  const sky = ['#2a3a5e', '#3e4f78', '#5e6a8e', '#8a7a94', '#c48a7a', '#f0b07a'];
-  sky.forEach((col, i) => r(c, 0, i * 9, W, 9, col));
-  const rise = Math.min(1, t / 40);
-  // The sun rising behind the far hills.
-  const sy = 50 - Math.round(rise * 12);
-  for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(36 - y * y)); r(c, 132 - w, sy + y, w * 2, 1, y < 0 ? '#ffe9a0' : '#ffd27a'); }
-  // Clouds drifting right.
-  for (const [x0, y, w] of CLOUDS) {
-    const x = Math.round(((x0 + t * 3) % (W + 40)) - 40);
-    r(c, x, y, w, 3, 'rgba(255,240,230,.75)'); r(c, x + 4, y - 2, w - 10, 2, 'rgba(255,240,230,.75)'); r(c, x + 2, y + 3, w - 4, 1, 'rgba(220,180,190,.6)');
+const pictures = {};
+function picture(season, shape) {
+  const name = `title-${season.toLowerCase()}-${shape}`;
+  if (!pictures[name]) { const img = pictures[name] = new Image(); img.src = `${new URL('../../assets/sprites/', import.meta.url).href}${name}.png?v=${TITLE_ART.rev}`; }
+  return pictures[name];
+}
+// A cloud as rows of pixels: round bumps on a flat foot, lit from the low sun.
+function cloud(c, x, y, w) {
+  const tall = w * 0.24;
+  for (let i = 0; i < w; i++) {
+    let up = 0;
+    for (const [at, high, wide] of PUFF) { const d = (i / w - at - 0.07) / (wide * 0.24); if (d * d < 1) up = Math.max(up, Math.sqrt(1 - d * d) * high * tall); }
+    const n = Math.round(up); if (n < 1) continue;
+    r(c, x + i, y - n, 1, n, '#e9c3bd'); r(c, x + i, y - n, 1, Math.ceil(n * 0.45), '#fbe6d6'); r(c, x + i, y - 1, 1, 1, '#c69aa8');
   }
-  // Far hills, then near hills in the season's grass.
-  for (let x = 0; x < W; x++) {
-    const far = 52 + Math.round(Math.sin(x / 17) * 4 + Math.sin(x / 7) * 1.5);
-    r(c, x, far, 1, H - far, '#5a5470');
-    const near = 62 + Math.round(Math.sin(x / 23 + 1) * 3);
-    r(c, x, near, 1, H - near, P.grass[2]);
-  }
-  r(c, 0, 72, W, H - 72, P.grass[0]);
-  for (let i = 0; i < 60; i++) { const x = (i * 37) % W, y = 73 + ((i * 13) % 34); r(c, x, y, 2, 1, P.grass[1]); }
-  // The field: tilled rows with crops (snow-covered in winter).
-  for (let row = 0; row < 5; row++) {
-    const y = 84 + row * 4;
-    r(c, 52, y, 70, 2, P.field);
-    for (let x = 54; x < 120; x += 5) r(c, x, y - 1, 2, 2, P.crop);
-  }
-  // The farmhouse, its window lit, smoke from the chimney.
-  r(c, 128, 74, 26, 14, '#b08a5a'); r(c, 128, 87, 26, 1, '#7a5a38');
-  for (let i = 0; i < 8; i++) r(c, 125 + i, 74 - i, 32 - i * 2, 1, season === 'Winter' && i < 3 ? '#f6f9fb' : '#8a3a2a');
-  r(c, 138, 79, 6, 9, '#5a3a22'); r(c, 131, 77, 5, 4, '#ffd27a'); r(c, 147, 77, 5, 4, '#ffd27a');
-  r(c, 148, 62, 4, 8, '#6a5a4a');
-  for (let i = 0; i < 5; i++) {
-    const k = (t * 0.35 + i / 5) % 1, x = Math.round(150 + Math.sin(k * 6 + i) * 2 + k * 8), y = Math.round(60 - k * 22);
-    r(c, x, y, 2 + Math.round(k * 2), 2, `rgba(220,220,225,${(0.7 * (1 - k)).toFixed(2)})`);
-  }
-  // Trees: round crowns on trunks (bare branches with snow in winter).
-  for (const [x, y, s] of TREES) {
-    r(c, x, y, 2, s, '#5a3a22');
-    if (season === 'Winter') { r(c, x - 3, y - 2, 8, 1, '#7a6a58'); r(c, x - 2, y - 4, 6, 1, '#f6f9fb'); r(c, x - 1, y - 6, 4, 1, '#7a6a58'); continue; }
-    for (let dy = -s; dy <= 0; dy++) { const w = Math.round(Math.sqrt(s * s - dy * dy) * 0.8); r(c, x + 1 - w, y - 4 + dy, w * 2, 1, dy < -s / 2 ? P.tree[1] : P.tree[0]); }
-    if (season === 'Spring' || season === 'Summer') for (let i = 0; i < 4; i++) r(c, x - s / 2 + ((i * 5) % s), y - s + ((i * 3) % s), 1, 1, P.dot);
-  }
-  // Birds crossing the sky, wings beating.
+}
+
+// t: seconds since the screen opened; L: titleLayout().
+export function drawTitleScene(c, t, season, L) {
+  const art = TITLE_ART.shapes[L.shape], mid = Math.round(L.w / 2), base = L.horizon - 34, band = base / SKY.length;
+  // dawn in bands, each stepping into the next in a checker, and the sun coming up behind the hills
+  SKY.forEach((col, i) => r(c, 0, Math.floor(i * band), L.w, i === SKY.length - 1 ? L.h : Math.ceil(band) + 1, col));
+  for (let i = 1; i < SKY.length; i++) { const y = Math.floor(i * band); for (let x = 0; x < L.w; x += 2) { r(c, x, y - 1, 1, 1, SKY[i]); r(c, x + 1, y, 1, 1, SKY[i - 1]); } }
+  const sx = mid + Math.round(L.w * (L.shape === 'tall' ? 0.26 : 0.3)), sy = L.horizon - 66 - Math.round(Math.min(1, t / 40) * 18);
+  for (const [rad, col] of [[20, 'rgba(255,222,150,.14)'], [15, 'rgba(255,226,160,.22)'], [10, '#ffe7a6']]) for (let y = -rad; y <= rad; y++) { const w = Math.round(Math.sqrt(rad * rad - y * y)); r(c, sx - w, sy + y, w * 2, 1, col); }
+  for (const [x0, y, w] of CLOUDS) cloud(c, Math.round(((x0 + t * 3) % (L.w + 70)) - 65), Math.round(12 + y * base), w);
   for (const [x0, y, v] of BIRDS) {
-    const x = Math.round(((x0 + t * 14 * v) % (W + 20)) - 10), up = Math.floor(t * 6 + x0) % 2;
-    r(c, x - 2, y + up, 2, 1, '#2a2430'); r(c, x, y + 1 - up, 1, 1, '#2a2430'); r(c, x + 1, y + up, 2, 1, '#2a2430');
+    const x = Math.round(((x0 + t * 14 * v) % (L.w + 20)) - 10), Y = Math.round(y * base), up = Math.floor(t * 6 + x0) % 2;
+    r(c, x - 2, Y + up, 2, 1, '#2a2430'); r(c, x, Y + 1 - up, 1, 1, '#2a2430'); r(c, x + 1, Y + up, 2, 1, '#2a2430');
   }
-  // The season in the air: snow, falling leaves, petals; fireflies of light in summer.
-  for (let i = 0; i < 18; i++) {
-    const sp = season === 'Winter' ? 10 : 6, x = Math.round((i * 53 + Math.sin(t + i) * 6 + t * (season === 'Winter' ? 2 : 8)) % W);
-    const y = Math.round((i * 29 + t * sp) % H);
-    if (season === 'Summer') { if (i % 3 === 0 && y > 60) r(c, x, y, 1, 1, Math.floor(t * 3 + i) % 2 ? '#fff3a0' : 'rgba(255,243,160,.4)'); }
-    else r(c, x, y, season === 'Winter' ? 1 : 2, 1, P.dot);
+  // the land; a screen taller than it is painted goes on in its last row
+  const img = picture(season, L.shape), top = L.horizon - art.up, left = mid - art.w / 2;
+  if (!img.complete || !img.naturalWidth) return;
+  c.drawImage(img, left, top);
+  const [hx, hy] = art.smoke;
+  for (let i = 0; i < 7; i++) {
+    const k = (t * 0.22 + i / 7) % 1, s = 2 + Math.round(k * 3);
+    r(c, Math.round(mid + hx + Math.sin(k * 6 + i) * 2 + k * 10 - s / 2), Math.round(L.horizon + hy - 2 - k * 34), s, s, `rgba(232,226,230,${(0.6 * (1 - k)).toFixed(2)})`);
+  }
+  // the season in the air: petals, fireflies, leaves, snow
+  const many = Math.round(L.w / (season === 'Winter' ? 5 : 11)), col = AIR[season];
+  for (let i = 0; i < many; i++) {
+    const snow = season === 'Winter', x = Math.round((i * 53.7 + Math.sin(t + i) * 6 + t * (snow ? 2 : 8)) % L.w), y = Math.round((i * 91.3 + t * (snow ? 11 : 7)) % L.h);
+    if (season === 'Summer') { if (y > L.horizon) r(c, x, y, 1, 1, Math.floor(t * 3 + i) % 3 ? col : 'rgba(255,243,160,.35)'); }
+    else if (snow) r(c, x, y, 1, 1, col);
+    else { const turn = Math.floor(t * 3 + i) % 2; r(c, x, y, turn ? 2 : 1, turn ? 1 : 2, col); }
   }
 }

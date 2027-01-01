@@ -101,7 +101,8 @@ export function objectives() {
   const hopes = hopeObjectives(S), covered = new Set(hopes.flatMap((h) => h.covers));
   const w = weekGoal(), s = w ? null : storyNext(covered);
   if (w) out.unshift({ id: `week:${w.id}`, name: w.name, map: w.map, optional: false, text: `First week: ${w.name}`, how: w.how });
-  if (s) out.push({ id: `story:${s.id}`, name: s.name, map: s.map, optional: false, text: `Story: ${s.name}`, how: s.how });
+  // 434: with the day's goal done early in the first week, the story leads, not a request somebody pinned to the board.
+  if (s) (S.firstWeek.over ? out.push.bind(out) : out.unshift.bind(out))({ id: `story:${s.id}`, name: s.name, map: s.map, optional: false, text: `Story: ${s.name}`, how: s.how });
   out.push(...hopes);
   return out;
 }

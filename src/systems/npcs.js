@@ -3,7 +3,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T, OPPOSITE, START } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addUpdater, addInteraction, addEntities, addPrompt } from '../core/registry.js';
+import { addUpdater, addInteraction, addEntities, addPrompt, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today, dateParts } from '../core/time.js';
 import { inSight } from '../render/views.js';
@@ -361,6 +361,7 @@ function standUp(n) {
   place(n, n.map, n.bench.at);
 }
 
+addStanders((map) => NPCRT.filter((n) => n.visible && n.map === map));   // 433
 export function npcAt(tx, ty) {
   return NPCRT.find((n) => { if (!n.visible || n.map !== mapNow()) return false; const t = tileOf(n.x, n.y); return t.tx === tx && t.ty === ty; }) || null;
 }
