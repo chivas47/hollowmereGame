@@ -46,7 +46,8 @@ const STEPS = [2.5, 6, 12, 20];   // px from the bank where each tone of water g
 const PAD = T, ROUND = 8;         // px kept round a pond; how far its corners are smoothed (three passes of this)
 
 // 228: a dock and a footbridge stand in a pond, which runs on under them. 314: so does a tussock, there or sunk.
-const OVER = new Set([PIER, FOOTBRIDGE, TUSSOCK]), wetTile = (t) => t === TILE.water || OVER.has(t);
+const OVER = new Set([PIER, FOOTBRIDGE, TUSSOCK]);
+export const wetTile = (t) => t === TILE.water || OVER.has(t);
 // The ponds of a grid, each a list of its tiles (those under a dock or a bridge too): water that never reaches the map's edge.
 export function pondsIn(grid, running = false, fords = new Set()) {
   const seen = new Set(), out = [];

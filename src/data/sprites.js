@@ -206,7 +206,7 @@ export const SCENERY_SHEET = { sheet: 'scenery', size: 16, order: ['ƃ', 'ǫ', '
 const four = (k, end = '') => [0, 1, 2, 3].map((v) => `${k}${v}${end}`);
 export const PIECES_SHEET = { sheet: 'pieces', size: 16, names: [
   'ǩ', 'ȵ', 'ɧ', 'ʉ', 'ʏ', 'ʐ', 'ʒ', 'ʑ', 'ʎ', 'ʓ', 'ʔ', 'ɩ', 'ɪ', 'ɬ', 'ɫ', 'ʙ', 'ʄ', 'ɦ', 'Ɋ', 'Ɍ', 'Ʉ', 'Ʌ', 'ȿ', 'ɀ',
-  'ǧ', 'ƀ', 'ɓ', 'ɗ', 'ʋ', 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
+  'ǧ', 'ƀ', 'ɓ', 'ɗ', ...['Spring', 'Summer', 'Autumn', 'Winter'].flatMap((s) => [0, 1, 2].map((n) => `reeds${n}${s}`)), 'ʂ', 'ʩ', 'ʪ', 'ʫ', 'ʬ', 'ʭ', 'ʮ', 'ʯ', 'ʰ', 'ʳ', 'ʴ', 'ʵ', 'ʶ',
   'bridgeH', 'bridgeV', 'bubbles',   // over still water, which is drawn whole (314: render/caveSheets.js)
   ...four('sand'), 'sandUp', 'sandDown', 'sandLeft', 'sandRight', 'giving', 'sinkhole',
   'ᚦ', 'ᚱ', 'ᚲ', 'ᚹ', 'ᚨ', 'ᚴ', 'ᛏ',    // 203
