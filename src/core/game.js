@@ -30,7 +30,7 @@ export const G = {
 // Code that acts (tools, talk, harm, skills, dialogs) reads and writes the actor's place and stats through me();
 // G.S.<one of those> means you, whoever acts (tests/actor.test.mjs keeps it so).
 export const PLACE = ['map', 'x', 'y', 'dir', 'slot'];
-export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity'];   // v332; 138e: sanity
+export const OWN_STATS = ['skills', 'professions', 'energyBonus', 'maxEnergy', 'maxHp', 'energy', 'hp', 'sanity', 'seedSel', 'kitSel'];   // v332; 138e: sanity; 442: what their seed and kit slots hold
 const PLACED = new Set(PLACE), OWNED = new Set(OWN_STATS);
 let self = null;
 export const me = () => self || G.S;

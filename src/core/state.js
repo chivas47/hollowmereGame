@@ -92,7 +92,7 @@ export function newState() {
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
     partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
-      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false } },   // 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
+      skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false }, seedSel: 'turnip', kitSel: 'sprinkler' },   // 442: what their seed and kit slots hold; 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
     sights: { seen: [], trail: 0, find: 0 },   // 205: the town's sights read, how far along Pip's papers, the day of the last find (systems/sights.js)
     traditions: { blessed: 0, floated: [] },   // v110: the day the wishing stone was last touched, the years a lantern was floated
@@ -366,6 +366,9 @@ export function merge(saved) {
   s.tips = catchUp(s.tips, TIPS, tipsFrom, farmStage(s));
   s.tipsGen = TIPS_GEN;
   if (!CROPS[s.seedSel]) s.seedSel = 'turnip';
+  // 442: farmer two's own picks; a save from before shared yours
+  if (!CROPS[saved.partner?.seedSel]) s.partner.seedSel = s.seedSel;
+  if (!PLACEABLES[saved.partner?.kitSel]) s.partner.kitSel = s.kitSel;
   if (!(s.slot >= 0 && s.slot < SLOT_COUNT)) s.slot = 0;
   // v300: the item slots hold item keys the game still knows, or nothing
   s.itemSlots = Array.from({ length: ITEM_SLOTS }, (_, i) => (typeof s.itemSlots?.[i] === 'string' && ITEMS[s.itemSlots[i]] ? s.itemSlots[i] : null));

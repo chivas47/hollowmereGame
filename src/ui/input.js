@@ -12,7 +12,7 @@ import { playerTile, tileOf } from '../systems/world.js';
 import { npcAt, personAt } from '../systems/npcs.js';
 import { closeModal, dialogOf, dialogStays } from './modal.js';
 import { closeSheet } from './padfields.js';
-import { selectSlot } from './hotbar.js';
+import { selectSlot } from '../systems/slots.js';
 import { confirmReset } from './dialogs.js';
 import { toggleDebug, debugAllowed } from './debugPanel.js';
 import { typeCode, toggleCheat } from '../systems/cheats.js';

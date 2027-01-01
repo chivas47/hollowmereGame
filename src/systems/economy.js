@@ -1,5 +1,5 @@
 // Shipping, buying and the overnight payout.
-import { G } from '../core/game.js';
+import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
@@ -41,7 +41,7 @@ export function buySupply(k, n) {
   if (!canBuySupply(k, n)) return false;
   G.S.gold -= SUPPLIES[k] * n;
   G.S.kit[k] = (G.S.kit[k] || 0) + n;
-  if (!(G.S.kit[G.S.kitSel] > 0)) G.S.kitSel = k;
+  if (!(G.S.kit[me().kitSel] > 0)) me().kitSel = k;
   emit('sfx', 'coin');
   changed();
   return true;

@@ -1038,6 +1038,11 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 439 | Polish: phones held sideways | polish | done ([#818](https://github.com/chivas47/hollowmereGame/pull/818)) | Finds 334 to 336. The guide's line steady there too and naming where the tools are; notices clear of the menus, the clock and the gold; the goal as wide as the field allows. |
 | 440 | Polish: tips at the right time and place | polish | done ([#818](https://github.com/chivas47/hollowmereGame/pull/818)) | Finds 337 and 338. A waiting tip is checked again before it shows; the card keeps clear of the words for Use and the farmer. |
 | 441 | Polish: choosing what to place with a controller | polish | done ([#819](https://github.com/chivas47/hollowmereGame/pull/819)) | Find 339. LT with the kit in hand switches what you place, as it switches seeds with the seeds in hand; with one kind in the kit, or anything else in hand, it picks the seeds, as before (Nuno, 1 January 2027). |
+| 442 | Polish: farmer two's seeds and kit | polish | done ([#820](https://github.com/chivas47/hollowmereGame/pull/820)) | Find 340. LT on their controller works as on yours, and what their seed and kit slots hold is their own, kept with the farm. |
+| 443 | Polish: joining and leaving in two-player | polish | needs decision | Finds 341, 342, 344, 349. Farmer two can join once the farm is being played; until they have pressed Done, their look is asked again next time; holding B leaves, a tap only says so; the Controls page lists their buttons. |
+| 444 | Polish: two dialogs at once | polish | needs decision | Find 343. Each controller keeps its own place in its own farmer's dialog. |
+| 445 | Polish: farmer two's half of the screen | polish | needs decision | Finds 345 to 347. What they hold is always shown in their half, a switch replaces the last one's notice for both farmers, and the guide and tips stay in your half. |
+| 446 | Polish: farmer two's Bag | polish | needs decision | Find 348. Y on their controller, which does nothing now, opens the Bag in their half. |
 
 ## The walk and the side view (December 2026)
 

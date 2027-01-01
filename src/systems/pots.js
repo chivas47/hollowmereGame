@@ -67,7 +67,7 @@ on('day:start', () => {
 addInteraction(USE.crabPot, ({ tx, ty, mapId, item }) => mapId === MAP && !!G.S.pots[key(tx, ty)] && usePot(tx, ty, item));
 // USE.landmark, above the pond's can refill (refill, which claims water for any item): setting a pot on the water.
 addInteraction(USE.landmark, ({ tx, ty, mapId, item }) => {
-  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'pot' || !(G.S.kit.crabpot > 0)) return false;
+  if (item !== 'kit' || PLACEABLES[me().kitSel]?.kind !== 'pot' || !(G.S.kit.crabpot > 0)) return false;
   if (mapId !== MAP || !water(tx, ty)) { notify('Crab pots go on the Wilds pond.'); return true; }
   if (!placePot(tx, ty)) notify('Something is already there.');
   return true;

@@ -14,7 +14,8 @@ import { tipFacts, stillDue } from '../src/systems/tips.js';
 import { tipLow } from '../src/ui/fieldnotes.js';
 import { typeName } from '../src/data/profile.js';
 
-import { switchSlot, announceKit } from '../src/systems/placeables.js';
+import { announceKit } from '../src/systems/placeables.js';
+import { switchSlot } from '../src/systems/slots.js';
 import { KIT_SLOT, SEED_SLOT } from '../src/data/hotbar.js';
 
 afterEach(() => setPad(false));

@@ -317,6 +317,7 @@ export const GAME_MODULES = [
   './data/bag.js',
   './render/itemIcons.js',
   './render/icons.js',
+  './systems/slots.js',
   './core/controls.js',
   './systems/interact.js',
   './ui/modal.js',
