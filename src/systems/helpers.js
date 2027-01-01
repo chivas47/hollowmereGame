@@ -70,7 +70,7 @@ export function useCharm() {
 
 // USE.thrown: above planting cones and placing, so the kit uses a charm wherever you face.
 addInteraction(USE.thrown, ({ item }) => {
-  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'charm' || !(G.S.kit[G.S.kitSel] > 0)) return false;
+  if (item !== 'kit' || PLACEABLES[me().kitSel]?.kind !== 'charm' || !(G.S.kit[me().kitSel] > 0)) return false;
   useCharm();
   return true;
 });

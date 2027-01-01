@@ -3,6 +3,9 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { G, me } from '../src/core/game.js';
 import { emit } from '../src/core/events.js';
+import { pressKey, keyLabel } from '../src/core/controls.js';
+import { slotKind } from '../src/data/hotbar.js';
+import { selectSlot, switchSlot } from '../src/systems/slots.js';
 import { runUpdaters } from '../src/core/registry.js';
 import { placePlayer, blocked } from '../src/systems/world.js';
 import { join, leave, partnerKeys, besideYou } from '../src/systems/partner.js';
@@ -416,4 +419,27 @@ test('their health is full each morning, and an old save starts them at the top'
   G.S.partner.hp = 5; emit('day:start', {});
   assert.equal(G.S.partner.hp, G.S.maxHp);
   assert.equal(merge({ ...newState(), maxHp: 120, partner: { energy: 10 } }).partner.hp, 120);
+});
+
+test('442: they pick their own seeds and kit; yours stay, and a save keeps both', () => {
+  const S = G.S, [a, b] = Object.keys(S.seeds); const pick = () => asThem(() => selectSlot(switchSlot()));
+  for (const k in S.seeds) S.seeds[k] = 0; for (const k in S.kit) S.kit[k] = 0;
+  S.seeds[a] = S.seeds[b] = 3; S.seedSel = a; S.kit.chest = S.kit.sprinkler = 1; S.kitSel = 'chest';
+  Object.assign(S.partner, { seedSel: a, kitSel: 'chest' });
+  const said = []; on('toast', (m) => said.push([m, G.partnerActing]));
+  join(); G.P2.slot = 0; pick();
+  assert.equal(slotKind(G.P2), 'seeds'); pick();
+  assert.equal(S.partner.seedSel, b); assert.equal(S.seedSel, a, 'yours stays');
+  assert.match(said.at(-1)[0], /Press LT to switch/, 'in their own buttons, whatever you play with'); assert.ok(said.at(-1)[1], 'over their half');
+  partnerSlot(1); assert.equal(slotKind(G.P2), 'kit'); pick();
+  assert.equal(S.partner.kitSel, 'sprinkler'); assert.equal(S.kitSel, 'chest');
+  const back = merge(JSON.parse(JSON.stringify(S)));
+  assert.deepEqual([back.seedSel, back.partner.seedSel, back.kitSel, back.partner.kitSel], [a, b, 'chest', 'sprinkler']);
+  const old = JSON.parse(JSON.stringify(S)); delete old.partner.seedSel; delete old.partner.kitSel;
+  assert.deepEqual([merge(old).partner.seedSel, merge(old).partner.kitSel], [a, 'chest'], 'a save from before starts them on yours');
+});
+
+test('442: words for farmer two name their own buttons', () => {
+  join(); assert.equal(pressKey('special'), `press ${keyLabel('special', false)}`);
+  asThem(() => { assert.equal(pressKey('special'), 'press X'); assert.equal(keyLabel('use'), 'A'); assert.equal(pressKey('craft'), `press ${keyLabel('craft', false)}`, 'only you craft by button: your key'); });
 });

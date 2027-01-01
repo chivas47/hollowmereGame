@@ -87,7 +87,7 @@ on('monster:slain', ({ x, y, map }) => {
 
 // USE.thrown, with the home charm: the kit throws a bomb at the tile you face.
 addInteraction(USE.thrown, ({ tx, ty, item }) => {
-  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'bomb' || !(G.S.kit[G.S.kitSel] > 0)) return false;
+  if (item !== 'kit' || PLACEABLES[me().kitSel]?.kind !== 'bomb' || !(G.S.kit[me().kitSel] > 0)) return false;
   throwBomb(tx, ty);
   return true;
 });

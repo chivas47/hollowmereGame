@@ -2,9 +2,10 @@
 // settings (not in the save). Systems name keys in their messages with keyName(), so a rebound key
 // shows everywhere. ui/controls.js draws the list in the menu.
 import { emit } from './events.js';
+import { G } from './game.js';
 import { onTouch } from './touch.js';
 import { CONTROLS, FIXED_KEYS, KEY_NAMES } from '../data/controls.js';
-import { PAD_LABELS } from '../data/gamepad.js';
+import { PAD_LABELS, PAD2_LABELS } from '../data/gamepad.js';
 
 const KEY = 'hollowmere-controls';
 const defaults = () => Object.fromEntries(CONTROLS.map((c) => [c.id, [...c.keys]]));
@@ -34,16 +35,19 @@ export { onTouch };
 // else: ui/gamepad.js says so at each of its presses, and that it is over at a key, a click or a tap. Words that name a
 // key come from the functions below, so they are right for whoever reads them.
 let pad = false;
-export const onPad = () => pad;
+// 442: farmer two always plays by controller, and it has its own few buttons: what they are told while they act names
+// those, and for anything only you can do, what you would press.
+const theirs = () => G.partnerActing;
+export const onPad = () => pad || theirs();
 export function setPad(on) { if (on === pad) return; pad = on; emit('pad:changed', on); }
 // What to press for an action, as this player plays ('' where they have nothing for it). 'menu' and 'back' (close, stop)
 // are Esc on a keyboard. A controller reaches a hotbar slot by stepping to it.
 const ESC = ['menu', 'back'];
-const padName = (id) => (/^slot\d+$/.test(id) ? `${PAD_LABELS.prev} or ${PAD_LABELS.next}` : PAD_LABELS[id] || '');
-export const keyLabel = (id, onAPad = pad) => (onAPad ? padName(id) : ESC.includes(id) ? 'Esc' : keyName(id));
+const padName = (id) => (/^slot\d+$/.test(id) ? `${PAD_LABELS.prev} or ${PAD_LABELS.next}` : (theirs() ? PAD2_LABELS[id] || (pad && PAD_LABELS[id]) : PAD_LABELS[id]) || '');
+export const keyLabel = (id, onAPad = onPad()) => (onAPad && (!theirs() || padName(id)) ? padName(id) : ESC.includes(id) ? 'Esc' : keyName(id));
 const hint = (s) => (s ? ` (${s})` : '');
-export const keyHint = (id, touch = onTouch(), onAPad = pad) => (onAPad ? hint(padName(id)) : touch ? '' : hint(keyLabel(id, false)));   // " (I)" after a button's name, or nothing
-export const pressKey = (id, touch = onTouch(), onAPad = pad) => (onAPad && padName(id) ? `press ${padName(id)}` : touch && TAPS[id] ? `tap ${TAPS[id]}` : `press ${keyLabel(id, false)}`);
+export const keyHint = (id, touch = onTouch(), onAPad = onPad()) => (onAPad ? hint(padName(id)) : touch ? '' : hint(keyLabel(id, false)));   // " (I)" after a button's name, or nothing
+export const pressKey = (id, touch = onTouch(), onAPad = onPad()) => (onAPad && padName(id) ? `press ${padName(id)}` : touch && TAPS[id] ? `tap ${TAPS[id]}` : `press ${keyLabel(id, false)}`);
 export const PressKey = (...a) => { const s = pressKey(...a); return s[0].toUpperCase() + s.slice(1); };
 
 // Puts code in slot (0 or 1) of action id. A key another action used moves over, and that action takes

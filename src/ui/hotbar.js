@@ -1,9 +1,9 @@
 import { heldWeapon, tierOf, weaponKind, weaponLabel } from '../systems/gear.js';   // v398
 import { G, me } from '../core/game.js';
-import { on, changed, notify } from '../core/events.js';
+import { on, changed } from '../core/events.js';
 import { today } from '../core/time.js';
 import { CROPS, seedsName } from '../data/crops.js';
-import { HOTBAR, SEED_SLOT, KIT_SLOT, TOOL_NAMES, ITEM_SLOTS, SLOT_COUNT, isItemSlot, slotKind, heldItem } from '../data/hotbar.js';
+import { HOTBAR, SEED_SLOT, KIT_SLOT, TOOL_NAMES, ITEM_SLOTS, SLOT_COUNT, slotKind, heldItem } from '../data/hotbar.js';
 import { ITEMS } from '../data/items.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { iconURL } from '../render/itemIcons.js';
@@ -11,9 +11,8 @@ import { PLACEABLES } from '../data/crafting.js';
 import { weaponArt, toolTier } from '../data/sprites.js';
 import { drawIcon, iconSize } from '../render/icons.js';
 import { onSheet } from '../render/sheets.js';
-import { cycleSeed, ensureUsefulSeed, announce } from '../systems/seeds.js';
-import { cycleKit, ensureUsefulKit, announceKit } from '../systems/placeables.js';
-import { keyName, onPad, onTouch, pressKey } from '../core/controls.js';
+import { selectSlot } from '../systems/slots.js';
+import { keyName, pressKey } from '../core/controls.js';
 import { addUpdater } from '../core/registry.js';
 import { canWhistle } from '../systems/stable.js';
 import { specialWait, specialOf } from '../systems/specials.js';
@@ -21,28 +20,7 @@ import { $ } from './dom.js';
 
 let drawnSeed = null, drawnKit = null, drawnWeapon = null; const drawnTiers = [];   // what the seed, kit and weapon slot icons show, and the tools' tiers
 
-const selFor = (kind) => (kind === 'kit' ? (G.S.kit[G.S.kitSel] > 0 ? G.S.kitSel : null) : kind === 'sword' ? weaponArt(heldWeapon(), tierOf()) : kind === 'seeds' ? G.S.seedSel : toolTier(me(), kind));
-
-// Picking the seed or kit slot again switches to the next type.
-export function selectSlot(i) {
-  if (i < 0 || i >= SLOT_COUNT) return;
-  if (isItemSlot(i)) {   // v300: an empty item slot says how to fill it
-    if (!heldItem(me(), i)) { const key = !onTouch() && !onPad() && keyName(`slot${i + 1}`); notify(`This item slot is empty. In the Bag, pick an item and ${key ? `press ${key}` : 'use its Item slot buttons'} to put it here.`); return; }
-    me().slot = i; changed();
-    return;
-  }
-  if (i === SEED_SLOT) {
-    if (me().slot === i) { cycleSeed(); return; }
-    me().slot = i; ensureUsefulSeed(); announce(); changed();
-    return;
-  }
-  if (i === KIT_SLOT) {
-    if (me().slot === i) { cycleKit(); return; }
-    me().slot = i; ensureUsefulKit(); announceKit(); changed();
-    return;
-  }
-  me().slot = i; changed();
-}
+const selFor = (kind) => (kind === 'kit' ? (G.S.kit[me().kitSel] > 0 ? me().kitSel : null) : kind === 'sword' ? weaponArt(heldWeapon(), tierOf()) : kind === 'seeds' ? me().seedSel : toolTier(me(), kind));
 
 // 187: a weapon's picture is 32 px, and a statue's (297); every other icon 16 (render/icons.js iconSize).
 function fit(c, kind) {
@@ -83,7 +61,7 @@ export function buildHotbar() {
   }
   drawnItems = [];
   for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n);   // empty ones hidden on a phone from the first frame
-  drawnSeed = G.S.seedSel; drawnKit = selFor('kit');
+  drawnSeed = me().seedSel; drawnKit = selFor('kit');
 }
 let drawnItems = [];
 // An item slot's picture, label and state.
@@ -104,7 +82,7 @@ function label(kind, full = false) {
   if (kind === 'sword') return full ? weaponLabel() : weaponKind().name;   // the weapon in hand, not always a sword
   if (kind === 'item') { const k = heldItem(me()); return k ? `${ITEMS[k].name} ${G.S.bag[k] || 0}` : ''; }
   if (kind === 'can') return `Can ${G.S.water}`;
-  if (kind === 'seeds') { const n = G.S.seeds[G.S.seedSel] || 0, { name } = CROPS[G.S.seedSel]; return full && !n ? `no ${name.toLowerCase()} seeds left` : `${name} ${n}`; }   // 434
+  if (kind === 'seeds') { const n = G.S.seeds[me().seedSel] || 0, { name } = CROPS[me().seedSel]; return full && !n ? `no ${name.toLowerCase()} seeds left` : `${name} ${n}`; }   // 434
   if (kind === 'kit') { const k = selFor('kit'); return k ? `${PLACEABLES[k].short} ${G.S.kit[k]}` : 'Place'; }
   return TOOL_NAMES[kind][0];
 }
@@ -132,7 +110,7 @@ on('controls:changed', () => {
 on('state:changed', () => {
   const season = today().season;
   $('#held').textContent = label(slotKind(me()), true);   // v96: phones hide slot names, so the held tool shows by the basket
-  if (G.S.seedSel !== drawnSeed) { redrawIcon(SEED_SLOT, 'seeds'); drawnSeed = G.S.seedSel; }
+  if (me().seedSel !== drawnSeed) { redrawIcon(SEED_SLOT, 'seeds'); drawnSeed = me().seedSel; }
   if (selFor('sword') !== drawnWeapon && HOTBAR.includes('sword')) { redrawIcon(HOTBAR.indexOf('sword'), 'sword'); drawnWeapon = selFor('sword'); }   // a new weapon or tier
   if (selFor('kit') !== drawnKit) { redrawIcon(KIT_SLOT, 'kit'); drawnKit = selFor('kit'); }
   HOTBAR.forEach((k, i) => { const t = toolTier(me(), k); if (t !== drawnTiers[i]) { redrawIcon(i, k); drawnTiers[i] = t; } });   // v411: an upgraded tool shows its new metal
@@ -141,9 +119,9 @@ on('state:changed', () => {
     const text = label(kind);
     b.querySelector('span').textContent = text;
     b.setAttribute('aria-pressed', String(me().slot === i));
-    const aria = kind === 'seeds' ? `${seedsName(G.S.seedSel)}, ${G.S.seeds[G.S.seedSel]}. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
+    const aria = kind === 'seeds' ? `${seedsName(me().seedSel)}, ${G.S.seeds[me().seedSel]}. Select again or ${pressKey('seeds')} to switch` : kind === 'kit' ? `${text}. Crafted objects to place. Select again to switch` : kind === 'sword' ? label(kind, true) : text;
     b.setAttribute('aria-label', `${keyName(`slot${i + 1}`)}: ${aria}`);
-    b.classList.toggle('off', (kind === 'seeds' && (!CROPS[G.S.seedSel].seasons.includes(season) || !(G.S.seeds[G.S.seedSel] > 0))) || (kind === 'kit' && !selFor('kit')));
+    b.classList.toggle('off', (kind === 'seeds' && (!CROPS[me().seedSel].seasons.includes(season) || !(G.S.seeds[me().seedSel] > 0))) || (kind === 'kit' && !selFor('kit')));
   });
   for (let n = 0; n < ITEM_SLOTS; n++) drawItemSlot(n);
 });

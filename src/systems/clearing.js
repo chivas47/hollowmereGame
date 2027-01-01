@@ -213,9 +213,9 @@ addInteraction(USE.debris, ({ tx, ty, mapId, item }) => {
   if (!d) return false;
   const young = d.kind === 'alder' && d.stage < ALDER.stages;
   // A tree tap (v27): fix one from the kit, collect syrup with anything but the axe.
-  if (d.kind === 'alder' && !young && item === 'kit' && PLACEABLES[G.S.kitSel]?.kind === 'tap' && G.S.kit[G.S.kitSel] > 0) {
+  if (d.kind === 'alder' && !young && item === 'kit' && PLACEABLES[me().kitSel]?.kind === 'tap' && G.S.kit[me().kitSel] > 0) {
     if (d.tap) { notify('This alder already has a tap.'); return true; }
-    G.S.kit[G.S.kitSel]--; d.tap = { timer: tapNights(), ready: false };
+    G.S.kit[me().kitSel]--; d.tap = { timer: tapNights(), ready: false };
     emit('sfx', 'place'); notify(`Fixed a tap to the alder. Syrup in ${tapNights()} nights.`); changed();
     return true;
   }
@@ -273,18 +273,18 @@ function clearBlow(tx, ty, d, young, power) {
 
 // Planting an alder cone or a grass starter from the kit. USE.sow: just above placing crafted objects (put).
 addInteraction(USE.sow, ({ tx, ty, tile, mapId, item }) => {
-  if (item === 'kit' && PLACEABLES[G.S.kitSel]?.kind === 'grass' && G.S.kit[G.S.kitSel] > 0 && tile === TILE.grass) {
+  if (item === 'kit' && PLACEABLES[me().kitSel]?.kind === 'grass' && G.S.kit[me().kitSel] > 0 && tile === TILE.grass) {
     if (mapId !== 'farm' || !grassTile(tx, ty)) { notify('Grass grows on open farm grass and in the animal yards.'); return true; }
-    G.S.kit[G.S.kitSel]--;
+    G.S.kit[me().kitSel]--;
     put(tx, ty, { kind: 'grass' });
     emit('sfx', 'seed');
     notify('Planted a tuft of grass. It spreads, and animals graze it in their yard.');
     changed();
     return true;
   }
-  if (item !== 'kit' || PLACEABLES[G.S.kitSel]?.kind !== 'sprout' || !(G.S.kit[G.S.kitSel] > 0) || tile !== TILE.grass) return false;
+  if (item !== 'kit' || PLACEABLES[me().kitSel]?.kind !== 'sprout' || !(G.S.kit[me().kitSel] > 0) || tile !== TILE.grass) return false;
   if (mapId !== 'farm' || !freeTile(tx, ty)) { notify('Alder cones grow on open farm grass, away from buildings and the path.'); return true; }
-  G.S.kit[G.S.kitSel]--;
+  G.S.kit[me().kitSel]--;
   put(tx, ty, { kind: 'alder', stage: 0 });
   emit('sfx', 'seed');
   notify('Planted an alder cone. It grows into a tree over a few weeks.');

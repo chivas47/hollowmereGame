@@ -6,11 +6,11 @@ import { G, me } from '../core/game.js';
 import { notify, changed } from '../core/events.js';
 import { stickDirs, stickRun, nextInDirection } from '../core/pad.js';
 import { PAD_BUTTONS, PAD } from '../data/gamepad.js';
-import { switchSlot } from '../systems/placeables.js';
+import { selectSlot, switchSlot } from '../systems/slots.js';
 import { act } from '../systems/interact.js';
 import { runAction, escape } from './input.js';
 import { special } from '../systems/specials.js';
-import { selectSlot, usableSlots } from './hotbar.js';
+import { usableSlots } from './hotbar.js';
 import { closeModal, dialogOf } from './modal.js';
 import { menuOpen, openMenu } from './menu.js';
 import { titleOpen } from './title.js';
@@ -161,6 +161,7 @@ function partner(pad, box) {
   if (press('bag')) special('p2');   // v231: X, their weapon special
   if (press('prev')) partnerSlot(-1);
   if (press('next')) partnerSlot(1);
+  if (press('seeds') && G.P2) asThem(() => selectSlot(switchSlot()));   // 442: LT, as yours
   partnerKeys({ up: !!down.up, down: !!down.down, left: !!down.left, right: !!down.right });
   if (G.P2) G.P2.useHeld = !!down.use;   // v134: held A lifts their catch bar
   was2 = down;

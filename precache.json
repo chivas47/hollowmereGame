@@ -338,6 +338,7 @@
  "src/data/bag.js",
  "src/render/itemIcons.js",
  "src/render/icons.js",
+ "src/systems/slots.js",
  "src/core/controls.js",
  "src/systems/interact.js",
  "src/ui/modal.js",

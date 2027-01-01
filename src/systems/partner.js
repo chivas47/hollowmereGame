@@ -29,7 +29,7 @@ import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { PARTNER } from '../data/partner.js';
-import { HOTBAR, slotKind } from '../data/hotbar.js';
+import { HOTBAR, slotKind, toolWord } from '../data/hotbar.js';
 import { drawPerson, drawRider } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
@@ -44,6 +44,7 @@ import { MAPS } from '../data/maps.js';
 import { promptFor } from '../core/registry.js';
 import { lean } from './wind.js';
 import { act } from './interact.js';
+import { selectSlot } from './slots.js';
 import { stepAnim, playAnim, flyGains } from './animation.js';
 import { rodBend } from './player.js';
 import { syncEnergyBonus } from './skills.js';
@@ -127,8 +128,11 @@ export const partnerKeys = (keys) => { if (G.P2) G.P2.keys = keys; };
 // Their hotbar: the next or previous slot.
 export function partnerSlot(step) {
   if (!G.P2) return;
-  G.P2.slot = (G.P2.slot + step + HOTBAR.length) % HOTBAR.length;
-  notify(`Farmer two holds the ${HOTBAR[G.P2.slot]}.`);
+  asThem(() => {   // 442: as them, so what it says shows in their half, and the seeds and the kit say which
+    selectSlot((G.P2.slot + step + HOTBAR.length) % HOTBAR.length);
+    const kind = slotKind(me());
+    if (kind !== 'seeds' && kind !== 'kit') notify(`Farmer two holds the ${toolWord(kind)}.`);
+  });
 }
 
 // fn as the second farmer: me() is them (core/game.js actAs), with their place, facing, slot, stats and swing, and
