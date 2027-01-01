@@ -1043,11 +1043,11 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 444 | Polish: two dialogs at once | polish | done ([#821](https://github.com/chivas47/hollowmereGame/pull/821)) | Finds 343, 350. Each controller keeps its own place in its own farmer's dialog, and each dialog its own memory (Nuno, 1 January 2027). |
 | 445 | Polish: farmer two's half of the screen | polish | done ([#821](https://github.com/chivas47/hollowmereGame/pull/821)) | Finds 345 to 347. What they hold is always shown in their half, a switch replaces the last one's notice for both farmers, and the guide and tips stay in your half. |
 | 446 | Polish: farmer two's Bag | polish | done ([#821](https://github.com/chivas47/hollowmereGame/pull/821)) | Find 348. Y on their controller, which does nothing now, opens the Bag in their half. |
-| 447 | Polish: farmer two's clothes | polish | done | Finds 352 and 364. Farmer two wears their own outfit; the clothes you own stay shared. |
-| 448 | Polish: festivals in two-player | polish | done | Finds 351, 356, 360, 365. The egg hunt runs for whoever is in the square and both can pick up eggs, the maze lets both out, and each of you gets your own lift. |
+| 447 | Polish: farmer two's clothes | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 352 and 364. Farmer two wears their own outfit; the clothes you own stay shared. |
+| 448 | Polish: festivals in two-player | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 351, 356, 360, 365. The egg hunt runs for whoever is in the square and both can pick up eggs, the maze lets both out, and each of you gets your own lift. |
 | 449 | Polish: the mine in two-player | polish | next | Finds 353 to 355. Each map keeps its own creatures, whoever enters joins the floor the other is on, and hazards reach both farmers. |
-| 450 | Polish: fishing and sitting in two-player | polish | done | Finds 357 to 359. Each farmer has their own line, catch bar and seat, shown in their own half. |
-| 451 | Polish: night and morning in two-player | polish | done | Finds 361 to 363. Up all night, each stays where they are; an open dialog closes with the day; farmer two lies in their bed while they wait. |
+| 450 | Polish: fishing and sitting in two-player | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 357 to 359. Each farmer has their own line, catch bar and seat, shown in their own half. |
+| 451 | Polish: night and morning in two-player | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 361 to 363. Up all night, each stays where they are; an open dialog closes with the day; farmer two lies in their bed while they wait. |
 
 ## The walk and the side view (December 2026)
 
