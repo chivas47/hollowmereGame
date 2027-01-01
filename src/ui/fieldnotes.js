@@ -126,6 +126,7 @@ addUpdater((dt) => {
   if (up) placeTip(tip, boxes[0]);
   mine?.classList.toggle('dodge', !!mine && !mine.classList.contains('incard') && [...mine.children].some((c) => over(c, boxes.slice(0, 1))));
   theirs?.classList.toggle('dodge', !!theirs && !theirs.classList.contains('incard') && [...theirs.children].some((c) => over(c, boxes.slice(1, 2))));
+  const held2 = byId('held2'); held2?.classList.toggle('dodge', over(held2, boxes.slice(1, 2)));   // 445
   const floating = !!globalThis.document.querySelector('.game.over');
   const cv = byId('game'), shown = cv && rectOf(cv);
   past.right = floating && shown ? covered(shown, HUD_PANELS.slice(0, 2).map((s) => globalThis.document.querySelector(s)).map((el) => el && rectOf(el)).filter(Boolean), shown.w / cv.width) : 0;

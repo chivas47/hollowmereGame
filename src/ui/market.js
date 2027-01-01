@@ -11,31 +11,31 @@ import { buyLivestock, buyTool, noRoom, buyAutoPetter, hasAutoPetter } from '../
 import { buyFeed } from '../systems/coop.js';
 import { buyHay } from '../systems/barn.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 import { fmtGold, an } from '../core/format.js';
 import { shopRow, itemIcon, glyph, animalIcon } from './picture.js';
 
 const g = (n) => `${fmtGold(n)}`;
 const row = (title, detail, button, icon = '', price = null, cls = '') => shopRow({ icon, title, detail, price, btns: button, cls });   // 125b
 const buy = (attr, key, cost, label = 'Buy') => `<button data-${attr}="${key}" ${G.S.gold < cost ? 'disabled' : ''}>${label}</button>`;
-let shown = null;
+const D = own(() => ({ shown: null }));   // 444
 
 function cart() {
-  shown = cart;
+  D.shown = cart;
   const rows = cartStock().map((o) => row(ITEMS[o.key].name, `${cartLeft(o)} left.`, cartLeft(o) > 0 ? buy('cart', o.key, o.cost) : '<span class="role">Sold</span>', itemIcon(o.key), cartLeft(o) > 0 ? o.cost : null)).join('');
   openModal(`<h2>${CART.name}</h2><p class="role">${CART.keeper} leans on a painted wagon. "Here till eight. Odd things from far roads, and never the same twice." You have <b>${g(G.S.gold)}</b>.</p>${rows}`,
     [['Leave', closeModal, true]]);
 }
 
 function bookseller() {
-  shown = bookseller;
+  D.shown = bookseller;
   const rows = bookStock().map((k) => row(BOOKS[k].name, BOOKS[k].power || (BOOKS[k].all ? 'XP in every skill.' : 'Skill XP.'), buy('book', k, bookPrice(k)), itemIcon(k), bookPrice(k))).join('');
   openModal(`<h2>${BOOKSELLER.name}</h2><p class="role">${BOOKSELLER.keeper} pushes up a pair of ink-stained cuffs. "Two days a season, then the road again." You have <b>${g(G.S.gold)}</b>.</p>${rows}`,
     [['Leave', closeModal, true]]);
 }
 
 function ranch() {
-  shown = ranch;
+  D.shown = ranch;
   const S = me(), s = SHOPS.ranch;
   let html = `<h2>${s.name}</h2><p class="role">${s.keeper} brushes straw off an apron. "Feed, tools and stock. Build bigger and I'll have more to sell you." You have <b>${g(S.gold)}</b>.</p>`;
   html += `<h3>Feed</h3>${row('Chicken feed', `Each. You have ${S.feed}.`, buy('rfeed', 1, COOP.feedCost, 'Buy 1') + buy('rfeed', 10, COOP.feedCost * 10, 'Buy 10'), glyph('feed'), COOP.feedCost)}`;
@@ -54,7 +54,7 @@ function ranch() {
 }
 
 function prizes() {
-  shown = prizes;
+  D.shown = prizes;
   const S = me(), p = nextPrize(), n = S.bag.prizeticket || 0;
   openModal(`<h2>The prize machine</h2><p class="role">A brass box with a crank and a little window. A sign: "One ticket a turn. Tickets for every job done off the board and every order."</p>`
     + row(`Next prize: ${p.n > 1 ? `${p.n} × ` : ''}${ITEMS[p.key].name}`, `You have ${n} ticket${n === 1 ? '' : 's'}. The prizes go round in a set order of ${PRIZES.length}.`, `<button data-prize ${n > 0 ? '' : 'disabled'}>Turn the crank</button>`, itemIcon(p.key)),
@@ -78,5 +78,5 @@ $('#mbody').addEventListener('click', (e) => {
   else if (d.rauto) { if (buyAutoPetter(d.rauto)) notify(`Tamsin will fit the ${AUTOPETTER[d.rauto].name.toLowerCase()} tonight. It starts tomorrow morning.`); }   // 149
   else if (d.ranimal) { const name = buyLivestock(d.ranimal); if (name) notify(`${name} will be waiting at the ${COOP.animals[d.ranimal] ? 'coop' : 'barn'}.`); }
   else if ('prize' in d) { const p = pullPrize(); if (p) notify(`The machine rattles and drops ${p.n > 1 ? `${p.n} × ${ITEMS[p.key].name}` : an(ITEMS[p.key].name)}.`); }
-  if (shown) shown();
+  if (D.shown) D.shown();
 });

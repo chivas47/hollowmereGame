@@ -12,12 +12,12 @@ import { LOOKS } from '../data/profile.js';
 import { pickUp } from '../systems/placeables.js';
 import { turnFurniture, canTurn } from '../systems/house.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 
-let at = null, dyeing = null;
+const D = own(() => ({ at: null, dyeing: null }));   // 444
 const chip = (c) => `<span class="decor" style="background:${c}"></span>`;
-const pickUpAction = () => ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }];
-const turnAction = () => (canTurn(at.x, at.y) ? [['Turn', () => turnFurniture(at.x, at.y)]] : []);   // v99
+const pickUpAction = () => ['Pick up', () => { if (pickUp(D.at.x, D.at.y)) closeModal(); }];
+const turnAction = () => (canTurn(D.at.x, D.at.y) ? [['Turn', () => turnFurniture(D.at.x, D.at.y)]] : []);   // v99
 
 function sewing() {
   const S = me(), cloth = S.bag.cloth || 0;
@@ -35,29 +35,29 @@ function dyePots() {
   const S = me();
   const pieces = Object.keys(S.wardrobe).filter((k) => DYEABLE.includes(CLOTHES[k]?.slot));
   let html = '<h2>Dye pots</h2>';
-  if (!dyeing) {
+  if (!D.dyeing) {
     html += pieces.length ? `<p class="role">Pick a shirt, a jacket, trousers or an accessory to dye, or a shirt, jacket or trousers to pattern.</p>${pieces.map((k) => `<div class="shoprow"><div class="furnrow">${chip(pieceColor(k))}<div><b>${CLOTHES[k].name}</b>${piecePattern(k) ? `<span>${PATTERNS[piecePattern(k)].name}</span>` : ''}</div></div><div class="btns"><button data-dye-piece="${k}">${PATTERNABLE.includes(CLOTHES[k].slot) ? 'Dye or pattern' : 'Dye'}</button></div></div>`).join('')}`
       : '<p class="role">You have nothing to dye yet: shirts, jackets, trousers and accessories take dye. Sew some first.</p>';
   } else {
     const items = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && dyeOf(k));
-    if (PATTERNABLE.includes(CLOTHES[dyeing].slot)) {   // 180e2: a pattern, for a cloth
-      const cur = piecePattern(dyeing), cloth = S.bag.cloth || 0;
+    if (PATTERNABLE.includes(CLOTHES[D.dyeing].slot)) {   // 180e2: a pattern, for a cloth
+      const cur = piecePattern(D.dyeing), cloth = S.bag.cloth || 0;
       html += `<p class="role">Pattern (${PATTERN_COST.cloth} cloth; you have ${cloth}). It shows a shade darker, or lighter on a dark cloth.</p><div class="btns">${[['', 'Plain'], ...Object.entries(PATTERNS).map(([k, p]) => [k, p.name])].map(([k, n]) => `<button data-pattern="${k}" aria-pressed="${cur === k}" ${cur === k || (k && cloth < PATTERN_COST.cloth) ? 'disabled' : ''}>${n}</button>`).join('')}</div>`;
     }
-    html += `<p class="role">Dye the ${CLOTHES[dyeing].name.toLowerCase()} with one of these (it is used up):</p>`;
+    html += `<p class="role">Dye the ${CLOTHES[D.dyeing].name.toLowerCase()} with one of these (it is used up):</p>`;
     html += items.length ? items.map((k) => `<div class="shoprow"><div class="furnrow">${chip(dyeOf(k))}<div><b>${ITEMS[k].name} x ${S.bag[k]}</b></div></div><div class="btns"><button data-dye-item="${k}">Use</button></div></div>`).join('')
       : '<p class="role">Crops, fruit and fish give colour. You have none with you.</p>';
   }
-  openModal(html, [...turnAction(), pickUpAction(), ['Close', () => { dyeing = null; closeModal(); }, true]]);
+  openModal(html, [...turnAction(), pickUpAction(), ['Close', () => { D.dyeing = null; closeModal(); }, true]]);
 }
 
 function mannequin() {
   openModal('<h2>Mannequin</h2><p>It can wear a copy of what you have on.</p><div class="btns"><button data-dress>Dress it like me</button></div>', [...turnAction(), pickUpAction(), ['Close', closeModal, true]]);
 }
 
-on('ui:tailor', (p) => { at = p; sewing(); });
-on('ui:dye', (p) => { at = p; dyeing = null; dyePots(); });
-on('ui:mannequin', (p) => { at = p; mannequin(); });
+on('ui:tailor', (p) => { D.at = p; sewing(); });
+on('ui:dye', (p) => { D.at = p; D.dyeing = null; dyePots(); });
+on('ui:mannequin', (p) => { D.at = p; mannequin(); });
 
 // The wardrobe section of the bag (ui/inventory.js asks for it).
 // v405 (roadmap 125a): the wardrobe in pictures: for each slot, your farmer wearing each piece you own (and without
@@ -92,8 +92,8 @@ export function outfitsPanel() {
 function outfitsModal() {
   openModal(`<h2>Wardrobe</h2>${outfitsPanel()}`, [...turnAction(), pickUpAction(), ['Close', closeModal, true]]);
 }
-on('ui:outfits', (p) => { at = p; outfitsModal(); });
-const refresh = () => (at && $('#mbody h2')?.textContent === 'Wardrobe' ? outfitsModal() : emit('ui:inventory'));
+on('ui:outfits', (p) => { D.at = p; outfitsModal(); });
+const refresh = () => (D.at && $('#mbody h2')?.textContent === 'Wardrobe' ? outfitsModal() : emit('ui:inventory'));
 $('#mbody').addEventListener('change', (e) => {
   const n = e.target.closest('[data-outfit-name]'), so = e.target.closest('[data-season-outfit]');
   if (n) renameOutfit(+n.dataset.outfitName, n.value);
@@ -116,11 +116,11 @@ $('#mbody').addEventListener('click', (e) => {
   else if (os) { saveOutfit(+os.dataset.outfitSave); refresh(); }
   else if (of) { forgetOutfit(+of.dataset.outfitForget); refresh(); }
   else if (ad) { const [f, v] = ad.dataset.adorn.split(':'); adorn(f, v); emit('ui:inventory'); }
-  else if (pt && !pt.disabled && dyeing) { patternPiece(dyeing, pt.dataset.pattern); dyePots(); }
+  else if (pt && !pt.disabled && D.dyeing) { patternPiece(D.dyeing, pt.dataset.pattern); dyePots(); }
   else if (wv && !wv.disabled) { weaveCloth(+wv.dataset.weave); sewing(); }
   else if (sw && !sw.disabled) { tailor(sw.dataset.sew); sewing(); }
-  else if (dp) { dyeing = dp.dataset.dyePiece; dyePots(); }
-  else if (di) { dye(dyeing, di.dataset.dyeItem); dyeing = null; dyePots(); }
-  else if (dr) { dressMannequin(at.x, at.y); closeModal(); }
+  else if (dp) { D.dyeing = dp.dataset.dyePiece; dyePots(); }
+  else if (di) { dye(D.dyeing, di.dataset.dyeItem); D.dyeing = null; dyePots(); }
+  else if (dr) { dressMannequin(D.at.x, D.at.y); closeModal(); }
   else if (wr) { const [slot, k] = wr.dataset.outfit.split(':'); wear(slot, k || null); emit('ui:inventory'); }
 });

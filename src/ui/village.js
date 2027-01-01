@@ -20,11 +20,12 @@ import { openModal, closeModal } from './modal.js';
 import { shopRow, recipeCard, needsOf, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
 import { counts, unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 import { fmtGold, an } from '../core/format.js';
 
 const npcName = (id) => NPCS.find((d) => d.id === id).name;
-let display = [];   // v59: the grange fair's display while you arrange it
+// v59: the grange fair's display while you arrange it
+const D = own(() => ({ display: [] }));   // 444
 
 function board() {
   const S = me();
@@ -85,13 +86,13 @@ function festival() {
     if (done) html += `<p class="gift">Your display scored ${done.score} points: ${done.rank}, ${fmtGold(done.gold)}. Your things are back in your bag. See you next autumn.</p>`;
     else {
       const g = f.grange, have = grangeItems();
-      display = display.filter((k) => have.includes(k));
-      const kinds = new Set(display.map(grangeKind)).size;
+      D.display = D.display.filter((k) => have.includes(k));
+      const kinds = new Set(D.display.map(grangeKind)).size;
       html += `<p class="role">Prizes: ${g.ranks.map((rk) => `${rk.label} ${fmtGold(rk.gold)}`).join(', ')}. The judges score variety (up to ${g.kinds} kinds of thing), quality and value, and dislike empty slots. You get everything back.</p>`
-        + `<h3>Your display (${display.length}/${g.slots}, ${kinds} kind${kinds === 1 ? '' : 's'})</h3>`
-        + (display.length ? display.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b></div><div class="btns"><button data-gout="${k}">Take back</button></div></div>`).join('') : '<p class="role">Empty. Add things from your bag below.</p>')
-        + `<div class="btns"><button data-judge ${display.length ? '' : 'disabled'}>Call the judges</button></div><h3>Your bag</h3>`
-        + (have.filter((k) => !display.includes(k)).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${grangeKind(k)}</span></div><div class="btns"><button data-gin="${k}" ${display.length >= g.slots ? 'disabled' : ''}>Add</button></div></div>`).join('') || '<p class="role">Nothing more to show: bring crops, fruit, forage, fish, animal products, artisan goods, dishes or gems.</p>');
+        + `<h3>Your display (${D.display.length}/${g.slots}, ${kinds} kind${kinds === 1 ? '' : 's'})</h3>`
+        + (D.display.length ? D.display.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b></div><div class="btns"><button data-gout="${k}">Take back</button></div></div>`).join('') : '<p class="role">Empty. Add things from your bag below.</p>')
+        + `<div class="btns"><button data-judge ${D.display.length ? '' : 'disabled'}>Call the judges</button></div><h3>Your bag</h3>`
+        + (have.filter((k) => !D.display.includes(k)).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${grangeKind(k)}</span></div><div class="btns"><button data-gin="${k}" ${D.display.length >= g.slots ? 'disabled' : ''}>Add</button></div></div>`).join('') || '<p class="role">Nothing more to show: bring crops, fruit, forage, fish, animal products, artisan goods, dishes or gems.</p>');
     }
     html += livestockClass();   // 146
   } else if (f.kind === 'dance') {   // v58
@@ -155,8 +156,8 @@ $('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-hunt]')) { closeModal(); startHunt(); return; }   // v54
   if (e.target.closest('[data-maze]')) { closeModal(); enterMaze(); return; }   // v56
   const gin = e.target.closest('[data-gin]'), gout = e.target.closest('[data-gout]');   // v59
-  if (gin && !gin.disabled) { display.push(gin.dataset.gin); festival(); return; }
-  if (gout) { display = display.filter((k) => k !== gout.dataset.gout); festival(); return; }
+  if (gin && !gin.disabled) { D.display.push(gin.dataset.gin); festival(); return; }
+  if (gout) { D.display = D.display.filter((k) => k !== gout.dataset.gout); festival(); return; }
   const sh = e.target.closest('[data-show]');   // 146
   if (sh && !sh.disabled) {
     const [home, i] = sh.dataset.show.split(':'), r = enterShow(home, +i);
@@ -164,8 +165,8 @@ $('#mbody').addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-judge]')) {
-    const r = judgeGrange(display);
-    if (r) { display = []; emit('ui:message', { title: r.rank.label, text: `The judges walk along your display, whispering and making notes. ${r.score} points: ${r.rank.label.toLowerCase()}, and ${fmtGold(r.rank.gold)}.` }); }
+    const r = judgeGrange(D.display);
+    if (r) { D.display = []; emit('ui:message', { title: r.rank.label, text: `The judges walk along your display, whispering and making notes. ${r.score} points: ${r.rank.label.toLowerCase()}, and ${fmtGold(r.rank.gold)}.` }); }
     return;
   }
   const dn = e.target.closest('[data-dance]');   // v58

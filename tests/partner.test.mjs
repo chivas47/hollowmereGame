@@ -383,8 +383,8 @@ test('their name, look and place are saved, and an old save gets the defaults', 
 });
 
 test('their bed goes on the first free pair of floor tiles and never over furniture', () => {
-  G.S.partner.picked = false; assert.equal(placeBed(), null);   // not before they have played here
-  G.S.partner.picked = true;
+  G.S.partner.played = false; assert.equal(placeBed(), null);   // not before they have played here
+  G.S.partner.played = true;
   G.S.placed['house:9,3'] = { kind: 'chair' };                  // something stands on the first spot
   const pair = placeBed();
   assert.deepEqual(pair, [[6, 3], [6, 4]]);

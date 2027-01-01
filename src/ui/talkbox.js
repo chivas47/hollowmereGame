@@ -6,6 +6,7 @@
 import { drawPerson } from '../render/sprites.js';
 import { timeline, speak, voiceOf } from '../audio/babble.js';
 import { onDialogEnd } from './modal.js';
+import { acting } from './dom.js';
 
 import { PORTRAIT } from '../render/anchors.js';   // 183f
 
@@ -18,14 +19,15 @@ export function drawPortrait(canvas, look) {
 }
 export const portraitSize = () => [PORTRAIT.w, PORTRAIT.h];
 
-let current = null;   // { finish() } while words are typing
-export const typing = () => !!current;
-export function finishTyping() { current?.finish(); }
+const current = {};   // each farmer's { finish() } while words are typing in their dialog
+export const typing = (who = acting()) => !!current[who];
+export function finishTyping(who = acting()) { current[who]?.finish(); }
+const whoseBox = (el) => (el.closest?.('#modal2') ? 'p2' : 'you');
 
 // Types text into el (as text, never HTML) in the voice of neighbour id. mood: 'happy', 'glum' or null. A
 // following .unsaid element holds the rest of the words unseen, so the box keeps its size while they type.
 export function typeOut(el, text, id, mood = null) {
-  finishTyping();
+  const who = acting(); finishTyping(who);
   const times = timeline(text, voiceOf(id), mood), chars = [...text], voice = speak(id, text, mood), start = performance.now();
   const rest = el.nextElementSibling?.classList.contains('unsaid') ? el.nextElementSibling : null;
   const show = (n) => { el.textContent = chars.slice(0, n).join(''); if (rest) rest.textContent = chars.slice(n).join(''); };
@@ -35,10 +37,10 @@ export function typeOut(el, text, id, mood = null) {
   const done = () => {
     cancelAnimationFrame(frame); voice.stop();
     show(chars.length); el.classList.remove('typing');
-    if (current === me) current = null;
+    if (current[who] === me) delete current[who];
   };
   const me = { finish: done };
-  current = me;
+  current[who] = me;
   const tick = () => {
     const t = (performance.now() - start) / 1000;
     while (shown < chars.length && times[shown] <= t) shown++;
@@ -56,12 +58,13 @@ onDialogEnd(finishTyping);
 // instead of pressing it; any other key does too. Escape still closes.
 if (typeof addEventListener === 'function') {
   addEventListener('click', (e) => {
-    if (!current || e.detail !== 0 || !e.target.closest?.('#mact')) return;
-    e.preventDefault(); e.stopImmediatePropagation(); finishTyping();
+    const who = whoseBox(e.target);
+    if (!current[who] || e.detail !== 0 || !e.target.closest?.('#mact')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); finishTyping(who);
   }, true);
   addEventListener('keydown', (e) => {
-    if (!current || ['Space', 'Enter', 'NumpadEnter', 'Escape', 'Tab'].includes(e.code) || e.repeat) return;
-    finishTyping();
+    if (!current.you || ['Space', 'Enter', 'NumpadEnter', 'Escape', 'Tab'].includes(e.code) || e.repeat) return;
+    finishTyping('you');
   }, true);
-  addEventListener('pointerdown', (e) => { if (current && e.target.closest?.('.said')) finishTyping(); }, true);
+  addEventListener('pointerdown', (e) => { if (e.target.closest?.('.said')) finishTyping(whoseBox(e.target)); }, true);
 }

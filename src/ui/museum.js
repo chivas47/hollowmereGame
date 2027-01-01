@@ -12,7 +12,7 @@ import { ERAS, LORE } from '../data/history.js';   // 144
 import { dateParts } from '../core/time.js';
 import { donate, donatable, nextReward, stats, achievementGoal, completion } from '../systems/museum.js';
 import { openModal, closeModal, pageScroll } from './modal.js';
-import { $, centreInRow } from './dom.js';
+import { $, centreInRow, own } from './dom.js';
 
 const row = (title, text, btn = '') => `<div class="shoprow"><div><b>${title}</b><span>${text}</span></div>${btn ? `<div class="btns">${btn}</div>` : ''}</div>`;
 
@@ -31,10 +31,11 @@ const EXTRA = {};   // v71: tabs added by other ui modules (ui/storage.js: calen
 // v114: `front` tabs go before the museum's (ui/journal.js: Quests, Story, Map, People); the journal opens on the first.
 let fronts = 0;
 export function addJournalTab(key, label, render, front = false) { TABS.splice(front ? fronts++ : TABS.length, 0, [key, label]); EXTRA[key] = render; }
-let last = null;   // the tab shown, so a click inside it can redraw it
-export const redrawJournal = () => { if (!last || $('#modal').hidden) return; const sc = pageScroll(); journal(last); pageScroll(sc); };
+// the tab shown, so a click inside it can redraw it
+const D = own(() => ({ last: null }));   // 444
+export const redrawJournal = () => { if (!D.last || $('#modal').hidden) return; const sc = pageScroll(); journal(D.last); pageScroll(sc); };
 function journal(tab = TABS[0][0]) {
-  last = tab;
+  D.last = tab;
   const S = me(), M = S.museum, st = stats();
   let body = '';
   if (EXTRA[tab]) body = EXTRA[tab]();

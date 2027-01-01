@@ -23,6 +23,9 @@ export const PARTNER = {
   // v142: the first time they join on a farm they pick a look (shirt and hair from data/profile.js LOOKS).
   // Maps they never come back to on loading (rebuilt every visit): they start beside you instead.
   fresh: ['mine', 'maze'],
+  joins: 'X is your weapon\'s special, Y your Bag, LT picks seeds. Hold B to go home.',   // 446: said to them, in their half
+  now: 'Farmer two can join now: press A on the second controller.',   // 443
+  holding: 'Keep holding B to go home.',
   waitYou: 'You lie down and wait for farmer two.',
   waitThem: 'Farmer two lies down and waits for you.',
 };

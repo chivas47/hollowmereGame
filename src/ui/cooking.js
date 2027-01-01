@@ -9,7 +9,7 @@ import { knows, canCook, cook, kitchen, buffText, store, takeOut, tvShow, learn,
 import { pickUp } from '../systems/placeables.js';
 import { turnFurniture } from '../systems/house.js';
 import { openModal, closeModal } from './modal.js';
-import { $ } from './dom.js';
+import { $, own } from './dom.js';
 import { fmtGold } from '../core/format.js';
 import { recipeCard, need, itemIcon } from './picture.js';
 
@@ -31,7 +31,8 @@ function fridgeDialog() {
   openModal(`<h2>Fridge</h2><h3>In the fridge</h3>${inRows || '<p class="role">Empty.</p>'}<h3>Cooking ingredients in your bag</h3>${bagRows || '<p class="role">None.</p>'}`, [['Close', closeModal, true]]);
 }
 
-let tvAt = null;   // v99: the set's tile, for Turn and Pick up
+// v99: the set's tile, for Turn and Pick up
+const D = own(() => ({ tvAt: null }));   // 444
 function tvDialog(channel) {
   const S = me();
   let html = '<h2>Television</h2><div class="btns"><button data-tv="weather">Weather</button><button data-tv="fortune">Fortune</button><button data-tv="cooking">Cooking show</button></div>';
@@ -45,12 +46,12 @@ function tvDialog(channel) {
       html += `<p>${show.rerun ? 'A rerun: ' : 'Today: '}<b>${d.name}</b>. ${fresh ? 'You write the recipe down.' : 'You already know this one.'}</p>`;
     }
   }
-  openModal(html, [['Turn', () => turnFurniture(tvAt.x, tvAt.y)], ['Pick up', () => { if (pickUp(tvAt.x, tvAt.y)) closeModal(); }], ['Turn it off', closeModal, true]]);
+  openModal(html, [['Turn', () => turnFurniture(D.tvAt.x, D.tvAt.y)], ['Pick up', () => { if (pickUp(D.tvAt.x, D.tvAt.y)) closeModal(); }], ['Turn it off', closeModal, true]]);
 }
 
 on('ui:cook', cookDialog);
 on('ui:fridge', fridgeDialog);
-on('ui:tv', (at) => { tvAt = at; tvDialog(null); });
+on('ui:tv', (at) => { D.tvAt = at; tvDialog(null); });
 
 $('#mbody').addEventListener('click', (e) => {
   const c = e.target.closest('[data-cook]');

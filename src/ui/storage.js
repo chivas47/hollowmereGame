@@ -25,55 +25,55 @@ import { iconURL } from '../render/itemIcons.js';
 import { onDrop } from './drag.js';
 import { openModal, closeModal, pageScroll } from './modal.js';
 import { faceIcon, pictureRow, animalIcon, petIcon, chip } from './picture.js';
-import { $, esc } from './dom.js';
+import { $, esc, own, focusOn } from './dom.js';
 import { qualityMark } from './inventory.js';
 
 const row = (title, text, btn = '') => `<div class="shoprow"><div><b>${title}</b><span>${text}</span></div>${btn ? `<div class="btns">${btn}</div>` : ''}</div>`;
 const sum = (q) => q.reduce((a, b) => a + b, 0);
 const QUAL = ['', 'fine', 'prime', 'heirloom'];
 const qualText = (q) => q.map((n, t) => (t && n ? `${n} ${QUAL[t]}` : '')).filter(Boolean).join(', ');
-let at = null;   // the chest, sign or computer whose dialog is open
+// the chest, sign or computer whose dialog is open; the chest dialog's bag search
+const D = own(() => ({ at: null, needle: '' }));   // 444
 
 function chest() {
-  const p = chestAt(at.x, at.y);
+  const p = chestAt(D.at.x, D.at.y);
   if (!p) { closeModal(); return; }
   const inside = Object.entries(p.store || {}), bag = Object.keys(G.S.bag).filter((k) => G.S.bag[k] > 0);
   // v113: icons; click an item to move it across, or drag it from one side to the other (ui/drag.js)
   const cell = (k, n, q, attr) => { const t = [3, 2, 1].find((i) => q[i]) || 0;
     return `<button class="bagcell" ${attr}="${k}" data-drag="${k}" title="${esc(`${ITEMS[k].name} × ${n}${qualText(q) ? `, ${qualText(q)}` : ''}`)}" aria-label="${esc(`${ITEMS[k].name} × ${n}`)}"><img src="${iconURL(k, ITEM_KIND[k])}" alt="" width="32" height="32" draggable="false"><b>${n}</b>${qualityMark(t)}</button>`; };
   const inCells = inside.map(([k, q]) => cell(k, sum(q), q, 'data-ctake')).join('');
-  const bagCells = bag.filter((k) => !needle || ITEMS[k].name.toLowerCase().includes(needle)).map((k) => cell(k, G.S.bag[k], counts(k), 'data-cput')).join('');
+  const bagCells = bag.filter((k) => !D.needle || ITEMS[k].name.toLowerCase().includes(D.needle)).map((k) => cell(k, G.S.bag[k], counts(k), 'data-cput')).join('');
   const sc = pageScroll(), same = !$('#modal').hidden && $('#mbody [data-drop="chest"]');
   openModal(`<h2>${PLACEABLES[p.kind].name}</h2><p class="role">Holds ${inside.length} of ${roomOf(p)} kinds. What is inside stays out of gifts, orders, machines and the bin. Pick an item to move it across, or drag it.</p>
     <h3>Inside</h3><div class="baggrid bagzone" data-drop="chest">${inCells || '<p class="role">Empty.</p>'}</div>
-    <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(needle)}"></p>
+    <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(D.needle)}"></p>
     <div class="baggrid bagzone" data-drop="bag">${bagCells || `<p class="role">${bag.length ? 'Nothing matches.' : 'Your bag is empty.'}</p>`}</div>`,
-  [['Add to matching', () => { storeMatching(at.x, at.y); chest(); }], ['Take all', () => { takeAll(at.x, at.y); chest(); }],
-    ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { size: 'wide' });
+  [['Add to matching', () => { storeMatching(D.at.x, D.at.y); chest(); }], ['Take all', () => { takeAll(D.at.x, D.at.y); chest(); }],
+    ['Pick up', () => { if (pickUp(D.at.x, D.at.y)) closeModal(); }], ['Close', closeModal, true]], { size: 'wide' });
   if (same) pageScroll(sc);
-  if (needle) { const box = $('#chestSearch'); box.focus(); box.setSelectionRange(needle.length, needle.length); }
-  onDrop((k, from, to) => { if (to === 'chest') store(at.x, at.y, k); else if (to === 'bag') take(at.x, at.y, k); chest(); });
+  if (D.needle) { const box = $('#chestSearch'); focusOn(box); box.setSelectionRange(D.needle.length, D.needle.length); }
+  onDrop((k, from, to) => { if (to === 'chest') store(D.at.x, D.at.y, k); else if (to === 'bag') take(D.at.x, D.at.y, k); chest(); });
 }
-let needle = '';   // the chest dialog's bag search
-$('#mbody').addEventListener('input', (e) => { if (e.target.id === 'chestSearch' && at) { needle = e.target.value.trim().toLowerCase(); chest(); } });
+$('#mbody').addEventListener('input', (e) => { if (e.target.id === 'chestSearch' && D.at) { D.needle = e.target.value.trim().toLowerCase(); chest(); } });
 
 function sign() {
-  const p = placedAt(at.x, at.y);
+  const p = placedAt(D.at.x, D.at.y);
   if (!p) { closeModal(); return; }
   openModal(`<h2>Wood sign</h2><p>${p.text ? `It reads: <b>"${esc(p.text)}"</b>` : 'Nothing written on it yet.'}</p>
     <p><input id="signText" maxlength="${SIGN_LENGTH}" value="${esc(p.text || '')}" aria-label="Sign text" placeholder="Turnip field"></p>`,
-  [['Write', () => { writeSign(at.x, at.y, $('#signText').value); sign(); }, true], ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal]]);
+  [['Write', () => { writeSign(D.at.x, D.at.y, $('#signText').value); sign(); }, true], ['Pick up', () => { if (pickUp(D.at.x, D.at.y)) closeModal(); }], ['Close', closeModal]]);
 }
 
 function computer() {
-  const r = farmReport(at.map), where = at.map === 'greenhouse' ? 'greenhouse' : 'farm';
+  const r = farmReport(D.at.map), where = D.at.map === 'greenhouse' ? 'greenhouse' : 'farm';
   const line = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   openModal(`<h2>Farm computer</h2><p class="role">A green screen hums to life.</p>
     ${row(`Crops ${where === "farm" ? "on" : "in"} the ${where}`, `${line(r.crops, 'crop', 'crops')} growing: ${r.ripe} ready to harvest, ${r.dry} not watered today. ${r.dead ? `${r.dead} dead. ` : ''}${line(r.open, 'tilled tile', 'tilled tiles')} empty.`)}
     ${row('Machines', `${line(r.machines, 'machine', 'machines')} on the farm: ${r.ready} ready to collect, ${r.idle} empty.`)}
     ${row('Animals', r.animals ? `${line(r.animals, 'animal', 'animals')}: ${r.unpetted} not petted today. ${r.goods} products waiting in the coop and barn.` : 'No animals yet.')}
     ${row('Stores', `${G.S.hay} hay in the loft, ${G.S.feed} feed at the coop. ${line(r.chests, 'chest', 'chests')} placed.`)}`,
-  [['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]]);
+  [['Pick up', () => { if (pickUp(D.at.x, D.at.y)) closeModal(); }], ['Close', closeModal, true]]);
 }
 
 function lostFound() {
@@ -88,13 +88,13 @@ function lostFound() {
   [['Leave', closeModal, true]]);
 }
 
-on('ui:chest', (a) => { at = a; needle = ''; chest(); });
-on('ui:sign', (a) => { at = a; sign(); });
-on('ui:computer', (a) => { at = a; computer(); });
+on('ui:chest', (a) => { D.at = a; D.needle = ''; chest(); });
+on('ui:sign', (a) => { D.at = a; sign(); });
+on('ui:computer', (a) => { D.at = a; computer(); });
 on('ui:lostfound', lostFound);
 $('#mbody').addEventListener('click', (e) => {
-  const put = e.target.closest('[data-cput]'); if (put && at) { store(at.x, at.y, put.dataset.cput); chest(); return; }
-  const tk = e.target.closest('[data-ctake]'); if (tk && at) { take(at.x, at.y, tk.dataset.ctake); chest(); return; }
+  const put = e.target.closest('[data-cput]'); if (put && D.at) { store(D.at.x, D.at.y, put.dataset.cput); chest(); return; }
+  const tk = e.target.closest('[data-ctake]'); if (tk && D.at) { take(D.at.x, D.at.y, tk.dataset.ctake); chest(); return; }
   const l = e.target.closest('[data-lost]'); if (l) { claimLost(l.dataset.lost); lostFound(); return; }
   const lg = e.target.closest('[data-lostgear]'); if (lg && !lg.disabled) { claimLostGear(+lg.dataset.lostgear); lostFound(); }   // v401
 });

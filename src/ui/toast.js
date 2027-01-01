@@ -43,8 +43,11 @@ export const toastBox = () => (G.P2 && G.partnerActing ? 'toast2' : 'toast');
 function show(msg, id = toastBox(), about) {
   placeToasts();
   const box = document.getElementById(id);
-  document.getElementById('toast').classList.toggle('split', !!G.P2);
-  let t = [...box.children].find((c) => c.textContent === msg && !c.classList.contains('out'));
+  document.getElementById('toast').classList.toggle('split', !!G.P2);   // the guide and tips too: below
+  // 445: what a notice is about (what you hold now): the newest takes the last one's place instead of joining it
+  const live = liveIn(box), last = about && live.find((c) => c.about === about);
+  if (last) last.textContent = msg;
+  let t = last || live.find((c) => c.textContent === msg);
   if (!t && narrow() && (liveIn(box).length || box.querySelector('.out'))) {   // one at a time: wait for this one to go
     if (about) waiting[id] = waiting[id].filter((w) => w.about !== about);   // 434: the newest count only
     if (!waiting[id].some((w) => w.msg === msg)) waiting[id].push({ msg, about, at: Date.now() });
@@ -57,10 +60,9 @@ function show(msg, id = toastBox(), about) {
   }
   if (!t) {
     t = document.createElement('div');
-    t.className = 'toast'; t.textContent = msg;
+    t.className = 'toast'; t.textContent = msg; t.about = about;
     box.append(t);
-    const live = [...box.children].filter((c) => !c.classList.contains('out'));
-    live.slice(0, Math.max(0, live.length - MAX)).forEach(retire);
+    const up = liveIn(box); up.slice(0, Math.max(0, up.length - MAX)).forEach(retire);
   }
   clearTimeout(t.timer);
   const stay = waiting[id].length ? Math.min(QUEUED_STAY, stayFor(msg)) : stayFor(msg);
@@ -68,7 +70,7 @@ function show(msg, id = toastBox(), about) {
 }
 
 on('toast', (msg, about) => { if (fightQuiet(msg)) return; if (settling()) held.add(msg); else show(msg, undefined, about); });   // v272 (90a): pickups stay quiet in a fight
-on('state:changed', () => { if (!G.P2) document.getElementById('toast')?.classList.remove('split'); });   // back to the middle alone
+on('state:changed', () => { document.querySelector('.screen')?.classList.toggle('two', !!G.P2); if (!G.P2) document.getElementById('toast')?.classList.remove('split'); });   // back to the middle alone; 445: .two keeps the guide and tips, which speak to you, in your half
 on('state:changed', () => { if (held.size && !settling()) { held.forEach((m) => show(m)); held.clear(); } });
 
 // v193 (roadmap 76n): while a farmer's dialog is open, their notices sit at the top of its card instead of over

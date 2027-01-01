@@ -868,6 +868,15 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .screen:has(>.tip.low:not(.line,[hidden]))>.toasts{bottom:calc(20px + var(--tiph,0px))}
 .guide:not([hidden]) ~ .tip{top:56px}
 .goal:not([hidden],.lair) ~ .tip{top:44px}   /* 434: under the goal's line, not over its end */
+/* 445: two players: what speaks to you stays in your half, and what farmer two holds shows in the corner of theirs */
+.screen.two>:is(.guide,.tip){left:25%;max-width:calc(50% - 16px)}
+.screen.two>.guide{white-space:normal}.screen.two>.guide :is(b,i,button){white-space:nowrap}
+.screen.two>.goal:not(.lair){max-width:calc(50% - 24px)}
+.held2{position:absolute;z-index:8;left:calc(50% + 10px);top:8px;display:flex;align-items:center;gap:6px;background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:2px 9px 2px 5px;font-size:calc(16px * var(--hud,1));line-height:1.3;color:var(--cream);pointer-events:none;transition:opacity .2s}
+.held2[hidden]{display:none}.held2 b{font-weight:600}.held2.dodge{opacity:.15}
+.held2 canvas{width:28px;height:28px;image-rendering:pixelated}
+.hud-hidden .held2,body.in-cut .held2{display:none}.contrast .held2{background:#000;border-color:var(--cream);color:#fff}
+body:has(#menu:not([hidden])) #toast2{visibility:hidden}   /* their notices wait under your menu, which stops you both */
 .tip b{display:block;color:var(--leaf);font-weight:600}
 .tip p{margin:2px 0 6px}
 .tip button{font:inherit;font-size:16px;color:var(--cream);background:var(--soil);border:2px solid var(--seam);border-radius:5px;padding:1px 10px;cursor:pointer}
@@ -1011,6 +1020,8 @@ kbd:empty{display:none}
 .gcardbox,.gstats{contain:layout paint}
 /* v400: with a controller (html.pad, ui/gamepad.js) the focused button always shows where you are. */
 html.pad #modal button:focus,html.pad #modal2 button:focus,html.pad #menu button:focus,html.pad #title button:focus,html.pad #modal input:focus,html.pad #menu input:focus{outline:3px solid #e9b44c;outline-offset:2px}
+/* 444: farmer two's place in their dialog (ui/dom.js focusOn): the same rings, whatever you play with */
+#modal2 [p2at]{outline:3px solid #e9b44c;outline-offset:1px}#modal2 .armory :is(.gslot,.gcell)[p2at]{outline:3px solid #ffe08a;outline-offset:2px}
 html.pad #modal .armory .gslot:focus,html.pad #modal2 .armory .gslot:focus,html.pad #modal .armory .gcell:focus,html.pad #modal2 .armory .gcell:focus{outline:3px solid #ffe08a;outline-offset:2px;box-shadow:0 0 12px rgba(255,224,138,.55)}
 #modal .armory .gslot:focus-visible,#modal2 .armory .gslot:focus-visible,#modal .armory .gcell:focus-visible,#modal2 .armory .gcell:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
 /* v403 (roadmap 128e): Corvin's bench: the equipment screen's board, card beside the grid; a Reforge on each affix. */

@@ -17,8 +17,9 @@ import { titleOpen } from './title.js';
 import { arcadePad } from './arcade.js';
 import { onPad, setPad } from '../core/controls.js';
 import { isField, openField, closeSheet, sheetIn } from './padfields.js';
-import { join, leave, partnerKeys, partnerUse, partnerSlot, asThem } from '../systems/partner.js';
-import { $ } from './dom.js';
+import { PARTNER } from '../data/partner.js';
+import { join, mayJoin, leave, partnerKeys, partnerUse, partnerSlot, asThem } from '../systems/partner.js';
+import { $, focused, focusOn } from './dom.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
 let was = {}, held = {}, since = {}, running = false, was2 = {};
@@ -71,15 +72,15 @@ export function nextButton(box, at, dir, list = focusables(box)) {
 
 // In a dialog or the menu: moves focus the pressed way (a slider takes left and right itself).
 function navigate(box, dir) {
-  const at = document.activeElement, list = focusables(box);
+  const at = focused(), list = focusables(box);
   if (at?.type === 'range' && box.contains(at) && (dir === 'left' || dir === 'right')) {
     if (dir === 'left') at.stepDown(); else at.stepUp();
     at.dispatchEvent(new Event('input', { bubbles: true }));
     return;
   }
-  if (!box.contains(at) || !list.includes(at)) { list[0]?.focus(); return; }
+  if (!list.includes(at)) { focusOn(list[0]); return; }
   const to = nextButton(box, at, dir, list);
-  if (to) { to.focus(); to.scrollIntoView({ block: 'nearest' }); }
+  if (to) { focusOn(to); to.scrollIntoView({ block: 'nearest' }); }
 }
 
 // v400: LB and RB step through a dialog's tabs (any row marked role="tablist": the Bag's, the Journal's), wrapping
@@ -90,8 +91,8 @@ function stepTab(box, dir) {
   const tabs = [...row.querySelectorAll('button')], at = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const next = tabs[((at < 0 ? 0 : at) + dir + tabs.length) % tabs.length];
   next?.click();
-  const on = document.activeElement;   // 438: what you stood on went with its page, or is the old tab: start from the tab shown
-  if (!box.contains(on) || !on.offsetParent || on.closest('[role="tablist"]')) [...box.querySelectorAll('[role="tablist"] button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
+  const on = focused();   // 438: what you stood on went with its page, or is the old tab: start from the tab shown
+  if (!on || !box.contains(on) || !on.offsetParent || on.closest('[role="tablist"]')) focusOn([...box.querySelectorAll('[role="tablist"] button')].find((b) => b.getAttribute('aria-pressed') === 'true'));
   return true;
 }
 // v400: the controller's last press marks the page (html.pad), so the focused button always shows its ring: a
@@ -101,8 +102,8 @@ addEventListener('pointerdown', () => markPad(false), true);
 
 // A in a dialog: presses what has the focus; a name field or a list opens its sheet (437, ui/padfields.js).
 function pressFocused(box) {
-  const at = document.activeElement;
-  if (!box.contains(at)) focusables(box)[0]?.focus();
+  const at = focused();
+  if (!at || !box.contains(at)) focusOn(focusables(box)[0]);
   else if (isField(at)) openField(box, at);
   else at.click?.();
 }
@@ -144,24 +145,33 @@ function read(pad) {
   return down;
 }
 
-// v129: the second controller is the second farmer (systems/partner.js): A joins, B leaves, the stick walks.
-// v130: once in, A uses and LB and RB step through their hotbar. v141: a dialog they open is theirs to work
-// (the stick, A and B); yours and the menu stay yours, and each of you keeps playing while the other is in one.
-function partner(pad, box) {
+// v129: the second controller is the second farmer (systems/partner.js): A joins, the stick walks, A uses and LB and RB step
+// through their hotbar. v141: a dialog they open is theirs to work (the stick, A and B); yours and the menu stay yours, and
+// each of you keeps playing while the other is in one. data/gamepad.js PAD2_LABELS names their buttons, index.html lists them.
+let asked = false, goneAt = 0;
+function partner(pad, box, now) {
   const down = pad ? read(pad) : {}, press = (k) => down[k] && !was2[k];
+  if (asked && !G.P2 && pad && mayJoin() && !menuOpen()) { asked = false; notify(PARTNER.now); }   // 443: they pressed A before there was a farm to join
   if (box) {   // v141: their own dialog: their stick moves between its buttons, A presses (as them), B closes it
-    for (const d of DIRS) if (press(d)) navigate(box, d);
-    if (press('use')) pressFocused(box);
-    if (press('back') && !closeSheet(box.parentElement)) asThem(closeModal);
-    if (press('prev') || press('next')) stepTab(box, press('next') ? 1 : -1);   // v400
-    partnerKeys({}); was2 = down; return;
+    asThem(() => {   // 444: as them, so they have their own place in it (ui/dom.js focused)
+      for (const d of DIRS) if (press(d)) navigate(box, d);
+      if (press('use')) pressFocused(box);
+      if (press('back') && !closeSheet(box.parentElement)) closeModal();
+      if (press('prev') || press('next')) stepTab(box, press('next') ? 1 : -1);   // v400
+    });
+    partnerKeys({}); goneAt = 0; was2 = down; return;
   }
-  if (press('use')) { if (G.P2) partnerUse(); else join(); }
-  if (press('back')) leave();
-  if (press('bag')) special('p2');   // v231: X, their weapon special
-  if (press('prev')) partnerSlot(-1);
-  if (press('next')) partnerSlot(1);
-  if (press('seeds') && G.P2) asThem(() => selectSlot(switchSlot()));   // 442: LT, as yours
+  if (press('use')) { if (G.P2) partnerUse(); else if (mayJoin() && !menuOpen()) join(); else asked = true; }
+  if (G.P2) {
+    if (press('back')) { goneAt = now + PAD.leave * 1000; asThem(() => notify(PARTNER.holding, 'leave')); }   // 443: a tap only says so
+    if (press('bag')) special('p2');   // v231: X, their weapon special
+    if (press('craft') && !G.paused && !G.cut && !G.bed.p2 && !G.fishing?.p2) asThem(() => runAction('bag'));   // 446: Y, their Bag
+    if (press('prev')) partnerSlot(-1);
+    if (press('next')) partnerSlot(1);
+    if (press('seeds')) asThem(() => selectSlot(switchSlot()));   // 442: LT, as yours
+  }
+  if (!down.back) goneAt = 0;
+  else if (goneAt && now >= goneAt) { goneAt = 0; leave(); }
   partnerKeys({ up: !!down.up, down: !!down.down, left: !!down.left, right: !!down.right });
   if (G.P2) G.P2.useHeld = !!down.use;   // v134: held A lifts their catch bar
   was2 = down;
@@ -172,7 +182,7 @@ function frame(now) {
   if (!pad) { running = false; return; }
   requestAnimationFrame(frame);
   const box = panel(), down = read(pad);
-  partner(pads[1], panel('p2'));
+  partner(pads[1], panel('p2'), now);
   if (Object.keys(down).length) { setPad(true); markPad(true); }
   const pressed = Object.fromEntries(Object.keys(down).filter((k) => !was[k]).map((k) => [k, true]));
   if (arcadePad(down, pressed)) { was = down; return; }   // 137h: a cabinet game takes the pad while it runs (ui/arcade.js)

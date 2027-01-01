@@ -91,7 +91,7 @@ export function newState() {
     valley: { got: {}, carved: [], wins: 0, winDay: 0, seeded: false },   // 143: milestones reached (id -> day), guardians Aurel has carved, festival top prizes (systems/valley.js)
     // v130: the second farmer's energy (systems/partner.js); full each morning. v142: their name and look, where
     // they stood (at: { map, x, y, dir } or null), their hotbar slot, and picked: they have played on this farm.
-    partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, picked: false,
+    partner: { energy: 270, hp: 100, name: PARTNER.name, look: { ...PARTNER.look }, at: null, slot: 0, played: false, picked: false,
       skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), professions: {}, energyBonus: 0, maxEnergy: 270, maxHp: 100, sanity: { v: 100, sleepless: false, shown: false }, seedSel: 'turnip', kitSel: 'sprinkler' },   // 442: what their seed and kit slots hold; 138e: their own sanity (systems/sanity.js); v332 (roadmap 116a): their own skills (systems/partner.js OWN_STATS)
     hints: true,        // v101: the stuck-tool tip and the morning report's tip (systems/hints.js)
     sights: { seen: [], trail: 0, find: 0 },   // 205: the town's sights read, how far along Pip's papers, the day of the last find (systems/sights.js)
@@ -283,6 +283,7 @@ export function merge(saved) {
   const sn = saved.news || {}, st = sn.today || {};   // v153
   s.news = { day: sn.day || 0, yesterday: { ...(sn.yesterday || {}) }, today: { museumAt: st.museumAt || 0, spouseAt: st.spouseAt || null, quests: [...(st.quests || [])], skills: [...(st.skills || [])], renos: [...(st.renos || [])], sets: [...(st.sets || [])], placed: [...(st.placed || [])] } };   // 137a: the house
   s.partner = { ...newState().partner, energy: s.maxEnergy, hp: s.maxHp, ...(saved.partner || {}) };   // v143: hp   // v130; v131: a farm with a bigger energy bar starts them at its top
+  s.partner.played = !!(saved.partner?.played || saved.partner?.picked);   // 443: has played here, so has a bed; picked: chose their look
   s.partner.look = { ...PARTNER.look, ...(saved.partner?.look || {}) };   // v142
   const ps = saved.partner?.sanity || {};   // 138e: farmer two's; older saves start at 100
   s.partner.sanity = { v: Number.isFinite(ps.v) ? Math.max(0, Math.min(100, ps.v)) : 100, sleepless: !!ps.sleepless, shown: !!ps.shown };

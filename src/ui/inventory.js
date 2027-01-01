@@ -36,7 +36,7 @@ import { iconURL } from '../render/itemIcons.js';
 import { whenLoaded } from '../render/sheets.js';
 import { slice, whenIdle } from '../core/slices.js';
 import { onDrop } from './drag.js';
-import { $, $$, pressedKey, refocusIn, centreInRow } from './dom.js';
+import { $, $$, own, acting, pressedKey, refocusIn, centreInRow } from './dom.js';
 import { keyName, actionOf, PressKey } from '../core/controls.js';
 import { HOTBAR, ITEM_SLOTS } from '../data/hotbar.js';
 import { assignItem, clearItem, slotOf } from '../systems/hotbarItems.js';
@@ -105,7 +105,7 @@ function otherTab(tab) {
 
 // ---- v113: the Items tab ----
 const TABS = { items: 'Items', gear: 'Gear', skills: 'Skills', wardrobe: 'Wardrobe', tools: 'Tools and seeds', fish: 'Fish log' };   // v405: each with its picture (render/glyphs.js)
-const V = { tab: 'items', sel: null, cmp: null, q: '', cat: 'all' };   // what the Bag shows; the view and sort are saved (G.S.bagView)
+const V = own(() => ({ tab: 'items', drawn: null, sel: null, cmp: null, q: '', cat: 'all' }));   // each farmer's own (444); what the Bag shows; the view and sort are saved (G.S.bagView)
 const pct = (t) => `<span class="qual q${t}" style="color:${QUALITY[t].color}">${QUALITY[t].name}</span>`;
 const icon = (e) => `<img src="${iconURL(e.id, e.kind)}" alt="" width="32" height="32" draggable="false">`;
 // v120: the best quality in a cell, as 1 to 3 pips in the tier's colour, so it reads by count as well as colour.
@@ -147,6 +147,7 @@ function actions(e) {
 // v300: put the item in an item slot on the hotbar (keys 0, - and =), or take it off.
 const slotKey = (n) => keyName(`slot${HOTBAR.length + n + 1}`) || `#${n + 1}`;   // a slot left without a key shows its number
 function hotButtons(k) {
+  if (acting() === 'p2') return '';   // 446: the item slots are on your hotbar; farmer two eats from here
   const at = slotOf(k);
   const put = Array.from({ length: ITEM_SLOTS }, (_, n) => `<button data-hot="${n}" data-hotitem="${k}" ${at === n ? 'aria-pressed="true" class="primary"' : ''} title="Item slot ${slotKey(n)}">${slotKey(n)}</button>`).join('');
   return `<span class="hotpick"><span class="role">Item slot</span>${put}${at >= 0 ? `<button data-hotoff="${at}">Off the hotbar</button>` : ''}</span>`;
@@ -189,7 +190,7 @@ function itemsTab() {
       <label>Sort <select id="bagSort">${sorts}</select></label><div class="btns">${views}</div></div>
     <div class="btns bagcats">${cats}</div>
     <p class="role">${all.length} kinds carried. Worth ${fmtGold(worth)} if shipped. Drag an item onto Pinned to pin it${chest ? ', or onto the chest to put it away' : ''}.</p>
-    <div class="bagdrops"><div class="bagzone" data-drop="pins">Pinned</div>${chest ? '<div class="bagzone" data-drop="chest">Chest you face</div>' : ''}${Array.from({ length: ITEM_SLOTS }, (_, n) => `<div class="bagzone hotzone" data-drop="hot${n}" title="Drop here for item slot ${slotKey(n)}">Item slot ${slotKey(n)}${G.S.itemSlots?.[n] ? `: ${esc(ITEMS[G.S.itemSlots[n]].name)}` : ''}</div>`).join('')}</div>
+    <div class="bagdrops"><div class="bagzone" data-drop="pins">Pinned</div>${chest ? '<div class="bagzone" data-drop="chest">Chest you face</div>' : ''}${acting() === 'p2' ? '' : Array.from({ length: ITEM_SLOTS }, (_, n) => `<div class="bagzone hotzone" data-drop="hot${n}" title="Drop here for item slot ${slotKey(n)}">Item slot ${slotKey(n)}${G.S.itemSlots?.[n] ? `: ${esc(ITEMS[G.S.itemSlots[n]].name)}` : ''}</div>`).join('')}</div>
     <div class="bagmain"><div id="bagItems" data-drop="bag">${itemsGrid()}</div>
     <div class="bagside">${sel && cmp && sel !== cmp ? compare(cmp, sel) : sel ? detail(sel) : '<p class="role">Pick an item to read about it.</p>'}
     ${V.cmp && (!sel || sel === cmp) ? '<p class="role">Pick a second item to compare.</p>' : ''}</div></div>`;
@@ -215,7 +216,7 @@ function bag() {
   const pr = G.S.profile;   // 325: on the Skills tab, so the tabs stand in one place and every tab has the room
   const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${G.S.pet ? `${esc(G.S.pet.name)} the ${G.S.pet.kind}` : `${PETS[pr.pet].toLowerCase()}, waiting to move in`}.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
-  const sc = pageScroll(), same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
+  const sc = pageScroll(), same = bagOpen() && V.drawn === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2><div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${who}${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { size: 'frame', fit: V.tab === 'gear' });
   $('#bagItems')?.classList.toggle('whole', same);   // 369: drawn again in place, every row at its real height, so the scroll stays where it was
   for (const b of $$('#mbody .bagtabs [aria-pressed="true"], #mbody .bagcats [aria-pressed="true"]')) centreInRow(b);   // 213: the open one, on a phone's scrolling rows
@@ -223,9 +224,8 @@ function bag() {
   placeSide();
   onDrop(bagDrop);
   mountEquipment($('#mbody .armory'));   // v400: the Gear tab's screen updates itself in place from here (ui/equipment.js)
-  drawnTab = V.tab;
+  V.drawn = V.tab;   // v400: the tab last drawn (a change of tab drops the old focus)
 }
-let drawnTab = null;   // v400: the tab last drawn (a change of tab drops the old focus)
 function bagDrop(id, from, to) {
   if (/^hot\d$/.test(to)) { if (ITEMS[id]) assignItem(+to.slice(3), id); bag(); return; }   // v300: onto an item slot
   if (to === 'pins' && !pinned(id)) togglePin(id);

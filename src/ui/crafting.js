@@ -13,7 +13,7 @@ import { seatAt, sit } from '../systems/seats.js';
 import { accepted, loadMachine, collectMachine } from '../systems/artisan.js';
 import { animalDef, homeOf } from '../systems/livestock.js';
 import { openModal, closeModal, pageScroll } from './modal.js';
-import { $, esc, pressedKey, refocusIn } from './dom.js';
+import { $, esc, pressedKey, refocusIn, own } from './dom.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
 import { recipeCard, need, itemIcon, seedIcon, kitIcon } from './picture.js';
@@ -29,7 +29,7 @@ function craftButtons(k, rc) {
   return html;
 }
 
-const V = { q: '', kind: 'all' };   // 361: the search and the kind the menu shows, until it is closed
+const V = own(() => ({ q: '', kind: 'all' }));   // 361: the search and the kind the menu shows, until it is closed
 function recipeCards() {
   const S = me(), list = recipeList(V);
   if (!list.length) return `<p class="role">${V.kind === 'ready' && !V.q ? 'You do not have the materials for anything yet.' : 'Nothing matches.'}</p>`;
@@ -54,17 +54,18 @@ function craftMenu(again = false) {
   if (again) { refocusIn(keys, ['[data-craftkind].primary']); pageScroll(at); }
 }
 
-let at = null;   // tile of the placed object whose dialog is open
+// tile of the placed object whose dialog is open
+const D = own(() => ({ at: null }));   // 444
 
 function placedDialog() {
-  const p = placedAt(at.x, at.y);
+  const p = placedAt(D.at.x, D.at.y);
   if (!p) { closeModal(); return; }
   const def = PLACEABLES[p.kind];
   let html = `<h2>${def.name}</h2>`;
   if (def.kind === 'sprinkler') {
     html += `<p>Waters the ${sprinklerTiles(def, 0, 0).length} tiles around it every morning. Tilled soil only.</p>`;
   } else if (def.kind === 'furniture') {
-    html += `<p>Part of the house now.${canTurn(at.x, at.y) ? ` Turn it to face another way${keyHint('turn')}.` : ''}</p>`;
+    html += `<p>Part of the house now.${canTurn(D.at.x, D.at.y) ? ` Turn it to face another way${keyHint('turn')}.` : ''}</p>`;
   } else if (p.kind === 'silo') {
     html += `<p>Cutting grass gives hay half the time while a silo stands on the farm. Hay in the loft: <b>${G.S.hay}</b>.</p>`;
   } else if (def.kind === 'decor') {
@@ -85,7 +86,7 @@ function placedDialog() {
     else if (p.item && p.nights > 0) html += `<p>Working on ${ITEMS[p.item].name}. Ready in ${p.nights} night${p.nights === 1 ? '' : 's'}.</p>`;
     else if (p.item) html += `<p class="gift">${ITEMS[p.item].name} is ready (sells for ${fmtGold(ITEMS[p.item].sell)}).</p><div class="btns"><button data-collect>Collect</button></div>`;
     else {
-      const items = accepted(at.x, at.y);
+      const items = accepted(D.at.x, D.at.y);
       html += `<p>Takes ${m.hint}. ${typeof m.nights === 'function' ? 'Ready in a few nights.' : m.nights ? `Ready in ${m.nights} night${m.nights === 1 ? '' : 's'}.` : 'Ready at once.'}</p>`;
       html += items.length
         ? items.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name} × ${G.S.bag[k]}</b><span>${m.hatch ? (m.hatch[k] === 'slime' ? 'Hatches a slime for the slime pen' : `Hatches ${an(animalDef(m.hatch[k]).name.toLowerCase())} for the ${homeOf(m.hatch[k])}`) : m.seeds ? `Becomes 1 to 3 ${CROPS[k].name.toLowerCase()} seeds (${fmtGold(CROPS[k].seed)} each at the stall)` : `Becomes ${ITEMS[m.product(k)].name}, ${fmtGold(ITEMS[m.product(k)].sell)}`}</span></div><div class="btns"><button data-load="${k}">Put in</button></div></div>`).join('')
@@ -94,15 +95,15 @@ function placedDialog() {
   }
   if (!p.item) html += '<p class="role" style="margin-top:12px">Picking it up puts it back in your kit.</p>';
   const actions = [];
-  if (seatAt(me().map, at.x, at.y)) { const { x, y } = at; actions.push(['Sit', () => { closeModal(); sit(x, y); }]); }   // v305 (systems/seats.js)
-  if (canTurn(at.x, at.y)) actions.push(['Turn', () => { turnFurniture(at.x, at.y); }]);
-  if (!p.item && !(p.crop && !p.crop.dead)) actions.push(['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }]);
+  if (seatAt(me().map, D.at.x, D.at.y)) { const { x, y } = D.at; actions.push(['Sit', () => { closeModal(); sit(x, y); }]); }   // v305 (systems/seats.js)
+  if (canTurn(D.at.x, D.at.y)) actions.push(['Turn', () => { turnFurniture(D.at.x, D.at.y); }]);
+  if (!p.item && !(p.crop && !p.crop.dead)) actions.push(['Pick up', () => { if (pickUp(D.at.x, D.at.y)) closeModal(); }]);
   actions.push(['Close', closeModal, true]);
   openModal(html, actions);
 }
 
 on('ui:craft', () => { Object.assign(V, { q: '', kind: 'all' }); craftMenu(); });
-on('ui:placed', ({ x, y }) => { at = { x, y }; placedDialog(); });
+on('ui:placed', ({ x, y }) => { D.at = { x, y }; placedDialog(); });
 
 $('#mbody').addEventListener('click', (e) => {
   const c = e.target.closest('[data-craft]');
@@ -110,8 +111,8 @@ $('#mbody').addEventListener('click', (e) => {
   const kind = e.target.closest('[data-craftkind]');
   if (kind) { V.kind = kind.dataset.craftkind; craftMenu(true); return; }
   const l = e.target.closest('[data-load]');
-  if (l && at) { if (loadMachine(at.x, at.y, l.dataset.load)) placedDialog(); return; }
-  if (e.target.closest('[data-collect]') && at) { if (collectMachine(at.x, at.y)) placedDialog(); }
+  if (l && D.at) { if (loadMachine(D.at.x, D.at.y, l.dataset.load)) placedDialog(); return; }
+  if (e.target.closest('[data-collect]') && D.at) { if (collectMachine(D.at.x, D.at.y)) placedDialog(); }
 });
 // Typing re-draws only the recipes, so the box keeps its focus.
 $('#mbody').addEventListener('input', (e) => { if (e.target.id === 'craftSearch') { V.q = e.target.value; $('#craftList').innerHTML = recipeCards(); } });
